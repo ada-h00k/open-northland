@@ -341,13 +341,13 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:holy_oil|Öl]]',
                 'Wohnhaus 3',
-                '[[article:religion|Heiliges Feuer]]: Gebet vor dem Haus',
+                '[[article:religion|Heiliges Feuer]]: volle Religion beim Betreten',
                 '{{oil.burnTime}}',
                 '{{home.oilFetchBelow}}',
               ],
             ],
             num: [4],
-            foot: 'Ein Wohnhaus fasst bis zu {{home.wareUnits}} Stück Geschirr und ebenso viel Öl. An Möbeln hält es je weitere Familie, die es aufnehmen kann, ein Stück Vorrat. Öl brennt ohne Pause, auch wenn niemand betet.',
+            foot: 'Ein Wohnhaus fasst bis zu {{home.wareUnits}} Stück Geschirr und ebenso viel Öl. An Möbeln hält es je weitere Familie, die es aufnehmen kann, ein Stück Vorrat. Öl brennt ohne Pause, auch wenn niemand nach Hause kommt.',
           },
         },
         {

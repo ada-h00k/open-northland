@@ -345,13 +345,13 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:holy_oil|Olio]]',
                 'Abitazione 3',
-                "[[article:religion|Fuoco sacro]]: si prega senza uscire dall'abitazione",
+                "[[article:religion|Fuoco sacro]]: religione piena entrando nell'abitazione",
                 '{{oil.burnTime}}',
                 '{{home.oilFetchBelow}}',
               ],
             ],
             num: [4],
-            foot: "Un'abitazione contiene fino a {{home.wareUnits}} unità di vasellame e di olio. Di mobilio tiene un pezzo di scorta per ogni famiglia in più che può ospitare. L'olio brucia senza sosta, anche quando nessuno prega.",
+            foot: "Un'abitazione contiene fino a {{home.wareUnits}} unità di vasellame e di olio. Di mobilio tiene un pezzo di scorta per ogni famiglia in più che può ospitare. L'olio brucia senza sosta, anche quando nessuno torna a casa.",
           },
         },
         {

@@ -6,16 +6,13 @@ import { homeQualityActive } from '../../family/home-quality.js';
 import { builtHomeType, homeUsedBy } from '../../family/households.js';
 import { wearLodging } from '../../family/lodging.js';
 import { atomicDuration } from '../../readviews/animations.js';
-import { ATOMIC_EVENT_CHANNEL } from '../../readviews/index.js';
 import type { NavigationLimit } from '../../signposts/index.js';
-import { atOrWalk, PRAY_ATOMIC_ID, SLEEP_ATOMIC_ID, startAtomic } from '../atomics/start.js';
+import { SLEEP_ATOMIC_ID, startAtomic } from '../atomics/start.js';
 import { enterBuilding } from '../enter-building.js';
 import { isInside } from '../indoors.js';
-import type { PlannerSpacing } from '../planner/spacing.js';
 import { homeErrandDoor } from '../targets/index.js';
 import { unreachableGoals } from '../unreachable-goals.js';
-import { fillCompanyOnComingHome, homeClipServes } from './at-home.js';
-import { prayerStand } from './prayer-stand.js';
+import { serveOnComingHome } from './at-home.js';
 
 // Sleeping at home: a settler with a house walks to its door, goes inside, and comes back out rested; the
 // homeless keep the open-ground rule.
@@ -27,8 +24,8 @@ import { prayerStand } from './prayer-stand.js';
 // `setatomic` binds them. The approximation is the trigger: this rung fires whenever the settler is housed
 // within the home errand range of its door, with no time-of-day gate.
 //
-// Praying at home: original behavior, a settler whose house keeps its holy fire burning prays there before
-// it looks for a temple.
+// Religion at home: our rule, a settler whose house keeps its holy fire burning steps inside for it before it
+// looks for a temple, and any step into the house fills the bar while the fire burns.
 //
 // Eating at home: a meal there counts double. Approximation: the settler steps inside to eat, as it
 // does to sleep, so the at-home top-up serves its other bars after the meal. Meal selection lives in
@@ -54,7 +51,7 @@ export function sleepAtHome(
   const door = homeErrandDoor(world, ctx, terrain, home, here, limit, unreachableGoals(world, ctx, e));
   if (door === null) return false;
   enterBuilding(world, e, home, here, door, () => {
-    fillCompanyOnComingHome(world, ctx, e);
+    serveOnComingHome(world, ctx, e);
     startAtomic(
       world,
       e,
@@ -69,35 +66,23 @@ export function sleepAtHome(
 }
 
 /**
- * Pray at an available outdoor stand. Falls back to a public site when the fire is out,
- * the clip pays no religion, or no stand can be reached.
+ * Send `e` into its own house for Religion while the house's holy fire burns: walk to the door and step
+ * inside, where coming home fills the bar ({@link serveOnComingHome}). Returns `false` when the settler uses
+ * no home, its fire is out, or its door is barred or out of range; the caller then seeks a public site.
  */
-export function prayAtHome(
+export function visitHomeFire(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   e: Entity,
-  settler: SettlerIdentity,
   here: NodeId,
   limit: NavigationLimit | null,
-  spacing: PlannerSpacing,
 ): boolean {
   const home = homeUsedBy(world, ctx, e);
   if (home === undefined || !homeQualityActive(world, ctx, home, 'piety')) return false;
-  if (!homeClipServes(ctx, settler, PRAY_ATOMIC_ID, ATOMIC_EVENT_CHANNEL.PIETY)) return false;
-  const door = prayerStand(world, ctx, terrain, e, home, here, spacing, limit);
+  const door = homeErrandDoor(world, ctx, terrain, home, here, limit, unreachableGoals(world, ctx, e));
   if (door === null) return false;
-  spacing.claim(door);
-  atOrWalk(world, e, here, door, () =>
-    startAtomic(
-      world,
-      e,
-      PRAY_ATOMIC_ID,
-      { kind: 'pray' },
-      atomicDuration(ctx.content, settler, PRAY_ATOMIC_ID),
-      home,
-    ),
-  );
+  enterBuilding(world, e, home, here, door, () => serveOnComingHome(world, ctx, e));
   return true;
 }
 
@@ -105,7 +90,6 @@ export function prayAtHome(
  * Whether `e` is inside its own house mid-sleep or mid-meal. Testing the house and not just the
  * atomic is load-bearing: the open-ground rung starts an identical `sleep` atomic, so the atomic alone
  * would also match a settler behind a stale indoors marker. A meal must come off the home's own larder.
- * Prayer is always outdoors and never keeps the indoor top-up chain running.
  */
 export function isServedAtHome(world: World, e: Entity): boolean {
   const home = world.tryGet(e, Residence)?.home;

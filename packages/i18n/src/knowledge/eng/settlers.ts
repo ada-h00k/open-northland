@@ -332,13 +332,13 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:holy_oil|Oil]]',
                 'Dwelling 3',
-                '[[article:religion|Holy fire]]: prayer outside the dwelling',
+                '[[article:religion|Holy fire]]: Religion fills on stepping in',
                 '{{oil.burnTime}}',
                 '{{home.oilFetchBelow}}',
               ],
             ],
             num: [4],
-            foot: 'A dwelling holds up to {{home.wareUnits}} pieces of Crockery and of Oil. It keeps one spare piece of Furniture for each extra family it can take. Oil burns nonstop, even when nobody is praying.',
+            foot: 'A dwelling holds up to {{home.wareUnits}} pieces of Crockery and of Oil. It keeps one spare piece of Furniture for each extra family it can take. Oil burns nonstop, even when nobody comes home.',
           },
         },
         {

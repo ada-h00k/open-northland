@@ -659,20 +659,23 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Luogo', 'Condizione'],
             rows: [
-              ['Abitazione', 'Quando ci arde un fuoco sacro. In tal caso il colono prega prima a casa'],
+              [
+                'Abitazione',
+                'Quando ci arde un fuoco sacro, il colono va prima a casa. Ogni volta che entra nella sua abitazione, per mangiare, dormire o per qualsiasi altro motivo, la sua religione torna subito al 100%, senza pregare',
+              ],
               [
                 '[[building:work_temple|Tempio]], [[building:headquarters|Quartier generale]]',
                 'Solo se finito e tuo',
               ],
             ],
-            foot: 'Una preghiera dura {{pray.seconds}} s e dà +{{pray.pct}}% di religione.',
+            foot: 'Una preghiera nel tempio o nel quartier generale dura {{pray.seconds}} s e dà +{{pray.pct}}% di religione.',
           },
         },
         {
           h: 'Fuoco sacro',
         },
         {
-          p: "Puoi accenderlo dall'Abitazione 3 in su. 1 [[good:holy_oil|Olio]] dura {{oil.burnTime}}, una scorta piena nell'abitazione {{oil.fullBurnTime}}. Il fuoco arde anche quando nessuno prega.",
+          p: "Puoi accenderlo dall'Abitazione 3 in su. 1 [[good:holy_oil|Olio]] dura {{oil.burnTime}}, una scorta piena nell'abitazione {{oil.fullBurnTime}}. Il fuoco arde anche quando nessuno torna a casa, ed entrare non consuma olio.",
         },
         {
           h: 'Aura del tempio',

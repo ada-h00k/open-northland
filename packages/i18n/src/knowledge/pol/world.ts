@@ -624,20 +624,23 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Miejsce', 'Warunek'],
             rows: [
-              ['Dom', 'Gdy płonie w nim święty ogień. Wtedy osadnik modli się najpierw w domu'],
+              [
+                'Dom',
+                'Gdy płonie w nim święty ogień, osadnik idzie najpierw do domu. Za każdym wejściem do domu, na posiłek, sen czy z innego powodu, jego Religia od razu wraca do 100%, bez modlitwy',
+              ],
               [
                 '[[building:work_temple|Świątynia]], [[building:headquarters|Kwatera główna]]',
                 'Twoja i ukończona',
               ],
             ],
-            foot: 'Modlitwa trwa {{pray.seconds}} s i daje +{{pray.pct}}% Religii.',
+            foot: 'Modlitwa w Świątyni lub Kwaterze głównej trwa {{pray.seconds}} s i daje +{{pray.pct}}% Religii.',
           },
         },
         {
           h: 'Święty ogień',
         },
         {
-          p: 'Rozpalisz go w Domu 3 i wyższych. 1 [[good:holy_oil|Oliwa]] starcza na {{oil.burnTime}}, pełny zapas w domu na {{oil.fullBurnTime}}. Ogień płonie także wtedy, gdy nikt się nie modli.',
+          p: 'Rozpalisz go w Domu 3 i wyższych. 1 [[good:holy_oil|Oliwa]] starcza na {{oil.burnTime}}, pełny zapas w domu na {{oil.fullBurnTime}}. Ogień płonie także wtedy, gdy nikt nie wchodzi do domu, a wejście nie zużywa Oliwy.',
         },
         {
           h: 'Aura Świątyni',

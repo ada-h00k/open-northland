@@ -1,8 +1,16 @@
-import { Marriage, needsEnabled, type SettlerIdentity, SettlerNeeds } from '../../../components/index.js';
+import {
+  clearNeedOrder,
+  Marriage,
+  needsEnabled,
+  Residence,
+  type SettlerIdentity,
+  SettlerNeeds,
+} from '../../../components/index.js';
 import type { AtomicEffect } from '../../../core/atomic-effect.js';
 import { ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
+import { homeQualityActive } from '../../family/home-quality.js';
 import { homeUsedBy } from '../../family/households.js';
 import { wearLodging } from '../../family/lodging.js';
 import { carriesNeeds, mutNeeds, NEED_SATED_THRESHOLD, needLevel } from '../../lifecycle/needs/index.js';
@@ -76,14 +84,22 @@ export function topsUpAtHome(world: World, ctx: SystemContext, supply: SupplyTal
 }
 
 /**
- * Owner's rule: a married settler stepping into its own home leaves its company bar full, wherever its
- * spouse is. Filling it outright is the approximation: no clip in the data pays company at home.
+ * What stepping into its own home gives `e`, on every entry. Owner's rule: a married settler leaves its
+ * company bar full, wherever its spouse is; filling it outright is the approximation, as no clip in the data
+ * pays company at home. Our rule: a burning holy fire fills Religion and answers a prayer order, with no
+ * clip and no oil spent.
  */
-export function fillCompanyOnComingHome(world: World, ctx: SystemContext, e: Entity): void {
-  if (!needsEnabled(world) || !world.has(e, Marriage) || !carriesNeeds(world, ctx.content, e)) return;
+export function serveOnComingHome(world: World, ctx: SystemContext, e: Entity): void {
+  if (!needsEnabled(world) || !carriesNeeds(world, ctx.content, e)) return;
   const needs = world.tryGet(e, SettlerNeeds);
-  if (needs !== undefined && needLevel(needs, 'enjoyment', ctx.tick) !== ZERO)
+  if (needs === undefined) return;
+  if (world.has(e, Marriage) && needLevel(needs, 'enjoyment', ctx.tick) !== ZERO)
     mutNeeds(world, e, ctx.tick).enjoyment = ZERO;
+  const home = world.tryGet(e, Residence)?.home;
+  if (home === undefined || !isInside(world, e, home) || !homeQualityActive(world, ctx, home, 'piety'))
+    return;
+  if (world.get(e, SettlerNeeds).piety > ZERO) world.mut(e, SettlerNeeds).piety = ZERO;
+  clearNeedOrder(world, e, 'piety');
 }
 
 /** Serve one round of the at-home chain. */

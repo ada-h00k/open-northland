@@ -35,7 +35,7 @@ import { leavesWorkForMeal } from '../../orders/meal-break.js';
 import { isFood, jobIgnoresHomeHouse, settlerIdentity } from '../../readviews/index.js';
 import { atomicHoldsSettler } from '../../settlers/atomics/busy.js';
 import { startDrop } from '../../settlers/atomics/start.js';
-import { fillCompanyOnComingHome } from '../../settlers/drives/at-home.js';
+import { serveOnComingHome } from '../../settlers/drives/at-home.js';
 import { isServedAtHome } from '../../settlers/drives/home-errands.js';
 import { anyNeedPressing } from '../../settlers/drives/needs.js';
 import { enterBuilding } from '../../settlers/enter-building.js';
@@ -466,13 +466,13 @@ function enterHome(
   removeCurrentAtomic(world, e);
   if (terrain === undefined) {
     stepIn(world, e, home);
-    fillCompanyOnComingHome(world, ctx, e);
+    serveOnComingHome(world, ctx, e);
     return;
   }
   const p = world.get(e, Position);
   const hereNode = nodeOfPosition(p.x, p.y);
   const here = terrain.nodeAtClamped(hereNode.hx, hereNode.hy);
   enterBuilding(world, e, home, here, interactionCell(world, ctx, terrain, home, here), () =>
-    fillCompanyOnComingHome(world, ctx, e),
+    serveOnComingHome(world, ctx, e),
   );
 }

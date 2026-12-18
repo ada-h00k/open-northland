@@ -314,13 +314,13 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:holy_oil|油]]',
                 '3級民居',
-                '[[article:religion|聖火]]：可在屋前禱告',
+                '[[article:religion|聖火]]：進門信仰即滿',
                 '{{oil.burnTime}}',
                 '{{home.oilFetchBelow}}',
               ],
             ],
             num: [4],
-            foot: '陶器和油每種最多存{{home.wareUnits}}份。民居能多住幾戶家庭，就備存幾件傢俱。油一直燃燒，沒人禱告時也一樣。',
+            foot: '陶器和油每種最多存{{home.wareUnits}}份。民居能多住幾戶家庭，就備存幾件傢俱。油一直燃燒，沒人回家時也一樣。',
           },
         },
         {

@@ -635,20 +635,23 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Place', 'Condition'],
             rows: [
-              ['Dwelling', 'When a holy fire burns in it. Then a settler prays at home first'],
+              [
+                'Dwelling',
+                'When a holy fire burns in it, a settler goes home first. Each time he steps into his dwelling, to eat, to sleep or for anything else, his Religion fills to 100% at once, without praying',
+              ],
               [
                 '[[building:work_temple|Temple]], [[building:headquarters|Headquarters]]',
                 'Only finished and yours',
               ],
             ],
-            foot: 'A prayer takes {{pray.seconds}} s and gives +{{pray.pct}}% Religion.',
+            foot: 'A prayer in a Temple or Headquarters takes {{pray.seconds}} s and gives +{{pray.pct}}% Religion.',
           },
         },
         {
           h: 'Holy fire',
         },
         {
-          p: 'You can light it in Dwelling 3 and up. 1 [[good:holy_oil|Oil]] lasts {{oil.burnTime}}, a full stock in the dwelling {{oil.fullBurnTime}}. The fire burns even when nobody is praying.',
+          p: 'You can light it in Dwelling 3 and up. 1 [[good:holy_oil|Oil]] lasts {{oil.burnTime}}, a full stock in the dwelling {{oil.fullBurnTime}}. The fire burns even when nobody comes home, and stepping in costs no Oil.',
         },
         {
           h: 'Temple aura',

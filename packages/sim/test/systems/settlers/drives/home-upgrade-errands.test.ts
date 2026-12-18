@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   Building,
   CurrentAtomic,
-  HomeQuality,
   MoveGoal,
-  NeedOrder,
+  PathFollow,
   PathRequest,
   PlayerOrder,
   Position,
@@ -21,9 +20,6 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { ONE, positionOfNode, Simulation } from '../../../../src/index.js';
 import type { NodeId } from '../../../../src/nav/terrain/index.js';
 import { constructionWorkCell, dynamicBlockOverlay, plannerSystem } from '../../../../src/systems/index.js';
-import { settlerIdentity } from '../../../../src/systems/readviews/index.js';
-import { prayAtHome } from '../../../../src/systems/settlers/drives/home-errands.js';
-import { PlannerSpacing } from '../../../../src/systems/settlers/planner/spacing.js';
 import { interactionCell } from '../../../../src/systems/settlers/targets/workplaces.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
@@ -195,36 +191,5 @@ describe('home errands during an entrance-changing upgrade', () => {
     expect(sim.world.get(resident, UnreachableGoals).entries.some((entry) => entry.cell === newDoor)).toBe(
       true,
     );
-  });
-
-  it('finds an exterior prayer stand after the home entrance changes', () => {
-    const { sim, home, resident, terrain } = scenario();
-    setNeeds(sim, resident, { fatigue: ZERO, hunger: ZERO, piety: ONE });
-    sim.world.add(resident, NeedOrder, { need: 'piety' });
-    sim.world.add(home, HomeQuality, { cooking: 0, lodging: 0, piety: 1000 });
-    expect(
-      prayAtHome(
-        sim.world,
-        ctxOf(sim),
-        terrain,
-        resident,
-        settlerIdentity(sim.world, sim.content, resident),
-        terrain.nodeAt(RESIDENT_HX, 20),
-        null,
-        PlannerSpacing.forTick(sim.world, ctxOf(sim), terrain),
-      ),
-    ).toBe(true);
-    expect(sim.world.get(resident, MoveGoal).cell).toBe(terrain.nodeAt(87, 20));
-    finish(sim, home);
-    for (let i = 0; i < 1000 && sim.world.tryGet(resident, CurrentAtomic)?.effect.kind !== 'pray'; i++) {
-      sim.step();
-      expect(sim.world.has(resident, Stranded)).toBe(false);
-    }
-    expect(sim.world.get(resident, CurrentAtomic)).toMatchObject({
-      effect: { kind: 'pray' },
-      targetEntity: home,
-    });
-    expect(sim.world.get(resident, Position)).toEqual(positionOfNode(93, 20));
-    expect(sim.world.has(resident, Resting)).toBe(false);
   });
 });

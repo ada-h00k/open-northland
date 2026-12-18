@@ -16,6 +16,7 @@ import {
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { type Fixed, fx, ONE, positionOfNode, Simulation } from '../../../../src/index.js';
+import type { NodeId } from '../../../../src/nav/terrain/index.js';
 import { setHouseholdGoodUse } from '../../../../src/systems/family/home-quality.js';
 import {
   atomicSystem,
@@ -28,6 +29,7 @@ import { isServedAtHome } from '../../../../src/systems/settlers/drives/home-err
 import { prayerStand } from '../../../../src/systems/settlers/drives/prayer-stand.js';
 import { PlannerSpacing } from '../../../../src/systems/settlers/planner/spacing.js';
 import { TEMPLE_PREFERRED_RANGE } from '../../../../src/systems/settlers/targets/stores/buildings.js';
+import { interactionCell } from '../../../../src/systems/settlers/targets/workplaces.js';
 import { NodeBuckets } from '../../../../src/systems/spatial/nodes.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
@@ -47,7 +49,7 @@ import { needsOf } from '../../../fixtures/settler.js';
 /**
  * Unit + integration tests for the PRAY DRIVE - the planner choosing a `pray` atomic (id 12, the
  * original's `MAP_MOVEABLES_ATOMIC_ACTION_TYPE_PRAY`) when a settler's piety crosses the threshold,
- * WALKING TO A PRAYER SITE (its lit home, else a temple, else its headquarters) and
+ * WALKING TO A PRAYER SITE (a temple, else its headquarters; a lit home is entered instead) and
  * zeroing piety on completion, closing the NeedsSystem's rise→pray→reset loop.
  *
  * The viking tribe binds pray atomic 12 → "viking_pray" (length 7); the pray atomic id (12) is pinned
@@ -212,8 +214,8 @@ describe('pray atomic - replenishing religion (AtomicSystem)', () => {
 
   it('lets a movement order interrupt a prayer visit before the reserve is full', () => {
     const sim = new Simulation({ seed: 1, content: oilContent(), map: grassMap(8, 2) });
-    const home = litHomeAt(sim, 4);
-    const settler = devoutAt(sim, 4, home);
+    ownedAt(sim, 4, TEMPLE_TYPE);
+    const settler = devoutAt(sim, 4);
     standBefore(sim, settler, 4);
     sim.step();
     expect(sim.world.get(settler, CurrentAtomic).effect.kind).toBe('pray');
@@ -300,6 +302,20 @@ function devoutAt(sim: Simulation, x: number, home?: Entity): Entity {
   return e;
 }
 
+/** The node a settler stands on to step into `home`. */
+function homeDoor(sim: Simulation, home: Entity): NodeId {
+  const terrain = sim.terrain;
+  if (terrain === undefined) throw new Error('missing terrain');
+  return interactionCell(sim.world, ctxOf(sim), terrain, home);
+}
+
+/** Stand `settler` on `node`. */
+function standOn(sim: Simulation, settler: Entity, node: NodeId): void {
+  const terrain = sim.terrain;
+  if (terrain === undefined) throw new Error('missing terrain');
+  Object.assign(sim.world.mut(settler, Position), positionOfNode(terrain.xOf(node), terrain.yOf(node)));
+}
+
 /** A home of {@link PLAYER} holding oil, whose policy lets it burn. */
 function litHomeAt(sim: Simulation, x: number): Entity {
   const home = ownedAt(sim, x, HOME_TYPE);
@@ -308,7 +324,7 @@ function litHomeAt(sim: Simulation, x: number): Entity {
   return home;
 }
 
-describe('where a devout settler prays: its holy fire, then a temple, then the headquarters', () => {
+describe('where a devout settler takes Religion: its holy fire at home, then a temple, then the headquarters', () => {
   it.each([
     [-3, 3, 7, 14],
     [3, 0, 14, 10],
@@ -403,14 +419,30 @@ describe('where a devout settler prays: its holy fire, then a temple, then the h
     expect(secondStand).not.toBe(door);
   });
 
-  it('walks home to its burning holy fire past a nearer temple', () => {
+  it('walks into its home to its burning holy fire past a nearer temple', () => {
     const sim = new Simulation({ seed: 1, content: oilContent(), map: grassMap(8, 1) });
     ownedAt(sim, 3, TEMPLE_TYPE);
-    const settler = devoutAt(sim, 2, litHomeAt(sim, 6));
+    const home = litHomeAt(sim, 6);
+    const settler = devoutAt(sim, 2, home);
 
     plannerSystem(sim.world, ctxOf(sim));
 
-    expect(sim.world.get(settler, MoveGoal).cell).toBe(prayerNode(sim, 6));
+    expect(sim.world.get(settler, MoveGoal).cell).toBe(homeDoor(sim, home));
+  });
+
+  it('steps into its lit home at the door and comes away with Religion full, no prayer and no oil spent', () => {
+    const sim = new Simulation({ seed: 1, content: oilContent(), map: grassMap(8, 1) });
+    const home = litHomeAt(sim, 4);
+    const settler = devoutAt(sim, 4, home);
+    sim.world.add(settler, NeedOrder, { need: 'piety' });
+    standOn(sim, settler, homeDoor(sim, home));
+
+    plannerSystem(sim.world, ctxOf(sim));
+
+    expect(needsOf(sim, settler).piety).toBe(0);
+    expect(sim.world.tryGet(settler, CurrentAtomic)?.effect.kind).not.toBe('pray');
+    expect(sim.world.has(settler, NeedOrder)).toBe(false);
+    expect(sim.world.get(home, HomeQuality).piety).toBe(LIT);
   });
 
   it('does not count a temple prayer said from its doorstep as a prayer at home', () => {
@@ -445,15 +477,34 @@ describe('where a devout settler prays: its holy fire, then a temple, then the h
     expect(sim.world.get(settler, CurrentAtomic).targetEntity).toBe(temple);
   });
 
-  it('keeps praying at its lit home when oil deliveries are forbidden', () => {
+  it('fills Religion on any step into its lit home, to sleep too, and not once the fire is out', () => {
+    for (const lit of [true, false]) {
+      const sim = new Simulation({ seed: 1, content: oilContent(), map: grassMap(8, 1) });
+      const home = lit ? litHomeAt(sim, 4) : ownedAt(sim, 4, HOME_TYPE);
+      const settler = devoutAt(sim, 4, home);
+      const needs = sim.world.mut(settler, SettlerNeeds);
+      needs.piety = PIOUS;
+      needs.fatigue = justAbove(NEED_DRIVE_THRESHOLD);
+      standOn(sim, settler, homeDoor(sim, home));
+
+      plannerSystem(sim.world, ctxOf(sim));
+
+      expect(sim.world.get(settler, CurrentAtomic).effect.kind).toBe('sleep');
+      expect(sim.world.get(settler, Resting).at).toBe(home);
+      expect(needsOf(sim, settler).piety).toBe(lit ? 0 : PIOUS);
+    }
+  });
+
+  it('still goes home to its lit fire when oil deliveries are forbidden', () => {
     const sim = new Simulation({ seed: 1, content: oilContent(), map: grassMap(8, 1) });
     ownedAt(sim, 3, TEMPLE_TYPE);
-    const settler = devoutAt(sim, 2, litHomeAt(sim, 6));
+    const home = litHomeAt(sim, 6);
+    const settler = devoutAt(sim, 2, home);
     setHouseholdGoodUse(sim.world, ctxOf(sim), { player: PLAYER, effect: 'piety', allowed: false });
 
     plannerSystem(sim.world, ctxOf(sim));
 
-    expect(sim.world.get(settler, MoveGoal).cell).toBe(prayerNode(sim, 6));
+    expect(sim.world.get(settler, MoveGoal).cell).toBe(homeDoor(sim, home));
   });
 
   it('prays at its own headquarters when it has no temple, not at a rival one', () => {

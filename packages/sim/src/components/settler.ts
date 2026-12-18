@@ -50,8 +50,8 @@ export const SettlerNeeds = defineComponent<{
   fatigue: Fixed;
   /**
    * 0..ONE; does not rise with time, so it is stored as it stands - only forging a weapon or armor good
-   * raises it. The `pray` atomic (id 12, `setatomic 6 12`) at a lit home, a temple or the headquarters
-   * lowers it, and so does a nearby temple's blessing.
+   * raises it. The `pray` atomic (id 12, `setatomic 6 12`) at a temple or the headquarters lowers it, a
+   * step into its own home whose holy fire burns clears it, and a nearby temple's blessing lowers it too.
    */
   piety: Fixed;
   /**

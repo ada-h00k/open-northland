@@ -579,17 +579,20 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['地點', '條件'],
             rows: [
-              ['民居', '燃著聖火時。這時居民先在家裡禱告'],
+              [
+                '民居',
+                '燃著聖火時，居民先回家。每次走進自己的民居，不論吃飯、睡覺還是別的原因，信仰都立刻恢復到100%，不用禱告',
+              ],
               ['[[building:work_temple|神廟]]、[[building:headquarters|大本營]]', '已完工且屬於你'],
             ],
-            foot: '禱告{{pray.seconds}}秒，信仰+{{pray.pct}}%。',
+            foot: '在神廟或大本營禱告{{pray.seconds}}秒，信仰+{{pray.pct}}%。',
           },
         },
         {
           h: '聖火',
         },
         {
-          p: '三級及以上民居可以點燃。1份[[good:holy_oil|油]]能燒{{oil.burnTime}}，滿油能燒{{oil.fullBurnTime}}。沒人禱告時火也一直燒著。',
+          p: '三級及以上民居可以點燃。1份[[good:holy_oil|油]]能燒{{oil.burnTime}}，滿油能燒{{oil.fullBurnTime}}。沒人回家時火也一直燒著，進門不耗油。',
         },
         {
           h: '神廟光環',

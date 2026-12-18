@@ -335,13 +335,13 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:holy_oil|Oliwa]]',
                 'Dom 3',
-                '[[article:religion|Święty ogień]]: modlitwa przed domem',
+                '[[article:religion|Święty ogień]]: Religia pełna po wejściu do domu',
                 '{{oil.burnTime}}',
                 '{{home.oilFetchBelow}}',
               ],
             ],
             num: [4],
-            foot: 'Dom trzyma do {{home.wareUnits}} sztuk Naczyń i tyle samo Oliwy. Mebli trzyma na zapas tyle sztuk, ile dodatkowych rodzin mieści. Oliwa pali się bez przerwy, także gdy nikt się nie modli.',
+            foot: 'Dom trzyma do {{home.wareUnits}} sztuk Naczyń i tyle samo Oliwy. Mebli trzyma na zapas tyle sztuk, ile dodatkowych rodzin mieści. Oliwa pali się bez przerwy, także gdy nikt nie wchodzi do domu.',
           },
         },
         {

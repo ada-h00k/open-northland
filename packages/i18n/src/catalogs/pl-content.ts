@@ -907,7 +907,7 @@ export const plContent = {
     'household-goods': {
       title: 'Wyposażenie domu',
       summary:
-        'Garncarze, cieśle i druid zaopatrują rozbudowany dom w naczynia, meble i oliwę: więcej jedzenia z dostawy, miejsce dla kolejnych rodzin i modlitwę przed domem.',
+        'Garncarze, cieśle i druid zaopatrują rozbudowany dom w naczynia, meble i oliwę: więcej jedzenia z dostawy, miejsce dla kolejnych rodzin i Religię odnowioną po wejściu do domu.',
     },
     'storage-minimum': {
       title: 'Minimum w magazynach',

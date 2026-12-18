@@ -51,8 +51,8 @@ import {
   releaseBushClaim,
   type TargetCandidates,
 } from '../targets/index.js';
-import { fillCompanyOnComingHome } from './at-home.js';
-import { prayAtHome, sleepAtHome } from './home-errands.js';
+import { serveOnComingHome } from './at-home.js';
+import { sleepAtHome, visitHomeFire } from './home-errands.js';
 import { prayerStand } from './prayer-stand.js';
 import { restingCell } from './rest-spot.js';
 import { eatAtPost, eatOffShelf, sleepAtPost } from './tower-post.js';
@@ -261,7 +261,7 @@ export function planNeeds(
     maySeek(world, e, ordered, 'piety') &&
     !onAlert();
   if (prays) {
-    if (prayAtHome(world, ctx, terrain, e, settler, here, limit, spacing)) return true;
+    if (visitHomeFire(world, ctx, terrain, e, here, limit)) return true;
     const stands = new Map<Entity, NodeId>();
     const site = nearestPrayerSite(
       targets.bands,
@@ -364,7 +364,7 @@ function seekMeal(
     if (food.kind === 'store' && food.atHome) {
       const home = food.store;
       enterBuilding(world, e, home, here, food.cell, () => {
-        fillCompanyOnComingHome(world, ctx, e);
+        serveOnComingHome(world, ctx, e);
         serve();
         if (served) wearLodging(world, ctx, home, e, 'meal');
       });

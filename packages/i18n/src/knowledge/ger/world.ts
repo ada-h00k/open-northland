@@ -647,20 +647,23 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Ort', 'Bedingung'],
             rows: [
-              ['Wohnhaus', 'Wenn darin Heiliges Feuer brennt. Dann betet der Siedler zuerst zu Hause'],
+              [
+                'Wohnhaus',
+                'Wenn darin Heiliges Feuer brennt, geht der Siedler zuerst nach Hause. Jedes Mal, wenn er sein Wohnhaus betritt, zum Essen, zum Schlafen oder aus einem anderen Grund, füllt sich seine Religion sofort auf 100%, ohne Gebet',
+              ],
               [
                 '[[building:work_temple|Tempel]], [[building:headquarters|Hauptquartier]]',
                 'Fertig und deine eigenen',
               ],
             ],
-            foot: 'Ein Gebet dauert {{pray.seconds}} s und bringt +{{pray.pct}}% Religion.',
+            foot: 'Ein Gebet im Tempel oder Hauptquartier dauert {{pray.seconds}} s und bringt +{{pray.pct}}% Religion.',
           },
         },
         {
           h: 'Heiliges Feuer',
         },
         {
-          p: 'Du entzündest es ab Wohnhaus 3. 1 [[good:holy_oil|Öl]] reicht für {{oil.burnTime}}, der volle Vorrat im Haus für {{oil.fullBurnTime}}. Das Feuer brennt auch, wenn niemand betet.',
+          p: 'Du entzündest es ab Wohnhaus 3. 1 [[good:holy_oil|Öl]] reicht für {{oil.burnTime}}, der volle Vorrat im Haus für {{oil.fullBurnTime}}. Das Feuer brennt auch, wenn niemand nach Hause kommt, und das Betreten kostet kein Öl.',
         },
         {
           h: 'Tempelaura',

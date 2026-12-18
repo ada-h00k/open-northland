@@ -918,7 +918,7 @@ export const itContent = {
     'household-goods': {
       title: 'Beni per la casa',
       summary:
-        "Vasai, carpentieri e druidi riforniscono un'abitazione matura di vasellame, mobilio e olio: più cibo per consegna, posto per altre famiglie e preghiera presso l'abitazione.",
+        "Vasai, carpentieri e druidi riforniscono un'abitazione matura di vasellame, mobilio e olio: più cibo per consegna, posto per altre famiglie e religione ripristinata entrando nell'abitazione.",
     },
     'storage-minimum': {
       title: 'Scorta minima',

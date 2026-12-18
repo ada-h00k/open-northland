@@ -909,7 +909,7 @@ export const enContent = {
     'household-goods': {
       title: 'Household goods',
       summary:
-        'Potters, carpenters and druids supply a mature dwelling with crockery, furniture and oil: more food per delivery, room for more families and prayer by the dwelling.',
+        'Potters, carpenters and druids supply a mature dwelling with crockery, furniture and oil: more food per delivery, room for more families and Religion restored on stepping inside.',
     },
     'storage-minimum': {
       title: 'Storage minimum',

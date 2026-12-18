@@ -915,7 +915,7 @@ export const deContent = {
     'household-goods': {
       title: 'Haushaltswaren',
       summary:
-        'Töpfer, Schreiner und Druiden versorgen ein ausgebautes Wohnhaus mit Geschirr, Möbeln und Öl: mehr Nahrung je Lieferung, Platz für weitere Familien und Gebet vor dem Haus.',
+        'Töpfer, Schreiner und Druiden versorgen ein ausgebautes Wohnhaus mit Geschirr, Möbeln und Öl: mehr Nahrung je Lieferung, Platz für weitere Familien und volle Religion beim Betreten des Hauses.',
     },
     'storage-minimum': {
       title: 'Lagerminimum',
