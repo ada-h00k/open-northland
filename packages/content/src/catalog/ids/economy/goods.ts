@@ -98,9 +98,11 @@ const BIG_BOTTLE_USES = 5;
 const HEALING_POTION_USES = 3;
 /** The sim's tick rate, in ticks per minute of game time. */
 const TICKS_PER_MINUTE = 60 * 12;
-const MEAD_RELIEF_MINUTES = 3;
-/** What a sip of mead starts: three minutes of hunger and fatigue falling at half their pace. Our balance,
- *  departing from the original's half of each bar restored. */
+/** Our balance, measured: at three minutes a housed worker lost more working time to drinking stops than
+ *  the relief saved him; at six he gains, and a bottle lasts twice as long. */
+const MEAD_RELIEF_MINUTES = 6;
+/** What a sip of mead or a portion of provisions starts: hunger and fatigue falling at half their pace.
+ *  Our balance, departing from the original's half of each bar restored. */
 const MEAD_DRAIN_RELIEF = { pct: 50, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
 /** What a unit of carried food restores: the plain meal eaten away from home, the 4000 of a bar's 10000
  *  units the eat clip pays (`atomicanimations.ini`). */
