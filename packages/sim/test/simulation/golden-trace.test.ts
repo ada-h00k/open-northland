@@ -320,15 +320,15 @@ describe('golden: the vertical slice over ~1000 ticks', () => {
     const run = runSlice(SEED, TICKS);
     // The hash covers every component on every entity, so it moves on any intentional mechanic change;
     // each move is named in its own completing commit (`git log -S` this literal for the history).
-    expect(run.hash).toBe('146213c6');
+    expect(run.hash).toBe('c74520e6');
   });
 
   it('matches the golden atomic-action trace', () => {
     const run = runSlice(SEED, TICKS);
     expect(run.trace).toEqual(GOLDEN_TRACE);
     // Whole planks out of the mill inside this fixed 1000-tick observation window: the batches its
-    // journeys complete. The fixture's plank track accrues 7 raw XP per batch, short of a first curve
-    // point in this window, so no bonus tenths reach a whole unit (see the production-bonus cases).
-    expect(run.produced).toBe(14);
+    // journeys complete, plus one bonus plank: the fixture's plank track accrues 7 raw XP per batch, and
+    // the curve reads raw XP, so its bonus tenths add up to a whole unit inside this window.
+    expect(run.produced).toBe(15);
   });
 });

@@ -125,25 +125,19 @@ export function lessonSeconds(base: KnowledgeBase, points: number): FactValue {
   return seconds(ticks);
 }
 
-const trackPoints = (base: KnowledgeBase, id: string): FactValue => {
+/** The fewest works on track `id` whose experience reads at least `pct`: each work adds the track's
+ *  factor in raw XP, and the curve reads raw XP. */
+const repeatsTo = (base: KnowledgeBase, id: string, pct: number): FactValue => {
   const factor = trackOf(base, id)?.experienceFactor;
-  return factor === undefined ? undefined : factor / systems.EXPERIENCE_XP_PER_POINT;
-};
-
-function pointsToPct(pct: number): number {
-  let points = 0;
-  while (systems.experiencePercent(points) < pct) points++;
-  return points;
-}
-
-const repeatsTo = (base: KnowledgeBase, id: string, points: number): FactValue => {
-  const worth = trackPoints(base, id);
-  return worth === undefined ? undefined : Math.ceil(points / worth);
+  if (factor === undefined || factor <= 0) return undefined;
+  let repeats = 0;
+  while (systems.experiencePercent(repeats * factor) < pct) repeats++;
+  return repeats;
 };
 
 export const trackFacts = (name: string, id: string): Readonly<Record<string, Fact>> => ({
-  [`exp.${name}.repeatsQuoted`]: whole((base) => repeatsTo(base, id, pointsToPct(QUOTED_EXPERIENCE_PCT))),
-  [`exp.${name}.repeatsFull`]: whole((base) => repeatsTo(base, id, systems.EXPERIENCE_MASTERY_POINTS)),
+  [`exp.${name}.repeatsQuoted`]: whole((base) => repeatsTo(base, id, QUOTED_EXPERIENCE_PCT)),
+  [`exp.${name}.repeatsFull`]: whole((base) => repeatsTo(base, id, PERCENT)),
 });
 
 /** Points a vehicle crosses per second, `lossPct` of its pace gone under load. */

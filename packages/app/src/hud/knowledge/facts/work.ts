@@ -465,6 +465,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   ...trackFacts('hunt', 'hunter_general'),
   ...trackFacts('fish', 'fisher_general'),
   ...trackFacts('craft', 'collector_stone'),
+  ...trackFacts('workshop', 'smith_general'),
   ...trackFacts('build', 'builder_general'),
   'exp.quotedPct': whole(QUOTED_EXPERIENCE_PCT),
   'exp.savedStrokePct': whole(systems.EXPERIENCE_PCT_PER_SAVED_STROKE),

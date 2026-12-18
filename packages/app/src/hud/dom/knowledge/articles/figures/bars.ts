@@ -93,7 +93,10 @@ export function expCurveFigure(): SVGElement {
   const last = systems.EXPERIENCE_MASTERY_POINTS;
   const place = (points: number): Point => ({
     x: PLOT_LEFT + (points / last) * (PLOT_RIGHT - PLOT_LEFT),
-    y: PLOT_BOTTOM - (systems.experiencePercent(points) / PERCENT) * (PLOT_BOTTOM - PLOT_TOP),
+    y:
+      PLOT_BOTTOM -
+      (systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_POINT) / PERCENT) *
+        (PLOT_BOTTOM - PLOT_TOP),
   });
   const yOf = (pct: number): number => PLOT_BOTTOM - (pct / PERCENT) * (PLOT_BOTTOM - PLOT_TOP);
   const curve = Array.from({ length: last + 1 }, (_, points) => place(points));
@@ -128,7 +131,7 @@ export function expCurveFigure(): SVGElement {
   );
   const labelled = LABELLED_POINTS.flatMap((points) => {
     const at = place(points);
-    const value = systems.experiencePercent(points);
+    const value = systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_POINT);
     return [
       shape('circle', { cx: at.x, cy: at.y, r: CURVE_MARK, class: 'kn-fig__curve-mark' }),
       text(

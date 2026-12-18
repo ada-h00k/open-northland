@@ -50,9 +50,9 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
     // The cycle's own grant lands first, so the credit is the curve at 5 points (51%): 7 tenths.
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1); // no whole bonus unit yet
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(
-      experienceBonusTenths(experiencePercent(5)),
+      experienceBonusTenths(experiencePercent(5 * EXPERIENCE_XP_PER_POINT)),
     );
-    expect(experienceBonusTenths(experiencePercent(5))).toBe(7);
+    expect(experienceBonusTenths(experiencePercent(5 * EXPERIENCE_XP_PER_POINT))).toBe(7);
   });
 
   it('uses the product specialization instead of faster-growing general trade experience', () => {
@@ -66,9 +66,9 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
     // The completed plank raises its own specialization to 9 points (66%, 9 tenths). General trade XP
     // from other products must not lend its 90%-plus bonus to this one.
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(
-      experienceBonusTenths(experiencePercent(9)),
+      experienceBonusTenths(experiencePercent(9 * EXPERIENCE_XP_PER_POINT)),
     );
-    expect(experienceBonusTenths(experiencePercent(9))).toBe(9);
+    expect(experienceBonusTenths(experiencePercent(9 * EXPERIENCE_XP_PER_POINT))).toBe(9);
   });
 
   it('a mastered carpenter (100%) makes two and a half planks: two shelved, five tenths banked', () => {

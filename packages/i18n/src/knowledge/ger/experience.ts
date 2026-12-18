@@ -37,11 +37,12 @@ export const EXPERIENCE: ArticleGroup = {
               ['Jagd', 'Stück vom Kadaver', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
               ['Fischfang', 'Fisch', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Lehm, Bruchstein, Eisen, Gold, Pilze, Kräuter, Weizen, Schlachtung, Werkstatt',
-                'Stück, beim Schlachten das Tier, in der Werkstatt die Charge',
+                'Lehm, Bruchstein, Eisen, Gold, Pilze, Kräuter, Weizen, Schlachtung',
+                'Stück, beim Schlachten das Tier',
                 '{{exp.craft.repeatsQuoted}}',
                 '{{exp.craft.repeatsFull}}',
               ],
+              ['Werkstatt', 'Charge', '{{exp.workshop.repeatsQuoted}}', '{{exp.workshop.repeatsFull}}'],
               [
                 'Bau, Reparatur',
                 'Hammerschlag auf der Baustelle',

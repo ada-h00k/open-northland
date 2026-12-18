@@ -37,11 +37,12 @@ export const EXPERIENCE: ArticleGroup = {
               ['Polowanie', 'sztuka z truchła', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
               ['Połów', 'ryba', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Glina, kamień, żelazo, złoto, grzyby, zioła, pszenica, ubój, warsztat',
-                'sztuka, przy uboju zwierzę, w warsztacie cykl',
+                'Glina, kamień, żelazo, złoto, grzyby, zioła, pszenica, ubój',
+                'sztuka, przy uboju zwierzę',
                 '{{exp.craft.repeatsQuoted}}',
                 '{{exp.craft.repeatsFull}}',
               ],
+              ['Warsztat', 'cykl', '{{exp.workshop.repeatsQuoted}}', '{{exp.workshop.repeatsFull}}'],
               [
                 'Budowa, naprawa',
                 'uderzenie młotka w plac budowy',

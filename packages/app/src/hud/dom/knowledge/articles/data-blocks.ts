@@ -293,7 +293,7 @@ function experience(): HTMLElement {
   return plainTable(
     [copy.expPoints, copy.expPercent, copy.expStrokes, copy.expExtra],
     EXPERIENCE_POINTS.map((points) => {
-      const percent = systems.experiencePercent(points);
+      const percent = systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_POINT);
       const extra = systems.experienceBonusTenths(percent) / systems.OUTPUT_TENTHS_PER_UNIT;
       return [
         points,

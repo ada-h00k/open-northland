@@ -78,9 +78,11 @@ describe('productionSystem credits a worn tool additively and wears it per cycle
     wearTool(sim, worker, TOOL_WOODEN);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(
-      experienceBonusTenths(experiencePercent(FIVE_POINTS)) + WOODEN_TENTHS,
+      experienceBonusTenths(experiencePercent(FIVE_POINTS * EXPERIENCE_XP_PER_POINT)) + WOODEN_TENTHS,
     );
-    expect(experienceBonusTenths(experiencePercent(FIVE_POINTS)) + WOODEN_TENTHS).toBe(9);
+    expect(
+      experienceBonusTenths(experiencePercent(FIVE_POINTS * EXPERIENCE_XP_PER_POINT)) + WOODEN_TENTHS,
+    ).toBe(9);
   });
 
   it('two iron-tool cycles flush one whole bonus plank, keeping the four tenths', () => {

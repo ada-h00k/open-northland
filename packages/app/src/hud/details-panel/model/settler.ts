@@ -127,7 +127,7 @@ function experienceBonusPct(
   if (spec === systems.FIGHT_EXPERIENCE_TYPE.PERSONAL) return null; // the fight row states its own
   if (track === undefined && WEAPON_XP_KEY_BY_TYPE.has(spec)) return null; // the catapult's buys aim
   if (track !== undefined && isCarrierJob(ctx, track.jobType)) return null;
-  return systems.experiencePercent(systems.experiencePoints(raw));
+  return systems.experiencePercent(raw);
 }
 
 /** The fight row's reading of `experience`, through the sim's seam when the context carries it. */

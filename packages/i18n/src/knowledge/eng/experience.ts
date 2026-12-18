@@ -42,11 +42,12 @@ export const EXPERIENCE: ArticleGroup = {
               ],
               ['Fishing', 'fish', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Clay, quarrystone, iron, gold, mushrooms, herbs, wheat, slaughter, workshop',
-                'piece, animal at slaughter, cycle in a workshop',
+                'Clay, quarrystone, iron, gold, mushrooms, herbs, wheat, slaughter',
+                'piece, animal at slaughter',
                 '{{exp.craft.repeatsQuoted}}',
                 '{{exp.craft.repeatsFull}}',
               ],
+              ['Workshop', 'cycle', '{{exp.workshop.repeatsQuoted}}', '{{exp.workshop.repeatsFull}}'],
               [
                 'Building, repairs',
                 'hammer stroke on a building site',

@@ -42,11 +42,12 @@ export const EXPERIENCE: ArticleGroup = {
               ['Охота', 'штука с туши', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
               ['Рыбалка', 'рыба', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Глина, булыжник, железо, золото, грибы, травы, пшеница, забой, мастерская',
-                'штука, при забое животное, в мастерской цикл',
+                'Глина, булыжник, железо, золото, грибы, травы, пшеница, забой',
+                'штука, при забое животное',
                 '{{exp.craft.repeatsQuoted}}',
                 '{{exp.craft.repeatsFull}}',
               ],
+              ['Мастерская', 'цикл', '{{exp.workshop.repeatsQuoted}}', '{{exp.workshop.repeatsFull}}'],
               [
                 'Постройка, ремонт',
                 'удар молотом по стройке',

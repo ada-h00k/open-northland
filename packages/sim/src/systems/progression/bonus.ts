@@ -1,6 +1,5 @@
 import type { HumanJobExperienceType } from '@open-northland/data';
 import { SettlerProgress } from '../../components/index.js';
-import { type Fixed, fx, ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { personJobOf } from '../readviews/people/stage.js';
@@ -22,20 +21,18 @@ import {
  *   pct(points) = trunc((10000 - 100 * trunc(10000 / (20 * points + 100))) / 98), clamped to [0, 100]
  *
  * a diminishing-returns hyperbola in integer arithmetic: 17/29/38/45/51 percent at points 1..5, 68 at
- * 10, 97 at 100, and 100 from 162 on. Original behavior, matching a bonus table observed on the running
- * original at points 1..11.
+ * 10, 97 at 100, and 100 from 162 on. Original behavior at whole points, matching a bonus table observed
+ * on the running original at points 1..11. Our rule: the curve reads raw XP, so a fraction of a point
+ * counts and a track slower than one point per work still gains on every work.
  */
 
 /** Raw XP per curve point. */
 export const EXPERIENCE_XP_PER_POINT = 100;
 
-/** Curve points raw XP `xp` on any track stands at; partial credit truncates. */
-export function experiencePoints(xp: number): number {
-  return xp > 0 ? Math.trunc(xp / EXPERIENCE_XP_PER_POINT) : 0;
-}
-
-/** The points at which {@link experiencePercent} first reaches 100. */
-export const EXPERIENCE_MASTERY_POINTS = 162;
+/** The raw XP at which {@link experiencePercent} first reaches 100. */
+export const EXPERIENCE_MASTERY_XP = 16_167;
+/** Whole points, the works of a factor-100 track, at which {@link experiencePercent} first reaches 100. */
+export const EXPERIENCE_MASTERY_POINTS = Math.ceil(EXPERIENCE_MASTERY_XP / EXPERIENCE_XP_PER_POINT);
 
 const PERCENT = 100;
 /** The curve's fixed-point scale: percent in hundredths. */
@@ -48,20 +45,20 @@ const CURVE_OFFSET = 100;
  *  approach it. */
 const CURVE_SPREAD = 98;
 
-/** The experience percent at `points`, in [0, 100], monotonically increasing to the plateau. */
-export function experiencePercent(points: number): number {
-  const p = Math.trunc(points);
-  if (p <= 0) return 0;
-  const inverse = Math.trunc(CURVE_SCALE / (CURVE_POINT_WEIGHT * p + CURVE_OFFSET));
+/**
+ * The experience percent at raw `xp` on any track, in [0, 100], monotonically increasing to the plateau.
+ * The hyperbola's denominator is taken in raw XP (scaled by {@link EXPERIENCE_XP_PER_POINT}), so it reads
+ * exactly the original's value at every whole point and a value between its neighbours in between.
+ */
+export function experiencePercent(xp: number): number {
+  const x = Math.trunc(xp);
+  if (x <= 0) return 0;
+  const inverse = Math.trunc(
+    (CURVE_SCALE * EXPERIENCE_XP_PER_POINT) /
+      (CURVE_POINT_WEIGHT * x + CURVE_OFFSET * EXPERIENCE_XP_PER_POINT),
+  );
   const pct = Math.trunc((CURVE_SCALE - CURVE_OFFSET * inverse) / CURVE_SPREAD);
   return Math.min(PERCENT, Math.max(0, pct));
-}
-
-/** The experience percent at `points` as a fraction in [0, ONE]. */
-export function experienceBonus(points: number): Fixed {
-  const pct = experiencePercent(points);
-  if (pct >= PERCENT) return ONE;
-  return fx.div(fx.fromInt(pct), fx.fromInt(PERCENT));
 }
 
 /**
@@ -115,7 +112,7 @@ export function jobExperiencePercent(
   const track = goodType === null ? generalTrackFor(ctx, job) : trackFor(ctx, job, goodType);
   if (track === undefined) return 0;
   const xp = world.get(worker, SettlerProgress).experience.get(track.typeId) ?? 0;
-  return experiencePercent(experiencePoints(xp));
+  return experiencePercent(xp);
 }
 
 /** A person's personal fight counter in its stored units ({@link FIGHT_EXPERIENCE_UNITS_PER_POINT} a

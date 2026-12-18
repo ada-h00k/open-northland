@@ -1220,10 +1220,10 @@ describe('selection details panel model', () => {
     ]);
     const model = buildUnitPanelModel(snapshot, new Set([1]), ctx);
     if (model.kind !== 'settler') throw new Error('expected a settler model');
-    // The collector's own tracks lead, repeats descending; the percents read the curve in raw hundredths
-    // (50 raw → 0%, 100 raw → 17%), and the fight counter states its share alone.
+    // The collector's own tracks lead, repeats descending; the percents read the curve on raw XP, half a
+    // point included (50 raw → 10%, 100 raw → 17%), and the fight counter states its share alone.
     expect(model.experience.map((r) => ({ repeats: r.repeats, bonusPct: r.bonusPct, own: r.own }))).toEqual([
-      { repeats: 5, bonusPct: 0, own: true },
+      { repeats: 5, bonusPct: 10, own: true },
       { repeats: 1, bonusPct: 17, own: true },
       { repeats: 5, bonusPct: null, own: false },
     ]);

@@ -123,7 +123,7 @@ function tradeStarTier(
 ): number {
   let best = 0;
   for (const track of inputs.tradeTracksOf(jobType)) {
-    const percent = systems.experiencePercent(systems.experiencePoints(experience.get(track) ?? 0));
+    const percent = systems.experiencePercent(experience.get(track) ?? 0);
     if (percent > best) best = percent;
   }
   return starTier(best);
