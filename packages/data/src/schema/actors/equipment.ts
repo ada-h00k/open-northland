@@ -68,7 +68,8 @@ export type EquipCriticalHit = z.infer<typeof EquipCriticalHit>;
  * original's step cost drops by a fixed two ticks while a live pair is worn (`sim` `walkStepTicks`).
  *
  * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `walkStepTicksSaved`,
- * `holdsBodyNeeds`) act while the good sits live in a misc slot. A second copy adds nothing: the original
+ * `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while the good sits live
+ * in a misc slot. A second copy adds nothing: the original
  * asks only whether one is carried.
  */
 export const EquipClass = z
@@ -130,7 +131,9 @@ export const EquipClass = z
         e.damageTakenPct === undefined &&
         e.walkStepTicksSaved === undefined &&
         e.frostOnHitPct === undefined &&
-        e.holdsBodyNeeds === undefined),
+        e.holdsBodyNeeds === undefined &&
+        e.needDrainRelief === undefined &&
+        e.stopsToDrink === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a
