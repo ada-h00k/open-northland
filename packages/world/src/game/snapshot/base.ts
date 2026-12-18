@@ -865,7 +865,7 @@ export function settlerNeedsOf(e: SnapshotEntity, tick: number): NeedLevels | un
 /** The bars as the sim last stored them. Each sits on the same side of the sated, drive and critical
  *  levels and ONE as the current bar (the sim's band thresholds), so a reader without the tick may compare
  *  them against those levels and no others. */
-export function storedNeedsOf(e: SnapshotEntity): SettlerNeedsView | undefined {
+export function storedNeedsOf(e: Pick<SnapshotEntity, 'components'>): SettlerNeedsView | undefined {
   const stored = e.components.SettlerNeeds as Partial<Record<keyof SettlerNeedsView, unknown>> | undefined;
   if (stored === undefined) return undefined;
   const hunger = num(stored.hunger);

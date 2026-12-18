@@ -33,8 +33,8 @@ export function ctxOf(sim: Simulation): UnitPanelModelContext {
     people: sim.content,
     identityOf: (components) => settlerIdentityOf(sim.content, components),
     postJob: (post) => postPlayedJob(sim.content, post),
-    fightEffects: (settler, worn, experience) =>
-      systems.fightExperienceEffects(sim.content, settler, worn, experience),
+    fightEffects: (settler, worn, experience, tiredness) =>
+      systems.fightExperienceEffects(sim.content, settler, worn, experience, tiredness),
   };
 }
 

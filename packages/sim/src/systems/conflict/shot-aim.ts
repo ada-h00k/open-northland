@@ -123,9 +123,11 @@ function spreadForRoll(distance: number, fightPoints: number, aimMalus: number, 
   return Math.floor(((roll - threshold) * Math.floor(distance / SCATTER_RANGE_DIVISOR)) / roll);
 }
 
-/** The percent of a settler's shots with `fightPoints` that fly true: the rolls at or under its threshold. */
-export function trueShotPct(fightPoints: number): number {
-  return (Math.min(AIM_ROLL_SPAN, fightPoints + AIM_TRUE_BASE + 1) * PERCENT) / AIM_ROLL_SPAN;
+/** The percent of a settler's shots with `fightPoints`, less `aimMalus`, that fly true: the rolls at or
+ *  under its threshold. */
+export function trueShotPct(fightPoints: number, aimMalus = 0): number {
+  const threshold = Math.max(0, fightPoints + AIM_TRUE_BASE - aimMalus);
+  return (Math.min(AIM_ROLL_SPAN, threshold + 1) * PERCENT) / AIM_ROLL_SPAN;
 }
 
 /** The widest {@link marksmanSpread} a settler with `fightPoints` can draw over `distance` nodes: its worst roll. */

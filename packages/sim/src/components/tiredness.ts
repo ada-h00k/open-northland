@@ -1,7 +1,7 @@
 import { ONE } from '../core/fixed.js';
 import type { Entity, World } from '../ecs/world.js';
 import { NEED_DRIVE_THRESHOLD } from '../systems/lifecycle/needs/scale.js';
-import { SettlerNeeds } from './settler.js';
+import { SettlerNeeds, type SettlerNeedsView } from './settler.js';
 
 /** How tired a body fights: Stamina at the drive level or below, or none left at all. */
 export type Tiredness = 'rested' | 'tired' | 'spent';
@@ -11,7 +11,11 @@ export type Tiredness = 'rested' | 'tired' | 'spent';
  * rested. Reads the stored bar, which the needs pass keeps on the same side of both levels as the derived one.
  */
 export function tirednessOf(world: World, e: Entity): Tiredness {
-  const needs = world.tryGet(e, SettlerNeeds);
+  return tirednessOfNeeds(world.tryGet(e, SettlerNeeds));
+}
+
+/** {@link tirednessOf} off a body's stored bars, as a snapshot holds them. */
+export function tirednessOfNeeds(needs: SettlerNeedsView | undefined): Tiredness {
   if (needs === undefined || needs.drain === 'none') return 'rested';
   if (needs.fatigue >= ONE) return 'spent';
   return needs.fatigue >= NEED_DRIVE_THRESHOLD ? 'tired' : 'rested';

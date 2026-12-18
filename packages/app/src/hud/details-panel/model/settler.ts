@@ -2,6 +2,7 @@ import { WEAPON_XP_KEY_BY_TYPE } from '@open-northland/content/catalog/weapon-ex
 import { formatMessage, messages } from '@open-northland/i18n';
 import {
   type AtomicEffect,
+  components,
   entityById,
   type NeedKind,
   ONE,
@@ -143,7 +144,12 @@ function fightRow(
   const effects =
     ctx.fightEffects === undefined || settler === undefined
       ? undefined
-      : ctx.fightEffects(settler, heldWeaponGood(comps), experience);
+      : ctx.fightEffects(
+          settler,
+          heldWeaponGood(comps),
+          experience,
+          components.tirednessOfNeeds(storedNeedsOf({ components: comps })),
+        );
   return {
     sharePct,
     dealtPct: effects?.dealtPct ?? null,

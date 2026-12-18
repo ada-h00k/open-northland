@@ -1273,6 +1273,12 @@ describe('selection details panel model', () => {
       takenCutPct: 20,
       accuracyPct: systems.trueShotPct(HALF_FIGHT),
     });
+    // With no Stamina left a malus point is a percentage point of true shots lost.
+    const spent = { hunger: 0, fatigue: ONE, enjoyment: 0, piety: 0, asOf: 0, drain: 'body' };
+    const bow = { Equipment: { weapon: { goodType: GOOD_BOW_SHORT } } };
+    expect(fightOf(JOB_SOLDIER, { ...bow, SettlerNeeds: spent })?.accuracyPct).toBe(
+      systems.trueShotPct(HALF_FIGHT) - systems.SPENT_AIM_MALUS_PCT,
+    );
     // A heroine's shot flies true whatever her counter; the blows she takes are still cut.
     expect(fightOf(JOB_HERO, { Hero: { hero: XENA } })).toEqual({
       sharePct: HALF_FIGHT,

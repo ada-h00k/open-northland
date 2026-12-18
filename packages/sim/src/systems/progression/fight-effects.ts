@@ -1,6 +1,6 @@
 import type { ContentSet } from '@open-northland/data';
-import type { SettlerIdentity } from '../../components/index.js';
-import { trueShotPct } from '../conflict/shot-aim.js';
+import type { SettlerIdentity, Tiredness } from '../../components/index.js';
+import { tiredAimMalus, trueShotPct } from '../conflict/shot-aim.js';
 import { attackerWeapon } from '../conflict/weapons.js';
 import { isHeroJob, isRangedWeapon } from '../readviews/index.js';
 import {
@@ -19,7 +19,8 @@ export interface FightExperienceEffects {
   readonly dealtPct: number | null;
   /** The cut on every blow and shot that strikes him. */
   readonly takenCutPct: number;
-  /** The share of his shots that fly true; null without a bow, or for a hero, who always shoots true. */
+  /** The share of his shots that fly true, his tiredness counted; null without a bow, or for a hero, who
+   *  always shoots true. */
   readonly accuracyPct: number | null;
 }
 
@@ -34,12 +35,13 @@ function percentOff(probed: number): number {
 }
 
 /** {@link FightExperienceEffects} of a person of `settler`'s identity holding `heldGood` in his weapon slot,
- *  with `experience` as his `SettlerProgress` holds it. */
+ *  with `experience` as his `SettlerProgress` holds it and as tired as `tiredness`. */
 export function fightExperienceEffects(
   content: ContentSet,
   settler: SettlerIdentity,
   heldGood: number | undefined,
   experience: ReadonlyMap<number, number>,
+  tiredness: Tiredness = 'rested',
 ): FightExperienceEffects {
   const held = attackerWeapon({ content }, settler.tribe, settler.jobType, heldGood);
   const units = personalFightUnits(experience);
@@ -47,7 +49,7 @@ export function fightExperienceEffects(
   if (held === null) return { dealtPct: null, takenCutPct, accuracyPct: null };
   if (isRangedWeapon(held.weapon)) {
     const aims = !isHeroJob(content, settler.jobType);
-    const accuracyPct = aims ? trueShotPct(personalFightPoints(experience)) : null;
+    const accuracyPct = aims ? trueShotPct(personalFightPoints(experience), tiredAimMalus(tiredness)) : null;
     return { dealtPct: null, takenCutPct, accuracyPct };
   }
   const dealtUnits = fightUnitsWith(experience, held.weapon.mainType);

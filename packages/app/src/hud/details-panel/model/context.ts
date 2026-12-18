@@ -127,12 +127,13 @@ export interface UnitPanelModelContext {
    *  bow plays. */
   readonly postJob: (post: BuildingDef['workers'][number]) => number;
   /** The sim's fight-experience read (`systems.fightExperienceEffects`): what a person's fight counter
-   *  buys with the weapon he holds. Absent leaves the fight row without its bonuses. */
+   *  buys with the weapon he holds, as tired as he is. Absent leaves the fight row without its bonuses. */
   readonly fightEffects?:
     | ((
         settler: components.SettlerIdentity,
         heldWeaponGood: number | undefined,
         experience: ReadonlyMap<number, number>,
+        tiredness: components.Tiredness,
       ) => systems.FightExperienceEffects)
     | undefined;
   /** The viewer seat's stance toward another owner, for a foreign person's owner line. */
