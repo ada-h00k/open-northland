@@ -14,9 +14,15 @@ import type { ContentNameKind, FindingPath } from '../validate/findings.js';
  * The map-facing names the pack published and then renamed. A map-facing name is never renamed or
  * removed without a row here. A row works as a migration does: every reader of a map gets its
  * documents with the new name, so the editor saves it, and the importer writes it for an original
- * that spells the old one. No published name has been renamed yet.
+ * that spells the old one. The druid's food and stamina potion tracks left the pack with the potions
+ * he no longer brews, so their experience counts as healing potion experience.
  */
-export const CONTENT_NAME_ALIASES: ContentNameAliases = {};
+export const CONTENT_NAME_ALIASES: ContentNameAliases = {
+  experienceTracks: {
+    druid_potion_food: 'druid_potion_healing',
+    druid_potion_stamina: 'druid_potion_healing',
+  },
+};
 
 /** The name space each kind of name a document holds is looked up in; null for a building set, whose
  *  id, like a look's variant, is never renamed, and for a hero, whom the format names itself. */
