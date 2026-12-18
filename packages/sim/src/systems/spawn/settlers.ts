@@ -42,6 +42,7 @@ import { positionOfNode } from '../../nav/halfcell.js';
 import type { SystemContext } from '../context.js';
 import { holdToGatherGood } from '../economy/gather-goods.js';
 import { jobCanHarvestGood, syncWorkFlagToJob } from '../economy/work-flag.js';
+import { formCarriedGoods } from '../equipment/index.js';
 import { rollInitialNeed } from '../lifecycle/needs/index.js';
 import { evictSettlerFromBlockedSpawn } from '../movement/evict.js';
 import { anchorAtFeet, stampDefaultStance } from '../orders/index.js';
@@ -272,6 +273,8 @@ export function spawnSettler(
 ): Entity | null {
   const e = createSettler(world, ctx.content, ctx.rng, command, ctx.names);
   if (e === null) return null;
+  // A bag the spawn filled forms what it holds the pair of, as a bag filled in play does.
+  formCarriedGoods(world, ctx, e);
   // A commanded spawn takes its (x,y) on trust and authored maps routinely name a cell inside a house body,
   // so the eviction must run before anything reads the position, including the work flag planted below.
   evictSettlerFromBlockedSpawn(world, ctx, e);

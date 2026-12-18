@@ -112,6 +112,27 @@ describe('carried food and provisions', () => {
     expect(sim.world.get(soldier, Equipment).misc).toEqual([null, fresh(PROVISIONS), null, null]);
   });
 
+  it('a soldier spawned with food and unopened mead, or a man taking the trade with them, holds provisions', () => {
+    const sim = freshSim();
+    const bag = [{ goodType: MEAD }, { goodType: FOOD }];
+    sim.enqueueSetup({
+      kind: 'spawnSettler',
+      jobType: SOLDIER,
+      x: 2,
+      y: 2,
+      tribe: VIKING,
+      equipment: { misc: bag },
+    });
+    sim.step();
+    const [spawned] = sim.world.query(Equipment);
+    expect(spawned === undefined ? [] : carried(sim, spawned)).toEqual([PROVISIONS, null, null, null]);
+
+    const recruit = manAt(sim, 2, 4, WOODCUTTER);
+    carry(sim, recruit, [fresh(FOOD), fresh(MEAD)]);
+    applyTradeChange(sim.world, ctxOf(sim), recruit, SOLDIER);
+    expect(carried(sim, recruit)).toEqual([PROVISIONS, null, null, null]);
+  });
+
   it('nothing forms with an opened mead, nor in the bag of a man who is no soldier', () => {
     const sim = freshSim();
     const soldier = manAt(sim, 2, 2, SOLDIER);

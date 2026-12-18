@@ -40,6 +40,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { nodeOfPosition, positionOfNode } from '../../../nav/halfcell.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
+import { formCarriedGoods } from '../../equipment/index.js';
 // Deliberately the module, not `orders/index.js`: that barrel re-exports `orders/work/employment.js`, which
 // imports this package's barrel, so a barrel import would close an import cycle.
 import { anchorAtFeet, moveAnchor, stampDefaultStance } from '../../orders/combat.js';
@@ -142,6 +143,7 @@ function retireTradeState(
     world.remove(e, AssistantRecruit); // leaving the fighter band cancels the assistant's booking
   }
   if (!isSoldierJob(ctx.content, jobType)) shedSoldierGoods(world, ctx, e);
+  else formCarriedGoods(world, ctx, e); // the bag of a new soldier forms what only a soldier may hold
   syncWorkFlagToJob(world, ctx, e, jobType);
   // The counters name the old trade's goods; a re-order into the same trade keeps them.
   if (tradeChanged) world.remove(e, ProductionCounters);
