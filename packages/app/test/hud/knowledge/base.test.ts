@@ -11,12 +11,14 @@ import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 const base = () => createKnowledgeBase(knowledgeContent());
 
 describe('the knowledge base goods', () => {
-  it('answers a meal type with its dish, in lookups and in the recipes that name it', () => {
+  it('answers a meal type with its dish in the goods graph, and names it as itself where a recipe takes it', () => {
     const knowledge = base();
     expect(knowledge.goodByType.get(GOOD.food_simple)?.id).toBe('bread');
     expect(knowledge.goodByType.get(GOOD.food_extra)?.id).toBe('candy');
     const amulet = knowledge.buildingById.get('work_bakery_00')?.recipes[1];
     expect(amulet?.inputs[0]?.goodType).toBe(GOOD.bread);
+    expect(amulet?.namedInputs[0]?.goodType).toBe(GOOD.food_simple);
+    expect(knowledge.mealByType.get(GOOD.food_simple)?.name).toBe(messages().goods.food_simple);
     expect(knowledge.buildingById.get('work_druid_00')?.tech?.goods[0]?.id).toBe(GOOD.bread);
   });
 

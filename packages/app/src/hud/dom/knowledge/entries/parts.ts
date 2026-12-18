@@ -72,13 +72,14 @@ export function goodLink(context: KnowledgeContext, good: KnowledgeGood, amount?
   );
 }
 
-/** The goods of a bill by type; a type the reference hides drops out. */
+/** The goods of a bill by type, a meal under its own name; a type the reference hides drops out. */
 export function goodLinks(
   context: KnowledgeContext,
   rows: readonly { readonly goodType: number; readonly amount: number }[],
 ): readonly HTMLElement[] {
+  const { mealByType, goodByType } = context.base;
   return rows.flatMap((row) => {
-    const good = context.base.goodByType.get(row.goodType);
+    const good = mealByType.get(row.goodType) ?? goodByType.get(row.goodType);
     return good === undefined ? [] : [goodLink(context, good, row.amount)];
   });
 }

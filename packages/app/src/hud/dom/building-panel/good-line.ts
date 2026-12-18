@@ -66,15 +66,19 @@ export function createGoodLine(icons: GoodIconPainter): GoodLine {
   let needTexts = '';
   let chips: HTMLElement[] = [];
 
-  /** Show the ingredients only when all of them fit beside the name: a part of the list would read
-   *  as the whole recipe. A wrapped chip sits below the first; the tooltip still lists them all. */
+  /** Show the ingredients beside the name with their figures, else as icons alone, else none: a part
+   *  of the list would read as the whole recipe. A wrapped chip sits below the first; the tooltip still
+   *  lists them all. */
   const fitNeeds = (): void => {
-    const top = chips[0]?.offsetTop;
-    setClass(
-      needs,
-      'on-cargo-row__needs--clipped',
-      chips.some((chip) => chip.offsetTop !== top),
-    );
+    const wraps = (): boolean => {
+      const top = chips[0]?.offsetTop;
+      return chips.some((chip) => chip.offsetTop !== top);
+    };
+    setClass(needs, 'on-cargo-row__needs--clipped', false);
+    setClass(needs, 'on-cargo-row__needs--icons', false);
+    if (!wraps()) return;
+    setClass(needs, 'on-cargo-row__needs--icons', true);
+    setClass(needs, 'on-cargo-row__needs--clipped', wraps());
   };
   // The name's width and the panel's first layout move the room left; a hidden chip keeps its box.
   let resizes: ResizeObserver | null = null;

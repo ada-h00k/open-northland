@@ -47,10 +47,14 @@ describe('goods chains', () => {
     expect(rawCost(knowledge, GOOD.wood)).toEqual(new Map([[GOOD.wood, 1]]));
   });
 
-  it('bills a card from its recipe, or lists alternatives where only edges feed it', () => {
+  it('bills a card from its recipe, a meal as itself, or lists alternatives where only edges feed it', () => {
     const knowledge = base();
     expect(billOf(knowledge, good(knowledge, 'bread'))).toEqual([
       { good: good(knowledge, 'flour'), amount: 3, alternative: false },
+    ]);
+    expect(billOf(knowledge, good(knowledge, 'amulet_food')).map((i) => i.good.id)).toEqual([
+      'food_simple',
+      'iron',
     ]);
     expect(billOf(knowledge, good(knowledge, 'meat')).map((i) => [i.good.id, i.alternative])).toEqual([
       ['prey', false],

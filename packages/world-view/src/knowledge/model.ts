@@ -71,7 +71,10 @@ export interface KnowledgeTech {
 }
 
 export interface KnowledgeRecipe {
+  /** A meal folded into its dish, so the goods graph runs through the bakery. */
   readonly inputs: readonly GoodQuantity[];
+  /** The inputs as the recipe names them, a meal as itself. */
+  readonly namedInputs: readonly GoodQuantity[];
   readonly outputs: readonly GoodQuantity[];
   /** The good the batch's produce clip is bound to, before a meal folds into its dish. */
   readonly madeGood: number | null;
@@ -221,9 +224,12 @@ export interface KnowledgeBase {
   readonly animals: readonly KnowledgeAnimal[];
   readonly goodRequirements: ReadonlyMap<number, readonly KnowledgeRequirement[]>;
   readonly gatheredBy: ReadonlyMap<number, readonly KnowledgeWorkerName[]>;
+  /** Also holds the meals `goods` leaves out. */
   readonly goodById: ReadonlyMap<string, KnowledgeGood>;
   /** Also answers a meal's type id with its dish. */
   readonly goodByType: ReadonlyMap<number, KnowledgeGood>;
+  /** The meals by type: a recipe input or a bag form naming one takes any dish of its kind. */
+  readonly mealByType: ReadonlyMap<number, KnowledgeGood>;
   readonly buildingById: ReadonlyMap<string, KnowledgeBuilding>;
   readonly buildingByType: ReadonlyMap<number, KnowledgeBuilding>;
   readonly jobById: ReadonlyMap<string, KnowledgeJob>;

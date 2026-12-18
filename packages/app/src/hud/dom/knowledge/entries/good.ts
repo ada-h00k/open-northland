@@ -73,7 +73,7 @@ export function recipeTable(context: KnowledgeContext, sources: readonly RecipeS
       node(
         'tr',
         '',
-        billColumn(context, recipe.inputs),
+        billColumn(context, recipe.namedInputs),
         node('td', 'kn-recipes__arrow', '→'),
         billColumn(context, recipe.outputs),
         node(
@@ -127,12 +127,10 @@ export function obtainBlock(
   };
 }
 
-/** The goods a carried good forms from in a soldier's bag (`formedFrom`), a meal shown as its dish. */
+/** The goods a carried good forms from in a soldier's bag (`formedFrom`). */
 function formedFrom(context: KnowledgeContext, good: KnowledgeGood): readonly KnowledgeGood[] {
-  const { base } = context;
   return (good.equip?.formedFrom ?? []).flatMap((id) => {
-    const type = base.content.goods.find((row) => row.id === id)?.typeId;
-    const part = type === undefined ? undefined : base.goodByType.get(type);
+    const part = context.base.goodById.get(id);
     return part === undefined ? [] : [part];
   });
 }
@@ -184,7 +182,9 @@ function effectBlock(good: KnowledgeGood): EntryBlock | null {
       ...equipEffects(equip, (ticks) => ticks * SECONDS_PER_TICK),
       ...(equip.category === 'boots' ? bootEffects() : []),
     ];
-    if (effects.length > 0) parts.push(paragraph(effects.join('. ')));
+    // One clause reads as a label; several read as sentences and close with a full stop.
+    const [first, ...more] = effects;
+    if (first !== undefined) parts.push(paragraph(more.length === 0 ? first : `${effects.join('. ')}.`));
     const durability = equipDurability(equip);
     if (durability !== null) rows.push([text.durability, durability]);
   }

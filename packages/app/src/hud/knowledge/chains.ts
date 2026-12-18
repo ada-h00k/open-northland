@@ -198,12 +198,16 @@ export function downstreamOf(base: KnowledgeBase, goodType: number): ReadonlySet
   return walk(goodType, (type) => outputsOf(base, type).map((e) => e.to));
 }
 
-/** What one unit is made of: a yard's cost for a vehicle, else its first recipe's inputs. */
-function directBill(base: KnowledgeBase, goodType: number): readonly GoodQuantity[] {
+/** What one unit is made of: a yard's cost for a vehicle, else its first recipe's `side` of inputs. */
+function directBill(
+  base: KnowledgeBase,
+  goodType: number,
+  side: 'inputs' | 'namedInputs' = 'inputs',
+): readonly GoodQuantity[] {
   const good = base.goodByType.get(goodType);
   const bill =
     good === undefined || good.vehicleHouse === null
-      ? recipesOf(base, goodType)[0]?.recipe.inputs
+      ? recipesOf(base, goodType)[0]?.recipe[side]
       : vehicleBill(base, good);
   return bill ?? [];
 }
@@ -220,13 +224,14 @@ export function rawCost(base: KnowledgeBase, goodType: number): ReadonlyMap<numb
   return into;
 }
 
-/** The inputs a tree card lists: the bill, or for a good with none the alternatives feeding it. */
+/** The inputs a tree card lists: the bill, a meal under its own name, or for a good with none the
+ *  alternatives feeding it. */
 export function billOf(base: KnowledgeBase, good: KnowledgeGood): readonly BillInput[] {
   const shown = (goodType: number, amount: number, alternative: boolean): BillInput[] => {
-    const input = base.goodByType.get(goodType);
+    const input = base.mealByType.get(goodType) ?? base.goodByType.get(goodType);
     return input === undefined ? [] : [{ good: input, amount, alternative }];
   };
-  const bill = directBill(base, good.typeId);
+  const bill = directBill(base, good.typeId, 'namedInputs');
   if (bill.length > 0) return bill.flatMap((i) => shown(i.goodType, i.amount, false));
   return inputsOf(base, good.typeId).flatMap((edge, index) => shown(edge.from, 1, index > 0));
 }

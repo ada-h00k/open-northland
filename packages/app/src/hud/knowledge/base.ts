@@ -79,12 +79,13 @@ const PERCENT = 100;
 const NON_GOODS: ReadonlySet<string> = new Set(['anything', 'chest']);
 /** The ox-less cart is a stage of the ox cart, never a vehicle of its own. */
 const UNLISTED_VEHICLES: ReadonlySet<string> = new Set(['cart_no_ox']);
-/** A dish is a meal once it leaves the bakery, so a recipe naming the meal shows the dish. */
+/** A dish is a meal once it leaves the bakery, so the goods graph runs a meal through its dish. A recipe
+ *  input or a bag form naming the meal takes any dish of its kind, so its line keeps the meal's name. */
 const DISH_OF_MEAL: ReadonlyMap<string, string> = new Map([
   ['food_simple', 'bread'],
   ['food_extra', 'candy'],
 ]);
-/** Goods no player handles under that name, or that nothing in the game makes. */
+/** Goods no list shows: a meal, reached only from the lines that name it, and goods nothing makes. */
 const HIDDEN_GOODS: ReadonlySet<string> = new Set([...DISH_OF_MEAL.keys(), 'sausage', 'fruit']);
 const BREEDER_JOB_ID = 'breeder';
 /** A building shoots it on its own clock, set by who shelters inside, so its row's clip times nothing. */
@@ -194,10 +195,11 @@ function buildGoods(joins: Joins): KnowledgeGood[] {
   const candyMeal = mealOfAtomic(joins, systems.EAT_CANDY_ATOMIC_ID);
   const slaughterYield = slaughterYielder(joins);
   return content.goods
-    .filter((g) => !NON_GOODS.has(g.id) && !HIDDEN_GOODS.has(g.id))
+    .filter((g) => !NON_GOODS.has(g.id) && (!HIDDEN_GOODS.has(g.id) || DISH_OF_MEAL.has(g.id)))
     .map(withGoodOverlays)
     .map((g) => {
       const edibleForm = systems.EDIBLE_FORM_BY_DISH.get(g.id) ?? null;
+      const eatenAs = edibleForm ?? (DISH_OF_MEAL.has(g.id) ? g.id : null);
       return {
         typeId: g.typeId,
         id: g.id,
@@ -213,7 +215,7 @@ function buildGoods(joins: Joins): KnowledgeGood[] {
         slaughterYield: slaughterYield(g.typeId),
         edibleForm,
         equip: g.equip ?? null,
-        meal: edibleForm === null ? null : edibleForm === CANDY_MEAL_GOOD ? candyMeal : plainMeal,
+        meal: eatenAs === null ? null : eatenAs === CANDY_MEAL_GOOD ? candyMeal : plainMeal,
       };
     });
 }
@@ -257,6 +259,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
     produces: b.produces.map(shownType),
     recipes: b.recipes.map((r) => ({
       inputs: shownQuantities(r.inputs),
+      namedInputs: r.inputs,
       outputs: shownQuantities(r.outputs),
       madeGood: r.outputs[0]?.goodType ?? null,
       fallbackTicks: r.ticks,
@@ -514,7 +517,9 @@ function goodsByType(
  */
 export function createKnowledgeBase(content: ContentSet, help: ObjectHelp | null = null): KnowledgeBase {
   const joins = createJoins(content, help);
-  const goods = buildGoods(joins);
+  const everyGood = buildGoods(joins);
+  const goods = everyGood.filter((g) => !HIDDEN_GOODS.has(g.id));
+  const meals = everyGood.filter((g) => DISH_OF_MEAL.has(g.id));
   const buildings = buildBuildings(joins);
   const requirements = buildRequirements(joins);
   const edges = buildTechEdges(joins);
@@ -532,8 +537,9 @@ export function createKnowledgeBase(content: ContentSet, help: ObjectHelp | null
     animals: animalRows(joins),
     goodRequirements: requirements.good,
     gatheredBy: edges.gatheredBy,
-    goodById: new Map(goods.map((g) => [g.id, g])),
+    goodById: new Map(everyGood.map((g) => [g.id, g])),
     goodByType: goodsByType(goods, joins.typeOfGood),
+    mealByType: new Map(meals.map((g) => [g.typeId, g])),
     buildingById: new Map(buildings.map((b) => [b.id, b])),
     buildingByType: new Map(buildings.map((b) => [b.typeId, b])),
     jobById: new Map(jobs.map((j) => [j.id, j])),
