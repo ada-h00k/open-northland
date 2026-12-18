@@ -1,8 +1,10 @@
 import {
   Carrying,
+  clearNeedOrder,
   Equipment,
   Fleeing,
   Frightened,
+  type NeedKind,
   NeedOrder,
   NoRegeneration,
   Owner,
@@ -109,11 +111,12 @@ export function stoppingDrinkMayBeDue(world: World, ctx: SystemContext, e: Entit
  * The draught `e`, standing at `at` (its own node unless given), would stop for, or null. One with a drain
  * relief (mead, provisions) is due while no relief runs, no carried good holds both bars still, and hunger
  * or fatigue has fallen to the level `stop` names; failing that, one that restores a bar on a stop (carried
- * food, provisions) is due when that bar is at the drive level, hunger first. Owner's rule: a soldier whose
- * regeneration the player prohibited stops only while the battle alert does not hold it, with no fight and
- * no enemy it sees near, so it never stands eating or drinking in the line; and, like every draught, never
- * while a player's need order is pending. A caller that will not stop for the draught passes no `front`,
- * and such a soldier is held without asking it.
+ * food, provisions) is due when that bar is at the drive level, hunger first. While a player's need order is
+ * pending only a draught that restores the ordered bar on a stop is due, whatever the bar reads
+ * ({@link orderedDraught}). Owner's rule: a soldier whose regeneration the player prohibited stops only while
+ * the battle alert does not hold it, with no fight and no enemy it sees near, so it never stands eating or
+ * drinking in the line, unless the player ordered the need answered. A caller that will not stop for the
+ * draught passes no `front`, and such a soldier is held without asking it.
  */
 function stoppingDraughtDue(
   world: World,
@@ -125,7 +128,7 @@ function stoppingDraughtDue(
 ): CarriedDraught | null {
   const draught = carriedStoppingDraughtDue(world, ctx, e, stop);
   // Asked last: the alert may sweep the settlers.
-  if (draught === null || !world.has(e, NoRegeneration)) return draught;
+  if (draught === null || !world.has(e, NoRegeneration) || world.has(e, NeedOrder)) return draught;
   return front === null || battleHolds(world, front, e, at) ? null : draught;
 }
 
@@ -138,13 +141,15 @@ function carriedStoppingDraughtDue(
 ): CarriedDraught | null {
   const needs = world.tryGet(e, SettlerNeeds);
   if (needs === undefined) return null;
+  const ordered = world.tryGet(e, NeedOrder)?.need;
+  if (ordered !== undefined) return orderedDraught(world, ctx, e, ordered);
   // Asked whenever a settler plans, so the bars answer first, then the misc row: few carry anything there.
   const hunger = needLevel(needs, 'hunger', ctx.tick);
   const fatigue = needLevel(needs, 'fatigue', ctx.tick);
   const level = drinkLevel(stop);
   const relief = (hunger >= level || fatigue >= level) && !drainReliefCovers(needs, ctx.tick);
   if (!(relief || pressing(hunger) || pressing(fatigue)) || !carriesMisc(world, e)) return null;
-  if (world.has(e, NeedOrder) || !carriesNeeds(world, ctx.content, e)) return null;
+  if (!carriesNeeds(world, ctx.content, e)) return null;
   if (relief && !holdsBodyNeeds(world, ctx.content, e)) {
     const draught = draughtFor(world, ctx, e, 'drainRelief');
     if (draught !== null) return draught;
@@ -152,6 +157,26 @@ function carriedStoppingDraughtDue(
   const meal = pressing(hunger) ? draughtFor(world, ctx, e, 'stopHunger') : null;
   if (meal !== null || !pressing(fatigue)) return meal;
   return draughtFor(world, ctx, e, 'stopFatigue');
+}
+
+/** The stop that answers a need order from the bag, by the ordered need. */
+const ORDERED_STOP: Partial<Record<NeedKind, 'stopHunger' | 'stopFatigue'>> = {
+  hunger: 'stopHunger',
+  fatigue: 'stopFatigue',
+};
+
+/** The carried good that answers a player's order for `ordered` on a stop: one that restores that bar
+ *  (carried food for hunger, provisions for either). Mead, which only slows the bars, waits for the order to
+ *  be answered. */
+function orderedDraught(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  ordered: NeedKind,
+): CarriedDraught | null {
+  const effect = ORDERED_STOP[ordered];
+  if (effect === undefined || !carriesMisc(world, e) || !carriesNeeds(world, ctx.content, e)) return null;
+  return draughtFor(world, ctx, e, effect);
 }
 
 /** Whether the battle alert holds `e` at `at`, or where it stands; an unowned settler has no side to read
@@ -232,14 +257,19 @@ export function drinkSip(world: World, ctx: SystemContext, e: Entity, slot: numb
 }
 
 /** One use gives everything its good names: every bar it restores, so a draught taken for hunger also
- *  rests, and the drain relief it starts. */
+ *  rests, and the drain relief it starts. A bar it restores answers a player's order for that need. */
 function sip(world: World, ctx: SystemContext, e: Entity, draught: CarriedDraught): void {
   const { restorePct, needDrainRelief } = draught.equip;
   if (restorePct?.hunger !== undefined || restorePct?.fatigue !== undefined) {
     const s = mutNeeds(world, e, ctx.tick);
-    if (restorePct.hunger !== undefined) s.hunger = applyNeedUnits(s.hunger, reserveUnits(restorePct.hunger));
-    if (restorePct.fatigue !== undefined)
+    if (restorePct.hunger !== undefined) {
+      s.hunger = applyNeedUnits(s.hunger, reserveUnits(restorePct.hunger));
+      clearNeedOrder(world, e, 'hunger');
+    }
+    if (restorePct.fatigue !== undefined) {
       s.fatigue = applyNeedUnits(s.fatigue, reserveUnits(restorePct.fatigue));
+      clearNeedOrder(world, e, 'fatigue');
+    }
   }
   if (needDrainRelief !== undefined) startDrainRelief(world, e, ctx.tick, needDrainRelief);
   spendSip(world, ctx, e, draught.slot);

@@ -373,6 +373,20 @@ describe('drink drive - hunger and fatigue draughts', () => {
       if (need === 'hunger') expect(sim.world.has(settler, MoveGoal)).toBe(true);
     }
   });
+
+  it("answers a soldier's hunger order from the food he carries when no store has any, and clears the order", () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+    const soldier = needsSettlerAt(sim, 0, 0, { hunger: HALF }, SOLDIER);
+    carryDraughts(sim, soldier, [fresh(MEAD), fresh(FOOD)]);
+    sim.world.add(soldier, NeedOrder, { need: 'hunger' });
+
+    plannerSystem(sim.world, ctxOf(sim));
+    expect(drinkingSlot(sim, soldier)).toBe(1);
+    finishClip(sim, soldier);
+    expect(needsOf(sim, soldier).hunger).toBe(fx.sub(HALF, PORTION));
+    expect(sim.world.get(soldier, Equipment).misc).toEqual([fresh(MEAD), null, null, null]);
+    expect(sim.world.has(soldier, NeedOrder)).toBe(false);
+  });
 });
 
 describe('healing draught - below half of max hitpoints', () => {
