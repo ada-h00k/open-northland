@@ -156,6 +156,8 @@ export const plContent = {
     amulet_crithit: 'Amulet precyzji',
     amulet_speed: 'Amulet wiatru',
     amulet_frost: 'Amulet Mrozu',
+    amulet_wanderer: 'Amulet Wędrowca',
+    provisions: 'Prowiant',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',

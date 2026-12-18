@@ -162,6 +162,8 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   },
   { typeId: 155, id: 'amulet_speed', name: 'Amulet of Speed', storable: true },
   { typeId: 166, id: 'amulet_frost', name: 'Amulet of Frost', storable: true },
+  { typeId: 167, id: 'provisions', name: 'Provisions', storable: true },
+  { typeId: 168, id: 'amulet_wanderer', name: "Wanderer's Amulet", storable: true },
   // Real goodtypes, but herded, driven or sentinel rather than warehoused, so no stock slot and no icon.
   { typeId: 156, id: 'prey', name: 'Game', storable: false },
   { typeId: 157, id: 'sheep', name: 'Sheep', storable: false },
@@ -190,7 +192,8 @@ export const SLAY_ATOMIC_BY_GOOD_ID: Readonly<Record<string, number>> = {
 /**
  * `goodtypes.ini atomicForProduction` per good id, transcribed from the extracted `content/ir.json`: the
  * atomic a worker performs to make that ware, which is also the `setatomic` join key its trade's craft
- * animation hangs on. `coin` (51) and `sausage` (49) are omitted with the goods themselves.
+ * animation hangs on. `coin` (51) and `sausage` (49) are omitted with the goods themselves, and the
+ * food and stamina amulets with their production.
  */
 export const PRODUCE_ATOMIC_BY_GOOD_ID: Readonly<Record<string, number>> = {
   flour: 46,
@@ -225,12 +228,11 @@ export const PRODUCE_ATOMIC_BY_GOOD_ID: Readonly<Record<string, number>> = {
   potion_stamina_big: 75,
   potion_heal_small: 76,
   potion_heal_big: 77,
-  amulet_food: 51,
-  amulet_stamina: 51,
-  amulet_strength: 51,
-  amulet_defense: 51,
-  amulet_crithit: 51,
-  amulet_speed: 51,
+  amulet_strength: 92,
+  amulet_defense: 92,
+  amulet_crithit: 92,
+  amulet_speed: 92,
+  amulet_wanderer: 92,
   sheep: 85,
   cattle: 86,
   handcart: 39,

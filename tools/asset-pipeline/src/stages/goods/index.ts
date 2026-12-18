@@ -18,7 +18,7 @@ export { resolveGoodIcons } from './icons.js';
  * observed from the original 1024×768 storehouse, not an extracted lookup.
  */
 
-/** The shared good-pile bob sheet (155 bobs, up to 5 growth states per good). */
+/** The shared good-pile bob sheet (165 bobs, up to 5 growth states per good). */
 const GOODS_BMD = `${DATA_BOBS_DIR}/ls_goods.bmd`;
 
 /** `loadLayer` stem of the emitted recolourable indexed goods atlas. */

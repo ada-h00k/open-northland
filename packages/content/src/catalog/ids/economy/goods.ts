@@ -13,8 +13,8 @@ export const GOOD_GOLD = 7;
 export const GOOD_COIN = 8;
 export const GOOD_MUSHROOM = 14;
 
-/** Synthetic sandbox-only goods have no ir.json counterpart, so they sit above the real (1-65) and
- *  extended (101-165) id ranges and never collide with a real good. */
+/** Synthetic sandbox-only goods have no ir.json counterpart, so they sit above the real (1-68) and
+ *  extended (101-168) id ranges and never collide with a real good. */
 const SYNTHETIC_GOOD_BASE = 200;
 export const GOOD_PLANK = SYNTHETIC_GOOD_BASE;
 
@@ -67,6 +67,8 @@ export const GOOD_AMULET_DEFENSE = 153;
 export const GOOD_AMULET_CRITICAL_HIT = 154;
 export const GOOD_AMULET_SPEED = 155;
 export const GOOD_AMULET_FROST = 166;
+export const GOOD_PROVISIONS = 167;
+export const GOOD_AMULET_WANDERER = 168;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;

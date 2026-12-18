@@ -156,6 +156,8 @@ export const ruContent = {
     amulet_crithit: 'Амулет точности',
     amulet_speed: 'Амулет ветра',
     amulet_frost: 'Амулет мороза',
+    amulet_wanderer: 'Амулет странника',
+    provisions: 'Провиант',
     prey: 'Дичь',
     sheep: 'Овца',
     cattle: 'Бык',

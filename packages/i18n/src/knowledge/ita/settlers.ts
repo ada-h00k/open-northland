@@ -21,14 +21,14 @@ export const SETTLERS: ArticleGroup = {
               [
                 'Energia',
                 '100% in {{need.drainMinutes}} min',
-                'sì',
+                'sì, secondo il lavoro',
                 '[[article:food|un pasto]]',
                 '[[article:health|muore dopo {{health.starveTime}}]]',
               ],
               [
                 'Resistenza',
                 '100% in {{need.drainMinutes}} min',
-                'sì',
+                'sì, secondo il lavoro',
                 'il sonno',
                 'attacchi più lenti del {{fatigue.spentAttackPct}}% e probabilità di un tiro preciso più bassa di {{fatigue.spentAimPct}} punti percentuali; il passo rallenta già dal {{need.drivePct}}%',
               ],
@@ -48,6 +48,38 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             foot: 'A inizio mappa ogni barra è casuale, {{need.startMinPct}}-100%. Senza [[good:shoes|Scarpe]], {{need.barefootSampleSteps}} passi costano il {{need.barefootRoadPct}}% di energia su strada, il {{need.barefootLandPct}}% su terreno aperto e fino al {{need.barefootMaxPct}}% sul terreno più difficile, il doppio sotto carico.',
+          },
+        },
+        {
+          h: 'Lavoro',
+        },
+        {
+          table: {
+            head: ['Lavoro', 'Per esempio', 'Per minuto di lavoro'],
+            rows: [
+              [
+                'Semplice: raccolta, agricoltura, erbe, pesca, caccia, acqua e miele, allevamento, giullare',
+                '[[good:wheat|Mietitura]]',
+                '{{work.simplePct}}%',
+              ],
+              [
+                'Artigianato: costruzione, mulino, panetteria, birreria, ceramica, scalpellino, falegnameria, scarpe e tuniche, salsicce, olio',
+                '[[good:bread|Pane]]',
+                '{{work.craftPct}}%',
+              ],
+              [
+                'Avanzato: attrezzi e lance di ferro, spada corta, arco corto, armatura di cuoio, monete, guarigione e benedizione',
+                '[[good:sword_short|Spada corta]]',
+                '{{work.advancedPct}}%',
+              ],
+              [
+                'Da maestro: spada lunga, cotta di maglia, armatura a piastre, arco lungo, catapulta, pozioni, amuleti',
+                '[[good:armor_plate|Armatura a piastre]]',
+                '{{work.masterPct}}%',
+              ],
+            ],
+            num: [2],
+            foot: 'Energia e Resistenza perdono entrambe tanto, oltre al calo col tempo ({{need.minutePct}}% al minuto). I colpi in battaglia hanno un costo a parte.',
           },
         },
         {

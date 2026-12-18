@@ -21,14 +21,14 @@ export const SETTLERS: ArticleGroup = {
               [
                 'Energie',
                 '100% in {{need.drainMinutes}} Min.',
-                'ja',
+                'ja, je nach Arbeit',
                 '[[article:food|Mahlzeit]]',
                 '[[article:health|stirbt nach {{health.starveTime}}]]',
               ],
               [
                 'Kondition',
                 '100% in {{need.drainMinutes}} Min.',
-                'ja',
+                'ja, je nach Arbeit',
                 'Schlaf',
                 'Angriffe {{fatigue.spentAttackPct}}% langsamer, die Chance auf einen genauen Schuss {{fatigue.spentAimPct}} Prozentpunkte geringer; der Schritt wird schon ab {{need.drivePct}}% langsamer',
               ],
@@ -48,6 +48,38 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             foot: 'Beim Kartenstart steht jeder Balken zufällig auf {{need.startMinPct}}-100%. Ohne [[good:shoes|Schuhe]] kosten {{need.barefootSampleSteps}} Schritte {{need.barefootRoadPct}}% Energie auf der Straße, {{need.barefootLandPct}}% auf Land und bis zu {{need.barefootMaxPct}}% auf dem schwierigsten Gelände, mit Last doppelt so viel.',
+          },
+        },
+        {
+          h: 'Arbeit',
+        },
+        {
+          table: {
+            head: ['Arbeit', 'Zum Beispiel', 'Pro Minute Arbeit'],
+            rows: [
+              [
+                'Einfach: Sammeln, Ackerbau, Kräuter, Fischfang, Jagd, Wasser und Honig, Viehzucht, Narr',
+                '[[good:wheat|Ernte]]',
+                '{{work.simplePct}}%',
+              ],
+              [
+                'Handwerk: Bauen, Mühle, Bäckerei, Brauerei, Töpferei, Steinmetz, Schreinerei, Schuhe und Tuniken, Wurst, Öl',
+                '[[good:bread|Brot]]',
+                '{{work.craftPct}}%',
+              ],
+              [
+                'Fortgeschritten: Eisenwerkzeug und Eisenspeer, Kurzschwert, Kurzbogen, Lederrüstung, Münzen, Heilen und Segnen',
+                '[[good:sword_short|Kurzschwert]]',
+                '{{work.advancedPct}}%',
+              ],
+              [
+                'Meisterlich: Langschwert, Kettenhemd, Plattenrüstung, Langbogen, Katapult, Tränke, Amulette',
+                '[[good:armor_plate|Plattenrüstung]]',
+                '{{work.masterPct}}%',
+              ],
+            ],
+            num: [2],
+            foot: 'So viel verlieren Energie und Kondition jeweils, zusätzlich zum Sinken mit der Zeit ({{need.minutePct}}% pro Minute). Hiebe im Kampf kosten für sich.',
           },
         },
         {

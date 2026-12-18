@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Tabela dotyczy zwykłej pracy. Drewno, polowanie, połów i budowa przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę, a w warsztacie i przy uboju daje dodatkowe sztuki. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
+          p: 'Tabela dotyczy zwykłej pracy. Drewno, polowanie, połów, budowa i praca w warsztacie przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę, a w warsztacie i przy uboju daje dodatkowe sztuki. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
         },
         {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',
@@ -37,12 +37,17 @@ export const EXPERIENCE: ArticleGroup = {
               ['Polowanie', 'sztuka z truchła', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
               ['Połów', 'ryba', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Glina, kamień, żelazo, złoto, grzyby, zioła, pszenica, ubój',
-                'sztuka, przy uboju zwierzę',
+                'Glina, kamień, żelazo, złoto, grzyby, zioła, pszenica',
+                'sztuka',
                 '{{exp.craft.repeatsQuoted}}',
                 '{{exp.craft.repeatsFull}}',
               ],
-              ['Warsztat', 'cykl', '{{exp.workshop.repeatsQuoted}}', '{{exp.workshop.repeatsFull}}'],
+              [
+                'Warsztat, ubój',
+                'cykl, przy uboju zwierzę',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
+              ],
               [
                 'Budowa, naprawa',
                 'uderzenie młotka w plac budowy',

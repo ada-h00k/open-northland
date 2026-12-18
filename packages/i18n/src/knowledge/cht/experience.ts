@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: '表中是一般工作。木材、狩獵、捕魚和建造的增長速度不同，見下表。[[article:gathering|採集]]時經驗減少每份的敲擊次數，工坊和屠宰時則增加額外產量。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
+          p: '表中是一般工作。木材、狩獵、捕魚、建造和工坊工作的增長速度不同，見下表。[[article:gathering|採集]]時經驗減少每份的敲擊次數，工坊和屠宰時則增加額外產量。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
         },
         {
           p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。搬運工沒有星標。',
@@ -37,12 +37,17 @@ export const EXPERIENCE: ArticleGroup = {
               ['狩獵', '從獵物身上取的每份', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
               ['捕魚', '魚', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                '黏土、毛石、鐵礦、金礦、蘑菇、草藥、小麥、屠宰',
-                '按份，屠宰按頭',
+                '黏土、毛石、鐵礦、金礦、蘑菇、草藥、小麥',
+                '按份',
                 '{{exp.craft.repeatsQuoted}}',
                 '{{exp.craft.repeatsFull}}',
               ],
-              ['工坊', '按批', '{{exp.workshop.repeatsQuoted}}', '{{exp.workshop.repeatsFull}}'],
+              [
+                '工坊、屠宰',
+                '按批，屠宰按頭',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
+              ],
               ['建造、修理', '在工地上敲一錘', '{{exp.build.repeatsQuoted}}', '{{exp.build.repeatsFull}}'],
             ],
             num: [2, 3],

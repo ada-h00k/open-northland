@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'The table is for ordinary work. Wood, hunting, fishing and building grow at their own pace, see the table below. In [[article:gathering|gathering]], experience cuts the strokes per piece, and in workshops and at slaughter it adds extra pieces. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
+          p: 'The table is for ordinary work. Wood, hunting, fishing, building and workshop work grow at their own pace, see the table below. In [[article:gathering|gathering]], experience cuts the strokes per piece, and in workshops and at slaughter it adds extra pieces. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
         },
         {
           p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",
@@ -42,12 +42,17 @@ export const EXPERIENCE: ArticleGroup = {
               ],
               ['Fishing', 'fish', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Clay, quarrystone, iron, gold, mushrooms, herbs, wheat, slaughter',
-                'piece, animal at slaughter',
+                'Clay, quarrystone, iron, gold, mushrooms, herbs, wheat',
+                'piece',
                 '{{exp.craft.repeatsQuoted}}',
                 '{{exp.craft.repeatsFull}}',
               ],
-              ['Workshop', 'cycle', '{{exp.workshop.repeatsQuoted}}', '{{exp.workshop.repeatsFull}}'],
+              [
+                'Workshop, slaughter',
+                'cycle, animal at slaughter',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
+              ],
               [
                 'Building, repairs',
                 'hammer stroke on a building site',

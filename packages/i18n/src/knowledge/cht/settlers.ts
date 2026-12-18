@@ -21,14 +21,14 @@ export const SETTLERS: ArticleGroup = {
               [
                 '體力',
                 '{{need.drainMinutes}}分鐘掉100%',
-                '是',
+                '是，按工作而定',
                 '[[article:food|進餐]]',
                 '[[article:health|{{health.starveTime}}後死亡]]',
               ],
               [
                 '耐力',
                 '{{need.drainMinutes}}分鐘掉100%',
-                '是',
+                '是，按工作而定',
                 '睡覺',
                 '攻擊慢{{fatigue.spentAttackPct}}%，射準的機率降低{{fatigue.spentAimPct}}個百分點；步子從{{need.drivePct}}%起就已變慢',
               ],
@@ -36,6 +36,38 @@ export const SETTLERS: ArticleGroup = {
               ['信仰', '否', '僅武器和護甲', '[[article:religion|禱告]]', '不製作武器和護甲'],
             ],
             foot: '開局時每條需求隨機為{{need.startMinPct}}-100%。沒有[[good:shoes|鞋子]]時，走{{need.barefootSampleSteps}}步在道路上扣{{need.barefootRoadPct}}%體力，在陸地上扣{{need.barefootLandPct}}%，在最難走的地形上最多扣{{need.barefootMaxPct}}%，負重時翻倍。',
+          },
+        },
+        {
+          h: '工作',
+        },
+        {
+          table: {
+            head: ['工作', '例如', '每分鐘工作'],
+            rows: [
+              [
+                '簡單：採集、耕種、草藥、捕魚、狩獵、水與蜂蜜、畜牧、弄臣',
+                '[[good:wheat|收割]]',
+                '{{work.simplePct}}%',
+              ],
+              [
+                '手藝：建造、磨坊、麵包房、釀酒、製陶、石匠、木工、鞋子與短袍、香腸、聖油',
+                '[[good:bread|麵包]]',
+                '{{work.craftPct}}%',
+              ],
+              [
+                '進階：鐵製工具與鐵矛、短劍、短弓、皮甲、錢幣、治療與祝福',
+                '[[good:sword_short|短劍]]',
+                '{{work.advancedPct}}%',
+              ],
+              [
+                '大師：長劍、鎖子甲、板甲、長弓、投石車、藥水、護符',
+                '[[good:armor_plate|板甲]]',
+                '{{work.masterPct}}%',
+              ],
+            ],
+            num: [2],
+            foot: '體力和耐力各掉這麼多，另加隨時間的下降（每分鐘{{need.minutePct}}%）。戰鬥中的攻擊另有消耗。',
           },
         },
         {

@@ -1,10 +1,26 @@
-import { JOB_CIVILIST, JOB_SOLDIER_UNARMED, JOB_WOMAN } from '@open-northland/content/catalog/jobs';
+import { WHEAT_HARVEST_ATOMIC } from '@open-northland/content/catalog/atomics';
+import {
+  JOB_BAKER,
+  JOB_CIVILIST,
+  JOB_FARMER,
+  JOB_SMITH,
+  JOB_SOLDIER_UNARMED,
+  JOB_WOMAN,
+} from '@open-northland/content/catalog/jobs';
 import { type LodgingWear, ROAD_RESISTANCE } from '@open-northland/data';
-import { components, DEFAULT_NODE_ROUGHNESS, ONE, systems, TICKS_PER_SECOND } from '@open-northland/sim';
+import {
+  components,
+  DEFAULT_NODE_ROUGHNESS,
+  ONE,
+  systems,
+  TICKS_PER_MINUTE,
+  TICKS_PER_SECOND,
+} from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { CRITICAL_CHANCE_PCT, HUMAN_HITPOINTS, STRENGTH_PCT } from '../combat.js';
 import {
   clipNeedPct,
+  clipOf,
   clipSeconds,
   duration,
   equipOf,
@@ -25,6 +41,30 @@ const PER_MILLE = 1000;
 
 /** The walk the needs article states a barefoot Energy cost over: a step alone costs a hundredth of a percent. */
 const BAREFOOT_SAMPLE_STEPS = 1000;
+
+/** Percent of a bar the drain of time takes in a minute. */
+const timeDrainPerMinutePct = PERCENT / minutes(ONE / systems.DRAIN_RISE);
+
+/** Percent of Energy a minute of `jobType`'s clip for `atomicId` takes: its food events over its length.
+ *  Its rest events take as much of Stamina. */
+function workDrainPerMinutePct(
+  base: KnowledgeBase,
+  atomicId: number | undefined,
+  jobType: number,
+): FactValue {
+  const clip = atomicId === undefined ? undefined : clipOf(base, atomicId, jobType);
+  if (clip === undefined || clip.length <= 0) return undefined;
+  const units = -systems.atomicEventChannelDelta(
+    base.content,
+    clip.name,
+    systems.ATOMIC_EVENT_CHANNEL.HUNGER,
+  );
+  return (needPct(units) * TICKS_PER_MINUTE) / clip.length;
+}
+
+/** {@link workDrainPerMinutePct} for the clip `jobType` makes `good` with. */
+const craftDrainPerMinutePct = (base: KnowledgeBase, good: string, jobType: number): FactValue =>
+  workDrainPerMinutePct(base, base.content.goods.find((row) => row.id === good)?.atomics.produce, jobType);
 
 const homeWare = (base: KnowledgeBase, good: string) => base.goodById.get(good)?.homeQuality ?? undefined;
 
@@ -81,6 +121,11 @@ export const NEED_FACTS: Readonly<Record<string, Fact>> = {
   'need.overfillPct': whole(needPct(systems.NEED_RESERVE_UNITS + systems.NEED_OVERFILL_UNITS)),
   'need.startMinPct': whole(needPct(systems.NEED_RESERVE_UNITS - systems.NEED_INIT_SPREAD_UNITS)),
   'need.drainMinutes': whole(minutes(ONE / systems.DRAIN_RISE)),
+  'need.minutePct': oneDecimal(timeDrainPerMinutePct),
+  'work.simplePct': oneDecimal((base) => workDrainPerMinutePct(base, WHEAT_HARVEST_ATOMIC, JOB_FARMER)),
+  'work.craftPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'bread', JOB_BAKER)),
+  'work.advancedPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'sword_short', JOB_SMITH)),
+  'work.masterPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'armor_plate', JOB_SMITH)),
   'need.barefootSampleSteps': whole(BAREFOOT_SAMPLE_STEPS),
   'need.barefootRoadPct': whole(needPct(ROAD_RESISTANCE * BAREFOOT_SAMPLE_STEPS)),
   'need.barefootLandPct': whole(needPct(DEFAULT_NODE_ROUGHNESS * BAREFOOT_SAMPLE_STEPS)),

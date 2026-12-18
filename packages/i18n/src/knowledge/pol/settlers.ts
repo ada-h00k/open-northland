@@ -21,14 +21,14 @@ export const SETTLERS: ArticleGroup = {
               [
                 'Energia',
                 '100% w {{need.drainMinutes}} min',
-                'tak',
+                'tak, zależnie od pracy',
                 '[[article:food|posiłek]]',
                 '[[article:health|umiera po {{health.starveTime}}]]',
               ],
               [
                 'Wytrzymałość',
                 '100% w {{need.drainMinutes}} min',
-                'tak',
+                'tak, zależnie od pracy',
                 'sen',
                 'ataki o {{fatigue.spentAttackPct}}% wolniejsze, szansa na celny strzał niższa o {{fatigue.spentAimPct}} pkt proc.; krok zwalnia już od {{need.drivePct}}%',
               ],
@@ -42,6 +42,38 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             foot: 'Na starcie mapy każdy pasek ma losowo {{need.startMinPct}}-100%. Bez [[good:shoes|Butów]] {{need.barefootSampleSteps}} kroków zabiera {{need.barefootRoadPct}}% Energii na drodze, {{need.barefootLandPct}}% na lądzie i do {{need.barefootMaxPct}}% na najtrudniejszym terenie, z ładunkiem dwa razy tyle.',
+          },
+        },
+        {
+          h: 'Praca',
+        },
+        {
+          table: {
+            head: ['Praca', 'Na przykład', 'Na minutę pracy'],
+            rows: [
+              [
+                'Prosta: zbieranie, rolnictwo, zioła, połów, myślistwo, woda i miód, hodowla, błazen',
+                '[[good:wheat|Żniwa]]',
+                '{{work.simplePct}}%',
+              ],
+              [
+                'Rzemiosło: budowa, młyn, piekarnia, browar, garncarstwo, kamieniarstwo, stolarstwo, buty i tuniki, kiełbasa, oliwa',
+                '[[good:bread|Chleb]]',
+                '{{work.craftPct}}%',
+              ],
+              [
+                'Zaawansowana: żelazne narzędzia i włócznie, krótki miecz, krótki łuk, skórzana zbroja, monety, leczenie i błogosławieństwo',
+                '[[good:sword_short|Krótki Miecz]]',
+                '{{work.advancedPct}}%',
+              ],
+              [
+                'Mistrzowska: długi miecz, kolczuga, zbroja płytowa, długi łuk, katapulta, mikstury, amulety',
+                '[[good:armor_plate|Zbroja Płytowa]]',
+                '{{work.masterPct}}%',
+              ],
+            ],
+            num: [2],
+            foot: 'Tyle traci i Energia, i Wytrzymałość, ponad spadek z czasem ({{need.minutePct}}% na minutę). Ciosy w walce mają własny koszt.',
           },
         },
         {

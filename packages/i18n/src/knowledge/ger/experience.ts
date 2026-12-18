@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Die Tabelle gilt für normale Arbeit. Holz, Jagd, Fischfang und Bau wachsen in eigenem Tempo, siehe Tabelle unten. Beim [[article:gathering|Abbau]] senkt Erfahrung die Arbeitsschläge je Stück, in der Werkstatt und beim Schlachten bringt sie zusätzliche Stücke. Erfahrung zusammen mit Werkzeug: [[article:tools|Werkzeug]]. Bau: [[article:construction|Bau, Ausbau, Reparatur]].',
+          p: 'Die Tabelle gilt für normale Arbeit. Holz, Jagd, Fischfang, Bau und Werkstattarbeit wachsen in eigenem Tempo, siehe Tabelle unten. Beim [[article:gathering|Abbau]] senkt Erfahrung die Arbeitsschläge je Stück, in der Werkstatt und beim Schlachten bringt sie zusätzliche Stücke. Erfahrung zusammen mit Werkzeug: [[article:tools|Werkzeug]]. Bau: [[article:construction|Bau, Ausbau, Reparatur]].',
         },
         {
           p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%. Träger haben keinen.',
@@ -37,12 +37,17 @@ export const EXPERIENCE: ArticleGroup = {
               ['Jagd', 'Stück vom Kadaver', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
               ['Fischfang', 'Fisch', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Lehm, Bruchstein, Eisen, Gold, Pilze, Kräuter, Weizen, Schlachtung',
-                'Stück, beim Schlachten das Tier',
+                'Lehm, Bruchstein, Eisen, Gold, Pilze, Kräuter, Weizen',
+                'Stück',
                 '{{exp.craft.repeatsQuoted}}',
                 '{{exp.craft.repeatsFull}}',
               ],
-              ['Werkstatt', 'Charge', '{{exp.workshop.repeatsQuoted}}', '{{exp.workshop.repeatsFull}}'],
+              [
+                'Werkstatt, Schlachtung',
+                'Charge, beim Schlachten das Tier',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
+              ],
               [
                 'Bau, Reparatur',
                 'Hammerschlag auf der Baustelle',

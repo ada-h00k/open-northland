@@ -157,6 +157,8 @@ export const chtContent = {
     amulet_crithit: '精準護符',
     amulet_speed: '疾風護符',
     amulet_frost: '寒霜護符',
+    amulet_wanderer: '旅者護符',
+    provisions: '乾糧',
     prey: '戰利品',
     sheep: '綿羊',
     cattle: '牛',

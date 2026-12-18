@@ -75,6 +75,17 @@ The pack's combat rules differ from the original data in these ways:
 - The sabre and axe soldier trades (jobs 36 to 39) and the axe hero (46) are absent. A map naming
   them gets the short or long sword soldier and Bjarni (`packages/data/src/catalog/legacy-unit-names.ts`).
 
+The pack's goods differ from the original's too:
+
+- `Data/logic/goodtypes.ini` has good 67 `provisions` and good 68 `amulet_wanderer`, with pile landscape
+  types 88 and 89 and their piles appended to `ls_goods.bmd` (bobs 155 to 164). Good 66 and landscape
+  type 90 stay free: the engine adds its frost amulet there.
+- The druid hut makes holy oil and the big healing potion only, and the mint no longer strikes the food
+  and stamina amulets; their goods stay defined. The amulets are struck with action 92
+  (`<nation>_coiner_produce_amulet`).
+- A work clip's rest and food events drain at one of four rates per tick of the clip, by how demanding
+  the work is; attack clips keep their own events. The workshop trades' experience tracks have factor 50.
+
 ## Monster tribes
 
 A `[tribetype]` record in `rules/tribes/tribetypes.ini` is a monster tribe when it holds a

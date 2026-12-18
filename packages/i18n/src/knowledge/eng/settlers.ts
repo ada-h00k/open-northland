@@ -21,14 +21,14 @@ export const SETTLERS: ArticleGroup = {
               [
                 'Energy',
                 '100% in {{need.drainMinutes}} min',
-                'yes',
+                'yes, by the work',
                 '[[article:food|a meal]]',
                 '[[article:health|dies after {{health.starveTime}}]]',
               ],
               [
                 'Stamina',
                 '100% in {{need.drainMinutes}} min',
-                'yes',
+                'yes, by the work',
                 'sleep',
                 'attacks {{fatigue.spentAttackPct}}% slower and the chance of an accurate shot drops by {{fatigue.spentAimPct}} percentage points; the step already slows from {{need.drivePct}}%',
               ],
@@ -42,6 +42,38 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             foot: 'At map start each bar is random, {{need.startMinPct}}-100%. Without [[good:shoes|Shoes]], {{need.barefootSampleSteps}} steps cost {{need.barefootRoadPct}}% Energy on a road, {{need.barefootLandPct}}% on land and up to {{need.barefootMaxPct}}% on the hardest ground, double that under load.',
+          },
+        },
+        {
+          h: 'Work',
+        },
+        {
+          table: {
+            head: ['Work', 'For example', 'Per minute of work'],
+            rows: [
+              [
+                'Simple: gathering, farming, herbs, fishing, hunting, water and honey, breeding, the jester',
+                '[[good:wheat|Harvest]]',
+                '{{work.simplePct}}%',
+              ],
+              [
+                'Craft: building, mill, bakery, brewery, pottery, masonry, joinery, shoes and tunics, sausage, oil',
+                '[[good:bread|Bread]]',
+                '{{work.craftPct}}%',
+              ],
+              [
+                'Advanced: iron tools and spears, short sword, short bow, leather armour, coins, healing and blessing',
+                '[[good:sword_short|Short Sword]]',
+                '{{work.advancedPct}}%',
+              ],
+              [
+                'Master: long sword, chain mail, plate armour, long bow, catapult, potions, amulets',
+                '[[good:armor_plate|Plate Armour]]',
+                '{{work.masterPct}}%',
+              ],
+            ],
+            num: [2],
+            foot: 'Energy and Stamina both lose this much, on top of the drain over time ({{need.minutePct}}% a minute). Blows in a fight have their own cost.',
           },
         },
         {

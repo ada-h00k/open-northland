@@ -156,6 +156,8 @@ export const deContent = {
     amulet_crithit: 'Trefferamulett',
     amulet_speed: 'Windamulett',
     amulet_frost: 'Frostamulett',
+    amulet_wanderer: 'Amulett des Wanderers',
+    provisions: 'Proviant',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',

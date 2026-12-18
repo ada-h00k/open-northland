@@ -242,6 +242,10 @@ export async function writeIr(roots: SourceRoots, out: string): Promise<ContentS
 }
 
 const FROST_AMULET_ID = 'amulet_frost';
+/** The frost amulet's good id, which the data pack keeps free below its own later goods. */
+export const FROST_AMULET_GOOD_TYPE = 66;
+/** The frost amulet pile's landscape type, the first after the pack's own. */
+export const FROST_AMULET_LANDSCAPE_TYPE = 90;
 const FROST_AMULET_PCT = 150;
 const FROST_AMULET_EDIT_NAME = 'amulett frost';
 const FROST_AMULET_PALETTE = 'goods_amulet_frost';
@@ -257,9 +261,9 @@ interface FrostAmuletTables {
 }
 
 /**
- * Append Open Northland's non-craftable `amulet_frost` when the source pack carries amulets and omits it:
- * the good row, storage slots in non-producing stores/barracks, vehicle cargo admission, and ground-pile
- * landscape/graphics/group entries so it can be stored, hauled, and placed in the editor.
+ * Add Open Northland's non-craftable `amulet_frost` at its pinned ids when the source pack carries amulets
+ * and omits it: the good row, storage slots in non-producing stores/barracks, vehicle cargo admission, and
+ * ground-pile landscape/graphics/group entries so it can be stored, hauled, and placed in the editor.
  */
 export function withEngineFrostAmulet(tables: FrostAmuletTables): {
   goods: GoodType[];
@@ -280,13 +284,18 @@ export function withEngineFrostAmulet(tables: FrostAmuletTables): {
       landscapeGroups: [...tables.landscapeGroups],
     };
   }
-  const nextGoodType = Math.max(...tables.goods.map((g) => g.typeId)) + 1;
+  const nextGoodType = FROST_AMULET_GOOD_TYPE;
+  const taken = tables.goods.find((g) => g.typeId === nextGoodType);
+  if (taken !== undefined) throw new Error(`good ${taken.id} takes the frost amulet's id ${nextGoodType}`);
   const refLandscape =
     ref.landscapeType === undefined
       ? undefined
       : tables.landscape.find((l) => l.typeId === ref.landscapeType);
-  const nextLandscapeType =
-    refLandscape === undefined ? undefined : Math.max(...tables.landscape.map((l) => l.typeId)) + 1;
+  const nextLandscapeType = refLandscape === undefined ? undefined : FROST_AMULET_LANDSCAPE_TYPE;
+  const takenLandscape = tables.landscape.find((l) => l.typeId === nextLandscapeType);
+  if (takenLandscape !== undefined) {
+    throw new Error(`landscape ${takenLandscape.id} takes the frost amulet's type ${nextLandscapeType}`);
+  }
   const refGfx =
     ref.landscapeType === undefined
       ? undefined
@@ -359,7 +368,7 @@ export function withEngineFrostAmulet(tables: FrostAmuletTables): {
   }
 
   return {
-    goods: [...tables.goods, frostGood],
+    goods: [...tables.goods, frostGood].sort((a, b) => a.typeId - b.typeId),
     buildings,
     vehicles,
     landscape,
