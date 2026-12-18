@@ -283,7 +283,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|Целебное Зелье]]: глотков {{draught.healUses}}, всего {{draught.healTotal}} здоровья; друид варит только его. [[good:potion_heal_small|Малое Целебное Зелье]]: глотков {{draught.smallUses}}, всего {{draught.healSmallTotal}} здоровья; его больше не делают, его можно найти на карте или получить в торговле или как дань.',
+            '[[good:potion_heal_big|Целебное Зелье]]: глотков {{draught.healUses}}, всего {{draught.healTotal}} здоровья; друид варит только его. [[good:potion_heal_small|Малое Целебное Зелье]]: глотков {{draught.healSmallUses}}, всего {{draught.healSmallTotal}} здоровья; его больше не делают, его можно найти на карте или получить в торговле или как дань.',
             'Если удар опустил бы здоровье ниже {{draught.healBelow}}, поселенец сразу пьёт глоток за глотком, пока у него снова не будет хотя бы {{draught.healBelow}} или пока не кончится зелье.',
             'Смертельный удар не убивает, если глотки покрывают рану.',
             'Поселенец пьёт и тогда, когда голод опускает здоровье ниже {{draught.healBelow}}.',
@@ -597,14 +597,14 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:potion_food_small|Малое]] / [[good:potion_food_big|Большое Питательное Зелье]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '+{{draught.potionPct}}% Энергии',
+                '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
+                '+{{draught.foodPotionPct}}% Энергии',
                 'Энергия опустится до {{need.drivePct}}%',
               ],
               [
                 '[[good:potion_stamina_small|Малое]] / [[good:potion_stamina_big|Большое Зелье Жизненной Силы]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '+{{draught.potionPct}}% Стамины',
+                '{{draught.staminaPotionUses}} / {{draught.staminaPotionBigUses}}',
+                '+{{draught.staminaPotionPct}}% Стамины',
                 'Стамина опустится до {{need.drivePct}}%',
               ],
             ],

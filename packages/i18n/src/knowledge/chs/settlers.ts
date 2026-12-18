@@ -267,7 +267,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|治疗药水]]有{{draught.healUses}}口，共{{draught.healTotal}}点生命值，德鲁伊只酿造这一种。[[good:potion_heal_small|小型治疗药水]]有{{draught.smallUses}}口，共{{draught.healSmallTotal}}点生命值，已不再制作：只能在地图上找到，或通过贸易和贡品获得。',
+            '[[good:potion_heal_big|治疗药水]]有{{draught.healUses}}口，共{{draught.healTotal}}点生命值，德鲁伊只酿造这一种。[[good:potion_heal_small|小型治疗药水]]有{{draught.healSmallUses}}口，共{{draught.healSmallTotal}}点生命值，已不再制作：只能在地图上找到，或通过贸易和贡品获得。',
             '一击会让生命值降到{{draught.healBelow}}以下时，居民会立刻一口接一口地喝，直到生命值重新至少有{{draught.healBelow}}点，或者药水喝完。',
             '只要药水够抵消伤害，致命一击也杀不死。',
             '饿到生命值低于{{draught.healBelow}}时也会喝。',
@@ -541,14 +541,14 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:potion_food_small|小型]] / [[good:potion_food_big|大型营养药水]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '体力+{{draught.potionPct}}%',
+                '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
+                '体力+{{draught.foodPotionPct}}%',
                 '体力降到{{need.drivePct}}%',
               ],
               [
                 '[[good:potion_stamina_small|小型]] / [[good:potion_stamina_big|大型耐力药水]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '耐力+{{draught.potionPct}}%',
+                '{{draught.staminaPotionUses}} / {{draught.staminaPotionBigUses}}',
+                '耐力+{{draught.staminaPotionPct}}%',
                 '耐力降到{{need.drivePct}}%',
               ],
             ],

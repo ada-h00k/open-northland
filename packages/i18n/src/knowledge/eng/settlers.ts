@@ -285,7 +285,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|Healing Potion]] has {{draught.healUses}} sips, {{draught.healTotal}} health in total; it is the only one the druid brews. [[good:potion_heal_small|Small Healing Potion]] has {{draught.smallUses}} sips, {{draught.healSmallTotal}} health in total, and is no longer made: it is found on maps or comes by trade or as tribute.',
+            '[[good:potion_heal_big|Healing Potion]] has {{draught.healUses}} sips, {{draught.healTotal}} health in total; it is the only one the druid brews. [[good:potion_heal_small|Small Healing Potion]] has {{draught.healSmallUses}} sips, {{draught.healSmallTotal}} health in total, and is no longer made: it is found on maps or comes by trade or as tribute.',
             'When a blow would take his health below {{draught.healBelow}}, a settler drinks sip after sip at once, until he has at least {{draught.healBelow}} again or the potion runs out.',
             "Even a killing blow doesn't kill, if the sips cover the wound.",
             'A settler also drinks when hunger takes his health below {{draught.healBelow}}.',
@@ -590,14 +590,14 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:potion_food_small|Small]] / [[good:potion_food_big|Large Nourishing Potion]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '+{{draught.potionPct}}% Energy',
+                '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
+                '+{{draught.foodPotionPct}}% Energy',
                 'Energy drops to {{need.drivePct}}%',
               ],
               [
                 '[[good:potion_stamina_small|Small]] / [[good:potion_stamina_big|Large Stamina Potion]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '+{{draught.potionPct}}% Stamina',
+                '{{draught.staminaPotionUses}} / {{draught.staminaPotionBigUses}}',
+                '+{{draught.staminaPotionPct}}% Stamina',
                 'Stamina drops to {{need.drivePct}}%',
               ],
             ],

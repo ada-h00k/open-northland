@@ -284,7 +284,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|Lecznicza Mikstura]] ma {{draught.healUses}} łyki, razem {{draught.healTotal}} zdrowia; tylko ją warzy druid. [[good:potion_heal_small|Mała Lecznicza Mikstura]] ma {{draught.smallUses}} łyki, razem {{draught.healSmallTotal}} zdrowia, i nie jest już wytwarzana: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
+            '[[good:potion_heal_big|Lecznicza Mikstura]] ma {{draught.healUses}} łyki, razem {{draught.healTotal}} zdrowia; tylko ją warzy druid. [[good:potion_heal_small|Mała Lecznicza Mikstura]] ma {{draught.healSmallUses}} łyki, razem {{draught.healSmallTotal}} zdrowia, i nie jest już wytwarzana: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
             'Gdy cios zbiłby zdrowie poniżej {{draught.healBelow}}, osadnik od razu pije łyk za łykiem, aż znów ma co najmniej {{draught.healBelow}} albo skończy mu się mikstura.',
             'Nawet śmiertelny cios nie zabije, jeśli łyki pokryją ranę.',
             'Osadnik pije też, gdy głód zbije zdrowie poniżej {{draught.healBelow}}.',
@@ -594,14 +594,14 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:potion_food_small|Mała]] / [[good:potion_food_big|Duża Odżywcza Mikstura]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '+{{draught.potionPct}}% Energii',
+                '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
+                '+{{draught.foodPotionPct}}% Energii',
                 'Energia spadnie do {{need.drivePct}}%',
               ],
               [
                 '[[good:potion_stamina_small|Mała]] / [[good:potion_stamina_big|Duża Mikstura Wytrzymałości]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '+{{draught.potionPct}}% Wytrzymałości',
+                '{{draught.staminaPotionUses}} / {{draught.staminaPotionBigUses}}',
+                '+{{draught.staminaPotionPct}}% Wytrzymałości',
                 'Wytrzymałość spadnie do {{need.drivePct}}%',
               ],
             ],

@@ -294,7 +294,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            "La [[good:potion_heal_big|Pozione di guarigione]] ha {{draught.healUses}} sorsi, {{draught.healTotal}} di salute in tutto; è l'unica che il druido prepara. La [[good:potion_heal_small|Pozione di guarigione piccola]] ha {{draught.smallUses}} sorsi, {{draught.healSmallTotal}} di salute in tutto, e non si produce più: si trova sulle mappe o si ottiene con il commercio o come tributo.",
+            "La [[good:potion_heal_big|Pozione di guarigione]] ha {{draught.healUses}} sorsi, {{draught.healTotal}} di salute in tutto; è l'unica che il druido prepara. La [[good:potion_heal_small|Pozione di guarigione piccola]] ha {{draught.healSmallUses}} sorsi, {{draught.healSmallTotal}} di salute in tutto, e non si produce più: si trova sulle mappe o si ottiene con il commercio o come tributo.",
             "Quando un colpo porterebbe la sua salute sotto {{draught.healBelow}}, il colono beve un sorso dopo l'altro, subito, finché non torna ad almeno {{draught.healBelow}} o la pozione finisce.",
             'Nemmeno un colpo mortale uccide, se i sorsi coprono la ferita.',
             'Un colono beve anche quando la fame porta la sua salute sotto {{draught.healBelow}}.',
@@ -611,14 +611,14 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:potion_food_small|Pozione nutriente piccola]] / [[good:potion_food_big|grande]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '+{{draught.potionPct}}% di energia',
+                '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
+                '+{{draught.foodPotionPct}}% di energia',
                 "l'energia scende al {{need.drivePct}}%",
               ],
               [
                 '[[good:potion_stamina_small|Pozione di resistenza piccola]] / [[good:potion_stamina_big|grande]]',
-                '{{draught.smallUses}} / {{draught.bigUses}}',
-                '+{{draught.potionPct}}% di resistenza',
+                '{{draught.staminaPotionUses}} / {{draught.staminaPotionBigUses}}',
+                '+{{draught.staminaPotionPct}}% di resistenza',
                 'la resistenza scende al {{need.drivePct}}%',
               ],
             ],
