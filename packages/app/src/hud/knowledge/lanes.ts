@@ -63,8 +63,7 @@ export const GOOD_LANES: readonly Lane[] = [
       t(
         'gold',
         t('coin'),
-        t('amulet_food'),
-        t('amulet_stamina'),
+        t('amulet_wanderer'),
         t('amulet_strength'),
         t('amulet_defense'),
         t('amulet_crithit'),
@@ -74,18 +73,7 @@ export const GOOD_LANES: readonly Lane[] = [
   },
   {
     id: 'herbs',
-    roots: [
-      t(
-        'herb',
-        t('potion_food_small'),
-        t('potion_food_big'),
-        t('potion_stamina_small'),
-        t('potion_stamina_big'),
-        t('potion_heal_small'),
-        t('potion_heal_big'),
-      ),
-      t('mushroom', t('holy_oil')),
-    ],
+    roots: [t('herb', t('potion_heal_big')), t('mushroom', t('holy_oil'))],
   },
 ];
 
