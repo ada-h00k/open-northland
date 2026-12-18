@@ -1180,7 +1180,7 @@ export const deContent = {
     'equipment-effects': {
       title: 'Auswirkung der Ausrüstung',
       summary:
-        'Zwei Abbauer gehen zu einem Wald. Der mit Schuhen ist sichtbar schneller, doch seine Schuhe nutzen sich unterwegs ab. Ein Müller mit Eisenwerkzeug mahlt 5 Weizen mit einem Produktionsbonus, und Siedler trinken ihren Met und ihre Tränke selbstständig, wenn Hunger oder Müdigkeit drängen.',
+        'Zwei Abbauer gehen zu einem Wald. Der mit Schuhen ist sichtbar schneller, doch seine Schuhe nutzen sich unterwegs ab. Ein Müller mit Eisenwerkzeug mahlt 5 Weizen mit einem Produktionsbonus, und Siedler trinken ihre Tränke selbstständig, wenn Hunger oder Müdigkeit drängen, und halten für einen Schluck Met an, sobald ein Balken zur Hälfte verbraucht ist, was beide verlangsamt.',
     },
     'potion-sips': {
       title: 'Trankschlucke',

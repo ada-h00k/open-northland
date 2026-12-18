@@ -1171,7 +1171,7 @@ export const enContent = {
     'equipment-effects': {
       title: 'Equipment effects',
       summary:
-        'Two extractors trek to a forest - the shod one visibly faster, its shoes wearing down on the road; an iron-tooled miller grinds 5 wheat with a production bonus, and settlers drink their mead and potions by themselves when hunger or fatigue presses.',
+        'Two extractors trek to a forest - the shod one visibly faster, its shoes wearing down on the road; an iron-tooled miller grinds 5 wheat with a production bonus, and settlers drink their potions by themselves when hunger or fatigue presses, and stop to drink their mead once a bar is half spent, which slows both.',
     },
     'potion-sips': {
       title: 'Potion sips',

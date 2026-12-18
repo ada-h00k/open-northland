@@ -1184,7 +1184,7 @@ export const itContent = {
     'equipment-effects': {
       title: "Effetti dell'equipaggiamento",
       summary:
-        'Due estrattori si incamminano verso una foresta - quello con le scarpe è visibilmente più veloce, e le scarpe si consumano lungo la strada; un mugnaio con attrezzi di ferro macina 5 unità di grano con un bonus di produzione, e i coloni bevono da soli idromele e pozioni quando fame o fatica si fanno sentire.',
+        "Due estrattori si incamminano verso una foresta - quello con le scarpe è visibilmente più veloce, e le scarpe si consumano lungo la strada; un mugnaio con attrezzi di ferro macina 5 unità di grano con un bonus di produzione, e i coloni bevono da soli le pozioni quando fame o fatica si fanno sentire, e si fermano a bere l'idromele quando una barra è a metà, il che le rallenta entrambe.",
     },
     'potion-sips': {
       title: 'Sorsi di pozione',

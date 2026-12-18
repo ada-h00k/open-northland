@@ -1169,7 +1169,7 @@ export const plContent = {
     'equipment-effects': {
       title: 'Efekty ekwipunku',
       summary:
-        'Dwaj zbieracze maszerują do lasu - ten w butach wyraźnie szybciej, a buty zużywają się w drodze; młynarz z żelaznym narzędziem miele 5 pszenicy z premią do produkcji, a osadnicy sami piją miód i mikstury, gdy dopada ich głód lub zmęczenie.',
+        'Dwaj zbieracze maszerują do lasu - ten w butach wyraźnie szybciej, a buty zużywają się w drodze; młynarz z żelaznym narzędziem miele 5 pszenicy z premią do produkcji, a osadnicy sami piją mikstury, gdy dopada ich głód lub zmęczenie, i zatrzymują się na łyk miodu, gdy jeden z pasków spadnie do połowy, co spowalnia jedno i drugie.',
     },
     'potion-sips': {
       title: 'Łyki mikstur',
