@@ -284,14 +284,14 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Der [[good:potion_heal_small|Kleine Heiltrank]] hat {{draught.smallUses}} Schlucke, zusammen {{draught.healSmallTotal}} Gesundheit. Der [[good:potion_heal_big|Große Heiltrank]] hat {{draught.bigUses}} Schlucke, zusammen {{draught.healBigTotal}} Gesundheit.',
+            'Der [[good:potion_heal_big|Heiltrank]] hat {{draught.healUses}} Schlucke, zusammen {{draught.healTotal}} Gesundheit; nur ihn braut der Druide. Der [[good:potion_heal_small|Kleine Heiltrank]] hat {{draught.smallUses}} Schlucke, zusammen {{draught.healSmallTotal}} Gesundheit, und wird nicht mehr hergestellt: Man findet ihn auf Karten oder erhält ihn im Handel oder als Tribut.',
             'Würde ein Treffer die Gesundheit unter {{draught.healBelow}} drücken, trinkt der Siedler sofort Schluck für Schluck, bis er wieder mindestens {{draught.healBelow}} hat oder der Trank leer ist.',
             'Ein tödlicher Schlag tötet nicht, wenn die Schlucke die Wunde abdecken.',
             'Auch Hunger löst das Trinken aus, sobald die Gesundheit unter {{draught.healBelow}} fällt.',
           ],
         },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_small'],
+      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
     },
     {
       id: 'family',
@@ -599,7 +599,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Heiltränke: [[article:health|Gesundheit und Heilung]].',
+            foot: 'Nahrungs- und Wachtränke braut niemand mehr: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut. Heiltränke: [[article:health|Gesundheit und Heilung]].',
           },
         },
         {
@@ -640,6 +640,7 @@ export const SETTLERS: ArticleGroup = {
                 'jeder Schritt',
               ],
             ],
+            foot: 'Nahrungsamulett und Wachbleibamulett prägt die Münzpräge nicht mehr: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut.',
           },
         },
         {

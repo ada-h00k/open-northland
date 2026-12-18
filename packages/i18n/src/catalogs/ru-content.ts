@@ -148,7 +148,7 @@ export const ruContent = {
     potion_stamina_small: 'Малое зелье жизненной силы',
     potion_stamina_big: 'Большое зелье жизненной силы',
     potion_heal_small: 'Малое целебное зелье',
-    potion_heal_big: 'Большое целебное зелье',
+    potion_heal_big: 'Целебное зелье',
     amulet_food: 'Питательный амулет',
     amulet_stamina: 'Амулет жизненной силы',
     amulet_strength: 'Амулет силы',

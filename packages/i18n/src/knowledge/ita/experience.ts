@@ -223,12 +223,9 @@ export const EXPERIENCE: ArticleGroup = {
                 '[[job:collector|Estrattore]] con [[good:iron|ferro]] o [[good:gold|oro]]',
                 '{{course.oreSeconds}} s',
               ],
-              [
-                '[[good:armor_leather|Armatura di cuoio]], [[good:potion_food_small|pozione nutriente piccola]], [[good:potion_stamina_small|pozione di resistenza piccola]]',
-                '{{course.shortSeconds}} s',
-              ],
+              ['[[good:armor_leather|Armatura di cuoio]]', '{{course.shortSeconds}} s'],
               ['professione con la maggior parte degli altri prodotti', '{{course.commonSeconds}} s'],
-              ['[[good:potion_heal_big|Pozione di guarigione grande]]', '{{course.healSeconds}} s'],
+              ['[[good:potion_heal_big|Pozione di guarigione]]', '{{course.healSeconds}} s'],
               ['[[good:handcart|Carretto a mano]]', '{{course.handcartSeconds}} s'],
               ['[[good:oxcart|Carro di buoi]]', '{{course.oxcartSeconds}} s'],
               [

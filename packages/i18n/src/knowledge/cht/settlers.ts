@@ -257,14 +257,14 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_small|小型治療藥水]]有{{draught.smallUses}}口，共{{draught.healSmallTotal}}點生命值。[[good:potion_heal_big|大型治療藥水]]有{{draught.bigUses}}口，共{{draught.healBigTotal}}點生命值。',
+            '[[good:potion_heal_big|治療藥水]]有{{draught.healUses}}口，共{{draught.healTotal}}點生命值，德魯伊只釀造這一種。[[good:potion_heal_small|小型治療藥水]]有{{draught.smallUses}}口，共{{draught.healSmallTotal}}點生命值，已不再製作：只能在地圖上找到，或通過貿易和貢品獲得。',
             '一擊會讓生命值降到{{draught.healBelow}}以下時，居民會立刻一口接一口地喝，直到生命值重新至少有{{draught.healBelow}}點，或者藥水喝完。',
             '只要喝下的口數夠抵消傷害，致命一擊也殺不死。',
             '餓到生命值低於{{draught.healBelow}}時也會喝。',
           ],
         },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_small'],
+      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
     },
     {
       id: 'family',
@@ -541,7 +541,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: '治療藥水：[[article:health|生命與治療]]。',
+            foot: '營養藥水和耐力藥水已無人釀造：只能在地圖上找到，或通過貿易和貢品獲得。治療藥水：[[article:health|生命與治療]]。',
           },
         },
         {
@@ -570,6 +570,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:amulet_defense|防禦護符]]', '受到傷害×{{amulet.defenseFactor}}', '每次受擊'],
               ['[[good:amulet_speed|疾風護符]]', '每步快{{step.amuletSaved}}秒', '每一步'],
             ],
+            foot: '鑄幣廠已不再製作營養護符和耐力護符：只能在地圖上找到，或通過貿易和貢品獲得。',
           },
         },
         {

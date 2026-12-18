@@ -284,14 +284,14 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'La [[good:potion_heal_small|Pozione di guarigione piccola]] ha {{draught.smallUses}} sorsi, {{draught.healSmallTotal}} di salute in tutto. La [[good:potion_heal_big|Pozione di guarigione grande]] ha {{draught.bigUses}} sorsi, {{draught.healBigTotal}} di salute in tutto.',
+            "La [[good:potion_heal_big|Pozione di guarigione]] ha {{draught.healUses}} sorsi, {{draught.healTotal}} di salute in tutto; è l'unica che il druido prepara. La [[good:potion_heal_small|Pozione di guarigione piccola]] ha {{draught.smallUses}} sorsi, {{draught.healSmallTotal}} di salute in tutto, e non si produce più: si trova sulle mappe o si ottiene con il commercio o come tributo.",
             "Quando un colpo porterebbe la sua salute sotto {{draught.healBelow}}, il colono beve un sorso dopo l'altro, subito, finché non torna ad almeno {{draught.healBelow}} o la pozione finisce.",
             'Nemmeno un colpo mortale uccide, se i sorsi coprono la ferita.',
             'Un colono beve anche quando la fame porta la sua salute sotto {{draught.healBelow}}.',
           ],
         },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_small'],
+      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
     },
     {
       id: 'family',
@@ -611,7 +611,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Pozioni di guarigione: [[article:health|Salute e guarigione]].',
+            foot: 'Nessuno prepara più pozioni nutrienti o di resistenza: si trovano sulle mappe o si ottengono con il commercio o come tributo. Pozioni di guarigione: [[article:health|Salute e guarigione]].',
           },
         },
         {
@@ -652,6 +652,7 @@ export const SETTLERS: ArticleGroup = {
                 'ogni passo',
               ],
             ],
+            foot: "La zecca non conia più l'Amuleto del nutrimento né l'Amuleto della resistenza: si trovano sulle mappe o si ottengono con il commercio o come tributo.",
           },
         },
         {

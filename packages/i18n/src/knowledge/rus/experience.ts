@@ -223,12 +223,9 @@ export const EXPERIENCE: ArticleGroup = {
                 '[[job:collector|Добытчик]] с [[good:iron|железом]] или [[good:gold|золотом]]',
                 '{{course.oreSeconds}} с',
               ],
-              [
-                '[[good:armor_leather|Кожаные Доспехи]], [[good:potion_food_small|Малое Питательное Зелье]], [[good:potion_stamina_small|Малое Зелье Жизненной Силы]]',
-                '{{course.shortSeconds}} с',
-              ],
+              ['[[good:armor_leather|Кожаные Доспехи]]', '{{course.shortSeconds}} с'],
               ['профессия с большинством остальных изделий', '{{course.commonSeconds}} с'],
-              ['[[good:potion_heal_big|Большое Целебное Зелье]]', '{{course.healSeconds}} с'],
+              ['[[good:potion_heal_big|Целебное Зелье]]', '{{course.healSeconds}} с'],
               ['[[good:handcart|Ручная Тележка]]', '{{course.handcartSeconds}} с'],
               ['[[good:oxcart|Бычья Повозка]]', '{{course.oxcartSeconds}} с'],
               [

@@ -634,7 +634,7 @@ export const WORLD: ArticleGroup = {
             head: ['獎勵', '箱子', '魔法箱子'],
             rows: [
               ['藥水或護符', '{{chest.singleWooden}}', '{{chest.singleMagical}}'],
-              ['大型藥水，1種', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
+              ['治療藥水或大型藥水，1種', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
               [
                 '[[good:armor_chain|鎖甲]]、[[good:armor_plate|板甲]]或[[good:shoes|鞋子]]',
                 '{{chest.wearWooden}}',
@@ -682,11 +682,7 @@ export const WORLD: ArticleGroup = {
               ],
               ['[[building:work_coin_mint|鑄幣廠]]', '1名[[job:coin_maker|鑄幣師]]', '[[good:coin|金幣]]'],
               ['[[building:work_druid_00|一級鍊金小屋]]', '1名[[job:druid|德魯伊]]', '[[good:holy_oil|油]]'],
-              [
-                '[[building:work_druid_01|二級鍊金小屋]]',
-                '1名[[job:druid|德魯伊]]',
-                '[[good:holy_oil|油]]、小型藥水',
-              ],
+              ['[[building:work_druid_01|二級鍊金小屋]]', '1名[[job:druid|德魯伊]]', '[[good:holy_oil|油]]'],
             ],
             foot: '這種箱子也給一名該職業的居民，並解鎖該職業。',
           },

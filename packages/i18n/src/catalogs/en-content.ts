@@ -149,7 +149,7 @@ export const enContent = {
     potion_stamina_small: 'Small Stamina Potion',
     potion_stamina_big: 'Large Stamina Potion',
     potion_heal_small: 'Small Healing Potion',
-    potion_heal_big: 'Large Healing Potion',
+    potion_heal_big: 'Healing Potion',
     amulet_food: 'Nourishing Amulet',
     amulet_stamina: 'Amulet of Stamina',
     amulet_strength: 'Amulet of Strength',

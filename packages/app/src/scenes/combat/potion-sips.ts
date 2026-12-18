@@ -26,10 +26,10 @@ const STAMINA_ROW_Y = 7;
 const SIP_GAP_TICKS = 36;
 /** The stamina row sips between the food row's turns. */
 const STAMINA_ROW_DELAY_TICKS = SIP_GAP_TICKS / 2;
-/** A wounded swordsman with healing potions holds against three rivals, sipping as their blows land. */
+/** A wounded swordsman with healing potions holds against two rivals, sipping as their blows land. */
 const DUEL_Y = 11;
 const DEFENDER_X = 11;
-const RIVAL_XS = [13, 14, 15] as const;
+const RIVAL_XS = [13, 14] as const;
 const DEFENDER_HEALTH_PCT = 55;
 const PERCENT = 100;
 const RUN_TICKS = 400;

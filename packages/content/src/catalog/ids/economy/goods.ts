@@ -94,6 +94,8 @@ const TOOL_USES = 100;
  *  times". Mead is a small bottle. */
 const SMALL_BOTTLE_USES = 2;
 const BIG_BOTTLE_USES = 5;
+/** The healing potion, the one potion still brewed: three sips. Our balance. */
+const HEALING_POTION_USES = 3;
 /** The sim's tick rate, in ticks per minute of game time. */
 const TICKS_PER_MINUTE = 60 * 12;
 const MEAD_RELIEF_MINUTES = 3;
@@ -262,7 +264,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     id: 'potion_heal_big',
     category: 'misc',
     wears: true,
-    uses: BIG_BOTTLE_USES,
+    uses: HEALING_POTION_USES,
     restorePct: { healthMax: HEALING_POTION_RESTORE_PCT },
   },
   {

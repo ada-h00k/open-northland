@@ -149,7 +149,7 @@ export const itContent = {
     potion_stamina_small: 'Pozione di resistenza piccola',
     potion_stamina_big: 'Pozione di resistenza grande',
     potion_heal_small: 'Pozione di guarigione piccola',
-    potion_heal_big: 'Pozione di guarigione grande',
+    potion_heal_big: 'Pozione di guarigione',
     amulet_food: 'Amuleto del nutrimento',
     amulet_stamina: 'Amuleto della resistenza',
     amulet_strength: 'Amuleto della forza',

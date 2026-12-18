@@ -189,9 +189,10 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'draught.healSmallTotal': whole((base) =>
     scaled(healSip, equipOf(base, 'potion_heal_small')?.uses ?? 0)(base),
   ),
-  'draught.healBigTotal': whole((base) => scaled(healSip, equipOf(base, 'potion_heal_big')?.uses ?? 0)(base)),
+  'draught.healTotal': whole((base) => scaled(healSip, equipOf(base, 'potion_heal_big')?.uses ?? 0)(base)),
+  'draught.healUses': whole((base) => equipOf(base, 'potion_heal_big')?.uses),
   'draught.smallUses': whole((base) => equipOf(base, 'potion_heal_small')?.uses),
-  'draught.bigUses': whole((base) => equipOf(base, 'potion_heal_big')?.uses),
+  'draught.bigUses': whole((base) => equipOf(base, 'potion_food_big')?.uses),
   'draught.meadUses': whole((base) => equipOf(base, 'mead')?.uses),
   'draught.meadReliefPct': whole((base) => equipOf(base, 'mead')?.needDrainRelief?.pct),
   'draught.meadReliefTime': duration((base) => {

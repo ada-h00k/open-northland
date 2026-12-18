@@ -149,7 +149,7 @@ export const chsContent = {
     potion_stamina_small: '小型耐力药水',
     potion_stamina_big: '大型耐力药水',
     potion_heal_small: '小型治疗药水',
-    potion_heal_big: '大型治疗药水',
+    potion_heal_big: '治疗药水',
     amulet_food: '营养护符',
     amulet_stamina: '耐力护符',
     amulet_strength: '力量护符',

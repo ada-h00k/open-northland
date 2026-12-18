@@ -148,7 +148,7 @@ export const plContent = {
     potion_stamina_small: 'Mała mikstura wytrzymałości',
     potion_stamina_big: 'Duża mikstura wytrzymałości',
     potion_heal_small: 'Mała lecznicza mikstura',
-    potion_heal_big: 'Duża lecznicza mikstura',
+    potion_heal_big: 'Lecznicza mikstura',
     amulet_food: 'Odżywczy amulet',
     amulet_stamina: 'Amulet wytrzymałości',
     amulet_strength: 'Amulet siły',

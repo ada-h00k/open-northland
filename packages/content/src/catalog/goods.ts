@@ -132,7 +132,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   {
     typeId: 149,
     id: 'potion_heal_big',
-    name: 'Large Healing Potion',
+    name: 'Healing Potion',
     storable: true,
   },
   { typeId: 150, id: 'amulet_food', name: 'Amulet of Plenty', storable: true },
@@ -193,7 +193,8 @@ export const SLAY_ATOMIC_BY_GOOD_ID: Readonly<Record<string, number>> = {
  * `goodtypes.ini atomicForProduction` per good id, transcribed from the extracted `content/ir.json`: the
  * atomic a worker performs to make that ware, which is also the `setatomic` join key its trade's craft
  * animation hangs on. `coin` (51) and `sausage` (49) are omitted with the goods themselves, and the
- * food and stamina amulets with their production.
+ * goods no house makes any more (the food and stamina amulets, every potion but the healing one) with
+ * their production.
  */
 export const PRODUCE_ATOMIC_BY_GOOD_ID: Readonly<Record<string, number>> = {
   flour: 46,
@@ -222,11 +223,6 @@ export const PRODUCE_ATOMIC_BY_GOOD_ID: Readonly<Record<string, number>> = {
   spear_iron: 68,
   sword_short: 69,
   sword_long: 70,
-  potion_food_small: 72,
-  potion_food_big: 73,
-  potion_stamina_small: 74,
-  potion_stamina_big: 75,
-  potion_heal_small: 76,
   potion_heal_big: 77,
   amulet_strength: 92,
   amulet_defense: 92,

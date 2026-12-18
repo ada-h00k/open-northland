@@ -1565,7 +1565,7 @@ export const chtGame = {
         },
         giveHealingPotions: {
           label: '治療藥水',
-          tip: '每位沒有治療藥水的男性都會去倉庫領一瓶。先拿大瓶，沒有大瓶時才拿小瓶。',
+          tip: '每位沒有治療藥水的男性都會去倉庫領一瓶。先拿治療藥水，沒有時才拿小型治療藥水。',
         },
         giveFoodAmulet: {
           label: '營養護符',

@@ -693,7 +693,7 @@ export const WORLD: ArticleGroup = {
             head: ['Награда', 'Сундук', 'Волшебный'],
             rows: [
               ['Зелье или амулет', '{{chest.singleWooden}}', '{{chest.singleMagical}}'],
-              ['Большие зелья, 1 вид', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
+              ['Целебные или большие зелья, 1 вид', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
               [
                 '[[good:armor_chain|Кольчуга]], [[good:armor_plate|Пластинчатые Доспехи]] или [[good:shoes|Обувь]]',
                 '{{chest.wearWooden}}',
@@ -763,7 +763,7 @@ export const WORLD: ArticleGroup = {
               [
                 '[[building:work_druid_01|Хижина Алхимика 2]]',
                 '1 [[job:druid|Друид]]',
-                '[[good:holy_oil|Масло]], малые зелья',
+                '[[good:holy_oil|Масло]]',
               ],
             ],
             foot: 'Такой сундук даёт и поселенца этой профессии, и открывает саму профессию.',

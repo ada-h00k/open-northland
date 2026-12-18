@@ -1587,7 +1587,7 @@ export const plGame = {
         },
         giveHealingPotions: {
           label: 'Lecznicze mikstury',
-          tip: 'Każdy bez leczniczej mikstury pójdzie po nią do magazynu. Najpierw duża butelka, mała dopiero gdy dużych nie ma.',
+          tip: 'Każdy bez leczniczej mikstury pójdzie po nią do magazynu. Najpierw Lecznicza Mikstura, Mała dopiero gdy tamtych nie ma.',
         },
         giveFoodAmulet: {
           label: 'Odżywczy amulet',

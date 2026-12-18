@@ -51,12 +51,7 @@ import {
   GOOD_MUSHROOM,
   GOOD_OXCART,
   GOOD_PLANK,
-  GOOD_POTION_FOOD_BIG,
-  GOOD_POTION_FOOD_SMALL,
   GOOD_POTION_HEAL_BIG,
-  GOOD_POTION_HEAL_SMALL,
-  GOOD_POTION_STAMINA_BIG,
-  GOOD_POTION_STAMINA_SMALL,
   GOOD_SHEEP,
   GOOD_SHIP_SMALL,
   GOOD_STONE,
@@ -209,30 +204,22 @@ function holyOilRecipe(): SandboxRecipe {
   };
 }
 
-/** The level-2 hut's bottles, each with how much water, mushroom and herb it costs: a small bottle one of
- *  each, a big bottle two. */
-const POTIONS: readonly (readonly [ingredientAmount: number, goodType: number])[] = [
-  [1, GOOD_POTION_FOOD_SMALL],
-  [2, GOOD_POTION_FOOD_BIG],
-  [1, GOOD_POTION_STAMINA_SMALL],
-  [2, GOOD_POTION_STAMINA_BIG],
-  [1, GOOD_POTION_HEAL_SMALL],
-  [2, GOOD_POTION_HEAL_BIG],
-];
+/** Water, mushroom and herb the level-2 hut's healing potion costs, two of each. */
+const HEALING_POTION_INGREDIENTS = 2;
 
-/** Owner ruling: every bottle, small or big, takes one crockery. */
+/** Owner ruling: every bottle takes one crockery. */
 const CROCKERY_PER_POTION = 1;
 
-function potionRecipe(goodType: number, ingredientAmount: number): SandboxRecipe {
+function healingPotionRecipe(): SandboxRecipe {
   return {
     inputs: [
       ...[GOOD_WATER, GOOD_MUSHROOM, GOOD_HERB].map((input) => ({
         goodType: input,
-        amount: ingredientAmount,
+        amount: HEALING_POTION_INGREDIENTS,
       })),
       { goodType: GOOD_CROCKERY, amount: CROCKERY_PER_POTION },
     ],
-    outputs: [{ goodType, amount: 1 }],
+    outputs: [{ goodType: GOOD_POTION_HEAL_BIG, amount: 1 }],
     ticks: DEFAULT_RECIPE_TICKS,
   };
 }
@@ -434,9 +421,8 @@ const BUILDING_OVERRIDES: Readonly<Record<number, Partial<SandboxBuildingRow>>> 
     produces: [GOOD_HOLY_OIL],
     recipes: [holyOilRecipe()],
   },
-  // Extracted shape ("work druid 01"): the oil recipe plus the six potions, each brewed from water,
-  // mushroom and herb - one of each for a small bottle, two of each for a big one - and one crockery
-  // (`productionInputGoods 1 14 13 28` / `1 1 14 14 13 13 28` in our data pack).
+  // Extracted shape ("work druid 01"): the oil recipe plus the healing potion, brewed from two each of
+  // water, mushroom and herb and one crockery (`productionInputGoods 1 1 14 14 13 13 28` in our data pack).
   [BUILDING_DRUID_HUT_01]: {
     stock: [
       { goodType: GOOD_MUSHROOM, capacity: DRUID_INPUT_CAPACITY, input: true },
@@ -448,14 +434,10 @@ const BUILDING_OVERRIDES: Readonly<Record<number, Partial<SandboxBuildingRow>>> 
       { goodType: GOOD_WATER, capacity: DRUID_INPUT_CAPACITY, input: true },
       { goodType: GOOD_HERB, capacity: DRUID_INPUT_CAPACITY, input: true },
       { goodType: GOOD_CROCKERY, capacity: DRUID_INPUT_CAPACITY, input: true },
-      ...POTIONS.map(([, goodType]) => ({
-        goodType,
-        capacity: DRUID_HUT_01_OUTPUT_CAPACITY,
-        input: false,
-      })),
+      { goodType: GOOD_POTION_HEAL_BIG, capacity: DRUID_HUT_01_OUTPUT_CAPACITY, input: false },
     ],
-    produces: [GOOD_HOLY_OIL, ...POTIONS.map(([, goodType]) => goodType)],
-    recipes: [holyOilRecipe(), ...POTIONS.map(([amount, goodType]) => potionRecipe(goodType, amount))],
+    produces: [GOOD_HOLY_OIL, GOOD_POTION_HEAL_BIG],
+    recipes: [holyOilRecipe(), healingPotionRecipe()],
   },
   [BUILDING_TEMPLE]: {
     stock: [{ goodType: GOOD_HOLY_OIL, capacity: TEMPLE_OIL_CAPACITY, input: true }],

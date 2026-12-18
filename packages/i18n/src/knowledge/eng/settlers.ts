@@ -275,14 +275,14 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_small|Small Healing Potion]] has {{draught.smallUses}} sips, {{draught.healSmallTotal}} health in total. [[good:potion_heal_big|Large Healing Potion]] has {{draught.bigUses}} sips, {{draught.healBigTotal}} health in total.',
+            '[[good:potion_heal_big|Healing Potion]] has {{draught.healUses}} sips, {{draught.healTotal}} health in total; it is the only one the druid brews. [[good:potion_heal_small|Small Healing Potion]] has {{draught.smallUses}} sips, {{draught.healSmallTotal}} health in total, and is no longer made: it is found on maps or comes by trade or as tribute.',
             'When a blow would take his health below {{draught.healBelow}}, a settler drinks sip after sip at once, until he has at least {{draught.healBelow}} again or the potion runs out.',
             "Even a killing blow doesn't kill, if the sips cover the wound.",
             'A settler also drinks when hunger takes his health below {{draught.healBelow}}.',
           ],
         },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_small'],
+      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
     },
     {
       id: 'family',
@@ -590,7 +590,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Healing Potions: [[article:health|Health and Healing]].',
+            foot: 'Nobody brews Nourishing or Stamina Potions any more: they are found on maps or come by trade or as tribute. Healing Potions: [[article:health|Health and Healing]].',
           },
         },
         {
@@ -627,6 +627,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:amulet_speed|Wind Amulet]]', 'step shorter by {{step.amuletSaved}} s', 'every step'],
             ],
+            foot: 'The mint no longer strikes the Nourishing Amulet or the Amulet of Stamina: they are found on maps or come by trade or as tribute.',
           },
         },
         {

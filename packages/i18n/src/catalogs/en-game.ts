@@ -1607,7 +1607,7 @@ export const enGame = {
         },
         giveHealingPotions: {
           label: 'Healing potions',
-          tip: 'Every man without a healing potion fetches one from the store. The large bottle first, the small one when no large one is left.',
+          tip: 'Every man without a healing potion fetches one from the store. The Healing Potion first, the small one when none is left.',
         },
         giveFoodAmulet: {
           label: 'Nourishing Amulet',

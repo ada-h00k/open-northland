@@ -1564,7 +1564,7 @@ export const chsGame = {
         },
         giveHealingPotions: {
           label: '治疗药水',
-          tip: '每个没有治疗药水的男人都会去仓库领一瓶。先领大瓶，没有大瓶时才领小瓶。',
+          tip: '每个没有治疗药水的男人都会去仓库领一瓶。先领治疗药水，没有时才领小型治疗药水。',
         },
         giveFoodAmulet: {
           label: '营养护符',

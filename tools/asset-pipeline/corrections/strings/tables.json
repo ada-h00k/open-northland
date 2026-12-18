@@ -1108,8 +1108,8 @@
     "table": "goods",
     "id": 49,
     "from": "L Зелье Здоровья",
-    "to": "Большое Целебное Зелье",
-    "reason": "\"Целебное зелье\" lepiej oddaje miksturę leczniczą niż \"Зелье Здоровья\". Skróty \"S\" i \"L\" przed nazwą mikstury rozwinięte do pełnych słów \"Малое\" i \"Большое\", jak w pozostałych językach."
+    "to": "Целебное Зелье",
+    "reason": "\"Целебное зелье\" lepiej oddaje miksturę leczniczą niż \"Зелье Здоровья\". To jedyna mikstura lecznicza, którą wytwarza druid, więc nazwa traci \"L\"."
   },
   {
     "lang": "rus",
@@ -1491,129 +1491,257 @@
     "lang": "pol",
     "table": "goodsHelp",
     "id": 44,
+    "from": "są przygotowane przez druida",
+    "to": "były przygotowywane przez druida",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 44,
     "from": "potrzebuje złota na sekretne i rzadkie składniki",
-    "to": "zużywa na każdą miksturę jedno naczynie",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "już ich nie wytwarza: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 44,
+    "from": "are made by the druid",
+    "to": "were made by the druid",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "eng",
     "table": "goodsHelp",
     "id": 44,
     "from": "needs gold for the secret and rare ingredients",
-    "to": "pours each potion into a piece of crockery",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "no longer makes them: they are found on maps or come by trade or as tribute",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 44,
+    "from": "werden vom Druiden",
+    "to": "wurden vom Druiden",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "ger",
     "table": "goodsHelp",
     "id": 44,
     "from": "Für die geheimen und höchst seltenen Zutaten benötigt der Druide zusätzlich Gold.",
-    "to": "Für jeden Trank braucht der Druide ein Stück Geschirr.",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "Der Druide stellt sie nicht mehr her: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut.",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "rus",
+    "table": "goodsHelp",
+    "id": 44,
+    "from": "производится друидом",
+    "to": "производилось друидом",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "rus",
     "table": "goodsHelp",
     "id": 44,
     "from": "нужно золото для покупки редких и секретных составляющих",
-    "to": "на каждое зелье нужна одна штука посуды",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "его больше не сварить: такое зелье можно найти на карте или получить в торговле или как дань",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 45,
+    "from": "są przygotowane przez druida",
+    "to": "były przygotowywane przez druida",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "pol",
     "table": "goodsHelp",
     "id": 45,
     "from": "potrzebuje złota na sekretne i rzadkie składniki",
-    "to": "zużywa na każdą miksturę jedno naczynie",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "już ich nie wytwarza: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 45,
+    "from": "are made by the druid",
+    "to": "were made by the druid",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "eng",
     "table": "goodsHelp",
     "id": 45,
     "from": "needs gold for the secret and rare ingredients",
-    "to": "pours each potion into a piece of crockery",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "no longer makes them: they are found on maps or come by trade or as tribute",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 45,
+    "from": "werden vom Druiden",
+    "to": "wurden vom Druiden",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "ger",
     "table": "goodsHelp",
     "id": 45,
     "from": "Für die geheimen und höchst seltenen Zutaten benötigt der Druide zusätzlich Gold.",
-    "to": "Für jeden Trank braucht der Druide ein Stück Geschirr.",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "Der Druide stellt sie nicht mehr her: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut.",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "rus",
+    "table": "goodsHelp",
+    "id": 45,
+    "from": "производится друидом",
+    "to": "производилось друидом",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "rus",
     "table": "goodsHelp",
     "id": 45,
     "from": "нужно золото для покупки редких и секретных составляющих",
-    "to": "на каждое зелье нужна одна штука посуды",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "его больше не сварить: такое зелье можно найти на карте или получить в торговле или как дань",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 46,
+    "from": "są przygotowane przez druida",
+    "to": "były przygotowywane przez druida",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "pol",
     "table": "goodsHelp",
     "id": 46,
     "from": "potrzebuje złota na sekretne i rzadkie składniki",
-    "to": "zużywa na każdą miksturę jedno naczynie",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "już ich nie wytwarza: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 46,
+    "from": "are made by the druid",
+    "to": "were made by the druid",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "eng",
     "table": "goodsHelp",
     "id": 46,
     "from": "needs gold for the secret and rare ingredients",
-    "to": "pours each potion into a piece of crockery",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "no longer makes them: they are found on maps or come by trade or as tribute",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 46,
+    "from": "werden vom Druiden",
+    "to": "wurden vom Druiden",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "ger",
     "table": "goodsHelp",
     "id": 46,
     "from": "Für die geheimen und höchst seltenen Zutaten benötigt der Druide zusätzlich Gold.",
-    "to": "Für jeden Trank braucht der Druide ein Stück Geschirr.",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "Der Druide stellt sie nicht mehr her: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut.",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "rus",
+    "table": "goodsHelp",
+    "id": 46,
+    "from": "производится друидом",
+    "to": "производилось друидом",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "rus",
     "table": "goodsHelp",
     "id": 46,
     "from": "нужно золото для покупки редких и секретных составляющих",
-    "to": "на каждое зелье нужна одна штука посуды",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "его больше не сварить: такое зелье можно найти на карте или получить в торговле или как дань",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 47,
+    "from": "są przygotowane przez druida",
+    "to": "były przygotowywane przez druida",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "pol",
     "table": "goodsHelp",
     "id": 47,
     "from": "potrzebuje złota na sekretne i rzadkie składniki",
-    "to": "zużywa na każdą miksturę jedno naczynie",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "już ich nie wytwarza: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 47,
+    "from": "are made by the druid",
+    "to": "were made by the druid",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "eng",
     "table": "goodsHelp",
     "id": 47,
     "from": "needs gold for the secret and rare ingredients",
-    "to": "pours each potion into a piece of crockery",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "no longer makes them: they are found on maps or come by trade or as tribute",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 47,
+    "from": "werden vom Druiden",
+    "to": "wurden vom Druiden",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "ger",
     "table": "goodsHelp",
     "id": 47,
     "from": "Für die geheimen und höchst seltenen Zutaten benötigt der Druide zusätzlich Gold.",
-    "to": "Für jeden Trank braucht der Druide ein Stück Geschirr.",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "Der Druide stellt sie nicht mehr her: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut.",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "rus",
+    "table": "goodsHelp",
+    "id": 47,
+    "from": "производится друидом",
+    "to": "производилось друидом",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "rus",
     "table": "goodsHelp",
     "id": 47,
     "from": "нужно золото для покупки редких и секретных составляющих",
-    "to": "на каждое зелье нужна одна штука посуды",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "его больше не сварить: такое зелье можно найти на карте или получить в торговле или как дань",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "pol",
@@ -1627,9 +1755,17 @@
     "lang": "pol",
     "table": "goodsHelp",
     "id": 48,
+    "from": "są przygotowane przez druida",
+    "to": "były przygotowywane przez druida",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 48,
     "from": "potrzebuje złota na sekretne i rzadkie składniki",
-    "to": "zużywa na każdą miksturę jedno naczynie",
-    "reason": "Bohater może nosić w torbie miksturę leczniczą. Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "już ich nie wytwarza: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "eng",
@@ -1643,9 +1779,17 @@
     "lang": "eng",
     "table": "goodsHelp",
     "id": 48,
+    "from": "are made by the druid",
+    "to": "were made by the druid",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 48,
     "from": "needs gold for the secret and rare ingredients",
-    "to": "pours each potion into a piece of crockery",
-    "reason": "Bohater może nosić w torbie miksturę leczniczą. Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "no longer makes them: they are found on maps or come by trade or as tribute",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "ger",
@@ -1659,17 +1803,33 @@
     "lang": "ger",
     "table": "goodsHelp",
     "id": 48,
+    "from": "werden vom Druiden",
+    "to": "wurden vom Druiden",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 48,
     "from": "Für die geheimen und höchst seltenen Zutaten benötigt der Druide zusätzlich Gold.",
-    "to": "Für jeden Trank braucht der Druide ein Stück Geschirr.",
-    "reason": "Bohater może nosić w torbie miksturę leczniczą. Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "Der Druide stellt sie nicht mehr her: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut.",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
+  },
+  {
+    "lang": "rus",
+    "table": "goodsHelp",
+    "id": 48,
+    "from": "производится друидом",
+    "to": "производилось друидом",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "rus",
     "table": "goodsHelp",
     "id": 48,
     "from": "нужно золото для покупки редких и секретных составляющих",
-    "to": "на каждое зелье нужна одна штука посуды",
-    "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+    "to": "его больше не сварить: такое зелье можно найти на карте или получить в торговле или как дань",
+    "reason": "Druid nie wytwarza już mikstur odżywczych, mikstur wytrzymałości ani Małej Leczniczej Mikstury: zostają na mapach, w handlu i w daninach."
   },
   {
     "lang": "pol",
@@ -1688,6 +1848,22 @@
     "reason": "Bohater może nosić w torbie miksturę leczniczą. Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
   },
   {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 49,
+    "from": "Duże, lecznicze mikstury",
+    "to": "Lecznicze mikstury",
+    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 49,
+    "from": "pięciokrotnie",
+    "to": "trzykrotnie",
+    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+  },
+  {
     "lang": "eng",
     "table": "goodsHelp",
     "id": 49,
@@ -1702,6 +1878,22 @@
     "from": "needs gold for the secret and rare ingredients",
     "to": "pours each potion into a piece of crockery",
     "reason": "Bohater może nosić w torbie miksturę leczniczą. Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 49,
+    "from": "Large healing potions",
+    "to": "Healing potions",
+    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 49,
+    "from": "five times",
+    "to": "three times",
+    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
   },
   {
     "lang": "ger",
@@ -1720,6 +1912,22 @@
     "reason": "Bohater może nosić w torbie miksturę leczniczą. Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
   },
   {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 49,
+    "from": "Große Heiltranke",
+    "to": "Heiltränke",
+    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 49,
+    "from": "fünfmal",
+    "to": "dreimal",
+    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+  },
+  {
     "lang": "rus",
     "table": "goodsHelp",
     "id": 49,
@@ -1728,132 +1936,20 @@
     "reason": "Każda mikstura bierze jedno naczynie, nie złoto ani monety (decyzja właściciela)."
   },
   {
-    "lang": "pol",
+    "lang": "rus",
     "table": "goodsHelp",
-    "id": 50,
-    "from": "Nie może być wytworzony,",
-    "to": "Może być wytworzony w mennicy,",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "pol",
-    "table": "goodsHelp",
-    "id": 50,
-    "from": "jedynie",
-    "to": "także",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "eng",
-    "table": "goodsHelp",
-    "id": 50,
-    "from": "cannot",
-    "to": "can",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "eng",
-    "table": "goodsHelp",
-    "id": 50,
-    "from": "manufactured,",
-    "to": "manufactured in the coin mint,",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "eng",
-    "table": "goodsHelp",
-    "id": 50,
-    "from": "only",
-    "to": "also",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "ger",
-    "table": "goodsHelp",
-    "id": 50,
-    "from": "nicht",
-    "to": "in der Münzpräge",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "ger",
-    "table": "goodsHelp",
-    "id": 50,
-    "from": "aber ",
-    "to": "aber auch ",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
+    "id": 49,
+    "from": "Большое зелье здоровья",
+    "to": "Целебное зелье",
+    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
   },
   {
     "lang": "rus",
     "table": "goodsHelp",
-    "id": 50,
-    "from": "нельзя создать, но его можно",
-    "to": "можно создать на монетном дворе, а также",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "pol",
-    "table": "goodsHelp",
-    "id": 51,
-    "from": "Nie może być wytworzony,",
-    "to": "Może być wytworzony w mennicy,",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "pol",
-    "table": "goodsHelp",
-    "id": 51,
-    "from": "jedynie",
-    "to": "także",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "eng",
-    "table": "goodsHelp",
-    "id": 51,
-    "from": "cannot",
-    "to": "can",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "eng",
-    "table": "goodsHelp",
-    "id": 51,
-    "from": "manufactured,",
-    "to": "manufactured in the coin mint,",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "eng",
-    "table": "goodsHelp",
-    "id": 51,
-    "from": "only",
-    "to": "also",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "ger",
-    "table": "goodsHelp",
-    "id": 51,
-    "from": "nicht",
-    "to": "in der Münzpräge",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "ger",
-    "table": "goodsHelp",
-    "id": 51,
-    "from": "aber ",
-    "to": "aber auch ",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
-  },
-  {
-    "lang": "rus",
-    "table": "goodsHelp",
-    "id": 51,
-    "from": "нельзя создать, но его можно",
-    "to": "можно создать на монетном дворе, а также",
-    "reason": "Mennica wytwarza wszystkie sześć amuletów."
+    "id": 49,
+    "from": "дважды",
+    "to": "трижды",
+    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
   },
   {
     "lang": "pol",
@@ -2868,8 +2964,8 @@
     "table": "goods",
     "id": 49,
     "from": "L Healing Potion",
-    "to": "Large Healing Potion",
-    "reason": "Skróty \"S\" i \"L\" przed nazwą mikstury rozwinięte do pełnych słów \"Small\" i \"Large\", żeby nazwa czytała się bez zgadywania."
+    "to": "Healing Potion",
+    "reason": "Lecznicza Mikstura to jedyna mikstura lecznicza, którą wytwarza druid, więc nazwa traci \"Large\"."
   },
   {
     "lang": "pol",
@@ -3022,5 +3118,21 @@
     "from": "Мебель повышает уровень жизни ваших Викингов, так как они спят намного лучше на кроватях чем на голом полу, они лучше отдыхают и остаются дееспособными большее время.",
     "to": "Одна штука мебели даёт место одной дополнительной семье: Жилище 1, 2 и 3 вмещает одну такую семью, Жилище 4 и 5 две. Мебель изнашивает только дополнительная семья, каждая свою штуку, больше всего при рождении детей. Когда её мебель кончается, а в жилище нет запаса, эта семья съезжает.",
     "reason": "Meble nie poprawiają już snu: jedna sztuka to miejsce dla jednej dodatkowej rodziny i tylko ta rodzina ją zużywa (decyzja właściciela)."
+  },
+  {
+    "lang": "pol",
+    "table": "goods",
+    "id": 49,
+    "from": "Duża Lecznicza Mikstura",
+    "to": "Lecznicza Mikstura",
+    "reason": "Lecznicza Mikstura to jedyna mikstura lecznicza, którą wytwarza druid, więc nazwa traci przymiotnik rozmiaru."
+  },
+  {
+    "lang": "ger",
+    "table": "goods",
+    "id": 49,
+    "from": "Großer Heiltrank",
+    "to": "Heiltrank",
+    "reason": "Lecznicza Mikstura to jedyna mikstura lecznicza, którą wytwarza druid, więc nazwa traci przymiotnik rozmiaru."
   }
 ]

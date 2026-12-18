@@ -711,7 +711,7 @@ export const WORLD: ArticleGroup = {
             head: ['Belohnung', 'Kiste', 'Magische'],
             rows: [
               ['Trank oder Amulett', '{{chest.singleWooden}}', '{{chest.singleMagical}}'],
-              ['Große Tränke, 1 Art', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
+              ['Heiltränke oder große Tränke, 1 Art', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
               [
                 '[[good:armor_chain|Kettenhemd]], [[good:armor_plate|Plattenrüstung]] oder [[good:shoes|Schuhe]]',
                 '{{chest.wearWooden}}',
@@ -781,7 +781,7 @@ export const WORLD: ArticleGroup = {
               [
                 '[[building:work_druid_01|Alchemistenhütte 2]]',
                 '1 [[job:druid|Druide]]',
-                '[[good:holy_oil|Öl]], kleine Tränke',
+                '[[good:holy_oil|Öl]]',
               ],
             ],
             foot: 'So eine Kiste gibt auch einen Siedler in diesem Beruf und schaltet den Beruf frei.',

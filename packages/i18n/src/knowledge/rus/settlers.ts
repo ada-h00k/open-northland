@@ -273,14 +273,14 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_small|Малое Целебное Зелье]]: глотков {{draught.smallUses}}, всего {{draught.healSmallTotal}} здоровья. [[good:potion_heal_big|Большое Целебное Зелье]]: глотков {{draught.bigUses}}, всего {{draught.healBigTotal}} здоровья.',
+            '[[good:potion_heal_big|Целебное Зелье]]: глотков {{draught.healUses}}, всего {{draught.healTotal}} здоровья; друид варит только его. [[good:potion_heal_small|Малое Целебное Зелье]]: глотков {{draught.smallUses}}, всего {{draught.healSmallTotal}} здоровья; его больше не делают, его можно найти на карте или получить в торговле или как дань.',
             'Если удар опустил бы здоровье ниже {{draught.healBelow}}, поселенец сразу пьёт глоток за глотком, пока у него снова не будет хотя бы {{draught.healBelow}} или пока не кончится зелье.',
             'Смертельный удар не убивает, если глотки покрывают рану.',
             'Поселенец пьёт и тогда, когда голод опускает здоровье ниже {{draught.healBelow}}.',
           ],
         },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_small'],
+      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
     },
     {
       id: 'family',
@@ -597,7 +597,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Целебные зелья: [[article:health|Здоровье и лечение]].',
+            foot: 'Питательные зелья и зелья жизненной силы больше никто не варит: их можно найти на карте или получить в торговле или как дань. Целебные зелья: [[article:health|Здоровье и лечение]].',
           },
         },
         {
@@ -634,6 +634,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:amulet_speed|Амулет Ветра]]', 'шаг быстрее на {{step.amuletSaved}} с', 'каждый шаг'],
             ],
+            foot: 'Питательный Амулет и Амулет Жизненной Силы монетный двор больше не чеканит: их можно найти на карте или получить в торговле или как дань.',
           },
         },
         {

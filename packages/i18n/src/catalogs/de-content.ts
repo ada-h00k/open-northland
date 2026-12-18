@@ -148,7 +148,7 @@ export const deContent = {
     potion_stamina_small: 'Kleiner Wachtrank',
     potion_stamina_big: 'Großer Wachtrank',
     potion_heal_small: 'Kleiner Heiltrank',
-    potion_heal_big: 'Großer Heiltrank',
+    potion_heal_big: 'Heiltrank',
     amulet_food: 'Nahrungsamulett',
     amulet_stamina: 'Wachbleibamulett',
     amulet_strength: 'Stärkeamulett',

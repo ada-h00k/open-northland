@@ -696,7 +696,7 @@ export const WORLD: ArticleGroup = {
             head: ['Reward', 'Chest', 'Magic'],
             rows: [
               ['Potion or amulet', '{{chest.singleWooden}}', '{{chest.singleMagical}}'],
-              ['Large potions, 1 kind', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
+              ['Healing or large potions, 1 kind', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
               [
                 '[[good:armor_chain|Chain Mail]], [[good:armor_plate|Plate Armour]] or [[good:shoes|Shoes]]',
                 '{{chest.wearWooden}}',
@@ -766,7 +766,7 @@ export const WORLD: ArticleGroup = {
               [
                 "[[building:work_druid_01|Alchemist's Hut 2]]",
                 '1 [[job:druid|Druid]]',
-                '[[good:holy_oil|Oil]], small potions',
+                '[[good:holy_oil|Oil]]',
               ],
             ],
             foot: 'Such a chest also gives a settler in that profession and unlocks the profession.',

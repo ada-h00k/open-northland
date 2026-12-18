@@ -149,7 +149,7 @@ export const chtContent = {
     potion_stamina_small: '小型耐力藥水',
     potion_stamina_big: '大型耐力藥水',
     potion_heal_small: '小型治療藥水',
-    potion_heal_big: '大型治療藥水',
+    potion_heal_big: '治療藥水',
     amulet_food: '營養護符',
     amulet_stamina: '耐力護符',
     amulet_strength: '力量護符',

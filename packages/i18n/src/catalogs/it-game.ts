@@ -1627,7 +1627,7 @@ export const itGame = {
         },
         giveHealingPotions: {
           label: 'Pozioni di guarigione',
-          tip: 'Ogni uomo senza pozione di guarigione ne preleva una dal magazzino. Prima la bottiglia grande, la piccola quando le grandi sono finite.',
+          tip: 'Ogni uomo senza pozione di guarigione ne preleva una dal magazzino. Prima la Pozione di guarigione, la piccola quando sono finite.',
         },
         giveFoodAmulet: {
           label: 'Amuleto del nutrimento',

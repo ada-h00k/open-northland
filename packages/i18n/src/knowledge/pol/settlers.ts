@@ -274,14 +274,14 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_small|Mała Lecznicza Mikstura]] ma {{draught.smallUses}} łyki, razem {{draught.healSmallTotal}} zdrowia. [[good:potion_heal_big|Duża Lecznicza Mikstura]] ma {{draught.bigUses}} łyków, razem {{draught.healBigTotal}} zdrowia.',
+            '[[good:potion_heal_big|Lecznicza Mikstura]] ma {{draught.healUses}} łyki, razem {{draught.healTotal}} zdrowia; tylko ją warzy druid. [[good:potion_heal_small|Mała Lecznicza Mikstura]] ma {{draught.smallUses}} łyki, razem {{draught.healSmallTotal}} zdrowia, i nie jest już wytwarzana: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
             'Gdy cios zbiłby zdrowie poniżej {{draught.healBelow}}, osadnik od razu pije łyk za łykiem, aż znów ma co najmniej {{draught.healBelow}} albo skończy mu się mikstura.',
             'Nawet śmiertelny cios nie zabije, jeśli łyki pokryją ranę.',
             'Osadnik pije też, gdy głód zbije zdrowie poniżej {{draught.healBelow}}.',
           ],
         },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_small'],
+      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
     },
     {
       id: 'family',
@@ -594,7 +594,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Mikstury lecznicze: [[article:health|Zdrowie i leczenie]].',
+            foot: 'Odżywczych mikstur i mikstur wytrzymałości nikt już nie warzy: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę. Mikstury lecznicze: [[article:health|Zdrowie i leczenie]].',
           },
         },
         {
@@ -631,6 +631,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:amulet_speed|Amulet Wiatru]]', 'krok szybszy o {{step.amuletSaved}} s', 'każdy krok'],
             ],
+            foot: 'Odżywczego Amuletu i Amuletu Wytrzymałości mennica już nie wybija: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
           },
         },
         {

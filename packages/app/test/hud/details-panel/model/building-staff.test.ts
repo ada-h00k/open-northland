@@ -12,8 +12,9 @@ import {
   BUILDING_WELL,
   GOOD_BOW_SHORT,
   GOOD_FLOUR,
-  GOOD_POTION_FOOD_BIG,
-  GOOD_POTION_FOOD_SMALL,
+  GOOD_HOLY_OIL,
+  GOOD_MUSHROOM,
+  GOOD_POTION_HEAL_BIG,
   GOOD_STONE,
   GOOD_WHEAT,
   GOOD_WOOD,
@@ -137,8 +138,8 @@ describe('building staff readers', () => {
             JobAssignment: { workplace: 1 },
             ProductionCounters: {
               counters: [
-                [GOOD_POTION_FOOD_SMALL, 0],
-                [GOOD_POTION_FOOD_BIG, 2],
+                [GOOD_POTION_HEAL_BIG, 0],
+                [GOOD_HOLY_OIL, 2],
               ],
             },
           },
@@ -150,10 +151,10 @@ describe('building staff readers', () => {
     const druid = model.staff?.groups.find((group) => group.key === `job:${druidJob}`);
     const pool = druid?.makes ?? [];
     // The line keeps the hut's whole recipe list for its seats; the worker's well names its running
-    // set: the stopped food brew drops out, the limited one and every unset one stay.
-    expect(pool).toHaveLength(7);
+    // set: the stopped healing brew drops out, the limited oil stays.
+    expect(pool).toHaveLength(2);
     expect(druid?.people[0]?.makes).toEqual(
-      pool.filter((label) => label !== goodLabel(ctx, GOOD_POTION_FOOD_SMALL)),
+      pool.filter((label) => label !== goodLabel(ctx, GOOD_POTION_HEAL_BIG)),
     );
   });
 

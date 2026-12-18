@@ -218,12 +218,9 @@ export const EXPERIENCE: ArticleGroup = {
                 '[[job:collector|Zbieracz]] z [[good:iron|Żelazem]] lub [[good:gold|Złotem]]',
                 '{{course.oreSeconds}} s',
               ],
-              [
-                '[[good:armor_leather|Skórzana Zbroja]], [[good:potion_food_small|Mała Odżywcza Mikstura]], [[good:potion_stamina_small|Mała Mikstura Wytrzymałości]]',
-                '{{course.shortSeconds}} s',
-              ],
+              ['[[good:armor_leather|Skórzana Zbroja]]', '{{course.shortSeconds}} s'],
               ['zawód z większością pozostałych wyrobów', '{{course.commonSeconds}} s'],
-              ['[[good:potion_heal_big|Duża Lecznicza Mikstura]]', '{{course.healSeconds}} s'],
+              ['[[good:potion_heal_big|Lecznicza Mikstura]]', '{{course.healSeconds}} s'],
               ['[[good:handcart|Wózek Ręczny]]', '{{course.handcartSeconds}} s'],
               ['[[good:oxcart|Zaprzęg]]', '{{course.oxcartSeconds}} s'],
               [

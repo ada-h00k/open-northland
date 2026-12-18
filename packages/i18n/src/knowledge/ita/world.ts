@@ -723,7 +723,11 @@ export const WORLD: ArticleGroup = {
             head: ['Ricompensa', 'Cassa', 'Magica'],
             rows: [
               ['Pozione o amuleto', '{{chest.singleWooden}}', '{{chest.singleMagical}}'],
-              ['Pozioni grandi, 1 tipo', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
+              [
+                'Pozioni di guarigione o pozioni grandi, 1 tipo',
+                '{{chest.bulkWooden}}',
+                '{{chest.bulkMagical}}',
+              ],
               [
                 '[[good:armor_chain|Cotta di maglia]], [[good:armor_plate|Armatura di piastre]] o [[good:shoes|Scarpe]]',
                 '{{chest.wearWooden}}',
@@ -792,7 +796,7 @@ export const WORLD: ArticleGroup = {
               [
                 "[[building:work_druid_01|Capanna dell'alchimista 2]]",
                 '1 [[job:druid|Druido]]',
-                '[[good:holy_oil|Olio]], pozioni piccole',
+                '[[good:holy_oil|Olio]]',
               ],
             ],
             foot: 'Una cassa così dà anche un colono con quella professione e sblocca la professione.',

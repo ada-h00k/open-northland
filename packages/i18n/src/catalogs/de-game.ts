@@ -1731,7 +1731,7 @@ export const deGame = {
         },
         giveHealingPotions: {
           label: 'Heiltränke',
-          tip: 'Jeder Mann ohne Heiltrank holt sich einen aus dem Lager. Zuerst die große Flasche, die kleine erst, wenn keine große mehr da ist.',
+          tip: 'Jeder Mann ohne Heiltrank holt sich einen aus dem Lager. Zuerst den Heiltrank, den kleinen erst, wenn keiner mehr da ist.',
         },
         giveFoodAmulet: {
           label: 'Nahrungsamulett',

@@ -685,7 +685,7 @@ export const WORLD: ArticleGroup = {
             head: ['Nagroda', 'Skrzynia', 'Magiczna'],
             rows: [
               ['Mikstura albo amulet', '{{chest.singleWooden}}', '{{chest.singleMagical}}'],
-              ['Duże mikstury, 1 rodzaj', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
+              ['Lecznicze albo duże mikstury, 1 rodzaj', '{{chest.bulkWooden}}', '{{chest.bulkMagical}}'],
               [
                 '[[good:armor_chain|Kolczuga]], [[good:armor_plate|Zbroja Płytowa]] albo [[good:shoes|Buty]]',
                 '{{chest.wearWooden}}',
@@ -751,7 +751,7 @@ export const WORLD: ArticleGroup = {
               [
                 '[[building:work_druid_01|Chatka alchemika 2]]',
                 '1 [[job:druid|Druid]]',
-                '[[good:holy_oil|Oliwa]], małe mikstury',
+                '[[good:holy_oil|Oliwa]]',
               ],
             ],
             foot: 'Taka skrzynia daje też osadnika w tym zawodzie i odblokowuje ten zawód.',
