@@ -219,7 +219,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', '总落在目标上'],
             ],
             num: [0, 1],
-            foot: '每一点[[article:exp-combat|战斗经验]]增加1%，操练和用其他武器战斗得到的点数也算。{{aim.noSpreadPoints}}点起，打偏的箭也落在目标上。[[article:catapult|投石机]]单独累计自己的命中，但用同一张表。英雄总能射中。',
+            foot: '每一点[[article:exp-combat|战斗经验]]增加1%，操练和用其他武器战斗得到的点数也算。{{aim.noSpreadPoints}}点起，打偏的箭也落在目标上。[[article:catapult|投石机]]单独累计自己的命中，但用同一张表。英雄总能射中。疲劳的射手几率降低{{fatigue.tiredAimPct}}个百分点，耐力耗尽的降低{{fatigue.spentAimPct}}个：[[article:needs|需求]]。',
           },
         },
         {

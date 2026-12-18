@@ -59,6 +59,7 @@ export * from './settler.js';
 export * from './shapeshift.js';
 export * from './signpost.js';
 export * from './social.js';
+export * from './tiredness.js';
 export * from './trade.js';
 export * from './training.js';
 export * from './vehicle.js';

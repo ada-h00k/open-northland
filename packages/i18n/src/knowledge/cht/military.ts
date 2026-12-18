@@ -219,7 +219,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', '總是落在目標上'],
             ],
             num: [0, 1],
-            foot: '每一點[[article:exp-combat|戰鬥經驗]]增加1%，操練和用其他武器戰鬥得到的點數也算。{{aim.noSpreadPoints}}點起，沒射準的箭也會落在目標上。[[article:catapult|投石機]]單獨累計自己的命中，但用同一張表。英雄百發百中。',
+            foot: '每一點[[article:exp-combat|戰鬥經驗]]增加1%，操練和用其他武器戰鬥得到的點數也算。{{aim.noSpreadPoints}}點起，沒射準的箭也會落在目標上。[[article:catapult|投石機]]單獨累計自己的命中，但用同一張表。英雄百發百中。疲勞的射手機率降低{{fatigue.tiredAimPct}}個百分點，耐力耗盡的降低{{fatigue.spentAimPct}}個：[[article:needs|需求]]。',
           },
         },
         {

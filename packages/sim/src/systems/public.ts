@@ -106,7 +106,13 @@ export { HUNT_CHASE_SLACK_NODES } from './conflict/hunting/ground.js';
 export { HUNT_PREY_SCORE_CEILING } from './conflict/hunting/index.js';
 // The ground a defence-capable building covers, drawn when it is selected or placed.
 export { SHELTER_SHOT_PERIOD_TICKS, shelterFireRadius } from './conflict/shelter-fire.js';
-export { trueShotPct, widestMarksmanSpread, widestScatterOffset } from './conflict/shot-aim.js';
+export {
+  SPENT_AIM_MALUS_PCT,
+  TIRED_AIM_MALUS_PCT,
+  trueShotPct,
+  widestMarksmanSpread,
+  widestScatterOffset,
+} from './conflict/shot-aim.js';
 export {
   ANIMAL_ACQUIRE_RANGE_NODES,
   ANIMAL_AGGRO_RADIUS_NODES,

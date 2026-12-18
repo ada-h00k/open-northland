@@ -30,7 +30,7 @@ export const SETTLERS: ArticleGroup = {
                 '{{need.drainMinutes}}分钟掉100%',
                 '是',
                 '睡觉',
-                '没有别的影响，步子从{{need.drivePct}}%起就已变慢',
+                '攻击慢{{fatigue.spentAttackPct}}%，射准的几率降低{{fatigue.spentAimPct}}个百分点；步子从{{need.drivePct}}%起就已变慢',
               ],
               ['社交', '{{need.drainMinutes}}分钟掉100%', '否', '聊天', '无惩罚'],
               ['信仰', '否', '仅武器和护甲', '[[article:religion|祈祷]]', '不制作武器和护甲'],
@@ -54,7 +54,7 @@ export const SETTLERS: ArticleGroup = {
               ['{{need.criticalPct}}%', '发出体力、耐力或信仰通知。'],
               [
                 '{{need.drivePct}}%',
-                '做完手头动作后丢下工作。体力到此值时，干活走路途中也会停下，先吃自己搬运的食物。耐力到此值时，每步慢{{step.tiredExtra}}秒。',
+                '做完手头动作后丢下工作。体力到此值时，干活走路途中也会停下，先吃自己搬运的食物。耐力到此值时，每步慢{{step.tiredExtra}}秒，攻击慢{{fatigue.tiredAttackPct}}%，射准的几率降低{{fatigue.tiredAimPct}}个百分点。',
               ],
               ['{{need.satedPct}}%', '居民在家先补耐力，再补体力，补到此值后出门。'],
               ['{{need.overfillPct}}%', '需求条上限。在家进餐或睡觉可以存下超过100%的部分。'],

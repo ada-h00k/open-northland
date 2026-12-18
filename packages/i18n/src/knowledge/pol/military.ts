@@ -222,7 +222,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Zawsze w cel'],
             ],
             num: [0, 1],
-            foot: 'Każdy punkt [[article:exp-combat|doświadczenia w walce]] dodaje 1%, także punkty z musztry i z walki inną bronią. Od {{aim.noSpreadPoints}} pkt nawet niecelna strzała spada w cel. [[article:catapult|Katapulta]] liczy własne trafienia, ale według tej samej tabeli. Bohater zawsze trafia.',
+            foot: 'Każdy punkt [[article:exp-combat|doświadczenia w walce]] dodaje 1%, także punkty z musztry i z walki inną bronią. Od {{aim.noSpreadPoints}} pkt nawet niecelna strzała spada w cel. [[article:catapult|Katapulta]] liczy własne trafienia, ale według tej samej tabeli. Bohater zawsze trafia. Zmęczonemu strzelcowi szansa spada o {{fatigue.tiredAimPct}} pkt proc., a temu bez Wytrzymałości o {{fatigue.spentAimPct}}: [[article:needs|Potrzeby]].',
           },
         },
         {

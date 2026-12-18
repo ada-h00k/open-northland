@@ -30,7 +30,7 @@ export const SETTLERS: ArticleGroup = {
                 '100% in {{need.drainMinutes}} min',
                 'sì',
                 'il sonno',
-                "nient'altro, il passo rallenta già dal {{need.drivePct}}%",
+                'attacchi più lenti del {{fatigue.spentAttackPct}}% e probabilità di un tiro preciso più bassa di {{fatigue.spentAimPct}} punti percentuali; il passo rallenta già dal {{need.drivePct}}%',
               ],
               [
                 'Socialità',
@@ -66,7 +66,7 @@ export const SETTLERS: ArticleGroup = {
               ['{{need.criticalPct}}%', 'Avviso per energia, resistenza o religione.'],
               [
                 '{{need.drivePct}}%',
-                "Finisce il compito e lascia il lavoro. Con l'energia bassa interrompe anche un tragitto di lavoro e mangia prima il cibo che porta. Con la resistenza bassa, ogni passo dura {{step.tiredExtra}} s in più.",
+                "Finisce il compito e lascia il lavoro. Con l'energia bassa interrompe anche un tragitto di lavoro e mangia prima il cibo che porta. Con la resistenza bassa, ogni passo dura {{step.tiredExtra}} s in più, gli attacchi sono più lenti del {{fatigue.tiredAttackPct}}% e la probabilità di un tiro preciso scende di {{fatigue.tiredAimPct}} punti percentuali.",
               ],
               [
                 '{{need.satedPct}}%',

@@ -1,5 +1,5 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { PathFollow, PathRoute, Position, stopPoint } from '../../components/index.js';
+import { PathFollow, PathRoute, Position, stopPoint, type Tiredness } from '../../components/index.js';
 import { type Fixed, fx, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
@@ -83,18 +83,42 @@ const AIM_ROLL_SPAN = 100;
 const AIM_TRUE_BASE = 10;
 const PERCENT = 100;
 
-/**
- * The scatter of a settler's shot over `distance` nodes, by its personal fight points. A novice's long
- * shot mostly strays, and a bowman past 89 points never does. Original behavior, except that the original
- * reads the hits landed with a bow, where our rule reads the personal counter every weapon trains; the
- * caller spares a hero, who always shoots true.
- */
-export function marksmanSpread(ctx: SystemContext, distance: number, fightPoints: number): number {
-  return spreadForRoll(distance, fightPoints, ctx.rng.int(AIM_ROLL_SPAN));
+/** The percentage points of true shots a tired settler loses (Stamina at the drive level or below). Our rule. */
+export const TIRED_AIM_MALUS_PCT = 5;
+/** The percentage points of true shots a settler with no Stamina left loses. Our rule. */
+export const SPENT_AIM_MALUS_PCT = 15;
+
+/** The aim-roll points `tiredness` takes off a settler's true-shot threshold: one point is one percentage
+ *  point of true shots, as the roll spans a hundred. */
+export function tiredAimMalus(tiredness: Tiredness): number {
+  switch (tiredness) {
+    case 'rested':
+      return 0;
+    case 'tired':
+      return TIRED_AIM_MALUS_PCT;
+    case 'spent':
+      return SPENT_AIM_MALUS_PCT;
+  }
 }
 
-function spreadForRoll(distance: number, fightPoints: number, roll: number): number {
-  const threshold = fightPoints + AIM_TRUE_BASE;
+/**
+ * The scatter of a settler's shot over `distance` nodes, by its personal fight points less `aimMalus`. A
+ * novice's long shot mostly strays, and a bowman past 89 points never does. Original behavior, except that
+ * the original reads the hits landed with a bow, where our rule reads the personal counter every weapon
+ * trains, and our tiredness malus; the caller spares a hero, who always shoots true.
+ */
+export function marksmanSpread(
+  ctx: SystemContext,
+  distance: number,
+  fightPoints: number,
+  aimMalus = 0,
+): number {
+  return spreadForRoll(distance, fightPoints, aimMalus, ctx.rng.int(AIM_ROLL_SPAN));
+}
+
+/** A roll of 0 always flies true, so a malus past the threshold leaves the one roll that cannot overshoot. */
+function spreadForRoll(distance: number, fightPoints: number, aimMalus: number, roll: number): number {
+  const threshold = Math.max(0, fightPoints + AIM_TRUE_BASE - aimMalus);
   if (roll <= threshold) return 0;
   return Math.floor(((roll - threshold) * Math.floor(distance / SCATTER_RANGE_DIVISOR)) / roll);
 }
@@ -106,7 +130,7 @@ export function trueShotPct(fightPoints: number): number {
 
 /** The widest {@link marksmanSpread} a settler with `fightPoints` can draw over `distance` nodes: its worst roll. */
 export function widestMarksmanSpread(distance: number, fightPoints: number): number {
-  return spreadForRoll(distance, fightPoints, AIM_ROLL_SPAN - 1);
+  return spreadForRoll(distance, fightPoints, 0, AIM_ROLL_SPAN - 1);
 }
 
 /** A defence-mode building's scatter divides its reach by a roll of 1..30. Original behavior. */

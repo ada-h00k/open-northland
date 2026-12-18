@@ -30,7 +30,7 @@ export const SETTLERS: ArticleGroup = {
                 '100% in {{need.drainMinutes}} Min.',
                 'ja',
                 'Schlaf',
-                'nichts weiter, der Schritt wird schon ab {{need.drivePct}}% langsamer',
+                'Angriffe {{fatigue.spentAttackPct}}% langsamer, die Chance auf einen genauen Schuss {{fatigue.spentAimPct}} Prozentpunkte geringer; der Schritt wird schon ab {{need.drivePct}}% langsamer',
               ],
               [
                 'Soziale Motivation',
@@ -66,7 +66,7 @@ export const SETTLERS: ArticleGroup = {
               ['{{need.criticalPct}}%', 'Meldung zu Energie, Kondition oder Religion.'],
               [
                 '{{need.drivePct}}%',
-                'Beendet den Handgriff und lässt die Arbeit liegen. Bei Energie bricht er auch einen Arbeitsweg ab und isst zuerst das Essen, das er trägt. Bei Kondition dauert jeder Schritt {{step.tiredExtra}} s länger.',
+                'Beendet den Handgriff und lässt die Arbeit liegen. Bei Energie bricht er auch einen Arbeitsweg ab und isst zuerst das Essen, das er trägt. Bei Kondition dauert jeder Schritt {{step.tiredExtra}} s länger, Angriffe sind {{fatigue.tiredAttackPct}}% langsamer und die Chance auf einen genauen Schuss sinkt um {{fatigue.tiredAimPct}} Prozentpunkte.',
               ],
               [
                 '{{need.satedPct}}%',

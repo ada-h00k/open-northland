@@ -6,10 +6,12 @@ import {
   Owner,
   Position,
   ResourceFootprint,
+  SettlerNeeds,
   Stance,
   WALK_DIRECTION,
   WalkFacing,
 } from '../../../../../src/components/index.js';
+import { ONE } from '../../../../../src/core/fixed.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import {
   exportSaveGame,
@@ -30,6 +32,7 @@ import {
   combatSystem,
   fightUnitsPerClipTick,
   MELEE_BLOW_POINTS_RATE,
+  NEED_DRIVE_THRESHOLD,
   REGENERATION_HITPOINTS_PER_TICK,
   slowedFightUnits,
   WEAPON_MAIN_TYPE,
@@ -286,6 +289,30 @@ describe('combatSystem - the swing carries the ATTACK-event hit-frame + the weap
     );
     expect(hitFrames(restored, firstBlow + 2, clipLength)).toEqual(blows.slice(1));
     expect(restored.world.has(attacker, CurrentAtomic)).toBe(false);
+  });
+});
+
+describe('atomicSystem - the blow lands at the ATTACK-event frame, not at completion', () => {
+  it('a tired striker swings at a tenth less pace, a spent one at a fifth less, one whose bars stand still at full', () => {
+    const sim = new Simulation({ seed: 1, content: combatCadenceContent(), map: grass(3, 1) });
+    const attacker = fighterAt(sim, 0, 0, VIKING, SOLDIER_SPEAR);
+    const target = fighterAt(sim, 1, 0, OTHER, null, { hitpoints: 10_000 });
+    const tire = (fatigue: typeof ONE, drain: 'body' | 'none') => {
+      const needs = sim.world.mut(attacker, SettlerNeeds);
+      needs.fatigue = fatigue;
+      needs.drain = drain;
+    };
+    // A 27-tick clip at 90% pace takes ceil(27 * 100 / 90) = 30 ticks, at 80% ceil(33.75) = 34.
+    tire(NEED_DRIVE_THRESHOLD, 'body');
+    startSwing(sim, attacker, { target, damage: 2090, hitFrames: [17] }, 27);
+    expect(sim.world.get(attacker, CurrentAtomic)).toMatchObject({ duration: 30, clipTicks: 27 });
+    tire(ONE, 'body');
+    startSwing(sim, attacker, { target, damage: 2090, hitFrames: [17] }, 27);
+    expect(sim.world.get(attacker, CurrentAtomic)).toMatchObject({ duration: 34, clipTicks: 27 });
+    tire(ONE, 'none');
+    startSwing(sim, attacker, { target, damage: 2090, hitFrames: [17] }, 27);
+    expect(sim.world.get(attacker, CurrentAtomic).duration).toBe(27);
+    expect(sim.world.get(attacker, CurrentAtomic).clipTicks).toBeUndefined();
   });
 });
 

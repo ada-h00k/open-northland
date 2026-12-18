@@ -7,6 +7,7 @@ import {
   Position,
   Projectile,
   SettlerProgress,
+  tirednessOf,
 } from '../../../../../../components/index.js';
 import type { AtomicEffect } from '../../../../../../core/atomic-effect.js';
 import { eventAt } from '../../../../../../core/events.js';
@@ -20,6 +21,7 @@ import {
   scatteredNode,
   shotFlightTicks,
   shotLandDelay,
+  tiredAimMalus,
 } from '../../../../../conflict/shot-aim.js';
 import { buildingBodyNodes } from '../../../../../conflict/target-node.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
@@ -108,7 +110,7 @@ export function looseSettlerShot(
 
 /**
  * Where a settler's shot at `target` comes down: the point it aims at, scattered by how practised a bowman
- * it is over the range. Original behavior; a hero always shoots true.
+ * it is over the range and how tired. Original behavior but for the tiredness; a hero always shoots true.
  */
 function settlerAim(
   world: World,
@@ -140,7 +142,8 @@ function settlerAim(
     terrain.xOf(mark),
     terrain.yOf(mark),
   );
-  const spread = marksmanSpread(ctx, distance, personalFightPoints(experience)) + extraSpread;
+  const malus = tiredAimMalus(tirednessOf(world, shooter));
+  const spread = marksmanSpread(ctx, distance, personalFightPoints(experience), malus) + extraSpread;
   if (spread === 0) return aim;
   const landing = scatteredNode(ctx, terrain, mark, spread);
   return positionOfNode(terrain.xOf(landing), terrain.yOf(landing));

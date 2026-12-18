@@ -222,7 +222,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Immer im Ziel'],
             ],
             num: [0, 1],
-            foot: 'Jeder Punkt [[article:exp-combat|Kampferfahrung]] bringt 1% mehr, auch Punkte aus dem Exerzieren und aus Kämpfen mit einer anderen Waffe. Ab {{aim.noSpreadPoints}} Punkten landet auch ein ungenauer Pfeil im Ziel. Das [[article:catapult|Katapult]] zählt eigene Treffer, aber nach derselben Tabelle. Helden treffen immer.',
+            foot: 'Jeder Punkt [[article:exp-combat|Kampferfahrung]] bringt 1% mehr, auch Punkte aus dem Exerzieren und aus Kämpfen mit einer anderen Waffe. Ab {{aim.noSpreadPoints}} Punkten landet auch ein ungenauer Pfeil im Ziel. Das [[article:catapult|Katapult]] zählt eigene Treffer, aber nach derselben Tabelle. Helden treffen immer. Ein müder Schütze verliert {{fatigue.tiredAimPct}} Prozentpunkte, einer ohne Kondition {{fatigue.spentAimPct}}: [[article:needs|Bedürfnisse]].',
           },
         },
         {

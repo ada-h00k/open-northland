@@ -5,6 +5,9 @@ import {
   leadPoint,
   mapPointDistance,
   marksmanSpread,
+  SPENT_AIM_MALUS_PCT,
+  scatteredNode,
+  shelterSpread,
   shotFlightTicks,
   shotLandDelay,
 } from '../../../src/systems/conflict/shot-aim.js';
@@ -41,6 +44,23 @@ describe('shot scatter', () => {
     for (let i = 0; i < DRAWS; i++) {
       expect(marksmanSpread(ctxOf(s), LONG_SHOT_NODES, MARKSMAN_POINTS)).toBe(0);
       expect(marksmanSpread(ctxOf(s), POINT_BLANK_NODES, 0)).toBe(0);
+    }
+  });
+
+  it('a tiredness malus lowers the true-shot threshold, and a roll of 0 still flies true past it', () => {
+    const s = sim();
+    const ctx = ctxOf(s);
+    const quarter = Math.floor(LONG_SHOT_NODES / 4);
+    for (const hits of [0, 50]) {
+      for (let i = 0; i < DRAWS; i++) {
+        const state = ctx.rng.getState();
+        const roll = ctx.rng.int(100);
+        ctx.rng.setState(state);
+        // 50 points shoot true up to a roll of 45 instead of 60; a novice only on a roll of 0.
+        const threshold = Math.max(0, hits + 10 - SPENT_AIM_MALUS_PCT);
+        const expected = roll > threshold ? Math.floor(((roll - threshold) * quarter) / roll) : 0;
+        expect(marksmanSpread(ctx, LONG_SHOT_NODES, hits, SPENT_AIM_MALUS_PCT)).toBe(expected);
+      }
     }
   });
 });

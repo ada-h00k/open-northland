@@ -30,7 +30,7 @@ export const SETTLERS: ArticleGroup = {
                 '100% w {{need.drainMinutes}} min',
                 'tak',
                 'sen',
-                'nic więcej, krok zwalnia już od {{need.drivePct}}%',
+                'ataki o {{fatigue.spentAttackPct}}% wolniejsze, szansa na celny strzał niższa o {{fatigue.spentAimPct}} pkt proc.; krok zwalnia już od {{need.drivePct}}%',
               ],
               ['Towarzystwo', '100% w {{need.drainMinutes}} min', 'nie', 'rozmowa', 'bez kary'],
               [
@@ -60,7 +60,7 @@ export const SETTLERS: ArticleGroup = {
               ['{{need.criticalPct}}%', 'Powiadomienie o Energii, Wytrzymałości lub Religii.'],
               [
                 '{{need.drivePct}}%',
-                'Kończy czynność i rzuca pracę. Przy Energii przerywa też marsz przy pracy i najpierw zjada jedzenie, które niesie. Przy Wytrzymałości krok jest wolniejszy o {{step.tiredExtra}} s.',
+                'Kończy czynność i rzuca pracę. Przy Energii przerywa też marsz przy pracy i najpierw zjada jedzenie, które niesie. Przy Wytrzymałości krok jest wolniejszy o {{step.tiredExtra}} s, ataki o {{fatigue.tiredAttackPct}}% wolniejsze, a szansa na celny strzał niższa o {{fatigue.tiredAimPct}} pkt proc.',
               ],
               [
                 '{{need.satedPct}}%',

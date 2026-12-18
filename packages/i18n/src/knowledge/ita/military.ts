@@ -228,7 +228,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Sempre a segno'],
             ],
             num: [0, 1],
-            foot: "Ogni punto di [[article:exp-combat|esperienza di combattimento]] aggiunge l'1%, anche i punti dell'esercitazione e quelli presi con un'altra arma. Da {{aim.noSpreadPoints}} punti anche una freccia imprecisa arriva sul bersaglio. La [[article:catapult|Catapulta]] conta i propri colpi a parte, ma sulla stessa tabella. Un eroe colpisce sempre.",
+            foot: "Ogni punto di [[article:exp-combat|esperienza di combattimento]] aggiunge l'1%, anche i punti dell'esercitazione e quelli presi con un'altra arma. Da {{aim.noSpreadPoints}} punti anche una freccia imprecisa arriva sul bersaglio. La [[article:catapult|Catapulta]] conta i propri colpi a parte, ma sulla stessa tabella. Un eroe colpisce sempre. Un tiratore stanco perde {{fatigue.tiredAimPct}} punti percentuali, uno senza resistenza {{fatigue.spentAimPct}}: [[article:needs|Bisogni]].",
           },
         },
         {

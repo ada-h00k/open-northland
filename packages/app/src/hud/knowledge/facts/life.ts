@@ -85,6 +85,10 @@ export const NEED_FACTS: Readonly<Record<string, Fact>> = {
   'need.barefootRoadPct': whole(needPct(ROAD_RESISTANCE * BAREFOOT_SAMPLE_STEPS)),
   'need.barefootLandPct': whole(needPct(DEFAULT_NODE_ROUGHNESS * BAREFOOT_SAMPLE_STEPS)),
   'need.barefootMaxPct': whole(needPct(systems.ROUGHNESS_MAX_ON_MAPS * BAREFOOT_SAMPLE_STEPS)),
+  'fatigue.tiredAttackPct': whole(components.TIRED_ATTACK_DRAG_PCT),
+  'fatigue.spentAttackPct': whole(components.SPENT_ATTACK_DRAG_PCT),
+  'fatigue.tiredAimPct': whole(systems.TIRED_AIM_MALUS_PCT),
+  'fatigue.spentAimPct': whole(systems.SPENT_AIM_MALUS_PCT),
   'sleep.manSeconds': oneDecimal((base) => clipSeconds(base, systems.SLEEP_ATOMIC_ID, JOB_CIVILIST)),
   'sleep.womanSeconds': oneDecimal((base) => clipSeconds(base, systems.SLEEP_ATOMIC_ID, JOB_WOMAN)),
   'sleep.soldierSeconds': oneDecimal((base) =>

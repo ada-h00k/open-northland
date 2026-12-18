@@ -222,7 +222,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Always on target'],
             ],
             num: [0, 1],
-            foot: 'Each point of [[article:exp-combat|combat experience]] adds 1%, points from the coin drill and from fighting with another weapon too. From {{aim.noSpreadPoints}} points even an inaccurate arrow lands on target. The [[article:catapult|Catapult]] counts its own hits, but on the same table. A hero always hits.',
+            foot: 'Each point of [[article:exp-combat|combat experience]] adds 1%, points from the coin drill and from fighting with another weapon too. From {{aim.noSpreadPoints}} points even an inaccurate arrow lands on target. The [[article:catapult|Catapult]] counts its own hits, but on the same table. A hero always hits. A tired shooter loses {{fatigue.tiredAimPct}} percentage points, one with no Stamina left {{fatigue.spentAimPct}}: [[article:needs|Needs]].',
           },
         },
         {
