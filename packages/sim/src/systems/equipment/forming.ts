@@ -8,8 +8,9 @@ import { isSoldier } from '../readviews/people/roles.js';
 import { usesLeftOf, wearStepOf } from './wear.js';
 
 // Carried goods that form another (`EquipClass.formedFrom`): a soldier's plain food and mead become one unit
-// of provisions. Run wherever a misc place is filled; only a soldier holds the food. A formed good lives only
-// in a bag ({@link goodsSetDownFrom}).
+// of provisions; only a soldier holds the food. A formed good lives only in a bag ({@link goodsSetDownFrom}).
+// Our rule: a place holding one part is a place for the other, which forms the good there as it is taken
+// ({@link formWithHeldPart}), so the two need one place; a bag filled whole forms its pairs ({@link formCarriedGoods}).
 
 /** One formed good and the two goods it is made of, as good types. */
 interface CarriedRecipe {
@@ -122,6 +123,50 @@ export function formCarriedGoods(world: World, ctx: SystemContext, e: Entity): v
       writeEquipSlot(world, e, 'misc', Math.max(first, second), null);
     }
   }
+}
+
+/** The recipe a unit of `goodType` forms with a part held in `misc`, and that part's place, for a bearer who
+ *  is a `soldier` or not; undefined when no held part waits for it. */
+function heldPartFor(
+  content: ContentSet,
+  misc: readonly (EquipmentSlot | null)[],
+  goodType: number,
+  soldier: boolean,
+): { readonly recipe: CarriedRecipe; readonly place: number } | undefined {
+  for (const recipe of recipesOf(content)) {
+    if (recipe.soldierOnly && !soldier) continue;
+    const [first, second] = recipe.parts;
+    const other = first === goodType ? second : second === goodType ? first : undefined;
+    if (other === undefined) continue;
+    const place = partPlaceOf(misc, other, -1, recipe.opened);
+    if (place >= 0) return { recipe, place };
+  }
+  return undefined;
+}
+
+/** The misc place a fresh unit of `goodType` would form a good in, with the part held there, for a bearer
+ *  who is a `soldier` or not; -1 when no held part waits for it. */
+export function formingPlaceIn(
+  content: ContentSet,
+  misc: readonly (EquipmentSlot | null)[],
+  goodType: number,
+  soldier: boolean,
+): number {
+  return heldPartFor(content, misc, goodType, soldier)?.place ?? -1;
+}
+
+/** Take a fresh unit of `goodType` into `e`'s bag by forming it with a held part in that part's place
+ *  ({@link formingPlaceIn}). False, with the bag untouched, when no held part waits for it. */
+export function formWithHeldPart(world: World, ctx: SystemContext, e: Entity, goodType: number): boolean {
+  const misc = world.tryGet(e, Equipment)?.misc;
+  if (misc === undefined || recipesOf(ctx.content).length === 0) return false;
+  const held = heldPartFor(ctx.content, misc, goodType, isSoldier(world, ctx.content, e));
+  if (held === undefined) return false;
+  const part = misc[held.place];
+  if (part == null) return false;
+  const degreeOfUse = formedDegree(ctx, held.recipe, { goodType, degreeOfUse: ZERO }, part);
+  writeEquipSlot(world, e, 'misc', held.place, { goodType: held.recipe.into, degreeOfUse });
+  return true;
 }
 
 /**

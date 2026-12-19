@@ -715,4 +715,41 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(sim.world.get(food, Stockpile).amounts.get(FOOD)).toBe(2);
     expect(sim.world.get(mead, Stockpile).amounts.get(MEAD)).toBe(1);
   });
+
+  it('sends a soldier with one free place for food and mead, one with mead in his last place for food, none with a full bag', () => {
+    const sim = freshSim();
+    const amulets = [FOOD_AMULET, STAMINA_AMULET, STRENGTH_AMULET];
+    const soldierWith = (y: number, last: number | null): Entity => {
+      const e = ownedSettler(sim, 2, y);
+      enlist(sim, e);
+      const misc = [...amulets, last].map((goodType) =>
+        goodType === null ? null : { goodType, degreeOfUse: fx.fromInt(0) },
+      );
+      sim.world.add(e, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+      return e;
+    };
+    const oneFree = soldierWith(1, null);
+    const withMead = soldierWith(2, MEAD);
+    const full = soldierWith(3, DEFENSE_AMULET);
+    const worker = ownedSettler(sim, 2, 4);
+    sim.world.add(worker, Equipment, {
+      boots: null,
+      tool: null,
+      weapon: null,
+      armor: null,
+      misc: [...amulets, MEAD].map((goodType) => ({ goodType, degreeOfUse: fx.fromInt(0) })),
+    });
+    pileAt(sim, 12, 1, FOOD, 3);
+    pileAt(sim, 12, 2, MEAD, 3);
+    grant(sim, MEAD);
+    grant(sim, FOOD);
+
+    sim.run(3 * ERRAND_TICKS);
+    const carried = (e: Entity) => sim.world.get(e, Equipment).misc.map((slot) => slot?.goodType ?? null);
+    expect(carried(oneFree)).toEqual([...amulets, PROVISIONS]);
+    expect(carried(withMead)).toEqual([...amulets, PROVISIONS]);
+    expect(carried(full)).toEqual([...amulets, DEFENSE_AMULET]);
+    expect(carried(worker)).toEqual([...amulets, MEAD]); // food and provisions are a soldier's alone
+    expect([...sim.world.query(Carrying)]).toEqual([]);
+  });
 });

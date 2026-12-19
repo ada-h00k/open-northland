@@ -37,6 +37,11 @@ const OWNER = 0;
 /** Fixture goods: chain armour, mead, a small healing draught and wood, which no slot takes. */
 const MAIL = 18;
 const MEAD = 13;
+const HEAL = 16;
+/** The fixture's plain food, which forms provisions with mead in a soldier's bag. */
+const FOOD = 3;
+const PROVISIONS = 30;
+const WOOD = 1;
 /** A short and a long bow, each arming a bowman class of its own. */
 const BOW = 90;
 const BOWMAN = 40;
@@ -192,6 +197,18 @@ describe('EquipHumans', () => {
     const armed = group.filter((e) => held(sim, e).armor === MAIL).length;
     expect(armed).toBeGreaterThan(0);
     expect(armed).toBeLessThan(SHARED_GROUP);
+  });
+
+  it('puts a carried good in the first free place and past the last only where it forms a good with a held part', () => {
+    const goods = new Array<number>(MISC_EQUIP_SLOTS).fill(MEAD);
+    const { sim, people } = placed([SOLDIER]);
+    equip(sim, [...goods, HEAL]);
+    const [soldier] = people;
+    if (soldier === undefined) throw new Error('unplaced');
+    expect(held(sim, soldier).misc).toEqual(goods);
+
+    equip(sim, [FOOD]);
+    expect(held(sim, soldier).misc).toEqual([PROVISIONS, ...goods.slice(1)]);
   });
 
   it('arms a soldier with a weapon of another class, his class following it, and keeps his stance and post', () => {

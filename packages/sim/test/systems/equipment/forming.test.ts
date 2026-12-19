@@ -2,6 +2,8 @@ import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   addPerson,
+  Building,
+  Carrying,
   Equipment,
   type EquipmentSlot,
   EquipOrder,
@@ -19,6 +21,7 @@ import { nodeOfPosition } from '../../../src/nav/halfcell.js';
 import { applyTradeChange } from '../../../src/systems/economy/jobs/trade-change.js';
 import { formCarriedGoods } from '../../../src/systems/equipment/index.js';
 import { defaultStance } from '../../../src/systems/readviews/index.js';
+import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
@@ -32,6 +35,10 @@ import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 const FOOD = 3;
 const MEAD = 13;
 const PROVISIONS = 30;
+const FOOD_AMULET = 23;
+const STAMINA_AMULET = 24;
+const STRENGTH_AMULET = 25;
+const HEADQUARTERS = 1;
 const WOODCUTTER = 1;
 const SOLDIER = 31;
 const VIKING = 1;
@@ -120,6 +127,36 @@ describe('carried food and provisions', () => {
 
     sim.run(ERRAND_TICKS);
     expect(sim.world.get(soldier, Equipment).misc).toEqual([null, fresh(PROVISIONS), null, null]);
+  });
+
+  it('a soldier with a full bag takes the other part into the place of the one he holds: mead from a store, food off the ground', () => {
+    const sim = freshSim();
+    const amulets = [fresh(FOOD_AMULET), fresh(STAMINA_AMULET), fresh(STRENGTH_AMULET)];
+    const withFood = manAt(sim, 2, 2, SOLDIER);
+    const withMead = manAt(sim, 2, 4, SOLDIER);
+    carry(sim, withFood, [...amulets, fresh(FOOD)]);
+    carry(sim, withMead, [...amulets, fresh(MEAD)]);
+    const store = sim.world.create();
+    sim.world.add(store, Position, { x: fx.fromInt(10), y: fx.fromInt(2) });
+    sim.world.add(store, Building, {
+      ...standingHouse(sim.content, HEADQUARTERS, VIKING),
+      built: ONE,
+      level: 0,
+    });
+    sim.world.add(store, Stockpile, { amounts: new Map([[MEAD, 1]]) });
+    sim.world.add(store, Owner, { player: PLAYER });
+    pileAt(sim, 10, 5, FOOD, 1);
+    // The selection's window addresses an amulet's place in a full bag, the slot window the held part's.
+    sim.enqueueSetup({ kind: 'equipGood', entity: withFood, group: 'misc', slot: 0, goodType: MEAD });
+    sim.enqueueSetup({ kind: 'equipGood', entity: withMead, group: 'misc', slot: 3, goodType: FOOD });
+
+    sim.run(ERRAND_TICKS);
+    for (const soldier of [withFood, withMead]) {
+      expect(sim.world.get(soldier, Equipment).misc).toEqual([...amulets, fresh(PROVISIONS)]);
+    }
+    // Nothing was swapped out: no load on a back, and the store's emptied stock is the only pile left.
+    expect([...sim.world.query(Carrying)]).toEqual([]);
+    expect(piles(sim).flatMap((pile) => pile.goods)).toEqual([[MEAD, 0]]);
   });
 
   it('a soldier spawned with food and unopened mead, or a man taking the trade with them, holds provisions', () => {

@@ -13,7 +13,7 @@ import {
 import { fx } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { SystemContext } from '../../../../context.js';
-import { formCarriedGoods, formsInBag, goodsSetDownFrom } from '../../../../equipment/index.js';
+import { formsInBag, formWithHeldPart, goodsSetDownFrom } from '../../../../equipment/index.js';
 
 /** An equip errand lifts one unit into one slot, the amount its fetch claims at the source. */
 export const EQUIP_FETCH_UNITS = 1;
@@ -47,7 +47,7 @@ function advanceOrder(world: World, settler: Entity, stage: 'stow' | 'return'): 
 
 /**
  * Resolve one completed `equip`: move one unit of `goodType` out of `from`'s accessible inventory straight
- * into the settler's equipment slot, where carried goods that form another do so at once. A still-fresh
+ * into the settler's equipment slot, or into the misc place of a held part it forms a good with. A still-fresh
  * swapped-out good lands on the back for the errand's stow step, a part-used one is destroyed by the
  * take-off rule and one formed in a bag is set down as its parts. A source gone or emptied since the
  * planner chose it wears nothing and the errand re-searches. The settler reached here empty-handed, so
@@ -75,10 +75,13 @@ export function equipFromStore(
   recordGoodsShared(world, ownerOf(world, from), ownerOf(world, settler), goodType, EQUIP_FETCH_UNITS);
   reapEmptyLoosePile(world, from);
   ensureEquipment(world, settler);
+  if (group === 'misc' && formWithHeldPart(world, ctx, settler, goodType)) {
+    advanceOrder(world, settler, 'return'); // the addressed place keeps what it holds
+    return;
+  }
   const previous = wornSlot(world, settler, group, slot);
   if (group === 'weapon') wieldWeaponGood(world, ctx, settler, goodType);
   else writeEquipSlot(world, settler, group, slot, { goodType, degreeOfUse: fx.fromInt(0) });
-  if (group === 'misc') formCarriedGoods(world, ctx, settler);
   const stows = previous !== null && !isUsed(previous) && !formsInBag(ctx.content, previous.goodType);
   if (stows) addCarry(world, settler, previous.goodType, 1);
   else if (previous !== null) shedTakenOff(world, ctx, settler, previous);

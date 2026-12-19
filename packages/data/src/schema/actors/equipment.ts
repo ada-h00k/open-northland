@@ -102,8 +102,9 @@ export const EquipClass = z
      *  provisions). Our rule. */
     soldierOnly: z.boolean().optional(),
     /** The two carried goods, by id, that become one unit of this good the moment a bearer who may carry it
-     *  holds a unit of each (provisions, of food and mead). Such a good lives only in a bag: no store keeps it,
-     *  and set down, an unused unit splits back into its parts while a part-used one is lost. Our rule. */
+     *  holds a unit of each (provisions, of food and mead); a place holding one part takes the other. Such a
+     *  good lives only in a bag: no store keeps it, and set down, an unused unit splits back into its parts
+     *  while a part-used one is lost. Our rule. */
     formedFrom: z.tuple([z.string(), z.string()]).optional(),
     /** An opened part forms it too: the unit holds one use for each use that part has left, at most its own
      *  rated uses (provisions of mead with two of three sips left are whole, with one they hold one portion).

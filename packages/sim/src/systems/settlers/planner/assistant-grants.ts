@@ -29,7 +29,7 @@ import type { NodeId } from '../../../nav/terrain/index.js';
 import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
-import { isWornAtMost } from '../../equipment/index.js';
+import { formingPlaceIn, isWornAtMost } from '../../equipment/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import {
   heldJobOf,
@@ -57,7 +57,8 @@ import type { PlannerPass } from './pass.js';
 // the original's grant switches (shoes, wooden tools, iron tools and mead for civilians; shoes and mead for
 // soldiers) sends at most six random takers every thirty seconds, whatever their stance, and passes over a
 // man it sent for that good in the last three minutes. Potions, amulets and a soldier's food are this
-// project's additions; his food and mead form provisions in his bag, which the provisions then stand in for.
+// project's additions; his food and mead form provisions in his bag, which the provisions then stand in for,
+// and a place holding one of the two is a place for the other.
 // Departure: this pass visits every settler on a short stride and brakes on the stock alone, so every unit
 // in store has at most one fetcher after it and a village is dressed in one round of errands.
 // Project addition: with the player's upgrade switch on, a worker whose tool is weaker than a granted one
@@ -417,11 +418,16 @@ function drinkEquivalents(
 
 /**
  * The slot a grant of `spec` would fill, or null when the settler is already covered: a named group
- * takes slot 0 when empty, a misc grant the first empty row unless some row already holds the same
- * good or one of its equivalents, so a mead grant is one bottle each. Empty slots only: a tool upgrade
- * is {@link grantSlotFor}'s.
+ * takes slot 0 when empty, a misc grant the first empty row, else the row of a held part it forms a good
+ * with ({@link formingPlaceIn}), unless some row already holds the same good or one of its equivalents,
+ * so a mead grant is one bottle each. Empty slots only: a tool upgrade is {@link grantSlotFor}'s.
  */
-function freeSlotFor(eq: EquipmentData | undefined, spec: GrantSpec): number | null {
+function freeSlotFor(
+  content: ContentSet,
+  eq: EquipmentData | undefined,
+  spec: GrantSpec,
+  soldier: boolean,
+): number | null {
   if (spec.category !== 'misc') {
     return eq === undefined || equipSlotValue(eq, spec.category, 0) === null ? 0 : null;
   }
@@ -436,7 +442,9 @@ function freeSlotFor(eq: EquipmentData | undefined, spec: GrantSpec): number | n
     if (held === undefined) continue;
     if (held.goodType === spec.goodType || spec.equivalents?.has(held.goodType) === true) return null;
   }
-  return free;
+  if (free !== null) return free;
+  const forming = formingPlaceIn(content, eq.misc, spec.goodType, soldier);
+  return forming < 0 ? null : forming;
 }
 
 /** The slot `spec` fills for a settler wearing `eq`, or null when it is not his: a tool for a `toolless`
@@ -454,7 +462,7 @@ function grantSlotFor(
   if (toolless && spec.category === 'tool') return null; // its boots and misc grants still apply
   if (spec.soldierOnly && !soldier) return null;
   if (kept.includes(spec.goodType)) return null; // withheld from his group
-  const free = freeSlotFor(eq, spec);
+  const free = freeSlotFor(content, eq, spec, soldier);
   if (free !== null || !upgrade || spec.category !== 'tool' || eq === undefined) return free;
   const held = equipSlotValue(eq, 'tool', 0);
   return held !== null && heldToolRank(content, held) < spec.toolRank ? 0 : null;
