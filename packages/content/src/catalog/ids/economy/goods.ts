@@ -102,11 +102,12 @@ const TICKS_PER_MINUTE = 60 * 12;
 const MEAD_SIPS = 4;
 /** What a sip of mead or a portion of provisions starts: hunger and fatigue falling this many percent slower
  *  for this many minutes. Our balance, departing from the original's half of each bar restored. Measured
- *  headless on a computer seat's settlement: against three four-minute sips, the walks to fetch a bottle
- *  fall to a fifth and fetching and drinking take a third of the time; 40% cuts meals and sleeps by under
- *  a third, 30% by a fifth. */
+ *  headless on a computer seat alone on one map, 8 seeds to game minute 80: an adult drinks about 1.15
+ *  bottles an hour, eats and sleeps about 27% less often than with mead of no effect, and a bottle spares
+ *  about 7800 Energy and 7400 Stamina of a bar's 10000; crafted output is about 5% over the same
+ *  settlement without a brewery, inside the seed spread. */
 const MEAD_RELIEF_PCT = 40;
-const MEAD_RELIEF_MINUTES = 12;
+const MEAD_RELIEF_MINUTES = 7;
 const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
 /** What a unit of carried food restores: the plain meal eaten away from home, the 4000 of a bar's 10000
  *  units the eat clip pays (`atomicanimations.ini`). */
