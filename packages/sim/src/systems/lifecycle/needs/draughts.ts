@@ -37,14 +37,19 @@ const pressing = (level: Fixed): boolean => level >= NEED_DRIVE_THRESHOLD;
 type DraughtBar = 'hunger' | 'fatigue';
 const DRAUGHT_BARS: readonly DraughtBar[] = ['hunger', 'fatigue'];
 
-/** Reserve units a bar has left when its bearer drinks for a drain relief: half a bar. Our rule. */
-export const DRAIN_RELIEF_DRINK_UNITS = NEED_RESERVE_UNITS / 2;
+/** Percent of a bar left when its bearer drinks for a drain relief, early enough that the relief runs
+ *  before hunger or fatigue drives him. Our rule. */
+export const DRAIN_RELIEF_DRINK_PCT = 70;
+
+/** {@link DRAIN_RELIEF_DRINK_PCT} in reserve units. */
+export const DRAIN_RELIEF_DRINK_UNITS = reserveUnits(DRAIN_RELIEF_DRINK_PCT);
 
 /** The deficit at which a draught is taken for its drain relief (mead, provisions), while no relief runs. */
 export const DRAIN_RELIEF_DRINK_LEVEL: Fixed = needBar(NEED_RESERVE_UNITS - DRAIN_RELIEF_DRINK_UNITS);
 
-/** Reserve units past that level a `late` stop waits. Our rule, an approximation of where: mead is drunk
- *  on the way, not in a doorway or at the bench, so a free walk gets to take the stop first. */
+/** Reserve units past that level a `late` stop waits, a short grace far above the drive level. Our rule, an
+ *  approximation of where: mead is drunk on the way, not in a doorway or at the bench, so a free walk gets
+ *  to take the stop first. */
 const LATE_DRINK_UNITS = 500;
 
 /** The level a settler drinks at where it stands rather than on its next walk, and a loaded walker stops

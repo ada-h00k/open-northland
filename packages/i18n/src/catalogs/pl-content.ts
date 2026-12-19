@@ -870,7 +870,7 @@ export const plContent = {
     'mead-drink': {
       title: 'Picie miodu pitnego',
       summary:
-        'Czterech osadników idzie na wschód i po kilku krokach ma już tylko połowę Energii. Cywil, żołnierz i żołnierz z zakazaną regeneracją zatrzymują się na drodze, piją miód pitny z animacją jedzenia i idą dalej, a ich Energia i Wytrzymałość spadają wolniej. Drugi żołnierz z zakazaną regeneracją mija wrogiego żołnierza, nie otwiera miodu i maszeruje dalej.',
+        'Czterech osadników idzie na wschód i po kilku krokach ich Energia spada do poziomu, przy którym pije się miód pitny. Cywil, żołnierz i żołnierz z zakazaną regeneracją zatrzymują się na drodze, piją łyk miodu z animacją jedzenia i idą dalej, a ich Energia i Wytrzymałość spadają wolniej. Drugi żołnierz z zakazaną regeneracją mija wrogiego żołnierza, nie otwiera miodu i maszeruje dalej.',
     },
     'soldier-provisions': {
       title: 'Jedzenie żołnierza',
@@ -1169,7 +1169,7 @@ export const plContent = {
     'equipment-effects': {
       title: 'Efekty ekwipunku',
       summary:
-        'Dwaj zbieracze maszerują do lasu - ten w butach wyraźnie szybciej, a buty zużywają się w drodze; młynarz z żelaznym narzędziem miele 5 pszenicy z premią do produkcji, a osadnicy sami piją mikstury, gdy dopada ich głód lub zmęczenie, i zatrzymują się na łyk miodu, gdy jeden z pasków spadnie do połowy, co spowalnia jedno i drugie.',
+        'Dwaj zbieracze maszerują do lasu - ten w butach wyraźnie szybciej, a buty zużywają się w drodze; młynarz z żelaznym narzędziem miele 5 pszenicy z premią do produkcji, a osadnicy sami piją mikstury, gdy dopada ich głód lub zmęczenie, i zatrzymują się na łyk miodu, gdy jeden z pasków spadnie do poziomu picia miodu, co spowalnia jedno i drugie.',
     },
     'potion-sips': {
       title: 'Łyki mikstur',

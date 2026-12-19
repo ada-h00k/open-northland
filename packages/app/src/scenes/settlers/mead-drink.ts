@@ -11,9 +11,9 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Mead is drunk on the way. Four settlers walk east and are half through their food bar a few steps out: a
- * civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink their mead on
- * the eat clip and walk on, their hunger and fatigue falling slower. A second soldier with regeneration
+ * Mead is drunk on the way. Four settlers walk east and reach the level mead is drunk at a few steps out: a
+ * civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink a sip of their
+ * mead on the eat clip and walk on, their hunger and fatigue falling slower. A second soldier with regeneration
  * prohibited walks past an enemy soldier, keeps his mead corked and marches on. The enemy's seat holds no
  * grudge, and the soldier ignores combat, so nobody fights; the bottom row sits beyond the battle alert's
  * reach of the others.
@@ -70,15 +70,16 @@ function settlerOnRow(sim: Simulation, y: number): Entity | undefined {
   return undefined;
 }
 
-/** The row's settler stands at the walk's end with `sips` sips of mead left, under a drain relief unless
- *  it kept both. */
+/** The row's settler stands at the walk's end having drunk `sips` sips of his mead, under a drain relief
+ *  unless he drank none. */
 function arrivedWith(sim: Simulation, y: number, sips: number): boolean {
   const e = settlerOnRow(sim, y);
   if (e === undefined || fx.toInt(sim.world.get(e, Position).x) !== TO_X) return false;
   const relieved = systems.drainReliefPctAt(sim.world.get(e, SettlerNeeds), sim.tick) > 0;
   const held = sim.world.get(e, Equipment).misc[0] ?? null;
-  const left = held === null ? 0 : held.degreeOfUse === fx.fromInt(0) ? 2 : 1;
-  return left === sips && relieved === sips < 2;
+  const uses = sim.content.goods.find((good) => good.typeId === goodBySlug(sim, 'mead'))?.equip?.uses;
+  if (held === null || uses === undefined) return false;
+  return Math.round(fx.toFloat(held.degreeOfUse) * uses) === sips && relieved === sips > 0;
 }
 
 export const meadDrinkScene: SceneDefinition = {
@@ -104,7 +105,7 @@ export const meadDrinkScene: SceneDefinition = {
     },
     {
       label: 'the soldier with regeneration prohibited kept his mead corked beside an enemy',
-      predicate: (sim) => arrivedWith(sim, ROWS.guarded, 2),
+      predicate: (sim) => arrivedWith(sim, ROWS.guarded, 0),
     },
   ],
 };

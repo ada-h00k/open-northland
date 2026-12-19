@@ -880,7 +880,7 @@ export const itContent = {
     'mead-drink': {
       title: 'Bere idromele',
       summary:
-        "Quattro coloni camminano verso est e dopo pochi passi sono a metà dell'energia. Un civile, un soldato e un soldato a cui è vietata la rigenerazione si fermano lungo la strada, bevono l'idromele come quando mangiano e ripartono, con energia e resistenza che calano più lentamente. Un secondo soldato con la rigenerazione vietata passa accanto a un soldato nemico, lascia chiuso l'idromele e prosegue.",
+        "Quattro coloni camminano verso est e dopo pochi passi la loro energia scende al livello a cui si beve l'idromele. Un civile, un soldato e un soldato a cui è vietata la rigenerazione si fermano lungo la strada, bevono un sorso di idromele come quando mangiano e ripartono, con energia e resistenza che calano più lentamente. Un secondo soldato con la rigenerazione vietata passa accanto a un soldato nemico, lascia chiuso l'idromele e prosegue.",
     },
     'soldier-provisions': {
       title: 'Il cibo del soldato',
@@ -1184,7 +1184,7 @@ export const itContent = {
     'equipment-effects': {
       title: "Effetti dell'equipaggiamento",
       summary:
-        "Due estrattori si incamminano verso una foresta - quello con le scarpe è visibilmente più veloce, e le scarpe si consumano lungo la strada; un mugnaio con attrezzi di ferro macina 5 unità di grano con un bonus di produzione, e i coloni bevono da soli le pozioni quando fame o fatica si fanno sentire, e si fermano a bere l'idromele quando una barra è a metà, il che le rallenta entrambe.",
+        "Due estrattori si incamminano verso una foresta - quello con le scarpe è visibilmente più veloce, e le scarpe si consumano lungo la strada; un mugnaio con attrezzi di ferro macina 5 unità di grano con un bonus di produzione, e i coloni bevono da soli le pozioni quando fame o fatica si fanno sentire, e si fermano a bere l'idromele quando una barra scende al livello dell'idromele, il che le rallenta entrambe.",
     },
     'potion-sips': {
       title: 'Sorsi di pozione',

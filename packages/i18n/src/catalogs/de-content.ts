@@ -877,7 +877,7 @@ export const deContent = {
     'mead-drink': {
       title: 'Met trinken',
       summary:
-        'Vier Siedler gehen nach Osten und haben nach ein paar Schritten nur noch die halbe Energie. Ein Zivilist, ein Soldat und ein Soldat, dem Regeneration verboten ist, halten auf dem Weg an, trinken ihren Met wie beim Essen und gehen weiter, Energie und Kondition sinken nun langsamer. Ein zweiter Soldat mit verbotener Regeneration geht an einem feindlichen Soldaten vorbei, lässt seinen Met zu und marschiert weiter.',
+        'Vier Siedler gehen nach Osten, und nach ein paar Schritten sinkt ihre Energie auf die Stufe, bei der Met getrunken wird. Ein Zivilist, ein Soldat und ein Soldat, dem Regeneration verboten ist, halten auf dem Weg an, trinken einen Schluck Met wie beim Essen und gehen weiter, Energie und Kondition sinken nun langsamer. Ein zweiter Soldat mit verbotener Regeneration geht an einem feindlichen Soldaten vorbei, lässt seinen Met zu und marschiert weiter.',
     },
     'soldier-provisions': {
       title: 'Essen des Soldaten',
@@ -1180,7 +1180,7 @@ export const deContent = {
     'equipment-effects': {
       title: 'Auswirkung der Ausrüstung',
       summary:
-        'Zwei Abbauer gehen zu einem Wald. Der mit Schuhen ist sichtbar schneller, doch seine Schuhe nutzen sich unterwegs ab. Ein Müller mit Eisenwerkzeug mahlt 5 Weizen mit einem Produktionsbonus, und Siedler trinken ihre Tränke selbstständig, wenn Hunger oder Müdigkeit drängen, und halten für einen Schluck Met an, sobald ein Balken zur Hälfte verbraucht ist, was beide verlangsamt.',
+        'Zwei Abbauer gehen zu einem Wald. Der mit Schuhen ist sichtbar schneller, doch seine Schuhe nutzen sich unterwegs ab. Ein Müller mit Eisenwerkzeug mahlt 5 Weizen mit einem Produktionsbonus, und Siedler trinken ihre Tränke selbstständig, wenn Hunger oder Müdigkeit drängen, und halten für einen Schluck Met an, sobald ein Balken auf die Met-Stufe sinkt, was beide verlangsamt.',
     },
     'potion-sips': {
       title: 'Trankschlucke',

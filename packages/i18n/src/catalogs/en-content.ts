@@ -872,7 +872,7 @@ export const enContent = {
     'mead-drink': {
       title: 'Drinking mead',
       summary:
-        'Four settlers walk east and are half through their Energy a few steps out. A civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink their mead with the eating animation and walk on, their Energy and Stamina dropping slower. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead corked and marches on.',
+        'Four settlers walk east and reach the Energy level mead is drunk at a few steps out. A civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink a sip of mead with the eating animation and walk on, their Energy and Stamina dropping slower. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead corked and marches on.',
     },
     'soldier-provisions': {
       title: "A soldier's food",
@@ -1171,7 +1171,7 @@ export const enContent = {
     'equipment-effects': {
       title: 'Equipment effects',
       summary:
-        'Two extractors trek to a forest - the shod one visibly faster, its shoes wearing down on the road; an iron-tooled miller grinds 5 wheat with a production bonus, and settlers drink their potions by themselves when hunger or fatigue presses, and stop to drink their mead once a bar is half spent, which slows both.',
+        'Two extractors trek to a forest - the shod one visibly faster, its shoes wearing down on the road; an iron-tooled miller grinds 5 wheat with a production bonus, and settlers drink their potions by themselves when hunger or fatigue presses, and stop to drink their mead once a bar falls to the mead level, which slows both.',
     },
     'potion-sips': {
       title: 'Potion sips',

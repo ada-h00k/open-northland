@@ -91,19 +91,22 @@ const SHOE_USES = 10000;
 /** Rated uses for a tool: production cycles, gathering strokes, casts and build swings alike. */
 const TOOL_USES = 100;
 /** Original behavior, as the manual says: "Small potions can be used twice, large ones can be used five
- *  times". Mead is a small bottle. */
+ *  times". */
 const SMALL_BOTTLE_USES = 2;
 const BIG_BOTTLE_USES = 5;
 /** The healing potion, the one potion still brewed: three sips. Our balance. */
 const HEALING_POTION_USES = 3;
 /** The sim's tick rate, in ticks per minute of game time. */
 const TICKS_PER_MINUTE = 60 * 12;
-/** Our balance, measured: at three minutes a housed worker lost more working time to drinking stops than
- *  the relief saved him; at six he gains, and a bottle lasts twice as long. */
-const MEAD_RELIEF_MINUTES = 6;
-/** What a sip of mead or a portion of provisions starts: hunger and fatigue falling at half their pace.
- *  Our balance, departing from the original's half of each bar restored. */
-const MEAD_DRAIN_RELIEF = { pct: 50, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
+/** Mead's sips. Our balance, departing from the original's two of a small bottle. */
+const MEAD_SIPS = 3;
+/** What a sip of mead or a portion of provisions starts: hunger and fatigue falling this many percent slower
+ *  for this many minutes. Our balance, departing from the original's half of each bar restored: a bottle
+ *  relieves twelve minutes in all, as two six-minute sips did, while three-minute sips at half a bar were
+ *  measured to cost a housed worker more time in drinking stops than they saved him. */
+const MEAD_RELIEF_PCT = 50;
+const MEAD_RELIEF_MINUTES = 4;
+const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
 /** What a unit of carried food restores: the plain meal eaten away from home, the 4000 of a bar's 10000
  *  units the eat clip pays (`atomicanimations.ini`). */
 const CARRIED_FOOD_RESTORE_PCT = 40;
@@ -224,7 +227,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     id: 'mead',
     category: 'misc',
     wears: true,
-    uses: SMALL_BOTTLE_USES,
+    uses: MEAD_SIPS,
     needDrainRelief: MEAD_DRAIN_RELIEF,
     stopsToDrink: true,
   },
