@@ -1,9 +1,13 @@
-import type { EquipCategory } from '@open-northland/data';
-import { messages } from '@open-northland/i18n';
-import { components, systems } from '@open-northland/sim';
+import type { EquipCategory, EquipClass } from '@open-northland/data';
+import { goodName, messages } from '@open-northland/i18n';
+import { components, type Fixed, systems } from '@open-northland/sim';
 import { heldJobType, num } from '@open-northland/world/game/snapshot/index';
 import { remainingPct } from './bars.js';
 import { type Comp, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
+import { eatenInPortions, goodEffectText } from './good-effect.js';
+
+/** A good of one use says no count: it is gone once used. */
+const SINGLE_USE = 1;
 
 /** The equipment slot groups the sim `Equipment` component carries. Aliasing the content category makes
  *  a category added to the data schema a compile error here. */
@@ -28,6 +32,18 @@ export interface EquipSlotModel {
   /** How much of an occupied wearing item is left, as a percent: a fresh item reads 100 and drains with
    *  use, the inverse of the sim's rising `degreeOfUse`. Null for an empty slot or a permanent good. */
   readonly conditionPct: number | null;
+  /** A carried good's uses left of more than one rated, in sips or eaten portions; absent otherwise. */
+  readonly uses?: CarriedUses;
+  /** A carried good's one-line effect without its rated count; empty when it has none. */
+  readonly effect?: string;
+  /** The goods an unused unit formed in a bag splits back into when taken off, by name. */
+  readonly formedFrom?: readonly string[];
+}
+
+export interface CarriedUses {
+  readonly left: number;
+  readonly rated: number;
+  readonly portions: boolean;
 }
 
 /** One labeled equipment row. The base rows carry one slot; the misc row carries
@@ -67,12 +83,41 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot): EquipSlotMod
   const goodType = num(slot.goodType);
   if (goodType === undefined) return { occupied: false, conditionPct: null };
   const def = goodDef(ctx, goodType);
-  const wears = def?.equip?.wears ?? false;
+  const equip = def?.equip;
+  const wears = equip?.wears ?? false;
+  const degreeOfUse = num(slot.degreeOfUse);
   return {
     occupied: true,
-    conditionPct: wears ? remainingPct(num(slot.degreeOfUse)) : null,
+    conditionPct: wears ? remainingPct(degreeOfUse) : null,
     ...(def?.id !== undefined ? { goodId: def.id } : {}),
     label: goodLabel(ctx, goodType),
+    ...(equip?.category === 'misc' ? carriedFacts(ctx, equip, (degreeOfUse ?? 0) as Fixed) : {}),
+  };
+}
+
+/** What a bag good's slot says beyond its name: the uses left, its effect and what it splits into. */
+function carriedFacts(
+  ctx: UnitPanelModelContext,
+  equip: EquipClass,
+  degreeOfUse: Fixed,
+): Pick<EquipSlotModel, 'uses' | 'effect' | 'formedFrom'> {
+  const rated = equip.wears ? equip.uses : undefined;
+  const parts = equip.formedFrom?.flatMap((id) => {
+    const part = ctx.goods.find((good) => good.id === id);
+    return part === undefined ? [] : [goodName(part)];
+  });
+  return {
+    effect: goodEffectText(equip, false),
+    ...(rated !== undefined && rated > SINGLE_USE
+      ? {
+          uses: {
+            left: systems.usesLeftOf(rated, degreeOfUse),
+            rated,
+            portions: eatenInPortions(equip),
+          },
+        }
+      : {}),
+    ...(parts === undefined ? {} : { formedFrom: parts }),
   };
 }
 

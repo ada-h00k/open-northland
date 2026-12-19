@@ -14,6 +14,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { settlerFightUnits, withDealtBonuses, withTakenBonuses } from '../progression/bonus.js';
 import { isCarrierJob } from '../stores/index.js';
+import { usesLeftOf } from './wear.js';
 
 // The worn-equipment effect reads: what a worn good grants its bearer, resolved from the content equip
 // axis with no id-specific rules. A spent unit (degreeOfUse >= ONE) grants nothing.
@@ -162,8 +163,7 @@ export function healingReserveOf(world: World, content: ContentSet, e: Entity, m
     const equip = liveEquipOf(content, slot);
     const sip = equip?.restorePct?.healthMax;
     if (slot == null || equip?.uses === undefined || sip === undefined) continue;
-    const sipsLeft = Math.ceil((equip.uses * (ONE - slot.degreeOfUse)) / ONE);
-    reserve += Math.floor((max * sip) / PERCENT) * sipsLeft;
+    reserve += Math.floor((max * sip) / PERCENT) * usesLeftOf(equip.uses, slot.degreeOfUse);
   }
   return reserve;
 }

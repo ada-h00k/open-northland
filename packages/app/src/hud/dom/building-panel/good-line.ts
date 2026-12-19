@@ -11,6 +11,8 @@ export interface GoodNeedModel {
   readonly text: string;
   readonly short: boolean;
   readonly tooltip: string;
+  /** The amount on the icon's corner while the figures do not fit; absent for a need of one. */
+  readonly count?: string;
 }
 
 export interface GoodLineModel {
@@ -89,7 +91,7 @@ export function createGoodLine(icons: GoodIconPainter): GoodLine {
       needGoods = key;
       needTexts = '';
       chips = list.map((need) => {
-        const chip = element('span', 'on-need', `${goodIconMarkup(NEED_ICON_PX)}<b></b>`);
+        const chip = element('span', 'on-need', `${goodIconMarkup(NEED_ICON_PX)}<b></b><small></small>`);
         const icon = chip.querySelector('.on-good__frame');
         if (icon instanceof HTMLElement && need.goodId !== undefined) icons(icon, need.goodId, NEED_ICON_PX);
         return chip;
@@ -102,9 +104,11 @@ export function createGoodLine(icons: GoodIconPainter): GoodLine {
     }
     list.forEach((need, index) => {
       const chip = chips[index];
-      const figure = chip?.lastElementChild;
-      if (chip === undefined || figure == null) return;
+      const figure = chip?.querySelector('b');
+      const count = chip?.querySelector('small');
+      if (chip === undefined || figure == null || count == null) return;
       write(figure, need.text);
+      write(count, need.count ?? '');
       setClass(chip, 'on-need--short', need.short);
       setTip(chip, need.tooltip);
     });

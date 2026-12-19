@@ -1,7 +1,7 @@
-import { formatMessage, messages } from '@open-northland/i18n';
+import { bcp47Tag, countText, formatMessage, messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
 import type { SocketModel } from '@open-northland/ui/parts/socket';
-import type { EquipGroup, EquipRow, EquipSlotRef } from '../../details-panel/model/index.js';
+import type { CarriedUses, EquipGroup, EquipRow, EquipSlotRef } from '../../details-panel/model/index.js';
 
 /** The worn slots in their fixed order; a person shows only the ones it has, a hero only the arms it
  *  carries. */
@@ -34,6 +34,21 @@ export interface EquipmentSockets {
   readonly bag: readonly SocketSpec[];
 }
 
+/** "2 of 3 sips": a carried good's uses left; empty without a count. */
+function usesText(uses: CarriedUses | undefined): string {
+  if (uses === undefined) return '';
+  const copy = messages().hud.settlerPanel;
+  return countText(uses.portions ? copy.portionsLeft : copy.sipsLeft, uses.rated, bcp47Tag(), {
+    left: uses.left,
+  });
+}
+
+/** What an unused good formed in a bag splits back into when taken off. */
+function splitsText(parts: readonly string[]): string {
+  const goods = new Intl.ListFormat(bcp47Tag(), { type: 'conjunction' }).format(parts);
+  return formatMessage(messages().hud.settlerPanel.takeOffSplits, { goods });
+}
+
 function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): SocketSpec {
   const copy = messages().hud;
   const ref = { group: row.group, slot };
@@ -57,14 +72,23 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
     };
   }
   const good = cell.label ?? label;
-  const values = { slot: label, good, percent: cell.conditionPct ?? 0 };
-  const tooltip = !row.wearable
+  const values = { slot: label, good, percent: cell.conditionPct ?? 0, uses: usesText(cell.uses) };
+  const head = !row.wearable
     ? formatMessage(copy.settlerPanel.fixedSlot, values)
-    : cell.conditionPct === null
-      ? formatMessage(copy.settlerPanel.swap, values)
-      : formatMessage(copy.settlerPanel.swapWorn, values);
+    : cell.uses !== undefined
+      ? formatMessage(copy.settlerPanel.swapUses, values)
+      : cell.conditionPct === null
+        ? formatMessage(copy.settlerPanel.swap, values)
+        : formatMessage(copy.settlerPanel.swapWorn, values);
+  const effect = cell.effect ?? '';
+  const tooltip = effect === '' ? head : `${head}\n${effect}`;
   const takeOff = formatMessage(copy.settlerPanel.takeOff, { good });
   const discards = cell.conditionPct !== null && cell.conditionPct < FULL_CONDITION_PCT;
+  const fate = discards
+    ? copy.usedItemDiscardHint
+    : cell.formedFrom === undefined
+      ? null
+      : splitsText(cell.formedFrom);
   return {
     ref,
     fixed,
@@ -76,7 +100,7 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
       wearPct: cell.conditionPct,
       label: formatMessage(copy.settlerPanel.swapLabel, { good }),
       tooltip,
-      removeLabel: fixed ? null : discards ? `${takeOff}\n${copy.usedItemDiscardHint}` : takeOff,
+      removeLabel: fixed ? null : fate === null ? takeOff : `${takeOff}\n${fate}`,
     },
   };
 }

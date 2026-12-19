@@ -659,6 +659,18 @@ export const plGame = {
       swapLabel: 'Wymień: {good}',
       fixedSlot: '{slot}: {good}',
       takeOff: 'Zdejmij: {good}',
+      swapUses: '{slot}: {good} · {uses} · Wymień',
+      sipsLeft: {
+        one: '{left} z {count} łyku',
+        few: '{left} z {count} łyków',
+        many: '{left} z {count} łyków',
+      },
+      portionsLeft: {
+        one: '{left} z {count} porcji',
+        few: '{left} z {count} porcji',
+        many: '{left} z {count} porcji',
+      },
+      takeOffSplits: 'Rozpada się z powrotem na: {goods}.',
       carrying: 'niesie',
       towards: 'do {place}',
       idleReasons: {

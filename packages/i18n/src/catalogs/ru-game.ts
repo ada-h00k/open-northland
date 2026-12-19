@@ -706,6 +706,18 @@ export const ruGame = {
       swapLabel: 'Заменить: {good}',
       fixedSlot: '{slot}: {good}',
       takeOff: 'Снять: {good}',
+      swapUses: '{slot}: {good} · {uses} · Заменить',
+      sipsLeft: {
+        one: '{left} из {count} глотка',
+        few: '{left} из {count} глотков',
+        many: '{left} из {count} глотков',
+      },
+      portionsLeft: {
+        one: '{left} из {count} порции',
+        few: '{left} из {count} порций',
+        many: '{left} из {count} порций',
+      },
+      takeOffSplits: 'Снова распадается на: {goods}.',
       carrying: 'несёт',
       towards: 'Пункт назначения: {place}',
       idleReasons: {

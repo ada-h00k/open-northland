@@ -27,6 +27,11 @@ export function wearStepOf(ctx: SystemContext, goodType: number): Fixed {
   return fx.divCeil(ONE, fx.fromInt(equip.uses));
 }
 
+/** The uses a unit rated `uses` has left at `degreeOfUse`, a part-spent use counted whole. */
+export function usesLeftOf(uses: number, degreeOfUse: Fixed): number {
+  return Math.ceil((uses * (ONE - degreeOfUse)) / ONE);
+}
+
 /** The whole rated uses a slot's `degreeOfUse` stands for. At ratings <= ONE/2, truncation loses less
  *  than half a use, so nearest-integer recovery of {@link usesToDegree} is lossless. */
 function degreeToUses(degreeOfUse: Fixed, uses: number): number {

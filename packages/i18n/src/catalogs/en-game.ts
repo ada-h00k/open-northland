@@ -677,6 +677,18 @@ export const enGame = {
       swapLabel: 'Swap: {good}',
       fixedSlot: '{slot}: {good}',
       takeOff: 'Take off: {good}',
+      swapUses: '{slot}: {good} · {uses} · Swap',
+      sipsLeft: {
+        one: '{left} of {count} sip',
+        few: '{left} of {count} sips',
+        many: '{left} of {count} sips',
+      },
+      portionsLeft: {
+        one: '{left} of {count} portion',
+        few: '{left} of {count} portions',
+        many: '{left} of {count} portions',
+      },
+      takeOffSplits: 'Splits back into {goods}.',
       carrying: 'carrying',
       towards: 'to {place}',
       idleReasons: {

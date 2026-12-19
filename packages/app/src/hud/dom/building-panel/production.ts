@@ -7,6 +7,9 @@ import type { BuildingPanelModel } from '../../details-panel/model/index.js';
 import type { BuildingPanelDeps } from './actions.js';
 import { createGoodLine, type GoodLine, syncLines, withEffect } from './good-line.js';
 
+/** An ingredient needed once shows no count on its icon. */
+const SINGLE_UNIT = 1;
+
 /** A list of this many products or more folds to the batches in flight behind "show". */
 export const PRODUCTION_FOLD_FROM = 4;
 
@@ -94,6 +97,7 @@ export function createProductionSection(deps: BuildingPanelDeps): ProductionSect
           goodId: input.goodId,
           text: `${amountText(input.have)}/${amountText(input.need)}`,
           short: input.have < input.need,
+          ...(input.need > SINGLE_UNIT ? { count: amountText(input.need) } : {}),
           tooltip: formatMessage(copy.need, {
             good: input.label,
             have: amountText(input.have),

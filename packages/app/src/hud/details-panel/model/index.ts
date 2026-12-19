@@ -80,6 +80,7 @@ export {
   settlerStateHold,
 } from './settler.js';
 export {
+  type CarriedUses,
   type EquipGroup,
   type EquipRow,
   type EquipSlotModel,

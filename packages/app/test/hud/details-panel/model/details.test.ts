@@ -1034,7 +1034,10 @@ describe('selection details panel model', () => {
     // does not, and one slot stays empty.
     const misc = rowOf(civModel, 'misc')?.slots ?? [];
     expect(misc).toHaveLength(4);
-    expect(misc.some((sl) => sl.goodId === 'mead' && sl.conditionPct === 50)).toBe(true);
+    expect(misc.find((sl) => sl.goodId === 'mead')).toMatchObject({
+      conditionPct: 50,
+      uses: { left: 2, rated: 3, portions: false },
+    });
     expect(misc.some((sl) => sl.goodId === 'amulet_strength' && sl.conditionPct === null)).toBe(true);
     expect(misc.filter((sl) => sl.goodId === undefined)).toHaveLength(1);
     expect(misc.filter((sl) => !sl.occupied)).toHaveLength(1);

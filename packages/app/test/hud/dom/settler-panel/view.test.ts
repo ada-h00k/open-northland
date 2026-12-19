@@ -1,3 +1,4 @@
+import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import { describe, expect, it } from 'vitest';
 import type { EquipRow, SettlerPanelModel } from '../../../../src/hud/details-panel/model/index.js';
 import { PRODUCTION_UNLIMITED } from '../../../../src/hud/details-panel/model/index.js';
@@ -80,6 +81,45 @@ describe('equipment sockets', () => {
     const tool = { occupied: true, goodId: 'tool_iron', label: 'Tool', conditionPct: null } as const;
     const [socket] = equipmentSockets([row('tool', [tool], false)], false).worn;
     expect(socket?.model).toMatchObject({ kind: 'item', inert: true });
+  });
+
+  it('says a bag good’s uses left and effect, and what unused provisions split into', () => {
+    const previous = currentLocale();
+    try {
+      setActiveLocale('eng');
+      const mead = {
+        occupied: true,
+        goodId: 'mead',
+        label: 'Mead',
+        conditionPct: 66,
+        uses: { left: 2, rated: 3, portions: false },
+        effect: 'Energy and Stamina drop slower',
+      } as const;
+      const provisions = (conditionPct: number, left: number) =>
+        ({
+          occupied: true,
+          goodId: 'provisions',
+          label: 'Provisions',
+          conditionPct,
+          uses: { left, rated: 2, portions: true },
+          formedFrom: ['Food', 'Mead'],
+        }) as const;
+      const [drink, whole, eaten] = equipmentSockets(
+        [row('misc', [mead, provisions(100, 2), provisions(50, 1)])],
+        false,
+      ).bag.map((spec) => spec.model);
+      expect(drink?.tooltip).toBe('Bag: Mead · 2 of 3 sips · Swap\nEnergy and Stamina drop slower');
+      expect(whole?.tooltip).toBe('Bag: Provisions · 2 of 2 portions · Swap');
+      expect(whole?.kind === 'item' ? whole.removeLabel : null).toBe(
+        'Take off: Provisions\nSplits back into Food and Mead.',
+      );
+      // Part-eaten provisions are lost, as any part-used item.
+      expect(eaten?.kind === 'item' ? eaten.removeLabel : null).toBe(
+        `Take off: Provisions\n${messages().hud.usedItemDiscardHint}`,
+      );
+    } finally {
+      setActiveLocale(previous);
+    }
   });
 });
 

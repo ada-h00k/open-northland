@@ -709,6 +709,18 @@ export const deGame = {
       swapLabel: 'Austauschen: {good}',
       fixedSlot: '{slot}: {good}',
       takeOff: 'Ablegen: {good}',
+      swapUses: '{slot}: {good} · {uses} · Austauschen',
+      sipsLeft: {
+        one: '{left} von {count} Schluck',
+        few: '{left} von {count} Schlucken',
+        many: '{left} von {count} Schlucken',
+      },
+      portionsLeft: {
+        one: '{left} von {count} Portion',
+        few: '{left} von {count} Portionen',
+        many: '{left} von {count} Portionen',
+      },
+      takeOffSplits: 'Zerfällt wieder in: {goods}.',
       carrying: 'trägt',
       towards: 'Ziel: {place}',
       idleReasons: {

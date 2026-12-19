@@ -14,8 +14,18 @@ const WRAPPED_TOP_PX = 25;
 /** How many chips the fake layout fits on the first line, with figures and as icons alone. */
 let room = { figures: INPUTS, icons: INPUTS };
 
+/** Where the amulet's gold, needed twice, stands among its inputs. */
+const GOLD_INDEX = 1;
+
 function need(index: number): GoodNeedModel {
-  return { goodId: `good${index}`, text: '0/1', short: index === 0, tooltip: '' };
+  const twice = index === GOLD_INDEX;
+  return {
+    goodId: `good${index}`,
+    text: twice ? '0/2' : '0/1',
+    short: index === 0,
+    tooltip: '',
+    ...(twice ? { count: '2' } : {}),
+  };
 }
 
 function needsOf(fit: { figures: number; icons: number }): HTMLElement {
@@ -62,5 +72,10 @@ describe('a product line with its ingredients', () => {
     expect([narrow.classList.contains(ICONS), narrow.classList.contains(CLIPPED)]).toEqual([true, false]);
     const cramped = needsOf({ figures: 1, icons: INPUTS - 1 });
     expect(cramped.classList.contains(CLIPPED)).toBe(true);
+  });
+
+  it('keeps a need above one as the count its icon shows alone', () => {
+    const counts = [...needsOf({ figures: 1, icons: INPUTS }).querySelectorAll('.on-need > small')];
+    expect(counts.map((count) => count.textContent)).toEqual(['', '2', '', '']);
   });
 });

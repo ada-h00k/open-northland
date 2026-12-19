@@ -166,7 +166,7 @@ export { startTreeGrowth, TREE_GROWTH_PERIOD_TICKS } from './economy/tree-growth
 export { jobCanHarvestGood, jobUsesWorkFlag } from './economy/work-flag.js';
 export { HEALING_DRAUGHT_BELOW_PCT } from './equipment/draughts.js';
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
-export { CARRYING_WEAR_FACTOR } from './equipment/wear.js';
+export { CARRYING_WEAR_FACTOR, usesLeftOf } from './equipment/wear.js';
 export { isOnMission } from './family/eligibility.js';
 export { houseFootprintOf } from './footprint/geometry.js';
 export { footprintCellsOf } from './footprint/resource-footprint-cells.js';

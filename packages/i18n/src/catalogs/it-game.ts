@@ -677,6 +677,18 @@ export const itGame = {
       swapLabel: 'Sostituisci: {good}',
       fixedSlot: '{slot}: {good}',
       takeOff: 'Togli: {good}',
+      swapUses: '{slot}: {good} · {uses} · Sostituisci',
+      sipsLeft: {
+        one: '{left} di {count} sorso',
+        few: '{left} di {count} sorsi',
+        many: '{left} di {count} sorsi',
+      },
+      portionsLeft: {
+        one: '{left} di {count} porzione',
+        few: '{left} di {count} porzioni',
+        many: '{left} di {count} porzioni',
+      },
+      takeOffSplits: 'Si divide di nuovo in: {goods}.',
       carrying: 'trasporta',
       towards: 'verso {place}',
       idleReasons: {

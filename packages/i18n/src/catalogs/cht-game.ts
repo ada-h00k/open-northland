@@ -649,6 +649,10 @@ export const chtGame = {
       swapLabel: '更換：{good}',
       fixedSlot: '{slot}：{good}',
       takeOff: '卸下：{good}',
+      swapUses: '{slot}：{good} · {uses} · 更換',
+      sipsLeft: { one: '剩{left}/{count}口', few: '剩{left}/{count}口', many: '剩{left}/{count}口' },
+      portionsLeft: { one: '剩{left}/{count}份', few: '剩{left}/{count}份', many: '剩{left}/{count}份' },
+      takeOffSplits: '拆回：{goods}。',
       carrying: '搬運中',
       towards: '前往{place}',
       idleReasons: {
