@@ -38,7 +38,7 @@ const DRAUGHT_BARS: readonly DraughtBar[] = ['hunger', 'fatigue'];
 /** Reserve units a bar has left when its bearer drinks for a drain relief: half a bar. Our rule. */
 export const DRAIN_RELIEF_DRINK_UNITS = NEED_RESERVE_UNITS / 2;
 
-/** The deficit at which a draught is drunk for its drain relief (mead), while no relief runs. */
+/** The deficit at which a draught is taken for its drain relief (mead, provisions), while no relief runs. */
 export const DRAIN_RELIEF_DRINK_LEVEL: Fixed = needBar(NEED_RESERVE_UNITS - DRAIN_RELIEF_DRINK_UNITS);
 
 /** Reserve units past that level a `late` stop waits. Our rule, an approximation of where: mead is drunk
@@ -99,20 +99,21 @@ export function drinkPressingDraughtsUnseen(
   if (draught !== null) sip(world, ctx, e, draught);
 }
 
-/** Whether `e` carries a draught due to be drunk where it stops, the battle alert not asked: what
+/** Whether `e` carries a draught due to be taken where it stops, the battle alert not asked: what
  *  {@link drinkPressingDraughtsUnseen} needs before it can sip one. */
 export function stoppingDrinkMayBeDue(world: World, ctx: SystemContext, e: Entity): boolean {
   return carriedStoppingDraughtDue(world, ctx, e, 'due') !== null;
 }
 
 /**
- * The draught `e`, standing at `at` (its own node unless given), would stop to drink for its drain relief
- * (mead), or null: none while a relief runs or a carried good holds both bars still, and none before
- * hunger or fatigue has fallen to the level `stop` names. Owner's rule: a soldier whose regeneration the
- * player prohibited stops to drink only while the battle alert does not hold it, with no fight and no
- * enemy it sees near, so it never stands drinking in the line; and, like every draught, never while a
- * player's need order is pending. A caller that will not stop for the draught passes no `front`, and such
- * a soldier is held without asking it.
+ * The draught `e`, standing at `at` (its own node unless given), would stop for, or null. One with a drain
+ * relief (mead, provisions) is due while no relief runs, no carried good holds both bars still, and hunger
+ * or fatigue has fallen to the level `stop` names; failing that, one that restores a bar on a stop (carried
+ * food, provisions) is due when that bar is at the drive level, hunger first. Owner's rule: a soldier whose
+ * regeneration the player prohibited stops only while the battle alert does not hold it, with no fight and
+ * no enemy it sees near, so it never stands eating or drinking in the line; and, like every draught, never
+ * while a player's need order is pending. A caller that will not stop for the draught passes no `front`,
+ * and such a soldier is held without asking it.
  */
 function stoppingDraughtDue(
   world: World,
@@ -136,12 +137,21 @@ function carriedStoppingDraughtDue(
   stop: DrinkStop,
 ): CarriedDraught | null {
   const needs = world.tryGet(e, SettlerNeeds);
-  if (needs === undefined || drainReliefCovers(needs, ctx.tick)) return null;
+  if (needs === undefined) return null;
   // Asked whenever a settler plans, so the bars answer first, then the misc row: few carry anything there.
-  if (!anyAtOrPast(needs, drinkLevel(stop), ctx.tick) || !carriesMisc(world, e)) return null;
+  const hunger = needLevel(needs, 'hunger', ctx.tick);
+  const fatigue = needLevel(needs, 'fatigue', ctx.tick);
+  const level = drinkLevel(stop);
+  const relief = (hunger >= level || fatigue >= level) && !drainReliefCovers(needs, ctx.tick);
+  if (!(relief || pressing(hunger) || pressing(fatigue)) || !carriesMisc(world, e)) return null;
   if (world.has(e, NeedOrder) || !carriesNeeds(world, ctx.content, e)) return null;
-  if (holdsBodyNeeds(world, ctx.content, e)) return null;
-  return draughtFor(world, ctx, e, 'drainRelief');
+  if (relief && !holdsBodyNeeds(world, ctx.content, e)) {
+    const draught = draughtFor(world, ctx, e, 'drainRelief');
+    if (draught !== null) return draught;
+  }
+  const meal = pressing(hunger) ? draughtFor(world, ctx, e, 'stopHunger') : null;
+  if (meal !== null || !pressing(fatigue)) return meal;
+  return draughtFor(world, ctx, e, 'stopFatigue');
 }
 
 /** Whether the battle alert holds `e` at `at`, or where it stands; an unowned settler has no side to read
@@ -171,7 +181,8 @@ export function stopToDrink(
  * The draught walker `e` stops for on the stop of its route it stands on, or null. Only on a stop at least
  * {@link DRINK_STOP_CLEARANCE_LEGS} legs from both ends of the route, never in flight or on the way to
  * cover, and as soon as the draught is due unless it carries a load or pulls its hauling cart, which the
- * eat clip would hide: such a walker stops `late`. Owner's rule: mead is drunk on the way, not on arrival.
+ * eat clip would hide: such a walker stops `late`. Owner's rule: mead is drunk and carried food eaten on
+ * the way, not on arrival.
  * The caller drops or parks the walk before {@link beginDrink}.
  */
 export function drinkDueOnTheWay(
@@ -182,8 +193,9 @@ export function drinkDueOnTheWay(
 ): CarriedDraught | null {
   // Asked at every stop of every walk, so the bars and the misc row answer first.
   const needs = world.tryGet(e, SettlerNeeds);
-  if (needs === undefined || drainReliefCovers(needs, ctx.tick)) return null;
-  if (!anyAtOrPast(needs, DRAIN_RELIEF_DRINK_LEVEL, ctx.tick) || !carriesMisc(world, e)) return null;
+  if (needs === undefined) return null;
+  const dueLevel = drainReliefCovers(needs, ctx.tick) ? NEED_DRIVE_THRESHOLD : DRAIN_RELIEF_DRINK_LEVEL;
+  if (!anyAtOrPast(needs, dueLevel, ctx.tick) || !carriesMisc(world, e)) return null;
   if (world.has(e, Fleeing) || world.has(e, Frightened) || world.has(e, Sheltering)) return null;
   const at = (world.tryGet(e, PathFollow)?.index ?? 0) - 1;
   const stops = world.tryGet(e, PathRoute)?.nodes.length ?? 0;
@@ -200,7 +212,7 @@ function carriesMisc(world: World, e: Entity): boolean {
   return false;
 }
 
-/** Start drinking `draught` on the eat clip where `e` stands. */
+/** Start one use of `draught` on the eat clip where `e` stands. */
 export function beginDrink(world: World, ctx: SystemContext, e: Entity, draught: CarriedDraught): void {
   startDrink(world, ctx, e, settlerIdentity(world, ctx.content, e), draught);
 }
@@ -219,7 +231,7 @@ export function drinkSip(world: World, ctx: SystemContext, e: Entity, slot: numb
   if (equip !== undefined) sip(world, ctx, e, { slot, goodType, equip });
 }
 
-/** One sip gives everything its good names: every bar it restores, so a draught drunk for hunger also
+/** One use gives everything its good names: every bar it restores, so a draught taken for hunger also
  *  rests, and the drain relief it starts. */
 function sip(world: World, ctx: SystemContext, e: Entity, draught: CarriedDraught): void {
   const { restorePct, needDrainRelief } = draught.equip;

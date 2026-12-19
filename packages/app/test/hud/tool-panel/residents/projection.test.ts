@@ -67,7 +67,7 @@ function context(): ResidentsProjectionContext {
         { typeId: JOB_HERO, id: 'hero_unarmed', allowedAtomics: [], forbiddenAtomics: [] },
       ],
     },
-    meadGood: GOOD_MEAD,
+    meadGoods: [GOOD_MEAD],
   };
 }
 
@@ -185,5 +185,15 @@ describe('residents projection', () => {
     expect(rows.get(13)?.lacks).not.toContain('partner'); // on the way to the wedding
     expect(rows.get(14)?.lacks).toContain('partner'); // widowed, no growing child
     expect(rows.get(9)?.lacks).not.toContain('mead'); // the assistant plans no jobless settler
+  });
+
+  it('asks no mead of a soldier whose mead went into his provisions', () => {
+    const GOOD_PROVISIONS = GOOD_MEAD + 1; // any good the context names beside mead
+    const gear = { Equipment: { ...NO_GEAR, misc: [held(GOOD_PROVISIONS), null, null, null] } };
+    const rows = residentRows(snapshotOf([person(1, JOB_SOLDIER, gear)]), {
+      ...context(),
+      meadGoods: [GOOD_MEAD, GOOD_PROVISIONS],
+    });
+    expect(rows[0]?.lacks).not.toContain('mead');
   });
 });

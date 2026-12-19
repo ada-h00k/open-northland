@@ -159,6 +159,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
           }),
         ]),
     ...(equip.holdsBodyNeeds === true ? [text.holdsNeeds] : []),
+    ...(equip.soldierOnly === true ? [text.soldierOnly] : []),
     ...factor(text.dealt, equip.damageDealtPct),
     ...factor(text.taken, equip.damageTakenPct),
     ...(criticalHit === undefined
@@ -175,14 +176,14 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
   ];
 }
 
-/** How long a worn or drunk good lasts. */
-/** How long a piece lasts; null for one that never wears out. */
+/** How long a piece lasts, a good eaten on a stop in portions; null for one that never wears out. */
 export function equipDurability(equip: EquipClass): string | null {
   const text = copy().equip;
   if (!equip.wears || equip.uses === undefined) return null;
   if (equip.category === 'boots') return formatMessage(text.usesBoots, { count: wholeText(equip.uses) });
   if (equip.category === 'tool') return formatMessage(text.usesTool, { count: equip.uses });
-  return countText(text.usesSip, equip.uses);
+  const eaten = equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
+  return countText(eaten ? text.usesPortion : text.usesSip, equip.uses);
 }
 
 /** A meal away from home and at home. */

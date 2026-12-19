@@ -4,16 +4,22 @@ import { contentIndex } from '../../core/content-index.js';
 import { ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import { isSoldier } from '../readviews/people/roles.js';
 import { applyEquipWear, wearStepOf } from './wear.js';
 
-// Carried draughts (mead, potions, the food and stamina amulets): one sip applies what its good names, a
-// restore or a drain relief, and spends one rated use, or nothing for an amulet. A draught acts on the
-// spot, with no clip and no walk (original behavior), except one whose good `stopsToDrink`, drunk for its
-// drain relief: its bearer stops and plays the eat clip (`lifecycle/needs/draughts.ts`).
+// Carried draughts (mead, potions, carried food, provisions, the food and stamina amulets): one use
+// applies what its good names, a restore or a drain relief, and spends one rated use, or nothing for an
+// amulet. A draught acts on the spot, with no clip and no walk (original behavior), except one whose good
+// `stopsToDrink`: its bearer stops and plays the eat clip (`lifecycle/needs/draughts.ts`).
 
-/** What a draught is drunk for: a bar it restores on the spot, keyed like the content's `restorePct`, or
- *  the drain relief its bearer stops for (`needDrainRelief`). */
-type DraughtEffect = keyof EquipRestorePct | 'drainRelief';
+/** What a draught is taken for: a bar it restores on the spot, keyed like the content's `restorePct`; the
+ *  drain relief its bearer stops for (`needDrainRelief`); or a bar it restores on a stop. */
+type DraughtEffect = keyof EquipRestorePct | 'drainRelief' | StopRestore;
+type StopRestore = 'stopHunger' | 'stopFatigue';
+const STOP_RESTORE_BAR: Readonly<Record<StopRestore, 'hunger' | 'fatigue'>> = {
+  stopHunger: 'hunger',
+  stopFatigue: 'fatigue',
+};
 
 /** Owner's rule, departing from the original's sip-only-at-death save: a wound that would leave the
  *  bearer under this percent of its max hitpoints is softened by healing draughts. */
@@ -25,23 +31,27 @@ export interface CarriedDraught {
   readonly equip: EquipClass;
 }
 
-/** Where a carried draught ranks: opened, permanent (an amulet), then rated uses. */
+/** Where a carried draught ranks: opened, permanent (an amulet), one that also restores a bar when taken
+ *  for its drain relief, then rated uses. */
 interface DraughtRank {
   readonly opened: boolean;
   readonly permanent: boolean;
+  readonly richer: boolean;
   readonly uses: number;
 }
 
 function outranks(a: DraughtRank, b: DraughtRank): boolean {
   if (a.opened !== b.opened) return a.opened;
   if (a.permanent !== b.permanent) return a.permanent;
+  if (a.richer !== b.richer) return a.richer;
   return a.uses < b.uses;
 }
 
 /**
- * The carried draught to drink for `effect`, or null. Original behavior: an opened bottle goes before an
+ * The carried draught to take for `effect`, or null. Original behavior: an opened bottle goes before an
  * amulet, an amulet before a full bottle, then the one with fewer rated uses (small before large), then
- * the lowest slot.
+ * the lowest slot. Our rules: for a drain relief, a good that restores a bar as well goes before one that
+ * does not (provisions before mead), and a good kept to soldiers serves a soldier alone.
  */
 export function draughtFor(
   world: World,
@@ -53,14 +63,20 @@ export function draughtFor(
   if (eq === undefined) return null;
   const goods = contentIndex(ctx.content).goods;
   let best: (CarriedDraught & DraughtRank) | null = null;
+  let soldier: boolean | undefined;
   for (let slot = 0; slot < eq.misc.length; slot++) {
     const held = eq.misc[slot] ?? null;
     if (held === null || held.degreeOfUse >= ONE) continue;
     const equip = goods.get(held.goodType)?.equip;
     if (equip === undefined || !gives(equip, effect)) continue;
+    if (equip.soldierOnly === true) {
+      soldier ??= isSoldier(world, ctx.content, e);
+      if (!soldier) continue;
+    }
     const rank: DraughtRank = {
       opened: held.degreeOfUse > ZERO,
       permanent: !equip.wears,
+      richer: effect === 'drainRelief' && equip.restorePct !== undefined,
       uses: equip.uses ?? 0,
     };
     if (best === null || outranks(rank, best)) best = { slot, goodType: held.goodType, equip, ...rank };
@@ -70,6 +86,9 @@ export function draughtFor(
 
 function gives(equip: EquipClass, effect: DraughtEffect): boolean {
   if (effect === 'drainRelief') return equip.needDrainRelief !== undefined;
+  if (effect === 'stopHunger' || effect === 'stopFatigue') {
+    return equip.stopsToDrink === true && equip.restorePct?.[STOP_RESTORE_BAR[effect]] !== undefined;
+  }
   // What a draught its bearer stops for restores comes with its clip, never on the spot.
   return equip.stopsToDrink !== true && equip.restorePct?.[effect] !== undefined;
 }

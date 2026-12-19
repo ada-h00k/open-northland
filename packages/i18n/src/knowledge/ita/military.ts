@@ -135,7 +135,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Merce', 'Quantità'],
             rows: [
               [
-                'Ogni arma e armatura, [[good:shoes|Scarpe]], [[good:mead|Idromele]], ogni pozione e amuleto',
+                'Ogni arma e armatura, [[good:shoes|Scarpe]], [[good:mead|Idromele]], [[good:provisions|Provviste]], ogni pozione e amuleto',
                 '{{barracks.gearStock}}',
               ],
               ['Cibo', '{{barracks.foodStock}}'],
@@ -348,7 +348,7 @@ export const MILITARY: ArticleGroup = {
           h: "L'interruttore «Mangiare e dormire»",
         },
         {
-          p: "Con «Vietato» un soldato non va da solo a mangiare, dormire o pregare. Non mangia nemmeno ciò che porta né dalle scorte della torre, e la fame non interrompe un ordine lungo. Si ferma a bere idromele solo se non ci sono nemici vicini. L'idromele rallenta soltanto la fame: senza pozioni alla fine morirà di fame. Aiutano un ordine Mangia o il ritorno a «Consentito».",
+          p: "Con «Vietato» un soldato non va da solo a mangiare, dormire o pregare. Non mangia nemmeno ciò che porta né dalle scorte della torre, e la fame non interrompe un ordine lungo. Si ferma a bere idromele solo se non ci sono nemici vicini. Lo stesso vale per il cibo e le provviste nella sua bisaccia. L'idromele rallenta soltanto la fame: senza pozioni o cibo nella bisaccia alla fine morirà di fame. Aiutano un ordine Mangia o il ritorno a «Consentito».",
         },
         {
           p: 'Pozioni, amuleti e gli ordini Mangia, Dormi e Prega funzionano con entrambe le impostazioni. Nel menu degli ordini le impostazioni si chiamano «Consenti rigenerazione» e «Vieta rigenerazione».',

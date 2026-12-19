@@ -173,6 +173,9 @@ export const SETTLERS: ArticleGroup = {
         {
           p: 'A lonely settler picks the partner that costs the settlement the least work: best someone close who stands idle or needs a talk too. The lower his Social Motivation, the further he walks and the more readily he pulls someone who needs no talk away from work. Before that, once Social Motivation drops below {{need.passingChatPct}}%, he chats between tasks with a neighbour who stands idle or wants a talk too: one short exchange, a few steps from his work at most.',
         },
+        {
+          p: 'A soldier with Food or Provisions in his bag eats them where he stands before he walks anywhere for a meal: [[article:draughts|Potions and Amulets]].',
+        },
       ],
       see: [
         'article:food',
@@ -224,6 +227,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           p: "Other families' larders and other players' stocks are closed. A bush belongs to nobody. [[article:roads|Signposts]] extend these reaches. Nobody eats or takes home stock below the [[article:hauling|storage minimum]].",
+        },
+        {
+          p: 'A soldier can also carry Food in his bag and eat it where he stands: [[article:draughts|Potions and Amulets]].',
         },
         {
           h: 'Larder delivery',
@@ -462,6 +468,7 @@ export const SETTLERS: ArticleGroup = {
                 'a worker with a Wooden Tool, while Iron tools is on',
               ],
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
+              ['[[good:provisions|Provisions]]', 'off', 'Soldiers'],
               ['Nourishing potions, Stamina potions, Healing potions', 'off', 'Civilians, Workers, Soldiers'],
               [
                 "Amulet: Nourishing, Stamina, Wanderer's, Strength, Defence, Precision, Wind",
@@ -533,6 +540,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]] from it.",
             "The Assistant doesn't hand out stock below the [[article:hauling|storage minimum]].",
+            "With Provisions on, a soldier without them takes [[good:provisions|Provisions]] from a store. When no store has any, he takes Food and Mead, which turn into Provisions in his bag. A soldier with Provisions or a Wanderer's Amulet gets neither Provisions nor Mead.",
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
           ],
@@ -598,6 +606,17 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: "A soldier's food",
+        },
+        {
+          list: [
+            'A soldier can carry Food in his bag, one piece per slot. He fetches it from a store like Mead: order it in his panel or switch on Provisions in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats it where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
+            "A piece of Food and an unopened Mead in a soldier's bag turn at once into [[good:provisions|Provisions]], which take one slot.",
+            'Provisions hold {{draught.provisionsUses}} portions. A portion gives +{{draught.provisionsEnergyPct}}% Energy and +{{draught.provisionsStaminaPct}}% Stamina and slows their drop like a sip of Mead. A soldier eats one when he would drink Mead, or when Energy or Stamina drops to {{need.drivePct}}%. Provisions come before Mead.',
+            'Only soldiers carry Food and Provisions. A soldier who takes another profession puts unopened ones on the ground and loses opened Provisions.',
+          ],
+        },
+        {
           h: 'Amulets',
         },
         {
@@ -659,6 +678,7 @@ export const SETTLERS: ArticleGroup = {
             head: ['Who', 'What he carries'],
             rows: [
               ['Adult man', '{{amulet.slots}} slots for potions and amulets, in any profession.'],
+              ['Soldier', 'Also Food and [[good:provisions|Provisions]] in those slots.'],
               ['Woman, child', 'Nothing.'],
             ],
             foot: 'What a hero carries: [[article:heroes|Heroes]].',

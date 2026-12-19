@@ -148,9 +148,11 @@ const NOTE_GLYPH: Readonly<Record<StatusNoteKey, string>> = {
 };
 /** Iron tools before wooden ones, as the assistant hands them out. */
 const GEAR_ORDER: readonly GiveSwitchId[] = ['giveBoots', 'giveIronTools', 'giveWoodenTools'];
-/** The drinks, mead first as the one brewed without a druid, then the potions by what they restore. */
+/** The drinks, mead first as the one brewed without a druid, the provisions it goes into, then the potions
+ *  by what they restore. */
 const DRINK_ORDER: readonly GiveSwitchId[] = [
   'giveMead',
+  'giveProvisions',
   'giveFoodPotions',
   'giveStaminaPotions',
   'giveHealingPotions',

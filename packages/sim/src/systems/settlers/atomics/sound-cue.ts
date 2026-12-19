@@ -1,6 +1,7 @@
 import type { AtomicAnimation } from '@open-northland/data';
 import { isWildlife } from '../../../components/index.js';
 import type { AtomicEffect } from '../../../core/atomic-effect.js';
+import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../../context.js';
 import {
@@ -15,7 +16,7 @@ import { settlerIdentity, trySettlerIdentity } from '../../readviews/index.js';
 /** The running atomic a cue lookup reads: its join key, its two clocks, and its effect. */
 export interface SoundingAtomic extends ClipSpan {
   readonly atomicId: number;
-  readonly effect?: { readonly kind: AtomicEffect['kind'] };
+  readonly effect?: { readonly kind: AtomicEffect['kind']; readonly goodType?: number };
 }
 
 /**
@@ -66,6 +67,12 @@ export function atomicClipSounds(
   return anim !== undefined && clipEventFactsOf(anim).soundCues.length > 0;
 }
 
+/** Whether `effect` drinks a draught that is no meal: one restoring hunger is chewed like the clip's own. */
+function sipsDrink(ctx: ContentContext, effect: SoundingAtomic['effect']): boolean {
+  if (effect?.kind !== 'drink' || effect.goodType === undefined) return effect?.kind === 'drink';
+  return contentIndex(ctx.content).goods.get(effect.goodType)?.equip?.restorePct?.hunger === undefined;
+}
+
 /**
  * Emit the sound cues a settler's running atomic authors on this tick: every `event <at> 34 <id>` row of
  * its clip landing on the clip ticks past `before` through `played` (`eventTick`), carrying `<id>` as the
@@ -84,7 +91,7 @@ export function emitAtomicSoundCues(
   if (played === before) return;
   const anim = soundingClipOf(world, ctx, settler, atomic, clip);
   if (anim === undefined) return;
-  const sip = atomic.effect?.kind === 'drink';
+  const sip = sipsDrink(ctx, atomic.effect);
   for (const cue of clipEventFactsOf(anim).soundCues) {
     if (cue.tick > before && cue.tick <= played)
       ctx.events.emit({

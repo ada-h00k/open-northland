@@ -200,6 +200,13 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
     return ticks === undefined ? undefined : seconds(ticks);
   }),
   'draught.meadDrinkPct': whole(needPct(systems.DRAIN_RELIEF_DRINK_UNITS)),
+  // Plain food has no page of its own, so its class is read off the content.
+  'draught.foodPct': whole(
+    (base) => base.content.goods.find((good) => good.id === 'food_simple')?.equip?.restorePct?.hunger,
+  ),
+  'draught.provisionsUses': whole((base) => equipOf(base, 'provisions')?.uses),
+  'draught.provisionsEnergyPct': whole((base) => equipOf(base, 'provisions')?.restorePct?.hunger),
+  'draught.provisionsStaminaPct': whole((base) => equipOf(base, 'provisions')?.restorePct?.fatigue),
   'draught.potionPct': whole((base) => equipOf(base, 'potion_food_small')?.restorePct?.hunger),
   'amulet.needPct': whole((base) => equipOf(base, 'amulet_food')?.restorePct?.hunger),
   'amulet.strengthFactor': oneDecimal(STRENGTH_PCT / PERCENT),

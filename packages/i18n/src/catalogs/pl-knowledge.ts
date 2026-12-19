@@ -160,6 +160,7 @@ export const plKnowledge = {
       obtain: 'Jak zdobyć',
       fills: 'Powstaje w:',
       gatheredBy: 'Pozyskuje:',
+      formed: 'Powstaje w ekwipunku żołnierza z jednej sztuki każdego, o ile miód jest nienapoczęty:',
       uses: 'Do czego służy',
       ingredient: 'Składnik:',
       material: 'Materiał na:',
@@ -181,6 +182,7 @@ export const plKnowledge = {
       health: '+{pct}% zdrowia',
       drainRelief: 'Energia i Wytrzymałość spadają o {pct}% wolniej przez {time}',
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
+      soldierOnly: 'Nosi go tylko żołnierz',
       dealt: 'Obrażenia ×{factor}',
       taken: 'Otrzymane obrażenia ×{factor}',
       critical: '{chance}% szans na cios ×{factor}',
@@ -189,6 +191,7 @@ export const plKnowledge = {
       usesBoots: '{count} punktów',
       usesTool: '{count} użyć',
       usesSip: { one: '{count} łyk', few: '{count} łyki', many: '{count} łyków' },
+      usesPortion: { one: '{count} porcja', few: '{count} porcje', many: '{count} porcji' },
     },
     building: {
       aura: {

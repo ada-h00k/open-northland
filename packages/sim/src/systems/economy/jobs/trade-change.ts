@@ -33,7 +33,9 @@ import {
   SupplyRun,
   setSettlerJob,
   TrainingOrder,
+  writeEquipSlot,
 } from '../../../components/index.js';
+import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeOfPosition, positionOfNode } from '../../../nav/halfcell.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
@@ -139,6 +141,7 @@ function retireTradeState(
     shedSlotGood(world, e, 'armor', 'hands');
     world.remove(e, AssistantRecruit); // leaving the fighter band cancels the assistant's booking
   }
+  if (!isSoldierJob(ctx.content, jobType)) shedSoldierGoods(world, ctx, e);
   syncWorkFlagToJob(world, ctx, e, jobType);
   // The counters name the old trade's goods; a re-order into the same trade keeps them.
   if (tradeChanged) world.remove(e, ProductionCounters);
@@ -199,12 +202,42 @@ function shedSlotGood(
     addCarry(world, e, worn.goodType, 1);
     return;
   }
+  dropUnitAtFeet(world, e, worn.goodType);
+}
+
+/** Set one unit of `goodType` on the tile `e` stands on; a positionless settler's unit is lost and counted
+ *  consumed. */
+function dropUnitAtFeet(world: World, e: Entity, goodType: number): void {
   const pos = world.tryGet(e, Position);
   if (pos === undefined) {
-    recordGearDiscarded(world, ownerOf(world, e), worn.goodType);
+    recordGearDiscarded(world, ownerOf(world, e), goodType);
     return;
   }
   const node = nodeOfPosition(pos.x, pos.y);
   const at = positionOfNode(node.hx, node.hy); // the node's canonical lattice tile, so drops stack
-  placeUnitOnTile(world, at.x, at.y, worn.goodType);
+  placeUnitOnTile(world, at.x, at.y, goodType);
+}
+
+/**
+ * Our rule: a man leaving the soldier's trade sets down every carried good kept to soldiers (carried food,
+ * provisions) and calls off an errand fetching one. An unused unit goes to the tile he stands on, a
+ * part-used one is destroyed, as with any gear the new trade may not hold.
+ */
+function shedSoldierGoods(world: World, ctx: SystemContext, e: Entity): void {
+  const goods = contentIndex(ctx.content).goods;
+  const soldierOnly = (goodType: number | null): boolean =>
+    goodType !== null && goods.get(goodType)?.equip?.soldierOnly === true;
+  const order = world.tryGet(e, EquipOrder);
+  if (order !== undefined && order.issuer !== 'player' && soldierOnly(order.goodType)) {
+    world.remove(e, EquipOrder);
+  }
+  const misc = world.tryGet(e, Equipment)?.misc;
+  if (misc === undefined) return;
+  for (let slot = 0; slot < misc.length; slot++) {
+    const held = misc[slot];
+    if (held == null || !soldierOnly(held.goodType)) continue;
+    writeEquipSlot(world, e, 'misc', slot, null);
+    if (isUsed(held)) recordGearDiscarded(world, ownerOf(world, e), held.goodType);
+    else dropUnitAtFeet(world, e, held.goodType);
+  }
 }

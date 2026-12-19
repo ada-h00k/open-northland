@@ -267,8 +267,8 @@ function resourceRungs(
 
 /**
  * The equip rung: the equip good lying on the ground is offered to each selected human whose trade may
- * wear that category and who does not already wear that item type, as the original offers it. A misc
- * good (mead, potions, amulets) skips the worn check, as its slots stack. Null when the good is no
+ * carry it and who does not already wear that item type, as the original offers it. A misc good (mead,
+ * potions, amulets, a soldier's food) skips the worn check, as its slots stack. Null when the good is no
  * equipment or nobody may take it.
  */
 function equipOf(
@@ -277,14 +277,15 @@ function equipOf(
   pile: number,
   goodType: number,
 ): SettlerIntent | null {
-  const group = contentLookups(ctx.content).goods.get(goodType)?.equip?.category;
-  if (group === undefined) return null;
+  const equip = contentLookups(ctx.content).goods.get(goodType)?.equip;
+  if (equip === undefined) return null;
+  const group = equip.category;
   const candidates = units
     .filter((unit) => {
       const self = entityById(ctx.snapshot, unit.ref);
       return (
         self !== undefined &&
-        systems.canEquipCategory(ctx.content, jobOf(ctx, unit), group) &&
+        systems.tradeMayCarry(ctx.content, jobOf(ctx, unit), equip) &&
         (group === 'misc' || !wearsGood(self.components, group, goodType))
       );
     })

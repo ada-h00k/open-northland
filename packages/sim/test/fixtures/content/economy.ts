@@ -43,7 +43,20 @@ export const economyContent = {
     { typeId: 2, id: 'plank', weight: 1 },
     // An edible good - the eat-drive recognises it by the `food` id prefix (isFood), like the
     // original's food_simple/food_extra; a hungry settler eats it from its carry or a store.
-    { typeId: 3, id: 'food_simple', weight: 1 },
+    // A soldier also carries it in a misc place and eats it on a stop.
+    {
+      typeId: 3,
+      id: 'food_simple',
+      weight: 1,
+      equip: {
+        category: 'misc',
+        wears: true,
+        uses: 1,
+        restorePct: { hunger: 40 },
+        stopsToDrink: true,
+        soldierOnly: true,
+      },
+    },
     // Stone is a MINED good (atomic 25): its `gathering.depositSize > 0` marks it a deposit chipped one
     // unit at a time - a spawn site stamps a `MineDeposit` from `depositSize`/`depositLevels` and the
     // node's `remaining`, so each harvest drops one ore pile and the deposit shrinks by level until it
@@ -164,6 +177,22 @@ export const economyContent = {
     },
     { typeId: 28, id: 'amulet_speed', weight: 0, equip: { category: 'misc', walkStepTicksSaved: 2 } },
     { typeId: 29, id: 'amulet_wanderer', weight: 0, equip: { category: 'misc', holdsBodyNeeds: true } },
+    // A soldier's food and unopened mead form it in his bag.
+    {
+      typeId: 30,
+      id: 'provisions',
+      weight: 1,
+      equip: {
+        category: 'misc',
+        wears: true,
+        uses: 2,
+        restorePct: { hunger: 40, fatigue: 40 },
+        needDrainRelief: { pct: 50, ticks: 2160 },
+        stopsToDrink: true,
+        soldierOnly: true,
+        formedFrom: ['food_simple', 'mead'],
+      },
+    },
   ],
   jobs: [
     { typeId: 0, id: 'idle', baseJob: 6 },

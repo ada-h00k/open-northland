@@ -108,11 +108,13 @@ export function obtainBlock(
   const sources = recipesOf(context.base, good.typeId);
   const fills = producersOf(context.base, good.typeId);
   const workers = sources.length > 0 ? [] : (context.base.gatheredBy.get(good.typeId) ?? []);
-  if (sources.length === 0 && fills.length === 0 && workers.length === 0) return null;
+  const parts = formedFrom(context, good);
+  if (sources.length === 0 && fills.length === 0 && workers.length === 0 && parts.length === 0) return null;
   return {
     node: section(
       title,
       sources.length === 0 ? null : recipeTable(context, sources),
+      parts.length === 0 ? null : paragraph(text.formed, ' ', links(parts.map((p) => goodLink(context, p)))),
       fills.length === 0 ? null : paragraph(text.fills, ' ', links(fills.map(buildingLink))),
       workers.length === 0
         ? null
@@ -123,6 +125,16 @@ export function obtainBlock(
           ),
     ),
   };
+}
+
+/** The goods a carried good forms from in a soldier's bag (`formedFrom`), a meal shown as its dish. */
+function formedFrom(context: KnowledgeContext, good: KnowledgeGood): readonly KnowledgeGood[] {
+  const { base } = context;
+  return (good.equip?.formedFrom ?? []).flatMap((id) => {
+    const type = base.content.goods.find((row) => row.id === id)?.typeId;
+    const part = type === undefined ? undefined : base.goodByType.get(type);
+    return part === undefined ? [] : [part];
+  });
 }
 
 /** The barracks whose coin drill `good` pays for: every barracks when it is the drill coin. */

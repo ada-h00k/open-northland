@@ -12,6 +12,7 @@ import {
 import { fx } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { SystemContext } from '../../../../context.js';
+import { formCarriedGoods } from '../../../../equipment/index.js';
 
 /** An equip errand lifts one unit into one slot, the amount its fetch claims at the source. */
 export const EQUIP_FETCH_UNITS = 1;
@@ -36,10 +37,11 @@ function advanceOrder(world: World, settler: Entity, stage: 'stow' | 'return'): 
 
 /**
  * Resolve one completed `equip`: move one unit of `goodType` out of `from`'s accessible inventory straight
- * into the settler's equipment slot. A still-fresh swapped-out good lands on the back for the errand's stow
- * step, a part-used one is destroyed by the take-off rule. A source gone or emptied since the planner chose
- * it wears nothing and the errand re-searches. The settler reached here empty-handed, so {@link addCarry}
- * cannot throw on a foreign load. Its pickup claim on the store ends here either way.
+ * into the settler's equipment slot, where carried goods that form another do so at once. A still-fresh
+ * swapped-out good lands on the back for the errand's stow step, a part-used one is destroyed by the
+ * take-off rule. A source gone or emptied since the planner chose it wears nothing and the errand
+ * re-searches. The settler reached here empty-handed, so {@link addCarry} cannot throw on a foreign load.
+ * Its pickup claim on the store ends here either way.
  */
 export function equipFromStore(
   world: World,
@@ -66,6 +68,7 @@ export function equipFromStore(
   const previous = wornSlot(world, settler, group, slot);
   if (group === 'weapon') wieldWeaponGood(world, ctx, settler, goodType);
   else writeEquipSlot(world, settler, group, slot, { goodType, degreeOfUse: fx.fromInt(0) });
+  if (group === 'misc') formCarriedGoods(world, ctx, settler);
   const stows = previous !== null && !isUsed(previous);
   if (stows) addCarry(world, settler, previous.goodType, 1);
   else if (previous !== null) recordGearDiscarded(world, ownerOf(world, settler), previous.goodType);

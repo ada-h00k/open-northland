@@ -1086,6 +1086,8 @@ export const enGame = {
       frost: 'Chills and freezes on hit',
       uses: '{count} sips',
       lasting: 'Never wears out',
+      portions: '{count} portions',
+      soldierOnly: "In a soldier's bag: {effect}",
     },
     buildingPanel: {
       prevTooltip: 'Previous building of this type',
@@ -1598,6 +1600,10 @@ export const enGame = {
         },
         giveWoodenTools: { label: 'Wooden tools', tip: 'Anyone working in a profession gets wooden tools.' },
         giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
+        giveProvisions: {
+          label: 'Provisions',
+          tip: 'Every soldier without provisions fetches some from the store. When none are left he takes food and mead, which become provisions in his bag.',
+        },
         giveFoodPotions: {
           label: 'Nourishing potions',
           tip: 'Every man without a nourishing potion fetches one from the store. The large bottle first, the small one when no large one is left.',

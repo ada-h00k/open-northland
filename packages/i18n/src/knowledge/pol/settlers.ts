@@ -172,6 +172,9 @@ export const SETTLERS: ArticleGroup = {
         {
           p: 'Samotny osadnik wybiera rozmówcę tak, żeby osada straciła jak najmniej pracy: najchętniej kogoś blisko, kto stoi bezczynnie albo sam potrzebuje rozmowy. Im niższe Towarzystwo, tym dalej pójdzie i tym chętniej oderwie od pracy kogoś, komu rozmowa nie jest potrzebna. Wcześniej, gdy Towarzystwo spadnie poniżej {{need.passingChatPct}}%, zagaduje między zadaniami sąsiada, który stoi bezczynnie albo sam chce pogadać: to jedna krótka wymiana, najwyżej parę kroków od pracy.',
         },
+        {
+          p: 'Żołnierz z żywnością albo Prowiantem w ekwipunku zjada je na miejscu, zanim pójdzie gdziekolwiek na posiłek: [[article:draughts|Napoje i amulety]].',
+        },
       ],
       see: [
         'article:food',
@@ -223,6 +226,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           p: 'Spiżarnie innych rodzin i zapasy innych graczy są zamknięte, krzew jest niczyj. [[article:roads|Drogowskazy]] rozszerzają te zasięgi. Zapasu poniżej [[article:hauling|minimum magazynu]] nikt nie zje ani nie zaniesie do domu.',
+        },
+        {
+          p: 'Żołnierz może też nosić żywność w ekwipunku i zjeść ją na miejscu: [[article:draughts|Napoje i amulety]].',
         },
         {
           h: 'Dostawa do spiżarni',
@@ -465,6 +471,7 @@ export const SETTLERS: ArticleGroup = {
                 'pracujący z Drewnianym Narzędziem, gdy Żelazne narzędzia są włączone',
               ],
               ['[[good:mead|Miód pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              ['[[good:provisions|Prowiant]]', 'wyłączony', 'Żołnierze'],
               [
                 'Odżywcze mikstury, Mikstury wytrzymałości, Lecznicze mikstury',
                 'wyłączone',
@@ -537,6 +544,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]].',
             'Zapasu poniżej [[article:hauling|minimum magazynu]] Asystent nie rozdaje.',
+            'Przy włączonym Prowiancie żołnierz bez niego bierze [[good:provisions|Prowiant]] z magazynu. Gdy żaden magazyn go nie ma, bierze żywność i Miód Pitny, które w jego ekwipunku stają się Prowiantem. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani Prowiantu, ani Miodu Pitnego.',
             'Wypełnia puste miejsca, a Żelazne narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
           ],
@@ -602,6 +610,17 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: 'Jedzenie żołnierza',
+        },
+        {
+          list: [
+            'Żołnierz może nosić żywność w ekwipunku, po jednej sztuce na miejsce. Bierze ją z magazynu tak jak Miód Pitny: wydaj rozkaz w jego panelu albo włącz Prowiant w oknie [[article:assistant|Asystent]]. Gdy Energia spadnie do {{need.drivePct}}%, zatrzymuje się i zjada ją na miejscu: +{{draught.foodPct}}% Energii, tyle co [[article:food|posiłek poza domem]].',
+            'Sztuka żywności i nienapoczęty Miód Pitny w ekwipunku żołnierza od razu stają się [[good:provisions|Prowiantem]], który zajmuje jedno miejsce.',
+            'Prowiant ma {{draught.provisionsUses}} porcje. Porcja daje +{{draught.provisionsEnergyPct}}% Energii i +{{draught.provisionsStaminaPct}}% Wytrzymałości i spowalnia ich spadek jak łyk Miodu Pitnego. Żołnierz zjada ją wtedy, gdy wypiłby Miód Pitny, albo gdy Energia lub Wytrzymałość spadnie do {{need.drivePct}}%. Prowiant idzie przed Miodem Pitnym.',
+            'Żywność i Prowiant noszą tylko żołnierze. Żołnierz, który zmienia zawód, odkłada nienapoczęte sztuki na ziemię, a napoczęty Prowiant przepada.',
+          ],
+        },
+        {
           h: 'Amulety',
         },
         {
@@ -663,6 +682,7 @@ export const SETTLERS: ArticleGroup = {
             head: ['Kto', 'Co nosi'],
             rows: [
               ['Dorosły mężczyzna', '{{amulet.slots}} miejsca na napoje i amulety, w każdym zawodzie.'],
+              ['Żołnierz', 'W tych miejscach także żywność i [[good:provisions|Prowiant]].'],
               ['Kobieta, dziecko', 'Nic.'],
             ],
             foot: 'Co nosi bohater: [[article:heroes|Bohaterowie]].',

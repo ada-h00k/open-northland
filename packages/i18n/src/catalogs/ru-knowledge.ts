@@ -160,6 +160,7 @@ export const ruKnowledge = {
       obtain: 'Как получить',
       fills: 'Делается в:',
       gatheredBy: 'Добывает:',
+      formed: 'Получается в сумке солдата из одной единицы каждого, если медовуха не начата:',
       uses: 'Для чего нужно',
       ingredient: 'Сырьё для:',
       material: 'Материал для:',
@@ -181,6 +182,7 @@ export const ruKnowledge = {
       health: '+{pct}% здоровья',
       drainRelief: 'Энергия и Стамина убывают на {pct}% медленнее в течение {time}',
       holdsNeeds: 'Энергия и Стамина не убывают',
+      soldierOnly: 'Носит только солдат',
       dealt: 'Урон ×{factor}',
       taken: 'Получаемый урон ×{factor}',
       critical: 'Шанс {chance}% на удар ×{factor}',
@@ -189,6 +191,7 @@ export const ruKnowledge = {
       usesBoots: 'Очков: {count}',
       usesTool: 'Использований: {count}',
       usesSip: { one: '{count} глоток', few: '{count} глотка', many: '{count} глотков' },
+      usesPortion: { one: '{count} порция', few: '{count} порции', many: '{count} порций' },
     },
     building: {
       aura: {

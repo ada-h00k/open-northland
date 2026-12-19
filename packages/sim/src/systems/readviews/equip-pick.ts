@@ -20,7 +20,7 @@ import { LendableTally, storageLendable } from '../settlers/targets/stores/stora
 import { equipErrandConfinement, navigationLimitFor } from '../signposts/index.js';
 import { goodsSearchCatchAt } from '../signposts/reach.js';
 import { accessibleStockAmounts, mayFetchGoodFrom } from '../stores/index.js';
-import { isFighterJob, isHeroJob } from './jobs.js';
+import { isFighterJob, isHeroJob, isSoldierJob } from './jobs.js';
 import { isHero } from './people/roles.js';
 import { heldJobOf } from './people/stage.js';
 
@@ -87,6 +87,13 @@ export function canEquipCategory(content: ContentSet, jobType: number | null, gr
   return fighterMayWear(isFighterJob(content, jobType), group);
 }
 
+/** Whether a man of the trade may carry a good of class `equip`: a category his trade may wear, and a good
+ *  kept to soldiers (carried food, provisions) only as a soldier. */
+export function tradeMayCarry(content: ContentSet, jobType: number | null, equip: EquipClass): boolean {
+  if (equip.soldierOnly === true && !isSoldierJob(content, jobType)) return false;
+  return canEquipCategory(content, jobType, equip.category);
+}
+
 /** {@link canEquipCategory} for a fighter or a civilian. */
 export function fighterMayWear(fighter: boolean, group: EquipCategory): boolean {
   return fighter ? group !== 'tool' : group !== 'weapon' && group !== 'armor';
@@ -95,7 +102,8 @@ export function fighterMayWear(fighter: boolean, group: EquipCategory): boolean 
 /**
  * Every good wearable in a `group` slot that `entity` could fetch right now, in content `goods` order,
  * with the reachable unit count. A good with no reachable unit is omitted. Original behavior: fighters
- * may wear no tool, civilians no arms, and boots and misc are common to both.
+ * may wear no tool, civilians no arms, and boots and misc are common to both. Our rule: carried food and
+ * provisions are a soldier's alone.
  */
 export function equipPickList(
   world: World,
@@ -153,8 +161,11 @@ export function equipPicksForSelection(
   entities: readonly Entity[],
 ): EquipSelectionPick[] {
   const groupOf = new Map<number, EquipCategory>(); // insertion = content order, the menu's row order
+  const classOf = new Map<number, EquipClass>();
   for (const good of content.goods) {
-    if (good.equip !== undefined) groupOf.set(good.typeId, good.equip.category);
+    if (good.equip === undefined) continue;
+    groupOf.set(good.typeId, good.equip.category);
+    classOf.set(good.typeId, good.equip);
   }
   if (groupOf.size === 0 || entities.length === 0) return [];
   const sources = equipSources(world, terrain === undefined ? { content } : { content, terrain }, groupOf);
@@ -182,8 +193,9 @@ export function equipPicksForSelection(
       if (!onSide(source.store)) continue;
       if (gate !== null && source.node !== null && !gate.allowsNode(source.node)) continue;
       for (const { goodType, amount } of source.goods) {
-        const group = groupOf.get(goodType);
-        if (group === undefined || !canEquipCategory(content, jobType, group)) continue;
+        const equip = classOf.get(goodType);
+        if (equip === undefined || !tradeMayCarry(content, jobType, equip)) continue;
+        const group = equip.category;
         if (hero && !heroMayCarry(content, goodType)) continue;
         let row = rows.get(goodType);
         if (row === undefined) {

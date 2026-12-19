@@ -129,7 +129,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Towar', 'Ile sztuk'],
             rows: [
               [
-                'Każda broń, zbroja, [[good:shoes|Buty]], [[good:mead|Miód Pitny]], każda mikstura i amulet',
+                'Każda broń, zbroja, [[good:shoes|Buty]], [[good:mead|Miód Pitny]], [[good:provisions|Prowiant]], każda mikstura i amulet',
                 '{{barracks.gearStock}}',
               ],
               ['Żywność', '{{barracks.foodStock}}'],
@@ -342,7 +342,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Przełącznik "Jedzenie i sen"',
         },
         {
-          p: 'Przy "Zabronione" żołnierz sam nie idzie jeść, spać ani się modlić. Nie je nawet tego, co niesie, ani z zapasu wieży, a głód nie przerywa mu długiego rozkazu. Na miód pitny zatrzymuje się tylko wtedy, gdy w pobliżu nie ma wroga. Miód pitny tylko spowalnia głód, więc bez mikstur w końcu zacznie głodować. Pomoże rozkaz Jedz albo powrót na "Dozwolone".',
+          p: 'Przy "Zabronione" żołnierz sam nie idzie jeść, spać ani się modlić. Nie je nawet tego, co niesie, ani z zapasu wieży, a głód nie przerywa mu długiego rozkazu. Na miód pitny zatrzymuje się tylko wtedy, gdy w pobliżu nie ma wroga. Tak samo z żywnością i prowiantem w ekwipunku. Miód pitny tylko spowalnia głód, więc bez mikstur albo jedzenia w ekwipunku w końcu zacznie głodować. Pomoże rozkaz Jedz albo powrót na "Dozwolone".',
         },
         {
           p: 'Mikstury, amulety i rozkazy Jedz, Śpij, Módl się działają przy obu ustawieniach. W menu rozkazów te ustawienia nazywają się "Zezwól na przerwy" i "Bez przerw na potrzeby".',

@@ -44,6 +44,9 @@ const FUR_BOOTS = 10;
 const TOOL_WOODEN = 11;
 const TOOL_IRON = 12;
 const MEAD = 13;
+/** The fixture's plain food, which a soldier carries, and the provisions it forms with unopened mead. */
+const FOOD = 3;
+const PROVISIONS = 30;
 /** The fixture's small healing potion, and a big one of the same effect this suite appends. */
 const HEAL_SMALL = 16;
 const FOOD_POTION = 14;
@@ -666,5 +669,40 @@ describe('assistant auto-equip - dispatch and reservation', () => {
       expect(sim.world.has(e, EquipOrder), who).toBe(false);
       expect(sim.world.tryGet(e, Equipment)?.boots ?? null, who).toBeNull();
     }
+  });
+
+  it('hands a soldier ready provisions while stock lasts, else food and mead that form them, and no mead on top', () => {
+    /** What a soldier and a worker carry after the errands, with provisions and mead granted. */
+    const carriedWith = (stock: ReadonlyArray<readonly [number, number]>) => {
+      const sim = freshSim();
+      const soldier = ownedSettler(sim, 2, 2);
+      enlist(sim, soldier);
+      const worker = ownedSettler(sim, 2, 4);
+      stock.forEach(([goodType, amount], i) => {
+        pileAt(sim, 12, 1 + i, goodType, amount);
+      });
+      grant(sim, PROVISIONS);
+      grant(sim, MEAD);
+      sim.run(3 * ERRAND_TICKS);
+      const carried = (e: Entity): number[] =>
+        (sim.world.tryGet(e, Equipment)?.misc ?? []).flatMap((slot) =>
+          slot === null ? [] : [slot.goodType],
+        );
+      return { soldier: carried(soldier), worker: carried(worker) };
+    };
+
+    const ready = carriedWith([
+      [PROVISIONS, 1],
+      [MEAD, 2],
+    ]);
+    expect(ready.soldier).toEqual([PROVISIONS]);
+    expect(ready.worker).toEqual([MEAD]); // provisions are a soldier's alone
+
+    const formed = carriedWith([
+      [FOOD, 3],
+      [MEAD, 3],
+    ]);
+    expect(formed.soldier).toEqual([PROVISIONS]);
+    expect(formed.worker).toEqual([MEAD]);
   });
 });

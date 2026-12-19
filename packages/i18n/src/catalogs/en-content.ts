@@ -874,6 +874,11 @@ export const enContent = {
       summary:
         'Four settlers walk east and are half through their Energy a few steps out. A civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink their mead with the eating animation and walk on, their Energy and Stamina dropping slower. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead corked and marches on.',
     },
+    'soldier-provisions': {
+      title: "A soldier's food",
+      summary:
+        "With the Assistant's Provisions switch on and no provisions in store, three soldiers past half their Energy fetch food and mead from the headquarters. The two become provisions in each bag, and each soldier eats one portion. A fourth soldier walks east with food in his bag and eats it on the road when his Energy runs low.",
+    },
     'scout-claim': {
       title: 'A scout claims an animal',
       summary:

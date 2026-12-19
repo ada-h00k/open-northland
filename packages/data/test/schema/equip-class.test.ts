@@ -27,22 +27,31 @@ describe('EquipClass', () => {
     expect(() => EquipClass.parse({ category: 'misc', restorePct: { healthMax: 50 } })).toThrow(/wear down/);
   });
 
-  it('stops a bearer to drink exactly for a draught that slows hunger and fatigue, which does not heal', () => {
+  it('stops a bearer for a draught that slows hunger and fatigue, or for one that only restores them', () => {
     const bottle = { category: 'misc', wears: true, uses: 2 } as const;
     const needDrainRelief = { pct: 50, ticks: 2160 };
     const mead = EquipClass.parse({ ...bottle, stopsToDrink: true, needDrainRelief });
     expect(mead.needDrainRelief).toEqual(needDrainRelief);
     const restoring = { ...bottle, stopsToDrink: true, needDrainRelief, restorePct: { hunger: 20 } };
     expect(EquipClass.parse(restoring).restorePct).toEqual({ hunger: 20 });
+    const food = EquipClass.parse({ ...bottle, stopsToDrink: true, restorePct: { hunger: 40 } });
+    expect(food.needDrainRelief).toBeUndefined();
     expect(() => EquipClass.parse({ ...bottle, needDrainRelief })).toThrow(/stops its bearer/);
-    expect(() => EquipClass.parse({ ...bottle, stopsToDrink: true, restorePct: { hunger: 50 } })).toThrow(
-      /stops its bearer/,
-    );
+    expect(() => EquipClass.parse({ ...bottle, stopsToDrink: true })).toThrow(/slows or restores/);
+    expect(() =>
+      EquipClass.parse({ category: 'misc', stopsToDrink: true, restorePct: { hunger: 40 } }),
+    ).toThrow(/wear down/);
     expect(() =>
       EquipClass.parse({ ...bottle, stopsToDrink: true, needDrainRelief, restorePct: { healthMax: 30 } }),
     ).toThrow(/does not heal/);
     expect(() =>
       EquipClass.parse({ ...bottle, stopsToDrink: true, needDrainRelief: { pct: 0, ticks: 10 } }),
     ).toThrow();
+  });
+
+  it('keeps the soldier-only and formed-from marks to misc goods', () => {
+    const ration = { wears: true, uses: 2, soldierOnly: true, formedFrom: ['food_simple', 'mead'] } as const;
+    expect(EquipClass.parse({ category: 'misc', ...ration }).formedFrom).toEqual(['food_simple', 'mead']);
+    expect(() => EquipClass.parse({ category: 'boots', ...ration })).toThrow(/only a misc good/);
   });
 });

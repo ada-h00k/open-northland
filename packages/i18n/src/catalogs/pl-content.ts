@@ -872,6 +872,11 @@ export const plContent = {
       summary:
         'Czterech osadników idzie na wschód i po kilku krokach ma już tylko połowę Energii. Cywil, żołnierz i żołnierz z zakazaną regeneracją zatrzymują się na drodze, piją miód pitny z animacją jedzenia i idą dalej, a ich Energia i Wytrzymałość spadają wolniej. Drugi żołnierz z zakazaną regeneracją mija wrogiego żołnierza, nie otwiera miodu i maszeruje dalej.',
     },
+    'soldier-provisions': {
+      title: 'Jedzenie żołnierza',
+      summary:
+        'Przy włączonym Prowiancie w Asystencie i bez prowiantu w magazynie trzech żołnierzy, którym została mniej niż połowa Energii, bierze z siedziby żywność i miód pitny. W ekwipunku każdego stają się one prowiantem i każdy zjada jedną porcję. Czwarty żołnierz idzie na wschód z żywnością w ekwipunku i zjada ją w drodze, gdy Energii zaczyna brakować.',
+    },
     'scout-claim': {
       title: 'Zwiadowca zajmuje zwierzę',
       summary:

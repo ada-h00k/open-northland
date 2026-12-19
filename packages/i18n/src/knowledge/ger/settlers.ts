@@ -182,6 +182,9 @@ export const SETTLERS: ArticleGroup = {
         {
           p: 'Ein einsamer Siedler wählt den Gesprächspartner, der die Siedlung am wenigsten Arbeit kostet: am liebsten jemanden in der Nähe, der untätig steht oder selbst ein Gespräch braucht. Je niedriger seine Soziale Motivation, desto weiter geht er und desto eher holt er jemanden von der Arbeit, der kein Gespräch braucht. Schon vorher, sobald die Soziale Motivation unter {{need.passingChatPct}}% fällt, spricht er zwischen zwei Aufgaben einen Nachbarn an, der untätig steht oder selbst reden möchte: ein kurzer Wortwechsel, höchstens ein paar Schritte von der Arbeit entfernt.',
         },
+        {
+          p: 'Ein Soldat mit Nahrung oder Proviant im Gepäck isst sie an Ort und Stelle, bevor er irgendwohin zum Essen geht: [[article:draughts|Getränke und Amulette]].',
+        },
       ],
       see: [
         'article:food',
@@ -233,6 +236,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           p: 'Speisekammern anderer Familien und Vorräte anderer Spieler sind tabu, Sträucher gehören niemandem. [[article:roads|Wegweiser]] erweitern diese Reichweiten. Was unter dem [[article:hauling|Lagerminimum]] liegt, isst niemand und trägt niemand nach Hause.',
+        },
+        {
+          p: 'Ein Soldat kann Nahrung auch im Gepäck tragen und an Ort und Stelle essen: [[article:draughts|Getränke und Amulette]].',
         },
         {
           h: 'Lieferung in die Speisekammer',
@@ -471,6 +477,7 @@ export const SETTLERS: ArticleGroup = {
                 'Berufstätige mit Holzwerkzeug, solange Eisenwerkzeug an ist',
               ],
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
+              ['[[good:provisions|Proviant]]', 'aus', 'Soldaten'],
               ['Nahrungstränke, Wachtränke, Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               [
                 'Nahrungsamulett, Wachbleibamulett, Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
@@ -542,6 +549,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Der Assistent rüstet Frauen, Kinder und [[article:heroes|Helden]] nicht aus. Der Turmbesatzung gibt er nur [[good:mead|Met]].',
             'Vorrat unter dem [[article:hauling|Lagerminimum]] verteilt der Assistent nicht.',
+            'Ist Proviant eingeschaltet, holt sich ein Soldat ohne Proviant [[good:provisions|Proviant]] aus einem Lager. Hat kein Lager welchen, nimmt er Nahrung und Met, die in seinem Gepäck zu Proviant werden. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Proviant noch Met.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
             'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
           ],
@@ -605,6 +613,17 @@ export const SETTLERS: ArticleGroup = {
             num: [1],
             foot: 'Nahrungs- und Wachtränke braut niemand mehr: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut. Heiltränke: [[article:health|Gesundheit und Heilung]].',
           },
+        },
+        {
+          h: 'Essen des Soldaten',
+        },
+        {
+          list: [
+            'Ein Soldat kann Nahrung im Gepäck tragen, ein Stück pro Platz. Er holt sie wie Met aus einem Lager: Gib den Befehl in seinem Fenster oder schalte Proviant im Fenster [[article:assistant|Assistent]] ein. Sinkt seine Energie auf {{need.drivePct}}%, hält er an und isst sie an Ort und Stelle: +{{draught.foodPct}}% Energie, so viel wie eine [[article:food|Mahlzeit außer Haus]].',
+            'Ein Stück Nahrung und ein unangebrochener Met im Gepäck eines Soldaten werden sofort zu [[good:provisions|Proviant]], der einen Platz belegt.',
+            'Proviant hat {{draught.provisionsUses}} Portionen. Eine Portion gibt +{{draught.provisionsEnergyPct}}% Energie und +{{draught.provisionsStaminaPct}}% Kondition und bremst ihr Sinken wie ein Schluck Met. Ein Soldat isst sie, wenn er Met trinken würde, oder wenn Energie oder Kondition auf {{need.drivePct}}% sinkt. Proviant kommt vor Met.',
+            'Nahrung und Proviant tragen nur Soldaten. Ein Soldat, der den Beruf wechselt, legt unangebrochene Stücke auf den Boden, angebrochener Proviant geht verloren.',
+          ],
         },
         {
           h: 'Amulette',
@@ -672,6 +691,7 @@ export const SETTLERS: ArticleGroup = {
             head: ['Wer', 'Was er trägt'],
             rows: [
               ['Erwachsener Mann', '{{amulet.slots}} Plätze für Getränke und Amulette, in jedem Beruf.'],
+              ['Soldat', 'Auf diesen Plätzen auch Nahrung und [[good:provisions|Proviant]].'],
               ['Frau, Kind', 'Nichts.'],
             ],
             foot: 'Was ein Held trägt: [[article:heroes|Helden]].',

@@ -186,9 +186,10 @@ function eatCarried(
 }
 
 /**
- * Run the needs ladder for one idle settler: carried draughts, then eat, sleep and pray. Returns true when
- * a rung acted and the settler is spoken for this tick, false when every need is below its threshold or
- * unsatisfiable, in which case the caller falls through to work with the unsatisfied bar clamped at ONE.
+ * Run the needs ladder for one idle settler: carried draughts, carried food among them, then eat, sleep
+ * and pray. Returns true when a rung acted and the settler is spoken for this tick, false when every need
+ * is below its threshold or unsatisfiable, in which case the caller falls through to work with the
+ * unsatisfied bar clamped at ONE.
  *
  * A settler on alert answers a need in place, as {@link answerNeedInPlace} does, except that it walks to
  * food once its hunger turns critical: hunger alone costs hitpoints, so a standoff that never comes to
@@ -383,12 +384,22 @@ function seekMeal(
 /**
  * The meals a `MealBreak` took the settler off its orders for: the hunger rung alone, so a nap or a
  * prayer waits for the orders like any other pressing need, run until the bar is sated so one detour
- * lasts. False once it is, or when nothing in reach feeds the settler.
+ * lasts; a carried draught it stops for goes first. False once it is sated, or when nothing in reach
+ * feeds the settler.
  */
-export function planMealBreak(world: World, ctx: SystemContext, e: Entity, meal: MealSearch): boolean {
+export function planMealBreak(
+  world: World,
+  ctx: SystemContext,
+  front: BattleFront,
+  e: Entity,
+  meal: MealSearch,
+): boolean {
   if (!carriesNeeds(world, ctx.content, e)) return false;
   const hunger = needLevel(needsAfterDraughts(world, ctx, e), 'hunger', ctx.tick);
-  return hunger > NEED_SATED_THRESHOLD && seekMeal(world, ctx, e, meal, hunger, orderedNeed(world, e));
+  if (hunger <= NEED_SATED_THRESHOLD) return false;
+  // Carried food comes before the walk, as on the needs ladder.
+  if (stopToDrink(world, ctx, front, e, 'due')) return true;
+  return seekMeal(world, ctx, e, meal, hunger, orderedNeed(world, e));
 }
 
 /**

@@ -1162,6 +1162,8 @@ export const deGame = {
       frost: 'Kühlt und friert bei Treffer ein',
       uses: 'Schlucke: {count}',
       lasting: 'Nutzt sich nie ab',
+      portions: 'Portionen: {count}',
+      soldierOnly: 'Im Gepäck eines Soldaten: {effect}',
     },
     buildingPanel: {
       prevTooltip: 'Vorheriges Gebäude dieses Typs',
@@ -1721,6 +1723,10 @@ export const deGame = {
         giveMead: {
           label: 'Met',
           tip: 'Jeder erwachsene Mann ohne Met holt sich welchen aus dem Lager.',
+        },
+        giveProvisions: {
+          label: 'Proviant',
+          tip: 'Jeder Soldat ohne Proviant holt sich welchen aus dem Lager. Ist keiner da, nimmt er Nahrung und Met, die in seinem Gepäck zu Proviant werden.',
         },
         giveFoodPotions: {
           label: 'Nahrungstränke',

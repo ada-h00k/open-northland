@@ -289,7 +289,7 @@ function planBreak(
       limit,
       onAlert: alert,
     };
-    if (planMealBreak(world, ctx, e, meal)) leaveForNeed(world, e);
+    if (planMealBreak(world, ctx, pass.front, e, meal)) leaveForNeed(world, e);
     else endMealBreak(world, ctx, e);
     return true;
   }

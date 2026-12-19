@@ -155,6 +155,9 @@ export const SETTLERS: ArticleGroup = {
         {
           p: '孤单的居民会挑让村子少耽误工作的人聊天：最好是附近闲着的人，或同样想聊天的人。社交越低，他走得越远，也越会把不需要聊天的人从工作中叫走。在那之前，社交一旦低于{{need.passingChatPct}}%，他会在两件活之间和身边闲着或同样想聊天的人聊上一小段，最多走开几步。',
         },
+        {
+          p: '行囊里有食物或干粮的士兵会先就地吃掉，然后才会走去别处用餐：[[article:draughts|饮品与护符]]。',
+        },
       ],
       see: [
         'article:food',
@@ -206,6 +209,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           p: '别家的存粮和其他玩家的储备都吃不到，灌木不归任何人。[[article:roads|路标]]能扩大这些范围。低于[[article:hauling|最低库存]]的物资，没人会吃，也没人会拿回家。',
+        },
+        {
+          p: '士兵还可以把食物带在行囊里，就地食用：[[article:draughts|饮品与护符]]。',
         },
         {
           h: '往家里运粮',
@@ -427,6 +433,7 @@ export const SETTLERS: ArticleGroup = {
               ['铁质工具、木质工具', '关', '除士兵、[[job:scout|侦察兵]]和平民外的所有在职者'],
               ['铁质工具：替换木质工具', '开', '拿着木质工具的在职者，前提是铁质工具开关已开'],
               ['[[good:mead|蜂蜜酒]]', '关', '平民、工人、士兵'],
+              ['[[good:provisions|干粮]]', '关', '士兵'],
               ['营养药水、耐力药水、治疗药水', '关', '平民、工人、士兵'],
               ['护符：营养、耐力、旅者、力量、防御、精准、疾风', '关', '平民、工人、士兵'],
               ['学校毕业生自动分配到工坊', '关', '[[building:school|学校]]毕业生'],
@@ -484,6 +491,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             '助手不给妇女、儿童和[[article:heroes|英雄]]发东西。箭塔驻军只发[[good:mead|蜂蜜酒]]。',
             '低于[[article:hauling|最低库存]]的物资助手不会发放。',
+            '打开“干粮”后，没有干粮的士兵会从仓库领取[[good:provisions|干粮]]。仓库都没有时，他会领取食物和蜂蜜酒，两者在他的行囊里合成干粮。带着干粮或旅者护符的士兵既不会再领干粮，也不会再领蜂蜜酒。',
             '它会补空位，铁质工具先于木质工具。开了“替换木质工具”后，它还会让拿着木质工具的在职者去换铁质工具：[[article:tools|工具]]。其他东西它不会换成更好的。',
             '每个居民有{{amulet.slots}}个饮品和护符栏位：[[article:draughts|饮品与护符]]。',
           ],
@@ -549,6 +557,17 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: '士兵的口粮',
+        },
+        {
+          list: [
+            '士兵可以在行囊里携带食物，每个栏位一份。他像取蜂蜜酒一样从仓库领取：在他的面板里下令，或在[[article:assistant|助手]]窗口中打开“干粮”。体力降到{{need.drivePct}}%时，他会停下来就地吃掉：体力+{{draught.foodPct}}%，与[[article:food|在外用餐]]相同。',
+            '士兵行囊里的一份食物和一瓶未开封的蜂蜜酒会立刻合成[[good:provisions|干粮]]，只占一个栏位。',
+            '干粮有{{draught.provisionsUses}}份。每份体力+{{draught.provisionsEnergyPct}}%、耐力+{{draught.provisionsStaminaPct}}%，并像一口蜂蜜酒那样减缓两者的下降。士兵会在该喝蜂蜜酒的时候吃一份，或在体力或耐力降到{{need.drivePct}}%时吃一份。干粮先于蜂蜜酒。',
+            '只有士兵携带食物和干粮。士兵转行时会把未动过的放在地上，吃过的干粮则会丢失。',
+          ],
+        },
+        {
           h: '护符',
         },
         {
@@ -598,6 +617,7 @@ export const SETTLERS: ArticleGroup = {
             head: ['对象', '可携带'],
             rows: [
               ['成年男性', '饮品和护符共{{amulet.slots}}个栏位，任何职业都一样。'],
+              ['士兵', '这些栏位还可以放食物和[[good:provisions|干粮]]。'],
               ['妇女、儿童', '无。'],
             ],
             foot: '英雄能带什么：[[article:heroes|英雄]]。',

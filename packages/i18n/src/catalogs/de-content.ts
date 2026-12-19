@@ -879,6 +879,11 @@ export const deContent = {
       summary:
         'Vier Siedler gehen nach Osten und haben nach ein paar Schritten nur noch die halbe Energie. Ein Zivilist, ein Soldat und ein Soldat, dem Regeneration verboten ist, halten auf dem Weg an, trinken ihren Met wie beim Essen und gehen weiter, Energie und Kondition sinken nun langsamer. Ein zweiter Soldat mit verbotener Regeneration geht an einem feindlichen Soldaten vorbei, lässt seinen Met zu und marschiert weiter.',
     },
+    'soldier-provisions': {
+      title: 'Essen des Soldaten',
+      summary:
+        'Mit eingeschaltetem Proviant im Assistenten und ohne Proviant im Lager holen drei Soldaten, die mehr als die halbe Energie verbraucht haben, Nahrung und Met aus dem Hauptquartier. Im Gepäck wird beides zu Proviant, und jeder Soldat isst eine Portion. Ein vierter Soldat geht mit Nahrung im Gepäck nach Osten und isst sie unterwegs, wenn seine Energie knapp wird.',
+    },
     'scout-claim': {
       title: 'Ein Kundschafter fängt ein Tier',
       summary:

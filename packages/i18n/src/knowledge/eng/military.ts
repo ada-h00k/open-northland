@@ -129,7 +129,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Good', 'How many'],
             rows: [
               [
-                'Every weapon and armour, [[good:shoes|Shoes]], [[good:mead|Mead]], every potion and amulet',
+                'Every weapon and armour, [[good:shoes|Shoes]], [[good:mead|Mead]], [[good:provisions|Provisions]], every potion and amulet',
                 '{{barracks.gearStock}}',
               ],
               ['Food', '{{barracks.foodStock}}'],
@@ -342,7 +342,7 @@ export const MILITARY: ArticleGroup = {
           h: 'The "Eating and sleeping" switch',
         },
         {
-          p: 'On "Prohibited" a soldier doesn\'t go to eat, sleep or pray on his own. He doesn\'t even eat what he carries or from the tower\'s stock, and hunger doesn\'t break off a long order. He stops to drink Mead only when no enemy is near. Mead only slows his hunger, so without potions he will starve in the end. An Eat order or switching back to "Allowed" helps.',
+          p: 'On "Prohibited" a soldier doesn\'t go to eat, sleep or pray on his own. He doesn\'t even eat what he carries or from the tower\'s stock, and hunger doesn\'t break off a long order. He stops to drink Mead only when no enemy is near. The same goes for the Food and Provisions in his bag. Mead only slows his hunger, so without potions or food in his bag he will starve in the end. An Eat order or switching back to "Allowed" helps.',
         },
         {
           p: 'Potions, amulets and the Eat, Sleep and Pray orders work with either setting. In the order menu the settings are called "Allow Regeneration" and "Prohibit Regeneration".',

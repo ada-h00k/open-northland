@@ -87,14 +87,22 @@ export const EquipClass = z
      *  10000 is the original's shoe condition), one work event (tools: a production cycle, a gathering
      *  stroke, a cast, a build swing or a watering), or one sip (consumables). */
     uses: z.number().int().positive().optional(),
-    /** What one use restores: a sip of a potion, or an amulet's top-up of its need. */
+    /** What one use restores: a sip of a potion, a portion of carried food, or an amulet's top-up of its
+     *  need. */
     restorePct: EquipRestorePct.optional(),
-    /** What one use starts: a spell of slower hunger and fatigue (mead). */
+    /** What one use starts: a spell of slower hunger and fatigue (mead, provisions). */
     needDrainRelief: EquipNeedDrainRelief.optional(),
-    /** The bearer stops and plays the eat clip for each sip (mead), where every other draught acts on the
-     *  spot; whatever the good restores lands with that sip. Owner's rule, departing from the original's
-     *  clipless sip. */
+    /** The bearer stops and plays the eat clip for each use, where every other draught acts on the spot;
+     *  whatever the good restores lands as the clip ends. One with a drain relief is taken for it (mead,
+     *  provisions), one without when a bar it restores is at the drive level (carried food). Our rule,
+     *  departing from the original's clipless sip. */
     stopsToDrink: z.boolean().optional(),
+    /** Only a soldier carries and uses it, and a man leaving the soldier's trade sets it down (carried food,
+     *  provisions). Our rule. */
+    soldierOnly: z.boolean().optional(),
+    /** The two carried goods, by id, that become one unit of this good the moment a bearer who may carry it
+     *  holds an unused unit of each (provisions, of food and mead). Our rule. */
+    formedFrom: z.tuple([z.string(), z.string()]).optional(),
     /** Percent of its damage a landed blow of the bearer deals (the strength amulet). */
     damageDealtPct: z.number().int().positive().optional(),
     /** Rolled per landed blow of the bearer, after `damageDealtPct` (the critical-hit amulet). */
@@ -130,14 +138,28 @@ export const EquipClass = z
   .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {
     message: 'a healing equip good must wear down',
   })
-  // The sim stops a bearer to drink for a drain relief alone: a healing sip lands with the blow it answers
-  // and a restore at the drive level acts on the spot, so neither kind waits for a clip, and a relief
-  // drunk on the spot would never start.
-  .refine((e) => (e.stopsToDrink === true) === (e.needDrainRelief !== undefined), {
-    message: 'a draught stops its bearer to drink exactly when it slows hunger and fatigue',
+  // The sim starts a drain relief only as a clip ends, so a relief on the spot would never start; and a
+  // good its bearer stops for must ease hunger or fatigue, since nothing else is waited on with a clip.
+  .refine((e) => e.needDrainRelief === undefined || e.stopsToDrink === true, {
+    message: 'a draught that slows hunger and fatigue stops its bearer to drink',
   })
-  .refine((e) => e.needDrainRelief === undefined || e.restorePct?.healthMax === undefined, {
-    message: 'a draught that slows hunger and fatigue does not heal',
+  .refine(
+    (e) =>
+      e.stopsToDrink !== true ||
+      e.needDrainRelief !== undefined ||
+      e.restorePct?.hunger !== undefined ||
+      e.restorePct?.fatigue !== undefined,
+    { message: 'a good its bearer stops for slows or restores hunger or fatigue' },
+  )
+  // A permanent good would be eaten or drunk forever on a stop.
+  .refine((e) => e.stopsToDrink !== true || e.wears, {
+    message: 'a good its bearer stops for must wear down',
+  })
+  .refine((e) => e.stopsToDrink !== true || e.restorePct?.healthMax === undefined, {
+    message: 'a good its bearer stops for does not heal',
+  })
+  .refine((e) => e.category === 'misc' || (e.soldierOnly === undefined && e.formedFrom === undefined), {
+    message: 'only a misc good is kept to soldiers or formed from carried goods',
   });
 export type EquipClass = z.infer<typeof EquipClass>;
 

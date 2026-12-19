@@ -1051,6 +1051,8 @@ export const chsGame = {
       frost: '命中时附加寒霜并冻结',
       uses: '{count} 口',
       lasting: '永不损耗',
+      portions: '{count} 份',
+      soldierOnly: '士兵携带时：{effect}',
     },
     buildingPanel: {
       prevTooltip: '同类的上一座建筑',
@@ -1555,6 +1557,10 @@ export const chsGame = {
         },
         giveWoodenTools: { label: '木质工具', tip: '从事职业工作的人获得木质工具。' },
         giveMead: { label: '蜂蜜酒', tip: '每个没有蜂蜜酒的成年男人都会去仓库领取。' },
+        giveProvisions: {
+          label: '干粮',
+          tip: '每个没有干粮的士兵都会去仓库领取。仓库没有干粮时，他会领取食物和蜂蜜酒，两者在他的行囊里合成干粮。',
+        },
         giveFoodPotions: {
           label: '营养药水',
           tip: '每个没有营养药水的男人都会去仓库领一瓶。先领大瓶，没有大瓶时才领小瓶。',

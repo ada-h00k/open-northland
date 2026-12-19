@@ -66,6 +66,7 @@ export {
   heroMayChangeSlot,
   mayChangeEquipment,
   mayChangeEquipSlot,
+  tradeMayCarry,
 } from './equip-pick.js';
 export { edibleGoodFormOf, exportedGoodForm, foldDishes, isEdibleFoodIn, isFood, isFoodIn } from './food.js';
 export {

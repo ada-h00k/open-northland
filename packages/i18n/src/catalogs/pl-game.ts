@@ -1064,6 +1064,8 @@ export const plGame = {
       frost: 'Chłodzi i zamraża przy trafieniu',
       uses: 'Łyków: {count}',
       lasting: 'Nie zużywa się',
+      portions: 'Porcji: {count}',
+      soldierOnly: 'W ekwipunku żołnierza: {effect}',
     },
     buildingPanel: {
       prevTooltip: 'Poprzedni budynek tego typu',
@@ -1577,6 +1579,10 @@ export const plGame = {
         giveMead: {
           label: 'Miód pitny',
           tip: 'Każdy dorosły mężczyzna bez miodu pitnego pójdzie po niego do magazynu.',
+        },
+        giveProvisions: {
+          label: 'Prowiant',
+          tip: 'Każdy żołnierz bez prowiantu pójdzie po niego do magazynu. Gdy prowiantu brak, weźmie żywność i miód pitny, które w jego ekwipunku staną się prowiantem.',
         },
         giveFoodPotions: {
           label: 'Odżywcze mikstury',

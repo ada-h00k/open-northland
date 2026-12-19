@@ -1,4 +1,4 @@
-// Worn-equipment effects and wear - a leaf module (imports only components/core/stores) so movement,
+// Worn-equipment effects and wear - a leaf module (imports only components/core/stores/readviews) so movement,
 // production, and the settler drives can all read worn bonuses and spend items without an import cycle.
 
 export {
@@ -19,4 +19,5 @@ export {
   toolProductionBonusPct,
   toolWorkFactorPct,
 } from './effects.js';
+export { carriedPartsOf, formCarriedGoods } from './forming.js';
 export { applyEquipWear, isWornAtMost, wearStepOf, wearWornBoots, wearWornTool } from './wear.js';

@@ -32,6 +32,7 @@ import { openGateAttackScene } from './army/open-gate-attack.js';
 import { precisionBattleScene } from './army/precision-battle.js';
 import { scoutVillageScene } from './army/scout-village.js';
 import { siegeScene } from './army/siege.js';
+import { soldierProvisionsScene } from './army/soldier-provisions.js';
 import { towerDefenceScene } from './army/tower-defence.js';
 import { towerDefenceNationsScene } from './army/tower-defence-nations.js';
 import { towerGarrisonScene } from './army/tower-garrison.js';
@@ -260,6 +261,7 @@ export const SCENES: readonly SceneDefinition[] = [
   signpostsScene,
   mealBreakScene,
   meadDrinkScene,
+  soldierProvisionsScene,
   familyScene,
   playerColoursScene,
   playerColoursExtraScene,

@@ -63,6 +63,12 @@ const ATTACK_SWING = { atomicId: 81, elapsed: 4, duration: 4 } as const;
 
 const FOOD = 3;
 const MEAD = 13;
+/** The fixture's provisions: two portions, each 40% of both bars and mead's relief; a soldier's alone. */
+const PROVISIONS = 30;
+/** What a unit of carried food and a portion of provisions restore: 40% of a bar. */
+const PORTION: Fixed = fx.div(fx.fromInt(2), fx.fromInt(5));
+/** The fixture's soldier trade (`soldier_unarmed`). */
+const SOLDIER = 31;
 const POTION_FOOD = 14;
 const POTION_HEAL = 16;
 /** The fixture's wanderer's amulet: it holds its bearer's hunger and fatigue still. */
@@ -209,6 +215,71 @@ describe('drink drive - hunger and fatigue draughts', () => {
     plannerSystem(sim.world, ctxOf(sim));
     expect(drinkingSlot(sim, settler)).toBeNull();
     expect(sim.world.has(settler, MoveGoal)).toBe(true);
+  });
+
+  it('a soldier at the drive level eats the food he carries where he stands, before any walk to food', () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+    const soldier = needsSettlerAt(sim, 0, 0, { hunger: PRESSING }, SOLDIER);
+    carryDraughts(sim, soldier, [fresh(FOOD)]);
+    foodStoreAt(sim, 5, 0, 5);
+
+    plannerSystem(sim.world, ctxOf(sim));
+    expect(drinkingSlot(sim, soldier)).toBe(0);
+    expect(sim.world.has(soldier, MoveGoal)).toBe(false);
+    finishClip(sim, soldier);
+    expect(needsOf(sim, soldier).hunger).toBe(fx.sub(PRESSING, PORTION));
+    expect(sim.world.get(soldier, Equipment).misc[0]).toBeNull();
+  });
+
+  it('carried food waits for the drive level, and feeds nobody but a soldier', () => {
+    const eats = (hunger: Fixed, jobType: number): boolean => {
+      const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+      const settler = needsSettlerAt(sim, 0, 0, { hunger }, jobType);
+      carryDraughts(sim, settler, [fresh(FOOD)]);
+      plannerSystem(sim.world, ctxOf(sim));
+      return drinkingSlot(sim, settler) !== null;
+    };
+    expect(eats(DRINK_IN_PLACE_LEVEL, SOLDIER)).toBe(false);
+    expect(eats(PRESSING, SOLDIER)).toBe(true);
+    expect(eats(PRESSING, WOODCUTTER)).toBe(false);
+  });
+
+  it('provisions are eaten like mead is drunk and before it: a portion restores both bars and starts the relief', () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+    const soldier = needsSettlerAt(
+      sim,
+      0,
+      0,
+      { hunger: DRINK_IN_PLACE_LEVEL, fatigue: DRINK_IN_PLACE_LEVEL },
+      SOLDIER,
+    );
+    carryDraughts(sim, soldier, [fresh(MEAD), fresh(PROVISIONS)]);
+
+    plannerSystem(sim.world, ctxOf(sim));
+    expect(drinkingSlot(sim, soldier)).toBe(1);
+    finishClip(sim, soldier);
+    const after = fx.sub(DRINK_IN_PLACE_LEVEL, PORTION);
+    expect(needsOf(sim, soldier)).toMatchObject({ hunger: after, fatigue: after });
+    expect(sim.world.get(soldier, SettlerNeeds).reliefUntil).toBe(fixtureTick(sim) + MEAD_RELIEF_TICKS);
+    expect(sim.world.get(soldier, Equipment).misc[1]).toEqual({ goodType: PROVISIONS, degreeOfUse: HALF });
+  });
+
+  it('under a running relief the last portion of provisions waits for the drive level, then empties the place', () => {
+    const opened = (hunger: Fixed) => {
+      const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+      const soldier = needsSettlerAt(sim, 0, 0, { hunger }, SOLDIER);
+      carryDraughts(sim, soldier, [{ goodType: PROVISIONS, degreeOfUse: HALF }]);
+      startDrainRelief(sim.world, soldier, fixtureTick(sim), { pct: 50, ticks: MEAD_RELIEF_TICKS });
+      plannerSystem(sim.world, ctxOf(sim));
+      return { sim, soldier };
+    };
+    const early = opened(DRINK_IN_PLACE_LEVEL);
+    expect(drinkingSlot(early.sim, early.soldier)).toBeNull();
+
+    const { sim, soldier } = opened(PRESSING);
+    expect(drinkingSlot(sim, soldier)).toBe(0);
+    finishClip(sim, soldier);
+    expect(sim.world.get(soldier, Equipment).misc[0]).toBeNull();
   });
 
   it('a walker half through a bar stops on the way to drink its mead, clear of both ends; a loaded one later', () => {

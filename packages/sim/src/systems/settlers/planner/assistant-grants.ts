@@ -29,8 +29,14 @@ import type { NodeId } from '../../../nav/terrain/index.js';
 import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
-import { isWornAtMost } from '../../equipment/index.js';
-import { heldJobOf, isFighterJob, isScoutJob, mayChangeEquipment } from '../../readviews/index.js';
+import { carriedPartsOf, isWornAtMost } from '../../equipment/index.js';
+import {
+  heldJobOf,
+  isFighterJob,
+  isScoutJob,
+  isSoldierJob,
+  mayChangeEquipment,
+} from '../../readviews/index.js';
 import { anotherSystemOwns } from '../action-owner.js';
 import { equipFetchesHeld } from '../drives/equip-fetches.js';
 import {
@@ -49,7 +55,9 @@ import type { PlannerPass } from './pass.js';
 // extras window ships per-good hoard commands (decoded `miscwindow` 503-509). Original behavior: each of
 // the original's grant switches (shoes, wooden tools, iron tools and mead for civilians; shoes and mead for
 // soldiers) sends at most six random takers every thirty seconds, whatever their stance, and passes over a
-// man it sent for that good in the last three minutes. Potions and amulets are this project's additions.
+// man it sent for that good in the last three minutes. Potions, amulets and provisions are this project's
+// additions; a grant of a good formed from two carried goods (provisions) hands out the good itself while
+// stock lasts and its parts otherwise, which form it in the bag.
 // Departure: this pass visits every settler on a short stride and brakes on the stock alone, so every unit
 // in store has at most one fetcher after it and a village is dressed in one round of errands.
 // Project addition: with the player's upgrade switch on, a worker whose tool is weaker than a granted one
@@ -92,11 +100,17 @@ interface GrantSpec {
   /** The tool rank ({@link toolRankOf}) a held tool must stay below to be upgraded to this good. */
   readonly toolRank: number;
   /** The misc goods whose presence in a row already satisfies the grant besides the good itself: the
-   *  drinks of the same effect, so a man with a small healing potion is not sent for the big one, and for a
-   *  drink that only eases hunger and fatigue a good that holds those bars still. */
+   *  drinks that do all it does, so a man with a small healing potion is not sent for the big one nor one
+   *  with provisions for mead, and for a drink that only eases hunger and fatigue a good that holds those
+   *  bars still. */
   readonly equivalents?: ReadonlySet<number>;
-  /** Whether a tower's garrison is sent for it: mead, the draught its bearer stops to drink. */
+  /** Whether a tower's garrison is sent for it: mead, the draught that only slows hunger and fatigue. A
+   *  garrison eats from its tower, so it comes down for no food. */
   readonly leavesPost: boolean;
+  /** A good kept to soldiers, which no other man is sent for. */
+  readonly soldierOnly: boolean;
+  /** The carried goods that form this one, handed out in its place while its own stock is out. */
+  readonly parts?: readonly [number, number];
 }
 
 export function dispatchAssistantGrants(pass: PlannerPass): void {
@@ -137,6 +151,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     // A tower's garrison leaves the wall for mead alone; the player sends him for the rest. Owner's ruling.
     const posted = towerPostFor(world, ctx, e) !== null;
     const toolless = !toolHelpsJob(ctx.content, jobType);
+    const soldier = isSoldierJob(ctx.content, jobType);
     const kept = reads.keptFrom(owner, assistantGrantGroupOf(ctx.content, jobType));
 
     const heldAtStart = reads.underwayAtStart?.get(owner);
@@ -144,46 +159,68 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     const upgrade = reads.upgrades(owner) && upgradeDue(ctx.content, e, ctx.tick, eq);
     // Resolved once, and only when a grant has both a free slot and spare stock.
     let route: GrantRoute | undefined;
-    for (let w = 0; w < wanted.length; w++) {
+    sent: for (let w = 0; w < wanted.length; w++) {
       const spec = wanted[w] as GrantSpec;
       if (posted && !spec.leavesPost) continue;
-      const slot = grantSlotFor(ctx.content, spec, eq, toolless, kept, upgrade);
+      const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade);
       if (slot === null) continue;
-      const underway = (heldAtStart?.get(spec.goodType) ?? 0) + stampedHere.of(owner, spec.goodType);
-      if (!stock.exceeds(owner, spec.goodType, underway)) continue;
-      route ??= grantRouteFor(pass, e, owner);
-      const here = route.here;
-      const src = nearestStoreHoldingWithin(
-        targets.bands,
-        world,
-        here,
-        here, // by distance: the grant reads only whether a store is found
-        spec.goodType,
-        owner,
-        pass.supply,
-        route.gate,
-        route.veto,
-        'pass-over',
-        reads.lends(owner, spec.goodType),
-      );
-      if (src === null) continue; // nothing reachable through this settler's signpost network
-      world.add(e, EquipOrder, {
-        group: spec.category,
-        slot,
-        goodType: spec.goodType,
-        // A spot on a delivery walk is no place to come back to: the economy re-tasks him at the store. A
-        // posted man goes straight up his tower.
-        returnTo: posted || (world.tryGet(e, Carrying)?.amount ?? 0) > 0 ? null : here,
-        stage: 'acquire',
-        issuer: 'assistant-grant',
-        queued: [],
-      });
-      wakeIdle(world, e); // planned onto the errand this pass
-      stampedHere.add(owner, spec.goodType);
-      reads.dropLends();
-      break; // one errand per settler; it chains the rest of its slots from the store
+      for (let f = 0; f < fetchChoices(spec); f++) {
+        const goodType = fetchChoice(spec, eq, f);
+        if (goodType === null) continue;
+        const underway = (heldAtStart?.get(goodType) ?? 0) + stampedHere.of(owner, goodType);
+        if (!stock.exceeds(owner, goodType, underway)) continue;
+        route ??= grantRouteFor(pass, e, owner);
+        const here = route.here;
+        const src = nearestStoreHoldingWithin(
+          targets.bands,
+          world,
+          here,
+          here, // by distance: the grant reads only whether a store is found
+          goodType,
+          owner,
+          pass.supply,
+          route.gate,
+          route.veto,
+          'pass-over',
+          reads.lends(owner, goodType),
+        );
+        if (src === null) continue; // nothing reachable through this settler's signpost network
+        world.add(e, EquipOrder, {
+          group: spec.category,
+          slot,
+          goodType,
+          // A spot on a delivery walk is no place to come back to: the economy re-tasks him at the store.
+          // A posted man goes straight up his tower.
+          returnTo: posted || (world.tryGet(e, Carrying)?.amount ?? 0) > 0 ? null : here,
+          stage: 'acquire',
+          issuer: 'assistant-grant',
+          queued: [],
+        });
+        wakeIdle(world, e); // planned onto the errand this pass
+        stampedHere.add(owner, goodType);
+        reads.dropLends();
+        break sent; // one errand per settler; it chains the rest of its slots from the store
+      }
     }
   }
+}
+
+/** How many goods a grant of `spec` may send a man for: the good itself, and each part of a formed one. */
+function fetchChoices(spec: GrantSpec): number {
+  return spec.parts === undefined ? 1 : 1 + spec.parts.length;
+}
+
+/** The `nth` good a grant of `spec` sends a man wearing `eq` for, in order: the good itself, then, for a
+ *  good formed from carried goods, each part; null for a part he carries already. */
+function fetchChoice(spec: GrantSpec, eq: EquipmentData | undefined, nth: number): number | null {
+  if (nth === 0) return spec.goodType;
+  const part = spec.parts?.[nth - 1];
+  if (part === undefined) return null;
+  const misc = eq?.misc;
+  if (misc !== undefined) {
+    for (let i = 0; i < misc.length; i++) if (misc[i]?.goodType === part) return null;
+  }
+  return part;
 }
 
 /** What {@link dispatchAssistantGrants} reads once per granting player and pass rather than per settler.
@@ -213,7 +250,9 @@ class GrantPassReads {
       const covered: GrantSpec[] = [];
       for (let i = 0; i < wanted.length; i++) {
         const spec = wanted[i] as GrantSpec;
-        if (this.stock.exceeds(player, spec.goodType, held?.get(spec.goodType) ?? 0)) covered.push(spec);
+        const spare = (goodType: number): boolean =>
+          this.stock.exceeds(player, goodType, held?.get(goodType) ?? 0);
+        if (spare(spec.goodType) || spec.parts?.some(spare) === true) covered.push(spec);
       }
       specs = covered;
       this.coverableByPlayer.set(player, specs);
@@ -299,9 +338,9 @@ function holdsSoloSite(world: World, e: Entity): boolean {
   return site !== undefined && isSoloSite(world, site) && holdsSiteClaim(world, site, e);
 }
 
-/** Each granting player's specs, strongest first: by tool rank, then by rated uses (the
- *  big potion before the small one), then ascending good id (boots carry neither and sort by id). A
- *  granted id whose content lost its `equip` class is dropped. */
+/** Each granting player's specs, strongest first: by tool rank, a formed good before the rest, then by
+ *  rated uses (the big potion before the small one), then ascending good id (boots carry neither and sort
+ *  by id). A granted id whose content lost its `equip` class is dropped. */
 function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number, readonly GrantSpec[]> {
   const membership = world.componentGeneration(AssistantGrants);
   const values = world.componentValueGeneration(AssistantGrants);
@@ -324,16 +363,21 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
       const equip = goods.get(goodType)?.equip;
       if (equip === undefined) continue;
       const equivalents = drinkEquivalents(ctx.content, goodType, equip);
+      const parts = carriedPartsOf(ctx.content, goodType);
       specs.push({
         goodType,
         category: equip.category,
         ...(equivalents === null ? {} : { equivalents }),
         toolRank: toolRankOf(equip),
-        leavesPost: equip.stopsToDrink === true,
+        leavesPost: equip.needDrainRelief !== undefined && equip.restorePct === undefined,
+        soldierOnly: equip.soldierOnly === true,
+        ...(parts === undefined ? {} : { parts }),
         uses: equip.uses ?? 0,
       });
     }
-    specs.sort((a, b) => b.toolRank - a.toolRank || b.uses - a.uses || a.goodType - b.goodType);
+    specs.sort(
+      (a, b) => b.toolRank - a.toolRank || formedFirst(a, b) || b.uses - a.uses || a.goodType - b.goodType,
+    );
     byPlayer.set(
       player,
       specs.map(({ uses: _uses, ...spec }) => spec),
@@ -341,6 +385,11 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
   }
   grantSpecMemo.set(world, { content: ctx.content, membership, values, byPlayer });
   return byPlayer;
+}
+
+/** A formed good before the rest, so a man takes provisions before the mead they stand in for. */
+function formedFirst(a: GrantSpec, b: GrantSpec): number {
+  return (b.parts === undefined ? 0 : 1) - (a.parts === undefined ? 0 : 1);
 }
 
 /** The grant specs of the AssistantGrants generations they were read at, per world. */
@@ -354,37 +403,36 @@ const grantSpecMemo = new WeakMap<
   }
 >();
 
-const EFFECT_SEPARATOR = '+';
-
-/** The effect of a drink (a misc good that wears: mead, a potion), as the sorted keys of its
+/** The effects of a drink (a misc good that wears: mead, a potion, provisions), as the keys of its
  *  `restorePct` and its drain relief, or null for any other wearable. */
-function drinkEffect(equip: EquipClass): string | null {
+function drinkEffects(equip: EquipClass): ReadonlySet<string> | null {
   if (equip.category !== 'misc' || !equip.wears) return null;
-  const effects = Object.keys(equip.restorePct ?? {});
-  if (equip.needDrainRelief !== undefined) effects.push('drainRelief');
-  return effects.length === 0 ? null : effects.sort().join(EFFECT_SEPARATOR);
+  const effects = new Set(Object.keys(equip.restorePct ?? {}));
+  if (equip.needDrainRelief !== undefined) effects.add('drainRelief');
+  return effects.size === 0 ? null : effects;
 }
 
 /** The drink effects a good that holds hunger and fatigue still makes pointless. */
 const BODY_NEED_EFFECTS: ReadonlySet<string> = new Set(['drainRelief', 'fatigue', 'hunger']);
 
-/** The other goods that meet the want `equip`'s drink meets (the small and big potion of one kind, and for
- *  mead or a food or stamina draught the goods holding those bars still), or null when `equip` is no
- *  drink or nothing else meets its want. */
+/** The other goods that meet the want `equip`'s drink meets: a drink doing all it does (the small and big
+ *  potion of one kind, provisions for mead), and for mead or a food or stamina draught the goods holding
+ *  those bars still. Null when `equip` is no drink or nothing else meets its want. */
 function drinkEquivalents(
   content: ContentSet,
   goodType: number,
   equip: EquipClass,
 ): ReadonlySet<number> | null {
-  const effect = drinkEffect(equip);
-  if (effect === null) return null;
-  const servesBodyOnly = effect.split(EFFECT_SEPARATOR).every((key) => BODY_NEED_EFFECTS.has(key));
+  const effects = drinkEffects(equip);
+  if (effects === null) return null;
+  const wanted = [...effects];
+  const servesBodyOnly = wanted.every((key) => BODY_NEED_EFFECTS.has(key));
   const same = new Set<number>();
   for (const good of content.goods) {
     if (good.typeId === goodType || good.equip === undefined) continue;
-    if (drinkEffect(good.equip) === effect || (servesBodyOnly && good.equip.holdsBodyNeeds === true)) {
-      same.add(good.typeId);
-    }
+    const other = drinkEffects(good.equip);
+    const doesAll = other !== null && wanted.every((key) => other.has(key));
+    if (doesAll || (servesBodyOnly && good.equip.holdsBodyNeeds === true)) same.add(good.typeId);
   }
   return same.size === 0 ? null : same;
 }
@@ -414,17 +462,19 @@ function freeSlotFor(eq: EquipmentData | undefined, spec: GrantSpec): number | n
 }
 
 /** The slot `spec` fills for a settler wearing `eq`, or null when it is not his: a tool for a `toolless`
- *  trade, a good `kept` from his group, or a want he already meets. With `upgrade`, a tool weaker than
- *  `spec` is a want too. */
+ *  trade, a soldier's good for a man who is no `soldier`, a good `kept` from his group, or a want he
+ *  already meets. With `upgrade`, a tool weaker than `spec` is a want too. */
 function grantSlotFor(
   content: ContentSet,
   spec: GrantSpec,
   eq: EquipmentData | undefined,
   toolless: boolean,
+  soldier: boolean,
   kept: readonly number[],
   upgrade: boolean,
 ): number | null {
   if (toolless && spec.category === 'tool') return null; // its boots and misc grants still apply
+  if (spec.soldierOnly && !soldier) return null;
   if (kept.includes(spec.goodType)) return null; // withheld from his group
   const free = freeSlotFor(eq, spec);
   if (free !== null || !upgrade || spec.category !== 'tool' || eq === undefined) return free;
@@ -478,17 +528,24 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   const wanted = collectGrantSpecs(world, ctx).get(owner);
   if (wanted === undefined) return [];
   const toolless = !toolHelpsJob(ctx.content, jobType);
-  const upgrade = assistantUpgradesTools(world, owner);
+  const soldier = isSoldierJob(ctx.content, jobType);
   const kept = assistantWithheldGoods(world, owner, assistantGrantGroupOf(ctx.content, jobType));
+  const upgrade = assistantUpgradesTools(world, owner);
   const eq = world.tryGet(e, Equipment);
   const stock = FetchableStock.of(world, ctx);
   const underway = equipFetchesHeld(world).get(owner);
   const owed: OwedGrant[] = [];
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
-    const slot = grantSlotFor(ctx.content, spec, eq, toolless, kept, upgrade);
-    if (slot === null || !stock.exceeds(owner, spec.goodType, underway?.get(spec.goodType) ?? 0)) continue;
-    owed.push({ goodType: spec.goodType, category: spec.category, slot });
+    const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade);
+    if (slot === null) continue;
+    // The first good in stock, as the dispatch sends him: the good itself before a part of it.
+    for (let f = 0; f < fetchChoices(spec); f++) {
+      const goodType = fetchChoice(spec, eq, f);
+      if (goodType === null || !stock.exceeds(owner, goodType, underway?.get(goodType) ?? 0)) continue;
+      owed.push({ goodType, category: spec.category, slot });
+      break;
+    }
   }
   return owed;
 }

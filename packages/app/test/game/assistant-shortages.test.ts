@@ -1,6 +1,9 @@
 import {
   GOOD_AMULET_STRENGTH,
   GOOD_MEAD,
+  GOOD_POTION_HEAL_BIG,
+  GOOD_POTION_HEAL_SMALL,
+  GOOD_PROVISIONS,
   GOOD_SHOES,
   GOOD_TOOL_IRON,
 } from '@open-northland/content/catalog/ids/economy/goods';
@@ -103,5 +106,19 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveHealingPotions.lacking).toBe(2); // the full row needs nothing more
     expect(shortages.giveMead.lacking).toBe(1);
     expect(shortages.giveStrengthAmulet.lacking).toBe(2);
+  });
+
+  it('counts soldiers alone for provisions, which nobody else carries', () => {
+    const snapshot = snapshotOf([
+      man(1, JOB_COLLECTOR),
+      man(2, JOB_CIVILIST),
+      man(3, JOB_SOLDIER),
+      man(4, JOB_SOLDIER, { misc: [held(GOOD_PROVISIONS), null, null, null] }),
+    ]);
+    const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
+    expect(shortages.giveProvisions).toEqual({
+      lacking: 1,
+      byGroup: { civilians: 0, workers: 0, soldiers: 1 },
+    });
   });
 });

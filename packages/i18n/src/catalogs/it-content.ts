@@ -882,6 +882,11 @@ export const itContent = {
       summary:
         "Quattro coloni camminano verso est e dopo pochi passi sono a metà dell'energia. Un civile, un soldato e un soldato a cui è vietata la rigenerazione si fermano lungo la strada, bevono l'idromele come quando mangiano e ripartono, con energia e resistenza che calano più lentamente. Un secondo soldato con la rigenerazione vietata passa accanto a un soldato nemico, lascia chiuso l'idromele e prosegue.",
     },
+    'soldier-provisions': {
+      title: 'Il cibo del soldato',
+      summary:
+        "Con Provviste attivo nell'Assistente e nessuna provvista in magazzino, tre soldati che hanno consumato più di metà dell'energia prelevano cibo e idromele dal quartier generale. Nella bisaccia di ciascuno diventano provviste, e ogni soldato ne mangia una porzione. Un quarto soldato cammina verso est con del cibo nella bisaccia e lo mangia per strada quando l'energia scarseggia.",
+    },
     'scout-claim': {
       title: 'Un esploratore reclama un animale',
       summary:

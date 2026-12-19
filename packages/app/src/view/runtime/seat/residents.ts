@@ -2,7 +2,7 @@ import type { ContentSet } from '@open-northland/data';
 import type { WorldSnapshot } from '@open-northland/sim';
 import type { ViewerSeat } from '@open-northland/world/game/viewer-seat';
 import {
-  MEAD_GOOD_ID,
+  meadGoodsOf,
   type ResidentsProjectionContext,
   residentRows,
 } from '../../../hud/tool-panel/residents/projection.js';
@@ -26,7 +26,7 @@ export function createSeatResidents(deps: {
   readonly technologyVersion: () => number;
 }): SeatResidents {
   const { viewer, content, mapText, technologyVersion } = deps;
-  const meadGood = content.goods.find((good) => good.id === MEAD_GOOD_ID)?.typeId;
+  const meadGoods = meadGoodsOf(content);
   let products: ResidentsProjectionContext['products'];
   return {
     rows: memoBySnapshot(
@@ -34,7 +34,7 @@ export function createSeatResidents(deps: {
         const seat = viewer.seat();
         return seat === null
           ? NO_RESIDENTS
-          : residentRows(snapshot, { localPlayer: seat, content, mapText, meadGood, products });
+          : residentRows(snapshot, { localPlayer: seat, content, mapText, meadGoods, products });
       },
       // A paused snapshot would otherwise never relist for the products or a late answer.
       () => viewer.version() + technologyVersion() + Number(products !== undefined),

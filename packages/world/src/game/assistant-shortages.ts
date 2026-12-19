@@ -191,7 +191,12 @@ interface ContentPools {
   /** Each give switch's goods the content has, and the slot they fill. */
   readonly switches: ReadonlyMap<
     GiveSwitchId,
-    { readonly goods: readonly number[]; readonly slot: FilledSlot }
+    {
+      readonly goods: readonly number[];
+      readonly slot: FilledSlot;
+      /** A good only a soldier carries, so the other groups lack none. */
+      readonly soldierOnly: boolean;
+    }
   >;
 }
 const poolMemo = new WeakMap<ContentSet, ContentPools>();
@@ -201,7 +206,7 @@ function poolsOf(content: ContentSet): ContentPools {
   if (pools === undefined) {
     const men = content.jobs.map((j) => j.typeId).filter((job) => !systems.isHeroJob(content, job));
     const bySlug = new Map(content.goods.map((good) => [good.id, good]));
-    const switches = new Map<GiveSwitchId, { goods: number[]; slot: FilledSlot }>();
+    const switches = new Map<GiveSwitchId, { goods: number[]; slot: FilledSlot; soldierOnly: boolean }>();
     for (const id of GIVE_SWITCH_IDS) {
       const goods = GIVE_SWITCH_GOODS[id].flatMap((slug) => {
         const good = bySlug.get(slug);
@@ -210,7 +215,11 @@ function poolsOf(content: ContentSet): ContentPools {
       // A switch whose goods the content lacks, or that wear no slot the assistant fills, dresses nobody.
       const category = goods[0]?.equip?.category;
       if (category !== 'boots' && category !== 'tool' && category !== 'misc') continue;
-      switches.set(id, { goods: goods.map((good) => good.typeId), slot: category });
+      switches.set(id, {
+        goods: goods.map((good) => good.typeId),
+        slot: category,
+        soldierOnly: goods[0]?.equip?.soldierOnly === true,
+      });
     }
     const menOf = (group: AssistantGrantGroup): number[] =>
       men.filter((job) => systems.assistantGrantGroupOf(content, job) === group);
@@ -246,7 +255,7 @@ export function assistantShortagesOf(
       shortages[id] = NO_SHORTAGE;
       continue;
     }
-    const { goods, slot } = resolved;
+    const { goods, slot, soldierOnly } = resolved;
     const lackingAmong = (jobs: readonly number[]): number => {
       let open = 0;
       for (const job of jobs) open += tallies.open.get(job)?.[slot] ?? 0;
@@ -259,8 +268,8 @@ export function assistantShortagesOf(
       slot === 'tool'
         ? { civilians: 0, workers: lackingAmong(pools.trades), soldiers: 0 }
         : {
-            civilians: lackingAmong(pools.men.civilians),
-            workers: lackingAmong(pools.men.workers),
+            civilians: soldierOnly ? 0 : lackingAmong(pools.men.civilians),
+            workers: soldierOnly ? 0 : lackingAmong(pools.men.workers),
             soldiers: lackingAmong(pools.men.soldiers),
           };
     const lacking = components.ASSISTANT_GRANT_GROUPS.reduce((sum, group) => sum + byGroup[group], 0);

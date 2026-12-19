@@ -19,13 +19,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import type { TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
-import {
-  canEquipCategory,
-  heldJobOf,
-  heroMayCarry,
-  isHeroJob,
-  mayChangeEquipSlot,
-} from '../readviews/index.js';
+import { heldJobOf, heroMayCarry, isHeroJob, mayChangeEquipSlot, tradeMayCarry } from '../readviews/index.js';
 import { isPersonOrderable, supersedeStandingOrders } from './guards.js';
 
 /**
@@ -119,7 +113,7 @@ export function equipGood(
   if (!isValidSlotAddress(command.group, command.slot)) return false;
   const good = contentIndex(ctx.content).goods.get(command.goodType);
   if (good?.equip === undefined || good.equip.category !== command.group) return false;
-  if (!canEquipCategory(ctx.content, jobType, command.group)) return false;
+  if (!tradeMayCarry(ctx.content, jobType, good.equip)) return false;
   if (isHeroJob(ctx.content, jobType) && !heroMayCarry(ctx.content, command.goodType)) return false;
   stampEquipOrder(world, ctx, terrain, e, {
     group: command.group,

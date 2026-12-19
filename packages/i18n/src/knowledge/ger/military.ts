@@ -129,7 +129,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Ware', 'Wie viele'],
             rows: [
               [
-                'Jede Waffe, Rüstung, [[good:shoes|Schuhe]], [[good:mead|Met]], jeder Trank und jedes Amulett',
+                'Jede Waffe, Rüstung, [[good:shoes|Schuhe]], [[good:mead|Met]], [[good:provisions|Proviant]], jeder Trank und jedes Amulett',
                 '{{barracks.gearStock}}',
               ],
               ['Nahrung', '{{barracks.foodStock}}'],
@@ -346,7 +346,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Schalter „Essen und Schlafen“',
         },
         {
-          p: 'Bei „Verboten“ geht ein Soldat nicht von selbst essen, schlafen oder beten. Er isst nicht einmal, was er trägt, oder aus dem Turmvorrat, und Hunger unterbricht keinen langen Befehl. Für Met hält er nur an, wenn kein Feind in der Nähe ist. Met bremst seinen Hunger nur, ohne Tränke verhungert er am Ende. Da hilft der Befehl Iss oder das Zurückschalten auf „Erlaubt“.',
+          p: 'Bei „Verboten“ geht ein Soldat nicht von selbst essen, schlafen oder beten. Er isst nicht einmal, was er trägt, oder aus dem Turmvorrat, und Hunger unterbricht keinen langen Befehl. Für Met hält er nur an, wenn kein Feind in der Nähe ist. Dasselbe gilt für Nahrung und Proviant in seinem Gepäck. Met bremst seinen Hunger nur, ohne Tränke oder Essen im Gepäck verhungert er am Ende. Da hilft der Befehl Iss oder das Zurückschalten auf „Erlaubt“.',
         },
         {
           p: 'Tränke, Amulette und die Befehle Iss, Schlaf, Bete wirken in beiden Stellungen. Im Befehlsmenü heißen die Stellungen „Erlaube Soldaten Regeneration“ und „Verbiete Soldaten Regeneration“.',

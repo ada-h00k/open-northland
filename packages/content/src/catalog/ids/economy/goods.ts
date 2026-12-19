@@ -102,6 +102,13 @@ const MEAD_RELIEF_MINUTES = 3;
 /** What a sip of mead starts: three minutes of hunger and fatigue falling at half their pace. Our balance,
  *  departing from the original's half of each bar restored. */
 const MEAD_DRAIN_RELIEF = { pct: 50, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
+/** What a unit of carried food restores: the plain meal eaten away from home, the 4000 of a bar's 10000
+ *  units the eat clip pays (`atomicanimations.ini`). */
+const CARRIED_FOOD_RESTORE_PCT = 40;
+const CARRIED_FOOD_USES = 1;
+/** Provisions hold two portions, each a carried meal that also rests and a sip of mead. Our balance. */
+const PROVISIONS_USES = 2;
+const PROVISIONS_RESTORE_PCT = 40;
 /** One sip's restore in percent of a need bar or of max hitpoints. The original's value for a food or
  *  stamina potion: a whole bar. */
 const NEED_POTION_RESTORE_PCT = 100;
@@ -130,9 +137,9 @@ const AMULET_DEFENSE_DAMAGE_TAKEN_PCT = 60;
 const AMULET_SPEED_STEP_TICKS_SAVED = 2;
 
 /**
- * Set membership is pinned to `tribetypes.ini` `allowequip`. The slot category is derived from the
- * `goodtypes.ini` names and the manual's Equipment section, and `wears` from the manual's split between
- * items "slowly used up" and "unused items such as weapons, armour and amulets".
+ * Set membership is pinned to `tribetypes.ini` `allowequip`, plain food added as our rule. The slot category
+ * is derived from the `goodtypes.ini` names and the manual's Equipment section, and `wears` from the
+ * manual's split between items "slowly used up" and "unused items such as weapons, armour and amulets".
  */
 export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
   {
@@ -218,6 +225,28 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     uses: SMALL_BOTTLE_USES,
     needDrainRelief: MEAD_DRAIN_RELIEF,
     stopsToDrink: true,
+  },
+  {
+    typeId: GOOD_FOOD_SIMPLE,
+    id: 'food_simple',
+    category: 'misc',
+    wears: true,
+    uses: CARRIED_FOOD_USES,
+    restorePct: { hunger: CARRIED_FOOD_RESTORE_PCT },
+    stopsToDrink: true,
+    soldierOnly: true,
+  },
+  {
+    typeId: GOOD_PROVISIONS,
+    id: 'provisions',
+    category: 'misc',
+    wears: true,
+    uses: PROVISIONS_USES,
+    restorePct: { hunger: PROVISIONS_RESTORE_PCT, fatigue: PROVISIONS_RESTORE_PCT },
+    needDrainRelief: MEAD_DRAIN_RELIEF,
+    stopsToDrink: true,
+    soldierOnly: true,
+    formedFrom: ['food_simple', 'mead'],
   },
   {
     typeId: GOOD_POTION_FOOD_SMALL,

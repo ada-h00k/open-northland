@@ -160,6 +160,7 @@ export const enKnowledge = {
       obtain: 'How to get it',
       fills: 'Made at:',
       gatheredBy: 'Gathered by:',
+      formed: "Forms in a soldier's bag from one unit of each, the mead unopened:",
       uses: 'What it is for',
       ingredient: 'Ingredient of:',
       material: 'Material for:',
@@ -181,6 +182,7 @@ export const enKnowledge = {
       health: '+{pct}% health',
       drainRelief: 'Energy and Stamina drop {pct}% slower for {time}',
       holdsNeeds: 'Energy and Stamina do not drop',
+      soldierOnly: 'Only a soldier carries it',
       dealt: 'Damage ×{factor}',
       taken: 'Damage taken ×{factor}',
       critical: '{chance}% chance of a ×{factor} blow',
@@ -189,6 +191,7 @@ export const enKnowledge = {
       usesBoots: '{count} points',
       usesTool: '{count} uses',
       usesSip: { one: '{count} sip', few: '{count} sips', many: '{count} sips' },
+      usesPortion: { one: '{count} portion', few: '{count} portions', many: '{count} portions' },
     },
     building: {
       aura: {

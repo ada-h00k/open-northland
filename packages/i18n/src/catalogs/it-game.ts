@@ -1096,6 +1096,8 @@ export const itGame = {
       frost: 'Raffredda e congela al colpo',
       uses: '{count} sorsi',
       lasting: 'Non si consuma mai',
+      portions: '{count} porzioni',
+      soldierOnly: 'Nella bisaccia di un soldato: {effect}',
     },
     buildingPanel: {
       prevTooltip: 'Edificio precedente di questo tipo',
@@ -1618,6 +1620,10 @@ export const itGame = {
           tip: 'Chiunque lavori in una professione riceve attrezzi di legno.',
         },
         giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
+        giveProvisions: {
+          label: 'Provviste',
+          tip: 'Ogni soldato senza provviste ne preleva dal magazzino. Quando sono finite prende cibo e idromele, che nella sua bisaccia diventano provviste.',
+        },
         giveFoodPotions: {
           label: 'Pozioni nutrienti',
           tip: 'Ogni uomo senza pozione nutriente ne preleva una dal magazzino. Prima la bottiglia grande, la piccola quando le grandi sono finite.',

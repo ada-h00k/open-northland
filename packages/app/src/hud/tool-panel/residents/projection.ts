@@ -32,7 +32,15 @@ import type { ProductSelection } from '../../details-panel/model/settler-work.js
 import type { ResidentKind, ResidentLack, ResidentRow } from './rows.js';
 
 /** The mead's content id, the same slug the assistant's mead grant resolves. */
-export const MEAD_GOOD_ID = 'mead';
+const MEAD_GOOD_ID = 'mead';
+
+/** The goods that give a man his mead in `content`: mead first, then every good formed from it. */
+export function meadGoodsOf(content: ContentSet): readonly number[] {
+  const mead = content.goods.find((good) => good.id === MEAD_GOOD_ID);
+  if (mead === undefined) return [];
+  const formed = content.goods.filter((good) => good.equip?.formedFrom?.includes(MEAD_GOOD_ID) === true);
+  return [mead.typeId, ...formed.map((good) => good.typeId)];
+}
 
 export interface ResidentsProjectionContext {
   readonly localPlayer: number;
@@ -40,8 +48,9 @@ export interface ResidentsProjectionContext {
   readonly content: ContentSet;
   /** The map's own string by id, which names a settler the map named. */
   readonly mapText?: ((stringId: number) => string | undefined) | undefined;
-  /** The mead good's type id; without one in the content nobody lacks mead. */
-  readonly meadGood: number | undefined;
+  /** The goods that give a man his mead: mead and what forms from it (provisions). With none in the
+   *  content nobody lacks mead. */
+  readonly meadGoods: readonly number[];
   /** What a worker is set to make (`createProductSelectionCache`); absent lists no products. */
   readonly products?: ((snapshot: WorldSnapshot, ent: SnapshotEntity) => ProductSelection | null) | undefined;
 }
@@ -124,9 +133,8 @@ function lacksOf(
   if (!fighter && !isBoundByMarriage(snapshot, ent) && !isMarrying(ent)) lacks.push('partner');
   if (kind === 'woman' && !hasGrowingChild(snapshot, ent)) lacks.push('children');
   if (kind === 'soldier' && !worn.weapon) lacks.push('weapon');
-  if (dressable && ctx.meadGood !== undefined && jobType !== null && !worn.misc.includes(ctx.meadGood)) {
-    lacks.push('mead');
-  }
+  const carriesMead = ctx.meadGoods.some((good) => worn.misc.includes(good));
+  if (dressable && ctx.meadGoods.length > 0 && jobType !== null && !carriesMead) lacks.push('mead');
   return lacks;
 }
 

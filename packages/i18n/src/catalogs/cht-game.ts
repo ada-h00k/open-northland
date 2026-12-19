@@ -1052,6 +1052,8 @@ export const chtGame = {
       frost: '命中時附加寒霜並凍結',
       uses: '{count} 口',
       lasting: '永不耗損',
+      portions: '{count} 份',
+      soldierOnly: '士兵攜帶時：{effect}',
     },
     buildingPanel: {
       prevTooltip: '同類型的上一座建築',
@@ -1556,6 +1558,10 @@ export const chtGame = {
         },
         giveWoodenTools: { label: '木質工具', tip: '從事某項職業的人會拿到木質工具。' },
         giveMead: { label: '蜂蜜酒', tip: '每位沒有蜂蜜酒的成年男性都會去倉庫領一些。' },
+        giveProvisions: {
+          label: '乾糧',
+          tip: '每位沒有乾糧的士兵都會去倉庫領取。倉庫沒有乾糧時，他會領取食物和蜂蜜酒，兩者在他的行囊裡合成乾糧。',
+        },
         giveFoodPotions: {
           label: '營養藥水',
           tip: '每位沒有營養藥水的男性都會去倉庫領一瓶。先拿大瓶，沒有大瓶時才拿小瓶。',

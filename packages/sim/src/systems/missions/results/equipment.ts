@@ -1,4 +1,4 @@
-import { type EquipCategory, MISSION_BEHAVIOUR } from '@open-northland/data';
+import { type EquipCategory, type EquipClass, MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   Equipment,
   ensureEquipment,
@@ -10,11 +10,12 @@ import { ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { towerPostFor } from '../../conflict/tower-post.js';
 import type { ContentContext, SystemContext } from '../../context.js';
+import { formCarriedGoods } from '../../equipment/index.js';
 import {
-  canEquipCategory,
   heroMayCarry,
   isHero,
   mayChangeEquipSlot,
+  tradeMayCarry,
   trySettlerIdentity,
 } from '../../readviews/index.js';
 import { wieldWeaponGoodInPlace } from '../../settlers/atomics/effects/goods/weapon-class.js';
@@ -46,13 +47,14 @@ export function equipScriptedHumans(
 ): void {
   const { world, ctx } = pass;
   const { good, sharePct } = op;
-  const category = contentIndex(ctx.content).goods.get(good)?.equip?.category;
-  if (category === undefined) {
+  const equip = contentIndex(ctx.content).goods.get(good)?.equip;
+  if (equip === undefined) {
     pass.reportFailed(index, op.opcode);
     return;
   }
+  const category = equip.category;
   for (const e of missionHumansInOwnBody(world, op.humanId)) {
-    if (!isLiving(world, e) || !mayTake(world, ctx, e, good, category)) continue;
+    if (!isLiving(world, e) || !mayTake(world, ctx, e, good, equip)) continue;
     const place =
       category === 'misc' ? (world.tryGet(e, Equipment)?.misc.indexOf(null) ?? FIRST_MISC_PLACE) : 0;
     if (place < 0) continue;
@@ -60,6 +62,7 @@ export function equipScriptedHumans(
     ensureEquipment(world, e);
     if (category === 'weapon') wieldWeaponGoodInPlace(world, ctx, e, good);
     else writeEquipSlot(world, e, category, place, { goodType: good, degreeOfUse: ZERO });
+    if (category === 'misc') formCarriedGoods(world, ctx, e);
   }
 }
 
@@ -99,19 +102,13 @@ function glows(world: World, e: Entity): boolean {
   return hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.GLOWS);
 }
 
-/** Whether `e` may take `good` into its `category` slot: a grown man who is no hero what his trade may
- *  wear, a hero what he may carry. */
-function mayTake(
-  world: World,
-  ctx: ContentContext,
-  e: Entity,
-  good: number,
-  category: EquipCategory,
-): boolean {
+/** Whether `e` may take `good`, of class `equip`: a grown man who is no hero what his trade may carry, a
+ *  hero what he may carry. */
+function mayTake(world: World, ctx: ContentContext, e: Entity, good: number, equip: EquipClass): boolean {
   const settler = trySettlerIdentity(world, ctx.content, e);
   if (settler === undefined || glows(world, e)) return false;
-  if (!mayChangeEquipSlot(world, e, category)) return false;
+  if (!mayChangeEquipSlot(world, e, equip.category)) return false;
   return isHero(world, e)
     ? heroMayCarry(ctx.content, good)
-    : canEquipCategory(ctx.content, settler.jobType, category);
+    : tradeMayCarry(ctx.content, settler.jobType, equip);
 }

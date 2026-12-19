@@ -182,6 +182,9 @@ export const SETTLERS: ArticleGroup = {
         {
           p: 'Un colono solo sceglie il compagno che costa meno lavoro al villaggio: di preferenza qualcuno vicino che sta in ozio o che ha bisogno di parlare a sua volta. Più bassa è la sua socialità, più lontano va e più facilmente distoglie dal lavoro chi non ha bisogno di parlare. Già prima, quando la socialità scende sotto il {{need.passingChatPct}}%, tra un compito e il successivo scambia due parole con un vicino che sta in ozio o che vuole parlare a sua volta: uno scambio breve, al massimo a pochi passi dal lavoro.',
         },
+        {
+          p: 'Un soldato con cibo o provviste nella bisaccia li mangia sul posto prima di andare da qualche parte a mangiare: [[article:draughts|Pozioni e amuleti]].',
+        },
       ],
       see: [
         'article:food',
@@ -233,6 +236,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           p: 'Le dispense delle altre famiglie e le scorte degli altri giocatori sono chiuse. Un cespuglio non è di nessuno. I [[article:roads|cartelli indicatori]] estendono queste distanze. Nessuno mangia o porta a casa scorte al di sotto della [[article:hauling|scorta minima]].',
+        },
+        {
+          p: 'Un soldato può anche portare cibo nella bisaccia e mangiarlo sul posto: [[article:draughts|Pozioni e amuleti]].',
         },
         {
           h: 'Rifornimento della dispensa',
@@ -475,6 +481,7 @@ export const SETTLERS: ArticleGroup = {
                 'un lavoratore con un attrezzo di legno, se «Attrezzi di ferro» è acceso',
               ],
               ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],
+              ['[[good:provisions|Provviste]]', 'spento', 'Soldati'],
               [
                 'Pozioni nutrienti, Pozioni di resistenza, Pozioni di guarigione',
                 'spento',
@@ -554,6 +561,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             "L'assistente non equipaggia donne, bambini o [[article:heroes|eroi]]. Alla guarnigione di una torre dà solo l'[[good:mead|Idromele]].",
             "L'assistente non distribuisce scorte al di sotto della [[article:hauling|scorta minima]].",
+            'Con Provviste attivo, un soldato che ne è privo preleva [[good:provisions|Provviste]] da un magazzino. Se nessun magazzino ne ha, prende cibo e idromele, che nella sua bisaccia diventano provviste. Un soldato con provviste o con un Amuleto del viandante non riceve né provviste né idromele.',
             "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",
             'Un colono ha {{amulet.slots}} spazi per pozioni e amuleti: [[article:draughts|Pozioni e amuleti]].',
           ],
@@ -617,6 +625,17 @@ export const SETTLERS: ArticleGroup = {
             num: [1],
             foot: 'Nessuno prepara più pozioni nutrienti o di resistenza: si trovano sulle mappe o si ottengono con il commercio o come tributo. Pozioni di guarigione: [[article:health|Salute e guarigione]].',
           },
+        },
+        {
+          h: 'Il cibo del soldato',
+        },
+        {
+          list: [
+            "Un soldato può portare cibo nella bisaccia, un pezzo per spazio. Lo preleva da un magazzino come l'idromele: dai l'ordine nel suo pannello o attiva Provviste nella finestra [[article:assistant|Assistente]]. Quando la sua energia scende al {{need.drivePct}}% si ferma e lo mangia sul posto: +{{draught.foodPct}}% di energia, quanto un [[article:food|pasto fuori casa]].",
+            'Un pezzo di cibo e un idromele non ancora iniziato nella bisaccia di un soldato diventano subito [[good:provisions|Provviste]], che occupano uno spazio.',
+            "Le provviste hanno {{draught.provisionsUses}} porzioni. Una porzione dà +{{draught.provisionsEnergyPct}}% di energia e +{{draught.provisionsStaminaPct}}% di resistenza e ne rallenta il calo come un sorso di idromele. Un soldato la mangia quando berrebbe l'idromele, oppure quando energia o resistenza scendono al {{need.drivePct}}%. Le provviste vengono prima dell'idromele.",
+            'Solo i soldati portano cibo e provviste. Un soldato che cambia professione posa a terra i pezzi non iniziati e perde le provviste già iniziate.',
+          ],
         },
         {
           h: 'Amuleti',
@@ -684,6 +703,7 @@ export const SETTLERS: ArticleGroup = {
             head: ['Chi', 'Cosa porta'],
             rows: [
               ['Uomo adulto', '{{amulet.slots}} spazi per pozioni e amuleti, in qualsiasi professione.'],
+              ['Soldato', 'In quegli spazi anche cibo e [[good:provisions|Provviste]].'],
               ['Donna, bambino', 'Niente.'],
             ],
             foot: 'Cosa porta un eroe: [[article:heroes|Eroi]].',

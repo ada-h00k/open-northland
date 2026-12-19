@@ -155,6 +155,9 @@ export const SETTLERS: ArticleGroup = {
         {
           p: '孤單的居民會挑讓村子少耽誤工作的人交談：最好是附近閒著的人，或同樣想交談的人。社交越低，他走得越遠，也越會把不需要交談的人從工作中叫走。在那之前，社交一旦低於{{need.passingChatPct}}%，他會在兩件工作之間和身邊閒著或同樣想交談的人聊上一小段，最多走開幾步。',
         },
+        {
+          p: '行囊裡有食物或乾糧的士兵會先就地吃掉，然後才會走去別處用餐：[[article:draughts|飲品與護符]]。',
+        },
       ],
       see: [
         'article:food',
@@ -206,6 +209,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           p: '別家的存糧和其他玩家的儲備都吃不到，灌木不歸任何人。[[article:roads|路標]]能擴大這些範圍。低於[[article:hauling|最低庫存]]的貨物，沒人會吃，也沒人會拿回家。',
+        },
+        {
+          p: '士兵還可以把食物帶在行囊裡，就地食用：[[article:draughts|飲品與護符]]。',
         },
         {
           h: '往家裡運糧',
@@ -427,6 +433,7 @@ export const SETTLERS: ArticleGroup = {
               ['鐵質工具、木質工具', '關', '除士兵、[[job:scout|偵察兵]]和平民外的所有在職者'],
               ['鐵質工具：替換木質工具', '開', '拿著木質工具的在職者，前提是鐵質工具開關已開'],
               ['[[good:mead|蜂蜜酒]]', '關', '平民、工人、士兵'],
+              ['[[good:provisions|乾糧]]', '關', '士兵'],
               ['營養藥水、耐力藥水、治療藥水', '關', '平民、工人、士兵'],
               ['護符：營養、耐力、旅者、力量、防禦、精準、疾風', '關', '平民、工人、士兵'],
               ['學校畢業生自動分派到工坊', '關', '[[building:school|學校]]畢業生'],
@@ -484,6 +491,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             '助手不給婦女、兒童和[[article:heroes|英雄]]發裝備。箭塔駐軍只發[[good:mead|蜂蜜酒]]。',
             '低於[[article:hauling|最低庫存]]的貨物助手不會發放。',
+            '開啟「乾糧」後，沒有乾糧的士兵會從倉庫領取[[good:provisions|乾糧]]。倉庫都沒有時，他會領取食物和蜂蜜酒，兩者在他的行囊裡合成乾糧。帶著乾糧或旅者護符的士兵既不會再領乾糧，也不會再領蜂蜜酒。',
             '它會補空位，鐵質工具先於木質工具。開了「替換木質工具」後，它還會讓拿著木質工具的在職者去換鐵質工具：[[article:tools|工具]]。其他東西它不會換成更好的。',
             '每個居民有{{amulet.slots}}個飲品和護符欄位：[[article:draughts|飲品與護符]]。',
           ],
@@ -549,6 +557,17 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: '士兵的口糧',
+        },
+        {
+          list: [
+            '士兵可以在行囊裡攜帶食物，每個欄位一份。他像取蜂蜜酒一樣從倉庫領取：在他的面板裡下令，或在[[article:assistant|助手]]視窗中開啟「乾糧」。體力降到{{need.drivePct}}%時，他會停下來就地吃掉：體力+{{draught.foodPct}}%，與[[article:food|在外用餐]]相同。',
+            '士兵行囊裡的一份食物和一瓶未開封的蜂蜜酒會立刻合成[[good:provisions|乾糧]]，只佔一個欄位。',
+            '乾糧有{{draught.provisionsUses}}份。每份體力+{{draught.provisionsEnergyPct}}%、耐力+{{draught.provisionsStaminaPct}}%，並像一口蜂蜜酒那樣減緩兩者的下降。士兵會在該喝蜂蜜酒的時候吃一份，或在體力或耐力降到{{need.drivePct}}%時吃一份。乾糧先於蜂蜜酒。',
+            '只有士兵攜帶食物和乾糧。士兵轉行時會把未動過的放在地上，吃過的乾糧則會遺失。',
+          ],
+        },
+        {
           h: '護符',
         },
         {
@@ -598,6 +617,7 @@ export const SETTLERS: ArticleGroup = {
             head: ['對象', '可攜帶'],
             rows: [
               ['成年男性', '飲品和護符共{{amulet.slots}}個欄位，任何職業都一樣。'],
+              ['士兵', '這些欄位還可以放食物和[[good:provisions|乾糧]]。'],
               ['婦女、兒童', '無。'],
             ],
             foot: '英雄能帶什麼：[[article:heroes|英雄]]。',

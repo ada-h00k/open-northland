@@ -12,7 +12,7 @@ import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { atomicDuration } from '../../readviews/animations.js';
-import { canEquipCategory, heroMayCarry, heroMayChangeSlot } from '../../readviews/equip-pick.js';
+import { heroMayCarry, heroMayChangeSlot, tradeMayCarry } from '../../readviews/equip-pick.js';
 import { isHeroJob } from '../../readviews/jobs.js';
 import { equipErrandConfinement, type NavigationLimit, rankFromSpot } from '../../signposts/index.js';
 import type { RankFrom } from '../../spatial/walk-rank.js';
@@ -118,10 +118,8 @@ function playerIntentAllowed(
   if (hero && !heroMayChangeSlot(intent.group)) return false;
   if (intent.goodType === null) return true;
   if (hero && !heroMayCarry(ctx.content, intent.goodType)) return false;
-  const good = contentIndex(ctx.content).goods.get(intent.goodType);
-  return (
-    good?.equip?.category === intent.group && canEquipCategory(ctx.content, settler.jobType, intent.group)
-  );
+  const equip = contentIndex(ctx.content).goods.get(intent.goodType)?.equip;
+  return equip?.category === intent.group && tradeMayCarry(ctx.content, settler.jobType, equip);
 }
 
 /**

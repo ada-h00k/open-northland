@@ -178,6 +178,8 @@ export const itKnowledge = {
       obtain: 'Come ottenerla',
       fills: 'Prodotta in:',
       gatheredBy: 'Raccolta da:',
+      formed:
+        "Si formano nella bisaccia di un soldato da un'unità di ciascuno, con l'idromele non ancora iniziato:",
       uses: 'A cosa serve',
       ingredient: 'Ingrediente di:',
       material: 'Materiale per:',
@@ -199,6 +201,7 @@ export const itKnowledge = {
       health: '+{pct}% salute',
       drainRelief: 'energia e resistenza calano il {pct}% più lentamente per {time}',
       holdsNeeds: 'energia e resistenza non calano',
+      soldierOnly: 'lo porta solo un soldato',
       dealt: 'Danno ×{factor}',
       taken: 'Danno subito ×{factor}',
       critical: '{chance}% di probabilità di un colpo ×{factor}',
@@ -211,6 +214,7 @@ export const itKnowledge = {
         few: '{count} sorsi',
         many: '{count} sorsi',
       },
+      usesPortion: { one: '{count} porzione', few: '{count} porzioni', many: '{count} porzioni' },
     },
     building: {
       aura: {

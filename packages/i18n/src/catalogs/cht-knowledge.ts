@@ -159,6 +159,7 @@ export const chtKnowledge = {
       obtain: '獲取方式',
       fills: '產自：',
       gatheredBy: '採集者：',
+      formed: '士兵同時攜帶以下物品各一份且蜂蜜酒未開封時，自動合成：',
       uses: '用途',
       ingredient: '原料：',
       material: '材料：',
@@ -180,6 +181,7 @@ export const chtKnowledge = {
       health: '生命值+{pct}%',
       drainRelief: '{time}內體力和耐力下降速度減慢{pct}%',
       holdsNeeds: '體力和耐力不再下降',
+      soldierOnly: '只有士兵可以攜帶',
       dealt: '傷害×{factor}',
       taken: '受到傷害×{factor}',
       critical: '{chance}%機率造成×{factor}傷害',
@@ -188,6 +190,7 @@ export const chtKnowledge = {
       usesBoots: '{count}點',
       usesTool: '可用{count}次',
       usesSip: { one: '{count}口', few: '{count}口', many: '{count}口' },
+      usesPortion: { one: '{count}份', few: '{count}份', many: '{count}份' },
     },
     building: {
       aura: {

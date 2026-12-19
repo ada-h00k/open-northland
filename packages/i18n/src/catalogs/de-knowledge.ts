@@ -178,6 +178,7 @@ export const deKnowledge = {
       obtain: 'So bekommst du sie',
       fills: 'Entsteht in:',
       gatheredBy: 'Abgebaut von:',
+      formed: 'Entsteht im Gepäck eines Soldaten aus je einer Einheit, wenn der Met unangebrochen ist:',
       uses: 'Wofür man sie braucht',
       ingredient: 'Zutat für:',
       material: 'Baustoff für:',
@@ -199,6 +200,7 @@ export const deKnowledge = {
       health: '+{pct}% Gesundheit',
       drainRelief: 'Energie und Kondition sinken {time} lang {pct}% langsamer',
       holdsNeeds: 'Energie und Kondition sinken nicht',
+      soldierOnly: 'Nur ein Soldat trägt ihn',
       dealt: 'Schaden ×{factor}',
       taken: 'Erlittener Schaden ×{factor}',
       critical: '{chance}% Chance auf ×{factor}',
@@ -211,6 +213,7 @@ export const deKnowledge = {
         few: '{count} Schlucke',
         many: '{count} Schlucke',
       },
+      usesPortion: { one: '{count} Portion', few: '{count} Portionen', many: '{count} Portionen' },
     },
     building: {
       aura: {
