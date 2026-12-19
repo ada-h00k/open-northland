@@ -57,11 +57,11 @@ const MASON_HUT: Extract<BuildOrderEntry, { kind: 'place' }> = {
  *  and one more the seat may own already out of the mill's reach. */
 const OPENING_WELLS_CAP = 2;
 
-/** The settlers one brewery keeps in mead (measured on magiczny_las to game minute 120): it brews about 260
- *  bottles an hour, half of its two brewers' 480 at a 15 s brew, since its one carrier fetches all three
- *  inputs of a bottle; a man at work drinks about 1.2 bottles an hour of the four-sip, twelve-minute mead,
- *  and three in four settlers are men. Owner ruling: no more than three breweries. */
-const SETTLERS_PER_BREWERY = 300;
+/** The settlers one brewery keeps in mead (measured on magiczny_las): it brews 255-275 bottles an hour, an
+ *  adult drinks 1.15 to 1.3 bottles an hour of the four-sip, seven-minute mead, and the seat counts its
+ *  children too, about 1.11 settlers per adult, so one brewery keeps about 220-250 settlers. Owner ruling:
+ *  no more than three breweries. */
+const SETTLERS_PER_BREWERY = 200;
 
 const SECOND_BREWERY_FROM_SETTLERS = SETTLERS_PER_BREWERY;
 
