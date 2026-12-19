@@ -27,7 +27,13 @@ import {
 } from '../lifecycle/needs/index.js';
 import { MEAL_BREAK_RETRY_TICKS, mayLeaveForMeal, startMealBreak } from '../orders/meal-break.js';
 import { atomicClipName, atomicDuration, atomicEventChannelDelta } from '../readviews/animations.js';
-import { ATOMIC_EVENT_CHANNEL, isFood, jobIgnoresHomeHouse, settlerIdentity } from '../readviews/index.js';
+import {
+  ATOMIC_EVENT_CHANNEL,
+  isCandyMeal,
+  isFood,
+  jobIgnoresHomeHouse,
+  settlerIdentity,
+} from '../readviews/index.js';
 import { isAboardShip } from '../readviews/vehicles.js';
 import { MEAL_UNITS } from '../settlers/atomics/effects/goods/index.js';
 import { EAT_ATOMIC_ID, mealAtomicId, SLEEP_ATOMIC_ID } from '../settlers/atomics/start.js';
@@ -147,16 +153,29 @@ function eatAboard(world: World, ctx: SystemContext, e: Entity, vehicle: Entity)
   const settler = settlerIdentity(world, ctx.content, e);
   if (needLevel(world.get(e, SettlerNeeds), 'hunger', ctx.tick) < NEED_DRIVE_THRESHOLD) return false;
   if (!due(ctx, e, atomicDuration(ctx.content, settler, EAT_ATOMIC_ID))) return false;
-  const food = vehicleStockEntries(world.get(vehicle, VehicleStock)).find(
-    ([good, line]) => line.current > 0 && isFood(ctx, good),
-  );
+  const food = mealAboard(ctx, vehicleStockEntries(world.get(vehicle, VehicleStock)));
   if (food === undefined) return false;
-  const worth = clipWorth(ctx, world, e, mealAtomicId(ctx.content, settler, food[0]), HUNGER);
-  if (worth <= 0 || !consumeVehicleGood(world, vehicle, ctx.content, food[0])) return false;
-  recordGoods(world, ownerOf(world, e), 'goodsConsumed', food[0], MEAL_UNITS);
+  const worth = clipWorth(ctx, world, e, mealAtomicId(ctx.content, settler, food), HUNGER);
+  if (worth <= 0 || !consumeVehicleGood(world, vehicle, ctx.content, food)) return false;
+  recordGoods(world, ownerOf(world, e), 'goodsConsumed', food, MEAL_UNITS);
   const s = mutNeeds(world, e, ctx.tick);
   s.hunger = applyNeedUnits(s.hunger, worth);
   return true;
+}
+
+/** The good a rider eats off the ship's ascending stock `lines`: a candy meal before plain food, as off a
+ *  store's shelf (`stockedMealGood`), the lowest good type within each. */
+function mealAboard(
+  ctx: SystemContext,
+  lines: readonly (readonly [number, { readonly current: number }])[],
+): number | undefined {
+  let plain: number | undefined;
+  for (const [good, line] of lines) {
+    if (line.current <= 0 || !isFood(ctx, good)) continue;
+    if (isCandyMeal(ctx.content, good)) return good;
+    plain ??= good;
+  }
+  return plain;
 }
 
 function sleepAboard(world: World, ctx: SystemContext, e: Entity): boolean {

@@ -18,6 +18,7 @@ import {
   BUSH_AT_HAND_NODES,
   chooseMeal,
   collectTargets,
+  storedFoodGood,
 } from '../../../../src/systems/settlers/targets/index.js';
 import { collectSupplyTally } from '../../../../src/systems/stores/index.js';
 import { retypeHouse, standingHouse } from '../../../fixtures/buildings.js';
@@ -30,6 +31,9 @@ import { grassNodeMap } from '../../../fixtures/terrain.js';
 const FOOD = 3;
 const BREAD = 7;
 const FISH = 101;
+/** The candy meals: the stored form and the bakery's dish that becomes it. */
+const FOOD_EXTRA = 102;
+const CANDY = 103;
 const HOME = 90;
 const FOOD_PROCESSOR = 91;
 const SOURCES = ['store', 'ground', 'producer', 'bush', 'home'] as const;
@@ -56,7 +60,12 @@ function fixture() {
   const content = parseContentSet(
     withLooks({
       ...base,
-      goods: [...base.goods, { typeId: FISH, id: 'fish', weight: 1 }],
+      goods: [
+        ...base.goods,
+        { typeId: FISH, id: 'fish', weight: 1 },
+        { typeId: FOOD_EXTRA, id: 'food_extra', weight: 1 },
+        { typeId: CANDY, id: 'candy', weight: 1 },
+      ],
       buildings: [
         ...base.buildings,
         {
@@ -243,5 +252,19 @@ describe('the meal choice', () => {
     sim.world.mut(workshop, Stockpile).amounts.set(BREAD, 0);
     expect(sourceOf(pick())).toBe(bush);
     expect(sim.checkInvariants()).toEqual([]);
+  });
+
+  it('eats the candy before plain food where both lie at one place: a store, the home larder, a workshop', () => {
+    const { sim, add, pick } = fixture();
+    const store = add('store', NEAR);
+    const home = add('home', HOME_IN_RANGE);
+    const workshop = add('producer', FAR);
+    sim.world.mut(store, Stockpile).amounts.set(FOOD_EXTRA, 1);
+    sim.world.mut(home, Stockpile).amounts.set(FOOD_EXTRA, 1);
+    sim.world.mut(workshop, Stockpile).amounts.set(CANDY, 1);
+
+    const meal = (source: Entity) => storedFoodGood(sim.world, ctxOf(sim), source);
+    expect([meal(store), meal(home), meal(workshop)]).toEqual([FOOD_EXTRA, FOOD_EXTRA, CANDY]);
+    expect(pick()).toMatchObject({ kind: 'store', store: home, goodType: FOOD_EXTRA, atHome: true });
   });
 });

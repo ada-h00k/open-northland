@@ -157,8 +157,7 @@ export class ExternalFoodIndex {
   }
 
   /** The lowest of the ascending `roomy` foods, or `only` among them when given, that `store` holds a unit
-   *  of no walker has claimed: the `lowestStockedFood` pick, probed per food rather than over the store's
-   *  whole inventory. */
+   *  of no walker has claimed, probed per food rather than over the store's whole inventory. */
   private liftableFood(store: Entity, roomy: readonly number[], only: number | undefined): number | null {
     const { world, supply } = this;
     const amounts = accessibleStockAmounts(world, store);
@@ -224,7 +223,7 @@ export class ExternalFoodIndex {
   }
 }
 
-/** Every good a family takes away as food (see `lowestStockedFood`), ascending, per content set. */
+/** Every good a family takes away as food, judged on its edible form, ascending, per content set. */
 const familyFoodsByContent = new WeakMap<ContentSet, readonly number[]>();
 
 function familyFoods(content: ContentSet): readonly number[] {

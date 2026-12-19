@@ -12,7 +12,7 @@ import { intersectReach, reachBox } from '../../../nav/range-search.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { pileUnderEnemyTowers } from '../../conflict/tower-reach.js';
 import type { SystemContext } from '../../context.js';
-import { lowestStockedFood } from '../../family/food-sources.js';
+import { stockedMealGood } from '../../family/food-sources.js';
 import { builtHomeType, HOME_ERRAND_RANGE_NODES, homeUsedBy, isHome } from '../../family/households.js';
 import { routeRegions } from '../../footprint/index.js';
 import { goodsSearchLimitAt } from '../../signposts/reach.js';
@@ -27,13 +27,12 @@ import { unclaimedGoodsAt } from './stores/stock.js';
 import { interactionCell } from './workplaces.js';
 
 /**
- * A store's candidate food good: its lowest-goodType stocked edible, or null when it holds none or has
- * no `Stockpile` at all. Canonical order, and side-effect-free so the ring may re-evaluate it on
- * the fallback scan.
+ * A store's candidate food good: its stocked candy meal, else its plain food, the lowest good type within
+ * each ({@link stockedMealGood}), or null when it holds none or has no `Stockpile` at all. Canonical order,
+ * and side-effect-free so the ring may re-evaluate it on the fallback scan.
  *
  * Edibility is judged on the good's edible form, since consuming a stocked dish is itself the
- * conversion. The returned type is the raw one, which is what comes off the shelf. The family's
- * {@link lowestStockedFood} is the same pick; a store with no shelf at all answers null.
+ * conversion. The returned type is the raw one, which is what comes off the shelf.
  *
  * A good its owner's storage minimum holds back is passed over, and given `claims`, so is one whose every
  * unit here is claimed by a settler walking to take it.
@@ -44,7 +43,7 @@ export function storedFoodGood(
   entity: Entity,
   claims?: SupplyTally,
 ): number | null {
-  return lowestStockedFood(world, ctx.content, entity, unclaimedGoodsAt(world, ctx, claims, entity));
+  return stockedMealGood(world, ctx.content, entity, unclaimedGoodsAt(world, ctx, claims, entity));
 }
 
 /**
@@ -112,8 +111,8 @@ export type MealTarget = (
  * 1. Its own family larder, when its door lies within {@link HOME_ERRAND_RANGE_NODES}. Original
  *    behavior: the home comes before any other food, on the need's first attempt and off its two food
  *    slots. Project rule: on every attempt, a door the last walk failed on being skipped, and off the
- *    larder's lowest stocked edible. Owner's rule: not beyond the walk range (see the constant), so a
- *    settler working far from home eats near its work.
+ *    larder's stocked meal ({@link storedFoodGood}). Owner's rule: not beyond the walk range (see the
+ *    constant), so a settler working far from home eats near its work.
  * 2. The nearest of its own side's stocked food outside a home - a storehouse, a kitchen's loaves, a
  *    farm's meat, a pile on the ground but not under an enemy tower - inside the goods search reach
  *    ({@link goodsSearchLimitAt}: the original's local search and the signposts it finds), and a ripe bush

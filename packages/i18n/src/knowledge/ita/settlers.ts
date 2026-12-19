@@ -221,7 +221,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Un colono mangia anche dalle scorte di una bottega. In un magazzino prende prima il cibo, poi la torta.',
+          p: 'Un colono mangia anche dalle scorte di una bottega. Dove torta e cibo stanno nello stesso posto, un magazzino, la sua casa o una bottega, prende prima la torta: il cibo ha più usi. Dove va a mangiare lo decide la distanza.',
         },
         {
           h: 'Dove mangia un colono',

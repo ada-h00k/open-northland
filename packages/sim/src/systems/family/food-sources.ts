@@ -14,7 +14,7 @@ import { contentIndex } from '../../core/content-index.js';
 import { JournaledCaptures } from '../../ecs/journaled-captures.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
-import { isEdibleFoodIn, isLivestockWorkplaceType } from '../readviews/index.js';
+import { isCandyMeal, isEdibleFoodIn, isLivestockWorkplaceType } from '../readviews/index.js';
 import { NodeBuckets } from '../spatial/nodes.js';
 import { accessibleStockAmounts, recipeConsumes } from '../stores/index.js';
 import { SidedCandidates, sidesMatch } from './candidate-sides.js';
@@ -183,18 +183,20 @@ function isFoodSource(world: World, content: ContentSet, e: Entity): boolean {
   if (building !== undefined && contentIndex(content).buildings.get(building.buildingType)?.kind === 'home') {
     return false;
   }
-  return lowestStockedFood(world, content, e) !== null;
+  return stockedMealGood(world, content, e) !== null;
 }
 
 /**
- * The lowest stocked good (ascending good type) a family may take away from `store` as food, or null when
- * it holds none. Tested on the good's edible form, since the family's lift performs that conversion; the
- * returned type is the raw one to lift. Recipe inputs remain reserved for production, even when edible.
- * `accepts`, when given, further restricts the raw good. A raw
- * min-scan over `keys()` plus `get`: the pick is order-free, and both the canonical sorted view and
- * destructured entries would allocate per store on the capture path and in every settler's larder search.
+ * The stocked good a settler eats off `store`, or null when it holds no food: a candy meal
+ * ({@link isCandyMeal}) before plain food, the lowest good type within each. Our rule: plain food has more
+ * uses (a soldier's bag, provisions, recipes, children), so where both lie at one place the eater takes the
+ * candy. Tested on the good's edible form, since the lift performs that conversion; the returned type is
+ * the raw one to lift. Recipe inputs remain reserved for production, even when edible. `accepts`, when
+ * given, further restricts the raw good. A raw scan over `keys()` plus `get`: the pick is order-free, and
+ * both the canonical sorted view and destructured entries would allocate per store on the capture path and
+ * in every settler's larder search.
  */
-export function lowestStockedFood(
+export function stockedMealGood(
   world: World,
   content: ContentSet,
   store: Entity,
@@ -207,11 +209,17 @@ export function lowestStockedFood(
     building === undefined
       ? undefined
       : contentIndex(content).mergedRecipeByBuilding.get(building.buildingType)?.inputs;
-  let lowest: number | null = null;
+  let candy: number | null = null;
+  let plain: number | null = null;
   for (const goodType of amounts.keys()) {
-    if ((amounts.get(goodType) ?? 0) <= 0 || (lowest !== null && goodType >= lowest)) continue;
+    if ((amounts.get(goodType) ?? 0) <= 0) continue;
+    const sweet = isCandyMeal(content, goodType);
+    const best = sweet ? candy : plain;
+    if (best !== null && goodType >= best) continue;
     if (!isEdibleFoodIn(content, goodType) || recipeConsumes(inputs, goodType)) continue;
-    if (accepts === undefined || accepts(goodType)) lowest = goodType;
+    if (accepts !== undefined && !accepts(goodType)) continue;
+    if (sweet) candy = goodType;
+    else plain = goodType;
   }
-  return lowest;
+  return candy ?? plain;
 }

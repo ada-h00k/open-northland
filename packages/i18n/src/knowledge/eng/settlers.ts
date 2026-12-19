@@ -212,7 +212,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: "A settler also eats from a workshop's stock. In a store he takes Food first, then Cake.",
+          p: "A settler also eats from a workshop's stock. Where Cake and Food lie at one place, a store, his home or a workshop, he takes the Cake first: Food has more uses. Where he goes to eat is decided by distance.",
         },
         {
           h: 'Where a settler eats',

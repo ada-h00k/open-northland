@@ -68,7 +68,15 @@ export {
   mayChangeEquipSlot,
   tradeMayCarry,
 } from './equip-pick.js';
-export { edibleGoodFormOf, exportedGoodForm, foldDishes, isEdibleFoodIn, isFood, isFoodIn } from './food.js';
+export {
+  edibleGoodFormOf,
+  exportedGoodForm,
+  foldDishes,
+  isCandyMeal,
+  isEdibleFoodIn,
+  isFood,
+  isFoodIn,
+} from './food.js';
 export {
   type HouseKey,
   houseHitpointsOf,

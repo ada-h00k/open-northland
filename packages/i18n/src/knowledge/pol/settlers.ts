@@ -211,7 +211,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Osadnik je też z zapasu warsztatu. W magazynie bierze najpierw Żywność, a później Ciastka.',
+          p: 'Osadnik je też z zapasu warsztatu. Gdy w jednym miejscu, w magazynie, w domu czy w warsztacie, leżą i Ciastka, i Żywność, bierze najpierw Ciastko: Żywność ma więcej zastosowań. O tym, dokąd idzie jeść, decyduje odległość.',
         },
         {
           h: 'Gdzie je osadnik',

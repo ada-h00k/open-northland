@@ -221,7 +221,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Ein Siedler isst auch aus dem Vorrat einer Werkstatt. Im Lager nimmt er zuerst Nahrung, danach Kuchen.',
+          p: 'Ein Siedler isst auch aus dem Vorrat einer Werkstatt. Liegen an einem Ort, im Lager, im Haus oder in der Werkstatt, Kuchen und Nahrung, nimmt er zuerst den Kuchen: Nahrung hat mehr Verwendungen. Wohin er zum Essen geht, entscheidet die Entfernung.',
         },
         {
           h: 'Wo ein Siedler isst',
