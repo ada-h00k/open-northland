@@ -9,7 +9,7 @@ import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../order/limits.js';
 /** A seat with fewer buildable grass nodes than this within {@link BUILD_SEARCH_MAX_RADIUS_NODES} of its
  *  base is short of grass (authored): about the reserved zones of the full list's farm, wells, hives and
  *  herb hut. On the decoded maps the snow-corner seats of zimna_wojna hold 140-480 such nodes, the green
- *  starts 1000-1900. Such a seat raises one building of each bio-pattern type
+ *  starts 1000-1900. Such a seat raises one building of each {@link grassBound} type
  *  (`../steps/status.ts`) and keeps the rest off the grass while {@link grassReserved}. */
 const GRASS_SCARCE_BELOW_NODES = 600;
 
@@ -59,8 +59,7 @@ export function grassBoundEntry(ctx: SystemContext, entry: BuildOrderEntry): boo
 }
 
 /** Whether a seat short of grass still keeps it for the order: while some grass-bound step of a line
- *  stands unmet. Once the last of them is placed, the herb hut on the default order, the other buildings
- *  may take the grass that is left. */
+ *  stands unmet. Once the last of them is placed, the other buildings may take the grass that is left. */
 export function grassReserved(
   ctx: SystemContext,
   terrain: TerrainGraph,

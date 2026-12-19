@@ -66,22 +66,22 @@ export type BuildOrderEntry =
    *  `radius` world-metric nodes, or while the seat has none of those; a `near` affinity on the same id
    *  then pulls the spot toward the first one lacking. `onlyWhen: 'needsShips'` skips the entry while
    *  the seat needs no ships, its rival reached by land and no colony kept (`../../sea-route.ts`),
-   *  `'grassScarce'` while the seat has grass enough (`../ground/grass-reserve.ts`), `'livestock'` while the
-   *  seat keeps no pair of either species (`../../herd.ts`). An entry of a grass building with no grass left
-   *  for it is passed over unless `essential`, which holds its line until it stands. `belowTier` stops the
-   *  count below that tier of the chain, so buildings placed straight at it never meet the entry. `role`
-   *  counts only the joineries of the counted tiers holding that role (`../../joinery-role.ts`). `holdUntil`
-   *  holds the line on the unmet entry, acting on nothing, until its {@link StepHold} is met. `aheadOfCrews`
-   *  places the copy without waiting for the crews of those standing (`../steps/holds.ts`). `room` names the
-   *  buildings that later stand beside this one: the spot is scored by the free ground around it against
-   *  their footprints (`../ground/placement.ts`). `amongHomes` searches as a home does, on the far side of
-   *  the base from the field farms. `core` gives the step an earned workshop's turn while no food turn waits
-   *  (`../turns.ts`). `firstRank` keeps the turn of a first new kind, or the earned one, beside a rising site
-   *  of its own line and when the seat owns a building of its kind, so it goes up with the bread chain's
-   *  first buildings. `atUnlock` places the entry the moment its building unlocks, over the site pace and
-   *  ahead of the lanes and the other lines, unless the seat is attacked (`../turns.ts`).
-   *  `lockPasses` passes over the entry while its building's tier is locked instead of holding its line.
-   *  `yieldsRoom` passes over an entry whose search finds no spot, a copy on a seat short of ground. */
+   *  `'livestock'` while the seat keeps no pair of either species (`../../herd.ts`). An entry of a grass
+   *  building with no grass left for it is passed over unless `essential`, which holds its line until it
+   *  stands. `belowTier` stops the count below that tier of the chain, so buildings placed straight at it
+   *  never meet the entry. `role` counts only the joineries of the counted tiers holding that role
+   *  (`../../joinery-role.ts`). `holdUntil` holds the line on the unmet entry, acting on nothing, until its
+   *  {@link StepHold} is met. `aheadOfCrews` places the copy without waiting for the crews of those standing
+   *  (`../steps/holds.ts`). `room` names the buildings that later stand beside this one: the spot is scored
+   *  by the free ground around it against their footprints (`../ground/placement.ts`). `amongHomes` searches
+   *  as a home does, on the far side of the base from the field farms. `core` gives the step an earned
+   *  workshop's turn while no food turn waits (`../turns.ts`). `firstRank` keeps the turn of a first new
+   *  kind, or the earned one, beside a rising site of its own line and when the seat owns a building of its
+   *  kind, so it goes up with the bread chain's first buildings. `atUnlock` places the entry the moment its
+   *  building unlocks, over the site pace and ahead of the lanes and the other lines, unless the seat is
+   *  attacked (`../turns.ts`). `lockPasses` passes over the entry while its building's tier is locked instead
+   *  of holding its line. `yieldsRoom` passes over an entry whose search finds no spot, a copy on a seat
+   *  short of ground. */
   | {
       readonly kind: 'place';
       readonly building: string;
@@ -90,7 +90,7 @@ export type BuildOrderEntry =
       readonly ground?: 'plantable';
       readonly needsResources?: readonly string[];
       readonly unlessWithin?: { readonly building: string; readonly radius: number };
-      readonly onlyWhen?: 'needsShips' | 'grassScarce' | 'livestock';
+      readonly onlyWhen?: 'needsShips' | 'livestock';
       readonly essential?: true;
       readonly belowTier?: string;
       readonly role?: JoineryRole;

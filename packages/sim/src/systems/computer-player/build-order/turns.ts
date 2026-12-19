@@ -40,9 +40,9 @@ import { upgradeReach } from './supply/upgrade-reach.js';
  *  turn waits: as a new kind the school never won a freed site from the earned workshops, and ahead of the
  *  food it beat the mill and bakery. A `firstRank` step keeps the turn of a first new kind, the earned one
  *  once discovered, beside a rising site of its line and as another of a kind the seat owns (owner
- *  ruling: the first brewery, its hive and well rank with the bakery; on magiczny_las the hive, unlocked
- *  with the brewery, waited out the brewery's eight to ten minute site in the rising turn, and the brewery
- *  brews nothing without honey). */
+ *  ruling: the first brewery, its herb hut, hive and well rank with the bakery; on magiczny_las the hive,
+ *  unlocked with the brewery, waited out the brewery's eight to ten minute site in the rising turn, and the
+ *  brewery brews nothing without honey). */
 export const TURN = { defence: 0, due: 1, food: 2, earned: 3, newKind: 4, more: 5, rising: 6 } as const;
 
 /** Whether `entry` goes up at its building's unlock ({@link BuildOrderEntry} `atUnlock`). */

@@ -423,6 +423,65 @@ describe('workforce module - the farm and mill crews', () => {
   });
 });
 
+const HERB_HUT = 70;
+const HERBALIST = 29;
+const HERB = 62;
+/** The herb hut's herbalist seats, as the real hut's. */
+const HERB_HUT_SEATS = 3;
+
+describe('workforce module - the herb hut crew', () => {
+  it('staffs one herbalist while the herbs keep up and all three while they run short', () => {
+    const base = aiContent();
+    const content = parseContentSet(
+      withLooks({
+        ...base,
+        goods: [
+          ...base.goods,
+          // Field-farmed, as the real herb: the hut sows it.
+          {
+            typeId: HERB,
+            id: 'herb',
+            weight: 1,
+            atomics: { harvest: 31, cultivate: 35, plant: 34 },
+            farming: { stages: 5, yieldPerField: 1, fieldRadius: 8, maxFields: 6 },
+          },
+        ],
+        jobs: [...base.jobs, { typeId: HERBALIST, id: 'herbalist' }],
+        buildings: [
+          ...base.buildings,
+          {
+            typeId: HERB_HUT,
+            id: 'work_herb_hut',
+            kind: 'workplace',
+            workers: [
+              { jobType: HERBALIST, count: HERB_HUT_SEATS },
+              { jobType: CARRIER, count: 1 },
+            ],
+            produces: [HERB],
+            construction: [{ goodType: WOOD, amount: 1 }],
+          },
+        ],
+      }),
+    );
+    const seat = seatOn(content, [HERB_HUT], 1);
+    const hut = entityOfBuilding(seat.sim, HERB_HUT);
+    const { comfort, glut } = linesOf(content, HERB);
+    const tiers = (herbs: number, held: HeldStaff) => {
+      seat.stock([HERB], herbs);
+      return operatorTiers(seat, content, hut, held);
+    };
+    expect(tiers(comfort, alone)).toEqual({ min: 1, target: 1, surplus: 1 });
+    expect(tiers(0, alone)).toEqual({ min: 1, target: HERB_HUT_SEATS, surplus: HERB_HUT_SEATS });
+    // The whole crew stays until the herbs reach their glut line.
+    expect(tiers(comfort, crewOf(HERB_HUT_SEATS))).toEqual({
+      min: 1,
+      target: HERB_HUT_SEATS,
+      surplus: HERB_HUT_SEATS,
+    });
+    expect(tiers(glut, crewOf(HERB_HUT_SEATS))).toEqual({ min: 1, target: 1, surplus: 1 });
+  });
+});
+
 const DRUID_HUT = 72;
 const DRUID = 30;
 

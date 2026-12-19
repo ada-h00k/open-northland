@@ -57,13 +57,15 @@ const MASON_HUT: Extract<BuildOrderEntry, { kind: 'place' }> = {
  *  and one more the seat may own already out of the mill's reach. */
 const OPENING_WELLS_CAP = 2;
 
-/** Owner ruling: the adults live on mead and one brewery feeds many of them, so a further brewery waits
- *  for the people to drink it, but not too long. Authored figures from magiczny_las at game minute 90: two
- *  breweries piled 87-158 mead at 101-209 settlers, while one left 0-11 in store at 120-175 on most seats,
- *  so the second comes from 100 settlers, standing by about 120, and the third from 200. */
-const SECOND_BREWERY_FROM_SETTLERS = 100;
+/** The settlers one brewery keeps in mead (measured on magiczny_las to game minute 80): it brews about 250
+ *  bottles an hour, half of its two brewers' 480 at a 15 s brew, since its one carrier fetches all three
+ *  inputs of a bottle; a man at work drinks about 4.2 bottles an hour of the three-sip, four-minute mead,
+ *  and three in four settlers are men. Owner ruling: no more than three breweries. */
+const SETTLERS_PER_BREWERY = 75;
 
-const THIRD_BREWERY_FROM_SETTLERS = 200;
+const SECOND_BREWERY_FROM_SETTLERS = SETTLERS_PER_BREWERY;
+
+const THIRD_BREWERY_FROM_SETTLERS = 2 * SETTLERS_PER_BREWERY;
 
 /** Owner ruling: a rich seat bakes in about four upper bakeries, the third and fourth, like the breweries,
  *  once the people eat that much bread. Authored figures: magiczny_las seats counted 128-279 settlers at
@@ -82,9 +84,24 @@ const SECOND_JOINERY_FROM_SETTLERS = 150;
  *  the late late game. */
 const SECOND_ARMORY_FROM_SETTLERS = LATE_LATE_GAME_SETTLERS;
 
-/** The `count`th brewery beside the others once the seat counts `fromSettlers` settlers, then a hive and a
- *  well beside it unless theirs stand in reach. */
-function breweryWithHiveAndWell(count: number, wellCap: number, fromSettlers: number): BuildOrderEntry[] {
+/** A herb hut for every brewery, `count` in all, beside them: a hut's three herbalists grow about 240 herbs
+ *  an hour, about what one brewery brews (measured), so unlike the hive and the well a brewery never shares
+ *  one. Placed whatever the crews of those standing, whose herbalists beyond the first work only while herbs
+ *  run short (`../../workforce/staffing-rows.ts`). */
+function herbHuts(count: number): Extract<BuildOrderEntry, { kind: 'place' }> {
+  return {
+    kind: 'place',
+    building: 'work_herb_hut',
+    count,
+    near: [{ kind: 'building', id: 'work_brewery' }],
+    ground: 'plantable',
+    aheadOfCrews: true,
+  };
+}
+
+/** The `count`th brewery beside the others once the seat counts `fromSettlers` settlers, then its herb hut,
+ *  and a hive and a well beside it unless theirs stand in reach. */
+function breweryWithSupplies(count: number, wellCap: number, fromSettlers: number): BuildOrderEntry[] {
   return [
     {
       kind: 'place',
@@ -93,6 +110,7 @@ function breweryWithHiveAndWell(count: number, wellCap: number, fromSettlers: nu
       near: [{ kind: 'building', id: 'work_brewery' }],
       holdUntil: { kind: 'settlers', count: fromSettlers },
     },
+    herbHuts(count),
     {
       kind: 'place',
       building: 'work_hive_00',
@@ -114,9 +132,9 @@ const TOP_POTTERY: StepHold = { kind: 'built', building: 'work_pottery_02' };
 const AMULETS: StepHold = { kind: 'good', good: 'amulet_strength' };
 
 /** Owner ruling: food first, then the people, then the weapons and the joiner, and only then the special
- *  paths: the gold and mushroom gatherers, the first mint and the herb hut wait until the upper bakery, the
- *  brewery, the upper smithy and the upper joinery stand. A building the seat can never raise (the smithy of
- *  a seat without iron) drops out of the wait. */
+ *  paths: the gold gatherer, the first mint and the druids' mushroom gatherer and herb hut wait until the
+ *  upper bakery, the brewery, the upper smithy and the upper joinery stand. A building the seat can never
+ *  raise (the smithy of a seat without iron) drops out of the wait. */
 const AFTER_FOOD_AND_ARMS: StepHold = {
   kind: 'all',
   holds: [
@@ -313,8 +331,11 @@ const GRAIN_FARM: BuildOrderEntry = {
  *  opening's clay and stone gatherers have earned the potter and the mason. */
 export const IRON_CLIMB_FROM_TICKS = minutesToTicks(15);
 
-/** Owner ruling: the mushroom gatherer who opens the herb hut starts in game minute 25-40. */
+/** Owner ruling: the mushroom gatherer who earns the herbalist's trade starts in game minute 25-40. */
 export const MUSHROOMS_FROM_TICKS = minutesToTicks(25);
+
+/** Owner ruling: no herb hut before the bakery, so the gatherer who earns its trade waits for one too. */
+const FIRST_BAKERY_STANDS: StepHold = { kind: 'built', building: 'work_bakery_00' };
 
 /** The clay the seat stores before its clay gatherer goes back to the builders (authored): over the mud's
  *  mid-game glut line (`../../workforce/supply.ts`, 26 units on the default order); on
@@ -476,16 +497,31 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
       id: 'brewery',
       steps: [
         GRAIN_FARM,
+        // The brewery brews with herbs and unlocks with the herbalist's trade, which a mushroom gatherer
+        // earns while the baker earns the brewer's.
+        {
+          kind: 'collector',
+          good: 'mushroom',
+          fromTick: MUSHROOMS_FROM_TICKS,
+          holdUntil: FIRST_BAKERY_STANDS,
+          stockedAt: MUSHROOMS_STOCKED,
+        },
         // Owner ruling: the first brewery, with its hive and well, ranks with the bakery and goes up the
-        // moment the baker's work unlocks it, since mead speeds the whole economy. It comes first and fixes
-        // where its honey and water come from: the hive beside it, unlocked with it and raised while its
-        // site still rises, since the brewery brews nothing without honey, and a second well beside it too
-        // when the first one stands farther off.
+        // moment it unlocks, since mead speeds the whole economy. Its herb hut goes up first, so herbs grow
+        // while the brewery's site rises, with room left beside it for the brewery, its hive and a well: the
+        // brewery's one carrier fetches all three of a bottle's inputs, so the shorter his rounds the more
+        // it brews. The brewery brews nothing without honey, so the hive is raised while its site rises.
+        {
+          ...herbHuts(1),
+          near: [{ kind: 'building', id: 'work_well_00' }],
+          room: ['work_brewery', 'work_hive_00', 'work_well_00'],
+          firstRank: true,
+        },
         {
           kind: 'place',
           building: 'work_brewery',
           count: 1,
-          near: [{ kind: 'building', id: 'work_well_00' }],
+          near: [{ kind: 'building', id: 'work_herb_hut' }],
           firstRank: true,
         },
         {
@@ -496,23 +532,10 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           firstRank: true,
         },
         { ...wellBeside('work_brewery', 2), firstRank: true },
-        // Beside the first, sharing its hive and well when they stand in reach; a second hive and well beside
-        // it otherwise. The third, the last, beside the first two by the same rule.
-        ...breweryWithHiveAndWell(2, 8, SECOND_BREWERY_FROM_SETTLERS),
-        // A seat short of grass puts its herb hut on the grass it keeps, ahead of the healing line, after
-        // which its other buildings may take the rest; a green seat raises it with the druids of that line.
-        // After the second brewery, so its special-path hold never keeps that brewery waiting.
-        {
-          kind: 'place',
-          building: 'work_herb_hut',
-          count: 1,
-          near: [{ kind: 'building', id: 'work_well_00' }],
-          ground: 'plantable',
-          needsResources: ['mushroom'],
-          onlyWhen: 'grassScarce',
-          holdUntil: AFTER_FOOD_AND_ARMS,
-        },
-        ...breweryWithHiveAndWell(3, 11, THIRD_BREWERY_FROM_SETTLERS),
+        // Beside the first with a herb hut of its own, sharing its hive and well when they stand in reach;
+        // a second hive and well beside it otherwise. The third, the last, beside the first two the same way.
+        ...breweryWithSupplies(2, 8, SECOND_BREWERY_FROM_SETTLERS),
+        ...breweryWithSupplies(3, 11, THIRD_BREWERY_FROM_SETTLERS),
       ],
     },
     {
@@ -641,8 +664,8 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
       id: 'healing',
       // The big potion takes herbs, mushrooms and the top pottery's crockery, and the temple waits on the
       // druids' oil, so all of it stands only where the map holds mushrooms.
-      // Owner ruling: a mushroom gatherer from game minute 25-40, whose ten mushrooms open the herb hut; not
-      // before, nor before the food and arms, and only the one until potions are made in volume.
+      // Owner ruling: one mushroom gatherer until potions are made in volume. The brewery line's gatherer
+      // and herb hut usually meet these first steps long before the food and arms stand.
       steps: [
         {
           kind: 'collector',
@@ -652,7 +675,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           stockedAt: MUSHROOMS_STOCKED,
         },
         // The herb hut comes first, beside a well, so its herbs are growing when the druids it draws beside
-        // it stand.
+        // it stand; the brewery's hut stands in for it where the seat brews.
         {
           kind: 'place',
           building: 'work_herb_hut',

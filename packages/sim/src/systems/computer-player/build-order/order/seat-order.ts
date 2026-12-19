@@ -182,10 +182,11 @@ const IRON_ARMS: StepMatch = { buildings: ['work_smithy_00', 'work_smithy_01'], 
 /** The mint steps and the gold gatherer feeding them, raised only where gold lies on the seat's land. */
 const GOLD_LINE: StepMatch = { buildings: ['work_coin_mint'], collectors: ['gold'] };
 
-/** The herb, druid and temple steps, the second top pottery that keeps the druids in crockery and the
- *  mushroom gatherers feeding them, raised only where mushrooms lie on the seat's land. */
+/** The herb, druid and temple steps, the second top pottery that keeps the druids in crockery, the mushroom
+ *  gatherers feeding them, and the brewery, whose herbalist's trade a mushroom gatherer earns: raised only
+ *  where mushrooms lie on the seat's land. */
 const HEALING_LINE: StepMatch = {
-  buildings: ['work_herb_hut', 'work_druid_00', 'work_druid_01', 'work_temple'],
+  buildings: ['work_herb_hut', 'work_brewery', 'work_druid_00', 'work_druid_01', 'work_temple'],
   collectors: ['mushroom'],
   steps: [SECOND_TOP_POTTERY],
 };

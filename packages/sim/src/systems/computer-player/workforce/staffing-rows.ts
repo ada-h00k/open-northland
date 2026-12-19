@@ -157,9 +157,9 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // Owner ruling: one upgraded armoury with two armourers and a porter arms the seat for most of the game,
   // so its whole crew are minimum posts.
   work_armory_01: { operatorMin: 2, operatorTarget: 2, carrierMin: 1, carrierTarget: 1 },
-  // One herbalist keeps the early druids in herbs, and a second is worth a man only out of surplus. The
-  // late game's druid huts take the hut's three: two at the target tier, the third out of surplus.
-  work_herb_hut: { operatorSurplus: 2, late: { operatorTarget: 2, operatorSurplus: 3 } },
+  // One herbalist while the herbs keep up with the breweries and druids; short of them, one more per supply
+  // unit they lack, up to the hut's three, since an idle brewery stops the mead for the whole settlement.
+  work_herb_hut: { operatorTarget: 3, productGated: true },
   // Owner ruling: one druid earns the big healing potion alone, more brew once it is earned. Until then
   // both huts run a porter: the oil he trains on takes a mushroom a brew, and without one the druid
   // averaged a brew in 75 seconds against the recipe's 15, his mushroom shelf empty (magiczny_las).
@@ -176,7 +176,8 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
     carrierTarget: 1,
     aloneUntil: { kind: 'good', id: 'amulet_strength' },
   },
-  // The well and the hive stay unstaffed: the brewery's carrier draws its water and honey himself.
+  // The well and the hive stay unstaffed: the brewery's carrier draws its water and honey himself, and
+  // fetches its herbs off the herb hut's shelf.
 };
 
 /** The operators a workplace type's plan staffs at the target tier, each operator trade capped by its

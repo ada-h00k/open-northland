@@ -17,7 +17,6 @@ import { grassNodeMap } from '../../../fixtures/terrain.js';
 import {
   aiSim,
   BAKERY_TOP_TYPE,
-  BREWERY_TYPE,
   BUILDER,
   CARRIER,
   entityOfBuilding,
@@ -90,7 +89,7 @@ describe('the full strategic registry - replay', () => {
     // waits for grown sons, which this run doesn't simulate. The list closes once the cadenced
     // gathering has fed every site; the budget keeps slack without dragging the suite (per-tick cost
     // here is dominated by the settler micro-planner, not the strategic AI).
-    spawnMen(sim, 26);
+    spawnMen(sim, 23);
     sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true });
     sim.run(9000);
     const built = [...sim.world.query(Building)].filter(
@@ -98,23 +97,15 @@ describe('the full strategic registry - replay', () => {
     );
     // The whole fixture-expressible list stands finished: the farm/mill/bakery/well chain, the opening's
     // three homes at their step's tier (the crew holds no woman, so the housing lane raises nothing), one
-    // level-2 bakery placed straight at the top tier the seat has enabled (the
-    // fixture's small map makes the seat cramped, whose copy cap stops it there), one brewery (a second waits
-    // for far more settlers than the crew) and the joinery; the barracks waits for the military deadline. Every building, the joinery between the wood
-    // and the iron included, sits inside the HQ's store circle and both tower circles, so neither coverage
-    // entry raises anything.
+    // level-2 bakery placed straight at the top tier the seat has enabled (the fixture's small map makes the
+    // seat cramped, whose copy cap stops it there) and the joinery; no brewery, since its land holds no
+    // mushrooms to earn the herbalist's trade, and the barracks waits for the military deadline. Every
+    // building, the joinery between the wood and the iron included, sits inside the HQ's store circle and
+    // both tower circles, so neither coverage entry raises anything.
     expect(built.map((e) => sim.world.get(e, Building).buildingType).sort((a, b) => a - b)).toEqual(
-      [
-        HOME_TYPE,
-        HOME_TYPE,
-        HOME_TYPE,
-        FARM_TYPE,
-        WELL_TYPE,
-        MILL_TYPE,
-        BAKERY_TOP_TYPE,
-        BREWERY_TYPE,
-        JOINERY_TYPE,
-      ].sort((a, b) => a - b),
+      [HOME_TYPE, HOME_TYPE, HOME_TYPE, FARM_TYPE, WELL_TYPE, MILL_TYPE, BAKERY_TOP_TYPE, JOINERY_TYPE].sort(
+        (a, b) => a - b,
+      ),
     );
     // The crew clears the reserve, so the farm reaches its target-tier hands and the bakery keeps
     // its carrier; the joinery's joiners, the seat gathering no iron, make wooden tools only; and the

@@ -15,6 +15,7 @@ import { homeStockOf } from '../../home-stock.js';
 import { anyLiveResource, knownResourceTest } from '../../live-resources.js';
 import { technologyReach } from '../../technology/reach.js';
 import { unservedAnchor } from '../ground/affinity.js';
+import { grassBound } from '../ground/grass-reserve.js';
 import { seatHomesCap } from '../ground/plots.js';
 import {
   type BuildLineId,
@@ -126,16 +127,15 @@ export function entryStatus(
         }
       }
       have += handedOverCount(index, world, player, counted, memo);
-      // A seat short of grass raises one of each bio-pattern building, the grass holding no more.
+      // A seat short of grass raises one of each grass-bound building, the grass holding no more.
       const wanted =
-        type.buildOnBioPattern && entry.count > 1 && memoGrassScarce(world, ctx, player, memo)
+        grassBound(type, entry) && entry.count > 1 && memoGrassScarce(world, ctx, player, memo)
           ? 1
           : type.kind === 'home'
             ? seatHomesCap(world, player, entry.count)
             : entry.count;
       if (have >= wanted) return 'satisfied';
       if (entry.onlyWhen === 'needsShips' && !memoNeedsShips(world, ctx, player, memo)) return 'skip';
-      if (entry.onlyWhen === 'grassScarce' && !memoGrassScarce(world, ctx, player, memo)) return 'skip';
       if (entry.onlyWhen === 'livestock' && memoHerdless(world, ctx, player, memo)) return 'skip';
       if (
         entry.unlessWithin !== undefined &&

@@ -69,10 +69,19 @@ const CHAINS: Readonly<Record<Exclude<Industry, 'temple'>, readonly ChainStep[]>
     { building: WELL, ground: 'grass', after: [MILL] },
     { building: BAKERY, ground: 'any', after: [MILL, WELL], top: BAKERY_TOP },
   ],
+  // The brewery brews with herbs and opens with the herbalist's trade, which the mushroom gatherer earns on
+  // the colony when home has none.
   brewing: [
     { building: WELL, ground: 'grass', after: [] },
+    { building: HERB_HUT, ground: 'grass', after: [WELL], earnedBy: { gathering: 'mushroom' } },
     { building: HIVE, ground: 'grass', after: [WELL] },
-    { building: BREWERY, ground: 'any', after: [WELL, HIVE], far: true },
+    {
+      building: BREWERY,
+      ground: 'any',
+      after: [WELL, HERB_HUT, HIVE],
+      far: true,
+      earnedBy: { gathering: 'mushroom' },
+    },
   ],
   husbandry: [
     { building: WELL, ground: 'grass', after: [] },
@@ -348,7 +357,7 @@ export function nextIndustrySteps(chosen: readonly IndustryChoice[], read: StepR
 }
 
 /** The deposits `chosen` asks the colony's men to gather to earn a trade its steps wait on, by stable
- *  content id: the steps not open yet whose trade is earned by gathering. */
+ *  content id, each once: the steps not open yet whose trade is earned by gathering. */
 export function earningDeposits(
   chosen: readonly IndustryChoice[],
   open: (step: ChainStep) => boolean,
@@ -356,7 +365,12 @@ export function earningDeposits(
   const deposits: DepositFact[] = [];
   for (const { steps } of chosen)
     for (const step of steps)
-      if (step.earnedBy !== undefined && step.earnedBy !== 'crewBefore' && !open(step))
+      if (
+        step.earnedBy !== undefined &&
+        step.earnedBy !== 'crewBefore' &&
+        !open(step) &&
+        !deposits.includes(step.earnedBy.gathering)
+      )
         deposits.push(step.earnedBy.gathering);
   return deposits;
 }

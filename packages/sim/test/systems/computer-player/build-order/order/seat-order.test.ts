@@ -155,21 +155,33 @@ describe('the seat strategy shapes the build order', () => {
     expect(richIds.indexOf('tools')).toBeLessThan(richIds.indexOf('clothing'));
   });
 
-  it('raises the druids where mushrooms lie and the mints where gold lies, each without the other', () => {
+  it('raises the druids and the brewery where mushrooms lie and the mints where gold lies, each alone', () => {
     const shape = { archetype: 'standard', phase: 'opening', defenceFirst: false } as const;
     const raises = (sides: readonly EconomicSide[], building: string): boolean =>
       orderSteps(shapeBuildOrder(DEFAULT_BUILD_ORDER, { ...shape, sides })).some(
         (e) => (e.kind === 'place' || e.kind === 'upgrade') && e.building === building,
       );
     expect(raises(['ironArms', 'healingLine'], 'work_druid_01')).toBe(true);
+    expect(raises(['ironArms', 'healingLine'], 'work_brewery')).toBe(true);
     expect(raises(['ironArms', 'healingLine'], 'work_coin_mint')).toBe(false);
     expect(raises(['ironArms', 'goldLine'], 'work_druid_01')).toBe(false);
+    expect(raises(['ironArms', 'goldLine'], 'work_brewery')).toBe(false);
     expect(raises(['ironArms', 'goldLine'], 'work_coin_mint')).toBe(true);
+    // The hive still goes up for the upper bakery's candy.
+    expect(raises(['ironArms', 'goldLine'], 'work_hive_00')).toBe(true);
     // Without the druids no second top pottery follows them.
     const steps = (sides: readonly EconomicSide[]) =>
       orderSteps(shapeBuildOrder(DEFAULT_BUILD_ORDER, { ...shape, sides }));
     expect(steps(['ironArms', 'healingLine'])).toContain(SECOND_TOP_POTTERY);
     expect(steps(['ironArms', 'goldLine'])).not.toContain(SECOND_TOP_POTTERY);
+  });
+
+  it('ranks only the first brewery, its herb hut, hive and well with the bakery', () => {
+    const brewery = DEFAULT_BUILD_ORDER.lines.find((line) => line.id === 'brewery');
+    const ranked = (brewery?.steps ?? []).flatMap((e) =>
+      e.kind === 'place' && e.firstRank === true ? [`${e.building}:${e.count}`] : [],
+    );
+    expect(ranked).toEqual(['work_herb_hut:1', 'work_brewery:1', 'work_hive_00:1', 'work_well_00:2']);
   });
 
   it('holds a step until the building it waits on stands, and passes a hold it can never meet', () => {
