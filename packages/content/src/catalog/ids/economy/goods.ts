@@ -101,10 +101,10 @@ const TICKS_PER_MINUTE = 60 * 12;
 /** Mead's sips. Our balance, departing from the original's two of a small bottle. */
 const MEAD_SIPS = 3;
 /** What a sip of mead or a portion of provisions starts: hunger and fatigue falling this many percent slower
- *  for this many minutes. Our balance, departing from the original's half of each bar restored: a bottle
- *  relieves twelve minutes in all, as two six-minute sips did, while three-minute sips at half a bar were
- *  measured to cost a housed worker more time in drinking stops than they saved him. */
-const MEAD_RELIEF_PCT = 50;
+ *  for this many minutes. Our balance, departing from the original's half of each bar restored. Measured
+ *  headless on real content: four-minute sips at 40% cut a drinking worker's meals and sleeps by about a
+ *  third, shorter sips cost a housed worker more in drinking stops than they save, and 50% cuts nearly half. */
+const MEAD_RELIEF_PCT = 40;
 const MEAD_RELIEF_MINUTES = 4;
 const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
 /** What a unit of carried food restores: the plain meal eaten away from home, the 4000 of a bar's 10000
