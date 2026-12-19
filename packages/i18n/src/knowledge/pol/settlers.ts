@@ -141,6 +141,10 @@ export const SETTLERS: ArticleGroup = {
               ['[[article:heroes|Bohater]]', 'Brak.'],
               ['Potwory, zwierzęta', 'Brak.'],
               ['Żołnierz', 'Bez Towarzystwa.'],
+              [
+                'Noszący [[good:amulet_wanderer|Amulet Wędrowca]]',
+                'Energia i Wytrzymałość nie spadają ani z czasem, ani przy pracy, ani boso. Posiłek i sen nadal je uzupełniają, Towarzystwo i Religia działają jak zwykle.',
+              ],
               ['Pasażer wozu', 'Paski nie spadają, zdrowie się nie zmienia.'],
               [
                 'Pasażer statku',
@@ -467,7 +471,7 @@ export const SETTLERS: ArticleGroup = {
                 'Cywile, Pracownicy, Żołnierze',
               ],
               [
-                'Amulet: Odżywczy, Wytrzymałości, Siły, Obrony, Precyzji, Wiatru',
+                'Amulet: Odżywczy, Wytrzymałości, Wędrowca, Siły, Obrony, Precyzji, Wiatru',
                 'wyłączone',
                 'Cywile, Pracownicy, Żołnierze',
               ],
@@ -615,6 +619,11 @@ export const SETTLERS: ArticleGroup = {
                 'za każdym razem, gdy Wytrzymałość spadnie do {{need.drivePct}}%',
               ],
               [
+                '[[good:amulet_wanderer|Amulet Wędrowca]]',
+                'Energia i Wytrzymałość nie spadają, także przy pracy i boso',
+                'cały czas',
+              ],
+              [
                 '[[good:amulet_strength|Amulet Siły]]',
                 'zadawane obrażenia ×{{amulet.strengthFactor}}',
                 'każdy cios',
@@ -643,6 +652,7 @@ export const SETTLERS: ArticleGroup = {
             'Różne amulety działają razem: Siła i Precyzja dają ×{{amulet.comboFactor}} przy udanym losowaniu.',
             'Cios krytyczny może zerwać zamach trafionego wroga, zanim ten uderzy, i ogłuszyć go na {{amulet.stunSeconds}} s. Szansa to {{amulet.stunBasePct}}% plus procent życia, który cios zabrał. Pojazdów to nie dotyczy.',
             'Z Odżywczym Amuletem osadnik nie chodzi jeść, a z Amuletem Wytrzymałości nie chodzi spać.',
+            'Z Amuletem Wędrowca osadnik nie pije Miodu Pitnego, a Asystent nie posyła go po miód ani po Odżywcze mikstury i Mikstury wytrzymałości.',
           ],
         },
         {

@@ -179,6 +179,7 @@ export const chsKnowledge = {
       company: '社交+{pct}%',
       health: '生命值+{pct}%',
       drainRelief: '{time}内体力和耐力下降速度减慢{pct}%',
+      holdsNeeds: '体力和耐力不再下降',
       dealt: '伤害×{factor}',
       taken: '受到伤害×{factor}',
       critical: '{chance}%几率造成×{factor}伤害',

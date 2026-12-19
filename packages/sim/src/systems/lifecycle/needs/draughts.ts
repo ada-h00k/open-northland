@@ -18,7 +18,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
 import type { BattleFront } from '../../conflict/battle-alert.js';
 import type { SystemContext } from '../../context.js';
-import { type CarriedDraught, draughtFor, spendSip } from '../../equipment/index.js';
+import { type CarriedDraught, draughtFor, holdsBodyNeeds, spendSip } from '../../equipment/index.js';
 import { settlerIdentity } from '../../readviews/index.js';
 import { startDrink } from '../../settlers/atomics/start.js';
 import { pullsHaulingCart } from '../../vehicles/hauling-cart.js';
@@ -107,11 +107,12 @@ export function stoppingDrinkMayBeDue(world: World, ctx: SystemContext, e: Entit
 
 /**
  * The draught `e`, standing at `at` (its own node unless given), would stop to drink for its drain relief
- * (mead), or null: none while a relief runs, and none before hunger or fatigue has fallen to the level
- * `stop` names. Owner's rule: a soldier whose regeneration the player prohibited stops to drink only while
- * the battle alert does not hold it, with no fight and no enemy it sees near, so it never stands drinking
- * in the line; and, like every draught, never while a player's need order is pending. A caller that will
- * not stop for the draught passes no `front`, and such a soldier is held without asking it.
+ * (mead), or null: none while a relief runs or a carried good holds both bars still, and none before
+ * hunger or fatigue has fallen to the level `stop` names. Owner's rule: a soldier whose regeneration the
+ * player prohibited stops to drink only while the battle alert does not hold it, with no fight and no
+ * enemy it sees near, so it never stands drinking in the line; and, like every draught, never while a
+ * player's need order is pending. A caller that will not stop for the draught passes no `front`, and such
+ * a soldier is held without asking it.
  */
 function stoppingDraughtDue(
   world: World,
@@ -139,6 +140,7 @@ function carriedStoppingDraughtDue(
   // Asked whenever a settler plans, so the bars answer first, then the misc row: few carry anything there.
   if (!anyAtOrPast(needs, drinkLevel(stop), ctx.tick) || !carriesMisc(world, e)) return null;
   if (world.has(e, NeedOrder) || !carriesNeeds(world, ctx.content, e)) return null;
+  if (holdsBodyNeeds(world, ctx.content, e)) return null;
   return draughtFor(world, ctx, e, 'drainRelief');
 }
 

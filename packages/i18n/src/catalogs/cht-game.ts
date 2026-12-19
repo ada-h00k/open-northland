@@ -1044,6 +1044,7 @@ export const chtGame = {
       hunger: '消除 {pct}% 飢餓',
       fatigue: '消除 {pct}% 疲勞',
       drainRelief: '{minutes} 分鐘內飢餓和疲勞增長減慢 {pct}%',
+      holdsNeeds: '飢餓和疲勞不再增長',
       damageDealt: '+{pct}% 傷害',
       criticalHit: '{chance}% 機率打出 ×{times} 重擊',
       damageTaken: '承受傷害 -{pct}%',
@@ -1590,6 +1591,10 @@ export const chtGame = {
         giveSpeedAmulet: {
           label: '疾風護符',
           tip: '每位沒有的男性都會去倉庫領一個。它讓配戴者走得更快。',
+        },
+        giveWandererAmulet: {
+          label: '旅者護符',
+          tip: '每位沒有的男性都會去倉庫領一個。配戴者的體力和耐力不再下降。',
         },
         upgradeTools: {
           label: '替換木質工具',

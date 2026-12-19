@@ -52,11 +52,12 @@ export {
   fogSettings,
   peaceHoldsUntilTick,
 } from './components/rules.js';
-export type {
-  NeedDrain,
-  NeedLevels,
-  SettlerIdentity,
-  SettlerNeedsView,
+export {
+  NEED_DRAINS,
+  type NeedDrain,
+  type NeedLevels,
+  type SettlerIdentity,
+  type SettlerNeedsView,
 } from './components/settler.js';
 export {
   CARRIER_WALK_RANGE_NODES,

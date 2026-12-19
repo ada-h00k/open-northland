@@ -17,7 +17,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { handlerTurn, mapAiSeatOnTurn } from '../../ai-shared/cadence.js';
 import { isInvulnerableHuman } from '../../conflict/invulnerable.js';
 import type { System, SystemContext } from '../../context.js';
-import { woundBearer } from '../../equipment/index.js';
+import { holdsBodyNeeds, woundBearer } from '../../equipment/index.js';
 import { isFighter, trySettlerIdentity } from '../../readviews/index.js';
 import { wakeHumanIdler } from '../../settlers/planner/idle-replan.js';
 import { carriedDrain, carriesNeeds, frozenInCart, settlerCarriesNeeds } from './drain-class.js';
@@ -42,7 +42,7 @@ export function rollInitialNeed(rng: Rng): Fixed {
  * absent shoe condition sends `roughness << carrying` off the food field instead of the pair, on the same
  * 10000-unit bar the level table names, for an adult whose needs are not frozen. The sim also retains
  * {@link carriesNeeds}'s hero and non-settler-tribe exemptions, beyond the original's age and script
- * gates.
+ * gates. A good that holds the walker's hunger still spares it the charge.
  */
 export function chargeBarefootStep(
   world: World,
@@ -52,6 +52,7 @@ export function chargeBarefootStep(
   carrying: boolean,
 ): void {
   if (roughness === 0 || !needsEnabled(world) || !carriesNeeds(world, ctx.content, e)) return;
+  if (holdsBodyNeeds(world, ctx.content, e)) return;
   const s = mutNeeds(world, e, ctx.tick);
   s.hunger = applyNeedUnits(s.hunger, -(carrying ? roughness * CARRYING_HUNGER_FACTOR : roughness));
 }
@@ -134,7 +135,7 @@ function passPerson(
   if (refilling !== null && ownerOf(world, e) === refilling) refillCriticalNeeds(world, ctx, e, before);
   const settler = trySettlerIdentity(world, ctx.content, e);
   const carries = settler !== undefined && settlerCarriesNeeds(world, ctx.content, e, settler);
-  const drain: NeedDrain = carries ? carriedDrain(ctx.content, settler) : 'none';
+  const drain: NeedDrain = carries ? carriedDrain(world, ctx.content, e, settler) : 'none';
   const held = world.tryGet(e, SettlerNeeds);
   // Read before the drain rewrites the bars: the needs rungs fire at a band threshold.
   const reachesBand = carries && held !== undefined && drainReachesBand(held, ctx.tick);

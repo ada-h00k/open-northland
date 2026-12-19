@@ -71,6 +71,7 @@ describe('assistantGrantsSeam', () => {
       giveDefenseAmulet: true,
       giveCriticalHitAmulet: false,
       giveSpeedAmulet: false,
+      giveWandererAmulet: false,
       upgradeTools: false,
       postGraduates: false,
       moveFlags: false,

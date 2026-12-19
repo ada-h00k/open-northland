@@ -1146,6 +1146,7 @@ export const ruGame = {
       hunger: 'Утоляет голод на {pct}%',
       fatigue: 'Снижает усталость на {pct}%',
       drainRelief: 'Голод и усталость растут на {pct}% медленнее в течение {minutes} мин',
+      holdsNeeds: 'Голод и усталость не растут',
       damageDealt: '+{pct}% к урону',
       criticalHit: 'Шанс {chance}% нанести удар с уроном ×{times}',
       damageTaken: '-{pct}% получаемого урона',
@@ -1745,6 +1746,10 @@ export const ruGame = {
         giveSpeedAmulet: {
           label: 'Амулет ветра',
           tip: 'Каждый мужчина без него забирает его со склада. Носитель ходит быстрее.',
+        },
+        giveWandererAmulet: {
+          label: 'Амулет странника',
+          tip: 'Каждый мужчина без него забирает его со склада. Энергия и Стамина носителя не убывают.',
         },
         upgradeTools: {
           label: 'Заменять деревянные',

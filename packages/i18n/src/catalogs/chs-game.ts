@@ -1043,6 +1043,7 @@ export const chsGame = {
       hunger: '消除 {pct}% 饥饿',
       fatigue: '消除 {pct}% 疲劳',
       drainRelief: '{minutes} 分钟内饥饿和疲劳增长减慢 {pct}%',
+      holdsNeeds: '饥饿和疲劳不再增长',
       damageDealt: '+{pct}% 伤害',
       criticalHit: '{chance}% 几率打出 ×{times} 重击',
       damageTaken: '所受伤害 -{pct}%',
@@ -1589,6 +1590,10 @@ export const chsGame = {
         giveSpeedAmulet: {
           label: '疾风护符',
           tip: '每个没有的男人都会去仓库领一个。佩戴者行走更快。',
+        },
+        giveWandererAmulet: {
+          label: '旅者护符',
+          tip: '每个没有的男人都会去仓库领一个。佩戴者的体力和耐力不再下降。',
         },
         upgradeTools: {
           label: '替换木质工具',

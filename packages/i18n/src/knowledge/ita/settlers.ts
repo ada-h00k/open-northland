@@ -147,6 +147,10 @@ export const SETTLERS: ArticleGroup = {
               ['[[article:heroes|Eroe]]', 'Nessuna.'],
               ['Mostri, animali', 'Nessuna.'],
               ['Soldato', 'Niente socialità.'],
+              [
+                "Chi porta l'[[good:amulet_wanderer|Amuleto del viandante]]",
+                'Energia e resistenza non calano né col tempo, né al lavoro, né a piedi nudi. Pasti e sonno le ricaricano ancora, socialità e religione funzionano come sempre.',
+              ],
               ['Passeggero di un carro', 'Le barre non calano, la salute non cambia.'],
               [
                 'Passeggero di una nave',
@@ -477,7 +481,7 @@ export const SETTLERS: ArticleGroup = {
                 'civili, lavoratori, soldati',
               ],
               [
-                'Amuleto: nutrimento, resistenza, forza, difesa, precisione, vento',
+                'Amuleto: nutrimento, resistenza, viandante, forza, difesa, precisione, vento',
                 'spento',
                 'civili, lavoratori, soldati',
               ],
@@ -632,6 +636,11 @@ export const SETTLERS: ArticleGroup = {
                 'ogni volta che la resistenza scende al {{need.drivePct}}%',
               ],
               [
+                '[[good:amulet_wanderer|Amuleto del viandante]]',
+                'energia e resistenza non calano, neanche al lavoro e a piedi nudi',
+                'sempre',
+              ],
+              [
                 '[[good:amulet_strength|Amuleto della forza]]',
                 'danni inflitti ×{{amulet.strengthFactor}}',
                 'ogni colpo',
@@ -664,6 +673,7 @@ export const SETTLERS: ArticleGroup = {
             'Amuleti diversi agiscono insieme: forza e precisione danno ×{{amulet.comboFactor}} con un colpo fortunato.',
             "Un colpo critico può interrompere l'attacco del nemico colpito prima che vada a segno e stordirlo per {{amulet.stunSeconds}} s. La probabilità è {{amulet.stunBasePct}}% più la percentuale di salute tolta dal colpo. I veicoli non ne risentono.",
             'Con un amuleto del nutrimento un colono non va mai a mangiare, e con un amuleto della resistenza non va mai a dormire.',
+            "Con l'amuleto del viandante un colono non beve idromele, e l'assistente non lo manda a prendere idromele né pozioni nutrienti o di resistenza.",
           ],
         },
         {

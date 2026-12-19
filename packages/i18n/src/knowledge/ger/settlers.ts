@@ -147,6 +147,10 @@ export const SETTLERS: ArticleGroup = {
               ['[[article:heroes|Held]]', 'Keine.'],
               ['Monster, Tiere', 'Keine.'],
               ['Soldat', 'Ohne Soziale Motivation.'],
+              [
+                'Träger eines [[good:amulet_wanderer|Amuletts des Wanderers]]',
+                'Energie und Kondition sinken weder mit der Zeit noch bei der Arbeit noch barfuß. Essen und Schlaf füllen sie weiter auf, Soziale Motivation und Religion wirken wie sonst.',
+              ],
               ['Mitfahrer im Karren', 'Balken sinken nicht, Gesundheit bleibt gleich.'],
               [
                 'Passagier auf dem Schiff',
@@ -469,7 +473,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['Nahrungstränke, Wachtränke, Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               [
-                'Nahrungsamulett, Wachbleibamulett, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
+                'Nahrungsamulett, Wachbleibamulett, Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
                 'aus',
                 'Zivilisten, Arbeiter, Soldaten',
               ],
@@ -620,6 +624,11 @@ export const SETTLERS: ArticleGroup = {
                 'jedes Mal, wenn die Kondition auf {{need.drivePct}}% fällt',
               ],
               [
+                '[[good:amulet_wanderer|Amulett des Wanderers]]',
+                'Energie und Kondition sinken nicht, auch nicht bei der Arbeit und barfuß',
+                'immer',
+              ],
+              [
                 '[[good:amulet_strength|Stärkeamulett]]',
                 'verursachter Schaden ×{{amulet.strengthFactor}}',
                 'jeder Schlag',
@@ -652,6 +661,7 @@ export const SETTLERS: ArticleGroup = {
             'Verschiedene Amulette wirken zusammen: Stärke und Treffer ergeben bei erfolgreichem Wurf ×{{amulet.comboFactor}}.',
             'Ein kritischer Treffer kann den Schlag des getroffenen Gegners abbrechen, bevor er trifft, und ihn {{amulet.stunSeconds}} s lang betäuben. Die Chance beträgt {{amulet.stunBasePct}}% plus den Prozentsatz der Lebenspunkte, den der Treffer gekostet hat. Fahrzeuge sind nicht betroffen.',
             'Mit Nahrungsamulett geht der Siedler nie essen, mit Wachbleibamulett nie schlafen.',
+            'Mit dem Amulett des Wanderers trinkt der Siedler keinen Met, und der Assistent schickt ihn weder nach Met noch nach Nahrungs- oder Wachtränken.',
           ],
         },
         {

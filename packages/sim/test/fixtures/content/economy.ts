@@ -151,7 +151,7 @@ export const economyContent = {
     // atomic 33). Direct-pickup nodes like the mushroom - no felling/deposit lifecycle.
     { typeId: 21, id: 'meat', weight: 1, atomics: { harvest: 33 } },
     { typeId: 22, id: 'leather', weight: 1, atomics: { harvest: 33 } },
-    // The six amulets, permanent misc goods carrying the app catalog's (the original's) effects.
+    // The amulets, permanent misc goods carrying the app catalog's effects.
     { typeId: 23, id: 'amulet_food', weight: 0, equip: { category: 'misc', restorePct: { hunger: 40 } } },
     { typeId: 24, id: 'amulet_stamina', weight: 0, equip: { category: 'misc', restorePct: { fatigue: 40 } } },
     { typeId: 25, id: 'amulet_strength', weight: 0, equip: { category: 'misc', damageDealtPct: 150 } },
@@ -163,6 +163,7 @@ export const economyContent = {
       equip: { category: 'misc', criticalHit: { chancePct: 20, damagePct: 200 } },
     },
     { typeId: 28, id: 'amulet_speed', weight: 0, equip: { category: 'misc', walkStepTicksSaved: 2 } },
+    { typeId: 29, id: 'amulet_wanderer', weight: 0, equip: { category: 'misc', holdsBodyNeeds: true } },
   ],
   jobs: [
     { typeId: 0, id: 'idle', baseJob: 6 },

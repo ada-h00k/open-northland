@@ -67,9 +67,9 @@ export type EquipCriticalHit = z.infer<typeof EquipCriticalHit>;
  * fixed values where known and authored balance otherwise. What boots do for the walk is not a field: the
  * original's step cost drops by a fixed two ticks while a live pair is worn (`sim` `walkStepTicks`).
  *
- * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `walkStepTicksSaved`) act while
- * the good sits live in a misc slot. A second copy adds nothing: the original asks only whether one is
- * carried.
+ * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `walkStepTicksSaved`,
+ * `holdsBodyNeeds`) act while the good sits live in a misc slot. A second copy adds nothing: the original
+ * asks only whether one is carried.
  */
 export const EquipClass = z
   .strictObject({
@@ -105,6 +105,9 @@ export const EquipClass = z
     walkStepTicksSaved: z.number().int().positive().optional(),
     /** Percent of full frost applied to a surviving target per 100% of its max hit points dealt (frost amulet). */
     frostOnHitPct: z.number().int().positive().optional(),
+    /** The bearer's hunger and fatigue stand still: time, work and a barefoot step add nothing to them, while
+     *  a meal, sleep or a draught still eases them (the wanderer's amulet). Our rule. */
+    holdsBodyNeeds: z.boolean().optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -118,7 +121,8 @@ export const EquipClass = z
         e.criticalHit === undefined &&
         e.damageTakenPct === undefined &&
         e.walkStepTicksSaved === undefined &&
-        e.frostOnHitPct === undefined),
+        e.frostOnHitPct === undefined &&
+        e.holdsBodyNeeds === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a

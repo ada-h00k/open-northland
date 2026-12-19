@@ -1078,6 +1078,7 @@ export const enGame = {
       hunger: 'Stills {pct}% hunger',
       fatigue: 'Removes {pct}% fatigue',
       drainRelief: 'Hunger and fatigue grow {pct}% slower for {minutes} min',
+      holdsNeeds: 'Hunger and fatigue stand still',
       damageDealt: '+{pct}% damage',
       criticalHit: '{chance}% chance of a ×{times} blow',
       damageTaken: '-{pct}% damage taken',
@@ -1632,6 +1633,10 @@ export const enGame = {
         giveSpeedAmulet: {
           label: 'Wind Amulet',
           tip: 'Every man without one fetches one from the store. Its bearer walks faster.',
+        },
+        giveWandererAmulet: {
+          label: "Wanderer's Amulet",
+          tip: 'Every man without one fetches one from the store. Its bearer never loses Energy or Stamina.',
         },
         upgradeTools: {
           label: 'Replace wooden ones',

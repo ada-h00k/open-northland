@@ -155,10 +155,11 @@ const DRINK_ORDER: readonly GiveSwitchId[] = [
   'giveStaminaPotions',
   'giveHealingPotions',
 ];
-/** The amulets: the two that feed a need, then the four for a fight and the road. */
+/** The amulets: the three that tend a need, then the four for a fight and the road. */
 const CHARM_ORDER: readonly GiveSwitchId[] = [
   'giveFoodAmulet',
   'giveStaminaAmulet',
+  'giveWandererAmulet',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',

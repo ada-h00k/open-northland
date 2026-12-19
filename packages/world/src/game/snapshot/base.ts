@@ -15,7 +15,7 @@ import {
   type Fixed,
   groupedBy,
   indexesOf,
-  type NeedDrain,
+  NEED_DRAINS,
   type NeedLevels,
   ONE,
   positionAt,
@@ -861,8 +861,6 @@ export function settlerNeedsOf(e: SnapshotEntity, tick: number): NeedLevels | un
   const needs = storedNeedsOf(e);
   return needs === undefined ? undefined : systems.needLevels(needs, tick);
 }
-
-const NEED_DRAINS: readonly NeedDrain[] = ['none', 'body', 'all'];
 
 /** The bars as the sim last stored them. Each sits on the same side of the sated, drive and critical
  *  levels and ONE as the current bar (the sim's band thresholds), so a reader without the tick may compare

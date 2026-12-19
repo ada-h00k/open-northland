@@ -2,6 +2,7 @@ import { type ContentSet, MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   Age,
   AnimalForm,
+  Equipment,
   hasMissionBehaviour,
   isAboardVehicle,
   MissionBehaviour,
@@ -14,6 +15,7 @@ import {
   SettlerNeeds,
 } from '../../../components/index.js';
 import type { Component, Entity, World } from '../../../ecs/world.js';
+import { holdsBodyNeeds } from '../../equipment/index.js';
 import {
   declaresNoTrades,
   isFighterJob,
@@ -33,8 +35,14 @@ export const DRAIN_CLASS_MEMBERSHIP: readonly Component<unknown>[] = [
   MissionBehaviour,
   Rider,
   Position,
+  Equipment,
 ];
-export const DRAIN_CLASS_VALUES: readonly Component<unknown>[] = [Settler, MissionBehaviour, Rider];
+export const DRAIN_CLASS_VALUES: readonly Component<unknown>[] = [
+  Settler,
+  MissionBehaviour,
+  Rider,
+  Equipment,
+];
 
 /** Frozen inside a cart, hitpoints included (approximation); a ship's passengers eat and sleep aboard. */
 export function frozenInCart(world: World, content: ContentSet, e: Entity): boolean {
@@ -62,13 +70,23 @@ export function settlerCarriesNeeds(
   );
 }
 
-/** The bars a carrying settler drains: a fighter's company is frozen. */
-export function carriedDrain(content: ContentSet, settler: SettlerIdentity): NeedDrain {
-  return isFighterJob(content, settler.jobType) ? 'body' : 'all';
+/** The bars a carrying settler drains: a fighter's company is frozen, and a carried good may hold hunger
+ *  and fatigue still. */
+export function carriedDrain(
+  world: World,
+  content: ContentSet,
+  e: Entity,
+  settler: SettlerIdentity,
+): NeedDrain {
+  const fighter = isFighterJob(content, settler.jobType);
+  if (holdsBodyNeeds(world, content, e)) return fighter ? 'held' : 'company';
+  return fighter ? 'body' : 'all';
 }
 
 /** The drain the needs pass leaves on a person while needs are on. */
 export function drainClassOf(world: World, content: ContentSet, e: Entity): NeedDrain {
   if (frozenInCart(world, content, e)) return 'none';
-  return carriesNeeds(world, content, e) ? carriedDrain(content, settlerIdentity(world, content, e)) : 'none';
+  return carriesNeeds(world, content, e)
+    ? carriedDrain(world, content, e, settlerIdentity(world, content, e))
+    : 'none';
 }

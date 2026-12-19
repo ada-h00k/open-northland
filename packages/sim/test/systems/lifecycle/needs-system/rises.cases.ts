@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as components from '../../../../src/components/index.js';
 import { setSettlerJob } from '../../../../src/components/index.js';
+import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../../src/index.js';
 import {
   CHILD_AGE_TICKS,
@@ -38,6 +39,49 @@ describe('needsSystem - hunger rises over time', () => {
     needsSystem(sim.world, nextTickCtxOf(sim));
     const twice = fx.add(DRAIN, DRAIN);
     expect(needsOf(sim, e)).toMatchObject({ hunger: twice, fatigue: twice, enjoyment: twice });
+  });
+});
+
+/** The fixture's wanderer's amulet: it holds its bearer's hunger and fatigue still. */
+const WANDERER_AMULET = 29;
+const MISC_SLOTS = 4;
+
+/** Carry `goodType` in the first misc slot of `e`, or nothing when null. */
+function carryInMisc(sim: Simulation, e: Entity, goodType: number | null): void {
+  const misc = new Array<components.EquipmentSlot | null>(MISC_SLOTS).fill(null);
+  if (goodType !== null) misc[0] = { goodType, degreeOfUse: fx.fromInt(0) };
+  if (!sim.world.has(e, components.Equipment)) {
+    sim.world.add(e, components.Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+  } else sim.world.mut(e, components.Equipment).misc = misc;
+}
+
+describe("needsSystem: the wanderer's amulet", () => {
+  it('holds hunger and fatigue from the pass it is carried in, drains company still, and frees them once off', () => {
+    const sim = new Simulation({ seed: 1, content: testContent() });
+    const worker = settlerWithHunger(sim, fx.fromInt(0));
+    const soldier = settlerWithHunger(sim, fx.fromInt(0), { jobType: SOLDIER_JOB });
+    const pass = (): void => {
+      needsSystem(sim.world, nextTickCtxOf(sim));
+      expect(sim.world.verifyCaches()).toEqual([]);
+    };
+    pass();
+    carryInMisc(sim, worker, WANDERER_AMULET);
+    carryInMisc(sim, soldier, WANDERER_AMULET);
+    for (let i = 0; i < 3; i++) pass();
+    expect(needsOf(sim, worker)).toMatchObject({
+      hunger: DRAIN,
+      fatigue: DRAIN,
+      enjoyment: fx.mul(DRAIN, fx.fromInt(4)),
+    });
+    expect(needsOf(sim, soldier)).toMatchObject({ hunger: DRAIN, fatigue: DRAIN, enjoyment: fx.fromInt(0) });
+
+    carryInMisc(sim, worker, null);
+    pass();
+    expect(needsOf(sim, worker)).toMatchObject({
+      hunger: fx.add(DRAIN, DRAIN),
+      fatigue: fx.add(DRAIN, DRAIN),
+    });
+    expect(needsOf(sim, soldier).hunger).toBe(DRAIN);
   });
 });
 

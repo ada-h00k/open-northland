@@ -316,6 +316,13 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     wears: false,
     frostOnHitPct: AMULET_FROST_ON_HIT_PCT,
   },
+  {
+    typeId: GOOD_AMULET_WANDERER,
+    id: 'amulet_wanderer',
+    category: 'misc',
+    wears: false,
+    holdsBodyNeeds: true,
+  },
 ];
 
 /** Each equipment good's class by its type id. */

@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   addCurrentAtomic,
   Building,
+  Equipment,
+  type EquipmentSlot,
   HomeQuality,
+  MISC_EQUIP_SLOTS,
   Position,
   Residence,
   Resting,
@@ -31,6 +34,8 @@ import { grassNodeMap } from '../../../fixtures/terrain.js';
  */
 
 const SOLDIER = 31;
+/** The fixture's wanderer's amulet: it holds its bearer's hunger and fatigue still. */
+const WANDERER_AMULET = 29;
 const CHOP_ATOMIC = 24;
 const CHOP_CLIP_TICKS = 3;
 const EAT_ATOMIC = 10;
@@ -142,6 +147,19 @@ describe('atomic need events - away from home', () => {
     // The relief has run out: the next swing costs all of it.
     playClip(sim, soldier, CHOP_ATOMIC, CHOP_CLIP_TICKS);
     expect(needsOf(sim, soldier).fatigue).toBe(fx.add(needBar(SWING_DRAIN / 2), needBar(SWING_DRAIN)));
+  });
+
+  it("voids what a work swing costs a bearer of the wanderer's amulet, and leaves what a meal pays", () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(3, 1) });
+    const soldier = needsSettlerAt(sim, 0, 0, { hunger: ONE }, SOLDIER);
+    const misc = new Array<EquipmentSlot | null>(MISC_EQUIP_SLOTS).fill(null);
+    misc[0] = { goodType: WANDERER_AMULET, degreeOfUse: fx.fromInt(0) };
+    sim.world.add(soldier, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+
+    playClip(sim, soldier, CHOP_ATOMIC, CHOP_CLIP_TICKS);
+    expect(needsOf(sim, soldier)).toMatchObject({ hunger: ONE, fatigue: fx.fromInt(0) });
+    playClip(sim, soldier, EAT_ATOMIC, EAT_CLIP_TICKS);
+    expect(needsOf(sim, soldier).hunger).toBe(fx.sub(ONE, needBar(MEAL)));
   });
 
   it('charges a trade that never goes home the whole swing', () => {

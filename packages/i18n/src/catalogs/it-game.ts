@@ -1088,6 +1088,7 @@ export const itGame = {
       hunger: 'Placa il {pct}% della fame',
       fatigue: 'Elimina il {pct}% della stanchezza',
       drainRelief: 'Fame e stanchezza crescono il {pct}% più lentamente per {minutes} min',
+      holdsNeeds: 'Fame e stanchezza non crescono',
       damageDealt: '+{pct}% di danno',
       criticalHit: '{chance}% di probabilità di un colpo ×{times}',
       damageTaken: '-{pct}% di danno subito',
@@ -1652,6 +1653,10 @@ export const itGame = {
         giveSpeedAmulet: {
           label: 'Amuleto del vento',
           tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Chi lo porta cammina più veloce.',
+        },
+        giveWandererAmulet: {
+          label: 'Amuleto del viandante',
+          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Energia e resistenza di chi lo porta non calano.',
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',

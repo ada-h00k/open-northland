@@ -38,6 +38,8 @@ import {
 // reading the current step's pace; the terminal destination also charges. Barefoot, food pays instead.
 
 const SHOES = 8; // 10000 condition points, the fixture's `equip.uses`
+/** The fixture's wanderer's amulet: it holds its bearer's hunger and fatigue still. */
+const WANDERER_AMULET = 29;
 const SHOE_POINTS = 10000;
 const LAND_ROUGHNESS = 2;
 
@@ -192,5 +194,19 @@ describe('movementSystem - worn boots', () => {
     expect(walked(true, false)).toBe(fx.mul(needBar(LAND_ROUGHNESS * 2), fx.fromInt(WALK_STEPS + 1)));
     expect(walked(false, true)).toBe(fx.fromInt(0)); // shod: the pair pays, not the bar
     expect(walked(false, false, MISSION_BEHAVIOUR.SHOES_DO_NOT_WEAR)).toBe(walked(false, false));
+  });
+
+  it("spares a barefoot bearer of the wanderer's amulet the food his steps cost", () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+    const e = settlerAt(sim, { jobType: 1, position: { x: fx.fromInt(0), y: fx.fromInt(0) } });
+    sim.world.add(e, PathRoute, routeAt(sim, WALK));
+    sim.world.add(e, PathFollow, { index: 1, legElapsed: 0, legCost: 0 });
+    sim.world.add(e, Carrying, { goodType: 1, amount: 1 });
+    const misc = new Array<EquipmentSlot | null>(MISC_EQUIP_SLOTS).fill(null);
+    misc[0] = { goodType: WANDERER_AMULET, degreeOfUse: fx.fromInt(0) };
+    sim.world.add(e, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+    ticksToArrive(sim, e);
+    // Neither the walk's own time nor its steps move the bar.
+    expect(needsOf(sim, e).hunger).toBe(fx.fromInt(0));
   });
 });

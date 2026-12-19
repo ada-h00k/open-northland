@@ -43,8 +43,25 @@ export const NEED_BAND_THRESHOLDS: readonly Fixed[] = [
 ];
 
 function drains(drain: NeedDrain, need: NeedKind): boolean {
-  if (drain === 'none' || need === 'piety') return false;
-  return drain === 'all' || need !== 'enjoyment';
+  switch (need) {
+    case 'piety':
+      return false;
+    case 'enjoyment':
+      return drainsCompany(drain);
+    case 'hunger':
+    case 'fatigue':
+      return drainsBody(drain);
+  }
+}
+
+/** Whether `drain` raises hunger and fatigue. */
+function drainsBody(drain: NeedDrain): boolean {
+  return drain === 'body' || drain === 'all';
+}
+
+/** Whether `drain` raises enjoyment. */
+function drainsCompany(drain: NeedDrain): boolean {
+  return drain === 'all' || drain === 'company';
 }
 
 /** The percent of the standard drain `needs` rises at. */
@@ -99,7 +116,7 @@ function riseBetween(needs: SettlerNeedsView, need: NeedKind, from: number, to: 
 /** The {@link SettlerNeedsState.drainPct} the needs pass stores for bars under `drain` in a match whose
  *  needs rate is `ratePct`: absent while nothing drains and at the standard rate. */
 export function storedDrainPct(drain: NeedDrain, ratePct: number): number | undefined {
-  return drain === 'none' || ratePct === STANDARD_RULE_PCT ? undefined : ratePct;
+  return drain === 'none' || drain === 'held' || ratePct === STANDARD_RULE_PCT ? undefined : ratePct;
 }
 
 /** `need`'s bar once the drain pass of tick `drainedThrough` has run. A read before the stored tick sees
@@ -157,11 +174,11 @@ export function startDrainRelief(
 
 /** Whether the drain pass of `tick` raises one of the bars onto a {@link NEED_BAND_THRESHOLDS} level. */
 export function drainReachesBand(needs: SettlerNeedsView, tick: number): boolean {
-  if (tick <= needs.asOf || needs.drain === 'none') return false;
+  if (tick <= needs.asOf) return false;
   return (
-    passReachesBand(needs, 'hunger', tick) ||
-    passReachesBand(needs, 'fatigue', tick) ||
-    (needs.drain === 'all' && passReachesBand(needs, 'enjoyment', tick))
+    (drainsBody(needs.drain) &&
+      (passReachesBand(needs, 'hunger', tick) || passReachesBand(needs, 'fatigue', tick))) ||
+    (drainsCompany(needs.drain) && passReachesBand(needs, 'enjoyment', tick))
   );
 }
 
@@ -176,10 +193,12 @@ function passReachesBand(needs: SettlerNeedsView, need: NeedKind, tick: number):
 /** The tick of the first drain pass at or after `fromTick` that raises one of the bars onto a band
  *  threshold, the next tick {@link drainReachesBand} holds; infinite when no draining bar is short of ONE. */
 export function nextBandTick(needs: SettlerNeedsView, fromTick: number): number {
-  if (needs.drain === 'none') return Number.POSITIVE_INFINITY;
   const before = Math.max(needs.asOf, fromTick - 1);
-  let tick = Math.min(bandTick(needs, 'hunger', before), bandTick(needs, 'fatigue', before));
-  if (needs.drain === 'all') tick = Math.min(tick, bandTick(needs, 'enjoyment', before));
+  let tick = Number.POSITIVE_INFINITY;
+  if (drainsBody(needs.drain)) {
+    tick = Math.min(bandTick(needs, 'hunger', before), bandTick(needs, 'fatigue', before));
+  }
+  if (drainsCompany(needs.drain)) tick = Math.min(tick, bandTick(needs, 'enjoyment', before));
   return tick;
 }
 

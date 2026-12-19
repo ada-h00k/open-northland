@@ -180,6 +180,7 @@ export const plKnowledge = {
       company: '+{pct}% Towarzystwa',
       health: '+{pct}% zdrowia',
       drainRelief: 'Energia i Wytrzymałość spadają o {pct}% wolniej przez {time}',
+      holdsNeeds: 'Energia i Wytrzymałość nie spadają',
       dealt: 'Obrażenia ×{factor}',
       taken: 'Otrzymane obrażenia ×{factor}',
       critical: '{chance}% szans na cios ×{factor}',

@@ -3,6 +3,7 @@ import { needsEnabled, type SettlerIdentity, SettlerNeeds } from '../../../../co
 import type { AtomicEffect } from '../../../../core/atomic-effect.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
+import { holdsBodyNeeds } from '../../../equipment/index.js';
 import {
   applyNeedUnits,
   drainReliefPctAt,
@@ -33,8 +34,9 @@ export const AWAY_REST_DIVISOR = 2;
  * - food counts double at home;
  * - company and piety count as authored.
  *
- * Our rule: while a drain relief covers the tick (a sip of mead), what the events take off rest and food
- * is cut by its percent, truncated.
+ * Our rules: a carried good that holds hunger and fatigue still voids what the events take off rest and
+ * food; otherwise, while a drain relief covers the tick (a sip of mead), that is cut by its percent,
+ * truncated.
  */
 export function applyAtomicNeedEvents(
   world: World,
@@ -100,10 +102,16 @@ export function applyClipNeedEvents(
   if (rest === 0 && food === 0 && company === 0 && piety === 0) return;
 
   if (rest < 0 || food < 0) {
-    const relief = drainReliefPctAt(world.get(e, SettlerNeeds), ctx.tick);
-    if (relief > 0) {
-      if (rest < 0) rest = Math.trunc((rest * (PERCENT - relief)) / PERCENT);
-      if (food < 0) food = Math.trunc((food * (PERCENT - relief)) / PERCENT);
+    if (holdsBodyNeeds(world, ctx.content, e)) {
+      rest = Math.max(rest, 0);
+      food = Math.max(food, 0);
+      if (rest === 0 && food === 0 && company === 0 && piety === 0) return;
+    } else {
+      const relief = drainReliefPctAt(world.get(e, SettlerNeeds), ctx.tick);
+      if (relief > 0) {
+        if (rest < 0) rest = Math.trunc((rest * (PERCENT - relief)) / PERCENT);
+        if (food < 0) food = Math.trunc((food * (PERCENT - relief)) / PERCENT);
+      }
     }
   }
   const s = mutNeeds(world, e, ctx.tick);

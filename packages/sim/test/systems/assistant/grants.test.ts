@@ -51,6 +51,8 @@ const STAMINA_POTION = 15;
 const FOOD_AMULET = 23;
 const STAMINA_AMULET = 24;
 const STRENGTH_AMULET = 25;
+/** Holds its bearer's hunger and fatigue still. */
+const WANDERER_AMULET = 29;
 const DEFENSE_AMULET = 26;
 const CRIT_AMULET = 27;
 const WOOD = 1;
@@ -345,6 +347,28 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     const eq = sim.world.get(booted, Equipment);
     expect(eq.boots?.goodType).toBe(FUR_BOOTS); // never swapped by the assistant
     expect(eq.misc.filter((s) => s?.goodType === MEAD)).toHaveLength(1); // one bottle, not four
+  });
+
+  it("sends no bearer of the wanderer's amulet for mead, whose bars it holds still", () => {
+    const sim = freshSim();
+    const bearer = ownedSettler(sim, 2, 2);
+    const other = ownedSettler(sim, 2, 4);
+    wearBoots(sim, bearer, FUR_BOOTS);
+    sim.world.mut(bearer, Equipment).misc = [
+      { goodType: WANDERER_AMULET, degreeOfUse: fx.fromInt(0) },
+      null,
+      null,
+      null,
+    ];
+    pileAt(sim, 12, 2, MEAD, 3);
+    grant(sim, MEAD);
+
+    sim.run(2 * ERRAND_TICKS);
+
+    const meads = (e: Entity): number =>
+      sim.world.get(e, Equipment).misc.filter((s) => s?.goodType === MEAD).length;
+    expect(meads(bearer)).toBe(0);
+    expect(meads(other)).toBe(1);
   });
 
   it('with the upgrade switch on, swaps a weaker tool for a granted better one, never a stronger tool', () => {

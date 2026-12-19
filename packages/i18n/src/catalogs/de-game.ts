@@ -1154,6 +1154,7 @@ export const deGame = {
       hunger: 'Verringert den Hunger um {pct}%',
       fatigue: 'Verringert die Müdigkeit um {pct}%',
       drainRelief: 'Hunger und Müdigkeit wachsen {minutes} Min. lang {pct}% langsamer',
+      holdsNeeds: 'Hunger und Müdigkeit wachsen nicht',
       damageDealt: '+{pct}% Schaden',
       criticalHit: '{chance}% Chance auf einen Treffer mit ×{times} Schaden',
       damageTaken: '-{pct}% erlittener Schaden',
@@ -1756,6 +1757,10 @@ export const deGame = {
         giveSpeedAmulet: {
           label: 'Windamulett',
           tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Sein Träger geht schneller.',
+        },
+        giveWandererAmulet: {
+          label: 'Amulett des Wanderers',
+          tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Energie und Kondition seines Trägers sinken nicht.',
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',

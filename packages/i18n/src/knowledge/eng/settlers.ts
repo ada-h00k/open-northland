@@ -138,6 +138,10 @@ export const SETTLERS: ArticleGroup = {
               ['[[article:heroes|Hero]]', 'None.'],
               ['Monsters, animals', 'None.'],
               ['Soldier', 'No Social Motivation.'],
+              [
+                "Bearer of a [[good:amulet_wanderer|Wanderer's Amulet]]",
+                'Energy and Stamina drop neither with time, nor at work, nor barefoot. A meal and sleep still fill them, and Social Motivation and Religion work as usual.',
+              ],
               ['Cart passenger', 'Bars do not drain, health does not change.'],
               [
                 'Ship passenger',
@@ -460,7 +464,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
               ['Nourishing potions, Stamina potions, Healing potions', 'off', 'Civilians, Workers, Soldiers'],
               [
-                'Amulet: Nourishing, Stamina, Strength, Defence, Precision, Wind',
+                "Amulet: Nourishing, Stamina, Wanderer's, Strength, Defence, Precision, Wind",
                 'off',
                 'Civilians, Workers, Soldiers',
               ],
@@ -611,6 +615,11 @@ export const SETTLERS: ArticleGroup = {
                 'each time Stamina drops to {{need.drivePct}}%',
               ],
               [
+                "[[good:amulet_wanderer|Wanderer's Amulet]]",
+                'Energy and Stamina do not drop, at work and barefoot too',
+                'all the time',
+              ],
+              [
                 '[[good:amulet_strength|Amulet of Strength]]',
                 'damage dealt ×{{amulet.strengthFactor}}',
                 'every blow',
@@ -639,6 +648,7 @@ export const SETTLERS: ArticleGroup = {
             'Different amulets work together: Strength and Precision give ×{{amulet.comboFactor}} on a lucky roll.',
             'A critical blow can break the swing of the enemy it hits before that swing lands and stun him for {{amulet.stunSeconds}} s. The chance is {{amulet.stunBasePct}}% plus the percent of health the blow took. Vehicles are not affected.',
             'With a Nourishing Amulet a settler never goes to eat, and with an Amulet of Stamina he never goes to sleep.',
+            "With a Wanderer's Amulet a settler drinks no Mead, and the Assistant does not send him for Mead or for Nourishing or Stamina Potions.",
           ],
         },
         {

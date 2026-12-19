@@ -33,6 +33,7 @@ function effectLine(equip: EquipClass): string {
     const minutes = formatNumber(relief.ticks / TICKS_PER_MINUTE, MINUTE_DIGITS);
     parts.push(formatMessage(copy.drainRelief, { pct: relief.pct, minutes }));
   }
+  if (equip.holdsBodyNeeds === true) parts.push(copy.holdsNeeds);
   if (equip.damageDealtPct !== undefined) {
     parts.push(formatMessage(copy.damageDealt, { pct: equip.damageDealtPct - WHOLE_PCT }));
   }

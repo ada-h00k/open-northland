@@ -1056,6 +1056,7 @@ export const plGame = {
       hunger: 'Zaspokaja {pct}% głodu',
       fatigue: 'Usuwa {pct}% zmęczenia',
       drainRelief: 'Głód i zmęczenie rosną o {pct}% wolniej przez {minutes} min',
+      holdsNeeds: 'Głód i zmęczenie nie rosną',
       damageDealt: '+{pct}% obrażeń',
       criticalHit: '{chance}% szans na cios ×{times}',
       damageTaken: '-{pct}% otrzymanych obrażeń',
@@ -1612,6 +1613,10 @@ export const plGame = {
         giveSpeedAmulet: {
           label: 'Amulet wiatru',
           tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący chodzi szybciej.',
+        },
+        giveWandererAmulet: {
+          label: 'Amulet Wędrowca',
+          tip: 'Każdy bez niego pójdzie po niego do magazynu. Energia i Wytrzymałość noszącego nie spadają.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',

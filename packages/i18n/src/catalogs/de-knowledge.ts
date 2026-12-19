@@ -198,6 +198,7 @@ export const deKnowledge = {
       company: '+{pct}% Soziale Motivation',
       health: '+{pct}% Gesundheit',
       drainRelief: 'Energie und Kondition sinken {time} lang {pct}% langsamer',
+      holdsNeeds: 'Energie und Kondition sinken nicht',
       dealt: 'Schaden ×{factor}',
       taken: 'Erlittener Schaden ×{factor}',
       critical: '{chance}% Chance auf ×{factor}',

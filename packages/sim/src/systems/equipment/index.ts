@@ -14,6 +14,7 @@ export {
   damageDealtBy,
   damageTakenBy,
   frostOnHitPctOf,
+  holdsBodyNeeds,
   isCraftingOperator,
   toolProductionBonusPct,
   toolWorkFactorPct,

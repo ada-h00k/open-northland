@@ -158,6 +158,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
             time: durationText(secondsOf(needDrainRelief.ticks)),
           }),
         ]),
+    ...(equip.holdsBodyNeeds === true ? [text.holdsNeeds] : []),
     ...factor(text.dealt, equip.damageDealtPct),
     ...factor(text.taken, equip.damageTakenPct),
     ...(criticalHit === undefined

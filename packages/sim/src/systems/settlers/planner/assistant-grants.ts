@@ -92,7 +92,8 @@ interface GrantSpec {
   /** The tool rank ({@link toolRankOf}) a held tool must stay below to be upgraded to this good. */
   readonly toolRank: number;
   /** The misc goods whose presence in a row already satisfies the grant besides the good itself: the
-   *  drinks of the same effect, so a man with a small healing potion is not sent for the big one. */
+   *  drinks of the same effect, so a man with a small healing potion is not sent for the big one, and for a
+   *  drink that only eases hunger and fatigue a good that holds those bars still. */
   readonly equivalents?: ReadonlySet<number>;
   /** Whether a tower's garrison is sent for it: mead, the draught its bearer stops to drink. */
   readonly leavesPost: boolean;
@@ -353,17 +354,23 @@ const grantSpecMemo = new WeakMap<
   }
 >();
 
+const EFFECT_SEPARATOR = '+';
+
 /** The effect of a drink (a misc good that wears: mead, a potion), as the sorted keys of its
  *  `restorePct` and its drain relief, or null for any other wearable. */
 function drinkEffect(equip: EquipClass): string | null {
   if (equip.category !== 'misc' || !equip.wears) return null;
   const effects = Object.keys(equip.restorePct ?? {});
   if (equip.needDrainRelief !== undefined) effects.push('drainRelief');
-  return effects.length === 0 ? null : effects.sort().join('+');
+  return effects.length === 0 ? null : effects.sort().join(EFFECT_SEPARATOR);
 }
 
-/** The other drinks of `equip`'s effect in the content (the small and big potion of one kind), or null
- *  when `equip` is no drink or none shares its effect. */
+/** The drink effects a good that holds hunger and fatigue still makes pointless. */
+const BODY_NEED_EFFECTS: ReadonlySet<string> = new Set(['drainRelief', 'fatigue', 'hunger']);
+
+/** The other goods that meet the want `equip`'s drink meets (the small and big potion of one kind, and for
+ *  mead or a food or stamina draught the goods holding those bars still), or null when `equip` is no
+ *  drink or nothing else meets its want. */
 function drinkEquivalents(
   content: ContentSet,
   goodType: number,
@@ -371,10 +378,13 @@ function drinkEquivalents(
 ): ReadonlySet<number> | null {
   const effect = drinkEffect(equip);
   if (effect === null) return null;
+  const servesBodyOnly = effect.split(EFFECT_SEPARATOR).every((key) => BODY_NEED_EFFECTS.has(key));
   const same = new Set<number>();
   for (const good of content.goods) {
     if (good.typeId === goodType || good.equip === undefined) continue;
-    if (drinkEffect(good.equip) === effect) same.add(good.typeId);
+    if (drinkEffect(good.equip) === effect || (servesBodyOnly && good.equip.holdsBodyNeeds === true)) {
+      same.add(good.typeId);
+    }
   }
   return same.size === 0 ? null : same;
 }

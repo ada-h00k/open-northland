@@ -65,6 +65,8 @@ const FOOD = 3;
 const MEAD = 13;
 const POTION_FOOD = 14;
 const POTION_HEAL = 16;
+/** The fixture's wanderer's amulet: it holds its bearer's hunger and fatigue still. */
+const WANDERER_AMULET = 29;
 /** A five-sip food potion added per test; the fixture carries only small bottles. */
 const POTION_FOOD_BIG = 19;
 const BIG_BOTTLE_USES = 5;
@@ -171,6 +173,15 @@ describe('drink drive - hunger and fatigue draughts', () => {
     expect(needsOf(sim, settler).hunger).toBe(DRINK_IN_PLACE_LEVEL);
     expect(sim.world.get(settler, SettlerNeeds).reliefUntil).toBe(fixtureTick(sim) + MEAD_RELIEF_TICKS);
     expect(sim.world.get(settler, Equipment).misc[0]).toEqual({ goodType: MEAD, degreeOfUse: HALF });
+  });
+
+  it("leaves the mead alone on a bearer of the wanderer's amulet, whose bars it could not slow", () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+    const settler = needsSettlerAt(sim, 0, 0, { hunger: DRINK_IN_PLACE_LEVEL });
+    carryDraughts(sim, settler, [fresh(MEAD), fresh(WANDERER_AMULET)]);
+    plannerSystem(sim.world, ctxOf(sim));
+    expect(drinkingSlot(sim, settler)).toBeNull();
+    expect(sim.world.get(settler, Equipment).misc[0]).toEqual(fresh(MEAD));
   });
 
   it('leaves the mead alone while a relief runs and drinks again once it has run out', () => {

@@ -198,6 +198,7 @@ export const itKnowledge = {
       company: '+{pct}% socialità',
       health: '+{pct}% salute',
       drainRelief: 'energia e resistenza calano il {pct}% più lentamente per {time}',
+      holdsNeeds: 'energia e resistenza non calano',
       dealt: 'Danno ×{factor}',
       taken: 'Danno subito ×{factor}',
       critical: '{chance}% di probabilità di un colpo ×{factor}',
