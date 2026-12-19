@@ -1,9 +1,10 @@
-import { WHEAT_HARVEST_ATOMIC } from '@open-northland/content/catalog/atomics';
+import { ATTACK_ATOMIC, WHEAT_HARVEST_ATOMIC } from '@open-northland/content/catalog/atomics';
 import {
   JOB_BAKER,
   JOB_CIVILIST,
   JOB_FARMER,
   JOB_SMITH,
+  JOB_SOLDIER_SWORD,
   JOB_SOLDIER_UNARMED,
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
@@ -126,6 +127,7 @@ export const NEED_FACTS: Readonly<Record<string, Fact>> = {
   'work.craftPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'bread', JOB_BAKER)),
   'work.advancedPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'sword_short', JOB_SMITH)),
   'work.masterPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'armor_plate', JOB_SMITH)),
+  'work.combatPct': oneDecimal((base) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD)),
   'need.barefootSampleSteps': whole(BAREFOOT_SAMPLE_STEPS),
   'need.barefootRoadPct': whole(needPct(ROAD_RESISTANCE * BAREFOOT_SAMPLE_STEPS)),
   'need.barefootLandPct': whole(needPct(DEFAULT_NODE_ROUGHNESS * BAREFOOT_SAMPLE_STEPS)),

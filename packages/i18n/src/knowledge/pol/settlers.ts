@@ -71,9 +71,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:armor_plate|Zbroja Płytowa]]',
                 '{{work.masterPct}}%',
               ],
+              [
+                'Walka: każdy cios i strzał, ktokolwiek walczy i czymkolwiek, także strzał myśliwego',
+                'Cios',
+                '{{work.combatPct}}%',
+              ],
             ],
             num: [2],
-            foot: 'Tyle traci i Energia, i Wytrzymałość, ponad spadek z czasem ({{need.minutePct}}% na minutę). Ciosy w walce mają własny koszt.',
+            foot: 'Tyle traci i Energia, i Wytrzymałość, ponad spadek z czasem ({{need.minutePct}}% na minutę).',
           },
         },
         {

@@ -77,9 +77,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:armor_plate|Armatura a piastre]]',
                 '{{work.masterPct}}%',
               ],
+              [
+                'Combattimento: ogni colpo e tiro, chiunque colpisca e con qualsiasi arma, anche il tiro del cacciatore',
+                'Un colpo',
+                '{{work.combatPct}}%',
+              ],
             ],
             num: [2],
-            foot: 'Energia e Resistenza perdono entrambe tanto, oltre al calo col tempo ({{need.minutePct}}% al minuto). I colpi in battaglia hanno un costo a parte.',
+            foot: 'Energia e Resistenza perdono entrambe tanto, oltre al calo col tempo ({{need.minutePct}}% al minuto).',
           },
         },
         {

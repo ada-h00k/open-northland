@@ -71,9 +71,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:armor_plate|Plate Armour]]',
                 '{{work.masterPct}}%',
               ],
+              [
+                "Fighting: every blow and shot, whoever strikes and with whatever weapon, the hunter's shot too",
+                'A blow',
+                '{{work.combatPct}}%',
+              ],
             ],
             num: [2],
-            foot: 'Energy and Stamina both lose this much, on top of the drain over time ({{need.minutePct}}% a minute). Blows in a fight have their own cost.',
+            foot: 'Energy and Stamina both lose this much, on top of the drain over time ({{need.minutePct}}% a minute).',
           },
         },
         {

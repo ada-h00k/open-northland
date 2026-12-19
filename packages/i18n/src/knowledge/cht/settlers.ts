@@ -65,9 +65,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:armor_plate|板甲]]',
                 '{{work.masterPct}}%',
               ],
+              [
+                '戰鬥：每一次攻擊和射擊，不論是誰、用什麼武器，獵人的射擊也算',
+                '一次攻擊',
+                '{{work.combatPct}}%',
+              ],
             ],
             num: [2],
-            foot: '體力和耐力各掉這麼多，另加隨時間的下降（每分鐘{{need.minutePct}}%）。戰鬥中的攻擊另有消耗。',
+            foot: '體力和耐力各掉這麼多，另加隨時間的下降（每分鐘{{need.minutePct}}%）。',
           },
         },
         {

@@ -77,9 +77,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:armor_plate|Plattenrüstung]]',
                 '{{work.masterPct}}%',
               ],
+              [
+                'Kampf: jeder Hieb und Schuss, wer auch zuschlägt und mit welcher Waffe, auch der Schuss des Jägers',
+                'Ein Hieb',
+                '{{work.combatPct}}%',
+              ],
             ],
             num: [2],
-            foot: 'So viel verlieren Energie und Kondition jeweils, zusätzlich zum Sinken mit der Zeit ({{need.minutePct}}% pro Minute). Hiebe im Kampf kosten für sich.',
+            foot: 'So viel verlieren Energie und Kondition jeweils, zusätzlich zum Sinken mit der Zeit ({{need.minutePct}}% pro Minute).',
           },
         },
         {
