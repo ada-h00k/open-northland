@@ -126,7 +126,7 @@ export const MILITARY: ArticleGroup = {
             head: ['物资', '数量'],
             rows: [
               [
-                '各种武器、护甲、[[good:shoes|鞋子]]、[[good:mead|蜂蜜酒]]、[[good:provisions|干粮]]、各种药水和护符',
+                '各种武器、护甲、[[good:shoes|鞋子]]、[[good:mead|蜂蜜酒]]、各种药水和护符',
                 '{{barracks.gearStock}}',
               ],
               ['食物', '{{barracks.foodStock}}'],

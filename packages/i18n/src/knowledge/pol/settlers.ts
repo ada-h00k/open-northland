@@ -470,8 +470,8 @@ export const SETTLERS: ArticleGroup = {
                 'włączony',
                 'pracujący z Drewnianym Narzędziem, gdy Żelazne narzędzia są włączone',
               ],
+              ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
               ['[[good:mead|Miód pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
-              ['[[good:provisions|Prowiant]]', 'wyłączony', 'Żołnierze'],
               [
                 'Odżywcze mikstury, Mikstury wytrzymałości, Lecznicze mikstury',
                 'wyłączone',
@@ -490,7 +490,7 @@ export const SETTLERS: ArticleGroup = {
               ['Zbieracze automatycznie przenoszą flagę', 'wyłączony', '[[job:collector|Zbieracz]] z flagą'],
               ['Zakładaj rodziny', 'wyłączony', 'bezdomna kobieta, kobieta z domem, wyprowadzona rodzina'],
             ],
-            foot: 'Przy napojach i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec.',
+            foot: 'Przy Miodzie Pitnym, miksturach i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec.',
           },
         },
         {
@@ -544,7 +544,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]].',
             'Zapasu poniżej [[article:hauling|minimum magazynu]] Asystent nie rozdaje.',
-            'Przy włączonym Prowiancie żołnierz bez niego bierze [[good:provisions|Prowiant]] z magazynu. Gdy żaden magazyn go nie ma, bierze żywność i Miód Pitny, które w jego ekwipunku stają się Prowiantem. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani Prowiantu, ani Miodu Pitnego.',
+            'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, a z Odżywczą miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
           ],
@@ -614,10 +614,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Żołnierz może nosić żywność w ekwipunku, po jednej sztuce na miejsce. Bierze ją z magazynu tak jak Miód Pitny: wydaj rozkaz w jego panelu albo włącz Prowiant w oknie [[article:assistant|Asystent]]. Gdy Energia spadnie do {{need.drivePct}}%, zatrzymuje się i zjada ją na miejscu: +{{draught.foodPct}}% Energii, tyle co [[article:food|posiłek poza domem]].',
-            'Sztuka żywności i nienapoczęty Miód Pitny w ekwipunku żołnierza od razu stają się [[good:provisions|Prowiantem]], który zajmuje jedno miejsce.',
+            'Żołnierz może nosić żywność w ekwipunku, po jednej sztuce na miejsce. Bierze ją z magazynu tak jak Miód Pitny: wydaj rozkaz w jego panelu albo włącz Żywność w oknie [[article:assistant|Asystent]]. Gdy Energia spadnie do {{need.drivePct}}%, zatrzymuje się i zjada ją na miejscu: +{{draught.foodPct}}% Energii, tyle co [[article:food|posiłek poza domem]].',
+            'Sztuka żywności i Miód Pitny w ekwipunku żołnierza od razu stają się [[good:provisions|Prowiantem]], który zajmuje jedno miejsce. Prowiant z napoczętego Miodu Pitnego ma tylko {{draught.provisionsOpenedUses}} z {{draught.provisionsUses}} porcji.',
             'Prowiant ma {{draught.provisionsUses}} porcje. Porcja daje +{{draught.provisionsEnergyPct}}% Energii i +{{draught.provisionsStaminaPct}}% Wytrzymałości i spowalnia ich spadek jak łyk Miodu Pitnego. Żołnierz zjada ją wtedy, gdy wypiłby Miód Pitny, albo gdy Energia lub Wytrzymałość spadnie do {{need.drivePct}}%. Prowiant idzie przed Miodem Pitnym.',
-            'Żywność i Prowiant noszą tylko żołnierze. Żołnierz, który zmienia zawód, odkłada nienapoczęte sztuki na ziemię, a napoczęty Prowiant przepada.',
+            'Żywność i Prowiant noszą tylko żołnierze. Żołnierz, który zmienia zawód, odkłada nienapoczętą żywność na ziemię.',
+            'Prowiant nie trafia do magazynu ani na ziemię. Gdy żołnierz go odkłada, zmienia zawód albo ginie, nienapoczęty Prowiant rozpada się na leżące na ziemi żywność i Miód Pitny, a napoczęty przepada.',
           ],
         },
         {

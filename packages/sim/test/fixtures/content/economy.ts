@@ -177,7 +177,7 @@ export const economyContent = {
     },
     { typeId: 28, id: 'amulet_speed', weight: 0, equip: { category: 'misc', walkStepTicksSaved: 2 } },
     { typeId: 29, id: 'amulet_wanderer', weight: 0, equip: { category: 'misc', holdsBodyNeeds: true } },
-    // A soldier's food and unopened mead form it in his bag.
+    // A soldier's food and mead form it in his bag, with one portion of opened mead.
     {
       typeId: 30,
       id: 'provisions',
@@ -191,6 +191,7 @@ export const economyContent = {
         stopsToDrink: true,
         soldierOnly: true,
         formedFrom: ['food_simple', 'mead'],
+        formedOpenedUses: 1,
       },
     },
   ],

@@ -129,7 +129,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Good', 'How many'],
             rows: [
               [
-                'Every weapon and armour, [[good:shoes|Shoes]], [[good:mead|Mead]], [[good:provisions|Provisions]], every potion and amulet',
+                'Every weapon and armour, [[good:shoes|Shoes]], [[good:mead|Mead]], every potion and amulet',
                 '{{barracks.gearStock}}',
               ],
               ['Food', '{{barracks.foodStock}}'],

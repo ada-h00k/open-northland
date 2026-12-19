@@ -113,7 +113,7 @@ export interface AssistantWindowDeps extends AssistantSource {
 }
 
 /** The assistant window on the DOM plane: the drain-down orders on the left (births, training), the
- *  standing orders in two columns on the right (gear and drinks; amulets and work). */
+ *  standing orders in two columns on the right (gear and supplies; amulets and work). */
 export interface AssistantWindow extends ToolWindow {
   /** Once a frame: re-place an open window and show the live state. */
   refresh(): void;
@@ -148,11 +148,11 @@ const NOTE_GLYPH: Readonly<Record<StatusNoteKey, string>> = {
 };
 /** Iron tools before wooden ones, as the assistant hands them out. */
 const GEAR_ORDER: readonly GiveSwitchId[] = ['giveBoots', 'giveIronTools', 'giveWoodenTools'];
-/** The drinks, mead first as the one brewed without a druid, the provisions it goes into, then the potions
- *  by what they restore. */
-const DRINK_ORDER: readonly GiveSwitchId[] = [
+/** The supplies: a soldier's food and the mead that makes it provisions, as the assistant hands them out,
+ *  then the potions by what they restore. */
+const SUPPLY_ORDER: readonly GiveSwitchId[] = [
+  'giveFood',
   'giveMead',
-  'giveProvisions',
   'giveFoodPotions',
   'giveStaminaPotions',
   'giveHealingPotions',
@@ -560,7 +560,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       id === 'giveIronTools' ? [giveRow(id), subSwitchRow('upgradeTools', id)] : [giveRow(id)],
     ),
   );
-  wear.append(section(copy.drinks, copy.drinksTip, audienceHead()), ...DRINK_ORDER.map(giveRow));
+  wear.append(section(copy.supplies, copy.suppliesTip, audienceHead()), ...SUPPLY_ORDER.map(giveRow));
   carry.append(section(copy.charms, copy.charmsTip, audienceHead()), ...CHARM_ORDER.map(giveRow));
   // Under the military in the orders column, which is otherwise the shorter one.
   orders.append(section(copy.work, copy.workTip));

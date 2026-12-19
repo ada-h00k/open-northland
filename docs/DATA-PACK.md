@@ -79,7 +79,8 @@ The pack's goods differ from the original's too:
 
 - `Data/logic/goodtypes.ini` has good 67 `provisions` and good 68 `amulet_wanderer`, with pile landscape
   types 88 and 89 and their piles appended to `ls_goods.bmd` (bobs 155 to 164). Good 66 and landscape
-  type 90 stay free: the engine adds its frost amulet there.
+  type 90 stay free: the engine adds its frost amulet there. No house stock or vehicle cargo holds good
+  67, which lives only in a soldier's bag.
 - The druid hut makes holy oil and the big healing potion only, and the mint no longer strikes the food
   and stamina amulets; their goods stay defined. The amulets are struck with action 92
   (`<nation>_coiner_produce_amulet`).

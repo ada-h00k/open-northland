@@ -1,4 +1,4 @@
-import { formatMessage, messages } from '@open-northland/i18n';
+import { countText, formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type {
@@ -109,12 +109,16 @@ export function obtainBlock(
   const fills = producersOf(context.base, good.typeId);
   const workers = sources.length > 0 ? [] : (context.base.gatheredBy.get(good.typeId) ?? []);
   const parts = formedFrom(context, good);
+  const openedUses = good.equip?.formedOpenedUses;
   if (sources.length === 0 && fills.length === 0 && workers.length === 0 && parts.length === 0) return null;
   return {
     node: section(
       title,
       sources.length === 0 ? null : recipeTable(context, sources),
       parts.length === 0 ? null : paragraph(text.formed, ' ', links(parts.map((p) => goodLink(context, p)))),
+      parts.length === 0 || openedUses === undefined
+        ? null
+        : paragraph(countText(text.formedOpened, openedUses)),
       fills.length === 0 ? null : paragraph(text.fills, ' ', links(fills.map(buildingLink))),
       workers.length === 0
         ? null

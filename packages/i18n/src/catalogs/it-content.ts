@@ -885,7 +885,12 @@ export const itContent = {
     'soldier-provisions': {
       title: 'Il cibo del soldato',
       summary:
-        "Con Provviste attivo nell'Assistente e nessuna provvista in magazzino, tre soldati che hanno consumato più di metà dell'energia prelevano cibo e idromele dal quartier generale. Nella bisaccia di ciascuno diventano provviste, e ogni soldato ne mangia una porzione. Un quarto soldato cammina verso est con del cibo nella bisaccia e lo mangia per strada quando l'energia scarseggia.",
+        "Con Cibo e Idromele attivi nell'Assistente, tre soldati con l'energia sotto il livello dell'idromele prelevano dal quartier generale prima il cibo e poi l'idromele. Nella bisaccia di ciascuno diventano provviste, e ogni soldato ne mangia una porzione. Un quarto soldato riposato con un idromele già iniziato preleva solo il cibo e ottiene provviste di una porzione. Un quinto cammina verso est con del cibo nella bisaccia e lo mangia per strada quando l'energia scarseggia.",
+    },
+    'provisions-set-down': {
+      title: 'Posare le provviste',
+      summary:
+        'Due soldati portano provviste, uno intere e uno con una porzione già mangiata. Entrambi le posano: le provviste intere si dividono in cibo ai piedi del soldato e idromele accanto, quelle già iniziate vanno perse.',
     },
     'scout-claim': {
       title: 'Un esploratore reclama un animale',

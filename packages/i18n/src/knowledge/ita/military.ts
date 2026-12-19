@@ -135,7 +135,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Merce', 'Quantità'],
             rows: [
               [
-                'Ogni arma e armatura, [[good:shoes|Scarpe]], [[good:mead|Idromele]], [[good:provisions|Provviste]], ogni pozione e amuleto',
+                'Ogni arma e armatura, [[good:shoes|Scarpe]], [[good:mead|Idromele]], ogni pozione e amuleto',
                 '{{barracks.gearStock}}',
               ],
               ['Cibo', '{{barracks.foodStock}}'],

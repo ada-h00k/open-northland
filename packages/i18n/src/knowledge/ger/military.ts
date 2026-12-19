@@ -129,7 +129,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Ware', 'Wie viele'],
             rows: [
               [
-                'Jede Waffe, Rüstung, [[good:shoes|Schuhe]], [[good:mead|Met]], [[good:provisions|Proviant]], jeder Trank und jedes Amulett',
+                'Jede Waffe, Rüstung, [[good:shoes|Schuhe]], [[good:mead|Met]], jeder Trank und jedes Amulett',
                 '{{barracks.gearStock}}',
               ],
               ['Nahrung', '{{barracks.foodStock}}'],

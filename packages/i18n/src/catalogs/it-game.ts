@@ -1537,9 +1537,9 @@ export const itGame = {
         'Lo ricevono gli uomini adulti, anche i soldati. Gli attrezzi vanno solo a chi lavora in una professione.',
       work: 'Lavoro',
       workTip: 'Aiuto nella distribuzione del lavoro.',
-      drinks: 'Bevande',
-      drinksTip:
-        'Idromele e pozioni. Una bottiglia di ogni tipo per uomo; chi ha una pozione piccola non viene mandato a prendere quella grande.',
+      supplies: 'Scorte',
+      suppliesTip:
+        "Cibo, idromele e pozioni. Uno di ogni tipo per uomo; chi ha una pozione piccola non viene mandato a prendere quella grande. Il cibo va solo ai soldati e, insieme all'idromele, nella loro bisaccia diventa provviste.",
       charms: 'Amuleti',
       charmsTip: 'Uno di ogni tipo per uomo. Un amuleto non si consuma mai.',
       shortage: {
@@ -1619,11 +1619,11 @@ export const itGame = {
           label: 'Attrezzi di legno',
           tip: 'Chiunque lavori in una professione riceve attrezzi di legno.',
         },
-        giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
-        giveProvisions: {
-          label: 'Provviste',
-          tip: 'Ogni soldato senza provviste ne preleva dal magazzino. Quando sono finite prende cibo e idromele, che nella sua bisaccia diventano provviste.',
+        giveFood: {
+          label: 'Cibo',
+          tip: "Ogni soldato senza cibo ne preleva dal magazzino prima di andare a prendere l'idromele. Insieme all'idromele, nella sua bisaccia diventa provviste. Civili e Lavoratori non lo ricevono.",
         },
+        giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
         giveFoodPotions: {
           label: 'Pozioni nutrienti',
           tip: 'Ogni uomo senza pozione nutriente ne preleva una dal magazzino. Prima la bottiglia grande, la piccola quando le grandi sono finite.',

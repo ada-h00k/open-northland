@@ -160,7 +160,12 @@ export const plKnowledge = {
       obtain: 'Jak zdobyć',
       fills: 'Powstaje w:',
       gatheredBy: 'Pozyskuje:',
-      formed: 'Powstaje w ekwipunku żołnierza z jednej sztuki każdego, o ile miód jest nienapoczęty:',
+      formed: 'Powstaje w ekwipunku żołnierza z jednej sztuki każdego:',
+      formedOpened: {
+        one: 'Gdy któraś z nich jest napoczęta, ma {count} porcję.',
+        few: 'Gdy któraś z nich jest napoczęta, ma {count} porcje.',
+        many: 'Gdy któraś z nich jest napoczęta, ma {count} porcji.',
+      },
       uses: 'Do czego służy',
       ingredient: 'Składnik:',
       material: 'Materiał na:',

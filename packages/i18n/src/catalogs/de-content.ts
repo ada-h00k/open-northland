@@ -882,7 +882,12 @@ export const deContent = {
     'soldier-provisions': {
       title: 'Essen des Soldaten',
       summary:
-        'Mit eingeschaltetem Proviant im Assistenten und ohne Proviant im Lager holen drei Soldaten, die mehr als die halbe Energie verbraucht haben, Nahrung und Met aus dem Hauptquartier. Im Gepäck wird beides zu Proviant, und jeder Soldat isst eine Portion. Ein vierter Soldat geht mit Nahrung im Gepäck nach Osten und isst sie unterwegs, wenn seine Energie knapp wird.',
+        'Mit eingeschalteter Nahrung und eingeschaltetem Met im Assistenten holen drei Soldaten, deren Energie unter der Met-Stufe liegt, im Hauptquartier zuerst Nahrung und dann Met. Im Gepäck wird beides zu Proviant, und jeder Soldat isst eine Portion. Ein ausgeruhter vierter Soldat mit angebrochenem Met holt nur Nahrung und bekommt Proviant mit einer Portion. Ein fünfter geht mit Nahrung im Gepäck nach Osten und isst sie unterwegs, wenn seine Energie knapp wird.',
+    },
+    'provisions-set-down': {
+      title: 'Proviant ablegen',
+      summary:
+        'Zwei Soldaten tragen Proviant, einer ganz, einer mit einer gegessenen Portion. Beide legen ihn ab: Der ganze Proviant zerfällt in Nahrung zu Füßen des Soldaten und Met daneben, der angebrochene geht verloren.',
     },
     'scout-claim': {
       title: 'Ein Kundschafter fängt ein Tier',

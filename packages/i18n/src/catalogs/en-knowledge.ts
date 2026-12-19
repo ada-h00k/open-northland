@@ -160,7 +160,12 @@ export const enKnowledge = {
       obtain: 'How to get it',
       fills: 'Made at:',
       gatheredBy: 'Gathered by:',
-      formed: "Forms in a soldier's bag from one unit of each, the mead unopened:",
+      formed: "Forms in a soldier's bag from one unit of each:",
+      formedOpened: {
+        one: 'With one of them opened it holds {count} portion.',
+        few: 'With one of them opened it holds {count} portions.',
+        many: 'With one of them opened it holds {count} portions.',
+      },
       uses: 'What it is for',
       ingredient: 'Ingredient of:',
       material: 'Material for:',

@@ -159,7 +159,12 @@ export const chsKnowledge = {
       obtain: '获取方式',
       fills: '产自：',
       gatheredBy: '采集者：',
-      formed: '士兵同时携带以下物品各一份且蜂蜜酒未开封时，自动合成：',
+      formed: '士兵同时携带以下物品各一份时，自动合成：',
+      formedOpened: {
+        one: '其中一件已开封时，只有{count}份。',
+        few: '其中一件已开封时，只有{count}份。',
+        many: '其中一件已开封时，只有{count}份。',
+      },
       uses: '用途',
       ingredient: '原料：',
       material: '材料：',

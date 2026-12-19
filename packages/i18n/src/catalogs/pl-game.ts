@@ -1500,9 +1500,9 @@ export const plGame = {
         'Dostają dorośli mężczyźni, także żołnierze. Narzędzia tylko ci, którzy pracują w zawodzie.',
       work: 'Praca',
       workTip: 'Pomoc w rozdzielaniu pracy.',
-      drinks: 'Napoje',
-      drinksTip:
-        'Miód pitny i mikstury. Po jednej butelce każdego rodzaju na osobę; kto ma małą miksturę, nie idzie po dużą.',
+      supplies: 'Zapasy',
+      suppliesTip:
+        'Żywność, miód pitny i mikstury. Po jednej sztuce każdego rodzaju na osobę; kto ma małą miksturę, nie idzie po dużą. Żywność dostają tylko żołnierze, a razem z miodem pitnym staje się w ich ekwipunku prowiantem.',
       charms: 'Amulety',
       charmsTip: 'Po jednym każdego rodzaju na osobę. Amulet się nie zużywa.',
       shortage: {
@@ -1576,13 +1576,13 @@ export const plGame = {
           label: 'Drewniane narzędzia',
           tip: 'Pracujący w zawodzie dostaje drewniane narzędzia.',
         },
+        giveFood: {
+          label: 'Żywność',
+          tip: 'Każdy żołnierz bez żywności pójdzie po nią do magazynu, zanim pójdzie po miód pitny. Razem z miodem pitnym staje się w jego ekwipunku prowiantem. Cywile i Pracownicy jej nie dostają.',
+        },
         giveMead: {
           label: 'Miód pitny',
           tip: 'Każdy dorosły mężczyzna bez miodu pitnego pójdzie po niego do magazynu.',
-        },
-        giveProvisions: {
-          label: 'Prowiant',
-          tip: 'Każdy żołnierz bez prowiantu pójdzie po niego do magazynu. Gdy prowiantu brak, weźmie żywność i miód pitny, które w jego ekwipunku staną się prowiantem.',
         },
         giveFoodPotions: {
           label: 'Odżywcze mikstury',

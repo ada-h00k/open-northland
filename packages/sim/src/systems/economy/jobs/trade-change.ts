@@ -37,10 +37,9 @@ import {
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { nodeOfPosition, positionOfNode } from '../../../nav/halfcell.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
-import type { SystemContext } from '../../context.js';
-import { formCarriedGoods } from '../../equipment/index.js';
+import type { MapContext, SystemContext } from '../../context.js';
+import { formCarriedGoods, goodsSetDownFrom } from '../../equipment/index.js';
 // Deliberately the module, not `orders/index.js`: that barrel re-exports `orders/work/employment.js`, which
 // imports this package's barrel, so a barrel import would close an import cycle.
 import { anchorAtFeet, moveAnchor, stampDefaultStance } from '../../orders/combat.js';
@@ -48,7 +47,7 @@ import { isFighter, isFighterJob, isSoldier, isSoldierJob } from '../../readview
 // Deliberately the leaves, not the goods barrel: that barrel re-exports the equip effect, which applies the
 // good-to-class transform through this module, so a barrel import would close a cycle.
 import { addCarry } from '../../settlers/atomics/effects/goods/carry.js';
-import { placeUnitOnTile } from '../../settlers/atomics/effects/goods/piles.js';
+import { setDownAtFeet } from '../../settlers/atomics/effects/goods/piles.js';
 import { isUsed } from '../../settlers/atomics/effects/goods/wear.js';
 import { releaseHaulingCart, releaseTradeShip } from '../../vehicles/hauling-cart.js';
 import { syncWorkFlagToJob } from '../work-flag.js';
@@ -113,7 +112,7 @@ function retireTradeState(
   world.remove(e, ExploreOrder); // a settler that is no longer a scout stops sweeping
   world.remove(e, OpenChestOrder); // and the new trade may not open the chest it was walking to
   world.remove(e, ClaimAnimalOrder); // nor claim the animal it was following
-  if (isFighterJob(ctx.content, jobType)) shedToolOnEnlist(world, e);
+  if (isFighterJob(ctx.content, jobType)) shedToolOnEnlist(world, ctx, e);
   world.remove(e, SiteAssignment);
   // The site must stop counting the abandoned fetch as inbound; the planner's tally re-seeds from live
   // components each tick.
@@ -138,8 +137,8 @@ function retireTradeState(
   // another trade fights with what his trade binds.
   if (!isFighterJob(ctx.content, jobType)) {
     world.remove(e, Armor);
-    shedSlotGood(world, e, 'weapon', 'hands');
-    shedSlotGood(world, e, 'armor', 'hands');
+    shedSlotGood(world, ctx, e, 'weapon', 'hands');
+    shedSlotGood(world, ctx, e, 'armor', 'hands');
     world.remove(e, AssistantRecruit); // leaving the fighter band cancels the assistant's booking
   }
   if (!isSoldierJob(ctx.content, jobType)) shedSoldierGoods(world, ctx, e);
@@ -169,10 +168,10 @@ function rememberCurrentJob(world: World, e: Entity, nextJob: number): void {
  * trade empties the slot and calls off a tool-slot equip errand in flight. The freed unit goes straight to
  * the ground - a recruit marches off rather than running the tool to a store first.
  */
-function shedToolOnEnlist(world: World, e: Entity): void {
+function shedToolOnEnlist(world: World, ctx: MapContext, e: Entity): void {
   const order = world.tryGet(e, EquipOrder);
   if (order !== undefined && order.group === 'tool') world.remove(e, EquipOrder);
-  shedSlotGood(world, e, 'tool', 'ground');
+  shedSlotGood(world, ctx, e, 'tool', 'ground');
 }
 
 /**
@@ -186,6 +185,7 @@ function shedToolOnEnlist(world: World, e: Entity): void {
  */
 function shedSlotGood(
   world: World,
+  ctx: MapContext,
   e: Entity,
   group: 'tool' | 'weapon' | 'armor',
   into: 'hands' | 'ground',
@@ -204,26 +204,30 @@ function shedSlotGood(
     addCarry(world, e, worn.goodType, 1);
     return;
   }
-  dropUnitAtFeet(world, e, worn.goodType);
+  setDownOrDiscard(world, ctx, e, worn.goodType, [worn.goodType]);
 }
 
-/** Set one unit of `goodType` on the tile `e` stands on; a positionless settler's unit is lost and counted
- *  consumed. */
-function dropUnitAtFeet(world: World, e: Entity, goodType: number): void {
-  const pos = world.tryGet(e, Position);
-  if (pos === undefined) {
+/** Set `parts` of a shed unit of `goodType` down at `e`'s feet. With no parts (a part-used unit) or no
+ *  position the unit is lost and counted consumed. */
+function setDownOrDiscard(
+  world: World,
+  ctx: MapContext,
+  e: Entity,
+  goodType: number,
+  parts: readonly number[],
+): void {
+  if (parts.length === 0 || !world.has(e, Position)) {
     recordGearDiscarded(world, ownerOf(world, e), goodType);
     return;
   }
-  const node = nodeOfPosition(pos.x, pos.y);
-  const at = positionOfNode(node.hx, node.hy); // the node's canonical lattice tile, so drops stack
-  placeUnitOnTile(world, at.x, at.y, goodType);
+  setDownAtFeet(world, ctx, e, parts);
 }
 
 /**
  * Our rule: a man leaving the soldier's trade sets down every carried good kept to soldiers (carried food,
- * provisions) and calls off an errand fetching one. An unused unit goes to the tile he stands on, a
- * part-used one is destroyed, as with any gear the new trade may not hold.
+ * provisions) and calls off an errand fetching one. An unused unit goes to the ground where he stands,
+ * unused provisions as the food and mead they were formed from, and a part-used one is destroyed, as with
+ * any gear the new trade may not hold.
  */
 function shedSoldierGoods(world: World, ctx: SystemContext, e: Entity): void {
   const goods = contentIndex(ctx.content).goods;
@@ -239,7 +243,6 @@ function shedSoldierGoods(world: World, ctx: SystemContext, e: Entity): void {
     const held = misc[slot];
     if (held == null || !soldierOnly(held.goodType)) continue;
     writeEquipSlot(world, e, 'misc', slot, null);
-    if (isUsed(held)) recordGearDiscarded(world, ownerOf(world, e), held.goodType);
-    else dropUnitAtFeet(world, e, held.goodType);
+    setDownOrDiscard(world, ctx, e, held.goodType, goodsSetDownFrom(ctx.content, held));
   }
 }

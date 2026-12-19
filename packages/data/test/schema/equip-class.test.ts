@@ -49,9 +49,13 @@ describe('EquipClass', () => {
     ).toThrow();
   });
 
-  it('keeps the soldier-only and formed-from marks to misc goods', () => {
+  it('keeps the soldier-only and formed-from marks to misc goods, an opened part forming at most its uses', () => {
     const ration = { wears: true, uses: 2, soldierOnly: true, formedFrom: ['food_simple', 'mead'] } as const;
     expect(EquipClass.parse({ category: 'misc', ...ration }).formedFrom).toEqual(['food_simple', 'mead']);
     expect(() => EquipClass.parse({ category: 'boots', ...ration })).toThrow(/only a misc good/);
+    expect(EquipClass.parse({ category: 'misc', ...ration, formedOpenedUses: 1 }).formedOpenedUses).toBe(1);
+    expect(() => EquipClass.parse({ category: 'misc', ...ration, formedOpenedUses: 3 })).toThrow(/at most/);
+    const { formedFrom: _parts, ...unformed } = ration;
+    expect(() => EquipClass.parse({ category: 'misc', ...unformed, formedOpenedUses: 1 })).toThrow(/at most/);
   });
 });

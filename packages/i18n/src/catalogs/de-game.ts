@@ -1638,9 +1638,9 @@ export const deGame = {
         'Erwachsene Männer erhalten sie, auch Soldaten. Werkzeug bekommen nur Männer, die in einem Beruf arbeiten.',
       work: 'Arbeit',
       workTip: 'Hilfe beim Verteilen der Arbeit.',
-      drinks: 'Getränke',
-      drinksTip:
-        'Met und Tränke. Eine Flasche jeder Art pro Mann; wer einen kleinen Trank hat, holt keinen großen.',
+      supplies: 'Vorräte',
+      suppliesTip:
+        'Nahrung, Met und Tränke. Eines jeder Art pro Mann; wer einen kleinen Trank hat, holt keinen großen. Nahrung bekommen nur Soldaten, und zusammen mit Met wird sie in ihrem Gepäck zu Proviant.',
       charms: 'Amulette',
       charmsTip: 'Eines jeder Art pro Mann. Ein Amulett nutzt sich nie ab.',
       shortage: {
@@ -1720,13 +1720,13 @@ export const deGame = {
           label: 'Holzwerkzeug',
           tip: 'Wer in einem Beruf arbeitet, erhält Holzwerkzeug.',
         },
+        giveFood: {
+          label: 'Nahrung',
+          tip: 'Jeder Soldat ohne Nahrung holt sich welche aus dem Lager, bevor er Met holt. Zusammen mit Met wird sie in seinem Gepäck zu Proviant. Zivilisten und Arbeiter bekommen keine.',
+        },
         giveMead: {
           label: 'Met',
           tip: 'Jeder erwachsene Mann ohne Met holt sich welchen aus dem Lager.',
-        },
-        giveProvisions: {
-          label: 'Proviant',
-          tip: 'Jeder Soldat ohne Proviant holt sich welchen aus dem Lager. Ist keiner da, nimmt er Nahrung und Met, die in seinem Gepäck zu Proviant werden.',
         },
         giveFoodPotions: {
           label: 'Nahrungstränke',

@@ -30,6 +30,7 @@ import { meleeFrontScene } from './army/melee-front.js';
 import { monsterTrialsScene } from './army/monster-trials.js';
 import { openGateAttackScene } from './army/open-gate-attack.js';
 import { precisionBattleScene } from './army/precision-battle.js';
+import { provisionsSetDownScene } from './army/provisions-set-down.js';
 import { scoutVillageScene } from './army/scout-village.js';
 import { siegeScene } from './army/siege.js';
 import { soldierProvisionsScene } from './army/soldier-provisions.js';
@@ -262,6 +263,7 @@ export const SCENES: readonly SceneDefinition[] = [
   mealBreakScene,
   meadDrinkScene,
   soldierProvisionsScene,
+  provisionsSetDownScene,
   familyScene,
   playerColoursScene,
   playerColoursExtraScene,

@@ -20,10 +20,10 @@ import {
 } from './snapshot/index.js';
 
 /** How many of a seat's men a give switch would still dress: those in the switch's pool (the working
- *  trades for a tool, every grown man otherwise) with room for its good and none of its goods carried,
- *  in all and by group. Approximation of the assistant's pass, which also leaves a posted guard (for all
- *  but mead), a man on an errand and a rider where they are: a count that stays above zero may hold such
- *  men. */
+ *  trades for a tool, every grown man otherwise) with room for its good and none of its goods, nor a good
+ *  formed from them, carried, in all and by group. Approximation of the assistant's pass, which also
+ *  leaves a posted guard (for all but mead), a man on an errand and a rider where they are: a count that
+ *  stays above zero may hold such men. */
 export interface AssistantShortage {
   readonly lacking: number;
   readonly byGroup: Readonly<Record<AssistantGrantGroup, number>>;
@@ -188,7 +188,8 @@ export function gearTalliesOf(snapshot: WorldSnapshot): GearTallies {
 interface ContentPools {
   readonly men: Readonly<Record<AssistantGrantGroup, readonly number[]>>;
   readonly trades: readonly number[];
-  /** Each give switch's goods the content has, and the slot they fill. */
+  /** Each give switch's goods the content has, with the goods formed from them (provisions stand in for
+   *  food and mead), and the slot they fill. */
   readonly switches: ReadonlyMap<
     GiveSwitchId,
     {
@@ -215,8 +216,11 @@ function poolsOf(content: ContentSet): ContentPools {
       // A switch whose goods the content lacks, or that wear no slot the assistant fills, dresses nobody.
       const category = goods[0]?.equip?.category;
       if (category !== 'boots' && category !== 'tool' && category !== 'misc') continue;
+      const formed = content.goods.filter((good) =>
+        good.equip?.formedFrom?.some((part) => GIVE_SWITCH_GOODS[id].includes(part)),
+      );
       switches.set(id, {
-        goods: goods.map((good) => good.typeId),
+        goods: [...goods, ...formed].map((good) => good.typeId),
         slot: category,
         soldierOnly: goods[0]?.equip?.soldierOnly === true,
       });

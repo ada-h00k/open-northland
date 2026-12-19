@@ -19,5 +19,5 @@ export {
   toolProductionBonusPct,
   toolWorkFactorPct,
 } from './effects.js';
-export { carriedPartsOf, formCarriedGoods } from './forming.js';
+export { formCarriedGoods, formsInBag, goodsSetDownFrom } from './forming.js';
 export { applyEquipWear, isWornAtMost, wearStepOf, wearWornBoots, wearWornTool } from './wear.js';

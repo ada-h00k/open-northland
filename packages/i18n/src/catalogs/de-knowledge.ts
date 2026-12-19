@@ -178,7 +178,12 @@ export const deKnowledge = {
       obtain: 'So bekommst du sie',
       fills: 'Entsteht in:',
       gatheredBy: 'Abgebaut von:',
-      formed: 'Entsteht im Gepäck eines Soldaten aus je einer Einheit, wenn der Met unangebrochen ist:',
+      formed: 'Entsteht im Gepäck eines Soldaten aus je einer Einheit:',
+      formedOpened: {
+        one: 'Ist eine davon angebrochen, hat er {count} Portion.',
+        few: 'Ist eine davon angebrochen, hat er {count} Portionen.',
+        many: 'Ist eine davon angebrochen, hat er {count} Portionen.',
+      },
       uses: 'Wofür man sie braucht',
       ingredient: 'Zutat für:',
       material: 'Baustoff für:',

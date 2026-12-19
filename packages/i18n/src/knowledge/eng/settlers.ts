@@ -467,8 +467,8 @@ export const SETTLERS: ArticleGroup = {
                 'on',
                 'a worker with a Wooden Tool, while Iron tools is on',
               ],
+              ['[[good:food_simple|Food]]', 'off', 'Soldiers'],
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
-              ['[[good:provisions|Provisions]]', 'off', 'Soldiers'],
               ['Nourishing potions, Stamina potions, Healing potions', 'off', 'Civilians, Workers, Soldiers'],
               [
                 "Amulet: Nourishing, Stamina, Wanderer's, Strength, Defence, Precision, Wind",
@@ -483,7 +483,7 @@ export const SETTLERS: ArticleGroup = {
               ['Extractors move their flag automatically', 'off', '[[job:collector|Extractor]] with a flag'],
               ['Found families', 'off', 'homeless Woman, Woman with a dwelling, family that moved out'],
             ],
-            foot: 'For drinks and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag.',
+            foot: 'For Mead, potions and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag.',
           },
         },
         {
@@ -540,7 +540,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]] from it.",
             "The Assistant doesn't hand out stock below the [[article:hauling|storage minimum]].",
-            "With Provisions on, a soldier without them takes [[good:provisions|Provisions]] from a store. When no store has any, he takes Food and Mead, which turn into Provisions in his bag. A soldier with Provisions or a Wanderer's Amulet gets neither Provisions nor Mead.",
+            "With Food on, a soldier without it takes [[good:food_simple|Food]] from a store before he fetches Mead, so the two turn at once into [[good:provisions|Provisions]] in his bag. A soldier with Provisions or a Wanderer's Amulet gets neither Food nor Mead, and one with a Nourishing potion gets no Food.",
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
           ],
@@ -610,10 +610,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'A soldier can carry Food in his bag, one piece per slot. He fetches it from a store like Mead: order it in his panel or switch on Provisions in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats it where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
-            "A piece of Food and an unopened Mead in a soldier's bag turn at once into [[good:provisions|Provisions]], which take one slot.",
+            'A soldier can carry Food in his bag, one piece per slot. He fetches it from a store like Mead: order it in his panel or switch on Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats it where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
+            "A piece of Food and a Mead in a soldier's bag turn at once into [[good:provisions|Provisions]], which take one slot. Provisions made with opened Mead hold only {{draught.provisionsOpenedUses}} of {{draught.provisionsUses}} portions.",
             'Provisions hold {{draught.provisionsUses}} portions. A portion gives +{{draught.provisionsEnergyPct}}% Energy and +{{draught.provisionsStaminaPct}}% Stamina and slows their drop like a sip of Mead. A soldier eats one when he would drink Mead, or when Energy or Stamina drops to {{need.drivePct}}%. Provisions come before Mead.',
-            'Only soldiers carry Food and Provisions. A soldier who takes another profession puts unopened ones on the ground and loses opened Provisions.',
+            'Only soldiers carry Food and Provisions. A soldier who takes another profession puts unopened Food on the ground.',
+            'Provisions never go into a store or onto the ground. When a soldier puts them down, takes another profession or dies, unopened Provisions fall apart into Food and Mead on the ground, and opened ones are lost.',
           ],
         },
         {

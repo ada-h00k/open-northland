@@ -15,6 +15,8 @@ import {
   positionOfNode,
 } from '../../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../../nav/terrain/index.js';
+import type { MapContext } from '../../../../context.js';
+import { dynamicBlockOverlay } from '../../../../footprint/index.js';
 import { stockpilesAtNode } from '../../../../spatial/stockpiles.js';
 import { isYardHeap, lowestStockedGood, MAX_GROUND_STACK } from '../../../../stores/index.js';
 
@@ -103,6 +105,37 @@ export function placeUnitOnTile(world: World, x: Fixed, y: Fixed, good: number):
   const pile = world.create();
   world.add(pile, Position, { x, y });
   world.add(pile, Stockpile, { amounts: new Map([[good, 1]]) });
+}
+
+/**
+ * Set one unit of each of `goods` down where `e` stands: the first on his own tile, kept there whatever lies
+ * on it ({@link placeUnitOnTile}), each next one on the nearest open tile that takes it
+ * ({@link spillOverRings}), or beside the first when none does. A positionless settler's units are lost.
+ */
+export function setDownAtFeet(world: World, ctx: MapContext, e: Entity, goods: readonly number[]): void {
+  const pos = world.tryGet(e, Position);
+  const [first, ...rest] = goods;
+  if (pos === undefined || first === undefined) return;
+  const node = nodeOfPosition(pos.x, pos.y);
+  const at = positionOfNode(node.hx, node.hy); // the node's canonical lattice tile, so drops stack
+  placeUnitOnTile(world, at.x, at.y, first);
+  if (rest.length === 0) return;
+  const terrain = ctx.terrain;
+  const blocked = terrain === undefined ? undefined : dynamicBlockOverlay(world, ctx, terrain);
+  for (const good of rest) {
+    const spilled =
+      terrain !== undefined &&
+      blocked !== undefined &&
+      spillOverRings(
+        world,
+        terrain,
+        terrain.nodeAtClamped(node.hx, node.hy),
+        good,
+        1,
+        (n) => !blocked.has(n),
+      ) > 0;
+    if (!spilled) placeUnitOnTile(world, at.x, at.y, good);
+  }
 }
 
 /**

@@ -1526,9 +1526,9 @@ export const enGame = {
       equipmentTip: 'Adult men receive it, soldiers too. Tools only go to those working in a profession.',
       work: 'Work',
       workTip: 'Help with sharing out the work.',
-      drinks: 'Drinks',
-      drinksTip:
-        'Mead and potions. One bottle of each kind per man; a man with a small potion is not sent for the big one.',
+      supplies: 'Supplies',
+      suppliesTip:
+        'Food, mead and potions. One of each kind per man; a man with a small potion is not sent for the big one. Only soldiers get food, and together with mead it becomes provisions in their bag.',
       charms: 'Amulets',
       charmsTip: 'One of each kind per man. An amulet is never used up.',
       shortage: {
@@ -1599,11 +1599,11 @@ export const enGame = {
           tip: 'Anyone working in a profession gets iron tools. They come before wooden ones.',
         },
         giveWoodenTools: { label: 'Wooden tools', tip: 'Anyone working in a profession gets wooden tools.' },
-        giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
-        giveProvisions: {
-          label: 'Provisions',
-          tip: 'Every soldier without provisions fetches some from the store. When none are left he takes food and mead, which become provisions in his bag.',
+        giveFood: {
+          label: 'Food',
+          tip: 'Every soldier without food fetches some from the store before he fetches mead. Together with mead it becomes provisions in his bag. Civilians and Workers never get it.',
         },
+        giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
         giveFoodPotions: {
           label: 'Nourishing potions',
           tip: 'Every man without a nourishing potion fetches one from the store. The large bottle first, the small one when no large one is left.',

@@ -15,6 +15,7 @@ export {
   dropOrStackGood,
   placeUnitOnTile,
   reapEmptyLoosePile,
+  setDownAtFeet,
   spillOverRings,
   stackOntoTile,
 } from './piles.js';

@@ -17,7 +17,8 @@ export interface CatalogGood {
   readonly id: string;
   readonly name: string;
   /** False for the animal, vehicle and special tokens, which are herded, driven or sentinel rather than
-   *  carried. Which carried wares a store slots is the sandbox store set's call, not this flag's. */
+   *  carried, and for a good that lives only in a bag. Which carried wares a store slots is the sandbox store
+   *  set's call, not this flag's. */
   readonly storable: boolean;
   readonly homeQuality?: HomeQualityUse;
 }
@@ -162,7 +163,8 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   },
   { typeId: 155, id: 'amulet_speed', name: 'Amulet of Speed', storable: true },
   { typeId: 166, id: 'amulet_frost', name: 'Amulet of Frost', storable: true },
-  { typeId: 167, id: 'provisions', name: 'Provisions', storable: true },
+  // Formed in a soldier's bag and kept only there.
+  { typeId: 167, id: 'provisions', name: 'Provisions', storable: false },
   { typeId: 168, id: 'amulet_wanderer', name: "Wanderer's Amulet", storable: true },
   // Real goodtypes, but herded, driven or sentinel rather than warehoused, so no stock slot and no icon.
   { typeId: 156, id: 'prey', name: 'Game', storable: false },

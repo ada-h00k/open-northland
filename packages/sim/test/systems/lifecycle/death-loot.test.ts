@@ -36,6 +36,9 @@ const SHOES = 8;
 const TOOL = 11;
 const DRAUGHT = 13;
 const HEAL_DRAUGHT = 16;
+/** Formed from plain food and mead (13). */
+const FOOD = 3;
+const PROVISIONS = 30;
 const STRENGTH_AMULET = 25;
 const STONE = 4;
 const SOLDIER = 31;
@@ -152,6 +155,20 @@ describe('a fallen character drops its gear beside the bones', () => {
     cleanupSystem(sim.world, ctxOf(sim));
 
     expect(droppedUnits(sim)).toEqual(new Map([[DRAUGHT, 1]]));
+  });
+
+  it('drops untouched provisions as the food and mead they formed from, and swallows part-used ones', () => {
+    const sim = mappedSim();
+    doomedWearing(sim, { misc: misc(worn(PROVISIONS), worn(PROVISIONS, HALF_USED)) });
+
+    cleanupSystem(sim.world, ctxOf(sim));
+
+    expect(droppedUnits(sim)).toEqual(
+      new Map([
+        [FOOD, 1],
+        [DRAUGHT, 1],
+      ]),
+    );
   });
 
   it('drops shoes and a tool worn by at most a tenth as new goods', () => {

@@ -476,8 +476,8 @@ export const SETTLERS: ArticleGroup = {
                 'an',
                 'Berufstätige mit Holzwerkzeug, solange Eisenwerkzeug an ist',
               ],
+              ['[[good:food_simple|Nahrung]]', 'aus', 'Soldaten'],
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
-              ['[[good:provisions|Proviant]]', 'aus', 'Soldaten'],
               ['Nahrungstränke, Wachtränke, Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               [
                 'Nahrungsamulett, Wachbleibamulett, Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
@@ -492,7 +492,7 @@ export const SETTLERS: ArticleGroup = {
               ['Abbauer versetzen ihre Fahne automatisch', 'aus', '[[job:collector|Abbauer]] mit Fahne'],
               ['Familien gründen', 'aus', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],
             ],
-            foot: 'Bei Getränken und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet.',
+            foot: 'Bei Met, Tränken und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet.',
           },
         },
         {
@@ -549,7 +549,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Der Assistent rüstet Frauen, Kinder und [[article:heroes|Helden]] nicht aus. Der Turmbesatzung gibt er nur [[good:mead|Met]].',
             'Vorrat unter dem [[article:hauling|Lagerminimum]] verteilt der Assistent nicht.',
-            'Ist Proviant eingeschaltet, holt sich ein Soldat ohne Proviant [[good:provisions|Proviant]] aus einem Lager. Hat kein Lager welchen, nimmt er Nahrung und Met, die in seinem Gepäck zu Proviant werden. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Proviant noch Met.',
+            'Ist Nahrung eingeschaltet, holt sich ein Soldat ohne Nahrung [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met holt, sodass beides in seinem Gepäck sofort zu [[good:provisions|Proviant]] wird. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Nahrung noch Met, einer mit einem Nahrungstrank keine Nahrung.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
             'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
           ],
@@ -619,10 +619,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Ein Soldat kann Nahrung im Gepäck tragen, ein Stück pro Platz. Er holt sie wie Met aus einem Lager: Gib den Befehl in seinem Fenster oder schalte Proviant im Fenster [[article:assistant|Assistent]] ein. Sinkt seine Energie auf {{need.drivePct}}%, hält er an und isst sie an Ort und Stelle: +{{draught.foodPct}}% Energie, so viel wie eine [[article:food|Mahlzeit außer Haus]].',
-            'Ein Stück Nahrung und ein unangebrochener Met im Gepäck eines Soldaten werden sofort zu [[good:provisions|Proviant]], der einen Platz belegt.',
+            'Ein Soldat kann Nahrung im Gepäck tragen, ein Stück pro Platz. Er holt sie wie Met aus einem Lager: Gib den Befehl in seinem Fenster oder schalte Nahrung im Fenster [[article:assistant|Assistent]] ein. Sinkt seine Energie auf {{need.drivePct}}%, hält er an und isst sie an Ort und Stelle: +{{draught.foodPct}}% Energie, so viel wie eine [[article:food|Mahlzeit außer Haus]].',
+            'Ein Stück Nahrung und ein Met im Gepäck eines Soldaten werden sofort zu [[good:provisions|Proviant]], der einen Platz belegt. Proviant aus angebrochenem Met hat nur {{draught.provisionsOpenedUses}} von {{draught.provisionsUses}} Portionen.',
             'Proviant hat {{draught.provisionsUses}} Portionen. Eine Portion gibt +{{draught.provisionsEnergyPct}}% Energie und +{{draught.provisionsStaminaPct}}% Kondition und bremst ihr Sinken wie ein Schluck Met. Ein Soldat isst sie, wenn er Met trinken würde, oder wenn Energie oder Kondition auf {{need.drivePct}}% sinkt. Proviant kommt vor Met.',
-            'Nahrung und Proviant tragen nur Soldaten. Ein Soldat, der den Beruf wechselt, legt unangebrochene Stücke auf den Boden, angebrochener Proviant geht verloren.',
+            'Nahrung und Proviant tragen nur Soldaten. Ein Soldat, der den Beruf wechselt, legt unangebrochene Nahrung auf den Boden.',
+            'Proviant kommt nie ins Lager oder auf den Boden. Legt ein Soldat ihn ab, wechselt er den Beruf oder stirbt er, zerfällt unangebrochener Proviant in Nahrung und Met auf dem Boden, angebrochener geht verloren.',
           ],
         },
         {

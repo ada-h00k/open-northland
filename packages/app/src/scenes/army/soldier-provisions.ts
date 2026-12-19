@@ -1,6 +1,14 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { BUILDING_HEADQUARTERS } from '@open-northland/content/catalog/ids/index';
-import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
+import {
+  cellAnchorNode,
+  components,
+  type Entity,
+  type Fixed,
+  fx,
+  type Simulation,
+  systems,
+} from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
@@ -11,10 +19,11 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * A soldier's food. With the Assistant's provisions switch on and no provisions in store, a squad of three
- * soldiers, more than half through their food bar, fetches plain food and mead from the headquarters; the
- * two form provisions in each bag, and each soldier eats one portion on the eat clip. A fourth soldier
- * walks east with plain food in his bag and eats it on the road when his hunger reaches the drive level.
+ * A soldier's food. With the Assistant's food and mead switches on, a squad of three soldiers, past the
+ * level mead is drunk at, fetches plain food and then mead from the headquarters; the two form provisions
+ * in each bag, and each soldier eats one portion on the eat clip. A rested fourth soldier carrying opened
+ * mead is sent for food alone, which forms provisions of one portion. A fifth walks east with plain food in
+ * his bag and eats it on the road when his hunger reaches the drive level.
  */
 
 const MAP_W = 28;
@@ -25,17 +34,22 @@ const SQUAD = [
   { x: 5, y: 6 },
   { x: 5, y: 8 },
 ] as const;
+const OPENED_AT = { x: 5, y: 10 } as const;
+/** The opened mead's used-up share: one sip of three. */
+const OPENED_MEAD_USED_PCT = 34;
 const WALKER_ROW = 13;
 const FROM_X = 3;
 const TO_X = 22;
-/** Need reserve units past half a bar the squad starts at, so a portion is eaten as soon as it forms. */
-const SQUAD_UNITS_PAST_HALF = 1500;
+/** Need reserve units past the drink level the squad starts at, so a portion is eaten as soon as it forms. */
+const SQUAD_UNITS_PAST_DRINK = 1500;
 /** Need reserve units short of the drive level the walker starts at, drained at one a tick: a few steps
  *  of walking first. */
 const WALKER_UNITS_TO_DRIVE = 60;
 const RUN_TICKS = 1500;
 const INITIAL_ZOOM = 0.7;
 const UNUSED = fx.fromInt(0);
+/** A unit with one of two portions left. */
+const ONE_PORTION_LEFT = fx.div(fx.fromInt(1), fx.fromInt(2));
 
 const { Equipment, Position, Settler, SettlerNeeds, setStockAmount } = components;
 
@@ -49,22 +63,32 @@ function setHunger(sim: Simulation, e: Entity, units: number): void {
 
 function build(sim: Simulation): void {
   const hq = placeBuiltSandboxBuilding(sim, BUILDING_HEADQUARTERS, HQ_AT.x, HQ_AT.y);
-  setStockAmount(sim.world, hq, goodBySlug(sim, 'food_simple'), SQUAD.length);
+  setStockAmount(sim.world, hq, goodBySlug(sim, 'food_simple'), SQUAD.length + 1);
   setStockAmount(sim.world, hq, goodBySlug(sim, 'mead'), SQUAD.length);
   for (const { x, y } of SQUAD) {
     const soldier = spawnSandboxSettlerDirect(sim, ARMED.shortSword, x, y, HUMAN_PLAYER);
     setHunger(
       sim,
       soldier,
-      systems.NEED_RESERVE_UNITS - systems.DRAIN_RELIEF_DRINK_UNITS + SQUAD_UNITS_PAST_HALF,
+      systems.NEED_RESERVE_UNITS - systems.DRAIN_RELIEF_DRINK_UNITS + SQUAD_UNITS_PAST_DRINK,
     );
   }
-  sim.enqueueSetup({
-    kind: 'setAssistantGrant',
-    player: HUMAN_PLAYER,
-    goodType: goodBySlug(sim, 'provisions'),
-    enabled: true,
+  const opened = spawnSandboxSettlerDirect(sim, ARMED.shortSword, OPENED_AT.x, OPENED_AT.y, HUMAN_PLAYER, {
+    equipment: {
+      misc: [{ goodType: goodBySlug(sim, 'mead'), degreeOfUsePct: OPENED_MEAD_USED_PCT }, null, null, null],
+    },
   });
+  const rested = systems.mutNeeds(sim.world, opened, sim.tick);
+  rested.hunger = UNUSED;
+  rested.fatigue = UNUSED;
+  for (const slug of ['food_simple', 'mead']) {
+    sim.enqueueSetup({
+      kind: 'setAssistantGrant',
+      player: HUMAN_PLAYER,
+      goodType: goodBySlug(sim, slug),
+      enabled: true,
+    });
+  }
 
   const walker = spawnSandboxSettlerDirect(sim, ARMED.shortSword, FROM_X, WALKER_ROW, HUMAN_PLAYER, {
     equipment: { misc: [{ goodType: goodBySlug(sim, 'food_simple') }, null, null, null] },
@@ -74,21 +98,28 @@ function build(sim: Simulation): void {
   sim.enqueueSetup({ kind: 'moveUnit', entity: walker, x: goal.hx, y: goal.hy });
 }
 
-/** The soldiers: the walker, who keeps to his row far from the rest, and the squad. */
-function soldiers(sim: Simulation): { squad: Entity[]; walker: Entity | undefined } {
+/** The soldiers by the row they stand on: the walker keeps to his, the rest come back to theirs. */
+function soldiers(sim: Simulation): {
+  squad: Entity[];
+  opened: Entity | undefined;
+  walker: Entity | undefined;
+} {
   const squad: Entity[] = [];
+  let opened: Entity | undefined;
   let walker: Entity | undefined;
   for (const e of sim.world.query(Settler, Position)) {
-    if (fx.toInt(sim.world.get(e, Position).y) === WALKER_ROW) walker = e;
+    const row = fx.toInt(sim.world.get(e, Position).y);
+    if (row === WALKER_ROW) walker = e;
+    else if (row === OPENED_AT.y) opened = e;
     else squad.push(e);
   }
-  return { squad, walker };
+  return { squad, opened, walker };
 }
 
 /** The goods in `e`'s bag, low places first. */
-function bagOf(sim: Simulation, e: Entity): { goodType: number; unused: boolean }[] {
+function bagOf(sim: Simulation, e: Entity): { goodType: number; degreeOfUse: Fixed }[] {
   return (sim.world.tryGet(e, Equipment)?.misc ?? []).flatMap((held) =>
-    held === null ? [] : [{ goodType: held.goodType, unused: held.degreeOfUse === UNUSED }],
+    held === null ? [] : [{ goodType: held.goodType, degreeOfUse: held.degreeOfUse }],
   );
 }
 
@@ -119,9 +150,24 @@ export const soldierProvisionsScene: SceneDefinition = {
       predicate: (sim) =>
         soldiers(sim).squad.every(
           (e) =>
-            bagOf(sim, e)[0]?.unused === false &&
+            bagOf(sim, e)[0]?.degreeOfUse !== UNUSED &&
             systems.drainReliefPctAt(sim.world.get(e, SettlerNeeds), sim.tick) > 0,
         ),
+    },
+    {
+      label:
+        'the soldier with opened mead fetched food alone, which formed provisions of one portion uneaten',
+      predicate: (sim) => {
+        const { opened } = soldiers(sim);
+        if (opened === undefined) return false;
+        const bag = bagOf(sim, opened);
+        return (
+          bag.length === 1 &&
+          bag[0]?.goodType === goodBySlug(sim, 'provisions') &&
+          bag[0]?.degreeOfUse === ONE_PORTION_LEFT &&
+          systems.drainReliefPctAt(sim.world.get(opened, SettlerNeeds), sim.tick) === 0
+        );
+      },
     },
     {
       label: 'the walker ate the food in his bag on the road and reached his goal',

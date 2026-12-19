@@ -14,6 +14,7 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../src/index.js';
+import { nodeOfPosition } from '../../../src/nav/halfcell.js';
 import { applyTradeChange } from '../../../src/systems/economy/jobs/trade-change.js';
 import { formCarriedGoods } from '../../../src/systems/equipment/index.js';
 import { defaultStance } from '../../../src/systems/readviews/index.js';
@@ -22,9 +23,9 @@ import { ctxOf } from '../../fixtures/context.js';
 import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 
 /**
- * A soldier's carried food: plain food goes in a misc place of a soldier alone, forms provisions with an
- * unopened mead, and is set down when he leaves the trade. Fixture goods: 3 = food_simple, 13 = mead,
- * 30 = provisions (formed from the two).
+ * A soldier's carried food: plain food goes in a misc place of a soldier alone, forms provisions with mead,
+ * and is set down when he leaves the trade; provisions never leave a bag whole. Fixture goods:
+ * 3 = food_simple, 13 = mead, 30 = provisions (formed from the two, one portion with opened mead).
  */
 
 const FOOD = 3;
@@ -84,6 +85,13 @@ function pileAt(sim: Simulation, x: number, y: number, goodType: number, amount:
 const carried = (sim: Simulation, e: Entity): (number | null)[] =>
   (sim.world.tryGet(e, Equipment)?.misc ?? []).map((slot) => slot?.goodType ?? null);
 
+/** Every ground pile as its node and its goods. */
+const piles = (sim: Simulation) =>
+  [...sim.world.query(Stockpile)].map((pile) => {
+    const pos = sim.world.get(pile, Position);
+    return { node: nodeOfPosition(pos.x, pos.y), goods: [...sim.world.get(pile, Stockpile).amounts] };
+  });
+
 describe('carried food and provisions', () => {
   it('a soldier ordered to take plain food fetches it into his bag; a civilian is refused', () => {
     const sim = freshSim();
@@ -133,16 +141,22 @@ describe('carried food and provisions', () => {
     expect(carried(sim, recruit)).toEqual([PROVISIONS, null, null, null]);
   });
 
-  it('nothing forms with an opened mead, nor in the bag of a man who is no soldier', () => {
+  it('opened mead forms provisions of one portion, unopened mead going first, and nothing forms off a soldier', () => {
     const sim = freshSim();
     const soldier = manAt(sim, 2, 2, SOLDIER);
     const civilian = manAt(sim, 2, 4, WOODCUTTER);
-    carry(sim, soldier, [fresh(FOOD), opened(MEAD)]);
+    carry(sim, soldier, [fresh(FOOD), opened(MEAD), fresh(FOOD), fresh(MEAD)]);
     carry(sim, civilian, [fresh(FOOD), fresh(MEAD)]);
 
     formCarriedGoods(sim.world, ctxOf(sim), soldier);
     formCarriedGoods(sim.world, ctxOf(sim), civilian);
-    expect(carried(sim, soldier)).toEqual([FOOD, MEAD, null, null]);
+    // Two provisions portions, the fixture's rating: the opened mead's unit holds one of them.
+    expect(sim.world.get(soldier, Equipment).misc).toEqual([
+      fresh(PROVISIONS),
+      opened(PROVISIONS),
+      null,
+      null,
+    ]);
     expect(carried(sim, civilian)).toEqual([FOOD, MEAD, null, null]);
   });
 
@@ -153,9 +167,41 @@ describe('carried food and provisions', () => {
 
     applyTradeChange(sim.world, ctxOf(sim), soldier, WOODCUTTER);
     expect(carried(sim, soldier)).toEqual([null, MEAD, null, null]);
-    const dropped = [...sim.world.query(Stockpile)].map((pile) => [
-      ...sim.world.get(pile, Stockpile).amounts,
-    ]);
-    expect(dropped).toEqual([[[FOOD, 1]]]);
+    expect(piles(sim).map((pile) => pile.goods)).toEqual([[[FOOD, 1]]]);
+  });
+
+  it('unused provisions set down split into food at the feet and mead on the nearest free tile', () => {
+    const sim = freshSim();
+    const soldier = manAt(sim, 4, 2, SOLDIER);
+    carry(sim, soldier, [fresh(PROVISIONS)]);
+    const pos = sim.world.get(soldier, Position);
+    const feet = nodeOfPosition(pos.x, pos.y);
+
+    applyTradeChange(sim.world, ctxOf(sim), soldier, WOODCUTTER);
+    expect(carried(sim, soldier)).toEqual([null, null, null, null]);
+    const [food, mead, ...rest] = piles(sim);
+    expect(rest).toEqual([]);
+    expect(food).toEqual({ node: feet, goods: [[FOOD, 1]] });
+    expect(mead?.goods).toEqual([[MEAD, 1]]);
+    expect(mead?.node).not.toEqual(feet);
+  });
+
+  it('provisions taken off by order split at the feet, part-used ones are lost', () => {
+    const sim = freshSim();
+    const whole = manAt(sim, 4, 2, SOLDIER);
+    const halved = manAt(sim, 12, 4, SOLDIER);
+    carry(sim, whole, [fresh(PROVISIONS)]);
+    carry(sim, halved, [opened(PROVISIONS)]);
+    pileAt(sim, 8, 2, FOOD, 1); // a store-like heap that would take food, never provisions
+    for (const entity of [whole, halved]) {
+      sim.enqueueSetup({ kind: 'unequipGood', entity, group: 'misc', slot: 0 });
+    }
+
+    sim.run(ERRAND_TICKS);
+    expect(carried(sim, whole)).toEqual([null, null, null, null]);
+    expect(carried(sim, halved)).toEqual([null, null, null, null]);
+    const held = (good: number): number =>
+      piles(sim).reduce((sum, pile) => sum + (new Map(pile.goods).get(good) ?? 0), 0);
+    expect([held(FOOD), held(MEAD), held(PROVISIONS)]).toEqual([2, 1, 0]);
   });
 });

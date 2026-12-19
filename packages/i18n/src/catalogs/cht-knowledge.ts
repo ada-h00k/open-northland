@@ -159,7 +159,12 @@ export const chtKnowledge = {
       obtain: '獲取方式',
       fills: '產自：',
       gatheredBy: '採集者：',
-      formed: '士兵同時攜帶以下物品各一份且蜂蜜酒未開封時，自動合成：',
+      formed: '士兵同時攜帶以下物品各一份時，自動合成：',
+      formedOpened: {
+        one: '其中一件已開封時，只有{count}份。',
+        few: '其中一件已開封時，只有{count}份。',
+        many: '其中一件已開封時，只有{count}份。',
+      },
       uses: '用途',
       ingredient: '原料：',
       material: '材料：',

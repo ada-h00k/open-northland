@@ -875,7 +875,12 @@ export const plContent = {
     'soldier-provisions': {
       title: 'Jedzenie żołnierza',
       summary:
-        'Przy włączonym Prowiancie w Asystencie i bez prowiantu w magazynie trzech żołnierzy, którym została mniej niż połowa Energii, bierze z siedziby żywność i miód pitny. W ekwipunku każdego stają się one prowiantem i każdy zjada jedną porcję. Czwarty żołnierz idzie na wschód z żywnością w ekwipunku i zjada ją w drodze, gdy Energii zaczyna brakować.',
+        'Gdy w Asystencie włączone są Żywność i Miód pitny, trzech żołnierzy, których Energia spadła poniżej poziomu picia miodu, bierze z siedziby najpierw żywność, potem miód pitny. W ekwipunku każdego stają się one prowiantem i każdy zjada jedną porcję. Wypoczęty czwarty żołnierz z napoczętym miodem idzie tylko po żywność i dostaje prowiant z jedną porcją. Piąty idzie na wschód z żywnością w ekwipunku i zjada ją w drodze, gdy Energii zaczyna brakować.',
+    },
+    'provisions-set-down': {
+      title: 'Odkładanie prowiantu',
+      summary:
+        'Dwóch żołnierzy ma w ekwipunku prowiant: jeden cały, drugi z jedną zjedzoną porcją. Obaj go zdejmują. Cały prowiant rozpada się na żywność pod nogami żołnierza i miód pitny obok, a napoczęty przepada.',
     },
     'scout-claim': {
       title: 'Zwiadowca zajmuje zwierzę',

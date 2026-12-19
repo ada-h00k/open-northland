@@ -480,8 +480,8 @@ export const SETTLERS: ArticleGroup = {
                 'acceso',
                 'un lavoratore con un attrezzo di legno, se «Attrezzi di ferro» è acceso',
               ],
+              ['[[good:food_simple|Cibo]]', 'spento', 'Soldati'],
               ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],
-              ['[[good:provisions|Provviste]]', 'spento', 'Soldati'],
               [
                 'Pozioni nutrienti, Pozioni di resistenza, Pozioni di guarigione',
                 'spento',
@@ -504,7 +504,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['Fonda famiglie', 'spento', 'donna senza casa, donna con una casa, famiglia trasferita'],
             ],
-            foot: "Per bevande e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina.",
+            foot: "Per idromele, pozioni e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina.",
           },
         },
         {
@@ -561,7 +561,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             "L'assistente non equipaggia donne, bambini o [[article:heroes|eroi]]. Alla guarnigione di una torre dà solo l'[[good:mead|Idromele]].",
             "L'assistente non distribuisce scorte al di sotto della [[article:hauling|scorta minima]].",
-            'Con Provviste attivo, un soldato che ne è privo preleva [[good:provisions|Provviste]] da un magazzino. Se nessun magazzino ne ha, prende cibo e idromele, che nella sua bisaccia diventano provviste. Un soldato con provviste o con un Amuleto del viandante non riceve né provviste né idromele.',
+            "Con Cibo attivo, un soldato che ne è privo preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele, così nella sua bisaccia i due diventano subito [[good:provisions|Provviste]]. Un soldato con provviste o con un Amuleto del viandante non riceve né cibo né idromele, e uno con una pozione nutriente non riceve cibo.",
             "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",
             'Un colono ha {{amulet.slots}} spazi per pozioni e amuleti: [[article:draughts|Pozioni e amuleti]].',
           ],
@@ -631,10 +631,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            "Un soldato può portare cibo nella bisaccia, un pezzo per spazio. Lo preleva da un magazzino come l'idromele: dai l'ordine nel suo pannello o attiva Provviste nella finestra [[article:assistant|Assistente]]. Quando la sua energia scende al {{need.drivePct}}% si ferma e lo mangia sul posto: +{{draught.foodPct}}% di energia, quanto un [[article:food|pasto fuori casa]].",
-            'Un pezzo di cibo e un idromele non ancora iniziato nella bisaccia di un soldato diventano subito [[good:provisions|Provviste]], che occupano uno spazio.',
+            "Un soldato può portare cibo nella bisaccia, un pezzo per spazio. Lo preleva da un magazzino come l'idromele: dai l'ordine nel suo pannello o attiva Cibo nella finestra [[article:assistant|Assistente]]. Quando la sua energia scende al {{need.drivePct}}% si ferma e lo mangia sul posto: +{{draught.foodPct}}% di energia, quanto un [[article:food|pasto fuori casa]].",
+            'Un pezzo di cibo e un idromele nella bisaccia di un soldato diventano subito [[good:provisions|Provviste]], che occupano uno spazio. Le provviste fatte con un idromele già iniziato hanno solo {{draught.provisionsOpenedUses}} delle {{draught.provisionsUses}} porzioni.',
             "Le provviste hanno {{draught.provisionsUses}} porzioni. Una porzione dà +{{draught.provisionsEnergyPct}}% di energia e +{{draught.provisionsStaminaPct}}% di resistenza e ne rallenta il calo come un sorso di idromele. Un soldato la mangia quando berrebbe l'idromele, oppure quando energia o resistenza scendono al {{need.drivePct}}%. Le provviste vengono prima dell'idromele.",
-            'Solo i soldati portano cibo e provviste. Un soldato che cambia professione posa a terra i pezzi non iniziati e perde le provviste già iniziate.',
+            'Solo i soldati portano cibo e provviste. Un soldato che cambia professione posa a terra il cibo non iniziato.',
+            'Le provviste non finiscono mai in magazzino né a terra. Quando un soldato le posa, cambia professione o muore, le provviste non iniziate si dividono in cibo e idromele a terra, quelle già iniziate vanno perse.',
           ],
         },
         {

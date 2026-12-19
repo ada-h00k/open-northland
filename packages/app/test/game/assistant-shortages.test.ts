@@ -108,7 +108,7 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveStrengthAmulet.lacking).toBe(2);
   });
 
-  it('counts soldiers alone for provisions, which nobody else carries', () => {
+  it('counts soldiers alone for food, and provisions as carrying both food and mead', () => {
     const snapshot = snapshotOf([
       man(1, JOB_COLLECTOR),
       man(2, JOB_CIVILIST),
@@ -116,9 +116,13 @@ describe('assistantShortagesOf', () => {
       man(4, JOB_SOLDIER, { misc: [held(GOOD_PROVISIONS), null, null, null] }),
     ]);
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
-    expect(shortages.giveProvisions).toEqual({
+    expect(shortages.giveFood).toEqual({
       lacking: 1,
       byGroup: { civilians: 0, workers: 0, soldiers: 1 },
+    });
+    expect(shortages.giveMead).toEqual({
+      lacking: 3,
+      byGroup: { civilians: 1, workers: 1, soldiers: 1 },
     });
   });
 });

@@ -10,6 +10,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
+import { formsInBag } from '../../equipment/index.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { heroMayCarry, heroMayChangeSlot, tradeMayCarry } from '../../readviews/equip-pick.js';
@@ -124,8 +125,8 @@ function playerIntentAllowed(
 
 /**
  * The `acquire` stage of a take-off order. Authored: the item stays visibly worn for the walk, so the
- * `unequip` atomic runs at the store the unit will land in. Only a part-used unit, or one no store can
- * take, comes off in place.
+ * `unequip` atomic runs at the store the unit will land in. Only a part-used unit, one formed in a bag, or
+ * one no store can take, comes off in place.
  */
 function planTakeOff(errand: EquipErrand): boolean {
   const { world, ctx, entity, order } = errand;
@@ -135,7 +136,8 @@ function planTakeOff(errand: EquipErrand): boolean {
     startDrop(world, ctx, entity); // free the hands first - the taken-off good may need the back
     return true;
   }
-  const sink = isUsed(takenOff) ? null : stowSink(errand, takenOff.goodType);
+  const inPlace = isUsed(takenOff) || formsInBag(ctx.content, takenOff.goodType);
+  const sink = inPlace ? null : stowSink(errand, takenOff.goodType);
   if (sink === null) {
     startUnequip(errand, null);
     return true;

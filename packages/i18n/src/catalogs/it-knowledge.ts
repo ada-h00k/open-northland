@@ -178,8 +178,12 @@ export const itKnowledge = {
       obtain: 'Come ottenerla',
       fills: 'Prodotta in:',
       gatheredBy: 'Raccolta da:',
-      formed:
-        "Si formano nella bisaccia di un soldato da un'unità di ciascuno, con l'idromele non ancora iniziato:",
+      formed: "Si formano nella bisaccia di un soldato da un'unità di ciascuno:",
+      formedOpened: {
+        one: 'Se uno dei due è già iniziato, contengono {count} porzione.',
+        few: 'Se uno dei due è già iniziato, contengono {count} porzioni.',
+        many: 'Se uno dei due è già iniziato, contengono {count} porzioni.',
+      },
       uses: 'A cosa serve',
       ingredient: 'Ingrediente di:',
       material: 'Materiale per:',

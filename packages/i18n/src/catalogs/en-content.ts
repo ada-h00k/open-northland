@@ -877,7 +877,12 @@ export const enContent = {
     'soldier-provisions': {
       title: "A soldier's food",
       summary:
-        "With the Assistant's Provisions switch on and no provisions in store, three soldiers past half their Energy fetch food and mead from the headquarters. The two become provisions in each bag, and each soldier eats one portion. A fourth soldier walks east with food in his bag and eats it on the road when his Energy runs low.",
+        "With the Assistant's Food and Mead switches on, three soldiers whose Energy is below the mead level fetch food first and then mead from the headquarters. The two become provisions in each bag, and each soldier eats one portion. A rested fourth soldier carrying opened mead fetches food alone and gets provisions of one portion. A fifth walks east with food in his bag and eats it on the road when his Energy runs low.",
+    },
+    'provisions-set-down': {
+      title: 'Putting provisions down',
+      summary:
+        "Two soldiers carry provisions, one whole and one with a portion eaten. Both take them off: the whole provisions fall apart into food at the soldier's feet and mead beside it, and the part-eaten ones are lost.",
     },
     'scout-claim': {
       title: 'A scout claims an animal',

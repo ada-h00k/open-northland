@@ -21,11 +21,10 @@ import { NEAREST_NODE_SEARCH_CAP } from '../../nav/nearest.js';
 import { ringSearch } from '../../nav/ring-search.js';
 import type { NodeId } from '../../nav/terrain/index.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { isWornAtMost } from '../equipment/index.js';
+import { goodsSetDownFrom, isWornAtMost } from '../equipment/index.js';
 import { dynamicBlockOverlay } from '../footprint/index.js';
 import { isSoldier, isSoldierJob } from '../readviews/index.js';
 import { spillOverRings } from '../settlers/atomics/effects/goods/piles.js';
-import { isUsed } from '../settlers/atomics/effects/goods/wear.js';
 
 // What a destroy leaves behind, in two steps around it: read what the entity holds while it still stands,
 // then heap it on the ground where it stood. The order is forced for a building, whose heaps land on its
@@ -122,8 +121,9 @@ function addTo(held: Map<number, number>, goodType: number, amount: number): voi
 
 /**
  * What a fallen character leaves beside its bones: its carried load, shoes and a tool still at least 90%
- * whole, and every other slot holding an unused good, one unit each. Original behavior: only a soldier
- * drops his weapon, so a hero's class weapon dies with him. Call it before the destroy.
+ * whole, and every other slot holding an unused good, one unit each, unused provisions as the food and mead
+ * they were formed from (our rule). Original behavior: only a soldier drops his weapon, so a hero's class
+ * weapon dies with him. Call it before the destroy.
  *
  * Approximation: `misc.ini` `[tribelandscapeLinkData]` leaves a human death only the `skeleton` decal
  * and keeps the goods-bearing cadaver for the animal tribes.
@@ -154,7 +154,9 @@ export function droppedOnDeathOf(world: World, content: ContentSet, character: E
           ? contentIndex(content).species.get(stash.monster.species)?.fights === true
           : isSoldierJob(content, stash.settler.jobType);
     for (const slot of [soldier ? equipment.weapon : null, equipment.armor, ...equipment.misc]) {
-      if (slot !== null && slot !== undefined && !isUsed(slot)) add(slot.goodType, 1);
+      if (slot !== null && slot !== undefined) {
+        for (const good of goodsSetDownFrom(content, slot)) add(good, 1);
+      }
     }
   }
   return spillOf(pos, held);
