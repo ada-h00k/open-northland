@@ -562,8 +562,8 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             '士兵可以在行囊里携带食物，每个栏位一份。他像取蜂蜜酒一样从仓库领取：在他的面板里下令，或在[[article:assistant|助手]]窗口中打开“食物”。体力降到{{need.drivePct}}%时，他会停下来就地吃掉：体力+{{draught.foodPct}}%，与[[article:food|在外用餐]]相同。',
-            '士兵行囊里的一份食物和一瓶蜂蜜酒会立刻合成[[good:provisions|干粮]]，只占一个栏位。用已开封的蜂蜜酒合成的干粮只有{{draught.provisionsUses}}份中的{{draught.provisionsOpenedUses}}份。',
-            '干粮有{{draught.provisionsUses}}份。每份体力+{{draught.provisionsEnergyPct}}%、耐力+{{draught.provisionsStaminaPct}}%，并像一口蜂蜜酒那样减缓两者的下降。士兵会在该喝蜂蜜酒的时候吃一份，或在体力或耐力降到{{need.drivePct}}%时吃一份。干粮先于蜂蜜酒。',
+            '士兵行囊里的一份食物和一瓶蜂蜜酒会立刻合成[[good:provisions|干粮]]，只占一个栏位。已开封的蜂蜜酒也能合成干粮，每剩一口合成一份，最多{{draught.provisionsUses}}份。',
+            '干粮有{{draught.provisionsUses}}份。每份体力+{{draught.provisionsEnergyPct}}%、耐力+{{draught.provisionsStaminaPct}}%，并像一口蜂蜜酒那样减缓两者的下降。体力或耐力降到{{draught.provisionsEatPct}}%、整份能补满且上一口或上一份的效果已过时，士兵吃一份；体力或耐力降到{{need.drivePct}}%时也总会吃一份。在此之前干粮原封不动，他会先喝身上别的蜂蜜酒。',
             '只有士兵携带食物和干粮。士兵转行时会把未动过的食物放在地上。',
             '干粮不会进仓库，也不会放在地上。士兵卸下干粮、转行或阵亡时，未动过的干粮会分成食物和蜂蜜酒留在地上，吃过的则会丢失。',
           ],

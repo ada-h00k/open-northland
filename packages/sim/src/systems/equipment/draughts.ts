@@ -48,16 +48,18 @@ function outranks(a: DraughtRank, b: DraughtRank): boolean {
 }
 
 /**
- * The carried draught to take for `effect`, or null. Original behavior: an opened bottle goes before an
- * amulet, an amulet before a full bottle, then the one with fewer rated uses (small before large), then
- * the lowest slot. Our rules: for a drain relief, a good that restores a bar as well goes before one that
- * does not (provisions before mead), and a good kept to soldiers serves a soldier alone.
+ * The carried draught to take for `effect`, or null; `due`, when given, passes over a good it refuses. Original
+ * behavior: an opened bottle goes before an amulet, an amulet before a full bottle, then the one with fewer
+ * rated uses (small before large), then the lowest slot. Our rules: for a drain relief, a good that restores a
+ * bar as well goes before one that does not (provisions before mead), and a good kept to soldiers serves a
+ * soldier alone.
  */
 export function draughtFor(
   world: World,
   ctx: SystemContext,
   e: Entity,
   effect: DraughtEffect,
+  due?: (equip: EquipClass) => boolean,
 ): CarriedDraught | null {
   const eq = world.tryGet(e, Equipment);
   if (eq === undefined) return null;
@@ -68,7 +70,7 @@ export function draughtFor(
     const held = eq.misc[slot] ?? null;
     if (held === null || held.degreeOfUse >= ONE) continue;
     const equip = goods.get(held.goodType)?.equip;
-    if (equip === undefined || !gives(equip, effect)) continue;
+    if (equip === undefined || !gives(equip, effect) || (due !== undefined && !due(equip))) continue;
     if (equip.soldierOnly === true) {
       soldier ??= isSoldier(world, ctx.content, e);
       if (!soldier) continue;

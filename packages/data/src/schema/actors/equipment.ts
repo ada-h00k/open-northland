@@ -105,9 +105,10 @@ export const EquipClass = z
      *  holds a unit of each (provisions, of food and mead). Such a good lives only in a bag: no store keeps it,
      *  and set down, an unused unit splits back into its parts while a part-used one is lost. Our rule. */
     formedFrom: z.tuple([z.string(), z.string()]).optional(),
-    /** The uses a unit formed with an opened part holds (provisions of opened mead: one portion). Without it
-     *  only unused parts form. Our rule. */
-    formedOpenedUses: z.number().int().positive().optional(),
+    /** An opened part forms it too: the unit holds one use for each use that part has left, at most its own
+     *  rated uses (provisions of mead with two of three sips left are whole, with one they hold one portion).
+     *  Without it only unused parts form. Our rule. */
+    formsFromOpened: z.boolean().optional(),
     /** Percent of its damage a landed blow of the bearer deals (the strength amulet). */
     damageDealtPct: z.number().int().positive().optional(),
     /** Rolled per landed blow of the bearer, after `damageDealtPct` (the critical-hit amulet). */
@@ -168,12 +169,9 @@ export const EquipClass = z
   .refine((e) => e.category === 'misc' || (e.soldierOnly === undefined && e.formedFrom === undefined), {
     message: 'only a misc good is kept to soldiers or formed from carried goods',
   })
-  .refine(
-    (e) =>
-      e.formedOpenedUses === undefined ||
-      (e.formedFrom !== undefined && e.uses !== undefined && e.formedOpenedUses <= e.uses),
-    { message: 'a formed good holds at most its rated uses when formed with an opened part' },
-  );
+  .refine((e) => e.formsFromOpened === undefined || (e.formedFrom !== undefined && e.uses !== undefined), {
+    message: 'a good formed from an opened part is formed from carried goods and rates its uses',
+  });
 export type EquipClass = z.infer<typeof EquipClass>;
 
 /** A weapon's chance to block an arrow that comes at its bearer (`arrowblockchance`), and the logic sound

@@ -5,7 +5,7 @@ import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { isSoldier } from '../readviews/people/roles.js';
-import { wearStepOf } from './wear.js';
+import { usesLeftOf, wearStepOf } from './wear.js';
 
 // Carried goods that form another (`EquipClass.formedFrom`): a soldier's plain food and mead become one unit
 // of provisions. Run wherever a misc place is filled; only a soldier holds the food. A formed good lives only
@@ -16,8 +16,10 @@ interface CarriedRecipe {
   readonly into: number;
   readonly parts: readonly [number, number];
   readonly soldierOnly: boolean;
-  /** The uses a unit formed with an opened part holds; undefined when only unused parts form. */
-  readonly openedUses: number | undefined;
+  /** Whether an opened part forms too (`formsFromOpened`). */
+  readonly opened: boolean;
+  /** The formed good's rated uses, the most a unit formed with an opened part holds. */
+  readonly uses: number;
 }
 
 const recipesMemo = new WeakMap<ContentSet, readonly CarriedRecipe[]>();
@@ -38,7 +40,8 @@ function recipesOf(content: ContentSet): readonly CarriedRecipe[] {
         into: good.typeId,
         parts: [first, second],
         soldierOnly: good.equip?.soldierOnly === true,
-        openedUses: good.equip?.formedOpenedUses,
+        opened: good.equip?.formsFromOpened === true,
+        uses: good.equip?.uses ?? 0,
       });
     }
     recipes = built;
@@ -71,33 +74,50 @@ function degreeWithUsesLeft(ctx: SystemContext, goodType: number, left: number):
   return ahead >= ONE ? ZERO : fx.sub(ONE, ahead);
 }
 
+/** `uses`, or the uses left on `part` when it is opened, the fewer of the two. */
+function usesWith(ctx: SystemContext, uses: number, part: EquipmentSlot): number {
+  const rated = contentIndex(ctx.content).goods.get(part.goodType)?.equip?.uses;
+  return part.degreeOfUse === ZERO || rated === undefined
+    ? uses
+    : Math.min(uses, usesLeftOf(rated, part.degreeOfUse));
+}
+
+/** The degree of use of a unit of `recipe` formed from `first` and `second`: unused from unused parts. */
+function formedDegree(
+  ctx: SystemContext,
+  recipe: CarriedRecipe,
+  first: EquipmentSlot,
+  second: EquipmentSlot,
+): Fixed {
+  if (first.degreeOfUse === ZERO && second.degreeOfUse === ZERO) return ZERO;
+  const uses = usesWith(ctx, usesWith(ctx, recipe.uses, first), second);
+  return degreeWithUsesLeft(ctx, recipe.into, uses);
+}
+
 /**
  * Turn every pair of carried goods that forms another into one unit of it, in the lower of the two places,
  * the other left free; a good kept to soldiers forms on a soldier alone. Unused parts go first and form an
- * unused unit; an opened part forms one holding the recipe's `formedOpenedUses`, or does not form without
- * it. Repeats until no pair is left, so two of each form two.
+ * unused unit; an opened part forms only under `formsFromOpened`, a unit holding one use per use the part
+ * has left, at most its rating. Repeats until no pair is left, so two of each form two.
  */
 export function formCarriedGoods(world: World, ctx: SystemContext, e: Entity): void {
   const recipes = recipesOf(ctx.content);
   if (recipes.length === 0) return;
   let soldier: boolean | undefined;
   for (const recipe of recipes) {
-    const opened = recipe.openedUses !== undefined;
     for (;;) {
       const misc = world.tryGet(e, Equipment)?.misc;
       if (misc === undefined) return;
-      const first = partPlaceOf(misc, recipe.parts[0], -1, opened);
-      const second = first < 0 ? -1 : partPlaceOf(misc, recipe.parts[1], first, opened);
-      if (second < 0) break;
+      const first = partPlaceOf(misc, recipe.parts[0], -1, recipe.opened);
+      const second = first < 0 ? -1 : partPlaceOf(misc, recipe.parts[1], first, recipe.opened);
+      const a = misc[first];
+      const b = misc[second];
+      if (a == null || b == null) break;
       if (recipe.soldierOnly) {
         soldier ??= isSoldier(world, ctx.content, e);
         if (!soldier) break;
       }
-      const whole = misc[first]?.degreeOfUse === ZERO && misc[second]?.degreeOfUse === ZERO;
-      const degreeOfUse =
-        whole || recipe.openedUses === undefined
-          ? ZERO
-          : degreeWithUsesLeft(ctx, recipe.into, recipe.openedUses);
+      const degreeOfUse = formedDegree(ctx, recipe, a, b);
       writeEquipSlot(world, e, 'misc', Math.min(first, second), { goodType: recipe.into, degreeOfUse });
       writeEquipSlot(world, e, 'misc', Math.max(first, second), null);
     }

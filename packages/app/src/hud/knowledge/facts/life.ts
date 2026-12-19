@@ -208,7 +208,10 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
     (base) => base.content.goods.find((good) => good.id === 'food_simple')?.equip?.restorePct?.hunger,
   ),
   'draught.provisionsUses': whole((base) => equipOf(base, 'provisions')?.uses),
-  'draught.provisionsOpenedUses': whole((base) => equipOf(base, 'provisions')?.formedOpenedUses),
+  'draught.provisionsEatPct': whole((base) => {
+    const equip = equipOf(base, 'provisions');
+    return equip === undefined ? undefined : systems.reliefDrinkPct(equip, 'hunger');
+  }),
   'draught.provisionsEnergyPct': whole((base) => equipOf(base, 'provisions')?.restorePct?.hunger),
   'draught.provisionsStaminaPct': whole((base) => equipOf(base, 'provisions')?.restorePct?.fatigue),
   'draught.foodPotionPct': whole((base) => equipOf(base, 'potion_food_small')?.restorePct?.hunger),

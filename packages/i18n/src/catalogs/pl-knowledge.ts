@@ -162,9 +162,9 @@ export const plKnowledge = {
       gatheredBy: 'Pozyskuje:',
       formed: 'Powstaje w ekwipunku żołnierza z jednej sztuki każdego:',
       formedOpened: {
-        one: 'Gdy któraś z nich jest napoczęta, ma {count} porcję.',
-        few: 'Gdy któraś z nich jest napoczęta, ma {count} porcje.',
-        many: 'Gdy któraś z nich jest napoczęta, ma {count} porcji.',
+        one: 'Gdy któraś z nich jest napoczęta, ma po porcji na każde jej pozostałe użycie, najwyżej {count}.',
+        few: 'Gdy któraś z nich jest napoczęta, ma po porcji na każde jej pozostałe użycie, najwyżej {count}.',
+        many: 'Gdy któraś z nich jest napoczęta, ma po porcji na każde jej pozostałe użycie, najwyżej {count}.',
       },
       uses: 'Do czego służy',
       ingredient: 'Składnik:',

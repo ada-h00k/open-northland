@@ -111,10 +111,9 @@ const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * T
  *  units the eat clip pays (`atomicanimations.ini`). */
 const CARRIED_FOOD_RESTORE_PCT = 40;
 const CARRIED_FOOD_USES = 1;
-/** Provisions hold two portions, each a carried meal that also rests and a sip of mead, and one when formed
- *  with opened mead. Our balance. */
+/** Provisions hold two portions, each a carried meal that also rests and a sip of mead; formed with opened
+ *  mead, one portion per sip left. Our balance. */
 const PROVISIONS_USES = 2;
-const PROVISIONS_OF_OPENED_MEAD_USES = 1;
 const PROVISIONS_RESTORE_PCT = 40;
 /** One sip's restore in percent of a need bar or of max hitpoints. The original's value for a food or
  *  stamina potion: a whole bar. */
@@ -254,7 +253,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     stopsToDrink: true,
     soldierOnly: true,
     formedFrom: ['food_simple', 'mead'],
-    formedOpenedUses: PROVISIONS_OF_OPENED_MEAD_USES,
+    formsFromOpened: true,
   },
   {
     typeId: GOOD_POTION_FOOD_SMALL,

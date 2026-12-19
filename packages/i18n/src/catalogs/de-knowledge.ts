@@ -180,9 +180,9 @@ export const deKnowledge = {
       gatheredBy: 'Abgebaut von:',
       formed: 'Entsteht im Gepäck eines Soldaten aus je einer Einheit:',
       formedOpened: {
-        one: 'Ist eine davon angebrochen, hat er {count} Portion.',
-        few: 'Ist eine davon angebrochen, hat er {count} Portionen.',
-        many: 'Ist eine davon angebrochen, hat er {count} Portionen.',
+        one: 'Ist eine davon angebrochen, hat er eine Portion je verbleibender Nutzung, höchstens {count}.',
+        few: 'Ist eine davon angebrochen, hat er eine Portion je verbleibender Nutzung, höchstens {count}.',
+        many: 'Ist eine davon angebrochen, hat er eine Portion je verbleibender Nutzung, höchstens {count}.',
       },
       uses: 'Wofür man sie braucht',
       ingredient: 'Zutat für:',

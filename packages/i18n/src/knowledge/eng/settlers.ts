@@ -611,8 +611,8 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'A soldier can carry Food in his bag, one piece per slot. He fetches it from a store like Mead: order it in his panel or switch on Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats it where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
-            "A piece of Food and a Mead in a soldier's bag turn at once into [[good:provisions|Provisions]], which take one slot. Provisions made with opened Mead hold only {{draught.provisionsOpenedUses}} of {{draught.provisionsUses}} portions.",
-            'Provisions hold {{draught.provisionsUses}} portions. A portion gives +{{draught.provisionsEnergyPct}}% Energy and +{{draught.provisionsStaminaPct}}% Stamina and slows their drop like a sip of Mead. A soldier eats one when he would drink Mead, or when Energy or Stamina drops to {{need.drivePct}}%. Provisions come before Mead.',
+            "A piece of Food and a Mead in a soldier's bag turn at once into [[good:provisions|Provisions]], which take one slot. Opened Mead makes Provisions too, one portion for each sip it has left, up to {{draught.provisionsUses}}.",
+            'Provisions hold {{draught.provisionsUses}} portions. A portion gives +{{draught.provisionsEnergyPct}}% Energy and +{{draught.provisionsStaminaPct}}% Stamina and slows their drop like a sip of Mead. A soldier eats one when Energy or Stamina drops to {{draught.provisionsEatPct}}%, so the whole portion fits, and no earlier sip or portion still works, or whenever either drops to {{need.drivePct}}%. Above that he keeps them whole and drinks any other Mead he carries.',
             'Only soldiers carry Food and Provisions. A soldier who takes another profession puts unopened Food on the ground.',
             'Provisions never go into a store or onto the ground. When a soldier puts them down, takes another profession or dies, unopened Provisions fall apart into Food and Mead on the ground, and opened ones are lost.',
           ],

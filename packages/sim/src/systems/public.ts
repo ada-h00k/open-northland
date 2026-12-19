@@ -194,6 +194,7 @@ export {
   NEED_SATED_UNITS,
   needLevel,
   needLevels,
+  reliefDrinkPct,
 } from './lifecycle/needs/index.js';
 export { DRAIN_RISE } from './lifecycle/needs/levels.js';
 export {

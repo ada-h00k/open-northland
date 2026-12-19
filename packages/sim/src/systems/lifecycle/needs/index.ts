@@ -9,6 +9,7 @@ export {
   drinkPressingDraughts,
   drinkPressingDraughtsUnseen,
   drinkSip,
+  reliefDrinkPct,
   stoppingDrinkMayBeDue,
   stopToDrink,
 } from './draughts.js';

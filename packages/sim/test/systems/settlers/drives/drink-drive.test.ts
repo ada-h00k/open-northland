@@ -244,21 +244,22 @@ describe('drink drive - hunger and fatigue draughts', () => {
     expect(eats(PRESSING, WOODCUTTER)).toBe(false);
   });
 
-  it('provisions are eaten like mead is drunk and before it: a portion restores both bars and starts the relief', () => {
-    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
-    const soldier = needsSettlerAt(
-      sim,
-      0,
-      0,
-      { hunger: DRINK_IN_PLACE_LEVEL, fatigue: DRINK_IN_PLACE_LEVEL },
-      SOLDIER,
-    );
-    carryDraughts(sim, soldier, [fresh(MEAD), fresh(PROVISIONS)]);
+  it('provisions wait until a whole portion fits, then go before mead: both bars restored and the relief started', () => {
+    const eatsAt = (level: Fixed) => {
+      const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+      const soldier = needsSettlerAt(sim, 0, 0, { hunger: level, fatigue: level }, SOLDIER);
+      carryDraughts(sim, soldier, [fresh(MEAD), fresh(PROVISIONS)]);
+      plannerSystem(sim.world, ctxOf(sim));
+      return { sim, soldier };
+    };
+    // At the mead level a portion would overfill both bars: the mead is drunk for the relief instead.
+    const early = eatsAt(DRINK_IN_PLACE_LEVEL);
+    expect(drinkingSlot(early.sim, early.soldier)).toBe(0);
 
-    plannerSystem(sim.world, ctxOf(sim));
+    const { sim, soldier } = eatsAt(HALF);
     expect(drinkingSlot(sim, soldier)).toBe(1);
     finishClip(sim, soldier);
-    const after = fx.sub(DRINK_IN_PLACE_LEVEL, PORTION);
+    const after = fx.sub(HALF, PORTION);
     expect(needsOf(sim, soldier)).toMatchObject({ hunger: after, fatigue: after });
     expect(sim.world.get(soldier, SettlerNeeds).reliefUntil).toBe(fixtureTick(sim) + MEAD_RELIEF_TICKS);
     expect(sim.world.get(soldier, Equipment).misc[1]).toEqual({ goodType: PROVISIONS, degreeOfUse: HALF });

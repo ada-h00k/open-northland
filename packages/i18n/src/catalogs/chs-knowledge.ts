@@ -161,9 +161,9 @@ export const chsKnowledge = {
       gatheredBy: '采集者：',
       formed: '士兵同时携带以下物品各一份时，自动合成：',
       formedOpened: {
-        one: '其中一件已开封时，只有{count}份。',
-        few: '其中一件已开封时，只有{count}份。',
-        many: '其中一件已开封时，只有{count}份。',
+        one: '其中一件已开封时，它每剩一次用量合成一份，最多{count}份。',
+        few: '其中一件已开封时，它每剩一次用量合成一份，最多{count}份。',
+        many: '其中一件已开封时，它每剩一次用量合成一份，最多{count}份。',
       },
       uses: '用途',
       ingredient: '原料：',

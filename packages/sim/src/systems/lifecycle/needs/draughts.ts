@@ -1,3 +1,4 @@
+import type { EquipClass } from '@open-northland/data';
 import {
   Carrying,
   clearNeedOrder,
@@ -37,6 +38,8 @@ const pressing = (level: Fixed): boolean => level >= NEED_DRIVE_THRESHOLD;
 type DraughtBar = 'hunger' | 'fatigue';
 const DRAUGHT_BARS: readonly DraughtBar[] = ['hunger', 'fatigue'];
 
+const FULL_PCT = 100;
+
 /** Percent of a bar left when its bearer drinks for a drain relief, early enough that the relief runs
  *  before hunger or fatigue drives him. Our rule. */
 export const DRAIN_RELIEF_DRINK_PCT = 70;
@@ -51,10 +54,11 @@ export const DRAIN_RELIEF_DRINK_LEVEL: Fixed = needBar(NEED_RESERVE_UNITS - DRAI
  *  approximation of where: mead is drunk on the way, not in a doorway or at the bench, so a free walk gets
  *  to take the stop first. */
 const LATE_DRINK_UNITS = 500;
+const LATE_DRINK_GRACE: Fixed = needBar(LATE_DRINK_UNITS);
 
 /** The level a settler drinks at where it stands rather than on its next walk, and a loaded walker stops
  *  at on the way. */
-export const DRINK_IN_PLACE_LEVEL: Fixed = fx.add(DRAIN_RELIEF_DRINK_LEVEL, needBar(LATE_DRINK_UNITS));
+export const DRINK_IN_PLACE_LEVEL: Fixed = fx.add(DRAIN_RELIEF_DRINK_LEVEL, LATE_DRINK_GRACE);
 
 /** Whether a stop to drink is asked for as soon as the draught is due, or `late`, at
  *  {@link DRINK_IN_PLACE_LEVEL}. */
@@ -62,6 +66,31 @@ export type DrinkStop = 'due' | 'late';
 
 function drinkLevel(stop: DrinkStop): Fixed {
   return stop === 'late' ? DRINK_IN_PLACE_LEVEL : DRAIN_RELIEF_DRINK_LEVEL;
+}
+
+/**
+ * Percent of `bar` left at or below which `equip` is due for its drain relief on a `due` stop:
+ * {@link DRAIN_RELIEF_DRINK_PCT}, lowered for a draught that restores `bar` until its restore fits whole under
+ * a full bar. Our rule: a portion of provisions is not eaten for its relief while its meal would be wasted.
+ */
+export function reliefDrinkPct(equip: EquipClass, bar: DraughtBar): number {
+  const restore = equip.restorePct?.[bar];
+  return restore === undefined
+    ? DRAIN_RELIEF_DRINK_PCT
+    : Math.min(DRAIN_RELIEF_DRINK_PCT, FULL_PCT - restore);
+}
+
+/** Whether `equip` is due for its drain relief at these deficits: on either bar for a draught that restores
+ *  neither (mead), else on a bar it restores ({@link reliefDrinkPct}). */
+function reliefDue(equip: EquipClass, hunger: Fixed, fatigue: Fixed, stop: DrinkStop): boolean {
+  const restores = equip.restorePct?.hunger !== undefined || equip.restorePct?.fatigue !== undefined;
+  for (const bar of DRAUGHT_BARS) {
+    if (restores && equip.restorePct?.[bar] === undefined) continue;
+    let level = needBar(NEED_RESERVE_UNITS - reserveUnits(reliefDrinkPct(equip, bar)));
+    if (stop === 'late') level = fx.add(level, LATE_DRINK_GRACE);
+    if ((bar === 'hunger' ? hunger : fatigue) >= level) return true;
+  }
+  return false;
 }
 
 /** Legs a stop for mead keeps clear of at either end of a route, so it is not taken in a doorway.
@@ -115,8 +144,9 @@ export function stoppingDrinkMayBeDue(world: World, ctx: SystemContext, e: Entit
 /**
  * The draught `e`, standing at `at` (its own node unless given), would stop for, or null. One with a drain
  * relief (mead, provisions) is due while no relief runs, no carried good holds both bars still, and hunger
- * or fatigue has fallen to the level `stop` names; failing that, one that restores a bar on a stop (carried
- * food, provisions) is due when that bar is at the drive level, hunger first. While a player's need order is
+ * or fatigue has fallen to the level `stop` names, for provisions low enough that a portion fits whole
+ * ({@link reliefDrinkPct}); failing that, one that restores a bar on a stop (carried food, provisions) is due
+ * when that bar is at the drive level, hunger first, a relief running or not. While a player's need order is
  * pending only a draught that restores the ordered bar on a stop is due, whatever the bar reads
  * ({@link orderedDraught}). Owner's rule: a soldier whose regeneration the player prohibited stops only while
  * the battle alert does not hold it, with no fight and no enemy it sees near, so it never stands eating or
@@ -156,7 +186,9 @@ function carriedStoppingDraughtDue(
   if (!(relief || pressing(hunger) || pressing(fatigue)) || !carriesMisc(world, e)) return null;
   if (!carriesNeeds(world, ctx.content, e)) return null;
   if (relief && !holdsBodyNeeds(world, ctx.content, e)) {
-    const draught = draughtFor(world, ctx, e, 'drainRelief');
+    const draught = draughtFor(world, ctx, e, 'drainRelief', (equip) =>
+      reliefDue(equip, hunger, fatigue, stop),
+    );
     if (draught !== null) return draught;
   }
   const meal = pressing(hunger) ? draughtFor(world, ctx, e, 'stopHunger') : null;
