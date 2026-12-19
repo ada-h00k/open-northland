@@ -21,10 +21,12 @@ export {
   NEED_BAND_THRESHOLDS,
   needLevel,
   needLevels,
+  walkLegRise,
 } from './levels.js';
 export {
   applyNeedUnits,
   clampNeed,
+  HUNDRED_TICKS,
   NEED_CRITICAL_THRESHOLD,
   NEED_CRITICAL_UNITS,
   NEED_DRAIN_UNITS_PER_TICK,
@@ -36,10 +38,12 @@ export {
   NEED_SATED_THRESHOLD,
   NEED_SATED_UNITS,
   needBar,
+  WALK_DRAIN_UNITS_PER_HUNDRED_TICKS,
 } from './scale.js';
 export {
   AI_NEED_REFILL_TURNS,
   chargeBarefootStep,
+  chargeWalkingLeg,
   isNearDeath,
   NEED_INIT_SPREAD_UNITS,
   needsSystem,

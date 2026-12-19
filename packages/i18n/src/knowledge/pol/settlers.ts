@@ -41,7 +41,7 @@ export const SETTLERS: ArticleGroup = {
                 'nie wytwarza broni ani zbroi',
               ],
             ],
-            foot: 'Na starcie mapy każdy pasek ma losowo {{need.startMinPct}}-100%. Bez [[good:shoes|Butów]] {{need.barefootSampleSteps}} kroków zabiera {{need.barefootRoadPct}}% Energii na drodze, {{need.barefootLandPct}}% na lądzie i do {{need.barefootMaxPct}}% na najtrudniejszym terenie, z ładunkiem dwa razy tyle.',
+            foot: 'Na starcie mapy każdy pasek ma losowo {{need.startMinPct}}-100%. Chodzenie zabiera Energii i Wytrzymałości {{need.walkMinutePct}}% na minutę ponad spadek z czasem, ktokolwiek idzie i cokolwiek niesie. Bez [[good:shoes|Butów]] {{need.barefootSampleSteps}} kroków zabiera {{need.barefootRoadPct}}% Energii na drodze, {{need.barefootLandPct}}% na lądzie i do {{need.barefootMaxPct}}% na najtrudniejszym terenie, z ładunkiem dwa razy tyle.',
           },
         },
         {
@@ -148,7 +148,7 @@ export const SETTLERS: ArticleGroup = {
               ['Żołnierz', 'Bez Towarzystwa.'],
               [
                 'Noszący [[good:amulet_wanderer|Amulet Wędrowca]]',
-                'Energia i Wytrzymałość nie spadają ani z czasem, ani przy pracy, ani boso. Posiłek i sen nadal je uzupełniają, Towarzystwo i Religia działają jak zwykle.',
+                'Energia i Wytrzymałość nie spadają ani z czasem, ani przy pracy, ani w drodze, ani boso. Posiłek i sen nadal je uzupełniają, Towarzystwo i Religia działają jak zwykle.',
               ],
               ['Pasażer wozu', 'Paski nie spadają, zdrowie się nie zmienia.'],
               [
@@ -645,7 +645,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_wanderer|Amulet Wędrowca]]',
-                'Energia i Wytrzymałość nie spadają, także przy pracy i boso',
+                'Energia i Wytrzymałość nie spadają, także przy pracy, w drodze i boso',
                 'cały czas',
               ],
               [

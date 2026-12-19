@@ -7,14 +7,17 @@ import {
   type SettlerNeedsView,
   STANDARD_RULE_PCT,
 } from '../../../components/index.js';
-import { type Fixed, fx, ONE, ZERO } from '../../../core/fixed.js';
+import { type Fixed, fx, ONE, ULP, ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import {
+  HUNDRED_TICKS,
   NEED_CRITICAL_THRESHOLD,
   NEED_DRAIN_UNITS_PER_TICK,
   NEED_DRIVE_THRESHOLD,
+  NEED_RESERVE_UNITS,
   NEED_SATED_THRESHOLD,
   needBar,
+  WALK_DRAIN_UNITS_PER_HUNDRED_TICKS,
 } from './scale.js';
 
 // A draining bar is stored as its level at `asOf` and derived on read: through tick t it reads
@@ -77,7 +80,12 @@ function riseThrough(tick: number, pct: number): Fixed {
 
 /** The percent of the standard drain hunger and fatigue rise at under `needs`' relief, truncated. */
 function relievedPctOf(needs: SettlerNeedsView, reliefPct: number): number {
-  return Math.trunc((drainPctOf(needs) * (STANDARD_RULE_PCT - reliefPct)) / STANDARD_RULE_PCT);
+  return easedPct(drainPctOf(needs), reliefPct);
+}
+
+/** `pct` eased by a relief of `reliefPct`, truncated. */
+function easedPct(pct: number, reliefPct: number): number {
+  return Math.trunc((pct * (STANDARD_RULE_PCT - reliefPct)) / STANDARD_RULE_PCT);
 }
 
 /** The last tick whose drain pass `needs`' relief slows for `need`, or undefined: hunger and fatigue
@@ -94,6 +102,20 @@ export function drainReliefCovers(needs: SettlerNeedsView, tick: number): boolea
 /** The percent the relief covering `tick` takes off what hunger and fatigue lose; 0 when none does. */
 export function drainReliefPctAt(needs: SettlerNeedsView, tick: number): number {
   return drainReliefCovers(needs, tick) ? (needs.reliefPct ?? 0) : 0;
+}
+
+/**
+ * The deficit a walking leg of `legTicks` adds to hunger and to fatigue each:
+ * {@link WALK_DRAIN_UNITS_PER_HUNDRED_TICKS} at the match's `ratePct`, eased by a relief of `reliefPct` as
+ * the drain over time is, rounded to the nearest quantum so short legs lose no fraction on average.
+ */
+export function walkLegRise(ratePct: number, reliefPct: number, legTicks: number): Fixed {
+  const pct = easedPct(ratePct, reliefPct);
+  const twice = fx.div(
+    fx.fromInt(legTicks * WALK_DRAIN_UNITS_PER_HUNDRED_TICKS * pct),
+    fx.fromInt((HUNDRED_TICKS * STANDARD_RULE_PCT * NEED_RESERVE_UNITS) / 2),
+  );
+  return fx.div(fx.add(twice, ULP), fx.fromInt(2));
 }
 
 /** The drain passes the relief covering `tick` still eases, that tick's included; 0 when none does. */

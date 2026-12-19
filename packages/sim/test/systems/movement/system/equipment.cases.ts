@@ -16,11 +16,7 @@ import {
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../../src/index.js';
-import {
-  NEED_DRAIN_UNITS_PER_TICK,
-  NEED_DRIVE_THRESHOLD,
-  needBar,
-} from '../../../../src/systems/lifecycle/needs/index.js';
+import { NEED_DRIVE_THRESHOLD, needBar } from '../../../../src/systems/lifecycle/needs/index.js';
 import { testContent } from '../../../fixtures/content.js';
 import { needsOf, settlerAt } from '../../../fixtures/settler.js';
 import { roughNodeMap } from '../../../fixtures/terrain.js';
@@ -30,32 +26,21 @@ import {
   LAND_STEP_TICKS,
   LAND_STEP_TICKS_SHOD,
   routeAt,
+  SHOES,
   ticksToArrive,
+  WALK,
+  WALK_STEPS,
+  wearBoots,
 } from './support.js';
 
 // Worn boots take two ticks off every step until the pair is spent, and every node left spends its
 // roughness (doubled while hauling) of the pair's 10000 condition points. Departure charges happen after
 // reading the current step's pace; the terminal destination also charges. Barefoot, food pays instead.
 
-const SHOES = 8; // 10000 condition points, the fixture's `equip.uses`
 /** The fixture's wanderer's amulet: it holds its bearer's hunger and fatigue still. */
 const WANDERER_AMULET = 29;
 const SHOE_POINTS = 10000;
 const LAND_ROUGHNESS = 2;
-
-function wearBoots(sim: Simulation, e: Entity, goodType: number, degreeOfUse = fx.fromInt(0)): void {
-  sim.world.add(e, Equipment, {
-    boots: { goodType, degreeOfUse },
-    tool: null,
-    weapon: null,
-    armor: null,
-    misc: new Array<EquipmentSlot | null>(MISC_EQUIP_SLOTS).fill(null),
-  });
-}
-
-/** A three-cell E/W walk, six half-column steps. */
-const WALK: Array<{ x: number; y: number }> = Array.from({ length: 7 }, (_, i) => ({ x: i / 2, y: 0 }));
-const WALK_STEPS = WALK.length - 1;
 
 /** The slot's spent condition points, the integer the fraction stands for. */
 const spentPoints = (sim: Simulation, e: Entity): number =>
@@ -131,9 +116,9 @@ describe('movementSystem - worn boots', () => {
     expect(sim.world.get(e, Equipment).boots).toBeNull();
     expect(sim.world.get(e, PathFollow).legCost).toBe(LAND_STEP_TICKS_SHOD);
     expect(ticksToArrive(sim, e)).toBe(LAND_STEP_TICKS_SHOD - 1);
-    expect(needsOf(sim, e).hunger).toBe(
-      fx.add(fx.mul(needBar(NEED_DRAIN_UNITS_PER_TICK), fx.fromInt(LAND_STEP_TICKS_SHOD)), needBar(2)),
-    );
+    // Fatigue pays the time and the leg alike, so the food above it is the destination's barefoot charge.
+    const bars = needsOf(sim, e);
+    expect(fx.sub(bars.hunger, bars.fatigue)).toBe(needBar(LAND_ROUGHNESS));
   });
 
   it('honors the shoe-protection flag, including the terminal node', () => {
@@ -185,9 +170,10 @@ describe('movementSystem - worn boots', () => {
       if (carrying) sim.world.add(e, Carrying, { goodType: 1, amount: 1 });
       if (shod) wearBoots(sim, e, SHOES);
       if (flags !== 0) sim.world.add(e, MissionBehaviour, { flags });
-      const ticks = ticksToArrive(sim, e);
-      // Net of the bar's own rise over the walk (one truncated quantum a tick), which every walker pays alike.
-      return fx.sub(needsOf(sim, e).hunger, fx.mul(needBar(NEED_DRAIN_UNITS_PER_TICK), fx.fromInt(ticks)));
+      ticksToArrive(sim, e);
+      // Net of what fatigue pays alike, the drain over time and the walk's legs.
+      const bars = needsOf(sim, e);
+      return fx.sub(bars.hunger, bars.fatigue);
     };
     // Each step moves the bar by its own truncated quantum, so the sum is `steps` quanta, not one.
     expect(walked(false, false)).toBe(fx.mul(needBar(LAND_ROUGHNESS), fx.fromInt(WALK_STEPS + 1)));
@@ -206,7 +192,7 @@ describe('movementSystem - worn boots', () => {
     misc[0] = { goodType: WANDERER_AMULET, degreeOfUse: fx.fromInt(0) };
     sim.world.add(e, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
     ticksToArrive(sim, e);
-    // Neither the walk's own time nor its steps move the bar.
+    // Neither the walk's own time, nor its legs, nor its steps move the bar.
     expect(needsOf(sim, e).hunger).toBe(fx.fromInt(0));
   });
 });

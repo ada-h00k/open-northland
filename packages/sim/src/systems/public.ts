@@ -183,6 +183,7 @@ export {
   DRAIN_RELIEF_DRINK_UNITS,
   drainReliefPctAt,
   drainReliefTicksLeft,
+  HUNDRED_TICKS,
   isNearDeath,
   mutNeeds,
   NEED_CRITICAL_THRESHOLD,
@@ -196,6 +197,7 @@ export {
   needLevel,
   needLevels,
   reliefDrinkPct,
+  WALK_DRAIN_UNITS_PER_HUNDRED_TICKS,
 } from './lifecycle/needs/index.js';
 export { DRAIN_RISE } from './lifecycle/needs/levels.js';
 export {

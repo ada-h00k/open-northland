@@ -41,7 +41,7 @@ export const SETTLERS: ArticleGroup = {
                 'makes no weapons or armour',
               ],
             ],
-            foot: 'At map start each bar is random, {{need.startMinPct}}-100%. Without [[good:shoes|Shoes]], {{need.barefootSampleSteps}} steps cost {{need.barefootRoadPct}}% Energy on a road, {{need.barefootLandPct}}% on land and up to {{need.barefootMaxPct}}% on the hardest ground, double that under load.',
+            foot: 'At map start each bar is random, {{need.startMinPct}}-100%. Walking costs Energy and Stamina {{need.walkMinutePct}}% a minute on top of the drain over time, whoever walks and whatever he carries. Without [[good:shoes|Shoes]], {{need.barefootSampleSteps}} steps cost {{need.barefootRoadPct}}% Energy on a road, {{need.barefootLandPct}}% on land and up to {{need.barefootMaxPct}}% on the hardest ground, double that under load.',
           },
         },
         {
@@ -145,7 +145,7 @@ export const SETTLERS: ArticleGroup = {
               ['Soldier', 'No Social Motivation.'],
               [
                 "Bearer of a [[good:amulet_wanderer|Wanderer's Amulet]]",
-                'Energy and Stamina drop neither with time, nor at work, nor barefoot. A meal and sleep still fill them, and Social Motivation and Religion work as usual.',
+                'Energy and Stamina drop neither with time, nor at work, nor walking, nor barefoot. A meal and sleep still fill them, and Social Motivation and Religion work as usual.',
               ],
               ['Cart passenger', 'Bars do not drain, health does not change.'],
               [
@@ -641,7 +641,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 "[[good:amulet_wanderer|Wanderer's Amulet]]",
-                'Energy and Stamina do not drop, at work and barefoot too',
+                'Energy and Stamina do not drop, at work, walking and barefoot too',
                 'all the time',
               ],
               [

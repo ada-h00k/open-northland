@@ -23,7 +23,13 @@ import {
   drainReachesBand,
   nextBandTick,
   startDrainRelief,
+  walkLegRise,
 } from '../../../src/systems/lifecycle/needs/levels.js';
+import {
+  HUNDRED_TICKS,
+  NEED_RESERVE_UNITS,
+  WALK_DRAIN_UNITS_PER_HUNDRED_TICKS,
+} from '../../../src/systems/lifecycle/needs/scale.js';
 import { testContent } from '../../fixtures/content.js';
 import { fixtureTick, nextTickCtxOf } from '../../fixtures/context.js';
 import { needsOf, settlerAt } from '../../fixtures/settler.js';
@@ -222,4 +228,26 @@ describe('drain relief', () => {
     expect(crossedAt[0]).toBeLessThan(SHORT_RELIEF_TICKS);
     expect(crossedAt[1]).toBeGreaterThan(SHORT_RELIEF_TICKS);
   });
+});
+
+/** Step lengths from the shortest a walker takes to a slow one. */
+const LEG_TICKS = [3, 7, 8, 9, 40] as const;
+
+describe('walking leg drain', () => {
+  it.each([
+    [STANDARD_RULE_PCT, 0],
+    [OFF_STANDARD_RATES[2], 0],
+    [STANDARD_RULE_PCT, RELIEF_PCT],
+  ])(
+    'drains a leg at %i percent of the walk rate under a %i percent relief, to the nearest quantum',
+    (pct, relief) => {
+      const eased = Math.trunc((pct * (STANDARD_RULE_PCT - relief)) / STANDARD_RULE_PCT);
+      for (const ticks of LEG_TICKS) {
+        const units =
+          (ticks * WALK_DRAIN_UNITS_PER_HUNDRED_TICKS * eased) / (HUNDRED_TICKS * STANDARD_RULE_PCT);
+        const exact = (units * ONE) / NEED_RESERVE_UNITS;
+        expect(Math.abs(walkLegRise(pct, relief, ticks) - exact)).toBeLessThanOrEqual(1 / 2);
+      }
+    },
+  );
 });

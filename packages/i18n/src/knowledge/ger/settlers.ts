@@ -47,7 +47,7 @@ export const SETTLERS: ArticleGroup = {
                 'stellt keine Waffen und Rüstungen her',
               ],
             ],
-            foot: 'Beim Kartenstart steht jeder Balken zufällig auf {{need.startMinPct}}-100%. Ohne [[good:shoes|Schuhe]] kosten {{need.barefootSampleSteps}} Schritte {{need.barefootRoadPct}}% Energie auf der Straße, {{need.barefootLandPct}}% auf Land und bis zu {{need.barefootMaxPct}}% auf dem schwierigsten Gelände, mit Last doppelt so viel.',
+            foot: 'Beim Kartenstart steht jeder Balken zufällig auf {{need.startMinPct}}-100%. Gehen kostet Energie und Kondition {{need.walkMinutePct}}% pro Minute zusätzlich zum Sinken mit der Zeit, wer auch geht und was er auch trägt. Ohne [[good:shoes|Schuhe]] kosten {{need.barefootSampleSteps}} Schritte {{need.barefootRoadPct}}% Energie auf der Straße, {{need.barefootLandPct}}% auf Land und bis zu {{need.barefootMaxPct}}% auf dem schwierigsten Gelände, mit Last doppelt so viel.',
           },
         },
         {
@@ -154,7 +154,7 @@ export const SETTLERS: ArticleGroup = {
               ['Soldat', 'Ohne Soziale Motivation.'],
               [
                 'Träger eines [[good:amulet_wanderer|Amuletts des Wanderers]]',
-                'Energie und Kondition sinken weder mit der Zeit noch bei der Arbeit noch barfuß. Essen und Schlaf füllen sie weiter auf, Soziale Motivation und Religion wirken wie sonst.',
+                'Energie und Kondition sinken weder mit der Zeit noch bei der Arbeit noch beim Gehen noch barfuß. Essen und Schlaf füllen sie weiter auf, Soziale Motivation und Religion wirken wie sonst.',
               ],
               ['Mitfahrer im Karren', 'Balken sinken nicht, Gesundheit bleibt gleich.'],
               [
@@ -650,7 +650,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_wanderer|Amulett des Wanderers]]',
-                'Energie und Kondition sinken nicht, auch nicht bei der Arbeit und barfuß',
+                'Energie und Kondition sinken nicht, auch nicht bei der Arbeit, beim Gehen und barfuß',
                 'immer',
               ],
               [

@@ -3,6 +3,9 @@ import { grassNodeMap as grassMap } from '../../../fixtures/terrain.js';
 export { grassMap };
 
 import {
+  Equipment,
+  type EquipmentSlot,
+  MISC_EQUIP_SLOTS,
   PathFollow,
   PathRoute,
   Position,
@@ -25,6 +28,26 @@ import type { NodeId } from '../../../../src/nav/terrain/index.js';
  */
 
 export const GRASS = 0;
+
+/** The fixture's shoes: 10000 condition points, its `equip.uses`. */
+export const SHOES = 8;
+
+export function wearBoots(sim: Simulation, e: Entity, goodType: number, degreeOfUse = fx.fromInt(0)): void {
+  sim.world.add(e, Equipment, {
+    boots: { goodType, degreeOfUse },
+    tool: null,
+    weapon: null,
+    armor: null,
+    misc: new Array<EquipmentSlot | null>(MISC_EQUIP_SLOTS).fill(null),
+  });
+}
+
+/** A three-cell E/W walk, six half-column steps. */
+export const WALK: Array<{ x: number; y: number }> = Array.from({ length: 7 }, (_, i) => ({
+  x: i / 2,
+  y: 0,
+}));
+export const WALK_STEPS = WALK.length - 1;
 
 /** Ticks per step off land for the bare walker every test starts with, and for one wearing live boots. */
 export const LAND_STEP_TICKS = 8;

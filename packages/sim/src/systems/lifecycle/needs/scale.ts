@@ -18,6 +18,11 @@ export const NEED_RESERVE_UNITS = 10000;
  */
 export const NEED_DRAIN_UNITS_PER_TICK = 1;
 
+/** Reserve units hunger and fatigue each lose per hundred ticks of walking, on top of the drain over
+ *  time, whoever walks and whatever he carries. Our rule. */
+export const WALK_DRAIN_UNITS_PER_HUNDRED_TICKS = 20;
+export const HUNDRED_TICKS = 100;
+
 /**
  * The three levels the drives read off the reserve, below the maximum. Original behavior: a settler
  * drops its work below 2001, tops a bar up at home below 8001, and marks a need

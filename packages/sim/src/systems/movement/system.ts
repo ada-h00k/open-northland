@@ -38,6 +38,7 @@ import { wearWornBoots } from '../equipment/index.js';
 import {
   beginDrink,
   chargeBarefootStep,
+  chargeWalkingLeg,
   drinkDueOnTheWay,
   drinkPressingDraughts,
   NEED_DRIVE_THRESHOLD,
@@ -360,6 +361,7 @@ function walkHumanLeg(
     turn = beginWalkTurn(world, e, from, target);
     if (pf.departureCharged !== true) {
       // Laying the leg and the turn out writes neither boots nor load, so the modifiers still hold.
+      chargeWalkingLeg(world, ctx, e, follow.legCost);
       chargeNode(world, ctx, e, resistance, modifiers.shoes, modifiers.carrying);
       follow.departureCharged = true;
     }

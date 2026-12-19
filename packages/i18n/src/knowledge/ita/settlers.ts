@@ -47,7 +47,7 @@ export const SETTLERS: ArticleGroup = {
                 'non fabbrica armi né armature',
               ],
             ],
-            foot: 'A inizio mappa ogni barra è casuale, {{need.startMinPct}}-100%. Senza [[good:shoes|Scarpe]], {{need.barefootSampleSteps}} passi costano il {{need.barefootRoadPct}}% di energia su strada, il {{need.barefootLandPct}}% su terreno aperto e fino al {{need.barefootMaxPct}}% sul terreno più difficile, il doppio sotto carico.',
+            foot: 'A inizio mappa ogni barra è casuale, {{need.startMinPct}}-100%. Camminare costa a energia e resistenza il {{need.walkMinutePct}}% al minuto oltre al calo col tempo, chiunque cammini e qualunque cosa porti. Senza [[good:shoes|Scarpe]], {{need.barefootSampleSteps}} passi costano il {{need.barefootRoadPct}}% di energia su strada, il {{need.barefootLandPct}}% su terreno aperto e fino al {{need.barefootMaxPct}}% sul terreno più difficile, il doppio sotto carico.',
           },
         },
         {
@@ -154,7 +154,7 @@ export const SETTLERS: ArticleGroup = {
               ['Soldato', 'Niente socialità.'],
               [
                 "Chi porta l'[[good:amulet_wanderer|Amuleto del viandante]]",
-                'Energia e resistenza non calano né col tempo, né al lavoro, né a piedi nudi. Pasti e sonno le ricaricano ancora, socialità e religione funzionano come sempre.',
+                'Energia e resistenza non calano né col tempo, né al lavoro, né camminando, né a piedi nudi. Pasti e sonno le ricaricano ancora, socialità e religione funzionano come sempre.',
               ],
               ['Passeggero di un carro', 'Le barre non calano, la salute non cambia.'],
               [
@@ -662,7 +662,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_wanderer|Amuleto del viandante]]',
-                'energia e resistenza non calano, neanche al lavoro e a piedi nudi',
+                'energia e resistenza non calano, neanche al lavoro, camminando e a piedi nudi',
                 'sempre',
               ],
               [

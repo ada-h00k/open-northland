@@ -11,7 +11,7 @@ import {
   type SettlerNeedsView,
   type SettlerView,
 } from '../../../components/index.js';
-import { type Fixed, ONE, ZERO } from '../../../core/fixed.js';
+import { type Fixed, fx, ONE, ZERO } from '../../../core/fixed.js';
 import type { Rng } from '../../../core/rng.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { handlerTurn, mapAiSeatOnTurn } from '../../ai-shared/cadence.js';
@@ -21,8 +21,15 @@ import { holdsBodyNeeds, woundBearer } from '../../equipment/index.js';
 import { isFighter, trySettlerIdentity } from '../../readviews/index.js';
 import { wakeHumanIdler } from '../../settlers/planner/idle-replan.js';
 import { carriedDrain, carriesNeeds, frozenInCart, settlerCarriesNeeds } from './drain-class.js';
-import { drainReachesBand, mutNeeds, needLevel, storedDrainPct } from './levels.js';
-import { applyNeedUnits, NEED_CRITICAL_THRESHOLD, NEED_RESERVE_UNITS, needBar } from './scale.js';
+import {
+  drainReachesBand,
+  drainReliefPctAt,
+  mutNeeds,
+  needLevel,
+  storedDrainPct,
+  walkLegRise,
+} from './levels.js';
+import { applyNeedUnits, clampNeed, NEED_CRITICAL_THRESHOLD, NEED_RESERVE_UNITS, needBar } from './scale.js';
 import { type NeedsWake, needsWakeOf } from './wake.js';
 import { woundedPersonsOf } from './wounded.js';
 
@@ -59,6 +66,20 @@ export function chargeBarefootStep(
 
 /** A hauled good doubles a barefoot step's hunger (`roughness << 1`). */
 const CARRYING_HUNGER_FACTOR = 2;
+
+/** A walking leg's hunger and fatigue, charged whole as it departs so the lazy drain keeps no walking
+ *  state ({@link walkLegRise}). Our rule. Riders and passengers walk no leg; a good that holds the
+ *  walker's hunger and fatigue spares it as it spares the drain over time. */
+export function chargeWalkingLeg(world: World, ctx: SystemContext, e: Entity, legTicks: number): void {
+  if (!needsEnabled(world) || !carriesNeeds(world, ctx.content, e)) return;
+  if (holdsBodyNeeds(world, ctx.content, e)) return;
+  const relief = drainReliefPctAt(world.get(e, SettlerNeeds), ctx.tick);
+  const rise = walkLegRise(needsRatePct(world), relief, legTicks);
+  if (rise <= 0) return;
+  const s = mutNeeds(world, e, ctx.tick);
+  s.hunger = clampNeed(fx.add(s.hunger, rise));
+  s.fatigue = clampNeed(fx.add(s.fatigue, rise));
+}
 
 /** Hitpoints a grown settler loses each tick while its food sits at zero. Original behavior. */
 export const STARVATION_HITPOINTS_PER_TICK = 2;

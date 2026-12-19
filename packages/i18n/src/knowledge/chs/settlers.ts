@@ -35,7 +35,7 @@ export const SETTLERS: ArticleGroup = {
               ['社交', '{{need.drainMinutes}}分钟掉100%', '否', '聊天', '无惩罚'],
               ['信仰', '否', '仅武器和护甲', '[[article:religion|祈祷]]', '不制作武器和护甲'],
             ],
-            foot: '地图开始时每条需求随机为{{need.startMinPct}}-100%。没有[[good:shoes|鞋子]]时，走{{need.barefootSampleSteps}}步在道路上扣{{need.barefootRoadPct}}%体力，在陆地上扣{{need.barefootLandPct}}%，在最难走的地形上最多扣{{need.barefootMaxPct}}%，负重时翻倍。',
+            foot: '地图开始时每条需求随机为{{need.startMinPct}}-100%。走路时体力和耐力每分钟另掉{{need.walkMinutePct}}%，在随时间的下降之外，不论是谁在走、带着什么。没有[[good:shoes|鞋子]]时，走{{need.barefootSampleSteps}}步在道路上扣{{need.barefootRoadPct}}%体力，在陆地上扣{{need.barefootLandPct}}%，在最难走的地形上最多扣{{need.barefootMaxPct}}%，负重时翻倍。',
           },
         },
         {
@@ -131,7 +131,7 @@ export const SETTLERS: ArticleGroup = {
               ['士兵', '没有社交。'],
               [
                 '佩戴[[good:amulet_wanderer|旅者护符]]的人',
-                '体力和耐力不会随时间、工作或赤脚行走下降。吃饭和睡觉照样补充它们，社交和信仰照常。',
+                '体力和耐力不会随时间、工作、走路或赤脚行走下降。吃饭和睡觉照样补充它们，社交和信仰照常。',
               ],
               ['车上乘客', '需求条不下降，生命值不变。'],
               [
@@ -590,7 +590,7 @@ export const SETTLERS: ArticleGroup = {
                 '耐力+{{amulet.needPct}}%',
                 '每次耐力降到{{need.drivePct}}%时',
               ],
-              ['[[good:amulet_wanderer|旅者护符]]', '体力和耐力不下降，工作和赤脚时也一样', '始终'],
+              ['[[good:amulet_wanderer|旅者护符]]', '体力和耐力不下降，工作、走路和赤脚时也一样', '始终'],
               ['[[good:amulet_strength|力量护符]]', '造成伤害×{{amulet.strengthFactor}}', '每次攻击'],
               [
                 '[[good:amulet_crithit|精准护符]]',

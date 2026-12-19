@@ -123,6 +123,9 @@ export const NEED_FACTS: Readonly<Record<string, Fact>> = {
   'need.startMinPct': whole(needPct(systems.NEED_RESERVE_UNITS - systems.NEED_INIT_SPREAD_UNITS)),
   'need.drainMinutes': whole(minutes(ONE / systems.DRAIN_RISE)),
   'need.minutePct': oneDecimal(timeDrainPerMinutePct),
+  'need.walkMinutePct': oneDecimal(
+    (needPct(systems.WALK_DRAIN_UNITS_PER_HUNDRED_TICKS) * TICKS_PER_MINUTE) / systems.HUNDRED_TICKS,
+  ),
   'work.simplePct': oneDecimal((base) => workDrainPerMinutePct(base, WHEAT_HARVEST_ATOMIC, JOB_FARMER)),
   'work.craftPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'bread', JOB_BAKER)),
   'work.advancedPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'sword_short', JOB_SMITH)),
