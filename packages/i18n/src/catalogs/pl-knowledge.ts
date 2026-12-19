@@ -179,6 +179,7 @@ export const plKnowledge = {
       stamina: '+{pct}% Wytrzymałości',
       company: '+{pct}% Towarzystwa',
       health: '+{pct}% zdrowia',
+      drainRelief: 'Energia i Wytrzymałość spadają o {pct}% wolniej przez {time}',
       dealt: 'Obrażenia ×{factor}',
       taken: 'Otrzymane obrażenia ×{factor}',
       critical: '{chance}% szans na cios ×{factor}',

@@ -886,6 +886,8 @@ export function storedNeedsOf(e: SnapshotEntity): SettlerNeedsView | undefined {
   )
     return undefined;
   const drainPct = num(stored.drainPct);
+  const reliefPct = num(stored.reliefPct);
+  const reliefUntil = num(stored.reliefUntil);
   return {
     hunger: hunger as Fixed,
     fatigue: fatigue as Fixed,
@@ -894,6 +896,7 @@ export function storedNeedsOf(e: SnapshotEntity): SettlerNeedsView | undefined {
     asOf,
     drain,
     ...(drainPct === undefined ? {} : { drainPct }),
+    ...(reliefPct === undefined || reliefUntil === undefined ? {} : { reliefPct, reliefUntil }),
   };
 }
 

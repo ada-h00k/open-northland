@@ -19,7 +19,11 @@ import {
   needLevel,
   needsSystem,
 } from '../../../src/systems/index.js';
-import { drainReachesBand, nextBandTick } from '../../../src/systems/lifecycle/needs/levels.js';
+import {
+  drainReachesBand,
+  nextBandTick,
+  startDrainRelief,
+} from '../../../src/systems/lifecycle/needs/levels.js';
 import { testContent } from '../../fixtures/content.js';
 import { fixtureTick, nextTickCtxOf } from '../../fixtures/context.js';
 import { needsOf, settlerAt } from '../../fixtures/settler.js';
@@ -147,4 +151,75 @@ describe('needs rate rule', () => {
       expect(crossings).toBeGreaterThanOrEqual(2);
     },
   );
+});
+
+/** A relief of half the drain, as a sip of mead starts. */
+const RELIEF_PCT = 50;
+/** A relief long enough to halve a whole number of reserve units. */
+const RELIEF_TICKS = 40;
+/** A relief shorter than the gap to a band, so the bar crosses after it ends. */
+const SHORT_RELIEF_TICKS = 8;
+/** Passes that carry bars a few units short of a band across it at half and at full pace. */
+const RELIEF_BAND_SPAN_TICKS = 60;
+/** A rebase inside the short relief, and one after it has ended. */
+const REBASE_IN_RELIEF_TICKS = 4;
+const REBASE_AFTER_RELIEF_TICKS = 20;
+
+describe('drain relief', () => {
+  it('slows hunger and fatigue by its percent through its last tick, and leaves company alone', () => {
+    const sim = new Simulation({ seed: 1, content: testContent() });
+    const e = settlerAt(sim, { jobType: WOODCUTTER });
+    drain(sim, DRAINED_TICKS);
+    const before = needsOf(sim, e);
+    startDrainRelief(sim.world, e, fixtureTick(sim), { pct: RELIEF_PCT, ticks: RELIEF_TICKS });
+
+    drain(sim, RELIEF_TICKS);
+    const relieved = drainedBy((RELIEF_TICKS * (STANDARD_RULE_PCT - RELIEF_PCT)) / STANDARD_RULE_PCT);
+    expect(Math.abs(needsOf(sim, e).hunger - fx.add(before.hunger, relieved))).toBeLessThanOrEqual(1);
+    expect(needsOf(sim, e).fatigue).toBe(needsOf(sim, e).hunger);
+    expect(needsOf(sim, e).enjoyment).toBe(fx.add(before.enjoyment, drainedBy(RELIEF_TICKS)));
+
+    const ended = needsOf(sim, e).hunger;
+    drain(sim, DRAINED_TICKS);
+    expect(Math.abs(needsOf(sim, e).hunger - fx.add(ended, drainedBy(DRAINED_TICKS)))).toBeLessThanOrEqual(1);
+    mutNeeds(sim.world, e, fixtureTick(sim));
+    expect(sim.world.get(e, SettlerNeeds).reliefUntil).toBeUndefined();
+  });
+
+  it('crosses each band on the tick the wake names, inside the relief and after it, through a rebase', () => {
+    const sim = new Simulation({ seed: 1, content: testContent() });
+    const e = settlerAt(sim, {
+      jobType: WOODCUTTER,
+      needs: {
+        // Half pace covers three units inside the short relief, and falls short of thirty.
+        hunger: fx.sub(NEED_SATED_THRESHOLD, needBar(3)),
+        fatigue: fx.sub(NEED_DRIVE_THRESHOLD, needBar(30)),
+      },
+    });
+    needsSystem(sim.world, nextTickCtxOf(sim));
+    startDrainRelief(sim.world, e, fixtureTick(sim), { pct: RELIEF_PCT, ticks: SHORT_RELIEF_TICKS });
+    const unrebased = structuredClone(sim.world.get(e, SettlerNeeds));
+    const crossedAt: number[] = [];
+    for (let i = 0; i < RELIEF_BAND_SPAN_TICKS; i++) {
+      const tick = fixtureTick(sim) + 1;
+      if (i === REBASE_IN_RELIEF_TICKS || i === REBASE_AFTER_RELIEF_TICKS) mutNeeds(sim.world, e, tick - 1);
+      const stored = sim.world.get(e, SettlerNeeds);
+      const crosses = (['hunger', 'fatigue'] as const).some((need) =>
+        NEED_BAND_THRESHOLDS.some(
+          (band) => needLevel(unrebased, need, tick - 1) < band && needLevel(unrebased, need, tick) >= band,
+        ),
+      );
+      expect(drainReachesBand(stored, tick)).toBe(crosses);
+      expect(nextBandTick(stored, tick) === tick).toBe(crosses);
+      if (crosses) crossedAt.push(i);
+      needsSystem(sim.world, nextTickCtxOf(sim));
+      expect(needLevel(sim.world.get(e, SettlerNeeds), 'hunger', tick)).toBe(
+        needLevel(unrebased, 'hunger', tick),
+      );
+      expect(sim.world.verifyCaches()).toEqual([]);
+    }
+    expect(crossedAt).toHaveLength(2);
+    expect(crossedAt[0]).toBeLessThan(SHORT_RELIEF_TICKS);
+    expect(crossedAt[1]).toBeGreaterThan(SHORT_RELIEF_TICKS);
+  });
 });

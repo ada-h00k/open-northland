@@ -144,7 +144,12 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'draught.smallUses': whole((base) => equipOf(base, 'potion_heal_small')?.uses),
   'draught.bigUses': whole((base) => equipOf(base, 'potion_heal_big')?.uses),
   'draught.meadUses': whole((base) => equipOf(base, 'mead')?.uses),
-  'draught.meadPct': whole((base) => equipOf(base, 'mead')?.restorePct?.hunger),
+  'draught.meadReliefPct': whole((base) => equipOf(base, 'mead')?.needDrainRelief?.pct),
+  'draught.meadReliefTime': duration((base) => {
+    const ticks = equipOf(base, 'mead')?.needDrainRelief?.ticks;
+    return ticks === undefined ? undefined : seconds(ticks);
+  }),
+  'draught.meadDrinkPct': whole(needPct(systems.DRAIN_RELIEF_DRINK_UNITS)),
   'draught.potionPct': whole((base) => equipOf(base, 'potion_food_small')?.restorePct?.hunger),
   'amulet.needPct': whole((base) => equipOf(base, 'amulet_food')?.restorePct?.hunger),
   'amulet.strengthFactor': oneDecimal(STRENGTH_PCT / PERCENT),

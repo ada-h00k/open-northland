@@ -524,6 +524,8 @@ export const enGame = {
     hunger: 'Energy',
     sleep: 'Stamina',
     company: 'Social Motivation',
+    /** Added to an Energy or Stamina bar's tooltip while a sip of mead slows its drop. */
+    needRelieved: 'drops {pct}% slower',
     religion: 'Religion',
     attack: 'Attack',
     defend: 'Defence',
@@ -1075,6 +1077,7 @@ export const enGame = {
       heal: 'Heals {pct}% health',
       hunger: 'Stills {pct}% hunger',
       fatigue: 'Removes {pct}% fatigue',
+      drainRelief: 'Hunger and fatigue grow {pct}% slower for {minutes} min',
       damageDealt: '+{pct}% damage',
       criticalHit: '{chance}% chance of a ×{times} blow',
       damageTaken: '-{pct}% damage taken',

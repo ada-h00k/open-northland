@@ -1,15 +1,20 @@
 export { carriesNeeds, settlerCarriesNeeds } from './drain-class.js';
 export {
   beginDrink,
+  DRAIN_RELIEF_DRINK_LEVEL,
+  DRAIN_RELIEF_DRINK_UNITS,
   DRINK_IN_PLACE_LEVEL,
+  type DrinkStop,
   drinkDueOnTheWay,
   drinkPressingDraughts,
   drinkPressingDraughtsUnseen,
   drinkSip,
-  stoppingDraughtFor,
+  stoppingDrinkMayBeDue,
   stopToDrink,
 } from './draughts.js';
 export {
+  drainReliefCovers,
+  drainReliefPctAt,
   mutNeeds,
   NEED_BAND_THRESHOLDS,
   needLevel,

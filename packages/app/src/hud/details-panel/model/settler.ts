@@ -16,6 +16,7 @@ import {
   type SnapshotEntity,
   settlerExperienceOf,
   settlerNeedsOf,
+  storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
 import { healthBar, levelPct, type PanelBar } from './bars.js';
 import {
@@ -31,6 +32,13 @@ function needBar(label: string, need: NeedKind, deficit: number | undefined): Pa
   // A deficit below zero is reserve stored above full (`NEED_OVERFILL_FLOOR`).
   const level = levelPct(1 - (deficit ?? 0) / ONE);
   return { label, pct: level, hover: `${level}%`, need };
+}
+
+/** `bar` with a running drain relief of `reliefPct` percent (a sip of mead) named in its tooltip. */
+function relieved(bar: PanelBar, reliefPct: number): PanelBar {
+  if (reliefPct <= 0) return bar;
+  const note = formatMessage(messages().hud.needRelieved, { pct: reliefPct });
+  return { ...bar, hover: `${bar.hover} · ${note}` };
 }
 
 /**
@@ -55,8 +63,10 @@ export function satisfactionBars(
   // A settler still growing carries no needs at all (`lifecycle/needs/system.ts`), so it shows its health
   // and nothing else.
   if (comps.Age !== undefined) return bars;
-  bars.push(needBar(hud.hunger, 'hunger', s?.hunger));
-  bars.push(needBar(hud.sleep, 'fatigue', s?.fatigue));
+  const stored = storedNeedsOf(ent);
+  const reliefPct = stored === undefined ? 0 : systems.drainReliefPctAt(stored, tick);
+  bars.push(relieved(needBar(hud.hunger, 'hunger', s?.hunger), reliefPct));
+  bars.push(relieved(needBar(hud.sleep, 'fatigue', s?.fatigue), reliefPct));
   bars.push(needBar(hud.company, 'enjoyment', s?.enjoyment));
   const religion = needBar(hud.religion, 'piety', s?.piety);
   bars.push(canPray ? religion : { label: religion.label, pct: religion.pct, hover: religion.hover });

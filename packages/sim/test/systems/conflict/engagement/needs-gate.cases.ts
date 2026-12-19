@@ -17,6 +17,7 @@ import {
   NoRegeneration,
   PathRequest,
   Position,
+  SettlerNeeds,
   Stockpile,
   setMissionBehaviour,
 } from '../../../../src/components/index.js';
@@ -44,6 +45,8 @@ const HEADQUARTERS = 1;
 const PRESSING: Fixed = fx.div(fx.fromInt(9), fx.fromInt(10));
 /** Between the drive threshold and the critical mark, where hunger leaves a fight alone. */
 const HUNGRY: Fixed = fx.div(fx.fromInt(85), fx.fromInt(100));
+/** Past half a bar, where mead is drunk for its drain relief, and well under the drive threshold. */
+const HALF_SPENT: Fixed = fx.div(fx.fromInt(6), fx.fromInt(10));
 /** Well under the drive threshold: only an order makes this bar a reason to act. */
 const FED: Fixed = fx.div(ONE, fx.fromInt(4));
 
@@ -127,11 +130,11 @@ describe('an engaged unit answers a need in place, never by walking', () => {
     expect(sim.world.has(chaser, MoveGoal)).toBe(true);
   });
 
-  it('a hungry attacker drinks mid-fight and goes on swinging, over real ticks', () => {
+  it('an attacker half through its food bar drinks mead mid-fight and goes on swinging, over real ticks', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(12, 1) });
     const attacker = fighterAt(sim, 0, 0, VIKING, WOODCUTTER, { owner: P0, hitpoints: 1_000_000 });
     carryMead(sim, attacker);
-    setNeeds(sim, attacker, { hunger: PRESSING });
+    setNeeds(sim, attacker, { hunger: HALF_SPENT });
     const enemy = fighterAt(sim, 6, 0, FRANK, WOODCUTTER, { owner: P1, hitpoints: 1_000_000 });
     larderAt(sim, 0, 0);
 
@@ -145,7 +148,7 @@ describe('an engaged unit answers a need in place, never by walking', () => {
     }
 
     expect(sim.world.get(attacker, Equipment).misc[0]?.degreeOfUse).toBeGreaterThan(fx.fromInt(0));
-    expect(needsOf(sim, attacker).hunger).toBeLessThan(PRESSING); // and the bar actually fell
+    expect(sim.world.get(attacker, SettlerNeeds).reliefUntil).toBeGreaterThan(0); // and its relief runs
     expect(sim.world.has(attacker, AttackOrder)).toBe(true); // the order survived the sip
     expect(lowestEnemy).toBeLessThan(1_000_000); // it closed and struck
   });
@@ -171,13 +174,13 @@ describe('an engaged unit answers a need in place, never by walking', () => {
   });
 
   it('a fighter trading blows drinks its mead between them', () => {
-    const { sim, fighter } = meleeBesideEnemy(NEED_DRIVE_THRESHOLD);
+    const { sim, fighter } = meleeBesideEnemy(HALF_SPENT);
     carryMead(sim, fighter);
 
     for (let i = 0; i < MELEE_TICKS; i++) sim.step();
 
     expect(sim.world.get(fighter, Equipment).misc[0]?.degreeOfUse).toBeGreaterThan(fx.fromInt(0));
-    expect(needsOf(sim, fighter).hunger).toBeLessThan(NEED_DRIVE_THRESHOLD);
+    expect(sim.world.get(fighter, SettlerNeeds).reliefUntil).toBeGreaterThan(0);
   });
 
   it('hunger turning critical in a melee takes a fighter out of it to eat, and one forbidden to regenerate stays', () => {

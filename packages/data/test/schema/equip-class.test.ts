@@ -27,9 +27,22 @@ describe('EquipClass', () => {
     expect(() => EquipClass.parse({ category: 'misc', restorePct: { healthMax: 50 } })).toThrow(/wear down/);
   });
 
-  it('lets only a hunger or fatigue draught stop its bearer to drink', () => {
-    const bottle = { category: 'misc', wears: true, uses: 2, stopsToDrink: true } as const;
-    expect(EquipClass.parse({ ...bottle, restorePct: { hunger: 50, fatigue: 50 } }).stopsToDrink).toBe(true);
-    expect(() => EquipClass.parse({ ...bottle, restorePct: { healthMax: 30 } })).toThrow(/stops its bearer/);
+  it('stops a bearer to drink exactly for a draught that slows hunger and fatigue, which does not heal', () => {
+    const bottle = { category: 'misc', wears: true, uses: 2 } as const;
+    const needDrainRelief = { pct: 50, ticks: 2160 };
+    const mead = EquipClass.parse({ ...bottle, stopsToDrink: true, needDrainRelief });
+    expect(mead.needDrainRelief).toEqual(needDrainRelief);
+    const restoring = { ...bottle, stopsToDrink: true, needDrainRelief, restorePct: { hunger: 20 } };
+    expect(EquipClass.parse(restoring).restorePct).toEqual({ hunger: 20 });
+    expect(() => EquipClass.parse({ ...bottle, needDrainRelief })).toThrow(/stops its bearer/);
+    expect(() => EquipClass.parse({ ...bottle, stopsToDrink: true, restorePct: { hunger: 50 } })).toThrow(
+      /stops its bearer/,
+    );
+    expect(() =>
+      EquipClass.parse({ ...bottle, stopsToDrink: true, needDrainRelief, restorePct: { healthMax: 30 } }),
+    ).toThrow(/does not heal/);
+    expect(() =>
+      EquipClass.parse({ ...bottle, stopsToDrink: true, needDrainRelief: { pct: 0, ticks: 10 } }),
+    ).toThrow();
   });
 });

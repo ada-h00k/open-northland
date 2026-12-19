@@ -529,7 +529,7 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'draughts',
       name: 'Potions and Amulets',
-      lead: "A settler drinks potions on the spot without stopping what he's doing. For Mead he stops on his way, as he would to eat. Amulets never wear out.",
+      lead: "A settler drinks potions on the spot without stopping what he's doing. For Mead he stops on his way, as he would to eat. Mead restores nothing: it slows the drop of Energy and Stamina, so he still has to eat and sleep. Amulets never wear out.",
       blocks: [
         {
           h: 'Potions',
@@ -541,8 +541,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:mead|Mead]]',
                 '{{draught.meadUses}}',
-                '+{{draught.meadPct}}% Energy and +{{draught.meadPct}}% Stamina',
-                'Energy or Stamina drops to {{need.drivePct}}%',
+                'Energy and Stamina drop {{draught.meadReliefPct}}% slower for {{draught.meadReliefTime}}',
+                'Energy or Stamina drops to {{draught.meadDrinkPct}}% and no earlier sip still works',
               ],
               [
                 '[[good:potion_food_small|Small]] / [[good:potion_food_big|Large Nourishing Potion]]',

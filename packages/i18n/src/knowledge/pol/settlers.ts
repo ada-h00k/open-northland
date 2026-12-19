@@ -533,7 +533,7 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'draughts',
       name: 'Napoje i amulety',
-      lead: 'Mikstury osadnik pije w miejscu i nie przerywa tego, co robi. Na miód pitny zatrzymuje się w drodze, jak do jedzenia. Amulet się nie zużywa.',
+      lead: 'Mikstury osadnik pije w miejscu i nie przerywa tego, co robi. Na miód pitny zatrzymuje się w drodze, jak do jedzenia. Miód pitny niczego nie odnawia: spowalnia spadek Energii i Wytrzymałości, więc osadnik nadal musi jeść i spać. Amulet się nie zużywa.',
       blocks: [
         {
           h: 'Napoje',
@@ -545,8 +545,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:mead|Miód Pitny]]',
                 '{{draught.meadUses}}',
-                '+{{draught.meadPct}}% Energii i +{{draught.meadPct}}% Wytrzymałości',
-                'Energia lub Wytrzymałość spadnie do {{need.drivePct}}%',
+                'Energia i Wytrzymałość spadają o {{draught.meadReliefPct}}% wolniej przez {{draught.meadReliefTime}}',
+                'Energia lub Wytrzymałość spadnie do {{draught.meadDrinkPct}}%, a poprzedni łyk już nie działa',
               ],
               [
                 '[[good:potion_food_small|Mała]] / [[good:potion_food_big|Duża Odżywcza Mikstura]]',

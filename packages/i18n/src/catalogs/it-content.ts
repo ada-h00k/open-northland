@@ -616,7 +616,7 @@ export const itContent = {
     'vehicle-ship-crew-meal': {
       title: "Pasto dell'equipaggio",
       summary:
-        "Un equipaggio di soldati affamati a bordo di una nave ormeggiata con la stiva vuota. Ognuno beve l'idromele che porta con sé; chi ha ancora fame scende a terra, mangia al magazzino e risale a bordo.",
+        "Un equipaggio di soldati affamati a bordo di una nave ormeggiata con la stiva vuota. Chi porta con sé dell'idromele ne beve un sorso, che non sfama nessuno; tutto l'equipaggio scende a terra, mangia al magazzino e risale a bordo.",
     },
     'vehicle-ship-repair': {
       title: 'Riparazione della nave',
@@ -878,7 +878,7 @@ export const itContent = {
     'mead-drink': {
       title: 'Bere idromele',
       summary:
-        "Quattro coloni camminano verso est e dopo pochi passi hanno fame. Un civile, un soldato e un soldato a cui è vietata la rigenerazione si fermano lungo la strada, bevono l'idromele come quando mangiano e ripartono. Un secondo soldato con la rigenerazione vietata passa accanto a un soldato nemico, lascia chiuso l'idromele e prosegue affamato.",
+        "Quattro coloni camminano verso est e dopo pochi passi sono a metà dell'energia. Un civile, un soldato e un soldato a cui è vietata la rigenerazione si fermano lungo la strada, bevono l'idromele come quando mangiano e ripartono, con energia e resistenza che calano più lentamente. Un secondo soldato con la rigenerazione vietata passa accanto a un soldato nemico, lascia chiuso l'idromele e prosegue.",
     },
     'scout-claim': {
       title: 'Un esploratore reclama un animale',

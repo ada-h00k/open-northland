@@ -612,7 +612,7 @@ export const enContent = {
     'vehicle-ship-crew-meal': {
       title: 'Ship crew meal',
       summary:
-        'A starving crew of soldiers aboard a moored ship with an empty hold. Each drinks the mead it carries; those still hungry step ashore, eat at the warehouse and board again.',
+        'A starving crew of soldiers aboard a moored ship with an empty hold. Those who carry mead take a sip, which feeds nobody; the whole crew steps ashore, eats at the warehouse and boards again.',
     },
     'vehicle-ship-repair': {
       title: 'Ship repair',
@@ -870,7 +870,7 @@ export const enContent = {
     'mead-drink': {
       title: 'Drinking mead',
       summary:
-        'Four settlers walk east and turn hungry a few steps out. A civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink their mead with the eating animation and walk on. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead corked and marches on hungry.',
+        'Four settlers walk east and are half through their Energy a few steps out. A civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink their mead with the eating animation and walk on, their Energy and Stamina dropping slower. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead corked and marches on.',
     },
     'scout-claim': {
       title: 'A scout claims an animal',

@@ -42,6 +42,15 @@ export const EquipRestorePct = z.strictObject({
 });
 export type EquipRestorePct = z.infer<typeof EquipRestorePct>;
 
+/** What one use of a drinkable equipment good starts: for `ticks` the bearer's hunger and fatigue fall
+ *  `pct` percent slower, to the drain of time and to the events of the clips it plays. A use while it
+ *  runs starts it afresh. Our rule. */
+export const EquipNeedDrainRelief = z.strictObject({
+  pct: z.number().int().min(1).max(100),
+  ticks: z.number().int().positive(),
+});
+export type EquipNeedDrainRelief = z.infer<typeof EquipNeedDrainRelief>;
+
 /** A carried item's chance to multiply a landed blow's damage. Such a blow can also break the swing its
  *  victim has in flight and stun the victim. */
 export const EquipCriticalHit = z.strictObject({
@@ -78,10 +87,13 @@ export const EquipClass = z
      *  10000 is the original's shoe condition), one work event (tools: a production cycle, a gathering
      *  stroke, a cast, a build swing or a watering), or one sip (consumables). */
     uses: z.number().int().positive().optional(),
-    /** What one use restores: a sip of mead or a potion, or an amulet's top-up of its need. */
+    /** What one use restores: a sip of a potion, or an amulet's top-up of its need. */
     restorePct: EquipRestorePct.optional(),
+    /** What one use starts: a spell of slower hunger and fatigue (mead). */
+    needDrainRelief: EquipNeedDrainRelief.optional(),
     /** The bearer stops and plays the eat clip for each sip (mead), where every other draught acts on the
-     *  spot. Owner's rule, departing from the original's clipless sip. */
+     *  spot; whatever the good restores lands with that sip. Owner's rule, departing from the original's
+     *  clipless sip. */
     stopsToDrink: z.boolean().optional(),
     /** Percent of its damage a landed blow of the bearer deals (the strength amulet). */
     damageDealtPct: z.number().int().positive().optional(),
@@ -114,14 +126,15 @@ export const EquipClass = z
   .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {
     message: 'a healing equip good must wear down',
   })
-  // A healing sip lands with the blow it answers, so only a hunger or fatigue draught can wait for a clip.
-  .refine(
-    (e) =>
-      e.stopsToDrink !== true ||
-      (e.restorePct?.healthMax === undefined &&
-        (e.restorePct?.hunger !== undefined || e.restorePct?.fatigue !== undefined)),
-    { message: 'only a hunger or fatigue draught stops its bearer to drink' },
-  );
+  // The sim stops a bearer to drink for a drain relief alone: a healing sip lands with the blow it answers
+  // and a restore at the drive level acts on the spot, so neither kind waits for a clip, and a relief
+  // drunk on the spot would never start.
+  .refine((e) => (e.stopsToDrink === true) === (e.needDrainRelief !== undefined), {
+    message: 'a draught stops its bearer to drink exactly when it slows hunger and fatigue',
+  })
+  .refine((e) => e.needDrainRelief === undefined || e.restorePct?.healthMax === undefined, {
+    message: 'a draught that slows hunger and fatigue does not heal',
+  });
 export type EquipClass = z.infer<typeof EquipClass>;
 
 /** A weapon's chance to block an arrow that comes at its bearer (`arrowblockchance`), and the logic sound

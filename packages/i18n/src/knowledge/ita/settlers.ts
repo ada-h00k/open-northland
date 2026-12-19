@@ -550,7 +550,7 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'draughts',
       name: 'Pozioni e amuleti',
-      lead: "Le pozioni il colono le beve sul posto senza interrompere ciò che sta facendo. Per l'idromele si ferma lungo la strada, come per mangiare. Gli amuleti non si consumano mai.",
+      lead: "Le pozioni il colono le beve sul posto senza interrompere ciò che sta facendo. Per l'idromele si ferma lungo la strada, come per mangiare. L'idromele non ripristina nulla: rallenta il calo di energia e resistenza, quindi il colono deve comunque mangiare e dormire. Gli amuleti non si consumano mai.",
       blocks: [
         {
           h: 'Pozioni',
@@ -562,8 +562,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:mead|Idromele]]',
                 '{{draught.meadUses}}',
-                '+{{draught.meadPct}}% di energia e +{{draught.meadPct}}% di resistenza',
-                'energia o resistenza scendono al {{need.drivePct}}%',
+                'energia e resistenza calano il {{draught.meadReliefPct}}% più lentamente per {{draught.meadReliefTime}}',
+                'energia o resistenza scendono al {{draught.meadDrinkPct}}% e nessun sorso precedente fa ancora effetto',
               ],
               [
                 '[[good:potion_food_small|Pozione nutriente piccola]] / [[good:potion_food_big|grande]]',

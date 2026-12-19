@@ -12,9 +12,9 @@ import { groundWithWater } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * A starving crew aboard a moored ship with an empty hold (docs/formats/VEHICLES.md "Crew"): every
- * soldier drinks the mead it carries, the ones still hungry step ashore, eat at the warehouse and board
- * again. The browser view is the check that the soldiers walk to the warehouse and back on their own.
+ * A starving crew aboard a moored ship with an empty hold (docs/formats/VEHICLES.md "Crew"): a soldier
+ * who carries mead takes a sip, which feeds nobody, and the whole crew steps ashore, eats at the warehouse
+ * and boards again. The browser view is the check that the soldiers walk to the warehouse and back on their own.
  */
 
 const MAP_W = 24;

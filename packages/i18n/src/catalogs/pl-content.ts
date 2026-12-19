@@ -611,7 +611,7 @@ export const plContent = {
     'vehicle-ship-crew-meal': {
       title: 'Posiłek załogi statku',
       summary:
-        'Głodująca załoga żołnierzy na zacumowanym statku z pustą ładownią. Każdy wypija miód pitny, który ma przy sobie; wciąż głodni schodzą na brzeg, jedzą w magazynie i wracają na pokład.',
+        'Głodująca załoga żołnierzy na zacumowanym statku z pustą ładownią. Ci, którzy mają miód pitny, biorą łyk, ale on nikogo nie nakarmi; cała załoga schodzi na brzeg, je w magazynie i wraca na pokład.',
     },
     'vehicle-ship-repair': {
       title: 'Naprawa statku',
@@ -868,7 +868,7 @@ export const plContent = {
     'mead-drink': {
       title: 'Picie miodu pitnego',
       summary:
-        'Czterech osadników idzie na wschód i po kilku krokach robi się głodnych. Cywil, żołnierz i żołnierz z zakazaną regeneracją zatrzymują się na drodze, piją miód pitny z animacją jedzenia i idą dalej. Drugi żołnierz z zakazaną regeneracją mija wrogiego żołnierza, nie otwiera miodu i maszeruje dalej głodny.',
+        'Czterech osadników idzie na wschód i po kilku krokach ma już tylko połowę Energii. Cywil, żołnierz i żołnierz z zakazaną regeneracją zatrzymują się na drodze, piją miód pitny z animacją jedzenia i idą dalej, a ich Energia i Wytrzymałość spadają wolniej. Drugi żołnierz z zakazaną regeneracją mija wrogiego żołnierza, nie otwiera miodu i maszeruje dalej.',
     },
     'scout-claim': {
       title: 'Zwiadowca zajmuje zwierzę',

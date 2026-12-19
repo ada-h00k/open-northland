@@ -8,6 +8,7 @@ import type {
 } from '@open-northland/world-view/knowledge/model';
 import { SECONDS_PER_TICK } from './base.js';
 import { clipSeconds, isRanged, perSecond } from './combat.js';
+import { durationText } from './facts/reader.js';
 
 const PERCENT = 100;
 const WHOLE_DIGITS = 0;
@@ -133,14 +134,14 @@ export function requirementText(requirement: KnowledgeRequirement): string {
   });
 }
 
-/** What a good does for its bearer, one clause each; `stepSeconds` is what the ticks a good saves come to. */
-export function equipEffects(equip: EquipClass, stepSeconds: (ticks: number) => number): readonly string[] {
+/** What a good does for its bearer, one clause each; `secondsOf` is what a good's ticks come to. */
+export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => number): readonly string[] {
   const text = copy().equip;
   const pct = (template: string, value: number | undefined): readonly string[] =>
     value === undefined ? [] : [formatMessage(template, { pct: value })];
   const factor = (template: string, value: number | undefined): readonly string[] =>
     value === undefined ? [] : [formatMessage(template, { factor: factorText(value).slice(1) })];
-  const { restorePct, productionBonusPct, criticalHit, walkStepTicksSaved } = equip;
+  const { restorePct, needDrainRelief, productionBonusPct, criticalHit, walkStepTicksSaved } = equip;
   return [
     ...factor(text.work, equip.workFactorPct),
     ...(productionBonusPct === undefined
@@ -149,6 +150,14 @@ export function equipEffects(equip: EquipClass, stepSeconds: (ticks: number) => 
     ...pct(text.energy, restorePct?.hunger),
     ...pct(text.stamina, restorePct?.fatigue),
     ...pct(text.health, restorePct?.healthMax),
+    ...(needDrainRelief === undefined
+      ? []
+      : [
+          formatMessage(text.drainRelief, {
+            pct: needDrainRelief.pct,
+            time: durationText(secondsOf(needDrainRelief.ticks)),
+          }),
+        ]),
     ...factor(text.dealt, equip.damageDealtPct),
     ...factor(text.taken, equip.damageTakenPct),
     ...(criticalHit === undefined
@@ -161,7 +170,7 @@ export function equipEffects(equip: EquipClass, stepSeconds: (ticks: number) => 
         ]),
     ...(walkStepTicksSaved === undefined
       ? []
-      : [formatMessage(text.step, { time: preciseSecondsText(stepSeconds(walkStepTicksSaved)) })]),
+      : [formatMessage(text.step, { time: preciseSecondsText(secondsOf(walkStepTicksSaved)) })]),
   ];
 }
 

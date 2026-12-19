@@ -20,14 +20,12 @@ import type { SystemContext } from '../../context.js';
 import { wearLodging } from '../../family/lodging.js';
 import {
   carriesNeeds,
-  DRINK_IN_PLACE_LEVEL,
   drinkPressingDraughts,
   mutNeeds,
   NEED_CRITICAL_THRESHOLD,
   NEED_DRIVE_THRESHOLD,
   NEED_SATED_THRESHOLD,
   needLevel,
-  stoppingDraughtFor,
   stopToDrink,
 } from '../../lifecycle/needs/index.js';
 import { noteMealUnserved } from '../../orders/meal-break.js';
@@ -135,18 +133,6 @@ function needsAfterDraughts(world: World, ctx: SystemContext, e: Entity): Settle
   return world.get(e, SettlerNeeds);
 }
 
-/** Whether `need` waits for the draught the settler stops to drink on its way rather than send it off to
- *  food or a bed. */
-function waitsForDraught(
-  world: World,
-  ctx: SystemContext,
-  front: BattleFront,
-  e: Entity,
-  need: 'hunger' | 'fatigue',
-): boolean {
-  return stoppingDraughtFor(world, ctx, front, e, need) !== null;
-}
-
 /**
  * The in-place half of the needs ladder, for a settler that must hold its ground: {@link planNeeds}'s rung
  * order with every tail that walks or lies down removed, a tower's bed included, so fatigue no draught
@@ -172,7 +158,7 @@ export function answerNeedInPlace(
     world.remove(e, NeedOrder);
   const ordered = orderedNeed(world, e);
   const needs = needsAfterDraughts(world, ctx, e);
-  if (stopToDrink(world, ctx, front, e, NEED_DRIVE_THRESHOLD)) return true;
+  if (stopToDrink(world, ctx, front, e, 'due')) return true;
   const fatigue = needLevel(needs, 'fatigue', ctx.tick);
   if (pressing(needLevel(needs, 'hunger', ctx.tick), ordered, 'hunger')) {
     const seek = maySeek(world, e, ordered, 'hunger');
@@ -239,16 +225,16 @@ export function planNeeds(
     world.remove(e, NeedOrder);
   const ordered = orderedNeed(world, e);
   const needs = needsAfterDraughts(world, ctx, e);
-  if (stopToDrink(world, ctx, front, e, DRINK_IN_PLACE_LEVEL)) return true;
+  if (stopToDrink(world, ctx, front, e, 'late')) return true;
   const hunger = needLevel(needs, 'hunger', ctx.tick);
   const fatigue = needLevel(needs, 'fatigue', ctx.tick);
-  if (pressing(hunger, ordered, 'hunger') && !waitsForDraught(world, ctx, front, e, 'hunger')) {
+  if (pressing(hunger, ordered, 'hunger')) {
     const search = { terrain, settler, here, load, targets, supply, limit, onAlert };
     if (seekMeal(world, ctx, e, search, hunger, ordered)) return true;
     noteMealUnserved(world, ctx, e);
   }
 
-  if (pressing(fatigue, ordered, 'fatigue') && !waitsForDraught(world, ctx, front, e, 'fatigue')) {
+  if (pressing(fatigue, ordered, 'fatigue')) {
     if (maySeek(world, e, ordered, 'fatigue') && !onAlert()) {
       if (sleepAtPost(world, ctx, e, settler)) return true;
       if (sleepAtHome(world, ctx, terrain, e, settler, here, limit)) return true;

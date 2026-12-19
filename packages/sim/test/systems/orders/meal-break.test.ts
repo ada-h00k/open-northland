@@ -149,7 +149,8 @@ describe('meal break', () => {
   it('stops on the way to drink its mead, then walks its order and the one queued behind it', () => {
     const sim = freshSim();
     const larder = larderAt(sim, 20, 6);
-    const e = ownedSettler(sim, 2, 2, WOODCUTTER, { hunger: NEARLY_CRITICAL });
+    // Past half a bar, where mead is drunk for its drain relief, and far from hungry.
+    const e = ownedSettler(sim, 2, 2, WOODCUTTER, { hunger: fx.div(fx.fromInt(6), fx.fromInt(10)) });
     const misc = [{ goodType: MEAD, degreeOfUse: fx.fromInt(0) }, null, null, null];
     sim.world.add(e, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
     sim.enqueueSetup(walk(e, 60, 2));

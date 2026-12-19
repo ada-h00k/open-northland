@@ -92,9 +92,14 @@ const TOOL_USES = 100;
  *  times". Mead is a small bottle. */
 const SMALL_BOTTLE_USES = 2;
 const BIG_BOTTLE_USES = 5;
-/** One sip's restore in percent of a need bar or of max hitpoints. The original's values: mead half of
- *  each bar, a food or stamina potion a whole bar. */
-const MEAD_RESTORE = { hunger: 50, fatigue: 50 } as const;
+/** The sim's tick rate, in ticks per minute of game time. */
+const TICKS_PER_MINUTE = 60 * 12;
+const MEAD_RELIEF_MINUTES = 3;
+/** What a sip of mead starts: three minutes of hunger and fatigue falling at half their pace. Our balance,
+ *  departing from the original's half of each bar restored. */
+const MEAD_DRAIN_RELIEF = { pct: 50, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
+/** One sip's restore in percent of a need bar or of max hitpoints. The original's value for a food or
+ *  stamina potion: a whole bar. */
 const NEED_POTION_RESTORE_PCT = 100;
 /** Our balance, departing from the original's 40 (2000 of a settler's 5000 hitpoints). */
 const HEALING_POTION_RESTORE_PCT = 30;
@@ -207,7 +212,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: true,
     uses: SMALL_BOTTLE_USES,
-    restorePct: MEAD_RESTORE,
+    needDrainRelief: MEAD_DRAIN_RELIEF,
     stopsToDrink: true,
   },
   {

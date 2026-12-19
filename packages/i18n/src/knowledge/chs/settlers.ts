@@ -480,7 +480,7 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'draughts',
       name: '饮品与护符',
-      lead: '药水居民原地饮用，手上的事不停。喝蜂蜜酒时会像吃饭一样在路上停下来。护符不会耗损。',
+      lead: '药水居民原地饮用，手上的事不停。喝蜂蜜酒时会像吃饭一样在路上停下来。蜂蜜酒不恢复任何数值，只减缓体力和耐力的下降，所以居民仍然要吃饭和睡觉。护符不会耗损。',
       blocks: [
         {
           h: '饮品',
@@ -492,8 +492,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:mead|蜂蜜酒]]',
                 '{{draught.meadUses}}',
-                '体力+{{draught.meadPct}}%，耐力+{{draught.meadPct}}%',
-                '体力或耐力降到{{need.drivePct}}%',
+                '{{draught.meadReliefTime}}内体力和耐力下降速度减慢{{draught.meadReliefPct}}%',
+                '体力或耐力降到{{draught.meadDrinkPct}}%，且上一口的效果已过',
               ],
               [
                 '[[good:potion_food_small|小型]] / [[good:potion_food_big|大型营养药水]]',

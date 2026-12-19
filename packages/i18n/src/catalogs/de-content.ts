@@ -614,7 +614,7 @@ export const deContent = {
     'vehicle-ship-crew-meal': {
       title: 'Mahlzeit der Schiffsbesatzung',
       summary:
-        'Eine hungernde Besatzung aus Soldaten an Bord eines vertäuten Schiffs mit leerem Laderaum. Jeder trinkt den Met, den er bei sich trägt; wer noch hungrig ist, geht an Land, isst im Lagerhaus und geht wieder an Bord.',
+        'Eine hungernde Besatzung aus Soldaten an Bord eines vertäuten Schiffs mit leerem Laderaum. Wer Met bei sich trägt, nimmt einen Schluck, satt macht er niemanden; die ganze Besatzung geht an Land, isst im Lagerhaus und geht wieder an Bord.',
     },
     'vehicle-ship-repair': {
       title: 'Schiffsreparatur',
@@ -875,7 +875,7 @@ export const deContent = {
     'mead-drink': {
       title: 'Met trinken',
       summary:
-        'Vier Siedler gehen nach Osten und werden nach ein paar Schritten hungrig. Ein Zivilist, ein Soldat und ein Soldat, dem Regeneration verboten ist, halten auf dem Weg an, trinken ihren Met wie beim Essen und gehen weiter. Ein zweiter Soldat mit verbotener Regeneration geht an einem feindlichen Soldaten vorbei, lässt seinen Met zu und marschiert hungrig weiter.',
+        'Vier Siedler gehen nach Osten und haben nach ein paar Schritten nur noch die halbe Energie. Ein Zivilist, ein Soldat und ein Soldat, dem Regeneration verboten ist, halten auf dem Weg an, trinken ihren Met wie beim Essen und gehen weiter, Energie und Kondition sinken nun langsamer. Ein zweiter Soldat mit verbotener Regeneration geht an einem feindlichen Soldaten vorbei, lässt seinen Met zu und marschiert weiter.',
     },
     'scout-claim': {
       title: 'Ein Kundschafter fängt ein Tier',

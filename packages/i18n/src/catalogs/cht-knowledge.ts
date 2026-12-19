@@ -178,6 +178,7 @@ export const chtKnowledge = {
       stamina: '耐力+{pct}%',
       company: '社交+{pct}%',
       health: '生命值+{pct}%',
+      drainRelief: '{time}內體力和耐力下降速度減慢{pct}%',
       dealt: '傷害×{factor}',
       taken: '受到傷害×{factor}',
       critical: '{chance}%機率造成×{factor}傷害',

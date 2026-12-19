@@ -23,6 +23,7 @@ import {
   mutNeeds,
   NEED_DRIVE_THRESHOLD,
   needLevel,
+  stoppingDrinkMayBeDue,
 } from '../lifecycle/needs/index.js';
 import { MEAL_BREAK_RETRY_TICKS, mayLeaveForMeal, startMealBreak } from '../orders/meal-break.js';
 import { atomicClipName, atomicDuration, atomicEventChannelDelta } from '../readviews/animations.js';
@@ -81,8 +82,9 @@ export const shipboardNeedsSystem: System = (world, ctx) => {
   }
 };
 
-/** Whether `e` passes the need and the pacing of a meal, a sleep or a chat this tick: what each of them
- *  asks before anything else, so a ship with no such rider aboard serves nobody and changes nothing. */
+/** Whether `e` passes the need and the pacing of a meal, a sleep, a chat or a sip for drain relief this
+ *  tick: what each of them asks before anything else, so a ship with no such rider aboard serves nobody
+ *  and changes nothing. */
 function mayBeServed(world: World, ctx: SystemContext, e: Entity): boolean {
   if (!carriesNeeds(world, ctx.content, e)) return false;
   const settler = settlerIdentity(world, ctx.content, e);
@@ -93,7 +95,8 @@ function mayBeServed(world: World, ctx: SystemContext, e: Entity): boolean {
     (needLevel(needs, 'fatigue', ctx.tick) >= NEED_DRIVE_THRESHOLD &&
       due(ctx, e, atomicDuration(ctx.content, settler, SLEEP_ATOMIC_ID))) ||
     (needLevel(needs, 'enjoyment', ctx.tick) >= NEED_DRIVE_THRESHOLD &&
-      due(ctx, e, atomicDuration(ctx.content, settler, TALK_ATOMIC_ID)))
+      due(ctx, e, atomicDuration(ctx.content, settler, TALK_ATOMIC_ID))) ||
+    (due(ctx, e, atomicDuration(ctx.content, settler, EAT_ATOMIC_ID)) && stoppingDrinkMayBeDue(world, ctx, e))
   );
 }
 

@@ -174,6 +174,8 @@ export { ADULT_AGE_TICKS, ageTicksAt, CHILD_AGE_TICKS, TICKS_PER_AGE_YEAR } from
 // The need levels the HUD marks its bars and bubbles against, so presentation cannot drift from the
 // level the drives fire at, the near-death line its warning reads, and the derivation of a stored bar.
 export {
+  DRAIN_RELIEF_DRINK_UNITS,
+  drainReliefPctAt,
   isNearDeath,
   mutNeeds,
   NEED_CRITICAL_THRESHOLD,

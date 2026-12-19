@@ -11,7 +11,7 @@ import {
 import type { Entity, World } from '../../ecs/world.js';
 import type { TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
-import { drinkPressingDraughts, NEED_DRIVE_THRESHOLD, stopToDrink } from '../lifecycle/needs/index.js';
+import { drinkPressingDraughts, stopToDrink } from '../lifecycle/needs/index.js';
 import { clearNavState, isTravelling, onNodeCentre } from '../movement/nav-state.js';
 import { breaksForMeal, startMealBreak, suspendWalkForMeal } from '../orders/meal-break.js';
 import type { BattleFront } from './battle-alert.js';
@@ -39,7 +39,7 @@ export function hungerKeepsFromFight(
     if (isTravelling(world, e) && !onNodeCentre(world, e)) return false;
     drinkPressingDraughts(world, ctx, e);
     // Mead is drunk on the eat clip where the unit stands, the fight waiting out the clip.
-    if (stopToDrink(world, ctx, front, e, NEED_DRIVE_THRESHOLD)) {
+    if (stopToDrink(world, ctx, front, e, 'due')) {
       clearNavState(world, e);
       return true;
     }

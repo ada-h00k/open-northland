@@ -36,7 +36,6 @@ import {
   NEED_CRITICAL_THRESHOLD,
   NEED_DRIVE_THRESHOLD,
   needLevel,
-  stoppingDraughtFor,
 } from '../lifecycle/needs/index.js';
 import { clearNavState } from '../movement/nav-state.js';
 import { isFighterJob } from '../readviews/index.js';
@@ -75,8 +74,8 @@ export function fetchesHungerDraught(world: World, ctx: SystemContext, e: Entity
 /**
  * Whether hunger at the drive level, or a meal the player ordered, comes before the work `e` does now; on
  * an equip errand of the player's only hunger at the critical level does. False wherever the planner does
- * not take the settler to a meal, so the work goes on meanwhile: it talks first when ordered to, waits to
- * drink the mead it carries, fetches a draught for its hunger, or a {@link MealBreakRetry} runs.
+ * not take the settler to a meal, so the work goes on meanwhile: it talks first when ordered to, fetches
+ * a draught for its hunger, or a {@link MealBreakRetry} runs.
  */
 export function leavesWorkForMeal(world: World, ctx: SystemContext, e: Entity): boolean {
   const ordered = world.tryGet(e, NeedOrder)?.need;
@@ -87,7 +86,7 @@ export function leavesWorkForMeal(world: World, ctx: SystemContext, e: Entity): 
   }
   const needs = world.tryGet(e, SettlerNeeds);
   if (needs === undefined || needLevel(needs, 'hunger', ctx.tick) < NEED_DRIVE_THRESHOLD) return false;
-  return mayLeaveForMeal(world, ctx, e) && stoppingDraughtFor(world, ctx, null, e, 'hunger') === null;
+  return mayLeaveForMeal(world, ctx, e);
 }
 
 /** Whether a {@link MealBreakRetry} still holds hunger off `e`; one that has run out is dropped. */

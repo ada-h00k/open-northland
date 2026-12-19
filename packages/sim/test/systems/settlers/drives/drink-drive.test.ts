@@ -14,6 +14,8 @@ import {
   Owner,
   PathFollow,
   Position,
+  Resting,
+  SettlerNeeds,
   Stockpile,
   WALK_DIRECTION,
   WalkFacing,
@@ -29,14 +31,18 @@ import {
   STARVATION_HITPOINTS_PER_TICK,
   WHOLE_CLIP,
 } from '../../../../src/systems/index.js';
-import { DRINK_IN_PLACE_LEVEL } from '../../../../src/systems/lifecycle/needs/index.js';
+import {
+  DRAIN_RELIEF_DRINK_LEVEL,
+  DRINK_IN_PLACE_LEVEL,
+} from '../../../../src/systems/lifecycle/needs/index.js';
+import { startDrainRelief } from '../../../../src/systems/lifecycle/needs/levels.js';
 import { settlerIdentity } from '../../../../src/systems/readviews/index.js';
 import { resolveAttackHit } from '../../../../src/systems/settlers/atomics/effects/combat/index.js';
 import { EAT_ATOMIC_ID } from '../../../../src/systems/settlers/atomics/start.js';
 import { answerNeedInPlace } from '../../../../src/systems/settlers/drives/needs.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
-import { nextTickCtxOf } from '../../../fixtures/context.js';
+import { fixtureTick, nextTickCtxOf } from '../../../fixtures/context.js';
 import { ctxOf, grassMap, justAbove, NEED_DRIVE_THRESHOLD, needsSettlerAt } from '../../../fixtures/needs.js';
 import { needsOf, setNeeds } from '../../../fixtures/settler.js';
 import { fighterAt, P0, P1, WOODCUTTER } from '../../conflict/engagement/support.js';
@@ -49,8 +55,9 @@ const ATTACK_SWING = { atomicId: 81, elapsed: 4, duration: 4 } as const;
  * Carried potions are drunk on the spot with no clip: a pressing hunger or fatigue bar takes a sip before
  * anything else, and a blow or starvation bite that would leave a bearer under half its max hitpoints
  * is softened by healing sips first, even a lethal one. Mead `stopsToDrink`: it is drunk on the eat clip,
- * on a stop of the way. Fixture draughts (2 sips each, the original's restores): mead 13 (half of both
- * bars), potion_food_small 14 (a whole hunger bar), potion_stamina_small 15 (a whole fatigue bar),
+ * on a stop of the way, once a bar is half spent, and restores nothing: a sip starts a drain relief.
+ * Fixture draughts (2 sips each): mead 13 (hunger and fatigue fall at half pace for 2160 ticks),
+ * potion_food_small 14 (a whole hunger bar), potion_stamina_small 15 (a whole fatigue bar),
  * potion_heal_small 16 (40% of max hitpoints).
  */
 
@@ -65,6 +72,12 @@ const HEADQUARTERS = 1;
 const VIKING = 1;
 const PRESSING: Fixed = justAbove(NEED_DRIVE_THRESHOLD);
 const HALF: Fixed = fx.div(ONE, fx.fromInt(2));
+/** The fixture mead's drain relief, in ticks. */
+const MEAD_RELIEF_TICKS = 2160;
+/** A relief short enough to run out within a test. */
+const SHORT_RELIEF = { pct: 50, ticks: 5 } as const;
+/** Enough ticks for a walker to leave its start and reach the next node on its route. */
+const WALK_TICKS = 60;
 /** Enough ticks for a walker to cross the fixture's 12-cell row, with a drink on the way. */
 const ARRIVE_TICKS = 1200;
 
@@ -139,31 +152,55 @@ describe('drink drive - hunger and fatigue draughts', () => {
     expect(sim.world.get(settler, Equipment).misc[0]).toEqual({ goodType: POTION_FOOD, degreeOfUse: HALF });
   });
 
-  it('puts mead off for its next walk, then drinks it where it stands on the eat clip near critical', () => {
+  it('puts mead off for its next walk, then drinks it where it stands: nothing restored, a relief started', () => {
     const hungerAt = (level: Fixed) => {
       const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
-      const settler = needsSettlerAt(sim, 0, 0, { hunger: level, fatigue: HALF });
+      const settler = needsSettlerAt(sim, 0, 0, { hunger: level });
       carryDraughts(sim, settler, [fresh(MEAD)]);
-      foodStoreAt(sim, 5, 0, 5); // the mead it carries keeps it from walking off to eat
       plannerSystem(sim.world, ctxOf(sim));
       return { sim, settler };
     };
-    const early = hungerAt(PRESSING);
+    const early = hungerAt(DRAIN_RELIEF_DRINK_LEVEL);
     expect(drinkingSlot(early.sim, early.settler)).toBeNull();
-    expect(early.sim.world.has(early.settler, MoveGoal)).toBe(false);
 
     const { sim, settler } = hungerAt(DRINK_IN_PLACE_LEVEL);
     expect(drinkingSlot(sim, settler)).toBe(0);
     expect(sim.world.get(settler, Equipment).misc[0]).toEqual(fresh(MEAD));
     finishClip(sim, settler);
-    // Half of both bars, and nothing from the eat clip's own food event.
-    const s = needsOf(sim, settler);
-    expect(s.hunger).toBe(fx.sub(DRINK_IN_PLACE_LEVEL, HALF));
-    expect(s.fatigue).toBe(fx.fromInt(0));
+    // Neither the sip nor the eat clip's own food event feeds it.
+    expect(needsOf(sim, settler).hunger).toBe(DRINK_IN_PLACE_LEVEL);
+    expect(sim.world.get(settler, SettlerNeeds).reliefUntil).toBe(fixtureTick(sim) + MEAD_RELIEF_TICKS);
     expect(sim.world.get(settler, Equipment).misc[0]).toEqual({ goodType: MEAD, degreeOfUse: HALF });
   });
 
-  it('a walker stops on the way to drink its mead, clear of both ends; a loaded one only near critical', () => {
+  it('leaves the mead alone while a relief runs and drinks again once it has run out', () => {
+    /** Whether a settler past the level, `passes` drain passes into a short relief, drinks as it plans. */
+    const drinksAfter = (passes: number): boolean => {
+      const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(4, 1) });
+      const settler = needsSettlerAt(sim, 0, 0, { hunger: DRINK_IN_PLACE_LEVEL });
+      carryDraughts(sim, settler, [fresh(MEAD)]);
+      startDrainRelief(sim.world, settler, fixtureTick(sim), SHORT_RELIEF);
+      for (let i = 0; i < passes; i++) needsSystem(sim.world, nextTickCtxOf(sim));
+      plannerSystem(sim.world, ctxOf(sim));
+      return drinkingSlot(sim, settler) !== null;
+    };
+    expect(drinksAfter(SHORT_RELIEF.ticks)).toBe(false);
+    expect(drinksAfter(SHORT_RELIEF.ticks + 1)).toBe(true);
+  });
+
+  it('a hungry settler under a relief still walks to food: mead answers no hunger', () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+    const settler = needsSettlerAt(sim, 0, 0, { hunger: PRESSING });
+    carryDraughts(sim, settler, [fresh(MEAD)]);
+    startDrainRelief(sim.world, settler, fixtureTick(sim), { pct: 50, ticks: MEAD_RELIEF_TICKS });
+    foodStoreAt(sim, 5, 0, 5);
+
+    plannerSystem(sim.world, ctxOf(sim));
+    expect(drinkingSlot(sim, settler)).toBeNull();
+    expect(sim.world.has(settler, MoveGoal)).toBe(true);
+  });
+
+  it('a walker half through a bar stops on the way to drink its mead, clear of both ends; a loaded one later', () => {
     /** Walk from cell 0 toward cell 10 at `hunger`, and where it stopped to drink, or null. */
     const stopOf = (hunger: Fixed, loaded: boolean): Fixed | null => {
       const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(12, 1) });
@@ -180,11 +217,12 @@ describe('drink drive - hunger and fatigue draughts', () => {
       expect(sim.world.get(settler, Equipment).misc[0]).toEqual(fresh(MEAD));
       return null;
     };
-    const stop = stopOf(PRESSING, false);
+    const stop = stopOf(DRAIN_RELIEF_DRINK_LEVEL, false);
     // Two legs, a cell, clear of either end of the walk from cell 0 to cell 10.
     expect(stop).toBeGreaterThanOrEqual(fx.fromInt(1));
     expect(stop).toBeLessThanOrEqual(fx.fromInt(9));
-    expect(stopOf(PRESSING, true)).toBeNull();
+    expect(stopOf(fx.div(ONE, fx.fromInt(4)), false)).toBeNull();
+    expect(stopOf(DRAIN_RELIEF_DRINK_LEVEL, true)).toBeNull();
     expect(stopOf(DRINK_IN_PLACE_LEVEL, true)).not.toBeNull();
   });
 
@@ -213,7 +251,7 @@ describe('drink drive - hunger and fatigue draughts', () => {
       expect(needsOf(sim, settler).hunger).toBe(fx.sub(PRESSING, ONE)); // the potion, on the spot
       const drinks = !(prohibited && enemyNear);
       expect(started).toBe(drinks);
-      expect(drinkingSlot(sim, settler)).toBe(drinks ? 0 : null); // mead for the fatigue
+      expect(drinkingSlot(sim, settler)).toBe(drinks ? 0 : null); // mead, for its relief
     }
   });
 
@@ -234,7 +272,7 @@ describe('drink drive - hunger and fatigue draughts', () => {
 
     expect(drunkSlot([fresh(POTION_FOOD), opened(POTION_FOOD_BIG)])).toBe(1);
     expect(drunkSlot([fresh(POTION_FOOD_BIG), fresh(POTION_FOOD)])).toBe(1);
-    // Mead waits for a stop, so a potion answers on the spot whatever the row order.
+    // Mead restores nothing, so a potion answers on the spot whatever the row order.
     expect(drunkSlot([fresh(MEAD), fresh(POTION_FOOD)])).toBe(1);
     expect(drunkSlot([fresh(POTION_FOOD), fresh(MEAD)])).toBe(0);
   });

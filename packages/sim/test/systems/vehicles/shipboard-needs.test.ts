@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   Building,
+  Equipment,
   ensureEquipment,
   Female,
   Health,
@@ -14,7 +15,7 @@ import {
   VehicleStock,
   writeEquipSlot,
 } from '../../../src/components/index.js';
-import { ONE, ZERO } from '../../../src/core/fixed.js';
+import { fx, ONE, ZERO } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
 import { NEED_DRIVE_THRESHOLD } from '../../../src/systems/lifecycle/needs/index.js';
@@ -56,6 +57,8 @@ const ROW = 10;
 const ENEMY_TILE = { x: WATER_COLUMN - 3, y: ROW / 2 };
 /** Long enough for several rounds of the fixture's five-tick meal and twenty-tick chat. */
 const VOYAGE_TICKS = 60;
+/** Past half a bar, where mead is drunk for its drain relief, and far from hungry. */
+const HALF_SPENT = fx.div(fx.fromInt(6), fx.fromInt(10));
 
 function sim(): Simulation {
   const s = new Simulation({
@@ -137,7 +140,7 @@ describe('needs aboard a ship', () => {
     expect(foodAboard(s, ship)).toBeGreaterThan(0);
   });
 
-  it('has a hungry passenger drink the mead it carries, one forbidden to regenerate only with no enemy near', () => {
+  it('has a passenger half through a bar sip the mead it carries, one forbidden to regenerate only with no enemy near', () => {
     for (const { prohibited, enemyNear } of [
       { prohibited: false, enemyNear: true },
       { prohibited: true, enemyNear: false },
@@ -154,9 +157,10 @@ describe('needs aboard a ship', () => {
         fighterAt(s, ENEMY_TILE.x, ENEMY_TILE.y, FRANK, WOODCUTTER, { owner: P1 });
         s.step(); // the crew's seat sees the enemy from the next vision pass
       }
-      setBars(s, rider, { hunger: ONE });
+      setBars(s, rider, { hunger: HALF_SPENT });
       s.run(VOYAGE_TICKS);
-      expect(needsOf(s, rider).hunger < NEED_DRIVE_THRESHOLD).toBe(!(prohibited && enemyNear));
+      const sipped = (s.world.get(rider, Equipment).misc[0]?.degreeOfUse ?? ZERO) > ZERO;
+      expect(sipped).toBe(!(prohibited && enemyNear));
       expect(s.world.has(rider, Position)).toBe(false);
     }
   });

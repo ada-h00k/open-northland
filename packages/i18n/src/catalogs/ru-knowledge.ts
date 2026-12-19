@@ -179,6 +179,7 @@ export const ruKnowledge = {
       stamina: '+{pct}% Стамины',
       company: '+{pct}% Социальной Мотивации',
       health: '+{pct}% здоровья',
+      drainRelief: 'Энергия и Стамина убывают на {pct}% медленнее в течение {time}',
       dealt: 'Урон ×{factor}',
       taken: 'Получаемый урон ×{factor}',
       critical: 'Шанс {chance}% на удар ×{factor}',

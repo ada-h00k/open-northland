@@ -25,7 +25,7 @@ import { doorstepOf, standsAtPost } from '../../conflict/tower-post.js';
 import { jobCanHarvest } from '../../economy/work-flag.js';
 import { planWomanHoard } from '../../family/hoard.js';
 import { planChildWander } from '../../family/wander.js';
-import { DRINK_IN_PLACE_LEVEL, drinkPressingDraughts, stopToDrink } from '../../lifecycle/needs/index.js';
+import { drinkPressingDraughts, stopToDrink } from '../../lifecycle/needs/index.js';
 import {
   breaksForMeal,
   endMealBreak,
@@ -272,7 +272,7 @@ function planBreak(
     runsPlayerEquipErrand(world, e) && orderedNeed(world, e) === undefined && !world.has(e, Rider);
   if (errand) {
     drinkPressingDraughts(world, ctx, e);
-    if (stopToDrink(world, ctx, pass.front, e, DRINK_IN_PLACE_LEVEL)) return true;
+    if (stopToDrink(world, ctx, pass.front, e, 'late')) return true;
     if (!fetchesHungerDraught(world, ctx, e) && breaksForMeal(world, ctx, e)) startMealBreak(world, e);
   }
 

@@ -538,7 +538,7 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'draughts',
       name: 'Getränke und Amulette',
-      lead: 'Tränke trinkt ein Siedler an Ort und Stelle und unterbricht dabei nichts. Für Met hält er unterwegs an, wie zum Essen. Ein Amulett nutzt sich nicht ab.',
+      lead: 'Tränke trinkt ein Siedler an Ort und Stelle und unterbricht dabei nichts. Für Met hält er unterwegs an, wie zum Essen. Met stellt nichts wieder her: Er bremst das Sinken von Energie und Kondition, essen und schlafen muss der Siedler weiterhin. Ein Amulett nutzt sich nicht ab.',
       blocks: [
         {
           h: 'Getränke',
@@ -550,8 +550,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:mead|Met]]',
                 '{{draught.meadUses}}',
-                '+{{draught.meadPct}}% Energie und +{{draught.meadPct}}% Kondition',
-                'Energie oder Kondition fällt auf {{need.drivePct}}%',
+                'Energie und Kondition sinken {{draught.meadReliefTime}} lang {{draught.meadReliefPct}}% langsamer',
+                'Energie oder Kondition fällt auf {{draught.meadDrinkPct}}% und kein früherer Schluck wirkt noch',
               ],
               [
                 '[[good:potion_food_small|Kleiner]] / [[good:potion_food_big|Großer Nahrungstrank]]',

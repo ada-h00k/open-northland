@@ -11,10 +11,11 @@ import {
 import type { Entity } from '../../../../src/ecs/world.js';
 import { type Fixed, fx, ONE, positionOfNode, Simulation } from '../../../../src/index.js';
 import { atomicSystem, interactionNode, needBar } from '../../../../src/systems/index.js';
+import { startDrainRelief } from '../../../../src/systems/lifecycle/needs/levels.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { testContent } from '../../../fixtures/content.js';
-import { ctxOf, nextTickCtxOf } from '../../../fixtures/context.js';
+import { ctxOf, fixtureTick, nextTickCtxOf } from '../../../fixtures/context.js';
 import { grassMap, needsSettlerAt } from '../../../fixtures/needs.js';
 import { needsOf } from '../../../fixtures/settler.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
@@ -125,6 +126,22 @@ describe('atomic need events - away from home', () => {
     const s = needsOf(sim, settler);
     expect(s.fatigue).toBe(needBar(Math.trunc(SWING_DRAIN / 2)));
     expect(s.hunger).toBe(needBar(SWING_DRAIN));
+  });
+
+  it('cuts what a work swing costs by a running drain relief, and leaves what a meal pays', () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(3, 1) });
+    const soldier = needsSettlerAt(sim, 0, 0, { hunger: ONE }, SOLDIER);
+    const RELIEF = { pct: 50, ticks: CHOP_CLIP_TICKS + EAT_CLIP_TICKS } as const;
+    startDrainRelief(sim.world, soldier, fixtureTick(sim), RELIEF);
+
+    playClip(sim, soldier, CHOP_ATOMIC, CHOP_CLIP_TICKS);
+    expect(needsOf(sim, soldier).fatigue).toBe(needBar(SWING_DRAIN / 2));
+    playClip(sim, soldier, EAT_ATOMIC, EAT_CLIP_TICKS);
+    expect(needsOf(sim, soldier).hunger).toBe(fx.sub(ONE, needBar(MEAL)));
+
+    // The relief has run out: the next swing costs all of it.
+    playClip(sim, soldier, CHOP_ATOMIC, CHOP_CLIP_TICKS);
+    expect(needsOf(sim, soldier).fatigue).toBe(fx.add(needBar(SWING_DRAIN / 2), needBar(SWING_DRAIN)));
   });
 
   it('charges a trade that never goes home the whole swing', () => {

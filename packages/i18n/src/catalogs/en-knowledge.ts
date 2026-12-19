@@ -179,6 +179,7 @@ export const enKnowledge = {
       stamina: '+{pct}% Stamina',
       company: '+{pct}% Social Motivation',
       health: '+{pct}% health',
+      drainRelief: 'Energy and Stamina drop {pct}% slower for {time}',
       dealt: 'Damage ×{factor}',
       taken: 'Damage taken ×{factor}',
       critical: '{chance}% chance of a ×{factor} blow',

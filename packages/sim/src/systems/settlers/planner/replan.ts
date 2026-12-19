@@ -49,7 +49,7 @@ import { pruneUnreachableTargets } from '../../conflict/unreachable-targets.js';
 import type { SystemContext } from '../../context.js';
 import type { ShelterSites } from '../../defence/index.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
-import { NEED_DRIVE_THRESHOLD, stopToDrink } from '../../lifecycle/needs/index.js';
+import { stopToDrink } from '../../lifecycle/needs/index.js';
 import { clearNavState, isTravelling, onNodeCentre } from '../../movement/nav-state.js';
 import { heldJobOf, isMonster, sheltersOnAlarm, trySettlerIdentity } from '../../readviews/index.js';
 import { navigationLimitFor } from '../../signposts/index.js';
@@ -449,7 +449,7 @@ export function releaseStaleIntent(
     !coinDrillGoesOnInside(world, ctx, e)
   ) {
     // Mead is drunk inside, out of sight, rather than in the doorway the settler would step out to.
-    if (stopToDrink(world, ctx, front, e, NEED_DRIVE_THRESHOLD)) return false;
+    if (stopToDrink(world, ctx, front, e, 'due')) return false;
     stepOut(world, e);
   }
   // The guard above returned for anything the atomic holds, so what is left is safe to shed: the producer

@@ -638,12 +638,22 @@ describe('selection details panel model', () => {
           Health: { hitpoints: 300, max: 1000 },
         },
       },
-      // The same needs without a Health component - the Health bar must be omitted, not zeroed.
+      // The same needs without a Health component - the Health bar must be omitted, not zeroed. A sip of
+      // mead is slowing its hunger and fatigue.
       {
         id: 2,
         components: {
           Settler: { tribe: 1 },
-          SettlerNeeds: { hunger: 0, fatigue: 0, enjoyment: 0, piety: 0, asOf: 0, drain: 'none' },
+          SettlerNeeds: {
+            hunger: 0,
+            fatigue: 0,
+            enjoyment: 0,
+            piety: 0,
+            asOf: 0,
+            drain: 'none',
+            reliefPct: 50,
+            reliefUntil: 2160,
+          },
         },
       },
     ]);
@@ -669,6 +679,13 @@ describe('selection details panel model', () => {
     const bare = buildUnitPanelModel(snapshot, new Set([2]), sandboxCtx());
     if (bare.kind !== 'settler') throw new Error('expected a settler model');
     expect(bare.bars.map((b) => b.label)).toEqual(['Energia', 'Wytrzymałość', 'Towarzystwo', 'Religia']);
+    // A running drain relief is named on the two bars it slows.
+    expect(bare.bars.map((b) => b.hover)).toEqual([
+      '100% · spada o 50% wolniej',
+      '100% · spada o 50% wolniej',
+      '100%',
+      '100%',
+    ]);
   });
 
   it('drops every need bar while the needs rule is off, leaving only Zdrowie', () => {

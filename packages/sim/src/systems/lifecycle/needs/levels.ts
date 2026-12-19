@@ -58,10 +58,42 @@ function riseThrough(tick: number, pct: number): Fixed {
   return fx.div(fx.mulInt(DRAIN_RISE, tick * pct), fx.fromInt(STANDARD_RULE_PCT));
 }
 
-/** The deficit the drain passes after tick `from` through tick `to` add to `needs`' bars. */
-function riseBetween(needs: SettlerNeedsView, from: number, to: number): Fixed {
+/** The percent of the standard drain hunger and fatigue rise at under `needs`' relief, truncated. */
+function relievedPctOf(needs: SettlerNeedsView, reliefPct: number): number {
+  return Math.trunc((drainPctOf(needs) * (STANDARD_RULE_PCT - reliefPct)) / STANDARD_RULE_PCT);
+}
+
+/** The last tick whose drain pass `needs`' relief slows for `need`, or undefined: hunger and fatigue
+ *  alone are relieved. */
+function reliefUntilFor(needs: SettlerNeedsView, need: NeedKind): number | undefined {
+  return need === 'hunger' || need === 'fatigue' ? needs.reliefUntil : undefined;
+}
+
+/** Whether a drain relief covers `tick` for `needs`: its drain pass and its clip events are eased. */
+export function drainReliefCovers(needs: SettlerNeedsView, tick: number): boolean {
+  return needs.reliefUntil !== undefined && tick <= needs.reliefUntil;
+}
+
+/** The percent the relief covering `tick` takes off what hunger and fatigue lose; 0 when none does. */
+export function drainReliefPctAt(needs: SettlerNeedsView, tick: number): number {
+  return drainReliefCovers(needs, tick) ? (needs.reliefPct ?? 0) : 0;
+}
+
+/**
+ * The deficit the drain passes after tick `from` through tick `to` add to `needs`' bar of `need`: the
+ * passes a relief covers at its eased rate, the rest at the bar's own. Each rate's rise is measured from
+ * tick zero, so the sum splits at any tick like a single rate's.
+ */
+function riseBetween(needs: SettlerNeedsView, need: NeedKind, from: number, to: number): Fixed {
   const pct = drainPctOf(needs);
-  return fx.sub(riseThrough(to, pct), riseThrough(from, pct));
+  const until = reliefUntilFor(needs, need);
+  if (until === undefined || until <= from) return fx.sub(riseThrough(to, pct), riseThrough(from, pct));
+  const relieved = relievedPctOf(needs, needs.reliefPct ?? 0);
+  const split = Math.min(to, until);
+  return fx.add(
+    fx.sub(riseThrough(split, relieved), riseThrough(from, relieved)),
+    fx.sub(riseThrough(to, pct), riseThrough(split, pct)),
+  );
 }
 
 /** The {@link SettlerNeedsState.drainPct} the needs pass stores for bars under `drain` in a match whose
@@ -75,7 +107,7 @@ export function storedDrainPct(drain: NeedDrain, ratePct: number): number | unde
 export function needLevel(needs: SettlerNeedsView, need: NeedKind, drainedThrough: number): Fixed {
   const stored = needs[need];
   if (drainedThrough <= needs.asOf || !drains(needs.drain, need)) return stored;
-  const risen = fx.add(stored, riseBetween(needs, needs.asOf, drainedThrough));
+  const risen = fx.add(stored, riseBetween(needs, need, needs.asOf, drainedThrough));
   return fx.min(risen, ONE);
 }
 
@@ -96,6 +128,10 @@ function rebaseNeeds(s: SettlerNeedsState, drainedThrough: number): void {
   s.fatigue = needLevel(s, 'fatigue', drainedThrough);
   s.enjoyment = needLevel(s, 'enjoyment', drainedThrough);
   s.asOf = drainedThrough;
+  if (s.reliefUntil !== undefined && s.reliefUntil <= drainedThrough) {
+    s.reliefPct = undefined;
+    s.reliefUntil = undefined;
+  }
 }
 
 /** Acquire `e`'s bars for writing, stored as they stand at `drainedThrough`, so a field read or written
@@ -106,15 +142,34 @@ export function mutNeeds(world: World, e: Entity, drainedThrough: number): Settl
   return s;
 }
 
+/** Start, or start afresh, a relief of `pct` percent on `e`'s hunger and fatigue, covering the `ticks`
+ *  ticks after `drainedThrough`. */
+export function startDrainRelief(
+  world: World,
+  e: Entity,
+  drainedThrough: number,
+  relief: { readonly pct: number; readonly ticks: number },
+): void {
+  const s = mutNeeds(world, e, drainedThrough);
+  s.reliefPct = relief.pct;
+  s.reliefUntil = drainedThrough + relief.ticks;
+}
+
 /** Whether the drain pass of `tick` raises one of the bars onto a {@link NEED_BAND_THRESHOLDS} level. */
 export function drainReachesBand(needs: SettlerNeedsView, tick: number): boolean {
   if (tick <= needs.asOf || needs.drain === 'none') return false;
-  const risenBefore = riseBetween(needs, needs.asOf, tick - 1);
-  const step = riseBetween(needs, tick - 1, tick);
   return (
-    risesOntoBand(needs.hunger, risenBefore, step) ||
-    risesOntoBand(needs.fatigue, risenBefore, step) ||
-    (needs.drain === 'all' && risesOntoBand(needs.enjoyment, risenBefore, step))
+    passReachesBand(needs, 'hunger', tick) ||
+    passReachesBand(needs, 'fatigue', tick) ||
+    (needs.drain === 'all' && passReachesBand(needs, 'enjoyment', tick))
+  );
+}
+
+function passReachesBand(needs: SettlerNeedsView, need: NeedKind, tick: number): boolean {
+  return risesOntoBand(
+    needs[need],
+    riseBetween(needs, need, needs.asOf, tick - 1),
+    riseBetween(needs, need, tick - 1, tick),
   );
 }
 
@@ -123,27 +178,41 @@ export function drainReachesBand(needs: SettlerNeedsView, tick: number): boolean
 export function nextBandTick(needs: SettlerNeedsView, fromTick: number): number {
   if (needs.drain === 'none') return Number.POSITIVE_INFINITY;
   const before = Math.max(needs.asOf, fromTick - 1);
-  let tick = Math.min(bandTick(needs, needs.hunger, before), bandTick(needs, needs.fatigue, before));
-  if (needs.drain === 'all') tick = Math.min(tick, bandTick(needs, needs.enjoyment, before));
+  let tick = Math.min(bandTick(needs, 'hunger', before), bandTick(needs, 'fatigue', before));
+  if (needs.drain === 'all') tick = Math.min(tick, bandTick(needs, 'enjoyment', before));
   return tick;
 }
 
-/** The tick whose pass raises a bar of `needs` stored at `stored` onto the lowest threshold above where
- *  the passes through `before` leave it. */
-function bandTick(needs: SettlerNeedsView, stored: Fixed, before: number): number {
-  const from = fx.add(stored, riseBetween(needs, needs.asOf, before));
+/** The tick whose pass raises `needs`' bar of `need` onto the lowest threshold above where the passes
+ *  through `before` leave it: under a relief still running, the crossing at the eased rate when it falls
+ *  inside the relief, else the crossing at the bar's own rate from where the relief leaves it. */
+function bandTick(needs: SettlerNeedsView, need: NeedKind, before: number): number {
+  const from = fx.add(needs[need], riseBetween(needs, need, needs.asOf, before));
   let target = Number.POSITIVE_INFINITY;
   for (const threshold of NEED_BAND_THRESHOLDS) {
     if (threshold > from && threshold < target) target = threshold;
   }
   if (target === Number.POSITIVE_INFINITY) return target;
+  const pct = drainPctOf(needs);
+  const until = reliefUntilFor(needs, need);
+  if (until === undefined || until <= before) return crossingTick(from, before, target, pct);
+  const relieved = relievedPctOf(needs, needs.reliefPct ?? 0);
+  const tick = crossingTick(from, before, target, relieved);
+  if (tick <= until) return tick;
+  const atUntil = fx.add(from, fx.sub(riseThrough(until, relieved), riseThrough(before, relieved)));
+  return crossingTick(atUntil, until, target, pct);
+}
+
+/** The first tick after `at` whose pass raises a bar standing at `level` once the pass of `at` has run
+ *  onto `target`, at `pct` percent of the standard rate; infinite at a rate of nothing. */
+function crossingTick(level: Fixed, at: number, target: number, pct: number): number {
+  if (pct <= 0) return Number.POSITIVE_INFINITY;
   // The rise through the crossing tick, counted from tick zero; the guess is corrected against the
   // forward rise itself, so the crossing tick and {@link drainReachesBand} never disagree.
-  const pct = drainPctOf(needs);
-  const wanted = riseThrough(needs.asOf, pct) + (target - stored);
-  let tick = Math.max(before + 1, Math.ceil((wanted * STANDARD_RULE_PCT) / (DRAIN_RISE * pct)));
+  const wanted = riseThrough(at, pct) + (target - level);
+  let tick = Math.max(at + 1, Math.ceil((wanted * STANDARD_RULE_PCT) / (DRAIN_RISE * pct)));
   while (riseThrough(tick, pct) < wanted) tick++;
-  while (tick - 1 > before && riseThrough(tick - 1, pct) >= wanted) tick--;
+  while (tick - 1 > at && riseThrough(tick - 1, pct) >= wanted) tick--;
   return tick;
 }
 

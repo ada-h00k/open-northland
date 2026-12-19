@@ -11,11 +11,12 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Mead is drunk on the way. Four settlers walk east and turn hungry a few steps out: a civilian, a soldier
- * and a soldier whose regeneration is prohibited stop on the road, drink their mead on the eat clip and
- * walk on. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead
- * corked and marches on hungry. The enemy's seat holds no grudge, and the soldier ignores combat, so
- * nobody fights; the bottom row sits beyond the battle alert's reach of the others.
+ * Mead is drunk on the way. Four settlers walk east and are half through their food bar a few steps out: a
+ * civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink their mead on
+ * the eat clip and walk on, their hunger and fatigue falling slower. A second soldier with regeneration
+ * prohibited walks past an enemy soldier, keeps his mead corked and marches on. The enemy's seat holds no
+ * grudge, and the soldier ignores combat, so nobody fights; the bottom row sits beyond the battle alert's
+ * reach of the others.
  */
 
 const MAP_W = 24;
@@ -25,8 +26,9 @@ const ENEMY = { x: 12, y: 27 } as const;
 const ENEMY_SEAT = 1;
 const FROM_X = 3;
 const TO_X = 20;
-/** Need reserve units short of the drive level, drained at one a tick: a few steps of walking first. */
-const UNITS_TO_DRIVE = 60;
+/** Need reserve units short of the level mead is drunk at, drained at one a tick: a few steps of walking
+ *  first. */
+const UNITS_TO_DRINK = 60;
 const RUN_TICKS = 1200;
 const INITIAL_ZOOM = 0.6;
 
@@ -39,8 +41,11 @@ function build(sim: Simulation): void {
     const e = spawnSandboxSettlerDirect(sim, who, FROM_X, y, HUMAN_PLAYER, {
       equipment: { misc: [mead, null, null, null] },
     });
-    const offset = fx.div(fx.fromInt(UNITS_TO_DRIVE), fx.fromInt(systems.NEED_RESERVE_UNITS));
-    systems.mutNeeds(sim.world, e, sim.tick).hunger = fx.sub(systems.NEED_DRIVE_THRESHOLD, offset);
+    const spent = systems.NEED_RESERVE_UNITS - systems.DRAIN_RELIEF_DRINK_UNITS - UNITS_TO_DRINK;
+    systems.mutNeeds(sim.world, e, sim.tick).hunger = fx.div(
+      fx.fromInt(spent),
+      fx.fromInt(systems.NEED_RESERVE_UNITS),
+    );
     const goal = cellAnchorNode(TO_X, y);
     sim.enqueueSetup({ kind: 'moveUnit', entity: e, x: goal.hx, y: goal.hy });
     return e;
@@ -65,15 +70,15 @@ function settlerOnRow(sim: Simulation, y: number): Entity | undefined {
   return undefined;
 }
 
-/** The row's settler stands at the walk's end with `sips` sips of mead left, fed unless it kept both. */
+/** The row's settler stands at the walk's end with `sips` sips of mead left, under a drain relief unless
+ *  it kept both. */
 function arrivedWith(sim: Simulation, y: number, sips: number): boolean {
   const e = settlerOnRow(sim, y);
   if (e === undefined || fx.toInt(sim.world.get(e, Position).x) !== TO_X) return false;
-  const hunger = systems.needLevel(sim.world.get(e, SettlerNeeds), 'hunger', sim.tick);
+  const relieved = systems.drainReliefPctAt(sim.world.get(e, SettlerNeeds), sim.tick) > 0;
   const held = sim.world.get(e, Equipment).misc[0] ?? null;
   const left = held === null ? 0 : held.degreeOfUse === fx.fromInt(0) ? 2 : 1;
-  const fed = hunger < systems.NEED_DRIVE_THRESHOLD;
-  return left === sips && fed === sips < 2;
+  return left === sips && relieved === sips < 2;
 }
 
 export const meadDrinkScene: SceneDefinition = {

@@ -66,6 +66,11 @@ export const SettlerNeeds = defineComponent<{
   /** The percent of the standard drain those bars rise at, from the match's needs rate; absent at the
    *  standard rate. Set with {@link drain}. */
   drainPct?: number | undefined;
+  /** The percent a running drain relief (a sip of mead) takes off what hunger and fatigue lose, to the
+   *  drain and to a clip's events alike. Set and cleared with {@link reliefUntil}. */
+  reliefPct?: number | undefined;
+  /** The last tick the relief covers; one left behind by an earlier tick is spent and reads as absent. */
+  reliefUntil?: number | undefined;
 }>('SettlerNeeds', 'settlers');
 
 export type SettlerNeedsState = NonNullable<(typeof SettlerNeeds)['__value']>;

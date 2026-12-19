@@ -1,7 +1,10 @@
 import type { EquipClass } from '@open-northland/data';
-import { currentLocale, formatMessage, type Locale, messages } from '@open-northland/i18n';
+import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
+import { TICKS_PER_MINUTE } from '@open-northland/sim';
 
 const WHOLE_PCT = 100;
+/** Decimals a relief's minutes show at most. */
+const MINUTE_DIGITS = 1;
 
 /** Content goods are stable for a session, so a line is built once per good and locale. */
 const shown = new WeakMap<EquipClass, { readonly locale: Locale; readonly text: string }>();
@@ -25,6 +28,11 @@ function effectLine(equip: EquipClass): string {
   if (restore?.healthMax !== undefined) parts.push(formatMessage(copy.heal, { pct: restore.healthMax }));
   if (restore?.hunger !== undefined) parts.push(formatMessage(copy.hunger, { pct: restore.hunger }));
   if (restore?.fatigue !== undefined) parts.push(formatMessage(copy.fatigue, { pct: restore.fatigue }));
+  const relief = equip.needDrainRelief;
+  if (relief !== undefined) {
+    const minutes = formatNumber(relief.ticks / TICKS_PER_MINUTE, MINUTE_DIGITS);
+    parts.push(formatMessage(copy.drainRelief, { pct: relief.pct, minutes }));
+  }
   if (equip.damageDealtPct !== undefined) {
     parts.push(formatMessage(copy.damageDealt, { pct: equip.damageDealtPct - WHOLE_PCT }));
   }

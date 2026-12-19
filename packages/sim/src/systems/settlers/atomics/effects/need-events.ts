@@ -1,9 +1,14 @@
 import type { AtomicAnimation } from '@open-northland/data';
-import { needsEnabled, type SettlerIdentity } from '../../../../components/index.js';
+import { needsEnabled, type SettlerIdentity, SettlerNeeds } from '../../../../components/index.js';
 import type { AtomicEffect } from '../../../../core/atomic-effect.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
-import { applyNeedUnits, mutNeeds, settlerCarriesNeeds } from '../../../lifecycle/needs/index.js';
+import {
+  applyNeedUnits,
+  drainReliefPctAt,
+  mutNeeds,
+  settlerCarriesNeeds,
+} from '../../../lifecycle/needs/index.js';
 import { atomicClip, clipEventFactsOf, clipFrameAt } from '../../../readviews/animations.js';
 import { ATOMIC_EVENT_CHANNEL, jobIgnoresHomeHouse, trySettlerIdentity } from '../../../readviews/index.js';
 import { isAtOwnHome } from '../../indoors.js';
@@ -12,6 +17,8 @@ import { isAtOwnHome } from '../../indoors.js';
 // applied at the frame each names. Work drains, meals, rest and prayer all reach a settler's bars through
 // here, so a clip's own data decides what an action is worth and an interrupted clip keeps the pulses it
 // already played.
+
+const PERCENT = 100;
 
 /** How much more a food event counts at home. */
 export const AT_HOME_FACTOR = 2;
@@ -25,6 +32,9 @@ export const AWAY_REST_DIVISOR = 2;
  *   `jobtypes.ini` marks `ignoresHomeHouseFlag`;
  * - food counts double at home;
  * - company and piety count as authored.
+ *
+ * Our rule: while a drain relief covers the tick (a sip of mead), what the events take off rest and food
+ * is cut by its percent, truncated.
  */
 export function applyAtomicNeedEvents(
   world: World,
@@ -89,6 +99,13 @@ export function applyClipNeedEvents(
   }
   if (rest === 0 && food === 0 && company === 0 && piety === 0) return;
 
+  if (rest < 0 || food < 0) {
+    const relief = drainReliefPctAt(world.get(e, SettlerNeeds), ctx.tick);
+    if (relief > 0) {
+      if (rest < 0) rest = Math.trunc((rest * (PERCENT - relief)) / PERCENT);
+      if (food < 0) food = Math.trunc((food * (PERCENT - relief)) / PERCENT);
+    }
+  }
   const s = mutNeeds(world, e, ctx.tick);
   if (rest !== 0) s.fatigue = applyNeedUnits(s.fatigue, rest);
   if (food !== 0) s.hunger = applyNeedUnits(s.hunger, food);

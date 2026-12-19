@@ -120,7 +120,7 @@ export const economyContent = {
         category: 'misc',
         wears: true,
         uses: 2,
-        restorePct: { hunger: 50, fatigue: 50 },
+        needDrainRelief: { pct: 50, ticks: 2160 },
         stopsToDrink: true,
       },
     },

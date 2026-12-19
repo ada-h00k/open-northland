@@ -353,11 +353,13 @@ const grantSpecMemo = new WeakMap<
   }
 >();
 
-/** The effect a drink (a misc good that wears: mead, a potion) restores, as the sorted keys of its
- *  `restorePct`, or null for any other wearable. */
+/** The effect of a drink (a misc good that wears: mead, a potion), as the sorted keys of its
+ *  `restorePct` and its drain relief, or null for any other wearable. */
 function drinkEffect(equip: EquipClass): string | null {
-  if (equip.category !== 'misc' || !equip.wears || equip.restorePct === undefined) return null;
-  return Object.keys(equip.restorePct).sort().join('+');
+  if (equip.category !== 'misc' || !equip.wears) return null;
+  const effects = Object.keys(equip.restorePct ?? {});
+  if (equip.needDrainRelief !== undefined) effects.push('drainRelief');
+  return effects.length === 0 ? null : effects.sort().join('+');
 }
 
 /** The other drinks of `equip`'s effect in the content (the small and big potion of one kind), or null
