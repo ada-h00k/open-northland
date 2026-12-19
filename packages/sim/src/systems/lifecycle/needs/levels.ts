@@ -96,6 +96,11 @@ export function drainReliefPctAt(needs: SettlerNeedsView, tick: number): number 
   return drainReliefCovers(needs, tick) ? (needs.reliefPct ?? 0) : 0;
 }
 
+/** The drain passes the relief covering `tick` still eases, that tick's included; 0 when none does. */
+export function drainReliefTicksLeft(needs: SettlerNeedsView, tick: number): number {
+  return needs.reliefUntil === undefined || tick > needs.reliefUntil ? 0 : needs.reliefUntil - tick + 1;
+}
+
 /**
  * The deficit the drain passes after tick `from` through tick `to` add to `needs`' bar of `need`: the
  * passes a relief covers at its eased rate, the rest at the bar's own. Each rate's rise is measured from

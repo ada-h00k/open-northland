@@ -7,6 +7,7 @@ import { createSection } from '@open-northland/ui/parts/section';
 import { actionLabel } from '../../action-ring/labels.js';
 import type { PanelBar, SettlerPanelModel } from '../../details-panel/model/index.js';
 import type { SettlerPanelDeps } from './actions.js';
+import { createEffectsRow } from './effects.js';
 
 /** The action ring's order for each need, which a press on its bar gives. */
 export const NEED_ORDER: Readonly<Record<NeedKind, 'eat' | 'sleep' | 'talk' | 'pray'>> = {
@@ -25,7 +26,8 @@ export function needTooltip(bar: PanelBar, uiString: UiString): string {
   });
 }
 
-/** Wellbeing: one meter line per stat, a need line the order for that need. The hovered line's
+/** Wellbeing: one meter line per stat, a need line the order for that need, and the effects acting on
+ *  the needs at the right end of the section's rule, beside the bars they act on. The hovered line's
  *  numbers show in the panel's chip, refreshed as they tick. */
 export interface NeedsSection {
   readonly element: HTMLElement;
@@ -34,7 +36,8 @@ export interface NeedsSection {
 
 export function createNeedsSection(deps: SettlerPanelDeps, entity: () => number): NeedsSection {
   const root = element('div', '');
-  const title = createSection();
+  const effects = createEffectsRow(deps.icons);
+  const title = createSection(effects.element);
   const list = element('div', 'on-meter-list');
   root.append(title.element, list);
   let shown = '';
@@ -55,6 +58,7 @@ export function createNeedsSection(deps: SettlerPanelDeps, entity: () => number)
     element: root,
     update(model): void {
       title.update(messages().hud.settlerPanel.needs);
+      effects.update(model.effects);
       const orders = !model.foreign && model.ordersRefused === undefined;
       const key = model.bars.map((bar) => `${bar.label}${orders ? (bar.need ?? '') : ''}`).join(',');
       if (key !== shown) {

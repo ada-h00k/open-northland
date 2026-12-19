@@ -23,6 +23,12 @@ import type { RefusableOrders } from './settler-household.js';
 import { type SettlerPanelModel, settlerPanelModel } from './settler-panel.js';
 import { type VehiclePanelModel, vehiclePanelModel } from './vehicle.js';
 
+export {
+  type ActiveEffect,
+  type ActiveEffectIcon,
+  type ActiveEffectKind,
+  activeEffects,
+} from './active-effects.js';
 export { type PanelBar, remainingPct } from './bars.js';
 export {
   type BuildingOfferModel,

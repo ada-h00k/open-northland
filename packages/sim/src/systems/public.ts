@@ -182,6 +182,7 @@ export { ADULT_AGE_TICKS, ageTicksAt, CHILD_AGE_TICKS, TICKS_PER_AGE_YEAR } from
 export {
   DRAIN_RELIEF_DRINK_UNITS,
   drainReliefPctAt,
+  drainReliefTicksLeft,
   isNearDeath,
   mutNeeds,
   NEED_CRITICAL_THRESHOLD,

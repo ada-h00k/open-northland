@@ -22,6 +22,7 @@ import {
   stanceModeOf,
 } from '@open-northland/world/game/snapshot/index';
 import { ownedByAnotherSeat, pickableSeat } from '@open-northland/world/game/viewer-seat';
+import { type ActiveEffect, activeEffects } from './active-effects.js';
 import type { PanelBar } from './bars.js';
 import {
   animalFormSpeciesName,
@@ -118,6 +119,8 @@ export interface SettlerPanelModel extends RefusableOrders {
   readonly status: SettlerStatusModel;
   /** Health, then the need bars the person carries. */
   readonly bars: readonly PanelBar[];
+  /** The effects acting on the person's needs, shown with the need bars; empty without them. */
+  readonly effects: readonly ActiveEffect[];
   readonly workplace: SettlerWorkplaceRow | null;
   readonly workArea: SettlerWorkAreaRow | null;
   /** The road or wall run a builder is on; null for another seat's person. */
@@ -286,6 +289,7 @@ export function settlerPanelModel(
     meta: metaLine(ctx, snapshot, ent, foreign, role),
     status,
     bars,
+    effects: bars.some((bar) => bar.need !== undefined) ? activeEffects(ctx, ent, snapshot.tick) : [],
   };
   if (animal) {
     // The person's trade and household wait stashed away; the form shows its name and species only.

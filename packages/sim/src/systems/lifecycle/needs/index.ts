@@ -16,6 +16,7 @@ export {
 export {
   drainReliefCovers,
   drainReliefPctAt,
+  drainReliefTicksLeft,
   mutNeeds,
   NEED_BAND_THRESHOLDS,
   needLevel,

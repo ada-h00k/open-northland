@@ -557,6 +557,15 @@ export const deGame = {
     sleep: 'Kondition',
     company: 'Soziale Motivation',
     needRelieved: 'sinkt {pct}% langsamer',
+    effects: {
+      drainRelief: 'Energie und Kondition sinken {pct}% langsamer.',
+      timeLeft: 'Noch {time}.',
+      tiredState: { tired: 'Müdigkeit', spent: 'Erschöpfung' },
+      tired: '{state}: geht langsamer und greift {attack}% langsamer an.',
+      tiredAim:
+        '{state}: geht langsamer, greift {attack}% langsamer an und hat {aim} Punkte weniger Treffsicherheit.',
+      untilRested: 'Bis die Kondition über {pct}% steigt.',
+    },
     religion: 'Religion',
     attack: 'Angriff',
     defend: 'Verteidigung',

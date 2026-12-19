@@ -524,6 +524,15 @@ export const itGame = {
     sleep: 'Resistenza',
     company: 'Socialità',
     needRelieved: 'cala il {pct}% più lentamente',
+    effects: {
+      drainRelief: 'Energia e resistenza calano il {pct}% più lentamente.',
+      timeLeft: 'Ancora {time}.',
+      tiredState: { tired: 'Stanchezza', spent: 'Sfinimento' },
+      tired: '{state}: cammina più lentamente e attacca il {attack}% più lentamente.',
+      tiredAim:
+        '{state}: cammina più lentamente, attacca il {attack}% più lentamente e ha {aim} punti di precisione in meno.',
+      untilRested: 'Finché la resistenza non supera il {pct}%.',
+    },
     religion: 'Religione',
     attack: 'Attacco',
     defend: 'Difesa',

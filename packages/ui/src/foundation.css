@@ -3726,6 +3726,27 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   order: 1;
   margin: 0;
 }
+/* The effects acting on a person's needs, at the Wellbeing rule's right end. The negative block margin keeps
+   a shown row inside the title's line, so it moves nothing below. */
+.on-hud .on-effects {
+  display: inline-flex;
+  gap: 4px;
+  margin-block: -5px;
+}
+.on-hud .on-effect {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #1d160f;
+  box-shadow: inset 0 0 0 1px #c9a26233;
+  cursor: help;
+}
+.on-hud .on-effect__picture {
+  width: 16px;
+  height: 16px;
+}
 /* One line per row: the leader gives way first, then a long value (a building's name) ellipsizes. */
 .on-hud .on-selection .on-ledger {
   margin: 2px 0;
