@@ -107,7 +107,7 @@ export const EquipClass = z
      *  while a part-used one is lost. Our rule. */
     formedFrom: z.tuple([z.string(), z.string()]).optional(),
     /** An opened part forms it too: the unit holds one use for each use that part has left, at most its own
-     *  rated uses (provisions of mead with two of three sips left are whole, with one they hold one portion).
+     *  rated uses (provisions of mead with two sips left or more are whole, with one they hold one portion).
      *  Without it only unused parts form. Our rule. */
     formsFromOpened: z.boolean().optional(),
     /** Percent of its damage a landed blow of the bearer deals (the strength amulet). */

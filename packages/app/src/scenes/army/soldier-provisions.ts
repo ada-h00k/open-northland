@@ -23,7 +23,7 @@ import type { SceneDefinition } from '../types.js';
  * mead from the headquarters, which form provisions in each bag. Their Energy falls past the level mead is
  * drunk at, but a portion would not fit whole yet, so they keep the provisions whole. A hungry fourth soldier
  * does the same and eats one portion as soon as it forms, his Energy low enough for all of it. Two rested
- * soldiers carrying opened mead fetch food alone: mead with a sip drunk forms whole provisions, mead with two
+ * soldiers carrying opened mead fetch food alone: mead with two sips left forms whole provisions, mead with one
  * forms provisions of one portion. A last soldier walks east with plain food in his bag and eats it on the
  * road when his hunger reaches the drive level.
  */
@@ -37,11 +37,11 @@ const SQUAD = [
   { x: 5, y: 6 },
 ] as const;
 const HUNGRY_AT = { x: 5, y: 8 } as const;
-/** Two soldiers with opened three-sip mead: one sip drunk, then two. */
-const ONE_SIP_AT = { x: 5, y: 10 } as const;
-const TWO_SIPS_AT = { x: 5, y: 12 } as const;
-const ONE_SIP_USED_PCT = 34;
-const TWO_SIPS_USED_PCT = 67;
+/** Two soldiers with opened mead: two sips left, then one. */
+const TWO_SIPS_LEFT_AT = { x: 5, y: 10 } as const;
+const ONE_SIP_LEFT_AT = { x: 5, y: 12 } as const;
+const TWO_SIPS_LEFT = 2;
+const ONE_SIP_LEFT = 1;
 const WALKER_ROW = 15;
 const FROM_X = 3;
 const TO_X = 22;
@@ -74,8 +74,20 @@ function setBars(sim: Simulation, e: Entity, energyPct: number): void {
   needs.fatigue = UNUSED;
 }
 
-/** A soldier at `at` with opened mead `usedPct` percent drunk in his bag and full bars. */
-function openedMeadSoldier(sim: Simulation, at: { readonly x: number; readonly y: number }, usedPct: number) {
+/** The percent of a bottle of mead drunk with `sipsLeft` of its sips left, rounded up so no more remain. */
+function meadUsedPct(sim: Simulation, sipsLeft: number): number {
+  const sips = sim.content.goods.find((good) => good.typeId === goodBySlug(sim, 'mead'))?.equip?.uses;
+  if (sips === undefined) throw new Error('mead has no rated sips');
+  return Math.ceil(((sips - sipsLeft) * FULL_PCT) / sips);
+}
+
+/** A soldier at `at` with opened mead of `sipsLeft` sips in his bag and full bars. */
+function openedMeadSoldier(
+  sim: Simulation,
+  at: { readonly x: number; readonly y: number },
+  sipsLeft: number,
+) {
+  const usedPct = meadUsedPct(sim, sipsLeft);
   const soldier = spawnSandboxSettlerDirect(sim, ARMED.shortSword, at.x, at.y, HUMAN_PLAYER, {
     equipment: {
       misc: [{ goodType: goodBySlug(sim, 'mead'), degreeOfUsePct: usedPct }, null, null, null],
@@ -94,8 +106,8 @@ function build(sim: Simulation): void {
   }
   const hungry = spawnSandboxSettlerDirect(sim, ARMED.shortSword, HUNGRY_AT.x, HUNGRY_AT.y, HUMAN_PLAYER);
   setBars(sim, hungry, HUNGRY_ENERGY_PCT);
-  openedMeadSoldier(sim, ONE_SIP_AT, ONE_SIP_USED_PCT);
-  openedMeadSoldier(sim, TWO_SIPS_AT, TWO_SIPS_USED_PCT);
+  openedMeadSoldier(sim, TWO_SIPS_LEFT_AT, TWO_SIPS_LEFT);
+  openedMeadSoldier(sim, ONE_SIP_LEFT_AT, ONE_SIP_LEFT);
   for (const slug of ['food_simple', 'mead']) {
     sim.enqueueSetup({
       kind: 'setAssistantGrant',
@@ -119,8 +131,8 @@ function build(sim: Simulation): void {
 interface Soldiers {
   readonly squad: Entity[];
   readonly hungry: Entity | undefined;
-  readonly oneSip: Entity | undefined;
-  readonly twoSips: Entity | undefined;
+  readonly twoSipsLeft: Entity | undefined;
+  readonly oneSipLeft: Entity | undefined;
   readonly walker: Entity | undefined;
 }
 
@@ -136,8 +148,8 @@ function soldiers(sim: Simulation): Soldiers {
   return {
     squad,
     hungry: byRow.get(HUNGRY_AT.y),
-    oneSip: byRow.get(ONE_SIP_AT.y),
-    twoSips: byRow.get(TWO_SIPS_AT.y),
+    twoSipsLeft: byRow.get(TWO_SIPS_LEFT_AT.y),
+    oneSipLeft: byRow.get(ONE_SIP_LEFT_AT.y),
     walker: byRow.get(WALKER_ROW),
   };
 }
@@ -210,12 +222,12 @@ export const soldierProvisionsScene: SceneDefinition = {
     },
     {
       label:
-        'opened mead fetched food alone: with a sip drunk it formed whole provisions, with two one portion',
+        'opened mead fetched food alone: with two sips left it formed whole provisions, with one one portion',
       predicate: (sim) => {
-        const { oneSip, twoSips } = soldiers(sim);
+        const { twoSipsLeft, oneSipLeft } = soldiers(sim);
         return (
-          holdsProvisions(sim, oneSip, UNUSED, false) &&
-          holdsProvisions(sim, twoSips, ONE_PORTION_LEFT, false)
+          holdsProvisions(sim, twoSipsLeft, UNUSED, false) &&
+          holdsProvisions(sim, oneSipLeft, ONE_PORTION_LEFT, false)
         );
       },
     },
