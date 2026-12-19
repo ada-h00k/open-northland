@@ -75,6 +75,9 @@ const RIVAL_PLAYER = 1;
 const ERRAND_TICKS = 600;
 /** Stuck fetchers a reservation test parks, more than the one unit of stock it lays out. */
 const STUCK_FETCHERS = 4;
+/** A walk's end node, visual cell (46,3): past the goods search's reach of a pile at cell (2,3). */
+const WALK_END_HX = 93;
+const WALK_END_HY = 6;
 /** Wooden tools left in store beside the iron ones: nobody holding iron swaps down to them. */
 const SPARE_WOODEN = 2;
 
@@ -669,6 +672,27 @@ describe('assistant auto-equip - dispatch and reservation', () => {
       expect(sim.world.has(e, EquipOrder), who).toBe(false);
       expect(sim.world.tryGet(e, Equipment)?.boots ?? null, who).toBeNull();
     }
+  });
+
+  it('books no empty-handed walker passing a store, whose errand would start beyond its reach', () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(64, 6) });
+    const terrain = sim.terrain;
+    if (terrain === undefined) throw new Error('mapped sim expected');
+    setNeedsEnabled(sim.world, false);
+    sim.enqueueSetup({ kind: 'setSignpostNavigation', enabled: true });
+    sim.step();
+    // The walk sets out beside the pair and ends past the goods search's reach of it. An errand booked on
+    // the way would start at the walk's end, fail there and walk him back to where it was booked.
+    const walker = ownedSettler(sim, 8, 3);
+    pileAt(sim, 2, 3, SHOES, 1);
+    grant(sim, SHOES);
+    const walkEnd = terrain.nodeAt(WALK_END_HX, WALK_END_HY);
+    sim.world.add(walker, MoveGoal, { cell: walkEnd });
+
+    sim.run(8 * ERRAND_TICKS);
+
+    expect(nodeOf(sim, walker)).toBe(walkEnd);
+    expect(sim.world.tryGet(walker, Equipment)?.boots ?? null).toBeNull();
   });
 
   it('sends a soldier for food before mead, which form provisions he is sent for neither again, and no worker for food', () => {

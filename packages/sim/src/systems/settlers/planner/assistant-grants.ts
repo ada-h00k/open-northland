@@ -30,6 +30,7 @@ import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
 import { isWornAtMost } from '../../equipment/index.js';
+import { isTravelling } from '../../movement/nav-state.js';
 import {
   heldJobOf,
   isFighterJob,
@@ -142,6 +143,10 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     // rung yields to its delivery and sends it for the gear once its hands are free, which is the only
     // moment a busy porter is ever idle.
     if (world.has(e, PickupClaim)) continue;
+    const loaded = (world.tryGet(e, Carrying)?.amount ?? 0) > 0;
+    // An empty-handed walker's errand starts where his walk ends, so a store judged from a node he passes
+    // may lie beyond it, and the failed fetch would walk him back to that node on every pass.
+    if (!loaded && isTravelling(world, e)) continue;
     // A builder holding a road or wall site lands its one strike first: the claim keeps every other
     // builder off that site while he is away.
     if (holdsSoloSite(world, e)) continue;
@@ -186,7 +191,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
         goodType,
         // A spot on a delivery walk is no place to come back to: the economy re-tasks him at the store.
         // A posted man goes straight up his tower.
-        returnTo: posted || (world.tryGet(e, Carrying)?.amount ?? 0) > 0 ? null : here,
+        returnTo: posted || loaded ? null : here,
         stage: 'acquire',
         issuer: 'assistant-grant',
         queued: [],
