@@ -34,6 +34,7 @@ import { provisionsSetDownScene } from './army/provisions-set-down.js';
 import { scoutVillageScene } from './army/scout-village.js';
 import { siegeScene } from './army/siege.js';
 import { soldierProvisionsScene } from './army/soldier-provisions.js';
+import { tiredFightersScene } from './army/tired-fighters.js';
 import { towerDefenceScene } from './army/tower-defence.js';
 import { towerDefenceNationsScene } from './army/tower-defence-nations.js';
 import { towerGarrisonScene } from './army/tower-garrison.js';
@@ -221,6 +222,7 @@ export const SCENES: readonly SceneDefinition[] = [
   frostScene,
   personalNamesScene,
   battleWearyScene,
+  tiredFightersScene,
   siegeScene,
   defenceWallScene,
   buildingDemolitionScene,

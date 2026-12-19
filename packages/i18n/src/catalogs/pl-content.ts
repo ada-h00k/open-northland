@@ -317,6 +317,11 @@ export const plContent = {
       summary:
         'Zmęczeni i głodni wojownicy walczą dalej: rezerwa czuwa obok walczącej linii, śpiący wartownik wstaje na widok napastnika, a odpoczywają dopiero po wygranej.',
     },
+    'tired-fighters': {
+      title: 'Zmęczeni przeciw wypoczętym',
+      summary:
+        'Trzy walki daleko od siebie, z północy na południe. W każdej dwa takie same oddziały po sześciu ludzi w skórzanych zbrojach ruszają na siebie: niebiescy są wypoczęci, czerwoni zmęczeni. Na północy miecznicy, czerwoni z Wytrzymałością tuż poniżej 20%: atakują o 10% wolniej. W środku miecznicy, czerwoni bez Wytrzymałości: atakują o 20% wolniej. Na południu łucznicy z krótkimi łukami, czerwoni z Wytrzymałością tuż poniżej 20%: strzelają o 10% wolniej, a ich strzały lecą celnie o 5 punktów procentowych rzadziej. Nic nie przywraca Wytrzymałości w trakcie walki. Wypoczęci wygrywają wszystkie trzy walki.',
+    },
     siege: {
       title: 'Oblężenie',
       summary:

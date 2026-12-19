@@ -319,6 +319,11 @@ export const deContent = {
       summary:
         'Müde, hungrige Soldaten kämpfen weiter: Die Reserve steht neben der Front bereit, ein schlafender Wachposten steht wegen eines Angreifers auf, und alle ruhen sich erst aus, wenn der Kampf gewonnen ist.',
     },
+    'tired-fighters': {
+      title: 'Müde gegen Ausgeruhte',
+      summary:
+        'Drei Kämpfe weit auseinander, von Norden nach Süden. In jedem marschieren zwei gleiche Trupps von sechs Mann in Lederrüstung aufeinander zu: Blau ist ausgeruht, Rot erschöpft. Im Norden Schwertkämpfer, Rot mit Kondition knapp unter 20%: sie schlagen 10% langsamer zu. In der Mitte Schwertkämpfer, Rot ohne Kondition: 20% langsamer. Im Süden Kurzbogenschützen, Rot mit Kondition knapp unter 20%: sie schießen 10% langsamer und treffen um 5 Prozentpunkte seltener genau. Nichts stellt die Kondition während des Kampfes wieder her. Die Ausgeruhten gewinnen alle drei Kämpfe.',
+    },
     siege: {
       title: 'Belagerung',
       summary:

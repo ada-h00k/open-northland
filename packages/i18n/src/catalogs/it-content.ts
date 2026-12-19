@@ -322,6 +322,11 @@ export const itContent = {
       summary:
         'Soldati stanchi e affamati continuano a combattere: la riserva si schiera accanto al fronte, una sentinella addormentata si alza per un predone, e riposano solo a battaglia vinta.',
     },
+    'tired-fighters': {
+      title: 'Stanchi contro riposati',
+      summary:
+        "Tre scontri lontani tra loro, da nord a sud. In ognuno due squadre identiche di sei uomini in armatura di cuoio marciano una contro l'altra: i blu sono riposati, i rossi sfiniti. A nord spadaccini, i rossi con la resistenza appena sotto il 20%: colpiscono il 10% più lentamente. Al centro spadaccini, i rossi senza resistenza: il 20% più lentamente. A sud arcieri con l'arco corto, i rossi con la resistenza appena sotto il 20%: tirano il 10% più lentamente e i loro tiri vanno a segno 5 punti percentuali più di rado. Durante lo scontro nulla ripristina la resistenza. I riposati vincono tutti e tre gli scontri.",
+    },
     siege: {
       title: 'Assedio',
       summary:

@@ -319,6 +319,11 @@ export const enContent = {
       summary:
         'Tired, hungry soldiers fight on: the reserve stands to beside the front, a sleeping sentry gets up for a raider, and they rest only once the fight is won.',
     },
+    'tired-fighters': {
+      title: 'Tired against rested',
+      summary:
+        "Three fights far apart, north to south. In each, two alike squads of six in leather armour march on each other: blue rested, red worn down. North, swordsmen with red's Stamina just under 20%: they strike 10% slower. In the middle, swordsmen with red's Stamina at 0%: 20% slower. South, short bowmen with red's Stamina just under 20%: they shoot 10% slower and fly true 5 percentage points less often. Nothing restores Stamina during the fight. The rested side wins all three.",
+    },
     siege: {
       title: 'Siege',
       summary: 'A warband razes an enemy base, smashing the HQ, towers and barracks before the plain homes.',
