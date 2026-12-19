@@ -3134,5 +3134,69 @@
     "from": "Großer Heiltrank",
     "to": "Heiltrank",
     "reason": "Lecznicza Mikstura to jedyna mikstura lecznicza, którą wytwarza druid, więc nazwa traci przymiotnik rozmiaru."
+  },
+  {
+    "lang": "eng",
+    "table": "housesHelp",
+    "id": 16,
+    "from": "honey and water",
+    "to": "honey, water and herbs",
+    "reason": "Miód pitny warzy się teraz z wody, miodu i ziół (decyzja właściciela), więc opis browaru i miodu pitnego wymienia też zioła."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 43,
+    "from": "honey and water",
+    "to": "honey, water and herbs",
+    "reason": "Miód pitny warzy się teraz z wody, miodu i ziół (decyzja właściciela), więc opis browaru i miodu pitnego wymienia też zioła."
+  },
+  {
+    "lang": "pol",
+    "table": "housesHelp",
+    "id": 16,
+    "from": "miodu i wody",
+    "to": "miodu, wody i ziół",
+    "reason": "Miód pitny warzy się teraz z wody, miodu i ziół (decyzja właściciela), więc opis browaru i miodu pitnego wymienia też zioła."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 43,
+    "from": "miodu i wody",
+    "to": "miodu, wody i ziół",
+    "reason": "Miód pitny warzy się teraz z wody, miodu i ziół (decyzja właściciela), więc opis browaru i miodu pitnego wymienia też zioła."
+  },
+  {
+    "lang": "ger",
+    "table": "housesHelp",
+    "id": 16,
+    "from": "Honig und Wasser",
+    "to": "Honig, Wasser und Kräuter",
+    "reason": "Miód pitny warzy się teraz z wody, miodu i ziół (decyzja właściciela), więc opis browaru i miodu pitnego wymienia też zioła."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 43,
+    "from": "Honig und Wasser",
+    "to": "Honig, Wasser und Kräuter",
+    "reason": "Miód pitny warzy się teraz z wody, miodu i ziół (decyzja właściciela), więc opis browaru i miodu pitnego wymienia też zioła."
+  },
+  {
+    "lang": "rus",
+    "table": "housesHelp",
+    "id": 16,
+    "from": "нужен мед с пасеки и вода",
+    "to": "нужны мед с пасеки, вода и травы",
+    "reason": "Miód pitny warzy się teraz z wody, miodu i ziół (decyzja właściciela), więc opis browaru i miodu pitnego wymienia też zioła."
+  },
+  {
+    "lang": "rus",
+    "table": "goodsHelp",
+    "id": 43,
+    "from": "необходима вода и мед",
+    "to": "необходимы вода, мед и травы",
+    "reason": "Miód pitny warzy się teraz z wody, miodu i ziół (decyzja właściciela), więc opis browaru i miodu pitnego wymienia też zioła."
   }
 ]

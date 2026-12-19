@@ -85,6 +85,9 @@ The pack's goods differ from the original's too:
   (`<nation>_coiner_produce_amulet`).
 - A work clip's rest and food events drain at one of four rates per tick of the clip, by how demanding
   the work is; attack clips keep their own events. The workshop trades' experience tracks have factor 50.
+- Mead is brewed from water, honey and herbs, and the brewery (house type 16) stores herbs as it stores
+  its other inputs. Every nation's brewery technology row also needs the herbalist (job 29), whose
+  `jobEnablesHouse` rows lead to it.
 
 ## Monster tribes
 

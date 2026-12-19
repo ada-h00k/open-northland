@@ -1,7 +1,7 @@
 {
   "reason": "Owoc (18), ryba (22) i kiełbasa (23) zostają towarami: owoc rośnie na krzakach, rybę łowi rybak, a oba z kiełbasą należą do jedzenia. Tracą tylko typ krajobrazu swojego stosu na ziemi, który usuwa korekta landscapetypes. Towar 41 (krótki miecz) ma w danych nazwę z literówką „sword_shord”. Nazwa towaru jest nazwą, którą mapa zapisuje w swoim formacie, więc poprawiamy ją na „sword_short”, jak w definicji GOOD_TYPE_SWORD_SHORT w logicdefines.inc i w nazwie stosu „sword_short pile 01”. Teksty gracza się nie zmieniają; mapy oryginału z dawną pisownią czyta importer.",
   "file": "Data/logic/goodtypes.ini",
-  "sha256": "81812012dfc64a4a97c397c853978cb8c9da5b2183a8b2a6cabac441c7d2f8dd",
+  "sha256": "da690148235bd5c38bcb4a9e4ba48ff4b1bce3716a29dc186ca693b3368f8100",
   "lines": [
     { "from": "landscapetype 41", "to": [] },
     { "from": "landscapetype 45", "to": [] },
