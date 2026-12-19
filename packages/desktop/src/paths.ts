@@ -18,6 +18,8 @@ const FAULTS_DIR = 'faults';
 /** The folder under Electron's `userData` that keeps what the system's trash refused: removed maps,
  *  versions and map files, for the user to take back. Entries are deleted after 30 days. */
 const TRASH_DIR = 'trash';
+/** Holds the installer a Windows update downloaded; emptied at every start. */
+const UPDATES_DIR = 'updates';
 
 /** The env override Vite honours too: an absolute path or one relative to the repo root. */
 export const CONTENT_DIR_ENV = 'ON_CONTENT_DIR';
@@ -81,6 +83,10 @@ export function ownTrashRoot(userDataPath: string): string {
 /** Where recorded shell faults wait for the page: `<userData>/faults/<id>.json`. */
 export function faultsRoot(userDataPath: string): string {
   return join(userDataPath, FAULTS_DIR);
+}
+
+export function updatesRoot(userDataPath: string): string {
+  return join(userDataPath, UPDATES_DIR);
 }
 
 /** The folder Electron names the profile after: `package.json`'s `productName`, else its `name`, in

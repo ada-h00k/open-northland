@@ -90,6 +90,22 @@ Installers include the content needed to play. The shell requests the discrete G
 line. The FPS breakdown and `perf().gpu.adapter` show the adapter actually used by WebGL. If Windows
 still chooses the integrated GPU, set the app to **High performance** in Settings > System > Display > Graphics.
 
+### Desktop updates
+
+An installed Windows build and a Linux AppImage read `<site>/downloads/update.json` before the game opens and
+offer a newer release. The document is `{ "schema": 1, "release", "signature" }`: `release` is the JSON text
+`{ "version", "files": [{ "platform", "arch", "kind", "name", "size", "sha256", "url" }] }`, and `signature` the
+Base64 Ed25519 signature over its bytes. A fork that ships installers replaces `UPDATE_PUBLIC_KEY` in
+`packages/desktop/src/update/release.ts` with its own key.
+
+To try the window without an installed build, serve a document signed with a key of your own:
+
+```bash
+ON_UPDATE_BUILD=installer ON_UPDATE_PUBLIC_KEY=<base64 SPKI> ON_SITE_URL=http://127.0.0.1:<port> npm run desktop
+```
+
+A change to the install step needs a real update between two installers on Windows.
+
 ## Brand assets
 
 ```bash

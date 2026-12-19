@@ -900,6 +900,7 @@ export const itSurfaces = {
     reload: 'Ricarica la pagina',
     download: 'Scarica la versione {version}',
     downloadUnnamed: 'Scarica la nuova versione',
+    update: 'Aggiorna il gioco',
   },
   loading: {
     verify: 'Verifica della mappa…',

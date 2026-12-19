@@ -1,5 +1,5 @@
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { signInPage } from '@open-northland/data';
 import { apiAddresses, apiBases } from '@open-northland/platform/api-address';
 import { app, type BrowserWindow, Menu, net, safeStorage, screen, shell } from 'electron';
@@ -29,9 +29,12 @@ import {
   readOriginalGameState,
   writeOriginalGameState,
 } from './original-game/state.js';
-import { CONTENT_DIR_ENV, faultsRoot, resolveShellRoots } from './paths.js';
+import { CONTENT_DIR_ENV, faultsRoot, resolveShellRoots, updatesRoot } from './paths.js';
 import { API_URL_ENV, externalPageUrl, initialGameUrl, SITE_URL_ENV } from './protocol/routing.js';
 import { GAME_URL, handleAppProtocol, registerAppScheme } from './protocol/scheme.js';
+import { UPDATE_PUBLIC_KEY_ENV, updatableBuild } from './update/build.js';
+import { DEFAULT_SITE_URL } from './update/check.js';
+import { createUpdater, type Updater } from './update/updater.js';
 import { createWindow } from './window/create.js';
 import { shellLocaleFor } from './window/leave-prompt.js';
 import { WINDOW_STATE_FILE } from './window/state.js';
@@ -65,12 +68,16 @@ if (app.requestSingleInstanceLock()) {
   recordProcessFaults(faults);
 
   let mainWindow: BrowserWindow | undefined;
+  let updater: Updater | null = null;
   const showGame = (): void => {
     if (mainWindow === undefined || mainWindow.isDestroyed()) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
   };
-  app.on('second-instance', showGame);
+  app.on('second-instance', () => {
+    if (mainWindow === undefined) updater?.focus();
+    else showGame();
+  });
 
   void app.whenReady().then(async () => {
     const menu = applicationMenuTemplate(process.platform, app.isPackaged);
@@ -78,6 +85,26 @@ if (app.requestSingleInstanceLock()) {
     const userData = app.getPath('userData');
     await moveOlderInstalledStore(userData);
     handleAppProtocol(roots, cpuUseSince);
+    const build = updatableBuild({
+      packaged: app.isPackaged,
+      platform: process.platform,
+      arch: process.arch,
+      execDir: dirname(process.execPath),
+      env: process.env,
+    });
+    if (build !== null) {
+      const siteOverride = externalPageUrl(process.env[SITE_URL_ENV] ?? '');
+      updater = createUpdater({
+        build,
+        site: siteOverride ?? DEFAULT_SITE_URL,
+        siteOverridden: siteOverride !== null,
+        runningVersion: app.getVersion(),
+        updatesDir: updatesRoot(userData),
+        publicKey: app.isPackaged ? undefined : process.env[UPDATE_PUBLIC_KEY_ENV],
+      });
+      // A newer release is offered before the game opens; the process leaves here when the player takes it.
+      if ((await updater.atStartup()) === 'installing') return;
+    }
     const originalGamePath = join(userData, ORIGINAL_GAME_STATE_FILE);
     const originalGame: OriginalGameRecord = {
       required: originalGameCheckWanted(app.isPackaged, process.env),
@@ -137,7 +164,9 @@ if (app.requestSingleInstanceLock()) {
         : null,
       editorAgent,
       account,
+      updater,
     });
+    updater?.dismiss();
     app.getGPUInfo('basic').then(
       (info) => console.info(describeGpuInfo(info)),
       () => console.info(describeGpuInfo(null)),

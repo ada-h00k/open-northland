@@ -57,7 +57,8 @@ function body(gap: VersionGap, source: VersionGapSource, copy: Messages): string
 }
 
 /** A reload button on the web; on the desktop a link the shell opens in the system browser, with the
- *  address beside it so the player knows where it leads. */
+ *  address beside it so the player knows where it leads, and before it the shell's own update where
+ *  the build can replace itself. */
 function updateStep(required: string | null, game: RunningGame, copy: Messages): HTMLElement {
   const text = copy.versionGap;
   const actions = node('div', 'version-gap__actions');
@@ -71,7 +72,23 @@ function updateStep(required: string | null, game: RunningGame, copy: Messages):
   const page = downloadPage();
   const label =
     required === null ? text.downloadUnnamed : formatMessage(text.download, { version: required });
-  const link = node('a', 'main-menu__primary version-gap__download', label);
+  const shellUpdate = window.desktop?.update;
+  if (shellUpdate !== undefined) {
+    const update = node('button', 'main-menu__primary', text.update);
+    update.type = 'button';
+    update.addEventListener('click', () => {
+      // A shell that cannot confirm the release leaves the player the download link beside it.
+      void shellUpdate.open().then((opened) => {
+        update.disabled = !opened;
+      });
+    });
+    actions.append(update);
+  }
+  const link = node(
+    'a',
+    shellUpdate === undefined ? 'main-menu__primary version-gap__download' : 'version-gap__download',
+    label,
+  );
   link.href = page;
   link.target = '_blank';
   link.rel = 'noopener';

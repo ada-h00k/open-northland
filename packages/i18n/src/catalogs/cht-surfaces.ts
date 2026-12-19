@@ -824,6 +824,7 @@ export const chtSurfaces = {
     reload: '重新載入頁面',
     download: '下載 {version} 版',
     downloadUnnamed: '下載新版本',
+    update: '更新遊戲',
   },
   // One label per `BootPhase`.
   loading: {

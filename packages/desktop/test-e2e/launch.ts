@@ -39,22 +39,35 @@ export async function openProfile(prefix: string): Promise<string> {
   return profile;
 }
 
+export interface LaunchOptions {
+  /** Stands in for the website, which is otherwise the closed port. */
+  readonly site?: string;
+  /** The system language the shell's own windows and dialogs speak. */
+  readonly lang?: string;
+}
+
 /** The built shell on `profile`, muted, with `env` over the test's own environment. */
 export function launchShell(
   profile: string,
   env: Readonly<Record<string, string>> = {},
+  { site = E2E_API_URL, lang }: LaunchOptions = {},
 ): Promise<ElectronApplication> {
   const inherited: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) if (value !== undefined) inherited[key] = value;
   return _electron.launch({
-    args: [packageRoot, `--user-data-dir=${profile}`, ...BROWSER_ARGS],
+    args: [
+      packageRoot,
+      `--user-data-dir=${profile}`,
+      ...BROWSER_ARGS,
+      ...(lang === undefined ? [] : [`--lang=${lang}`]),
+    ],
     // A test window never takes the cursor of whoever shares the machine, whatever the caller's shell set.
     env: {
       ...inherited,
       [CURSOR_CONFINE_ENV]: '0',
       ...env,
       [API_URL_ENV]: E2E_API_URL,
-      [SITE_URL_ENV]: E2E_API_URL,
+      [SITE_URL_ENV]: site,
     },
     timeout: 30_000,
   });

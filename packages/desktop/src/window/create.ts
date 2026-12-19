@@ -68,6 +68,8 @@ import {
   pickOriginalGame,
 } from '../original-game/gate.js';
 import { externalPageUrl, isAppUrl } from '../protocol/routing.js';
+import { UPDATE_OPEN_CHANNEL, UPDATE_SUPPORTED_CHANNEL } from '../update/channels.js';
+import type { Updater } from '../update/updater.js';
 import { isFullscreenChord, isGameSender, maximizedAfter, setFullScreen } from './control.js';
 import {
   FULLSCREEN_CHANGED_CHANNEL,
@@ -100,6 +102,8 @@ export interface WindowSetup {
   /** The editor agent, whose server's calls the page serves and whose switch the page sets. */
   readonly editorAgent: EditorAgent;
   readonly account: DesktopAccount;
+  /** Null for a build that cannot replace itself, which then offers the page no update. */
+  readonly updater: Updater | null;
 }
 
 export function createWindow({
@@ -111,6 +115,7 @@ export function createWindow({
   cursorHold,
   editorAgent,
   account,
+  updater,
 }: WindowSetup): BrowserWindow {
   const state = startupWindowState(
     readWindowState(statePath),
@@ -172,6 +177,12 @@ export function createWindow({
     if (!fromGame(event) || typeof active !== 'boolean') return undefined;
     return setFullScreen(win, active);
   });
+  ipcMain.on(UPDATE_SUPPORTED_CHANNEL, (event) => {
+    event.returnValue = fromGame(event) && updater !== null;
+  });
+  ipcMain.handle(UPDATE_OPEN_CHANNEL, (event) =>
+    fromGame(event) && updater !== null ? updater.openOver(win) : false,
+  );
   ipcMain.on(CURSOR_CONFINE_AVAILABLE_CHANNEL, (event) => {
     event.returnValue = fromGame(event) && cursorHold !== null;
   });

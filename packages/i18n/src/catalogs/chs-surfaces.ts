@@ -824,6 +824,7 @@ export const chsSurfaces = {
     reload: '重新加载页面',
     download: '下载版本 {version}',
     downloadUnnamed: '下载新版本',
+    update: '更新游戏',
   },
   // One label per `BootPhase`.
   loading: {

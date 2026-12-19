@@ -47,6 +47,7 @@ import {
 } from './maps/channels.js';
 import { ORIGINAL_GAME_STATUS_CHANNEL, PICK_ORIGINAL_GAME_CHANNEL } from './original-game/channels.js';
 import type { OriginalGamePick, OriginalGameStatus } from './original-game/gate.js';
+import { UPDATE_OPEN_CHANNEL, UPDATE_SUPPORTED_CHANNEL } from './update/channels.js';
 import {
   FULLSCREEN_CHANGED_CHANNEL,
   IS_FULLSCREEN_CHANNEL,
@@ -68,6 +69,11 @@ const cursorConfine =
           await ipcRenderer.invoke(SET_CURSOR_CONFINE_CHANNEL, mode);
         },
       }
+    : undefined;
+
+const update =
+  ipcRenderer.sendSync(UPDATE_SUPPORTED_CHANNEL) === true
+    ? { open: async (): Promise<boolean> => (await ipcRenderer.invoke(UPDATE_OPEN_CHANNEL)) === true }
     : undefined;
 
 // A worker of the page reaches the map store over a port: the page posts one end to its own window,
@@ -113,6 +119,7 @@ contextBridge.exposeInMainWorld('desktop', {
     },
   },
   ...(cursorConfine === undefined ? {} : { cursorConfine }),
+  ...(update === undefined ? {} : { update }),
   editorAgent: {
     serve: (handler: AgentHandler): void => {
       agentHandler = handler;

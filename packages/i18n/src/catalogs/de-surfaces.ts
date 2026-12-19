@@ -899,6 +899,7 @@ export const deSurfaces = {
     reload: 'Seite neu laden',
     download: 'Version {version} herunterladen',
     downloadUnnamed: 'Neue Version herunterladen',
+    update: 'Spiel aktualisieren',
   },
   loading: {
     verify: 'Karte wird überprüft…',

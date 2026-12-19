@@ -882,6 +882,7 @@ export const ruSurfaces = {
     reload: 'Перезагрузить страницу',
     download: 'Скачать версию {version}',
     downloadUnnamed: 'Скачать новую версию',
+    update: 'Обновить игру',
   },
   loading: {
     verify: 'Проверка карты…',

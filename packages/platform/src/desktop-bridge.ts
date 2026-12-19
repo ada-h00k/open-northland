@@ -11,6 +11,8 @@ declare global {
       /** Absent where the shell cannot hold the cursor inside its window. */
       readonly cursorConfine?: DesktopCursorConfine;
       readonly originalGame: DesktopOriginalGame;
+      /** Absent in a build that cannot replace itself: macOS, the portable exe, a developer's shell. */
+      readonly update?: DesktopUpdate;
       /** Absent in a shell build without the installed-map store. */
       readonly maps?: DesktopMaps;
       /** Absent in a shell build without fault recording. */
@@ -40,6 +42,12 @@ export interface DesktopFullscreen {
  */
 export interface DesktopCursorConfine {
   set(mode: 'never' | 'fullscreen' | 'always'): Promise<void>;
+}
+
+/** `window.desktop.update`: the shell downloads and installs a newer release itself. */
+export interface DesktopUpdate {
+  /** Opens the shell's update window; false when the shell could not confirm a newer release. */
+  open(): Promise<boolean>;
 }
 
 export interface DesktopOriginalGameStatus {

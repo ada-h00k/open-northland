@@ -847,6 +847,7 @@ export const plSurfaces = {
     reload: 'Przeładuj stronę',
     download: 'Pobierz wersję {version}',
     downloadUnnamed: 'Pobierz nową wersję',
+    update: 'Zaktualizuj grę',
   },
   loading: {
     verify: 'Weryfikowanie mapy…',

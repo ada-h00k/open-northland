@@ -851,6 +851,7 @@ export const enSurfaces = {
     reload: 'Reload the page',
     download: 'Download version {version}',
     downloadUnnamed: 'Download the new version',
+    update: 'Update the game',
   },
   // One label per `BootPhase`.
   loading: {

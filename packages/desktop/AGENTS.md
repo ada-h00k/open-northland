@@ -47,6 +47,18 @@
   the web page under `npm run dev` takes the same ones: a change there is a change of both.
 - Do not log requests, answers or addresses with a query.
 
+## Self-update
+
+`src/update/` lets an installed Windows build and a Linux AppImage replace themselves. macOS, the portable exe and an
+unpackaged shell never do.
+
+- The update document is trusted only through the Ed25519 signature checked against `UPDATE_PUBLIC_KEY`
+  (`release.ts`), never through its host. A packaged build reads no other key at run time.
+- A release that is not newer than the running one is ignored, so a replayed document never downgrades.
+- No answer, a bad document or a failed download leaves the running version playable. The update is an offer: leaving
+  the window in any way plays the running version.
+- A download takes its final name only once its size and SHA-256 match the document.
+
 ## Editor agent server
 
 `src/editor-agent/` lets AI clients on this machine call the map editor's tools over HTTP.
