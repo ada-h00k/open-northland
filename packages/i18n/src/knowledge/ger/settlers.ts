@@ -483,9 +483,10 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:food_simple|Nahrung]]', 'aus', 'Soldaten'],
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
-              ['Nahrungstränke, Wachtränke, Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
+              ['Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
+              ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
               [
-                'Nahrungsamulett, Wachbleibamulett, Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
+                'Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
                 'aus',
                 'Zivilisten, Arbeiter, Soldaten',
               ],
@@ -497,7 +498,7 @@ export const SETTLERS: ArticleGroup = {
               ['Abbauer versetzen ihre Fahne automatisch', 'aus', '[[job:collector|Abbauer]] mit Fahne'],
               ['Familien gründen', 'aus', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],
             ],
-            foot: 'Bei Met, Tränken und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet.',
+            foot: 'Bei Met, Tränken und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet. Die Zeile einer Ware, die dein Volk nicht herstellt, etwa der Berserkertrank außerhalb der Wikinger, erscheint nur, solange deine Lager welche haben.',
           },
         },
         {
@@ -686,7 +687,7 @@ export const SETTLERS: ArticleGroup = {
             'Verschiedene Amulette wirken zusammen: Stärke und Treffer ergeben bei erfolgreichem Wurf ×{{amulet.comboFactor}}.',
             'Ein kritischer Treffer kann den Schlag des getroffenen Gegners abbrechen, bevor er trifft, und ihn {{amulet.stunSeconds}} s lang betäuben. Die Chance beträgt {{amulet.stunBasePct}}% plus den Prozentsatz der Lebenspunkte, den der Treffer gekostet hat. Fahrzeuge sind nicht betroffen.',
             'Mit Nahrungsamulett geht der Siedler nie essen, mit Wachbleibamulett nie schlafen.',
-            'Mit dem Amulett des Wanderers trinkt der Siedler keinen Met, und der Assistent schickt ihn weder nach Met noch nach Nahrungs- oder Wachtränken.',
+            'Mit dem Amulett des Wanderers trinkt der Siedler keinen Met, und der Assistent schickt ihn nicht nach Met.',
           ],
         },
         {

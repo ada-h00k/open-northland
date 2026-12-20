@@ -474,9 +474,10 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:food_simple|Food]]', 'off', 'Soldiers'],
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
-              ['Nourishing potions, Stamina potions, Healing potions', 'off', 'Civilians, Workers, Soldiers'],
+              ['Healing potions', 'off', 'Civilians, Workers, Soldiers'],
+              ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
               [
-                "Amulet: Nourishing, Stamina, Wanderer's, Strength, Defence, Precision, Wind",
+                "Amulet: Wanderer's, Strength, Defence, Precision, Wind",
                 'off',
                 'Civilians, Workers, Soldiers',
               ],
@@ -488,7 +489,7 @@ export const SETTLERS: ArticleGroup = {
               ['Extractors move their flag automatically', 'off', '[[job:collector|Extractor]] with a flag'],
               ['Found families', 'off', 'homeless Woman, Woman with a dwelling, family that moved out'],
             ],
-            foot: 'For Mead, potions and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag.',
+            foot: 'For Mead, potions and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag. A row for a good your nation does not make, such as Berserker\'s Brew outside the Vikings, shows only while your stores hold some.',
           },
         },
         {
@@ -673,7 +674,7 @@ export const SETTLERS: ArticleGroup = {
             'Different amulets work together: Strength and Precision give ×{{amulet.comboFactor}} on a lucky roll.',
             'A critical blow can break the swing of the enemy it hits before that swing lands and stun him for {{amulet.stunSeconds}} s. The chance is {{amulet.stunBasePct}}% plus the percent of health the blow took. Vehicles are not affected.',
             'With a Nourishing Amulet a settler never goes to eat, and with an Amulet of Stamina he never goes to sleep.',
-            "With a Wanderer's Amulet a settler drinks no Mead, and the Assistant does not send him for Mead or for Nourishing or Stamina Potions.",
+            "With a Wanderer's Amulet a settler drinks no Mead, and the Assistant does not send him for Mead.",
           ],
         },
         {

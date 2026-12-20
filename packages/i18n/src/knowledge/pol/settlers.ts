@@ -477,13 +477,10 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
               ['[[good:mead|Miód pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              ['Lecznicze mikstury', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               [
-                'Odżywcze mikstury, Mikstury wytrzymałości, Lecznicze mikstury',
-                'wyłączone',
-                'Cywile, Pracownicy, Żołnierze',
-              ],
-              [
-                'Amulet: Odżywczy, Wytrzymałości, Wędrowca, Siły, Obrony, Precyzji, Wiatru',
+                'Amulet: Wędrowca, Siły, Obrony, Precyzji, Wiatru',
                 'wyłączone',
                 'Cywile, Pracownicy, Żołnierze',
               ],
@@ -495,7 +492,7 @@ export const SETTLERS: ArticleGroup = {
               ['Zbieracze automatycznie przenoszą flagę', 'wyłączony', '[[job:collector|Zbieracz]] z flagą'],
               ['Zakładaj rodziny', 'wyłączony', 'bezdomna kobieta, kobieta z domem, wyprowadzona rodzina'],
             ],
-            foot: 'Przy Miodzie Pitnym, miksturach i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec.',
+            foot: 'Przy Miodzie Pitnym, miksturach i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec. Wiersz towaru, którego twój naród nie wytwarza, jak Wywar Berserkera poza Wikingami, widać tylko wtedy, gdy masz go w magazynie.',
           },
         },
         {
@@ -677,7 +674,7 @@ export const SETTLERS: ArticleGroup = {
             'Różne amulety działają razem: Siła i Precyzja dają ×{{amulet.comboFactor}} przy udanym losowaniu.',
             'Cios krytyczny może zerwać zamach trafionego wroga, zanim ten uderzy, i ogłuszyć go na {{amulet.stunSeconds}} s. Szansa to {{amulet.stunBasePct}}% plus procent życia, który cios zabrał. Pojazdów to nie dotyczy.',
             'Z Odżywczym Amuletem osadnik nie chodzi jeść, a z Amuletem Wytrzymałości nie chodzi spać.',
-            'Z Amuletem Wędrowca osadnik nie pije Miodu Pitnego, a Asystent nie posyła go po miód ani po Odżywcze mikstury i Mikstury wytrzymałości.',
+            'Z Amuletem Wędrowca osadnik nie pije Miodu Pitnego, a Asystent nie posyła go po miód.',
           ],
         },
         {

@@ -487,13 +487,14 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:food_simple|Cibo]]', 'spento', 'Soldati'],
               ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],
+              ['Pozioni di guarigione', 'spento', 'civili, lavoratori, soldati'],
               [
-                'Pozioni nutrienti, Pozioni di resistenza, Pozioni di guarigione',
+                '[[good:potion_berserker|Infuso del berserker]]',
                 'spento',
-                'civili, lavoratori, soldati',
+                'Soldati che combattono corpo a corpo',
               ],
               [
-                'Amuleto: nutrimento, resistenza, viandante, forza, difesa, precisione, vento',
+                'Amuleto: viandante, forza, difesa, precisione, vento',
                 'spento',
                 'civili, lavoratori, soldati',
               ],
@@ -509,7 +510,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['Fonda famiglie', 'spento', 'donna senza casa, donna con una casa, famiglia trasferita'],
             ],
-            foot: "Per idromele, pozioni e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina.",
+            foot: "Per idromele, pozioni e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina. La riga di un bene che il tuo popolo non produce, come l'Infuso del berserker fuori dai Vichinghi, compare solo finché ne hai in magazzino.",
           },
         },
         {
@@ -698,7 +699,7 @@ export const SETTLERS: ArticleGroup = {
             'Amuleti diversi agiscono insieme: forza e precisione danno ×{{amulet.comboFactor}} con un colpo fortunato.',
             "Un colpo critico può interrompere l'attacco del nemico colpito prima che vada a segno e stordirlo per {{amulet.stunSeconds}} s. La probabilità è {{amulet.stunBasePct}}% più la percentuale di salute tolta dal colpo. I veicoli non ne risentono.",
             'Con un amuleto del nutrimento un colono non va mai a mangiare, e con un amuleto della resistenza non va mai a dormire.',
-            "Con l'amuleto del viandante un colono non beve idromele, e l'assistente non lo manda a prendere idromele né pozioni nutrienti o di resistenza.",
+            "Con l'amuleto del viandante un colono non beve idromele, e l'assistente non lo manda a prendere idromele.",
           ],
         },
         {

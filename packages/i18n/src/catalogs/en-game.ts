@@ -1651,14 +1651,6 @@ export const enGame = {
           tip: 'Every soldier without food fetches some from the store before he fetches mead. Together with mead it becomes provisions in his bag. Civilians and Workers never get it.',
         },
         giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
-        giveFoodPotions: {
-          label: 'Nourishing potions',
-          tip: 'Every man without a nourishing potion fetches one from the store. The large bottle first, the small one when no large one is left.',
-        },
-        giveStaminaPotions: {
-          label: 'Stamina potions',
-          tip: 'Every man without a stamina potion fetches one from the store. The large bottle first, the small one when no large one is left.',
-        },
         giveHealingPotions: {
           label: 'Healing potions',
           tip: 'Every man without a healing potion fetches one from the store. The Healing Potion first, the small one when none is left.',
@@ -1666,14 +1658,6 @@ export const enGame = {
         giveBerserkerBrew: {
           label: "Berserker's Brew",
           tip: 'Every soldier without one fetches one from the store. Those who fight at range take none.',
-        },
-        giveFoodAmulet: {
-          label: 'Nourishing Amulet',
-          tip: 'Every man without one fetches one from the store. It keeps its bearer fed.',
-        },
-        giveStaminaAmulet: {
-          label: 'Amulet of Stamina',
-          tip: 'Every man without one fetches one from the store. It keeps its bearer rested.',
         },
         giveStrengthAmulet: {
           label: 'Amulet of Strength',

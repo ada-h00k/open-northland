@@ -10,12 +10,8 @@ export type GiveSwitchId =
   | 'giveIronTools'
   | 'giveFood'
   | 'giveMead'
-  | 'giveFoodPotions'
-  | 'giveStaminaPotions'
   | 'giveHealingPotions'
   | 'giveBerserkerBrew'
-  | 'giveFoodAmulet'
-  | 'giveStaminaAmulet'
   | 'giveStrengthAmulet'
   | 'giveDefenseAmulet'
   | 'giveCriticalHitAmulet'
@@ -28,12 +24,8 @@ export const GRANT_IDS: readonly AssistantGrantId[] = [
   'giveIronTools',
   'giveFood',
   'giveMead',
-  'giveFoodPotions',
-  'giveStaminaPotions',
   'giveHealingPotions',
   'giveBerserkerBrew',
-  'giveFoodAmulet',
-  'giveStaminaAmulet',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',
@@ -54,12 +46,8 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
   giveIronTools: ['tool_iron'],
   giveFood: ['food_simple'],
   giveMead: ['mead'],
-  giveFoodPotions: ['potion_food_big', 'potion_food_small'],
-  giveStaminaPotions: ['potion_stamina_big', 'potion_stamina_small'],
   giveHealingPotions: ['potion_heal_big', 'potion_heal_small'],
   giveBerserkerBrew: ['potion_berserker'],
-  giveFoodAmulet: ['amulet_food'],
-  giveStaminaAmulet: ['amulet_stamina'],
   giveStrengthAmulet: ['amulet_strength'],
   giveDefenseAmulet: ['amulet_defense'],
   giveCriticalHitAmulet: ['amulet_crithit'],
@@ -75,11 +63,7 @@ export const GIVE_SWITCH_IDS: readonly GiveSwitchId[] = GRANT_IDS.filter(
  *  which only a soldier carries, or a rage draught, which only a soldier who fights hand to hand takes. */
 export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveMead',
-  'giveFoodPotions',
-  'giveStaminaPotions',
   'giveHealingPotions',
-  'giveFoodAmulet',
-  'giveStaminaAmulet',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',

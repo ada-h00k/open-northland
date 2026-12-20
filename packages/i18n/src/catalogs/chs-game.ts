@@ -1600,14 +1600,6 @@ export const chsGame = {
           tip: '每个没有食物的士兵都会先去仓库领取食物，再去领蜂蜜酒。食物和蜂蜜酒会在他的行囊里合成干粮。平民和工人领不到食物。',
         },
         giveMead: { label: '蜂蜜酒', tip: '每个没有蜂蜜酒的成年男人都会去仓库领取。' },
-        giveFoodPotions: {
-          label: '营养药水',
-          tip: '每个没有营养药水的男人都会去仓库领一瓶。先领大瓶，没有大瓶时才领小瓶。',
-        },
-        giveStaminaPotions: {
-          label: '耐力药水',
-          tip: '每个没有耐力药水的男人都会去仓库领一瓶。先领大瓶，没有大瓶时才领小瓶。',
-        },
         giveHealingPotions: {
           label: '治疗药水',
           tip: '每个没有治疗药水的男人都会去仓库领一瓶。先领治疗药水，没有时才领小型治疗药水。',
@@ -1615,14 +1607,6 @@ export const chsGame = {
         giveBerserkerBrew: {
           label: '狂战士药剂',
           tip: '每个没有的士兵都会去仓库领一瓶。远程作战的士兵不领。',
-        },
-        giveFoodAmulet: {
-          label: '营养护符',
-          tip: '每个没有的男人都会去仓库领一个。佩戴者不会挨饿。',
-        },
-        giveStaminaAmulet: {
-          label: '耐力护符',
-          tip: '每个没有的男人都会去仓库领一个。佩戴者不会疲倦。',
         },
         giveStrengthAmulet: {
           label: '力量护符',

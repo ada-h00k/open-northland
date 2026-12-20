@@ -1630,14 +1630,6 @@ export const plGame = {
           label: 'Miód pitny',
           tip: 'Każdy dorosły mężczyzna bez miodu pitnego pójdzie po niego do magazynu.',
         },
-        giveFoodPotions: {
-          label: 'Odżywcze mikstury',
-          tip: 'Każdy bez odżywczej mikstury pójdzie po nią do magazynu. Najpierw duża butelka, mała dopiero gdy dużych nie ma.',
-        },
-        giveStaminaPotions: {
-          label: 'Mikstury wytrzymałości',
-          tip: 'Każdy bez mikstury wytrzymałości pójdzie po nią do magazynu. Najpierw duża butelka, mała dopiero gdy dużych nie ma.',
-        },
         giveHealingPotions: {
           label: 'Lecznicze mikstury',
           tip: 'Każdy bez leczniczej mikstury pójdzie po nią do magazynu. Najpierw Lecznicza Mikstura, Mała dopiero gdy tamtych nie ma.',
@@ -1645,14 +1637,6 @@ export const plGame = {
         giveBerserkerBrew: {
           label: 'Wywar Berserkera',
           tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu. Walczący na dystans go nie biorą.',
-        },
-        giveFoodAmulet: {
-          label: 'Odżywczy amulet',
-          tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący nie głoduje.',
-        },
-        giveStaminaAmulet: {
-          label: 'Amulet wytrzymałości',
-          tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący się nie męczy.',
         },
         giveStrengthAmulet: {
           label: 'Amulet siły',

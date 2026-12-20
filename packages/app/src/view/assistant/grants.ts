@@ -53,8 +53,8 @@ interface MakerContent extends GrantContent {
 }
 
 /** Whether a seat building as `buildTribes` makes a give switch's good: whether one of those nations has a
- *  job that enables one of the switch's goods. A switch whose goods no nation crafts (a good formed in the
- *  bag, a retired recipe) is every nation's. */
+ *  job that enables one of the switch's goods. A switch whose goods no job enables, such as food, is every
+ *  nation's. */
 export function giveSwitchMadeBy(
   content: MakerContent,
   buildTribes: () => readonly number[],

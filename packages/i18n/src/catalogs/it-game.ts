@@ -1671,14 +1671,6 @@ export const itGame = {
           tip: "Ogni soldato senza cibo ne preleva dal magazzino prima di andare a prendere l'idromele. Insieme all'idromele, nella sua bisaccia diventa provviste. Civili e Lavoratori non lo ricevono.",
         },
         giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
-        giveFoodPotions: {
-          label: 'Pozioni nutrienti',
-          tip: 'Ogni uomo senza pozione nutriente ne preleva una dal magazzino. Prima la bottiglia grande, la piccola quando le grandi sono finite.',
-        },
-        giveStaminaPotions: {
-          label: 'Pozioni di resistenza',
-          tip: 'Ogni uomo senza pozione di resistenza ne preleva una dal magazzino. Prima la bottiglia grande, la piccola quando le grandi sono finite.',
-        },
         giveHealingPotions: {
           label: 'Pozioni di guarigione',
           tip: 'Ogni uomo senza pozione di guarigione ne preleva una dal magazzino. Prima la Pozione di guarigione, la piccola quando sono finite.',
@@ -1686,14 +1678,6 @@ export const itGame = {
         giveBerserkerBrew: {
           label: 'Infuso del berserker',
           tip: 'Ogni soldato che ne è privo ne preleva uno dal magazzino. Chi combatte a distanza non lo prende.',
-        },
-        giveFoodAmulet: {
-          label: 'Amuleto del nutrimento',
-          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Mantiene sazio chi lo porta.',
-        },
-        giveStaminaAmulet: {
-          label: 'Amuleto della resistenza',
-          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Mantiene riposato chi lo porta.',
         },
         giveStrengthAmulet: {
           label: 'Amuleto della forza',

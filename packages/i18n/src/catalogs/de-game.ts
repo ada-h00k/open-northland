@@ -1775,14 +1775,6 @@ export const deGame = {
           label: 'Met',
           tip: 'Jeder erwachsene Mann ohne Met holt sich welchen aus dem Lager.',
         },
-        giveFoodPotions: {
-          label: 'Nahrungstränke',
-          tip: 'Jeder Mann ohne Nahrungstrank holt sich einen aus dem Lager. Zuerst die große Flasche, die kleine erst, wenn keine große mehr da ist.',
-        },
-        giveStaminaPotions: {
-          label: 'Wachtränke',
-          tip: 'Jeder Mann ohne Wachtrank holt sich einen aus dem Lager. Zuerst die große Flasche, die kleine erst, wenn keine große mehr da ist.',
-        },
         giveHealingPotions: {
           label: 'Heiltränke',
           tip: 'Jeder Mann ohne Heiltrank holt sich einen aus dem Lager. Zuerst den Heiltrank, den kleinen erst, wenn keiner mehr da ist.',
@@ -1790,14 +1782,6 @@ export const deGame = {
         giveBerserkerBrew: {
           label: 'Berserkertrank',
           tip: 'Jeder Soldat ohne einen holt sich einen aus dem Lager. Fernkämpfer nehmen keinen.',
-        },
-        giveFoodAmulet: {
-          label: 'Nahrungsamulett',
-          tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Sein Träger bleibt satt.',
-        },
-        giveStaminaAmulet: {
-          label: 'Wachbleibamulett',
-          tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Sein Träger bleibt ausgeruht.',
         },
         giveStrengthAmulet: {
           label: 'Stärkeamulett',

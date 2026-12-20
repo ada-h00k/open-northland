@@ -1601,14 +1601,6 @@ export const chtGame = {
           tip: '每位沒有食物的士兵都會先去倉庫領取食物，再去領蜂蜜酒。食物與蜂蜜酒會在他的行囊裡合成乾糧。平民和工人領不到食物。',
         },
         giveMead: { label: '蜂蜜酒', tip: '每位沒有蜂蜜酒的成年男性都會去倉庫領一些。' },
-        giveFoodPotions: {
-          label: '營養藥水',
-          tip: '每位沒有營養藥水的男性都會去倉庫領一瓶。先拿大瓶，沒有大瓶時才拿小瓶。',
-        },
-        giveStaminaPotions: {
-          label: '耐力藥水',
-          tip: '每位沒有耐力藥水的男性都會去倉庫領一瓶。先拿大瓶，沒有大瓶時才拿小瓶。',
-        },
         giveHealingPotions: {
           label: '治療藥水',
           tip: '每位沒有治療藥水的男性都會去倉庫領一瓶。先拿治療藥水，沒有時才拿小型治療藥水。',
@@ -1616,14 +1608,6 @@ export const chtGame = {
         giveBerserkerBrew: {
           label: '狂戰士藥劑',
           tip: '每位沒有的士兵都會去倉庫領一瓶。遠程作戰的士兵不領。',
-        },
-        giveFoodAmulet: {
-          label: '營養護符',
-          tip: '每位沒有的男性都會去倉庫領一個。它讓配戴者保持溫飽。',
-        },
-        giveStaminaAmulet: {
-          label: '耐力護符',
-          tip: '每位沒有的男性都會去倉庫領一個。它讓配戴者保持精神飽滿。',
         },
         giveStrengthAmulet: {
           label: '力量護符',
