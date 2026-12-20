@@ -104,7 +104,7 @@ export const enContent = {
     potion_berserker:
       "The berserker's brew is brewed only by the Viking druid, in the large alchemist's hut. A soldier who fights hand to hand drinks a sip by himself when a blow lands in the fight. He then flies into a rage: he strikes and walks faster, and blows hurt him less. Once the rage is over, he is slower than usual for a while.",
     potion_bark_skin:
-      "The bark skin potion is brewed by the druid in the large alchemist's hut from water, herbs, mushrooms and crockery. Whoever carries it drinks a sip by himself the moment an arrow wounds him. His skin then hardens like bark, and for a while most arrows glance off him without harm. Blows in a hand-to-hand fight and catapult stones land as usual.",
+      "The bark skin potion is brewed by the druid in the large alchemist's hut. Whoever carries it drinks a sip by himself the moment an arrow wounds him. His skin then hardens like bark, and for a while most arrows glance off him without harm. Blows in a hand-to-hand fight and catapult stones land as usual.",
   },
   goods: {
     wood: 'Wood',

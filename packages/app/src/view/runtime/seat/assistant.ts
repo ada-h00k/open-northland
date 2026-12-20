@@ -27,14 +27,16 @@ export function createSeatAssistant(
     (snapshot) => seatBookingsOf(snapshot, viewer.seat()),
     () => viewer.version(),
   );
+  const draughts = assistantDraughtSeam(host, host.content, viewer.seat, submit, writable);
   return {
     counters: assistantCountersSeam(host, viewer.seat, submit, writable),
     switches: assistantGrantsSeam(host, host.content, viewer.seat, submit, writable),
     weapons: assistantWeaponSeam(host, viewer.seat, submit, writable),
     armor: assistantArmorSeam(host, viewer.seat, submit, writable),
-    draughts: assistantDraughtSeam(host, host.content, viewer.seat, submit, writable),
+    draughts,
     bookings: () => bookingsFor(host.snapshot()),
-    shortages: () => assistantShortagesOf(host.snapshot(), host.content, viewer.seat()),
+    shortages: () =>
+      assistantShortagesOf(host.snapshot(), host.content, viewer.seat(), (id) => draughts.read(id).off),
     madeBySeat: giveSwitchMadeBy(host.content, () => buildTribes(seat.viewerPlayer())),
     access: () => (viewer.seat() === null ? 'noSeat' : seat.readOnly() ? 'watching' : 'control'),
     tooltip,

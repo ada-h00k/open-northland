@@ -1,10 +1,12 @@
 import {
   GOOD_AMULET_STRENGTH,
+  GOOD_BOW_LONG,
   GOOD_MEAD,
   GOOD_POTION_HEAL_BIG,
   GOOD_POTION_HEAL_SMALL,
   GOOD_PROVISIONS,
   GOOD_SHOES,
+  GOOD_SWORD_SHORT,
   GOOD_TOOL_IRON,
 } from '@open-northland/content/catalog/ids/economy/goods';
 import {
@@ -74,11 +76,22 @@ describe('assistantShortagesOf', () => {
       byGroup: { civilians: 1, workers: 2, soldiers: 1 },
     });
     expect(shortages.giveMead).toEqual({ lacking: 5, byGroup: { civilians: 1, workers: 2, soldiers: 2 } });
-    // A rage draught is the soldiers' alone.
-    expect(shortages.giveBerserkerBrew).toEqual({
-      lacking: 2,
-      byGroup: { civilians: 0, workers: 0, soldiers: 2 },
-    });
+    // A battle draught is the soldiers' alone.
+    const soldiersAlone = { lacking: 2, byGroup: { civilians: 0, workers: 0, soldiers: 2 } };
+    expect(shortages.giveBerserkerBrew).toEqual(soldiersAlone);
+    expect(shortages.giveBarkSkin).toEqual(soldiersAlone);
+  });
+
+  it("leaves out of a battle draught's count the soldiers whose weapon its line turns off", () => {
+    const snapshot = snapshotOf([
+      man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) }),
+      man(2, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT) }),
+      man(3, JOB_SOLDIER),
+    ]);
+    const off = (id: string) => (id === 'giveBarkSkin' ? [GOOD_BOW_LONG] : []);
+    const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, off);
+    expect(shortages.giveBarkSkin.byGroup.soldiers).toBe(2);
+    expect(shortages.giveMead.byGroup.soldiers).toBe(3);
   });
 
   it('pools a tool switch over the working trades alone, all of them workers', () => {

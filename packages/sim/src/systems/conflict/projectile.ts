@@ -161,7 +161,7 @@ function land(
 
 /**
  * Land shot `proj`'s blow on `victim`; null when computed damage is non-positive, the block when the
- * victim's weapon blocked the arrow. The victim's armor picks the damage column,
+ * victim's weapon or ward turned the arrow. The victim's armor picks the damage column,
  * as a melee swing's does. Original behavior: the blow comes from where the shot was loosed, which a
  * person's hit direction reads, and a siege shot (the only kind with an `impact`) is a vehicle's, which the
  * commander's amulets do not raise. A side not at war with the shooter, which only a `hitSelf` weapon reaches,

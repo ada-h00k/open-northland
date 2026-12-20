@@ -23,13 +23,16 @@ const VOLLEY = 40;
 const UNUSED = fx.fromInt(0);
 const ONE_SIP = fx.div(fx.fromInt(1), fx.fromInt(SIPS));
 
-function wardContent(chancePct: number): ContentSet {
+function wardContent(chancePct: number, shielded = false): ContentSet {
   const base = testContent();
   const sample = base.goods[0];
   if (sample === undefined) throw new Error('expected a good in testContent');
   const arrowWard = { seconds: WARD_SECONDS, chancePct, soundType: WOOD_THUD };
+  const shield = { chancePct: CERTAIN_PCT, soundType: WOOD_THUD };
   return {
     ...base,
+    // With `shielded`, every weapon blocks each arrow that comes at its bearer's front or side.
+    weapons: shielded ? base.weapons.map((weapon) => ({ ...weapon, arrowBlock: shield })) : base.weapons,
     goods: [
       ...base.goods,
       {
@@ -60,8 +63,9 @@ function person(sim: Simulation, x: number, player: number): Entity {
   return e;
 }
 
-function setup(chancePct = CERTAIN_PCT) {
-  const sim = new Simulation({ seed: 1, content: wardContent(chancePct), map: grassCellMap(12, 4) });
+function setup(chancePct = CERTAIN_PCT, shielded = false) {
+  const content = wardContent(chancePct, shielded);
+  const sim = new Simulation({ seed: 1, content, map: grassCellMap(12, 4) });
   const shooter = person(sim, 3, 0);
   const carrier = person(sim, 8, 1);
   sim.world.add(carrier, Equipment, {
@@ -109,6 +113,13 @@ describe('ward draught', () => {
     expect(land(sim, shooter, carrier, 'projectile')).toBeGreaterThan(0);
     expect(sim.world.has(carrier, ArrowWard)).toBe(true);
     expect(sim.world.get(carrier, Equipment).misc[0]).toBeNull();
+  });
+
+  it("leaves the first try to the bearer's weapon: an arrow it blocks drinks no sip", () => {
+    const { sim, shooter, carrier } = setup(CERTAIN_PCT, true);
+    expect(land(sim, shooter, carrier, 'projectile')).toBe('blocked');
+    expect(sim.world.has(carrier, ArrowWard)).toBe(false);
+    expect(degree(sim, carrier)).toBe(UNUSED);
   });
 
   it('is not drunk on a hand-to-hand blow or a siege stone, and turns neither', () => {

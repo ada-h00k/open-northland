@@ -103,7 +103,7 @@ export const itContent = {
     potion_berserker:
       "L'infuso del berserker è preparato solo dal druido dei vichinghi, nella grande capanna dell'alchimista. Un soldato che combatte corpo a corpo ne beve un sorso da solo quando nello scontro va a segno un colpo. Allora entra in furia: colpisce e cammina più in fretta, e i colpi lo feriscono meno. Finita la furia, per un po' è più lento del solito.",
     potion_bark_skin:
-      "La pozione pelle di corteccia è preparata dal druido nella grande capanna dell'alchimista con acqua, erbe, funghi e stoviglie. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. La sua pelle si indurisce allora come corteccia e per un po' la maggior parte delle frecce rimbalza su di lui senza danno. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre.",
+      "La pozione pelle di corteccia è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. La sua pelle si indurisce allora come corteccia e per un po' la maggior parte delle frecce rimbalza su di lui senza danno. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre.",
   },
   goods: {
     wood: 'Legno',

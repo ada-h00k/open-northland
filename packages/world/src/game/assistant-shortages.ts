@@ -21,7 +21,8 @@ import {
 
 /** How many of a seat's men a give switch would still dress: those in the switch's pool (the working
  *  trades for a tool, every grown man otherwise) with room for its good and none of its goods, nor a good
- *  formed from them, carried, in all and by group. Approximation of the assistant's pass, which also
+ *  formed from them, carried, in all and by group; a battle draught leaves out the soldiers whose
+ *  weapon its line turns off. Approximation of the assistant's pass, which also
  *  leaves a posted guard (for all but mead), a man on an errand, a rider and, for a rage draught, a soldier
  *  armed at range where they are: a count that stays above zero may hold such men. */
 export interface AssistantShortage {
@@ -34,9 +35,10 @@ export type AssistantShortages = Readonly<Record<GiveSwitchId, AssistantShortage
 type FilledSlot = 'boots' | 'tool' | 'misc';
 const FILLED_SLOTS: readonly FilledSlot[] = ['boots', 'tool', 'misc'];
 
-/** Per job, the grown men of one seat with room in each slot, and per misc good, how many of those with
- *  room in the misc row carry it (a man whose row is full needs nothing more, carrier or not). A man
- *  carrying two goods of one switch (both bottle sizes) is counted under each. */
+/** Per job and held weapon ({@link tallyKey}), the grown men of one seat with room in each slot, and per
+ *  misc good, how many of those with room in the misc row carry it (a man whose row is full needs nothing
+ *  more, carrier or not). A man carrying two goods of one switch (both bottle sizes) is counted under
+ *  each. */
 interface SeatTally {
   readonly open: Map<number, Record<FilledSlot, number>>;
   readonly heldOpen: Map<number, Map<number, number>>;
@@ -73,6 +75,24 @@ function roomOf(e: EntitySnapshot): { open: Record<FilledSlot, boolean>; heldOpe
   };
 }
 
+/** The span of the job part of a {@link tallyKey}; content job ids sit far below it. */
+const JOB_KEY_SPAN = 2 ** 10;
+
+/** The key a man of `job` counts under: the job, and above it the weapon good he holds, if any. */
+function tallyKey(job: number, weapon: number | undefined): number {
+  return weapon === undefined ? job : job + (weapon + 1) * JOB_KEY_SPAN;
+}
+
+/** The job of a {@link tallyKey}; a monster's {@link speciesKey} is its own. */
+function jobOfKey(key: number): number {
+  return key < 0 ? key : key % JOB_KEY_SPAN;
+}
+
+/** The weapon good of a {@link tallyKey}, or undefined for a man who holds none. */
+function weaponOfKey(key: number): number | undefined {
+  return key < JOB_KEY_SPAN ? undefined : Math.floor(key / JOB_KEY_SPAN) - 1;
+}
+
 /** The key a monster counts under in a {@link SeatTally} in place of a job, as it holds none: its species,
  *  which a read folds into the job the species is played as. Negative, so it meets no job. */
 function speciesKey(species: number): number {
@@ -86,7 +106,10 @@ function dressedMan(e: EntitySnapshot): { owner: number; job: number } | undefin
   if (!isSettler(e) || isFemale(e) || !isAdult(e)) return undefined;
   const owner = ownerPlayerOf(e);
   const species = speciesOfComponents(e.components);
-  const job = species === undefined ? settlerJobType(e) : speciesKey(species);
+  const trade = species === undefined ? settlerJobType(e) : undefined;
+  const weapon = slotGood((e.components.Equipment as { weapon?: unknown } | undefined)?.weapon);
+  const job =
+    species === undefined ? (trade === undefined ? undefined : tallyKey(trade, weapon)) : speciesKey(species);
   return owner === undefined || job === undefined ? undefined : { owner, job };
 }
 
@@ -237,16 +260,16 @@ function poolsOf(content: ContentSet): ContentPools {
   return pools;
 }
 
-const sum = (counts: Map<number, number> | undefined, jobs: readonly number[]): number =>
-  counts === undefined ? 0 : jobs.reduce((total, job) => total + (counts.get(job) ?? 0), 0);
+const NO_WEAPONS: readonly number[] = [];
 
 /** What each give switch of `seat` would still dress, off the gear tallies; nothing for no seat. A
  *  boots or tool switch dresses the men with that slot empty; a misc switch the men with a free misc
- *  place who carry none of its goods. */
+ *  place who carry none of its goods, less those holding a weapon `offWeapons` names for the switch. */
 export function assistantShortagesOf(
   snapshot: WorldSnapshot,
   content: ContentSet,
   seat: number | null,
+  offWeapons: (id: GiveSwitchId) => readonly number[] = () => NO_WEAPONS,
 ): AssistantShortages {
   const held = seat === null ? undefined : gearTalliesOf(snapshot).get(seat);
   if (held === undefined) return NO_SHORTAGES;
@@ -260,11 +283,22 @@ export function assistantShortagesOf(
       continue;
     }
     const { goods, slot, soldierOnly } = resolved;
+    const off = offWeapons(id);
+    const counted = (key: number, jobs: readonly number[]): boolean => {
+      const weapon = weaponOfKey(key);
+      return jobs.includes(jobOfKey(key)) && (weapon === undefined || !off.includes(weapon));
+    };
     const lackingAmong = (jobs: readonly number[]): number => {
       let open = 0;
-      for (const job of jobs) open += tallies.open.get(job)?.[slot] ?? 0;
-      const carried =
-        slot === 'misc' ? goods.reduce((n, good) => n + sum(tallies.heldOpen.get(good), jobs), 0) : 0;
+      for (const [key, room] of tallies.open) if (counted(key, jobs)) open += room[slot];
+      let carried = 0;
+      if (slot === 'misc') {
+        for (const good of goods) {
+          for (const [key, count] of tallies.heldOpen.get(good) ?? []) {
+            if (counted(key, jobs)) carried += count;
+          }
+        }
+      }
       return Math.max(0, open - carried);
     };
     // A tool goes to the working trades alone, every one of them a worker; a battle draught to the soldiers.
