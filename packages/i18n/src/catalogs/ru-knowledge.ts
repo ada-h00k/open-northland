@@ -101,6 +101,7 @@ export const ruKnowledge = {
       missing: 'Не хватает: {names}',
       missingMore: 'Не хватает: {names} и ещё {more}',
       mapForbidden: 'Запрещено на этой карте',
+      nations: 'Только: {names}',
     },
     unit: {
       seconds: '{value} с',
@@ -205,6 +206,7 @@ export const ruKnowledge = {
       },
       usesSip: { one: '{count} глоток', few: '{count} глотка', many: '{count} глотков' },
       usesPortion: { one: '{count} порция', few: '{count} порции', many: '{count} порций' },
+      usesShot: { one: '{count} выстрел', few: '{count} выстрела', many: '{count} выстрелов' },
     },
     building: {
       aura: {

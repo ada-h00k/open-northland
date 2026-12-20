@@ -261,6 +261,9 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'bark.uses': whole((base) => barkOf(base)?.uses),
   'bark.seconds': whole((base) => barkOf(base)?.arrowWard?.seconds),
   'bark.chancePct': whole((base) => barkOf(base)?.arrowWard?.chancePct),
+  'greekFire.uses': whole((base) => equipOf(base, 'greek_fire')?.uses),
+  'greekFire.bodyPct': whole(components.BURNING_ARROW_VS_BODY_PCT - PERCENT),
+  'greekFire.structurePct': whole(components.BURNING_ARROW_VS_STRUCTURE_PCT - PERCENT),
 };
 
 export const LIFE_FACTS: Readonly<Record<string, Fact>> = {

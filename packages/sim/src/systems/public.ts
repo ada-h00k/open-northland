@@ -91,6 +91,7 @@ export { DECK_ARCHER_LIMIT } from './conflict/deck-archers.js';
 export { DECK_RANGE_PENALTY_POINTS, deckShotIntervalTicks } from './conflict/deck-fire.js';
 export {
   APPROACH_BAND_DEPTH,
+  shotDamage,
   VEHICLE_DEFENCE_LEASH_POINTS,
   VEHICLE_SHOT_SETTLE_TICKS,
 } from './conflict/engage-vehicle.js';
@@ -468,6 +469,7 @@ export { mayStartWith, mayTakeOwnBody } from './spawn/start-equipment.js';
 export {
   buildingRowIsShareableStore,
   buildingRowKeepsPriority,
+  inputWantedBy,
   isYardHeap,
   MAX_GROUND_STACK,
   scaledBill,

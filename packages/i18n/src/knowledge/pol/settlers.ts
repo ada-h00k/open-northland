@@ -722,6 +722,14 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          tribes: ['byzantine'],
+          h: 'Ogień grecki',
+        },
+        {
+          tribes: ['byzantine'],
+          p: '[[good:greek_fire|Ogień grecki]] zajmuje miejsce w torbie jak mikstury i amulety. Robią go tylko Bizantyjczycy, w [[building:work_druid_01|Chatce alchemika 2]], z [[good:mushroom|grzyba]], [[good:crockery|naczyń]] i [[good:wood|drewna]]. Łucznik, który go niesie, strzela płonącymi strzałami, a każda strzała zużywa jeden z {{greekFire.uses}} strzałów. Płonąca strzała zadaje ludziom o {{greekFire.bodyPct}}% więcej obrażeń, a budynkom i pojazdom o {{greekFire.structurePct}}% więcej. [[building:catapult_byzantine|Bizantyjska katapulta]], którą Bizantyjczycy budują zamiast zwykłej, kosztuje dodatkowo {{catapultByzantine.greekFire}} szt. Ognia greckiego, strzela płonącymi kamieniami i jeździ szybciej.',
+        },
+        {
           h: 'Kto nosi',
         },
         {

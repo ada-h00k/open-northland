@@ -74,12 +74,15 @@ export const GOOD_POTION_BERSERKER = 169;
 export const GOOD_POTION_BARK_SKIN = 170;
 export const GOOD_JAVELIN = 171;
 export const GOOD_POISON = 172;
+export const GOOD_GREEK_FIRE = 175;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
 export const GOOD_OXCART = 160;
 export const GOOD_SHIP_SMALL = 161;
 export const GOOD_CATAPULT = 163;
+/** The catapult Byzantines build in its place, which the pipeline adds after the shipped goods. */
+export const GOOD_CATAPULT_BYZANTINE = 176;
 
 /** The classification only; the good itself, with its name and icon, lives once in the global catalog. */
 export type EquipGoodSpec = EquipClass & {
@@ -175,6 +178,9 @@ const ARROW_IN_WOOD_SOUND = 80;
 /** The bark skin potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
 const BARK_SKIN_SIPS = HEALING_POTION_USES;
 const BARK_SKIN_WARD = { seconds: 30, chancePct: 70, soundType: ARROW_IN_WOOD_SOUND } as const;
+
+/** The shots a jar of Greek fire lights, one use each; our balance. */
+const GREEK_FIRE_SHOTS = 30;
 
 /**
  * The throwing javelin, our item and our balance. A soldier who carries it throws at an enemy 3 to 7 map
@@ -445,6 +451,14 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     wears: true,
     uses: POISON_VIAL_USES,
     poisonOnHit: POISON_ON_HIT,
+  },
+  {
+    typeId: GOOD_GREEK_FIRE,
+    id: 'greek_fire',
+    category: 'misc',
+    wears: true,
+    uses: GREEK_FIRE_SHOTS,
+    burningShots: true,
   },
 ];
 

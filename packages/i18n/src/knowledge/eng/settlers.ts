@@ -722,6 +722,14 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          tribes: ['byzantine'],
+          h: 'Greek Fire',
+        },
+        {
+          tribes: ['byzantine'],
+          p: "[[good:greek_fire|Greek Fire]] takes a bag slot like potions and amulets. Only Byzantines make it, in the [[building:work_druid_01|Alchemist's Hut 2]], from [[good:mushroom|mushroom]], [[good:crockery|crockery]] and [[good:wood|wood]]. An archer carrying it shoots burning arrows, and each arrow uses up one of its {{greekFire.uses}} shots. A burning arrow deals {{greekFire.bodyPct}}% more damage to people and {{greekFire.structurePct}}% more to buildings and vehicles. The [[building:catapult_byzantine|Byzantine Catapult]], which Byzantines build instead of the Catapult, costs {{catapultByzantine.greekFire}} Greek Fire more, shoots burning stones and drives faster.",
+        },
+        {
           h: 'Who wears what',
         },
         {

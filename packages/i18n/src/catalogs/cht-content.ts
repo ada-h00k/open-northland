@@ -89,6 +89,7 @@ export const chtContent = {
     ship_small: '船',
     ship_big: '大船',
     catapult: '投石機',
+    catapult_byzantine: '拜占庭投石機',
     wonder_lighthouse_of_alexandria: '亞歷山大燈塔',
     wonder_gardens_of_semiramis: '空中花園',
     wonder_rhodos: '羅德島巨像',
@@ -169,6 +170,7 @@ export const chtContent = {
     potion_bark_skin: '樹皮藥水',
     javelin: '標槍',
     poison: '毒藥',
+    greek_fire: '希臘火',
     prey: '戰利品',
     sheep: '綿羊',
     cattle: '牛',
@@ -177,6 +179,7 @@ export const chtContent = {
     ship_small: '船',
     ship_big: '大船',
     catapult: '投石機',
+    catapult_byzantine: '拜占庭投石機',
     /** The vehicle type without a good of its own: the ox cart before its ox arrives. */
     cart_no_ox: '牛車框架',
     chest: '箱子',
@@ -657,6 +660,11 @@ export const chtContent = {
       title: '搬運工推車',
       summary:
         '倉庫的兩名搬運工各獲得一輛車：各自走到車旁取車，然後把北邊的木材堆運走，每趟運一整堆而不是一件。推手推車的搬運工和趕牛車的搬運工都顯示為駕車人物，行走和停下時皆然，車輛從原先停放處消失。',
+    },
+    'burning-shots': {
+      title: '燃燒的彈藥',
+      summary:
+        '四名帶著希臘火的弓手射出燃燒的箭：箭矢帶著火焰，對人多造成少量傷害，對建築和載具多造成一半傷害，射空之處會留下短暫的火。普通投石機向小屋投出普通石彈。下方一台灰色的拜占庭投石機投出燃燒的石彈：石彈在第二座小屋上炸成火球，並留下一片火，十秒內灼燒站在其中的任何人。再往下擺著一到五罐希臘火，旁邊是陶器和藥水，還有一座拜占庭和一座維京的鍊金小屋：只有拜占庭的那座收木材，用來製希臘火。',
     },
     'vehicle-catapult': {
       title: '投石機',

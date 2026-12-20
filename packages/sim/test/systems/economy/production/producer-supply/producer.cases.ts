@@ -297,6 +297,43 @@ describe('producer self-service - hauling the finished output', () => {
     expect(idle === cell(sim, 2, 0) || idle === cell(sim, 5, 0)).toBe(false);
   });
 
+  it("a bound CARRIER brings no input that only a product its nation may not have takes, another nation's does", () => {
+    const FRANK = VIKING + 1;
+    const base = testContent();
+    // The franks may have everything but the plank, so wood is no input of their twin mill.
+    const content = {
+      ...base,
+      tribes: base.tribes.map((tribe) =>
+        tribe.typeId !== FRANK
+          ? tribe
+          : {
+              ...tribe,
+              permissions: {
+                job: base.jobs.map((job) => job.typeId),
+                house: base.buildings.map((building) => building.typeId),
+                good: base.goods.map((good) => good.typeId).filter((good) => good !== PLANK),
+              },
+            },
+      ),
+    };
+    const porterAt = (tribe: number) => {
+      const sim = new Simulation({ seed: 1, content, map: grassMap(6, 1) });
+      const mill = buildingAt(sim, TWIN_MILL, 0, 0);
+      retribeHouse(sim.content, sim.world.mut(mill, Building), tribe);
+      buildingAt(sim, HEADQUARTERS, 3, 0, [[WOOD, 5]]);
+      const porter = settlerAt(sim, 3, 0, CARRIER, mill, tribe);
+      plannerSystem(sim.world, ctxOf(sim));
+      return {
+        capacity: stockCapacity(sim.world, ctxOf(sim), mill, WOOD),
+        lifts: sim.world.tryGet(porter, CurrentAtomic)?.effect,
+      };
+    };
+    expect(porterAt(VIKING).lifts).toMatchObject({ kind: 'pickup', goodType: WOOD });
+    const frank = porterAt(FRANK);
+    expect(frank.capacity).toBe(0);
+    expect(frank.lifts).not.toMatchObject({ kind: 'pickup', goodType: WOOD });
+  });
+
   /** The good the bakehouse's bound carrier lifts with both inputs at capacity and the given shelves. */
   function bakehouseCarrierHaul(
     plank: number,

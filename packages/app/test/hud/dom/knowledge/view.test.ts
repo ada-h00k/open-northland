@@ -7,7 +7,10 @@ import type {
 } from '@open-northland/world-view/knowledge/context';
 import type { EntryRef, KnowledgeSettlement } from '@open-northland/world-view/knowledge/model';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { knowledgeContent } from '../../../../../content/test/support/knowledge-content.js';
+import {
+  knowledgeContent,
+  nationScopedContent,
+} from '../../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeView } from '../../../../src/hud/dom/knowledge/view.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
 
@@ -77,8 +80,8 @@ const art: KnowledgeArt = {
 describe('the Knowledge view', () => {
   let view: KnowledgeView;
 
-  function mount(settlement: KnowledgeSettlement | null = null): KnowledgeView {
-    view = createKnowledgeView({ base: createKnowledgeBase(knowledgeContent()), art, settlement });
+  function mount(settlement: KnowledgeSettlement | null = null, content = knowledgeContent()): KnowledgeView {
+    view = createKnowledgeView({ base: createKnowledgeBase(content), art, settlement });
     document.body.append(view.element);
     view.open();
     return view;
@@ -212,6 +215,18 @@ describe('the Knowledge view', () => {
     expect(selectedTab()).toBe('goods');
     view.open({ calculator: 'wooden_spear' });
     expect(find('.stub-article').textContent).toBe('damage:wooden_spear');
+  });
+
+  it('turns an entry the picked nation may not have to its first row, though a link opens it', () => {
+    mount(null, nationScopedContent());
+    const nation = (index: number): void =>
+      view.element.querySelectorAll<HTMLElement>('.kn-tribes__item')[index]?.click();
+    view.open({ entry: { kind: 'good', id: 'bread' } });
+    expect(find('.stub-encyclopedia').textContent).toBe('good:bread');
+    nation(1);
+    expect(find('.stub-encyclopedia').textContent).toBe('good:bread');
+    nation(0);
+    expect(find('.stub-encyclopedia').textContent).toBe('good:wood');
   });
 
   it('search spans entries and article headings, grouped, and is itself a step', () => {

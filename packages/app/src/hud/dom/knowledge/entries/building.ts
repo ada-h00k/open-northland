@@ -22,12 +22,14 @@ import {
 } from '../../../knowledge/entry-blocks.js';
 import { stepsText, wholeText } from '../../../knowledge/entry-format.js';
 import { factText } from '../../../knowledge/facts/index.js';
+import { nationHasGood } from '../../../knowledge/nations.js';
 import { recipeTable } from './good.js';
 import {
   articleLinks,
   buildingLink,
   buildingPicture,
   type Child,
+  chipBlock,
   type EntryBlock,
   entryPage,
   factList,
@@ -37,6 +39,7 @@ import {
   goodLinks,
   jobLink,
   links,
+  nationChip,
   node,
   originBlock,
   paragraph,
@@ -54,18 +57,24 @@ const copy = () => messages().knowledge.entry;
 function statusBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock | null {
   const status = context.settlement?.status('building', building.typeId);
   const chip = status === undefined ? null : statusChip(status, true);
-  return chip === null ? null : { node: chip };
+  return chipBlock(chip, nationChip(context, { kind: 'building', id: building.id }));
 }
 
-function outputBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock {
+/** The recipes whose goods the picked nation may have; none leaves no block. */
+function outputBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock | null {
+  const { base } = context;
+  const made = building.recipes.filter(
+    (recipe) =>
+      recipe.outputs.every((output) => nationHasGood(base, output.goodType, context.tribe())) &&
+      (recipe.madeGood === null || nationMakes(base, context.tribe(), recipe.madeGood)),
+  );
+  if (made.length === 0) return null;
   return {
     node: section(
       copy().building.output,
       recipeTable(
         context,
-        building.recipes
-          .filter((r) => r.madeGood === null || nationMakes(context.base, context.tribe(), r.madeGood))
-          .map((recipe) => ({ building, recipe })),
+        made.map((recipe) => ({ building, recipe })),
       ),
     ),
   };

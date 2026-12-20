@@ -62,11 +62,18 @@ export const PICKUP_ATOMIC = 22;
 
 /** A `width`×`height` CELL strip of grass, upsampled to the half-cell navigation lattice. */
 
-export function settlerAt(sim: Simulation, x: number, y: number, jobType: number, boundTo?: Entity): Entity {
+export function settlerAt(
+  sim: Simulation,
+  x: number,
+  y: number,
+  jobType: number,
+  boundTo?: Entity,
+  tribe = VIKING,
+): Entity {
   const e = sim.world.create();
   sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(y) });
   addPerson(sim.world, e, {
-    tribe: VIKING,
+    tribe,
     jobType,
     hunger: fx.fromInt(0),
     fatigue: fx.fromInt(0),

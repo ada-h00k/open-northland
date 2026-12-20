@@ -163,13 +163,14 @@ const NOTE_GLYPH: Readonly<Record<StatusNoteKey, string>> = {
 /** Iron tools before wooden ones, as the assistant hands them out. */
 const GEAR_ORDER: readonly GiveSwitchId[] = ['giveBoots', 'giveIronTools', 'giveWoodenTools', 'giveJavelins'];
 /** The supplies: a soldier's food and the mead that makes it provisions, as the assistant hands them out,
- *  then the healing potions and last the fighters' draught. */
+ *  then the healing potions and last the fighters' draught and the archers' fire. */
 const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveFood',
   'giveMead',
   'giveHealingPotions',
   'giveBerserkerBrew',
   'giveBarkSkin',
+  'giveGreekFire',
 ];
 /** The amulets: the one that holds the body's needs, then the four for a fight and the road; the poison vial
  *  rides in the same bag slot. */

@@ -9,6 +9,7 @@ export {
 } from './draughts.js';
 export {
   BARE_HANDS_WORK_FACTOR_PCT,
+  burningShotSlotOf,
   carriedStepPenaltyPct,
   carriedStepTicksSaved,
   type DealtBlow,

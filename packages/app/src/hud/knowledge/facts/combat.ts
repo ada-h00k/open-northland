@@ -9,8 +9,13 @@ import {
   WALL_LOGIC_ID,
   wallConstructionBill,
 } from '@open-northland/content/map/palisade-rows';
-import { hexDistanceBetween, STONE_CLOSED_GATE_LOGIC_ID, STONE_WALL_LOGIC_ID } from '@open-northland/data';
-import { systems, TICKS_PER_SECOND } from '@open-northland/sim';
+import {
+  hexDistanceBetween,
+  ROAD_RESISTANCE,
+  STONE_CLOSED_GATE_LOGIC_ID,
+  STONE_WALL_LOGIC_ID,
+} from '@open-northland/data';
+import { components, systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import {
   coinDrillCoinsOf,
   coinDrillPointsOf,
@@ -39,6 +44,7 @@ import {
   type Fact,
   type FactReader,
   type FactValue,
+  goodTypeOf,
   oneDecimal,
   PERCENT,
   seconds,
@@ -122,6 +128,9 @@ const killedBy = (damage: FactReader, hitpoints: FactReader) =>
     const pool = hitpoints(base);
     return blow === undefined || pool === undefined ? undefined : (hitsToKill(blow, pool) ?? undefined);
   });
+
+/** The catapult Byzantines build in its place: its vehicle and its yard share the id. */
+const BYZANTINE_CATAPULT = 'catapult_byzantine';
 
 const catapultHp: FactReader = (base) => vehicleOf(base, 'catapult')?.hitpoints;
 
@@ -446,4 +455,23 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
     ]),
   ),
   'vs.catapult.arrowHits': killedBy((base) => hitOf(base, VIKING, 'house_bow', 'vehicle'), catapultHp),
+  'catapultByzantine.greekFire': whole((base) => {
+    const fire = goodTypeOf(base, 'greek_fire');
+    const yard = base.content.buildings.find((row) => row.id === BYZANTINE_CATAPULT);
+    return yard?.construction.find((line) => line.goodType === fire)?.amount;
+  }),
+  // How much faster it crosses a road point than at the original's pace, after the period rounds.
+  'catapultByzantine.fasterPct': whole((base) => {
+    const twin = base.content.vehicles.find((row) => row.id === BYZANTINE_CATAPULT);
+    if (twin === undefined) return undefined;
+    const siege = systems.isSiegeVehicle(twin);
+    const original = systems.vehicleMovePeriod(ROAD_RESISTANCE, siege);
+    const own = systems.vehicleMovePeriod(ROAD_RESISTANCE, siege, twin.drivePct);
+    return Math.round((original / own - 1) * PERCENT);
+  }),
+  'catapultByzantine.strongerPct': whole((base) => {
+    const pct = base.content.vehicles.find((row) => row.id === BYZANTINE_CATAPULT)?.shotDamagePct;
+    return pct === undefined ? undefined : pct - PERCENT;
+  }),
+  'groundFire.seconds': whole(components.GROUND_FIRE_TICKS / TICKS_PER_SECOND),
 };

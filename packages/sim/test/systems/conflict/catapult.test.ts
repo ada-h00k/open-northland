@@ -13,6 +13,9 @@ import {
   diplomacyStance,
   Engagement,
   FOG_MODE,
+  GROUND_FIRE_PULSE_DAMAGE_PCT,
+  GROUND_FIRE_PULSE_TICKS,
+  GroundFire,
   Health,
   Owner,
   Palisade,
@@ -22,6 +25,7 @@ import {
   SettlerProgress,
   Stance,
   seatPassenger,
+  setBurningShots,
   setDiplomacyStance,
   setHouseBehaviour,
   stampMissionBehaviour,
@@ -376,6 +380,45 @@ describe('catapult stances and scans', () => {
     expect(TOUGH_HOUSE - s.world.get(near, Health).hitpoints).toBe(hits.length * CATAPULT_VS_HOUSE);
     expect(s.world.get(catapult, Vehicle).task).toBe('attacks');
     expect(s.world.has(catapult, VehicleDrive)).toBe(false);
+  });
+
+  it('a burning stone lights a fire that burns who stands there each second, then goes out', () => {
+    const s = sim(grass(40, 10));
+    setBurningShots(s.world, catapultAt(s, 6, 8, P1), true);
+    const house = houseAt(s, 22, 8, P2, TOUGH_HOUSE);
+    let burst: SimEvent | undefined;
+    for (let i = 0; i < SHOT_TICKS && burst === undefined; i++) {
+      s.step();
+      burst = s.events.current().find((ev) => ev.kind === 'groundBurst');
+    }
+    if (burst?.kind !== 'groundBurst') throw new Error('no stone landed');
+    expect(burst.burning).toBe(true);
+    const [fire] = [...s.world.query(GroundFire)];
+    if (fire === undefined) throw new Error('no fire lit');
+    expect(s.world.get(fire, GroundFire)).toMatchObject({ hx: burst.at.hx, hy: burst.at.hy });
+    // With its mark gone the catapult looses no second stone: the fire alone wounds, its own side too.
+    s.world.destroy(house);
+    const { hx, hy, litTick, outTick } = s.world.get(fire, GroundFire);
+    const inFire = fighterAt(s, hx + 1, hy, P1);
+    const outside = fighterAt(s, hx + 3, hy, P1);
+    const pulse = Math.floor((CATAPULT_VS_BARE * GROUND_FIRE_PULSE_DAMAGE_PCT) / 100);
+    const burnTicks: number[] = [];
+    let hitpoints = s.world.get(inFire, Health).hitpoints;
+    let reported = 0;
+    while (s.tick <= outTick) {
+      s.step();
+      for (const ev of s.events.current())
+        if (ev.kind === 'projectileHit' && ev.target === inFire) reported++;
+      const now = s.world.get(inFire, Health).hitpoints;
+      // His own fight experience takes a point or so off the pulse.
+      if (hitpoints - now > pulse / 2 && hitpoints - now <= pulse) burnTicks.push(s.tick - litTick);
+      hitpoints = now;
+    }
+    const pulses = (outTick - litTick) / GROUND_FIRE_PULSE_TICKS;
+    expect(burnTicks).toEqual(Array.from({ length: pulses }, (_, i) => (i + 1) * GROUND_FIRE_PULSE_TICKS));
+    expect(reported).toBe(pulses);
+    expect(s.world.isAlive(fire)).toBe(false);
+    expect(s.world.get(outside, Health).hitpoints).toBe(s.world.get(outside, Health).max);
   });
 
   it('in the attack stance, backs off from a house that stands inside the near reach and then fires', () => {

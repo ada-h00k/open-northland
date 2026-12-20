@@ -1145,6 +1145,7 @@ export const itGame = {
       damageTaken: '-{pct}% di danno subito',
       walk: 'Marcia più veloce',
       frost: 'Raffredda e congela al colpo',
+      burning: 'Incendia le frecce',
       rage: 'Furia {seconds} s: colpi +{attack}%, marcia +{walk}%, danno subito -{taken}%',
       rageSpent: 'poi {seconds} s di sfinimento',
       rageMelee: 'solo per chi combatte corpo a corpo',
@@ -1155,6 +1156,7 @@ export const itGame = {
       throws: '{count} lanci',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
       doses: 'Colpi avvelenati: {count}',
+      shots: '{count} tiri',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
       soldierOnly: 'Nella bisaccia di un soldato: {effect}',
@@ -1700,6 +1702,10 @@ export const itGame = {
         giveBarkSkin: {
           label: 'Pozione pelle di corteccia',
           tip: "Ogni soldato senza pozione pelle di corteccia ne preleva una dal magazzino, nell'ordine delle armi qui sotto.",
+        },
+        giveGreekFire: {
+          label: 'Fuoco greco',
+          tip: "Ogni arciere che ne è privo ne preleva un vaso dal magazzino, nell'ordine delle armi qui sotto. Chi combatte corpo a corpo non lo prende.",
         },
         giveStrengthAmulet: {
           label: 'Amuleto della forza',
@@ -2467,6 +2473,7 @@ export const itGame = {
       starve: 'Esaurisci tutti i bisogni',
       chill: 'Raffredda',
       freeze: 'Congela',
+      ignite: 'Proiettili incendiari',
       fill: 'Riempi le scorte',
       finish: 'Completa la costruzione',
       erase: 'Cancella risorse',
@@ -2479,6 +2486,8 @@ export const itGame = {
       starve: 'Fai clic su un colono: ogni bisogno diventa subito urgente',
       chill: 'Clicca un colono: un quarto di brina piena, che poi si scioglie',
       freeze: 'Clicca un colono: un blocco di ghiaccio lo trattiene per 30 secondi',
+      ignite:
+        'Clicca un arciere, una torre o una catapulta: i suoi colpi bruciano, un secondo clic li spegne',
       fill: 'Fai clic su un edificio: ne riempie il magazzino',
       finish: "Fai clic su un cantiere: l'edificio sorge finito",
       erase:

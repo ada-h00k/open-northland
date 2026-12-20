@@ -3,6 +3,7 @@ import type { Article, ArticleGroup } from '@open-northland/i18n/knowledge/artic
 import { button, element, write } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import {
+  blockShownTo,
   findArticle,
   type LoadedArticles,
   loadArticles,
@@ -71,6 +72,7 @@ function articleBody(article: Article, scope: ArticleScope): HTMLElement {
     body.append(lead);
   }
   for (const block of article.blocks) {
+    if (!blockShownTo(block, scope.context.base, scope.context.tribe())) continue;
     if ('data' in block && block.data === 'matrix') body.append(createCalculator(scope.context));
     body.append(renderBlock(block, scope));
   }

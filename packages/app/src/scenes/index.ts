@@ -44,6 +44,7 @@ import { armorScene } from './combat/armor.js';
 import { barkSkinScene } from './combat/bark-skin.js';
 import { berserkerBrewScene } from './combat/berserker-brew.js';
 import { bowFlightScene } from './combat/bow-flight.js';
+import { burningShotsScene } from './combat/burning-shots.js';
 import { byzantineSpearsScene } from './combat/byzantine-spears.js';
 import { combatBloodScene } from './combat/combat-blood.js';
 import { combatGesturesScene } from './combat/combat-gestures.js';
@@ -213,6 +214,7 @@ export const SCENES: readonly SceneDefinition[] = [
   bowTrialsScene,
   monsterTrialsScene,
   bowFlightScene,
+  burningShotsScene,
   overheadIconsScene,
   weaponFacingsScene,
   armedIdleScene,

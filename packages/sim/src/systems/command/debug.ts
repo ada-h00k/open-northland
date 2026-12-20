@@ -1,6 +1,7 @@
 import {
   BerryBush,
   Building,
+  BurningShots,
   GroundDrop,
   Health,
   needsEnabled,
@@ -10,6 +11,7 @@ import {
   Settler,
   SettlerNeeds,
   Stockpile,
+  setBurningShots,
   UnderConstruction,
   Upgrading,
   Vehicle,
@@ -18,7 +20,7 @@ import type { Command } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { eventAt } from '../../core/events.js';
 import { type Fixed, fx, ONE } from '../../core/fixed.js';
-import type { World } from '../../ecs/world.js';
+import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { clearRepairedDamage, markShortPool } from '../economy/repair.js';
 import { unstampResourceFootprint } from '../footprint/index.js';
@@ -171,4 +173,11 @@ export function debugTeleport(
   if (terrain === undefined || !world.has(target, Person)) return;
   if (!terrain.inBounds(x, y) || !terrain.isWalkable(terrain.nodeAt(x, y))) return;
   teleportHuman(world, ctx, target, { hx: x, hy: y });
+}
+
+/** Flip `target`'s burning shots: a person, a building or a vehicle still standing. */
+export function debugToggleBurningShots(world: World, target: Entity): void {
+  if (!world.isAlive(target) || (world.tryGet(target, Health)?.hitpoints ?? 0) <= 0) return;
+  if (!world.has(target, Settler) && !world.has(target, Building) && !world.has(target, Vehicle)) return;
+  setBurningShots(world, target, !world.has(target, BurningShots));
 }

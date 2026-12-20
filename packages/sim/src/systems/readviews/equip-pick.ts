@@ -74,7 +74,8 @@ export function heroMayCarryClass(equip: EquipClass): boolean {
     equip.rage !== undefined ||
     equip.arrowWard !== undefined ||
     equip.thrown !== undefined ||
-    equip.poisonOnHit !== undefined
+    equip.poisonOnHit !== undefined ||
+    equip.burningShots === true
   );
 }
 

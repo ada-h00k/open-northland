@@ -101,10 +101,13 @@ const MOVE_PERIOD_MIN = 3;
 const PERCENT = 100;
 /** The catapult crosses a node in twice the period: a one-bit shift of the sum. */
 const SIEGE_PERIOD_SHIFT = 1;
-/** The ticks a vehicle spends crossing one map point from a node whose ground reads class `g`. */
-export function vehicleMovePeriod(g: number, siege: boolean): number {
+/** A vehicle type's drive pace in percent when it names none: the original's. */
+const VEHICLE_FULL_DRIVE_PCT = 100;
+/** The ticks a vehicle spends crossing one map point from a node whose ground reads class `g`, at
+ *  `drivePct` of the original's pace (a vehicle type's `drivePct`, a named addition), rounded. */
+export function vehicleMovePeriod(g: number, siege: boolean, drivePct = VEHICLE_FULL_DRIVE_PCT): number {
   const period = (g * MOVE_PERIOD_PER_CLASS + MOVE_PERIOD_BASE) << (siege ? SIEGE_PERIOD_SHIFT : 0);
-  return Math.max(MOVE_PERIOD_MIN, period);
+  return Math.max(MOVE_PERIOD_MIN, Math.round((period * VEHICLE_FULL_DRIVE_PCT) / drivePct));
 }
 
 /** The progress a tick adds toward {@link NODE_PROGRESS_FULL} under `period`: `(period + 9999) / period`,
@@ -1281,7 +1284,7 @@ export const vehicleMovementSystem: System = (world, ctx) => {
     }
     if (outcome !== 'enter') continue; // a fresh route's first leg starts next tick
     const stock = world.tryGet(e, VehicleStock);
-    const ground = vehicleMovePeriod(terrain.resistanceAt(here), isSiegeVehicle(type));
+    const ground = vehicleMovePeriod(terrain.resistanceAt(here), isSiegeVehicle(type), type.drivePct);
     const drag = cartSpeedLossPercent(ctx.content, type, stock === undefined ? 0 : vehicleLoad(stock));
     const period = ground + cartDragTicks(ground, drag);
     const facing = facingOfStep(anchor, next);

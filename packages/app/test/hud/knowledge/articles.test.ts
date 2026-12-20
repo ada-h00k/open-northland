@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { knowledgeContent } from '../../../../content/test/support/knowledge-content.js';
-import { fillTokens, tokensOf } from '../../../src/hud/knowledge/articles.js';
+import { knowledgeContent, FRANK, VIKING } from '../../../../content/test/support/knowledge-content.js';
+import { fillTokens, tokensOf, blockShownTo } from '../../../src/hud/knowledge/articles.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { HUMAN_HITPOINTS } from '../../../src/hud/knowledge/combat.js';
 import { FACTS, factText } from '../../../src/hud/knowledge/facts/index.js';
+
+describe('parseInline', () => {
+});
+
+describe('nation blocks', () => {
+  it('shows a block kept to nations only while one of them is picked', () => {
+    const base = createKnowledgeBase(knowledgeContent());
+    const kept: ArticleBlock = { tribes: ['frank'], p: 'x' };
+    expect(blockShownTo(kept, base, FRANK)).toBe(true);
+    expect(blockShownTo(kept, base, VIKING)).toBe(false);
+    expect(blockShownTo({ p: 'x' }, base, VIKING)).toBe(true);
+  });
+});
 
 describe('tokens', () => {
   const base = createKnowledgeBase(knowledgeContent());

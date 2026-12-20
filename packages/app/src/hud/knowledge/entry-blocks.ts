@@ -24,6 +24,7 @@ import { buildingHitpoints } from './base.js';
 import { rawCost, recipesOf } from './chains.js';
 import { combatTargets, isCatapult, isNamedHeroWeapon, landed, shownWeapons, weaponsOf } from './combat.js';
 import { cadenceText, rangeText, wholeText } from './entry-format.js';
+import { nationHas } from './nations.js';
 
 export type EntryCategory =
   'goods' | 'arms' | 'buildings' | 'wonders' | 'jobs' | 'vehicles' | 'animals' | 'tribes';
@@ -131,8 +132,16 @@ export interface CategoryRow {
   readonly name: string;
 }
 
-/** A category's rows, unsorted; the view sorts by the reader's locale. */
-export function categoryRows(base: KnowledgeBase, category: EntryCategory): readonly CategoryRow[] {
+/** A category's rows `tribe` may have, unsorted; the view sorts by the reader's locale. */
+export function categoryRows(
+  base: KnowledgeBase,
+  category: EntryCategory,
+  tribe: number,
+): readonly CategoryRow[] {
+  return everyCategoryRow(base, category).filter((row) => nationHas(base, row.entry, tribe));
+}
+
+function everyCategoryRow(base: KnowledgeBase, category: EntryCategory): readonly CategoryRow[] {
   const goods = (kept: (good: KnowledgeGood) => boolean): readonly CategoryRow[] =>
     base.goods.filter(kept).map((g) => ({ entry: { kind: 'good', id: g.id }, name: g.name }));
   const buildings = (kept: (building: KnowledgeBuilding) => boolean): readonly CategoryRow[] =>
@@ -341,9 +350,16 @@ export const jobWeapon = (
   tribe: number,
 ): KnowledgeWeapon | undefined => weaponsOf(base, tribe).find((w) => w.jobType === job.typeId);
 
-export type VehicleBlock = 'purpose' | 'numbers' | 'build' | 'links' | 'origin';
+export type VehicleBlock = 'status' | 'purpose' | 'numbers' | 'build' | 'links' | 'origin';
 
-export const VEHICLE_BLOCKS: readonly VehicleBlock[] = ['purpose', 'numbers', 'build', 'links', 'origin'];
+export const VEHICLE_BLOCKS: readonly VehicleBlock[] = [
+  'status',
+  'purpose',
+  'numbers',
+  'build',
+  'links',
+  'origin',
+];
 
 /** The vehicle's numbers worth a row: a zero says only that it lacks the thing. */
 export const vehicleHolds = (
@@ -353,12 +369,17 @@ export const vehicleHolds = (
   passengers: vehicle.passengerSlots > 0,
 });
 
-/** The weapon a vehicle fires, if any. */
-export const vehicleWeapon = (
+/** The weapon a vehicle fires, if any, at the damage its own shot lands. */
+export function vehicleWeapon(
   base: KnowledgeBase,
   vehicle: KnowledgeVehicle,
   tribe: number,
-): KnowledgeWeapon | undefined => weaponsOf(base, tribe).find((w) => w.jobType === vehicle.jobType);
+): KnowledgeWeapon | undefined {
+  const row = weaponsOf(base, tribe).find((w) => w.jobType === vehicle.jobType);
+  return row === undefined
+    ? undefined
+    : { ...row, damage: systems.shotDamage(row.damage, vehicle.shotDamagePct ?? undefined) };
+}
 
 export type AnimalBlock = 'yields' | 'facts' | 'film' | 'hunt' | 'attack' | 'links';
 

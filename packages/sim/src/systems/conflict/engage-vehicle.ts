@@ -1,5 +1,6 @@
 import { hexDistanceBetween, type VehicleType, type WeaponType } from '@open-northland/data';
 import {
+  BurningShots,
   Health,
   ownerOf,
   Position,
@@ -504,6 +505,17 @@ function firingNodes(
   return spots;
 }
 
+/** A vehicle shot's damage table: its weapon's, each column at `pct` percent rounded down when the
+ *  vehicle type names one. */
+export function shotDamage(damage: WeaponType['damage'], pct: number | undefined): WeaponType['damage'] {
+  if (pct === undefined) return { ...damage };
+  const scaled: Record<string, number> = {};
+  for (const column in damage) scaled[column] = Math.floor(((damage[column] ?? 0) * pct) / FULL_PCT);
+  return scaled;
+}
+
+const FULL_PCT = 100;
+
 /**
  * Loose the shot at the clip's event tick: the aim is scattered by the commander's roll against its
  * catapult experience, then a ground-burst projectile flies there through the shared projectile
@@ -529,16 +541,21 @@ function fire(
   const skill = world.tryGet(commander, SettlerProgress)?.experience.get(FIGHT_EXPERIENCE_TYPE.CATAPULT) ?? 0;
   const impactAt = scatter(ctx, terrain, here, aim, skill, weapon.maxRange);
   const impact = positionOfNode(impactAt.hx, impactAt.hy);
+  const burning = world.has(e, BurningShots);
   const shot = world.create();
   world.add(shot, Projectile, {
     source: commander,
     target: attack.target.kind === 'entity' ? attack.target.entity : null,
     player: ownerOf(world, e) ?? null,
     // Resolved per victim on landing: the burst strikes whatever stands there.
-    damage: { ...weapon.damage },
+    damage: shotDamage(
+      weapon.damage,
+      contentIndex(ctx.content).vehicles.get(state.vehicleType)?.shotDamagePct,
+    ),
     hitSounds: { ...weapon.hitSounds },
     weaponMainType: weapon.mainType ?? null,
     blowTicks: clipTicks,
+    ...(burning ? { burning: true as const } : {}),
     missSounds: { ...weapon.missSounds },
     munitionType: weapon.munitionType,
     hitSelf: weapon.hitSelf,
@@ -561,6 +578,7 @@ function fire(
     shooter: commander,
     ...(attack.target.kind === 'entity' ? { target: attack.target.entity } : {}),
     munitionType: weapon.munitionType,
+    ...(burning ? { burning: true as const } : {}),
     at: { hx: terrain.xOf(here), hy: terrain.yOf(here) },
   });
 }

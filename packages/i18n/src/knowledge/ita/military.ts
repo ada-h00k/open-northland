@@ -749,6 +749,10 @@ export const MILITARY: ArticleGroup = {
           p: 'Una catapulta è guidata da 1 soldato o eroe, con qualsiasi arma. Senza comandante non si muove e non tira. Le pietre non costano nulla. Salute, gittata, cadenza di tiro e costo sono sulla scheda della [[building:catapult|Catapulta]].',
         },
         {
+          tribes: ['byzantine'],
+          p: 'I Bizantini costruiscono invece la [[building:catapult_byzantine|Catapulta bizantina]]. Costa {{catapultByzantine.greekFire}} [[good:greek_fire|Fuoco greco]] in più, si muove il {{catapultByzantine.fasterPct}}% più veloce, la sua pietra fa il {{catapultByzantine.strongerPct}}% di danno in più e tira con la stessa cadenza, ma pietre infuocate: dove cade una pietra arde per {{groundFire.seconds}} s un fuoco che ferisce chiunque vi si trovi.',
+        },
+        {
           h: 'Pietra',
         },
         {

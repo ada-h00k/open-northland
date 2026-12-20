@@ -101,6 +101,7 @@ export const plKnowledge = {
       missing: 'Brakuje: {names}',
       missingMore: 'Brakuje: {names} i {more} więcej',
       mapForbidden: 'Ta mapa na to nie pozwala',
+      nations: 'Tylko: {names}',
     },
     unit: {
       seconds: '{value} s',
@@ -205,6 +206,7 @@ export const plKnowledge = {
       },
       usesSip: { one: '{count} łyk', few: '{count} łyki', many: '{count} łyków' },
       usesPortion: { one: '{count} porcja', few: '{count} porcje', many: '{count} porcji' },
+      usesShot: { one: '{count} strzał', few: '{count} strzały', many: '{count} strzałów' },
     },
     building: {
       aura: {

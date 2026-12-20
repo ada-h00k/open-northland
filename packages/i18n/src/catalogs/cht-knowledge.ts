@@ -100,6 +100,7 @@ export const chtKnowledge = {
       missing: '缺少：{names}',
       missingMore: '缺少：{names}等{more}項',
       mapForbidden: '此地圖禁止',
+      nations: '僅限：{names}',
     },
     unit: {
       seconds: '{value}秒',
@@ -200,6 +201,7 @@ export const chtKnowledge = {
       usesBlow: { one: '{count}次帶毒攻擊', few: '{count}次帶毒攻擊', many: '{count}次帶毒攻擊' },
       usesSip: { one: '{count}口', few: '{count}口', many: '{count}口' },
       usesPortion: { one: '{count}份', few: '{count}份', many: '{count}份' },
+      usesShot: { one: '{count}箭', few: '{count}箭', many: '{count}箭' },
     },
     building: {
       aura: {

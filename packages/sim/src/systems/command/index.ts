@@ -140,6 +140,7 @@ import {
   debugSetHealth,
   debugSetNeeds,
   debugTeleport,
+  debugToggleBurningShots,
 } from './debug.js';
 import { cancelUpgrade, placeBuilding, upgradeBuilding } from './placement.js';
 import { demolish, demolishSignpost, dropGood, placeResource } from './world-edit.js';
@@ -728,6 +729,9 @@ function applyCommand(
       return;
     case 'debugChill':
       chill(world, ctx, command.target, command.points);
+      return;
+    case 'debugToggleBurningShots':
+      debugToggleBurningShots(world, command.target);
       return;
     default:
       assertNever(command);

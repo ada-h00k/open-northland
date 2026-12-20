@@ -38,6 +38,22 @@ export interface BuildingSetSources extends LookValueSources {
   >[];
   readonly tribes: readonly TribeRecord[];
   readonly buildingBobs: readonly Pick<BuildingBob, 'tribeId' | 'typeId' | 'level' | 'editName'>[];
+  /** Houses Open Northland adds, which the file cannot name. */
+  readonly twinLooks?: readonly TwinLook[];
+}
+
+/** A house Open Northland adds in a shipped house's place: each set of one of `nations` draws `house` with
+ *  every look it has of `like`, through copies of `like`'s records under {@link twinEditName}. */
+export interface TwinLook {
+  readonly house: string;
+  readonly like: string;
+  readonly nations: readonly string[];
+}
+
+/** The edit name of the copy drawing `house` of the record `editName`: its own, so a map's name for the
+ *  shipped record keeps naming the shipped house. */
+export function twinEditName(editName: string, house: string): string {
+  return `${editName} (${house})`;
 }
 
 export interface BuildingSetLanes {
@@ -124,7 +140,7 @@ export function parseBuildingSets(json: unknown, sources: BuildingSetSources): B
   };
   const parsed = BuildingSetsDocument.safeParse(json);
   if (!parsed.success) return fail(z.prettifyError(parsed.error));
-  const doc = parsed.data;
+  const doc = withTwinLooks(parsed.data, sources.twinLooks ?? []);
 
   const typeBySlug = new Map(sources.buildings.map((b) => [b.id, b]));
   const slugOf = (typeId: number): string =>
@@ -191,6 +207,28 @@ export function parseBuildingSets(json: unknown, sources: BuildingSetSources): B
     tribes: sources.tribes.map((tribe) => {
       const buildingSet = setOfTribe.get(tribe.typeId);
       return buildingSet === undefined ? tribe : { ...tribe, buildingSet };
+    }),
+  };
+}
+
+type BuildingSetsDocument = z.infer<typeof BuildingSetsDocument>;
+
+function withTwinLooks(doc: BuildingSetsDocument, twins: readonly TwinLook[]): BuildingSetsDocument {
+  return {
+    ...doc,
+    sets: doc.sets.map((set) => {
+      const nation = set.nation;
+      const own = twins.filter((twin) => nation !== undefined && twin.nations.includes(nation));
+      const added = own.flatMap((twin) =>
+        set.looks
+          .filter((look) => look.houseType === twin.like)
+          .map((look) => ({
+            ...look,
+            houseType: twin.house,
+            record: { ...look.record, house: twinEditName(look.record.house, twin.house) },
+          })),
+      );
+      return added.length === 0 ? set : { ...set, looks: [...set.looks, ...added] };
     }),
   };
 }

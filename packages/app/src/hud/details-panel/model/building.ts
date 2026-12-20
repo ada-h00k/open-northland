@@ -691,6 +691,11 @@ export function buildingPanelModel(
   const { status } = statusReadOf(ctx, snapshot, ent, facts);
   const level = num(b.level) ?? 0;
   const { name, title, tier } = buildingTitleAndTier(ctx, ent);
+  // The sim also asks the tribes of the workers bound there; the panel reads the house's nation.
+  const inputWanted = (good: number): boolean =>
+    def === undefined ||
+    tribeId === undefined ||
+    systems.inputWantedBy(def, good, (made) => ctx.goodAllowed?.(made, tribeId, owner) ?? true);
   const stock = sharedWithViewer
     ? stockRows(
         ctx,
@@ -712,6 +717,7 @@ export function buildingPanelModel(
             shelfFactorOf(def, snapshot, ent),
             ent.components.Stockpile,
             ent.components.ProductionBonus,
+            inputWanted,
           ),
         );
   const meta = foreign

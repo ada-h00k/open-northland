@@ -184,6 +184,8 @@ export interface KnowledgeVehicle extends KnowledgeVehicleNumbers {
   readonly stockSlots: number;
   readonly commander: string | null;
   readonly commanderJob: number | null;
+  /** Its shot's damage in percent of its weapon row's; null strikes at full. */
+  readonly shotDamagePct: number | null;
   /** The numbers of each tribe that builds it otherwise, keyed by tribe type in string form. */
   readonly tribes: Readonly<Record<string, KnowledgeVehicleNumbers>>;
 }

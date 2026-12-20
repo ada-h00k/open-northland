@@ -16,6 +16,7 @@ export * from './ai/order.js';
 export * from './ai/strategy.js';
 export * from './arrow-ward.js';
 export * from './assistant.js';
+export * from './burning.js';
 export * from './chest.js';
 export * from './combat.js';
 export * from './custom-rules.js';

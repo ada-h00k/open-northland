@@ -336,17 +336,22 @@ export type SimEvent =
       readonly shooter: Entity;
       readonly target?: Entity;
       readonly munitionType: number;
+      /** The shot flew alight (`Projectile.burning`). */
+      readonly burning?: true;
       readonly at: HalfCellNode;
     }
   | {
       /**
        * A siege shot came down at `at`, once per shot whatever it struck. `smokeTicks` is the longest the
-       * smoke its landing raises lingers, absent for a weapon that raises none.
+       * smoke its landing raises lingers, absent for a weapon that raises none. A burning one lit a
+       * `GroundFire` there.
        */
       readonly kind: 'groundBurst';
       readonly projectile: Entity;
       readonly munitionType: number;
       readonly smokeTicks?: number;
+      /** The shot flew alight (`Projectile.burning`). */
+      readonly burning?: true;
       readonly at: HalfCellNode;
     }
   | {
@@ -375,6 +380,8 @@ export type SimEvent =
       readonly munitionType: number;
       readonly soundType?: number;
       readonly structure?: boolean;
+      /** The shot flew alight (`Projectile.burning`). */
+      readonly burning?: true;
       readonly at: HalfCellNode;
     }
   | {
@@ -391,6 +398,8 @@ export type SimEvent =
       readonly target: Entity;
       readonly munitionType: number;
       readonly soundType: number;
+      /** The shot flew alight (`Projectile.burning`). */
+      readonly burning?: true;
       readonly at: HalfCellNode;
     }
   | {
@@ -405,6 +414,8 @@ export type SimEvent =
       readonly shooter: Entity;
       readonly munitionType: number;
       readonly missSounds: Readonly<Record<string, number>>;
+      /** The shot flew alight (`Projectile.burning`). */
+      readonly burning?: true;
       readonly at: HalfCellNode;
     }
   | {

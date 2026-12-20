@@ -33,6 +33,9 @@ export interface ViewDetail {
   readonly buildingSigns: boolean;
   /** The smoke over the chimneys of houses someone works or eats in. */
   readonly chimneySmoke: boolean;
+  /** What trails a burning shot and rises off the fire it lights: embers, sparks and smoke. The flames
+   *  themselves stay in every tier. */
+  readonly fireEmbers: boolean;
 }
 
 /** Sim ticks one shore-wave frame holds while a tier stills the environment. */
@@ -68,6 +71,7 @@ export const VIEW_DETAILS: Readonly<Record<DetailTier, ViewDetail>> = {
     landscapeShadows: true,
     buildingSigns: true,
     chimneySmoke: true,
+    fireEmbers: true,
   },
   reduced: {
     tier: 'reduced',
@@ -80,6 +84,7 @@ export const VIEW_DETAILS: Readonly<Record<DetailTier, ViewDetail>> = {
     landscapeShadows: true,
     buildingSigns: true,
     chimneySmoke: true,
+    fireEmbers: true,
   },
   sparse: {
     tier: 'sparse',
@@ -92,6 +97,7 @@ export const VIEW_DETAILS: Readonly<Record<DetailTier, ViewDetail>> = {
     landscapeShadows: false,
     buildingSigns: true,
     chimneySmoke: true,
+    fireEmbers: false,
   },
   minimal: {
     tier: 'minimal',
@@ -104,6 +110,7 @@ export const VIEW_DETAILS: Readonly<Record<DetailTier, ViewDetail>> = {
     landscapeShadows: false,
     buildingSigns: false,
     chimneySmoke: false,
+    fireEmbers: false,
   },
 };
 

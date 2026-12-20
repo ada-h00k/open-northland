@@ -106,6 +106,7 @@ export const deKnowledge = {
       missing: 'Fehlt: {names}',
       missingMore: 'Fehlt: {names} und {more} weitere',
       mapForbidden: 'Diese Karte erlaubt das nicht',
+      nations: 'Nur: {names}',
     },
     unit: {
       seconds: '{value} s',
@@ -227,6 +228,7 @@ export const deKnowledge = {
         many: '{count} Schlucke',
       },
       usesPortion: { one: '{count} Portion', few: '{count} Portionen', many: '{count} Portionen' },
+      usesShot: { one: '{count} Schuss', few: '{count} Schüsse', many: '{count} Schüsse' },
     },
     building: {
       aura: {

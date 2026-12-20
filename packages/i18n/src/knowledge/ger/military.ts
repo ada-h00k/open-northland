@@ -732,6 +732,10 @@ export const MILITARY: ArticleGroup = {
           p: 'Ein Katapult führt 1 Soldat oder Held, mit beliebiger Waffe. Ohne Kommandant bewegt es sich nicht und schießt nicht. Steine kosten nichts. Gesundheit, Reichweite, Schusstempo und Kosten zeigt die Karte des [[building:catapult|Katapults]].',
         },
         {
+          tribes: ['byzantine'],
+          p: 'Byzantiner bauen stattdessen das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} [[good:greek_fire|Griechisches Feuer]] mehr, fährt {{catapultByzantine.fasterPct}}% schneller, sein Stein richtet {{catapultByzantine.strongerPct}}% mehr Schaden an und es schießt genauso oft, aber mit brennenden Steinen: Wo ein Stein einschlägt, brennt {{groundFire.seconds}} s lang ein Feuer, das jeden verletzt, der darin steht.',
+        },
+        {
           h: 'Stein',
         },
         {

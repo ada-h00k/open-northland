@@ -1091,6 +1091,7 @@ export const chsGame = {
       damageTaken: '所受伤害 -{pct}%',
       walk: '行军更快',
       frost: '命中时附加寒霜并冻结',
+      burning: '点燃箭矢',
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行军 +{walk}%，所受伤害 -{taken}%',
       rageSpent: '之后力竭 {seconds} 秒',
       rageMelee: '仅限近战者',
@@ -1100,6 +1101,7 @@ export const chsGame = {
       throws: '可投 {count} 次',
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
       doses: '带毒攻击次数：{count}',
+      shots: '{count} 箭',
       lasting: '永不损耗',
       portions: '{count} 份',
       soldierOnly: '士兵携带时：{effect}',
@@ -1628,6 +1630,10 @@ export const chsGame = {
         giveBarkSkin: {
           label: '树皮药水',
           tip: '每个没有树皮药水的士兵都会去仓库领一瓶，按下方的武器顺序。',
+        },
+        giveGreekFire: {
+          label: '希腊火',
+          tip: '每个没有的弓箭手都会去仓库领一罐，按下方的武器顺序。近战的士兵不领。',
         },
         giveStrengthAmulet: {
           label: '力量护符',
@@ -2381,6 +2387,7 @@ export const chsGame = {
       starve: '耗尽所有需求',
       chill: '降温',
       freeze: '冻结',
+      ignite: '燃烧的箭矢',
       fill: '填满库存',
       finish: '完成建造',
       erase: '抹除资源',
@@ -2393,6 +2400,7 @@ export const chsGame = {
       starve: '点击居民：所有需求立即变得紧迫',
       chill: '点击居民：四分之一的满霜，随后会融化',
       freeze: '点击居民：冰块将其封住30秒',
+      ignite: '点击弓箭手、塔楼或投石车：其射出的弹药会燃烧，再次点击则熄灭',
       fill: '点击建筑：填满其库存',
       finish: '点击工地：建筑立即建成',
       erase: '点击资源、浆果丛或货物堆；按住可抹除光标经过之处',

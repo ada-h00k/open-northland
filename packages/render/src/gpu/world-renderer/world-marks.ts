@@ -1,6 +1,7 @@
 import { type SimEvent, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import type { Container, Texture } from 'pixi.js';
 import type { FootfallGround } from '../../data/effects/index.js';
+import type { LightSiteList } from '../../data/lighting/light-sites.js';
 import type { Viewport } from '../../data/projection/index.js';
 import { type ImportMarker, importMarkersOf } from '../../data/scene/import-markers.js';
 import { OverheadColumn } from '../../data/scene/overhead-column.js';
@@ -9,6 +10,7 @@ import type { ElevationField, WaterField } from '../../data/terrain/index.js';
 import type { ViewDetail } from '../../data/view-detail.js';
 import { BloodLayer } from '../blood/layer.js';
 import type { FallenBody } from '../building-damage/building-damage.js';
+import type { DamageEffectTextures } from '../building-damage/effect-textures.js';
 import { CollapseLayer, type WreckAnchor } from '../demolition/collapse-layer.js';
 import { IceLayer } from '../frost/ice-layer.js';
 import { FamilyEffectsLayer } from '../overlays/family-effects-layer.js';
@@ -17,6 +19,7 @@ import {
   AmuletArcLayer,
   BadgeLayer,
   type BuildingSignGfx,
+  BurningShotLayer,
   CombatEffectsLayer,
   type ConstructionSign,
   ConstructionSignLayer,
@@ -149,6 +152,7 @@ export class WorldMarks {
   /** A siege shot's stone, shadow, trail and landing smoke; in the depth-sorted sprite layer like the
    *  collapses. */
   private readonly shots: ShotLayer;
+  private readonly burningShots: BurningShotLayer;
   /** The arrows a shield blocked, glancing off to the ground; in the depth-sorted sprite layer. */
   private readonly deflections: DeflectionLayer;
   /** Sign chains and garrison flags. Also inside the depth-sorted sprite layer, so a settler walking in
@@ -183,6 +187,7 @@ export class WorldMarks {
     wreckAnchor?: (ref: number) => WreckAnchor | undefined,
     mapPingPin?: Texture,
     rallyBanner?: Texture,
+    fireArt?: () => DamageEffectTextures,
   ) {
     this.mapPings = new MapPingLayer(mapPingPin);
     this.rallyBanners = new RallyBannerLayer(rallyBanner);
@@ -193,6 +198,7 @@ export class WorldMarks {
     this.blood.groundSurfaces = this.effects.groundContainer;
     this.collapses = new CollapseLayer(spriteLayer, textures, sheet, captureDamage, wreckAnchor);
     this.shots = new ShotLayer(spriteLayer, textures, sheet);
+    this.burningShots = new BurningShotLayer(spriteLayer, fireArt);
     this.deflections = new DeflectionLayer(spriteLayer, textures, sheet);
     this.familyEffects = new FamilyEffectsLayer(spriteLayer, textures, sheet);
     this.draughtGlows = new DraughtGlowLayer(spriteLayer);
@@ -231,6 +237,7 @@ export class WorldMarks {
     this.effects.ingest(events, tick);
     this.collapses.ingest(events, tick);
     this.shots.ingest(events, tick);
+    this.burningShots.ingest(events, tick);
     this.deflections.ingest(events, tick, snapshot);
     this.familyEffects.ingest(events, tick);
     this.draughtGlows.ingest(events, tick);
@@ -343,6 +350,15 @@ export class WorldMarks {
     this.blood.draw(frame);
     this.collapses.draw(elevation, viewport, renderTime);
     this.shots.draw({ snapshot: frame.snapshot, drawn, elevation, viewport, renderTime });
+    this.burningShots.draw({
+      snapshot: frame.snapshot,
+      drawn,
+      elevation,
+      viewport,
+      detail: frame.detail,
+      fogVisible: frame.fogVisible,
+      renderTime,
+    });
     this.deflections.draw(frame);
     const detail = frame.detail;
     this.badges.draw(frame.doorBadges, elevation, viewport, renderTime, detail.buildingSigns);
@@ -407,6 +423,11 @@ export class WorldMarks {
     );
   }
 
+  /** Append what the burning shots lit in the last drawn frame. */
+  collectLights(out: LightSiteList): void {
+    this.burningShots.collectLights(out);
+  }
+
   destroy(): void {
     this.wakes.destroy();
     this.templeGlow.destroy();
@@ -419,6 +440,7 @@ export class WorldMarks {
     this.blood.destroy();
     this.collapses.destroy();
     this.shots.destroy();
+    this.burningShots.destroy();
     this.deflections.destroy();
     this.badges.destroy();
     this.familyEffects.destroy();

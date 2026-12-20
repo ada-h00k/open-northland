@@ -1092,6 +1092,7 @@ export const chtGame = {
       damageTaken: '承受傷害 -{pct}%',
       walk: '行軍更快',
       frost: '命中時附加寒霜並凍結',
+      burning: '點燃箭矢',
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行軍 +{walk}%，承受傷害 -{taken}%',
       rageSpent: '之後力竭 {seconds} 秒',
       rageMelee: '僅限近戰者',
@@ -1101,6 +1102,7 @@ export const chtGame = {
       throws: '可投 {count} 次',
       poison: '下毒：{seconds} 秒內再造成該次攻擊 {pct}% 的傷害',
       doses: '帶毒攻擊次數：{count}',
+      shots: '{count} 箭',
       lasting: '永不耗損',
       portions: '{count} 份',
       soldierOnly: '士兵攜帶時：{effect}',
@@ -1629,6 +1631,10 @@ export const chtGame = {
         giveBarkSkin: {
           label: '樹皮藥水',
           tip: '每位沒有樹皮藥水的士兵都會去倉庫領一瓶，依下方的武器順序。',
+        },
+        giveGreekFire: {
+          label: '希臘火',
+          tip: '每位沒有的弓箭手都會去倉庫領一罐，依下方的武器順序。近戰的士兵不領。',
         },
         giveStrengthAmulet: {
           label: '力量護符',
@@ -2382,6 +2388,7 @@ export const chtGame = {
       starve: '耗盡所有需求',
       chill: '降溫',
       freeze: '凍結',
+      ignite: '燃燒的箭矢',
       fill: '填滿庫存',
       finish: '完成建造',
       erase: '抹除資源',
@@ -2394,6 +2401,7 @@ export const chtGame = {
       starve: '點擊一名居民：所有需求立即變得急迫',
       chill: '點擊居民：四分之一的滿霜，隨後會融化',
       freeze: '點擊居民：冰塊將其封住30秒',
+      ignite: '點擊弓箭手、塔樓或投石車：其射出的彈藥會燃燒，再次點擊則熄滅',
       fill: '點擊一座建築：填滿其倉儲',
       finish: '點擊一處工地：建築立即完工',
       erase: '點擊資源、漿果叢或貨物堆；按住可抹除游標經過之處',

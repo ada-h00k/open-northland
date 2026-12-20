@@ -88,6 +88,7 @@ export const plContent = {
     ship_small: 'Statek',
     ship_big: 'Statek handlowy',
     catapult: 'Katapulta',
+    catapult_byzantine: 'Bizantyjska katapulta',
     wonder_lighthouse_of_alexandria: 'Latarnia Morska',
     wonder_gardens_of_semiramis: 'Ogród',
     wonder_rhodos: 'Kolos',
@@ -168,6 +169,7 @@ export const plContent = {
     potion_bark_skin: 'Mikstura korowej skóry',
     javelin: 'Oszczep',
     poison: 'Trucizna',
+    greek_fire: 'Ogień grecki',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -176,6 +178,7 @@ export const plContent = {
     ship_small: 'Statek',
     ship_big: 'Statek handlowy',
     catapult: 'Katapulta',
+    catapult_byzantine: 'Bizantyjska katapulta',
     cart_no_ox: 'Wóz',
     chest: 'Skrzynia',
     anything: 'Wszystko',
@@ -674,6 +677,11 @@ export const plContent = {
       title: 'Wózek tragarza',
       summary:
         'Dwaj tragarze magazynu dostają wozy: każdy idzie po swój, bierze go i zwozi sterty drewna z północy po całej stercie na kurs zamiast po sztuce. Tragarz z wózkiem ręcznym i tragarz z zaprzęgiem rysują się jako postać z wozem, w marszu i na postoju, a wozy znikają z miejsca, gdzie stały.',
+    },
+    'burning-shots': {
+      title: 'Płonące pociski',
+      summary:
+        'Czterech łuczników z ogniem greckim w torbie strzela płonącymi strzałami: strzały niosą płomień i zadają nieco więcej obrażeń ludziom i o połowę więcej budynkom i pojazdom, a tam, gdzie chybią, zostaje krótki ogień. Zwykła katapulta ciska zwykłe kamienie w chatę. Niżej szara bizantyjska katapulta ciska płonące: kamień wybucha ogniem na drugiej chacie i zostawia pożar, który przez dziesięć sekund pali każdego, kto w nim stoi. Jeszcze niżej leżą sterty od jednego do pięciu dzbanów ognia greckiego obok naczyń i mikstur oraz bizantyjska i wikińska chatka alchemika: tylko bizantyjska przyjmuje drewno, na ogień grecki.',
     },
     'vehicle-catapult': {
       title: 'Katapulta',

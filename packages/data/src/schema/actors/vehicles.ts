@@ -68,6 +68,12 @@ export const VehicleType = z.strictObject({
   /** {@link VehicleTribeTraits} keyed by tribe type in string form; a tribe it does not name builds the
    *  type as it stands. */
   tribes: z.record(z.string(), VehicleTribeTraits).default({}),
+  /** Its shots fly alight. Not an `.ini` key: a vehicle Open Northland adds sets it. */
+  burningShots: z.literal(true).optional(),
+  /** Its drive pace in percent of the original's; absent drives at full. Not an `.ini` key. */
+  drivePct: z.number().int().positive().optional(),
+  /** Its shot's damage in percent of its weapon's; absent strikes at full. Not an `.ini` key. */
+  shotDamagePct: z.number().int().positive().optional(),
   source: Provenance.optional(),
 });
 export type VehicleType = z.infer<typeof VehicleType>;

@@ -452,6 +452,7 @@ function vehicleRows({ content, typeOfGood, goodNameOf, jobNameByType }: Joins):
       const period = systems.vehicleMovePeriod(
         ship ? DEFAULT_WATER_ROUGHNESS : DEFAULT_NODE_ROUGHNESS,
         siege,
+        v.drivePct,
       );
       return {
         id: v.id,
@@ -467,6 +468,7 @@ function vehicleRows({ content, typeOfGood, goodNameOf, jobNameByType }: Joins):
         tribes: Object.fromEntries(
           Object.keys(v.tribes).map((key) => [key, tribeVehicleNumbers(v, Number(key), period)] as const),
         ),
+        shotDamagePct: v.shotDamagePct ?? null,
       };
     });
 }

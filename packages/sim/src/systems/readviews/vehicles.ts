@@ -92,3 +92,57 @@ export function awaitsDraughtAnimal(vehicle: VehicleType, state: { readonly harn
 export function vehicleHouseOfGood(content: ContentSet, goodType: number): number | undefined {
   return contentIndex(content).goods.get(goodType)?.vehicleHouse;
 }
+
+/**
+ * The vehicle good a nation builds for vehicle good `good`: that good where `allowed` admits it, else the
+ * first good, ascending, of a vehicle on the same job it admits, as a nation's own catapult stands in for
+ * the catapult. Undefined when it admits none of them.
+ */
+export function ownVehicleGood(
+  content: ContentSet,
+  good: number,
+  allowed: (good: number) => boolean,
+): number | undefined {
+  if (allowed(good)) return good;
+  return vehicleLinesOf(content).twins.get(good)?.find(allowed);
+}
+
+/** The good a workshop makes vehicle type `vehicleType` as, built on its yard; undefined for none. */
+export function vehicleGoodOf(content: ContentSet, vehicleType: number): number | undefined {
+  return vehicleLinesOf(content).goodOfVehicle.get(vehicleType);
+}
+
+interface VehicleLines {
+  /** Each vehicle type's good. */
+  readonly goodOfVehicle: ReadonlyMap<number, number>;
+  /** Each vehicle good's twins: the other vehicle goods whose vehicles share its job, ascending. */
+  readonly twins: ReadonlyMap<number, readonly number[]>;
+}
+
+const vehicleLinesByContent = new WeakMap<ContentSet, VehicleLines>();
+
+function vehicleLinesOf(content: ContentSet): VehicleLines {
+  let lines = vehicleLinesByContent.get(content);
+  if (lines === undefined) {
+    const index = contentIndex(content);
+    const goodOfVehicle = new Map<number, number>();
+    const byJob = new Map<number, number[]>();
+    for (const row of [...index.goods.values()].sort((a, b) => a.typeId - b.typeId)) {
+      const house = row.vehicleHouse === undefined ? undefined : index.buildings.get(row.vehicleHouse);
+      const vehicle = house?.vehicleType === undefined ? undefined : index.vehicles.get(house.vehicleType);
+      if (vehicle === undefined) continue;
+      goodOfVehicle.set(vehicle.typeId, row.typeId);
+      byJob.set(vehicle.jobId, [...(byJob.get(vehicle.jobId) ?? []), row.typeId]);
+    }
+    const twins = new Map<number, readonly number[]>();
+    for (const goods of byJob.values())
+      for (const good of goods)
+        twins.set(
+          good,
+          goods.filter((other) => other !== good),
+        );
+    lines = { goodOfVehicle, twins };
+    vehicleLinesByContent.set(content, lines);
+  }
+  return lines;
+}

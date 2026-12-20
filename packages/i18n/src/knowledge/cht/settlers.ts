@@ -661,6 +661,14 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          tribes: ['byzantine'],
+          h: '希臘火',
+        },
+        {
+          tribes: ['byzantine'],
+          p: '[[good:greek_fire|希臘火]]和藥水、護符一樣佔一個背包欄位。只有拜占庭人能在[[building:work_druid_01|二級鍊金小屋]]用[[good:mushroom|蘑菇]]、[[good:crockery|陶器]]和[[good:wood|木材]]製作。攜帶它的弓箭手射出火箭，每射一箭消耗{{greekFire.uses}}次中的一次。火箭對人的傷害提高{{greekFire.bodyPct}}%，對建築和載具提高{{greekFire.structurePct}}%。拜占庭人建造[[building:catapult_byzantine|拜占庭投石機]]代替普通投石機，它多花{{catapultByzantine.greekFire}}份希臘火，發射燃燒的石彈，行駛也更快。',
+        },
+        {
           h: '誰能佩戴',
         },
         {

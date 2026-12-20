@@ -1,5 +1,5 @@
 import { messages } from '@open-northland/i18n';
-import type { ArticleGroup } from '@open-northland/i18n/knowledge/article';
+import type { ArticleBlock, ArticleGroup } from '@open-northland/i18n/knowledge/article';
 import { GLYPH } from '@open-northland/ui/icons';
 import { button, element, write } from '@open-northland/ui/parts/dom';
 import { PRIMARY_TRIBE } from '@open-northland/world/game/rules';
@@ -16,8 +16,10 @@ import type {
   KnowledgeTab,
   KnowledgeTree,
 } from '@open-northland/world-view/knowledge/model';
-import { loadArticles } from '../../knowledge/articles.js';
+import { blockShownTo, loadArticles } from '../../knowledge/articles.js';
+import { placeOf as entryPlaceOf } from '../../knowledge/entry-blocks.js';
 import { treeHolds } from '../../knowledge/lanes.js';
+import { nationHas } from '../../knowledge/nations.js';
 import { entrySearchItems, type SearchItem, searchItems } from '../../knowledge/search.js';
 import { articleGroups, CALCULATOR_ARTICLE, renderArticle } from './articles/view.js';
 import { ENCYCLOPEDIA_LIST_SCROLL, firstEntry, renderEncyclopedia } from './entries/encyclopedia.js';
@@ -94,7 +96,10 @@ function placeOf(from: Place, target: KnowledgeTarget): Place {
   return { ...left, tab: 'mechanics', article: CALCULATOR_ARTICLE, calculator: target.calculator };
 }
 
-function articleHits(groups: readonly ArticleGroup[]): readonly SearchItem<SearchHit>[] {
+function articleHits(
+  groups: readonly ArticleGroup[],
+  shown: (block: ArticleBlock) => boolean,
+): readonly SearchItem<SearchHit>[] {
   const group = messages().knowledge.shell.searchGroups.mechanics;
   return groups.flatMap(({ items }) =>
     items.flatMap((article) => {
@@ -102,7 +107,7 @@ function articleHits(groups: readonly ArticleGroup[]): readonly SearchItem<Searc
       return [
         { name: article.name, target: hit },
         ...article.blocks.flatMap((block) =>
-          'h' in block ? [{ name: `${article.name}: ${block.h}`, target: hit }] : [],
+          'h' in block && shown(block) ? [{ name: `${article.name}: ${block.h}`, target: hit }] : [],
         ),
       ];
     }),
@@ -210,6 +215,11 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
       tribeButtons[index]?.setAttribute('aria-pressed', String(row.typeId === tribe));
     }
     dropTree();
+    // An entry the new nation may not have turns to its category's first row; a link still opens one.
+    const open = place.entry;
+    if (open !== null && !nationHas(deps.base, open, tribe)) {
+      place = { ...place, entry: firstEntry(deps.base, tribe, entryPlaceOf(deps.base, open).category) };
+    }
   };
   /** The watched seat's people as of the last open; a change of seat turns the page to its people. */
   let seatTribe = deps.settlement?.tribe;
@@ -243,7 +253,7 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
   const searchIndex = (): readonly SearchItem<SearchHit>[] => {
     const groups = copy.searchGroups;
     return [
-      ...entrySearchItems(deps.base).map(({ name, target }) => ({
+      ...entrySearchItems(deps.base, tribe).map(({ name, target }) => ({
         name,
         target: {
           group: groups[target.group],
@@ -251,7 +261,7 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
           goodId: target.entry.kind === 'good' ? target.entry.id : null,
         },
       })),
-      ...articleHits(articleGroups()),
+      ...articleHits(articleGroups(), (block) => blockShownTo(block, deps.base, tribe)),
     ];
   };
 
@@ -328,7 +338,7 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
     else if (isTree(place.tab)) showTree(place.tab, restored);
     else if (place.tab === 'encyclopedia') {
       // Picking for the reader takes no step of theirs, so the place is rewritten rather than left.
-      const entry = place.entry ?? firstEntry(deps.base);
+      const entry = place.entry ?? firstEntry(deps.base, tribe);
       place = { ...place, entry };
       showPage(() => renderEncyclopedia(context, entry, openCategory), restored);
     } else {

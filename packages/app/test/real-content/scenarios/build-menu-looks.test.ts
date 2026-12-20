@@ -1,4 +1,5 @@
 import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
+import { BUILDING_KIND } from '@open-northland/data';
 import { cellAnchorNode, components, playerCommand, Simulation } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { describe, expect, it } from 'vitest';
@@ -19,13 +20,14 @@ describe.runIf(hasRealIr())('the build menu over real content', () => {
     const { merge } = await loadContentUnderTest();
     const content = merge.content;
     const looks = houseLooksFromContent(content);
-    const nations = content.tribes.flatMap((tribe) =>
-      tribe.buildingSet === undefined ? [] : [tribe.typeId],
-    );
+    const nations = content.tribes.flatMap((tribe) => (tribe.buildingSet === undefined ? [] : [tribe]));
     const mismatches: string[] = [];
     let offered = 0;
-    for (const nation of nations) {
-      for (const type of content.buildings) {
+    for (const { typeId: nation, permissions } of nations) {
+      // The menu lists no vehicle yard; this stands them all, so it skips one the nation may not build.
+      const stands = (b: (typeof content.buildings)[number]): boolean =>
+        b.kind !== BUILDING_KIND.vehicle || (permissions?.house.includes(b.typeId) ?? true);
+      for (const type of content.buildings.filter(stands)) {
         for (const house of looks.offered(type.typeId, nation)) {
           offered++;
           const sim = new Simulation({ seed: SEED, content, map: uniformMap(MAP_CELLS) });

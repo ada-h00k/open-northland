@@ -264,6 +264,10 @@ describe.runIf(hasRealIr())('AI opening plan against real content', () => {
       }
       if ('fleet' in seat) return [seat.fleet, ...(seat.beside ?? []), ...seatGoods(seat.otherwise)];
       if ('homeWare' in seat) return [seat.homeWare, ...seatGoods(seat.otherwise)];
+      if ('yardBill' in seat) {
+        known(seat.yardBill, 'seat yard vehicle good');
+        return seatGoods(seat.otherwise);
+      }
       if (!('goods' in seat)) return [...seat];
       return [...seat.goods, ...(seat.otherwise === undefined ? [] : seatGoods(seat.otherwise))];
     };

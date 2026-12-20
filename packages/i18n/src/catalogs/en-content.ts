@@ -89,6 +89,7 @@ export const enContent = {
     ship_small: 'Ship',
     ship_big: 'Big Ship',
     catapult: 'Catapult',
+    catapult_byzantine: 'Byzantine Catapult',
     wonder_lighthouse_of_alexandria: 'Lighthouse',
     wonder_gardens_of_semiramis: 'Garden',
     wonder_rhodos: 'Colossus',
@@ -170,6 +171,7 @@ export const enContent = {
     potion_bark_skin: 'Bark Skin Potion',
     javelin: 'Javelin',
     poison: 'Poison',
+    greek_fire: 'Greek Fire',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -178,6 +180,7 @@ export const enContent = {
     ship_small: 'Ship',
     ship_big: 'Big Ship',
     catapult: 'Catapult',
+    catapult_byzantine: 'Byzantine Catapult',
     /** The vehicle type without a good of its own: the ox cart before its ox arrives. */
     cart_no_ox: 'Ox Cart Framework',
     chest: 'Chest',
@@ -676,6 +679,11 @@ export const enContent = {
       title: 'Hauling cart',
       summary:
         'Two porters of a warehouse are handed carts: each walks to its cart, takes it and clears the wood piles to the north a whole pile a trip instead of a unit. The porter pulling the handcart and the one driving the ox cart draw as the driving figures of their carts, walking and standing, and the carts are gone from where they stood.',
+    },
+    'burning-shots': {
+      title: 'Burning shots',
+      summary:
+        "Four bowmen carrying Greek fire shoot burning arrows: they carry a flame, deal a little more to people and half as much again to buildings and vehicles, and leave a short fire where they miss. The plain catapult throws plain stones at a hut. Below it a grey Byzantine catapult throws burning ones: the stone bursts into a fireball on a second hut and leaves a fire that burns whoever stands in it for ten seconds. Further down lie piles of one to five jars of Greek fire beside crockery and potions, and a Byzantine and a Viking alchemist's hut: only the Byzantine one takes wood, for Greek fire.",
     },
     'vehicle-catapult': {
       title: 'Catapult',

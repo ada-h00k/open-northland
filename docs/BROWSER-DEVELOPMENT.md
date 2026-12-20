@@ -181,11 +181,12 @@ await test.checkpoint('before conversation'); // Inspect { kind: 'saved' } or { 
 ```
 
 `prepare` accepts `debugTeleport`, `debugKill`, `debugSetHealth`, `debugSetNeeds`, `debugChill`,
-`debugFillStockpile`, `debugCompleteConstruction` and `spawnSettler`. It validates payloads and
-returns `{ status: 'submitted', kind, tick }`; inspect the resulting state to establish application.
-Coordinates are half-cell nodes. Spawn accepts `jobType`, `x`, `y`, `tribe`, `owner`, `hitpoints`,
-`armorClass`, `equipment` (a soldier's weapon good in `equipment.weapon`) and `experience`; script
-identities and behavior overrides are excluded. Health percent is 1–100; needs are 0–100.
+`debugToggleBurningShots`, `debugFillStockpile`, `debugCompleteConstruction` and `spawnSettler`. It
+validates payloads and returns `{ status: 'submitted', kind, tick }`; inspect the resulting state to
+establish application. Coordinates are half-cell nodes. Spawn accepts `jobType`, `x`, `y`, `tribe`,
+`owner`, `hitpoints`, `armorClass`, `equipment` (a soldier's weapon good in `equipment.weapon`) and
+`experience`; script identities and behavior overrides are excluded. Health percent is 1–100; needs are
+0–100.
 
 Fill-all stock can grant quest items and trigger missions. To prepare one resource, use
 `test.prepare({ kind: 'debugFillStockpile', target: 42, goodType: 3 })`. The optional `goodType`

@@ -9,6 +9,7 @@
  */
 
 import type { HomeQualityUse } from '@open-northland/data';
+import { GOOD_CATAPULT_BYZANTINE } from './ids/economy/goods.js';
 
 export interface CatalogGood {
   /** Sandbox-scoped `goodType`: the ir.json typeId plus 100, clear of the core ids (≤ 14). */
@@ -170,6 +171,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   { typeId: 170, id: 'potion_bark_skin', name: 'Bark Skin Potion', storable: true },
   { typeId: 171, id: 'javelin', name: 'Javelin', storable: true },
   { typeId: 172, id: 'poison', name: 'Poison', storable: true },
+  { typeId: 175, id: 'greek_fire', name: 'Greek Fire', storable: true },
   // Real goodtypes, but herded, driven or sentinel rather than warehoused, so no stock slot and no icon.
   { typeId: 156, id: 'prey', name: 'Game', storable: false },
   { typeId: 157, id: 'sheep', name: 'Sheep', storable: false },
@@ -179,6 +181,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   { typeId: 161, id: 'ship_small', name: 'Small Ship', storable: false },
   { typeId: 162, id: 'ship_big', name: 'Large Ship', storable: false },
   { typeId: 163, id: 'catapult', name: 'Catapult', storable: false },
+  { typeId: GOOD_CATAPULT_BYZANTINE, id: 'catapult_byzantine', name: 'Byzantine Catapult', storable: false },
   { typeId: 164, id: 'chest', name: 'Chest', storable: false },
   { typeId: 165, id: 'anything', name: 'Anything', storable: false },
 ] as const;

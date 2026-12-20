@@ -220,6 +220,10 @@ const NO_ENTITIES: readonly EntitySnapshot[] = [];
 
 const NO_SHOTS: readonly SiegeShot[] = [];
 
+const burningArrowsBySnapshot = new WeakMap<WorldSnapshot, readonly number[]>();
+
+const NO_REFS: readonly number[] = [];
+
 /**
  * Completed buildings, the stores a settler can walk into. A settler exchanging goods with one is not
  * drawn: observed original, where the carrier vanishes into the house. A ground pile, flag, construction
@@ -293,6 +297,29 @@ export function siegeShotsOf(snapshot: WorldSnapshot): readonly SiegeShot[] {
   const result = shots ?? NO_SHOTS;
   shotsBySnapshot.set(snapshot, result);
   return result;
+}
+
+/** The snapshot's burning arrows in flight (`Projectile.burning` on a shot with no `impact`), ascending
+ *  by id. */
+export function burningArrowsOf(snapshot: WorldSnapshot): readonly number[] {
+  const cached = burningArrowsBySnapshot.get(snapshot);
+  if (cached !== undefined) return cached;
+  let refs: number[] | undefined;
+  for (const entity of entitiesWith(snapshot, 'Projectile')) {
+    const p = entity.components.Projectile as { burning?: unknown; impact?: unknown } | undefined;
+    if (p?.burning !== true || (p.impact !== undefined && p.impact !== null)) continue;
+    refs ??= [];
+    refs.push(entity.id);
+  }
+  const result = refs ?? NO_REFS;
+  burningArrowsBySnapshot.set(snapshot, result);
+  return result;
+}
+
+/** The snapshot's fires alight on the ground (`GroundFire`), ascending by id. A mirror edits the list in
+ *  place as it advances, so read it within the frame. */
+export function groundFiresOf(snapshot: WorldSnapshot): readonly EntitySnapshot[] {
+  return entitiesWith(snapshot, 'GroundFire');
 }
 
 /** `entityById` binary-searches, so this relies on the snapshot's ascending-id contract: a re-ordered

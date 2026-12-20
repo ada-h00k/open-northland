@@ -42,6 +42,7 @@ function articleShape(article: Article): unknown {
     id: article.id,
     blocks: article.blocks.map((block) => ({
       kind: blockKind(block),
+      tribes: block.tribes ?? null,
       table: tableShape(block),
       data: 'data' in block ? block.data : null,
       figure: 'figure' in block ? block.figure.id : null,

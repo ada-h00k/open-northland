@@ -1,6 +1,10 @@
 import {
   atPeace,
+  BURNING_ARROW_VS_BODY_PCT,
+  BURNING_ARROW_VS_STRUCTURE_PCT,
   Building,
+  GROUND_FIRE_TICKS,
+  GroundFire,
   Health,
   isWildlife,
   Owner,
@@ -38,6 +42,7 @@ type Flight = NonNullable<(typeof Projectile)['__value']>;
 
 /** The most objects one shot strikes. Original behavior: the list a landing collects holds 100. */
 const STRUCK_LIST_CAPACITY = 100;
+const PERCENT = 100;
 
 /**
  * ProjectileSystem - on each in-flight {@link Projectile}'s land tick, strike what stands where it comes
@@ -86,9 +91,7 @@ function land(
     const victim = victims[i] as Entity;
     if (peaceSpares(world, proj, victim)) continue;
     const hitSoundType = hitSoundVsMaterial(proj, targetMaterial(world, ctx, victim));
-    const source = atWar(world, proj.player ?? undefined, ownerOf(world, victim))
-      ? 'projectile'
-      : 'collateral';
+    const source = blowSourceOn(world, proj.player, victim);
     // Original behavior: a shot that does its victim no damage thuds like one that strikes nothing.
     const wound = strike(world, ctx, proj, victim, source, pendingReactions);
     if (wound === null) continue;
@@ -103,6 +106,7 @@ function land(
         target: victim,
         munitionType: proj.munitionType,
         soundType: wound.blocked.soundType,
+        ...(proj.burning === true ? { burning: true as const } : {}),
         at,
       });
       continue;
@@ -123,6 +127,7 @@ function land(
       ...(source === 'collateral' ? { collateral: true } : {}),
       target: victim,
       munitionType: proj.munitionType,
+      ...(proj.burning === true ? { burning: true as const } : {}),
       at,
       ...(hitSoundType !== undefined ? { soundType: hitSoundType } : {}),
       ...(isStructureTarget(world, victim) ? { structure: true } : {}),
@@ -142,6 +147,7 @@ function land(
       projectile: p,
       shooter: proj.source,
       munitionType: proj.munitionType,
+      ...(proj.burning === true ? { burning: true as const } : {}),
       at,
       missSounds: proj.missSounds,
     });
@@ -154,7 +160,20 @@ function land(
       munitionType: proj.munitionType,
       at,
       ...(proj.impact.smokeTicks !== null ? { smokeTicks: proj.impact.smokeTicks } : {}),
+      ...(proj.burning === true ? { burning: true as const } : {}),
     });
+    if (proj.burning === true) {
+      world.add(world.create(), GroundFire, {
+        hx: at.hx,
+        hy: at.hy,
+        litTick: ctx.tick,
+        outTick: ctx.tick + GROUND_FIRE_TICKS,
+        source: proj.source,
+        player: proj.player,
+        munitionType: proj.munitionType,
+        damage: { ...proj.damage },
+      });
+    }
   }
   world.destroy(p);
 }
@@ -177,12 +196,17 @@ function strike(
   pendingReactions: PendingHitReaction[],
 ): ReturnType<typeof resolveCombatHit> {
   const material = targetMaterial(world, ctx, victim);
+  const column = weaponDamageVsTarget(world, ctx.content, proj, victim, material);
+  const alight = proj.burning === true && proj.impact === null;
+  const burningPct = isStructureTarget(world, victim)
+    ? BURNING_ARROW_VS_STRUCTURE_PCT
+    : BURNING_ARROW_VS_BODY_PCT;
   const blow = {
     damage: damageVsTarget(
       world,
       ctx,
       victim,
-      weaponDamageVsTarget(world, ctx.content, proj, victim, material),
+      alight ? Math.floor((column * burningPct) / PERCENT) : column,
       proj.impact !== null,
     ),
     weaponMainType: proj.weaponMainType,
@@ -197,6 +221,16 @@ function strike(
     ...(proj.poison !== undefined ? { poison: proj.poison } : {}),
   };
   return resolveCombatHit(world, ctx, proj.source, victim, blow, pendingReactions, source);
+}
+
+/** What a shot or a fire of side `player` is to `victim`: an attack on a side at war with it, else
+ *  collateral. */
+export function blowSourceOn(
+  world: World,
+  player: number | null,
+  victim: Entity,
+): 'projectile' | 'collateral' {
+  return atWar(world, player ?? undefined, ownerOf(world, victim)) ? 'projectile' : 'collateral';
 }
 
 /**
@@ -348,13 +382,13 @@ function sparedSide(world: World, proj: Flight, owner: number | undefined): bool
 /** Whether a lobby peace binds `e`'s owner to the side that loosed `proj`. Keyed on the side the flight
  *  recorded at launch, so a shot still spares the partners once its shooter is gone; a `hitSelf` weapon
  *  spares them too. */
-function peaceSpares(world: World, proj: Flight, e: Entity): boolean {
+export function peaceSpares(world: World, proj: Pick<Flight, 'player'>, e: Entity): boolean {
   const owner = ownerOf(world, e);
   return proj.player !== null && owner !== undefined && atPeace(world, proj.player, owner);
 }
 
 /** The six map-point neighbours of `node` that lie on the map. */
-function inBoundsNeighbours(terrain: TerrainGraph, node: NodeId): NodeId[] {
+export function inBoundsNeighbours(terrain: TerrainGraph, node: NodeId): NodeId[] {
   return hexNeighboursOf(terrain.xOf(node), terrain.yOf(node))
     .filter((n) => terrain.inBounds(n.hx, n.hy))
     .map((n) => terrain.nodeAt(n.hx, n.hy));
@@ -378,7 +412,7 @@ function strayMayStrike(world: World, ctx: SystemContext, proj: Flight, e: Entit
 }
 
 /** Whether `e` is there to be struck: alive, placed, and not sheltering indoors. */
-function strikeable(world: World, e: Entity): boolean {
+export function strikeable(world: World, e: Entity): boolean {
   const health = world.tryGet(e, Health);
   if (health === undefined || health.hitpoints <= 0) return false;
   return world.has(e, Position) && !world.has(e, Resting);

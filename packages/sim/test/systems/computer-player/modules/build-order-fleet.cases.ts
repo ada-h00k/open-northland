@@ -242,6 +242,83 @@ function fleetContent(hidesInShips = false): ContentSet {
   );
 }
 
+const GREEK_FIRE = 44;
+const TWIN_CATAPULT_GOOD = 45;
+const TWIN_CATAPULT_HOUSE_TYPE = 66;
+const TWIN_CATAPULT = 7;
+const GREEK_FIRE_BILL = 2;
+const DRUIDS = 2;
+
+/** {@link fleetContent} for a nation that may have, in place of the catapult, a twin on its job whose yard
+ *  also takes {@link GREEK_FIRE_BILL} Greek fire, which the druid hut's {@link DRUIDS} joiners make. */
+function greekFireFleetContent(): ContentSet {
+  const base = fleetContent();
+  const goods = [
+    ...base.goods,
+    { typeId: GREEK_FIRE, id: 'greek_fire', weight: 1 },
+    {
+      typeId: TWIN_CATAPULT_GOOD,
+      id: 'catapult_byzantine',
+      weight: 0,
+      vehicleHouse: TWIN_CATAPULT_HOUSE_TYPE,
+    },
+  ];
+  const buildings = base.buildings.flatMap((b) => {
+    if (b.typeId === JOINERY_03_TYPE)
+      return [
+        {
+          ...b,
+          produces: [...b.produces, TWIN_CATAPULT_GOOD],
+          recipes: [
+            ...b.recipes,
+            { inputs: [], outputs: [{ goodType: TWIN_CATAPULT_GOOD, amount: 1 }], ticks: 180 },
+          ],
+        },
+      ];
+    if (b.typeId === DRUID_TYPE)
+      return [
+        {
+          ...b,
+          workers: [{ jobType: JOINER, count: DRUIDS }],
+          produces: [GREEK_FIRE],
+          recipes: [{ inputs: [], outputs: [{ goodType: GREEK_FIRE, amount: 1 }], ticks: 180 }],
+        },
+      ];
+    if (b.typeId !== CATAPULT_HOUSE_TYPE) return [b];
+    const twin = {
+      ...b,
+      typeId: TWIN_CATAPULT_HOUSE_TYPE,
+      id: 'catapult_byzantine',
+      vehicleType: TWIN_CATAPULT,
+      construction: [...b.construction, { goodType: GREEK_FIRE, amount: GREEK_FIRE_BILL }],
+    };
+    return [b, twin];
+  });
+  const vehicles = base.vehicles.flatMap((v) =>
+    v.typeId === CATAPULT ? [v, { ...v, typeId: TWIN_CATAPULT, id: 'catapult_byzantine' }] : [v],
+  );
+  return parseContentSet(
+    withLooks({
+      ...base,
+      goods,
+      buildings,
+      vehicles,
+      tribes: base.tribes.map((t) =>
+        t.typeId !== VIKING
+          ? t
+          : {
+              ...t,
+              permissions: {
+                job: base.jobs.map((j) => j.typeId),
+                house: buildings.map((b) => b.typeId),
+                good: goods.map((g) => g.typeId).filter((g) => g !== CATAPULT_GOOD),
+              },
+            },
+      ),
+    }),
+  );
+}
+
 /** A colony waiting for its second ship; the case adds the scout ship. */
 const fittingOutColony = (scout: ColonyScout): ComputerColonyState => ({
   colonies: [blankColony(NO_COMPONENT, { phase: 'fittingOut', scout })],
@@ -447,6 +524,7 @@ describe('workforce - the top-tier joineries’ roles', () => {
   const BARRACKS_AT = { x: 30, y: 20 };
   const BY_BARRACKS = { x: 30, y: 12 };
   const AWAY = { x: 44, y: 50 };
+  const DRUID_HUT_AT = { x: 60, y: 40 };
   /** Beside the far bay, whose yards lie past the yard search's reach from {@link BY_BARRACKS}. */
   const ABOVE_FAR_BAY = { x: 44, y: 46 };
   /** Wood in the headquarters for every yard bill a test runs. */
@@ -456,10 +534,10 @@ describe('workforce - the top-tier joineries’ roles', () => {
   /** Well past the crew's walk, the bill's fetch and the hammering. */
   const LAUNCH_BUDGET_TICKS = 6000;
 
-  /** Hire `TOP_JOINERY_JOINERS` fresh men at `joinery` as its joiners, released to every product. */
-  function crew(sim: Simulation, joinery: Entity): void {
+  /** Hire `count` fresh men at `joinery` as its joiners, released to every product. */
+  function crew(sim: Simulation, joinery: Entity, count = TOP_JOINERY_JOINERS): void {
     const hired = new Set([...sim.world.query(JobAssignment)]);
-    spawnMen(sim, TOP_JOINERY_JOINERS, BUILDER);
+    spawnMen(sim, count, BUILDER);
     sim.step();
     for (const man of [...sim.world.query(Settler)].sort((a, b) => a - b)) {
       if (hired.has(man) || sim.world.get(man, Settler).jobType !== BUILDER) continue;
@@ -469,20 +547,20 @@ describe('workforce - the top-tier joineries’ roles', () => {
     sim.step();
   }
 
-  function topJoineryAt(sim: Simulation, at: { x: number; y: number }): Entity {
+  function ownBuildingAt(sim: Simulation, at: { x: number; y: number }, type = JOINERY_03_TYPE): Entity {
     const found = ownedBuildings(sim.world, SEAT).find(
       (e) =>
-        sim.world.get(e, Building).buildingType === JOINERY_03_TYPE &&
+        sim.world.get(e, Building).buildingType === type &&
         anchorNodeOf(sim.world, e)?.hx === at.x &&
         anchorNodeOf(sim.world, e)?.hy === at.y,
     );
-    if (found === undefined) throw new Error(`setup: no top-tier joinery at ${at.x}, ${at.y}`);
+    if (found === undefined) throw new Error(`setup: no building of type ${type} at ${at.x}, ${at.y}`);
     return found;
   }
 
   /** One decision's craft selections, keyed by the joiners' workplace; applied to the sim. */
-  function tuned(sim: Simulation): Map<Entity, (readonly number[])[]> {
-    const ctx = fleetCtx(sim);
+  function tuned(sim: Simulation, content = fleetContent()): Map<Entity, (readonly number[])[]> {
+    const ctx = { ...ctxOf(sim), content };
     const supply = SeatSupply.of(sim.world, ctx, SEAT, ownedBuildings(sim.world, SEAT), DEFAULT_BUILD_ORDER);
     const byWorkplace = new Map<Entity, (readonly number[])[]>();
     for (const c of tuneCraftCounters(sim.world, ctx, SEAT, supply, AI_PROFILES.hard)) {
@@ -510,7 +588,7 @@ describe('workforce - the top-tier joineries’ roles', () => {
       true,
       content,
     );
-    const joineries = spots.map((at) => topJoineryAt(sim, at));
+    const joineries = spots.map((at) => ownBuildingAt(sim, at));
     for (const joinery of joineries) crew(sim, joinery);
     // Iron comes in, so a crew past its fleet turns to iron tools.
     postGatherer(sim, IRON);
@@ -537,6 +615,32 @@ describe('workforce - the top-tier joineries’ roles', () => {
     );
     // Applied, the selections hold: the next decision issues nothing.
     expect(tuned(sim)).toEqual(new Map());
+  });
+
+  it('keeps the catapult crew of a nation whose yard takes Greek fire on tools until it holds the fire or a druid brews it', () => {
+    const content = greekFireFleetContent();
+    const { sim, joineries } = crewedJoineries(landMap(), [BY_BARRACKS], content);
+    const [joinery] = joineries;
+    const hq = ownedBuildings(sim.world, SEAT).find(
+      (e) => sim.world.get(e, Building).buildingType === HQ_TYPE,
+    );
+    if (joinery === undefined || hq === undefined) throw new Error('setup: our joinery and headquarters');
+    expect(tuned(sim, content)).toEqual(new Map([[joinery, all(TOOL_IRON)]]));
+    setStockAmount(sim.world, hq, GREEK_FIRE, GREEK_FIRE_BILL);
+    expect(tuned(sim, content)).toEqual(new Map([[joinery, all(TWIN_CATAPULT_GOOD)]]));
+    setStockAmount(sim.world, hq, GREEK_FIRE, 0);
+    expect(tuned(sim, content)).toEqual(new Map([[joinery, all(TOOL_IRON)]]));
+    // A druid hut whose second druid brews the fire takes the crew back to the catapult.
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, DRUID_TYPE, VIKING),
+      ...DRUID_HUT_AT,
+      owner: SEAT,
+      force: true,
+    });
+    sim.step();
+    crew(sim, ownBuildingAt(sim, DRUID_HUT_AT, DRUID_TYPE), DRUIDS);
+    expect(tuned(sim, content).get(joinery)).toEqual(all(TWIN_CATAPULT_GOOD));
   });
 
   it('keeps the ship crew on its yard under the landing fleet, turns it to tools at the fleet, and back once one is lost', () => {
@@ -656,7 +760,7 @@ describe('workforce - the top-tier joineries’ roles', () => {
     sim.enqueueSetup(spot);
     sim.step();
     completeSites(sim);
-    crew(sim, topJoineryAt(sim, spot));
+    crew(sim, ownBuildingAt(sim, spot));
     const ship = launch(sim, SHIP_SMALL);
     if (ship === undefined) throw new Error('no ship launched');
     expect(sim.world.get(ship, Owner).player).toBe(SEAT);

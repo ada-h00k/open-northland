@@ -22,6 +22,8 @@ export interface SiegeShot {
   readonly flightTicks: number;
   readonly origin: { readonly x: number; readonly y: number };
   readonly aim: { readonly x: number; readonly y: number };
+  /** The stone flies alight (`Projectile.burning`). */
+  readonly burning: boolean;
 }
 
 /** The drawn path of one shot, resolved once: the chord's projected ends, the ground heights under
@@ -75,6 +77,7 @@ export function readSiegeShot(ref: number, components: Readonly<Record<string, u
     flightTicks: shotFlightTicks(launchTick, landTick),
     origin: { x: originX / ONE, y: originY / ONE },
     aim: { x: aimX / ONE, y: aimY / ONE },
+    burning: p.burning === true,
   };
 }
 
@@ -100,14 +103,19 @@ export function shotPath(shot: SiegeShot, elevation: ElevationField | undefined)
   return { from, to, fromLift, toLift, peak };
 }
 
-/** The shot's pose `flown` ticks after launch (fractional), clamped to the chord's ends. */
-export function shotPoseAt(path: ShotPath, shot: SiegeShot, flown: number): ShotPose {
+/** The shot's pose `flown` ticks after launch (fractional), clamped to the chord's ends, written into
+ *  `out` when a caller passes one to reuse. */
+export function shotPoseAt(
+  path: ShotPath,
+  shot: SiegeShot,
+  flown: number,
+  out: { x: number; y: number; lift: number } = { x: 0, y: 0, lift: 0 },
+): ShotPose {
   const p = clamp01(flown / shot.flightTicks);
-  return {
-    x: lerp(path.from.x, path.to.x, p),
-    y: lerp(path.from.y, path.to.y, p),
-    lift: lerp(path.fromLift, path.toLift, p) + 4 * path.peak * p * (1 - p),
-  };
+  out.x = lerp(path.from.x, path.to.x, p);
+  out.y = lerp(path.from.y, path.to.y, p);
+  out.lift = lerp(path.fromLift, path.toLift, p) + 4 * path.peak * p * (1 - p);
+  return out;
 }
 
 /** The ground height under the shot `flown` ticks after launch, where its shadow falls. */

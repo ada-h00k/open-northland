@@ -16,15 +16,22 @@ export interface ArticleFigure {
   readonly caption?: string;
 }
 
-export type ArticleBlock =
-  | { readonly h: string }
-  | { readonly p: string }
-  | { readonly table: ArticleTable }
-  | { readonly list: readonly string[] }
-  | { readonly steps: readonly string[] }
-  | { readonly data: ArticleDataBlock }
-  | { readonly faq: readonly (readonly [question: string, answer: string])[] }
-  | { readonly figure: ArticleFigure };
+/** Keeps a block to a reader who picked one of these nations, by tribe id (`byzantine`). */
+export interface ArticleBlockNations {
+  readonly tribes?: readonly string[];
+}
+
+export type ArticleBlock = ArticleBlockNations &
+  (
+    | { readonly h: string }
+    | { readonly p: string }
+    | { readonly table: ArticleTable }
+    | { readonly list: readonly string[] }
+    | { readonly steps: readonly string[] }
+    | { readonly data: ArticleDataBlock }
+    | { readonly faq: readonly (readonly [question: string, answer: string])[] }
+    | { readonly figure: ArticleFigure }
+  );
 
 export interface Article {
   readonly id: string;

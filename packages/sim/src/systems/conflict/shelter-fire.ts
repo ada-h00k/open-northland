@@ -1,5 +1,14 @@
 import { type ContentSet, footprintCellDx, hexDistanceBetween } from '@open-northland/data';
-import { Age, AnimalForm, Building, Health, isWildlife, Owner, Position } from '../../components/index.js';
+import {
+  Age,
+  AnimalForm,
+  Building,
+  BurningShots,
+  Health,
+  isWildlife,
+  Owner,
+  Position,
+} from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { positionOfNode } from '../../nav/halfcell.js';
 import type { TerrainGraph } from '../../nav/terrain/index.js';
@@ -326,6 +335,7 @@ function shoot(
     // A building has no attack clip: its shot stands for one occupant's share of its fire.
     blowTicks: SHELTER_SHOT_PERIOD_TICKS,
     cover: building,
+    burning: world.has(building, BurningShots),
     aim:
       landing === mark && !world.has(target, Building)
         ? world.get(target, Position)

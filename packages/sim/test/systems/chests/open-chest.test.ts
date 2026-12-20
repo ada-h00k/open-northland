@@ -347,6 +347,65 @@ describe('the openChest order', () => {
     expect(sim.checkInvariants()).toEqual([]);
   });
 
+  it('the catapult chest stands the catapult the opener’s nation builds in its place', () => {
+    const CATAPULT_GOOD = 90;
+    const TWIN_GOOD = 91;
+    const CATAPULT_YARD = 90;
+    const TWIN_YARD = 91;
+    const TWIN = 7;
+    const base = testContent();
+    const hq = base.buildings[0];
+    const catapult = base.vehicles.find((vehicle) => vehicle.typeId === CATAPULT);
+    if (hq === undefined || catapult === undefined)
+      throw new Error('setup: the fixture lacks a house or the catapult');
+    const yard = (typeId: number, vehicleType: number) =>
+      ({
+        ...hq,
+        typeId,
+        id: `yard_${typeId}`,
+        kind: 'vehicle',
+        vehicleType,
+        workers: [],
+        stock: [],
+      }) as const;
+    const goods = [
+      ...base.goods,
+      { typeId: CATAPULT_GOOD, id: 'catapult', weight: 0, vehicleHouse: CATAPULT_YARD },
+      { typeId: TWIN_GOOD, id: 'catapult_twin', weight: 0, vehicleHouse: TWIN_YARD },
+    ];
+    // The vikings may have the twin on the catapult's job, but not the catapult.
+    const content = parseContentSet(
+      withLooks({
+        ...base,
+        goods,
+        buildings: [...base.buildings, yard(CATAPULT_YARD, CATAPULT), yard(TWIN_YARD, TWIN)],
+        vehicles: [...base.vehicles, { ...catapult, typeId: TWIN, id: 'catapult_twin' }],
+        tribes: base.tribes.map((tribe) =>
+          tribe.typeId !== VIKING
+            ? tribe
+            : {
+                ...tribe,
+                permissions: {
+                  job: base.jobs.map((job) => job.typeId),
+                  house: base.buildings.map((building) => building.typeId),
+                  good: goods.map((good) => good.typeId).filter((good) => good !== CATAPULT_GOOD),
+                },
+              },
+        ),
+      }),
+    );
+    const sim = new Simulation({ seed: 7, content, map: grassCellMap(16, 16) });
+    const chest = createChest(sim.world, sim.content, {
+      kind: 'wooden',
+      contents: CATAPULT_CHEST,
+      x: 10,
+      y: 10,
+    });
+    sim.enqueue(playerCommand(P0, { kind: 'openChest', entity: spawn(sim, WOODCUTTER, 6, 6), chest }));
+    stepUntilOpened(sim, chest);
+    expect([...sim.world.query(Vehicle)].map((e) => sim.world.get(e, Vehicle).vehicleType)).toEqual([TWIN]);
+  });
+
   it('a workshop reward permanently enables its Viking trade and products', () => {
     const sim = workshopSim();
     expect(sim.unlockStatus('job', SMITH, VIKING, P0).enabled).toBe(false);

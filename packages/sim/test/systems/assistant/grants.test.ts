@@ -54,6 +54,9 @@ const HEAL_BIG = 60;
 const BREW = 61;
 const TEST_BOW = 91;
 const ARROW = 1;
+/** A burning-shots good this suite appends, and its shots. */
+const GREEK_FIRE = 62;
+const GREEK_FIRE_SHOTS = 3;
 const FOOD_POTION = 14;
 const STAMINA_POTION = 15;
 const FOOD_AMULET = 23;
@@ -267,6 +270,26 @@ function brewContent(soldiersShoot = false): ContentSet {
           { ...axe, typeId: TEST_BOW, id: 'test_bow', jobType: FIGHTER_JOB, munitionType: ARROW },
         ]
       : base.weapons,
+  };
+}
+
+/** {@link brewContent} plus a burning-shots good. */
+function greekFireContent(soldiersShoot: boolean): ContentSet {
+  const base = brewContent(soldiersShoot);
+  const sample = base.goods[0];
+  if (sample === undefined) throw new Error('expected a good');
+  return {
+    ...base,
+    goods: [
+      ...base.goods,
+      {
+        ...sample,
+        typeId: GREEK_FIRE,
+        id: 'test_greek_fire',
+        atomics: {},
+        equip: { category: 'misc', wears: true, uses: GREEK_FIRE_SHOTS, burningShots: true },
+      },
+    ],
   };
 }
 
@@ -722,6 +745,45 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(sim.world.get(archer, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]))).toEqual([
       MEAD,
     ]);
+  });
+
+  it('hands Greek fire to a soldier armed at range, never to a worker', () => {
+    const sim = new Simulation({ seed: 1, content: greekFireContent(true), map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    const archer = ownedSettler(sim, 2, 2);
+    enlist(sim, archer);
+    const woodcutter = ownedSettler(sim, 2, 4);
+    pileAt(sim, 12, 2, GREEK_FIRE, 5);
+    pileAt(sim, 12, 4, MEAD, 5);
+    grant(sim, GREEK_FIRE);
+    grant(sim, MEAD);
+
+    sim.run(4 * ERRAND_TICKS);
+
+    const carried = (e: Entity): number[] =>
+      sim.world
+        .get(e, Equipment)
+        .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
+        .sort((a, b) => a - b);
+    expect(carried(archer)).toEqual([MEAD, GREEK_FIRE]);
+    expect(carried(woodcutter)).toEqual([MEAD]);
+  });
+
+  it('hands no Greek fire to a soldier who fights hand to hand', () => {
+    const sim = new Simulation({ seed: 1, content: greekFireContent(false), map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    const swordsman = ownedSettler(sim, 2, 2);
+    enlist(sim, swordsman);
+    pileAt(sim, 12, 2, GREEK_FIRE, 5);
+    pileAt(sim, 12, 4, MEAD, 5);
+    grant(sim, GREEK_FIRE);
+    grant(sim, MEAD);
+
+    sim.run(4 * ERRAND_TICKS);
+
+    expect(sim.world.get(swordsman, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]))).toEqual(
+      [MEAD],
+    );
   });
 
   it('hands each group only the goods it receives: civilians, workers and soldiers apart', () => {

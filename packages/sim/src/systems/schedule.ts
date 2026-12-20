@@ -8,6 +8,7 @@ import { arrowWardSystem } from './conflict/arrow-ward.js';
 import { combatSystem } from './conflict/combat.js';
 import { animalFrightSystem } from './conflict/fright.js';
 import { frostSystem } from './conflict/frost.js';
+import { groundFireSystem } from './conflict/ground-fire.js';
 import { poisonSystem } from './conflict/poison.js';
 import { projectileSystem } from './conflict/projectile.js';
 import { rageSystem } from './conflict/rage.js';
@@ -197,6 +198,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'arrowWard', system: arrowWardSystem },
   { name: 'combat', system: combatSystem },
   { name: 'projectile', system: projectileSystem },
+  // After the shots that light a fire, which first burns a pulse later.
+  { name: 'groundFire', system: groundFireSystem },
   // After this tick's blows and before cleanup, so a hull the fire ends sinks this tick.
   { name: 'hullFire', system: hullFireSystem },
   // Before cleanup reaps its dead.

@@ -121,7 +121,8 @@ export function shelfFactorOf(
 /**
  * The Storage rows: every good the building can store (its `def.stock` slots) with its current amount, 0
  * when empty, matching the original window, which lists a store's accepted goods rather than whatever it
- * happens to hold. Rows keep the declared slot order so a store's rows never swap places mid-work.
+ * happens to hold. Rows keep the declared slot order so a store's rows never swap places mid-work. An
+ * empty input slot `inputWanted` refuses is left out, since nothing will be brought into it.
  * `shelfFactor` is {@link shelfFactorOf} the building.
  */
 export function stockRows(
@@ -130,6 +131,7 @@ export function stockRows(
   shelfFactor: number,
   stockpile: unknown,
   productionBonus?: unknown,
+  inputWanted?: (goodType: number) => boolean,
 ): StockRow[] {
   const live = liveAmounts(stockpile);
   const tenths = bonusTenths(productionBonus);
@@ -138,7 +140,8 @@ export function stockRows(
   const slots = (def?.stock ?? []).filter(
     (slot) =>
       ctx.livestockTribeOfGood?.(slot.goodType) == null &&
-      goodDef(ctx, slot.goodType)?.vehicleHouse === undefined,
+      goodDef(ctx, slot.goodType)?.vehicleHouse === undefined &&
+      (!slot.input || (live.get(slot.goodType) ?? 0) > 0 || (inputWanted?.(slot.goodType) ?? true)),
   );
   return slots.map((slot) => {
     const good = goodDef(ctx, slot.goodType);

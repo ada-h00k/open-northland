@@ -6,6 +6,7 @@ import {
   type BuildingSetSources,
   loadBuildingSets,
   parseBuildingSets,
+  twinEditName,
 } from '../../../src/stages/ir/building-sets.js';
 import { type GameOutTemp, makeGameOutTemp } from '../../support/game-tree.js';
 
@@ -240,6 +241,47 @@ describe('building sets', () => {
     const towerBody = [cell(0, 0), cell(0, 1), cell(6, 6)];
     expect(tower?.footprint).toEqual({ ...TOWER_GROUND, familyBody: towerBody, reserved: towerBody });
     expect(tower?.hitpoints).toBe(HOME_0_HP);
+  });
+
+  it("draws an added house with its nation's looks of the house it stands in for", () => {
+    const TWIN = 31;
+    const temple = twinEditName('viking temple', 'work_temple_twin');
+    const hall = twinEditName('viking hall', 'work_temple_twin');
+    const sources: BuildingSetSources = {
+      ...SOURCES,
+      buildings: [...SOURCES.buildings, house(TWIN, 'work_temple_twin')],
+      tribes: [tribe(VIKING, 'viking', [HOME_0, TWIN, WALL]), tribe(WERESNAKE, 'weresnake', [])],
+      buildingBobs: [
+        ...SOURCES.buildingBobs,
+        { tribeId: VIKING, editName: temple, level: 0, typeId: TWIN },
+        { tribeId: VIKING, editName: hall, level: 0, typeId: TWIN },
+      ],
+      houseRecords: [
+        ...SOURCES.houseRecords,
+        record(temple, TWIN, [[FIRST_LEVEL, TEMPLE_GROUND, TEMPLE_HP]]),
+        record(hall, TWIN, [[FIRST_LEVEL, HALL_GROUND, HALL_HP]]),
+      ],
+      twinLooks: [{ house: 'work_temple_twin', like: 'work_temple', nations: ['viking'] }],
+    };
+
+    const twins = parseBuildingSets(doc(), sources).buildingLooks.filter((look) => look.typeId === TWIN);
+
+    expect(twins.map(({ set, variant, record, hitpoints }) => ({ set, variant, record, hitpoints }))).toEqual(
+      [
+        {
+          set: 'viking',
+          variant: 'stone',
+          record: { tribeId: VIKING, editName: temple },
+          hitpoints: TEMPLE_HP,
+        },
+        {
+          set: 'viking',
+          variant: 'hall',
+          record: { tribeId: VIKING, editName: hall },
+          hitpoints: TEMPLE_HP,
+        },
+      ],
+    );
   });
 
   it('refuses a variant line whose next body leaves the family body of the look it upgrades from', () => {

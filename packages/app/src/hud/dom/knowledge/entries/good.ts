@@ -25,10 +25,12 @@ import {
   preciseSecondsText,
   ticksText,
 } from '../../../knowledge/entry-format.js';
+import { nationHas, nationHasGood } from '../../../knowledge/nations.js';
 import {
   articleLinks,
   buildingLink,
   type Child,
+  chipBlock,
   type EntryBlock,
   entryPage,
   factList,
@@ -38,6 +40,7 @@ import {
   goodLinks,
   jobLink,
   links,
+  nationChip,
   node,
   originBlock,
   paragraph,
@@ -92,10 +95,10 @@ export function recipeTable(context: KnowledgeContext, sources: readonly RecipeS
   );
 }
 
-/** Any status the seat puts on a good; nothing outside a game. */
+/** Any status the seat puts on a good, and the nations it is kept to. */
 export function goodStatusBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock | null {
   const chip = context.settlement && statusChip(context.settlement.status('good', good.typeId), false);
-  return chip === null ? null : { node: chip };
+  return chipBlock(chip, nationChip(context, { kind: 'good', id: good.id }));
 }
 
 /** Every way a good comes into being. */
@@ -152,15 +155,20 @@ function drillCoinBarracks(context: KnowledgeContext, good: KnowledgeGood): read
 function usesBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock | null {
   const text = copy().good;
   const { base } = context;
+  const tribe = context.tribe();
   const outputs = new Map(
     usesOf(base, good.typeId).flatMap(({ recipe }) =>
       recipe.outputs.flatMap((output) => {
         const made = base.goodByType.get(output.goodType);
-        return made === undefined ? [] : [[made.typeId, made] as const];
+        return made === undefined || !nationHasGood(base, made.typeId, tribe)
+          ? []
+          : [[made.typeId, made] as const];
       }),
     ),
   );
-  const costs = buildingsCosting(base, good.typeId);
+  const costs = buildingsCosting(base, good.typeId).filter((house) =>
+    nationHas(base, { kind: 'building', id: house.id }, tribe),
+  );
   const parts: Child[] = [];
   if (outputs.size > 0) {
     parts.push(

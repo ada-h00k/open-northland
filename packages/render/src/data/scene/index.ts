@@ -52,7 +52,13 @@ export {
   shotPoseAt,
 } from './projectiles/shot-flight.js';
 export { type RoadChanges, RoadShardTracker } from './road-shards.js';
-export { indoorHouseOf, isIndoorSettler, siegeShotsOf } from './snapshot-index.js';
+export {
+  burningArrowsOf,
+  groundFiresOf,
+  indoorHouseOf,
+  isIndoorSettler,
+  siegeShotsOf,
+} from './snapshot-index.js';
 export {
   type AtomicLookOf,
   depositVisualLevel,

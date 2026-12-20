@@ -1,0 +1,44 @@
+import { TICKS_PER_SECOND } from '../core/loop.js';
+import { defineComponent, type Entity, type World } from '../ecs/world.js';
+
+// Burning shots, a named addition with no counterpart in the original. Every number here is an
+// approximation awaiting balance.
+
+/** A shooter whose shots fly alight: a bowman, a building that shoots, or a war vehicle. */
+export const BurningShots = defineComponent<Record<string, never>>('BurningShots', 'combat');
+
+/** Set `e`'s shots alight, or put them out. */
+export function setBurningShots(world: World, e: Entity, on: boolean): void {
+  if (!on) {
+    if (world.has(e, BurningShots)) world.remove(e, BurningShots);
+  } else if (!world.has(e, BurningShots)) world.add(e, BurningShots, {});
+}
+
+/** Percent of its damage a burning arrow deals: a little more to a body, a good deal more to a house, a
+ *  wall or a vehicle. A burning siege shot deals its own and lights a {@link GroundFire} instead. */
+export const BURNING_ARROW_VS_BODY_PCT = 110;
+export const BURNING_ARROW_VS_STRUCTURE_PCT = 150;
+
+/**
+ * The fire a burning siege shot leaves where it came down: it burns every living body on its map point
+ * and the six around it, once per {@link GROUND_FIRE_PULSE_TICKS}, until {@link outTick}. Houses, walls
+ * and vehicles do not burn.
+ */
+export const GroundFire = defineComponent<{
+  /** The half-cell node the shot came down on. */
+  hx: number;
+  hy: number;
+  litTick: number;
+  outTick: number;
+  /** Who loosed the shot, and its side: a burn is their blow. */
+  source: Entity;
+  player: number | null;
+  /** The shot's munition, which a burn's hit event carries. */
+  munitionType: number;
+  /** The shot's `damagevalue` table, of which each pulse deals {@link GROUND_FIRE_PULSE_DAMAGE_PCT}. */
+  damage: Readonly<Record<string, number>>;
+}>('GroundFire', 'combat');
+
+export const GROUND_FIRE_TICKS = 10 * TICKS_PER_SECOND;
+export const GROUND_FIRE_PULSE_TICKS = TICKS_PER_SECOND;
+export const GROUND_FIRE_PULSE_DAMAGE_PCT = 3;

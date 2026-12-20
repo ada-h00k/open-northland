@@ -89,6 +89,7 @@ export const itContent = {
     ship_small: 'Nave',
     ship_big: 'Grande nave',
     catapult: 'Catapulta',
+    catapult_byzantine: 'Catapulta bizantina',
     wonder_lighthouse_of_alexandria: 'Faro',
     wonder_gardens_of_semiramis: 'Giardini pensili',
     wonder_rhodos: 'Colosso',
@@ -169,6 +170,7 @@ export const itContent = {
     potion_bark_skin: 'Pozione pelle di corteccia',
     javelin: 'Giavellotto',
     poison: 'Veleno',
+    greek_fire: 'Fuoco greco',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -177,6 +179,7 @@ export const itContent = {
     ship_small: 'Nave',
     ship_big: 'Grande nave',
     catapult: 'Catapulta',
+    catapult_byzantine: 'Catapulta bizantina',
     /** The vehicle type without a good of its own: the ox cart before its ox arrives. */
     cart_no_ox: 'Struttura del carro di buoi',
     chest: 'Cassa',
@@ -679,6 +682,11 @@ export const itContent = {
       title: 'Carro da trasporto',
       summary:
         "A due facchini di un magazzino vengono affidati dei carri: ognuno raggiunge il proprio carro, lo prende e sgombera i cumuli di legno a nord un intero cumulo per viaggio invece di un'unità. Il facchino che tira il carretto a mano e quello che guida il carro di buoi appaiono come conducenti dei loro carri, in cammino e fermi, e i carri spariscono dal punto in cui si trovavano.",
+    },
+    'burning-shots': {
+      title: 'Colpi infuocati',
+      summary:
+        "Quattro arcieri con il fuoco greco nella borsa tirano frecce infuocate: portano una fiamma, fanno un po' più di danno alle persone e la metà in più a edifici e veicoli, e dove mancano resta un breve fuoco. La catapulta normale lancia pietre normali contro una capanna. Più in basso una catapulta bizantina grigia lancia pietre infuocate: la pietra esplode in una palla di fuoco su una seconda capanna e lascia un fuoco che per dieci secondi brucia chiunque vi stia dentro. Ancora più in basso ci sono mucchi da una a cinque giare di fuoco greco accanto a stoviglie e pozioni, e una capanna dell'alchimista bizantina e una vichinga: solo quella bizantina accetta legna, per il fuoco greco.",
     },
     'vehicle-catapult': {
       title: 'Catapulta',

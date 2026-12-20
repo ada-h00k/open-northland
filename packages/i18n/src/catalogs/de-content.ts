@@ -88,6 +88,7 @@ export const deContent = {
     ship_small: 'Schiff',
     ship_big: 'Großes Schiff',
     catapult: 'Katapult',
+    catapult_byzantine: 'Byzantinisches Katapult',
     wonder_lighthouse_of_alexandria: 'Leuchtturm',
     wonder_gardens_of_semiramis: 'Garten',
     wonder_rhodos: 'Koloss',
@@ -168,6 +169,7 @@ export const deContent = {
     potion_bark_skin: 'Rindenhauttrank',
     javelin: 'Wurfspeer',
     poison: 'Gift',
+    greek_fire: 'Griechisches Feuer',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -176,6 +178,7 @@ export const deContent = {
     ship_small: 'Schiff',
     ship_big: 'Großes Schiff',
     catapult: 'Katapult',
+    catapult_byzantine: 'Byzantinisches Katapult',
     cart_no_ox: 'Ochsenkarrengerüst',
     chest: 'Kiste',
     anything: 'Alles',
@@ -677,6 +680,11 @@ export const deContent = {
       title: 'Trägerkarren',
       summary:
         'Zwei Träger eines Lagerhauses erhalten Karren: jeder geht zu seinem Karren, nimmt ihn und räumt die Holzhaufen im Norden je Gang einen ganzen Haufen statt einer Einheit ab. Der Träger mit dem Handkarren und der mit dem Ochsenkarren erscheinen als Fahrerfigur ihres Karrens, gehend und stehend, und die Karren sind von ihrem Standplatz verschwunden.',
+    },
+    'burning-shots': {
+      title: 'Brennende Geschosse',
+      summary:
+        'Vier Bogenschützen mit Griechischem Feuer im Beutel schießen brennende Pfeile: Sie tragen eine Flamme und richten an Menschen etwas mehr und an Gebäuden und Fahrzeugen die Hälfte mehr Schaden an, wo sie verfehlen, bleibt kurz ein Feuer. Das gewöhnliche Katapult wirft gewöhnliche Steine auf eine Hütte. Darunter wirft ein graues byzantinisches Katapult brennende: Der Stein zerplatzt an einer zweiten Hütte zu einem Feuerball und hinterlässt ein Feuer, das zehn Sekunden lang jeden verbrennt, der darin steht. Weiter unten liegen Stapel von einem bis fünf Krügen Griechischen Feuers neben Geschirr und Tränken sowie eine byzantinische und eine wikingische Alchemistenhütte: Nur die byzantinische nimmt Holz an, für das Griechische Feuer.',
     },
     'vehicle-catapult': {
       title: 'Katapult',

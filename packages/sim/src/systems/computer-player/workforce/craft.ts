@@ -1,4 +1,4 @@
-import { BUILDING_KIND, type BuildingType, type ContentSet } from '@open-northland/data';
+import { BUILDING_KIND, type BuildingType, type ContentSet, type GoodType } from '@open-northland/data';
 import {
   AssistantCounters,
   type AssistantCounterValues,
@@ -32,9 +32,9 @@ import { heldGatherGood } from '../../economy/gather-goods.js';
 import { liveWorkFlag } from '../../economy/work-flag.js';
 import { vehicleSiteRings } from '../../footprint/index.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
-import { goodEnabled } from '../../progression/index.js';
-import { vehicleHouseOfGood } from '../../readviews/index.js';
-import { billTablesOf, isCarrierJob, recipeTablesOf } from '../../stores/index.js';
+import { goodEnabled, typeAllowed } from '../../progression/index.js';
+import { ownVehicleGood, vehicleHouseOfGood } from '../../readviews/index.js';
+import { type BillTables, billTablesOf, isCarrierJob, recipeTablesOf } from '../../stores/index.js';
 import { vehicleIndex } from '../../vehicles/registry.js';
 import { militaryWaits, seatArchetype, seatHasSide } from '../build-order/order/seat-order.js';
 import { colonyFleetShips, colonySmallShips, colonyTradeShips } from '../colony/sea/fleet.js';
@@ -79,7 +79,10 @@ import type { SeatSupply, SupplyLine } from './supply.js';
  * `otherwise` meanwhile. A `homeWare` seat works the household ware it names while its stock lies under one
  * unit per `homesPerUnit` of the seat's built homes the ware serves, rounded up, and from inputs the sites
  * can spare ({@link inputsSpare}), `otherwise` from then on. The stock is the seat's figure, so what the
- * homes hold in their pools is not counted. A `rest` seat stops every product of its operator.
+ * homes hold in their pools is not counted. A `yardBill` seat works the goods of its workplace that the yard
+ * of the seat's vehicle good it names ({@link seatVehicleGood}) takes, while the seat holds fewer than
+ * that bill asks and a fleet seat of its plans builds that vehicle, and `otherwise` meanwhile. A `rest`
+ * seat stops every product of its operator.
  * Over every kind, a seat whose goods all lack their inputs ({@link inputsInStock}) works the next seat's in
  * the plan with one that has them, {@link SeatCraftPlan.unfed} last, and its own while none has.
  */
@@ -101,13 +104,15 @@ export type CraftSeat =
   | { readonly whileOwned: string; readonly works: CraftSeat; readonly otherwise: CraftSeat }
   | { readonly whileGathered: string; readonly works: CraftSeat; readonly otherwise: CraftSeat }
   | { readonly homeWare: string; readonly homesPerUnit: number; readonly otherwise: CraftSeat }
+  | { readonly yardBill: string; readonly otherwise: CraftSeat }
   | typeof REST_SEAT
   | FleetSeat;
 
 /**
- * A seat on a vehicle good (`fleet`) with a cap on the seat's fleet of it, counting the vehicles standing
- * ({@link seatFleet}): the seat works `otherwise` from `cap` on, or where the content has no
- * such good or the seat has yet to earn it, and takes the vehicle back once the fleet has fallen to
+ * A seat on a vehicle good (`fleet`, the seat's own of it by {@link seatVehicleGood}) with a cap on the
+ * seat's fleet of it, counting the vehicles standing ({@link seatFleet}): the seat works `otherwise` from
+ * `cap` on, or where the content has no such good, the seat has yet to earn it or cannot get its yard's
+ * bill ({@link yardBillSupplied}), and takes the vehicle back once the fleet has fallen to
  * `resume`. In between it keeps its current selection, so no state beyond the live selection is kept.
  * A {@link LANDING_FLEET} cap is the seat's landing fleet ({@link landingFleetShips}), raised for a seat
  * whose rival lies over the sea to room for its sea scout ({@link SEA_SCOUT_SHIPS}), taken back as soon as
@@ -482,6 +487,10 @@ const TEMPLE_SEAT: CraftSeat = {
   otherwise: POTION_SEAT,
 };
 
+/** Authored: the second druid brews what the seat's catapult yard takes of his hut's goods, such as
+ *  the Byzantine catapult's Greek fire, up to one yard's bill. */
+const CATAPULT_YARD_SEAT: CraftSeat = { yardBill: 'catapult', otherwise: POTION_SEAT };
+
 /**
  * The product plans per workplace type (authored). Smithies, armouries, tailors and mints pick from stock
  * each decision (owner ruling, {@link StockCraftPlan}); the rest keep fixed seats whose lists interleave so
@@ -532,7 +541,11 @@ export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
   // first keeps the temple in oil. The lower hut boils only holy oil.
   work_druid_00: { seats: [['holy_oil']] },
   work_druid_01: {
-    seats: [TEMPLE_SEAT, ...Array.from({ length: DRUID_SEATS - 1 }, (): CraftSeat => POTION_SEAT)],
+    seats: [
+      TEMPLE_SEAT,
+      CATAPULT_YARD_SEAT,
+      ...Array.from({ length: DRUID_SEATS - 2 }, (): CraftSeat => POTION_SEAT),
+    ],
   },
   work_coin_mint: MINT,
 };
@@ -790,6 +803,7 @@ export function tuneCraftCounters(
   // seats and the emitted command order are both deterministic. A colony's workshop crews work the seat's
   // plans with home's, which no other reader of the home roster sees: the army they arm is home's.
   const crews = new Map<CraftPlan, Map<number, RestrictedCrew>>();
+  const unplanned: BuildingType[] = [];
   // Read once a role type's crew turns up: a role joinery off home is a colony's.
   let homeSet: ReadonlySet<Entity> | undefined;
   const everySettler = everySettlerOf(world, player);
@@ -813,6 +827,7 @@ export function tuneCraftCounters(
             : COLONY_JOINERY_PLAN
           : roles[roleOf(assignment.workplace)];
     if (plan === undefined) {
+      unplanned.push(type);
       // An unplanned workshop's crew works every product, while a fresh hire starts on the first alone.
       if ((world.tryGet(e, ProductionCounters)?.counters.length ?? 0) > 0)
         commands.push({ kind: 'setProductionGoods', entity: e, goods: [] });
@@ -888,27 +903,73 @@ export function tuneCraftCounters(
     }
     return served;
   };
+  const allowed = (good: number): boolean =>
+    tribe === undefined || typeAllowed(world, ctx, player, tribe, 'good', good);
+  const bills = billTablesOf(world, ctx.content);
+  let fleetIds: Set<string> | undefined;
+  const buildsFleet = (id: string): boolean => {
+    if (fleetIds === undefined) {
+      fleetIds = new Set();
+      const roles = Object.values(rolePlans).flatMap((byRole) => Object.values(byRole));
+      for (const plan of [...Object.values(plans), ...roles])
+        for (const fleet of plannedFleets(plan)) fleetIds.add(fleet);
+    }
+    return fleetIds.has(id);
+  };
   const reads = stockReads(world, ctx, player, supply, earned);
   const reserve = fleetReserve(world, ctx, player, roleOf, landingShips, tradeShips);
   const restricted = [...crews.values()].flatMap((byType) => [...byType.values()]);
   const yardHands: YardHand[] = [];
+  const brewing = new Map<number, boolean>();
+  // Whether an operator of the seat works `good` this decision from inputs in stock: one of an unplanned
+  // workshop, a stock plan's, or one whose own seat lists it.
+  const brews = (good: number): boolean => {
+    let known = brewing.get(good);
+    if (known !== undefined) return known;
+    brewing.set(good, false); // a seat reading its own good back finds nobody
+    const id = index.goods.get(good)?.id;
+    const able = (type: BuildingType): boolean =>
+      recipeProductsOf(ctx, type).includes(good) &&
+      enabledProducts(world, ctx, player, tribe, type).includes(good) &&
+      inputsInStock(world, ctx, supply, reserve, type, good, false);
+    known =
+      unplanned.some(able) ||
+      restricted.some(({ type, plan, crew }) => {
+        if (!able(type)) return false;
+        if ('wants' in plan) return true;
+        const choice = choiceOf(type, plan);
+        const recipeProducts = recipeProductsOf(ctx, type);
+        return crew.some((e, seat) => {
+          const held = selectedGoods(world.tryGet(e, ProductionCounters), recipeProducts);
+          const work = seatProducts(choice, held, plan.seats[seat % Math.max(1, plan.seats.length)] ?? []);
+          return work !== REST && id !== undefined && work.includes(id);
+        });
+      });
+    brewing.set(good, known);
+    return known;
+  };
+  const choiceOf = (type: BuildingType, plan: CraftPlan): SeatChoice => ({
+    ctx,
+    supply,
+    type,
+    fleetOf,
+    landingShips,
+    tradeShips,
+    owns,
+    earned,
+    allowed,
+    bills,
+    buildsFleet,
+    brews,
+    gathers,
+    homes: plan === COLONY_JOINERY_PLAN || plan === COLONY_SHIP_JOINERY_PLAN ? NO_HOMES : homes,
+    products: enabledProducts(world, ctx, player, tribe, type),
+  });
   for (let j = 0; j < restricted.length; j++) {
     const { type, plan, crew, workplaces } = restricted[j] as RestrictedCrew;
-    const products = enabledProducts(world, ctx, player, tribe, type);
+    const choice = choiceOf(type, plan);
+    const { products } = choice;
     const recipeProducts = recipeProductsOf(ctx, type);
-    const choice: SeatChoice = {
-      ctx,
-      supply,
-      type,
-      fleetOf,
-      landingShips,
-      tradeShips,
-      owns,
-      earned,
-      gathers,
-      homes: plan === COLONY_JOINERY_PLAN || plan === COLONY_SHIP_JOINERY_PLAN ? NO_HOMES : homes,
-      products,
-    };
     const counters = crew.map((e) => world.tryGet(e, ProductionCounters));
     const current = counters.map((selection) => selectedGoods(selection, recipeProducts));
     const fed = (good: number, selected: boolean): boolean =>
@@ -1350,6 +1411,14 @@ interface SeatChoice {
   readonly owns: (buildingId: string) => boolean;
   /** Whether the seat may make the good with this stable content id ({@link goodEnabled}). */
   readonly earned: (id: string) => boolean;
+  /** Whether the seat's nation may have the good at all ({@link typeAllowed}). */
+  readonly allowed: (good: number) => boolean;
+  /** The construction bills the match charges. */
+  readonly bills: BillTables;
+  /** Whether a fleet seat of the seat's plans names the vehicle good with this stable content id. */
+  readonly buildsFleet: (id: string) => boolean;
+  /** Whether an operator of the seat works the good this decision from inputs in stock. */
+  readonly brews: (good: number) => boolean;
   /** Whether the seat gathers the good with this stable content id ({@link seatGathers}). */
   readonly gathers: (id: string) => boolean;
   /** The seat's built homes a `homeWare` line counts: those the ware with this stable content id serves
@@ -1379,8 +1448,8 @@ function seatProducts(
   if ('rest' in seat) return REST;
   if ('fleet' in seat) {
     // A vehicle the seat has yet to earn: the crew works `otherwise`, which earns it.
-    const good = goodTypeByContentId(ctx.content, seat.fleet);
-    if (good === undefined || !choice.products.includes(good.typeId))
+    const good = seatVehicleGood(choice, seat.fleet);
+    if (good === undefined || !choice.products.includes(good.typeId) || !yardBillSupplied(choice, good))
       return seatProducts(choice, current, seat.otherwise);
     const limit =
       seat.cap === LANDING_FLEET
@@ -1391,7 +1460,7 @@ function seatProducts(
             ? seat.cap
             : seat.resume + 1;
     return fleetOf(good.typeId, seat.freeOnly === true) < limit
-      ? [seat.fleet, ...(seat.beside ?? [])]
+      ? [good.id, ...(seat.beside ?? [])]
       : seatProducts(choice, current, seat.otherwise);
   }
   if ('until' in seat) {
@@ -1421,6 +1490,24 @@ function seatProducts(
     return seat.unfed === undefined
       ? seat.firstFed.map((line) => line.good)
       : seatProducts(choice, current, seat.unfed);
+  }
+  if ('yardBill' in seat) {
+    if (!choice.buildsFleet(seat.yardBill)) return seatProducts(choice, current, seat.otherwise);
+    const house = seatVehicleGood(choice, seat.yardBill)?.vehicleHouse;
+    const index = contentIndex(ctx.content);
+    const short: string[] = [];
+    for (const line of house === undefined
+      ? []
+      : (choice.bills.constructionBillByBuilding.get(house) ?? [])) {
+      const id = index.goods.get(line.goodType)?.id;
+      if (
+        id !== undefined &&
+        choice.products.includes(line.goodType) &&
+        supply.units(line.goodType) < line.amount
+      )
+        short.push(id);
+    }
+    return short.length > 0 ? short : seatProducts(choice, current, seat.otherwise);
   }
   if ('homeWare' in seat) {
     const good = goodTypeByContentId(ctx.content, seat.homeWare)?.typeId;
@@ -1454,6 +1541,72 @@ function seatProducts(
 }
 
 const NO_HOMES = (): number => 0;
+
+/** The vehicle good the seat builds for the one with stable content id `id` ({@link ownVehicleGood}). */
+function seatVehicleGood(choice: SeatChoice, id: string): GoodType | undefined {
+  const named = goodTypeByContentId(choice.ctx.content, id);
+  const own =
+    named === undefined ? undefined : ownVehicleGood(choice.ctx.content, named.typeId, choice.allowed);
+  return own === undefined ? undefined : contentIndex(choice.ctx.content).goods.get(own);
+}
+
+/** Whether the seat can get the bill of vehicle `good`'s yard: each line it holds, whose good no recipe
+ *  makes (gatherers bring it), or that an operator of the seat works this decision. */
+function yardBillSupplied(choice: SeatChoice, good: GoodType): boolean {
+  const house = good.vehicleHouse;
+  if (house === undefined) return true;
+  const crafted = craftedGoods(choice.ctx.content);
+  return (choice.bills.constructionBillByBuilding.get(house) ?? []).every(
+    (line) =>
+      choice.supply.units(line.goodType) >= line.amount ||
+      !crafted.has(line.goodType) ||
+      choice.brews(line.goodType),
+  );
+}
+
+/** Content-keyed: the goods a workplace's recipe makes. */
+const craftedByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
+
+function craftedGoods(content: ContentSet): ReadonlySet<number> {
+  let crafted = craftedByContent.get(content);
+  if (crafted === undefined) {
+    const tables = [...contentIndex(content).recipeByProductByBuilding.values()];
+    crafted = new Set(tables.flatMap((byProduct) => [...byProduct.keys()]));
+    craftedByContent.set(content, crafted);
+  }
+  return crafted;
+}
+
+/** Plan-keyed: the vehicle goods, by stable content id, a fleet seat of the plan names. */
+const fleetsByPlan = new WeakMap<CraftPlan, ReadonlySet<string>>();
+
+function plannedFleets(plan: CraftPlan): ReadonlySet<string> {
+  let fleets = fleetsByPlan.get(plan);
+  if (fleets === undefined) {
+    const found = new Set<string>();
+    const walk = (seat: CraftSeat | undefined): void => {
+      if (seat === undefined) return;
+      if ('fleet' in seat) found.add(seat.fleet);
+      for (const next of seatBranches(seat)) walk(next);
+    };
+    if (!('wants' in plan)) {
+      for (const seat of plan.seats) walk(seat);
+      walk(plan.unfed);
+    }
+    fleets = found;
+    fleetsByPlan.set(plan, fleets);
+  }
+  return fleets;
+}
+
+/** The seats a {@link CraftSeat} may hand over to. */
+function seatBranches(seat: CraftSeat): readonly (CraftSeat | undefined)[] {
+  if ('works' in seat) return [seat.works, seat.otherwise];
+  if ('firstEnabled' in seat) return seat.firstEnabled;
+  if ('firstFed' in seat) return [seat.unfed];
+  if ('otherwise' in seat) return [seat.otherwise];
+  return [];
+}
 
 /** How many of `player`'s built homes at home take the household ware with stable content id `ware`: those
  *  at its `minimumHomeLevel`, and for the lodging ware those with extra family slots to furnish. */

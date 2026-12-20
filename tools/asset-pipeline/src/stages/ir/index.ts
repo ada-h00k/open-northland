@@ -33,6 +33,7 @@ import { applyBuildingGraphicsOverlays } from './building-overlays.js';
 import { fillBuildingRecipes, pairVehicleGoods } from './building-recipes.js';
 import { loadBuildingSets } from './building-sets.js';
 import { loadCifTable, loadIniTable } from './cif-tables.js';
+import { withEngineVehicles } from './engine-vehicles.js';
 import { buildGatheringPipeline } from './gathering-pipeline.js';
 import { loadHumanPalettes } from './human-palettes.js';
 import { correctJobExperience } from './job-experience.js';
@@ -170,20 +171,44 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     landscapeGfx,
     landscapeGroups,
   });
-  const buildingsWithRecipes = fillBuildingRecipes(frost.buildings, frost.goods, tribes);
+  // The shipped tracks first: the corrections match records as the pack ships them.
   const correctedJobExperience = correctJobExperience(jobExperience, tribes);
+  const added = withEngineVehicles({
+    goods: frost.goods,
+    buildings: frost.buildings,
+    vehicles: frost.vehicles,
+    tribes,
+    jobExperience: correctedJobExperience,
+    vehicleGraphics,
+    houseRecords,
+    buildingBobs,
+    constructionLayers,
+    buildingOverlays,
+    buildingDoors,
+    buildingLandscapeOverlays,
+    buildingFlagPoints,
+    buildingSoldierFlagPoints,
+    buildingHolyFirePoints,
+  });
+  const buildingsWithRecipes = fillBuildingRecipes(added.buildings, added.goods, added.tribes);
   const {
     buildingSets,
     buildingLooks,
     tribes: tribesWithSets,
-  } = await loadBuildingSets(roots, { buildings: buildingsWithRecipes, tribes, buildingBobs, houseRecords });
+  } = await loadBuildingSets(roots, {
+    buildings: buildingsWithRecipes,
+    tribes: added.tribes,
+    buildingBobs: added.buildingBobs,
+    houseRecords: added.houseRecords,
+    twinLooks: added.twinLooks,
+  });
   const people = withPersonLanes({
     jobs,
     tribes: tribesWithSets,
-    goods: frost.goods,
+    goods: added.goods,
     weapons,
     animals,
-    vehicles: frost.vehicles,
+    vehicles: added.vehicles,
     buildings: buildingsWithRecipes,
   });
   const throwClips = withEngineThrowClips({
@@ -196,14 +221,14 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
   });
   return parseContentSet({
     manifest: { version: IR_VERSION, generatedFrom: { data: basename(roots.data) } },
-    goods: frost.goods,
+    goods: added.goods,
     jobs: people.jobs,
-    jobExperience: correctedJobExperience,
+    jobExperience: added.jobExperience,
     buildings: people.buildings,
     weapons,
     armor,
     animals,
-    vehicles: frost.vehicles,
+    vehicles: added.vehicles,
     landscape: frost.landscape,
     landscapeGfx: frost.landscapeGfx,
     landscapeGroups: frost.landscapeGroups,
@@ -221,15 +246,15 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     gfxWalkAtomics,
     gfxInHousePrograms,
     particles,
-    vehicleGraphics,
-    buildingBobs,
-    constructionLayers,
-    buildingOverlays,
-    buildingDoors,
-    buildingLandscapeOverlays,
-    buildingFlagPoints,
-    buildingSoldierFlagPoints,
-    buildingHolyFirePoints,
+    vehicleGraphics: added.vehicleGraphics,
+    buildingBobs: added.buildingBobs,
+    constructionLayers: added.constructionLayers,
+    buildingOverlays: added.buildingOverlays,
+    buildingDoors: added.buildingDoors,
+    buildingLandscapeOverlays: added.buildingLandscapeOverlays,
+    buildingFlagPoints: added.buildingFlagPoints,
+    buildingSoldierFlagPoints: added.buildingSoldierFlagPoints,
+    buildingHolyFirePoints: added.buildingHolyFirePoints,
     buildingChimneyPoints,
     ...(await loadNightLights(roots)),
     buildingSets,

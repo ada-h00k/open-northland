@@ -32,6 +32,7 @@ import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
 import { isBattleDraught } from '../../equipment/battle-draught.js';
+import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
 import { formingPlaceIn, isWornAtMost } from '../../equipment/index.js';
 import { mayDrinkRageDraught } from '../../equipment/rage-drinker.js';
 import { isTravelling } from '../../movement/nav-state.js';
@@ -120,6 +121,8 @@ interface GrantSpec {
   readonly soldierOnly: boolean;
   /** A rage draught, which goes only to one it works for ({@link mayDrinkRageDraught}). */
   readonly rages: boolean;
+  /** Burning shots, which go only to one armed at range ({@link mayShootGreekFire}). */
+  readonly burns: boolean;
   /** A battle draught ({@link isBattleDraught}): fighters alone take it, in the turn of their weapon. */
   readonly battle: boolean;
   /** A thrown good, which only {@link takesGrantedThrow} soldiers are handed. */
@@ -133,7 +136,8 @@ function anyThrown(specs: readonly GrantSpec[]): boolean {
 
 /** Whether `e` is one the battle draught `spec` is handed to. */
 function bearsDraught(world: World, ctx: SystemContext, spec: GrantSpec, e: Entity): boolean {
-  return spec.rages ? mayDrinkRageDraught(world, ctx, e) : isFighter(world, ctx.content, e);
+  if (spec.rages) return mayDrinkRageDraught(world, ctx, e);
+  return spec.burns ? mayShootGreekFire(world, ctx, e) : isFighter(world, ctx.content, e);
 }
 
 /** Whether fighter `e` still awaits a unit of the battle draught `spec` lying at `source`: one he may take
@@ -416,6 +420,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         leavesPost: equip.needDrainRelief !== undefined && equip.restorePct === undefined,
         soldierOnly: equip.soldierOnly === true,
         rages: equip.rage !== undefined,
+        burns: equip.burningShots === true,
         battle: isBattleDraught(equip),
         thrown: equip.thrown !== undefined,
         uses: equip.uses ?? 0,

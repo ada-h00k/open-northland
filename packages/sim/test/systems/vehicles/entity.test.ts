@@ -1,6 +1,7 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  BurningShots,
   Health,
   MissionObjectId,
   Owner,
@@ -163,6 +164,17 @@ describe('createVehicle', () => {
       stockSlots: 50,
       load: 0,
     });
+  });
+
+  it('lights the shots of a type that shoots burning, and no other', () => {
+    const base = testContent();
+    const content = parseContentSet({
+      ...base,
+      vehicles: base.vehicles.map((v) => (v.typeId === CATAPULT ? { ...v, burningShots: true as const } : v)),
+    });
+    const s = new Simulation({ seed: 3, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
+    expect(s.world.has(spawn(s, CATAPULT, 6, 6), BurningShots)).toBe(true);
+    expect(s.world.has(spawn(s, HANDCART, 10, 10), BurningShots)).toBe(false);
   });
 
   it('moors a ship spawned within its door distance of land and leaves one at sea unmoored', () => {

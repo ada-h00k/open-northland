@@ -1112,6 +1112,7 @@ export const plGame = {
       damageTaken: '-{pct}% otrzymanych obrażeń',
       walk: 'Szybszy marsz',
       frost: 'Chłodzi i zamraża przy trafieniu',
+      burning: 'Podpala strzały',
       rage: 'Szał {seconds} s: ciosy +{attack}%, marsz +{walk}%, obrażenia -{taken}%',
       rageSpent: 'potem {seconds} s wyczerpania',
       rageMelee: 'tylko walczący wręcz',
@@ -1121,6 +1122,7 @@ export const plGame = {
       throws: 'Rzutów: {count}',
       poison: 'Zatruwa: {pct}% obrażeń ciosu jeszcze raz w ciągu {seconds} s',
       doses: 'Zatrutych ciosów: {count}',
+      shots: 'Strzał: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
       soldierOnly: 'W ekwipunku żołnierza: {effect}',
@@ -1658,6 +1660,10 @@ export const plGame = {
         giveBarkSkin: {
           label: 'Mikstura korowej skóry',
           tip: 'Każdy żołnierz bez mikstury korowej skóry pójdzie po nią do magazynu, w kolejności broni poniżej.',
+        },
+        giveGreekFire: {
+          label: 'Ogień grecki',
+          tip: 'Każdy łucznik bez niego pójdzie po niego do magazynu, w kolejności broni poniżej. Walczący wręcz go nie biorą.',
         },
         giveStrengthAmulet: {
           label: 'Amulet siły',
@@ -2430,6 +2436,7 @@ export const plGame = {
       starve: 'Wyczerp wszystkie potrzeby',
       chill: 'Schłodź',
       freeze: 'Zamroź',
+      ignite: 'Płonące pociski',
       fill: 'Napełnij magazyn',
       finish: 'Dokończ budowę',
       erase: 'Wymaż surowce',
@@ -2442,6 +2449,7 @@ export const plGame = {
       starve: 'Kliknij osadnika: każda potrzeba od razu pilna',
       chill: 'Kliknij osadnika: ćwierć pełnego szronu, który z czasem topnieje',
       freeze: 'Kliknij osadnika: bryła lodu trzyma go przez 30 sekund',
+      ignite: 'Kliknij łucznika, wieżę lub katapultę: jej pociski płoną, drugie kliknięcie je gasi',
       fill: 'Kliknij budynek: zapełnia jego magazyn',
       finish: 'Kliknij plac budowy: budynek od razu gotowy',
       erase: 'Kliknij złoże, krzak jagód lub stos towarów; przytrzymaj, by wymazywać pod kursorem',

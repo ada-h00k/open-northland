@@ -177,9 +177,11 @@ export {
   isShipVehicle,
   isSiegeVehicle,
   isWarship,
+  ownVehicleGood,
   tribePassengerSlots,
   tribeVehicleHitpoints,
   tribeVehicleSpeedPct,
+  vehicleGoodOf,
   vehicleHouseOfGood,
   vehicleTribeTraits,
 } from './vehicles.js';

@@ -115,6 +115,8 @@ export interface LandingBlow {
   readonly weaponMainType?: number | null;
   readonly hitSoundType?: number | null;
   readonly from?: { readonly x: Fixed; readonly y: Fixed };
+  /** The blow comes from no side, so it lands as one from the front wherever its attacker stands. */
+  readonly undirected?: true;
   readonly frostOnHitPct?: number;
   /** The poison a shot carries; a melee blow reads its striker's vial as it lands. */
   readonly poison?: EquipPoison;
@@ -195,7 +197,7 @@ export function resolveCombatHit(
   // corpse, which earns nothing and provokes no one, the same as a shot that is never loosed at one.
   const pool = world.tryGet(target, Health);
   if (pool === undefined || pool.hitpoints <= 0) return null;
-  const from = blow.from ?? world.tryGet(attacker, Position);
+  const from = blow.undirected === true ? undefined : (blow.from ?? world.tryGet(attacker, Position));
   const weaponMainType = blow.weaponMainType ?? undefined;
   // A melee blow draws on its striker's fight experience as it lands; a shot draws on none.
   const experience = source === 'melee' ? world.tryGet(attacker, SettlerProgress)?.experience : undefined;

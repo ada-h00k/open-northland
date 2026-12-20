@@ -190,6 +190,9 @@ export const Projectile = defineComponent<{
   frostOnHitPct?: number | undefined;
   /** The poison the shot carries from the shooter's vial, whose dose was spent at release. */
   poison?: EquipPoison | undefined;
+  /** The shot flies alight (its shooter's `BurningShots` at release): an arrow deals
+   *  `BURNING_ARROW_VS_BODY_PCT` or `BURNING_ARROW_VS_STRUCTURE_PCT`, a siege shot lights a `GroundFire` where it comes down. */
+  burning?: true | undefined;
   /** The weapon's `soundtype_NoHit` table by ground logic type: what a shot that strikes nothing plays
    *  where it comes down. Carried whole and handed on with the miss event, because the sim navigates
    *  terrain classes and never sees the landscape under the landing node. */

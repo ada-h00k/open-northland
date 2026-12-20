@@ -106,6 +106,7 @@ export const itKnowledge = {
       missing: 'Manca: {names}',
       missingMore: 'Manca: {names} e altri {more}',
       mapForbidden: 'Questa mappa non lo permette',
+      nations: 'Solo: {names}',
     },
     unit: {
       seconds: '{value} s',
@@ -227,6 +228,7 @@ export const itKnowledge = {
         many: '{count} sorsi',
       },
       usesPortion: { one: '{count} porzione', few: '{count} porzioni', many: '{count} porzioni' },
+      usesShot: { one: '{count} tiro', few: '{count} tiri', many: '{count} tiri' },
     },
     building: {
       aura: {

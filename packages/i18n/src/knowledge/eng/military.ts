@@ -734,6 +734,10 @@ export const MILITARY: ArticleGroup = {
           p: 'A Catapult is led by 1 soldier or hero, with any weapon. Without a commander it neither moves nor shoots. Stones cost nothing. Health, range, shot rate and cost are on the [[building:catapult|Catapult]] card.',
         },
         {
+          tribes: ['byzantine'],
+          p: 'Byzantines build the [[building:catapult_byzantine|Byzantine Catapult]] instead. It costs {{catapultByzantine.greekFire}} [[good:greek_fire|Greek Fire]] more, drives {{catapultByzantine.fasterPct}}% faster, its stone deals {{catapultByzantine.strongerPct}}% more damage and it shoots as often, but with burning stones: where a stone lands, a fire burns for {{groundFire.seconds}} s and hurts everyone standing in it.',
+        },
+        {
           h: 'Stone',
         },
         {

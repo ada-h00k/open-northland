@@ -197,6 +197,8 @@ export const EquipClass = z
     thrown: EquipThrown.optional(),
     /** The poison a blow or shot of the bearer leaves; each poisoned blow is one rated use of a wearing good. */
     poisonOnHit: EquipPoison.optional(),
+    /** The bearer's shots fly alight, each one a use of the good. Our addition. */
+    burningShots: z.literal(true).optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -218,7 +220,8 @@ export const EquipClass = z
         e.rage === undefined &&
         e.arrowWard === undefined &&
         e.thrown === undefined &&
-        e.poisonOnHit === undefined),
+        e.poisonOnHit === undefined &&
+        e.burningShots === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
   .refine((e) => (e.rage === undefined && e.arrowWard === undefined) || e.wears, {

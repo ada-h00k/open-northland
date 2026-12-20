@@ -605,7 +605,7 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
   const y = rng.int(NODE_H);
   // Every roll is an explicit case, so a modulus that drifts past the case list throws below instead
   // of silently dropping a command kind from the stream.
-  const roll = rng.int(90);
+  const roll = rng.int(91);
   switch (roll) {
     case 31:
       // An AI-seat flip: valid players (the AiControl carrier created/updated/destroyed - the
@@ -1357,6 +1357,10 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
         order: pick(rng, WEAPON_ORDERS),
         off: pick(rng, [[], [SWORD_GOOD], [LEATHER_GOOD]]),
       };
+    case 90:
+      // Burning shots at a random id: arrows gain their bonus and siege stones light ground fires that
+      // burn bystanders mid-stream; non-shooters and dead ids are skipped.
+      return { kind: 'debugToggleBurningShots', target: (rng.int(TARGET_ID_RANGE) + 1) as Entity };
     default:
       throw new Error(`fuzz roll ${roll} has no case: widen the switch or the modulus above`);
   }

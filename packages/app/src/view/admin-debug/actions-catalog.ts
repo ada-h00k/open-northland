@@ -4,7 +4,17 @@ import { type Command, components, type Entity } from '@open-northland/sim';
 export type DebugTargetKind = 'settler' | 'building' | 'any' | 'erasable';
 
 export interface DebugAction {
-  readonly id: 'kill' | 'satisfy' | 'starve' | 'chill' | 'freeze' | 'fill' | 'finish' | 'health' | 'erase';
+  readonly id:
+    | 'kill'
+    | 'satisfy'
+    | 'starve'
+    | 'chill'
+    | 'freeze'
+    | 'ignite'
+    | 'fill'
+    | 'finish'
+    | 'health'
+    | 'erase';
   readonly targetKind: DebugTargetKind;
   readonly command: (target: Entity, healthPercent?: number) => Command;
   /** A held press keeps acting on what passes under the pointer, as a held spawn keeps dropping. */
@@ -54,6 +64,11 @@ export const DEBUG_ACTIONS: readonly DebugAction[] = [
     id: 'freeze',
     targetKind: 'settler',
     command: (target) => ({ kind: 'debugChill', target, points: FROST_FULL }),
+  },
+  {
+    id: 'ignite',
+    targetKind: 'any',
+    command: (target) => ({ kind: 'debugToggleBurningShots', target }),
   },
   {
     id: 'fill',

@@ -707,6 +707,10 @@ export const MILITARY: ArticleGroup = {
           p: '投石机由1名士兵或英雄指挥，拿什么武器都行。没有指挥官就不能移动也不能射击。石弹不花东西。生命值、射程、射击间隔和造价见[[building:catapult|投石机]]卡片。',
         },
         {
+          tribes: ['byzantine'],
+          p: '拜占庭人改建[[building:catapult_byzantine|拜占庭投石机]]。它多花{{catapultByzantine.greekFire}}份[[good:greek_fire|希腊火]]，行驶快{{catapultByzantine.fasterPct}}%，石弹伤害高{{catapultByzantine.strongerPct}}%，射击间隔不变，但发射燃烧的石弹：石弹落地处会燃起持续{{groundFire.seconds}}秒的火焰，伤害站在其中的所有人。',
+        },
+        {
           h: '石弹',
         },
         {

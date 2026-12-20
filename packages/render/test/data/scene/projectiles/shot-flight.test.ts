@@ -13,6 +13,7 @@ function shot(fields: Partial<SiegeShot> = {}): SiegeShot {
   return {
     ref: 1,
     munitionType: ROCK_MUNITION,
+    burning: false,
     launchTick: 0,
     flightTicks: SIXTEEN_POINT_FLIGHT_TICKS,
     origin: { x: 2, y: 4 },

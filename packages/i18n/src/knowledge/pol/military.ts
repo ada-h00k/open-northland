@@ -730,6 +730,10 @@ export const MILITARY: ArticleGroup = {
           p: 'Katapultę prowadzi 1 żołnierz albo bohater, z dowolną bronią. Bez dowódcy nie rusza się i nie strzela. Kamienie nic nie kosztują. Zdrowie, zasięg, tempo strzałów i koszt pokazuje karta [[building:catapult|Katapulty]].',
         },
         {
+          tribes: ['byzantine'],
+          p: 'Bizantyjczycy budują zamiast niej [[building:catapult_byzantine|Bizantyjską katapultę]]. Kosztuje tyle co Katapulta i dodatkowo {{catapultByzantine.greekFire}} szt. [[good:greek_fire|Ognia greckiego]], jeździ o {{catapultByzantine.fasterPct}}% szybciej, jej kamień zadaje o {{catapultByzantine.strongerPct}}% więcej obrażeń i strzela tak samo często, ale płonącymi kamieniami: tam, gdzie kamień spadnie, przez {{groundFire.seconds}} s pali się ogień, który rani każdego, kto w nim stoi.',
+        },
+        {
           h: 'Kamień',
         },
         {

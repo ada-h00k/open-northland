@@ -399,9 +399,9 @@ function decisions(commands: readonly PlayerCommand[]): (readonly number[] | 're
 }
 
 /** One decision's craft selections, over the seat's supply at the time. */
-function tune(world: World, ctx: SystemContext): PlayerCommand[] {
+function tune(world: World, ctx: SystemContext, profile = AI_PROFILES.hard): PlayerCommand[] {
   const supply = SeatSupply.of(world, ctx, SEAT, ownedBuildings(world, SEAT), DEFAULT_BUILD_ORDER);
-  return tuneCraftCounters(world, ctx, SEAT, supply, AI_PROFILES.hard);
+  return tuneCraftCounters(world, ctx, SEAT, supply, profile);
 }
 
 /** A recast joinery at (40, 16) with `crew` builders hired as its joiners, lowest id first, and released
@@ -771,8 +771,8 @@ describe('workforce module - the barracks and craft selections', () => {
         sim.step();
       },
       /** The decision's product changes, applied. */
-      products(): (readonly number[] | 'rest')[] {
-        const commands = tune(sim.world, ctx);
+      products(profile = AI_PROFILES.hard): (readonly number[] | 'rest')[] {
+        const commands = tune(sim.world, ctx, profile);
         for (const c of commands) sim.enqueueSetup(c);
         sim.step();
         return decisions(commands);
@@ -891,5 +891,85 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(smiths.products()).toEqual([]);
     smiths.stock(WOOD, wood.short);
     expect(smiths.products()).toEqual([]);
+  });
+
+  const GREEK_FIRE = 78;
+  const GREEK_FIRE_BILL = 2;
+
+  /** A druid hut that brews Greek fire beside the big potion, for a nation whose catapult yard takes
+   *  {@link GREEK_FIRE_BILL} of it and that may not have the plain catapult. */
+  function greekFireContent(): ContentSet {
+    const CATAPULT_GOOD = 79;
+    const TWIN_GOOD = 80;
+    const CATAPULT_YARD = 81;
+    const TWIN_YARD = 82;
+    const CATAPULT = 5;
+    const TWIN = 7;
+    const CATAPULT_JOB = 54;
+    const recast = joineryRecastAs('work_druid_01', [
+      { typeId: HOLY_OIL, id: 'holy_oil' },
+      { typeId: POTION_BIG, id: 'potion_heal_big' },
+      { typeId: GREEK_FIRE, id: 'greek_fire' },
+    ]);
+    const body = [{ dx: 0, dy: 0 }];
+    const yard = (typeId: number, id: string, vehicleType: number, extra: readonly object[]) => ({
+      typeId,
+      id,
+      kind: 'vehicle' as const,
+      vehicleType,
+      construction: [{ goodType: WOOD, amount: 1 }, ...extra],
+      footprint: { blocked: body, familyBody: body, reserved: body, door: { dx: 0, dy: 1 } },
+    });
+    const goods = [
+      ...recast.goods,
+      { typeId: CATAPULT_GOOD, id: 'catapult', weight: 0, vehicleHouse: CATAPULT_YARD },
+      { typeId: TWIN_GOOD, id: 'catapult_byzantine', weight: 0, vehicleHouse: TWIN_YARD },
+    ];
+    const buildings = [
+      ...recast.buildings,
+      yard(CATAPULT_YARD, 'catapult', CATAPULT, []),
+      yard(TWIN_YARD, 'catapult_byzantine', TWIN, [{ goodType: GREEK_FIRE, amount: GREEK_FIRE_BILL }]),
+    ];
+    // The seat's nation may have the twin catapult and everything else, but not the catapult.
+    return parseContentSet(
+      withLooks({
+        ...recast,
+        goods,
+        buildings,
+        vehicles: [CATAPULT, TWIN].map((typeId) => ({
+          typeId,
+          id: typeId === CATAPULT ? 'catapult' : 'catapult_byzantine',
+          jobId: CATAPULT_JOB,
+          hitpoints: 3000,
+          logicSize: 1,
+        })),
+        tribes: recast.tribes.map((t) =>
+          t.typeId !== VIKING
+            ? t
+            : {
+                ...t,
+                permissions: {
+                  job: recast.jobs.map((j) => j.typeId),
+                  house: buildings.map((b) => b.typeId),
+                  good: goods.map((g) => g.typeId).filter((g) => g !== CATAPULT_GOOD),
+                },
+              },
+        ),
+      }),
+    );
+  }
+
+  it("brews on the second druid the Greek fire its nation's own catapult yard takes, up to one bill", () => {
+    const druids = crewedWorkshops(greekFireContent(), 1, 2);
+    druids.hire(0, 2);
+    expect(druids.products()).toEqual([[POTION_BIG], [GREEK_FIRE]]);
+    druids.stock(GREEK_FIRE, GREEK_FIRE_BILL);
+    expect(druids.products()).toEqual([[POTION_BIG]]);
+  });
+
+  it('brews no Greek fire for a seat that keeps no catapults', () => {
+    const druids = crewedWorkshops(greekFireContent(), 1, 2);
+    druids.hire(0, 2);
+    expect(druids.products(AI_PROFILES.easy)).toEqual([[POTION_BIG], [POTION_BIG]]);
   });
 });

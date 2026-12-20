@@ -65,6 +65,10 @@ const GRASS = 0;
 const WATER = 1;
 /** The fixture grass reads the default land roughness 2: a cart's map point takes 8 ticks, a catapult's 16. */
 const CART_PERIOD_GRASS = 8;
+const CATAPULT_PERIOD_GRASS = 16;
+/** A catapult driving at 115% crosses a grass map point in 16 / 1.15 ticks, rounded. */
+const FASTER_DRIVE_PCT = 115;
+const FASTER_CATAPULT_PERIOD_GRASS = 14;
 /** One map-point direction of turning holds the vehicle this long. */
 const ONE_DIRECTION_TURN = 2;
 const { E, SE, S, SW, W, NW, N, NE } = WALK_DIRECTION;
@@ -264,6 +268,25 @@ describe('moveVehicle', () => {
     s.step();
     expect(s.world.has(cart, VehicleDrive)).toBe(false);
     expect(refusals(s)).toEqual([]);
+  });
+
+  it("crosses a node in the period its type's drive pace scales", () => {
+    const base = testContent();
+    const content = parseContentSet({
+      ...base,
+      vehicles: base.vehicles.map((v) => (v.typeId === CATAPULT ? { ...v, drivePct: FASTER_DRIVE_PCT } : v)),
+    });
+    const s = new Simulation({ seed: 3, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
+    const catapult = commanded(s, CATAPULT, 4, 8);
+    order(s, catapult, 8, 8);
+    s.step();
+    expect(anchorOf(s, catapult)).toEqual({ hx: 5, hy: 8 });
+    for (let t = 0; t < FASTER_CATAPULT_PERIOD_GRASS - 1; t++) {
+      s.step();
+      expect(anchorOf(s, catapult)).toEqual({ hx: 5, hy: 8 });
+    }
+    s.step();
+    expect(anchorOf(s, catapult)).toEqual({ hx: 6, hy: 8 });
   });
 
   it('refuses a vehicle nobody commands with the no-commander note and leaves it standing', () => {

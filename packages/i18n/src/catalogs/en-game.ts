@@ -1135,6 +1135,7 @@ export const enGame = {
       damageTaken: '-{pct}% damage taken',
       walk: 'Faster march',
       frost: 'Chills and freezes on hit',
+      burning: 'Sets arrows alight',
       rage: 'Rage {seconds} s: blows +{attack}%, walk +{walk}%, damage taken -{taken}%',
       rageSpent: 'then spent for {seconds} s',
       rageMelee: 'hand-to-hand fighters only',
@@ -1144,6 +1145,7 @@ export const enGame = {
       throws: '{count} throws',
       poison: 'Poisons: {pct}% of the blow again over {seconds} s',
       doses: 'Poisoned blows: {count}',
+      shots: '{count} shots',
       lasting: 'Never wears out',
       portions: '{count} portions',
       soldierOnly: "In a soldier's bag: {effect}",
@@ -1679,6 +1681,10 @@ export const enGame = {
         giveBarkSkin: {
           label: 'Bark skin potion',
           tip: 'Every soldier without a bark skin potion fetches one from the store, in the order of the weapons below.',
+        },
+        giveGreekFire: {
+          label: 'Greek Fire',
+          tip: 'Every archer without it fetches a jar from the store, in the order of the weapons below. Those who fight hand to hand take none.',
         },
         giveStrengthAmulet: {
           label: 'Amulet of Strength',
@@ -2449,6 +2455,7 @@ export const enGame = {
       starve: 'Exhaust all needs',
       chill: 'Chill',
       freeze: 'Freeze solid',
+      ignite: 'Burning shots',
       fill: 'Fill stockpile',
       finish: 'Finish construction',
       erase: 'Erase resources',
@@ -2461,6 +2468,7 @@ export const enGame = {
       starve: 'Click a settler: every need turns urgent at once',
       chill: 'Click a settler: a quarter of a full frost, which melts again',
       freeze: 'Click a settler: a block of ice holds it for 30 seconds',
+      ignite: 'Click an archer, a tower or a catapult: its shots burn, a second click puts them out',
       fill: 'Click a building: fills its storage',
       finish: 'Click a construction site: the building stands finished',
       erase: 'Click a resource, berry bush or goods pile; hold to wipe what passes under the cursor',

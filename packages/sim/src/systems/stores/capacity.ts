@@ -17,6 +17,7 @@ import type { ContentContext } from '../context.js';
 import { exportedGoodForm } from '../readviews/food.js';
 import { constructionBillOf } from './construction.js';
 import { batchInputFloor } from './recipe-cost.js';
+import { houseWantsInput } from './wanted-inputs.js';
 
 /** What a position-less fixture store advertises, so a mapless fixture still accepts deposits. */
 const UNCAPPED_CAPACITY = Number.MAX_SAFE_INTEGER;
@@ -50,6 +51,8 @@ export function stockCapacity(world: World, ctx: ContentContext, store: Entity, 
       return 0;
     }
     const slot = contentIndex(ctx.content).stockSlotCapacityByBuilding.get(type.typeId)?.get(goodType) ?? 0;
+    // An input slot only products the owner may not have consume holds nothing.
+    if (slot > 0 && !houseWantsInput(world, ctx, store, building, goodType)) return 0;
     if (slot > 0 && world.has(store, UnlimitedStock)) return UNLIMITED_STOCK_CAPACITY;
     const room = slot * slotCapacityFactor(type, storageCapacityFactor(world));
     // A slot holds at least one batch however dear the production cost makes it.

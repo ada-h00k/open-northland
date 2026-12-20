@@ -1211,6 +1211,7 @@ export const deGame = {
       damageTaken: '-{pct}% erlittener Schaden',
       walk: 'Schnelleres Marschtempo',
       frost: 'Kühlt und friert bei Treffer ein',
+      burning: 'Setzt Pfeile in Brand',
       rage: 'Raserei {seconds} s: Schläge +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
       rageSpent: 'danach {seconds} s erschöpft',
       rageMelee: 'nur für Nahkämpfer',
@@ -1220,6 +1221,7 @@ export const deGame = {
       throws: 'Würfe: {count}',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       doses: 'Vergiftete Hiebe: {count}',
+      shots: 'Schüsse: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
       soldierOnly: 'Im Gepäck eines Soldaten: {effect}',
@@ -1803,6 +1805,10 @@ export const deGame = {
         giveBarkSkin: {
           label: 'Rindenhauttrank',
           tip: 'Jeder Soldat ohne Rindenhauttrank holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter.',
+        },
+        giveGreekFire: {
+          label: 'Griechisches Feuer',
+          tip: 'Jeder Bogenschütze ohne es holt sich einen Krug aus dem Lager, in der Reihenfolge der Waffen darunter. Nahkämpfer nehmen keinen.',
         },
         giveStrengthAmulet: {
           label: 'Stärkeamulett',
@@ -2576,6 +2582,7 @@ export const deGame = {
       starve: 'Alle Bedürfnisse erschöpfen',
       chill: 'Abkühlen',
       freeze: 'Einfrieren',
+      ignite: 'Brennende Geschosse',
       fill: 'Vorräte auffüllen',
       finish: 'Bau abschließen',
       erase: 'Rohstoffe löschen',
@@ -2588,6 +2595,8 @@ export const deGame = {
       starve: 'Siedler anklicken: jedes Bedürfnis wird sofort dringend',
       chill: 'Siedler anklicken: ein Viertel eines vollen Frosts, der wieder taut',
       freeze: 'Siedler anklicken: ein Eisblock hält ihn 30 Sekunden fest',
+      ignite:
+        'Bogenschützen, Turm oder Katapult anklicken: die Geschosse brennen, ein zweiter Klick löscht sie',
       fill: 'Gebäude anklicken: füllt sein Lager',
       finish: 'Baustelle anklicken: das Gebäude steht fertig',
       erase: 'Rohstoff, Beerenstrauch oder Warenhaufen anklicken; halten löscht, was unter den Zeiger kommt',

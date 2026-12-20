@@ -6,6 +6,7 @@ import type {
   ArticleModule,
 } from '@open-northland/i18n/knowledge/article';
 import { diag } from '@open-northland/platform/log';
+import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 
 export interface LoadedArticles {
   readonly groups: readonly ArticleGroup[];
@@ -113,6 +114,13 @@ export function blockStrings(block: ArticleBlock): readonly string[] {
     ...(foot === undefined ? [] : [foot]),
     ...(typeof filter === 'string' ? [filter] : []),
   ];
+}
+
+/** Whether a block shows while `tribe` is picked: a block kept to nations shows only to theirs. */
+export function blockShownTo(block: ArticleBlock, base: KnowledgeBase, tribe: number): boolean {
+  if (block.tribes === undefined) return true;
+  const slug = base.content.tribes.find((row) => row.typeId === tribe)?.id;
+  return slug !== undefined && block.tribes.includes(slug);
 }
 
 export function articleStrings(article: Article): readonly string[] {

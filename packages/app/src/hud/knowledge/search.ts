@@ -1,6 +1,7 @@
 import { hasWords, searchWords } from '@open-northland/ui/parts/name-search';
 import type { EntryRef, KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { listedJobs, shownJobName } from './entry-blocks.js';
+import { nationHas } from './nations.js';
 
 /** One row a search can land on; `T` is what the caller opens. */
 export interface SearchItem<T> {
@@ -22,8 +23,12 @@ export function searchItems<T>(items: readonly SearchItem<T>[], query: string): 
   return items.filter((item) => hasWords(item.name, words));
 }
 
-/** Every entry the search reaches, goods first; the caller appends article headings. */
-export function entrySearchItems(base: KnowledgeBase): readonly SearchItem<EntrySearchTarget>[] {
+/** Every entry the search reaches that `tribe` may have, goods first; the caller appends article
+ *  headings. */
+export function entrySearchItems(
+  base: KnowledgeBase,
+  tribe: number,
+): readonly SearchItem<EntrySearchTarget>[] {
   const item = (
     group: EntrySearchGroup,
     kind: EntryRef['kind'],
@@ -35,5 +40,5 @@ export function entrySearchItems(base: KnowledgeBase): readonly SearchItem<Entry
     ...base.buildings.map((b) => item('buildings', 'building', b.id, b.name)),
     ...listedJobs(base).map((j) => item('jobs', 'job', j.id, shownJobName(j))),
     ...base.animals.map((a) => item('animals', 'animal', String(a.tribe), a.name)),
-  ];
+  ].filter(({ target }) => nationHas(base, target.entry, tribe));
 }

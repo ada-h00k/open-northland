@@ -264,6 +264,7 @@ export class WorldRenderer {
       (ref) => pool.wreckAnchor(ref),
       opts?.mapPingPin,
       opts?.rallyBanner,
+      () => pool.effectArt(),
     );
     this.portrait = new PortraitInsetLayer(app, this.worldLayer, this.pool);
     this.mapViews = new MapViewLayer(app, this.worldLayer, this.pool);
@@ -852,6 +853,7 @@ export class WorldRenderer {
     const nightLevel = this.enhancements.dayNight ? this.sceneLight.nightLevel() : 0;
     this.pool.lightNight(nightLevel, this.lights);
     this.mapObjects.lightNight(nightLevel, vp, this.lights, this.fog.exploredGate);
+    if (nightLevel > 0) this.marks.collectLights(this.lights);
     this.sceneLight.update({
       screenW,
       screenH,

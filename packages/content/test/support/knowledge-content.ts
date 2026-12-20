@@ -269,3 +269,23 @@ export function knowledgeContent(): ContentSet {
     ],
   });
 }
+
+/** {@link knowledgeContent} where the Vikings may have every good and house but bread and the handcart,
+ *  its good and its yard, and the Franks everything. */
+export function nationScopedContent(): ContentSet {
+  const content = knowledgeContent();
+  const refusedGoods = new Set<number>([GOOD.bread, GOOD.handcart]);
+  const tribes = content.tribes.map((tribe) =>
+    tribe.typeId === VIKING && tribe.permissions !== undefined
+      ? {
+          ...tribe,
+          permissions: {
+            ...tribe.permissions,
+            good: content.goods.map((good) => good.typeId).filter((type) => !refusedGoods.has(type)),
+            house: content.buildings.map((house) => house.typeId).filter((type) => type !== HOUSE.yard),
+          },
+        }
+      : tribe,
+  );
+  return { ...content, tribes };
+}

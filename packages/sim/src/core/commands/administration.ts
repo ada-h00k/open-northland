@@ -190,4 +190,7 @@ export type DebugCommand =
   | { readonly kind: 'debugSetInvulnerable'; readonly player: number; readonly enabled: boolean }
   /** Chill `target`, a living body on the map, by `points` of frost (`FROST_FULL` freezes it solid),
    *  as an ice attack would. */
-  | { readonly kind: 'debugChill'; readonly target: Entity; readonly points: number };
+  | { readonly kind: 'debugChill'; readonly target: Entity; readonly points: number }
+  /** Set the shots of `target` alight, or put them out when they already burn: a living person, a
+   *  building or a vehicle. */
+  | { readonly kind: 'debugToggleBurningShots'; readonly target: Entity };

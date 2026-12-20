@@ -18,14 +18,19 @@ export const ENCYCLOPEDIA_LIST_SCROLL = 'enc-list';
 
 const keyOf = (entry: EntryRef): string => `${entry.kind}:${entry.id}`;
 
-function sortedRows(base: KnowledgeBase, category: EntryCategory): readonly CategoryRow[] {
+function sortedRows(base: KnowledgeBase, category: EntryCategory, tribe: number): readonly CategoryRow[] {
   const compare = compareLabels();
-  return [...categoryRows(base, category)].sort((a, b) => compare(a.name, b.name));
+  return [...categoryRows(base, category, tribe)].sort((a, b) => compare(a.name, b.name));
 }
 
-/** Where the Encyclopedia opens before the reader picked anything. */
-export function firstEntry(base: KnowledgeBase): EntryRef | null {
-  return sortedRows(base, DEFAULT_CATEGORY)[0]?.entry ?? null;
+/** The first row `tribe` lists in `category`: where the Encyclopedia opens before the reader picked
+ *  anything. */
+export function firstEntry(
+  base: KnowledgeBase,
+  tribe: number,
+  category: EntryCategory = DEFAULT_CATEGORY,
+): EntryRef | null {
+  return sortedRows(base, category, tribe)[0]?.entry ?? null;
 }
 
 function rowPicture(context: KnowledgeContext, { entry }: CategoryRow): Node | null {
@@ -55,6 +60,7 @@ export function renderEncyclopedia(
   onCategory: (first: EntryRef) => void,
 ): HTMLElement {
   const text = messages().knowledge.entry;
+  const tribe = context.tribe();
   const place = opened === null ? null : placeOf(context.base, opened);
   const category = place?.category ?? DEFAULT_CATEGORY;
   const selected = place === null ? null : keyOf(place.entry);
@@ -66,11 +72,11 @@ export function renderEncyclopedia(
     const item = button('kn-rail__item');
     item.append(
       node('span', '', text.categories[id]),
-      node('small', '', String(categoryRows(context.base, id).length)),
+      node('small', '', String(categoryRows(context.base, id, tribe).length)),
     );
     item.setAttribute('aria-current', String(id === category));
     item.addEventListener('click', () => {
-      const first = sortedRows(context.base, id)[0];
+      const first = sortedRows(context.base, id, tribe)[0];
       if (first !== undefined && id !== category) onCategory(first.entry);
     });
     return item;
@@ -78,7 +84,7 @@ export function renderEncyclopedia(
   rail.append(...items);
 
   list.replaceChildren(
-    ...sortedRows(context.base, category).map((row) => {
+    ...sortedRows(context.base, category, tribe).map((row) => {
       const item = button('kn-row');
       item.dataset.go = keyOf(row.entry);
       item.classList.toggle('is-selected', keyOf(row.entry) === selected);

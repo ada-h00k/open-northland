@@ -20,11 +20,12 @@ import {
 } from './snapshot/index.js';
 
 /** How many of a seat's men a give switch would still dress: those in the switch's pool (the working
- *  trades for a tool, every grown man otherwise) with room for its good and none of its goods, nor a good
- *  formed from them, carried, in all and by group; a battle draught leaves out the soldiers whose
- *  weapon its line turns off. Approximation of the assistant's pass, which also
- *  leaves a posted guard (for all but mead), a man on an errand, a rider and, for a rage draught, a soldier
- *  armed at range where they are: a count that stays above zero may hold such men. */
+ *  trades for a tool, the soldiers for a soldier's good or a battle draught, every grown man otherwise)
+ *  with room for its good and none of its goods, nor a good formed from them, carried, in all and by
+ *  group; a battle draught leaves out the soldiers whose weapon its line turns off. Approximation of the
+ *  assistant's pass, which also leaves a posted guard (for all but mead), a man on an errand, a rider, a
+ *  soldier armed at range for a rage draught and one armed hand to hand for Greek fire where they are: a
+ *  count that stays above zero may hold such men. */
 export interface AssistantShortage {
   readonly lacking: number;
   readonly byGroup: Readonly<Record<AssistantGrantGroup, number>>;
@@ -219,7 +220,8 @@ interface ContentPools {
 interface SwitchPool {
   readonly goods: readonly number[];
   readonly slot: FilledSlot;
-  /** A good only a soldier carries, so the other groups lack none. */
+  /** A good only a soldier carries, or a battle draught, which only a fighter takes, so the other groups
+   *  lack none. */
   readonly soldierOnly: boolean;
   /** For a thrown good, the weapon goods whose soldier takes it; null for any other good. */
   readonly throwers: ReadonlySet<number> | null;
@@ -247,7 +249,7 @@ function poolsOf(content: ContentSet): ContentPools {
       switches.set(id, {
         goods: [...goods, ...formed].map((good) => good.typeId),
         slot: category,
-        soldierOnly: goods[0]?.equip?.soldierOnly === true,
+        soldierOnly: goods[0]?.equip?.soldierOnly === true || systems.isBattleDraught(goods[0]?.equip),
         // A thrown good goes only to the soldiers whose weapon throws it.
         throwers: goods[0]?.equip?.thrown === undefined ? null : throwerWeapons,
       });

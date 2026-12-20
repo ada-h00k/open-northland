@@ -14,6 +14,7 @@ import {
   articleLinks,
   buildingPicture,
   type Child,
+  chipBlock,
   type EntryBlock,
   entryPage,
   factList,
@@ -21,6 +22,7 @@ import {
   goodLinks,
   jobLink,
   links,
+  nationChip,
   originBlock,
   paragraph,
   section,
@@ -90,6 +92,8 @@ export function renderVehicle(context: KnowledgeContext, vehicle: KnowledgeVehic
   const help = good?.help ?? yard?.help ?? null;
   const render = (block: VehicleBlock): EntryBlock | null => {
     switch (block) {
+      case 'status':
+        return chipBlock(nationChip(context, { kind: 'vehicle', id: vehicle.id }));
       case 'purpose':
         return { node: section(text.vehicle.purpose, paragraph(purposeOf(vehicle.vehicleClass))) };
       case 'numbers':

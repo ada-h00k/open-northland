@@ -1,5 +1,22 @@
 export { BONES_LIFETIME_TICKS, boneAlpha, bonePileOf, collectBonePiles } from './bones.js';
 export {
+  ARROW_GROUND_FLAME_TICKS,
+  ARROW_HIT_FLASH_TICKS,
+  BURST_SPARKS,
+  BURST_SPLATTERS,
+  BURST_TICKS,
+  BURST_TONGUES,
+  burstFlash,
+  burstPose,
+  burstSpark,
+  burstSplatter,
+  burstTongue,
+  flameFrame,
+  GROUND_FIRE_FLAMES,
+  groundFireFlame,
+  groundFireStrength,
+} from './burning-shots.js';
+export {
   type BuildingCollapse,
   COLLAPSE_LIFETIME_TICKS,
   COLLAPSE_SMOKE_LEAD_TICKS,

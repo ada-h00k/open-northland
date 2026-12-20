@@ -1,6 +1,8 @@
 import { type EquipPoison, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
+  BurningShots,
+  Equipment,
   Health,
   Owner,
   Palisade,
@@ -27,7 +29,13 @@ import { buildingBodyNodes } from '../../../../../conflict/target-node.js';
 import { spendThrow } from '../../../../../conflict/thrown.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
-import { frostOnHitPctOf, spendPoisonUse } from '../../../../../equipment/index.js';
+import {
+  applyEquipWear,
+  burningShotSlotOf,
+  frostOnHitPctOf,
+  spendPoisonUse,
+  wearStepOf,
+} from '../../../../../equipment/index.js';
 import { type BlowShare, personalFightPoints } from '../../../../../progression/index.js';
 import { isHero, trySettlerIdentity } from '../../../../../readviews/index.js';
 import { entityNode } from '../../../../../spatial/nodes.js';
@@ -52,6 +60,7 @@ export interface LooseShot {
   readonly frostOnHitPct?: number;
   /** The dose the shooter spent on this shot. */
   readonly poison?: EquipPoison;
+  readonly burning?: boolean;
 }
 
 /**
@@ -102,6 +111,10 @@ export function looseSettlerShot(
   const frostOnHitPct = frostOnHitPctOf(world, ctx.content, shooter);
   // An arrow is poisoned as it leaves the bow, so a miss wastes the use.
   const poison = spendPoisonUse(world, ctx, shooter, target);
+  const fireSlot = burningShotSlotOf(world, ctx.content, shooter);
+  const fireGood = fireSlot < 0 ? undefined : world.get(shooter, Equipment).misc[fireSlot]?.goodType;
+  // A carried good that sets the shot alight spends one use on it.
+  if (fireGood !== undefined) applyEquipWear(world, shooter, 'misc', fireSlot, wearStepOf(ctx, fireGood));
   looseProjectile(world, ctx, {
     source: shooter,
     target,
@@ -115,6 +128,7 @@ export function looseSettlerShot(
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
     ...(poison !== undefined ? { poison } : {}),
+    burning: fireGood !== undefined || world.has(shooter, BurningShots),
   });
 }
 
@@ -178,6 +192,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     ...(shot.blowShare !== undefined ? { blowShare: shot.blowShare } : {}),
     ...(shot.frostOnHitPct !== undefined ? { frostOnHitPct: shot.frostOnHitPct } : {}),
     ...(shot.poison !== undefined ? { poison: { ...shot.poison } } : {}),
+    ...(shot.burning === true ? { burning: true as const } : {}),
     missSounds: { ...shot.weapon.missSounds },
     munitionType: shot.weapon.munitionType,
     ...(shot.weapon.thrown === true ? { thrown: true } : {}),
@@ -201,6 +216,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     shooter: shot.source,
     target: shot.target,
     munitionType: shot.weapon.munitionType,
+    ...(shot.burning === true ? { burning: true as const } : {}),
     at: eventAt(from.x, from.y),
   });
 }

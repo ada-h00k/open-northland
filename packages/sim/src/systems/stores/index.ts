@@ -47,6 +47,7 @@ export {
   storeSharingSystem,
 } from './sharing.js';
 export { collectSupplyTally, type SupplyTally } from './supply-tally.js';
+export { inputWantedBy } from './wanted-inputs.js';
 export {
   buildingProduces,
   buildingRowKeepsPriority,

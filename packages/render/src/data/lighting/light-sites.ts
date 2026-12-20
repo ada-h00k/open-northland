@@ -3,8 +3,8 @@ import { smoothstep } from '../math.js';
 import type { BodyLights, BodySource, SourceKind } from './night-openings.js';
 
 /** What casts light at night: a lit building's foot on the ground, the doorways, fires and lamps on its
- *  body, and the open fires and the torches of the map. */
-export type LightKind = 'building' | 'fire' | 'torch' | SourceKind;
+ *  body, the open fires and the torches of the map, and a burning arrow in flight. */
+export type LightKind = 'building' | 'fire' | 'torch' | 'burningArrow' | SourceKind;
 
 /** One light this frame, at a lifted world point (px before the camera). */
 export interface LightSite {
@@ -123,6 +123,18 @@ export const LIGHT_LOOKS: Readonly<Record<LightKind, LightLook>> = {
     flicker: 0.25,
     flareRadius: 60,
     flareStrength: 0.4,
+    comesOn: 'night',
+  },
+  // Merging, so a volley lights the ground it crosses once instead of adding up to daylight.
+  burningArrow: {
+    merges: true,
+    lies: true,
+    radius: 70,
+    strength: 0.5,
+    colour: 0xffa858,
+    flicker: 0.2,
+    flareRadius: 0,
+    flareStrength: 0,
     comesOn: 'night',
   },
 };

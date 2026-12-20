@@ -40,6 +40,7 @@ import type { ElevationField } from '../../data/terrain/index.js';
 import type { ViewDetail } from '../../data/view-detail.js';
 import type { WindSway } from '../../data/weather/climate.js';
 import { BuildingDamage, type FallenBody } from '../building-damage/building-damage.js';
+import type { DamageEffectTextures } from '../building-damage/effect-textures.js';
 import { type ShipBody, ShipDamage } from '../building-damage/ship-damage.js';
 import { damageLevel } from '../building-damage/surface.js';
 import type { WreckAnchor } from '../demolition/collapse-layer.js';
@@ -1451,6 +1452,11 @@ export class SpritePool {
   siteFlagHit(ref: number, wx: number, wy: number): boolean {
     const pe = this.pool.get(ref);
     return siteFlagHit(pe, this.currentFrameOf(pe), wx, wy);
+  }
+
+  /** The smoke and fire art the damage passes draw with, for another layer that burns. */
+  effectArt(): DamageEffectTextures {
+    return this.buildingDamage.effectArt();
   }
 
   anchorOf(ref: number): { x: number; y: number } | undefined {

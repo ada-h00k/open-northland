@@ -13,6 +13,7 @@ import type {
 import { shownJobName, weaponName } from '../../../knowledge/entry-blocks.js';
 import { amountText, statusText } from '../../../knowledge/entry-format.js';
 import { treeHolds } from '../../../knowledge/lanes.js';
+import { entryNations } from '../../../knowledge/nations.js';
 
 const LINK_ICON_PX = 22;
 const HEAD_ICON_PX = 48;
@@ -205,6 +206,27 @@ export function statusChip(status: KnowledgeStatus, sayAvailable: boolean): HTML
     return sayAvailable ? node('p', 'kn-chip kn-chip--ok', copy().status.available) : null;
   }
   return node('p', `kn-chip kn-chip--${status.kind === 'locked' ? 'locked' : 'map'}`, text ?? '');
+}
+
+/** The nations the content keeps an entry to; green while the picked nation is one of them. */
+export function nationChip(context: KnowledgeContext, ref: EntryRef): HTMLElement | null {
+  const nations = entryNations(context.base, ref);
+  if (nations === null) return null;
+  const held = nations.some((nation) => nation.typeId === context.tribe());
+  const names = nations.map((nation) => nation.name).join(', ');
+  return node(
+    'p',
+    `kn-chip kn-chip--${held ? 'ok' : 'locked'}`,
+    formatMessage(copy().status.nations, { names }),
+  );
+}
+
+/** An entry's chips as one block; none when no chip says anything. */
+export function chipBlock(...chips: readonly (HTMLElement | null)[]): EntryBlock | null {
+  const shown = chips.filter((chip) => chip !== null);
+  const [only] = shown;
+  if (only === undefined) return null;
+  return { node: shown.length === 1 ? only : node('div', 'kn-status', ...shown) };
 }
 
 /** The original game's own words, kept under the entry's name. */

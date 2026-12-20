@@ -707,6 +707,10 @@ export const MILITARY: ArticleGroup = {
           p: '投石機由1名士兵或英雄指揮，拿什麼武器都行。沒有指揮官就不能移動也不能射擊。石彈不耗材料。生命值、射程、射擊間隔和造價見[[building:catapult|投石機]]卡片。',
         },
         {
+          tribes: ['byzantine'],
+          p: '拜占庭人改建[[building:catapult_byzantine|拜占庭投石機]]。它多花{{catapultByzantine.greekFire}}份[[good:greek_fire|希臘火]]，行駛快{{catapultByzantine.fasterPct}}%，石彈傷害高{{catapultByzantine.strongerPct}}%，射擊間隔不變，但發射燃燒的石彈：石彈落地處會燃起持續{{groundFire.seconds}}秒的火焰，傷害站在其中的所有人。',
+        },
+        {
           h: '石彈',
         },
         {

@@ -22,6 +22,7 @@ import { applyEquipWear, usesLeftOf, wearStepOf } from './wear.js';
 // axis with no id-specific rules. A spent unit (degreeOfUse >= ONE) grants nothing.
 
 const PERCENT = 100;
+const NO_SLOT = -1;
 
 /** The content equip axis of the good in a live (non-spent) slot, or undefined. */
 function liveEquipOf(content: ContentSet, slot: EquipmentSlot | null | undefined): EquipClass | undefined {
@@ -147,6 +148,18 @@ export function spendPoisonUse(
     return dose;
   }
   return undefined;
+}
+
+/** The misc slot of `shooter` whose live good sets its shots alight, or -1; a dead shooter's sets none. */
+export function burningShotSlotOf(world: World, content: ContentSet, shooter: Entity): number {
+  const health = world.tryGet(shooter, Health);
+  if (health !== undefined && health.hitpoints <= 0) return NO_SLOT;
+  const misc = world.tryGet(shooter, Equipment)?.misc;
+  if (misc === undefined) return NO_SLOT;
+  for (let i = 0; i < misc.length; i++) {
+    if (liveEquipOf(content, misc[i])?.burningShots === true) return i;
+  }
+  return NO_SLOT;
 }
 
 /** The fight effects `e`'s misc row carries, each as {@link damageDealtBy} and {@link damageTakenBy} read

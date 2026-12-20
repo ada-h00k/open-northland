@@ -174,13 +174,16 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(walkStepTicksSaved === undefined
       ? []
       : [formatMessage(text.step, { time: preciseSecondsText(secondsOf(walkStepTicksSaved)) })]),
+    ...(equip.frostOnHitPct === undefined ? [] : [messages().hud.goodEffect.frost]),
+    ...(equip.burningShots === true ? [messages().hud.goodEffect.burning] : []),
     ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
     ...(equip.arrowWard === undefined ? [] : [arrowWardEffectClause(equip.arrowWard)]),
     ...factor(text.stepPenalty, equip.walkStepPenaltyPct),
   ];
 }
 
-/** How long a piece lasts, a good eaten on a stop in portions; null for one that never wears out. */
+/** How long a piece lasts, a good eaten on a stop in portions and a burning-shots good in shots; null for
+ *  one that never wears out. */
 export function equipDurability(equip: EquipClass): string | null {
   const text = copy().equip;
   if (!equip.wears || equip.uses === undefined) return null;
@@ -188,6 +191,7 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.category === 'tool') return formatMessage(text.usesTool, { count: equip.uses });
   if (equip.thrown !== undefined) return countText(text.usesThrow, equip.uses);
   if (equip.poisonOnHit !== undefined) return countText(text.usesBlow, equip.uses);
+  if (equip.burningShots === true) return countText(text.usesShot, equip.uses);
   const eaten = equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
   return countText(eaten ? text.usesPortion : text.usesSip, equip.uses);
 }

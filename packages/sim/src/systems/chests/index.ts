@@ -19,7 +19,8 @@ import { type HalfCellNode, positionOfNode, stepHex } from '../../nav/halfcell.j
 import type { SystemContext } from '../context.js';
 import { scatterSpilledStock } from '../economy/goods-spill.js';
 import { stampResourceFootprintData, unstampResourceFootprint } from '../footprint/index.js';
-import { isHeroJob } from '../readviews/index.js';
+import { typeAllowed } from '../progression/index.js';
+import { isHeroJob, ownVehicleGood, vehicleGoodOf, vehicleHouseOfGood } from '../readviews/index.js';
 import { spawnAnimalHerd, spawnSettler } from '../spawn/index.js';
 import { createVehicle } from '../vehicles/create.js';
 import { resolveChestReward } from './contents.js';
@@ -136,20 +137,39 @@ export function openChest(world: World, ctx: SystemContext, opener: Entity, ches
         count: reward.count,
       });
       return;
-    case 'vehicle':
+    case 'vehicle': {
+      const tribe = world.get(opener, Settler).tribe;
       createVehicle(world, ctx, {
-        vehicleType: reward.vehicleType,
-        tribe: world.get(opener, Settler).tribe,
+        vehicleType: ownVehicleType(world, ctx, player, tribe, reward.vehicleType),
+        tribe,
         owner: player,
         x: at.hx,
         y: at.hy,
       });
       return;
+    }
     case 'nothing':
       return;
     default:
       assertNever(reward);
   }
+}
+
+/** The version of `vehicleType` the finder's nation builds ({@link ownVehicleGood}), or the type itself
+ *  when it builds none. */
+function ownVehicleType(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  tribe: number,
+  vehicleType: number,
+): number {
+  const good = vehicleGoodOf(ctx.content, vehicleType);
+  const allowed = (made: number): boolean => typeAllowed(world, ctx, player, tribe, 'good', made);
+  const own = good === undefined ? undefined : ownVehicleGood(ctx.content, good, allowed);
+  const house = own === undefined ? undefined : vehicleHouseOfGood(ctx.content, own);
+  const built = house === undefined ? undefined : contentIndex(ctx.content).buildings.get(house)?.vehicleType;
+  return built ?? vehicleType;
 }
 
 // Home nation wins over a visiting hero's tribe; rosterless scenes use the opener's tribe.

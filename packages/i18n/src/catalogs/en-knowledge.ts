@@ -101,6 +101,7 @@ export const enKnowledge = {
       missing: 'Missing: {names}',
       missingMore: 'Missing: {names} and {more} more',
       mapForbidden: 'This map does not allow it',
+      nations: 'Only: {names}',
     },
     unit: {
       seconds: '{value} s',
@@ -205,6 +206,7 @@ export const enKnowledge = {
       },
       usesSip: { one: '{count} sip', few: '{count} sips', many: '{count} sips' },
       usesPortion: { one: '{count} portion', few: '{count} portions', many: '{count} portions' },
+      usesShot: { one: '{count} shot', few: '{count} shots', many: '{count} shots' },
     },
     building: {
       aura: {
