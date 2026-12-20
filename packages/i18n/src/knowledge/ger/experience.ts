@@ -84,7 +84,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Der [[job:carrier|Träger]] sammelt Tragen. Das macht seine Arbeit nicht schneller, aber {{exp.carrierTrader}} Lieferungen schalten den [[job:trader|Händler]] frei.',
             'Der Händler sammelt Handeln für jedes entladene Stück, aber Handeln ändert nichts.',
             '[[job:scout|Kundschafter]], [[job:woman|Frauen]] und Kinder sammeln keine Erfahrung.',
-            'Säen, Gießen, [[building:school|Schule]] und die Ausbildung in der [[building:barracks|Kaserne]] bringen keine Erfahrung. Das Exerzieren für Münzen bringt Kampferfahrung: [[article:exp-combat|Kampferfahrung]].',
+            'Säen, Gießen, [[building:school|Schule]] und die Ausbildung in der [[building:barracks|Kaserne]] bringen keine Erfahrung. Das Exerzieren für Münzen bringt Kampferfahrung: [[article:exp-combat|Kampferfahrung]]. Ausnahme ist das Verfeinern eines Berufs in der Schule der Byzantiner: [[article:trades|Berufe und Schule]].',
           ],
         },
       ],
@@ -214,7 +214,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Eigenschaft', 'Schule', 'Kaserne'],
             rows: [
-              ['Plätze', '{{school.seats}}', '{{barracks.seats}}'],
+              ['Plätze', '{{school.seats}}, Byzantiner {{school.byzantineSeats}}', '{{barracks.seats}}'],
               ['Lehrt', 'zivilen Beruf oder Produkt', 'Beruf Soldat'],
               ['Dauer', 'siehe Tabelle unten', '{{barracks.drillSeconds}} s'],
               ['Wer', 'erwachsener Mann', 'erwachsener Mann'],
@@ -232,6 +232,21 @@ export const EXPERIENCE: ArticleGroup = {
             'Geht ein Schüler essen oder schlafen, behält er seinen Fortschritt. Wer vom Kurs abberufen wird, verliert ihn.',
             'Ein Schüler, der zur Schule im Bau geschickt wird, trägt Material hin und wartet, bis sie fertig ist.',
             'Ein abgeschlossener Kurs bleibt für immer, auch nach einem Berufswechsel.',
+          ],
+        },
+        {
+          h: 'Die Schule der Byzantiner',
+        },
+        {
+          p: 'Die Schule der Byzantiner hat {{school.byzantineSeats}} statt {{school.seats}} Plätze, aber nur dort verfeinert ein Arbeiter seinen jetzigen Beruf. Wähle ihn, klicke mit der rechten Maustaste auf die Schule und wähle "Handwerk verfeinern". Das Verfeinern kostet nichts.',
+        },
+        {
+          list: [
+            'Eine Sitzung bringt dem Beruf bis zu {{practice.session}} Prozentpunkte Erfahrung. Danach kehrt der Arbeiter an seinen Arbeitsplatz zurück, der auf ihn wartet, und kann {{practice.cooldownMinutes}} min lang keine neue Sitzung beginnen.',
+            'Die Schule bringt einen Beruf höchstens auf {{practice.cap}}%. Weiter geht es nur durch Arbeit. Wer durch Arbeit schon jede Fertigkeit seines Berufs auf 100% gebracht hat, wird nicht aufgenommen.',
+            'Das Verfeinern beschleunigt jede Methode des Berufs, als hätte er diesen Prozentsatz erarbeitet. Es schaltet nichts frei: Neue Berufe und Waren kommen weiter nur durch Arbeit und den üblichen Kurs.',
+            '[[job:carrier|Träger]], [[job:trader|Händler]], [[job:hunter|Jäger]], [[job:scout|Kundschafter]], [[job:druid|Druiden]] und Soldaten verfeinern nichts in der Schule.',
+            'Der Assistenten-Schalter "Untätige Arbeiter ihr Handwerk verfeinern lassen" schickt nur einen Arbeiter, der seit {{practice.idleSeconds}} s nichts zu tun hat, und hält {{practice.seatsKeptFree}} Schulplatz für deine Befehle frei.',
           ],
         },
         {

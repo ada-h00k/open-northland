@@ -89,7 +89,7 @@ export const EXPERIENCE: ArticleGroup = {
             'I [[job:carrier|trasportatori]] accumulano Trasporto. Non velocizza il loro lavoro, ma {{exp.carrierTrader}} consegne sbloccano il [[job:trader|mercante]].',
             'I mercanti accumulano Commercio per ogni pezzo scaricato, ma il Commercio non cambia nulla.',
             'Gli [[job:scout|esploratori]], le [[job:woman|donne]] e i bambini non guadagnano esperienza.',
-            "Piantare, annaffiare, la [[building:school|scuola]] e l'addestramento in [[building:barracks|caserma]] non danno esperienza. L'esercitazione a monete dà esperienza di combattimento: [[article:exp-combat|Esperienza di combattimento]].",
+            "Piantare, annaffiare, la [[building:school|scuola]] e l'addestramento in [[building:barracks|caserma]] non danno esperienza. L'esercitazione a monete dà esperienza di combattimento: [[article:exp-combat|Esperienza di combattimento]]. L'eccezione è affinare un mestiere alla Scuola dei Bizantini: [[article:trades|Professioni e scuola]].",
           ],
         },
       ],
@@ -214,7 +214,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Caratteristica', 'Scuola', 'Caserma'],
             rows: [
-              ['Posti', '{{school.seats}}', '{{barracks.seats}}'],
+              ['Posti', '{{school.seats}}, Bizantini {{school.byzantineSeats}}', '{{barracks.seats}}'],
               ['Insegna', 'una professione civile o un prodotto', 'la professione di soldato'],
               ['Tempo', 'vedi la tabella più sotto', '{{barracks.drillSeconds}} s'],
               ['Chi', 'uomo adulto', 'uomo adulto'],
@@ -232,6 +232,21 @@ export const EXPERIENCE: ArticleGroup = {
             'Un allievo che esce per mangiare o dormire conserva i progressi. Se lo ritiri dal corso, li perde.',
             'Un allievo mandato a una scuola in costruzione porta i materiali e aspetta che sia finita.',
             'Un corso finito è permanente, anche dopo un cambio di professione.',
+          ],
+        },
+        {
+          h: 'La Scuola dei Bizantini',
+        },
+        {
+          p: 'La Scuola dei Bizantini ha {{school.byzantineSeats}} posti invece di {{school.seats}}, ma solo lì un lavoratore affina la professione che ha. Selezionalo, fai clic destro sulla Scuola e scegli "Affina il mestiere". Affinare è gratuito.',
+        },
+        {
+          list: [
+            "Una sessione aggiunge alla professione fino a {{practice.session}} punti percentuali di esperienza. Poi il lavoratore torna al suo posto di lavoro, che lo aspetta, e per {{practice.cooldownMinutes}} min non può iniziare un'altra sessione.",
+            'La Scuola porta una professione al massimo al {{practice.cap}}%. Oltre si va solo lavorando. Chi lavorando ha già portato al 100% ogni abilità della sua professione non viene accolto.',
+            'Affinare accelera ogni metodo della professione come se quella percentuale fosse stata guadagnata lavorando. Non sblocca nulla: nuove professioni e prodotti arrivano ancora solo dal lavoro e dal corso normale.',
+            '[[job:carrier|Trasportatori]], [[job:trader|mercanti]], [[job:hunter|cacciatori]], [[job:scout|esploratori]], [[job:druid|druidi]] e soldati non affinano nulla a scuola.',
+            'L\'interruttore dell\'Assistente "Manda i lavoratori inattivi ad affinare il mestiere" manda solo un lavoratore che non ha nulla da fare da {{practice.idleSeconds}} s e lascia libero {{practice.seatsKeptFree}} posto a Scuola per i tuoi ordini.',
           ],
         },
         {

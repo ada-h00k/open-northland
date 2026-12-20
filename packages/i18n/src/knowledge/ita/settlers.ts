@@ -547,6 +547,11 @@ export const SETTLERS: ArticleGroup = {
                 'diplomato della [[building:school|Scuola]]',
               ],
               [
+                'Manda i lavoratori inattivi ad affinare il mestiere (Bizantini)',
+                'spento',
+                'lavoratore inattivo: [[article:trades|Professioni e scuola]]',
+              ],
+              [
                 'Gli estrattori spostano la bandierina in automatico',
                 'spento',
                 '[[job:collector|Estrattore]] con bandierina',

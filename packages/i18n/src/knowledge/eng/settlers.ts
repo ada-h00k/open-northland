@@ -539,6 +539,11 @@ export const SETTLERS: ArticleGroup = {
                 'off',
                 '[[building:school|School]] graduate',
               ],
+              [
+                'Send idle workers to hone their craft (Byzantines)',
+                'off',
+                'idle worker: [[article:trades|Professions and School]]',
+              ],
               ['Extractors move their flag automatically', 'off', '[[job:collector|Extractor]] with a flag'],
               ['Found families', 'off', 'homeless Woman, Woman with a dwelling, family that moved out'],
             ],

@@ -80,9 +80,15 @@ function outputBlock(context: KnowledgeContext, building: KnowledgeBuilding): En
   };
 }
 
-function capacityBlock(building: KnowledgeBuilding): EntryBlock {
+/** The capacity the shown nation's house holds: a nation may seat its own count in a school. */
+function capacityOf(context: KnowledgeContext, building: KnowledgeBuilding) {
+  const seats = systems.schoolSeats(context.base.content, building.typeId, context.tribe());
+  return buildingCapacity(building, seats ?? building.schoolSize);
+}
+
+function capacityBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock {
   const text = copy().building;
-  const { store, larder, families, furnishedFamilies, pupils } = buildingCapacity(building);
+  const { store, larder, families, furnishedFamilies, pupils } = capacityOf(context, building);
   const familyCount =
     furnishedFamilies > 0
       ? formatMessage(text.familiesFurnished, { count: families, extra: furnishedFamilies })
@@ -332,7 +338,7 @@ function kindName(building: KnowledgeBuilding): string {
 
 export function renderBuilding(context: KnowledgeContext, building: KnowledgeBuilding): HTMLElement {
   const text = copy();
-  const capacity = capacityShows(buildingCapacity(building));
+  const capacity = capacityShows(capacityOf(context, building));
   const levels = levelChain(context.base, building).length > 1;
   const teaches = systems.isSchoolType(building.row) || systems.isBarracksType(building.row);
   const aura = building.row.prayerSite === PRAYER_SITE.temple;
@@ -347,7 +353,7 @@ export function renderBuilding(context: KnowledgeContext, building: KnowledgeBui
       case 'aura':
         return auraBlock(context);
       case 'capacity':
-        return capacityBlock(building);
+        return capacityBlock(context, building);
       case 'teaches':
         return teachesBlock(context, building);
       case 'coinDrill':

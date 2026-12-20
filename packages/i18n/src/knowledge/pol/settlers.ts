@@ -532,6 +532,11 @@ export const SETTLERS: ArticleGroup = {
                 'wyłączony',
                 'absolwent [[building:school|Szkoły]]',
               ],
+              [
+                'Przyuczaj do szkoły (Bizantyjczycy)',
+                'wyłączony',
+                'bezczynny pracownik: [[article:trades|Zawody i szkoła]]',
+              ],
               ['Zbieracze automatycznie przenoszą flagę', 'wyłączony', '[[job:collector|Zbieracz]] z flagą'],
               ['Zakładaj rodziny', 'wyłączony', 'bezdomna kobieta, kobieta z domem, wyprowadzona rodzina'],
             ],

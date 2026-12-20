@@ -79,7 +79,7 @@ export const EXPERIENCE: ArticleGroup = {
             '[[job:carrier|搬運工]]累積「搬運」。它不會加快工作，但運送{{exp.carrierTrader}}次解鎖[[job:trader|商人]]。',
             '商人每卸1份累積「貿易」，但貿易沒有任何效果。',
             '[[job:scout|偵察兵]]、[[job:woman|婦女]]和兒童不累積經驗。',
-            '種植、澆水、[[building:school|學校]]和[[building:barracks|兵營]]的訓練都不給經驗。用金幣操練會給戰鬥經驗：[[article:exp-combat|戰鬥經驗]]。',
+            '種植、澆水、[[building:school|學校]]和[[building:barracks|兵營]]的訓練都不給經驗。用金幣操練會給戰鬥經驗：[[article:exp-combat|戰鬥經驗]]。例外是在拜占庭人的學校精進職業：[[article:trades|職業與學校]]。',
           ],
         },
       ],
@@ -204,7 +204,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['項目', '學校', '兵營'],
             rows: [
-              ['名額', '{{school.seats}}', '{{barracks.seats}}'],
+              ['名額', '{{school.seats}}，拜占庭人{{school.byzantineSeats}}', '{{barracks.seats}}'],
               ['教授', '平民職業或產品', '士兵職業'],
               ['時長', '見下表', '{{barracks.drillSeconds}}秒'],
               ['對象', '成年男性', '成年男性'],
@@ -218,6 +218,21 @@ export const EXPERIENCE: ArticleGroup = {
             '學員去吃飯或睡覺不會丟進度。把他從課程中撤下，進度就清零。',
             '派往在建學校的學員會運材料，然後等到學校建好。',
             '結業的課程永久有效，換職業也不丟。',
+          ],
+        },
+        {
+          h: '拜占庭人的學校',
+        },
+        {
+          p: '拜占庭人的學校只有 {{school.byzantineSeats}} 個名額而不是 {{school.seats}} 個，但只有在這裡工人才能精進他現在的職業。選中他，右鍵點擊學校，選擇「精進手藝」。精進是免費的。',
+        },
+        {
+          list: [
+            '一次課給職業最多增加 {{practice.session}} 個百分點的經驗。之後工人回到等著他的工作崗位，{{practice.cooldownMinutes}} 分鐘內不能開始下一次課。',
+            '學校最多把職業提升到 {{practice.cap}}%。再往上只能靠工作。已經靠工作把職業每項技能練到 100% 的工人，學校不再接收。',
+            '精進會像靠工作賺來這個百分比一樣，加快這個職業的每種方法。它不解鎖任何東西：新職業和新產品仍然只來自工作和普通課程。',
+            '[[job:carrier|搬運工]]、[[job:trader|商人]]、[[job:hunter|獵人]]、[[job:scout|偵察兵]]、[[job:druid|德魯伊]]和士兵不能在學校精進。',
+            '助手的「派閒置工人去精進手藝」開關只派已經 {{practice.idleSeconds}} 秒無事可做的工人，並在學校留 {{practice.seatsKeptFree}} 個名額給你的命令。',
           ],
         },
         {

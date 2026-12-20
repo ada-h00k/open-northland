@@ -84,7 +84,7 @@ export const EXPERIENCE: ArticleGroup = {
             '[[job:carrier|Tragarz]] zbiera Noszenie. Nie przyspiesza mu ono pracy, ale {{exp.carrierTrader}} dostaw otwiera [[job:trader|Kupca]].',
             'Kupiec zbiera Handel za każdą rozładowaną sztukę, ale Handel niczego nie zmienia.',
             '[[job:scout|Zwiadowca]], [[job:woman|Kobieta]] i dziecko nie zdobywają doświadczenia.',
-            'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Musztra za monety daje doświadczenie w walce: [[article:exp-combat|Doświadczenie w walce]].',
+            'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Musztra za monety daje doświadczenie w walce: [[article:exp-combat|Doświadczenie w walce]]. Wyjątek to doskonalenie zawodu w Szkole Bizantyjczyków: [[article:trades|Zawody i szkoła]].',
           ],
         },
       ],
@@ -209,7 +209,11 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Cecha', 'Szkoła', 'Koszary'],
             rows: [
-              ['Miejsca', '{{school.seats}}', '{{barracks.seats}}'],
+              [
+                'Miejsca',
+                '{{school.seats}}, u Bizantyjczyków {{school.byzantineSeats}}',
+                '{{barracks.seats}}',
+              ],
               ['Uczy', 'cywilnego zawodu lub wyrobu', 'zawodu Żołnierza'],
               ['Czas', 'tabela niżej', '{{barracks.drillSeconds}} s'],
               ['Kto', 'dorosły mężczyzna', 'dorosły mężczyzna'],
@@ -227,6 +231,21 @@ export const EXPERIENCE: ArticleGroup = {
             'Uczeń, który wyjdzie jeść albo spać, nie traci postępu. Odwołanie z kursu go kasuje.',
             'Uczeń wysłany do Szkoły w budowie donosi materiał i czeka, aż budowa się skończy.',
             'Ukończony kurs zostaje na stałe, także po zmianie zawodu.',
+          ],
+        },
+        {
+          h: 'Szkoła Bizantyjczyków',
+        },
+        {
+          p: 'Szkoła Bizantyjczyków ma {{school.byzantineSeats}} miejsca zamiast {{school.seats}}, ale tylko w niej pracownik doskonali swój obecny zawód. Zaznacz go, kliknij Szkołę prawym przyciskiem i wybierz "Doskonal fach". Doskonalenie jest darmowe.',
+        },
+        {
+          list: [
+            'Jedna sesja dodaje zawodowi do {{practice.session}} punktów procentowych doświadczenia. Potem pracownik wraca na swoje miejsce pracy, które na niego czeka, i przez {{practice.cooldownMinutes}} min nie zacznie kolejnej sesji.',
+            'Szkoła podnosi zawód najwyżej do {{practice.cap}}%. Dalej tylko praca. Kto pracą doszedł do 100% w każdej umiejętności swojego zawodu, tego Szkoła nie przyjmie.',
+            'Doskonalenie przyspiesza każdą metodę zawodu tak, jakby ten procent wypracował. Niczego nie otwiera: nowe zawody i wyroby nadal dają tylko praca i zwykły kurs.',
+            '[[job:carrier|Tragarz]], [[job:trader|Kupiec]], [[job:hunter|Myśliwy]], [[job:scout|Zwiadowca]], [[job:druid|Druid]] i żołnierze nie doskonalą się w szkole.',
+            'Przełącznik Asystenta "Przyuczaj do szkoły" posyła tylko pracownika, który od {{practice.idleSeconds}} s nie ma nic do roboty, i zostawia w Szkole {{practice.seatsKeptFree}} miejsce wolne dla twoich rozkazów.',
           ],
         },
         {

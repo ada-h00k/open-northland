@@ -89,7 +89,7 @@ export const EXPERIENCE: ArticleGroup = {
             "[[job:carrier|Carriers]] build up Carrying. It doesn't speed up their work, but {{exp.carrierTrader}} deliveries open the [[job:trader|Merchant]].",
             'Merchants build up Trade for each piece unloaded, but Trade changes nothing.',
             '[[job:scout|Scouts]], [[job:woman|Women]] and children gain no experience.',
-            'Planting, watering, the [[building:school|School]] and training in the [[building:barracks|Barracks]] give no experience. The coin drill gives combat experience: [[article:exp-combat|Combat Experience]].',
+            'Planting, watering, the [[building:school|School]] and training in the [[building:barracks|Barracks]] give no experience. The coin drill gives combat experience: [[article:exp-combat|Combat Experience]]. The exception is honing a trade at the Byzantine School: [[article:trades|Professions and School]].',
           ],
         },
       ],
@@ -214,7 +214,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Trait', 'School', 'Barracks'],
             rows: [
-              ['Places', '{{school.seats}}', '{{barracks.seats}}'],
+              ['Places', '{{school.seats}}, Byzantines {{school.byzantineSeats}}', '{{barracks.seats}}'],
               ['Teaches', 'a civilian profession or product', 'the Soldier profession'],
               ['Time', 'see table below', '{{barracks.drillSeconds}} s'],
               ['Who', 'adult man', 'adult man'],
@@ -232,6 +232,21 @@ export const EXPERIENCE: ArticleGroup = {
             'A pupil who leaves to eat or sleep keeps his progress. Calling him off the course wipes it.',
             'A pupil sent to a School under construction brings materials and waits until it is built.',
             'A finished course is permanent, even after a change of profession.',
+          ],
+        },
+        {
+          h: 'The Byzantine School',
+        },
+        {
+          p: 'The Byzantine School has {{school.byzantineSeats}} places instead of {{school.seats}}, but only there can a worker hone the profession he holds. Select him, right-click the School and pick "Hone craft". Honing is free.',
+        },
+        {
+          list: [
+            'One session adds up to {{practice.session}} percentage points of experience to the profession. Then the worker goes back to his workplace, which waits for him, and cannot start another session for {{practice.cooldownMinutes}} min.',
+            'The School takes a profession to {{practice.cap}}% at most. Only work goes further. A worker whose work already took every skill of his profession to 100% is not taken in.',
+            'Honing speeds up every method of the profession as if he had earned that percent by work. It unlocks nothing: new professions and products still come only from work and the usual course.',
+            '[[job:carrier|Carriers]], [[job:trader|Merchants]], [[job:hunter|Hunters]], [[job:scout|Scouts]], [[job:druid|Druids]] and soldiers do not hone at the School.',
+            'The Assistant switch "Send idle workers to hone their craft" sends only a worker who has had nothing to do for {{practice.idleSeconds}} s, and keeps {{practice.seatsKeptFree}} School place free for your own orders.',
           ],
         },
         {

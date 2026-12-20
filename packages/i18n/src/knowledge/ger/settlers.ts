@@ -542,6 +542,11 @@ export const SETTLERS: ArticleGroup = {
                 'aus',
                 'Absolventen der [[building:school|Schule]]',
               ],
+              [
+                'Untätige Arbeiter ihr Handwerk verfeinern lassen (Byzantiner)',
+                'aus',
+                'untätiger Arbeiter: [[article:trades|Berufe und Schule]]',
+              ],
               ['Abbauer versetzen ihre Fahne automatisch', 'aus', '[[job:collector|Abbauer]] mit Fahne'],
               ['Familien gründen', 'aus', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],
             ],

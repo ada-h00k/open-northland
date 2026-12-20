@@ -245,7 +245,11 @@ export interface BuildingCapacity {
   readonly pupils: number;
 }
 
-export function buildingCapacity(building: KnowledgeBuilding): BuildingCapacity {
+/** `pupils` is the seats a nation's house of this type holds, where its own count replaces the type's. */
+export function buildingCapacity(
+  building: KnowledgeBuilding,
+  pupils: number = building.schoolSize,
+): BuildingCapacity {
   const shelf = building.stock[0];
   const uniform = shelf !== undefined && building.stock.every((s) => s.capacity === shelf.capacity);
   const home = building.homeSize > 0;
@@ -255,7 +259,7 @@ export function buildingCapacity(building: KnowledgeBuilding): BuildingCapacity 
     larder: home ? (shelf?.capacity ?? null) : null,
     families: building.homeSize,
     furnishedFamilies: building.furnishedFamilies,
-    pupils: building.schoolSize,
+    pupils,
   };
 }
 
