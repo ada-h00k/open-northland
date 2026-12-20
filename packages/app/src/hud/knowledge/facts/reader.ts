@@ -13,8 +13,8 @@ const SECONDS_PER_MINUTE = TICKS_PER_MINUTE / TICKS_PER_SECOND;
 /** A Manhattan radius along the lattice's diagonal: each diagonal step there spends one and a half points. */
 export const DIAGONAL_STEP_COST = 1.5;
 
-/** The experience percent the articles quote as the first useful level of a track. */
-export const QUOTED_EXPERIENCE_PCT = 51;
+/** The experience percent the articles quote as the halfway level of a track. */
+export const QUOTED_EXPERIENCE_PCT = 50;
 
 export type FactValue = number | undefined;
 

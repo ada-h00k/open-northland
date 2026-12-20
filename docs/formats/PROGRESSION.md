@@ -104,8 +104,9 @@ details-panel rows divide the factor back out to count actions, which is an appr
 the original compares a `needfor*` gate against is not established. Work counters cap at 10,000
 counted actions.
 
-The curve is the original's: `pct = trunc((10000 - 100 * trunc(10000 / (20 * points + 100))) / 98)`,
-clamped to 100, which reaches 17/29/38 percent at one, two and three points and 100 at 162. What the
+The curve is our rule: `pct = min(100, trunc(raw XP * 100 / 32400))`, linear up to 100 at 324 points.
+The original's curve was a hyperbola that gave 51 percent after five points and 100 after 162, so a
+worker now gains no early jump and needs twice as many works to master a track. What the
 percent buys: a workshop cycle adds `trunc(pct * 15 / 100)` tenths of a unit on top of its recipe
 outputs, plus a worn tool's own tenths (wooden 2, iron 7), banked per good until a whole unit lands on
 the shelf; a gatherer's or fisher's strokes per unit are `max(1, trunc(count * 100 / toolFactor) -

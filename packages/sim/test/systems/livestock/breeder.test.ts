@@ -25,6 +25,9 @@ import { bindEmployment } from '../../../src/systems/economy/jobs/index.js';
 import {
   ANIMAL_ADULT_AGE_TICKS,
   cleanupSystem,
+  EXPERIENCE_MASTERY_XP,
+  LIVESTOCK_ASSIGN_PERIOD_TICKS,
+  livestockAssignmentSystem,
   livestockGrowthSystem,
   livestockSummonSystem,
   MASTERY_BONUS_TENTHS,
@@ -40,7 +43,6 @@ import { grassCellMap, waterColumnMap } from '../../fixtures/terrain.js';
 import {
   BREED_TICKS,
   BREEDER_TRACK,
-  BREEDER_XP_PER_REPEAT,
   breederAt,
   COW_GOOD,
   COW_TRIBE,
@@ -465,8 +467,8 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     const doomed = cowAt(sim, FARM_AT.hx, FARM_AT.hy, { owner: P0, farm });
     for (let i = 0; i < 2; i++) cowAt(sim, 4 + i, 4, { owner: P0, farm });
     sim.world.mut(doomed, FarmAnimal).summoner = breeder;
-    // Far past mastery, so the curve tops out and every ware the clip banks comes twice.
-    sim.world.mut(breeder, SettlerProgress).experience.set(BREEDER_TRACK, 200 * BREEDER_XP_PER_REPEAT);
+    // At mastery, so the curve tops out and every ware the clip banks comes twice.
+    sim.world.mut(breeder, SettlerProgress).experience.set(BREEDER_TRACK, EXPERIENCE_MASTERY_XP);
 
     plan(sim);
     for (let i = 0; i < 20; i++) sim.step();

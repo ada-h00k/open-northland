@@ -14,14 +14,14 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: 'Pierwsze sztuki dają najwięcej',
+            caption: 'Każda sztuka daje tyle samo, aż do 100%',
           },
         },
         {
           data: 'experience',
         },
         {
-          p: 'Tabela dotyczy zwykłej pracy. Drewno, polowanie, połów, budowa i praca w warsztacie przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę, a w warsztacie i przy uboju daje dodatkowe sztuki. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
+          p: 'Tabela dotyczy zwykłej pracy. Drewno, polowanie, połów i budowa przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę, a w warsztacie i przy uboju daje dodatkowe sztuki. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
         },
         {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',

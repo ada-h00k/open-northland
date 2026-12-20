@@ -15,6 +15,7 @@ import {
 } from '../../../../../src/systems/economy/production/bonus-output.js';
 import { wearStepOf } from '../../../../../src/systems/equipment/index.js';
 import {
+  EXPERIENCE_MASTERY_POINTS,
   EXPERIENCE_XP_PER_POINT,
   experienceBonusTenths,
   experiencePercent,
@@ -34,8 +35,8 @@ const TOOL_WOODEN = 11;
 const TOOL_IRON = 12;
 const CARPENTER_PLANK_TRACK = 4;
 const PLANK_XP_PER_BATCH = 7;
-/** Curve points the seeded worker stands on: 51 percent, so the tenths read as a sum, not a product. */
-const FIVE_POINTS = 5;
+/** Curve points the seeded worker stands on: 50 percent, so the tenths read as a sum, not a product. */
+const HALF_MASTERY_POINTS = EXPERIENCE_MASTERY_POINTS / 2;
 
 const WOODEN_TENTHS = toolBonusTenths(20);
 const IRON_TENTHS = toolBonusTenths(70);
@@ -68,20 +69,23 @@ describe('productionSystem credits a worn tool additively and wears it per cycle
     expect(sim.world.get(worker, Equipment).tool?.degreeOfUse).toBe(wearStepOf(ctxOf(sim), TOOL_IRON));
   });
 
-  it('a trained carpenter with a wooden tool: the curve at 5 points plus the tool, a SUM', () => {
+  it('a trained carpenter with a wooden tool: the curve at half mastery plus the tool, a SUM', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const { mill, worker } = sawmill(sim, [[WOOD, 1]]);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
     sim.world
       .mut(worker, SettlerProgress)
-      .experience.set(CARPENTER_PLANK_TRACK, FIVE_POINTS * EXPERIENCE_XP_PER_POINT - PLANK_XP_PER_BATCH);
+      .experience.set(
+        CARPENTER_PLANK_TRACK,
+        HALF_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT - PLANK_XP_PER_BATCH,
+      );
     wearTool(sim, worker, TOOL_WOODEN);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(
-      experienceBonusTenths(experiencePercent(FIVE_POINTS * EXPERIENCE_XP_PER_POINT)) + WOODEN_TENTHS,
+      experienceBonusTenths(experiencePercent(HALF_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT)) + WOODEN_TENTHS,
     );
     expect(
-      experienceBonusTenths(experiencePercent(FIVE_POINTS * EXPERIENCE_XP_PER_POINT)) + WOODEN_TENTHS,
+      experienceBonusTenths(experiencePercent(HALF_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT)) + WOODEN_TENTHS,
     ).toBe(9);
   });
 
@@ -133,7 +137,7 @@ describe('productionSystem credits a worn tool additively and wears it per cycle
     const ctx = ctxOf(sim);
     sim.world
       .mut(worker, SettlerProgress)
-      .experience.set(CARPENTER_PLANK_TRACK, FIVE_POINTS * EXPERIENCE_XP_PER_POINT);
+      .experience.set(CARPENTER_PLANK_TRACK, HALF_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT);
     wearTool(sim, worker, TOOL_IRON);
     accrueDepositBonus(sim.world, ctx, mill, worker, PLANK);
     // 7 tenths from the curve plus the iron tool's 7: one whole plank shelved, 4 tenths banked.

@@ -14,14 +14,14 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: '最初幾份提升最大',
+            caption: '每份提升相同，直到100%',
           },
         },
         {
           data: 'experience',
         },
         {
-          p: '表中是一般工作。木材、狩獵、捕魚、建造和工坊工作的增長速度不同，見下表。[[article:gathering|採集]]時經驗減少每份的敲擊次數，工坊和屠宰時則增加額外產量。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
+          p: '表中是一般工作。木材、狩獵、捕魚和建造的增長速度不同，見下表。[[article:gathering|採集]]時經驗減少每份的敲擊次數，工坊和屠宰時則增加額外產量。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
         },
         {
           p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。搬運工沒有星標。',

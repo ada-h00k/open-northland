@@ -1230,8 +1230,8 @@ describe('selection details panel model', () => {
           Settler: { tribe: 1, jobType: JOB_COLLECTOR },
           SettlerProgress: {
             experience: [
-              [3, 50], // 50 raw points at rate 10 → 5 wood gathered, half a curve point
-              [9, 100], // 100 raw points at rate 100 → 1 repeat, one curve point
+              [3, systems.EXPERIENCE_MASTERY_XP / 2], // at rate 10: 1620 wood gathered, half mastery
+              [9, systems.EXPERIENCE_MASTERY_XP / 4], // at rate 100: 81 repeats, a quarter of mastery
               // 5 points and part of a sixth, shown as 5; the raise on his fists reads the fine units
               [systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(5) + 1],
             ],
@@ -1241,11 +1241,11 @@ describe('selection details panel model', () => {
     ]);
     const model = buildUnitPanelModel(snapshot, new Set([1]), ctx);
     if (model.kind !== 'settler') throw new Error('expected a settler model');
-    // The collector's own tracks lead, repeats descending; the percents read the curve on raw XP, half a
-    // point included (50 raw → 10%, 100 raw → 17%), and the fight counter states its share alone.
+    // The collector's own tracks lead, repeats descending; the percents read the curve on raw XP, and the
+    // fight counter states its share alone.
     expect(model.experience.map((r) => ({ repeats: r.repeats, bonusPct: r.bonusPct, own: r.own }))).toEqual([
-      { repeats: 5, bonusPct: 10, own: true },
-      { repeats: 1, bonusPct: 17, own: true },
+      { repeats: 1620, bonusPct: 50, own: true },
+      { repeats: 81, bonusPct: 25, own: true },
       { repeats: 5, bonusPct: null, own: false },
     ]);
     // 5 points raise his fists' blows by 2% and cut the blows he takes: 100 * 9800 / 10000, so -2%.

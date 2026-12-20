@@ -14,51 +14,34 @@ import {
 } from './experience.js';
 
 /**
- * The original's experience curve. A track accrues its `experienceFactor` per completed work and the curve
- * reads that total in hundredths ("points"), so the factor is the track's learning rate: a factor-100
- * trade climbs one point per work, wood collection (250) two and a half, the builder (5) one per twenty.
+ * The experience curve. A track accrues its `experienceFactor` per completed work and the curve reads that
+ * total in hundredths ("points"), so the factor is the track's learning rate: a factor-100 trade climbs one
+ * point per work, wood collection (250) two and a half, the builder (5) one per twenty.
  *
- *   pct(points) = trunc((10000 - 100 * trunc(10000 / (20 * points + 100))) / 98), clamped to [0, 100]
- *
- * a diminishing-returns hyperbola in integer arithmetic: 17/29/38/45/51 percent at points 1..5, 68 at
- * 10, 97 at 100, and 100 from 162 on. Original behavior at whole points, matching a bonus table observed
- * on the running original at points 1..11. Our rule: the curve reads raw XP, so a fraction of a point
- * counts and a track slower than one point per work still gains on every work.
+ * Our rule: the percent grows linearly with raw XP and reaches 100 at {@link EXPERIENCE_MASTERY_POINTS},
+ * twice the original's horizon, whose hyperbola gave 51 percent after 5 points and 100 after 162.
  */
 
 /** Raw XP per curve point. */
 export const EXPERIENCE_XP_PER_POINT = 100;
 
-/** The raw XP at which {@link experiencePercent} first reaches 100. */
-export const EXPERIENCE_MASTERY_XP = 16_167;
+/** The points at which the original's curve reached 100 percent. */
+const ORIGINAL_MASTERY_POINTS = 162;
+/** How many times longer than the original a track takes to master. */
+const MASTERY_HORIZON_FACTOR = 2;
 /** Whole points, the works of a factor-100 track, at which {@link experiencePercent} first reaches 100. */
-export const EXPERIENCE_MASTERY_POINTS = Math.ceil(EXPERIENCE_MASTERY_XP / EXPERIENCE_XP_PER_POINT);
+export const EXPERIENCE_MASTERY_POINTS = MASTERY_HORIZON_FACTOR * ORIGINAL_MASTERY_POINTS;
+/** The raw XP at which {@link experiencePercent} first reaches 100. */
+export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
 
 const PERCENT = 100;
-/** The curve's fixed-point scale: percent in hundredths. */
-const CURVE_SCALE = 10_000;
-/** Hundredths one point adds to the hyperbola's denominator. */
-const CURVE_POINT_WEIGHT = 20;
-/** The denominator's offset, so zero points reads as zero percent. */
-const CURVE_OFFSET = 100;
-/** The spread the hundredths are divided over, which is what lets the curve reach 100 rather than only
- *  approach it. */
-const CURVE_SPREAD = 98;
 
-/**
- * The experience percent at raw `xp` on any track, in [0, 100], monotonically increasing to the plateau.
- * The hyperbola's denominator is taken in raw XP (scaled by {@link EXPERIENCE_XP_PER_POINT}), so it reads
- * exactly the original's value at every whole point and a value between its neighbours in between.
- */
+/** The experience percent at raw `xp` on any track, in [0, 100]: linear up to mastery, truncating, so a
+ *  fraction of a point counts toward the next percent. */
 export function experiencePercent(xp: number): number {
   const x = Math.trunc(xp);
   if (x <= 0) return 0;
-  const inverse = Math.trunc(
-    (CURVE_SCALE * EXPERIENCE_XP_PER_POINT) /
-      (CURVE_POINT_WEIGHT * x + CURVE_OFFSET * EXPERIENCE_XP_PER_POINT),
-  );
-  const pct = Math.trunc((CURVE_SCALE - CURVE_OFFSET * inverse) / CURVE_SPREAD);
-  return Math.min(PERCENT, Math.max(0, pct));
+  return Math.min(PERCENT, Math.trunc((x * PERCENT) / EXPERIENCE_MASTERY_XP));
 }
 
 /**

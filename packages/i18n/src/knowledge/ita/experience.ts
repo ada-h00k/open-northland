@@ -14,14 +14,14 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: 'I primi pezzi contano di più',
+            caption: 'Ogni pezzo conta allo stesso modo, fino al 100%',
           },
         },
         {
           data: 'experience',
         },
         {
-          p: "La tabella vale per il lavoro normale. Legno, caccia, pesca, costruzione e lavoro in bottega crescono con un ritmo proprio, vedi la tabella più sotto. Nella [[article:gathering|raccolta]] l'esperienza riduce i colpi per pezzo, mentre nelle botteghe e nella macellazione aggiunge pezzi in più. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
+          p: "La tabella vale per il lavoro normale. Legno, caccia, pesca e costruzione crescono con un ritmo proprio, vedi la tabella più sotto. Nella [[article:gathering|raccolta]] l'esperienza riduce i colpi per pezzo, mentre nelle botteghe e nella macellazione aggiunge pezzi in più. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
         },
         {
           p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%. I trasportatori non la ricevono.',

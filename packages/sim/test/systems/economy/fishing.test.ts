@@ -38,6 +38,7 @@ import {
 } from '../../../src/systems/economy/fish.js';
 import { syncWorkFlagToJob } from '../../../src/systems/economy/work-flag.js';
 import { wearStepOf } from '../../../src/systems/equipment/index.js';
+import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/index.js';
 import { assignWorker, setProductionCount, unassignWorker } from '../../../src/systems/orders/index.js';
 import { CATCH_SIGHT_NODES, FogState } from '../../../src/systems/vision/index.js';
 import { placing, standingHouse } from '../../fixtures/buildings.js';
@@ -361,7 +362,7 @@ describe('fishing', () => {
     if (shore === null) throw new Error('fish swarm has no shore');
     const c = terrain.coordsOf(shore);
     const fisher = fisherAt(sim, c.x, c.y);
-    sim.world.mut(fisher, SettlerProgress).experience.set(900, 10_000);
+    sim.world.mut(fisher, SettlerProgress).experience.set(900, EXPERIENCE_MASTERY_XP);
 
     const seen: number[] = [];
     for (let tick = 0; tick < 12 && !sim.world.has(fisher, Carrying); tick++) {
@@ -384,7 +385,7 @@ describe('fishing', () => {
     const c = terrain.coordsOf(shore);
     const fisher = fisherAt(sim, c.x, c.y);
     sim.world.add(fisher, Owner, { player: 0 });
-    sim.world.mut(fisher, SettlerProgress).experience.set(900, 10_000); // one cast per catch
+    sim.world.mut(fisher, SettlerProgress).experience.set(900, EXPERIENCE_MASTERY_XP); // one cast per catch
     const setCount = (count: number): void =>
       setProductionCount(sim.world, ctxOf(sim), {
         kind: 'setProductionCount',

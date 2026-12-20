@@ -14,14 +14,14 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: 'The first pieces count the most',
+            caption: 'Every piece counts the same, up to 100%',
           },
         },
         {
           data: 'experience',
         },
         {
-          p: 'The table is for ordinary work. Wood, hunting, fishing, building and workshop work grow at their own pace, see the table below. In [[article:gathering|gathering]], experience cuts the strokes per piece, and in workshops and at slaughter it adds extra pieces. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
+          p: 'The table is for ordinary work. Wood, hunting, fishing and building grow at their own pace, see the table below. In [[article:gathering|gathering]], experience cuts the strokes per piece, and in workshops and at slaughter it adds extra pieces. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
         },
         {
           p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",

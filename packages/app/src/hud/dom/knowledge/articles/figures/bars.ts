@@ -84,8 +84,8 @@ const TICK_LABEL_Y = 248;
 const SIDE_GAP = 8;
 const LABEL_BASELINE = 5;
 const CURVE_MARK = 4;
-/** The early points the curve is labelled at: the steep part a new worker climbs. */
-const LABELLED_POINTS = [1, 5, 10] as const;
+/** The shares of mastery the curve is labelled at. */
+const LABELLED_MASTERY_FRACTIONS = [0.25, 0.5, 0.75] as const;
 const X_TICK_STEP = 40;
 
 export function expCurveFigure(): SVGElement {
@@ -129,7 +129,8 @@ export function expCurveFigure(): SVGElement {
   const xTicks = ticks.map((points) =>
     text({ x: place(points).x, y: TICK_LABEL_Y }, number(points), 'kn-fig__t--small', 'middle'),
   );
-  const labelled = LABELLED_POINTS.flatMap((points) => {
+  const labelled = LABELLED_MASTERY_FRACTIONS.flatMap((fraction) => {
+    const points = Math.round(fraction * last);
     const at = place(points);
     const value = systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_POINT);
     return [

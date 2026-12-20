@@ -275,6 +275,7 @@ export { GATE_ENEMY_NEAR_POINTS } from './palisades/gate-control.js';
 export { createPalisade, GATE_MIN_HEALTH_PCT, GATE_SPAN_OFFSETS, palisadeType } from './palisades/index.js';
 export {
   EXPERIENCE_MASTERY_POINTS,
+  EXPERIENCE_MASTERY_XP,
   EXPERIENCE_XP_PER_POINT,
   experiencePercent,
   experienceRepeats,

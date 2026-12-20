@@ -15,7 +15,7 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, Simulation } from '../../../../src/index.js';
 import { forceFinishConstruction } from '../../../../src/systems/economy/construction.js';
 import { needsRepair, REPAIR_CREW_LIMIT, repairStructure } from '../../../../src/systems/economy/repair.js';
-import { plannerSystem } from '../../../../src/systems/index.js';
+import { EXPERIENCE_MASTERY_XP, plannerSystem } from '../../../../src/systems/index.js';
 import { applyEffect } from '../../../../src/systems/settlers/atomics/effects/apply.js';
 import { resolveCombatHit } from '../../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { REPAIR_CALM_TICKS } from '../../../../src/systems/settlers/drives/economy/repair.js';
@@ -89,8 +89,8 @@ describe('building repair', () => {
   it('a master with an iron tool restores four steps a swing, as on a construction site', () => {
     const sim = new Simulation({ seed: 2, content: tooledBuilderContent(), map: grassMap(10, 3) });
     const house = damagedHouseAt(sim, 6, 1, 300);
-    // 20000 raw XP on the factor-5 track is 100 percent: (150 + 100) * 175% is four whole steps.
-    const master = builderWith(sim, { xp: 20_000, tool: TOOL_IRON });
+    // Mastery is 100 percent: (150 + 100) * 175% is four whole steps.
+    const master = builderWith(sim, { xp: EXPERIENCE_MASTERY_XP, tool: TOOL_IRON });
 
     expect(repairStructure(sim.world, ctxOf(sim), house, master)).toBe(true);
     expect(sim.world.get(house, Health).hitpoints).toBe(700);

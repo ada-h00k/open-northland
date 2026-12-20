@@ -72,10 +72,9 @@ describe('productionSystem - per-product recipes and the craft selection', () =>
     runCycles(sim, 4);
     const stock = sim.world.get(f, Stockpile).amounts;
     expect(stock.get(WOOD)).toBe(0);
-    // Planks read the slow plank track (no bonus yet); the two food batches read the general track at
-    // 29% and 45%, banking 4 + 6 tenths: one whole bonus food on top of the two base ones.
+    // Four batches earn a fresh smith too little experience for a tenth of bonus output.
     expect(stock.get(PLANK)).toBe(2);
-    expect(stock.get(FOOD)).toBe(3);
+    expect(stock.get(FOOD)).toBe(2);
   });
 
   it('setProductionGoods pins the worker to the chosen product only', () => {
@@ -84,9 +83,7 @@ describe('productionSystem - per-product recipes and the craft selection', () =>
     setProductionGoods(sim.world, ctxOf(sim), { kind: 'setProductionGoods', entity: smith, goods: [FOOD] });
     runCycles(sim, 4);
     const stock = sim.world.get(f, Stockpile).amounts;
-    // 4 base + 1 whole experience-bonus unit: the smith's four batches bank 2 + 4 + 5 + 6 tenths of
-    // extra output (17/29/38/45%), crossing a whole unit on the third.
-    expect(stock.get(FOOD)).toBe(5);
+    expect(stock.get(FOOD)).toBe(4);
     expect(stock.get(PLANK) ?? 0).toBe(0);
   });
 
@@ -110,7 +107,7 @@ describe('productionSystem - per-product recipes and the craft selection', () =>
 
   it('the needforgood threshold locks a product until the operator earns its repeats', () => {
     // The fixture's own `needforgood PLANK` row (30 wood-track repeats): a FRESH smith may not forge
-    // planks yet, so every batch goes to the ungated food (4 + 1 experience-bonus unit); the seeded
+    // planks yet, so every batch goes to the ungated food; the seeded
     // veteran path is every other case in this file.
     const sim = new Simulation({ seed: 1, content: testContent() });
     const { forge: f, smith } = forge(sim, 4);
@@ -118,7 +115,7 @@ describe('productionSystem - per-product recipes and the craft selection', () =>
     runCycles(sim, 4);
     const stock = sim.world.get(f, Stockpile).amounts;
     expect(stock.get(PLANK) ?? 0).toBe(0); // locked - the rotation skips it
-    expect(stock.get(FOOD)).toBe(5); // the ungated ware keeps flowing
+    expect(stock.get(FOOD)).toBe(4); // the ungated ware keeps flowing
   });
 
   it('a pick naming only unearned goods degrades to the earned products, not a stall', () => {

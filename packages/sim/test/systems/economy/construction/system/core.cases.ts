@@ -9,7 +9,7 @@ import {
 } from '../../../../../src/components/index.js';
 import { fx, ONE, Simulation } from '../../../../../src/index.js';
 import { advanceConstructionLabor } from '../../../../../src/systems/economy/construction.js';
-import { constructionSystem } from '../../../../../src/systems/index.js';
+import { constructionSystem, EXPERIENCE_MASTERY_XP } from '../../../../../src/systems/index.js';
 import {
   builderWith,
   constructionContent,
@@ -135,8 +135,8 @@ describe('constructionSystem', () => {
     const novice = builderWith(sim, { xp: 0, tool: null });
     advanceConstructionLabor(sim.world, ctx, site, novice);
     expect(sim.world.get(site, UnderConstruction).labor).toBe(stepLabor);
-    // 20000 raw XP on the factor-5 track is 200 curve points: 100 percent, four steps with iron.
-    const master = builderWith(sim, { xp: 20_000, tool: TOOL_IRON });
+    // Mastery is 100 percent: four steps with iron.
+    const master = builderWith(sim, { xp: EXPERIENCE_MASTERY_XP, tool: TOOL_IRON });
     advanceConstructionLabor(sim.world, ctx, site, master);
     expect(sim.world.get(site, UnderConstruction).labor).toBe(fx.mul(stepLabor, fx.fromInt(5)));
   });

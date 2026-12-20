@@ -49,33 +49,15 @@ import {
 } from './support.js';
 
 describe('experiencePercent - the raw XP → percent curve', () => {
-  it('reproduces the bonus table observed on the original at whole points 1..11 exactly', () => {
-    const reference = [17, 29, 38, 45, 51, 56, 60, 63, 66, 68, 70];
-    for (const [i, expected] of reference.entries()) {
-      expect(experiencePercent((i + 1) * EXPERIENCE_XP_PER_POINT)).toBe(expected);
-    }
-  });
-
-  it('reads 0 at no XP, 97 at a hundred points and exactly 100 from mastery on', () => {
-    expect(experiencePercent(0)).toBe(0);
+  it('grows linearly from 0 to 100 at mastery and stays there', () => {
     expect(experiencePercent(-3)).toBe(0);
-    expect(experiencePercent(100 * EXPERIENCE_XP_PER_POINT)).toBe(97);
-    expect(experiencePercent(EXPERIENCE_MASTERY_XP - 1)).toBe(98);
+    expect(experiencePercent(0)).toBe(0);
+    expect(experiencePercent(EXPERIENCE_XP_PER_POINT)).toBe(0);
+    expect(experiencePercent(EXPERIENCE_MASTERY_XP / 4)).toBe(25);
+    expect(experiencePercent(EXPERIENCE_MASTERY_XP / 2)).toBe(50);
+    expect(experiencePercent(EXPERIENCE_MASTERY_XP - 1)).toBe(99);
     expect(experiencePercent(EXPERIENCE_MASTERY_XP)).toBe(100);
-    expect(experiencePercent(EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT + 500)).toBe(100);
-  });
-
-  it('never falls as XP grows', () => {
-    for (let xp = 1; xp <= EXPERIENCE_MASTERY_XP; xp++) {
-      expect(experiencePercent(xp)).toBeGreaterThanOrEqual(experiencePercent(xp - 1));
-    }
-  });
-
-  it('gains on every work of a track worth half a point per work', () => {
-    const HALF_POINT_FACTOR = 50;
-    const read = [1, 2, 3, 4].map((works) => experiencePercent(works * HALF_POINT_FACTOR));
-    expect(read[0]).toBeGreaterThan(0);
-    for (let i = 1; i < read.length; i++) expect(read[i]).toBeGreaterThan(read[i - 1] ?? 0);
+    expect(experiencePercent(EXPERIENCE_MASTERY_XP + 500)).toBe(100);
   });
 });
 
@@ -110,21 +92,21 @@ describe('withFightExperience - personal fight units raise a blow', () => {
 });
 
 describe('jobExperiencePercent - product-specific track with a general fallback', () => {
-  /** The original's bonus at five points (500 raw XP). */
-  const FIVE_POINTS_PCT = 51;
+  const HALF_MASTERY_XP = EXPERIENCE_MASTERY_XP / 2;
+  const HALF_MASTERY_PCT = 50;
 
   it('uses general trade experience for a product without its own specialization', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const carpenter = settlerAt(sim, { jobType: CARPENTER });
-    sim.world.mut(carpenter, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, 500);
-    expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, WOOD)).toBe(FIVE_POINTS_PCT);
+    sim.world.mut(carpenter, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, HALF_MASTERY_XP);
+    expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, WOOD)).toBe(HALF_MASTERY_PCT);
   });
 
   it('reads the general track for a good-less work', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const carpenter = settlerAt(sim, { jobType: CARPENTER });
-    sim.world.mut(carpenter, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, 500);
-    expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, null)).toBe(FIVE_POINTS_PCT);
+    sim.world.mut(carpenter, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, HALF_MASTERY_XP);
+    expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, null)).toBe(HALF_MASTERY_PCT);
   });
 
   it('uses one specialization for every product variant listed on its track', () => {
@@ -139,9 +121,9 @@ describe('jobExperiencePercent - product-specific track with a general fallback'
     };
     const sim = new Simulation({ seed: 1, content });
     const carpenter = settlerAt(sim, { jobType: CARPENTER });
-    // The curve reads raw XP whatever the track's factor: 500 raw XP is 5 points here too.
-    sim.world.mut(carpenter, SettlerProgress).experience.set(sharedTrack.typeId, 500);
-    expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, WOOD)).toBe(FIVE_POINTS_PCT);
+    // The curve reads raw XP whatever the track's factor.
+    sim.world.mut(carpenter, SettlerProgress).experience.set(sharedTrack.typeId, HALF_MASTERY_XP);
+    expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, WOOD)).toBe(HALF_MASTERY_PCT);
   });
 
   it('a carrier with heavy delivery XP still reads 0 (its XP is display-only)', () => {

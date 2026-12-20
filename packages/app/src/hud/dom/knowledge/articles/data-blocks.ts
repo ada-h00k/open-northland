@@ -287,7 +287,18 @@ function homes(context: KnowledgeContext): HTMLElement {
   );
 }
 
-const EXPERIENCE_POINTS: readonly number[] = [1, 2, 3, 4, 5, 10, 25, 50, 100, 162];
+/** The table's rows: round work counts, then the mastery point. */
+const EXPERIENCE_POINTS: readonly number[] = [
+  10,
+  25,
+  50,
+  100,
+  150,
+  200,
+  250,
+  300,
+  systems.EXPERIENCE_MASTERY_POINTS,
+];
 
 function experience(): HTMLElement {
   const copy = messages().knowledge.mechanics;
