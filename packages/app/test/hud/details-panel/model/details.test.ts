@@ -1306,12 +1306,34 @@ describe('selection details panel model', () => {
     expect(model.experience.map((r) => ({ practice: r.practice, bonusPct: r.bonusPct, own: r.own }))).toEqual(
       [
         { practice: { pct: 50, breakMinutes: BREAK_MINUTES }, bonusPct: null, own: true },
-        { practice: null, bonusPct: systems.experiencePercentWithPractice(50, 50), own: true },
+        { practice: null, bonusPct: systems.experiencePercent(50) + 50, own: true },
         { practice: { pct: 20, breakMinutes: null }, bonusPct: null, own: false },
       ],
     );
     // Practice raises the track above what its work alone reads.
     expect(model.experience[1]?.bonusPct).toBeGreaterThan(systems.experiencePercent(50));
+  });
+
+  it("keeps a practising worker's own workplace on the Work row, and a course pupil's school", () => {
+    const SCHOOL = 30;
+    const workTarget = (lesson: Readonly<Record<string, unknown>>): number | null | undefined => {
+      const snapshot = snapshotOf([
+        buildingEntity(1, BUILDING_JOINERY),
+        {
+          id: 2,
+          components: {
+            Settler: { jobType: JOB_COLLECTOR, tribe: 1 },
+            JobAssignment: { workplace: 1 },
+            TrainingOrder: { house: SCHOOL, drillTicksLeft: 12, lesson },
+          },
+        },
+      ]);
+      const model = buildUnitPanelModel(snapshot, new Set([2]), sandboxCtx());
+      if (model.kind !== 'settler') throw new Error('expected a settler model');
+      return model.workplace?.target?.id;
+    };
+    expect(workTarget({ kind: 'practice', typeId: JOB_COLLECTOR, untilPoints: 10 })).toBe(1);
+    expect(workTarget({ kind: 'job', typeId: JOB_BUILDER })).toBe(SCHOOL);
   });
 
   it('states the fight bonuses the weapon in hand buys: damage for a blade, aim for a bow, a heroine none but the cut', () => {

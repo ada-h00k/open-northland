@@ -107,11 +107,15 @@ export interface SandboxTribe
 }
 
 /** The data pack's Byzantine `tribetypes.ini` record: its schools seat this many and let its people
- *  practise their trade (`houseSchoolSize`, `practiceHouse`). */
+ *  practise their trade (`houseSchoolSize`, `practiceHouse`), drilling the civilian exercise its
+ *  `setatomic 6 89` row binds, here with the transcribed viking clip. */
 const BYZANTINE_SCHOOL_SEATS = 3;
 const BYZANTINE_SCHOOL = {
   houseSchoolSizes: { [String(BUILDING_SCHOOL)]: BYZANTINE_SCHOOL_SEATS },
   practiceHouses: [BUILDING_SCHOOL],
+  atomicBindings: [
+    { jobType: JOB_CIVILIST, atomicId: EXERCISE_ATOMIC, animation: CIVILIST_EXERCISE_ANIMATION },
+  ],
 };
 
 /** The training bucket every extracted `trainfor*` row names; the school reads only the row's amount. */
@@ -271,21 +275,23 @@ export function buildSandboxTribes(extras: SandboxContentExtras): Map<number, Sa
       ),
     });
   }
-  for (const tribe of [
+  const nations: readonly Omit<SandboxTribe, 'kind'>[] = [
     { typeId: 2, id: 'frank' },
     { typeId: 3, id: 'byzantine', ...BYZANTINE_SCHOOL },
     { typeId: 4, id: 'saracen' },
     { typeId: 7, id: 'egypt' },
     ...(extras.tribes ?? []),
-  ]) {
+  ];
+  for (const tribe of nations) {
     if (!tribes.has(tribe.typeId)) {
       // No tech graph: an empty edge list gates nothing, so an extra tribe's buildings stay enabled
       // without an enabler settler. Its soldiers swing their own nation's attack clips.
-      const swings = NATION_SOLDIER_SWINGS[tribe.id];
+      const swings = NATION_SOLDIER_SWINGS[tribe.id] === undefined ? [] : soldierSwingBindings(tribe.id);
+      const bindings = [...(tribe.atomicBindings ?? []), ...swings];
       tribes.set(tribe.typeId, {
         ...tribe,
         kind: 'civilization',
-        ...(swings === undefined ? {} : { atomicBindings: soldierSwingBindings(tribe.id) }),
+        ...(bindings.length === 0 ? {} : { atomicBindings: bindings }),
       });
     }
   }

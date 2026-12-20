@@ -243,10 +243,10 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             'One session adds up to {{practice.session}} percentage points of experience to the profession. Then the worker goes back to his workplace, which waits for him, and cannot start another session for {{practice.cooldownMinutes}} min.',
-            'The School takes a profession to {{practice.cap}}% at most. Only work goes further. A worker whose work already took every skill of his profession to 100% is not taken in.',
-            'Honing speeds up every method of the profession as if he had earned that percent by work. It unlocks nothing: new professions and products still come only from work and the usual course.',
+            'The School takes a profession to {{practice.cap}}% at most. Only work goes further. A worker whose work and honing already read 100% in every skill of his profession is not taken in.',
+            'Honing adds its percentage points on top of what work gave each method of the profession, up to 100%. It unlocks nothing: new professions and products still come only from work and the usual course.',
             '[[job:carrier|Carriers]], [[job:trader|Merchants]], [[job:hunter|Hunters]], [[job:scout|Scouts]], [[job:druid|Druids]] and soldiers do not hone at the School.',
-            'The Assistant switch "Send idle workers to hone their craft" sends only a worker who has had nothing to do for {{practice.idleSeconds}} s, and keeps {{practice.seatsKeptFree}} School place free for your own orders.',
+            'The Assistant switch "Idle workers hone their craft at school" sends only a worker who has had nothing to do for {{practice.idleSeconds}} s, and keeps {{practice.seatsKeptFree}} School place free for your own orders.',
           ],
         },
         {

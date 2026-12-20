@@ -856,7 +856,7 @@ export const chtGame = {
       repeats: '{count} 次',
       repeatsBonus: '{count} 次，產量 +{bonus}%',
       practiceRow: '學校：{trade}',
-      practiceTip: '在學校練習：{pct}%。計入這個職業每種方法的產量。',
+      practiceTip: '在學校練習：在工作之上為這個職業每種方法增加 {pct} 個百分點，最多到 100%。',
       practiceBreak: '{minutes} 分鐘後可再練習',
       practiceBreakShort: '休息 {minutes} 分鐘',
       fightShare: '戰鬥經驗：{pct}%',
@@ -1705,7 +1705,7 @@ export const chtGame = {
           tip: '旗幟旁的資源用完時，旗幟會跟著資源移動，距離 {min} 到 {max} 格。',
         },
         practiseTrades: {
-          label: '派閒置工人去精進手藝',
+          label: '閒置工人去學校精進手藝',
           tip: '閒置的工人去學校練習自己的職業，每次一節課。助手會在學校留一個空位給你的命令。',
         },
         foundFamilies: {

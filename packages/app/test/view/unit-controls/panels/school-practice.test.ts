@@ -77,7 +77,7 @@ describe('the school dialog practice row', () => {
       formatMessage(copy.practiceCapped, { cap: systems.PRACTICE_CAP_PCT }),
     );
     expect(offerFor([{ jobType: JOB_CARRIER }])?.reason).toBe(copy.practiceNoTrade);
-    const master = systems.experienceXpForPercent(PERCENT);
+    const master = systems.EXPERIENCE_MASTERY_XP;
     expect(offerFor([{ workXp: master }, { points: CAP_POINTS }])?.reason).toBe(copy.practiceMastered);
     expect(offerFor([{ workXp: master - 1 }])?.pupils).toEqual([1]);
   });

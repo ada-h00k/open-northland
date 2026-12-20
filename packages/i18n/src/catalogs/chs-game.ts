@@ -855,7 +855,7 @@ export const chsGame = {
       repeats: '{count} 次',
       repeatsBonus: '{count} 次，产量 +{bonus}%',
       practiceRow: '学校：{trade}',
-      practiceTip: '在学校练习：{pct}%。计入这个职业每种方法的产量。',
+      practiceTip: '在学校练习：在工作之上为这个职业每种方法增加 {pct} 个百分点，最多到 100%。',
       practiceBreak: '{minutes} 分钟后可再练习',
       practiceBreakShort: '休息 {minutes} 分钟',
       fightShare: '战斗经验：{pct}%',
@@ -1704,7 +1704,7 @@ export const chsGame = {
           tip: '旗帜旁的资源耗尽时，旗帜会跟着资源移动，与其相距 {min}-{max} 格。',
         },
         practiseTrades: {
-          label: '派空闲工人去精进手艺',
+          label: '空闲工人去学校精进手艺',
           tip: '空闲的工人去学校练习自己的职业，每次一节课。助手会在学校留一个空位给你的命令。',
         },
         foundFamilies: {

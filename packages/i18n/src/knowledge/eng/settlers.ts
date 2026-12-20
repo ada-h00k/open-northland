@@ -540,7 +540,7 @@ export const SETTLERS: ArticleGroup = {
                 '[[building:school|School]] graduate',
               ],
               [
-                'Send idle workers to hone their craft (Byzantines)',
+                'Idle workers hone their craft at school (Byzantines)',
                 'off',
                 'idle worker: [[article:trades|Professions and School]]',
               ],

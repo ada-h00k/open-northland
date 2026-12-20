@@ -11,17 +11,21 @@ import {
 import type { Entity } from '../../../src/ecs/world.js';
 import { exportSaveGame, restoreSimulation, Simulation } from '../../../src/index.js';
 import {
+  EXPERIENCE_MASTERY_XP,
   experienceBonusTenths,
   experiencePercent,
   experiencePercentWithPractice,
-  experienceXpForPercent,
   jobExperiencePercent,
   OUTPUT_TENTHS_PER_UNIT,
   PRACTICE_CAP_PCT,
   PRACTICE_COOLDOWN_TICKS,
+  PRACTICE_POINTS_TO_MASTERY,
+  PRACTICE_SESSION_PCT,
   practiceCapPoints,
   practiceCoolingUntil,
+  practiceRefusal,
   practiceSessionEnd,
+  practiceSessionGain,
   productionSystem,
   requirementRepeats,
 } from '../../../src/systems/index.js';
@@ -40,6 +44,7 @@ import {
   PRACTICE_TRIBE,
   placeSchool,
   practiceContent,
+  SCHOOL,
   WOODCUTTER,
 } from '../../fixtures/practice.js';
 import { settlerAt } from '../../fixtures/settler.js';
@@ -51,6 +56,13 @@ const SCHOOL_AT = { x: 4, y: 4 };
 const STANDARD_PACE = 1;
 const WOOD_GOOD = 1;
 const FULL_PCT = 100;
+
+/** The least raw work XP that reads `pct` on the curve. */
+function xpReading(pct: number): number {
+  let xp = 0;
+  while (experiencePercent(xp) < pct) xp++;
+  return xp;
+}
 
 function practiceSim(): Simulation {
   return new Simulation({ seed: 5, content: practiceContent(), map: grassCellMap(12, 12) });
@@ -164,6 +176,12 @@ describe('trade practice at a practice house', () => {
     expect(sim.world.has(outsider, TrainingOrder)).toBe(false);
     expect(sim.world.has(hunter, TrainingOrder)).toBe(false);
   });
+
+  it('refuses a trade whose exercise earns no points as a trade the school cannot raise', () => {
+    const content = practiceContent(0);
+    const settler = { tribe: PRACTICE_TRIBE, jobType: CARPENTER };
+    expect(practiceRefusal(content, settler, {}, SCHOOL, STANDARD_PACE, 0)).toBe('trade');
+  });
 });
 
 describe('a trade already mastered by work', () => {
@@ -173,7 +191,7 @@ describe('a trade already mastered by work', () => {
     const tracks = sim.content.jobExperience.filter((track) => track.jobType === CARPENTER);
     const [first, second] = tracks;
     if (first === undefined || second === undefined) throw new Error('the carpenter needs two tracks');
-    const full = experienceXpForPercent(FULL_PCT);
+    const full = EXPERIENCE_MASTERY_XP;
     const worked = (xp: ReadonlyMap<number, number>): boolean => {
       const pupil = pupilOf(sim, CARPENTER);
       sim.world.mut(pupil, SettlerProgress).experience = new Map(xp);
@@ -193,16 +211,50 @@ describe('a trade already mastered by work', () => {
     ).toBe(true);
     // Every worked track full: a session would raise nothing.
     expect(worked(new Map([[first.typeId, full]]))).toBe(false);
+    // Short by work, but full with the practice he already holds on top.
+    const pupil = pupilOf(sim, CARPENTER);
+    sim.world.mut(pupil, SettlerProgress).experience = new Map([[first.typeId, xpReading(FULL_PCT - 1)]]);
+    setPractice(sim, pupil, CARPENTER, practiceSessionEnd(0, STANDARD_PACE));
+    practise(sim, pupil, school);
+    expect(sim.world.has(pupil, TrainingOrder)).toBe(false);
+  });
+});
+
+describe('a session gain', () => {
+  const content = practiceContent();
+  const [track] = content.jobExperience.filter((t) => t.jobType === CARPENTER);
+  if (track === undefined) throw new Error('the carpenter needs a track');
+  const gain = (workPct: number, practicePoints: number): number =>
+    practiceSessionGain(
+      content,
+      CARPENTER,
+      {
+        experience: new Map(workPct > 0 ? [[track.typeId, xpReading(workPct)]] : []),
+        practice: new Map([[CARPENTER, practicePoints]]),
+      },
+      STANDARD_PACE,
+    );
+
+  it('is a full session for a novice, what the cap leaves, then what work leaves below 100 %', () => {
+    expect(gain(0, 0)).toBe(PRACTICE_SESSION_PCT);
+    const practisedPct = 60;
+    expect(gain(0, (practisedPct * PRACTICE_POINTS_TO_MASTERY) / FULL_PCT)).toBe(
+      PRACTICE_CAP_PCT - practisedPct,
+    );
+    const workPct = 90;
+    expect(gain(workPct, 0)).toBe(FULL_PCT - workPct);
   });
 });
 
 describe('practice in the work-efficiency experience', () => {
-  it('reads as the least raw XP that reaches its percent on the curve', () => {
-    for (let pct = 1; pct <= 100; pct++) {
-      const xp = experienceXpForPercent(pct);
-      expect(experiencePercent(xp)).toBeGreaterThanOrEqual(pct);
-      expect(experiencePercent(xp - 1)).toBeLessThan(pct);
-    }
+  it('adds its percentage points on top of what work reads, up to 100 %', () => {
+    const workPct = 80;
+    const xp = xpReading(workPct);
+    expect(experiencePercentWithPractice(xp, PRACTICE_SESSION_PCT - 10)).toBe(
+      workPct + PRACTICE_SESSION_PCT - 10,
+    );
+    expect(experiencePercentWithPractice(xp, PRACTICE_SESSION_PCT)).toBe(FULL_PCT);
+    expect(experiencePercentWithPractice(0, PRACTICE_CAP_PCT)).toBe(PRACTICE_CAP_PCT);
   });
 
   it('raises every method of the trade it drills, and that trade alone', () => {

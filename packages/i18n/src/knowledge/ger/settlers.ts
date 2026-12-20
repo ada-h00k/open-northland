@@ -543,7 +543,7 @@ export const SETTLERS: ArticleGroup = {
                 'Absolventen der [[building:school|Schule]]',
               ],
               [
-                'Untätige Arbeiter ihr Handwerk verfeinern lassen (Byzantiner)',
+                'Untätige Arbeiter verfeinern ihr Handwerk in der Schule (Byzantiner)',
                 'aus',
                 'untätiger Arbeiter: [[article:trades|Berufe und Schule]]',
               ],

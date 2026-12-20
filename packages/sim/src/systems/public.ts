@@ -283,7 +283,6 @@ export {
   experiencePercent,
   experiencePercentWithPractice,
   experienceRepeats,
-  experienceXpForPercent,
   FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL,
   FIGHT_EXPERIENCE_TAKEN_PCT_AT_FULL,
   personalFightPoints,

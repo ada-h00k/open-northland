@@ -7,7 +7,6 @@ import {
   type NeedKind,
   ONE,
   systems,
-  TICKS_PER_MINUTE,
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { jobDisplayName } from '@open-northland/world/game/names';
@@ -22,6 +21,7 @@ import {
   settlerPracticeOf,
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
+import { minutesUntil } from '../../../view/unit-controls/panels/school-practice.js';
 import { healthBar, levelPct, type PanelBar } from './bars.js';
 import {
   type Comp,
@@ -205,7 +205,7 @@ export function experienceRows(
   const practising =
     (comps.TrainingOrder as { lesson?: { kind?: unknown } } | undefined)?.lesson?.kind === 'practice';
   const readyAt = practising ? undefined : systems.practiceCoolingUntil(progress, snapshot.tick);
-  const breakMinutes = readyAt === undefined ? null : Math.ceil((readyAt - snapshot.tick) / TICKS_PER_MINUTE);
+  const breakMinutes = readyAt === undefined ? null : minutesUntil(readyAt, snapshot.tick);
   for (const trade of progress.practice.keys()) {
     const pct = practicePct(trade);
     if (pct <= 0) continue;

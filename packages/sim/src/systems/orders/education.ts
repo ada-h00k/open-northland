@@ -138,8 +138,8 @@ export function learn(world: World, ctx: SystemContext, command: Extract<Command
 
 /**
  * Whether `e` may be sent to practise his trade at `house` now: the guards of {@link learn}, his tribe
- * practising in that house type, a practisable trade not yet mastered and below the cap, no cooldown
- * left from his last session, an exercise clip that earns points and a door he can reach. Shared with
+ * practising in that house type, a practisable trade whose exercise earns points, not yet mastered and
+ * below the cap, no cooldown left from his last session, and a door he can reach. Shared with
  * the assistant's practice dispatch.
  */
 export function mayPractiseAt(world: World, ctx: SystemContext, e: Entity, house: Entity): boolean {
@@ -152,7 +152,6 @@ export function mayPractiseAt(world: World, ctx: SystemContext, e: Entity, house
   const slowdown = learningSlowdownFactor(world);
   if (practiceRefusal(ctx.content, settler, progress, buildingType, slowdown, ctx.tick) !== undefined)
     return false;
-  if (exercisePointsPerRepetition(ctx.content, settler) <= 0) return false;
   return world.tryGet(e, TrainingOrder)?.house === house || mayWalkToDrill(world, ctx, e, house);
 }
 

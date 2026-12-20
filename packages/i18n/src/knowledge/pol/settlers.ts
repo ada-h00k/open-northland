@@ -533,7 +533,7 @@ export const SETTLERS: ArticleGroup = {
                 'absolwent [[building:school|Szkoły]]',
               ],
               [
-                'Przyuczaj do szkoły (Bizantyjczycy)',
+                'Bezczynni pracownicy doskonalą fach w szkole (Bizantyjczycy)',
                 'wyłączony',
                 'bezczynny pracownik: [[article:trades|Zawody i szkoła]]',
               ],

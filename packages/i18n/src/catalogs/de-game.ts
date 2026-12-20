@@ -936,7 +936,8 @@ export const deGame = {
       repeats: '{count} Mal',
       repeatsBonus: '{count} Mal, Ertrag +{bonus}%',
       practiceRow: 'Schule: {trade}',
-      practiceTip: 'In der Schule geübt: {pct}%. Zählt für den Ertrag jeder Methode dieses Berufs.',
+      practiceTip:
+        'In der Schule geübt: +{pct} Prozentpunkte über der Arbeit für jede Methode dieses Berufs, höchstens bis 100%.',
       practiceBreak: 'Nächstes Üben in {minutes} min',
       practiceBreakShort: 'Pause {minutes} min',
       fightShare: 'Kampferfahrung: {pct}%',
@@ -1879,7 +1880,7 @@ export const deGame = {
           tip: 'Wenn der Rohstoff bei einer Fahne erschöpft ist, wird die Fahne zu einem neuen Vorkommen versetzt, mit {min}–{max} Hexfeldern Abstand zum Vorkommen.',
         },
         practiseTrades: {
-          label: 'Untätige Arbeiter ihr Handwerk verfeinern lassen',
+          label: 'Untätige Arbeiter verfeinern ihr Handwerk in der Schule',
           tip: 'Ein untätiger Arbeiter geht in die Schule und übt seinen jetzigen Beruf, eine Sitzung nach der anderen. Der Assistent hält einen Schulplatz für deine Befehle frei.',
         },
         foundFamilies: {

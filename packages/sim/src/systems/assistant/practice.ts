@@ -3,8 +3,11 @@ import {
   AssistantPractisesTrades,
   Building,
   IdleSince,
+  learningSlowdownFactor,
   Position,
   Settler,
+  SettlerProgress,
+  SiteAssignment,
   TrainingOrder,
   UnderConstruction,
 } from '../../components/index.js';
@@ -18,7 +21,7 @@ import { unclaimedSeats } from '../orders/training-seats.js';
 import {
   isPracticeHouseType,
   isPractisableTrade,
-  settlerPracticePercent,
+  practiceSessionGain,
   tribePractisesAt,
 } from '../progression/practice.js';
 import { anotherSystemOwns } from '../settlers/action-owner.js';
@@ -35,9 +38,10 @@ export const PRACTICE_IDLE_TICKS = 30 * TICKS_PER_SECOND;
  * The assistant's practice dispatch, for every seat with {@link AssistantPractisesTrades} on: every
  * {@link PRACTICE_DISPATCH_EVERY_BEATS}th beat it sends one owned worker who has stood idle for
  * {@link PRACTICE_IDLE_TICKS} to practise his trade at an own standing practice house that keeps
- * {@link PRACTICE_SEATS_KEPT_FREE} seats unclaimed after him: the lowest practice percent first, then the
- * nearest house, then the lowest id. He serves one session, as a player's order does, and its gates
- * skip a worker still cooling down from his last. Our rule.
+ * {@link PRACTICE_SEATS_KEPT_FREE} seats unclaimed after him: the largest session gain
+ * ({@link practiceSessionGain}) first, then the nearest house, then the lowest id. A crew man of a building
+ * site is left on it. He serves one session, as a player's order does, and its gates skip a worker still
+ * cooling down from his last. Our rule.
  */
 export function dispatchPractice(world: World, ctx: SystemContext, beat: number): void {
   if (beat % PRACTICE_DISPATCH_EVERY_BEATS !== 0) return;
@@ -60,7 +64,7 @@ interface PracticeHouse {
 interface PracticePick {
   readonly worker: Entity;
   readonly house: Entity;
-  readonly pct: number;
+  readonly gain: number;
   readonly distance: number;
 }
 
@@ -68,16 +72,19 @@ function dispatchPracticeOf(world: World, ctx: SystemContext, player: number): v
   const houses = openPracticeHouses(world, ctx, player);
   if (houses.length === 0) return;
   let pick: PracticePick | null = null;
+  const slowdown = learningSlowdownFactor(world);
   const people = ownedSettlers(world, player);
   for (let i = 0; i < people.length; i++) {
     const e = people[i] as Entity;
     const idle = world.tryGet(e, IdleSince);
     if (idle === undefined || ctx.tick - idle.since < PRACTICE_IDLE_TICKS) continue;
-    if (world.has(e, TrainingOrder) || anotherSystemOwns(world, e)) continue;
+    // A crew man waiting on a stalled site stays on its crew.
+    if (world.has(e, TrainingOrder) || world.has(e, SiteAssignment) || anotherSystemOwns(world, e)) continue;
     const { tribe, jobType } = world.get(e, Settler);
     if (!isPractisableTrade(ctx.content, jobType)) continue;
-    const pct = settlerPracticePercent(world, e, jobType);
-    if (pick !== null && pct > pick.pct) continue;
+    const progress = world.tryGet(e, SettlerProgress) ?? {};
+    const gain = practiceSessionGain(ctx.content, jobType, progress, slowdown);
+    if (gain <= 0 || (pick !== null && gain < pick.gain)) continue;
     const p = world.tryGet(e, Position);
     if (p === undefined) continue;
     const here = nodeOfPosition(p.x, p.y);
@@ -85,9 +92,9 @@ function dispatchPracticeOf(world: World, ctx: SystemContext, player: number): v
       if (!tribePractisesAt(ctx.content, tribe, buildingType)) continue;
       const distance = hexDistanceBetween(here.hx, here.hy, at.hx, at.hy);
       // People come in ascending id, so a tie keeps the earlier pick.
-      if (pick !== null && (pct === pick.pct ? distance >= pick.distance : pct > pick.pct)) continue;
+      if (pick !== null && (gain === pick.gain ? distance >= pick.distance : gain < pick.gain)) continue;
       if (!mayPractiseAt(world, ctx, e, house)) continue;
-      pick = { worker: e, house, pct, distance };
+      pick = { worker: e, house, gain, distance };
     }
   }
   if (pick === null) return;

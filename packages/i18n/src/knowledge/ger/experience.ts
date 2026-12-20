@@ -243,10 +243,10 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             'Eine Sitzung bringt dem Beruf bis zu {{practice.session}} Prozentpunkte Erfahrung. Danach kehrt der Arbeiter an seinen Arbeitsplatz zurück, der auf ihn wartet, und kann {{practice.cooldownMinutes}} min lang keine neue Sitzung beginnen.',
-            'Die Schule bringt einen Beruf höchstens auf {{practice.cap}}%. Weiter geht es nur durch Arbeit. Wer durch Arbeit schon jede Fertigkeit seines Berufs auf 100% gebracht hat, wird nicht aufgenommen.',
-            'Das Verfeinern beschleunigt jede Methode des Berufs, als hätte er diesen Prozentsatz erarbeitet. Es schaltet nichts frei: Neue Berufe und Waren kommen weiter nur durch Arbeit und den üblichen Kurs.',
+            'Die Schule bringt einen Beruf höchstens auf {{practice.cap}}%. Weiter geht es nur durch Arbeit. Wer durch Arbeit und Verfeinern schon in jeder Fertigkeit seines Berufs bei 100% steht, wird nicht aufgenommen.',
+            'Das Verfeinern legt seine Prozentpunkte auf das, was die Arbeit jeder Methode des Berufs gebracht hat, höchstens bis 100%. Es schaltet nichts frei: Neue Berufe und Waren kommen weiter nur durch Arbeit und den üblichen Kurs.',
             '[[job:carrier|Träger]], [[job:trader|Händler]], [[job:hunter|Jäger]], [[job:scout|Kundschafter]], [[job:druid|Druiden]] und Soldaten verfeinern nichts in der Schule.',
-            'Der Assistenten-Schalter "Untätige Arbeiter ihr Handwerk verfeinern lassen" schickt nur einen Arbeiter, der seit {{practice.idleSeconds}} s nichts zu tun hat, und hält {{practice.seatsKeptFree}} Schulplatz für deine Befehle frei.',
+            'Der Assistenten-Schalter "Untätige Arbeiter verfeinern ihr Handwerk in der Schule" schickt nur einen Arbeiter, der seit {{practice.idleSeconds}} s nichts zu tun hat, und hält {{practice.seatsKeptFree}} Schulplatz für deine Befehle frei.',
           ],
         },
         {

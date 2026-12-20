@@ -547,7 +547,7 @@ export const SETTLERS: ArticleGroup = {
                 'diplomato della [[building:school|Scuola]]',
               ],
               [
-                'Manda i lavoratori inattivi ad affinare il mestiere (Bizantini)',
+                'I lavoratori inattivi affinano il mestiere a scuola (Bizantini)',
                 'spento',
                 'lavoratore inattivo: [[article:trades|Professioni e scuola]]',
               ],

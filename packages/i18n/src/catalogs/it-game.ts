@@ -901,7 +901,8 @@ export const itGame = {
       repeats: '{count} volte',
       repeatsBonus: '{count} volte, produzione +{bonus}%',
       practiceRow: 'Scuola: {trade}',
-      practiceTip: 'Esercizio a scuola: {pct}%. Conta per la produzione di ogni metodo di questo mestiere.',
+      practiceTip:
+        'Esercizio a scuola: +{pct} punti percentuali oltre al lavoro per ogni metodo di questo mestiere, fino al 100%.',
       practiceBreak: 'Prossimo esercizio tra {minutes} min',
       practiceBreakShort: 'pausa {minutes} min',
       fightShare: 'Esperienza in combattimento: {pct}%',
@@ -1776,7 +1777,7 @@ export const itGame = {
           tip: 'Quando la risorsa vicino a una bandierina si esaurisce, la bandierina la segue, a {min}-{max} esagoni di distanza.',
         },
         practiseTrades: {
-          label: 'Manda i lavoratori inattivi ad affinare il mestiere',
+          label: 'I lavoratori inattivi affinano il mestiere a scuola',
           tip: "Un lavoratore inattivo va a scuola a esercitarsi nel suo mestiere, una sessione alla volta. L'assistente lascia libero un posto a scuola per i tuoi ordini.",
         },
         foundFamilies: {

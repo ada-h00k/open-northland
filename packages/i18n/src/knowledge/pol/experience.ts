@@ -242,10 +242,10 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             'Jedna sesja dodaje zawodowi do {{practice.session}} punktów procentowych doświadczenia. Potem pracownik wraca na swoje miejsce pracy, które na niego czeka, i przez {{practice.cooldownMinutes}} min nie zacznie kolejnej sesji.',
-            'Szkoła podnosi zawód najwyżej do {{practice.cap}}%. Dalej tylko praca. Kto pracą doszedł do 100% w każdej umiejętności swojego zawodu, tego Szkoła nie przyjmie.',
-            'Doskonalenie przyspiesza każdą metodę zawodu tak, jakby ten procent wypracował. Niczego nie otwiera: nowe zawody i wyroby nadal dają tylko praca i zwykły kurs.',
+            'Szkoła podnosi zawód najwyżej do {{practice.cap}}%. Dalej tylko praca. Kto pracą i doskonaleniem ma już 100% w każdej umiejętności swojego zawodu, tego Szkoła nie przyjmie.',
+            'Doskonalenie dodaje swoje punkty procentowe do tego, co każdej metodzie zawodu dała praca, najwyżej do 100%. Niczego nie otwiera: nowe zawody i wyroby nadal dają tylko praca i zwykły kurs.',
             '[[job:carrier|Tragarz]], [[job:trader|Kupiec]], [[job:hunter|Myśliwy]], [[job:scout|Zwiadowca]], [[job:druid|Druid]] i żołnierze nie doskonalą się w szkole.',
-            'Przełącznik Asystenta "Przyuczaj do szkoły" posyła tylko pracownika, który od {{practice.idleSeconds}} s nie ma nic do roboty, i zostawia w Szkole {{practice.seatsKeptFree}} miejsce wolne dla twoich rozkazów.',
+            'Przełącznik Asystenta "Bezczynni pracownicy doskonalą fach w szkole" posyła tylko pracownika, który od {{practice.idleSeconds}} s nie ma nic do roboty, i zostawia w Szkole {{practice.seatsKeptFree}} miejsce wolne dla twoich rozkazów.',
           ],
         },
         {

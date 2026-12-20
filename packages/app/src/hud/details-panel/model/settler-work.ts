@@ -183,6 +183,16 @@ export function settlerWork(
       }
     | undefined;
   if (training?.lesson !== undefined) {
+    const { kind, typeId } = training.lesson;
+    const practice = kind === 'practice';
+    // Practice drills the trade held, so it reads as honing that trade, not as a course.
+    const lesson = formatMessage(practice ? messages().hud.practiceProgress : messages().hud.schoolProgress, {
+      target: technologyLabel(ctx, kind === 'practice' ? 'job' : kind, typeId),
+      seconds: Math.ceil(Math.max(0, training.drillTicksLeft ?? 0) / TICKS_PER_SECOND),
+    });
+    // A practising worker keeps his place of work and goes back to it, so the Work row stays there.
+    if (practice)
+      return { ...settlerWork(ctx, snapshot, { ...comps, TrainingOrder: undefined }, learningGate), lesson };
     const house = num(training.house);
     const houseType = num(
       (entityById(snapshot, house ?? -1)?.components.Building as { buildingType?: unknown } | undefined)
@@ -194,18 +204,7 @@ export function settlerWork(
         label: houseType === undefined ? messages().hud.schoolTitle : buildingTitle(ctx, houseType),
       },
       production: null,
-      // Practice drills the trade held, so it reads as honing that trade, not as a course.
-      lesson: formatMessage(
-        training.lesson.kind === 'practice' ? messages().hud.practiceProgress : messages().hud.schoolProgress,
-        {
-          target: technologyLabel(
-            ctx,
-            training.lesson.kind === 'practice' ? 'job' : training.lesson.kind,
-            training.lesson.typeId,
-          ),
-          seconds: Math.ceil(Math.max(0, training.drillTicksLeft ?? 0) / TICKS_PER_SECOND),
-        },
-      ),
+      lesson,
     };
   }
   const settlerComp = comps.Settler as { tribe?: unknown; jobType?: unknown } | undefined;

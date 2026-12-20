@@ -1,10 +1,11 @@
 import type { ContentSet } from '@open-northland/data';
-import { learningSlowdownFactor, type SettlerIdentity, SettlerProgress } from '../../components/index.js';
+import { type SettlerIdentity, SettlerProgress } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_MINUTE } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip } from '../readviews/animations.js';
 import { isDruidJob, isFighterJob, isHunterJob, isScoutJob, isTraderJob } from '../readviews/jobs.js';
+import { playedIdentity } from '../readviews/people/played-identity.js';
 import { EXERCISE_ATOMIC_ID } from '../settlers/atomics/start.js';
 import { isCarrierJob } from '../stores/index.js';
 import { experiencePercentWithPractice } from './bonus.js';
@@ -99,59 +100,75 @@ export function isPracticeHouseType(content: ContentSet, buildingType: number): 
 export type PracticeRefusal = 'house' | 'trade' | 'mastered' | 'cap' | 'cooldown';
 
 /**
- * Whether a session in `jobType` could raise nothing: every experience track of the trade he has work XP
- * in already reads full with his practice added. Without work XP in the trade he is no master. Our rule.
+ * The percentage points practice may still add to a settler's work in `jobType`: 100 minus the lowest
+ * reading, work plus practice, among the trade's tracks he has work XP in; 100 without work XP in it.
+ * At 0 every worked track reads full, so a session buys nothing. Our rule.
  */
-function masteredTrade(
+export function practiceHeadroom(
   content: ContentSet,
   jobType: number,
   experience: ReadonlyMap<number, number> | undefined,
   practicePct: number,
-): boolean {
-  let worked = false;
+): number {
+  let lowest: number | undefined;
   for (const track of content.jobExperience) {
     if (track.jobType !== jobType) continue;
     const xp = experience?.get(track.typeId) ?? 0;
-    if (xp <= 0) continue;
-    worked = true;
-    if (experiencePercentWithPractice(xp, practicePct) < PERCENT) return false;
+    if (xp > 0) lowest = Math.min(lowest ?? PERCENT, experiencePercentWithPractice(xp, practicePct));
   }
-  return worked;
+  return lowest === undefined ? PERCENT : PERCENT - lowest;
+}
+
+/** The settler state the practice gate reads. */
+interface PracticeProgress {
+  readonly experience?: ReadonlyMap<number, number> | undefined;
+  readonly practice?: ReadonlyMap<number, number> | undefined;
+  readonly practiceReadyAt?: number | undefined;
+}
+
+/** The percentage points a session in `jobType` would really add: {@link PRACTICE_SESSION_PCT}, at most
+ *  what the cap leaves and the {@link practiceHeadroom}. */
+export function practiceSessionGain(
+  content: ContentSet,
+  jobType: number,
+  progress: PracticeProgress,
+  slowdown: number,
+): number {
+  const practised = practicePercent(practisedPoints(progress, jobType), slowdown);
+  return Math.max(
+    0,
+    Math.min(
+      PRACTICE_SESSION_PCT,
+      PRACTICE_CAP_PCT - practised,
+      practiceHeadroom(content, jobType, progress.experience, practised),
+    ),
+  );
 }
 
 /**
  * The plain-state half of the practice gate, which a HUD reads off a snapshot at its `tick` as the order
- * handler does: his tribe practises in houses of `buildingType`, his trade is practisable and not already
- * mastered, its practice is below the cap, and his last session has cooled down. The handler adds ownership, the walk and the
- * exercise clip.
+ * handler does: his tribe practises in houses of `buildingType`, his trade is practisable, its exercise
+ * clip earns points and it is not already mastered ({@link practiceHeadroom}), its practice is below the
+ * cap, and his last session has cooled down. The handler adds ownership and the walk.
  */
 export function practiceRefusal(
   content: ContentSet,
   settler: { readonly tribe: number; readonly jobType: number | null },
-  progress: {
-    readonly experience?: ReadonlyMap<number, number> | undefined;
-    readonly practice?: ReadonlyMap<number, number> | undefined;
-    readonly practiceReadyAt?: number | undefined;
-  },
+  progress: PracticeProgress,
   buildingType: number,
   slowdown: number,
   tick: number,
 ): PracticeRefusal | undefined {
   if (!tribePractisesAt(content, settler.tribe, buildingType)) return 'house';
   if (!isPractisableTrade(content, settler.jobType)) return 'trade';
+  if (exercisePointsPerRepetition(content, playedIdentity(settler.tribe, settler.jobType)) <= 0)
+    return 'trade';
   const points = practisedPoints(progress, settler.jobType);
-  if (masteredTrade(content, settler.jobType, progress.experience, practicePercent(points, slowdown)))
+  if (practiceHeadroom(content, settler.jobType, progress.experience, practicePercent(points, slowdown)) <= 0)
     return 'mastered';
   if (points >= practiceCapPoints(slowdown)) return 'cap';
   if (practiceCoolingUntil(progress, tick) !== undefined) return 'cooldown';
   return undefined;
-}
-
-/** The practice percent `worker` holds in `jobType`; 0 without practice. */
-export function settlerPracticePercent(world: World, worker: Entity, jobType: number): number {
-  const progress = world.tryGet(worker, SettlerProgress);
-  if (progress?.practice === undefined) return 0;
-  return practicePercent(practisedPoints(progress, jobType), learningSlowdownFactor(world));
 }
 
 /** The training points one exercise repetition earns `settler`: its clip's `GET_TRAINING` values. */

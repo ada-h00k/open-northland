@@ -895,7 +895,8 @@ export const enGame = {
       repeats: '{count} times',
       repeatsBonus: '{count} times, output +{bonus}%',
       practiceRow: 'School: {trade}',
-      practiceTip: 'Practised at school: {pct}%. It counts toward the output of every method of this trade.',
+      practiceTip:
+        'Practised at school: +{pct} percentage points on top of work for every method of this trade, up to 100%.',
       practiceBreak: 'Next practice in {minutes} min',
       practiceBreakShort: 'break {minutes} min',
       fightShare: 'Combat experience: {pct}%',
@@ -1755,7 +1756,7 @@ export const enGame = {
           tip: 'When the resource by a flag runs out, the flag follows it, {min}-{max} hexes away.',
         },
         practiseTrades: {
-          label: 'Send idle workers to hone their craft',
+          label: 'Idle workers hone their craft at school',
           tip: 'An idle worker goes to school to practise the trade he holds, one session at a time. The assistant keeps one school seat free for your own orders.',
         },
         foundFamilies: {

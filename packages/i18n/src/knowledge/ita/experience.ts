@@ -243,10 +243,10 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             "Una sessione aggiunge alla professione fino a {{practice.session}} punti percentuali di esperienza. Poi il lavoratore torna al suo posto di lavoro, che lo aspetta, e per {{practice.cooldownMinutes}} min non può iniziare un'altra sessione.",
-            'La Scuola porta una professione al massimo al {{practice.cap}}%. Oltre si va solo lavorando. Chi lavorando ha già portato al 100% ogni abilità della sua professione non viene accolto.',
-            'Affinare accelera ogni metodo della professione come se quella percentuale fosse stata guadagnata lavorando. Non sblocca nulla: nuove professioni e prodotti arrivano ancora solo dal lavoro e dal corso normale.',
+            'La Scuola porta una professione al massimo al {{practice.cap}}%. Oltre si va solo lavorando. Chi tra lavoro e affinamento è già al 100% in ogni abilità della sua professione non viene accolto.',
+            'Affinare aggiunge i suoi punti percentuali a quanto il lavoro ha dato a ogni metodo della professione, fino al 100%. Non sblocca nulla: nuove professioni e prodotti arrivano ancora solo dal lavoro e dal corso normale.',
             '[[job:carrier|Trasportatori]], [[job:trader|mercanti]], [[job:hunter|cacciatori]], [[job:scout|esploratori]], [[job:druid|druidi]] e soldati non affinano nulla a scuola.',
-            'L\'interruttore dell\'Assistente "Manda i lavoratori inattivi ad affinare il mestiere" manda solo un lavoratore che non ha nulla da fare da {{practice.idleSeconds}} s e lascia libero {{practice.seatsKeptFree}} posto a Scuola per i tuoi ordini.',
+            'L\'interruttore dell\'Assistente "I lavoratori inattivi affinano il mestiere a scuola" manda solo un lavoratore che non ha nulla da fare da {{practice.idleSeconds}} s e lascia libero {{practice.seatsKeptFree}} posto a Scuola per i tuoi ordini.',
           ],
         },
         {

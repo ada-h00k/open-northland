@@ -80,34 +80,10 @@ export function curveExperienceXp(xp: number, curvePct: number): number {
   return Math.trunc((xp * curvePct) / PERCENT);
 }
 
-/** Per percent, the least raw XP at which {@link experiencePercent} reaches it; built on first use. */
-let xpForPercent: readonly number[] | null = null;
-
-/** The least raw XP at which {@link experiencePercent} reads `pct` or more: the curve's inverse, so practice
- *  stated in percent follows whatever curve the work reads. */
-export function experienceXpForPercent(pct: number): number {
-  if (pct <= 0) return 0;
-  if (xpForPercent === null) {
-    const table: number[] = [0];
-    for (let want = 1; want <= PERCENT; want++) {
-      let low = table[want - 1] as number;
-      let high = EXPERIENCE_MASTERY_XP;
-      while (low < high) {
-        const mid = Math.floor((low + high) / 2);
-        if (experiencePercent(mid) >= want) high = mid;
-        else low = mid + 1;
-      }
-      table.push(low);
-    }
-    xpForPercent = table;
-  }
-  return xpForPercent[Math.min(PERCENT, Math.trunc(pct))] as number;
-}
-
-/** The experience percent of raw work `xp` on a track with a trade's practice percent added: the practice
- *  counts as the raw XP that reads as it. Our rule. */
+/** The experience percent of raw work `xp` on a track with a trade's practice percent added on top, in
+ *  [0, 100]: practice adds its percentage points to what work reads, whatever the curve. Our rule. */
 export function experiencePercentWithPractice(xp: number, practicePct: number): number {
-  return experiencePercent(xp + experienceXpForPercent(practicePct));
+  return Math.min(PERCENT, experiencePercent(xp) + Math.max(0, practicePct));
 }
 
 /**

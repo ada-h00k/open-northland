@@ -1,23 +1,23 @@
 import { defineComponent, type Entity } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
 
+/** A school course: a new trade or good, or a practice session in the trade held. */
+type TrainingLesson =
+  | { kind: 'job' | 'good'; typeId: number }
+  | { kind: 'practice'; typeId: number; untilPoints: number };
+
 /**
  * A settler's live training order: the barracks drill or, with a `lesson`, the school course it was sent
  * to, and the ticks it still owes. A `practice` lesson is one session in the trade `typeId` he holds: it
- * banks practice per repetition up to `untilPoints` and ends there or at its term, with no trade change. A started repetition always plays out, so a drill overshoots
- * `drillTicksLeft` by less than one exercise clip. It survives a needs detour; a move order, a player
- * equip order, a profession change, or a script fixing the trade calls it off.
+ * banks practice per repetition up to `untilPoints` and ends there or at its term, with no trade change.
+ * A started repetition always plays out, so a drill overshoots `drillTicksLeft` by less than one exercise
+ * clip. It survives a needs detour; a move order, a player equip order, a profession change, or a script
+ * fixing the trade calls it off.
  *
- * A house trains at most its `schoolSize` settlers at once, coin-drillers ({@link CoinDrillOrder}) among
+ * A house trains at most its seats (`schoolSeats`) at once, coin-drillers ({@link CoinDrillOrder}) among
  * them. A free seat goes to the earliest `enrolled` tick, then the lowest id; the others wait in the yard.
  * A seat is kept until the order ends.
  */
-/** A school course: a new trade or good, or a practice session in the trade held. */
-export type TrainingLesson =
-  | { kind: 'job' | 'good'; typeId: number }
-  | { kind: 'practice'; typeId: number; untilPoints: number };
-export type TrainingLessonKind = TrainingLesson['kind'];
-
 export const TrainingOrder = defineComponent<{
   house: Entity;
   drillTicksLeft: number;

@@ -877,7 +877,8 @@ export const plGame = {
       repeats: '{count} razy',
       repeatsBonus: '{count} razy, wydajność +{bonus}%',
       practiceRow: 'Szkoła: {trade}',
-      practiceTip: 'Wyćwiczone w szkole: {pct}%. Liczy się do wydajności każdej metody tego zawodu.',
+      practiceTip:
+        'Wyćwiczone w szkole: +{pct} punktów procentowych ponad pracę dla każdej metody tego zawodu, najwyżej do 100%.',
       practiceBreak: 'Następna nauka za {minutes} min',
       practiceBreakShort: 'przerwa {minutes} min',
       fightShare: 'Doświadczenie w walce: {pct}%',
@@ -1734,7 +1735,7 @@ export const plGame = {
           tip: 'Gdy surowiec przy fladze się kończy, flaga przesuwa się za nim, {min}-{max} hexów od niego.',
         },
         practiseTrades: {
-          label: 'Przyuczaj do szkoły',
+          label: 'Bezczynni pracownicy doskonalą fach w szkole',
           tip: 'Bezczynny pracownik idzie do szkoły doskonalić swój obecny zawód, jedna sesja naraz. Asystent zostawia jedno miejsce w szkole wolne dla twoich rozkazów.',
         },
         foundFamilies: {

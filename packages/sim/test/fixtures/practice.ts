@@ -25,9 +25,9 @@ export const EXERCISE_POINTS = 1;
 const EXERCISE_CLIP = 'civilist_exercise';
 const GET_TRAINING_EVENT = 29;
 
-/** The test content with a school, an exercise clip for every trade of both tribes, and tribe 1 practising
- *  at the school on three seats. */
-export function practiceContent(): ContentSet {
+/** The test content with a school, an exercise clip earning `exercisePoints` for every trade of both
+ *  tribes, and tribe 1 practising at the school on three seats. */
+export function practiceContent(exercisePoints = EXERCISE_POINTS): ContentSet {
   const base = testContent();
   const exercise = (jobType: number) => ({ jobType, atomicId: EXERCISE_ATOMIC_ID, animation: EXERCISE_CLIP });
   const bindings = [WOODCUTTER, CARPENTER, HUNTER].map(exercise);
@@ -44,7 +44,7 @@ export function practiceContent(): ContentSet {
           id: EXERCISE_CLIP,
           name: EXERCISE_CLIP,
           length: EXERCISE_TICKS,
-          events: [{ at: 2, type: GET_TRAINING_EVENT, value: EXERCISE_POINTS }],
+          events: [{ at: 2, type: GET_TRAINING_EVENT, value: exercisePoints }],
         },
       ],
       tribes: base.tribes.map((t) => {
