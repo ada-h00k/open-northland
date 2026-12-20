@@ -37,13 +37,15 @@ export interface GearRow {
 const MEN: ReadonlySet<ResidentKind> = new Set(['worker', 'civilian', 'soldier']);
 const FIGHTERS: ReadonlySet<ResidentKind> = new Set(['soldier', 'hero']);
 const CARRIERS: ReadonlySet<ResidentKind> = new Set([...MEN, 'hero']);
+const SOLDIERS: ReadonlySet<ResidentKind> = new Set(['soldier']);
 const NOBODY: ReadonlySet<ResidentKind> = new Set();
 
 /**
- * Who a carried good does something for, by its effects. A sip against hunger or tiredness serves the
- * men with needs (a hero has none); a heal or a faster walk anyone who may carry it; a blow's or a wound's
- * effect the fighters. Approximation: a wounded civilian drinks a heal too, but the count reads it as
- * the fighters' and the men's alike.
+ * Who a carried good does something for, by its effects. A sip against hunger or tiredness, a spell of
+ * slower needs or a hold on them serves the men with needs (a hero has none); a heal or a faster walk
+ * anyone who may carry it; a blow's or a wound's effect the fighters. A good kept to soldiers serves only
+ * them. Approximation: a wounded civilian drinks a heal too, but the count reads it as the fighters' and
+ * the men's alike.
  */
 function carriedUsers(equip: EquipClass): ReadonlySet<ResidentKind> {
   const users = new Set<ResidentKind>();
@@ -51,7 +53,14 @@ function carriedUsers(equip: EquipClass): ReadonlySet<ResidentKind> {
     for (const kind of kinds) users.add(kind);
   };
   const restore = equip.restorePct;
-  if (restore?.hunger !== undefined || restore?.fatigue !== undefined) add(MEN);
+  if (
+    restore?.hunger !== undefined ||
+    restore?.fatigue !== undefined ||
+    equip.needDrainRelief !== undefined ||
+    equip.holdsBodyNeeds === true
+  ) {
+    add(MEN);
+  }
   if (restore?.healthMax !== undefined || equip.walkStepTicksSaved !== undefined) add(CARRIERS);
   if (
     equip.damageDealtPct !== undefined ||
@@ -61,6 +70,7 @@ function carriedUsers(equip: EquipClass): ReadonlySet<ResidentKind> {
   ) {
     add(FIGHTERS);
   }
+  if (equip.soldierOnly === true) return users.has('soldier') ? SOLDIERS : NOBODY;
   return users.size === 0 ? NOBODY : users;
 }
 
@@ -85,7 +95,15 @@ function slotUseful(content: ContentSet, slot: SingleGearSlot, person: SeatPerso
 function effectKey(equip: EquipClass): string {
   const restore = Object.keys(equip.restorePct ?? {}).sort();
   const effects = (
-    ['damageDealtPct', 'criticalHit', 'damageTakenPct', 'walkStepTicksSaved', 'frostOnHitPct'] as const
+    [
+      'damageDealtPct',
+      'criticalHit',
+      'damageTakenPct',
+      'walkStepTicksSaved',
+      'frostOnHitPct',
+      'needDrainRelief',
+      'holdsBodyNeeds',
+    ] as const
   ).filter((effect) => equip[effect] !== undefined);
   return [...restore, ...effects].join(',');
 }
@@ -149,6 +167,9 @@ export function gearRows(
         .filter((other) => other.equip !== undefined && effectKey(other.equip) === key)
         .map((g) => g.typeId),
     );
+    // A drink is held too by whoever holds a good the assistant takes as meeting its want (provisions
+    // for mead).
+    for (const other of systems.drinkEquivalents(content, good.typeId, equip) ?? []) standIns.add(other);
     const users = carriedUsers(equip);
     const holders: SeatPerson[] = [];
     const lacking: number[] = [];

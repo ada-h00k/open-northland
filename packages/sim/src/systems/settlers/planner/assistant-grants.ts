@@ -397,7 +397,7 @@ const BODY_NEED_EFFECTS: ReadonlySet<string> = new Set(['drainRelief', 'fatigue'
 /** The other goods that meet the want `equip`'s drink meets: a drink doing all it does (the small and big
  *  potion of one kind, provisions for mead), and for mead or a food or stamina draught the goods holding
  *  those bars still. Null when `equip` is no drink or nothing else meets its want. */
-function drinkEquivalents(
+export function drinkEquivalents(
   content: ContentSet,
   goodType: number,
   equip: EquipClass,
