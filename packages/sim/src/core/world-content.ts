@@ -13,11 +13,6 @@ export function bindWorldContent(world: World, content: ContentSet): void {
   else if (bound !== content) throw new Error('world is already bound to a different content set');
 }
 
-/** The content `world` is bound to, or undefined for a world built without a Simulation. */
-export function boundWorldContent(world: World): ContentSet | undefined {
-  return contentByWorld.get(world);
-}
-
 export function worldContent(world: World): ContentSet {
   const content = contentByWorld.get(world);
   if (content === undefined) throw new Error('world is bound to no content: build it through a Simulation');

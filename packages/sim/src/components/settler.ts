@@ -2,7 +2,7 @@ import type { MapNode, Membership, PersonStage } from '@open-northland/data';
 import type { AtomicEffect } from '../core/atomic-effect.js';
 import type { Command } from '../core/commands/index.js';
 import { type Fixed, fx } from '../core/fixed.js';
-import { boundWorldContent } from '../core/world-content.js';
+import { worldContent } from '../core/world-content.js';
 import { type DeepReadonly, defineComponent, type Entity, type World } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
 import { workPacePctOf } from '../systems/readviews/tribes/nation-traits.js';
@@ -328,13 +328,12 @@ export function paceAtomic(world: World, settler: Entity, atomic: CurrentAtomicS
   atomic.clipTicks = atomic.duration === span ? undefined : span;
 }
 
-/** The pace in percent `e`'s nation gives the work atomic `effect` of the job he stores (`workPacePct`);
- *  full in a world without content. A craft batch reads none: its batch owns the pace. */
+/** The pace in percent `e`'s nation gives the work atomic `effect` of the job he stores (`workPacePct`).
+ *  A craft batch reads none: its batch owns the pace. */
 function nationWorkPacePct(world: World, e: Entity, effect: AtomicEffect): number {
-  const content = boundWorldContent(world);
   const settler = world.tryGet(e, Settler);
-  if (content === undefined || settler === undefined || settler.jobType === null) return FULL_PACE_PCT;
-  return workPacePctOf(content, settler.tribe, settler.jobType, workGoodOf(effect));
+  if (settler === undefined || settler.jobType === null) return FULL_PACE_PCT;
+  return workPacePctOf(worldContent(world), settler.tribe, settler.jobType, workGoodOf(effect));
 }
 
 /** The good a work atomic works on, undefined for one on no good. */
