@@ -115,7 +115,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Materiał na plac noszą Budowniczowie i pracownicy przypisani do placu, po {{haul.carry}} sztuce. Egipcjanin bierze naraz do {{build.egyptCarry}} sztuk jednego towaru, gdy plac tyle potrzebuje, także rzemieślnik budujący pojazd.',
+          p: 'Materiał na plac noszą Budowniczowie i pracownicy przypisani do placu, po {{haul.carry}} sztuce. Egipcjanin niesie naraz do {{build.egyptCarry}} sztuk jednego towaru, gdy plac tyle potrzebuje, także rzemieślnik budujący pojazd; podnosi je po jednej.',
         },
         {
           h: 'Co Budowniczy robi najpierw',
@@ -569,7 +569,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Egipski Tragarz',
         },
         {
-          p: 'Egipski [[job:carrier|Tragarz]] niesie naraz {{haul.egyptCarry}} sztuki jednego towaru, nigdy dwóch różnych. Bierze je z jednego stosu albo dobiera drugą ze stosu leżącego najwyżej {{haul.pairReach}} hexów dalej, i tylko gdy cel ma na nią miejsce. Tyle samo przekłada naraz na wóz i z wozu, i tyle samo nosi jako pomocnik na wozie lub statku. Z pełnymi rękami idzie tak samo szybko jak z jedną sztuką. Egipscy rzemieślnicy w swojej pracy noszą po {{haul.carry}} sztuce.',
+          p: 'Egipski [[job:carrier|Tragarz]] niesie naraz {{haul.egyptCarry}} sztuki jednego towaru, nigdy dwóch różnych. Podnosi je po jednej, z jednego stosu albo drugą ze stosu leżącego najwyżej {{haul.pairReach}} hexów dalej, i tylko gdy cel ma na nią miejsce. Odkłada obie naraz. Tyle samo przekłada naraz na wóz i z wozu, i tyle samo nosi jako pomocnik na wozie lub statku. Z pełnymi rękami idzie tak samo szybko jak z jedną sztuką. Egipscy rzemieślnicy w swojej pracy noszą po {{haul.carry}} sztuce.',
         },
       ],
       see: [

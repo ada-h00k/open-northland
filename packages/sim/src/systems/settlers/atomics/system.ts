@@ -167,6 +167,12 @@ function advanceAtomic(
   }
   const extracted = applyEffect(world, ctx, e, atomic);
   ctx.events.emit({ kind: 'atomicCompleted', entity: e, atomicId: completedAtomicId });
+  // A pickup lifts a unit a bend and plays its clip again for the units left.
+  if (atomic.effect.kind === 'pickup' && extracted !== undefined && extracted > 0) {
+    atomic.effect = { ...atomic.effect, amount: extracted };
+    world.add(e, AtomicClock, { startedAt: ctx.tick });
+    return;
+  }
   // A stroke that leaves its node part-worked takes it up again per `strokeTakeUp`: a follow-through
   // re-arms in place so this iteration stays safe, the other two hand the settler back to the planner,
   // as does the stroke that extracts. "Non-interruptible" protects the clip in flight, not the whole job,

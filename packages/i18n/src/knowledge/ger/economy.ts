@@ -118,7 +118,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Das Material bringen Bauarbeiter und der Baustelle zugewiesene Arbeiter hin, je {{haul.carry}} Stück. Ein Ägypter nimmt bis zu {{build.egyptCarry}} Stück einer Ware auf einmal, wenn die Baustelle so viel braucht, auch ein Handwerker, der ein Fahrzeug baut.',
+          p: 'Das Material bringen Bauarbeiter und der Baustelle zugewiesene Arbeiter hin, je {{haul.carry}} Stück. Ein Ägypter trägt bis zu {{build.egyptCarry}} Stück einer Ware auf einmal, wenn die Baustelle so viel braucht, auch ein Handwerker, der ein Fahrzeug baut; er hebt sie einzeln auf.',
         },
         {
           h: 'Was ein Bauarbeiter zuerst tut',
@@ -575,7 +575,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Ägyptischer Träger',
         },
         {
-          p: 'Ein ägyptischer [[job:carrier|Träger]] trägt {{haul.egyptCarry}} Stück einer Ware auf einmal, nie zwei verschiedene. Er nimmt sie von einem Haufen oder holt das zweite von einem Haufen höchstens {{haul.pairReach}} Hexfelder entfernt, und nur, wenn das Ziel dafür Platz hat. Ebenso viele lädt er auf einmal auf einen Karren und davon ab, und ebenso viele trägt er als Helfer auf einem Karren oder Schiff. Mit vollen Händen geht er so schnell wie mit einem Stück. Ägyptische Handwerker tragen bei ihrer eigenen Arbeit je {{haul.carry}} Stück.',
+          p: 'Ein ägyptischer [[job:carrier|Träger]] trägt {{haul.egyptCarry}} Stück einer Ware auf einmal, nie zwei verschiedene. Er hebt sie einzeln auf, von einem Haufen oder das zweite von einem Haufen höchstens {{haul.pairReach}} Hexfelder entfernt, und nur, wenn das Ziel dafür Platz hat. Beide legt er auf einmal ab. Ebenso viele lädt er auf einmal auf einen Karren und davon ab, und ebenso viele trägt er als Helfer auf einem Karren oder Schiff. Mit vollen Händen geht er so schnell wie mit einem Stück. Ägyptische Handwerker tragen bei ihrer eigenen Arbeit je {{haul.carry}} Stück.',
         },
       ],
       see: [

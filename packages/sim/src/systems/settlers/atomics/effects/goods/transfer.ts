@@ -27,12 +27,16 @@ import { reapEmptyLoosePile } from './piles.js';
 /** The food units crockery adds to one delivery into a home's larder. */
 export const CROCKERY_BONUS_UNITS = 1;
 
+/** The units one bend of a pickup lifts off a store or a pile: hands that take more bend again for each
+ *  further unit. Owner ruling for a nation's pair carry. */
+export const PICKUP_BEND_UNITS = 1;
+
 /**
- * Resolve one completed `pickup`: move up to `amount` of `goodType` from the source's {@link Stockpile}
- * onto the settler's back, capped by what is left there. The amount is conserved but the identity is not:
- * a dish lands on the back as the edible it becomes in this settler's hands ({@link carriedGoodForm}), so
- * the bakery loses one bread and the carrier holds one `food_simple`. A null `from` is a sourceless pickup.
- * The settler's pickup claim ends here, whatever was left to take.
+ * Move up to `amount` of `goodType` from the source's {@link Stockpile} onto the settler's back, capped by
+ * what is left there. The amount is conserved but the identity is not: a dish lands on the back as the
+ * edible it becomes in this settler's hands ({@link carriedGoodForm}), so the bakery loses one bread and the
+ * carrier holds one `food_simple`. A null `from` is a sourceless pickup. The settler's pickup claim ends
+ * here, whatever was left to take.
  */
 export function pickupFromStore(
   world: World,
@@ -43,20 +47,67 @@ export function pickupFromStore(
   amount: number,
 ): void {
   world.remove(settler, PickupClaim);
+  liftOffStore(world, ctx, settler, from, goodType, amount);
+}
+
+/**
+ * Resolve one bend of a completed `pickup`: {@link pickupFromStore} of at most {@link PICKUP_BEND_UNITS},
+ * a sourceless pickup whole. Returns the units still to lift when `bendAgain` lets another bend follow and
+ * the source can give it, else 0; the pickup claim shrinks by the bend's units while another follows.
+ */
+export function pickupBend(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  from: Entity | null,
+  goodType: number,
+  amount: number,
+  bendAgain: boolean,
+): number {
+  if (from === null) {
+    pickupFromStore(world, ctx, settler, from, goodType, amount);
+    return 0;
+  }
+  const have = accessibleStockAmounts(world, from)?.get(goodType) ?? 0;
+  const moved = liftOffStore(world, ctx, settler, from, goodType, Math.min(amount, PICKUP_BEND_UNITS));
+  const left = amount - moved;
+  // A source left with units is still standing, so its storage minimum can be asked.
+  const again =
+    bendAgain &&
+    moved > 0 &&
+    left > 0 &&
+    have > moved &&
+    cappedByStorageMinimum(world, ctx, from, goodType, PICKUP_BEND_UNITS) > 0;
+  const claim = world.tryGet(settler, PickupClaim);
+  if (!again) world.remove(settler, PickupClaim);
+  else if (claim !== undefined) world.mut(settler, PickupClaim).amount = Math.max(0, claim.amount - moved);
+  return again ? left : 0;
+}
+
+/** The move of {@link pickupFromStore} without its claim; returns the units moved. */
+function liftOffStore(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  from: Entity | null,
+  goodType: number,
+  amount: number,
+): number {
   const carried = carriedGoodForm(world, ctx, settler, goodType);
   if (from === null) {
     addCarry(world, settler, carried, amount);
-    return;
+    return amount;
   }
   const stock = accessibleStockAmounts(world, from);
-  if (stock === undefined) return;
+  if (stock === undefined) return 0;
   const have = stock.get(goodType) ?? 0;
   const moved = cappedByStorageMinimum(world, ctx, from, goodType, Math.min(amount, have));
-  if (moved <= 0) return;
+  if (moved <= 0) return 0;
   setAccessibleStockAmount(world, from, goodType, have - moved);
   recordGoodsShared(world, ownerOf(world, from), ownerOf(world, settler), goodType, moved);
   addCarry(world, settler, carried, moved);
   reapEmptyLoosePile(world, from);
+  return moved;
 }
 
 /**

@@ -1,6 +1,7 @@
 import {
   type CurrentAtomic,
   clearNeedOrder,
+  DeferredOrder,
   ErectSignpostOrder,
   FROST_AFTER_THAW,
   Frost,
@@ -49,7 +50,7 @@ import {
   harvestStrokesPerUnit,
   loadVehicleHold,
   PICKUP_STROKES_PER_UNIT,
-  pickupFromStore,
+  pickupBend,
   pileupIntoStore,
   strokesLanded,
   unequipWornGood,
@@ -61,7 +62,8 @@ type CompletedAtomic = Pick<
   'atomicId' | 'duration' | 'effect'
 >;
 
-/** Apply a completed atomic's effect. Returns the units a `harvest` swing extracted, undefined otherwise. */
+/** Apply a completed atomic's effect. Returns the units a `harvest` swing extracted or a `pickup` has still
+ *  to lift, undefined otherwise. */
 export function applyEffect(
   world: World,
   ctx: SystemContext,
@@ -100,9 +102,17 @@ export function applyEffect(
     // The clip plays for its own sake: nothing lands, nothing wears (`stroke-cadence.ts`).
     case 'harvestFollowThrough':
       return;
+    // A parked order takes the settler at the bend's end, so only an unparked one bends again.
     case 'pickup':
-      pickupFromStore(world, ctx, settler, effect.from, effect.goodType, effect.amount);
-      return;
+      return pickupBend(
+        world,
+        ctx,
+        settler,
+        effect.from,
+        effect.goodType,
+        effect.amount,
+        !world.has(settler, DeferredOrder),
+      );
     case 'pileup':
       if (pileupIntoStore(world, ctx, settler, effect.store) > 0) grantCarryExperience(world, ctx, settler);
       return;

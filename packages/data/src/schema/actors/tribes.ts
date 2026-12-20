@@ -98,9 +98,9 @@ export type SoldierTraits = z.infer<typeof SoldierTraits>;
 /** What a playable nation does differently from the others. Our rule. Records are keyed by the job type
  *  in string form. */
 export const NationTraits = z.strictObject({
-  /** `carryUnits <jobType> <units>`: the most units of one good a settler of the job lifts at once. */
+  /** `carryUnits <jobType> <units>`: the most units of one good a settler of the job carries at once. */
   carryUnits: z.record(z.string(), z.number().int().positive()).default({}),
-  /** `buildCarryUnits <units>`: the most units of one good any of its settlers lifts for the material of a
+  /** `buildCarryUnits <units>`: the most units of one good any of its settlers carries for the material of a
    *  building or a vehicle going up. */
   buildCarryUnits: z.number().int().positive().optional(),
 });

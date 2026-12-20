@@ -118,7 +118,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Builders and workers assigned to the site carry the material to it, {{haul.carry}} piece at a time. An Egyptian takes up to {{build.egyptCarry}} pieces of one good at once when the site needs that many, a craftsman building a vehicle too.',
+          p: 'Builders and workers assigned to the site carry the material to it, {{haul.carry}} piece at a time. An Egyptian carries up to {{build.egyptCarry}} pieces of one good at once when the site needs that many, a craftsman building a vehicle too; he picks them up one by one.',
         },
         {
           h: 'What a Builder does first',
@@ -572,7 +572,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Egyptian Carrier',
         },
         {
-          p: 'An Egyptian [[job:carrier|Carrier]] carries {{haul.egyptCarry}} pieces of one good at once, never two different goods. He takes them from one pile, or picks the second up from a pile at most {{haul.pairReach}} hexes away, and only when the destination has room for it. He moves as many at once onto and off a cart, and carries as many as a helper on a cart or ship. With full hands he walks as fast as with one piece. Egyptian craftsmen carry {{haul.carry}} piece at a time in their own work.',
+          p: 'An Egyptian [[job:carrier|Carrier]] carries {{haul.egyptCarry}} pieces of one good at once, never two different goods. He picks them up one by one, from one pile, or the second from a pile at most {{haul.pairReach}} hexes away, and only when the destination has room for it. He puts both down at once. He moves as many at once onto and off a cart, and carries as many as a helper on a cart or ship. With full hands he walks as fast as with one piece. Egyptian craftsmen carry {{haul.carry}} piece at a time in their own work.',
         },
       ],
       see: [

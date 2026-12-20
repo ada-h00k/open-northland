@@ -121,7 +121,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'I costruttori e i lavoratori assegnati al cantiere ci portano il materiale, {{haul.carry}} pezzo alla volta. Un egizio ne prende fino a {{build.egyptCarry}} pezzi dello stesso bene insieme, se al cantiere servono, anche un artigiano che costruisce un veicolo.',
+          p: 'I costruttori e i lavoratori assegnati al cantiere ci portano il materiale, {{haul.carry}} pezzo alla volta. Un egizio ne porta fino a {{build.egyptCarry}} pezzi dello stesso bene insieme, se al cantiere servono, anche un artigiano che costruisce un veicolo; li raccoglie uno alla volta.',
         },
         {
           h: 'Cosa fa prima un costruttore',
@@ -582,7 +582,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Trasportatore egizio',
         },
         {
-          p: 'Un [[job:carrier|trasportatore]] egizio porta {{haul.egyptCarry}} pezzi dello stesso bene alla volta, mai due beni diversi. Li prende da un mucchio, oppure prende il secondo da un mucchio a non più di {{haul.pairReach}} esagoni, e solo se la destinazione ha posto. Ne carica e scarica altrettanti alla volta su un carretto, e ne porta altrettanti come aiutante su un carretto o una nave. A mani piene cammina veloce come con un pezzo solo. Gli artigiani egizi nel loro lavoro portano {{haul.carry}} pezzo alla volta.',
+          p: 'Un [[job:carrier|trasportatore]] egizio porta {{haul.egyptCarry}} pezzi dello stesso bene alla volta, mai due beni diversi. Li raccoglie uno alla volta, da un mucchio, oppure il secondo da un mucchio a non più di {{haul.pairReach}} esagoni, e solo se la destinazione ha posto. Li posa entrambi insieme. Ne carica e scarica altrettanti alla volta su un carretto, e ne porta altrettanti come aiutante su un carretto o una nave. A mani piene cammina veloce come con un pezzo solo. Gli artigiani egizi nel loro lavoro portano {{haul.carry}} pezzo alla volta.',
         },
       ],
       see: [

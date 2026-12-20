@@ -24,6 +24,7 @@ export type AtomicEffect =
   | {
       readonly kind: 'pickup';
       readonly goodType: number;
+      /** The units still to lift: a store or a pile gives one a bend, the clip playing again for the rest. */
       readonly amount: number;
       /** The store the goods come out of, or null for a sourceless pickup (the goods appear on the
        *  settler's back). Goods are conserved: a pickup `from` a store removes exactly what it adds to

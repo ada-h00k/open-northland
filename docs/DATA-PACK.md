@@ -194,8 +194,8 @@ original has none of them; without a key the nation plays the standard rule.
 
 | Key | Holds |
 | --- | --- |
-| `carryUnits <job> <units>` | the most units of one good a settler of the job lifts at once by hand, from one heap or topped up from a loose heap close by; one line per job |
-| `buildCarryUnits <units>` | the most units of one good any settler of the tribe lifts at once for a building or a vehicle going up |
+| `carryUnits <job> <units>` | the most units of one good a settler of the job carries at once by hand, picked up one a bend from one heap or topped up from a loose heap close by, set down together; one line per job |
+| `buildCarryUnits <units>` | the most units of one good any settler of the tribe carries at once, picked up the same way, for a building or a vehicle going up |
 
 A repeated job or key, or a line without a positive whole number of units, fails the content build.
 The pack gives the Egyptians (7) `carryUnits 24 2` for the carrier and `buildCarryUnits 2`.

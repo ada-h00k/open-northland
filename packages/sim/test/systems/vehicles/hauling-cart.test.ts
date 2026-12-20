@@ -254,14 +254,22 @@ describe('hauling with the cart', () => {
     expect(s.world.has(porter, Carrying)).toBe(false);
   });
 
-  it("lifts a nation's pair of one good a trip by hand", () => {
+  it("lifts a nation's pair of one good by hand, a unit a bend", () => {
     const s = sim(5, false, pairCarryContent(testContent(), VIKING));
     const hq = placeHouse(s, HQ_AT);
     const porter = spawnCarrier(s);
     s.world.add(porter, JobAssignment, { workplace: hq });
     dropPile(s, WOOD, PILE_AT, PILE_UNITS);
     expect(runUntil(s, TRIP_TICKS, () => s.world.has(porter, Carrying))).toBeGreaterThan(0);
-    expect(s.world.get(porter, Carrying)).toEqual({ goodType: WOOD, amount: PAIR_UNITS });
+    // The clip plays again for the second unit, still claimed on the heap.
+    const rest = PAIR_UNITS - 1;
+    expect(s.world.get(porter, Carrying)).toEqual({ goodType: WOOD, amount: 1 });
+    expect(s.world.get(porter, CurrentAtomic).effect).toMatchObject({ kind: 'pickup', amount: rest });
+    expect(s.world.get(porter, PickupClaim).amount).toBe(rest);
+    expect(
+      runUntil(s, TRIP_TICKS, () => s.world.get(porter, Carrying).amount === PAIR_UNITS),
+    ).toBeGreaterThan(0);
+    expect(s.world.has(porter, PickupClaim)).toBe(false);
   });
 
   it('brings a workshop input up to its slot in one trip and lifts no more than the shortfall', () => {
