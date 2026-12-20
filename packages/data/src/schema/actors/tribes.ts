@@ -95,14 +95,47 @@ export const SoldierTraits = z.strictObject({
 });
 export type SoldierTraits = z.infer<typeof SoldierTraits>;
 
-/** What a playable nation does differently from the others. Our rule. Records are keyed by the job type
- *  in string form. */
+/** One `workPacePct <jobType> <pct> [<goodType> ...]` line: the pace of that job's work in percent, on the
+ *  listed goods only, or on every work of the job when it lists none. Our rule. */
+export const WorkPace = z.strictObject({
+  jobType: TypeId,
+  pct: z.number().int().positive(),
+  goodTypes: z.array(TypeId).default([]),
+});
+export type WorkPace = z.infer<typeof WorkPace>;
+
+/** What a playable nation does differently from the others. Our rule. Records are keyed by the job,
+ *  good or house type in string form. */
 export const NationTraits = z.strictObject({
   /** `carryUnits <jobType> <units>`: the most units of one good a settler of the job carries at once. */
   carryUnits: z.record(z.string(), z.number().int().positive()).default({}),
   /** `buildCarryUnits <units>`: the most units of one good any of its settlers carries for the material of a
    *  building or a vehicle going up. */
   buildCarryUnits: z.number().int().positive().optional(),
+  /** `productionBonusTenths <goodType> <tenths>`: extra output tenths per completed workshop cycle of the
+   *  good, never scaled by experience or tool. */
+  productionBonusTenths: z.record(z.string(), z.number().int().positive()).default({}),
+  /** `workPacePct` lines in file order. */
+  workPacePct: z.array(WorkPace).default([]),
+  /** `carryFreeGoods <jobType> <goodType> ...`: goods a settler of the job carries without the carrying
+   *  step tick, keyed by job. */
+  carryFreeGoods: z.record(z.string(), z.array(TypeId)).default({}),
+  /** `experienceCurvePct <jobType> <pct>`: the share of stored work XP the job's efficiency curve reads. */
+  experienceCurvePct: z.record(z.string(), z.number().int().positive()).default({}),
+  /** `fightExperiencePct`: personal fight XP gain in percent. */
+  fightExperiencePct: z.number().int().positive().optional(),
+  /** `huntCadaverPct`: the cadaver size of an animal its hunter kills, in percent, rounded down. */
+  huntCadaverPct: z.number().int().positive().optional(),
+  /** `childFoodExtra`: food units a child costs on top of the match rule. */
+  childFoodExtra: z.number().int().nonnegative().optional(),
+  /** `soldierDrillLimit`: personal fight points below which a soldier may still coin-drill. */
+  soldierDrillLimit: z.number().int().positive().optional(),
+  /** `jobSightNodes <jobType> <nodes>`: vision radius in half-cell nodes of a grown settler of the job. */
+  jobSightNodes: z.record(z.string(), z.number().int().positive()).default({}),
+  /** `soldierWalkDrainPct`: hunger and fatigue a walking soldier loses, in percent of the usual. */
+  soldierWalkDrainPct: z.number().int().nonnegative().optional(),
+  /** `houseAnyGround <houseType>`: house types it may place on any buildable ground, not only grass. */
+  houseAnyGround: z.array(TypeId).default([]),
 });
 export type NationTraits = z.infer<typeof NationTraits>;
 

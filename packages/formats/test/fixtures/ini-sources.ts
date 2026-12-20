@@ -95,6 +95,28 @@ trainforgood 24 6 54
 needforjob notanint 8 3
 `;
 
+// Our nation trait lines on a `[tribetype]`: every key once, the repeatable ones repeated (a job-wide and a
+// goods-only `workPacePct`, a `carryFreeGoods` job named twice). The second record carries none.
+export const NATION_TRIBETYPES_INI = `[tribetype]
+type 7
+productionBonusTenths 28 5
+productionBonusTenths 43 5
+workPacePct 7 125
+workPacePct 8 125 3 6 7
+carryFreeGoods 8 3 6
+carryFreeGoods 8 7 6
+experienceCurvePct 11 200
+fightExperiencePct 50
+huntCadaverPct 150
+childFoodExtra 1
+soldierDrillLimit 100
+jobSightNodes 27 36
+soldierWalkDrainPct 50
+houseAnyGround 10
+[tribetype]
+type 4
+`;
+
 // Mirrors DataCnmd/atomicanimations12/atomicanimations.ini: `[atomicanimation]` records with a
 // quoted `name`, scalar `length`/`interruptable`/`startdirection`, and timed `event`/`eventx` lines
 // (3-field = no value, 4-field = signed value). The first record exercises every field; the others

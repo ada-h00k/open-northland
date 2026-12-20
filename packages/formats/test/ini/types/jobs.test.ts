@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { extractJobExperience, extractJobs, extractTribes, parseIniSections } from '../../../src/ini.js';
-import { JOBTYPES_INI, JOBXP_INI, TRIBETYPES_INI } from '../../fixtures/ini-sources.js';
+import {
+  JOBTYPES_INI,
+  JOBXP_INI,
+  NATION_TRIBETYPES_INI,
+  TRIBETYPES_INI,
+} from '../../fixtures/ini-sources.js';
 
 describe('extractJobs', () => {
   it('collects repeated allow/forbid atomic lines into ordered arrays, and baseatomics as one base job', () => {
@@ -213,10 +218,8 @@ describe('extractTribes', () => {
       parseIniSections('[tribetype]\ntype 1\n[tribetype]\ntype 7\ncarryUnits 24 2\nbuildCarryUnits 2\n'),
       { file: 'synthetic.ini' },
     );
-    expect(tribes.map(({ nation }) => nation)).toEqual([
-      undefined,
-      { carryUnits: { '24': 2 }, buildCarryUnits: 2 },
-    ]);
+    expect(tribes[0]?.nation).toBeUndefined();
+    expect(tribes[1]?.nation).toMatchObject({ carryUnits: { '24': 2 }, buildCarryUnits: 2 });
     const read = (lines: string) => () =>
       extractTribes(parseIniSections(`[tribetype]\ntype 7\n${lines}`), { file: 'f.ini' });
     expect(read('carryUnits 24\n')).toThrow(/lacks its whole numbers/);
@@ -273,6 +276,45 @@ describe('extractTribes', () => {
       { requirement: 'train', target: 'job', targetId: 50, amount: 8, experienceTypes: [71] },
       { requirement: 'train', target: 'good', targetId: 24, amount: 6, experienceTypes: [54] },
     ]);
+  });
+
+  it("reads a tribe's nation traits, absent on a tribe naming none", () => {
+    const tribes = extractTribes(parseIniSections(NATION_TRIBETYPES_INI), { file: 'synthetic.ini' });
+    expect(tribes.map((t) => t.nation)).toEqual([
+      {
+        carryUnits: {},
+        productionBonusTenths: { '28': 5, '43': 5 },
+        workPacePct: [
+          { jobType: 7, pct: 125, goodTypes: [] },
+          { jobType: 8, pct: 125, goodTypes: [3, 6, 7] },
+        ],
+        carryFreeGoods: { '8': [3, 6, 7] },
+        experienceCurvePct: { '11': 200 },
+        fightExperiencePct: 50,
+        huntCadaverPct: 150,
+        childFoodExtra: 1,
+        soldierDrillLimit: 100,
+        jobSightNodes: { '27': 36 },
+        soldierWalkDrainPct: 50,
+        houseAnyGround: [10],
+      },
+      undefined,
+    ]);
+  });
+
+  it('throws on a nation trait line without its whole numbers or a key given twice', () => {
+    const read = (body: string) => () =>
+      extractTribes(parseIniSections(`[tribetype]\ntype 2\n${body}`), { file: 'f.ini' });
+    expect(read('productionBonusTenths 43\n')).toThrow(/`productionBonusTenths 43` lacks its whole numbers/);
+    expect(read('jobSightNodes 27 36 1\n')).toThrow(/lacks its whole numbers/);
+    expect(read('workPacePct 22\n')).toThrow(/lacks its whole numbers/);
+    expect(read('carryFreeGoods 8\n')).toThrow(/lacks its whole numbers/);
+    expect(read('houseAnyGround well\n')).toThrow(/lacks its whole numbers/);
+    expect(read('fightExperiencePct 200\nfightExperiencePct 50\n')).toThrow(/`fightExperiencePct` repeated/);
+    expect(read('huntCadaverPct lots\n')).toThrow(/is no whole number/);
+    expect(read('experienceCurvePct 11 200\nexperienceCurvePct 11 150\n')).toThrow(/repeated/);
+    expect(read('workPacePct 8 125 5\nworkPacePct 8 150 5\n')).toThrow(/`workPacePct 8` repeated/);
+    expect(read('workPacePct 8 125\nworkPacePct 8 150\n')).toThrow(/`workPacePct 8` repeated/);
   });
 });
 

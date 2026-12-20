@@ -11,6 +11,7 @@ import {
   NationTraits,
   SoldierTraits,
   TribeRecord,
+  type WorkPace,
 } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
 import { makeSource, requireTypeId, type SourceRef, slug } from '../ir-fields.js';
@@ -205,39 +206,106 @@ function extractSoldierTraits(sec: RuleSection, src: SourceRef): SoldierTraits |
   });
 }
 
+/** Every `<key>` line of a record through `read`, which gets the line's whole numbers and returns
+ *  undefined for a line of the wrong shape; such a line, or a value that is no whole number, throws. */
+function nationLines<T>(
+  sec: RuleSection,
+  key: string,
+  src: SourceRef,
+  read: (values: number[]) => T | undefined,
+): T[] {
+  return findProps(sec, key).map((p) => {
+    const row = p.values.every((v) => /^\d+$/.test(v))
+      ? read(p.values.map((v) => Number.parseInt(v, 10)))
+      : undefined;
+    if (row === undefined)
+      throw new Error(`ini: \`${key} ${p.values.join(' ')}\` lacks its whole numbers in ${src.file}`);
+    return row;
+  });
+}
+
 /** A record's `<key> <n>` that may appear once; a repeated line throws. */
 function singleInt(sec: RuleSection, key: string, src: SourceRef): number | undefined {
   if (findProps(sec, key).length > 1) throw new Error(`ini: \`${key}\` repeated in ${src.file}`);
   return strictInt(sec, key, src);
 }
 
-/** A record's `<key> <id> <value>` lines keyed by id; a line without its two whole numbers, or an id
- *  named twice, throws. */
+/** A record's `<key> <id> <value>` lines keyed by id; an id named twice throws. */
 function nationTable(sec: RuleSection, key: string, src: SourceRef): Record<string, number> {
   const table: Record<string, number> = {};
-  for (const p of findProps(sec, key)) {
-    const [id, value, ...extra] = p.values;
-    if (
-      id === undefined ||
-      value === undefined ||
-      extra.length > 0 ||
-      !/^\d+$/.test(id) ||
-      !/^\d+$/.test(value)
-    )
-      throw new Error(`ini: \`${key} ${p.values.join(' ')}\` lacks its whole numbers in ${src.file}`);
-    const job = String(Number.parseInt(id, 10));
-    if (job in table) throw new Error(`ini: \`${key} ${job}\` repeated in ${src.file}`);
-    table[job] = Number.parseInt(value, 10);
+  const pairs = nationLines(sec, key, src, ([id, value, ...extra]) =>
+    id === undefined || value === undefined || extra.length > 0 ? undefined : { id: String(id), value },
+  );
+  for (const { id, value } of pairs) {
+    if (id in table) throw new Error(`ini: \`${key} ${id}\` repeated in ${src.file}`);
+    table[id] = value;
   }
   return table;
 }
 
+/** Marks a `workPacePct` line that names no good, so it holds for every work of its job. */
+const EVERY_GOOD = 'every';
+
+/** `workPacePct <jobType> <pct> [<goodType> ...]` lines; a job given twice for every good, or twice for one
+ *  good, throws. */
+function extractWorkPace(sec: RuleSection, src: SourceRef): WorkPace[] {
+  const paces = nationLines(sec, 'workPacePct', src, ([jobType, pct, ...goodTypes]) =>
+    jobType === undefined || pct === undefined ? undefined : { jobType, pct, goodTypes },
+  );
+  const seen = new Set<string>();
+  for (const { jobType, goodTypes } of paces) {
+    for (const scope of goodTypes.length === 0 ? [EVERY_GOOD] : goodTypes.map(String)) {
+      const slot = `${jobType}:${scope}`;
+      if (seen.has(slot)) throw new Error(`ini: \`workPacePct ${jobType}\` repeated in ${src.file}`);
+      seen.add(slot);
+    }
+  }
+  return paces;
+}
+
+/** `carryFreeGoods <jobType> <goodType> ...` lines keyed by job, a repeated job adding its goods. */
+function extractCarryFreeGoods(sec: RuleSection, src: SourceRef): Record<string, number[]> {
+  const table: Record<string, number[]> = {};
+  const lines = nationLines(sec, 'carryFreeGoods', src, ([jobType, ...goodTypes]) =>
+    jobType === undefined || goodTypes.length === 0 ? undefined : { job: String(jobType), goodTypes },
+  );
+  for (const { job, goodTypes } of lines) {
+    const goods = table[job] ?? [];
+    for (const good of goodTypes) if (!goods.includes(good)) goods.push(good);
+    table[job] = goods;
+  }
+  return table;
+}
+
+/** `houseAnyGround <houseType>` lines, each house once. */
+function extractHouseAnyGround(sec: RuleSection, src: SourceRef): number[] {
+  const houses = nationLines(sec, 'houseAnyGround', src, ([house, ...extra]) =>
+    extra.length > 0 ? undefined : house,
+  );
+  return [...new Set(houses)];
+}
+
 /** A record's nation traits; undefined for a record without one. */
 function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | undefined {
-  const carryUnits = nationTable(sec, 'carryUnits', src);
-  const buildCarryUnits = singleInt(sec, 'buildCarryUnits', src);
-  if (Object.keys(carryUnits).length === 0 && buildCarryUnits === undefined) return undefined;
-  return NationTraits.parse({ carryUnits, buildCarryUnits });
+  const traits = {
+    carryUnits: nationTable(sec, 'carryUnits', src),
+    buildCarryUnits: singleInt(sec, 'buildCarryUnits', src),
+    productionBonusTenths: nationTable(sec, 'productionBonusTenths', src),
+    workPacePct: extractWorkPace(sec, src),
+    carryFreeGoods: extractCarryFreeGoods(sec, src),
+    experienceCurvePct: nationTable(sec, 'experienceCurvePct', src),
+    fightExperiencePct: singleInt(sec, 'fightExperiencePct', src),
+    huntCadaverPct: singleInt(sec, 'huntCadaverPct', src),
+    childFoodExtra: singleInt(sec, 'childFoodExtra', src),
+    soldierDrillLimit: singleInt(sec, 'soldierDrillLimit', src),
+    jobSightNodes: nationTable(sec, 'jobSightNodes', src),
+    soldierWalkDrainPct: singleInt(sec, 'soldierWalkDrainPct', src),
+    houseAnyGround: extractHouseAnyGround(sec, src),
+  };
+  const carriesAny = Object.values(traits).some(
+    (value) => value !== undefined && (typeof value === 'number' || Object.keys(value).length > 0),
+  );
+  return carriesAny ? NationTraits.parse(traits) : undefined;
 }
 
 /** The readable mod `tribetypes.ini` covers the playable tribes and the animal tribes alike. */
