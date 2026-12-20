@@ -32,6 +32,7 @@ import {
   isScoutJob,
   isShipVehicle,
   isSiegeVehicle,
+  jobSightNodesOf,
   trySettlerIdentity,
 } from '../readviews/index.js';
 import { moverNode } from '../spatial/mover-node.js';
@@ -69,9 +70,12 @@ export const CART_VISION_NODES = 20;
 export const SIEGE_VISION_NODES = 20;
 export const SHIP_VISION_NODES = 25;
 
-/** The vision radius in nodes of a grown settler of `jobType`; a jobless settler or a beast takes the
- *  civilian radius. A baby or a child takes {@link CHILD_VISION_NODES} whatever its job. */
-export function visionRadiusForJob(content: ContentSet, jobType: number | null): number {
+/** The vision radius in nodes of a grown settler of `tribe` and `jobType`; a jobless settler or a beast
+ *  takes the civilian radius. A baby or a child takes {@link CHILD_VISION_NODES} whatever its job. Our
+ *  rule: a job the tribe's nation names in `jobSightNodes` sees that far instead. */
+export function visionRadiusForJob(content: ContentSet, tribe: number, jobType: number | null): number {
+  const nationSight = jobType === null ? undefined : jobSightNodesOf(content, tribe, jobType);
+  if (nationSight !== undefined) return nationSight;
   if (isScoutJob(content, jobType)) return SCOUT_VISION_NODES;
   if (isHeroJob(content, jobType)) return HERO_VISION_NODES;
   if (isFighterJob(content, jobType)) return SOLDIER_VISION_NODES;
@@ -401,7 +405,8 @@ function meetOwnerOf(world: World, contacts: ContactPass, e: Entity): void {
  *  walk. */
 interface EyeRadii {
   readonly content: ContentSet;
-  readonly jobs: Map<number | null, number>;
+  /** Per tribe, the radius of each job. */
+  readonly jobs: Map<number, Map<number | null, number>>;
   readonly buildings: Map<number, number>;
   readonly vehicles: Map<number, number>;
 }
@@ -424,11 +429,16 @@ function visionRadiusOf(world: World, radii: EyeRadii, e: Entity): number | null
   const settler = trySettlerIdentity(world, content, e);
   if (settler !== undefined) {
     if (world.has(e, Age)) return CHILD_VISION_NODES;
-    const jobType = settler.jobType;
-    let base = radii.jobs.get(jobType);
+    const { tribe, jobType } = settler;
+    let ofTribe = radii.jobs.get(tribe);
+    if (ofTribe === undefined) {
+      ofTribe = new Map();
+      radii.jobs.set(tribe, ofTribe);
+    }
+    let base = ofTribe.get(jobType);
     if (base === undefined) {
-      base = visionRadiusForJob(content, jobType);
-      radii.jobs.set(jobType, base);
+      base = visionRadiusForJob(content, tribe, jobType);
+      ofTribe.set(jobType, base);
     }
     return base;
   }

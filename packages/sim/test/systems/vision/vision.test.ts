@@ -1,3 +1,4 @@
+import { parseContentSet } from '@open-northland/data';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   Age,
@@ -118,6 +119,51 @@ function rawState(sim: Simulation, player: number, x: number, y: number): number
   if (fog === undefined) throw new Error('mapless sim');
   return fog.stateAt(player, x, y);
 }
+
+describe('vision radii - the per-job classification', () => {
+  it("gives a job the nation names in jobSightNodes the nation's radius", () => {
+    const FRANK = 2;
+    const NATION_SCOUT_NODES = 36;
+    const base = testContent();
+    const content = parseContentSet({
+      ...base,
+      tribes: base.tribes.map((tribe) =>
+        tribe.typeId === VIKING
+          ? { ...tribe, nation: { jobSightNodes: { [SCOUT_JOB]: NATION_SCOUT_NODES } } }
+          : tribe,
+      ),
+    });
+    expect(visionRadiusForJob(content, VIKING, SCOUT_JOB)).toBe(NATION_SCOUT_NODES);
+    expect(visionRadiusForJob(content, VIKING, SOLDIER_JOB)).toBe(SOLDIER_VISION_NODES);
+    expect(visionRadiusForJob(content, FRANK, SCOUT_JOB)).toBe(SCOUT_VISION_NODES);
+  });
+});
+
+describe('vision radii - buildings and vehicles', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** A standing (or rising) owned building of `buildingType` on cell (x, 2). */
+  function house(sim: Simulation, x: number, buildingType: number): Entity {
+    const e = sim.world.create();
+    sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(2) });
+    sim.world.add(e, Owner, { player: P0 });
+    sim.world.add(e, Building, { ...standingHouse(sim.content, buildingType, VIKING), built: ONE, level: 0 });
+    return e;
+  }
+
+  function vehicle(sim: Simulation, x: number, vehicleType: number): Entity {
+    const e = createVehicle(sim.world, ctxOf(sim), { vehicleType, x: 2 * x, y: 4, tribe: VIKING, owner: P0 });
+    if (e === null) throw new Error(`vehicle type ${vehicleType} not in the fixture`);
+    return e;
+  }
+
+  /** Each eye's radius in the first rebuild, keyed by entity; an entity that is no eye is absent. */
+  function radiiOfFirstRebuild(sim: Simulation): Map<Entity, number> {
+    const stamps = vi.spyOn(FogState.prototype, 'stampEye');
+    sim.run(1);
+    return new Map(stamps.mock.calls.map(([eye, , , , radius]) => [eye, radius]));
+  }
+});
 
 describe('exploreAround - one look at a point, with no eye behind it', () => {
   const AT = { x: fx.fromInt(12), y: fx.fromInt(4) };
