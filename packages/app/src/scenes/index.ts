@@ -41,6 +41,7 @@ import { towerGarrisonScene } from './army/tower-garrison.js';
 import { amuletsScene } from './combat/amulets.js';
 import { armedIdleScene } from './combat/armed-idle.js';
 import { armorScene } from './combat/armor.js';
+import { barkSkinScene } from './combat/bark-skin.js';
 import { berserkerBrewScene } from './combat/berserker-brew.js';
 import { bowFlightScene } from './combat/bow-flight.js';
 import { byzantineSpearsScene } from './combat/byzantine-spears.js';
@@ -223,6 +224,7 @@ export const SCENES: readonly SceneDefinition[] = [
   creatureBloodScene,
   frostScene,
   berserkerBrewScene,
+  barkSkinScene,
   personalNamesScene,
   battleWearyScene,
   tiredFightersScene,

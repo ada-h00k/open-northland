@@ -1087,6 +1087,7 @@ export const chsGame = {
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行军 +{walk}%，所受伤害 -{taken}%',
       rageSpent: '之后力竭 {seconds} 秒',
       rageMelee: '仅限近战者',
+      arrowWard: '被箭射伤后：{seconds} 秒内有 {chance}% 几率弹开每支箭',
       uses: '{count} 口',
       lasting: '永不损耗',
       portions: '{count} 份',
@@ -1607,6 +1608,10 @@ export const chsGame = {
         giveBerserkerBrew: {
           label: '狂战士药剂',
           tip: '每个没有的士兵都会去仓库领一瓶。远程作战的士兵不领。',
+        },
+        giveBarkSkin: {
+          label: '树皮药水',
+          tip: '每个没有树皮药水的男人都会去仓库领一瓶。',
         },
         giveStrengthAmulet: {
           label: '力量护符',

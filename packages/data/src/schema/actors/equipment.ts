@@ -78,6 +78,18 @@ export const EquipRage = z.strictObject({
 export type EquipRage = z.infer<typeof EquipRage>;
 
 /**
+ * A draught its bearer drinks by itself as an arrow wounds him: for `seconds` every arrow that reaches
+ * him, from any side, glances off with `chancePct`, playing logic sound type `soundType`. The arrow that
+ * starts it lands. Our rule.
+ */
+export const EquipArrowWard = z.strictObject({
+  seconds: z.number().int().positive(),
+  chancePct: z.number().int().min(1).max(100),
+  soundType: z.number().int(),
+});
+export type EquipArrowWard = z.infer<typeof EquipArrowWard>;
+
+/**
  * A good's equipment classification. The manual pins the wear split ("Partly used items (potions,
  * shoes, ...) you drop are lost", while weapons, armour and amulets "can be used again") and potion
  * `uses` ("Small potions can be used twice, large ones can be used five times"); the boots' rating is
@@ -143,6 +155,8 @@ export const EquipClass = z
     holdsBodyNeeds: z.boolean().optional(),
     /** The rage one sip sends a hand-to-hand fighter into (the berserker's brew). */
     rage: EquipRage.optional(),
+    /** The ward against arrows one sip lays on its bearer (the bark skin potion). */
+    arrowWard: EquipArrowWard.optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -160,10 +174,13 @@ export const EquipClass = z
         e.holdsBodyNeeds === undefined &&
         e.needDrainRelief === undefined &&
         e.stopsToDrink === undefined &&
-        e.rage === undefined),
+        e.rage === undefined &&
+        e.arrowWard === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
-  .refine((e) => e.rage === undefined || e.wears, { message: 'a rage draught must wear down' })
+  .refine((e) => (e.rage === undefined && e.arrowWard === undefined) || e.wears, {
+    message: 'a rage or ward draught must wear down',
+  })
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a
   // healing one forever.
   .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {

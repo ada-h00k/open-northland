@@ -22,6 +22,7 @@ import type { AtomicEffect } from '../../../../../../core/atomic-effect.js';
 import { eventAt } from '../../../../../../core/events.js';
 import type { Fixed } from '../../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
+import { raiseArrowWard, rolledWardBlock } from '../../../../../conflict/arrow-ward.js';
 import { deckShipOf } from '../../../../../conflict/deck-archers.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
 import { isInvulnerableHuman } from '../../../../../conflict/invulnerable.js';
@@ -147,7 +148,7 @@ export interface HitDamage {
   readonly frozen?: true;
 }
 
-/** An arrow the victim's weapon blocked: it landed as a blow of no damage. */
+/** An arrow the victim's weapon blocked or its ward turned: it landed as a blow of no damage. */
 export interface BlockedArrow {
   readonly blocked: WeaponArrowBlock;
 }
@@ -158,8 +159,9 @@ const NO_DAMAGE: DealtBlow = { damage: 0, critical: false };
  * Land one combat blow, shared by a melee swing at its ATTACK frame and a ranged projectile on contact so
  * the two cannot drift. {@link landedDamage} turns `blow.damage` into the hitpoints taken, on contact;
  * returns its wound, the {@link BlockedArrow} when the victim's weapon blocked a shot, or null when computed
- * damage is non-positive. Every shot but a vehicle's stone is an arrow, which the victim may block
- * ({@link rolledArrowBlock}): it then lands as a blow that does no damage.
+ * damage is non-positive. Every shot but a vehicle's stone is an arrow, which the victim's weapon may block
+ * ({@link rolledArrowBlock}) or its ward turn ({@link rolledWardBlock}): it then lands as a blow that does
+ * no damage. An arrow that wounds a living victim raises the ward he carries ({@link raiseArrowWard}).
  * Original behavior: only a living human striker's amulets count, so a defence-mode building's shot
  * carries none. Reaching 0 hitpoints is dead; `cleanupSystem` reaps the corpse at the end of the tick. A dead
  * attacker is tolerated, since a dead archer's arrow still lands. A `collateral` blow, a siege burst on a side
@@ -190,7 +192,9 @@ export function resolveCombatHit(
   const experience = source === 'melee' ? world.tryGet(attacker, SettlerProgress)?.experience : undefined;
   const fightUnits = experience === undefined ? 0 : fightUnitsWith(experience, weaponMainType);
   const arrow = source !== 'melee' && blow.vehicleShot !== true;
-  const blocked = arrow ? rolledArrowBlock(world, ctx, target, from) : undefined;
+  const blocked = arrow
+    ? (rolledArrowBlock(world, ctx, target, from) ?? rolledWardBlock(world, ctx, target))
+    : undefined;
   const landed =
     blocked !== undefined
       ? NO_DAMAGE
@@ -261,6 +265,7 @@ export function resolveCombatHit(
   if (dealt > 0) {
     if (source === 'melee') stirRage(world, ctx, attacker);
     if (survives) stirRage(world, ctx, target);
+    if (survives && arrow) raiseArrowWard(world, ctx, target);
     const blowTicks = source === 'melee' ? meleeClipTicks(world, ctx, attacker) : (blow.blowTicks ?? 0);
     const share = blow.blowShare ?? WHOLE_CLIP;
     if (source === 'melee') {

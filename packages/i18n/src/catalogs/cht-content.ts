@@ -160,6 +160,7 @@ export const chtContent = {
     amulet_wanderer: '旅者護符',
     provisions: '乾糧',
     potion_berserker: '狂戰士藥劑',
+    potion_bark_skin: '樹皮藥水',
     prey: '戰利品',
     sheep: '綿羊',
     cattle: '牛',
@@ -233,6 +234,14 @@ export const chtContent = {
     'creature-blood': {
       title: '生物的血',
       summary: '由左至右：人類、狼人、蛇人與一隻 20,000 生命值的龍承受劍擊。',
+    },
+    'bark-skin': {
+      title: '樹皮藥水',
+      summary:
+        '兩名劍士站在弓箭手的箭雨下。帶著藥水的那個在第一次受傷後長出樹皮，箭會從他身上彈開；普通的那個每一箭都挨上。',
+      stages: {
+        volley: '箭雨之下',
+      },
     },
     'berserker-brew': {
       title: '狂戰士藥劑',

@@ -694,6 +694,21 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          h: 'Mikstura Korowej Skóry',
+        },
+        {
+          p: '[[good:potion_bark_skin|Mikstura Korowej Skóry]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{bark.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], z tego samego co leczniczą miksturę.',
+        },
+        {
+          list: [
+            'Łyk wypija sam, w miejscu, każdy kto ją nosi, w chwili gdy zrani go strzała. Ta strzała zadaje jeszcze obrażenia. Bohater może ją nosić.',
+            'Przez {{bark.seconds}} s po łyku każda strzała, która do niego doleci, z dowolnej strony, ma {{bark.chancePct}}% szansy odbić się bez obrażeń. Tarcza krótkiego miecza działa osobno i próbuje pierwsza.',
+            'Odbijają się tylko strzały. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
+            'Gdy kora zejdzie, następna rana od strzały wypija kolejny łyk.',
+            'Postać pod działaniem mikstury wygląda jak z bruzdowanego drewna z zielonym połyskiem.',
+          ],
+        },
+        {
           h: 'Kto nosi',
         },
         {

@@ -70,7 +70,8 @@ export function heroMayCarryClass(equip: EquipClass): boolean {
     equip.damageTakenPct !== undefined ||
     equip.walkStepTicksSaved !== undefined ||
     equip.frostOnHitPct !== undefined ||
-    equip.rage !== undefined
+    equip.rage !== undefined ||
+    equip.arrowWard !== undefined
   );
 }
 

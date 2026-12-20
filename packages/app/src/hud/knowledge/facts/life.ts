@@ -92,6 +92,7 @@ function furnitureCovers(base: KnowledgeBase, source: keyof LodgingWear): FactVa
 const pctFactor = (pct: FactValue): FactValue => (pct === undefined ? undefined : pct / PERCENT);
 
 const rageOf = (base: KnowledgeBase) => equipOf(base, 'potion_berserker')?.rage;
+const barkOf = (base: KnowledgeBase) => equipOf(base, 'potion_bark_skin');
 /** What a pace or damage percent adds to, or takes off, the whole. */
 const gainPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : pct - PERCENT);
 const lossPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : PERCENT - pct);
@@ -249,6 +250,9 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'brew.spentAttackPct': whole((base) => lossPct(rageOf(base)?.spentAttackPacePct)),
   'brew.spentWalkPct': whole((base) => lossPct(rageOf(base)?.spentWalkPacePct)),
   'brew.renewSeconds': whole(systems.RAGE_RENEWAL_SECONDS),
+  'bark.uses': whole((base) => barkOf(base)?.uses),
+  'bark.seconds': whole((base) => barkOf(base)?.arrowWard?.seconds),
+  'bark.chancePct': whole((base) => barkOf(base)?.arrowWard?.chancePct),
 };
 
 export const LIFE_FACTS: Readonly<Record<string, Fact>> = {

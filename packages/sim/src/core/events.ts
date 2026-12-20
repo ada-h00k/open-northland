@@ -379,9 +379,10 @@ export type SimEvent =
     }
   | {
       /**
-       * The weapon `target` fights with blocked an arrow at `at`: no damage, nothing for the shooter, and
-       * no `projectileHit` or `projectileMissed` for it. `soundType` is the block's logic sound type, the
-       * weapon's `soundtype_ArrowBlock`; `shooterPlayer` as on `projectileHit`.
+       * The weapon `target` fights with blocked an arrow at `at`, or the ward on `target` turned it: no
+       * damage, nothing for the shooter, and no `projectileHit` or `projectileMissed` for it. `soundType`
+       * is the block's logic sound type, the weapon's `soundtype_ArrowBlock` or the ward's own;
+       * `shooterPlayer` as on `projectileHit`.
        */
       readonly kind: 'arrowBlocked';
       readonly projectile: Entity;

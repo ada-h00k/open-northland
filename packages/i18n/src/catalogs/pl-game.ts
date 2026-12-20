@@ -1108,6 +1108,7 @@ export const plGame = {
       rage: 'Szał {seconds} s: ciosy +{attack}%, marsz +{walk}%, obrażenia -{taken}%',
       rageSpent: 'potem {seconds} s wyczerpania',
       rageMelee: 'tylko walczący wręcz',
+      arrowWard: 'Po ranie od strzały: {seconds} s z {chance}% szansy na odbicie każdej strzały',
       uses: 'Łyków: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
@@ -1637,6 +1638,10 @@ export const plGame = {
         giveBerserkerBrew: {
           label: 'Wywar Berserkera',
           tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu. Walczący na dystans go nie biorą.',
+        },
+        giveBarkSkin: {
+          label: 'Mikstura korowej skóry',
+          tip: 'Każdy bez mikstury korowej skóry pójdzie po nią do magazynu.',
         },
         giveStrengthAmulet: {
           label: 'Amulet siły',

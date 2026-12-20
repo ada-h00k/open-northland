@@ -1207,6 +1207,7 @@ export const deGame = {
       rage: 'Raserei {seconds} s: Schläge +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
       rageSpent: 'danach {seconds} s erschöpft',
       rageMelee: 'nur für Nahkämpfer',
+      arrowWard: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jeden Pfeil abprallen zu lassen',
       uses: 'Schlucke: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
@@ -1782,6 +1783,10 @@ export const deGame = {
         giveBerserkerBrew: {
           label: 'Berserkertrank',
           tip: 'Jeder Soldat ohne einen holt sich einen aus dem Lager. Fernkämpfer nehmen keinen.',
+        },
+        giveBarkSkin: {
+          label: 'Rindenhauttrank',
+          tip: 'Jeder Mann ohne Rindenhauttrank holt sich einen aus dem Lager.',
         },
         giveStrengthAmulet: {
           label: 'Stärkeamulett',

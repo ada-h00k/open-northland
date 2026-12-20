@@ -694,6 +694,21 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          h: 'Bark Skin Potion',
+        },
+        {
+          p: "[[good:potion_bark_skin|Bark Skin Potion]] takes a bag slot like potions and amulets. Sips: {{bark.uses}}. Druids of every nation brew it in the [[building:work_druid_01|Alchemist's Hut 2]], from what a healing potion takes.",
+        },
+        {
+          list: [
+            'Anyone who carries it drinks a sip by himself, on the spot, the moment an arrow wounds him. That arrow still does its damage. A hero may carry it.',
+            "For {{bark.seconds}} s after the sip every arrow that reaches him, from any side, has a {{bark.chancePct}}% chance to glance off without damage. The short sword's shield works apart from it and is tried first.",
+            'Only arrows glance off. Blows in a hand-to-hand fight and catapult stones land as always.',
+            'When the bark wears off, the next arrow wound drinks the next sip.',
+            'A body under the potion looks like furrowed wood with a green sheen.',
+          ],
+        },
+        {
           h: 'Who wears what',
         },
         {

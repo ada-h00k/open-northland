@@ -407,7 +407,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]].",
+            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]], [[good:potion_bark_skin|Bark Skin Potion]].",
           ],
         },
       ],

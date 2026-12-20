@@ -719,6 +719,21 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          h: 'Pozione pelle di corteccia',
+        },
+        {
+          p: "La [[good:potion_bark_skin|Pozione pelle di corteccia]] occupa un posto nella borsa come pozioni e amuleti. Sorsi: {{bark.uses}}. La preparano i druidi di ogni popolo nella [[building:work_druid_01|Capanna dell'alchimista 2]], con gli stessi ingredienti di una pozione di guarigione.",
+        },
+        {
+          list: [
+            'Chi la porta ne beve un sorso da solo, sul posto, nel momento in cui una freccia lo ferisce. Quella freccia fa ancora il suo danno. Un eroe può portarla.',
+            'Per {{bark.seconds}} s dopo il sorso ogni freccia che lo raggiunge, da qualsiasi lato, ha il {{bark.chancePct}}% di probabilità di rimbalzare senza danno. Lo scudo della spada corta agisce a parte e viene provato per primo.',
+            'Rimbalzano solo le frecce. I colpi nel corpo a corpo e le pietre delle catapulte arrivano come sempre.',
+            'Quando la corteccia svanisce, la prossima ferita da freccia fa bere il sorso successivo.',
+            "Un corpo sotto l'effetto della pozione sembra legno solcato con un riflesso verde.",
+          ],
+        },
+        {
           h: 'Chi porta cosa',
         },
         {

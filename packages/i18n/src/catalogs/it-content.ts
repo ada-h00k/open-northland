@@ -160,6 +160,7 @@ export const itContent = {
     amulet_wanderer: 'Amuleto del viandante',
     provisions: 'Provviste',
     potion_berserker: 'Infuso del berserker',
+    potion_bark_skin: 'Pozione pelle di corteccia',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -238,6 +239,14 @@ export const itContent = {
       title: 'Sangue delle creature',
       summary:
         'Da sinistra a destra: un umano, un lupo mannaro, un serpente mannaro e un dragone da 20.000 PV ricevono colpi di spada.',
+    },
+    'bark-skin': {
+      title: 'Pozione pelle di corteccia',
+      summary:
+        "Due spadaccini stanno sotto le frecce degli arcieri. Quello con la pozione si copre di corteccia dopo la prima ferita e le frecce gli rimbalzano addosso; l'altro incassa ogni freccia.",
+      stages: {
+        volley: 'Sotto tiro',
+      },
     },
     'berserker-brew': {
       title: 'Infuso del berserker',

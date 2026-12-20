@@ -707,6 +707,21 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          h: 'Rindenhauttrank',
+        },
+        {
+          p: 'Der [[good:potion_bark_skin|Rindenhauttrank]] belegt einen Platz im Rucksack wie Tränke und Amulette. Schlucke: {{bark.uses}}. Die Druiden jedes Volkes brauen ihn in der [[building:work_druid_01|Alchemistenhütte 2]], aus denselben Zutaten wie einen Heiltrank.',
+        },
+        {
+          list: [
+            'Wer ihn trägt, trinkt von selbst einen Schluck, an Ort und Stelle, sobald ihn ein Pfeil verwundet. Dieser Pfeil richtet noch Schaden an. Ein Held darf ihn tragen.',
+            'Nach dem Schluck prallt {{bark.seconds}} s lang jeder Pfeil, der ihn erreicht, egal von welcher Seite, mit {{bark.chancePct}}% Chance ohne Schaden ab. Der Schild des Kurzschwerts wirkt getrennt davon und wird zuerst geprüft.',
+            'Nur Pfeile prallen ab. Schläge im Nahkampf und Katapultsteine treffen wie immer.',
+            'Ist die Rinde vergangen, trinkt er bei der nächsten Pfeilwunde den nächsten Schluck.',
+            'Ein Körper unter dem Trank sieht aus wie gefurchtes Holz mit grünem Schimmer.',
+          ],
+        },
+        {
           h: 'Wer sie trägt',
         },
         {

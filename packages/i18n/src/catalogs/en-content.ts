@@ -160,6 +160,7 @@ export const enContent = {
     amulet_wanderer: "Wanderer's Amulet",
     provisions: 'Provisions',
     potion_berserker: "Berserker's Brew",
+    potion_bark_skin: 'Bark Skin Potion',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -237,6 +238,14 @@ export const enContent = {
     'creature-blood': {
       title: 'Creature blood',
       summary: 'Left to right: human, werewolf, weresnake and a 20,000 HP dragon take sword hits.',
+    },
+    'bark-skin': {
+      title: 'Bark Skin Potion',
+      summary:
+        "Two swordsmen stand under bowmen's arrows. The one with the potion turns to bark after his first wound and arrows glance off him; the plain one takes every arrow.",
+      stages: {
+        volley: 'Under fire',
+      },
     },
     'berserker-brew': {
       title: "Berserker's Brew",

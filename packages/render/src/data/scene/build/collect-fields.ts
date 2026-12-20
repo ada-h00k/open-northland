@@ -79,6 +79,7 @@ export function assignSettlerFields(
   }
   const rage = readRagePhase(components);
   if (rage !== null) item.rage = rage;
+  if ('ArrowWard' in components) item.warded = true;
   if (readEngaged(components)) item.engaged = true;
   if ('AnimalRunning' in components) item.running = true;
   // Target facing wins over the walk heading, so a stale path can't leave a mid-swing settler

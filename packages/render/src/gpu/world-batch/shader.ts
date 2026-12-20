@@ -1,6 +1,7 @@
 import { GLOW_PALETTE_INDEX } from '../../data/palettes/glow-colour.js';
 import { BLOOD_COAT_GLSL } from '../blood/coat-shader.js';
 import { BLOOD_SURFACE_GLSL } from '../blood/surface-shader.js';
+import { BARK_COAT_GLSL } from '../frost/bark-shader.js';
 import { FROST_COAT_GLSL } from '../frost/coat-shader.js';
 import { RAGE_COAT_GLSL } from '../frost/rage-shader.js';
 import { PIXEL_ART_MAGNIFY_CORE_GLSL, XBR_NEIGHBOURS } from '../pixel-art/magnify.js';
@@ -228,14 +229,15 @@ function bloodGlsl(prescaled: boolean): string {
       outColor.rgb = mix(outColor.rgb, splashBlood(outColor.rgb / outColor.a, uv, size, vSplashes) * outColor.a, edge);
     }
   }
-  // Frost lies over the blood it froze, and a rage colours the whole of it.
+  // A bark skin lies under the frost, which lies over the blood it froze, and a rage colours the whole of it.
   if (vFrost > 0.0 && outColor.a > 0.0) {
-    float frost = frostOf(vFrost);
-    if (frost > 0.0) {
-      vec2 bodyUV = (vUV - vFrame.xy) / max(vFrame.zw - vFrame.xy, vec2(0.000001));
-      outColor.rgb = coatFrost(outColor.rgb / outColor.a, bodyUV, frost) * outColor.a;
-    }
-    float rage = rageLevel(vFrost);
+    vec2 bodyUV = (vUV - vFrame.xy) / max(vFrame.zw - vFrame.xy, vec2(0.000001));
+    float bark = barkLevel(vFrost);
+    if (bark > 0.0) outColor.rgb = coatBark(outColor.rgb / outColor.a, bodyUV, bark) * outColor.a;
+    float coats = underBark(vFrost);
+    float frost = frostOf(coats);
+    if (frost > 0.0) outColor.rgb = coatFrost(outColor.rgb / outColor.a, bodyUV, frost) * outColor.a;
+    float rage = rageLevel(coats);
     if (rage > 0.0) outColor.rgb = coatRage(outColor.rgb / outColor.a, rage) * outColor.a;
   }`;
 }
@@ -393,7 +395,7 @@ ${LIFT_COLOURS_GLSL}
 // vSplashes carries the uv step per unit offset in x and y.
 const int OUTLINE_TAPS = ${OUTLINE_DIRECTIONS.length};
 const vec2 OUTLINE_DIRECTIONS[OUTLINE_TAPS] = vec2[OUTLINE_TAPS](${OUTLINE_DIRECTIONS.map(([x, y]) => `vec2(${glslFloat(x)}, ${glslFloat(y)})`).join(', ')});${shading.declarations}
-${stained ? `${BLOOD_COAT_GLSL}\n${BLOOD_SURFACE_GLSL}\n${FROST_COAT_GLSL}\n${RAGE_COAT_GLSL}` : ''}
+${stained ? `${BLOOD_COAT_GLSL}\n${BLOOD_SURFACE_GLSL}\n${FROST_COAT_GLSL}\n${RAGE_COAT_GLSL}\n${BARK_COAT_GLSL}` : ''}
 // The texels one fragment blends: xBR's neighbourhood of the sample point's corner, or 2x2 windows read
 // one at a time. A tap outside the element's frame is transparent, and an indexed tap resolves its
 // colour before any blend, so the magnifiers blend colours, never indices. The taps and the rest of the

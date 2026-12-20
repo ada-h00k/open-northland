@@ -70,6 +70,7 @@ export const GOOD_AMULET_FROST = 166;
 export const GOOD_PROVISIONS = 167;
 export const GOOD_AMULET_WANDERER = 168;
 export const GOOD_POTION_BERSERKER = 169;
+export const GOOD_POTION_BARK_SKIN = 170;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
@@ -156,6 +157,13 @@ const BERSERKER_RAGE = {
   spentAttackPacePct: 75,
   spentWalkPacePct: 75,
 } as const;
+/** The logic sound type of an arrow in wood, which a shield's block plays too. */
+const ARROW_IN_WOOD_SOUND = 80;
+/** The bark skin potion, the owner's balance. Measured at 60 and 75 percent with unarmoured long swords
+ *  charging long bows: twenty warded swords lose to forty bowmen at 60 and beat them at 75. */
+/** The bark skin potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
+const BARK_SKIN_SIPS = HEALING_POTION_USES;
+const BARK_SKIN_WARD = { seconds: 30, chancePct: 70, soundType: ARROW_IN_WOOD_SOUND } as const;
 
 /**
  * Set membership is pinned to `tribetypes.ini` `allowequip`, plain food added as our rule. The slot category
@@ -382,6 +390,15 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     uses: SMALL_BOTTLE_USES,
     soldierOnly: true,
     rage: BERSERKER_RAGE,
+  },
+  {
+    typeId: GOOD_POTION_BARK_SKIN,
+    id: 'potion_bark_skin',
+    category: 'misc',
+    wears: true,
+    uses: BARK_SKIN_SIPS,
+    soldierOnly: true,
+    arrowWard: BARK_SKIN_WARD,
   },
 ];
 

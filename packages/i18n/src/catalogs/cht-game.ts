@@ -1088,6 +1088,7 @@ export const chtGame = {
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行軍 +{walk}%，承受傷害 -{taken}%',
       rageSpent: '之後力竭 {seconds} 秒',
       rageMelee: '僅限近戰者',
+      arrowWard: '被箭射傷後：{seconds} 秒內有 {chance}% 機率彈開每支箭',
       uses: '{count} 口',
       lasting: '永不耗損',
       portions: '{count} 份',
@@ -1608,6 +1609,10 @@ export const chtGame = {
         giveBerserkerBrew: {
           label: '狂戰士藥劑',
           tip: '每位沒有的士兵都會去倉庫領一瓶。遠程作戰的士兵不領。',
+        },
+        giveBarkSkin: {
+          label: '樹皮藥水',
+          tip: '每位沒有樹皮藥水的男性都會去倉庫領一瓶。',
         },
         giveStrengthAmulet: {
           label: '力量護符',

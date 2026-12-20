@@ -1199,6 +1199,7 @@ export const ruGame = {
       rage: 'Ярость {seconds} с: удары +{attack}%, шаг +{walk}%, получаемый урон -{taken}%',
       rageSpent: 'затем {seconds} с изнеможения',
       rageMelee: 'только для бойцов ближнего боя',
+      arrowWard: 'После раны от стрелы: {seconds} с, шанс {chance}% отбить каждую стрелу',
       uses: 'Глотков: {count}',
       lasting: 'Не изнашивается',
       portions: 'Порций: {count}',
@@ -1771,6 +1772,10 @@ export const ruGame = {
         giveBerserkerBrew: {
           label: 'Отвар берсерка',
           tip: 'Каждый солдат без него забирает его со склада. Бойцы дальнего боя его не берут.',
+        },
+        giveBarkSkin: {
+          label: 'Зелье древесной кожи',
+          tip: 'Каждый мужчина без зелья древесной кожи забирает его со склада.',
         },
         giveStrengthAmulet: {
           label: 'Амулет силы',

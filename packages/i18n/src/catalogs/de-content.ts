@@ -159,6 +159,7 @@ export const deContent = {
     amulet_wanderer: 'Amulett des Wanderers',
     provisions: 'Proviant',
     potion_berserker: 'Berserkertrank',
+    potion_bark_skin: 'Rindenhauttrank',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -237,6 +238,14 @@ export const deContent = {
       title: 'Kreaturenblut',
       summary:
         'Von links: Mensch, Werwolf, Werschlange und ein Drache mit 20.000 LP erleiden Schwerttreffer.',
+    },
+    'bark-skin': {
+      title: 'Rindenhauttrank',
+      summary:
+        'Zwei Schwertkämpfer stehen im Pfeilhagel der Bogenschützen. Der mit dem Trank wird nach der ersten Wunde zu Rinde und Pfeile prallen von ihm ab, der gewöhnliche bekommt jeden Pfeil ab.',
+      stages: {
+        volley: 'Unter Beschuss',
+      },
     },
     'berserker-brew': {
       title: 'Berserkertrank',

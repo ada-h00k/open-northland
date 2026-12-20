@@ -160,6 +160,7 @@ export const chsContent = {
     amulet_wanderer: '旅者护符',
     provisions: '干粮',
     potion_berserker: '狂战士药剂',
+    potion_bark_skin: '树皮药水',
     prey: '战利品',
     sheep: '绵羊',
     cattle: '牛',
@@ -233,6 +234,14 @@ export const chsContent = {
     'creature-blood': {
       title: '生物之血',
       summary: '从左到右：人类、狼人、蛇人和一条 20,000 HP 的龙承受剑击。',
+    },
+    'bark-skin': {
+      title: '树皮药水',
+      summary:
+        '两名剑士站在弓箭手的箭雨下。带着药水的那个在第一次受伤后长出树皮，箭会从他身上弹开；普通的那个每一箭都挨上。',
+      stages: {
+        volley: '箭雨之下',
+      },
     },
     'berserker-brew': {
       title: '狂战士药剂',

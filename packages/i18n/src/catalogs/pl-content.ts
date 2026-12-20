@@ -159,6 +159,7 @@ export const plContent = {
     amulet_wanderer: 'Amulet Wędrowca',
     provisions: 'Prowiant',
     potion_berserker: 'Wywar Berserkera',
+    potion_bark_skin: 'Mikstura korowej skóry',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -235,6 +236,14 @@ export const plContent = {
     'creature-blood': {
       title: 'Krew stworzeń',
       summary: 'Od lewej: człowiek, wilkołak, wężołak i smok z 20 000 HP przyjmują ciosy mieczem.',
+    },
+    'bark-skin': {
+      title: 'Mikstura Korowej Skóry',
+      summary:
+        'Dwóch mieczników stoi pod ostrzałem łuczników. Ten z miksturą po pierwszej ranie pokrywa się korą i strzały się od niego odbijają, zwykły przyjmuje każdą strzałę.',
+      stages: {
+        volley: 'Pod ostrzałem',
+      },
     },
     'berserker-brew': {
       title: 'Wywar Berserkera',

@@ -4,6 +4,7 @@ import { flagFollowSystem } from './assistant/flag-follow.js';
 import { assistantSystem } from './assistant/index.js';
 import { commandSystem } from './command/index.js';
 import { computerDiplomacySystem, computerPlayerSystem } from './computer-player/index.js';
+import { arrowWardSystem } from './conflict/arrow-ward.js';
 import { combatSystem } from './conflict/combat.js';
 import { animalFrightSystem } from './conflict/fright.js';
 import { frostSystem } from './conflict/frost.js';
@@ -192,6 +193,7 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'frost', system: frostSystem },
   // Before combat, so a phase that ends this tick no longer paces the swings and shots started this tick.
   { name: 'rage', system: rageSystem },
+  { name: 'arrowWard', system: arrowWardSystem },
   { name: 'combat', system: combatSystem },
   { name: 'projectile', system: projectileSystem },
   // After this tick's blows and before cleanup, so a hull the fire ends sinks this tick.

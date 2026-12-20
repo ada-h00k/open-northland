@@ -12,6 +12,7 @@ export type GiveSwitchId =
   | 'giveMead'
   | 'giveHealingPotions'
   | 'giveBerserkerBrew'
+  | 'giveBarkSkin'
   | 'giveStrengthAmulet'
   | 'giveDefenseAmulet'
   | 'giveCriticalHitAmulet'
@@ -26,6 +27,7 @@ export const GRANT_IDS: readonly AssistantGrantId[] = [
   'giveMead',
   'giveHealingPotions',
   'giveBerserkerBrew',
+  'giveBarkSkin',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',
@@ -48,6 +50,7 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
   giveMead: ['mead'],
   giveHealingPotions: ['potion_heal_big', 'potion_heal_small'],
   giveBerserkerBrew: ['potion_berserker'],
+  giveBarkSkin: ['potion_bark_skin'],
   giveStrengthAmulet: ['amulet_strength'],
   giveDefenseAmulet: ['amulet_defense'],
   giveCriticalHitAmulet: ['amulet_crithit'],
@@ -64,6 +67,7 @@ export const GIVE_SWITCH_IDS: readonly GiveSwitchId[] = GRANT_IDS.filter(
 export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveMead',
   'giveHealingPotions',
+  'giveBarkSkin',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',

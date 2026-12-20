@@ -1141,6 +1141,8 @@ export const itGame = {
       rage: 'Furia {seconds} s: colpi +{attack}%, marcia +{walk}%, danno subito -{taken}%',
       rageSpent: 'poi {seconds} s di sfinimento',
       rageMelee: 'solo per chi combatte corpo a corpo',
+      arrowWard:
+        'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di deviare ogni freccia',
       uses: '{count} sorsi',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
@@ -1678,6 +1680,10 @@ export const itGame = {
         giveBerserkerBrew: {
           label: 'Infuso del berserker',
           tip: 'Ogni soldato che ne è privo ne preleva uno dal magazzino. Chi combatte a distanza non lo prende.',
+        },
+        giveBarkSkin: {
+          label: 'Pozione pelle di corteccia',
+          tip: 'Ogni uomo senza pozione pelle di corteccia ne preleva una dal magazzino.',
         },
         giveStrengthAmulet: {
           label: 'Amuleto della forza',

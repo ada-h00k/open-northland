@@ -1,7 +1,7 @@
 import { SelectionSprite } from '../selection/sprite-effect.js';
 import type { PooledEntity } from './pooled-entity.js';
 
-/** Lay the packed blood coat and the packed frost and rage over `pe`'s body layers. */
+/** Lay the packed blood coat and the packed frost, rage and bark over `pe`'s body layers. */
 export function coatBody(pe: PooledEntity, blood: number, frost: number): void {
   for (let i = 0; i < pe.sprites.length; i++) {
     const sprite = pe.sprites[i];

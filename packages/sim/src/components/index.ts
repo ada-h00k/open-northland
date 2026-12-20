@@ -14,6 +14,7 @@ export * from './ai/map-brief.js';
 export * from './ai/operations.js';
 export * from './ai/order.js';
 export * from './ai/strategy.js';
+export * from './arrow-ward.js';
 export * from './assistant.js';
 export * from './chest.js';
 export * from './combat.js';

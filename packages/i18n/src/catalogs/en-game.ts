@@ -1131,6 +1131,7 @@ export const enGame = {
       rage: 'Rage {seconds} s: blows +{attack}%, walk +{walk}%, damage taken -{taken}%',
       rageSpent: 'then spent for {seconds} s',
       rageMelee: 'hand-to-hand fighters only',
+      arrowWard: 'After an arrow wound: {seconds} s with a {chance}% chance to turn each arrow',
       uses: '{count} sips',
       lasting: 'Never wears out',
       portions: '{count} portions',
@@ -1658,6 +1659,10 @@ export const enGame = {
         giveBerserkerBrew: {
           label: "Berserker's Brew",
           tip: 'Every soldier without one fetches one from the store. Those who fight at range take none.',
+        },
+        giveBarkSkin: {
+          label: 'Bark skin potion',
+          tip: 'Every man without a bark skin potion fetches one from the store.',
         },
         giveStrengthAmulet: {
           label: 'Amulet of Strength',

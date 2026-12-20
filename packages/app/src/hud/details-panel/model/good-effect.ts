@@ -1,4 +1,4 @@
-import type { EquipClass, EquipRage } from '@open-northland/data';
+import type { EquipArrowWard, EquipClass, EquipRage } from '@open-northland/data';
 import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
 import { TICKS_PER_MINUTE } from '@open-northland/sim';
 
@@ -50,6 +50,14 @@ export function rageEffectClauses(rage: EquipRage): readonly string[] {
   ];
 }
 
+/** What a ward draught does, in one clause. */
+export function arrowWardEffectClause(ward: EquipArrowWard): string {
+  return formatMessage(messages().hud.goodEffect.arrowWard, {
+    seconds: ward.seconds,
+    chance: ward.chancePct,
+  });
+}
+
 function effectLine(equip: EquipClass, counted: boolean): string {
   const copy = messages().hud.goodEffect;
   const parts: string[] = [];
@@ -80,6 +88,7 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   if (equip.walkStepTicksSaved !== undefined) parts.push(copy.walk);
   if (equip.frostOnHitPct !== undefined) parts.push(copy.frost);
   if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));
+  if (equip.arrowWard !== undefined) parts.push(arrowWardEffectClause(equip.arrowWard));
   if (parts.length === 0) return '';
   if (!equip.wears) parts.push(copy.lasting);
   else if (counted && equip.uses !== undefined) {
