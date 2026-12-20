@@ -476,6 +476,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
               ['Healing potions', 'off', 'Civilians, Workers, Soldiers'],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
+              ['[[good:potion_bark_skin|Bark Skin Potion]]', 'off', 'Soldiers'],
               [
                 "Amulet: Wanderer's, Strength, Defence, Precision, Wind",
                 'off',

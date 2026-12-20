@@ -20,7 +20,7 @@ import {
   type TribeType,
   type WeaponType,
 } from '@open-northland/data';
-import { goodName, messages, tribeName } from '@open-northland/i18n';
+import { goodHelp, goodName, messages, tribeName } from '@open-northland/i18n';
 import {
   DEFAULT_NODE_ROUGHNESS,
   DEFAULT_WATER_ROUGHNESS,
@@ -204,7 +204,7 @@ function buildGoods(joins: Joins): KnowledgeGood[] {
         typeId: g.typeId,
         id: g.id,
         name: goodName(g),
-        help: help?.goods[g.typeId] ?? null,
+        help: help?.goods[g.typeId] ?? goodHelp(g.id) ?? null,
         producedOnMap: g.classification.producedOnMap,
         gathering: g.gathering ?? null,
         farming: g.farming ?? null,

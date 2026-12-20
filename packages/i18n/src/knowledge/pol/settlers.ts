@@ -479,6 +479,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:mead|Miód pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['Lecznicze mikstury', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
+              ['[[good:potion_bark_skin|Mikstura Korowej Skóry]]', 'wyłączony', 'Żołnierze'],
               [
                 'Amulet: Wędrowca, Siły, Obrony, Precyzji, Wiatru',
                 'wyłączone',

@@ -441,6 +441,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:mead|蜂蜜酒]]', '关', '平民、工人、士兵'],
               ['治疗药水', '关', '平民、工人、士兵'],
               ['[[good:potion_berserker|狂战士药剂]]', '关', '近战士兵'],
+              ['[[good:potion_bark_skin|树皮药水]]', '关', '士兵'],
               ['护符：旅者、力量、防御、精准、疾风', '关', '平民、工人、士兵'],
               ['学校毕业生自动分配到工坊', '关', '[[building:school|学校]]毕业生'],
               ['采集者自动移动旗帜', '关', '插了旗的[[job:collector|采集者]]'],

@@ -283,6 +283,12 @@ export function goodName(
   return names[good.id] ?? good.name ?? good.id;
 }
 
+/** Our own Knowledge description of good `id`, for a good the pack's help text does not cover. */
+export function goodHelp(id: string, locale: Locale = currentLocale()): string | undefined {
+  const help: Readonly<Record<string, string | undefined>> = messages(locale).goodHelp;
+  return help[id];
+}
+
 /** The menu title and summary of scene `id`, or undefined for an id the catalog does not know. */
 export function sceneCopy(
   id: string,

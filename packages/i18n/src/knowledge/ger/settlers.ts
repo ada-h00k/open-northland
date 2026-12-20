@@ -485,6 +485,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
+              ['[[good:potion_bark_skin|Rindenhauttrank]]', 'aus', 'Soldaten'],
               [
                 'Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
                 'aus',

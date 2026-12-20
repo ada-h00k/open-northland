@@ -493,6 +493,7 @@ export const SETTLERS: ArticleGroup = {
                 'spento',
                 'Soldati che combattono corpo a corpo',
               ],
+              ['[[good:potion_bark_skin|Pozione pelle di corteccia]]', 'spento', 'Soldati'],
               [
                 'Amuleto: viandante, forza, difesa, precisione, vento',
                 'spento',

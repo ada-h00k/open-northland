@@ -98,6 +98,12 @@ export const deContent = {
     wonder_8th_wonder: '8. Wunder',
     defence_wall: 'Mauer',
   },
+  goodHelp: {
+    potion_berserker:
+      'Den Berserkertrank braut nur der Druide der Wikinger, in der großen Alchemistenhütte. Ein Nahkämpfer trinkt von selbst einen Schluck, sobald im Kampf ein Hieb trifft. Dann gerät er in Raserei: Er schlägt und läuft schneller, und Hiebe verletzen ihn weniger. Ist die Raserei vorbei, ist er eine Zeit lang langsamer als sonst.',
+    potion_bark_skin:
+      'Den Rindenhauttrank braut der Druide in der großen Alchemistenhütte aus Wasser, Kräutern, Pilzen und Geschirr. Wer ihn trägt, trinkt von selbst einen Schluck, sobald ihn ein Pfeil verwundet. Seine Haut wird dann hart wie Rinde, und eine Zeit lang prallen die meisten Pfeile ohne Schaden von ihm ab. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt.',
+  },
   goods: {
     wood: 'Holz',
     plank: 'Baumstamm',
