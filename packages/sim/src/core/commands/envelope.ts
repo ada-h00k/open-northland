@@ -230,6 +230,7 @@ export const COMMAND_ISSUER: {
   orderCoinDrill: 'seat',
   unassignBuilder: 'seat',
   learn: 'seat',
+  practiseTrade: 'seat',
   leaveCarrier: 'seat',
   loadIntoVehicle: 'seat',
   unassignHouse: 'seat',

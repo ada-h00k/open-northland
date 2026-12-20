@@ -270,6 +270,7 @@ export {
   schoolMethodJob,
 } from './orders/education.js';
 export { EXPLORE_MAX_FAILED_LEGS } from './orders/explore.js';
+export { schoolSeats } from './orders/training-seats.js';
 export { WORK_FLAG_SNAP_MAX_RADIUS } from './orders/work/selection.js';
 export { GATE_ENEMY_NEAR_POINTS } from './palisades/gate-control.js';
 export { createPalisade, GATE_MIN_HEALTH_PCT, GATE_SPAN_OFFSETS, palisadeType } from './palisades/index.js';
@@ -279,7 +280,9 @@ export {
   EXPERIENCE_MASTERY_XP,
   EXPERIENCE_XP_PER_POINT,
   experiencePercent,
+  experiencePercentWithPractice,
   experienceRepeats,
+  experienceXpForPercent,
   FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL,
   FIGHT_EXPERIENCE_TAKEN_PCT_AT_FULL,
   personalFightPoints,
@@ -321,6 +324,22 @@ export {
   startingExperience,
 } from './progression/experience.js';
 export { type FightExperienceEffects, fightExperienceEffects } from './progression/fight-effects.js';
+// What the school dialog and the settler panel ask of trade practice.
+export {
+  isPracticeHouseType,
+  isPractisableTrade,
+  PRACTICE_CAP_PCT,
+  PRACTICE_COOLDOWN_TICKS,
+  PRACTICE_POINTS_TO_MASTERY,
+  PRACTICE_SESSION_PCT,
+  type PracticeRefusal,
+  practiceCoolingUntil,
+  practicePercent,
+  practiceRefusal,
+  practiceSessionEnd,
+  practisedPoints,
+  tribePractisesAt,
+} from './progression/practice.js';
 export { foreignPeopleNation } from './progression/tribe-unlocks.js';
 export { neededRepeats } from './progression/unlocks.js';
 // The atomic clip resolution and the need channels its events carry, so the real-content suite can pin the

@@ -23,6 +23,8 @@ const tribe = (
   typeId,
   id,
   atomicBindings: [],
+  houseSchoolSizes: {},
+  practiceHouses: [],
   ...rules,
   permissions: { job: jobs, house: houses, good: [] },
 });

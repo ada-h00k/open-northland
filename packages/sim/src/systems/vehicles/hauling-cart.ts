@@ -701,6 +701,7 @@ export function releasesHaulingCart(command: Command): command is Command & { en
     case 'assignBuilder':
     case 'trainSoldier':
     case 'learn':
+    case 'practiseTrade':
     case 'explore':
     case 'placeSignpost':
     case 'claimAnimal':

@@ -160,7 +160,7 @@ export function applyEffect(
       drinkSip(world, ctx, settler, effect.slot, effect.goodType);
       return;
     case 'exercise':
-      serveDrillRepetition(world, settler, atomic.duration);
+      serveDrillRepetition(world, ctx, settler, atomic.duration);
       return;
     case 'coinDrill':
       serveCoinDrillRepetition(world, ctx, settler, atomic.duration);

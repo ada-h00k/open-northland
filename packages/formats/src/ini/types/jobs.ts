@@ -308,6 +308,38 @@ function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | u
   return carriesAny ? NationTraits.parse(traits) : undefined;
 }
 
+/** A whole non-negative number from a line's value, else a throw naming the line. */
+function wholeValue(key: string, raw: string | undefined, src: SourceRef): number {
+  if (raw === undefined || !/^\d+$/.test(raw))
+    throw new Error(`ini: \`${key}\` needs whole numbers, got ${JSON.stringify(raw)} in ${src.file}`);
+  return Number.parseInt(raw, 10);
+}
+
+/** `houseSchoolSize <houseType> <seats>` lines by house type; a repeated house type throws. */
+function extractHouseSchoolSizes(sec: RuleSection, src: SourceRef): Record<string, number> {
+  const sizes: Record<string, number> = {};
+  for (const p of findProps(sec, 'houseSchoolSize')) {
+    if (p.values.length !== 2)
+      throw new Error(`ini: \`houseSchoolSize\` takes a house and seats in ${src.file}`);
+    const house = wholeValue('houseSchoolSize', p.values[0], src);
+    const seats = wholeValue('houseSchoolSize', p.values[1], src);
+    if (String(house) in sizes) throw new Error(`ini: \`houseSchoolSize ${house}\` repeated in ${src.file}`);
+    sizes[String(house)] = seats;
+  }
+  return sizes;
+}
+
+/** `practiceHouse <houseType>` lines, one house each, in file order without repeats. */
+function extractPracticeHouses(sec: RuleSection, src: SourceRef): number[] {
+  const houses: number[] = [];
+  for (const p of findProps(sec, 'practiceHouse')) {
+    if (p.values.length !== 1) throw new Error(`ini: \`practiceHouse\` takes one house in ${src.file}`);
+    const house = wholeValue('practiceHouse', p.values[0], src);
+    if (!houses.includes(house)) houses.push(house);
+  }
+  return houses;
+}
+
 /** The readable mod `tribetypes.ini` covers the playable tribes and the animal tribes alike. */
 export function extractTribes(sections: readonly RuleSection[], src: SourceRef): TribeRecord[] {
   const tribes: TribeRecord[] = [];
@@ -347,6 +379,8 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         technology: extractTechnology(sec),
         jobEnables: extractJobEnables(sec),
         jobRequirements: extractJobRequirements(sec),
+        houseSchoolSizes: extractHouseSchoolSizes(sec, src),
+        practiceHouses: extractPracticeHouses(sec, src),
         source: makeSource(src, 'tribetype'),
       }),
     );

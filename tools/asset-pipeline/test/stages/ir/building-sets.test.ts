@@ -33,6 +33,8 @@ function tribe(typeId: number, id: string, house: number[]): TribeRecord {
     atomicBindings: [],
     jobEnables: [],
     jobRequirements: [],
+    houseSchoolSizes: {},
+    practiceHouses: [],
     permissions: { job: [], house, good: [] },
   };
 }

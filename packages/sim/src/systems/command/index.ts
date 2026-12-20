@@ -45,7 +45,7 @@ import { payTribute } from '../missions/tributes.js';
 // barrel would widen its import graph.
 import { setAiControl } from '../orders/ai.js';
 import { setConstructionPriority } from '../orders/construction-priority.js';
-import { learn } from '../orders/education.js';
+import { learn, practiseTrade } from '../orders/education.js';
 import {
   assignBuilder,
   assignHouse,
@@ -474,6 +474,9 @@ function applyCommand(
       return;
     case 'learn':
       learn(world, ctx, command);
+      return;
+    case 'practiseTrade':
+      practiseTrade(world, ctx, command);
       return;
     case 'trainSoldier':
       trainSoldier(world, ctx, command);

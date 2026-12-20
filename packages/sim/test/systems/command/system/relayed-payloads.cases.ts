@@ -148,6 +148,7 @@ type Payload = Readonly<Record<string, unknown>>;
 function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: readonly Payload[] } {
   const node = { x: 5, y: 5 };
   return {
+    practiseTrade: [{ entity: t.worker, house: t.hq }],
     learn: [
       { entity: t.worker, house: t.hq, target: 'job', typeId: CARPENTER },
       { entity: t.worker, house: t.hq, target: 'good', typeId: WOOD },

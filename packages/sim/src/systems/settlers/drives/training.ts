@@ -28,12 +28,14 @@ import { keepingOrderQueue } from '../../orders/guards.js';
 import { takeRallyPost } from '../../orders/rally-point.js';
 import { takeSeat } from '../../orders/training-seats.js';
 import { reidleAsJob } from '../../orders/work/index.js';
+import { bankPractice, exercisePointsPerRepetition } from '../../progression/practice.js';
 import { typeAllowed } from '../../progression/unlocks.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import {
   isBarracksOrFoundation,
   isFighter,
   jobChangesProduction,
+  settlerIdentity,
   soldierProfession,
 } from '../../readviews/index.js';
 import type { NavigationLimit } from '../../signposts/index.js';
@@ -92,8 +94,12 @@ export function planTraining(
   if (order === undefined) return false;
   // A script that fixes the trade mid-term ends the errand: the term could only end in a refused change.
   if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.JOB_LOCKED)) return abandonDrill(world, e);
+  // Practice ends with its term or the trade it drills; it changes no trade, so it settles here.
+  if (order.lesson?.kind === 'practice') {
+    if (order.drillTicksLeft <= 0 || settler.jobType !== order.lesson.typeId) return abandonDrill(world, e);
+  }
   // A course the seat may no longer teach is refused even when served; the house is checked below.
-  if (
+  else if (
     order.lesson !== undefined &&
     !typeAllowed(world, ctx, ownerOf(world, e), settler.tribe, order.lesson.kind, order.lesson.typeId)
   )
@@ -127,7 +133,7 @@ export function planTraining(
           typeId: jobType,
         });
       }
-    } else {
+    } else if (order.lesson.kind !== 'practice') {
       const s = world.get(e, Settler);
       const progress = world.mut(e, SettlerProgress);
       progress.learned ??= { job: [], good: [] };
@@ -261,14 +267,20 @@ export function drillDoorOpen(
 }
 
 /**
- * One finished drill repetition charged against the errand's remaining time; no experience accrues. Called
- * from the atomic executor, so a repetition cut short costs the recruit no time, and the charge floors at
- * one tick so a zero-length clip cannot stall the drill forever.
+ * One finished drill repetition charged against the errand's remaining time; no experience accrues, but a
+ * practice session banks the repetition's points and ends once they reach its target. Called from the
+ * atomic executor, so a repetition cut short costs the recruit no time and banks nothing, and the charge
+ * floors at one tick so a zero-length clip cannot stall the drill forever.
  */
-export function serveDrillRepetition(world: World, e: Entity, ticks: number): void {
+export function serveDrillRepetition(world: World, ctx: SystemContext, e: Entity, ticks: number): void {
   const order = world.tryGet(e, TrainingOrder);
   if (order === undefined) return;
-  world.mut(e, TrainingOrder).drillTicksLeft -= Math.max(1, ticks);
+  const served = world.mut(e, TrainingOrder);
+  served.drillTicksLeft -= Math.max(1, ticks);
+  const lesson = order.lesson;
+  if (lesson?.kind !== 'practice') return;
+  const points = exercisePointsPerRepetition(ctx.content, settlerIdentity(world, ctx.content, e));
+  if (bankPractice(world, e, lesson.typeId, points, lesson.untilPoints, ctx.tick)) served.drillTicksLeft = 0;
 }
 
 /** Drop the errand and the inside-the-house marker, releasing the settler to the economy (`false`). */

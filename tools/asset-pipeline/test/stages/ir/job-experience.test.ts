@@ -32,6 +32,8 @@ const tribe = (jobEnables: TribeRecord['jobEnables']): TribeRecord => ({
   atomicBindings: [],
   jobEnables,
   jobRequirements: [],
+  houseSchoolSizes: {},
+  practiceHouses: [],
 });
 
 const enables = (jobType: number, targetId: number) => ({ jobType, kind: 'good' as const, targetId });

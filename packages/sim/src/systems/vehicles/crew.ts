@@ -485,6 +485,7 @@ export function forcesDetach(command: Command): command is Command & { entity: E
     case 'trainSoldier':
     case 'orderCoinDrill':
     case 'learn':
+    case 'practiseTrade':
     case 'explore':
     case 'placeSignpost':
     case 'openChest':

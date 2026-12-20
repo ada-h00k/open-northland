@@ -176,7 +176,11 @@ export function settlerWork(
   learningGate: number | null,
 ): SettlerWorkModel {
   const training = comps.TrainingOrder as
-    | { house?: unknown; drillTicksLeft?: number; lesson?: { kind: 'job' | 'good'; typeId: number } }
+    | {
+        house?: unknown;
+        drillTicksLeft?: number;
+        lesson?: { kind: 'job' | 'good' | 'practice'; typeId: number };
+      }
     | undefined;
   if (training?.lesson !== undefined) {
     const house = num(training.house);
@@ -191,7 +195,12 @@ export function settlerWork(
       },
       production: null,
       lesson: formatMessage(messages().hud.schoolProgress, {
-        target: technologyLabel(ctx, training.lesson.kind, training.lesson.typeId),
+        // Practice drills the trade held, so it reads as that trade.
+        target: technologyLabel(
+          ctx,
+          training.lesson.kind === 'practice' ? 'job' : training.lesson.kind,
+          training.lesson.typeId,
+        ),
         seconds: Math.ceil(Math.max(0, training.drillTicksLeft ?? 0) / TICKS_PER_SECOND),
       }),
     };

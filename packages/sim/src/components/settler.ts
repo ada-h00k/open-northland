@@ -104,6 +104,10 @@ export const SettlerProgress = defineComponent<{
   experience: Map<number, number>;
   /** The trades and goods a school or a retraining added beyond the current trade. */
   learned?: { job: number[]; good: number[] };
+  /** jobType -> practice points a practice house banked in that trade; absent until the first. */
+  practice?: Map<number, number> | undefined;
+  /** The tick from which he may start another practice session; absent before the first. */
+  practiceReadyAt?: number | undefined;
 }>('SettlerProgress', 'settlers');
 
 export type SettlerProgressState = NonNullable<(typeof SettlerProgress)['__value']>;

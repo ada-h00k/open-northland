@@ -65,6 +65,7 @@ export type UnitSelectionAction =
       readonly target: 'job' | 'good';
       readonly typeId: number;
     }
+  | { readonly kind: 'practiseTrade'; readonly house: Entity }
   | { readonly kind: 'setWorkFlag'; readonly x: number; readonly y: number }
   | { readonly kind: 'setGatherGood'; readonly goodType: number | null }
   | { readonly kind: 'attachTradeHouse'; readonly house: Entity }
@@ -610,6 +611,18 @@ export type UnitOrderCommand =
       readonly house: Entity;
       readonly target: 'job' | 'good';
       readonly typeId: number;
+    }
+  | {
+      /**
+       * Send one owned settler to practise the trade he holds at `house`, a school his tribe lists as a
+       * `practiceHouse`: each exercise repetition banks its training points in that trade until the
+       * school's cap (`PRACTICE_CAP_PCT`), then he goes back to his workplace, which he keeps meanwhile. Free;
+       * refused for a trade practice buys nothing in, at the cap, or under the `learn` guards. Practice
+       * raises the trade's work efficiency, never an unlock. Re-issuing it is a no-op.
+       */
+      readonly kind: 'practiseTrade';
+      readonly entity: Entity;
+      readonly house: Entity;
     }
   | {
       /**

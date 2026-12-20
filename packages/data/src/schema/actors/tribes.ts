@@ -194,6 +194,11 @@ export const TribeRecord = z.strictObject({
       ),
     })
     .optional(),
+  /** `houseSchoolSize <houseType> <seats>`: the seats this tribe's houses of a type train at once, keyed by
+   *  the house type, over the house's own `logicSchoolSize`. Our rule. */
+  houseSchoolSizes: z.record(z.string().regex(/^\d+$/), z.number().int().positive()).default({}),
+  /** `practiceHouse <houseType>`: the houses where this tribe's people practise their own trade. Our rule. */
+  practiceHouses: z.array(TypeId).default([]),
   /** The building set the tribe builds with; absent for a tribe that builds nothing. */
   buildingSet: BuildingLookId.optional(),
   source: Provenance.optional(),

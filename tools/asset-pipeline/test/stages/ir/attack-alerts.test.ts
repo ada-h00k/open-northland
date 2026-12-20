@@ -11,10 +11,42 @@ const SARACEN = 4;
 const EGYPT = 7;
 const WOLVES = 20;
 const TRIBES: readonly TribeRecord[] = [
-  { typeId: VIKING, id: 'viking', atomicBindings: [], jobEnables: [], jobRequirements: [] },
-  { typeId: SARACEN, id: 'saracen', atomicBindings: [], jobEnables: [], jobRequirements: [] },
-  { typeId: EGYPT, id: 'egypt', atomicBindings: [], jobEnables: [], jobRequirements: [] },
-  { typeId: WOLVES, id: 'wolves', atomicBindings: [], jobEnables: [], jobRequirements: [] },
+  {
+    typeId: VIKING,
+    id: 'viking',
+    atomicBindings: [],
+    jobEnables: [],
+    jobRequirements: [],
+    houseSchoolSizes: {},
+    practiceHouses: [],
+  },
+  {
+    typeId: SARACEN,
+    id: 'saracen',
+    atomicBindings: [],
+    jobEnables: [],
+    jobRequirements: [],
+    houseSchoolSizes: {},
+    practiceHouses: [],
+  },
+  {
+    typeId: EGYPT,
+    id: 'egypt',
+    atomicBindings: [],
+    jobEnables: [],
+    jobRequirements: [],
+    houseSchoolSizes: {},
+    practiceHouses: [],
+  },
+  {
+    typeId: WOLVES,
+    id: 'wolves',
+    atomicBindings: [],
+    jobEnables: [],
+    jobRequirements: [],
+    houseSchoolSizes: {},
+    practiceHouses: [],
+  },
 ];
 const ANIMALS = [{ tribeType: WOLVES }];
 const BANK_GROUP = 'Magic Horn';

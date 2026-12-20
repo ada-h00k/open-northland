@@ -1,6 +1,7 @@
-import type { ContentSet } from '@open-northland/data';
+import { type ContentSet, MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   Building,
+  hasMissionBehaviour,
   learningSlowdownFactor,
   ownerOf,
   type SettlerIdentity,
@@ -12,8 +13,17 @@ import type { Command } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { goodEnabled, jobEnabled, type NeedSubject, typeAllowed } from '../progression/index.js';
-import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip, atomicDuration } from '../readviews/animations.js';
+import {
+  exercisePointsPerRepetition,
+  goodEnabled,
+  jobEnabled,
+  type NeedSubject,
+  practiceRefusal,
+  practiceSessionEnd,
+  practisedPoints,
+  typeAllowed,
+} from '../progression/index.js';
+import { atomicDuration } from '../readviews/animations.js';
 import { isFighterJob, isSchoolType, settlerIdentity } from '../readviews/index.js';
 import { EXERCISE_ATOMIC_ID } from '../settlers/atomics/start.js';
 import { mayChangeTrade } from './guards.js';
@@ -79,9 +89,7 @@ export function schoolCoursePoints(
  * approximation here to the repetition's end.
  */
 export function schoolLessonTicks(content: ContentSet, pupil: SettlerIdentity, points: number): number {
-  let perRepetition = 0;
-  for (const event of atomicClip(content, pupil, EXERCISE_ATOMIC_ID)?.events ?? [])
-    if (event.type === ATOMIC_EVENT_TYPE_GET_TRAINING) perRepetition += event.value ?? 0;
+  const perRepetition = exercisePointsPerRepetition(content, pupil);
   const repetitions = Math.ceil(points / Math.max(1, perRepetition)) + CLOSING_REPETITIONS;
   return repetitions * atomicDuration(content, pupil, EXERCISE_ATOMIC_ID);
 }
@@ -126,6 +134,57 @@ export function learn(world: World, ctx: SystemContext, command: Extract<Command
     schoolLessonTicks(ctx.content, settler, points) * learningSlowdownFactor(world),
   );
   world.mut(entity, TrainingOrder).lesson = { kind: target, typeId };
+}
+
+/**
+ * Whether `e` may be sent to practise his trade at `house` now: the guards of {@link learn}, his tribe
+ * practising in that house type, a practisable trade below the cap, no cooldown left from his last
+ * session, an exercise clip that earns points and a door he can reach. Shared with the assistant's
+ * practice dispatch.
+ */
+export function mayPractiseAt(world: World, ctx: SystemContext, e: Entity, house: Entity): boolean {
+  if (!mayChangeTrade(world, e) || !isSchoolOrFoundation(world, ctx, house) || !sameSide(world, e, house))
+    return false;
+  if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return false;
+  const settler = settlerIdentity(world, ctx.content, e);
+  const progress = world.get(e, SettlerProgress);
+  const buildingType = world.get(house, Building).buildingType;
+  const slowdown = learningSlowdownFactor(world);
+  if (practiceRefusal(ctx.content, settler, progress, buildingType, slowdown, ctx.tick) !== undefined)
+    return false;
+  if (exercisePointsPerRepetition(ctx.content, settler) <= 0) return false;
+  return world.tryGet(e, TrainingOrder)?.house === house || mayWalkToDrill(world, ctx, e, house);
+}
+
+/**
+ * Stamp one practice session in `e`'s own trade at `house` once {@link mayPractiseAt} passed: it ends
+ * when the session's points are banked ({@link practiceSessionEnd}), its term covering the repetitions
+ * that earn them.
+ */
+export function startPractice(world: World, ctx: SystemContext, e: Entity, house: Entity): void {
+  const settler = settlerIdentity(world, ctx.content, e);
+  const jobType = settler.jobType;
+  if (jobType === null) return;
+  const perRepetition = exercisePointsPerRepetition(ctx.content, settler);
+  if (perRepetition <= 0) return;
+  const held = practisedPoints(world.get(e, SettlerProgress), jobType);
+  const untilPoints = practiceSessionEnd(held, learningSlowdownFactor(world));
+  const repetitions = Math.ceil(Math.max(0, untilPoints - held) / perRepetition);
+  startDrill(world, ctx, e, house, repetitions * atomicDuration(ctx.content, settler, EXERCISE_ATOMIC_ID));
+  world.mut(e, TrainingOrder).lesson = { kind: 'practice', typeId: jobType, untilPoints };
+}
+
+/** The `practiseTrade` order: one practice session in the trade held at `house`. Re-issuing it is a
+ *  no-op. */
+export function practiseTrade(
+  world: World,
+  ctx: SystemContext,
+  command: Extract<Command, { kind: 'practiseTrade' }>,
+): void {
+  const { entity, house } = command;
+  const pending = world.tryGet(entity, TrainingOrder);
+  if (pending?.house === house && pending.lesson?.kind === 'practice') return;
+  if (mayPractiseAt(world, ctx, entity, house)) startPractice(world, ctx, entity, house);
 }
 
 /**

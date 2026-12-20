@@ -195,6 +195,7 @@ const UNIT_SELECTION_ACTION_PAYLOAD: {
   trainSoldier: { required: { house: 'integer' }, optional: QUEUED },
   orderCoinDrill: { required: { house: 'integer' } },
   learn: { required: { house: 'integer', target: { oneOf: ['job', 'good'] }, typeId: 'integer' } },
+  practiseTrade: { required: { house: 'integer' } },
   setWorkFlag: { required: NODE },
   setGatherGood: { required: { goodType: { nullOr: 'integer' } } },
   attachTradeHouse: { required: { house: 'integer' } },
@@ -219,6 +220,7 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
   learn: {
     required: { entity: 'integer', house: 'integer', target: { oneOf: ['job', 'good'] }, typeId: 'integer' },
   },
+  practiseTrade: { required: { entity: 'integer', house: 'integer' } },
   payTribute: { required: { player: 'integer', slot: 'integer' } },
   pressButton: { required: { player: 'integer', button: 'integer' } },
   answerQuestion: { required: { player: 'integer', question: 'integer', answer: 'integer' } },

@@ -1,5 +1,5 @@
 import type { HumanJobExperienceType } from '@open-northland/data';
-import { Settler, SettlerProgress } from '../../components/index.js';
+import { learningSlowdownFactor, Settler, SettlerProgress } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { personJobOf } from '../readviews/people/stage.js';
@@ -13,6 +13,7 @@ import {
   generalTrackFor,
   trackFor,
 } from './experience.js';
+import { practicePercent, practisedPoints } from './practice.js';
 
 /**
  * The experience curve. A track accrues its `experienceFactor` per completed work and the curve reads that
@@ -79,6 +80,36 @@ export function curveExperienceXp(xp: number, curvePct: number): number {
   return Math.trunc((xp * curvePct) / PERCENT);
 }
 
+/** Per percent, the least raw XP at which {@link experiencePercent} reaches it; built on first use. */
+let xpForPercent: readonly number[] | null = null;
+
+/** The least raw XP at which {@link experiencePercent} reads `pct` or more: the curve's inverse, so practice
+ *  stated in percent follows whatever curve the work reads. */
+export function experienceXpForPercent(pct: number): number {
+  if (pct <= 0) return 0;
+  if (xpForPercent === null) {
+    const table: number[] = [0];
+    for (let want = 1; want <= PERCENT; want++) {
+      let low = table[want - 1] as number;
+      let high = EXPERIENCE_MASTERY_XP;
+      while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (experiencePercent(mid) >= want) high = mid;
+        else low = mid + 1;
+      }
+      table.push(low);
+    }
+    xpForPercent = table;
+  }
+  return xpForPercent[Math.min(PERCENT, Math.trunc(pct))] as number;
+}
+
+/** The experience percent of raw work `xp` on a track with a trade's practice percent added: the practice
+ *  counts as the raw XP that reads as it. Our rule. */
+export function experiencePercentWithPractice(xp: number, practicePct: number): number {
+  return experiencePercent(xp + experienceXpForPercent(practicePct));
+}
+
 /**
  * Completed-work repeats a settler's raw XP on `track` represents: accrual adds `experienceFactor` per
  * completed work, so dividing it back out recovers the count the `needfor*` requirement gates and the
@@ -116,8 +147,9 @@ export function rawXpForRepeats(track: HumanJobExperienceType | undefined, repea
 /**
  * A worker's experience percent for working `goodType`, read on the track its work accrues into
  * ({@link trackFor}; the general track for a good-less work, `null`, the builder's), at the share of it
- * his nation's curve reads. 0 for a gone or jobless worker, a pairing with no track, or a carrier: a
- * carrier's delivery-earned XP is display-only and must not speed any work.
+ * his nation's curve reads. The trade's practice adds to every track of it
+ * ({@link experiencePercentWithPractice}). 0 for a gone or jobless worker, a pairing with no track, or a
+ * carrier: a carrier's delivery-earned XP is display-only and must not speed any work.
  */
 export function jobExperiencePercent(
   world: World,
@@ -129,9 +161,12 @@ export function jobExperiencePercent(
   if (job === null || isCarrierJob(ctx, job)) return 0;
   const track = goodType === null ? generalTrackFor(ctx, job) : trackFor(ctx, job, goodType);
   if (track === undefined) return 0;
-  const xp = world.get(worker, SettlerProgress).experience.get(track.typeId) ?? 0;
+  const progress = world.get(worker, SettlerProgress);
   const curvePct = experienceCurvePctOf(ctx.content, world.get(worker, Settler).tribe, job);
-  return experiencePercent(curveExperienceXp(xp, curvePct));
+  const xp = curveExperienceXp(progress.experience.get(track.typeId) ?? 0, curvePct);
+  if (progress.practice === undefined) return experiencePercent(xp);
+  const practice = practicePercent(practisedPoints(progress, job), learningSlowdownFactor(world));
+  return experiencePercentWithPractice(xp, practice);
 }
 
 /** A person's personal fight counter in its stored units ({@link FIGHT_EXPERIENCE_UNITS_PER_POINT} a

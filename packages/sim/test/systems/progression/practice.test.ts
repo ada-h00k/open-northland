@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+import {
+  JobAssignment,
+  Owner,
+  ProductionBonus,
+  Settler,
+  SettlerProgress,
+  Stockpile,
+  TrainingOrder,
+} from '../../../src/components/index.js';
+import type { Entity } from '../../../src/ecs/world.js';
+import { exportSaveGame, restoreSimulation, Simulation } from '../../../src/index.js';
+import {
+  experienceBonusTenths,
+  experiencePercent,
+  experiencePercentWithPractice,
+  experienceXpForPercent,
+  jobExperiencePercent,
+  OUTPUT_TENTHS_PER_UNIT,
+  PRACTICE_CAP_PCT,
+  PRACTICE_COOLDOWN_TICKS,
+  practiceCapPoints,
+  practiceCoolingUntil,
+  practiceSessionEnd,
+  productionSystem,
+  requirementRepeats,
+} from '../../../src/systems/index.js';
+import { practiseTrade } from '../../../src/systems/orders/education.js';
+import { settlerIdentity } from '../../../src/systems/readviews/index.js';
+import { harvestStrokesPerUnit } from '../../../src/systems/settlers/atomics/effects/goods/harvest.js';
+import { planTraining, serveDrillRepetition } from '../../../src/systems/settlers/drives/training.js';
+import { ctxOf, nextTickCtxOf } from '../../fixtures/context.js';
+import { plannerContextAt } from '../../fixtures/planner.js';
+import {
+  CARPENTER,
+  EXERCISE_POINTS,
+  EXERCISE_TICKS,
+  HUNTER,
+  PLAIN_TRIBE,
+  PRACTICE_TRIBE,
+  placeSchool,
+  practiceContent,
+  WOODCUTTER,
+} from '../../fixtures/practice.js';
+import { settlerAt } from '../../fixtures/settler.js';
+import { grassCellMap } from '../../fixtures/terrain.js';
+import { CYCLE_TICKS, PLANK, sawmill, WOOD } from '../economy/production/system/support.js';
+
+const PLAYER = 0;
+const SCHOOL_AT = { x: 4, y: 4 };
+const STANDARD_PACE = 1;
+const WOOD_GOOD = 1;
+
+function practiceSim(): Simulation {
+  return new Simulation({ seed: 5, content: practiceContent(), map: grassCellMap(12, 12) });
+}
+
+function pupilOf(sim: Simulation, jobType: number, tribe = PRACTICE_TRIBE): Entity {
+  const e = settlerAt(sim, { jobType, tribe });
+  sim.world.add(e, Owner, { player: PLAYER });
+  return e;
+}
+
+function practise(sim: Simulation, pupil: Entity, house: Entity): void {
+  practiseTrade(sim.world, ctxOf(sim), { kind: 'practiseTrade', entity: pupil, house });
+}
+
+function setPractice(sim: Simulation, e: Entity, jobType: number, points: number): void {
+  const progress = sim.world.mut(e, SettlerProgress);
+  progress.practice ??= new Map();
+  progress.practice.set(jobType, points);
+}
+
+describe('trade practice at a practice house', () => {
+  it('banks one session per order, keeps the trade and the workplace, and unlocks nothing', () => {
+    const sim = practiceSim();
+    const school = placeSchool(sim, PLAYER, SCHOOL_AT);
+    const pupil = pupilOf(sim, CARPENTER);
+    const workplace = sim.world.create();
+    sim.world.add(pupil, JobAssignment, { workplace });
+    practise(sim, pupil, school);
+    const session = practiceSessionEnd(0, STANDARD_PACE);
+    expect(sim.world.get(pupil, TrainingOrder)).toMatchObject({
+      lesson: { kind: 'practice', typeId: CARPENTER, untilPoints: session },
+      drillTicksLeft: (session / EXERCISE_POINTS) * EXERCISE_TICKS,
+    });
+
+    const at = (tick: number) => ({ ...ctxOf(sim), tick });
+    serveDrillRepetition(sim.world, at(1), pupil, EXERCISE_TICKS);
+    expect(sim.world.get(pupil, SettlerProgress).practice?.get(CARPENTER)).toBe(EXERCISE_POINTS);
+    setPractice(sim, pupil, CARPENTER, session - EXERCISE_POINTS);
+    const lastRepetition = 2;
+    serveDrillRepetition(sim.world, at(lastRepetition), pupil, EXERCISE_TICKS);
+    expect(sim.world.get(pupil, SettlerProgress)).toMatchObject({
+      practice: new Map([[CARPENTER, session]]),
+      practiceReadyAt: lastRepetition + PRACTICE_COOLDOWN_TICKS,
+    });
+    expect(sim.world.get(pupil, TrainingOrder).drillTicksLeft).toBeLessThanOrEqual(0);
+
+    const restored = restoreSimulation(exportSaveGame(sim), {
+      content: sim.content,
+      map: grassCellMap(12, 12),
+    });
+    const terrain = restored.terrain;
+    if (terrain === undefined) throw new Error('missing terrain');
+    const { pass, plan } = plannerContextAt(restored, pupil, terrain.nodeAt(2, 2));
+    planTraining(
+      plan,
+      settlerIdentity(restored.world, restored.content, pupil),
+      pass.spacing,
+      pass.idle,
+      undefined,
+    );
+    expect(restored.world.has(pupil, TrainingOrder)).toBe(false);
+    expect(restored.world.get(pupil, Settler).jobType).toBe(CARPENTER);
+    expect(restored.world.get(pupil, JobAssignment).workplace).toBe(workplace);
+    expect(restored.events.current().some((event) => event.kind === 'settlerTrained')).toBe(false);
+    const progress = restored.world.get(pupil, SettlerProgress);
+    expect(progress.practice?.get(CARPENTER)).toBe(session);
+    // The unlock gates read the tracks alone, which practice never writes.
+    expect(progress.experience.size).toBe(0);
+    expect(requirementRepeats(restored.content.jobExperience, progress.experience, [3, 4])).toBe(0);
+  });
+
+  it('waits out the cooldown between sessions and stops at the cap', () => {
+    const sim = practiceSim();
+    const school = placeSchool(sim, PLAYER, SCHOOL_AT);
+    const pupil = pupilOf(sim, CARPENTER);
+    const cap = practiceCapPoints(STANDARD_PACE);
+    setPractice(sim, pupil, CARPENTER, cap - EXERCISE_POINTS);
+    const ready = PRACTICE_COOLDOWN_TICKS;
+    sim.world.mut(pupil, SettlerProgress).practiceReadyAt = ready;
+    const order = (tick: number) =>
+      practiseTrade(
+        sim.world,
+        { ...ctxOf(sim), tick },
+        { kind: 'practiseTrade', entity: pupil, house: school },
+      );
+
+    order(ready - 1);
+    expect(sim.world.has(pupil, TrainingOrder)).toBe(false);
+    expect(practiceCoolingUntil(sim.world.get(pupil, SettlerProgress), ready - 1)).toBe(ready);
+    order(ready);
+    // The session ends at the cap, short of its usual size.
+    expect(sim.world.get(pupil, TrainingOrder).lesson).toEqual({
+      kind: 'practice',
+      typeId: CARPENTER,
+      untilPoints: cap,
+    });
+    sim.world.remove(pupil, TrainingOrder);
+    setPractice(sim, pupil, CARPENTER, cap);
+    order(ready);
+    expect(sim.world.has(pupil, TrainingOrder)).toBe(false);
+  });
+
+  it('is refused to a tribe without the practice house and to a trade practice buys nothing in', () => {
+    const sim = practiceSim();
+    const school = placeSchool(sim, PLAYER, SCHOOL_AT);
+    const outsider = pupilOf(sim, CARPENTER, PLAIN_TRIBE);
+    const hunter = pupilOf(sim, HUNTER);
+    practise(sim, outsider, school);
+    practise(sim, hunter, school);
+    expect(sim.world.has(outsider, TrainingOrder)).toBe(false);
+    expect(sim.world.has(hunter, TrainingOrder)).toBe(false);
+  });
+});
+
+describe('practice in the work-efficiency experience', () => {
+  it('reads as the least raw XP that reaches its percent on the curve', () => {
+    for (let pct = 1; pct <= 100; pct++) {
+      const xp = experienceXpForPercent(pct);
+      expect(experiencePercent(xp)).toBeGreaterThanOrEqual(pct);
+      expect(experiencePercent(xp - 1)).toBeLessThan(pct);
+    }
+  });
+
+  it('raises every method of the trade it drills, and that trade alone', () => {
+    const sim = practiceSim();
+    const carpenter = pupilOf(sim, CARPENTER);
+    setPractice(sim, carpenter, CARPENTER, practiceCapPoints(STANDARD_PACE));
+    setPractice(sim, carpenter, WOODCUTTER, practiceCapPoints(STANDARD_PACE));
+    const ctx = ctxOf(sim);
+    expect(jobExperiencePercent(sim.world, ctx, carpenter, PLANK)).toBe(
+      experiencePercentWithPractice(0, PRACTICE_CAP_PCT),
+    );
+    expect(jobExperiencePercent(sim.world, ctx, carpenter, null)).toBeGreaterThanOrEqual(PRACTICE_CAP_PCT);
+    const fresh = pupilOf(sim, CARPENTER);
+    expect(jobExperiencePercent(sim.world, ctx, fresh, PLANK)).toBe(0);
+  });
+
+  it('adds workshop output and cuts a gatherer strokes', () => {
+    const sim = new Simulation({ seed: 1, content: practiceContent() });
+    const { mill, worker } = sawmill(sim, [[WOOD, 1]]);
+    if (worker === null) throw new Error('staffed sawmill should have a worker');
+    setPractice(sim, worker, CARPENTER, practiceCapPoints(STANDARD_PACE));
+    for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
+    const batchXp = sim.world.get(worker, SettlerProgress).experience.get(4) ?? 0;
+    const tenths = experienceBonusTenths(experiencePercentWithPractice(batchXp, PRACTICE_CAP_PCT));
+    expect(tenths).toBeGreaterThan(OUTPUT_TENTHS_PER_UNIT);
+    // The base plank, plus each whole unit the bonus tenths add up to; the rest stays banked.
+    expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(
+      1 + Math.trunc(tenths / OUTPUT_TENTHS_PER_UNIT),
+    );
+    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(tenths % OUTPUT_TENTHS_PER_UNIT);
+
+    const cutter = pupilOf(sim, WOODCUTTER);
+    const novice = harvestStrokesPerUnit(sim.world, ctxOf(sim), cutter, WOOD_GOOD);
+    setPractice(sim, cutter, WOODCUTTER, practiceCapPoints(STANDARD_PACE));
+    expect(harvestStrokesPerUnit(sim.world, ctxOf(sim), cutter, WOOD_GOOD)).toBeLessThan(novice);
+  });
+});
