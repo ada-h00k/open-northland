@@ -1,12 +1,13 @@
 import type { ContentSet } from '@open-northland/data';
 import { learningSlowdownFactor, type SettlerIdentity, SettlerProgress } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
-import { TICKS_PER_SECOND } from '../../core/loop.js';
+import { TICKS_PER_MINUTE } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip } from '../readviews/animations.js';
 import { isDruidJob, isFighterJob, isHunterJob, isScoutJob, isTraderJob } from '../readviews/jobs.js';
 import { EXERCISE_ATOMIC_ID } from '../settlers/atomics/start.js';
 import { isCarrierJob } from '../stores/index.js';
+import { experiencePercentWithPractice } from './bonus.js';
 
 /**
  * Trade practice: a tribe's `practiceHouse` lets its people drill the trade they hold, one session at a
@@ -17,12 +18,12 @@ import { isCarrierJob } from '../stores/index.js';
 
 /** Percentage points one practice session adds at most before the pupil goes back to work. */
 export const PRACTICE_SESSION_PCT = 25;
-/** Ticks after his last banked repetition before a settler may start another session: ten game minutes. */
-export const PRACTICE_COOLDOWN_TICKS = 10 * 60 * TICKS_PER_SECOND;
+/** Ticks after his last banked repetition before a settler may start another session: five game minutes. */
+export const PRACTICE_COOLDOWN_TICKS = 5 * TICKS_PER_MINUTE;
 /** The practice percent a school takes a trade to at most; the rest comes only by work. */
 export const PRACTICE_CAP_PCT = 75;
 /** Practice points that read as 100 % at the standard learning pace. */
-export const PRACTICE_POINTS_TO_MASTERY = 500;
+export const PRACTICE_POINTS_TO_MASTERY = 250;
 
 const PERCENT = 100;
 
@@ -95,18 +96,40 @@ export function isPracticeHouseType(content: ContentSet, buildingType: number): 
 
 /** Why a settler may not practise at a house, as a dialog states it; undefined when he may. A cooling
  *  settler's ready tick is {@link practiceCoolingUntil}. */
-export type PracticeRefusal = 'house' | 'trade' | 'cap' | 'cooldown';
+export type PracticeRefusal = 'house' | 'trade' | 'mastered' | 'cap' | 'cooldown';
+
+/**
+ * Whether a session in `jobType` could raise nothing: every experience track of the trade he has work XP
+ * in already reads full with his practice added. Without work XP in the trade he is no master. Our rule.
+ */
+function masteredTrade(
+  content: ContentSet,
+  jobType: number,
+  experience: ReadonlyMap<number, number> | undefined,
+  practicePct: number,
+): boolean {
+  let worked = false;
+  for (const track of content.jobExperience) {
+    if (track.jobType !== jobType) continue;
+    const xp = experience?.get(track.typeId) ?? 0;
+    if (xp <= 0) continue;
+    worked = true;
+    if (experiencePercentWithPractice(xp, practicePct) < PERCENT) return false;
+  }
+  return worked;
+}
 
 /**
  * The plain-state half of the practice gate, which a HUD reads off a snapshot at its `tick` as the order
- * handler does: his tribe practises in houses of `buildingType`, his trade is practisable, its practice is
- * below the cap, and his last session has cooled down. The handler adds ownership, the walk and the
+ * handler does: his tribe practises in houses of `buildingType`, his trade is practisable and not already
+ * mastered, its practice is below the cap, and his last session has cooled down. The handler adds ownership, the walk and the
  * exercise clip.
  */
 export function practiceRefusal(
   content: ContentSet,
   settler: { readonly tribe: number; readonly jobType: number | null },
   progress: {
+    readonly experience?: ReadonlyMap<number, number> | undefined;
     readonly practice?: ReadonlyMap<number, number> | undefined;
     readonly practiceReadyAt?: number | undefined;
   },
@@ -116,7 +139,10 @@ export function practiceRefusal(
 ): PracticeRefusal | undefined {
   if (!tribePractisesAt(content, settler.tribe, buildingType)) return 'house';
   if (!isPractisableTrade(content, settler.jobType)) return 'trade';
-  if (practisedPoints(progress, settler.jobType) >= practiceCapPoints(slowdown)) return 'cap';
+  const points = practisedPoints(progress, settler.jobType);
+  if (masteredTrade(content, settler.jobType, progress.experience, practicePercent(points, slowdown)))
+    return 'mastered';
+  if (points >= practiceCapPoints(slowdown)) return 'cap';
   if (practiceCoolingUntil(progress, tick) !== undefined) return 'cooldown';
   return undefined;
 }

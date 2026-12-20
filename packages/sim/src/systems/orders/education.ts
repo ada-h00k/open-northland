@@ -138,9 +138,9 @@ export function learn(world: World, ctx: SystemContext, command: Extract<Command
 
 /**
  * Whether `e` may be sent to practise his trade at `house` now: the guards of {@link learn}, his tribe
- * practising in that house type, a practisable trade below the cap, no cooldown left from his last
- * session, an exercise clip that earns points and a door he can reach. Shared with the assistant's
- * practice dispatch.
+ * practising in that house type, a practisable trade not yet mastered and below the cap, no cooldown
+ * left from his last session, an exercise clip that earns points and a door he can reach. Shared with
+ * the assistant's practice dispatch.
  */
 export function mayPractiseAt(world: World, ctx: SystemContext, e: Entity, house: Entity): boolean {
   if (!mayChangeTrade(world, e) || !isSchoolOrFoundation(world, ctx, house) || !sameSide(world, e, house))

@@ -50,6 +50,7 @@ const PLAYER = 0;
 const SCHOOL_AT = { x: 4, y: 4 };
 const STANDARD_PACE = 1;
 const WOOD_GOOD = 1;
+const FULL_PCT = 100;
 
 function practiceSim(): Simulation {
   return new Simulation({ seed: 5, content: practiceContent(), map: grassCellMap(12, 12) });
@@ -162,6 +163,36 @@ describe('trade practice at a practice house', () => {
     practise(sim, hunter, school);
     expect(sim.world.has(outsider, TrainingOrder)).toBe(false);
     expect(sim.world.has(hunter, TrainingOrder)).toBe(false);
+  });
+});
+
+describe('a trade already mastered by work', () => {
+  it('is refused once every track he worked in reads full, and only then', () => {
+    const sim = practiceSim();
+    const school = placeSchool(sim, PLAYER, SCHOOL_AT);
+    const tracks = sim.content.jobExperience.filter((track) => track.jobType === CARPENTER);
+    const [first, second] = tracks;
+    if (first === undefined || second === undefined) throw new Error('the carpenter needs two tracks');
+    const full = experienceXpForPercent(FULL_PCT);
+    const worked = (xp: ReadonlyMap<number, number>): boolean => {
+      const pupil = pupilOf(sim, CARPENTER);
+      sim.world.mut(pupil, SettlerProgress).experience = new Map(xp);
+      practise(sim, pupil, school);
+      return sim.world.has(pupil, TrainingOrder);
+    };
+    // No work XP in the trade: no master, however the curve reads.
+    expect(worked(new Map())).toBe(true);
+    // One track full and another short of it: the school still has something to give.
+    expect(
+      worked(
+        new Map([
+          [first.typeId, full],
+          [second.typeId, full - 1],
+        ]),
+      ),
+    ).toBe(true);
+    // Every worked track full: a session would raise nothing.
+    expect(worked(new Map([[first.typeId, full]]))).toBe(false);
   });
 });
 
