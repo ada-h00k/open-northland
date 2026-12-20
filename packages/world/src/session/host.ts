@@ -3,6 +3,7 @@ import type {
   AssistantArmingIntent,
   AssistantArmorOrder,
   AssistantCounterValues,
+  AssistantDraughtOrder,
   AssistantGrantGroup,
   ConstructionPlot,
   ConstructionSupply,
@@ -156,6 +157,8 @@ export interface SessionHost {
   assistantArmorOrder(player: number, intent: AssistantArmingIntent): AssistantArmorOrder;
   /** The order `player`'s `intent` class shops its weapon goods in. */
   assistantWeaponOrder(player: number, intent: AssistantArmingIntent): readonly number[];
+  /** The weapon line of each battle draught of the content, the default one while `player` set none. */
+  assistantDraughtOrders(player: number): readonly AssistantDraughtOrder[];
   /** Whether `player`'s workers swap their tools for better granted ones. */
   assistantUpgradesTools(player: number): boolean;
   /** Whether `player`'s assistant sends graduates straight to a free workplace. */

@@ -70,6 +70,7 @@ import {
   placeSignpost,
   setAssistantArmorOrder,
   setAssistantCounter,
+  setAssistantDraughtOrder,
   setAssistantFoundFamilies,
   setAssistantGrant,
   setAssistantGrantAudience,
@@ -586,6 +587,9 @@ function applyCommand(
       return;
     case 'setAssistantArmorOrder':
       setAssistantArmorOrder(world, ctx, command);
+      return;
+    case 'setAssistantDraughtOrder':
+      setAssistantDraughtOrder(world, ctx, command);
       return;
     case 'setAssistantWeaponOrder':
       setAssistantWeaponOrder(world, ctx, command);

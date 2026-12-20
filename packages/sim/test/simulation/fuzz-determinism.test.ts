@@ -136,6 +136,7 @@ function fuzzContent() {
   assertFreeIds('job', base.jobs, [SWORD_CLASS, CATAPULT_JOB]);
   assertFreeIds('weapon', base.weapons, [FUZZ_SWORD_WEAPON, FUZZ_LONG_SWORD_WEAPON, FUZZ_CATAPULT_WEAPON]);
   assertFreeIds('landscape', base.landscape, [RESOURCE_LANDSCAPE_TYPE]);
+  assertFreeIds('good', base.goods, [WARD_DRAUGHT_GOOD]);
   return parseContentSet(
     withLooks({
       ...base,
@@ -148,6 +149,21 @@ function fuzzContent() {
       // its ground burst runs under the fuzzed orders; and the soldier's sword class armed with the
       // fixture's two swords, so a soldier holding either is played as it, a weapon he takes up or lays
       // down re-arms him, and a weapon veto or order roll lands on goods a class arms with.
+      // A battle draught, so a draught order roll has a line to set.
+      goods: [
+        ...base.goods,
+        {
+          typeId: WARD_DRAUGHT_GOOD,
+          id: 'fuzz_ward_draught',
+          weight: 0,
+          equip: {
+            category: 'misc',
+            wears: true,
+            uses: 2,
+            arrowWard: { seconds: 10, chancePct: 50, soundType: 80 },
+          },
+        },
+      ],
       weapons: [
         ...base.weapons,
         {
@@ -305,6 +321,8 @@ const MAX_USE_PCT = 100;
 const SWORD_GOOD = 9;
 /** The fixture's long sword, the fuzz sword class's second good. */
 const LONG_SWORD_GOOD = 17;
+/** A good id no fixture row uses, for the battle draught {@link fuzzContent} adds. */
+const WARD_DRAUGHT_GOOD = 95;
 /** Weapon type ids no fixture row uses, for the sword and stone classes {@link fuzzContent} adds. */
 const FUZZ_SWORD_WEAPON = 22;
 const FUZZ_LONG_SWORD_WEAPON = 23;
@@ -587,7 +605,7 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
   const y = rng.int(NODE_H);
   // Every roll is an explicit case, so a modulus that drifts past the case list throws below instead
   // of silently dropping a command kind from the stream.
-  const roll = rng.int(89);
+  const roll = rng.int(90);
   switch (roll) {
     case 31:
       // An AI-seat flip: valid players (the AiControl carrier created/updated/destroyed - the
@@ -1328,6 +1346,17 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
       // The custom match rules: a patch of one rule, in range or one past either bound (the skip path),
       // with the AI seats now and then; the rules' readers see the singleton change mid-stream.
       return customRulesPatch(rng);
+    case 89:
+      // A battle draught's weapon line: the valid lists with a weapon on or off (the AssistantDraughtOrders
+      // carrier created, replaced and destroyed at default), the lists that are not every weapon once, and
+      // a good that is no battle draught (skipped).
+      return {
+        kind: 'setAssistantDraughtOrder',
+        player: pick(rng, OWNERS),
+        goodType: pick(rng, [WARD_DRAUGHT_GOOD, SHOES_GOOD]),
+        order: pick(rng, WEAPON_ORDERS),
+        off: pick(rng, [[], [SWORD_GOOD], [LEATHER_GOOD]]),
+      };
     default:
       throw new Error(`fuzz roll ${roll} has no case: widen the switch or the modulus above`);
   }

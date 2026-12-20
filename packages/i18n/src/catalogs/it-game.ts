@@ -1611,6 +1611,11 @@ export const itGame = {
         label: 'Armatura',
         tip: "Una recluta prende le armature da sinistra a destra: la prima disponibile in magazzino. Se non ce n'è nessuna, ne resta senza.",
       },
+      draughtLine: {
+        label: 'Arma',
+        tip: "I soldati la prelevano nell'ordine delle loro armi, da sinistra a destra: quando le scorte sono poche, vanno prima quelli con un'arma che viene prima. Chi porta un'arma barrata non la prende mai.",
+        chipOff: '{name} (i soldati che la portano non ne prendono)',
+      },
       gearChip: {
         chip: '{name} (scelta {rank})',
         chipOff: '{name} (non per questa classe)',
@@ -1683,7 +1688,7 @@ export const itGame = {
         },
         giveBarkSkin: {
           label: 'Pozione pelle di corteccia',
-          tip: 'Ogni uomo senza pozione pelle di corteccia ne preleva una dal magazzino.',
+          tip: "Ogni soldato senza pozione pelle di corteccia ne preleva una dal magazzino, nell'ordine delle armi qui sotto.",
         },
         giveStrengthAmulet: {
           label: 'Amuleto della forza',

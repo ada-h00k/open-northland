@@ -4,7 +4,7 @@ import type { SessionHost } from '@open-northland/world/session/index';
 import type { AssistantSource } from '../../../hud/dom/assistant-window/index.js';
 import { seatBookingsOf } from '../../assistant/bookings.js';
 import { assistantCountersSeam } from '../../assistant/counters.js';
-import { assistantArmorSeam, assistantWeaponSeam } from '../../assistant/gear-lines.js';
+import { assistantArmorSeam, assistantDraughtSeam, assistantWeaponSeam } from '../../assistant/gear-lines.js';
 import { assistantGrantsSeam, giveSwitchMadeBy } from '../../assistant/grants.js';
 import { memoBySnapshot } from '../../projections/index.js';
 import type { LocalSeat } from './local-seat.js';
@@ -32,6 +32,7 @@ export function createSeatAssistant(
     switches: assistantGrantsSeam(host, host.content, viewer.seat, submit, writable),
     weapons: assistantWeaponSeam(host, viewer.seat, submit, writable),
     armor: assistantArmorSeam(host, viewer.seat, submit, writable),
+    draughts: assistantDraughtSeam(host, host.content, viewer.seat, submit, writable),
     bookings: () => bookingsFor(host.snapshot()),
     shortages: () => assistantShortagesOf(host.snapshot(), host.content, viewer.seat()),
     madeBySeat: giveSwitchMadeBy(host.content, () => buildTribes(seat.viewerPlayer())),

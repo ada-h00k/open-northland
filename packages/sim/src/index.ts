@@ -2,6 +2,7 @@ export type {
   AssistantArmingIntent,
   AssistantArmorOrder,
   AssistantCounterValues,
+  AssistantDraughtOrder,
   AssistantGrantGroup,
 } from './components/assistant.js';
 export {

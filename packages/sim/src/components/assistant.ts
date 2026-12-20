@@ -210,6 +210,45 @@ export function assistantWeaponOrder(
   return carrier === null ? undefined : world.get(carrier, AssistantWeaponOrders)[intent];
 }
 
+/** One battle draught's weapon line: the weapon goods in the order their bearers are served, and the goods
+ *  whose bearers never take it. */
+export interface AssistantDraughtOrder extends AssistantArmorOrder {
+  goodType: number;
+}
+
+/**
+ * The per-player weapon lines of the battle draughts the assistant hands its fighters. A draught without
+ * an entry serves the default line, the strongest weapon first with nothing off; the carrier lives while
+ * any draught has one.
+ */
+export const AssistantDraughtOrders = defineComponent<{
+  /** The player slot the lines belong to (`[0, MAX_PLAYERS)`). */
+  player: number;
+  /** Ascending good type. */
+  lines: readonly AssistantDraughtOrder[];
+}>('AssistantDraughtOrders', 'players');
+
+/** `player`'s {@link AssistantDraughtOrders} carrier, or null while every draught keeps the default. */
+export function assistantDraughtOrdersEntity(world: World, player: number): Entity | null {
+  let best: Entity | null = null;
+  for (const e of world.query(AssistantDraughtOrders)) {
+    if (world.get(e, AssistantDraughtOrders).player !== player) continue;
+    if (best === null || e < best) best = e;
+  }
+  return best;
+}
+
+/** `player`'s own weapon line for the draught `goodType`, or undefined while it keeps the default. */
+export function assistantDraughtOrder(
+  world: World,
+  player: number,
+  goodType: number,
+): AssistantDraughtOrder | undefined {
+  const carrier = assistantDraughtOrdersEntity(world, player);
+  if (carrier === null) return undefined;
+  return world.get(carrier, AssistantDraughtOrders).lines.find((line) => line.goodType === goodType);
+}
+
 /**
  * The per-player assistant counter block - the sibling carrier of {@link AssistantGrants}: at most one per
  * player, created on the first non-default write and destroyed when every counter returns to
@@ -384,6 +423,7 @@ const ASSISTANT_SETTING_COMPONENTS: readonly Component<unknown>[] = [
   AssistantWeaponVetoes,
   AssistantArmorOrders,
   AssistantWeaponOrders,
+  AssistantDraughtOrders,
   AssistantCounters,
   AssistantPostsGraduates,
   AssistantMovesFlags,

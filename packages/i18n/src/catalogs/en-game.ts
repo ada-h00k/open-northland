@@ -1599,6 +1599,11 @@ export const enGame = {
         label: 'Armour',
         tip: 'A recruit takes the armour from left to right: the first one in stock. With none in stock he goes without.',
       },
+      draughtLine: {
+        label: 'Weapon',
+        tip: 'Soldiers fetch it in the order of their weapons, from left to right: while the stock is short, those with an earlier weapon go first. Those with a crossed-out weapon never take it.',
+        chipOff: '{name} (soldiers with it take none)',
+      },
       gearChip: {
         chip: '{name} (choice {rank})',
         chipOff: '{name} (not for this class)',
@@ -1662,7 +1667,7 @@ export const enGame = {
         },
         giveBarkSkin: {
           label: 'Bark skin potion',
-          tip: 'Every man without a bark skin potion fetches one from the store.',
+          tip: 'Every soldier without a bark skin potion fetches one from the store, in the order of the weapons below.',
         },
         giveStrengthAmulet: {
           label: 'Amulet of Strength',

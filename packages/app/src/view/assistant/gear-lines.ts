@@ -1,6 +1,8 @@
 import type { AssistantArmorOrder, PlayerCommand } from '@open-northland/sim';
+import type { GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
+import { GIVE_SWITCH_GOODS } from '@open-northland/world/game/assistant-grant-ids';
 import type { SessionHost } from '@open-northland/world/session/index';
-import type { AssistantGearSeam } from '../../hud/dom/assistant-window/index.js';
+import type { AssistantDraughtSeam, AssistantGearSeam } from '../../hud/dom/assistant-window/index.js';
 
 const NO_LINE: AssistantArmorOrder = { order: [], off: [] };
 
@@ -55,6 +57,39 @@ export function assistantWeaponSeam(
           vetoed: choice.off.includes(goodType),
         });
       }
+      return true;
+    },
+  };
+}
+
+/** The weapon line of a battle draught's give switch, by the switch's first good the content has. */
+export function assistantDraughtSeam(
+  host: Pick<SessionHost, 'assistantDraughtOrders'>,
+  content: { readonly goods: ReadonlyArray<{ readonly typeId: number; readonly id: string }> },
+  player: () => number | null,
+  enqueue: (command: PlayerCommand) => void,
+  writable: () => boolean = () => true,
+): AssistantDraughtSeam {
+  const goodOf = (id: GiveSwitchId): number | undefined =>
+    content.goods.find((good) => GIVE_SWITCH_GOODS[id].includes(good.id))?.typeId;
+  return {
+    read: (id) => {
+      const seat = player();
+      const goodType = goodOf(id);
+      if (seat === null || goodType === undefined) return NO_LINE;
+      return host.assistantDraughtOrders(seat).find((line) => line.goodType === goodType) ?? NO_LINE;
+    },
+    set: (id, choice) => {
+      const seat = player();
+      const goodType = goodOf(id);
+      if (!writable() || seat === null || goodType === undefined) return false;
+      enqueue({
+        kind: 'setAssistantDraughtOrder',
+        player: seat,
+        goodType,
+        order: choice.order,
+        off: choice.off,
+      });
       return true;
     },
   };

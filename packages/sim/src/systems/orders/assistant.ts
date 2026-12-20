@@ -7,6 +7,7 @@ import {
   AssistantArmorOrders,
   type AssistantCounterKind,
   AssistantCounters,
+  AssistantDraughtOrders,
   AssistantFoundsFamilies,
   AssistantGrants,
   AssistantMovesFlags,
@@ -18,6 +19,7 @@ import {
   assistantArmorOrdersEntity,
   assistantCountersAtDefault,
   assistantCountersEntity,
+  assistantDraughtOrdersEntity,
   assistantSwitchEntity,
   assistantWeaponOrdersEntity,
   defaultAssistantCounters,
@@ -29,6 +31,7 @@ import type { Command } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import { draughtWeaponGoods } from '../equipment/battle-draught.js';
 import { armorGoodsByProtection, weaponGoodsByStrength } from '../readviews/index.js';
 import { INTENT_WEAPON_CLASS } from '../settlers/atomics/effects/goods/weapon-class.js';
 
@@ -172,6 +175,33 @@ export function setAssistantWeaponOrder(
   }
   if (carrier === null) world.add(world.create(), AssistantWeaponOrders, { player, [intent]: [...order] });
   else world.mut(carrier, AssistantWeaponOrders)[intent] = [...order];
+}
+
+/** Set one battle draught's weapon line for `player` - see the command doc. The default line drops the
+ *  draught's entry, and the carrier goes with the last entry. */
+export function setAssistantDraughtOrder(
+  world: World,
+  ctx: SystemContext,
+  command: Extract<Command, { kind: 'setAssistantDraughtOrder' }>,
+): void {
+  const { player, goodType, order, off } = command;
+  const goods = draughtWeaponGoods(ctx.content, goodType);
+  if (goods.length === 0) return; // no battle draught
+  if (!isPermutationOf(order, goods) || !off.every((good) => order.includes(good))) return;
+  const offOnce = [...new Set(off)].sort((a, b) => a - b);
+  const atDefault = offOnce.length === 0 && order.every((good, i) => good === goods[i]);
+  const carrier = assistantDraughtOrdersEntity(world, player);
+  const others =
+    carrier === null
+      ? []
+      : world.get(carrier, AssistantDraughtOrders).lines.filter((line) => line.goodType !== goodType);
+  const lines = atDefault
+    ? others
+    : [...others, { goodType, order: [...order], off: offOnce }].sort((a, b) => a.goodType - b.goodType);
+  if (carrier === null) {
+    if (lines.length > 0) world.add(world.create(), AssistantDraughtOrders, { player, lines });
+  } else if (lines.length === 0) world.destroy(carrier);
+  else world.mut(carrier, AssistantDraughtOrders).lines = lines;
 }
 
 /** Whether `order` holds every one of `goods` once and nothing else. */

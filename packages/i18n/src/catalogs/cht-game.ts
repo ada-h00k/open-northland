@@ -1551,6 +1551,11 @@ export const chtGame = {
         label: '護甲',
         tip: '新兵由左至右領取護甲：庫存中的第一件。沒有則不穿護甲。',
       },
+      draughtLine: {
+        label: '武器',
+        tip: '士兵依所持武器由左至右的順序領取：庫存不足時，武器排在前面的先領。持有劃掉武器的士兵永不領取。',
+        chipOff: '{name}（持此武器的士兵不領取）',
+      },
       gearChip: {
         chip: '{name}（第 {rank} 選擇）',
         chipOff: '{name}（不配發給此兵種）',
@@ -1612,7 +1617,7 @@ export const chtGame = {
         },
         giveBarkSkin: {
           label: '樹皮藥水',
-          tip: '每位沒有樹皮藥水的男性都會去倉庫領一瓶。',
+          tip: '每位沒有樹皮藥水的士兵都會去倉庫領一瓶，依下方的武器順序。',
         },
         giveStrengthAmulet: {
           label: '力量護符',

@@ -1,6 +1,6 @@
 import type { Command } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { assistantWeaponSeam } from '../../../src/view/assistant/gear-lines.js';
+import { assistantDraughtSeam, assistantWeaponSeam } from '../../../src/view/assistant/gear-lines.js';
 
 const SWORD_LONG = 40;
 const SWORD_SHORT = 41;
@@ -29,6 +29,33 @@ describe('assistantWeaponSeam', () => {
       },
       { kind: 'setAssistantWeaponVeto', player: SEAT, goodType: SWORD_SHORT, vetoed: false },
       { kind: 'setAssistantWeaponVeto', player: SEAT, goodType: SWORD_LONG, vetoed: true },
+    ]);
+  });
+});
+
+describe('assistantDraughtSeam', () => {
+  it("reads and writes the line of the switch's good, and nothing for a switch without one", () => {
+    const BARK = 171;
+    const sent: Command[] = [];
+    const seam = assistantDraughtSeam(
+      { assistantDraughtOrders: () => [{ goodType: BARK, order: [SWORD_LONG, SWORD_SHORT], off: [] }] },
+      { goods: [{ typeId: BARK, id: 'potion_bark_skin' }] },
+      () => SEAT,
+      (c) => sent.push(c),
+    );
+    expect(seam.read('giveBarkSkin')).toMatchObject({ order: [SWORD_LONG, SWORD_SHORT], off: [] });
+    expect(seam.read('giveMead')).toEqual({ order: [], off: [] });
+
+    expect(seam.set('giveBarkSkin', { order: [SWORD_SHORT, SWORD_LONG], off: [SWORD_LONG] })).toBe(true);
+    expect(seam.set('giveBerserkerBrew', { order: [], off: [] })).toBe(false);
+    expect(sent).toEqual([
+      {
+        kind: 'setAssistantDraughtOrder',
+        player: SEAT,
+        goodType: BARK,
+        order: [SWORD_SHORT, SWORD_LONG],
+        off: [SWORD_LONG],
+      },
     ]);
   });
 });

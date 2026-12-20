@@ -267,7 +267,7 @@ export function assistantShortagesOf(
         slot === 'misc' ? goods.reduce((n, good) => n + sum(tallies.heldOpen.get(good), jobs), 0) : 0;
       return Math.max(0, open - carried);
     };
-    // A tool goes to the working trades alone, every one of them a worker; a rage draught to the soldiers.
+    // A tool goes to the working trades alone, every one of them a worker; a battle draught to the soldiers.
     const byGroup =
       slot === 'tool'
         ? { civilians: 0, workers: lackingAmong(pools.trades), soldiers: 0 }

@@ -8780,6 +8780,14 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   flex: 0 0 auto;
   min-width: 58px;
 }
+/* A draught's weapon line holds every weapon, so it takes the row's whole width. */
+.on-hud .on-asst-gear--draught {
+  grid-column: 1 / -1;
+  padding-left: 6px;
+}
+.on-hud .on-asst-gear--draught > .on-asst-sub__text {
+  min-width: 34px;
+}
 .on-hud .on-asst-gear__list {
   position: relative;
   display: flex;

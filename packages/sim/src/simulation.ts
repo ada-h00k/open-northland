@@ -6,10 +6,12 @@ import {
   type AssistantArmorOrder,
   AssistantCounters,
   type AssistantCounterValues,
+  type AssistantDraughtOrder,
   type AssistantGrantGroup,
   AssistantWeaponVetoes,
   assistantArmorOrder,
   assistantCountersEntity,
+  assistantDraughtOrder,
   assistantFoundsFamilies,
   assistantGrantedGoods,
   assistantMovesFlags,
@@ -120,6 +122,7 @@ import {
 } from './systems/computer-player/technology/apprentices.js';
 import { BattleFront, holdsGround } from './systems/conflict/battle-alert.js';
 import type { MapContext, System, SystemContext } from './systems/context.js';
+import { battleDraughtGoods, draughtWeaponGoods } from './systems/equipment/battle-draught.js';
 import type { PlacementProbe } from './systems/footprint/index.js';
 import {
   type ConstructionPlot,
@@ -758,6 +761,19 @@ export class Simulation {
   assistantWeaponOrder(player: number, intent: AssistantArmingIntent): readonly number[] {
     const order = assistantWeaponOrder(this.world, player, intent);
     return [...(order ?? weaponGoodsByStrength(this.content, INTENT_WEAPON_CLASS[intent]))];
+  }
+
+  /** The weapon line of each battle draught of the content for `player`, as detached copies: the default
+   *  line, nothing off, while the seat has not set one. */
+  assistantDraughtOrders(player: number): readonly AssistantDraughtOrder[] {
+    return battleDraughtGoods(this.content).map((goodType) => {
+      const line = assistantDraughtOrder(this.world, player, goodType);
+      return {
+        goodType,
+        order: [...(line?.order ?? draughtWeaponGoods(this.content, goodType))],
+        off: [...(line?.off ?? [])],
+      };
+    });
   }
 
   /** Whether `player`'s assistant sends graduates straight to a free workplace. */

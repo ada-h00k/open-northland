@@ -15,6 +15,7 @@ import {
   ownerOf,
   PickupClaim,
   Position,
+  Rider,
   Settler,
   SiteAssignment,
 } from '../../../components/index.js';
@@ -25,20 +26,24 @@ import { includesSortedId, insertSortedById, removeSortedById } from '../../../c
 import type { ChangeFeed, Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { SpatialGate } from '../../../nav/node-circle.js';
-import type { NodeId } from '../../../nav/terrain/index.js';
+import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
+import { isBattleDraught } from '../../equipment/battle-draught.js';
 import { formingPlaceIn, isWornAtMost } from '../../equipment/index.js';
 import { mayDrinkRageDraught } from '../../equipment/rage-drinker.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import {
   heldJobOf,
+  isFighter,
   isFighterJob,
   isScoutJob,
+  isSoldier,
   isSoldierJob,
   mayChangeEquipment,
 } from '../../readviews/index.js';
+import { goodsSearchGate } from '../../signposts/index.js';
 import { anotherSystemOwns } from '../action-owner.js';
 import { equipFetchesHeld } from '../drives/equip-fetches.js';
 import {
@@ -48,6 +53,7 @@ import {
   storeLendVerdicts,
 } from '../targets/index.js';
 import { unreachableGoalVeto } from '../unreachable-goals.js';
+import { DraughtTurns } from './draught-turns.js';
 import { wakeIdle } from './idle-replan.js';
 import type { PlannerPass } from './pass.js';
 
@@ -113,6 +119,42 @@ interface GrantSpec {
   readonly soldierOnly: boolean;
   /** A rage draught, which goes only to one it works for ({@link mayDrinkRageDraught}). */
   readonly rages: boolean;
+  /** A battle draught ({@link isBattleDraught}): fighters alone take it, in the turn of their weapon. */
+  readonly battle: boolean;
+}
+
+/** Whether `e` is one the battle draught `spec` is handed to. */
+function bearsDraught(world: World, ctx: SystemContext, spec: GrantSpec, e: Entity): boolean {
+  return spec.rages ? mayDrinkRageDraught(world, ctx, e) : isFighter(world, ctx.content, e);
+}
+
+/** Whether fighter `e` still awaits a unit of the battle draught `spec` lying at `source`: one he may take
+ *  and has room for, with no errand out for it, no post or vehicle that keeps him from fetching it, and
+ *  `source` within his goods search, so a fighter abroad holds no unit back at home. */
+function awaitsDraught(
+  world: World,
+  ctx: SystemContext,
+  spec: GrantSpec,
+  e: Entity,
+  source: NodeId,
+): boolean {
+  if (!mayChangeEquipment(world, e) || !bearsDraught(world, ctx, spec, e)) return false;
+  const soldier = isSoldier(world, ctx.content, e);
+  if (spec.soldierOnly && !soldier) return false;
+  if (freeSlotFor(ctx.content, world.tryGet(e, Equipment), spec, soldier) === null) return false;
+  if (world.tryGet(e, EquipOrder)?.goodType === spec.goodType || world.has(e, Rider)) return false;
+  if (!spec.leavesPost && towerPostFor(world, ctx, e) !== null) return false;
+  if (ctx.terrain === undefined) return true;
+  const here = nodeUnder(world, ctx.terrain, e);
+  if (here === null) return false;
+  return goodsSearchGate(world, ctx.content, ctx.terrain, ownerOf(world, e), here).allowsNode(source);
+}
+
+/** The node `e` stands on; null for one off the map or a world without one. */
+function nodeUnder(world: World, terrain: TerrainGraph | undefined, e: Entity): NodeId | null {
+  const p = world.tryGet(e, Position);
+  if (p === undefined || terrain === undefined) return null;
+  return terrain.nodeAtClamped(nodeHxOfPosition(p.x, p.y), nodeHyOfPosition(p.x, p.y));
 }
 
 export function dispatchAssistantGrants(pass: PlannerPass): void {
@@ -168,12 +210,14 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     for (let w = 0; w < wanted.length; w++) {
       const spec = wanted[w] as GrantSpec;
       if (posted && !spec.leavesPost) continue;
-      if (spec.rages && !mayDrinkRageDraught(world, ctx, e)) continue;
+      if (spec.battle && !bearsDraught(world, ctx, spec, e)) continue;
       const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade);
       if (slot === null) continue;
       const goodType = spec.goodType;
       const underway = (heldAtStart?.get(goodType) ?? 0) + stampedHere.of(owner, goodType);
       if (!stock.exceeds(owner, goodType, underway)) continue;
+      const place = spec.battle ? reads.turns.placeOf(owner, goodType, e) : 0;
+      if (place === null) continue;
       route ??= grantRouteFor(pass, e, owner);
       const here = route.here;
       const src = nearestStoreHoldingWithin(
@@ -190,6 +234,10 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
         reads.lends(owner, goodType),
       );
       if (src === null) continue; // nothing reachable through this settler's signpost network
+      if (place > 0) {
+        const ahead = reads.turns.ahead(owner, spec, place, nodeUnder(world, pass.terrain, src) ?? here);
+        if (ahead > 0 && !stock.exceeds(owner, spec.goodType, underway + ahead)) continue;
+      }
       world.add(e, EquipOrder, {
         group: spec.category,
         slot,
@@ -221,10 +269,14 @@ class GrantPassReads {
   private readonly upgradesByPlayer = new Map<number, boolean>();
   private readonly lendsByPlayer = new Map<number, Map<number, StoreLends>>();
 
+  readonly turns: DraughtTurns<GrantSpec>;
+
   constructor(
     private readonly pass: PlannerPass,
     private readonly stock: FetchableStock,
-  ) {}
+  ) {
+    this.turns = new DraughtTurns(pass.world, pass.ctx, awaitsDraught);
+  }
 
   /** The player's grants its stock covers at the pass start. One it does not cover stays uncovered all
    *  pass: the stock holds still while the pass stamps errands, and a stamp only adds units underway. */
@@ -355,6 +407,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         leavesPost: equip.needDrainRelief !== undefined && equip.restorePct === undefined,
         soldierOnly: equip.soldierOnly === true,
         rages: equip.rage !== undefined,
+        battle: isBattleDraught(equip),
         uses: equip.uses ?? 0,
       });
     }
@@ -506,7 +559,8 @@ export interface OwedGrant {
 }
 
 /**
- * The grants `e`'s owner still owes him, strongest first: each good his trade, group and arms may take, with a
+ * The grants `e`'s owner still owes him, strongest first: each good his trade, group and arms may take, in
+ * the turn of his weapon for a battle draught, with a
  * free slot for it (or a weaker tool, while the upgrade switch is on) and a unit of his side's stock that
  * no errand underway holds, wherever it lies. The dispatch's rules without its beat and its walk-off gates,
  * for an errand out at a store to chain its next fetch; a tower's garrison chains none.
@@ -526,11 +580,22 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   const stock = FetchableStock.of(world, ctx);
   const underway = equipFetchesHeld(world).get(owner);
   const owed: OwedGrant[] = [];
+  let turns: DraughtTurns<GrantSpec> | undefined;
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
-    if (spec.rages && !mayDrinkRageDraught(world, ctx, e)) continue;
+    if (spec.battle && !bearsDraught(world, ctx, spec, e)) continue;
     const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade);
-    if (slot === null || !stock.exceeds(owner, spec.goodType, underway?.get(spec.goodType) ?? 0)) continue;
+    const held = underway?.get(spec.goodType) ?? 0;
+    if (slot === null || !stock.exceeds(owner, spec.goodType, held)) continue;
+    if (spec.battle) {
+      turns ??= new DraughtTurns(world, ctx, awaitsDraught);
+      const place = turns.placeOf(owner, spec.goodType, e);
+      if (place === null) continue;
+      // He stands at the store, and awaits the unit himself only in his own place.
+      const at = nodeUnder(world, ctx.terrain, e);
+      const ahead = at === null ? 0 : turns.ahead(owner, spec, place, at);
+      if (ahead > 0 && !stock.exceeds(owner, spec.goodType, held + ahead)) continue;
+    }
     owed.push({ goodType: spec.goodType, category: spec.category, slot });
   }
   return owed;

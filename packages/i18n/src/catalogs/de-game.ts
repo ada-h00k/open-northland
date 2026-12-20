@@ -1711,6 +1711,11 @@ export const deGame = {
         label: 'Rüstung',
         tip: 'Ein Rekrut nimmt die Rüstung von links nach rechts: die erste vorrätige. Ist keine vorrätig, geht er ohne.',
       },
+      draughtLine: {
+        label: 'Waffe',
+        tip: 'Soldaten holen ihn in der Reihenfolge ihrer Waffen, von links nach rechts: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst. Wer eine durchgestrichene Waffe trägt, nimmt ihn nie.',
+        chipOff: '{name} (Soldaten damit nehmen keinen)',
+      },
       gearChip: {
         chip: '{name} (Wahl {rank})',
         chipOff: '{name} (nicht für diese Klasse)',
@@ -1786,7 +1791,7 @@ export const deGame = {
         },
         giveBarkSkin: {
           label: 'Rindenhauttrank',
-          tip: 'Jeder Mann ohne Rindenhauttrank holt sich einen aus dem Lager.',
+          tip: 'Jeder Soldat ohne Rindenhauttrank holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter.',
         },
         giveStrengthAmulet: {
           label: 'Stärkeamulett',

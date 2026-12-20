@@ -570,6 +570,7 @@ export const SETTLERS: ArticleGroup = {
             "Con Cibo attivo, un soldato che ne è privo preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele, così nella sua bisaccia i due diventano subito [[good:provisions|Provviste]]. Un soldato con provviste o con un Amuleto del viandante non riceve né cibo né idromele, e uno con una pozione nutriente non riceve cibo.",
             "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",
             'Un colono ha {{amulet.slots}} spazi per pozioni e amuleti: [[article:draughts|Pozioni e amuleti]].',
+            "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]] e la [[good:potion_bark_skin|Pozione pelle di corteccia]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
           ],
         },
         {
@@ -730,7 +731,7 @@ export const SETTLERS: ArticleGroup = {
             'Per {{bark.seconds}} s dopo il sorso ogni freccia che lo raggiunge, da qualsiasi lato, ha il {{bark.chancePct}}% di probabilità di rimbalzare senza danno. Lo scudo della spada corta agisce a parte e viene provato per primo.',
             'Rimbalzano solo le frecce. I colpi nel corpo a corpo e le pietre delle catapulte arrivano come sempre.',
             'Quando la corteccia svanisce, la prossima ferita da freccia fa bere il sorso successivo.',
-            "Un corpo sotto l'effetto della pozione sembra legno solcato con un riflesso verde.",
+            "Un corpo sotto l'effetto della pozione sembra legno solcato con un riflesso chiaro.",
           ],
         },
         {

@@ -549,6 +549,7 @@ export const SETTLERS: ArticleGroup = {
             "With Food on, a soldier without it takes [[good:food_simple|Food]] from a store before he fetches Mead, so the two turn at once into [[good:provisions|Provisions]] in his bag. A soldier with Provisions or a Wanderer's Amulet gets neither Food nor Mead, and one with a Nourishing potion gets no Food.",
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
+            "The Assistant hands [[good:potion_berserker|Berserker's Brew]] and the [[good:potion_bark_skin|Bark Skin Potion]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
           ],
         },
         {
@@ -705,7 +706,7 @@ export const SETTLERS: ArticleGroup = {
             "For {{bark.seconds}} s after the sip every arrow that reaches him, from any side, has a {{bark.chancePct}}% chance to glance off without damage. The short sword's shield works apart from it and is tried first.",
             'Only arrows glance off. Blows in a hand-to-hand fight and catapult stones land as always.',
             'When the bark wears off, the next arrow wound drinks the next sip.',
-            'A body under the potion looks like furrowed wood with a green sheen.',
+            'A body under the potion looks like furrowed wood with a pale sheen.',
           ],
         },
         {

@@ -11,6 +11,7 @@ export type AssistantCommand =
   | AssistantWeaponVetoCommand
   | AssistantArmorOrderCommand
   | AssistantWeaponOrderCommand
+  | AssistantDraughtOrderCommand
   | AssistantCounterCommand
   | AssistantPostGraduatesCommand
   | AssistantMoveFlagsCommand
@@ -90,6 +91,23 @@ type AssistantWeaponOrderCommand = {
   readonly intent: AssistantArmingIntent;
   /** Every weapon good of the class, once each; any other list skips the command. */
   readonly order: readonly number[];
+};
+
+type AssistantDraughtOrderCommand = {
+  /**
+   * Set the weapon line of one battle draught in `player`'s assistant hand-out, held on the per-player
+   * `AssistantDraughtOrders` carrier: a fighter holding an earlier weapon of `order` is served before one
+   * holding a later, and one holding an `off` weapon never takes the draught.
+   */
+  readonly kind: 'setAssistantDraughtOrder';
+  /** The player slot (`[0, MAX_PLAYERS)`); an out-of-range slot skips the command. */
+  readonly player: number;
+  /** The content good type id; a good that is no battle draught is skipped. */
+  readonly goodType: number;
+  /** Every weapon good the draught serves, once each; any other list skips the command. */
+  readonly order: readonly number[];
+  /** Goods of `order`; any other good skips the command. */
+  readonly off: readonly number[];
 };
 
 /**

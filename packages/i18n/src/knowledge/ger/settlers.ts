@@ -558,6 +558,7 @@ export const SETTLERS: ArticleGroup = {
             'Ist Nahrung eingeschaltet, holt sich ein Soldat ohne Nahrung [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met holt, sodass beides in seinem Gepäck sofort zu [[good:provisions|Proviant]] wird. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Nahrung noch Met, einer mit einem Nahrungstrank keine Nahrung.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
             'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
+            '[[good:potion_berserker|Berserkertrank]] und [[good:potion_bark_skin|Rindenhauttrank]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
           ],
         },
         {
@@ -718,7 +719,7 @@ export const SETTLERS: ArticleGroup = {
             'Nach dem Schluck prallt {{bark.seconds}} s lang jeder Pfeil, der ihn erreicht, egal von welcher Seite, mit {{bark.chancePct}}% Chance ohne Schaden ab. Der Schild des Kurzschwerts wirkt getrennt davon und wird zuerst geprüft.',
             'Nur Pfeile prallen ab. Schläge im Nahkampf und Katapultsteine treffen wie immer.',
             'Ist die Rinde vergangen, trinkt er bei der nächsten Pfeilwunde den nächsten Schluck.',
-            'Ein Körper unter dem Trank sieht aus wie gefurchtes Holz mit grünem Schimmer.',
+            'Ein Körper unter dem Trank sieht aus wie gefurchtes Holz mit hellem Schimmer.',
           ],
         },
         {

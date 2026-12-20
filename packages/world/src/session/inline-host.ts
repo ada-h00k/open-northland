@@ -65,6 +65,7 @@ export function inlineSessionHost(sim: Simulation, options: InlineSessionHostOpt
     assistantWithheldGrants: (player) => sim.assistantWithheldGrants(player),
     assistantArmorOrder: (player, intent) => sim.assistantArmorOrder(player, intent),
     assistantWeaponOrder: (player, intent) => sim.assistantWeaponOrder(player, intent),
+    assistantDraughtOrders: (player) => sim.assistantDraughtOrders(player),
     assistantPostsGraduates: (player) => sim.assistantPostsGraduates(player),
     assistantMovesFlags: (player) => sim.assistantMovesFlags(player),
     assistantUpgradesTools: (player) => sim.assistantUpgradesTools(player),

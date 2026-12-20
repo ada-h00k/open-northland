@@ -61,13 +61,14 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
 export const GIVE_SWITCH_IDS: readonly GiveSwitchId[] = GRANT_IDS.filter(
   (id): id is GiveSwitchId => id in GIVE_SWITCH_GOODS,
 );
+/** The give switches of the battle draughts, which go to soldiers alone, by a weapon line of their own. */
+export const DRAUGHT_LINE_SWITCH_IDS: readonly GiveSwitchId[] = ['giveBerserkerBrew', 'giveBarkSkin'];
 /** The give switches that choose their audience as well: any set of the three groups, none being off.
  *  Gear has no audience, since tools already go only to the trades that work with them, and nor has food,
- *  which only a soldier carries, or a rage draught, which only a soldier who fights hand to hand takes. */
+ *  which only a soldier carries, or a battle draught, which only a soldier takes. */
 export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveMead',
   'giveHealingPotions',
-  'giveBarkSkin',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',

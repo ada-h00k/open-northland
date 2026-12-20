@@ -342,6 +342,7 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
     setAssistantWeaponVeto: [{ player: SEAT, goodType: SWORD, vetoed: true }],
     setAssistantWeaponOrder: [{ player: SEAT, intent: 'trainSword', order: [SWORD] }],
     setAssistantArmorOrder: [{ player: SEAT, intent: 'trainBow', order: [SHOES, WOOD], off: [WOOD] }],
+    setAssistantDraughtOrder: [{ player: SEAT, goodType: SHOES, order: [SWORD], off: [SWORD] }],
     setProductionGoods: [{ entity: t.worker, goods: [WOOD] }],
     setProductionCount: [{ entity: t.worker, goodType: WOOD, count: 3 }],
     setDefenceMode: [{ building: t.hq, enabled: true }],

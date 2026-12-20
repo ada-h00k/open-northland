@@ -1572,6 +1572,11 @@ export const plGame = {
         label: 'Zbroja',
         tip: 'Rekrut bierze zbroję od lewej do prawej: pierwszą, która jest w magazynie. Gdy żadnej nie ma, idzie bez zbroi.',
       },
+      draughtLine: {
+        label: 'Broń',
+        tip: 'Żołnierze idą po nią w kolejności swoich broni, od lewej do prawej: gdy brakuje sztuk, pierwsi dostają ci z wcześniejszą bronią. Z przekreśloną bronią nie biorą jej nigdy.',
+        chipOff: '{name} (żołnierze z nią nie biorą)',
+      },
       gearChip: {
         chip: '{name} (wybór {rank})',
         chipOff: '{name} (nie dla tej klasy)',
@@ -1641,7 +1646,7 @@ export const plGame = {
         },
         giveBarkSkin: {
           label: 'Mikstura korowej skóry',
-          tip: 'Każdy bez mikstury korowej skóry pójdzie po nią do magazynu.',
+          tip: 'Każdy żołnierz bez mikstury korowej skóry pójdzie po nią do magazynu, w kolejności broni poniżej.',
         },
         giveStrengthAmulet: {
           label: 'Amulet siły',

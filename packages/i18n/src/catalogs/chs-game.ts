@@ -1550,6 +1550,11 @@ export const chsGame = {
         label: '护甲',
         tip: '新兵从左到右领取护甲：库存中的第一件。没有则不穿护甲。',
       },
+      draughtLine: {
+        label: '武器',
+        tip: '士兵按所持武器从左到右的顺序领取：库存不足时，武器排在前面的先领。持有划掉武器的士兵永不领取。',
+        chipOff: '{name}（持此武器的士兵不领取）',
+      },
       gearChip: {
         chip: '{name}（第 {rank} 选择）',
         chipOff: '{name}（不发给此兵种）',
@@ -1611,7 +1616,7 @@ export const chsGame = {
         },
         giveBarkSkin: {
           label: '树皮药水',
-          tip: '每个没有树皮药水的男人都会去仓库领一瓶。',
+          tip: '每个没有树皮药水的士兵都会去仓库领一瓶，按下方的武器顺序。',
         },
         giveStrengthAmulet: {
           label: '力量护符',

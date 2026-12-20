@@ -549,6 +549,7 @@ export const SETTLERS: ArticleGroup = {
             'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, a z Odżywczą miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
+            '[[good:potion_berserker|Wywar Berserkera]] i [[good:potion_bark_skin|Miksturę Korowej Skóry]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
           ],
         },
         {
@@ -705,7 +706,7 @@ export const SETTLERS: ArticleGroup = {
             'Przez {{bark.seconds}} s po łyku każda strzała, która do niego doleci, z dowolnej strony, ma {{bark.chancePct}}% szansy odbić się bez obrażeń. Tarcza krótkiego miecza działa osobno i próbuje pierwsza.',
             'Odbijają się tylko strzały. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
             'Gdy kora zejdzie, następna rana od strzały wypija kolejny łyk.',
-            'Postać pod działaniem mikstury wygląda jak z bruzdowanego drewna z zielonym połyskiem.',
+            'Postać pod działaniem mikstury wygląda jak z bruzdowanego drewna z jasnym połyskiem.',
           ],
         },
         {

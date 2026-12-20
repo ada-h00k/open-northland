@@ -13,6 +13,7 @@ import { centralWindowPlacer, createHudWindow } from '@open-northland/ui/window'
 import {
   type AssistantGrantId,
   AUDIENCE_SWITCH_IDS,
+  DRAUGHT_LINE_SWITCH_IDS,
   GIVE_SWITCH_GOODS,
   type GiveSwitchId,
 } from '@open-northland/world/game/assistant-grant-ids';
@@ -85,6 +86,14 @@ export interface AssistantGearSeam {
   set(intent: ClassIntent, choice: GearLine): boolean;
 }
 
+/** The weapon line of each battle draught's give switch for the watched seat, and the command that sets
+ *  it; an empty line for any other switch. */
+export interface AssistantDraughtSeam {
+  read(id: GiveSwitchId): GearLine;
+  /** False when the write was rejected, which the window must not echo. */
+  set(id: GiveSwitchId, choice: GearLine): boolean;
+}
+
 /** Whose assistant the window shows: a seat the player commands, a watched seat's (read only), or nobody's. */
 export type AssistantAccess = 'control' | 'watching' | 'noSeat';
 
@@ -94,6 +103,7 @@ export interface AssistantSource {
   readonly switches: AssistantSwitchesSeam;
   readonly weapons: AssistantGearSeam;
   readonly armor: AssistantGearSeam;
+  readonly draughts: AssistantDraughtSeam;
   readonly bookings: () => AssistantBookings;
   /** How many men each give switch would still dress, beside the stock it draws on. */
   readonly shortages: () => AssistantShortages;
@@ -225,6 +235,19 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     }
     deps.cue('confirm');
     pendingGear.hold(`${kind}:${intent}`, next, live, tick);
+    return true;
+  };
+
+  const pendingDraughts = new PressHold<GiveSwitchId, GearLine>(sameGear);
+  const draughtNow = (id: GiveSwitchId): GearLine => pendingDraughts.shown(id, deps.draughts.read(id), tick);
+  const pressDraught = (id: GiveSwitchId, next: GearLine): boolean => {
+    const live = deps.draughts.read(id);
+    if (!deps.draughts.set(id, next)) {
+      deps.cue('fail');
+      return false;
+    }
+    deps.cue('confirm');
+    pendingDraughts.hold(id, next, live, tick);
     return true;
   };
 
@@ -509,7 +532,8 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   };
   /** A give row: the first good's icon with the stock of every good the switch grants and the men its
    *  current choice would still dress (nobody while it is off, its chosen groups alone for a drink and an
-   *  amulet), and either an on/off switch or, for a drink and an amulet, one switch per group. */
+   *  amulet), and either an on/off switch or, for a drink and an amulet, one switch per group. A battle
+   *  draught's row carries its weapon line. */
   const giveRow = (id: GiveSwitchId): HTMLElement => {
     const goods = GIVE_SWITCH_GOODS[id];
     const { art, count, lack } = goodArt(goods[0], ROW_ICON_PX);
@@ -529,6 +553,20 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       setHidden(lack, lacking === 0);
       setHidden(gear.row, !giveRowShown(deps.madeBySeat(id), amount));
     });
+    if (DRAUGHT_LINE_SWITCH_IDS.includes(id)) {
+      const strip = createGearStrip({
+        label: copy.draughtLine.label,
+        tip: copy.draughtLine.tip,
+        chips: { ...copy.gearChip, chipOff: copy.draughtLine.chipOff },
+        paintGood: deps.paintGood,
+        goodIdOf: deps.goodIdOf,
+        goodLabel: deps.goodLabel,
+        change: (choice) => pressDraught(id, choice),
+      });
+      strip.element.classList.add('on-asst-gear--draught');
+      gear.row.append(strip.element);
+      updates.push(() => strip.update(draughtNow(id), writable, stockOf));
+    }
     return gear.row;
   };
   /** Every group off is the row off. */
