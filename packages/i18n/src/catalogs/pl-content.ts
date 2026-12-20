@@ -877,6 +877,16 @@ export const plContent = {
       summary:
         'Czterech osadników idzie na wschód i po kilku krokach ich Energia spada do poziomu, przy którym pije się miód pitny. Cywil, żołnierz i żołnierz z zakazaną regeneracją zatrzymują się na drodze, piją łyk miodu z animacją jedzenia i idą dalej, a ich Energia i Wytrzymałość spadają wolniej. Drugi żołnierz z zakazaną regeneracją mija wrogiego żołnierza, nie otwiera miodu i maszeruje dalej.',
     },
+    'settler-effects': {
+      title: 'Efekty na osadnikach',
+      summary:
+        'Rząd żołnierzy z zakazem regeneracji, każdy pod modyfikatorami, które jego panel pokazuje obok ekwipunku: łyk miodu pitnego, zmęczenie, wyczerpanie, głód, wychłodzenie, pełne zamrożenie, zasady mapy i cztery efekty naraz, więcej, niż mieści pasek.',
+      stages: {
+        row: 'Rząd',
+        chill: 'Schłodź ponownie',
+        freeze: 'Zamroź ponownie',
+      },
+    },
     'soldier-provisions': {
       title: 'Jedzenie żołnierza',
       summary:

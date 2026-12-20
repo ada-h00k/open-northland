@@ -119,7 +119,7 @@ export interface SettlerPanelModel extends RefusableOrders {
   readonly status: SettlerStatusModel;
   /** Health, then the need bars the person carries. */
   readonly bars: readonly PanelBar[];
-  /** The modifiers acting on the person's needs, harmful first; empty without any. */
+  /** The modifiers acting on the person, in the strip's order; empty without any. */
   readonly effects: readonly ActiveEffect[];
   readonly workplace: SettlerWorkplaceRow | null;
   readonly workArea: SettlerWorkAreaRow | null;
@@ -289,7 +289,10 @@ export function settlerPanelModel(
     meta: metaLine(ctx, snapshot, ent, foreign, role),
     status,
     bars,
-    effects: bars.some((bar) => bar.need !== undefined) ? activeEffects(ctx, ent, snapshot.tick) : [],
+    effects: activeEffects(ctx, snapshot, ent, {
+      needs: bars.some((bar) => bar.need !== undefined),
+      foreign,
+    }),
   };
   if (animal) {
     // The person's trade and household wait stashed away; the form shows its name and species only.

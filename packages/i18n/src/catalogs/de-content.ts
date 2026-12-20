@@ -884,6 +884,16 @@ export const deContent = {
       summary:
         'Vier Siedler gehen nach Osten, und nach ein paar Schritten sinkt ihre Energie auf die Stufe, bei der Met getrunken wird. Ein Zivilist, ein Soldat und ein Soldat, dem Regeneration verboten ist, halten auf dem Weg an, trinken einen Schluck Met wie beim Essen und gehen weiter, Energie und Kondition sinken nun langsamer. Ein zweiter Soldat mit verbotener Regeneration geht an einem feindlichen Soldaten vorbei, lässt seinen Met zu und marschiert weiter.',
     },
+    'settler-effects': {
+      title: 'Effekte auf Siedlern',
+      summary:
+        'Eine Reihe Soldaten mit verbotener Regeneration, jeder unter den Modifikatoren, die sein Fenster neben der Ausrüstung zeigt: ein Schluck Met, Müdigkeit, Erschöpfung, Hunger, Kälte, ganz eingefroren, die Regeln der Karte und vier Effekte zugleich, mehr als die Leiste fasst.',
+      stages: {
+        row: 'Die Reihe',
+        chill: 'Wieder unterkühlen',
+        freeze: 'Wieder einfrieren',
+      },
+    },
     'soldier-provisions': {
       title: 'Essen des Soldaten',
       summary:

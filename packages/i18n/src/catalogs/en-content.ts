@@ -879,6 +879,16 @@ export const enContent = {
       summary:
         'Four settlers walk east and reach the Energy level mead is drunk at a few steps out. A civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink a sip of mead with the eating animation and walk on, their Energy and Stamina dropping slower. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead corked and marches on.',
     },
+    'settler-effects': {
+      title: 'Effects on settlers',
+      summary:
+        "A row of soldiers with regeneration prohibited, each under the modifiers its panel shows beside the equipment: a sip of mead, tiredness, exhaustion, starving, frost, a full freeze, the map's own rules, and four effects at once, more than the strip has room for.",
+      stages: {
+        row: 'The row',
+        chill: 'Chill again',
+        freeze: 'Freeze again',
+      },
+    },
     'soldier-provisions': {
       title: "A soldier's food",
       summary:

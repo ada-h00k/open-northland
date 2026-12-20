@@ -35,13 +35,14 @@ describe('effects strip', () => {
     expect(effectTooltip(effect('drainRelief', { secondsLeft: TIMED_SECONDS }))).toBe(
       'drainRelief\ndrainRelief text\n1:15 left.',
     );
-    expect(effectTooltip(effect('tired', { until: 'Until rested.' }))).toBe(
-      'tired\ntired text\nUntil rested.',
+    expect(effectTooltip(effect('starving', { until: 'Until he eats.' }))).toBe(
+      'starving\nstarving text\nUntil he eats.',
     );
+    expect(effectTooltip(effect('mapRules'))).toBe('mapRules\nmapRules text');
   });
 
   it('shows every effect that fits, else the first ones and one cell for the rest', () => {
-    const three = [effect('tired'), effect('tired'), effect('tired')];
+    const three = [effect('frost'), effect('starving'), effect('tired')];
     expect(effectCells(three).map((cell) => cell.kind)).toEqual(['effect', 'effect', 'effect']);
     const four = [...three, effect('drainRelief')];
     const cells = effectCells(four);

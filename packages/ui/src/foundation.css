@@ -4180,7 +4180,8 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 }
 /* The modifiers acting on the person: a column of lighter cells than a socket's well, from the first socket
    row's top. Three 20 px cells and their two gaps span the two 30 px socket rows and the 5 px between. A
-   harm sits in a square, a help in a circle, so the shape tells them apart as well as the rim's colour. */
+   harm sits in a square, a help or a rule the map set in a circle, so the shape tells them apart as well as
+   the rim's colour. */
 .on-hud .on-effects {
   grid-area: 1 / 2;
   display: flex;

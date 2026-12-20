@@ -747,7 +747,8 @@ export function isControlledAnimal(e: SnapshotEntity): boolean {
   return isAnimalForm(e) && ownerPlayerOf(e) !== undefined;
 }
 
-function hasMissionBehaviour(e: SnapshotEntity, bits: number): boolean {
+/** Whether a script set any of `bits` (`MISSION_BEHAVIOUR`) on the settler. */
+export function hasMissionBehaviour(e: SnapshotEntity, bits: number): boolean {
   const behaviour = e.components.MissionBehaviour as { flags?: unknown } | undefined;
   return ((num(behaviour?.flags) ?? 0) & bits) !== 0;
 }

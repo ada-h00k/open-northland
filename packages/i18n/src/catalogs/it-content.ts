@@ -887,6 +887,16 @@ export const itContent = {
       summary:
         "Quattro coloni camminano verso est e dopo pochi passi la loro energia scende al livello a cui si beve l'idromele. Un civile, un soldato e un soldato a cui è vietata la rigenerazione si fermano lungo la strada, bevono un sorso di idromele come quando mangiano e ripartono, con energia e resistenza che calano più lentamente. Un secondo soldato con la rigenerazione vietata passa accanto a un soldato nemico, lascia chiuso l'idromele e prosegue.",
     },
+    'settler-effects': {
+      title: 'Effetti sui coloni',
+      summary:
+        "Una fila di soldati con la rigenerazione vietata, ognuno sotto i modificatori che il suo pannello mostra accanto all'equipaggiamento: un sorso di idromele, stanchezza, sfinimento, fame, freddo, congelamento completo, le regole della mappa e quattro effetti insieme, più di quanti la striscia ne contenga.",
+      stages: {
+        row: 'La fila',
+        chill: 'Raffredda di nuovo',
+        freeze: 'Congela di nuovo',
+      },
+    },
     'soldier-provisions': {
       title: 'Il cibo del soldato',
       summary:
