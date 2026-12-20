@@ -26,6 +26,7 @@ import { deckShipOf } from '../../../../../conflict/deck-archers.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
 import { isInvulnerableHuman } from '../../../../../conflict/invulnerable.js';
 import { noteOffence } from '../../../../../conflict/offenders.js';
+import { stirRage } from '../../../../../conflict/rage.js';
 import { combatTargetNode } from '../../../../../conflict/target-node.js';
 import { isStructureTarget } from '../../../../../conflict/targeting.js';
 import { attackClipTiming } from '../../../../../conflict/weapons.js';
@@ -258,6 +259,8 @@ export function resolveCombatHit(
   // A shot grants its striker's once for all it strikes (`projectileSystem`).
   const survives = world.get(target, Health).hitpoints > 0;
   if (dealt > 0) {
+    if (source === 'melee') stirRage(world, ctx, attacker);
+    if (survives) stirRage(world, ctx, target);
     const blowTicks = source === 'melee' ? meleeClipTicks(world, ctx, attacker) : (blow.blowTicks ?? 0);
     const share = blow.blowShare ?? WHOLE_CLIP;
     if (source === 'melee') {

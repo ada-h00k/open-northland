@@ -1128,6 +1128,9 @@ export const enGame = {
       damageTaken: '-{pct}% damage taken',
       walk: 'Faster march',
       frost: 'Chills and freezes on hit',
+      rage: 'Rage {seconds} s: blows +{attack}%, walk +{walk}%, damage taken -{taken}%',
+      rageSpent: 'then spent for {seconds} s',
+      rageMelee: 'hand-to-hand fighters only',
       uses: '{count} sips',
       lasting: 'Never wears out',
       portions: '{count} portions',
@@ -1659,6 +1662,10 @@ export const enGame = {
         giveHealingPotions: {
           label: 'Healing potions',
           tip: 'Every man without a healing potion fetches one from the store. The Healing Potion first, the small one when none is left.',
+        },
+        giveBerserkerBrew: {
+          label: "Berserker's Brew",
+          tip: 'Every soldier without one fetches one from the store. Those who fight at range take none.',
         },
         giveFoodAmulet: {
           label: 'Nourishing Amulet',

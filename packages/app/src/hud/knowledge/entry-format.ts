@@ -6,6 +6,7 @@ import type {
   KnowledgeStatus,
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
+import { rageEffectClauses } from '../details-panel/model/good-effect.js';
 import { SECONDS_PER_TICK } from './base.js';
 import { clipSeconds, isRanged, perSecond } from './combat.js';
 import { durationText } from './facts/reader.js';
@@ -173,6 +174,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(walkStepTicksSaved === undefined
       ? []
       : [formatMessage(text.step, { time: preciseSecondsText(secondsOf(walkStepTicksSaved)) })]),
+    ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
   ];
 }
 

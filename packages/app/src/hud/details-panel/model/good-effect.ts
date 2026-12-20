@@ -1,4 +1,4 @@
-import type { EquipClass } from '@open-northland/data';
+import type { EquipClass, EquipRage } from '@open-northland/data';
 import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
 import { TICKS_PER_MINUTE } from '@open-northland/sim';
 
@@ -35,6 +35,21 @@ export function eatenInPortions(equip: EquipClass): boolean {
   return equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
 }
 
+/** What a rage draught does, one clause each: the rage, the spent spell after it and who drinks it. */
+export function rageEffectClauses(rage: EquipRage): readonly string[] {
+  const copy = messages().hud.goodEffect;
+  return [
+    formatMessage(copy.rage, {
+      seconds: rage.seconds,
+      attack: rage.attackPacePct - WHOLE_PCT,
+      walk: rage.walkPacePct - WHOLE_PCT,
+      taken: WHOLE_PCT - rage.damageTakenPct,
+    }),
+    ...(rage.spentSeconds > 0 ? [formatMessage(copy.rageSpent, { seconds: rage.spentSeconds })] : []),
+    copy.rageMelee,
+  ];
+}
+
 function effectLine(equip: EquipClass, counted: boolean): string {
   const copy = messages().hud.goodEffect;
   const parts: string[] = [];
@@ -64,6 +79,7 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   }
   if (equip.walkStepTicksSaved !== undefined) parts.push(copy.walk);
   if (equip.frostOnHitPct !== undefined) parts.push(copy.frost);
+  if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));
   if (parts.length === 0) return '';
   if (!equip.wears) parts.push(copy.lasting);
   else if (counted && equip.uses !== undefined) {

@@ -49,6 +49,11 @@ const FOOD = 3;
 const PROVISIONS = 30;
 /** The fixture's small healing potion, and a big one of the same effect this suite appends. */
 const HEAL_SMALL = 16;
+const HEAL_BIG = 60;
+/** A rage draught and a ranged soldier weapon this suite appends. */
+const BREW = 61;
+const TEST_BOW = 91;
+const ARROW = 1;
 const FOOD_POTION = 14;
 const STAMINA_POTION = 15;
 const FOOD_AMULET = 23;
@@ -206,6 +211,63 @@ function swordCounter(sim: Simulation, infinite: boolean): void {
     value: 0,
     infinite,
   });
+}
+
+/** The shared fixture plus the big healing potion: the small one's effect in a five-sip bottle. */
+function twoBottleContent(): ContentSet {
+  const base = testContent();
+  return parseContentSet({
+    ...base,
+    goods: [
+      ...base.goods,
+      {
+        typeId: HEAL_BIG,
+        id: 'potion_heal_big',
+        weight: 0,
+        equip: { category: 'misc', wears: true, uses: 5, restorePct: { healthMax: 40 } },
+      },
+    ],
+  });
+}
+
+/** The shared fixture plus a rage draught; with `soldiersShoot`, the soldier trade fights with a bow. */
+function brewContent(soldiersShoot = false): ContentSet {
+  const base = testContent();
+  const sample = base.goods[0];
+  const axe = base.weapons[0];
+  if (sample === undefined || axe === undefined) throw new Error('expected a good and a weapon');
+  return {
+    ...base,
+    goods: [
+      ...base.goods,
+      {
+        ...sample,
+        typeId: BREW,
+        id: 'test_rage_draught',
+        atomics: {},
+        equip: {
+          category: 'misc',
+          wears: true,
+          uses: 2,
+          rage: {
+            seconds: 10,
+            attackPacePct: 150,
+            walkPacePct: 120,
+            damageTakenPct: 50,
+            spentSeconds: 4,
+            spentAttackPacePct: 80,
+            spentWalkPacePct: 60,
+          },
+        },
+      },
+    ],
+    weapons: soldiersShoot
+      ? [
+          ...base.weapons,
+          { ...axe, typeId: TEST_BOW, id: 'test_bow', jobType: FIGHTER_JOB, munitionType: ARROW },
+        ]
+      : base.weapons,
+  };
 }
 
 /** The shared fixture plus a workplace that CONSUMES a wearable - the `work_coin_mint` shape, which
@@ -618,6 +680,48 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     sim.run(ERRAND_TICKS);
 
     expect(sim.world.get(live, Equipment).boots?.goodType).toBe(SHOES);
+  });
+
+  it('hands a rage draught to a soldier who fights hand to hand, never to a worker or a civilian', () => {
+    const sim = new Simulation({ seed: 1, content: brewContent(), map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    const fighter = ownedSettler(sim, 2, 2);
+    enlist(sim, fighter);
+    const woodcutter = ownedSettler(sim, 2, 4);
+    const civilian = ownedSettler(sim, 2, 5);
+    setSettlerJob(sim.world, civilian, CIVILIST_JOB);
+    pileAt(sim, 12, 2, BREW, 5);
+    pileAt(sim, 12, 4, MEAD, 5);
+    grant(sim, BREW);
+    grant(sim, MEAD);
+
+    sim.run(4 * ERRAND_TICKS);
+
+    const carried = (e: Entity): number[] =>
+      sim.world
+        .get(e, Equipment)
+        .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
+        .sort((a, b) => a - b);
+    expect(carried(fighter)).toEqual([MEAD, BREW]);
+    expect(carried(woodcutter)).toEqual([MEAD]);
+    expect(carried(civilian)).toEqual([MEAD]);
+  });
+
+  it('hands no rage draught to a soldier armed at range', () => {
+    const sim = new Simulation({ seed: 1, content: brewContent(true), map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    const archer = ownedSettler(sim, 2, 2);
+    enlist(sim, archer);
+    pileAt(sim, 12, 2, BREW, 5);
+    pileAt(sim, 12, 4, MEAD, 5);
+    grant(sim, BREW);
+    grant(sim, MEAD);
+
+    sim.run(4 * ERRAND_TICKS);
+
+    expect(sim.world.get(archer, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]))).toEqual([
+      MEAD,
+    ]);
   });
 
   it('hands each group only the goods it receives: civilians, workers and soldiers apart', () => {

@@ -30,6 +30,7 @@ import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
 import { formingPlaceIn, isWornAtMost } from '../../equipment/index.js';
+import { mayDrinkRageDraught } from '../../equipment/rage-drinker.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import {
   heldJobOf,
@@ -110,6 +111,8 @@ interface GrantSpec {
   readonly leavesPost: boolean;
   /** A good kept to soldiers, which no other man is sent for. */
   readonly soldierOnly: boolean;
+  /** A rage draught, which goes only to one it works for ({@link mayDrinkRageDraught}). */
+  readonly rages: boolean;
 }
 
 export function dispatchAssistantGrants(pass: PlannerPass): void {
@@ -165,6 +168,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     for (let w = 0; w < wanted.length; w++) {
       const spec = wanted[w] as GrantSpec;
       if (posted && !spec.leavesPost) continue;
+      if (spec.rages && !mayDrinkRageDraught(world, ctx, e)) continue;
       const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade);
       if (slot === null) continue;
       const goodType = spec.goodType;
@@ -350,6 +354,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         toolRank: toolRankOf(equip),
         leavesPost: equip.needDrainRelief !== undefined && equip.restorePct === undefined,
         soldierOnly: equip.soldierOnly === true,
+        rages: equip.rage !== undefined,
         uses: equip.uses ?? 0,
       });
     }
@@ -501,7 +506,7 @@ export interface OwedGrant {
 }
 
 /**
- * The grants `e`'s owner still owes him, strongest first: each good his trade and group may take, with a
+ * The grants `e`'s owner still owes him, strongest first: each good his trade, group and arms may take, with a
  * free slot for it (or a weaker tool, while the upgrade switch is on) and a unit of his side's stock that
  * no errand underway holds, wherever it lies. The dispatch's rules without its beat and its walk-off gates,
  * for an errand out at a store to chain its next fetch; a tower's garrison chains none.
@@ -523,6 +528,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   const owed: OwedGrant[] = [];
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
+    if (spec.rages && !mayDrinkRageDraught(world, ctx, e)) continue;
     const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade);
     if (slot === null || !stock.exceeds(owner, spec.goodType, underway?.get(spec.goodType) ?? 0)) continue;
     owed.push({ goodType: spec.goodType, category: spec.category, slot });

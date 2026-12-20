@@ -13,6 +13,7 @@ export type GiveSwitchId =
   | 'giveFoodPotions'
   | 'giveStaminaPotions'
   | 'giveHealingPotions'
+  | 'giveBerserkerBrew'
   | 'giveFoodAmulet'
   | 'giveStaminaAmulet'
   | 'giveStrengthAmulet'
@@ -30,6 +31,7 @@ export const GRANT_IDS: readonly AssistantGrantId[] = [
   'giveFoodPotions',
   'giveStaminaPotions',
   'giveHealingPotions',
+  'giveBerserkerBrew',
   'giveFoodAmulet',
   'giveStaminaAmulet',
   'giveStrengthAmulet',
@@ -55,6 +57,7 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
   giveFoodPotions: ['potion_food_big', 'potion_food_small'],
   giveStaminaPotions: ['potion_stamina_big', 'potion_stamina_small'],
   giveHealingPotions: ['potion_heal_big', 'potion_heal_small'],
+  giveBerserkerBrew: ['potion_berserker'],
   giveFoodAmulet: ['amulet_food'],
   giveStaminaAmulet: ['amulet_stamina'],
   giveStrengthAmulet: ['amulet_strength'],
@@ -69,7 +72,7 @@ export const GIVE_SWITCH_IDS: readonly GiveSwitchId[] = GRANT_IDS.filter(
 );
 /** The give switches that choose their audience as well: any set of the three groups, none being off.
  *  Gear has no audience, since tools already go only to the trades that work with them, and nor has food,
- *  which only a soldier carries. */
+ *  which only a soldier carries, or a rage draught, which only a soldier who fights hand to hand takes. */
 export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveMead',
   'giveFoodPotions',

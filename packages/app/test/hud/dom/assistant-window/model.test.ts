@@ -6,6 +6,9 @@ import {
   counterFace,
   counterFromFace,
   gearMoved,
+  gearToggled,
+  giveRowShown,
+  PRESS_HOLD_TICKS,
   PressHold,
   trainingNotes,
   UNLIMITED_FACE,
@@ -114,6 +117,18 @@ describe("a drink or amulet row's group switches", () => {
       'soldiers',
     ]);
     expect(audienceWith(['workers'], 'workers', false)).toEqual([]);
+  });
+});
+
+describe('giveRowShown', () => {
+  it('offers the row to a seat whose nation makes the good, stock or none', () => {
+    expect(giveRowShown(true, 0)).toBe(true);
+    expect(giveRowShown(true, 3)).toBe(true);
+  });
+
+  it('offers it to another nation only while that seat holds the good', () => {
+    expect(giveRowShown(false, 0)).toBe(false);
+    expect(giveRowShown(false, 1)).toBe(true);
   });
 });
 

@@ -84,6 +84,12 @@ export function readFrost(
     : null;
 }
 
+/** The phase of the rage draught at work in a body (`Rage`), or `null`. */
+export function readRagePhase(components: Readonly<Record<string, unknown>>): 'raging' | 'spent' | null {
+  const phase = (components.Rage as { phase?: unknown } | undefined)?.phase;
+  return phase === 'raging' || phase === 'spent' ? phase : null;
+}
+
 /**
  * The entity a settler's current atomic acts on (`CurrentAtomic.targetEntity`), or `null` when it runs
  * no atomic or its atomic has no entity target. The id rather than the target's tile, because the

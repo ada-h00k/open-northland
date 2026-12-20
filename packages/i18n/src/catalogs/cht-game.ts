@@ -1085,6 +1085,9 @@ export const chtGame = {
       damageTaken: '承受傷害 -{pct}%',
       walk: '行軍更快',
       frost: '命中時附加寒霜並凍結',
+      rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行軍 +{walk}%，承受傷害 -{taken}%',
+      rageSpent: '之後力竭 {seconds} 秒',
+      rageMelee: '僅限近戰者',
       uses: '{count} 口',
       lasting: '永不耗損',
       portions: '{count} 份',
@@ -1609,6 +1612,10 @@ export const chtGame = {
         giveHealingPotions: {
           label: '治療藥水',
           tip: '每位沒有治療藥水的男性都會去倉庫領一瓶。先拿治療藥水，沒有時才拿小型治療藥水。',
+        },
+        giveBerserkerBrew: {
+          label: '狂戰士藥劑',
+          tip: '每位沒有的士兵都會去倉庫領一瓶。遠程作戰的士兵不領。',
         },
         giveFoodAmulet: {
           label: '營養護符',

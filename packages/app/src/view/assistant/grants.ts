@@ -45,6 +45,33 @@ function resolveGrantGoods(content: GrantContent): ReadonlyMap<GiveSwitchId, rea
   return give;
 }
 
+interface MakerContent extends GrantContent {
+  readonly tribes: ReadonlyArray<{
+    readonly typeId: number;
+    readonly jobEnables: ReadonlyArray<{ readonly kind: string; readonly targetId: number }>;
+  }>;
+}
+
+/** Whether a seat building as `buildTribes` makes a give switch's good: whether one of those nations has a
+ *  job that enables one of the switch's goods. A switch whose goods no nation crafts (a good formed in the
+ *  bag, a retired recipe) is every nation's. */
+export function giveSwitchMadeBy(
+  content: MakerContent,
+  buildTribes: () => readonly number[],
+): (id: GiveSwitchId) => boolean {
+  const makers = new Map<GiveSwitchId, ReadonlySet<number>>();
+  for (const [id, goods] of resolveGrantGoods(content)) {
+    const made = content.tribes.filter((tribe) =>
+      tribe.jobEnables.some((edge) => edge.kind === 'good' && goods.includes(edge.targetId)),
+    );
+    if (made.length > 0) makers.set(id, new Set(made.map((tribe) => tribe.typeId)));
+  }
+  return (id) => {
+    const tribes = makers.get(id);
+    return tribes === undefined || buildTribes().some((tribe) => tribes.has(tribe));
+  };
+}
+
 /** Live assistant switch seam for the seat `player` names, read on every call so a spectator's
  *  window follows its watched seat; no seat (null, the whole map) reads every switch OFF. A read-only
  *  spectator session (`writable: false`) rejects every write, so the window never echoes a command

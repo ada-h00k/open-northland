@@ -159,6 +159,7 @@ export const enContent = {
     amulet_frost: 'Amulet of Frost',
     amulet_wanderer: "Wanderer's Amulet",
     provisions: 'Provisions',
+    potion_berserker: "Berserker's Brew",
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -236,6 +237,14 @@ export const enContent = {
     'creature-blood': {
       title: 'Creature blood',
       summary: 'Left to right: human, werewolf, weresnake and a 20,000 HP dragon take sword hits.',
+    },
+    'berserker-brew': {
+      title: "Berserker's Brew",
+      summary:
+        'Four duels: a swordsman who drinks the brew, two plain ones, a bowman who carries it and never drinks, and two drinkers against each other. A drinker glows red, then stands dimmed while spent.',
+      stages: {
+        duels: 'Brew duels',
+      },
     },
     frost: {
       title: 'Frost',

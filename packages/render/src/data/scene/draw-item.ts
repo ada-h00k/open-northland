@@ -140,6 +140,8 @@ export interface DrawItem extends Readonly<StaticDrawFields> {
   /** The tick {@link frost} was recorded at, from which it melts; omitted while the body is frozen
    *  solid and its frost holds. */
   readonly frostTick?: number;
+  /** For a settler: the phase of the rage draught at work in the body. */
+  readonly rage?: 'raging' | 'spent';
   /** For a settler: hauling a good (`Carrying` present). Orthogonal to {@link state}, since a settler
    *  can carry while `moving` or `acting`; the loaded gait replaces the empty-handed one (the
    *  original's `..._walk_wood` instead of `..._walk`). For a vehicle: its hold is not empty. */
@@ -312,6 +314,7 @@ export function newDrawItem(
     clipStart: undefined,
     frost: undefined,
     frostTick: undefined,
+    rage: undefined,
     carrying: undefined,
     carryGood: undefined,
     driver: undefined,

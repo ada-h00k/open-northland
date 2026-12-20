@@ -3,6 +3,7 @@ import { Container, type Sprite } from 'pixi.js';
 import { BloodCoats } from '../../data/effects/blood-coats.js';
 import { marksGround } from '../../data/effects/footfall.js';
 import { frostMelts, packedFrost } from '../../data/effects/frost.js';
+import { packedRage } from '../../data/effects/rage.js';
 import type { GhostSource } from '../../data/fog/index.js';
 import { BEARER_GLOW, HOUSE_GLOW, type LightSiteList, lightOn } from '../../data/lighting/light-sites.js';
 import { clamp01 } from '../../data/math.js';
@@ -858,7 +859,7 @@ export class SpritePool {
   private repeatUntilTick(pe: PooledEntity, item: DrawItem, frame: PoolFrame): 'holds' | 'steps' | 'moves' {
     const repeat = repeatWithinTick(pe, item, frame.tick, this.sheet, frame.environmentMotion === true);
     if (repeat === 'moves' || pe.bound.retrying) return 'moves';
-    if (frostMelts(item, frame.tick)) return 'moves';
+    if (frostMelts(item, frame.tick) || item.rage === 'raging') return 'moves';
     return this.bloodCoats.packed(item.ref, frame.tick + frame.alpha) === 0 ? repeat : 'moves';
   }
 
@@ -956,7 +957,7 @@ export class SpritePool {
 
   private coat(pe: PooledEntity, item: DrawItem, frame: PoolFrame): void {
     const time = frame.tick + frame.alpha;
-    coatBody(pe, this.bloodCoats.packed(item.ref, time), packedFrost(item, time));
+    coatBody(pe, this.bloodCoats.packed(item.ref, time), packedFrost(item, time) + packedRage(item, time));
   }
 
   /** Present `item` on `pe` and apply its selection emphasis; whether any emphasis applies. */

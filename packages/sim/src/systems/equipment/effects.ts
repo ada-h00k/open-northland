@@ -6,6 +6,7 @@ import {
   FROST_BLOW_PCT,
   FrostBlows,
   Health,
+  rageDamageTakenPct,
   Settler,
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
@@ -101,10 +102,12 @@ export function scaledTakenDamage(damage: number, takenPct: number): number {
  * The share of a blow's damage its target person takes, after the striker's effects. Original behavior:
  * the defence amulet scales it to its `damageTakenPct`. Our rule: the person's own fight experience cuts
  * it by up to 40%, multiplying with the amulet in one truncation, so full experience under a x0.6 amulet
- * takes x0.36. Every blow on a person passes here once, whatever struck it.
+ * takes x0.36, and a rage draught at work multiplies in its own share. Every blow on a person passes here
+ * once, whatever struck it.
  */
 export function damageTakenBy(world: World, ctx: SystemContext, target: Entity, damage: number): number {
-  const takenPct = carriedEffect(world, ctx.content, target, 'damageTakenPct') ?? PERCENT;
+  const carriedPct = carriedEffect(world, ctx.content, target, 'damageTakenPct') ?? PERCENT;
+  const takenPct = Math.trunc((carriedPct * rageDamageTakenPct(world, target)) / PERCENT);
   return withTakenBonuses(damage, settlerFightUnits(world, target), takenPct);
 }
 

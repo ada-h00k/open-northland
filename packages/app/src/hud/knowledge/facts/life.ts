@@ -91,6 +91,11 @@ function furnitureCovers(base: KnowledgeBase, source: keyof LodgingWear): FactVa
 
 const pctFactor = (pct: FactValue): FactValue => (pct === undefined ? undefined : pct / PERCENT);
 
+const rageOf = (base: KnowledgeBase) => equipOf(base, 'potion_berserker')?.rage;
+/** What a pace or damage percent adds to, or takes off, the whole. */
+const gainPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : pct - PERCENT);
+const lossPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : PERCENT - pct);
+
 const healSip: FactReader = (base) => {
   const pct = equipOf(base, 'potion_heal_small')?.restorePct?.healthMax;
   return pct === undefined ? undefined : (HUMAN_HITPOINTS * pct) / PERCENT;
@@ -235,6 +240,15 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   }),
   'amulet.defenseFactor': oneDecimal((base) => pctFactor(equipOf(base, 'amulet_defense')?.damageTakenPct)),
   'amulet.slots': whole(components.MISC_EQUIP_SLOTS),
+  'brew.uses': whole((base) => equipOf(base, 'potion_berserker')?.uses),
+  'brew.rageSeconds': whole((base) => rageOf(base)?.seconds),
+  'brew.attackPct': whole((base) => gainPct(rageOf(base)?.attackPacePct)),
+  'brew.walkPct': whole((base) => gainPct(rageOf(base)?.walkPacePct)),
+  'brew.takenPct': whole((base) => lossPct(rageOf(base)?.damageTakenPct)),
+  'brew.spentSeconds': whole((base) => rageOf(base)?.spentSeconds),
+  'brew.spentAttackPct': whole((base) => lossPct(rageOf(base)?.spentAttackPacePct)),
+  'brew.spentWalkPct': whole((base) => lossPct(rageOf(base)?.spentWalkPacePct)),
+  'brew.renewSeconds': whole(systems.RAGE_RENEWAL_SECONDS),
 };
 
 export const LIFE_FACTS: Readonly<Record<string, Fact>> = {

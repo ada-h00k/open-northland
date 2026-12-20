@@ -22,8 +22,8 @@ import {
 /** How many of a seat's men a give switch would still dress: those in the switch's pool (the working
  *  trades for a tool, every grown man otherwise) with room for its good and none of its goods, nor a good
  *  formed from them, carried, in all and by group. Approximation of the assistant's pass, which also
- *  leaves a posted guard (for all but mead), a man on an errand and a rider where they are: a count that
- *  stays above zero may hold such men. */
+ *  leaves a posted guard (for all but mead), a man on an errand, a rider and, for a rage draught, a soldier
+ *  armed at range where they are: a count that stays above zero may hold such men. */
 export interface AssistantShortage {
   readonly lacking: number;
   readonly byGroup: Readonly<Record<AssistantGrantGroup, number>>;
@@ -267,7 +267,7 @@ export function assistantShortagesOf(
         slot === 'misc' ? goods.reduce((n, good) => n + sum(tallies.heldOpen.get(good), jobs), 0) : 0;
       return Math.max(0, open - carried);
     };
-    // A tool goes to the working trades alone, every one of them a worker.
+    // A tool goes to the working trades alone, every one of them a worker; a rage draught to the soldiers.
     const byGroup =
       slot === 'tool'
         ? { civilians: 0, workers: lackingAmong(pools.trades), soldiers: 0 }

@@ -36,6 +36,7 @@ import {
   counterFromFace,
   counterRange,
   type GearLine,
+  giveRowShown,
   groupReceives,
   NO_BOOKINGS,
   NOBODY,
@@ -96,6 +97,9 @@ export interface AssistantSource {
   readonly bookings: () => AssistantBookings;
   /** How many men each give switch would still dress, beside the stock it draws on. */
   readonly shortages: () => AssistantShortages;
+  /** Whether the watched seat's nation makes the switch's good; one that does not sees the row only
+   *  while it holds some. */
+  readonly madeBySeat: (id: GiveSwitchId) => boolean;
   readonly access: () => AssistantAccess;
   readonly tooltip: TipChip;
   /** The game's one good-icon painter. */
@@ -149,13 +153,14 @@ const NOTE_GLYPH: Readonly<Record<StatusNoteKey, string>> = {
 /** Iron tools before wooden ones, as the assistant hands them out. */
 const GEAR_ORDER: readonly GiveSwitchId[] = ['giveBoots', 'giveIronTools', 'giveWoodenTools'];
 /** The supplies: a soldier's food and the mead that makes it provisions, as the assistant hands them out,
- *  then the potions by what they restore. */
+ *  then the potions by what they restore and last the fighters' draught. */
 const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveFood',
   'giveMead',
   'giveFoodPotions',
   'giveStaminaPotions',
   'giveHealingPotions',
+  'giveBerserkerBrew',
 ];
 /** The amulets: the three that tend a need, then the four for a fight and the road. */
 const CHARM_ORDER: readonly GiveSwitchId[] = [
@@ -525,6 +530,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       showStock(count, amount, gear.on(), shortageText(shortage, choice, lacking, amount));
       write(lack, String(lacking));
       setHidden(lack, lacking === 0);
+      setHidden(gear.row, !giveRowShown(deps.madeBySeat(id), amount));
     });
     return gear.row;
   };

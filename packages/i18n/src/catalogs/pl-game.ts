@@ -1105,6 +1105,9 @@ export const plGame = {
       damageTaken: '-{pct}% otrzymanych obrażeń',
       walk: 'Szybszy marsz',
       frost: 'Chłodzi i zamraża przy trafieniu',
+      rage: 'Szał {seconds} s: ciosy +{attack}%, marsz +{walk}%, obrażenia -{taken}%',
+      rageSpent: 'potem {seconds} s wyczerpania',
+      rageMelee: 'tylko walczący wręcz',
       uses: 'Łyków: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
@@ -1638,6 +1641,10 @@ export const plGame = {
         giveHealingPotions: {
           label: 'Lecznicze mikstury',
           tip: 'Każdy bez leczniczej mikstury pójdzie po nią do magazynu. Najpierw Lecznicza Mikstura, Mała dopiero gdy tamtych nie ma.',
+        },
+        giveBerserkerBrew: {
+          label: 'Wywar Berserkera',
+          tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu. Walczący na dystans go nie biorą.',
         },
         giveFoodAmulet: {
           label: 'Odżywczy amulet',

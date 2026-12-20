@@ -74,6 +74,11 @@ describe('assistantShortagesOf', () => {
       byGroup: { civilians: 1, workers: 2, soldiers: 1 },
     });
     expect(shortages.giveMead).toEqual({ lacking: 5, byGroup: { civilians: 1, workers: 2, soldiers: 2 } });
+    // A rage draught is the soldiers' alone.
+    expect(shortages.giveBerserkerBrew).toEqual({
+      lacking: 2,
+      byGroup: { civilians: 0, workers: 0, soldiers: 2 },
+    });
   });
 
   it('pools a tool switch over the working trades alone, all of them workers', () => {

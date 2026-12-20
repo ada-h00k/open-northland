@@ -5,7 +5,7 @@ import type { AssistantSource } from '../../../hud/dom/assistant-window/index.js
 import { seatBookingsOf } from '../../assistant/bookings.js';
 import { assistantCountersSeam } from '../../assistant/counters.js';
 import { assistantArmorSeam, assistantWeaponSeam } from '../../assistant/gear-lines.js';
-import { assistantGrantsSeam } from '../../assistant/grants.js';
+import { assistantGrantsSeam, giveSwitchMadeBy } from '../../assistant/grants.js';
 import { memoBySnapshot } from '../../projections/index.js';
 import type { LocalSeat } from './local-seat.js';
 
@@ -15,9 +15,11 @@ export function createSeatAssistant(
     readonly host: SessionHost;
     readonly seat: LocalSeat;
     readonly submit: (command: PlayerCommand) => void;
+    /** The nations a seat may build as. */
+    readonly buildTribes: (player: number) => readonly number[];
   },
 ): AssistantSource {
-  const { host, seat, submit, tooltip, paintGood } = deps;
+  const { host, seat, submit, buildTribes, tooltip, paintGood } = deps;
   const { viewer } = seat;
   // Asked at each press: a defeated seat that plays on gets its orders back.
   const writable = (): boolean => !seat.readOnly();
@@ -32,6 +34,7 @@ export function createSeatAssistant(
     armor: assistantArmorSeam(host, viewer.seat, submit, writable),
     bookings: () => bookingsFor(host.snapshot()),
     shortages: () => assistantShortagesOf(host.snapshot(), host.content, viewer.seat()),
+    madeBySeat: giveSwitchMadeBy(host.content, () => buildTribes(seat.viewerPlayer())),
     access: () => (viewer.seat() === null ? 'noSeat' : seat.readOnly() ? 'watching' : 'control'),
     tooltip,
     paintGood,

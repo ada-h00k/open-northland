@@ -8600,6 +8600,9 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   padding: 3px 4px 3px 2px;
   border-radius: 3px;
 }
+.on-hud .on-asst-row[hidden] {
+  display: none;
+}
 .on-hud .on-asst-row:hover {
   background: #ffffff08;
 }

@@ -159,6 +159,7 @@ export const itContent = {
     amulet_frost: 'Amuleto del gelo',
     amulet_wanderer: 'Amuleto del viandante',
     provisions: 'Provviste',
+    potion_berserker: 'Infuso del berserker',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -237,6 +238,14 @@ export const itContent = {
       title: 'Sangue delle creature',
       summary:
         'Da sinistra a destra: un umano, un lupo mannaro, un serpente mannaro e un dragone da 20.000 PV ricevono colpi di spada.',
+    },
+    'berserker-brew': {
+      title: 'Infuso del berserker',
+      summary:
+        "Quattro duelli: uno spadaccino che beve l'infuso, due normali, un arciere che lo porta e non lo beve mai, e due bevitori uno contro l'altro. Chi beve brilla di rosso, poi resta spento finché è esausto.",
+      stages: {
+        duels: "Duelli con l'infuso",
+      },
     },
     frost: {
       title: 'Brina',

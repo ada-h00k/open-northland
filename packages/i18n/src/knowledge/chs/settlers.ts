@@ -616,6 +616,22 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          h: '狂战士药剂',
+        },
+        {
+          p: '[[good:potion_berserker|狂战士药剂]]和药水、护符一样占一个背包栏位，共{{brew.uses}}口。只有维京人能在[[building:work_druid_01|二级炼金小屋]]酿制。',
+        },
+        {
+          list: [
+            '只有近战者会喝，弓箭手从不喝。英雄可以携带。',
+            '自己的攻击造成伤害或自己受到伤害的那一刻，他会原地自动喝一口。',
+            '一口带来{{brew.rageSeconds}}秒狂暴：攻击快{{brew.attackPct}}%，行军快{{brew.walkPct}}%，每次受击伤害减少{{brew.takenPct}}%。',
+            '狂暴结束后力竭{{brew.spentSeconds}}秒：攻击比平时慢{{brew.spentAttackPct}}%，行军比平时慢{{brew.spentWalkPct}}%。力竭时不喝。',
+            '如果在狂暴的最后{{brew.renewSeconds}}秒内有攻击命中（打出或挨到）且还剩一口，他会喝掉：狂暴延长完整的{{brew.rageSeconds}}秒，中间没有力竭。',
+            '狂暴者身体泛红光，力竭者显得暗淡。',
+          ],
+        },
+        {
           h: '谁能佩戴',
         },
         {

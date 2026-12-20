@@ -1,6 +1,6 @@
 import type { AssistantGrantGroup, Command } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { assistantGrantsSeam } from '../../../src/view/assistant/grants.js';
+import { assistantGrantsSeam, giveSwitchMadeBy } from '../../../src/view/assistant/grants.js';
 
 /** The seam translating the assistant window switches to `setAssistantGrant` and
  *  `setAssistantGrantAudience` commands and back - good ids resolved from the live content by slug, so the
@@ -49,6 +49,35 @@ const HEAL_SMALL = 48;
 const HEAL_BIG = 49;
 const DEFENSE_AMULET = 53;
 
+describe('giveSwitchMadeBy', () => {
+  const VIKING = 11;
+  const FRANK = 12;
+  const BREW = 69;
+  const brewedBy = { kind: 'good', targetId: BREW };
+  const TRIBES = {
+    goods: [...CONTENT.goods, { typeId: BREW, id: 'potion_berserker' }],
+    tribes: [
+      { typeId: VIKING, jobEnables: [brewedBy, { kind: 'house', targetId: MEAD }] },
+      { typeId: FRANK, jobEnables: [] },
+    ],
+  };
+
+  it('says only a seat building as a viking makes the brew', () => {
+    expect(giveSwitchMadeBy(TRIBES, () => [VIKING])('giveBerserkerBrew')).toBe(true);
+    expect(giveSwitchMadeBy(TRIBES, () => [FRANK, VIKING])('giveBerserkerBrew')).toBe(true);
+    expect(giveSwitchMadeBy(TRIBES, () => [FRANK])('giveBerserkerBrew')).toBe(false);
+  });
+
+  it('follows the seat as its nations change and leaves a switch no nation crafts to all nations', () => {
+    let tribes = [FRANK];
+    const madeBy = giveSwitchMadeBy(TRIBES, () => tribes);
+    expect(madeBy('giveMead')).toBe(true);
+    expect(madeBy('giveBerserkerBrew')).toBe(false);
+    tribes = [VIKING];
+    expect(madeBy('giveBerserkerBrew')).toBe(true);
+  });
+});
+
 describe('assistantGrantsSeam', () => {
   it('reads a switch as ON exactly when its content-resolved goods are all granted', () => {
     const seam = assistantGrantsSeam(
@@ -66,6 +95,7 @@ describe('assistantGrantsSeam', () => {
       giveFoodPotions: false,
       giveStaminaPotions: false,
       giveHealingPotions: false, // the big bottle alone: a half-granted potion reads OFF
+      giveBerserkerBrew: false,
       giveFoodAmulet: false,
       giveStaminaAmulet: false,
       giveStrengthAmulet: false,

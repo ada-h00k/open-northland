@@ -50,6 +50,7 @@ export {
   readOwnerPlayer,
   readPersonView,
   readPlayedJob,
+  readRagePhase,
   readScriptedLook,
   readSettlerTribe,
   readShelfPerformance,

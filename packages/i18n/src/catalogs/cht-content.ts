@@ -159,6 +159,7 @@ export const chtContent = {
     amulet_frost: '寒霜護符',
     amulet_wanderer: '旅者護符',
     provisions: '乾糧',
+    potion_berserker: '狂戰士藥劑',
     prey: '戰利品',
     sheep: '綿羊',
     cattle: '牛',
@@ -232,6 +233,14 @@ export const chtContent = {
     'creature-blood': {
       title: '生物的血',
       summary: '由左至右：人類、狼人、蛇人與一隻 20,000 生命值的龍承受劍擊。',
+    },
+    'berserker-brew': {
+      title: '狂戰士藥劑',
+      summary:
+        '四場對決：喝下藥劑的劍士、兩名普通劍士、攜帶藥劑卻從不飲用的弓箭手，以及兩名互相對戰的飲用者。飲用者泛起紅光，力竭時則變得黯淡。',
+      stages: {
+        duels: '藥劑對決',
+      },
     },
     frost: {
       title: '霜凍',

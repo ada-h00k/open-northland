@@ -158,6 +158,7 @@ export const plContent = {
     amulet_frost: 'Amulet Mrozu',
     amulet_wanderer: 'Amulet Wędrowca',
     provisions: 'Prowiant',
+    potion_berserker: 'Wywar Berserkera',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -234,6 +235,14 @@ export const plContent = {
     'creature-blood': {
       title: 'Krew stworzeń',
       summary: 'Od lewej: człowiek, wilkołak, wężołak i smok z 20 000 HP przyjmują ciosy mieczem.',
+    },
+    'berserker-brew': {
+      title: 'Wywar Berserkera',
+      summary:
+        'Cztery pojedynki: miecznik pijący wywar, dwóch zwykłych, łucznik, który go nosi i nigdy nie pije, oraz dwóch pijących naprzeciw siebie. Pijący świeci na czerwono, a potem stoi przygaszony, gdy jest wyczerpany.',
+      stages: {
+        duels: 'Pojedynki z wywarem',
+      },
     },
     frost: {
       title: 'Szron',

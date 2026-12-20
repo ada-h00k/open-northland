@@ -69,6 +69,7 @@ export const GOOD_AMULET_SPEED = 155;
 export const GOOD_AMULET_FROST = 166;
 export const GOOD_PROVISIONS = 167;
 export const GOOD_AMULET_WANDERER = 168;
+export const GOOD_POTION_BERSERKER = 169;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
@@ -143,6 +144,18 @@ const AMULET_CRITICAL_HIT = { chancePct: 35, damagePct: 150 } as const;
 /** Our balance, departing from the original's 50. */
 const AMULET_DEFENSE_DAMAGE_TAKEN_PCT = 60;
 const AMULET_SPEED_STEP_TICKS_SAVED = 2;
+/** The berserker's brew, our balance. Measured at half this length in even and outnumbered fights of
+ *  chain-clad long swords, a rage is worth about one strength or defence amulet while it lasts, and the spent
+ *  spell after it leaves the drinker weaker than an undrugged one. */
+const BERSERKER_RAGE = {
+  seconds: 60,
+  attackPacePct: 130,
+  walkPacePct: 130,
+  damageTakenPct: 75,
+  spentSeconds: 15,
+  spentAttackPacePct: 75,
+  spentWalkPacePct: 75,
+} as const;
 
 /**
  * Set membership is pinned to `tribetypes.ini` `allowequip`, plain food added as our rule. The slot category
@@ -360,6 +373,15 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: false,
     holdsBodyNeeds: true,
+  },
+  {
+    typeId: GOOD_POTION_BERSERKER,
+    id: 'potion_berserker',
+    category: 'misc',
+    wears: true,
+    uses: SMALL_BOTTLE_USES,
+    soldierOnly: true,
+    rage: BERSERKER_RAGE,
   },
 ];
 

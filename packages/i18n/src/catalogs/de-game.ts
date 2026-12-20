@@ -1204,6 +1204,9 @@ export const deGame = {
       damageTaken: '-{pct}% erlittener Schaden',
       walk: 'Schnelleres Marschtempo',
       frost: 'Kühlt und friert bei Treffer ein',
+      rage: 'Raserei {seconds} s: Schläge +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
+      rageSpent: 'danach {seconds} s erschöpft',
+      rageMelee: 'nur für Nahkämpfer',
       uses: 'Schlucke: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
@@ -1783,6 +1786,10 @@ export const deGame = {
         giveHealingPotions: {
           label: 'Heiltränke',
           tip: 'Jeder Mann ohne Heiltrank holt sich einen aus dem Lager. Zuerst den Heiltrank, den kleinen erst, wenn keiner mehr da ist.',
+        },
+        giveBerserkerBrew: {
+          label: 'Berserkertrank',
+          tip: 'Jeder Soldat ohne einen holt sich einen aus dem Lager. Fernkämpfer nehmen keinen.',
         },
         giveFoodAmulet: {
           label: 'Nahrungsamulett',

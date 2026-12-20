@@ -2,6 +2,7 @@ import { GLOW_PALETTE_INDEX } from '../../data/palettes/glow-colour.js';
 import { BLOOD_COAT_GLSL } from '../blood/coat-shader.js';
 import { BLOOD_SURFACE_GLSL } from '../blood/surface-shader.js';
 import { FROST_COAT_GLSL } from '../frost/coat-shader.js';
+import { RAGE_COAT_GLSL } from '../frost/rage-shader.js';
 import { PIXEL_ART_MAGNIFY_CORE_GLSL, XBR_NEIGHBOURS } from '../pixel-art/magnify.js';
 import { PRESCALE_FACTOR } from '../pixel-art/prescale-pass.js';
 import { WORLD_MAGNIFY_MODES, worldMagnifyModeName } from '../pixel-art/registry.js';
@@ -227,10 +228,15 @@ function bloodGlsl(prescaled: boolean): string {
       outColor.rgb = mix(outColor.rgb, splashBlood(outColor.rgb / outColor.a, uv, size, vSplashes) * outColor.a, edge);
     }
   }
-  // Frost lies over the blood it froze.
+  // Frost lies over the blood it froze, and a rage colours the whole of it.
   if (vFrost > 0.0 && outColor.a > 0.0) {
-    vec2 bodyUV = (vUV - vFrame.xy) / max(vFrame.zw - vFrame.xy, vec2(0.000001));
-    outColor.rgb = coatFrost(outColor.rgb / outColor.a, bodyUV, vFrost) * outColor.a;
+    float frost = frostOf(vFrost);
+    if (frost > 0.0) {
+      vec2 bodyUV = (vUV - vFrame.xy) / max(vFrame.zw - vFrame.xy, vec2(0.000001));
+      outColor.rgb = coatFrost(outColor.rgb / outColor.a, bodyUV, frost) * outColor.a;
+    }
+    float rage = rageLevel(vFrost);
+    if (rage > 0.0) outColor.rgb = coatRage(outColor.rgb / outColor.a, rage) * outColor.a;
   }`;
 }
 
@@ -387,7 +393,7 @@ ${LIFT_COLOURS_GLSL}
 // vSplashes carries the uv step per unit offset in x and y.
 const int OUTLINE_TAPS = ${OUTLINE_DIRECTIONS.length};
 const vec2 OUTLINE_DIRECTIONS[OUTLINE_TAPS] = vec2[OUTLINE_TAPS](${OUTLINE_DIRECTIONS.map(([x, y]) => `vec2(${glslFloat(x)}, ${glslFloat(y)})`).join(', ')});${shading.declarations}
-${stained ? `${BLOOD_COAT_GLSL}\n${BLOOD_SURFACE_GLSL}\n${FROST_COAT_GLSL}` : ''}
+${stained ? `${BLOOD_COAT_GLSL}\n${BLOOD_SURFACE_GLSL}\n${FROST_COAT_GLSL}\n${RAGE_COAT_GLSL}` : ''}
 // The texels one fragment blends: xBR's neighbourhood of the sample point's corner, or 2x2 windows read
 // one at a time. A tap outside the element's frame is transparent, and an indexed tap resolves its
 // colour before any blend, so the magnifiers blend colours, never indices. The taps and the rest of the

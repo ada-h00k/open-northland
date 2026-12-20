@@ -158,6 +158,7 @@ export const deContent = {
     amulet_frost: 'Frostamulett',
     amulet_wanderer: 'Amulett des Wanderers',
     provisions: 'Proviant',
+    potion_berserker: 'Berserkertrank',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -236,6 +237,14 @@ export const deContent = {
       title: 'Kreaturenblut',
       summary:
         'Von links: Mensch, Werwolf, Werschlange und ein Drache mit 20.000 LP erleiden Schwerttreffer.',
+    },
+    'berserker-brew': {
+      title: 'Berserkertrank',
+      summary:
+        'Vier Duelle: ein Schwertkämpfer, der den Trank trinkt, zwei gewöhnliche, ein Bogenschütze, der ihn trägt und nie trinkt, und zwei Trinker gegeneinander. Ein Trinker glüht rot und steht danach erschöpft und fahl da.',
+      stages: {
+        duels: 'Duelle mit dem Trank',
+      },
     },
     frost: {
       title: 'Frost',

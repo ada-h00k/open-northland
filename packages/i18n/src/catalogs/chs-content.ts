@@ -159,6 +159,7 @@ export const chsContent = {
     amulet_frost: '寒霜护符',
     amulet_wanderer: '旅者护符',
     provisions: '干粮',
+    potion_berserker: '狂战士药剂',
     prey: '战利品',
     sheep: '绵羊',
     cattle: '牛',
@@ -232,6 +233,14 @@ export const chsContent = {
     'creature-blood': {
       title: '生物之血',
       summary: '从左到右：人类、狼人、蛇人和一条 20,000 HP 的龙承受剑击。',
+    },
+    'berserker-brew': {
+      title: '狂战士药剂',
+      summary:
+        '四场对决：喝下药剂的剑士、两名普通剑士、携带药剂却从不饮用的弓箭手，以及两名互相对战的饮用者。饮用者泛起红光，力竭时则变得黯淡。',
+      stages: {
+        duels: '药剂对决',
+      },
     },
     frost: {
       title: '霜冻',

@@ -1084,6 +1084,9 @@ export const chsGame = {
       damageTaken: '所受伤害 -{pct}%',
       walk: '行军更快',
       frost: '命中时附加寒霜并冻结',
+      rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行军 +{walk}%，所受伤害 -{taken}%',
+      rageSpent: '之后力竭 {seconds} 秒',
+      rageMelee: '仅限近战者',
       uses: '{count} 口',
       lasting: '永不损耗',
       portions: '{count} 份',
@@ -1608,6 +1611,10 @@ export const chsGame = {
         giveHealingPotions: {
           label: '治疗药水',
           tip: '每个没有治疗药水的男人都会去仓库领一瓶。先领治疗药水，没有时才领小型治疗药水。',
+        },
+        giveBerserkerBrew: {
+          label: '狂战士药剂',
+          tip: '每个没有的士兵都会去仓库领一瓶。远程作战的士兵不领。',
         },
         giveFoodAmulet: {
           label: '营养护符',

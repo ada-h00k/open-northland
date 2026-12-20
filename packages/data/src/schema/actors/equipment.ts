@@ -60,6 +60,24 @@ export const EquipCriticalHit = z.strictObject({
 export type EquipCriticalHit = z.infer<typeof EquipCriticalHit>;
 
 /**
+ * A draught its bearer drinks by itself as a blow of his lands or one lands on him, while he fights hand
+ * to hand: it sends him into a rage for `seconds`, then leaves him spent for `spentSeconds`. A blow near
+ * the end of the rage drinks the next sip and extends it; a rage no longer than that closing window (the
+ * sim's `RAGE_RENEWAL_SECONDS`) would drink a sip on every blow. Paces are percent of the full pace. Our rule.
+ */
+export const EquipRage = z.strictObject({
+  seconds: z.number().int().positive(),
+  attackPacePct: z.number().int().positive(),
+  walkPacePct: z.number().int().positive(),
+  /** Percent of an incoming blow's damage the raging bearer takes, multiplying with `damageTakenPct`. */
+  damageTakenPct: z.number().int().min(0).max(100),
+  spentSeconds: z.number().int().nonnegative(),
+  spentAttackPacePct: z.number().int().positive(),
+  spentWalkPacePct: z.number().int().positive(),
+});
+export type EquipRage = z.infer<typeof EquipRage>;
+
+/**
  * A good's equipment classification. The manual pins the wear split ("Partly used items (potions,
  * shoes, ...) you drop are lost", while weapons, armour and amulets "can be used again") and potion
  * `uses` ("Small potions can be used twice, large ones can be used five times"); the boots' rating is
@@ -123,6 +141,8 @@ export const EquipClass = z
     /** The bearer's hunger and fatigue stand still: time, work and a barefoot step add nothing to them, while
      *  a meal, sleep or a draught still eases them (the wanderer's amulet). Our rule. */
     holdsBodyNeeds: z.boolean().optional(),
+    /** The rage one sip sends a hand-to-hand fighter into (the berserker's brew). */
+    rage: EquipRage.optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -139,9 +159,11 @@ export const EquipClass = z
         e.frostOnHitPct === undefined &&
         e.holdsBodyNeeds === undefined &&
         e.needDrainRelief === undefined &&
-        e.stopsToDrink === undefined),
+        e.stopsToDrink === undefined &&
+        e.rage === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
+  .refine((e) => e.rage === undefined || e.wears, { message: 'a rage draught must wear down' })
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a
   // healing one forever.
   .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {

@@ -69,7 +69,8 @@ export function heroMayCarryClass(equip: EquipClass): boolean {
     equip.criticalHit !== undefined ||
     equip.damageTakenPct !== undefined ||
     equip.walkStepTicksSaved !== undefined ||
-    equip.frostOnHitPct !== undefined
+    equip.frostOnHitPct !== undefined ||
+    equip.rage !== undefined
   );
 }
 

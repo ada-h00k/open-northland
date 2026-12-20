@@ -1138,6 +1138,9 @@ export const itGame = {
       damageTaken: '-{pct}% di danno subito',
       walk: 'Marcia più veloce',
       frost: 'Raffredda e congela al colpo',
+      rage: 'Furia {seconds} s: colpi +{attack}%, marcia +{walk}%, danno subito -{taken}%',
+      rageSpent: 'poi {seconds} s di sfinimento',
+      rageMelee: 'solo per chi combatte corpo a corpo',
       uses: '{count} sorsi',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
@@ -1679,6 +1682,10 @@ export const itGame = {
         giveHealingPotions: {
           label: 'Pozioni di guarigione',
           tip: 'Ogni uomo senza pozione di guarigione ne preleva una dal magazzino. Prima la Pozione di guarigione, la piccola quando sono finite.',
+        },
+        giveBerserkerBrew: {
+          label: 'Infuso del berserker',
+          tip: 'Ogni soldato che ne è privo ne preleva uno dal magazzino. Chi combatte a distanza non lo prende.',
         },
         giveFoodAmulet: {
           label: 'Amuleto del nutrimento',

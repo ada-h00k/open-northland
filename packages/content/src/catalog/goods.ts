@@ -166,6 +166,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   // Formed in a soldier's bag and kept only there.
   { typeId: 167, id: 'provisions', name: 'Provisions', storable: false },
   { typeId: 168, id: 'amulet_wanderer', name: "Wanderer's Amulet", storable: true },
+  { typeId: 169, id: 'potion_berserker', name: "Berserker's Brew", storable: true },
   // Real goodtypes, but herded, driven or sentinel rather than warehoused, so no stock slot and no icon.
   { typeId: 156, id: 'prey', name: 'Game', storable: false },
   { typeId: 157, id: 'sheep', name: 'Sheep', storable: false },

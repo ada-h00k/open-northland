@@ -681,6 +681,22 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          h: 'Wywar Berserkera',
+        },
+        {
+          p: '[[good:potion_berserker|Wywar Berserkera]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{brew.uses}}. Warzą go tylko Wikingowie, w [[building:work_druid_01|Chatce alchemika 2]].',
+        },
+        {
+          list: [
+            'Pije go tylko ten, kto walczy wręcz. Łucznik nie pije go nigdy. Bohater może go nosić.',
+            'Łyk wypija sam, w miejscu, w chwili gdy jego cios zada obrażenia albo gdy sam je otrzyma.',
+            'Łyk daje szał na {{brew.rageSeconds}} s: ciosy szybsze o {{brew.attackPct}}%, marsz szybszy o {{brew.walkPct}}%, obrażenia od każdego ciosu mniejsze o {{brew.takenPct}}%.',
+            'Po szale jest wyczerpany przez {{brew.spentSeconds}} s: ciosy wolniejsze o {{brew.spentAttackPct}}%, marsz wolniejszy o {{brew.spentWalkPct}}% niż zwykle. Wyczerpany nie pije.',
+            'Jeśli cios, zadany albo otrzymany, padnie w ostatnich {{brew.renewSeconds}} s szału i został łyk, wypija go: szał trwa o pełne {{brew.rageSeconds}} s dłużej, bez wyczerpania pomiędzy.',
+            'W szale postać świeci na czerwono, wyczerpana jest przygaszona.',
+          ],
+        },
+        {
           h: 'Kto nosi',
         },
         {

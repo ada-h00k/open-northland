@@ -1,6 +1,7 @@
 import type { AtomicEffect } from '../core/atomic-effect.js';
 import { defineComponent, type Entity, type World } from '../ecs/world.js';
 import { Frost, frostDragPct } from './frost.js';
+import { Rage } from './rage.js';
 import { tiredAttackDragPct, tirednessOf } from './tiredness.js';
 
 /** What an entity does at a pace of its own. */
@@ -11,19 +12,19 @@ export const FULL_PACE_PCT = 100;
 
 /**
  * How fast an entity walks, strikes and works, in percent of the full pace: 200 halves the ticks, 50
- * doubles them. An activity it does not name runs at the full pace, frost slows all three and tiredness the
- * swing. A step, a swing, a work action and a craft batch each read it once as they start and keep that
- * pace to their end.
+ * doubles them. An activity it does not name runs at the full pace, frost slows all three, tiredness the
+ * swing, and a rage draught quickens or slows walking and striking. A step, a swing, a work action and a
+ * craft batch each read it once as they start and keep that pace to their end.
  */
 export const ActionPace = defineComponent<ActionPaceState>('ActionPace', 'settlers', { simOnly: true });
 
 export type ActionPaceState = { [K in PacedActivity]?: number | undefined };
 
-/** The pace `e` performs `activity` at, in percent: its own, less what the frost on it takes off, and for
- *  a strike less what tiredness takes off too. */
+/** The pace `e` performs `activity` at, in percent: its own, scaled by its rage, less what the frost on it
+ *  takes off, and for a strike less what tiredness takes off too. */
 export function actionPacePct(world: World, e: Entity, activity: PacedActivity): number {
   const own = world.tryGet(e, ActionPace)?.[activity];
-  let pace = own !== undefined && own > 0 ? own : FULL_PACE_PCT;
+  let pace = ragedPacePct(world, e, activity, own !== undefined && own > 0 ? own : FULL_PACE_PCT);
   const frost = world.tryGet(e, Frost);
   if (frost !== undefined) pace = dragged(pace, frostDragPct(frost.amount));
   if (activity === 'attack') pace = dragged(pace, tiredAttackDragPct(tirednessOf(world, e)));
@@ -34,6 +35,14 @@ export function actionPacePct(world: World, e: Entity, activity: PacedActivity):
 function dragged(pace: number, dragPct: number): number {
   if (dragPct === 0) return pace;
   return Math.max(1, Math.floor((pace * (FULL_PACE_PCT - dragPct)) / FULL_PACE_PCT));
+}
+
+function ragedPacePct(world: World, e: Entity, activity: PacedActivity, pace: number): number {
+  if (activity === 'work') return pace;
+  const rage = world.tryGet(e, Rage);
+  if (rage === undefined) return pace;
+  const ragePct = activity === 'attack' ? rage.attackPacePct : rage.walkPacePct;
+  return Math.max(1, Math.floor((pace * ragePct) / FULL_PACE_PCT));
 }
 
 /** The whole ticks a span of `ticks` takes at `pacePct`, rounded up so a faster pace never drops below

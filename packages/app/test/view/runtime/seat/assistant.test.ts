@@ -24,6 +24,7 @@ it('takes the presses of a seat that was defeated as its save loaded and then pl
       mapSize: { width: 10, height: 10 },
     }),
     submit: (command) => submitted.push(command),
+    buildTribes: () => [1],
     tooltip: { show() {}, hide() {} },
     paintGood: () => undefined,
   });

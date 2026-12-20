@@ -8,6 +8,7 @@ import { combatSystem } from './conflict/combat.js';
 import { animalFrightSystem } from './conflict/fright.js';
 import { frostSystem } from './conflict/frost.js';
 import { projectileSystem } from './conflict/projectile.js';
+import { rageSystem } from './conflict/rage.js';
 import type { System } from './context.js';
 import { defenceSystem } from './defence/index.js';
 import { berryGrowthSystem } from './economy/berries.js';
@@ -189,6 +190,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'vision', system: visionSystem },
   // Reads and writes frost alone, so its place among the others is free.
   { name: 'frost', system: frostSystem },
+  // Before combat, so a phase that ends this tick no longer paces the swings and shots started this tick.
+  { name: 'rage', system: rageSystem },
   { name: 'combat', system: combatSystem },
   { name: 'projectile', system: projectileSystem },
   // After this tick's blows and before cleanup, so a hull the fire ends sinks this tick.

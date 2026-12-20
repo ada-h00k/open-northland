@@ -64,6 +64,12 @@ export function audienceWith(audience: RowAudience, group: AudienceGroup, on: bo
   return AUDIENCE_GROUPS.filter((g) => (g === group ? on : audience.includes(g)));
 }
 
+/** Whether a give row is offered: always to a seat whose nation makes the good, to any other only while
+ *  it holds some. */
+export function giveRowShown(madeBySeat: boolean, stock: number): boolean {
+  return madeBySeat || stock > 0;
+}
+
 /** The men a row's state would still dress, out of those its good is missing from. */
 export function audienceLacking(shortage: AssistantShortage, audience: RowAudience): number {
   return audience.reduce((sum, group) => sum + shortage.byGroup[group], 0);

@@ -690,6 +690,22 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
+          h: 'Berserkertrank',
+        },
+        {
+          p: 'Der [[good:potion_berserker|Berserkertrank]] belegt einen Platz im Rucksack wie Tränke und Amulette. Schlucke: {{brew.uses}}. Nur Wikinger brauen ihn, in der [[building:work_druid_01|Alchemistenhütte 2]].',
+        },
+        {
+          list: [
+            'Nur wer im Nahkampf kämpft, trinkt ihn. Ein Bogenschütze trinkt ihn nie. Ein Held kann ihn tragen.',
+            'Er trinkt einen Schluck von selbst, auf der Stelle, sobald sein Schlag Schaden anrichtet oder ihn selbst ein Schlag trifft.',
+            'Ein Schluck löst {{brew.rageSeconds}} s Raserei aus: Schläge {{brew.attackPct}}% schneller, Marsch {{brew.walkPct}}% schneller, {{brew.takenPct}}% weniger Schaden durch jeden Schlag.',
+            'Nach der Raserei ist er {{brew.spentSeconds}} s lang erschöpft: Schläge {{brew.spentAttackPct}}% langsamer, Marsch {{brew.spentWalkPct}}% langsamer als normal. Ein Erschöpfter trinkt nicht.',
+            'Fällt ein ausgeteilter oder erlittener Schlag in die letzten {{brew.renewSeconds}} s der Raserei und ist noch ein Schluck übrig, trinkt er ihn: Die Raserei dauert volle {{brew.rageSeconds}} s länger, ohne Erschöpfung dazwischen.',
+            'Ein Rasender leuchtet rot, ein Erschöpfter wirkt abgedunkelt.',
+          ],
+        },
+        {
           h: 'Wer sie trägt',
         },
         {
