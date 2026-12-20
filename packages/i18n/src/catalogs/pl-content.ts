@@ -574,6 +574,11 @@ export const plContent = {
       summary:
         'Dwunastu łuczników wsiada na statek wojenny, a trzech na handlowy, i oba płyną w stronę wojowników z mieczami na drugim brzegu. Pierwszych dziesięciu łuczników strzela z pokładu statku wojennego, z większym rozrzutem niż na lądzie; pozostali dwaj i załoga statku handlowego nie strzelają.',
     },
+    'vehicle-warship-nations': {
+      title: 'Okręty wojenne wszystkich nacji',
+      summary:
+        'Okręt wojenny każdej nacji stoi przy jednym brzegu, od góry: wikingów, Franków, Bizancjum, Saracenów i Egiptu. Wikingowie pływają drakkarem, który jest szybszy i wytrzymalszy, mieści więcej pasażerów i ma więcej łuczników strzelających z pokładu; okręt Egiptu wygląda jak saraceński.',
+    },
     'vehicle-ships': {
       title: 'Statek przez cieśninę',
       summary:

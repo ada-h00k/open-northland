@@ -35,6 +35,8 @@ const CHOICES = {
       slug: 'ship_small',
       name: 'Mały statek',
       seats: 2,
+      // Roomier as the vikings build it, which reinforcements of a seat's own people never count on.
+      tribeSeats: new Map([['viking', 3]]),
       passengers: new Set(['soldier_sword_long']),
       door: 4,
     },
@@ -459,6 +461,7 @@ describe('„Gotowe reguły”', () => {
         .filter((node) => !node.hidden)
         .map((node) => node.textContent);
     expect(shown()).toContain('Statek nie bierze na pokład jednego z tych zawodów.');
+    // The viking seat may be played as another civilization, whose ship seats 2.
     expect(shown()).toContain('Na pokład wejdzie najwyżej 2 ludzi.');
     click(panel().querySelector('.editor-recipe__amount .editor-form__remove') as Element);
     pickChoice('recipe.reinforcements.troop.add', 'Miecznik', panel());

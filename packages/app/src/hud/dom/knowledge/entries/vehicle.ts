@@ -38,6 +38,7 @@ function numbersBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): Ent
   const text = copy();
   const row = text.vehicle;
   const tribe = context.tribe();
+  const numbers = vehicle.tribes[String(tribe)] ?? vehicle;
   const humanTicks = stepSeconds(0) / SECONDS_PER_TICK;
   const holds = vehicleHolds(vehicle);
   const weapon = vehicleWeapon(context.base, vehicle, tribe);
@@ -48,10 +49,10 @@ function numbersBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): Ent
       : jobLink(context, vehicle.commanderJob, vehicle.commander);
   const rows: (readonly [string, Child])[] = [
     ...(holds.cargo ? ([[row.cargo, String(vehicle.stockSlots)]] as const) : []),
-    ...(holds.passengers ? ([[row.passengers, String(vehicle.passengerSlots)]] as const) : []),
-    [row.health, wholeText(vehicle.hitpoints)],
+    ...(holds.passengers ? ([[row.passengers, String(numbers.passengerSlots)]] as const) : []),
+    [row.health, wholeText(numbers.hitpoints)],
     ...(commander === null ? [] : ([[row.commander, commander]] as const)),
-    [row.speed, speedText(vehicle.moveTicks, humanTicks)],
+    [row.speed, speedText(numbers.moveTicks, humanTicks)],
     ...(weapon === undefined || building === undefined
       ? []
       : ([

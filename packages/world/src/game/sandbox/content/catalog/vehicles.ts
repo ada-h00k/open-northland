@@ -50,6 +50,7 @@ export function buildSandboxVehicles(
     ...(crew === null ? {} : { commanderJob: JOB_TRADER }),
     vehicleSlots: 0,
     hitpoints: CART_HITPOINTS,
+    tribes: {},
   });
   const ship = (
     typeId: number,
@@ -73,6 +74,7 @@ export function buildSandboxVehicles(
       vehicleSlots,
       passengerVector: SHIP_DOOR,
       hitpoints: SHIP_HITPOINTS,
+      tribes: {},
     }) satisfies VehicleType;
   return [
     cart(VEHICLE_HANDCART, 'handcart', HANDCART_SLOTS, haulers),
@@ -100,6 +102,7 @@ export function buildSandboxVehicles(
       commanderJob: JOB_SOLDIER_UNARMED,
       vehicleSlots: 0,
       hitpoints: CATAPULT_HITPOINTS,
+      tribes: {},
     },
   ];
 }

@@ -6,6 +6,7 @@ import {
   type OwnedUnit,
   seatInCrew,
   setCrewInside,
+  vehicleSeating,
 } from '@open-northland/editor/objects';
 import { formatMessage } from '@open-northland/i18n';
 import type { ScriptDocument, UnitId } from '@open-northland/map-format';
@@ -82,7 +83,7 @@ export function createCrew(deps: CrewDeps): Crew {
   }
 
   function vehicleSection(vehicle: Vehicle, notes: InspectorNotes): SectionView | null {
-    const type = rules.vehicle(vehicle.vehicleType);
+    const type = vehicleSeating(scope.script, vehicle, rules);
     const crew = crewOf(scope.script, vehicle.id, rules);
     if (type === undefined && crew.length === 0) return null;
     const rows: HTMLElement[] = [];

@@ -70,4 +70,16 @@ describe('the knowledge base fighters', () => {
       usable: false,
     });
   });
+
+  it("gives a vehicle a tribe's own numbers where its type departs for that tribe", () => {
+    const content = knowledgeContent();
+    const tribes = { [String(VIKING)]: { hitpointsPct: 150, speedPct: 125, passengerSlots: 2 } };
+    const vehicles = content.vehicles.map((v) => (v.id === 'handcart' ? { ...v, tribes } : v));
+    const handcart = createKnowledgeBase({ ...content, vehicles }).vehicles.find((v) => v.id === 'handcart');
+    // A point of default ground takes eight ticks, a quarter faster 6.4 on average.
+    expect(handcart?.moveTicks).toBe(8);
+    expect(handcart?.tribes).toEqual({
+      [String(VIKING)]: { passengerSlots: 2, hitpoints: 1200, moveTicks: 6.4 },
+    });
+  });
 });

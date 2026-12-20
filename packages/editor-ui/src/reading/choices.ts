@@ -48,6 +48,8 @@ export interface HouseWords {
  *  its door onto the shore lies, in hexes. */
 export interface ShipChoice extends ContentChoice {
   readonly seats: number;
+  /** The seats of the ship each people that builds it otherwise has, by people. */
+  readonly tribeSeats: ReadonlyMap<string, number>;
   readonly passengers: ReadonlySet<string>;
   readonly door: number;
 }
@@ -220,6 +222,13 @@ export function contentChoices(
           slug: vehicle.id,
           name: names.content('vehicleType', vehicle.id),
           seats: vehicle.passengerSlots,
+          tribeSeats: new Map(
+            content.tribes.flatMap((tribe) =>
+              Object.hasOwn(vehicle.tribes, String(tribe.typeId))
+                ? [[tribe.id, systems.tribePassengerSlots(vehicle, tribe.typeId)] as const]
+                : [],
+            ),
+          ),
           door: vehicle.passengerVector?.distance ?? 0,
           passengers: new Set(
             content.jobs.filter((job) => vehicle.passengerJobs.includes(job.typeId)).map((job) => job.id),

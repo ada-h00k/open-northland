@@ -3,18 +3,32 @@ import type { JobOf } from './played.js';
 
 type Unit = ScriptDocument['units'][number];
 type Person = Extract<Unit, { readonly kind: 'person' }>;
+type Vehicle = Extract<Unit, { readonly kind: 'vehicle' }>;
+
+/** What a vehicle seats: how many people in all, its commander among them, whether it takes a person of
+ *  trade `job`, and whether its crew starts aboard as a ship's does. */
+interface Seating {
+  readonly seats: number;
+  readonly admits: (job: string) => boolean;
+  readonly boarded: boolean;
+}
 
 /** What the crews read of the content. */
 export interface CrewRules {
   readonly jobOf: JobOf;
-  /** What vehicle type `vehicle` seats: how many people in all, its commander among them, whether it
-   *  takes a person of trade `job`, and whether its crew starts aboard as a ship's does. Undefined for a
-   *  type that seats nobody or that the content lacks. */
-  vehicle(
-    vehicle: string,
-  ):
-    | { readonly seats: number; readonly admits: (job: string) => boolean; readonly boarded: boolean }
-    | undefined;
+  /** What vehicle type `vehicle` seats as people `tribe` build it, the type's own where `tribe` is
+   *  undefined. Undefined for a type that seats nobody or that the content lacks. */
+  vehicle(vehicle: string, tribe: string | undefined): Seating | undefined;
+}
+
+/** What `vehicle` seats as its people build it: its own people, else its seat's. */
+export function vehicleSeating(
+  script: ScriptDocument,
+  vehicle: Vehicle,
+  rules: CrewRules,
+): Seating | undefined {
+  const tribe = vehicle.tribe ?? script.seats.find((entry) => entry.seat === vehicle.seat)?.tribe;
+  return rules.vehicle(vehicle.vehicleType, tribe);
 }
 
 /** Why the game leaves a person off a vehicle's crew, or why the editor refuses to seat him: the unit
@@ -32,13 +46,14 @@ interface CrewMember {
 /** Why the game would leave `person` off `vehicle` with `seated` people on it already; null where it
  *  seats him. */
 function refusalOf(
+  script: ScriptDocument,
   person: Person,
   vehicle: Unit | undefined,
   seated: number,
   rules: CrewRules,
 ): CrewRefusal | null {
   if (vehicle?.kind !== 'vehicle') return 'notVehicle';
-  const type = rules.vehicle(vehicle.vehicleType);
+  const type = vehicleSeating(script, vehicle, rules);
   if (type === undefined) return 'noSeats';
   if (person.seat !== vehicle.seat) return 'otherOwner';
   const job = rules.jobOf(person);
@@ -57,7 +72,7 @@ export function crewOf(script: ScriptDocument, id: UnitId, rules: CrewRules): Cr
   let seated = 0;
   return script.units.flatMap((unit) => {
     if (unit.kind !== 'person' || unit.crews?.vehicle !== id) return [];
-    const refused = refusalOf(unit, vehicle, seated, rules);
+    const refused = refusalOf(script, unit, vehicle, seated, rules);
     if (refused === null) seated += 1;
     return [{ person: unit, refused }];
   });
@@ -90,10 +105,10 @@ export function seatInCrew(
   if (unit.crews?.vehicle === vehicle) return { script };
   const target = script.units.find((each) => each.id === vehicle);
   const seated = crewOf(script, vehicle, rules).filter((member) => member.refused === null).length;
-  const refused = refusalOf(unit, target, seated, rules);
+  const refused = refusalOf(script, unit, target, seated, rules);
   if (refused !== null || target?.kind !== 'vehicle') return { refused: refused ?? 'notVehicle' };
   const crews: NonNullable<Person['crews']> =
-    rules.vehicle(target.vehicleType)?.boarded === true ? { vehicle, inside: true } : { vehicle };
+    vehicleSeating(script, target, rules)?.boarded === true ? { vehicle, inside: true } : { vehicle };
   return { script: editPerson(script, person, (each) => ({ ...each, crews })) };
 }
 
@@ -129,7 +144,7 @@ function seatedCrews(script: ScriptDocument, rules: CrewRules): ReadonlyMap<Unit
     if (unit.kind !== 'person' || unit.crews === undefined) continue;
     const { vehicle } = unit.crews;
     const held = seated.get(vehicle) ?? 0;
-    const taken = refusalOf(unit, vehicles.get(vehicle), held, rules) === null;
+    const taken = refusalOf(script, unit, vehicles.get(vehicle), held, rules) === null;
     if (taken) seated.set(vehicle, held + 1);
     seats.set(unit.id, taken);
   }

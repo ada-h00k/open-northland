@@ -41,6 +41,20 @@ const amountOf = (
 const vehicleSlotsOf = (base: KnowledgeBase, id: string): FactValue =>
   base.content.vehicles.find((row) => row.id === id)?.vehicleSlots;
 
+const warshipOf = (base: KnowledgeBase) => base.content.vehicles.find((row) => row.id === 'ship_small');
+
+/** The Viking warship's departure from the type, in percent above it. */
+const drakkarGainPct = (base: KnowledgeBase, trait: 'speedPct' | 'hitpointsPct'): FactValue => {
+  const ship = warshipOf(base);
+  const pct = ship === undefined ? undefined : systems.vehicleTribeTraits(ship, VIKING)[trait];
+  return pct === undefined ? undefined : pct - PERCENT;
+};
+
+const drakkarCount = (base: KnowledgeBase, trait: 'passengerSlots' | 'deckArchers'): FactValue => {
+  const ship = warshipOf(base);
+  return ship === undefined ? undefined : systems.vehicleTribeTraits(ship, VIKING)[trait];
+};
+
 const produceAtomic = (base: KnowledgeBase, good: string): FactValue =>
   base.content.goods.find((row) => row.id === good)?.atomics.produce;
 
@@ -85,9 +99,7 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
     const ticks = vehicleOf(base, 'ship_small')?.moveTicks;
     return ticks === undefined ? undefined : TICKS_PER_SECOND / ticks;
   }),
-  'vehicle.mooringDistance': whole((base) => {
-    return base.content.vehicles.find((row) => row.id === 'ship_small')?.passengerVector?.distance;
-  }),
+  'vehicle.mooringDistance': whole((base) => warshipOf(base)?.passengerVector?.distance),
   'vehicle.shipSlots': whole((base) => vehicleSlotsOf(base, 'ship_small')),
   'vehicle.bigShipSlots': whole((base) => vehicleSlotsOf(base, 'ship_big')),
   'vehicle.cargoSearch': whole(systems.VEHICLE_CARGO_SEARCH_RADIUS),
@@ -96,6 +108,11 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'ship.fireLoss': whole(systems.SHIP_FIRE_DAMAGE_PER_SECOND),
   'ship.stoneFactor': whole(systems.SHIP_SIEGE_DAMAGE_FACTOR),
   'deck.archers': whole(systems.DECK_ARCHER_LIMIT),
+  'ship.seats': whole((base) => warshipOf(base)?.passengerSlots),
+  'drakkar.fasterPct': whole((base) => drakkarGainPct(base, 'speedPct')),
+  'drakkar.healthPct': whole((base) => drakkarGainPct(base, 'hitpointsPct')),
+  'drakkar.seats': whole((base) => drakkarCount(base, 'passengerSlots')),
+  'drakkar.archers': whole((base) => drakkarCount(base, 'deckArchers')),
   'deck.rangeLoss': whole(systems.DECK_RANGE_PENALTY_POINTS),
   // A shot interval scales linearly with the clip, so a 100-tick clip reads the slowdown as a percent.
   'deck.slowerPct': whole(systems.deckShotIntervalTicks(PERCENT) - PERCENT),

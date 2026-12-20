@@ -579,6 +579,11 @@ export const itContent = {
       summary:
         "Dodici arcieri salgono su una nave da guerra e tre su una nave mercantile, ed entrambe salpano verso gli spadaccini sull'altra riva. I primi dieci arcieri della nave da guerra tirano dal ponte, con una dispersione maggiore che a terra; gli altri due e l'equipaggio della nave mercantile non tirano.",
     },
+    'vehicle-warship-nations': {
+      title: 'Navi da guerra di ogni popolo',
+      summary:
+        "La nave da guerra di ogni popolo è ormeggiata alla stessa riva, dall'alto: vichinghi, franchi, bizantini, saraceni ed egizi. I vichinghi navigano sul drakkar, più veloce e più resistente, con più posti e più arcieri che tirano dal ponte; la nave da guerra egizia ha l'aspetto di quella saracena.",
+    },
     'vehicle-ships': {
       title: 'Una nave attraverso lo stretto',
       summary:

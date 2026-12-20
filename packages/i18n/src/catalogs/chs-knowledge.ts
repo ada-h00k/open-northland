@@ -564,6 +564,7 @@ export const chsKnowledge = {
     targetKinds: { person: '人', animal: '动物', building: '建筑', vehicle: '载具' },
     armourLabel: '护甲',
     buildingTribe: '建筑民族',
+    vehicleTribe: '载具民族',
     healthLabel: '目标生命值',
     healthOf: '/ {full}',
     healthFull: '满',

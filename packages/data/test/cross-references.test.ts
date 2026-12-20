@@ -324,6 +324,21 @@ describe('validateCrossReferences', () => {
       error: /vehicle "cart_no_ox" transforms into unknown vehicleType 99/,
     },
     {
+      name: 'a vehicle departing for an unknown tribe',
+      overrides: {
+        vehicles: [
+          {
+            typeId: 3,
+            id: 'ship_small',
+            jobId: 52,
+            hitpoints: 10000,
+            tribes: { [UNKNOWN]: { speedPct: 125 } },
+          },
+        ],
+      },
+      error: /vehicle "ship_small" departs for unknown tribe 99/,
+    },
+    {
       name: 'a vehicle yard spawning an unknown vehicle',
       overrides: { buildings: [{ typeId: 46, id: 'catapult', kind: 'vehicle', vehicleType: UNKNOWN }] },
       error: /building "catapult" spawns unknown vehicleType 99/,

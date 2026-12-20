@@ -622,6 +622,7 @@ export const deKnowledge = {
     },
     armourLabel: 'Rüstung',
     buildingTribe: 'Stamm des Gebäudes',
+    vehicleTribe: 'Stamm des Fahrzeugs',
     healthLabel: 'Gesundheit des Ziels',
     healthOf: 'von {full}',
     healthFull: 'Voll',

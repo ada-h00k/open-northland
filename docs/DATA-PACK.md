@@ -91,6 +91,18 @@ The pack's goods differ from the original's too:
   its other inputs. Every nation's brewery technology row also needs the herbalist (job 29), whose
   `jobEnablesHouse` rows lead to it.
 
+The pack's vehicles differ from the original's too:
+
+- The Viking warship (`Data/logic/vehicletypes.ini` type 3) is the drakkar: its record ends with
+  `tribespeedpct 1 120`, `tribehitpointspct 1 125`, `tribepassengerslots 1 29` and `tribedeckarchers 1 20`,
+  so the ship the Viking yard builds sails a fifth faster (five ticks a water node in place of six, at an
+  even pace), holds a quarter more hit points, seats 29 and its commander and lets 20 bowmen shoot from
+  its deck ([VEHICLES.md](formats/VEHICLES.md#type-table-datalogicvehicletypesini)). Every other
+  tribe's warship keeps the type's values.
+- Egypt (tribe 7) draws and animates the Saracen warship: `rules/types/vehiclestype/jobgraphics.ini`
+  and the `[gfxanimatomic]` records of `rules/map-animations/animations.ini` hold Egyptian copies of the
+  Saracen records for job 52, whose walk records Egypt already shares. The drakkar's longship frames stay the Vikings' own.
+
 ## Monster tribes
 
 A `[tribetype]` record in `rules/tribes/tribetypes.ini` is a monster tribe when it holds a

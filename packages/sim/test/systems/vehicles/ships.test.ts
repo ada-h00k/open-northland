@@ -2,6 +2,7 @@ import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Building,
+  Health,
   MoveGoal,
   Position,
   ResourceFootprint,
@@ -820,5 +821,56 @@ describe('SendVehicle and DockVehicle', () => {
     sailOut(s, ship);
     expect(s.world.get(ship, Vehicle).moored).toBe(true);
     expect(vehicleDoorNode(s.world, ctxOf(s), ship)).toEqual(point);
+  });
+});
+
+describe("a tribe's own warship", () => {
+  const FRANK = 2;
+  /** The fixture's warship as the vikings build it here: faster, sturdier and roomier. */
+  const DRAKKAR = { speedPct: 120, hitpointsPct: 125, passengerSlots: 29 } as const;
+  const PERCENT = 100;
+
+  function drakkarSim(): Simulation {
+    const content = testContent();
+    const vehicles = content.vehicles.map((row) =>
+      row.typeId === SHIP_SMALL ? { ...row, tribes: { [String(VIKING)]: DRAKKAR } } : row,
+    );
+    const s = new Simulation({ seed: 7, content: { ...content, vehicles }, map: islandMap() });
+    s.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
+    return s;
+  }
+
+  /** A warship of `tribe` with one scout aboard, sailed to the east shore; the ship and the ticks taken. */
+  function sailed(tribe: number): { ship: Entity; ticks: number; s: Simulation } {
+    const s = drakkarSim();
+    const ship = createVehicle(s.world, ctxOf(s), {
+      vehicleType: SHIP_SMALL,
+      x: 20,
+      y: MID_ROW,
+      tribe,
+      owner: P0,
+    });
+    if (ship === null) throw new Error('warship missing');
+    const scout = spawnSettler(s, 2, 2);
+    if (!seatPassenger(s.world, ship, scout)) throw new Error('no seat');
+    boardRider(s.world, scout, ship);
+    dock(s, ship, EAST_SHORE_X + 1, MID_ROW);
+    return { ship, ticks: sailOut(s, ship), s };
+  }
+
+  it('seats, holds and sails by its tribe’s departures from the type, another tribe by the type', () => {
+    const type = testContent().vehicles.find((row) => row.typeId === SHIP_SMALL);
+    if (type === undefined) throw new Error('warship row missing');
+    const drakkar = sailed(VIKING);
+    const plain = sailed(FRANK);
+    // The commander's slot stands beside the passenger slots.
+    expect(drakkar.s.world.get(drakkar.ship, Vehicle).passengers).toHaveLength(DRAKKAR.passengerSlots + 1);
+    expect(plain.s.world.get(plain.ship, Vehicle).passengers).toHaveLength(type.passengerSlots + 1);
+    expect(drakkar.s.world.get(drakkar.ship, Health).max).toBe(
+      (type.hitpoints * DRAKKAR.hitpointsPct) / PERCENT,
+    );
+    expect(plain.s.world.get(plain.ship, Health).max).toBe(type.hitpoints);
+    // The sail's ticks off the hull's own speed, to within a point's tick.
+    expect(Math.abs(drakkar.ticks - (plain.ticks * PERCENT) / DRAKKAR.speedPct)).toBeLessThanOrEqual(1);
   });
 });

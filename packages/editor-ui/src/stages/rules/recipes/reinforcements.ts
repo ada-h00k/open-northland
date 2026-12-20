@@ -74,8 +74,20 @@ export function createReinforcementsForm(ctx: RecipeContext): RecipeView {
   const tribe = (): string | null => draft.tribe ?? tribeOf(ctx, player());
   const ship = (): ShipChoice | undefined =>
     draft.byShip ? ctx.choices.ships.find((choice) => choice.slug === draft.ship) : undefined;
+  /** The seats of the ship that brings the reinforcements. Men of the seat's own people come as the
+   *  civilization a session plays the seat as, in that people's ship, so they get the fewest seats any
+   *  people's ship of the type has; men of another people keep their own ship. */
+  const seatsOf = (carried: ShipChoice): number => {
+    const kind = tribe();
+    return kind !== null && kind !== tribeOf(ctx, player())
+      ? (carried.tribeSeats.get(kind) ?? carried.seats)
+      : Math.min(carried.seats, ...carried.tribeSeats.values());
+  };
   /** The most men the reinforcements bring: what one line places at most, or the ship's seats. */
-  const most = (): number => Math.min(MISSION_SPAWN_HUMANS, ship()?.seats ?? MISSION_SPAWN_HUMANS);
+  const most = (): number => {
+    const carried = ship();
+    return Math.min(MISSION_SPAWN_HUMANS, carried === undefined ? MISSION_SPAWN_HUMANS : seatsOf(carried));
+  };
   const men = (): number => draft.troops.reduce((sum, troop) => sum + troop.amount, 0);
   /** The professions the men may be of: soldiers, those the ship takes aboard when they come by ship. */
   const professions = () => {
@@ -277,7 +289,7 @@ export function createReinforcementsForm(ctx: RecipeContext): RecipeView {
       setHidden(shipOff, shipMoors());
       setHidden(boardOff, boardsBeside());
       const carried = ship();
-      write(seats, carried === undefined ? '' : formatMessage(said.seats, { count: carried.seats }));
+      write(seats, carried === undefined ? '' : formatMessage(said.seats, { count: seatsOf(carried) }));
       setHidden(seats, carried === undefined);
       write(tooMany, stranded() ? said.notAboard : formatMessage(said.tooMany, { max: most() }));
       setHidden(tooMany, fits());
@@ -308,7 +320,7 @@ export function createReinforcementsForm(ctx: RecipeContext): RecipeView {
         throw new Error('rules: the reinforcements recipe misses a field');
       const bySea =
         draft.byShip && carried !== undefined && lies !== null && boards !== null
-          ? { vehicleType: carried.slug, seats: carried.seats, at: lies, board: boards }
+          ? { vehicleType: carried.slug, seats: seatsOf(carried), at: lies, board: boards }
           : null;
       if (draft.byShip && bySea === null) throw new Error('rules: the reinforcements recipe misses its ship');
       return reinforcements(

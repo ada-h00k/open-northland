@@ -46,7 +46,15 @@ export {
   shownUnits,
 } from './census.js';
 export { type LeftOut, seatedOn } from './copies.js';
-export { type CrewRules, crewOf, leaveCrew, seatInCrew, setCrewInside, withoutLostCrews } from './crew.js';
+export {
+  type CrewRules,
+  crewOf,
+  leaveCrew,
+  seatInCrew,
+  setCrewInside,
+  vehicleSeating,
+  withoutLostCrews,
+} from './crew.js';
 export {
   type EquipmentHolds,
   type EquipmentPlace,

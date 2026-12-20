@@ -577,6 +577,11 @@ export const deContent = {
       summary:
         'Zwölf Bogenschützen gehen an Bord eines Kriegsschiffs und drei an Bord eines Handelsschiffs, und beide segeln auf Schwertkämpfer am anderen Ufer zu. Die ersten zehn Bogenschützen des Kriegsschiffs schießen von Deck und streuen stärker als an Land; die anderen beiden und die Besatzung des Handelsschiffs schießen nicht.',
     },
+    'vehicle-warship-nations': {
+      title: 'Kriegsschiffe aller Völker',
+      summary:
+        'Das Kriegsschiff jedes Volkes liegt am selben Ufer vor Anker, von oben: Wikinger, Franken, Byzantiner, Sarazenen und Ägypter. Die Wikinger segeln den Drakkar, der schneller und robuster ist, mehr Plätze hat und mehr Bogenschützen von Deck schießen lässt; das ägyptische Kriegsschiff sieht aus wie das sarazenische.',
+    },
     'vehicle-ships': {
       title: 'Ein Schiff durch die Meerenge',
       summary:

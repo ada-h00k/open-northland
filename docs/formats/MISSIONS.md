@@ -1276,7 +1276,9 @@ A session may play a seat as another civilization than the roster row authors (`
 a lobby choice). That seat's authored people become the chosen people, and so does everything of the
 authored people the script will hand it. Things of another people stay that people: a scenario that
 gives a viking seat saracen allies keeps them saracen, and a seat's own authored franks stay franks.
-A hero keeps his people, a monster or an animal its kind; a vehicle takes the chosen people. A house
+A hero keeps his people, a monster or an animal its kind; a vehicle takes the chosen people, with the seats
+and the hit points they build it with, keeping its health fraction (a ship with a rider in a slot past
+those seats keeps its own seats). A house
 of the authored people's set takes the chosen set's default look for its type; walls, wonders and types
 the chosen set lacks keep their look. A soldier becomes the chosen people's soldier of the same class.
 The dragon a map places as a byzantine wooden spearman is a monster, so it stays a dragon. A house a

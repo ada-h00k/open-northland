@@ -53,6 +53,7 @@ import {
   awaitsDraughtAnimal,
   isShipVehicle,
   isSiegeVehicle,
+  tribeVehicleSpeedPct,
   vehicleTraversal,
 } from '../readviews/vehicles.js';
 import { atomicHoldsSettler } from '../settlers/atomics/busy.js';
@@ -97,6 +98,7 @@ export const VEHICLE_TARGET_SNAP_RADIUS = 9;
 const MOVE_PERIOD_BASE = 4;
 const MOVE_PERIOD_PER_CLASS = 2;
 const MOVE_PERIOD_MIN = 3;
+const PERCENT = 100;
 /** The catapult crosses a node in twice the period: a one-bit shift of the sum. */
 const SIEGE_PERIOD_SHIFT = 1;
 /** The ticks a vehicle spends crossing one map point from a node whose ground reads class `g`. */
@@ -109,6 +111,15 @@ export function vehicleMovePeriod(g: number, siege: boolean): number {
  *  the original's integer division. */
 export function vehicleProgressPerTick(period: number): number {
   return Math.floor((period + NODE_PROGRESS_FULL - 1) / period);
+}
+
+/** The whole ticks the `step`-th map point of a drive (from 1) takes under `period` at `speedPct` of the
+ *  type's speed: a tribe's faster or slower hull spreads `period * 100 / speedPct` ticks a point over the
+ *  drive's points (our rule), rounded so a drive of any length keeps within half a tick of it. At the
+ *  type's own speed every point takes the period. */
+export function vehicleStepTicks(period: number, speedPct: number, step: number): number {
+  const ticksBy = (points: number) => Math.floor((2 * points * period * PERCENT + speedPct) / (2 * speedPct));
+  return Math.max(1, ticksBy(step) - ticksBy(step - 1));
 }
 
 /** The continent key a vehicle's goto compares: the anchor's static component, a land or a water
@@ -1279,7 +1290,9 @@ export const vehicleMovementSystem: System = (world, ctx) => {
     live.step += 1;
     live.from = anchor;
     // Original behavior: every step takes one period, a column step's two rows included.
-    live.increment = vehicleProgressPerTick(period);
+    live.increment = vehicleProgressPerTick(
+      vehicleStepTicks(period, tribeVehicleSpeedPct(type, state.tribe), live.step),
+    );
     // Written on every node entered, a ship holding its heading included: the blocker caches learn
     // that a vehicle's cells moved from the `Vehicle` store's value writes (`footprint/vehicle-anchors.ts`).
     // A read view sees the write only when a land vehicle turns.

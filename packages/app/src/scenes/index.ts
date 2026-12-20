@@ -194,6 +194,7 @@ import { vehicleShipVoyageScene } from './vehicles/vehicle-ship-voyage.js';
 import { vehicleShipsScene } from './vehicles/vehicle-ships.js';
 import { vehicleShipyardScene } from './vehicles/vehicle-shipyard.js';
 import { vehicleTightGapScene } from './vehicles/vehicle-tight-gap.js';
+import { vehicleWarshipNationsScene } from './vehicles/vehicle-warship-nations.js';
 import { vehicleYardScene } from './vehicles/vehicle-yard.js';
 import { vehiclesScene } from './vehicles/vehicles.js';
 
@@ -384,6 +385,7 @@ export const SCENES: readonly SceneDefinition[] = [
   vehicleOxYardScene,
   vehicleShipsScene,
   vehicleShipArchersScene,
+  vehicleWarshipNationsScene,
   vehicleShipColumnScene,
   vehicleShipVoyageScene,
   vehicleDamageScene,

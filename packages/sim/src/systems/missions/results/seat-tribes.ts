@@ -14,6 +14,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { resizeUnitHealth } from '../../lifecycle/unit-health.js';
 import { ruledBuildingPool } from '../../match/strength-rules.js';
 import { isHero } from '../../readviews/people/roles.js';
+import { retribeVehicle } from '../../vehicles/tribe.js';
 import type { MissionPass } from '../pass.js';
 import type { MissionSeatTribe } from '../script.js';
 
@@ -89,7 +90,7 @@ function retribe(
   const vehicle = world.tryGet(e, Vehicle);
   if (vehicle !== undefined) {
     if (!ours(vehicle.tribe)) return false;
-    world.mut(e, Vehicle).tribe = seat.chosen;
+    retribeVehicle(world, ctx, e, seat.chosen);
     return true;
   }
   const building = world.tryGet(e, Building);

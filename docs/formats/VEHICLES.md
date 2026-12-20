@@ -7,7 +7,7 @@ behavior, unconfirmed against the running game. *Inferred* and *open* mark weake
 Corpus counts are over the decoded `content/maps` of `CNMod-1.3.2` (123 maps). Open Northland
 approximations are named where they are made. The IR carries the type table as `vehicles` (`VehicleType`, with `jobId`, the
 slug `cart_no_ox` for type 6, `passengerJobs`, `commanderJob`, `vehicleSlots`, `passengerVector`,
-`draggingAnimalTribe`, `transformVehicleType`, `hitpoints`), the yards as `vehicle`-kind buildings with
+`draggingAnimalTribe`, `transformVehicleType`, `hitpoints`, `tribes`), the yards as `vehicle`-kind buildings with
 `vehicleType` and `ignoreContinents`, the good-to-yard pairing as `GoodType.vehicleHouse`, and the
 sprites as `vehicleGraphics`.
 
@@ -30,9 +30,11 @@ Seven records, ids 1..6 (0 is "none"). `logicdefines.inc` names them `CART_HAND 
 | `vehicleslots` | Carried-vehicle slots: small ship 1, big ship 0. |
 | `logicdragginganimaltribe` | Animal tribe the cart recruits (ox cart without ox: tribe 10). |
 | `logictransformvehicleType` | Type the vehicle becomes when the animal arrives (6 -> 2). |
+| `tribespeedpct t p`, `tribehitpointspct t p`, `tribepassengerslots t n`, `tribedeckarchers t n` | Open Northland data-pack keys, not in the mod: how the type departs for a vehicle of tribe `t`, its speed and hit points in percent of the type's, its passenger slots and the bowmen who shoot from its deck in place of the type's. The tribe is the yard's nation, or the map vehicle's. IR: `VehicleType.tribes`, keyed by tribe id. |
 
 Hit points (table indexed by type): ship small 5000, ship big 5000, catapult 3000, everything
-else 1000 (Open Northland gives both ships 10000 by owner ruling). Vision: 15 default, ship small
+else 1000 (Open Northland gives both ships 10000 by owner ruling, which a tribe's `tribehitpointspct`
+scales). Vision: 15 default, ship small
 20, ship big 25, catapult 20 (Open Northland gives both ships 25 by owner ruling).
 Vehicles have no armour.
 
@@ -363,9 +365,11 @@ a handcart loses up to 40% of its speed and a cart an animal draws (the harnesse
 with `draggingAnimalTribe`) up to 15%, in proportion to how full the hold is (whole percent,
 the period lengthened by `loss / (100 - loss)` and rounded to whole ticks), whoever moves it,
 a commander or the carrier or trader pulling it; an empty cart, a ship and the catapult lose nothing; each tick adds `(period + 9999) / period`
-to a per-node counter that completes at 10000, and the map position moves at 5000. The catapult is
-the only vehicle with the doubling; a turn costs 2 ticks per hexagon direction. Stop (task 5
-"interrupted") and returns to the current node.
+to a per-node counter that completes at 10000, and the map position moves at 5000. A tribe's
+`tribespeedpct` (Open Northland addition) spreads `period * 100 / speedpct` ticks a node over a drive's
+nodes in whole ticks, rounded: at 120% a ship's period of 6 gives 5 ticks every node, at 125% it
+alternates 5, 5, 4, 5, 5, 24 every five nodes. The catapult is the only vehicle with the doubling; a turn costs 2 ticks per hexagon direction.
+Stop (task 5 "interrupted") and returns to the current node.
 
 Open Northland: one `TerrainGraph` carries both mover classes (`Traversal`, `nav/terrain`): a
 settler, cart or catapult walks the land nodes, a ship sails the water nodes (unwalkable ground of
@@ -568,7 +572,7 @@ commander once. A settler resting indoors is passed over, as every other shot pa
 ordered stone may name a wall. A struck settler runs from an armed vehicle, a warship with a bowman
 on deck included, and never from a cart or an unarmed ship (approximation). Owner additions, not in the
 original: a stone strikes a ship for double damage; bow soldiers aboard a warship shoot from its deck,
-the first ten by seat, at the bow's reach less 2 points, one node wider in scatter and half again as
+the first ten by seat (a tribe's `tribedeckarchers` in place of ten), at the bow's reach less 2 points, one node wider in scatter and half again as
 slowly as ashore, enemy ships first, and the ship answers for them; a ship under 40% of its hit points
 burns 20 a second until it sinks; a computer seat takes cover from a warship with a bowman on deck. The note is raised for any striker (approximation). An auto target no firing node reaches is
 given up for the combat memo's 30 seconds (approximation: the original drops it and scans again on
@@ -740,7 +744,9 @@ sequences: `vehicles_bullcart_wait` 0+48, `_walk` 48+96, `_empty_wait` 144+1,
 The IR's `vehicleGraphics` lane joins the body binding of each `(tribe, vehicleType)` with the
 vehicle job's records, resolved to bob ids of that body: `clips` per action and `gaits` per hauled
 good (ships author `wood` as the loaded hull and carry `turnFrames`). Holes in the shipped data,
-which the renderer needs fallbacks for: Egypt (tribe 7) has no vehicle binding at all; every other
+which the renderer needs fallbacks for: Egypt (tribe 7) has no vehicle binding at all, beyond the
+Saracen warship's record and animation records the data pack copies to it (owner's choice: the viking
+warship, the drakkar, stays the vikings' own); every other
 tribe binds the Viking big ship with its records (the data pack's, owner's choice), the 32-frame
 `ve_test_ship.bmd` whose rows still index the 98-frame `LS_vehicles` layout, so its loaded hull
 (bobs 66..94) has no frame; the ox-less cart has records for Viking and Frank only; the handcart's drive reuses
@@ -758,7 +764,7 @@ Open Northland draws a vehicle as one `vehicle` draw item bound per `(tribe, veh
 lane (`packages/content/src/vehicle-gfx`, `packages/render/src/data/sprites/vehicle.ts`), with
 these choices for the holes:
 
-- A tribe with no rows (Egypt) draws the world's base tribe's looks (`fallbackTribe`, the viking),
+- A tribe with no row for a type (Egypt, but for its warship) draws the world's base tribe's looks (`fallbackTribe`, the viking),
   and so does a row that binds nothing (the Byzantine and Saracen ox-less cart).
 - A clip naming a bob the baked body lacks is dropped at load, so the Viking big ship sails on its
   empty hull (`ve_test_ship` holds bobs 0..31). A cart with a wait but no drive takes the base

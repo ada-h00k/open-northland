@@ -2,15 +2,16 @@ import { Health, Position, Rider, Vehicle } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { isSoldier, isWarship, WEAPON_MAIN_TYPE } from '../readviews/index.js';
+import { isSoldier, isWarship, vehicleTribeTraits, WEAPON_MAIN_TYPE } from '../readviews/index.js';
 import { armedWith, loosesMissile, type MissileWeapon, vehicleWeapon } from './weapons.js';
 
-/** How many bowmen shoot from one deck: the first ones by seat; the rest hold fire. Owner rule. */
+/** How many bowmen shoot from one deck: the first ones by seat; the rest hold fire. Owner rule; a tribe's
+ *  `deckArchers` departure replaces it for its own ships. */
 export const DECK_ARCHER_LIMIT = 10;
 
 /**
- * Hand `visit` the bowmen who shoot from `ship`'s deck: up to {@link DECK_ARCHER_LIMIT} live soldiers inside
- * it armed with a bow, in seat order, each with his seat and bow. Heroes and hunters do not shoot, nor does
+ * Hand `visit` the bowmen who shoot from `ship`'s deck: up to its tribe's deck archers, {@link DECK_ARCHER_LIMIT}
+ * by default, of the live soldiers inside it armed with a bow, in seat order, each with his seat and bow. Heroes and hunters do not shoot, nor does
  * anyone aboard anything but a warship. `visit` returns true to stop the walk, and so does this.
  */
 export function visitDeckArchers(
@@ -22,8 +23,9 @@ export function visitDeckArchers(
   const state = world.tryGet(ship, Vehicle);
   const type = state === undefined ? undefined : contentIndex(ctx.content).vehicles.get(state.vehicleType);
   if (state === undefined || type === undefined || !isWarship(ctx.content, type)) return false;
+  const limit = vehicleTribeTraits(type, state.tribe).deckArchers ?? DECK_ARCHER_LIMIT;
   let archers = 0;
-  for (let seat = 0; seat < state.passengers.length && archers < DECK_ARCHER_LIMIT; seat++) {
+  for (let seat = 0; seat < state.passengers.length && archers < limit; seat++) {
     const held = state.passengers[seat];
     if (held == null || !held.inside) continue;
     const bow = deckBowOf(world, ctx, held.entity);

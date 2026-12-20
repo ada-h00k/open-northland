@@ -574,6 +574,7 @@ export const enKnowledge = {
     targetKinds: { person: 'Person', animal: 'Animal', building: 'Building', vehicle: 'Vehicle' },
     armourLabel: 'Armour',
     buildingTribe: "Building's tribe",
+    vehicleTribe: "Vehicle's tribe",
     healthLabel: 'Target health',
     healthOf: 'of {full}',
     healthFull: 'Full',

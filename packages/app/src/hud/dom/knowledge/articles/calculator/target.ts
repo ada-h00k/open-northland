@@ -118,14 +118,22 @@ export function targetPanel(
       );
       pickers.replaceChildren(pair);
     } else {
-      pickers.replaceChildren(
+      const pair = element('div', 'kn-calc__pair');
+      pair.append(
         list(
           copy.targetKinds.vehicle,
           base.vehicles.map((v) => ({ id: v.id, label: v.name })),
           target.vehicle,
           (vehicle) => setTarget({ vehicle, health: null }),
         ),
+        field(
+          copy.vehicleTribe,
+          tribeDropdown(context, copy.vehicleTribe, target.vehicleTribe, (vehicleTribe) =>
+            setTarget({ vehicleTribe, health: null }),
+          ).root,
+        ),
       );
+      pickers.replaceChildren(pair);
     }
   }
   const sides = createSegmented(HIT_SIDES, copy.dialLabel, (side) => {

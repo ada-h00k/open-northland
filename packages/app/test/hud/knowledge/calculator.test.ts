@@ -117,6 +117,16 @@ describe('resolveTarget', () => {
     expect(of(VIKING)).toBe(SMITHY_HITPOINTS);
     expect(of(FRANK)).toBe(FRANK_SMITHY_HITPOINTS);
   });
+
+  it("reads a vehicle's pool for the tribe that built it", () => {
+    const sturdier = { [String(VIKING)]: { hitpointsPct: 125 } };
+    const vehicles = content.vehicles.map((v) => (v.id === 'handcart' ? { ...v, tribes: sturdier } : v));
+    const own = createKnowledgeBase({ ...content, vehicles });
+    const of = (vehicleTribe: number) =>
+      resolveTarget(own, { ...start, kind: 'vehicle', vehicle: 'handcart', vehicleTribe })?.fullHealth;
+    expect(of(VIKING)).toBe(1000);
+    expect(of(FRANK)).toBe(800);
+  });
 });
 
 describe('blowResult', () => {

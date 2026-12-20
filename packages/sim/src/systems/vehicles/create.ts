@@ -19,7 +19,12 @@ import type { SystemContext } from '../context.js';
 import { hexDisc, vehicleBlockedCells } from '../footprint/index.js';
 import { vehicleClearance } from '../footprint/vehicle-clearance.js';
 import { ruledUnitPool } from '../match/strength-rules.js';
-import { awaitsDraughtAnimal, isShipVehicle } from '../readviews/vehicles.js';
+import {
+  awaitsDraughtAnimal,
+  isShipVehicle,
+  tribePassengerSlots,
+  tribeVehicleHitpoints,
+} from '../readviews/vehicles.js';
 import { NO_REGION, seaRegions } from './sea-regions.js';
 import { stockVehicleGoods } from './stock.js';
 
@@ -137,7 +142,7 @@ export function createVehicle(
     harnessed: false,
     carrier: null,
     hauler: null,
-    passengers: emptySeats(commanderSlotOf(type.passengerSlots) + 1),
+    passengers: emptySeats(commanderSlotOf(tribePassengerSlots(type, spec.tribe)) + 1),
     vehicles: emptySeats(type.vehicleSlots),
     heldGoal: null,
     heldDock: null,
@@ -147,7 +152,7 @@ export function createVehicle(
     attackClipStart: null,
     march: null,
   });
-  const hitpoints = ruledUnitPool(world, spec.owner, type.hitpoints);
+  const hitpoints = ruledUnitPool(world, spec.owner, tribeVehicleHitpoints(type, spec.tribe));
   world.add(e, Health, { hitpoints, max: hitpoints });
   world.add(e, VehicleStock, { lines: new Map() });
   stampOwner(world, e, spec.owner);

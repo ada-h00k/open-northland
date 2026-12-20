@@ -575,6 +575,7 @@ export const plKnowledge = {
     targetKinds: { person: 'Człowiek', animal: 'Zwierzę', building: 'Budynek', vehicle: 'Pojazd' },
     armourLabel: 'Pancerz',
     buildingTribe: 'Plemię budynku',
+    vehicleTribe: 'Plemię pojazdu',
     healthLabel: 'Zdrowie celu',
     healthOf: 'z {full}',
     healthFull: 'Pełne',

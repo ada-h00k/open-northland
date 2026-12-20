@@ -620,6 +620,7 @@ export const itKnowledge = {
     },
     armourLabel: 'Armatura',
     buildingTribe: "Tribù dell'edificio",
+    vehicleTribe: 'Tribù del veicolo',
     healthLabel: 'Salute del bersaglio',
     healthOf: 'di {full}',
     healthFull: 'Piena',

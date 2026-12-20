@@ -18,6 +18,7 @@ import {
   type ObjectHelp,
   postPlayedJob,
   type TribeType,
+  type VehicleType,
   type WeaponType,
 } from '@open-northland/data';
 import { goodHelp, goodName, messages, tribeName } from '@open-northland/i18n';
@@ -44,6 +45,7 @@ import type {
   KnowledgeTech,
   KnowledgeTribe,
   KnowledgeVehicle,
+  KnowledgeVehicleNumbers,
   KnowledgeWeapon,
   KnowledgeWorkerName,
 } from '@open-northland/world-view/knowledge/model';
@@ -422,6 +424,10 @@ function vehicleRows({ content, typeOfGood, goodNameOf, jobNameByType }: Joins):
       const good = typeOfGood.get(v.id);
       const ship = systems.isShipVehicle(v);
       const siege = systems.isSiegeVehicle(v);
+      const period = systems.vehicleMovePeriod(
+        ship ? DEFAULT_WATER_ROUGHNESS : DEFAULT_NODE_ROUGHNESS,
+        siege,
+      );
       return {
         id: v.id,
         name: good === undefined ? (v.name ?? v.id) : goodNameOf(good),
@@ -432,9 +438,20 @@ function vehicleRows({ content, typeOfGood, goodNameOf, jobNameByType }: Joins):
         hitpoints: v.hitpoints,
         commander: v.commanderJob === undefined ? null : jobNameByType(v.commanderJob),
         commanderJob: v.commanderJob ?? null,
-        moveTicks: systems.vehicleMovePeriod(ship ? DEFAULT_WATER_ROUGHNESS : DEFAULT_NODE_ROUGHNESS, siege),
+        moveTicks: period,
+        tribes: Object.fromEntries(
+          Object.keys(v.tribes).map((key) => [key, tribeVehicleNumbers(v, Number(key), period)] as const),
+        ),
       };
     });
+}
+
+function tribeVehicleNumbers(vehicle: VehicleType, tribe: number, period: number): KnowledgeVehicleNumbers {
+  return {
+    passengerSlots: systems.tribePassengerSlots(vehicle, tribe),
+    hitpoints: systems.tribeVehicleHitpoints(vehicle, tribe),
+    moveTicks: (period * PERCENT) / systems.tribeVehicleSpeedPct(vehicle, tribe),
+  };
 }
 
 /** An animal's own attack, off the weapon rows its tribe owns; a peaceful animal has none. */

@@ -630,13 +630,16 @@ export function playerChoices(
     isHero: (job) => systems.isHeroJob(content, content.jobs.find((row) => row.id === job)?.typeId ?? null),
     crewRules: {
       jobOf,
-      vehicle(vehicle) {
+      vehicle(vehicle, tribe) {
         const type = content.vehicles.find((row) => row.id === vehicle);
         if (type === undefined || type.passengerJobs.length === 0) return undefined;
         const admitted = new Set(type.passengerJobs);
+        const people = content.tribes.find((row) => row.id === tribe)?.typeId;
         return {
           // Original behavior: the commander's seat stands beside the type's passenger seats.
-          seats: type.passengerSlots + COMMANDER_SEATS,
+          seats:
+            (people === undefined ? type.passengerSlots : systems.tribePassengerSlots(type, people)) +
+            COMMANDER_SEATS,
           admits: (job) => {
             const row = content.jobs.find((each) => each.id === job);
             return row !== undefined && admitted.has(row.typeId);

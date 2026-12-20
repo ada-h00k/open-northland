@@ -57,6 +57,8 @@ export interface CalculatorTarget {
   /** The tribe whose house stands there: durability differs by tribe. */
   readonly buildingTribe: number;
   readonly vehicle: string;
+  /** The tribe whose yard built the vehicle: a tribe's ship may be sturdier. */
+  readonly vehicleTribe: number;
   /** Health left; null is full. */
   readonly health: number | null;
 }
@@ -153,6 +155,7 @@ export function initialCalculator(base: KnowledgeBase, tribe: number): Calculato
       building: firstBuilding(base)?.id ?? '',
       buildingTribe: tribe,
       vehicle: base.vehicles[0]?.id ?? '',
+      vehicleTribe: tribe,
       health: null,
     },
     duel: [fighter, fighter],
@@ -177,7 +180,7 @@ export function withHomeTribe(state: CalculatorState, tribe: number): Calculator
     ...state,
     homeTribe: tribe,
     attacker: { ...state.attacker, tribe },
-    target: { ...state.target, buildingTribe: tribe },
+    target: { ...state.target, buildingTribe: tribe, vehicleTribe: tribe },
     duel: [
       { ...left, tribe },
       { ...right, tribe },
@@ -207,8 +210,10 @@ export function resolveTarget(base: KnowledgeBase, target: CalculatorTarget): Re
         const house = base.buildingById.get(target.building);
         return [of('building'), house === undefined ? null : buildingHitpoints(house, target.buildingTribe)];
       }
-      case 'vehicle':
-        return [of('vehicle'), base.vehicles.find((v) => v.id === target.vehicle)?.hitpoints];
+      case 'vehicle': {
+        const vehicle = base.vehicles.find((v) => v.id === target.vehicle);
+        return [of('vehicle'), (vehicle?.tribes[String(target.vehicleTribe)] ?? vehicle)?.hitpoints];
+      }
     }
   })();
   const [combat, fullHealth] = pair;

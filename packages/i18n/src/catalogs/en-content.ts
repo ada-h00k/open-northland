@@ -576,6 +576,11 @@ export const enContent = {
       summary:
         "Twelve bowmen board a warship and three a merchant ship, and both sail out toward swordsmen on the far shore. The warship's first ten bowmen shoot from its deck, scattering wider than ashore; the other two and the merchant ship's crew hold fire.",
     },
+    'vehicle-warship-nations': {
+      title: 'Warships of every nation',
+      summary:
+        "Each nation's warship lies moored at one shore, from the top: Viking, Frankish, Byzantine, Saracen and Egyptian. The Vikings sail the drakkar, faster and sturdier, with more seats and more bowmen shooting from its deck; Egypt's warship looks like the Saracen one.",
+    },
     'vehicle-ships': {
       title: 'A ship across the strait',
       summary:

@@ -52,6 +52,7 @@ export {
   vehicleMovementSystem,
   vehicleMovePeriod,
   vehicleProgressPerTick,
+  vehicleStepTicks,
 } from './movement.js';
 export { isQueuedVehicleOrder, queueVehicleOrder, vehicleOrderQueueSystem } from './order-queue.js';
 export { attackWithVehicle, setVehicleStance } from './orders.js';

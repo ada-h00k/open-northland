@@ -2,7 +2,7 @@ import type { ScriptDocument, UnitId } from '@open-northland/map-format';
 import { describe, expect, it } from 'vitest';
 import { type CrewRules, crewOf, leaveCrew, seatInCrew, setCrewInside } from '../../src/objects/crew.js';
 import { JOB_OF, playedAs } from '../fixtures/people.js';
-import { scriptWithUnits } from '../fixtures/players.js';
+import { oneSeatScript, scriptWithUnits } from '../fixtures/players.js';
 
 type Unit = ScriptDocument['units'][number];
 type Person = Extract<Unit, { readonly kind: 'person' }>;
@@ -83,5 +83,21 @@ describe('a vehicle’s crew', () => {
       ['u6', 'full'],
     ]);
     expect(seatInCrew(leaveCrew(script, id('u6')), id('u6'), id('u2'), RULES)).toEqual({ refused: 'full' });
+  });
+
+  it('seats a ship as its people build it: its own people, else its seat’s', () => {
+    // A viking ship seats two, any other people's one.
+    const rules: CrewRules = {
+      jobOf: JOB_OF,
+      vehicle: (vehicle, tribe) =>
+        vehicle === 'ship'
+          ? { seats: tribe === 'viking' ? 2 : 1, admits: () => true, boarded: true }
+          : undefined,
+    };
+    const crew = ['u3', 'u4'].map((unit) => ({ ...person(unit, 'carrier'), crews: { vehicle: id('u1') } }));
+    const refusals = (ship: Unit) =>
+      crewOf(oneSeatScript([ship, ...crew]), id('u1'), rules).map((member) => member.refused);
+    expect(refusals(SHIP)).toEqual([null, null]);
+    expect(refusals({ ...SHIP, tribe: 'frank' })).toEqual([null, 'full']);
   });
 });

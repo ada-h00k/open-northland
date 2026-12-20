@@ -166,19 +166,26 @@ export interface KnowledgeArmor {
 
 export type KnowledgeVehicleClass = 'cart' | 'ship' | 'siege';
 
-export interface KnowledgeVehicle {
+/** The numbers of a vehicle as one tribe builds it. */
+export interface KnowledgeVehicleNumbers {
+  readonly passengerSlots: number;
+  readonly hitpoints: number;
+  /** Ticks to cross one map point on its usual ground, unladen. */
+  readonly moveTicks: number;
+}
+
+/** A vehicle with its type's own numbers. */
+export interface KnowledgeVehicle extends KnowledgeVehicleNumbers {
   readonly id: string;
   readonly name: string;
   readonly vehicleClass: KnowledgeVehicleClass;
   /** The job the tribe's weapon rows key this vehicle's own shot on. */
   readonly jobType: number;
   readonly stockSlots: number;
-  readonly passengerSlots: number;
-  readonly hitpoints: number;
   readonly commander: string | null;
   readonly commanderJob: number | null;
-  /** Ticks to cross one map point on its usual ground, unladen. */
-  readonly moveTicks: number;
+  /** The numbers of each tribe that builds it otherwise, keyed by tribe type in string form. */
+  readonly tribes: Readonly<Record<string, KnowledgeVehicleNumbers>>;
 }
 
 export interface KnowledgeAnimalWeapon {

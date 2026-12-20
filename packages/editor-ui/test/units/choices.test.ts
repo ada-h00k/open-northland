@@ -304,13 +304,21 @@ describe('playerChoices', () => {
     expect(choices.cargo('handcart')?.room).toBe(15);
     expect(choices.cargo('handcart')?.goods.has('wood')).toBe(true);
     const seats = (vehicle: string) => {
-      const type = choices.crewRules.vehicle(vehicle);
+      const type = choices.crewRules.vehicle(vehicle, undefined);
       return type === undefined ? null : [type.seats, type.boarded, type.admits('carrier')];
     };
     expect([seats('catapult'), seats('ship_small'), seats('cart_no_ox')]).toEqual([
       [1, false, false],
       [20, true, true],
       null,
+    ]);
+    // A tribe's own seats join by the tribe's name: a viking ship of five passenger seats seats six.
+    const vikingShip = { [String(VIKING)]: { passengerSlots: 5 } };
+    const content = sandboxContent();
+    const vehicles = content.vehicles.map((v) => (v.id === 'ship_small' ? { ...v, tribes: vikingShip } : v));
+    const own = playerChoices({ ...content, vehicles }, names).crewRules;
+    expect([own.vehicle('ship_small', 'viking')?.seats, own.vehicle('ship_small', 'frank')?.seats]).toEqual([
+      6, 20,
     ]);
     expect(choices.experienceTracks[0]).toEqual({
       slug: 'collector_general',

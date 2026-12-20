@@ -27,7 +27,7 @@ import { removeSettlerSilently } from '../lifecycle/death.js';
 import { releaseFromHerd } from '../livestock/herd.js';
 import { ruledUnitPool } from '../match/strength-rules.js';
 import { isTravelling, redirectRoute } from '../movement/nav-state.js';
-import { awaitsDraughtAnimal } from '../readviews/vehicles.js';
+import { awaitsDraughtAnimal, tribePassengerSlots, tribeVehicleHitpoints } from '../readviews/vehicles.js';
 import { entityNode } from '../spatial/nodes.js';
 import { boardingNode } from './crew.js';
 import { nodeOf } from './movement.js';
@@ -97,7 +97,7 @@ export function pickDraughtAnimal(
 /** The seats of a transformed vehicle: the old ones kept in slot order, with the commander moved to the
  *  new last slot where the list has one, and anything beyond the new capacity dropped (empty on every
  *  shipped transform, whose source type admits no crew). */
-function reseat(
+export function reseat(
   seats: readonly (VehicleSeat | null)[],
   capacity: number,
   withCommander: boolean,
@@ -131,10 +131,10 @@ export function harnessVehicle(world: World, ctx: SystemContext, vehicle: Entity
   live.task = 'none';
   if (next === undefined || next.typeId === live.vehicleType) return;
   live.vehicleType = next.typeId;
-  live.passengers = reseat(live.passengers, commanderSlotOf(next.passengerSlots) + 1, true);
+  live.passengers = reseat(live.passengers, commanderSlotOf(tribePassengerSlots(next, live.tribe)) + 1, true);
   live.vehicles = reseat(live.vehicles, next.vehicleSlots, false);
   const health = world.tryGet(vehicle, Health);
-  const max = ruledUnitPool(world, ownerOf(world, vehicle), next.hitpoints);
+  const max = ruledUnitPool(world, ownerOf(world, vehicle), tribeVehicleHitpoints(next, live.tribe));
   if (health !== undefined && health.max !== max) {
     const pool = world.mut(vehicle, Health);
     pool.max = max;

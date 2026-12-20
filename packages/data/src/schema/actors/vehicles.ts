@@ -9,6 +9,20 @@ export const VehicleDoorVector = z.strictObject({
 });
 export type VehicleDoorVector = z.infer<typeof VehicleDoorVector>;
 
+/** A tribe's departures from a vehicle type, the pack's keys on the type's record, each
+ *  `<key> <tribe> <value>`. Our rule; a key it does not write leaves the type's own value. */
+export const VehicleTribeTraits = z.strictObject({
+  /** `tribespeedpct`: its speed in percent of the type's. */
+  speedPct: z.number().int().positive().optional(),
+  /** `tribehitpointspct`: its pool in percent of the type's. */
+  hitpointsPct: z.number().int().positive().optional(),
+  /** `tribepassengerslots`: its passenger slots in place of `passengerslots`. */
+  passengerSlots: z.number().int().nonnegative().optional(),
+  /** `tribedeckarchers`: how many bowmen shoot from a warship's deck, in place of the engine's count. */
+  deckArchers: z.number().int().nonnegative().optional(),
+});
+export type VehicleTribeTraits = z.infer<typeof VehicleTribeTraits>;
+
 export const VehicleType = z.strictObject({
   /** `vehicletype` `type` - the `logicvehicletype` namespace (1..N) the `jobEnablesVehicle` tech-graph
    *  edges and a `vehicle` building's `vehicleType` cross-reference into. */
@@ -51,6 +65,9 @@ export const VehicleType = z.strictObject({
   /** The vehicle's full hit-point pool. Not an `.ini` key: the pipeline stamps the original's per-type
    *  table (docs/formats/VEHICLES.md). */
   hitpoints: z.number().int().positive(),
+  /** {@link VehicleTribeTraits} keyed by tribe type in string form; a tribe it does not name builds the
+   *  type as it stands. */
+  tribes: z.record(z.string(), VehicleTribeTraits).default({}),
   source: Provenance.optional(),
 });
 export type VehicleType = z.infer<typeof VehicleType>;

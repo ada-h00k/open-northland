@@ -1,4 +1,11 @@
-import { AnimalType, ArmorType, AtomicAnimation, VehicleType, WeaponType } from '@open-northland/data';
+import {
+  AnimalType,
+  ArmorType,
+  AtomicAnimation,
+  type VehicleTribeTraits,
+  VehicleType,
+  WeaponType,
+} from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
 import { makeSource, requireTypeId, type SourceRef, slug } from '../ir-fields.js';
 import { findProps, getInt, getIntList, getIntTuple, getStr } from '../props.js';
@@ -132,6 +139,24 @@ export function extractArmor(sections: readonly RuleSection[], src: SourceRef): 
 /** The arity of `passengervector <direction> <distance>`. */
 const PASSENGER_VECTOR_ARITY = 2;
 
+/** The pack's per-tribe vehicle keys, each `<key> <tribe> <value>`, by the trait they set. */
+const VEHICLE_TRIBE_KEYS: readonly (readonly [keyof VehicleTribeTraits, string])[] = [
+  ['speedPct', 'tribespeedpct'],
+  ['hitpointsPct', 'tribehitpointspct'],
+  ['passengerSlots', 'tribepassengerslots'],
+  ['deckArchers', 'tribedeckarchers'],
+];
+
+function vehicleTribeTraits(sec: RuleSection): Record<string, VehicleTribeTraits> {
+  const tribes: Record<string, VehicleTribeTraits> = {};
+  for (const [trait, key] of VEHICLE_TRIBE_KEYS) {
+    for (const [tribe, value] of Object.entries(indexedInts(sec, key))) {
+      tribes[tribe] = { ...tribes[tribe], [trait]: value };
+    }
+  }
+  return tribes;
+}
+
 /**
  * `stockvector` is parsed by the original but read by nothing found, so it is not extracted. Two
  * records sharing a slug throw: `VEHICLE_SLUG_BY_TYPE` must tell them apart.
@@ -169,6 +194,7 @@ export function extractVehicles(sections: readonly RuleSection[], src: SourceRef
         ...(draggingAnimalTribe !== undefined ? { draggingAnimalTribe } : {}),
         ...(transformVehicleType !== undefined ? { transformVehicleType } : {}),
         hitpoints: VEHICLE_HITPOINTS_BY_TYPE.get(typeId) ?? VEHICLE_HITPOINTS_DEFAULT,
+        tribes: vehicleTribeTraits(sec),
         source: makeSource(src, 'vehicletype'),
       }),
     );

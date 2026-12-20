@@ -1,3 +1,4 @@
+import { FRANK } from '@open-northland/content/catalog/civilizations';
 import { VEHICLE_SHIP_BIG, VEHICLE_SHIP_SMALL } from '@open-northland/content/catalog/ids/index';
 import { cellAnchorNode, components, type Entity, playerCommand, type Simulation } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
@@ -10,7 +11,7 @@ import { ORDER_SEQUENCE, sendAboard } from './fleet.js';
  * Deck fire: twelve bowmen board a warship moored at the west shore and three more a merchant ship beside
  * it, then both sail out into the strait toward swordsmen on the east shore, who stand past every bow's
  * reach from the west shore. The first ten bowmen by seat shoot from the warship's deck; the two past them
- * and the merchant's crew hold fire.
+ * and the merchant's crew hold fire. The warship is a frankish one: the viking drakkar lets more shoot.
  */
 
 const MAP_W = 30;
@@ -53,7 +54,10 @@ function board(sim: Simulation, ship: Entity, count: number, y: number): void {
 
 function build(sim: Simulation): void {
   const facing = components.WALK_DIRECTION.E;
-  const warship = spawnVehicleDirect(sim, VEHICLE_SHIP_SMALL, WARSHIP_AT.x, WARSHIP_AT.y, { facing });
+  const warship = spawnVehicleDirect(sim, VEHICLE_SHIP_SMALL, WARSHIP_AT.x, WARSHIP_AT.y, {
+    facing,
+    tribe: FRANK,
+  });
   const merchant = spawnVehicleDirect(sim, VEHICLE_SHIP_BIG, MERCHANT_AT.x, MERCHANT_AT.y, { facing });
   board(sim, warship, WARSHIP_CREW, WARSHIP_AT.y - 1);
   board(sim, merchant, MERCHANT_CREW, MERCHANT_AT.y);

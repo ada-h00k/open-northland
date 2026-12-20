@@ -564,6 +564,7 @@ export const chtKnowledge = {
     targetKinds: { person: '人', animal: '動物', building: '建築', vehicle: '載具' },
     armourLabel: '護甲',
     buildingTribe: '建築民族',
+    vehicleTribe: '載具民族',
     healthLabel: '目標生命值',
     healthOf: '/ {full}',
     healthFull: '滿',

@@ -36,6 +36,7 @@ import {
   snapVehicleTarget,
   VEHICLE_TARGET_SNAP_RADIUS,
   vehicleProgressPerTick,
+  vehicleStepTicks,
 } from '../../../src/systems/vehicles/index.js';
 import { cutRouteAtRest, vacateSeat, vehicleWalkBlocks } from '../../../src/systems/vehicles/movement.js';
 import { placing } from '../../fixtures/buildings.js';
@@ -182,6 +183,16 @@ function post(s: Simulation, x: number, y: number): Entity {
 }
 
 describe('vehicle move period', () => {
+  it("spreads a tribe's speed over a drive's points in whole ticks, and keeps the period at the type's own", () => {
+    const SHIP_PERIOD = 6;
+    const points = [1, 2, 3, 4, 5];
+    expect(points.map((step) => vehicleStepTicks(SHIP_PERIOD, 100, step))).toEqual([6, 6, 6, 6, 6]);
+    // A fifth faster divides the period: every point takes 5 ticks.
+    expect(points.map((step) => vehicleStepTicks(SHIP_PERIOD, 120, step))).toEqual([5, 5, 5, 5, 5]);
+    // A quarter faster does not: 4.8 ticks a point, 24 over five points.
+    expect(points.map((step) => vehicleStepTicks(SHIP_PERIOD, 125, step))).toEqual([5, 5, 4, 5, 5]);
+  });
+
   it('faces the screen heading of a step, the row parity deciding a single row-crossing edge', () => {
     expect(facingOfStep({ hx: 4, hy: 4 }, { hx: 5, hy: 4 })).toBe(E);
     expect(facingOfStep({ hx: 4, hy: 4 }, { hx: 3, hy: 4 })).toBe(W);

@@ -70,7 +70,8 @@ const STRAIT_TO = 20;
 const SHIP_X = 30;
 const ROW = 12;
 
-function deckContent(): ContentSet {
+/** The deck fixture, its warship's departures for each tribe `warshipTribes` names. */
+function deckContent(warshipTribes: Readonly<Record<string, { deckArchers: number }>> = {}): ContentSet {
   return parseContentSet(
     withLooks({
       manifest: TEST_MANIFEST,
@@ -96,6 +97,7 @@ function deckContent(): ContentSet {
           logicSize: 2,
           passengerJobs: [SOLDIER, ARCHER, CATAPULT_JOB],
           hitpoints: 5000,
+          tribes: warshipTribes,
         },
         {
           typeId: MERCHANT,
@@ -176,8 +178,8 @@ function strait(): TerrainMap {
   return halfCellMapFromCells({ width: MAP_W, height: MAP_H, typeIds });
 }
 
-function sim(): Simulation {
-  return new Simulation({ seed: 1, content: deckContent(), map: strait() });
+function sim(content: ContentSet = deckContent()): Simulation {
+  return new Simulation({ seed: 1, content, map: strait() });
 }
 
 function personAt(s: Simulation, hx: number, hy: number, owner: number, jobType: number): Entity {
@@ -307,6 +309,16 @@ describe('deck fire', () => {
       .passengers.flatMap((seat) => (seat === null ? [] : [seat.entity]));
     const shooters = new Set(launches(s, SHOT_TICKS).map((ev) => ev.shooter));
     expect(shooters).toEqual(new Set(bySeat.slice(0, DECK_ARCHER_LIMIT)));
+  });
+
+  it("lets as many bowmen shoot as the ship's tribe allows from its deck", () => {
+    const drakkarArchers = DECK_ARCHER_LIMIT + 5;
+    const s = sim(deckContent({ [String(VIKING)]: { deckArchers: drakkarArchers } }));
+    shipWith(s, WARSHIP, SHIP_X, P1, drakkarArchers + 2);
+    const shore = shoreAt(DECK_REACH);
+    personAt(s, shore.hx, shore.hy, P2, SOLDIER);
+    const shooters = new Set(launches(s, SHOT_TICKS).map((ev) => ev.shooter));
+    expect(shooters.size).toBe(drakkarArchers);
   });
 
   it('shoots an enemy ship ahead of a nearer soldier', () => {

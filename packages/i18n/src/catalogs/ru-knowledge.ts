@@ -574,6 +574,7 @@ export const ruKnowledge = {
     targetKinds: { person: 'Человек', animal: 'Животное', building: 'Здание', vehicle: 'Машина' },
     armourLabel: 'Доспехи',
     buildingTribe: 'Племя здания',
+    vehicleTribe: 'Племя транспорта',
     healthLabel: 'Здоровье цели',
     healthOf: 'из {full}',
     healthFull: 'Полное',

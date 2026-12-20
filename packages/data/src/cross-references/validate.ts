@@ -498,7 +498,7 @@ function checkJobExperience(set: ContentSet, { goodIds, jobIds }: IdSets): strin
 
 // `jobId` is not checked: a synthetic set may carry a vehicle without its `JOB_TYPE_VEHICLE_*` job. A
 // passenger list may still name such an id, which is how a ship admits the vehicles it carries.
-function checkVehicles(set: ContentSet, { jobIds, vehicleIds }: IdSets): string[] {
+function checkVehicles(set: ContentSet, { jobIds, vehicleIds, tribeIds }: IdSets): string[] {
   const errors: string[] = [];
   const vehicleJobIds = new Set(set.vehicles.map((v) => v.jobId));
   for (const v of set.vehicles) {
@@ -511,6 +511,9 @@ function checkVehicles(set: ContentSet, { jobIds, vehicleIds }: IdSets): string[
       errors.push(`vehicle "${v.id}" names unknown commander jobType ${v.commanderJob}`);
     if (v.transformVehicleType !== undefined && !vehicleIds.has(v.transformVehicleType))
       errors.push(`vehicle "${v.id}" transforms into unknown vehicleType ${v.transformVehicleType}`);
+    for (const tribe of Object.keys(v.tribes)) {
+      if (!tribeIds.has(Number(tribe))) errors.push(`vehicle "${v.id}" departs for unknown tribe ${tribe}`);
+    }
   }
   return errors;
 }

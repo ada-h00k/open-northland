@@ -1,4 +1,4 @@
-import type { ContentSet, VehicleType } from '@open-northland/data';
+import { type ContentSet, ownEntry, type VehicleTribeTraits, type VehicleType } from '@open-northland/data';
 import { Rider, Settler, Vehicle } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -11,6 +11,30 @@ import type { Traversal } from '../../nav/terrain/index.js';
  */
 export function isShipVehicle(vehicle: VehicleType): boolean {
   return vehicle.passengerSlots > 0;
+}
+
+const PERCENT = 100;
+const NO_TRIBE_TRAITS: VehicleTribeTraits = {};
+
+/** `tribe`'s departures from `vehicle`; none for a tribe the type does not name. */
+export function vehicleTribeTraits(vehicle: VehicleType, tribe: number): VehicleTribeTraits {
+  return ownEntry(vehicle.tribes, String(tribe)) ?? NO_TRIBE_TRAITS;
+}
+
+/** The passenger slots `vehicle` has as `tribe` builds it; the commander's slot stands beside them. */
+export function tribePassengerSlots(vehicle: VehicleType, tribe: number): number {
+  return vehicleTribeTraits(vehicle, tribe).passengerSlots ?? vehicle.passengerSlots;
+}
+
+/** The full pool `vehicle` has as `tribe` builds it, before the match's unit rule, rounded down. */
+export function tribeVehicleHitpoints(vehicle: VehicleType, tribe: number): number {
+  const pct = vehicleTribeTraits(vehicle, tribe).hitpointsPct ?? PERCENT;
+  return Math.floor((vehicle.hitpoints * pct) / PERCENT);
+}
+
+/** The speed in percent of its type's `vehicle` moves at as `tribe` builds it. */
+export function tribeVehicleSpeedPct(vehicle: VehicleType, tribe: number): number {
+  return vehicleTribeTraits(vehicle, tribe).speedPct ?? PERCENT;
 }
 
 /** Whether `e` is attached to a ship, whose riders' needs run on aboard (a cart's stand still). */

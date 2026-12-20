@@ -22,7 +22,8 @@ import {
 /**
  * The shipped `vehicleGraphics` rows over the REAL baked atlases: every row binds a look, and the data
  * holes docs/formats/VEHICLES.md names resolve the way the renderer expects (every big ship sails
- * on the viking empty hull, the byzantine carts stand while moving, Egypt draws viking vehicles).
+ * on the viking empty hull, the byzantine carts stand while moving, Egypt draws the saracen warship and
+ * viking vehicles otherwise).
  */
 
 const VIKING = 1;
@@ -31,6 +32,7 @@ const BYZANTINE = 3;
 const SARACEN = 4;
 const EGYPT = 7;
 const OXCART = 2;
+const SHIP_SMALL = 3;
 const SHIP_BIG = 4;
 const CATAPULT = 5;
 
@@ -77,10 +79,11 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
     }
   });
 
-  it('drives the byzantine ox cart on the viking drive, and fires the viking catapult', () => {
+  it("drives the byzantine ox cart on the viking drive, fires the viking catapult and sails Egypt's warship as the saracen one", () => {
     expect(binding?.byTribe[BYZANTINE]?.[OXCART]?.moving).toBe(binding?.byTribe[VIKING]?.[OXCART]?.moving);
     expect(binding?.byTribe[VIKING]?.[CATAPULT]?.attack).toBeDefined();
-    expect(binding?.byTribe[EGYPT]).toBeUndefined();
+    expect(Object.keys(binding?.byTribe[EGYPT] ?? {})).toEqual([String(SHIP_SMALL)]);
+    expect(binding?.byTribe[EGYPT]?.[SHIP_SMALL]).toEqual(binding?.byTribe[SARACEN]?.[SHIP_SMALL]);
     expect(binding?.fallbackTribe).toBe(VIKING);
   });
 

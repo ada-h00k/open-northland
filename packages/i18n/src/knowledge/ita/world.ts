@@ -267,6 +267,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             "Dal ponte di una [[vehicle:ship_small|Nave]], quella che trasporta una catapulta, fino a {{deck.archers}} soldati con l'arco tirano ai nemici che vedi. Prima le navi nemiche. Una grande nave non ha arcieri sul ponte.",
+            'La Nave dei Vichinghi è il drakkar: naviga il {{drakkar.fasterPct}}% più veloce, ha il {{drakkar.healthPct}}% di salute in più, porta {{drakkar.seats}} passeggeri invece di {{ship.seats}} e dal suo ponte tirano fino a {{drakkar.archers}} arcieri.',
             "Dal ponte un arco arriva {{deck.rangeLoss}} esagoni meno lontano che a terra, tra un tiro e l'altro aspetta il {{deck.slowerPct}}% in più e disperde di più: [[article:aim|Colpire e tirare]].",
             'Un sasso di catapulta toglie a una nave {{ship.stoneFactor}} volte tanto quanto a un altro veicolo.',
             'Sotto il {{ship.firePct}}% di salute una nave brucia e perde {{ship.fireLoss}} punti di salute al secondo finché affonda. I costruttori riparano una nave attraccata come un edificio, e il fuoco si spegne quando la salute torna al {{ship.firePct}}%.',

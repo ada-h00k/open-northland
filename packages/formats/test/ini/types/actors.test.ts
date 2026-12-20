@@ -153,6 +153,7 @@ describe('extractVehicles', () => {
         passengerJobs: [],
         vehicleSlots: 0,
         hitpoints: 1000,
+        tribes: {},
         source: src,
       },
       {
@@ -172,6 +173,7 @@ describe('extractVehicles', () => {
         passengerVector: { direction: 2, distance: 4 },
         // A synthetic type id the hit-point table does not list takes the carts' pool.
         hitpoints: 1000,
+        tribes: {},
         source: src,
       },
       // No slot/size/logicgood lines -> schema defaults (0 / empty) for all.
@@ -187,6 +189,7 @@ describe('extractVehicles', () => {
         passengerJobs: [],
         vehicleSlots: 0,
         hitpoints: 1000,
+        tribes: {},
         source: src,
       },
     ]);
@@ -212,6 +215,26 @@ describe('extractVehicles', () => {
       passengerJobs: [25, 24],
     });
     expect(withOx).not.toHaveProperty('draggingAnimalTribe');
+  });
+
+  it("reads a tribe's departures from the type, keyed by tribe", () => {
+    const ini = [
+      '[vehicletype]',
+      'type 3',
+      'name "ship small"',
+      'passengerslots 19',
+      'tribespeedpct 1 120',
+      'tribehitpointspct 1 125',
+      'tribepassengerslots 1 29',
+      'tribedeckarchers 1 20',
+      'tribedeckarchers 4 12',
+    ].join('\n');
+    const [ship] = extractVehicles(parseIniSections(ini), { file: 'vehicletypes.ini' });
+    expect(ship?.passengerSlots).toBe(19);
+    expect(ship?.tribes).toEqual({
+      '1': { speedPct: 120, hitpointsPct: 125, passengerSlots: 29, deckArchers: 20 },
+      '4': { deckArchers: 12 },
+    });
   });
 });
 
