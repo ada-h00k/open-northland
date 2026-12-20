@@ -10,6 +10,7 @@ import {
 import { fx, Simulation } from '../../../../src/index.js';
 import { walkLegRise } from '../../../../src/systems/lifecycle/needs/index.js';
 import { startDrainRelief } from '../../../../src/systems/lifecycle/needs/levels.js';
+import { withNationTraits } from '../../../fixtures/content/nation.js';
 import { testContent } from '../../../fixtures/content.js';
 import { fixtureTick } from '../../../fixtures/context.js';
 import { needsOf, settlerAt } from '../../../fixtures/settler.js';
@@ -30,20 +31,31 @@ import {
 const RELIEF_PCT = 40;
 const RELIEF_TICKS = 200;
 const FAST_RATE_PCT = 300;
+const VIKING = 1;
+const WALKER_JOB = 1;
+const SOLDIER_JOB = 31;
+const HALF_WALK_DRAIN_PCT = 50;
 
 interface Rules {
   readonly ratePct?: number;
   readonly reliefPct?: number;
   readonly needsOff?: boolean;
+  readonly soldier?: boolean;
+  readonly soldierWalkDrainPct?: number;
 }
 
 /** A shod settler's bars after `ticks` ticks of walking the route, or of standing still when `ticks` is
  *  given. Shod, so no barefoot step charges his food. */
 function barsAfter(rules: Rules, ticks?: number): { bars: NeedLevels; ticks: number } {
-  const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
+  const content =
+    rules.soldierWalkDrainPct === undefined
+      ? testContent()
+      : withNationTraits(testContent(), VIKING, { soldierWalkDrainPct: rules.soldierWalkDrainPct });
+  const sim = new Simulation({ seed: 1, content, map: grassMap(8, 1) });
   if (rules.ratePct !== undefined) setCustomRules(sim.world, { needsRatePct: rules.ratePct });
   if (rules.needsOff === true) sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
-  const e = settlerAt(sim, { jobType: 1, position: { x: fx.fromInt(0), y: fx.fromInt(0) } });
+  const jobType = rules.soldier === true ? SOLDIER_JOB : WALKER_JOB;
+  const e = settlerAt(sim, { jobType, position: { x: fx.fromInt(0), y: fx.fromInt(0) } });
   wearBoots(sim, e, SHOES);
   if (rules.reliefPct !== undefined) {
     startDrainRelief(sim.world, e, fixtureTick(sim), { pct: rules.reliefPct, ticks: RELIEF_TICKS });
@@ -78,5 +90,15 @@ describe('movementSystem - walking drain', () => {
   it('drains nothing with needs off', () => {
     const walked = barsAfter({ needsOff: true });
     expect(walked.bars).toEqual(barsAfter({ needsOff: true }, walked.ticks).bars);
+  });
+
+  it("halves a soldier's walking hunger and fatigue under his nation's walk drain", () => {
+    const usual = barsAfter({ soldier: true }).bars;
+    const halved = barsAfter({ soldier: true, soldierWalkDrainPct: HALF_WALK_DRAIN_PCT }).bars;
+    // Each leg truncates its charge and its give-back, a quantum at most per bar.
+    for (const bar of ['hunger', 'fatigue'] as const) {
+      expect(usual[bar]).toBeGreaterThan(0);
+      expect(Math.abs(2 * halved[bar] - usual[bar])).toBeLessThanOrEqual(2 * WALK_STEPS);
+    }
   });
 });

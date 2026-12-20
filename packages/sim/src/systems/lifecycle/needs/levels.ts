@@ -146,6 +146,21 @@ export function walkLegRise(ratePct: number, reliefPct: number, legTicks: number
   return fx.div(fx.add(twice, ULP), fx.fromInt(2));
 }
 
+/** The deficit the drain passes of the `ticks` ticks after `drainedThrough` will add to `needs`' bar of
+ *  `need` at its stored rate and relief, up to a pinned bar; nothing for a bar its drain leaves still.
+ *  `needs` must be stored as of `drainedThrough`. */
+export function drainAhead(
+  needs: SettlerNeedsView,
+  need: NeedKind,
+  drainedThrough: number,
+  ticks: number,
+): Fixed {
+  if (!drains(needs.drain, need) || needs[need] >= ONE) return ZERO;
+  const rise = riseBetween(needs, need, drainedThrough, drainedThrough + ticks);
+  const room = fx.sub(ONE, needs[need]);
+  return rise < room ? rise : room;
+}
+
 /** The drain passes the relief covering `tick` still eases, that tick's included; 0 when none does. */
 export function drainReliefTicksLeft(needs: SettlerNeedsView, tick: number): number {
   return needs.reliefUntil === undefined || tick > needs.reliefUntil ? 0 : needs.reliefUntil - tick + 1;
