@@ -1054,7 +1054,7 @@ describe('selection details panel model', () => {
     expect(misc).toHaveLength(4);
     expect(misc.find((sl) => sl.goodId === 'mead')).toMatchObject({
       conditionPct: 50,
-      uses: { left: 2, rated: 4, portions: false },
+      uses: { left: 2, rated: 4, unit: 'sips' },
     });
     expect(misc.some((sl) => sl.goodId === 'amulet_strength' && sl.conditionPct === null)).toBe(true);
     expect(misc.filter((sl) => sl.goodId === undefined)).toHaveLength(1);

@@ -92,7 +92,7 @@ describe('equipment sockets', () => {
         goodId: 'mead',
         label: 'Mead',
         conditionPct: 66,
-        uses: { left: 2, rated: 3, portions: false },
+        uses: { left: 2, rated: 3, unit: 'sips' },
         effect: 'Energy and Stamina drop slower',
       } as const;
       const provisions = (conditionPct: number, left: number) =>
@@ -101,7 +101,7 @@ describe('equipment sockets', () => {
           goodId: 'provisions',
           label: 'Provisions',
           conditionPct,
-          uses: { left, rated: 2, portions: true },
+          uses: { left, rated: 2, unit: 'portions' },
           formedFrom: ['Food', 'Mead'],
         }) as const;
       const [drink, whole, eaten] = equipmentSockets(

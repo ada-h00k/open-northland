@@ -38,7 +38,8 @@ export interface EquipmentSockets {
 function usesText(uses: CarriedUses | undefined): string {
   if (uses === undefined) return '';
   const copy = messages().hud.settlerPanel;
-  return countText(uses.portions ? copy.portionsLeft : copy.sipsLeft, uses.rated, bcp47Tag(), {
+  const left = { sips: copy.sipsLeft, portions: copy.portionsLeft, throws: copy.throwsLeft }[uses.unit];
+  return countText(left, uses.rated, bcp47Tag(), {
     left: uses.left,
   });
 }
@@ -81,7 +82,11 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
         ? formatMessage(copy.settlerPanel.swap, values)
         : formatMessage(copy.settlerPanel.swapWorn, values);
   const effect = cell.effect ?? '';
-  const tooltip = effect === '' ? head : `${head}\n${effect}`;
+  const described = effect === '' ? head : `${head}\n${effect}`;
+  const tooltip =
+    cell.cooldown === undefined
+      ? described
+      : `${described}\n${formatMessage(copy.settlerPanel.throwWait, { seconds: cell.cooldown.secondsLeft })}`;
   const takeOff = formatMessage(copy.settlerPanel.takeOff, { good });
   const discards = cell.conditionPct !== null && cell.conditionPct < FULL_CONDITION_PCT;
   const fate = discards
@@ -98,6 +103,7 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
       inert: !row.wearable,
       goodId: cell.goodId,
       wearPct: cell.conditionPct,
+      cooldownPct: cell.cooldown?.leftPct ?? null,
       label: formatMessage(copy.settlerPanel.swapLabel, { good }),
       tooltip,
       removeLabel: fixed ? null : fate === null ? takeOff : `${takeOff}\n${fate}`,

@@ -43,6 +43,8 @@ export type SocketModel =
       readonly goodId: string | undefined;
       /** The life left in percent, null for a good that does not wear. */
       readonly wearPct: number | null;
+      /** The share of a pause before the next use still to run, in percent; null or absent when ready. */
+      readonly cooldownPct?: number | null;
       /** The × that takes the item off, null when it cannot come off. */
       readonly removeLabel: string | null;
     });
@@ -80,6 +82,7 @@ export function createSocket(options: SocketOptions): Socket {
 
   let shown = '';
   let wear: HTMLElement | null = null;
+  let cooldown: HTMLElement | null = null;
   const paint = (model: SocketModel): void => {
     const key = model.kind === 'empty' ? `empty:${model.ghost ?? ''}` : `item:${model.goodId ?? ''}`;
     if (key === shown) return;
@@ -87,10 +90,12 @@ export function createSocket(options: SocketOptions): Socket {
     if (model.kind === 'empty') {
       face.innerHTML = model.ghost ?? '';
       wear = null;
+      cooldown = null;
       return;
     }
-    face.innerHTML = `<i class="on-socket__wear"></i>${goodIconMarkup(SOCKET_ICON_PX)}`;
+    face.innerHTML = `<i class="on-socket__wear"></i>${goodIconMarkup(SOCKET_ICON_PX)}<i class="on-socket__cooldown"></i>`;
     wear = face.querySelector('.on-socket__wear');
+    cooldown = face.querySelector('.on-socket__cooldown');
     const frame = face.querySelector('.on-good__frame');
     if (model.goodId !== undefined && frame instanceof HTMLElement) {
       options.icons?.(frame, model.goodId, SOCKET_ICON_PX);
@@ -110,6 +115,12 @@ export function createSocket(options: SocketOptions): Socket {
         setHidden(wear, wearPct === null);
         setStyleVar(wear, '--value', `${wearPct ?? 0}%`);
       }
+      const cooldownPct = model.kind === 'item' ? (model.cooldownPct ?? null) : null;
+      if (cooldown !== null) {
+        setHidden(cooldown, cooldownPct === null);
+        setStyleVar(cooldown, '--value', `${cooldownPct ?? 0}%`);
+      }
+      setClass(face, 'on-socket--cooling', cooldownPct !== null);
       const tone = wearPct === null ? 'fresh' : socketWearTone(wearPct);
       setClass(face, 'on-socket--wearing', tone === 'wearing');
       setClass(face, 'on-socket--worn', tone === 'worn');

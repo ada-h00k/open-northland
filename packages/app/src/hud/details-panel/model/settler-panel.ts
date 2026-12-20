@@ -354,6 +354,6 @@ export function settlerPanelModel(
     trade,
     experience: trains ? experienceRows(ctx, comps) : [],
     upcomingUnlocks: trains ? unlockProgressRows(ctx, comps, learningGate) : [],
-    equipmentRows: equipmentRows(ctx, comps),
+    equipmentRows: equipmentRows(ctx, comps, snapshot.tick),
   };
 }

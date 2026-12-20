@@ -4058,6 +4058,18 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-socket > .on-good {
   position: relative;
 }
+/* A pause before the next use: a pale veil over the whole socket that a clock hand sweeps away, the
+   icon dimmed under it until the item is ready. */
+.on-hud .on-socket__cooldown {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: conic-gradient(#0000 calc(100% - var(--value)), #f0e2c04d 0);
+  pointer-events: none;
+}
+.on-hud .on-socket--cooling > .on-good {
+  opacity: 0.6;
+}
 .on-hud .on-socket[aria-disabled="true"] {
   cursor: var(--cursor-default, default);
 }

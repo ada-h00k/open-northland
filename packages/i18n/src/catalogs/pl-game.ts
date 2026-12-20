@@ -689,6 +689,7 @@ export const plGame = {
       swapWorn: '{slot}: {good} · {percent}% · Wymień',
       swapLabel: 'Wymień: {good}',
       fixedSlot: '{slot}: {good}',
+      throwWait: 'Następny rzut za {seconds} s',
       takeOff: 'Zdejmij: {good}',
       swapUses: '{slot}: {good} · {uses} · Wymień',
       sipsLeft: {
@@ -700,6 +701,11 @@ export const plGame = {
         one: '{left} z {count} porcji',
         few: '{left} z {count} porcji',
         many: '{left} z {count} porcji',
+      },
+      throwsLeft: {
+        one: '{left} z {count} rzutu',
+        few: '{left} z {count} rzutów',
+        many: '{left} z {count} rzutów',
       },
       takeOffSplits: 'Rozpada się z powrotem na: {goods}.',
       carrying: 'niesie',

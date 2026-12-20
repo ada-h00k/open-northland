@@ -740,6 +740,7 @@ export const deGame = {
       swapWorn: '{slot}: {good} · {percent}% · Austauschen',
       swapLabel: 'Austauschen: {good}',
       fixedSlot: '{slot}: {good}',
+      throwWait: 'Nächster Wurf in {seconds} s',
       takeOff: 'Ablegen: {good}',
       swapUses: '{slot}: {good} · {uses} · Austauschen',
       sipsLeft: {
@@ -751,6 +752,11 @@ export const deGame = {
         one: '{left} von {count} Portion',
         few: '{left} von {count} Portionen',
         many: '{left} von {count} Portionen',
+      },
+      throwsLeft: {
+        one: '{left} von {count} Wurf',
+        few: '{left} von {count} Würfen',
+        many: '{left} von {count} Würfen',
       },
       takeOffSplits: 'Zerfällt wieder in: {goods}.',
       carrying: 'trägt',

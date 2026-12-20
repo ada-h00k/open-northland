@@ -1,6 +1,6 @@
 import type { EquipCategory, EquipClass } from '@open-northland/data';
 import { goodName, messages } from '@open-northland/i18n';
-import { components, type Fixed, systems } from '@open-northland/sim';
+import { components, type Fixed, systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { heldJobType, num } from '@open-northland/world/game/snapshot/index';
 import { remainingPct } from './bars.js';
 import { type Comp, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
@@ -32,18 +32,34 @@ export interface EquipSlotModel {
   /** How much of an occupied wearing item is left, as a percent: a fresh item reads 100 and drains with
    *  use, the inverse of the sim's rising `degreeOfUse`. Null for an empty slot or a permanent good. */
   readonly conditionPct: number | null;
-  /** A carried good's uses left of more than one rated, in sips or eaten portions; absent otherwise. */
+  /** A carried good's uses left of more than one rated; absent otherwise. */
   readonly uses?: CarriedUses;
   /** A carried good's one-line effect without its rated count; empty when it has none. */
   readonly effect?: string;
   /** The goods an unused unit formed in a bag splits back into when taken off, by name. */
   readonly formedFrom?: readonly string[];
+  /** A thrown good still waiting out its bearer's pause between throws; absent when it is ready. */
+  readonly cooldown?: SlotCooldown;
+}
+
+export interface SlotCooldown {
+  /** The share of the pause still to run, 0..100. */
+  readonly leftPct: number;
+  readonly secondsLeft: number;
 }
 
 export interface CarriedUses {
   readonly left: number;
   readonly rated: number;
-  readonly portions: boolean;
+  readonly unit: UseUnit;
+}
+
+/** What one use of a carried good is: a sip of a draught, an eaten portion or a throw. */
+export type UseUnit = 'sips' | 'portions' | 'throws';
+
+function useUnitOf(equip: EquipClass): UseUnit {
+  if (equip.thrown !== undefined) return 'throws';
+  return eatenInPortions(equip) ? 'portions' : 'sips';
 }
 
 /** One labeled equipment row. The base rows carry one slot; the misc row carries
@@ -77,18 +93,30 @@ function wornBoots(eq: RawEquipment | undefined, comps: Comp): RawEquipSlot {
   return boots == null || walked === undefined ? boots : { goodType: boots.goodType, degreeOfUse: walked };
 }
 
-/** One equipment slot → its panel model; only a good with `equip.wears` carries a condition percent. */
-function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot): EquipSlotModel {
+const PERCENT = 100;
+
+/** One equipment slot → its panel model; only a good with `equip.wears` carries a condition percent.
+ *  `throwWaitTicks` is what is left of the bearer's pause between throws. */
+function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTicks = 0): EquipSlotModel {
   if (slot == null) return { occupied: false, conditionPct: null };
   const goodType = num(slot.goodType);
   if (goodType === undefined) return { occupied: false, conditionPct: null };
   const def = goodDef(ctx, goodType);
   const equip = def?.equip;
   const wears = equip?.wears ?? false;
+  const pauseTicks = (equip?.thrown?.cooldownSeconds ?? 0) * TICKS_PER_SECOND;
   const degreeOfUse = num(slot.degreeOfUse);
   return {
     occupied: true,
     conditionPct: wears ? remainingPct(degreeOfUse) : null,
+    ...(throwWaitTicks > 0 && pauseTicks > 0
+      ? {
+          cooldown: {
+            leftPct: Math.min(PERCENT, Math.round((throwWaitTicks * PERCENT) / pauseTicks)),
+            secondsLeft: Math.ceil(throwWaitTicks / TICKS_PER_SECOND),
+          },
+        }
+      : {}),
     ...(def?.id !== undefined ? { goodId: def.id } : {}),
     label: goodLabel(ctx, goodType),
     ...(equip?.category === 'misc' ? carriedFacts(ctx, equip, (degreeOfUse ?? 0) as Fixed) : {}),
@@ -113,7 +141,7 @@ function carriedFacts(
           uses: {
             left: systems.usesLeftOf(rated, degreeOfUse),
             rated,
-            portions: eatenInPortions(equip),
+            unit: useUnitOf(equip),
           },
         }
       : {}),
@@ -130,7 +158,7 @@ function carriedFacts(
  * so the panel keeps its shape: the sim's `mayChangeEquipSlot` lets them wear nothing, where a hero shows
  * the fixed arms of its class and fills only its bag.
  */
-export function equipmentRows(ctx: UnitPanelModelContext, comps: Comp): EquipRow[] {
+export function equipmentRows(ctx: UnitPanelModelContext, comps: Comp, tick: number): EquipRow[] {
   const slots = messages().hud.equipmentSlots;
   const eq = comps.Equipment as RawEquipment | undefined;
   const rows: EquipRow[] = [];
@@ -169,7 +197,11 @@ export function equipmentRows(ctx: UnitPanelModelContext, comps: Comp): EquipRow
   }
   const misc = Array.isArray(eq?.misc) ? (eq.misc as RawEquipSlot[]) : [];
   const miscSlots: EquipSlotModel[] = [];
-  for (let i = 0; i < components.MISC_EQUIP_SLOTS; i++) miscSlots.push(slotModel(ctx, misc[i] ?? null));
+  const readyAt = num((comps.ThrowCooldown as { readyAt?: unknown } | undefined)?.readyAt) ?? 0;
+  const throwWaitTicks = Math.max(0, readyAt - tick);
+  for (let i = 0; i < components.MISC_EQUIP_SLOTS; i++) {
+    miscSlots.push(slotModel(ctx, misc[i] ?? null, throwWaitTicks));
+  }
   rows.push({
     slotLabel: slots.misc,
     group: 'misc',

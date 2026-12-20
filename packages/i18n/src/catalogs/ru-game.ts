@@ -737,6 +737,7 @@ export const ruGame = {
       swapWorn: '{slot}: {good} · {percent}% · Заменить',
       swapLabel: 'Заменить: {good}',
       fixedSlot: '{slot}: {good}',
+      throwWait: 'Следующий бросок через {seconds} с',
       takeOff: 'Снять: {good}',
       swapUses: '{slot}: {good} · {uses} · Заменить',
       sipsLeft: {
@@ -748,6 +749,11 @@ export const ruGame = {
         one: '{left} из {count} порции',
         few: '{left} из {count} порций',
         many: '{left} из {count} порций',
+      },
+      throwsLeft: {
+        one: '{left} из {count} броска',
+        few: '{left} из {count} бросков',
+        many: '{left} из {count} бросков',
       },
       takeOffSplits: 'Снова распадается на: {goods}.',
       carrying: 'несёт',

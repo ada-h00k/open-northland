@@ -708,6 +708,7 @@ export const enGame = {
       swapWorn: '{slot}: {good} · {percent}% · Swap',
       swapLabel: 'Swap: {good}',
       fixedSlot: '{slot}: {good}',
+      throwWait: 'Next throw in {seconds} s',
       takeOff: 'Take off: {good}',
       swapUses: '{slot}: {good} · {uses} · Swap',
       sipsLeft: {
@@ -719,6 +720,11 @@ export const enGame = {
         one: '{left} of {count} portion',
         few: '{left} of {count} portions',
         many: '{left} of {count} portions',
+      },
+      throwsLeft: {
+        one: '{left} of {count} throw',
+        few: '{left} of {count} throws',
+        many: '{left} of {count} throws',
       },
       takeOffSplits: 'Splits back into {goods}.',
       carrying: 'carrying',
