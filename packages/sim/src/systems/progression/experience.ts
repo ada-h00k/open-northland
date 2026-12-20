@@ -24,7 +24,13 @@ import {
   spendExperienceRaise,
 } from '../equipment/experience-raise.js';
 import { WEAPON_MAIN_TYPE } from '../readviews/combat.js';
-import { declaresNoTrades, isHeroJob, isTraderJob, personJobOf } from '../readviews/index.js';
+import {
+  declaresNoTrades,
+  fightExperiencePctOf,
+  isHeroJob,
+  isTraderJob,
+  personJobOf,
+} from '../readviews/index.js';
 import { isCarrierJob, type WorkplaceOperators } from '../stores/index.js';
 
 /** Full fight experience, in points: a map's bounds read it as well. */
@@ -335,14 +341,22 @@ export function slowedFightUnits(units: number, heldUnits: number): number {
   return Math.floor((2 * units * kept + FIGHT_GAIN_SCALE) / (2 * FIGHT_GAIN_SCALE));
 }
 
-/** Accrue this blow's `units` on `e`'s personal counter, slowed by what the counter already holds. */
-function accruePersonalFight(world: World, e: Entity, units: number): void {
+/** A fight gain of `units` at `pct` percent, rounded to the nearest unit, a half unit up. */
+function nationFightUnits(units: number, pct: number): number {
+  return Math.floor((2 * units * pct + PERCENT) / (2 * PERCENT));
+}
+
+/** Accrue this blow's `units` on settler `e`'s personal counter: scaled by his nation's
+ *  `fightExperiencePct` ({@link nationFightUnits}), then slowed by what the counter already holds. */
+function accruePersonalFight(world: World, ctx: SystemContext, e: Entity, units: number): void {
+  const tribe = world.get(e, Settler).tribe;
+  const gain = nationFightUnits(units, fightExperiencePctOf(ctx.content, tribe));
   const held = world.tryGet(e, SettlerProgress)?.experience.get(FIGHT_EXPERIENCE_TYPE.PERSONAL) ?? 0;
   accrueExperience(
     world,
     e,
     FIGHT_EXPERIENCE_TYPE.PERSONAL,
-    slowedFightUnits(units, held),
+    slowedFightUnits(gain, held),
     FIGHT_EXPERIENCE_FULL_UNITS,
   );
 }
@@ -387,7 +401,12 @@ export function grantFightExperience(
     accrueExperience(world, attacker, bucket, CATAPULT_EXPERIENCE_PER_HIT, CATAPULT_EXPERIENCE_MAX);
   } else if (bucket === FIGHT_EXPERIENCE_TYPE.PERSONAL) {
     const rate = delivery === 'melee' ? MELEE_BLOW_POINTS_RATE : SHOT_POINTS_RATE;
-    accruePersonalFight(world, attacker, sharedFightUnits(strikerFightUnits(rate, clipTicks, target), share));
+    accruePersonalFight(
+      world,
+      ctx,
+      attacker,
+      sharedFightUnits(strikerFightUnits(rate, clipTicks, target), share),
+    );
   }
 }
 
@@ -404,6 +423,7 @@ export function grantBlowTakenExperience(
   if (!earnsFightExperience(world, ctx, victim)) return;
   accruePersonalFight(
     world,
+    ctx,
     victim,
     sharedFightUnits(clipTicks * fightUnitsPerClipTick(BLOW_TAKEN_POINTS_RATE), share),
   );
