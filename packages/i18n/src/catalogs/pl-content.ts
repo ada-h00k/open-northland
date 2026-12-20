@@ -153,8 +153,8 @@ export const plContent = {
     potion_food_big: 'Duża odżywcza mikstura',
     potion_stamina_small: 'Mała mikstura wytrzymałości',
     potion_stamina_big: 'Duża mikstura wytrzymałości',
-    potion_heal_small: 'Mała lecznicza mikstura',
-    potion_heal_big: 'Lecznicza mikstura',
+    potion_heal_small: 'Mała Mikstura Lecznicza',
+    potion_heal_big: 'Mikstura Lecznicza',
     amulet_food: 'Odżywczy amulet',
     amulet_stamina: 'Amulet wytrzymałości',
     amulet_strength: 'Amulet siły',
@@ -973,12 +973,12 @@ export const plContent = {
     'store-priority': {
       title: 'Priorytet magazynu',
       summary:
-        'Magazyn ma priorytet na długie miecze, duże mikstury lecznicze, miód pitny i amulet: trzech jego tragarzy, jeden z wózkiem, przenosi je z kwatery głównej, a drewno zostaje na miejscu.',
+        'Magazyn ma priorytet na długie miecze, Mikstury Lecznicze, miód pitny i amulet: trzech jego tragarzy, jeden z wózkiem, przenosi je z kwatery głównej, a drewno zostaje na miejscu.',
     },
     'store-sharing': {
       title: 'Udostępnianie magazynu',
       summary:
-        'Dwaj sojusznicy udostępniają sobie magazyny: twój żołnierz bierze miód pitny z magazynu sojusznika, a jego żołnierz miksturę leczniczą z twojego. Magazyn, którego nie udostępniasz, zostaje nietknięty.',
+        'Dwaj sojusznicy udostępniają sobie magazyny: twój żołnierz bierze miód pitny z magazynu sojusznika, a jego żołnierz Miksturę Leczniczą z twojego. Magazyn, którego nie udostępniasz, zostaje nietknięty.',
     },
     warehouse: {
       title: 'Logistyka magazynu',

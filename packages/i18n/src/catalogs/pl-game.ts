@@ -1637,8 +1637,8 @@ export const plGame = {
           tip: 'Każdy dorosły mężczyzna bez miodu pitnego pójdzie po niego do magazynu.',
         },
         giveHealingPotions: {
-          label: 'Lecznicze mikstury',
-          tip: 'Każdy bez leczniczej mikstury pójdzie po nią do magazynu. Najpierw Lecznicza Mikstura, Mała dopiero gdy tamtych nie ma.',
+          label: 'Mikstury Lecznicze',
+          tip: 'Każdy bez Mikstury Leczniczej pójdzie po nią do magazynu. Najpierw Mikstura Lecznicza, Mała dopiero gdy tamtych nie ma.',
         },
         giveBerserkerBrew: {
           label: 'Wywar Berserkera',

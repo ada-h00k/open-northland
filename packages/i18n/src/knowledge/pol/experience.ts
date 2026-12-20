@@ -220,7 +220,7 @@ export const EXPERIENCE: ArticleGroup = {
               ],
               ['[[good:armor_leather|Skórzana Zbroja]]', '{{course.shortSeconds}} s'],
               ['zawód z większością pozostałych wyrobów', '{{course.commonSeconds}} s'],
-              ['[[good:potion_heal_big|Lecznicza Mikstura]]', '{{course.healSeconds}} s'],
+              ['[[good:potion_heal_big|Mikstura Lecznicza]]', '{{course.healSeconds}} s'],
               ['[[good:handcart|Wózek Ręczny]]', '{{course.handcartSeconds}} s'],
               ['[[good:oxcart|Zaprzęg]]', '{{course.oxcartSeconds}} s'],
               [

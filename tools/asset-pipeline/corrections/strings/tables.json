@@ -1852,8 +1852,8 @@
     "table": "goodsHelp",
     "id": 49,
     "from": "Duże, lecznicze mikstury",
-    "to": "Lecznicze mikstury",
-    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+    "to": "Mikstury Lecznicze",
+    "reason": "Mikstura Lecznicza (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma cztery łyki."
   },
   {
     "lang": "pol",
@@ -1861,7 +1861,7 @@
     "id": 49,
     "from": "pięciokrotnie",
     "to": "czterokrotnie",
-    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+    "reason": "Mikstura Lecznicza (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma cztery łyki."
   },
   {
     "lang": "eng",
@@ -1885,7 +1885,7 @@
     "id": 49,
     "from": "Large healing potions",
     "to": "Healing potions",
-    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+    "reason": "Mikstura Lecznicza (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma cztery łyki."
   },
   {
     "lang": "eng",
@@ -1893,7 +1893,7 @@
     "id": 49,
     "from": "five times",
     "to": "four times",
-    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+    "reason": "Mikstura Lecznicza (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma cztery łyki."
   },
   {
     "lang": "ger",
@@ -1917,7 +1917,7 @@
     "id": 49,
     "from": "Große Heiltranke",
     "to": "Heiltränke",
-    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+    "reason": "Mikstura Lecznicza (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma cztery łyki."
   },
   {
     "lang": "ger",
@@ -1925,7 +1925,7 @@
     "id": 49,
     "from": "fünfmal",
     "to": "viermal",
-    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+    "reason": "Mikstura Lecznicza (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma cztery łyki."
   },
   {
     "lang": "rus",
@@ -1941,7 +1941,7 @@
     "id": 49,
     "from": "Большое зелье здоровья",
     "to": "Целебное зелье",
-    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+    "reason": "Mikstura Lecznicza (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma cztery łyki."
   },
   {
     "lang": "rus",
@@ -1949,7 +1949,7 @@
     "id": 49,
     "from": "дважды",
     "to": "четырежды",
-    "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
+    "reason": "Mikstura Lecznicza (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma cztery łyki."
   },
   {
     "lang": "pol",
@@ -3122,10 +3122,18 @@
   {
     "lang": "pol",
     "table": "goods",
+    "id": 48,
+    "from": "Mała Lecznicza Mikstura",
+    "to": "Mała Mikstura Lecznicza",
+    "reason": "Nazwa właściciela: Mikstura Lecznicza, więc i mała to Mała Mikstura Lecznicza."
+  },
+  {
+    "lang": "pol",
+    "table": "goods",
     "id": 49,
     "from": "Duża Lecznicza Mikstura",
-    "to": "Lecznicza Mikstura",
-    "reason": "Lecznicza Mikstura to jedyna mikstura lecznicza, którą wytwarza druid, więc nazwa traci przymiotnik rozmiaru."
+    "to": "Mikstura Lecznicza",
+    "reason": "Mikstura Lecznicza to jedyna mikstura lecznicza, którą wytwarza druid, więc nazwa traci przymiotnik rozmiaru; szyk nazwy jest decyzją właściciela."
   },
   {
     "lang": "ger",

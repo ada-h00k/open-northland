@@ -285,11 +285,11 @@ export const SETTLERS: ArticleGroup = {
           p: 'Przy {{health.nearDeath}} zdrowia gra pokazuje powiadomienie, że osadnik umiera.',
         },
         {
-          h: 'Mikstury lecznicze',
+          h: 'Mikstury Lecznicze',
         },
         {
           list: [
-            '[[good:potion_heal_big|Lecznicza Mikstura]] ma {{draught.healUses}} łyki, razem {{draught.healTotal}} zdrowia; tylko ją warzy druid. [[good:potion_heal_small|Mała Lecznicza Mikstura]] ma {{draught.healSmallUses}} łyki, razem {{draught.healSmallTotal}} zdrowia, i nie jest już wytwarzana: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
+            '[[good:potion_heal_big|Mikstura Lecznicza]] ma {{draught.healUses}} łyki, razem {{draught.healTotal}} zdrowia; tylko ją warzy druid. [[good:potion_heal_small|Mała Mikstura Lecznicza]] ma {{draught.healSmallUses}} łyki, razem {{draught.healSmallTotal}} zdrowia, i nie jest już wytwarzana: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
             'Gdy cios zbiłby zdrowie poniżej {{draught.healBelow}}, osadnik od razu pije łyk za łykiem, aż znów ma co najmniej {{draught.healBelow}} albo skończy mu się mikstura.',
             'Nawet śmiertelny cios nie zabije, jeśli łyki pokryją ranę.',
             'Osadnik pije też, gdy głód zbije zdrowie poniżej {{draught.healBelow}}.',
@@ -477,7 +477,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
               ['[[good:mead|Miód pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
-              ['Lecznicze mikstury', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:potion_bark_skin|Mikstura Korowej Skóry]]', 'wyłączony', 'Żołnierze'],
               [
@@ -610,7 +610,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Odżywczych mikstur i mikstur wytrzymałości nikt już nie warzy: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę. Mikstury lecznicze: [[article:health|Zdrowie i leczenie]].',
+            foot: 'Odżywczych mikstur i mikstur wytrzymałości nikt już nie warzy: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę. Mikstury Lecznicze: [[article:health|Zdrowie i leczenie]].',
           },
         },
         {
@@ -699,7 +699,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Mikstura Korowej Skóry',
         },
         {
-          p: '[[good:potion_bark_skin|Mikstura Korowej Skóry]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{bark.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], z tego samego co leczniczą miksturę.',
+          p: '[[good:potion_bark_skin|Mikstura Korowej Skóry]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{bark.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], z tego samego co Miksturę Leczniczą.',
         },
         {
           list: [
