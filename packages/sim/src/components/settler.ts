@@ -2,8 +2,10 @@ import type { MapNode, Membership, PersonStage } from '@open-northland/data';
 import type { AtomicEffect } from '../core/atomic-effect.js';
 import type { Command } from '../core/commands/index.js';
 import { type Fixed, fx } from '../core/fixed.js';
+import { boundWorldContent } from '../core/world-content.js';
 import { type DeepReadonly, defineComponent, type Entity, type World } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
+import { workPacePctOf } from '../systems/readviews/tribes/nation-traits.js';
 import type { AiOrderOrigin } from './ai/order.js';
 import { ROUTE_LEG_BOOKKEEPING, type RouteLegs } from './movement.js';
 import { actionPacePct, atomicActivity, FULL_PACE_PCT, pacedTicks } from './pace.js';
@@ -308,18 +310,43 @@ export function removeCurrentAtomic(world: World, settler: Entity): void {
 
 /**
  * Set `atomic`, about to start on `settler` with its unpaced `duration`, to the pace `settler` works or
- * fights at: the duration scales and the unpaced ticks stay as the clip's span. The pace is read here
- * once, so a change of pace reaches the next atomic, never one in flight.
+ * fights at, a work atomic at his nation's pace for it too: the duration scales and the unpaced ticks stay
+ * as the clip's span. The pace is read here once, so a change of pace reaches the next atomic, never one
+ * in flight.
  */
 export function paceAtomic(world: World, settler: Entity, atomic: CurrentAtomicState): void {
   const activity = atomicActivity(atomic.effect.kind);
   if (activity === undefined) return;
-  const swingPct = atomic.effect.kind === 'attack' ? atomic.effect.pacePct : undefined;
-  const pace = actionPacePct(world, settler, activity, swingPct);
+  const actionPct =
+    atomic.effect.kind === 'attack'
+      ? atomic.effect.pacePct
+      : nationWorkPacePct(world, settler, atomic.effect);
+  const pace = actionPacePct(world, settler, activity, actionPct);
   if (pace === FULL_PACE_PCT) return;
   const span = atomic.clipTicks ?? atomic.duration;
   atomic.duration = pacedTicks(atomic.duration, pace);
   atomic.clipTicks = atomic.duration === span ? undefined : span;
+}
+
+/** The pace in percent `e`'s nation gives the work atomic `effect` of the job he stores (`workPacePct`);
+ *  full in a world without content. A craft batch reads none: its batch owns the pace. */
+function nationWorkPacePct(world: World, e: Entity, effect: AtomicEffect): number {
+  const content = boundWorldContent(world);
+  const settler = world.tryGet(e, Settler);
+  if (content === undefined || settler === undefined || settler.jobType === null) return FULL_PACE_PCT;
+  return workPacePctOf(content, settler.tribe, settler.jobType, workGoodOf(effect));
+}
+
+/** The good a work atomic works on, undefined for one on no good. */
+function workGoodOf(effect: AtomicEffect): number | undefined {
+  switch (effect.kind) {
+    case 'harvest':
+    case 'fish':
+    case 'sow':
+      return effect.goodType;
+    default:
+      return undefined;
+  }
 }
 
 /** Whether `settler` stands frozen solid. */

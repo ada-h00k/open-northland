@@ -20,9 +20,9 @@ export const ActionPace = defineComponent<ActionPaceState>('ActionPace', 'settle
 
 export type ActionPaceState = { [K in PacedActivity]?: number | undefined };
 
-/** The pace `e` performs `activity` at, in percent: its own, scaled by the action's own `actionPct` (the
- *  weapon's swing pace) and by its rage, less what the frost on it takes off, and for a strike less what
- *  tiredness takes off too. */
+/** The pace `e` performs `activity` at, in percent: its own, scaled by `actionPct` (a strike's weapon swing
+ *  pace, a work atomic's nation pace, both read in `paceAtomic`) and by its rage, less what the frost on it
+ *  takes off, and for a strike less what tiredness takes off too. */
 export function actionPacePct(
   world: World,
   e: Entity,
