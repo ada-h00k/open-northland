@@ -1,5 +1,11 @@
 import type { BuildingType } from '@open-northland/data';
-import { Building, UnderConstruction, UpgradeLocked, Upgrading } from '../../../../components/index.js';
+import {
+  Building,
+  playerPlacementTribes,
+  UnderConstruction,
+  UpgradeLocked,
+  Upgrading,
+} from '../../../../components/index.js';
 import { type ContentIndex, contentIndex } from '../../../../core/content-index.js';
 import { ONE } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
@@ -129,7 +135,9 @@ export function entryStatus(
       have += handedOverCount(index, world, player, counted, memo);
       // A seat short of grass raises one of each grass-bound building, the grass holding no more.
       const wanted =
-        grassBound(type, entry) && entry.count > 1 && memoGrassScarce(world, ctx, player, memo)
+        entry.count > 1 &&
+        grassBound(ctx.content, type, playerPlacementTribes(world, player)?.[0], entry) &&
+        memoGrassScarce(world, ctx, player, memo)
           ? 1
           : type.kind === 'home'
             ? seatHomesCap(world, player, entry.count)

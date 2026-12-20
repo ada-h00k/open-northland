@@ -30,10 +30,11 @@ import { baseWalkTest } from './spot-walk.js';
 export function placementPassesOver(
   ctx: SystemContext,
   entry: Extract<BuildOrderEntry, { kind: 'place' }>,
+  tribe: number | undefined,
 ): boolean {
   if (entry.yieldsRoom === true || entry.unlessWithin !== undefined) return true;
   if (entry.near?.some((a) => a.kind === 'shore') ?? false) return true;
-  return entry.essential !== true && grassBoundEntry(ctx, entry);
+  return entry.essential !== true && grassBoundEntry(ctx, entry, tribe);
 }
 
 /** How far past a field farm's field radius a home keeps off the farm's anchor, in Manhattan nodes
@@ -390,7 +391,9 @@ function boundedSpot(
       ? null
       : near(land, settlement, anchor, within, fan, rule, spareGrass));
   const offGrass =
-    reserveGrass && !grassBound(type, entry) ? farFirst((land) => inReach(land, ground, true)) : null;
+    reserveGrass && !grassBound(ctx.content, type, tribe, entry)
+      ? farFirst((land) => inReach(land, ground, true))
+      : null;
   if (offGrass !== null) return offGrass;
   const found = farFirst((land) => onOrBeside((rule) => inReach(land, rule, false)));
   // A bounded entry's disc already lies in the usual reach, so only an unbounded one overflows.

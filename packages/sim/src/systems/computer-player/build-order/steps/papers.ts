@@ -253,7 +253,7 @@ export function paperedOpening(
       stalledLines.add(line.id);
       continue;
     }
-    reserveGrass ??= grassReserved(ctx, terrain, anchor, order, statuses);
+    reserveGrass ??= grassReserved(ctx, terrain, anchor, tribe, order, statuses);
     const spot = placementSpot(
       world,
       ctx,
@@ -279,7 +279,7 @@ export function paperedOpening(
   if (store === null || searches.waits(store.line.id, store.step, ctx.tick)) return null;
   siege ??= seatSiege(world, ctx, terrain, player, owned);
   if (siege.attacked) return null;
-  reserveGrass ??= grassReserved(ctx, terrain, anchor, order, statuses);
+  reserveGrass ??= grassReserved(ctx, terrain, anchor, tribe, order, statuses);
   const coverage = { by: 'store', radius: store.entry.radius } as const;
   const spot = firstUncovered(
     world,

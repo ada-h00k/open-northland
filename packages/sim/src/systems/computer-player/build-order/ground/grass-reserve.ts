@@ -1,8 +1,10 @@
-import type { BuildingType } from '@open-northland/data';
+import type { BuildingType, ContentSet } from '@open-northland/data';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
+import { houseNationOf, placingHouse } from '../../../readviews/house.js';
+import { houseOnAnyGround } from '../../../readviews/tribes/nation-traits.js';
 import type { BuildOrder, BuildOrderEntry, LineStatuses } from '../order/entries.js';
 import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../order/limits.js';
 
@@ -13,10 +15,21 @@ import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../order/limits.js';
  *  (`../steps/status.ts`) and keeps the rest off the grass while {@link grassReserved}. */
 const GRASS_SCARCE_BELOW_NODES = 600;
 
-/** Whether the building only stands on grass: the engine's bio-pattern rule (the well, the hive) or the
- *  entry's own `plantable` restriction (the farm, the herb hut). */
-export function grassBound(type: BuildingType, entry?: Extract<BuildOrderEntry, { kind: 'place' }>): boolean {
-  return type.buildOnBioPattern || entry?.ground === 'plantable';
+/** Whether the building only stands on grass when `tribe` places it: the engine's bio-pattern rule (the
+ *  well, the hive) unless the look's nation frees the house (`houseAnyGround`, as placement reads it), or
+ *  the entry's own `plantable` restriction (the farm, the herb hut). A seat without a placement tribe
+ *  keeps the bio-pattern rule. */
+export function grassBound(
+  content: ContentSet,
+  type: BuildingType,
+  tribe: number | undefined,
+  entry?: Extract<BuildOrderEntry, { kind: 'place' }>,
+): boolean {
+  if (entry?.ground === 'plantable') return true;
+  if (!type.buildOnBioPattern) return false;
+  if (tribe === undefined) return true;
+  const nation = houseNationOf(content, placingHouse(content, type.typeId, tribe));
+  return nation === undefined || !houseOnAnyGround(content, nation, type.typeId);
 }
 
 // The terrain is immutable, so a base's verdict never changes; keyed by the base's anchor node.
@@ -51,11 +64,15 @@ export function grassScarce(terrain: TerrainGraph, base: HalfCellNode): boolean 
   return scarce;
 }
 
-/** Whether `entry` places a {@link grassBound} building. */
-export function grassBoundEntry(ctx: SystemContext, entry: BuildOrderEntry): boolean {
+/** Whether `entry` places a {@link grassBound} building for `tribe`. */
+export function grassBoundEntry(
+  ctx: SystemContext,
+  entry: BuildOrderEntry,
+  tribe: number | undefined,
+): boolean {
   if (entry.kind !== 'place') return false;
   const type = buildingTypeByContentId(ctx.content, entry.building);
-  return type !== undefined && grassBound(type, entry);
+  return type !== undefined && grassBound(ctx.content, type, tribe, entry);
 }
 
 /** Whether a seat short of grass still keeps it for the order: while some grass-bound step of a line
@@ -64,11 +81,14 @@ export function grassReserved(
   ctx: SystemContext,
   terrain: TerrainGraph,
   base: HalfCellNode,
+  tribe: number | undefined,
   order: BuildOrder,
   statuses: LineStatuses,
 ): boolean {
   if (!grassScarce(terrain, base)) return false;
   return order.lines.some((line) =>
-    line.steps.some((entry, i) => statuses.get(line.id)?.[i] === 'unmet' && grassBoundEntry(ctx, entry)),
+    line.steps.some(
+      (entry, i) => statuses.get(line.id)?.[i] === 'unmet' && grassBoundEntry(ctx, entry, tribe),
+    ),
   );
 }

@@ -184,7 +184,7 @@ function essentialSteps(seat: Seat, order: BuildOrder, statuses: LineStatuses): 
     for (const [step, entry] of line.steps.entries()) {
       if (entry.kind !== 'place' || entry.count !== 1 || chosen.has(entry.building)) continue;
       if (statuses.get(line.id)?.[step] !== 'unmet') continue;
-      if (entry.role === undefined && placementPassesOver(ctx, entry)) continue;
+      if (entry.role === undefined && placementPassesOver(ctx, entry, seat.tribe)) continue;
       const type = buildingTypeByContentId(ctx.content, entry.building);
       if (type === undefined || lifted(type)) continue;
       const zone = zoneOf(seat, type.typeId).length;

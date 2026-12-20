@@ -275,7 +275,7 @@ function runBuildOrder(
 
   const statuses = statusesNow();
   const statusOf = (line: BuildLineId, step: number): EntryStatus | undefined => statuses.get(line)?.[step];
-  const reserveGrass = grassReserved(ctx, terrain, anchor, order, statuses);
+  const reserveGrass = grassReserved(ctx, terrain, anchor, tribe, order, statuses);
   if (tribe !== undefined) {
     keepGroundPlan(world, ctx, terrain, player, owned, anchor, tribe, order, statuses, {
       underFire: () => siegeOf().underFire,
@@ -303,7 +303,7 @@ function runBuildOrder(
     if (known !== undefined) return known;
     const entry = line.steps[step];
     let verdict = ACTS;
-    if (entry !== undefined && passesOver(ctx, entry)) {
+    if (entry !== undefined && passesOver(ctx, entry, tribe)) {
       if (searches.waits(line.id, step, ctx.tick)) verdict = PASSED_OVER;
       else {
         verdict = searchVerdict(

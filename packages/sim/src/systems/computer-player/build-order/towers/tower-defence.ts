@@ -376,7 +376,7 @@ export function towerSpot(
   if (baseNode === null) return null;
   const acceptor = seatSpotAcceptor(world, ctx, terrain, player, type.typeId, tribe);
   const walkable = baseWalkTest(world, ctx, terrain, player);
-  const spareGrass = reserveGrass && !grassBound(type);
+  const spareGrass = reserveGrass && !grassBound(ctx.content, type, tribe);
   for (const target of plan.short) {
     const circle = defenceCircleOf(ctx, placingHouse(ctx.content, type.typeId, tribe), target.node);
     if (circle === null) return null;

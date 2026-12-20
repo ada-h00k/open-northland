@@ -173,7 +173,7 @@ export function coverageSpotSearch(
   const box = nodeBoxOfCircles([{ x: 0, y: 0, r: coverage.radius }]);
   // Every node covering a target lies within this Manhattan span of it.
   const coverageSpan = box.maxX + box.maxY;
-  const spareGrass = reserveGrass && !grassBound(type);
+  const spareGrass = reserveGrass && !grassBound(ctx.content, type, tribe);
   const walkable = baseWalkTest(world, ctx, terrain, player);
   return (target) => {
     if (!settlement.meets(target, coverageSpan)) return null;

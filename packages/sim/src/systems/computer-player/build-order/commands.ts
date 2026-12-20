@@ -40,9 +40,9 @@ export const PASSED_OVER: Verdict = { kind: 'pass' };
 
 /** Whether an unmet `entry` is one its line passes over rather than stalls on when its search finds
  *  nothing. */
-export function passesOver(ctx: SystemContext, entry: BuildOrderEntry): boolean {
+export function passesOver(ctx: SystemContext, entry: BuildOrderEntry, tribe: number | undefined): boolean {
   if (entry.kind === 'towerCoverage' || entry.kind === 'storeCoverage') return true;
-  return entry.kind === 'place' && placementPassesOver(ctx, entry);
+  return entry.kind === 'place' && placementPassesOver(ctx, entry, tribe);
 }
 
 export function searchVerdict(
@@ -61,7 +61,7 @@ export function searchVerdict(
   if (tribe === undefined) return ACTS;
   switch (entry.kind) {
     case 'place': {
-      if (!placementPassesOver(ctx, entry)) return ACTS;
+      if (!placementPassesOver(ctx, entry, tribe)) return ACTS;
       const type = directTier(world, ctx, player, owned, tribe, entry, made);
       if (type === undefined) return ACTS;
       const spot = placementSpot(

@@ -1,4 +1,4 @@
-import { parseContentSet } from '@open-northland/data';
+import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { aiControlEntity, Position, Resource, StalledPlacements } from '../../../../src/components/index.js';
 import type { Command } from '../../../../src/core/commands/index.js';
@@ -135,6 +135,34 @@ describe('build-order placement - affinity and ground rules', () => {
     placeHq(island);
     island.step();
     expect(firstCommandOf(island, home)?.kind).toBe('placeBuilding');
+  });
+
+  it('keeps no grass for a well the seat nation frees with houseAnyGround', () => {
+    // A patch the home can reach, still under the scarcity line: only the reservation keeps the home off it.
+    const GRASS_RADIUS = 14;
+    const onPatch = (x: number, y: number) => Math.abs(x - HQ_X) + Math.abs(y - HQ_Y) <= GRASS_RADIUS;
+    const base = aiContent();
+    const freed = parseContentSet({
+      ...base,
+      tribes: base.tribes.map((tribe) =>
+        tribe.typeId === VIKING ? { ...tribe, nation: { houseAnyGround: [WELL_TYPE] } } : tribe,
+      ),
+    });
+    const homeOnPatch = (content: ContentSet): boolean => {
+      const sim = new Simulation({ seed: 1, content, map: mapWithSand(64, 32, (x, y) => !onPatch(x, y)) });
+      placeHq(sim);
+      sim.step();
+      const terrain = sim.terrain;
+      if (terrain === undefined) throw new Error('expected a mapped sim');
+      expect(grassScarce(terrain, { hx: HQ_X, hy: HQ_Y })).toBe(true);
+      const home = [
+        ...buildOrderModule(oneLine(HOME_BEFORE_WELL)).run(sim.world, { ...ctxOf(sim), content }, SEAT),
+      ][0];
+      if (home?.kind !== 'placeBuilding') throw new Error('expected the home placement');
+      return onPatch(home.x, home.y);
+    };
+    expect(homeOnPatch(base)).toBe(false);
+    expect(homeOnPatch(freed)).toBe(true);
   });
 
   it('passes over a well with no grass in reach and calls no clearing gatherers for it', () => {
