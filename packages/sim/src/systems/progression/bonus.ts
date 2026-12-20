@@ -1,8 +1,9 @@
 import type { HumanJobExperienceType } from '@open-northland/data';
-import { SettlerProgress } from '../../components/index.js';
+import { Settler, SettlerProgress } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { personJobOf } from '../readviews/people/stage.js';
+import { experienceCurvePctOf } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import {
   FIGHT_EXPERIENCE_FULL_UNITS,
@@ -44,6 +45,12 @@ export function experiencePercent(xp: number): number {
   return Math.min(PERCENT, Math.trunc((x * PERCENT) / EXPERIENCE_MASTERY_XP));
 }
 
+/** Our rule: the raw XP the efficiency curve reads for a worker whose nation's `experienceCurvePct` for
+ *  his job is `curvePct`. Stored XP and the unlock repeats keep the raw value. */
+export function curveExperienceXp(xp: number, curvePct: number): number {
+  return Math.trunc((xp * curvePct) / PERCENT);
+}
+
 /**
  * Completed-work repeats a settler's raw XP on `track` represents: accrual adds `experienceFactor` per
  * completed work, so dividing it back out recovers the count the `needfor*` requirement gates and the
@@ -81,8 +88,9 @@ export function rawXpForRepeats(track: HumanJobExperienceType | undefined, repea
 /**
  * A worker's experience percent for working `goodType`, read on the `(job, good)` track its work accrues
  * into: the product's specialization when content carries one, the profession-general track otherwise
- * and for a good-less work (`null`, the builder's). 0 for a gone or jobless worker, a pairing with no
- * track, or a carrier: a carrier's delivery-earned XP is display-only and must not speed any work.
+ * and for a good-less work (`null`, the builder's), at the share of it his nation's curve reads. 0 for a
+ * gone or jobless worker, a pairing with no track, or a carrier: a carrier's delivery-earned XP is
+ * display-only and must not speed any work.
  */
 export function jobExperiencePercent(
   world: World,
@@ -95,7 +103,8 @@ export function jobExperiencePercent(
   const track = goodType === null ? generalTrackFor(ctx, job) : trackFor(ctx, job, goodType);
   if (track === undefined) return 0;
   const xp = world.get(worker, SettlerProgress).experience.get(track.typeId) ?? 0;
-  return experiencePercent(xp);
+  const curvePct = experienceCurvePctOf(ctx.content, world.get(worker, Settler).tribe, job);
+  return experiencePercent(curveExperienceXp(xp, curvePct));
 }
 
 /** A person's personal fight counter in its stored units ({@link FIGHT_EXPERIENCE_UNITS_PER_POINT} a

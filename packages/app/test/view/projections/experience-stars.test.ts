@@ -26,12 +26,16 @@ const playedJobOf = (e: Ent): number | undefined => {
   return job === SOLDIER_JOB && held === SWORD_GOOD ? SWORD_SOLDIER_JOB : job;
 };
 
+/** A nation's curve that reads the stored XP whole. */
+const FULL_CURVE_PCT = 100;
+
 const RULES: Omit<ExperienceStarInputs, 'viewer' | 'selected'> = {
   isSoldierJob: (job) => job === SOLDIER_JOB || job === SWORD_SOLDIER_JOB,
   heldJobOf: (e) => (e.components.Settler as { jobType?: number } | undefined)?.jobType,
   tradeTracksOf: (job) =>
     job === WOODCUTTER_JOB ? [WOOD_TRACK] : job === SOLDIER_JOB ? [SOLDIER_TRACK] : [],
   playedJobOf,
+  curvePctOf: () => FULL_CURVE_PCT,
 };
 
 const human = (

@@ -94,6 +94,11 @@ export function experienceCurvePctOf(content: ContentSet, tribe: number, job: nu
   return nationLookupOf(content, tribe)?.experienceCurvePct.get(job) ?? FULL_PCT;
 }
 
+/** {@link experienceCurvePctOf} off a tribe's own traits, for a reader holding the tribe record. */
+export function experienceCurvePctIn(traits: NationTraits | undefined, job: number): number {
+  return traits?.experienceCurvePct[job] ?? FULL_PCT;
+}
+
 /** Personal fight XP gain in percent; 100 without the trait. */
 export function fightExperiencePctOf(content: ContentSet, tribe: number): number {
   return nationLookupOf(content, tribe)?.traits.fightExperiencePct ?? FULL_PCT;

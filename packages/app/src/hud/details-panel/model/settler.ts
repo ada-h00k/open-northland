@@ -118,17 +118,23 @@ export function experienceLabel(
 }
 
 /** A specialization row's percent is the effect that experience actually buys, not a raw curve read: a
- *  carrier track buys none. `raw` is the bucket's stored value; the fight counter's is in its fine units. */
+ *  carrier track buys none, and a trade track reads at the share the settler's nation's curve takes.
+ *  `raw` is the bucket's stored value; the fight counter's is in its fine units. */
 function experienceBonusPct(
   ctx: UnitPanelModelContext,
   spec: number,
   track: JobExperienceDef | undefined,
   raw: number,
+  tribe: number | undefined,
 ): number | null {
   if (spec === systems.FIGHT_EXPERIENCE_TYPE.PERSONAL) return null; // the fight row states its own
   if (track === undefined && WEAPON_XP_KEY_BY_TYPE.has(spec)) return null; // the catapult's buys aim
   if (track !== undefined && isCarrierJob(ctx, track.jobType)) return null;
-  return systems.experiencePercent(raw);
+  if (track === undefined) return systems.experiencePercent(raw);
+  const nation = ctx.tribes.find((t) => t.typeId === tribe)?.nation;
+  return systems.experiencePercent(
+    systems.curveExperienceXp(raw, systems.experienceCurvePctIn(nation, track.jobType)),
+  );
 }
 
 /** The fight row's reading of `experience`, through the sim's seam when the context carries it. */
@@ -173,6 +179,7 @@ export function experienceRows(ctx: UnitPanelModelContext, comps: Comp): Experie
   const fights = job !== undefined && systems.isFighterJobOfRows(ctx.jobs, job.typeId);
   const rows: (ExperienceRowModel & { spec: number })[] = [];
   const experience = settlerExperienceOf(comps);
+  const tribe = num(((comps.Settler ?? {}) as Comp).tribe);
   for (const [spec, points] of experience) {
     if (points <= 0) continue;
     const track = ctx.jobExperience.find((t) => t.typeId === spec);
@@ -187,7 +194,7 @@ export function experienceRows(ctx: UnitPanelModelContext, comps: Comp): Experie
     rows.push({
       label: experienceLabel(ctx, spec, track),
       repeats,
-      bonusPct: experienceBonusPct(ctx, spec, track, points),
+      bonusPct: experienceBonusPct(ctx, spec, track, points, tribe),
       fight: personal ? fightRow(ctx, comps, experience) : null,
       own,
       spec,

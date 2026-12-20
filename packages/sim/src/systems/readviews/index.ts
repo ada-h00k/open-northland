@@ -152,6 +152,7 @@ export {
   carriesFree,
   childFoodExtraOf,
   declaresNoTrades,
+  experienceCurvePctIn,
   experienceCurvePctOf,
   fightExperiencePctOf,
   hasMonsterHide,

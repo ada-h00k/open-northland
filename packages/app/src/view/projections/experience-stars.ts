@@ -18,6 +18,7 @@ import {
   positionOf,
   type SnapshotEntity,
   settlerExperienceOf,
+  settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
 
 /**
@@ -39,6 +40,8 @@ export interface ExperienceStarInputs {
   /** The job a person is played as, whose tracks its trade star reads: a soldier's weapon class trains
    *  none of the soldier's. */
   readonly playedJobOf: (e: SnapshotEntity) => number | undefined;
+  /** The share in percent of stored work XP a person's nation's curve reads for `jobType`. */
+  readonly curvePctOf: (e: SnapshotEntity, jobType: number) => number;
   /** The seat whose selected people show their trade star; null for a spectator. */
   readonly viewer: number | null;
   readonly selected?: ReadonlySet<number> | undefined;
@@ -47,7 +50,7 @@ export interface ExperienceStarInputs {
 /** {@link ExperienceStarInputs}' content rules, resolved once from the running content. */
 export function experienceStarRules(
   content: ContentSet,
-): Pick<ExperienceStarInputs, 'isSoldierJob' | 'heldJobOf' | 'tradeTracksOf' | 'playedJobOf'> {
+): Pick<ExperienceStarInputs, 'isSoldierJob' | 'heldJobOf' | 'tradeTracksOf' | 'playedJobOf' | 'curvePctOf'> {
   const carriers = new Set(content.jobs.filter((j) => systems.isCarrierJobRow(j)).map((j) => j.typeId));
   const tracks = new Map<number, number[]>();
   for (const t of content.jobExperience) {
@@ -61,6 +64,7 @@ export function experienceStarRules(
     heldJobOf: (e) => heldJobType(content, e),
     tradeTracksOf: (jobType) => tracks.get(jobType) ?? NO_TRACKS,
     playedJobOf: (e) => playedJobType(content, e),
+    curvePctOf: (e, jobType) => systems.experienceCurvePctOf(content, settlerTribeOf(e) ?? 0, jobType),
   };
 }
 
@@ -94,7 +98,7 @@ export function computeExperienceStars(
     const experience = settlerExperienceOf(e.components);
     const weaponTier = inputs.isSoldierJob(jobType) ? starTier(systems.personalFightPoints(experience)) : 0;
     const tradeJob = wearsTradeStar(e, inputs) ? inputs.playedJobOf(e) : undefined;
-    const jobTier = tradeJob === undefined ? 0 : tradeStarTier(tradeJob, experience, inputs);
+    const jobTier = tradeJob === undefined ? 0 : tradeStarTier(e, tradeJob, experience, inputs);
     if (weaponTier === 0 && jobTier === 0) continue;
     // The scene draws nobody indoors to hang the star over.
     if (isIndoorSettler(snapshot, e.components)) continue;
@@ -117,13 +121,17 @@ function wearsTradeStar(e: SnapshotEntity, inputs: ExperienceStarInputs): boolea
 }
 
 function tradeStarTier(
+  e: SnapshotEntity,
   jobType: number,
   experience: ReadonlyMap<number, number>,
   inputs: ExperienceStarInputs,
 ): number {
+  const curvePct = inputs.curvePctOf(e, jobType);
   let best = 0;
   for (const track of inputs.tradeTracksOf(jobType)) {
-    const percent = systems.experiencePercent(experience.get(track) ?? 0);
+    const percent = systems.experiencePercent(
+      systems.curveExperienceXp(experience.get(track) ?? 0, curvePct),
+    );
     if (percent > best) best = percent;
   }
   return starTier(best);
