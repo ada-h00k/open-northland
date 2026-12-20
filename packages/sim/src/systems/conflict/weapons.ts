@@ -355,6 +355,7 @@ export function startThrow(
         damage: { ...thrown.damage },
         hitSounds: { ...thrown.hitSounds },
         missSounds: { ...thrown.missSounds },
+        thrown: true,
       },
       thrown: { goodType },
     },

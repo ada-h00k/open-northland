@@ -123,6 +123,8 @@ export type AtomicEffect =
         readonly damage: Readonly<Record<string, number>>;
         readonly hitSounds: Readonly<Record<string, number>>;
         readonly missSounds: Readonly<Record<string, number>>;
+        /** A carried good thrown, not an arrow: a ward against arrows lets it through. */
+        readonly thrown?: true;
       };
       /** Present when the shot is a carried good thrown: the release spends one use of `goodType` and
        *  starts the thrower's wait for the next; a thrower who no longer carries it looses nothing. */

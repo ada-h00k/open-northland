@@ -174,6 +174,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     ...(shot.frostOnHitPct !== undefined ? { frostOnHitPct: shot.frostOnHitPct } : {}),
     missSounds: { ...shot.weapon.missSounds },
     munitionType: shot.weapon.munitionType,
+    ...(shot.weapon.thrown === true ? { thrown: true } : {}),
     // Frozen at release: the flight's start and the landing blow's direction.
     originX: from.x,
     originY: from.y,

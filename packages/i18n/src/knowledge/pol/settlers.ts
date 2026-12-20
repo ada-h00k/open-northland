@@ -475,6 +475,7 @@ export const SETTLERS: ArticleGroup = {
                 'włączony',
                 'pracujący z Drewnianym Narzędziem, gdy Żelazne narzędzia są włączone',
               ],
+              ['[[good:javelin|Oszczep]]', 'wyłączony', 'Żołnierze z mieczem lub włócznią'],
               ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
               ['[[good:mead|Miód pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],

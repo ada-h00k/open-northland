@@ -84,9 +84,10 @@ function land(
   attacker: Entity,
   target: Entity,
   source: 'melee' | 'projectile',
-  stone = false,
+  shot: 'arrow' | 'stone' | 'thrown' = 'arrow',
 ) {
-  const blow = { damage: BLOW, ...(stone ? { vehicleShot: true } : {}) };
+  const kind = shot === 'stone' ? { vehicleShot: true } : shot === 'thrown' ? { thrownShot: true } : {};
+  const blow = { damage: BLOW, ...kind };
   const wound = resolveCombatHit(sim.world, ctxOf(sim), attacker, target, blow, [], source);
   if (wound === null) return 0;
   return 'blocked' in wound ? 'blocked' : wound.damage;
@@ -122,16 +123,18 @@ describe('ward draught', () => {
     expect(degree(sim, carrier)).toBe(UNUSED);
   });
 
-  it('is not drunk on a hand-to-hand blow or a siege stone, and turns neither', () => {
+  it('is not drunk on a hand-to-hand blow, a siege stone or a thrown javelin, and turns none of them', () => {
     const { sim, shooter, carrier } = setup();
     expect(land(sim, shooter, carrier, 'melee')).toBeGreaterThan(0);
-    expect(land(sim, shooter, carrier, 'projectile', true)).toBeGreaterThan(0);
+    expect(land(sim, shooter, carrier, 'projectile', 'stone')).toBeGreaterThan(0);
+    expect(land(sim, shooter, carrier, 'projectile', 'thrown')).toBeGreaterThan(0);
     expect(sim.world.has(carrier, ArrowWard)).toBe(false);
     expect(degree(sim, carrier)).toBe(UNUSED);
 
     land(sim, shooter, carrier, 'projectile');
     expect(land(sim, shooter, carrier, 'melee')).toBeGreaterThan(0);
-    expect(land(sim, shooter, carrier, 'projectile', true)).toBeGreaterThan(0);
+    expect(land(sim, shooter, carrier, 'projectile', 'stone')).toBeGreaterThan(0);
+    expect(land(sim, shooter, carrier, 'projectile', 'thrown')).toBeGreaterThan(0);
   });
 
   it('lets the rest through when its chance is below certain, drawing no roll for an unwarded body', () => {

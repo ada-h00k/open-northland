@@ -192,6 +192,8 @@ export const Projectile = defineComponent<{
    *  terrain classes and never sees the landscape under the landing node. */
   missSounds: Readonly<Record<string, number>>;
   munitionType: number;
+  /** A carried good thrown, not an arrow: a ward against arrows lets it through. */
+  thrown?: true | undefined;
   /** The release point: the render's ballistic-arc start, the flight's start and where the landing blow
    *  comes from. */
   originX: Fixed;

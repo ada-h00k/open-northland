@@ -213,15 +213,16 @@ interface ContentPools {
   readonly trades: readonly number[];
   /** Each give switch's goods the content has, with the goods formed from them (provisions stand in for
    *  food and mead), and the slot they fill. */
-  readonly switches: ReadonlyMap<
-    GiveSwitchId,
-    {
-      readonly goods: readonly number[];
-      readonly slot: FilledSlot;
-      /** A good only a soldier carries, so the other groups lack none. */
-      readonly soldierOnly: boolean;
-    }
-  >;
+  readonly switches: ReadonlyMap<GiveSwitchId, SwitchPool>;
+}
+
+interface SwitchPool {
+  readonly goods: readonly number[];
+  readonly slot: FilledSlot;
+  /** A good only a soldier carries, so the other groups lack none. */
+  readonly soldierOnly: boolean;
+  /** For a thrown good, the weapon goods whose soldier takes it; null for any other good. */
+  readonly throwers: ReadonlySet<number> | null;
 }
 const poolMemo = new WeakMap<ContentSet, ContentPools>();
 
@@ -230,7 +231,8 @@ function poolsOf(content: ContentSet): ContentPools {
   if (pools === undefined) {
     const men = content.jobs.map((j) => j.typeId).filter((job) => !systems.isHeroJob(content, job));
     const bySlug = new Map(content.goods.map((good) => [good.id, good]));
-    const switches = new Map<GiveSwitchId, { goods: number[]; slot: FilledSlot; soldierOnly: boolean }>();
+    const switches = new Map<GiveSwitchId, SwitchPool>();
+    const throwerWeapons = systems.throwerWeaponGoods(content);
     for (const id of GIVE_SWITCH_IDS) {
       const goods = GIVE_SWITCH_GOODS[id].flatMap((slug) => {
         const good = bySlug.get(slug);
@@ -239,8 +241,6 @@ function poolsOf(content: ContentSet): ContentPools {
       // A switch whose goods the content lacks, or that wear no slot the assistant fills, dresses nobody.
       const category = goods[0]?.equip?.category;
       if (category !== 'boots' && category !== 'tool' && category !== 'misc') continue;
-      // A thrown good goes to soldiers by the weapon they hold, which the tallies do not keep.
-      if (goods[0]?.equip?.thrown !== undefined) continue;
       const formed = content.goods.filter((good) =>
         good.equip?.formedFrom?.some((part) => GIVE_SWITCH_GOODS[id].includes(part)),
       );
@@ -248,6 +248,8 @@ function poolsOf(content: ContentSet): ContentPools {
         goods: [...goods, ...formed].map((good) => good.typeId),
         slot: category,
         soldierOnly: goods[0]?.equip?.soldierOnly === true,
+        // A thrown good goes only to the soldiers whose weapon throws it.
+        throwers: goods[0]?.equip?.thrown === undefined ? null : throwerWeapons,
       });
     }
     const menOf = (group: AssistantGrantGroup): number[] =>
@@ -284,10 +286,11 @@ export function assistantShortagesOf(
       shortages[id] = NO_SHORTAGE;
       continue;
     }
-    const { goods, slot, soldierOnly } = resolved;
+    const { goods, slot, soldierOnly, throwers } = resolved;
     const off = offWeapons(id);
     const counted = (key: number, jobs: readonly number[]): boolean => {
       const weapon = weaponOfKey(key);
+      if (throwers !== null && (weapon === undefined || !throwers.has(weapon))) return false;
       return jobs.includes(jobOfKey(key)) && (weapon === undefined || !off.includes(weapon));
     };
     const lackingAmong = (jobs: readonly number[]): number => {
@@ -308,8 +311,8 @@ export function assistantShortagesOf(
       slot === 'tool'
         ? { civilians: 0, workers: lackingAmong(pools.trades), soldiers: 0 }
         : {
-            civilians: soldierOnly ? 0 : lackingAmong(pools.men.civilians),
-            workers: soldierOnly ? 0 : lackingAmong(pools.men.workers),
+            civilians: soldierOnly || throwers !== null ? 0 : lackingAmong(pools.men.civilians),
+            workers: soldierOnly || throwers !== null ? 0 : lackingAmong(pools.men.workers),
             soldiers: lackingAmong(pools.men.soldiers),
           };
     const lacking = components.ASSISTANT_GRANT_GROUPS.reduce((sum, group) => sum + byGroup[group], 0);

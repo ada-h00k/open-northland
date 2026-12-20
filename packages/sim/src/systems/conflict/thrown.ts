@@ -1,4 +1,4 @@
-import type { EquipThrown } from '@open-northland/data';
+import type { ContentSet, EquipThrown } from '@open-northland/data';
 import { Building, Equipment, Palisade, ThrowCooldown, Vehicle } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
@@ -91,4 +91,15 @@ export function takesGrantedThrow(world: World, ctx: Pick<SystemContext, 'conten
   if (!isSoldierJob(ctx.content, heldJobOf(world, ctx.content, e))) return false;
   const weaponClass = armedWith(world, ctx, e)?.weapon.mainType;
   return weaponClass !== undefined && THROWER_WEAPON_CLASSES.has(weaponClass);
+}
+
+/** The weapon goods whose soldier the assistant hands a thrown good ({@link takesGrantedThrow}). */
+export function throwerWeaponGoods(content: ContentSet): ReadonlySet<number> {
+  const goods = new Set<number>();
+  for (const w of content.weapons) {
+    if (w.mainType !== undefined && w.goodType !== undefined && THROWER_WEAPON_CLASSES.has(w.mainType)) {
+      goods.add(w.goodType);
+    }
+  }
+  return goods;
 }

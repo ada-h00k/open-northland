@@ -104,6 +104,8 @@ export interface LandingBlow {
   readonly damage: number;
   readonly side?: number | null;
   readonly vehicleShot?: boolean;
+  /** A carried good thrown, which a shield stops as it stops an arrow but a ward against arrows does not. */
+  readonly thrownShot?: boolean;
   readonly blowTicks?: number;
   readonly blowShare?: BlowShare;
   readonly weaponMainType?: number | null;
@@ -159,9 +161,10 @@ const NO_DAMAGE: DealtBlow = { damage: 0, critical: false };
  * Land one combat blow, shared by a melee swing at its ATTACK frame and a ranged projectile on contact so
  * the two cannot drift. {@link landedDamage} turns `blow.damage` into the hitpoints taken, on contact;
  * returns its wound, the {@link BlockedArrow} when the victim's weapon or ward turned a shot, or null when computed
- * damage is non-positive. Every shot but a vehicle's stone is an arrow, which the victim's weapon may block
- * ({@link rolledArrowBlock}) or its ward turn ({@link rolledWardBlock}): it then lands as a blow that does
- * no damage. An arrow that wounds a living victim raises the ward he carries ({@link raiseArrowWard}).
+ * damage is non-positive. Every shot but a vehicle's stone may be blocked by the victim's weapon
+ * ({@link rolledArrowBlock}), and every such shot but a thrown good is an arrow his ward may turn
+ * ({@link rolledWardBlock}): it then lands as a blow that does no damage. An arrow that wounds a living
+ * victim raises the ward he carries ({@link raiseArrowWard}).
  * Original behavior: only a living human striker's amulets count, so a defence-mode building's shot
  * carries none. Reaching 0 hitpoints is dead; `cleanupSystem` reaps the corpse at the end of the tick. A dead
  * attacker is tolerated, since a dead archer's arrow still lands. A `collateral` blow, a siege burst on a side
@@ -191,9 +194,11 @@ export function resolveCombatHit(
   // A melee blow draws on its striker's fight experience as it lands; a shot draws on none.
   const experience = source === 'melee' ? world.tryGet(attacker, SettlerProgress)?.experience : undefined;
   const fightUnits = experience === undefined ? 0 : fightUnitsWith(experience, weaponMainType);
-  const arrow = source !== 'melee' && blow.vehicleShot !== true;
-  const blocked = arrow
-    ? (rolledArrowBlock(world, ctx, target, from) ?? rolledWardBlock(world, ctx, target))
+  const shot = source !== 'melee' && blow.vehicleShot !== true;
+  const arrow = shot && blow.thrownShot !== true;
+  const blocked = shot
+    ? (rolledArrowBlock(world, ctx, target, from) ??
+      (arrow ? rolledWardBlock(world, ctx, target) : undefined))
     : undefined;
   const landed =
     blocked !== undefined

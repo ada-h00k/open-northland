@@ -190,6 +190,7 @@ function strike(
     from: { x: proj.originX, y: proj.originY },
     side: proj.player,
     vehicleShot: proj.impact !== null,
+    ...(proj.thrown === true ? { thrownShot: true } : {}),
     blowTicks: proj.blowTicks,
     ...(proj.blowShare !== undefined ? { blowShare: proj.blowShare } : {}),
     ...(proj.frostOnHitPct !== undefined ? { frostOnHitPct: proj.frostOnHitPct } : {}),

@@ -1,6 +1,7 @@
 import {
   GOOD_AMULET_STRENGTH,
   GOOD_BOW_LONG,
+  GOOD_JAVELIN,
   GOOD_MEAD,
   GOOD_POTION_HEAL_BIG,
   GOOD_POTION_HEAL_SMALL,
@@ -92,6 +93,21 @@ describe('assistantShortagesOf', () => {
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, off);
     expect(shortages.giveBarkSkin.byGroup.soldiers).toBe(2);
     expect(shortages.giveMead.byGroup.soldiers).toBe(3);
+  });
+
+  it('counts for the javelins only the soldiers who fight with a sword or a spear', () => {
+    const snapshot = snapshotOf([
+      man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) }),
+      man(2, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT) }),
+      man(3, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT), misc: [held(GOOD_JAVELIN), null, null, null] }),
+      man(4, JOB_SOLDIER),
+      man(5, JOB_COLLECTOR),
+    ]);
+    const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
+    expect(shortages.giveJavelins).toEqual({
+      lacking: 1,
+      byGroup: { civilians: 0, workers: 0, soldiers: 1 },
+    });
   });
 
   it('pools a tool switch over the working trades alone, all of them workers', () => {
