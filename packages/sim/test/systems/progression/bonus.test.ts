@@ -1,8 +1,9 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { SettlerProgress } from '../../../src/components/index.js';
 import { Simulation } from '../../../src/index.js';
 import { experiencePercent, jobExperiencePercent } from '../../../src/systems/progression/index.js';
+import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
 import { CARPENTER, ctxOf, PLANK, sawmill } from '../economy/production/system/support.js';
 
@@ -15,14 +16,8 @@ const STORED_XP = 500;
 const CURVE_XP = 1000;
 
 function fastCarpenterContent(): ContentSet {
-  const content = testContent();
-  return parseContentSet({
-    ...content,
-    tribes: content.tribes.map((tribe) =>
-      tribe.typeId === OPERATOR_TRIBE
-        ? { ...tribe, nation: { experienceCurvePct: { [CARPENTER]: DOUBLE_CURVE_PCT } } }
-        : tribe,
-    ),
+  return withNationTraits(testContent(), OPERATOR_TRIBE, {
+    experienceCurvePct: { [CARPENTER]: DOUBLE_CURVE_PCT },
   });
 }
 

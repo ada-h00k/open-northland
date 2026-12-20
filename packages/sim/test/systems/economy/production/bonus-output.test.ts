@@ -1,9 +1,10 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { ProductionBonus, Stockpile } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { accrueBonusOutput } from '../../../../src/systems/economy/production/bonus-output.js';
 import { recipesByProductOf } from '../../../../src/systems/index.js';
+import { withNationTraits } from '../../../fixtures/content/nation.js';
 import { testContent } from '../../../fixtures/content.js';
 import { CYCLE_TICKS, ctxOf, PLANK, sawmill } from './system/support.js';
 
@@ -12,14 +13,8 @@ const OPERATOR_TRIBE = 1;
 const NATION_PLANK_TENTHS = 6;
 
 function plankNationContent(): ContentSet {
-  const content = testContent();
-  return parseContentSet({
-    ...content,
-    tribes: content.tribes.map((tribe) =>
-      tribe.typeId === OPERATOR_TRIBE
-        ? { ...tribe, nation: { productionBonusTenths: { [PLANK]: NATION_PLANK_TENTHS } } }
-        : tribe,
-    ),
+  return withNationTraits(testContent(), OPERATOR_TRIBE, {
+    productionBonusTenths: { [PLANK]: NATION_PLANK_TENTHS },
   });
 }
 

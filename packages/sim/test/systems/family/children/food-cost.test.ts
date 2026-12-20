@@ -1,8 +1,9 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { CHILD_FOOD_UNITS, MAX_CHILD_FOOD_UNITS, setCustomRules } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { childFoodCost } from '../../../../src/systems/family/children/food-cost.js';
+import { withNationTraits } from '../../../fixtures/content/nation.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 
@@ -11,13 +12,7 @@ const PLAIN_NATION = 2;
 const EXTRA_FOOD = 1;
 
 function dearChildContent(): ContentSet {
-  const content = testContent();
-  return parseContentSet({
-    ...content,
-    tribes: content.tribes.map((tribe) =>
-      tribe.typeId === DEAR_NATION ? { ...tribe, nation: { childFoodExtra: EXTRA_FOOD } } : tribe,
-    ),
-  });
+  return withNationTraits(testContent(), DEAR_NATION, { childFoodExtra: EXTRA_FOOD });
 }
 
 describe('childFoodCost', () => {

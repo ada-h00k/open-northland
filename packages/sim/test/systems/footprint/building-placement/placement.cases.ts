@@ -27,6 +27,7 @@ import {
   stampResourceFootprintData,
 } from '../../../../src/systems/index.js';
 import { placing } from '../../../fixtures/buildings.js';
+import { withNationTraits } from '../../../fixtures/content/nation.js';
 import {
   BIO_HUT,
   buildingsPlaced,
@@ -252,13 +253,7 @@ describe('bio-pattern placement - wells and hives need grass', () => {
 
   it("places it on barren ground for a nation whose houseAnyGround names it, and only that nation's look", () => {
     const FRANK = 2;
-    const base = placementContent();
-    const content = parseContentSet({
-      ...base,
-      tribes: base.tribes.map((tribe) =>
-        tribe.typeId === VIKING ? { ...tribe, nation: { houseAnyGround: [BIO_HUT] } } : tribe,
-      ),
-    });
+    const content = withNationTraits(placementContent(), VIKING, { houseAnyGround: [BIO_HUT] });
     const cells = grassCells(16, 16);
     cells.typeIds[3 * 16 + 3] = BARREN;
     const sim = new Simulation({ seed: 1, content, map: halfCellMapFromCells(cells) });

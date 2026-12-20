@@ -21,6 +21,7 @@ import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing, typedPlacement } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { waterColumnMap } from '../../../fixtures/terrain.js';
+import { withNationTraits } from '../../../fixtures/content/nation.js';
 import {
   aiSim,
   ctxOf,
@@ -142,12 +143,7 @@ describe('build-order placement - affinity and ground rules', () => {
     const GRASS_RADIUS = 14;
     const onPatch = (x: number, y: number) => Math.abs(x - HQ_X) + Math.abs(y - HQ_Y) <= GRASS_RADIUS;
     const base = aiContent();
-    const freed = parseContentSet({
-      ...base,
-      tribes: base.tribes.map((tribe) =>
-        tribe.typeId === VIKING ? { ...tribe, nation: { houseAnyGround: [WELL_TYPE] } } : tribe,
-      ),
-    });
+    const freed = withNationTraits(base, VIKING, { houseAnyGround: [WELL_TYPE] });
     const homeOnPatch = (content: ContentSet): boolean => {
       const sim = new Simulation({ seed: 1, content, map: mapWithSand(64, 32, (x, y) => !onPatch(x, y)) });
       placeHq(sim);

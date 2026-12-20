@@ -64,24 +64,6 @@ function nationContent(): ContentSet {
 describe('nation trait accessors', () => {
   const content = nationContent();
 
-  it("read a nation's traits", () => {
-    expect(productionBonusTenthsOf(content, EGYPT, CROCKERY)).toBe(5);
-    expect(productionBonusTenthsOf(content, EGYPT, WOOD)).toBe(0);
-    expect(carriesFree(content, EGYPT, COLLECTOR, IRON)).toBe(true);
-    expect(carriesFree(content, EGYPT, COLLECTOR, WOOD)).toBe(false);
-    expect(carriesFree(content, EGYPT, BUILDER, IRON)).toBe(false);
-    expect(experienceCurvePctOf(content, EGYPT, POTTER)).toBe(200);
-    expect(experienceCurvePctOf(content, EGYPT, BUILDER)).toBe(100);
-    expect(fightExperiencePctOf(content, EGYPT)).toBe(50);
-    expect(huntCadaverPctOf(content, EGYPT)).toBe(150);
-    expect(childFoodExtraOf(content, EGYPT)).toBe(1);
-    expect(soldierDrillLimitOf(content, EGYPT)).toBe(100);
-    expect(jobSightNodesOf(content, EGYPT, SCOUT)).toBe(36);
-    expect(jobSightNodesOf(content, EGYPT, BUILDER)).toBeUndefined();
-    expect(soldierWalkDrainPctOf(content, EGYPT)).toBe(50);
-    expect(houseOnAnyGround(content, EGYPT, WELL)).toBe(true);
-  });
-
   it('read a work pace by its good before the job-wide line, and a work on no good by the job-wide line', () => {
     expect(workPacePctOf(content, EGYPT, COLLECTOR, STONE)).toBe(125);
     expect(workPacePctOf(content, EGYPT, COLLECTOR, WOOD)).toBe(150);

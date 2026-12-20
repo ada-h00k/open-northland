@@ -1,4 +1,3 @@
-import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Carrying,
@@ -18,6 +17,7 @@ import {
   PICKUP_STROKES_PER_UNIT,
 } from '../../../../../src/systems/settlers/atomics/effects/goods/harvest.js';
 import { resourceOfGoodAtNode } from '../../../../../src/systems/spatial/resources.js';
+import { withNationTraits } from '../../../../fixtures/content/nation.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../../fixtures/context.js';
 import { settlerAt } from '../../../../fixtures/settler.js';
@@ -125,15 +125,9 @@ describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasse
 
   it("the hunter's nation scales a young animal's halved cadaver, rounded down", () => {
     const HUNT_CADAVER_PCT = 150;
-    const content = testContent();
     const sim = new Simulation({
       seed: 1,
-      content: parseContentSet({
-        ...content,
-        tribes: content.tribes.map((tribe) =>
-          tribe.typeId === VIKING ? { ...tribe, nation: { huntCadaverPct: HUNT_CADAVER_PCT } } : tribe,
-        ),
-      }),
+      content: withNationTraits(testContent(), VIKING, { huntCadaverPct: HUNT_CADAVER_PCT }),
       map: grassCellMap(5, 2),
     });
     const hunter = combatant(sim, VIKING, HUNTER, 0, 0);

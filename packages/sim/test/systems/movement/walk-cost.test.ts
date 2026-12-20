@@ -1,8 +1,8 @@
-import { TribeType } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { MIN_STEP_TICKS, UNMODIFIED_STEP, walkStepTicks, walkStepModifiersOf } from '../../../src/systems/movement/walk-cost.js';
 import { Carrying } from '../../../src/components/index.js';
 import { Simulation } from '../../../src/index.js';
+import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
 import { settlerAt } from '../../fixtures/settler.js';
 
@@ -49,24 +49,13 @@ describe('walkStepTicks', () => {
   });
 
   it("drops the hauling tick for a good the walker's nation frees his job from carrying", () => {
-    const PLAIN = 201;
-    const FREE = 202;
+    const PLAIN = 1;
+    const FREE = 2;
     const COLLECTOR = 7;
     const MINER = 5;
     const STONE = 3;
     const WOOD = 2;
-    const content = {
-      ...testContent(),
-      tribes: [
-        TribeType.parse({ typeId: PLAIN, id: 'plain', kind: 'civilization' }),
-        TribeType.parse({
-          typeId: FREE,
-          id: 'free',
-          kind: 'civilization',
-          nation: { carryFreeGoods: { [COLLECTOR]: [STONE] } },
-        }),
-      ],
-    };
+    const content = withNationTraits(testContent(), FREE, { carryFreeGoods: { [COLLECTOR]: [STONE] } });
     const sim = new Simulation({ seed: 1, content });
     const landStep = (tribe: number, jobType: number, goodType: number) => {
       const e = settlerAt(sim, { tribe, jobType });

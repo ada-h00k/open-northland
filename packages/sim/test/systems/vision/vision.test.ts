@@ -1,4 +1,3 @@
-import { parseContentSet } from '@open-northland/data';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   Age,
@@ -47,6 +46,7 @@ import {
 } from '../../../src/systems/vision/index.js';
 import { allyVision } from '../../fixtures/allies.js';
 import { standingHouse } from '../../fixtures/buildings.js';
+import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
@@ -70,8 +70,8 @@ const P1 = 1;
 const TILE_WIDTH_PX = 68;
 const HALF_TILE_PX = 34;
 
-function simOn(mode: FogMode, w = 24, h = 8): Simulation {
-  const sim = new Simulation({ seed: 7, content: testContent(), map: grassMap(w, h) });
+function simOn(mode: FogMode, w = 24, h = 8, content = testContent()): Simulation {
+  const sim = new Simulation({ seed: 7, content, map: grassMap(w, h) });
   sim.enqueueSetup({ kind: 'setFogMode', mode });
   return sim;
 }
@@ -82,12 +82,12 @@ function unit(
   x: number,
   y: number,
   owner: number,
-  opts: { jobType?: number | null; mode?: MilitaryMode } = {},
+  opts: { jobType?: number | null; mode?: MilitaryMode; tribe?: number } = {},
 ): Entity {
   const e = sim.world.create();
   sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(y) });
   addPerson(sim.world, e, {
-    tribe: VIKING,
+    tribe: opts.tribe ?? VIKING,
     jobType: opts.jobType === undefined ? CIVILIST : opts.jobType,
     hunger: fx.fromInt(0),
     fatigue: fx.fromInt(0),
@@ -121,22 +121,6 @@ function rawState(sim: Simulation, player: number, x: number, y: number): number
 }
 
 describe('vision radii - the per-job classification', () => {
-  it("gives a job the nation names in jobSightNodes the nation's radius", () => {
-    const FRANK = 2;
-    const NATION_SCOUT_NODES = 36;
-    const base = testContent();
-    const content = parseContentSet({
-      ...base,
-      tribes: base.tribes.map((tribe) =>
-        tribe.typeId === VIKING
-          ? { ...tribe, nation: { jobSightNodes: { [SCOUT_JOB]: NATION_SCOUT_NODES } } }
-          : tribe,
-      ),
-    });
-    expect(visionRadiusForJob(content, VIKING, SCOUT_JOB)).toBe(NATION_SCOUT_NODES);
-    expect(visionRadiusForJob(content, VIKING, SOLDIER_JOB)).toBe(SOLDIER_VISION_NODES);
-    expect(visionRadiusForJob(content, FRANK, SCOUT_JOB)).toBe(SCOUT_VISION_NODES);
-  });
 });
 
 describe('vision radii - buildings and vehicles', () => {
@@ -163,6 +147,22 @@ describe('vision radii - buildings and vehicles', () => {
     sim.run(1);
     return new Map(stamps.mock.calls.map(([eye, , , , radius]) => [eye, radius]));
   }
+
+  it("sees as far as each scout's nation lets him, two nations' scouts in one world", () => {
+    const FRANK = 2;
+    const NATION_SCOUT_NODES = 36;
+    const content = withNationTraits(testContent(), VIKING, {
+      jobSightNodes: { [SCOUT_JOB]: NATION_SCOUT_NODES },
+    });
+    const sim = simOn(FOG_MODE.CLASSIC, 48, 8, content);
+    const vikingScout = unit(sim, 4, 2, P0, { jobType: SCOUT_JOB });
+    const frankScout = unit(sim, 24, 2, P0, { jobType: SCOUT_JOB, tribe: FRANK });
+    const vikingSoldier = unit(sim, 40, 2, P0, { jobType: SOLDIER_JOB });
+    const radii = radiiOfFirstRebuild(sim);
+    expect(radii.get(vikingScout)).toBe(NATION_SCOUT_NODES);
+    expect(radii.get(frankScout)).toBe(SCOUT_VISION_NODES);
+    expect(radii.get(vikingSoldier)).toBe(SOLDIER_VISION_NODES);
+  });
 });
 
 describe('exploreAround - one look at a point, with no eye behind it', () => {
