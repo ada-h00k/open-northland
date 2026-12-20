@@ -26,6 +26,8 @@ import {
   walkLegRise,
 } from '../../../src/systems/lifecycle/needs/levels.js';
 import {
+  COMPANY_DRAIN_DENOMINATOR,
+  COMPANY_DRAIN_NUMERATOR,
   HUNDRED_TICKS,
   NEED_RESERVE_UNITS,
   WALK_DRAIN_UNITS_PER_HUNDRED_TICKS,
@@ -117,7 +119,8 @@ describe('needs rate rule', () => {
     drain(sim, RATE_SPAN_TICKS);
     const exact = (drainedBy(RATE_SPAN_TICKS) * pct) / STANDARD_RULE_PCT;
     expect(Math.abs(needsOf(sim, e).hunger - exact)).toBeLessThanOrEqual(1);
-    expect(needsOf(sim, e).enjoyment).toBe(needsOf(sim, e).hunger);
+    const company = (exact * COMPANY_DRAIN_NUMERATOR) / COMPANY_DRAIN_DENOMINATOR;
+    expect(Math.abs(needsOf(sim, e).enjoyment - company)).toBeLessThanOrEqual(1);
   });
 
   it.each(OFF_STANDARD_RATES)(
@@ -183,7 +186,8 @@ describe('drain relief', () => {
     const relieved = drainedBy((RELIEF_TICKS * (STANDARD_RULE_PCT - RELIEF_PCT)) / STANDARD_RULE_PCT);
     expect(Math.abs(needsOf(sim, e).hunger - fx.add(before.hunger, relieved))).toBeLessThanOrEqual(1);
     expect(needsOf(sim, e).fatigue).toBe(needsOf(sim, e).hunger);
-    expect(needsOf(sim, e).enjoyment).toBe(fx.add(before.enjoyment, drainedBy(RELIEF_TICKS)));
+    const company = drainedBy((RELIEF_TICKS * COMPANY_DRAIN_NUMERATOR) / COMPANY_DRAIN_DENOMINATOR);
+    expect(Math.abs(needsOf(sim, e).enjoyment - fx.add(before.enjoyment, company))).toBeLessThanOrEqual(1);
 
     const ended = needsOf(sim, e).hunger;
     drain(sim, DRAINED_TICKS);

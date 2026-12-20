@@ -127,6 +127,8 @@ interface GrantSpec {
   readonly battle: boolean;
   /** A thrown good, which only {@link takesGrantedThrow} soldiers are handed. */
   readonly thrown: boolean;
+  /** A company draught: no fighter is sent for it, as a fighter's company bar does not fall. */
+  readonly forCompany: boolean;
 }
 
 function anyThrown(specs: readonly GrantSpec[]): boolean {
@@ -212,6 +214,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     const posted = towerPostFor(world, ctx, e) !== null;
     const toolless = !toolHelpsJob(ctx.content, jobType);
     const soldier = isSoldierJob(ctx.content, jobType);
+    const fighter = isFighterJob(ctx.content, jobType);
     const kept = reads.keptFrom(owner, assistantGrantGroupOf(ctx.content, jobType));
 
     const heldAtStart = reads.underwayAtStart?.get(owner);
@@ -224,6 +227,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
       const spec = wanted[w] as GrantSpec;
       if (posted && !spec.leavesPost) continue;
       if (spec.battle && !bearsDraught(world, ctx, spec, e)) continue;
+      if (fighter && spec.forCompany) continue;
       const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade, thrower);
       if (slot === null) continue;
       const goodType = spec.goodType;
@@ -423,6 +427,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         burns: equip.burningShots === true,
         battle: isBattleDraught(equip),
         thrown: equip.thrown !== undefined,
+        forCompany: equip.companyHoldSeconds !== undefined,
         uses: equip.uses ?? 0,
       });
     }

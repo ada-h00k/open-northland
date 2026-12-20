@@ -61,4 +61,11 @@ describe('EquipClass', () => {
       /opened part/,
     );
   });
+
+  it('takes a company draught only as a bottle its bearer stops to drink', () => {
+    const mug = { category: 'misc', wears: true, uses: 4, companyHoldSeconds: 900 } as const;
+    expect(EquipClass.parse({ ...mug, stopsToDrink: true }).companyHoldSeconds).toBe(900);
+    expect(() => EquipClass.parse(mug)).toThrow();
+    expect(() => EquipClass.parse({ ...mug, stopsToDrink: true, wears: false })).toThrow();
+  });
 });

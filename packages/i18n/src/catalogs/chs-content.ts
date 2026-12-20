@@ -170,6 +170,7 @@ export const chsContent = {
     potion_bark_skin: '树皮药水',
     javelin: '标枪',
     poison: '毒药',
+    beer: '啤酒',
     greek_fire: '希腊火',
     prey: '战利品',
     sheep: '绵羊',

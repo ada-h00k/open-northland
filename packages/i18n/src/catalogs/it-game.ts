@@ -1152,6 +1152,7 @@ export const itGame = {
       arrowWard:
         'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di deviare ogni freccia',
       thrown: 'Lanciato sul nemico che si avvicina',
+      companyHold: 'Blocca il bisogno di compagnia per {minutes} min',
       uses: '{count} sorsi',
       throws: '{count} lanci',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
@@ -1691,6 +1692,10 @@ export const itGame = {
           tip: "Ogni soldato senza cibo ne preleva dal magazzino prima di andare a prendere l'idromele. Insieme all'idromele, nella sua bisaccia diventa provviste. Civili e Lavoratori non lo ricevono.",
         },
         giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
+        giveBeer: {
+          label: 'Birra',
+          tip: 'Ogni uomo adulto senza birra, tranne i soldati, ne preleva dal magazzino. Un sorso blocca il suo bisogno di compagnia.',
+        },
         giveHealingPotions: {
           label: 'Pozioni di guarigione',
           tip: 'Ogni uomo senza pozione di guarigione ne preleva una dal magazzino. Prima la Pozione di guarigione, la piccola quando sono finite.',

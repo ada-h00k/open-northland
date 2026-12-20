@@ -1141,6 +1141,7 @@ export const enGame = {
       rageMelee: 'hand-to-hand fighters only',
       arrowWard: 'After an arrow wound: {seconds} s with a {chance}% chance to turn each arrow',
       thrown: 'Thrown at an enemy closing in',
+      companyHold: 'Holds the company need for {minutes} min',
       uses: '{count} sips',
       throws: '{count} throws',
       poison: 'Poisons: {pct}% of the blow again over {seconds} s',
@@ -1670,6 +1671,10 @@ export const enGame = {
           tip: 'Every soldier without food fetches some from the store before he fetches mead. Together with mead it becomes provisions in his bag. Civilians and Workers never get it.',
         },
         giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
+        giveBeer: {
+          label: 'Beer',
+          tip: 'Every adult man without beer, soldiers aside, fetches some from the store. A sip holds his company need.',
+        },
         giveHealingPotions: {
           label: 'Healing potions',
           tip: 'Every man without a healing potion fetches one from the store. The Healing Potion first, the small one when none is left.',

@@ -74,6 +74,7 @@ export const GOOD_POTION_BERSERKER = 169;
 export const GOOD_POTION_BARK_SKIN = 170;
 export const GOOD_JAVELIN = 171;
 export const GOOD_POISON = 172;
+export const GOOD_BEER = 174;
 export const GOOD_GREEK_FIRE = 175;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
@@ -178,6 +179,9 @@ const ARROW_IN_WOOD_SOUND = 80;
 /** The bark skin potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
 const BARK_SKIN_SIPS = HEALING_POTION_USES;
 const BARK_SKIN_WARD = { seconds: 30, chancePct: 70, soundType: ARROW_IN_WOOD_SOUND } as const;
+/** Beer, our balance: sips to a mug and the seconds one sip keeps the company bar from falling. */
+const BEER_SIPS = 3;
+const BEER_COMPANY_HOLD_SECONDS = 600;
 
 /** The shots a jar of Greek fire lights, one use each; our balance. */
 const GREEK_FIRE_SHOTS = 30;
@@ -459,6 +463,15 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     wears: true,
     uses: GREEK_FIRE_SHOTS,
     burningShots: true,
+  },
+  {
+    typeId: GOOD_BEER,
+    id: 'beer',
+    category: 'misc',
+    wears: true,
+    uses: BEER_SIPS,
+    stopsToDrink: true,
+    companyHoldSeconds: BEER_COMPANY_HOLD_SECONDS,
   },
 ];
 

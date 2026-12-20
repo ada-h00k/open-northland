@@ -32,7 +32,7 @@ export const SETTLERS: ArticleGroup = {
                 'sen',
                 'ataki o {{fatigue.spentAttackPct}}% wolniejsze, szansa na celny strzał niższa o {{fatigue.spentAimPct}} pkt proc.; krok zwalnia już od {{need.drivePct}}%',
               ],
-              ['Towarzystwo', '100% w {{need.drainMinutes}} min', 'nie', 'rozmowa', 'bez kary'],
+              ['Towarzystwo', '100% w {{need.companyDrainMinutes}} min', 'nie', 'rozmowa', 'bez kary'],
               [
                 'Religia',
                 'nie',
@@ -170,6 +170,7 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               ['Rozmowa', '{{talk.shortSeconds}}-{{talk.longSeconds}} s', 'Do +{{talk.pct}}% Towarzystwa.'],
               ['Pobyt w domu, gdy osadnik ma małżonka', '-', 'Towarzystwo 100%.'],
+              ['Łyk [[good:beer|Piwa]]', '-', 'Towarzystwo nie spada przez {{draught.beerHold}}.'],
             ],
             num: [1],
           },
@@ -481,6 +482,7 @@ export const SETTLERS: ArticleGroup = {
               ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:potion_bark_skin|Mikstura Korowej Skóry]]', 'wyłączony', 'Żołnierze'],
+              ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
               [
                 'Amulet: Wędrowca, Siły, Obrony, Precyzji, Wiatru',
                 'wyłączone',
@@ -598,6 +600,12 @@ export const SETTLERS: ArticleGroup = {
                 'Energia lub Wytrzymałość spadnie do {{draught.meadDrinkPct}}%, a poprzedni łyk już nie działa',
               ],
               [
+                '[[good:beer|Piwo]]',
+                '{{draught.beerUses}}',
+                'Towarzystwo nie spada przez {{draught.beerHold}}',
+                'Towarzystwo spadnie do {{need.companyDrinkPct}}%',
+              ],
+              [
                 '[[good:potion_food_small|Mała]] / [[good:potion_food_big|Duża Odżywcza Mikstura]]',
                 '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
                 '+{{draught.foodPotionPct}}% Energii',
@@ -613,6 +621,9 @@ export const SETTLERS: ArticleGroup = {
             num: [1],
             foot: 'Odżywczych mikstur i mikstur wytrzymałości nikt już nie warzy: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę. Mikstury Lecznicze: [[article:health|Zdrowie i leczenie]].',
           },
+        },
+        {
+          p: '[[good:beer|Piwo]] warzą tylko Frankowie, w [[building:work_brewery|Browarze]], z 1 [[good:wheat|Pszenicy]] i 1 [[good:water|Wody]]. Nosi się je jak miód pitny. Łyk niczego nie uzupełnia: gdy czas minie, Towarzystwo znów spada i osadnik bierze następny łyk. Żołnierze piwa nie piją i po nie nie chodzą, bo ich Towarzystwo nie spada. Inne nacje widzą przełącznik Piwa u asystenta dopiero wtedy, gdy mają choć jeden kufel w zapasach.',
         },
         {
           h: 'Jedzenie żołnierza',

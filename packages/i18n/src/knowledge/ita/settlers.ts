@@ -34,7 +34,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 'Socialità',
-                '100% in {{need.drainMinutes}} min',
+                '100% in {{need.companyDrainMinutes}} min',
                 'no',
                 'la conversazione',
                 'nessuna penalità',
@@ -180,6 +180,7 @@ export const SETTLERS: ArticleGroup = {
                 'Fino a +{{talk.pct}}% di socialità.',
               ],
               ['Restare a casa, se il colono ha un coniuge', '-', 'Socialità al 100%.'],
+              ['Un sorso di [[good:beer|Birra]]', '-', 'La socialità non scende per {{draught.beerHold}}.'],
             ],
             num: [1],
           },
@@ -489,6 +490,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:food_simple|Cibo]]', 'spento', 'Soldati'],
               ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],
               ['Pozioni di guarigione', 'spento', 'civili, lavoratori, soldati'],
+              ['[[good:beer|Birra]]', 'spento', 'civili, lavoratori (mai i soldati)'],
               [
                 '[[good:potion_berserker|Infuso del berserker]]',
                 'spento',
@@ -619,6 +621,12 @@ export const SETTLERS: ArticleGroup = {
                 'energia o resistenza scendono al {{draught.meadDrinkPct}}% e nessun sorso precedente fa ancora effetto',
               ],
               [
+                '[[good:beer|Birra]]',
+                '{{draught.beerUses}}',
+                'la socialità non scende per {{draught.beerHold}}',
+                'la socialità scende al {{need.companyDrinkPct}}%',
+              ],
+              [
                 '[[good:potion_food_small|Pozione nutriente piccola]] / [[good:potion_food_big|grande]]',
                 '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
                 '+{{draught.foodPotionPct}}% di energia',
@@ -634,6 +642,9 @@ export const SETTLERS: ArticleGroup = {
             num: [1],
             foot: 'Nessuno prepara più pozioni nutrienti o di resistenza: si trovano sulle mappe o si ottengono con il commercio o come tributo. Pozioni di guarigione: [[article:health|Salute e guarigione]].',
           },
+        },
+        {
+          p: "La [[good:beer|Birra]] la producono solo i Franchi, nella [[building:work_brewery|Distilleria]], con 1 [[good:wheat|Grano]] e 1 [[good:water|Acqua]]. Si porta come l'idromele. Un sorso non ripristina nulla: scaduto il tempo, la socialità riprende a scendere e il colono beve il sorso successivo. I soldati non bevono birra e non vanno a prenderla, perché la loro socialità non scende. Le altre nazioni vedono l'interruttore della Birra nell'assistente solo quando ne hanno almeno un boccale in magazzino.",
         },
         {
           h: 'Il cibo del soldato',

@@ -31,6 +31,7 @@ const CATEGORY_BY_GOOD: Readonly<Record<string, number>> = {
   // 1 - Drinks (drink / consumable liquids)
   water: 1,
   mead: 1,
+  beer: 1,
   holy_oil: 1,
   // 2 - Resources (raw materials)
   wood: 2,

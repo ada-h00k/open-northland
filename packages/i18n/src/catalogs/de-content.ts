@@ -169,6 +169,7 @@ export const deContent = {
     potion_bark_skin: 'Rindenhauttrank',
     javelin: 'Wurfspeer',
     poison: 'Gift',
+    beer: 'Bier',
     greek_fire: 'Griechisches Feuer',
     prey: 'Beute',
     sheep: 'Schaf',

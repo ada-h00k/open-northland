@@ -170,6 +170,7 @@ export const chtContent = {
     potion_bark_skin: '樹皮藥水',
     javelin: '標槍',
     poison: '毒藥',
+    beer: '啤酒',
     greek_fire: '希臘火',
     prey: '戰利品',
     sheep: '綿羊',

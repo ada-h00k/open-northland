@@ -169,6 +169,7 @@ export const plContent = {
     potion_bark_skin: 'Mikstura korowej skóry',
     javelin: 'Oszczep',
     poison: 'Trucizna',
+    beer: 'Piwo',
     greek_fire: 'Ogień grecki',
     prey: 'Zdobycz',
     sheep: 'Owca',

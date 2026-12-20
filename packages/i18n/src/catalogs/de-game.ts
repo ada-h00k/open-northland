@@ -1217,6 +1217,7 @@ export const deGame = {
       rageMelee: 'nur für Nahkämpfer',
       arrowWard: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jeden Pfeil abprallen zu lassen',
       thrown: 'Wird auf nahende Feinde geworfen',
+      companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
@@ -1793,6 +1794,10 @@ export const deGame = {
         giveMead: {
           label: 'Met',
           tip: 'Jeder erwachsene Mann ohne Met holt sich welchen aus dem Lager.',
+        },
+        giveBeer: {
+          label: 'Bier',
+          tip: 'Jeder erwachsene Mann ohne Bier, außer Soldaten, holt sich welches aus dem Lager. Ein Schluck hält sein Geselligkeitsbedürfnis an.',
         },
         giveHealingPotions: {
           label: 'Heiltränke',

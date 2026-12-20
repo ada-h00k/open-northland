@@ -893,6 +893,7 @@ export function storedNeedsOf(e: Pick<SnapshotEntity, 'components'>): SettlerNee
   const drainPct = num(stored.drainPct);
   const reliefPct = num(stored.reliefPct);
   const reliefUntil = num(stored.reliefUntil);
+  const companyHeldThrough = num(stored.companyHeldThrough);
   return {
     hunger: hunger as Fixed,
     fatigue: fatigue as Fixed,
@@ -902,6 +903,7 @@ export function storedNeedsOf(e: Pick<SnapshotEntity, 'components'>): SettlerNee
     drain,
     ...(drainPct === undefined ? {} : { drainPct }),
     ...(reliefPct === undefined || reliefUntil === undefined ? {} : { reliefPct, reliefUntil }),
+    ...(companyHeldThrough === undefined ? {} : { companyHeldThrough }),
   };
 }
 

@@ -199,6 +199,8 @@ export const EquipClass = z
     poisonOnHit: EquipPoison.optional(),
     /** The bearer's shots fly alight, each one a use of the good. Our addition. */
     burningShots: z.literal(true).optional(),
+    /** Seconds one sip keeps the bearer's company bar from falling (beer). Our rule. */
+    companyHoldSeconds: z.number().int().positive().optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -215,6 +217,7 @@ export const EquipClass = z
         e.walkStepPenaltyPct === undefined &&
         e.frostOnHitPct === undefined &&
         e.holdsBodyNeeds === undefined &&
+        e.companyHoldSeconds === undefined &&
         e.needDrainRelief === undefined &&
         e.stopsToDrink === undefined &&
         e.rage === undefined &&
@@ -243,10 +246,15 @@ export const EquipClass = z
     (e) =>
       e.stopsToDrink !== true ||
       e.needDrainRelief !== undefined ||
+      e.companyHoldSeconds !== undefined ||
       e.restorePct?.hunger !== undefined ||
       e.restorePct?.fatigue !== undefined,
-    { message: 'a good its bearer stops for slows or restores hunger or fatigue' },
+    { message: 'a good its bearer stops for slows or restores hunger or fatigue, or holds company' },
   )
+  // The sim drinks a company draught on the eat clip alone, and a permanent one would be drunk forever.
+  .refine((e) => e.companyHoldSeconds === undefined || e.stopsToDrink === true, {
+    message: 'a company draught stops its bearer to drink',
+  })
   // A permanent good would be eaten or drunk forever on a stop.
   .refine((e) => e.stopsToDrink !== true || e.wears, {
     message: 'a good its bearer stops for must wear down',

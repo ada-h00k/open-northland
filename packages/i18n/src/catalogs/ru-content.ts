@@ -169,6 +169,7 @@ export const ruContent = {
     potion_bark_skin: 'Зелье древесной кожи',
     javelin: 'Дротик',
     poison: 'Яд',
+    beer: 'Пиво',
     greek_fire: 'Греческий огонь',
     prey: 'Дичь',
     sheep: 'Овца',

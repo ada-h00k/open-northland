@@ -34,7 +34,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 'Soziale Motivation',
-                '100% in {{need.drainMinutes}} Min.',
+                '100% in {{need.companyDrainMinutes}} Min.',
                 'nein',
                 'Gespräch',
                 'keine Strafe',
@@ -180,6 +180,11 @@ export const SETTLERS: ArticleGroup = {
                 'Bis +{{talk.pct}}% Soziale Motivation.',
               ],
               ['Aufenthalt zu Hause, wenn der Siedler verheiratet ist', '-', 'Soziale Motivation 100%.'],
+              [
+                'Ein Schluck [[good:beer|Bier]]',
+                '-',
+                'Soziale Motivation fällt {{draught.beerHold}} lang nicht.',
+              ],
             ],
             num: [1],
           },
@@ -487,6 +492,7 @@ export const SETTLERS: ArticleGroup = {
               ['Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:potion_bark_skin|Rindenhauttrank]]', 'aus', 'Soldaten'],
+              ['[[good:beer|Bier]]', 'aus', 'Zivilisten, Arbeiter (Soldaten nie)'],
               [
                 'Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
                 'aus',
@@ -607,6 +613,12 @@ export const SETTLERS: ArticleGroup = {
                 'Energie oder Kondition fällt auf {{draught.meadDrinkPct}}% und kein früherer Schluck wirkt noch',
               ],
               [
+                '[[good:beer|Bier]]',
+                '{{draught.beerUses}}',
+                'Soziale Motivation fällt {{draught.beerHold}} lang nicht',
+                'Soziale Motivation fällt auf {{need.companyDrinkPct}}%',
+              ],
+              [
                 '[[good:potion_food_small|Kleiner]] / [[good:potion_food_big|Großer Nahrungstrank]]',
                 '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
                 '+{{draught.foodPotionPct}}% Energie',
@@ -622,6 +634,9 @@ export const SETTLERS: ArticleGroup = {
             num: [1],
             foot: 'Nahrungs- und Wachtränke braut niemand mehr: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut. Heiltränke: [[article:health|Gesundheit und Heilung]].',
           },
+        },
+        {
+          p: '[[good:beer|Bier]] brauen nur die Franken, in der [[building:work_brewery|Brauerei]], aus 1 [[good:wheat|Weizen]] und 1 [[good:water|Wasser]]. Getragen wird es wie Met. Ein Schluck füllt nichts auf: Ist die Zeit um, fällt die Soziale Motivation wieder und der Siedler nimmt den nächsten Schluck. Soldaten trinken und holen kein Bier, denn ihre Soziale Motivation fällt nicht. Andere Nationen sehen den Bier-Schalter beim Assistenten erst, wenn sie mindestens einen Krug im Lager haben.',
         },
         {
           h: 'Essen des Soldaten',

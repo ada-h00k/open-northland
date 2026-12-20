@@ -20,6 +20,8 @@ const STATUS_NAME_LIMIT = 3;
 
 const copy = () => messages().knowledge.entry;
 
+const SECONDS_PER_MINUTE = 60;
+
 const formatted = (value: number, least: number, most: number): string => formatNumber(value, most, least);
 
 export const numberText = (value: number): string => formatted(value, WHOLE_DIGITS, NUMBER_DIGITS);
@@ -143,6 +145,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
   const factor = (template: string, value: number | undefined): readonly string[] =>
     value === undefined ? [] : [formatMessage(template, { factor: factorText(value).slice(1) })];
   const { restorePct, needDrainRelief, productionBonusPct, criticalHit, walkStepTicksSaved } = equip;
+  const { companyHoldSeconds } = equip;
   return [
     ...factor(text.work, equip.workFactorPct),
     ...(productionBonusPct === undefined
@@ -179,6 +182,13 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
     ...(equip.arrowWard === undefined ? [] : [arrowWardEffectClause(equip.arrowWard)]),
     ...factor(text.stepPenalty, equip.walkStepPenaltyPct),
+    ...(companyHoldSeconds === undefined
+      ? []
+      : [
+          formatMessage(text.companyHold, {
+            minutes: numberTextOfFactor(companyHoldSeconds / SECONDS_PER_MINUTE),
+          }),
+        ]),
   ];
 }
 

@@ -6,6 +6,7 @@ const WHOLE_PCT = 100;
 const SINGLE_USE = 1;
 /** Decimals a relief's minutes show at most. */
 const MINUTE_DIGITS = 1;
+const SECONDS_PER_MINUTE = 60;
 
 interface EffectLines {
   readonly locale: Locale;
@@ -94,6 +95,10 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   const poison = equip.poisonOnHit;
   if (poison !== undefined) {
     parts.push(formatMessage(copy.poison, { pct: poison.damagePct, seconds: poison.seconds }));
+  }
+  if (equip.companyHoldSeconds !== undefined) {
+    const minutes = formatNumber(equip.companyHoldSeconds / SECONDS_PER_MINUTE, MINUTE_DIGITS);
+    parts.push(formatMessage(copy.companyHold, { minutes }));
   }
   if (parts.length === 0) return '';
   if (!equip.wears) parts.push(copy.lasting);

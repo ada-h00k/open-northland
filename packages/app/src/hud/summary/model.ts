@@ -42,7 +42,7 @@ export const SUMMARY_CATEGORIES: readonly SummaryCategorySpec[] = [
   {
     id: 'food',
     icon: 'food_simple',
-    columns: [['wheat', 'flour', 'food_simple', 'food_extra', 'honey', 'mead']],
+    columns: [['wheat', 'flour', 'food_simple', 'food_extra', 'honey', 'mead', 'beer']],
   },
   {
     id: 'materials',

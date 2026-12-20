@@ -8,6 +8,7 @@ import { assistantGrantsSeam, giveSwitchMadeBy } from '../../../src/view/assista
 
 const NONE_WITHHELD = { civilians: [], workers: [], soldiers: [] };
 
+const BEER = 67;
 const CONTENT = {
   goods: [
     { typeId: 30, id: 'shoes' },
@@ -17,6 +18,7 @@ const CONTENT = {
     { typeId: 48, id: 'potion_heal_small' },
     { typeId: 49, id: 'potion_heal_big' },
     { typeId: 53, id: 'amulet_defense' },
+    { typeId: BEER, id: 'beer', equip: { companyHoldSeconds: 900 } },
   ],
 };
 
@@ -92,6 +94,7 @@ describe('assistantGrantsSeam', () => {
       giveIronTools: false,
       giveFood: false,
       giveMead: true,
+      giveBeer: false,
       giveHealingPotions: false, // the big bottle alone: a half-granted potion reads OFF
       giveBerserkerBrew: false,
       giveBarkSkin: false,
@@ -186,5 +189,16 @@ describe('assistantGrantsSeam', () => {
     expect(seam.set('moveFlags', true)).toBe(false);
     expect(seam.setAudience('giveMead', ['soldiers'])).toBe(false);
     expect(sent).toEqual([]);
+  });
+
+  it('marks a switch no soldier takes', () => {
+    const seam = assistantGrantsSeam(
+      simGranting([]),
+      CONTENT,
+      () => 0,
+      () => {},
+    );
+    expect(seam.servesSoldiers('giveBeer')).toBe(false);
+    expect(seam.servesSoldiers('giveMead')).toBe(true);
   });
 });

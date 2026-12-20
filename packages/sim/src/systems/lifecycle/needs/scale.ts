@@ -22,6 +22,10 @@ export const NEED_DRAIN_UNITS_PER_TICK = 1;
  *  time, whoever walks and whatever he carries. Our rule. */
 export const WALK_DRAIN_UNITS_PER_HUNDRED_TICKS = 20;
 export const HUNDRED_TICKS = 100;
+/** The company bar falls at this ratio of the body bars' drain: three halves. Our rule, so that going
+ *  without company costs a settlement working time a company draught can win back. */
+export const COMPANY_DRAIN_NUMERATOR = 3;
+export const COMPANY_DRAIN_DENOMINATOR = 2;
 
 /**
  * The three levels the drives read off the reserve, below the maximum. Original behavior: a settler
@@ -31,6 +35,12 @@ export const HUNDRED_TICKS = 100;
 export const NEED_DRIVE_UNITS = 2000;
 export const NEED_SATED_UNITS = 8000;
 export const NEED_CRITICAL_UNITS = 1000;
+
+/**
+ * The company level at which a settler drinks the company draught it carries: above the half bar at which
+ * it would chat in passing (`social/gossip/plan.ts`), so the sip comes before the first chat. Our rule.
+ */
+export const COMPANY_DRINK_UNITS = 6000;
 
 /** The reserve a bar banks above full. Original behavior: each need caps at its own maximum plus
  *  half again, derived from the maximum rather than authored as a level of its own. */
@@ -51,6 +61,9 @@ export const NEED_DRIVE_THRESHOLD: Fixed = deficitAt(NEED_DRIVE_UNITS);
 
 /** Deficit at or below which a need counts as served ({@link NEED_SATED_UNITS}) - the at-home top-up target. */
 export const NEED_SATED_THRESHOLD: Fixed = deficitAt(NEED_SATED_UNITS);
+
+/** Deficit at or above which a carried company draught is drunk ({@link COMPANY_DRINK_UNITS}). */
+export const COMPANY_DRINK_THRESHOLD: Fixed = deficitAt(COMPANY_DRINK_UNITS);
 
 /** Deficit at or above which the HUD marks the need ({@link NEED_CRITICAL_UNITS}). */
 export const NEED_CRITICAL_THRESHOLD: Fixed = deficitAt(NEED_CRITICAL_UNITS);

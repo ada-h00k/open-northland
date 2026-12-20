@@ -17,6 +17,27 @@ function sinksOf(sim: Simulation, goodType: number, excludeProducers = ORDINARY)
 }
 
 describe('StoreSinks - the per-good delivery sink ledger kept across ticks', () => {
+  it("takes no input for a product its nation's goods table leaves out", () => {
+    const base = testContent();
+    const all = <T extends { readonly typeId: number }>(rows: readonly T[]) => rows.map((r) => r.typeId);
+    const breadless = {
+      ...base,
+      tribes: base.tribes.map((t) => ({
+        ...t,
+        permissions: {
+          job: all(base.jobs),
+          house: all(base.buildings),
+          good: all(base.goods).filter((id) => id !== BREAD),
+        },
+      })),
+    };
+    const sim = new Simulation({ seed: 1, content: breadless, map: grassMap(16, 4) });
+    const hq = buildingAt(sim, HEADQUARTERS, 1, 0);
+    buildingAt(sim, KITCHEN, 4, 0); // wood in, bread out
+
+    expect(sinksOf(sim, WOOD)).toEqual([hq]);
+  });
+
   it("never takes back a ware a workplace makes outside its recipes, the animal farm's slaughter wool", () => {
     const sim = livestockSim();
     farmAt(sim, 20, 20, { owner: 0 });

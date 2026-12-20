@@ -28,7 +28,11 @@ const SIM_SWITCH_COMMANDS: Readonly<
 const isSimSwitch = (id: AssistantGrantId): id is SimSwitchId => id in SIM_SWITCH_COMMANDS;
 
 interface GrantContent {
-  readonly goods: ReadonlyArray<{ readonly typeId: number; readonly id: string }>;
+  readonly goods: ReadonlyArray<{
+    readonly typeId: number;
+    readonly id: string;
+    readonly equip?: { readonly companyHoldSeconds?: number | undefined } | undefined;
+  }>;
 }
 
 /** A give switch's goods the content has, in switch order; a switch with none reads OFF and writes nothing. */
@@ -93,7 +97,11 @@ export function assistantGrantsSeam(
   writable: () => boolean = () => true,
 ): AssistantSwitchesSeam {
   const grantGoods = resolveGrantGoods(content);
+  const companyDraughts = new Set(
+    content.goods.filter((g) => g.equip?.companyHoldSeconds !== undefined).map((g) => g.typeId),
+  );
   return {
+    servesSoldiers: (id) => !(grantGoods.get(id) ?? []).some((goodType) => companyDraughts.has(goodType)),
     read: () => {
       const seat = player();
       const granted = new Set(seat === null ? [] : host.assistantGrants(seat));

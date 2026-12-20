@@ -195,6 +195,7 @@ export const ruKnowledge = {
       critical: 'Шанс {chance}% на удар ×{factor}',
       step: 'Шаг быстрее на {time}',
       stepPenalty: 'Штрафы к шагу ×{factor}',
+      companyHold: 'Останавливает потребность в общении на {minutes} мин',
       barefoot: 'Босая ходьба отнимает ещё и Энергию',
       usesBoots: 'Очков: {count}',
       usesTool: 'Использований: {count}',

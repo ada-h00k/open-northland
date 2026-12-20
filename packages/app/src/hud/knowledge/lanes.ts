@@ -23,7 +23,7 @@ const t = (id: string, ...kids: readonly LaneNode[]): LaneNode => ({ id, kids })
 export const GOOD_LANES: readonly Lane[] = [
   {
     id: 'food',
-    roots: [t('wheat', t('flour', t('bread'), t('candy'))), t('honey', t('mead')), t('water')],
+    roots: [t('wheat', t('flour', t('bread'), t('candy')), t('beer')), t('honey', t('mead')), t('water')],
   },
   {
     id: 'animals',

@@ -1,6 +1,7 @@
 import type { EquipClass } from '@open-northland/data';
 import {
   Carrying,
+  Chat,
   clearNeedOrder,
   Equipment,
   Fleeing,
@@ -17,6 +18,7 @@ import {
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import { type Fixed, fx, ONE } from '../../../core/fixed.js';
+import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
 import type { BattleFront } from '../../conflict/battle-alert.js';
@@ -26,8 +28,14 @@ import { settlerIdentity } from '../../readviews/index.js';
 import { startDrink } from '../../settlers/atomics/start.js';
 import { pullsHaulingCart } from '../../vehicles/hauling-cart.js';
 import { carriesNeeds } from './drain-class.js';
-import { drainReliefCovers, mutNeeds, needLevel, startDrainRelief } from './levels.js';
-import { applyNeedUnits, NEED_DRIVE_THRESHOLD, NEED_RESERVE_UNITS, needBar } from './scale.js';
+import { companyHeld, drainReliefCovers, mutNeeds, needLevel, startDrainRelief } from './levels.js';
+import {
+  applyNeedUnits,
+  COMPANY_DRINK_THRESHOLD,
+  NEED_DRIVE_THRESHOLD,
+  NEED_RESERVE_UNITS,
+  needBar,
+} from './scale.js';
 
 /** A restore percent in need reserve units. */
 const reserveUnits = (pct: number): number => (pct * NEED_RESERVE_UNITS) / 100;
@@ -279,6 +287,27 @@ export function beginDrink(world: World, ctx: SystemContext, e: Entity, draught:
   startDrink(world, ctx, e, settlerIdentity(world, ctx.content, e), draught);
 }
 
+/**
+ * Start a sip of the company draught `e` carries, between two tasks and with its hands free, once its
+ * company bar has fallen to {@link COMPANY_DRINK_THRESHOLD} and no earlier sip still holds it; false when
+ * none is due. A settler whose company bar does not fall, a fighter, never drinks one, and neither does
+ * one the player ordered to answer a need. Our rule.
+ */
+export function stopForCompanyDraught(world: World, ctx: SystemContext, e: Entity): boolean {
+  const needs = world.tryGet(e, SettlerNeeds);
+  if (needs === undefined || companyHeld(needs, ctx.tick + 1)) return false;
+  // A fighter's company bar does not fall.
+  if (needs.drain !== 'all' && needs.drain !== 'company') return false;
+  if (needLevel(needs, 'enjoyment', ctx.tick) < COMPANY_DRINK_THRESHOLD) return false;
+  // A chat under way refills the bar a sip would only hold, and a drink would end it for both.
+  if (world.has(e, Chat)) return false;
+  if (world.has(e, NeedOrder) || world.has(e, Carrying) || pullsHaulingCart(world, e)) return false;
+  const draught = draughtFor(world, ctx, e, 'companyHold');
+  if (draught === null) return false;
+  beginDrink(world, ctx, e, draught);
+  return true;
+}
+
 /** Whether hunger or fatigue stands at or past `level`. */
 function anyAtOrPast(needs: SettlerNeedsView, level: Fixed, tick: number): boolean {
   return needLevel(needs, 'hunger', tick) >= level || needLevel(needs, 'fatigue', tick) >= level;
@@ -294,9 +323,10 @@ export function drinkSip(world: World, ctx: SystemContext, e: Entity, slot: numb
 }
 
 /** One use gives everything its good names: every bar it restores, so a draught taken for hunger also
- *  rests, and the drain relief it starts. A bar it restores answers a player's order for that need. */
+ *  rests, the drain relief it starts, and the hold it puts on the company bar. A bar it restores answers
+ *  a player's order for that need. */
 function sip(world: World, ctx: SystemContext, e: Entity, draught: CarriedDraught): void {
-  const { restorePct, needDrainRelief } = draught.equip;
+  const { restorePct, needDrainRelief, companyHoldSeconds } = draught.equip;
   if (restorePct?.hunger !== undefined || restorePct?.fatigue !== undefined) {
     const s = mutNeeds(world, e, ctx.tick);
     if (restorePct.hunger !== undefined) {
@@ -309,5 +339,8 @@ function sip(world: World, ctx: SystemContext, e: Entity, draught: CarriedDraugh
     }
   }
   if (needDrainRelief !== undefined) startDrainRelief(world, e, ctx.tick, needDrainRelief);
+  if (companyHoldSeconds !== undefined) {
+    mutNeeds(world, e, ctx.tick).companyHeldThrough = ctx.tick + companyHoldSeconds * TICKS_PER_SECOND;
+  }
   spendSip(world, ctx, e, draught.slot);
 }

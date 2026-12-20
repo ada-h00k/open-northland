@@ -52,6 +52,7 @@ export {
   buildingProduces,
   buildingRowKeepsPriority,
   buildingWorkerJobs,
+  inputsOfForeignProducts,
   isCarrierJob,
   isStorageBuildingType,
   isStorehouseType,

@@ -170,6 +170,7 @@ export const itContent = {
     potion_bark_skin: 'Pozione pelle di corteccia',
     javelin: 'Giavellotto',
     poison: 'Veleno',
+    beer: 'Birra',
     greek_fire: 'Fuoco greco',
     prey: 'Preda',
     sheep: 'Pecora',

@@ -1097,6 +1097,7 @@ export const chsGame = {
       rageMelee: '仅限近战者',
       arrowWard: '被箭射伤后：{seconds} 秒内有 {chance}% 几率弹开每支箭',
       thrown: '近战前投向逼近的敌人',
+      companyHold: '{minutes} 分钟内社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
@@ -1619,6 +1620,10 @@ export const chsGame = {
           tip: '每个没有食物的士兵都会先去仓库领取食物，再去领蜂蜜酒。食物和蜂蜜酒会在他的行囊里合成干粮。平民和工人领不到食物。',
         },
         giveMead: { label: '蜂蜜酒', tip: '每个没有蜂蜜酒的成年男人都会去仓库领取。' },
+        giveBeer: {
+          label: '啤酒',
+          tip: '每个没有啤酒的成年男人（士兵除外）都会去仓库领取。喝一口可暂停社交需求下降。',
+        },
         giveHealingPotions: {
           label: '治疗药水',
           tip: '每个没有治疗药水的男人都会去仓库领一瓶。先领治疗药水，没有时才领小型治疗药水。',

@@ -32,7 +32,7 @@ export const SETTLERS: ArticleGroup = {
                 '睡覺',
                 '攻擊慢{{fatigue.spentAttackPct}}%，射準的機率降低{{fatigue.spentAimPct}}個百分點；步子從{{need.drivePct}}%起就已變慢',
               ],
-              ['社交', '{{need.drainMinutes}}分鐘掉100%', '否', '交談', '無懲罰'],
+              ['社交', '{{need.companyDrainMinutes}}分鐘掉100%', '否', '交談', '無懲罰'],
               ['信仰', '否', '僅武器和護甲', '[[article:religion|禱告]]', '不製作武器和護甲'],
             ],
             foot: '開局時每條需求隨機為{{need.startMinPct}}-100%。走路時體力和耐力每分鐘另掉{{need.walkMinutePct}}%，在隨時間的下降之外，不論是誰在走、帶著什麼。沒有[[good:shoes|鞋子]]時，走{{need.barefootSampleSteps}}步在道路上扣{{need.barefootRoadPct}}%體力，在陸地上扣{{need.barefootLandPct}}%，在最難走的地形上最多扣{{need.barefootMaxPct}}%，負重時翻倍。',
@@ -153,6 +153,7 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               ['交談', '{{talk.shortSeconds}}-{{talk.longSeconds}}秒', '社交最多+{{talk.pct}}%。'],
               ['有配偶的居民留在家裡', '-', '社交100%。'],
+              ['喝一口[[good:beer|啤酒]]', '-', '{{draught.beerHold}}內社交不下降。'],
             ],
             num: [1],
           },
@@ -444,6 +445,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:potion_berserker|狂戰士藥劑]]', '關', '近戰士兵'],
               ['[[good:potion_bark_skin|樹皮藥水]]', '關', '士兵'],
               ['護符：旅者、力量、防禦、精準、疾風', '關', '平民、工人、士兵'],
+              ['[[good:beer|啤酒]]', '關', '平民、工人（士兵從不）'],
               ['學校畢業生自動分派到工坊', '關', '[[building:school|學校]]畢業生'],
               ['採集者自動移動旗幟', '關', '插了旗的[[job:collector|採集者]]'],
               ['組建家庭', '關', '無家的婦女、有住所的婦女、搬出去的家庭'],
@@ -549,6 +551,12 @@ export const SETTLERS: ArticleGroup = {
                 '體力或耐力降到{{draught.meadDrinkPct}}%，且上一口的效果已過',
               ],
               [
+                '[[good:beer|啤酒]]',
+                '{{draught.beerUses}}',
+                '{{draught.beerHold}}內社交不下降',
+                '社交降到{{need.companyDrinkPct}}%',
+              ],
+              [
                 '[[good:potion_food_small|小型]] / [[good:potion_food_big|大型營養藥水]]',
                 '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
                 '體力+{{draught.foodPotionPct}}%',
@@ -564,6 +572,9 @@ export const SETTLERS: ArticleGroup = {
             num: [1],
             foot: '營養藥水和耐力藥水已無人釀造：只能在地圖上找到，或通過貿易和貢品獲得。治療藥水：[[article:health|生命與治療]]。',
           },
+        },
+        {
+          p: '[[good:beer|啤酒]]只有法蘭克人能釀，在[[building:work_brewery|釀酒坊]]用1份[[good:wheat|小麥]]和1份[[good:water|水]]釀成。攜帶方式和蜂蜜酒一樣。喝一口不恢復任何需求：時間一過，社交又開始下降，居民再喝下一口。士兵不喝啤酒，也不去取，因為他們的社交不會下降。其他民族只有在庫存中至少有一杯啤酒時，助手裡才會出現啤酒開關。',
         },
         {
           h: '士兵的口糧',

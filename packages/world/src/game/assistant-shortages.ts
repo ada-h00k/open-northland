@@ -225,6 +225,8 @@ interface SwitchPool {
   readonly soldierOnly: boolean;
   /** For a thrown good, the weapon goods whose soldier takes it; null for any other good. */
   readonly throwers: ReadonlySet<number> | null;
+  /** A company draught: the assistant sends no soldier for it. */
+  readonly forCompany: boolean;
 }
 const poolMemo = new WeakMap<ContentSet, ContentPools>();
 
@@ -252,6 +254,7 @@ function poolsOf(content: ContentSet): ContentPools {
         soldierOnly: goods[0]?.equip?.soldierOnly === true || systems.isBattleDraught(goods[0]?.equip),
         // A thrown good goes only to the soldiers whose weapon throws it.
         throwers: goods[0]?.equip?.thrown === undefined ? null : throwerWeapons,
+        forCompany: goods[0]?.equip?.companyHoldSeconds !== undefined,
       });
     }
     const menOf = (group: AssistantGrantGroup): number[] =>
@@ -288,7 +291,7 @@ export function assistantShortagesOf(
       shortages[id] = NO_SHORTAGE;
       continue;
     }
-    const { goods, slot, soldierOnly, throwers } = resolved;
+    const { goods, slot, soldierOnly, throwers, forCompany } = resolved;
     const off = offWeapons(id);
     const counted = (key: number, jobs: readonly number[]): boolean => {
       const weapon = weaponOfKey(key);
@@ -315,7 +318,7 @@ export function assistantShortagesOf(
         : {
             civilians: soldierOnly || throwers !== null ? 0 : lackingAmong(pools.men.civilians),
             workers: soldierOnly || throwers !== null ? 0 : lackingAmong(pools.men.workers),
-            soldiers: lackingAmong(pools.men.soldiers),
+            soldiers: forCompany ? 0 : lackingAmong(pools.men.soldiers),
           };
     const lacking = components.ASSISTANT_GRANT_GROUPS.reduce((sum, group) => sum + byGroup[group], 0);
     shortages[id] = { lacking, byGroup };

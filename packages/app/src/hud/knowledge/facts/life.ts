@@ -138,6 +138,12 @@ export const NEED_FACTS: Readonly<Record<string, Fact>> = {
   'work.advancedPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'sword_short', JOB_SMITH)),
   'work.masterPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'armor_plate', JOB_SMITH)),
   'work.combatPct': oneDecimal((base) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD)),
+  'need.companyDrainMinutes': whole(
+    minutes(
+      (ONE * systems.COMPANY_DRAIN_DENOMINATOR) / (systems.DRAIN_RISE * systems.COMPANY_DRAIN_NUMERATOR),
+    ),
+  ),
+  'need.companyDrinkPct': whole(needPct(systems.COMPANY_DRINK_UNITS)),
   'need.barefootSampleSteps': whole(BAREFOOT_SAMPLE_STEPS),
   'need.barefootRoadPct': whole(needPct(ROAD_RESISTANCE * BAREFOOT_SAMPLE_STEPS)),
   'need.barefootLandPct': whole(needPct(DEFAULT_NODE_ROUGHNESS * BAREFOOT_SAMPLE_STEPS)),
@@ -235,6 +241,8 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'poison.mushroom': whole((base) => recipeAmountOf(base, 'poison', 'mushroom')),
   'poison.herb': whole((base) => recipeAmountOf(base, 'poison', 'herb')),
   'poison.crockery': whole((base) => recipeAmountOf(base, 'poison', 'crockery')),
+  'draught.beerUses': whole((base) => equipOf(base, 'beer')?.uses),
+  'draught.beerHold': duration((base) => equipOf(base, 'beer')?.companyHoldSeconds),
   'amulet.needPct': whole((base) => equipOf(base, 'amulet_food')?.restorePct?.hunger),
   'amulet.strengthFactor': oneDecimal(STRENGTH_PCT / PERCENT),
   'amulet.critChancePct': whole(CRITICAL_CHANCE_PCT),

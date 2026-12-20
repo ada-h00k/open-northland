@@ -32,7 +32,13 @@ export const SETTLERS: ArticleGroup = {
                 'sleep',
                 'attacks {{fatigue.spentAttackPct}}% slower and the chance of an accurate shot drops by {{fatigue.spentAimPct}} percentage points; the step already slows from {{need.drivePct}}%',
               ],
-              ['Social Motivation', '100% in {{need.drainMinutes}} min', 'no', 'talking', 'no penalty'],
+              [
+                'Social Motivation',
+                '100% in {{need.companyDrainMinutes}} min',
+                'no',
+                'talking',
+                'no penalty',
+              ],
               [
                 'Religion',
                 'no',
@@ -171,6 +177,11 @@ export const SETTLERS: ArticleGroup = {
                 'Up to +{{talk.pct}}% Social Motivation.',
               ],
               ['Staying at home, when the settler has a spouse', '-', 'Social Motivation 100%.'],
+              [
+                'A sip of [[good:beer|Beer]]',
+                '-',
+                "Social Motivation doesn't fall for {{draught.beerHold}}.",
+              ],
             ],
             num: [1],
           },
@@ -478,6 +489,7 @@ export const SETTLERS: ArticleGroup = {
               ['Healing potions', 'off', 'Civilians, Workers, Soldiers'],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
               ['[[good:potion_bark_skin|Bark Skin Potion]]', 'off', 'Soldiers'],
+              ['[[good:beer|Beer]]', 'off', 'Civilians, Workers (never Soldiers)'],
               [
                 "Amulet: Wanderer's, Strength, Defence, Precision, Wind",
                 'off',
@@ -598,6 +610,12 @@ export const SETTLERS: ArticleGroup = {
                 'Energy or Stamina drops to {{draught.meadDrinkPct}}% and no earlier sip still works',
               ],
               [
+                '[[good:beer|Beer]]',
+                '{{draught.beerUses}}',
+                "Social Motivation doesn't fall for {{draught.beerHold}}",
+                'Social Motivation drops to {{need.companyDrinkPct}}%',
+              ],
+              [
                 '[[good:potion_food_small|Small]] / [[good:potion_food_big|Large Nourishing Potion]]',
                 '{{draught.foodPotionUses}} / {{draught.foodPotionBigUses}}',
                 '+{{draught.foodPotionPct}}% Energy',
@@ -613,6 +631,9 @@ export const SETTLERS: ArticleGroup = {
             num: [1],
             foot: 'Nobody brews Nourishing or Stamina Potions any more: they are found on maps or come by trade or as tribute. Healing Potions: [[article:health|Health and Healing]].',
           },
+        },
+        {
+          p: 'Only the Franks brew [[good:beer|Beer]], in the [[building:work_brewery|Brewery]], from 1 [[good:wheat|Wheat]] and 1 [[good:water|Water]]. It is carried like Mead. A sip restores nothing: once the time is up, Social Motivation falls again and he takes the next sip. Soldiers neither drink nor fetch Beer, as their Social Motivation never falls. Other nations see the Beer switch in the assistant only once they hold at least one mug in stock.',
         },
         {
           h: "A soldier's food",

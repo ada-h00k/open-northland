@@ -25,7 +25,7 @@ import { doorstepOf, standsAtPost } from '../../conflict/tower-post.js';
 import { jobCanHarvest } from '../../economy/work-flag.js';
 import { planWomanHoard } from '../../family/hoard.js';
 import { planChildWander } from '../../family/wander.js';
-import { drinkPressingDraughts, stopToDrink } from '../../lifecycle/needs/index.js';
+import { drinkPressingDraughts, stopForCompanyDraught, stopToDrink } from '../../lifecycle/needs/index.js';
 import {
   breaksForMeal,
   endMealBreak,
@@ -379,7 +379,9 @@ function planBreak(
   // downs tools to socialize" beat. Nobody walks off to chat while a battle is on
   // nearby: the fighting trades never reach this rung at all (`social/gossip/plan.ts` bars them), so the
   // alert passed down holds the civilian trade a player or a script put into a fighting stance. Its work
-  // is left alone - the alert governs rest and company, not a settler's trade.
+  // is left alone - the alert governs rest and company, not a settler's trade. A carried company draught
+  // comes first: its sip keeps the bar from the level a chat would be sought at.
+  if (stopForCompanyDraught(world, ctx, e)) return true;
   if (
     !doesNotWork(world, e) &&
     planGossipSeek(world, ctx, e, settler, hx, hy, pass.gossipCandidates, false, alert)

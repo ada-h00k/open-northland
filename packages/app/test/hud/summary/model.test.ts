@@ -143,6 +143,7 @@ describe('summaryStocks', () => {
       ['food_extra', 4],
       ['honey', 12],
       ['mead', 0],
+      ['beer', 0],
     ]);
     expect(out[4]?.total).toBe(0);
   });

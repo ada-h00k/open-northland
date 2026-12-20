@@ -73,6 +73,9 @@ export const SettlerNeeds = defineComponent<{
   reliefPct?: number | undefined;
   /** The last tick the relief covers; one left behind by an earlier tick is spent and reads as absent. */
   reliefUntil?: number | undefined;
+  /** The tick through whose drain pass {@link enjoyment} does not rise, set by a sip of a company
+   *  draught; a tick already passed holds nothing. */
+  companyHeldThrough?: number | undefined;
 }>('SettlerNeeds', 'settlers');
 
 export type SettlerNeedsState = NonNullable<(typeof SettlerNeeds)['__value']>;

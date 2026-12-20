@@ -64,6 +64,47 @@ export function recipeConsumes(inputs: readonly GoodQuantity[] | undefined, good
 }
 
 /**
+ * The inputs of `building`'s type that feed only products `nation`'s own goods table leaves out, so a
+ * workshop of that nation would shelve them for good. Kept per recipe table and nation, so the store sinks
+ * ask it on every stock write without walking the recipes again.
+ */
+export function inputsOfForeignProducts(
+  world: World,
+  ctx: ContentContext,
+  building: Entity,
+  nation: number,
+): ReadonlySet<number> {
+  const b = world.tryGet(building, Building);
+  const recipes =
+    b === undefined
+      ? undefined
+      : recipeTablesOf(world, ctx.content).recipeByProductByBuilding.get(b.buildingType);
+  const allowed = contentIndex(ctx.content).tribes.get(nation)?.permissions?.good;
+  if (recipes === undefined || allowed === undefined) return NO_GOODS;
+  let byNation = foreignInputs.get(recipes);
+  if (byNation === undefined) {
+    byNation = new Map();
+    foreignInputs.set(recipes, byNation);
+  }
+  let inputs = byNation.get(nation);
+  if (inputs === undefined) {
+    const own = new Set<number>();
+    const foreign = new Set<number>();
+    for (const recipe of recipes.values()) {
+      const made = recipe.outputs.every((output) => allowed.includes(output.goodType));
+      for (const input of recipe.inputs) (made ? own : foreign).add(input.goodType);
+    }
+    for (const goodType of own) foreign.delete(goodType);
+    inputs = foreign.size === 0 ? NO_GOODS : foreign;
+    byNation.set(nation, inputs);
+  }
+  return inputs;
+}
+
+const NO_GOODS: ReadonlySet<number> = new Set();
+const foreignInputs = new WeakMap<object, Map<number, ReadonlySet<number>>>();
+
+/**
  * A building's per-product recipe table keyed by product good type, at the match's production cost.
  * Iteration follows the type's `recipes` content order, so map order is deterministic.
  */

@@ -77,6 +77,11 @@ function differsBlock(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBl
   return { node: section(formatMessage(text.tribe.differs, { tribe: reference.name }), ...parts) };
 }
 
+function ownGoodsBlock(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlock | null {
+  const goods = tribeOwnGoods(context.base, tribe.typeId).map((good) => goodLink(context, good));
+  return goods.length === 0 ? null : { node: section(copy().tribe.ownGoods, links(goods)) };
+}
+
 function weaponFold(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlock | null {
   const text = copy();
   const targets = combatTargets(context.base);
@@ -117,15 +122,10 @@ function heroesBlock(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlo
   return heroes.length === 0 ? null : { node: section(text.heroes, links(heroes)), side: true };
 }
 
-function ownGoodsBlock(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlock | null {
-  const goods = tribeOwnGoods(context.base, tribe.typeId).map((good) => goodLink(context, good));
-  return goods.length === 0 ? null : { node: section(copy().tribe.ownGoods, links(goods)) };
-}
-
 export function renderTribe(context: KnowledgeContext, tribe: KnowledgeTribe): HTMLElement {
   return entryPage({ picture: null, title: tribe.name, kicker: copy().kicker.tribe }, [
-    differsBlock(context, tribe),
     ownGoodsBlock(context, tribe),
+    differsBlock(context, tribe),
     heroesBlock(context, tribe),
     weaponFold(context, tribe),
     articleLinks(context, null, ['heroes']),

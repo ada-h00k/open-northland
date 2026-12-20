@@ -76,6 +76,8 @@ export interface AssistantSwitchesSeam {
   set(id: AssistantGrantId, enabled: boolean): boolean;
   readAudiences(): Readonly<Record<GiveSwitchId, RowAudience>>;
   setAudience(id: GiveSwitchId, groups: RowAudience): boolean;
+  /** False for a switch whose goods no soldier takes whatever its audience: a company draught. */
+  servesSoldiers(id: GiveSwitchId): boolean;
 }
 
 /** One gear line of each weapon class for the watched seat (its weapons or its armor), and the
@@ -167,6 +169,7 @@ const GEAR_ORDER: readonly GiveSwitchId[] = ['giveBoots', 'giveIronTools', 'give
 const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveFood',
   'giveMead',
+  'giveBeer',
   'giveHealingPotions',
   'giveBerserkerBrew',
   'giveBarkSkin',
@@ -591,7 +594,10 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     row.append(art, label(text.label, text.tip, element('span', 'on-asst-marks')), set);
     updates.push(() => {
       const choice = audienceNow(id);
-      for (const { group, control } of switches) control.update(groupReceives(choice, group), writable);
+      for (const { group, control } of switches) {
+        const offered = group !== 'soldiers' || deps.switches.servesSoldiers(id);
+        control.update(offered && groupReceives(choice, group), writable && offered);
+      }
       row.classList.toggle('on-asst-row--off', choice.length === 0);
     });
     return { row, on: () => switchNow(id) };

@@ -10,6 +10,7 @@ export type GiveSwitchId =
   | 'giveIronTools'
   | 'giveFood'
   | 'giveMead'
+  | 'giveBeer'
   | 'giveHealingPotions'
   | 'giveBerserkerBrew'
   | 'giveBarkSkin'
@@ -28,6 +29,7 @@ export const GRANT_IDS: readonly AssistantGrantId[] = [
   'giveIronTools',
   'giveFood',
   'giveMead',
+  'giveBeer',
   'giveHealingPotions',
   'giveBerserkerBrew',
   'giveBarkSkin',
@@ -54,6 +56,7 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
   giveIronTools: ['tool_iron'],
   giveFood: ['food_simple'],
   giveMead: ['mead'],
+  giveBeer: ['beer'],
   giveHealingPotions: ['potion_heal_big', 'potion_heal_small'],
   giveBerserkerBrew: ['potion_berserker'],
   giveBarkSkin: ['potion_bark_skin'],
@@ -81,6 +84,7 @@ export const DRAUGHT_LINE_SWITCH_IDS: readonly GiveSwitchId[] = [
  *  which only a soldier carries, or a battle draught, which only a soldier takes. */
 export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveMead',
+  'giveBeer',
   'giveHealingPotions',
   'giveStrengthAmulet',
   'giveDefenseAmulet',

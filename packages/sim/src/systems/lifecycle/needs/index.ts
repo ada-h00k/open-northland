@@ -10,10 +10,12 @@ export {
   drinkPressingDraughtsUnseen,
   drinkSip,
   reliefDrinkPct,
+  stopForCompanyDraught,
   stoppingDrinkMayBeDue,
   stopToDrink,
 } from './draughts.js';
 export {
+  companyHeld,
   drainReliefCovers,
   drainReliefPctAt,
   drainReliefTicksLeft,
@@ -25,6 +27,10 @@ export {
 } from './levels.js';
 export {
   applyNeedUnits,
+  COMPANY_DRAIN_DENOMINATOR,
+  COMPANY_DRAIN_NUMERATOR,
+  COMPANY_DRINK_THRESHOLD,
+  COMPANY_DRINK_UNITS,
   clampNeed,
   HUNDRED_TICKS,
   NEED_CRITICAL_THRESHOLD,

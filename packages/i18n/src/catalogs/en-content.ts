@@ -171,6 +171,7 @@ export const enContent = {
     potion_bark_skin: 'Bark Skin Potion',
     javelin: 'Javelin',
     poison: 'Poison',
+    beer: 'Beer',
     greek_fire: 'Greek Fire',
     prey: 'Prey',
     sheep: 'Sheep',

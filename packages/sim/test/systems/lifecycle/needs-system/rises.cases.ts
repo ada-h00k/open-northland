@@ -5,6 +5,9 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../../src/index.js';
 import {
   CHILD_AGE_TICKS,
+  COMPANY_DRAIN_DENOMINATOR,
+  COMPANY_DRAIN_NUMERATOR,
+  NEED_CRITICAL_THRESHOLD,
   NEED_DRAIN_UNITS_PER_TICK,
   needBar,
   needsSystem,
@@ -29,16 +32,18 @@ const MONSTER_TRIBE = 16;
 const UNRECORDED_TRIBE = 99;
 
 describe('needsSystem - hunger rises over time', () => {
-  it('raises a civilian hunger, fatigue and enjoyment by exactly one drain unit each tick', () => {
+  it('raises a civilian hunger and fatigue by exactly one drain unit each tick, and company by three halves', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const e = settlerWithHunger(sim, fx.fromInt(0)); // a woodcutter with every bar at 0
 
     needsSystem(sim.world, nextTickCtxOf(sim));
-    expect(needsOf(sim, e)).toMatchObject({ hunger: DRAIN, fatigue: DRAIN, enjoyment: DRAIN });
+    expect(needsOf(sim, e)).toMatchObject({ hunger: DRAIN, fatigue: DRAIN });
 
     needsSystem(sim.world, nextTickCtxOf(sim));
     const twice = fx.add(DRAIN, DRAIN);
-    expect(needsOf(sim, e)).toMatchObject({ hunger: twice, fatigue: twice, enjoyment: twice });
+    // Two passes make a whole number of the company bar's three halves.
+    const company = fx.add(twice, DRAIN);
+    expect(needsOf(sim, e)).toMatchObject({ hunger: twice, fatigue: twice, enjoyment: company });
   });
 });
 
@@ -71,7 +76,7 @@ describe("needsSystem: the wanderer's amulet", () => {
     expect(needsOf(sim, worker)).toMatchObject({
       hunger: DRAIN,
       fatigue: DRAIN,
-      enjoyment: fx.mul(DRAIN, fx.fromInt(4)),
+      enjoyment: fx.mul(DRAIN, fx.fromInt((4 * COMPANY_DRAIN_NUMERATOR) / COMPANY_DRAIN_DENOMINATOR)),
     });
     expect(needsOf(sim, soldier)).toMatchObject({ hunger: DRAIN, fatigue: DRAIN, enjoyment: fx.fromInt(0) });
 

@@ -10,11 +10,13 @@ import { applyEquipWear, wearStepOf } from './wear.js';
 // Carried draughts (mead, potions, carried food, provisions, the food and stamina amulets): one use
 // applies what its good names, a restore or a drain relief, and spends one rated use, or nothing for an
 // amulet. A draught acts on the spot, with no clip and no walk (original behavior), except one whose good
-// `stopsToDrink`: its bearer stops and plays the eat clip (`lifecycle/needs/draughts.ts`).
+// `stopsToDrink`: its bearer stops and plays the eat clip (`lifecycle/needs/draughts.ts`). A company
+// draught (beer) restores nothing: its sip holds the company bar where it stands for a while.
 
 /** What a draught is taken for: a bar it restores on the spot, keyed like the content's `restorePct`; the
- *  drain relief its bearer stops for (`needDrainRelief`); or a bar it restores on a stop. */
-type DraughtEffect = keyof EquipRestorePct | 'drainRelief' | StopRestore;
+ *  drain relief its bearer stops for (`needDrainRelief`); a bar it restores on a stop; or the hold it
+ *  puts on the company bar (`companyHoldSeconds`). */
+type DraughtEffect = keyof EquipRestorePct | 'drainRelief' | 'companyHold' | StopRestore;
 type StopRestore = 'stopHunger' | 'stopFatigue';
 const STOP_RESTORE_BAR: Readonly<Record<StopRestore, 'hunger' | 'fatigue'>> = {
   stopHunger: 'hunger',
@@ -88,6 +90,7 @@ export function draughtFor(
 
 function gives(equip: EquipClass, effect: DraughtEffect): boolean {
   if (effect === 'drainRelief') return equip.needDrainRelief !== undefined;
+  if (effect === 'companyHold') return equip.companyHoldSeconds !== undefined;
   if (effect === 'stopHunger' || effect === 'stopFatigue') {
     return equip.stopsToDrink === true && equip.restorePct?.[STOP_RESTORE_BAR[effect]] !== undefined;
   }

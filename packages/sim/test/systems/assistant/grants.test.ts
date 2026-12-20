@@ -50,6 +50,8 @@ const PROVISIONS = 30;
 /** The fixture's small healing potion, and a big one of the same effect this suite appends. */
 const HEAL_SMALL = 16;
 const HEAL_BIG = 60;
+/** A company draught this suite appends. */
+const BEER = 172;
 /** A rage draught and a ranged soldier weapon this suite appends. */
 const BREW = 61;
 const TEST_BOW = 91;
@@ -228,6 +230,23 @@ function twoBottleContent(): ContentSet {
         id: 'potion_heal_big',
         weight: 0,
         equip: { category: 'misc', wears: true, uses: 5, restorePct: { healthMax: 40 } },
+      },
+    ],
+  });
+}
+
+/** The shared fixture plus a company draught. */
+function beerContent(): ContentSet {
+  const base = testContent();
+  return parseContentSet({
+    ...base,
+    goods: [
+      ...base.goods,
+      {
+        typeId: BEER,
+        id: 'beer',
+        weight: 0,
+        equip: { category: 'misc', wears: true, uses: 3, stopsToDrink: true, companyHoldSeconds: 600 },
       },
     ],
   });
@@ -811,6 +830,23 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(carried(civilian)).toEqual([MEAD]);
     expect(carried(woodcutter)).toEqual([STRENGTH_AMULET, DEFENSE_AMULET]);
     expect(carried(fighter)).toEqual([DEFENSE_AMULET]);
+  });
+
+  it('sends no soldier for a company draught', () => {
+    const sim = new Simulation({ seed: 1, content: beerContent(), map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    const civilian = ownedSettler(sim, 2, 2);
+    const soldier = ownedSettler(sim, 2, 4);
+    enlist(sim, soldier);
+    pileAt(sim, 12, 2, BEER, 2);
+    grant(sim, BEER);
+
+    sim.run(3 * ERRAND_TICKS);
+
+    const mugs = (e: Entity): number =>
+      (sim.world.tryGet(e, Equipment)?.misc ?? []).filter((s) => s?.goodType === BEER).length;
+    expect(mugs(civilian)).toBe(1);
+    expect(mugs(soldier)).toBe(0);
   });
 
   it('hands nothing to a woman, a child or a hero', () => {

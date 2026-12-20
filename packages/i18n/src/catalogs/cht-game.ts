@@ -1098,6 +1098,7 @@ export const chtGame = {
       rageMelee: '僅限近戰者',
       arrowWard: '被箭射傷後：{seconds} 秒內有 {chance}% 機率彈開每支箭',
       thrown: '近戰前投向逼近的敵人',
+      companyHold: '{minutes} 分鐘內社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
       poison: '下毒：{seconds} 秒內再造成該次攻擊 {pct}% 的傷害',
@@ -1620,6 +1621,10 @@ export const chtGame = {
           tip: '每位沒有食物的士兵都會先去倉庫領取食物，再去領蜂蜜酒。食物與蜂蜜酒會在他的行囊裡合成乾糧。平民和工人領不到食物。',
         },
         giveMead: { label: '蜂蜜酒', tip: '每位沒有蜂蜜酒的成年男性都會去倉庫領一些。' },
+        giveBeer: {
+          label: '啤酒',
+          tip: '每位沒有啤酒的成年男性（士兵除外）都會去倉庫領一些。喝一口可暫停社交需求下降。',
+        },
         giveHealingPotions: {
           label: '治療藥水',
           tip: '每位沒有治療藥水的男性都會去倉庫領一瓶。先拿治療藥水，沒有時才拿小型治療藥水。',

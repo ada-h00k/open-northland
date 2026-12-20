@@ -10,6 +10,8 @@ import {
 import { type Fixed, fx, ONE, ULP, ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import {
+  COMPANY_DRAIN_DENOMINATOR,
+  COMPANY_DRAIN_NUMERATOR,
   HUNDRED_TICKS,
   NEED_CRITICAL_THRESHOLD,
   NEED_DRAIN_UNITS_PER_TICK,
@@ -72,10 +74,24 @@ function drainPctOf(needs: SettlerNeedsView): number {
   return needs.drainPct ?? STANDARD_RULE_PCT;
 }
 
-/** The deficit the drain adds from tick zero through the pass of `tick` at `pct` percent of the
+/** What the company bar's rate is counted per, beside {@link ownPctOf}: whole numbers both, so the bar's
+ *  ratio to the body bars' drain costs no fraction. */
+const COMPANY_DRAIN_PER = STANDARD_RULE_PCT * COMPANY_DRAIN_DENOMINATOR;
+
+/** What `need`'s rate is counted per: a hundred for a percent, more for the company bar. */
+function perOf(need: NeedKind): number {
+  return need === 'enjoyment' ? COMPANY_DRAIN_PER : STANDARD_RULE_PCT;
+}
+
+/** The parts in {@link perOf} of the standard drain `needs`' bar of `need` rises at with nothing easing it. */
+function ownPctOf(needs: SettlerNeedsView, need: NeedKind): number {
+  return need === 'enjoyment' ? drainPctOf(needs) * COMPANY_DRAIN_NUMERATOR : drainPctOf(needs);
+}
+
+/** The deficit the drain adds from tick zero through the pass of `tick` at `pct` parts in `per` of the
  *  standard rate. */
-function riseThrough(tick: number, pct: number): Fixed {
-  return fx.div(fx.mulInt(DRAIN_RISE, tick * pct), fx.fromInt(STANDARD_RULE_PCT));
+function riseThrough(tick: number, pct: number, per: number): Fixed {
+  return fx.div(fx.mulInt(DRAIN_RISE, tick * pct), fx.fromInt(per));
 }
 
 /** The percent of the standard drain hunger and fatigue rise at under `needs`' relief, truncated. */
@@ -88,10 +104,22 @@ function easedPct(pct: number, reliefPct: number): number {
   return Math.trunc((pct * (STANDARD_RULE_PCT - reliefPct)) / STANDARD_RULE_PCT);
 }
 
-/** The last tick whose drain pass `needs`' relief slows for `need`, or undefined: hunger and fatigue
- *  alone are relieved. */
-function reliefUntilFor(needs: SettlerNeedsView, need: NeedKind): number | undefined {
+/** The last tick whose drain pass is eased for `needs`' bar of `need`, or undefined: a relief slows hunger
+ *  and fatigue, a company draught holds the company bar. */
+function easedUntilFor(needs: SettlerNeedsView, need: NeedKind): number | undefined {
+  if (need === 'enjoyment') return needs.companyHeldThrough;
   return need === 'hunger' || need === 'fatigue' ? needs.reliefUntil : undefined;
+}
+
+/** The rate `needs`' bar of `need` rises at through {@link easedUntilFor}, in parts of {@link perOf}: the
+ *  relieved rate for hunger and fatigue, nothing for a held company bar. */
+function easedPctFor(needs: SettlerNeedsView, need: NeedKind): number {
+  return need === 'enjoyment' ? 0 : relievedPctOf(needs, needs.reliefPct ?? 0);
+}
+
+/** Whether a company draught holds `needs`' company bar still at the drain pass of `tick`. */
+export function companyHeld(needs: SettlerNeedsView, tick: number): boolean {
+  return needs.companyHeldThrough !== undefined && tick <= needs.companyHeldThrough;
 }
 
 /** Whether a drain relief covers `tick` for `needs`: its drain pass and its clip events are eased. */
@@ -125,18 +153,21 @@ export function drainReliefTicksLeft(needs: SettlerNeedsView, tick: number): num
 
 /**
  * The deficit the drain passes after tick `from` through tick `to` add to `needs`' bar of `need`: the
- * passes a relief covers at its eased rate, the rest at the bar's own. Each rate's rise is measured from
- * tick zero, so the sum splits at any tick like a single rate's.
+ * passes a relief or a company draught covers at the eased rate, the rest at the bar's own. Each rate's
+ * rise is measured from tick zero, so the sum splits at any tick like a single rate's.
  */
 function riseBetween(needs: SettlerNeedsView, need: NeedKind, from: number, to: number): Fixed {
-  const pct = drainPctOf(needs);
-  const until = reliefUntilFor(needs, need);
-  if (until === undefined || until <= from) return fx.sub(riseThrough(to, pct), riseThrough(from, pct));
-  const relieved = relievedPctOf(needs, needs.reliefPct ?? 0);
+  const pct = ownPctOf(needs, need);
+  const per = perOf(need);
+  const until = easedUntilFor(needs, need);
+  if (until === undefined || until <= from) {
+    return fx.sub(riseThrough(to, pct, per), riseThrough(from, pct, per));
+  }
+  const eased = easedPctFor(needs, need);
   const split = Math.min(to, until);
   return fx.add(
-    fx.sub(riseThrough(split, relieved), riseThrough(from, relieved)),
-    fx.sub(riseThrough(to, pct), riseThrough(split, pct)),
+    fx.sub(riseThrough(split, eased, per), riseThrough(from, eased, per)),
+    fx.sub(riseThrough(to, pct, per), riseThrough(split, pct, per)),
   );
 }
 
@@ -239,26 +270,27 @@ function bandTick(needs: SettlerNeedsView, need: NeedKind, before: number): numb
     if (threshold > from && threshold < target) target = threshold;
   }
   if (target === Number.POSITIVE_INFINITY) return target;
-  const pct = drainPctOf(needs);
-  const until = reliefUntilFor(needs, need);
-  if (until === undefined || until <= before) return crossingTick(from, before, target, pct);
-  const relieved = relievedPctOf(needs, needs.reliefPct ?? 0);
-  const tick = crossingTick(from, before, target, relieved);
+  const pct = ownPctOf(needs, need);
+  const per = perOf(need);
+  const until = easedUntilFor(needs, need);
+  if (until === undefined || until <= before) return crossingTick(from, before, target, pct, per);
+  const eased = easedPctFor(needs, need);
+  const tick = crossingTick(from, before, target, eased, per);
   if (tick <= until) return tick;
-  const atUntil = fx.add(from, fx.sub(riseThrough(until, relieved), riseThrough(before, relieved)));
-  return crossingTick(atUntil, until, target, pct);
+  const atUntil = fx.add(from, fx.sub(riseThrough(until, eased, per), riseThrough(before, eased, per)));
+  return crossingTick(atUntil, until, target, pct, per);
 }
 
 /** The first tick after `at` whose pass raises a bar standing at `level` once the pass of `at` has run
- *  onto `target`, at `pct` percent of the standard rate; infinite at a rate of nothing. */
-function crossingTick(level: Fixed, at: number, target: number, pct: number): number {
+ *  onto `target`, at `pct` parts in `per` of the standard rate; infinite at a rate of nothing. */
+function crossingTick(level: Fixed, at: number, target: number, pct: number, per: number): number {
   if (pct <= 0) return Number.POSITIVE_INFINITY;
   // The rise through the crossing tick, counted from tick zero; the guess is corrected against the
   // forward rise itself, so the crossing tick and {@link drainReachesBand} never disagree.
-  const wanted = riseThrough(at, pct) + (target - level);
-  let tick = Math.max(at + 1, Math.ceil((wanted * STANDARD_RULE_PCT) / (DRAIN_RISE * pct)));
-  while (riseThrough(tick, pct) < wanted) tick++;
-  while (tick - 1 > at && riseThrough(tick - 1, pct) >= wanted) tick--;
+  const wanted = riseThrough(at, pct, per) + (target - level);
+  let tick = Math.max(at + 1, Math.ceil((wanted * per) / (DRAIN_RISE * pct)));
+  while (riseThrough(tick, pct, per) < wanted) tick++;
+  while (tick - 1 > at && riseThrough(tick - 1, pct, per) >= wanted) tick--;
   return tick;
 }
 

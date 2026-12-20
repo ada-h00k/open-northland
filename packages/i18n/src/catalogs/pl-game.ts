@@ -1118,6 +1118,7 @@ export const plGame = {
       rageMelee: 'tylko walczący wręcz',
       arrowWard: 'Po ranie od strzały: {seconds} s z {chance}% szansy na odbicie każdej strzały',
       thrown: 'Rzucany we wroga przed starciem',
+      companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
       uses: 'Łyków: {count}',
       throws: 'Rzutów: {count}',
       poison: 'Zatruwa: {pct}% obrażeń ciosu jeszcze raz w ciągu {seconds} s',
@@ -1648,6 +1649,10 @@ export const plGame = {
         giveMead: {
           label: 'Miód pitny',
           tip: 'Każdy dorosły mężczyzna bez miodu pitnego pójdzie po niego do magazynu.',
+        },
+        giveBeer: {
+          label: 'Piwo',
+          tip: 'Każdy dorosły mężczyzna bez piwa, poza żołnierzami, pójdzie po nie do magazynu. Łyk wstrzymuje spadek towarzystwa.',
         },
         giveHealingPotions: {
           label: 'Mikstury Lecznicze',
