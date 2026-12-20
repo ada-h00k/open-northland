@@ -7,7 +7,7 @@ import {
   ATOMIC_EVENT_TYPE_GET_TRAINING,
   atomicClip,
 } from '../readviews/animations.js';
-import { isSoldierJob, weaponClassOf } from '../readviews/index.js';
+import { isSoldierJob, soldierDrillLimitOf, weaponClassOf } from '../readviews/index.js';
 import { BARRACKS_TERM_TICKS } from '../settlers/drives/barracks-term.js';
 import { personalFightPoints } from './bonus.js';
 import { FIGHT_EXPERIENCE_TYPE, fightExperienceTypeFor } from './experience.js';
@@ -17,7 +17,7 @@ import { FIGHT_EXPERIENCE_TYPE, fightExperienceTypeFor } from './experience.js';
  * unconfirmed against the running original: the soldier's `..._soldier_train` clip takes one coin and grants
  * 25 training points per playthrough. Our rule: the clip's coins pay one {@link COIN_DRILL_TERM_TICKS} term,
  * taken when the term starts; he repeats the clip inside until the term is served, and its points land
- * when it ends. A soldier drills only below {@link COIN_DRILL_LIMIT}.
+ * when it ends. A soldier drills only below {@link coinDrillLimitOf}.
  */
 
 /** What the clip's coins buy: one barracks term, the recruit's enlistment length on purpose. */
@@ -34,6 +34,12 @@ export const COIN_DRILL_LIMIT = 50;
 /** The good the clip's `CHANGE_GOLD` event spends from the barracks' stock. Our rule: the event names no
  *  good, and the barracks shelves coins for it. */
 const DRILL_COIN_GOOD_SLUG = 'coin';
+
+/** The personal fight points from which a soldier of `tribe` may no longer drill: his nation's
+ *  `soldierDrillLimit`, else {@link COIN_DRILL_LIMIT}. */
+export function coinDrillLimitOf(content: ContentSet, tribe: number): number {
+  return soldierDrillLimitOf(content, tribe) ?? COIN_DRILL_LIMIT;
+}
 
 /** The content good id of the drill coin, or undefined when content has none. */
 export function drillCoinGood(content: ContentSet): number | undefined {
@@ -88,7 +94,7 @@ export function coinDrillCoinsOf(clip: AtomicAnimation): number {
 
 /**
  * Whether a soldier may start another coin-drill term, from his plain state alone: a soldier, armed or
- * bare, below {@link COIN_DRILL_LIMIT} on his personal counter, with a clip that spends a coin. The
+ * bare, below {@link coinDrillLimitOf} on his personal counter, with a clip that spends a coin. The
  * world gate (`orders/coin-drill.ts`) adds the barracks and the walk; a HUD reads the same fields off a
  * snapshot.
  */
@@ -99,7 +105,7 @@ export function mayCoinDrill(
   experience: ReadonlyMap<number, number>,
 ): boolean {
   if (!drillsAsSoldier(content, settler, heldGood)) return false;
-  if (personalFightPoints(experience) >= COIN_DRILL_LIMIT) return false;
+  if (personalFightPoints(experience) >= coinDrillLimitOf(content, settler.tribe)) return false;
   const clip = coinDrillClip(content, settler);
   return clip !== undefined && coinDrillCoinsOf(clip) > 0;
 }
