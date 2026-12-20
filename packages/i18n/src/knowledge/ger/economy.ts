@@ -118,7 +118,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Das Material bringen Bauarbeiter und der Baustelle zugewiesene Arbeiter hin, je 1 Stück.',
+          p: 'Das Material bringen Bauarbeiter und der Baustelle zugewiesene Arbeiter hin, je {{haul.carry}} Stück. Ein Ägypter nimmt bis zu {{build.egyptCarry}} Stück einer Ware auf einmal, wenn die Baustelle so viel braucht, auch ein Handwerker, der ein Fahrzeug baut.',
         },
         {
           h: 'Was ein Bauarbeiter zuerst tut',
@@ -570,6 +570,12 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           p: 'Ein Haufen am Boden gehört niemandem, jeder darf ihn nehmen. Deine Leute lassen einen Haufen liegen, den ein Bogenschütze auf einem feindlichen Turm beschießen kann, {{shortBow.towerMax}} Hexfelder von der nächsten Turmwand mit einem Kurzbogen und {{longBow.towerMax}} mit einem Langbogen, damit niemand dafür in seinen Beschuss läuft. Ein feindlicher Turm ohne Bogenschützen hält niemanden fern. Dein eigener Befehl, ein Ausrüstungsstück anzulegen, schickt trotzdem einen Mann dorthin, ebenso eine Arbeitsfahne, die du einem Träger setzt. Wo ein Träger Haufen aufsammelt: [[article:work-flag|Arbeitsfahne]].',
+        },
+        {
+          h: 'Ägyptischer Träger',
+        },
+        {
+          p: 'Ein ägyptischer [[job:carrier|Träger]] trägt {{haul.egyptCarry}} Stück einer Ware auf einmal, nie zwei verschiedene. Er nimmt sie von einem Haufen oder holt das zweite von einem Haufen höchstens {{haul.pairReach}} Hexfelder entfernt, und nur, wenn das Ziel dafür Platz hat. Ebenso viele lädt er auf einmal auf einen Karren und davon ab, und ebenso viele trägt er als Helfer auf einem Karren oder Schiff. Mit vollen Händen geht er so schnell wie mit einem Stück. Ägyptische Handwerker tragen bei ihrer eigenen Arbeit je {{haul.carry}} Stück.',
         },
       ],
       see: [

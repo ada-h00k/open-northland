@@ -8,10 +8,9 @@ import {
   sameSideAs,
 } from '../../../../components/index.js';
 import type { Entity } from '../../../../ecs/world.js';
-import { pileUnderEnemyTowers } from '../../../conflict/tower-reach.js';
 import { buildingBlockedCells } from '../../../footprint/index.js';
 import { manhattan } from '../../../spatial/metric.js';
-import { bankedSlot, isCarrierJob, isLoosePile, lowestStockedGood } from '../../../stores/index.js';
+import { bankedSlot, isCarrierJob } from '../../../stores/index.js';
 import {
   handHaulingCartGood,
   haulingCartGoods,
@@ -28,14 +27,12 @@ import {
   interactionCell,
   type Qualified,
   qualifiedGood,
-  strandedPile,
-  unclaimedGoodsAt,
 } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 import { stampDeliveryErrand } from './delivery.js';
 import { carriedGoodForm, deliveryTargetFor, homeBoundGoodProbe } from './delivery-targets.js';
 import { workAreaGate } from './haul-flag-area.js';
-import { nearestLoosePickup, porterLoadOf, roomLeftForPorters } from './haul-targets.js';
+import { looseHeapGood, nearestLoosePickup, porterLoadOf, roomLeftForPorters } from './haul-targets.js';
 import { isBoundToStorageSink } from './store-policy.js';
 import { type CartPickup, workshopCartPickup } from './workshop/cart-supply.js';
 import { stampInputErrand, type WorkSeatClaims } from './workshop/index.js';
@@ -184,14 +181,7 @@ function storeCartPickup(
     if (world.has(candidate, Building)) {
       return qualifiedGood(haulableOutputGood(world, ctx, supply, wanted, candidate));
     }
-    if (!isLoosePile(world, candidate) || !world.has(candidate, Stockpile)) return null;
-    const unclaimed = unclaimedGoodsAt(world, ctx, supply, candidate);
-    const good = lowestStockedGood(
-      world.get(candidate, Stockpile),
-      (g) => (unclaimed?.(g) ?? true) && wanted(g),
-    );
-    if (good === null || strandedPile(world, ctx, terrain, walls, candidate)) return null;
-    return pileUnderEnemyTowers(world, ctx, plan.owner, candidate) ? null : { payload: good };
+    return looseHeapGood(plan, walls, plan.owner, candidate, wanted);
   };
   const found = targets.stockpileCells.nearest(
     here,

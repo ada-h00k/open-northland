@@ -1,7 +1,6 @@
 import type { ContentSet, VehicleType } from '@open-northland/data';
 import {
   Building,
-  CARRY_CAPACITY,
   Carrying,
   fillCommanderSeat,
   HaulingCart,
@@ -45,6 +44,7 @@ import { hexHeadingOfWalk, walkOfHexHeading } from '../movement/turning.js';
 import { groupPlacementOrder } from '../orders/group-placement.js';
 import { sendUnit } from '../orders/movement.js';
 import { isCarrierJobRow, isTrader } from '../readviews/jobs.js';
+import { handsUnitsOf } from '../readviews/tribes/carry.js';
 import { addCarry, shrinkCarry } from '../settlers/atomics/effects/goods/carry.js';
 import { pickupFromStore, pileupIntoStore } from '../settlers/atomics/effects/goods/transfer.js';
 import { carriedGoodForm } from '../settlers/drives/economy/delivery-targets.js';
@@ -329,7 +329,7 @@ export function stowCartOnShip(world: World, settler: Entity, ship: Entity): voi
 /**
  * Stand the cart beside the carrier for a lift: the carrier at a heap, a shelf or its stand short of a
  * store's door sets the cart down where it is ({@link setDownSpot}), its load stowed in the hold, and works units between the two a
- * unit each (the planner's hauling-cart rung) until the lift is done, then takes the cart up again.
+ * handful each (the planner's hauling-cart rung) until the lift is done, then takes the cart up again.
  * Original behavior of the trader loading its cart, borrowed for the carrier (named addition).
  */
 export function beginCartLift(world: World, ctx: MapContext, settler: Entity, lift: HaulingLift): void {
@@ -375,11 +375,12 @@ export function cartLiftContinues(
 }
 
 /**
- * Resolve one completed `haulLoad`: one unit of `goodType` off `from` into the carrier's hands, the same
- * move a pick-up makes ({@link pickupFromStore}: the claim ends, a dish lands as its edible, the storage
- * minimum holds). Beside a ground pile the unit goes on into the standing cart's hold; from a house the
- * carrier walks it to the cart ({@link carriesBetweenCartAndDoor}). A unit the hold refuses stays in hand,
- * and hands still holding another good end the lift with nothing taken.
+ * Resolve one completed `haulLoad`: what the carrier's hands hold of `goodType` ({@link handsUnitsOf}), at
+ * most the lift's units left and the cart's room, off `from` into its hands, the same move a pick-up makes
+ * ({@link pickupFromStore}: the claim ends, a dish lands as its edible, the storage minimum holds). Beside a
+ * ground pile the load goes on into the standing cart's hold; from a house the carrier walks it to the cart
+ * ({@link carriesBetweenCartAndDoor}). What the hold refuses stays in hand, and hands still holding another
+ * good end the lift with nothing taken.
  */
 export function loadHaulingCart(
   world: World,
@@ -396,20 +397,28 @@ export function loadHaulingCart(
     return;
   }
   const inHand = kept?.amount ?? 0;
-  pickupFromStore(world, ctx, settler, from, goodType, 1);
   const lift = held.lift;
-  if (lift?.kind === 'load' && (world.tryGet(settler, Carrying)?.amount ?? 0) > inHand) {
-    world.mut(settler, HaulingCart).lift = { ...lift, units: lift.units - 1 };
+  const room = haulingCartRoom(world, ctx.content, settler);
+  const want = Math.min(
+    handsUnitsOf(world, ctx.content, settler) - inHand,
+    room,
+    lift?.kind === 'load' ? lift.units : 1,
+  );
+  pickupFromStore(world, ctx, settler, from, goodType, Math.max(1, want));
+  const lifted = (world.tryGet(settler, Carrying)?.amount ?? 0) - inHand;
+  if (lift?.kind === 'load' && lifted > 0) {
+    world.mut(settler, HaulingCart).lift = { ...lift, units: lift.units - lifted };
   }
   if (!carriesBetweenCartAndDoor(world, from)) stowHands(world, ctx.content, settler, held.vehicle);
 }
 
 /**
- * Resolve one completed `haulUnload`: the unit of `goodType` in the carrier's hands, or one out of the
- * standing cart's hold beside a ground pile, onto `store`'s shelf, the same deposit a pile-up makes
- * ({@link pileupIntoStore}). A unit the store refuses marks the lift refused, so the planner ends it and
- * the carrier finds another store for the rest of that good; it goes back aboard beside a pile and stays
- * in hand at a house, whose cart stands a walk away. True when the unit landed.
+ * Resolve one completed `haulUnload`: the load of `goodType` in the carrier's hands, or a handful
+ * ({@link handsUnitsOf}) out of the standing cart's hold beside a ground pile, onto `store`'s shelf, the
+ * same deposit a pile-up makes ({@link pileupIntoStore}). A load the store refuses whole marks the lift
+ * refused, so the planner ends it and the carrier finds another store for the rest of that good; it goes
+ * back aboard beside a pile and stays in hand at a house, whose cart stands a walk away. True when a unit
+ * landed; what the shelf had no room for stays in hand.
  */
 export function unloadHaulingCart(
   world: World,
@@ -422,7 +431,8 @@ export function unloadHaulingCart(
   if (held === undefined || held.taken) return false;
   const inHand = world.tryGet(settler, Carrying);
   const carried = inHand !== undefined && inHand.goodType === goodType && inHand.amount > 0;
-  if (!carried && liftOutOfHold(world, ctx.content, settler, held.vehicle, 1, goodType) <= 0) {
+  const handful = handsUnitsOf(world, ctx.content, settler);
+  if (!carried && liftOutOfHold(world, ctx.content, settler, held.vehicle, handful, goodType) <= 0) {
     endCartLift(world, settler);
     return false;
   }
@@ -449,8 +459,8 @@ export function stowIntoHaulingCart(
   if (standsHaulingCart(world, settler, vehicle)) stowHands(world, content, settler, vehicle);
 }
 
-/** Resolve one completed `cartFetch`: one unit of `goodType` out of the puller's standing cart into its
- *  hands; nothing moves with the hands holding another good or the line empty. */
+/** Resolve one completed `cartFetch`: a handful of `goodType` ({@link handsUnitsOf}) out of the puller's
+ *  standing cart into its hands; nothing moves with the hands holding another good or the line empty. */
 export function fetchFromHaulingCart(
   world: World,
   content: ContentSet,
@@ -458,8 +468,16 @@ export function fetchFromHaulingCart(
   vehicle: Entity,
   goodType: number,
 ): void {
-  if (standsHaulingCart(world, settler, vehicle))
-    liftOutOfHold(world, content, settler, vehicle, 1, goodType);
+  if (!standsHaulingCart(world, settler, vehicle)) return;
+  const inHand = world.tryGet(settler, Carrying)?.amount ?? 0;
+  liftOutOfHold(
+    world,
+    content,
+    settler,
+    vehicle,
+    Math.max(1, handsUnitsOf(world, content, settler) - inHand),
+    goodType,
+  );
 }
 
 /** Whether the puller's hands hold a load its standing cart's hold has a line for. */
@@ -745,11 +763,13 @@ export function haulingCartRoom(world: World, content: ContentSet, settler: Enti
 }
 
 /**
- * The most units `settler` lifts in one trip: its hands ({@link CARRY_CAPACITY}) on foot, else the room
+ * The most units `settler` lifts in one trip: its hands ({@link handsUnitsOf}) on foot, else the room
  * left in the cart it pulls, since a carrier with a cart loads the cart and carries nothing on top.
  */
 export function carryCapacityOf(world: World, content: ContentSet, settler: Entity): number {
-  return pullsHaulingCart(world, settler) ? haulingCartRoom(world, content, settler) : CARRY_CAPACITY;
+  return pullsHaulingCart(world, settler)
+    ? haulingCartRoom(world, content, settler)
+    : handsUnitsOf(world, content, settler);
 }
 
 /** The ticks `settler` takes to lift one unit into or out of its hauling cart at the cart

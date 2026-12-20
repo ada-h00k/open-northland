@@ -15,6 +15,7 @@ import type { NodeId } from '../../../../nav/terrain/index.js';
 import { pileUnderEnemyTowers } from '../../../conflict/tower-reach.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { edibleClassOf } from '../../../readviews/food.js';
+import { handsUnitsOf } from '../../../readviews/tribes/carry.js';
 import { manhattan } from '../../../spatial/metric.js';
 import { isLoosePile } from '../../../stores/index.js';
 import { abandonCargoRun } from '../../../vehicles/cargo.js';
@@ -47,16 +48,14 @@ import { unreachableGoalVeto } from '../../unreachable-goals.js';
  */
 export const VEHICLE_CARGO_SEARCH_RADIUS = 40;
 
-/** One unit per trip: the original's carrier fetches, brings and flushes a single unit at a time. */
-const CARGO_UNIT = 1;
-
 /**
  * VEHICLE CARGO - a cargo hand of a cart or moored ship, a loader or the commander, serves its hold
- * (docs/formats/VEHICLES.md "Cargo", which also names the approximations): while a good's wanted amount exceeds its booking it
- * fetches a unit, loose goods within {@link VEHICLE_CARGO_SEARCH_RADIUS} of the door first, then a house
- * within it, then whatever its signpost area reaches, every source on the door's continent; with a unit
+ * (docs/formats/VEHICLES.md "Cargo", which also names the approximations), a handful a trip
+ * ({@link handsUnitsOf}; the original's carrier moves one unit): while a good's wanted amount exceeds its
+ * booking it fetches, loose goods within {@link VEHICLE_CARGO_SEARCH_RADIUS} of the door first, then a house
+ * within it, then whatever its signpost area reaches, every source on the door's continent; with a load
  * on its back it books it and sets it into the hold at the door; while a good's booking exceeds its
- * wanted amount it walks the booking down a unit a trip, lifting a unit out when one is aboard. A rider
+ * wanted amount it walks the booking down a handful a trip, lifting that out when it is aboard. A rider
  * standing on another continent than the door and a load the hold will not take fall through to the
  * other rungs, any booking they hold given back first; a rider the vehicle asked aboard never reaches
  * this rung, the ladder's forced-boarding rung having taken it or sent it down to the delivery rung.
@@ -105,8 +104,8 @@ function servedHold(
   return { type, door };
 }
 
-/** The carrier holds a unit: set it into the hold under its booking, booking it first when the hold
- *  still wants it. False for a unit the hold will not take, which the delivery rung then places. */
+/** The carrier holds a load: set it into the hold under its booking, booking what the hold still wants of
+ *  it first. False for a load the hold will not take, which the delivery rung then places. */
 function bringLoad(
   plan: PlannerContext,
   vehicle: Entity,
@@ -123,8 +122,10 @@ function bringLoad(
     const stock = world.get(vehicle, VehicleStock);
     const line = stock.lines.get(good);
     if (line === undefined || line.wanted <= line.reserved || vehicleIsFullSoon(type, stock)) return false;
-    if (modifyVehicleReserved(world, vehicle, ctx.content, good, CARGO_UNIT) !== CARGO_UNIT) return false;
-    world.add(e, CargoRun, { vehicle, goodType: good, direction: 'load' });
+    const wanted = Math.min(load.amount, line.wanted - line.reserved);
+    const units = modifyVehicleReserved(world, vehicle, ctx.content, good, wanted);
+    if (units <= 0) return false;
+    world.add(e, CargoRun, { vehicle, goodType: good, direction: 'load', units });
   }
   atOrWalk(world, e, here, door, () =>
     startAtomic(
@@ -211,9 +212,9 @@ function shortfallGoods(stock: DeepReadonly<{ lines: Map<number, VehicleStockLin
 }
 
 /**
- * Fetch one unit of a good the hold is short of, from the nearest source the search finds, claiming it so
- * another hand picks a different unit. Nothing is booked in the hold yet: the booking is made when the
- * unit is on the hand's back, as the original's carrier does.
+ * Fetch a handful of a good the hold is short of, at most its shortfall, from the nearest source the
+ * search finds, claiming it so another hand picks a different unit. Nothing is booked in the hold yet: the
+ * booking is made when the load is on the hand's back, as the original's carrier does.
  * A commander of no loading trade, with no loader seated beside it, lets a request no source can fill
  * lapse to what is booked, so it does not stand by the door for goods nobody has.
  */
@@ -229,9 +230,19 @@ function fetchShortfall(plan: PlannerContext, vehicle: Entity, type: VehicleType
       lapseShortfall(plan, vehicle, goods);
     return false;
   }
-  plan.supply.stampPickupClaim(e, { source: source.entity, goodType: source.goodType, amount: CARGO_UNIT });
+  const line = stock.lines.get(vehicleStockGood(ctx.content, type, source.goodType) ?? source.goodType);
+  const shortfall = line === undefined ? 1 : line.wanted - line.reserved;
+  const amount = Math.max(
+    1,
+    Math.min(
+      handsUnitsOf(world, ctx.content, e),
+      shortfall,
+      unclaimedStockOf(world, ctx, plan.supply, source.entity, source.goodType),
+    ),
+  );
+  plan.supply.stampPickupClaim(e, { source: source.entity, goodType: source.goodType, amount });
   atOrWalk(world, e, here, interactionCell(world, ctx, plan.terrain, source.entity, here), () =>
-    startPickup(world, ctx, e, plan.identity, source.entity, source.goodType, CARGO_UNIT),
+    startPickup(world, ctx, e, plan.identity, source.entity, source.goodType, amount),
   );
   return true;
 }
@@ -306,9 +317,9 @@ function lapseShortfall(plan: PlannerContext, vehicle: Entity, goods: readonly n
   }
 }
 
-/** Walk the first good booked beyond its wanted amount down by a unit: the booking drops as the carrier
- *  sets out, as in the original, and the door lifts a unit out when one is
- *  aboard, so a stale booking heals a trip at a time even with nothing to carry. */
+/** Walk the first good booked beyond its wanted amount down by a handful, at most the surplus: the booking
+ *  drops as the carrier sets out, as in the original, and the door lifts as much out as is aboard, so a
+ *  stale booking heals a trip at a time even with nothing to carry. */
 function flushSurplus(plan: PlannerContext, vehicle: Entity, door: NodeId): boolean {
   const { world, ctx, entity: e, here } = plan;
   const stock = world.get(vehicle, VehicleStock);
@@ -316,10 +327,10 @@ function flushSurplus(plan: PlannerContext, vehicle: Entity, door: NodeId): bool
   if (run === undefined) {
     const surplus = vehicleStockEntries(stock).find(([, line]: HoldLine) => line.wanted < line.reserved);
     if (surplus === undefined) return false;
-    const goodType = surplus[0];
-    if (modifyVehicleReserved(world, vehicle, ctx.content, goodType, -CARGO_UNIT) !== -CARGO_UNIT)
-      return false;
-    world.add(e, CargoRun, { vehicle, goodType, direction: 'unload' });
+    const [goodType, line] = surplus;
+    const units = Math.min(handsUnitsOf(world, ctx.content, e), line.reserved - line.wanted);
+    if (modifyVehicleReserved(world, vehicle, ctx.content, goodType, -units) !== -units) return false;
+    world.add(e, CargoRun, { vehicle, goodType, direction: 'unload', units });
     run = world.get(e, CargoRun);
   }
   const goodType = run.goodType;

@@ -29,12 +29,14 @@ import {
   startAtomic,
   startCartUnload,
   startDrop,
+  startPickup,
 } from '../../atomics/start.js';
 import { enterBuilding } from '../../enter-building.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import type { PlannerSpacing } from '../../planner/spacing.js';
 import { interactionCell, nearestFreeYardNode } from '../../targets/index.js';
 import { deliveryTargetFor } from './delivery-targets.js';
+import { pairTopUp } from './pair-top-up.js';
 import { isBoundToStorageSink } from './store-policy.js';
 
 /**
@@ -89,7 +91,8 @@ function yardWalkFailed(
   return !route.failed && request?.failed === true && request.goal === route.goal;
 }
 
-/** Deposit a carried load, or hold/drop it deterministically when no eligible sink exists. */
+/** Deposit a carried load, topping it up first from a heap close by when the hands take more
+ *  ({@link pairTopUp}), or hold/drop it deterministically when no eligible sink exists. */
 export function planDelivery(
   plan: PlannerContext,
   spacing: PlannerSpacing,
@@ -127,6 +130,21 @@ export function planDelivery(
     // re-collect and re-drop. Only an orphaned settler - unbound, or bound to a destroyed workplace -
     // sets the load down.
     if (workplace === undefined || !world.isAlive(workplace)) startDrop(world, ctx, entity);
+    return;
+  }
+
+  const topUp = pairTopUp(plan, load, store);
+  if (topUp !== null) {
+    world.remove(entity, YardDeliveryRoute);
+    stampDeliveryErrand(plan, store, load.goodType, load.amount + topUp.amount);
+    plan.supply.stampPickupClaim(entity, {
+      source: topUp.from,
+      goodType: topUp.goodType,
+      amount: topUp.amount,
+    });
+    atOrWalk(world, entity, here, interactionCell(world, ctx, terrain, topUp.from, here), () =>
+      startPickup(world, ctx, entity, worker.identity, topUp.from, topUp.goodType, topUp.amount),
+    );
     return;
   }
 

@@ -121,7 +121,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'I costruttori e i lavoratori assegnati al cantiere ci portano il materiale, 1 pezzo alla volta.',
+          p: 'I costruttori e i lavoratori assegnati al cantiere ci portano il materiale, {{haul.carry}} pezzo alla volta. Un egizio ne prende fino a {{build.egyptCarry}} pezzi dello stesso bene insieme, se al cantiere servono, anche un artigiano che costruisce un veicolo.',
         },
         {
           h: 'Cosa fa prima un costruttore',
@@ -577,6 +577,12 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           p: 'Un mucchio a terra non è di nessuno, e chiunque può prenderlo. La tua gente lascia stare un mucchio che giace a portata di un arciere in piedi su una torre nemica, {{shortBow.towerMax}} esagoni dal muro più vicino della torre con un arco corto e {{longBow.towerMax}} con un arco lungo, così nessuno va a prenderlo sotto il suo tiro. Una torre nemica senza arciere non tiene lontano nessuno. Un tuo ordine di indossare un equipaggiamento manda comunque un uomo lì, e così una bandierina di lavoro che pianti per un trasportatore. Dove un trasportatore raccoglie i mucchi: [[article:work-flag|Bandierina di lavoro]].',
+        },
+        {
+          h: 'Trasportatore egizio',
+        },
+        {
+          p: 'Un [[job:carrier|trasportatore]] egizio porta {{haul.egyptCarry}} pezzi dello stesso bene alla volta, mai due beni diversi. Li prende da un mucchio, oppure prende il secondo da un mucchio a non più di {{haul.pairReach}} esagoni, e solo se la destinazione ha posto. Ne carica e scarica altrettanti alla volta su un carretto, e ne porta altrettanti come aiutante su un carretto o una nave. A mani piene cammina veloce come con un pezzo solo. Gli artigiani egizi nel loro lavoro portano {{haul.carry}} pezzo alla volta.',
         },
       ],
       see: [

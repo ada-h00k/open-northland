@@ -1,4 +1,5 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
+import { EGYPTIAN } from '@open-northland/content/catalog/civilizations';
 import {
   FARM_FIELD_RADIUS,
   FARM_MAX_FIELDS,
@@ -8,6 +9,7 @@ import {
 import { WOOD_YIELD_PER_NODE } from '@open-northland/content/catalog/felling';
 import {
   JOB_BUILDER,
+  JOB_CARRIER,
   JOB_CIVILIST,
   JOB_COLLECTOR,
   JOB_FARMER,
@@ -61,6 +63,9 @@ import {
   weaponRow,
   whole,
 } from './reader.js';
+
+const egyptTraits = (base: KnowledgeBase) =>
+  base.content.tribes.find((row) => row.typeId === EGYPTIAN)?.nation;
 
 /** The experience percents a builder's swing gains a point at, the rows of the construction table. */
 const BUILD_SAMPLES_PCT = [0, 10, 22, 50, 79, 90] as const;
@@ -461,6 +466,9 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'haul.handcart': whole((base) => vehicleOf(base, 'handcart')?.stockSlots),
   'haul.oxcart': whole((base) => vehicleOf(base, 'oxcart')?.stockSlots),
   'haul.cartTopUp': whole(systems.CART_TOP_UP_REACH),
+  'haul.egyptCarry': whole((base) => egyptTraits(base)?.carryUnits[JOB_CARRIER]),
+  'haul.pairReach': whole(systems.PAIR_TOP_UP_REACH),
+  'build.egyptCarry': whole((base) => egyptTraits(base)?.buildCarryUnits),
   'flag.radius': whole(components.DEFAULT_WORK_FLAG_RADIUS),
   'flag.diagonal': whole(diagonal(components.DEFAULT_WORK_FLAG_RADIUS)),
   'flag.hunter': whole(components.HUNTER_WORK_FLAG_RADIUS),

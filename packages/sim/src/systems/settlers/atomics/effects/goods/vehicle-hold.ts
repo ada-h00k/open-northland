@@ -11,10 +11,10 @@ import {
 import { addCarry, shrinkCarry } from './carry.js';
 
 /**
- * Resolve one completed `vehicleLoad`: the unit on the carrier's back goes into the hold when the hold
- * still wants what is booked (`reserved <= wanted`) and is not full (the original's arrival test), else
- * the booking is dropped and the unit stays on the back for the delivery rung. The booking is spent
- * either way. Returns whether a unit went in.
+ * Resolve one completed `vehicleLoad`: the booked units on the carrier's back go into the hold when the
+ * hold still wants what is booked (`reserved <= wanted`) and is not full (the original's arrival test),
+ * else the booking is dropped and the load stays on the back for the delivery rung. The booking is spent
+ * either way, a unit the hold has no room for given back. Returns whether a unit went in.
  */
 export function loadVehicleHold(world: World, ctx: SystemContext, carrier: Entity, vehicle: Entity): boolean {
   const run = world.tryGet(carrier, CargoRun);
@@ -34,20 +34,19 @@ export function loadVehicleHold(world: World, ctx: SystemContext, carrier: Entit
     line !== undefined &&
     line.reserved <= line.wanted &&
     !vehicleIsFull(type, stock);
-  if (!takes || load === undefined) {
-    modifyVehicleReserved(world, vehicle, ctx.content, run.goodType, -1);
-    return false;
-  }
-  if (modifyVehicleStock(world, vehicle, ctx.content, load.goodType, 1) !== 1) {
-    modifyVehicleReserved(world, vehicle, ctx.content, run.goodType, -1);
-    return false;
-  }
-  shrinkCarry(world, carrier, world.mut(carrier, Carrying), 1);
+  const moved =
+    takes && load !== undefined
+      ? modifyVehicleStock(world, vehicle, ctx.content, load.goodType, Math.min(run.units, load.amount))
+      : 0;
+  if (moved < run.units) modifyVehicleReserved(world, vehicle, ctx.content, run.goodType, moved - run.units);
+  if (moved <= 0) return false;
+  shrinkCarry(world, carrier, world.mut(carrier, Carrying), moved);
   return true;
 }
 
 /**
- * Resolve one completed `vehicleUnload`: one unit of `goodType` leaves the hold for the carrier's back.
+ * Resolve one completed `vehicleUnload`: the run's units of `goodType` leave the hold for the carrier's
+ * back, as many as the line still holds.
  * The booking was already dropped when the carrier set out, so a line emptied meanwhile yields nothing
  * and the hold keeps the lower booking, as the original's flush does.
  */
@@ -63,6 +62,8 @@ export function unloadVehicleHold(
   if (run === undefined || run.vehicle !== vehicle || run.direction !== 'unload') return;
   const held = world.tryGet(carrier, Carrying);
   if (held !== undefined && held.amount > 0 && held.goodType !== goodType) return; // hands full of another good
-  if (modifyVehicleStock(world, vehicle, ctx.content, goodType, -1) !== -1) return;
-  addCarry(world, carrier, goodType, 1);
+  const current = world.tryGet(vehicle, VehicleStock)?.lines.get(goodType)?.current ?? 0;
+  const units = Math.min(run.units, current);
+  if (units <= 0 || modifyVehicleStock(world, vehicle, ctx.content, goodType, -units) !== -units) return;
+  addCarry(world, carrier, goodType, units);
 }

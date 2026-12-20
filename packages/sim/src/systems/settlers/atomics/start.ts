@@ -275,7 +275,7 @@ export function startCartHalt(world: World, e: Entity, lift: HaulingLift | null)
 }
 
 /**
- * A carrier with its hauling cart lifts off the store or pile `from`, one unit a lift: the cart is stood
+ * A carrier with its hauling cart lifts off the store or pile `from`, a handful a lift: the cart is stood
  * down here if still in hand, which at a house is all this does, after a halt ({@link startCartHalt}), the
  * carrier walking on to the door from its stand ({@link cartStandOrCell}); else one `haulLoad` plays; the planner's hauling-cart rung plays the next
  * while the lift continues ({@link cartLiftContinues}).
@@ -362,7 +362,7 @@ export function startCartStow(
   );
 }
 
-/** The fetch twin of {@link startCartStow}: one unit of `goodType` out of the hold into the hands. */
+/** The fetch twin of {@link startCartStow}: a handful of `goodType` out of the hold into the hands. */
 export function startCartFetch(
   world: World,
   ctx: SystemContext,

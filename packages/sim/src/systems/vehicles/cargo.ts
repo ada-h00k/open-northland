@@ -39,9 +39,9 @@ function noteMissingCarrier(world: World, ctx: SystemContext, vehicle: Entity): 
 }
 
 /**
- * Drop a carrier's booking: a `load` run gives its unit back to the hold's free budget, an `unload` run
- * books its unit again, so a carrier that leaves, dies or is re-tasked mid-walk leaves `reserved` as if it
- * had never set out, as in the original. The unit on its back stays there. A pinned ship's helpers book
+ * Drop a carrier's booking: a `load` run gives its units back to the hold's free budget, an `unload` run
+ * books its units again, so a carrier that leaves, dies or is re-tasked mid-walk leaves `reserved` as if it
+ * had never set out, as in the original. The load on its back stays there. A pinned ship's helpers book
  * nothing on its lines (`ferryHoldOf`), so their run just ends.
  */
 export function abandonCargoRun(world: World, carrier: Entity): void {
@@ -52,7 +52,7 @@ export function abandonCargoRun(world: World, carrier: Entity): void {
   const stock = world.tryGet(run.vehicle, VehicleStock);
   const line = stock?.lines.get(run.goodType);
   if (line === undefined) return;
-  const delta = run.direction === 'load' ? -1 : 1;
+  const delta = run.direction === 'load' ? -run.units : run.units;
   if (line.reserved + delta < 0) return;
   const live = world.mut(run.vehicle, VehicleStock).lines.get(run.goodType);
   if (live !== undefined) live.reserved += delta;

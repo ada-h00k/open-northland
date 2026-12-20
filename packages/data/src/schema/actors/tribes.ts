@@ -95,6 +95,17 @@ export const SoldierTraits = z.strictObject({
 });
 export type SoldierTraits = z.infer<typeof SoldierTraits>;
 
+/** What a playable nation does differently from the others. Our rule. Records are keyed by the job type
+ *  in string form. */
+export const NationTraits = z.strictObject({
+  /** `carryUnits <jobType> <units>`: the most units of one good a settler of the job lifts at once. */
+  carryUnits: z.record(z.string(), z.number().int().positive()).default({}),
+  /** `buildCarryUnits <units>`: the most units of one good any of its settlers lifts for the material of a
+   *  building or a vehicle going up. */
+  buildCarryUnits: z.number().int().positive().optional(),
+});
+export type NationTraits = z.infer<typeof NationTraits>;
+
 /** What a tribe is: a people that builds, wildlife with an `[animaltype]` record, or a monster tribe, one
  *  with {@link MonsterTribe} forms. */
 export const TribeKind = z.enum(['civilization', 'animal', 'monster']);
@@ -122,6 +133,8 @@ export const TribeRecord = z.strictObject({
   breedsEveryPair: z.boolean().optional(),
   /** Absent for a tribe whose soldiers carry nothing by nature. */
   soldier: SoldierTraits.optional(),
+  /** Absent for a tribe without a nation trait. */
+  nation: NationTraits.optional(),
   /** `setatomic` bindings in file order - a tribe's atomic→animation vocabulary, per job. */
   atomicBindings: z.array(AtomicBinding).default([]),
   /** `jobEnables*` tech-graph edges in file order, repeated triples included. */

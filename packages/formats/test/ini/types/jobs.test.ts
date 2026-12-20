@@ -208,6 +208,22 @@ describe('extractTribes', () => {
     expect(read('soldierStepTicks one\n')).toThrow(/is no whole number/);
   });
 
+  it("reads a nation's carry traits, and none for a tribe without them", () => {
+    const tribes = extractTribes(
+      parseIniSections('[tribetype]\ntype 1\n[tribetype]\ntype 7\ncarryUnits 24 2\nbuildCarryUnits 2\n'),
+      { file: 'synthetic.ini' },
+    );
+    expect(tribes.map(({ nation }) => nation)).toEqual([
+      undefined,
+      { carryUnits: { '24': 2 }, buildCarryUnits: 2 },
+    ]);
+    const read = (lines: string) => () =>
+      extractTribes(parseIniSections(`[tribetype]\ntype 7\n${lines}`), { file: 'f.ini' });
+    expect(read('carryUnits 24\n')).toThrow(/lacks its whole numbers/);
+    expect(read('carryUnits 24 2\ncarryUnits 24 3\n')).toThrow(/`carryUnits 24` repeated/);
+    expect(read('buildCarryUnits 2\nbuildCarryUnits 2\n')).toThrow(/`buildCarryUnits` repeated/);
+  });
+
   it('maps `setatomic` triples to (jobType, atomicId, animation) bindings in file order', () => {
     const tribes = extractTribes(parseIniSections(TRIBETYPES_INI), {
       file: 'DataCnmd/tribetypes12/tribetypes.ini',

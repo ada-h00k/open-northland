@@ -12,6 +12,7 @@ import type { NodeId } from '../../nav/terrain/index.js';
 import { roomFor } from '../missions/stock.js';
 import { atomicDuration } from '../readviews/animations.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
+import { handsUnitsOf } from '../readviews/tribes/carry.js';
 import {
   atOrWalk,
   PICKUP_ATOMIC_ID,
@@ -21,19 +22,16 @@ import {
 } from '../settlers/atomics/start.js';
 import { placeRefusedLoad } from '../settlers/drives/economy/vehicle-cargo.js';
 import type { PlannerContext } from '../settlers/planner/context.js';
-import { interactionCell } from '../settlers/targets/index.js';
+import { interactionCell, unclaimedStockOf } from '../settlers/targets/index.js';
 import { isUnreachableGoal, unreachableGoals } from '../settlers/unreachable-goals.js';
 import { isCarrierJob } from '../stores/index.js';
 import { abandonCargoRun } from '../vehicles/cargo.js';
 import { boardingNode, pinnedTraderOf } from '../vehicles/crew.js';
 import { vehicleStockGood } from '../vehicles/stock.js';
-import { decideForHelper, routeStandsFinished, storableFormAt } from './drive.js';
+import { decideForHelper, routeStandsFinished, type StopWork, storableFormAt } from './drive.js';
 import { isDeparting } from './ferry.js';
 import { type FerryHold, ferryHoldOf, traderHoldOf } from './hold.js';
 import { routeCrossesSea, shipLiesOn, stopContinent } from './ship.js';
-
-/** A helper moves one unit a trip. */
-const HELPER_UNIT = 1;
 
 /** The stop a helper works: the trader's current one, and the route's other. */
 interface HelperShift {
@@ -44,10 +42,11 @@ interface HelperShift {
 /**
  * SHIP HELPER - a carrier seated on a pinned ship helps its trader by hand. Our own addition (owner's
  * choice), not original behavior. It works only a crossing route between the player's own houses, on the
- * shore of the trader's current stop while the ship lies moored there, one unit a trip: `load` carries a unit
- * from the house the land rule names to the ship's door, `unload` lifts a unit at the door and carries it to
- * the stop's house. A trip's `CargoRun` books its unit as it sets out, so the trader and the other helpers
- * see it through `ferryHoldOf`, and a run is re-decided at every plan. A unit in hand finishes its trip
+ * shore of the trader's current stop while the ship lies moored there, a handful of one good a trip
+ * ({@link growRun}): `load` carries it from the house the land rule names to the ship's door, `unload`
+ * lifts it at the door and carries it to the stop's house. A trip's `CargoRun` books its units as it sets
+ * out, so the trader and the other helpers see it through `ferryHoldOf`, and a run is re-decided at every
+ * plan. A unit in hand finishes its trip
  * whatever became of the route, so nothing rides aboard in the hands. Everyone else, and a helper with no
  * work, is left to the rungs below, which stand it by the door.
  */
@@ -89,8 +88,23 @@ function failedToReach(plan: PlannerContext, cell: NodeId): boolean {
   return isUnreachableGoal(unreachableGoals(plan.world, plan.ctx, plan.entity), cell);
 }
 
-/** Set out on the unit the land rule asks for, as the trader's hold reads with what is under way. Only
- *  goods aboard the ship count: what lies in the trader's cart is the trader's to move. */
+/** The work the land rule asks of a helper, as the trader's hold reads with every run under way, or null
+ *  with the ship's hold gone. Only goods aboard the ship count: what lies in the trader's cart is the
+ *  trader's to move. */
+function helperWork(
+  plan: PlannerContext,
+  trader: Entity,
+  ship: Entity,
+  shift: HelperShift,
+): { readonly hold: FerryHold; readonly work: StopWork | { readonly kind: 'next' } } | null {
+  const { world, ctx } = plan;
+  const hold = ferryHoldOf(world, ctx, traderHoldOf(world, ctx, trader), ship);
+  if (hold === null) return null;
+  const entries = hold.entries.filter(([good]) => hold.liftable(good) > 0);
+  return { hold, work: decideForHelper(plan, trader, { ...hold, entries }, shift.stop, shift.other) };
+}
+
+/** Set out on the work the land rule asks for. */
 function setOut(
   plan: PlannerContext,
   trader: Entity,
@@ -98,41 +112,83 @@ function setOut(
   shift: HelperShift,
   mayLoad: boolean,
 ): boolean {
-  const { world, ctx } = plan;
-  const hold = ferryHoldOf(world, ctx, traderHoldOf(world, ctx, trader), ship);
-  if (hold === null) return false;
-  const entries = hold.entries.filter(([good]) => hold.liftable(good) > 0);
-  const work = decideForHelper(plan, trader, { ...hold, entries }, shift.stop, shift.other);
-  if (work.kind === 'next') return false;
-  if (work.kind === 'load') return mayLoad && setOutToLoad(plan, hold, work.from, work.good);
+  const asked = helperWork(plan, trader, ship, shift);
+  if (asked === null || asked.work.kind === 'next') return false;
+  const { hold, work } = asked;
+  if (work.kind === 'load') return mayLoad && setOutToLoad(plan, trader, shift, hold, work);
   // A unit the full stop spills into another storehouse of its settlement is the trader's to carry: a
   // helper's trip ends at the stop's house.
-  if (work.into !== shift.stop.house) return false;
-  return setOutToUnload(plan, ship, work.good);
+  return work.into === shift.stop.house && setOutToUnload(plan, trader, shift, ship, work);
 }
 
-/** Book a unit into the ship and go lift it off `from`'s shelf. */
-function setOutToLoad(plan: PlannerContext, hold: FerryHold, from: Entity, good: number): boolean {
+/**
+ * Take more units onto the run just booked, one at a time up to `most` and the hands ({@link handsUnitsOf}),
+ * while the land rule, asked again with the run under way, still names the same work: each unit passes
+ * the stop's ceiling, the house's room and the balance as the first did. The units the run ends with.
+ */
+function growRun(
+  plan: PlannerContext,
+  trader: Entity,
+  shift: HelperShift,
+  work: StopWork,
+  most: number,
+): number {
+  const { world, ctx, entity: e } = plan;
+  const limit = Math.min(most, handsUnitsOf(world, ctx.content, e));
+  const ship = world.get(e, CargoRun).vehicle;
+  while (world.get(e, CargoRun).units < limit) {
+    const again = helperWork(plan, trader, ship, shift)?.work;
+    if (again === undefined || !sameWork(again, work)) break;
+    world.mut(e, CargoRun).units += 1;
+  }
+  return world.get(e, CargoRun).units;
+}
+
+function sameWork(a: StopWork | { readonly kind: 'next' }, b: StopWork): boolean {
+  if (a.kind === 'load') return b.kind === 'load' && a.good === b.good && a.from === b.from;
+  if (a.kind === 'unload') return b.kind === 'unload' && a.good === b.good && a.into === b.into;
+  return false;
+}
+
+/** Book a handful into the ship and go lift it off the shelf the work names: room aboard now and past the
+ *  runs booked, as the trader stows, so no unit waits at a full ship. */
+function setOutToLoad(
+  plan: PlannerContext,
+  trader: Entity,
+  shift: HelperShift,
+  hold: FerryHold,
+  work: StopWork & { readonly kind: 'load' },
+): boolean {
   const { world, ctx, terrain, entity: e, here } = plan;
   const { ship } = hold;
+  const { from, good } = work;
   const cell = interactionCell(world, ctx, terrain, from, here);
   const type = contentIndex(ctx.content).vehicles.get(world.get(ship, Vehicle).vehicleType);
   const line = type && vehicleStockGood(ctx.content, type, edibleGoodFormOf(ctx.content, good));
   if (line === undefined || line === null || failedToReach(plan, cell)) return false;
-  // As the trader stows: room aboard now and past the runs booked, so no unit waits at a full ship.
-  if (Math.min(hold.aboard.room, hold.booked.room) < HELPER_UNIT) return false;
-  world.add(e, CargoRun, { vehicle: ship, goodType: line, direction: 'load' });
-  plan.supply.stampPickupClaim(e, { source: from, goodType: good, amount: HELPER_UNIT });
-  atOrWalk(world, e, here, cell, () => startPickup(world, ctx, e, plan.identity, from, good, HELPER_UNIT));
+  if (Math.min(hold.aboard.room, hold.booked.room) <= 0) return false;
+  world.add(e, CargoRun, { vehicle: ship, goodType: line, direction: 'load', units: 1 });
+  const unclaimed = unclaimedStockOf(world, ctx, plan.supply, from, good);
+  const units = growRun(plan, trader, shift, work, Math.min(hold.aboard.room, hold.booked.room, unclaimed));
+  plan.supply.stampPickupClaim(e, { source: from, goodType: good, amount: units });
+  atOrWalk(world, e, here, cell, () => startPickup(world, ctx, e, plan.identity, from, good, units));
   return true;
 }
 
-/** Book a unit out of the ship, one `setOut` read as liftable, and go lift it at the door. */
-function setOutToUnload(plan: PlannerContext, ship: Entity, good: number): boolean {
+/** Book a handful out of the ship and go lift it at the door. */
+function setOutToUnload(
+  plan: PlannerContext,
+  trader: Entity,
+  shift: HelperShift,
+  ship: Entity,
+  work: StopWork & { readonly kind: 'unload' },
+): boolean {
   const { world, ctx, terrain, entity: e, here } = plan;
+  const { good } = work;
   const door = boardingNode(world, ctx, terrain, ship);
   if (door === null || failedToReach(plan, door)) return false;
-  world.add(e, CargoRun, { vehicle: ship, goodType: good, direction: 'unload' });
+  world.add(e, CargoRun, { vehicle: ship, goodType: good, direction: 'unload', units: 1 });
+  growRun(plan, trader, shift, work, Number.POSITIVE_INFINITY);
   atOrWalk(world, e, here, door, () =>
     startAtomic(
       world,

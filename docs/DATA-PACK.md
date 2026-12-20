@@ -187,6 +187,19 @@ and dark red blood at 150 percent; the dragon (42) one form, 20000 hitpoints and
 percent. The forms, hides, stances, the dragon's hitpoint pool and the weresnake's missing footprints
 are the original's behavior; the dragon's tribe record, the blood and the skins are ours.
 
+## Nation traits
+
+A playable tribe's `[tribetype]` record may carry rule keys of ours that set one nation apart. The
+original has none of them; without a key the nation plays the standard rule.
+
+| Key | Holds |
+| --- | --- |
+| `carryUnits <job> <units>` | the most units of one good a settler of the job lifts at once by hand, from one heap or topped up from a loose heap close by; one line per job |
+| `buildCarryUnits <units>` | the most units of one good any settler of the tribe lifts at once for a building or a vehicle going up |
+
+A repeated job or key, or a line without a positive whole number of units, fails the content build.
+The pack gives the Egyptians (7) `carryUnits 24 2` for the carrier and `buildCarryUnits 2`.
+
 ## Map-facing names
 
 The names a map uses for pack records ([MAP-FORMAT.md](formats/MAP-FORMAT.md#content-names)) are

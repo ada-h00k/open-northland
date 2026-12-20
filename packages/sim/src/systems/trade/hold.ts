@@ -1,5 +1,4 @@
 import {
-  CARRY_CAPACITY,
   CargoRun,
   Carrying,
   consumePlayerTradeOffer,
@@ -27,6 +26,7 @@ import type { ContentContext, SystemContext } from '../context.js';
 import { roomFor, stockOf } from '../missions/stock.js';
 import { grantTradeExperience } from '../progression/index.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
+import { handsUnitsOf } from '../readviews/tribes/carry.js';
 import { addCarry, shrinkCarry } from '../settlers/atomics/effects/goods/carry.js';
 import { reapEmptyLoosePile } from '../settlers/atomics/effects/goods/piles.js';
 import { cappedByStorageMinimum } from '../settlers/targets/stores/storage-reserve.js';
@@ -123,12 +123,13 @@ export function traderHoldOf(world: World, ctx: ContentContext, trader: Entity):
   if (cart === null) {
     const held = world.tryGet(trader, Carrying);
     const load = held?.amount ?? 0;
+    const hands = handsUnitsOf(world, ctx.content, trader);
     return {
       cart,
       entries: held !== undefined && load > 0 ? [[held.goodType, load]] : [],
       load,
-      room: Math.max(0, CARRY_CAPACITY - load),
-      capacity: CARRY_CAPACITY,
+      room: Math.max(0, hands - load),
+      capacity: hands,
       amount: (good) => (held?.goodType === good ? load : 0),
       carries: () => true,
       helpers: NO_HELPERS,
@@ -188,8 +189,11 @@ function bookedHoldOf(aboard: TraderHold, runs: ReadonlyMap<number, number>): Tr
   };
 }
 
+/** The units the trader itself moves at its pinned ship's door in one lift. */
+const TRADER_LIFT_UNITS = 1;
+
 /** What `ship`'s helpers on the map have under way, read off its seats once per decision: `runs` nets
- *  their runs by hold line, `load` adding a unit and `unload` taking one away. */
+ *  their runs by hold line, `load` adding its units and `unload` taking them away. */
 function helperFlightOf(
   world: World,
   ctx: ContentContext,
@@ -203,9 +207,9 @@ function helperFlightOf(
   let onTrips = false;
   const toHouse = new Map<number, number>();
   const toLift = new Map<number, number>();
-  const count = (units: Map<number, number>, good: number): void => {
+  const count = (units: Map<number, number>, good: number, n: number): void => {
     const key = edibleGoodFormOf(ctx.content, good);
-    units.set(key, (units.get(key) ?? 0) + 1);
+    units.set(key, (units.get(key) ?? 0) + n);
   };
   const state = world.get(ship, Vehicle);
   for (const seat of vehiclePassengers(state)) {
@@ -215,13 +219,13 @@ function helperFlightOf(
     const loaded = held !== undefined && held.amount > 0;
     onTrips ||= run !== undefined || loaded;
     if (run !== undefined) {
-      const net = run.direction === 'load' ? 1 : -1;
+      const net = run.direction === 'load' ? run.units : -run.units;
       runs.set(run.goodType, (runs.get(run.goodType) ?? 0) + net);
     }
     if (run?.direction === 'load') {
-      if (!loaded) count(toLift, run.goodType);
-    } else if (run !== undefined) count(toHouse, run.goodType);
-    else if (loaded) count(toHouse, held.goodType);
+      if (!loaded) count(toLift, run.goodType, run.units);
+    } else if (run !== undefined) count(toHouse, run.goodType, run.units);
+    else if (loaded) count(toHouse, held.goodType, held.amount);
   }
   const unitsIn =
     (units: ReadonlyMap<number, number>) =>
@@ -294,7 +298,8 @@ function moveThroughHold(
     return units;
   }
   if (units > 0) {
-    if (held !== undefined && (held.goodType !== good || held.amount + units > CARRY_CAPACITY)) return 0;
+    if (held !== undefined && held.goodType !== good) return 0;
+    if ((held?.amount ?? 0) + units > handsUnitsOf(world, ctx.content, trader)) return 0;
     addCarry(world, trader, good, units);
     return units;
   }
@@ -312,7 +317,8 @@ function liftsAtShip(world: World, lifter: Entity, ship: Entity): boolean {
 }
 
 /** Resolve one completed `tradeShipStow`: one unit of `goodType` out of the near hold into the pinned
- *  ship's, ending a helper's run. A unit the ship refuses stays where it is. */
+ *  ship's, or a helper's run's units out of its hands, ending the run. What the ship refuses stays where
+ *  it is. */
 export function stowIntoTradeShip(
   world: World,
   ctx: ContentContext,
@@ -320,15 +326,17 @@ export function stowIntoTradeShip(
   ship: Entity,
   goodType: number,
 ): void {
-  if (!liftsAtShip(world, lifter, ship) || traderHoldOf(world, ctx, lifter).amount(goodType) <= 0) return;
+  if (!liftsAtShip(world, lifter, ship)) return;
+  const units = Math.min(runUnits(world, lifter), traderHoldOf(world, ctx, lifter).amount(goodType));
+  if (units <= 0) return;
   abandonCargoRun(world, lifter);
-  if (tradeVehicleStock(world, ship, ctx.content, goodType, 1) === 1) {
-    moveThroughHold(world, ctx, lifter, goodType, -1);
-  }
+  const stowed = tradeVehicleStock(world, ship, ctx.content, goodType, units);
+  if (stowed > 0) moveThroughHold(world, ctx, lifter, goodType, -stowed);
 }
 
 /** Resolve one completed `tradeShipFetch`: one unit of `goodType` out of the pinned ship's hold into the
- *  near hold, ending a helper's run. A unit the near hold has no room for stays aboard. */
+ *  near hold, or a helper's run's units into its hands, ending the run. What the near hold has no room
+ *  for stays aboard. */
 export function fetchFromTradeShip(
   world: World,
   ctx: ContentContext,
@@ -339,11 +347,21 @@ export function fetchFromTradeShip(
   if (!liftsAtShip(world, lifter, ship)) return;
   const near = traderHoldOf(world, ctx, lifter);
   if (near.room <= 0 || !near.carries(goodType)) return;
+  const wanted = Math.min(
+    runUnits(world, lifter),
+    near.room,
+    vehicleHoldOf(world, ctx, ship).amount(goodType),
+  );
   abandonCargoRun(world, lifter);
-  if (tradeVehicleStock(world, ship, ctx.content, goodType, -1) !== -1) return;
-  if (moveThroughHold(world, ctx, lifter, goodType, 1) !== 1) {
-    tradeVehicleStock(world, ship, ctx.content, goodType, 1);
-  }
+  const units = -tradeVehicleStock(world, ship, ctx.content, goodType, -wanted);
+  if (units <= 0) return;
+  const moved = moveThroughHold(world, ctx, lifter, goodType, units);
+  if (moved < units) tradeVehicleStock(world, ship, ctx.content, goodType, units - moved);
+}
+
+/** The units a lift at the ship's door moves for `lifter`: a helper's run's, else the trader's. */
+function runUnits(world: World, lifter: Entity): number {
+  return world.tryGet(lifter, CargoRun)?.units ?? TRADER_LIFT_UNITS;
 }
 
 /** Whether the trader is at the stop of another player's house, where the exchange is counted. */

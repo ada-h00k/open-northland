@@ -240,7 +240,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '"cel" to liczba sztuk, którą chcesz mieć w ładowni. Suma celów nie przekroczy pojemności.',
             '"w rękach tragarza": wóz ciągnie Tragarz i przy każdym kursie sam wybiera ładunek. Celów wtedy nie ustawisz.',
-            'Ładujący nosi po 1 sztuce. Najpierw szuka towaru do {{vehicle.cargoSearch}} hexów od wozu, a potem wszędzie, gdzie sięgają drogowskazy.',
+            'Ładujący nosi po {{haul.carry}} sztuce, egipski Tragarz po {{haul.egyptCarry}} sztuki jednego towaru. Najpierw szuka towaru do {{vehicle.cargoSearch}} hexów od wozu, a potem wszędzie, gdzie sięgają drogowskazy.',
             'Towar musi leżeć na tym samym lądzie co wóz albo statek. Jedzenia z domów nikt nie bierze.',
             'Gdy obniżysz cel, nadmiar trafia do najbliższego Magazynu lub Kwatery głównej z wolnym miejscem, do {{vehicle.cargoSearch}} hexów od wozu. Gdy takiego nie ma, ląduje na ziemi.',
           ],

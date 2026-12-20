@@ -257,7 +257,9 @@ headquarters with room within radius 40 of the door, never onto a workplace's sh
 ground where the hand stands otherwise (owner's choice); a source of an edible line may hold a dish
 that becomes it, so a bakery's bread fills `food_simple` (owner's choice); a cargo hand whose walk to
 a source or store fails takes the planner's stranded recovery and keeps its seat, where only a failed
-walk to the door drops it. The trader's own write is
+walk to the door drops it; a hand of a nation whose `carryUnits` lets it lift more of one good
+([DATA-PACK.md "Nation traits"](../DATA-PACK.md#nation-traits)) fetches, brings and flushes that many
+a trip where the original moves one (owner's choice). The trader's own write is
 `tradeVehicleStock`: booked and stowed in one step, and the wanted amount set to the actual one
 whatever crew is seated (approximation: the original's rule holds only without a carrier; here the
 trader is its cart's own hand, so no cargo hand fetches or flushes its trade cargo).

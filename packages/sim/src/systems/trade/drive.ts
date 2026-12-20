@@ -79,7 +79,7 @@ import { routeCrossesSea, stopContinent } from './ship.js';
 
 /** A unit the trader moves at a stop: loaded out of `from` or unloaded into `into`, the stop's house or
  *  a house of its settlement. */
-type StopWork =
+export type StopWork =
   | { readonly kind: 'load'; readonly good: number; readonly from: Entity }
   | { readonly kind: 'unload'; readonly good: number; readonly into: Entity };
 

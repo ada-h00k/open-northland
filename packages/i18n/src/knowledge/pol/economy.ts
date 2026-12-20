@@ -115,7 +115,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Materiał na plac noszą Budowniczowie i pracownicy przypisani do placu, po 1 sztuce.',
+          p: 'Materiał na plac noszą Budowniczowie i pracownicy przypisani do placu, po {{haul.carry}} sztuce. Egipcjanin bierze naraz do {{build.egyptCarry}} sztuk jednego towaru, gdy plac tyle potrzebuje, także rzemieślnik budujący pojazd.',
         },
         {
           h: 'Co Budowniczy robi najpierw',
@@ -564,6 +564,12 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           p: 'Stos na ziemi jest niczyj, może go wziąć każdy. Twoi ludzie omijają stos leżący w zasięgu łucznika stojącego na wrogiej wieży, {{shortBow.towerMax}} hexów od najbliższej ściany wieży z krótkim łukiem i {{longBow.towerMax}} z długim, żeby nikt nie szedł po niego pod jego ostrzał. Wroga wieża bez łucznika nikogo nie odstrasza. Tam posyła człowieka nadal Twój własny rozkaz założenia przedmiotu, a także flaga robocza, którą postawisz Tragarzowi. Skąd Tragarz zbiera stosy: [[article:work-flag|Flaga robocza]].',
+        },
+        {
+          h: 'Egipski Tragarz',
+        },
+        {
+          p: 'Egipski [[job:carrier|Tragarz]] niesie naraz {{haul.egyptCarry}} sztuki jednego towaru, nigdy dwóch różnych. Bierze je z jednego stosu albo dobiera drugą ze stosu leżącego najwyżej {{haul.pairReach}} hexów dalej, i tylko gdy cel ma na nią miejsce. Tyle samo przekłada naraz na wóz i z wozu, i tyle samo nosi jako pomocnik na wozie lub statku. Z pełnymi rękami idzie tak samo szybko jak z jedną sztuką. Egipscy rzemieślnicy w swojej pracy noszą po {{haul.carry}} sztuce.',
         },
       ],
       see: [

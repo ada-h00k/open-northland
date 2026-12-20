@@ -338,15 +338,16 @@ export const VehicleStock = defineComponent<{ lines: Map<number, VehicleStockLin
 export const VEHICLE_STOCK_BYTE_MAX = 255;
 
 /**
- * A carrier's booking on its vehicle's hold: `load` means one unit of `goodType` (the hold's canonical
- * good) is counted in `reserved` for the unit on the carrier's back, `unload` that one unit was taken
- * off `reserved` for the unit it is about to lift out. Cleared when the atomic at the door applies. A
- * pinned ship's helpers touch no `reserved`: on such a ship the run alone books the unit (`ferryHoldOf`).
+ * A carrier's booking on its vehicle's hold: `load` means `units` of `goodType` (the hold's canonical
+ * good) are counted in `reserved` for the load on the carrier's back, `unload` that `units` were taken
+ * off `reserved` for the load it is about to lift out. Cleared when the atomic at the door applies. A
+ * pinned ship's helpers touch no `reserved`: on such a ship the run alone books the units (`ferryHoldOf`).
  */
 export const CargoRun = defineComponent<{
   vehicle: Entity;
   goodType: number;
   direction: 'load' | 'unload';
+  units: number;
 }>('CargoRun', 'economy', { simOnly: true });
 
 /** Canonical ascending-goodType view of a hold, empty lines included. */

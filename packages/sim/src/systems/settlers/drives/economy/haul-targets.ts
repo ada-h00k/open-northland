@@ -77,16 +77,8 @@ export function nearestLoosePickup(
   const { world, ctx, terrain, here, targets, supply } = plan;
   const walls = buildingBlockedCells(world, ctx, terrain);
   const shy = towerShyOwner(plan);
-  const groundPileGood = (e: Entity): Qualified<number> | null => {
-    if (!isLoosePile(world, e)) return null;
-    const unclaimed = unclaimedGoodsAt(world, ctx, supply, e);
-    const good = lowestStockedGood(
-      world.get(e, Stockpile),
-      (g) => (unclaimed?.(g) ?? true) && deliverable(g),
-    );
-    if (good === null || strandedPile(world, ctx, terrain, walls, e)) return null;
-    return pileUnderEnemyTowers(world, ctx, shy, e) ? null : { payload: good };
-  };
+  const groundPileGood = (e: Entity): Qualified<number> | null =>
+    looseHeapGood(plan, walls, shy, e, deliverable);
   const avoid = unreachableGoalVeto(world, ctx, plan.entity);
   const onSide = sameSideAs(world, plan.owner);
   const area = haulFlagArea(plan);
@@ -258,6 +250,25 @@ function restockGoodsOf(plan: PlannerContext, home: Entity): readonly number[] {
   const fuel = type === undefined ? undefined : templeFuelSlotOf(plan.ctx.content, type)?.goodType;
   if (fuel === undefined || marked.includes(fuel)) return marked;
   return [...marked, fuel].sort((a, b) => a - b);
+}
+
+/**
+ * The lowest good loose ground heap `pile` offers that `wanted` takes and no one has claimed, or null for
+ * none, a heap stranded behind `walls`, or one under the enemy towers `shy` shuns ({@link towerShyOwner}).
+ */
+export function looseHeapGood(
+  plan: PlannerContext,
+  walls: ReadonlySet<NodeId>,
+  shy: number | undefined,
+  pile: Entity,
+  wanted: (goodType: number) => boolean,
+): Qualified<number> | null {
+  const { world, ctx, terrain, supply } = plan;
+  if (!isLoosePile(world, pile)) return null;
+  const unclaimed = unclaimedGoodsAt(world, ctx, supply, pile);
+  const good = lowestStockedGood(world.get(pile, Stockpile), (g) => (unclaimed?.(g) ?? true) && wanted(g));
+  if (good === null || strandedPile(world, ctx, terrain, walls, pile)) return null;
+  return pileUnderEnemyTowers(world, ctx, shy, pile) ? null : { payload: good };
 }
 
 /** The units of a temple's fuel `home` still takes once every load on its way lands, the druids'

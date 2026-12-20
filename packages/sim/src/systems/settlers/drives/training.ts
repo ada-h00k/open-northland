@@ -202,7 +202,7 @@ export function planTraining(
 }
 
 /**
- * Help raise the school or barracks the settler is enrolled at while it is a foundation: fetch a unit of
+ * Help raise the school or barracks the settler is enrolled at while it is a foundation: fetch a load of
  * its missing material and carry it to the site, as a worker posted to a house still going up does. A
  * load the site has no use for is held through the wait. Owner ruling, not observed in the original.
  */

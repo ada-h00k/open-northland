@@ -19,6 +19,7 @@ import { clearVehicleWanted, tradeVehicleStock } from '../../../src/systems/vehi
 import { placing } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { PAIR_UNITS, pairCarryContent } from '../../fixtures/pair-carry.js';
 import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
 import { LOAD_PASS } from '../missions/support.js';
 
@@ -58,8 +59,8 @@ const STORE_BEYOND_SAWMILL_AT = { hx: SOURCE_AT_HX + 12, hy: 20 };
 /** Food a home holds, which a cargo hand leaves there. */
 const HOME_FOOD = 5;
 
-function sim(seed = 3): Simulation {
-  const s = new Simulation({ seed, content: testContent(), map: grassNodeMap(MAP_NODES, MAP_NODES) });
+function sim(seed = 3, content = testContent()): Simulation {
+  const s = new Simulation({ seed, content, map: grassNodeMap(MAP_NODES, MAP_NODES) });
   s.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
   return s;
 }
@@ -293,6 +294,24 @@ describe('the carrier rung', () => {
     expect(s.world.has(carrier, Carrying)).toBe(false);
     expect(s.world.has(carrier, CargoRun)).toBe(false);
     expect(s.world.get(carrier, Rider)).toEqual({ vehicle: cart, boarding: false, leaving: null });
+  });
+
+  it("fetches a nation's pair a trip, booking what the hold still wants of it", () => {
+    const s = sim(3, pairCarryContent(testContent(), VIKING));
+    const cart = spawnCart(s);
+    const carrier = attachCarrier(s, cart);
+    dropPile(s, WOOD, SOURCE_AT, 5);
+    want(s, cart, WOOD, PAIR_UNITS + 1);
+    for (let tick = 0; tick < TRIP_TICKS && !s.world.has(carrier, CargoRun); tick++) s.step();
+    expect(s.world.get(carrier, Carrying)).toEqual({ goodType: WOOD, amount: PAIR_UNITS });
+    expect(s.world.get(carrier, CargoRun).units).toBe(PAIR_UNITS);
+    s.run(TRIP_TICKS * 2);
+    expect(line(s, cart, WOOD)).toEqual({
+      current: PAIR_UNITS + 1,
+      wanted: PAIR_UNITS + 1,
+      reserved: PAIR_UNITS + 1,
+    });
+    expect(pileAmount(s, WOOD)).toBe(5 - PAIR_UNITS - 1);
   });
 
   it("fills the edible line with a bakery's bread", () => {

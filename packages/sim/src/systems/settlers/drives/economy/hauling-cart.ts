@@ -114,7 +114,7 @@ export function stowAtCart(plan: PlannerContext): boolean {
   return true;
 }
 
-/** Walk to the standing hauling cart and lift one unit of `goodType` out of its hold there. False
+/** Walk to the standing hauling cart and lift a handful of `goodType` out of its hold there. False
  *  with the cart not standing, or its work node out of reach, which gives the cart up. */
 export function fetchAtCart(plan: PlannerContext, goodType: number): boolean {
   const { world, ctx, entity: e, here } = plan;

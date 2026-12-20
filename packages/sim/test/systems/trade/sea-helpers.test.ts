@@ -42,6 +42,7 @@ import {
 import { standingHouse } from '../../fixtures/buildings.js';
 import { TEST_MANIFEST, testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { PAIR_UNITS, pairCarryContent } from '../../fixtures/pair-carry.js';
 
 /**
  * Carriers seated on a pinned ship help its trader by hand on a route between the player's own houses:
@@ -332,29 +333,35 @@ describe('helpers aboard with the trader ashore', () => {
 });
 
 describe('helpers at work', () => {
-  it('load and unload one unit at a time on a route between own houses, every unit arriving', () => {
-    const sim = newSim();
-    const west = houseAt(sim, WEST_HOUSE_CELL, HUMAN, [[WOOD, LOAD]]);
-    const east = houseAt(sim, EAST_HOUSE_CELL, HUMAN);
-    const { trader, carriers } = crew(sim, HELPERS);
-    route(sim, trader, west, east);
+  it.each([
+    ['one unit', 1, testContent()],
+    ["a nation's pair", PAIR_UNITS, pairCarryContent(testContent(), VIKING)],
+  ])(
+    'load and unload %s at a time on a route between own houses, every unit arriving',
+    (_, hands, content) => {
+      const sim = newSim(content);
+      const west = houseAt(sim, WEST_HOUSE_CELL, HUMAN, [[WOOD, LOAD]]);
+      const east = houseAt(sim, EAST_HOUSE_CELL, HUMAN);
+      const { trader, carriers } = crew(sim, HELPERS);
+      route(sim, trader, west, east);
 
-    const directions = new Set<string>();
-    let most = 0;
-    for (let elapsed = 0; elapsed < LONG_TICKS && stockOf(sim, east, WOOD) < LOAD; elapsed++) {
-      sim.step();
-      for (const carrier of carriers) {
-        most = Math.max(most, inHands(sim, carrier));
-        const run = sim.world.tryGet(carrier, CargoRun);
-        if (run !== undefined) directions.add(run.direction);
+      const directions = new Set<string>();
+      let most = 0;
+      for (let elapsed = 0; elapsed < LONG_TICKS && stockOf(sim, east, WOOD) < LOAD; elapsed++) {
+        sim.step();
+        for (const carrier of carriers) {
+          most = Math.max(most, inHands(sim, carrier));
+          const run = sim.world.tryGet(carrier, CargoRun);
+          if (run !== undefined) directions.add(run.direction);
+        }
       }
-    }
 
-    expect(stockOf(sim, east, WOOD)).toBe(LOAD);
-    expect(stockOf(sim, west, WOOD)).toBe(0);
-    expect(directions).toEqual(new Set(['load', 'unload']));
-    expect(most).toBe(1);
-  });
+      expect(stockOf(sim, east, WOOD)).toBe(LOAD);
+      expect(stockOf(sim, west, WOOD)).toBe(0);
+      expect(directions).toEqual(new Set(['load', 'unload']));
+      expect(most).toBe(hands);
+    },
+  );
 
   it("carry the wood lying in heaps on a settlement stop's ground to the ship", () => {
     const sim = newSim();
@@ -403,6 +410,34 @@ describe('helpers at work', () => {
     runUntil(sim, LONG_TICKS, () => stockOf(sim, west, WOOD) >= UP_TO && settled());
 
     expect(stockOf(sim, west, WOOD)).toBe(UP_TO);
+  });
+
+  it.each([
+    ['takes a pair while the mark is two or more away', UP_TO - PAIR_UNITS, PAIR_UNITS],
+    ['takes one unit when the mark is one away', UP_TO - 1, 1],
+  ])("a pair helper unloading for a stop's upTo %s", (_, stocked, units) => {
+    const sim = newSim(pairCarryContent(testContent(), VIKING));
+    const west = houseAt(sim, WEST_HOUSE_CELL, HUMAN, [[WOOD, stocked]]);
+    const east = houseAt(sim, EAST_HOUSE_CELL, HUMAN);
+    const { trader, ship, carriers } = crew(sim, 1, false);
+    stockVehicleGoods(sim.world, ship, sim.content, WOOD, LOAD);
+    order(sim, { kind: 'attachTradeHouse', entity: trader, house: west });
+    order(sim, { kind: 'attachTradeHouse', entity: trader, house: east });
+    order(sim, { kind: 'setTradeImport', entity: trader, house: west, good: WOOD, on: true });
+    order(sim, {
+      kind: 'setTradeImportLimits',
+      entity: trader,
+      house: west,
+      good: WOOD,
+      upTo: UP_TO,
+      keep: 0,
+    });
+    const [helper] = carriers;
+    if (helper === undefined) throw new Error('no helper');
+
+    runUntil(sim, FIRST_TRIP_TICKS, () => sim.world.has(helper, CargoRun));
+
+    expect(sim.world.get(helper, CargoRun)).toMatchObject({ direction: 'unload', units });
   });
 
   it('leave a good for a full stop aboard the ship, none of it on the ground', () => {

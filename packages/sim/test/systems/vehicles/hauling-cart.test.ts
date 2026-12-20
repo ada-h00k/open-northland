@@ -41,6 +41,7 @@ import { createVehicle, removeVehicle } from '../../../src/systems/vehicles/inde
 import { placing } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { PAIR_UNITS, pairCarryContent } from '../../fixtures/pair-carry.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 import { utilityContent, WAREHOUSE, WATER, WELL } from '../economy/production/utility-content.js';
 
@@ -108,8 +109,8 @@ const WELL_TRIP_TICKS = 4_000;
 /** Headroom over an ordered sleep: the walk off, the sleep clip and the walk back to the cart. */
 const BREAK_TICKS = 3_000;
 
-function sim(seed = 5, needs = false): Simulation {
-  const s = new Simulation({ seed, content: testContent(), map: grassNodeMap(MAP_NODES, MAP_NODES) });
+function sim(seed = 5, needs = false, content = testContent()): Simulation {
+  const s = new Simulation({ seed, content, map: grassNodeMap(MAP_NODES, MAP_NODES) });
   if (!needs) s.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
   return s;
 }
@@ -251,6 +252,16 @@ describe('hauling with the cart', () => {
       runUntil(s, TRIP_TICKS, () => stockOf(s, hq, WOOD) === HQ_INITIAL_WOOD + PILE_UNITS),
     ).toBeGreaterThan(0);
     expect(s.world.has(porter, Carrying)).toBe(false);
+  });
+
+  it("lifts a nation's pair of one good a trip by hand", () => {
+    const s = sim(5, false, pairCarryContent(testContent(), VIKING));
+    const hq = placeHouse(s, HQ_AT);
+    const porter = spawnCarrier(s);
+    s.world.add(porter, JobAssignment, { workplace: hq });
+    dropPile(s, WOOD, PILE_AT, PILE_UNITS);
+    expect(runUntil(s, TRIP_TICKS, () => s.world.has(porter, Carrying))).toBeGreaterThan(0);
+    expect(s.world.get(porter, Carrying)).toEqual({ goodType: WOOD, amount: PAIR_UNITS });
   });
 
   it('brings a workshop input up to its slot in one trip and lifts no more than the shortfall', () => {
@@ -416,58 +427,67 @@ describe('the cart leaving on its own', () => {
 });
 
 describe('the cart as a work tool', () => {
-  it('lifts a pile into the cart beside it, and carries each unit from the cart through the store door', () => {
-    const s = sim();
-    const hq = placeHouse(s, HQ_AT);
-    const { porter, cart } = postedPorterWithCart(s, hq);
-    expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
-    dropPile(s, WOOD, PILE_AT, PILE_UNITS);
-    const identity = settlerIdentity(s.world, s.content, porter);
-    const cartType = contentIndex(s.content).vehicles.get(s.world.get(cart, Vehicle).vehicleType);
-    if (cartType === undefined) throw new Error('cart type not in the fixture');
-    const clip = (atomicId: number): number => atomicDuration(s.content, identity, atomicId);
-    const atCart = (atomicId: number): number => cartLiftTicks(s.content, cartType, clip(atomicId));
-    const clips = { haulLoad: 0, haulUnload: 0, cartFetch: 0 };
-    let last: object | undefined;
-    let haltedInHand = false;
-    const count = () => {
-      const atomic = s.world.tryGet(porter, CurrentAtomic);
-      if (atomic === undefined || atomic === last) return;
-      last = atomic;
-      const kind = atomic.effect.kind;
-      // Come to the store, it halts with the cart still in hand before it lets go of it.
-      if (kind === 'cartHalt') haltedInHand ||= s.world.get(porter, HaulingCart).taken;
-      if (kind !== 'haulLoad' && kind !== 'haulUnload' && kind !== 'cartFetch') return;
-      clips[kind] += 1;
-      // Beside the pile and at the cart a lift lasts what the cart's kind sets; inside the store, its clip.
-      if (kind === 'haulLoad') expect(atomic.duration).toBe(atCart(PICKUP_ATOMIC_ID));
-      if (kind === 'cartFetch') expect(atomic.duration).toBe(atCart(PICKUP_ATOMIC_ID));
-      if (kind === 'cartFetch') {
-        // It lifts from beside the handcart, which it stood beside the store's door, not on it.
-        expect(hexDistance(nodeOf(s, porter), nodeOf(s, cart))).toBe(1);
-        expect(hexDistance(nodeOf(s, cart), HQ_AT)).toBeGreaterThan(0);
+  it.each([
+    ['a unit', 1, testContent()],
+    ["a nation's pair", PAIR_UNITS, pairCarryContent(testContent(), VIKING)],
+  ])(
+    'lifts a pile into the cart beside it, and carries %s a lift from the cart through the store door',
+    (_, hands, content) => {
+      const s = sim(5, false, content);
+      const hq = placeHouse(s, HQ_AT);
+      const { porter, cart } = postedPorterWithCart(s, hq);
+      expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
+      dropPile(s, WOOD, PILE_AT, PILE_UNITS);
+      const identity = settlerIdentity(s.world, s.content, porter);
+      const cartType = contentIndex(s.content).vehicles.get(s.world.get(cart, Vehicle).vehicleType);
+      if (cartType === undefined) throw new Error('cart type not in the fixture');
+      const clip = (atomicId: number): number => atomicDuration(s.content, identity, atomicId);
+      const atCart = (atomicId: number): number => cartLiftTicks(s.content, cartType, clip(atomicId));
+      const clips = { haulLoad: 0, haulUnload: 0, cartFetch: 0 };
+      let last: object | undefined;
+      let haltedInHand = false;
+      const count = () => {
+        const atomic = s.world.tryGet(porter, CurrentAtomic);
+        if (atomic === undefined || atomic === last) return;
+        last = atomic;
+        const kind = atomic.effect.kind;
+        // Come to the store, it halts with the cart still in hand before it lets go of it.
+        if (kind === 'cartHalt') haltedInHand ||= s.world.get(porter, HaulingCart).taken;
+        if (kind !== 'haulLoad' && kind !== 'haulUnload' && kind !== 'cartFetch') return;
+        clips[kind] += 1;
+        // Beside the pile and at the cart a lift lasts what the cart's kind sets; inside the store, its clip.
+        if (kind === 'haulLoad') expect(atomic.duration).toBe(atCart(PICKUP_ATOMIC_ID));
+        if (kind === 'cartFetch') expect(atomic.duration).toBe(atCart(PICKUP_ATOMIC_ID));
+        if (kind === 'cartFetch') {
+          // It lifts from beside the handcart, which it stood beside the store's door, not on it.
+          expect(hexDistance(nodeOf(s, porter), nodeOf(s, cart))).toBe(1);
+          expect(hexDistance(nodeOf(s, cart), HQ_AT)).toBeGreaterThan(0);
+        }
+        if (kind === 'haulUnload') {
+          expect(atomic.duration).toBe(clip(PILEUP_ATOMIC_ID));
+          const held = s.world.get(porter, Carrying);
+          expect(held.goodType).toBe(WOOD);
+          expect(held.amount).toBeLessThanOrEqual(hands);
+        }
+        // The cart stands through the lift, the carrier on foot, the heap's rest claimed.
+        if (kind === 'haulLoad') expect(s.world.has(porter, PickupClaim)).toBe(true);
+        expect(s.world.get(porter, HaulingCart).taken).toBe(false);
+        expect(s.world.get(porter, HaulingCart).lift).not.toBeNull();
+        expect(s.world.has(cart, Position)).toBe(true);
+      };
+      for (let i = 0; i < 3 * TRIP_TICKS && stockOf(s, hq, WOOD) < HQ_INITIAL_WOOD + PILE_UNITS; i++) {
+        s.step();
+        count();
       }
-      if (kind === 'haulUnload') {
-        expect(atomic.duration).toBe(clip(PILEUP_ATOMIC_ID));
-        expect(s.world.get(porter, Carrying)).toEqual({ goodType: WOOD, amount: 1 });
-      }
-      // The cart stands through the lift, the carrier on foot, the heap's rest claimed.
-      if (kind === 'haulLoad') expect(s.world.has(porter, PickupClaim)).toBe(true);
-      expect(s.world.get(porter, HaulingCart).taken).toBe(false);
-      expect(s.world.get(porter, HaulingCart).lift).not.toBeNull();
-      expect(s.world.has(cart, Position)).toBe(true);
-    };
-    for (let i = 0; i < 3 * TRIP_TICKS && stockOf(s, hq, WOOD) < HQ_INITIAL_WOOD + PILE_UNITS; i++) {
-      s.step();
-      count();
-    }
-    expect(stockOf(s, hq, WOOD)).toBe(HQ_INITIAL_WOOD + PILE_UNITS);
-    // The carrier lets go of the cart at its stand and fetches every unit there for the door.
-    expect(clips).toEqual({ haulLoad: PILE_UNITS, haulUnload: PILE_UNITS, cartFetch: PILE_UNITS });
-    expect(haltedInHand).toBe(true);
-    expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
-    expect(checkInvariants(s.world, s.content)).toEqual([]);
-  });
+      expect(stockOf(s, hq, WOOD)).toBe(HQ_INITIAL_WOOD + PILE_UNITS);
+      // The carrier lets go of the cart at its stand and fetches every unit there for the door.
+      const lifts = Math.ceil(PILE_UNITS / hands);
+      expect(clips).toEqual({ haulLoad: lifts, haulUnload: lifts, cartFetch: lifts });
+      expect(haltedInHand).toBe(true);
+      expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
+      expect(checkInvariants(s.world, s.content)).toEqual([]);
+    },
+  );
 
   it("sweeps the store porter's area in one round, different goods in the one cart", () => {
     const s = sim();
