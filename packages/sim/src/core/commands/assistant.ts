@@ -16,7 +16,8 @@ export type AssistantCommand =
   | AssistantPostGraduatesCommand
   | AssistantMoveFlagsCommand
   | AssistantUpgradeToolsCommand
-  | AssistantFoundFamiliesCommand;
+  | AssistantFoundFamiliesCommand
+  | AssistantPracticeCommand;
 
 type AssistantGrantCommand = {
   /**
@@ -153,6 +154,18 @@ type AssistantUpgradeToolsCommand = {
    * carrier. While on, a worker holding a tool swaps it for a granted tool with a higher production bonus.
    */
   readonly kind: 'setAssistantUpgradeTools';
+  /** The player slot (`[0, MAX_PLAYERS)`); an out-of-range slot skips the command. */
+  readonly player: number;
+  readonly enabled: boolean;
+};
+
+type AssistantPracticeCommand = {
+  /**
+   * Switch `player`'s "send idle workers to practise" on or off, held on the per-player
+   * `AssistantPractisesTrades` carrier. While on, a worker who has stood idle a while is sent to practise
+   * his trade at an own practice house with a seat to spare.
+   */
+  readonly kind: 'setAssistantPractice';
   /** The player slot (`[0, MAX_PLAYERS)`); an out-of-range slot skips the command. */
   readonly player: number;
   readonly enabled: boolean;

@@ -76,6 +76,7 @@ import {
   setAssistantGrantAudience,
   setAssistantMoveFlags,
   setAssistantPostGraduates,
+  setAssistantPractice,
   setAssistantUpgradeTools,
   setAssistantWeaponOrder,
   setAssistantWeaponVeto,
@@ -612,6 +613,9 @@ function applyCommand(
       return;
     case 'setAssistantFoundFamilies':
       setAssistantFoundFamilies(world, command);
+      return;
+    case 'setAssistantPractice':
+      setAssistantPractice(world, command);
       return;
     case 'setPlayerPlacementTribes':
       setPlayerPlacementTribes(world, ctx.content, command.player, command.tribes);

@@ -1,5 +1,6 @@
 import {
   assistantMovesFlags,
+  assistantPractisesTrades,
   assistantUpgradesTools,
   Building,
   CurrentAtomic,
@@ -7,6 +8,7 @@ import {
   JobAssignment,
   PlayerOrder,
   Position,
+  playerPlacementTribes,
   UnderConstruction,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
@@ -364,6 +366,7 @@ function runWorkforce(
   return [
     ...flagFollowSwitch(world, player),
     ...toolUpgradeSwitch(world, player),
+    ...practiceSwitch(world, ctx, player),
     ...settlementGrantOrders(world, ctx, player),
     ...wild.commands,
     ...given,
@@ -397,6 +400,17 @@ function toolUpgradeSwitch(world: World, player: number): PlayerCommand[] {
   return assistantUpgradesTools(world, player)
     ? []
     : [{ kind: 'setAssistantUpgradeTools', player, enabled: true }];
+}
+
+/** The command turning the seat's "send idle workers to practise" switch on, until it is, for a seat whose
+ *  nation has a practice house. */
+function practiceSwitch(world: World, ctx: SystemContext, player: number): PlayerCommand[] {
+  if (assistantPractisesTrades(world, player)) return [];
+  const index = contentIndex(ctx.content);
+  const practises = (playerPlacementTribes(world, player) ?? []).some(
+    (tribe) => (index.tribes.get(tribe)?.practiceHouses.length ?? 0) > 0,
+  );
+  return practises ? [{ kind: 'setAssistantPractice', player, enabled: true }] : [];
 }
 
 /** The decision's {@link CollectorGround}, or null on a mapless sim or a base with no node. A resource

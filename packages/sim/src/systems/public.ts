@@ -11,6 +11,7 @@ export { AI_HANDLER_ROUND_TICKS, COMPUTER_DECISION_INTERVAL_TICKS } from './ai-s
 export { SCOUT_CHASERS_PER_SCOUT } from './ai-shared/military/defence/militia.js';
 // The band the assistant's flag follow keeps a gatherer's flag in.
 export { FOLLOW_FLAG_BAND } from './assistant/flag-follow.js';
+export { PRACTICE_IDLE_TICKS, PRACTICE_SEATS_KEPT_FREE } from './assistant/practice.js';
 export {
   CHEST_CONTENTS,
   type ChestReward,

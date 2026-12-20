@@ -573,6 +573,7 @@ class WorkerClient<E> {
       assistantMovesFlags: (player) => assistantFacts(facts(), player).movesFlags,
       assistantUpgradesTools: (player) => assistantFacts(facts(), player).upgradesTools,
       assistantFoundsFamilies: (player) => assistantFacts(facts(), player).foundsFamilies,
+      assistantPractisesTrades: (player) => assistantFacts(facts(), player).practisesTrades,
       needsEnabled: () => facts().needsEnabled,
       fogMode: () => facts().fogMode,
       matchOutcome: (player) => facts().matchOutcomes[player] ?? 'undecided',
@@ -665,6 +666,7 @@ function assistantFacts(facts: WorldFacts, player: number): AssistantFacts {
       movesFlags: false,
       upgradesTools: false,
       foundsFamilies: false,
+      practisesTrades: false,
     }
   );
 }

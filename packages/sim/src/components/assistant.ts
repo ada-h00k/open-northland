@@ -380,6 +380,16 @@ export const AssistantFoundsFamilies = defineComponent<{
   player: number;
 }>('AssistantFoundsFamilies', 'players');
 
+/**
+ * The per-player "send idle workers to practise" switch, on while the carrier exists: a worker who has
+ * stood idle a while is sent to practise his trade at an own practice house, never into its last free seat.
+ * Off by default for a player; a computer seat whose nation practises keeps it on.
+ */
+export const AssistantPractisesTrades = defineComponent<{
+  /** The player slot the switch belongs to (`[0, MAX_PLAYERS)`). */
+  player: number;
+}>('AssistantPractisesTrades', 'players');
+
 /** An on/off assistant switch: the per-player carrier exists while the switch is on. */
 export type AssistantSwitch = Component<{ player: number }>;
 
@@ -414,6 +424,11 @@ export function assistantFoundsFamilies(world: World, player: number): boolean {
   return assistantSwitchEntity(world, AssistantFoundsFamilies, player) !== null;
 }
 
+/** Whether `player`'s assistant sends idle workers to practise ({@link AssistantPractisesTrades}). */
+export function assistantPractisesTrades(world: World, player: number): boolean {
+  return assistantSwitchEntity(world, AssistantPractisesTrades, player) !== null;
+}
+
 /** Every per-player carrier the assistant views read: its lists, orders, counters and switches. */
 const ASSISTANT_SETTING_COMPONENTS: readonly Component<unknown>[] = [
   AssistantGrants,
@@ -429,6 +444,7 @@ const ASSISTANT_SETTING_COMPONENTS: readonly Component<unknown>[] = [
   AssistantMovesFlags,
   AssistantUpgradesTools,
   AssistantFoundsFamilies,
+  AssistantPractisesTrades,
 ];
 
 /** A token that changes whenever any seat's assistant settings may read differently: the sum of the

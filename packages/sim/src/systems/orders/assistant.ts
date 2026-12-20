@@ -12,6 +12,7 @@ import {
   AssistantGrants,
   AssistantMovesFlags,
   AssistantPostsGraduates,
+  AssistantPractisesTrades,
   type AssistantSwitch,
   AssistantUpgradesTools,
   AssistantWeaponOrders,
@@ -106,6 +107,14 @@ export function setAssistantFoundFamilies(
   command: Extract<Command, { kind: 'setAssistantFoundFamilies' }>,
 ): void {
   setAssistantSwitch(world, AssistantFoundsFamilies, command.player, command.enabled);
+}
+
+/** Switch whether `player`'s assistant sends idle workers to practise - see the command doc. */
+export function setAssistantPractice(
+  world: World,
+  command: Extract<Command, { kind: 'setAssistantPractice' }>,
+): void {
+  setAssistantSwitch(world, AssistantPractisesTrades, command.player, command.enabled);
 }
 
 /** Turn `player`'s `toggle` on or off: the carrier exists while it is on. */

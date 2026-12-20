@@ -70,6 +70,7 @@ export function inlineSessionHost(sim: Simulation, options: InlineSessionHostOpt
     assistantMovesFlags: (player) => sim.assistantMovesFlags(player),
     assistantUpgradesTools: (player) => sim.assistantUpgradesTools(player),
     assistantFoundsFamilies: (player) => sim.assistantFoundsFamilies(player),
+    assistantPractisesTrades: (player) => sim.assistantPractisesTrades(player),
     needsEnabled: () => sim.needsEnabled(),
     fogMode: () => sim.fogMode(),
     matchOutcome: (player) => sim.matchOutcome(player),

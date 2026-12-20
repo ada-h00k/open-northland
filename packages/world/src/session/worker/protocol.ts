@@ -210,6 +210,7 @@ export interface AssistantFacts {
   readonly movesFlags: boolean;
   readonly upgradesTools: boolean;
   readonly foundsFamilies: boolean;
+  readonly practisesTrades: boolean;
 }
 
 /** One stepped tick as the worker saw it. */

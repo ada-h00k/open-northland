@@ -2,6 +2,7 @@ import {
   AiControl,
   AssistantFoundsFamilies,
   AssistantMovesFlags,
+  AssistantPractisesTrades,
   AssistantUpgradesTools,
   aiControlEntity,
   ComputerColony,
@@ -119,6 +120,7 @@ function applyAiControl(
     setAssistantSwitch(world, AssistantMovesFlags, command.player, false);
     setAssistantSwitch(world, AssistantUpgradesTools, command.player, false);
     setAssistantSwitch(world, AssistantFoundsFamilies, command.player, false);
+    setAssistantSwitch(world, AssistantPractisesTrades, command.player, false);
     revokeAssistantGrants(world, command.player, settlementGrantGoods(ctx));
     standDownAlarms(world, command.player);
     // Whoever takes the seat over inherits the colonies' routes as they stand.
@@ -178,6 +180,7 @@ function applyAiControl(
   if (previous.collectResources && !next.collectResources) {
     setAssistantSwitch(world, AssistantMovesFlags, command.player, false);
     setAssistantSwitch(world, AssistantUpgradesTools, command.player, false);
+    setAssistantSwitch(world, AssistantPractisesTrades, command.player, false);
     revokeAssistantGrants(world, command.player, settlementGrantGoods(ctx));
   }
   if (foundsFamilies(previous) && !foundsFamilies(next)) {

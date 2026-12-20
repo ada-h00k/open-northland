@@ -45,6 +45,7 @@ function readAssistants(sim: Simulation): readonly AssistantFacts[] {
       movesFlags: sim.assistantMovesFlags(player),
       upgradesTools: sim.assistantUpgradesTools(player),
       foundsFamilies: sim.assistantFoundsFamilies(player),
+      practisesTrades: sim.assistantPractisesTrades(player),
     }),
   );
 }

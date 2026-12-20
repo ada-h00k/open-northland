@@ -167,6 +167,7 @@ export interface SessionHost {
   assistantMovesFlags(player: number): boolean;
   /** Whether `player`'s assistant houses its homeless women and weds the housed single ones. */
   assistantFoundsFamilies(player: number): boolean;
+  assistantPractisesTrades(player: number): boolean;
   needsEnabled(): boolean;
   fogMode(): FogMode;
   matchOutcome(player: number): MatchOutcome;

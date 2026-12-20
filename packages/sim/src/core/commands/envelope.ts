@@ -174,6 +174,7 @@ export const COMMAND_ISSUER: {
   setAssistantMoveFlags: 'seat',
   setAssistantUpgradeTools: 'seat',
   setAssistantFoundFamilies: 'seat',
+  setAssistantPractice: 'seat',
   setAssistantWeaponVeto: 'seat',
   setAssistantArmorOrder: 'seat',
   setAssistantWeaponOrder: 'seat',

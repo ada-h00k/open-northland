@@ -16,6 +16,7 @@ import {
   assistantGrantedGoods,
   assistantMovesFlags,
   assistantPostsGraduatesEntity,
+  assistantPractisesTrades,
   assistantSettingsVersion,
   assistantUpgradesTools,
   assistantWeaponOrder,
@@ -794,6 +795,11 @@ export class Simulation {
   /** Whether `player`'s assistant houses its homeless women and weds the housed single ones. */
   assistantFoundsFamilies(player: number): boolean {
     return assistantFoundsFamilies(this.world, player);
+  }
+
+  /** Whether `player`'s assistant sends idle workers to practise their trades. */
+  assistantPractisesTrades(player: number): boolean {
+    return assistantPractisesTrades(this.world, player);
   }
 
   /** Changes whenever an `assistant*` read of any seat may answer differently. */
