@@ -601,7 +601,11 @@ export const SETTLERS: ArticleGroup = {
                 '每次攻擊',
               ],
               ['[[good:amulet_defense|防禦護符]]', '受到傷害×{{amulet.defenseFactor}}', '每次受擊'],
-              ['[[good:amulet_speed|疾風護符]]', '每步快{{step.amuletSaved}}秒', '每一步'],
+              [
+                '[[good:amulet_speed|疾風護符]]',
+                '每步快{{step.amuletSaved}}秒，步行懲罰僅計{{step.amuletPenaltyPct}}%',
+                '每一步',
+              ],
             ],
             foot: '鑄幣廠已不再製作營養護符和耐力護符：只能在地圖上找到，或通過貿易和貢品獲得。',
           },

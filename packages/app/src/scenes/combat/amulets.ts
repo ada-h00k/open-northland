@@ -17,10 +17,11 @@ const { SettlerNeeds, Equipment, Health, MISC_EQUIP_SLOTS, Position, Settler } =
 
 const MAP_W = 72;
 const MAP_H = 18;
-/** Two walkers race east on the same grass; the speed amulet saves two of a barefoot step's eight
- *  ticks, so it covers a third more ground. Neither reaches the line within the run. */
+/** Two walkers race east on the same grass; the speed amulet saves two of a barefoot step's eight ticks
+ *  and halves the other four's penalties, so it covers twice the ground. Neither reaches the line within
+ *  the run, which stays west of the company's ranks. */
 const RACE_START_X = 3;
-const RACE_FINISH_X = 37;
+const RACE_FINISH_X = 45;
 const RACE_BARE_Y = 3;
 const RACE_AMULET_Y = 5;
 /** A swordsman with the strength, critical-hit and defense amulets faces an equal rival carrying none. */

@@ -145,6 +145,8 @@ const AMULET_CRITICAL_HIT = { chancePct: 35, damagePct: 150 } as const;
 /** Our balance, departing from the original's 50. */
 const AMULET_DEFENSE_DAMAGE_TAKEN_PCT = 60;
 const AMULET_SPEED_STEP_TICKS_SAVED = 2;
+/** Our balance: the original's speed amulet only saves its ticks. */
+const AMULET_SPEED_STEP_PENALTY_PCT = 50;
 /** The berserker's brew, our balance. Measured at half this length in even and outnumbered fights of
  *  chain-clad long swords, a rage is worth about one strength or defence amulet while it lasts, and the spent
  *  spell after it leaves the drinker weaker than an undrugged one. */
@@ -367,6 +369,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: false,
     walkStepTicksSaved: AMULET_SPEED_STEP_TICKS_SAVED,
+    walkStepPenaltyPct: AMULET_SPEED_STEP_PENALTY_PCT,
   },
   {
     typeId: GOOD_AMULET_FROST,

@@ -192,6 +192,7 @@ export const plKnowledge = {
       taken: 'Otrzymane obrażenia ×{factor}',
       critical: '{chance}% szans na cios ×{factor}',
       step: 'Krok krótszy o {time}',
+      stepPenalty: 'Kary kroku ×{factor}',
       barefoot: 'Bez butów chodzenie kosztuje też Energię',
       usesBoots: '{count} punktów',
       usesTool: '{count} użyć',

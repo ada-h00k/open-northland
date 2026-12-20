@@ -192,6 +192,7 @@ export const enKnowledge = {
       taken: 'Damage taken ×{factor}',
       critical: '{chance}% chance of a ×{factor} blow',
       step: 'Step shorter by {time}',
+      stepPenalty: 'Step penalties ×{factor}',
       barefoot: 'Walking barefoot also costs Energy',
       usesBoots: '{count} points',
       usesTool: '{count} uses',

@@ -662,7 +662,11 @@ export const SETTLERS: ArticleGroup = {
                 'otrzymywane obrażenia ×{{amulet.defenseFactor}}',
                 'każdy otrzymany cios',
               ],
-              ['[[good:amulet_speed|Amulet Wiatru]]', 'krok szybszy o {{step.amuletSaved}} s', 'każdy krok'],
+              [
+                '[[good:amulet_speed|Amulet Wiatru]]',
+                'krok szybszy o {{step.amuletSaved}} s, kary kroku tylko w {{step.amuletPenaltyPct}}%',
+                'każdy krok',
+              ],
             ],
             foot: 'Odżywczego Amuletu i Amuletu Wytrzymałości mennica już nie wybija: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
           },

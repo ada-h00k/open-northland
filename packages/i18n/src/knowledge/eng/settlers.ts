@@ -662,7 +662,11 @@ export const SETTLERS: ArticleGroup = {
                 'damage taken ×{{amulet.defenseFactor}}',
                 'every blow taken',
               ],
-              ['[[good:amulet_speed|Wind Amulet]]', 'step shorter by {{step.amuletSaved}} s', 'every step'],
+              [
+                '[[good:amulet_speed|Wind Amulet]]',
+                'step shorter by {{step.amuletSaved}} s, step penalties only {{step.amuletPenaltyPct}}%',
+                'every step',
+              ],
             ],
             foot: 'The mint no longer strikes the Nourishing Amulet or the Amulet of Stamina: they are found on maps or come by trade or as tribute.',
           },

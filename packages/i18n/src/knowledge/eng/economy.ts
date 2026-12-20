@@ -795,15 +795,39 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           table: {
-            head: ['Terrain', 'Step in shoes', 'Step barefoot', 'Steps per pair of shoes'],
-            rows: [
-              ['Road, paving', '{{step.road}} s', '{{step.roadBare}} s', '{{shoes.road}}'],
-              ['Land', '{{step.land}} s', '{{step.landBare}} s', '{{shoes.land}}'],
-              ['Sand, beach, stony desert', '{{step.sand}} s', '{{step.sandBare}} s', '{{shoes.sand}}'],
-              ['Mountains', '{{step.mountain}} s', '{{step.mountainBare}} s', '{{shoes.mountain}}'],
-              ['Snow', '{{step.snow}} s', '{{step.snowBare}} s', '{{shoes.snow}}'],
+            head: [
+              'Terrain',
+              'Step in shoes',
+              'Step barefoot',
+              'In shoes with the Wind Amulet',
+              'Steps per pair of shoes',
             ],
-            num: [1, 2, 3],
+            rows: [
+              [
+                'Road, paving',
+                '{{step.road}} s',
+                '{{step.roadBare}} s',
+                '{{step.roadWind}} s',
+                '{{shoes.road}}',
+              ],
+              ['Land', '{{step.land}} s', '{{step.landBare}} s', '{{step.landWind}} s', '{{shoes.land}}'],
+              [
+                'Sand, beach, stony desert',
+                '{{step.sand}} s',
+                '{{step.sandBare}} s',
+                '{{step.sandWind}} s',
+                '{{shoes.sand}}',
+              ],
+              [
+                'Mountains',
+                '{{step.mountain}} s',
+                '{{step.mountainBare}} s',
+                '{{step.mountainWind}} s',
+                '{{shoes.mountain}}',
+              ],
+              ['Snow', '{{step.snow}} s', '{{step.snowBare}} s', '{{step.snowWind}} s', '{{shoes.snow}}'],
+            ],
+            num: [1, 2, 3, 4],
             foot: 'With a load in hand, shoes wear {{shoes.carryWear}} times faster. How much Energy walking barefoot costs: [[article:needs|Needs]]. What a road gives: [[article:roads|Roads and Signposts]].',
           },
         },
@@ -826,9 +850,12 @@ export const ECONOMY: ArticleGroup = {
                 'Weapon and armour weigh {{step.weightHighFrom}}-{{step.weightHighTo}} together',
                 '+{{step.weightHighExtra}} s',
               ],
-              ['[[good:amulet_speed|Wind Amulet]]', '-{{step.amuletSaved}} s'],
+              [
+                '[[good:amulet_speed|Wind Amulet]]',
+                '-{{step.amuletSaved}} s, penalties only {{step.amuletPenaltyPct}}%',
+              ],
             ],
-            foot: 'A step never takes less than {{step.shortest}} s. Weight does not slow heroes. How much a cart slows: [[article:vehicles|Vehicles and Ships]].',
+            foot: 'A step never takes less than {{step.shortest}} s. A penalty is anything over a step in shoes on a road: rougher ground, bare feet and the additions in this table. The Wind Amulet counts their sum at {{step.amuletPenaltyPct}}%, rounded up. Weight does not slow heroes. How much a cart slows: [[article:vehicles|Vehicles and Ships]].',
           },
         },
         {

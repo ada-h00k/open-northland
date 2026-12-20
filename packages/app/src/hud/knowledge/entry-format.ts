@@ -176,6 +176,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
       : [formatMessage(text.step, { time: preciseSecondsText(secondsOf(walkStepTicksSaved)) })]),
     ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
     ...(equip.arrowWard === undefined ? [] : [arrowWardEffectClause(equip.arrowWard)]),
+    ...factor(text.stepPenalty, equip.walkStepPenaltyPct),
   ];
 }
 

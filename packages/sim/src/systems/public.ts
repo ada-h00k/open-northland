@@ -242,6 +242,7 @@ export {
 export { LEADER_UPKEEP_PERIOD_TICKS } from './movement/herd-roster.js';
 export {
   EQUIPMENT_WEIGHT_PER_STEP_TICK,
+  FULL_STEP_PENALTY_PCT,
   MIN_STEP_TICKS,
   ROUGHNESS_MAX_ON_MAPS,
   UNMODIFIED_STEP,

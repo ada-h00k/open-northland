@@ -15,6 +15,7 @@ describe('walkStepTicks', () => {
     expect(walkStepTicks(2, { ...m, age: 'baby', walksSlowly: true, walksFast: true })).toBe(34);
     expect(walkStepTicks(0, { ...m, shoes: true, walksFast: true })).toBe(3);
   });
+
   it('costs 2·roughness + 4 barefoot and 2·roughness + 2 shod for a rested walker, floored at 3', () => {
     // roughness: road/water 1, land 2, sand/beach/desert stone 3, mountain 4, snow 5 (and 0 on the maps).
     expect([0, 1, 2, 3, 4, 5].map((r) => walkStepTicks(r, UNMODIFIED_STEP))).toEqual([4, 6, 8, 10, 12, 14]);
@@ -26,6 +27,13 @@ describe('walkStepTicks', () => {
     expect([0, 1, 2, 5].map((r) => walkStepTicks(r, FAST))).toEqual([3, 4, 6, 12]);
     expect([0, 1, 2, 5].map((r) => walkStepTicks(r, { ...FAST, shoes: true }))).toEqual([3, 3, 4, 10]);
     expect(walkStepTicks(2, { ...FAST, age: 'baby' })).toBe(12); // (4 + 2) * 2
+  });
+
+  it('charges a carried share of the penalties past a shod road step, their sum rounded up', () => {
+    const WIND = { ...UNMODIFIED_STEP, shoes: true, stepTicksSaved: 2, stepPenaltyPct: 50 };
+    expect([1, 2, 3, 4, 5].map((r) => walkStepTicks(r, WIND))).toEqual([3, 3, 4, 5, 6]);
+    expect(walkStepTicks(2, { ...WIND, carrying: true })).toBe(4); // 2 + ceil((2 + 1) / 2)
+    expect(walkStepTicks(4, { ...WIND, shoes: false, equipmentWeight: 5 })).toBe(7); // 2 + ceil((6 + 2 + 2) / 2)
   });
 
   it('scales the whole step by the walker’s own pace, above the floor of 3 only', () => {

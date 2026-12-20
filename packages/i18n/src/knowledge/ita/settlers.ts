@@ -685,7 +685,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_speed|Amuleto del vento]]',
-                'passo più breve di {{step.amuletSaved}} s',
+                'passo più breve di {{step.amuletSaved}} s, penalità del passo solo al {{step.amuletPenaltyPct}}%',
                 'ogni passo',
               ],
             ],

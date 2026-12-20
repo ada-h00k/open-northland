@@ -673,7 +673,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_speed|Windamulett]]',
-                'Schritt {{step.amuletSaved}} s schneller',
+                'Schritt {{step.amuletSaved}} s schneller, Schrittaufschläge nur zu {{step.amuletPenaltyPct}}%',
                 'jeder Schritt',
               ],
             ],

@@ -192,6 +192,7 @@ export const ruKnowledge = {
       taken: 'Получаемый урон ×{factor}',
       critical: 'Шанс {chance}% на удар ×{factor}',
       step: 'Шаг быстрее на {time}',
+      stepPenalty: 'Штрафы к шагу ×{factor}',
       barefoot: 'Босая ходьба отнимает ещё и Энергию',
       usesBoots: 'Очков: {count}',
       usesTool: 'Использований: {count}',

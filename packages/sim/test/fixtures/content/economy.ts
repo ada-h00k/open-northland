@@ -175,7 +175,12 @@ export const economyContent = {
       weight: 0,
       equip: { category: 'misc', criticalHit: { chancePct: 20, damagePct: 200 } },
     },
-    { typeId: 28, id: 'amulet_speed', weight: 0, equip: { category: 'misc', walkStepTicksSaved: 2 } },
+    {
+      typeId: 28,
+      id: 'amulet_speed',
+      weight: 0,
+      equip: { category: 'misc', walkStepTicksSaved: 2, walkStepPenaltyPct: 50 },
+    },
     { typeId: 29, id: 'amulet_wanderer', weight: 0, equip: { category: 'misc', holdsBodyNeeds: true } },
     // A soldier's food and mead form it in his bag, opened mead the share of its sips left, rounded up.
     {

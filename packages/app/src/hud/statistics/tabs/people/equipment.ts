@@ -100,6 +100,7 @@ function effectKey(equip: EquipClass): string {
       'criticalHit',
       'damageTakenPct',
       'walkStepTicksSaved',
+      'walkStepPenaltyPct',
       'frostOnHitPct',
       'needDrainRelief',
       'holdsBodyNeeds',

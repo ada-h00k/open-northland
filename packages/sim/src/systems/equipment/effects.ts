@@ -41,6 +41,7 @@ type CarriedEffect =
   | 'criticalHit'
   | 'damageTakenPct'
   | 'walkStepTicksSaved'
+  | 'walkStepPenaltyPct'
   | 'frostOnHitPct'
   | 'holdsBodyNeeds';
 
@@ -180,6 +181,16 @@ export function carriedStepTicksSaved(
   equipment: Readonly<EquipmentData> | undefined = world.tryGet(e, Equipment),
 ): number {
   return carriedEffect(world, content, e, 'walkStepTicksSaved', equipment) ?? 0;
+}
+
+/** Percent of each step's penalties `e` pays: its carried items' share (the speed amulet's 50), else all. */
+export function carriedStepPenaltyPct(
+  world: World,
+  content: ContentSet,
+  e: Entity,
+  equipment: Readonly<EquipmentData> | undefined = world.tryGet(e, Equipment),
+): number {
+  return carriedEffect(world, content, e, 'walkStepPenaltyPct', equipment) ?? PERCENT;
 }
 
 /** Whether `e` carries a good that holds its hunger and fatigue still (the wanderer's amulet). */

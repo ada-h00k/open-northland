@@ -789,15 +789,39 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           table: {
-            head: ['Местность', 'Шаг в обуви', 'Шаг босиком', 'Шагов на пару обуви'],
-            rows: [
-              ['Дорога, мостовая', '{{step.road}} с', '{{step.roadBare}} с', '{{shoes.road}}'],
-              ['Земля', '{{step.land}} с', '{{step.landBare}} с', '{{shoes.land}}'],
-              ['Песок, пляж, каменистая пустыня', '{{step.sand}} с', '{{step.sandBare}} с', '{{shoes.sand}}'],
-              ['Горы', '{{step.mountain}} с', '{{step.mountainBare}} с', '{{shoes.mountain}}'],
-              ['Снег', '{{step.snow}} с', '{{step.snowBare}} с', '{{shoes.snow}}'],
+            head: [
+              'Местность',
+              'Шаг в обуви',
+              'Шаг босиком',
+              'В обуви с Амулетом Ветра',
+              'Шагов на пару обуви',
             ],
-            num: [1, 2, 3],
+            rows: [
+              [
+                'Дорога, мостовая',
+                '{{step.road}} с',
+                '{{step.roadBare}} с',
+                '{{step.roadWind}} с',
+                '{{shoes.road}}',
+              ],
+              ['Земля', '{{step.land}} с', '{{step.landBare}} с', '{{step.landWind}} с', '{{shoes.land}}'],
+              [
+                'Песок, пляж, каменистая пустыня',
+                '{{step.sand}} с',
+                '{{step.sandBare}} с',
+                '{{step.sandWind}} с',
+                '{{shoes.sand}}',
+              ],
+              [
+                'Горы',
+                '{{step.mountain}} с',
+                '{{step.mountainBare}} с',
+                '{{step.mountainWind}} с',
+                '{{shoes.mountain}}',
+              ],
+              ['Снег', '{{step.snow}} с', '{{step.snowBare}} с', '{{step.snowWind}} с', '{{shoes.snow}}'],
+            ],
+            num: [1, 2, 3, 4],
             foot: 'С грузом в руках обувь изнашивается в {{shoes.carryWear}} раза быстрее. Сколько Энергии стоит ходьба босиком: [[article:needs|Потребности]]. Что даёт дорога: [[article:roads|Дороги и знаки]].',
           },
         },
@@ -820,9 +844,12 @@ export const ECONOMY: ArticleGroup = {
                 'Оружие и доспехи весят вместе {{step.weightHighFrom}}-{{step.weightHighTo}}',
                 '+{{step.weightHighExtra}} с',
               ],
-              ['[[good:amulet_speed|Амулет Ветра]]', '-{{step.amuletSaved}} с'],
+              [
+                '[[good:amulet_speed|Амулет Ветра]]',
+                '-{{step.amuletSaved}} с, штрафы только {{step.amuletPenaltyPct}}%',
+              ],
             ],
-            foot: 'Шаг никогда не бывает короче {{step.shortest}} с. Героев вес не замедляет. Насколько замедляется повозка: [[article:vehicles|Машины и корабли]].',
+            foot: 'Шаг никогда не бывает короче {{step.shortest}} с. Штраф: всё сверх шага в обуви по дороге, то есть более трудная местность, босые ноги и надбавки из этой таблицы. Амулет Ветра считает их сумму на {{step.amuletPenaltyPct}}%, с округлением вверх. Героев вес не замедляет. Насколько замедляется повозка: [[article:vehicles|Машины и корабли]].',
           },
         },
         {

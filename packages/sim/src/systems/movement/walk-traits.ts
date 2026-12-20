@@ -14,7 +14,7 @@ import { type ContentIndex, contentIndex } from '../../core/content-index.js';
 import { FeedHeldCells, FeedHeldTables, grown, type HeldColumns } from '../../ecs/feed-held-cells.js';
 import { PAGE_BITS, PAGE_SIZE } from '../../ecs/paged-blocks.js';
 import type { ChangeFeed, Component, Entity, World } from '../../ecs/world.js';
-import { carriedStepTicksSaved } from '../equipment/index.js';
+import { carriedStepPenaltyPct, carriedStepTicksSaved } from '../equipment/index.js';
 import type { AgeClass } from '../lifecycle/ageclass.js';
 import { stageOf, trySettlerIdentity } from '../readviews/index.js';
 import { isHeroJob } from '../readviews/jobs.js';
@@ -22,6 +22,7 @@ import { isHeroJob } from '../readviews/jobs.js';
 /** The step terms a walker carries from leg to leg, which {@link heldWalkTraits} holds. */
 export interface WalkTraits {
   stepTicksSaved: number;
+  stepPenaltyPct: number;
   equipmentWeight: number;
   age: AgeClass;
   walksSlowly: boolean;
@@ -59,6 +60,7 @@ const WALKS_FAST = 8;
 class WalkTraitsTable implements HeldColumns {
   private readonly cells: FeedHeldCells;
   private saved = new Int32Array(PAGE_SIZE).fill(UNDERIVED);
+  private penaltyPcts = new Uint8Array(PAGE_SIZE);
   private weights = new Int32Array(PAGE_SIZE);
   private flags = new Uint8Array(PAGE_SIZE);
 
@@ -82,6 +84,7 @@ class WalkTraitsTable implements HeldColumns {
     }
     const flags = this.flags[cell] as number;
     out.stepTicksSaved = this.saved[cell] as number;
+    out.stepPenaltyPct = this.penaltyPcts[cell] as number;
     out.equipmentWeight = this.weights[cell] as number;
     out.age = AGE_CLASSES[flags & AGE_MASK] as AgeClass;
     out.walksSlowly = (flags & WALKS_SLOWLY) !== 0;
@@ -92,6 +95,7 @@ class WalkTraitsTable implements HeldColumns {
     const cell = this.cells.hold(e);
     const traits = deriveTraits(this.world, this.content, e);
     this.saved[cell] = traits.stepTicksSaved;
+    this.penaltyPcts[cell] = traits.stepPenaltyPct;
     this.weights[cell] = traits.equipmentWeight;
     this.flags[cell] = packedFlags(traits);
     return cell;
@@ -114,6 +118,7 @@ class WalkTraitsTable implements HeldColumns {
       const traits = deriveTraits(this.world, this.content, e);
       if (
         this.saved[cell] !== traits.stepTicksSaved ||
+        this.penaltyPcts[cell] !== traits.stepPenaltyPct ||
         this.weights[cell] !== traits.equipmentWeight ||
         this.flags[cell] !== packedFlags(traits)
       )
@@ -125,6 +130,7 @@ class WalkTraitsTable implements HeldColumns {
   grow(capacity: number): void {
     const cells = capacity << PAGE_BITS;
     this.saved = grown(this.saved, new Int32Array(cells).fill(UNDERIVED));
+    this.penaltyPcts = grown(this.penaltyPcts, new Uint8Array(cells));
     this.weights = grown(this.weights, new Int32Array(cells));
     this.flags = grown(this.flags, new Uint8Array(cells));
   }
@@ -143,6 +149,7 @@ function deriveTraits(world: World, content: ContentSet, e: Entity): WalkTraits 
   const job = settler?.jobType ?? null;
   return {
     stepTicksSaved: equipment === undefined ? 0 : carriedStepTicksSaved(world, content, e, equipment),
+    stepPenaltyPct: carriedStepPenaltyPct(world, content, e, equipment),
     equipmentWeight:
       settler === undefined || isHeroJob(content, job)
         ? 0

@@ -191,6 +191,7 @@ export const chsKnowledge = {
       taken: '受到伤害×{factor}',
       critical: '{chance}%几率造成×{factor}伤害',
       step: '每步缩短{time}',
+      stepPenalty: '步行惩罚×{factor}',
       barefoot: '赤脚走路还会消耗体力',
       usesBoots: '{count}点',
       usesTool: '可用{count}次',

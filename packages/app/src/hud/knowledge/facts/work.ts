@@ -102,6 +102,18 @@ function stepAt(roughness: FactValue, over: Partial<typeof systems.UNMODIFIED_ST
 const stepExtra = (over: Partial<typeof systems.UNMODIFIED_STEP>): number =>
   (stepAt(DEFAULT_NODE_ROUGHNESS, over) ?? 0) - (stepAt(DEFAULT_NODE_ROUGHNESS) ?? 0);
 
+const WIND_AMULET = 'amulet_speed';
+
+/** A shod step's seconds at `roughness` for a bearer of the wind amulet. */
+function windStepAt(base: KnowledgeBase, roughness: FactValue): FactValue {
+  const equip = equipOf(base, WIND_AMULET);
+  if (equip === undefined) return undefined;
+  return stepAt(roughness, {
+    stepTicksSaved: equip.walkStepTicksSaved ?? 0,
+    stepPenaltyPct: equip.walkStepPenaltyPct ?? systems.FULL_STEP_PENALTY_PCT,
+  });
+}
+
 const shoeSteps = (base: KnowledgeBase, roughness: FactValue): FactValue => {
   const uses = equipOf(base, 'shoes')?.uses;
   return uses === undefined || roughness === undefined ? undefined : Math.ceil(uses / roughness);
@@ -342,9 +354,15 @@ export const WALK_FACTS: Readonly<Record<string, Fact>> = {
   'step.weightHighFrom': whole(HIGH_STEP_WEIGHT),
   'step.weightHighTo': whole(rowTop(HIGH_STEP_WEIGHT)),
   'step.amuletSaved': twoDecimals((base) => {
-    const saved = equipOf(base, 'amulet_speed')?.walkStepTicksSaved;
+    const saved = equipOf(base, WIND_AMULET)?.walkStepTicksSaved;
     return saved === undefined ? undefined : seconds(saved);
   }),
+  'step.amuletPenaltyPct': whole((base) => equipOf(base, WIND_AMULET)?.walkStepPenaltyPct),
+  'step.roadWind': fixedTwoDecimals((base) => windStepAt(base, ROAD_RESISTANCE)),
+  'step.landWind': fixedTwoDecimals((base) => windStepAt(base, DEFAULT_NODE_ROUGHNESS)),
+  'step.sandWind': fixedTwoDecimals((base) => windStepAt(base, groundRoughness(base, 'sand'))),
+  'step.mountainWind': fixedTwoDecimals((base) => windStepAt(base, groundRoughness(base, 'mountain'))),
+  'step.snowWind': fixedTwoDecimals((base) => windStepAt(base, groundRoughness(base, 'snow'))),
   'step.shortest': twoDecimals(seconds(systems.MIN_STEP_TICKS)),
   'step.carrierOnRoad': twoDecimals(stepAt(ROAD_RESISTANCE, { carrying: true }) ?? 0),
   'step.plateSoldierOnLand': twoDecimals((base) => {

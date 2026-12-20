@@ -34,7 +34,7 @@ import { needsOf } from '../../fixtures/settler.js';
 
 // The six amulets on the fixture goods, carrying the original's magnitudes: food and stamina top their
 // need up by 40% and never wear, strength deals 3/2, critical hit doubles one blow in five, defense
-// halves what the bearer takes, speed saves two ticks a step.
+// halves what the bearer takes, speed saves two ticks a step; our rule halves its step penalties too.
 
 const AMULET_FOOD = 23;
 const AMULET_STRENGTH = 25;
@@ -249,16 +249,19 @@ describe('need amulets', () => {
 });
 
 describe('speed amulet', () => {
-  it('saves two ticks a step, once however many are carried, and nothing once removed', () => {
+  it('saves two ticks a step and halves its penalties, once however many are carried, and nothing once removed', () => {
     const s = sim();
     const walker = needsSettlerAt(s, 0, 0, {});
-    const saved = () => walkStepModifiersOf(s.world, walker, s.content, s.tick).stepTicksSaved;
-    expect(saved()).toBe(0);
+    const terms = () => {
+      const m = walkStepModifiersOf(s.world, walker, s.content, s.tick);
+      return [m.stepTicksSaved, m.stepPenaltyPct];
+    };
+    expect(terms()).toEqual([0, 100]);
     carry(s, walker, [worn(AMULET_SPEED)]);
-    expect(saved()).toBe(2);
+    expect(terms()).toEqual([2, 50]);
     s.world.mut(walker, Equipment).misc = [worn(AMULET_SPEED), worn(AMULET_SPEED), null, null];
-    expect(saved()).toBe(2);
+    expect(terms()).toEqual([2, 50]);
     s.world.mut(walker, Equipment).misc = [null, null, null, null];
-    expect(saved()).toBe(0);
+    expect(terms()).toEqual([0, 100]);
   });
 });

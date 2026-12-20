@@ -1,4 +1,4 @@
-import type { ContentSet } from '@open-northland/data';
+import { type ContentSet, ROAD_RESISTANCE } from '@open-northland/data';
 import {
   actionPacePct,
   bootsDegreeOfUse,
@@ -31,21 +31,26 @@ import { heldWalkTraits } from './walk-traits.js';
  *
  * Before script flags: double for a baby or add two for a child,
  * then add floor(combined equipment weight / 2), except for heroes. The original applies
- * them in that order. Our rule: the walker's own pace scales the cost last, ahead of the floor, so no pace
- * walks faster than the original's fastest step and a slow one has no ceiling.
- * Turning is paced separately; navigation still chooses this sim's routes, not the original's paths.
+ * them in that order. Our rules: the penalties (roughness past a road's, then the shoes, load, stamina,
+ * age and weight terms) cost only the share a carried item leaves of their sum, rounded up; and the
+ * walker's own pace scales the cost last, ahead of the floor, so no pace walks faster than the original's
+ * fastest step and a slow one has no ceiling. Turning is paced separately; navigation still chooses this
+ * sim's routes, not the original's paths.
  */
 export function walkStepTicks(roughness: number, m: WalkStepModifiers): number {
-  let cost =
-    ROUGHNESS_TICKS_PER_LEVEL * roughness +
-    BASE_STEP_TICKS -
-    m.stepTicksSaved +
+  const roadRoughness = Math.min(roughness, ROAD_RESISTANCE);
+  let cost = ROUGHNESS_TICKS_PER_LEVEL * roadRoughness + BASE_STEP_TICKS - m.stepTicksSaved;
+  let penalty =
+    ROUGHNESS_TICKS_PER_LEVEL * (roughness - roadRoughness) +
     (m.shoes ? 0 : BAREFOOT_STEP_TICKS) +
     (m.carrying ? CARRYING_STEP_TICKS : 0) +
     (m.tired ? TIRED_STEP_TICKS : 0);
-  if (m.age === 'baby') cost *= 2;
-  else if (m.age === 'child') cost += 2;
-  cost += Math.floor(m.equipmentWeight / EQUIPMENT_WEIGHT_PER_STEP_TICK);
+  if (m.age === 'baby') {
+    cost *= BABY_STEP_FACTOR;
+    penalty *= BABY_STEP_FACTOR;
+  } else if (m.age === 'child') penalty += CHILD_STEP_TICKS;
+  penalty += Math.floor(m.equipmentWeight / EQUIPMENT_WEIGHT_PER_STEP_TICK);
+  cost += Math.ceil((penalty * m.stepPenaltyPct) / FULL_STEP_PENALTY_PCT);
   if (m.walksSlowly) cost *= SCRIPT_SLOW_FACTOR;
   if (m.walksFast) cost -= SCRIPT_FAST_TICKS;
   cost += cartDragTicks(cost, m.cartSpeedLossPercent);
@@ -59,6 +64,8 @@ export interface WalkStepModifiers {
   readonly shoes: boolean;
   /** Ticks carried items take off the base step: the speed amulet's 2. */
   readonly stepTicksSaved: number;
+  /** Percent of the step's penalties the walker pays: the speed amulet's 50, else all. */
+  readonly stepPenaltyPct: number;
   /** Hauling a good. */
   readonly carrying: boolean;
   /** The drag of the laden hauling cart in hand, in percent of the step (`haulingCartSpeedLossPercent`);
@@ -83,6 +90,10 @@ export const REFERENCE_STEP_TICKS = 8;
 const BAREFOOT_STEP_TICKS = 2;
 const CARRYING_STEP_TICKS = 1;
 const TIRED_STEP_TICKS = 2;
+const BABY_STEP_FACTOR = 2;
+const CHILD_STEP_TICKS = 2;
+/** A walker that pays every penalty of its step: one carrying nothing that lightens them. */
+export const FULL_STEP_PENALTY_PCT = 100;
 const SCRIPT_SLOW_FACTOR = 2;
 const SCRIPT_FAST_TICKS = 2;
 /** The combined equipment weight that adds one tick to a step, rounded down. */
@@ -98,6 +109,7 @@ export const ROUGHNESS_MAX_ON_MAPS = 5;
 export const MAX_STEP_TICKS = walkStepTicks(ROUGHNESS_MAX_ON_MAPS, {
   shoes: false,
   stepTicksSaved: 0,
+  stepPenaltyPct: FULL_STEP_PENALTY_PCT,
   carrying: true,
   cartSpeedLossPercent: 0,
   tired: true,
@@ -112,6 +124,7 @@ export const MAX_STEP_TICKS = walkStepTicks(ROUGHNESS_MAX_ON_MAPS, {
 export const UNMODIFIED_STEP: WalkStepModifiers = {
   shoes: false,
   stepTicksSaved: 0,
+  stepPenaltyPct: FULL_STEP_PENALTY_PCT,
   carrying: false,
   cartSpeedLossPercent: 0,
   tired: false,

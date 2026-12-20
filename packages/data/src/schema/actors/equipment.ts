@@ -98,9 +98,9 @@ export type EquipArrowWard = z.infer<typeof EquipArrowWard>;
  * original's step cost drops by a fixed two ticks while a live pair is worn (`sim` `walkStepTicks`).
  *
  * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `walkStepTicksSaved`,
- * `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while the good sits live
- * in a misc slot. A second copy adds nothing: the original
- * asks only whether one is carried.
+ * `walkStepPenaltyPct`, `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while
+ * the good sits live in a misc slot. A second copy adds nothing: the original asks only whether one is
+ * carried.
  */
 export const EquipClass = z
   .strictObject({
@@ -148,6 +148,9 @@ export const EquipClass = z
     damageTakenPct: z.number().int().min(0).max(100).optional(),
     /** Ticks taken off every step of the bearer's walk, before the age and weight terms (speed amulet 2). */
     walkStepTicksSaved: z.number().int().positive().optional(),
+    /** Percent of a step's penalties the bearer pays, their sum rounded up: rougher ground than a road, bare
+     *  feet, a load, fatigue, childhood and gear weight. Our rule (wind amulet 50). */
+    walkStepPenaltyPct: z.number().int().min(0).max(100).optional(),
     /** Percent of full frost applied to a surviving target per 100% of its max hit points dealt (frost amulet). */
     frostOnHitPct: z.number().int().positive().optional(),
     /** The bearer's hunger and fatigue stand still: time, work and a barefoot step add nothing to them, while
@@ -170,6 +173,7 @@ export const EquipClass = z
         e.criticalHit === undefined &&
         e.damageTakenPct === undefined &&
         e.walkStepTicksSaved === undefined &&
+        e.walkStepPenaltyPct === undefined &&
         e.frostOnHitPct === undefined &&
         e.holdsBodyNeeds === undefined &&
         e.needDrainRelief === undefined &&

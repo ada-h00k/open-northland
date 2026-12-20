@@ -210,6 +210,7 @@ export const itKnowledge = {
       taken: 'Danno subito ×{factor}',
       critical: '{chance}% di probabilità di un colpo ×{factor}',
       step: 'Passo più breve di {time}',
+      stepPenalty: 'Penalità del passo ×{factor}',
       barefoot: 'Camminare scalzi costa anche energia',
       usesBoots: '{count} punti',
       usesTool: '{count} usi',

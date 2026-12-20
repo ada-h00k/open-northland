@@ -601,7 +601,11 @@ export const SETTLERS: ArticleGroup = {
                 '每次攻击',
               ],
               ['[[good:amulet_defense|防御护符]]', '受到伤害×{{amulet.defenseFactor}}', '每次受击'],
-              ['[[good:amulet_speed|疾风护符]]', '每步快{{step.amuletSaved}}秒', '每一步'],
+              [
+                '[[good:amulet_speed|疾风护符]]',
+                '每步快{{step.amuletSaved}}秒，步行惩罚仅计{{step.amuletPenaltyPct}}%',
+                '每一步',
+              ],
             ],
             foot: '铸币厂已不再制作营养护符和耐力护符：只能在地图上找到，或通过贸易和贡品获得。',
           },

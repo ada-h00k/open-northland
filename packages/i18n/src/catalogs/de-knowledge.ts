@@ -210,6 +210,7 @@ export const deKnowledge = {
       taken: 'Erlittener Schaden ×{factor}',
       critical: '{chance}% Chance auf ×{factor}',
       step: 'Schritt {time} kürzer',
+      stepPenalty: 'Schrittaufschläge ×{factor}',
       barefoot: 'Barfuß kostet Gehen auch Energie',
       usesBoots: '{count} Punkte',
       usesTool: '{count} Einsätze',

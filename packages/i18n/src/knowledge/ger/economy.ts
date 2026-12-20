@@ -798,15 +798,39 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           table: {
-            head: ['Gelände', 'Schritt mit Schuhen', 'Schritt barfuß', 'Schritte je Paar Schuhe'],
-            rows: [
-              ['Straße, Pflaster', '{{step.road}} s', '{{step.roadBare}} s', '{{shoes.road}}'],
-              ['Land', '{{step.land}} s', '{{step.landBare}} s', '{{shoes.land}}'],
-              ['Sand, Strand, Steinwüste', '{{step.sand}} s', '{{step.sandBare}} s', '{{shoes.sand}}'],
-              ['Gebirge', '{{step.mountain}} s', '{{step.mountainBare}} s', '{{shoes.mountain}}'],
-              ['Schnee', '{{step.snow}} s', '{{step.snowBare}} s', '{{shoes.snow}}'],
+            head: [
+              'Gelände',
+              'Schritt mit Schuhen',
+              'Schritt barfuß',
+              'Mit Schuhen und Windamulett',
+              'Schritte je Paar Schuhe',
             ],
-            num: [1, 2, 3],
+            rows: [
+              [
+                'Straße, Pflaster',
+                '{{step.road}} s',
+                '{{step.roadBare}} s',
+                '{{step.roadWind}} s',
+                '{{shoes.road}}',
+              ],
+              ['Land', '{{step.land}} s', '{{step.landBare}} s', '{{step.landWind}} s', '{{shoes.land}}'],
+              [
+                'Sand, Strand, Steinwüste',
+                '{{step.sand}} s',
+                '{{step.sandBare}} s',
+                '{{step.sandWind}} s',
+                '{{shoes.sand}}',
+              ],
+              [
+                'Gebirge',
+                '{{step.mountain}} s',
+                '{{step.mountainBare}} s',
+                '{{step.mountainWind}} s',
+                '{{shoes.mountain}}',
+              ],
+              ['Schnee', '{{step.snow}} s', '{{step.snowBare}} s', '{{step.snowWind}} s', '{{shoes.snow}}'],
+            ],
+            num: [1, 2, 3, 4],
             foot: 'Mit Last in den Händen nutzen sich Schuhe {{shoes.carryWear}} Mal schneller ab. Wie viel Energie Barfußgehen kostet: [[article:needs|Bedürfnisse]]. Was eine Straße bringt: [[article:roads|Straßen und Wegweiser]].',
           },
         },
@@ -829,9 +853,12 @@ export const ECONOMY: ArticleGroup = {
                 'Waffe und Rüstung wiegen zusammen {{step.weightHighFrom}}-{{step.weightHighTo}}',
                 '+{{step.weightHighExtra}} s',
               ],
-              ['[[good:amulet_speed|Windamulett]]', '-{{step.amuletSaved}} s'],
+              [
+                '[[good:amulet_speed|Windamulett]]',
+                '-{{step.amuletSaved}} s, Aufschläge nur zu {{step.amuletPenaltyPct}}%',
+              ],
             ],
-            foot: 'Ein Schritt dauert nie weniger als {{step.shortest}} s. Helden bremst das Gewicht nicht. Wie stark ein Karren bremst: [[article:vehicles|Fahrzeuge und Schiffe]].',
+            foot: 'Ein Schritt dauert nie weniger als {{step.shortest}} s. Aufschlag ist alles über einem Schritt mit Schuhen auf der Straße: schwereres Gelände, nackte Füße und die Zuschläge dieser Tabelle. Das Windamulett zählt ihre Summe zu {{step.amuletPenaltyPct}}%, aufgerundet. Helden bremst das Gewicht nicht. Wie stark ein Karren bremst: [[article:vehicles|Fahrzeuge und Schiffe]].',
           },
         },
         {
