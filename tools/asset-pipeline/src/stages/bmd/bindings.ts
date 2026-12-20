@@ -9,10 +9,12 @@ import {
   extractJobChangeGraphics,
   extractLandscapeDrawnBobs,
   extractLandscapeGraphics,
+  extractMunitionGraphics,
   extractPaletteIndex,
   extractParticleGraphics,
   iniBytesToSections,
   type JobBaseGraphicsBinding,
+  MUNITION_SPRITES_INI,
   type PaletteAlias,
   type RuleSection,
 } from '@open-northland/formats/ini';
@@ -151,6 +153,16 @@ const GRAPHICS_BINDING_SOURCES: readonly GraphicsBindingSource[] = [
     path: `${INIS}/particel/particel.cif`,
     encrypted: true,
     read: extractParticleGraphics,
+    dedupe: true,
+  },
+  /** The flying sprites a pack draws for the missiles the engine adds; a pack may ship none. */
+  {
+    path: MUNITION_SPRITES_INI,
+    load: async (roots) => {
+      const path = await resolveSourceFile(roots, MUNITION_SPRITES_INI);
+      return path === undefined ? [] : iniBytesToSections(await readSourceFile(roots, path));
+    },
+    read: extractMunitionGraphics,
     dedupe: true,
   },
   /** The readable human graphics rules. */

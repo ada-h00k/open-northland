@@ -238,6 +238,10 @@ export type PersonJobOf = (who: PersonJobView) => number | null;
  *  of it. */
 export type PlayedJobOf = (who: PersonView) => number | null;
 
+/** The job whose look a settler of `tribe` and played `jobType` draws while it performs `atomicId`, when
+ *  the content hands the motion to another class's body; undefined for its own. */
+export type AtomicLookOf = (tribe: number, jobType: number, atomicId: number) => number | undefined;
+
 /** A settler's stage before grown (`Age.stage`), or undefined for a grown one. */
 export function readStage(components: Readonly<Record<string, unknown>>): PersonStage | undefined {
   const stage = (components.Age as { stage?: unknown } | undefined)?.stage;

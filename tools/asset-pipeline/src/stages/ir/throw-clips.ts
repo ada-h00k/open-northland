@@ -9,6 +9,7 @@ import type {
 
 // The throw of a carried javelin. The soldier bodies carry a spear throw the original binds to no atomic;
 // Open Northland binds it for every fighting job whose body draws it, timed off the tribe's spear attack.
+// A soldier of another weapon class throws as the tribe's spearman, whose body holds the spear.
 
 /** The atomic slot the sim plays a throw in, and the attack slot a fighting job binds. */
 const THROW_ATOMIC = 83;
@@ -18,7 +19,7 @@ const SPEAR_ATTACK_SEQUENCE = 'human_man_Warrior_spear_attack';
 /** A soldier clip stores six facings and mirrors the other two. */
 const STORED_FACINGS = 6;
 /** The clip frame the spear has left the hand on, measured on the viking body's drawn frames. */
-const RELEASE_FRAME = 14;
+const RELEASE_FRAME = 12;
 const EVENT_ATTACK = 25;
 const EVENT_SOUND = 34;
 
@@ -26,7 +27,7 @@ type ThrowTribe = Pick<TribeType, 'typeId' | 'id' | 'atomicBindings'>;
 
 export interface ThrowClipTables<T extends ThrowTribe> {
   readonly tribes: readonly T[];
-  readonly jobs: readonly Pick<JobType, 'typeId' | 'baseJob'>[];
+  readonly jobs: readonly Pick<JobType, 'typeId' | 'baseJob' | 'plays'>[];
   readonly jobGraphics: readonly Pick<JobGraphics, 'tribe' | 'job' | 'body'>[];
   readonly bobSequences: readonly BobSequenceSet[];
   readonly gfxAtomics: readonly GfxAnimAtomic[];
@@ -48,13 +49,20 @@ export function withEngineThrowClips<T extends ThrowTribe>(tables: ThrowClipTabl
       (g) => g.tribe === tribe.typeId && g.action === ATTACK_ATOMIC && g.bodySeq === SPEAR_ATTACK_SEQUENCE,
     );
     if (spear === undefined) return tribe;
+    const spearman = spearmanOf(tables, tribe.typeId);
     const name = `${tribe.id}_soldier_throw`;
     const bound: ThrowTribe['atomicBindings'] = [];
     let length = 0;
     for (const { jobType, atomicId } of tribe.atomicBindings) {
       if (atomicId !== ATTACK_ATOMIC || bound.some((b) => b.jobType === jobType)) continue;
       if (tribe.atomicBindings.some((b) => b.jobType === jobType && b.atomicId === THROW_ATOMIC)) continue;
-      const sequences = bodySequences(tables, tribe.typeId, jobType);
+      const lookJob =
+        spearman !== undefined &&
+        inRanksOf(tables, jobType, spearman.job) &&
+        !wieldsSpear(tables, tribe.typeId, jobType)
+          ? spearman.job
+          : undefined;
+      const sequences = bodySequences(tables, tribe.typeId, lookJob ?? jobType);
       const thrown = sequences?.find((s) => s.name === THROW_SEQUENCE);
       const attack = sequences?.find((s) => s.name === SPEAR_ATTACK_SEQUENCE);
       if (thrown === undefined || attack === undefined) continue;
@@ -73,6 +81,7 @@ export function withEngineThrowClips<T extends ThrowTribe>(tables: ThrowClipTabl
           return Array.from({ length }, (_, frame) => block * length + frame);
         }),
         mode: 0,
+        ...(lookJob !== undefined ? { lookJob } : {}),
       });
       bound.push({ jobType, atomicId: THROW_ATOMIC, animation: name });
     }
@@ -81,6 +90,30 @@ export function withEngineThrowClips<T extends ThrowTribe>(tables: ThrowClipTabl
     return { ...tribe, atomicBindings: [...tribe.atomicBindings, ...bound] };
   });
   return { tribes, gfxAtomics, atomicAnimations };
+}
+
+const spearAttacks = (tables: ThrowClipTables<ThrowTribe>, tribe: number): GfxAnimAtomic[] =>
+  tables.gfxAtomics.filter(
+    (g) => g.tribe === tribe && g.action === ATTACK_ATOMIC && g.bodySeq === SPEAR_ATTACK_SEQUENCE,
+  );
+
+function wieldsSpear(tables: ThrowClipTables<ThrowTribe>, tribe: number, job: number): boolean {
+  return spearAttacks(tables, tribe).some((g) => g.job === job);
+}
+
+/** The tribe's spear soldier the other weapon classes throw as: the last spear class of the ranks, a
+ *  hero apart. */
+function spearmanOf(tables: ThrowClipTables<ThrowTribe>, tribe: number): GfxAnimAtomic | undefined {
+  return spearAttacks(tables, tribe)
+    .filter((g) => tables.jobs.find((j) => j.typeId === g.job)?.plays?.hero === undefined)
+    .sort((a, b) => b.job - a.job)[0];
+}
+
+/** Whether `job` is a soldier of the profession `spearJob` plays, no hero. */
+function inRanksOf(tables: ThrowClipTables<ThrowTribe>, job: number, spearJob: number): boolean {
+  const plays = (id: number) => tables.jobs.find((j) => j.typeId === id)?.plays;
+  const own = plays(job);
+  return own !== undefined && own.hero === undefined && own.profession === plays(spearJob)?.profession;
 }
 
 /** The sequences of the body `job` of `tribe` draws: its own record's, else its base job's. A body that

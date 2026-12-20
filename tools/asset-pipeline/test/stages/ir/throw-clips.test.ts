@@ -10,7 +10,7 @@ const THROW = 83;
 const ATTACK_FRAMES = 18;
 const THROW_FRAMES = 27;
 const FACINGS = 6;
-const RELEASE_FRAME = 14;
+const RELEASE_FRAME = 12;
 /** The stored facing block each of the eight facings draws, as the spear attack lays them out. */
 const FACING_BLOCKS = [4, 5, 0, 1, 2, 3, 3, 5];
 
@@ -38,9 +38,9 @@ function tables() {
       },
     ],
     jobs: [
-      { typeId: SOLDIER },
-      { typeId: SPEARMAN, baseJob: SOLDIER },
-      { typeId: SWORDSMAN, baseJob: SOLDIER },
+      { typeId: SOLDIER, plays: { profession: SOLDIER } },
+      { typeId: SPEARMAN, baseJob: SOLDIER, plays: { profession: SOLDIER, armed: true as const } },
+      { typeId: SWORDSMAN, baseJob: SOLDIER, plays: { profession: SOLDIER, armed: true as const } },
     ],
     jobGraphics: [
       { tribe: VIKING, job: SOLDIER, body: 'data/engine2d/bin/bobs/soldier.bmd' },
@@ -80,12 +80,22 @@ describe('withEngineThrowClips', () => {
     const out = withEngineThrowClips(tables());
     expect(out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === THROW)).toEqual([
       { jobType: SPEARMAN, atomicId: THROW, animation: 'viking_soldier_throw' },
+      { jobType: SWORDSMAN, atomicId: THROW, animation: 'viking_soldier_throw' },
     ]);
     const record = out.gfxAtomics.find((g) => g.action === THROW);
+    expect(record?.lookJob).toBeUndefined();
     expect(record).toMatchObject({ tribe: VIKING, job: SPEARMAN, bodySeq: 'human_man_Warrior_spear_throw' });
     expect(record?.dirFrames.map((frames) => [frames[0], frames.length])).toEqual(
       FACING_BLOCKS.map((block) => [block * THROW_FRAMES, THROW_FRAMES]),
     );
+  });
+
+  it('has a soldier of another weapon class throw as the spearman, whose body holds the spear', () => {
+    const out = withEngineThrowClips(tables());
+    expect(out.gfxAtomics.find((g) => g.action === THROW && g.job === SWORDSMAN)).toMatchObject({
+      bodySeq: 'human_man_Warrior_spear_throw',
+      lookJob: SPEARMAN,
+    });
   });
 
   it('times the throw off the spear attack, releasing as the spear leaves the hand', () => {
@@ -102,10 +112,14 @@ describe('withEngineThrowClips', () => {
 
   it('leaves a pack that binds its own throw alone', () => {
     const source = tables();
-    const own = { jobType: SPEARMAN, atomicId: THROW, animation: 'pack_throw' };
-    source.tribes[0]?.atomicBindings.push(own);
+    const own = [SPEARMAN, SWORDSMAN].map((jobType) => ({
+      jobType,
+      atomicId: THROW,
+      animation: 'pack_throw',
+    }));
+    source.tribes[0]?.atomicBindings.push(...own);
     const out = withEngineThrowClips(source);
-    expect(out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === THROW)).toEqual([own]);
+    expect(out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === THROW)).toEqual(own);
     expect(out.atomicAnimations).toHaveLength(1);
   });
 });

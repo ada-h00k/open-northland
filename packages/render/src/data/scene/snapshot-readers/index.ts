@@ -26,6 +26,7 @@ export {
   readUpgradeTypeId,
 } from './static-readers.js';
 export {
+  type AtomicLookOf,
   type CraftPerformance,
   type PersonJobOf,
   type PlayedJobOf,

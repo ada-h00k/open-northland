@@ -38,6 +38,7 @@ import { loadHumanPalettes } from './human-palettes.js';
 import { correctJobExperience } from './job-experience.js';
 import { loadJobGraphics } from './job-graphics.js';
 import { resolveLandscapeGroups } from './landscape-groups.js';
+import { loadMunitionSprites, withMunitionSprites } from './munition-sprites.js';
 import { loadNightLights } from './night-lights.js';
 import { withPersonLanes } from './people.js';
 import { withoutUnpermittedJobs } from './permitted-jobs.js';
@@ -136,7 +137,10 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     landscapeGfx,
   );
   const particleFile = 'Data/engine2d/inis/particel/particel.cif';
-  const particles = await loadCifTable(roots, particleFile, extractParticles, []);
+  const particles = withMunitionSprites(
+    await loadCifTable(roots, particleFile, extractParticles, []),
+    await loadMunitionSprites(roots),
+  );
   const humanVoices = await loadCifTable(
     roots,
     'Data/engine2d/inis/humans/sounds.cif',

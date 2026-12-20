@@ -22,7 +22,7 @@ const FIRST_LANE_Y = 3;
 const LANE_STEP = 3;
 const ENDURANCE = 1_000_000;
 /** The five pile states of the good on the ground, one javelin to five. */
-const PILES = { x: 3, y: 19, step: 2, states: 5 };
+const PILES = { x: 6, y: 1, step: 2, states: 5 };
 const RUN_TICKS = 150;
 
 interface Cast {
@@ -67,7 +67,7 @@ const PILED = (PILES.states * (PILES.states + 1)) / 2;
 export const javelinScene: SceneDefinition = {
   id: 'javelin',
   seed: 41,
-  terrain: grassTerrain(28, 23),
+  terrain: grassTerrain(28, 18),
   graphicTribes: NATIONS,
   initialZoom: 1,
   runTicks: RUN_TICKS,

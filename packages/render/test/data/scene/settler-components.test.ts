@@ -169,4 +169,26 @@ describe('buildSpriteScene - settler stance & component reads', () => {
       3: SOLDIER,
     });
   });
+
+  it("draws a motion another class's body holds with that class's look, whatever weapon is worn", () => {
+    const SWORDSMAN = 35;
+    const SPEARMAN = 33;
+    const SWORD_GOOD = 42;
+    const THROW = 83;
+    const WALK_OFF = 1;
+    const thrower = (ref: number, atomicId: number) =>
+      entity(ref, ref, 0, {
+        Settler: { tribe: 1, jobType: SWORDSMAN },
+        Equipment: { weapon: { goodType: SWORD_GOOD } },
+        CurrentAtomic: { atomicId, duration: 27, targetEntity: null, targetTile: null },
+      });
+    const items = buildSpriteScene(snapshotOf([thrower(1, THROW), thrower(2, WALK_OFF)]), {
+      atomicLookOf: (_tribe, jobType, atomicId) =>
+        jobType === SWORDSMAN && atomicId === THROW ? SPEARMAN : undefined,
+    });
+    const byRef = (ref: number) => items.find((d) => d.ref === ref);
+    expect(byRef(1)).toMatchObject({ jobType: SPEARMAN, atomicId: THROW });
+    expect(byRef(1)?.weaponGood).toBeUndefined();
+    expect(byRef(2)).toMatchObject({ jobType: SWORDSMAN, weaponGood: SWORD_GOOD });
+  });
 });

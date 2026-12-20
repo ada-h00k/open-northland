@@ -37,6 +37,7 @@ import {
 import { signpostLinkIds } from '../signpost-boards.js';
 import { isIndoorSettler, targetPositionsOf } from '../snapshot-index.js';
 import {
+  type AtomicLookOf,
   classify,
   type PlayedJobOf,
   readPosition,
@@ -134,6 +135,8 @@ export interface SpriteSceneOptions {
   readonly shotShapes?: ShotShapeLookup | undefined;
   /** The job a settler is played as, which its look, palette and arrow key by; absent, its trade. */
   readonly playedJobOf?: PlayedJobOf | undefined;
+  /** The look a motion borrows from another class; absent, every settler draws its own. */
+  readonly atomicLookOf?: AtomicLookOf | undefined;
 }
 
 /**
@@ -485,6 +488,7 @@ function collectScene(
     firingPosts,
     shotShapes,
     playedJobOf,
+    atomicLookOf,
   } = opts;
   const list = order?.list ?? new DrawList();
   list.begin();
@@ -503,6 +507,7 @@ function collectScene(
     palisades: palisadeLayoutOf(snapshot, elevation),
     launch: { snapshot, posts: firingPosts, shapes: shotShapes, playedJobOf, held: incremental?.launches },
     playedJobOf,
+    atomicLookOf,
   };
   incremental?.launches.forgetLanded(snapshot);
 

@@ -1,6 +1,7 @@
 import type { TextureSource } from 'pixi.js';
 import type { CartRecipe, CharacterPalette } from '../../data/palettes/human-palettes.js';
 import type {
+  AtomicLookOf,
   FiringPostLookup,
   InHouseProgramLookup,
   PlayedJobOf,
@@ -149,6 +150,8 @@ export interface SpriteSheet {
   readonly inHousePrograms?: InHouseProgramLookup;
   /** The job a settler is played as, which its look, palette and arrow key by; absent, its trade. */
   readonly playedJobOf?: PlayedJobOf;
+  /** The look a motion borrows from another class: a swordsman's throw is the spearman's. */
+  readonly atomicLookOf?: AtomicLookOf;
   /** Persistent holy-fire effects anchored to mature homes. */
   readonly holyFire?: import('../../data/scene/holy-fire.js').HolyFireLookup;
   /** The measured firing posts garrison shots leave from. */

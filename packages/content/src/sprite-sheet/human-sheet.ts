@@ -29,6 +29,7 @@ import {
   GUIDEPOST_POST_BOB,
   guidepostPlayerAtlas,
 } from '../guidepost-gfx.js';
+import { atomicLookLookup } from '../ir/atomic-looks.js';
 import {
   HOLY_FIRE_EFFECT_NAME,
   inHouseProgramLookup,
@@ -273,6 +274,7 @@ export async function loadGrowingHumanSpriteSheet(
     firingPosts: firingPostLookup(buildings.sources),
     shotShapes: shotShapeLookup(ir),
     playedJobOf: playedJobLookup(ir),
+    atomicLookOf: atomicLookLookup(ir),
     chimneys: chimneyLookup(ir),
     nightLights: nightLightLookup(ir, HOUSE_ATLAS),
     vehicleLanterns: vehicleLanternLookup(ir, tribes[0]),

@@ -7,6 +7,7 @@ import { assignPalisadeFields, type PalisadeLayout } from '../palisades/connecti
 import type { LaunchContext } from '../projectiles/launch.js';
 import type { SettlerPose } from '../settler-pose.js';
 import {
+  type AtomicLookOf,
   assignStaticFields,
   type PlayedJobOf,
   readHaulingCartDriver,
@@ -35,6 +36,7 @@ export interface SceneBuild {
   readonly palisades: PalisadeLayout;
   readonly launch: LaunchContext;
   readonly playedJobOf: PlayedJobOf | undefined;
+  readonly atomicLookOf: AtomicLookOf | undefined;
 }
 
 export function assembleItem(
@@ -61,6 +63,7 @@ export function assembleItem(
         pose.targetFacing,
         build.snapshot.tick,
         build.playedJobOf,
+        build.atomicLookOf,
       );
       readHaulingCartDriver(item, components, build.snapshot, build.playedJobOf);
       break;

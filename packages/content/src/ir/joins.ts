@@ -581,6 +581,7 @@ export function tribeJobSeqs(ir: ContentIr | null, tribe: number, jobs: readonly
     const jobAttacks: TribeClip[] = [];
     for (const row of own?.atomics ?? []) {
       if (row.bodySeq === undefined) continue;
+      if (row.lookJob !== undefined) continue; // another class's look plays it
       nameHead(row.bodySeq, row.headSeq);
       if (row.subId !== undefined) continue;
       const program = { dirFrames: row.dirFrames, ...(row.mode !== undefined ? { mode: row.mode } : {}) };

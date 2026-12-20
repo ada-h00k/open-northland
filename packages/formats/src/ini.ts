@@ -88,6 +88,12 @@ export {
   extractLandscapeGroups,
   extractTrianglePatternTypes,
 } from './ini/types/landscape.js';
+export {
+  extractMunitionGraphics,
+  extractMunitionSprites,
+  MUNITION_SPRITES_INI,
+  type MunitionSprite,
+} from './ini/types/munition-sprites.js';
 export { extractParticleGraphics, extractParticles } from './ini/types/particles.js';
 export {
   VEHICLE_JOB_ID_OFFSET,

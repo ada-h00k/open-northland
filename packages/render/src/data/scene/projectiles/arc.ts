@@ -35,6 +35,14 @@ export const BOW_LAUNCH_HEIGHT_PX = 26;
  */
 export const SHOT_STRIKE_HEIGHT_PX = 16;
 
+/**
+ * The height (screen px) a thrown missile leaves the hand at, the thrower's arm raised over his
+ * shoulder, and its peak as a fraction of the chord: a throw flies nearly straight. Drawn-look
+ * approximations.
+ */
+export const THROW_LAUNCH_HEIGHT_PX = 32;
+export const THROW_ARC_PEAK_FRACTION = 0.035;
+
 /** Where a drawn shot leaves from: screen px off its release point's projection on the ground plane, which
  *  the flight closes by the time it lands, and the height above the ground. A shot from a building falls
  *  from its height; any other lobs. */
@@ -43,10 +51,21 @@ export interface ShotLaunch {
   readonly dy: number;
   readonly height: number;
   readonly falls: boolean;
+  /** The lob's peak as a fraction of the chord; absent, {@link PROJECTILE_ARC_PEAK_FRACTION}. */
+  readonly peakFraction?: number;
 }
 
 /** A shot from a bowman standing on the ground. */
 export const BOW_LAUNCH: ShotLaunch = { dx: 0, dy: 0, height: BOW_LAUNCH_HEIGHT_PX, falls: false };
+
+/** A missile thrown by a man standing on the ground. */
+export const THROW_LAUNCH: ShotLaunch = {
+  dx: 0,
+  dy: 0,
+  height: THROW_LAUNCH_HEIGHT_PX,
+  falls: false,
+  peakFraction: THROW_ARC_PEAK_FRACTION,
+};
 
 /** Height above the ground in screen px, riding the lift draw channel and never the depth key, plus the
  *  arrow's rotation in radians, tangent to the arc. */
@@ -101,7 +120,7 @@ export function projectileArc(
   const chord = Math.hypot(screenDx, screenDy);
   if (chord === 0) return { ...currentScreen, lift: SHOT_STRIKE_HEIGHT_PX, rotation: 0 };
 
-  const arc = launch.falls ? coverFall(launch.height, p) : groundLob(chord, launch.height, p);
+  const arc = launch.falls ? coverFall(launch.height, p) : groundLob(chord, launch, p);
   return {
     x: startX + screenDx * p,
     y: startY + screenDy * p,
@@ -112,8 +131,12 @@ export function projectileArc(
 
 /** A shot loosed from the bow: the lob `4·peak·p·(1−p)` over the straight line from the launch height
  *  down to the strike height. */
-function groundLob(chord: number, launchHeight: number, p: number): ArcSample {
-  const peak = Math.min(chord * PROJECTILE_ARC_PEAK_FRACTION, PROJECTILE_ARC_PEAK_MAX_PX);
+function groundLob(chord: number, launch: ShotLaunch, p: number): ArcSample {
+  const launchHeight = launch.height;
+  const peak = Math.min(
+    chord * (launch.peakFraction ?? PROJECTILE_ARC_PEAK_FRACTION),
+    PROJECTILE_ARC_PEAK_MAX_PX,
+  );
   const drop = SHOT_STRIKE_HEIGHT_PX - launchHeight;
   return {
     height: launchHeight + drop * p + 4 * peak * p * (1 - p),

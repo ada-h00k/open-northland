@@ -37,6 +37,9 @@ export const GfxAnimAtomic = z.strictObject({
   /** `logicinhouseatomicsubid` - a sub-clip an in-house program plays by `(action, subId)`, never the
    *  action's own clip; absent on the plain records. */
   subId: z.number().int().positive().optional(),
+  /** The job whose character plays the clip in place of {@link job}'s own. Open Northland's, for a
+   *  motion only another class's body draws: a swordsman's throw is the spearman's. */
+  lookJob: TypeId.optional(),
   source: Provenance.optional(),
 });
 export type GfxAnimAtomic = z.infer<typeof GfxAnimAtomic>;

@@ -44,6 +44,7 @@ describe('frost on a drawn body', () => {
       undefined,
       tick,
       undefined,
+      undefined,
     );
     expect(item).toMatchObject({
       atomicId: 24,

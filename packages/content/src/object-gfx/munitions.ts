@@ -1,5 +1,10 @@
 import type { MunitionBinding, ParticleRef, ShotShape, ShotShapeLookup } from '@open-northland/render';
-import { arrowShapeById, DEFAULT_ARROW_SHAPE, JAVELIN_SHAPE } from '../catalog/arrow-shapes.js';
+import {
+  arrowShapeById,
+  DEFAULT_ARROW_SHAPE,
+  JAVELIN_ARROW_SHAPE,
+  JAVELIN_SHAPE,
+} from '../catalog/arrow-shapes.js';
 import { MUNITION_ARROW, MUNITION_JAVELIN } from '../catalog/ids/weapons.js';
 import type { ContentIr } from '../ir/rows.js';
 import { particleRef } from './particles.js';
@@ -68,7 +73,7 @@ export function shotShapeLookup(ir: ContentIr | null): ShotShapeLookup {
   }
   const ownJavelin = (ir?.particles ?? []).some((p) => p.munitionType === MUNITION_JAVELIN);
   return (tribe, job, munition) => {
-    if (munition === MUNITION_JAVELIN && !ownJavelin) return JAVELIN_SHAPE;
+    if (munition === MUNITION_JAVELIN) return ownJavelin ? JAVELIN_SHAPE : JAVELIN_ARROW_SHAPE;
     return shapes.get(`${tribe}:${job}`) ?? DEFAULT_ARROW_SHAPE;
   };
 }

@@ -9,6 +9,7 @@ import { projectileArc } from '../projectiles/arc.js';
 import { type LaunchContext, shotLookOf } from '../projectiles/launch.js';
 import { SIGNPOST_BOARD_FRAMES, signpostBoardSteps, signpostBoards } from '../signpost-boards.js';
 import {
+  type AtomicLookOf,
   assignStaticFields,
   copyStaticFields,
   type PlayedJobOf,
@@ -52,6 +53,7 @@ export function assignSettlerFields(
   targetFacing: number | undefined,
   tick: number,
   playedJobOf: PlayedJobOf | undefined,
+  atomicLookOf: AtomicLookOf | undefined,
 ): void {
   if (actingAtomic !== null) {
     item.atomicId = actingAtomic;
@@ -95,7 +97,13 @@ export function assignSettlerFields(
   if (jobType !== undefined) item.jobType = jobType;
   const tribe = readSettlerTribe(components);
   if (tribe !== undefined) item.tribe = tribe;
-  const weaponGood = readEquipmentWeaponGood(components);
+  const borrowed =
+    atomicLookOf === undefined || tribe === undefined || jobType === undefined || item.atomicId === undefined
+      ? undefined
+      : atomicLookOf(tribe, jobType, item.atomicId);
+  // A borrowed look is its class's as it stands, so the weapon in the slot picks no other.
+  if (borrowed !== undefined) item.jobType = borrowed;
+  const weaponGood = borrowed === undefined ? readEquipmentWeaponGood(components) : undefined;
   if (weaponGood !== undefined) item.weaponGood = weaponGood;
   const armorGood = readEquipmentArmorGood(components);
   if (armorGood !== undefined) item.armorGood = armorGood;

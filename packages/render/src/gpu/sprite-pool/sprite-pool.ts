@@ -1352,6 +1352,7 @@ export class SpritePool {
         ...(this.sheet?.firingPosts !== undefined ? { firingPosts: this.sheet.firingPosts } : {}),
         ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
         ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
+        ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
         ...(frame.portraitRef !== undefined ? { portraitRef: frame.portraitRef } : {}),
         ...(frame.portraitHouse !== undefined ? { portraitHouse: frame.portraitHouse } : {}),
         ...(frame.insetRefs !== undefined ? { insetRefs: frame.insetRefs } : {}),
@@ -1512,6 +1513,7 @@ export class SpritePool {
       ...(this.sheet?.firingPosts !== undefined ? { firingPosts: this.sheet.firingPosts } : {}),
       ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
       ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
+      ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
       ...(this.playerColourOf !== undefined ? { playerColourOf: this.playerColourOf } : {}),
     });
     const frame: PoolFrame = {

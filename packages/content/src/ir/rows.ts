@@ -47,6 +47,8 @@ export interface GfxAnimAtomicRow {
   readonly mode?: number;
   /** `logicinhouseatomicsubid` - the sub-clip slot an in-house program plays this record from. */
   readonly subId?: number;
+  /** The job whose character plays the clip in place of `job`'s own. */
+  readonly lookJob?: number;
 }
 
 /** One `[gfxwalkatomic]` row - the loaded-gait table: `(tribe, job, goodType)` → the `bodySeq` bobseq a

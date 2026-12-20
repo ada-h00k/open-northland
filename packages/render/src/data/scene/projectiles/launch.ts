@@ -10,7 +10,13 @@ import {
   readProjectileCover,
   readProjectileSiege,
 } from '../snapshot-readers/index.js';
-import { BOW_LAUNCH, BOW_LAUNCH_HEIGHT_PX, COVER_LAUNCH_HEIGHT_PX, type ShotLaunch } from './arc.js';
+import {
+  BOW_LAUNCH,
+  BOW_LAUNCH_HEIGHT_PX,
+  COVER_LAUNCH_HEIGHT_PX,
+  type ShotLaunch,
+  THROW_LAUNCH,
+} from './arc.js';
 
 // A shot loosed from a building or a deck leaves from a spot of its own on the firing level or along the
 // hull instead of its shooter's one anchor. Render-only: the sim's release point, flight time and landing
@@ -113,6 +119,8 @@ function deckFacingOf(snapshot: WorldSnapshot, source: number): number | null {
 export interface ShotShape {
   readonly length: number;
   readonly thickness: number;
+  /** A missile thrown by hand: it leaves the raised arm and flies a flat arc. */
+  readonly thrown?: true;
 }
 
 /**
@@ -179,9 +187,11 @@ export function shotLookOf(
   if (held !== undefined) return held;
   const from = tileToScreen(origin.x, origin.y);
   const to = tileToScreen(aim.x, aim.y);
+  const shape = resolveShape(ctx, components);
+  const launch = resolveLaunch(ctx, components, { x: to.x - from.x, y: to.y - from.y }, launchSpread(ref));
   const look: ShotLook = {
-    launch: resolveLaunch(ctx, components, { x: to.x - from.x, y: to.y - from.y }, launchSpread(ref)),
-    shape: resolveShape(ctx, components),
+    launch: shape?.thrown === true && launch === BOW_LAUNCH ? THROW_LAUNCH : launch,
+    shape,
   };
   ctx.held?.hold(ref, launchTick, look);
   return look;

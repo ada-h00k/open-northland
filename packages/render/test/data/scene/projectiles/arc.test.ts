@@ -5,6 +5,7 @@ import {
   PROJECTILE_ARC_PEAK_FRACTION,
   SHOT_STRIKE_HEIGHT_PX,
 } from '../../../../src/data/scene/index.js';
+import { BOW_LAUNCH, THROW_ARC_PEAK_FRACTION, THROW_LAUNCH, THROW_LAUNCH_HEIGHT_PX } from '../../../../src/data/scene/projectiles/arc.js';
 import { buildSpriteScene, ONE, tileToScreen } from '../../../../src/index.js';
 import { entity, shotAt, snapshotOf } from '../../../support/fixtures.js';
 
@@ -111,5 +112,19 @@ describe('buildSpriteScene - projectile arc & aim', () => {
     expect(half?.x).toBeCloseTo(start.x + (end.x - start.x) * 0.5);
     expect(threeQuarters?.x).toBeCloseTo(start.x + (end.x - start.x) * 0.75);
     expect((half?.x ?? 0) - (quarter?.x ?? 0)).toBeCloseTo((threeQuarters?.x ?? 0) - (half?.x ?? 0));
+  });
+
+  it('flies a thrown missile from the raised hand on a flatter arc than a bow shot', () => {
+    const origin = { x: 0, y: 1 };
+    const aim = { x: 2, y: 1 };
+    const halfway = { x: 1, y: 1 };
+    const chord = tileToScreen(aim.x, aim.y).x - tileToScreen(origin.x, origin.y).x;
+    const thrown = projectileArc(halfway, aim, origin, THROW_LAUNCH);
+    expect(thrown.lift).toBeCloseTo(
+      (THROW_LAUNCH_HEIGHT_PX + SHOT_STRIKE_HEIGHT_PX) / 2 + chord * THROW_ARC_PEAK_FRACTION,
+    );
+    expect(projectileArc(origin, aim, origin, THROW_LAUNCH).lift).toBeCloseTo(THROW_LAUNCH_HEIGHT_PX);
+    const shot = projectileArc(halfway, aim, origin, BOW_LAUNCH);
+    expect(thrown.lift - THROW_LAUNCH_HEIGHT_PX).toBeLessThan(shot.lift - BOW_LAUNCH_HEIGHT_PX);
   });
 });

@@ -54,6 +54,7 @@ export {
 export { type RoadChanges, RoadShardTracker } from './road-shards.js';
 export { indoorHouseOf, isIndoorSettler, siegeShotsOf } from './snapshot-index.js';
 export {
+  type AtomicLookOf,
   depositVisualLevel,
   type PersonJobOf,
   type PlayedJobOf,

@@ -24,6 +24,11 @@ The base tree has these source namespaces:
 - `rules/editor/landscape-groups.ini`: optional; the community map editor's random landscape groups,
   `[rndGfxLandscapes]` records like those of the original's
   `Data/edit/randomgroups/random_groups_landscapes_edit_external.cif`. The map editor offers both lists.
+- `rules/particles/munitions.ini`: optional; the flying sprites of missiles the engine adds to a pack. A
+  `[munition]` record holds a `name`, the `munitiontype` it draws, a `palette`, its `bobmanager` and
+  `frames`, the number of headings: the bob set holds one bob per heading, ids from 0, bob 0 pointing
+  down the screen and the headings turning counter-clockwise, as the shipped arrow does. A munition
+  type without a record is drawn with the arrow.
 - `maps/community/`: bundled community maps, including any narration the pack adds to their
   briefings as `sfx/<language>/NNNN.wav` clips.
 - `maps/format/`: optional; ready maps in the map format, one map editor export per map. See

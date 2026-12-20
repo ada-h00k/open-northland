@@ -110,6 +110,7 @@ export {
   visibleTileRange,
 } from './data/projection/index.js';
 export {
+  type AtomicLookOf,
   buildSpriteScene,
   type ChimneyLookup,
   type ChimneyPoint,
