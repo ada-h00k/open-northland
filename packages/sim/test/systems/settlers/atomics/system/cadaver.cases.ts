@@ -1,3 +1,4 @@
+import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Carrying,
@@ -119,6 +120,32 @@ describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasse
     expect(plucks(sim)).toEqual([
       [LEATHER, 1],
       [MEAT, 1],
+    ]);
+  });
+
+  it("the hunter's nation scales a young animal's halved cadaver, rounded down", () => {
+    const HUNT_CADAVER_PCT = 150;
+    const content = testContent();
+    const sim = new Simulation({
+      seed: 1,
+      content: parseContentSet({
+        ...content,
+        tribes: content.tribes.map((tribe) =>
+          tribe.typeId === VIKING ? { ...tribe, nation: { huntCadaverPct: HUNT_CADAVER_PCT } } : tribe,
+        ),
+      }),
+      map: grassCellMap(5, 2),
+    });
+    const hunter = combatant(sim, VIKING, HUNTER, 0, 0);
+    const calf = prey(sim, COW, 3, 0, 20);
+    sim.world.add(calf, YoungAnimal, { adultAt: sim.tick + 1000 });
+    startAtomic(sim, hunter, { kind: 'attack', target: calf, damage: 100 }, 1, 81);
+    atomicSystem(sim.world, nextTickCtxOf(sim));
+    // 4 halved to 2, then 150 percent: 3 plucks.
+    expect(plucks(sim)).toEqual([
+      [LEATHER, 1],
+      [MEAT, 1],
+      [LEATHER, 1],
     ]);
   });
 

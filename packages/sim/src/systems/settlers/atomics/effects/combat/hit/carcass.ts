@@ -14,7 +14,7 @@ import type { SystemContext } from '../../../../../context.js';
 import { placeCarcass } from '../../../../../economy/carcasses.js';
 import { sowNodeOccupied } from '../../../../../economy/fields.js';
 import { dynamicBlockOverlay } from '../../../../../footprint/index.js';
-import { animalRecord, isHunterJob } from '../../../../../readviews/index.js';
+import { animalRecord, huntCadaverPctOf, isHunterJob } from '../../../../../readviews/index.js';
 
 /**
  * Original behavior: a hunter's lethal shot on any animal lays a cadaver of `maximumcadaversize` units,
@@ -25,7 +25,8 @@ import { animalRecord, isHunterJob } from '../../../../../readviews/index.js';
  * the next pluck and whose {@link ResourceLayers} queue the rest, each carrying its good's cadaver decal
  * index (`Resource.gfxIndex`, opaque to the sim), so the decal flips as the hunter works down the body. It
  * is player-neutral ground that names its killer through {@link KilledBy}, the claim that keeps a fellow
- * hunter off it.
+ * hunter off it. Our rule: the hunter's nation scales the size by its `huntCadaverPct`, rounded down, after
+ * the young animal's halving.
  */
 export function spawnCarcasses(world: World, ctx: SystemContext, attacker: Entity, target: Entity): void {
   const hunter = world.tryGet(attacker, Settler);
@@ -35,7 +36,8 @@ export function spawnCarcasses(world: World, ctx: SystemContext, attacker: Entit
   if (prey === undefined) return;
   const record = animalRecord(ctx.content, prey.tribe);
   if (record === null) return; // not an animal - no carcass
-  const size = record.maximumCadaverSize >> (world.has(target, YoungAnimal) ? YOUNG_CADAVER_SHIFT : 0);
+  const natural = record.maximumCadaverSize >> (world.has(target, YoungAnimal) ? YOUNG_CADAVER_SHIFT : 0);
+  const size = Math.floor((natural * huntCadaverPctOf(ctx.content, hunter.tribe)) / PERCENT);
   const terrain = ctx.terrain;
   const at = world.tryGet(target, Position);
   if (terrain === undefined || at === undefined) return; // mapless - nowhere to fall
@@ -70,6 +72,8 @@ export function spawnCarcasses(world: World, ctx: SystemContext, attacker: Entit
 
 /** Original behavior: a young animal's cadaver is half the size, in integer division. */
 const YOUNG_CADAVER_SHIFT = 1;
+
+const PERCENT = 100;
 
 /** The body's extraction sequence: `size` plucks walking the cadaver good cycle, merged into same-good
  *  runs. */
