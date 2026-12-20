@@ -249,6 +249,32 @@ describe('bio-pattern placement - wells and hives need grass', () => {
     sim.step();
     expect(buildingsPlaced(sim)).toBe(0);
   });
+
+  it("places it on barren ground for a nation whose houseAnyGround names it, and only that nation's look", () => {
+    const FRANK = 2;
+    const base = placementContent();
+    const content = parseContentSet({
+      ...base,
+      tribes: base.tribes.map((tribe) =>
+        tribe.typeId === VIKING ? { ...tribe, nation: { houseAnyGround: [BIO_HUT] } } : tribe,
+      ),
+    });
+    const cells = grassCells(16, 16);
+    cells.typeIds[3 * 16 + 3] = BARREN;
+    const sim = new Simulation({ seed: 1, content, map: halfCellMapFromCells(cells) });
+    const terrain = terrainOf(sim);
+    expect(
+      placementProbe(sim.world, sim.content, terrain, placing(sim.content, BIO_HUT, FRANK)).canPlace(6, 6),
+    ).toBe(false);
+    const anchor = { minHx: 6, minHy: 6, maxHx: 6, maxHy: 6 };
+    expect(
+      sim.placementAnswer(lookBuiltBy(sim.content, BIO_HUT, VIKING).id, anchor, { gated: false })
+        ?.accepted[0],
+    ).toBe(1);
+    sim.enqueueSetup({ kind: 'placeBuilding', ...placing(sim.content, BIO_HUT, VIKING), x: 6, y: 6 });
+    sim.step();
+    expect(buildingsPlaced(sim)).toBe(1);
+  });
 });
 
 describe('forced placement - authored map imports load as-is', () => {
