@@ -173,6 +173,7 @@ export const plContent = {
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
+    goats: 'Koza',
     handcart: 'Wózek ręczny',
     oxcart: 'Zaprzęg',
     ship_small: 'Statek',

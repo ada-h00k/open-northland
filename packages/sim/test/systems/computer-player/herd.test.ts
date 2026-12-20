@@ -52,8 +52,7 @@ function placeSheep(sim: Simulation, x: number, y: number, player: number): void
 }
 
 /** A seat on {@link herdContent} with an animal farm, its strategy dressing the army in tunics. */
-function farmSeat(): { sim: Simulation; content: ContentSet } {
-  const content = herdContent();
+function farmSeat(content = herdContent()): { sim: Simulation; content: ContentSet } {
   const sim = aiSim(1, content);
   placeHq(sim);
   sim.enqueueSetup({
@@ -102,13 +101,28 @@ describe('the livestock a computer seat keeps', () => {
     placeAnimal(sim, 4, 4, SEAT);
     placeAnimal(sim, 5, 4, SEAT);
     // Cattle only: both breeders on cattle, and the tailors sew leather armour in the tunics' place.
-    expect(plans().work_animal_farm).toEqual({ seats: [['cattle']] });
+    expect(plans().work_animal_farm).toEqual({ seats: [['cattle', 'goats']] });
     expect(firstWant()).toEqual(['armor_leather']);
 
     placeSheep(sim, 6, 4, SEAT);
     placeSheep(sim, 7, 4, SEAT);
     // Both: one breeder of each, tunics for the army.
-    expect(plans().work_animal_farm).toEqual({ seats: [['sheep'], ['cattle']] });
+    expect(plans().work_animal_farm).toEqual({ seats: [['sheep'], ['cattle', 'goats']] });
     expect(firstWant()).toEqual(['armor_wool']);
+  });
+
+  it('puts every breeder on every species for a nation whose one feeding breeds every pair', () => {
+    const plain = herdContent();
+    const content = {
+      ...plain,
+      tribes: plain.tribes.map((t) => (t.typeId === VIKING ? { ...t, breedsEveryPair: true } : t)),
+    };
+    const { sim } = farmSeat(content);
+    placeAnimal(sim, 4, 4, SEAT);
+    placeAnimal(sim, 5, 4, SEAT);
+    placeSheep(sim, 6, 4, SEAT);
+    placeSheep(sim, 7, 4, SEAT);
+    const plans = seatCraftPlans(sim.world, ctxFor(sim, content), SEAT, AI_PROFILES.hard);
+    expect(plans.work_animal_farm).toEqual({ seats: [['sheep', 'cattle', 'goats']] });
   });
 });

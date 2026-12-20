@@ -210,7 +210,7 @@ export const WORLD: ArticleGroup = {
           h: 'Wół do Zaprzęgu',
         },
         {
-          p: 'Gotowy Zaprzęg czeka na zwierzę pociągowe i bierze najbliższego dorosłego [[good:cattle|Wołu]] z tego samego lądu. Każda Ferma zatrzymuje sobie {{draught.kept}} dorosłe Woły i tyle samo zostaje ze stada bez Fermy, więc Zaprzęg dostanie dopiero Wołu ponad tę liczbę.',
+          p: 'Gotowy Zaprzęg czeka na zwierzę pociągowe i bierze najbliższego dorosłego [[good:cattle|Wołu]] z tego samego lądu. Każda Ferma zatrzymuje sobie {{draught.kept}} dorosłe Woły i tyle samo zostaje ze stada bez Fermy, więc Zaprzęg dostanie dopiero Wołu ponad tę liczbę. [[good:goats|Koza]] Zaprzęgu nie ciągnie.',
         },
         {
           h: 'Statki',
@@ -292,7 +292,7 @@ export const WORLD: ArticleGroup = {
             head: ['Działanie', 'Wrogi', 'Neutralny', 'Przyjazny'],
             rows: [
               ['Atakujesz ich ludzi i budynki', 'tak', 'nie', 'nie'],
-              ['[[job:scout|Zwiadowca]] zabiera ich Woły i Owce', 'tak', 'nie', 'nie'],
+              ['[[job:scout|Zwiadowca]] zabiera ich zwierzęta hodowlane', 'tak', 'nie', 'nie'],
               ['Handel [[job:trader|Kupca]] w ich budynku z ofertami', 'nie', 'nie', 'tak, obie strony'],
               ['Wspólny widok mapy', 'nie', 'nie', 'tak, obie strony'],
               ['Wspólna wygrana "Ostatni na mapie"', 'nie', 'nie', 'tak, obie strony'],
@@ -411,7 +411,7 @@ export const WORLD: ArticleGroup = {
       lead: 'Zwiadowca nie ma miejsca pracy i bez rozkazu nic nie robi.',
       blocks: [
         {
-          p: 'Stawia [[article:roads|drogowskazy]] bez materiału, a gdy przechodzi obok dzikich Wołów i Owiec, przejmuje je: [[article:livestock|Hodowla]]. Może chodzić po całej mapie, drogowskazy go nie ograniczają.',
+          p: 'Stawia [[article:roads|drogowskazy]] bez materiału, a gdy przechodzi obok dzikich Wołów i Owiec, a u Saracenów także Kóz, przejmuje je: [[article:livestock|Hodowla]]. Może chodzić po całej mapie, drogowskazy go nie ograniczają.',
         },
         {
           h: '"Badaj"',
@@ -523,7 +523,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|Zwiadowca]]',
-                'Przechodząc obok, przejmuje dzikie Woły i Owce oraz zwierzęta wroga. Te trochę dalej rozbiegają się',
+                'Przechodząc obok, przejmuje dzikie Woły i Owce, u Saracenów także Kozy, oraz zwierzęta wroga. Te trochę dalej rozbiegają się',
                 'przejęcie {{livestock.captureRange}}, rozbieganie {{livestock.scatterRange}}',
               ],
               [
@@ -550,15 +550,25 @@ export const WORLD: ArticleGroup = {
                 '[[good:cattle|Wół]]',
                 '{{livestock.cattleLeather}} [[good:leather|Skóra]], {{livestock.cattleMeat}} [[good:meat|Mięso]]',
               ],
+              [
+                '[[good:goats|Koza]] (Saraceni)',
+                '{{livestock.goatsLeather}} [[good:leather|Skóra]], {{livestock.goatsMeat}} [[good:meat|Mięso]]',
+              ],
             ],
-            foot: 'Gatunek wybierasz w produkcji Hodowcy. Ile kosztuje i trwa młode oraz ile towaru mieści Ferma, podaje karta [[building:work_animal_farm|Fermy bydła]].',
+            foot: 'Gatunki wybierasz w produkcji Hodowcy. Ile kosztuje i trwa młode oraz ile towaru mieści Ferma, podaje karta [[building:work_animal_farm|Fermy bydła]].',
           },
         },
         {
           list: [
-            '[[building:work_animal_farm|Ferma bydła]] mieści łącznie {{livestock.farmHerd}} zwierząt, licząc oba gatunki i młode w drodze.',
+            '[[building:work_animal_farm|Ferma bydła]] mieści łącznie {{livestock.farmHerd}} zwierząt, licząc wszystkie gatunki i młode w drodze (saraceńska tyle samo każdego gatunku).',
             'Młode dorasta {{livestock.growMinutes}} min i do tego czasu nie liczy się do pary.',
           ],
+        },
+        {
+          h: 'Saraceni',
+        },
+        {
+          p: 'Saraceni mają najlepszą Fermę. Każdy gatunek ma na niej własne {{livestock.farmHerd}} miejsc, a jedno karmienie u ich [[job:breeder|Hodowcy]] daje młode każdemu gatunkowi, który ma parę: owce, bydło i [[good:goats|Kozy]] to trzy młode za cenę jednego. Kozy przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
         },
         {
           h: 'Stan Fermy',

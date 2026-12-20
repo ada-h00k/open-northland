@@ -173,6 +173,7 @@ export const deContent = {
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
+    goats: 'Ziege',
     handcart: 'Handkarren',
     oxcart: 'Ochsenkarren',
     ship_small: 'Schiff',

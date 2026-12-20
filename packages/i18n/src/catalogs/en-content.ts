@@ -175,6 +175,7 @@ export const enContent = {
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
+    goats: 'Goat',
     handcart: 'Handcart',
     oxcart: 'Ox Cart',
     ship_small: 'Ship',

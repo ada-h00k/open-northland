@@ -218,7 +218,7 @@ export const WORLD: ArticleGroup = {
           h: 'Ochse für den Ochsenkarren',
         },
         {
-          p: 'Ein fertiger Ochsenkarren wartet auf sein Zugtier und nimmt den nächsten erwachsenen [[good:cattle|Ochsen]] auf derselben Landmasse. Jede Viehzüchterei behält {{draught.kept}} erwachsene Ochsen für sich, ebenso viele bleiben von einer Herde ohne Viehzüchterei. Der Karren bekommt also erst einen Ochsen darüber hinaus.',
+          p: 'Ein fertiger Ochsenkarren wartet auf sein Zugtier und nimmt den nächsten erwachsenen [[good:cattle|Ochsen]] auf derselben Landmasse. Jede Viehzüchterei behält {{draught.kept}} erwachsene Ochsen für sich, ebenso viele bleiben von einer Herde ohne Viehzüchterei. Der Karren bekommt also erst einen Ochsen darüber hinaus. Eine [[good:goats|Ziege]] zieht keinen Ochsenkarren.',
         },
         {
           h: 'Schiffe',
@@ -300,7 +300,7 @@ export const WORLD: ArticleGroup = {
             head: ['Aktion', 'Feindlich', 'Neutral', 'Freundlich'],
             rows: [
               ['Du greifst ihre Leute und Gebäude an', 'ja', 'nein', 'nein'],
-              ['[[job:scout|Kundschafter]] nimmt ihre Ochsen und Schafe', 'ja', 'nein', 'nein'],
+              ['[[job:scout|Kundschafter]] nimmt ihr Vieh', 'ja', 'nein', 'nein'],
               [
                 'Handel des [[job:trader|Händlers]] in ihrem Gebäude mit Angebot',
                 'nein',
@@ -430,7 +430,7 @@ export const WORLD: ArticleGroup = {
       lead: 'Ein Kundschafter hat keinen Arbeitsplatz und tut ohne Befehl nichts.',
       blocks: [
         {
-          p: 'Er setzt [[article:roads|Wegweiser]] ohne Material und übernimmt wilde Ochsen und Schafe im Vorbeigehen: [[article:livestock|Viehzucht]]. Er kann über die ganze Karte gehen, Wegweiser schränken ihn nicht ein.',
+          p: 'Er setzt [[article:roads|Wegweiser]] ohne Material und übernimmt wilde Ochsen und Schafe, bei den Sarazenen auch Ziegen, im Vorbeigehen: [[article:livestock|Viehzucht]]. Er kann über die ganze Karte gehen, Wegweiser schränken ihn nicht ein.',
         },
         {
           h: '„Kläre Gegend auf“',
@@ -546,7 +546,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|Kundschafter]]',
-                'Im Vorbeigehen übernimmt er wilde Ochsen und Schafe und die Tiere eines Feindes. Die etwas weiter entfernten laufen auseinander',
+                'Im Vorbeigehen übernimmt er wilde Ochsen und Schafe, bei den Sarazenen auch Ziegen, und die Tiere eines Feindes. Die etwas weiter entfernten laufen auseinander',
                 'Übernahme {{livestock.captureRange}}, Auseinanderlaufen {{livestock.scatterRange}}',
               ],
               [
@@ -573,15 +573,25 @@ export const WORLD: ArticleGroup = {
                 '[[good:cattle|Ochse]]',
                 '{{livestock.cattleLeather}} [[good:leather|Leder]], {{livestock.cattleMeat}} [[good:meat|Fleisch]]',
               ],
+              [
+                '[[good:goats|Ziege]] (Sarazenen)',
+                '{{livestock.goatsLeather}} [[good:leather|Leder]], {{livestock.goatsMeat}} [[good:meat|Fleisch]]',
+              ],
             ],
-            foot: 'Die Art wählst du in der Produktion des Viehzüchters. Was ein Jungtier kostet, wie lange es dauert und wie viel Ware die Viehzüchterei fasst, steht auf der Karte der [[building:work_animal_farm|Viehzüchterei]].',
+            foot: 'Die Arten wählst du in der Produktion des Viehzüchters. Was ein Jungtier kostet, wie lange es dauert und wie viel Ware die Viehzüchterei fasst, steht auf der Karte der [[building:work_animal_farm|Viehzüchterei]].',
           },
         },
         {
           list: [
-            'Die [[building:work_animal_farm|Viehzüchterei]] fasst insgesamt {{livestock.farmHerd}} Tiere, beide Arten und Jungtiere unterwegs eingerechnet.',
+            'Die [[building:work_animal_farm|Viehzüchterei]] fasst insgesamt {{livestock.farmHerd}} Tiere, alle Arten und Jungtiere unterwegs eingerechnet (eine sarazenische ebenso viele je Art).',
             'Ein Jungtier wächst {{livestock.growMinutes}} Min. und zählt bis dahin nicht zum Paar.',
           ],
+        },
+        {
+          h: 'Sarazenen',
+        },
+        {
+          p: 'Die Sarazenen haben die beste Viehzüchterei. Jede Art hat dort eigene {{livestock.farmHerd}} Plätze, und eine Fütterung durch ihren [[job:breeder|Viehzüchter]] bringt jeder Art mit einem Paar ein Jungtier: Schafe, Rinder und [[good:goats|Ziegen]] ergeben drei Jungtiere zum Preis von einem. Ziegen übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
         },
         {
           h: 'Status der Viehzüchterei',

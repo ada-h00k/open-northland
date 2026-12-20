@@ -16,11 +16,12 @@ import { ONE } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../context.js';
-import { BREEDING_PAIR, craftablePool } from '../../../economy/production.js';
+import { BREEDING_PAIR } from '../../../economy/production.js';
 import { removeSettlerSilently } from '../../../lifecycle/death.js';
 import {
   acrossWater,
   attachToFarm,
+  breedsEveryPair,
   farmStands,
   freeStockOf,
   herdedFarms,
@@ -31,6 +32,7 @@ import {
   slayDepositGoods,
   speciesGoodOf,
   speciesHerdOf,
+  speciesTendedBy,
 } from '../../../livestock/index.js';
 import { workplaceStaffable } from '../../../progression/index.js';
 import { atomicDuration } from '../../../readviews/animations.js';
@@ -73,7 +75,8 @@ const SLAUGHTERED_ANIMALS = 1;
  *
  * The species rows are rewritten from the herd at the top of every cycle, as the original recomputes them,
  * and the branches run per species in the breeder's own production order, so a player's craft choice picks
- * which herd it tends.
+ * which herd it tends. A breeder whose nation breeds every pair ({@link breedsEveryPair}) tends every herd
+ * first ({@link tendEveryHerd}), so the one feeding finds every pair standing (our own rule).
  */
 export function planBreeder(
   plan: PlannerContext,
@@ -88,13 +91,21 @@ export function planBreeder(
 
   const species = tendedSpecies(plan, farm);
   if (adoptStray(plan, farm, species)) return true;
-  for (const good of species) {
-    if (takeFromNeighbour(plan, farm, good)) return true;
-    if (flushFullWare(plan, farm, good)) return true;
-    if (planSlay(plan, farm, good)) return true;
-    if (breedableNow(world, ctx, farm, good)) {
+  if (breedsEveryPair(ctx, plan.tribe)) {
+    if (tendEveryHerd(plan, farm, species)) return true;
+    if (anyBreedableNow(world, ctx, farm, species)) {
       planProducer(plan, farm, seatClaims, spacing);
       return true;
+    }
+  } else {
+    for (const good of species) {
+      if (takeFromNeighbour(plan, farm, good)) return true;
+      if (flushFullWare(plan, farm, good)) return true;
+      if (planSlay(plan, farm, good)) return true;
+      if (breedableNow(world, ctx, farm, good)) {
+        planProducer(plan, farm, seatClaims, spacing);
+        return true;
+      }
     }
   }
   // Nothing to tend this cycle: wait inside the farm, a machine seat's breeder until its idle beat.
@@ -144,18 +155,13 @@ function contentProduceAtomic(ctx: SystemContext, good: number): number | null {
   return contentIndex(ctx.content).goods.get(good)?.atomics.produce ?? null;
 }
 
-/** The species this breeder tends, in its own craft rotation's order: its production choice narrowed to
- *  the herds the farm breeds and its trade may produce, the test `tendedSpeciesOf` applies per farm. */
+/** The species this breeder tends, in its own craft rotation's order: the test `tendedSpeciesOf` applies
+ *  per farm. */
 function tendedSpecies(plan: PlannerContext, farm: Entity): readonly number[] {
   const { world, ctx, entity: e } = plan;
   const recipes = recipesByProductOf(world, ctx, farm);
   if (recipes === undefined) return [];
-  const atomics = jobAtomics(ctx, plan.jobType);
-  return craftablePool(world, ctx, e, recipes).filter((good) => {
-    if (livestockTribeOfGood(ctx.content, good) === null) return false;
-    const produce = contentProduceAtomic(ctx, good);
-    return produce !== null && atomics.has(produce);
-  });
+  return speciesTendedBy(world, ctx, e, ownerOf(world, farm), recipes);
 }
 
 /**
@@ -363,6 +369,48 @@ function slayTarget(plan: PlannerContext, farm: Entity, good: number, door: Node
 function breedableNow(world: World, ctx: SystemContext, farm: Entity, good: number): boolean {
   const herd = speciesHerdOf(world, ctx, farm, good);
   return herd.adults === BREEDING_PAIR && hasRoomForAnother(world, ctx, farm, good);
+}
+
+/**
+ * The tending an every-pair breeder does before he feeds: fetch and carry out for every herd, then slaughter
+ * from the one with the most grown animals, so no species waits behind another. The species whose animal he
+ * already leads stays first.
+ */
+function tendEveryHerd(plan: PlannerContext, farm: Entity, species: readonly number[]): boolean {
+  for (const good of species) {
+    if (takeFromNeighbour(plan, farm, good)) return true;
+    if (flushFullWare(plan, farm, good)) return true;
+  }
+  const { world, ctx, entity: e } = plan;
+  const led = ledSpeciesOf(world, ctx, farm, e);
+  const grown = (good: number) =>
+    good === led ? Number.POSITIVE_INFINITY : speciesHerdOf(world, ctx, farm, good).adults;
+  // Stable, so equal herds keep the breeder's production order.
+  const bySize = [...species].sort((a, b) => grown(b) - grown(a));
+  for (const good of bySize) if (planSlay(plan, farm, good)) return true;
+  return false;
+}
+
+/** The species of the animal `breeder` already leads off `farm`'s herd, or null. */
+function ledSpeciesOf(world: World, ctx: SystemContext, farm: Entity, breeder: Entity): number | null {
+  const herd = herdOf(world, farm);
+  for (let i = 0; i < herd.length; i++) {
+    const animal = herd[i] as Entity;
+    if (world.get(animal, FarmAnimal).summoner === breeder) return speciesGoodOf(world, ctx, animal);
+  }
+  return null;
+}
+
+function anyBreedableNow(
+  world: World,
+  ctx: SystemContext,
+  farm: Entity,
+  species: readonly number[],
+): boolean {
+  for (let i = 0; i < species.length; i++) {
+    if (breedableNow(world, ctx, farm, species[i] as number)) return true;
+  }
+  return false;
 }
 
 function hasRoomForAnother(world: World, ctx: SystemContext, farm: Entity, good: number): boolean {

@@ -7,15 +7,21 @@ import {
   FarmAnimal,
   Health,
   MoveGoal,
+  Owner,
   Position,
   Production,
+  ProductionCounters,
+  productionCountOf,
+  Settler,
   SettlerProgress,
   Stockpile,
   setSignpostNavigation,
+  writeProductionCount,
   YoungAnimal,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
+import { bindEmployment } from '../../../src/systems/economy/jobs/index.js';
 import {
   ANIMAL_ADULT_AGE_TICKS,
   cleanupSystem,
@@ -37,6 +43,7 @@ import {
   BREEDER_XP_PER_REPEAT,
   breederAt,
   COW_GOOD,
+  COW_TRIBE,
   cowAt,
   ctxOf,
   DEER_TRIBE,
@@ -237,6 +244,119 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     plan(sim);
     for (let i = 0; i < BREED_TICKS + 2; i++) sim.step();
     expect([...sim.world.query(FarmAnimal)]).toHaveLength(HERD_CAPACITY); // and no calf past it
+  });
+
+  it("gives each species its own row's room on a farm of a nation that breeds every pair", () => {
+    const sim = livestockSim({ breedsEveryPair: true });
+    const { farm } = farmWithBreeder(sim, [
+      [WATER, 10],
+      [WHEAT, 10],
+    ]);
+    for (let i = 0; i < 2; i++) cowAt(sim, 21, 20 + i, { owner: P0, farm, tribe: DEER_TRIBE });
+    for (let i = 0; i < HERD_CAPACITY - 3; i++) cowAt(sim, 4, 4, { owner: P0, farm, young: true });
+
+    for (let feeding = 0; feeding < 2; feeding++) {
+      plan(sim);
+      for (let i = 0; i < BREED_TICKS + 2; i++) sim.step();
+    }
+    // The calves of the other species take none of the deer's room.
+    expect([...sim.world.query(FarmAnimal)]).toHaveLength(HERD_CAPACITY + 1);
+
+    // The deer's own row still caps it: with it full, the feeding bears only the cattle's calf.
+    const full = livestockSim({ breedsEveryPair: true });
+    const farm2 = farmWithBreeder(full, [
+      [WATER, 10],
+      [WHEAT, 10],
+    ]).farm;
+    for (let i = 0; i < 2; i++) cowAt(full, 21 + i, 20, { owner: P0, farm: farm2 });
+    for (let i = 0; i < 2; i++) cowAt(full, 21, 21 + i, { owner: P0, farm: farm2, tribe: DEER_TRIBE });
+    for (let i = 0; i < HERD_CAPACITY - 2; i++) {
+      cowAt(full, 4, 4, { owner: P0, farm: farm2, tribe: DEER_TRIBE, young: true });
+    }
+    plan(full);
+    for (let i = 0; i < BREED_TICKS + 2; i++) full.step();
+    // Counted off the herd itself: the stock row would clamp an overflow to its cap.
+    const tribes = [...full.world.query(FarmAnimal)].map((e) => full.world.get(e, Settler).tribe);
+    expect([COW_TRIBE, DEER_TRIBE].map((t) => tribes.filter((x) => x === t).length)).toEqual([
+      3,
+      HERD_CAPACITY,
+    ]);
+  });
+
+  it('tends every herd before it feeds, when one feeding breeds every pair', () => {
+    const deerTaken = (opts: Parameters<typeof livestockSim>[0]) => {
+      const sim = livestockSim(opts);
+      const { farm } = farmWithBreeder(sim, [
+        [WATER, 4],
+        [WHEAT, 8],
+      ]);
+      // Cattle come first in the farm's recipes and stand as a pair; the deer are short of theirs, and a
+      // neighbouring farm keeps one over its own.
+      for (let i = 0; i < 2; i++) cowAt(sim, 21 + i, 20, { owner: P0, farm });
+      const neighbour = farmAt(sim, 26, 26, { owner: P0 });
+      for (let i = 0; i < 3; i++) cowAt(sim, 26 + i, 26, { owner: P0, farm: neighbour, tribe: DEER_TRIBE });
+      plan(sim);
+      return sim.world.get(farm, Stockpile).amounts.get(DEER_GOOD) ?? 0;
+    };
+    expect(deerTaken({ breedsEveryPair: true })).toBe(1);
+    expect(deerTaken({})).toBe(0); // an ordinary breeder feeds the cattle first
+  });
+
+  it('slaughters from the largest herd first, when one feeding breeds every pair', () => {
+    const sim = livestockSim({ breedsEveryPair: true });
+    const { farm, breeder } = farmWithBreeder(sim);
+    // Cattle come first in the farm's recipes and keep one grown animal over the pair; the deer keep two.
+    for (let i = 0; i < 3; i++) cowAt(sim, 4 + i, 4, { owner: P0, farm });
+    cowAt(sim, 28, 20, { owner: P0, farm, tribe: DEER_TRIBE });
+    for (let i = 0; i < 3; i++) cowAt(sim, 4 + i, 6, { owner: P0, farm, tribe: DEER_TRIBE });
+
+    plan(sim);
+
+    expect(sim.world.get(breeder, MoveGoal).cell).toBe(sim.terrain?.nodeAt(28, 20));
+  });
+
+  it('stays with the animal it leads, even once another herd grows larger', () => {
+    const sim = livestockSim({ breedsEveryPair: true });
+    const { farm, breeder } = farmWithBreeder(sim);
+    const led = cowAt(sim, 28, 20, { owner: P0, farm });
+    sim.world.mut(led, FarmAnimal).summoner = breeder;
+    for (let i = 0; i < 2; i++) cowAt(sim, 4 + i, 4, { owner: P0, farm });
+    for (let i = 0; i < 4; i++) cowAt(sim, 4 + i, 6, { owner: P0, farm, tribe: DEER_TRIBE });
+
+    plan(sim);
+
+    expect(sim.world.get(breeder, MoveGoal).cell).toBe(sim.terrain?.nodeAt(28, 20));
+  });
+
+  it('breeds every paired species its nation keeps on one feeding when the nation breeds every pair', () => {
+    const oneFeeding = (opts: Parameters<typeof livestockSim>[0], deerCount?: number) => {
+      const sim = livestockSim(opts);
+      const farm = farmAt(sim, FARM_AT.hx, FARM_AT.hy, {
+        owner: P0,
+        stock: [
+          [WATER, 1],
+          [WHEAT, 2],
+        ],
+      });
+      const breeder = breederAt(sim, FARM_AT.hx, FARM_AT.hy);
+      sim.world.add(breeder, Owner, { player: P0 });
+      bindEmployment(sim.world, ctxOf(sim), breeder, farm); // a fresh hire, as the player's order makes one
+      if (deerCount !== undefined) writeProductionCount(sim.world, breeder, DEER_GOOD, deerCount);
+      for (let i = 0; i < 2; i++) cowAt(sim, 21 + i, 20, { owner: P0, farm });
+      for (let i = 0; i < 2; i++) cowAt(sim, 21 + i, 21, { owner: P0, farm, tribe: DEER_TRIBE });
+      for (let i = 0; i < 40; i++) sim.step();
+      const calves = [...sim.world.query(YoungAnimal)].map((calf) => sim.world.get(calf, Settler).tribe);
+      const deerLeft = productionCountOf(sim.world.tryGet(breeder, ProductionCounters), DEER_GOOD);
+      return { calves: calves.sort(), deerLeft };
+    };
+    expect(oneFeeding({}).calves).toHaveLength(1);
+    expect(oneFeeding({ breedsEveryPair: true }).calves).toEqual([COW_TRIBE, DEER_TRIBE].sort());
+    expect(oneFeeding({ breedsEveryPair: true, withheld: [DEER_GOOD] }).calves).toEqual([COW_TRIBE]);
+    // A deer calf spends the order's last unit whichever species the feeding started on.
+    expect(oneFeeding({ breedsEveryPair: true }, 1)).toEqual({
+      calves: [COW_TRIBE, DEER_TRIBE].sort(),
+      deerLeft: 0,
+    });
   });
 
   it('never breeds with a lone animal, nor once a third has grown up', () => {

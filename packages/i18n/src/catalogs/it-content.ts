@@ -174,6 +174,7 @@ export const itContent = {
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
+    goats: 'Capra',
     handcart: 'Carretto a mano',
     oxcart: 'Carro di buoi',
     ship_small: 'Nave',

@@ -218,7 +218,7 @@ export const WORLD: ArticleGroup = {
           h: 'An Ox for the Ox Cart',
         },
         {
-          p: 'A finished Ox Cart waits for its draught animal and takes the nearest adult [[good:cattle|Ox]] from the same landmass. Every Cattle Farm keeps {{draught.kept}} adult Oxen for itself and the same number stays from a herd with no farm, so the Ox Cart only gets an Ox beyond that number.',
+          p: 'A finished Ox Cart waits for its draught animal and takes the nearest adult [[good:cattle|Ox]] from the same landmass. Every Cattle Farm keeps {{draught.kept}} adult Oxen for itself and the same number stays from a herd with no farm, so the Ox Cart only gets an Ox beyond that number. A [[good:goats|Goat]] does not pull an Ox Cart.',
         },
         {
           h: 'Ships',
@@ -300,7 +300,7 @@ export const WORLD: ArticleGroup = {
             head: ['Effect', 'Hostile', 'Neutral', 'Friendly'],
             rows: [
               ['You attack their people and buildings', 'yes', 'no', 'no'],
-              ['[[job:scout|Scouts]] take their Oxen and Sheep', 'yes', 'no', 'no'],
+              ['[[job:scout|Scouts]] take their livestock', 'yes', 'no', 'no'],
               ['[[job:trader|Merchant]] trade at their buildings with offers', 'no', 'no', 'yes, both sides'],
               ['Shared map view', 'no', 'no', 'yes, both sides'],
               ['Shared "Last one standing" victory', 'no', 'no', 'yes, both sides'],
@@ -422,7 +422,7 @@ export const WORLD: ArticleGroup = {
       lead: 'A Scout has no workplace and does nothing without an order.',
       blocks: [
         {
-          p: "He places [[article:roads|signposts]] with no material and claims wild Oxen and Sheep when he walks past them: [[article:livestock|Livestock]]. He can walk the whole map, signposts don't limit him.",
+          p: "He places [[article:roads|signposts]] with no material and claims wild Oxen and Sheep, and with the Saracens Goats too, when he walks past them: [[article:livestock|Livestock]]. He can walk the whole map, signposts don't limit him.",
         },
         {
           h: '"Explore"',
@@ -534,7 +534,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|Scout]]',
-                'Walking past, he claims wild Oxen and Sheep and the animals of an enemy. Those a little further away scatter',
+                'Walking past, he claims wild Oxen and Sheep, with the Saracens Goats too, and the animals of an enemy. Those a little further away scatter',
                 'claim {{livestock.captureRange}}, scatter {{livestock.scatterRange}}',
               ],
               [
@@ -561,15 +561,25 @@ export const WORLD: ArticleGroup = {
                 '[[good:cattle|Ox]]',
                 '{{livestock.cattleLeather}} [[good:leather|Leather]], {{livestock.cattleMeat}} [[good:meat|Meat]]',
               ],
+              [
+                '[[good:goats|Goat]] (Saracens)',
+                '{{livestock.goatsLeather}} [[good:leather|Leather]], {{livestock.goatsMeat}} [[good:meat|Meat]]',
+              ],
             ],
             foot: "You pick the species in the Stock Farmer's production. What a young animal costs and takes, and how many goods the farm holds, is on the [[building:work_animal_farm|Cattle Farm]] card.",
           },
         },
         {
           list: [
-            'A [[building:work_animal_farm|Cattle Farm]] holds {{livestock.farmHerd}} animals in total, counting both species and young on the way.',
+            'A [[building:work_animal_farm|Cattle Farm]] holds {{livestock.farmHerd}} animals in total, counting every species and young on the way (a Saracen one as many of each species).',
             "Young take {{livestock.growMinutes}} min to grow and don't count toward the pair until then.",
           ],
+        },
+        {
+          h: 'Saracens',
+        },
+        {
+          p: 'The Saracens have the best farm. Each species has its own {{livestock.farmHerd}} places on it, and one feeding by their [[job:breeder|Stock Farmer]] gives a young one to every species that has a pair: sheep, cattle and [[good:goats|Goats]] make three young for the price of one. Only their [[job:scout|Scout]] claims Goats. A Saracen Stock Farmer first slaughters the surplus in every herd, largest first, and then feeds. A new Saracen Stock Farmer starts on every species, and a species switched off in his production does not breed.',
         },
         {
           h: 'Cattle Farm status',

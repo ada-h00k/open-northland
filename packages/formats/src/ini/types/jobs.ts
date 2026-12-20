@@ -195,6 +195,7 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         bloodColor: getStr(sec, 'bloodColor'),
         bloodVolumePct: strictInt(sec, 'bloodVolume', src),
         noFootprints: setFlag(sec, 'noFootprintsFlag'),
+        breedsEveryPair: setFlag(sec, 'breedEveryPairFlag'),
         atomicBindings,
         permissions: {
           job: getIntList(sec, 'allowjob'),

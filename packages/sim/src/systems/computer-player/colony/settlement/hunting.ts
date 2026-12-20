@@ -10,6 +10,7 @@ import { wildStockOf } from '../../../livestock/index.js';
 import { hunterJobType } from '../../../readviews/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { playerSeesNode } from '../../../vision/gates.js';
+import { seatKeepsAnimal } from '../../herd.js';
 import { huntWorkLeft } from '../../workforce/hunter.js';
 import type { ColonyEnv } from '../env.js';
 
@@ -17,7 +18,7 @@ import type { ColonyEnv } from '../env.js';
  *  hashed. */
 const herdMemo = new WeakMap<World, Map<string, { readonly tick: number; readonly seen: boolean }>>();
 
-/** Whether a wild animal of a livestock species the seat sees stands within the chase of the hunters `store`
+/** Whether a wild animal of a livestock species the seat keeps stands within the chase of the hunters `store`
  *  employs, on the colony's land: a hunter shoots any ownerless one he may hunt. */
 function herdInReach(env: ColonyEnv, store: Entity): boolean {
   const { world, ctx, seat } = env;
@@ -40,6 +41,7 @@ function seenHerdInReach(env: ColonyEnv, store: Entity): boolean {
   if (ground === null) return false;
   const reach = ground.radius + HUNT_CHASE_SLACK_NODES;
   for (const animal of wildStockOf(world)) {
+    if (!seatKeepsAnimal(world, ctx, seat, animal)) continue;
     const at = entityNode(world, terrain, animal);
     if (terrain.componentOf(at) !== env.colony.land) continue;
     if (groundDistance(terrain, ground.anchorCell, at) > reach) continue;

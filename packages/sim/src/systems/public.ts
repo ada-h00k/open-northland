@@ -387,11 +387,13 @@ export { MILITARY_MODE } from './readviews/stances.js';
 export { animalCannotBeAttacked, animalHitpoints, isCatchableAnimal } from './readviews/tribes/animals.js';
 export { playableTribes } from './readviews/tribes/civilizations.js';
 // The livestock join, so the details panel names a farm's herds from the same table the sim breeds by
-// and the real-content suite can pin the slug join on the extracted ids.
+// and the real-content suite can pin the slug join on the extracted ids; and which nation keeps which
+// species, so a scout's right click claims only what his nation may.
 export {
   isLivestockWorkplaceType,
   livestockGoodOfTribe,
   livestockTribeOfGood,
+  nationKeepsSpecies,
   slayAtomicOfSpecies,
 } from './readviews/tribes/livestock.js';
 export {

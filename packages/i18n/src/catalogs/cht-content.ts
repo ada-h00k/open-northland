@@ -174,6 +174,7 @@ export const chtContent = {
     prey: '戰利品',
     sheep: '綿羊',
     cattle: '牛',
+    goats: '山羊',
     handcart: '手推車',
     oxcart: '牛車',
     ship_small: '船',

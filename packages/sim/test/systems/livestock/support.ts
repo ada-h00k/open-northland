@@ -62,14 +62,16 @@ export const HERD_CAPACITY = 20;
 export const WOOL_CAPACITY = 3;
 export const MEAT_CAPACITY = 3;
 
-/** The breeder's two species actions (`jobtypes.ini` breeder `allowatomic`), and the clips they play.
+/** The breeder's species actions, breeding and slaughter (`jobtypes.ini` breeder `allowatomic`), and the clips they play.
  *  The slay clip's name carries the species slug, which is the only link content gives the two. */
 export const BREED_ATOMIC = 85;
 export const DEER_BREED_ATOMIC = 86;
 export const SLAY_ATOMIC = 87;
+const DEER_SLAY_ATOMIC = 88;
 export const BREED_CLIP = 'test_breeder_produce_test_cow';
 const DEER_BREED_CLIP = 'test_breeder_produce_test_deer';
 export const SLAY_CLIP = 'test_breeder_slay_test_cow';
+const DEER_SLAY_CLIP = 'test_breeder_slay_test_deer';
 export const SLAY_CLIP_TICKS = 10;
 /** The frames the slay clip banks its wares on: one fleece, then two cuts of meat. */
 export const SLAY_DEPOSITS: readonly (readonly [number, number])[] = [
@@ -82,7 +84,31 @@ const PUT_GOOD_IN_STOCK = 27;
 /** The societies fixture's civilization (the farm's tribe). */
 const VIKING_TRIBE = 1;
 
-export function livestockContent(): ContentSet {
+/** How the farm's tribe (tribe 1) differs from the plain fixture. */
+export interface LivestockContentOptions {
+  /** Its `breedEveryPairFlag`. */
+  readonly breedsEveryPair?: boolean;
+  /** Species goods its `allowgood` table leaves out, so it may neither claim nor breed them. */
+  readonly withheld?: readonly number[];
+}
+
+export function livestockContent(opts: LivestockContentOptions = {}): ContentSet {
+  const content = livestockSet(opts.breedsEveryPair === true);
+  if (opts.withheld === undefined) return content;
+  const withheld = opts.withheld;
+  // An allow table covers every kind at once, so the tribe keeps every job and house the fixture has.
+  const permissions = {
+    job: content.jobs.map((j) => j.typeId),
+    house: content.buildings.map((b) => b.typeId),
+    good: content.goods.map((g) => g.typeId).filter((good) => !withheld.includes(good)),
+  };
+  return {
+    ...content,
+    tribes: content.tribes.map((t) => (t.typeId === VIKING_TRIBE ? { ...t, permissions } : t)),
+  };
+}
+
+function livestockSet(breedsEveryPair: boolean): ContentSet {
   return parseContentSet(
     withLooks({
       manifest: TEST_MANIFEST,
@@ -91,11 +117,13 @@ export function livestockContent(): ContentSet {
         t.typeId === VIKING_TRIBE
           ? {
               ...t,
+              ...(breedsEveryPair ? { breedsEveryPair } : {}),
               atomicBindings: [
                 ...(t.atomicBindings ?? []),
                 { jobType: BREEDER, atomicId: BREED_ATOMIC, animation: BREED_CLIP },
                 { jobType: BREEDER, atomicId: DEER_BREED_ATOMIC, animation: DEER_BREED_CLIP },
                 { jobType: BREEDER, atomicId: SLAY_ATOMIC, animation: SLAY_CLIP },
+                { jobType: BREEDER, atomicId: DEER_SLAY_ATOMIC, animation: DEER_SLAY_CLIP },
               ],
             }
           : t,
@@ -112,6 +140,12 @@ export function livestockContent(): ContentSet {
           length: SLAY_CLIP_TICKS,
           events: SLAY_DEPOSITS.map(([at, good]) => ({ at, type: PUT_GOOD_IN_STOCK, value: good })),
         },
+        {
+          id: DEER_SLAY_CLIP,
+          name: DEER_SLAY_CLIP,
+          length: SLAY_CLIP_TICKS,
+          events: SLAY_DEPOSITS.map(([at, good]) => ({ at, type: PUT_GOOD_IN_STOCK, value: good })),
+        },
       ],
       goods: [
         ...economyContent.goods,
@@ -125,7 +159,7 @@ export function livestockContent(): ContentSet {
         {
           typeId: BREEDER,
           id: 'breeder',
-          allowedAtomics: [BREED_ATOMIC, DEER_BREED_ATOMIC, SLAY_ATOMIC],
+          allowedAtomics: [BREED_ATOMIC, DEER_BREED_ATOMIC, SLAY_ATOMIC, DEER_SLAY_ATOMIC],
         },
       ],
       jobExperience: [
@@ -195,8 +229,8 @@ function livestockMap(): ReturnType<typeof grassCellMap> {
   return grassCellMap(32, 32);
 }
 
-export function livestockSim(): Simulation {
-  return new Simulation({ seed: 1, content: livestockContent(), map: livestockMap() });
+export function livestockSim(opts: LivestockContentOptions = {}): Simulation {
+  return new Simulation({ seed: 1, content: livestockContent(opts), map: livestockMap() });
 }
 
 /** A built farm-type building anchored on half-cell node (hx, hy), optionally owned and stocked. */

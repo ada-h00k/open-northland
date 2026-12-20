@@ -30,9 +30,11 @@ import {
 } from '../readviews/index.js';
 import { entityNode } from '../spatial/nodes.js';
 import { stampAnimalBody } from '../spawn/animals.js';
+import { assignedWorkers } from '../stores/assigned-workers.js';
 import { stockCapacity } from '../stores/index.js';
 import { ANIMAL_ADULT_AGE_TICKS } from './growth.js';
 import { herdOf } from './herd-index.js';
+import { breedsEveryPair } from './keepers.js';
 
 // A farm's herd is the set of animals carrying {@link FarmAnimal} for it - the original's house
 // attachment - and its species stock rows are that set counted per species, recomputed rather than
@@ -100,22 +102,36 @@ export function speciesHerdOf(
 
 /**
  * How many more animals `farm` may take in while breeding or adopting `speciesGood`: its row cap less the
- * whole herd, every species together, and less the calves its running cycles will bear.
+ * herd that row shares, and less the calves its running cycles will bear into it.
  *
  * The caps are per row (`housetypes.ini` gives the animal farm 20 sheep and 20 cattle), but the house is
  * described as holding "20 oxen and sheep" (manual p. 53), and a breeder set to tend both species would
- * otherwise keep twice the herd one tending a single species keeps. The room a species has therefore
- * shrinks as the other one grows.
+ * otherwise keep twice the herd one tending a single species keeps. So every species shares one herd, and
+ * the room a species has shrinks as the other one grows. A farm staffed by a nation that breeds every pair
+ * ({@link breedsEveryPair}) gives each species its own row instead: one feeding fills them all, so each
+ * grows as a farm of its own would (our own rule).
  */
 export function herdRoom(world: World, ctx: SystemContext, farm: Entity, speciesGood: number): number {
-  let held = herdOf(world, farm).length;
+  const apart = keepsSpeciesApart(world, ctx, farm);
+  let held = apart ? speciesHerdOf(world, ctx, farm, speciesGood).all : herdOf(world, farm).length;
   const cycles = world.tryGet(farm, Production)?.cycles ?? [];
   for (let i = 0; i < cycles.length; i++) {
     const cycle = cycles[i];
-    if (cycle === undefined) continue;
-    if (livestockTribeOfGood(ctx.content, cycle.goodType) !== null) held += 1; // a calf on its way
+    if (cycle === undefined || livestockTribeOfGood(ctx.content, cycle.goodType) === null) continue;
+    if (!apart || cycle.goodType === speciesGood) held += 1; // a calf on its way
   }
   return stockCapacity(world, ctx, farm, speciesGood) - held;
+}
+
+/** Whether `farm` gives each species its own row's room: one of its workers' nations breeds every pair, the
+ *  same nation whose one feeding fills them all. */
+function keepsSpeciesApart(world: World, ctx: SystemContext, farm: Entity): boolean {
+  const workers = assignedWorkers(world, farm);
+  for (let i = 0; i < workers.length; i++) {
+    const tribe = world.tryGet(workers[i] as Entity, Settler)?.tribe;
+    if (tribe !== undefined && breedsEveryPair(ctx, tribe)) return true;
+  }
+  return false;
 }
 
 /** Attach `animal` to `farm`'s herd, dropping whatever summon its previous farm held it under and the

@@ -12,6 +12,8 @@ import {
 import { buildingChainBaseOf, contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
+import { breedsEveryPair } from '../../livestock/keepers.js';
+import { isLivestockWorkplaceType } from '../../readviews/index.js';
 import { isWorkplaceOperator } from '../../stores/operators.js';
 import { releaseHaulingCart } from '../../vehicles/hauling-cart.js';
 import { removeWorkFlag, syncWorkFlagToJob } from '../work-flag.js';
@@ -92,7 +94,8 @@ const FRESH_HIRE_PRODUCT_BY_BUILDING_ID: Readonly<Record<string, string>> = {
  * stopped at `0`. The explicit stops keep a product the operator earns later stopped until the player
  * picks it; an upgrade stops the products it adds the same way. Authored: the `preferred` goods the
  * workplace makes, when there are any, take the first product's place, and otherwise the workplace's
- * {@link FRESH_HIRE_PRODUCT_BY_BUILDING_ID} row does.
+ * {@link FRESH_HIRE_PRODUCT_BY_BUILDING_ID} row does. Owner ruling: a breeder whose nation breeds every
+ * pair on one feeding ({@link breedsEveryPair}) starts on every species instead, all unlimited.
  */
 function startOnProducts(
   world: World,
@@ -106,9 +109,17 @@ function startOnProducts(
   const products = operatorProducts(world, ctx, workplace, jobType);
   if (products === undefined || products.size < 2) return;
   const chosen = preferred.filter((good) => products.has(good));
+  if (chosen.length === 0 && startsOnEverySpecies(world, ctx, e, workplace)) return;
   const opening = defaultProduct(world, ctx, workplace, products);
   if (chosen.length === 0 && opening !== undefined) chosen.push(opening);
   if (chosen.length > 0) writeProductionGoods(world, e, products.keys(), new Set(chosen));
+}
+
+/** Whether `e`, hired at `workplace`, breeds there for a nation whose one feeding breeds every pair. */
+function startsOnEverySpecies(world: World, ctx: SystemContext, e: Entity, workplace: Entity): boolean {
+  const buildingType = world.tryGet(workplace, Building)?.buildingType;
+  if (buildingType === undefined || !isLivestockWorkplaceType(ctx.content, buildingType)) return false;
+  return breedsEveryPair(ctx, world.get(e, Settler).tribe);
 }
 
 /** The product a fresh hire at `workplace` starts on: its authored row when the workplace makes that

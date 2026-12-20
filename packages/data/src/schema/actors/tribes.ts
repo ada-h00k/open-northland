@@ -100,6 +100,9 @@ export const TribeRecord = z.strictObject({
   bloodVolumePct: z.number().int().positive().optional(),
   /** `noFootprintsFlag 1`: its steps leave no mark on the ground. */
   noFootprints: z.boolean().optional(),
+  /** `breedEveryPairFlag 1`: one feeding of its breeder breeds every species he tends that holds a pair,
+   *  and its farm gives each species its own row's room. */
+  breedsEveryPair: z.boolean().optional(),
   /** `setatomic` bindings in file order - a tribe's atomic→animation vocabulary, per job. */
   atomicBindings: z.array(AtomicBinding).default([]),
   /** `jobEnables*` tech-graph edges in file order, repeated triples included. */

@@ -9,7 +9,7 @@ import { routeRegions } from '../../../footprint/index.js';
 import { herdOf, wildStockOf } from '../../../livestock/index.js';
 import { isScoutJob } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
-import { HERD_PAIR } from '../../herd.js';
+import { HERD_PAIR, seatKeepsAnimal } from '../../herd.js';
 import {
   knownAnd,
   knownResourceTest,
@@ -47,10 +47,10 @@ function depositsOf(env: ColonyEnv, origin: HalfCellNode): HalfCellNode[] {
 const COLONY_HERD = 2 * HERD_PAIR;
 
 /** The wild animal the colony's scout rounds up next (owner ruling: husbandry where the scout can capture
- *  animals), or null: while an animal farm stands there short of {@link COLONY_HERD}, the ownerless one he
- *  sees on its land within his catch reach of `read`'s origin, out of enemy reach and routable from the
- *  origin, nearest him, the lowest id on a tie. A claimed animal joins a farm on its own land. Cost: the
- *  livestock, only while such a farm is short. */
+ *  animals), or null: while an animal farm stands there short of {@link COLONY_HERD}, the ownerless one of
+ *  a species the seat keeps that he sees on its land within his catch reach of `read`'s origin, out of enemy
+ *  reach and routable from the origin, nearest him, the lowest id on a tie. A claimed animal joins a farm
+ *  on its own land. Cost: the livestock, only while such a farm is short. */
 function herdToClaim(env: ColonyEnv, scout: Entity, read: FoundingRead): Entity | null {
   const { world, ctx, terrain, seat } = env;
   const farm = buildingTypeByContentId(ctx.content, ANIMAL_FARM_ID);
@@ -66,6 +66,7 @@ function herdToClaim(env: ColonyEnv, scout: Entity, read: FoundingRead): Entity 
   let danger: ScoutDanger | null = null;
   let best: { readonly animal: Entity; readonly distance: number } | null = null;
   for (const animal of wildStockOf(world)) {
+    if (!seatKeepsAnimal(world, ctx, seat, animal)) continue;
     const node = anchorNodeOf(world, animal);
     if (node === null || !terrain.inBounds(node.hx, node.hy)) continue;
     const cell = terrain.nodeAt(node.hx, node.hy);

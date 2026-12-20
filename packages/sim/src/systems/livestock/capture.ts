@@ -9,6 +9,7 @@ import {
   Owner,
   ownerOf,
   Position,
+  Settler,
   WildHabitat,
 } from '../../components/index.js';
 import { eventAt } from '../../core/events.js';
@@ -21,6 +22,7 @@ import { clearNavState } from '../movement/nav-state.js';
 import { entityNode } from '../spatial/nodes.js';
 import { recountHerdRows } from './herd.js';
 import { livestockWithin } from './herd-nodes.js';
+import { tribeKeepsAnimal } from './keepers.js';
 import { scatterFrom } from './scatter.js';
 import { claimingScouts } from './scouts.js';
 
@@ -29,16 +31,22 @@ import { claimingScouts } from './scouts.js';
 export const LIVESTOCK_CAPTURE_RANGE = 2;
 
 /**
- * Whether `player` may claim `animal`: a `catchable` creature that is wild, or held by a player this one
- * counts an enemy (`DIPLOMACY_STATE_ENEMY`, the state the original's per-point claim tests) and no lobby
- * peace binds it to.
+ * Whether a scout of `tribe` serving `player` may claim `animal`: a `catchable` creature of a species its
+ * nation keeps ({@link tribeKeepsAnimal}) that is wild, or held by a player this one counts an enemy
+ * (`DIPLOMACY_STATE_ENEMY`, the state the original's per-point claim tests) and no lobby peace binds it to.
  * Its own stock is never a candidate.
  */
-export function claimableBy(world: World, animal: Entity, player: number): boolean {
+export function claimableBy(
+  world: World,
+  ctx: SystemContext,
+  animal: Entity,
+  player: number,
+  tribe: number | undefined,
+): boolean {
   if (!world.has(animal, Livestock)) return false;
   const owner = ownerOf(world, animal);
-  if (owner === undefined) return true; // wild
-  return owner !== player && fightsPlayer(world, player, owner);
+  if (owner !== undefined && (owner === player || !fightsPlayer(world, player, owner))) return false;
+  return tribeKeepsAnimal(world, ctx, player, tribe, animal);
 }
 
 /**
@@ -64,12 +72,13 @@ export const livestockCaptureSystem: System = (world, ctx) => {
     const at = entityNode(world, terrain, scout);
     if (!steppedOnto(world, scout, at)) continue;
     const player = world.get(scout, Owner).player;
+    const tribe = world.get(scout, Settler).tribe;
     found.length = 0;
     livestockWithin(world, terrain, at, LIVESTOCK_CAPTURE_RANGE, found);
     claimInQueryOrder(
       world,
       ctx,
-      found.filter((animal) => claimableBy(world, animal, player)),
+      found.filter((animal) => claimableBy(world, ctx, animal, player, tribe)),
       scout,
       player,
     );

@@ -168,6 +168,7 @@ export {
   locomotionOf,
   mayAttack,
   mayHunt,
+  nationKeepsSpecies,
   playableTribes,
   slayAtomicOfSpecies,
   speciesOf,

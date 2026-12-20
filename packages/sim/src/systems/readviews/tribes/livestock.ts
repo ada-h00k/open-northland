@@ -26,3 +26,11 @@ export function isLivestockWorkplaceType(content: ContentSet, buildingType: numb
 export function slayAtomicOfSpecies(content: ContentSet, goodType: number): number | null {
   return contentIndex(content).livestockSlayAtomicByGood.get(goodType) ?? null;
 }
+
+/** Whether nation `tribeType` keeps livestock species `speciesTribe` by its own good permission (`allowgood`):
+ *  the content's answer, before a map's permissions. A species no good stands for has none to withhold. */
+export function nationKeepsSpecies(content: ContentSet, tribeType: number, speciesTribe: number): boolean {
+  const good = livestockGoodOfTribe(content, speciesTribe);
+  if (good === null) return true;
+  return contentIndex(content).tribes.get(tribeType)?.permissions?.good.includes(good) ?? true;
+}

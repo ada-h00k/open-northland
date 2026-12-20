@@ -12,6 +12,7 @@ import { peaceGroundFor } from '../../match/peace.js';
 import { forEachBuildingNear } from '../../spatial/buildings.js';
 import { playerSawNode, playerSeesNode } from '../../vision/gates.js';
 import { seatBaseOf } from '../base.js';
+import { seatKeepsSpeciesTribe, seatNation } from '../herd.js';
 import { type ScoutDanger, scoutDanger } from './danger.js';
 import { scoutLostZones } from './lost-zones.js';
 
@@ -95,8 +96,9 @@ export function nextLivestockCatch(
   const nearOf = (node: HalfCellNode, settlement: number): number =>
     scoutAt === null ? settlement : hexDistanceBetween(scoutAt.hx, scoutAt.hy, node.hx, node.hy);
   const animals: Candidate[] = [];
+  const nation = seatNation(world, player);
   for (const e of world.query(Livestock, Position)) {
-    if (!claimableBy(world, e, player)) continue;
+    if (!claimableBy(world, ctx, e, player, nation)) continue;
     const node = anchorNodeOf(world, e);
     if (node === null || !terrain.inBounds(node.hx, node.hy)) continue;
     if (!playerSeesNode(ctx.fog, player, node.hx, node.hy)) continue;
@@ -107,6 +109,7 @@ export function nextLivestockCatch(
   const spots: Candidate[] = [];
   for (const [i, spot] of (mapBriefOf(world)?.livestock ?? []).entries()) {
     if (playerSawNode(ctx.fog, player, spot.hx, spot.hy)) continue;
+    if (!seatKeepsSpeciesTribe(world, ctx, player, spot.species)) continue;
     const node = { hx: spot.hx, hy: spot.hy };
     const distance = reach(node);
     if (distance <= SCOUT_CATCH_RADIUS_NODES)

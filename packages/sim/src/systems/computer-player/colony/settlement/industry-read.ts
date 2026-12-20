@@ -17,6 +17,7 @@ import { buildingEnabled, jobEnabled, needSubjectOf, settlerMeetsNeed } from '..
 import { placingHouse } from '../../../readviews/index.js';
 import { isCarrierJob } from '../../../stores/index.js';
 import { ROOM_HOME_BUILDING } from '../../build-order/ground/room.js';
+import { seatKeepsSpeciesTribe } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import { technologyTable } from '../../technology/requirements.js';
 import { enabledTiersAbove, topEnabledTier } from '../../top-tier.js';
@@ -143,11 +144,15 @@ export function roomFor(
   return roomTaken(env, buildings) + roomOfType(env, type) <= siteRoom(env.world, colony);
 }
 
-/** Whether a wild herd stood on `land` at the map's scan. */
+/** Whether a wild herd of a species the seat keeps stood on `land` at the map's scan. */
 function animalsOn(env: ColonyEnv, land: number): boolean {
-  const { world, terrain } = env;
+  const { world, ctx, terrain, seat } = env;
   const spots = mapBriefOf(world)?.livestock ?? [];
-  return spots.some((at) => terrain.componentOf(terrain.nodeAt(at.hx, at.hy)) === land);
+  return spots.some(
+    (at) =>
+      terrain.componentOf(terrain.nodeAt(at.hx, at.hy)) === land &&
+      seatKeepsSpeciesTribe(world, ctx, seat, at.species),
+  );
 }
 
 const plantableMemo = new WeakMap<TerrainGraph, Map<number, number>>();

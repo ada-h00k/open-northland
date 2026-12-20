@@ -38,6 +38,12 @@ export interface BriefAnimalSpot {
   hy: number;
 }
 
+/** Where a wild livestock animal stood at the scan, and its species (animal tribe), which only the seats
+ *  whose nation keeps it go after. */
+export interface BriefLivestockSpot extends BriefAnimalSpot {
+  species: number;
+}
+
 /** Where an animal that attacks people unprovoked stood at the scan, and the static land component under
  *  it. */
 export interface BriefPredatorSpot extends BriefAnimalSpot {
@@ -83,7 +89,7 @@ export interface MapBriefState {
   seats: BriefSeatStart[];
   /** The wild livestock's spots at the scan, ascending entity id: the start layout a computer seat may
    *  know, never where an animal moved since. */
-  livestock: BriefAnimalSpot[];
+  livestock: BriefLivestockSpot[];
   /** The ownerless adult `aggressive` animals' spots at the scan, ascending entity id: the packs (wolves,
    *  ibexes, lions and the like in the base data) a seat may know from the start layout. A pack a map hands
    *  to a player is left out. */

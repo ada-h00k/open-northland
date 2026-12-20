@@ -131,6 +131,10 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'livestock.cattleMeat': whole((base) =>
     amountOf(base, base.goodById.get('cattle')?.slaughterYield, 'meat'),
   ),
+  'livestock.goatsLeather': whole((base) =>
+    amountOf(base, base.goodById.get('goats')?.slaughterYield, 'leather'),
+  ),
+  'livestock.goatsMeat': whole((base) => amountOf(base, base.goodById.get('goats')?.slaughterYield, 'meat')),
   'wild.aggro': whole(systems.ANIMAL_AGGRO_RADIUS_NODES),
   'wild.giveUp': whole(systems.ANIMAL_ACQUIRE_RANGE_NODES),
   'wild.angrySeconds': whole((base) => {

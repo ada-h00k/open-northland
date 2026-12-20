@@ -18,8 +18,9 @@ export interface LivestockTables {
  * `cattle` 58 stock rows its breeders produce from grain+water, while the live creature is an
  * `animaltypes.ini` record keyed by tribe. No numeric link exists in the readable data, but both sides
  * carry the same species slug (good id `sheep` = tribe id `sheep`), so the join is by that name
- * (approximation: a slug join over the base data's own naming). Only `catchable` species join, the two
- * the original lets a scout claim (cow 10, sheep 19). First-wins per key on both sides.
+ * (approximation: a slug join over the base data's own naming). Only `catchable` species join: the two
+ * the original lets a scout claim (cow 10, sheep 19), and any the pack adds. First-wins per key on both
+ * sides.
  *
  * The slaughter atomic rides the same slug: the breeder binds `setatomic 16 87 "<tribe>_breeder_slay_sheep"`
  * and `88 "..._slay_cattle"`, and the original picks 87 or 88 by species itself, so the clip name is the

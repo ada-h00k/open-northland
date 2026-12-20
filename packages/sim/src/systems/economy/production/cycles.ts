@@ -4,20 +4,31 @@ import {
   Building,
   consumeGoods,
   ownerOf,
+  PRODUCTION_UNLIMITED,
   Production,
+  ProductionCounters,
   type ProductionCycle,
   pacedTicks,
+  productionCountOf,
   recordBuildingOutput,
   recordGoods,
+  Settler,
   STANDARD_RULE_FACTOR,
   Stockpile,
   setStockAmount,
+  writeProductionCount,
 } from '../../../components/index.js';
 import { ONE } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
-import { birthHerdAnimal, herdRoom, speciesHerdOf } from '../../livestock/index.js';
-import { workplaceRecipeEnabled } from '../../progression/index.js';
+import {
+  birthHerdAnimal,
+  breedsEveryPair,
+  herdRoom,
+  speciesHerdOf,
+  speciesTendedBy,
+} from '../../livestock/index.js';
+import { operatorRecipeEnabled, workplaceRecipeEnabled } from '../../progression/index.js';
 import { livestockTribeOfGood, vehicleHouseOfGood } from '../../readviews/index.js';
 import { recipesByProductOf, stockCapacity } from '../../stores/index.js';
 import { batchPlays } from '../work-slowdown.js';
@@ -52,8 +63,8 @@ export function startableCycleCount(
 
 /**
  * How many cycles of `recipe` the herd allows: every one for an ordinary recipe, none unless the farm
- * holds exactly the {@link BREEDING_PAIR} of the species it breeds, and then only as many calves as the
- * whole herd still has room for.
+ * holds exactly the {@link BREEDING_PAIR} of the species it breeds, and then only as many calves as
+ * {@link herdRoom} gives that species.
  */
 function breedableCycles(world: World, ctx: SystemContext, building: Entity, recipe: Recipe): number {
   const species = recipe.outputs[0]?.goodType;
@@ -247,6 +258,47 @@ export function startFirstStartable(
   }
 }
 
+function bearCalf(world: World, ctx: SystemContext, farm: Entity, species: number): void {
+  if (birthHerdAnimal(world, ctx, farm, species) === null) return;
+  recordGoods(world, ownerOf(world, farm), 'goodsProduced', species, 1);
+  recordBuildingOutput(world, farm, ctx.tick, species, 1);
+  ctx.events.emit({ kind: 'goodProduced', building: farm, goodType: species, amount: 1 });
+}
+
+/**
+ * The other species one feeding breeds beside `cycle`'s own: none, unless its breeder's nation breeds every
+ * pair ({@link breedsEveryPair}); then every other species he tends and has unlocked, in his rotation
+ * order. Each still needs its pair and room in the herd, as the cycle's own species did at its start, and
+ * spends a unit of its finite production count as a started cycle does.
+ */
+function alsoBredWith(
+  world: World,
+  ctx: SystemContext,
+  farm: Entity,
+  cycle: ProductionCycle,
+  recipes: ReadonlyMap<number, Recipe> | undefined,
+): readonly number[] {
+  const breeder = cycle.operator;
+  if (breeder === null || recipes === undefined || !world.isAlive(breeder)) return [];
+  const tribe = world.tryGet(breeder, Settler)?.tribe;
+  if (tribe === undefined || !breedsEveryPair(ctx, tribe)) return [];
+  const tended = speciesTendedBy(world, ctx, breeder, ownerOf(world, farm), recipes);
+  return tended.filter((species) => {
+    const recipe = recipes.get(species);
+    return (
+      species !== cycle.goodType &&
+      recipe !== undefined &&
+      operatorRecipeEnabled(world, ctx, farm, breeder, recipe)
+    );
+  });
+}
+
+/** Spend one unit of `operator`'s finite count of `good`; an unlimited or stopped count stays. */
+function spendProductionUnit(world: World, operator: Entity, good: number): void {
+  const count = productionCountOf(world.tryGet(operator, ProductionCounters), good);
+  if (count > 0 && count < PRODUCTION_UNLIMITED) writeProductionCount(world, operator, good, count - 1);
+}
+
 /**
  * Deposit a completed cycle's product into the workplace's stockpile and emit `goodProduced` per output.
  * Capacity is not re-checked: the room was reserved at cycle start and production is the only writer of a
@@ -263,10 +315,12 @@ export function depositCycleOutput(
   // A breeding cycle's product is an animal, not a unit on a shelf: it joins the herd, which the species
   // row counts by itself.
   if (livestockTribeOfGood(ctx.content, cycle.goodType) !== null) {
-    if (birthHerdAnimal(world, ctx, building, cycle.goodType) !== null) {
-      recordGoods(world, ownerOf(world, building), 'goodsProduced', cycle.goodType, 1);
-      recordBuildingOutput(world, building, ctx.tick, cycle.goodType, 1);
-      ctx.events.emit({ kind: 'goodProduced', building, goodType: cycle.goodType, amount: 1 });
+    bearCalf(world, ctx, building, cycle.goodType);
+    for (const species of alsoBredWith(world, ctx, building, cycle, recipes)) {
+      if (speciesHerdOf(world, ctx, building, species).adults !== BREEDING_PAIR) continue;
+      if (herdRoom(world, ctx, building, species) <= 0) continue;
+      bearCalf(world, ctx, building, species);
+      if (cycle.operator !== null) spendProductionUnit(world, cycle.operator, species);
     }
     return;
   }

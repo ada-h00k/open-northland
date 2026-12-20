@@ -7,6 +7,7 @@ import {
   heldJobType,
   placedPositionOf,
   settlerJobType,
+  settlerTribeOf,
   workFlagOf,
 } from '@open-northland/world/game/snapshot/index';
 import type { Tile } from '@open-northland/world-view/picking';
@@ -105,6 +106,16 @@ const jobOf = (ctx: LadderContext, unit: FormationUnit): number | null => {
   return self === undefined ? null : (heldJobType(ctx.content, self) ?? null);
 };
 
+/** Whether `unit`'s nation keeps livestock species `species`; as in the sim, an unknown nation or species
+ *  withholds nothing. */
+function keepsSpecies(ctx: LadderContext, unit: FormationUnit, species: number | undefined): boolean {
+  const self = entityById(ctx.snapshot, unit.ref);
+  const tribe = self === undefined ? undefined : settlerTribeOf(self);
+  return (
+    tribe === undefined || species === undefined || systems.nationKeepsSpecies(ctx.content, tribe, species)
+  );
+}
+
 function split(
   units: readonly FormationUnit[],
   takes: (unit: FormationUnit) => boolean,
@@ -171,11 +182,17 @@ function ladder(
   const { content, snapshot } = ctx;
   const groups: SettlerGroup[] = [];
   let rest = commanded;
-  // An animal the scouts are claiming is struck by nobody: the others take their order under it.
+  // An animal the scouts are claiming is struck by nobody: the others take their order under it. Only a
+  // scout whose nation keeps the animal's species claims it.
   let claimed: number | null = null;
   const animal = hit.claimableLivestock;
   if (animal !== null) {
-    const [scouts, others] = split(rest, (unit) => systems.isScoutJob(content, jobOf(ctx, unit)));
+    const target = entityById(snapshot, animal);
+    const species = target === undefined ? undefined : settlerTribeOf(target);
+    const [scouts, others] = split(
+      rest,
+      (unit) => systems.isScoutJob(content, jobOf(ctx, unit)) && keepsSpecies(ctx, unit, species),
+    );
     if (scouts.length > 0) {
       groups.push({ units: scouts, intent: { kind: 'claimAnimal', animal } });
       claimed = animal;

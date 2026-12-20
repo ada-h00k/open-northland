@@ -14,7 +14,7 @@ import type { Entity, Simulation } from '../../../src/index.js';
 import { positionOfNode } from '../../../src/index.js';
 import { livestockCaptureSystem } from '../../../src/systems/index.js';
 import { settlerAt } from '../../fixtures/settler.js';
-import { BEAR_TRIBE, COW_GOOD, cowAt, ctxOf, farmAt, livestockSim, scoutAt } from './support.js';
+import { BEAR_TRIBE, COW_GOOD, cowAt, ctxOf, farmAt, livestockSim, scoutAt, DEER_GOOD, DEER_TRIBE } from './support.js';
 
 const P0 = 0;
 const P1 = 1;
@@ -47,6 +47,18 @@ describe('livestock capture - a scout claims the catchable animals it passes', (
 
     expect(sim.world.tryGet(cow, Owner)?.player).toBe(P0);
     expect(sim.world.has(cow, HerdMember)).toBe(false);
+  });
+
+  it('claims only a species its nation keeps', () => {
+    const sim = livestockSim({ withheld: [DEER_GOOD] });
+    scoutAt(sim, 10, 10, P0);
+    const cow = cowAt(sim, 11, 10);
+    const deer = cowAt(sim, 10, 11, { tribe: DEER_TRIBE });
+
+    livestockCaptureSystem(sim.world, ctxOf(sim));
+
+    expect(sim.world.tryGet(cow, Owner)?.player).toBe(P0);
+    expect(sim.world.has(deer, Owner)).toBe(false);
   });
 
   it('only the scout trade claims - an owned woodcutter on the same node does not', () => {

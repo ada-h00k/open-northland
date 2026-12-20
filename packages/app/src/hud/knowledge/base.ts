@@ -176,16 +176,21 @@ function mealOfAtomic({ content, reference }: Joins, atomicId: number): Knowledg
   };
 }
 
-/** Reads one animal's slaughter off the reference tribe's breeder clip, the data the sim lands it from. */
+/** Reads one animal's slaughter off the reference tribe's breeder clip, the data the sim lands it from, or
+ *  for a species the reference tribe does not keep, off the first playable tribe's clip that slays it. */
 function slaughterYielder({ content, reference }: Joins): (goodType: number) => readonly GoodQuantity[] {
   const breeder = content.jobs.find((j) => j.id === BREEDER_JOB_ID);
   if (breeder === undefined || reference === undefined) return () => [];
-  const settler = systems.playedIdentity(reference.typeId, breeder.typeId);
-  return (goodType) =>
-    [...systems.slayYield({ content }, settler, goodType)].map(([good, amount]) => ({
-      goodType: good,
-      amount,
-    }));
+  const others = systems.playableTribes(content).filter((t) => t.typeId !== reference.typeId);
+  const keepers = [reference.typeId, ...others.map((t) => t.typeId)];
+  return (goodType) => {
+    for (const tribe of keepers) {
+      const settler = systems.playedIdentity(tribe, breeder.typeId);
+      const amounts = systems.slayYield({ content }, settler, goodType);
+      if (amounts.size > 0) return [...amounts].map(([good, amount]) => ({ goodType: good, amount }));
+    }
+    return [];
+  };
 }
 
 function buildGoods(joins: Joins): KnowledgeGood[] {

@@ -7,7 +7,17 @@ import { cellOfNode } from '../../../../src/systems/vision/gates.js';
 import type { FogState } from '../../../../src/systems/vision/state.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { grassNodeMap, waterColumnMap } from '../../../fixtures/terrain.js';
-import { ctxOf, makeAiSeat, placeAnimal, placeHq, SEAT } from '../support.js';
+import {
+  CATTLE,
+  COW_TRIBE,
+  ctxOf,
+  husbandryContent,
+  makeAiSeat,
+  placeAnimal,
+  placeHq,
+  SEAT,
+  VIKING,
+} from '../support.js';
 
 const HOME = { x: 64, y: 64 };
 const HERD_START = { x: 110, y: 64 };
@@ -66,5 +76,33 @@ describe('the round-up under fog of war', () => {
     expect(nextLivestockCatch(sim.world, fogCtx(sim, fog), SEAT)).toBeNull();
     look(fog, HERD_START);
     expect(nextLivestockCatch(sim.world, fogCtx(sim, fog), SEAT)).toBeNull();
+  });
+});
+
+describe('the round-up by the seat nation', () => {
+  /** A seat of {@link VIKING} that sees one wild cow, its nation keeping cattle or not. */
+  function catchOf(keepsCattle: boolean): ReturnType<typeof nextLivestockCatch> {
+    const base = husbandryContent();
+    const permissions = {
+      job: base.jobs.map((j) => j.typeId),
+      house: base.buildings.map((b) => b.typeId),
+      good: base.goods.map((g) => g.typeId).filter((good) => keepsCattle || good !== CATTLE),
+    };
+    const content = {
+      ...base,
+      tribes: base.tribes.map((t) => (t.typeId === VIKING ? { ...t, permissions } : t)),
+    };
+    const sim = new Simulation({ seed: 1, content, map: grassNodeMap(256, 256) });
+    makeAiSeat(sim, SEAT);
+    sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [VIKING] });
+    placeHq(sim, HOME.x, HOME.y);
+    placeAnimal(sim, HERD_START.x, HERD_START.y);
+    sim.step();
+    return nextLivestockCatch(sim.world, { ...ctxOf(sim, sim.tick), content }, SEAT);
+  }
+
+  it('rounds up only a species its nation keeps', () => {
+    expect(catchOf(true)?.kind).toBe('claim');
+    expect(catchOf(false)).toBeNull();
   });
 });

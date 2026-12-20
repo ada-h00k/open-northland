@@ -249,8 +249,9 @@ function cycleFrontRunners(ent: SnapshotEntity, tick: number): Map<number, numbe
 
 /**
  * A livestock workplace's Production: one row per species it breeds, named after the species and carrying
- * the herd its farm holds against the row's cap, barred by the breeding cycle in flight. Empty at any
- * other workplace, which falls through to the per-good rows.
+ * the herd its farm holds against the row's cap, barred by the breeding cycle in flight. A species the
+ * house's nation does not keep shows only while the farm holds some. Empty at any other workplace, which
+ * falls through to the per-good rows.
  */
 function livestockHerdRows(
   ctx: UnitPanelModelContext,
@@ -261,12 +262,17 @@ function livestockHerdRows(
 ): ProductionRow[] {
   if (def === undefined || ctx.isLivestockWorkplace?.(def.typeId) !== true) return [];
   const held = liveAmounts(ent.components.Stockpile);
+  const house = houseOf(ent);
+  const nation = house === undefined ? undefined : ctx.houseNation(house);
+  const owner = ownerPlayerOf(ent);
   const rows: ProductionRow[] = [];
   for (const recipe of def.recipes) {
     const species = recipe.outputs[0]?.goodType;
     if (species === undefined || ctx.livestockTribeOfGood?.(species) == null) continue;
-    const cap = def.stock.find((slot) => slot.goodType === species)?.capacity;
     const herd = held.get(species) ?? 0;
+    const kept = nation === undefined || (ctx.goodAllowed?.(species, nation, owner) ?? true);
+    if (!kept && herd === 0) continue;
+    const cap = def.stock.find((slot) => slot.goodType === species)?.capacity;
     const goodId = goodDef(ctx, species)?.id;
     rows.push({
       goodType: species,

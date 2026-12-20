@@ -97,6 +97,13 @@ The pack's goods differ from the original's too:
 - Mead is brewed from water, honey and herbs, and the brewery (house type 16) stores herbs as it stores
   its other inputs. Every nation's brewery technology row also needs the herbalist (job 29), whose
   `jobEnablesHouse` rows lead to it.
+- The goat (animal tribe 14) is `catchable`, and good 73 `goats` is the animal farm's third species: its
+  slug joins it to the goat, the farm (house type 17) holds and breeds it beside sheep and cattle, and
+  the breeder (job 16) breeds and slaughters it with actions 93 and 94, which copy the cattle clips.
+  Only the Saracen record (tribe 4) allows good 73, so only a Saracen scout claims a goat. The Saracen
+  record also carries `breedEveryPairFlag 1`: its breeder's one feeding breeds every species he tends
+  that holds a pair, and its farm gives each species its own row's room instead of one shared herd.
+  The cart's draught animal stays the ox.
 
 The pack's vehicles differ from the original's too:
 

@@ -35,6 +35,7 @@ import { entityNode } from '../../spatial/nodes.js';
 import { playerSeesEntity } from '../../vision/gates.js';
 import { seatBaseOf } from '../base.js';
 import { OPENING_HUNT_UNTIL_TICKS } from '../game-phase.js';
+import { seatKeepsAnimal } from '../herd.js';
 import { technologyTable } from '../technology/requirements.js';
 import type { StaffingTally } from './tally.js';
 
@@ -268,8 +269,8 @@ export function huntWorkLeft(
 /**
  * Where a hunter's work flag goes when his ground holds no game: the node of the nearest game `player`
  * sees within {@link HUNT_FLAG_REACH_NODES} of the base, on the base's land, that a hunter would pick, ranked
- * `(distance, entity id)`. Wild livestock is passed over: the scout claims it for the animal farm
- * (`../scout/livestock-catch.ts`). Null when none is in sight, and in a mapless sim.
+ * `(distance, entity id)`. Wild livestock of a species the seat keeps is passed over: the scout claims it
+ * for the animal farm (`../scout/livestock-catch.ts`). Null when none is in sight, and in a mapless sim.
  */
 function huntFlagSpot(
   world: World,
@@ -285,7 +286,9 @@ function huntFlagSpot(
   let best: Entity | null = null;
   let bestRange = Number.POSITIVE_INFINITY;
   for (const t of world.query(StayPoint, Settler, Position)) {
-    if (world.has(t, Livestock) || !isHuntTarget(world, ctx, t, hunterJob)) continue;
+    // Stock the seat may claim is the scout's to catch; one it may not is game like any other.
+    if (world.has(t, Livestock) && seatKeepsAnimal(world, ctx, player, t)) continue;
+    if (!isHuntTarget(world, ctx, t, hunterJob)) continue;
     const at = entityNode(world, terrain, t);
     const range = groundDistance(terrain, ground.anchorCell, at);
     if (range > HUNT_FLAG_REACH_NODES) continue;

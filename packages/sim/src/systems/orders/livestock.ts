@@ -25,13 +25,13 @@ import { moveUnit, reachableMoveGoal } from './movement.js';
  *  grazing animal's steps re-route about once a second rather than every tick. */
 const CLAIM_RETARGET_TICKS = TICKS_PER_SECOND;
 
-/** Whether `scout` may go after `animal`: an owned scout with a position, and an animal its player may
- *  claim. Signposts never confine a scout, so the walk needs no navigation-limit check of its own. */
+/** Whether `scout` may go after `animal`: an owned scout with a position, and an animal it may claim.
+ *  Signposts never confine a scout, so the walk needs no navigation-limit check of its own. */
 function canClaim(world: World, ctx: SystemContext, scout: Entity, animal: Entity): boolean {
   if (!world.isAlive(animal) || !world.has(animal, Position)) return false;
-  if (!world.has(scout, Position) || !isScoutJob(ctx.content, world.get(scout, Settler).jobType))
-    return false;
-  return claimableBy(world, animal, world.get(scout, Owner).player);
+  const settler = world.get(scout, Settler);
+  if (!world.has(scout, Position) || !isScoutJob(ctx.content, settler.jobType)) return false;
+  return claimableBy(world, ctx, animal, world.get(scout, Owner).player, settler.tribe);
 }
 
 /** The node a walk after `animal` heads for: the animal's own node, snapped to one the scout can stand on. */

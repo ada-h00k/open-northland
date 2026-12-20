@@ -31,6 +31,7 @@ import type { SystemContext } from '../../context.js';
 import { heldGatherGood } from '../../economy/gather-goods.js';
 import { liveWorkFlag } from '../../economy/work-flag.js';
 import { vehicleSiteRings } from '../../footprint/index.js';
+import { breedsEveryPair } from '../../livestock/index.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { goodEnabled, typeAllowed } from '../../progression/index.js';
 import { ownVehicleGood, vehicleHouseOfGood } from '../../readviews/index.js';
@@ -42,7 +43,7 @@ import { TRADE_SHIP_ID } from '../colony/sea/trade-ship.js';
 import { TEMPLE_OIL_UNITS } from '../colony/settlement/industry.js';
 import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
-import { type HerdKept, seatHerdKept } from '../herd.js';
+import { type HerdKept, seatHerdKept, seatNation } from '../herd.js';
 import { type JoineryRole, joineryRoles, ROLE_JOINERY_ID, smallestShipHouse } from '../joinery-role.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
 import { seatNeedsShips, strandedShip } from '../sea-route.js';
@@ -528,8 +529,9 @@ export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
     sink: ['crockery'],
   },
   work_mason_hut_01: { seats: [['pillar', 'ornament']] },
-  // Both breeders raise cattle for the leather of shoes and leather armour (owner ruling, iron arms).
-  work_animal_farm: { seats: [['cattle']] },
+  // Both breeders raise cattle for the leather of shoes and leather armour (owner ruling, iron arms), and the
+  // goats of a nation that keeps them, which give what an ox gives.
+  work_animal_farm: { seats: [['cattle', 'goats']] },
   work_tailor_00: IRON_ARMS_TAILOR,
   work_tailor_01: IRON_ARMS_TAILOR,
   work_bakery_01: { seats: [['bread']] },
@@ -653,7 +655,7 @@ export const EASY_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
  * tunics and shoes, never leather armour.
  */
 export const NATURAL_ARMS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
-  work_animal_farm: { seats: [['sheep'], ['cattle']] },
+  work_animal_farm: { seats: [['sheep'], ['cattle', 'goats']] },
   work_tailor_00: TUNIC_TAILOR,
   work_tailor_01: TUNIC_TAILOR,
 };
@@ -674,7 +676,7 @@ export const IRON_WEAPONS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
 const HERD_CRAFT_PLANS: Readonly<Record<HerdKept, Readonly<Record<string, CraftPlan>>>> = {
   both: {},
   none: {},
-  cattle: { work_animal_farm: { seats: [['cattle']] } },
+  cattle: { work_animal_farm: { seats: [['cattle', 'goats']] } },
   sheep: {
     work_animal_farm: { seats: [['sheep']] },
     work_tailor_00: TUNIC_TAILOR,
@@ -716,8 +718,11 @@ export function seatCraftPlans(
   const held = SIDE_CRAFT_PLANS.find(([side]) => seatHasSide(world, player, side));
   const herd = seatHerdKept(world, ctx, player);
   const island = seatArchetype(world, player) === 'islands';
-  if (held === undefined && !island && (herd === 'both' || herd === 'none')) return profile.craftPlans;
-  const key = `${held?.[0] ?? ''}|${herd}|${island}`;
+  const nation = seatNation(world, player);
+  const everyPair = nation !== undefined && breedsEveryPair(ctx, nation);
+  if (held === undefined && !island && !everyPair && (herd === 'both' || herd === 'none'))
+    return profile.craftPlans;
+  const key = `${held?.[0] ?? ''}|${herd}|${island}|${everyPair}`;
   let byKey = sidePlans.get(profile.craftPlans);
   if (byKey === undefined) {
     byKey = new Map();
@@ -732,9 +737,27 @@ export function seatCraftPlans(
       ...herdRows,
       ...(island ? ISLAND_CRAFT_PLANS : undefined),
     };
+    if (everyPair) plans = { ...plans, ...everyPairFarm(plans) };
     byKey.set(key, plans);
   }
   return plans;
+}
+
+/** The animal farm's stable content id. */
+const ANIMAL_FARM_ID = 'work_animal_farm';
+
+/** For a nation whose one feeding breeds every species with a pair, the animal farm plan with every breeder
+ *  tending all the species its seats name, so no feeding breeds one species alone; none without a farm plan
+ *  of plain lists. */
+function everyPairFarm(plans: Readonly<Record<string, CraftPlan>>): Readonly<Record<string, CraftPlan>> {
+  const farm = plans[ANIMAL_FARM_ID];
+  if (farm === undefined || !('seats' in farm)) return {};
+  const species: string[] = [];
+  for (const seat of farm.seats) {
+    if (!Array.isArray(seat)) return {};
+    for (const id of seat as readonly string[]) if (!species.includes(id)) species.push(id);
+  }
+  return { [ANIMAL_FARM_ID]: { seats: [species] } };
 }
 
 /** The run a workshop opens with once built, by stable content ids (authored): its whole crew works only

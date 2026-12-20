@@ -173,6 +173,7 @@ export const ruContent = {
     prey: 'Дичь',
     sheep: 'Овца',
     cattle: 'Бык',
+    goats: 'Коза',
     handcart: 'Ручная тележка',
     oxcart: 'Бычья повозка',
     ship_small: 'Корабль',

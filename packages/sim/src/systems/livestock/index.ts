@@ -22,5 +22,11 @@ export {
   speciesHerdOf,
 } from './herd.js';
 export { herdedFarms, herdOf, summonedAnimals } from './herd-index.js';
+export {
+  breedsEveryPair,
+  speciesTendedBy,
+  tribeKeepsAnimal,
+  tribeKeepsSpecies,
+} from './keepers.js';
 export { slayDepositGoods, slayYield, stockDepositsAt } from './slay-clip.js';
 export { livestockSummonSystem } from './summon.js';

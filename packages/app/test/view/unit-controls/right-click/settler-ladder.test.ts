@@ -116,6 +116,43 @@ describe('the settlers right-click ladder', () => {
     ]);
   });
 
+  it("leaves an animal unclaimed when the scout's nation keeps no such species", () => {
+    const viking = 1;
+    const cow = 10;
+    const cattle = systems.livestockGoodOfTribe(CONTENT, cow);
+    const withheld = {
+      ...CONTENT,
+      tribes: CONTENT.tribes.map((t) =>
+        t.typeId === viking
+          ? {
+              ...t,
+              permissions: {
+                job: CONTENT.jobs.map((j) => j.typeId),
+                house: CONTENT.buildings.map((b) => b.typeId),
+                good: CONTENT.goods.map((g) => g.typeId).filter((good) => good !== cattle),
+              },
+            }
+          : t,
+      ),
+    };
+    const scout = settler(SCOUT, JOB_SCOUT);
+    const snapshot = snapshotOf([
+      { ...scout, components: { ...scout.components, Settler: { jobType: JOB_SCOUT, tribe: viking } } },
+      settler(SOLDIER, JOB_SOLDIER),
+      { id: ANIMAL, components: { Settler: { jobType: null, tribe: cow }, Position: { x: ONE, y: ONE } } },
+    ]);
+    const plan = (content: typeof CONTENT) =>
+      resolveSettlerRightClick(
+        { snapshot, content, asks: { tradeHouse: false, equip: false, formation: false } },
+        [unit(SCOUT), unit(SOLDIER)],
+        { ...NOTHING, claimableLivestock: ANIMAL },
+        { queued: false, usesHeap: false },
+        null,
+      );
+    expect(groupsOf(plan(CONTENT))[0]).toEqual(['claimAnimal', [SCOUT]]);
+    expect(groupsOf(plan(withheld)).map(([kind]) => kind)).not.toContain('claimAnimal');
+  });
+
   it('hunts with the fighters alone and switches gatherers to the resource, the rest walking on', () => {
     expect(groupsOf(resolve([SOLDIER, COLLECTOR], { wildlife: PREY }))).toEqual([
       ['hunt', [SOLDIER]],

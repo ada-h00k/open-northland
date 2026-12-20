@@ -188,7 +188,7 @@ export const WORLD: ArticleGroup = {
           h: '牛车用牛',
         },
         {
-          p: '造好的牛车会等待役畜，牵走同一陆地上最近的成年[[good:cattle|牛]]。每座畜牧场给自己留下{{draught.kept}}头成年牛，没有畜牧场的牛群也留下这么多，所以牛车只能牵走超出这个数的牛。',
+          p: '造好的牛车会等待役畜，牵走同一陆地上最近的成年[[good:cattle|牛]]。每座畜牧场给自己留下{{draught.kept}}头成年牛，没有畜牧场的牛群也留下这么多，所以牛车只能牵走超出这个数的牛。[[good:goats|山羊]]不拉牛车。',
         },
         {
           h: '船只',
@@ -265,7 +265,7 @@ export const WORLD: ArticleGroup = {
             head: ['行为', '敌对', '中立', '友好'],
             rows: [
               ['攻击对方人员和建筑', '是', '否', '否'],
-              ['[[job:scout|侦察兵]]收服对方的牛和绵羊', '是', '否', '否'],
+              ['[[job:scout|侦察兵]]收服对方的牲畜', '是', '否', '否'],
               ['[[job:trader|商人]]在对方有报价的建筑交易', '否', '否', '是，需双方'],
               ['共享地图视野', '否', '否', '是，需双方'],
               ['“最后的幸存者”共同胜利', '否', '否', '是，需双方'],
@@ -380,7 +380,7 @@ export const WORLD: ArticleGroup = {
       lead: '侦察兵没有工作场所，没有命令就什么也不做。',
       blocks: [
         {
-          p: '他竖立[[article:roads|路标]]不花材料，从野生牛和绵羊身旁走过就能收服它们：[[article:livestock|畜牧]]。他不受路标限制，可以走遍全图。',
+          p: '他竖立[[article:roads|路标]]不花材料，从野生牛和绵羊身旁走过就能收服它们，撒拉逊人的侦察兵还能收服山羊：[[article:livestock|畜牧]]。他不受路标限制，可以走遍全图。',
         },
         {
           h: '“探索”',
@@ -486,7 +486,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|侦察兵]]',
-                '经过时收服野生牛和绵羊，以及敌人的动物。稍远一些的会四散跑开',
+                '经过时收服野生牛和绵羊（撒拉逊人还有山羊），以及敌人的动物。稍远一些的会四散跑开',
                 '收服{{livestock.captureRange}}，四散{{livestock.scatterRange}}',
               ],
               [
@@ -513,15 +513,25 @@ export const WORLD: ArticleGroup = {
                 '[[good:cattle|牛]]',
                 '[[good:leather|皮革]]{{livestock.cattleLeather}}份，[[good:meat|肉]]{{livestock.cattleMeat}}份',
               ],
+              [
+                '[[good:goats|山羊]]（撒拉逊人）',
+                '[[good:leather|皮革]]{{livestock.goatsLeather}}份，[[good:meat|肉]]{{livestock.goatsMeat}}份',
+              ],
             ],
-            foot: '畜牧师的生产选择决定养哪种牲畜。幼崽的成本和用时，以及畜牧场能存多少物资，见[[building:work_animal_farm|畜牧场]]卡片。',
+            foot: '畜牧师的生产选择决定养哪些牲畜。幼崽的成本和用时，以及畜牧场能存多少物资，见[[building:work_animal_farm|畜牧场]]卡片。',
           },
         },
         {
           list: [
-            '[[building:work_animal_farm|畜牧场]]总共容纳{{livestock.farmHerd}}头，含两种牲畜和待出生的幼崽。',
+            '[[building:work_animal_farm|畜牧场]]总共容纳{{livestock.farmHerd}}头，含所有牲畜和待出生的幼崽（撒拉逊畜牧场每种牲畜各容纳这么多）。',
             '幼崽{{livestock.growMinutes}}分钟长大，长大前不算在一对里。',
           ],
+        },
+        {
+          h: '撒拉逊人',
+        },
+        {
+          p: '撒拉逊人的畜牧场最好。每种牲畜在那里各有{{livestock.farmHerd}}个位置，他们的[[job:breeder|畜牧师]]喂一次，每种凑成一对的牲畜都生一只幼崽：绵羊、牛和[[good:goats|山羊]]喂一次就生三只幼崽。只有他们的[[job:scout|侦察兵]]能收服山羊。撒拉逊畜牧师先宰掉各群多出的牲畜，从最大的一群开始，然后再喂养。新的撒拉逊畜牧师一开始养全部牲畜，在他的生产中关掉的牲畜不繁殖。',
         },
         {
           h: '畜牧场状态',

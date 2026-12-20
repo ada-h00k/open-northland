@@ -222,7 +222,7 @@ export const WORLD: ArticleGroup = {
           h: 'Un bue per il carro di buoi',
         },
         {
-          p: 'Un carro di buoi finito aspetta il suo animale da tiro e prende il [[good:cattle|Bue]] adulto più vicino sulla stessa terraferma. Ogni allevamento tiene per sé {{draught.kept}} buoi adulti e lo stesso numero resta in una mandria senza allevamento, quindi il carro di buoi riceve solo un bue oltre quel numero.',
+          p: 'Un carro di buoi finito aspetta il suo animale da tiro e prende il [[good:cattle|Bue]] adulto più vicino sulla stessa terraferma. Ogni allevamento tiene per sé {{draught.kept}} buoi adulti e lo stesso numero resta in una mandria senza allevamento, quindi il carro di buoi riceve solo un bue oltre quel numero. Una [[good:goats|Capra]] non tira il carro di buoi.',
         },
         {
           h: 'Navi',
@@ -308,7 +308,7 @@ export const WORLD: ArticleGroup = {
             head: ['Effetto', 'Ostile', 'Neutrale', 'Amichevole'],
             rows: [
               ['Attacchi la loro gente e i loro edifici', 'sì', 'no', 'no'],
-              ['Gli [[job:scout|esploratori]] prendono i loro buoi e le loro pecore', 'sì', 'no', 'no'],
+              ['Gli [[job:scout|esploratori]] prendono il loro bestiame', 'sì', 'no', 'no'],
               [
                 'Il [[job:trader|mercante]] commercia con le offerte nei loro edifici',
                 'no',
@@ -442,7 +442,7 @@ export const WORLD: ArticleGroup = {
       lead: 'Un esploratore non ha un luogo di lavoro e non fa nulla senza un ordine.',
       blocks: [
         {
-          p: 'Piazza [[article:roads|cartelli indicatori]] senza materiali e reclama buoi e pecore selvatici quando ci passa accanto: [[article:livestock|Bestiame]]. Può percorrere tutta la mappa, i cartelli indicatori non lo limitano.',
+          p: 'Piazza [[article:roads|cartelli indicatori]] senza materiali e reclama buoi e pecore selvatici, e presso i Saraceni anche capre, quando ci passa accanto: [[article:livestock|Bestiame]]. Può percorrere tutta la mappa, i cartelli indicatori non lo limitano.',
         },
         {
           h: '«Esplora»',
@@ -558,7 +558,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|Esploratore]]',
-                "Passando, reclama buoi e pecore selvatici e gli animali di un nemico. Quelli un po' più lontani si disperdono",
+                "Passando, reclama buoi e pecore selvatici, presso i Saraceni anche capre, e gli animali di un nemico. Quelli un po' più lontani si disperdono",
                 'reclamo {{livestock.captureRange}}, dispersione {{livestock.scatterRange}}',
               ],
               [
@@ -585,15 +585,25 @@ export const WORLD: ArticleGroup = {
                 '[[good:cattle|Bue]]',
                 '{{livestock.cattleLeather}} [[good:leather|Cuoio]], {{livestock.cattleMeat}} [[good:meat|Carne]]',
               ],
+              [
+                '[[good:goats|Capra]] (Saraceni)',
+                '{{livestock.goatsLeather}} [[good:leather|Cuoio]], {{livestock.goatsMeat}} [[good:meat|Carne]]',
+              ],
             ],
-            foot: "Scegli la specie nella produzione dell'allevatore. Quanto costa e cosa richiede un piccolo, e quanti beni contiene l'allevamento, è indicato sulla scheda dell'[[building:work_animal_farm|Allevamento]].",
+            foot: "Scegli le specie nella produzione dell'allevatore. Quanto costa e cosa richiede un piccolo, e quanti beni contiene l'allevamento, è indicato sulla scheda dell'[[building:work_animal_farm|Allevamento]].",
           },
         },
         {
           list: [
-            'Un [[building:work_animal_farm|Allevamento]] contiene {{livestock.farmHerd}} animali in tutto, contando entrambe le specie e i piccoli in arrivo.',
+            'Un [[building:work_animal_farm|Allevamento]] contiene {{livestock.farmHerd}} animali in tutto, contando tutte le specie e i piccoli in arrivo (uno saraceno altrettanti per ogni specie).',
             'I piccoli impiegano {{livestock.growMinutes}} min a crescere e fino ad allora non contano per la coppia.',
           ],
+        },
+        {
+          h: 'Saraceni',
+        },
+        {
+          p: "I Saraceni hanno il miglior allevamento. Ogni specie vi ha i propri {{livestock.farmHerd}} posti, e un solo foraggiamento del loro [[job:breeder|Allevatore]] dà un piccolo a ogni specie che ha una coppia: pecore, buoi e [[good:goats|capre]] fanno tre piccoli al prezzo di uno. Solo il loro [[job:scout|Esploratore]] reclama le capre. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
         },
         {
           h: "Stato dell'allevamento",
