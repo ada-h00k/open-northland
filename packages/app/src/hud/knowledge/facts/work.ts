@@ -119,6 +119,8 @@ function windStepAt(base: KnowledgeBase, roughness: FactValue): FactValue {
     stepPenaltyPct: equip.walkStepPenaltyPct ?? systems.FULL_STEP_PENALTY_PCT,
   });
 }
+/** What a load in the hands adds to a shod step on common land, in seconds. */
+export const CARRY_STEP_EXTRA_SECONDS = stepExtra({ carrying: true });
 
 const shoeSteps = (base: KnowledgeBase, roughness: FactValue): FactValue => {
   const uses = equipOf(base, 'shoes')?.uses;
@@ -362,7 +364,7 @@ export const WALK_FACTS: Readonly<Record<string, Fact>> = {
   'step.roadSavedOnSandPct': whole((base) => roadSaving(base, 'sand')),
   'step.roadSavedOnMountainPct': whole((base) => roadSaving(base, 'mountain')),
   'step.roadSavedOnSnowPct': whole((base) => roadSaving(base, 'snow')),
-  'step.carryExtra': twoDecimals(stepExtra({ carrying: true })),
+  'step.carryExtra': twoDecimals(CARRY_STEP_EXTRA_SECONDS),
   'step.tiredExtra': twoDecimals(stepExtra({ tired: true })),
   'step.childExtra': twoDecimals(stepExtra({ age: 'child' })),
   'step.weightLowExtra': twoDecimals(stepExtra({ equipmentWeight: LOW_STEP_WEIGHT })),

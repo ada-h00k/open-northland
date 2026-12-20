@@ -409,7 +409,20 @@ export {
   slayAtomicOfSpecies,
 } from './readviews/tribes/livestock.js';
 // The nation traits the HUD states for a given settler or seat, read off the same records the sim plays by.
-export { experienceCurvePctIn, experienceCurvePctOf } from './readviews/tribes/nation-traits.js';
+export {
+  carriesFree,
+  childFoodExtraOf,
+  experienceCurvePctIn,
+  experienceCurvePctOf,
+  fightExperiencePctOf,
+  houseOnAnyGround,
+  huntCadaverPctOf,
+  jobSightNodesOf,
+  productionBonusTenthsOf,
+  soldierDrillLimitOf,
+  soldierWalkDrainPctOf,
+  workPacePctOf,
+} from './readviews/tribes/nation-traits.js';
 export {
   awaitsDraughtAnimal,
   isShipVehicle,

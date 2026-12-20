@@ -4,9 +4,10 @@ import { FACTS, factText } from '../../../src/hud/knowledge/facts/index.js';
 import { hasRealIr, loadContentUnderTest } from '../helpers.js';
 
 describe.runIf(hasRealIr())('knowledge facts', () => {
-  it('resolves every fact against the served content', async () => {
+  it('resolves every required fact against the served content', async () => {
     const { merge } = await loadContentUnderTest();
     const base = createKnowledgeBase(merge.content);
-    expect(Object.keys(FACTS).filter((name) => factText(name, base) === undefined)).toEqual([]);
+    const required = Object.keys(FACTS).filter((name) => FACTS[name]?.optional !== true);
+    expect(required.filter((name) => factText(name, base) === undefined)).toEqual([]);
   });
 });

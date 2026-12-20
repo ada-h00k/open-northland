@@ -1,4 +1,5 @@
 import { ATTACK_ATOMIC, WHEAT_HARVEST_ATOMIC } from '@open-northland/content/catalog/atomics';
+import { CIVILIZATIONS } from '@open-northland/content/catalog/civilizations';
 import {
   JOB_BAKER,
   JOB_CIVILIST,
@@ -47,21 +48,31 @@ const BAREFOOT_SAMPLE_STEPS = 1000;
 /** Percent of a bar the drain of time takes in a minute. */
 const timeDrainPerMinutePct = PERCENT / minutes(ONE / systems.DRAIN_RISE);
 
-/** Percent of Energy a minute of `jobType`'s clip for `atomicId` takes: its food events over its length.
- *  Its rest events take as much of Stamina. */
-function workDrainPerMinutePct(
+/** Percent of Energy a minute of `tribe`'s `jobType` clip for `atomicId` takes: its food events over its
+ *  length. Its rest events take as much of Stamina. */
+export function workDrainPerMinutePct(
   base: KnowledgeBase,
   atomicId: number | undefined,
   jobType: number,
+  tribe?: number,
 ): FactValue {
-  const clip = atomicId === undefined ? undefined : clipOf(base, atomicId, jobType);
+  const clip = atomicId === undefined ? undefined : clipOf(base, atomicId, jobType, tribe);
   if (clip === undefined || clip.length <= 0) return undefined;
-  const units = -systems.atomicEventChannelDelta(
-    base.content,
-    clip.name,
-    systems.ATOMIC_EVENT_CHANNEL.HUNGER,
+  // A drain only: a clip without food events reads 0, never -0.
+  const units = Math.max(
+    0,
+    -systems.atomicEventChannelDelta(base.content, clip.name, systems.ATOMIC_EVENT_CHANNEL.HUNGER),
   );
   return (needPct(units) * TICKS_PER_MINUTE) / clip.length;
+}
+
+/** What a minute of sword fighting takes, at the rate of the nations whose clips set it; a nation with a
+ *  lighter clip is the article's exception. */
+export function combatDrainPerMinutePct(base: KnowledgeBase): FactValue {
+  const rates = CIVILIZATIONS.flatMap(
+    (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe) ?? [],
+  );
+  return rates.length === 0 ? undefined : Math.max(...rates);
 }
 
 /** {@link workDrainPerMinutePct} for the clip `jobType` makes `good` with. */
@@ -137,7 +148,7 @@ export const NEED_FACTS: Readonly<Record<string, Fact>> = {
   'work.craftPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'bread', JOB_BAKER)),
   'work.advancedPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'sword_short', JOB_SMITH)),
   'work.masterPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'armor_plate', JOB_SMITH)),
-  'work.combatPct': oneDecimal((base) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD)),
+  'work.combatPct': oneDecimal(combatDrainPerMinutePct),
   'need.companyDrainMinutes': whole(
     minutes(
       (ONE * systems.COMPANY_DRAIN_DENOMINATOR) / (systems.DRAIN_RISE * systems.COMPANY_DRAIN_NUMERATOR),
@@ -296,6 +307,7 @@ export const LIFE_FACTS: Readonly<Record<string, Fact>> = {
   'age.childTime': duration(seconds(systems.CHILD_AGE_TICKS)),
   'age.adultTime': duration(seconds(systems.ADULT_AGE_TICKS)),
   'family.childFood': whole(components.CHILD_FOOD_UNITS),
+  'family.childFoodMax': whole(components.MAX_CHILD_FOOD_UNITS),
   'home.factor': whole(systems.AT_HOME_FACTOR),
   'home.larder': whole((base) => stockOf(base, 'home_level_00', 'food_simple')),
   'home.candyLarder': whole((base) => stockOf(base, 'home_level_00', 'food_extra')),

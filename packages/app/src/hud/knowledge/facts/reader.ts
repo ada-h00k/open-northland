@@ -27,6 +27,8 @@ export interface Fact {
   readonly maxFraction: number;
   /** A length of time in seconds, written as minutes and seconds once it reaches a minute. */
   readonly duration?: boolean;
+  /** May read nothing on complete content, as a nation's bonus its tribe need not carry. */
+  readonly optional?: boolean;
 }
 
 export const formatted =
