@@ -29,7 +29,9 @@ describe('the nations that make a good', () => {
     const knowledge = createKnowledgeBase(forbidding);
     expect(nationMakes(knowledge, VIKING, made)).toBe(true);
     expect(nationMakes(knowledge, FRANK, made)).toBe(false);
-    expect([...knowledge.goodMakers.keys()]).toEqual([made]);
+    expect(new Set(knowledge.goodMakers.keys())).toEqual(
+      new Set([made, knowledge.goodByType.get(made)?.typeId]),
+    );
   });
 });
 
