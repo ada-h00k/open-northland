@@ -7,6 +7,7 @@ import type {
   KnowledgeStatus,
   KnowledgeTree,
 } from '@open-northland/world-view/knowledge/model';
+import { nationMakes } from '../../../knowledge/base.js';
 import { billOf, sourceNameOf } from '../../../knowledge/chains.js';
 import {
   BUILDING_LANES,
@@ -197,7 +198,9 @@ function shapeOf(context: KnowledgeContext, tree: KnowledgeTree): TreeShape {
       key: goodKey,
       card: (id) => {
         const good = base.goodById.get(id);
-        return good === undefined ? null : goodCard(context, good);
+        // A good only other nations make has no place in this nation's chain.
+        if (good === undefined || !nationMakes(base, context.tribe(), good.typeId)) return null;
+        return goodCard(context, good);
       },
       relate: (key, pinned) => relateGood(base, key, pinned),
     };

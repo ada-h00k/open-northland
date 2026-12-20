@@ -158,6 +158,7 @@ export const enKnowledge = {
     good: {
       effect: 'Effect',
       obtain: 'How to get it',
+      madeOnlyBy: 'Made only by: {tribes}',
       fills: 'Made at:',
       gatheredBy: 'Gathered by:',
       formed: "Forms in a soldier's bag from one unit of each:",
@@ -196,6 +197,7 @@ export const enKnowledge = {
       barefoot: 'Walking barefoot also costs Energy',
       usesBoots: '{count} points',
       usesTool: '{count} uses',
+      usesThrow: { one: '{count} throw', few: '{count} throws', many: '{count} throws' },
       usesSip: { one: '{count} sip', few: '{count} sips', many: '{count} sips' },
       usesPortion: { one: '{count} portion', few: '{count} portions', many: '{count} portions' },
     },

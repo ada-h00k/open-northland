@@ -176,6 +176,7 @@ export const itKnowledge = {
     good: {
       effect: 'Effetto',
       obtain: 'Come ottenerla',
+      madeOnlyBy: 'Prodotta solo da: {tribes}',
       fills: 'Prodotta in:',
       gatheredBy: 'Raccolta da:',
       formed: "Si formano nella bisaccia di un soldato da un'unità di ciascuno:",
@@ -214,6 +215,7 @@ export const itKnowledge = {
       barefoot: 'Camminare scalzi costa anche energia',
       usesBoots: '{count} punti',
       usesTool: '{count} usi',
+      usesThrow: { one: '{count} lancio', few: '{count} lanci', many: '{count} lanci' },
       usesSip: {
         one: '{count} sorso',
         few: '{count} sorsi',

@@ -1,4 +1,4 @@
-import { setActiveLocale } from '@open-northland/i18n';
+import { countText, messages, setActiveLocale } from '@open-northland/i18n';
 import type { KnowledgeWeapon } from '@open-northland/world-view/knowledge/model';
 import { describe, expect, it } from 'vitest';
 import { cadenceText, equipEffects, statusText } from '../../../src/hud/knowledge/entry-format.js';

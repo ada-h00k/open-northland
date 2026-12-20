@@ -158,6 +158,7 @@ export const plKnowledge = {
     good: {
       effect: 'Działanie',
       obtain: 'Jak zdobyć',
+      madeOnlyBy: 'Wytwarzają tylko: {tribes}',
       fills: 'Powstaje w:',
       gatheredBy: 'Pozyskuje:',
       formed: 'Powstaje w ekwipunku żołnierza z jednej sztuki każdego:',
@@ -196,6 +197,7 @@ export const plKnowledge = {
       barefoot: 'Bez butów chodzenie kosztuje też Energię',
       usesBoots: '{count} punktów',
       usesTool: '{count} użyć',
+      usesThrow: { one: '{count} rzut', few: '{count} rzuty', many: '{count} rzutów' },
       usesSip: { one: '{count} łyk', few: '{count} łyki', many: '{count} łyków' },
       usesPortion: { one: '{count} porcja', few: '{count} porcje', many: '{count} porcji' },
     },

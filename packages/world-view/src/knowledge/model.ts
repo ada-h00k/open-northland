@@ -231,6 +231,8 @@ export interface KnowledgeBase {
   readonly animals: readonly KnowledgeAnimal[];
   readonly goodRequirements: ReadonlyMap<number, readonly KnowledgeRequirement[]>;
   readonly gatheredBy: ReadonlyMap<number, readonly KnowledgeWorkerName[]>;
+  /** The playable nations allowed a house-made good, for each good not all of them may make. */
+  readonly goodMakers: ReadonlyMap<number, ReadonlySet<number>>;
   /** Also holds the meals `goods` leaves out. */
   readonly goodById: ReadonlyMap<string, KnowledgeGood>;
   /** Also answers a meal's type id with its dish. */

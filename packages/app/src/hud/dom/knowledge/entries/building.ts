@@ -6,7 +6,7 @@ import { button } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
 import { fillTokens } from '../../../knowledge/articles.js';
-import { buildingHitpoints } from '../../../knowledge/base.js';
+import { buildingHitpoints, nationMakes } from '../../../knowledge/base.js';
 import { materialBuildings, totalCost } from '../../../knowledge/build-cost.js';
 import {
   type BuildingBlock,
@@ -63,7 +63,9 @@ function outputBlock(context: KnowledgeContext, building: KnowledgeBuilding): En
       copy().building.output,
       recipeTable(
         context,
-        building.recipes.map((recipe) => ({ building, recipe })),
+        building.recipes
+          .filter((r) => r.madeGood === null || nationMakes(context.base, context.tribe(), r.madeGood))
+          .map((recipe) => ({ building, recipe })),
       ),
     ),
   };

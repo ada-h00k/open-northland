@@ -157,6 +157,7 @@ export const chtKnowledge = {
     good: {
       effect: '效果',
       obtain: '獲取方式',
+      madeOnlyBy: '僅由以下民族製作：{tribes}',
       fills: '產自：',
       gatheredBy: '採集者：',
       formed: '士兵同時攜帶以下物品各一份時，自動合成：',
@@ -195,6 +196,7 @@ export const chtKnowledge = {
       barefoot: '赤腳走路還會消耗體力',
       usesBoots: '{count}點',
       usesTool: '可用{count}次',
+      usesThrow: { one: '{count}次投擲', few: '{count}次投擲', many: '{count}次投擲' },
       usesSip: { one: '{count}口', few: '{count}口', many: '{count}口' },
       usesPortion: { one: '{count}份', few: '{count}份', many: '{count}份' },
     },

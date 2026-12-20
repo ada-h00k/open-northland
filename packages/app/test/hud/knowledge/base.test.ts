@@ -6,9 +6,32 @@ import {
   SPEAR_CLIP_TICKS,
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
-import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
+import { createKnowledgeBase, nationMakes } from '../../../src/hud/knowledge/base.js';
 
 const base = () => createKnowledgeBase(knowledgeContent());
+
+describe('the nations that make a good', () => {
+  it('names them for a house-made good the content forbids to one playable nation', () => {
+    const content = knowledgeContent();
+    const made = content.buildings.flatMap((b) => b.recipes.flatMap((r) => r.outputs))[0]?.goodType ?? -1;
+    const forbidding = {
+      ...content,
+      tribes: content.tribes.map((tribe) => {
+        const all = {
+          job: content.jobs.map((j) => j.typeId),
+          house: [],
+          good: content.goods.map((g) => g.typeId),
+        };
+        const good = tribe.typeId === FRANK ? all.good.filter((id) => id !== made) : all.good;
+        return { ...tribe, permissions: { ...all, good } };
+      }),
+    };
+    const knowledge = createKnowledgeBase(forbidding);
+    expect(nationMakes(knowledge, VIKING, made)).toBe(true);
+    expect(nationMakes(knowledge, FRANK, made)).toBe(false);
+    expect([...knowledge.goodMakers.keys()]).toEqual([made]);
+  });
+});
 
 describe('the knowledge base goods', () => {
   it('answers a meal type with its dish in the goods graph, and names it as itself where a recipe takes it', () => {

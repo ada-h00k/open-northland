@@ -176,6 +176,7 @@ export const deKnowledge = {
     good: {
       effect: 'Wirkung',
       obtain: 'So bekommst du sie',
+      madeOnlyBy: 'Nur hergestellt von: {tribes}',
       fills: 'Entsteht in:',
       gatheredBy: 'Abgebaut von:',
       formed: 'Entsteht im Gepäck eines Soldaten aus je einer Einheit:',
@@ -214,6 +215,7 @@ export const deKnowledge = {
       barefoot: 'Barfuß kostet Gehen auch Energie',
       usesBoots: '{count} Punkte',
       usesTool: '{count} Einsätze',
+      usesThrow: { one: '{count} Wurf', few: '{count} Würfe', many: '{count} Würfe' },
       usesSip: {
         one: '{count} Schluck',
         few: '{count} Schlucke',

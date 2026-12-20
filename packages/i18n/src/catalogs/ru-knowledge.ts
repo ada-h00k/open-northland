@@ -158,6 +158,7 @@ export const ruKnowledge = {
     good: {
       effect: 'Действие',
       obtain: 'Как получить',
+      madeOnlyBy: 'Делают только: {tribes}',
       fills: 'Делается в:',
       gatheredBy: 'Добывает:',
       formed: 'Получается в сумке солдата из одной единицы каждого:',
@@ -196,6 +197,7 @@ export const ruKnowledge = {
       barefoot: 'Босая ходьба отнимает ещё и Энергию',
       usesBoots: 'Очков: {count}',
       usesTool: 'Использований: {count}',
+      usesThrow: { one: '{count} бросок', few: '{count} броска', many: '{count} бросков' },
       usesSip: { one: '{count} глоток', few: '{count} глотка', many: '{count} глотков' },
       usesPortion: { one: '{count} порция', few: '{count} порции', many: '{count} порций' },
     },
