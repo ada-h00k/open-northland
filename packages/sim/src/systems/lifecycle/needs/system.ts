@@ -50,7 +50,8 @@ export function rollInitialNeed(rng: Rng): Fixed {
  * absent shoe condition sends `roughness << carrying` off the food field instead of the pair, on the same
  * 10000-unit bar the level table names, for an adult whose needs are not frozen. The sim also retains
  * {@link carriesNeeds}'s hero and non-settler-tribe exemptions, beyond the original's age and script
- * gates. A good that holds the walker's hunger still spares it the charge.
+ * gates. A good that holds the walker's hunger still spares it the charge, and a fighter's nation
+ * `soldierWalkDrainPct` scales it as it scales the walking leg.
  */
 export function chargeBarefootStep(
   world: World,
@@ -61,8 +62,11 @@ export function chargeBarefootStep(
 ): void {
   if (roughness === 0 || !needsEnabled(world) || !carriesNeeds(world, ctx.content, e)) return;
   if (holdsBodyNeeds(world, ctx.content, e)) return;
+  const units = carrying ? roughness * CARRYING_HUNGER_FACTOR : roughness;
+  const charged = Math.trunc((units * walkingDrainPct(world, ctx, e)) / FULL_PCT);
+  if (charged === 0) return;
   const s = mutNeeds(world, e, ctx.tick);
-  s.hunger = applyNeedUnits(s.hunger, -(carrying ? roughness * CARRYING_HUNGER_FACTOR : roughness));
+  s.hunger = applyNeedUnits(s.hunger, -charged);
 }
 
 /** A hauled good doubles a barefoot step's hunger (`roughness << 1`). */
