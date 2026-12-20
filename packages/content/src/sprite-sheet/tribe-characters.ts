@@ -13,6 +13,7 @@ import {
   carryWalkSeqs,
   clipLookupChain,
   type GfxAtomicProgram,
+  gaitSeqNames,
   gfxAtomicProgramsByAction,
   gfxWaitProgramsBySeq,
   gfxWalkFrameLists,
@@ -101,6 +102,7 @@ function withBorrowedHeadClips(
   headsByStem: ReadonlyMap<string, SpriteLayer>,
   seqByName: ReadonlyMap<string, BobSeqRow>,
   walk: SettlerStateBinding['moving'],
+  gaits: ReadonlySet<string>,
 ): SpriteLayer[] {
   const walkStart = typeof walk === 'object' ? walk.start : walk;
   const stand = [...seqByName.values()].find((row) => row.start === walkStart);
@@ -111,7 +113,7 @@ function withBorrowedHeadClips(
     const cached = byStand.get(stand.start);
     if (cached !== undefined) return cached;
     const donors = [...headsByStem.values()].filter((other) => other !== layer).map((other) => other.atlas);
-    const atlas = borrowedHeadAtlas(layer.atlas, donors, seqByName.values(), stand);
+    const atlas = borrowedHeadAtlas(layer.atlas, donors, seqByName.values(), stand, gaits);
     const borrowed = atlas === layer.atlas ? layer : { ...layer, atlas };
     byStand.set(stand.start, borrowed);
     return borrowed;
@@ -239,6 +241,7 @@ export function tribeCharacters(
   const attackPrograms = attackProgramsBySeq(ir);
   const waitBySeq = gfxWaitProgramsBySeq(ir, tribe);
   const walkLists = gfxWalkFrameLists(ir, tribe);
+  const gaits = gaitSeqNames(ir);
   // This civilization's indoor craft clips; each body keeps the ones its own atlas holds sequences for.
   const subClips = (ir?.gfxAtomics ?? []).filter((row) => row.tribe === tribe && row.subId !== undefined);
 
@@ -279,6 +282,7 @@ export function tribeCharacters(
           layers.headsByStem,
           seqByName,
           seqByName.get(spec.walkSeq ?? '')?.start,
+          gaits,
         ).map((head) => head.atlas),
       });
       if (bound === null) continue;
@@ -298,7 +302,13 @@ export function tribeCharacters(
         authoredHeads,
         headClips(seqByName, tribeSeqs.heads, inputs.sequences),
       );
-      const heads = withBorrowedHeadClips(authoredHeads, layers.headsByStem, seqByName, binding.moving);
+      const heads = withBorrowedHeadClips(
+        authoredHeads,
+        layers.headsByStem,
+        seqByName,
+        binding.moving,
+        gaits,
+      );
       return {
         body: feetShiftedLayer(layers.body, spec.feetShiftY),
         ...(look.indexed ? { palette: look.palette } : { indexed: false }),

@@ -122,6 +122,7 @@ describe('carryHeadFallback', () => {
 });
 
 describe('borrowedHeadAtlas', () => {
+  const NO_GAITS: ReadonlySet<string> = new Set();
   /** Eight facings of three frames, as the source walks lay them out; the kiss has two frames per hex
    *  facing. A length that also splits in six makes a hex-block step land on the wrong facing. */
   const FACINGS = 8;
@@ -147,7 +148,7 @@ describe('borrowedHeadAtlas', () => {
   const hat = indexAtlasFrames(64, 64, standFrames(20, -42));
 
   it('draws a blank clip with the own first walk head of that facing, where the donor puts its head', () => {
-    const borrowed = borrowedHeadAtlas(hat, [donor], [STAND, KISS], STAND);
+    const borrowed = borrowedHeadAtlas(hat, [donor], [STAND, KISS], STAND, NO_GAITS);
     // Each hex facing's kiss block takes the first walk frame of the same facing.
     for (let entry = 0; entry < KISS.length; entry++) {
       const walkOffset = Math.floor(entry / KISS_FRAMES) * WALK_FRAMES;
@@ -160,6 +161,20 @@ describe('borrowedHeadAtlas', () => {
     expect(borrowed.frames.get(STAND.start)).toBe(hat.frames.get(STAND.start));
   });
 
+  it('reads a clip the source walks as eight facings, though its length also splits in six', () => {
+    const STALK_FRAMES = 3;
+    const stalk = row('stalk', 80, FACINGS * STALK_FRAMES);
+    const stalking = indexAtlasFrames(64, 64, [
+      ...standFrames(0, -40),
+      ...Array.from({ length: stalk.length }, (_, i) => frame(stalk.start + i, 0, i, -36)),
+    ]);
+    const borrowed = borrowedHeadAtlas(hat, [stalking], [STAND, stalk], STAND, new Set([stalk.name]));
+    for (let entry = 0; entry < stalk.length; entry++) {
+      const walkOffset = Math.floor(entry / STALK_FRAMES) * WALK_FRAMES;
+      expect(borrowed.frames.get(stalk.start + entry)).toMatchObject({ x: 20 + walkOffset });
+    }
+  });
+
   it('keeps the druid hat on the neck as the one-facing brewing body moves', () => {
     const walk = row('human_man_generic_walk', 100, 96);
     const work = row('human_man_Druid_work', 300, 16);
@@ -168,7 +183,7 @@ describe('borrowedHeadAtlas', () => {
       frame(136, 0, -7, -40),
       ...Array.from({ length: 16 }, (_, i) => frame(300 + i, 5, -6 + (i % 2), -38 - (i % 3))),
     ]);
-    const borrowed = borrowedHeadAtlas(own, [guide], [work], walk);
+    const borrowed = borrowedHeadAtlas(own, [guide], [work], walk, NO_GAITS);
     for (let i = 0; i < 16; i++) {
       expect(borrowed.frames.get(300 + i)).toMatchObject({
         x: 20,
@@ -192,7 +207,7 @@ describe('borrowedHeadAtlas', () => {
       ...facings.map((f) => frame(100 + f * 12, 0, -7, -40)),
       ...Array.from({ length: 92 }, (_, i) => frame(300 + i, 20, -6 + (i % 3), -32 - (i % 5))),
     ]);
-    const borrowed = borrowedHeadAtlas(own, [guide], [shovel], walk);
+    const borrowed = borrowedHeadAtlas(own, [guide], [shovel], walk, NO_GAITS);
     for (let i = 0; i < 92; i++) {
       expect(borrowed.frames.get(300 + i)).toMatchObject({
         x: facings[Math.floor(i / 23)],
@@ -201,6 +216,6 @@ describe('borrowedHeadAtlas', () => {
       });
     }
     expect(own.frames.has(300)).toBe(false);
-    expect(borrowedHeadAtlas(guide, [own], [shovel], walk)).toBe(guide);
+    expect(borrowedHeadAtlas(guide, [own], [shovel], walk, NO_GAITS)).toBe(guide);
   });
 });

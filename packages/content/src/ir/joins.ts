@@ -643,6 +643,11 @@ export function gfxWalkFrameLists(
   return byName;
 }
 
+/** Every body bobseq a `[gfxwalkatomic]` record of any tribe walks: the clips that lay out eight facings. */
+export function gaitSeqNames(ir: ContentIr | null): Set<string> {
+  return new Set((ir?.gfxWalkAtomics ?? []).map((row) => row.bodySeq));
+}
+
 /**
  * The `[gfxwalkatomic]` loaded-gait table for one `(tribe, job)`, as good id-slug → body bobseq name (honey
  * → `human_man_generic_walk_potion`). Keyed by slug, not the source's `logicgoodtype`, because the running
