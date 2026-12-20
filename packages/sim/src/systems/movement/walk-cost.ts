@@ -7,6 +7,7 @@ import {
   type EquipmentData,
   FULL_PACE_PCT,
   pacedTicks,
+  Settler,
   SettlerNeeds,
 } from '../../components/index.js';
 import { ONE } from '../../core/fixed.js';
@@ -14,6 +15,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { AgeClass } from '../lifecycle/ageclass.js';
 import { needLevel } from '../lifecycle/needs/levels.js';
 import { NEED_DRIVE_THRESHOLD } from '../lifecycle/needs/scale.js';
+import { carriesFree } from '../readviews/index.js';
 import { cartDragTicks } from '../vehicles/drag.js';
 import { haulingCartSpeedLossPercent } from '../vehicles/hauling-cart.js';
 import { heldWalkTraits } from './walk-traits.js';
@@ -45,7 +47,7 @@ export function walkStepTicks(roughness: number, m: WalkStepModifiers): number {
     ROUGHNESS_TICKS_PER_LEVEL * (roughness - roadRoughness) +
     m.stepTicksAdded +
     (m.shoes ? 0 : BAREFOOT_STEP_TICKS) +
-    (m.carrying ? CARRYING_STEP_TICKS : 0) +
+    (m.carrying && !m.carriesFree ? CARRYING_STEP_TICKS : 0) +
     (m.tired ? TIRED_STEP_TICKS : 0);
   if (m.age === 'baby') {
     cost *= BABY_STEP_FACTOR;
@@ -72,6 +74,9 @@ export interface WalkStepModifiers {
   readonly stepTicksAdded: number;
   /** Hauling a good. */
   readonly carrying: boolean;
+  /** The hauled good costs no step tick: the walker's nation frees it for his job (`carryFreeGoods`).
+   *  Our rule. The load still wears boots and needs. */
+  readonly carriesFree: boolean;
   /** The drag of the laden hauling cart in hand, in percent of the step (`haulingCartSpeedLossPercent`);
    *  zero on foot. */
   readonly cartSpeedLossPercent: number;
@@ -116,6 +121,7 @@ export const MAX_STEP_TICKS = walkStepTicks(ROUGHNESS_MAX_ON_MAPS, {
   stepPenaltyPct: FULL_STEP_PENALTY_PCT,
   stepTicksAdded: 0,
   carrying: true,
+  carriesFree: false,
   cartSpeedLossPercent: 0,
   tired: true,
   walksSlowly: true,
@@ -132,6 +138,7 @@ export const UNMODIFIED_STEP: WalkStepModifiers = {
   stepPenaltyPct: FULL_STEP_PENALTY_PCT,
   stepTicksAdded: 0,
   carrying: false,
+  carriesFree: false,
   cartSpeedLossPercent: 0,
   tired: false,
   walksSlowly: false,
@@ -157,6 +164,12 @@ export function isCarryingGood(world: World, e: Entity): boolean {
   return world.has(e, Carrying);
 }
 
+/** Whether `e`'s nation frees his job from the step tick of carrying `good`. */
+function carriesFreeLoad(world: World, content: ContentSet, e: Entity, good: number): boolean {
+  const settler = world.tryGet(e, Settler);
+  return settler?.jobType != null && carriesFree(content, settler.tribe, settler.jobType, good);
+}
+
 /** {@link WalkStepModifiers} a reader fills in place. */
 export type WalkStepModifiersScratch = { -readonly [K in keyof WalkStepModifiers]: WalkStepModifiers[K] };
 
@@ -176,7 +189,9 @@ export function walkStepModifiersOf(
   const needs = world.tryGet(e, SettlerNeeds);
   const equipment = world.tryGet(e, Equipment);
   out.shoes = equipment?.boots != null && hasLiveBoots(world, e, equipment);
-  out.carrying = isCarryingGood(world, e);
+  const load = world.tryGet(e, Carrying);
+  out.carrying = load !== undefined;
+  out.carriesFree = load !== undefined && carriesFreeLoad(world, content, e, load.goodType);
   out.cartSpeedLossPercent = haulingCartSpeedLossPercent(world, content, e);
   out.tired = needs !== undefined && needLevel(needs, 'fatigue', tick) >= NEED_DRIVE_THRESHOLD;
   out.pacePct = actionPacePct(world, e, 'walk');

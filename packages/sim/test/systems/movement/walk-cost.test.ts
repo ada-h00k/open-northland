@@ -1,5 +1,10 @@
+import { TribeType } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { MIN_STEP_TICKS, UNMODIFIED_STEP, walkStepTicks } from '../../../src/systems/movement/walk-cost.js';
+import { MIN_STEP_TICKS, UNMODIFIED_STEP, walkStepTicks, walkStepModifiersOf } from '../../../src/systems/movement/walk-cost.js';
+import { Carrying } from '../../../src/components/index.js';
+import { Simulation } from '../../../src/index.js';
+import { testContent } from '../../fixtures/content.js';
+import { settlerAt } from '../../fixtures/settler.js';
 
 // The original's per-step cost for an ordinary adult
 // civilian: a full E/W cell is two steps, so the cell figures are twice the step ones.
@@ -41,5 +46,36 @@ describe('walkStepTicks', () => {
     expect(walkStepTicks(2, { ...UNMODIFIED_STEP, pacePct: 150 })).toBe(6); // 8 / 1.5, rounded up
     expect(walkStepTicks(2, { ...UNMODIFIED_STEP, pacePct: 1000 })).toBe(MIN_STEP_TICKS);
     expect(walkStepTicks(2, { ...UNMODIFIED_STEP, pacePct: 10 })).toBe(80);
+  });
+
+  it("drops the hauling tick for a good the walker's nation frees his job from carrying", () => {
+    const PLAIN = 201;
+    const FREE = 202;
+    const COLLECTOR = 7;
+    const MINER = 5;
+    const STONE = 3;
+    const WOOD = 2;
+    const content = {
+      ...testContent(),
+      tribes: [
+        TribeType.parse({ typeId: PLAIN, id: 'plain', kind: 'civilization' }),
+        TribeType.parse({
+          typeId: FREE,
+          id: 'free',
+          kind: 'civilization',
+          nation: { carryFreeGoods: { [COLLECTOR]: [STONE] } },
+        }),
+      ],
+    };
+    const sim = new Simulation({ seed: 1, content });
+    const landStep = (tribe: number, jobType: number, goodType: number) => {
+      const e = settlerAt(sim, { tribe, jobType });
+      sim.world.add(e, Carrying, { goodType, amount: 1 });
+      return walkStepTicks(2, walkStepModifiersOf(sim.world, e, content, sim.tick));
+    };
+    expect(landStep(FREE, COLLECTOR, STONE)).toBe(8);
+    expect(landStep(FREE, COLLECTOR, WOOD)).toBe(9);
+    expect(landStep(FREE, MINER, STONE)).toBe(9);
+    expect(landStep(PLAIN, COLLECTOR, STONE)).toBe(9);
   });
 });
