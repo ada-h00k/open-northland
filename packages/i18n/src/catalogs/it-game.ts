@@ -1712,6 +1712,10 @@ export const itGame = {
           label: 'Amuleto del viandante',
           tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Energia e resistenza di chi lo porta non calano.',
         },
+        giveJavelins: {
+          label: 'Giavellotti',
+          tip: 'I soldati con spada o lancia prendono un Giavellotto dal magazzino e lo lanciano prima del corpo a corpo. Gli arcieri non ne prendono.',
+        },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',
           tip: 'Un lavoratore con un attrezzo di legno ne preleva uno di ferro dal magazzino. Un attrezzo già usato va perso nello scambio. Funziona finché si distribuiscono attrezzi di ferro.',

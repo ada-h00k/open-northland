@@ -27,6 +27,7 @@ import type { ChangeFeed, Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { SpatialGate } from '../../../nav/node-circle.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
+import { takesGrantedThrow } from '../../conflict/thrown.js';
 import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
@@ -121,6 +122,13 @@ interface GrantSpec {
   readonly rages: boolean;
   /** A battle draught ({@link isBattleDraught}): fighters alone take it, in the turn of their weapon. */
   readonly battle: boolean;
+  /** A thrown good, which only {@link takesGrantedThrow} soldiers are handed. */
+  readonly thrown: boolean;
+}
+
+function anyThrown(specs: readonly GrantSpec[]): boolean {
+  for (let i = 0; i < specs.length; i++) if ((specs[i] as GrantSpec).thrown) return true;
+  return false;
 }
 
 /** Whether `e` is one the battle draught `spec` is handed to. */
@@ -205,13 +213,14 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     const heldAtStart = reads.underwayAtStart?.get(owner);
     const eq = world.tryGet(e, Equipment);
     const upgrade = reads.upgrades(owner) && upgradeDue(ctx.content, e, ctx.tick, eq);
+    const thrower = anyThrown(wanted) && takesGrantedThrow(world, ctx, e);
     // Resolved once, and only when a grant has both a free slot and spare stock.
     let route: GrantRoute | undefined;
     for (let w = 0; w < wanted.length; w++) {
       const spec = wanted[w] as GrantSpec;
       if (posted && !spec.leavesPost) continue;
       if (spec.battle && !bearsDraught(world, ctx, spec, e)) continue;
-      const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade);
+      const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade, thrower);
       if (slot === null) continue;
       const goodType = spec.goodType;
       const underway = (heldAtStart?.get(goodType) ?? 0) + stampedHere.of(owner, goodType);
@@ -408,6 +417,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         soldierOnly: equip.soldierOnly === true,
         rages: equip.rage !== undefined,
         battle: isBattleDraught(equip),
+        thrown: equip.thrown !== undefined,
         uses: equip.uses ?? 0,
       });
     }
@@ -506,8 +516,9 @@ function freeSlotFor(
 }
 
 /** The slot `spec` fills for a settler wearing `eq`, or null when it is not his: a tool for a `toolless`
- *  trade, a soldier's good for a man who is no `soldier`, a good `kept` from his group, or a want he
- *  already meets. With `upgrade`, a tool weaker than `spec` is a want too. */
+ *  trade, a soldier's good for a man who is no `soldier`, a thrown good for any but a `thrower`, a good
+ *  `kept` from his group, or a want he already meets. With `upgrade`, a tool weaker than `spec` is a want
+ *  too. */
 function grantSlotFor(
   content: ContentSet,
   spec: GrantSpec,
@@ -516,9 +527,11 @@ function grantSlotFor(
   soldier: boolean,
   kept: readonly number[],
   upgrade: boolean,
+  thrower: boolean,
 ): number | null {
   if (toolless && spec.category === 'tool') return null; // its boots and misc grants still apply
   if (spec.soldierOnly && !soldier) return null;
+  if (spec.thrown && !thrower) return null;
   if (kept.includes(spec.goodType)) return null; // withheld from his group
   const free = freeSlotFor(content, eq, spec, soldier);
   if (free !== null || !upgrade || spec.category !== 'tool' || eq === undefined) return free;
@@ -579,12 +592,13 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   const eq = world.tryGet(e, Equipment);
   const stock = FetchableStock.of(world, ctx);
   const underway = equipFetchesHeld(world).get(owner);
+  const thrower = anyThrown(wanted) && takesGrantedThrow(world, ctx, e);
   const owed: OwedGrant[] = [];
   let turns: DraughtTurns<GrantSpec> | undefined;
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
     if (spec.battle && !bearsDraught(world, ctx, spec, e)) continue;
-    const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade);
+    const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade, thrower);
     const held = underway?.get(spec.goodType) ?? 0;
     if (slot === null || !stock.exceeds(owner, spec.goodType, held)) continue;
     if (spec.battle) {

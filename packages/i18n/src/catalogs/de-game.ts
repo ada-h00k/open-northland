@@ -1815,6 +1815,10 @@ export const deGame = {
           label: 'Amulett des Wanderers',
           tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Energie und Kondition seines Trägers sinken nicht.',
         },
+        giveJavelins: {
+          label: 'Wurfspeere',
+          tip: 'Soldaten mit Schwert oder Speer holen einen Wurfspeer aus dem Lager und werfen ihn vor dem Nahkampf. Bogenschützen nehmen keinen.',
+        },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',
           tip: 'Ein Arbeiter mit Holzwerkzeug holt sich ein eisernes aus dem Lager. Ein angebrauchtes Werkzeug geht beim Tausch verloren. Wirkt, solange Eisenwerkzeug ausgegeben wird.',

@@ -1691,6 +1691,10 @@ export const enGame = {
           label: "Wanderer's Amulet",
           tip: 'Every man without one fetches one from the store. Its bearer never loses Energy or Stamina.',
         },
+        giveJavelins: {
+          label: 'Javelins',
+          tip: 'Soldiers with a sword or a spear fetch a Javelin from the stores and throw it before closing in. Bowmen take none.',
+        },
         upgradeTools: {
           label: 'Replace wooden ones',
           tip: 'A worker holding a wooden tool fetches an iron one from the store. A part-used tool is lost in the swap. Works while iron tools are handed out.',

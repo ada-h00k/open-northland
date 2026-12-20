@@ -243,6 +243,8 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Ein [[good:javelin|Wurfspeer]] kommt in einen Taschenplatz. Ein Soldat oder Held, der auf einen Feind zugeht, bleibt {{javelin.min}}-{{javelin.max}} Felder vor ihm stehen und wirft, bevor er in den Nahkampf geht.',
             'Ein Wurf nimmt einem Feind ohne Rüstung {{javelin.damage}} Gesundheit, durch Rüstung weniger. Ein Wurfspeer reicht für {{javelin.throws}} Würfe mit {{javelin.cooldown}} s Pause dazwischen.',
+            'Nur die Sarazenen stellen ihn her: Ihr Schmied schmiedet einen in der Schmiede aus {{javelin.wood}} [[good:wood|Holz]] und {{javelin.iron}} [[good:iron|Eisen]]. Jedes Volk kann einen erbeuteten Wurfspeer lagern, tragen und werfen.',
+            'Der Schalter Wurfspeere des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem; Bogenschützen nehmen keinen. Ein Volk, das keine Wurfspeere herstellt, sieht den Schalter, sobald es einen im Lager hat.',
             'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Bogenschütze, dessen Bogen den Feind erreicht, schießt stattdessen, und ein Soldat auf einem Turm wirft nicht.',
             'Der Wurf eines Soldaten kann wie ein Pfeil danebengehen, der eines Helden nie. Ein Wurf bringt keine Kampferfahrung.',
           ],

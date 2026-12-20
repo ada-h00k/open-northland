@@ -239,6 +239,8 @@ function poolsOf(content: ContentSet): ContentPools {
       // A switch whose goods the content lacks, or that wear no slot the assistant fills, dresses nobody.
       const category = goods[0]?.equip?.category;
       if (category !== 'boots' && category !== 'tool' && category !== 'misc') continue;
+      // A thrown good goes to soldiers by the weapon they hold, which the tallies do not keep.
+      if (goods[0]?.equip?.thrown !== undefined) continue;
       const formed = content.goods.filter((good) =>
         good.equip?.formedFrom?.some((part) => GIVE_SWITCH_GOODS[id].includes(part)),
       );

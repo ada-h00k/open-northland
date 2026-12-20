@@ -12,7 +12,7 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
-import { readyThrow, spendThrow } from '../../../src/systems/conflict/thrown.js';
+import { readyThrow, spendThrow, takesGrantedThrow } from '../../../src/systems/conflict/thrown.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { addSettlerOfTribe } from '../../fixtures/settler.js';
@@ -26,7 +26,9 @@ const IDLE = 0;
 const HUMAN_PLAYER = 0;
 const SOLDIER = 31;
 const SWORDSMAN = 34;
+const BOWMAN = 40;
 const SWORD = 7;
+const BOW = 8;
 const SWORD_DAMAGE = 40;
 const SWORD_LEN = 12;
 const SWORD_FIRST_HIT_FRAME = 5;
@@ -77,6 +79,7 @@ function content(fallbackClip = false): ContentSet {
         { typeId: IDLE, id: 'idle' },
         { typeId: SOLDIER, id: 'soldier_unarmed' },
         { typeId: SWORDSMAN, id: 'soldier_sword_short', baseJob: SOLDIER },
+        { typeId: BOWMAN, id: 'soldier_bow_short', baseJob: SOLDIER },
       ],
       landscape: [{ typeId: 0, id: 'grass', walkable: true, buildable: true }],
       weapons: [
@@ -86,6 +89,14 @@ function content(fallbackClip = false): ContentSet {
           tribeType: VIKING,
           jobType: SWORDSMAN,
           mainType: 3,
+          damage: { '0': SWORD_DAMAGE },
+        },
+        {
+          typeId: BOW,
+          id: 'short_bow',
+          tribeType: VIKING,
+          jobType: BOWMAN,
+          mainType: 6,
           damage: { '0': SWORD_DAMAGE },
         },
       ],
@@ -165,6 +176,17 @@ function stepUntilLoosed(sim: Simulation, count: number, max: number): number {
 }
 
 describe('a thrown good', () => {
+  it('is handed by the assistant to a swordsman, never to a bowman, a bare-handed soldier or a worker', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
+    const takes = (jobType: number) =>
+      takesGrantedThrow(sim.world, ctxOf(sim), fighterAt(sim, 0, VIKING, jobType));
+
+    expect(takes(SWORDSMAN)).toBe(true);
+    expect(takes(BOWMAN)).toBe(false);
+    expect(takes(SOLDIER)).toBe(false);
+    expect(takes(IDLE)).toBe(false);
+  });
+
   it('is thrown at an enemy inside its band, with the throw clip, and wounds where it lands', () => {
     const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
     const thrower = throwerAt(sim, 0);

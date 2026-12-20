@@ -130,6 +130,24 @@ describe('selection details panel model', () => {
     expect(traderLine(2)?.people.map((person) => person.entity)).toEqual([10]);
   });
 
+  it("lists no product the house's nation may not make", () => {
+    const snapshot = snapshotOf([buildingEntity(1, BUILDING_JOINERY)]);
+    const nation = 4;
+    const asked: number[] = [];
+    const ctx: UnitPanelModelContext = {
+      ...sandboxCtx(),
+      houseNation: () => nation,
+      goodAllowed: (good, tribe) => {
+        asked.push(tribe);
+        return good !== GOOD_PLANK;
+      },
+    };
+    const model = buildUnitPanelModel(snapshot, new Set([1]), ctx);
+    if (model.kind !== 'building') throw new Error('a workshop');
+    expect(model.production).toBeNull();
+    expect(asked).toContain(nation);
+  });
+
   it('asks for the inputs the production cost multiplies', () => {
     const snapshot = snapshotOf([
       buildingEntity(1, BUILDING_JOINERY, { components: { Stockpile: { amounts: [[GOOD_WOOD, 3]] } } }),

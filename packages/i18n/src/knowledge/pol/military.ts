@@ -243,6 +243,8 @@ export const MILITARY: ArticleGroup = {
           list: [
             '[[good:javelin|Oszczep]] wkłada się do torby. Żołnierz albo bohater, podchodząc do wroga, zatrzymuje się {{javelin.min}}-{{javelin.max}} pól od niego i rzuca, zanim ruszy do walki wręcz.',
             'Rzut zabiera {{javelin.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Jeden Oszczep starcza na {{javelin.throws}} rzuty, z przerwą {{javelin.cooldown}} s między nimi.',
+            'Wytwarzają go tylko Saraceni: ich kowal wykuwa jeden w Kuźni z {{javelin.wood}} [[good:wood|Drewna]] i {{javelin.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Oszczep, który zdobyła.',
+            'Przełącznik Oszczepy u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią; łucznicy ich nie biorą. Nacja, która nie wytwarza Oszczepów, widzi przełącznik, gdy ma choć jeden w magazynach.',
             'Rzuca się nim w ludzi i zwierzęta, nigdy w budynki, palisady ani pojazdy. Łucznik, którego łuk sięga wroga, strzela zamiast rzucać, a żołnierz na wieży nie rzuca.',
             'Rzut żołnierza może chybić tak jak strzała, rzut bohatera nigdy. Rzut nie daje doświadczenia bojowego.',
           ],

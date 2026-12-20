@@ -6,8 +6,9 @@ import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { applyEquipWear, wearStepOf } from '../equipment/index.js';
-import { isFighter } from '../readviews/index.js';
+import { heldJobOf, isFighter, isSoldierJob, WEAPON_MAIN_TYPE } from '../readviews/index.js';
 import { type WeaponBand, withinBand } from './weapon-band.js';
+import { armedWith } from './weapons.js';
 
 /**
  * Map points inside a thrown good's reach a walking thrower lets his target come before he pulls up, so a
@@ -79,4 +80,15 @@ export function spendThrow(world: World, ctx: SystemContext, e: Entity, goodType
   if (wait === undefined) world.add(e, ThrowCooldown, { readyAt });
   else wait.readyAt = readyAt;
   return true;
+}
+
+/** The weapon classes whose soldier the assistant hands a thrown good. Owner's ruling: a bowman already
+ *  fights from further than a throw reaches. */
+const THROWER_WEAPON_CLASSES: ReadonlySet<number> = new Set([WEAPON_MAIN_TYPE.SPEAR, WEAPON_MAIN_TYPE.SWORD]);
+
+/** Whether the assistant hands settler `e` a thrown good: a soldier who fights with a spear or a sword. */
+export function takesGrantedThrow(world: World, ctx: Pick<SystemContext, 'content'>, e: Entity): boolean {
+  if (!isSoldierJob(ctx.content, heldJobOf(world, ctx.content, e))) return false;
+  const weaponClass = armedWith(world, ctx, e)?.weapon.mainType;
+  return weaponClass !== undefined && THROWER_WEAPON_CLASSES.has(weaponClass);
 }

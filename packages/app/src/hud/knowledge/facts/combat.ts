@@ -211,12 +211,23 @@ const steadyPoints: FactReader = (base) => {
 
 const javelin = (base: KnowledgeBase) => equipOf(base, 'javelin')?.thrown;
 
+/** How many of `input` one javelin is forged from. */
+const javelinInput = (input: string) => (base: KnowledgeBase) => {
+  const { goods } = base.content;
+  const goodType = goods.find((good) => good.id === input)?.typeId;
+  return goods
+    .find((good) => good.id === 'javelin')
+    ?.productionInputs?.find((row) => row.goodType === goodType)?.amount;
+};
+
 export const AIM_FACTS: Readonly<Record<string, Fact>> = {
   'javelin.min': whole((base) => javelin(base)?.minRange),
   'javelin.max': whole((base) => javelin(base)?.maxRange),
   'javelin.damage': whole((base) => javelin(base)?.damage[systems.ARMOR_MATERIAL.NONE]),
   'javelin.cooldown': whole((base) => javelin(base)?.cooldownSeconds),
   'javelin.throws': whole((base) => equipOf(base, 'javelin')?.uses),
+  'javelin.wood': whole(javelinInput('wood')),
+  'javelin.iron': whole(javelinInput('iron')),
   'aim.spreadShort': strayFact(weaponMax('short_bow'), 0),
   'aim.spreadLong': strayFact(weaponMax('long_bow'), 0),
   'aim.spreadTower': strayFact(longestBowShot, 0),

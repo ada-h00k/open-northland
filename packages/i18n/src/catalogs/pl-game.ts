@@ -1670,6 +1670,10 @@ export const plGame = {
           label: 'Amulet Wędrowca',
           tip: 'Każdy bez niego pójdzie po niego do magazynu. Energia i Wytrzymałość noszącego nie spadają.',
         },
+        giveJavelins: {
+          label: 'Oszczepy',
+          tip: 'Żołnierze z mieczem lub włócznią biorą Oszczep z magazynu i rzucają nim, zanim ruszą do walki wręcz. Łucznicy ich nie biorą.',
+        },
         upgradeTools: {
           label: 'Wymieniaj drewniane',
           tip: 'Pracownik z drewnianym narzędziem pójdzie do magazynu po żelazne. Częściowo zużyte narzędzie przepada przy wymianie. Działa, gdy żelazne narzędzia są rozdawane.',

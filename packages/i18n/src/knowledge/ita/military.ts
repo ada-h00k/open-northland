@@ -249,6 +249,8 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Un [[good:javelin|Giavellotto]] va in uno spazio della borsa. Un soldato o un eroe che avanza verso un nemico si ferma a {{javelin.min}}-{{javelin.max}} esagoni e lo lancia prima del corpo a corpo.',
             "Un lancio toglie {{javelin.damage}} di salute a un nemico senza armatura, meno attraverso l'armatura. Un Giavellotto basta per {{javelin.throws}} lanci, con {{javelin.cooldown}} s tra l'uno e l'altro.",
+            'Lo producono solo i Saraceni: il loro fabbro ne forgia uno nella Fucina con {{javelin.wood}} [[good:wood|legno]] e {{javelin.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un Giavellotto di cui è entrata in possesso.',
+            "L'interruttore Giavellotti dell'Assistente manda a prenderne uno ogni soldato con spada o lancia; gli arcieri non ne prendono. Una nazione che non produce Giavellotti vede l'interruttore quando ne ha uno nei magazzini.",
             "Si lancia contro persone e animali, mai contro edifici, palizzate o veicoli. Un arciere il cui arco raggiunge il nemico tira con l'arco, e un soldato su una torre non lancia.",
             'Il lancio di un soldato può deviare come una freccia, quello di un eroe mai. Un lancio non dà esperienza di combattimento.',
           ],

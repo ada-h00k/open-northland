@@ -11,8 +11,10 @@ import {
 import { entitiesUnder, idsGroupedBy } from '@open-northland/world/game/snapshot/id-index';
 import {
   customRulesIn,
+  houseOf,
   liveAmounts,
   num,
+  ownerPlayerOf,
   placedPositionOf,
   type SnapshotEntity,
   staffOf,
@@ -187,7 +189,15 @@ export function productionModel(
   if (def?.refillsOwnStock === true) return null;
   // A vehicle good is built on a hidden yard beside the workshop, never as a cycle, so its bar would
   // never move; the worker picks it in the settler window's craft choices instead.
-  const outputs = recipeOutputs(ctx, def).filter((o) => goodDef(ctx, o.goodType)?.vehicleHouse === undefined);
+  // A good the house's nation may not make is no row: one house record serves every nation.
+  const house = houseOf(ent);
+  const nation = house === undefined ? undefined : ctx.houseNation(house);
+  const owner = ownerPlayerOf(ent);
+  const outputs = recipeOutputs(ctx, def).filter(
+    (o) =>
+      goodDef(ctx, o.goodType)?.vehicleHouse === undefined &&
+      (nation === undefined || (ctx.goodAllowed?.(o.goodType, nation, owner) ?? true)),
+  );
   if (outputs.length === 0) return null; // not a producer - no Production window
   const held = liveAmounts(ent.components.Stockpile);
   const costFactor = customRulesIn(snapshot).productionCostFactor;
