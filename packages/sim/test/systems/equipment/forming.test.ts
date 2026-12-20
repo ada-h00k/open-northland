@@ -29,7 +29,8 @@ import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 /**
  * A soldier's carried food: plain food goes in a misc place of a soldier alone, forms provisions with mead,
  * and is set down when he leaves the trade; provisions never leave a bag whole. Fixture goods:
- * 3 = food_simple, 13 = mead (two sips), 30 = provisions (formed from the two, opened mead a portion per sip left).
+ * 3 = food_simple, 13 = mead (two sips), 30 = provisions (two portions, formed from the two; with opened mead they
+ * keep the share of its sips left, rounded up).
  */
 
 const FOOD = 3;
@@ -46,9 +47,33 @@ const PLAYER = 0;
 /** Enough ticks for a fetch across the small map and the walk back. */
 const ERRAND_TICKS = 600;
 const THREE_SIPS = 3;
+const FOUR_SIPS = 4;
 
 const fresh = (goodType: number): EquipmentSlot => ({ goodType, degreeOfUse: fx.fromInt(0) });
 const opened = (goodType: number): EquipmentSlot => ({ goodType, degreeOfUse: fx.div(ONE, fx.fromInt(2)) });
+
+/** A soldier's sim whose mead holds `sips`, and mead of that rating with `drunk` sips gone. */
+function meadOfSips(sips: number): {
+  readonly sim: Simulation;
+  readonly sipped: (drunk: number) => EquipmentSlot;
+} {
+  const base = testContent();
+  const content = parseContentSet({
+    ...base,
+    goods: base.goods.map((good) =>
+      good.id === 'mead' && good.equip !== undefined
+        ? { ...good, equip: { ...good.equip, uses: sips } }
+        : good,
+    ),
+  });
+  const sim = new Simulation({ seed: 1, content, map: grassMap(16, 6) });
+  setNeedsEnabled(sim.world, false);
+  const sipped = (drunk: number): EquipmentSlot => ({
+    goodType: MEAD,
+    degreeOfUse: fx.mulInt(fx.divCeil(ONE, fx.fromInt(sips)), drunk),
+  });
+  return { sim, sipped };
+}
 
 function freshSim(): Simulation {
   const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(16, 6) });
@@ -180,7 +205,7 @@ describe('carried food and provisions', () => {
     expect(carried(sim, recruit)).toEqual([PROVISIONS, null, null, null]);
   });
 
-  it('opened mead forms provisions of a portion per sip left, at most their two, unused mead going first, and nothing forms off a soldier', () => {
+  it('opened mead forms provisions holding the share of its sips left, unused mead going first, and nothing forms off a soldier', () => {
     const sim = freshSim();
     const soldier = manAt(sim, 2, 2, SOLDIER);
     const civilian = manAt(sim, 2, 4, WOODCUTTER);
@@ -198,30 +223,32 @@ describe('carried food and provisions', () => {
     ]);
     expect(carried(sim, civilian)).toEqual([FOOD, MEAD, null, null]);
 
-    // Three-sip mead: with two sips left it still forms whole provisions, with one it forms one portion.
-    const base = testContent();
-    const content = parseContentSet({
-      ...base,
-      goods: base.goods.map((good) =>
-        good.id === 'mead' && good.equip !== undefined
-          ? { ...good, equip: { ...good.equip, uses: THREE_SIPS } }
-          : good,
-      ),
-    });
-    const threeSip = new Simulation({ seed: 1, content, map: grassMap(16, 6) });
-    setNeedsEnabled(threeSip.world, false);
-    const sipped = (sips: number): EquipmentSlot => ({
-      goodType: MEAD,
-      degreeOfUse: fx.mulInt(fx.divCeil(ONE, fx.fromInt(THREE_SIPS)), sips),
-    });
-    const bearer = manAt(threeSip, 2, 2, SOLDIER);
-    carry(threeSip, bearer, [fresh(FOOD), sipped(1), fresh(FOOD), sipped(2)]);
-    formCarriedGoods(threeSip.world, ctxOf(threeSip), bearer);
-    expect(threeSip.world.get(bearer, Equipment).misc).toEqual([
+    // Three-sip mead: with two sips left (2/3) it still forms whole provisions, with one (1/3) one portion.
+    const threeSip = meadOfSips(THREE_SIPS);
+    const bearer = manAt(threeSip.sim, 2, 2, SOLDIER);
+    carry(threeSip.sim, bearer, [fresh(FOOD), threeSip.sipped(1), fresh(FOOD), threeSip.sipped(2)]);
+    formCarriedGoods(threeSip.sim.world, ctxOf(threeSip.sim), bearer);
+    expect(threeSip.sim.world.get(bearer, Equipment).misc).toEqual([
       fresh(PROVISIONS),
       null,
       opened(PROVISIONS),
       null,
+    ]);
+  });
+
+  it('four-sip mead forms whole provisions with three sips left or four, one portion with two or one', () => {
+    const { sim, sipped } = meadOfSips(FOUR_SIPS);
+    const formed = (mead: EquipmentSlot): EquipmentSlot | null | undefined => {
+      const bearer = manAt(sim, 2, 2, SOLDIER);
+      carry(sim, bearer, [fresh(FOOD), mead]);
+      formCarriedGoods(sim.world, ctxOf(sim), bearer);
+      return sim.world.get(bearer, Equipment).misc[0];
+    };
+    expect([0, 1, 2, 3].map((drunk) => formed(sipped(drunk)))).toEqual([
+      fresh(PROVISIONS),
+      fresh(PROVISIONS),
+      opened(PROVISIONS),
+      opened(PROVISIONS),
     ]);
   });
 

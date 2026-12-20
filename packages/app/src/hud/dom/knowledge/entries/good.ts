@@ -109,7 +109,7 @@ export function obtainBlock(
   const fills = producersOf(context.base, good.typeId);
   const workers = sources.length > 0 ? [] : (context.base.gatheredBy.get(good.typeId) ?? []);
   const parts = formedFrom(context, good);
-  // An opened part forms it too, one use per use left on that part, at most the good's rating.
+  // An opened part forms it too, holding the share of the good's rated uses that part has left, rounded up.
   const openedUses = good.equip?.formsFromOpened === true ? good.equip.uses : undefined;
   if (sources.length === 0 && fills.length === 0 && workers.length === 0 && parts.length === 0) return null;
   return {

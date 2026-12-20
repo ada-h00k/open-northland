@@ -162,9 +162,9 @@ export const enKnowledge = {
       gatheredBy: 'Gathered by:',
       formed: "Forms in a soldier's bag from one unit of each:",
       formedOpened: {
-        one: 'An opened one forms it too, one portion for each use it has left, up to {count}.',
-        few: 'An opened one forms it too, one portion for each use it has left, up to {count}.',
-        many: 'An opened one forms it too, one portion for each use it has left, up to {count}.',
+        one: 'An opened one forms it too, holding the same share of its {count} portion as the opened one has uses left, rounded up.',
+        few: 'An opened one forms it too, holding the same share of its {count} portions as the opened one has uses left, rounded up.',
+        many: 'An opened one forms it too, holding the same share of its {count} portions as the opened one has uses left, rounded up.',
       },
       uses: 'What it is for',
       ingredient: 'Ingredient of:',

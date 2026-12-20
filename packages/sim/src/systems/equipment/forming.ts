@@ -19,7 +19,7 @@ interface CarriedRecipe {
   readonly soldierOnly: boolean;
   /** Whether an opened part forms too (`formsFromOpened`). */
   readonly opened: boolean;
-  /** The formed good's rated uses, the most a unit formed with an opened part holds. */
+  /** The formed good's rated uses, which a unit formed with an opened part holds in that part's share. */
   readonly uses: number;
 }
 
@@ -75,15 +75,17 @@ function degreeWithUsesLeft(ctx: SystemContext, goodType: number, left: number):
   return ahead >= ONE ? ZERO : fx.sub(ONE, ahead);
 }
 
-/** `uses`, or the uses left on `part` when it is opened, the fewer of the two. */
-function usesWith(ctx: SystemContext, uses: number, part: EquipmentSlot): number {
+/** The uses of a unit of `recipe` formed with `part`: all of them for an unused or unrated part, else the
+ *  share of its rated uses the part has left, rounded up (a 4-sip mead with 3 or 4 sips left forms both
+ *  portions of provisions, with 1 or 2 one). */
+function usesWith(ctx: SystemContext, recipe: CarriedRecipe, part: EquipmentSlot): number {
   const rated = contentIndex(ctx.content).goods.get(part.goodType)?.equip?.uses;
-  return part.degreeOfUse === ZERO || rated === undefined
-    ? uses
-    : Math.min(uses, usesLeftOf(rated, part.degreeOfUse));
+  if (part.degreeOfUse === ZERO || rated === undefined) return recipe.uses;
+  return Math.ceil((usesLeftOf(rated, part.degreeOfUse) * recipe.uses) / rated);
 }
 
-/** The degree of use of a unit of `recipe` formed from `first` and `second`: unused from unused parts. */
+/** The degree of use of a unit of `recipe` formed from `first` and `second`: unused from unused parts, else
+ *  holding the fewer uses either part allows. */
 function formedDegree(
   ctx: SystemContext,
   recipe: CarriedRecipe,
@@ -91,15 +93,15 @@ function formedDegree(
   second: EquipmentSlot,
 ): Fixed {
   if (first.degreeOfUse === ZERO && second.degreeOfUse === ZERO) return ZERO;
-  const uses = usesWith(ctx, usesWith(ctx, recipe.uses, first), second);
+  const uses = Math.min(usesWith(ctx, recipe, first), usesWith(ctx, recipe, second));
   return degreeWithUsesLeft(ctx, recipe.into, uses);
 }
 
 /**
  * Turn every pair of carried goods that forms another into one unit of it, in the lower of the two places,
  * the other left free; a good kept to soldiers forms on a soldier alone. Unused parts go first and form an
- * unused unit; an opened part forms only under `formsFromOpened`, a unit holding one use per use the part
- * has left, at most its rating. Repeats until no pair is left, so two of each form two.
+ * unused unit; an opened part forms only under `formsFromOpened`, a unit holding the share of its rated uses
+ * that the part has left of its own, rounded up. Repeats until no pair is left, so two of each form two.
  */
 export function formCarriedGoods(world: World, ctx: SystemContext, e: Entity): void {
   const recipes = recipesOf(ctx.content);

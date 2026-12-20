@@ -177,7 +177,7 @@ export const economyContent = {
     },
     { typeId: 28, id: 'amulet_speed', weight: 0, equip: { category: 'misc', walkStepTicksSaved: 2 } },
     { typeId: 29, id: 'amulet_wanderer', weight: 0, equip: { category: 'misc', holdsBodyNeeds: true } },
-    // A soldier's food and mead form it in his bag, opened mead one portion per sip left.
+    // A soldier's food and mead form it in his bag, opened mead the share of its sips left, rounded up.
     {
       typeId: 30,
       id: 'provisions',

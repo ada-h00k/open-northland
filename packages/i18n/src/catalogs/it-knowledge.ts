@@ -180,9 +180,9 @@ export const itKnowledge = {
       gatheredBy: 'Raccolta da:',
       formed: "Si formano nella bisaccia di un soldato da un'unità di ciascuno:",
       formedOpened: {
-        one: 'Se uno dei due è già iniziato, contengono una porzione per ogni uso che gli resta, al massimo {count}.',
-        few: 'Se uno dei due è già iniziato, contengono una porzione per ogni uso che gli resta, al massimo {count}.',
-        many: 'Se uno dei due è già iniziato, contengono una porzione per ogni uso che gli resta, al massimo {count}.',
+        one: 'Se uno dei due è già iniziato, contengono la quota di {count} porzione pari agli usi che gli restano, arrotondata per eccesso.',
+        few: 'Se uno dei due è già iniziato, contengono la quota delle {count} porzioni pari agli usi che gli restano, arrotondata per eccesso.',
+        many: 'Se uno dei due è già iniziato, contengono la quota delle {count} porzioni pari agli usi che gli restano, arrotondata per eccesso.',
       },
       uses: 'A cosa serve',
       ingredient: 'Ingrediente di:',

@@ -567,7 +567,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             '士兵可以在行囊裡攜帶食物，每個欄位一份。他像取蜂蜜酒一樣從倉庫領取：在他的面板裡下令，或在[[article:assistant|助手]]視窗中開啟「食物」。體力降到{{need.drivePct}}%時，他會停下來就地吃掉：體力+{{draught.foodPct}}%，與[[article:food|在外用餐]]相同。',
-            '士兵行囊裡的一份食物和一瓶蜂蜜酒會立刻合成[[good:provisions|乾糧]]，只佔一個欄位。士兵帶著其中一樣時，即使行囊已滿也會拿另一樣，乾糧就在它的欄位裡合成。已開封的蜂蜜酒也能合成乾糧，每剩一口合成一份，最多{{draught.provisionsUses}}份。',
+            '士兵行囊裡的一份食物和一瓶蜂蜜酒會立刻合成[[good:provisions|乾糧]]，只佔一個欄位。士兵帶著其中一樣時，即使行囊已滿也會拿另一樣，乾糧就在它的欄位裡合成。已開封的蜂蜜酒也能合成乾糧，但{{draught.provisionsUses}}份中只保留與瓶中剩餘口數相同比例的份數，向上取整。',
             '乾糧有{{draught.provisionsUses}}份。每份體力+{{draught.provisionsEnergyPct}}%、耐力+{{draught.provisionsStaminaPct}}%，並像一口蜂蜜酒那樣減緩兩者的下降。體力或耐力降到{{draught.provisionsEatPct}}%、整份能補滿且上一口或上一份的效果已過時，士兵吃一份；體力或耐力降到{{need.drivePct}}%時也總會吃一份。在此之前乾糧原封不動，他會先喝身上別的蜂蜜酒。',
             '只有士兵攜帶食物和乾糧。士兵轉行時會把未動過的食物放在地上。',
             '乾糧不會進倉庫，也不會放在地上。士兵卸下乾糧、轉行或陣亡時，未動過的乾糧會分成食物和蜂蜜酒留在地上，吃過的則會遺失。',

@@ -114,7 +114,7 @@ const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * T
 const CARRIED_FOOD_RESTORE_PCT = 40;
 const CARRIED_FOOD_USES = 1;
 /** Provisions hold two portions, each a carried meal that also rests and a sip of mead; formed with opened
- *  mead, one portion per sip left. Our balance. */
+ *  mead, they keep the share of the bottle left, rounded up. Our balance. */
 const PROVISIONS_USES = 2;
 const PROVISIONS_RESTORE_PCT = 40;
 /** One sip's restore in percent of a need bar or of max hitpoints. The original's value for a food or
