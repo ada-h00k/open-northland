@@ -23,6 +23,7 @@ import { type Fixed, fx, ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { clearRepairedDamage, markShortPool } from '../economy/repair.js';
+import { startMending } from '../equipment/index.js';
 import { unstampResourceFootprint } from '../footprint/index.js';
 import { razeBuilding } from '../lifecycle/cleanup.js';
 import { mutNeeds } from '../lifecycle/needs/levels.js';
@@ -103,7 +104,10 @@ export function debugSetHealth(
       : health.max;
   const hitpoints = Math.max(1, Math.floor((ceiling * percent) / 100));
   if (health.hitpoints !== hitpoints) world.mut(target, Health).hitpoints = hitpoints;
-  if (world.has(target, Settler)) return;
+  if (world.has(target, Settler)) {
+    startMending(world, ctx, target);
+    return;
+  }
   if (hitpoints < ceiling) markShortPool(world, ctx, target);
   else clearRepairedDamage(world, target);
 }

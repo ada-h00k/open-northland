@@ -425,7 +425,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Do torby bohater bierze tylko [[good:amulet_strength|Amulet Siły]], [[good:amulet_defense|Amulet Obrony]], [[good:amulet_crithit|Amulet Precyzji]], [[good:amulet_speed|Amulet Wiatru]], [[good:amulet_frost|Amulet Mrozu]], [[good:poison|Trucizna]], [[good:potion_heal_small|Mała Mikstura Lecznicza]], [[good:potion_heal_big|Mikstura Lecznicza]], [[good:potion_berserker|Wywar Berserkera]], [[good:potion_bark_skin|Mikstura Korowej Skóry]], [[good:javelin|Oszczep]].',
+            'Do torby bohater bierze tylko [[good:amulet_strength|Amulet Siły]], [[good:amulet_defense|Amulet Obrony]], [[good:amulet_crithit|Amulet Precyzji]], [[good:amulet_speed|Amulet Wiatru]], [[good:amulet_frost|Amulet Mrozu]], [[good:balm_heal|Balsam Leczniczy]], [[good:poison|Trucizna]], [[good:potion_heal_small|Mała Mikstura Lecznicza]], [[good:potion_heal_big|Mikstura Lecznicza]], [[good:potion_berserker|Wywar Berserkera]], [[good:potion_bark_skin|Mikstura Korowej Skóry]], [[good:javelin|Oszczep]].',
           ],
         },
       ],

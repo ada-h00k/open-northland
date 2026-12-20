@@ -94,14 +94,14 @@ The pack's combat rules differ from the original data in these ways:
 
 The pack's goods differ from the original's too:
 
-- `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer` and good 69
-  `potion_berserker`, with pile landscape types 88, 89 and 91 and their piles appended to `ls_goods.bmd`
-  (bobs 155 to 169). Good 66 and landscape type 90 stay free: the engine adds its frost amulet there. No
+- `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
+  `potion_berserker`, good 70 `potion_bark_skin` and good 71 `balm_heal`, with pile landscape types 88,
+  89, 91, 92 and 93 and their piles appended to `ls_goods.bmd` (bobs 155 to 179). Good 66 and landscape type 90 stay free: the engine adds its frost amulet there. No
   house stock or vehicle cargo holds good 67, which lives only in a soldier's bag.
 - Good 72 `poison` has pile landscape type 94 and its piles in `ls_goods.bmd` (bobs 180 to 184); the
   Egyptian druid hut alone brews it, from one water, one mushroom, one herb and one crockery.
-- The druid hut makes holy oil and the big healing potion, and the Viking one the berserker's brew, which
-  no other tribe has the rows to make. The mint no longer strikes the food and stamina amulets; their
+- The druid hut makes holy oil, the big healing potion and the bark skin potion, the Viking one the
+  berserker's brew and the Egyptian one the healing balm, which no other tribe has the rows to make. The mint no longer strikes the food and stamina amulets; their
   goods stay defined. The amulets are struck with action 92 (`<nation>_coiner_produce_amulet`).
 - A work clip's rest and food events drain at one of four rates per tick of the clip, by how demanding
   the work is, and every attack clip that drains does so at one rate, whatever the weapon and whoever

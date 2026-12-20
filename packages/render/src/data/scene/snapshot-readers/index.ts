@@ -59,6 +59,7 @@ export {
   readShelfPerformance,
   readSpriteState,
   readStoreExchangeRef,
+  readsMending,
   readsStun,
   readVisualScale,
   readWearsLiveBoots,

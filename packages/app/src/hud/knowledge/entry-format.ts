@@ -164,6 +164,9 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
         ]),
     ...(equip.holdsBodyNeeds === true ? [text.holdsNeeds] : []),
     ...(equip.soldierOnly === true ? [text.soldierOnly] : []),
+    ...(equip.mend === undefined
+      ? []
+      : [formatMessage(text.mend, { pct: equip.mend.healthMaxPct, seconds: equip.mend.seconds })]),
     ...factor(text.dealt, equip.damageDealtPct),
     ...factor(text.taken, equip.damageTakenPct),
     ...(criticalHit === undefined
@@ -203,6 +206,7 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.poisonOnHit !== undefined) return countText(text.usesBlow, equip.uses);
   if (equip.burningShots === true) return countText(text.usesShot, equip.uses);
   const eaten = equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
+  if (equip.mend !== undefined) return countText(text.usesBalm, equip.uses);
   return countText(eaten ? text.usesPortion : text.usesSip, equip.uses);
 }
 

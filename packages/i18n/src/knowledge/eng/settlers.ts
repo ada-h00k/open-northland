@@ -307,8 +307,25 @@ export const SETTLERS: ArticleGroup = {
             'A settler also drinks when hunger takes his health below {{draught.healBelow}}.',
           ],
         },
+        {
+          h: 'Healing Balm',
+        },
+        {
+          list: [
+            '[[good:balm_heal|Healing Balm]] is carried in the bag and is good for {{balm.uses}} uses. One use gives back {{balm.health}} health ({{balm.pct}}%) over {{balm.seconds}} s, {{balm.perSecond}} a second, on top of regeneration. A faint warm light lies under the feet of the settler while it works, and the health bar says how much the balm gives.',
+            'A settler starts a use when a wound leaves him below {{balm.below}} health, and the next one when the first has run out and he is still below it. Health the balm would give above full is lost. It does not save him from a killing blow.',
+            'A settler with a balm at work, or one to start, leaves his healing potions until a wound would take him below {{balm.potionBelow}}.',
+            "Only the Egyptians make it: their [[job:druid|Druid]] mixes one in the [[building:work_druid_01|Alchemist's Hut 2]] from {{balm.water}} [[good:water|Water]] and {{balm.herb}} [[good:herb|Herbs]]. Every nation can store and carry a balm it has got hold of. The Healing Balm switch of the Assistant sends the chosen groups for it.",
+          ],
+        },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
+      see: [
+        'article:draughts',
+        'article:needs',
+        'article:religion',
+        'good:potion_heal_big',
+        'good:balm_heal',
+      ],
     },
     {
       id: 'family',
@@ -487,6 +504,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:food_simple|Food]]', 'off', 'Soldiers'],
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
               ['Healing potions', 'off', 'Civilians, Workers, Soldiers'],
+              ['[[good:balm_heal|Healing Balm]]', 'off', 'Civilians, Workers, Soldiers'],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
               ['[[good:potion_bark_skin|Bark Skin Potion]]', 'off', 'Soldiers'],
               ['[[good:beer|Beer]]', 'off', 'Civilians, Workers (never Soldiers)'],
@@ -503,7 +521,7 @@ export const SETTLERS: ArticleGroup = {
               ['Extractors move their flag automatically', 'off', '[[job:collector|Extractor]] with a flag'],
               ['Found families', 'off', 'homeless Woman, Woman with a dwelling, family that moved out'],
             ],
-            foot: 'For Mead, potions and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag. A row for a good your nation does not make, such as Berserker\'s Brew outside the Vikings, shows only while your stores hold some.',
+            foot: 'For Mead, potions, Healing Balm and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag. A row for a good your nation does not make, such as Berserker\'s Brew outside the Vikings, shows only while your stores hold some.',
           },
         },
         {

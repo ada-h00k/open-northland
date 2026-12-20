@@ -39,6 +39,7 @@ import {
   type LostGoalMarker,
   type MapPing,
   MapPingLayer,
+  MendingGlowLayer,
   type OrderMarker,
   OrderMarkerLayer,
   type OrderPath,
@@ -162,6 +163,7 @@ export class WorldMarks {
   private readonly draughtGlows: DraughtGlowLayer;
   private readonly amuletArcs: AmuletArcLayer;
   private readonly stunStars: StunStarLayer;
+  private readonly mendingGlows: MendingGlowLayer;
   private readonly ice: IceLayer;
   private equipmentEffects = true;
   private readonly windTrails: WindTrailLayer;
@@ -204,6 +206,7 @@ export class WorldMarks {
     this.draughtGlows = new DraughtGlowLayer(spriteLayer);
     this.amuletArcs = new AmuletArcLayer(spriteLayer);
     this.stunStars = new StunStarLayer(spriteLayer);
+    this.mendingGlows = new MendingGlowLayer(spriteLayer);
     this.ice = new IceLayer(spriteLayer);
     this.windTrails = new WindTrailLayer(spriteLayer);
     this.footfall = new FootfallLayer(spriteLayer, textures, sheet);
@@ -380,6 +383,13 @@ export class WorldMarks {
       viewport,
       renderTime,
     });
+    this.mendingGlows.draw({
+      snapshot: frame.snapshot,
+      walkers: detail.overheadIcons ? frame.walkers : NO_WALKERS,
+      drawn,
+      viewport,
+      renderTime,
+    });
     if (this.equipmentEffects && detail.windTrails)
       this.windTrails.draw({ snapshot: frame.snapshot, walkers: frame.walkers, drawn, viewport, renderTime });
     else this.windTrails.clear();
@@ -447,6 +457,7 @@ export class WorldMarks {
     this.draughtGlows.destroy();
     this.amuletArcs.destroy();
     this.stunStars.destroy();
+    this.mendingGlows.destroy();
     this.ice.destroy();
     this.windTrails.destroy();
     this.footfall.destroy();

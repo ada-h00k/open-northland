@@ -43,6 +43,7 @@ export { type LifeHeart, LifeHeartLayer } from './heart-layer.js';
 export { type HudFrame, HudLayer, type HudStyle } from './hud-layer.js';
 export { type ImportMarkerGfx, ImportMarkerLayer } from './import-marker-layer.js';
 export { MAP_PING_MS, type MapPing, MapPingLayer } from './map-ping-layer.js';
+export { MendingGlowLayer } from './mending-glow-layer.js';
 export {
   LOST_GOAL_COLOUR,
   LOST_GOAL_OUTLINE,

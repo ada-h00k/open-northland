@@ -306,8 +306,25 @@ export const SETTLERS: ArticleGroup = {
             'Un colono beve anche quando la fame porta la sua salute sotto {{draught.healBelow}}.',
           ],
         },
+        {
+          h: 'Balsamo curativo',
+        },
+        {
+          list: [
+            'Il [[good:balm_heal|Balsamo curativo]] si porta nella borsa e basta per {{balm.uses}} usi. Un uso restituisce {{balm.health}} di salute ({{balm.pct}}%) in {{balm.seconds}} s, {{balm.perSecond}} al secondo, oltre alla rigenerazione. Mentre agisce, sotto i piedi del colono si vede una debole luce calda, e la barra della salute dice quanto dà il balsamo.',
+            'Un colono inizia un uso quando una ferita lo lascia sotto {{balm.below}} di salute, e il successivo quando il primo è finito ed è ancora sotto. La salute che il balsamo darebbe oltre il pieno va persa. Non lo salva da un colpo mortale.',
+            'Un colono con un balsamo in azione, o uno ancora da usare, lascia le pozioni di guarigione finché una ferita non lo porterebbe sotto {{balm.potionBelow}}.',
+            "Lo producono solo gli Egizi: il loro [[job:druid|Druido]] ne prepara uno nella [[building:work_druid_01|Capanna dell'alchimista 2]] con {{balm.water}} di [[good:water|Acqua]] e {{balm.herb}} [[good:herb|Erbe]]. Ogni nazione può immagazzinare e portare il Balsamo che si è procurata. L'interruttore Balsamo curativo dell'Assistente manda i gruppi scelti a prenderlo.",
+          ],
+        },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
+      see: [
+        'article:draughts',
+        'article:needs',
+        'article:religion',
+        'good:potion_heal_big',
+        'good:balm_heal',
+      ],
     },
     {
       id: 'family',
@@ -491,6 +508,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],
               ['Pozioni di guarigione', 'spento', 'civili, lavoratori, soldati'],
               ['[[good:beer|Birra]]', 'spento', 'civili, lavoratori (mai i soldati)'],
+              ['[[good:balm_heal|Balsamo curativo]]', 'spento', 'civili, lavoratori, soldati'],
               [
                 '[[good:potion_berserker|Infuso del berserker]]',
                 'spento',
@@ -514,7 +532,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['Fonda famiglie', 'spento', 'donna senza casa, donna con una casa, famiglia trasferita'],
             ],
-            foot: "Per idromele, pozioni e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina. La riga di un bene che il tuo popolo non produce, come l'Infuso del berserker fuori dai Vichinghi, compare solo finché ne hai in magazzino.",
+            foot: "Per idromele, pozioni, balsamo curativo e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina. La riga di un bene che il tuo popolo non produce, come l'Infuso del berserker fuori dai Vichinghi, compare solo finché ne hai in magazzino.",
           },
         },
         {

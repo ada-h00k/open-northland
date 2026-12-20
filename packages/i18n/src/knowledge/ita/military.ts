@@ -439,7 +439,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Un eroe mette nella borsa solo questi oggetti: [[good:amulet_strength|Amuleto della forza]], [[good:amulet_defense|Amuleto della difesa]], [[good:amulet_crithit|Amuleto della precisione]], [[good:amulet_speed|Amuleto del vento]], [[good:amulet_frost|Amuleto del gelo]], [[good:poison|Veleno]], [[good:potion_heal_small|Pozione di guarigione piccola]], [[good:potion_heal_big|Pozione di guarigione]], [[good:potion_berserker|Infuso del berserker]], [[good:potion_bark_skin|Pozione pelle di corteccia]], [[good:javelin|Giavellotto]].',
+            'Un eroe mette nella borsa solo questi oggetti: [[good:amulet_strength|Amuleto della forza]], [[good:amulet_defense|Amuleto della difesa]], [[good:amulet_crithit|Amuleto della precisione]], [[good:amulet_speed|Amuleto del vento]], [[good:amulet_frost|Amuleto del gelo]], [[good:balm_heal|Balsamo curativo]], [[good:poison|Veleno]], [[good:potion_heal_small|Pozione di guarigione piccola]], [[good:potion_heal_big|Pozione di guarigione]], [[good:potion_berserker|Infuso del berserker]], [[good:potion_bark_skin|Pozione pelle di corteccia]], [[good:javelin|Giavellotto]].',
           ],
         },
       ],

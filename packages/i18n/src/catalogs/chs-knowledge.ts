@@ -189,6 +189,7 @@ export const chsKnowledge = {
       drainRelief: '{time}内体力和耐力下降速度减慢{pct}%',
       holdsNeeds: '体力和耐力不再下降',
       soldierOnly: '只有士兵可以携带',
+      mend: '{seconds}秒内+{pct}%生命值',
       dealt: '伤害×{factor}',
       taken: '受到伤害×{factor}',
       critical: '{chance}%几率造成×{factor}伤害',
@@ -203,6 +204,7 @@ export const chsKnowledge = {
       usesSip: { one: '{count}口', few: '{count}口', many: '{count}口' },
       usesPortion: { one: '{count}份', few: '{count}份', many: '{count}份' },
       usesShot: { one: '{count}箭', few: '{count}箭', many: '{count}箭' },
+      usesBalm: { one: '可用{count}次', few: '可用{count}次', many: '可用{count}次' },
     },
     building: {
       aura: {

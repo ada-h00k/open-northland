@@ -5,6 +5,7 @@ export {
   type CarriedDraught,
   draughtFor,
   spendSip,
+  startMending,
   woundBearer,
 } from './draughts.js';
 export {

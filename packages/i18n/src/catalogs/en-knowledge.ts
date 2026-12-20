@@ -190,6 +190,7 @@ export const enKnowledge = {
       drainRelief: 'Energy and Stamina drop {pct}% slower for {time}',
       holdsNeeds: 'Energy and Stamina do not drop',
       soldierOnly: 'Only a soldier carries it',
+      mend: '+{pct}% health over {seconds} s',
       dealt: 'Damage ×{factor}',
       taken: 'Damage taken ×{factor}',
       critical: '{chance}% chance of a ×{factor} blow',
@@ -208,6 +209,7 @@ export const enKnowledge = {
       usesSip: { one: '{count} sip', few: '{count} sips', many: '{count} sips' },
       usesPortion: { one: '{count} portion', few: '{count} portions', many: '{count} portions' },
       usesShot: { one: '{count} shot', few: '{count} shots', many: '{count} shots' },
+      usesBalm: { one: '{count} use', few: '{count} uses', many: '{count} uses' },
     },
     building: {
       aura: {

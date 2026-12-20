@@ -123,6 +123,16 @@ export const EquipPoison = z.strictObject({
 export type EquipPoison = z.infer<typeof EquipPoison>;
 
 /**
+ * The slow healing one use of a carried good starts in its bearer, our rule: `healthMaxPct` percent of
+ * the bearer's max hitpoints, given back evenly over `seconds`.
+ */
+export const EquipMend = z.strictObject({
+  healthMaxPct: z.number().int().min(1).max(100),
+  seconds: z.number().int().positive(),
+});
+export type EquipMend = z.infer<typeof EquipMend>;
+
+/**
  * A good's equipment classification. The manual pins the wear split ("Partly used items (potions,
  * shoes, ...) you drop are lost", while weapons, armour and amulets "can be used again") and potion
  * `uses` ("Small potions can be used twice, large ones can be used five times"); the boots' rating is
@@ -201,6 +211,8 @@ export const EquipClass = z
     burningShots: z.literal(true).optional(),
     /** Seconds one sip keeps the bearer's company bar from falling (beer). Our rule. */
     companyHoldSeconds: z.number().int().positive().optional(),
+    /** The slow healing a wounded bearer starts with one rated use (the healing balm). */
+    mend: EquipMend.optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -224,7 +236,8 @@ export const EquipClass = z
         e.arrowWard === undefined &&
         e.thrown === undefined &&
         e.poisonOnHit === undefined &&
-        e.burningShots === undefined),
+        e.burningShots === undefined &&
+        e.mend === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
   .refine((e) => (e.rage === undefined && e.arrowWard === undefined) || e.wears, {
@@ -232,6 +245,8 @@ export const EquipClass = z
   })
   // A throw spends a use, so a thrown good without rated uses would never run out.
   .refine((e) => e.thrown === undefined || e.wears, { message: 'a thrown equip good must wear down' })
+  // A wounded bearer would start a permanent one again forever.
+  .refine((e) => e.mend === undefined || e.wears, { message: 'a mending equip good must wear down' })
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a
   // healing one forever.
   .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {

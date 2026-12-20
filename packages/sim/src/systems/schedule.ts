@@ -26,6 +26,7 @@ import { treeGrowthSystem } from './economy/tree-growth.js';
 import { familySystem } from './family/index.js';
 import { growthSystem } from './lifecycle/ageclass.js';
 import { cleanupSystem } from './lifecycle/cleanup.js';
+import { mendingSystem } from './lifecycle/mending.js';
 import { needsSystem } from './lifecycle/needs/index.js';
 import { ruinSystem } from './lifecycle/ruins.js';
 import { templeAuraSystem } from './lifecycle/temple/index.js';
@@ -202,6 +203,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'groundFire', system: groundFireSystem },
   // After this tick's blows and before cleanup, so a hull the fire ends sinks this tick.
   { name: 'hullFire', system: hullFireSystem },
+  // After this tick's wounds, so a balm a blow starts on a beat gives its first share that tick.
+  { name: 'mending', system: mendingSystem },
   // Before cleanup reaps its dead.
   { name: 'poison', system: poisonSystem },
   // After this tick's blows, so an arrow in the temple stops its blessing at once.

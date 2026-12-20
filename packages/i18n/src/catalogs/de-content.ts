@@ -100,6 +100,8 @@ export const deContent = {
     defence_wall: 'Mauer',
   },
   goodHelp: {
+    balm_heal:
+      'Den Heilbalsam rührt nur der ägyptische Druide in der großen Alchemistenhütte an, aus Wasser und Kräutern. Wer ihn trägt, reibt sich von selbst etwas davon ein, sobald eine Wunde seine Gesundheit unter eine Schwelle drückt. Er heilt nicht sofort: Die Gesundheit kehrt über eine Weile langsam zurück, ein Heiltrank wirkt schneller.',
     potion_berserker:
       'Den Berserkertrank braut nur der Druide der Wikinger, in der großen Alchemistenhütte. Ein Nahkämpfer trinkt von selbst einen Schluck, sobald im Kampf ein Hieb trifft. Dann gerät er in Raserei: Er schlägt und läuft schneller, und Hiebe verletzen ihn weniger. Ist die Raserei vorbei, ist er eine Zeit lang langsamer als sonst.',
     potion_bark_skin:
@@ -171,6 +173,7 @@ export const deContent = {
     poison: 'Gift',
     beer: 'Bier',
     greek_fire: 'Griechisches Feuer',
+    balm_heal: 'Heilbalsam',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -1256,6 +1259,11 @@ export const deContent = {
       title: 'Auswirkung der Ausrüstung',
       summary:
         'Zwei Abbauer gehen zu einem Wald. Der mit Schuhen ist sichtbar schneller, doch seine Schuhe nutzen sich unterwegs ab. Ein Müller mit Eisenwerkzeug mahlt 5 Weizen mit einem Produktionsbonus, und Siedler trinken ihre Tränke selbstständig, wenn Hunger oder Müdigkeit drängen, und halten für einen Schluck Met an, sobald ein Balken auf die Met-Stufe sinkt, was beide verlangsamt.',
+    },
+    'healing-balm': {
+      title: 'Heilbalsam',
+      summary:
+        'Zwei Reihen gleich schwer verwundeter Schwertkämpfer stehen nebeneinander. Die nördliche Reihe trägt je einen Heilbalsam und heilt schneller; die südliche hat nur ihre eigene Regeneration. Unter den Männern, die der Balsam heilt, liegt ein schwaches warmes Licht; der Gesundheitsbalken zeigt beim Überfahren, was er gibt.',
     },
     'potion-sips': {
       title: 'Trankschlucke',

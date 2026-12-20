@@ -28,6 +28,7 @@ export * from './frost.js';
 export * from './landscape.js';
 export * from './livestock.js';
 export * from './match.js';
+export * from './mending.js';
 export * from './missions/behaviour.js';
 export * from './missions/buttons.js';
 export * from './missions/campaign.js';

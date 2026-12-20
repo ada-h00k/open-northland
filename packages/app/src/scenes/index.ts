@@ -53,6 +53,7 @@ import { deathLootScene } from './combat/death-loot.js';
 import { equipmentScene } from './combat/equipment.js';
 import { equipmentEffectsScene } from './combat/equipment-effects.js';
 import { frostScene } from './combat/frost.js';
+import { healingBalmScene } from './combat/healing-balm.js';
 import { javelinScene } from './combat/javelin.js';
 import { maceBlowsScene } from './combat/mace-blows.js';
 import { overheadIconsScene } from './combat/overhead-icons.js';
@@ -331,6 +332,7 @@ export const SCENES: readonly SceneDefinition[] = [
   seeThroughScene,
   amuletsScene,
   potionSipsScene,
+  healingBalmScene,
   barracksScene,
   barracksArmoryScene,
   barracksMixedOrdersScene,

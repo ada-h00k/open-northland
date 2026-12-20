@@ -279,8 +279,25 @@ export const SETTLERS: ArticleGroup = {
             '饿到生命值低于{{draught.healBelow}}时也会喝。',
           ],
         },
+        {
+          h: '治疗药膏',
+        },
+        {
+          list: [
+            '[[good:balm_heal|治疗药膏]]放在背包里，可用{{balm.uses}}次。每次在{{balm.seconds}}秒内恢复{{balm.health}}点生命值（{{balm.pct}}%），即每秒{{balm.perSecond}}点，与自然恢复叠加。药膏生效时，定居者脚下会有一片淡淡的暖光；药膏恢复多少可在生命条上看到。',
+            '当伤害使定居者的生命值低于{{balm.below}}时，他会开始使用一次；这一次用完后若仍低于该值，就开始下一次。药膏超出满生命值的部分会作废。它无法挡下致命一击。',
+            '药膏正在生效或背包里还有药膏的定居者，会留着治疗药水，直到伤害会使他低于{{balm.potionBelow}}。',
+            '只有埃及人能制作药膏：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]中用{{balm.water}}份[[good:water|水]]和{{balm.herb}}份[[good:herb|草药]]调制一份。任何民族都可以储存和携带得到的药膏。助手的治疗药膏开关会让所选群体去领取。',
+          ],
+        },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
+      see: [
+        'article:draughts',
+        'article:needs',
+        'article:religion',
+        'good:potion_heal_big',
+        'good:balm_heal',
+      ],
     },
     {
       id: 'family',
@@ -442,6 +459,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:food_simple|食物]]', '关', '士兵'],
               ['[[good:mead|蜂蜜酒]]', '关', '平民、工人、士兵'],
               ['治疗药水', '关', '平民、工人、士兵'],
+              ['[[good:balm_heal|治疗药膏]]', '关', '平民、工人、士兵'],
               ['[[good:potion_berserker|狂战士药剂]]', '关', '近战士兵'],
               ['[[good:potion_bark_skin|树皮药水]]', '关', '士兵'],
               ['护符：旅者、力量、防御、精准、疾风', '关', '平民、工人、士兵'],
@@ -450,7 +468,7 @@ export const SETTLERS: ArticleGroup = {
               ['采集者自动移动旗帜', '关', '插了旗的[[job:collector|采集者]]'],
               ['组建家庭', '关', '无家的妇女、有住所的妇女、搬出去的家庭'],
             ],
-            foot: '蜂蜜酒、药水和护符可用“平民”（无职业）、“工人”和“士兵”按钮选择发放对象；三个都关时，整个开关即为关。关掉不会收回已发的东西。关着的开关对应的货物在仓库里、又有人缺它时，会有通知提醒你；采集者的旗帜旁采空时，会提醒旗帜开关。你的民族不生产的货物（例如维京人以外的狂战士药剂），只有仓库里有存货时才显示它那一行。',
+            foot: '蜂蜜酒、药水、治疗药膏和护符可用“平民”（无职业）、“工人”和“士兵”按钮选择发放对象；三个都关时，整个开关即为关。关掉不会收回已发的东西。关着的开关对应的货物在仓库里、又有人缺它时，会有通知提醒你；采集者的旗帜旁采空时，会提醒旗帜开关。你的民族不生产的货物（例如维京人以外的狂战士药剂），只有仓库里有存货时才显示它那一行。',
           },
         },
         {

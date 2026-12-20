@@ -521,6 +521,7 @@ export const itGame = {
     age: 'Età: {years}',
     health: 'Salute',
     poisonedHealth: '{points} · veleno -{damage}/s',
+    mendingHealth: '{points} · balsamo +{healing}/s',
     hunger: 'Energia',
     sleep: 'Resistenza',
     company: 'Socialità',
@@ -1158,6 +1159,8 @@ export const itGame = {
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
       doses: 'Colpi avvelenati: {count}',
       shots: '{count} tiri',
+      mend: 'Cura il {pct}% di salute in {seconds} s',
+      applications: 'Usi: {count}',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
       soldierOnly: 'Nella bisaccia di un soldato: {effect}',
@@ -1739,6 +1742,10 @@ export const itGame = {
         givePoison: {
           label: 'Veleno',
           tip: 'I gruppi scelti prelevano il Veleno dal magazzino. Ogni colpo e ogni freccia di chi lo porta avvelena chi viene ferito.',
+        },
+        giveHealingBalm: {
+          label: 'Balsamo curativo',
+          tip: 'I gruppi scelti prendono un Balsamo curativo dal magazzino. Chi lo porta, se ferito, guarisce lentamente nel tempo.',
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',

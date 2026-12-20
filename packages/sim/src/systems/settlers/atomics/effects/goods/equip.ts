@@ -13,7 +13,7 @@ import {
 import { fx } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { SystemContext } from '../../../../context.js';
-import { formsInBag, formWithHeldPart, goodsSetDownFrom } from '../../../../equipment/index.js';
+import { formsInBag, formWithHeldPart, goodsSetDownFrom, startMending } from '../../../../equipment/index.js';
 
 /** An equip errand lifts one unit into one slot, the amount its fetch claims at the source. */
 export const EQUIP_FETCH_UNITS = 1;
@@ -85,6 +85,8 @@ export function equipFromStore(
   const stows = previous !== null && !isUsed(previous) && !formsInBag(ctx.content, previous.goodType);
   if (stows) addCarry(world, settler, previous.goodType, 1);
   else if (previous !== null) shedTakenOff(world, ctx, settler, previous);
+  // A settler already wounded starts the balm it has just taken.
+  if (group === 'misc') startMending(world, ctx, settler);
   advanceOrder(world, settler, stows ? 'stow' : 'return');
 }
 

@@ -296,8 +296,25 @@ export const SETTLERS: ArticleGroup = {
             'Osadnik pije też, gdy głód zbije zdrowie poniżej {{draught.healBelow}}.',
           ],
         },
+        {
+          h: 'Balsam Leczniczy',
+        },
+        {
+          list: [
+            '[[good:balm_heal|Balsam Leczniczy]] nosi się w torbie; liczba użyć: {{balm.uses}}. Jedno użycie oddaje {{balm.health}} zdrowia ({{balm.pct}}%) w ciągu {{balm.seconds}} s, czyli {{balm.perSecond}} na sekundę, ponad zwykłą regenerację. Gdy działa, pod stopami osadnika leży słabe, ciepłe światło, a ile daje balsam, pokazuje pasek zdrowia.',
+            'Osadnik zaczyna użycie, gdy rana zostawi go poniżej {{balm.below}} zdrowia, a następne, gdy pierwsze się skończy i nadal jest poniżej. Zdrowie, które balsam dałby ponad pełne, przepada. Przed zabójczym ciosem balsam nie ratuje.',
+            'Osadnik, w którym działa balsam albo który ma go jeszcze w torbie, zostawia Mikstury Lecznicze, dopóki rana nie zabierze go poniżej {{balm.potionBelow}}.',
+            'Wytwarzają go tylko Egipcjanie: ich [[job:druid|Druid]] uciera jeden w [[building:work_druid_01|Chatce alchemika 2]] z {{balm.water}} [[good:water|Wody]] i {{balm.herb}} [[good:herb|Ziół]]. Każda nacja może magazynować i nosić Balsam, który zdobyła. Przełącznik Balsam leczniczy u Asystenta wysyła po niego wybrane grupy.',
+          ],
+        },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
+      see: [
+        'article:draughts',
+        'article:needs',
+        'article:religion',
+        'good:potion_heal_big',
+        'good:balm_heal',
+      ],
     },
     {
       id: 'family',
@@ -480,6 +497,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
               ['[[good:mead|Miód pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:potion_bark_skin|Mikstura Korowej Skóry]]', 'wyłączony', 'Żołnierze'],
               ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
@@ -496,7 +514,7 @@ export const SETTLERS: ArticleGroup = {
               ['Zbieracze automatycznie przenoszą flagę', 'wyłączony', '[[job:collector|Zbieracz]] z flagą'],
               ['Zakładaj rodziny', 'wyłączony', 'bezdomna kobieta, kobieta z domem, wyprowadzona rodzina'],
             ],
-            foot: 'Przy Miodzie Pitnym, miksturach i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec. Wiersz towaru, którego twój naród nie wytwarza, jak Wywar Berserkera poza Wikingami, widać tylko wtedy, gdy masz go w magazynie.',
+            foot: 'Przy Miodzie Pitnym, miksturach, Balsamie Leczniczym i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec. Wiersz towaru, którego twój naród nie wytwarza, jak Wywar Berserkera poza Wikingami, widać tylko wtedy, gdy masz go w magazynie.',
           },
         },
         {

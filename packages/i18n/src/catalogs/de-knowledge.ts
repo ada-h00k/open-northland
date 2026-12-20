@@ -208,6 +208,7 @@ export const deKnowledge = {
       drainRelief: 'Energie und Kondition sinken {time} lang {pct}% langsamer',
       holdsNeeds: 'Energie und Kondition sinken nicht',
       soldierOnly: 'Nur ein Soldat trägt ihn',
+      mend: '+{pct}% Gesundheit über {seconds} s',
       dealt: 'Schaden ×{factor}',
       taken: 'Erlittener Schaden ×{factor}',
       critical: '{chance}% Chance auf ×{factor}',
@@ -230,6 +231,7 @@ export const deKnowledge = {
       },
       usesPortion: { one: '{count} Portion', few: '{count} Portionen', many: '{count} Portionen' },
       usesShot: { one: '{count} Schuss', few: '{count} Schüsse', many: '{count} Schüsse' },
+      usesBalm: { one: '{count} Anwendung', few: '{count} Anwendungen', many: '{count} Anwendungen' },
     },
     building: {
       aura: {

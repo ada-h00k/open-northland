@@ -1,5 +1,5 @@
 import type { EquipClass, EquipRestorePct } from '@open-northland/data';
-import { Equipment, Health } from '../../components/index.js';
+import { Equipment, Health, Mending } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -26,6 +26,12 @@ const STOP_RESTORE_BAR: Readonly<Record<StopRestore, 'hunger' | 'fatigue'>> = {
 /** Owner's rule, departing from the original's sip-only-at-death save: a wound that would leave the
  *  bearer under this percent of its max hitpoints is softened by healing draughts. */
 export const HEALING_DRAUGHT_BELOW_PCT = 50;
+/** Our rule, the owner's level: a bearer starts a carried balm once a wound leaves it under this percent
+ *  of its max hitpoints, early because one blow is usually followed by more. */
+export const MENDING_BELOW_PCT = 80;
+/** Our rule: a bearer with a balm at work, or one to start, leaves its healing draughts until a wound
+ *  would leave it under this percent, so the cheap balm is spent before the potion. */
+export const HEALING_DRAUGHT_MENDING_BELOW_PCT = 25;
 
 export interface CarriedDraught {
   readonly slot: number;
@@ -109,13 +115,16 @@ export function spendSip(world: World, ctx: SystemContext, e: Entity, slot: numb
 /**
  * Take `damage` off a bearer's hitpoints. While the wound would leave it under
  * {@link HEALING_DRAUGHT_BELOW_PCT} of its max, it drinks healing sips first, so a blow that would kill
- * is survived when the carried sips cover it. Hitpoints a temple raised above the max stay until the
- * damage takes them.
+ * is survived when the carried sips cover it. A survivor left under {@link MENDING_BELOW_PCT} starts a
+ * carried balm.
+ * Hitpoints a temple raised above the max stay until the damage takes them.
  */
 export function woundBearer(world: World, ctx: SystemContext, e: Entity, damage: number): void {
   const health = world.get(e, Health);
   let hitpoints = health.hitpoints - damage;
-  while (hitpoints * 100 < health.max * HEALING_DRAUGHT_BELOW_PCT) {
+  const mends = world.has(e, Mending) || balmSlotOf(world, ctx, e) !== null;
+  const sipBelowPct = mends ? HEALING_DRAUGHT_MENDING_BELOW_PCT : HEALING_DRAUGHT_BELOW_PCT;
+  while (hitpoints * 100 < health.max * sipBelowPct) {
     const draught = draughtFor(world, ctx, e, 'healthMax');
     const sipPct = draught?.equip.restorePct?.healthMax;
     if (draught === null || sipPct === undefined) break;
@@ -123,4 +132,41 @@ export function woundBearer(world: World, ctx: SystemContext, e: Entity, damage:
     spendSip(world, ctx, e, draught.slot);
   }
   world.mut(e, Health).hitpoints = Math.max(0, Math.min(Math.max(health.max, health.hitpoints), hitpoints));
+  startMending(world, ctx, e);
+}
+
+/** The misc slot of the balm `e` would use next: an opened one before a full one, then the lowest slot. */
+function balmSlotOf(world: World, ctx: SystemContext, e: Entity): number | null {
+  const misc = world.tryGet(e, Equipment)?.misc;
+  if (misc === undefined) return null;
+  const goods = contentIndex(ctx.content).goods;
+  let best: number | null = null;
+  for (let slot = 0; slot < misc.length; slot++) {
+    const held = misc[slot] ?? null;
+    if (held === null || held.degreeOfUse >= ONE) continue;
+    if (goods.get(held.goodType)?.equip?.mend === undefined) continue;
+    if (held.degreeOfUse > ZERO) return slot;
+    best ??= slot;
+  }
+  return best;
+}
+
+/**
+ * Start one use of a carried balm in `e` when it lives under {@link MENDING_BELOW_PCT} of its max
+ * hitpoints and no balm is at work in it. Answers whether one started.
+ */
+export function startMending(world: World, ctx: SystemContext, e: Entity): boolean {
+  const health = world.tryGet(e, Health);
+  if (health === undefined || health.hitpoints <= 0 || world.has(e, Mending)) return false;
+  if (health.hitpoints * 100 >= health.max * MENDING_BELOW_PCT) return false;
+  const slot = balmSlotOf(world, ctx, e);
+  const held = slot === null ? null : world.get(e, Equipment).misc[slot];
+  const mend = held == null ? undefined : contentIndex(ctx.content).goods.get(held.goodType)?.equip?.mend;
+  if (slot === null || mend === undefined) return false;
+  world.add(e, Mending, {
+    pending: Math.trunc((health.max * mend.healthMaxPct) / 100),
+    secondsLeft: mend.seconds,
+  });
+  spendSip(world, ctx, e, slot);
+  return true;
 }

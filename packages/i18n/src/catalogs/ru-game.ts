@@ -552,6 +552,7 @@ export const ruGame = {
     age: 'Возраст: {years}',
     health: 'Здоровье',
     poisonedHealth: '{points} · яд -{damage}/с',
+    mendingHealth: '{points} · бальзам +{healing}/с',
     hunger: 'Энергия',
     sleep: 'Стамина',
     company: 'Социальная Мотивация',
@@ -1215,6 +1216,8 @@ export const ruGame = {
       poison: 'Отравляет: {pct}% урона удара ещё раз за {seconds} с',
       doses: 'Отравленных ударов: {count}',
       shots: 'Выстрелов: {count}',
+      mend: 'Лечит {pct}% здоровья за {seconds} с',
+      applications: 'Применений: {count}',
       lasting: 'Не изнашивается',
       portions: 'Порций: {count}',
       soldierOnly: 'В сумке солдата: {effect}',
@@ -1831,6 +1834,10 @@ export const ruGame = {
         givePoison: {
           label: 'Яд',
           tip: 'Выбранные группы забирают Яд со склада. Каждый удар и каждая стрела носителя отравляет раненого.',
+        },
+        giveHealingBalm: {
+          label: 'Целебный бальзам',
+          tip: 'Выбранные группы берут Целебный бальзам со склада. Раненый носитель медленно восстанавливает здоровье.',
         },
         upgradeTools: {
           label: 'Заменять деревянные',

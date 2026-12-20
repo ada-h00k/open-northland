@@ -76,6 +76,7 @@ export const GOOD_JAVELIN = 171;
 export const GOOD_POISON = 172;
 export const GOOD_BEER = 174;
 export const GOOD_GREEK_FIRE = 175;
+export const GOOD_BALM_HEAL = 176;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
@@ -83,7 +84,7 @@ export const GOOD_OXCART = 160;
 export const GOOD_SHIP_SMALL = 161;
 export const GOOD_CATAPULT = 163;
 /** The catapult Byzantines build in its place, which the pipeline adds after the shipped goods. */
-export const GOOD_CATAPULT_BYZANTINE = 176;
+export const GOOD_CATAPULT_BYZANTINE = 177;
 
 /** The classification only; the good itself, with its name and icon, lives once in the global catalog. */
 export type EquipGoodSpec = EquipClass & {
@@ -153,6 +154,13 @@ const AMULET_FROST_ON_HIT_PCT = 150;
  */
 const POISON_VIAL_USES = 300;
 const POISON_ON_HIT = { damagePct: 30, seconds: 6 } as const;
+
+/**
+ * The healing balm, our item and the owner's balance: cheap to make and slow, so it heals between fights
+ * where a healing potion saves a life in one.
+ */
+const HEALING_BALM_USES = 2;
+const HEALING_BALM_MEND = { healthMaxPct: 60, seconds: 120 } as const;
 /** Our balance, departing from the original's 20% for 200%. */
 const AMULET_CRITICAL_HIT = { chancePct: 35, damagePct: 150 } as const;
 /** Our balance, departing from the original's 50. */
@@ -421,6 +429,14 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: false,
     holdsBodyNeeds: true,
+  },
+  {
+    typeId: GOOD_BALM_HEAL,
+    id: 'balm_heal',
+    category: 'misc',
+    wears: true,
+    uses: HEALING_BALM_USES,
+    mend: HEALING_BALM_MEND,
   },
   {
     typeId: GOOD_POTION_BERSERKER,

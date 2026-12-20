@@ -100,15 +100,20 @@ function effectLine(equip: EquipClass, counted: boolean): string {
     const minutes = formatNumber(equip.companyHoldSeconds / SECONDS_PER_MINUTE, MINUTE_DIGITS);
     parts.push(formatMessage(copy.companyHold, { minutes }));
   }
+  const mend = equip.mend;
+  if (mend !== undefined) {
+    parts.push(formatMessage(copy.mend, { pct: mend.healthMaxPct, seconds: mend.seconds }));
+  }
   if (parts.length === 0) return '';
   if (!equip.wears) parts.push(copy.lasting);
   else if (counted && equip.uses !== undefined) {
     // A burning-shots good wears one use per shot; a good eaten on a stop comes in portions, and a single
     // one needs no count.
+    const usesCopy = equip.mend !== undefined ? copy.applications : copy.uses;
     if (equip.thrown !== undefined) parts.push(formatMessage(copy.throws, { count: equip.uses }));
     else if (poison !== undefined) parts.push(formatMessage(copy.doses, { count: equip.uses }));
     else if (equip.burningShots === true) parts.push(formatMessage(copy.shots, { count: equip.uses }));
-    else if (!eatenInPortions(equip)) parts.push(formatMessage(copy.uses, { count: equip.uses }));
+    else if (!eatenInPortions(equip)) parts.push(formatMessage(usesCopy, { count: equip.uses }));
     else if (equip.uses > SINGLE_USE) parts.push(formatMessage(copy.portions, { count: equip.uses }));
   }
   const effect = parts.join(' · ');

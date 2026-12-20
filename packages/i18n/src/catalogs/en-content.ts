@@ -102,6 +102,8 @@ export const enContent = {
   },
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {
+    balm_heal:
+      "The healing balm is mixed only by the Egyptian druid, in the large alchemist's hut, from water and herbs. Whoever carries it rubs some in by himself once a wound takes his health below a mark. It does not heal at once: his health comes back slowly over a while, and a healing potion works faster.",
     potion_berserker:
       "The berserker's brew is brewed only by the Viking druid, in the large alchemist's hut. A soldier who fights hand to hand drinks a sip by himself when a blow lands in the fight. He then flies into a rage: he strikes and walks faster, and blows hurt him less. Once the rage is over, he is slower than usual for a while.",
     potion_bark_skin:
@@ -173,6 +175,7 @@ export const enContent = {
     poison: 'Poison',
     beer: 'Beer',
     greek_fire: 'Greek Fire',
+    balm_heal: 'Healing Balm',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -1248,6 +1251,11 @@ export const enContent = {
       title: 'Equipment effects',
       summary:
         'Two extractors trek to a forest - the shod one visibly faster, its shoes wearing down on the road; an iron-tooled miller grinds 5 wheat with a production bonus, and settlers drink their potions by themselves when hunger or fatigue presses, and stop to drink their mead once a bar falls to the mead level, which slows both.',
+    },
+    'healing-balm': {
+      title: 'Healing balm',
+      summary:
+        'Two rows of equally wounded swordsmen stand side by side. The north row carries a Healing Balm each and heals faster; the south row has only its own regeneration. A faint warm light lies under the men the balm heals; hover a health bar to see what it gives.',
     },
     'potion-sips': {
       title: 'Potion sips',

@@ -243,6 +243,21 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'poison.crockery': whole((base) => recipeAmountOf(base, 'poison', 'crockery')),
   'draught.beerUses': whole((base) => equipOf(base, 'beer')?.uses),
   'draught.beerHold': duration((base) => equipOf(base, 'beer')?.companyHoldSeconds),
+  'balm.uses': whole((base) => equipOf(base, 'balm_heal')?.uses),
+  'balm.pct': whole((base) => equipOf(base, 'balm_heal')?.mend?.healthMaxPct),
+  'balm.seconds': whole((base) => equipOf(base, 'balm_heal')?.mend?.seconds),
+  'balm.perSecond': whole((base) => {
+    const mend = equipOf(base, 'balm_heal')?.mend;
+    return mend === undefined ? undefined : (HUMAN_HITPOINTS * mend.healthMaxPct) / PERCENT / mend.seconds;
+  }),
+  'balm.health': whole((base) => {
+    const pct = equipOf(base, 'balm_heal')?.mend?.healthMaxPct;
+    return pct === undefined ? undefined : (HUMAN_HITPOINTS * pct) / PERCENT;
+  }),
+  'balm.below': whole((HUMAN_HITPOINTS * systems.MENDING_BELOW_PCT) / PERCENT),
+  'balm.potionBelow': whole((HUMAN_HITPOINTS * systems.HEALING_DRAUGHT_MENDING_BELOW_PCT) / PERCENT),
+  'balm.water': whole((base) => recipeAmountOf(base, 'balm_heal', 'water')),
+  'balm.herb': whole((base) => recipeAmountOf(base, 'balm_heal', 'herb')),
   'amulet.needPct': whole((base) => equipOf(base, 'amulet_food')?.restorePct?.hunger),
   'amulet.strengthFactor': oneDecimal(STRENGTH_PCT / PERCENT),
   'amulet.critChancePct': whole(CRITICAL_CHANCE_PCT),

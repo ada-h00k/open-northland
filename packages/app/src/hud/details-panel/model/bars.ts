@@ -1,6 +1,11 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import { type NeedKind, ONE } from '@open-northland/sim';
-import { healthOf, poisonOf, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
+import {
+  healthOf,
+  mendingOf,
+  poisonOf,
+  type SnapshotEntity,
+} from '@open-northland/world/game/snapshot/index';
 
 /** One stat bar in the General section. The level is satisfaction (full = content), not the sim's
  *  rising deficit. */
@@ -31,9 +36,19 @@ export function healthBar(ent: SnapshotEntity): PanelBar | null {
     label: hud.health,
     pct: levelPct(health.hitpoints / health.max),
     hover:
-      poison === undefined ? points : formatMessage(hud.poisonedHealth, { points, damage: poison.perSecond }),
+      poison === undefined
+        ? // A balm gives nothing to a full pool.
+          healthHover(points, health.hitpoints < health.max ? mendingOf(ent) : undefined)
+        : formatMessage(hud.poisonedHealth, { points, damage: poison.perSecond }),
     ...(poison === undefined ? {} : { poisoned: true as const }),
   };
+}
+
+/** The health bar's hover: the points, then what a balm gives back each second. */
+function healthHover(points: string, mending: { readonly perSecond: number } | undefined): string {
+  return mending === undefined
+    ? points
+    : formatMessage(messages().hud.mendingHealth, { points, healing: mending.perSecond });
 }
 
 /** A stat's share of its full as a percent, not capped: a temple's blessing lifts health, and a meal or a

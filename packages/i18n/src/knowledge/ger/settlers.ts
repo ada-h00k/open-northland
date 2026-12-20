@@ -310,8 +310,25 @@ export const SETTLERS: ArticleGroup = {
             'Auch Hunger löst das Trinken aus, sobald die Gesundheit unter {{draught.healBelow}} fällt.',
           ],
         },
+        {
+          h: 'Heilbalsam',
+        },
+        {
+          list: [
+            '[[good:balm_heal|Heilbalsam]] wird im Beutel getragen und reicht für {{balm.uses}} Anwendungen. Eine Anwendung gibt {{balm.health}} Gesundheit ({{balm.pct}}%) über {{balm.seconds}} s zurück, {{balm.perSecond}} pro Sekunde, zusätzlich zur Regeneration. Solange er wirkt, liegt ein schwaches warmes Licht unter den Füßen des Siedlers, und der Gesundheitsbalken zeigt, wie viel der Balsam gibt.',
+            'Ein Siedler beginnt eine Anwendung, wenn ihn eine Wunde unter {{balm.below}} Gesundheit lässt, und die nächste, wenn die erste aufgebraucht ist und er immer noch darunter liegt. Gesundheit, die der Balsam über das volle Maß hinaus gäbe, verfällt. Vor einem tödlichen Hieb rettet er nicht.',
+            'Ein Siedler, in dem ein Balsam wirkt oder der noch einen trägt, lässt seine Heiltränke stehen, bis ihn eine Wunde unter {{balm.potionBelow}} brächte.',
+            'Nur die Ägypter stellen ihn her: Ihr [[job:druid|Druide]] rührt einen in der [[building:work_druid_01|Alchemistenhütte 2]] aus {{balm.water}} [[good:water|Wasser]] und {{balm.herb}} [[good:herb|Kräutern]] an. Jedes Volk kann Heilbalsam lagern und tragen, den es erbeutet hat. Der Schalter Heilbalsam des Assistenten schickt die gewählten Gruppen danach.',
+          ],
+        },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
+      see: [
+        'article:draughts',
+        'article:needs',
+        'article:religion',
+        'good:potion_heal_big',
+        'good:balm_heal',
+      ],
     },
     {
       id: 'family',
@@ -490,6 +507,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:food_simple|Nahrung]]', 'aus', 'Soldaten'],
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
+              ['[[good:balm_heal|Heilbalsam]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:potion_bark_skin|Rindenhauttrank]]', 'aus', 'Soldaten'],
               ['[[good:beer|Bier]]', 'aus', 'Zivilisten, Arbeiter (Soldaten nie)'],
@@ -506,7 +524,7 @@ export const SETTLERS: ArticleGroup = {
               ['Abbauer versetzen ihre Fahne automatisch', 'aus', '[[job:collector|Abbauer]] mit Fahne'],
               ['Familien gründen', 'aus', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],
             ],
-            foot: 'Bei Met, Tränken und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet. Die Zeile einer Ware, die dein Volk nicht herstellt, etwa der Berserkertrank außerhalb der Wikinger, erscheint nur, solange deine Lager welche haben.',
+            foot: 'Bei Met, Tränken, Heilbalsam und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet. Die Zeile einer Ware, die dein Volk nicht herstellt, etwa der Berserkertrank außerhalb der Wikinger, erscheint nur, solange deine Lager welche haben.',
           },
         },
         {

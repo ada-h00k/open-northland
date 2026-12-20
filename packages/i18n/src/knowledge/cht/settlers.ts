@@ -279,8 +279,25 @@ export const SETTLERS: ArticleGroup = {
             '餓到生命值低於{{draught.healBelow}}時也會喝。',
           ],
         },
+        {
+          h: '治療藥膏',
+        },
+        {
+          list: [
+            '[[good:balm_heal|治療藥膏]]放在背包裡，可用{{balm.uses}}次。每次在{{balm.seconds}}秒內恢復{{balm.health}}點生命值（{{balm.pct}}%），即每秒{{balm.perSecond}}點，與自然恢復疊加。藥膏生效時，定居者腳下會有一片淡淡的暖光；藥膏恢復多少可在生命條上看到。',
+            '當傷害使定居者的生命值低於{{balm.below}}時，他會開始使用一次；這一次用完後若仍低於該值，就開始下一次。藥膏超出滿生命值的部分會作廢。它無法擋下致命一擊。',
+            '藥膏正在生效或背包裡還有藥膏的定居者，會留著治療藥水，直到傷害會使他低於{{balm.potionBelow}}。',
+            '只有埃及人能製作藥膏：他們的[[job:druid|德魯伊]]在[[building:work_druid_01|二級鍊金小屋]]中用{{balm.water}}份[[good:water|水]]和{{balm.herb}}份[[good:herb|草藥]]調製一份。任何民族都可以儲存和攜帶得到的藥膏。助手的治療藥膏開關會讓所選群體去領取。',
+          ],
+        },
       ],
-      see: ['article:draughts', 'article:needs', 'article:religion', 'good:potion_heal_big'],
+      see: [
+        'article:draughts',
+        'article:needs',
+        'article:religion',
+        'good:potion_heal_big',
+        'good:balm_heal',
+      ],
     },
     {
       id: 'family',
@@ -442,6 +459,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:food_simple|食物]]', '關', '士兵'],
               ['[[good:mead|蜂蜜酒]]', '關', '平民、工人、士兵'],
               ['治療藥水', '關', '平民、工人、士兵'],
+              ['[[good:balm_heal|治療藥膏]]', '關', '平民、工人、士兵'],
               ['[[good:potion_berserker|狂戰士藥劑]]', '關', '近戰士兵'],
               ['[[good:potion_bark_skin|樹皮藥水]]', '關', '士兵'],
               ['護符：旅者、力量、防禦、精準、疾風', '關', '平民、工人、士兵'],
@@ -450,7 +468,7 @@ export const SETTLERS: ArticleGroup = {
               ['採集者自動移動旗幟', '關', '插了旗的[[job:collector|採集者]]'],
               ['組建家庭', '關', '無家的婦女、有住所的婦女、搬出去的家庭'],
             ],
-            foot: '蜂蜜酒、藥水和護符可用「平民」（無職業）、「工人」和「士兵」按鈕選擇發放對象；三個都關時，整個開關即為關。關掉不會收回已發放的東西。關著的開關對應的貨物在倉庫裡、又有人缺它時，會有通知提醒你；採集者的旗幟旁採空時，會提醒旗幟開關。你的民族不生產的貨物（例如維京人以外的狂戰士藥劑），只有倉庫裡有存貨時才顯示它那一列。',
+            foot: '蜂蜜酒、藥水、治療藥膏和護符可用「平民」（無職業）、「工人」和「士兵」按鈕選擇發放對象；三個都關時，整個開關即為關。關掉不會收回已發放的東西。關著的開關對應的貨物在倉庫裡、又有人缺它時，會有通知提醒你；採集者的旗幟旁採空時，會提醒旗幟開關。你的民族不生產的貨物（例如維京人以外的狂戰士藥劑），只有倉庫裡有存貨時才顯示它那一列。',
           },
         },
         {

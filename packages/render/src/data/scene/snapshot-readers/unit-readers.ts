@@ -32,6 +32,15 @@ export function readAtomicDuration(components: Readonly<Record<string, unknown>>
   return readNumFieldOrNull(components, 'CurrentAtomic', 'duration');
 }
 
+/** Whether a healing balm is giving the unit hitpoints back: `Mending` in a body short of its full pool. */
+export function readsMending(components: Readonly<Record<string, unknown>>): boolean {
+  if (components.Mending === undefined) return false;
+  const health = components.Health as { hitpoints?: unknown; max?: unknown } | undefined;
+  return (
+    typeof health?.hitpoints === 'number' && typeof health.max === 'number' && health.hitpoints < health.max
+  );
+}
+
 /** Whether a critical hit has the unit stunned (the `stunned` atomic effect). */
 export function readsStun(components: Readonly<Record<string, unknown>>): boolean {
   return (

@@ -511,6 +511,7 @@ export const chsGame = {
     age: '年龄：{years}',
     health: '生命值',
     poisonedHealth: '{points} · 中毒 -{damage}/秒',
+    mendingHealth: '{points} · 药膏 +{healing}/秒',
     hunger: '体力',
     sleep: '耐力',
     company: '社交',
@@ -1103,6 +1104,8 @@ export const chsGame = {
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
       doses: '带毒攻击次数：{count}',
       shots: '{count} 箭',
+      mend: '{seconds}秒内恢复{pct}%生命值',
+      applications: '可用{count}次',
       lasting: '永不损耗',
       portions: '{count} 份',
       soldierOnly: '士兵携带时：{effect}',
@@ -1667,6 +1670,10 @@ export const chsGame = {
         givePoison: {
           label: '毒药',
           tip: '所选群体会去仓库领取毒药。携带者的每次攻击和每支箭都会让被伤者中毒。',
+        },
+        giveHealingBalm: {
+          label: '治疗药膏',
+          tip: '所选群体会去仓库领取治疗药膏。受伤的携带者会随时间缓慢恢复生命值。',
         },
         upgradeTools: {
           label: '替换木质工具',

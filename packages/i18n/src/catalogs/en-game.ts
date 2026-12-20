@@ -522,6 +522,7 @@ export const enGame = {
     age: 'Age: {years}',
     health: 'Health',
     poisonedHealth: '{points} · poison -{damage}/s',
+    mendingHealth: '{points} · balm +{healing}/s',
     hunger: 'Energy',
     sleep: 'Stamina',
     company: 'Social Motivation',
@@ -1147,6 +1148,8 @@ export const enGame = {
       poison: 'Poisons: {pct}% of the blow again over {seconds} s',
       doses: 'Poisoned blows: {count}',
       shots: '{count} shots',
+      mend: 'Heals {pct}% health over {seconds} s',
+      applications: '{count} uses',
       lasting: 'Never wears out',
       portions: '{count} portions',
       soldierOnly: "In a soldier's bag: {effect}",
@@ -1718,6 +1721,10 @@ export const enGame = {
         givePoison: {
           label: 'Poison',
           tip: 'The chosen groups fetch Poison from the store. Every blow and arrow of its bearer poisons the one it wounds.',
+        },
+        giveHealingBalm: {
+          label: 'Healing Balm',
+          tip: 'The chosen groups fetch a Healing Balm from the store. A wounded bearer heals slowly over time.',
         },
         upgradeTools: {
           label: 'Replace wooden ones',

@@ -511,6 +511,7 @@ export const chtGame = {
     age: '年齡：{years}',
     health: '生命值',
     poisonedHealth: '{points} · 中毒 -{damage}/秒',
+    mendingHealth: '{points} · 藥膏 +{healing}/秒',
     hunger: '體力',
     sleep: '耐力',
     company: '社交',
@@ -1104,6 +1105,8 @@ export const chtGame = {
       poison: '下毒：{seconds} 秒內再造成該次攻擊 {pct}% 的傷害',
       doses: '帶毒攻擊次數：{count}',
       shots: '{count} 箭',
+      mend: '{seconds}秒內恢復{pct}%生命值',
+      applications: '可用{count}次',
       lasting: '永不耗損',
       portions: '{count} 份',
       soldierOnly: '士兵攜帶時：{effect}',
@@ -1668,6 +1671,10 @@ export const chtGame = {
         givePoison: {
           label: '毒藥',
           tip: '所選群體會去倉庫領取毒藥。攜帶者的每次攻擊和每支箭都會讓被傷者中毒。',
+        },
+        giveHealingBalm: {
+          label: '治療藥膏',
+          tip: '所選群體會去倉庫領取治療藥膏。受傷的攜帶者會隨時間緩慢恢復生命值。',
         },
         upgradeTools: {
           label: '替換木質工具',

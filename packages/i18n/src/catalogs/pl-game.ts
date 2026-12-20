@@ -515,6 +515,7 @@ export const plGame = {
     age: 'Wiek: {years}',
     health: 'Zdrowie',
     poisonedHealth: '{points} · trucizna -{damage}/s',
+    mendingHealth: '{points} · balsam +{healing}/s',
     hunger: 'Energia',
     sleep: 'Wytrzymałość',
     company: 'Towarzystwo',
@@ -1124,6 +1125,8 @@ export const plGame = {
       poison: 'Zatruwa: {pct}% obrażeń ciosu jeszcze raz w ciągu {seconds} s',
       doses: 'Zatrutych ciosów: {count}',
       shots: 'Strzał: {count}',
+      mend: 'Leczy {pct}% zdrowia w ciągu {seconds} s',
+      applications: 'Użyć: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
       soldierOnly: 'W ekwipunku żołnierza: {effect}',
@@ -1697,6 +1700,10 @@ export const plGame = {
         givePoison: {
           label: 'Trucizna',
           tip: 'Wybrane grupy biorą Truciznę z magazynu. Każdy cios i każda strzała noszącego zatruwa trafionego.',
+        },
+        giveHealingBalm: {
+          label: 'Balsam leczniczy',
+          tip: 'Wybrane grupy biorą Balsam leczniczy z magazynu. Ranny noszący powoli odzyskuje zdrowie.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',

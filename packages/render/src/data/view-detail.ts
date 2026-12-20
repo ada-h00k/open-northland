@@ -23,7 +23,8 @@ export interface ViewDetail {
    *  breeze on it, and smoothed fish. Without it shore waves step every {@link WAVE_STEP_TICKS} ticks.
    *  One-shot clips, flat decor's GPU-played loops and the wind in sails are not part of it. */
   readonly motion: boolean;
-  /** Thought bubbles, life hearts and experience stars over settlers. */
+  /** Thought bubbles, life hearts, experience stars and stun stars over settlers, and a balm's glow
+   *  under them. */
   readonly overheadIcons: boolean;
   /** The arcs of light round an amulet's carrier. */
   readonly amuletArcs: boolean;

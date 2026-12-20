@@ -101,6 +101,8 @@ export const itContent = {
     defence_wall: 'Muro difensivo',
   },
   goodHelp: {
+    balm_heal:
+      "Il balsamo curativo lo prepara solo il druido egizio, nella grande capanna dell'alchimista, con acqua ed erbe. Chi lo porta se ne spalma un po' da solo quando una ferita gli fa scendere la salute sotto una soglia. Non cura subito: la salute torna piano per un certo tempo, e una pozione di guarigione agisce più in fretta.",
     potion_berserker:
       "L'infuso del berserker è preparato solo dal druido dei vichinghi, nella grande capanna dell'alchimista. Un soldato che combatte corpo a corpo ne beve un sorso da solo quando nello scontro va a segno un colpo. Allora entra in furia: colpisce e cammina più in fretta, e i colpi lo feriscono meno. Finita la furia, per un po' è più lento del solito.",
     potion_bark_skin:
@@ -172,6 +174,7 @@ export const itContent = {
     poison: 'Veleno',
     beer: 'Birra',
     greek_fire: 'Fuoco greco',
+    balm_heal: 'Balsamo curativo',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -1260,6 +1263,11 @@ export const itContent = {
       title: "Effetti dell'equipaggiamento",
       summary:
         "Due estrattori si incamminano verso una foresta - quello con le scarpe è visibilmente più veloce, e le scarpe si consumano lungo la strada; un mugnaio con attrezzi di ferro macina 5 unità di grano con un bonus di produzione, e i coloni bevono da soli le pozioni quando fame o fatica si fanno sentire, e si fermano a bere l'idromele quando una barra scende al livello dell'idromele, il che le rallenta entrambe.",
+    },
+    'healing-balm': {
+      title: 'Balsamo curativo',
+      summary:
+        'Due file di spadaccini feriti allo stesso modo stanno fianco a fianco. La fila a nord porta un Balsamo curativo ciascuno e guarisce più in fretta; quella a sud ha solo la propria rigenerazione. Sotto gli uomini che il balsamo cura si vede una debole luce calda; passa sopra una barra della salute per vedere quanto dà.',
     },
     'potion-sips': {
       title: 'Sorsi di pozione',

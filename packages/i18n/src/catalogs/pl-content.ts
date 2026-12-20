@@ -100,6 +100,8 @@ export const plContent = {
     defence_wall: 'Mur obronny',
   },
   goodHelp: {
+    balm_heal:
+      'Balsam leczniczy uciera tylko egipski druid w dużej chatce alchemika, z wody i ziół. Kto go nosi, sam wciera porcję, gdy rana obniży jego zdrowie poniżej progu. Nie leczy od razu: zdrowie wraca powoli przez dłuższą chwilę, a Mikstura Lecznicza działa szybciej.',
     potion_berserker:
       'Wywar berserkera warzy tylko druid wikingów, w dużej chatce alchemika. Żołnierz walczący wręcz sam wypija łyk, gdy w walce padnie cios. Wpada wtedy w szał: bije i chodzi szybciej, a ciosy ranią go słabiej. Gdy szał minie, przez pewien czas jest wolniejszy niż zwykle.',
     potion_bark_skin:
@@ -171,6 +173,7 @@ export const plContent = {
     poison: 'Trucizna',
     beer: 'Piwo',
     greek_fire: 'Ogień grecki',
+    balm_heal: 'Balsam leczniczy',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -1245,6 +1248,11 @@ export const plContent = {
       title: 'Efekty ekwipunku',
       summary:
         'Dwaj zbieracze maszerują do lasu - ten w butach wyraźnie szybciej, a buty zużywają się w drodze; młynarz z żelaznym narzędziem miele 5 pszenicy z premią do produkcji, a osadnicy sami piją mikstury, gdy dopada ich głód lub zmęczenie, i zatrzymują się na łyk miodu, gdy jeden z pasków spadnie do poziomu picia miodu, co spowalnia jedno i drugie.',
+    },
+    'healing-balm': {
+      title: 'Balsam leczniczy',
+      summary:
+        'Dwa rzędy tak samo rannych wojowników stoją obok siebie. Północny rząd nosi po Balsamie leczniczym i leczy się szybciej; południowy ma tylko własną regenerację. Pod leczonymi balsamem leży słabe, ciepłe światło; najedź na pasek zdrowia, by zobaczyć, ile daje.',
     },
     'potion-sips': {
       title: 'Łyki mikstur',

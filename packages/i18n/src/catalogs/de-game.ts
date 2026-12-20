@@ -554,6 +554,7 @@ export const deGame = {
     age: 'Alter: {years}',
     health: 'Gesundheit',
     poisonedHealth: '{points} · Gift -{damage}/s',
+    mendingHealth: '{points} · Balsam +{healing}/s',
     hunger: 'Energie',
     sleep: 'Kondition',
     company: 'Soziale Motivation',
@@ -1223,6 +1224,8 @@ export const deGame = {
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       doses: 'Vergiftete Hiebe: {count}',
       shots: 'Schüsse: {count}',
+      mend: 'Heilt {pct}% Gesundheit über {seconds} s',
+      applications: 'Anwendungen: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
       soldierOnly: 'Im Gepäck eines Soldaten: {effect}',
@@ -1842,6 +1845,10 @@ export const deGame = {
         givePoison: {
           label: 'Gift',
           tip: 'Die gewählten Gruppen holen Gift aus dem Lager. Jeder Hieb und jeder Pfeil des Trägers vergiftet den Getroffenen.',
+        },
+        giveHealingBalm: {
+          label: 'Heilbalsam',
+          tip: 'Die gewählten Gruppen holen Heilbalsam aus dem Lager. Ein verwundeter Träger heilt langsam über längere Zeit.',
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',

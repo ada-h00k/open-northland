@@ -123,6 +123,16 @@ export function poisonOf(e: SnapshotEntity): { perSecond: number } | undefined {
   return perSecond !== undefined ? { perSecond } : undefined;
 }
 
+/** The hitpoints a second a healing balm gives back to a body (`Mending`). */
+export function mendingOf(e: SnapshotEntity): { perSecond: number } | undefined {
+  const held = e.components.Mending as { pending?: unknown; secondsLeft?: unknown } | undefined;
+  const pending = num(held?.pending);
+  const secondsLeft = num(held?.secondsLeft);
+  return pending !== undefined && secondsLeft !== undefined
+    ? { perSecond: components.mendingPerSecond({ pending, secondsLeft }) }
+    : undefined;
+}
+
 /**
  * Whether the experience tech tree gates this settler's trades and wares: the app mirror of the sim's
  * `experienceGatesApply`. The `ProgressionRules` toggle is a human-player setting, so an AI-owned
