@@ -168,6 +168,7 @@ export const chtContent = {
     potion_berserker: '狂戰士藥劑',
     potion_bark_skin: '樹皮藥水',
     javelin: '標槍',
+    poison: '毒藥',
     prey: '戰利品',
     sheep: '綿羊',
     cattle: '牛',
@@ -272,6 +273,15 @@ export const chtContent = {
         chill: '所有人降溫四分之一',
         freeze: '凍結所有人',
         shatter: '擊碎被凍結者',
+      },
+    },
+    poison: {
+      title: '毒藥',
+      summary:
+        '左側攜帶毒藥瓶：他們的武器泛著綠色，每次造成傷害的攻擊和箭矢都會留下毒。中毒者頭部發綠，每秒失去生命值。',
+      stages: {
+        skirmishes: '毒藥戰鬥',
+        bodies: '身上的毒性強度',
       },
     },
     'combat-blood': {

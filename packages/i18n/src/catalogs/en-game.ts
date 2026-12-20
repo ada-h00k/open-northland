@@ -521,6 +521,7 @@ export const enGame = {
     playerTribe: 'Player #{player} · {tribe}',
     age: 'Age: {years}',
     health: 'Health',
+    poisonedHealth: '{points} · poison -{damage}/s',
     hunger: 'Energy',
     sleep: 'Stamina',
     company: 'Social Motivation',
@@ -1141,6 +1142,8 @@ export const enGame = {
       thrown: 'Thrown at an enemy closing in',
       uses: '{count} sips',
       throws: '{count} throws',
+      poison: 'Poisons: {pct}% of the blow again over {seconds} s',
+      doses: 'Poisoned blows: {count}',
       lasting: 'Never wears out',
       portions: '{count} portions',
       soldierOnly: "In a soldier's bag: {effect}",
@@ -1700,6 +1703,10 @@ export const enGame = {
         giveJavelins: {
           label: 'Javelins',
           tip: 'Soldiers with a sword or a spear fetch a Javelin from the stores and throw it before closing in. Bowmen take none.',
+        },
+        givePoison: {
+          label: 'Poison',
+          tip: 'The chosen groups fetch Poison from the store. Every blow and arrow of its bearer poisons the one it wounds.',
         },
         upgradeTools: {
           label: 'Replace wooden ones',

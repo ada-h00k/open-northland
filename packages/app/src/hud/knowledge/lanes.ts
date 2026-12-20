@@ -85,7 +85,7 @@ export const GOOD_LANES: readonly Lane[] = [
     id: 'herbs',
     roots: [
       t('herb', t('potion_heal_big'), t('potion_berserker'), t('potion_bark_skin')),
-      t('mushroom', t('holy_oil')),
+      t('mushroom', t('holy_oil'), t('poison')),
     ],
   },
 ];

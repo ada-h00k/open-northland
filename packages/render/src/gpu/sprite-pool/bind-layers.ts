@@ -130,8 +130,13 @@ export function hullDamageSeed(ref: number): number {
   return ref % HULL_DAMAGE_PATTERNS;
 }
 
-function entityTint(ghost: boolean): number {
-  return ghost ? FOG_GHOST_TINT : 0xffffff;
+/** The green a poisoned arrow is multiplied by; authored. */
+const POISONED_SHOT_TINT = 0x7dff52;
+
+/** The tint every layer of `item` binds with: a remembered ghost's grey, a poisoned shot's green. */
+export function entityTint(item: DrawItem): number {
+  if (item.ghost === true) return FOG_GHOST_TINT;
+  return item.kind === 'projectile' && item.poison !== undefined ? POISONED_SHOT_TINT : 0xffffff;
 }
 
 export class LayerBinder {
@@ -210,6 +215,7 @@ export class LayerBinder {
     inputsHold = false,
   ): void {
     pe.bindSerial++;
+    if (pe.paletted) pe.headSlots = 0;
     if (pe.damageBodies !== undefined && pe.damageBodies.length > 0) pe.damageBodies.length = 0;
     const bloodless = BLOODLESS_KINDS.has(item.kind);
     if (pe.bloodless !== bloodless) {
@@ -255,7 +261,7 @@ export class LayerBinder {
         : vehicleBodyRow(this.sheet, item, pe.palette, pe.humanRow);
     const human = pe.paletted && pe.palette === this.sheet?.palette;
     if (pe.paletted) pe.lutRow = bodyRow;
-    const tint = entityTint(item.ghost === true); // constant per entity
+    const tint = entityTint(item); // constant per entity
     // A ship's hull wears in its shader; a cart drawn as its driver shows no damage.
     const hullWear =
       meshes && !human && frame.buildingDamage === true && item.hpFrac !== undefined
@@ -337,6 +343,7 @@ export class LayerBinder {
           );
           mesh.setDamage(hullWear, hullDamageSeed(item.ref));
         } else {
+          if (layer.head === true) pe.headSlots |= 1 << spriteSlot;
           this.bindPalettedQuad(pe, spriteSlot++, layer, box, frame, row, tint);
         }
       } else {
@@ -731,7 +738,7 @@ export class LayerBinder {
       pe.container.addChild(pe.placeholder);
     }
     pe.placeholder.visible = true;
-    const tint = entityTint(item.ghost === true);
+    const tint = entityTint(item);
     if (pe.placeholder.tint !== tint) pe.placeholder.tint = tint;
     // The arrow's flight height rides the item's lift, so rotating about its own origin only aims it.
     if (pe.kind === 'projectile') pe.placeholder.rotation = pe.motion.drawRotation;

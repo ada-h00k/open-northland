@@ -52,7 +52,7 @@ import {
   buildStumpBinding,
   buildTrunkBinding,
 } from '../resource-gfx/index.js';
-import { buildHumanBindings, type GoodRef } from '../settler-gfx/index.js';
+import { buildHumanBindings, type GoodRef, venomGoodTypes } from '../settler-gfx/index.js';
 import { loadVehicleSheet } from '../vehicle-gfx/index.js';
 import { loadBuildingSheet, type WorldLooks } from './buildings.js';
 import { loadCharacters } from './characters.js';
@@ -275,6 +275,7 @@ export async function loadGrowingHumanSpriteSheet(
     shotShapes: shotShapeLookup(ir),
     playedJobOf: playedJobLookup(ir),
     atomicLookOf: atomicLookLookup(ir),
+    venomGoods: venomGoodTypes(goods),
     chimneys: chimneyLookup(ir),
     nightLights: nightLightLookup(ir, HOUSE_ATLAS),
     vehicleLanterns: vehicleLanternLookup(ir, tribes[0]),

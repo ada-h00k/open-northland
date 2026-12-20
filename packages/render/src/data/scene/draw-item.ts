@@ -144,6 +144,11 @@ export interface DrawItem extends Readonly<StaticDrawFields> {
   readonly rage?: 'raging' | 'spent';
   /** For a settler: an arrow ward is at work on the body. */
   readonly warded?: boolean;
+  /** For a settler: how strong the poison in the body is, 1..`POISON_STRENGTH_STEPS`. For a projectile: 1
+   *  when it carries a dose. */
+  readonly poison?: number;
+  /** For a settler: carries a live unit of a good that poisons on a hit, so the weapon draws envenomed. */
+  readonly venom?: true;
   /** For a settler: hauling a good (`Carrying` present). Orthogonal to {@link state}, since a settler
    *  can carry while `moving` or `acting`; the loaded gait replaces the empty-handed one (the
    *  original's `..._walk_wood` instead of `..._walk`). For a vehicle: its hold is not empty. */
@@ -318,6 +323,8 @@ export function newDrawItem(
     frostTick: undefined,
     rage: undefined,
     warded: undefined,
+    poison: undefined,
+    venom: undefined,
     carrying: undefined,
     carryGood: undefined,
     driver: undefined,

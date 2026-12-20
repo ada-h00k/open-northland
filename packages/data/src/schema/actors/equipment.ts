@@ -113,6 +113,16 @@ export const EquipThrown = z
 export type EquipThrown = z.infer<typeof EquipThrown>;
 
 /**
+ * The poison a bearer's blow or shot leaves in a living victim, our rule: `damagePct` percent of the
+ * hitpoints the blow took are taken again, spread over the `seconds` after the latest poisoned blow.
+ */
+export const EquipPoison = z.strictObject({
+  damagePct: z.number().int().positive(),
+  seconds: z.number().int().positive(),
+});
+export type EquipPoison = z.infer<typeof EquipPoison>;
+
+/**
  * A good's equipment classification. The manual pins the wear split ("Partly used items (potions,
  * shoes, ...) you drop are lost", while weapons, armour and amulets "can be used again") and potion
  * `uses` ("Small potions can be used twice, large ones can be used five times"); the boots' rating is
@@ -123,7 +133,7 @@ export type EquipThrown = z.infer<typeof EquipThrown>;
  * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `walkStepTicksSaved`,
  * `walkStepPenaltyPct`, `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while
  * the good sits live in a misc slot. A second copy adds nothing: the original asks only whether one is
- * carried.
+ * carried. A second `poisonOnHit` good is opened once the first is spent.
  */
 export const EquipClass = z
   .strictObject({
@@ -185,6 +195,8 @@ export const EquipClass = z
     arrowWard: EquipArrowWard.optional(),
     /** The bearer throws it at an enemy closing in (the javelin). */
     thrown: EquipThrown.optional(),
+    /** The poison a blow or shot of the bearer leaves; each poisoned blow is one rated use of a wearing good. */
+    poisonOnHit: EquipPoison.optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -205,7 +217,8 @@ export const EquipClass = z
         e.stopsToDrink === undefined &&
         e.rage === undefined &&
         e.arrowWard === undefined &&
-        e.thrown === undefined),
+        e.thrown === undefined &&
+        e.poisonOnHit === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
   .refine((e) => (e.rage === undefined && e.arrowWard === undefined) || e.wears, {

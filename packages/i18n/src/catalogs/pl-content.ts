@@ -167,6 +167,7 @@ export const plContent = {
     potion_berserker: 'Wywar Berserkera',
     potion_bark_skin: 'Mikstura korowej skóry',
     javelin: 'Oszczep',
+    poison: 'Trucizna',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -275,6 +276,15 @@ export const plContent = {
         chill: 'Schłodź wszystkich o ćwierć',
         freeze: 'Zamroź wszystkich',
         shatter: 'Rozbij zamrożonych',
+      },
+    },
+    poison: {
+      title: 'Trucizna',
+      summary:
+        'Lewa strona niesie fiolki trucizny: ich broń jest zielonkawa, a każdy raniący cios i strzała zostawia truciznę. Zatrutemu zielenieje głowa i co sekundę ubywa mu zdrowia.',
+      stages: {
+        skirmishes: 'Potyczki z trucizną',
+        bodies: 'Siła trucizny na ciałach',
       },
     },
     'combat-blood': {

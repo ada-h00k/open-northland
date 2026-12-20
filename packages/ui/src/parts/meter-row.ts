@@ -33,6 +33,8 @@ export interface MeterRowModel {
   /** From 0; over 100 the meter shows the surplus past its full in gold. */
   readonly pct: number;
   readonly tooltip: string;
+  /** Draws the fill in the poison's colour, whatever its level. */
+  readonly poisoned?: boolean;
 }
 
 /** One 18 px stat line: label, quarter-ticked meter, percent. With `onPress` the row is a button whose
@@ -80,6 +82,7 @@ export function createMeterRow(options: MeterRowOptions = {}): MeterRow {
       setClass(root, 'on-meter-row--low', tone === 'low');
       setClass(root, 'on-meter-row--critical', tone === 'critical');
       setClass(root, 'on-meter-row--over', model.pct > FULL_PCT);
+      setClass(root, 'on-meter-row--poisoned', model.poisoned === true);
     },
   };
 }

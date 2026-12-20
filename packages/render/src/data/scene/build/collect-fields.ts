@@ -20,6 +20,7 @@ import {
   readBehaviourGlow,
   readBerryBushGfxIndex,
   readBerryBushLevel,
+  readCarriesLiveGood,
   readCarrying,
   readEngaged,
   readEquipmentArmorGood,
@@ -29,10 +30,12 @@ import {
   readFrozenPose,
   readOwnerPlayer,
   readPlayedJob,
+  readPoisonStrength,
   readProducing,
   readProjectileAim,
   readProjectileMunition,
   readProjectileOrigin,
+  readProjectilePoisoned,
   readProjectileSiege,
   readRagePhase,
   readScriptedLook,
@@ -54,6 +57,7 @@ export function assignSettlerFields(
   tick: number,
   playedJobOf: PlayedJobOf | undefined,
   atomicLookOf: AtomicLookOf | undefined,
+  venomGoods?: ReadonlySet<number>,
 ): void {
   if (actingAtomic !== null) {
     item.atomicId = actingAtomic;
@@ -82,6 +86,9 @@ export function assignSettlerFields(
   const rage = readRagePhase(components);
   if (rage !== null) item.rage = rage;
   if ('ArrowWard' in components) item.warded = true;
+  const poison = readPoisonStrength(components);
+  if (poison !== null) item.poison = poison;
+  if (venomGoods !== undefined && readCarriesLiveGood(components, venomGoods)) item.venom = true;
   if (readEngaged(components)) item.engaged = true;
   if ('AnimalRunning' in components) item.running = true;
   // Target facing wins over the walk heading, so a stale path can't leave a mid-swing settler
@@ -259,6 +266,7 @@ export function assignProjectileArc(
   const munition = readProjectileMunition(components);
   if (munition !== null) item.munition = munition;
   if (readProjectileSiege(components)) item.siege = true;
+  if (readProjectilePoisoned(components)) item.poison = 1;
   return arc.lift;
 }
 

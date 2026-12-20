@@ -3935,6 +3935,12 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
     #0008 calc(var(--quarter) - 1px) var(--quarter)
   );
 }
+.on-hud .on-meter-row--poisoned > b {
+  color: #b6f25c;
+}
+.on-hud .on-meter-row--poisoned .on-meter::before {
+  background: linear-gradient(#c8ff5a, #2f9a1c);
+}
 .on-hud .on-meter--mini {
   height: 5px;
   margin: -2px 0 6px;

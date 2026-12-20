@@ -17,6 +17,7 @@ export {
   frostOnHitPctOf,
   holdsBodyNeeds,
   isCraftingOperator,
+  spendPoisonUse,
   toolProductionBonusPct,
   toolWorkFactorPct,
 } from './effects.js';

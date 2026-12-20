@@ -117,6 +117,12 @@ export function healthOf(e: SnapshotEntity): { hitpoints: number; max: number } 
   return hitpoints !== undefined && max !== undefined ? { hitpoints, max } : undefined;
 }
 
+/** The hitpoints a second the poison in a body takes (`Poison`). */
+export function poisonOf(e: SnapshotEntity): { perSecond: number } | undefined {
+  const perSecond = num((e.components.Poison as { perSecond?: unknown } | undefined)?.perSecond);
+  return perSecond !== undefined ? { perSecond } : undefined;
+}
+
 /**
  * Whether the experience tech tree gates this settler's trades and wares: the app mirror of the sim's
  * `experienceGatesApply`. The `ProgressionRules` toggle is a human-player setting, so an AI-owned

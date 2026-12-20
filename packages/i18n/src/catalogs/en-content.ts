@@ -169,6 +169,7 @@ export const enContent = {
     potion_berserker: "Berserker's Brew",
     potion_bark_skin: 'Bark Skin Potion',
     javelin: 'Javelin',
+    poison: 'Poison',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -278,6 +279,15 @@ export const enContent = {
         chill: 'Chill everyone a quarter',
         freeze: 'Freeze everyone',
         shatter: 'Shatter the frozen',
+      },
+    },
+    poison: {
+      title: 'Poison',
+      summary:
+        'The left side carries poison vials: their weapons are tinted green, and every wounding blow and arrow leaves poison. A poisoned head turns green and the body loses health every second.',
+      stages: {
+        skirmishes: 'Poison skirmishes',
+        bodies: 'Poison strength on bodies',
       },
     },
     'combat-blood': {

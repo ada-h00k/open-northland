@@ -187,6 +187,7 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.category === 'boots') return formatMessage(text.usesBoots, { count: wholeText(equip.uses) });
   if (equip.category === 'tool') return formatMessage(text.usesTool, { count: equip.uses });
   if (equip.thrown !== undefined) return countText(text.usesThrow, equip.uses);
+  if (equip.poisonOnHit !== undefined) return countText(text.usesBlow, equip.uses);
   const eaten = equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
   return countText(eaten ? text.usesPortion : text.usesSip, equip.uses);
 }

@@ -69,6 +69,13 @@ export function goodTypeOf(base: KnowledgeBase, good: string): number | undefine
   return base.content.goods.find((row) => row.id === good)?.typeId;
 }
 
+/** How many of `input` one `good` is made from. */
+export function recipeAmountOf(base: KnowledgeBase, good: string, input: string): number | undefined {
+  const goodType = goodTypeOf(base, input);
+  const made = base.content.goods.find((row) => row.id === good);
+  return made?.productionInputs?.find((row) => row.goodType === goodType)?.amount;
+}
+
 export function stockOf(base: KnowledgeBase, building: string, good: string): FactValue {
   const goodType = goodTypeOf(base, good);
   return buildingOf(base, building)?.stock.find((slot) => slot.goodType === goodType)?.capacity;

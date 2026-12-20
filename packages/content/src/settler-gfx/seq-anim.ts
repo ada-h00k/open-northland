@@ -1,3 +1,4 @@
+import type { EquipClass } from '@open-northland/data';
 import { type DirectionalAnim, GFX_DIR_TO_FACING } from '@open-northland/render/data';
 import type { BobSeqRow } from '../ir/rows.js';
 import { DIRS } from './sequences.js';
@@ -156,4 +157,6 @@ export function singleDirAnim(row: BobSeqRow | undefined): DirectionalAnim | und
 export interface GoodRef {
   readonly typeId: number;
   readonly id: string;
+  /** The good's own equip class, where its content row carries one. */
+  readonly equip?: EquipClass | undefined;
 }

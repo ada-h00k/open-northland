@@ -171,13 +171,15 @@ const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveBerserkerBrew',
   'giveBarkSkin',
 ];
-/** The amulets: the one that holds the body's needs, then the four for a fight and the road. */
+/** The amulets: the one that holds the body's needs, then the four for a fight and the road; the poison vial
+ *  rides in the same bag slot. */
 const CHARM_ORDER: readonly GiveSwitchId[] = [
   'giveWandererAmulet',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',
   'giveSpeedAmulet',
+  'givePoison',
 ];
 export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindow {
   const copy = messages().hud.assistant;

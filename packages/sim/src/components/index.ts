@@ -54,6 +54,7 @@ export * from './players/statistics/history.js';
 export * from './players/statistics/ledger.js';
 export * from './players/technology.js';
 export * from './players/unlocks.js';
+export * from './poison.js';
 export * from './rage.js';
 export * from './roads.js';
 export * from './rules.js';

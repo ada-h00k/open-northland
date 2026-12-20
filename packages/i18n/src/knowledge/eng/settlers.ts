@@ -673,6 +673,12 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: 'Poison',
+        },
+        {
+          p: "[[good:poison|Poison]] is a vial carried in the bag, good for {{poison.uses}} poisoned blows. Every blow and every arrow that wounds a person or an animal leaves poison in it: the victim loses {{poison.pct}}% of that blow's damage again over {{poison.seconds}} s. Further blows add their poison and spread all of it over {{poison.seconds}} s again. That is less than the [[good:amulet_strength|Amulet of Strength]] gives and it comes late, and poison a killed victim had not yet taken is lost. Poison can kill. An arrow takes its poison when it is shot, so a miss wastes it. Poison does nothing to buildings, palisades and vehicles. Only the Egyptians make it: their [[job:druid|Druid]] brews one in the [[building:work_druid_01|Alchemist's Hut 2]] from {{poison.water}} [[good:water|Water]], {{poison.mushroom}} [[good:mushroom|Mushrooms]], {{poison.herb}} [[good:herb|Herbs]] and {{poison.crockery}} [[good:crockery|Crockery]]. Every nation can store and carry Poison it has got hold of. The Poison switch of the Assistant sends the chosen groups for it; a nation that does not make it sees the switch once it has one in its stores.",
+        },
+        {
           h: 'Several at once',
         },
         {

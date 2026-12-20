@@ -216,6 +216,11 @@ export const itKnowledge = {
       usesBoots: '{count} punti',
       usesTool: '{count} usi',
       usesThrow: { one: '{count} lancio', few: '{count} lanci', many: '{count} lanci' },
+      usesBlow: {
+        one: '{count} colpo avvelenato',
+        few: '{count} colpi avvelenati',
+        many: '{count} colpi avvelenati',
+      },
       usesSip: {
         one: '{count} sorso',
         few: '{count} sorsi',
@@ -365,6 +370,7 @@ export const itKnowledge = {
     tribe: {
       differs: 'In cosa differisce da: {tribe}',
       noDifference: 'Nessuna differenza nei numeri.',
+      ownGoods: 'Prodotto solo da questa nazione',
       fullTable: 'Tabella completa delle armi',
       plate: 'Piastre',
       heroes: 'Eroi',

@@ -104,6 +104,7 @@ export { FLIGHT_REACH_NODES } from './conflict/fright.js';
 export { ALARM_PEOPLE_RADIUS_NODES, ALARM_SOLDIER_RADIUS_NODES } from './conflict/hit-alarm.js';
 export { HUNT_CHASE_SLACK_NODES } from './conflict/hunting/ground.js';
 export { HUNT_PREY_SCORE_CEILING } from './conflict/hunting/index.js';
+export { poison } from './conflict/poison.js';
 export { RAGE_RENEWAL_SECONDS } from './conflict/rage.js';
 // The ground a defence-capable building covers, drawn when it is selected or placed.
 export { SHELTER_SHOT_PERIOD_TICKS, shelterFireRadius } from './conflict/shelter-fire.js';

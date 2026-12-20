@@ -73,7 +73,8 @@ export function heroMayCarryClass(equip: EquipClass): boolean {
     equip.frostOnHitPct !== undefined ||
     equip.rage !== undefined ||
     equip.arrowWard !== undefined ||
-    equip.thrown !== undefined
+    equip.thrown !== undefined ||
+    equip.poisonOnHit !== undefined
   );
 }
 

@@ -510,6 +510,7 @@ export const chtGame = {
     playerTribe: '玩家 #{player} · {tribe}',
     age: '年齡：{years}',
     health: '生命值',
+    poisonedHealth: '{points} · 中毒 -{damage}/秒',
     hunger: '體力',
     sleep: '耐力',
     company: '社交',
@@ -1098,6 +1099,8 @@ export const chtGame = {
       thrown: '近戰前投向逼近的敵人',
       uses: '{count} 口',
       throws: '可投 {count} 次',
+      poison: '下毒：{seconds} 秒內再造成該次攻擊 {pct}% 的傷害',
+      doses: '帶毒攻擊次數：{count}',
       lasting: '永不耗損',
       portions: '{count} 份',
       soldierOnly: '士兵攜帶時：{effect}',
@@ -1650,6 +1653,10 @@ export const chtGame = {
         giveJavelins: {
           label: '標槍',
           tip: '持劍或持矛的士兵從倉庫領取標槍，並在近戰前投出。弓箭手不領取。',
+        },
+        givePoison: {
+          label: '毒藥',
+          tip: '所選群體會去倉庫領取毒藥。攜帶者的每次攻擊和每支箭都會讓被傷者中毒。',
         },
         upgradeTools: {
           label: '替換木質工具',

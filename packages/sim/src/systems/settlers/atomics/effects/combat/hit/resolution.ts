@@ -1,12 +1,10 @@
-import { ANIMAL_FLAG, HOUSE_BEHAVIOUR, type WeaponArrowBlock } from '@open-northland/data';
+import type { EquipPoison, WeaponArrowBlock } from '@open-northland/data';
 import {
   Age,
   AnimalForm,
   FatalBlow,
   frostFromDamage,
   Health,
-  hasAnimalFlag,
-  hasHouseBehaviour,
   isFrozen,
   isWildlife,
   ownerOf,
@@ -25,15 +23,21 @@ import type { Entity, World } from '../../../../../../ecs/world.js';
 import { raiseArrowWard, rolledWardBlock } from '../../../../../conflict/arrow-ward.js';
 import { deckShipOf } from '../../../../../conflict/deck-archers.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
-import { isInvulnerableHuman } from '../../../../../conflict/invulnerable.js';
+import { isUnharmable } from '../../../../../conflict/invulnerable.js';
 import { noteOffence } from '../../../../../conflict/offenders.js';
+import { poison, poisonOfBlow } from '../../../../../conflict/poison.js';
 import { stirRage } from '../../../../../conflict/rage.js';
 import { combatTargetNode } from '../../../../../conflict/target-node.js';
 import { isStructureTarget } from '../../../../../conflict/targeting.js';
 import { attackClipTiming } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import { markStructureDamaged } from '../../../../../economy/repair.js';
-import { type DealtBlow, frostOnHitPctOf, woundBearer } from '../../../../../equipment/index.js';
+import {
+  type DealtBlow,
+  frostOnHitPctOf,
+  spendPoisonUse,
+  woundBearer,
+} from '../../../../../equipment/index.js';
 import { atWar, ownersAtPeace } from '../../../../../match/peace.js';
 import { ruledBlowDamage } from '../../../../../match/strength-rules.js';
 import {
@@ -112,6 +116,8 @@ export interface LandingBlow {
   readonly hitSoundType?: number | null;
   readonly from?: { readonly x: Fixed; readonly y: Fixed };
   readonly frostOnHitPct?: number;
+  /** The poison a shot carries; a melee blow reads its striker's vial as it lands. */
+  readonly poison?: EquipPoison;
 }
 
 /**
@@ -210,7 +216,7 @@ export function resolveCombatHit(
   // A blow counts as damaging by its damage value, before a script's shield. Original behavior: a blow that
   // does no damage is silent, earns nothing and is no attack on the victim's side.
   const dealtDamage = damage > 0;
-  const dealt = shielded(world, ctx, target) ? 0 : Math.max(0, damage);
+  const dealt = isUnharmable(world, ctx.content, target) ? 0 : Math.max(0, damage);
   const identity = trySettlerIdentity(world, ctx.content, target);
   const wound: HitDamage = {
     damage: Math.min(pool.hitpoints, dealt),
@@ -299,6 +305,7 @@ export function resolveCombatHit(
             : (blow.frostOnHitPct ?? 0);
       const frostPoints = frostFromDamage(dealt, pool.max, frostPct);
       if (frostPoints > 0) pendingReactions.push({ kind: 'chill', victim: target, points: frostPoints });
+      poisonStruck(world, ctx, attacker, target, blow, source, dealt);
     }
     if (landed.critical) {
       collectCriticalSwingBreak(world, ctx, target, wound.damage, pool.max, pendingReactions);
@@ -309,18 +316,29 @@ export function resolveCombatHit(
   return dealtDamage ? wound : null;
 }
 
+/**
+ * Leave poison in a survivor a blow took `dealt` hitpoints from. A melee striker spends a use of his vial
+ * here; an arrow carries the poison its shooter spent at release. A vehicle's stone and a siege burst
+ * carry none.
+ */
+function poisonStruck(
+  world: World,
+  ctx: SystemContext,
+  attacker: Entity,
+  target: Entity,
+  blow: LandingBlow,
+  source: 'melee' | 'projectile' | 'collateral',
+  dealt: number,
+): void {
+  if (source === 'collateral' || blow.vehicleShot === true) return;
+  const dose = source === 'projectile' ? blow.poison : spendPoisonUse(world, ctx, attacker, target);
+  if (dose === undefined) return;
+  const side = source === 'projectile' ? blow.side : ownerOf(world, attacker);
+  poison(world, target, poisonOfBlow(dealt, dose), dose.seconds, attacker, side ?? null);
+}
+
 /** The length in ticks of a melee striker's attack clip, man or beast; 0 for a striker with no identity. */
 function meleeClipTicks(world: World, ctx: SystemContext, attacker: Entity): number {
   const identity = trySettlerIdentity(world, ctx.content, attacker);
   return identity === undefined ? 0 : attackClipTiming(ctx.content, identity).length;
-}
-
-/** Whether this target is unharmable - an invulnerable human, a house's indestructible bit or an animal's
- *  no-damage flag. */
-function shielded(world: World, ctx: SystemContext, target: Entity): boolean {
-  return (
-    isInvulnerableHuman(world, ctx.content, target) ||
-    hasHouseBehaviour(world, target, HOUSE_BEHAVIOUR.INDESTRUCTIBLE) ||
-    hasAnimalFlag(world, target, ANIMAL_FLAG.TAKES_NO_DAMAGE)
-  );
 }

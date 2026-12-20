@@ -194,6 +194,7 @@ function strike(
     blowTicks: proj.blowTicks,
     ...(proj.blowShare !== undefined ? { blowShare: proj.blowShare } : {}),
     ...(proj.frostOnHitPct !== undefined ? { frostOnHitPct: proj.frostOnHitPct } : {}),
+    ...(proj.poison !== undefined ? { poison: proj.poison } : {}),
   };
   return resolveCombatHit(world, ctx, proj.source, victim, blow, pendingReactions, source);
 }

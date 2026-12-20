@@ -1,3 +1,4 @@
+import type { EquipPoison } from '@open-northland/data';
 import type { Fixed } from '../core/fixed.js';
 import { defineComponent, type Entity } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
@@ -187,6 +188,8 @@ export const Projectile = defineComponent<{
   blowShare?: BlowShare | undefined;
   /** Frost-on-hit scaling carried from the shooter at release (`FrostBlows` or a frost amulet). */
   frostOnHitPct?: number | undefined;
+  /** The poison the shot carries from the shooter's vial, whose dose was spent at release. */
+  poison?: EquipPoison | undefined;
   /** The weapon's `soundtype_NoHit` table by ground logic type: what a shot that strikes nothing plays
    *  where it comes down. Carried whole and handed on with the miss event, because the sim navigates
    *  terrain classes and never sees the landscape under the landing node. */

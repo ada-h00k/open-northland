@@ -551,6 +551,7 @@ export const ruGame = {
     playerTribe: 'Игрок #{player} · {tribe}',
     age: 'Возраст: {years}',
     health: 'Здоровье',
+    poisonedHealth: '{points} · яд -{damage}/с',
     hunger: 'Энергия',
     sleep: 'Стамина',
     company: 'Социальная Мотивация',
@@ -1209,6 +1210,8 @@ export const ruGame = {
       thrown: 'Метается во врага перед схваткой',
       uses: 'Глотков: {count}',
       throws: 'Бросков: {count}',
+      poison: 'Отравляет: {pct}% урона удара ещё раз за {seconds} с',
+      doses: 'Отравленных ударов: {count}',
       lasting: 'Не изнашивается',
       portions: 'Порций: {count}',
       soldierOnly: 'В сумке солдата: {effect}',
@@ -1813,6 +1816,10 @@ export const ruGame = {
         giveJavelins: {
           label: 'Дротики',
           tip: 'Солдаты с мечом или копьём берут Дротик со склада и бросают его перед рукопашной. Лучники их не берут.',
+        },
+        givePoison: {
+          label: 'Яд',
+          tip: 'Выбранные группы забирают Яд со склада. Каждый удар и каждая стрела носителя отравляет раненого.',
         },
         upgradeTools: {
           label: 'Заменять деревянные',

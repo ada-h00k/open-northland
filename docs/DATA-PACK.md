@@ -86,6 +86,8 @@ The pack's goods differ from the original's too:
   `potion_berserker`, with pile landscape types 88, 89 and 91 and their piles appended to `ls_goods.bmd`
   (bobs 155 to 169). Good 66 and landscape type 90 stay free: the engine adds its frost amulet there. No
   house stock or vehicle cargo holds good 67, which lives only in a soldier's bag.
+- Good 72 `poison` has pile landscape type 94 and its piles in `ls_goods.bmd` (bobs 180 to 184); the
+  Egyptian druid hut alone brews it, from one water, one mushroom, one herb and one crockery.
 - The druid hut makes holy oil and the big healing potion, and the Viking one the berserker's brew, which
   no other tribe has the rows to make. The mint no longer strikes the food and stamina amulets; their
   goods stay defined. The amulets are struck with action 92 (`<nation>_coiner_produce_amulet`).

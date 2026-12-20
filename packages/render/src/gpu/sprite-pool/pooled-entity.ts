@@ -80,6 +80,8 @@ export interface PalettedPooledEntity extends PooledEntityBase {
   lutRow: number;
   /** This entity's row in the human LUT, while it draws through it. */
   readonly humanRow: HumanPaletteRow;
+  /** One bit per slot of {@link PalettedPooledEntity.sprites} the last bind gave a head layer. */
+  headSlots: number;
 }
 
 /** Every other entity: its atlas layers are plain cached-sub-texture {@link Sprite}s. */
@@ -132,5 +134,6 @@ export function createPooled(kind: SpriteKind, palette: PaletteLut | undefined):
         palette,
         lutRow: 0,
         humanRow: new HumanPaletteRow(),
+        headSlots: 0,
       };
 }

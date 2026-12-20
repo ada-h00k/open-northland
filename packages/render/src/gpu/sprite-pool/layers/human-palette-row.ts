@@ -50,6 +50,7 @@ export function humanPaletteIdentity(
     out.jobChange = lut.book.jobChangeRecipe(driver.tribe, driver.jobType);
     out.armorTier = undefined;
     out.weaponRamp = undefined;
+    out.weaponVenom = false;
     out.scripted = undefined;
     out.cart = driven.cartRecipe;
     out.carried = undefined;
@@ -73,6 +74,7 @@ export function humanPaletteIdentity(
   out.armorTier = fixed ? undefined : (worn ?? (soldier ? UNARMORED_TIER : undefined));
   out.weaponRamp =
     item.jobType === undefined ? undefined : character.palette?.weapon?.rampByJob[item.jobType];
+  out.weaponVenom = item.venom === true && (character.palette?.weapon?.venomBands.length ?? 0) > 0;
   out.scripted = item.scriptedLook;
   out.cart = undefined;
   out.carried = item.carrying === true ? item.carryGood : undefined;

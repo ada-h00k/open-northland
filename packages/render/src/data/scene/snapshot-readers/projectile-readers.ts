@@ -27,6 +27,12 @@ export function readProjectileMunition(components: Readonly<Record<string, unkno
   return readNumFieldOrNull(components, 'Projectile', 'munitionType');
 }
 
+/** Whether the shot carries a dose of poison (`Projectile.poison`). */
+export function readProjectilePoisoned(components: Readonly<Record<string, unknown>>): boolean {
+  const p = components.Projectile as { poison?: unknown } | undefined;
+  return p?.poison !== undefined && p.poison !== null;
+}
+
 /** Whether the shot is a siege shot, one that bursts on the ground where it lands (`Projectile.impact`). */
 export function readProjectileSiege(components: Readonly<Record<string, unknown>>): boolean {
   const p = components.Projectile as { impact?: unknown } | undefined;

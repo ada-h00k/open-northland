@@ -8,6 +8,7 @@ import { arrowWardSystem } from './conflict/arrow-ward.js';
 import { combatSystem } from './conflict/combat.js';
 import { animalFrightSystem } from './conflict/fright.js';
 import { frostSystem } from './conflict/frost.js';
+import { poisonSystem } from './conflict/poison.js';
 import { projectileSystem } from './conflict/projectile.js';
 import { rageSystem } from './conflict/rage.js';
 import type { System } from './context.js';
@@ -198,6 +199,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'projectile', system: projectileSystem },
   // After this tick's blows and before cleanup, so a hull the fire ends sinks this tick.
   { name: 'hullFire', system: hullFireSystem },
+  // Before cleanup reaps its dead.
+  { name: 'poison', system: poisonSystem },
   // After this tick's blows, so an arrow in the temple stops its blessing at once.
   { name: 'templeAura', system: templeAuraSystem },
   { name: 'growth', system: growthSystem },

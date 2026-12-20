@@ -36,3 +36,4 @@ export {
   type TribeLook,
   tribeLooks,
 } from './tribe-looks.js';
+export { venomGoodTypes } from './weapon-bands.js';

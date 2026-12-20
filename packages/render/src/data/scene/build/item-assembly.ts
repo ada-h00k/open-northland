@@ -37,6 +37,7 @@ export interface SceneBuild {
   readonly launch: LaunchContext;
   readonly playedJobOf: PlayedJobOf | undefined;
   readonly atomicLookOf: AtomicLookOf | undefined;
+  readonly venomGoods: ReadonlySet<number> | undefined;
 }
 
 export function assembleItem(
@@ -64,6 +65,7 @@ export function assembleItem(
         build.snapshot.tick,
         build.playedJobOf,
         build.atomicLookOf,
+        build.venomGoods,
       );
       readHaulingCartDriver(item, components, build.snapshot, build.playedJobOf);
       break;

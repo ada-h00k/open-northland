@@ -152,6 +152,8 @@ export interface SpriteSheet {
   readonly playedJobOf?: PlayedJobOf;
   /** The look a motion borrows from another class: a swordsman's throw is the spearman's. */
   readonly atomicLookOf?: AtomicLookOf;
+  /** The goods that poison on a hit, whose carrier draws an envenomed weapon; absent draws none. */
+  readonly venomGoods?: ReadonlySet<number>;
   /** Persistent holy-fire effects anchored to mature homes. */
   readonly holyFire?: import('../../data/scene/holy-fire.js').HolyFireLookup;
   /** The measured firing posts garrison shots leave from. */

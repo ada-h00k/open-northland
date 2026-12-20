@@ -4,6 +4,7 @@ import { packedBark } from '../../data/effects/bark.js';
 import { BloodCoats } from '../../data/effects/blood-coats.js';
 import { marksGround } from '../../data/effects/footfall.js';
 import { frostMelts, packedFrost } from '../../data/effects/frost.js';
+import { poisonedTint } from '../../data/effects/poison.js';
 import { packedRage } from '../../data/effects/rage.js';
 import type { GhostSource } from '../../data/fog/index.js';
 import { BEARER_GLOW, HOUSE_GLOW, type LightSiteList, lightOn } from '../../data/lighting/light-sites.js';
@@ -61,7 +62,7 @@ import type { TextureCache } from '../textures/texture-cache.js';
 import type { ShadowStyle } from '../world-batch/shadow-style.js';
 import { DepthSortedLayer, drawLayerOf } from '../world-renderer/depth-sorted-layer.js';
 import { restoreStash, type StashedVisibility, stashHidden } from '../world-views/visibility.js';
-import { hullDamageSeed, LayerBinder } from './bind-layers.js';
+import { entityTint, hullDamageSeed, LayerBinder } from './bind-layers.js';
 import { FrameEpoch } from './bind-stamp.js';
 import { clearBloodCoat, coatBody } from './blood-coats.js';
 import { type ChimneyHouse, ChimneySmoke } from './chimney-smoke.js';
@@ -959,7 +960,9 @@ export class SpritePool {
   private coat(pe: PooledEntity, item: DrawItem, frame: PoolFrame): void {
     const time = frame.tick + frame.alpha;
     const coats = packedFrost(item, time) + packedRage(item, time) + packedBark(item, time);
-    coatBody(pe, this.bloodCoats.packed(item.ref, time), coats);
+    const plainTint = entityTint(item);
+    const tint = item.ghost === true ? plainTint : poisonedTint(item, plainTint);
+    coatBody(pe, this.bloodCoats.packed(item.ref, time), coats, tint, plainTint);
   }
 
   /** Present `item` on `pe` and apply its selection emphasis; whether any emphasis applies. */
@@ -1353,6 +1356,7 @@ export class SpritePool {
         ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
         ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
         ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
+        ...(this.sheet?.venomGoods !== undefined ? { venomGoods: this.sheet.venomGoods } : {}),
         ...(frame.portraitRef !== undefined ? { portraitRef: frame.portraitRef } : {}),
         ...(frame.portraitHouse !== undefined ? { portraitHouse: frame.portraitHouse } : {}),
         ...(frame.insetRefs !== undefined ? { insetRefs: frame.insetRefs } : {}),
@@ -1514,6 +1518,7 @@ export class SpritePool {
       ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
       ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
       ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
+      ...(this.sheet?.venomGoods !== undefined ? { venomGoods: this.sheet.venomGoods } : {}),
       ...(this.playerColourOf !== undefined ? { playerColourOf: this.playerColourOf } : {}),
     });
     const frame: PoolFrame = {

@@ -168,6 +168,7 @@ export const itContent = {
     potion_berserker: 'Infuso del berserker',
     potion_bark_skin: 'Pozione pelle di corteccia',
     javelin: 'Giavellotto',
+    poison: 'Veleno',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -278,6 +279,15 @@ export const itContent = {
         chill: 'Raffredda tutti di un quarto',
         freeze: 'Congela tutti',
         shatter: 'Frantuma i congelati',
+      },
+    },
+    poison: {
+      title: 'Veleno',
+      summary:
+        'Il lato sinistro porta fiale di veleno: le loro armi sono verdastre, e ogni colpo e freccia che ferisce lascia veleno. La testa di chi è avvelenato diventa verde e perde salute ogni secondo.',
+      stages: {
+        skirmishes: 'Scontri col veleno',
+        bodies: 'Forza del veleno sui corpi',
       },
     },
     'combat-blood': {

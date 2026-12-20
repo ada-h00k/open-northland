@@ -74,7 +74,12 @@ export function createNeedsSection(deps: SettlerPanelDeps, entity: () => number)
       }
       bars = model.bars;
       model.bars.forEach((bar, index) => {
-        rows[index]?.update({ label: bar.label, pct: bar.pct, tooltip: needTooltip(bar, deps.uiString) });
+        rows[index]?.update({
+          label: bar.label,
+          pct: bar.pct,
+          tooltip: needTooltip(bar, deps.uiString),
+          poisoned: bar.poisoned === true,
+        });
       });
       if (hovered !== null) showChip();
     },

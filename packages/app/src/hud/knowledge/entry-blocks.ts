@@ -448,6 +448,14 @@ function weaponDifferences(
   ];
 }
 
+/** The goods `tribe` makes and no other nation does. */
+export function tribeOwnGoods(base: KnowledgeBase, tribe: number): readonly KnowledgeGood[] {
+  return base.goods.filter((good) => {
+    const tribes = base.goodMakers.get(good.typeId);
+    return tribes?.size === 1 && tribes.has(tribe);
+  });
+}
+
 /** What sets `tribe` apart from `reference`, computed from their rows so nothing is authored. */
 export function tribeDifferences(base: KnowledgeBase, tribe: number, reference: number): TribeDifferences {
   const theirs = tribeWeapons(base, reference);

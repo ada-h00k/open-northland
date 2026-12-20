@@ -1,6 +1,6 @@
-import { messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import { type NeedKind, ONE } from '@open-northland/sim';
-import { healthOf, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
+import { healthOf, poisonOf, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
 
 /** One stat bar in the General section. The level is satisfaction (full = content), not the sim's
  *  rising deficit. */
@@ -12,6 +12,8 @@ export interface PanelBar {
   readonly hover: string;
   /** The need the bar shows, whose order a press on it gives; absent for health. */
   readonly need?: NeedKind;
+  /** The health of a poisoned body, whose bar is drawn in the poison's colour. */
+  readonly poisoned?: true;
 }
 
 /**
@@ -22,10 +24,15 @@ export function healthBar(ent: SnapshotEntity): PanelBar | null {
   const health = healthOf(ent);
   // A capacity-less pool is no pool: an empty bar hovering "0/0" would read as destroyed.
   if (health === undefined || health.max <= 0) return null;
+  const hud = messages().hud;
+  const points = `${health.hitpoints}/${health.max}`;
+  const poison = poisonOf(ent);
   return {
-    label: messages().hud.health,
+    label: hud.health,
     pct: levelPct(health.hitpoints / health.max),
-    hover: `${health.hitpoints}/${health.max}`,
+    hover:
+      poison === undefined ? points : formatMessage(hud.poisonedHealth, { points, damage: poison.perSecond }),
+    ...(poison === undefined ? {} : { poisoned: true as const }),
   };
 }
 

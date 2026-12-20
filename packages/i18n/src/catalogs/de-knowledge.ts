@@ -216,6 +216,11 @@ export const deKnowledge = {
       usesBoots: '{count} Punkte',
       usesTool: '{count} Einsätze',
       usesThrow: { one: '{count} Wurf', few: '{count} Würfe', many: '{count} Würfe' },
+      usesBlow: {
+        one: '{count} vergifteter Hieb',
+        few: '{count} vergiftete Hiebe',
+        many: '{count} vergiftete Hiebe',
+      },
       usesSip: {
         one: '{count} Schluck',
         few: '{count} Schlucke',
@@ -366,6 +371,7 @@ export const deKnowledge = {
     tribe: {
       differs: 'Unterschiede zu: {tribe}',
       noDifference: 'Keine Unterschiede in den Werten.',
+      ownGoods: 'Stellt nur dieses Volk her',
       fullTable: 'Ganze Waffentabelle',
       plate: 'Platte',
       heroes: 'Helden',

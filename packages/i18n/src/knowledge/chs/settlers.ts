@@ -612,6 +612,12 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: '毒药',
+        },
+        {
+          p: '[[good:poison|毒药]]是放在行囊中的一瓶毒，可用于{{poison.uses}}次带毒攻击。每一次伤到人或动物的攻击和箭矢都会在其体内留下毒：目标在{{poison.seconds}}秒内再次失去该次攻击伤害的{{poison.pct}}%。后续攻击会叠加毒量，并把全部毒量重新分摊到{{poison.seconds}}秒内。这比[[good:amulet_strength|力量护符]]的加成少，而且来得慢；目标被杀时尚未生效的毒会作废。毒可以致死。箭矢在射出时取毒，因此射空就浪费了。毒药对建筑、栅栏和载具无效。只有埃及人能制作毒药：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]中用{{poison.water}}份[[good:water|水]]、{{poison.mushroom}}份[[good:mushroom|蘑菇]]、{{poison.herb}}份[[good:herb|草药]]和{{poison.crockery}}份[[good:crockery|陶器]]熬制一瓶。任何民族都可以储存和携带得到的毒药。助手的毒药开关会让所选群体去领取；不制作毒药的民族在仓库里至少有一瓶时才会看到这个开关。',
+        },
+        {
           h: '同时佩戴',
         },
         {

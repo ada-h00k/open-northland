@@ -514,6 +514,7 @@ export const plGame = {
     playerTribe: 'Gracz #{player} · {tribe}',
     age: 'Wiek: {years}',
     health: 'Zdrowie',
+    poisonedHealth: '{points} · trucizna -{damage}/s',
     hunger: 'Energia',
     sleep: 'Wytrzymałość',
     company: 'Towarzystwo',
@@ -1118,6 +1119,8 @@ export const plGame = {
       thrown: 'Rzucany we wroga przed starciem',
       uses: 'Łyków: {count}',
       throws: 'Rzutów: {count}',
+      poison: 'Zatruwa: {pct}% obrażeń ciosu jeszcze raz w ciągu {seconds} s',
+      doses: 'Zatrutych ciosów: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
       soldierOnly: 'W ekwipunku żołnierza: {effect}',
@@ -1679,6 +1682,10 @@ export const plGame = {
         giveJavelins: {
           label: 'Oszczepy',
           tip: 'Żołnierze z mieczem lub włócznią biorą Oszczep z magazynu i rzucają nim, zanim ruszą do walki wręcz. Łucznicy ich nie biorą.',
+        },
+        givePoison: {
+          label: 'Trucizna',
+          tip: 'Wybrane grupy biorą Truciznę z magazynu. Każdy cios i każda strzała noszącego zatruwa trafionego.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',

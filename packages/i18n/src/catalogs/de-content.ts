@@ -167,6 +167,7 @@ export const deContent = {
     potion_berserker: 'Berserkertrank',
     potion_bark_skin: 'Rindenhauttrank',
     javelin: 'Wurfspeer',
+    poison: 'Gift',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -277,6 +278,15 @@ export const deContent = {
         chill: 'Alle um ein Viertel abkühlen',
         freeze: 'Alle einfrieren',
         shatter: 'Die Gefrorenen zerschlagen',
+      },
+    },
+    poison: {
+      title: 'Gift',
+      summary:
+        'Die linke Seite trägt Giftfläschchen: Ihre Waffen sind grünlich, und jeder verwundende Hieb und Pfeil hinterlässt Gift. Der Kopf eines Vergifteten wird grün, und er verliert jede Sekunde Gesundheit.',
+      stages: {
+        skirmishes: 'Giftgefechte',
+        bodies: 'Giftstärke an Körpern',
       },
     },
     'combat-blood': {

@@ -79,13 +79,28 @@ describe('a settler palette identity', () => {
 
   it("reads the held weapon's material ramp off the look by job", () => {
     const SPEAR_JOB = 32;
-    const armed = { ...look, weapon: { bands: [14], rampByJob: { [SPEAR_JOB]: 'hair brown' } } };
+    const armed = {
+      ...look,
+      weapon: { bands: [14], rampByJob: { [SPEAR_JOB]: 'hair brown' }, venomBands: [14] },
+    };
     const spearmen = { byJob: {}, default: { palette: armed } } as unknown as SettlerCharacterSet;
     const out = createHumanPaletteIdentity(armed);
     humanPaletteIdentity(sheetWith(spearmen), { ...item, jobType: SPEAR_JOB }, out);
     expect(out.weaponRamp).toBe('hair brown');
     humanPaletteIdentity(sheetWith(spearmen), { ...item, jobType: SOLDIER_JOB }, out);
     expect(out.weaponRamp).toBeUndefined();
+  });
+
+  it('marks the weapon venomed for a venom carrier whose look has venom bands', () => {
+    const armed = { ...look, weapon: { bands: [], rampByJob: {}, venomBands: [14] } };
+    const fighters = { byJob: {}, default: { palette: armed } } as unknown as SettlerCharacterSet;
+    const out = createHumanPaletteIdentity(armed);
+    humanPaletteIdentity(sheetWith(fighters), { ...item, venom: true }, out);
+    expect(out.weaponVenom).toBe(true);
+    humanPaletteIdentity(sheetWith(fighters), item, out);
+    expect(out.weaponVenom).toBe(false);
+    humanPaletteIdentity(sheetWith(plain), { ...item, venom: true }, out);
+    expect(out.weaponVenom).toBe(false);
   });
 });
 

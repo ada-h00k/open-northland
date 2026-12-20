@@ -6,6 +6,7 @@ export {
   readProjectileCover,
   readProjectileMunition,
   readProjectileOrigin,
+  readProjectilePoisoned,
   readProjectilePositionAt,
   readProjectileSiege,
 } from './projectile-readers.js';
@@ -51,6 +52,7 @@ export {
   readOwnerPlayer,
   readPersonView,
   readPlayedJob,
+  readPoisonStrength,
   readRagePhase,
   readScriptedLook,
   readSettlerTribe,

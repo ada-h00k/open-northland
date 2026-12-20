@@ -73,6 +73,7 @@ export const GOOD_AMULET_WANDERER = 168;
 export const GOOD_POTION_BERSERKER = 169;
 export const GOOD_POTION_BARK_SKIN = 170;
 export const GOOD_JAVELIN = 171;
+export const GOOD_POISON = 172;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
@@ -142,6 +143,12 @@ const AMULET_RESTORE_PCT = 40;
 const AMULET_STRENGTH_DAMAGE_PCT = 140;
 /** Percent of full frost applied per 100% of target max hit points dealt (frost amulet, approximation). */
 const AMULET_FROST_ON_HIT_PCT = 150;
+/**
+ * The poison vial, our item and our balance: a blow's poison adds less than the strength amulet's share
+ * of the same blow and comes late, and a vial runs out after this many poisoned blows.
+ */
+const POISON_VIAL_USES = 300;
+const POISON_ON_HIT = { damagePct: 30, seconds: 6 } as const;
 /** Our balance, departing from the original's 20% for 200%. */
 const AMULET_CRITICAL_HIT = { chancePct: 35, damagePct: 150 } as const;
 /** Our balance, departing from the original's 50. */
@@ -430,6 +437,14 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     wears: true,
     uses: JAVELIN_THROWS,
     thrown: JAVELIN_THROWN,
+  },
+  {
+    typeId: GOOD_POISON,
+    id: 'poison',
+    category: 'misc',
+    wears: true,
+    uses: POISON_VIAL_USES,
+    poisonOnHit: POISON_ON_HIT,
   },
 ];
 

@@ -197,6 +197,7 @@ export const chtKnowledge = {
       usesBoots: '{count}點',
       usesTool: '可用{count}次',
       usesThrow: { one: '{count}次投擲', few: '{count}次投擲', many: '{count}次投擲' },
+      usesBlow: { one: '{count}次帶毒攻擊', few: '{count}次帶毒攻擊', many: '{count}次帶毒攻擊' },
       usesSip: { one: '{count}口', few: '{count}口', many: '{count}口' },
       usesPortion: { one: '{count}份', few: '{count}份', many: '{count}份' },
     },
@@ -335,6 +336,7 @@ export const chtKnowledge = {
     tribe: {
       differs: '與{tribe}的區別',
       noDifference: '數值沒有差別。',
+      ownGoods: '只有該民族能製作',
       fullTable: '完整武器表',
       plate: '板甲',
       heroes: '英雄',

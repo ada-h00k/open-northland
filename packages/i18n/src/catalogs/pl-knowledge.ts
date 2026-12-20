@@ -198,6 +198,11 @@ export const plKnowledge = {
       usesBoots: '{count} punktów',
       usesTool: '{count} użyć',
       usesThrow: { one: '{count} rzut', few: '{count} rzuty', many: '{count} rzutów' },
+      usesBlow: {
+        one: '{count} zatruty cios',
+        few: '{count} zatrute ciosy',
+        many: '{count} zatrutych ciosów',
+      },
       usesSip: { one: '{count} łyk', few: '{count} łyki', many: '{count} łyków' },
       usesPortion: { one: '{count} porcja', few: '{count} porcje', many: '{count} porcji' },
     },
@@ -338,6 +343,7 @@ export const plKnowledge = {
     tribe: {
       differs: 'Czym się różni od: {tribe}',
       noDifference: 'Bez różnic w liczbach.',
+      ownGoods: 'Wytwarza tylko ta nacja',
       fullTable: 'Pełna tabela broni',
       plate: 'Płytowa',
       heroes: 'Bohaterowie',

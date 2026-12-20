@@ -1,4 +1,4 @@
-import { hexDistanceBetween } from '@open-northland/data';
+import { type EquipPoison, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
   Health,
@@ -27,7 +27,7 @@ import { buildingBodyNodes } from '../../../../../conflict/target-node.js';
 import { spendThrow } from '../../../../../conflict/thrown.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
-import { frostOnHitPctOf } from '../../../../../equipment/index.js';
+import { frostOnHitPctOf, spendPoisonUse } from '../../../../../equipment/index.js';
 import { type BlowShare, personalFightPoints } from '../../../../../progression/index.js';
 import { isHero, trySettlerIdentity } from '../../../../../readviews/index.js';
 import { entityNode } from '../../../../../spatial/nodes.js';
@@ -50,6 +50,8 @@ export interface LooseShot {
   /** Where the shot leaves from when its source stands nowhere on the map: the ship a deck bowman rides. */
   readonly from?: { readonly x: Fixed; readonly y: Fixed };
   readonly frostOnHitPct?: number;
+  /** The dose the shooter spent on this shot. */
+  readonly poison?: EquipPoison;
 }
 
 /**
@@ -98,6 +100,8 @@ export function looseSettlerShot(
   const experience = world.tryGet(shooter, SettlerProgress)?.experience ?? new Map<number, number>();
   const settler = trySettlerIdentity(world, ctx.content, shooter);
   const frostOnHitPct = frostOnHitPctOf(world, ctx.content, shooter);
+  // An arrow is poisoned as it leaves the bow, so a miss wastes the use.
+  const poison = spendPoisonUse(world, ctx, shooter, target);
   looseProjectile(world, ctx, {
     source: shooter,
     target,
@@ -110,6 +114,7 @@ export function looseSettlerShot(
     aim: settlerAim(world, ctx, shooter, body, target, weapon.speed, experience, extraSpread),
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
+    ...(poison !== undefined ? { poison } : {}),
   });
 }
 
@@ -172,6 +177,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     blowTicks: shot.blowTicks,
     ...(shot.blowShare !== undefined ? { blowShare: shot.blowShare } : {}),
     ...(shot.frostOnHitPct !== undefined ? { frostOnHitPct: shot.frostOnHitPct } : {}),
+    ...(shot.poison !== undefined ? { poison: { ...shot.poison } } : {}),
     missSounds: { ...shot.weapon.missSounds },
     munitionType: shot.weapon.munitionType,
     ...(shot.weapon.thrown === true ? { thrown: true } : {}),

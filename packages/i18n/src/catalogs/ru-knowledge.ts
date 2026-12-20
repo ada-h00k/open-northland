@@ -198,6 +198,11 @@ export const ruKnowledge = {
       usesBoots: 'Очков: {count}',
       usesTool: 'Использований: {count}',
       usesThrow: { one: '{count} бросок', few: '{count} броска', many: '{count} бросков' },
+      usesBlow: {
+        one: '{count} отравленный удар',
+        few: '{count} отравленных удара',
+        many: '{count} отравленных ударов',
+      },
       usesSip: { one: '{count} глоток', few: '{count} глотка', many: '{count} глотков' },
       usesPortion: { one: '{count} порция', few: '{count} порции', many: '{count} порций' },
     },
@@ -337,6 +342,7 @@ export const ruKnowledge = {
     tribe: {
       differs: 'Отличия от: {tribe}',
       noDifference: 'По цифрам отличий нет.',
+      ownGoods: 'Делает только эта нация',
       fullTable: 'Полная таблица оружия',
       plate: 'Пластинчатые',
       heroes: 'Герои',

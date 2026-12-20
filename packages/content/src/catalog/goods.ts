@@ -169,6 +169,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   { typeId: 169, id: 'potion_berserker', name: "Berserker's Brew", storable: true },
   { typeId: 170, id: 'potion_bark_skin', name: 'Bark Skin Potion', storable: true },
   { typeId: 171, id: 'javelin', name: 'Javelin', storable: true },
+  { typeId: 172, id: 'poison', name: 'Poison', storable: true },
   // Real goodtypes, but herded, driven or sentinel rather than warehoused, so no stock slot and no icon.
   { typeId: 156, id: 'prey', name: 'Game', storable: false },
   { typeId: 157, id: 'sheep', name: 'Sheep', storable: false },

@@ -510,6 +510,7 @@ export const chsGame = {
     playerTribe: '玩家 #{player} · {tribe}',
     age: '年龄：{years}',
     health: '生命值',
+    poisonedHealth: '{points} · 中毒 -{damage}/秒',
     hunger: '体力',
     sleep: '耐力',
     company: '社交',
@@ -1097,6 +1098,8 @@ export const chsGame = {
       thrown: '近战前投向逼近的敌人',
       uses: '{count} 口',
       throws: '可投 {count} 次',
+      poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
+      doses: '带毒攻击次数：{count}',
       lasting: '永不损耗',
       portions: '{count} 份',
       soldierOnly: '士兵携带时：{effect}',
@@ -1649,6 +1652,10 @@ export const chsGame = {
         giveJavelins: {
           label: '标枪',
           tip: '持剑或持矛的士兵从仓库领取标枪，并在近战前投出。弓箭手不领取。',
+        },
+        givePoison: {
+          label: '毒药',
+          tip: '所选群体会去仓库领取毒药。携带者的每次攻击和每支箭都会让被伤者中毒。',
         },
         upgradeTools: {
           label: '替换木质工具',

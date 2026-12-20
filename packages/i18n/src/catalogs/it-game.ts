@@ -520,6 +520,7 @@ export const itGame = {
     playerTribe: 'Giocatore #{player} · {tribe}',
     age: 'Età: {years}',
     health: 'Salute',
+    poisonedHealth: '{points} · veleno -{damage}/s',
     hunger: 'Energia',
     sleep: 'Resistenza',
     company: 'Socialità',
@@ -1152,6 +1153,8 @@ export const itGame = {
       thrown: 'Lanciato sul nemico che si avvicina',
       uses: '{count} sorsi',
       throws: '{count} lanci',
+      poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
+      doses: 'Colpi avvelenati: {count}',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
       soldierOnly: 'Nella bisaccia di un soldato: {effect}',
@@ -1721,6 +1724,10 @@ export const itGame = {
         giveJavelins: {
           label: 'Giavellotti',
           tip: 'I soldati con spada o lancia prendono un Giavellotto dal magazzino e lo lanciano prima del corpo a corpo. Gli arcieri non ne prendono.',
+        },
+        givePoison: {
+          label: 'Veleno',
+          tip: 'I gruppi scelti prelevano il Veleno dal magazzino. Ogni colpo e ogni freccia di chi lo porta avvelena chi viene ferito.',
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',

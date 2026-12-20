@@ -71,10 +71,12 @@ export interface ArmorRamp {
  * spear from an iron one only on the viking body, through its spear `[jobchangegraphics]` recipes.
  */
 export interface WeaponLayout {
-  /** The bands the weapon is drawn in. */
+  /** The bands the weapon's material paints. */
   readonly bands: readonly number[];
   /** Armed job → the ramp its weapon's material paints those bands. */
   readonly rampByJob: Readonly<Record<number, string>>;
+  /** Every band that holds the body's weapons and nothing else, which venom tints. */
+  readonly venomBands: readonly number[];
 }
 
 /** Everything that decides one human's composed palettes. */
@@ -90,6 +92,8 @@ export interface HumanPaletteIdentity {
   armorTier: number | undefined;
   /** The ramp the held weapon's material paints the look's weapon bands. */
   weaponRamp: string | undefined;
+  /** The weapon carries venom, which tints the look's venom bands. */
+  weaponVenom: boolean;
   /** The recipes the human's map laid over it, in file order. */
   scripted: readonly string[] | undefined;
   cart: CartRecipe | undefined;
@@ -107,6 +111,7 @@ export function createHumanPaletteIdentity(look: CharacterPalette): HumanPalette
     jobChange: undefined,
     armorTier: undefined,
     weaponRamp: undefined,
+    weaponVenom: false,
     scripted: undefined,
     cart: undefined,
     carried: undefined,
@@ -122,6 +127,7 @@ export function sameHumanPaletteIdentity(a: HumanPaletteIdentity, b: HumanPalett
     a.jobChange === b.jobChange &&
     a.armorTier === b.armorTier &&
     a.weaponRamp === b.weaponRamp &&
+    a.weaponVenom === b.weaponVenom &&
     sameRecipes(a.scripted, b.scripted) &&
     a.cart === b.cart &&
     a.carried === b.carried &&
@@ -136,6 +142,7 @@ export function copyHumanPaletteIdentity(from: HumanPaletteIdentity, to: HumanPa
   to.jobChange = from.jobChange;
   to.armorTier = from.armorTier;
   to.weaponRamp = from.weaponRamp;
+  to.weaponVenom = from.weaponVenom;
   to.scripted = from.scripted;
   to.cart = from.cart;
   to.carried = from.carried;
@@ -254,7 +261,8 @@ export class HumanPaletteBook {
   /**
    * Compose `identity`'s palettes into `out`: the look's bases, then its player recipe by sex, one recipe
    * rolled from the look's list, the job-change recipe, the worn armor's recipe or the look's armor
-   * layout, the weapon's material, the map's scripted recipes, the cart's, and last the carried good's.
+   * layout, the weapon's material, the map's scripted recipes, the cart's, the weapon's venom, and last
+   * the carried good's.
    *
    * Approximation: the original lays a map's recipes over the palettes once, at load, so a later job
    * change or armor recipe goes over them; here they stay over the current job's and armor's recipes.
@@ -300,6 +308,9 @@ export class HumanPaletteBook {
       if (recipe !== undefined) this.apply(recipe, seed, STAGE_SCRIPTED + i, out);
     }
     if (identity.cart !== undefined) this.apply(this.cartRecipes[identity.cart], seed, STAGE_CART, out);
+    if (identity.weaponVenom && look.weapon !== undefined) {
+      for (const band of look.weapon.venomBands) envenomBand(bandPalette(out, band), bandStart(band));
+    }
     const good = identity.carried === undefined ? undefined : this.goodRecipes.get(identity.carried);
     if (good === undefined) return;
     const load = look.load;
@@ -424,6 +435,37 @@ function reorderedRamp(
     out.set(ramp.subarray(from, from + RGB), i * RGB);
   }
   return out;
+}
+
+/** The green a venomed weapon leans to and how far, of 1; authored. */
+const VENOM_RGB: readonly [number, number, number] = [0x58, 0xe0, 0x30];
+const VENOM_SHARE = 0.6;
+/** Rec. 601 luma weights. */
+const LUMA_RGB: readonly [number, number, number] = [0.299, 0.587, 0.114];
+const BYTE_MAX = 255;
+
+function luma(r: number, g: number, b: number): number {
+  return r * LUMA_RGB[0] + g * LUMA_RGB[1] + b * LUMA_RGB[2];
+}
+
+const VENOM_LUMA = luma(VENOM_RGB[0], VENOM_RGB[1], VENOM_RGB[2]);
+
+/** Lean the band at `at` towards the venom green, each colour keeping its brightness and so the
+ *  weapon its shading. */
+function envenomBand(palette: Uint8Array, at: number): void {
+  for (let i = at; i < at + BAND_BYTES; i += RGB) {
+    const r = palette[i] ?? 0;
+    const g = palette[i + 1] ?? 0;
+    const b = palette[i + 2] ?? 0;
+    const gain = luma(r, g, b) / VENOM_LUMA;
+    palette[i] = venomMix(r, VENOM_RGB[0] * gain);
+    palette[i + 1] = venomMix(g, VENOM_RGB[1] * gain);
+    palette[i + 2] = venomMix(b, VENOM_RGB[2] * gain);
+  }
+}
+
+function venomMix(own: number, venom: number): number {
+  return Math.round(own + (Math.min(venom, BYTE_MAX) - own) * VENOM_SHARE);
 }
 
 /** Copy band `from`'s colours over band `to`. */

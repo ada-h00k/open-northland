@@ -168,6 +168,7 @@ export const chsContent = {
     potion_berserker: '狂战士药剂',
     potion_bark_skin: '树皮药水',
     javelin: '标枪',
+    poison: '毒药',
     prey: '战利品',
     sheep: '绵羊',
     cattle: '牛',
@@ -272,6 +273,15 @@ export const chsContent = {
         chill: '所有人降温四分之一',
         freeze: '冻结所有人',
         shatter: '击碎被冻结者',
+      },
+    },
+    poison: {
+      title: '毒药',
+      summary:
+        '左侧携带毒药瓶：他们的武器泛着绿色，每次造成伤害的攻击和箭矢都会留下毒。中毒者头部发绿，每秒失去生命值。',
+      stages: {
+        skirmishes: '毒药战斗',
+        bodies: '身上的毒性强度',
       },
     },
     'combat-blood': {

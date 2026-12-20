@@ -198,6 +198,11 @@ export const enKnowledge = {
       usesBoots: '{count} points',
       usesTool: '{count} uses',
       usesThrow: { one: '{count} throw', few: '{count} throws', many: '{count} throws' },
+      usesBlow: {
+        one: '{count} poisoned blow',
+        few: '{count} poisoned blows',
+        many: '{count} poisoned blows',
+      },
       usesSip: { one: '{count} sip', few: '{count} sips', many: '{count} sips' },
       usesPortion: { one: '{count} portion', few: '{count} portions', many: '{count} portions' },
     },
@@ -337,6 +342,7 @@ export const enKnowledge = {
     tribe: {
       differs: 'How it differs from: {tribe}',
       noDifference: 'No differences in the numbers.',
+      ownGoods: 'Made by this nation alone',
       fullTable: 'Full weapon table',
       plate: 'Plate',
       heroes: 'Heroes',

@@ -137,6 +137,8 @@ export interface SpriteSceneOptions {
   readonly playedJobOf?: PlayedJobOf | undefined;
   /** The look a motion borrows from another class; absent, every settler draws its own. */
   readonly atomicLookOf?: AtomicLookOf | undefined;
+  /** The goods that poison on a hit; a settler carrying a live one draws an envenomed weapon. */
+  readonly venomGoods?: ReadonlySet<number> | undefined;
 }
 
 /**
@@ -489,6 +491,7 @@ function collectScene(
     shotShapes,
     playedJobOf,
     atomicLookOf,
+    venomGoods,
   } = opts;
   const list = order?.list ?? new DrawList();
   list.begin();
@@ -508,6 +511,7 @@ function collectScene(
     launch: { snapshot, posts: firingPosts, shapes: shotShapes, playedJobOf, held: incremental?.launches },
     playedJobOf,
     atomicLookOf,
+    venomGoods,
   };
   incremental?.launches.forgetLanded(snapshot);
 

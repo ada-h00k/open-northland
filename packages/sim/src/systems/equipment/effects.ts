@@ -1,4 +1,4 @@
-import type { ContentSet, EquipClass } from '@open-northland/data';
+import type { ContentSet, EquipClass, EquipPoison } from '@open-northland/data';
 import {
   Equipment,
   type EquipmentData,
@@ -6,6 +6,7 @@ import {
   FROST_BLOW_PCT,
   FrostBlows,
   Health,
+  isPoisonable,
   rageDamageTakenPct,
   Settler,
 } from '../../components/index.js';
@@ -15,7 +16,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { settlerFightUnits, withDealtBonuses, withTakenBonuses } from '../progression/bonus.js';
 import { isCarrierJob } from '../stores/index.js';
-import { usesLeftOf } from './wear.js';
+import { applyEquipWear, usesLeftOf, wearStepOf } from './wear.js';
 
 // The worn-equipment effect reads: what a worn good grants its bearer, resolved from the content equip
 // axis with no id-specific rules. A spent unit (degreeOfUse >= ONE) grants nothing.
@@ -120,6 +121,32 @@ export function frostOnHitPctOf(world: World, content: ContentSet, attacker: Ent
   const traitPct = world.has(attacker, FrostBlows) ? FROST_BLOW_PCT : 0;
   const amuletPct = carriedEffect(world, content, attacker, 'frostOnHitPct') ?? 0;
   return Math.max(traitPct, amuletPct);
+}
+
+/**
+ * Spend one use of the poison `attacker` carries on a blow or shot at `victim` and answer it, or
+ * undefined when he carries none live, is dead, or poison does not take in the victim. The lowest live
+ * slot is opened first; a wearing vial loses one rated use.
+ */
+export function spendPoisonUse(
+  world: World,
+  ctx: SystemContext,
+  attacker: Entity,
+  victim: Entity,
+): EquipPoison | undefined {
+  if (!isPoisonable(world, victim)) return undefined;
+  const misc = world.tryGet(attacker, Equipment)?.misc;
+  if (misc === undefined) return undefined;
+  const health = world.tryGet(attacker, Health);
+  if (health !== undefined && health.hitpoints <= 0) return undefined;
+  for (let slot = 0; slot < misc.length; slot++) {
+    const held = misc[slot];
+    const dose = liveEquipOf(ctx.content, held)?.poisonOnHit;
+    if (dose === undefined || held == null) continue;
+    applyEquipWear(world, attacker, 'misc', slot, wearStepOf(ctx, held.goodType));
+    return dose;
+  }
+  return undefined;
 }
 
 /** The fight effects `e`'s misc row carries, each as {@link damageDealtBy} and {@link damageTakenBy} read

@@ -553,6 +553,7 @@ export const deGame = {
     playerTribe: 'Spieler #{player} · {tribe}',
     age: 'Alter: {years}',
     health: 'Gesundheit',
+    poisonedHealth: '{points} · Gift -{damage}/s',
     hunger: 'Energie',
     sleep: 'Kondition',
     company: 'Soziale Motivation',
@@ -1217,6 +1218,8 @@ export const deGame = {
       thrown: 'Wird auf nahende Feinde geworfen',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',
+      poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
+      doses: 'Vergiftete Hiebe: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
       soldierOnly: 'Im Gepäck eines Soldaten: {effect}',
@@ -1824,6 +1827,10 @@ export const deGame = {
         giveJavelins: {
           label: 'Wurfspeere',
           tip: 'Soldaten mit Schwert oder Speer holen einen Wurfspeer aus dem Lager und werfen ihn vor dem Nahkampf. Bogenschützen nehmen keinen.',
+        },
+        givePoison: {
+          label: 'Gift',
+          tip: 'Die gewählten Gruppen holen Gift aus dem Lager. Jeder Hieb und jeder Pfeil des Trägers vergiftet den Getroffenen.',
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',

@@ -326,7 +326,7 @@ describe('a weapon layout', () => {
   const SHAFT = 2;
   const look: CharacterPalette = {
     ...PLAIN,
-    weapon: { bands: [SHAFT, APRON], rampByJob: {} },
+    weapon: { bands: [SHAFT, APRON], rampByJob: {}, venomBands: [APRON] },
   };
   const b = () =>
     book(
@@ -341,5 +341,27 @@ describe('a weapon layout', () => {
     const out = compose(b(), identity({ ...look, random: ['skin'] }, { weaponRamp: 'wood', armorTier: 1 }));
     expect(band(out.body, SHAFT)).toEqual(WOOD);
     expect(band(out.body, APRON)).toEqual(WOOD);
+  });
+
+  it('greens the venom bands of a venomed weapon over its material, and nothing else', () => {
+    const clean = compose(b(), identity(look, { weaponRamp: 'wood' }));
+    const venomed = compose(b(), identity(look, { weaponRamp: 'wood', weaponVenom: true }));
+    const [r = 0, g = 0, blue = 0] = band(venomed.body, APRON);
+    expect(g).toBeGreaterThan(WOOD[1] ?? 0);
+    expect(r).toBeLessThan(WOOD[0] ?? 0);
+    expect(g).toBeGreaterThan(Math.max(r, blue));
+    const at = APRON * BAND_BYTES;
+    const rest = (palette: Uint8Array) => [...palette.subarray(0, at), ...palette.subarray(at + BAND_BYTES)];
+    expect(rest(venomed.body)).toEqual(rest(clean.body));
+    expect(venomed.head).toEqual(clean.head);
+  });
+
+  it('keeps the shading of a venomed band: a brighter colour stays brighter', () => {
+    const shaded: CharacterPalette = { ...PLAIN, weapon: { bands: [], rampByJob: {}, venomBands: [SHAFT] } };
+    const out = compose(b(), identity(shaded, { weaponVenom: true })).body;
+    const at = SHAFT * BAND_BYTES;
+    const greens = Array.from({ length: 16 }, (_, i) => out[at + i * 3 + 1] ?? 0);
+    expect(greens).toEqual([...greens].sort((x, y) => x - y));
+    expect(new Set(greens).size).toBe(16);
   });
 });

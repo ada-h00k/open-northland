@@ -7,6 +7,7 @@ import {
   type TribeDifference,
   tribeDifferences,
   tribeHeroes,
+  tribeOwnGoods,
   tribeWeapons,
 } from '../../../knowledge/entry-blocks.js';
 import { cadenceText, perSecondText, wholeText } from '../../../knowledge/entry-format.js';
@@ -17,6 +18,7 @@ import {
   type EntryBlock,
   entryPage,
   fold,
+  goodLink,
   jobLink,
   links,
   paragraph,
@@ -115,9 +117,15 @@ function heroesBlock(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlo
   return heroes.length === 0 ? null : { node: section(text.heroes, links(heroes)), side: true };
 }
 
+function ownGoodsBlock(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlock | null {
+  const goods = tribeOwnGoods(context.base, tribe.typeId).map((good) => goodLink(context, good));
+  return goods.length === 0 ? null : { node: section(copy().tribe.ownGoods, links(goods)) };
+}
+
 export function renderTribe(context: KnowledgeContext, tribe: KnowledgeTribe): HTMLElement {
   return entryPage({ picture: null, title: tribe.name, kicker: copy().kicker.tribe }, [
     differsBlock(context, tribe),
+    ownGoodsBlock(context, tribe),
     heroesBlock(context, tribe),
     weaponFold(context, tribe),
     articleLinks(context, null, ['heroes']),
