@@ -751,6 +751,11 @@ export const plContent = {
       summary:
         'Siedmiu zbieraczy idzie naraz uczyć się ciesielstwa. Szkoła ma pięć miejsc: piątka wchodzi, dwóch czeka na podwórku i zaczyna, gdy pierwsi skończą.',
     },
+    'byzantine-practice': {
+      title: 'Doskonalenie fachu w szkole bizantyjskiej',
+      summary:
+        'Bizantyjska osada ze szkołą na trzy miejsca, piekarzem przy pracy i kowalem bez żelaza. Zaznacz piekarza lub kowala, kliknij szkołę prawym przyciskiem i wybierz "Doskonal fach": pójdzie ćwiczyć swój zawód, a w panelu osadnika pojawi się wiersz szkoły.',
+    },
     'school-graduates': {
       title: 'Absolwenci idą do pracy',
       summary:

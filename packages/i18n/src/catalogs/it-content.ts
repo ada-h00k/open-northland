@@ -756,6 +756,11 @@ export const itContent = {
       summary:
         'Sette estrattori vengono mandati insieme a imparare la falegnameria. La scuola ha cinque posti: entrano, gli altri due aspettano nel cortile e cominciano appena i primi finiscono.',
     },
+    'byzantine-practice': {
+      title: 'Affinare il mestiere alla scuola bizantina',
+      summary:
+        'Un insediamento bizantino con una scuola da tre posti, un fornaio al lavoro e un fabbro senza ferro. Seleziona il fornaio o il fabbro, fai clic destro sulla scuola e scegli "Affina il mestiere": va a esercitarsi nella sua professione e il pannello del colono mostra una riga della scuola.',
+    },
     'school-graduates': {
       title: 'I diplomati vanno al lavoro',
       summary:

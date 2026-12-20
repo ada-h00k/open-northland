@@ -754,6 +754,11 @@ export const deContent = {
       summary:
         'Sieben Sammler sollen gleichzeitig das Zimmerhandwerk lernen. Die Schule hat fünf Plätze: fünf gehen hinein, die anderen zwei warten im Hof und beginnen, sobald die ersten fertig sind.',
     },
+    'byzantine-practice': {
+      title: 'Handwerk verfeinern in der byzantinischen Schule',
+      summary:
+        'Eine byzantinische Siedlung mit einer Schule für drei, einem Bäcker bei der Arbeit und einem Schmied ohne Eisen. Wähle den Bäcker oder den Schmied, klicke mit der rechten Maustaste auf die Schule und wähle "Handwerk verfeinern": Er übt seinen Beruf, und im Siedlerfenster erscheint eine Schulzeile.',
+    },
     'school-graduates': {
       title: 'Absolventen gehen an die Arbeit',
       summary:

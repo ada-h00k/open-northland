@@ -148,6 +148,7 @@ import { sandboxScene } from './sandbox/index.js';
 import { actionPaceScene } from './settlers/action-pace.js';
 import { assistantFamiliesScene } from './settlers/assistant-families.js';
 import { assistantReminderScene } from './settlers/assistant-reminder.js';
+import { byzantinePracticeScene } from './settlers/byzantine-practice.js';
 import { childrenScene } from './settlers/children.js';
 import { everydayGesturesScene } from './settlers/everyday-gestures.js';
 import { familyScene } from './settlers/family.js';
@@ -377,6 +378,7 @@ export const SCENES: readonly SceneDefinition[] = [
   learningFoundationsScene,
   schoolGraduatesScene,
   schoolQueueScene,
+  byzantinePracticeScene,
   gathererFlagFollowScene,
   toolUpgradeScene,
   parchmentScene,

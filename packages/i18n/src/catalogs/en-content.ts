@@ -753,6 +753,11 @@ export const enContent = {
       summary:
         'Seven extractors are sent to learn carpentry at once. The school seats five: they go in, the other two wait in the yard and start as soon as the first ones finish.',
     },
+    'byzantine-practice': {
+      title: 'Honing a craft at the Byzantine school',
+      summary:
+        'A Byzantine settlement with a three-place school, a baker at work and a smith with no iron. Select the baker or the smith, right-click the school and pick "Hone craft": he goes to practise his profession and the settler panel gains a school row.',
+    },
     'school-graduates': {
       title: 'Graduates go to work',
       summary:

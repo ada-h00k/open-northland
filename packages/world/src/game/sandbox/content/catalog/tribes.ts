@@ -26,6 +26,7 @@ import {
 import { CREATURE_ATTACKS, SANDBOX_MONSTER_TRIBES } from '@open-northland/content/catalog/creatures';
 import { PRODUCE_ATOMIC_BY_GOOD_ID, SLAY_ATOMIC_BY_GOOD_ID } from '@open-northland/content/catalog/goods';
 import {
+  BUILDING_SCHOOL,
   GATHERERS,
   JOB_FARMER_SLOT,
   JOB_VEHICLE_CATAPULT,
@@ -93,7 +94,9 @@ import { SANDBOX_JOB_ENABLES } from './tech-graph.js';
 /** `logicdefines.inc` MAKE_LOVE. The sim pins the same decoded define, so neither can drift alone. */
 const MAKE_LOVE_ATOMIC = 78;
 
-export interface SandboxTribe extends Pick<TribeRecord, 'monster'> {
+export interface SandboxTribe
+  extends Pick<TribeRecord, 'monster'>,
+    Partial<Pick<TribeRecord, 'houseSchoolSizes' | 'practiceHouses'>> {
   readonly typeId: number;
   readonly id: string;
   readonly kind: TribeKind;
@@ -102,6 +105,14 @@ export interface SandboxTribe extends Pick<TribeRecord, 'monster'> {
   readonly jobRequirements?: readonly JobRequirement[];
   readonly atomicBindings?: unknown[];
 }
+
+/** The data pack's Byzantine `tribetypes.ini` record: its schools seat this many and let its people
+ *  practise their trade (`houseSchoolSize`, `practiceHouse`). */
+const BYZANTINE_SCHOOL_SEATS = 3;
+const BYZANTINE_SCHOOL = {
+  houseSchoolSizes: { [String(BUILDING_SCHOOL)]: BYZANTINE_SCHOOL_SEATS },
+  practiceHouses: [BUILDING_SCHOOL],
+};
 
 /** The training bucket every extracted `trainfor*` row names; the school reads only the row's amount. */
 const SCHOOL_TRAINING_EXPERIENCE_TYPE = 77;
@@ -262,7 +273,7 @@ export function buildSandboxTribes(extras: SandboxContentExtras): Map<number, Sa
   }
   for (const tribe of [
     { typeId: 2, id: 'frank' },
-    { typeId: 3, id: 'byzantine' },
+    { typeId: 3, id: 'byzantine', ...BYZANTINE_SCHOOL },
     { typeId: 4, id: 'saracen' },
     { typeId: 7, id: 'egypt' },
     ...(extras.tribes ?? []),
@@ -272,8 +283,7 @@ export function buildSandboxTribes(extras: SandboxContentExtras): Map<number, Sa
       // without an enabler settler. Its soldiers swing their own nation's attack clips.
       const swings = NATION_SOLDIER_SWINGS[tribe.id];
       tribes.set(tribe.typeId, {
-        typeId: tribe.typeId,
-        id: tribe.id,
+        ...tribe,
         kind: 'civilization',
         ...(swings === undefined ? {} : { atomicBindings: soldierSwingBindings(tribe.id) }),
       });

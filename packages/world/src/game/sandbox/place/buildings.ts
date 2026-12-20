@@ -138,15 +138,15 @@ export function buildingDoorNode(
   x: number,
   y: number,
 ): { hx: number; hy: number } {
-  return doorNodeFrom(sim, typeId, cellAnchorNode(x, y));
+  return doorNodeFrom(sim, systems.placingHouse(sim.content, typeId, PRIMARY_TRIBE), cellAnchorNode(x, y));
 }
 
+/** The door node of `house`'s look standing at `anchor`. */
 function doorNodeFrom(
   sim: Simulation,
-  typeId: number,
+  house: systems.HouseKey,
   anchor: { hx: number; hy: number },
 ): { hx: number; hy: number } {
-  const house = systems.placingHouse(sim.content, typeId, PRIMARY_TRIBE);
   const door = systems.houseFootprintOf(sim.content, house)?.door;
   if (door === undefined) return { hx: anchor.hx, hy: anchor.hy };
   return { hx: anchor.hx + footprintCellDx(anchor.hy, door), hy: anchor.hy + door.dy };
@@ -193,7 +193,8 @@ function bindCrewAtDoor(
   const { Building, JobAssignment, Position } = components;
   const pos = sim.world.get(building, Position);
   const anchor = nodeOfPosition(pos.x, pos.y);
-  const node = doorNodeFrom(sim, sim.world.get(building, Building).buildingType, anchor);
+  // The look the building stands as, which another nation's house places its door elsewhere on.
+  const node = doorNodeFrom(sim, sim.world.get(building, Building), anchor);
   for (let i = 0; i < count; i++) {
     const e = systems.createSettler(
       sim.world,
