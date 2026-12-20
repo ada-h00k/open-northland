@@ -18,7 +18,7 @@ import { handlerTurn, mapAiSeatOnTurn } from '../../ai-shared/cadence.js';
 import { isInvulnerableHuman } from '../../conflict/invulnerable.js';
 import type { System, SystemContext } from '../../context.js';
 import { holdsBodyNeeds, woundBearer } from '../../equipment/index.js';
-import { isFighter, isFighterJob, soldierWalkDrainPctOf, trySettlerIdentity } from '../../readviews/index.js';
+import { isFighter, soldierWalkDrainPctOf, trySettlerIdentity } from '../../readviews/index.js';
 import { wakeHumanIdler } from '../../settlers/planner/idle-replan.js';
 import { carriedDrain, carriesNeeds, frozenInCart, settlerCarriesNeeds } from './drain-class.js';
 import {
@@ -102,9 +102,8 @@ function pctOf(value: Fixed, pct: number): Fixed {
 /** The percent of a walking leg's hunger and fatigue `e` loses: his nation's `soldierWalkDrainPct` for a
  *  fighter, else the whole. */
 function walkingDrainPct(world: World, ctx: SystemContext, e: Entity): number {
-  const settler = world.get(e, Settler);
-  if (!isFighterJob(ctx.content, settler.jobType)) return FULL_PCT;
-  return soldierWalkDrainPctOf(ctx.content, settler.tribe);
+  if (!isFighter(world, ctx.content, e)) return FULL_PCT;
+  return soldierWalkDrainPctOf(ctx.content, world.get(e, Settler).tribe);
 }
 
 /**
