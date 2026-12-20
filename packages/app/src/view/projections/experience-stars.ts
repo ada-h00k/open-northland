@@ -64,7 +64,12 @@ export function experienceStarRules(
     heldJobOf: (e) => heldJobType(content, e),
     tradeTracksOf: (jobType) => tracks.get(jobType) ?? NO_TRACKS,
     playedJobOf: (e) => playedJobType(content, e),
-    curvePctOf: (e, jobType) => systems.experienceCurvePctOf(content, settlerTribeOf(e) ?? 0, jobType),
+    curvePctOf: (e, jobType) => {
+      const tribe = settlerTribeOf(e);
+      // A person of no tribe carries no nation, so it reads the neutral curve.
+      if (tribe === undefined) return systems.experienceCurvePctIn(undefined, jobType);
+      return systems.experienceCurvePctOf(content, tribe, jobType);
+    },
   };
 }
 
