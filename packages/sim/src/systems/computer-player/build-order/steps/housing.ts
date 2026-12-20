@@ -361,9 +361,9 @@ export function housingGate(
     if (world.has(e, Female) && isAdultSettler(world, e))
       childrenFood += childFoodCost(world, ctx, world.get(e, Settler).tribe);
   }
-  // Short while the store holds under one child's food a woman, at her nation's cost: then its families cannot all stock a
-  // larder for the next child. Authored; a line a settler sat under it on magiczny_las from minute 20 to
-  // 50 while children were born.
+  // Short while the store holds less than each woman's next child costs at her nation's rate, since then
+  // its families cannot all stock a larder for it. Authored; a line a settler sat under it on magiczny_las
+  // from minute 20 to 50 while children were born.
   if (food < childrenFood && !foodMadeCarriesWomen(world, ctx, player, owned)) return 'closed';
   if (seatFishes(world, ctx, player) || food >= settlers.length * FOOD_RICH_UNITS_PER_SETTLER) return 'early';
   return foodWorkshopBuilt(world, ctx, owned) ? 'inLine' : 'closed';
