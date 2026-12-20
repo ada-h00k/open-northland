@@ -3,7 +3,6 @@ import {
   Carrying,
   ChildOrder,
   type ChildOrderBlocker,
-  childFoodUnits,
   Engagement,
   FamilyDuty,
   Fleeing,
@@ -48,6 +47,7 @@ import { deliverHome, fetchFrom, HAUL_LIFT_UNITS } from '../food-haul.js';
 import type { ExternalFoodIndex } from '../food-search.js';
 import { builtHomeType, consumeFoodUnits, isMinor, storedFoodUnits } from '../households.js';
 import { wearLodging } from '../lodging.js';
+import { childFoodCost } from './food-cost.js';
 import { birth, makeLoveDuration } from './make-love.js';
 import { populationFull } from './population-limit.js';
 
@@ -172,7 +172,7 @@ export function driveOrder(
 
   // Nothing is held back: residents eat the larder freely, so the cost is re-checked every tick and only
   // taken at the session start below.
-  const cost = childFoodUnits(world);
+  const cost = childFoodCost(world, ctx, world.get(woman, Settler).tribe);
   if (storedFoodUnits(world, ctx, home) < cost) {
     haulFood(world, ctx, terrain, woman, home, order.foodSearchMissed === true, pass);
     return;
