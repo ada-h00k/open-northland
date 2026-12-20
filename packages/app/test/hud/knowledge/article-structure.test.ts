@@ -46,6 +46,7 @@ function articleShape(article: Article): unknown {
       table: tableShape(block),
       data: 'data' in block ? block.data : null,
       figure: 'figure' in block ? block.figure.id : null,
+      when: block.when ?? null,
     })),
     tokens: strings.flatMap(tokensOf).sort(),
     links: strings.flatMap(linksOf).sort(),
@@ -76,7 +77,9 @@ describe('article languages', () => {
     const articles = groups.flatMap((group) => group.items);
     const ids = new Set(articles.map((article) => article.id));
     const strings = articles.flatMap(articleStrings);
-    expect(strings.flatMap(tokensOf).filter((name) => !Object.hasOwn(FACTS, name))).toEqual([]);
+    const guards = articles.flatMap((article) => article.blocks.flatMap((block) => block.when ?? []));
+    const named = [...strings.flatMap(tokensOf), ...guards];
+    expect(named.filter((name) => !Object.hasOwn(FACTS, name))).toEqual([]);
     const links = [...strings.flatMap(linksOf), ...articles.flatMap((article) => article.see ?? [])];
     const articleLinks = links.filter((link) => link.startsWith('article:'));
     expect(articleLinks.filter((link) => !ids.has(link.slice('article:'.length)))).toEqual([]);

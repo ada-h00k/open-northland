@@ -9,7 +9,7 @@ import {
   loadArticles,
   loadedArticles,
 } from '../../../knowledge/articles.js';
-import { type ArticleScope, appendInline, goLink, renderBlock } from './blocks.js';
+import { type ArticleScope, appendInline, blockShown, goLink, renderBlock } from './blocks.js';
 import { createCalculator, focusCalculator, selectCalculatorWeapon } from './calculator/index.js';
 import { renderDataBlock } from './data-blocks.js';
 import './article.css';
@@ -73,6 +73,7 @@ function articleBody(article: Article, scope: ArticleScope): HTMLElement {
   }
   for (const block of article.blocks) {
     if (!blockShownTo(block, scope.context.base, scope.context.tribe())) continue;
+    if (!blockShown(block, scope)) continue;
     if ('data' in block && block.data === 'matrix') body.append(createCalculator(scope.context));
     body.append(renderBlock(block, scope));
   }

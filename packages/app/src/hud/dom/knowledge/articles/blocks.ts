@@ -185,6 +185,11 @@ function listBlock(
   return list;
 }
 
+/** Whether `block` shows: a block with a `when` fact only where the game reads that fact. */
+export function blockShown(block: ArticleBlock, scope: ArticleScope): boolean {
+  return block.when === undefined || factText(block.when, scope.context.base) !== undefined;
+}
+
 export function renderBlock(block: ArticleBlock, scope: ArticleScope): HTMLElement {
   if ('h' in block) return textNode('h3', 'kn-h', block.h, scope);
   if ('p' in block) return textNode('p', '', block.p, scope);

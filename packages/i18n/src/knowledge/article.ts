@@ -16,22 +16,22 @@ export interface ArticleFigure {
   readonly caption?: string;
 }
 
-/** Keeps a block to a reader who picked one of these nations, by tribe id (`byzantine`). */
-export interface ArticleBlockNations {
-  readonly tribes?: readonly string[];
-}
+type ArticleBlockBody =
+  | { readonly h: string }
+  | { readonly p: string }
+  | { readonly table: ArticleTable }
+  | { readonly list: readonly string[] }
+  | { readonly steps: readonly string[] }
+  | { readonly data: ArticleDataBlock }
+  | { readonly faq: readonly (readonly [question: string, answer: string])[] }
+  | { readonly figure: ArticleFigure };
 
-export type ArticleBlock = ArticleBlockNations &
-  (
-    | { readonly h: string }
-    | { readonly p: string }
-    | { readonly table: ArticleTable }
-    | { readonly list: readonly string[] }
-    | { readonly steps: readonly string[] }
-    | { readonly data: ArticleDataBlock }
-    | { readonly faq: readonly (readonly [question: string, answer: string])[] }
-    | { readonly figure: ArticleFigure }
-  );
+/** `tribes` keeps a block to a reader who picked one of these nations, by tribe id (`byzantine`); `when`
+ *  names a fact: the block shows only where the game can read it, as a nation's bonus. */
+export type ArticleBlock = ArticleBlockBody & {
+  readonly tribes?: readonly string[];
+  readonly when?: string;
+};
 
 export interface Article {
   readonly id: string;
