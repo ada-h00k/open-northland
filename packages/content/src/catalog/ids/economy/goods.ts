@@ -96,8 +96,8 @@ const TOOL_USES = 100;
  *  times". */
 const SMALL_BOTTLE_USES = 2;
 const BIG_BOTTLE_USES = 5;
-/** The healing potion, the one potion still brewed: three sips. Our balance. */
-const HEALING_POTION_USES = 3;
+/** The healing potion, the one potion still brewed: four sips. Our balance. */
+const HEALING_POTION_USES = 4;
 /** The sim's tick rate, in ticks per minute of game time. */
 const TICKS_PER_MINUTE = 60 * 12;
 /** Mead's sips. Our balance, departing from the original's two of a small bottle. */

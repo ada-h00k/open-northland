@@ -1860,7 +1860,7 @@
     "table": "goodsHelp",
     "id": 49,
     "from": "pięciokrotnie",
-    "to": "trzykrotnie",
+    "to": "czterokrotnie",
     "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
   },
   {
@@ -1892,7 +1892,7 @@
     "table": "goodsHelp",
     "id": 49,
     "from": "five times",
-    "to": "three times",
+    "to": "four times",
     "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
   },
   {
@@ -1924,7 +1924,7 @@
     "table": "goodsHelp",
     "id": 49,
     "from": "fünfmal",
-    "to": "dreimal",
+    "to": "viermal",
     "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
   },
   {
@@ -1948,7 +1948,7 @@
     "table": "goodsHelp",
     "id": 49,
     "from": "дважды",
-    "to": "трижды",
+    "to": "четырежды",
     "reason": "Lecznicza Mikstura (dawniej Duża) to jedyna mikstura lecznicza, którą wytwarza druid, i ma trzy łyki."
   },
   {
