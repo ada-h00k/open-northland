@@ -5,6 +5,7 @@ import {
   type ProductionCycle,
   recordBuildingOutput,
   recordGoods,
+  Settler,
   Stockpile,
   setStockAmount,
 } from '../../../components/index.js';
@@ -12,7 +13,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isCraftingOperator, toolProductionBonusPct, wearWornTool } from '../../equipment/index.js';
 import { jobExperiencePercent } from '../../progression/index.js';
-import { livestockTribeOfGood } from '../../readviews/index.js';
+import { livestockTribeOfGood, productionBonusTenthsOf } from '../../readviews/index.js';
 import type { WorkplaceOperators } from '../../stores/index.js';
 
 /**
@@ -20,6 +21,7 @@ import type { WorkplaceOperators } from '../../stores/index.js';
  * experience percent buys up to {@link MASTERY_BONUS_TENTHS}, its worn tool adds its own tenths, and the
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
+ * Our rule: the operator's nation adds its `productionBonusTenths` for the good on top, unscaled.
  */
 
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
@@ -40,11 +42,12 @@ export function toolBonusTenths(toolPct: number): number {
   return Math.trunc((toolPct * OUTPUT_TENTHS_PER_UNIT) / PERCENT);
 }
 
-/** One operator's bonus tenths per cycle of `goodType`: experience plus tool. */
+/** One operator's bonus tenths per cycle of `goodType`: experience plus tool plus nation. */
 function operatorBonusTenths(world: World, ctx: SystemContext, operator: Entity, goodType: number): number {
   return (
     experienceBonusTenths(jobExperiencePercent(world, ctx, operator, goodType)) +
-    toolBonusTenths(toolProductionBonusPct(world, ctx, operator))
+    toolBonusTenths(toolProductionBonusPct(world, ctx, operator)) +
+    productionBonusTenthsOf(ctx.content, world.get(operator, Settler).tribe, goodType)
   );
 }
 
