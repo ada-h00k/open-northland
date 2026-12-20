@@ -1,4 +1,5 @@
 import type { EquipClass } from '@open-northland/data';
+import { MUNITION_JAVELIN } from '../weapons.js';
 
 /** The gathered goods and coin carry their real `goodtypes.ini` typeIds, so a placed wood or stone
  *  resolves against either content base. The rest ride 100 above theirs, with synthetic
@@ -71,6 +72,7 @@ export const GOOD_PROVISIONS = 167;
 export const GOOD_AMULET_WANDERER = 168;
 export const GOOD_POTION_BERSERKER = 169;
 export const GOOD_POTION_BARK_SKIN = 170;
+export const GOOD_JAVELIN = 171;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
@@ -166,6 +168,24 @@ const ARROW_IN_WOOD_SOUND = 80;
 /** The bark skin potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
 const BARK_SKIN_SIPS = HEALING_POTION_USES;
 const BARK_SKIN_WARD = { seconds: 30, chancePct: 70, soundType: ARROW_IN_WOOD_SOUND } as const;
+
+/**
+ * The throwing javelin, our item and our balance. A soldier who carries it throws at an enemy 3 to 7 map
+ * points off, outside his own weapon's reach, then waits before the next throw. One javelin in a slot is
+ * three throws. Its blow sits between the wooden and the iron spear on cloth and leather and at the
+ * wooden spear's on metal; the sounds are the spear's on a body and an arrow's on the ground.
+ */
+const JAVELIN_THROWS = 3;
+const JAVELIN_THROWN = {
+  minRange: 3,
+  maxRange: 7,
+  speed: 6,
+  munitionType: MUNITION_JAVELIN,
+  cooldownSeconds: 10,
+  damage: { 0: 3000, 1: 1500, 2: 1900, 3: 750, 4: 750, 6: 125, 7: 400, 8: 2250, 9: 3000 },
+  hitSounds: { 0: 68, 1: 68, 2: 68, 3: 68, 4: 68, 6: 70, 7: 72 },
+  missSounds: { 1: 78, 2: 79, 3: 77, 4: 79, 5: 77, 6: 79, 7: 79, 8: 79, 9: 77, 10: 77 },
+} as const;
 
 /**
  * Set membership is pinned to `tribetypes.ini` `allowequip`, plain food added as our rule. The slot category
@@ -402,6 +422,14 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     uses: BARK_SKIN_SIPS,
     soldierOnly: true,
     arrowWard: BARK_SKIN_WARD,
+  },
+  {
+    typeId: GOOD_JAVELIN,
+    id: 'javelin',
+    category: 'misc',
+    wears: true,
+    uses: JAVELIN_THROWS,
+    thrown: JAVELIN_THROWN,
   },
 ];
 

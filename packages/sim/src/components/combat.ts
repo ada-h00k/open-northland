@@ -23,6 +23,11 @@ export const Armor = defineComponent<{ armorClass: number }>('Armor', 'combat');
  */
 export const Anger = defineComponent<{ until: number }>('Anger', 'combat', { simOnly: true });
 
+/** The tick from which a thrower may throw a carried good again. The stamp expires in place. */
+export const ThrowCooldown = defineComponent<{ readyAt: number }>('ThrowCooldown', 'combat', {
+  simOnly: true,
+});
+
 /**
  * An animal's flight from a blow. A herd leader runs from `from`, the node its attacker struck from, to
  * `dest`, null until the flight is aimed; a follower runs after its fleeing leader, `dest` naming the leader's

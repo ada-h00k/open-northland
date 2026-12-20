@@ -167,6 +167,7 @@ export const chsContent = {
     provisions: '干粮',
     potion_berserker: '狂战士药剂',
     potion_bark_skin: '树皮药水',
+    javelin: '标枪',
     prey: '战利品',
     sheep: '绵羊',
     cattle: '牛',
@@ -256,6 +257,11 @@ export const chsContent = {
       stages: {
         duels: '药剂对决',
       },
+    },
+    javelin: {
+      title: '标枪',
+      summary:
+        '每个民族的一名士兵背包里带着标枪走向敌人，在几步之外停下投出，然后上前近战；下方摆着一到五支的堆。',
     },
     frost: {
       title: '霜冻',

@@ -10,5 +10,9 @@ export const WEAPON_HUNTER_BOW = 19;
 export const WEAPON_HOUSE_BOW = 20;
 export const WEAPON_CATAPULT = 21;
 
+/** The ammunition classes of `weapons.ini` `munitiontype`, and our own for the thrown javelin. */
+export const MUNITION_ARROW = 1;
+export const MUNITION_JAVELIN = 4;
+
 /** The running content's goods rows a weapon-good slug resolves against. */
 export type WeaponGoodLookup = readonly { readonly typeId: number; readonly id: string }[];

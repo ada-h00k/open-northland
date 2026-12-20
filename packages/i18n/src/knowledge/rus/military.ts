@@ -237,6 +237,17 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: 'Дротик',
+        },
+        {
+          list: [
+            '[[good:javelin|Дротик]] кладут в ячейку сумки. Солдат или герой, подходя к врагу, останавливается в {{javelin.min}}-{{javelin.max}} клетках от него и бросает дротик перед рукопашной.',
+            'Бросок отнимает {{javelin.damage}} здоровья у врага без доспеха, через доспех меньше. Одного Дротика хватает на {{javelin.throws}} броска с перерывом {{javelin.cooldown}} с между ними.',
+            'Его бросают в людей и животных, но не в здания, частоколы и повозки. Лучник, чей лук достаёт до врага, стреляет из лука, а солдат на башне не бросает.',
+            'Бросок солдата может уйти мимо, как стрела, бросок героя никогда. Бросок не даёт боевого опыта.',
+          ],
+        },
+        {
           h: 'Пост на башне',
         },
         {
@@ -411,7 +422,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'В сумку герой берёт только: [[good:amulet_strength|Амулет Силы]], [[good:amulet_defense|Амулет Защиты]], [[good:amulet_crithit|Амулет Точности]], [[good:amulet_speed|Амулет Ветра]], [[good:amulet_frost|Амулет мороза]], [[good:potion_heal_small|Малое Целебное Зелье]], [[good:potion_heal_big|Целебное Зелье]], [[good:potion_berserker|Отвар Берсерка]], [[good:potion_bark_skin|Зелье Древесной Кожи]].',
+            'В сумку герой берёт только: [[good:amulet_strength|Амулет Силы]], [[good:amulet_defense|Амулет Защиты]], [[good:amulet_crithit|Амулет Точности]], [[good:amulet_speed|Амулет Ветра]], [[good:amulet_frost|Амулет мороза]], [[good:potion_heal_small|Малое Целебное Зелье]], [[good:potion_heal_big|Целебное Зелье]], [[good:potion_berserker|Отвар Берсерка]], [[good:potion_bark_skin|Зелье Древесной Кожи]], [[good:javelin|Дротик]].',
           ],
         },
       ],

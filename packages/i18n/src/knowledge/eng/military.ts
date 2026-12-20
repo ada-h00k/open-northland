@@ -237,6 +237,17 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: 'Javelin',
+        },
+        {
+          list: [
+            'A [[good:javelin|Javelin]] goes in a bag slot. A soldier or hero walking up to an enemy stops {{javelin.min}}-{{javelin.max}} hexes away and throws it before closing in.',
+            'A throw takes {{javelin.damage}} health off an unarmoured enemy, less through armour. One Javelin lasts {{javelin.throws}} throws, with {{javelin.cooldown}} s between them.',
+            'It is thrown at people and animals, never at buildings, stockades or vehicles. An archer whose bow reaches the enemy shoots instead, and a soldier on a tower does not throw.',
+            "A soldier's throw can stray like an arrow, a hero's never does. A throw earns no combat experience.",
+          ],
+        },
+        {
           h: 'Tower post',
         },
         {
@@ -407,7 +418,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]], [[good:potion_bark_skin|Bark Skin Potion]].",
+            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]], [[good:potion_bark_skin|Bark Skin Potion]], [[good:javelin|Javelin]].",
           ],
         },
       ],

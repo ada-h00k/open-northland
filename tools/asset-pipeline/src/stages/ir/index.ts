@@ -44,6 +44,7 @@ import { withoutUnpermittedJobs } from './permitted-jobs.js';
 import { resolveIniSources } from './sources.js';
 import { extractIniTables } from './tables.js';
 import { buildTerrainPatterns } from './terrain-patterns.js';
+import { withEngineThrowClips } from './throw-clips.js';
 import { buildVehicleGraphics, loadVehicleGraphicsBindings } from './vehicle-graphics.js';
 import { loadVertexPalette } from './vertex-palette.js';
 
@@ -181,6 +182,14 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     vehicles: frost.vehicles,
     buildings: buildingsWithRecipes,
   });
+  const throwClips = withEngineThrowClips({
+    tribes: people.tribes,
+    jobs: people.jobs,
+    jobGraphics,
+    bobSequences,
+    gfxAtomics,
+    atomicAnimations,
+  });
   return parseContentSet({
     manifest: { version: IR_VERSION, generatedFrom: { data: basename(roots.data) } },
     goods: frost.goods,
@@ -204,7 +213,7 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     jobGraphics,
     humanPalettes,
     vertexPalette,
-    gfxAtomics,
+    gfxAtomics: throwClips.gfxAtomics,
     gfxWalkAtomics,
     gfxInHousePrograms,
     particles,
@@ -221,11 +230,11 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     ...(await loadNightLights(roots)),
     buildingSets,
     buildingLooks,
-    tribes: people.tribes,
+    tribes: throwClips.tribes,
     heroes: people.heroes,
     species: people.species,
     personalNames: PERSONAL_NAMES.filter((pool) => tribes.some((tribe) => tribe.typeId === pool.tribe)),
-    atomicAnimations,
+    atomicAnimations: throwClips.atomicAnimations,
     maps,
     sounds,
   });

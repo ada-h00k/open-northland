@@ -237,6 +237,17 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: 'Wurfspeer',
+        },
+        {
+          list: [
+            'Ein [[good:javelin|Wurfspeer]] kommt in einen Taschenplatz. Ein Soldat oder Held, der auf einen Feind zugeht, bleibt {{javelin.min}}-{{javelin.max}} Felder vor ihm stehen und wirft, bevor er in den Nahkampf geht.',
+            'Ein Wurf nimmt einem Feind ohne Rüstung {{javelin.damage}} Gesundheit, durch Rüstung weniger. Ein Wurfspeer reicht für {{javelin.throws}} Würfe mit {{javelin.cooldown}} s Pause dazwischen.',
+            'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Bogenschütze, dessen Bogen den Feind erreicht, schießt stattdessen, und ein Soldat auf einem Turm wirft nicht.',
+            'Der Wurf eines Soldaten kann wie ein Pfeil danebengehen, der eines Helden nie. Ein Wurf bringt keine Kampferfahrung.',
+          ],
+        },
+        {
           h: 'Turmposten',
         },
         {
@@ -415,7 +426,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_bark_skin|Rindenhauttrank]].',
+            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_bark_skin|Rindenhauttrank]], [[good:javelin|Wurfspeer]].',
           ],
         },
       ],

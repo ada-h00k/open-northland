@@ -57,13 +57,15 @@ import { noteDrivenOff } from './offenders.js';
 import type { CombatPass } from './pass.js';
 import { combatTargetNode } from './target-node.js';
 import { hostileAnimalNow, isValidOrderedTarget, isValidTarget, wildPursuit } from './targeting.js';
+import { pullsUpToThrow, readyThrow } from './thrown.js';
 import { garrisonReach, postReachDistance, standsAtPost, towerPostFor } from './tower-post.js';
-import { withinBand } from './weapon-band.js';
+import { type WeaponBand, withinBand } from './weapon-band.js';
 import {
   type ArmedWith,
   armedWith,
   hitSoundVsMaterial,
   startAttack,
+  startThrow,
   targetMaterial,
   weaponDamageVsTarget,
 } from './weapons.js';
@@ -228,6 +230,22 @@ function fight(
   // Woken: the rest already slept keeps, the clip is cut where it stands.
   if (dozing) removeCurrentAtomic(world, e);
   holdPrey(world, e, spec, target);
+  // A garrison shoots from its post and throws nothing.
+  const carried = stance.post === null ? readyThrow(world, ctx, e, target, dist, weapon) : null;
+  if (carried !== null) {
+    if (!moving) {
+      turnToStrike(world, terrain, e, combatTargetNode(world, ctx, terrain, here, target));
+      standInFight(world, ctx, e, owned);
+      startThrow(world, ctx, attacker, e, target, carried.goodType, carried.thrown);
+      return;
+    }
+    if (
+      pullsUpToThrow(carried.thrown, dist) &&
+      pullUpInReach(world, ctx, terrain, slots, e, here, target, carried.thrown)
+    ) {
+      return;
+    }
+  }
   if (inReachAndStanding(dist, weapon, moving)) {
     turnToStrike(world, terrain, e, combatTargetNode(world, ctx, terrain, here, target));
     swingAt(world, ctx, e, attacker, owned, target, weapon);
@@ -452,7 +470,7 @@ function pullUpInReach(
   e: Entity,
   here: NodeId,
   target: Entity,
-  weapon: ArmedWith,
+  weapon: WeaponBand,
 ): boolean {
   const follow = world.tryGet(e, PathFollow);
   const stop = follow === undefined ? undefined : world.tryGet(e, PathRoute)?.nodes[follow.index];
@@ -513,20 +531,7 @@ function swingAt(
   target: Entity,
   weapon: ArmedWith,
 ): void {
-  clearNavState(world, e); // stale-goal hygiene: the unit already stands on its slot's centre
-  // The in-band Engagement refresh is owned-only: it matters in the idle tick between swings, where it
-  // keeps an owned unit engaged instead of re-tasked. Stamping a swinging unowned civ would only perturb
-  // its hash.
-  if (owned) {
-    const prior = world.tryGet(e, Engagement);
-    if (prior === undefined) world.add(e, Engagement, engagementRecord(ctx.tick));
-    else if (prior.stall !== undefined || prior.waiting !== undefined) {
-      // It reached its target, and a waiting man that strikes stands in the front now.
-      const held = world.mut(e, Engagement);
-      held.stall = undefined;
-      held.waiting = undefined;
-    }
-  }
+  standInFight(world, ctx, e, owned);
   // The victim's armor material selects both the damage column and the impact sound. The striker's fight
   // experience raises the blow as it lands, with his amulets (`landedDamage`). A ranged swing's shot
   // resolves the column again against whatever it strikes.
@@ -534,6 +539,23 @@ function swingAt(
   const base = weaponDamageVsTarget(world, ctx.content, weapon.weapon, target, material);
   const blow = { damage: base, hitSoundType: hitSoundVsMaterial(weapon.weapon, material) };
   startAttack(world, ctx, attacker, e, target, blow, weapon.weapon);
+}
+
+/** Settle `e` on the node it strikes or throws from. */
+function standInFight(world: World, ctx: SystemContext, e: Entity, owned: boolean): void {
+  clearNavState(world, e); // stale-goal hygiene: the unit already stands on its slot's centre
+  // The in-band Engagement refresh is owned-only: it matters in the idle tick between swings, where it
+  // keeps an owned unit engaged instead of re-tasked. Stamping a swinging unowned civ would only perturb
+  // its hash.
+  if (!owned) return;
+  const prior = world.tryGet(e, Engagement);
+  if (prior === undefined) world.add(e, Engagement, engagementRecord(ctx.tick));
+  else if (prior.stall !== undefined || prior.waiting !== undefined) {
+    // It reached its target, and a waiting man that strikes stands in the front now.
+    const held = world.mut(e, Engagement);
+    held.stall = undefined;
+    held.waiting = undefined;
+  }
 }
 
 /** Who never walks toward a target out of reach: a garrison shooting from its tower, and an unowned

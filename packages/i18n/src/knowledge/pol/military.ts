@@ -237,6 +237,17 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: 'Oszczep',
+        },
+        {
+          list: [
+            '[[good:javelin|Oszczep]] wkłada się do torby. Żołnierz albo bohater, podchodząc do wroga, zatrzymuje się {{javelin.min}}-{{javelin.max}} pól od niego i rzuca, zanim ruszy do walki wręcz.',
+            'Rzut zabiera {{javelin.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Jeden Oszczep starcza na {{javelin.throws}} rzuty, z przerwą {{javelin.cooldown}} s między nimi.',
+            'Rzuca się nim w ludzi i zwierzęta, nigdy w budynki, palisady ani pojazdy. Łucznik, którego łuk sięga wroga, strzela zamiast rzucać, a żołnierz na wieży nie rzuca.',
+            'Rzut żołnierza może chybić tak jak strzała, rzut bohatera nigdy. Rzut nie daje doświadczenia bojowego.',
+          ],
+        },
+        {
           h: 'Posterunek na wieży',
         },
         {
@@ -403,7 +414,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Do torby bohater bierze tylko [[good:amulet_strength|Amulet Siły]], [[good:amulet_defense|Amulet Obrony]], [[good:amulet_crithit|Amulet Precyzji]], [[good:amulet_speed|Amulet Wiatru]], [[good:amulet_frost|Amulet Mrozu]], [[good:potion_heal_small|Mała Mikstura Lecznicza]], [[good:potion_heal_big|Mikstura Lecznicza]], [[good:potion_berserker|Wywar Berserkera]], [[good:potion_bark_skin|Mikstura Korowej Skóry]].',
+            'Do torby bohater bierze tylko [[good:amulet_strength|Amulet Siły]], [[good:amulet_defense|Amulet Obrony]], [[good:amulet_crithit|Amulet Precyzji]], [[good:amulet_speed|Amulet Wiatru]], [[good:amulet_frost|Amulet Mrozu]], [[good:potion_heal_small|Mała Mikstura Lecznicza]], [[good:potion_heal_big|Mikstura Lecznicza]], [[good:potion_berserker|Wywar Berserkera]], [[good:potion_bark_skin|Mikstura Korowej Skóry]], [[good:javelin|Oszczep]].',
           ],
         },
       ],

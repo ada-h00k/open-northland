@@ -24,6 +24,7 @@ import {
   tiredAimMalus,
 } from '../../../../../conflict/shot-aim.js';
 import { buildingBodyNodes } from '../../../../../conflict/target-node.js';
+import { spendThrow } from '../../../../../conflict/thrown.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import { frostOnHitPctOf } from '../../../../../equipment/index.js';
@@ -69,6 +70,10 @@ export function launchProjectile(
   // A target drained to 0 earlier this tick is dead but not yet reaped: no shot, and no launch cue, at a
   // corpse. Checked before the aim draws, so a withheld shot takes nothing from the stream.
   if ((world.tryGet(effect.target, Health)?.hitpoints ?? 0) <= 0) return;
+  // One missile a throw, whatever the number of blows the clip it borrows lands.
+  if (effect.thrown !== undefined) {
+    if (share.event > 0 || !spendThrow(world, ctx, attacker, effect.thrown.goodType)) return;
+  }
   const mainType = effect.weaponMainType ?? null;
   looseSettlerShot(world, ctx, attacker, attacker, effect.target, weapon, mainType, 0, share);
 }

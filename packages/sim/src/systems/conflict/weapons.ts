@@ -1,4 +1,4 @@
-import type { ContentSet, WeaponType } from '@open-northland/data';
+import type { ContentSet, EquipThrown, WeaponType } from '@open-northland/data';
 import {
   Armor,
   addCurrentAtomic,
@@ -321,6 +321,48 @@ export function startAttack(
   // sync with the visible strike.
 }
 
+/**
+ * Start `thrower`'s throw of carried good `goodType` at `target`: an `attack` atomic whose release frame
+ * looses the good's missile. It plays the clip his trade binds for {@link THROW_ATOMIC_ID}, and his attack
+ * clip when it binds none. Our rule: a throw earns no fight experience.
+ */
+export function startThrow(
+  world: World,
+  ctx: SystemContext,
+  thrower: SettlerIdentity,
+  e: Entity,
+  target: Entity,
+  goodType: number,
+  thrown: EquipThrown,
+): void {
+  const own = boundAtomicAnimation(ctx.content, thrower, THROW_ATOMIC_ID);
+  const animation = own ?? attackAnimationName(ctx.content, thrower);
+  addCurrentAtomic(world, e, {
+    atomicId: own === undefined ? ATTACK_ATOMIC_ID : THROW_ATOMIC_ID,
+    duration: atomicDurationForName(ctx.content, animation),
+    effect: {
+      kind: 'attack',
+      target,
+      damage: 0,
+      ...(animation !== undefined
+        ? { hitFrames: atomicEventFrames(ctx.content, animation, ATOMIC_EVENT_TYPE_ATTACK) }
+        : {}),
+      projectile: {
+        munitionType: thrown.munitionType,
+        speed: thrown.speed,
+        hitSelf: false,
+        area: false,
+        damage: { ...thrown.damage },
+        hitSounds: { ...thrown.hitSounds },
+        missSounds: { ...thrown.missSounds },
+      },
+      thrown: { goodType },
+    },
+    targetEntity: target,
+    targetTile: null,
+  });
+}
+
 /** A weapon that looses a missile: a declared munition flying at a positive speed. */
 export type MissileWeapon = WeaponType & { munitionType: number; speed: number };
 
@@ -415,3 +457,9 @@ const NO_SOUND_CUES: readonly ClipSoundCue[] = [];
  * the behavior.
  */
 const ATTACK_ATOMIC_ID = 81;
+
+/**
+ * The atomic id a thrown good's clip binds to. The original defines the slot as its shoot action and
+ * binds no clip to it; using it for our throw is our choice.
+ */
+const THROW_ATOMIC_ID = 83;

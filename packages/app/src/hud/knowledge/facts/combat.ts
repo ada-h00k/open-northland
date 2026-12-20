@@ -35,6 +35,7 @@ import {
   DIAGONAL_STEP_COST,
   diagonal,
   duration,
+  equipOf,
   type Fact,
   type FactReader,
   type FactValue,
@@ -208,7 +209,14 @@ const steadyPoints: FactReader = (base) => {
   return points;
 };
 
+const javelin = (base: KnowledgeBase) => equipOf(base, 'javelin')?.thrown;
+
 export const AIM_FACTS: Readonly<Record<string, Fact>> = {
+  'javelin.min': whole((base) => javelin(base)?.minRange),
+  'javelin.max': whole((base) => javelin(base)?.maxRange),
+  'javelin.damage': whole((base) => javelin(base)?.damage[systems.ARMOR_MATERIAL.NONE]),
+  'javelin.cooldown': whole((base) => javelin(base)?.cooldownSeconds),
+  'javelin.throws': whole((base) => equipOf(base, 'javelin')?.uses),
   'aim.spreadShort': strayFact(weaponMax('short_bow'), 0),
   'aim.spreadLong': strayFact(weaponMax('long_bow'), 0),
   'aim.spreadTower': strayFact(longestBowShot, 0),

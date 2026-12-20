@@ -168,6 +168,7 @@ export const enContent = {
     provisions: 'Provisions',
     potion_berserker: "Berserker's Brew",
     potion_bark_skin: 'Bark Skin Potion',
+    javelin: 'Javelin',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -261,6 +262,11 @@ export const enContent = {
       stages: {
         duels: 'Brew duels',
       },
+    },
+    javelin: {
+      title: 'Javelin',
+      summary:
+        'A soldier of each nation walks up to an enemy with a Javelin in his bag, stops a few steps away and throws it before closing in; the piles of one to five lie below.',
     },
     frost: {
       title: 'Frost',

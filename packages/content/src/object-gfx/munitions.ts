@@ -1,5 +1,6 @@
 import type { MunitionBinding, ParticleRef, ShotShape, ShotShapeLookup } from '@open-northland/render';
-import { arrowShapeById, DEFAULT_ARROW_SHAPE } from '../catalog/arrow-shapes.js';
+import { arrowShapeById, DEFAULT_ARROW_SHAPE, JAVELIN_SHAPE } from '../catalog/arrow-shapes.js';
+import { MUNITION_ARROW, MUNITION_JAVELIN } from '../catalog/ids/weapons.js';
 import type { ContentIr } from '../ir/rows.js';
 import { particleRef } from './particles.js';
 
@@ -23,6 +24,9 @@ export function resolveMunitionRefs(ir: ContentIr | null): MunitionBinding {
     const trail = spawned === undefined || spawned === record ? undefined : particleRef(spawned);
     if (trail !== undefined) trailByMunition[record.munitionType] ??= trail;
   }
+  // A pack without a javelin particle draws the throw with its arrow.
+  const arrow = byMunition[MUNITION_ARROW];
+  if (arrow !== undefined) byMunition[MUNITION_JAVELIN] ??= arrow;
   const smokeRecord = particles.find((p) => p.name === IMPACT_SMOKE_PARTICLE);
   const impactSmoke = smokeRecord === undefined ? undefined : particleRef(smokeRecord);
   return { byMunition, trailByMunition, ...(impactSmoke !== undefined ? { impactSmoke } : {}) };
@@ -62,5 +66,9 @@ export function shotShapeLookup(ir: ContentIr | null): ShotShapeLookup {
     const shape = id === undefined ? undefined : arrowShapeById(id);
     if (shape !== undefined) shapes.set(`${tribeType}:${jobType}`, shape);
   }
-  return (tribe, job) => shapes.get(`${tribe}:${job}`) ?? DEFAULT_ARROW_SHAPE;
+  const ownJavelin = (ir?.particles ?? []).some((p) => p.munitionType === MUNITION_JAVELIN);
+  return (tribe, job, munition) => {
+    if (munition === MUNITION_JAVELIN && !ownJavelin) return JAVELIN_SHAPE;
+    return shapes.get(`${tribe}:${job}`) ?? DEFAULT_ARROW_SHAPE;
+  };
 }

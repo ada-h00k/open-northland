@@ -166,6 +166,7 @@ export const ruContent = {
     provisions: 'Провиант',
     potion_berserker: 'Отвар берсерка',
     potion_bark_skin: 'Зелье древесной кожи',
+    javelin: 'Дротик',
     prey: 'Дичь',
     sheep: 'Овца',
     cattle: 'Бык',
@@ -258,6 +259,11 @@ export const ruContent = {
       stages: {
         duels: 'Поединки с отваром',
       },
+    },
+    javelin: {
+      title: 'Дротик',
+      summary:
+        'Солдат каждой нации подходит к врагу с Дротиком в сумке, останавливается в нескольких шагах и бросает его перед рукопашной; ниже лежат кучки от одного до пяти.',
     },
     frost: {
       title: 'Иней',

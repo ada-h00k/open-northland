@@ -166,6 +166,7 @@ export const plContent = {
     provisions: 'Prowiant',
     potion_berserker: 'Wywar Berserkera',
     potion_bark_skin: 'Mikstura korowej skóry',
+    javelin: 'Oszczep',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -258,6 +259,11 @@ export const plContent = {
       stages: {
         duels: 'Pojedynki z wywarem',
       },
+    },
+    javelin: {
+      title: 'Oszczep',
+      summary:
+        'Żołnierz każdej nacji podchodzi do wroga z Oszczepem w torbie, zatrzymuje się kilka kroków przed nim i rzuca, zanim ruszy do walki wręcz; niżej leżą stosy od jednego do pięciu.',
     },
     frost: {
       title: 'Szron',

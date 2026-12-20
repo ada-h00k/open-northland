@@ -89,11 +89,13 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   if (equip.frostOnHitPct !== undefined) parts.push(copy.frost);
   if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));
   if (equip.arrowWard !== undefined) parts.push(arrowWardEffectClause(equip.arrowWard));
+  if (equip.thrown !== undefined) parts.push(copy.thrown);
   if (parts.length === 0) return '';
   if (!equip.wears) parts.push(copy.lasting);
   else if (counted && equip.uses !== undefined) {
     // A good eaten on a stop comes in portions, and a single one needs no count.
-    if (!eatenInPortions(equip)) parts.push(formatMessage(copy.uses, { count: equip.uses }));
+    if (equip.thrown !== undefined) parts.push(formatMessage(copy.throws, { count: equip.uses }));
+    else if (!eatenInPortions(equip)) parts.push(formatMessage(copy.uses, { count: equip.uses }));
     else if (equip.uses > SINGLE_USE) parts.push(formatMessage(copy.portions, { count: equip.uses }));
   }
   const effect = parts.join(' · ');

@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import { withEngineThrowClips } from '../../../src/stages/ir/throw-clips.js';
+
+const VIKING = 1;
+const SOLDIER = 31;
+const SPEARMAN = 33;
+const SWORDSMAN = 34;
+const ATTACK = 81;
+const THROW = 83;
+const ATTACK_FRAMES = 18;
+const THROW_FRAMES = 27;
+const FACINGS = 6;
+const RELEASE_FRAME = 14;
+/** The stored facing block each of the eight facings draws, as the spear attack lays them out. */
+const FACING_BLOCKS = [4, 5, 0, 1, 2, 3, 3, 5];
+
+const body = (lib: string, withThrow: boolean) => ({
+  bobsFile: `${lib}.bobs`,
+  imagelib: `data\\engine2d\\bin\\bobs\\${lib}.bmd`,
+  sequences: [
+    { name: 'human_man_Warrior_spear_attack', start: 0, length: ATTACK_FRAMES * FACINGS },
+    ...(withThrow
+      ? [{ name: 'human_man_Warrior_spear_throw', start: 500, length: THROW_FRAMES * FACINGS }]
+      : []),
+  ],
+});
+
+function tables() {
+  return {
+    tribes: [
+      {
+        typeId: VIKING,
+        id: 'viking',
+        atomicBindings: [
+          { jobType: SPEARMAN, atomicId: ATTACK, animation: 'spear_attack' },
+          { jobType: SWORDSMAN, atomicId: ATTACK, animation: 'sword_attack' },
+        ],
+      },
+    ],
+    jobs: [
+      { typeId: SOLDIER },
+      { typeId: SPEARMAN, baseJob: SOLDIER },
+      { typeId: SWORDSMAN, baseJob: SOLDIER },
+    ],
+    jobGraphics: [
+      { tribe: VIKING, job: SOLDIER, body: 'data/engine2d/bin/bobs/soldier.bmd' },
+      { tribe: VIKING, job: SWORDSMAN, body: 'data/engine2d/bin/bobs/swordsman.bmd' },
+    ],
+    bobSequences: [body('soldier', true), body('swordsman', false)],
+    gfxAtomics: [
+      {
+        tribe: VIKING,
+        job: SPEARMAN,
+        action: ATTACK,
+        bodySeq: 'human_man_Warrior_spear_attack',
+        dirFrames: FACING_BLOCKS.map((block) =>
+          Array.from({ length: ATTACK_FRAMES }, (_, frame) => block * ATTACK_FRAMES + frame),
+        ),
+        mode: 0,
+      },
+    ],
+    atomicAnimations: [
+      {
+        id: 'spear_attack',
+        name: 'spear_attack',
+        length: ATTACK_FRAMES,
+        interruptible: false,
+        events: [
+          { at: 2, type: 1, value: -20, extended: false },
+          { at: 16, type: 34, value: 67, extended: false },
+          { at: 17, type: 25, extended: false },
+        ],
+      },
+    ],
+  };
+}
+
+describe('withEngineThrowClips', () => {
+  it('binds the throw for a job whose body draws it, in the spear attack facing order', () => {
+    const out = withEngineThrowClips(tables());
+    expect(out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === THROW)).toEqual([
+      { jobType: SPEARMAN, atomicId: THROW, animation: 'viking_soldier_throw' },
+    ]);
+    const record = out.gfxAtomics.find((g) => g.action === THROW);
+    expect(record).toMatchObject({ tribe: VIKING, job: SPEARMAN, bodySeq: 'human_man_Warrior_spear_throw' });
+    expect(record?.dirFrames.map((frames) => [frames[0], frames.length])).toEqual(
+      FACING_BLOCKS.map((block) => [block * THROW_FRAMES, THROW_FRAMES]),
+    );
+  });
+
+  it('times the throw off the spear attack, releasing as the spear leaves the hand', () => {
+    const clip = withEngineThrowClips(tables()).atomicAnimations.find(
+      (a) => a.name === 'viking_soldier_throw',
+    );
+    expect(clip).toMatchObject({ length: THROW_FRAMES, interruptible: false });
+    expect(clip?.events).toEqual([
+      { at: 2, type: 1, value: -20, extended: false },
+      { at: RELEASE_FRAME - 1, type: 34, value: 67, extended: false },
+      { at: RELEASE_FRAME, type: 25, extended: false },
+    ]);
+  });
+
+  it('leaves a pack that binds its own throw alone', () => {
+    const source = tables();
+    const own = { jobType: SPEARMAN, atomicId: THROW, animation: 'pack_throw' };
+    source.tribes[0]?.atomicBindings.push(own);
+    const out = withEngineThrowClips(source);
+    expect(out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === THROW)).toEqual([own]);
+    expect(out.atomicAnimations).toHaveLength(1);
+  });
+});

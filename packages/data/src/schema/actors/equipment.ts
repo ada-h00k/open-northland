@@ -90,6 +90,29 @@ export const EquipArrowWard = z.strictObject({
 export type EquipArrowWard = z.infer<typeof EquipArrowWard>;
 
 /**
+ * A carried good its bearer throws at an enemy that comes inside its band before the two meet. Each throw
+ * spends one of the good's rated `uses`. Our item and our balance.
+ */
+export const EquipThrown = z
+  .strictObject({
+    /** The reach band in map points, read like a weapon's. */
+    minRange: z.number().int().positive(),
+    maxRange: z.number().int().positive(),
+    /** The missile's travel speed, in a ranged weapon's `speed` unit. */
+    speed: z.number().int().positive(),
+    /** The ammunition class the missile is drawn as. */
+    munitionType: ClassId,
+    /** Seconds a bearer waits after one throw before the next, whichever of his copies it comes from. */
+    cooldownSeconds: z.number().int().nonnegative(),
+    /** Keyed like `WeaponType.damage`, `hitSounds` and `missSounds`. */
+    damage: z.record(z.string(), z.number().int()),
+    hitSounds: z.record(z.string(), z.number().int()).default({}),
+    missSounds: z.record(z.string(), z.number().int()).default({}),
+  })
+  .refine((t) => t.minRange <= t.maxRange, { message: 'a thrown band runs from near to far' });
+export type EquipThrown = z.infer<typeof EquipThrown>;
+
+/**
  * A good's equipment classification. The manual pins the wear split ("Partly used items (potions,
  * shoes, ...) you drop are lost", while weapons, armour and amulets "can be used again") and potion
  * `uses` ("Small potions can be used twice, large ones can be used five times"); the boots' rating is
@@ -160,6 +183,8 @@ export const EquipClass = z
     rage: EquipRage.optional(),
     /** The ward against arrows one sip lays on its bearer (the bark skin potion). */
     arrowWard: EquipArrowWard.optional(),
+    /** The bearer throws it at an enemy closing in (the javelin). */
+    thrown: EquipThrown.optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -179,12 +204,15 @@ export const EquipClass = z
         e.needDrainRelief === undefined &&
         e.stopsToDrink === undefined &&
         e.rage === undefined &&
-        e.arrowWard === undefined),
+        e.arrowWard === undefined &&
+        e.thrown === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
   .refine((e) => (e.rage === undefined && e.arrowWard === undefined) || e.wears, {
     message: 'a rage or ward draught must wear down',
   })
+  // A throw spends a use, so a thrown good without rated uses would never run out.
+  .refine((e) => e.thrown === undefined || e.wears, { message: 'a thrown equip good must wear down' })
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a
   // healing one forever.
   .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {

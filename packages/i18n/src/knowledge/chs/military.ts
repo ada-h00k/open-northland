@@ -234,6 +234,17 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: '标枪',
+        },
+        {
+          list: [
+            '[[good:javelin|标枪]]放在背包格里。士兵或英雄走向敌人时，会在相距{{javelin.min}}-{{javelin.max}}格处停下投出，然后再上前近战。',
+            '一次投掷让无甲敌人失去{{javelin.damage}}点生命，有护甲时更少。一支标枪可投{{javelin.throws}}次，两次之间间隔{{javelin.cooldown}}秒。',
+            '标枪只投向人和动物，不投向建筑、栅栏和车辆。弓能射到敌人的弓箭手会改用弓，塔上的士兵不投掷。',
+            '士兵的投掷会像箭一样偏离，英雄的从不偏离。投掷不给战斗经验。',
+          ],
+        },
+        {
           h: '箭塔岗位',
         },
         {
@@ -400,7 +411,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '英雄的背包只装：[[good:amulet_strength|力量护符]]、[[good:amulet_defense|防御护符]]、[[good:amulet_crithit|精准护符]]、[[good:amulet_speed|疾风护符]]、[[good:amulet_frost|寒霜护符]]、[[good:potion_heal_small|小型治疗药水]]、[[good:potion_heal_big|治疗药水]]、[[good:potion_berserker|狂战士药剂]]、[[good:potion_bark_skin|树皮药水]]。',
+            '英雄的背包只装：[[good:amulet_strength|力量护符]]、[[good:amulet_defense|防御护符]]、[[good:amulet_crithit|精准护符]]、[[good:amulet_speed|疾风护符]]、[[good:amulet_frost|寒霜护符]]、[[good:potion_heal_small|小型治疗药水]]、[[good:potion_heal_big|治疗药水]]、[[good:potion_berserker|狂战士药剂]]、[[good:potion_bark_skin|树皮药水]]、[[good:javelin|标枪]]。',
           ],
         },
       ],

@@ -167,6 +167,7 @@ export const itContent = {
     provisions: 'Provviste',
     potion_berserker: 'Infuso del berserker',
     potion_bark_skin: 'Pozione pelle di corteccia',
+    javelin: 'Giavellotto',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -261,6 +262,11 @@ export const itContent = {
       stages: {
         duels: "Duelli con l'infuso",
       },
+    },
+    javelin: {
+      title: 'Giavellotto',
+      summary:
+        'Un soldato di ogni nazione avanza verso un nemico con un Giavellotto nella borsa, si ferma a pochi passi e lo lancia prima del corpo a corpo; sotto giacciono i mucchi da uno a cinque.',
     },
     frost: {
       title: 'Brina',

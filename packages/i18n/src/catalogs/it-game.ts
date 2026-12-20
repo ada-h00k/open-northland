@@ -1143,7 +1143,9 @@ export const itGame = {
       rageMelee: 'solo per chi combatte corpo a corpo',
       arrowWard:
         'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di deviare ogni freccia',
+      thrown: 'Lanciato sul nemico che si avvicina',
       uses: '{count} sorsi',
+      throws: '{count} lanci',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
       soldierOnly: 'Nella bisaccia di un soldato: {effect}',

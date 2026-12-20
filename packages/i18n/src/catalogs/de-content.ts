@@ -166,6 +166,7 @@ export const deContent = {
     provisions: 'Proviant',
     potion_berserker: 'Berserkertrank',
     potion_bark_skin: 'Rindenhauttrank',
+    javelin: 'Wurfspeer',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -260,6 +261,11 @@ export const deContent = {
       stages: {
         duels: 'Duelle mit dem Trank',
       },
+    },
+    javelin: {
+      title: 'Wurfspeer',
+      summary:
+        'Ein Soldat jeder Nation geht mit einem Wurfspeer in der Tasche auf einen Feind zu, bleibt ein paar Schritte vor ihm stehen und wirft, bevor er in den Nahkampf geht; darunter liegen die Stapel von eins bis fünf.',
     },
     frost: {
       title: 'Frost',

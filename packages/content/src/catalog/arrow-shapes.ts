@@ -13,6 +13,9 @@ const ARROW_SHAPE_BY_ID: Readonly<Record<string, ShotShape>> = {
   hero_bow: LONG_ARROW,
 };
 
+/** The thrown javelin, drawn with the arrow sprite until a pack carries a sprite of its own. */
+export const JAVELIN_SHAPE: ShotShape = { length: 1.7, thickness: 2 };
+
 /** The arrow every other shooter looses, a hunter or a building firing from its walls among them. */
 export const DEFAULT_ARROW_SHAPE = SHORT_ARROW;
 

@@ -167,6 +167,7 @@ export const chtContent = {
     provisions: '乾糧',
     potion_berserker: '狂戰士藥劑',
     potion_bark_skin: '樹皮藥水',
+    javelin: '標槍',
     prey: '戰利品',
     sheep: '綿羊',
     cattle: '牛',
@@ -256,6 +257,11 @@ export const chtContent = {
       stages: {
         duels: '藥劑對決',
       },
+    },
+    javelin: {
+      title: '標槍',
+      summary:
+        '每個民族的一名士兵背包裡帶著標槍走向敵人，在幾步之外停下投出，然後上前近戰；下方擺著一到五支的堆。',
     },
     frost: {
       title: '霜凍',

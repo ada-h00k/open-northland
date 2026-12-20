@@ -118,9 +118,14 @@ export interface ShotShape {
 /**
  * The arrow a shooter looses by his tribe and the job he is played as, which names his weapon's class;
  * one shared record per shape. Both ids are undefined for a shooter that is no settler, a building firing
- * from its walls or one that died since.
+ * from its walls or one that died since. A `munition` with a shape of its own draws that one whoever
+ * looses it.
  */
-export type ShotShapeLookup = (tribe: number | undefined, job: number | undefined) => ShotShape;
+export type ShotShapeLookup = (
+  tribe: number | undefined,
+  job: number | undefined,
+  munition?: number | undefined,
+) => ShotShape;
 
 /** The arrow `shooter` looses as `snapshot` holds him, by the job he is played as through `playedJobOf`
  *  (absent, his trade): a flight's shape and a blocked arrow's. */
@@ -129,10 +134,15 @@ export function shooterShotShape(
   shooter: number | undefined,
   shapes: ShotShapeLookup,
   playedJobOf: PlayedJobOf | undefined,
+  munition?: number,
 ): ShotShape {
   const components = shooter === undefined ? undefined : entityById(snapshot, shooter)?.components;
-  if (components === undefined) return shapes(undefined, undefined);
-  return shapes(readNumField(components, 'Settler', 'tribe'), readPlayedJob(components, playedJobOf));
+  if (components === undefined) return shapes(undefined, undefined, munition);
+  return shapes(
+    readNumField(components, 'Settler', 'tribe'),
+    readPlayedJob(components, playedJobOf),
+    munition,
+  );
 }
 
 /** How a shot in flight draws: where it leaves from and its shape, absent for the authored frame. */
@@ -183,7 +193,8 @@ function resolveShape(
 ): ShotShape | undefined {
   if (ctx.shapes === undefined) return undefined;
   const source = readNumField(components, 'Projectile', 'source');
-  return shooterShotShape(ctx.snapshot, source, ctx.shapes, ctx.playedJobOf);
+  const munition = readNumField(components, 'Projectile', 'munitionType');
+  return shooterShotShape(ctx.snapshot, source, ctx.shapes, ctx.playedJobOf, munition);
 }
 
 function resolveLaunch(

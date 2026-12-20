@@ -1,0 +1,221 @@
+import { type ContentSet, IR_VERSION, parseContentSet } from '@open-northland/data';
+import { describe, expect, it } from 'vitest';
+import {
+  CurrentAtomic,
+  Equipment,
+  ensureEquipment,
+  Health,
+  Owner,
+  Position,
+  Projectile,
+  writeEquipSlot,
+} from '../../../src/components/index.js';
+import type { Entity } from '../../../src/ecs/world.js';
+import { fx, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
+import { readyThrow, spendThrow } from '../../../src/systems/conflict/thrown.js';
+import { withLooks } from '../../fixtures/content/looks.js';
+import { ctxOf } from '../../fixtures/context.js';
+import { addSettlerOfTribe } from '../../fixtures/settler.js';
+import { grassCellMap } from '../../fixtures/terrain.js';
+
+// A player's swordsman with a javelin in his bag and an unowned enemy of another tribe who stands still.
+
+const VIKING = 1;
+const FRANK = 2;
+const IDLE = 0;
+const HUMAN_PLAYER = 0;
+const SOLDIER = 31;
+const SWORDSMAN = 34;
+const SWORD = 7;
+const SWORD_DAMAGE = 40;
+const SWORD_LEN = 12;
+const SWORD_FIRST_HIT_FRAME = 5;
+const SWORD_HIT_FRAME = 9;
+const ATTACK_ATOMIC = 81;
+const THROW_ATOMIC = 83;
+const THROW_LEN = 27;
+const THROW_RELEASE_FRAME = 14;
+const JAVELIN = 9;
+const JAVELIN_THROWS = 3;
+const JAVELIN_MIN = 3;
+const JAVELIN_MAX = 7;
+const JAVELIN_DAMAGE = 300;
+const JAVELIN_COOLDOWN_SECONDS = 10;
+const TARGET_HP = 5000;
+/** Two cells east is four map points: inside the javelin's band, outside the sword's reach. */
+const IN_BAND_CELLS = 2;
+/** The next cell is two map points off, further than the sword reaches and nearer than a throw. */
+const TOO_NEAR_CELLS = 1;
+const FAR_CELLS = 30;
+const SWORD_REACH = { minRange: 1, maxRange: 1 };
+
+function content(fallbackClip = false): ContentSet {
+  return parseContentSet(
+    withLooks({
+      manifest: { version: IR_VERSION, generatedFrom: { data: 'synthetic-thrown-test' }, locale: 'eng' },
+      goods: [
+        { typeId: 0, id: 'none' },
+        {
+          typeId: JAVELIN,
+          id: 'javelin',
+          equip: {
+            category: 'misc',
+            wears: true,
+            uses: JAVELIN_THROWS,
+            thrown: {
+              minRange: JAVELIN_MIN,
+              maxRange: JAVELIN_MAX,
+              speed: 6,
+              munitionType: 4,
+              cooldownSeconds: JAVELIN_COOLDOWN_SECONDS,
+              damage: { '0': JAVELIN_DAMAGE },
+            },
+          },
+        },
+      ],
+      jobs: [
+        { typeId: IDLE, id: 'idle' },
+        { typeId: SOLDIER, id: 'soldier_unarmed' },
+        { typeId: SWORDSMAN, id: 'soldier_sword_short', baseJob: SOLDIER },
+      ],
+      landscape: [{ typeId: 0, id: 'grass', walkable: true, buildable: true }],
+      weapons: [
+        {
+          typeId: SWORD,
+          id: 'short_sword',
+          tribeType: VIKING,
+          jobType: SWORDSMAN,
+          mainType: 3,
+          damage: { '0': SWORD_DAMAGE },
+        },
+      ],
+      tribes: [
+        {
+          typeId: VIKING,
+          id: 'viking',
+          kind: 'civilization',
+          atomicBindings: [
+            { jobType: SWORDSMAN, atomicId: ATTACK_ATOMIC, animation: 'sword_attack' },
+            ...(fallbackClip
+              ? []
+              : [{ jobType: SWORDSMAN, atomicId: THROW_ATOMIC, animation: 'soldier_throw' }]),
+          ],
+        },
+      ],
+      atomicAnimations: [
+        {
+          id: 'sword_attack',
+          name: 'sword_attack',
+          length: SWORD_LEN,
+          events: [
+            { at: SWORD_FIRST_HIT_FRAME, type: 25 },
+            { at: SWORD_HIT_FRAME, type: 25 },
+          ],
+        },
+        {
+          id: 'soldier_throw',
+          name: 'soldier_throw',
+          length: THROW_LEN,
+          events: [{ at: THROW_RELEASE_FRAME, type: 25 }],
+        },
+      ],
+    }),
+  );
+}
+
+function fighterAt(sim: Simulation, x: number, tribe: number, jobType: number): Entity {
+  const e = sim.world.create();
+  sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(0) });
+  const sated = fx.fromInt(0);
+  addSettlerOfTribe(sim, e, {
+    tribe,
+    jobType,
+    hunger: sated,
+    fatigue: sated,
+    piety: sated,
+    enjoyment: sated,
+  });
+  sim.world.add(e, Health, { hitpoints: TARGET_HP, max: TARGET_HP });
+  return e;
+}
+
+function throwerAt(sim: Simulation, x: number, player: number | null = HUMAN_PLAYER): Entity {
+  const e = fighterAt(sim, x, VIKING, SWORDSMAN);
+  if (player !== null) sim.world.add(e, Owner, { player });
+  ensureEquipment(sim.world, e);
+  writeEquipSlot(sim.world, e, 'misc', 0, { goodType: JAVELIN, degreeOfUse: fx.fromInt(0) });
+  return e;
+}
+
+function shots(sim: Simulation): number {
+  return [...sim.world.query(Projectile)].length;
+}
+
+/** Step until `sim` has loosed `count` shots in all, or `max` ticks pass. */
+function stepUntilLoosed(sim: Simulation, count: number, max: number): number {
+  let loosed = 0;
+  let flying = shots(sim);
+  for (let i = 0; i < max && loosed < count; i++) {
+    sim.step();
+    const now = shots(sim);
+    if (now > flying) loosed += now - flying;
+    flying = now;
+  }
+  return loosed;
+}
+
+describe('a thrown good', () => {
+  it('is thrown at an enemy inside its band, with the throw clip, and wounds where it lands', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
+    const thrower = throwerAt(sim, 0);
+    const target = fighterAt(sim, IN_BAND_CELLS, FRANK, IDLE);
+
+    sim.step();
+    expect(sim.world.get(thrower, CurrentAtomic)).toMatchObject({ atomicId: THROW_ATOMIC });
+    expect(stepUntilLoosed(sim, 1, THROW_LEN)).toBe(1);
+    expect(sim.world.get(target, Health).hitpoints).toBe(TARGET_HP);
+    const [shot] = [...sim.world.query(Projectile)];
+    if (shot === undefined) throw new Error('no javelin in flight');
+    while (sim.world.isAlive(shot)) sim.step();
+    expect(sim.world.get(target, Health).hitpoints).toBe(TARGET_HP - JAVELIN_DAMAGE);
+  });
+
+  it('spends one use a throw, waits between throws and is gone after the last', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(40, 1) });
+    // Unowned and out of every reach, both stand still while the rule is asked directly.
+    const thrower = throwerAt(sim, 0, null);
+    const target = fighterAt(sim, FAR_CELLS, FRANK, IDLE);
+    const ready = (): boolean =>
+      readyThrow(sim.world, ctxOf(sim), thrower, target, JAVELIN_MIN, SWORD_REACH) !== null;
+
+    for (let thrown = 1; thrown <= JAVELIN_THROWS; thrown++) {
+      expect(ready()).toBe(true);
+      expect(spendThrow(sim.world, ctxOf(sim), thrower, JAVELIN)).toBe(true);
+      expect(ready()).toBe(false);
+      for (let i = 1; i < JAVELIN_COOLDOWN_SECONDS * TICKS_PER_SECOND; i++) sim.step();
+      expect(ready()).toBe(false);
+      sim.step();
+    }
+    expect(sim.world.get(thrower, Equipment).misc[0]).toBeNull();
+    expect(spendThrow(sim.world, ctxOf(sim), thrower, JAVELIN)).toBe(false);
+  });
+
+  it('looses one missile from an attack clip that lands two blows', () => {
+    const sim = new Simulation({ seed: 1, content: content(true), map: grassCellMap(16, 1) });
+    const thrower = throwerAt(sim, 0);
+    fighterAt(sim, IN_BAND_CELLS, FRANK, IDLE);
+
+    sim.step();
+    expect(sim.world.get(thrower, CurrentAtomic)).toMatchObject({ atomicId: ATTACK_ATOMIC });
+    expect(stepUntilLoosed(sim, 2, SWORD_LEN + 1)).toBe(1);
+  });
+
+  it('stays in the bag when the enemy is nearer than its band', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
+    const thrower = throwerAt(sim, 0);
+    fighterAt(sim, TOO_NEAR_CELLS, FRANK, IDLE);
+
+    expect(stepUntilLoosed(sim, 1, THROW_LEN)).toBe(0);
+    expect(sim.world.get(thrower, Equipment).misc[0]).toMatchObject({ degreeOfUse: fx.fromInt(0) });
+  });
+});

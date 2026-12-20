@@ -124,6 +124,9 @@ export type AtomicEffect =
         readonly hitSounds: Readonly<Record<string, number>>;
         readonly missSounds: Readonly<Record<string, number>>;
       };
+      /** Present when the shot is a carried good thrown: the release spends one use of `goodType` and
+       *  starts the thrower's wait for the next; a thrower who no longer carries it looses nothing. */
+      readonly thrown?: { readonly goodType: number };
     }
   /** A builder's construction swing at `site`: advances the site's builder-work `labor` by the steps the
    *  builder's experience and tool are worth, capped at the delivered fraction. No goods move here; the
