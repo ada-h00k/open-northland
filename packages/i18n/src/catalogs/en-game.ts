@@ -163,6 +163,15 @@ export const enGame = {
     schoolProfessions: 'Professions',
     schoolClose: 'Close',
     schoolLearned: 'Already learned',
+    schoolOwnTrade: 'Current trade',
+    schoolPractise: 'Hone craft',
+    schoolPractiseTip:
+      'Each selected worker practises the trade he holds: one session adds up to {session} percentage points, and the school takes a trade to {cap}% at most. Then he goes back to work.',
+    practiceCooldown: 'Resting after practice: {minutes} min left',
+    practiceCapped: 'The school already gave {cap}%; only work goes further',
+    practiceMastered: 'Already a master of the craft',
+    practiceNoTrade: 'This trade gains nothing at school',
+    practiceProgress: 'Honing {target}: {seconds}s left',
     technologyForbidden: 'Unavailable in this mission',
     technologyRequires: 'Required discoveries:',
     technologyExperience: 'Requires experience or training',
@@ -885,6 +894,10 @@ export const enGame = {
       agreementUpToTooltip: 'Trade until {where} holds this many {good} · ∞: no ceiling',
       repeats: '{count} times',
       repeatsBonus: '{count} times, output +{bonus}%',
+      practiceRow: 'School: {trade}',
+      practiceTip: 'Practised at school: {pct}%. It counts toward the output of every method of this trade.',
+      practiceBreak: 'Next practice in {minutes} min',
+      practiceBreakShort: 'break {minutes} min',
       fightShare: 'Combat experience: {pct}%',
       fightDealt: 'Damage dealt: +{pct}%',
       fightTaken: 'Damage taken: -{pct}%',
@@ -1740,6 +1753,10 @@ export const enGame = {
         moveFlags: {
           label: 'Extractors move their flag automatically',
           tip: 'When the resource by a flag runs out, the flag follows it, {min}-{max} hexes away.',
+        },
+        practiseTrades: {
+          label: 'Send idle workers to hone their craft',
+          tip: 'An idle worker goes to school to practise the trade he holds, one session at a time. The assistant keeps one school seat free for your own orders.',
         },
         foundFamilies: {
           label: 'Found families',

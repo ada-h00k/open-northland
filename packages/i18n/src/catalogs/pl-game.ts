@@ -159,6 +159,15 @@ export const plGame = {
     schoolProfessions: 'Zawody',
     schoolClose: 'Zamknij',
     schoolLearned: 'Już nauczone',
+    schoolOwnTrade: 'Obecny zawód',
+    schoolPractise: 'Doskonal fach',
+    schoolPractiseTip:
+      'Każdy zaznaczony ćwiczy swój obecny zawód: jedna sesja daje do {session} pkt proc., a szkoła podnosi zawód najwyżej do {cap}%. Potem wraca do pracy.',
+    practiceCooldown: 'Przerwa po nauce: jeszcze {minutes} min',
+    practiceCapped: 'Szkoła dała już {cap}%, dalej tylko praca',
+    practiceMastered: 'Już mistrz w fachu',
+    practiceNoTrade: 'Ten zawód nic nie zyska w szkole',
+    practiceProgress: 'Doskonali fach: {target}, pozostało {seconds} s',
     technologyForbidden: 'Niedostępne w tej misji',
     technologyRequires: 'Wymagane odkrycia:',
     technologyExperience: 'Wymaga doświadczenia lub szkolenia',
@@ -867,6 +876,10 @@ export const plGame = {
       agreementUpToTooltip: 'Handluj, aż tyle sztuk ({good}) będzie w: {where} · ∞: bez pułapu',
       repeats: '{count} razy',
       repeatsBonus: '{count} razy, wydajność +{bonus}%',
+      practiceRow: 'Szkoła: {trade}',
+      practiceTip: 'Wyćwiczone w szkole: {pct}%. Liczy się do wydajności każdej metody tego zawodu.',
+      practiceBreak: 'Następna nauka za {minutes} min',
+      practiceBreakShort: 'przerwa {minutes} min',
       fightShare: 'Doświadczenie w walce: {pct}%',
       fightDealt: 'Zadawane obrażenia: +{pct}%',
       fightTaken: 'Otrzymywane obrażenia: -{pct}%',
@@ -1719,6 +1732,10 @@ export const plGame = {
         moveFlags: {
           label: 'Zbieracze automatycznie przenoszą flagę',
           tip: 'Gdy surowiec przy fladze się kończy, flaga przesuwa się za nim, {min}-{max} hexów od niego.',
+        },
+        practiseTrades: {
+          label: 'Przyuczaj do szkoły',
+          tip: 'Bezczynny pracownik idzie do szkoły doskonalić swój obecny zawód, jedna sesja naraz. Asystent zostawia jedno miejsce w szkole wolne dla twoich rozkazów.',
         },
         foundFamilies: {
           label: 'Zakładaj rodziny',

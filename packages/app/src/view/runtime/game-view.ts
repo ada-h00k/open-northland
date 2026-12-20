@@ -868,6 +868,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         host,
         seat: localSeat,
         submit: orders.player,
+        tribeOf: seatTribeOf,
         buildTribes: answers.buildTribes,
         tooltip: assistantTip,
         paintGood: goodIcons,

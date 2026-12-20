@@ -352,7 +352,7 @@ export function settlerPanelModel(
         ? { stance: stanceModeOf(ent) ?? null, regeneration: regeneratesInWorld(ent) }
         : null,
     trade,
-    experience: trains ? experienceRows(ctx, comps) : [],
+    experience: trains ? experienceRows(ctx, snapshot, comps) : [],
     upcomingUnlocks: trains ? unlockProgressRows(ctx, comps, learningGate) : [],
     equipmentRows: equipmentRows(ctx, comps, snapshot.tick),
   };

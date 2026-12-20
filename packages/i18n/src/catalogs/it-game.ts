@@ -160,6 +160,15 @@ export const itGame = {
     schoolProfessions: 'Professioni',
     schoolClose: 'Chiudi',
     schoolLearned: 'Già appresa',
+    schoolOwnTrade: 'Mestiere attuale',
+    schoolPractise: 'Affina il mestiere',
+    schoolPractiseTip:
+      'Ogni lavoratore selezionato si esercita nel mestiere che ha: una sessione aggiunge fino a {session} punti percentuali e la scuola porta un mestiere al massimo al {cap}%. Poi torna al lavoro.',
+    practiceCooldown: "Pausa dopo l'esercizio: ancora {minutes} min",
+    practiceCapped: 'La scuola ha già dato il {cap}%, oltre si va solo lavorando',
+    practiceMastered: 'Già maestro nel mestiere',
+    practiceNoTrade: 'Questo mestiere non guadagna nulla a scuola',
+    practiceProgress: 'Affina {target}: mancano {seconds} s',
     technologyForbidden: 'Non disponibile in questa missione',
     technologyRequires: 'Scoperte richieste:',
     technologyExperience: 'Richiede esperienza o addestramento',
@@ -891,6 +900,10 @@ export const itGame = {
         'Commercia finché {where} non contiene questa quantità di {good} · ∞: nessun tetto',
       repeats: '{count} volte',
       repeatsBonus: '{count} volte, produzione +{bonus}%',
+      practiceRow: 'Scuola: {trade}',
+      practiceTip: 'Esercizio a scuola: {pct}%. Conta per la produzione di ogni metodo di questo mestiere.',
+      practiceBreak: 'Prossimo esercizio tra {minutes} min',
+      practiceBreakShort: 'pausa {minutes} min',
       fightShare: 'Esperienza in combattimento: {pct}%',
       fightDealt: 'Danni inflitti: +{pct}%',
       fightTaken: 'Danni subiti: -{pct}%',
@@ -1761,6 +1774,10 @@ export const itGame = {
         moveFlags: {
           label: 'Gli estrattori spostano la bandierina automaticamente',
           tip: 'Quando la risorsa vicino a una bandierina si esaurisce, la bandierina la segue, a {min}-{max} esagoni di distanza.',
+        },
+        practiseTrades: {
+          label: 'Manda i lavoratori inattivi ad affinare il mestiere',
+          tip: "Un lavoratore inattivo va a scuola a esercitarsi nel suo mestiere, una sessione alla volta. L'assistente lascia libero un posto a scuola per i tuoi ordini.",
         },
         foundFamilies: {
           label: 'Fonda famiglie',

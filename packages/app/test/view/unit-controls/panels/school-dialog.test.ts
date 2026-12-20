@@ -1,3 +1,5 @@
+import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
+import { BUILDING_SCHOOL } from '@open-northland/content/catalog/ids/index';
 import { JOB_COLLECTOR, JOB_JOINER } from '@open-northland/content/catalog/jobs';
 import type { PlayerCommand } from '@open-northland/sim';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
@@ -92,6 +94,44 @@ it('submits one school gesture and skips courses learned since the dialog opened
       kind: 'unitActionGroup',
       members: f.students.slice(1).map(({ id: entity }) => ({ entity })),
       action: { kind: 'learn', house: f.house, target: 'job', typeId: JOB_JOINER },
+    },
+  ]);
+});
+
+/** The fixture's students' tribe. */
+const VIKING = 1;
+
+it('opens on the practice row alone for a nation that practises there but has no course left, and sends it', () => {
+  const content = sandboxContent();
+  const students = [1, 2].map((id) => ({
+    id,
+    components: { Settler: { tribe: BYZANTINE, jobType: JOB_COLLECTOR }, Owner: { player: 0 } },
+  }));
+  const house = 3;
+  const building = {
+    id: house,
+    components: { Building: { buildingType: BUILDING_SCHOOL }, Owner: { player: 0 } },
+  };
+  const orders: PlayerCommand[] = [];
+  const dialog = openSchoolDialog({
+    content,
+    camera: STILL_CAMERA,
+    snapshot: () => snapshotOf([...students, building]),
+    settlers: students.map(({ id }) => id),
+    house,
+    scale: 1,
+    enqueue: (command) => orders.push(command),
+  });
+  expect(dialog).toBeDefined();
+  const rows = choice.groups.flatMap((group) => group.rows);
+  // The trades the fallback Byzantines learn at school: none, so the practice row stands alone.
+  expect(rows.map((row) => [row.key, row.reason])).toEqual([['practice', undefined]]);
+  choice.pick?.(rows[0]?.key ?? '');
+  expect(orders).toEqual([
+    {
+      kind: 'unitActionGroup',
+      members: students.map(({ id: entity }) => ({ entity })),
+      action: { kind: 'practiseTrade', house },
     },
   ]);
 });

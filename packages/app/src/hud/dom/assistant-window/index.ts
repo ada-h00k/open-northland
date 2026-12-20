@@ -74,6 +74,8 @@ export interface AssistantSwitchesSeam {
   read(): Readonly<Record<AssistantGrantId, boolean>>;
   /** False when the write was rejected, which the window must not echo. */
   set(id: AssistantGrantId, enabled: boolean): boolean;
+  /** Whether the watched seat's nation has the switch at all; a hidden row is never shown. */
+  offered(id: AssistantGrantId): boolean;
   readAudiences(): Readonly<Record<GiveSwitchId, RowAudience>>;
   setAudience(id: GiveSwitchId, groups: RowAudience): boolean;
   /** False for a switch whose goods no soldier takes whatever its audience: a company draught. */
@@ -621,8 +623,11 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   carry.append(section(copy.charms, copy.charmsTip, audienceHead()), ...CHARM_ORDER.map(giveRow));
   // Under the military in the orders column, which is otherwise the shorter one.
   orders.append(section(copy.work, copy.workTip));
+  const practice = switchRow('practiseTrades', glyphArt(GLYPH.tool)).row;
+  updates.push(() => setHidden(practice, !deps.switches.offered('practiseTrades')));
   orders.append(
     switchRow('postGraduates', glyphArt(GLYPH.scroll)).row,
+    practice,
     switchRow('moveFlags', glyphArt(GLYPH.pin)).row,
     switchRow('foundFamilies', glyphArt(GLYPH.heart)).row,
   );

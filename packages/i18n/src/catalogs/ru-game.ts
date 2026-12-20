@@ -182,6 +182,15 @@ export const ruGame = {
     schoolProfessions: 'Профессии',
     schoolClose: 'Закрыть',
     schoolLearned: 'Уже изучено',
+    schoolOwnTrade: 'Текущая профессия',
+    schoolPractise: 'Оттачивать ремесло',
+    schoolPractiseTip:
+      'Каждый выбранный упражняется в своей нынешней профессии: одно занятие даёт до {session} процентных пунктов, а школа поднимает профессию не выше {cap}%. Потом он возвращается к работе.',
+    practiceCooldown: 'Перерыв после занятия: ещё {minutes} мин',
+    practiceCapped: 'Школа уже дала {cap}%, дальше только работой',
+    practiceMastered: 'Уже мастер своего дела',
+    practiceNoTrade: 'Эта профессия ничего не получит в школе',
+    practiceProgress: 'Оттачивает: {target} · осталось {seconds} с',
     technologyForbidden: 'Недоступно в этой миссии',
     technologyRequires: 'Необходимые открытия:',
     technologyExperience: 'Требуется опыт или обучение',
@@ -921,6 +930,10 @@ export const ruGame = {
       agreementUpToTooltip: 'Торговать, пока не будет столько ({good}): {where} · ∞: без предела',
       repeats: 'Повторений: {count}',
       repeatsBonus: 'Повторений: {count}, выпуск +{bonus}%',
+      practiceRow: 'Школа: {trade}',
+      practiceTip: 'Отработано в школе: {pct}%. Идёт в зачёт выпуска каждого метода этой профессии.',
+      practiceBreak: 'Следующее занятие через {minutes} мин',
+      practiceBreakShort: 'перерыв {minutes} мин',
       fightShare: 'Боевой опыт: {pct}%',
       fightDealt: 'Наносимый урон: +{pct}%',
       fightTaken: 'Получаемый урон: -{pct}%',
@@ -1853,6 +1866,10 @@ export const ruGame = {
         moveFlags: {
           label: 'Добытчики автоматически переносят свой флажок',
           tip: 'Когда ресурс у флажка исчерпан, флажок переносится к новому источнику ресурсов, на расстояние {min}–{max} гексов от него.',
+        },
+        practiseTrades: {
+          label: 'Отправлять бездельников оттачивать ремесло',
+          tip: 'Рабочий без дела идёт в школу упражняться в своей профессии, по одному занятию. Помощник оставляет в школе одно место свободным для твоих приказов.',
         },
         foundFamilies: {
           label: 'Создавать семьи',

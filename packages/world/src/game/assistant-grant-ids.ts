@@ -1,8 +1,14 @@
 /** The assistant's switch rows: the "give …" grants (gear, supplies and charms), one that swaps held tools
  *  for better granted ones, one that sends school graduates straight to a free workplace, one that lets
- *  gatherers move their flags after the resources and one that houses and weds the women. */
+ *  gatherers move their flags after the resources, one that houses and weds the women and one that sends
+ *  idle workers to practise their trade, offered only to a nation with a practice house. */
 export type AssistantGrantId =
-  GiveSwitchId | 'upgradeTools' | 'postGraduates' | 'moveFlags' | 'foundFamilies';
+  | GiveSwitchId
+  | 'upgradeTools'
+  | 'postGraduates'
+  | 'moveFlags'
+  | 'foundFamilies'
+  | 'practiseTrades';
 
 export type GiveSwitchId =
   | 'giveBoots'
@@ -49,6 +55,7 @@ export const GRANT_IDS: readonly AssistantGrantId[] = [
   'postGraduates',
   'moveFlags',
   'foundFamilies',
+  'practiseTrades',
 ];
 
 /** The goods each give switch grants, by catalog slug, because the sandbox catalog and real content number

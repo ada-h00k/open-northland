@@ -159,6 +159,15 @@ export const chtGame = {
     schoolProfessions: '職業',
     schoolClose: '關閉',
     schoolLearned: '已經學會',
+    schoolOwnTrade: '目前職業',
+    schoolPractise: '精進手藝',
+    schoolPractiseTip:
+      '每個選中的工人練習他現在的職業：一次課最多增加 {session} 個百分點，學校最多把職業提升到 {cap}%。之後他回去工作。',
+    practiceCooldown: '練習後休息：剩餘 {minutes} 分鐘',
+    practiceCapped: '學校已給到 {cap}%，之後只能靠工作',
+    practiceMastered: '已是這門手藝的大師',
+    practiceNoTrade: '這個職業在學校裡得不到提升',
+    practiceProgress: '正在精進{target}：剩餘 {seconds} 秒',
     technologyForbidden: '本任務中無法使用',
     technologyRequires: '需要的發現：',
     technologyExperience: '需要經驗或訓練',
@@ -846,6 +855,10 @@ export const chtGame = {
       agreementUpToTooltip: '持續交易，直到{where}存有這麼多{good} · ∞：無上限',
       repeats: '{count} 次',
       repeatsBonus: '{count} 次，產量 +{bonus}%',
+      practiceRow: '學校：{trade}',
+      practiceTip: '在學校練習：{pct}%。計入這個職業每種方法的產量。',
+      practiceBreak: '{minutes} 分鐘後可再練習',
+      practiceBreakShort: '休息 {minutes} 分鐘',
       fightShare: '戰鬥經驗：{pct}%',
       fightDealt: '造成的傷害：+{pct}%',
       fightTaken: '受到的傷害：-{pct}%',
@@ -1690,6 +1703,10 @@ export const chtGame = {
         moveFlags: {
           label: '採集者自動移動旗幟',
           tip: '旗幟旁的資源用完時，旗幟會跟著資源移動，距離 {min} 到 {max} 格。',
+        },
+        practiseTrades: {
+          label: '派閒置工人去精進手藝',
+          tip: '閒置的工人去學校練習自己的職業，每次一節課。助手會在學校留一個空位給你的命令。',
         },
         foundFamilies: {
           label: '組建家庭',

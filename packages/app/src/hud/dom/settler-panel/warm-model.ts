@@ -161,8 +161,16 @@ export function warmModel(goodIds: readonly string[]): SettlerPanelModel {
       },
     },
     experience: [
-      { label: 'Warm', repeats: 1, bonusPct: 5, fight: null, own: true },
-      { label: 'Warm', repeats: 1, bonusPct: null, fight: null, own: false },
+      {
+        label: 'Warm',
+        repeats: 0,
+        bonusPct: null,
+        fight: null,
+        practice: { pct: 5, breakMinutes: 1 },
+        own: true,
+      },
+      { label: 'Warm', repeats: 1, bonusPct: 5, fight: null, practice: null, own: true },
+      { label: 'Warm', repeats: 1, bonusPct: null, fight: null, practice: null, own: false },
     ],
     upcomingUnlocks: [{ target: 'job', unlocks: 'Warm', track: 'warm', current: 1, required: 4 }],
     equipmentRows: [

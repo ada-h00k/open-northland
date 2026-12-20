@@ -194,15 +194,18 @@ export function settlerWork(
         label: houseType === undefined ? messages().hud.schoolTitle : buildingTitle(ctx, houseType),
       },
       production: null,
-      lesson: formatMessage(messages().hud.schoolProgress, {
-        // Practice drills the trade held, so it reads as that trade.
-        target: technologyLabel(
-          ctx,
-          training.lesson.kind === 'practice' ? 'job' : training.lesson.kind,
-          training.lesson.typeId,
-        ),
-        seconds: Math.ceil(Math.max(0, training.drillTicksLeft ?? 0) / TICKS_PER_SECOND),
-      }),
+      // Practice drills the trade held, so it reads as honing that trade, not as a course.
+      lesson: formatMessage(
+        training.lesson.kind === 'practice' ? messages().hud.practiceProgress : messages().hud.schoolProgress,
+        {
+          target: technologyLabel(
+            ctx,
+            training.lesson.kind === 'practice' ? 'job' : training.lesson.kind,
+            training.lesson.typeId,
+          ),
+          seconds: Math.ceil(Math.max(0, training.drillTicksLeft ?? 0) / TICKS_PER_SECOND),
+        },
+      ),
     };
   }
   const settlerComp = comps.Settler as { tribe?: unknown; jobType?: unknown } | undefined;

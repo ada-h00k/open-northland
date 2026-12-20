@@ -159,6 +159,15 @@ export const chsGame = {
     schoolProfessions: '职业',
     schoolClose: '关闭',
     schoolLearned: '已学会',
+    schoolOwnTrade: '当前职业',
+    schoolPractise: '精进手艺',
+    schoolPractiseTip:
+      '每个选中的工人练习他现在的职业：一次课最多增加 {session} 个百分点，学校最多把职业提升到 {cap}%。之后他回去工作。',
+    practiceCooldown: '练习后休息：还剩 {minutes} 分钟',
+    practiceCapped: '学校已给到 {cap}%，之后只能靠工作',
+    practiceMastered: '已是这门手艺的大师',
+    practiceNoTrade: '这个职业在学校里得不到提升',
+    practiceProgress: '正在精进{target}：还剩 {seconds} 秒',
     technologyForbidden: '本任务中不可用',
     technologyRequires: '所需发现：',
     technologyExperience: '需要经验或培训',
@@ -845,6 +854,10 @@ export const chsGame = {
       agreementUpToTooltip: '交易直到以下位置存有这么多{good}：{where} · ∞：无上限',
       repeats: '{count} 次',
       repeatsBonus: '{count} 次，产量 +{bonus}%',
+      practiceRow: '学校：{trade}',
+      practiceTip: '在学校练习：{pct}%。计入这个职业每种方法的产量。',
+      practiceBreak: '{minutes} 分钟后可再练习',
+      practiceBreakShort: '休息 {minutes} 分钟',
       fightShare: '战斗经验：{pct}%',
       fightDealt: '造成的伤害：+{pct}%',
       fightTaken: '受到的伤害：-{pct}%',
@@ -1689,6 +1702,10 @@ export const chsGame = {
         moveFlags: {
           label: '采集者自动移动旗帜',
           tip: '旗帜旁的资源耗尽时，旗帜会跟着资源移动，与其相距 {min}-{max} 格。',
+        },
+        practiseTrades: {
+          label: '派空闲工人去精进手艺',
+          tip: '空闲的工人去学校练习自己的职业，每次一节课。助手会在学校留一个空位给你的命令。',
         },
         foundFamilies: {
           label: '组建家庭',

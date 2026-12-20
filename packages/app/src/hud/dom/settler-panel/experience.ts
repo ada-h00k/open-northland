@@ -33,6 +33,25 @@ function fightTooltip(fight: FightRowModel): string {
 export function trainedRow(row: ExperienceRowModel): LedgerModel {
   const copy = messages().hud.settlerPanel;
   const repeats = String(row.repeats);
+  // School practice reads as its percent, the break before the next session beside it.
+  if (row.practice !== null) {
+    const { pct, breakMinutes } = row.practice;
+    const tip = formatMessage(copy.practiceTip, { pct });
+    return {
+      label: row.label,
+      tooltip:
+        breakMinutes === null
+          ? tip
+          : `${tip}\n${formatMessage(copy.practiceBreak, { minutes: breakMinutes })}`,
+      value:
+        breakMinutes === null
+          ? [{ text: `${pct}%` }]
+          : [
+              { text: formatMessage(copy.practiceBreakShort, { minutes: breakMinutes }), tone: 'muted' },
+              { text: `${pct}%` },
+            ],
+    };
+  }
   // The fight counter is capped: it reads as a share of its full, its bonuses in the tooltip.
   if (row.fight !== null) {
     return {

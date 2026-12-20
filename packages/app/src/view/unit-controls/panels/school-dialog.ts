@@ -17,6 +17,7 @@ import {
   ownerPlayerOf,
   playedJobType,
   type SnapshotEntity,
+  seatHomeTribeOf,
   settlerJobType,
   settlerLearnedOf,
   settlerTribeOf,
@@ -29,6 +30,10 @@ import { createChoiceWindow } from '../../../hud/dom/choice-window.js';
 import { orderRecipients } from '../action-ring/menu-state.js';
 import { enqueueUnitSelection } from '../orders/group.js';
 import type { TechnologyStatusRead } from '../types.js';
+import { type PracticeOffer, practiceOffer } from './school-practice.js';
+
+/** The choice key of the "Hone craft" row, apart from every trade's numeric key. */
+const PRACTICE_KEY = 'practice';
 
 export interface SchoolCourse {
   readonly target: 'job' | 'good';
@@ -173,6 +178,7 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
   let lastSnapshot: WorldSnapshot | undefined;
   let lastAnswers = -1;
   let reasons = new Map<string, string | undefined>();
+  let practice: PracticeOffer | undefined;
   const courseKey = (course: SchoolCourse): string => `${course.target}:${course.typeId}`;
   // A method shows the good it teaches; the trade's own course shows all its products.
   const courseIcons = (course: SchoolCourse): readonly string[] =>
@@ -201,6 +207,10 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
       refresh(true);
       if (closed) return;
       if (selectedJob === undefined) {
+        if (key === PRACTICE_KEY) {
+          practise();
+          return;
+        }
         const group = choices.find((row) => String(row.jobType) === key);
         if (group === undefined) return;
         if (group.courses.length > 1) {
@@ -237,6 +247,18 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
     enqueueUnitSelection(commands, enqueue, opts.onOrderLimit);
     dispose();
   };
+  const practise = (): void => {
+    if (practice === undefined || practice.reason !== undefined) return;
+    const commands = practice.pupils.map(
+      (entity): UnitSelectionCommand => ({
+        kind: 'practiseTrade',
+        entity: entity as Entity,
+        house: house as Entity,
+      }),
+    );
+    enqueueUnitSelection(commands, enqueue, opts.onOrderLimit);
+    dispose();
+  };
   const refresh = (force = false): void => {
     if (closed) return;
     const state = snapshot();
@@ -259,8 +281,19 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
           learner !== undefined &&
           (settlerTribeOf(learner) !== tribeId || ownerPlayerOf(learner) !== ownerPlayerOf(building)),
       );
-    const type = content.buildings.find((row) => row.typeId === buildingTypeOf(building));
-    const capacity = type?.schoolSize;
+    const buildingType = buildingTypeOf(building);
+    const owner = ownerPlayerOf(building);
+    const capacity =
+      buildingType === undefined
+        ? undefined
+        : systems.schoolSeats(
+            content,
+            buildingType,
+            owner === undefined ? undefined : seatHomeTribeOf(state, owner),
+          );
+    const offer = practiceOffer(content, state, house, students);
+    practice =
+      offer === undefined || !invalid ? offer : { pupils: offer.pupils, reason: copy.schoolUnavailable };
     const occupied = trainingOccupancyOf(state, house);
     const queued = trainingQueueOf(state, house);
     choices = schoolChoices(
@@ -309,8 +342,28 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
             ...iconProps(courseIcons(course)),
             ...reasonProps(reasons.get(courseKey(course))),
           }));
+    const practiceGroup =
+      selected === undefined && practice !== undefined
+        ? [
+            {
+              label: copy.schoolOwnTrade,
+              rows: [
+                {
+                  key: PRACTICE_KEY,
+                  label: copy.schoolPractise,
+                  tooltip: formatMessage(copy.schoolPractiseTip, {
+                    session: systems.PRACTICE_SESSION_PCT,
+                    cap: systems.PRACTICE_CAP_PCT,
+                  }),
+                  ...reasonProps(practice.reason),
+                },
+              ],
+            },
+          ]
+        : [];
     dialog.update(
       [
+        ...practiceGroup,
         {
           label: selected === undefined ? copy.schoolProfessions : copy.choiceMethods,
           rows,

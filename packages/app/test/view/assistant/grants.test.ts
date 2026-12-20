@@ -20,7 +20,17 @@ const CONTENT = {
     { typeId: 53, id: 'amulet_defense' },
     { typeId: BEER, id: 'beer', equip: { companyHoldSeconds: 900 } },
   ],
+  tribes: [
+    { typeId: 1, practiceHouses: [] },
+    { typeId: 3, practiceHouses: [38] },
+  ],
 };
+
+const VIKING = 1;
+const BYZANTINE = 3;
+/** Seat 3 plays the nation with a practice house, every other seat the one without. */
+const PRACTISING_SEAT = 3;
+const tribeOf = (player: number): number => (player === PRACTISING_SEAT ? BYZANTINE : VIKING);
 
 /** A sim face granting `granted`, posting graduates when `posts`, moving flags when `movesFlags`,
  *  withholding `withheld` goods from each group. */
@@ -29,6 +39,7 @@ const simGranting = (
   posts = false,
   movesFlags = false,
   withheld: Readonly<Record<AssistantGrantGroup, readonly number[]>> = NONE_WITHHELD,
+  practises = false,
 ): {
   assistantGrants: () => readonly number[];
   assistantWithheldGrants: () => Readonly<Record<AssistantGrantGroup, readonly number[]>>;
@@ -36,6 +47,7 @@ const simGranting = (
   assistantMovesFlags: () => boolean;
   assistantUpgradesTools: () => boolean;
   assistantFoundsFamilies: () => boolean;
+  assistantPractisesTrades: () => boolean;
 } => ({
   assistantGrants: () => granted,
   assistantWithheldGrants: () => withheld,
@@ -43,6 +55,7 @@ const simGranting = (
   assistantMovesFlags: () => movesFlags,
   assistantUpgradesTools: () => false,
   assistantFoundsFamilies: () => false,
+  assistantPractisesTrades: () => practises,
 });
 
 const SHOES = 30;
@@ -86,6 +99,7 @@ describe('assistantGrantsSeam', () => {
       simGranting([SHOES, MEAD, HEAL_BIG, DEFENSE_AMULET]),
       CONTENT,
       () => 0,
+      tribeOf,
       () => {},
     );
     expect(seam.read()).toEqual({
@@ -112,12 +126,14 @@ describe('assistantGrantsSeam', () => {
       postGraduates: false,
       moveFlags: false,
       foundFamilies: false,
+      practiseTrades: false,
     });
     expect(
       assistantGrantsSeam(
         simGranting([HEAL_SMALL, HEAL_BIG]),
         CONTENT,
         () => 0,
+        tribeOf,
         () => {},
       ).read().giveHealingPotions,
     ).toBe(true);
@@ -129,6 +145,7 @@ describe('assistantGrantsSeam', () => {
       simGranting([]),
       CONTENT,
       () => 1,
+      tribeOf,
       (c) => sent.push(c),
     );
     expect(seam.set('giveHealingPotions', true)).toBe(true);
@@ -145,6 +162,7 @@ describe('assistantGrantsSeam', () => {
       simGranting([], false, false, withheld),
       CONTENT,
       () => 2,
+      tribeOf,
       (c) => sent.push(c),
     );
     const audiences = seam.readAudiences();
@@ -171,6 +189,7 @@ describe('assistantGrantsSeam', () => {
       simGranting([], true),
       CONTENT,
       () => 1,
+      tribeOf,
       (c) => sent.push(c),
     );
     expect(seam.read().postGraduates).toBe(true);
@@ -184,6 +203,7 @@ describe('assistantGrantsSeam', () => {
       simGranting([]),
       CONTENT,
       () => 0,
+      tribeOf,
       (c) => sent.push(c),
       () => false,
     );
@@ -198,9 +218,30 @@ describe('assistantGrantsSeam', () => {
       simGranting([]),
       CONTENT,
       () => 0,
+      tribeOf,
       () => {},
     );
     expect(seam.servesSoldiers('giveBeer')).toBe(false);
     expect(seam.servesSoldiers('giveMead')).toBe(true);
+  });
+
+  it('offers the practice switch only to a seat whose nation has a practice house, and writes its command', () => {
+    const sent: Command[] = [];
+    const seam = (seat: number | null) =>
+      assistantGrantsSeam(
+        simGranting([], false, false, NONE_WITHHELD, true),
+        CONTENT,
+        () => seat,
+        tribeOf,
+        (c) => sent.push(c),
+      );
+    expect(seam(0).offered('practiseTrades')).toBe(false);
+    expect(seam(null).offered('practiseTrades')).toBe(false);
+    expect(seam(0).offered('moveFlags')).toBe(true);
+    const byzantine = seam(PRACTISING_SEAT);
+    expect(byzantine.offered('practiseTrades')).toBe(true);
+    expect(byzantine.read().practiseTrades).toBe(true);
+    expect(byzantine.set('practiseTrades', false)).toBe(true);
+    expect(sent).toEqual([{ kind: 'setAssistantPractice', player: PRACTISING_SEAT, enabled: false }]);
   });
 });

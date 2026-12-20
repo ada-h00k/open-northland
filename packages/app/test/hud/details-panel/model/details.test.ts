@@ -44,7 +44,7 @@ import {
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
 import { messages } from '@open-northland/i18n';
-import { components, fx, ONE, systems, upgradeBillForType, type WorldSnapshot } from '@open-northland/sim';
+import { components, fx, ONE, systems, upgradeBillForType, type WorldSnapshot, TICKS_PER_MINUTE } from '@open-northland/sim';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { num } from '@open-northland/world/game/snapshot/index';
@@ -1260,6 +1260,58 @@ describe('selection details panel model', () => {
     expect(model.experience[2]?.label).toBe('Walka'); // the personal fight counter's label
     // Both own rows show before the fold; the fight row waits behind "1 more".
     expect(experienceShown(model.experience)).toBe(2);
+  });
+
+  it("leads with the trade's school practice, adds it to the trade's track bonus and tells the break once", () => {
+    const WOOD_TRACK = 3;
+    const ctx = {
+      ...sandboxCtx(),
+      jobExperience: [
+        {
+          typeId: WOOD_TRACK,
+          id: 'collector_wood',
+          jobType: JOB_COLLECTOR,
+          goodTypes: [GOOD_WOOD],
+          experienceFactor: 10,
+          baseRepeatCounter: 10,
+        },
+      ],
+    };
+    const HALF_MASTERY = systems.PRACTICE_POINTS_TO_MASTERY / 2;
+    const FIFTH_MASTERY = systems.PRACTICE_POINTS_TO_MASTERY / 5;
+    const TICK = 100;
+    const BREAK_MINUTES = 3;
+    const snapshot = snapshotOf(
+      [
+        {
+          id: 1,
+          components: {
+            Settler: { tribe: 1, jobType: JOB_COLLECTOR },
+            SettlerProgress: {
+              experience: [[WOOD_TRACK, 50]],
+              practice: [
+                [JOB_BUILDER, FIFTH_MASTERY],
+                [JOB_COLLECTOR, HALF_MASTERY],
+              ],
+              // Just under three minutes of break left, which reads as three.
+              practiceReadyAt: TICK + BREAK_MINUTES * TICKS_PER_MINUTE - 1,
+            },
+          },
+        },
+      ],
+      TICK,
+    );
+    const model = buildUnitPanelModel(snapshot, new Set([1]), ctx);
+    if (model.kind !== 'settler') throw new Error('expected a settler model');
+    expect(model.experience.map((r) => ({ practice: r.practice, bonusPct: r.bonusPct, own: r.own }))).toEqual(
+      [
+        { practice: { pct: 50, breakMinutes: BREAK_MINUTES }, bonusPct: null, own: true },
+        { practice: null, bonusPct: systems.experiencePercentWithPractice(50, 50), own: true },
+        { practice: { pct: 20, breakMinutes: null }, bonusPct: null, own: false },
+      ],
+    );
+    // Practice raises the track above what its work alone reads.
+    expect(model.experience[1]?.bonusPct).toBeGreaterThan(systems.experiencePercent(50));
   });
 
   it('states the fight bonuses the weapon in hand buys: damage for a blade, aim for a bow, a heroine none but the cut', () => {

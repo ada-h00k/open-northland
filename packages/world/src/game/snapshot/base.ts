@@ -287,6 +287,39 @@ export function settlerExperienceOf(components: Readonly<Record<string, unknown>
   return points;
 }
 
+/** `player`'s first home nation, the one the seats of his schools follow; undefined when he declares none. */
+export function seatHomeTribeOf(snapshot: WorldSnapshot, player: number): number | undefined {
+  const rules = entitiesWith(snapshot, 'PlayerPlacementRules')[0]?.components.PlayerPlacementRules as
+    | { tribes?: unknown }
+    | undefined;
+  if (!Array.isArray(rules?.tribes)) return undefined;
+  for (const pair of rules.tribes) {
+    if (!Array.isArray(pair) || num(pair[0]) !== player) continue;
+    return Array.isArray(pair[1]) ? num(pair[1][0]) : undefined;
+  }
+  return undefined;
+}
+
+/** A settler's trade practice off `SettlerProgress`, in the shape the sim's practice readviews take:
+ *  trade -> practice points, and the tick his next session may start. */
+export function settlerPracticeOf(components: Readonly<Record<string, unknown>>): {
+  readonly practice: ReadonlyMap<number, number>;
+  readonly practiceReadyAt: number | undefined;
+} {
+  const progress = components.SettlerProgress as
+    | { practice?: unknown; practiceReadyAt?: unknown }
+    | undefined;
+  const practice = new Map<number, number>();
+  if (Array.isArray(progress?.practice))
+    for (const pair of progress.practice) {
+      if (!Array.isArray(pair)) continue;
+      const job = num(pair[0]);
+      const points = num(pair[1]);
+      if (job !== undefined && points !== undefined) practice.set(job, points);
+    }
+  return { practice, practiceReadyAt: num(progress?.practiceReadyAt) };
+}
+
 export function isSettler(e: SnapshotEntity): boolean {
   return e.components.Settler !== undefined;
 }

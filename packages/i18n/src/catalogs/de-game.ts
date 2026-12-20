@@ -182,6 +182,15 @@ export const deGame = {
     schoolProfessions: 'Berufe',
     schoolClose: 'Schließen',
     schoolLearned: 'Bereits erlernt',
+    schoolOwnTrade: 'Aktueller Beruf',
+    schoolPractise: 'Handwerk verfeinern',
+    schoolPractiseTip:
+      'Jeder Ausgewählte übt seinen jetzigen Beruf: Eine Sitzung bringt bis zu {session} Prozentpunkte, und die Schule bringt einen Beruf höchstens auf {cap}%. Danach geht er zurück an die Arbeit.',
+    practiceCooldown: 'Pause nach dem Üben: noch {minutes} min',
+    practiceCapped: 'Die Schule hat schon {cap}% gebracht, weiter nur durch Arbeit',
+    practiceMastered: 'Schon Meister im Handwerk',
+    practiceNoTrade: 'Dieser Beruf gewinnt in der Schule nichts',
+    practiceProgress: 'Verfeinert {target} · noch {seconds} s',
     technologyForbidden: 'In dieser Mission nicht verfügbar',
     technologyRequires: 'Benötigte Entdeckungen:',
     technologyExperience: 'Erfordert Erfahrung oder Ausbildung',
@@ -926,6 +935,10 @@ export const deGame = {
       agreementUpToTooltip: 'Handeln, bis so viel {good} vorhanden ist: {where} · ∞: keine Obergrenze',
       repeats: '{count} Mal',
       repeatsBonus: '{count} Mal, Ertrag +{bonus}%',
+      practiceRow: 'Schule: {trade}',
+      practiceTip: 'In der Schule geübt: {pct}%. Zählt für den Ertrag jeder Methode dieses Berufs.',
+      practiceBreak: 'Nächstes Üben in {minutes} min',
+      practiceBreakShort: 'Pause {minutes} min',
       fightShare: 'Kampferfahrung: {pct}%',
       fightDealt: 'Verursachter Schaden: +{pct}%',
       fightTaken: 'Erlittener Schaden: -{pct}%',
@@ -1864,6 +1877,10 @@ export const deGame = {
         moveFlags: {
           label: 'Abbauer versetzen ihre Fahne automatisch',
           tip: 'Wenn der Rohstoff bei einer Fahne erschöpft ist, wird die Fahne zu einem neuen Vorkommen versetzt, mit {min}–{max} Hexfeldern Abstand zum Vorkommen.',
+        },
+        practiseTrades: {
+          label: 'Untätige Arbeiter ihr Handwerk verfeinern lassen',
+          tip: 'Ein untätiger Arbeiter geht in die Schule und übt seinen jetzigen Beruf, eine Sitzung nach der anderen. Der Assistent hält einen Schulplatz für deine Befehle frei.',
         },
         foundFamilies: {
           label: 'Familien gründen',
