@@ -119,7 +119,7 @@ export interface SettlerPanelModel extends RefusableOrders {
   readonly status: SettlerStatusModel;
   /** Health, then the need bars the person carries. */
   readonly bars: readonly PanelBar[];
-  /** The effects acting on the person's needs, shown with the need bars; empty without them. */
+  /** The modifiers acting on the person's needs, harmful first; empty without any. */
   readonly effects: readonly ActiveEffect[];
   readonly workplace: SettlerWorkplaceRow | null;
   readonly workArea: SettlerWorkAreaRow | null;

@@ -1,41 +1,39 @@
-import type { ButtonIcon } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
-import { components, systems, TICKS_PER_SECOND } from '@open-northland/sim';
+import { components, DEFAULT_NODE_ROUGHNESS, ONE, systems, TICKS_PER_SECOND } from '@open-northland/sim';
+import type { EffectIcon } from '@open-northland/ui/parts/effect-icon';
 import {
   heldWeaponGood,
+  num,
   type SnapshotEntity,
   settlerExperienceOf,
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
 import type { Comp, UnitPanelModelContext } from './context.js';
-import { MEAD_GOOD_ID } from './group.js';
 
-/** The effects the panel can show acting on a person; a new effect adds a kind and its entry below. */
-export type ActiveEffectKind = 'drainRelief' | 'tired';
+/** The modifiers the panel shows acting on a person; a new effect adds a kind and its entry below. */
+export type ActiveEffectKind = 'tired' | 'drainRelief';
 
-/** An effect's picture: a good's icon, or a picture of the map buttons' sheet. */
-export type ActiveEffectIcon =
-  | { readonly kind: 'good'; readonly goodId: string }
-  | { readonly kind: 'picture'; readonly name: ButtonIcon };
+/** Whether an effect hurts the person or helps him. */
+export type ActiveEffectTone = 'harm' | 'boon';
 
-/** One effect acting on a person now. */
+/** One modifier acting on a person now. */
 export interface ActiveEffect {
   readonly kind: ActiveEffectKind;
-  readonly icon: ActiveEffectIcon;
-  /** What the effect does, in one or two sentences. */
+  readonly icon: EffectIcon;
+  readonly tone: ActiveEffectTone;
+  readonly title: string;
+  /** What it changes, with its size, in one or a few sentences. */
   readonly text: string;
   /** Game seconds it still lasts; null for one that holds as long as its cause. */
   readonly secondsLeft: number | null;
+  /** What ends it, for one that holds as long as its cause; null when nothing the player does ends it. */
+  readonly until: string | null;
 }
 
-/** A drain relief shows mead's icon whichever draught started it: a portion of provisions holds a sip of
- *  mead. */
-const RELIEF_ICON: ActiveEffectIcon = { kind: 'good', goodId: MEAD_GOOD_ID };
-const TIRED_ICON: ActiveEffectIcon = { kind: 'picture', name: 'moon' };
 const PERCENT = 100;
 
-/** The effects acting on a person at `tick`, read off its own components: a running drain relief, then
- *  tiredness. */
+/** The effects acting on a person at `tick`, read off its own needs record, the harmful ones first:
+ *  tiredness, then a running drain relief. */
 export function activeEffects(
   ctx: UnitPanelModelContext,
   ent: SnapshotEntity,
@@ -44,37 +42,62 @@ export function activeEffects(
   const needs = storedNeedsOf(ent);
   if (needs === undefined) return [];
   const effects: ActiveEffect[] = [];
+  const tiredness = components.tirednessOfNeeds(needs);
+  if (tiredness !== 'rested') effects.push(tiredEffect(ctx, ent.components as Comp, tiredness));
   const reliefPct = systems.drainReliefPctAt(needs, tick);
   if (reliefPct > 0) {
+    const copy = messages().hud.effects.relief;
     effects.push({
       kind: 'drainRelief',
-      icon: RELIEF_ICON,
-      text: formatMessage(messages().hud.effects.drainRelief, { pct: reliefPct }),
+      icon: 'relief',
+      tone: 'boon',
+      title: copy.title,
+      text: formatMessage(copy.text, { pct: reliefPct }),
       secondsLeft: systems.drainReliefTicksLeft(needs, tick) / TICKS_PER_SECOND,
+      until: null,
     });
   }
-  const tiredness = components.tirednessOfNeeds(needs);
-  if (tiredness !== 'rested') effects.push(tiredEffect(ctx, ent.components, tiredness));
   return effects;
 }
 
-/** Tiredness: a slower walk and swing, and a bowman's lost accuracy where his tiredness costs him any. */
+/** Tiredness: a slower step and swing, and a bowman's lost accuracy where his tiredness costs him any. */
 function tiredEffect(
   ctx: UnitPanelModelContext,
   comps: Comp,
   tiredness: Exclude<components.Tiredness, 'rested'>,
 ): ActiveEffect {
-  const copy = messages().hud.effects;
+  const copy = messages().hud.effects.tired;
   const values = {
-    state: copy.tiredState[tiredness],
+    walk: -walkSpeedChangePct(comps, { tired: true }),
     attack: components.tiredAttackDragPct(tiredness),
     aim: lostAccuracy(ctx, comps, tiredness),
   };
-  const does = formatMessage(values.aim > 0 ? copy.tiredAim : copy.tired, values);
-  const until = formatMessage(copy.untilRested, {
-    pct: (systems.NEED_DRIVE_UNITS * PERCENT) / systems.NEED_RESERVE_UNITS,
-  });
-  return { kind: 'tired', icon: TIRED_ICON, text: `${does} ${until}`, secondsLeft: null };
+  return {
+    kind: 'tired',
+    icon: 'tired',
+    tone: 'harm',
+    title: copy.title[tiredness],
+    text: formatMessage(values.aim > 0 ? copy.textAim : copy.text, values),
+    secondsLeft: null,
+    until: formatMessage(copy.until, {
+      pct: (systems.NEED_DRIVE_UNITS * PERCENT) / systems.NEED_RESERVE_UNITS,
+    }),
+  };
+}
+
+/** The percent `over` changes the person's walking speed by on common land, his shoes as he wears them:
+ *  negative for a slower step. */
+function walkSpeedChangePct(comps: Comp, over: Partial<typeof systems.UNMODIFIED_STEP>): number {
+  const plain = { ...systems.UNMODIFIED_STEP, shoes: wearsLiveBoots(comps) };
+  const before = systems.walkStepTicks(DEFAULT_NODE_ROUGHNESS, plain);
+  const after = systems.walkStepTicks(DEFAULT_NODE_ROUGHNESS, { ...plain, ...over });
+  return Math.round(PERCENT * (before / after - 1));
+}
+
+function wearsLiveBoots(comps: Comp): boolean {
+  const boots = (comps.Equipment as { boots?: { degreeOfUse?: unknown } | null } | undefined)?.boots;
+  const used = boots == null ? undefined : num(boots.degreeOfUse);
+  return used !== undefined && used < ONE;
 }
 
 /** The points of accuracy `tiredness` takes off the person's shots: none without a bow or the sim's fight

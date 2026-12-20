@@ -1,4 +1,4 @@
-import { GOOD_BOW_SHORT, GOOD_SWORD_SHORT } from '@open-northland/content/catalog/ids/index';
+import { GOOD_BOW_SHORT, GOOD_SHOES, GOOD_SWORD_SHORT } from '@open-northland/content/catalog/ids/index';
 import { JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import { type EntitySnapshot, ONE, systems } from '@open-northland/sim';
@@ -12,8 +12,14 @@ const RELIEF_SECONDS = 10;
 /** Half the personal fight counter: 61% of a bowman's shots fly true rested, 46% with no Stamina left. */
 const HALF_FIGHT = 50;
 
-/** A soldier with `weapon` in hand, Stamina at `fatigue` (a deficit), and the needs record's `extra` fields. */
-function soldier(weapon: number, fatigue: number, extra: Record<string, unknown> = {}): EntitySnapshot {
+/** A soldier with `weapon` in hand, Stamina at `fatigue` (a deficit), and `extra` components or needs
+ *  record fields. */
+function soldier(
+  weapon: number,
+  fatigue: number,
+  needs: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {},
+): EntitySnapshot {
   return {
     id: 1,
     components: {
@@ -22,9 +28,14 @@ function soldier(weapon: number, fatigue: number, extra: Record<string, unknown>
       SettlerProgress: {
         experience: [[systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(HALF_FIGHT)]],
       },
-      SettlerNeeds: { hunger: 0, fatigue, enjoyment: 0, piety: 0, asOf: 0, drain: 'all', ...extra },
+      SettlerNeeds: { hunger: 0, fatigue, enjoyment: 0, piety: 0, asOf: 0, drain: 'all', ...needs },
+      ...extra,
     },
   };
+}
+
+function effectsOf(ent: EntitySnapshot, tick = 0) {
+  return activeEffects(sandboxCtx(), ent, tick);
 }
 
 describe('active effects', () => {
@@ -35,34 +46,59 @@ describe('active effects', () => {
   });
   afterEach(() => setActiveLocale(previous));
 
-  it('lists a running drain relief under the mead icon with the seconds it still lasts, and nothing once it ran out', () => {
+  it('lists a running drain relief with the seconds it still lasts, and nothing once it ran out', () => {
     const relieved = soldier(GOOD_SWORD_SHORT, 0, RELIEF);
-    expect(activeEffects(sandboxCtx(), relieved, 0)).toEqual([
+    expect(effectsOf(relieved)).toEqual([
       {
         kind: 'drainRelief',
-        icon: { kind: 'good', goodId: 'mead' },
+        icon: 'relief',
+        tone: 'boon',
+        title: 'Pokrzepienie',
         text: 'Energia i Wytrzymałość spadają o 40% wolniej.',
         secondsLeft: RELIEF_SECONDS,
+        until: null,
       },
     ]);
-    expect(activeEffects(sandboxCtx(), relieved, RELIEF.reliefUntil + 1)).toEqual([]);
+    expect(effectsOf(relieved, RELIEF.reliefUntil + 1)).toEqual([]);
   });
 
-  it('lists tiredness under the moon with what it costs, a bowman his lost accuracy, while it holds', () => {
-    const ctx = sandboxCtx();
-    const tired = activeEffects(ctx, soldier(GOOD_SWORD_SHORT, systems.NEED_DRIVE_THRESHOLD), 0);
-    expect(tired).toEqual([
+  it('lists tiredness with its slower step and swing, a bowman his lost accuracy, while it holds', () => {
+    expect(effectsOf(soldier(GOOD_SWORD_SHORT, systems.NEED_DRIVE_THRESHOLD))).toEqual([
       {
         kind: 'tired',
-        icon: { kind: 'picture', name: 'moon' },
-        text: 'Zmęczenie: chodzi wolniej i atakuje o 10% wolniej. Mija, gdy Wytrzymałość wzrośnie powyżej 20%.',
+        icon: 'tired',
+        tone: 'harm',
+        title: 'Zmęczenie',
+        text: 'Chodzi o 20% wolniej i atakuje o 10% wolniej.',
         secondsLeft: null,
+        until: 'Mija, gdy Wytrzymałość wzrośnie powyżej 20%.',
       },
     ]);
-    const [spentBowman] = activeEffects(ctx, soldier(GOOD_BOW_SHORT, ONE), 0);
+    const [spentBowman] = effectsOf(soldier(GOOD_BOW_SHORT, ONE));
+    expect(spentBowman?.title).toBe('Wyczerpanie');
     expect(spentBowman?.text).toBe(
-      'Wyczerpanie: chodzi wolniej, atakuje o 20% wolniej i ma o 15 pkt mniej Celności. Mija, gdy Wytrzymałość wzrośnie powyżej 20%.',
+      'Chodzi o 20% wolniej, atakuje o 20% wolniej i ma o 15 pkt mniej Celności.',
     );
-    expect(activeEffects(ctx, soldier(GOOD_SWORD_SHORT, 0), 0)).toEqual([]);
+    expect(effectsOf(soldier(GOOD_SWORD_SHORT, 0))).toEqual([]);
+  });
+
+  it('counts a shod walker’s tired step against his shod one', () => {
+    const shod = soldier(
+      GOOD_SWORD_SHORT,
+      systems.NEED_DRIVE_THRESHOLD,
+      {},
+      {
+        Equipment: {
+          weapon: { goodType: GOOD_SWORD_SHORT, degreeOfUse: 0 },
+          boots: { goodType: GOOD_SHOES, degreeOfUse: 0 },
+        },
+      },
+    );
+    expect(effectsOf(shod)[0]?.text).toBe('Chodzi o 25% wolniej i atakuje o 10% wolniej.');
+  });
+
+  it('orders tiredness before the drain relief', () => {
+    const both = soldier(GOOD_SWORD_SHORT, ONE, RELIEF);
+    expect(effectsOf(both).map((effect) => effect.kind)).toEqual(['tired', 'drainRelief']);
   });
 });

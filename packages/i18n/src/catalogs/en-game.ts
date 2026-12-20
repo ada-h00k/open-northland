@@ -528,12 +528,15 @@ export const enGame = {
     needRelieved: 'drops {pct}% slower',
     /** The settler panel's row of effects acting on a person: each icon's tooltip. */
     effects: {
-      drainRelief: 'Energy and Stamina drop {pct}% slower.',
       timeLeft: '{time} left.',
-      tiredState: { tired: 'Tired', spent: 'Exhausted' },
-      tired: '{state}: walks slower and attacks {attack}% slower.',
-      tiredAim: '{state}: walks slower, attacks {attack}% slower and has {aim} points less Accuracy.',
-      untilRested: 'Until Stamina is above {pct}%.',
+      more: 'More effects: {count}',
+      relief: { title: 'Fortified', text: 'Energy and Stamina drop {pct}% slower.' },
+      tired: {
+        title: { tired: 'Tired', spent: 'Exhausted' },
+        text: 'Walks {walk}% slower and attacks {attack}% slower.',
+        textAim: 'Walks {walk}% slower, attacks {attack}% slower and has {aim} points less Accuracy.',
+        until: 'Until Stamina is above {pct}%.',
+      },
     },
     religion: 'Religion',
     attack: 'Attack',

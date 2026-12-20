@@ -13,6 +13,7 @@ import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createSocket, type Socket } from '@open-northland/ui/parts/socket';
 import type { SettlerPanelModel, SettlerStatusModel } from '../../details-panel/model/index.js';
 import type { SettlerPanelDeps } from './actions.js';
+import { createEffectsStrip } from './effects.js';
 import { equipmentSockets, type SocketSpec, socketsKey } from './equipment.js';
 
 /** Design px of the carried good in its well (foundation.css `.on-good-well`). */
@@ -42,7 +43,8 @@ export function statusTone(status: SettlerStatusModel): StatusTone {
 }
 
 /** The portrait block: the live figure's frame as the centre-view button, and beside it the column
- *  with the sockets at the top and the status strip along the frame's floor. */
+ *  with the sockets at the top, the strip of the modifiers acting on the person at their right, and the
+ *  status strip along the frame's floor. */
 export interface PortraitSection {
   readonly element: HTMLElement;
   /** The frame the renderer paints the live figure through. */
@@ -59,11 +61,12 @@ export function createPortraitSection(deps: SettlerPanelDeps, entity: () => numb
   frame.addEventListener('contextmenu', (event) =>
     actions.openOrders(entity(), { x: event.clientX, y: event.clientY }),
   );
-  const beside = element('div', 'on-portrait__beside');
+  const beside = element('div', 'on-portrait__beside on-portrait__beside--effects');
   const equipment = element('div', 'on-equipment');
   const wornRow = element('div', 'on-equip-row');
   const bagRow = element('div', 'on-equip-row');
   equipment.append(wornRow, bagRow);
+  const effects = createEffectsStrip();
   const status = element('div', 'on-status-strip', '<i class="on-status-strip__dot"></i><span></span>');
   status.tabIndex = 0;
   const statusHead = status.children[1];
@@ -87,7 +90,7 @@ export function createPortraitSection(deps: SettlerPanelDeps, entity: () => numb
     if (shownLostGoal !== null) actions.centreNode(shownLostGoal);
   });
   status.append(lostGoal, carrying);
-  beside.append(equipment, status);
+  beside.append(equipment, effects.element, status);
   row.append(frame, beside);
 
   let shownSockets = '';
@@ -135,6 +138,7 @@ export function createPortraitSection(deps: SettlerPanelDeps, entity: () => numb
       setTip(frame, copy.centre);
       setAttribute(frame, 'aria-label', copy.centre);
       updateSockets(model);
+      effects.update(model.effects);
       const words = statusText(model.status);
       write(statusHead, words);
       setTip(status, words);

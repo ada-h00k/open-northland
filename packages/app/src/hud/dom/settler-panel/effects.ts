@@ -1,59 +1,97 @@
-import { BUTTON_ICONS } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
-import { buttonIconMarkup } from '@open-northland/ui/parts/button-icon';
-import { element, setChildren, setTip } from '@open-northland/ui/parts/dom';
-import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import { element, setAttribute, setChildren, setTip, write } from '@open-northland/ui/parts/dom';
+import { effectIconMarkup } from '@open-northland/ui/parts/effect-icon';
 import type { ActiveEffect } from '../../details-panel/model/index.js';
 import { countdownText } from '../countdown.js';
 
-/** Design px of an effect's icon: under the section title's line, so a shown row moves nothing. */
-const EFFECT_ICON_PX = 16;
+/** The cells the strip beside the equipment holds: as many as fit the height of the two socket rows. */
+export const EFFECT_STRIP_CELLS = 3;
 
-/** An effect's tooltip: what it does, and how long it still lasts when it runs out on its own. */
-export function effectTooltip(effect: ActiveEffect): string {
-  if (effect.secondsLeft === null) return effect.text;
-  const left = formatMessage(messages().hud.effects.timeLeft, { time: countdownText(effect.secondsLeft) });
-  return `${effect.text} ${left}`;
+/** One cell of the strip: an effect, or the last cell standing for the effects that did not fit. */
+export type EffectCell =
+  | { readonly kind: 'effect'; readonly effect: ActiveEffect }
+  | { readonly kind: 'more'; readonly effects: readonly ActiveEffect[] };
+
+/** The strip's cells: every effect while they fit, else the first ones and a last cell for the rest, so
+ *  the strip never grows past the equipment. */
+export function effectCells(effects: readonly ActiveEffect[]): readonly EffectCell[] {
+  const one = (effect: ActiveEffect): EffectCell => ({ kind: 'effect', effect });
+  if (effects.length <= EFFECT_STRIP_CELLS) return effects.map(one);
+  const shown = EFFECT_STRIP_CELLS - 1;
+  return [...effects.slice(0, shown).map(one), { kind: 'more', effects: effects.slice(shown) }];
 }
 
-/** The icons of the effects acting on a person, one each with its tooltip. Empty, it takes no room. */
-export interface EffectsRow {
+/** An effect's tooltip: its name, what it changes, then how long it still lasts or what ends it. */
+export function effectTooltip(effect: ActiveEffect): string {
+  const lines = [effect.title, effect.text];
+  if (effect.secondsLeft !== null) {
+    lines.push(formatMessage(messages().hud.effects.timeLeft, { time: countdownText(effect.secondsLeft) }));
+  } else if (effect.until !== null) {
+    lines.push(effect.until);
+  }
+  return lines.join('\n');
+}
+
+/** A cell's tooltip; the last cell's lists the effects it stands for. */
+export function cellTooltip(cell: EffectCell): string {
+  return cell.kind === 'effect' ? effectTooltip(cell.effect) : cell.effects.map(effectTooltip).join('\n\n');
+}
+
+/** What decides a cell's element: a change rebuilds the strip, anything else patches its tooltips. */
+function cellKey(cell: EffectCell): string {
+  return cell.kind === 'effect' ? `${cell.effect.kind}:${cell.effect.icon}` : `+${cell.effects.length}`;
+}
+
+/** The modifiers acting on a person, a column of icons beside the equipment, each with its tooltip. Its
+ *  room is kept while it is empty, so a shown effect moves nothing. */
+export interface EffectsStrip {
   readonly element: HTMLElement;
   update(effects: readonly ActiveEffect[]): void;
 }
 
-export function createEffectsRow(icons: GoodIconPainter): EffectsRow {
-  const root = element('span', 'on-effects');
+export function createEffectsStrip(): EffectsStrip {
+  const root = element('div', 'on-effects');
+  setAttribute(root, 'role', 'list');
   let shown = '';
-  let cells: HTMLElement[] = [];
-  const cellOf = (effect: ActiveEffect): HTMLElement => {
-    const { icon } = effect;
-    if (icon.kind === 'picture') {
-      return element(
-        'span',
-        'on-effect',
-        buttonIconMarkup(BUTTON_ICONS.indexOf(icon.name), 'on-effect__picture'),
-      );
+  let nodes: HTMLElement[] = [];
+  const nodeOf = (cell: EffectCell): HTMLElement => {
+    if (cell.kind === 'more') {
+      const node = element('span', 'on-effect on-effect--more');
+      write(node, `+${cell.effects.length}`);
+      return node;
     }
-    const cell = element('span', 'on-effect', goodIconMarkup(EFFECT_ICON_PX));
-    const frame = cell.querySelector('.on-good__frame');
-    if (frame instanceof HTMLElement) icons(frame, icon.goodId, EFFECT_ICON_PX);
-    return cell;
+    const { effect } = cell;
+    return element(
+      'span',
+      `on-effect on-effect--${effect.tone}`,
+      effectIconMarkup(effect.icon, 'on-effect__icon'),
+    );
   };
   return {
     element: root,
     update(effects): void {
-      const key = effects
-        .map(({ kind, icon }) => `${kind}:${icon.kind === 'good' ? icon.goodId : icon.name}`)
-        .join(',');
+      const cells = effectCells(effects);
+      const key = cells.map(cellKey).join(',');
       if (key !== shown) {
         shown = key;
-        cells = effects.map(cellOf);
-        setChildren(root, cells);
+        nodes = cells.map(nodeOf);
+        for (const node of nodes) {
+          node.tabIndex = 0;
+          setAttribute(node, 'role', 'listitem');
+        }
+        setChildren(root, nodes);
       }
-      effects.forEach((effect, index) => {
-        const cell = cells[index];
-        if (cell !== undefined) setTip(cell, effectTooltip(effect));
+      cells.forEach((cell, index) => {
+        const node = nodes[index];
+        if (node === undefined) return;
+        setAttribute(
+          node,
+          'aria-label',
+          cell.kind === 'effect'
+            ? cell.effect.title
+            : formatMessage(messages().hud.effects.more, { count: cell.effects.length }),
+        );
+        setTip(node, cellTooltip(cell));
       });
     },
   };

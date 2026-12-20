@@ -25,8 +25,8 @@ import { type VehiclePanelModel, vehiclePanelModel } from './vehicle.js';
 
 export {
   type ActiveEffect,
-  type ActiveEffectIcon,
   type ActiveEffectKind,
+  type ActiveEffectTone,
   activeEffects,
 } from './active-effects.js';
 export { type PanelBar, remainingPct } from './bars.js';
