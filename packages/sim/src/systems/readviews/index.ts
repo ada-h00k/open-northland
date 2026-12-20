@@ -177,7 +177,6 @@ export {
   mayAttack,
   mayHunt,
   nationKeepsSpecies,
-  nationTraitsOf,
   playableTribes,
   productionBonusTenthsOf,
   slayAtomicOfSpecies,

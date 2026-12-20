@@ -8,7 +8,6 @@ import {
   houseOnAnyGround,
   huntCadaverPctOf,
   jobSightNodesOf,
-  nationTraitsOf,
   productionBonusTenthsOf,
   soldierDrillLimitOf,
   soldierWalkDrainPctOf,
@@ -66,7 +65,6 @@ describe('nation trait accessors', () => {
   const content = nationContent();
 
   it("read a nation's traits", () => {
-    expect(nationTraitsOf(content, EGYPT)?.huntCadaverPct).toBe(150);
     expect(productionBonusTenthsOf(content, EGYPT, CROCKERY)).toBe(5);
     expect(productionBonusTenthsOf(content, EGYPT, WOOD)).toBe(0);
     expect(carriesFree(content, EGYPT, COLLECTOR, IRON)).toBe(true);
@@ -93,7 +91,6 @@ describe('nation trait accessors', () => {
   });
 
   it('give the neutral value for a tribe without traits', () => {
-    expect(nationTraitsOf(content, VIKING)).toBeUndefined();
     expect(productionBonusTenthsOf(content, VIKING, CROCKERY)).toBe(0);
     expect(workPacePctOf(content, VIKING, COLLECTOR, STONE)).toBe(100);
     expect(carriesFree(content, VIKING, COLLECTOR, STONE)).toBe(false);

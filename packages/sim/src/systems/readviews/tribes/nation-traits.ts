@@ -62,11 +62,6 @@ function nationLookupOf(content: ContentSet, tribe: number): NationLookup | unde
   return byTribe.get(tribe);
 }
 
-/** The traits `tribe`'s nation carries, or undefined for a tribe with none. */
-export function nationTraitsOf(content: ContentSet, tribe: number): NationTraits | undefined {
-  return nationLookupOf(content, tribe)?.traits;
-}
-
 /** Extra output tenths per completed workshop cycle of `good`; 0 without the trait. */
 export function productionBonusTenthsOf(content: ContentSet, tribe: number, good: number): number {
   return nationLookupOf(content, tribe)?.productionBonusTenths.get(good) ?? 0;
