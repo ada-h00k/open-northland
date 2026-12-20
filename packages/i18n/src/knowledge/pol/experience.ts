@@ -27,6 +27,10 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',
         },
         {
+          p: '[[article:nations|Frankom]] premia z doświadczenia w warsztatach rośnie {{nation.frank.workshopCurveFactor}} razy szybciej, więc do pełnej wydajności potrzebują mniej partii. Doświadczenie do nowych zawodów zbierają jak inni.',
+          when: 'nation.frank.workshopCurveFactor',
+        },
+        {
           h: 'Ile pracy trzeba',
         },
         {
@@ -142,6 +146,18 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'Im więcej punktów, tym wolniej przybywają w walce: przy {{combat.fightGainSamplePoints}} pkt ciosy i strzały, zadane i przyjęte, dają {{combat.fightGainSamplePct}}% swoich punktów, a tuż przed pełnym licznikiem {{combat.fightGainAtFullPct}}%. Musztra zawsze daje pełne {{coinDrill.points}} pkt.',
+        },
+        {
+          p: '[[article:nations|Wikingowie]] zdobywają w walce ×{{nation.viking.fightXpFactor}} punktów.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
+          p: '[[article:nations|Bizantyjczycy]] zdobywają w walce tylko ×{{nation.byzantine.fightXpFactor}} punktów, za to ćwiczą w Koszarach aż do {{nation.byzantine.drillLimit}} pkt.',
+          when: 'nation.byzantine.drillLimit',
+        },
+        {
+          p: 'Bizantyjskiemu żołnierzowi musztra daje {{nation.byzantine.coinPoints}} pkt za monetę.',
+          when: 'nation.byzantine.coinPoints',
         },
         {
           p: 'Pięść i każda broń liczą się tak samo, strzały [[job:hunter|Myśliwego]] też. Doświadczenie zostaje po zmianie broni i zawodu. Kto ma {{coinDrill.limit}} pkt lub więcej, już nie ćwiczy, resztę zdobywa w walce. Gdy walka albo nowy rozkaz przerwie musztrę, moneta wraca, a punktów nie ma. Idzie tylu żołnierzy, ile Koszary mają wolnych monet, najpierw najbliżsi; reszta zostaje na miejscu.',

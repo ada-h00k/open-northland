@@ -409,6 +409,10 @@ export const WORLD: ArticleGroup = {
             foot: 'Частокол, дорога и знак ничего не открывают. Солдат и [[job:hunter|Охотник]] находят цель и в тумане, а [[good:catapult|Катапульта]] сама стреляет только по тому, что видит.',
           },
         },
+        {
+          p: 'Сарацинский [[job:scout|Разведчик]] видит на {{nation.saracen.scoutSight}} гексов: [[article:nations|Бонусы народов]].',
+          when: 'nation.saracen.scoutSight',
+        },
       ],
       see: ['article:scout', 'article:stances', 'article:catapult', 'article:diplomacy', 'job:scout'],
     },
@@ -510,6 +514,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           p: 'Что оставляет взрослое животное, показывает его карточка. Детёныш, добытый Охотником, даёт половину этого, Жеребёнок только 1 [[good:leather|Кожу]]. Детёныш, убитый кем-то другим, не оставляет ничего.',
+        },
+        {
+          p: 'Франкский Охотник получает с каждой добычи на {{nation.frank.cadaverPct}}% больше штук, с округлением вниз: [[article:nations|Бонусы народов]].',
+          when: 'nation.frank.cadaverPct',
         },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
@@ -826,7 +834,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Еда на ребёнка',
-                'Сколько еды пара тратит на ребёнка, у каждого игрока. Стандартная игра берёт {{family.childFood}}.',
+                'Сколько еды пара тратит на ребёнка, у каждого игрока. Стандартная игра берёт {{family.childFood}}. Некоторые народы платят больше, всего не более {{family.childFoodMax}}: [[article:nations|Бонусы народов]].',
               ],
               [
                 'Взросление детей',

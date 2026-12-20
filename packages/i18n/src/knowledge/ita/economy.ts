@@ -55,6 +55,14 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
+          p: 'I [[article:nations|Saraceni]] costruiscono il Pozzo su qualsiasi terreno edificabile.',
+          when: 'nation.saracen.wellAnyGround',
+        },
+        {
+          p: 'Gli [[article:nations|Egizi]] costruiscono il Pozzo su qualsiasi terreno edificabile.',
+          when: 'nation.egypt.wellAnyGround',
+        },
+        {
           h: 'Quanto dura la costruzione',
         },
         {
@@ -76,6 +84,10 @@ export const ECONOMY: ArticleGroup = {
             num: [1, 2],
             foot: "L'abitazione 1 costa {{build.homeUnits}} pezzi di materiale. I tempi includono solo i colpi, e 1 colpo dura {{build.swingSeconds}} s.",
           },
+        },
+        {
+          p: 'Un costruttore [[article:nations|egizio]] lavora il {{nation.egypt.buildPacePct}}% più in fretta.',
+          when: 'nation.egypt.buildPacePct',
         },
         {
           h: 'Colpi per 1 pezzo di materiale',
@@ -364,6 +376,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'Solo il tempo di lavoro, senza esperienza e senza attrezzo, escluso il cammino.',
           },
+        },
+        {
+          p: 'I [[article:nations|Vichinghi]] abbattono alberi il {{nation.viking.woodPacePct}}% e pescano il {{nation.viking.fishPacePct}}% più in fretta.',
+          when: 'nation.viking.woodPacePct',
+        },
+        {
+          p: 'Gli [[article:nations|Egizi]] estraggono pietra il {{nation.egypt.stonePacePct}}%, ferro il {{nation.egypt.ironPacePct}}% e oro il {{nation.egypt.goldPacePct}}% più in fretta.',
+          when: 'nation.egypt.stonePacePct',
         },
         {
           p: "Un albero abbattuto resta a terra come tronco con {{gather.treeYield}} pezzi, e l'estrattore li porta via 1 alla volta. Ogni pezzo di una roccia o di un giacimento cade a terra lì accanto. Le impostazioni avanzate «Risorse di base» e «Giacimenti», scelte prima dell'inizio della partita, moltiplicano la scorta di alberi, funghi, rocce e giacimenti che la mappa colloca all'inizio.",
@@ -897,6 +917,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: "Un passo non dura mai meno di {{step.shortest}} s. Penalità è tutto ciò che supera un passo con le scarpe su strada: terreno più difficile, piedi nudi e le aggiunte di questa tabella. L'Amuleto del vento ne conta la somma al {{step.amuletPenaltyPct}}%, arrotondata per eccesso. Il peso non rallenta gli eroi. Quanto rallenta un carretto: [[article:vehicles|Veicoli e navi]].",
           },
+        },
+        {
+          p: 'Presso i [[article:nations|Vichinghi]] il pescatore con il pesce e l’estrattore con il legno camminano senza il supplemento per il carico.',
+          when: 'nation.viking.woodCarrySaved',
+        },
+        {
+          p: 'Presso gli [[article:nations|Egizi]] l’estrattore con pietra, ferro o oro cammina senza il supplemento per il carico.',
+          when: 'nation.egypt.stoneCarrySaved',
         },
         {
           h: 'Peso di armi e armature',

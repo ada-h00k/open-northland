@@ -27,6 +27,10 @@ export const EXPERIENCE: ArticleGroup = {
           p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",
         },
         {
+          p: 'For the [[article:nations|Franks]] the experience bonus in workshops grows {{nation.frank.workshopCurveFactor}} times faster, so they reach full output in fewer batches. They earn the experience for new trades like everyone else.',
+          when: 'nation.frank.workshopCurveFactor',
+        },
+        {
           h: 'How much work it takes',
         },
         {
@@ -147,6 +151,18 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'The more points, the slower battle adds them: at {{combat.fightGainSamplePoints}} points blows and shots, dealt and taken, give {{combat.fightGainSamplePct}}% of their points, and just short of a full counter {{combat.fightGainAtFullPct}}%. The coin drill always gives its full {{coinDrill.points}} points.',
+        },
+        {
+          p: '[[article:nations|Vikings]] gain combat points ×{{nation.viking.fightXpFactor}}.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
+          p: '[[article:nations|Byzantines]] gain combat points only ×{{nation.byzantine.fightXpFactor}}, but drill in the Barracks up to {{nation.byzantine.drillLimit}} points.',
+          when: 'nation.byzantine.drillLimit',
+        },
+        {
+          p: 'Drill gives a Byzantine soldier {{nation.byzantine.coinPoints}} points a coin.',
+          when: 'nation.byzantine.coinPoints',
         },
         {
           p: "Fists and every weapon count alike, and [[job:hunter|Hunter's]] shots count too. Experience stays after a change of weapon or profession. A soldier with {{coinDrill.limit}} points or more no longer drills and earns the rest in battle. A drill cut short by a fight or a new order gives the coin back and no points. Only as many soldiers go as the Barracks has free coins, the nearest first; the rest stay where they are.",

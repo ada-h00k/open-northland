@@ -88,6 +88,14 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: "Combat costs [[article:nations|Vikings]] only {{nation.viking.combatPct}}% a minute. The Hunter's shot costs them as much as anyone else.",
+          when: 'nation.viking.combatPct',
+        },
+        {
+          p: 'A marching Saracen soldier loses only {{nation.saracen.soldierWalkDrainPct}}% of the Energy and Stamina others lose to time and walking: [[article:nations|Nation Bonuses]].',
+          when: 'nation.saracen.soldierWalkDrainPct',
+        },
+        {
           h: 'Thresholds',
         },
         {
@@ -332,6 +340,14 @@ export const SETTLERS: ArticleGroup = {
       name: 'Family and Home',
       lead: 'A child needs {{family.childFood}} pieces of food to be born.',
       blocks: [
+        {
+          p: 'Food for a child among the [[article:nations|Franks]]: {{nation.frank.childFood}}.',
+          when: 'nation.frank.childFood',
+        },
+        {
+          p: 'Food for a child among the [[article:nations|Byzantines]]: {{nation.byzantine.childFood}}.',
+          when: 'nation.byzantine.childFood',
+        },
         {
           h: 'Assigning a dwelling',
         },

@@ -27,6 +27,10 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'У выбранного своего поселенца видна звезда мастерства. Она появляется, когда его лучший навык в профессии доходит до {{star.step}}%, и растёт каждые {{star.step}}% до {{star.full}}%. Носильщику она не положена.',
         },
         {
+          p: 'У [[article:nations|франков]] бонус опыта в мастерских растёт в {{nation.frank.workshopCurveFactor}} раза быстрее, поэтому они выходят на полную выработку за меньшее число партий. Опыт для новых профессий они набирают как все.',
+          when: 'nation.frank.workshopCurveFactor',
+        },
+        {
           h: 'Сколько нужно работы',
         },
         {
@@ -147,6 +151,18 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'Чем больше очков, тем медленнее бой их прибавляет: при {{combat.fightGainSamplePoints}} очках нанесённые и полученные удары и выстрелы дают {{combat.fightGainSamplePct}}% своих очков, а перед самым полным счётчиком {{combat.fightGainAtFullPct}}%. Муштра всегда даёт все {{coinDrill.points}} очков.',
+        },
+        {
+          p: '[[article:nations|Викинги]] получают в бою ×{{nation.viking.fightXpFactor}} очков.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
+          p: '[[article:nations|Византийцы]] получают в бою лишь ×{{nation.byzantine.fightXpFactor}} очков, зато тренируются в Казармах до {{nation.byzantine.drillLimit}} очков.',
+          when: 'nation.byzantine.drillLimit',
+        },
+        {
+          p: 'Муштра даёт византийскому солдату {{nation.byzantine.coinPoints}} очков за монету.',
+          when: 'nation.byzantine.coinPoints',
         },
         {
           p: 'Кулак и любое оружие считаются одинаково, выстрелы [[job:hunter|Охотника]] тоже. Опыт сохраняется при смене оружия и профессии. Тот, у кого {{coinDrill.limit}} очков или больше, больше не упражняется и добирает остальное в бою. Если бой или новый приказ прервёт муштру, монета возвращается, а очков нет. Идут столько солдат, сколько в Казармах свободных монет, ближайшие первыми; остальные остаются на месте.',

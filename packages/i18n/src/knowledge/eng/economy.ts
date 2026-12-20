@@ -52,6 +52,14 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
+          p: '[[article:nations|Saracens]] build the Well on any buildable ground.',
+          when: 'nation.saracen.wellAnyGround',
+        },
+        {
+          p: '[[article:nations|Egyptians]] build the Well on any buildable ground.',
+          when: 'nation.egypt.wellAnyGround',
+        },
+        {
           h: 'How long building takes',
         },
         {
@@ -73,6 +81,10 @@ export const ECONOMY: ArticleGroup = {
             num: [1, 2],
             foot: 'Dwelling 1 costs {{build.homeUnits}} pieces of material. Times cover the strokes alone, and 1 stroke takes {{build.swingSeconds}} s.',
           },
+        },
+        {
+          p: 'An [[article:nations|Egyptian]] Builder works {{nation.egypt.buildPacePct}}% faster.',
+          when: 'nation.egypt.buildPacePct',
         },
         {
           h: 'Strokes per 1 piece of material',
@@ -354,6 +366,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'Working time only, with no experience and no tool, not counting the walk.',
           },
+        },
+        {
+          p: '[[article:nations|Vikings]] chop trees {{nation.viking.woodPacePct}}% and fish {{nation.viking.fishPacePct}}% faster.',
+          when: 'nation.viking.woodPacePct',
+        },
+        {
+          p: '[[article:nations|Egyptians]] mine stone {{nation.egypt.stonePacePct}}%, iron {{nation.egypt.ironPacePct}}% and gold {{nation.egypt.goldPacePct}}% faster.',
+          when: 'nation.egypt.stonePacePct',
         },
         {
           p: 'A felled tree stays as a log with {{gather.treeYield}} pieces, and the Extractor carries them off 1 at a time. Every piece from a rock or deposit drops on the ground beside it. The advanced settings "Basic resources" and "Ore deposits", chosen before the game starts, multiply the stock of the trees, mushrooms, rocks and deposits the map places at the start.',
@@ -864,6 +884,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'A step never takes less than {{step.shortest}} s. A penalty is anything over a step in shoes on a road: rougher ground, bare feet and the additions in this table. The Wind Amulet counts their sum at {{step.amuletPenaltyPct}}%, rounded up. Weight does not slow heroes. How much a cart slows: [[article:vehicles|Vehicles and Ships]].',
           },
+        },
+        {
+          p: 'A [[article:nations|Viking]] Fisherman carrying fish and Extractor carrying wood walk without the load penalty.',
+          when: 'nation.viking.woodCarrySaved',
+        },
+        {
+          p: 'An [[article:nations|Egyptian]] Extractor carrying stone, iron or gold walks without the load penalty.',
+          when: 'nation.egypt.stoneCarrySaved',
         },
         {
           h: 'Weapon and armour weight',

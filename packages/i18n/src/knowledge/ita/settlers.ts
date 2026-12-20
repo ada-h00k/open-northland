@@ -88,6 +88,14 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: 'Ai [[article:nations|Vichinghi]] il combattimento costa solo il {{nation.viking.combatPct}}% al minuto. Il tiro del cacciatore costa loro quanto agli altri.',
+          when: 'nation.viking.combatPct',
+        },
+        {
+          p: 'Un soldato saraceno in marcia perde solo il {{nation.saracen.soldierWalkDrainPct}}% dell’Energia e della Resistenza che gli altri perdono col tempo e camminando: [[article:nations|Bonus dei popoli]].',
+          when: 'nation.saracen.soldierWalkDrainPct',
+        },
+        {
           h: 'Soglie',
         },
         {
@@ -331,6 +339,14 @@ export const SETTLERS: ArticleGroup = {
       name: 'Famiglia e casa',
       lead: 'Per nascere, un bambino ha bisogno di {{family.childFood}} unità di cibo.',
       blocks: [
+        {
+          p: 'Cibo per un bambino presso i [[article:nations|Franchi]]: {{nation.frank.childFood}}.',
+          when: 'nation.frank.childFood',
+        },
+        {
+          p: 'Cibo per un bambino presso i [[article:nations|Bizantini]]: {{nation.byzantine.childFood}}.',
+          when: 'nation.byzantine.childFood',
+        },
         {
           h: "Assegnare un'abitazione",
         },

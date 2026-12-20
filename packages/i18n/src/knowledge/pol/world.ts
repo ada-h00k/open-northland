@@ -402,6 +402,10 @@ export const WORLD: ArticleGroup = {
             foot: 'Palisada, droga i drogowskaz niczego nie odsłaniają. Żołnierz i [[job:hunter|Myśliwy]] znajdą cel także we mgle, a [[good:catapult|Katapulta]] sama strzela tylko do tego, co widzi.',
           },
         },
+        {
+          p: 'Saraceński [[job:scout|Zwiadowca]] widzi na {{nation.saracen.scoutSight}} hexów: [[article:nations|Premie narodów]].',
+          when: 'nation.saracen.scoutSight',
+        },
       ],
       see: ['article:scout', 'article:stances', 'article:catapult', 'article:diplomacy', 'job:scout'],
     },
@@ -499,6 +503,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           p: 'Co zostawia dorosłe zwierzę, podaje jego karta. Młode upolowane przez Myśliwego daje połowę tego, Koń młody tylko 1 [[good:leather|Skórę]]. Młode zabite przez kogoś innego nie zostawia nic.',
+        },
+        {
+          p: 'U Franków Myśliwy dostaje z każdej zdobyczy o {{nation.frank.cadaverPct}}% więcej sztuk, w zaokrągleniu w dół: [[article:nations|Premie narodów]].',
+          when: 'nation.frank.cadaverPct',
         },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
@@ -815,7 +823,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Jedzenie za dziecko',
-                'Ile jedzenia para zużywa na dziecko, u każdego gracza. Gra standardowa bierze {{family.childFood}}.',
+                'Ile jedzenia para zużywa na dziecko, u każdego gracza. Gra standardowa bierze {{family.childFood}}. Niektóre narody płacą więcej, łącznie najwyżej {{family.childFoodMax}}: [[article:nations|Premie narodów]].',
               ],
               [
                 'Dorastanie dzieci',

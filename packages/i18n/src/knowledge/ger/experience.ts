@@ -27,6 +27,10 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%. Träger haben keinen.',
         },
         {
+          p: 'Bei den [[article:nations|Franken]] wächst der Erfahrungsbonus in Werkstätten {{nation.frank.workshopCurveFactor}}-mal so schnell, sie erreichen die volle Leistung also nach weniger Chargen. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
+          when: 'nation.frank.workshopCurveFactor',
+        },
+        {
           h: 'Wie viel Arbeit nötig ist',
         },
         {
@@ -147,6 +151,18 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'Je mehr Punkte, desto langsamer kommen im Kampf neue hinzu: bei {{combat.fightGainSamplePoints}} Punkten bringen ausgeteilte und erlittene Schläge und Schüsse {{combat.fightGainSamplePct}}% ihrer Punkte, kurz vor dem vollen Zähler {{combat.fightGainAtFullPct}}%. Das Exerzieren bringt immer die vollen {{coinDrill.points}} Punkte.',
+        },
+        {
+          p: '[[article:nations|Wikinger]] sammeln im Kampf ×{{nation.viking.fightXpFactor}} Punkte.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
+          p: '[[article:nations|Byzantiner]] sammeln im Kampf nur ×{{nation.byzantine.fightXpFactor}} Punkte, drillen dafür in der Kaserne bis {{nation.byzantine.drillLimit}} Punkte.',
+          when: 'nation.byzantine.drillLimit',
+        },
+        {
+          p: 'Der Drill gibt einem byzantinischen Soldaten {{nation.byzantine.coinPoints}} Punkte pro Münze.',
+          when: 'nation.byzantine.coinPoints',
         },
         {
           p: 'Faust und jede Waffe zählen gleich, die Schüsse des [[job:hunter|Jägers]] auch. Die Erfahrung bleibt nach einem Waffen- oder Berufswechsel. Wer {{coinDrill.limit}} Punkte oder mehr hat, exerziert nicht mehr und holt sich den Rest im Kampf. Unterbrechen ein Kampf oder ein neuer Befehl das Exerzieren, kommt die Münze zurück, Punkte gibt es keine. Es gehen nur so viele Soldaten, wie die Kaserne freie Münzen hat, die nächsten zuerst; die übrigen bleiben stehen.',

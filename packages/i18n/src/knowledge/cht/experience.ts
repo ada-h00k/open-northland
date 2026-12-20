@@ -27,6 +27,10 @@ export const EXPERIENCE: ArticleGroup = {
           p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。搬運工沒有星標。',
         },
         {
+          p: '[[article:nations|法蘭克人]]在作坊裡的經驗加成增長速度是{{nation.frank.workshopCurveFactor}}倍，用更少的批次就能達到滿產。解鎖新職業的經驗和別人漲得一樣快。',
+          when: 'nation.frank.workshopCurveFactor',
+        },
+        {
           h: '需要多少工作量',
         },
         {
@@ -137,6 +141,18 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: '點數越多，戰鬥中漲得越慢：到 {{combat.fightGainSamplePoints}} 點時，出手和挨打的每一擊、每一箭只給原來 {{combat.fightGainSamplePct}}% 的點數，快滿時只給 {{combat.fightGainAtFullPct}}%。金幣操練始終給足 {{coinDrill.points}} 點。',
+        },
+        {
+          p: '[[article:nations|維京人]]在戰鬥中獲得 ×{{nation.viking.fightXpFactor}} 的點數。',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
+          p: '[[article:nations|拜占庭人]]在戰鬥中只獲得 ×{{nation.byzantine.fightXpFactor}} 的點數，但在兵營裡可以一直操練到 {{nation.byzantine.drillLimit}} 點。',
+          when: 'nation.byzantine.drillLimit',
+        },
+        {
+          p: '拜占庭士兵每枚金幣操練得 {{nation.byzantine.coinPoints}} 點。',
+          when: 'nation.byzantine.coinPoints',
         },
         {
           p: '拳頭和任何武器都一樣，[[job:hunter|獵人]]的射擊也算。更換武器或職業後經驗保留。達到 {{coinDrill.limit}} 點及以上的人不再操練，其餘的要在戰鬥中獲得。戰鬥或新命令打斷操練時，金幣退回，不得點數。兵營有幾枚空閒金幣就去幾名士兵，離得最近的先去；其餘的留在原地。',

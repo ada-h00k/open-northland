@@ -421,6 +421,10 @@ export const WORLD: ArticleGroup = {
             foot: 'Palisaden, Straßen und Wegweiser decken nichts auf. Soldaten und [[job:hunter|Jäger]] finden ihr Ziel auch im Nebel, das [[good:catapult|Katapult]] schießt von selbst aber nur auf das, was es sieht.',
           },
         },
+        {
+          p: 'Ein sarazenischer [[job:scout|Kundschafter]] sieht {{nation.saracen.scoutSight}} Hexfelder weit: [[article:nations|Boni der Völker]].',
+          when: 'nation.saracen.scoutSight',
+        },
       ],
       see: ['article:scout', 'article:stances', 'article:catapult', 'article:diplomacy', 'job:scout'],
     },
@@ -522,6 +526,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           p: 'Was ein erwachsenes Tier hinterlässt, steht auf seiner Karte. Ein vom Jäger erlegtes Jungtier bringt die Hälfte davon, ein Fohlen nur 1 [[good:leather|Leder]]. Ein Jungtier, das jemand anderes tötet, hinterlässt nichts.',
+        },
+        {
+          p: 'Ein fränkischer Jäger bekommt aus jeder Beute {{nation.frank.cadaverPct}}% mehr Stücke, abgerundet: [[article:nations|Boni der Völker]].',
+          when: 'nation.frank.cadaverPct',
         },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
@@ -850,7 +858,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Nahrung pro Kind',
-                'Wie viel Nahrung ein Paar für ein Kind ausgibt, bei jedem Spieler. Das Standardspiel nimmt {{family.childFood}}.',
+                'Wie viel Nahrung ein Paar für ein Kind ausgibt, bei jedem Spieler. Das Standardspiel nimmt {{family.childFood}}. Manche Völker zahlen mehr, insgesamt höchstens {{family.childFoodMax}}: [[article:nations|Boni der Völker]].',
               ],
               [
                 'Aufwachsen der Kinder',

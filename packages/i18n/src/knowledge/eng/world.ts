@@ -413,6 +413,10 @@ export const WORLD: ArticleGroup = {
             foot: 'Stockades, roads and signposts reveal nothing. Soldiers and [[job:hunter|Hunters]] find targets in fog too, but a [[good:catapult|Catapult]] fires on its own only at what it can see.',
           },
         },
+        {
+          p: 'A Saracen [[job:scout|Scout]] sees {{nation.saracen.scoutSight}} hexes: [[article:nations|Nation Bonuses]].',
+          when: 'nation.saracen.scoutSight',
+        },
       ],
       see: ['article:scout', 'article:stances', 'article:catapult', 'article:diplomacy', 'job:scout'],
     },
@@ -510,6 +514,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           p: 'What an adult animal leaves is on its card. A young one killed by a Hunter gives half of that, a young Horse just 1 [[good:leather|Leather]]. A young one killed by anyone else leaves nothing.',
+        },
+        {
+          p: 'A Frankish Hunter gets {{nation.frank.cadaverPct}}% more pieces from every kill, rounded down: [[article:nations|Nation Bonuses]].',
+          when: 'nation.frank.cadaverPct',
         },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
@@ -829,7 +837,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Food per child',
-                'The food a couple spends on a child, for every player. The standard game takes {{family.childFood}}.',
+                'The food a couple spends on a child, for every player. The standard game takes {{family.childFood}}. Some nations pay more, at most {{family.childFoodMax}} in all: [[article:nations|Nation Bonuses]].',
               ],
               [
                 'Childhood length',

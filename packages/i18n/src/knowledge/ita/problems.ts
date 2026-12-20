@@ -42,7 +42,7 @@ export const PROBLEMS: ArticleGroup = {
           faq: [
             [
               'Non nascono bambini',
-              "Una coppia ha bisogno di un'abitazione comune e di {{family.childFood}} porzioni di cibo in dispensa. Un messaggio dice cosa manca: «Senza abitazione», «Abitazione incompiuta», «Vivono separati», «Niente cibo in casa». «Marito assente» significa che il marito è mercante, esploratore, soldato o eroe e non torna a casa. Puoi anche ordinare figli con i contatori «Figlie» e «Figli» dell'[[article:assistant|Assistente]]. Altro: [[article:family|Famiglia e casa]].",
+              "Una coppia ha bisogno di un'abitazione comune e di {{family.childFood}} porzioni di cibo in dispensa. Un messaggio dice cosa manca: «Senza abitazione», «Abitazione incompiuta», «Vivono separati», «Niente cibo in casa». «Marito assente» significa che il marito è mercante, esploratore, soldato o eroe e non torna a casa. Puoi anche ordinare figli con i contatori «Figlie» e «Figli» dell'[[article:assistant|Assistente]]. Altro: [[article:family|Famiglia e casa]]. Alcuni popoli pagano di più: [[article:nations|Bonus dei popoli]].",
             ],
             [
               'Hanno fame con il magazzino pieno',

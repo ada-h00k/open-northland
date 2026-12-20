@@ -88,6 +88,14 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: 'Бой снимает с [[article:nations|викингов]] лишь {{nation.viking.combatPct}}% в минуту. Выстрел Охотника стоит им столько же, сколько остальным.',
+          when: 'nation.viking.combatPct',
+        },
+        {
+          p: 'Сарацинский солдат на марше теряет лишь {{nation.saracen.soldierWalkDrainPct}}% той Энергии и Стамины, что другие теряют со временем и при ходьбе: [[article:nations|Бонусы народов]].',
+          when: 'nation.saracen.soldierWalkDrainPct',
+        },
+        {
           h: 'Пороги',
         },
         {
@@ -326,6 +334,14 @@ export const SETTLERS: ArticleGroup = {
       name: 'Семья и жилище',
       lead: 'Для рождения ребёнка нужно {{family.childFood}} шт. еды.',
       blocks: [
+        {
+          p: 'Еда на ребёнка у [[article:nations|франков]]: {{nation.frank.childFood}}.',
+          when: 'nation.frank.childFood',
+        },
+        {
+          p: 'Еда на ребёнка у [[article:nations|византийцев]]: {{nation.byzantine.childFood}}.',
+          when: 'nation.byzantine.childFood',
+        },
         {
           h: 'Назначение жилища',
         },

@@ -27,6 +27,10 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%. I trasportatori non la ricevono.',
         },
         {
+          p: 'Per i [[article:nations|Franchi]] il bonus dell’esperienza nelle botteghe cresce {{nation.frank.workshopCurveFactor}} volte più in fretta, quindi arrivano alla produzione piena con meno cicli. L’esperienza per nuove professioni la guadagnano come tutti.',
+          when: 'nation.frank.workshopCurveFactor',
+        },
+        {
           h: 'Quanto lavoro serve',
         },
         {
@@ -147,6 +151,18 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'Più punti si hanno, più lentamente la battaglia ne aggiunge: a {{combat.fightGainSamplePoints}} punti colpi e tiri, inferti e subiti, danno il {{combat.fightGainSamplePct}}% dei loro punti, e poco prima del contatore pieno il {{combat.fightGainAtFullPct}}%. L’esercitazione dà sempre tutti i suoi {{coinDrill.points}} punti.',
+        },
+        {
+          p: 'I [[article:nations|Vichinghi]] guadagnano punti di combattimento ×{{nation.viking.fightXpFactor}}.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
+          p: 'I [[article:nations|Bizantini]] guadagnano punti di combattimento solo ×{{nation.byzantine.fightXpFactor}}, ma si addestrano in caserma fino a {{nation.byzantine.drillLimit}} punti.',
+          when: 'nation.byzantine.drillLimit',
+        },
+        {
+          p: 'L’addestramento dà a un soldato bizantino {{nation.byzantine.coinPoints}} punti per moneta.',
+          when: 'nation.byzantine.coinPoints',
         },
         {
           p: 'Pugni e ogni arma contano allo stesso modo, anche i tiri del [[job:hunter|cacciatore]]. L’esperienza resta dopo un cambio d’arma o di professione. Chi ha {{coinDrill.limit}} punti o più non si esercita più e guadagna il resto in battaglia. Se una battaglia o un nuovo ordine interrompe l’esercitazione, la moneta torna indietro e non dà punti. Partono solo tanti soldati quante sono le monete libere della caserma, i più vicini per primi; gli altri restano dove sono.',

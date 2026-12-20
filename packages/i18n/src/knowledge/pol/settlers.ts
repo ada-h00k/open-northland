@@ -82,6 +82,14 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: 'Walka zabiera [[article:nations|Wikingom]] tylko {{nation.viking.combatPct}}% na minutę. Strzał Myśliwego kosztuje ich tyle co innych.',
+          when: 'nation.viking.combatPct',
+        },
+        {
+          p: 'Saraceński żołnierz w marszu traci tylko {{nation.saracen.soldierWalkDrainPct}}% Energii i Wytrzymałości, które inni tracą z czasem i od chodzenia: [[article:nations|Premie narodów]].',
+          when: 'nation.saracen.soldierWalkDrainPct',
+        },
+        {
           h: 'Progi',
         },
         {
@@ -321,6 +329,14 @@ export const SETTLERS: ArticleGroup = {
       name: 'Rodzina i dom',
       lead: 'Do narodzin dziecka potrzebne są {{family.childFood}} sztuki jedzenia.',
       blocks: [
+        {
+          p: 'Jedzenie za dziecko u [[article:nations|Franków]]: {{nation.frank.childFood}}.',
+          when: 'nation.frank.childFood',
+        },
+        {
+          p: 'Jedzenie za dziecko u [[article:nations|Bizantyjczyków]]: {{nation.byzantine.childFood}}.',
+          when: 'nation.byzantine.childFood',
+        },
         {
           h: 'Przydział domu',
         },

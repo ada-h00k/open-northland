@@ -49,6 +49,14 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
+          p: '[[article:nations|Сарацины]] строят Колодец на любой земле, где можно строить.',
+          when: 'nation.saracen.wellAnyGround',
+        },
+        {
+          p: '[[article:nations|Египтяне]] строят Колодец на любой земле, где можно строить.',
+          when: 'nation.egypt.wellAnyGround',
+        },
+        {
           h: 'Сколько длится постройка',
         },
         {
@@ -70,6 +78,10 @@ export const ECONOMY: ArticleGroup = {
             num: [1, 2],
             foot: 'Жилище 1 стоит {{build.homeUnits}} шт. материала. Считается только время самих ударов, 1 удар длится {{build.swingSeconds}} с.',
           },
+        },
+        {
+          p: '[[article:nations|Египетский]] Строитель работает на {{nation.egypt.buildPacePct}}% быстрее.',
+          when: 'nation.egypt.buildPacePct',
         },
         {
           h: 'Ударов на 1 шт. материала',
@@ -348,6 +360,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'Время самой работы без опыта и инструмента, без ходьбы.',
           },
+        },
+        {
+          p: '[[article:nations|Викинги]] рубят деревья на {{nation.viking.woodPacePct}}% и ловят рыбу на {{nation.viking.fishPacePct}}% быстрее.',
+          when: 'nation.viking.woodPacePct',
+        },
+        {
+          p: '[[article:nations|Египтяне]] добывают камень на {{nation.egypt.stonePacePct}}%, железо на {{nation.egypt.ironPacePct}}% и золото на {{nation.egypt.goldPacePct}}% быстрее.',
+          when: 'nation.egypt.stonePacePct',
         },
         {
           p: 'Срубленное дерево остаётся стволом с {{gather.treeYield}} шт., и Добытчик уносит их по 1. Каждая штука со скалы или залежи падает на землю рядом. Дополнительные настройки «Основные ресурсы» и «Месторождения», выбранные до начала игры, умножают запас деревьев, грибов, скал и залежей, которые карта ставит в начале.',
@@ -858,6 +878,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'Шаг никогда не бывает короче {{step.shortest}} с. Штраф: всё сверх шага в обуви по дороге, то есть более трудная местность, босые ноги и надбавки из этой таблицы. Амулет Ветра считает их сумму на {{step.amuletPenaltyPct}}%, с округлением вверх. Героев вес не замедляет. Насколько замедляется повозка: [[article:vehicles|Машины и корабли]].',
           },
+        },
+        {
+          p: 'У [[article:nations|викингов]] Рыбак с рыбой и Добытчик с деревом ходят без надбавки за груз.',
+          when: 'nation.viking.woodCarrySaved',
+        },
+        {
+          p: 'У [[article:nations|египтян]] Добытчик с камнем, железом или золотом ходит без надбавки за груз.',
+          when: 'nation.egypt.stoneCarrySaved',
         },
         {
           h: 'Вес оружия и доспехов',

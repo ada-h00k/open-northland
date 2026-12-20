@@ -42,7 +42,7 @@ export const PROBLEMS: ArticleGroup = {
           faq: [
             [
               'Es werden keine Kinder geboren',
-              'Ein Paar braucht ein gemeinsames Wohnhaus und {{family.childFood}} Stück Essen in der Speisekammer. Die Meldung sagt, was fehlt: „Kein Familienheim“, „Haus nicht fertig“, „Getrennte Haushalte“, „Keine Nahrung vorrätig“. „Ehemann abwesend“ heißt, dass der Mann Händler, Kundschafter, Soldat oder Held ist und nicht nach Hause kommt. Kinder kannst du auch mit den Zählern „Töchter“ und „Söhne“ im [[article:assistant|Assistenten]] bestellen. Mehr: [[article:family|Familie und Wohnhaus]].',
+              'Ein Paar braucht ein gemeinsames Wohnhaus und {{family.childFood}} Stück Essen in der Speisekammer. Die Meldung sagt, was fehlt: „Kein Familienheim“, „Haus nicht fertig“, „Getrennte Haushalte“, „Keine Nahrung vorrätig“. „Ehemann abwesend“ heißt, dass der Mann Händler, Kundschafter, Soldat oder Held ist und nicht nach Hause kommt. Kinder kannst du auch mit den Zählern „Töchter“ und „Söhne“ im [[article:assistant|Assistenten]] bestellen. Mehr: [[article:family|Familie und Wohnhaus]]. Manche Völker zahlen mehr: [[article:nations|Boni der Völker]].',
             ],
             [
               'Hunger trotz vollem Lager',

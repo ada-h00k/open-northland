@@ -76,6 +76,14 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: '战斗每分钟只扣[[article:nations|维京人]]{{nation.viking.combatPct}}%。猎人的射击对他们的消耗和别人一样。',
+          when: 'nation.viking.combatPct',
+        },
+        {
+          p: '行军中的萨拉森士兵只损失别人随时间和走路所失体力和耐力的{{nation.saracen.soldierWalkDrainPct}}%：[[article:nations|民族加成]]。',
+          when: 'nation.saracen.soldierWalkDrainPct',
+        },
+        {
           h: '阈值',
         },
         {
@@ -304,6 +312,14 @@ export const SETTLERS: ArticleGroup = {
       name: '家庭与住所',
       lead: '生一个孩子需要{{family.childFood}}份食物。',
       blocks: [
+        {
+          p: '[[article:nations|法兰克人]]生一个孩子花{{nation.frank.childFood}}份食物。',
+          when: 'nation.frank.childFood',
+        },
+        {
+          p: '[[article:nations|拜占庭人]]生一个孩子花{{nation.byzantine.childFood}}份食物。',
+          when: 'nation.byzantine.childFood',
+        },
         {
           h: '分配住所',
         },

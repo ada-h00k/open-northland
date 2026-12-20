@@ -371,6 +371,10 @@ export const WORLD: ArticleGroup = {
             foot: '木柵欄、道路和路標不揭開迷霧。士兵和[[job:hunter|獵人]]在迷霧中也能找到目標，[[good:catapult|投石機]]卻只會自動打看得見的目標。',
           },
         },
+        {
+          p: '薩拉森的[[job:scout|偵察兵]]能看{{nation.saracen.scoutSight}}格：[[article:nations|民族加成]]。',
+          when: 'nation.saracen.scoutSight',
+        },
       ],
       see: ['article:scout', 'article:stances', 'article:catapult', 'article:diplomacy', 'job:scout'],
     },
@@ -462,6 +466,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           p: '成年動物留下什麼，見其卡片。獵人獵到的幼崽產出減半，幼馬只有1份[[good:leather|皮革]]。被其他人殺死的幼崽什麼都不留。',
+        },
+        {
+          p: '法蘭克獵人從每隻獵物多得{{nation.frank.cadaverPct}}%的件數，向下取整：[[article:nations|民族加成]]。',
+          when: 'nation.frank.cadaverPct',
         },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
@@ -739,7 +747,7 @@ export const WORLD: ArticleGroup = {
               ['職業學習減速', '職業所需經驗成倍增加，學校的課程也成倍延長。'],
               [
                 '每個孩子的食物',
-                '一對夫妻為一個孩子花費的食物，對每名玩家都適用。標準遊戲為{{family.childFood}}。',
+                '一對夫妻為一個孩子花費的食物，對每名玩家都適用。標準遊戲為{{family.childFood}}。有些民族花得更多，總共最多{{family.childFoodMax}}份：[[article:nations|民族加成]]。',
               ],
               ['兒童成長時間', '嬰兒和兒童的成長時間成倍延長。顯示的年齡仍然達到同樣的歲數。'],
             ],

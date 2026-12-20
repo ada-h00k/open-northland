@@ -52,6 +52,14 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
+          p: '[[article:nations|Sarazenen]] bauen den Brunnen auf jedem bebaubaren Boden.',
+          when: 'nation.saracen.wellAnyGround',
+        },
+        {
+          p: '[[article:nations|Ägypter]] bauen den Brunnen auf jedem bebaubaren Boden.',
+          when: 'nation.egypt.wellAnyGround',
+        },
+        {
           h: 'Wie lange der Bau dauert',
         },
         {
@@ -73,6 +81,10 @@ export const ECONOMY: ArticleGroup = {
             num: [1, 2],
             foot: 'Wohnhaus 1 kostet {{build.homeUnits}} Stück Baustoff. Gezählt wird nur die Zeit der Arbeitsschläge, 1 Arbeitsschlag dauert {{build.swingSeconds}} s.',
           },
+        },
+        {
+          p: 'Ein [[article:nations|ägyptischer]] Bauarbeiter arbeitet {{nation.egypt.buildPacePct}}% schneller.',
+          when: 'nation.egypt.buildPacePct',
         },
         {
           h: 'Arbeitsschläge je 1 Stück Baustoff',
@@ -354,6 +366,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'Reine Arbeitszeit ohne Erfahrung und Werkzeug, ohne Laufwege.',
           },
+        },
+        {
+          p: '[[article:nations|Wikinger]] fällen Bäume {{nation.viking.woodPacePct}}% und fischen {{nation.viking.fishPacePct}}% schneller.',
+          when: 'nation.viking.woodPacePct',
+        },
+        {
+          p: '[[article:nations|Ägypter]] bauen Stein {{nation.egypt.stonePacePct}}%, Eisen {{nation.egypt.ironPacePct}}% und Gold {{nation.egypt.goldPacePct}}% schneller ab.',
+          when: 'nation.egypt.stonePacePct',
         },
         {
           p: 'Ein gefällter Baum bleibt als Stamm mit {{gather.treeYield}} Stück liegen, und der Abbauer trägt sie einzeln weg. Jedes Stück aus Fels oder Lagerstätte fällt daneben zu Boden. Die erweiterten Einstellungen „Grundrohstoffe“ und „Erzvorkommen“, vor Spielbeginn gewählt, vervielfachen den Vorrat der Bäume, Pilze, Felsen und Lagerstätten, die die Karte zu Beginn setzt.',
@@ -867,6 +887,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'Ein Schritt dauert nie weniger als {{step.shortest}} s. Aufschlag ist alles über einem Schritt mit Schuhen auf der Straße: schwereres Gelände, nackte Füße und die Zuschläge dieser Tabelle. Das Windamulett zählt ihre Summe zu {{step.amuletPenaltyPct}}%, aufgerundet. Helden bremst das Gewicht nicht. Wie stark ein Karren bremst: [[article:vehicles|Fahrzeuge und Schiffe]].',
           },
+        },
+        {
+          p: 'Bei den [[article:nations|Wikingern]] gehen ein Fischer mit Fisch und ein Abbauer mit Holz ohne den Lastzuschlag.',
+          when: 'nation.viking.woodCarrySaved',
+        },
+        {
+          p: 'Bei den [[article:nations|Ägyptern]] geht ein Abbauer mit Stein, Eisen oder Gold ohne den Lastzuschlag.',
+          when: 'nation.egypt.stoneCarrySaved',
         },
         {
           h: 'Gewicht von Waffe und Rüstung',

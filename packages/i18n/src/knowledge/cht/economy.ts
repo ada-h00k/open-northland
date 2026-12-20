@@ -40,6 +40,14 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
+          p: '[[article:nations|薩拉森人]]可以在任何能建造的地面上建水井。',
+          when: 'nation.saracen.wellAnyGround',
+        },
+        {
+          p: '[[article:nations|埃及人]]可以在任何能建造的地面上建水井。',
+          when: 'nation.egypt.wellAnyGround',
+        },
+        {
           h: '建造時長',
         },
         {
@@ -61,6 +69,10 @@ export const ECONOMY: ArticleGroup = {
             num: [1, 2],
             foot: '一級民居需要{{build.homeUnits}}份材料。時長只算敲擊，每次敲擊{{build.swingSeconds}}秒。',
           },
+        },
+        {
+          p: '[[article:nations|埃及]]建築工人幹活快{{nation.egypt.buildPacePct}}%。',
+          when: 'nation.egypt.buildPacePct',
         },
         {
           h: '每1份材料的敲擊數',
@@ -308,6 +320,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: '只算工作時間，沒有經驗和工具，也不含走路。',
           },
+        },
+        {
+          p: '[[article:nations|維京人]]砍樹快{{nation.viking.woodPacePct}}%，捕魚快{{nation.viking.fishPacePct}}%。',
+          when: 'nation.viking.woodPacePct',
+        },
+        {
+          p: '[[article:nations|埃及人]]開採石頭快{{nation.egypt.stonePacePct}}%，鐵快{{nation.egypt.ironPacePct}}%，金快{{nation.egypt.goldPacePct}}%。',
+          when: 'nation.egypt.stonePacePct',
         },
         {
           p: '砍倒的樹變成帶{{gather.treeYield}}份木材的樹幹，採集者每次搬1份。岩石或礦床每採出一份，都掉在旁邊地上。開局前選擇的進階設定「基礎資源」和「礦藏」會成倍提高地圖開局放置的樹木、蘑菇、岩石和礦床的儲量。',
@@ -796,6 +816,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: '每步至少{{step.shortest}}秒。懲罰指超出穿鞋走道路一步的部分：更難走的地形、赤腳及本表各項加成。疾風護符只計其總和的{{step.amuletPenaltyPct}}%，向上取整。英雄不受重量減速。車輛減速多少：[[article:vehicles|載具與船隻]]。',
           },
+        },
+        {
+          p: '[[article:nations|維京]]漁夫帶魚、採集者帶木材走路時沒有負重附加。',
+          when: 'nation.viking.woodCarrySaved',
+        },
+        {
+          p: '[[article:nations|埃及]]採集者帶石頭、鐵或金走路時沒有負重附加。',
+          when: 'nation.egypt.stoneCarrySaved',
         },
         {
           h: '武器和護甲重量',

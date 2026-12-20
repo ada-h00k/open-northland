@@ -49,6 +49,14 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
+          p: '[[article:nations|Saraceni]] stawiają Studnię na każdym gruncie, na którym da się budować.',
+          when: 'nation.saracen.wellAnyGround',
+        },
+        {
+          p: '[[article:nations|Egipcjanie]] stawiają Studnię na każdym gruncie, na którym da się budować.',
+          when: 'nation.egypt.wellAnyGround',
+        },
+        {
           h: 'Ile trwa budowa',
         },
         {
@@ -70,6 +78,10 @@ export const ECONOMY: ArticleGroup = {
             num: [1, 2],
             foot: 'Dom 1 kosztuje {{build.homeUnits}} sztuki materiału. Liczony jest sam czas uderzeń, 1 uderzenie trwa {{build.swingSeconds}} s.',
           },
+        },
+        {
+          p: 'U [[article:nations|Egipcjan]] Budowniczy pracuje o {{nation.egypt.buildPacePct}}% szybciej.',
+          when: 'nation.egypt.buildPacePct',
         },
         {
           h: 'Uderzeń na 1 sztukę materiału',
@@ -351,6 +363,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'Czas samej pracy bez doświadczenia i narzędzia, bez dojścia.',
           },
+        },
+        {
+          p: '[[article:nations|Wikingowie]] rąbią drzewa o {{nation.viking.woodPacePct}}% i łowią ryby o {{nation.viking.fishPacePct}}% szybciej.',
+          when: 'nation.viking.woodPacePct',
+        },
+        {
+          p: '[[article:nations|Egipcjanie]] wydobywają kamień o {{nation.egypt.stonePacePct}}%, żelazo o {{nation.egypt.ironPacePct}}% i złoto o {{nation.egypt.goldPacePct}}% szybciej.',
+          when: 'nation.egypt.stonePacePct',
         },
         {
           p: 'Ścięte drzewo zostaje jako pień z {{gather.treeYield}} sztukami, a Zbieracz odnosi je po 1. Każda sztuka ze skały lub złoża spada na ziemię obok. Zaawansowane ustawienia "Surowce podstawowe" i "Złoża", wybierane przed startem gry, mnożą zapas drzew, grzybów, skał i złóż, które mapa stawia na starcie.',
@@ -861,6 +881,14 @@ export const ECONOMY: ArticleGroup = {
             ],
             foot: 'Krok nigdy nie trwa krócej niż {{step.shortest}} s. Karą jest wszystko ponad krok w butach po drodze: trudniejszy teren, bose stopy i dodatki z tej tabeli. Amulet Wiatru liczy ich sumę w {{step.amuletPenaltyPct}}%, w górę. Bohaterów ciężar nie spowalnia. Ile zwalnia wóz: [[article:vehicles|Pojazdy i statki]].',
           },
+        },
+        {
+          p: 'U [[article:nations|Wikingów]] Rybak z rybą i Zbieracz z drewnem idą bez dodatku za ładunek.',
+          when: 'nation.viking.woodCarrySaved',
+        },
+        {
+          p: 'U [[article:nations|Egipcjan]] Zbieracz z kamieniem, żelazem lub złotem idzie bez dodatku za ładunek.',
+          when: 'nation.egypt.stoneCarrySaved',
         },
         {
           h: 'Ciężar broni i pancerza',

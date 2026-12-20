@@ -433,6 +433,10 @@ export const WORLD: ArticleGroup = {
             foot: 'Palizzate, strade e cartelli indicatori non rivelano nulla. Soldati e [[job:hunter|cacciatori]] trovano bersagli anche nella nebbia, ma una [[good:catapult|Catapulta]] spara da sola solo a ciò che vede.',
           },
         },
+        {
+          p: 'Un [[job:scout|Esploratore]] saraceno vede a {{nation.saracen.scoutSight}} esagoni: [[article:nations|Bonus dei popoli]].',
+          when: 'nation.saracen.scoutSight',
+        },
       ],
       see: ['article:scout', 'article:stances', 'article:catapult', 'article:diplomacy', 'job:scout'],
     },
@@ -534,6 +538,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           p: 'Cosa lascia un animale adulto è indicato sulla sua scheda. Un piccolo ucciso da un cacciatore dà la metà, un piccolo di cavallo solo 1 [[good:leather|Cuoio]]. Un piccolo ucciso da chiunque altro non lascia nulla.',
+        },
+        {
+          p: 'Un cacciatore franco ricava da ogni preda il {{nation.frank.cadaverPct}}% di pezzi in più, arrotondato per difetto: [[article:nations|Bonus dei popoli]].',
+          when: 'nation.frank.cadaverPct',
         },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
@@ -865,7 +873,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Cibo per figlio',
-                'Quanto cibo una coppia spende per un figlio, per ogni giocatore. La partita standard ne prende {{family.childFood}}.',
+                'Quanto cibo una coppia spende per un figlio, per ogni giocatore. La partita standard ne prende {{family.childFood}}. Alcuni popoli pagano di più, in tutto al massimo {{family.childFoodMax}}: [[article:nations|Bonus dei popoli]].',
               ],
               [
                 'Crescita dei bambini',
