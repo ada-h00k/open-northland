@@ -1,4 +1,5 @@
 import { EQUIP_CLASS_BY_SLUG } from '@open-northland/content/catalog/ids/economy/goods';
+import type { SoldierTraits } from '@open-northland/data';
 import { type Messages, messages } from '@open-northland/i18n';
 import { DEFAULT_NODE_ROUGHNESS, systems } from '@open-northland/sim';
 import type {
@@ -53,6 +54,10 @@ export interface BlowModifiers {
   readonly defense: boolean;
   /** A person target's own fight points, which cut the blows he takes. */
   readonly targetPoints: number;
+  /** Percent a person target's shield lets through a blow from the front or a side. */
+  readonly shieldPct: number;
+  /** Percent a person target takes in his armour as a soldier of his nation. */
+  readonly wornPct: number;
 }
 
 export const NO_MODIFIERS: BlowModifiers = {
@@ -61,6 +66,8 @@ export const NO_MODIFIERS: BlowModifiers = {
   strength: false,
   defense: false,
   targetPoints: 0,
+  shieldPct: PERCENT,
+  wornPct: PERCENT,
 };
 
 /** Each person target's armour good, by the column its armour row names. */
@@ -178,8 +185,21 @@ export function isRanged(weapon: Pick<KnowledgeWeapon, 'mainType'>): boolean {
   return weapon.mainType === WEAPON_MAIN_TYPE.BOW || weapon.mainType === WEAPON_MAIN_TYPE.CATAPULT;
 }
 
+/** Whether a person's shield takes this blow: one from the front or a side that is no catapult's stone. */
+export function meetsShield(weapon: Pick<KnowledgeWeapon, 'mainType'>, modifiers: BlowModifiers): boolean {
+  return modifiers.direction !== HIT_DIRECTION.behind && weapon.mainType !== WEAPON_MAIN_TYPE.CATAPULT;
+}
+
 export type BlowStepId =
-  'base' | 'block' | 'defense' | 'direction' | 'experience' | 'floor' | 'strength' | 'targetExperience';
+  | 'base'
+  | 'block'
+  | 'defense'
+  | 'direction'
+  | 'experience'
+  | 'floor'
+  | 'guard'
+  | 'strength'
+  | 'targetExperience';
 
 /** One step of a blow: `value` is the damage after it, `applies` says whether the rules run it here. */
 export interface BlowStep {
@@ -201,8 +221,9 @@ export function takesStrengthAmulet(weapon: Pick<KnowledgeWeapon, 'id'>): boolea
 /**
  * One blow in the sim's order: direction for a person or a monster, blocking for a person, then the
  * striker's raises (fight experience on a soldier's melee blow at anything but a vehicle, and the strength
- * amulet, added into one raise), then for a person the defence amulet and his own fight experience, multiplied in one
- * truncation. A blow never heals, so a last `floor` step stops the sum at zero.
+ * amulet, added into one raise), then for a person his shield and his nation's soldier trait in one
+ * truncation, then the defence amulet and his own fight experience, multiplied in one truncation. A blow
+ * never heals, so a last `floor` step stops the sum at zero.
  */
 export function blowSteps(
   weapon: StrikingWeapon,
@@ -221,18 +242,23 @@ export function blowSteps(
   const raised = experienced ? systems.withDealtBonuses(blocked, units) : blocked;
   const amulet = modifiers.strength && takesStrengthAmulet(weapon);
   const strong = amulet ? systems.withDealtBonuses(blocked, units, STRENGTH_PCT) : raised;
-  const shielded =
-    person && modifiers.defense ? systems.scaledTakenDamage(strong, DEFENSE_TAKEN_PCT) : strong;
+  const shieldPct = meetsShield(weapon, modifiers) ? modifiers.shieldPct : PERCENT;
+  const guarded = person
+    ? systems.scaledTakenDamage(strong, systems.guardedPct(shieldPct, modifiers.wornPct))
+    : strong;
+  const defended =
+    person && modifiers.defense ? systems.scaledTakenDamage(guarded, DEFENSE_TAKEN_PCT) : guarded;
   const takenPct = modifiers.defense ? DEFENSE_TAKEN_PCT : PERCENT;
   const targetUnits = systems.fightUnitsOfPoints(modifiers.targetPoints);
-  const hardened = person ? systems.withTakenBonuses(strong, targetUnits, takenPct) : shielded;
+  const hardened = person ? systems.withTakenBonuses(guarded, targetUnits, takenPct) : defended;
   return [
     { id: 'base', value: base, applies: true },
     { id: 'direction', value: directed, applies: faced },
     { id: 'block', value: blocked, applies: person },
     { id: 'experience', value: raised, applies: experienced },
     { id: 'strength', value: strong, applies: takesStrengthAmulet(weapon) },
-    { id: 'defense', value: shielded, applies: person },
+    { id: 'guard', value: guarded, applies: person },
+    { id: 'defense', value: defended, applies: person },
     { id: 'targetExperience', value: hardened, applies: person },
     { id: 'floor', value: Math.max(0, hardened), applies: hardened < 0 },
   ];
@@ -290,12 +316,23 @@ export function secondsForHits(hits: number, weapon: KnowledgeWeapon): number | 
   return clip === null ? null : Math.ceil(hits / weapon.blows) * clip;
 }
 
-/** A step's length with shoes on common land under `equipmentWeight`. */
-export function stepSeconds(equipmentWeight: number, shoes = true): number {
+/** What `tribe`'s trained soldiers have by nature; null where they have nothing. */
+export function soldierTraitsOfTribe(base: KnowledgeBase, tribe: number): SoldierTraits | null {
+  return base.tribes.find((t) => t.typeId === tribe)?.soldier ?? null;
+}
+
+/** A step's length with shoes on common land under `equipmentWeight`, for a soldier with what his
+ *  nation's `soldier` traits give his walk. */
+export function stepSeconds(
+  equipmentWeight: number,
+  shoes = true,
+  soldier: SoldierTraits | null = null,
+): number {
   const ticks = systems.walkStepTicks(DEFAULT_NODE_ROUGHNESS, {
     ...systems.UNMODIFIED_STEP,
     shoes,
-    equipmentWeight,
+    equipmentWeight: systems.countedEquipmentWeight(equipmentWeight, soldier ?? undefined),
+    stepTicksAdded: soldier?.stepTicks ?? 0,
   });
   return ticks * SECONDS_PER_TICK;
 }

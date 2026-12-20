@@ -18,6 +18,7 @@ export {
   frostOnHitPctOf,
   holdsBodyNeeds,
   isCraftingOperator,
+  scaledTakenDamage,
   spendPoisonUse,
   toolProductionBonusPct,
   toolWorkFactorPct,

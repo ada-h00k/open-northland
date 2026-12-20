@@ -23,6 +23,7 @@ import {
 } from '@open-northland/data';
 import { goodHelp, goodName, messages, tribeName } from '@open-northland/i18n';
 import {
+  components,
   DEFAULT_NODE_ROUGHNESS,
   DEFAULT_WATER_ROUGHNESS,
   systems,
@@ -386,10 +387,14 @@ function weaponRow(joins: Joins, tribe: TribeType, w: WeaponType): KnowledgeWeap
     minRange: w.minRange,
     maxRange: w.maxRange,
     damage: w.damage,
-    clipTicks: w.id === SHELTER_WEAPON ? null : (clip?.length ?? null),
+    clipTicks:
+      w.id === SHELTER_WEAPON || clip === undefined
+        ? null
+        : components.pacedTicks(clip.length, w.attackPacePct ?? components.FULL_PACE_PCT),
     blows: Math.max(1, blows),
     usable: w.jobType === undefined || permitted === undefined || permitted.includes(w.jobType),
     arrowBlockPct: w.arrowBlock?.chancePct ?? null,
+    damageTakenPct: w.damageTakenPct ?? null,
   };
 }
 
@@ -433,7 +438,11 @@ export function nationMakes(base: KnowledgeBase, tribe: number, goodType: number
 }
 
 function tribeRow(tribe: TribeType): KnowledgeTribe {
-  return { typeId: tribe.typeId, name: tribeName(tribe.typeId, tribe.name ?? tribe.id) };
+  return {
+    typeId: tribe.typeId,
+    name: tribeName(tribe.typeId, tribe.name ?? tribe.id),
+    soldier: tribe.soldier ?? null,
+  };
 }
 
 function armorRows({ content, goodNameOf }: Joins): KnowledgeArmor[] {

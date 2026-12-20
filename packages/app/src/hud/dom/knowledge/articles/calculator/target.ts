@@ -3,13 +3,16 @@ import { button, element, setHidden, write } from '@open-northland/ui/parts/dom'
 import { type DropdownEntry, dropdownControl } from '@open-northland/ui/parts/dropdown';
 import { createSegmented } from '@open-northland/ui/parts/segmented';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
+import type { KnowledgeWeapon } from '@open-northland/world-view/knowledge/model';
 import {
   type BlowResult,
   type CalculatorState,
   HIT_SIDES,
   type HitSide,
   type TargetKind,
+  weaponFor,
 } from '../../../../knowledge/calculator.js';
+import { isCatapult } from '../../../../knowledge/combat.js';
 import { formatFactNumber } from '../../../../knowledge/facts/reader.js';
 import {
   armourDropdown,
@@ -20,9 +23,13 @@ import {
   sideTitle,
   tribeDropdown,
   type Update,
+  weaponDropdown,
 } from './controls.js';
 
 const TARGET_KINDS: readonly TargetKind[] = ['person', 'animal', 'building', 'vehicle'];
+
+/** A row a person holds: neither a building's shot, which has no clip, nor a war vehicle's. */
+const carried = (weapon: KnowledgeWeapon): boolean => weapon.clipTicks !== null && !isCatapult(weapon);
 
 export function targetPanel(
   context: KnowledgeContext,
@@ -36,6 +43,10 @@ export function targetPanel(
   const setTarget = (change: Partial<CalculatorState['target']>): void => {
     const state = read();
     update({ ...state, target: { ...state.target, ...change } });
+  };
+  const activeWeapon = (): string => {
+    const { target } = read();
+    return weaponFor(base, target.tribe, target.weapon)?.id ?? '';
   };
   const kinds = createSegmented(TARGET_KINDS, copy.targetKind, (kind) => {
     setTarget({ kind, health: null });
@@ -90,7 +101,22 @@ export function targetPanel(
         'taken',
         copy.targetPointsLabel,
       );
-      pickers.replaceChildren(pair, field(copy.targetPointsLabel, experience.host));
+      const held = element('div', 'kn-calc__pair');
+      held.append(
+        field(
+          copy.targetTribe,
+          tribeDropdown(context, copy.targetTribe, target.tribe, (tribe) => {
+            setTarget({ tribe });
+            fillPickers();
+          }).root,
+        ),
+        field(
+          copy.targetWeapon,
+          weaponDropdown(context, target.tribe, activeWeapon(), (weapon) => setTarget({ weapon }), carried)
+            .root,
+        ),
+      );
+      pickers.replaceChildren(held, pair, field(copy.targetPointsLabel, experience.host));
     } else if (target.kind === 'animal') {
       pickers.replaceChildren(
         list(
@@ -111,8 +137,8 @@ export function targetPanel(
         ),
         field(
           copy.buildingTribe,
-          tribeDropdown(context, copy.buildingTribe, target.buildingTribe, (buildingTribe) =>
-            setTarget({ buildingTribe, health: null }),
+          tribeDropdown(context, copy.buildingTribe, target.tribe, (tribe) =>
+            setTarget({ tribe, health: null }),
           ).root,
         ),
       );

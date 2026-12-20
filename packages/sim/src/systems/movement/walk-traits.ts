@@ -1,4 +1,4 @@
-import { type ContentSet, MISSION_BEHAVIOUR } from '@open-northland/data';
+import { type ContentSet, MISSION_BEHAVIOUR, type SoldierTraits } from '@open-northland/data';
 import {
   Age,
   Armor,
@@ -16,13 +16,15 @@ import { PAGE_BITS, PAGE_SIZE } from '../../ecs/paged-blocks.js';
 import type { ChangeFeed, Component, Entity, World } from '../../ecs/world.js';
 import { carriedStepPenaltyPct, carriedStepTicksSaved } from '../equipment/index.js';
 import type { AgeClass } from '../lifecycle/ageclass.js';
-import { stageOf, trySettlerIdentity } from '../readviews/index.js';
+import { soldierTraitsOf, stageOf, trySettlerIdentity } from '../readviews/index.js';
 import { isHeroJob } from '../readviews/jobs.js';
 
 /** The step terms a walker carries from leg to leg, which {@link heldWalkTraits} holds. */
 export interface WalkTraits {
   stepTicksSaved: number;
   stepPenaltyPct: number;
+  /** Ticks his nation adds to a soldier's every step. */
+  stepTicksAdded: number;
   equipmentWeight: number;
   age: AgeClass;
   walksSlowly: boolean;
@@ -42,6 +44,7 @@ const INPUTS: readonly Component<unknown>[] = [
   MissionBehaviour,
 ];
 
+const PERCENT = 100;
 /** What a cell's saved-ticks column holds while its entity's traits are not derived. */
 const UNDERIVED = -1;
 /** The flags column: the age class's index in {@link AGE_CLASSES} in the low bits, then the script bits. */
@@ -51,17 +54,26 @@ const AGE_MASK = 3;
 const WALKS_SLOWLY = 4;
 const WALKS_FAST = 8;
 
+/** The share of his gear's `weight` that slows a soldier whose nation names one (`equipmentWeightPct`),
+ *  rounded down; all of it for anyone else. */
+export function countedEquipmentWeight(weight: number, soldier: SoldierTraits | undefined): number {
+  const pct = soldier?.equipmentWeightPct;
+  return pct === undefined ? weight : Math.floor((weight * pct) / PERCENT);
+}
+
 /**
- * Per world and content, each asked-about walker's step terms that outlast a step: carried amulets,
- * equipment weight, age and the script's pace bits, held until a write to one of the {@link INPUTS}
- * names the walker. Read at every leg start, while a settlement rewrites them a few times a tick. Boots,
- * load, fatigue and pace change with the steps themselves and are read fresh by the caller.
+ * Per world and content, each asked-about walker's step terms that outlast a step: carried amulets, the
+ * ticks his nation adds to a soldier's step, equipment weight, age and the script's pace bits, held until
+ * a write to one of the {@link INPUTS} names the walker. Read at every leg start, while a settlement
+ * rewrites them a few times a tick. Boots, load, fatigue and pace change with the steps themselves and are
+ * read fresh by the caller.
  */
 class WalkTraitsTable implements HeldColumns {
   private readonly cells: FeedHeldCells;
   private saved = new Int32Array(PAGE_SIZE).fill(UNDERIVED);
   private penaltyPcts = new Uint8Array(PAGE_SIZE);
   private weights = new Int32Array(PAGE_SIZE);
+  private added = new Int32Array(PAGE_SIZE);
   private flags = new Uint8Array(PAGE_SIZE);
 
   constructor(
@@ -85,6 +97,7 @@ class WalkTraitsTable implements HeldColumns {
     const flags = this.flags[cell] as number;
     out.stepTicksSaved = this.saved[cell] as number;
     out.stepPenaltyPct = this.penaltyPcts[cell] as number;
+    out.stepTicksAdded = this.added[cell] as number;
     out.equipmentWeight = this.weights[cell] as number;
     out.age = AGE_CLASSES[flags & AGE_MASK] as AgeClass;
     out.walksSlowly = (flags & WALKS_SLOWLY) !== 0;
@@ -96,6 +109,7 @@ class WalkTraitsTable implements HeldColumns {
     const traits = deriveTraits(this.world, this.content, e);
     this.saved[cell] = traits.stepTicksSaved;
     this.penaltyPcts[cell] = traits.stepPenaltyPct;
+    this.added[cell] = traits.stepTicksAdded;
     this.weights[cell] = traits.equipmentWeight;
     this.flags[cell] = packedFlags(traits);
     return cell;
@@ -119,6 +133,7 @@ class WalkTraitsTable implements HeldColumns {
       if (
         this.saved[cell] !== traits.stepTicksSaved ||
         this.penaltyPcts[cell] !== traits.stepPenaltyPct ||
+        this.added[cell] !== traits.stepTicksAdded ||
         this.weights[cell] !== traits.equipmentWeight ||
         this.flags[cell] !== packedFlags(traits)
       )
@@ -132,6 +147,7 @@ class WalkTraitsTable implements HeldColumns {
     this.saved = grown(this.saved, new Int32Array(cells).fill(UNDERIVED));
     this.penaltyPcts = grown(this.penaltyPcts, new Uint8Array(cells));
     this.weights = grown(this.weights, new Int32Array(cells));
+    this.added = grown(this.added, new Int32Array(cells));
     this.flags = grown(this.flags, new Uint8Array(cells));
   }
 }
@@ -147,13 +163,16 @@ function deriveTraits(world: World, content: ContentSet, e: Entity): WalkTraits 
   const settler = trySettlerIdentity(world, content, e);
   const equipment = world.tryGet(e, Equipment);
   const job = settler?.jobType ?? null;
+  const soldier = soldierTraitsOf(world, content, e);
+  const weight =
+    settler === undefined || isHeroJob(content, job)
+      ? 0
+      : equipmentWeight(world, e, contentIndex(content), equipment, settler.tribe, job);
   return {
     stepTicksSaved: equipment === undefined ? 0 : carriedStepTicksSaved(world, content, e, equipment),
     stepPenaltyPct: carriedStepPenaltyPct(world, content, e, equipment),
-    equipmentWeight:
-      settler === undefined || isHeroJob(content, job)
-        ? 0
-        : equipmentWeight(world, e, contentIndex(content), equipment, settler.tribe, job),
+    stepTicksAdded: soldier?.stepTicks ?? 0,
+    equipmentWeight: countedEquipmentWeight(weight, soldier),
     age: stageOf(world, e) ?? 'adult',
     walksSlowly: (flags & MISSION_BEHAVIOUR.WALKS_SLOWLY) !== 0,
     walksFast: (flags & MISSION_BEHAVIOUR.WALKS_FAST) !== 0,

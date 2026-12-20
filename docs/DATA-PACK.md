@@ -66,9 +66,21 @@ The pack's combat rules differ from the original data in these ways:
   (a whole percent, 1 to 100) and `soundtype_ArrowBlock <logic sound type>`, the sound group the block
   plays, an id like those of `soundtype_Hit`. A row without them blocks nothing. The engine blocks an
   arrow from the front or a side, never from behind and never a siege shot.
-- The basic weapons of every nation carry the Viking values, except the short sword: the Viking,
-  Frankish, Byzantine and Egyptian rows carry a shield, deal 90% in every column and block a quarter
-  of arrows; the Saracen row keeps the full values and blocks nothing. Hero rows keep their own values.
+- A row whose bearer carries a shield carries `damagetakenpct <percent>` (1 to 100): its bearer takes
+  that share of a blow from the front or a side, never of one from behind or of a siege shot.
+- A row may carry `attackpacepct <percent>`, the pace its swing plays at: 110 swings a tenth faster
+  than the clip.
+- The basic weapons of every nation carry the same values, except:
+  - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
+    every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
+    blocks nothing;
+  - the Viking fists, of the man (type 1) and of the woman (type 2), deal 150% in every column a person,
+    an animal or a monster takes, and the Viking short sword swings at 110%;
+  - the Byzantine long sword deals 110% against chain and 120% against plate;
+  - the Saracen short bow deals 110% in every column a person, an animal or a monster takes;
+  - the Egyptian wooden and iron spears swing at 110%.
+
+  Hero rows keep their own values.
 - A row's leather column is never below its tunic column. The wooden spear does 360 against chain
   and plate, the long bow 700 against no armour and 200 against a building, the short bow 100 against
   chain and plate and 80 against a building.
@@ -104,6 +116,24 @@ The pack's goods differ from the original's too:
   record also carries `breedEveryPairFlag 1`: its breeder's one feeding breeds every species he tends
   that holds a pair, and its farm gives each species its own row's room instead of one shared herd.
   The cart's draught animal stays the ox.
+- Every workshop (`logicmaintype 3`) holds half the original's output on each `logicstock <good> <cap> 0`
+  line, to the nearest 5 with a tie going down: 30 becomes 15, 25 and 20 become 10, 15 becomes 5. No store
+  drops below 5 or rises above the original's, so a one-unit store stays 1. Input stores, storage and
+  military houses keep theirs.
+
+The pack's nations differ by what their trained soldiers have by nature. A `[tribetype]` record in
+`rules/tribes/tribetypes.ini` may carry these keys after its `name`, read for a trained soldier only:
+
+- `soldierDamageTakenPct <armour material> <percent>`: the share of a blow he takes in that armour
+  (material 0 is none);
+- `soldierArrowBlockChance <percent>` with `soldierArrowBlockSound <logic sound type>`: the share of
+  arrows from the front or a side he blocks himself, rolled after his weapon's own `arrowblockchance`, with
+  a shield or without one;
+- `soldierStepTicks <ticks>`: ticks every step costs him on top;
+- `soldierEquipmentWeightPct <percent>`: the share of his gear's weight that slows his walk.
+
+The Franks take 92% in every armour and none, block 10% of arrows and take one tick more per step. The
+Saracens take 90% in tunic and leather and feel half the weight of their gear.
 
 The pack's vehicles differ from the original's too:
 

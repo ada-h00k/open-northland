@@ -293,6 +293,30 @@ describe('combatSystem - the swing carries the ATTACK-event hit-frame + the weap
 });
 
 describe('atomicSystem - the blow lands at the ATTACK-event frame, not at completion', () => {
+  it("strikes at his weapon's own pace, scaled with his", () => {
+    const sim = new Simulation({ seed: 1, content: combatCadenceContent(), map: grass(3, 1) });
+    const attacker = fighterAt(sim, 0, 0, VIKING, SOLDIER_SPEAR);
+    const target = fighterAt(sim, 1, 0, OTHER, null, { hitpoints: 10_000 });
+    const armed = attackerWeapon(ctxOf(sim), VIKING, SOLDIER_SPEAR);
+    if (armed === null) throw new Error('missing spear');
+    const swing = () =>
+      startAttack(
+        sim.world,
+        ctxOf(sim),
+        settlerIdentity(sim.world, sim.content, attacker),
+        attacker,
+        target,
+        { damage: 100, hitSoundType: undefined },
+        { ...armed.weapon, attackPacePct: 110 },
+      );
+    // The 27-tick spear clip at 110% takes ceil(27 * 100 / 110) = 25 ticks, at 220% ceil(12.3) = 13.
+    swing();
+    expect(sim.world.get(attacker, CurrentAtomic)).toMatchObject({ duration: 25, clipTicks: 27 });
+    sim.world.add(attacker, ActionPace, { attack: 200 });
+    swing();
+    expect(sim.world.get(attacker, CurrentAtomic)).toMatchObject({ duration: 13, clipTicks: 27 });
+  });
+
   it('a tired striker swings at a tenth less pace, a spent one at a fifth less, one whose bars stand still at full', () => {
     const sim = new Simulation({ seed: 1, content: combatCadenceContent(), map: grass(3, 1) });
     const attacker = fighterAt(sim, 0, 0, VIKING, SOLDIER_SPEAR);

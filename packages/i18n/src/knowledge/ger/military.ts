@@ -39,7 +39,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Die Erfahrung des Angreifers verstärkt keine Pfeile und Steine und keine Schläge gegen Fahrzeuge und Palisaden. Die Erfahrung des Ziels senkt jeden Schlag und Schuss auf einen Menschen.',
             'Die Schlagrichtung zählt bei Menschen und Monstern, das Verteidigungsamulett nur bei Menschen. Beim Pfeil richtet sich die Richtung nach dem Ort, von dem er abgeschossen wurde.',
-            'Ein Soldat mit [[good:sword_short|Kurzschwert]] bei Wikingern, Franken, Byzantinern und Ägyptern trägt einen Schild: Er hält {{combat.shieldPct}}% der Pfeile von vorn und von den Seiten auf, auch die aus Gebäuden, aber keinen von hinten und keinen Stein eines Katapults. Ein aufgehaltener Pfeil macht keinen Schaden und bringt niemandem Erfahrung. Das Kurzschwert der Sarazenen hat keinen Schild.',
+            'Ein Soldat mit [[good:sword_short|Kurzschwert]] bei Wikingern, Franken, Byzantinern und Ägyptern trägt einen Schild. Damit nimmt er von einem Hieb von vorn und von den Seiten nur {{combat.shieldTakenPct}}% und hält {{combat.shieldPct}}% der Pfeile von dort auf, auch die aus Gebäuden. Der Schild deckt den Rücken nicht und hält keinen Stein eines Katapults auf. Ein aufgehaltener Pfeil macht keinen Schaden und bringt niemandem Erfahrung. Das Kurzschwert der Sarazenen hat keinen Schild.',
             'Ein Katapult kann kein Amulett der Stärke tragen.',
             'Palisaden nehmen Schaden aus der Spalte Gebäude: [[article:walls|Palisaden und Tore]].',
             'Kinder lassen sich nicht verwunden.',
@@ -49,7 +49,16 @@ export const MILITARY: ArticleGroup = {
           h: 'Unterschiede der Stämme',
         },
         {
-          p: 'Die Tabelle rechnet mit den Waffen des Stammes, dessen Wappen du oben im Fenster wählst. Die Waffe eines Soldaten macht in jedem Stamm denselben Schaden und reicht gleich weit, außer dem [[good:sword_short|Kurzschwert]]: Das der Sarazenen trifft härter, hat aber keinen Schild. Helden haben eigene Werte.',
+          p: 'Die Tabelle rechnet mit den Waffen des Stammes, dessen Wappen du oben im Fenster wählst. Die Waffe eines Soldaten macht in jedem Stamm denselben Schaden und reicht gleich weit, bis auf die Unterschiede unten. Helden haben eigene Werte.',
+        },
+        {
+          list: [
+            'Wikinger: Die Faust von Mann und Frau trifft Menschen, Tiere und Monster um {{nation.vikingFistPct}}% härter, und das [[good:sword_short|Kurzschwert]] schlägt um {{nation.vikingShortSwordPacePct}}% schneller zu.',
+            'Franken: Ein Soldat nimmt in jeder Rüstung und ohne um {{nation.frankTakenCutPct}}% weniger Schaden und hält von sich aus {{nation.frankArrowBlockPct}}% der Pfeile von vorn und von den Seiten auf, mit Schild oder ohne. Jeder seiner Schritte dauert {{nation.frankStepExtra}} s länger.',
+            'Byzantiner: Das [[good:sword_long|Langschwert]] macht gegen [[good:armor_chain|Kettenhemd]] {{nation.byzantineChainPct}}% und gegen [[good:armor_plate|Plattenrüstung]] {{nation.byzantinePlatePct}}% mehr Schaden.',
+            'Sarazenen: Das [[good:sword_short|Kurzschwert]] trifft härter, hat aber keinen Schild, und der [[good:bow_short|Kurzbogen]] trifft Menschen, Tiere und Monster um {{nation.saracenShortBowPct}}% härter. Ein Soldat spürt nur {{nation.saracenWeightPct}}% des Gewichts von Waffe und Rüstung und nimmt im [[good:armor_wool|Waffenrock]] und in der [[good:armor_leather|Lederrüstung]] um {{nation.saracenClothCutPct}}% weniger Schaden.',
+            'Ägypter: [[good:spear_wooden|Holzspeer]] und [[good:spear_iron|Eisenspeer]] stoßen um {{nation.egyptSpearPacePct}}% schneller zu.',
+          ],
         },
         {
           h: 'Tiere und Monster',

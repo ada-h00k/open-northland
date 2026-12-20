@@ -20,11 +20,19 @@ export const ActionPace = defineComponent<ActionPaceState>('ActionPace', 'settle
 
 export type ActionPaceState = { [K in PacedActivity]?: number | undefined };
 
-/** The pace `e` performs `activity` at, in percent: its own, scaled by its rage, less what the frost on it
- *  takes off, and for a strike less what tiredness takes off too. */
-export function actionPacePct(world: World, e: Entity, activity: PacedActivity): number {
+/** The pace `e` performs `activity` at, in percent: its own, scaled by the action's own `actionPct` (the
+ *  weapon's swing pace) and by its rage, less what the frost on it takes off, and for a strike less what
+ *  tiredness takes off too. */
+export function actionPacePct(
+  world: World,
+  e: Entity,
+  activity: PacedActivity,
+  actionPct = FULL_PACE_PCT,
+): number {
   const own = world.tryGet(e, ActionPace)?.[activity];
-  let pace = ragedPacePct(world, e, activity, own !== undefined && own > 0 ? own : FULL_PACE_PCT);
+  let pace = own !== undefined && own > 0 ? own : FULL_PACE_PCT;
+  if (actionPct !== FULL_PACE_PCT) pace = Math.max(1, Math.floor((pace * actionPct) / FULL_PACE_PCT));
+  pace = ragedPacePct(world, e, activity, pace);
   const frost = world.tryGet(e, Frost);
   if (frost !== undefined) pace = dragged(pace, frostDragPct(frost.amount));
   if (activity === 'attack') pace = dragged(pace, tiredAttackDragPct(tirednessOf(world, e)));

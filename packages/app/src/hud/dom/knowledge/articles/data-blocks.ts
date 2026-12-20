@@ -16,6 +16,7 @@ import {
   HUMAN_HITPOINTS,
   hitsToKill,
   landed,
+  NO_MODIFIERS,
   perSecond,
   targetName,
   weaponTableTargets,
@@ -64,11 +65,11 @@ function matrixState(context: KnowledgeContext): MatrixState {
 }
 
 const blowOf = (state: MatrixState): BlowModifiers => ({
+  ...NO_MODIFIERS,
   direction: HIT_DIRECTION[state.direction],
   points: Number(state.points),
   strength: state.strength,
   defense: state.defense,
-  targetPoints: 0,
 });
 
 function cellValue(

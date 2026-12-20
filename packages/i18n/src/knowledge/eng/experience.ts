@@ -129,7 +129,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Fighting: a melee blow that deals damage gives {{combat.fightMeleePerSecond}} point for every second of its swing, a shot {{combat.fightShotPerSecond}} point for every second of the draw. A slow weapon earns as fast as a quick one, and a bow earns less per second.',
+            'Fighting: a melee blow that deals damage gives {{combat.fightMeleePerSecond}} point for every second of its swing, a shot {{combat.fightShotPerSecond}} point for every second of the draw. A slow weapon earns as fast as a quick one, and a bow earns less per second. The Viking Shortsword and the Egyptian spears swing faster, but each of their blows still pays for a full swing, so they earn faster.',
             'Blows and shots on buildings, [[article:walls|stockades]] and [[article:vehicles|vehicles]] give {{combat.fightStructurePct}}% of that.',
             "Taking blows: whoever wounds a person, a man, a beast, a tower or a catapult, he gets {{combat.fightTakenPerSecond}} point for every second of that attacker's blow.",
             'Coin drill: a soldier, armed or not, pays one [[good:coin|Coin]] for {{coinDrill.termSeconds}} s in your [[building:barracks|Barracks]] and gets {{coinDrill.points}} points when the term ends. Select the soldiers and right-click your own Barracks.',

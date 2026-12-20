@@ -39,7 +39,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Doświadczenie atakującego nie wzmacnia strzał, kamieni ani ciosów w pojazdy i palisady. Doświadczenie celu zmniejsza każdy cios i strzał w człowieka.',
             'Kierunek ciosu liczy się przy ludziach i potworach, Amulet Obrony tylko przy ludziach. Przy strzale kierunek liczy się od miejsca, z którego strzelano.',
-            'Żołnierz z [[good:sword_short|Krótkim Mieczem]] u Wikingów, Franków, Bizantyjczyków i Egipcjan nosi tarczę: zatrzymuje nią {{combat.shieldPct}}% strzał z przodu i z boków, także z budynków, ale żadnej od tyłu i żadnego kamienia z Katapulty. Zatrzymana strzała nie zadaje obrażeń i nie daje nikomu doświadczenia. Krótki Miecz Saracenów nie ma tarczy.',
+            'Żołnierz z [[good:sword_short|Krótkim Mieczem]] u Wikingów, Franków, Bizantyjczyków i Egipcjan nosi tarczę. Przyjmuje nią tylko {{combat.shieldTakenPct}}% ciosu z przodu i z boków i zatrzymuje {{combat.shieldPct}}% strzał z tych stron, także z budynków. Tarcza nie chroni pleców i nie zatrzymuje kamienia z Katapulty. Zatrzymana strzała nie zadaje obrażeń i nie daje nikomu doświadczenia. Krótki Miecz Saracenów nie ma tarczy.',
             'Katapulta nie może mieć Amuletu Siły.',
             'Palisada dostaje obrażenia z kolumny Budynek: [[article:walls|Palisady i bramy]].',
             'Dziecka nie da się zranić.',
@@ -49,7 +49,16 @@ export const MILITARY: ArticleGroup = {
           h: 'Różnice plemion',
         },
         {
-          p: 'Tabela liczy broń plemienia, którego herb wybierzesz u góry okna. Broń żołnierza zadaje te same obrażenia i sięga tak samo daleko w każdym plemieniu poza [[good:sword_short|Krótkim Mieczem]]: u Saracenów bije mocniej, ale nie ma tarczy. Bohaterowie mają własne wartości.',
+          p: 'Tabela liczy broń plemienia, którego herb wybierzesz u góry okna. Broń żołnierza zadaje te same obrażenia i sięga tak samo daleko w każdym plemieniu poza różnicami z listy niżej. Bohaterowie mają własne wartości.',
+        },
+        {
+          list: [
+            'Wikingowie: pięść mężczyzny i kobiety bije ludzi, zwierzęta i potwory o {{nation.vikingFistPct}}% mocniej, a [[good:sword_short|Krótki Miecz]] tnie o {{nation.vikingShortSwordPacePct}}% szybciej.',
+            'Frankowie: żołnierz dostaje o {{nation.frankTakenCutPct}}% mniej obrażeń w każdym pancerzu i bez niego, a {{nation.frankArrowBlockPct}}% strzał z przodu i z boków zatrzymuje sam, z tarczą czy bez. Każdy jego krok trwa o {{nation.frankStepExtra}} s dłużej.',
+            'Bizantyjczycy: [[good:sword_long|Długi Miecz]] zadaje o {{nation.byzantineChainPct}}% więcej obrażeń w [[good:armor_chain|Kolczugę]] i o {{nation.byzantinePlatePct}}% więcej w [[good:armor_plate|Zbroję Płytową]].',
+            'Saraceni: [[good:sword_short|Krótki Miecz]] bije mocniej, ale nie ma tarczy, a [[good:bow_short|Krótki Łuk]] bije ludzi, zwierzęta i potwory o {{nation.saracenShortBowPct}}% mocniej. Żołnierz czuje tylko {{nation.saracenWeightPct}}% ciężaru broni i pancerza, a w [[good:armor_wool|Tunice]] i [[good:armor_leather|Skórzanej Zbroi]] dostaje o {{nation.saracenClothCutPct}}% mniej obrażeń.',
+            'Egipcjanie: [[good:spear_wooden|Drewniana Włócznia]] i [[good:spear_iron|Żelazna Włócznia]] uderzają o {{nation.egyptSpearPacePct}}% szybciej.',
+          ],
         },
         {
           h: 'Zwierzęta i potwory',

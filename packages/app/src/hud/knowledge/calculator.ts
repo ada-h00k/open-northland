@@ -19,6 +19,8 @@ import {
   isHeroWeapon,
   isNamedHeroWeapon,
   isRanged,
+  meetsShield,
+  NO_MODIFIERS,
   perSecond,
   secondsForHits,
   takesStrengthAmulet,
@@ -51,11 +53,13 @@ export interface CalculatorTarget {
   readonly defense: boolean;
   /** A person target's own fight points. */
   readonly points: number;
+  /** A person target's weapon: his shield and his nation's soldier traits follow it. */
+  readonly weapon: string;
   /** An animal's tribe id. */
   readonly animal: number;
   readonly building: string;
-  /** The tribe whose house stands there: durability differs by tribe. */
-  readonly buildingTribe: number;
+  /** A person's nation, or the tribe whose house stands there: durability differs by tribe. */
+  readonly tribe: number;
   readonly vehicle: string;
   /** The tribe whose yard built the vehicle: a tribe's ship may be sturdier. */
   readonly vehicleTribe: number;
@@ -151,9 +155,10 @@ export function initialCalculator(base: KnowledgeBase, tribe: number): Calculato
       armour: DEFAULT_ARMOUR,
       defense: false,
       points: 0,
+      weapon: DEFAULT_WEAPON,
       animal: base.animals[0]?.tribe ?? 0,
       building: firstBuilding(base)?.id ?? '',
-      buildingTribe: tribe,
+      tribe,
       vehicle: base.vehicles[0]?.id ?? '',
       vehicleTribe: tribe,
       health: null,
@@ -180,7 +185,7 @@ export function withHomeTribe(state: CalculatorState, tribe: number): Calculator
     ...state,
     homeTribe: tribe,
     attacker: { ...state.attacker, tribe },
-    target: { ...state.target, buildingTribe: tribe, vehicleTribe: tribe },
+    target: { ...state.target, tribe, vehicleTribe: tribe },
     duel: [
       { ...left, tribe },
       { ...right, tribe },
@@ -208,7 +213,7 @@ export function resolveTarget(base: KnowledgeBase, target: CalculatorTarget): Re
         return [ANIMAL_TARGET, base.animals.find((a) => a.tribe === target.animal)?.hitpoints];
       case 'building': {
         const house = base.buildingById.get(target.building);
-        return [of('building'), house === undefined ? null : buildingHitpoints(house, target.buildingTribe)];
+        return [of('building'), house === undefined ? null : buildingHitpoints(house, target.tribe)];
       }
       case 'vehicle': {
         const vehicle = base.vehicles.find((v) => v.id === target.vehicle);
@@ -222,19 +227,50 @@ export function resolveTarget(base: KnowledgeBase, target: CalculatorTarget): Re
   return { combat, fullHealth, health };
 }
 
-function modifiersOf(state: CalculatorState, target: ResolvedTarget): BlowModifiers {
+type Guard = Pick<BlowModifiers, 'shieldPct' | 'wornPct'>;
+
+const UNGUARDED: Guard = { shieldPct: NO_MODIFIERS.shieldPct, wornPct: NO_MODIFIERS.wornPct };
+
+/** A soldier's row: a trained soldier's, not a civilian's or a hero's. */
+const isSoldierWeapon = (weapon: KnowledgeWeapon): boolean => SOLDIER_ORDER.includes(weapon.id);
+
+/** What lets less of a blow through to a person of `tribe` holding `weaponId` in `armour`: his shield,
+ *  and as a soldier his nation's share in that armour. */
+export function guardOf(base: KnowledgeBase, tribe: number, weaponId: string, armour: ArmourId): Guard {
+  const weapon = weaponFor(base, tribe, weaponId);
+  if (weapon === undefined) return UNGUARDED;
+  const soldier = isSoldierWeapon(weapon) ? base.tribes.find((t) => t.typeId === tribe)?.soldier : null;
+  const column = personTarget(base, armour)?.column;
+  return {
+    shieldPct: weapon.damageTakenPct ?? UNGUARDED.shieldPct,
+    wornPct: (column === undefined ? undefined : soldier?.damageTakenPct[column]) ?? UNGUARDED.wornPct,
+  };
+}
+
+function modifiersOf(base: KnowledgeBase, state: CalculatorState, target: ResolvedTarget): BlowModifiers {
   const { attacker } = state;
+  const { person } = target.combat;
   return {
     direction: HIT_DIRECTION[attacker.side],
     points: attacker.points,
     strength: attacker.strength,
-    defense: target.combat.person && state.target.defense,
-    targetPoints: target.combat.person ? state.target.points : 0,
+    defense: person && state.target.defense,
+    targetPoints: person ? state.target.points : 0,
+    ...(person ? guardOf(base, state.target.tribe, state.target.weapon, state.target.armour) : UNGUARDED),
   };
 }
 
 /** Why a rule leaves a step out for this blow; null for a step that runs. */
-export type StepSkip = 'catapult' | 'hero' | 'notPerson' | 'notWorn' | 'ranged' | 'unseasoned' | 'vehicle';
+export type StepSkip =
+  | 'behind'
+  | 'catapult'
+  | 'hero'
+  | 'notPerson'
+  | 'notWorn'
+  | 'ranged'
+  | 'unguarded'
+  | 'unseasoned'
+  | 'vehicle';
 
 export interface BreakdownRow {
   readonly id: BlowStep['id'];
@@ -262,6 +298,13 @@ function skipOf(
     case 'strength':
       if (!takesStrengthAmulet(weapon)) return 'catapult';
       return modifiers.strength ? null : 'notWorn';
+    case 'guard': {
+      if (!target.person) return 'notPerson';
+      const { shieldPct, wornPct } = UNGUARDED;
+      if (modifiers.shieldPct === shieldPct && modifiers.wornPct === wornPct) return 'unguarded';
+      if (modifiers.wornPct !== wornPct || meetsShield(weapon, modifiers)) return null;
+      return modifiers.direction === HIT_DIRECTION.behind ? 'behind' : 'catapult';
+    }
     case 'defense':
       if (!target.person) return 'notPerson';
       return modifiers.defense ? null : 'notWorn';
@@ -327,7 +370,7 @@ export function blowResult(base: KnowledgeBase, state: CalculatorState): BlowRes
   const weapon = weaponFor(base, attacker.tribe, attacker.weapon);
   const target = resolveTarget(base, state.target);
   if (weapon === undefined || target === undefined) return undefined;
-  const rows = breakdown(weapon, target.combat, modifiersOf(state, target));
+  const rows = breakdown(weapon, target.combat, modifiersOf(base, state, target));
   return {
     ...outcome(weapon, landedOf(rows), target.health),
     weapon,
@@ -353,7 +396,7 @@ function killOrder({ seconds, hits }: BlowOutcome): number {
 export function ranking(base: KnowledgeBase, state: CalculatorState): readonly RankingRow[] {
   const target = resolveTarget(base, state.target);
   if (target === undefined) return [];
-  const modifiers = modifiersOf(state, target);
+  const modifiers = modifiersOf(base, state, target);
   const rows = weaponGroups(base, state.attacker.tribe, state.heroes)
     .flatMap((group) => group.weapons)
     .map((weapon) => ({
@@ -397,6 +440,7 @@ function duelSide(base: KnowledgeBase, fighter: DuelFighter, foe: DuelFighter): 
       strength: fighter.strength,
       defense: foe.defense,
       targetPoints: foe.points,
+      ...guardOf(base, foe.tribe, foe.weapon, foe.armour),
     }),
   );
   const hits = hitsToKill(damage);

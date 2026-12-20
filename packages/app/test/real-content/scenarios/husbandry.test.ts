@@ -38,6 +38,8 @@ const PLAYER = 0;
 /** Enough for the pair to breed, a calf to reach the original's 3600-tick adulthood, and the
  *  slaughter that follows it. */
 const HUSBANDRY_TICKS = 5_000;
+/** How often the run looks at the herd, which fills to its cap and is slaughtered back to the pair. */
+const HERD_SAMPLE_TICKS = 100;
 /** Water and grain for many cycles, so nothing waits on a supply chain the scenario does not build. */
 const STARTER_INPUT = 40;
 
@@ -160,15 +162,25 @@ describe.runIf(hasRealIr())('the breeder cycle over merged real content', () => 
     it(`breeds a ${speciesId} pair, grows the calf up and slaughters into the clip's wares`, async () => {
       const { merge } = await loadContentUnderTest();
       const { sim, farm, actors } = buildScenario(merge.content, speciesId, 2);
-      sim.run(HUSBANDRY_TICKS);
+      const herdNow = () =>
+        [...sim.world.query(FarmAnimal)].filter((e) => sim.world.get(e, FarmAnimal).farm === farm);
+      let largest = 0;
+      const calves = new Set<Entity>();
+      let grownCalf = false;
+      for (let ran = 0; ran < HUSBANDRY_TICKS; ran += HERD_SAMPLE_TICKS) {
+        sim.run(HERD_SAMPLE_TICKS);
+        const herd = herdNow();
+        largest = Math.max(largest, herd.length);
+        for (const animal of herd) {
+          if (sim.world.has(animal, YoungAnimal)) calves.add(animal);
+          else if (calves.has(animal)) grownCalf = true;
+        }
+      }
 
       expect(checkInvariants(sim.world, sim.content)).toEqual([]);
-      const herd = [...sim.world.query(FarmAnimal)].filter((e) => sim.world.get(e, FarmAnimal).farm === farm);
-      expect(herd.length, 'the pair never bred').toBeGreaterThan(2);
-      expect(
-        herd.some((e) => !sim.world.has(e, YoungAnimal)),
-        'no calf ever grew up',
-      ).toBe(true);
+      const herd = herdNow();
+      expect(largest, 'the pair never bred').toBeGreaterThan(2);
+      expect(grownCalf, 'no calf ever grew up').toBe(true);
       const stock = sim.world.get(farm, Stockpile).amounts;
       // The species row counts the herd, and the slaughter's wares are in the house.
       expect(stock.get(actors.species.typeId)).toBe(herd.length);

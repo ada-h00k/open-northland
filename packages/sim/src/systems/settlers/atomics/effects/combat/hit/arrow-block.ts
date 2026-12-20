@@ -4,15 +4,17 @@ import type { Fixed } from '../../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import { armedWith } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
+import { soldierTraitsOf } from '../../../../../readviews/index.js';
 import { HIT_DIRECTION_BIN, hitDirectionBinOf } from './damage.js';
 
 const PERCENT = 100;
 
 /**
- * The block of the weapon person `victim` fights with, when it stops an arrow coming from `from`. Our
- * rule: the weapon row's `arrowBlock` chance is rolled for an arrow from the front or a side, never one
- * from behind. The roll is drawn only when a block is possible, so a fight without such a weapon keeps
- * its rng stream. The caller passes only arrows: a siege shot is never blocked.
+ * The block that stops an arrow coming at person `victim` from `from`, if one does. Our rule: the
+ * `arrowBlock` chance of the weapon he fights with is rolled first, then his nation's soldier trait,
+ * each for an arrow from the front or a side, never one from behind. A roll is drawn only when its block
+ * is possible, so a fight without one keeps its rng stream. The caller passes only arrows: a siege shot is
+ * never blocked.
  */
 export function rolledArrowBlock(
   world: World,
@@ -21,8 +23,11 @@ export function rolledArrowBlock(
   from: { readonly x: Fixed; readonly y: Fixed } | undefined,
 ): WeaponArrowBlock | undefined {
   if (!world.has(victim, Settler) || isWildlife(world, victim)) return undefined;
-  const block = armedWith(world, ctx, victim)?.weapon.arrowBlock;
-  if (block === undefined) return undefined;
+  const shield = armedWith(world, ctx, victim)?.weapon.arrowBlock;
+  const natural = soldierTraitsOf(world, ctx.content, victim)?.arrowBlock;
+  if (shield === undefined && natural === undefined) return undefined;
   if (hitDirectionBinOf(world, victim, from) === HIT_DIRECTION_BIN.BEHIND) return undefined;
-  return ctx.rng.int(PERCENT) < block.chancePct ? block : undefined;
+  if (shield !== undefined && ctx.rng.int(PERCENT) < shield.chancePct) return shield;
+  if (natural !== undefined && ctx.rng.int(PERCENT) < natural.chancePct) return natural;
+  return undefined;
 }

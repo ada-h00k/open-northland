@@ -16,8 +16,14 @@ import {
 } from '../../../../../../nav/halfcell.js';
 import { targetBlocking } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
-import { type DealtBlow, damageDealtBy, damageTakenBy } from '../../../../../equipment/index.js';
+import {
+  type DealtBlow,
+  damageDealtBy,
+  damageTakenBy,
+  scaledTakenDamage,
+} from '../../../../../equipment/index.js';
 import { hexHeadingOfWalk, INITIAL_WALK_DIRECTION } from '../../../../../movement/turning.js';
+import { guardedTakenPct } from './guard.js';
 
 const PERCENT = 100;
 /** Original behavior: a blow from the back sides lands x1.25, from behind x1.5, in percent. */
@@ -36,13 +42,14 @@ export const HIT_DIRECTION_PCT: readonly number[] = [PERCENT, PERCENT, BACK_SIDE
  * The hitpoints one landed blow takes from `target`, from `base`: the weapon's column for the target.
  * Original behavior, by what is struck:
  * - a person: the hit direction multiplier, then its armor's `blockingValue` off, then the striker's
- *   raises, then the person's own defence amulet and, our rule, his fight experience;
+ *   raises, then, our rule, what guards him ({@link guardedTakenPct}), then the person's own defence amulet
+ *   and, our rule, his fight experience;
  * - a building or a wall: nothing for a zero base, then the striker's raises;
  * - an animal or a vehicle: the striker's raises.
  * The striker's raises are his amulets and, our rule, the `fightUnits` of a melee blow, summed
- * ({@link damageDealtBy}); original behavior, a wall and a vehicle take no experience. `strikerAmulets` is false for a
- * vehicle's shot, which nothing raises. A result at or below zero does nothing: no damage and no fight
- * experience. `critical` tells whether the striker's critical hit came up.
+ * ({@link damageDealtBy}); original behavior, a wall and a vehicle take no experience. A `siege` blow, a war
+ * vehicle's stone, carries no raise and no shield guards against it. A result at or below zero does
+ * nothing: no damage and no fight experience. `critical` tells whether the striker's critical hit came up.
  */
 export function landedDamage(
   world: World,
@@ -51,19 +58,22 @@ export function landedDamage(
   target: Entity,
   base: number,
   from: { readonly x: Fixed; readonly y: Fixed } | undefined,
-  strikerAmulets: boolean,
+  siege: boolean,
   fightUnits = 0,
 ): DealtBlow {
   const none: DealtBlow = { damage: 0, critical: false };
   const dealtBy = (raw: number, units = fightUnits): DealtBlow =>
-    strikerAmulets ? damageDealtBy(world, ctx, attacker, raw, units) : { damage: raw, critical: false };
+    siege ? { damage: raw, critical: false } : damageDealtBy(world, ctx, attacker, raw, units);
   if (world.has(target, Palisade)) return base === 0 ? none : dealtBy(base, 0);
   if (world.has(target, Building)) return base === 0 ? none : dealtBy(base);
   if (world.has(target, Vehicle)) return dealtBy(base, 0);
   if (isWildlife(world, target)) return dealtBy(base);
-  const directed = directedDamage(base, hitDirectionPct(world, target, from));
+  const bin = hitDirectionBinOf(world, target, from);
+  const directed = directedDamage(base, HIT_DIRECTION_PCT[bin] ?? PERCENT);
   const dealt = dealtBy(directed - targetBlocking(world, ctx, target));
-  return { damage: damageTakenBy(world, ctx, target, dealt.damage), critical: dealt.critical };
+  const atShield = !siege && bin !== HIT_DIRECTION_BIN.BEHIND;
+  const guarded = scaledTakenDamage(dealt.damage, guardedTakenPct(world, ctx, target, atShield));
+  return { damage: damageTakenBy(world, ctx, target, guarded), critical: dealt.critical };
 }
 
 /** The {@link HIT_DIRECTION_PCT} bins by name. */
@@ -88,14 +98,6 @@ export function hitDirectionBinOf(
     nodeHyOfPosition(from.x, from.y),
   );
   return hitDirectionBin(Math.abs(toward - hexHeadingOfWalk(facing)));
-}
-
-function hitDirectionPct(
-  world: World,
-  victim: Entity,
-  from: { readonly x: Fixed; readonly y: Fixed } | undefined,
-): number {
-  return HIT_DIRECTION_PCT[hitDirectionBinOf(world, victim, from)] ?? PERCENT;
 }
 
 /** The {@link HIT_DIRECTION_PCT} bin of a blow whose heading lies `apart` hex headings from the victim's. */

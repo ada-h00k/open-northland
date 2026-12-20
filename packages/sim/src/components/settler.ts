@@ -311,7 +311,8 @@ export function removeCurrentAtomic(world: World, settler: Entity): void {
 export function paceAtomic(world: World, settler: Entity, atomic: CurrentAtomicState): void {
   const activity = atomicActivity(atomic.effect.kind);
   if (activity === undefined) return;
-  const pace = actionPacePct(world, settler, activity);
+  const swingPct = atomic.effect.kind === 'attack' ? atomic.effect.pacePct : undefined;
+  const pace = actionPacePct(world, settler, activity, swingPct);
   if (pace === FULL_PACE_PCT) return;
   const span = atomic.clipTicks ?? atomic.duration;
   atomic.duration = pacedTicks(atomic.duration, pace);

@@ -42,7 +42,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             "L'esperienza dell'attaccante non rafforza frecce, pietre né colpi contro veicoli e palizzate. L'esperienza del bersaglio riduce ogni colpo e tiro su una persona.",
             "La direzione del colpo conta contro persone e mostri, l'Amuleto della difesa solo contro le persone. Per una freccia la direzione si calcola dal punto da cui è stata scoccata.",
-            'Il soldato con la [[good:sword_short|Spada corta]] di Vichinghi, Franchi, Bizantini ed Egizi porta uno scudo: ferma il {{combat.shieldPct}}% delle frecce che arrivano di fronte e dai lati, anche quelle degli edifici, ma nessuna da dietro e nessuna pietra di catapulta. Una freccia fermata non fa danno e non dà esperienza a nessuno. La Spada corta dei Saraceni non ha scudo.',
+            'Il soldato con la [[good:sword_short|Spada corta]] di Vichinghi, Franchi, Bizantini ed Egizi porta uno scudo. Con esso subisce solo il {{combat.shieldTakenPct}}% di un colpo che arriva di fronte o dai lati e ferma il {{combat.shieldPct}}% delle frecce da quei lati, anche quelle degli edifici. Lo scudo non copre la schiena e non ferma le pietre di catapulta. Una freccia fermata non fa danno e non dà esperienza a nessuno. La Spada corta dei Saraceni non ha scudo.',
             "Una catapulta non può ricevere l'Amuleto della forza.",
             'Una palizzata subisce il danno della colonna Edificio: [[article:walls|Palizzate e cancelli]].',
             'I bambini non possono essere feriti.',
@@ -52,7 +52,16 @@ export const MILITARY: ArticleGroup = {
           h: 'Differenze tra le tribù',
         },
         {
-          p: "La tabella considera le armi della tribù di cui scegli lo stemma in cima alla finestra. L'arma di un soldato fa lo stesso danno e arriva alla stessa distanza in ogni tribù, tranne la [[good:sword_short|Spada corta]]: quella dei Saraceni colpisce più forte ma non ha scudo. Gli eroi hanno valori propri.",
+          p: "La tabella considera le armi della tribù di cui scegli lo stemma in cima alla finestra. L'arma di un soldato fa lo stesso danno e arriva alla stessa distanza in ogni tribù, salvo le differenze elencate sotto. Gli eroi hanno valori propri.",
+        },
+        {
+          list: [
+            "Vichinghi: il pugno dell'uomo e della donna colpisce persone, animali e mostri il {{nation.vikingFistPct}}% più forte, e la [[good:sword_short|Spada corta]] colpisce il {{nation.vikingShortSwordPacePct}}% più in fretta.",
+            'Franchi: il soldato subisce il {{nation.frankTakenCutPct}}% di danni in meno con qualsiasi armatura o senza, e ferma da sé il {{nation.frankArrowBlockPct}}% delle frecce di fronte e dai lati, con lo scudo o senza. Ogni suo passo dura {{nation.frankStepExtra}} s in più.',
+            'Bizantini: la [[good:sword_long|Spada lunga]] fa il {{nation.byzantineChainPct}}% di danni in più alla [[good:armor_chain|Cotta di maglia]] e il {{nation.byzantinePlatePct}}% in più alla [[good:armor_plate|Armatura a piastre]].',
+            "Saraceni: la [[good:sword_short|Spada corta]] colpisce più forte ma non ha scudo, e l'[[good:bow_short|Arco corto]] colpisce persone, animali e mostri il {{nation.saracenShortBowPct}}% più forte. Il soldato sente solo il {{nation.saracenWeightPct}}% del peso di arma e armatura, e con la [[good:armor_wool|Tunica]] o l'[[good:armor_leather|Armatura di cuoio]] subisce il {{nation.saracenClothCutPct}}% di danni in meno.",
+            'Egizi: la [[good:spear_wooden|Lancia di legno]] e la [[good:spear_iron|Lancia di ferro]] colpiscono il {{nation.egyptSpearPacePct}}% più in fretta.',
+          ],
         },
         {
           h: 'Animali e mostri',

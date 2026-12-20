@@ -309,6 +309,7 @@ export function startAttack(
       ...(animation !== undefined ? { hitFrames } : {}),
       ...(lunge !== undefined ? { lunge } : {}),
       ...(weapon.mainType !== undefined ? { weaponMainType: weapon.mainType } : {}),
+      ...(weapon.attackPacePct !== undefined ? { pacePct: weapon.attackPacePct } : {}),
       ...(blow.hitSoundType !== undefined ? { hitSoundType: blow.hitSoundType } : {}),
       // A melee swing carries the weapon's reach so the executor can whiff at the hit frame if the target
       // stepped out - through the same `withReach` clamp the engage band used, so the two cannot desync.

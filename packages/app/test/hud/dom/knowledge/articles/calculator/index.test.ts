@@ -23,6 +23,7 @@ const weapon = (id: string, bare: number): KnowledgeWeapon => ({
   blows: 1,
   usable: true,
   arrowBlockPct: null,
+  damageTakenPct: null,
 });
 
 const makeContext = (): KnowledgeContext =>

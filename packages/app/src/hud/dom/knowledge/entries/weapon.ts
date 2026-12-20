@@ -14,11 +14,13 @@ import {
   NO_MODIFIERS,
   perSecond,
   STRENGTH_PCT,
+  soldierTraitsOfTribe,
   stepSeconds,
   targetName,
   weaponOf,
   weaponTableTargets,
 } from '../../../knowledge/combat.js';
+import { jobFamily } from '../../../knowledge/entry-blocks.js';
 import {
   cadenceText,
   factorText,
@@ -75,12 +77,21 @@ export function weaponStrip(context: KnowledgeContext, weapon: KnowledgeWeapon):
   };
 }
 
+/** What the chosen nation gives the walk of the man `weapon` arms: a soldier's traits, nothing for a
+ *  hunter or a hero. */
+function bearerTraits(context: KnowledgeContext, weapon: KnowledgeWeapon) {
+  const { jobType } = weapon;
+  return jobType !== null && jobFamily({ typeId: jobType }) === 'soldier'
+    ? soldierTraitsOfTribe(context.base, context.tribe())
+    : null;
+}
+
 export function weaponFilm(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock | null {
   const text = copy().weapon;
   const { jobType } = weapon;
   if (jobType === null) return null;
   const tribe = context.tribe();
-  const step = preciseSecondsText(stepSeconds(weapon.weight));
+  const step = preciseSecondsText(stepSeconds(weapon.weight, true, bearerTraits(context, weapon)));
   return filmBlock(
     context,
     [
@@ -173,13 +184,14 @@ function bonusFold(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlo
 function marchFold(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock {
   const text = copy().weapon;
   const { base } = context;
-  const plain = stepSeconds(0);
+  const soldier = bearerTraits(context, weapon);
+  const plain = stepSeconds(0, true, soldier);
   const armours = [
     { name: text.noArmour, weight: 0 },
     ...base.armor.map((armour) => ({ name: armour.name, weight: armour.weight })),
   ];
   const rows = armours.map((armour) => {
-    const slower = slowdownPercent(stepSeconds(weapon.weight + armour.weight), plain);
+    const slower = slowdownPercent(stepSeconds(weapon.weight + armour.weight, true, soldier), plain);
     return { label: armour.name, cells: [{ text: slower === 0 ? '-' : `${slower}%` }] };
   });
   const table = dataTable([{ title: text.withArmour }, { title: text.slower }], rows);

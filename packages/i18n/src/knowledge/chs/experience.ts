@@ -119,7 +119,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            '战斗：造成伤害的近战攻击按挥击的时长每秒得 {{combat.fightMeleePerSecond}} 点，射击按拉弓的时长每秒得 {{combat.fightShotPerSecond}} 点。慢武器和快武器涨得一样快，弓每秒得点较少。',
+            '战斗：造成伤害的近战攻击按挥击的时长每秒得 {{combat.fightMeleePerSecond}} 点，射击按拉弓的时长每秒得 {{combat.fightShotPerSecond}} 点。慢武器和快武器涨得一样快，弓每秒得点较少。维京人的短剑和埃及人的矛出手更快，但每次攻击仍按完整的挥击计点，所以涨得更快。',
             '打在建筑、[[article:walls|栅栏]]和[[article:vehicles|载具]]上的攻击和射击只得其中的 {{combat.fightStructurePct}}%。',
             '受到攻击：被任何对手打伤的人，无论对手是人、野兽、塔楼还是投石机，都按对手一击的时间每秒得 {{combat.fightTakenPerSecond}} 点。',
             '金币操练：士兵，无论有没有武器，花一枚[[good:coin|金币]]在你的[[building:barracks|兵营]]里操练 {{coinDrill.termSeconds}} 秒，练完得 {{coinDrill.points}} 点。选中士兵后右键点击自己的兵营。',

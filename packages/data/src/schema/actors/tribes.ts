@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { BuildingLookId } from '../economy/building-sets.js';
 import { AtomicId, Provenance, TypeId } from '../record.js';
+import { WeaponArrowBlock } from './equipment.js';
 
 export const AtomicBinding = z.strictObject({
   jobType: TypeId,
@@ -78,6 +79,22 @@ export type MonsterTribe = z.infer<typeof MonsterTribe>;
 export const BloodColor = z.enum(['red', 'darkred', 'slateblue', 'burgundy']);
 export type BloodColor = z.infer<typeof BloodColor>;
 
+/** What a tribe's trained soldiers have by nature. Our rule. */
+export const SoldierTraits = z.strictObject({
+  /** `soldierDamageTakenPct <armor material> <pct>`: the share of a blow a soldier wearing that material
+   *  takes, keyed like a weapon's `damage` by the material in string form (0 none); a material it
+   *  does not name he takes whole. */
+  damageTakenPct: z.record(z.string(), z.number().int().min(1).max(100)).default({}),
+  /** `soldierArrowBlockChance` with `soldierArrowBlockSound`: blocks an arrow from the front or a side as a
+   *  shield does, rolled after his weapon's own block. */
+  arrowBlock: WeaponArrowBlock.optional(),
+  /** `soldierStepTicks`: ticks every step takes on top. */
+  stepTicks: z.number().int().positive().optional(),
+  /** `soldierEquipmentWeightPct`: the share of his weapon and armor weight that slows his step. */
+  equipmentWeightPct: z.number().int().nonnegative().optional(),
+});
+export type SoldierTraits = z.infer<typeof SoldierTraits>;
+
 /** What a tribe is: a people that builds, wildlife with an `[animaltype]` record, or a monster tribe, one
  *  with {@link MonsterTribe} forms. */
 export const TribeKind = z.enum(['civilization', 'animal', 'monster']);
@@ -103,6 +120,8 @@ export const TribeRecord = z.strictObject({
   /** `breedEveryPairFlag 1`: one feeding of its breeder breeds every species he tends that holds a pair,
    *  and its farm gives each species its own row's room. */
   breedsEveryPair: z.boolean().optional(),
+  /** Absent for a tribe whose soldiers carry nothing by nature. */
+  soldier: SoldierTraits.optional(),
   /** `setatomic` bindings in file order - a tribe's atomic→animation vocabulary, per job. */
   atomicBindings: z.array(AtomicBinding).default([]),
   /** `jobEnables*` tech-graph edges in file order, repeated triples included. */

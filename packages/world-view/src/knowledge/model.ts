@@ -8,6 +8,7 @@ import type {
   GoodQuantity,
   HomeQuality,
   JobEnablesKind,
+  SoldierTraits,
   WeaponType,
 } from '@open-northland/data';
 
@@ -145,7 +146,8 @@ export interface KnowledgeWeapon {
   readonly minRange: number;
   readonly maxRange: number;
   readonly damage: WeaponType['damage'];
-  /** One attack clip's length; null where the tribe binds no clip to the row's job. */
+  /** One attack clip's length at the row's own swing pace; null where the tribe binds no clip to the
+   *  row's job. */
   readonly clipTicks: number | null;
   /** Blows one clip lands. */
   readonly blows: number;
@@ -153,6 +155,8 @@ export interface KnowledgeWeapon {
   readonly usable: boolean;
   /** Percent of arrows from the front or a side its bearer's shield stops; null without a shield. */
   readonly arrowBlockPct: number | null;
+  /** Percent of a blow from the front or a side its bearer's shield lets through; null without a shield. */
+  readonly damageTakenPct: number | null;
 }
 
 export interface KnowledgeArmor {
@@ -218,6 +222,8 @@ export interface KnowledgeAnimal {
 export interface KnowledgeTribe {
   readonly typeId: number;
   readonly name: string;
+  /** What its trained soldiers have by nature; null where they have nothing. */
+  readonly soldier: SoldierTraits | null;
 }
 
 export interface KnowledgeBase {

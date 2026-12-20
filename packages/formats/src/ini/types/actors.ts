@@ -97,6 +97,8 @@ export function extractWeapons(sections: readonly RuleSection[], src: SourceRef)
         missSounds: indexedInts(sec, 'soundtype_NoHit'),
         impactSmokeTicks: getInt(sec, 'createsmoke') === 1 ? getInt(sec, 'smokelifetime') : undefined,
         arrowBlock: arrowBlockOf(sec),
+        damageTakenPct: getInt(sec, 'damagetakenpct'),
+        attackPacePct: getInt(sec, 'attackpacepct'),
         jobType: getInt(sec, 'jobtype'),
         goodType: goodTypeRaw === 0 ? undefined : goodTypeRaw,
         source: makeSource(src, 'weapontype'),

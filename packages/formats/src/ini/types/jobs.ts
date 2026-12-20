@@ -8,6 +8,7 @@ import {
   type JobRequirementTarget,
   JobType,
   MonsterTribe,
+  SoldierTraits,
   TribeRecord,
 } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
@@ -168,6 +169,41 @@ function extractMonster(sec: RuleSection, src: SourceRef): MonsterTribe | undefi
   });
 }
 
+/** A record's `soldier*` traits; undefined for a record without one. A trait line without whole numbers
+ *  throws, and so does an arrow block without its sound. */
+function extractSoldierTraits(sec: RuleSection, src: SourceRef): SoldierTraits | undefined {
+  const damageTakenPct: Record<string, number> = {};
+  for (const p of findProps(sec, 'soldierDamageTakenPct')) {
+    const [material, pct] = p.values;
+    if (material === undefined || pct === undefined || !/^\d+$/.test(material) || !/^\d+$/.test(pct))
+      throw new Error(
+        `ini: \`soldierDamageTakenPct\` without an armor material and a percent in ${src.file}`,
+      );
+    damageTakenPct[material] = Number.parseInt(pct, 10);
+  }
+  const chancePct = strictInt(sec, 'soldierArrowBlockChance', src);
+  const soundType = strictInt(sec, 'soldierArrowBlockSound', src);
+  if ((chancePct === undefined) !== (soundType === undefined))
+    throw new Error(
+      `ini: \`soldierArrowBlockChance\` and \`soldierArrowBlockSound\` come together in ${src.file}`,
+    );
+  const stepTicks = strictInt(sec, 'soldierStepTicks', src);
+  const equipmentWeightPct = strictInt(sec, 'soldierEquipmentWeightPct', src);
+  if (
+    Object.keys(damageTakenPct).length === 0 &&
+    chancePct === undefined &&
+    stepTicks === undefined &&
+    equipmentWeightPct === undefined
+  )
+    return undefined;
+  return SoldierTraits.parse({
+    damageTakenPct,
+    arrowBlock: chancePct === undefined ? undefined : { chancePct, soundType },
+    stepTicks,
+    equipmentWeightPct,
+  });
+}
+
 /** The readable mod `tribetypes.ini` covers the playable tribes and the animal tribes alike. */
 export function extractTribes(sections: readonly RuleSection[], src: SourceRef): TribeRecord[] {
   const tribes: TribeRecord[] = [];
@@ -196,6 +232,7 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         bloodVolumePct: strictInt(sec, 'bloodVolume', src),
         noFootprints: setFlag(sec, 'noFootprintsFlag'),
         breedsEveryPair: setFlag(sec, 'breedEveryPairFlag'),
+        soldier: extractSoldierTraits(sec, src),
         atomicBindings,
         permissions: {
           job: getIntList(sec, 'allowjob'),

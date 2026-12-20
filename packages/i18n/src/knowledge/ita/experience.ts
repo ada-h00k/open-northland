@@ -129,7 +129,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Combattimento: un colpo in mischia che infligge danni dà {{combat.fightMeleePerSecond}} punti per ogni secondo del fendente, un tiro {{combat.fightShotPerSecond}} punti per ogni secondo della tensione dell’arco. Un’arma lenta guadagna veloce quanto una rapida e un arco dà meno al secondo.',
+            'Combattimento: un colpo in mischia che infligge danni dà {{combat.fightMeleePerSecond}} punti per ogni secondo del fendente, un tiro {{combat.fightShotPerSecond}} punti per ogni secondo della tensione dell’arco. Un’arma lenta guadagna veloce quanto una rapida e un arco dà meno al secondo. La spada corta dei Vichinghi e le lance degli Egizi colpiscono più in fretta, ma ogni loro colpo vale un fendente intero, quindi guadagnano più in fretta.',
             'Colpi e tiri su edifici, [[article:walls|palizzate]] e [[article:vehicles|veicoli]] danno il {{combat.fightStructurePct}}% di questo.',
             'Colpi subiti: chi viene ferito da chiunque, uomo, animale, torre o catapulta, riceve {{combat.fightTakenPerSecond}} punti per ogni secondo del colpo dell’attaccante.',
             'Esercitazione: un soldato, armato o no, paga una [[good:coin|Moneta]] per {{coinDrill.termSeconds}} s nella tua [[building:barracks|caserma]] e alla fine riceve {{coinDrill.points}} punti. Seleziona i soldati e fai clic destro sulla tua caserma.',

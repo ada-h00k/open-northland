@@ -78,4 +78,18 @@ describe('score weights', () => {
       0,
     );
   });
+
+  it("weighs a weapon's rate at its swing pace", () => {
+    const DOUBLE_PACE_PCT = 200;
+    const content = soldierContent();
+    const fast = {
+      ...content,
+      weapons: content.weapons.map((w) =>
+        w.id === 'soldier_axe' ? { ...w, attackPacePct: DOUBLE_PACE_PCT } : w,
+      ),
+    };
+    const axe = scoreWeights(content).kitTenths(SOLDIER_AXE_GOOD, undefined);
+    // Half the clip doubles the rate; a kit weighs the root of rate times endurance.
+    expect(scoreWeights(fast).kitTenths(SOLDIER_AXE_GOOD, undefined) / axe).toBeCloseTo(Math.SQRT2, 1);
+  });
 });

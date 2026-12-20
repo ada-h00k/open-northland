@@ -158,7 +158,8 @@ export interface HitDamage {
   readonly frozen?: true;
 }
 
-/** An arrow the victim's weapon blocked or its ward turned: it landed as a blow of no damage. */
+/** An arrow the victim's shield or his nation's soldier trait blocked, or his ward turned: it landed as a
+ *  blow of no damage. */
 export interface BlockedArrow {
   readonly blocked: WeaponArrowBlock;
 }
@@ -168,11 +169,11 @@ const NO_DAMAGE: DealtBlow = { damage: 0, critical: false };
 /**
  * Land one combat blow, shared by a melee swing at its ATTACK frame and a ranged projectile on contact so
  * the two cannot drift. {@link landedDamage} turns `blow.damage` into the hitpoints taken, on contact;
- * returns its wound, the {@link BlockedArrow} when the victim's weapon or ward turned a shot, or null when computed
- * damage is non-positive. Every shot but a vehicle's stone may be blocked by the victim's weapon
- * ({@link rolledArrowBlock}), and every such shot but a thrown good is an arrow his ward may turn
- * ({@link rolledWardBlock}): it then lands as a blow that does no damage. An arrow that wounds a living
- * victim raises the ward he carries ({@link raiseArrowWard}).
+ * returns its wound, the {@link BlockedArrow} when the victim blocked or his ward turned a shot, or null when
+ * computed damage is non-positive. Every shot but a vehicle's stone may be blocked by the victim's shield or
+ * his nation's soldier trait ({@link rolledArrowBlock}), and every such shot but a thrown good is an arrow
+ * his ward may turn ({@link rolledWardBlock}): it then lands as a blow that does no damage. An arrow that
+ * wounds a living victim raises the ward he carries ({@link raiseArrowWard}).
  * Original behavior: only a living human striker's amulets count, so a defence-mode building's shot
  * carries none. Reaching 0 hitpoints is dead; `cleanupSystem` reaps the corpse at the end of the tick. A dead
  * attacker is tolerated, since a dead archer's arrow still lands. A `collateral` blow, a siege burst on a side
@@ -211,7 +212,7 @@ export function resolveCombatHit(
   const landed =
     blocked !== undefined
       ? NO_DAMAGE
-      : landedDamage(world, ctx, attacker, target, blow.damage, from, blow.vehicleShot !== true, fightUnits);
+      : landedDamage(world, ctx, attacker, target, blow.damage, from, blow.vehicleShot === true, fightUnits);
   // The damage rule scales what the blow takes after armor, amulets and the critical roll.
   const side = blow.side === undefined ? ownerOf(world, attacker) : (blow.side ?? undefined);
   const damage = ruledBlowDamage(world, side, landed.damage);

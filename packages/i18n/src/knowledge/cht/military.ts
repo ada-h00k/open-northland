@@ -36,7 +36,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             '攻擊者的經驗不加強箭矢、石彈，也不加強對載具和木柵欄的攻擊。目標的經驗會減少打在人身上的每次攻擊和射擊。',
             '攻擊方向對人和怪物起作用，防禦護符只對人起作用。箭矢的方向按射出的位置計算。',
-            '維京人、法蘭克人、拜占庭人和埃及人的[[good:sword_short|短劍]]士兵帶著盾牌：能擋住從正面和側面射來的{{combat.shieldPct}}%箭矢，建築射出的箭也算，但擋不住背後射來的箭，也擋不住投石機的石彈。被擋住的箭不造成傷害，也不給任何人經驗。撒拉遜人的短劍沒有盾牌。',
+            '維京人、法蘭克人、拜占庭人和埃及人的[[good:sword_short|短劍]]士兵帶著盾牌：從正面和側面挨的一擊只受{{combat.shieldTakenPct}}%的傷害，還能擋住從這些方向射來的{{combat.shieldPct}}%箭矢，建築射出的箭也算。盾牌護不住背後，也擋不住投石機的石彈。被擋住的箭不造成傷害，也不給任何人經驗。撒拉遜人的短劍沒有盾牌。',
             '投石機不能使用力量護符。',
             '木柵欄按「建築」列受傷：[[article:walls|木柵欄與柵門]]。',
             '兒童不會受傷。',
@@ -46,7 +46,16 @@ export const MILITARY: ArticleGroup = {
           h: '民族差異',
         },
         {
-          p: '表格按你在視窗頂部選中徽章的民族計算武器。士兵的武器在每個民族的傷害和射程都相同，只有[[good:sword_short|短劍]]例外：撒拉遜人的短劍傷害更高，但沒有盾牌。英雄有自己的數值。',
+          p: '表格按你在視窗頂部選中徽章的民族計算武器。除下面列出的差別外，士兵的武器在每個民族的傷害和射程都相同。英雄有自己的數值。',
+        },
+        {
+          list: [
+            '維京人：男人和女人的拳頭打人、動物和怪物的傷害高{{nation.vikingFistPct}}%，[[good:sword_short|短劍]]出手快{{nation.vikingShortSwordPacePct}}%。',
+            '法蘭克人：士兵無論穿什麼盔甲或不穿，受到的傷害都少{{nation.frankTakenCutPct}}%，而且不論有沒有盾牌，都能自己擋住從正面和側面射來的{{nation.frankArrowBlockPct}}%箭矢。他每走一步多花{{nation.frankStepExtra}}秒。',
+            '拜占庭人：[[good:sword_long|長劍]]對[[good:armor_chain|鎖甲]]的傷害高{{nation.byzantineChainPct}}%，對[[good:armor_plate|板甲]]高{{nation.byzantinePlatePct}}%。',
+            '撒拉遜人：[[good:sword_short|短劍]]傷害更高但沒有盾牌，[[good:bow_short|短弓]]打人、動物和怪物的傷害高{{nation.saracenShortBowPct}}%。士兵只感到武器和盔甲{{nation.saracenWeightPct}}%的重量，穿[[good:armor_wool|布甲]]或[[good:armor_leather|皮甲]]時受到的傷害少{{nation.saracenClothCutPct}}%。',
+            '埃及人：[[good:spear_wooden|木矛]]和[[good:spear_iron|鐵矛]]出手快{{nation.egyptSpearPacePct}}%。',
+          ],
         },
         {
           h: '動物與怪物',

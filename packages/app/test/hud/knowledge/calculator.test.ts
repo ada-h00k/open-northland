@@ -21,6 +21,7 @@ import {
   type CalculatorState,
   type DuelFighter,
   duelResult,
+  guardOf,
   initialCalculator,
   ranking,
   resolveTarget,
@@ -32,6 +33,7 @@ import {
   HIT_DIRECTION,
   HUMAN_HITPOINTS,
   landed,
+  NO_MODIFIERS,
 } from '../../../src/hud/knowledge/combat.js';
 import { createSceneSim } from '../../../src/scenes/runtime.js';
 import { goodBySlug } from '../../../src/scenes/sandbox-queries.js';
@@ -62,6 +64,7 @@ const row = (over: Partial<KnowledgeWeapon> = {}): KnowledgeWeapon => ({
   blows: 1,
   usable: true,
   arrowBlockPct: null,
+  damageTakenPct: null,
   ...over,
 });
 
@@ -83,9 +86,17 @@ const fighter = (over: Partial<DuelFighter>): DuelFighter => ({
 
 describe('breakdown', () => {
   const modifiers: readonly BlowModifiers[] = [
-    { direction: HIT_DIRECTION.front, points: 0, strength: false, defense: false, targetPoints: 0 },
-    { direction: HIT_DIRECTION.behind, points: 60, strength: true, defense: true, targetPoints: 100 },
-    { direction: HIT_DIRECTION.backSide, points: 100, strength: true, defense: false, targetPoints: 30 },
+    NO_MODIFIERS,
+    {
+      ...NO_MODIFIERS,
+      direction: HIT_DIRECTION.behind,
+      points: 60,
+      strength: true,
+      defense: true,
+      targetPoints: 100,
+    },
+    { ...NO_MODIFIERS, direction: HIT_DIRECTION.backSide, points: 100, strength: true, targetPoints: 30 },
+    { ...NO_MODIFIERS, defense: true, targetPoints: 30, shieldPct: 85, wornPct: 90 },
   ];
   const weapons = [
     row(),
@@ -105,6 +116,44 @@ describe('breakdown', () => {
       }
     }
   });
+
+  it("cuts a blow by the target's shield from the front or a side, never from behind or a catapult's stone", () => {
+    const bare = targets.find((t) => t.id === 'bare');
+    if (bare === undefined) throw new Error('no bare target');
+    const shield = { ...NO_MODIFIERS, shieldPct: 85 };
+    const guard = (weapon: KnowledgeWeapon, blow: BlowModifiers) =>
+      breakdown(weapon, bare, blow).find((r) => r.id === 'guard');
+    expect(landed(row(), bare, shield)).toBe(Math.trunc((landed(row(), bare) * 85) / 100));
+    const behind = { ...shield, direction: HIT_DIRECTION.behind };
+    expect(guard(row(), behind)).toMatchObject({ change: 0, skip: 'behind' });
+    const catapult = row({ id: 'catapult', mainType: CATAPULT_TYPE });
+    expect(guard(catapult, shield)).toMatchObject({ change: 0, skip: 'catapult' });
+    // A nation's share holds from any side, multiplied with the shield's in one truncation.
+    expect(guard(row(), { ...behind, wornPct: 90 })?.skip).toBeNull();
+    expect(landed(row(), bare, { ...shield, wornPct: 90 })).toBe(
+      Math.trunc((landed(row(), bare) * systems.guardedPct(85, 90)) / 100),
+    );
+  });
+});
+
+describe('guardOf', () => {
+  it("reads the target's shield off his weapon and, for a soldier, his nation's share in his armour", () => {
+    const LEATHER = '2';
+    const guarded = createKnowledgeBase({
+      ...content,
+      weapons: content.weapons.map((w) =>
+        w.tribeType === VIKING && w.id === 'wooden_spear' ? { ...w, damageTakenPct: 85 } : w,
+      ),
+      tribes: content.tribes.map((t) =>
+        t.typeId === VIKING ? { ...t, soldier: { damageTakenPct: { [LEATHER]: 90 } } } : t,
+      ),
+    });
+    expect(guardOf(guarded, VIKING, 'wooden_spear', 'leather')).toEqual({ shieldPct: 85, wornPct: 90 });
+    expect(guardOf(guarded, VIKING, 'wooden_spear', 'bare')).toEqual({ shieldPct: 85, wornPct: 100 });
+    // A civilian's row is no soldier's: his nation gives him nothing.
+    expect(guardOf(guarded, VIKING, 'house_bow', 'leather')).toEqual({ shieldPct: 100, wornPct: 100 });
+    expect(guardOf(guarded, FRANK, 'wooden_spear', 'leather')).toEqual({ shieldPct: 100, wornPct: 100 });
+  });
 });
 
 describe('resolveTarget', () => {
@@ -112,8 +161,8 @@ describe('resolveTarget', () => {
 
   it("reads a house's durability for the tribe that owns it", () => {
     const house = base.buildingByType.get(HOUSE.smithy)?.id ?? '';
-    const of = (buildingTribe: number) =>
-      resolveTarget(base, { ...start, kind: 'building', building: house, buildingTribe })?.fullHealth;
+    const of = (tribe: number) =>
+      resolveTarget(base, { ...start, kind: 'building', building: house, tribe })?.fullHealth;
     expect(of(VIKING)).toBe(SMITHY_HITPOINTS);
     expect(of(FRANK)).toBe(FRANK_SMITHY_HITPOINTS);
   });
@@ -240,6 +289,7 @@ describe('the calculator against the sim', () => {
       strength: true,
       defense: true,
       targetPoints: TARGET_POINTS,
+      ...guardOf(knowledge, PRIMARY_TRIBE, weapon.id, 'bare'),
     });
     expect(calculated).not.toBe(landed(weapon, bare));
     expect(dealt).toBe(calculated);

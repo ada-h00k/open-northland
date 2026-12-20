@@ -34,6 +34,7 @@ const weapon = (over: Partial<KnowledgeWeapon> = {}): KnowledgeWeapon => ({
   blows: 2,
   usable: true,
   arrowBlockPct: null,
+  damageTakenPct: null,
   ...over,
 });
 

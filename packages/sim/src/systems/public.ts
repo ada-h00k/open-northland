@@ -252,6 +252,7 @@ export {
   UNMODIFIED_STEP,
   walkStepTicks,
 } from './movement/walk-cost.js';
+export { countedEquipmentWeight } from './movement/walk-traits.js';
 // So the school dialog offers exactly the courses the `learn` command accepts.
 export {
   knowsCourse,
@@ -415,6 +416,7 @@ export {
   HIT_DIRECTION_PCT,
   hitDirectionBin,
 } from './settlers/atomics/effects/combat/hit/damage.js';
+export { guardedPct } from './settlers/atomics/effects/combat/hit/guard.js';
 export {
   CRITICAL_STUN_BASE_PCT,
   CRITICAL_STUN_TICKS,

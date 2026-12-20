@@ -39,6 +39,8 @@ import {
   grass,
   OTHER,
   SAXON,
+  SOLDIER_SWORD_LONG,
+  SOLDIER_SWORD_SHORT,
   VIKING,
   WOLF_TRIBE,
   WOMAN,
@@ -67,7 +69,7 @@ function blowFrom(
   node: { hx: number; hy: number } | undefined,
 ) {
   if (node === undefined) throw new Error('missing neighbour');
-  return landedDamage(sim.world, ctxOf(sim), striker, victim, BASE, positionOfNode(node.hx, node.hy), true)
+  return landedDamage(sim.world, ctxOf(sim), striker, victim, BASE, positionOfNode(node.hx, node.hy), false)
     .damage;
 }
 
@@ -98,7 +100,60 @@ describe('landedDamage - a person struck from each side', () => {
     facing(sim, victim, WALK_DIRECTION.E);
     expect(blowFrom(sim, striker, victim, WEST)).toBe((BASE * 3) / 2 - ARMOR_BLOCKING);
     const from = positionOfNode(VICTIM.hx + 1, VICTIM.hy);
-    expect(landedDamage(sim.world, ctxOf(sim), striker, victim, ARMOR_BLOCKING, from, true).damage).toBe(0);
+    expect(landedDamage(sim.world, ctxOf(sim), striker, victim, ARMOR_BLOCKING, from, false).damage).toBe(0);
+  });
+});
+
+describe('landedDamage - what guards a person', () => {
+  const SHIELD_TAKEN_PCT = 85;
+  const CHAIN_TAKEN_PCT = 90;
+  const SHORT_SWORD = 7;
+
+  /** The cadence content with a shield on the Saxon short sword, and Saxon soldiers taking less in chain. */
+  function guarded(): { sim: Simulation; striker: Entity } {
+    const base = combatCadenceContent();
+    const content = parseContentSet(
+      withLooks({
+        ...base,
+        weapons: base.weapons.map((w) =>
+          w.tribeType === SAXON && w.typeId === SHORT_SWORD ? { ...w, damageTakenPct: SHIELD_TAKEN_PCT } : w,
+        ),
+        tribes: base.tribes.map((t) =>
+          t.typeId === SAXON
+            ? { ...t, soldier: { damageTakenPct: { [String(ARMOR_MATERIAL.CHAIN)]: CHAIN_TAKEN_PCT } } }
+            : t,
+        ),
+      }),
+    );
+    const sim = new Simulation({ seed: 1, content, map: grass(6, 6) });
+    return { sim, striker: fighterAtNode(sim, 0, 0, VIKING, WOMAN) };
+  }
+
+  it('a shield cuts a blow from the front and the sides, never one from behind or a siege stone', () => {
+    const { sim, striker } = guarded();
+    const bearer = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_SHORT);
+    facing(sim, bearer, WALK_DIRECTION.E);
+    expect(blowFrom(sim, striker, bearer, EAST)).toBe((BASE * SHIELD_TAKEN_PCT) / 100);
+    expect(blowFrom(sim, striker, bearer, NORTH_WEST)).toBe(Math.trunc((1250 * SHIELD_TAKEN_PCT) / 100));
+    expect(blowFrom(sim, striker, bearer, WEST)).toBe(1500);
+    const front = positionOfNode(EAST?.hx ?? 0, EAST?.hy ?? 0);
+    expect(landedDamage(sim.world, ctxOf(sim), striker, bearer, BASE, front, true).damage).toBe(BASE);
+  });
+
+  it("a nation's soldier takes its share in the armor it names, with his shield's, and no one else does", () => {
+    const { sim, striker } = guarded();
+    const chain = { armorClass: CHAIN_CLASS };
+    const blocked = BASE - ARMOR_BLOCKING;
+    const soldier = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_LONG, chain);
+    const bearer = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_SHORT, chain);
+    const civilian = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, null, chain);
+    const unarmored = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_LONG);
+    for (const e of [soldier, bearer, civilian, unarmored]) facing(sim, e, WALK_DIRECTION.E);
+    expect(blowFrom(sim, striker, soldier, EAST)).toBe(Math.trunc((blocked * CHAIN_TAKEN_PCT) / 100));
+    const both = Math.trunc((SHIELD_TAKEN_PCT * CHAIN_TAKEN_PCT) / 100);
+    expect(blowFrom(sim, striker, bearer, EAST)).toBe(Math.trunc((blocked * both) / 100));
+    expect(blowFrom(sim, striker, civilian, EAST)).toBe(blocked);
+    expect(blowFrom(sim, striker, unarmored, EAST)).toBe(BASE);
   });
 });
 
@@ -187,7 +242,7 @@ describe('landedDamage - animals and buildings', () => {
     expect(targetMaterial(sim.world, ctxOf(sim), house)).toBe(ARMOR_MATERIAL.HOUSE);
     expect(blowFrom(sim, striker, house, WEST)).toBe(BASE);
     const from = positionOfNode(VICTIM.hx + 1, VICTIM.hy);
-    expect(landedDamage(sim.world, ctxOf(sim), striker, house, 0, from, true).damage).toBe(0);
+    expect(landedDamage(sim.world, ctxOf(sim), striker, house, 0, from, false).damage).toBe(0);
   });
 });
 

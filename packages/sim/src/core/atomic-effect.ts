@@ -103,6 +103,8 @@ export type AtomicEffect =
       readonly lunge?: { readonly frames: readonly number[]; readonly direction: WalkDirection };
       /** `WeaponType.mainType`, which keys the fight-experience bucket; omitting it accrues no fight XP. */
       readonly weaponMainType?: number;
+      /** The weapon's `attackPacePct`, which the swing's pace scales by; absent, the clip's own. */
+      readonly pacePct?: number;
       /** The sound-bank group id the landed blow plays (`weapon.soundtype_Hit[targetMaterial]`); absent,
        *  the blow lands silently, as when the weapon lists no entry for that material. */
       readonly hitSoundType?: number;

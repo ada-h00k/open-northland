@@ -40,6 +40,7 @@ const SHIELD_PLAYER = 0;
 
 const ARCHER_PLAYER = 1;
 const BLOCK_SOUND = 80;
+const NATURAL_BLOCK_SOUND = 77;
 const ARROW = 1;
 const BOW_MAIN_TYPE = 6;
 const ARROW_DAMAGE = 30;
@@ -50,7 +51,8 @@ const HITPOINTS = 1000;
 const VICTIM = { hx: 4, hy: 4 } as const;
 const [EAST, WEST, NORTH_WEST, NORTH_EAST] = hexNeighboursOf(VICTIM.hx, VICTIM.hy);
 
-function content(chancePct = CERTAIN_PCT) {
+/** `naturalPct` is the shield tribe's soldier block, absent when its soldiers carry none. */
+function content(chancePct = CERTAIN_PCT, naturalPct?: number) {
   return parseContentSet(
     withLooks({
       manifest: { version: IR_VERSION, generatedFrom: { data: 'synthetic-arrow-block-test' }, locale: 'eng' },
@@ -63,6 +65,17 @@ function content(chancePct = CERTAIN_PCT) {
       ],
       buildings: [{ typeId: 1, id: 'headquarters', kind: 'storage' }],
       landscape: [{ typeId: 0, id: 'grass', walkable: true, buildable: true }],
+      tribes:
+        naturalPct === undefined
+          ? []
+          : [
+              {
+                typeId: SHIELD_TRIBE,
+                id: 'shield_folk',
+                kind: 'civilization',
+                soldier: { arrowBlock: { chancePct: naturalPct, soundType: NATURAL_BLOCK_SOUND } },
+              },
+            ],
       weapons: [
         {
           typeId: SHIELD_SWORD,
@@ -101,8 +114,8 @@ function settlerAt(sim: Simulation, at: { x: Fixed; y: Fixed }, tribe: number, j
   return e;
 }
 
-function setup(victimJob: number, chancePct = CERTAIN_PCT) {
-  const sim = new Simulation({ seed: 1, content: content(chancePct), map: grassCellMap(6, 6) });
+function setup(victimJob: number, chancePct = CERTAIN_PCT, naturalPct?: number) {
+  const sim = new Simulation({ seed: 1, content: content(chancePct, naturalPct), map: grassCellMap(6, 6) });
   const shooter = settlerAt(sim, positionOfNode(0, 0), ARCHER_TRIBE, IDLE);
   const victim = settlerAt(sim, positionOfNode(VICTIM.hx, VICTIM.hy), SHIELD_TRIBE, victimJob);
   sim.world.add(victim, WalkFacing, { direction: WALK_DIRECTION.E, target: WALK_DIRECTION.E });
@@ -188,6 +201,41 @@ describe('a weapon with a block chance stops an arrow', () => {
     const landed = setup(PLAIN_SWORDSMAN);
     landShot(landed.sim, landed.shooter, landed.victim, EAST);
     expect(personalPoints(landed.sim, landed.shooter)).toBeGreaterThan(0);
+  });
+});
+
+describe("a nation's soldiers block an arrow by nature", () => {
+  it('without a shield, sounding their own block, and behind a shield, which rolls first', () => {
+    const bare = setup(PLAIN_SWORDSMAN, CERTAIN_PCT, CERTAIN_PCT);
+    expect(landShot(bare.sim, bare.shooter, bare.victim, NORTH_EAST)[0]).toMatchObject({
+      kind: 'arrowBlocked',
+      soundType: NATURAL_BLOCK_SOUND,
+    });
+    const shielded = setup(SHIELD_BEARER, CERTAIN_PCT, CERTAIN_PCT);
+    expect(landShot(shielded.sim, shielded.shooter, shielded.victim, EAST)[0]).toMatchObject({
+      soundType: BLOCK_SOUND,
+    });
+  });
+
+  it('stop an arrow the shield let through', () => {
+    const { sim, shooter, victim } = setup(SHIELD_BEARER, QUARTER_PCT, CERTAIN_PCT);
+    const sounds = Array.from({ length: VOLLEY }, () => {
+      const [event] = landShot(sim, shooter, victim, EAST);
+      return event?.kind === 'arrowBlocked' ? event.soundType : event?.kind;
+    });
+    expect(new Set(sounds)).toEqual(new Set([BLOCK_SOUND, NATURAL_BLOCK_SOUND]));
+  });
+
+  it('never from behind, and never a civilian of theirs', () => {
+    for (const [job, from] of [
+      [PLAIN_SWORDSMAN, WEST],
+      [IDLE, EAST],
+    ] as const) {
+      const { sim, shooter, victim } = setup(job, CERTAIN_PCT, CERTAIN_PCT);
+      const rolls = sim.rng.getState();
+      expect(landShot(sim, shooter, victim, from).map((e) => e.kind)).toEqual(['projectileHit']);
+      expect(sim.rng.getState()).toBe(rolls);
+    }
   });
 });
 

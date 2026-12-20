@@ -101,6 +101,8 @@ describe('extractWeapons', () => {
         hitSounds: { '0': 88 },
         missSounds: {},
         arrowBlock: { chancePct: 25, soundType: 80 },
+        damageTakenPct: 85,
+        attackPacePct: 110,
         jobType: 51,
         // `goodtype 0` is the natural-weapon sentinel -> no `goodType` field (undefined dropped by toEqual).
         // A melee claw fires nothing -> no `munitionType` field either (undefined dropped by toEqual).

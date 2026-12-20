@@ -180,6 +180,34 @@ describe('extractTribes', () => {
       }),
     ).toThrow(/`monsterHitpoints 20k` is no whole number/);
   });
+  it("reads a tribe's soldier traits, absent on a tribe naming none", () => {
+    const tribes = extractTribes(
+      parseIniSections(
+        '[tribetype]\ntype 2\nsoldierDamageTakenPct 0 92\nsoldierDamageTakenPct 3 92\n' +
+          'soldierArrowBlockChance 10\nsoldierArrowBlockSound 77\nsoldierStepTicks 1\n' +
+          '[tribetype]\ntype 4\nsoldierEquipmentWeightPct 50\n[tribetype]\ntype 1\n',
+      ),
+      { file: 'synthetic.ini' },
+    );
+    expect(tribes.map((t) => t.soldier)).toEqual([
+      {
+        damageTakenPct: { '0': 92, '3': 92 },
+        arrowBlock: { chancePct: 10, soundType: 77 },
+        stepTicks: 1,
+      },
+      { damageTakenPct: {}, equipmentWeightPct: 50 },
+      undefined,
+    ]);
+  });
+
+  it('throws on a soldier trait without its numbers or an arrow block without its sound', () => {
+    const read = (body: string) => () =>
+      extractTribes(parseIniSections(`[tribetype]\ntype 2\n${body}`), { file: 'f.ini' });
+    expect(read('soldierDamageTakenPct 92\n')).toThrow(/`soldierDamageTakenPct` without an armor material/);
+    expect(read('soldierArrowBlockChance 10\n')).toThrow(/come together/);
+    expect(read('soldierStepTicks one\n')).toThrow(/is no whole number/);
+  });
+
   it('maps `setatomic` triples to (jobType, atomicId, animation) bindings in file order', () => {
     const tribes = extractTribes(parseIniSections(TRIBETYPES_INI), {
       file: 'DataCnmd/tribetypes12/tribetypes.ini',

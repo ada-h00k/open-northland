@@ -318,6 +318,11 @@ export const WeaponType = z.strictObject({
   impactSmokeTicks: z.number().int().positive().optional(),
   /** Absent on a row that blocks nothing. */
   arrowBlock: WeaponArrowBlock.optional(),
+  /** `damagetakenpct`: the share of a blow from the front or a side its bearer takes, the cut his shield
+   *  gives; absent, he takes it whole. Never against a war vehicle's stone. Our rule. */
+  damageTakenPct: z.number().int().min(1).max(100).optional(),
+  /** `attackpacepct`: the pace in percent a blow of the row is struck at; absent, its clip's. Our rule. */
+  attackPacePct: z.number().int().positive().optional(),
   jobType: TypeId.optional(),
   /** `goodtype` - the good that is this weapon; resolves into the good table. Source `goodtype 0` is the
    *  natural-weapon sentinel (a fist or claw, backed by no craftable good) and is captured as

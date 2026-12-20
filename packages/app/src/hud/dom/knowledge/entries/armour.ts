@@ -7,6 +7,7 @@ import {
   hitsToKill,
   landed,
   perSecond,
+  soldierTraitsOfTribe,
   stepSeconds,
 } from '../../../knowledge/combat.js';
 import { tribeWeapons } from '../../../knowledge/entry-blocks.js';
@@ -29,9 +30,11 @@ const PERCENT = 100;
 
 const copy = () => messages().knowledge.entry;
 
-function factsBlock(_context: KnowledgeContext, weight: number): EntryBlock {
+function factsBlock(context: KnowledgeContext, weight: number): EntryBlock {
   const text = copy().armour;
-  const slower = slowdownPercent(stepSeconds(weight), stepSeconds(0));
+  // Armour is a soldier's: his nation's traits shape his walk.
+  const soldier = soldierTraitsOfTribe(context.base, context.tribe());
+  const slower = slowdownPercent(stepSeconds(weight, true, soldier), stepSeconds(0, true, soldier));
   return {
     node: section(null, factList([[text.slows, slower === 0 ? text.slowsNot : `${slower}%`]])),
     side: true,

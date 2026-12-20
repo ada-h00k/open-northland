@@ -35,6 +35,7 @@ import {
   type TargetId,
   takesStrengthAmulet,
 } from '../combat.js';
+import { REFERENCE_NATION } from './nations.js';
 import {
   buildingOf,
   DIAGONAL_STEP_COST,
@@ -265,17 +266,18 @@ const stoneGateRules = (base: KnowledgeBase) =>
 const stoneBill = (role: 'wall' | 'gateClosed', goodId: string): number =>
   wallConstructionBill({ role, material: 'stone' }).find((line) => line.goodId === goodId)?.amount ?? 0;
 
-/** What one blow of a weapon takes off a wall, by the name the walls' table reads it under. */
+/** What one blow of a weapon takes off a wall, by the name the walls' table reads it under; a soldier's
+ *  weapon is a nation's whose rows carry no rule of their own. */
 const WALL_WEAPONS = [
   ['catapult', VIKING, 'catapult'],
   ['hero', VIKING, 'hero_sword'],
-  ['ironSpear', VIKING, 'iron_spear'],
-  ['longSword', VIKING, 'long_sword'],
-  ['shortSword', VIKING, 'short_sword'],
-  ['woodenSpear', VIKING, 'wooden_spear'],
-  ['longBow', VIKING, 'long_bow'],
-  ['shortBow', VIKING, 'short_bow'],
-  ['fist', VIKING, 'fist'],
+  ['ironSpear', REFERENCE_NATION, 'iron_spear'],
+  ['longSword', REFERENCE_NATION, 'long_sword'],
+  ['shortSword', REFERENCE_NATION, 'short_sword'],
+  ['woodenSpear', REFERENCE_NATION, 'wooden_spear'],
+  ['longBow', REFERENCE_NATION, 'long_bow'],
+  ['shortBow', REFERENCE_NATION, 'short_bow'],
+  ['fist', REFERENCE_NATION, 'fist'],
 ] as const;
 
 const wallBlow = (base: KnowledgeBase, tribe: number, id: string): FactValue =>
@@ -388,6 +390,9 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'combat.backSideFactor': twoDecimals(HIT_DIRECTION.backSide / PERCENT),
   'combat.behindFactor': twoDecimals(HIT_DIRECTION.behind / PERCENT),
   'combat.shieldPct': whole((base) => weaponRow(base, VIKING, 'short_sword')?.arrowBlockPct ?? undefined),
+  'combat.shieldTakenPct': whole(
+    (base) => weaponRow(base, VIKING, 'short_sword')?.damageTakenPct ?? undefined,
+  ),
   'aim.basePct': whole(systems.trueShotPct(0)),
   'aim.samplePct': whole(systems.trueShotPct(AIM_SAMPLE_POINTS)),
   'stance.search': whole(systems.DEFEND_RADIUS_NODES),

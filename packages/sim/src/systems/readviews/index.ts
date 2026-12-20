@@ -171,6 +171,7 @@ export {
   nationKeepsSpecies,
   playableTribes,
   slayAtomicOfSpecies,
+  soldierTraitsOf,
   speciesOf,
   stayPointRangeOf,
 } from './tribes/index.js';

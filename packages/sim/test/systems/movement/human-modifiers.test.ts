@@ -27,6 +27,12 @@ describe('human walk modifiers', () => {
     tribes: [
       TribeType.parse({ typeId: 201, id: 'tribe_a', kind: 'civilization' }),
       TribeType.parse({ typeId: 202, id: 'tribe_b', kind: 'civilization' }),
+      TribeType.parse({
+        typeId: 203,
+        id: 'tribe_c',
+        kind: 'civilization',
+        soldier: { stepTicks: 1, equipmentWeightPct: 50 },
+      }),
     ],
     weapons: [
       WeaponType.parse({ typeId: 1, id: 'light', tribeType: 201, jobType: 103, goodType: 501, weight: 1 }),
@@ -35,6 +41,23 @@ describe('human walk modifiers', () => {
     ],
     armor: [ArmorType.parse({ typeId: 1, id: 'chain', goodType: 503, weight: 3 })],
   };
+
+  it("adds his nation's step ticks to a soldier and counts its share of his gear's weight, never a civilian", () => {
+    // The soldier's profession, which job 103 descends from.
+    const soldiers = {
+      ...content,
+      jobs: [...content.jobs, JobType.parse({ typeId: 31, id: 'soldier_unarmed' })],
+    };
+    const sim = new Simulation({ seed: 1, content: soldiers });
+    const terms = (jobType: number | null) => {
+      const e = settlerAt(sim, { tribe: 203, jobType });
+      sim.world.add(e, Armor, { armorClass: 1 });
+      const { stepTicksAdded, equipmentWeight } = walkStepModifiersOf(sim.world, e, soldiers, sim.tick);
+      return { stepTicksAdded, equipmentWeight };
+    };
+    expect(terms(103)).toEqual({ stepTicksAdded: 1, equipmentWeight: 1 }); // floor(3 * 50%)
+    expect(terms(null)).toEqual({ stepTicksAdded: 0, equipmentWeight: 3 });
+  });
 
   it('resolves combined worn weight, tribe-scoped weapons, class fallbacks and hero exemption', () => {
     const sim = new Simulation({ seed: 1, content });
@@ -98,6 +121,7 @@ describe('human turning', () => {
     expect(sim.world.has(e, PathFollow)).toBe(false);
     expect(sim.world.get(e, Obstructed).reroutes).toBe(1);
   });
+
   it('uses eight sectors, shortest turns and the original opposite-heading ties', () => {
     expect(nextWalkDirection(0, 3)).toBe(1); // E → W via south
     expect(nextWalkDirection(3, 0)).toBe(2); // W → E via south

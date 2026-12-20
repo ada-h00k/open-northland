@@ -39,7 +39,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             "The attacker's experience doesn't strengthen arrows, stones or blows on vehicles and stockades. The target's experience cuts every blow and shot on a person.",
             'Blow direction counts against people and monsters, the Amulet of Defence only against people. For an arrow, direction is taken from where it was fired.',
-            'A [[good:sword_short|Shortsword]] soldier of the Vikings, Franks, Byzantines or Egyptians carries a shield: it stops {{combat.shieldPct}}% of arrows from the front and the sides, those from buildings too, but none from behind and no Catapult stone. A stopped arrow does no damage and gives no one experience. The Saracen Shortsword has no shield.',
+            'A [[good:sword_short|Shortsword]] soldier of the Vikings, Franks, Byzantines or Egyptians carries a shield. Through it he takes only {{combat.shieldTakenPct}}% of a blow from the front and the sides, and it stops {{combat.shieldPct}}% of arrows from those sides, those from buildings too. It does not cover his back and stops no Catapult stone. A stopped arrow does no damage and gives no one experience. The Saracen Shortsword has no shield.',
             'A Catapult cannot take an Amulet of Strength.',
             'A stockade takes damage from the Building column: [[article:walls|Stockades and Gates]].',
             "Children can't be hurt.",
@@ -49,7 +49,16 @@ export const MILITARY: ArticleGroup = {
           h: 'Tribe differences',
         },
         {
-          p: "The table counts the weapons of the tribe whose emblem you pick at the top of the window. A soldier's weapon deals the same damage and reaches as far in every tribe except the [[good:sword_short|Shortsword]]: the Saracen one hits harder but has no shield. Heroes have values of their own.",
+          p: "The table counts the weapons of the tribe whose emblem you pick at the top of the window. A soldier's weapon deals the same damage and reaches as far in every tribe, apart from the differences listed below. Heroes have values of their own.",
+        },
+        {
+          list: [
+            'Vikings: the fist of a man and of a woman hits people, animals and monsters {{nation.vikingFistPct}}% harder, and the [[good:sword_short|Shortsword]] swings {{nation.vikingShortSwordPacePct}}% faster.',
+            'Franks: a soldier takes {{nation.frankTakenCutPct}}% less damage in any armour or none, and stops {{nation.frankArrowBlockPct}}% of arrows from the front and the sides on his own, shield or not. Each of his steps takes {{nation.frankStepExtra}} s longer.',
+            'Byzantines: the [[good:sword_long|Longsword]] deals {{nation.byzantineChainPct}}% more damage to [[good:armor_chain|Chain Mail]] and {{nation.byzantinePlatePct}}% more to [[good:armor_plate|Plate Armour]].',
+            'Saracens: the [[good:sword_short|Shortsword]] hits harder but has no shield, and the [[good:bow_short|Short Bow]] hits people, animals and monsters {{nation.saracenShortBowPct}}% harder. A soldier feels only {{nation.saracenWeightPct}}% of the weight of his weapon and armour, and takes {{nation.saracenClothCutPct}}% less damage in a [[good:armor_wool|Tunic]] or [[good:armor_leather|Leather Armour]].',
+            'Egyptians: the [[good:spear_wooden|Wooden Spear]] and the [[good:spear_iron|Iron Spear]] strike {{nation.egyptSpearPacePct}}% faster.',
+          ],
         },
         {
           h: 'Animals and monsters',

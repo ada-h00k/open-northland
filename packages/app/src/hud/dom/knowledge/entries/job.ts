@@ -3,7 +3,13 @@ import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeJob, KnowledgeRequirement } from '@open-northland/world-view/knowledge/model';
-import { combatTargets, isCatapult, landed, stepSeconds } from '../../../knowledge/combat.js';
+import {
+  combatTargets,
+  isCatapult,
+  landed,
+  soldierTraitsOfTribe,
+  stepSeconds,
+} from '../../../knowledge/combat.js';
 import {
   type JobBlock,
   type JobFamily,
@@ -71,7 +77,8 @@ function jobFilm(context: KnowledgeContext, job: KnowledgeJob, family: JobFamily
     return filmBlock(context, [{ clip: { kind: 'job', jobType, tribe, action } }]);
   }
   const weapon = jobWeapon(context.base, job, tribe);
-  const step = preciseSecondsText(stepSeconds(weapon?.weight ?? 0));
+  const soldier = family === 'soldier' ? soldierTraitsOfTribe(context.base, tribe) : null;
+  const step = preciseSecondsText(stepSeconds(weapon?.weight ?? 0, true, soldier));
   return filmBlock(context, [
     {
       clip: { kind: 'job', jobType, tribe, action: 'attack' },

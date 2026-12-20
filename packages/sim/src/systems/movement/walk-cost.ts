@@ -25,13 +25,14 @@ import { heldWalkTraits } from './walk-traits.js';
  * ticks, where
  *
  *   cost = 2 * roughness + (speed amulet ? 0 : 2) + (shoes ? 0 : 2) + (carrying a good ? 1 : 0)
- *        + (stamina <= 2000 ? 2 : 0)
+ *        + (stamina <= 2000 ? 2 : 0) + (our rule: the ticks his nation adds to a soldier's step)
  *   cost = cost * 2 when the script's slow bit is set, then cost - 2 when its fast bit is set
  *   cost = max(3, cost)
  *
  * Before script flags: double for a baby or add two for a child,
  * then add floor(combined equipment weight / 2), except for heroes. The original applies
- * them in that order. Our rules: the penalties (roughness past a road's, then the shoes, load, stamina,
+ * them in that order. Our rules: a soldier's nation may add ticks to his every step and count only a share
+ * of his equipment weight; the penalties (roughness past a road's, then the nation, shoes, load, stamina,
  * age and weight terms) cost only the share a carried item leaves of their sum, rounded up; and the
  * walker's own pace scales the cost last, ahead of the floor, so no pace walks faster than the original's
  * fastest step and a slow one has no ceiling. Turning is paced separately; navigation still chooses this
@@ -42,6 +43,7 @@ export function walkStepTicks(roughness: number, m: WalkStepModifiers): number {
   let cost = ROUGHNESS_TICKS_PER_LEVEL * roadRoughness + BASE_STEP_TICKS - m.stepTicksSaved;
   let penalty =
     ROUGHNESS_TICKS_PER_LEVEL * (roughness - roadRoughness) +
+    m.stepTicksAdded +
     (m.shoes ? 0 : BAREFOOT_STEP_TICKS) +
     (m.carrying ? CARRYING_STEP_TICKS : 0) +
     (m.tired ? TIRED_STEP_TICKS : 0);
@@ -66,6 +68,8 @@ export interface WalkStepModifiers {
   readonly stepTicksSaved: number;
   /** Percent of the step's penalties the walker pays: the speed amulet's 50, else all. */
   readonly stepPenaltyPct: number;
+  /** Ticks his nation adds to a soldier's step (`soldierStepTicks`). */
+  readonly stepTicksAdded: number;
   /** Hauling a good. */
   readonly carrying: boolean;
   /** The drag of the laden hauling cart in hand, in percent of the step (`haulingCartSpeedLossPercent`);
@@ -76,7 +80,7 @@ export interface WalkStepModifiers {
   readonly walksSlowly: boolean;
   readonly walksFast: boolean;
   readonly age: AgeClass;
-  /** Combined weapon/armor weight; zero for a hero. */
+  /** Combined weapon/armor weight, the share his nation counts for a soldier; zero for a hero. */
   readonly equipmentWeight: number;
   /** The walker's own walking pace in percent (`ActionPace`). */
   readonly pacePct: number;
@@ -110,6 +114,7 @@ export const MAX_STEP_TICKS = walkStepTicks(ROUGHNESS_MAX_ON_MAPS, {
   shoes: false,
   stepTicksSaved: 0,
   stepPenaltyPct: FULL_STEP_PENALTY_PCT,
+  stepTicksAdded: 0,
   carrying: true,
   cartSpeedLossPercent: 0,
   tired: true,
@@ -125,6 +130,7 @@ export const UNMODIFIED_STEP: WalkStepModifiers = {
   shoes: false,
   stepTicksSaved: 0,
   stepPenaltyPct: FULL_STEP_PENALTY_PCT,
+  stepTicksAdded: 0,
   carrying: false,
   cartSpeedLossPercent: 0,
   tired: false,

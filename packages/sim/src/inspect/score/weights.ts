@@ -1,4 +1,5 @@
 import type { ContentSet, WeaponType } from '@open-northland/data';
+import { FULL_PACE_PCT, pacedTicks } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { intSqrt } from '../../core/fixed.js';
 import { TICKS_PER_MINUTE } from '../../core/loop.js';
@@ -26,9 +27,10 @@ import { RANGED_RATE_PCT_PER_REACH, UNARMED_KIT_POINTS } from './tuning.js';
 
 // A kit's strength, its weapon's damage rate times its armor's endurance, both read off the same inputs
 // a landed blow is: the weapon's damage column for the armor's material less the armor's blocking, and
-// the blows per attack clip the trade binds. A weapon good is averaged over the soldier rows of every
-// nation that arm a man with it. Left out: hit direction, amulets, the match's damage and hitpoint
-// rules, and the reach of a shot beyond RANGED_RATE_PCT_PER_REACH.
+// the blows per attack clip the trade binds, at the weapon's swing pace. A weapon good is averaged over the
+// soldier rows of every nation that arm a man with it. Left out: hit direction, amulets, a shield's cut and
+// a nation's soldier traits, the match's damage and hitpoint rules, and the reach of a shot beyond
+// RANGED_RATE_PCT_PER_REACH.
 
 const PERCENT = 100;
 /** A kit's points are kept in tenths, so a kit between two whole points still weighs its difference. */
@@ -89,7 +91,8 @@ function damagePerMinute(row: ArmedRow, armor: Armor): number {
 
 function armedRow(content: ContentSet, weapon: WeaponType, tribe: number): ArmedRow {
   const clip = attackClipTiming(content, playedIdentity(tribe, weapon.jobType ?? null));
-  return { weapon, blows: clip.blows, clipTicks: Math.max(1, clip.length) };
+  const swing = pacedTicks(clip.length, weapon.attackPacePct ?? FULL_PACE_PCT);
+  return { weapon, blows: clip.blows, clipTicks: Math.max(1, swing) };
 }
 
 class ContentScoreWeights implements ScoreWeights {
