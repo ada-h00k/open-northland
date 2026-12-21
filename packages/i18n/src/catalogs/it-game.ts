@@ -167,6 +167,7 @@ export const itGame = {
     practiceCooldown: "Pausa dopo l'esercizio: ancora {minutes} min",
     practiceCapped: 'La scuola ha già dato il {cap}%, oltre si va solo lavorando',
     practiceMastered: 'Già maestro nel mestiere',
+    practiceUnderway: 'Sta già affinando il mestiere',
     practiceNoTrade: 'Questo mestiere non guadagna nulla a scuola',
     practiceProgress: 'Affina {target}: mancano {seconds} s',
     technologyForbidden: 'Non disponibile in questa missione',
@@ -1778,7 +1779,7 @@ export const itGame = {
         },
         practiseTrades: {
           label: 'I lavoratori inattivi affinano il mestiere a scuola',
-          tip: "Un lavoratore inattivo va a scuola a esercitarsi nel suo mestiere, una sessione alla volta. L'assistente lascia libero un posto a scuola per i tuoi ordini.",
+          tip: "Un lavoratore inattivo va a scuola a esercitarsi nel suo mestiere, una sessione alla volta. Posti a scuola che l'assistente lascia liberi per i tuoi ordini: {freeSeats}.",
         },
         foundFamilies: {
           label: 'Fonda famiglie',

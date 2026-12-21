@@ -22,6 +22,7 @@ function offerFor(
     readonly points?: number;
     readonly readyAt?: number;
     readonly workXp?: number;
+    readonly inSession?: boolean;
   }[],
 ) {
   const content = sandboxContent();
@@ -37,6 +38,13 @@ function offerFor(
         ...(p.points === undefined ? {} : { practice: [[p.jobType ?? JOB_COLLECTOR, p.points]] }),
         ...(p.readyAt === undefined ? {} : { practiceReadyAt: p.readyAt }),
       },
+      ...(p.inSession === true
+        ? {
+            TrainingOrder: {
+              lesson: { kind: 'practice', typeId: p.jobType ?? JOB_COLLECTOR, untilPoints: 1 },
+            },
+          }
+        : {}),
     },
   }));
   const school = {
@@ -64,8 +72,12 @@ describe('the school dialog practice row', () => {
     });
   });
 
-  it('names the soonest end of a break before a mastered, capped or practice-less trade', () => {
+  it('names a session under way, then the soonest end of a break, before a mastered, capped or practice-less trade', () => {
     const copy = messages().hud;
+    const inBreak = TICK + TICKS_PER_MINUTE;
+    expect(offerFor([{ readyAt: inBreak, inSession: true }, { readyAt: inBreak }])?.reason).toBe(
+      copy.practiceUnderway,
+    );
     expect(
       offerFor([
         { readyAt: TICK + 2 * TICKS_PER_MINUTE + 1 },

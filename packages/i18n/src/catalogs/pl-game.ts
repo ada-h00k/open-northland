@@ -166,6 +166,7 @@ export const plGame = {
     practiceCooldown: 'Przerwa po nauce: jeszcze {minutes} min',
     practiceCapped: 'Szkoła dała już {cap}%, dalej tylko praca',
     practiceMastered: 'Już mistrz w fachu',
+    practiceUnderway: 'Już doskonali fach',
     practiceNoTrade: 'Ten zawód nic nie zyska w szkole',
     practiceProgress: 'Doskonali fach: {target}, pozostało {seconds} s',
     technologyForbidden: 'Niedostępne w tej misji',
@@ -1736,7 +1737,7 @@ export const plGame = {
         },
         practiseTrades: {
           label: 'Bezczynni pracownicy doskonalą fach w szkole',
-          tip: 'Bezczynny pracownik idzie do szkoły doskonalić swój obecny zawód, jedna sesja naraz. Asystent zostawia jedno miejsce w szkole wolne dla twoich rozkazów.',
+          tip: 'Bezczynny pracownik idzie do szkoły doskonalić swój obecny zawód, jedna sesja naraz. Miejsca w szkole, które asystent zostawia wolne dla twoich rozkazów: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Zakładaj rodziny',

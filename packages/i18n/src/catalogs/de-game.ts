@@ -189,6 +189,7 @@ export const deGame = {
     practiceCooldown: 'Pause nach dem Üben: noch {minutes} min',
     practiceCapped: 'Die Schule hat schon {cap}% gebracht, weiter nur durch Arbeit',
     practiceMastered: 'Schon Meister im Handwerk',
+    practiceUnderway: 'Verfeinert sein Handwerk schon',
     practiceNoTrade: 'Dieser Beruf gewinnt in der Schule nichts',
     practiceProgress: 'Verfeinert {target} · noch {seconds} s',
     technologyForbidden: 'In dieser Mission nicht verfügbar',
@@ -1881,7 +1882,7 @@ export const deGame = {
         },
         practiseTrades: {
           label: 'Untätige Arbeiter verfeinern ihr Handwerk in der Schule',
-          tip: 'Ein untätiger Arbeiter geht in die Schule und übt seinen jetzigen Beruf, eine Sitzung nach der anderen. Der Assistent hält einen Schulplatz für deine Befehle frei.',
+          tip: 'Ein untätiger Arbeiter geht in die Schule und übt seinen jetzigen Beruf, eine Sitzung nach der anderen. Schulplätze, die der Assistent für deine Befehle frei hält: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Familien gründen',

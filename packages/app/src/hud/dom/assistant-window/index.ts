@@ -58,8 +58,12 @@ type ClassIntent = Exclude<components.AssistantRecruitIntent, 'trainSoldiers'>;
 type GearKind = 'weapons' | 'armor';
 
 const ROW_ICON_PX = 24;
-/** The flag follow's band, which the switch tips name in hexes. */
-const FLAG_BAND = { min: systems.FOLLOW_FLAG_BAND.min, max: systems.FOLLOW_FLAG_BAND.max };
+/** The numbers the switch tips name: the flag follow's band in hexes and the school seats practice leaves. */
+const SWITCH_TIP_VALUES = {
+  min: systems.FOLLOW_FLAG_BAND.min,
+  max: systems.FOLLOW_FLAG_BAND.max,
+  freeSeats: systems.PRACTICE_SEATS_KEPT_FREE,
+};
 
 /** The sim's counter block for the watched seat, and the command that sets one counter. */
 export interface AssistantCountersSeam {
@@ -428,7 +432,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   const switchRow = (id: AssistantGrantId, art: HTMLElement): { row: HTMLElement; on: () => boolean } => {
     const row = element('div', 'on-asst-row');
     const text = copy.switches[id];
-    const tip = formatMessage(text.tip, FLAG_BAND);
+    const tip = formatMessage(text.tip, SWITCH_TIP_VALUES);
     const control = createSwitch(text.label, tip, (next) => pressSwitch(id, next));
     row.append(art, label(text.label, tip, element('span', 'on-asst-marks')), control.element);
     updates.push(() => {

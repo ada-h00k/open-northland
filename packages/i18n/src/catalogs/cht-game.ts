@@ -166,6 +166,7 @@ export const chtGame = {
     practiceCooldown: '練習後休息：剩餘 {minutes} 分鐘',
     practiceCapped: '學校已給到 {cap}%，之後只能靠工作',
     practiceMastered: '已是這門手藝的大師',
+    practiceUnderway: '正在精進手藝',
     practiceNoTrade: '這個職業在學校裡得不到提升',
     practiceProgress: '正在精進{target}：剩餘 {seconds} 秒',
     technologyForbidden: '本任務中無法使用',
@@ -1706,7 +1707,7 @@ export const chtGame = {
         },
         practiseTrades: {
           label: '閒置工人去學校精進手藝',
-          tip: '閒置的工人去學校練習自己的職業，每次一節課。助手會在學校留一個空位給你的命令。',
+          tip: '閒置的工人去學校練習自己的職業，每次一節課。助手為你的命令在學校保留的空位：{freeSeats}。',
         },
         foundFamilies: {
           label: '組建家庭',

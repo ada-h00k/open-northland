@@ -166,6 +166,7 @@ export const chsGame = {
     practiceCooldown: '练习后休息：还剩 {minutes} 分钟',
     practiceCapped: '学校已给到 {cap}%，之后只能靠工作',
     practiceMastered: '已是这门手艺的大师',
+    practiceUnderway: '正在精进手艺',
     practiceNoTrade: '这个职业在学校里得不到提升',
     practiceProgress: '正在精进{target}：还剩 {seconds} 秒',
     technologyForbidden: '本任务中不可用',
@@ -1705,7 +1706,7 @@ export const chsGame = {
         },
         practiseTrades: {
           label: '空闲工人去学校精进手艺',
-          tip: '空闲的工人去学校练习自己的职业，每次一节课。助手会在学校留一个空位给你的命令。',
+          tip: '空闲的工人去学校练习自己的职业，每次一节课。助手为你的命令在学校保留的空位：{freeSeats}。',
         },
         foundFamilies: {
           label: '组建家庭',

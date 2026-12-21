@@ -14,6 +14,7 @@ import {
   customRulesIn,
   heldWeaponGood,
   num,
+  practisingNow,
   ridesPinnedShip,
   type SnapshotEntity,
   settlerExperienceOf,
@@ -201,10 +202,7 @@ export function experienceRows(
   const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
   const practicePct = (trade: number): number =>
     systems.practicePercent(systems.practisedPoints(progress, trade), slowdown);
-  // Each banked repetition restarts the break, so it only reads as one once the session is over.
-  const practising =
-    (comps.TrainingOrder as { lesson?: { kind?: unknown } } | undefined)?.lesson?.kind === 'practice';
-  const readyAt = practising ? undefined : systems.practiceCoolingUntil(progress, snapshot.tick);
+  const readyAt = practisingNow(comps) ? undefined : systems.practiceCoolingUntil(progress, snapshot.tick);
   const breakMinutes = readyAt === undefined ? null : minutesUntil(readyAt, snapshot.tick);
   for (const trade of progress.practice.keys()) {
     const pct = practicePct(trade);

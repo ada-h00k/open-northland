@@ -287,7 +287,8 @@ export function settlerExperienceOf(components: Readonly<Record<string, unknown>
   return points;
 }
 
-/** `player`'s first home nation, the one the seats of his schools follow; undefined when he declares none. */
+/** `player`'s first home nation, which decides whether his assistant offers trade practice; undefined when
+ *  he declares none. */
 export function seatHomeTribeOf(snapshot: WorldSnapshot, player: number): number | undefined {
   const rules = entitiesWith(snapshot, 'PlayerPlacementRules')[0]?.components.PlayerPlacementRules as
     | { tribes?: unknown }
@@ -318,6 +319,13 @@ export function settlerPracticeOf(components: Readonly<Record<string, unknown>>)
       if (job !== undefined && points !== undefined) practice.set(job, points);
     }
   return { practice, practiceReadyAt: num(progress?.practiceReadyAt) };
+}
+
+/** Whether a settler is in a practice session now; each banked repetition restarts his break, so his
+ *  `practiceReadyAt` reads as a break only once this is false. */
+export function practisingNow(components: Readonly<Record<string, unknown>>): boolean {
+  const order = components.TrainingOrder as { lesson?: { kind?: unknown } } | undefined;
+  return order?.lesson?.kind === 'practice';
 }
 
 export function isSettler(e: SnapshotEntity): boolean {

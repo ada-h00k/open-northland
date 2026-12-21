@@ -170,6 +170,7 @@ export const enGame = {
     practiceCooldown: 'Resting after practice: {minutes} min left',
     practiceCapped: 'The school already gave {cap}%; only work goes further',
     practiceMastered: 'Already a master of the craft',
+    practiceUnderway: 'Already honing his craft',
     practiceNoTrade: 'This trade gains nothing at school',
     practiceProgress: 'Honing {target}: {seconds}s left',
     technologyForbidden: 'Unavailable in this mission',
@@ -1757,7 +1758,7 @@ export const enGame = {
         },
         practiseTrades: {
           label: 'Idle workers hone their craft at school',
-          tip: 'An idle worker goes to school to practise the trade he holds, one session at a time. The assistant keeps one school seat free for your own orders.',
+          tip: 'An idle worker goes to school to practise the trade he holds, one session at a time. School seats the assistant keeps free for your own orders: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Found families',
