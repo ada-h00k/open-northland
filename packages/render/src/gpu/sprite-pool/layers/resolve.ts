@@ -4,13 +4,14 @@ import {
   DECOR_BINDING_KEY,
   headingValency,
   type ParticleRef,
-  particleFrame,
   resolveCraftFxDraw,
   resolvePalisadeDraw,
   resolveResourceDraw,
   resolveSignpostDraw,
   resolveSpriteBobId,
   resolveStockpileDraw,
+  shotFrame,
+  spinsInFlight,
   valencyHeading,
 } from '../../../data/sprites/index.js';
 import type { WindSway } from '../../../data/weather/climate.js';
@@ -341,20 +342,22 @@ function byRowOffset(a: ResolvedLayer, b: ResolvedLayer): number {
 }
 
 /**
- * A shot's `[particel]` frame: an arrow's heading frame, while a siege shot draws nothing here because
- * the shot layer flies it on its own clock. An unbound munition draws the pool's oriented-arrow marker.
+ * A shot's `[particel]` frame: an arrow's heading frame, or the turning frame of a spinning missile's
+ * heading, which no shot shape stretches; a siege shot draws nothing here because the shot layer flies it
+ * on its own clock. An unbound munition draws the pool's oriented-arrow marker.
  */
 function pushProjectileLayers(out: LayerBuffer, sheet: SpriteSheet, item: DrawItem, tick: number): boolean {
   const ref = item.munition === undefined ? undefined : sheet.bindings.munition?.byMunition[item.munition];
   if (ref === undefined || sheet.families?.[ref.layer] === undefined) return false;
   if (item.siege === true) return true;
   const valency = ref.directional ? headingValency(item.rotation ?? 0, ref.valencies.length) : 0;
-  const bob = particleFrame(ref, tick, valency);
+  const bob = shotFrame(ref, tick, valency);
   if (bob === undefined) return false;
   const layer = layeredLayerFor(sheet, 'projectile', { layer: ref.layer, bob });
   if (layer === null) return false;
   const shape = item.shotShape;
-  out.push(ref.directional && shape !== undefined ? stretchedLayer(layer, ref, valency, shape) : layer);
+  const stretched = ref.directional && shape !== undefined && !spinsInFlight(ref, valency);
+  out.push(stretched ? stretchedLayer(layer, ref, valency, shape) : layer);
   return true;
 }
 

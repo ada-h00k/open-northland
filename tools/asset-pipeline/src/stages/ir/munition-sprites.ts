@@ -12,7 +12,8 @@ export function loadMunitionSprites(roots: SourceRoots): Promise<MunitionSprite[
 }
 
 /** `particles` with one directional record per pack-drawn missile, after the pack's own so their slots
- *  stand. A munition type the pack's particles already draw keeps that record. */
+ *  stand: each heading a valency, holding its spin frames. A munition type the pack's particles already
+ *  draw keeps that record. */
 export function withMunitionSprites(
   particles: readonly ParticleGfx[],
   sprites: readonly MunitionSprite[],
@@ -28,7 +29,7 @@ export function withMunitionSprites(
       paletteName: sprite.palette,
       frames: Array.from({ length: sprite.frames }, (_, heading) => ({
         valency: heading,
-        bobIds: [heading],
+        bobIds: Array.from({ length: sprite.spin }, (_, turn) => heading * sprite.spin + turn),
       })),
       loop: true,
       valencyIsDirection: true,

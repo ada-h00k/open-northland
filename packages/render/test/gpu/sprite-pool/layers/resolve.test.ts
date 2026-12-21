@@ -1,4 +1,5 @@
 import { sparseIndexedSheet } from '@open-northland/formats/atlas/sparse-sheet';
+import { TICKS_PER_SECOND } from '@open-northland/sim';
 import type { TextureSource } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { FOOT_OVERLAY_STRIPS } from '../../../../src/gpu/ground-foot/index.js';
@@ -42,9 +43,18 @@ const frame = (
 describe('resolveLayers - an arrow drawn at its shot shape', () => {
   const ARROW = 1;
   const ROCK = 2;
+  const AXE = 5;
+  /** Four headings of four spin frames each, ids from 100. */
+  const SPIN = 4;
+  const AXE_FIRST_BOB = 100;
   const EAST_VALENCY = 1;
   const SOUTH_VALENCY = 0;
-  const arrowAtlas: SpriteAtlas = { width: 100, height: 10, frames: new Map([0, 1, 2, 3, 212].map(frame)) };
+  const axeBobs = Array.from({ length: 4 * SPIN }, (_, i) => AXE_FIRST_BOB + i);
+  const arrowAtlas: SpriteAtlas = {
+    width: 100,
+    height: 10,
+    frames: new Map([0, 1, 2, 3, 212, ...axeBobs].map(frame)),
+  };
   const sheet: SpriteSheet = {
     source,
     atlas: { width: 0, height: 0, frames: new Map() },
@@ -56,6 +66,12 @@ describe('resolveLayers - an arrow drawn at its shot shape', () => {
         byMunition: {
           [ARROW]: { layer: 'arrow', valencies: [[0], [1], [2], [3]], loop: true, directional: true },
           [ROCK]: { layer: 'arrow', valencies: [[212]], loop: true, directional: false },
+          [AXE]: {
+            layer: 'arrow',
+            valencies: [0, 1, 2, 3].map((h) => axeBobs.slice(h * SPIN, h * SPIN + SPIN)),
+            loop: true,
+            directional: true,
+          },
         },
         trailByMunition: {},
       },
@@ -82,6 +98,16 @@ describe('resolveLayers - an arrow drawn at its shot shape', () => {
     const south = resolveLayers(sheet, shot({ shotShape: long, rotation: Math.PI / 2 }), 0);
     expect(south?.[0]?.frame.x).toBe(SOUTH_VALENCY);
     expect(south?.[0]?.stretch?.along).toBeCloseTo(Math.PI / 2);
+  });
+
+  it('turns a spinning shot through its heading frames twice a second, never stretched', () => {
+    const at = (tick: number) => resolveLayers(sheet, shot({ munition: AXE, shotShape: long }), tick)?.[0];
+    const ticksPerTurn = TICKS_PER_SECOND / 2;
+    const eastFrames = axeBobs.slice(EAST_VALENCY * SPIN, EAST_VALENCY * SPIN + SPIN);
+    expect(at(0)?.frame.x).toBe(eastFrames[0]);
+    expect(at(ticksPerTurn / 2)?.frame.x).toBe(eastFrames[SPIN / 2]);
+    expect(at(ticksPerTurn)?.frame.x).toBe(eastFrames[0]);
+    expect(at(0)?.stretch).toBeUndefined();
   });
 });
 
@@ -666,6 +692,7 @@ describe('complete character appearances', () => {
     },
   };
   const item: DrawItem = { kind: 'settler', ref: 3, x: 0, y: 0, depth: 0, state: 'idle' };
+
   it('keeps the same appearance through state and animation clock changes', () => {
     expect(resolveLayers(sheet, item, 0)?.[0]?.source).toBe(second);
     const moving = resolveLayers(sheet, { ...item, state: 'moving' }, 30)?.[0];

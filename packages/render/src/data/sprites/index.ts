@@ -59,6 +59,8 @@ export {
   type MunitionBinding,
   type ParticleRef,
   particleFrame,
+  shotFrame,
+  spinsInFlight,
   valencyHeading,
 } from './munition.js';
 export { resolveSpriteBobId } from './resolve.js';

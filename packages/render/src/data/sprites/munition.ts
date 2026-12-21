@@ -1,3 +1,5 @@
+import { TICKS_PER_SECOND } from '@open-northland/sim';
+
 /** One `[particel]` sprite: its family atlas and frame lists, the list index being the valency. */
 export interface ParticleRef {
   readonly layer: string;
@@ -30,13 +32,30 @@ export interface MunitionBinding {
 }
 
 /** The frame a particle shows `age` ticks into its life at `valency`, or undefined past a one-shot's
- *  end. */
+ *  end. `age` runs on the caller's clock, in sim ticks (`TICKS_PER_SECOND` a second), one frame a tick. */
 export function particleFrame(ref: ParticleRef, age: number, valency = 0): number | undefined {
   const frames = ref.valencies[valency] ?? ref.valencies[0];
   if (frames === undefined || frames.length === 0) return undefined;
   const step = Math.max(0, Math.floor(age));
   if (ref.loop) return frames[step % frames.length];
   return step < frames.length ? frames[step] : undefined;
+}
+
+/** Turns a second a spinning shot makes in flight. Our presentation. */
+const SHOT_SPIN_TURNS_PER_SECOND = 2;
+
+/** Whether a shot drawn with `ref` spins in flight: a directional sprite whose heading owns several
+ *  frames, one turn of the missile round its own axis. */
+export function spinsInFlight(ref: ParticleRef, valency: number): boolean {
+  return ref.directional && (ref.valencies[valency]?.length ?? 0) > 1;
+}
+
+/** The frame a shot drawn with `ref` shows at `valency` and `tick` of the animation clock (sim ticks): a
+ *  spinning one turns {@link SHOT_SPIN_TURNS_PER_SECOND} times a second whatever its frame count. */
+export function shotFrame(ref: ParticleRef, tick: number, valency: number): number | undefined {
+  if (!spinsInFlight(ref, valency)) return particleFrame(ref, tick, valency);
+  const frames = ref.valencies[valency]?.length ?? 1;
+  return particleFrame(ref, (tick * frames * SHOT_SPIN_TURNS_PER_SECOND) / TICKS_PER_SECOND, valency);
 }
 
 /**

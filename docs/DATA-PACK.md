@@ -25,11 +25,14 @@ The base tree has these source namespaces:
   `[rndGfxLandscapes]` records like those of the original's
   `Data/edit/randomgroups/random_groups_landscapes_edit_external.cif`. The map editor offers both lists.
 - `rules/particles/munitions.ini`: optional; the flying sprites of missiles the engine adds to a pack, such
-  as the javelin's. A
-  `[munition]` record holds a `name`, the `munitiontype` it draws, a `palette`, its `bobmanager` and
-  `frames`, the number of headings: the bob set holds one bob per heading, ids from 0, bob 0 pointing
-  down the screen and the headings turning counter-clockwise, as the shipped arrow does. A munition
-  type without a record is drawn with the arrow.
+  as the javelin's and the throwing axe's. A
+  `[munition]` record holds a `name`, the `munitiontype` it draws, a `palette`, its `bobmanager`,
+  `frames`, the number of headings, and an optional `spin`, the frames of one turn of a missile that
+  spins in flight (default 1). The bob set holds `frames * spin` bobs, ids from 0: heading `h` owns bobs
+  `h * spin` to `h * spin + spin - 1`, which play in a loop while the missile flies, about two turns a
+  second. Heading 0 points down the screen and the headings turn counter-clockwise, as the shipped arrow
+  does. A spinning sprite is drawn at its own size, never stretched to a shot's shape. A munition type
+  without a record is drawn with the arrow.
 - `maps/community/`: bundled community maps, including any narration the pack adds to their
   briefings as `sfx/<language>/NNNN.wav` clips.
 - `maps/format/`: optional; ready maps in the map format, one map editor export per map. See

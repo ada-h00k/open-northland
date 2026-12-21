@@ -15,12 +15,13 @@ const arrow = ParticleGfx.parse({
   valencyIsDirection: true,
   munitionType: ARROW_MUNITION,
 });
-const sprite = (munitionType: number) => ({
+const sprite = (munitionType: number, frames = HEADINGS, spin = 1) => ({
   name: 'javelin',
   munitionType,
   palette: 'munition_javelin',
   bmd: 'data/engine2d/bin/bobs/munition_javelin.bmd',
-  frames: HEADINGS,
+  frames,
+  spin,
 });
 
 describe('withMunitionSprites', () => {
@@ -36,6 +37,12 @@ describe('withMunitionSprites', () => {
     });
     expect(out[1]?.frames).toHaveLength(HEADINGS);
     expect(out[1]?.frames[8]).toEqual({ valency: 8, bobIds: [8] });
+  });
+
+  it('gives each heading of a spinning missile its run of spin frames', () => {
+    const out = withMunitionSprites([arrow], [sprite(JAVELIN_MUNITION, 4, 8)]);
+    expect(out[1]?.frames).toHaveLength(4);
+    expect(out[1]?.frames[2]).toEqual({ valency: 2, bobIds: [16, 17, 18, 19, 20, 21, 22, 23] });
   });
 
   it("keeps the pack's own particle for a munition type it already draws", () => {
