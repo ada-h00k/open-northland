@@ -754,7 +754,7 @@ export const plContent = {
     'byzantine-practice': {
       title: 'Doskonalenie fachu w szkole bizantyjskiej',
       summary:
-        'Bizantyjska osada ze szkołą na trzy miejsca, piekarzem przy pracy i kowalem bez żelaza. Zaznacz piekarza lub kowala, kliknij szkołę prawym przyciskiem i wybierz "Doskonal fach": pójdzie ćwiczyć swój zawód, a w panelu osadnika pojawi się wiersz szkoły.',
+        'Bizantyjska osada ze szkołą, piekarzem przy pracy i kowalem bez żelaza. Zaznacz piekarza lub kowala, kliknij szkołę prawym przyciskiem i wybierz "Doskonal fach": pójdzie ćwiczyć swój zawód, a w panelu osadnika pojawi się wiersz szkoły.',
     },
     'school-graduates': {
       title: 'Absolwenci idą do pracy',

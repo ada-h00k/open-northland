@@ -756,7 +756,7 @@ export const enContent = {
     'byzantine-practice': {
       title: 'Honing a craft at the Byzantine school',
       summary:
-        'A Byzantine settlement with a three-place school, a baker at work and a smith with no iron. Select the baker or the smith, right-click the school and pick "Hone craft": he goes to practise his profession and the settler panel gains a school row.',
+        'A Byzantine settlement with a school, a baker at work and a smith with no iron. Select the baker or the smith, right-click the school and pick "Hone craft": he goes to practise his profession and the settler panel gains a school row.',
     },
     'school-graduates': {
       title: 'Graduates go to work',

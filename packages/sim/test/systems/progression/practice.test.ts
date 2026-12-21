@@ -114,6 +114,10 @@ describe('trade practice at a practice house', () => {
       content: sim.content,
       map: grassCellMap(12, 12),
     });
+    expect(restored.world.get(pupil, SettlerProgress)).toEqual(sim.world.get(pupil, SettlerProgress));
+    expect(restored.world.get(pupil, TrainingOrder).lesson).toEqual(
+      sim.world.get(pupil, TrainingOrder).lesson,
+    );
     const terrain = restored.terrain;
     if (terrain === undefined) throw new Error('missing terrain');
     const { pass, plan } = plannerContextAt(restored, pupil, terrain.nodeAt(2, 2));
@@ -209,7 +213,7 @@ describe('a trade already mastered by work', () => {
         ]),
       ),
     ).toBe(true);
-    // Every worked track full: a session would raise nothing.
+    // Every track he has worked full: refused, though products he never made could still gain.
     expect(worked(new Map([[first.typeId, full]]))).toBe(false);
     // Short by work, but full with the practice he already holds on top.
     const pupil = pupilOf(sim, CARPENTER);

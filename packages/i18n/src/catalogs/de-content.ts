@@ -757,7 +757,7 @@ export const deContent = {
     'byzantine-practice': {
       title: 'Handwerk verfeinern in der byzantinischen Schule',
       summary:
-        'Eine byzantinische Siedlung mit einer Schule für drei, einem Bäcker bei der Arbeit und einem Schmied ohne Eisen. Wähle den Bäcker oder den Schmied, klicke mit der rechten Maustaste auf die Schule und wähle "Handwerk verfeinern": Er übt seinen Beruf, und im Siedlerfenster erscheint eine Schulzeile.',
+        'Eine byzantinische Siedlung mit einer Schule, einem Bäcker bei der Arbeit und einem Schmied ohne Eisen. Wähle den Bäcker oder den Schmied, klicke mit der rechten Maustaste auf die Schule und wähle "Handwerk verfeinern": Er übt seinen Beruf, und im Siedlerfenster erscheint eine Schulzeile.',
     },
     'school-graduates': {
       title: 'Absolventen gehen an die Arbeit',
