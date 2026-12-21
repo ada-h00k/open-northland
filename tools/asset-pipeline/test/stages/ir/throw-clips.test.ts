@@ -11,16 +11,21 @@ const ATTACK_FRAMES = 18;
 const THROW_FRAMES = 27;
 const FACINGS = 6;
 const RELEASE_FRAME = 12;
+const AXE_THROW = 96;
+const AXE_RELEASE_FRAME = 14;
 /** The stored facing block each of the eight facings draws, as the spear attack lays them out. */
 const FACING_BLOCKS = [4, 5, 0, 1, 2, 3, 3, 5];
 
-const body = (lib: string, withThrow: boolean) => ({
+const body = (lib: string, withThrow: boolean, withAxeThrow = withThrow) => ({
   bobsFile: `${lib}.bobs`,
   imagelib: `data\\engine2d\\bin\\bobs\\${lib}.bmd`,
   sequences: [
     { name: 'human_man_Warrior_spear_attack', start: 0, length: ATTACK_FRAMES * FACINGS },
     ...(withThrow
       ? [{ name: 'human_man_Warrior_spear_throw', start: 500, length: THROW_FRAMES * FACINGS }]
+      : []),
+    ...(withAxeThrow
+      ? [{ name: 'human_man_Warrior_axe_throw', start: 700, length: THROW_FRAMES * FACINGS }]
       : []),
   ],
 });
@@ -110,16 +115,42 @@ describe('withEngineThrowClips', () => {
     ]);
   });
 
+  it('binds the axe throw in its own slot, releasing as the hatchet leaves the hand', () => {
+    const out = withEngineThrowClips(tables());
+    expect(out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === AXE_THROW)).toEqual([
+      { jobType: SPEARMAN, atomicId: AXE_THROW, animation: 'viking_soldier_axe_throw' },
+      { jobType: SWORDSMAN, atomicId: AXE_THROW, animation: 'viking_soldier_axe_throw' },
+    ]);
+    expect(out.gfxAtomics.find((g) => g.action === AXE_THROW && g.job === SWORDSMAN)).toMatchObject({
+      bodySeq: 'human_man_Warrior_axe_throw',
+      lookJob: SPEARMAN,
+    });
+    const clip = out.atomicAnimations.find((a) => a.name === 'viking_soldier_axe_throw');
+    expect(clip?.events).toEqual([
+      { at: 2, type: 1, value: -20, extended: false },
+      { at: AXE_RELEASE_FRAME - 1, type: 34, value: 67, extended: false },
+      { at: AXE_RELEASE_FRAME, type: 25, extended: false },
+    ]);
+  });
+
+  it('binds no axe throw for a body that does not draw it, the spear throw still bound', () => {
+    const source = tables();
+    source.bobSequences = [body('soldier', true, false), body('swordsman', false)];
+    const out = withEngineThrowClips(source);
+    expect(out.tribes[0]?.atomicBindings.some((b) => b.atomicId === AXE_THROW)).toBe(false);
+    expect(out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === THROW)).toHaveLength(2);
+  });
+
   it('leaves a pack that binds its own throw alone', () => {
     const source = tables();
-    const own = [SPEARMAN, SWORDSMAN].map((jobType) => ({
-      jobType,
-      atomicId: THROW,
-      animation: 'pack_throw',
-    }));
+    const own = [THROW, AXE_THROW].flatMap((atomicId) =>
+      [SPEARMAN, SWORDSMAN].map((jobType) => ({ jobType, atomicId, animation: 'pack_throw' })),
+    );
     source.tribes[0]?.atomicBindings.push(...own);
     const out = withEngineThrowClips(source);
-    expect(out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === THROW)).toEqual(own);
+    expect(
+      out.tribes[0]?.atomicBindings.filter((b) => b.atomicId === THROW || b.atomicId === AXE_THROW),
+    ).toEqual(own);
     expect(out.atomicAnimations).toHaveLength(1);
   });
 });

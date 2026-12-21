@@ -1,27 +1,39 @@
-import type {
-  AtomicAnimation,
-  BobSequenceSet,
-  GfxAnimAtomic,
-  JobGraphics,
-  JobType,
-  TribeType,
+import {
+  type AtomicAnimation,
+  type BobSequenceSet,
+  type GfxAnimAtomic,
+  type JobGraphics,
+  type JobType,
+  THROW_CLIPS,
+  type TribeType,
 } from '@open-northland/data';
 
-// The throw of a carried javelin. The soldier bodies carry a spear throw the original binds to no atomic;
-// Open Northland binds it for every fighting job whose body draws it, timed off the tribe's spear attack.
-// A soldier of another weapon class throws as the tribe's spearman, whose body holds the spear.
+// The throws of the carried goods. The soldier bodies carry a spear throw and an axe throw the original
+// binds to no atomic; Open Northland binds each for every fighting job whose body draws it, timed off the
+// tribe's spear attack. A soldier of another weapon class throws as the tribe's spearman, whose body holds
+// the spear.
 
-/** The atomic slot the sim plays a throw in, and the attack slot a fighting job binds. */
-const THROW_ATOMIC = 83;
+/** The attack slot a fighting job binds. */
 const ATTACK_ATOMIC = 81;
-const THROW_SEQUENCE = 'human_man_Warrior_spear_throw';
 const SPEAR_ATTACK_SEQUENCE = 'human_man_Warrior_spear_attack';
 /** A soldier clip stores six facings and mirrors the other two. */
 const STORED_FACINGS = 6;
-/** The clip frame the spear has left the hand on, measured on the viking body's drawn frames. */
-const RELEASE_FRAME = 12;
 const EVENT_ATTACK = 25;
 const EVENT_SOUND = 34;
+
+/** A throw the engine binds: its {@link THROW_CLIPS} row, the stem of the clip it names per tribe, and the
+ *  clip frame the missile has left the hand on, measured on the viking body's drawn frames. */
+interface EngineThrowClip {
+  readonly atomicId: number;
+  readonly sequence: string;
+  readonly animation: string;
+  readonly releaseFrame: number;
+}
+
+const ENGINE_THROW_CLIPS: readonly EngineThrowClip[] = [
+  { ...THROW_CLIPS.spear, animation: 'soldier_throw', releaseFrame: 12 },
+  { ...THROW_CLIPS.axe, animation: 'soldier_axe_throw', releaseFrame: 14 },
+];
 
 type ThrowTribe = Pick<TribeType, 'typeId' | 'id' | 'atomicBindings'>;
 
@@ -39,8 +51,8 @@ export type ThrowClips<T extends ThrowTribe> = Pick<
   'tribes' | 'gfxAtomics' | 'atomicAnimations'
 >;
 
-/** Bind the throw clip for every tribe with a spear attack to copy the facing order and timing from. A
- *  job the pack already binds a throw for keeps its own. */
+/** Bind each engine throw for every tribe with a spear attack to copy the facing order and timing from. A
+ *  job the pack already binds that throw's slot for keeps its own. */
 export function withEngineThrowClips<T extends ThrowTribe>(tables: ThrowClipTables<T>): ThrowClips<T> {
   const gfxAtomics = [...tables.gfxAtomics];
   const atomicAnimations = [...tables.atomicAnimations];
@@ -49,47 +61,71 @@ export function withEngineThrowClips<T extends ThrowTribe>(tables: ThrowClipTabl
       (g) => g.tribe === tribe.typeId && g.action === ATTACK_ATOMIC && g.bodySeq === SPEAR_ATTACK_SEQUENCE,
     );
     if (spear === undefined) return tribe;
-    const spearman = spearmanOf(tables, tribe.typeId);
-    const name = `${tribe.id}_soldier_throw`;
     const bound: ThrowTribe['atomicBindings'] = [];
-    let length = 0;
-    for (const { jobType, atomicId } of tribe.atomicBindings) {
-      if (atomicId !== ATTACK_ATOMIC || bound.some((b) => b.jobType === jobType)) continue;
-      if (tribe.atomicBindings.some((b) => b.jobType === jobType && b.atomicId === THROW_ATOMIC)) continue;
-      const lookJob =
-        spearman !== undefined &&
-        inRanksOf(tables, jobType, spearman.job) &&
-        !wieldsSpear(tables, tribe.typeId, jobType)
-          ? spearman.job
-          : undefined;
-      const sequences = bodySequences(tables, tribe.typeId, lookJob ?? jobType);
-      const thrown = sequences?.find((s) => s.name === THROW_SEQUENCE);
-      const attack = sequences?.find((s) => s.name === SPEAR_ATTACK_SEQUENCE);
-      if (thrown === undefined || attack === undefined) continue;
-      const frames = thrown.length / STORED_FACINGS;
-      // One clip times a tribe's throw, so a body that draws it at another length keeps its attack clip.
-      if (!Number.isInteger(frames) || (length > 0 && frames !== length)) continue;
-      length = frames;
-      const attackBlock = attack.length / STORED_FACINGS;
-      gfxAtomics.push({
-        tribe: tribe.typeId,
-        job: jobType,
-        action: THROW_ATOMIC,
-        bodySeq: THROW_SEQUENCE,
-        dirFrames: spear.dirFrames.map((frames) => {
-          const block = Math.floor((frames[0] ?? 0) / attackBlock);
-          return Array.from({ length }, (_, frame) => block * length + frame);
-        }),
-        mode: 0,
-        ...(lookJob !== undefined ? { lookJob } : {}),
-      });
-      bound.push({ jobType, atomicId: THROW_ATOMIC, animation: name });
+    for (const clip of ENGINE_THROW_CLIPS) {
+      const out = bindThrow(tables, tribe, spear, clip);
+      if (out === undefined) continue;
+      gfxAtomics.push(...out.records);
+      atomicAnimations.push(out.animation);
+      bound.push(...out.bindings);
     }
-    if (bound.length === 0) return tribe;
-    atomicAnimations.push(throwAnimation(tables, tribe, spear.job, name, length));
-    return { ...tribe, atomicBindings: [...tribe.atomicBindings, ...bound] };
+    return bound.length === 0 ? tribe : { ...tribe, atomicBindings: [...tribe.atomicBindings, ...bound] };
   });
   return { tribes, gfxAtomics, atomicAnimations };
+}
+
+/** The records, bindings and timing of `clip` for `tribe`, or undefined when no body of it draws the throw. */
+function bindThrow(
+  tables: ThrowClipTables<ThrowTribe>,
+  tribe: ThrowTribe,
+  spear: GfxAnimAtomic,
+  clip: EngineThrowClip,
+):
+  | { records: GfxAnimAtomic[]; bindings: ThrowTribe['atomicBindings']; animation: AtomicAnimation }
+  | undefined {
+  const spearman = spearmanOf(tables, tribe.typeId);
+  const name = `${tribe.id}_${clip.animation}`;
+  const records: GfxAnimAtomic[] = [];
+  const bindings: ThrowTribe['atomicBindings'] = [];
+  let length = 0;
+  for (const { jobType, atomicId } of tribe.atomicBindings) {
+    if (atomicId !== ATTACK_ATOMIC || bindings.some((b) => b.jobType === jobType)) continue;
+    if (tribe.atomicBindings.some((b) => b.jobType === jobType && b.atomicId === clip.atomicId)) continue;
+    const lookJob =
+      spearman !== undefined &&
+      inRanksOf(tables, jobType, spearman.job) &&
+      !wieldsSpear(tables, tribe.typeId, jobType)
+        ? spearman.job
+        : undefined;
+    const sequences = bodySequences(tables, tribe.typeId, lookJob ?? jobType);
+    const thrown = sequences?.find((s) => s.name === clip.sequence);
+    const attack = sequences?.find((s) => s.name === SPEAR_ATTACK_SEQUENCE);
+    if (thrown === undefined || attack === undefined) continue;
+    const frames = thrown.length / STORED_FACINGS;
+    // One clip times a tribe's throw, so a body that draws it at another length keeps its attack clip.
+    if (!Number.isInteger(frames) || (length > 0 && frames !== length)) continue;
+    length = frames;
+    const attackBlock = attack.length / STORED_FACINGS;
+    records.push({
+      tribe: tribe.typeId,
+      job: jobType,
+      action: clip.atomicId,
+      bodySeq: clip.sequence,
+      dirFrames: spear.dirFrames.map((frames) => {
+        const block = Math.floor((frames[0] ?? 0) / attackBlock);
+        return Array.from({ length }, (_, frame) => block * length + frame);
+      }),
+      mode: 0,
+      ...(lookJob !== undefined ? { lookJob } : {}),
+    });
+    bindings.push({ jobType, atomicId: clip.atomicId, animation: name });
+  }
+  if (bindings.length === 0) return undefined;
+  return {
+    records,
+    bindings,
+    animation: throwAnimation(tables, tribe, spear.job, name, length, clip.releaseFrame),
+  };
 }
 
 const spearAttacks = (tables: ThrowClipTables<ThrowTribe>, tribe: number): GfxAnimAtomic[] =>
@@ -142,13 +178,14 @@ function libraryName(path: string): string {
 }
 
 /** The throw's timing: the spear attack's need events where they stand, its sound as the arm comes
- *  forward and the release on {@link RELEASE_FRAME}. */
+ *  forward and the release on `releaseFrame`. */
 function throwAnimation(
   tables: ThrowClipTables<ThrowTribe>,
   tribe: ThrowTribe,
   spearJob: number,
   name: string,
   length: number,
+  releaseFrame: number,
 ): AtomicAnimation {
   const attackName = tribe.atomicBindings.find(
     (b) => b.jobType === spearJob && b.atomicId === ATTACK_ATOMIC,
@@ -156,9 +193,9 @@ function throwAnimation(
   const attack = tables.atomicAnimations.find((a) => a.name === attackName);
   const events = (attack?.events ?? []).flatMap((event) => {
     if (event.type === EVENT_ATTACK) return [];
-    if (event.type === EVENT_SOUND) return [{ ...event, at: RELEASE_FRAME - 1 }];
+    if (event.type === EVENT_SOUND) return [{ ...event, at: releaseFrame - 1 }];
     return event.at < length ? [event] : [];
   });
-  events.push({ at: RELEASE_FRAME, type: EVENT_ATTACK, extended: false });
+  events.push({ at: releaseFrame, type: EVENT_ATTACK, extended: false });
   return { id: name, name, length, interruptible: false, events: events.sort((a, b) => a.at - b.at) };
 }
