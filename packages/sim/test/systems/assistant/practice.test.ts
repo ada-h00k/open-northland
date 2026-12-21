@@ -16,6 +16,7 @@ import {
   dispatchPractice,
   PRACTICE_DISPATCH_EVERY_BEATS,
   PRACTICE_IDLE_TICKS,
+  PRACTICE_SEATS_KEPT_FREE,
 } from '../../../src/systems/assistant/practice.js';
 import { setAssistantSwitch } from '../../../src/systems/orders/assistant.js';
 import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/bonus.js';
@@ -27,6 +28,7 @@ import {
   PRACTICE_TRIBE,
   placeSchool,
   practiceContent,
+  SCHOOL_SEATS,
 } from '../../fixtures/practice.js';
 import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
@@ -56,14 +58,14 @@ it('sends one long-idle worker out of his cooldown per dispatch and keeps the la
   const justIdle = worker(sim, NOW - 1);
   const cooling = worker(sim, 0);
   sim.world.add(cooling, SettlerProgress, { experience: new Map(), practiceReadyAt: NOW + 1 });
-  const idle = [worker(sim, 0), worker(sim, 0), worker(sim, 0)];
+  const idle = Array.from({ length: SCHOOL_SEATS }, () => worker(sim, 0));
   const ctx = { ...ctxOf(sim), tick: NOW };
 
-  for (let beat = 0; beat < 3 * PRACTICE_DISPATCH_EVERY_BEATS; beat++) dispatchPractice(sim.world, ctx, beat);
+  for (let beat = 0; beat < idle.length * PRACTICE_DISPATCH_EVERY_BEATS; beat++)
+    dispatchPractice(sim.world, ctx, beat);
 
-  // Three seats: two pupils, one seat left free.
   const sent = [cooling, ...idle, busy, justIdle].filter((e) => sim.world.has(e, TrainingOrder));
-  expect(sent).toEqual(idle.slice(0, 2));
+  expect(sent).toEqual(idle.slice(0, SCHOOL_SEATS - PRACTICE_SEATS_KEPT_FREE));
   expect(sim.world.get(sent[0] as Entity, TrainingOrder)).toMatchObject({
     house: school,
     lesson: { kind: 'practice', typeId: CARPENTER },

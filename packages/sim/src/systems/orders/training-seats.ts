@@ -1,11 +1,4 @@
-import type { ContentSet } from '@open-northland/data';
-import {
-  Building,
-  CoinDrillOrder,
-  ownerOf,
-  playerPlacementTribes,
-  TrainingOrder,
-} from '../../components/index.js';
+import { Building, CoinDrillOrder, TrainingOrder } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
@@ -20,33 +13,11 @@ interface SeatClaim {
   readonly seated: boolean;
 }
 
-/**
- * The settlers a house of `buildingType` trains at once: `tribe`'s `houseSchoolSize` for the type, else the
- * type's `logicSchoolSize`; undefined seats everyone sent there. Our rule.
- */
-export function schoolSeats(
-  content: ContentSet,
-  buildingType: number,
-  tribe: number | undefined,
-): number | undefined {
-  const index = contentIndex(content);
-  const own =
-    tribe === undefined ? undefined : index.tribes.get(tribe)?.houseSchoolSizes[String(buildingType)];
-  return own ?? index.buildings.get(buildingType)?.schoolSize;
-}
-
-/** The tribe a house's seats follow: its owner's first home nation, undefined for an unowned house or a
- *  seat that declares none. */
-export function houseOwnerTribe(world: World, house: Entity): number | undefined {
-  const owner = ownerOf(world, house);
-  return owner === undefined ? undefined : playerPlacementTribes(world, owner)?.[0];
-}
-
-/** The settlers `house` trains at once ({@link schoolSeats} under its owner's tribe). */
-export function trainingSeats(world: World, ctx: SystemContext, house: Entity): number | undefined {
+/** The settlers `house` trains at once, its `logicSchoolSize`; undefined seats everyone sent there. */
+function trainingSeats(world: World, ctx: SystemContext, house: Entity): number | undefined {
   const building = world.tryGet(house, Building);
   if (building === undefined) return undefined;
-  return schoolSeats(ctx.content, building.buildingType, houseOwnerTribe(world, house));
+  return contentIndex(ctx.content).buildings.get(building.buildingType)?.schoolSize;
 }
 
 /** `e`'s claim on a seat, if he holds one; a man holds at most one order of the two, the training first. */

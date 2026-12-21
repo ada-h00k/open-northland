@@ -214,7 +214,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Trait', 'School', 'Barracks'],
             rows: [
-              ['Places', '{{school.seats}}, Byzantines {{school.byzantineSeats}}', '{{barracks.seats}}'],
+              ['Places', '{{school.seats}}', '{{barracks.seats}}'],
               ['Teaches', 'a civilian profession or product', 'the Soldier profession'],
               ['Time', 'see table below', '{{barracks.drillSeconds}} s'],
               ['Who', 'adult man', 'adult man'],
@@ -238,7 +238,7 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'The Byzantine School',
         },
         {
-          p: 'The Byzantine School has {{school.byzantineSeats}} places instead of {{school.seats}}, but only there can a worker hone the profession he holds. Select him, right-click the School and pick "Hone craft". Honing is free.',
+          p: 'Only at the Byzantine School can a worker hone the profession he holds. Select him, right-click the School and pick "Hone craft". Honing is free.',
         },
         {
           list: [

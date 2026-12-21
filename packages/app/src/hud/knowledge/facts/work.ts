@@ -1,5 +1,5 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
-import { BYZANTINE, EGYPTIAN } from '@open-northland/content/catalog/civilizations';
+import { EGYPTIAN } from '@open-northland/content/catalog/civilizations';
 import {
   FARM_FIELD_RADIUS,
   FARM_MAX_FIELDS,
@@ -525,10 +525,6 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
   'parchment.need': whole((base) => goodNeed(base, PARCHMENT)),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),
-  'school.byzantineSeats': whole((base) => {
-    const school = buildingOf(base, 'school');
-    return school === undefined ? undefined : systems.schoolSeats(base.content, school.typeId, BYZANTINE);
-  }),
   'practice.session': whole(systems.PRACTICE_SESSION_PCT),
   'practice.cooldownMinutes': whole(minutes(systems.PRACTICE_COOLDOWN_TICKS)),
   'practice.cap': whole(systems.PRACTICE_CAP_PCT),

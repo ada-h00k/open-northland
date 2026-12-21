@@ -19,7 +19,6 @@ describe('unmetGoodRequirement', () => {
     id: 'viking',
     kind: 'civilization' as const,
     atomicBindings: [],
-    houseSchoolSizes: {},
     practiceHouses: [],
     jobEnables: [],
     jobRequirements: [

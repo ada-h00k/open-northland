@@ -96,7 +96,7 @@ const MAKE_LOVE_ATOMIC = 78;
 
 export interface SandboxTribe
   extends Pick<TribeRecord, 'monster'>,
-    Partial<Pick<TribeRecord, 'houseSchoolSizes' | 'practiceHouses'>> {
+    Partial<Pick<TribeRecord, 'practiceHouses'>> {
   readonly typeId: number;
   readonly id: string;
   readonly kind: TribeKind;
@@ -106,12 +106,10 @@ export interface SandboxTribe
   readonly atomicBindings?: unknown[];
 }
 
-/** The data pack's Byzantine `tribetypes.ini` record: its schools seat this many and let its people
- *  practise their trade (`houseSchoolSize`, `practiceHouse`), drilling the civilian exercise its
- *  `setatomic 6 89` row binds, here with the transcribed viking clip. */
-const BYZANTINE_SCHOOL_SEATS = 3;
+/** The data pack's Byzantine `tribetypes.ini` record: its people practise their trade at the school
+ *  (`practiceHouse`), drilling the civilian exercise its `setatomic 6 89` row binds, here with the
+ *  transcribed viking clip. */
 const BYZANTINE_SCHOOL = {
-  houseSchoolSizes: { [String(BUILDING_SCHOOL)]: BYZANTINE_SCHOOL_SEATS },
   practiceHouses: [BUILDING_SCHOOL],
   atomicBindings: [
     { jobType: JOB_CIVILIST, atomicId: EXERCISE_ATOMIC, animation: CIVILIST_EXERCISE_ANIMATION },

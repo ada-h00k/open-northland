@@ -10,8 +10,6 @@ import { testContent } from './content.js';
 /** The school type every tribe shares, five seats by its own record. */
 export const SCHOOL = 91;
 export const SCHOOL_SEATS = 5;
-/** The seats the practising tribe's schools hold instead. */
-export const PRACTICE_TRIBE_SEATS = 3;
 /** The tribe that practises at the school (viking), and one that does not (frank). */
 export const PRACTICE_TRIBE = 1;
 export const PLAIN_TRIBE = 2;
@@ -26,7 +24,7 @@ const EXERCISE_CLIP = 'civilist_exercise';
 const GET_TRAINING_EVENT = 29;
 
 /** The test content with a school, an exercise clip earning `exercisePoints` for every trade of both
- *  tribes, and tribe 1 practising at the school on three seats. */
+ *  tribes, and tribe 1 practising at the school. */
 export function practiceContent(exercisePoints = EXERCISE_POINTS): ContentSet {
   const base = testContent();
   const exercise = (jobType: number) => ({ jobType, atomicId: EXERCISE_ATOMIC_ID, animation: EXERCISE_CLIP });
@@ -50,13 +48,7 @@ export function practiceContent(exercisePoints = EXERCISE_POINTS): ContentSet {
       tribes: base.tribes.map((t) => {
         if (t.typeId !== PRACTICE_TRIBE && t.typeId !== PLAIN_TRIBE) return t;
         const own = { ...t, atomicBindings: [...(t.atomicBindings ?? []), ...bindings] };
-        return t.typeId === PLAIN_TRIBE
-          ? own
-          : {
-              ...own,
-              houseSchoolSizes: { [String(SCHOOL)]: PRACTICE_TRIBE_SEATS },
-              practiceHouses: [SCHOOL],
-            };
+        return t.typeId === PLAIN_TRIBE ? own : { ...own, practiceHouses: [SCHOOL] };
       }),
     }),
   );

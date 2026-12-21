@@ -17,7 +17,6 @@ import {
   ownerPlayerOf,
   playedJobType,
   type SnapshotEntity,
-  seatHomeTribeOf,
   settlerJobType,
   settlerLearnedOf,
   settlerTribeOf,
@@ -281,16 +280,8 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
           learner !== undefined &&
           (settlerTribeOf(learner) !== tribeId || ownerPlayerOf(learner) !== ownerPlayerOf(building)),
       );
-    const buildingType = buildingTypeOf(building);
-    const owner = ownerPlayerOf(building);
-    const capacity =
-      buildingType === undefined
-        ? undefined
-        : systems.schoolSeats(
-            content,
-            buildingType,
-            owner === undefined ? undefined : seatHomeTribeOf(state, owner),
-          );
+    const type = content.buildings.find((row) => row.typeId === buildingTypeOf(building));
+    const capacity = type?.schoolSize;
     const offer = practiceOffer(content, state, house, students);
     practice =
       offer === undefined || !invalid ? offer : { pupils: offer.pupils, reason: copy.schoolUnavailable };

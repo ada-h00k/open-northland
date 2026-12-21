@@ -45,7 +45,6 @@ const tribe = (typeId: number, permitted: readonly number[] | undefined): TribeR
     { requirement: 'train', target: 'job', targetId: UNPERMITTED, amount: 1, experienceTypes: [] },
     { requirement: 'need', target: 'good', targetId: UNPERMITTED, amount: 1, experienceTypes: [] },
   ],
-  houseSchoolSizes: {},
   practiceHouses: [],
   ...(permitted === undefined ? {} : { permissions: { job: [...permitted], house: [], good: [] } }),
 });

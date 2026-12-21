@@ -204,7 +204,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['項目', '學校', '兵營'],
             rows: [
-              ['名額', '{{school.seats}}，拜占庭人{{school.byzantineSeats}}', '{{barracks.seats}}'],
+              ['名額', '{{school.seats}}', '{{barracks.seats}}'],
               ['教授', '平民職業或產品', '士兵職業'],
               ['時長', '見下表', '{{barracks.drillSeconds}}秒'],
               ['對象', '成年男性', '成年男性'],
@@ -224,7 +224,7 @@ export const EXPERIENCE: ArticleGroup = {
           h: '拜占庭人的學校',
         },
         {
-          p: '拜占庭人的學校只有 {{school.byzantineSeats}} 個名額而不是 {{school.seats}} 個，但只有在這裡工人才能精進他現在的職業。選中他，右鍵點擊學校，選擇「精進手藝」。精進是免費的。',
+          p: '只有在拜占庭人的學校裡，工人才能精進他現在的職業。選中他，右鍵點擊學校，選擇「精進手藝」。精進是免費的。',
         },
         {
           list: [

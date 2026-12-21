@@ -14,7 +14,7 @@ type TrainingLesson =
  * clip. It survives a needs detour; a move order, a player equip order, a profession change, or a script
  * fixing the trade calls it off.
  *
- * A house trains at most its seats (`schoolSeats`) at once, coin-drillers ({@link CoinDrillOrder}) among
+ * A house trains at most its `schoolSize` settlers at once, coin-drillers ({@link CoinDrillOrder}) among
  * them. A free seat goes to the earliest `enrolled` tick, then the lowest id; the others wait in the yard.
  * A seat is kept until the order ends.
  */

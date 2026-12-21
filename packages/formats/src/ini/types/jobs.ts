@@ -315,20 +315,6 @@ function wholeValue(key: string, raw: string | undefined, src: SourceRef): numbe
   return Number.parseInt(raw, 10);
 }
 
-/** `houseSchoolSize <houseType> <seats>` lines by house type; a repeated house type throws. */
-function extractHouseSchoolSizes(sec: RuleSection, src: SourceRef): Record<string, number> {
-  const sizes: Record<string, number> = {};
-  for (const p of findProps(sec, 'houseSchoolSize')) {
-    if (p.values.length !== 2)
-      throw new Error(`ini: \`houseSchoolSize\` takes a house and seats in ${src.file}`);
-    const house = wholeValue('houseSchoolSize', p.values[0], src);
-    const seats = wholeValue('houseSchoolSize', p.values[1], src);
-    if (String(house) in sizes) throw new Error(`ini: \`houseSchoolSize ${house}\` repeated in ${src.file}`);
-    sizes[String(house)] = seats;
-  }
-  return sizes;
-}
-
 /** `practiceHouse <houseType>` lines, one house each, in file order without repeats. */
 function extractPracticeHouses(sec: RuleSection, src: SourceRef): number[] {
   const houses: number[] = [];
@@ -379,7 +365,6 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         technology: extractTechnology(sec),
         jobEnables: extractJobEnables(sec),
         jobRequirements: extractJobRequirements(sec),
-        houseSchoolSizes: extractHouseSchoolSizes(sec, src),
         practiceHouses: extractPracticeHouses(sec, src),
         source: makeSource(src, 'tribetype'),
       }),

@@ -32,8 +32,6 @@ const COLLECTOR_AT = { x: 17, y: 15 } as const;
 /** Long enough for the baker to walk in and bake a first loaf. */
 const RUN_TICKS = 600;
 const INITIAL_ZOOM = 0.9;
-/** The data pack's Byzantine `houseSchoolSize`, which the fallback catalog repeats. */
-const BYZANTINE_SCHOOL_SEATS = 3;
 
 const { Building, Settler, Stockpile } = components;
 
@@ -112,13 +110,6 @@ export const byzantinePracticeScene: SceneDefinition = {
     {
       label: 'the baker bakes while nobody practises',
       predicate: (sim) => bakeryOutput(sim) > 0,
-    },
-    {
-      label: 'the Byzantine school seats three',
-      predicate: (sim) => {
-        const owner = components.playerPlacementTribes(sim.world, HUMAN_PLAYER)?.[0];
-        return systems.schoolSeats(sim.content, BUILDING_SCHOOL, owner) === BYZANTINE_SCHOOL_SEATS;
-      },
     },
     {
       label: 'the idle collector may hone his craft there',

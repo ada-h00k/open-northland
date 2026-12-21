@@ -17,7 +17,6 @@ const TRIBES: readonly TribeRecord[] = [
     atomicBindings: [],
     jobEnables: [],
     jobRequirements: [],
-    houseSchoolSizes: {},
     practiceHouses: [],
   },
   {
@@ -26,7 +25,6 @@ const TRIBES: readonly TribeRecord[] = [
     atomicBindings: [],
     jobEnables: [],
     jobRequirements: [],
-    houseSchoolSizes: {},
     practiceHouses: [],
   },
   {
@@ -35,7 +33,6 @@ const TRIBES: readonly TribeRecord[] = [
     atomicBindings: [],
     jobEnables: [],
     jobRequirements: [],
-    houseSchoolSizes: {},
     practiceHouses: [],
   },
   {
@@ -44,7 +41,6 @@ const TRIBES: readonly TribeRecord[] = [
     atomicBindings: [],
     jobEnables: [],
     jobRequirements: [],
-    houseSchoolSizes: {},
     practiceHouses: [],
   },
 ];

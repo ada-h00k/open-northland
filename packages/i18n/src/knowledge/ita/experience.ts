@@ -214,7 +214,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Caratteristica', 'Scuola', 'Caserma'],
             rows: [
-              ['Posti', '{{school.seats}}, Bizantini {{school.byzantineSeats}}', '{{barracks.seats}}'],
+              ['Posti', '{{school.seats}}', '{{barracks.seats}}'],
               ['Insegna', 'una professione civile o un prodotto', 'la professione di soldato'],
               ['Tempo', 'vedi la tabella più sotto', '{{barracks.drillSeconds}} s'],
               ['Chi', 'uomo adulto', 'uomo adulto'],
@@ -238,7 +238,7 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'La Scuola dei Bizantini',
         },
         {
-          p: 'La Scuola dei Bizantini ha {{school.byzantineSeats}} posti invece di {{school.seats}}, ma solo lì un lavoratore affina la professione che ha. Selezionalo, fai clic destro sulla Scuola e scegli "Affina il mestiere". Affinare è gratuito.',
+          p: 'Solo nella Scuola dei Bizantini un lavoratore affina la professione che ha. Selezionalo, fai clic destro sulla Scuola e scegli "Affina il mestiere". Affinare è gratuito.',
         },
         {
           list: [

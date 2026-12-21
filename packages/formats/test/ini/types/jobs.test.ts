@@ -227,28 +227,17 @@ describe('extractTribes', () => {
     expect(read('buildCarryUnits 2\nbuildCarryUnits 2\n')).toThrow(/`buildCarryUnits` repeated/);
   });
 
-  it('reads per-house school seats and practice houses, empty on a tribe without them', () => {
+  it('reads practice houses, empty on a tribe without them', () => {
     const tribes = extractTribes(
-      parseIniSections(
-        '[tribetype]\ntype 3\nhouseSchoolSize 38 3\npracticeHouse 38\npracticeHouse 40\n[tribetype]\ntype 1\n',
-      ),
+      parseIniSections('[tribetype]\ntype 3\npracticeHouse 38\npracticeHouse 40\n[tribetype]\ntype 1\n'),
       { file: 'f.ini' },
     );
-    expect(
-      tribes.map(({ houseSchoolSizes, practiceHouses }) => ({ houseSchoolSizes, practiceHouses })),
-    ).toEqual([
-      { houseSchoolSizes: { '38': 3 }, practiceHouses: [38, 40] },
-      { houseSchoolSizes: {}, practiceHouses: [] },
-    ]);
+    expect(tribes.map(({ practiceHouses }) => practiceHouses)).toEqual([[38, 40], []]);
   });
 
-  it('throws on a malformed or repeated school seat line and a malformed practice house', () => {
+  it('throws on a malformed practice house', () => {
     const read = (body: string) => () =>
       extractTribes(parseIniSections(`[tribetype]\ntype 3\n${body}`), { file: 'f.ini' });
-    expect(read('houseSchoolSize 38\n')).toThrow(/`houseSchoolSize` takes a house and seats/);
-    expect(read('houseSchoolSize 38 x\n')).toThrow(/`houseSchoolSize` needs whole numbers/);
-    expect(read('houseSchoolSize 38 0\n')).toThrow();
-    expect(read('houseSchoolSize 38 3\nhouseSchoolSize 38 4\n')).toThrow(/repeated/);
     expect(read('practiceHouse 38 39\n')).toThrow(/`practiceHouse` takes one house/);
     expect(read('practiceHouse school\n')).toThrow(/`practiceHouse` needs whole numbers/);
   });

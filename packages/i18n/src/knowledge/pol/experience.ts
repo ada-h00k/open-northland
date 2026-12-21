@@ -209,11 +209,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Cecha', 'Szkoła', 'Koszary'],
             rows: [
-              [
-                'Miejsca',
-                '{{school.seats}}, u Bizantyjczyków {{school.byzantineSeats}}',
-                '{{barracks.seats}}',
-              ],
+              ['Miejsca', '{{school.seats}}', '{{barracks.seats}}'],
               ['Uczy', 'cywilnego zawodu lub wyrobu', 'zawodu Żołnierza'],
               ['Czas', 'tabela niżej', '{{barracks.drillSeconds}} s'],
               ['Kto', 'dorosły mężczyzna', 'dorosły mężczyzna'],
@@ -237,7 +233,7 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'Szkoła Bizantyjczyków',
         },
         {
-          p: 'Szkoła Bizantyjczyków ma {{school.byzantineSeats}} miejsca zamiast {{school.seats}}, ale tylko w niej pracownik doskonali swój obecny zawód. Zaznacz go, kliknij Szkołę prawym przyciskiem i wybierz "Doskonal fach". Doskonalenie jest darmowe.',
+          p: 'Tylko w Szkole Bizantyjczyków pracownik doskonali swój obecny zawód. Zaznacz go, kliknij Szkołę prawym przyciskiem i wybierz "Doskonal fach". Doskonalenie jest darmowe.',
         },
         {
           list: [

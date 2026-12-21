@@ -271,7 +271,6 @@ export {
   schoolMethodJob,
 } from './orders/education.js';
 export { EXPLORE_MAX_FAILED_LEGS } from './orders/explore.js';
-export { schoolSeats } from './orders/training-seats.js';
 export { WORK_FLAG_SNAP_MAX_RADIUS } from './orders/work/selection.js';
 export { GATE_ENEMY_NEAR_POINTS } from './palisades/gate-control.js';
 export { createPalisade, GATE_MIN_HEALTH_PCT, GATE_SPAN_OFFSETS, palisadeType } from './palisades/index.js';

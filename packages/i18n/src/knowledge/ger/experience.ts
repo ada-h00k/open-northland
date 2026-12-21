@@ -214,7 +214,7 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Eigenschaft', 'Schule', 'Kaserne'],
             rows: [
-              ['Plätze', '{{school.seats}}, Byzantiner {{school.byzantineSeats}}', '{{barracks.seats}}'],
+              ['Plätze', '{{school.seats}}', '{{barracks.seats}}'],
               ['Lehrt', 'zivilen Beruf oder Produkt', 'Beruf Soldat'],
               ['Dauer', 'siehe Tabelle unten', '{{barracks.drillSeconds}} s'],
               ['Wer', 'erwachsener Mann', 'erwachsener Mann'],
@@ -238,7 +238,7 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'Die Schule der Byzantiner',
         },
         {
-          p: 'Die Schule der Byzantiner hat {{school.byzantineSeats}} statt {{school.seats}} Plätze, aber nur dort verfeinert ein Arbeiter seinen jetzigen Beruf. Wähle ihn, klicke mit der rechten Maustaste auf die Schule und wähle "Handwerk verfeinern". Das Verfeinern kostet nichts.',
+          p: 'Nur in der Schule der Byzantiner verfeinert ein Arbeiter seinen jetzigen Beruf. Wähle ihn, klicke mit der rechten Maustaste auf die Schule und wähle "Handwerk verfeinern". Das Verfeinern kostet nichts.',
         },
         {
           list: [
