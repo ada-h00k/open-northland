@@ -1,6 +1,7 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
 import { FRANK } from '@open-northland/content/catalog/civilizations';
 import { JOB_HERO } from '@open-northland/content/catalog/jobs';
+import { type ContentSet, NationTraits } from '@open-northland/data';
 import { sandboxContent } from '@open-northland/world/game/sandbox/content/index';
 import { describe, expect, it } from 'vitest';
 import { playerChoices } from '../../src/units/choices.js';
@@ -134,6 +135,43 @@ describe('playerChoices', () => {
       'barracks',
       'tower_00',
     ]);
+  });
+
+  it('keeps grass under a well but for a nation whose houseAnyGround frees it, as the game does', () => {
+    const base = sandboxContent();
+    const well = base.buildings.find((row) => row.id === 'work_well_00');
+    if (well?.buildOnBioPattern !== true) throw new Error('the sandbox lacks a well on grass');
+    const content = (houseAnyGround: readonly number[]) =>
+      ({
+        ...base,
+        tribes: base.tribes.map((row) =>
+          row.typeId === VIKING ? { ...row, nation: NationTraits.parse({ houseAnyGround }) } : row,
+        ),
+        buildingBobs: [
+          {
+            tribeId: VIKING,
+            typeId: well.typeId,
+            level: 0,
+            bmd: 'data/engine2d/bin/bobs/ls_houses_viking.bmd',
+            paletteName: 'house01',
+            editName: 'viking well',
+            bobId: 0,
+          },
+        ],
+        buildingSets: [{ id: 'viking', nation: VIKING }],
+        buildingLooks: [
+          {
+            set: 'viking',
+            typeId: well.typeId,
+            record: { tribeId: VIKING, editName: 'viking well' },
+            stageLevels: [0],
+          },
+        ],
+      }) satisfies ContentSet;
+    const at = { hx: 10, hy: 10 };
+    const house = { houseType: well.id, set: 'viking' };
+    expect(playerChoices(content([]), names).footprint(house, at)?.grass).toEqual([at]);
+    expect(playerChoices(content([well.typeId]), names).footprint(house, at)?.grass).toEqual([]);
   });
 
   it('puts a building up at its first stage and a wonder finished, at its last', () => {

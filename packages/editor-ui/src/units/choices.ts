@@ -568,9 +568,17 @@ export function playerChoices(
       if (building === undefined || type === undefined) return null;
       const footprint = content.buildingLooks[type.look]?.footprint;
       const placed = (cells: readonly FootprintCell[]) => cells.map((cell) => offsetNode(at, cell));
-      // The game's rule: a well or a hive needs grass under its walls, or under its anchor without them.
+      // The game's rule: a well or a hive needs grass under its walls, or under its anchor without them,
+      // unless the nation that builds the look may raise it on any ground.
+      const look = looks.resolve(house);
+      const nation = 'miss' in look ? undefined : look.nation;
+      const anyGround = nation !== undefined && systems.houseOnAnyGround(content, nation, type.typeId);
       const grass =
-        building.buildOnBioPattern !== true ? [] : footprint === undefined ? [at] : placed(footprint.blocked);
+        building.buildOnBioPattern !== true || anyGround
+          ? []
+          : footprint === undefined
+            ? [at]
+            : placed(footprint.blocked);
       if (footprint === undefined) return { kept: [], walls: [], grass, anchor: at };
       const door = footprint.door === undefined ? {} : { door: offsetNode(at, footprint.door) };
       return { kept: placed(footprint.reserved), walls: placed(footprint.familyBody), grass, ...door };
