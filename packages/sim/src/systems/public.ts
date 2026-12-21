@@ -176,6 +176,8 @@ export {
   MENDING_BELOW_PCT,
 } from './equipment/draughts.js';
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
+// How many works of a track a carried parchment lasts, for the Knowledge.
+export { raisedExperience, worksPerExperienceRaise } from './equipment/experience-raise.js';
 export { CARRYING_WEAR_FACTOR, usesLeftOf } from './equipment/wear.js';
 export { isOnMission } from './family/eligibility.js';
 export { houseFootprintOf } from './footprint/geometry.js';
@@ -450,11 +452,12 @@ export { PAIR_TOP_UP_REACH } from './settlers/drives/economy/pair-top-up.js';
 export { REPAIR_CALM_TICKS } from './settlers/drives/economy/repair.js';
 export { VEHICLE_CARGO_SEARCH_RADIUS } from './settlers/drives/economy/vehicle-cargo.js';
 export { BARRACKS_DRILL_TICKS } from './settlers/drives/training.js';
-// Whom the assistant hands a tool (the trades that work with one), the group a man takes drinks and
-// amulets as, and the goods that meet a drink's want.
+// Whom the assistant hands a tool (the trades that work with one) and a parchment (the trades that learn
+// at work), the group a man takes drinks and amulets as, and the goods that meet a drink's want.
 export {
   assistantGrantGroupOf,
   drinkEquivalents,
+  experienceRaiseHelpsJob,
   toolHelpsJob,
 } from './settlers/planner/assistant-grants.js';
 // The idle re-plan period, so a real-content probe can wait out an idle settler's reaction to new work.

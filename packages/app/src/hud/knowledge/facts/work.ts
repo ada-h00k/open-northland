@@ -53,6 +53,7 @@ import {
   oneDecimal,
   PERCENT,
   QUOTED_EXPERIENCE_PCT,
+  recipeAmountOf,
   seconds,
   stockOf,
   trackFacts,
@@ -147,6 +148,18 @@ const goodNeed = (base: KnowledgeBase, good: string): FactValue => {
 
 const jobNeed = (base: KnowledgeBase, job: string): FactValue =>
   base.jobById.get(job)?.requirements.find((row) => row.route === 'need')?.amount;
+
+const PARCHMENT = 'parchment';
+
+/** The works on track `id` a carried parchment lasts, each spending what it adds above the whole gain. */
+const parchmentWorks = (base: KnowledgeBase, id: string): FactValue => {
+  const equip = equipOf(base, PARCHMENT);
+  const factor = trackOf(base, id)?.experienceFactor;
+  const pct = equip?.workExperiencePct;
+  if (equip?.uses === undefined || pct === undefined || factor === undefined) return undefined;
+  const added = systems.raisedExperience(factor, pct) - factor;
+  return added <= 0 ? undefined : systems.worksPerExperienceRaise(added, equip.uses);
+};
 
 const TOOLS = [
   ['bare', null],
@@ -499,6 +512,16 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'star.full': whole(STAR_FULL),
   'exp.carrierTrader': whole((base) => jobNeed(base, 'trader')),
   'exp.furnitureNeed': whole((base) => goodNeed(base, 'furniture')),
+  'parchment.factor': oneDecimal((base) => {
+    const pct = equipOf(base, PARCHMENT)?.workExperiencePct;
+    return pct === undefined ? undefined : pct / PERCENT;
+  }),
+  'parchment.wood': whole((base) => parchmentWorks(base, 'collector_wood')),
+  'parchment.craft': whole((base) => parchmentWorks(base, 'collector_stone')),
+  'parchment.workshop': whole((base) => parchmentWorks(base, 'smith_general')),
+  'parchment.build': whole((base) => parchmentWorks(base, 'builder_general')),
+  'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
+  'parchment.need': whole((base) => goodNeed(base, PARCHMENT)),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),
   'barracks.seats': whole((base) => buildingOf(base, 'barracks')?.schoolSize),
   'barracks.drillSeconds': oneDecimal((base) => drillSeconds(base, systems.BARRACKS_DRILL_TICKS)),

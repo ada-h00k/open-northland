@@ -1,18 +1,22 @@
+import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   addCurrentAtomic,
   Carrying,
+  Equipment,
   Felling,
   Position,
   Resource,
   removeCurrentAtomic,
   SettlerProgress,
+  setMissionBehaviour,
 } from '../../../../src/components/index.js';
 import { fx, Simulation } from '../../../../src/index.js';
 import {
   anchorOnlyFootprint,
   atomicSystem,
   grantWorkExperience,
+  MAX_EXPERIENCE_REPEATS,
   stampResourceFootprintData,
 } from '../../../../src/systems/index.js';
 import { testContent } from '../../../fixtures/content.js';
@@ -45,6 +49,63 @@ describe('grantWorkExperience - accrual on a completed work atomic', () => {
     grantWorkExperience(sim.world, ctx, e, WOOD, 5); // five completed works at once
     grantWorkExperience(sim.world, ctx, e, WOOD, 0); // a stroke that frees nothing trains nothing
     expect(sim.world.get(e, SettlerProgress).experience.get(WOOD_TRACK)).toBe(50); // 5 units × factor 10
+  });
+});
+
+describe('a carried parchment raises job experience', () => {
+  const PARCHMENT = 997;
+  /** Three works of the fixture's wood track (factor 10) at twice the gain add 30, its whole rating. */
+  const RAISE = { pct: 200, uses: 30 } as const;
+
+  function parchmentSim(): Simulation {
+    const base = testContent();
+    const sample = base.goods[0];
+    if (sample === undefined) throw new Error('expected at least one good in testContent');
+    const parchment = {
+      ...sample,
+      typeId: PARCHMENT,
+      id: 'parchment',
+      equip: { category: 'misc' as const, wears: true, uses: RAISE.uses, workExperiencePct: RAISE.pct },
+    };
+    return new Simulation({ seed: 1, content: { ...base, goods: [...base.goods, parchment] } });
+  }
+
+  function carrier(sim: Simulation) {
+    const e = makeSettler(sim, WOODCUTTER);
+    const unused = { goodType: PARCHMENT, degreeOfUse: fx.fromInt(0) };
+    sim.world.add(e, Equipment, { tool: null, weapon: null, armor: null, boots: null, misc: [unused] });
+    return e;
+  }
+
+  it('doubles both tracks of a work and wears out once it has added its rated experience', () => {
+    const sim = parchmentSim();
+    const e = carrier(sim);
+    const ctx = ctxOf(sim);
+    for (let work = 0; work < 3; work++) grantWorkExperience(sim.world, ctx, e, WOOD, 1);
+    expect(sim.world.get(e, Equipment).misc[0]).toBeNull();
+    grantWorkExperience(sim.world, ctx, e, WOOD, 1); // the parchment is spent: a whole gain only
+    const experience = sim.world.get(e, SettlerProgress).experience;
+    expect(experience.get(WOOD_TRACK)).toBe(3 * 20 + 10);
+    expect(experience.get(GENERAL_TRACK)).toBe(3 * 2 + 1);
+  });
+
+  it('does not wear for a settler a script bars from experience', () => {
+    const sim = parchmentSim();
+    const e = carrier(sim);
+    setMissionBehaviour(sim.world, e, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE, true);
+    grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
+    expect(sim.world.get(e, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
+    expect(sim.world.get(e, SettlerProgress).experience.size).toBe(0);
+  });
+
+  it('does not wear on a work whose own track is at its cap', () => {
+    const sim = parchmentSim();
+    const e = carrier(sim);
+    const woodFactor = sim.content.jobExperience.find((t) => t.typeId === WOOD_TRACK)?.experienceFactor ?? 0;
+    sim.world.mut(e, SettlerProgress).experience.set(WOOD_TRACK, woodFactor * MAX_EXPERIENCE_REPEATS);
+    grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
+    expect(sim.world.get(e, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
+    expect(sim.world.get(e, SettlerProgress).experience.get(GENERAL_TRACK)).toBe(2);
   });
 });
 

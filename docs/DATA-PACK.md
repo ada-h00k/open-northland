@@ -97,16 +97,17 @@ The pack's goods differ from the original's too:
 
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
   `potion_berserker`, good 70 `potion_bark_skin`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
-  good 75 `greek_fire` and good 76 `balm_heal`, with pile landscape types 88, 89 and 91 to 97 and their
-  piles appended to `ls_goods.bmd` (bobs 155 to 199). Good 66 and landscape type 90 stay free: the engine
-  adds its frost amulet there. No house stock or vehicle cargo holds good 67, which lives only in a
-  soldier's bag.
+  good 75 `greek_fire`, good 76 `balm_heal` and good 77 `parchment`, with pile landscape types 88, 89 and
+  91 to 98 and their piles appended to `ls_goods.bmd` (bobs 155 to 204). Good 66 and landscape type 90
+  stay free: the engine adds its frost amulet there. No house stock or vehicle cargo holds good 67, which
+  lives only in a soldier's bag.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine
   one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The Frank
   brewer brews beer from one water and one wheat, and every brewery stores wheat. Both smithies make the
-  javelin from one wood and one iron, and only the Saracen smith has the rows to forge it. The mint no
+  javelin from one wood and one iron, and only the Saracen smith has the rows to forge it. Every tailor's
+  workshop 2 (house type 19) makes the parchment from one leather, at the tunic's requirement. The mint no
   longer strikes the food and stamina amulets; their goods stay defined. The amulets are struck with
   action 92 (`<nation>_coiner_produce_amulet`).
 - A work clip's rest and food events drain at one of four rates per tick of the clip, by how demanding

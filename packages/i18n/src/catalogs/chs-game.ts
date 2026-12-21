@@ -1105,6 +1105,7 @@ export const chsGame = {
       doses: '带毒攻击次数：{count}',
       shots: '{count} 箭',
       mend: '{seconds}秒内恢复{pct}%生命值',
+      workExperience: '职业经验×{times}',
       applications: '可用{count}次',
       lasting: '永不损耗',
       portions: '{count} 份',
@@ -1674,6 +1675,10 @@ export const chsGame = {
         giveHealingBalm: {
           label: '治疗药膏',
           tip: '所选群体会去仓库领取治疗药膏。受伤的携带者会随时间缓慢恢复生命值。',
+        },
+        giveParchment: {
+          label: '羊皮纸',
+          tip: '会积累经验的职业的工人从仓库领取羊皮纸。它增加工作所得的经验，直到用完。士兵、搬运工、商人和侦察兵不会领取。',
         },
         upgradeTools: {
           label: '替换木质工具',

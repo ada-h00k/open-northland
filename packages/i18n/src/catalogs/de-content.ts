@@ -100,6 +100,8 @@ export const deContent = {
     defence_wall: 'Mauer',
   },
   goodHelp: {
+    parchment:
+      'Pergament fertigt der Näher in der Näherei (Stufe 2) aus Leder, sobald er die Erfahrung für einen Waffenrock hat. Ein Arbeiter, der es trägt, sammelt bei jeder Arbeit seines Berufs mehr Erfahrung, bis es verbraucht ist. Es nutzt sich mit der hinzugefügten Erfahrung ab und reicht so in jedem Beruf gleich lange. Kampferfahrung zählt nicht.',
     balm_heal:
       'Den Heilbalsam rührt nur der ägyptische Druide in der großen Alchemistenhütte an, aus Wasser und Kräutern. Wer ihn trägt, reibt sich von selbst etwas davon ein, sobald eine Wunde seine Gesundheit unter eine Schwelle drückt. Er heilt nicht sofort: Die Gesundheit kehrt über eine Weile langsam zurück, ein Heiltrank wirkt schneller.',
     potion_berserker:
@@ -174,6 +176,7 @@ export const deContent = {
     beer: 'Bier',
     greek_fire: 'Griechisches Feuer',
     balm_heal: 'Heilbalsam',
+    parchment: 'Pergament',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -1259,6 +1262,11 @@ export const deContent = {
       title: 'Auswirkung der Ausrüstung',
       summary:
         'Zwei Abbauer gehen zu einem Wald. Der mit Schuhen ist sichtbar schneller, doch seine Schuhe nutzen sich unterwegs ab. Ein Müller mit Eisenwerkzeug mahlt 5 Weizen mit einem Produktionsbonus, und Siedler trinken ihre Tränke selbstständig, wenn Hunger oder Müdigkeit drängen, und halten für einen Schluck Met an, sobald ein Balken auf die Met-Stufe sinkt, was beide verlangsamt.',
+    },
+    parchment: {
+      title: 'Pergament',
+      summary:
+        'Zwei Reihen Abbauer fällen die gleichen Bäume. Die nördliche Reihe trägt je ein Pergament und sammelt bei jedem Baum mehr Erfahrung; die südliche arbeitet ohne. Öffne einen Abbauer, um sein Abbau - Holz zu vergleichen, und sieh zu, wie sich das Pergament in seiner Tasche abnutzt. Darunter liegen Haufen von einem bis fünf Pergamenten.',
     },
     'healing-balm': {
       title: 'Heilbalsam',

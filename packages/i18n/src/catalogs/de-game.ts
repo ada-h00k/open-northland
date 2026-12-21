@@ -1225,6 +1225,7 @@ export const deGame = {
       doses: 'Vergiftete Hiebe: {count}',
       shots: 'Schüsse: {count}',
       mend: 'Heilt {pct}% Gesundheit über {seconds} s',
+      workExperience: 'Berufserfahrung ×{times}',
       applications: 'Anwendungen: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
@@ -1849,6 +1850,10 @@ export const deGame = {
         giveHealingBalm: {
           label: 'Heilbalsam',
           tip: 'Die gewählten Gruppen holen Heilbalsam aus dem Lager. Ein verwundeter Träger heilt langsam über längere Zeit.',
+        },
+        giveParchment: {
+          label: 'Pergament',
+          tip: 'Arbeiter, deren Beruf Erfahrung sammelt, holen ein Pergament aus dem Lager. Es steigert die Erfahrung ihrer Arbeit, bis es verbraucht ist. Soldaten, Träger, Händler und Kundschafter bekommen keins.',
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',

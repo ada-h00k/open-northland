@@ -20,7 +20,8 @@ import {
 } from './snapshot/index.js';
 
 /** How many of a seat's men a give switch would still dress: those in the switch's pool (the working
- *  trades for a tool, the soldiers for a soldier's good or a battle draught, every grown man otherwise)
+ *  trades for a tool, the learning trades for an experience raise, the soldiers for a soldier's good or a
+ *  battle draught, every grown man otherwise)
  *  with room for its good and none of its goods, nor a good formed from them, carried, in all and by
  *  group; a battle draught leaves out the soldiers whose weapon its line turns off. Approximation of the
  *  assistant's pass, which also leaves a posted guard (for all but mead), a man on an errand, a rider, a
@@ -212,6 +213,8 @@ export function gearTalliesOf(snapshot: WorldSnapshot): GearTallies {
 interface ContentPools {
   readonly men: Readonly<Record<AssistantGrantGroup, readonly number[]>>;
   readonly trades: readonly number[];
+  /** The trades an experience raise helps ({@link systems.experienceRaiseHelpsJob}), every one a worker. */
+  readonly learners: readonly number[];
   /** Each give switch's goods the content has, with the goods formed from them (provisions stand in for
    *  food and mead), and the slot they fill. */
   readonly switches: ReadonlyMap<GiveSwitchId, SwitchPool>;
@@ -227,6 +230,8 @@ interface SwitchPool {
   readonly throwers: ReadonlySet<number> | null;
   /** A company draught: the assistant sends no soldier for it. */
   readonly forCompany: boolean;
+  /** A good that raises job experience: only the learning trades take it. */
+  readonly raisesExperience: boolean;
 }
 const poolMemo = new WeakMap<ContentSet, ContentPools>();
 
@@ -255,6 +260,7 @@ function poolsOf(content: ContentSet): ContentPools {
         // A thrown good goes only to the soldiers whose weapon throws it.
         throwers: goods[0]?.equip?.thrown === undefined ? null : throwerWeapons,
         forCompany: goods[0]?.equip?.companyHoldSeconds !== undefined,
+        raisesExperience: goods[0]?.equip?.workExperiencePct !== undefined,
       });
     }
     const menOf = (group: AssistantGrantGroup): number[] =>
@@ -262,6 +268,7 @@ function poolsOf(content: ContentSet): ContentPools {
     pools = {
       men: { civilians: menOf('civilians'), workers: menOf('workers'), soldiers: menOf('soldiers') },
       trades: men.filter((job) => systems.toolHelpsJob(content, job)),
+      learners: men.filter((job) => systems.experienceRaiseHelpsJob(content, job)),
       switches,
     };
     poolMemo.set(content, pools);
@@ -291,7 +298,7 @@ export function assistantShortagesOf(
       shortages[id] = NO_SHORTAGE;
       continue;
     }
-    const { goods, slot, soldierOnly, throwers, forCompany } = resolved;
+    const { goods, slot, soldierOnly, throwers, forCompany, raisesExperience } = resolved;
     const off = offWeapons(id);
     const counted = (key: number, jobs: readonly number[]): boolean => {
       const weapon = weaponOfKey(key);
@@ -311,10 +318,12 @@ export function assistantShortagesOf(
       }
       return Math.max(0, open - carried);
     };
-    // A tool goes to the working trades alone, every one of them a worker; a battle draught to the soldiers.
+    // A tool goes to the working trades alone and an experience raise to the learning ones, every one of
+    // them a worker; a battle draught to the soldiers.
+    const workersOnly = slot === 'tool' ? pools.trades : raisesExperience ? pools.learners : null;
     const byGroup =
-      slot === 'tool'
-        ? { civilians: 0, workers: lackingAmong(pools.trades), soldiers: 0 }
+      workersOnly !== null
+        ? { civilians: 0, workers: lackingAmong(workersOnly), soldiers: 0 }
         : {
             civilians: soldierOnly || throwers !== null ? 0 : lackingAmong(pools.men.civilians),
             workers: soldierOnly || throwers !== null ? 0 : lackingAmong(pools.men.workers),

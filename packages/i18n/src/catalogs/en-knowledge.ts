@@ -190,6 +190,7 @@ export const enKnowledge = {
       holdsNeeds: 'Energy and Stamina do not drop',
       soldierOnly: 'Only a soldier carries it',
       mend: '+{pct}% health over {seconds} s',
+      workExperience: 'Job experience ×{factor}',
       dealt: 'Damage ×{factor}',
       taken: 'Damage taken ×{factor}',
       critical: '{chance}% chance of a ×{factor} blow',
@@ -209,6 +210,7 @@ export const enKnowledge = {
       usesPortion: { one: '{count} portion', few: '{count} portions', many: '{count} portions' },
       usesShot: { one: '{count} shot', few: '{count} shots', many: '{count} shots' },
       usesBalm: { one: '{count} use', few: '{count} uses', many: '{count} uses' },
+      usesExperience: 'Wears out by the experience it adds',
     },
     building: {
       aura: {

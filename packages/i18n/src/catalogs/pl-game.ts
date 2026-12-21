@@ -1126,6 +1126,7 @@ export const plGame = {
       doses: 'Zatrutych ciosów: {count}',
       shots: 'Strzał: {count}',
       mend: 'Leczy {pct}% zdrowia w ciągu {seconds} s',
+      workExperience: 'Doświadczenie zawodowe ×{times}',
       applications: 'Użyć: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
@@ -1704,6 +1705,10 @@ export const plGame = {
         giveHealingBalm: {
           label: 'Balsam Leczniczy',
           tip: 'Wybrane grupy biorą Balsam Leczniczy z magazynu. Ranny noszący powoli odzyskuje zdrowie.',
+        },
+        giveParchment: {
+          label: 'Pergamin',
+          tip: 'Pracownicy, których zawód zdobywa doświadczenie, biorą z magazynu Pergamin. Zwiększa on doświadczenie z ich pracy, aż się zużyje. Nie dostają go żołnierze, tragarze, kupcy ani zwiadowcy.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',

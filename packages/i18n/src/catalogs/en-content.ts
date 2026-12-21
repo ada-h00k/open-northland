@@ -102,6 +102,8 @@ export const enContent = {
   },
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {
+    parchment:
+      "Parchment is made by the Tailor in the Tailor's Workshop 2 from leather, once he has the experience a tunic needs. A worker who carries it gains more experience from every work of his trade until it is used up. It wears by the experience it adds, so it lasts as long in every trade. Combat experience does not count.",
     balm_heal:
       "The healing balm is mixed only by the Egyptian druid, in the large alchemist's hut, from water and herbs. Whoever carries it rubs some in by himself once a wound takes his health below a mark. It does not heal at once: his health comes back slowly over a while, and a healing potion works faster.",
     potion_berserker:
@@ -176,6 +178,7 @@ export const enContent = {
     beer: 'Beer',
     greek_fire: 'Greek Fire',
     balm_heal: 'Healing Balm',
+    parchment: 'Parchment',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -1251,6 +1254,11 @@ export const enContent = {
       title: 'Equipment effects',
       summary:
         'Two extractors trek to a forest - the shod one visibly faster, its shoes wearing down on the road; an iron-tooled miller grinds 5 wheat with a production bonus, and settlers drink their potions by themselves when hunger or fatigue presses, and stop to drink their mead once a bar falls to the mead level, which slows both.',
+    },
+    parchment: {
+      title: 'Parchment',
+      summary:
+        'Two rows of Extractors fell the same kind of trees. The north row carries a Parchment each and gains more experience from every tree; the south row works without one. Open an Extractor to compare his Extraction - Wood, and watch the Parchment wear in his bag. Below them lie heaps of one to five Parchments.',
     },
     'healing-balm': {
       title: 'Healing balm',

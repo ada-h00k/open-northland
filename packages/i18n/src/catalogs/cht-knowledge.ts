@@ -189,6 +189,7 @@ export const chtKnowledge = {
       holdsNeeds: '體力和耐力不再下降',
       soldierOnly: '只有士兵可以攜帶',
       mend: '{seconds}秒內+{pct}%生命值',
+      workExperience: '職業經驗×{factor}',
       dealt: '傷害×{factor}',
       taken: '受到傷害×{factor}',
       critical: '{chance}%機率造成×{factor}傷害',
@@ -204,6 +205,7 @@ export const chtKnowledge = {
       usesPortion: { one: '{count}份', few: '{count}份', many: '{count}份' },
       usesShot: { one: '{count}箭', few: '{count}箭', many: '{count}箭' },
       usesBalm: { one: '可用{count}次', few: '可用{count}次', many: '可用{count}次' },
+      usesExperience: '隨所加經驗消耗',
     },
     building: {
       aura: {

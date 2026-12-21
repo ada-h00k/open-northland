@@ -101,6 +101,8 @@ export const itContent = {
     defence_wall: 'Muro difensivo',
   },
   goodHelp: {
+    parchment:
+      "La Pergamena la fa il Sarto nella Bottega del sarto 2 con il cuoio, quando ha l'esperienza che serve per una tunica. Un lavoratore che la porta guadagna più esperienza da ogni lavoro del suo mestiere finché non si consuma. Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere. L'esperienza di combattimento non conta.",
     balm_heal:
       "Il balsamo curativo lo prepara solo il druido egizio, nella grande capanna dell'alchimista, con acqua ed erbe. Chi lo porta se ne spalma un po' da solo quando una ferita gli fa scendere la salute sotto una soglia. Non cura subito: la salute torna piano per un certo tempo, e una pozione di guarigione agisce più in fretta.",
     potion_berserker:
@@ -175,6 +177,7 @@ export const itContent = {
     beer: 'Birra',
     greek_fire: 'Fuoco greco',
     balm_heal: 'Balsamo curativo',
+    parchment: 'Pergamena',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -1263,6 +1266,11 @@ export const itContent = {
       title: "Effetti dell'equipaggiamento",
       summary:
         "Due estrattori si incamminano verso una foresta - quello con le scarpe è visibilmente più veloce, e le scarpe si consumano lungo la strada; un mugnaio con attrezzi di ferro macina 5 unità di grano con un bonus di produzione, e i coloni bevono da soli le pozioni quando fame o fatica si fanno sentire, e si fermano a bere l'idromele quando una barra scende al livello dell'idromele, il che le rallenta entrambe.",
+    },
+    parchment: {
+      title: 'Pergamena',
+      summary:
+        'Due file di estrattori abbattono gli stessi alberi. La fila a nord porta una Pergamena ciascuno e da ogni albero guadagna più esperienza; quella a sud lavora senza. Apri un estrattore per confrontare la sua Estrazione - Legno e guarda la Pergamena consumarsi nella sua borsa. Più in basso ci sono mucchi da una a cinque Pergamene.',
     },
     'healing-balm': {
       title: 'Balsamo curativo',

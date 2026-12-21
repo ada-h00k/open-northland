@@ -38,11 +38,13 @@ import { mayDrinkRageDraught } from '../../equipment/rage-drinker.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import {
   heldJobOf,
+  isCarrierJobRow,
   isFighter,
   isFighterJob,
   isScoutJob,
   isSoldier,
   isSoldierJob,
+  isTraderJob,
   mayChangeEquipment,
 } from '../../readviews/index.js';
 import { goodsSearchGate } from '../../signposts/index.js';
@@ -96,6 +98,31 @@ export function toolHelpsJob(content: ContentSet, jobType: number): boolean {
   return !isFighterJob(content, jobType) && !isScoutJob(content, jobType) && jobType !== CIVILIST_JOB;
 }
 
+/**
+ * Whether the assistant hands `jobType` a good that raises job experience (the parchment). Authored: a
+ * trade whose work trains a skill that speeds it, so the scarce good goes where it helps. Of the trades no
+ * tool helps, a fighter learns in fights, which it leaves alone, and a scout or a man without a trade learns
+ * nothing at work; a carrier's or merchant's skill speeds no work, and a job without a general track trains
+ * none. The player may still hand one to anyone.
+ */
+export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): boolean {
+  if (!toolHelpsJob(content, jobType) || isTraderJob(content, jobType)) return false;
+  const job = contentIndex(content).jobs.get(jobType);
+  return job !== undefined && !isCarrierJobRow(job) && trainedJobsOf(content).has(jobType);
+}
+
+/** The jobs with a general experience track, per content set. */
+const trainedJobs = new WeakMap<ContentSet, ReadonlySet<number>>();
+
+function trainedJobsOf(content: ContentSet): ReadonlySet<number> {
+  let jobs = trainedJobs.get(content);
+  if (jobs === undefined) {
+    jobs = new Set(content.jobExperience.filter((t) => t.goodTypes.length === 0).map((t) => t.jobType));
+    trainedJobs.set(content, jobs);
+  }
+  return jobs;
+}
+
 /** The group a man of `jobType` takes the assistant's carried grants as: a fighter, a man without a
  *  trade, or a man with one. */
 export function assistantGrantGroupOf(content: ContentSet, jobType: number | null): AssistantGrantGroup {
@@ -129,6 +156,8 @@ interface GrantSpec {
   readonly thrown: boolean;
   /** A company draught: no fighter is sent for it, as a fighter's company bar does not fall. */
   readonly forCompany: boolean;
+  /** A good that raises job experience, which only {@link experienceRaiseHelpsJob} trades are handed. */
+  readonly raisesExperience: boolean;
 }
 
 function anyThrown(specs: readonly GrantSpec[]): boolean {
@@ -212,8 +241,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     if (holdsSoloSite(world, e)) continue;
     // A tower's garrison leaves the wall for mead alone; the player sends him for the rest. Owner's ruling.
     const posted = towerPostFor(world, ctx, e) !== null;
-    const toolless = !toolHelpsJob(ctx.content, jobType);
-    const soldier = isSoldierJob(ctx.content, jobType);
+    const taker = grantTakerOf(ctx.content, jobType);
     const fighter = isFighterJob(ctx.content, jobType);
     const kept = reads.keptFrom(owner, assistantGrantGroupOf(ctx.content, jobType));
 
@@ -228,7 +256,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
       if (posted && !spec.leavesPost) continue;
       if (spec.battle && !bearsDraught(world, ctx, spec, e)) continue;
       if (fighter && spec.forCompany) continue;
-      const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade, thrower);
+      const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade, thrower);
       if (slot === null) continue;
       const goodType = spec.goodType;
       const underway = (heldAtStart?.get(goodType) ?? 0) + stampedHere.of(owner, goodType);
@@ -428,6 +456,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         battle: isBattleDraught(equip),
         thrown: equip.thrown !== undefined,
         forCompany: equip.companyHoldSeconds !== undefined,
+        raisesExperience: equip.workExperiencePct !== undefined,
         uses: equip.uses ?? 0,
       });
     }
@@ -526,27 +555,58 @@ function freeSlotFor(
 }
 
 /** The slot `spec` fills for a settler wearing `eq`, or null when it is not his: a tool for a `toolless`
- *  trade, a soldier's good for a man who is no `soldier`, a thrown good for any but a `thrower`, a good
- *  `kept` from his group, or a want he already meets. With `upgrade`, a tool weaker than `spec` is a want
- *  too. */
+ *  trade, a soldier's good for a man who is no `soldier`, a thrown good for any but a `thrower`, an
+ *  experience raise for one whose trade it does not help (`learner` false), a good `kept` from his group,
+ *  or a want he already meets. With `upgrade`, a tool weaker than `spec` is a want too. */
 function grantSlotFor(
   content: ContentSet,
   spec: GrantSpec,
   eq: EquipmentData | undefined,
-  toolless: boolean,
-  soldier: boolean,
+  taker: GrantTaker,
   kept: readonly number[],
   upgrade: boolean,
   thrower: boolean,
 ): number | null {
+  const { toolless, soldier, learner } = taker;
   if (toolless && spec.category === 'tool') return null; // its boots and misc grants still apply
   if (spec.soldierOnly && !soldier) return null;
+  if (spec.raisesExperience && !learner) return null;
   if (spec.thrown && !thrower) return null;
   if (kept.includes(spec.goodType)) return null; // withheld from his group
   const free = freeSlotFor(content, eq, spec, soldier);
   if (free !== null || !upgrade || spec.category !== 'tool' || eq === undefined) return free;
   const held = equipSlotValue(eq, 'tool', 0);
   return held !== null && heldToolRank(content, held) < spec.toolRank ? 0 : null;
+}
+
+/** What a man's trade decides of the grants he takes. */
+interface GrantTaker {
+  /** His trade works with no tool ({@link toolHelpsJob} false). */
+  readonly toolless: boolean;
+  readonly soldier: boolean;
+  /** His trade grows with a raise of job experience ({@link experienceRaiseHelpsJob}). */
+  readonly learner: boolean;
+}
+
+/** Each trade's {@link GrantTaker}, per content set, so the every-tick pass reads it instead of building it. */
+const grantTakers = new WeakMap<ContentSet, Map<number, GrantTaker>>();
+
+function grantTakerOf(content: ContentSet, jobType: number): GrantTaker {
+  let byJob = grantTakers.get(content);
+  if (byJob === undefined) {
+    byJob = new Map();
+    grantTakers.set(content, byJob);
+  }
+  let taker = byJob.get(jobType);
+  if (taker === undefined) {
+    taker = {
+      toolless: !toolHelpsJob(content, jobType),
+      soldier: isSoldierJob(content, jobType),
+      learner: experienceRaiseHelpsJob(content, jobType),
+    };
+    byJob.set(jobType, taker);
+  }
+  return taker;
 }
 
 /** A tool good's rank: production bonus first, the work factor breaking a tie. 0 for any other good. */
@@ -595,8 +655,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   if (towerPostFor(world, ctx, e) !== null) return [];
   const wanted = collectGrantSpecs(world, ctx).get(owner);
   if (wanted === undefined) return [];
-  const toolless = !toolHelpsJob(ctx.content, jobType);
-  const soldier = isSoldierJob(ctx.content, jobType);
+  const taker = grantTakerOf(ctx.content, jobType);
   const kept = assistantWithheldGoods(world, owner, assistantGrantGroupOf(ctx.content, jobType));
   const upgrade = assistantUpgradesTools(world, owner);
   const eq = world.tryGet(e, Equipment);
@@ -608,7 +667,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
     if (spec.battle && !bearsDraught(world, ctx, spec, e)) continue;
-    const slot = grantSlotFor(ctx.content, spec, eq, toolless, soldier, kept, upgrade, thrower);
+    const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade, thrower);
     const held = underway?.get(spec.goodType) ?? 0;
     if (slot === null || !stock.exceeds(owner, spec.goodType, held)) continue;
     if (spec.battle) {

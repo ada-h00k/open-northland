@@ -18,6 +18,11 @@ import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import {
+  carriedExperienceRaise,
+  raisedExperience,
+  spendExperienceRaise,
+} from '../equipment/experience-raise.js';
 import { WEAPON_MAIN_TYPE } from '../readviews/combat.js';
 import { declaresNoTrades, isHeroJob, isTraderJob, personJobOf } from '../readviews/index.js';
 import { isCarrierJob, type WorkplaceOperators } from '../stores/index.js';
@@ -57,6 +62,8 @@ export function workRepeatsFor(ctx: SystemContext, jobType: number | null, goodT
 /** The cap on any track, in repeats; the saved value is the repeat count times the track's factor. */
 export const MAX_EXPERIENCE_REPEATS = 10_000;
 
+const PERCENT = 100;
+
 export function grantWorkExperience(
   world: World,
   ctx: SystemContext,
@@ -69,35 +76,64 @@ export function grantWorkExperience(
   if (job === null) return;
   const track = trackFor(ctx, job, goodType);
   if (track === undefined) return;
-  accrueTrack(world, settler, track, units);
-  const general = generalTrackFor(ctx, job);
-  if (general !== undefined && general.typeId !== track.typeId) accrueTrack(world, settler, general, units);
+  accrueWork(world, ctx, settler, track, generalTrackFor(ctx, job), units);
 }
 
-/** A script may bar a unit from ever getting better at its trade (`MISSIONS.md`, behaviour bit 11). */
+/**
+ * One work's `units` repeats on its `track` and on the job's `general` track when that is another, both at
+ * the percent a carried raise gives (the parchment's {@link carriedExperienceRaise}). The raise wears by what
+ * it added on `track` alone, so a work spends it once.
+ */
+function accrueWork(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  track: HumanJobExperienceType,
+  general: HumanJobExperienceType | undefined,
+  units: number,
+): void {
+  const raise = carriedExperienceRaise(world, ctx.content, settler);
+  const pct = raise?.pct ?? PERCENT;
+  const gained = accrueTrack(world, settler, track, units, pct);
+  if (general !== undefined && general.typeId !== track.typeId)
+    accrueTrack(world, settler, general, units, pct);
+  if (raise !== undefined)
+    spendExperienceRaise(world, settler, raise, gained - track.experienceFactor * units);
+}
+
+/** A script may bar a unit from ever getting better at its trade (`MISSIONS.md`, behaviour bit 11). Returns
+ *  what the counter gained, 0 for a barred or capped one. */
 function accrueExperience(
   world: World,
   settler: Entity,
   trackId: number,
   amount: number,
   limit = MAX_EXPERIENCE_REPEATS,
-): void {
-  if (hasMissionBehaviour(world, settler, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return;
-  if (amount <= 0) return; // a zero-rate track must not plant a hash-visible bucket with no meaning
+): number {
+  if (hasMissionBehaviour(world, settler, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return 0;
+  if (amount <= 0) return 0; // a zero-rate track must not plant a hash-visible bucket with no meaning
   const held = world.get(settler, SettlerProgress).experience.get(trackId) ?? 0;
   const next = Math.min(limit, held + amount);
-  if (next === held) return; // a capped track
+  if (next === held) return 0; // a capped track
   world.mut(settler, SettlerProgress).experience.set(trackId, next);
   noteSettlerProgress(world, settler);
+  return next - held;
 }
 
-/** `units` repeats on a content track, in the track's factor-scaled encoding and under its cap. */
-function accrueTrack(world: World, settler: Entity, track: HumanJobExperienceType, units = 1): void {
-  accrueExperience(
+/** `units` repeats on a content track at `pct` percent, truncating, in the track's factor-scaled encoding
+ *  and under its cap; returns what it gained. */
+function accrueTrack(
+  world: World,
+  settler: Entity,
+  track: HumanJobExperienceType,
+  units: number,
+  pct: number,
+): number {
+  return accrueExperience(
     world,
     settler,
     track.typeId,
-    track.experienceFactor * units,
+    raisedExperience(track.experienceFactor * units, pct),
     track.experienceFactor * MAX_EXPERIENCE_REPEATS,
   );
 }
@@ -141,7 +177,7 @@ export function generalTrackFor(ctx: SystemContext, jobType: number): HumanJobEx
 /** One repeat on the general track of `jobType`, when the job trains one. */
 function accrueGeneralTrack(world: World, ctx: SystemContext, settler: Entity, jobType: number): void {
   const track = generalTrackFor(ctx, jobType);
-  if (track !== undefined) accrueTrack(world, settler, track);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, undefined, 1);
 }
 
 export function grantProfessionExperience(world: World, ctx: SystemContext, entity: Entity): void {
@@ -288,7 +324,6 @@ export function sharedFightUnits(units: number, share: BlowShare): number {
  */
 export const FIGHT_GAIN_PCT_AT_FULL = 40;
 
-const PERCENT = 100;
 /** Full fight experience in units times percent, the scale a slowed gain's share is kept in. */
 const FIGHT_GAIN_SCALE = FIGHT_EXPERIENCE_FULL_UNITS * PERCENT;
 

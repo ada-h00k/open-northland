@@ -63,6 +63,16 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Jeder Baum, jedes Stück und jede Charge zählt auch für die allgemeine Fähigkeit des Berufs, zum Beispiel Ackerbau. Einen neuen Beruf schaltet entweder diese allgemeine Fähigkeit frei oder die Fähigkeit für eine einzelne Ware: Ackerbau schaltet den [[job:miller|Müller]] frei, Abbau - Holz den [[job:joiner|Schreiner]]. Die Voraussetzungen stehen unter [[article:trades|Berufe und Schule]]. Bei einer Ware ohne eigene Fähigkeit zählt die allgemeine. Erfahrung bleibt beim Berufswechsel erhalten.',
         },
         {
+          h: 'Pergament',
+        },
+        {
+          list: [
+            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers ×{{parchment.factor}}, für die Fertigkeit der Ware wie für die allgemeine. Kampferfahrung, Münzdrill und [[building:school|Schule]] bleiben, wie sie sind.',
+            'Es nutzt sich mit der Erfahrung ab, die es hinzufügt, und reicht so in jedem Beruf gleich lange: {{parchment.wood}} Bäume, {{parchment.craft}} Stück Lehm oder Bruchstein, {{parchment.workshop}} Werkstattzyklen oder {{parchment.build}} Hammerschläge. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
+            'Der [[job:sewer|Näher]] fertigt es in der [[building:work_tailor_01|Näherei (Stufe 2)]] aus {{parchment.leather}} [[good:leather|Leder]], sobald er Nähen: {{parchment.need}} Mal hat, wie für einen [[good:armor_wool|Waffenrock]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Arbeitern, deren Beruf Erfahrung sammelt, nie Soldaten, [[job:carrier|Trägern]], [[job:trader|Händlern]] oder [[job:scout|Kundschaftern]].',
+          ],
+        },
+        {
           h: 'Erfahrung, die die Arbeit nicht beschleunigt',
         },
         {

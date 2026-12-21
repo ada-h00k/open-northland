@@ -8,6 +8,7 @@ export type GiveSwitchId =
   | 'giveBoots'
   | 'giveWoodenTools'
   | 'giveIronTools'
+  | 'giveParchment'
   | 'giveFood'
   | 'giveMead'
   | 'giveBeer'
@@ -28,6 +29,7 @@ export const GRANT_IDS: readonly AssistantGrantId[] = [
   'giveBoots',
   'giveWoodenTools',
   'giveIronTools',
+  'giveParchment',
   'giveFood',
   'giveMead',
   'giveBeer',
@@ -56,6 +58,7 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
   giveBoots: ['shoes'],
   giveWoodenTools: ['tool_wooden'],
   giveIronTools: ['tool_iron'],
+  giveParchment: ['parchment'],
   giveFood: ['food_simple'],
   giveMead: ['mead'],
   giveBeer: ['beer'],
@@ -83,7 +86,7 @@ export const DRAUGHT_LINE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveGreekFire',
 ];
 /** The give switches that choose their audience as well: any set of the three groups, none being off.
- *  Gear has no audience, since tools already go only to the trades that work with them, and nor has food,
+ *  Gear has no audience, since tools and the parchment already go only to the trades they help, and nor has food,
  *  which only a soldier carries, or a battle draught, which only a soldier takes. */
 export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveMead',

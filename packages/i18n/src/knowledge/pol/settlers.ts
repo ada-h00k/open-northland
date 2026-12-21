@@ -493,6 +493,11 @@ export const SETTLERS: ArticleGroup = {
                 'włączony',
                 'pracujący z Drewnianym Narzędziem, gdy Żelazne Narzędzia są włączone',
               ],
+              [
+                '[[good:parchment|Pergamin]]',
+                'wyłączony',
+                'Pracownicy, których zawód zdobywa doświadczenie (bez Tragarzy i Kupców)',
+              ],
               ['[[good:javelin|Oszczep]]', 'wyłączony', 'Żołnierze z mieczem lub włócznią'],
               ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
               ['[[good:mead|Miód Pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],

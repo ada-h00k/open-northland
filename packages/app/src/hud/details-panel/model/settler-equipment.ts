@@ -4,7 +4,7 @@ import { components, type Fixed, systems, TICKS_PER_SECOND } from '@open-northla
 import { heldJobType, num } from '@open-northland/world/game/snapshot/index';
 import { remainingPct } from './bars.js';
 import { type Comp, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
-import { eatenInPortions, goodEffectText } from './good-effect.js';
+import { countedUsesOf, eatenInPortions, goodEffectText } from './good-effect.js';
 
 /** A good of one use says no count: it is gone once used. */
 const SINGLE_USE = 1;
@@ -129,7 +129,7 @@ function carriedFacts(
   equip: EquipClass,
   degreeOfUse: Fixed,
 ): Pick<EquipSlotModel, 'uses' | 'effect' | 'formedFrom'> {
-  const rated = equip.wears ? equip.uses : undefined;
+  const rated = equip.wears ? countedUsesOf(equip) : undefined;
   const parts = equip.formedFrom?.flatMap((id) => {
     const part = ctx.goods.find((good) => good.id === id);
     return part === undefined ? [] : [goodName(part)];

@@ -1149,6 +1149,7 @@ export const enGame = {
       doses: 'Poisoned blows: {count}',
       shots: '{count} shots',
       mend: 'Heals {pct}% health over {seconds} s',
+      workExperience: 'Job experience ×{times}',
       applications: '{count} uses',
       lasting: 'Never wears out',
       portions: '{count} portions',
@@ -1725,6 +1726,10 @@ export const enGame = {
         giveHealingBalm: {
           label: 'Healing Balm',
           tip: 'The chosen groups fetch a Healing Balm from the store. A wounded bearer heals slowly over time.',
+        },
+        giveParchment: {
+          label: 'Parchment',
+          tip: 'Workers whose trade gains experience fetch a Parchment from the store. It raises the experience their work earns until it wears out. Soldiers, Carriers, Merchants and Scouts take none.',
         },
         upgradeTools: {
           label: 'Replace wooden ones',

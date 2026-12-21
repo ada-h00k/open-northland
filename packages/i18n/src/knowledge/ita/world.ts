@@ -650,7 +650,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 '[[job:sewer|Sarto]]',
-                '[[good:armor_wool|Tunica]], [[good:armor_leather|Armatura di cuoio]]',
+                '[[good:armor_wool|Tunica]], [[good:armor_leather|Armatura di cuoio]], [[good:parchment|Pergamena]]',
                 '-',
               ],
             ],

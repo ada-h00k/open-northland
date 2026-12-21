@@ -190,6 +190,7 @@ export const plKnowledge = {
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
       soldierOnly: 'Nosi go tylko żołnierz',
       mend: '+{pct}% zdrowia w ciągu {seconds} s',
+      workExperience: 'Doświadczenie zawodowe ×{factor}',
       dealt: 'Obrażenia ×{factor}',
       taken: 'Otrzymane obrażenia ×{factor}',
       critical: '{chance}% szans na cios ×{factor}',
@@ -209,6 +210,7 @@ export const plKnowledge = {
       usesPortion: { one: '{count} porcja', few: '{count} porcje', many: '{count} porcji' },
       usesShot: { one: '{count} strzał', few: '{count} strzały', many: '{count} strzałów' },
       usesBalm: { one: '{count} użycie', few: '{count} użycia', many: '{count} użyć' },
+      usesExperience: 'Zużywa się z dodanym doświadczeniem',
     },
     building: {
       aura: {

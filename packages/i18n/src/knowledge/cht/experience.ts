@@ -58,6 +58,16 @@ export const EXPERIENCE: ArticleGroup = {
           p: '每棵樹、每份、每批也算進職業的通用技能，例如農業。新職業由這個通用技能或某項貨物的技能解鎖：農業解鎖[[job:miller|磨坊工]]，採集 - 木材解鎖[[job:joiner|木匠]]。條件見[[article:trades|職業與學校]]。沒有專屬技能的貨物按通用技能計算。換職業不丟經驗。',
         },
         {
+          h: '羊皮紙',
+        },
+        {
+          list: [
+            '包裡有[[good:parchment|羊皮紙]]時，攜帶者本職業的每項工作按×{{parchment.factor}}計算，商品技能和通用技能都一樣。戰鬥經驗、金幣訓練和[[building:school|學校]]不受影響。',
+            '它隨所加經驗消耗，因此在各職業中持續得一樣久：{{parchment.wood}}棵樹、{{parchment.craft}}份黏土或石料、{{parchment.workshop}}個作坊週期或{{parchment.build}}次錘擊。同一個包裡的第二張羊皮紙要等第一張用完。',
+            '[[job:sewer|裁縫]]在[[building:work_tailor_01|二級裁縫鋪]]用{{parchment.leather}}份[[good:leather|皮革]]製作，前提是他已有縫紉：{{parchment.need}}次，與[[good:armor_wool|布甲]]相同。每個民族都能製作。助手的羊皮紙開關只把它發給會累積經驗的職業的工人，從不發給士兵、[[job:carrier|搬運工]]、[[job:trader|商人]]或[[job:scout|偵察兵]]。',
+          ],
+        },
+        {
           h: '不加快工作的經驗',
         },
         {

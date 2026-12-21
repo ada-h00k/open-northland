@@ -92,6 +92,7 @@ describe('assistantGrantsSeam', () => {
       giveBoots: true,
       giveWoodenTools: false,
       giveIronTools: false,
+      giveParchment: false,
       giveFood: false,
       giveMead: true,
       giveBeer: false,

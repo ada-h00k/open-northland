@@ -190,6 +190,7 @@ export const ruKnowledge = {
       holdsNeeds: 'Энергия и Стамина не убывают',
       soldierOnly: 'Носит только солдат',
       mend: '+{pct}% здоровья за {seconds} с',
+      workExperience: 'Опыт ремесла ×{factor}',
       dealt: 'Урон ×{factor}',
       taken: 'Получаемый урон ×{factor}',
       critical: 'Шанс {chance}% на удар ×{factor}',
@@ -209,6 +210,7 @@ export const ruKnowledge = {
       usesPortion: { one: '{count} порция', few: '{count} порции', many: '{count} порций' },
       usesShot: { one: '{count} выстрел', few: '{count} выстрела', many: '{count} выстрелов' },
       usesBalm: { one: '{count} применение', few: '{count} применения', many: '{count} применений' },
+      usesExperience: 'Изнашивается по мере добавленного опыта',
     },
     building: {
       aura: {

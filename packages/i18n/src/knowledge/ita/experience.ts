@@ -68,6 +68,16 @@ export const EXPERIENCE: ArticleGroup = {
           p: "Ogni albero, pezzo e ciclo conta anche per l'abilità generale della professione, per esempio Agricoltura. Una nuova professione si sblocca con quell'abilità generale o con l'abilità di un singolo bene: Agricoltura sblocca il [[job:miller|mugnaio]], Estrazione - Legno il [[job:joiner|carpentiere]]. I requisiti sono in [[article:trades|Professioni e scuola]]. Per un bene senza un'abilità propria conta l'abilità generale. L'esperienza resta anche dopo un cambio di professione.",
         },
         {
+          h: 'Pergamena',
+        },
+        {
+          list: [
+            "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta conta ×{{parchment.factor}}, sia per l'abilità del bene sia per quella generale. L'esperienza di combattimento, l'addestramento a monete e la [[building:school|Scuola]] restano come sono.",
+            "Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere: {{parchment.wood}} alberi, {{parchment.craft}} pezzi di argilla o pietra, {{parchment.workshop}} cicli di bottega o {{parchment.build}} colpi di martello. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.",
+            "Il [[job:sewer|Sarto]] la fa nella [[building:work_tailor_01|Bottega del sarto 2]] con {{parchment.leather}} [[good:leather|Cuoio]] quando ha Cucito: {{parchment.need}} volte, come per una [[good:armor_wool|Tunica]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà ai lavoratori il cui mestiere accumula esperienza, mai a soldati, [[job:carrier|Trasportatori]], [[job:trader|Mercanti]] o [[job:scout|Esploratori]].",
+          ],
+        },
+        {
           h: 'Esperienza che non velocizza il lavoro',
         },
         {

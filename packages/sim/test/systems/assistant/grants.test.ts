@@ -59,6 +59,10 @@ const ARROW = 1;
 /** A burning-shots good this suite appends, and its shots. */
 const GREEK_FIRE = 62;
 const GREEK_FIRE_SHOTS = 3;
+/** An experience-raising good this suite appends. */
+const PARCHMENT = 64;
+/** The fixture's carrier, whose carrying trains a general track that speeds no work. */
+const CARRIER_JOB = 36;
 const FOOD_POTION = 14;
 const STAMINA_POTION = 15;
 const FOOD_AMULET = 23;
@@ -250,6 +254,20 @@ function beerContent(): ContentSet {
       },
     ],
   });
+}
+
+function parchmentContent(): ContentSet {
+  const base = testContent();
+  const sample = base.goods[0];
+  if (sample === undefined) throw new Error('expected a good');
+  const parchment = {
+    ...sample,
+    typeId: PARCHMENT,
+    id: 'parchment',
+    atomics: {},
+    equip: { category: 'misc' as const, wears: true, uses: 100, workExperiencePct: 200 },
+  };
+  return { ...base, goods: [...base.goods, parchment] };
 }
 
 /** The shared fixture plus a rage draught; with `soldiersShoot`, the soldier trade fights with a bow. */
@@ -722,6 +740,32 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     sim.run(ERRAND_TICKS);
 
     expect(sim.world.get(live, Equipment).boots?.goodType).toBe(SHOES);
+  });
+
+  it('hands a parchment to a trade that learns at work, never to a fighter, a carrier or a civilian', () => {
+    const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    const fighter = ownedSettler(sim, 2, 2);
+    enlist(sim, fighter);
+    const carrier = ownedSettler(sim, 2, 3);
+    setSettlerJob(sim.world, carrier, CARRIER_JOB);
+    const civilian = ownedSettler(sim, 2, 4);
+    setSettlerJob(sim.world, civilian, CIVILIST_JOB);
+    const woodcutter = ownedSettler(sim, 2, 5);
+    pileAt(sim, 12, 2, PARCHMENT, 5);
+    pileAt(sim, 12, 4, MEAD, 5);
+    grant(sim, PARCHMENT);
+    grant(sim, MEAD);
+
+    sim.run(6 * ERRAND_TICKS);
+
+    const carried = (e: Entity): number[] =>
+      sim.world
+        .get(e, Equipment)
+        .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
+        .sort((a, b) => a - b);
+    for (const e of [fighter, carrier, civilian]) expect(carried(e)).toEqual([MEAD]);
+    expect(carried(woodcutter)).toEqual([MEAD, PARCHMENT]);
   });
 
   it('hands a rage draught to a soldier who fights hand to hand, never to a worker or a civilian', () => {

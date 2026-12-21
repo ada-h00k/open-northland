@@ -503,6 +503,11 @@ export const SETTLERS: ArticleGroup = {
                 'an',
                 'Berufstätige mit Holzwerkzeug, solange Eisenwerkzeug an ist',
               ],
+              [
+                '[[good:parchment|Pergament]]',
+                'aus',
+                'Arbeiter, deren Beruf Erfahrung sammelt (ohne Träger und Händler)',
+              ],
               ['[[good:javelin|Wurfspeer]]', 'aus', 'Soldaten mit Schwert oder Speer'],
               ['[[good:food_simple|Nahrung]]', 'aus', 'Soldaten'],
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],

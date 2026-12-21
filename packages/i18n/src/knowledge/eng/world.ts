@@ -626,7 +626,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 '[[job:sewer|Tailor]]',
-                '[[good:armor_wool|Tunic]], [[good:armor_leather|Leather Armour]]',
+                '[[good:armor_wool|Tunic]], [[good:armor_leather|Leather Armour]], [[good:parchment|Parchment]]',
                 '-',
               ],
             ],

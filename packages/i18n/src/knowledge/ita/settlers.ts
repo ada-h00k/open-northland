@@ -503,6 +503,11 @@ export const SETTLERS: ArticleGroup = {
                 'acceso',
                 'un lavoratore con un attrezzo di legno, se «Attrezzi di ferro» è acceso',
               ],
+              [
+                '[[good:parchment|Pergamena]]',
+                'spento',
+                'lavoratori il cui mestiere accumula esperienza (non trasportatori e mercanti)',
+              ],
               ['[[good:javelin|Giavellotto]]', 'spento', 'Soldati con spada o lancia'],
               ['[[good:food_simple|Cibo]]', 'spento', 'Soldati'],
               ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],

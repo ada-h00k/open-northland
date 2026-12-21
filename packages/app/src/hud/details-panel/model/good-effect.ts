@@ -31,6 +31,12 @@ export function goodEffectText(equip: EquipClass | undefined, counted = true): s
   return counted ? lines.counted : lines.uncounted;
 }
 
+/** The rated uses the HUD counts for a good; an experience raise's are raw experience points, which its
+ *  condition shows instead. */
+export function countedUsesOf(equip: EquipClass | undefined): number | undefined {
+  return equip?.workExperiencePct === undefined ? equip?.uses : undefined;
+}
+
 /** Whether a carried good is eaten on a stop, so its uses are portions rather than sips. */
 export function eatenInPortions(equip: EquipClass): boolean {
   return equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
@@ -104,17 +110,21 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   if (mend !== undefined) {
     parts.push(formatMessage(copy.mend, { pct: mend.healthMaxPct, seconds: mend.seconds }));
   }
+  if (equip.workExperiencePct !== undefined) {
+    parts.push(formatMessage(copy.workExperience, { times: equip.workExperiencePct / WHOLE_PCT }));
+  }
   if (parts.length === 0) return '';
+  const uses = countedUsesOf(equip);
   if (!equip.wears) parts.push(copy.lasting);
-  else if (counted && equip.uses !== undefined) {
+  else if (counted && uses !== undefined) {
     // A burning-shots good wears one use per shot; a good eaten on a stop comes in portions, and a single
     // one needs no count.
     const usesCopy = equip.mend !== undefined ? copy.applications : copy.uses;
-    if (equip.thrown !== undefined) parts.push(formatMessage(copy.throws, { count: equip.uses }));
-    else if (poison !== undefined) parts.push(formatMessage(copy.doses, { count: equip.uses }));
-    else if (equip.burningShots === true) parts.push(formatMessage(copy.shots, { count: equip.uses }));
-    else if (!eatenInPortions(equip)) parts.push(formatMessage(usesCopy, { count: equip.uses }));
-    else if (equip.uses > SINGLE_USE) parts.push(formatMessage(copy.portions, { count: equip.uses }));
+    if (equip.thrown !== undefined) parts.push(formatMessage(copy.throws, { count: uses }));
+    else if (poison !== undefined) parts.push(formatMessage(copy.doses, { count: uses }));
+    else if (equip.burningShots === true) parts.push(formatMessage(copy.shots, { count: uses }));
+    else if (!eatenInPortions(equip)) parts.push(formatMessage(usesCopy, { count: uses }));
+    else if (uses > SINGLE_USE) parts.push(formatMessage(copy.portions, { count: uses }));
   }
   const effect = parts.join(' · ');
   return equip.soldierOnly === true ? formatMessage(copy.soldierOnly, { effect }) : effect;

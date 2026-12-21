@@ -1106,6 +1106,7 @@ export const chtGame = {
       doses: '帶毒攻擊次數：{count}',
       shots: '{count} 箭',
       mend: '{seconds}秒內恢復{pct}%生命值',
+      workExperience: '職業經驗×{times}',
       applications: '可用{count}次',
       lasting: '永不耗損',
       portions: '{count} 份',
@@ -1675,6 +1676,10 @@ export const chtGame = {
         giveHealingBalm: {
           label: '治療藥膏',
           tip: '所選群體會去倉庫領取治療藥膏。受傷的攜帶者會隨時間緩慢恢復生命值。',
+        },
+        giveParchment: {
+          label: '羊皮紙',
+          tip: '會累積經驗的職業的工人從倉庫領取羊皮紙。它增加工作所得的經驗，直到用完。士兵、搬運工、商人和偵察兵不會領取。',
         },
         upgradeTools: {
           label: '替換木質工具',

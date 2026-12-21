@@ -1160,6 +1160,7 @@ export const itGame = {
       doses: 'Colpi avvelenati: {count}',
       shots: '{count} tiri',
       mend: 'Cura il {pct}% di salute in {seconds} s',
+      workExperience: 'Esperienza di mestiere ×{times}',
       applications: 'Usi: {count}',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
@@ -1746,6 +1747,10 @@ export const itGame = {
         giveHealingBalm: {
           label: 'Balsamo curativo',
           tip: 'I gruppi scelti prendono un Balsamo curativo dal magazzino. Chi lo porta, se ferito, guarisce lentamente nel tempo.',
+        },
+        giveParchment: {
+          label: 'Pergamena',
+          tip: "I lavoratori il cui mestiere accumula esperienza prendono una Pergamena dal magazzino. Aumenta l'esperienza del loro lavoro finché non si consuma. Soldati, trasportatori, mercanti ed esploratori non la ricevono.",
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',

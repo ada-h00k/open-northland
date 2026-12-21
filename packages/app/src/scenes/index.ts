@@ -159,6 +159,7 @@ import { learningFoundationsScene } from './settlers/learning-foundations.js';
 import { meadDrinkScene } from './settlers/mead-drink.js';
 import { mealBreakScene } from './settlers/meal-break.js';
 import { movementContinuityScene } from './settlers/movement-continuity.js';
+import { parchmentScene } from './settlers/parchment.js';
 import { personalNamesScene } from './settlers/personal-names.js';
 import { playerColoursExtraScene, playerColoursScene } from './settlers/player-colours.js';
 import { schoolScene } from './settlers/school.js';
@@ -378,6 +379,7 @@ export const SCENES: readonly SceneDefinition[] = [
   schoolQueueScene,
   gathererFlagFollowScene,
   toolUpgradeScene,
+  parchmentScene,
   assistantFamiliesScene,
   furnishedHomeScene,
   assistantReminderScene,

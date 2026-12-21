@@ -100,6 +100,8 @@ export const plContent = {
     defence_wall: 'Mur obronny',
   },
   goodHelp: {
+    parchment:
+      'Pergamin robi Krawiec w Zakładzie krawieckim (poziom 2) ze skóry, gdy ma już doświadczenie potrzebne do tuniki. Pracownik, który go nosi, zdobywa więcej doświadczenia z każdej pracy swojego zawodu, aż pergamin się zużyje. Zużywa się z dodanym doświadczeniem, więc w każdym zawodzie starcza na tyle samo. Doświadczenie bojowe się nie liczy.',
     balm_heal:
       'Balsam Leczniczy uciera tylko egipski druid w dużej chatce alchemika, z wody i ziół. Kto go nosi, sam wciera porcję, gdy rana obniży jego zdrowie poniżej progu. Nie leczy od razu: zdrowie wraca powoli przez dłuższą chwilę, a Mikstura Lecznicza działa szybciej.',
     potion_berserker:
@@ -174,6 +176,7 @@ export const plContent = {
     beer: 'Piwo',
     greek_fire: 'Ogień Grecki',
     balm_heal: 'Balsam Leczniczy',
+    parchment: 'Pergamin',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -1248,6 +1251,11 @@ export const plContent = {
       title: 'Efekty ekwipunku',
       summary:
         'Dwaj zbieracze maszerują do lasu - ten w butach wyraźnie szybciej, a buty zużywają się w drodze; młynarz z żelaznym narzędziem miele 5 pszenicy z premią do produkcji, a osadnicy sami piją mikstury, gdy dopada ich głód lub zmęczenie, i zatrzymują się na łyk miodu, gdy jeden z pasków spadnie do poziomu picia miodu, co spowalnia jedno i drugie.',
+    },
+    parchment: {
+      title: 'Pergamin',
+      summary:
+        'Dwa rzędy zbieraczy ścinają takie same drzewa. Północny rząd nosi po Pergaminie i z każdego drzewa zdobywa więcej doświadczenia; południowy pracuje bez niego. Otwórz zbieracza, by porównać jego Zbieranie - Drewno, i patrz, jak Pergamin zużywa się w torbie. Niżej leżą kupki od jednego do pięciu Pergaminów.',
     },
     'healing-balm': {
       title: 'Balsam Leczniczy',

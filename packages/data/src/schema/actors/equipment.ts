@@ -159,7 +159,8 @@ export const EquipClass = z
     workFactorPct: z.number().int().positive().optional(),
     /** Rated uses before a wearing item breaks: one roughness point of a node walked off (boots, whose
      *  10000 is the original's shoe condition), one work event (tools: a production cycle, a gathering
-     *  stroke, a cast, a build swing or a watering), or one sip (consumables). */
+     *  stroke, a cast, a build swing or a watering), one sip (consumables), or one raw point of job
+     *  experience its `workExperiencePct` adds. */
     uses: z.number().int().positive().optional(),
     /** What one use restores: a sip of a potion, a portion of carried food, or an amulet's top-up of its
      *  need. */
@@ -213,6 +214,10 @@ export const EquipClass = z
     companyHoldSeconds: z.number().int().positive().optional(),
     /** The slow healing a wounded bearer starts with one rated use (the healing balm). */
     mend: EquipMend.optional(),
+    /** Percent of the job experience each work earns its bearer, on every trade's tracks but never in a
+     *  fight (the parchment). What it adds above the whole gain spends the good's rated uses, so the good
+     *  lasts as much experience in every trade. Our item. */
+    workExperiencePct: z.number().int().min(101).optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -237,7 +242,8 @@ export const EquipClass = z
         e.thrown === undefined &&
         e.poisonOnHit === undefined &&
         e.burningShots === undefined &&
-        e.mend === undefined),
+        e.mend === undefined &&
+        e.workExperiencePct === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
   .refine((e) => (e.rage === undefined && e.arrowWard === undefined) || e.wears, {
@@ -247,6 +253,10 @@ export const EquipClass = z
   .refine((e) => e.thrown === undefined || e.wears, { message: 'a thrown equip good must wear down' })
   // A wounded bearer would start a permanent one again forever.
   .refine((e) => e.mend === undefined || e.wears, { message: 'a mending equip good must wear down' })
+  // What a raise adds is what it spends, so a permanent one would raise forever.
+  .refine((e) => e.workExperiencePct === undefined || e.wears, {
+    message: 'an equip good that raises job experience must wear down',
+  })
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a
   // healing one forever.
   .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {

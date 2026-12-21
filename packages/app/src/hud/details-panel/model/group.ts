@@ -35,6 +35,7 @@ import {
   playedJobIn,
   type UnitPanelModelContext,
 } from './context.js';
+import { countedUsesOf } from './good-effect.js';
 import { satisfactionBars } from './settler.js';
 import { type RefusableOrders, type SettlerRole, settlerRole } from './settler-household.js';
 import { vehicleClassOf } from './vehicle.js';
@@ -400,7 +401,7 @@ function gearItems(
   for (const entry of entries) {
     const row = tally.get(entry.goodType) ?? { ids: new Set<number>(), sips: 0 };
     row.ids.add(entry.id);
-    const uses = goodDef(ctx, entry.goodType)?.equip?.uses;
+    const uses = countedUsesOf(goodDef(ctx, entry.goodType)?.equip);
     if (uses !== undefined) row.sips += Math.round((uses * remainingPct(entry.used)) / FULL_PCT);
     tally.set(entry.goodType, row);
   }
@@ -412,7 +413,7 @@ function gearItems(
         label: goodLabel(ctx, goodType),
         count: row.ids.size,
         ids: [...row.ids],
-        sips: def?.equip?.uses === undefined ? null : row.sips,
+        sips: countedUsesOf(def?.equip) === undefined ? null : row.sips,
       };
     })
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));

@@ -500,6 +500,11 @@ export const SETTLERS: ArticleGroup = {
                 'on',
                 'a worker with a Wooden Tool, while Iron tools is on',
               ],
+              [
+                '[[good:parchment|Parchment]]',
+                'off',
+                'Workers whose trade gains experience (not Carriers or Merchants)',
+              ],
               ['[[good:javelin|Javelin]]', 'off', 'Soldiers with a sword or a spear'],
               ['[[good:food_simple|Food]]', 'off', 'Soldiers'],
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],

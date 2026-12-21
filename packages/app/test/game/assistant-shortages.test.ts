@@ -3,6 +3,7 @@ import {
   GOOD_BOW_LONG,
   GOOD_JAVELIN,
   GOOD_MEAD,
+  GOOD_PARCHMENT,
   GOOD_POTION_HEAL_BIG,
   GOOD_POTION_HEAL_SMALL,
   GOOD_PROVISIONS,
@@ -11,11 +12,14 @@ import {
   GOOD_TOOL_IRON,
 } from '@open-northland/content/catalog/ids/economy/goods';
 import {
+  JOB_CARRIER,
   JOB_CIVILIST,
   JOB_COLLECTOR,
   JOB_HERO,
+  JOB_HUNTER,
   JOB_SCOUT,
   JOB_SOLDIER,
+  JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
 import type { EntitySnapshot } from '@open-northland/sim';
 import { assistantShortagesOf } from '@open-northland/world/game/assistant-shortages';
@@ -127,6 +131,24 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveIronTools).toEqual(one);
     expect(shortages.giveWoodenTools).toEqual(one);
     expect(shortages.giveBoots.lacking).toBe(5);
+  });
+
+  it('pools the parchment over the trades that learn at work, all of them workers', () => {
+    const snapshot = snapshotOf([
+      man(1, JOB_HUNTER),
+      man(2, JOB_HUNTER, { misc: [held(GOOD_PARCHMENT), null, null, null] }),
+      man(3, JOB_COLLECTOR),
+      man(4, JOB_CARRIER),
+      man(5, JOB_TRADER),
+      man(6, JOB_SOLDIER),
+      man(7, JOB_SCOUT),
+      man(8, JOB_CIVILIST),
+    ]);
+    const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
+    expect(shortages.giveParchment).toEqual({
+      lacking: 2,
+      byGroup: { civilians: 0, workers: 2, soldiers: 0 },
+    });
   });
 
   it('counts nobody whose slot is taken: full misc rows, boots of another kind', () => {
