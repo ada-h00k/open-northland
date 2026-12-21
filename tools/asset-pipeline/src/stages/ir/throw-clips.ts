@@ -10,8 +10,8 @@ import {
 
 // The throws of the carried goods. The soldier bodies carry a spear throw and an axe throw the original
 // binds to no atomic; Open Northland binds each for every fighting job whose body draws it, timed off the
-// tribe's spear attack. A soldier of another weapon class throws as the tribe's spearman, whose body holds
-// the spear.
+// tribe's spear attack. A soldier of another weapon class whose own body lacks the throw, and an unarmed
+// one, throws as the tribe's spearman, whose body holds it.
 
 /** The attack slot a fighting job binds. */
 const ATTACK_ATOMIC = 81;
@@ -87,19 +87,26 @@ function bindThrow(
   const name = `${tribe.id}_${clip.animation}`;
   const records: GfxAnimAtomic[] = [];
   const bindings: ThrowTribe['atomicBindings'] = [];
+  // The spear attack record's frames index its own body's attack, so that body sizes a facing block.
+  const attack = bodySequences(tables, tribe.typeId, spear.job)?.find(
+    (s) => s.name === SPEAR_ATTACK_SEQUENCE,
+  );
   let length = 0;
   for (const { jobType, atomicId } of tribe.atomicBindings) {
     if (atomicId !== ATTACK_ATOMIC || bindings.some((b) => b.jobType === jobType)) continue;
     if (tribe.atomicBindings.some((b) => b.jobType === jobType && b.atomicId === clip.atomicId)) continue;
+    // An unarmed soldier's body may list a throw it draws no frame of, so only a weapon class throws in
+    // its own body.
+    const own = armed(tables, jobType) ? throwBody(tables, tribe.typeId, jobType, clip) : undefined;
     const lookJob =
+      own === undefined &&
       spearman !== undefined &&
       inRanksOf(tables, jobType, spearman.job) &&
       !wieldsSpear(tables, tribe.typeId, jobType)
         ? spearman.job
         : undefined;
-    const sequences = bodySequences(tables, tribe.typeId, lookJob ?? jobType);
-    const thrown = sequences?.find((s) => s.name === clip.sequence);
-    const attack = sequences?.find((s) => s.name === SPEAR_ATTACK_SEQUENCE);
+    const thrown =
+      own ?? (lookJob !== undefined ? throwBody(tables, tribe.typeId, lookJob, clip) : undefined);
     if (thrown === undefined || attack === undefined) continue;
     const frames = thrown.length / STORED_FACINGS;
     // One clip times a tribe's throw, so a body that draws it at another length keeps its attack clip.
@@ -128,6 +135,16 @@ function bindThrow(
   };
 }
 
+/** The throw `clip` in the body `job` of `tribe` draws, or undefined when that body lacks it. */
+function throwBody(
+  tables: ThrowClipTables<ThrowTribe>,
+  tribe: number,
+  job: number,
+  clip: EngineThrowClip,
+): BobSequenceSet['sequences'][number] | undefined {
+  return bodySequences(tables, tribe, job)?.find((s) => s.name === clip.sequence);
+}
+
 const spearAttacks = (tables: ThrowClipTables<ThrowTribe>, tribe: number): GfxAnimAtomic[] =>
   tables.gfxAtomics.filter(
     (g) => g.tribe === tribe && g.action === ATTACK_ATOMIC && g.bodySeq === SPEAR_ATTACK_SEQUENCE,
@@ -144,6 +161,9 @@ function spearmanOf(tables: ThrowClipTables<ThrowTribe>, tribe: number): GfxAnim
     .filter((g) => tables.jobs.find((j) => j.typeId === g.job)?.plays?.hero === undefined)
     .sort((a, b) => b.job - a.job)[0];
 }
+
+const armed = (tables: ThrowClipTables<ThrowTribe>, job: number): boolean =>
+  tables.jobs.find((j) => j.typeId === job)?.plays?.armed === true;
 
 /** Whether `job` is a soldier of the profession `spearJob` plays, no hero. */
 function inRanksOf(tables: ThrowClipTables<ThrowTribe>, job: number, spearJob: number): boolean {
