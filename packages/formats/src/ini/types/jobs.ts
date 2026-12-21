@@ -308,19 +308,17 @@ function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | u
   return carriesAny ? NationTraits.parse(traits) : undefined;
 }
 
-/** A whole non-negative number from a line's value, else a throw naming the line. */
-function wholeValue(key: string, raw: string | undefined, src: SourceRef): number {
-  if (raw === undefined || !/^\d+$/.test(raw))
-    throw new Error(`ini: \`${key}\` needs whole numbers, got ${JSON.stringify(raw)} in ${src.file}`);
-  return Number.parseInt(raw, 10);
-}
-
 /** `practiceHouse <houseType>` lines, one house each, in file order without repeats. */
 function extractPracticeHouses(sec: RuleSection, src: SourceRef): number[] {
   const houses: number[] = [];
   for (const p of findProps(sec, 'practiceHouse')) {
     if (p.values.length !== 1) throw new Error(`ini: \`practiceHouse\` takes one house in ${src.file}`);
-    const house = wholeValue('practiceHouse', p.values[0], src);
+    const raw = p.values[0];
+    if (raw === undefined || !/^\d+$/.test(raw))
+      throw new Error(
+        `ini: \`practiceHouse\` needs a whole house type, got ${JSON.stringify(raw)} in ${src.file}`,
+      );
+    const house = Number.parseInt(raw, 10);
     if (!houses.includes(house)) houses.push(house);
   }
   return houses;

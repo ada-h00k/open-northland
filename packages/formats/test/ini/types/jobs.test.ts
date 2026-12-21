@@ -239,7 +239,7 @@ describe('extractTribes', () => {
     const read = (body: string) => () =>
       extractTribes(parseIniSections(`[tribetype]\ntype 3\n${body}`), { file: 'f.ini' });
     expect(read('practiceHouse 38 39\n')).toThrow(/`practiceHouse` takes one house/);
-    expect(read('practiceHouse school\n')).toThrow(/`practiceHouse` needs whole numbers/);
+    expect(read('practiceHouse school\n')).toThrow(/`practiceHouse` needs a whole house type/);
   });
 
   it('maps `setatomic` triples to (jobType, atomicId, animation) bindings in file order', () => {

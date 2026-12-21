@@ -325,8 +325,6 @@ export {
 export { type FightExperienceEffects, fightExperienceEffects } from './progression/fight-effects.js';
 // What the school dialog and the settler panel ask of trade practice.
 export {
-  isPracticeHouseType,
-  isPractisableTrade,
   PRACTICE_CAP_PCT,
   PRACTICE_COOLDOWN_TICKS,
   PRACTICE_POINTS_TO_MASTERY,
@@ -335,9 +333,7 @@ export {
   practiceCoolingUntil,
   practicePercent,
   practiceRefusal,
-  practiceSessionEnd,
   practisedPoints,
-  tribePractisesAt,
 } from './progression/practice.js';
 export { foreignPeopleNation } from './progression/tribe-unlocks.js';
 export { neededRepeats } from './progression/unlocks.js';
