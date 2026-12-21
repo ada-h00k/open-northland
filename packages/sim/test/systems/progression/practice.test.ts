@@ -33,6 +33,7 @@ import { practiseTrade } from '../../../src/systems/orders/education.js';
 import { settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { harvestStrokesPerUnit } from '../../../src/systems/settlers/atomics/effects/goods/harvest.js';
 import { planTraining, serveDrillRepetition } from '../../../src/systems/settlers/drives/training.js';
+import { withNationTraits } from '../../fixtures/content/nation.js';
 import { ctxOf, nextTickCtxOf } from '../../fixtures/context.js';
 import { plannerContextAt } from '../../fixtures/planner.js';
 import {
@@ -56,6 +57,8 @@ const SCHOOL_AT = { x: 4, y: 4 };
 const STANDARD_PACE = 1;
 const WOOD_GOOD = 1;
 const FULL_PCT = 100;
+/** A nation curve that reads stored work XP twice over. */
+const DOUBLE_CURVE_PCT = 200;
 
 /** The least raw work XP that reads `pct` on the curve. */
 function xpReading(pct: number): number {
@@ -64,8 +67,8 @@ function xpReading(pct: number): number {
   return xp;
 }
 
-function practiceSim(): Simulation {
-  return new Simulation({ seed: 5, content: practiceContent(), map: grassCellMap(12, 12) });
+function practiceSim(content = practiceContent()): Simulation {
+  return new Simulation({ seed: 5, content, map: grassCellMap(12, 12) });
 }
 
 function pupilOf(sim: Simulation, jobType: number, tribe = PRACTICE_TRIBE): Entity {
@@ -189,38 +192,53 @@ describe('trade practice at a practice house', () => {
 });
 
 describe('a trade already mastered by work', () => {
+  const tracksOf = (sim: Simulation) => {
+    const [first, second] = sim.content.jobExperience.filter((track) => track.jobType === WOODCUTTER);
+    if (first === undefined || second === undefined) throw new Error('the woodcutter needs two tracks');
+    return [first.typeId, second.typeId] as const;
+  };
+  const worked = (sim: Simulation, xp: ReadonlyMap<number, number>): boolean => {
+    const school = placeSchool(sim, PLAYER, SCHOOL_AT);
+    const pupil = pupilOf(sim, WOODCUTTER);
+    sim.world.mut(pupil, SettlerProgress).experience = new Map(xp);
+    practise(sim, pupil, school);
+    return sim.world.has(pupil, TrainingOrder);
+  };
+  const full = EXPERIENCE_MASTERY_XP;
+
   it('is refused once every track he worked in reads full, and only then', () => {
     const sim = practiceSim();
-    const school = placeSchool(sim, PLAYER, SCHOOL_AT);
-    const tracks = sim.content.jobExperience.filter((track) => track.jobType === CARPENTER);
-    const [first, second] = tracks;
-    if (first === undefined || second === undefined) throw new Error('the carpenter needs two tracks');
-    const full = EXPERIENCE_MASTERY_XP;
-    const worked = (xp: ReadonlyMap<number, number>): boolean => {
-      const pupil = pupilOf(sim, CARPENTER);
-      sim.world.mut(pupil, SettlerProgress).experience = new Map(xp);
-      practise(sim, pupil, school);
-      return sim.world.has(pupil, TrainingOrder);
-    };
+    const [first, second] = tracksOf(sim);
     // No work XP in the trade: no master, however the curve reads.
-    expect(worked(new Map())).toBe(true);
+    expect(worked(sim, new Map())).toBe(true);
     // One track full and another short of it: the school still has something to give.
     expect(
       worked(
+        sim,
         new Map([
-          [first.typeId, full],
-          [second.typeId, full - 1],
+          [first, full],
+          [second, full - 1],
         ]),
       ),
     ).toBe(true);
     // Every track he has worked full: refused, though products he never made could still gain.
-    expect(worked(new Map([[first.typeId, full]]))).toBe(false);
+    expect(worked(sim, new Map([[first, full]]))).toBe(false);
     // Short by work, but full with the practice he already holds on top.
-    const pupil = pupilOf(sim, CARPENTER);
-    sim.world.mut(pupil, SettlerProgress).experience = new Map([[first.typeId, xpReading(FULL_PCT - 1)]]);
-    setPractice(sim, pupil, CARPENTER, practiceSessionEnd(0, STANDARD_PACE));
+    const school = placeSchool(sim, PLAYER, SCHOOL_AT);
+    const pupil = pupilOf(sim, WOODCUTTER);
+    sim.world.mut(pupil, SettlerProgress).experience = new Map([[first, xpReading(FULL_PCT - 1)]]);
+    setPractice(sim, pupil, WOODCUTTER, practiceSessionEnd(0, STANDARD_PACE));
     practise(sim, pupil, school);
     expect(sim.world.has(pupil, TrainingOrder)).toBe(false);
+  });
+
+  it("reads full at his nation's curve, as his work does", () => {
+    const half = new Map(tracksOf(practiceSim()).map((track) => [track, full / 2]));
+    expect(worked(practiceSim(), half)).toBe(true);
+    const fast = withNationTraits(practiceContent(), PRACTICE_TRIBE, {
+      experienceCurvePct: { [WOODCUTTER]: DOUBLE_CURVE_PCT },
+    });
+    expect(worked(practiceSim(fast), half)).toBe(false);
   });
 });
 
@@ -231,6 +249,7 @@ describe('a session gain', () => {
   const gain = (workPct: number, practicePoints: number): number =>
     practiceSessionGain(
       content,
+      PRACTICE_TRIBE,
       CARPENTER,
       {
         experience: new Map(workPct > 0 ? [[track.typeId, xpReading(workPct)]] : []),

@@ -6,9 +6,10 @@ import type { Entity, World } from '../../ecs/world.js';
 import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip } from '../readviews/animations.js';
 import { isDruidJob, isFighterJob, isHunterJob, isScoutJob, isTraderJob } from '../readviews/jobs.js';
 import { playedIdentity } from '../readviews/people/played-identity.js';
+import { experienceCurvePctOf } from '../readviews/tribes/nation-traits.js';
 import { EXERCISE_ATOMIC_ID } from '../settlers/atomics/start.js';
 import { isCarrierJob } from '../stores/index.js';
-import { experiencePercentWithPractice } from './bonus.js';
+import { curveExperienceXp, experiencePercentWithPractice } from './bonus.js';
 
 /**
  * Trade practice: a tribe's `practiceHouse` lets its people drill the trade they hold, one session at a
@@ -100,21 +101,25 @@ export function isPracticeHouseType(content: ContentSet, buildingType: number): 
 export type PracticeRefusal = 'house' | 'trade' | 'mastered' | 'cap' | 'cooldown';
 
 /**
- * The percentage points practice may still add to a settler's work in `jobType`: 100 minus the lowest
- * reading, work plus practice, among the trade's tracks he has work XP in; 100 without work XP in it.
- * At 0 every worked track reads full, so a session buys nothing. Our rule.
+ * The percentage points practice may still add to the work in `jobType` of a settler of `tribe`: 100
+ * minus the lowest reading, work at his nation's curve plus practice, among the trade's tracks he has work
+ * XP in; 100 without work XP in it. At 0 every worked track reads full, so a session buys nothing. Our rule.
  */
 export function practiceHeadroom(
   content: ContentSet,
+  tribe: number,
   jobType: number,
   experience: ReadonlyMap<number, number> | undefined,
   practicePct: number,
 ): number {
+  const curvePct = experienceCurvePctOf(content, tribe, jobType);
   let lowest: number | undefined;
   for (const track of content.jobExperience) {
     if (track.jobType !== jobType) continue;
     const xp = experience?.get(track.typeId) ?? 0;
-    if (xp > 0) lowest = Math.min(lowest ?? PERCENT, experiencePercentWithPractice(xp, practicePct));
+    if (xp <= 0) continue;
+    const reading = experiencePercentWithPractice(curveExperienceXp(xp, curvePct), practicePct);
+    lowest = Math.min(lowest ?? PERCENT, reading);
   }
   return lowest === undefined ? PERCENT : PERCENT - lowest;
 }
@@ -126,10 +131,11 @@ interface PracticeProgress {
   readonly practiceReadyAt?: number | undefined;
 }
 
-/** The percentage points a session in `jobType` would really add: {@link PRACTICE_SESSION_PCT}, at most
- *  what the cap leaves and the {@link practiceHeadroom}. */
+/** The percentage points a session in `jobType` would really add to a settler of `tribe`:
+ *  {@link PRACTICE_SESSION_PCT}, at most what the cap leaves and the {@link practiceHeadroom}. */
 export function practiceSessionGain(
   content: ContentSet,
+  tribe: number,
   jobType: number,
   progress: PracticeProgress,
   slowdown: number,
@@ -140,7 +146,7 @@ export function practiceSessionGain(
     Math.min(
       PRACTICE_SESSION_PCT,
       PRACTICE_CAP_PCT - practised,
-      practiceHeadroom(content, jobType, progress.experience, practised),
+      practiceHeadroom(content, tribe, jobType, progress.experience, practised),
     ),
   );
 }
@@ -164,7 +170,8 @@ export function practiceRefusal(
   if (exercisePointsPerRepetition(content, playedIdentity(settler.tribe, settler.jobType)) <= 0)
     return 'trade';
   const points = practisedPoints(progress, settler.jobType);
-  if (practiceHeadroom(content, settler.jobType, progress.experience, practicePercent(points, slowdown)) <= 0)
+  const practised = practicePercent(points, slowdown);
+  if (practiceHeadroom(content, settler.tribe, settler.jobType, progress.experience, practised) <= 0)
     return 'mastered';
   if (points >= practiceCapPoints(slowdown)) return 'cap';
   if (practiceCoolingUntil(progress, tick) !== undefined) return 'cooldown';

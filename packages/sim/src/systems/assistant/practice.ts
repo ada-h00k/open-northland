@@ -83,7 +83,7 @@ function dispatchPracticeOf(world: World, ctx: SystemContext, player: number): v
     const { tribe, jobType } = world.get(e, Settler);
     if (!isPractisableTrade(ctx.content, jobType)) continue;
     const progress = world.tryGet(e, SettlerProgress) ?? {};
-    const gain = practiceSessionGain(ctx.content, jobType, progress, slowdown);
+    const gain = practiceSessionGain(ctx.content, tribe, jobType, progress, slowdown);
     if (gain <= 0 || (pick !== null && gain < pick.gain)) continue;
     const p = world.tryGet(e, Position);
     if (p === undefined) continue;
