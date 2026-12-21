@@ -50,7 +50,7 @@ describe('group panel model', () => {
     const all = model.scopes[0];
     expect(all?.siege?.ids).toHaveLength(2);
     expect(all?.siege?.stance).toBe('hold');
-    expect(scope(model, 'Wózki ręczne').siege?.ids).toEqual([]);
+    expect(scope(model, 'Wózki Ręczne').siege?.ids).toEqual([]);
   });
 
   it('gives each settler its energy and stamina left, and a vehicle neither', () => {

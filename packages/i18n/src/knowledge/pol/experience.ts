@@ -224,7 +224,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['[[good:handcart|Wózek Ręczny]]', '{{course.handcartSeconds}} s'],
               ['[[good:oxcart|Zaprzęg]]', '{{course.oxcartSeconds}} s'],
               [
-                '[[good:ship_small|Statek]], [[good:ship_big|Statek handlowy]], [[good:catapult|Katapulta]]',
+                '[[good:ship_small|Statek]], [[good:ship_big|Statek Handlowy]], [[good:catapult|Katapulta]]',
                 '{{course.shipSeconds}} s',
               ],
             ],

@@ -304,7 +304,7 @@ export const SETTLERS: ArticleGroup = {
             '[[good:balm_heal|Balsam Leczniczy]] nosi się w torbie; liczba użyć: {{balm.uses}}. Jedno użycie oddaje {{balm.health}} zdrowia ({{balm.pct}}%) w ciągu {{balm.seconds}} s, czyli {{balm.perSecond}} na sekundę, ponad zwykłą regenerację. Gdy działa, pod stopami osadnika leży słabe, ciepłe światło, a ile daje balsam, pokazuje pasek zdrowia.',
             'Osadnik zaczyna użycie, gdy rana zostawi go poniżej {{balm.below}} zdrowia, a następne, gdy pierwsze się skończy i nadal jest poniżej. Zdrowie, które balsam dałby ponad pełne, przepada. Przed zabójczym ciosem balsam nie ratuje.',
             'Osadnik, w którym działa balsam albo który ma go jeszcze w torbie, zostawia Mikstury Lecznicze, dopóki rana nie zabierze go poniżej {{balm.potionBelow}}.',
-            'Wytwarzają go tylko Egipcjanie: ich [[job:druid|Druid]] uciera jeden w [[building:work_druid_01|Chatce alchemika 2]] z {{balm.water}} [[good:water|Wody]] i {{balm.herb}} [[good:herb|Ziół]]. Każda nacja może magazynować i nosić Balsam, który zdobyła. Przełącznik Balsam leczniczy u Asystenta wysyła po niego wybrane grupy.',
+            'Wytwarzają go tylko Egipcjanie: ich [[job:druid|Druid]] uciera jeden w [[building:work_druid_01|Chatce alchemika 2]] z {{balm.water}} [[good:water|Wody]] i {{balm.herb}} [[good:herb|Ziół]]. Każda nacja może magazynować i nosić Balsam, który zdobyła. Przełącznik Balsam Leczniczy u Asystenta wysyła po niego wybrane grupy.',
           ],
         },
       ],
@@ -484,18 +484,18 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               ['[[good:shoes|Buty]]', 'wyłączony', 'dorosły mężczyzna'],
               [
-                'Żelazne narzędzia, Drewniane narzędzia',
+                'Żelazne Narzędzia, Drewniane Narzędzia',
                 'wyłączone',
                 'każdy pracujący oprócz żołnierza, [[job:scout|Zwiadowcy]] i Cywila',
               ],
               [
-                'Żelazne narzędzia: Wymieniaj drewniane',
+                'Żelazne Narzędzia: Wymieniaj drewniane',
                 'włączony',
-                'pracujący z Drewnianym Narzędziem, gdy Żelazne narzędzia są włączone',
+                'pracujący z Drewnianym Narzędziem, gdy Żelazne Narzędzia są włączone',
               ],
               ['[[good:javelin|Oszczep]]', 'wyłączony', 'Żołnierze z mieczem lub włócznią'],
               ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
-              ['[[good:mead|Miód pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              ['[[good:mead|Miód Pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
@@ -568,8 +568,8 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]].',
             'Zapasu poniżej [[article:hauling|minimum magazynu]] Asystent nie rozdaje.',
-            'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, a z Odżywczą miksturą nie dostaje żywności.',
-            'Wypełnia puste miejsca, a Żelazne narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
+            'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, a z Odżywczą Miksturą nie dostaje żywności.',
+            'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
             '[[good:potion_berserker|Wywar Berserkera]] i [[good:potion_bark_skin|Miksturę Korowej Skóry]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
           ],
@@ -602,7 +602,7 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'draughts',
       name: 'Napoje i amulety',
-      lead: 'Mikstury osadnik pije w miejscu i nie przerywa tego, co robi. Na miód pitny zatrzymuje się w drodze, jak do jedzenia. Miód pitny niczego nie odnawia: spowalnia spadek Energii i Wytrzymałości, więc osadnik nadal musi jeść i spać. Amulet się nie zużywa.',
+      lead: 'Mikstury osadnik pije w miejscu i nie przerywa tego, co robi. Na miód pitny zatrzymuje się w drodze, jak do jedzenia. Miód Pitny niczego nie odnawia: spowalnia spadek Energii i Wytrzymałości, więc osadnik nadal musi jeść i spać. Amulet się nie zużywa.',
       blocks: [
         {
           h: 'Napoje',
@@ -637,7 +637,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Odżywczych mikstur i mikstur wytrzymałości nikt już nie warzy: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę. Mikstury Lecznicze: [[article:health|Zdrowie i leczenie]].',
+            foot: 'Odżywczych Mikstur i mikstur wytrzymałości nikt już nie warzy: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę. Mikstury Lecznicze: [[article:health|Zdrowie i leczenie]].',
           },
         },
         {
@@ -752,11 +752,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           tribes: ['byzantine'],
-          h: 'Ogień grecki',
+          h: 'Ogień Grecki',
         },
         {
           tribes: ['byzantine'],
-          p: '[[good:greek_fire|Ogień grecki]] zajmuje miejsce w torbie jak mikstury i amulety. Robią go tylko Bizantyjczycy, w [[building:work_druid_01|Chatce alchemika 2]], z [[good:mushroom|grzyba]], [[good:crockery|naczyń]] i [[good:wood|drewna]]. Łucznik, który go niesie, strzela płonącymi strzałami, a każda strzała zużywa jeden z {{greekFire.uses}} strzałów. Płonąca strzała zadaje ludziom o {{greekFire.bodyPct}}% więcej obrażeń, a budynkom i pojazdom o {{greekFire.structurePct}}% więcej. [[building:catapult_byzantine|Bizantyjska katapulta]], którą Bizantyjczycy budują zamiast zwykłej, kosztuje dodatkowo {{catapultByzantine.greekFire}} szt. Ognia greckiego, strzela płonącymi kamieniami i jeździ szybciej.',
+          p: '[[good:greek_fire|Ogień Grecki]] zajmuje miejsce w torbie jak mikstury i amulety. Robią go tylko Bizantyjczycy, w [[building:work_druid_01|Chatce alchemika 2]], z [[good:mushroom|grzyba]], [[good:crockery|naczyń]] i [[good:wood|drewna]]. Łucznik, który go niesie, strzela płonącymi strzałami, a każda strzała zużywa jeden z {{greekFire.uses}} strzałów. Płonąca strzała zadaje ludziom o {{greekFire.bodyPct}}% więcej obrażeń, a budynkom i pojazdom o {{greekFire.structurePct}}% więcej. [[building:catapult_byzantine|Bizantyjska Katapulta]], którą Bizantyjczycy budują zamiast zwykłej, kosztuje dodatkowo {{catapultByzantine.greekFire}} szt. Ognia Greckiego, strzela płonącymi kamieniami i jeździ szybciej.',
         },
         {
           h: 'Kto nosi',

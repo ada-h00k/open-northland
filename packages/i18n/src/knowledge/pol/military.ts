@@ -365,7 +365,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Przełącznik "Jedzenie i sen"',
         },
         {
-          p: 'Przy "Zabronione" żołnierz sam nie idzie jeść, spać ani się modlić. Nie je nawet tego, co niesie, ani z zapasu wieży, a głód nie przerywa mu długiego rozkazu. Na miód pitny zatrzymuje się tylko wtedy, gdy w pobliżu nie ma wroga. Tak samo z żywnością i prowiantem w ekwipunku. Miód pitny tylko spowalnia głód, więc bez mikstur albo jedzenia w ekwipunku w końcu zacznie głodować. Pomoże rozkaz Jedz albo powrót na "Dozwolone".',
+          p: 'Przy "Zabronione" żołnierz sam nie idzie jeść, spać ani się modlić. Nie je nawet tego, co niesie, ani z zapasu wieży, a głód nie przerywa mu długiego rozkazu. Na miód pitny zatrzymuje się tylko wtedy, gdy w pobliżu nie ma wroga. Tak samo z żywnością i prowiantem w ekwipunku. Miód Pitny tylko spowalnia głód, więc bez mikstur albo jedzenia w ekwipunku w końcu zacznie głodować. Pomoże rozkaz Jedz albo powrót na "Dozwolone".',
         },
         {
           p: 'Mikstury, amulety i rozkazy Jedz, Śpij, Módl się działają przy obu ustawieniach. W menu rozkazów te ustawienia nazywają się "Zezwól na przerwy" i "Bez przerw na potrzeby".',
@@ -741,7 +741,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           tribes: ['byzantine'],
-          p: 'Bizantyjczycy budują zamiast niej [[building:catapult_byzantine|Bizantyjską katapultę]]. Kosztuje tyle co Katapulta i dodatkowo {{catapultByzantine.greekFire}} szt. [[good:greek_fire|Ognia greckiego]], jeździ o {{catapultByzantine.fasterPct}}% szybciej, jej kamień zadaje o {{catapultByzantine.strongerPct}}% więcej obrażeń i strzela tak samo często, ale płonącymi kamieniami: tam, gdzie kamień spadnie, przez {{groundFire.seconds}} s pali się ogień, który rani każdego, kto w nim stoi.',
+          p: 'Bizantyjczycy budują zamiast niej [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje tyle co Katapulta i dodatkowo {{catapultByzantine.greekFire}} szt. [[good:greek_fire|Ognia Greckiego]], jeździ o {{catapultByzantine.fasterPct}}% szybciej, jej kamień zadaje o {{catapultByzantine.strongerPct}}% więcej obrażeń i strzela tak samo często, ale płonącymi kamieniami: tam, gdzie kamień spadnie, przez {{groundFire.seconds}} s pali się ogień, który rani każdego, kto w nim stoi.',
         },
         {
           h: 'Kamień',

@@ -1094,11 +1094,11 @@ export const plGame = {
         worker: 'Pracownicy',
       },
       vehicleKinds: {
-        handcart: 'Wózki ręczne',
+        handcart: 'Wózki Ręczne',
         cart_no_ox: 'Wozy',
         oxcart: 'Zaprzęgi',
         ship_small: 'Statki',
-        ship_big: 'Statki handlowe',
+        ship_big: 'Statki Handlowe',
         catapult: 'Katapulty',
       },
     },
@@ -1638,11 +1638,11 @@ export const plGame = {
       switches: {
         giveBoots: { label: 'Buty', tip: 'Każdy dorosły mężczyzna bez butów pójdzie po parę do magazynu.' },
         giveIronTools: {
-          label: 'Żelazne narzędzia',
+          label: 'Żelazne Narzędzia',
           tip: 'Pracujący w zawodzie dostaje żelazne narzędzia. Mają pierwszeństwo przed drewnianymi.',
         },
         giveWoodenTools: {
-          label: 'Drewniane narzędzia',
+          label: 'Drewniane Narzędzia',
           tip: 'Pracujący w zawodzie dostaje drewniane narzędzia.',
         },
         giveFood: {
@@ -1650,7 +1650,7 @@ export const plGame = {
           tip: 'Każdy żołnierz bez żywności pójdzie po nią do magazynu, zanim pójdzie po miód pitny. Razem z miodem pitnym staje się w jego ekwipunku prowiantem. Cywile i Pracownicy jej nie dostają.',
         },
         giveMead: {
-          label: 'Miód pitny',
+          label: 'Miód Pitny',
           tip: 'Każdy dorosły mężczyzna bez miodu pitnego pójdzie po niego do magazynu.',
         },
         giveBeer: {
@@ -1670,23 +1670,23 @@ export const plGame = {
           tip: 'Każdy żołnierz bez Mikstury Korowej Skóry pójdzie po nią do magazynu, w kolejności broni poniżej.',
         },
         giveGreekFire: {
-          label: 'Ogień grecki',
+          label: 'Ogień Grecki',
           tip: 'Każdy łucznik bez niego pójdzie po niego do magazynu, w kolejności broni poniżej. Walczący wręcz go nie biorą.',
         },
         giveStrengthAmulet: {
-          label: 'Amulet siły',
+          label: 'Amulet Siły',
           tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący uderza mocniej.',
         },
         giveDefenseAmulet: {
-          label: 'Amulet obrony',
+          label: 'Amulet Obrony',
           tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący odbiera mniej obrażeń.',
         },
         giveCriticalHitAmulet: {
-          label: 'Amulet precyzji',
+          label: 'Amulet Precyzji',
           tip: 'Każdy bez niego pójdzie po niego do magazynu. Część ciosów noszącego trafia dwa razy mocniej.',
         },
         giveSpeedAmulet: {
-          label: 'Amulet wiatru',
+          label: 'Amulet Wiatru',
           tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący chodzi szybciej.',
         },
         giveWandererAmulet: {
@@ -1702,8 +1702,8 @@ export const plGame = {
           tip: 'Wybrane grupy biorą Truciznę z magazynu. Każdy cios i każda strzała noszącego zatruwa trafionego.',
         },
         giveHealingBalm: {
-          label: 'Balsam leczniczy',
-          tip: 'Wybrane grupy biorą Balsam leczniczy z magazynu. Ranny noszący powoli odzyskuje zdrowie.',
+          label: 'Balsam Leczniczy',
+          tip: 'Wybrane grupy biorą Balsam Leczniczy z magazynu. Ranny noszący powoli odzyskuje zdrowie.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',

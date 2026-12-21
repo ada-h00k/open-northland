@@ -448,7 +448,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Skąd osadnik ma narzędzie',
         },
         {
-          p: 'Narzędzia rozdaje [[article:assistant|Asystent]], gdy włączysz w nim narzędzia, albo ty swoim rozkazem. Osadnik bez narzędzia sam idzie wtedy po nie do magazynu i bierze Żelazne, a jeśli ich nie ma, Drewniane. Drewniane na Żelazne wymienia Asystent, gdy włączone są przełączniki "Żelazne narzędzia" i "Wymieniaj drewniane", a w magazynie leżą wolne Żelazne. Częściowo zużyte Drewniane przepada przy wymianie, nieużywane wraca do magazynu.',
+          p: 'Narzędzia rozdaje [[article:assistant|Asystent]], gdy włączysz w nim narzędzia, albo ty swoim rozkazem. Osadnik bez narzędzia sam idzie wtedy po nie do magazynu i bierze Żelazne, a jeśli ich nie ma, Drewniane. Drewniane na Żelazne wymienia Asystent, gdy włączone są przełączniki "Żelazne Narzędzia" i "Wymieniaj drewniane", a w magazynie leżą wolne Żelazne. Częściowo zużyte Drewniane przepada przy wymianie, nieużywane wraca do magazynu.',
         },
         {
           h: 'Kto korzysta',
@@ -942,7 +942,7 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            'Gdy budynki trasy leżą na różnych brzegach, trasa pokazuje "przez morze". Kliknij "Przypnij statek" i wskaż własny [[good:ship_small|Statek]] lub [[good:ship_big|Statek handlowy]] przy brzegu Kupca, bez załogi i bez pojazdu na pokładzie. Kupiec popłynie nim swoją trasą.',
+            'Gdy budynki trasy leżą na różnych brzegach, trasa pokazuje "przez morze". Kliknij "Przypnij statek" i wskaż własny [[good:ship_small|Statek]] lub [[good:ship_big|Statek Handlowy]] przy brzegu Kupca, bez załogi i bez pojazdu na pokładzie. Kupiec popłynie nim swoją trasą.',
             '[[job:carrier|Tragarz]] wsadzony na ten statek pomaga Kupcowi ładować i rozładowywać przy brzegu, jeśli oba budynki trasy są twoje.',
           ],
         },

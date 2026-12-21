@@ -69,10 +69,10 @@ describe('equipment subgroups', () => {
       node.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey }));
     };
     press('.on-more');
-    press('[aria-label="Krótki łuk · 4"]');
+    press('[aria-label="Krótki Łuk · 4"]');
     const short = all.gear.find((r) => r.gear === 'weapon')?.items.find((i) => i.goodId === 'bow_short');
     expect(chosen.pop()).toEqual({ ids: short?.ids, drop: false });
-    press('[aria-label="Miód pitny · 4"]', true);
+    press('[aria-label="Miód Pitny · 4"]', true);
     const mead = all.gear.find((r) => r.gear === 'misc')?.items.find((i) => i.goodId === 'mead');
     expect(chosen.pop()).toEqual({ ids: mead?.ids, drop: true });
     const bareArmor = all.gear.find((row) => row.gear === 'armor')?.bare;
@@ -81,7 +81,7 @@ describe('equipment subgroups', () => {
     press('[aria-label="Zbroja · 10 bez tego wyposażenia"]', true);
     expect(chosen.pop()).toEqual({ ids: bareArmor, drop: true });
     const ids = [1001, 1002, 1003, 1004];
-    overview.element.querySelector<HTMLButtonElement>('[aria-label="Krótki łuk · 4"]')?.focus();
+    overview.element.querySelector<HTMLButtonElement>('[aria-label="Krótki Łuk · 4"]')?.focus();
     overview.update({
       ...all,
       gear: all.gear.map((row) => ({
@@ -89,8 +89,8 @@ describe('equipment subgroups', () => {
         items: row.items.map((item) => (item.goodId === 'bow_short' ? { ...item, ids } : item)),
       })),
     });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Krótki łuk · 4');
-    press('[aria-label="Krótki łuk · 4"]');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Krótki Łuk · 4');
+    press('[aria-label="Krótki Łuk · 4"]');
     expect(chosen.pop()).toEqual({ ids, drop: false });
   });
 });
@@ -114,7 +114,7 @@ it('handles macOS Ctrl+click on a kind tab and equipment via contextmenu', () =>
   document.body.append(gear.element);
   gear.update(all);
   gear.element
-    .querySelector('[aria-label="Miód pitny · 4"]')
+    .querySelector('[aria-label="Miód Pitny · 4"]')
     ?.dispatchEvent(new MouseEvent('contextmenu', { ctrlKey: true, bubbles: true }));
   expect(picked[0]).toHaveLength(4);
 });

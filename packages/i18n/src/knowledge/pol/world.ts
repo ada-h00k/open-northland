@@ -94,10 +94,10 @@ export const WORLD: ArticleGroup = {
     {
       id: 'vehicles',
       name: 'Pojazdy i statki',
-      lead: 'Pojazd bez dowódcy nigdzie nie pojedzie. Statek zabiera więcej ludzi, Statek handlowy więcej towaru.',
+      lead: 'Pojazd bez dowódcy nigdzie nie pojedzie. Statek zabiera więcej ludzi, Statek Handlowy więcej towaru.',
       blocks: [
         {
-          p: 'Ładownię, miejsca dla pasażerów, zdrowie i koszt każdego pojazdu podaje jego karta: [[vehicle:handcart|Wózek Ręczny]], [[vehicle:oxcart|Zaprzęg]], [[vehicle:ship_small|Statek]], [[vehicle:ship_big|Statek handlowy]], [[vehicle:catapult|Katapulta]]. Który warsztat co robi, podają karty [[building:work_joinery_02|Warsztatu ciesielskiego 3]] i [[building:work_joinery_03|4]].',
+          p: 'Ładownię, miejsca dla pasażerów, zdrowie i koszt każdego pojazdu podaje jego karta: [[vehicle:handcart|Wózek Ręczny]], [[vehicle:oxcart|Zaprzęg]], [[vehicle:ship_small|Statek]], [[vehicle:ship_big|Statek Handlowy]], [[vehicle:catapult|Katapulta]]. Który warsztat co robi, podają karty [[building:work_joinery_02|Warsztatu ciesielskiego 3]] i [[building:work_joinery_03|4]].',
         },
         {
           table: {
@@ -107,7 +107,7 @@ export const WORLD: ArticleGroup = {
                 '[[good:handcart|Wózek Ręczny]], [[good:oxcart|Zaprzęg]]',
                 '[[job:carrier|Tragarz]], [[job:trader|Kupiec]]',
               ],
-              ['[[good:ship_small|Statek]], [[good:ship_big|Statek handlowy]]', 'każdy dorosły'],
+              ['[[good:ship_small|Statek]], [[good:ship_big|Statek Handlowy]]', 'każdy dorosły'],
               ['[[good:catapult|Katapulta]]', 'żołnierz, bohater'],
             ],
           },
@@ -220,7 +220,7 @@ export const WORLD: ArticleGroup = {
             head: ['Statek', 'Miejsca na pojazdy', 'Pojazdy'],
             rows: [
               ['[[good:ship_small|Statek]]', '{{vehicle.shipSlots}}', 'Wózek Ręczny, Zaprzęg, Katapulta'],
-              ['[[good:ship_big|Statek handlowy]]', '{{vehicle.bigShipSlots}}', 'Wózek Ręczny, Zaprzęg'],
+              ['[[good:ship_big|Statek Handlowy]]', '{{vehicle.bigShipSlots}}', 'Wózek Ręczny, Zaprzęg'],
             ],
             num: [1],
           },
@@ -250,7 +250,7 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            'Z pokładu [[vehicle:ship_small|Statku]], tego, który wozi Katapultę, strzela do wrogów, których widzisz, najwyżej {{deck.archers}} żołnierzy z łukiem. Najpierw celują we wrogie statki. Statek handlowy nie ma łuczników na pokładzie.',
+            'Z pokładu [[vehicle:ship_small|Statku]], tego, który wozi Katapultę, strzela do wrogów, których widzisz, najwyżej {{deck.archers}} żołnierzy z łukiem. Najpierw celują we wrogie statki. Statek Handlowy nie ma łuczników na pokładzie.',
             'Statek wikingów to drakkar: płynie o {{drakkar.fasterPct}}% szybciej, ma o {{drakkar.healthPct}}% więcej zdrowia, mieści {{drakkar.seats}} pasażerów zamiast {{ship.seats}}, a z jego pokładu strzela najwyżej {{drakkar.archers}} łuczników.',
             'Z pokładu łuk sięga o {{deck.rangeLoss}} hexy mniej niż na lądzie, między strzałami czeka o {{deck.slowerPct}}% dłużej i rozrzuca szerzej: [[article:aim|Trafienie i strzelanie]].',
             'Kamień z Katapulty zabiera statkowi {{ship.stoneFactor}} razy więcej niż innemu pojazdowi.',
@@ -389,7 +389,7 @@ export const WORLD: ArticleGroup = {
               ['[[job:scout|Zwiadowca]]', '{{vision.scout}}'],
               ['[[building:headquarters|Kwatera główna]]', '{{vision.headquarters}}'],
               ['Bohater', '{{vision.hero}}'],
-              ['[[good:ship_small|Statek]], [[good:ship_big|Statek handlowy]]', '{{vision.ship}}'],
+              ['[[good:ship_small|Statek]], [[good:ship_big|Statek Handlowy]]', '{{vision.ship}}'],
               ['Żołnierz', '{{vision.soldier}}'],
               ['Inny budynek', '{{vision.building}}'],
               ['[[good:handcart|Wózek Ręczny]], [[good:oxcart|Zaprzęg]]', '{{vision.cart}}'],
