@@ -231,14 +231,15 @@ const thrownInput = (slug: string, input: string) => (base: KnowledgeBase) => {
 
 /** The facts of thrown good `slug`, under `key`: its band, blow on a bare target, wait, throws, stun and
  *  what one is forged from. */
-function thrownFacts(key: string, slug: string): Record<string, Fact> {
+/** The facts an article reads for a thrown good; `stuns` adds its stun time, which only a stunning good has. */
+function thrownFacts(key: string, slug: string, stuns = false): Record<string, Fact> {
   const thrown = thrownOf(slug);
   return {
+    ...(stuns ? { [`${key}.stun`]: whole((base) => thrown(base)?.stunSeconds) } : {}),
     [`${key}.min`]: whole((base) => thrown(base)?.minRange),
     [`${key}.max`]: whole((base) => thrown(base)?.maxRange),
     [`${key}.damage`]: whole((base) => thrown(base)?.damage[systems.ARMOR_MATERIAL.NONE]),
     [`${key}.cooldown`]: whole((base) => thrown(base)?.cooldownSeconds),
-    [`${key}.stun`]: whole((base) => thrown(base)?.stunSeconds),
     [`${key}.throws`]: whole((base) => equipOf(base, slug)?.uses),
     [`${key}.wood`]: whole(thrownInput(slug, 'wood')),
     [`${key}.iron`]: whole(thrownInput(slug, 'iron')),
@@ -247,7 +248,7 @@ function thrownFacts(key: string, slug: string): Record<string, Fact> {
 
 export const AIM_FACTS: Readonly<Record<string, Fact>> = {
   ...thrownFacts('javelin', 'javelin'),
-  ...thrownFacts('throwingAxe', 'throwing_axe'),
+  ...thrownFacts('throwingAxe', 'throwing_axe', true),
   'aim.spreadShort': strayFact(weaponMax('short_bow'), 0),
   'aim.spreadLong': strayFact(weaponMax('long_bow'), 0),
   'aim.spreadTower': strayFact(longestBowShot, 0),
