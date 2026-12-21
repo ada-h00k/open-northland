@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Premie narodów',
-      lead: 'Każdy naród gra według wspólnych zasad i ma kilka własnych premii. Czego tu nie ma, działa u wszystkich tak samo.',
+      lead: 'Każdy naród gra według wspólnych zasad i ma kilka własnych premii w pracy, opisanych niżej. Wojownicy narodów różnią się też bronią i odpornością ([[article:damage|Kalkulator obrażeń]]), a niektóre wyroby robi tylko jeden naród, co podają ich opisy.',
       blocks: [
         {
           p: 'Premia do partii warsztatu to dodatkowe sztuki z każdej partii. Nie rośnie z doświadczeniem ani narzędziem, a ułamki zbierają się do pełnych sztuk.',
@@ -82,6 +82,7 @@ export const NATIONS: ArticleGroup = {
             '[[job:builder|Budowniczy]] pracuje o {{nation.egypt.buildPacePct}}% szybciej.',
             '[[job:collector|Zbieracz]] wydobywa szybciej [[good:stone|Kamień]] o {{nation.egypt.stonePacePct}}%, [[good:iron|Żelazo]] o {{nation.egypt.ironPacePct}}% i [[good:gold|Złoto]] o {{nation.egypt.goldPacePct}}%. Niesie je bez spowolnienia od ładunku: krok na lądzie krótszy o {{nation.egypt.stoneCarrySaved}} s.',
             'Premia do partii: [[good:crockery|Naczynia]] +{{nation.egypt.crockeryBonus}}.',
+            'Egipski [[job:carrier|Tragarz]] niesie naraz {{haul.egyptCarry}} sztuki jednego towaru, a każdy Egipcjanin nosi na plac budowy do {{build.egyptCarry}} sztuk.',
           ],
           when: 'nation.egypt.buildPacePct',
         },

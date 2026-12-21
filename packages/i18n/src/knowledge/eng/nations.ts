@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Nation Bonuses',
-      lead: 'Every nation plays by the common rules and has a few bonuses of its own. Anything not listed here works the same for everyone.',
+      lead: "Every nation plays by the common rules and has a few work bonuses of its own, listed below. The nations' fighters also differ in weapons and toughness ([[article:damage|Damage calculator]]), and some goods are made by one nation only, as their descriptions say.",
       blocks: [
         {
           p: 'A batch bonus is extra pieces from every workshop batch. It does not grow with experience or tools, and fractions add up to whole pieces.',
@@ -82,6 +82,7 @@ export const NATIONS: ArticleGroup = {
             'The [[job:builder|Builder]] works {{nation.egypt.buildPacePct}}% faster.',
             'The [[job:collector|Extractor]] mines faster: [[good:stone|Quarrystone]] by {{nation.egypt.stonePacePct}}%, [[good:iron|Iron]] by {{nation.egypt.ironPacePct}}% and [[good:gold|Gold]] by {{nation.egypt.goldPacePct}}%. He carries them without the load slowing him: a step on land is {{nation.egypt.stoneCarrySaved}} s shorter.',
             'Batch bonus: [[good:crockery|Crockery]] +{{nation.egypt.crockeryBonus}}.',
+            'An Egyptian [[job:carrier|Carrier]] carries {{haul.egyptCarry}} pieces of one good at once, and every Egyptian carries up to {{build.egyptCarry}} pieces to a building site.',
           ],
           when: 'nation.egypt.buildPacePct',
         },

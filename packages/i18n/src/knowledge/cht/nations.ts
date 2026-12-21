@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: '民族加成',
-      lead: '每個民族都遵守共同規則，另有幾項自己的加成。這裡沒寫的，對所有人都一樣。',
+      lead: '每個民族都遵守共同規則，另有幾項自己的勞動加成，列在下面。各民族的戰士在武器和耐打上也有不同（[[article:damage|傷害計算器]]），有些貨物只有一個民族能做，見各自的說明。',
       blocks: [
         {
           p: '批次加成是作坊每一批額外多出的件數。它不隨經驗或工具增長，零頭會累積成整件。',
@@ -82,6 +82,7 @@ export const NATIONS: ArticleGroup = {
             '[[job:builder|建築工人]]幹活快{{nation.egypt.buildPacePct}}%。',
             '[[job:collector|採集者]]開採更快：[[good:stone|毛石]]快{{nation.egypt.stonePacePct}}%，[[good:iron|鐵礦]]快{{nation.egypt.ironPacePct}}%，[[good:gold|金礦]]快{{nation.egypt.goldPacePct}}%。搬運它們不受負重減速：陸地上每步少{{nation.egypt.stoneCarrySaved}}秒。',
             '批次加成：[[good:crockery|陶器]] +{{nation.egypt.crockeryBonus}}。',
+            '埃及[[job:carrier|搬運工]]每次搬{{haul.egyptCarry}}份同種貨物，每個埃及人往工地每次最多搬{{build.egyptCarry}}份。',
           ],
           when: 'nation.egypt.buildPacePct',
         },

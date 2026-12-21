@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Boni der Völker',
-      lead: 'Jedes Volk spielt nach den gemeinsamen Regeln und hat einige eigene Boni. Was hier nicht steht, gilt für alle gleich.',
+      lead: 'Jedes Volk spielt nach den gemeinsamen Regeln und hat einige eigene Boni bei der Arbeit, die unten stehen. Die Kämpfer der Völker unterscheiden sich auch in Waffen und Härte ([[article:damage|Schadensrechner]]), und manche Waren stellt nur ein Volk her, wie ihre Beschreibungen sagen.',
       blocks: [
         {
           p: 'Ein Chargenbonus sind zusätzliche Stücke aus jeder Werkstattcharge. Er wächst nicht mit Erfahrung oder Werkzeug, und Bruchteile sammeln sich zu ganzen Stücken.',
@@ -82,6 +82,7 @@ export const NATIONS: ArticleGroup = {
             'Der [[job:builder|Bauarbeiter]] arbeitet {{nation.egypt.buildPacePct}}% schneller.',
             'Der [[job:collector|Abbauer]] baut schneller ab: [[good:stone|Bruchstein]] um {{nation.egypt.stonePacePct}}%, [[good:iron|Eisen]] um {{nation.egypt.ironPacePct}}% und [[good:gold|Gold]] um {{nation.egypt.goldPacePct}}%. Er trägt sie, ohne dass die Last ihn bremst: Ein Schritt auf Land ist {{nation.egypt.stoneCarrySaved}} s kürzer.',
             'Chargenbonus: [[good:crockery|Geschirr]] +{{nation.egypt.crockeryBonus}}.',
+            'Ein ägyptischer [[job:carrier|Träger]] trägt {{haul.egyptCarry}} Stück einer Ware auf einmal, und jeder Ägypter trägt bis zu {{build.egyptCarry}} Stück zu einer Baustelle.',
           ],
           when: 'nation.egypt.buildPacePct',
         },

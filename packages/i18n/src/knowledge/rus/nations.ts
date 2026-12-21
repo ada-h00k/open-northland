@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Бонусы народов',
-      lead: 'Каждый народ играет по общим правилам и имеет несколько своих бонусов. Всё, чего здесь нет, у всех работает одинаково.',
+      lead: 'Каждый народ играет по общим правилам и имеет несколько своих бонусов в работе, они перечислены ниже. Воины народов различаются ещё оружием и стойкостью ([[article:damage|Калькулятор урона]]), а некоторые товары делает только один народ, как сказано в их описаниях.',
       blocks: [
         {
           p: 'Бонус к партии - это лишние штуки с каждой партии мастерской. Он не растёт с опытом и инструментом, а дробные части копятся до целых штук.',
@@ -82,6 +82,7 @@ export const NATIONS: ArticleGroup = {
             '[[job:builder|Строитель]] работает на {{nation.egypt.buildPacePct}}% быстрее.',
             '[[job:collector|Добытчик]] добывает быстрее: [[good:stone|Булыжник]] на {{nation.egypt.stonePacePct}}%, [[good:iron|Железо]] на {{nation.egypt.ironPacePct}}% и [[good:gold|Золото]] на {{nation.egypt.goldPacePct}}%. Он несёт их без замедления от груза: шаг по земле короче на {{nation.egypt.stoneCarrySaved}} с.',
             'Бонус к партии: [[good:crockery|Посуда]] +{{nation.egypt.crockeryBonus}}.',
+            'Египетский [[job:carrier|Носильщик]] несёт {{haul.egyptCarry}} шт. одного товара за раз, а каждый египтянин носит на стройку до {{build.egyptCarry}} шт.',
           ],
           when: 'nation.egypt.buildPacePct',
         },

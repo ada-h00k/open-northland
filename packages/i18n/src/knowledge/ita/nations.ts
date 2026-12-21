@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Bonus dei popoli',
-      lead: 'Ogni popolo segue le regole comuni e ha alcuni bonus propri. Ciò che qui non compare vale per tutti allo stesso modo.',
+      lead: 'Ogni popolo segue le regole comuni e ha alcuni bonus di lavoro propri, elencati qui sotto. I combattenti dei popoli differiscono anche per armi e resistenza ([[article:damage|Calcolatore dei danni]]), e alcuni beni li produce un solo popolo, come dicono le loro descrizioni.',
       blocks: [
         {
           p: 'Un bonus di produzione è un numero di pezzi in più da ogni ciclo di bottega. Non cresce con l’esperienza né con gli attrezzi, e le frazioni si sommano fino a pezzi interi.',
@@ -82,6 +82,7 @@ export const NATIONS: ArticleGroup = {
             'Il [[job:builder|Costruttore]] lavora il {{nation.egypt.buildPacePct}}% più in fretta.',
             'L’[[job:collector|Estrattore]] estrae più in fretta: [[good:stone|pietra grezza]] del {{nation.egypt.stonePacePct}}%, [[good:iron|ferro]] del {{nation.egypt.ironPacePct}}% e [[good:gold|oro]] del {{nation.egypt.goldPacePct}}%. Li porta senza che il carico lo rallenti: un passo sulla terra dura {{nation.egypt.stoneCarrySaved}} s in meno.',
             'Bonus di produzione: [[good:crockery|Vasellame]] +{{nation.egypt.crockeryBonus}}.',
+            'Un [[job:carrier|trasportatore]] egizio porta {{haul.egyptCarry}} pezzi dello stesso bene alla volta, e ogni egizio porta fino a {{build.egyptCarry}} pezzi a un cantiere.',
           ],
           when: 'nation.egypt.buildPacePct',
         },
