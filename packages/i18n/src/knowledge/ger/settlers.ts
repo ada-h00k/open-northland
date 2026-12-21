@@ -239,7 +239,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Ein Siedler mit [[good:spice|Gewürzen]] im Gepäck verbraucht bei jeder Mahlzeit aus Nahrung oder Kuchen, zu Hause wie unterwegs, eine Prise und bekommt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Ein Strauch verbraucht keine Prise.',
+          p: 'Ein Siedler mit [[good:spice|Gewürzen]] im Gepäck verbraucht bei jeder Mahlzeit, zu Hause wie unterwegs, auch am Strauch, eine Prise und bekommt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Er hebt die Prise für eine spätere Mahlzeit auf, wenn im Energiebalken kein Platz mehr für den ganzen Zuschlag ist: Ein Balken fasst höchstens {{need.overfillPct}}%.',
         },
         {
           p: 'Ein Siedler isst auch aus dem Vorrat einer Werkstatt. Liegen an einem Ort, im Lager, im Haus oder in der Werkstatt, Kuchen und Nahrung, nimmt er zuerst den Kuchen: Nahrung hat mehr Verwendungen. Wohin er zum Essen geht, entscheidet die Entfernung.',
@@ -687,7 +687,7 @@ export const SETTLERS: ArticleGroup = {
           p: '[[good:beer|Bier]] brauen nur die Franken, in der [[building:work_brewery|Brauerei]], aus 1 [[good:wheat|Weizen]] und 1 [[good:water|Wasser]]. Getragen wird es wie Met. Ein Schluck füllt nichts auf: Ist die Zeit um, fällt die Soziale Motivation wieder und der Siedler nimmt den nächsten Schluck. Soldaten trinken und holen kein Bier, denn ihre Soziale Motivation fällt nicht. Andere Nationen sehen den Bier-Schalter beim Assistenten erst, wenn sie mindestens einen Krug im Lager haben.',
         },
         {
-          p: 'Sarazenen und Ägypter brauen keinen Met. Ihr [[job:dryer|Dörrer]] trocknet im [[building:work_drying_house|Dörrhaus]] [[good:spice|Gewürze]] aus {{spice.herb}} [[good:herb|Kräutern]]. Getragen werden sie wie Met. Ein Stück hat {{spice.uses}} Prisen: Jede Mahlzeit aus Nahrung oder Kuchen, zu Hause wie unterwegs, verbraucht eine und gibt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Jedes Volk kann Gewürze tragen, die es bekommt.',
+          p: 'Sarazenen und Ägypter brauen keinen Met. Ihr [[job:dryer|Dörrer]] trocknet im [[building:work_drying_house|Dörrhaus]] [[good:spice|Gewürze]] aus {{spice.herb}} [[good:herb|Kräutern]]. Getragen werden sie wie Met. Ein Stück hat {{spice.uses}} Prisen: Jede Mahlzeit, zu Hause wie unterwegs, auch am Strauch, verbraucht eine, solange der Energiebalken Platz für sie hat, und gibt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Jedes Volk kann Gewürze tragen, die es bekommt.',
         },
         {
           h: 'Essen des Soldaten',

@@ -113,7 +113,7 @@ export const enContent = {
     potion_bark_skin:
       "The bark skin potion is brewed by the druid in the large alchemist's hut. Whoever carries it drinks a sip by himself the moment an arrow wounds him. His skin then hardens like bark, and for a while most arrows glance off him without harm. Blows in a hand-to-hand fight and catapult stones land as usual.",
     spice:
-      'Only the Saracen and Egyptian dryer makes spices, from herbs in the drying house. A settler who carries them uses a pinch with every meal of food or cake, and the meal gives him more energy and stamina, at home and away. A soldier packs spices with food into provisions, as he does mead.',
+      'Only the Saracen and Egyptian dryer makes spices, from herbs in the drying house. A settler who carries them uses a pinch with every meal, berries from a bush included, and the meal gives him more energy and stamina, at home and away. A pinch waits while his energy is too full to take it. A soldier packs spices with food into provisions, as he does mead.',
   },
   goods: {
     wood: 'Wood',

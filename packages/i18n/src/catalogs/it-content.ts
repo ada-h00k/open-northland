@@ -112,7 +112,7 @@ export const itContent = {
     potion_bark_skin:
       "La pozione pelle di corteccia è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. La sua pelle si indurisce allora come corteccia e per un po' la maggior parte delle frecce rimbalza su di lui senza danno. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre.",
     spice:
-      "Solo l'essiccatore saraceno ed egizio prepara le spezie, dalle erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto di cibo o torta, e il pasto gli dà più energia e resistenza, a casa e fuori. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
+      "Solo l'essiccatore saraceno ed egizio prepara le spezie, dalle erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
   },
   goods: {
     wood: 'Legno',

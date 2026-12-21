@@ -208,7 +208,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '行囊里带着[[good:spice|香料]]的居民，每吃一份食物或饼干，无论在家还是在外，都会用掉一撮香料，并额外获得体力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。吃灌木果子不用香料。',
+          p: '行囊里带着[[good:spice|香料]]的居民，每吃一顿饭，无论在家还是在外，包括吃灌木果子，都会用掉一撮香料，并额外获得体力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。如果体力条已经放不下全部加成，他就把这一撮留到下一顿：一条最多到{{need.overfillPct}}%。',
         },
         {
           p: '居民也吃工坊库存里的食物。同一处（仓库、自家或工坊）既有饼干又有食物时，他先拿饼干，因为食物用途更多。去哪里吃由距离决定。',
@@ -617,7 +617,7 @@ export const SETTLERS: ArticleGroup = {
           p: '[[good:beer|啤酒]]只有法兰克人能酿，在[[building:work_brewery|酿酒坊]]用1份[[good:wheat|小麦]]和1份[[good:water|水]]酿成。携带方式和蜂蜜酒一样。喝一口不恢复任何需求：时间一过，社交又开始下降，居民再喝下一口。士兵不喝啤酒，也不去取，因为他们的社交不会下降。其他民族只有在库存中至少有一杯啤酒时，助手里才会出现啤酒开关。',
         },
         {
-          p: '萨拉森人和埃及人不酿蜂蜜酒。他们的[[job:dryer|晾晒工]]在[[building:work_drying_house|晾晒房]]里用{{spice.herb}}份[[good:herb|草药]]晾出[[good:spice|香料]]。香料像蜂蜜酒一样随身携带。一份有{{spice.uses}}撮：每吃一份食物或饼干，无论在家还是在外，都会用掉一撮，并额外获得体力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。任何民族得到香料都能携带。',
+          p: '萨拉森人和埃及人不酿蜂蜜酒。他们的[[job:dryer|晾晒工]]在[[building:work_drying_house|晾晒房]]里用{{spice.herb}}份[[good:herb|草药]]晾出[[good:spice|香料]]。香料像蜂蜜酒一样随身携带。一份有{{spice.uses}}撮：每吃一顿饭，无论在家还是在外，包括吃灌木果子，只要体力条还放得下，都会用掉一撮，并额外获得体力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。任何民族得到香料都能携带。',
         },
         {
           h: '士兵的口粮',

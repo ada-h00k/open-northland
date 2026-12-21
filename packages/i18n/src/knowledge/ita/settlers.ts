@@ -235,7 +235,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Un colono con le [[good:spice|Spezie]] nella bisaccia usa un pizzico a ogni pasto di cibo o torta, a casa e fuori, e riceve in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Un cespuglio non consuma pizzichi.',
+          p: "Un colono con le [[good:spice|Spezie]] nella bisaccia usa un pizzico a ogni pasto, a casa e fuori, anche al cespuglio, e riceve in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Tiene il pizzico per un pasto successivo quando nella barra dell'energia non c'è più posto per tutto il bonus: una barra arriva al massimo al {{need.overfillPct}}%.",
         },
         {
           p: 'Un colono mangia anche dalle scorte di una bottega. Dove torta e cibo stanno nello stesso posto, un magazzino, la sua casa o una bottega, prende prima la torta: il cibo ha più usi. Dove va a mangiare lo decide la distanza.',
@@ -695,7 +695,7 @@ export const SETTLERS: ArticleGroup = {
           p: "La [[good:beer|Birra]] la producono solo i Franchi, nella [[building:work_brewery|Distilleria]], con 1 [[good:wheat|Grano]] e 1 [[good:water|Acqua]]. Si porta come l'idromele. Un sorso non ripristina nulla: scaduto il tempo, la socialità riprende a scendere e il colono beve il sorso successivo. I soldati non bevono birra e non vanno a prenderla, perché la loro socialità non scende. Le altre nazioni vedono l'interruttore della Birra nell'assistente solo quando ne hanno almeno un boccale in magazzino.",
         },
         {
-          p: "Saraceni ed Egizi non producono idromele. Il loro [[job:dryer|Essiccatore]] essicca nell'[[building:work_drying_house|Essiccatoio]] le [[good:spice|Spezie]] da {{spice.herb}} [[good:herb|Erbe]]. Si portano come l'idromele. Un'unità ha {{spice.uses}} pizzichi: ogni pasto di cibo o torta, a casa e fuori, ne usa uno e dà in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Ogni nazione può portare le spezie che ottiene.",
+          p: "Saraceni ed Egizi non producono idromele. Il loro [[job:dryer|Essiccatore]] essicca nell'[[building:work_drying_house|Essiccatoio]] le [[good:spice|Spezie]] da {{spice.herb}} [[good:herb|Erbe]]. Si portano come l'idromele. Un'unità ha {{spice.uses}} pizzichi: ogni pasto, a casa e fuori, anche al cespuglio, ne usa uno, se la barra dell'energia ha posto, e dà in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Ogni nazione può portare le spezie che ottiene.",
         },
         {
           h: 'Il cibo del soldato',

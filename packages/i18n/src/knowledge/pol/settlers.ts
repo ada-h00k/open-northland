@@ -225,7 +225,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Osadnik z [[good:spice|Przyprawami]] w ekwipunku zużywa przy każdym posiłku Żywności albo Ciastka, w domu i poza nim, jedną szczyptę i dostaje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Krzew szczypty nie zużywa.',
+          p: 'Osadnik z [[good:spice|Przyprawami]] w ekwipunku zużywa przy każdym posiłku, w domu i poza nim, także przy krzewie, jedną szczyptę i dostaje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Szczyptę zachowuje na następny posiłek, gdy w pasku Energii nie ma już miejsca na całą premię: pasek mieści najwyżej {{need.overfillPct}}%.',
         },
         {
           p: 'Osadnik je też z zapasu warsztatu. Gdy w jednym miejscu, w magazynie, w domu czy w warsztacie, leżą i Ciastka, i Żywność, bierze najpierw Ciastko: Żywność ma więcej zastosowań. O tym, dokąd idzie jeść, decyduje odległość.',
@@ -674,7 +674,7 @@ export const SETTLERS: ArticleGroup = {
           p: '[[good:beer|Piwo]] warzą tylko Frankowie, w [[building:work_brewery|Browarze]], z 1 [[good:wheat|Pszenicy]] i 1 [[good:water|Wody]]. Nosi się je jak miód pitny. Łyk niczego nie uzupełnia: gdy czas minie, Towarzystwo znów spada i osadnik bierze następny łyk. Żołnierze piwa nie piją i po nie nie chodzą, bo ich Towarzystwo nie spada. Inne nacje widzą przełącznik Piwa u asystenta dopiero wtedy, gdy mają choć jeden kufel w zapasach.',
         },
         {
-          p: 'Saraceni i Egipcjanie nie warzą Miodu Pitnego. Ich [[job:dryer|Suszarz]] suszy w [[building:work_drying_house|Suszarni]] [[good:spice|Przyprawy]] z {{spice.herb}} [[good:herb|Ziół]]. Nosi się je jak miód pitny. Sztuka ma {{spice.uses}} szczypt: każdy posiłek Żywności albo Ciastka, w domu i poza nim, zużywa jedną i daje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Każda nacja może nosić Przyprawy, które zdobyła.',
+          p: 'Saraceni i Egipcjanie nie warzą Miodu Pitnego. Ich [[job:dryer|Suszarz]] suszy w [[building:work_drying_house|Suszarni]] [[good:spice|Przyprawy]] z {{spice.herb}} [[good:herb|Ziół]]. Nosi się je jak miód pitny. Sztuka ma {{spice.uses}} szczypt: każdy posiłek, w domu i poza nim, także przy krzewie, zużywa jedną, o ile pasek Energii ma na nią miejsce, i daje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Każda nacja może nosić Przyprawy, które zdobyła.',
         },
         {
           h: 'Jedzenie żołnierza',

@@ -236,7 +236,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'A settler with [[good:spice|Spices]] in his bag uses one pinch with every meal of Food or Cake, at home and away, and gets +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. A bush uses no pinch.',
+          p: 'A settler with [[good:spice|Spices]] in his bag uses one pinch with every meal, at home and away, berries from a bush included, and gets +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. He keeps the pinch for a later meal when the Energy bar has no room left for the whole bonus: a bar holds at most {{need.overfillPct}}%.',
         },
         {
           p: "A settler also eats from a workshop's stock. Where Cake and Food lie at one place, a store, his home or a workshop, he takes the Cake first: Food has more uses. Where he goes to eat is decided by distance.",
@@ -684,7 +684,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Only the Franks brew [[good:beer|Beer]], in the [[building:work_brewery|Brewery]], from 1 [[good:wheat|Wheat]] and 1 [[good:water|Water]]. It is carried like Mead. A sip restores nothing: once the time is up, Social Motivation falls again and he takes the next sip. Soldiers neither drink nor fetch Beer, as their Social Motivation never falls. Other nations see the Beer switch in the assistant only once they hold at least one mug in stock.',
         },
         {
-          p: 'Saracens and Egyptians brew no Mead. Their [[job:dryer|Dryer]] dries [[good:spice|Spices]] in the [[building:work_drying_house|Drying House]] from {{spice.herb}} [[good:herb|Herbs]]. They are carried like Mead. A unit holds {{spice.uses}} pinches: every meal of Food or Cake, at home and away, uses one and gives +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. Any nation can carry Spices it obtains.',
+          p: 'Saracens and Egyptians brew no Mead. Their [[job:dryer|Dryer]] dries [[good:spice|Spices]] in the [[building:work_drying_house|Drying House]] from {{spice.herb}} [[good:herb|Herbs]]. They are carried like Mead. A unit holds {{spice.uses}} pinches: every meal, at home and away, berries from a bush included, uses one while the Energy bar has room for it and gives +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. Any nation can carry Spices it obtains.',
         },
         {
           h: "A soldier's food",

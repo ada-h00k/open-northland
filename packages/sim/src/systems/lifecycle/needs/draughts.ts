@@ -33,6 +33,7 @@ import {
   applyNeedUnits,
   COMPANY_DRINK_THRESHOLD,
   NEED_DRIVE_THRESHOLD,
+  NEED_OVERFILL_FLOOR,
   NEED_RESERVE_UNITS,
   needBar,
 } from './scale.js';
@@ -322,13 +323,20 @@ export function drinkSip(world: World, ctx: SystemContext, e: Entity, slot: numb
   if (equip !== undefined) sip(world, ctx, e, { slot, goodType, equip });
 }
 
-/** Season the meal `e` just ate with one use of a carried good that adds to meals (spices): Energy and
- *  Stamina gain its `mealBonusPct` on top of the meal. An opened unit goes first. Our rule. */
+/** Season the meal `e` just ate, a bush's included, with one use of a carried good that adds to meals
+ *  (spices): Energy and Stamina gain its `mealBonusPct` on top of the meal. An opened unit goes first. A
+ *  use whose Energy the bar could not hold whole, past the reserve it banks above full, stays for a later
+ *  meal. Our rule. */
 export function seasonMeal(world: World, ctx: SystemContext, e: Entity): void {
   if (!carriesMisc(world, e)) return;
   const draught = draughtFor(world, ctx, e, 'mealBonus');
   const bonus = draught?.equip.mealBonusPct;
   if (draught === null || bonus === undefined) return;
+  const fed = fx.sub(
+    needLevel(world.get(e, SettlerNeeds), 'hunger', ctx.tick),
+    needBar(reserveUnits(bonus.hunger)),
+  );
+  if (fed < NEED_OVERFILL_FLOOR) return;
   const s = mutNeeds(world, e, ctx.tick);
   s.hunger = applyNeedUnits(s.hunger, reserveUnits(bonus.hunger));
   s.fatigue = applyNeedUnits(s.fatigue, reserveUnits(bonus.fatigue));

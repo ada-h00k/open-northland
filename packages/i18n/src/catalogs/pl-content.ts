@@ -111,7 +111,7 @@ export const plContent = {
     potion_bark_skin:
       'Miksturę Korowej Skóry warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Jego skóra twardnieje wtedy jak kora i przez pewien czas większość strzał odbija się od niego bez szkody. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
     spice:
-      'Przyprawy suszy z ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku z żywności albo ciastka, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
+      'Przyprawy suszy z ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
   },
   goods: {
     wood: 'Drewno',

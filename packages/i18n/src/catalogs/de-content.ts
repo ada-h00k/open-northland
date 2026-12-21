@@ -111,7 +111,7 @@ export const deContent = {
     potion_bark_skin:
       'Den Rindenhauttrank braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, sobald ihn ein Pfeil verwundet. Seine Haut wird dann hart wie Rinde, und eine Zeit lang prallen die meisten Pfeile ohne Schaden von ihm ab. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt.',
     spice:
-      'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit aus Nahrung oder Kuchen eine Prise, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
+      'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
   },
   goods: {
     wood: 'Holz',

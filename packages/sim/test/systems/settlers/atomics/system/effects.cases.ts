@@ -1,7 +1,8 @@
 import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { Building, Carrying, Resource, Stockpile, Equipment } from '../../../../../src/components/index.js';
-import { ONE, Simulation } from '../../../../../src/index.js';
+import { ONE, Simulation, type Fixed } from '../../../../../src/index.js';
+import type { AtomicEffect } from '../../../../../src/core/atomic-effect.js';
 import {
   anchorOnlyFootprint,
   atomicSystem,
@@ -57,39 +58,73 @@ describe('atomicSystem - effects', () => {
     expect(sim.world.get(settler, Carrying).amount).toBe(3); // 3 still carried, not dropped
   });
 
-  it('eat with spices in the bag takes a pinch more off both bars and spends one pinch', () => {
-    const base = testContent();
-    const spice = {
-      typeId: SPICE,
-      id: 'spice',
-      weight: 1,
-      equip: { category: 'misc', wears: true, uses: PINCHES, mealBonusPct: { hunger: 15, fatigue: 15 } },
-    } as const;
-    const sim = new Simulation({
-      seed: 1,
-      content: parseContentSet({ ...base, goods: [...base.goods, spice] }),
+  describe('spices in the bag', () => {
+    /** A settler with one fresh unit of the fixture spices, its Energy at `hunger` deficit and its Stamina empty. */
+    function spicedSettler(hunger: Fixed) {
+      const base = testContent();
+      const spice = {
+        typeId: SPICE,
+        id: 'spice',
+        weight: 1,
+        equip: { category: 'misc', wears: true, uses: PINCHES, mealBonusPct: { hunger: 15, fatigue: 15 } },
+      } as const;
+      const sim = new Simulation({
+        seed: 1,
+        content: parseContentSet({ ...base, goods: [...base.goods, spice] }),
+      });
+      const settler = sim.world.create();
+      addPerson(sim.world, settler, {
+        tribe: 1,
+        jobType: null,
+        hunger,
+        fatigue: ONE,
+        piety: fx.fromInt(0),
+        enjoyment: fx.fromInt(0),
+      });
+      const fresh = { goodType: SPICE, degreeOfUse: fx.fromInt(0) };
+      sim.world.add(settler, Equipment, {
+        boots: null,
+        tool: null,
+        weapon: null,
+        armor: null,
+        misc: [fresh, null],
+      });
+      return { sim, settler };
+    }
+
+    function eat({ sim, settler }: ReturnType<typeof spicedSettler>, effect: AtomicEffect): void {
+      startAtomic(sim, settler, effect, EAT_CLIP_TICKS, EAT_ATOMIC);
+      for (let i = 0; i < EAT_CLIP_TICKS; i++) atomicSystem(sim.world, nextTickCtxOf(sim));
+    }
+
+    it('a meal takes a pinch more off both bars and spends one pinch', () => {
+      const spiced = spicedSettler(ONE);
+      const { sim, settler } = spiced;
+      eat(spiced, { kind: 'eat', goodType: WOOD, from: null });
+      expect(needsOf(sim, settler).hunger).toBe(fx.sub(fx.sub(ONE, MEAL), PINCH));
+      expect(needsOf(sim, settler).fatigue).toBe(fx.sub(ONE, PINCH));
+      expect(sim.world.get(settler, Equipment).misc[0]?.degreeOfUse).toBe(
+        fx.divCeil(ONE, fx.fromInt(PINCHES)),
+      );
     });
-    const settler = sim.world.create();
-    addPerson(sim.world, settler, {
-      tribe: 1,
-      jobType: null,
-      hunger: ONE,
-      fatigue: ONE,
-      piety: fx.fromInt(0),
-      enjoyment: fx.fromInt(0),
+
+    it("a bush's fruit is seasoned like a meal", () => {
+      const spiced = spicedSettler(ONE);
+      const { sim, settler } = spiced;
+      eat(spiced, { kind: 'forage' });
+      expect(needsOf(sim, settler).hunger).toBe(fx.sub(fx.sub(ONE, MEAL), PINCH));
+      expect(sim.world.get(settler, Equipment).misc[0]?.degreeOfUse).toBe(
+        fx.divCeil(ONE, fx.fromInt(PINCHES)),
+      );
     });
-    const fresh = { goodType: SPICE, degreeOfUse: fx.fromInt(0) };
-    sim.world.add(settler, Equipment, {
-      boots: null,
-      tool: null,
-      weapon: null,
-      armor: null,
-      misc: [fresh, null],
+
+    it('keeps the pinch when the Energy bar could not hold it whole', () => {
+      // 110% Energy: the meal banks to the 150% cap, so the pinch's Energy would spill.
+      const spiced = spicedSettler(fx.sub(fx.fromInt(0), needBar(1000)));
+      const { sim, settler } = spiced;
+      eat(spiced, { kind: 'eat', goodType: WOOD, from: null });
+      expect(needsOf(sim, settler).fatigue).toBe(ONE);
+      expect(sim.world.get(settler, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
     });
-    startAtomic(sim, settler, { kind: 'eat', goodType: WOOD, from: null }, EAT_CLIP_TICKS, EAT_ATOMIC);
-    for (let i = 0; i < EAT_CLIP_TICKS; i++) atomicSystem(sim.world, nextTickCtxOf(sim));
-    expect(needsOf(sim, settler).hunger).toBe(fx.sub(fx.sub(ONE, MEAL), PINCH));
-    expect(needsOf(sim, settler).fatigue).toBe(fx.sub(ONE, PINCH));
-    expect(sim.world.get(settler, Equipment).misc[0]?.degreeOfUse).toBe(fx.divCeil(ONE, fx.fromInt(PINCHES)));
   });
 });
