@@ -52,8 +52,10 @@ export function pickupFromStore(
 
 /**
  * Resolve one bend of a completed `pickup`: {@link pickupFromStore} of at most {@link PICKUP_BEND_UNITS},
- * a sourceless pickup whole. Returns the units still to lift when `bendAgain` lets another bend follow and
- * the source can give it, else 0; the pickup claim shrinks by the bend's units while another follows.
+ * a sourceless pickup whole. Returns the units still to lift when `bendAgain` lets another bend follow, the
+ * source can give it and the settler's claim still holds a unit there, else 0. A zero claim naming a
+ * self-filling house holds none, so its next unit goes to whoever bends first, as its first one does. The
+ * claim shrinks by the bend's units while another follows.
  */
 export function pickupBend(
   world: World,
@@ -68,6 +70,9 @@ export function pickupBend(
     pickupFromStore(world, ctx, settler, from, goodType, amount);
     return 0;
   }
+  const claim = world.tryGet(settler, PickupClaim);
+  const claimed =
+    claim !== undefined && claim.source === from && claim.goodType === goodType ? claim.amount : null;
   const have = accessibleStockAmounts(world, from)?.get(goodType) ?? 0;
   const moved = liftOffStore(world, ctx, settler, from, goodType, Math.min(amount, PICKUP_BEND_UNITS));
   const left = amount - moved;
@@ -76,11 +81,12 @@ export function pickupBend(
     bendAgain &&
     moved > 0 &&
     left > 0 &&
+    claimed !== null &&
+    (claimed === 0 || claimed > moved) &&
     have > moved &&
     cappedByStorageMinimum(world, ctx, from, goodType, PICKUP_BEND_UNITS) > 0;
-  const claim = world.tryGet(settler, PickupClaim);
   if (!again) world.remove(settler, PickupClaim);
-  else if (claim !== undefined) world.mut(settler, PickupClaim).amount = Math.max(0, claim.amount - moved);
+  else if (claimed !== null && claimed > 0) world.mut(settler, PickupClaim).amount = claimed - moved;
   return again ? left : 0;
 }
 

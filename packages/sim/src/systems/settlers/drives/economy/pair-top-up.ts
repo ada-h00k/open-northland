@@ -1,11 +1,13 @@
 import {
   DeliveryFlag,
   JobAssignment,
+  SiteAssignment,
   Stockpile,
   sameSideAs,
+  TrainingOrder,
   UnderConstruction,
 } from '../../../../components/index.js';
-import type { Entity } from '../../../../ecs/world.js';
+import type { Entity, World } from '../../../../ecs/world.js';
 import { buildingBlockedCells } from '../../../footprint/index.js';
 import { buildMaterialUnits, handsUnits } from '../../../readviews/tribes/carry.js';
 import { bankedSlot, neededConstructionGoods } from '../../../stores/index.js';
@@ -34,7 +36,7 @@ export interface PairTopUp {
 
 /**
  * Where a settler carrying `load` to `sink` tops it up first, or null: its hands take more of the good
- * ({@link handsUnits}, or {@link buildMaterialUnits} for a site going up), the sink takes more than the
+ * ({@link handsUnits}, or {@link buildMaterialUnits} for a site it works on), the sink takes more than the
  * load, and the nearest loose heap of the good within {@link PAIR_TOP_UP_REACH} of where it stands, not
  * the sink itself, has units no one else has claimed. A cart puller fills its cart instead. Our rule: a
  * second unit comes from close by or not at all.
@@ -46,9 +48,10 @@ export function pairTopUp(
 ): PairTopUp | null {
   const { world, ctx, terrain, entity: e, here, targets, supply } = plan;
   const site = world.has(sink, UnderConstruction);
-  const hands = site
-    ? buildMaterialUnits(ctx.content, plan.tribe, plan.jobType)
-    : handsUnits(ctx.content, plan.tribe, plan.jobType);
+  const hands =
+    site && worksOnSite(world, e, sink)
+      ? buildMaterialUnits(ctx.content, plan.tribe, plan.jobType)
+      : handsUnits(ctx.content, plan.tribe, plan.jobType);
   if (hands <= load.amount || pullsHaulingCart(world, e)) return null;
   const want = Math.min(hands, sinkTakes(plan, sink, load.goodType, site)) - load.amount;
   if (want <= 0) return null;
@@ -69,6 +72,16 @@ export function pairTopUp(
   if (found === null) return null;
   const amount = Math.min(want, unclaimedStockOf(world, ctx, supply, found.entity, found.payload));
   return amount > 0 ? { from: found.entity, goodType: found.payload, amount } : null;
+}
+
+/** Whether `settler` builds, crews or trains at `site`; a craftsman whose own output finds the site on its
+ *  way works its trade, and carries what its hands take there (owner ruling). */
+function worksOnSite(world: World, settler: Entity, site: Entity): boolean {
+  return (
+    world.tryGet(settler, SiteAssignment)?.site === site ||
+    world.tryGet(settler, TrainingOrder)?.house === site ||
+    world.tryGet(settler, JobAssignment)?.workplace === site
+  );
 }
 
 /**

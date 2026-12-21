@@ -48,6 +48,9 @@ import { unreachableGoalVeto } from '../../unreachable-goals.js';
  */
 export const VEHICLE_CARGO_SEARCH_RADIUS = 40;
 
+/** The least a cargo hand fetches a trip, and the shortfall of a line the hold does not list. */
+const CARGO_UNIT = 1;
+
 /**
  * VEHICLE CARGO - a cargo hand of a cart or moored ship, a loader or the commander, serves its hold
  * (docs/formats/VEHICLES.md "Cargo", which also names the approximations), a handful a trip
@@ -231,9 +234,9 @@ function fetchShortfall(plan: PlannerContext, vehicle: Entity, type: VehicleType
     return false;
   }
   const line = stock.lines.get(vehicleStockGood(ctx.content, type, source.goodType) ?? source.goodType);
-  const shortfall = line === undefined ? 1 : line.wanted - line.reserved;
+  const shortfall = line === undefined ? CARGO_UNIT : line.wanted - line.reserved;
   const amount = Math.max(
-    1,
+    CARGO_UNIT,
     Math.min(
       handsUnitsOf(world, ctx.content, e),
       shortfall,

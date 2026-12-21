@@ -5,6 +5,7 @@ import {
   JobAssignment,
   Position,
   Settler,
+  SiteAssignment,
   Stockpile,
 } from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
@@ -155,8 +156,8 @@ describe('pairTopUp', () => {
     expect(topUpOf(s, porter, ONE_WOOD, hq)).toBeNull();
   });
 
-  it("tops a site's material up for a pair nation's builder, never past the bill", () => {
-    const topUpFor = (content: ReturnType<typeof constructionContent>, carried: number) => {
+  it("tops a site's material up for a pair nation's builder at it, never past the bill", () => {
+    const topUpFor = (content: ReturnType<typeof constructionContent>, carried: number, crews = true) => {
       const s = new Simulation({ seed: 5, content, map: grassNodeMap(MAP_NODES, MAP_NODES) });
       const site = siteAt(s, HOUSE, HQ_AT.hx, HQ_AT.hy);
       s.enqueueSetup({
@@ -170,6 +171,9 @@ describe('pairTopUp', () => {
       s.step();
       const builder = [...s.world.query(Settler)][0];
       if (builder === undefined) throw new Error('no builder');
+      // The builder takes the site up on its first tick; one that does not work there is let go of it.
+      if (s.world.get(builder, SiteAssignment).site !== site) throw new Error('builder off the site');
+      if (!crews) s.world.remove(builder, SiteAssignment);
       heapAt(s, STONE, EDGE_AT);
       return topUpOf(s, builder, { goodType: STONE, amount: carried }, site);
     };
@@ -180,5 +184,7 @@ describe('pairTopUp', () => {
     // The house's bill takes two stone: a pair in hand covers it.
     expect(topUpFor(pairCarryContent(constructionContent(), VIKING), PAIR_UNITS)).toBeNull();
     expect(topUpFor(constructionContent(), 1)).toBeNull();
+    // A settler whose load finds a site it does not work on carries what its own hands take.
+    expect(topUpFor(pairCarryContent(constructionContent(), VIKING), 1, false)).toBeNull();
   });
 });

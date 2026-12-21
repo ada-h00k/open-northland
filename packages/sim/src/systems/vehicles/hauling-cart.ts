@@ -65,6 +65,9 @@ import { tradeVehicleStock, vehicleLineCap, vehicleStockGood } from './stock.js'
 // set-down. The planner's `planHaulingCart` rung walks the puller to the cart and runs a carrier's lifts;
 // a trader's route work stands and takes the cart up itself (`trade/drive.ts`).
 
+/** The least a lift between the hands and a cart or a shelf moves: one unit, more where the hands take more. */
+const LEAST_LIFT_UNITS = 1;
+
 /**
  * Whether a unit moving between a standing hauling cart and `at` goes through the puller's hands, a trip
  * each: lifted at the cart, carried to the door and handed over inside, or the other way round. Original
@@ -402,9 +405,9 @@ export function loadHaulingCart(
   const want = Math.min(
     handsUnitsOf(world, ctx.content, settler) - inHand,
     room,
-    lift?.kind === 'load' ? lift.units : 1,
+    lift?.kind === 'load' ? lift.units : LEAST_LIFT_UNITS,
   );
-  pickupFromStore(world, ctx, settler, from, goodType, Math.max(1, want));
+  pickupFromStore(world, ctx, settler, from, goodType, Math.max(LEAST_LIFT_UNITS, want));
   const lifted = (world.tryGet(settler, Carrying)?.amount ?? 0) - inHand;
   if (lift?.kind === 'load' && lifted > 0) {
     world.mut(settler, HaulingCart).lift = { ...lift, units: lift.units - lifted };
@@ -475,7 +478,7 @@ export function fetchFromHaulingCart(
     content,
     settler,
     vehicle,
-    Math.max(1, handsUnitsOf(world, content, settler) - inHand),
+    Math.max(LEAST_LIFT_UNITS, handsUnitsOf(world, content, settler) - inHand),
     goodType,
   );
 }

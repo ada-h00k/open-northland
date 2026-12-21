@@ -2,6 +2,7 @@ import {
   CargoRun,
   Carrying,
   consumePlayerTradeOffer,
+  CurrentAtomic,
   HaulingCart,
   isForeignHouse,
   ownerOf,
@@ -223,7 +224,7 @@ function helperFlightOf(
       runs.set(run.goodType, (runs.get(run.goodType) ?? 0) + net);
     }
     if (run?.direction === 'load') {
-      if (!loaded) count(toLift, run.goodType, run.units);
+      count(toLift, run.goodType, unitsLeftOnShelf(world, seat.entity, run.units, loaded));
     } else if (run !== undefined) count(toHouse, run.goodType, run.units);
     else if (loaded) count(toHouse, held.goodType, held.amount);
   }
@@ -232,6 +233,14 @@ function helperFlightOf(
     (good: number): number =>
       units.get(edibleGoodFormOf(ctx.content, good)) ?? 0;
   return { flight: { toHouse: unitsIn(toHouse), toLift: unitsIn(toLift) }, runs, onTrips };
+}
+
+/** The units of a helper's load run of `units` still on the stop's shelf: all of them until its pickup
+ *  lands one, then what that pickup has still to lift, none once it is over. */
+function unitsLeftOnShelf(world: World, helper: Entity, units: number, loaded: boolean): number {
+  if (!loaded) return units;
+  const effect = world.tryGet(helper, CurrentAtomic)?.effect;
+  return effect?.kind === 'pickup' ? effect.amount : 0;
 }
 
 /** The trader's hold merged with its pinned `ship`'s, or the near hold alone for a ship with no hold. */

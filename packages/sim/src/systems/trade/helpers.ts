@@ -33,6 +33,9 @@ import { isDeparting } from './ferry.js';
 import { type FerryHold, ferryHoldOf, traderHoldOf } from './hold.js';
 import { routeCrossesSea, shipLiesOn, stopContinent } from './ship.js';
 
+/** The units a helper's run books as it sets out; {@link growRun} adds more while the work takes them. */
+const HELPER_UNIT = 1;
+
 /** The stop a helper works: the trader's current one, and the route's other. */
 interface HelperShift {
   readonly stop: DeepReadonly<TradeStop>;
@@ -167,7 +170,7 @@ function setOutToLoad(
   const line = type && vehicleStockGood(ctx.content, type, edibleGoodFormOf(ctx.content, good));
   if (line === undefined || line === null || failedToReach(plan, cell)) return false;
   if (Math.min(hold.aboard.room, hold.booked.room) <= 0) return false;
-  world.add(e, CargoRun, { vehicle: ship, goodType: line, direction: 'load', units: 1 });
+  world.add(e, CargoRun, { vehicle: ship, goodType: line, direction: 'load', units: HELPER_UNIT });
   const unclaimed = unclaimedStockOf(world, ctx, plan.supply, from, good);
   const units = growRun(plan, trader, shift, work, Math.min(hold.aboard.room, hold.booked.room, unclaimed));
   plan.supply.stampPickupClaim(e, { source: from, goodType: good, amount: units });
@@ -187,7 +190,7 @@ function setOutToUnload(
   const { good } = work;
   const door = boardingNode(world, ctx, terrain, ship);
   if (door === null || failedToReach(plan, door)) return false;
-  world.add(e, CargoRun, { vehicle: ship, goodType: good, direction: 'unload', units: 1 });
+  world.add(e, CargoRun, { vehicle: ship, goodType: good, direction: 'unload', units: HELPER_UNIT });
   growRun(plan, trader, shift, work, Number.POSITIVE_INFINITY);
   atOrWalk(world, e, here, door, () =>
     startAtomic(
