@@ -109,10 +109,13 @@ export function looseSettlerShot(
   const experience = world.tryGet(shooter, SettlerProgress)?.experience ?? new Map<number, number>();
   const settler = trySettlerIdentity(world, ctx.content, shooter);
   const frostOnHitPct = frostOnHitPctOf(world, ctx.content, shooter);
-  // An arrow is poisoned as it leaves the bow, so a miss wastes the use.
+  // An arrow or a javelin is poisoned as it leaves the hand, so a miss wastes the use.
   const poison = spendPoisonUse(world, ctx, shooter, target);
+  // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. The owner's ruling.
+  const thrown = weapon.thrown === true;
   const fireSlot = burningShotSlotOf(world, ctx.content, shooter);
-  const fireGood = fireSlot < 0 ? undefined : world.get(shooter, Equipment).misc[fireSlot]?.goodType;
+  const fireGood =
+    thrown || fireSlot < 0 ? undefined : world.get(shooter, Equipment).misc[fireSlot]?.goodType;
   // A carried good that sets the shot alight spends one use on it.
   if (fireGood !== undefined) applyEquipWear(world, shooter, 'misc', fireSlot, wearStepOf(ctx, fireGood));
   looseProjectile(world, ctx, {
@@ -128,7 +131,7 @@ export function looseSettlerShot(
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
     ...(poison !== undefined ? { poison } : {}),
-    burning: fireGood !== undefined || world.has(shooter, BurningShots),
+    burning: !thrown && (fireGood !== undefined || world.has(shooter, BurningShots)),
   });
 }
 

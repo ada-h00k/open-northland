@@ -43,6 +43,11 @@ const JAVELIN_MIN = 3;
 const JAVELIN_MAX = 7;
 const JAVELIN_DAMAGE = 300;
 const JAVELIN_COOLDOWN_SECONDS = 10;
+const FIRE_POT = 10;
+const FIRE_POT_USES = 30;
+const VIAL = 11;
+const VIAL_USES = 300;
+const DOSE = { damagePct: 30, seconds: 6 } as const;
 const TARGET_HP = 5000;
 /** Two cells east is four map points: inside the javelin's band, outside the sword's reach. */
 const IN_BAND_CELLS = 2;
@@ -73,6 +78,16 @@ function content(fallbackClip = false): ContentSet {
               damage: { '0': JAVELIN_DAMAGE },
             },
           },
+        },
+        {
+          typeId: FIRE_POT,
+          id: 'greek_fire',
+          equip: { category: 'misc', wears: true, uses: FIRE_POT_USES, burningShots: true },
+        },
+        {
+          typeId: VIAL,
+          id: 'poison',
+          equip: { category: 'misc', wears: true, uses: VIAL_USES, poisonOnHit: DOSE },
         },
       ],
       jobs: [
@@ -220,6 +235,23 @@ describe('a thrown good', () => {
     }
     expect(sim.world.get(thrower, Equipment).misc[0]).toBeNull();
     expect(spendThrow(sim.world, ctxOf(sim), thrower, JAVELIN)).toBe(false);
+  });
+
+  it("carries its bearer's poison but never flies alight, leaving his Greek fire unspent", () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
+    const thrower = throwerAt(sim, 0);
+    writeEquipSlot(sim.world, thrower, 'misc', 1, { goodType: FIRE_POT, degreeOfUse: fx.fromInt(0) });
+    writeEquipSlot(sim.world, thrower, 'misc', 2, { goodType: VIAL, degreeOfUse: fx.fromInt(0) });
+    fighterAt(sim, IN_BAND_CELLS, FRANK, IDLE);
+
+    expect(stepUntilLoosed(sim, 1, THROW_LEN + 1)).toBe(1);
+    const [shot] = [...sim.world.query(Projectile)];
+    if (shot === undefined) throw new Error('no javelin in flight');
+    expect(sim.world.get(shot, Projectile)).toMatchObject({ thrown: true, poison: DOSE });
+    expect(sim.world.get(shot, Projectile).burning).toBeUndefined();
+    const [, pot, vial] = sim.world.get(thrower, Equipment).misc;
+    expect(pot?.degreeOfUse).toBe(fx.fromInt(0));
+    expect(vial?.degreeOfUse).toBeGreaterThan(fx.fromInt(0));
   });
 
   it('looses one missile from an attack clip that lands two blows', () => {
