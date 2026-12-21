@@ -1,7 +1,7 @@
 {
   "reason": "Usuwamy cztery rekordy, których twórcy oryginału nie dokończyli (decyzja właściciela): barć „honey mine 01” oraz stosy kiełbasy „sausage pile 01”, ryb „fish pile 01” i owoców „fruit pile 01”. Każdy rysuje obrazek innego towaru: trzy pierwsze sztabki złota, stos owoców chleb. Z barci nie da się nic zebrać, a ryba od razu staje się jedzeniem. Towary ryba, kiełbasa i owoc zostają; znika tylko ich stos na ziemi (korekty landscapetypes i goodtypes), a jedyną barć na mapach zdejmuje korekta tutorial-007-honey-mine. Amulet wytrzymałości „amulett stamina” jest kopią rekordu amuletu odżywczego razem z paletą debris01, więc wygląda jak on; dostaje paletę flower01 (czerwony łańcuch), której nie używa żaden inny amulet. Dane nie mają palety ani obrazka przeznaczonego dla niego, a paleta eliksiru wytrzymałości (goods_water) daje złoty łańcuch zbyt podobny do amuletu odżywczego. Lodowy posąg z grupy bogów (freia, skadi, thor, fenrir) nazywa się w danych „noird”; w kampanii Northland 2.8 strona odprawy „NJORD” pokazuje dokładnie ten posąg („rozpoznaliśmy Njorda”), więc nazwa obiektu w mapie to „njord”. Mapy oryginału z dawną nazwą czyta importer.",
   "file": "Data/engine2d/inis/landscapes/landscapes.cif",
-  "sha256": "b344f1514c04c9f8c2b8ae8c4fb79ef6b88233ecf8b4eb346ddecb50df9008e6",
+  "sha256": "918173de02db6a90863c26d5661b4200f1908d39f512e29f2bc7c086f50dba52",
   "format": "cif",
   "lines": [
     {
