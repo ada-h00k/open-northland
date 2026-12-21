@@ -49,12 +49,16 @@ import {
 } from './support.js';
 
 describe('experiencePercent - the raw XP → percent curve', () => {
-  it('grows linearly from 0 to 100 at mastery and stays there', () => {
+  it('rises steeply at first, slows toward 100 at mastery and stays there', () => {
+    const points = (n: number) => n * EXPERIENCE_XP_PER_POINT;
     expect(experiencePercent(-3)).toBe(0);
     expect(experiencePercent(0)).toBe(0);
-    expect(experiencePercent(EXPERIENCE_XP_PER_POINT)).toBe(0);
-    expect(experiencePercent(EXPERIENCE_MASTERY_XP / 4)).toBe(25);
-    expect(experiencePercent(EXPERIENCE_MASTERY_XP / 2)).toBe(50);
+    expect(experiencePercent(points(1))).toBe(3);
+    expect(experiencePercent(points(10))).toBe(12);
+    expect(experiencePercent(points(100))).toBe(49);
+    expect(experiencePercent(10_205)).toBe(49);
+    expect(experiencePercent(10_206)).toBe(50);
+    expect(experiencePercent(EXPERIENCE_MASTERY_XP / 2)).toBe(65);
     expect(experiencePercent(EXPERIENCE_MASTERY_XP - 1)).toBe(99);
     expect(experiencePercent(EXPERIENCE_MASTERY_XP)).toBe(100);
     expect(experiencePercent(EXPERIENCE_MASTERY_XP + 500)).toBe(100);
@@ -93,7 +97,7 @@ describe('withFightExperience - personal fight units raise a blow', () => {
 
 describe('jobExperiencePercent - product-specific track with a general fallback', () => {
   const HALF_MASTERY_XP = EXPERIENCE_MASTERY_XP / 2;
-  const HALF_MASTERY_PCT = 50;
+  const HALF_MASTERY_PCT = experiencePercent(HALF_MASTERY_XP);
 
   it('uses general trade experience for a product without its own specialization', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });

@@ -36,7 +36,7 @@ export const NATIONS: ArticleGroup = {
           list: [
             'The [[job:hunter|Hunter]] gets {{nation.frank.cadaverPct}}% more pieces from every kill, rounded down.',
             'Batch bonus: [[good:sword_short|Shortsword]] +{{nation.frank.swordShortBonus}}, [[good:sword_long|Longsword]] +{{nation.frank.swordLongBonus}}, [[good:spear_iron|Iron Spear]] +{{nation.frank.spearIronBonus}}, [[good:armor_chain|Chain Mail]] +{{nation.frank.armorChainBonus}}, [[good:armor_plate|Plate Armour]] +{{nation.frank.armorPlateBonus}}.',
-            'In workshops the experience bonus grows {{nation.frank.workshopCurveFactor}} times faster, so a craftsman reaches full output after fewer batches. The experience that unlocks new trades grows as for everyone else.',
+            'In workshops each batch counts {{nation.frank.workshopCurveFactor}} times toward the experience bonus, so a craftsman reaches every level of it, full output included, after fewer batches. The experience that unlocks new trades grows as for everyone else.',
             "A child costs {{nation.frank.childFoodExtra}} Food more than the match rules say. In the standard game that is {{nation.frank.childFood}}, and never more than {{family.childFoodMax}}, the most a home's larder holds.",
           ],
           when: 'nation.frank.workshopCurveFactor',

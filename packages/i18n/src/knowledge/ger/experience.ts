@@ -14,7 +14,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: 'Jedes Stück zählt gleich viel, bis 100%',
+            caption: 'Die ersten Stücke bringen am meisten, danach immer weniger, bis 100%',
           },
         },
         {
@@ -27,7 +27,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%. Träger haben keinen.',
         },
         {
-          p: 'Bei den [[article:nations|Franken]] wächst der Erfahrungsbonus in Werkstätten {{nation.frank.workshopCurveFactor}}-mal so schnell, sie erreichen die volle Leistung also nach weniger Chargen. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
+          p: 'Bei den [[article:nations|Franken]] zählt jede Charge in Werkstätten {{nation.frank.workshopCurveFactor}}-fach für den Erfahrungsbonus, sie erreichen also jede Stufe davon bis zur vollen Leistung nach weniger Chargen. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
           when: 'nation.frank.workshopCurveFactor',
         },
         {

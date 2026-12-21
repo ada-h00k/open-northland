@@ -14,7 +14,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: 'Ogni pezzo conta allo stesso modo, fino al 100%',
+            caption: 'I primi pezzi insegnano di più, poi sempre meno, fino al 100%',
           },
         },
         {
@@ -27,7 +27,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%. I trasportatori non la ricevono.',
         },
         {
-          p: 'Per i [[article:nations|Franchi]] il bonus dell’esperienza nelle botteghe cresce {{nation.frank.workshopCurveFactor}} volte più in fretta, quindi arrivano alla produzione piena con meno cicli. L’esperienza per nuove professioni la guadagnano come tutti.',
+          p: 'Per i [[article:nations|Franchi]] ogni ciclo in bottega conta {{nation.frank.workshopCurveFactor}} volte per il bonus dell’esperienza, quindi raggiungono ogni suo livello, fino alla produzione piena, con meno cicli. L’esperienza per nuove professioni la guadagnano come tutti.',
           when: 'nation.frank.workshopCurveFactor',
         },
         {

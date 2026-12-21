@@ -1244,8 +1244,8 @@ describe('selection details panel model', () => {
     // The collector's own tracks lead, repeats descending; the percents read the curve on raw XP, and the
     // fight counter states its share alone.
     expect(model.experience.map((r) => ({ repeats: r.repeats, bonusPct: r.bonusPct, own: r.own }))).toEqual([
-      { repeats: 1620, bonusPct: 50, own: true },
-      { repeats: 81, bonusPct: 25, own: true },
+      { repeats: 1620, bonusPct: systems.experiencePercent(systems.EXPERIENCE_MASTERY_XP / 2), own: true },
+      { repeats: 81, bonusPct: systems.experiencePercent(systems.EXPERIENCE_MASTERY_XP / 4), own: true },
       { repeats: 5, bonusPct: null, own: false },
     ]);
     // 5 points raise his fists' blows by 2% and cut the blows he takes: 100 * 9800 / 10000, so -2%.

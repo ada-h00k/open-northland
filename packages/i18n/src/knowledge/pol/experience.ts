@@ -14,7 +14,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: 'Każda sztuka daje tyle samo, aż do 100%',
+            caption: 'Pierwsze sztuki uczą najwięcej, potem coraz mniej, aż do 100%',
           },
         },
         {
@@ -27,7 +27,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',
         },
         {
-          p: '[[article:nations|Frankom]] premia z doświadczenia w warsztatach rośnie {{nation.frank.workshopCurveFactor}} razy szybciej, więc do pełnej wydajności potrzebują mniej partii. Doświadczenie do nowych zawodów zbierają jak inni.',
+          p: 'U [[article:nations|Franków]] każda partia w warsztacie liczy się do premii z doświadczenia {{nation.frank.workshopCurveFactor}} razy, więc każdy poziom premii, aż po pełną wydajność, osiągają po mniejszej liczbie partii. Doświadczenie do nowych zawodów zbierają jak inni.',
           when: 'nation.frank.workshopCurveFactor',
         },
         {

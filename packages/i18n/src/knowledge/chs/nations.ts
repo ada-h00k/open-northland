@@ -36,7 +36,7 @@ export const NATIONS: ArticleGroup = {
           list: [
             '[[job:hunter|猎人]]从每只猎物多得{{nation.frank.cadaverPct}}%的件数，向下取整。',
             '批次加成：[[good:sword_short|短剑]] +{{nation.frank.swordShortBonus}}，[[good:sword_long|长剑]] +{{nation.frank.swordLongBonus}}，[[good:spear_iron|铁矛]] +{{nation.frank.spearIronBonus}}，[[good:armor_chain|锁甲]] +{{nation.frank.armorChainBonus}}，[[good:armor_plate|板甲]] +{{nation.frank.armorPlateBonus}}。',
-            '在作坊里，经验加成的增长速度是{{nation.frank.workshopCurveFactor}}倍，工匠用更少的批次就能达到满产。解锁新职业所需的经验和别人涨得一样快。',
+            '在作坊里，每批次计入经验加成的量是{{nation.frank.workshopCurveFactor}}倍，工匠用更少的批次就能达到加成的每一级，直到满产。解锁新职业所需的经验和别人涨得一样快。',
             '生一个孩子比对局规则多花{{nation.frank.childFoodExtra}}份食物。标准游戏中是{{nation.frank.childFood}}份，最多不超过{{family.childFoodMax}}份，这是一座住宅储藏室的容量。',
           ],
           when: 'nation.frank.workshopCurveFactor',

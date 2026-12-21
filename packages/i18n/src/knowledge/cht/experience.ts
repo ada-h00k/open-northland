@@ -14,7 +14,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: '每份提升相同，直到100%',
+            caption: '最初幾份提升最多，之後越來越少，直到100%',
           },
         },
         {
@@ -27,7 +27,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。搬運工沒有星標。',
         },
         {
-          p: '[[article:nations|法蘭克人]]在作坊裡的經驗加成增長速度是{{nation.frank.workshopCurveFactor}}倍，用更少的批次就能達到滿產。解鎖新職業的經驗和別人漲得一樣快。',
+          p: '[[article:nations|法蘭克人]]在作坊裡每批次計入經驗加成的量是{{nation.frank.workshopCurveFactor}}倍，所以用更少的批次就能達到加成的每一級，直到滿產。解鎖新職業的經驗和別人漲得一樣快。',
           when: 'nation.frank.workshopCurveFactor',
         },
         {

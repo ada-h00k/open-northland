@@ -36,7 +36,7 @@ export const NATIONS: ArticleGroup = {
           list: [
             'Il [[job:hunter|cacciatore]] ricava da ogni preda il {{nation.frank.cadaverPct}}% di pezzi in più, arrotondato per difetto.',
             'Bonus di produzione: [[good:sword_short|Spada corta]] +{{nation.frank.swordShortBonus}}, [[good:sword_long|Spada lunga]] +{{nation.frank.swordLongBonus}}, [[good:spear_iron|Lancia di ferro]] +{{nation.frank.spearIronBonus}}, [[good:armor_chain|Cotta di maglia]] +{{nation.frank.armorChainBonus}}, [[good:armor_plate|Armatura di piastre]] +{{nation.frank.armorPlateBonus}}.',
-            'Nelle botteghe il bonus dell’esperienza cresce {{nation.frank.workshopCurveFactor}} volte più in fretta, quindi un artigiano arriva alla produzione piena con meno cicli. L’esperienza che sblocca nuove professioni cresce come per tutti gli altri.',
+            'Nelle botteghe ogni ciclo conta {{nation.frank.workshopCurveFactor}} volte per il bonus dell’esperienza, quindi un artigiano raggiunge ogni suo livello, fino alla produzione piena, con meno cicli. L’esperienza che sblocca nuove professioni cresce come per tutti gli altri.',
             'Un bambino costa {{nation.frank.childFoodExtra}} di cibo in più di quanto dicono le regole della partita. Nel gioco standard sono {{nation.frank.childFood}}, e mai più di {{family.childFoodMax}}, quanto contiene la dispensa di una casa.',
           ],
           when: 'nation.frank.workshopCurveFactor',

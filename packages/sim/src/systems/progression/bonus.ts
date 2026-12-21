@@ -19,8 +19,9 @@ import {
  * total in hundredths ("points"), so the factor is the track's learning rate: a factor-100 trade climbs one
  * point per work, wood collection (250) two and a half, the builder (5) one per twenty.
  *
- * Our rule: the percent grows linearly with raw XP and reaches 100 at {@link EXPERIENCE_MASTERY_POINTS},
- * twice the original's horizon, whose hyperbola gave 51 percent after 5 points and 100 after 162.
+ * Our rule: the percent is `100 * (raw XP / mastery XP)^(3/5)`, so early works teach more than late ones
+ * without the original's jump, and it reaches 100 at {@link EXPERIENCE_MASTERY_POINTS}, twice the
+ * original's horizon, whose hyperbola gave 51 percent after 5 points and 100 after 162.
  */
 
 /** Raw XP per curve point. */
@@ -37,12 +38,39 @@ export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_P
 
 const PERCENT = 100;
 
-/** The experience percent at raw `xp` on any track, in [0, 100]: linear up to mastery, truncating, so a
- *  fraction of a point counts toward the next percent. */
+/** The curve's exponent as a fraction: `pct^5 * mastery^3 = 100^5 * xp^3`. */
+const CURVE_POWER_NUMERATOR = 3n;
+const CURVE_POWER_DENOMINATOR = 5n;
+
+/** `PERCENT_THRESHOLDS[k]`: the least raw XP whose percent is at least `k`, found in exact integers. */
+const PERCENT_THRESHOLDS: readonly number[] = Array.from({ length: PERCENT + 1 }, (_, k) => {
+  const target =
+    BigInt(k) ** CURVE_POWER_DENOMINATOR * BigInt(EXPERIENCE_MASTERY_XP) ** CURVE_POWER_NUMERATOR;
+  const scale = BigInt(PERCENT) ** CURVE_POWER_DENOMINATOR;
+  let low = 0;
+  let high = EXPERIENCE_MASTERY_XP;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (scale * BigInt(mid) ** CURVE_POWER_NUMERATOR >= target) high = mid;
+    else low = mid + 1;
+  }
+  return low;
+});
+
+/** The experience percent at raw `xp` on any track, in [0, 100], truncating: the highest percent whose
+ *  threshold `xp` has reached. */
 export function experiencePercent(xp: number): number {
   const x = Math.trunc(xp);
   if (x <= 0) return 0;
-  return Math.min(PERCENT, Math.trunc((x * PERCENT) / EXPERIENCE_MASTERY_XP));
+  if (x >= EXPERIENCE_MASTERY_XP) return PERCENT;
+  let low = 0;
+  let high = PERCENT;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if ((PERCENT_THRESHOLDS[mid] ?? EXPERIENCE_MASTERY_XP) <= x) low = mid;
+    else high = mid - 1;
+  }
+  return low;
 }
 
 /** Our rule: the raw XP the efficiency curve reads for a worker whose nation's `experienceCurvePct` for

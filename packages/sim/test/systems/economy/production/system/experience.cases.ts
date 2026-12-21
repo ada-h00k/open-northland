@@ -6,6 +6,9 @@ import {
   EXPERIENCE_MASTERY_POINTS,
   EXPERIENCE_MASTERY_XP,
   EXPERIENCE_XP_PER_POINT,
+  experienceBonusTenths,
+  experiencePercent,
+  OUTPUT_TENTHS_PER_UNIT,
   productionSystem,
 } from '../../../../../src/systems/index.js';
 import { testContent } from '../../../../fixtures/content.js';
@@ -40,6 +43,8 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
   }
   const HALF_MASTERY = EXPERIENCE_MASTERY_POINTS / 2;
   const QUARTER_MASTERY = EXPERIENCE_MASTERY_POINTS / 4;
+  const tenthsAt = (points: number) =>
+    experienceBonusTenths(experiencePercent(points * EXPERIENCE_XP_PER_POINT));
 
   it('a mid-experience carpenter banks its tenths toward the next whole plank', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
@@ -47,9 +52,10 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
     if (worker === null) throw new Error('staffed sawmill should have a worker');
     seedPoints(sim, worker, HALF_MASTERY);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
-    // The cycle's own grant lands first, so the credit is the curve at half mastery (50%): 7 tenths.
+    // The cycle's own grant lands first, so the credit is the curve at half mastery, short of a plank.
+    expect(tenthsAt(HALF_MASTERY)).toBeLessThan(OUTPUT_TENTHS_PER_UNIT);
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1); // no whole bonus unit yet
-    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(7);
+    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(tenthsAt(HALF_MASTERY));
   });
 
   it('uses the product specialization instead of faster-growing general trade experience', () => {
@@ -60,9 +66,10 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
     xp.set(CARPENTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP);
     seedPoints(sim, worker, QUARTER_MASTERY);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
-    // The completed plank raises its own specialization to a quarter of mastery (25%, 3 tenths). General
-    // trade XP from other products must not lend its mastered bonus to this one.
-    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(3);
+    // The completed plank raises its own specialization to a quarter of mastery. General trade XP from
+    // other products must not lend its mastered bonus to this one.
+    expect(tenthsAt(QUARTER_MASTERY)).toBeLessThan(tenthsAt(EXPERIENCE_MASTERY_POINTS));
+    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(tenthsAt(QUARTER_MASTERY));
   });
 
   it('a mastered carpenter (100%) makes two and a half planks: two shelved, five tenths banked', () => {

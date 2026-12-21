@@ -36,7 +36,7 @@ export const NATIONS: ArticleGroup = {
           list: [
             'Der [[job:hunter|Jäger]] bekommt aus jeder Beute {{nation.frank.cadaverPct}}% mehr Stücke, abgerundet.',
             'Chargenbonus: [[good:sword_short|Kurzschwert]] +{{nation.frank.swordShortBonus}}, [[good:sword_long|Langschwert]] +{{nation.frank.swordLongBonus}}, [[good:spear_iron|Eisenspeer]] +{{nation.frank.spearIronBonus}}, [[good:armor_chain|Kettenhemd]] +{{nation.frank.armorChainBonus}}, [[good:armor_plate|Plattenrüstung]] +{{nation.frank.armorPlateBonus}}.',
-            'In Werkstätten wächst der Erfahrungsbonus {{nation.frank.workshopCurveFactor}}-mal so schnell, also erreicht ein Handwerker die volle Leistung nach weniger Chargen. Die Erfahrung, die neue Berufe freischaltet, wächst wie bei allen anderen.',
+            'In Werkstätten zählt jede Charge {{nation.frank.workshopCurveFactor}}-fach für den Erfahrungsbonus, also erreicht ein Handwerker jede Stufe davon bis zur vollen Leistung nach weniger Chargen. Die Erfahrung, die neue Berufe freischaltet, wächst wie bei allen anderen.',
             'Ein Kind kostet {{nation.frank.childFoodExtra}} Nahrung mehr, als die Spielregeln sagen. Im Standardspiel sind das {{nation.frank.childFood}}, und nie mehr als {{family.childFoodMax}}, so viel fasst die Vorratskammer eines Hauses.',
           ],
           when: 'nation.frank.workshopCurveFactor',

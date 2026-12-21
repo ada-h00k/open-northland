@@ -36,7 +36,7 @@ export const NATIONS: ArticleGroup = {
           list: [
             '[[job:hunter|Охотник]] получает с каждой добычи на {{nation.frank.cadaverPct}}% больше штук, с округлением вниз.',
             'Бонус к партии: [[good:sword_short|Короткий Меч]] +{{nation.frank.swordShortBonus}}, [[good:sword_long|Длинный Меч]] +{{nation.frank.swordLongBonus}}, [[good:spear_iron|Железное Копье]] +{{nation.frank.spearIronBonus}}, [[good:armor_chain|Кольчуга]] +{{nation.frank.armorChainBonus}}, [[good:armor_plate|Пластинчатые Доспехи]] +{{nation.frank.armorPlateBonus}}.',
-            'В мастерских бонус опыта растёт в {{nation.frank.workshopCurveFactor}} раза быстрее, поэтому ремесленник выходит на полную выработку за меньшее число партий. Опыт, открывающий новые профессии, растёт как у всех.',
+            'В мастерских каждая партия засчитывается в бонус опыта в {{nation.frank.workshopCurveFactor}} раза, поэтому ремесленник доходит до любого его уровня, вплоть до полной выработки, за меньшее число партий. Опыт, открывающий новые профессии, растёт как у всех.',
             'Ребёнок стоит на {{nation.frank.childFoodExtra}} еды больше, чем по правилам матча. В стандартной игре это {{nation.frank.childFood}}, и никогда не больше {{family.childFoodMax}}: столько вмещает кладовая дома.',
           ],
           when: 'nation.frank.workshopCurveFactor',

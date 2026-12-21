@@ -12,6 +12,7 @@ import { fx, Simulation } from '../../../../../src/index.js';
 import {
   accrueBonusOutput,
   accrueDepositBonus,
+  OUTPUT_TENTHS_PER_UNIT,
 } from '../../../../../src/systems/economy/production/bonus-output.js';
 import { wearStepOf } from '../../../../../src/systems/equipment/index.js';
 import {
@@ -35,8 +36,10 @@ const TOOL_WOODEN = 11;
 const TOOL_IRON = 12;
 const CARPENTER_PLANK_TRACK = 4;
 const PLANK_XP_PER_BATCH = 7;
-/** Curve points the seeded worker stands on: 50 percent, so the tenths read as a sum, not a product. */
-const HALF_MASTERY_POINTS = EXPERIENCE_MASTERY_POINTS / 2;
+/** Raw XP the seeded worker stands on: a quarter of mastery, so the curve's tenths and a tool's read as a
+ *  sum, not a product. */
+const TRAINED_XP = (EXPERIENCE_MASTERY_POINTS / 4) * EXPERIENCE_XP_PER_POINT;
+const TRAINED_TENTHS = experienceBonusTenths(experiencePercent(TRAINED_XP));
 
 const WOODEN_TENTHS = toolBonusTenths(20);
 const IRON_TENTHS = toolBonusTenths(70);
@@ -69,24 +72,20 @@ describe('productionSystem credits a worn tool additively and wears it per cycle
     expect(sim.world.get(worker, Equipment).tool?.degreeOfUse).toBe(wearStepOf(ctxOf(sim), TOOL_IRON));
   });
 
-  it('a trained carpenter with a wooden tool: the curve at half mastery plus the tool, a SUM', () => {
+  it('a trained carpenter with a wooden tool: the curve plus the tool, a SUM', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const { mill, worker } = sawmill(sim, [[WOOD, 1]]);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
     sim.world
       .mut(worker, SettlerProgress)
-      .experience.set(
-        CARPENTER_PLANK_TRACK,
-        HALF_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT - PLANK_XP_PER_BATCH,
-      );
+      .experience.set(CARPENTER_PLANK_TRACK, TRAINED_XP - PLANK_XP_PER_BATCH);
     wearTool(sim, worker, TOOL_WOODEN);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
-    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(
-      experienceBonusTenths(experiencePercent(HALF_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT)) + WOODEN_TENTHS,
-    );
-    expect(
-      experienceBonusTenths(experiencePercent(HALF_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT)) + WOODEN_TENTHS,
-    ).toBe(9);
+    const credit = TRAINED_TENTHS + WOODEN_TENTHS;
+    expect(TRAINED_TENTHS).toBeGreaterThan(0);
+    expect(credit).toBeLessThan(OUTPUT_TENTHS_PER_UNIT); // all of it stays banked
+    expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1);
+    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(credit);
   });
 
   it('two iron-tool cycles flush one whole bonus plank, keeping the four tenths', () => {
@@ -135,14 +134,16 @@ describe('productionSystem credits a worn tool additively and wears it per cycle
     const { mill, worker } = sawmill(sim, []);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
     const ctx = ctxOf(sim);
-    sim.world
-      .mut(worker, SettlerProgress)
-      .experience.set(CARPENTER_PLANK_TRACK, HALF_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT);
+    sim.world.mut(worker, SettlerProgress).experience.set(CARPENTER_PLANK_TRACK, TRAINED_XP);
     wearTool(sim, worker, TOOL_IRON);
     accrueDepositBonus(sim.world, ctx, mill, worker, PLANK);
-    // 7 tenths from the curve plus the iron tool's 7: one whole plank shelved, 4 tenths banked.
-    expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1);
-    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(4);
+    // The curve's tenths plus the iron tool's pass a whole plank: it is shelved, the rest banked.
+    const credit = TRAINED_TENTHS + IRON_TENTHS;
+    expect(credit).toBeGreaterThanOrEqual(OUTPUT_TENTHS_PER_UNIT);
+    expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(
+      Math.trunc(credit / OUTPUT_TENTHS_PER_UNIT),
+    );
+    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(credit % OUTPUT_TENTHS_PER_UNIT);
     expect(sim.world.get(worker, Equipment).tool?.degreeOfUse).toBe(fx.fromInt(0)); // no wear
   });
 });

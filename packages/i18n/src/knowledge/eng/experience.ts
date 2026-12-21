@@ -14,7 +14,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           figure: {
             id: 'exp-curve',
-            caption: 'Every piece counts the same, up to 100%',
+            caption: 'The first pieces teach the most, then less and less, up to 100%',
           },
         },
         {
@@ -27,7 +27,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",
         },
         {
-          p: 'For the [[article:nations|Franks]] the experience bonus in workshops grows {{nation.frank.workshopCurveFactor}} times faster, so they reach full output in fewer batches. They earn the experience for new trades like everyone else.',
+          p: 'For the [[article:nations|Franks]] each workshop batch counts {{nation.frank.workshopCurveFactor}} times toward the experience bonus, so they reach every level of it, full output included, in fewer batches. They earn the experience for new trades like everyone else.',
           when: 'nation.frank.workshopCurveFactor',
         },
         {

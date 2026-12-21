@@ -36,7 +36,7 @@ export const NATIONS: ArticleGroup = {
           list: [
             '[[job:hunter|Myśliwy]] dostaje z każdej zdobyczy o {{nation.frank.cadaverPct}}% więcej sztuk, w zaokrągleniu w dół.',
             'Premia do partii: [[good:sword_short|Krótki Miecz]] +{{nation.frank.swordShortBonus}}, [[good:sword_long|Długi Miecz]] +{{nation.frank.swordLongBonus}}, [[good:spear_iron|Żelazna Włócznia]] +{{nation.frank.spearIronBonus}}, [[good:armor_chain|Kolczuga]] +{{nation.frank.armorChainBonus}}, [[good:armor_plate|Zbroja Płytowa]] +{{nation.frank.armorPlateBonus}}.',
-            'W warsztatach premia z doświadczenia rośnie {{nation.frank.workshopCurveFactor}} razy szybciej, więc rzemieślnik dochodzi do pełnej wydajności po mniejszej liczbie partii. Doświadczenie potrzebne do nowych zawodów przybywa jak u innych.',
+            'W warsztatach każda partia liczy się do premii z doświadczenia {{nation.frank.workshopCurveFactor}} razy, więc rzemieślnik dochodzi do każdego poziomu premii, aż po pełną wydajność, po mniejszej liczbie partii. Doświadczenie potrzebne do nowych zawodów przybywa jak u innych.',
             'Dziecko kosztuje o {{nation.frank.childFoodExtra}} jedzenia więcej, niż mówią zasady meczu. W grze standardowej to {{nation.frank.childFood}}, a nigdy więcej niż {{family.childFoodMax}}, bo tyle mieści spiżarnia domu.',
           ],
           when: 'nation.frank.workshopCurveFactor',
