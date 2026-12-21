@@ -10,6 +10,8 @@ import type { Command } from '../../../../src/core/commands/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../src/index.js';
 import { ownedSettlers } from '../../../../src/systems/ai-shared/seat-roster.js';
+import { BUILDER_CAP } from '../../../../src/systems/computer-player/index.js';
+import { GENERIC_COLLECTOR_TARGET, type WantedGood } from '../../../../src/systems/computer-player/workforce/collectors/index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
@@ -172,5 +174,18 @@ describe('workforce module - experience retention', () => {
       .decide()
       .filter((c) => c.kind === 'setJob' && (c.entity === green || c.entity === veteran));
     expect(released).toEqual([{ kind: 'setJob', entity: green, jobType: BUILDER }]);
+  });
+
+  it('hires a veteran wood gatherer for a collect-anything post beside the wood before a fresh man', () => {
+    // The first posts, the scout and the reserve leave the generic posts more men than they take.
+    const seat = seatWith(BUILDER_CAP + 4 + GENERIC_COLLECTOR_TARGET + 2, false);
+    placeResources(seat.sim, [RESOURCE_SPOTS.mud, RESOURCE_SPOTS.stone, RESOURCE_SPOTS.wood]);
+    seat.sim.step();
+    const [generic, woodPost] = [manAt(seat, seat.men.length - 1), manAt(seat, seat.men.length - 2)];
+    grant(seat, woodPost, WOOD_XP_TRACK, 2 * VETERAN_XP);
+    grant(seat, generic, WOOD_XP_TRACK, VETERAN_XP);
+    const posts = seat.decide().filter((c) => c.kind === 'setGatherGood');
+    expect(posts).toContainEqual({ kind: 'setGatherGood', entity: woodPost, goodType: WOOD });
+    expect(posts).toContainEqual({ kind: 'setGatherGood', entity: generic, goodType: null });
   });
 });

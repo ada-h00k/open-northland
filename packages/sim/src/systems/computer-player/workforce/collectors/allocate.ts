@@ -1,4 +1,4 @@
-import { JobAssignment, Settler } from '../../../../components/index.js';
+import { JobAssignment, Resource, Settler } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
@@ -406,7 +406,6 @@ export function allocateGenericCollectors(
   }
   const job = genericCollectorJob(ctx);
   if (job === null) return commands;
-  const veteranFirst = experienceRank(world, ctx, job);
   for (let hired = genericCollectors.length; hired < target; hired++) {
     if (!force.any()) break;
     const resource =
@@ -422,7 +421,9 @@ export function allocateGenericCollectors(
     if (resource === null) break; // no clearing good stands anywhere - no generic post
     const spot = flagSpotNear(world, ground.flags, resource, baseNode, taken);
     if (spot === null) break;
-    const spare = force.take(undefined, veteranFirst);
+    // A collector learns on the good he gathers, so the men most practised on the post's first good go first.
+    const goodType = world.tryGet(resource, Resource)?.goodType;
+    const spare = force.take(undefined, experienceRank(world, ctx, job, goodType));
     if (spare === null) break;
     commands.push({ kind: 'setJob', entity: spare, jobType: job });
     commands.push({ kind: 'setWorkFlag', entity: spare, x: spot.hx, y: spot.hy });
