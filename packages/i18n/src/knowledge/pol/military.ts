@@ -260,6 +260,19 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: 'Toporek',
+        },
+        {
+          list: [
+            '[[good:throwing_axe|Toporek]] wkłada się do torby. Żołnierz albo bohater, podchodząc do wroga, zatrzymuje się {{throwingAxe.min}}-{{throwingAxe.max}} pól od niego i rzuca, zanim ruszy do walki wręcz.',
+            'Rzut zabiera {{throwingAxe.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Jeden Toporek starcza na {{throwingAxe.throws}} rzutów, z przerwą {{throwingAxe.cooldown}} s między nimi. Kto niesie też [[good:javelin|Oszczep]], czeka na każdy z nich osobno.',
+            'Każde trafienie ogłusza człowieka albo zwierzę, które przeżyje, na {{throwingAxe.stun}} s: stoi tam, gdzie dostało, także gdy szło albo uciekało, a rzucający zdąży podejść i zadać cios. Trafienie ogłuszonego liczy ogłuszenie od nowa. Pojazdu nic nie ogłusza, a zamrożony pozostaje zamrożony.',
+            'Wytwarzają go tylko Wikingowie: ich kowal wykuwa jeden w Kuźni z {{throwingAxe.wood}} [[good:wood|Drewna]] i {{throwingAxe.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Toporek, który zdobyła.',
+            'Przełącznik Toporki u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią; łucznicy ich nie biorą. Nacja, która nie wytwarza Toporków, widzi przełącznik, gdy ma choć jeden w magazynach.',
+            'Poza tym rzuca się nim jak Oszczepem: w ludzi i zwierzęta, nigdy z wieży; może chybić, nie daje doświadczenia bojowego, zatruwa, gdy rzucający nosi [[good:poison|Truciznę]], nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]] i nie zatrzyma go tarcza, blokada strzał nacji ani [[good:potion_bark_skin|Mikstura Korowej Skóry]].',
+          ],
+        },
+        {
           h: 'Posterunek na wieży',
         },
         {
@@ -426,7 +439,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Do torby bohater bierze tylko [[good:amulet_strength|Amulet Siły]], [[good:amulet_defense|Amulet Obrony]], [[good:amulet_crithit|Amulet Precyzji]], [[good:amulet_speed|Amulet Wiatru]], [[good:amulet_frost|Amulet Mrozu]], [[good:balm_heal|Balsam Leczniczy]], [[good:poison|Trucizna]], [[good:potion_heal_small|Mała Mikstura Lecznicza]], [[good:potion_heal_big|Mikstura Lecznicza]], [[good:potion_berserker|Wywar Berserkera]], [[good:potion_bark_skin|Mikstura Korowej Skóry]], [[good:javelin|Oszczep]].',
+            'Do torby bohater bierze tylko [[good:amulet_strength|Amulet Siły]], [[good:amulet_defense|Amulet Obrony]], [[good:amulet_crithit|Amulet Precyzji]], [[good:amulet_speed|Amulet Wiatru]], [[good:amulet_frost|Amulet Mrozu]], [[good:balm_heal|Balsam Leczniczy]], [[good:poison|Trucizna]], [[good:potion_heal_small|Mała Mikstura Lecznicza]], [[good:potion_heal_big|Mikstura Lecznicza]], [[good:potion_berserker|Wywar Berserkera]], [[good:potion_bark_skin|Mikstura Korowej Skóry]], [[good:javelin|Oszczep]], [[good:throwing_axe|Toporek]].',
           ],
         },
       ],

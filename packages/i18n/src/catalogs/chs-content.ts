@@ -177,6 +177,7 @@ export const chsContent = {
     potion_berserker: '狂战士药剂',
     potion_bark_skin: '树皮药水',
     javelin: '标枪',
+    throwing_axe: '飞斧',
     poison: '毒药',
     beer: '啤酒',
     greek_fire: '希腊火',
@@ -279,6 +280,11 @@ export const chsContent = {
       title: '标枪',
       summary:
         '每个民族的一名士兵背包里带着标枪走向敌人，在几步之外停下投出，然后上前近战；下方摆着一到五支的堆。',
+    },
+    'throwing-axe': {
+      title: '飞斧',
+      summary:
+        '持剑和持矛的维京人向敌方弓箭手投掷飞斧：被击中者原地眩晕，投掷者上前出手，即使弓箭手正在走开。下方几名士兵同时带着标枪和飞斧。',
     },
     frost: {
       title: '霜冻',

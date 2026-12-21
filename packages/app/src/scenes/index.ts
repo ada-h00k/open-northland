@@ -59,6 +59,7 @@ import { maceBlowsScene } from './combat/mace-blows.js';
 import { overheadIconsScene } from './combat/overhead-icons.js';
 import { poisonScene } from './combat/poison.js';
 import { potionSipsScene } from './combat/potion-sips.js';
+import { throwingAxeScene } from './combat/throwing-axe.js';
 import { weaponFacingsScene } from './combat/weapon-facings.js';
 import { buildingDamageScene, buildingDamageVariantsScene } from './construction/building-damage.js';
 import { buildingDemolitionScene } from './construction/building-demolition.js';
@@ -235,6 +236,7 @@ export const SCENES: readonly SceneDefinition[] = [
   berserkerBrewScene,
   barkSkinScene,
   javelinScene,
+  throwingAxeScene,
   poisonScene,
   personalNamesScene,
   battleWearyScene,

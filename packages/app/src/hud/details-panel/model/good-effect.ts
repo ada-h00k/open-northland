@@ -101,6 +101,9 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));
   if (equip.arrowWard !== undefined) parts.push(arrowWardEffectClause(equip.arrowWard));
   if (equip.thrown !== undefined) parts.push(copy.thrown);
+  if (equip.thrown?.stunSeconds !== undefined) {
+    parts.push(formatMessage(copy.stun, { seconds: equip.thrown.stunSeconds }));
+  }
   const poison = equip.poisonOnHit;
   if (poison !== undefined) {
     parts.push(formatMessage(copy.poison, { pct: poison.damagePct, seconds: poison.seconds }));

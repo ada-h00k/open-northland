@@ -1162,6 +1162,7 @@ export const enGame = {
       rageMelee: 'hand-to-hand fighters only',
       arrowWard: 'After an arrow wound: {seconds} s with a {chance}% chance to turn each arrow',
       thrown: 'Thrown at an enemy closing in',
+      stun: 'Stuns whom it hits for {seconds} s',
       companyHold: 'Holds the company need for {minutes} min',
       uses: '{count} sips',
       throws: '{count} throws',
@@ -1743,6 +1744,10 @@ export const enGame = {
         giveJavelins: {
           label: 'Javelins',
           tip: 'Soldiers with a sword or a spear fetch a Javelin from the stores and throw it before closing in. Bowmen take none.',
+        },
+        giveThrowingAxes: {
+          label: 'Throwing axes',
+          tip: 'Soldiers with a sword or a spear fetch a Throwing axe from the stores and throw it before closing in. A hit stuns. Bowmen take none.',
         },
         givePoison: {
           label: 'Poison',

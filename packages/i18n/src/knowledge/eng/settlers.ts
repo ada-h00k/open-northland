@@ -525,6 +525,7 @@ export const SETTLERS: ArticleGroup = {
                 'Workers whose trade gains experience (not Carriers or Merchants)',
               ],
               ['[[good:javelin|Javelin]]', 'off', 'Soldiers with a sword or a spear'],
+              ['[[good:throwing_axe|Throwing axe]]', 'off', 'Soldiers with a sword or a spear'],
               ['[[good:food_simple|Food]]', 'off', 'Soldiers'],
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
               ['[[good:spice|Spices]]', 'off', 'Civilians, Workers, Soldiers'],

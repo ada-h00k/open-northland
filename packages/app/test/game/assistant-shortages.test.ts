@@ -102,7 +102,7 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveMead.byGroup.soldiers).toBe(3);
   });
 
-  it('counts for the javelins only the soldiers who fight with a sword or a spear', () => {
+  it('counts for each thrown good only the soldiers who fight with a sword or a spear', () => {
     const snapshot = snapshotOf([
       man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) }),
       man(2, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT) }),
@@ -114,6 +114,10 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveJavelins).toEqual({
       lacking: 1,
       byGroup: { civilians: 0, workers: 0, soldiers: 1 },
+    });
+    expect(shortages.giveThrowingAxes).toEqual({
+      lacking: 2,
+      byGroup: { civilians: 0, workers: 0, soldiers: 2 },
     });
   });
 

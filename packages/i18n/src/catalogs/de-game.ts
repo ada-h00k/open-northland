@@ -1238,6 +1238,7 @@ export const deGame = {
       rageMelee: 'nur für Nahkämpfer',
       arrowWard: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jeden Pfeil abprallen zu lassen',
       thrown: 'Wird auf nahende Feinde geworfen',
+      stun: 'Betäubt den Getroffenen für {seconds} s',
       companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',
@@ -1867,6 +1868,10 @@ export const deGame = {
         giveJavelins: {
           label: 'Wurfspeere',
           tip: 'Soldaten mit Schwert oder Speer holen einen Wurfspeer aus dem Lager und werfen ihn vor dem Nahkampf. Bogenschützen nehmen keinen.',
+        },
+        giveThrowingAxes: {
+          label: 'Wurfbeile',
+          tip: 'Soldaten mit Schwert oder Speer holen ein Wurfbeil aus dem Lager und werfen es vor dem Nahkampf. Ein Treffer betäubt. Bogenschützen nehmen keines.',
         },
         givePoison: {
           label: 'Gift',

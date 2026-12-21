@@ -1,5 +1,5 @@
 import type { EquipClass } from '@open-northland/data';
-import { MUNITION_JAVELIN } from '../weapons.js';
+import { MUNITION_JAVELIN, MUNITION_THROWING_AXE } from '../weapons.js';
 
 /** The gathered goods and coin carry their real `goodtypes.ini` typeIds, so a placed wood or stone
  *  resolves against either content base. The rest ride 100 above theirs, with synthetic
@@ -79,6 +79,7 @@ export const GOOD_GREEK_FIRE = 175;
 export const GOOD_BALM_HEAL = 176;
 export const GOOD_PARCHMENT = 177;
 export const GOOD_SPICE = 178;
+export const GOOD_THROWING_AXE = 180;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
@@ -223,6 +224,35 @@ const JAVELIN_THROWN = {
   damage: { 0: 3000, 1: 1500, 2: 1900, 3: 750, 4: 750, 6: 125, 7: 400, 8: 2250, 9: 3000 },
   hitSounds: { 0: 68, 1: 68, 2: 68, 3: 68, 4: 68, 6: 70, 7: 72 },
   missSounds: { 1: 78, 2: 79, 3: 77, 4: 79, 5: 77, 6: 79, 7: 79, 8: 79, 9: 77, 10: 77 },
+} as const;
+
+/**
+ * The throwing axe, our item and our balance: a lighter, quicker throw than the javelin, meant to catch a
+ * fleeing bowman. A soldier who carries it throws at an enemy 2 to 6 map points off, outside his own
+ * weapon's reach, waits 4 seconds before the next throw, and one axe in a slot is eight throws. Its blow is
+ * about a quarter of the javelin's on every armor; its sounds are the javelin's.
+ *
+ * Every hit stuns a survivor for {@link THROWING_AXE_STUN_SECONDS}: long enough for the thrower, from the
+ * far end of the band, to walk up and land his first blow on a target that stands where the axe struck it.
+ * Measured headless on the Viking wooden and iron spear and the short and long sword soldiers, each
+ * standing 6 map points from a bowman who stands still and throwing at once: from the release, 7 ticks of
+ * flight, 14 ticks of the throw clip after the release, up to 36 ticks of the walk to his reach and up to
+ * 18 ticks from the attack clip's start to its blow, 68 ticks at worst (the iron spear), 5.7 seconds. The
+ * stun adds one second and rounds up to whole seconds.
+ */
+const THROWING_AXE_THROWS = 8;
+const THROWING_AXE_STUN_SECONDS = 7;
+const THROWING_AXE_THROWN = {
+  clip: 'axe',
+  minRange: 2,
+  maxRange: 6,
+  speed: 6,
+  munitionType: MUNITION_THROWING_AXE,
+  cooldownSeconds: 4,
+  stunSeconds: THROWING_AXE_STUN_SECONDS,
+  damage: { 0: 750, 1: 375, 2: 475, 3: 190, 4: 190, 6: 30, 7: 100, 8: 560, 9: 750 },
+  hitSounds: JAVELIN_THROWN.hitSounds,
+  missSounds: JAVELIN_THROWN.missSounds,
 } as const;
 
 /**
@@ -488,6 +518,14 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     wears: true,
     uses: JAVELIN_THROWS,
     thrown: JAVELIN_THROWN,
+  },
+  {
+    typeId: GOOD_THROWING_AXE,
+    id: 'throwing_axe',
+    category: 'misc',
+    wears: true,
+    uses: THROWING_AXE_THROWS,
+    thrown: THROWING_AXE_THROWN,
   },
   {
     typeId: GOOD_POISON,

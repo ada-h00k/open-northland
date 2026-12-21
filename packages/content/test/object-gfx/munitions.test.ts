@@ -111,4 +111,18 @@ describe('shot shapes', () => {
     expect(shapes(2, 41)).toBe(short);
     expect(shapes(undefined, undefined)).toBe(short);
   });
+
+  it('draws a thrown good with the arrow at a stand-in shape until the pack draws it, on a throw either way', () => {
+    const JAVELIN = 4;
+    const AXE = 5;
+    const artless = shotShapeLookup(ir);
+    expect(resolveMunitionRefs(ir).byMunition[AXE]).toEqual(resolveMunitionRefs(ir).byMunition[ARROW]);
+    expect(artless(1, 40, AXE).length).toBeLessThan(artless(1, 40, JAVELIN).length);
+    const drawn = shotShapeLookup({
+      particles: [...(ir.particles ?? []), particle(5, { name: 'throwing_axe', munitionType: AXE })],
+    });
+    expect(drawn(1, 40, AXE)).toEqual({ length: 1, thickness: 1, thrown: true });
+    expect(drawn(1, 40, JAVELIN).thrown).toBe(true);
+    expect(drawn(1, 40, JAVELIN)).not.toEqual(drawn(1, 40, AXE));
+  });
 });

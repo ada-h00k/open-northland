@@ -176,6 +176,7 @@ export const deContent = {
     potion_berserker: 'Berserkertrank',
     potion_bark_skin: 'Rindenhauttrank',
     javelin: 'Wurfspeer',
+    throwing_axe: 'Wurfbeil',
     poison: 'Gift',
     beer: 'Bier',
     greek_fire: 'Griechisches Feuer',
@@ -283,6 +284,11 @@ export const deContent = {
       title: 'Wurfspeer',
       summary:
         'Ein Soldat jeder Nation geht mit einem Wurfspeer in der Tasche auf einen Feind zu, bleibt ein paar Schritte vor ihm stehen und wirft, bevor er in den Nahkampf geht; darunter liegen die Stapel von eins bis fünf.',
+    },
+    'throwing-axe': {
+      title: 'Wurfbeil',
+      summary:
+        'Wikinger mit Schwert und Speer werfen Wurfbeile auf feindliche Bogenschützen: Der Getroffene steht betäubt, während der Werfer herangeht und zuschlägt, auch wenn der Bogenschütze davongeht. Darunter tragen einige Wurfspeer und Wurfbeil.',
     },
     frost: {
       title: 'Frost',

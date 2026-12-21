@@ -176,6 +176,7 @@ export const plContent = {
     potion_berserker: 'Wywar Berserkera',
     potion_bark_skin: 'Mikstura Korowej Skóry',
     javelin: 'Oszczep',
+    throwing_axe: 'Toporek',
     poison: 'Trucizna',
     beer: 'Piwo',
     greek_fire: 'Ogień Grecki',
@@ -281,6 +282,11 @@ export const plContent = {
       title: 'Oszczep',
       summary:
         'Żołnierz każdej nacji podchodzi do wroga z Oszczepem w torbie, zatrzymuje się kilka kroków przed nim i rzuca, zanim ruszy do walki wręcz; niżej leżą stosy od jednego do pięciu.',
+    },
+    'throwing-axe': {
+      title: 'Toporek',
+      summary:
+        'Wikingowie z mieczem i włócznią rzucają Toporkiem w łuczników wroga: trafiony stoi ogłuszony, a rzucający podchodzi i zadaje cios, choćby łucznik uciekał. Niżej kilku niesie Oszczep i Toporek.',
     },
     frost: {
       title: 'Szron',

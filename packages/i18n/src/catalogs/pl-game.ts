@@ -1139,6 +1139,7 @@ export const plGame = {
       rageMelee: 'tylko walczący wręcz',
       arrowWard: 'Po ranie od strzały: {seconds} s z {chance}% szansy na odbicie każdej strzały',
       thrown: 'Rzucany we wroga przed starciem',
+      stun: 'Ogłusza trafionego na {seconds} s',
       companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
       uses: 'Łyków: {count}',
       throws: 'Rzutów: {count}',
@@ -1722,6 +1723,10 @@ export const plGame = {
         giveJavelins: {
           label: 'Oszczepy',
           tip: 'Żołnierze z mieczem lub włócznią biorą Oszczep z magazynu i rzucają nim, zanim ruszą do walki wręcz. Łucznicy ich nie biorą.',
+        },
+        giveThrowingAxes: {
+          label: 'Toporki',
+          tip: 'Żołnierze z mieczem lub włócznią biorą Toporek z magazynu i rzucają nim, zanim ruszą do walki wręcz. Trafiony stoi ogłuszony. Łucznicy ich nie biorą.',
         },
         givePoison: {
           label: 'Trucizna',

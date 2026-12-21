@@ -177,6 +177,7 @@ export const chtContent = {
     potion_berserker: '狂戰士藥劑',
     potion_bark_skin: '樹皮藥水',
     javelin: '標槍',
+    throwing_axe: '飛斧',
     poison: '毒藥',
     beer: '啤酒',
     greek_fire: '希臘火',
@@ -279,6 +280,11 @@ export const chtContent = {
       title: '標槍',
       summary:
         '每個民族的一名士兵背包裡帶著標槍走向敵人，在幾步之外停下投出，然後上前近戰；下方擺著一到五支的堆。',
+    },
+    'throwing-axe': {
+      title: '飛斧',
+      summary:
+        '持劍和持矛的維京人向敵方弓箭手投擲飛斧：被擊中者原地暈眩，投擲者上前出手，即使弓箭手正在走開。下方幾名士兵同時帶著標槍和飛斧。',
     },
     frost: {
       title: '霜凍',

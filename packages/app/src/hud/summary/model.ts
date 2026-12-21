@@ -56,7 +56,16 @@ export const SUMMARY_CATEGORIES: readonly SummaryCategorySpec[] = [
     id: 'armament',
     icon: 'sword_short',
     columns: [
-      ['sword_short', 'sword_long', 'bow_short', 'bow_long', 'spear_wooden', 'spear_iron', 'javelin'],
+      [
+        'sword_short',
+        'sword_long',
+        'bow_short',
+        'bow_long',
+        'spear_wooden',
+        'spear_iron',
+        'javelin',
+        'throwing_axe',
+      ],
       ['armor_wool', 'armor_leather', 'armor_chain', 'armor_plate'],
     ],
   },

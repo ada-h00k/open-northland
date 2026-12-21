@@ -219,25 +219,35 @@ const steadyPoints: FactReader = (base) => {
   return points;
 };
 
-const javelin = (base: KnowledgeBase) => equipOf(base, 'javelin')?.thrown;
+const thrownOf = (slug: string) => (base: KnowledgeBase) => equipOf(base, slug)?.thrown;
 
-/** How many of `input` one javelin is forged from. */
-const javelinInput = (input: string) => (base: KnowledgeBase) => {
+/** How many of `input` one `slug` thrown good is forged from. */
+const thrownInput = (slug: string, input: string) => (base: KnowledgeBase) => {
   const { goods } = base.content;
   const goodType = goods.find((good) => good.id === input)?.typeId;
-  return goods
-    .find((good) => good.id === 'javelin')
-    ?.productionInputs?.find((row) => row.goodType === goodType)?.amount;
+  return goods.find((good) => good.id === slug)?.productionInputs?.find((row) => row.goodType === goodType)
+    ?.amount;
 };
 
+/** The facts of thrown good `slug`, under `key`: its band, blow on a bare target, wait, throws, stun and
+ *  what one is forged from. */
+function thrownFacts(key: string, slug: string): Record<string, Fact> {
+  const thrown = thrownOf(slug);
+  return {
+    [`${key}.min`]: whole((base) => thrown(base)?.minRange),
+    [`${key}.max`]: whole((base) => thrown(base)?.maxRange),
+    [`${key}.damage`]: whole((base) => thrown(base)?.damage[systems.ARMOR_MATERIAL.NONE]),
+    [`${key}.cooldown`]: whole((base) => thrown(base)?.cooldownSeconds),
+    [`${key}.stun`]: whole((base) => thrown(base)?.stunSeconds),
+    [`${key}.throws`]: whole((base) => equipOf(base, slug)?.uses),
+    [`${key}.wood`]: whole(thrownInput(slug, 'wood')),
+    [`${key}.iron`]: whole(thrownInput(slug, 'iron')),
+  };
+}
+
 export const AIM_FACTS: Readonly<Record<string, Fact>> = {
-  'javelin.min': whole((base) => javelin(base)?.minRange),
-  'javelin.max': whole((base) => javelin(base)?.maxRange),
-  'javelin.damage': whole((base) => javelin(base)?.damage[systems.ARMOR_MATERIAL.NONE]),
-  'javelin.cooldown': whole((base) => javelin(base)?.cooldownSeconds),
-  'javelin.throws': whole((base) => equipOf(base, 'javelin')?.uses),
-  'javelin.wood': whole(javelinInput('wood')),
-  'javelin.iron': whole(javelinInput('iron')),
+  ...thrownFacts('javelin', 'javelin'),
+  ...thrownFacts('throwingAxe', 'throwing_axe'),
   'aim.spreadShort': strayFact(weaponMax('short_bow'), 0),
   'aim.spreadLong': strayFact(weaponMax('long_bow'), 0),
   'aim.spreadTower': strayFact(longestBowShot, 0),

@@ -3,11 +3,19 @@ import {
   arrowShapeById,
   DEFAULT_ARROW_SHAPE,
   JAVELIN_ARROW_SHAPE,
-  JAVELIN_SHAPE,
+  THROWING_AXE_ARROW_SHAPE,
+  THROWN_SHAPE,
 } from '../catalog/arrow-shapes.js';
-import { MUNITION_ARROW, MUNITION_JAVELIN } from '../catalog/ids/weapons.js';
+import { MUNITION_ARROW, MUNITION_JAVELIN, MUNITION_THROWING_AXE } from '../catalog/ids/weapons.js';
 import type { ContentIr } from '../ir/rows.js';
 import { particleRef } from './particles.js';
+
+/** The shape each thrown good's missile draws at without a sprite of its own in the pack, where the
+ *  arrow stands in for it. */
+const THROWN_ARROW_SHAPES: ReadonlyMap<number, ShotShape> = new Map([
+  [MUNITION_JAVELIN, JAVELIN_ARROW_SHAPE],
+  [MUNITION_THROWING_AXE, THROWING_AXE_ARROW_SHAPE],
+]);
 
 /** The particle the engine raises where a `createsmoke` weapon's shot lands: it names this record
  *  itself rather than through any table (original behavior). */
@@ -29,9 +37,9 @@ export function resolveMunitionRefs(ir: ContentIr | null): MunitionBinding {
     const trail = spawned === undefined || spawned === record ? undefined : particleRef(spawned);
     if (trail !== undefined) trailByMunition[record.munitionType] ??= trail;
   }
-  // A pack without a javelin particle draws the throw with its arrow.
+  // A pack without a thrown good's particle draws the throw with its arrow.
   const arrow = byMunition[MUNITION_ARROW];
-  if (arrow !== undefined) byMunition[MUNITION_JAVELIN] ??= arrow;
+  if (arrow !== undefined) for (const munition of THROWN_ARROW_SHAPES.keys()) byMunition[munition] ??= arrow;
   const smokeRecord = particles.find((p) => p.name === IMPACT_SMOKE_PARTICLE);
   const impactSmoke = smokeRecord === undefined ? undefined : particleRef(smokeRecord);
   return { byMunition, trailByMunition, ...(impactSmoke !== undefined ? { impactSmoke } : {}) };
@@ -71,9 +79,10 @@ export function shotShapeLookup(ir: ContentIr | null): ShotShapeLookup {
     const shape = id === undefined ? undefined : arrowShapeById(id);
     if (shape !== undefined) shapes.set(`${tribeType}:${jobType}`, shape);
   }
-  const ownJavelin = (ir?.particles ?? []).some((p) => p.munitionType === MUNITION_JAVELIN);
+  const drawn = new Set((ir?.particles ?? []).map((p) => p.munitionType));
   return (tribe, job, munition) => {
-    if (munition === MUNITION_JAVELIN) return ownJavelin ? JAVELIN_SHAPE : JAVELIN_ARROW_SHAPE;
+    const standIn = munition === undefined ? undefined : THROWN_ARROW_SHAPES.get(munition);
+    if (standIn !== undefined) return drawn.has(munition) ? THROWN_SHAPE : standIn;
     return shapes.get(`${tribe}:${job}`) ?? DEFAULT_ARROW_SHAPE;
   };
 }

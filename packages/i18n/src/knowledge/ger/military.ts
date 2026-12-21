@@ -260,6 +260,19 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: 'Wurfbeil',
+        },
+        {
+          list: [
+            'Ein [[good:throwing_axe|Wurfbeil]] kommt in einen Taschenplatz. Ein Soldat oder Held, der auf einen Feind zugeht, bleibt {{throwingAxe.min}}-{{throwingAxe.max}} Felder vor ihm stehen und wirft, bevor er in den Nahkampf geht.',
+            'Ein Wurf nimmt einem Feind ohne Rüstung {{throwingAxe.damage}} Gesundheit, durch Rüstung weniger. Ein Wurfbeil reicht für {{throwingAxe.throws}} Würfe mit {{throwingAxe.cooldown}} s Pause dazwischen. Wer auch einen [[good:javelin|Wurfspeer]] trägt, wartet auf jeden für sich.',
+            'Jeder Treffer betäubt einen Menschen oder ein Tier, das ihn überlebt, für {{throwingAxe.stun}} s: Es bleibt stehen, wo es getroffen wurde, auch wenn es ging oder floh, lange genug, dass der Werfer herankommt und zuschlägt. Ein Treffer auf einen Betäubten beginnt die Betäubung von vorn. Ein Fahrzeug wird nie betäubt, ein Gefrorener bleibt gefroren.',
+            'Nur die Wikinger stellen es her: Ihr Schmied schmiedet eines in der Schmiede aus {{throwingAxe.wood}} [[good:wood|Holz]] und {{throwingAxe.iron}} [[good:iron|Eisen]]. Jedes Volk kann ein erbeutetes Wurfbeil lagern, tragen und werfen.',
+            'Der Schalter Wurfbeile des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem; Bogenschützen nehmen keines. Ein Volk, das keine Wurfbeile herstellt, sieht den Schalter, sobald es eines im Lager hat.',
+            'Sonst wird es wie der Wurfspeer geworfen: auf Menschen und Tiere, nie von einem Turm; es kann danebengehen, bringt keine Kampferfahrung, vergiftet, wenn der Werfer [[good:poison|Gift]] trägt, brennt nie durch [[good:greek_fire|Griechisches Feuer]], und weder Schild noch Pfeilblock eines Volkes noch [[good:potion_bark_skin|Rindenhauttrank]] hält es auf.',
+          ],
+        },
+        {
           h: 'Turmposten',
         },
         {
@@ -438,7 +451,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:balm_heal|Heilbalsam]], [[good:poison|Gift]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_bark_skin|Rindenhauttrank]], [[good:javelin|Wurfspeer]].',
+            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:balm_heal|Heilbalsam]], [[good:poison|Gift]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_bark_skin|Rindenhauttrank]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]].',
           ],
         },
       ],

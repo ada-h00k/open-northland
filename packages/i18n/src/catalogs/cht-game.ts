@@ -1114,6 +1114,7 @@ export const chtGame = {
       rageMelee: '僅限近戰者',
       arrowWard: '被箭射傷後：{seconds} 秒內有 {chance}% 機率彈開每支箭',
       thrown: '近戰前投向逼近的敵人',
+      stun: '命中後使目標暈眩 {seconds} 秒',
       companyHold: '{minutes} 分鐘內社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
@@ -1688,6 +1689,10 @@ export const chtGame = {
         giveJavelins: {
           label: '標槍',
           tip: '持劍或持矛的士兵從倉庫領取標槍，並在近戰前投出。弓箭手不領取。',
+        },
+        giveThrowingAxes: {
+          label: '飛斧',
+          tip: '持劍或持矛的士兵從倉庫領取飛斧，並在近戰前投出。命中會使目標暈眩。弓箭手不領取。',
         },
         givePoison: {
           label: '毒藥',

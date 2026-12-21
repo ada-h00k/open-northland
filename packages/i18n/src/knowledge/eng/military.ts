@@ -260,6 +260,19 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: 'Throwing axe',
+        },
+        {
+          list: [
+            'A [[good:throwing_axe|Throwing axe]] goes in a bag slot. A soldier or hero walking up to an enemy stops {{throwingAxe.min}}-{{throwingAxe.max}} hexes away and throws it before closing in.',
+            'A throw takes {{throwingAxe.damage}} health off an unarmoured enemy, less through armour. One Throwing axe lasts {{throwingAxe.throws}} throws, with {{throwingAxe.cooldown}} s between them. A bearer who carries a [[good:javelin|Javelin]] too waits on each apart.',
+            'Every hit stuns a person or an animal it leaves alive for {{throwingAxe.stun}} s: it stands where it was struck, a walking or fleeing one too, long enough for the thrower to walk up and strike. A hit on a stunned body starts the stun again. Nothing stuns a vehicle, and a frozen body stays frozen.',
+            'Only the Vikings make it: their smith forges one in the Smithy from {{throwingAxe.wood}} [[good:wood|Wood]] and {{throwingAxe.iron}} [[good:iron|Iron]]. Every nation can store, carry and throw a Throwing axe it has got hold of.',
+            "The Assistant's Throwing axes switch sends each soldier with a sword or a spear for one; bowmen take none. A nation that does not make Throwing axes sees the switch once it has one in its stores.",
+            "Otherwise it is thrown like the Javelin: at people and animals, never from a tower; it can stray, earns no combat experience, poisons when the thrower carries [[good:poison|Poison]], never burns from [[good:greek_fire|Greek Fire]], and no shield, nation's arrow block or [[good:potion_bark_skin|Bark Skin Potion]] stops it.",
+          ],
+        },
+        {
           h: 'Tower post',
         },
         {
@@ -430,7 +443,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:balm_heal|Healing Balm]], [[good:poison|Poison]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]], [[good:potion_bark_skin|Bark Skin Potion]], [[good:javelin|Javelin]].",
+            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:balm_heal|Healing Balm]], [[good:poison|Poison]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]], [[good:potion_bark_skin|Bark Skin Potion]], [[good:javelin|Javelin]], [[good:throwing_axe|Throwing axe]].",
           ],
         },
       ],

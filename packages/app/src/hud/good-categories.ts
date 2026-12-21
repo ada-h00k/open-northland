@@ -62,6 +62,7 @@ const CATEGORY_BY_GOOD: Readonly<Record<string, number>> = {
   spear_wooden: 6,
   spear_iron: 6,
   javelin: 6,
+  throwing_axe: 6,
   sword_short: 6,
   sword_long: 6,
   armor_wool: 6,

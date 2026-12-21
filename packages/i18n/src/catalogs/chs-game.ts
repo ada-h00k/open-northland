@@ -1113,6 +1113,7 @@ export const chsGame = {
       rageMelee: '仅限近战者',
       arrowWard: '被箭射伤后：{seconds} 秒内有 {chance}% 几率弹开每支箭',
       thrown: '近战前投向逼近的敌人',
+      stun: '命中后使目标眩晕 {seconds} 秒',
       companyHold: '{minutes} 分钟内社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
@@ -1687,6 +1688,10 @@ export const chsGame = {
         giveJavelins: {
           label: '标枪',
           tip: '持剑或持矛的士兵从仓库领取标枪，并在近战前投出。弓箭手不领取。',
+        },
+        giveThrowingAxes: {
+          label: '飞斧',
+          tip: '持剑或持矛的士兵从仓库领取飞斧，并在近战前投出。命中会使目标眩晕。弓箭手不领取。',
         },
         givePoison: {
           label: '毒药',

@@ -30,6 +30,7 @@ export type GiveSwitchId =
   | 'giveSpeedAmulet'
   | 'giveWandererAmulet'
   | 'giveJavelins'
+  | 'giveThrowingAxes'
   | 'givePoison';
 
 export const GRANT_IDS: readonly AssistantGrantId[] = [
@@ -52,6 +53,7 @@ export const GRANT_IDS: readonly AssistantGrantId[] = [
   'giveSpeedAmulet',
   'giveWandererAmulet',
   'giveJavelins',
+  'giveThrowingAxes',
   'givePoison',
   'upgradeTools',
   'postGraduates',
@@ -83,6 +85,7 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
   giveSpeedAmulet: ['amulet_speed'],
   giveWandererAmulet: ['amulet_wanderer'],
   giveJavelins: ['javelin'],
+  giveThrowingAxes: ['throwing_axe'],
   givePoison: ['poison'],
 };
 /** The give switches in {@link GRANT_IDS} order. */

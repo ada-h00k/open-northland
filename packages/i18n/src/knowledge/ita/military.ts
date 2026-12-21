@@ -266,6 +266,19 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: 'Ascia da lancio',
+        },
+        {
+          list: [
+            "Un'[[good:throwing_axe|Ascia da lancio]] va in uno spazio della borsa. Un soldato o un eroe che avanza verso un nemico si ferma a {{throwingAxe.min}}-{{throwingAxe.max}} esagoni e la lancia prima del corpo a corpo.",
+            "Un lancio toglie {{throwingAxe.damage}} di salute a un nemico senza armatura, meno attraverso l'armatura. Un'Ascia da lancio basta per {{throwingAxe.throws}} lanci, con {{throwingAxe.cooldown}} s tra l'uno e l'altro. Chi porta anche un [[good:javelin|Giavellotto]] aspetta per ciascuno a parte.",
+            'Ogni colpo stordisce per {{throwingAxe.stun}} s una persona o un animale che sopravvive: resta fermo dove è stato colpito, anche se camminava o fuggiva, abbastanza perché chi lancia si avvicini e colpisca. Un colpo su chi è già stordito fa ripartire lo stordimento. Un veicolo non viene mai stordito, e un corpo congelato resta congelato.',
+            "La producono solo i Vichinghi: il loro fabbro ne forgia una nella Fucina con {{throwingAxe.wood}} [[good:wood|legno]] e {{throwingAxe.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un'Ascia da lancio di cui è entrata in possesso.",
+            "L'interruttore Asce da lancio dell'Assistente manda a prenderne una ogni soldato con spada o lancia; gli arcieri non ne prendono. Una nazione che non produce Asce da lancio vede l'interruttore quando ne ha una nei magazzini.",
+            'Per il resto si lancia come il Giavellotto: contro persone e animali, mai da una torre; può deviare, non dà esperienza di combattimento, avvelena quando chi lancia porta il [[good:poison|Veleno]], non brucia mai con il [[good:greek_fire|Fuoco greco]], e né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_bark_skin|Pozione pelle di corteccia]] la fermano.',
+          ],
+        },
+        {
           h: 'Postazione sulla torre',
         },
         {
@@ -440,7 +453,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Un eroe mette nella borsa solo questi oggetti: [[good:amulet_strength|Amuleto della forza]], [[good:amulet_defense|Amuleto della difesa]], [[good:amulet_crithit|Amuleto della precisione]], [[good:amulet_speed|Amuleto del vento]], [[good:amulet_frost|Amuleto del gelo]], [[good:balm_heal|Balsamo curativo]], [[good:poison|Veleno]], [[good:potion_heal_small|Pozione di guarigione piccola]], [[good:potion_heal_big|Pozione di guarigione]], [[good:potion_berserker|Infuso del berserker]], [[good:potion_bark_skin|Pozione pelle di corteccia]], [[good:javelin|Giavellotto]].',
+            'Un eroe mette nella borsa solo questi oggetti: [[good:amulet_strength|Amuleto della forza]], [[good:amulet_defense|Amuleto della difesa]], [[good:amulet_crithit|Amuleto della precisione]], [[good:amulet_speed|Amuleto del vento]], [[good:amulet_frost|Amuleto del gelo]], [[good:balm_heal|Balsamo curativo]], [[good:poison|Veleno]], [[good:potion_heal_small|Pozione di guarigione piccola]], [[good:potion_heal_big|Pozione di guarigione]], [[good:potion_berserker|Infuso del berserker]], [[good:potion_bark_skin|Pozione pelle di corteccia]], [[good:javelin|Giavellotto]], [[good:throwing_axe|Ascia da lancio]].',
           ],
         },
       ],

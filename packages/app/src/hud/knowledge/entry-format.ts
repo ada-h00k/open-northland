@@ -188,6 +188,9 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(equip.burningShots === true ? [messages().hud.goodEffect.burning] : []),
     ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
     ...(equip.arrowWard === undefined ? [] : [arrowWardEffectClause(equip.arrowWard)]),
+    ...(equip.thrown?.stunSeconds === undefined
+      ? []
+      : [formatMessage(messages().hud.goodEffect.stun, { seconds: equip.thrown.stunSeconds })]),
     ...factor(text.stepPenalty, equip.walkStepPenaltyPct),
     ...(companyHoldSeconds === undefined
       ? []

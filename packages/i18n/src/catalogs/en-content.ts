@@ -178,6 +178,7 @@ export const enContent = {
     potion_berserker: "Berserker's Brew",
     potion_bark_skin: 'Bark Skin Potion',
     javelin: 'Javelin',
+    throwing_axe: 'Throwing axe',
     poison: 'Poison',
     beer: 'Beer',
     greek_fire: 'Greek Fire',
@@ -284,6 +285,11 @@ export const enContent = {
       title: 'Javelin',
       summary:
         'A soldier of each nation walks up to an enemy with a Javelin in his bag, stops a few steps away and throws it before closing in; the piles of one to five lie below.',
+    },
+    'throwing-axe': {
+      title: 'Throwing axe',
+      summary:
+        'Viking swordsmen and spearmen throw Throwing axes at enemy bowmen: the one hit stands stunned while the thrower walks up and strikes, even a bowman walking away. Below, a few carry both a Javelin and a Throwing axe.',
     },
     frost: {
       title: 'Frost',

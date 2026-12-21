@@ -257,6 +257,19 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          h: '飛斧',
+        },
+        {
+          list: [
+            '[[good:throwing_axe|飛斧]]放在背包格裡。士兵或英雄走向敵人時，會在相距{{throwingAxe.min}}-{{throwingAxe.max}}格處停下投出，然後再上前近戰。',
+            '一次投擲讓無甲敵人失去{{throwingAxe.damage}}點生命，有護甲時更少。一把飛斧可投{{throwingAxe.throws}}次，兩次之間間隔{{throwingAxe.cooldown}}秒。同時攜帶[[good:javelin|標槍]]的人對兩者分別等待。',
+            '每次命中都會讓存活的人或動物暈眩{{throwingAxe.stun}}秒：目標停在被擊中的地方，即使正在行走或逃跑，投擲者有足夠時間走上前出手。擊中已暈眩的目標會重新開始計時。車輛從不暈眩，凍住的身體保持凍住。',
+            '只有維京人能製作：他們的鐵匠在鐵匠鋪用{{throwingAxe.wood}}份[[good:wood|木材]]和{{throwingAxe.iron}}份[[good:iron|鐵礦]]打造一把。任何民族都能存放、攜帶並投擲得到的飛斧。',
+            '助手的「飛斧」開關讓每個持劍或持矛的士兵去領取一把；弓箭手不領取。不製作飛斧的民族在倉庫裡有飛斧時才會看到這個開關。',
+            '其餘與標槍相同：只投向人和動物，塔上不投；會偏離，不給戰鬥經驗，投擲者攜帶[[good:poison|毒藥]]時使目標中毒，從不因[[good:greek_fire|希臘火]]燃燒，盾牌、民族的擋箭和[[good:potion_bark_skin|樹皮藥水]]都擋不住。',
+          ],
+        },
+        {
           h: '箭塔職位',
         },
         {
@@ -423,7 +436,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '英雄的背包只能裝：[[good:amulet_strength|力量護符]]、[[good:amulet_defense|防禦護符]]、[[good:amulet_crithit|精準護符]]、[[good:amulet_speed|疾風護符]]、[[good:amulet_frost|寒霜護符]]、[[good:balm_heal|治療藥膏]]、[[good:poison|毒藥]]、[[good:potion_heal_small|小型治療藥水]]、[[good:potion_heal_big|治療藥水]]、[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_bark_skin|樹皮藥水]]、[[good:javelin|標槍]]。',
+            '英雄的背包只能裝：[[good:amulet_strength|力量護符]]、[[good:amulet_defense|防禦護符]]、[[good:amulet_crithit|精準護符]]、[[good:amulet_speed|疾風護符]]、[[good:amulet_frost|寒霜護符]]、[[good:balm_heal|治療藥膏]]、[[good:poison|毒藥]]、[[good:potion_heal_small|小型治療藥水]]、[[good:potion_heal_big|治療藥水]]、[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_bark_skin|樹皮藥水]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]。',
           ],
         },
       ],

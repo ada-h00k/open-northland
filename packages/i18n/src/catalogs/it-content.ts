@@ -177,6 +177,7 @@ export const itContent = {
     potion_berserker: 'Infuso del berserker',
     potion_bark_skin: 'Pozione pelle di corteccia',
     javelin: 'Giavellotto',
+    throwing_axe: 'Ascia da lancio',
     poison: 'Veleno',
     beer: 'Birra',
     greek_fire: 'Fuoco greco',
@@ -284,6 +285,11 @@ export const itContent = {
       title: 'Giavellotto',
       summary:
         'Un soldato di ogni nazione avanza verso un nemico con un Giavellotto nella borsa, si ferma a pochi passi e lo lancia prima del corpo a corpo; sotto giacciono i mucchi da uno a cinque.',
+    },
+    'throwing-axe': {
+      title: 'Ascia da lancio',
+      summary:
+        "Vichinghi con spada e lancia lanciano Asce da lancio sugli arcieri nemici: il colpito resta stordito mentre il lanciatore si avvicina e colpisce, anche se l'arciere si allontana. Sotto, alcuni portano sia un Giavellotto sia un'Ascia da lancio.",
     },
     frost: {
       title: 'Brina',
