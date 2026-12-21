@@ -712,12 +712,17 @@ export const plGame = {
         few: '{left} z {count} porcji',
         many: '{left} z {count} porcji',
       },
+      pinchesLeft: {
+        one: '{left} z {count} szczypty',
+        few: '{left} z {count} szczypt',
+        many: '{left} z {count} szczypt',
+      },
       throwsLeft: {
         one: '{left} z {count} rzutu',
         few: '{left} z {count} rzutów',
         many: '{left} z {count} rzutów',
       },
-      takeOffSplits: 'Rozpada się z powrotem na: {goods}.',
+      takeOffLeaves: 'Odłożony zostaje jako: {good}.',
       carrying: 'niesie',
       towards: 'do {place}',
       idleReasons: {
@@ -1095,6 +1100,7 @@ export const plGame = {
         miller: 'Młynarze',
         baker: 'Piekarze',
         brewer: 'Piwowarzy',
+        dryer: 'Suszarze',
         fisher: 'Rybacy',
         herbalist: 'Zielarze',
         druid: 'Druidzi',
@@ -1119,6 +1125,7 @@ export const plGame = {
       heal: 'Leczy {pct}% zdrowia',
       hunger: 'Przywraca {pct}% Energii',
       fatigue: 'Przywraca {pct}% Wytrzymałości',
+      mealBonus: 'Każdy posiłek przywraca dodatkowo {hunger}% Energii i {fatigue}% Wytrzymałości',
       drainRelief: 'Energia i Wytrzymałość spadają o {pct}% wolniej przez {minutes} min',
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
       damageDealt: '+{pct}% obrażeń',
@@ -1143,6 +1150,7 @@ export const plGame = {
       applications: 'Użyć: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
+      pinches: 'Szczypt: {count}',
       soldierOnly: 'W ekwipunku żołnierza: {effect}',
     },
     buildingPanel: {
@@ -1466,7 +1474,7 @@ export const plGame = {
         partner: 'pary',
         children: 'dzieci',
         weapon: 'broni',
-        mead: 'miodu pitnego',
+        mead: 'miodu pitnego lub przypraw',
       },
       lackTitle: 'Bez {what}',
       lackCount: 'Bez {what}: {count}',
@@ -1670,6 +1678,10 @@ export const plGame = {
         giveBeer: {
           label: 'Piwo',
           tip: 'Każdy dorosły mężczyzna bez piwa, poza żołnierzami, pójdzie po nie do magazynu. Łyk wstrzymuje spadek towarzystwa.',
+        },
+        giveSpice: {
+          label: 'Przyprawy',
+          tip: 'Każdy dorosły mężczyzna bez przypraw pójdzie po nie do magazynu. Szczypta przy posiłku daje więcej energii i wytrzymałości.',
         },
         giveHealingPotions: {
           label: 'Mikstury Lecznicze',

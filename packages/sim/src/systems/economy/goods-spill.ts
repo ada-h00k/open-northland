@@ -121,9 +121,9 @@ function addTo(held: Map<number, number>, goodType: number, amount: number): voi
 
 /**
  * What a fallen character leaves beside its bones: its carried load, shoes and a tool still at least 90%
- * whole, and every other slot holding an unused good, one unit each, unused provisions as the food and mead
- * they were formed from (our rule). Original behavior: only a soldier drops his weapon, so a hero's class
- * weapon dies with him. Call it before the destroy.
+ * whole, and every other slot holding an unused good, one unit each, unused provisions as the food alone (our
+ * rule). Original behavior: only a soldier drops his weapon, so a hero's class weapon dies with him. Call it
+ * before the destroy.
  *
  * Approximation: `misc.ini` `[tribelandscapeLinkData]` leaves a human death only the `skeleton` decal
  * and keeps the goods-bearing cadaver for the animal tribes.

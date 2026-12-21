@@ -102,7 +102,7 @@ describe('equipment sockets', () => {
           label: 'Provisions',
           conditionPct,
           uses: { left, rated: 2, unit: 'portions' },
-          formedFrom: ['Food', 'Mead'],
+          setsDownAs: 'Food',
         }) as const;
       const [drink, whole, eaten] = equipmentSockets(
         [row('misc', [mead, provisions(100, 2), provisions(50, 1)])],
@@ -111,7 +111,7 @@ describe('equipment sockets', () => {
       expect(drink?.tooltip).toBe('Bag: Mead · 2 of 3 sips · Swap\nEnergy and Stamina drop slower');
       expect(whole?.tooltip).toBe('Bag: Provisions · 2 of 2 portions · Swap');
       expect(whole?.kind === 'item' ? whole.removeLabel : null).toBe(
-        'Take off: Provisions\nSplits back into Food and Mead.',
+        'Take off: Provisions\nSet down, it becomes Food.',
       );
       // Part-eaten provisions are lost, as any part-used item.
       expect(eaten?.kind === 'item' ? eaten.removeLabel : null).toBe(

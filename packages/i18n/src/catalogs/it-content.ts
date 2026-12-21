@@ -16,6 +16,7 @@ export const itContent = {
     miller: 'Mugnaio',
     baker: 'Fornaio',
     brewer: 'Birraio',
+    dryer: 'Essiccatore',
     fisher: 'Pescatore',
     herbalist: 'Erborista',
     druid: 'Druido',
@@ -58,6 +59,7 @@ export const itContent = {
     work_bakery_00: 'Bottega del fornaio 1',
     work_bakery_01: 'Bottega del fornaio 2',
     work_brewery: 'Distilleria',
+    work_drying_house: 'Essiccatoio',
     work_animal_farm: 'Allevamento',
     work_tailor_00: 'Bottega del sarto 1',
     work_tailor_01: 'Bottega del sarto 2',
@@ -109,6 +111,8 @@ export const itContent = {
       "L'infuso del berserker è preparato solo dal druido dei vichinghi, nella grande capanna dell'alchimista. Un soldato che combatte corpo a corpo ne beve un sorso da solo quando nello scontro va a segno un colpo. Allora entra in furia: colpisce e cammina più in fretta, e i colpi lo feriscono meno. Finita la furia, per un po' è più lento del solito.",
     potion_bark_skin:
       "La pozione pelle di corteccia è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. La sua pelle si indurisce allora come corteccia e per un po' la maggior parte delle frecce rimbalza su di lui senza danno. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre.",
+    spice:
+      "Solo l'essiccatore saraceno ed egizio prepara le spezie, dalle erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto di cibo o torta, e il pasto gli dà più energia e resistenza, a casa e fuori. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
   },
   goods: {
     wood: 'Legno',
@@ -178,6 +182,7 @@ export const itContent = {
     greek_fire: 'Fuoco greco',
     balm_heal: 'Balsamo curativo',
     parchment: 'Pergamena',
+    spice: 'Spezie',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -953,6 +958,11 @@ export const itContent = {
       summary:
         "Quattro coloni camminano verso est e dopo pochi passi la loro energia scende al livello a cui si beve l'idromele. Un civile, un soldato e un soldato a cui è vietata la rigenerazione si fermano lungo la strada, bevono un sorso di idromele come quando mangiano e ripartono, con energia e resistenza che calano più lentamente. Un secondo soldato con la rigenerazione vietata passa accanto a un soldato nemico, lascia chiuso l'idromele e prosegue.",
     },
+    'spice-meal': {
+      title: 'Pasto speziato',
+      summary:
+        'Due coloni affamati e stanchi vanno al quartier generale e mangiano. Quello a nord porta delle Spezie e ne usa uno dei cinque pizzichi per il pasto, così riparte con il 15% di Energia e il 15% di Resistenza in più di quello a sud, che non ne porta. Sotto di loro ci sono mucchi da una a cinque Spezie.',
+    },
     'settler-effects': {
       title: 'Effetti sui coloni',
       summary:
@@ -971,7 +981,7 @@ export const itContent = {
     'provisions-set-down': {
       title: 'Posare le provviste',
       summary:
-        'Due soldati portano provviste, uno intere e uno con una porzione già mangiata. Entrambi le posano: le provviste intere si dividono in cibo ai piedi del soldato e idromele accanto, quelle già iniziate vanno perse.',
+        'Due soldati portano provviste, uno intere e uno con una porzione già mangiata. Entrambi le posano: le provviste intere diventano cibo ai piedi del soldato, quelle già iniziate vanno perse.',
     },
     'scout-claim': {
       title: 'Un esploratore reclama un animale',

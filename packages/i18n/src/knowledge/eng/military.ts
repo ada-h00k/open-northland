@@ -138,7 +138,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Good', 'How many'],
             rows: [
               [
-                'Every weapon and armour, [[good:shoes|Shoes]], [[good:mead|Mead]], every potion and amulet',
+                'Every weapon and armour, [[good:shoes|Shoes]], [[good:mead|Mead]], [[good:spice|Spices]], every potion and amulet',
                 '{{barracks.gearStock}}',
               ],
               ['Food', '{{barracks.foodStock}}'],
@@ -515,7 +515,7 @@ export const MILITARY: ArticleGroup = {
               ],
             ],
             num: [1, 2, 3],
-            foot: "Posts and Carrier places are on the tower's card.",
+            foot: "Posts and Carrier places are on the tower's card. A tower holds as many [[good:spice|Spices]] as Mead.",
           },
         },
         {
@@ -526,7 +526,7 @@ export const MILITARY: ArticleGroup = {
             'Only the right archer can take a post: [[job:soldier_bow_short|Short Bow Archer]] or [[job:soldier_bow_long|Longbow Archer]]. You assign him like a workplace.',
             'An archer who takes a different weapon loses the post.',
             "The crew eats from the tower's stock and sleeps at the post. They come down for food only when the stock runs out.",
-            "The Assistant sends a tower's archers down only for [[good:mead|Mead]]. Other equipment you order for them yourself.",
+            "The Assistant sends a tower's archers down only for [[good:mead|Mead]] and [[good:spice|Spices]]. Other equipment you order for them yourself.",
             '"Release the garrison" brings the archers out of the tower and selects them, so you can give them an order right away. A move order also takes an archer off his post.',
           ],
         },

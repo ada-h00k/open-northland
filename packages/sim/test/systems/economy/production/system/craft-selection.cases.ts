@@ -1,4 +1,4 @@
-import type { ContentSet } from '@open-northland/data';
+import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Building,
@@ -44,6 +44,8 @@ const PLANK = 2;
 const FOOD = 3;
 /** A good typeId the forge has no recipe for - the invalid/orphaned-pick cases. */
 const UNMADE = 99;
+/** The fixture's one nation, whose look the forge stands as. */
+const VIKING = 1;
 
 function forge(sim: Simulation, wood: number): { forge: Entity; smith: Entity } {
   spawnSettler(sim, WOODCUTTER, 9, 9); // the tech enabler - plank is gated on a woodcutter existing
@@ -85,6 +87,61 @@ describe('productionSystem - per-product recipes and the craft selection', () =>
     const stock = sim.world.get(f, Stockpile).amounts;
     expect(stock.get(FOOD)).toBe(4);
     expect(stock.get(PLANK) ?? 0).toBe(0);
+  });
+
+  it("a house of a nation with its own recipe for a product crafts it from that recipe's inputs", () => {
+    const base = testContent();
+    const ownPlank = {
+      nations: [VIKING],
+      recipe: {
+        inputs: [{ goodType: WOOD, amount: 2 }],
+        outputs: [{ goodType: PLANK, amount: 1 }],
+        ticks: 20,
+      },
+    };
+    const content = parseContentSet({
+      ...base,
+      buildings: base.buildings.map((b) => (b.typeId === FORGE ? { ...b, nationRecipes: [ownPlank] } : b)),
+    });
+    const sim = new Simulation({ seed: 1, content });
+    const { forge: f, smith } = forge(sim, 4);
+    setProductionGoods(sim.world, ctxOf(sim), { kind: 'setProductionGoods', entity: smith, goods: [PLANK] });
+    runCycles(sim, 2);
+    const stock = sim.world.get(f, Stockpile).amounts;
+    expect(stock.get(WOOD)).toBe(0);
+    expect(stock.get(PLANK)).toBe(2);
+  });
+
+  it("remembers the start gate's answer by the nation's own recipe", () => {
+    const base = testContent();
+    const plankFromFood = {
+      nations: [VIKING],
+      recipe: {
+        inputs: [{ goodType: FOOD, amount: 1 }],
+        outputs: [{ goodType: PLANK, amount: 1 }],
+        ticks: 20,
+      },
+    };
+    const content = parseContentSet({
+      ...base,
+      // A tribe with a technology table makes the gate's answer one it remembers; no trade gates a good.
+      tribes: base.tribes.map((tribe) => ({ ...tribe, technology: { houses: [] }, jobEnables: [] })),
+      buildings: base.buildings.map((b) =>
+        b.typeId === FORGE ? { ...b, nationRecipes: [plankFromFood] } : b,
+      ),
+    });
+    const sim = new Simulation({ seed: 1, content });
+    const { forge: f, smith } = forge(sim, 0);
+    sim.world.mut(f, Stockpile).amounts.set(FOOD, 4);
+    setProductionGoods(sim.world, ctxOf(sim), { kind: 'setProductionGoods', entity: smith, goods: [PLANK] });
+    // Checked every tick: the answer is current while a batch runs with the next one's food on the shelf.
+    const findings: string[] = [];
+    for (let t = 0; t < (CYCLE_TICKS + 1) * 2 + 1; t++) {
+      productionSystem(sim.world, nextTickCtxOf(sim));
+      findings.push(...sim.world.verifyCaches());
+    }
+    expect(findings).toEqual([]);
+    expect(sim.world.get(f, Stockpile).amounts.get(PLANK)).toBe(2);
   });
 
   it('an empty selection removes the component, making every product unlimited', () => {

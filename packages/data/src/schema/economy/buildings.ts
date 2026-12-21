@@ -39,6 +39,14 @@ export const Recipe = z.strictObject({
 });
 export type Recipe = z.infer<typeof Recipe>;
 
+/** A recipe some nations' houses run in place of the type's shared recipe for the same product (the
+ *  Saracen and Egyptian mint's wanderer's amulet of spices). */
+export const NationRecipe = z.strictObject({
+  nations: z.array(TypeId).min(1),
+  recipe: Recipe,
+});
+export type NationRecipe = z.infer<typeof NationRecipe>;
+
 /**
  * The coarse building classes, mapped from the original `logichousetype` `logicmaintype`. Which specific
  * building (headquarters vs a stock, which workplace) is carried by `id`.
@@ -87,6 +95,9 @@ export const BuildingType = z.strictObject({
    * `produces` multiplicity as the amount. Field-farmed goods form no recipe.
    */
   recipes: z.array(Recipe).default([]),
+  /** Nations' own recipes, each for a product one of {@link recipes} makes, from the goods'
+   *  `tribeProductionInputs`. A house of one of those nations makes the product by it. */
+  nationRecipes: z.array(NationRecipe).optional(),
   /**
    * Build-material cost, joined onto the logic record from the graphics table's `[GfxHouse]`
    * `LogicConstructionGoods` line (`DataCnmd/budynki12/houses/houses.ini`, keyed by the same `LogicType`
@@ -144,3 +155,30 @@ export const BuildingType = z.strictObject({
   source: Provenance.optional(),
 });
 export type BuildingType = z.infer<typeof BuildingType>;
+
+/** The recipes a house of `nation` runs at a type: the shared ones, each nation recipe of `nation` in place
+ *  of the shared recipe for its product. A nation of no recipe of its own, or none, runs the shared ones. */
+export function recipesForNation(
+  type: Pick<BuildingType, 'recipes' | 'nationRecipes'>,
+  nation: number | undefined,
+): readonly Recipe[] {
+  if (type.nationRecipes === undefined || nation === undefined) return type.recipes;
+  const own = new Map<number, Recipe>();
+  for (const entry of type.nationRecipes) {
+    const product = entry.recipe.outputs[0]?.goodType;
+    if (product !== undefined && entry.nations.includes(nation) && !own.has(product))
+      own.set(product, entry.recipe);
+  }
+  if (own.size === 0) return type.recipes;
+  return type.recipes.map((recipe) => {
+    const product = recipe.outputs[0]?.goodType;
+    return (product === undefined ? undefined : own.get(product)) ?? recipe;
+  });
+}
+
+/** The nations a type has recipes of their own for, ascending. */
+export function recipeNationsOf(type: Pick<BuildingType, 'nationRecipes'>): readonly number[] {
+  const nations = new Set<number>();
+  for (const entry of type.nationRecipes ?? []) for (const nation of entry.nations) nations.add(nation);
+  return [...nations].sort((a, b) => a - b);
+}

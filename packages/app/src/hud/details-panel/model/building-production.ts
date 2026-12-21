@@ -1,3 +1,4 @@
+import { recipesForNation } from '@open-northland/data';
 import { goodName } from '@open-northland/i18n';
 import {
   entityById,
@@ -202,7 +203,7 @@ export function productionModel(
   const held = liveAmounts(ent.components.Stockpile);
   const costFactor = customRulesIn(snapshot).productionCostFactor;
   const inputsByProduct = new Map<number, RecipeInputModel[]>();
-  for (const recipe of def?.recipes ?? []) {
+  for (const recipe of def === undefined ? [] : recipesForNation(def, nation)) {
     const product = recipe.outputs[0]?.goodType;
     if (product === undefined || inputsByProduct.has(product)) continue;
     inputsByProduct.set(product, recipeInputs(ctx, recipe.inputs, held, costFactor));

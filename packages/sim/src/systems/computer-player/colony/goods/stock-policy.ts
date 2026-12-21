@@ -40,6 +40,8 @@ export const COLONY_BUILDING_FLOOR: Readonly<Record<string, number>> = {
  *  wooden one while home cannot spare enough of it. */
 const SHOES_ID = 'shoes';
 const MEAD_ID = 'mead';
+/** Carried in mead's place by the nations that make no mead. */
+const SPICE_ID = 'spice';
 const TOOL_IRON_ID = 'tool_iron';
 const TOOL_WOODEN_ID = 'tool_wooden';
 /** A settler good's store past those who still lack one: worn units to replace. */
@@ -248,7 +250,7 @@ function settlerReserve(
 ): Map<number, number> {
   const { ctx } = env;
   const reserve = new Map<number, number>();
-  for (const id of [SHOES_ID, MEAD_ID]) {
+  for (const id of [SHOES_ID, MEAD_ID, SPICE_ID]) {
     const good = goodTypeByContentId(ctx.content, id)?.typeId;
     if (good !== undefined) reserve.set(good, gearReserve(env, people, good));
   }

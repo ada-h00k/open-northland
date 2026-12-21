@@ -236,6 +236,9 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: 'A settler with [[good:spice|Spices]] in his bag uses one pinch with every meal of Food or Cake, at home and away, and gets +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. A bush uses no pinch.',
+        },
+        {
           p: "A settler also eats from a workshop's stock. Where Cake and Food lie at one place, a store, his home or a workshop, he takes the Cake first: Food has more uses. Where he goes to eat is decided by distance.",
         },
         {
@@ -524,6 +527,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:javelin|Javelin]]', 'off', 'Soldiers with a sword or a spear'],
               ['[[good:food_simple|Food]]', 'off', 'Soldiers'],
               ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
+              ['[[good:spice|Spices]]', 'off', 'Civilians, Workers, Soldiers'],
               ['Healing potions', 'off', 'Civilians, Workers, Soldiers'],
               ['[[good:balm_heal|Healing Balm]]', 'off', 'Civilians, Workers, Soldiers'],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
@@ -602,9 +606,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]] from it.",
+            "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]] and [[good:spice|Spices]] from it.",
             "The Assistant doesn't hand out stock below the [[article:hauling|storage minimum]].",
-            "With Food on, a soldier without it takes [[good:food_simple|Food]] from a store before he fetches Mead, so the two turn at once into [[good:provisions|Provisions]] in his bag. A soldier with Provisions or a Wanderer's Amulet gets neither Food nor Mead, and one with a Nourishing potion gets no Food.",
+            "With Food on, a soldier without it takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, so the two turn at once into [[good:provisions|Provisions]] in his bag. A soldier with Provisions or a Wanderer's Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.",
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
             "The Assistant hands [[good:potion_berserker|Berserker's Brew]] and the [[good:potion_bark_skin|Bark Skin Potion]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
@@ -680,15 +684,18 @@ export const SETTLERS: ArticleGroup = {
           p: 'Only the Franks brew [[good:beer|Beer]], in the [[building:work_brewery|Brewery]], from 1 [[good:wheat|Wheat]] and 1 [[good:water|Water]]. It is carried like Mead. A sip restores nothing: once the time is up, Social Motivation falls again and he takes the next sip. Soldiers neither drink nor fetch Beer, as their Social Motivation never falls. Other nations see the Beer switch in the assistant only once they hold at least one mug in stock.',
         },
         {
+          p: 'Saracens and Egyptians brew no Mead. Their [[job:dryer|Dryer]] dries [[good:spice|Spices]] in the [[building:work_drying_house|Drying House]] from {{spice.herb}} [[good:herb|Herbs]]. They are carried like Mead. A unit holds {{spice.uses}} pinches: every meal of Food or Cake, at home and away, uses one and gives +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. Any nation can carry Spices it obtains.',
+        },
+        {
           h: "A soldier's food",
         },
         {
           list: [
             'A soldier can carry Food in his bag, one piece per slot. He fetches it from a store like Mead: order it in his panel or switch on Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats it where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
-            "A piece of Food and a Mead in a soldier's bag turn at once into [[good:provisions|Provisions]], which take one slot. A soldier holding one of the two takes the other even with a full bag: the Provisions form in the slot of the first. Opened Mead makes Provisions too, but of their {{draught.provisionsUses}} portions they keep only the share of sips left in the bottle, rounded up.",
+            "A piece of Food and a Mead or [[good:spice|Spices]] in a soldier's bag turn at once into [[good:provisions|Provisions]], which take one slot. A soldier holding one of the two takes the other even with a full bag: the Provisions form in the slot of the first. Opened Mead or opened Spices make Provisions too, but of their {{draught.provisionsUses}} portions they keep only the share of sips or pinches left, rounded up.",
             'Provisions hold {{draught.provisionsUses}} portions. A portion gives +{{draught.provisionsEnergyPct}}% Energy and +{{draught.provisionsStaminaPct}}% Stamina and slows their drop like a sip of Mead. A soldier eats one when Energy or Stamina drops to {{draught.provisionsEatPct}}%, so the whole portion fits, and no earlier sip or portion still works, or whenever either drops to {{need.drivePct}}%. Above that he keeps them whole and drinks any other Mead he carries.',
             'Only soldiers carry Food and Provisions. A soldier who takes another profession puts unopened Food on the ground.',
-            'Provisions never go into a store or onto the ground. When a soldier puts them down, takes another profession or dies, unopened Provisions fall apart into Food and Mead on the ground, and opened ones are lost.',
+            'Provisions never go into a store or onto the ground. When a soldier puts them down, takes another profession or dies, unopened Provisions stay on the ground as Food, whatever they formed from, and opened ones are lost.',
           ],
         },
         {
@@ -752,7 +759,7 @@ export const SETTLERS: ArticleGroup = {
             'Different amulets work together: Strength and Precision give ×{{amulet.comboFactor}} on a lucky roll.',
             'A critical blow can break the swing of the enemy it hits before that swing lands and stun him for {{amulet.stunSeconds}} s. The chance is {{amulet.stunBasePct}}% plus the percent of health the blow took. Vehicles are not affected.',
             'With a Nourishing Amulet a settler never goes to eat, and with an Amulet of Stamina he never goes to sleep.',
-            "With a Wanderer's Amulet a settler drinks no Mead, and the Assistant does not send him for Mead.",
+            "With a Wanderer's Amulet a settler drinks no Mead, and the Assistant sends him for neither Mead nor Spices.",
           ],
         },
         {

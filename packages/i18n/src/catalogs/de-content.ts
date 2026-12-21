@@ -16,6 +16,7 @@ export const deContent = {
     miller: 'Müller',
     baker: 'Bäcker',
     brewer: 'Braumeister',
+    dryer: 'Dörrer',
     fisher: 'Fischer',
     herbalist: 'Kräutergärtner',
     druid: 'Druide',
@@ -58,6 +59,7 @@ export const deContent = {
     work_bakery_00: 'Bäckerei (Stufe 1)',
     work_bakery_01: 'Bäckerei (Stufe 2)',
     work_brewery: 'Brauerei',
+    work_drying_house: 'Dörrhaus',
     work_animal_farm: 'Viehzüchterei',
     work_tailor_00: 'Näherei (Stufe 1)',
     work_tailor_01: 'Näherei (Stufe 2)',
@@ -108,6 +110,8 @@ export const deContent = {
       'Den Berserkertrank braut nur der Druide der Wikinger, in der großen Alchemistenhütte. Ein Nahkämpfer trinkt von selbst einen Schluck, sobald im Kampf ein Hieb trifft. Dann gerät er in Raserei: Er schlägt und läuft schneller, und Hiebe verletzen ihn weniger. Ist die Raserei vorbei, ist er eine Zeit lang langsamer als sonst.',
     potion_bark_skin:
       'Den Rindenhauttrank braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, sobald ihn ein Pfeil verwundet. Seine Haut wird dann hart wie Rinde, und eine Zeit lang prallen die meisten Pfeile ohne Schaden von ihm ab. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt.',
+    spice:
+      'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit aus Nahrung oder Kuchen eine Prise, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
   },
   goods: {
     wood: 'Holz',
@@ -177,6 +181,7 @@ export const deContent = {
     greek_fire: 'Griechisches Feuer',
     balm_heal: 'Heilbalsam',
     parchment: 'Pergament',
+    spice: 'Gewürze',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -950,6 +955,11 @@ export const deContent = {
       summary:
         'Vier Siedler gehen nach Osten, und nach ein paar Schritten sinkt ihre Energie auf die Stufe, bei der Met getrunken wird. Ein Zivilist, ein Soldat und ein Soldat, dem Regeneration verboten ist, halten auf dem Weg an, trinken einen Schluck Met wie beim Essen und gehen weiter, Energie und Kondition sinken nun langsamer. Ein zweiter Soldat mit verbotener Regeneration geht an einem feindlichen Soldaten vorbei, lässt seinen Met zu und marschiert weiter.',
     },
+    'spice-meal': {
+      title: 'Gewürzte Mahlzeit',
+      summary:
+        'Zwei hungrige, müde Siedler gehen zum Hauptquartier und essen. Der nördliche trägt Gewürze und verbraucht für die Mahlzeit eine ihrer fünf Prisen, deshalb geht er mit 15% mehr Energie und 15% mehr Kondition weiter als der südliche, der keine trägt. Darunter liegen Haufen von einem bis fünf Gewürzen.',
+    },
     'settler-effects': {
       title: 'Effekte auf Siedlern',
       summary:
@@ -968,7 +978,7 @@ export const deContent = {
     'provisions-set-down': {
       title: 'Proviant ablegen',
       summary:
-        'Zwei Soldaten tragen Proviant, einer ganz, einer mit einer gegessenen Portion. Beide legen ihn ab: Der ganze Proviant zerfällt in Nahrung zu Füßen des Soldaten und Met daneben, der angebrochene geht verloren.',
+        'Zwei Soldaten tragen Proviant, einer ganz, einer mit einer gegessenen Portion. Beide legen ihn ab: Der ganze Proviant wird zu Nahrung zu Füßen des Soldaten, der angebrochene geht verloren.',
     },
     'scout-claim': {
       title: 'Ein Kundschafter fängt ein Tier',

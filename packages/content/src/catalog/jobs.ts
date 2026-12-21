@@ -43,6 +43,8 @@ export const JOB_TRADER = 25;
 /** The scout, whose one allowed atomic is build-guide 43: erecting signposts. */
 export const JOB_SCOUT = 27;
 export const JOB_HERBALIST = 29; // jobtypes.ini "herb & mush guy"
+/** Our data pack's trade: the Saracen and Egyptian spice maker, a copy of the brewer. */
+export const JOB_DRYER = 56; // jobtypes.ini "dryer"
 export const JOB_DRUID = 30;
 
 // Soldiers ride the real `jobtypes.ini` ids 31..41 so each class draws its own warrior body and weapon

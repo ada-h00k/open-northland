@@ -91,6 +91,14 @@ function collectEdges(
   for (const [output, sources] of recipes) {
     for (const input of sources[0]?.recipe.inputs ?? []) add(input.goodType, output, 'recipe');
   }
+  // A nation's own recipe links its inputs as well (the Saracen wanderer's amulet takes spices).
+  for (const building of base.buildings) {
+    for (const { recipe } of building.nationRecipes) {
+      for (const output of recipe.outputs) {
+        for (const input of recipe.inputs) add(input.goodType, output.goodType, 'recipe');
+      }
+    }
+  }
   for (const good of base.goods) {
     for (const input of good.slaughterInputs) add(input.goodType, good.typeId, 'slaughter');
   }
@@ -119,6 +127,10 @@ function buildIndex(base: KnowledgeBase): ChainIndex {
       for (const output of recipe.outputs) pushTo(recipes, output.goodType, { building, recipe });
       for (const input of recipe.inputs) pushTo(uses, input.goodType, { building, recipe });
     }
+    // A nation's own recipe spends its inputs as well; it comes into being where the shared one stands.
+    for (const { recipe } of building.nationRecipes) {
+      for (const input of recipe.inputs) pushTo(uses, input.goodType, { building, recipe });
+    }
   }
   const edges = collectEdges(base, recipes);
   const inputs = new Map<number, ChainEdge[]>();
@@ -139,6 +151,15 @@ function chainIndex(base: KnowledgeBase): ChainIndex {
     indexes.set(base, index);
   }
   return index;
+}
+
+/** The recipe a house of `tribe` runs in `source`'s place: its nation's own for the product, if any. */
+export function recipeForTribe(source: RecipeSource, tribe: number): KnowledgeRecipe {
+  const product = source.recipe.outputs[0]?.goodType;
+  const own = source.building.nationRecipes.find(
+    (entry) => entry.nations.includes(tribe) && entry.recipe.outputs[0]?.goodType === product,
+  );
+  return own?.recipe ?? source.recipe;
 }
 
 /** Every way a good comes into being, in building order, so the lowest tier leads. */

@@ -1,5 +1,4 @@
 import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
-import { BUILDING_KIND } from '@open-northland/data';
 import { cellAnchorNode, components, playerCommand, Simulation } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { describe, expect, it } from 'vitest';
@@ -24,9 +23,10 @@ describe.runIf(hasRealIr())('the build menu over real content', () => {
     const mismatches: string[] = [];
     let offered = 0;
     for (const { typeId: nation, permissions } of nations) {
-      // The menu lists no vehicle yard; this stands them all, so it skips one the nation may not build.
+      // The menu drops a house the nation may not build, as the Saracens' brewery, whose look they keep; this
+      // stands every other type, the vehicle yards the menu does not list too.
       const stands = (b: (typeof content.buildings)[number]): boolean =>
-        b.kind !== BUILDING_KIND.vehicle || (permissions?.house.includes(b.typeId) ?? true);
+        permissions?.house.includes(b.typeId) ?? true;
       for (const type of content.buildings.filter(stands)) {
         for (const house of looks.offered(type.typeId, nation)) {
           offered++;

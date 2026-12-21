@@ -31,15 +31,19 @@ import { vehicleLabel } from '@open-northland/world/game/technology';
 import type { ProductSelection } from '../../details-panel/model/settler-work.js';
 import type { ResidentKind, ResidentLack, ResidentRow } from './rows.js';
 
-/** The mead's content id, the same slug the assistant's mead grant resolves. */
-const MEAD_GOOD_ID = 'mead';
+/** The content ids of the drinks a man carries for his body bars: mead, and the spices the nations without
+ *  it carry in its place, the slugs the assistant's grants resolve. */
+const MEAD_GOOD_IDS: readonly string[] = ['mead', 'spice'];
 
-/** The goods that give a man his mead in `content`: mead first, then every good formed from it. */
+/** The goods that give a man his mead in `content`: mead and spices first, then every good formed from
+ *  either. */
 export function meadGoodsOf(content: ContentSet): readonly number[] {
-  const mead = content.goods.find((good) => good.id === MEAD_GOOD_ID);
-  if (mead === undefined) return [];
-  const formed = content.goods.filter((good) => good.equip?.formedFrom?.includes(MEAD_GOOD_ID) === true);
-  return [mead.typeId, ...formed.map((good) => good.typeId)];
+  const drinks = MEAD_GOOD_IDS.flatMap((id) => content.goods.find((good) => good.id === id) ?? []);
+  if (drinks.length === 0) return [];
+  const formed = content.goods.filter(
+    (good) => good.equip?.formedFrom?.some((pair) => pair.some((id) => MEAD_GOOD_IDS.includes(id))) === true,
+  );
+  return [...drinks, ...formed].map((good) => good.typeId);
 }
 
 export interface ResidentsProjectionContext {

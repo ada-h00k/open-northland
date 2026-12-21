@@ -13,6 +13,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { isTempleFuel } from '../readviews/buildings.js';
 import { exportedGoodForm, isFoodKeptAtHome } from '../readviews/food.js';
+import { type HouseKey, houseNationOf } from '../readviews/house.js';
 import { livestockTribeOfGood } from '../readviews/tribes/livestock.js';
 import { recipeTablesOf } from './recipe-cost.js';
 
@@ -20,14 +21,27 @@ import { recipeTablesOf } from './recipe-cost.js';
 // and who fills them is ./operators.ts.
 
 /**
- * The union of a building type's per-product recipes at the match's production cost: inputs summed, one
- * output line per product. An operator fetches against its own rotation's narrower `operatorRecipes`
+ * The union of a building's per-product recipes at the match's production cost, its nation's own in place
+ * ({@link recipesByProductOf}): inputs summed, one output line per product. An operator fetches against its own rotation's narrower `operatorRecipes`
  * instead.
  */
 export function mergedRecipeOf(world: World, ctx: ContentContext, building: Entity): Recipe | undefined {
   const b = world.tryGet(building, Building);
   if (b === undefined) return undefined;
-  return recipeTablesOf(world, ctx.content).mergedRecipeByBuilding.get(b.buildingType);
+  const tables = recipeTablesOf(world, ctx.content);
+  const byNation = tables.nationMergedRecipeByBuilding.get(b.buildingType);
+  const own = byNation === undefined ? undefined : nationEntryOf(ctx.content, b, byNation);
+  return own ?? tables.mergedRecipeByBuilding.get(b.buildingType);
+}
+
+/** The entry of `house`'s nation in a per-nation table, or undefined when its nation has none. */
+function nationEntryOf<T>(
+  content: ContentSet,
+  house: HouseKey,
+  byNation: ReadonlyMap<number, T>,
+): T | undefined {
+  const nation = houseNationOf(content, house);
+  return nation === undefined ? undefined : byNation.get(nation);
 }
 
 /**
@@ -64,8 +78,9 @@ export function recipeConsumes(inputs: readonly GoodQuantity[] | undefined, good
 }
 
 /**
- * A building's per-product recipe table keyed by product good type, at the match's production cost.
- * Iteration follows the type's `recipes` content order, so map order is deterministic.
+ * A building's per-product recipe table keyed by product good type, at the match's production cost; a
+ * house of a nation with recipes of its own runs those (`recipesForNation`). Iteration follows the type's
+ * `recipes` content order, so map order is deterministic.
  */
 export function recipesByProductOf(
   world: World,
@@ -74,7 +89,10 @@ export function recipesByProductOf(
 ): ReadonlyMap<number, Recipe> | undefined {
   const b = world.tryGet(building, Building);
   if (b === undefined) return undefined;
-  return recipeTablesOf(world, ctx.content).recipeByProductByBuilding.get(b.buildingType);
+  const tables = recipeTablesOf(world, ctx.content);
+  const byNation = tables.nationRecipeByProductByBuilding.get(b.buildingType);
+  const own = byNation === undefined ? undefined : nationEntryOf(ctx.content, b, byNation);
+  return own ?? tables.recipeByProductByBuilding.get(b.buildingType);
 }
 
 /**

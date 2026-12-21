@@ -6,7 +6,7 @@ import type { SystemContext } from '../../context.js';
 import { technologyUnlockGeneration } from '../../progression/index.js';
 import { houseNationOf, livestockTribeOfGood } from '../../readviews/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
-import { recipeTablesOf } from '../../stores/recipe-cost.js';
+import { recipesByProductOf } from '../../stores/workplace.js';
 import { anyCycleStartable } from './cycles.js';
 
 /**
@@ -60,7 +60,7 @@ export function cycleStartable(
   const unlocks = startRulesGeneration(world);
   const held = memo.answers.get(building);
   // Only a keyable gate is remembered, and its answer keys on everything keyability reads (the crew
-  // tribes, the house through its revision, and the recipes through its type).
+  // tribes, and the house through its revision, which covers the recipes its type and nation pick).
   if (held !== undefined && answerCurrent(world, building, held, unlocks)) return held.open;
   return retakeAnswer(world, ctx, building, recipes, memo, held, unlocks);
 }
@@ -202,9 +202,7 @@ function verifyMemo(world: World): string[] {
   const unlocks = startRulesGeneration(world);
   for (const [building, answer] of memo.answers) {
     if (!answerCurrent(world, building, answer, unlocks)) continue;
-    const recipes = recipeTablesOf(world, memo.ctx.content).recipeByProductByBuilding.get(
-      world.get(building, Building).buildingType,
-    );
+    const recipes = recipesByProductOf(world, memo.ctx, building);
     if (recipes !== undefined && anyCycleStartable(world, memo.ctx, building, recipes) !== answer.open) {
       return [`productionStartGate holds a stale answer for workshop ${building}`];
     }

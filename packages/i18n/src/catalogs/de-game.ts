@@ -763,12 +763,17 @@ export const deGame = {
         few: '{left} von {count} Portionen',
         many: '{left} von {count} Portionen',
       },
+      pinchesLeft: {
+        one: '{left} von {count} Prise',
+        few: '{left} von {count} Prisen',
+        many: '{left} von {count} Prisen',
+      },
       throwsLeft: {
         one: '{left} von {count} Wurf',
         few: '{left} von {count} Würfen',
         many: '{left} von {count} Würfen',
       },
-      takeOffSplits: 'Zerfällt wieder in: {goods}.',
+      takeOffLeaves: 'Abgelegt wird es zu: {good}.',
       carrying: 'trägt',
       towards: 'Ziel: {place}',
       idleReasons: {
@@ -1194,6 +1199,7 @@ export const deGame = {
         miller: 'Müller',
         baker: 'Bäcker',
         brewer: 'Braumeister',
+        dryer: 'Dörrer',
         fisher: 'Fischer',
         herbalist: 'Kräutergärtner',
         druid: 'Druiden',
@@ -1218,6 +1224,7 @@ export const deGame = {
       heal: 'Stellt {pct}% der Lebenspunkte wieder her',
       hunger: 'Stellt {pct}% Energie wieder her',
       fatigue: 'Stellt {pct}% Kondition wieder her',
+      mealBonus: 'Jede Mahlzeit stellt zusätzlich {hunger}% Energie und {fatigue}% Kondition wieder her',
       drainRelief: 'Energie und Kondition sinken {minutes} Min. lang {pct}% langsamer',
       holdsNeeds: 'Energie und Kondition sinken nicht',
       damageDealt: '+{pct}% Schaden',
@@ -1242,6 +1249,7 @@ export const deGame = {
       applications: 'Anwendungen: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
+      pinches: 'Prisen: {count}',
       soldierOnly: 'Im Gepäck eines Soldaten: {effect}',
     },
     buildingPanel: {
@@ -1575,7 +1583,7 @@ export const deGame = {
         partner: 'Partner',
         children: 'Kinder',
         weapon: 'Waffe',
-        mead: 'Met',
+        mead: 'Met oder Gewürze',
       },
       lackTitle: '{what}: nicht vorhanden',
       lackCount: '{what}: nicht vorhanden · {count}',
@@ -1815,6 +1823,10 @@ export const deGame = {
         giveBeer: {
           label: 'Bier',
           tip: 'Jeder erwachsene Mann ohne Bier, außer Soldaten, holt sich welches aus dem Lager. Ein Schluck hält sein Geselligkeitsbedürfnis an.',
+        },
+        giveSpice: {
+          label: 'Gewürze',
+          tip: 'Jeder erwachsene Mann ohne Gewürze holt sich welche aus dem Lager. Eine Prise zur Mahlzeit gibt mehr Energie und Kondition.',
         },
         giveHealingPotions: {
           label: 'Heiltränke',

@@ -7,12 +7,13 @@ import type { SystemContext } from '../context.js';
 import { isSoldier } from '../readviews/people/roles.js';
 import { usesLeftOf, wearStepOf } from './wear.js';
 
-// Carried goods that form another (`EquipClass.formedFrom`): a soldier's plain food and mead become one unit
-// of provisions; only a soldier holds the food. A formed good lives only in a bag ({@link goodsSetDownFrom}).
+// Carried goods that form another (`EquipClass.formedFrom`): a soldier's plain food and mead, or food and
+// spices, become one unit of provisions; only a soldier holds the food. A formed good lives only in a bag
+// ({@link goodsSetDownFrom}).
 // Our rule: a place holding one part is a place for the other, which forms the good there as it is taken
 // ({@link formWithHeldPart}), so the two need one place; a bag filled whole forms its pairs ({@link formCarriedGoods}).
 
-/** One formed good and the two goods it is made of, as good types. */
+/** One pair of goods and the formed good it makes, as good types. */
 interface CarriedRecipe {
   readonly into: number;
   readonly parts: readonly [number, number];
@@ -23,32 +24,48 @@ interface CarriedRecipe {
   readonly uses: number;
 }
 
-const recipesMemo = new WeakMap<ContentSet, readonly CarriedRecipe[]>();
+interface CarriedForms {
+  /** Every pair, by formed good in `goods` order, then in `formedFrom` order. */
+  readonly recipes: readonly CarriedRecipe[];
+  /** A formed good's type to the type an unused unit becomes when set down (`setsDownAs`). */
+  readonly setsDownAs: ReadonlyMap<number, number>;
+}
 
-/** The content's formed goods in `goods` order; one naming a good the content lacks is left out. */
-function recipesOf(content: ContentSet): readonly CarriedRecipe[] {
-  let recipes = recipesMemo.get(content);
-  if (recipes === undefined) {
+const formsMemo = new WeakMap<ContentSet, CarriedForms>();
+
+/** The content's formed goods; a pair naming a good the content lacks is left out. */
+function formsOf(content: ContentSet): CarriedForms {
+  let forms = formsMemo.get(content);
+  if (forms === undefined) {
     const typeById = new Map(content.goods.map((good) => [good.id, good.typeId]));
-    const built: CarriedRecipe[] = [];
+    const recipes: CarriedRecipe[] = [];
+    const setsDownAs = new Map<number, number>();
     for (const good of content.goods) {
-      const from = good.equip?.formedFrom;
-      if (from === undefined) continue;
-      const first = typeById.get(from[0]);
-      const second = typeById.get(from[1]);
-      if (first === undefined || second === undefined) continue;
-      built.push({
-        into: good.typeId,
-        parts: [first, second],
-        soldierOnly: good.equip?.soldierOnly === true,
-        opened: good.equip?.formsFromOpened === true,
-        uses: good.equip?.uses ?? 0,
-      });
+      const equip = good.equip;
+      if (equip?.formedFrom === undefined) continue;
+      for (const [firstId, secondId] of equip.formedFrom) {
+        const first = typeById.get(firstId);
+        const second = typeById.get(secondId);
+        if (first === undefined || second === undefined) continue;
+        recipes.push({
+          into: good.typeId,
+          parts: [first, second],
+          soldierOnly: equip.soldierOnly === true,
+          opened: equip.formsFromOpened === true,
+          uses: equip.uses ?? 0,
+        });
+      }
+      const leaves = equip.setsDownAs === undefined ? undefined : typeById.get(equip.setsDownAs);
+      if (leaves !== undefined) setsDownAs.set(good.typeId, leaves);
     }
-    recipes = built;
-    recipesMemo.set(content, recipes);
+    forms = { recipes, setsDownAs };
+    formsMemo.set(content, forms);
   }
-  return recipes;
+  return forms;
+}
+
+function recipesOf(content: ContentSet): readonly CarriedRecipe[] {
+  return formsOf(content).recipes;
 }
 
 /** The misc place of a unit of `goodType` that may form, other than `skip`, or -1: the lowest unused one,
@@ -172,17 +189,15 @@ export function formWithHeldPart(world: World, ctx: SystemContext, e: Entity, go
 }
 
 /**
- * The goods a carried unit leaves when it is set down: nothing for a part-used unit, the two parts of an
- * unused unit of a good formed in a bag, which no store keeps and no tile holds, else the unit itself.
+ * The goods a carried unit leaves when it is set down: nothing for a part-used unit, what an unused unit of a
+ * good formed in a bag becomes (`setsDownAs`), since no store keeps it and no tile holds it, else the unit
+ * itself. A formed good whose `setsDownAs` the content lacks leaves nothing.
  */
 export function goodsSetDownFrom(content: ContentSet, held: EquipmentSlot): readonly number[] {
   if (held.degreeOfUse > ZERO) return [];
-  return formedPartsOf(content, held.goodType) ?? [held.goodType];
-}
-
-/** The good types `goodType` is formed from in this content, or undefined when it forms from nothing. */
-function formedPartsOf(content: ContentSet, goodType: number): readonly [number, number] | undefined {
-  return recipesOf(content).find((recipe) => recipe.into === goodType)?.parts;
+  if (!formsInBag(content, held.goodType)) return [held.goodType];
+  const leaves = formsOf(content).setsDownAs.get(held.goodType);
+  return leaves === undefined ? [] : [leaves];
 }
 
 /** Whether `goodType` is formed in a bag and lives only there. */

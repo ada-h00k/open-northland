@@ -157,18 +157,13 @@ describe('a fallen character drops its gear beside the bones', () => {
     expect(droppedUnits(sim)).toEqual(new Map([[DRAUGHT, 1]]));
   });
 
-  it('drops untouched provisions as the food and mead they formed from, and swallows part-used ones', () => {
+  it('drops untouched provisions as food alone, and swallows part-used ones', () => {
     const sim = mappedSim();
     doomedWearing(sim, { misc: misc(worn(PROVISIONS), worn(PROVISIONS, HALF_USED)) });
 
     cleanupSystem(sim.world, ctxOf(sim));
 
-    expect(droppedUnits(sim)).toEqual(
-      new Map([
-        [FOOD, 1],
-        [DRAUGHT, 1],
-      ]),
-    );
+    expect(droppedUnits(sim)).toEqual(new Map([[FOOD, 1]]));
   });
 
   it('drops shoes and a tool worn by at most a tenth as new goods', () => {

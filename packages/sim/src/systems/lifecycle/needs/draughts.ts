@@ -322,6 +322,19 @@ export function drinkSip(world: World, ctx: SystemContext, e: Entity, slot: numb
   if (equip !== undefined) sip(world, ctx, e, { slot, goodType, equip });
 }
 
+/** Season the meal `e` just ate with one use of a carried good that adds to meals (spices): Energy and
+ *  Stamina gain its `mealBonusPct` on top of the meal. An opened unit goes first. Our rule. */
+export function seasonMeal(world: World, ctx: SystemContext, e: Entity): void {
+  if (!carriesMisc(world, e)) return;
+  const draught = draughtFor(world, ctx, e, 'mealBonus');
+  const bonus = draught?.equip.mealBonusPct;
+  if (draught === null || bonus === undefined) return;
+  const s = mutNeeds(world, e, ctx.tick);
+  s.hunger = applyNeedUnits(s.hunger, reserveUnits(bonus.hunger));
+  s.fatigue = applyNeedUnits(s.fatigue, reserveUnits(bonus.fatigue));
+  spendSip(world, ctx, e, draught.slot);
+}
+
 /** One use gives everything its good names: every bar it restores, so a draught taken for hunger also
  *  rests, the drain relief it starts, and the hold it puts on the company bar. A bar it restores answers
  *  a player's order for that need. */

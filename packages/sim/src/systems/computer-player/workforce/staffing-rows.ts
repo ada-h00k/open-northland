@@ -97,6 +97,8 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   work_mill_00: { operatorSurplus: 2, productGated: true, porterUntil: { kind: 'job', id: 'baker' } },
   // Owner ruling: the vikings live on mead, so the brewery's second brewer is a minimum post.
   work_brewery: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1 },
+  // The drying house stands in the brewery's place for the nations without mead, and is crewed alike.
+  work_drying_house: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1 },
   // Both breeders keep the cattle (CRAFT_PLANS_BY_BUILDING_ID), or a tunic seat's one cattle and one
   // sheep, so the pair works from the start. Owner ruling: a porter feeds them wheat and water, at the
   // target tier: as a minimum post with the tailors' and the joinery's it left a krwawa_rzeka seat of

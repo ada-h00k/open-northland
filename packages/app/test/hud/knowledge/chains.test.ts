@@ -1,3 +1,4 @@
+import { ContentSet } from '@open-northland/data';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { describe, expect, it } from 'vitest';
 import { GOOD, knowledgeContent } from '../../../../content/test/support/knowledge-content.js';
@@ -9,6 +10,9 @@ import {
   inputsOf,
   outputsOf,
   rawCost,
+  recipeForTribe,
+  recipesOf,
+  sourceNameOf,
   upstreamOf,
 } from '../../../src/hud/knowledge/chains.js';
 
@@ -21,6 +25,33 @@ function good(knowledge: KnowledgeBase, id: string) {
 }
 
 describe('goods chains', () => {
+  it("shows a nation's own recipe in its houses and counts its inputs among the uses", () => {
+    const NATION = 4;
+    const OTHER_NATION = 1;
+    const content = knowledgeContent();
+    const ownFlour = {
+      nations: [NATION],
+      recipe: {
+        inputs: [{ goodType: GOOD.water, amount: 1 }],
+        outputs: [{ goodType: GOOD.flour, amount: 1 }],
+      },
+    };
+    const knowledge = createKnowledgeBase(
+      ContentSet.parse({
+        ...content,
+        buildings: content.buildings.map((b) =>
+          b.id === 'work_mill_00' ? { ...b, nationRecipes: [ownFlour] } : b,
+        ),
+      }),
+    );
+    const [source] = recipesOf(knowledge, GOOD.flour);
+    if (source === undefined) throw new Error('no flour recipe');
+    expect(recipeForTribe(source, NATION).inputs).toEqual([{ goodType: GOOD.water, amount: 1 }]);
+    expect(recipeForTribe(source, OTHER_NATION)).toBe(source.recipe);
+    expect(usesOf(knowledge, GOOD.water).map((s) => s.building.id)).toContain('work_mill_00');
+    expect(inputsOf(knowledge, GOOD.flour).map((edge) => edge.from)).toContain(GOOD.water);
+  });
+
   it('draws recipe, slaughter, vehicle and hunt edges once each', () => {
     const graph = edges(base());
     const has = (from: number, to: number) => graph.filter((e) => e.from === from && e.to === to);

@@ -760,12 +760,17 @@ export const ruGame = {
         few: '{left} из {count} порций',
         many: '{left} из {count} порций',
       },
+      pinchesLeft: {
+        one: '{left} из {count} щепотки',
+        few: '{left} из {count} щепоток',
+        many: '{left} из {count} щепоток',
+      },
       throwsLeft: {
         one: '{left} из {count} броска',
         few: '{left} из {count} бросков',
         many: '{left} из {count} бросков',
       },
-      takeOffSplits: 'Снова распадается на: {goods}.',
+      takeOffLeaves: 'Если положить, станет: {good}.',
       carrying: 'несёт',
       towards: 'Пункт назначения: {place}',
       idleReasons: {
@@ -1186,6 +1191,7 @@ export const ruGame = {
         miller: 'Мельники',
         baker: 'Пекари',
         brewer: 'Пивовары',
+        dryer: 'Сушильщики',
         fisher: 'Рыбаки',
         herbalist: 'Травники',
         druid: 'Друиды',
@@ -1210,6 +1216,7 @@ export const ruGame = {
       heal: 'Восстанавливает {pct}% здоровья',
       hunger: 'Восстанавливает {pct}% Энергии',
       fatigue: 'Восстанавливает {pct}% Стамины',
+      mealBonus: 'Каждый приём пищи дополнительно восстанавливает {hunger}% Энергии и {fatigue}% Стамины',
       drainRelief: 'Энергия и Стамина убывают на {pct}% медленнее в течение {minutes} мин',
       holdsNeeds: 'Энергия и Стамина не убывают',
       damageDealt: '+{pct}% к урону',
@@ -1234,6 +1241,7 @@ export const ruGame = {
       applications: 'Применений: {count}',
       lasting: 'Не изнашивается',
       portions: 'Порций: {count}',
+      pinches: 'Щепоток: {count}',
       soldierOnly: 'В сумке солдата: {effect}',
     },
     buildingPanel: {
@@ -1565,7 +1573,7 @@ export const ruGame = {
         partner: 'пара',
         children: 'дети',
         weapon: 'оружие',
-        mead: 'медовуха',
+        mead: 'медовуха или специи',
       },
       lackTitle: '{what}: нет',
       lackCount: '{what}: нет · {count}',
@@ -1804,6 +1812,10 @@ export const ruGame = {
         giveBeer: {
           label: 'Пиво',
           tip: 'Каждый взрослый мужчина без пива, кроме солдат, берёт его со склада. Глоток останавливает его потребность в общении.',
+        },
+        giveSpice: {
+          label: 'Специи',
+          tip: 'Каждый взрослый мужчина без специй берёт их со склада. Щепотка к еде даёт больше энергии и стамины.',
         },
         giveHealingPotions: {
           label: 'Целебные зелья',

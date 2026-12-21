@@ -694,12 +694,13 @@ export const chsGame = {
       swapUses: '{slot}：{good} · {uses} · 更换',
       sipsLeft: { one: '剩{left}/{count}口', few: '剩{left}/{count}口', many: '剩{left}/{count}口' },
       portionsLeft: { one: '剩{left}/{count}份', few: '剩{left}/{count}份', many: '剩{left}/{count}份' },
+      pinchesLeft: { one: '剩{left}/{count}撮', few: '剩{left}/{count}撮', many: '剩{left}/{count}撮' },
       throwsLeft: {
         one: '剩{left}/{count}次投掷',
         few: '剩{left}/{count}次投掷',
         many: '剩{left}/{count}次投掷',
       },
-      takeOffSplits: '拆回：{goods}。',
+      takeOffLeaves: '放下后变为：{good}。',
       carrying: '携带',
       towards: '前往{place}',
       idleReasons: {
@@ -1073,6 +1074,7 @@ export const chsGame = {
         miller: '磨坊工',
         baker: '面包师',
         brewer: '酿酒师',
+        dryer: '晾晒工',
         fisher: '渔夫',
         herbalist: '草药师',
         druid: '德鲁伊',
@@ -1097,6 +1099,7 @@ export const chsGame = {
       heal: '恢复 {pct}% 生命值',
       hunger: '恢复 {pct}% 体力',
       fatigue: '恢复 {pct}% 耐力',
+      mealBonus: '每餐额外恢复 {hunger}% 体力和 {fatigue}% 耐力',
       drainRelief: '{minutes} 分钟内体力和耐力下降减慢 {pct}%',
       holdsNeeds: '体力和耐力不再下降',
       damageDealt: '+{pct}% 伤害',
@@ -1121,6 +1124,7 @@ export const chsGame = {
       applications: '可用{count}次',
       lasting: '永不损耗',
       portions: '{count} 份',
+      pinches: '{count} 撮',
       soldierOnly: '士兵携带时：{effect}',
     },
     buildingPanel: {
@@ -1441,7 +1445,7 @@ export const chsGame = {
         partner: '配偶',
         children: '孩子',
         weapon: '武器',
-        mead: '蜂蜜酒',
+        mead: '蜂蜜酒或香料',
       },
       lackTitle: '没有{what}',
       lackCount: '没有{what}：{count}',
@@ -1639,6 +1643,10 @@ export const chsGame = {
         giveBeer: {
           label: '啤酒',
           tip: '每个没有啤酒的成年男人（士兵除外）都会去仓库领取。喝一口可暂停社交需求下降。',
+        },
+        giveSpice: {
+          label: '香料',
+          tip: '每个没有香料的成年男人都会去仓库领取。吃饭时加一撮可获得更多体力和耐力。',
         },
         giveHealingPotions: {
           label: '治疗药水',

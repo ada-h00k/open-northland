@@ -1,7 +1,7 @@
 {
   "reason": "Skórzana zbroja (towar 34) ma u wszystkich pięciu ludów tylko needforgood 34 5 41 (5 powtórzeń doświadczenia 'krawiec ogólne'), bez linii trainforgood. To jedyny wyrób rzemieślnika w danych z takim progiem i bez kursu w szkole, więc krawiec ze szkoły umie tylko tuniki. Traktujemy to jako brak w danych i dopisujemy kurs obok kursu tuniki: trainforgood 34 5 77, z liczbą lekcji równą progowi doświadczenia. Decyzja właściciela; oryginał uczy skórzanej zbroi tylko przez pracę. Garncarnia 3 (typ 22) dostaje u wszystkich pięciu ludów wymagania z oryginału: garncarza, rolnika, zbieracza i kamieniarza oraz znajomość pszenicy, drewna, gliny, kamienia, kolumn, cegieł, dachówek i naczyń (decyzja właściciela: garncarnia ma trzy poziomy). Mod podmienił je na wymagania muru, które przechodzą razem z allowhouse i wierszem jobEnablesHouse zbieracza na nowy typ muru 56: zbieracz, kamieniarz i kamień. Nazwa plemienia jest nazwą, którą mapa zapisuje w swoim formacie, więc zwierzęta typu 12 dostają poprawną liczbę mnogą „deer” zamiast „deers”; mapy oryginału z dawną pisownią czyta importer. Pusty typ budynku 55 („work murek”) usuwa korekta house-types, więc u wszystkich pięciu ludów znikają też jego wiersze technologii: allowhouse, odblokowanie przez zbieracza i rolnika oraz wymagania budowy (zbieracz, rolnik, drewno i glina).",
   "file": "rules/tribes/tribetypes.ini",
-  "sha256": "fb44f6ae758c15a499d7ea47ede7f68c38d9b1620742843f52c488795a664870",
+  "sha256": "0a93c4c498045094e88b6bbe2e0a0de15aeaa21a38e58f1ac65d1c521dd25016",
   "lines": [
     {
       "from": "name \"deers\"",
@@ -28,12 +28,12 @@
       "every": true
     },
     {
-      "line": 531,
+      "line": 532,
       "from": "jobEnablesHouse 8 22",
       "to": "jobEnablesHouse 8 56"
     },
     {
-      "line": 909,
+      "line": 910,
       "from": "toBuildHouseNeedJob 22 8",
       "to": [
         "toBuildHouseNeedJob 22 11",
@@ -43,17 +43,17 @@
       ]
     },
     {
-      "line": 947,
+      "line": 948,
       "from": "toBuildHouseNeedJob 22 8",
       "to": "toBuildHouseNeedJob 56 8"
     },
     {
-      "line": 1614,
+      "line": 1616,
       "from": "jobEnablesHouse 8 22",
       "to": "jobEnablesHouse 8 56"
     },
     {
-      "line": 1992,
+      "line": 1994,
       "from": "toBuildHouseNeedJob 22 8",
       "to": [
         "toBuildHouseNeedJob 22 11",
@@ -63,17 +63,17 @@
       ]
     },
     {
-      "line": 2030,
+      "line": 2032,
       "from": "toBuildHouseNeedJob 22 8",
       "to": "toBuildHouseNeedJob 56 8"
     },
     {
-      "line": 2673,
+      "line": 2678,
       "from": "jobEnablesHouse 8 22",
       "to": "jobEnablesHouse 8 56"
     },
     {
-      "line": 3052,
+      "line": 3057,
       "from": "toBuildHouseNeedJob 22 8",
       "to": [
         "toBuildHouseNeedJob 22 11",
@@ -83,17 +83,17 @@
       ]
     },
     {
-      "line": 3090,
+      "line": 3095,
       "from": "toBuildHouseNeedJob 22 8",
       "to": "toBuildHouseNeedJob 56 8"
     },
     {
-      "line": 3736,
+      "line": 3742,
       "from": "jobEnablesHouse 8 22",
       "to": "jobEnablesHouse 8 56"
     },
     {
-      "line": 4114,
+      "line": 4120,
       "from": "toBuildHouseNeedJob 22 8",
       "to": [
         "toBuildHouseNeedJob 22 11",
@@ -103,17 +103,17 @@
       ]
     },
     {
-      "line": 4152,
+      "line": 4158,
       "from": "toBuildHouseNeedJob 22 8",
       "to": "toBuildHouseNeedJob 56 8"
     },
     {
-      "line": 4808,
+      "line": 4817,
       "from": "jobEnablesHouse 8 22",
       "to": "jobEnablesHouse 8 56"
     },
     {
-      "line": 5187,
+      "line": 5196,
       "from": "toBuildHouseNeedJob 22 8",
       "to": [
         "toBuildHouseNeedJob 22 11",
@@ -123,7 +123,7 @@
       ]
     },
     {
-      "line": 5225,
+      "line": 5234,
       "from": "toBuildHouseNeedJob 22 8",
       "to": "toBuildHouseNeedJob 56 8"
     },

@@ -28,6 +28,7 @@ const CATEGORY_BY_GOOD: Readonly<Record<string, number>> = {
   wheat: 0,
   honey: 0,
   flour: 0,
+  spice: 0,
   // 1 - Drinks (drink / consumable liquids)
   water: 1,
   mead: 1,

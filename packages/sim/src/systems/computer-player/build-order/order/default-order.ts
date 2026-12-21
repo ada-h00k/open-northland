@@ -122,6 +122,28 @@ function breweryWithSupplies(count: number, wellCap: number, fromSettlers: numbe
   ];
 }
 
+/** Herb huts per drying house: a drying house takes two herbs a unit of spices, so it wants about twice
+ *  the herbs a brewery does (a hut's three herbalists grow about one brewery's worth). */
+const HERB_HUTS_PER_DRYING_HOUSE = 2;
+
+/** The `count`th drying house beside the others once the seat counts `fromSettlers` settlers, then its herb
+ *  huts. */
+function dryingHouseWithHuts(count: number, fromSettlers: number): BuildOrderEntry[] {
+  return [
+    {
+      kind: 'place',
+      building: 'work_drying_house',
+      count,
+      near: [{ kind: 'building', id: 'work_drying_house' }],
+      holdUntil: { kind: 'settlers', count: fromSettlers },
+    },
+    {
+      ...herbHuts(count * HERB_HUTS_PER_DRYING_HOUSE),
+      near: [{ kind: 'building', id: 'work_drying_house' }],
+    },
+  ];
+}
+
 /** The seat makes the big healing potion. */
 const BIG_POTION: StepHold = { kind: 'good', good: 'potion_heal_big' };
 
@@ -133,13 +155,15 @@ const AMULETS: StepHold = { kind: 'good', good: 'amulet_strength' };
 
 /** Owner ruling: food first, then the people, then the weapons and the joiner, and only then the special
  *  paths: the gold gatherer, the first mint and the druids' mushroom gatherer and herb hut wait until the
- *  upper bakery, the brewery, the upper smithy and the upper joinery stand. A building the seat can never
- *  raise (the smithy of a seat without iron) drops out of the wait. */
+ *  upper bakery, the brewery (or the drying house), the upper smithy and the upper joinery stand. A
+ *  building the seat can never raise (the smithy of a seat without iron, the brewery of a nation without
+ *  mead) drops out of the wait. */
 const AFTER_FOOD_AND_ARMS: StepHold = {
   kind: 'all',
   holds: [
     { kind: 'built', building: 'work_bakery_01' },
     { kind: 'built', building: 'work_brewery' },
+    { kind: 'built', building: 'work_drying_house' },
     { kind: 'built', building: 'work_smithy_01' },
     { kind: 'built', building: 'work_joinery_01' },
   ],
@@ -350,6 +374,36 @@ const MUSHROOMS_STOCKED = 60;
 /** The gold gatherer who earns the coiner starts with the iron climb (authored): the mint's bill waits on
  *  the tile and marble tiers anyway, which stand around then on magiczny_las. */
 export const GOLD_FROM_TICKS = IRON_CLIMB_FROM_TICKS;
+
+/** The brewery line of a nation that makes no mead (owner ruling): it dries spices from herbs in its
+ *  place, one drying house for as many settlers as a brewery serves, each with herb huts of its own. The
+ *  drying house opens with the dryer's trade, which a herbalist earns, and the herbalist's with a mushroom
+ *  gatherer's. */
+export const SPICE_LINE_STEPS: readonly BuildOrderEntry[] = [
+  {
+    kind: 'collector',
+    good: 'mushroom',
+    fromTick: MUSHROOMS_FROM_TICKS,
+    holdUntil: FIRST_BAKERY_STANDS,
+    stockedAt: MUSHROOMS_STOCKED,
+  },
+  {
+    ...herbHuts(1),
+    near: [{ kind: 'building', id: 'work_well_00' }],
+    room: ['work_drying_house', 'work_herb_hut'],
+    firstRank: true,
+  },
+  {
+    kind: 'place',
+    building: 'work_drying_house',
+    count: 1,
+    near: [{ kind: 'building', id: 'work_herb_hut' }],
+    firstRank: true,
+  },
+  { ...herbHuts(HERB_HUTS_PER_DRYING_HOUSE), near: [{ kind: 'building', id: 'work_drying_house' }] },
+  ...dryingHouseWithHuts(2, SECOND_BREWERY_FROM_SETTLERS),
+  ...dryingHouseWithHuts(3, THIRD_BREWERY_FROM_SETTLERS),
+];
 
 /**
  * Authored: the build order is a plan, not extracted data. A placement charges the merged bill of its

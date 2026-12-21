@@ -77,6 +77,9 @@ function effectLine(equip: EquipClass, counted: boolean): string {
     const minutes = formatNumber(relief.ticks / TICKS_PER_MINUTE, MINUTE_DIGITS);
     parts.push(formatMessage(copy.drainRelief, { pct: relief.pct, minutes }));
   }
+  const meal = equip.mealBonusPct;
+  if (meal !== undefined)
+    parts.push(formatMessage(copy.mealBonus, { hunger: meal.hunger, fatigue: meal.fatigue }));
   if (equip.holdsBodyNeeds === true) parts.push(copy.holdsNeeds);
   if (equip.damageDealtPct !== undefined) {
     parts.push(formatMessage(copy.damageDealt, { pct: equip.damageDealtPct - WHOLE_PCT }));
@@ -117,10 +120,11 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   const uses = countedUsesOf(equip);
   if (!equip.wears) parts.push(copy.lasting);
   else if (counted && uses !== undefined) {
-    // A burning-shots good wears one use per shot; a good eaten on a stop comes in portions, and a single
-    // one needs no count.
+    // A burning-shots good wears one use per shot, a seasoning one per pinch; a good eaten on a stop comes
+    // in portions, and a single one needs no count.
     const usesCopy = equip.mend !== undefined ? copy.applications : copy.uses;
     if (equip.thrown !== undefined) parts.push(formatMessage(copy.throws, { count: uses }));
+    else if (meal !== undefined) parts.push(formatMessage(copy.pinches, { count: uses }));
     else if (poison !== undefined) parts.push(formatMessage(copy.doses, { count: uses }));
     else if (equip.burningShots === true) parts.push(formatMessage(copy.shots, { count: uses }));
     else if (!eatenInPortions(equip)) parts.push(formatMessage(usesCopy, { count: uses }));

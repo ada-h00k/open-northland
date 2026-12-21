@@ -6,9 +6,12 @@ import {
   type MilitaryStrategyState,
 } from '../../../../components/index.js';
 import type { DeepReadonly, World } from '../../../../ecs/world.js';
+import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
+import { typeAllowed } from '../../../progression/availability.js';
 import { type ComputerProfile, profileBuildOrder } from '../../difficulty.js';
 import { type GamePhase, gamePhase, minutesToTicks } from '../../game-phase.js';
+import { seatNation } from '../../herd.js';
 import { BARRACKS_LEAD_TICKS, beforeDeadlineLead } from '../../military/deadline.js';
 import {
   DEFAULT_BUILD_ORDER,
@@ -21,6 +24,7 @@ import {
   SECOND_ANIMAL_FARM_WELL,
   SECOND_TOP_POTTERY,
   SECOND_UPPER_TAILOR,
+  SPICE_LINE_STEPS,
 } from './default-order.js';
 import type { BuildLine, BuildLineId, BuildOrder, BuildOrderEntry, StepHold } from './entries.js';
 import { BUILD_SEARCH_MAX_RADIUS_NODES, HQ_PULL_DIVISOR_NODES, type SitePace, sitePace } from './limits.js';
@@ -83,6 +87,7 @@ const CRAMPED: ArchetypeTuning = {
     home_level_00: 8,
     work_bakery_01: 1,
     work_brewery: 2,
+    work_drying_house: 2,
     work_hive_00: 2,
     work_druid_01: 4,
     work_coin_mint: 2,
@@ -183,10 +188,17 @@ const IRON_ARMS: StepMatch = { buildings: ['work_smithy_00', 'work_smithy_01'], 
 const GOLD_LINE: StepMatch = { buildings: ['work_coin_mint'], collectors: ['gold'] };
 
 /** The herb, druid and temple steps, the second top pottery that keeps the druids in crockery, the mushroom
- *  gatherers feeding them, and the brewery, whose herbalist's trade a mushroom gatherer earns: raised only
- *  where mushrooms lie on the seat's land. */
+ *  gatherers feeding them, and the brewery or drying house, whose herbalist's trade a mushroom gatherer
+ *  earns: raised only where mushrooms lie on the seat's land. */
 const HEALING_LINE: StepMatch = {
-  buildings: ['work_herb_hut', 'work_brewery', 'work_druid_00', 'work_druid_01', 'work_temple'],
+  buildings: [
+    'work_herb_hut',
+    'work_brewery',
+    'work_drying_house',
+    'work_druid_00',
+    'work_druid_01',
+    'work_temple',
+  ],
   collectors: ['mushroom'],
   steps: [SECOND_TOP_POTTERY],
 };
@@ -206,7 +218,7 @@ const TUNIC_ARMS: StepMatch = {
 export const NO_ROOM_HOMES = 6;
 
 /** Owner ruling: a seat with almost no room to grow (arabskie_wyspy_wolna_gra_mieszana's islands) limits
- *  its expansion hard: one smithy, bakery, animal farm, tailor, brewery, armory and tools joinery, fewer homes, no
+ *  its expansion hard: one smithy, bakery, animal farm, tailor, brewery or drying house, armory and tools joinery, fewer homes, no
  *  catapults. Its gold line already goes where no gold lies on its land. */
 const NO_ROOM_COPY_CAPS: Readonly<Record<string, number>> = {
   work_smithy_00: 1,
@@ -217,6 +229,7 @@ const NO_ROOM_COPY_CAPS: Readonly<Record<string, number>> = {
   work_tailor_00: 1,
   work_tailor_01: 1,
   work_brewery: 1,
+  work_drying_house: 1,
   work_hive_00: 1,
   work_armory_00: 1,
   work_armory_01: 1,
@@ -487,10 +500,11 @@ export function seatBuildOrder(
 ): BuildOrder {
   const carrier = aiControlEntity(world, player);
   const strategy = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy);
+  const nationOrder = driesSpices(world, ctx, player) ? spiceOrder(order) : order;
   const shaped =
     strategy === undefined
-      ? order
-      : shapeBuildOrder(order, {
+      ? nationOrder
+      : shapeBuildOrder(nationOrder, {
           archetype: strategy.economy.archetype,
           sides: strategy.economy.sides,
           phase: gamePhase(ctx.tick),
@@ -498,6 +512,36 @@ export function seatBuildOrder(
         });
   return profileBuildOrder(shaped, profile);
 }
+
+/** The line a seat of a nation without mead plays its spice steps in. */
+const DRINK_LINE: BuildLineId = 'brewery';
+
+/** Whether `player`'s seat may raise a drying house and no brewery, by its nation (owner ruling: such a
+ *  seat dries spices in the brewery's place). */
+export function driesSpices(world: World, ctx: SystemContext, player: number): boolean {
+  const nation = seatNation(world, player);
+  if (nation === undefined) return false;
+  const allows = (id: string): boolean => {
+    const type = buildingTypeByContentId(ctx.content, id);
+    return type !== undefined && typeAllowed(world, ctx, player, nation, 'house', type.typeId);
+  };
+  return allows('work_drying_house') && !allows('work_brewery');
+}
+
+/** `order` with {@link SPICE_LINE_STEPS} in its brewery line, one copy per order. */
+function spiceOrder(order: BuildOrder): BuildOrder {
+  let swapped = spiceOrders.get(order);
+  if (swapped === undefined) {
+    const lines = order.lines.map((line) =>
+      line.id === DRINK_LINE ? { ...line, steps: SPICE_LINE_STEPS } : line,
+    );
+    swapped = { ...order, lines };
+    spiceOrders.set(order, swapped);
+  }
+  return swapped;
+}
+
+const spiceOrders = new WeakMap<BuildOrder, BuildOrder>();
 
 /** The step of the seat's pace at `tick`: its difficulty's, plus its archetype's extra sites. */
 export function seatSitePace(world: World, player: number, profile: ComputerProfile, tick: number): SitePace {

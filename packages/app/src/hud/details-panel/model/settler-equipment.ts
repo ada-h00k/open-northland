@@ -36,8 +36,8 @@ export interface EquipSlotModel {
   readonly uses?: CarriedUses;
   /** A carried good's one-line effect without its rated count; empty when it has none. */
   readonly effect?: string;
-  /** The goods an unused unit formed in a bag splits back into when taken off, by name. */
-  readonly formedFrom?: readonly string[];
+  /** What an unused unit formed in a bag becomes when taken off, by name. */
+  readonly setsDownAs?: string;
   /** A thrown good still waiting out its bearer's pause between throws; absent when it is ready. */
   readonly cooldown?: SlotCooldown;
 }
@@ -54,11 +54,13 @@ export interface CarriedUses {
   readonly unit: UseUnit;
 }
 
-/** What one use of a carried good is: a sip of a draught, an eaten portion or a throw. */
-export type UseUnit = 'sips' | 'portions' | 'throws';
+/** What one use of a carried good is: a sip of a draught, an eaten portion, a throw or a pinch of
+ *  seasoning. */
+export type UseUnit = 'sips' | 'portions' | 'throws' | 'pinches';
 
 function useUnitOf(equip: EquipClass): UseUnit {
   if (equip.thrown !== undefined) return 'throws';
+  if (equip.mealBonusPct !== undefined) return 'pinches';
   return eatenInPortions(equip) ? 'portions' : 'sips';
 }
 
@@ -123,17 +125,15 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
   };
 }
 
-/** What a bag good's slot says beyond its name: the uses left, its effect and what it splits into. */
+/** What a bag good's slot says beyond its name: the uses left, its effect and the good it is set down as. */
 function carriedFacts(
   ctx: UnitPanelModelContext,
   equip: EquipClass,
   degreeOfUse: Fixed,
-): Pick<EquipSlotModel, 'uses' | 'effect' | 'formedFrom'> {
+): Pick<EquipSlotModel, 'uses' | 'effect' | 'setsDownAs'> {
   const rated = equip.wears ? countedUsesOf(equip) : undefined;
-  const parts = equip.formedFrom?.flatMap((id) => {
-    const part = ctx.goods.find((good) => good.id === id);
-    return part === undefined ? [] : [goodName(part)];
-  });
+  const leaves =
+    equip.setsDownAs === undefined ? undefined : ctx.goods.find((good) => good.id === equip.setsDownAs);
   return {
     effect: goodEffectText(equip, false),
     ...(rated !== undefined && rated > SINGLE_USE
@@ -145,7 +145,7 @@ function carriedFacts(
           },
         }
       : {}),
-    ...(parts === undefined ? {} : { formedFrom: parts }),
+    ...(leaves === undefined ? {} : { setsDownAs: goodName(leaves) }),
   };
 }
 

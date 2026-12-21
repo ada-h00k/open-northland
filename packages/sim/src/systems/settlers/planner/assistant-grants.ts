@@ -141,8 +141,9 @@ interface GrantSpec {
    *  with provisions for food or mead, and for a drink that only eases hunger and fatigue a good that holds
    *  those bars still. */
   readonly equivalents?: ReadonlySet<number>;
-  /** Whether a tower's garrison is sent for it: mead, the draught that only slows hunger and fatigue. A
-   *  garrison eats from its tower, so it comes down for no food. */
+  /** Whether a tower's garrison is sent for it: mead, the draught that only slows hunger and fatigue, and
+   *  spices, which season the meals it eats there. A garrison eats from its tower, so it comes down for no
+   *  food. */
   readonly leavesPost: boolean;
   /** A good kept to soldiers, which no other man is sent for. */
   readonly soldierOnly: boolean;
@@ -239,7 +240,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     // A builder holding a road or wall site lands its one strike first: the claim keeps every other
     // builder off that site while he is away.
     if (holdsSoloSite(world, e)) continue;
-    // A tower's garrison leaves the wall for mead alone; the player sends him for the rest. Owner's ruling.
+    // A tower's garrison leaves the wall for mead or spices alone; the player sends him for the rest. Owner's ruling.
     const posted = towerPostFor(world, ctx, e) !== null;
     const taker = grantTakerOf(ctx.content, jobType);
     const fighter = isFighterJob(ctx.content, jobType);
@@ -449,7 +450,9 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         category: equip.category,
         ...(equivalents === null ? {} : { equivalents }),
         toolRank: toolRankOf(equip),
-        leavesPost: equip.needDrainRelief !== undefined && equip.restorePct === undefined,
+        leavesPost:
+          (equip.needDrainRelief !== undefined && equip.restorePct === undefined) ||
+          equip.mealBonusPct !== undefined,
         soldierOnly: equip.soldierOnly === true,
         rages: equip.rage !== undefined,
         burns: equip.burningShots === true,
@@ -489,21 +492,23 @@ const grantSpecMemo = new WeakMap<
   }
 >();
 
-/** The effects of a drink (a misc good that wears: mead, a potion, provisions), as the keys of its
- *  `restorePct` and its drain relief, or null for any other wearable. */
+/** The effects of a drink (a misc good that wears: mead, a potion, provisions, spices), as the keys of its
+ *  `restorePct`, its drain relief and its meal bonus, or null for any other wearable. */
 function drinkEffects(equip: EquipClass): ReadonlySet<string> | null {
   if (equip.category !== 'misc' || !equip.wears) return null;
   const effects = new Set(Object.keys(equip.restorePct ?? {}));
   if (equip.needDrainRelief !== undefined) effects.add('drainRelief');
+  if (equip.mealBonusPct !== undefined) effects.add('mealBonus');
   return effects.size === 0 ? null : effects;
 }
 
 /** The drink effects a good that holds hunger and fatigue still makes pointless. */
-const BODY_NEED_EFFECTS: ReadonlySet<string> = new Set(['drainRelief', 'fatigue', 'hunger']);
+const BODY_NEED_EFFECTS: ReadonlySet<string> = new Set(['drainRelief', 'fatigue', 'hunger', 'mealBonus']);
 
 /** The other goods that meet the want `equip`'s drink meets: a drink doing all it does (the small and big
- *  potion of one kind, provisions for mead), and for mead or a food or stamina draught the goods holding
- *  those bars still. Null when `equip` is no drink or nothing else meets its want. */
+ *  potion of one kind, provisions for mead), a good formed from it (provisions for mead and spices), and
+ *  for mead, spices or a food or stamina draught the goods holding those bars still. Null when `equip` is
+ *  no drink or nothing else meets its want. */
 export function drinkEquivalents(
   content: ContentSet,
   goodType: number,
@@ -513,12 +518,14 @@ export function drinkEquivalents(
   if (effects === null) return null;
   const wanted = [...effects];
   const servesBodyOnly = wanted.every((key) => BODY_NEED_EFFECTS.has(key));
+  const id = contentIndex(content).goods.get(goodType)?.id;
   const same = new Set<number>();
   for (const good of content.goods) {
     if (good.typeId === goodType || good.equip === undefined) continue;
     const other = drinkEffects(good.equip);
     const doesAll = other !== null && wanted.every((key) => other.has(key));
-    if (doesAll || (servesBodyOnly && good.equip.holdsBodyNeeds === true)) same.add(good.typeId);
+    const formed = good.equip.formedFrom?.some((pair) => id !== undefined && pair.includes(id)) === true;
+    if (doesAll || formed || (servesBodyOnly && good.equip.holdsBodyNeeds === true)) same.add(good.typeId);
   }
   return same.size === 0 ? null : same;
 }

@@ -29,6 +29,8 @@ import { livestockTables } from './content-index/livestock.js';
 import { type LookEntry, type LookTables, lookTables } from './content-index/looks.js';
 import {
   mergedRecipes,
+  nationMergedRecipes,
+  nationRecipeProductTables,
   operatorJobSets,
   recipeProductTables,
   stockSlotCapacityTables,
@@ -125,6 +127,13 @@ export interface ContentIndex {
    * non-producing type.
    */
   readonly mergedRecipeByBuilding: ReadonlyMap<number, Recipe>;
+  /** {@link recipeByProductByBuilding} per nation, for the building types with nation recipes. */
+  readonly nationRecipeByProductByBuilding: ReadonlyMap<
+    number,
+    ReadonlyMap<number, ReadonlyMap<number, Recipe>>
+  >;
+  /** {@link mergedRecipeByBuilding} per nation, for the building types with nation recipes. */
+  readonly nationMergedRecipeByBuilding: ReadonlyMap<number, ReadonlyMap<number, Recipe>>;
   /** The worn/stored weapon type key; later rows replace earlier definitions of the same type. */
   readonly weaponsByTribeAndTypeId: ReadonlyMap<number, ReadonlyMap<number, WeaponType>>;
   /** Civilian descendants of `civilian`, excluding soldier and hero roles. */
@@ -256,6 +265,8 @@ function buildIndex(content: ContentSet): ContentIndex {
     stockSlotCapacityByBuilding: stockSlotCapacityTables(content),
     recipeByProductByBuilding: recipeProductTables(content),
     mergedRecipeByBuilding: mergedRecipes(content),
+    nationRecipeByProductByBuilding: nationRecipeProductTables(content),
+    nationMergedRecipeByBuilding: nationMergedRecipes(content),
     atomicBindingsByTribe: atomicBindings,
     gatheringPipelinesByGood: byKey(content.gatheringPipeline, (p) => p.goodType),
     landscapeGfxByIndex: new Map(content.landscapeGfx.map((g) => [g.index, g])), // last-wins

@@ -30,12 +30,13 @@ import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
  * A soldier's carried food: plain food goes in a misc place of a soldier alone, forms provisions with mead,
  * and is set down when he leaves the trade; provisions never leave a bag whole. Fixture goods:
  * 3 = food_simple, 13 = mead (two sips), 30 = provisions (two portions, formed from the two; with opened mead they
- * keep the share of its sips left, rounded up).
+ * keep the share of its sips left, rounded up; set down, unused ones leave food alone).
  */
 
 const FOOD = 3;
 const MEAD = 13;
 const PROVISIONS = 30;
+const SPICE = 31;
 const FOOD_AMULET = 23;
 const STAMINA_AMULET = 24;
 const STRENGTH_AMULET = 25;
@@ -73,6 +74,40 @@ function meadOfSips(sips: number): {
     degreeOfUse: fx.mulInt(fx.divCeil(ONE, fx.fromInt(sips)), drunk),
   });
   return { sim, sipped };
+}
+
+/** The fixture with spices that form the provisions with food as mead does. */
+function spicedSim(): Simulation {
+  const base = testContent();
+  const spice = {
+    typeId: SPICE,
+    id: 'spice',
+    weight: 1,
+    equip: { category: 'misc', wears: true, uses: 5 },
+  } as const;
+  const content = parseContentSet({
+    ...base,
+    goods: [
+      ...base.goods.map((good) =>
+        good.typeId === PROVISIONS && good.equip !== undefined
+          ? {
+              ...good,
+              equip: {
+                ...good.equip,
+                formedFrom: [
+                  ['food_simple', 'mead'],
+                  ['food_simple', 'spice'],
+                ],
+              },
+            }
+          : good,
+      ),
+      spice,
+    ],
+  });
+  const sim = new Simulation({ seed: 1, content, map: grassMap(16, 6) });
+  setNeedsEnabled(sim.world, false);
+  return sim;
 }
 
 function freshSim(): Simulation {
@@ -262,7 +297,7 @@ describe('carried food and provisions', () => {
     expect(piles(sim).map((pile) => pile.goods)).toEqual([[[FOOD, 1]]]);
   });
 
-  it('unused provisions set down split into food at the feet and mead on the nearest free tile', () => {
+  it('unused provisions set down leave food alone at the feet', () => {
     const sim = freshSim();
     const soldier = manAt(sim, 4, 2, SOLDIER);
     carry(sim, soldier, [fresh(PROVISIONS)]);
@@ -271,14 +306,21 @@ describe('carried food and provisions', () => {
 
     applyTradeChange(sim.world, ctxOf(sim), soldier, WOODCUTTER);
     expect(carried(sim, soldier)).toEqual([null, null, null, null]);
-    const [food, mead, ...rest] = piles(sim);
-    expect(rest).toEqual([]);
-    expect(food).toEqual({ node: feet, goods: [[FOOD, 1]] });
-    expect(mead?.goods).toEqual([[MEAD, 1]]);
-    expect(mead?.node).not.toEqual(feet);
+    expect(piles(sim)).toEqual([{ node: feet, goods: [[FOOD, 1]] }]);
   });
 
-  it('provisions taken off by order split at the feet, part-used ones are lost', () => {
+  it('food and spices form the same provisions as food and mead, and they leave food when set down', () => {
+    const sim = spicedSim();
+    const soldier = manAt(sim, 4, 2, SOLDIER);
+    carry(sim, soldier, [fresh(FOOD), fresh(SPICE)]);
+    formCarriedGoods(sim.world, ctxOf(sim), soldier);
+    expect(carried(sim, soldier)).toEqual([PROVISIONS, null, null, null]);
+
+    applyTradeChange(sim.world, ctxOf(sim), soldier, WOODCUTTER);
+    expect(piles(sim).map((pile) => pile.goods)).toEqual([[[FOOD, 1]]]);
+  });
+
+  it('provisions taken off by order leave food at the feet, part-used ones are lost', () => {
     const sim = freshSim();
     const whole = manAt(sim, 4, 2, SOLDIER);
     const halved = manAt(sim, 12, 4, SOLDIER);
@@ -294,6 +336,6 @@ describe('carried food and provisions', () => {
     expect(carried(sim, halved)).toEqual([null, null, null, null]);
     const held = (good: number): number =>
       piles(sim).reduce((sum, pile) => sum + (new Map(pile.goods).get(good) ?? 0), 0);
-    expect([held(FOOD), held(MEAD), held(PROVISIONS)]).toEqual([2, 1, 0]);
+    expect([held(FOOD), held(MEAD), held(PROVISIONS)]).toEqual([2, 0, 0]);
   });
 });

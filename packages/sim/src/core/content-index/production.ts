@@ -1,4 +1,10 @@
-import type { ContentSet, Recipe, WorkerSlot } from '@open-northland/data';
+import {
+  type ContentSet,
+  type Recipe,
+  recipeNationsOf,
+  recipesForNation,
+  type WorkerSlot,
+} from '@open-northland/data';
 import { harvestCapableJobs } from './atomics.js';
 import { isCarrierJobId } from './jobs.js';
 
@@ -20,6 +26,30 @@ export function recipeProductTables(
       if (product !== undefined && !byProduct.has(product)) byProduct.set(product, cost(recipe));
     }
     if (byProduct.size > 0) map.set(b.typeId, byProduct);
+  }
+  return map;
+}
+
+/** Per building type with nation recipes, per such nation: its `product → recipe` table, the shared table
+ *  with that nation's own recipes in place (`recipesForNation`), in the same product order. `cost` as
+ *  {@link recipeProductTables} takes it. */
+export function nationRecipeProductTables(
+  content: ContentSet,
+  cost: (recipe: Recipe) => Recipe = asAuthored,
+): ReadonlyMap<number, ReadonlyMap<number, ReadonlyMap<number, Recipe>>> {
+  const map = new Map<number, ReadonlyMap<number, ReadonlyMap<number, Recipe>>>();
+  for (const b of content.buildings) {
+    if (map.has(b.typeId) || b.recipes.length === 0 || b.nationRecipes === undefined) continue;
+    const byNation = new Map<number, ReadonlyMap<number, Recipe>>();
+    for (const nation of recipeNationsOf(b)) {
+      const byProduct = new Map<number, Recipe>();
+      for (const recipe of recipesForNation(b, nation)) {
+        const product = recipe.outputs[0]?.goodType;
+        if (product !== undefined && !byProduct.has(product)) byProduct.set(product, cost(recipe));
+      }
+      byNation.set(nation, byProduct);
+    }
+    map.set(b.typeId, byNation);
   }
   return map;
 }
@@ -50,6 +80,22 @@ export function mergedRecipes(
   for (const b of content.buildings) {
     if (map.has(b.typeId) || b.recipes.length === 0) continue;
     map.set(b.typeId, mergeRecipes(b.recipes.map(cost)));
+  }
+  return map;
+}
+
+/** {@link mergedRecipes} per building type with nation recipes, per such nation. */
+export function nationMergedRecipes(
+  content: ContentSet,
+  cost: (recipe: Recipe) => Recipe = asAuthored,
+): ReadonlyMap<number, ReadonlyMap<number, Recipe>> {
+  const map = new Map<number, ReadonlyMap<number, Recipe>>();
+  for (const b of content.buildings) {
+    if (map.has(b.typeId) || b.recipes.length === 0 || b.nationRecipes === undefined) continue;
+    const byNation = new Map<number, Recipe>();
+    for (const nation of recipeNationsOf(b))
+      byNation.set(nation, mergeRecipes(recipesForNation(b, nation).map(cost)));
+    map.set(b.typeId, byNation);
   }
   return map;
 }

@@ -42,6 +42,14 @@ export const EquipRestorePct = z.strictObject({
 });
 export type EquipRestorePct = z.infer<typeof EquipRestorePct>;
 
+/** What a meal gains from one use of a seasoning good, in whole percent of each bar on top of the meal's
+ *  own. Our rule. */
+export const EquipMealBonusPct = z.strictObject({
+  hunger: z.number().int().min(1).max(100),
+  fatigue: z.number().int().min(1).max(100),
+});
+export type EquipMealBonusPct = z.infer<typeof EquipMealBonusPct>;
+
 /** What one use of a drinkable equipment good starts: for `ticks` the bearer's hunger and fatigue fall
  *  `pct` percent slower, to the drain of time and to the events of the clips it plays. A use while it
  *  runs starts it afresh. Our rule. */
@@ -175,11 +183,16 @@ export const EquipClass = z
     /** Only a soldier carries and uses it, and a man leaving the soldier's trade sets it down (carried food,
      *  provisions). Our rule. */
     soldierOnly: z.boolean().optional(),
-    /** The two carried goods, by id, that become one unit of this good the moment a bearer who may carry it
-     *  holds a unit of each (provisions, of food and mead); a place holding one part takes the other. Such a
-     *  good lives only in a bag: no store keeps it, and set down, an unused unit splits back into its parts
-     *  while a part-used one is lost. Our rule. */
-    formedFrom: z.tuple([z.string(), z.string()]).optional(),
+    /** Pairs of carried goods, by id, each of which becomes one unit of this good the moment a bearer who may
+     *  carry it holds a unit of both (provisions, of food and mead or of food and spices); a place holding one
+     *  part takes the other. Such a good lives only in a bag: no store keeps it. Our rule. */
+    formedFrom: z
+      .array(z.tuple([z.string(), z.string()]))
+      .min(1)
+      .optional(),
+    /** The good, by id, an unused unit of a formed good becomes when set down, whatever formed it
+     *  (provisions leave their food); a part-used one is lost. Our rule. */
+    setsDownAs: z.string().optional(),
     /** An opened part forms it too: the unit holds the share of its rated uses that the part has left of its
      *  own, rounded up, the fewer when both are opened (provisions of a 4-sip mead with 3 sips left are whole,
      *  with 2 or 1 they hold one portion). Without it only unused parts form. Our rule. */
@@ -212,6 +225,8 @@ export const EquipClass = z
     burningShots: z.literal(true).optional(),
     /** Seconds one sip keeps the bearer's company bar from falling (beer). Our rule. */
     companyHoldSeconds: z.number().int().positive().optional(),
+    /** What a meal the bearer eats gains from one use of it (spices). */
+    mealBonusPct: EquipMealBonusPct.optional(),
     /** The slow healing a wounded bearer starts with one rated use (the healing balm). */
     mend: EquipMend.optional(),
     /** Percent of the job experience each work earns its bearer, on every trade's tracks but never in a
@@ -235,6 +250,7 @@ export const EquipClass = z
         e.frostOnHitPct === undefined &&
         e.holdsBodyNeeds === undefined &&
         e.companyHoldSeconds === undefined &&
+        e.mealBonusPct === undefined &&
         e.needDrainRelief === undefined &&
         e.stopsToDrink === undefined &&
         e.rage === undefined &&
@@ -257,6 +273,7 @@ export const EquipClass = z
   .refine((e) => e.workExperiencePct === undefined || e.wears, {
     message: 'an equip good that raises job experience must wear down',
   })
+  .refine((e) => e.mealBonusPct === undefined || e.wears, { message: 'a meal bonus good must wear down' })
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a
   // healing one forever.
   .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {
@@ -289,6 +306,9 @@ export const EquipClass = z
   })
   .refine((e) => e.category === 'misc' || (e.soldierOnly === undefined && e.formedFrom === undefined), {
     message: 'only a misc good is kept to soldiers or formed from carried goods',
+  })
+  .refine((e) => (e.formedFrom === undefined) === (e.setsDownAs === undefined), {
+    message: 'a good formed from carried goods names what it becomes when set down',
   })
   .refine((e) => e.formsFromOpened === undefined || (e.formedFrom !== undefined && e.uses !== undefined), {
     message: 'a good formed from an opened part is formed from carried goods and rates its uses',

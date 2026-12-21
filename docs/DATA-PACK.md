@@ -97,10 +97,10 @@ The pack's goods differ from the original's too:
 
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
   `potion_berserker`, good 70 `potion_bark_skin`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
-  good 75 `greek_fire`, good 76 `balm_heal` and good 77 `parchment`, with pile landscape types 88, 89 and
-  91 to 98 and their piles appended to `ls_goods.bmd` (bobs 155 to 204). Good 66 and landscape type 90
-  stay free: the engine adds its frost amulet there. No house stock or vehicle cargo holds good 67, which
-  lives only in a soldier's bag.
+  good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment` and good 78 `spice`, with pile landscape
+  types 88, 89 and 91 to 99 and their piles appended to `ls_goods.bmd` (bobs 155 to 209). Good 66 and
+  landscape type 90 stay free: the engine adds its frost amulet there. No house stock or vehicle cargo
+  holds good 67, which lives only in a soldier's bag.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine
@@ -123,6 +123,14 @@ The pack's goods differ from the original's too:
 - Mead is brewed from water, honey and herbs, and the brewery (house type 16) stores herbs as it stores
   its other inputs. Every nation's brewery technology row also needs the herbalist (job 29), whose
   `jobEnablesHouse` rows lead to it.
+- The Saracens (tribe 4) and Egyptians (7) build no brewery, and a brewer a map places stays theirs with
+  no house to work in. Their dryer (job 56 `dryer`), whom the herbalist leads to, dries spice from two
+  herbs in the drying house (house type 57 `work drying house`), a copy of their brewery's record drawn
+  with art of its own.
+- A `[goodtype]` record may carry `tribeProductionInputGoods <tribe> <goods...>` after its
+  `productionInputGoods`: the input goods a house of that nation makes it from in place of the shared
+  ones, each good named once per unit. The wanderer's amulet has one for the Saracens and one for the
+  Egyptians, with spice in place of mead, and the mint stores spice.
 - The goat (animal tribe 14) is `catchable`, and good 73 `goats` is the animal farm's third species: its
   slug joins it to the goat, the farm (house type 17) holds and breeds it beside sheep and cattle, and
   the breeder (job 16) breeds and slaughters it with actions 93 and 94, which copy the cattle clips.

@@ -694,12 +694,13 @@ export const chtGame = {
       swapUses: '{slot}：{good} · {uses} · 更換',
       sipsLeft: { one: '剩{left}/{count}口', few: '剩{left}/{count}口', many: '剩{left}/{count}口' },
       portionsLeft: { one: '剩{left}/{count}份', few: '剩{left}/{count}份', many: '剩{left}/{count}份' },
+      pinchesLeft: { one: '剩{left}/{count}撮', few: '剩{left}/{count}撮', many: '剩{left}/{count}撮' },
       throwsLeft: {
         one: '剩{left}/{count}次投擲',
         few: '剩{left}/{count}次投擲',
         many: '剩{left}/{count}次投擲',
       },
-      takeOffSplits: '拆回：{goods}。',
+      takeOffLeaves: '放下後變為：{good}。',
       carrying: '搬運中',
       towards: '前往{place}',
       idleReasons: {
@@ -1074,6 +1075,7 @@ export const chtGame = {
         miller: '磨坊工',
         baker: '麵包師',
         brewer: '釀酒師',
+        dryer: '晾曬工',
         fisher: '漁夫',
         herbalist: '草藥師',
         druid: '德魯伊',
@@ -1098,6 +1100,7 @@ export const chtGame = {
       heal: '恢復 {pct}% 生命值',
       hunger: '恢復 {pct}% 體力',
       fatigue: '恢復 {pct}% 耐力',
+      mealBonus: '每餐額外恢復 {hunger}% 體力和 {fatigue}% 耐力',
       drainRelief: '{minutes} 分鐘內體力和耐力下降減慢 {pct}%',
       holdsNeeds: '體力和耐力不再下降',
       damageDealt: '+{pct}% 傷害',
@@ -1122,6 +1125,7 @@ export const chtGame = {
       applications: '可用{count}次',
       lasting: '永不耗損',
       portions: '{count} 份',
+      pinches: '{count} 撮',
       soldierOnly: '士兵攜帶時：{effect}',
     },
     buildingPanel: {
@@ -1442,7 +1446,7 @@ export const chtGame = {
         partner: '伴侶',
         children: '孩子',
         weapon: '武器',
-        mead: '蜂蜜酒',
+        mead: '蜂蜜酒或香料',
       },
       lackTitle: '沒有{what}',
       lackCount: '沒有{what}：{count}',
@@ -1640,6 +1644,10 @@ export const chtGame = {
         giveBeer: {
           label: '啤酒',
           tip: '每位沒有啤酒的成年男性（士兵除外）都會去倉庫領一些。喝一口可暫停社交需求下降。',
+        },
+        giveSpice: {
+          label: '香料',
+          tip: '每位沒有香料的成年男性都會去倉庫領一些。吃飯時加一撮可獲得更多體力和耐力。',
         },
         giveHealingPotions: {
           label: '治療藥水',

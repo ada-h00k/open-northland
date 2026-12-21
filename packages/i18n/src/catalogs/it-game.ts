@@ -731,12 +731,17 @@ export const itGame = {
         few: '{left} di {count} porzioni',
         many: '{left} di {count} porzioni',
       },
+      pinchesLeft: {
+        one: '{left} di {count} pizzico',
+        few: '{left} di {count} pizzichi',
+        many: '{left} di {count} pizzichi',
+      },
       throwsLeft: {
         one: '{left} di {count} lancio',
         few: '{left} di {count} lanci',
         many: '{left} di {count} lanci',
       },
-      takeOffSplits: 'Si divide di nuovo in: {goods}.',
+      takeOffLeaves: 'Posato, diventa: {good}.',
       carrying: 'trasporta',
       towards: 'verso {place}',
       idleReasons: {
@@ -1128,6 +1133,7 @@ export const itGame = {
         miller: 'Mugnai',
         baker: 'Fornai',
         brewer: 'Birrai',
+        dryer: 'Essiccatori',
         fisher: 'Pescatori',
         herbalist: 'Erboristi',
         druid: 'Druidi',
@@ -1152,6 +1158,7 @@ export const itGame = {
       heal: 'Cura il {pct}% della salute',
       hunger: 'Ripristina il {pct}% di energia',
       fatigue: 'Ripristina il {pct}% di resistenza',
+      mealBonus: 'Ogni pasto ripristina in più il {hunger}% di energia e il {fatigue}% di resistenza',
       drainRelief: 'Energia e resistenza calano il {pct}% più lentamente per {minutes} min',
       holdsNeeds: 'Energia e resistenza non calano',
       damageDealt: '+{pct}% di danno',
@@ -1177,6 +1184,7 @@ export const itGame = {
       applications: 'Usi: {count}',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
+      pinches: '{count} pizzichi',
       soldierOnly: 'Nella bisaccia di un soldato: {effect}',
     },
     buildingPanel: {
@@ -1500,7 +1508,7 @@ export const itGame = {
         partner: 'partner',
         children: 'figli',
         weapon: 'arma',
-        mead: 'idromele',
+        mead: 'idromele o spezie',
       },
       lackTitle: 'Senza {what}',
       lackCount: 'Senza {what}: {count}',
@@ -1712,6 +1720,10 @@ export const itGame = {
         giveBeer: {
           label: 'Birra',
           tip: 'Ogni uomo adulto senza birra, tranne i soldati, ne preleva dal magazzino. Un sorso blocca il suo bisogno di compagnia.',
+        },
+        giveSpice: {
+          label: 'Spezie',
+          tip: 'Ogni uomo adulto senza spezie ne preleva dal magazzino. Un pizzico a pasto dà più energia e resistenza.',
         },
         giveHealingPotions: {
           label: 'Pozioni di guarigione',

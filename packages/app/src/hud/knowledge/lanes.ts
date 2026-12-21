@@ -84,7 +84,14 @@ export const GOOD_LANES: readonly Lane[] = [
   {
     id: 'herbs',
     roots: [
-      t('herb', t('potion_heal_big'), t('balm_heal'), t('potion_berserker'), t('potion_bark_skin')),
+      t(
+        'herb',
+        t('potion_heal_big'),
+        t('balm_heal'),
+        t('potion_berserker'),
+        t('potion_bark_skin'),
+        t('spice'),
+      ),
       t('mushroom', t('holy_oil'), t('poison')),
     ],
   },
@@ -138,7 +145,7 @@ export const BUILDING_LANES: readonly Lane[] = [
     id: 'herbsFaithGold',
     unlockedBy: 'herb_mush_guy',
     roots: [
-      t('work_herb_hut', t('work_druid_00', t('work_druid_01')), t('work_temple')),
+      t('work_herb_hut', t('work_druid_00', t('work_druid_01')), t('work_temple'), t('work_drying_house')),
       t('work_coin_mint'),
     ],
   },

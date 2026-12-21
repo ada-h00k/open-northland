@@ -1,3 +1,4 @@
+import { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   COLLECTOR_JOB,
@@ -71,6 +72,33 @@ describe('the knowledge base jobs', () => {
       ['train', 0],
     ]);
     expect(knowledge.jobById.get('soldier_spear_wooden')?.requirements).toEqual([]);
+  });
+
+  it("reads a trade only another nation holds off that nation's rows", () => {
+    // Numbered past the people's trades and the animals', as the dryer is.
+    const FOREIGN_TRADE = 56;
+    const content = knowledgeContent();
+    const foreign = {
+      permissions: { job: [FOREIGN_TRADE], house: [], good: [] },
+      jobRequirements: [
+        { requirement: 'need', target: 'job', targetId: FOREIGN_TRADE, amount: 10, experienceTypes: [6] },
+      ],
+      jobEnables: [{ jobType: FOREIGN_TRADE, kind: 'house', targetId: HOUSE.druid }],
+    };
+    const knowledge = createKnowledgeBase(
+      ContentSet.parse({
+        ...content,
+        jobs: [...content.jobs, { typeId: FOREIGN_TRADE, id: 'dryer' }],
+        tribes: content.tribes.map((tribe) => (tribe.typeId === FRANK ? { ...tribe, ...foreign } : tribe)),
+      }),
+    );
+    const trade = knowledge.jobByType.get(FOREIGN_TRADE);
+    expect(trade?.requirements.map((r) => [r.route, r.amount, r.fromJobs])).toEqual([
+      ['need', 10, [COLLECTOR_JOB]],
+    ]);
+    expect(Object.keys(trade?.enables ?? {})).toEqual(['house']);
+    // A trade no nation allows stays out.
+    expect(knowledge.jobByType.has(UNPERMITTED_JOB)).toBe(false);
   });
 
   it('files tech edges by kind, skipping vehicles, and collects the gatherers', () => {

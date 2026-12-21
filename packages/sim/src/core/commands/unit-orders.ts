@@ -686,7 +686,7 @@ export type UnitOrderCommand =
   | {
       /**
        * Take the good in equipment slot (`group`, `slot`) off at its stow store; a part-used unit is
-       * instead destroyed in place, and one formed in a bag set down there as its parts.
+       * instead destroyed in place, and one formed in a bag set down there as its set-down good.
        */
       readonly kind: 'unequipGood';
       readonly entity: Entity;

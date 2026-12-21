@@ -138,7 +138,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Towar', 'Ile sztuk'],
             rows: [
               [
-                'Każda broń, zbroja, [[good:shoes|Buty]], [[good:mead|Miód Pitny]], każda mikstura i amulet',
+                'Każda broń, zbroja, [[good:shoes|Buty]], [[good:mead|Miód Pitny]], [[good:spice|Przyprawy]], każda mikstura i amulet',
                 '{{barracks.gearStock}}',
               ],
               ['Żywność', '{{barracks.foodStock}}'],
@@ -511,7 +511,7 @@ export const MILITARY: ArticleGroup = {
               ],
             ],
             num: [1, 2, 3],
-            foot: 'Posterunki i miejsca Tragarzy pokazuje karta wieży.',
+            foot: 'Posterunki i miejsca Tragarzy pokazuje karta wieży. Wieża mieści tyle samo [[good:spice|Przypraw]], co Miodu Pitnego.',
           },
         },
         {
@@ -522,7 +522,7 @@ export const MILITARY: ArticleGroup = {
             'Na posterunek wejdzie tylko właściwy łucznik: [[job:soldier_bow_short|Łucznika z krót. łukiem]] albo [[job:soldier_bow_long|Łucznika z dł. łukiem]]. Przydzielasz go tak jak do miejsca pracy.',
             'Łucznik, który weźmie inną broń, traci posterunek.',
             'Załoga je z zapasu wieży i śpi na posterunku. Schodzi po jedzenie dopiero, gdy zapas się skończy.',
-            'Asystent wysyła łuczników z wieży tylko po [[good:mead|Miód Pitny]]. Inne wyposażenie zlecasz im ręcznie.',
+            'Asystent wysyła łuczników z wieży tylko po [[good:mead|Miód Pitny]] i [[good:spice|Przyprawy]]. Inne wyposażenie zlecasz im ręcznie.',
             'Przycisk "Wyprowadź załogę" wyprowadza łuczników z wieży i zaznacza ich, żebyś od razu mógł wydać im rozkaz. Rozkaz ruchu też zdejmuje łucznika z posterunku.',
           ],
         },

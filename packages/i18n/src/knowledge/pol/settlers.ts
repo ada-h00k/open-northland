@@ -225,6 +225,9 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: 'Osadnik z [[good:spice|Przyprawami]] w ekwipunku zużywa przy każdym posiłku Żywności albo Ciastka, w domu i poza nim, jedną szczyptę i dostaje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Krzew szczypty nie zużywa.',
+        },
+        {
           p: 'Osadnik je też z zapasu warsztatu. Gdy w jednym miejscu, w magazynie, w domu czy w warsztacie, leżą i Ciastka, i Żywność, bierze najpierw Ciastko: Żywność ma więcej zastosowań. O tym, dokąd idzie jeść, decyduje odległość.',
         },
         {
@@ -517,6 +520,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:javelin|Oszczep]]', 'wyłączony', 'Żołnierze z mieczem lub włócznią'],
               ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
               ['[[good:mead|Miód Pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              ['[[good:spice|Przyprawy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
@@ -592,9 +596,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]].',
+            'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]] i [[good:spice|Przyprawy]].',
             'Zapasu poniżej [[article:hauling|minimum magazynu]] Asystent nie rozdaje.',
-            'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, a z Odżywczą Miksturą nie dostaje żywności.',
+            'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny albo Przyprawy, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
             '[[good:potion_berserker|Wywar Berserkera]] i [[good:potion_bark_skin|Miksturę Korowej Skóry]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
@@ -670,15 +674,18 @@ export const SETTLERS: ArticleGroup = {
           p: '[[good:beer|Piwo]] warzą tylko Frankowie, w [[building:work_brewery|Browarze]], z 1 [[good:wheat|Pszenicy]] i 1 [[good:water|Wody]]. Nosi się je jak miód pitny. Łyk niczego nie uzupełnia: gdy czas minie, Towarzystwo znów spada i osadnik bierze następny łyk. Żołnierze piwa nie piją i po nie nie chodzą, bo ich Towarzystwo nie spada. Inne nacje widzą przełącznik Piwa u asystenta dopiero wtedy, gdy mają choć jeden kufel w zapasach.',
         },
         {
+          p: 'Saraceni i Egipcjanie nie warzą Miodu Pitnego. Ich [[job:dryer|Suszarz]] suszy w [[building:work_drying_house|Suszarni]] [[good:spice|Przyprawy]] z {{spice.herb}} [[good:herb|Ziół]]. Nosi się je jak miód pitny. Sztuka ma {{spice.uses}} szczypt: każdy posiłek Żywności albo Ciastka, w domu i poza nim, zużywa jedną i daje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Każda nacja może nosić Przyprawy, które zdobyła.',
+        },
+        {
           h: 'Jedzenie żołnierza',
         },
         {
           list: [
             'Żołnierz może nosić żywność w ekwipunku, po jednej sztuce na miejsce. Bierze ją z magazynu tak jak Miód Pitny: wydaj rozkaz w jego panelu albo włącz Żywność w oknie [[article:assistant|Asystent]]. Gdy Energia spadnie do {{need.drivePct}}%, zatrzymuje się i zjada ją na miejscu: +{{draught.foodPct}}% Energii, tyle co [[article:food|posiłek poza domem]].',
-            'Sztuka żywności i Miód Pitny w ekwipunku żołnierza od razu stają się [[good:provisions|Prowiantem]], który zajmuje jedno miejsce. Żołnierz, który ma jedno z nich, weźmie drugie nawet przy pełnym ekwipunku: Prowiant powstaje na miejscu pierwszego. Napoczęty Miód Pitny też daje Prowiant, ale z jego {{draught.provisionsUses}} porcji zostaje taka część, jaka część łyków została w butelce, zaokrąglona w górę.',
+            'Sztuka żywności i Miód Pitny albo [[good:spice|Przyprawy]] w ekwipunku żołnierza od razu stają się [[good:provisions|Prowiantem]], który zajmuje jedno miejsce. Żołnierz, który ma jedno z nich, weźmie drugie nawet przy pełnym ekwipunku: Prowiant powstaje na miejscu pierwszego. Napoczęty Miód Pitny albo napoczęte Przyprawy też dają Prowiant, ale z jego {{draught.provisionsUses}} porcji zostaje taka część, jaka część łyków lub szczypt została, zaokrąglona w górę.',
             'Prowiant ma {{draught.provisionsUses}} porcje. Porcja daje +{{draught.provisionsEnergyPct}}% Energii i +{{draught.provisionsStaminaPct}}% Wytrzymałości i spowalnia ich spadek jak łyk Miodu Pitnego. Żołnierz zjada ją, gdy Energia lub Wytrzymałość spadnie do {{draught.provisionsEatPct}}%, tak by cała porcja się zmieściła, a poprzedni łyk lub porcja już nie działa, albo zawsze, gdy któraś spadnie do {{need.drivePct}}%. Wcześniej prowiant zostaje nietknięty, a żołnierz pije inny Miód Pitny, jeśli go ma.',
             'Żywność i Prowiant noszą tylko żołnierze. Żołnierz, który zmienia zawód, odkłada nienapoczętą żywność na ziemię.',
-            'Prowiant nie trafia do magazynu ani na ziemię. Gdy żołnierz go odkłada, zmienia zawód albo ginie, nienapoczęty Prowiant rozpada się na leżące na ziemi żywność i Miód Pitny, a napoczęty przepada.',
+            'Prowiant nie trafia do magazynu ani na ziemię. Gdy żołnierz go odkłada, zmienia zawód albo ginie, nienapoczęty Prowiant zostaje na ziemi jako żywność, z czegokolwiek powstał, a napoczęty przepada.',
           ],
         },
         {
@@ -742,7 +749,7 @@ export const SETTLERS: ArticleGroup = {
             'Różne amulety działają razem: Siła i Precyzja dają ×{{amulet.comboFactor}} przy udanym losowaniu.',
             'Cios krytyczny może zerwać zamach trafionego wroga, zanim ten uderzy, i ogłuszyć go na {{amulet.stunSeconds}} s. Szansa to {{amulet.stunBasePct}}% plus procent życia, który cios zabrał. Pojazdów to nie dotyczy.',
             'Z Odżywczym Amuletem osadnik nie chodzi jeść, a z Amuletem Wytrzymałości nie chodzi spać.',
-            'Z Amuletem Wędrowca osadnik nie pije Miodu Pitnego, a Asystent nie posyła go po miód.',
+            'Z Amuletem Wędrowca osadnik nie pije Miodu Pitnego, a Asystent nie posyła go po miód ani po Przyprawy.',
           ],
         },
         {

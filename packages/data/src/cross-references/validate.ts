@@ -80,12 +80,21 @@ function buildIdSets(set: ContentSet): IdSets {
   };
 }
 
-function checkGoodProduction(set: ContentSet, { goodIds, buildingIds }: IdSets): string[] {
+function checkGoodProduction(set: ContentSet, { goodIds, buildingIds, tribeIds }: IdSets): string[] {
   const errors: string[] = [];
   for (const g of set.goods) {
     for (const inp of g.productionInputs) {
       if (!goodIds.has(inp.goodType))
         errors.push(`good "${g.id}" consumes unknown input goodType ${inp.goodType}`);
+    }
+    for (const own of g.tribeProductionInputs ?? []) {
+      if (!tribeIds.has(own.tribe)) errors.push(`good "${g.id}" has inputs of unknown tribe ${own.tribe}`);
+      for (const inp of own.inputs) {
+        if (!goodIds.has(inp.goodType))
+          errors.push(
+            `good "${g.id}" consumes unknown input goodType ${inp.goodType} for tribe ${own.tribe}`,
+          );
+      }
     }
     if (g.vehicleHouse !== undefined && !buildingIds.has(g.vehicleHouse))
       errors.push(`good "${g.id}" opens unknown vehicle house buildingType ${g.vehicleHouse}`);
@@ -93,7 +102,7 @@ function checkGoodProduction(set: ContentSet, { goodIds, buildingIds }: IdSets):
   return errors;
 }
 
-function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds }: IdSets): string[] {
+function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds }: IdSets): string[] {
   const errors: string[] = [];
   for (const b of set.buildings) {
     for (const w of b.workers) {
@@ -116,6 +125,15 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds }: IdSets
       for (const io of [...recipe.inputs, ...recipe.outputs]) {
         if (!goodIds.has(io.goodType))
           errors.push(`building "${b.id}" recipe references unknown goodType ${io.goodType}`);
+      }
+    }
+    for (const { nations, recipe } of b.nationRecipes ?? []) {
+      for (const nation of nations) {
+        if (!tribeIds.has(nation)) errors.push(`building "${b.id}" has a recipe of unknown tribe ${nation}`);
+      }
+      for (const io of [...recipe.inputs, ...recipe.outputs]) {
+        if (!goodIds.has(io.goodType))
+          errors.push(`building "${b.id}" nation recipe references unknown goodType ${io.goodType}`);
       }
     }
     if (b.refillsOwnStock && b.recipes.length > 0)

@@ -14,6 +14,42 @@ describe('fillBuildingRecipes', () => {
   const building = (typeId: number, id: string, produces: number[]) =>
     BuildingType.parse({ typeId, id, kind: 'workplace', produces, source: src });
 
+  it('gives a good with tribe inputs one nation recipe per distinct input list beside its shared one', () => {
+    const goods = extractGoods(
+      parseIniSections(`[goodtype]
+name "guildmark"
+type 27
+productionInputGoods 22 24
+tribeProductionInputGoods 7 22 20
+tribeProductionInputGoods 4 20 22
+tribeProductionInputGoods 2 24 24
+`),
+      { file: 'goodtypes.ini' },
+    );
+    const [mint] = fillBuildingRecipes([building(13, 'mint', [27])], goods, []);
+    const made = (inputs: [number, number][]) => ({
+      inputs: inputs.map(([goodType, amount]) => ({ goodType, amount })),
+      outputs: [{ goodType: 27, amount: 1 }],
+      ticks: DEFAULT_RECIPE_TICKS,
+    });
+    expect(mint?.recipes).toEqual([
+      made([
+        [22, 1],
+        [24, 1],
+      ]),
+    ]);
+    expect(mint?.nationRecipes).toEqual([
+      {
+        nations: [4, 7],
+        recipe: made([
+          [20, 1],
+          [22, 1],
+        ]),
+      },
+      { nations: [2], recipe: made([[24, 2]]) },
+    ]);
+  });
+
   it('preserves the repeated-input quantity through the join (dusktonic: 2×20, 2×24, 1×22)', () => {
     const [lab] = fillBuildingRecipes([building(14, 'lab', [31])], GOODS, []);
     expect(lab?.recipes[0]?.inputs).toEqual([

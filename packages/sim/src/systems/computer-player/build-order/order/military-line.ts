@@ -9,12 +9,14 @@ import type { BuildLine, BuildOrderEntry, DefenceWants, StepHold } from './entri
 const SETTLED_DEFENCE: DefenceWants = { village: 20, front: 40 };
 
 /** When the seat's economy is safe for the denser ring (owner ruling: towers over the whole settlement
- *  come later in the game): the brewery and the upper bakery stand, the food stage the housing lane calls
- *  thriving (`HOUSING_THRIVING_BUILDINGS`), and the mid game has begun. */
+ *  come later in the game): the brewery (the drying house of a nation without mead, the brewery's hold
+ *  dropping out) and the upper bakery stand, the food stage the housing lane calls thriving
+ *  (`HOUSING_THRIVING_BUILDINGS`), and the mid game has begun. */
 const ECONOMY_SAFE: StepHold = {
   kind: 'all',
   holds: [
     { kind: 'built', building: 'work_brewery' },
+    { kind: 'built', building: 'work_drying_house' },
     { kind: 'built', building: 'work_bakery_01' },
     { kind: 'tick', tick: MID_GAME_FROM_TICKS },
   ],

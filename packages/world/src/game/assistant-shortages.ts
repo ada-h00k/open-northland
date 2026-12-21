@@ -251,7 +251,7 @@ function poolsOf(content: ContentSet): ContentPools {
       const category = goods[0]?.equip?.category;
       if (category !== 'boots' && category !== 'tool' && category !== 'misc') continue;
       const formed = content.goods.filter((good) =>
-        good.equip?.formedFrom?.some((part) => GIVE_SWITCH_GOODS[id].includes(part)),
+        good.equip?.formedFrom?.some((pair) => pair.some((part) => GIVE_SWITCH_GOODS[id].includes(part))),
       );
       switches.set(id, {
         goods: [...goods, ...formed].map((good) => good.typeId),

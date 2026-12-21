@@ -235,6 +235,9 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: 'Un colono con le [[good:spice|Spezie]] nella bisaccia usa un pizzico a ogni pasto di cibo o torta, a casa e fuori, e riceve in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Un cespuglio non consuma pizzichi.',
+        },
+        {
           p: 'Un colono mangia anche dalle scorte di una bottega. Dove torta e cibo stanno nello stesso posto, un magazzino, la sua casa o una bottega, prende prima la torta: il cibo ha più usi. Dove va a mangiare lo decide la distanza.',
         },
         {
@@ -527,6 +530,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:javelin|Giavellotto]]', 'spento', 'Soldati con spada o lancia'],
               ['[[good:food_simple|Cibo]]', 'spento', 'Soldati'],
               ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],
+              ['[[good:spice|Spezie]]', 'spento', 'civili, lavoratori, soldati'],
               ['Pozioni di guarigione', 'spento', 'civili, lavoratori, soldati'],
               ['[[good:beer|Birra]]', 'spento', 'civili, lavoratori (mai i soldati)'],
               ['[[good:balm_heal|Balsamo curativo]]', 'spento', 'civili, lavoratori, soldati'],
@@ -613,9 +617,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            "L'assistente non equipaggia donne, bambini o [[article:heroes|eroi]]. Alla guarnigione di una torre dà solo l'[[good:mead|Idromele]].",
+            "L'assistente non equipaggia donne, bambini o [[article:heroes|eroi]]. Alla guarnigione di una torre dà solo l'[[good:mead|Idromele]] e le [[good:spice|Spezie]].",
             "L'assistente non distribuisce scorte al di sotto della [[article:hauling|scorta minima]].",
-            "Con Cibo attivo, un soldato che ne è privo preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele, così nella sua bisaccia i due diventano subito [[good:provisions|Provviste]]. Un soldato con provviste o con un Amuleto del viandante non riceve né cibo né idromele, e uno con una pozione nutriente non riceve cibo.",
+            "Con Cibo attivo, un soldato che ne è privo preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele o le spezie, così nella sua bisaccia i due diventano subito [[good:provisions|Provviste]]. Un soldato con provviste o con un Amuleto del viandante non riceve né cibo né idromele né spezie, e uno con una pozione nutriente non riceve cibo.",
             "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",
             'Un colono ha {{amulet.slots}} spazi per pozioni e amuleti: [[article:draughts|Pozioni e amuleti]].',
             "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]] e la [[good:potion_bark_skin|Pozione pelle di corteccia]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
@@ -691,15 +695,18 @@ export const SETTLERS: ArticleGroup = {
           p: "La [[good:beer|Birra]] la producono solo i Franchi, nella [[building:work_brewery|Distilleria]], con 1 [[good:wheat|Grano]] e 1 [[good:water|Acqua]]. Si porta come l'idromele. Un sorso non ripristina nulla: scaduto il tempo, la socialità riprende a scendere e il colono beve il sorso successivo. I soldati non bevono birra e non vanno a prenderla, perché la loro socialità non scende. Le altre nazioni vedono l'interruttore della Birra nell'assistente solo quando ne hanno almeno un boccale in magazzino.",
         },
         {
+          p: "Saraceni ed Egizi non producono idromele. Il loro [[job:dryer|Essiccatore]] essicca nell'[[building:work_drying_house|Essiccatoio]] le [[good:spice|Spezie]] da {{spice.herb}} [[good:herb|Erbe]]. Si portano come l'idromele. Un'unità ha {{spice.uses}} pizzichi: ogni pasto di cibo o torta, a casa e fuori, ne usa uno e dà in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Ogni nazione può portare le spezie che ottiene.",
+        },
+        {
           h: 'Il cibo del soldato',
         },
         {
           list: [
             "Un soldato può portare cibo nella bisaccia, un pezzo per spazio. Lo preleva da un magazzino come l'idromele: dai l'ordine nel suo pannello o attiva Cibo nella finestra [[article:assistant|Assistente]]. Quando la sua energia scende al {{need.drivePct}}% si ferma e lo mangia sul posto: +{{draught.foodPct}}% di energia, quanto un [[article:food|pasto fuori casa]].",
-            'Un pezzo di cibo e un idromele nella bisaccia di un soldato diventano subito [[good:provisions|Provviste]], che occupano uno spazio. Un soldato che ne porta uno prende anche il secondo con la bisaccia piena: le provviste si formano nel suo spazio. Anche un idromele già iniziato diventa provviste, ma delle loro {{draught.provisionsUses}} porzioni resta solo la quota pari ai sorsi rimasti nella bottiglia, arrotondata per eccesso.',
+            'Un pezzo di cibo e un idromele o le [[good:spice|Spezie]] nella bisaccia di un soldato diventano subito [[good:provisions|Provviste]], che occupano uno spazio. Un soldato che ne porta uno prende anche il secondo con la bisaccia piena: le provviste si formano nel suo spazio. Anche un idromele o delle spezie già iniziati diventano provviste, ma delle loro {{draught.provisionsUses}} porzioni resta solo la quota pari ai sorsi o ai pizzichi rimasti, arrotondata per eccesso.',
             "Le provviste hanno {{draught.provisionsUses}} porzioni. Una porzione dà +{{draught.provisionsEnergyPct}}% di energia e +{{draught.provisionsStaminaPct}}% di resistenza e ne rallenta il calo come un sorso di idromele. Un soldato la mangia quando energia o resistenza scendono al {{draught.provisionsEatPct}}%, così che la porzione intera ci stia, e nessun sorso o porzione precedente fa ancora effetto, oppure sempre quando una delle due scende al {{need.drivePct}}%. Prima le provviste restano intatte e beve l'altro idromele che porta con sé.",
             'Solo i soldati portano cibo e provviste. Un soldato che cambia professione posa a terra il cibo non iniziato.',
-            'Le provviste non finiscono mai in magazzino né a terra. Quando un soldato le posa, cambia professione o muore, le provviste non iniziate si dividono in cibo e idromele a terra, quelle già iniziate vanno perse.',
+            'Le provviste non finiscono mai in magazzino né a terra. Quando un soldato le posa, cambia professione o muore, le provviste non iniziate restano a terra come cibo, da qualunque cosa si siano formate, quelle già iniziate vanno perse.',
           ],
         },
         {
@@ -763,7 +770,7 @@ export const SETTLERS: ArticleGroup = {
             'Amuleti diversi agiscono insieme: forza e precisione danno ×{{amulet.comboFactor}} con un colpo fortunato.',
             "Un colpo critico può interrompere l'attacco del nemico colpito prima che vada a segno e stordirlo per {{amulet.stunSeconds}} s. La probabilità è {{amulet.stunBasePct}}% più la percentuale di salute tolta dal colpo. I veicoli non ne risentono.",
             'Con un amuleto del nutrimento un colono non va mai a mangiare, e con un amuleto della resistenza non va mai a dormire.',
-            "Con l'amuleto del viandante un colono non beve idromele, e l'assistente non lo manda a prendere idromele.",
+            "Con l'amuleto del viandante un colono non beve idromele, e l'assistente non lo manda a prendere né idromele né spezie.",
           ],
         },
         {

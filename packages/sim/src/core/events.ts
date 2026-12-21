@@ -478,8 +478,8 @@ export type SimEvent =
       readonly razed: readonly Entity[];
     }
   | {
-      /** A settler took one sip of a carried draught where it stands: mead, a potion, or an amulet's
-       *  top-up of its need. */
+      /** A settler spent one use of a carried draught: a sip of mead or a potion, an amulet's top-up of
+       *  its need, or a pinch of spices with a meal. */
       readonly kind: 'draughtDrunk';
       readonly entity: Entity;
       readonly goodType: number;

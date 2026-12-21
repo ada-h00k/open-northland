@@ -29,10 +29,10 @@ import { isUsed } from './wear.js';
 // Take-off rule: a part-used unit is destroyed when it is taken off or swapped out, a fresh one survives.
 // Source basis, the game manual p. 27: "Partly used items (potions, shoes, ...) you drop are lost. Unused
 // items such as weapons, armour and amulets can be used again." Our rule: a good formed in a bag never
-// leaves it whole, so an unused unit is set down at the settler's feet as the goods it was formed from.
+// leaves it whole, so an unused unit is set down at the settler's feet as its set-down good (`setsDownAs`).
 
 /** Shed a unit taken off for good: a part-used one is destroyed and counted consumed, one formed in a bag
- *  is set down at the settler's feet as its parts. */
+ *  is set down at the settler's feet as its set-down good. */
 function shedTakenOff(world: World, ctx: SystemContext, settler: Entity, unit: EquipmentSlot): void {
   const parts = goodsSetDownFrom(ctx.content, unit);
   if (parts.length === 0) recordGearDiscarded(world, ownerOf(world, settler), unit.goodType);
@@ -49,7 +49,7 @@ function advanceOrder(world: World, settler: Entity, stage: 'stow' | 'return'): 
  * Resolve one completed `equip`: move one unit of `goodType` out of `from`'s accessible inventory straight
  * into the settler's equipment slot, or into the misc place of a held part it forms a good with. A still-fresh
  * swapped-out good lands on the back for the errand's stow step, a part-used one is destroyed by the
- * take-off rule and one formed in a bag is set down as its parts. A source gone or emptied since the
+ * take-off rule and one formed in a bag is set down as its set-down good. A source gone or emptied since the
  * planner chose it wears nothing and the errand re-searches. The settler reached here empty-handed, so
  * {@link addCarry} cannot throw on a foreign load. Its pickup claim on the store ends here either way.
  */
@@ -92,9 +92,9 @@ export function equipFromStore(
 
 /**
  * Resolve one completed `unequip`: take the good in the addressed slot off. A part-used unit is destroyed
- * where the settler stands by the take-off rule, and one formed in a bag is set down there as its parts; a
- * fresh one deposits into `sink`, capacity-capped, with any overflow left on the back for the stow leg. A
- * null `sink` leaves the whole unit on the back.
+ * where the settler stands by the take-off rule, and one formed in a bag is set down there as its set-down
+ * good; a fresh one deposits into `sink`, capacity-capped, with any overflow left on the back for the stow
+ * leg. A null `sink` leaves the whole unit on the back.
  */
 export function unequipWornGood(
   world: World,

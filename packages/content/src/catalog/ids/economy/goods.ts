@@ -78,6 +78,7 @@ export const GOOD_BEER = 174;
 export const GOOD_GREEK_FIRE = 175;
 export const GOOD_BALM_HEAL = 176;
 export const GOOD_PARCHMENT = 177;
+export const GOOD_SPICE = 178;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
@@ -85,7 +86,7 @@ export const GOOD_OXCART = 160;
 export const GOOD_SHIP_SMALL = 161;
 export const GOOD_CATAPULT = 163;
 /** The catapult Byzantines build in its place, which the pipeline adds after the shipped goods. */
-export const GOOD_CATAPULT_BYZANTINE = 178;
+export const GOOD_CATAPULT_BYZANTINE = 179;
 
 /** The classification only; the good itself, with its name and icon, lives once in the global catalog. */
 export type EquipGoodSpec = EquipClass & {
@@ -125,9 +126,14 @@ const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * T
 const CARRIED_FOOD_RESTORE_PCT = 40;
 const CARRIED_FOOD_USES = 1;
 /** Provisions hold two portions, each a carried meal that also rests and a sip of mead; formed with opened
- *  mead, they keep the share of the bottle left, rounded up. Our balance. */
+ *  mead or spices, they keep the share of the part left, rounded up. Our balance. */
 const PROVISIONS_USES = 2;
 const PROVISIONS_RESTORE_PCT = 40;
+/** Pinches of a unit of spices, and what each adds to the meal it seasons on top of the meal's own. Our
+ *  balance, set to match a bottle of mead: five meals of 15% of each bar spare 150% of a bar a unit against
+ *  mead's 152%. */
+const SPICE_PINCHES = 5;
+const SPICE_MEAL_BONUS_PCT = 15;
 /** One sip's restore in percent of a need bar or of max hitpoints. The original's value for a food or
  *  stamina potion: a whole bar. */
 const NEED_POTION_RESTORE_PCT = 100;
@@ -328,7 +334,11 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     needDrainRelief: MEAD_DRAIN_RELIEF,
     stopsToDrink: true,
     soldierOnly: true,
-    formedFrom: ['food_simple', 'mead'],
+    formedFrom: [
+      ['food_simple', 'mead'],
+      ['food_simple', 'spice'],
+    ],
+    setsDownAs: 'food_simple',
     formsFromOpened: true,
   },
   {
@@ -502,6 +512,14 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     uses: BEER_SIPS,
     stopsToDrink: true,
     companyHoldSeconds: BEER_COMPANY_HOLD_SECONDS,
+  },
+  {
+    typeId: GOOD_SPICE,
+    id: 'spice',
+    category: 'misc',
+    wears: true,
+    uses: SPICE_PINCHES,
+    mealBonusPct: { hunger: SPICE_MEAL_BONUS_PCT, fatigue: SPICE_MEAL_BONUS_PCT },
   },
 ];
 

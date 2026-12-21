@@ -21,7 +21,7 @@ import { accrueFieldBonus } from '../../../economy/production/bonus-output.js';
 import { repairStructure } from '../../../economy/repair.js';
 import { slowedStrokes, strokeWearsTool } from '../../../economy/work-slowdown.js';
 import { wearWornTool } from '../../../equipment/index.js';
-import { drinkSip } from '../../../lifecycle/needs/index.js';
+import { drinkSip, seasonMeal } from '../../../lifecycle/needs/index.js';
 import {
   grantCarryExperience,
   grantProfessionExperience,
@@ -169,8 +169,12 @@ export function applyEffect(
     case 'vehicleUnload':
       unloadVehicleHold(world, ctx, settler, effect.vehicle, effect.goodType);
       return;
-    // The serving left its source as the clip began, and the clip's own event frames fed the eater.
+    // The serving left its source as the clip began, and the clip's own event frames fed the eater; a
+    // meal, not a forage, takes a pinch of carried spices.
     case 'eat':
+      seasonMeal(world, ctx, settler);
+      clearNeedOrder(world, settler, 'hunger');
+      return;
     case 'forage':
       clearNeedOrder(world, settler, 'hunger');
       return;

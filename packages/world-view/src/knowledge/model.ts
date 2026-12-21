@@ -83,6 +83,12 @@ export interface KnowledgeRecipe {
   readonly fallbackTicks: number;
 }
 
+/** A recipe some nations' houses run in place of the shared one for its product. */
+export interface KnowledgeNationRecipe {
+  readonly nations: readonly number[];
+  readonly recipe: KnowledgeRecipe;
+}
+
 /** What a nation's look of a building type stands on and holds. */
 export interface KnowledgeHouse {
   readonly footprint: BuildingFootprint | undefined;
@@ -110,6 +116,7 @@ export interface KnowledgeBuilding {
   readonly cost: readonly GoodQuantity[];
   readonly produces: readonly number[];
   readonly recipes: readonly KnowledgeRecipe[];
+  readonly nationRecipes: readonly KnowledgeNationRecipe[];
   /** The house's shelves as decoded: a hidden good keeps its row, so `stock[0]` stays the larder. */
   readonly stock: readonly { readonly goodType: number; readonly capacity: number }[];
   /** The discoveries the reference tribe's house waits for; null when it stands open from the start. */

@@ -10,6 +10,7 @@ import {
   JOB_COIN_MAKER,
   JOB_COLLECTOR,
   JOB_DRUID,
+  JOB_DRYER,
   JOB_FARMER,
   JOB_FISHER,
   JOB_HERBALIST,
@@ -191,6 +192,13 @@ export const PROFESSIONS: readonly ProfessionDef[] = [
     category: 'production',
     icon: 'mead',
     source: 'jobtypes.ini 21 "brewer"',
+  },
+  {
+    key: 'dryer',
+    jobType: JOB_DRYER,
+    category: 'production',
+    icon: 'spice',
+    source: 'jobtypes.ini 56 "dryer", our data pack',
   },
   {
     key: 'fisher',

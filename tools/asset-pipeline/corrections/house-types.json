@@ -1,7 +1,7 @@
 {
   "reason": "Garncarnia wraca do trzech poziomów jak w oryginale (decyzja właściciela). Garncarnia 2 (typ 21) robi jak w oryginale cegły i dachówki, bez naczyń. Typ 22 to znów oryginalna garncarnia 3: trzech garncarzy, tragarz i dwóch zbieraczy, cegły, dachówki i naczynia, po 10 na półce: paczka zmniejsza półki na wyroby zakładów o połowę do pełnych 5 w dół (decyzja właściciela), a typ 22 staje się zakładem dopiero w tej korekcie, więc jego 25 z oryginału wpisujemy już zmniejszone. Półki garncarni 2 zmniejsza sama paczka do tych samych 10. Mod zrobił z typu 22 mur, więc mur dostaje nowy typ 56 (\"defence wall\") z tym samym rodzajem budynku. Pusty rekord „work murek” (typ 55: bez robotników, grafiki i produkcji, prawdziwym murem jest typ 56) usuwamy, a na jego miejscu w pliku stoi mur obronny; numery typów pozostałych budynków się nie zmieniają. Zakład krawiecki nosi w danych literówkę oryginału „work sewery”; nazwa typu jest nazwą, którą mapa zapisuje w swoim formacie, więc oba poziomy nazywamy „work tailor 00” i „work tailor 01”, a mapy oryginału z dawną pisownią czyta importer.",
   "file": "rules/types/houses.ini",
-  "sha256": "6b969ce4ccb3fdc1c08330ab810155e856bdc8556f7488298060bbb1ecdc46ec",
+  "sha256": "9c3e6dc08ed4208121eb864e74f0cb803e43ce97af4acef9b473444e620bbc1f",
   "lines": [
     {
       "section": "debugname \"work pottery 01\"",

@@ -38,16 +38,15 @@ export interface EquipmentSockets {
 function usesText(uses: CarriedUses | undefined): string {
   if (uses === undefined) return '';
   const copy = messages().hud.settlerPanel;
-  const left = { sips: copy.sipsLeft, portions: copy.portionsLeft, throws: copy.throwsLeft }[uses.unit];
+  const left = {
+    sips: copy.sipsLeft,
+    portions: copy.portionsLeft,
+    throws: copy.throwsLeft,
+    pinches: copy.pinchesLeft,
+  }[uses.unit];
   return countText(left, uses.rated, bcp47Tag(), {
     left: uses.left,
   });
-}
-
-/** What an unused good formed in a bag splits back into when taken off. */
-function splitsText(parts: readonly string[]): string {
-  const goods = new Intl.ListFormat(bcp47Tag(), { type: 'conjunction' }).format(parts);
-  return formatMessage(messages().hud.settlerPanel.takeOffSplits, { goods });
 }
 
 function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): SocketSpec {
@@ -91,9 +90,9 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
   const discards = cell.conditionPct !== null && cell.conditionPct < FULL_CONDITION_PCT;
   const fate = discards
     ? copy.usedItemDiscardHint
-    : cell.formedFrom === undefined
+    : cell.setsDownAs === undefined
       ? null
-      : splitsText(cell.formedFrom);
+      : formatMessage(copy.settlerPanel.takeOffLeaves, { good: cell.setsDownAs });
   return {
     ref,
     fixed,

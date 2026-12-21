@@ -141,7 +141,8 @@ function lendableStockOf(world: World, ctx: SystemContext, player: number): Reac
 
 /** The healing potions the barracks marks as priority. */
 const BARRACKS_POTION_GOOD_IDS: readonly string[] = ['potion_heal_big', 'potion_heal_small'];
-const BARRACKS_MEAD_GOOD_IDS: readonly string[] = ['mead'];
+/** Mead, and the spices the nations without it carry in its place. */
+const BARRACKS_MEAD_GOOD_IDS: readonly string[] = ['mead', 'spice'];
 /** The amulets the barracks marks, the ones the seat grants its soldiers. */
 const BARRACKS_AMULET_GOOD_IDS: readonly string[] = SOLDIER_OUTFIT_GOOD_IDS.filter((id) =>
   id.startsWith('amulet_'),

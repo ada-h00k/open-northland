@@ -16,6 +16,7 @@ export const enContent = {
     miller: 'Miller',
     baker: 'Baker',
     brewer: 'Brewer',
+    dryer: 'Dryer',
     fisher: 'Fisherman',
     herbalist: 'Herbalist',
     druid: 'Druid',
@@ -58,6 +59,7 @@ export const enContent = {
     work_bakery_00: 'Bakery 1',
     work_bakery_01: 'Bakery 2',
     work_brewery: 'Brewery',
+    work_drying_house: 'Drying House',
     work_animal_farm: 'Cattle Farm',
     work_tailor_00: "Tailor's Workshop 1",
     work_tailor_01: "Tailor's Workshop 2",
@@ -110,6 +112,8 @@ export const enContent = {
       "The berserker's brew is brewed only by the Viking druid, in the large alchemist's hut. A soldier who fights hand to hand drinks a sip by himself when a blow lands in the fight. He then flies into a rage: he strikes and walks faster, and blows hurt him less. Once the rage is over, he is slower than usual for a while.",
     potion_bark_skin:
       "The bark skin potion is brewed by the druid in the large alchemist's hut. Whoever carries it drinks a sip by himself the moment an arrow wounds him. His skin then hardens like bark, and for a while most arrows glance off him without harm. Blows in a hand-to-hand fight and catapult stones land as usual.",
+    spice:
+      'Only the Saracen and Egyptian dryer makes spices, from herbs in the drying house. A settler who carries them uses a pinch with every meal of food or cake, and the meal gives him more energy and stamina, at home and away. A soldier packs spices with food into provisions, as he does mead.',
   },
   goods: {
     wood: 'Wood',
@@ -179,6 +183,7 @@ export const enContent = {
     greek_fire: 'Greek Fire',
     balm_heal: 'Healing Balm',
     parchment: 'Parchment',
+    spice: 'Spices',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -946,6 +951,11 @@ export const enContent = {
       summary:
         'Four settlers walk east and reach the Energy level mead is drunk at a few steps out. A civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink a sip of mead with the eating animation and walk on, their Energy and Stamina dropping slower. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead corked and marches on.',
     },
+    'spice-meal': {
+      title: 'Spiced meal',
+      summary:
+        'Two hungry, tired settlers walk to the headquarters and eat. The north one carries Spices and uses one of their five pinches on the meal, so he leaves with 15% more Energy and 15% more Stamina than the south one, who carries none. Below them lie heaps of one to five Spices.',
+    },
     'settler-effects': {
       title: 'Effects on settlers',
       summary:
@@ -964,7 +974,7 @@ export const enContent = {
     'provisions-set-down': {
       title: 'Putting provisions down',
       summary:
-        "Two soldiers carry provisions, one whole and one with a portion eaten. Both take them off: the whole provisions fall apart into food at the soldier's feet and mead beside it, and the part-eaten ones are lost.",
+        "Two soldiers carry provisions, one whole and one with a portion eaten. Both take them off: the whole provisions turn into food at the soldier's feet, and the part-eaten ones are lost.",
     },
     'scout-claim': {
       title: 'A scout claims an animal',

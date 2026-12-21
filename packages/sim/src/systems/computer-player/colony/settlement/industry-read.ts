@@ -17,6 +17,7 @@ import { buildingEnabled, jobEnabled, needSubjectOf, settlerMeetsNeed } from '..
 import { placingHouse } from '../../../readviews/index.js';
 import { isCarrierJob } from '../../../stores/index.js';
 import { ROOM_HOME_BUILDING } from '../../build-order/ground/room.js';
+import { driesSpices } from '../../build-order/order/seat-order.js';
 import { seatKeepsSpeciesTribe } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import { technologyTable } from '../../technology/requirements.js';
@@ -308,6 +309,7 @@ function readIndustries(
   const seatRead: SeatRead = {
     worth,
     homeMakesHolyOil,
+    driesSpices: driesSpices(world, ctx, seat),
     open,
     roomOf: (step) => roomOfType(env, stepType(env, step)),
     raised,

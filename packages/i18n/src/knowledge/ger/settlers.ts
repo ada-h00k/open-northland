@@ -239,6 +239,9 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          p: 'Ein Siedler mit [[good:spice|Gewürzen]] im Gepäck verbraucht bei jeder Mahlzeit aus Nahrung oder Kuchen, zu Hause wie unterwegs, eine Prise und bekommt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Ein Strauch verbraucht keine Prise.',
+        },
+        {
           p: 'Ein Siedler isst auch aus dem Vorrat einer Werkstatt. Liegen an einem Ort, im Lager, im Haus oder in der Werkstatt, Kuchen und Nahrung, nimmt er zuerst den Kuchen: Nahrung hat mehr Verwendungen. Wohin er zum Essen geht, entscheidet die Entfernung.',
         },
         {
@@ -527,6 +530,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:javelin|Wurfspeer]]', 'aus', 'Soldaten mit Schwert oder Speer'],
               ['[[good:food_simple|Nahrung]]', 'aus', 'Soldaten'],
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
+              ['[[good:spice|Gewürze]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:balm_heal|Heilbalsam]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
@@ -605,9 +609,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Der Assistent rüstet Frauen, Kinder und [[article:heroes|Helden]] nicht aus. Der Turmbesatzung gibt er nur [[good:mead|Met]].',
+            'Der Assistent rüstet Frauen, Kinder und [[article:heroes|Helden]] nicht aus. Der Turmbesatzung gibt er nur [[good:mead|Met]] und [[good:spice|Gewürze]].',
             'Vorrat unter dem [[article:hauling|Lagerminimum]] verteilt der Assistent nicht.',
-            'Ist Nahrung eingeschaltet, holt sich ein Soldat ohne Nahrung [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met holt, sodass beides in seinem Gepäck sofort zu [[good:provisions|Proviant]] wird. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Nahrung noch Met, einer mit einem Nahrungstrank keine Nahrung.',
+            'Ist Nahrung eingeschaltet, holt sich ein Soldat ohne Nahrung [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met oder Gewürze holt, sodass beides in seinem Gepäck sofort zu [[good:provisions|Proviant]] wird. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Nahrung noch Met noch Gewürze, einer mit einem Nahrungstrank keine Nahrung.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
             'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
             '[[good:potion_berserker|Berserkertrank]] und [[good:potion_bark_skin|Rindenhauttrank]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
@@ -683,15 +687,18 @@ export const SETTLERS: ArticleGroup = {
           p: '[[good:beer|Bier]] brauen nur die Franken, in der [[building:work_brewery|Brauerei]], aus 1 [[good:wheat|Weizen]] und 1 [[good:water|Wasser]]. Getragen wird es wie Met. Ein Schluck füllt nichts auf: Ist die Zeit um, fällt die Soziale Motivation wieder und der Siedler nimmt den nächsten Schluck. Soldaten trinken und holen kein Bier, denn ihre Soziale Motivation fällt nicht. Andere Nationen sehen den Bier-Schalter beim Assistenten erst, wenn sie mindestens einen Krug im Lager haben.',
         },
         {
+          p: 'Sarazenen und Ägypter brauen keinen Met. Ihr [[job:dryer|Dörrer]] trocknet im [[building:work_drying_house|Dörrhaus]] [[good:spice|Gewürze]] aus {{spice.herb}} [[good:herb|Kräutern]]. Getragen werden sie wie Met. Ein Stück hat {{spice.uses}} Prisen: Jede Mahlzeit aus Nahrung oder Kuchen, zu Hause wie unterwegs, verbraucht eine und gibt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Jedes Volk kann Gewürze tragen, die es bekommt.',
+        },
+        {
           h: 'Essen des Soldaten',
         },
         {
           list: [
             'Ein Soldat kann Nahrung im Gepäck tragen, ein Stück pro Platz. Er holt sie wie Met aus einem Lager: Gib den Befehl in seinem Fenster oder schalte Nahrung im Fenster [[article:assistant|Assistent]] ein. Sinkt seine Energie auf {{need.drivePct}}%, hält er an und isst sie an Ort und Stelle: +{{draught.foodPct}}% Energie, so viel wie eine [[article:food|Mahlzeit außer Haus]].',
-            'Ein Stück Nahrung und ein Met im Gepäck eines Soldaten werden sofort zu [[good:provisions|Proviant]], der einen Platz belegt. Ein Soldat mit einem der beiden nimmt das andere auch bei vollem Gepäck: Der Proviant entsteht auf dessen Platz. Auch angebrochener Met wird zu Proviant, der von seinen {{draught.provisionsUses}} Portionen nur den Anteil behält, der an Schlucken in der Flasche bleibt, aufgerundet.',
+            'Ein Stück Nahrung und ein Met oder [[good:spice|Gewürze]] im Gepäck eines Soldaten werden sofort zu [[good:provisions|Proviant]], der einen Platz belegt. Ein Soldat mit einem der beiden nimmt das andere auch bei vollem Gepäck: Der Proviant entsteht auf dessen Platz. Auch angebrochener Met oder angebrochene Gewürze werden zu Proviant, der von seinen {{draught.provisionsUses}} Portionen nur den Anteil behält, der an Schlucken oder Prisen übrig ist, aufgerundet.',
             'Proviant hat {{draught.provisionsUses}} Portionen. Eine Portion gibt +{{draught.provisionsEnergyPct}}% Energie und +{{draught.provisionsStaminaPct}}% Kondition und bremst ihr Sinken wie ein Schluck Met. Ein Soldat isst sie, wenn Energie oder Kondition auf {{draught.provisionsEatPct}}% sinkt, sodass die ganze Portion Platz hat, und kein früherer Schluck und keine frühere Portion mehr wirkt, oder immer, wenn eine davon auf {{need.drivePct}}% sinkt. Vorher bleibt der Proviant unangetastet, und er trinkt anderen Met, den er dabeihat.',
             'Nahrung und Proviant tragen nur Soldaten. Ein Soldat, der den Beruf wechselt, legt unangebrochene Nahrung auf den Boden.',
-            'Proviant kommt nie ins Lager oder auf den Boden. Legt ein Soldat ihn ab, wechselt er den Beruf oder stirbt er, zerfällt unangebrochener Proviant in Nahrung und Met auf dem Boden, angebrochener geht verloren.',
+            'Proviant kommt nie ins Lager oder auf den Boden. Legt ein Soldat ihn ab, wechselt er den Beruf oder stirbt er, bleibt unangebrochener Proviant als Nahrung auf dem Boden, gleich woraus er entstand; angebrochener geht verloren.',
           ],
         },
         {
@@ -755,7 +762,7 @@ export const SETTLERS: ArticleGroup = {
             'Verschiedene Amulette wirken zusammen: Stärke und Treffer ergeben bei erfolgreichem Wurf ×{{amulet.comboFactor}}.',
             'Ein kritischer Treffer kann den Schlag des getroffenen Gegners abbrechen, bevor er trifft, und ihn {{amulet.stunSeconds}} s lang betäuben. Die Chance beträgt {{amulet.stunBasePct}}% plus den Prozentsatz der Lebenspunkte, den der Treffer gekostet hat. Fahrzeuge sind nicht betroffen.',
             'Mit Nahrungsamulett geht der Siedler nie essen, mit Wachbleibamulett nie schlafen.',
-            'Mit dem Amulett des Wanderers trinkt der Siedler keinen Met, und der Assistent schickt ihn nicht nach Met.',
+            'Mit dem Amulett des Wanderers trinkt der Siedler keinen Met, und der Assistent schickt ihn weder nach Met noch nach Gewürzen.',
           ],
         },
         {

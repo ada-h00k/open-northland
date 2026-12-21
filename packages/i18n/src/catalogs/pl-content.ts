@@ -16,6 +16,7 @@ export const plContent = {
     miller: 'Młynarz',
     baker: 'Piekarz',
     brewer: 'Piwowar',
+    dryer: 'Suszarz',
     fisher: 'Rybak',
     herbalist: 'Zielarz',
     druid: 'Druid',
@@ -58,6 +59,7 @@ export const plContent = {
     work_bakery_00: 'Piekarnia (poziom 1)',
     work_bakery_01: 'Piekarnia (poziom 2)',
     work_brewery: 'Browar',
+    work_drying_house: 'Suszarnia',
     work_animal_farm: 'Ferma bydła',
     work_tailor_00: 'Zakład krawiecki (poziom 1)',
     work_tailor_01: 'Zakład krawiecki (poziom 2)',
@@ -108,6 +110,8 @@ export const plContent = {
       'Wywar berserkera warzy tylko druid wikingów, w dużej chatce alchemika. Żołnierz walczący wręcz sam wypija łyk, gdy w walce padnie cios. Wpada wtedy w szał: bije i chodzi szybciej, a ciosy ranią go słabiej. Gdy szał minie, przez pewien czas jest wolniejszy niż zwykle.',
     potion_bark_skin:
       'Miksturę Korowej Skóry warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Jego skóra twardnieje wtedy jak kora i przez pewien czas większość strzał odbija się od niego bez szkody. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
+    spice:
+      'Przyprawy suszy z ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku z żywności albo ciastka, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
   },
   goods: {
     wood: 'Drewno',
@@ -177,6 +181,7 @@ export const plContent = {
     greek_fire: 'Ogień Grecki',
     balm_heal: 'Balsam Leczniczy',
     parchment: 'Pergamin',
+    spice: 'Przyprawy',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -943,6 +948,11 @@ export const plContent = {
       summary:
         'Czterech osadników idzie na wschód i po kilku krokach ich Energia spada do poziomu, przy którym pije się miód pitny. Cywil, żołnierz i żołnierz z zakazaną regeneracją zatrzymują się na drodze, piją łyk miodu z animacją jedzenia i idą dalej, a ich Energia i Wytrzymałość spadają wolniej. Drugi żołnierz z zakazaną regeneracją mija wrogiego żołnierza, nie otwiera miodu i maszeruje dalej.',
     },
+    'spice-meal': {
+      title: 'Posiłek z przyprawami',
+      summary:
+        'Dwóch głodnych i zmęczonych osadników idzie do siedziby i je. Północny ma w ekwipunku Przyprawy i zużywa do posiłku jedną z pięciu szczypt, więc odchodzi z 15% więcej Energii i 15% więcej Wytrzymałości niż południowy, który przypraw nie ma. Poniżej leżą stosy od jednej do pięciu Przypraw.',
+    },
     'settler-effects': {
       title: 'Efekty na osadnikach',
       summary:
@@ -961,7 +971,7 @@ export const plContent = {
     'provisions-set-down': {
       title: 'Odkładanie prowiantu',
       summary:
-        'Dwóch żołnierzy ma w ekwipunku prowiant: jeden cały, drugi z jedną zjedzoną porcją. Obaj go zdejmują. Cały prowiant rozpada się na żywność pod nogami żołnierza i miód pitny obok, a napoczęty przepada.',
+        'Dwóch żołnierzy ma w ekwipunku prowiant: jeden cały, drugi z jedną zjedzoną porcją. Obaj go zdejmują. Cały prowiant zamienia się w żywność pod nogami żołnierza, a napoczęty przepada.',
     },
     'scout-claim': {
       title: 'Zwiadowca zajmuje zwierzę',

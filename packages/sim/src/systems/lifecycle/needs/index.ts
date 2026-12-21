@@ -10,6 +10,7 @@ export {
   drinkPressingDraughtsUnseen,
   drinkSip,
   reliefDrinkPct,
+  seasonMeal,
   stopForCompanyDraught,
   stoppingDrinkMayBeDue,
   stopToDrink,

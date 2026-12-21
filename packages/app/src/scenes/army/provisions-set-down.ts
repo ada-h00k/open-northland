@@ -7,8 +7,8 @@ import type { SceneDefinition } from '../types.js';
 
 /**
  * Provisions never leave a bag whole. Two soldiers carry provisions, one whole and one with a portion
- * eaten, and both are ordered to take them off: the whole provisions fall apart into food at the soldier's
- * feet and mead beside it, and the part-eaten ones are lost.
+ * eaten, and both are ordered to take them off: the whole provisions lie as food alone at the soldier's
+ * feet, and the part-eaten ones are lost.
  */
 
 const MAP_W = 16;
@@ -88,18 +88,16 @@ export const provisionsSetDownScene: SceneDefinition = {
       },
     },
     {
-      label: 'the whole provisions lie as food at the feet and mead beside it, the part-eaten ones are lost',
+      label: 'the whole provisions lie as food alone at the feet, the part-eaten ones are lost',
       predicate: (sim) => {
-        const feet = nodeOf(sim, WHOLE_AT);
-        const ground = piles(sim);
-        const food = ground.find((pile) => pile.goods[0]?.[0] === goodBySlug(sim, 'food_simple'));
-        const mead = ground.find((pile) => pile.goods[0]?.[0] === goodBySlug(sim, 'mead'));
+        const [food, ...rest] = piles(sim);
         return (
-          ground.length === 2 &&
-          ground.every((pile) => pile.goods.length === 1 && pile.goods[0]?.[1] === 1) &&
-          food?.node === feet &&
-          mead !== undefined &&
-          mead.node !== feet
+          rest.length === 0 &&
+          food !== undefined &&
+          food.node === nodeOf(sim, WHOLE_AT) &&
+          food.goods.length === 1 &&
+          food.goods[0]?.[0] === goodBySlug(sim, 'food_simple') &&
+          food.goods[0]?.[1] === 1
         );
       },
     },

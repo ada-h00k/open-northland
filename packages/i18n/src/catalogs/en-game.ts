@@ -731,12 +731,17 @@ export const enGame = {
         few: '{left} of {count} portions',
         many: '{left} of {count} portions',
       },
+      pinchesLeft: {
+        one: '{left} of {count} pinch',
+        few: '{left} of {count} pinches',
+        many: '{left} of {count} pinches',
+      },
       throwsLeft: {
         one: '{left} of {count} throw',
         few: '{left} of {count} throws',
         many: '{left} of {count} throws',
       },
-      takeOffSplits: 'Splits back into {goods}.',
+      takeOffLeaves: 'Set down, it becomes {good}.',
       carrying: 'carrying',
       towards: 'to {place}',
       idleReasons: {
@@ -1118,6 +1123,7 @@ export const enGame = {
         miller: 'Millers',
         baker: 'Bakers',
         brewer: 'Brewers',
+        dryer: 'Dryers',
         fisher: 'Fishermen',
         herbalist: 'Herbalists',
         druid: 'Druids',
@@ -1142,6 +1148,7 @@ export const enGame = {
       heal: 'Heals {pct}% health',
       hunger: 'Restores {pct}% Energy',
       fatigue: 'Restores {pct}% Stamina',
+      mealBonus: 'Each meal also restores {hunger}% Energy and {fatigue}% Stamina',
       drainRelief: 'Energy and Stamina drop {pct}% slower for {minutes} min',
       holdsNeeds: 'Energy and Stamina do not drop',
       damageDealt: '+{pct}% damage',
@@ -1166,6 +1173,7 @@ export const enGame = {
       applications: '{count} uses',
       lasting: 'Never wears out',
       portions: '{count} portions',
+      pinches: '{count} pinches',
       soldierOnly: "In a soldier's bag: {effect}",
     },
     buildingPanel: {
@@ -1489,7 +1497,7 @@ export const enGame = {
         partner: 'partner',
         children: 'children',
         weapon: 'weapon',
-        mead: 'mead',
+        mead: 'mead or spices',
       },
       lackTitle: 'No {what}',
       lackCount: 'No {what}: {count}',
@@ -1691,6 +1699,10 @@ export const enGame = {
         giveBeer: {
           label: 'Beer',
           tip: 'Every adult man without beer, soldiers aside, fetches some from the store. A sip holds his company need.',
+        },
+        giveSpice: {
+          label: 'Spices',
+          tip: 'Every adult man without spices fetches some from the store. A pinch with a meal gives more energy and stamina.',
         },
         giveHealingPotions: {
           label: 'Healing potions',

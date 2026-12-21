@@ -53,8 +53,12 @@ export type HousingStage = 'opening' | 'herding' | 'feeding' | 'thriving';
 export const HOUSING_STAPLE_BUILDING = 'work_bakery_00';
 
 /** The buildings, by stable content id (or a tier above), whose standing makes the seat `thriving` (owner
- *  ruling): the brewery for the adults' mead and the upper-tier bakery for the children's bread. */
-export const HOUSING_THRIVING_BUILDINGS: readonly string[] = ['work_brewery', 'work_bakery_01'];
+ *  ruling): a house of the adults' drink, the brewery or the drying house of a nation without mead, and the
+ *  upper-tier bakery for the children's bread. Any one building of an entry meets it. */
+export const HOUSING_THRIVING_BUILDINGS: readonly (readonly string[])[] = [
+  ['work_brewery', 'work_drying_house'],
+  ['work_bakery_01'],
+];
 
 /** What the lane keeps at each stage: `freeSlots` family slots beyond the seat's female demand, and up to
  *  `sites` home sites at once, the first one of the clock's sites, or none once they stand apart, and the
@@ -98,7 +102,7 @@ export function housingStage(
     if (!foodWorkshopBuilt(world, ctx, owned)) return 'opening';
     if (!builtAtOrAbove(world, ctx, owned, HOUSING_STAPLE_BUILDING)) return 'herding';
   }
-  return HOUSING_THRIVING_BUILDINGS.every((id) => builtAtOrAbove(world, ctx, owned, id))
+  return HOUSING_THRIVING_BUILDINGS.every((ids) => ids.some((id) => builtAtOrAbove(world, ctx, owned, id)))
     ? 'thriving'
     : 'feeding';
 }

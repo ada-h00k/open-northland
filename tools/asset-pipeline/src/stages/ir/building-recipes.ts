@@ -2,6 +2,7 @@ import {
   BUILDING_KIND,
   BuildingType,
   DEFAULT_RECIPE_TICKS,
+  type GoodQuantity,
   GoodType,
   hasFieldFarmAtomics,
   type TribeRecord,
@@ -36,6 +37,9 @@ export function pairVehicleGoods(goods: readonly GoodType[], buildings: readonly
  * original offers a worker the house's production list restricted to what its job enables, which leaves
  * the animal farm breeding sheep and cattle while its wool, leather and meat come from the slaughter
  * clip. A house whose workers enable nothing keeps its whole list.
+ *
+ * A good with tribe inputs (`tribeProductionInputs`) gets a nation recipe per distinct input list beside
+ * its shared one, naming the nations it serves.
  */
 export function fillBuildingRecipes(
   buildings: readonly BuildingType[],
@@ -60,15 +64,40 @@ export function fillBuildingRecipes(
     // Every declared output was field-grown or left to another job → not a recipe workplace.
     if (amounts.size === 0) return b;
 
-    const recipes = [...amounts].map(([goodType, amount]) => ({
-      inputs: [...(goodById.get(goodType)?.productionInputs ?? [])]
-        .sort((x, y) => x.goodType - y.goodType)
-        .map((i) => ({ ...i })),
+    const recipe = (goodType: number, amount: number, inputs: readonly GoodQuantity[]) => ({
+      inputs: [...inputs].sort((x, y) => x.goodType - y.goodType).map((i) => ({ ...i })),
       outputs: [{ goodType, amount }],
       ticks: DEFAULT_RECIPE_TICKS,
-    }));
-    return BuildingType.parse({ ...b, recipes });
+    });
+    const recipes = [...amounts].map(([goodType, amount]) =>
+      recipe(goodType, amount, goodById.get(goodType)?.productionInputs ?? []),
+    );
+    const nationRecipes = [...amounts].flatMap(([goodType, amount]) =>
+      tribeRecipeInputs(goodById.get(goodType)).map(({ inputs, tribes }) => ({
+        nations: [...tribes].sort((x, y) => x - y),
+        recipe: recipe(goodType, amount, inputs),
+      })),
+    );
+    return BuildingType.parse({
+      ...b,
+      recipes,
+      ...(nationRecipes.length === 0 ? {} : { nationRecipes }),
+    });
   });
+}
+
+/** A good's tribe inputs grouped by input list, in the order each list first appears. */
+function tribeRecipeInputs(
+  good: GoodType | undefined,
+): { readonly inputs: readonly GoodQuantity[]; readonly tribes: readonly number[] }[] {
+  const byInputs = new Map<string, { inputs: readonly GoodQuantity[]; tribes: number[] }>();
+  for (const { tribe, inputs } of good?.tribeProductionInputs ?? []) {
+    const key = JSON.stringify([...inputs].sort((x, y) => x.goodType - y.goodType));
+    const entry = byInputs.get(key);
+    if (entry === undefined) byInputs.set(key, { inputs, tribes: [tribe] });
+    else entry.tribes.push(tribe);
+  }
+  return [...byInputs.values()];
 }
 
 /** Job type → the goods its `jobEnablesGood` edges unlock, unioned over every tribe. */

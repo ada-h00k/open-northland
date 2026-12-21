@@ -50,16 +50,40 @@ describe('EquipClass', () => {
   });
 
   it('keeps the soldier-only and formed-from marks to misc goods, forming from an opened part only with both', () => {
-    const ration = { wears: true, uses: 2, soldierOnly: true, formedFrom: ['food_simple', 'mead'] } as const;
-    expect(EquipClass.parse({ category: 'misc', ...ration }).formedFrom).toEqual(['food_simple', 'mead']);
+    const pairs = [
+      ['food_simple', 'mead'],
+      ['food_simple', 'spice'],
+    ] as const;
+    const ration = {
+      wears: true,
+      uses: 2,
+      soldierOnly: true,
+      formedFrom: pairs,
+      setsDownAs: 'food_simple',
+    } as const;
+    expect(EquipClass.parse({ category: 'misc', ...ration }).formedFrom).toEqual(pairs);
     expect(() => EquipClass.parse({ category: 'boots', ...ration })).toThrow(/only a misc good/);
     expect(EquipClass.parse({ category: 'misc', ...ration, formsFromOpened: true }).formsFromOpened).toBe(
       true,
     );
-    const { formedFrom: _parts, ...unformed } = ration;
+    const { formedFrom: _parts, setsDownAs: _leaves, ...unformed } = ration;
     expect(() => EquipClass.parse({ category: 'misc', ...unformed, formsFromOpened: true })).toThrow(
       /opened part/,
     );
+    const { setsDownAs: _alone, ...noLeftover } = ration;
+    expect(() => EquipClass.parse({ category: 'misc', ...noLeftover })).toThrow();
+  });
+
+  it('takes a meal bonus only on a misc good that wears down', () => {
+    const spice = {
+      category: 'misc',
+      wears: true,
+      uses: 5,
+      mealBonusPct: { hunger: 15, fatigue: 15 },
+    } as const;
+    expect(EquipClass.parse(spice).mealBonusPct).toEqual({ hunger: 15, fatigue: 15 });
+    expect(() => EquipClass.parse({ ...spice, wears: false })).toThrow(/wear down/);
+    expect(() => EquipClass.parse({ ...spice, category: 'boots' })).toThrow();
   });
 
   it('takes a company draught only as a bottle its bearer stops to drink', () => {

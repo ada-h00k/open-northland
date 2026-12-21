@@ -169,6 +169,7 @@ import { schoolQueueScene } from './settlers/school-queue.js';
 import { scoutClaimScene } from './settlers/scout-claim.js';
 import { scoutExploreScene } from './settlers/scout-explore.js';
 import { settlerEffectsScene } from './settlers/settler-effects.js';
+import { spiceMealScene } from './settlers/spice-meal.js';
 import { templeAuraScene } from './settlers/temple-aura.js';
 import { templeOilScene } from './settlers/temple-oil.js';
 import { toolUpgradeScene } from './settlers/tool-upgrade.js';
@@ -279,6 +280,7 @@ export const SCENES: readonly SceneDefinition[] = [
   signpostsScene,
   mealBreakScene,
   meadDrinkScene,
+  spiceMealScene,
   settlerEffectsScene,
   soldierProvisionsScene,
   provisionsSetDownScene,

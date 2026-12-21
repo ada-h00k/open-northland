@@ -12,6 +12,7 @@ import {
   producersOf,
   type RecipeSource,
   rawCost,
+  recipeForTribe,
   recipesOf,
   recipeTicks,
   usesOf,
@@ -66,7 +67,9 @@ export function recipeTable(context: KnowledgeContext, sources: readonly RecipeS
   const titles = [text.inputs, '', text.outputs, text.time];
   const houses = new Set(sources.map((source) => source.building.typeId)).size > 1;
   let house: number | null = null;
-  const rows = sources.flatMap(({ building, recipe }) => {
+  const rows = sources.flatMap((source) => {
+    const { building } = source;
+    const recipe = recipeForTribe(source, context.tribe());
     const opensHouse = houses && building.typeId !== house;
     house = building.typeId;
     const name = node('td', 'kn-recipes__house', buildingLink(building));
@@ -119,7 +122,7 @@ export function obtainBlock(
     node: section(
       title,
       sources.length === 0 ? null : recipeTable(context, sources),
-      parts.length === 0 ? null : paragraph(text.formed, ' ', links(parts.map((p) => goodLink(context, p)))),
+      ...parts.map((pair) => paragraph(text.formed, ' ', links(pair.map((p) => goodLink(context, p))))),
       parts.length === 0 || openedUses === undefined
         ? null
         : paragraph(countText(text.formedOpened, openedUses)),
@@ -135,11 +138,11 @@ export function obtainBlock(
   };
 }
 
-/** The goods a carried good forms from in a soldier's bag (`formedFrom`). */
-function formedFrom(context: KnowledgeContext, good: KnowledgeGood): readonly KnowledgeGood[] {
-  return (good.equip?.formedFrom ?? []).flatMap((id) => {
-    const part = context.base.goodById.get(id);
-    return part === undefined ? [] : [part];
+/** The pairs of goods a carried good forms from in a soldier's bag (`formedFrom`), each pair whole. */
+function formedFrom(context: KnowledgeContext, good: KnowledgeGood): readonly (readonly KnowledgeGood[])[] {
+  return (good.equip?.formedFrom ?? []).flatMap((pair) => {
+    const parts = pair.flatMap((id) => context.base.goodById.get(id) ?? []);
+    return parts.length === pair.length ? [parts] : [];
   });
 }
 

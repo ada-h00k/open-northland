@@ -1,6 +1,11 @@
 import type { ContentSet, Recipe } from '@open-northland/data';
 import { productionCostFactor, STANDARD_RULE_FACTOR } from '../../components/index.js';
-import { mergedRecipes, recipeProductTables } from '../../core/content-index/production.js';
+import {
+  mergedRecipes,
+  nationMergedRecipes,
+  nationRecipeProductTables,
+  recipeProductTables,
+} from '../../core/content-index/production.js';
 import { type ContentIndex, contentIndex } from '../../core/content-index.js';
 import type { World } from '../../ecs/world.js';
 
@@ -10,7 +15,13 @@ import type { World } from '../../ecs/world.js';
 // bill, which the building cost rule scales.
 
 /** The recipe tables a world runs, by the content index's keys. */
-export type RecipeTables = Pick<ContentIndex, 'recipeByProductByBuilding' | 'mergedRecipeByBuilding'>;
+export type RecipeTables = Pick<
+  ContentIndex,
+  | 'recipeByProductByBuilding'
+  | 'mergedRecipeByBuilding'
+  | 'nationRecipeByProductByBuilding'
+  | 'nationMergedRecipeByBuilding'
+>;
 
 interface ScaledTables extends RecipeTables {
   /** Per building type and input good, the most one batch of its recipes takes. */
@@ -74,12 +85,16 @@ function scaledTablesOf(content: ContentSet, factor: number): ScaledTables | nul
       return held;
     };
     const recipeByProductByBuilding = recipeProductTables(content, cost);
+    const nationRecipeByProductByBuilding = nationRecipeProductTables(content, cost);
     const batchInputByBuilding = new Map<number, ReadonlyMap<number, number>>();
     for (const [type, byProduct] of recipeByProductByBuilding) {
       const most = new Map<number, number>();
-      for (const recipe of byProduct.values()) {
-        for (const input of recipe.inputs) {
-          most.set(input.goodType, Math.max(most.get(input.goodType) ?? 0, input.amount));
+      const tablesOfType = [byProduct, ...(nationRecipeByProductByBuilding.get(type)?.values() ?? [])];
+      for (const table of tablesOfType) {
+        for (const recipe of table.values()) {
+          for (const input of recipe.inputs) {
+            most.set(input.goodType, Math.max(most.get(input.goodType) ?? 0, input.amount));
+          }
         }
       }
       batchInputByBuilding.set(type, most);
@@ -87,6 +102,8 @@ function scaledTablesOf(content: ContentSet, factor: number): ScaledTables | nul
     tables = {
       recipeByProductByBuilding,
       mergedRecipeByBuilding: mergedRecipes(content, cost),
+      nationRecipeByProductByBuilding,
+      nationMergedRecipeByBuilding: nationMergedRecipes(content, cost),
       batchInputByBuilding,
     };
     byFactor.set(factor, tables);

@@ -6,7 +6,7 @@ import {
 } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
 import { makeSource, requireTypeId, type SourceRef, slug, tallyIds } from '../ir-fields.js';
-import { getInt, getIntValues, getStr } from '../props.js';
+import { getInt, getIntRows, getIntValues, getStr } from '../props.js';
 
 /** Holy oil and crockery: effects are described in the owned English tutorial; values are clean-room
  * observations of the original's house demand, delivery and per-use arithmetic. Furniture is the owner's
@@ -55,6 +55,7 @@ export function extractGoods(sections: readonly RuleSection[], src: SourceRef): 
         name,
         atomics: extractGoodAtomics(sec),
         productionInputs: extractProductionInputs(sec),
+        ...tribeProductionInputsOf(sec),
         classification: extractGoodClassification(sec),
         homeQuality: HOME_QUALITY_BY_GOOD_ID[id as keyof typeof HOME_QUALITY_BY_GOOD_ID],
         landscapeType: getInt(sec, 'landscapetype'),
@@ -68,6 +69,17 @@ export function extractGoods(sections: readonly RuleSection[], src: SourceRef): 
 
 function extractProductionInputs(sec: RuleSection): { goodType: number; amount: number }[] {
   return tallyIds(getIntValues(sec, 'productionInputGoods'));
+}
+
+/** `tribeProductionInputGoods <tribe> <goods...>` rows, a tribe and at least one input each. */
+function tribeProductionInputsOf(sec: RuleSection): Pick<GoodType, 'tribeProductionInputs'> {
+  const rows = getIntRows(sec, 'tribeProductionInputGoods', (length) => length >= 2);
+  if (rows.length === 0) return {};
+  return {
+    tribeProductionInputs: rows.flatMap(([tribe, ...goods]) =>
+      tribe === undefined ? [] : [{ tribe, inputs: tallyIds(goods) }],
+    ),
+  };
 }
 
 function extractGoodClassification(sec: RuleSection): GoodClassification {

@@ -182,6 +182,7 @@ const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveFood',
   'giveMead',
   'giveBeer',
+  'giveSpice',
   'giveHealingPotions',
   'giveHealingBalm',
   'giveBerserkerBrew',

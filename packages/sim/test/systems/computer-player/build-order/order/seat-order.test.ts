@@ -1,3 +1,4 @@
+import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   aiControlEntity,
@@ -8,6 +9,7 @@ import {
   type MilitaryStrategyState,
 } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
+import { computerProfileOf } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
   type BuildOrder,
   type BuildOrderEntry,
@@ -18,6 +20,10 @@ import {
   linesByPriority,
   orderSteps,
   SECOND_TOP_POTTERY,
+  SECOND_UPPER_TAILOR,
+  SPICE_LINE_STEPS,
+  seatBuildOrder,
+  seatSitePace,
   shapeBuildOrder,
 } from '../../../../../src/systems/computer-player/index.js';
 import { TOWER_LEAD_TICKS } from '../../../../../src/systems/computer-player/military/deadline.js';
@@ -60,6 +66,10 @@ const FORECAST: MilitaryStrategyState = {
 const AI_CONTENT = aiContent();
 
 /** A seat whose strategy step has run once, its record then overwritten with `economy` and `military`. */
+
+const AI_CONTENT = aiContent();
+/** A free building slot of the AI fixture. */
+const DRYING_HOUSE_TYPE = 40;
 function seatWith(
   economy: Partial<EconomicStrategyState>,
   military: Partial<MilitaryStrategyState> = {},
@@ -74,6 +84,45 @@ function seatWith(
   held.economy = { ...held.economy, ...economy };
   held.military = { ...BUILDING_UP, ...military };
   return sim;
+}
+
+/** The fixture with a drying house beside the brewery, drawn as the brewery is, and the viking seat let
+ *  raise it and not the brewery when `spiceNation`. */
+function dryingHouseContent(spiceNation: boolean): ContentSet {
+  const brewery = AI_CONTENT.buildings.find((b) => b.id === 'work_brewery');
+  if (brewery === undefined) throw new Error('setup: no brewery');
+  const dryingHouse = { ...brewery, typeId: DRYING_HOUSE_TYPE, id: 'work_drying_house' };
+  const houses = [...AI_CONTENT.buildings, dryingHouse]
+    .map((b) => b.typeId)
+    .filter((id) => !spiceNation || id !== brewery.typeId);
+  return parseContentSet({
+    ...AI_CONTENT,
+    buildings: [...AI_CONTENT.buildings, dryingHouse],
+    buildingLooks: [
+      ...AI_CONTENT.buildingLooks,
+      ...AI_CONTENT.buildingLooks
+        .filter((look) => look.typeId === brewery.typeId)
+        .map((look) => ({ ...look, typeId: DRYING_HOUSE_TYPE })),
+    ],
+    buildingBobs: [
+      ...AI_CONTENT.buildingBobs,
+      ...AI_CONTENT.buildingBobs
+        .filter((row) => row.typeId === brewery.typeId)
+        .map((row) => ({ ...row, typeId: DRYING_HOUSE_TYPE })),
+    ],
+    tribes: AI_CONTENT.tribes.map((tribe) =>
+      tribe.typeId === VIKING
+        ? {
+            ...tribe,
+            permissions: {
+              job: AI_CONTENT.jobs.map((j) => j.typeId),
+              house: houses,
+              good: AI_CONTENT.goods.map((g) => g.typeId),
+            },
+          }
+        : tribe,
+    ),
+  });
 }
 
 function firstCommand(sim: Simulation, order: BuildOrder) {
@@ -174,6 +223,24 @@ describe('the seat strategy shapes the build order', () => {
       orderSteps(shapeBuildOrder(DEFAULT_BUILD_ORDER, { ...shape, sides }));
     expect(steps(['ironArms', 'healingLine'])).toContain(SECOND_TOP_POTTERY);
     expect(steps(['ironArms', 'goldLine'])).not.toContain(SECOND_TOP_POTTERY);
+  });
+
+  it('dries spices in the brewery line of a nation with a drying house and no brewery', () => {
+    const breweryLine = (spiceNation: boolean) => {
+      const content = dryingHouseContent(spiceNation);
+      const sim = aiSim(1, content);
+      sim.step();
+      const order = seatBuildOrder(
+        sim.world,
+        { ...ctxOf(sim), content },
+        SEAT,
+        DEFAULT_BUILD_ORDER,
+        computerProfileOf(sim.world, SEAT),
+      );
+      return order.lines.find((line) => line.id === 'brewery')?.steps;
+    };
+    expect(breweryLine(true)).toBe(SPICE_LINE_STEPS);
+    expect(breweryLine(false)).not.toBe(SPICE_LINE_STEPS);
   });
 
   it('ranks only the first brewery, its herb hut, hive and well with the bakery', () => {

@@ -135,7 +135,7 @@ export const MILITARY: ArticleGroup = {
             head: ['物资', '数量'],
             rows: [
               [
-                '各种武器、护甲、[[good:shoes|鞋子]]、[[good:mead|蜂蜜酒]]、各种药水和护符',
+                '各种武器、护甲、[[good:shoes|鞋子]]、[[good:mead|蜂蜜酒]]、[[good:spice|香料]]、各种药水和护符',
                 '{{barracks.gearStock}}',
               ],
               ['食物', '{{barracks.foodStock}}'],
@@ -498,7 +498,7 @@ export const MILITARY: ArticleGroup = {
               ['[[building:tower_01|二级箭塔]]', '{{tower2.mead}}', '{{tower2.food}}', '{{tower2.weapon}}'],
             ],
             num: [1, 2, 3],
-            foot: '岗位和搬运工名额见箭塔卡片。',
+            foot: '岗位和搬运工名额见箭塔卡片。箭塔存放的[[good:spice|香料]]与蜂蜜酒一样多。',
           },
         },
         {
@@ -509,7 +509,7 @@ export const MILITARY: ArticleGroup = {
             '只有对应的弓手才能上岗：[[job:soldier_bow_short|短弓手]]或[[job:soldier_bow_long|长弓手]]。分配方式与工作场所相同。',
             '弓手换别的武器就失去岗位。',
             '驻军吃箭塔的存粮，在岗位上睡觉。存粮吃完了才下塔找吃的。',
-            '助手只会派弓手下箭塔去取[[good:mead|蜂蜜酒]]。其他装备由你亲自下令。',
+            '助手只会派弓手下箭塔去取[[good:mead|蜂蜜酒]]和[[good:spice|香料]]。其他装备由你亲自下令。',
             '“撤出驻军”会让弓手离开箭塔并选中他们，方便你马上下命令。移动命令也能让弓手离岗。',
           ],
         },

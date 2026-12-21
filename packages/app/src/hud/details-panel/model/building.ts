@@ -695,7 +695,7 @@ export function buildingPanelModel(
   const inputWanted = (good: number): boolean =>
     def === undefined ||
     tribeId === undefined ||
-    systems.inputWantedBy(def, good, (made) => ctx.goodAllowed?.(made, tribeId, owner) ?? true);
+    systems.inputWantedBy(def, good, (made) => ctx.goodAllowed?.(made, tribeId, owner) ?? true, tribeId);
   const stock = sharedWithViewer
     ? stockRows(
         ctx,

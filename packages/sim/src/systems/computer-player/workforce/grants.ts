@@ -11,10 +11,12 @@ import type { SystemContext } from '../../context.js';
 /** The goods the seat hands every settler through the assistant, one slot each as a store holds a unit.
  *  Owner ruling: the vikings live on mead, so bread goes to the children, and boots and tools speed every
  *  trade up; mead goes to every group of men, civilians included. The assistant gives a tool only to a
- *  trade that works with one, and beer, which only a nation that brews it ever stocks, to no fighter. */
+ *  trade that works with one, and beer, which only a nation that brews it ever stocks, to no fighter.
+ *  Spices, which only the Saracens and Egyptians make, go as mead does. */
 export const SETTLEMENT_GRANT_GOOD_IDS: readonly string[] = [
   'mead',
   'beer',
+  'spice',
   'shoes',
   'tool_iron',
   'tool_wooden',

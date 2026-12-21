@@ -27,6 +27,14 @@ export type GoodQuantity = z.infer<typeof GoodQuantity>;
 const ProductionInput = GoodQuantity;
 export type ProductionInput = GoodQuantity;
 
+/** A tribe's own inputs for a good (`goodtypes` `tribeProductionInputGoods <tribe> <goods>`, an extension of
+ *  our data pack): that tribe's workers make the good from these in place of `productionInputs`. */
+export const TribeProductionInputs = z.strictObject({
+  tribe: TypeId,
+  inputs: z.array(ProductionInput).min(1),
+});
+export type TribeProductionInputs = z.infer<typeof TribeProductionInputs>;
+
 /**
  * The `[goodtype]` boolean flags. Not exclusive: a produced good can also be a recipe input.
  */
@@ -166,6 +174,8 @@ export const GoodType = z.strictObject({
   /** Input goods and per-cycle amounts consumed to produce this good (`goodtypes`
    *  `productionInputGoods`); empty for a raw good. */
   productionInputs: z.array(ProductionInput).default([]),
+  /** Tribes that make this good from inputs of their own, one entry per tribe. */
+  tribeProductionInputs: z.array(TribeProductionInputs).optional(),
   classification: GoodClassification.prefault({}),
   /** Present only on equippable goods (original ids 30-55: shoes, tools, armour, weapons, mead, potions,
    *  amulets); omitted for economy goods. */

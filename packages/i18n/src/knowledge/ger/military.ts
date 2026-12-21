@@ -138,7 +138,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Ware', 'Wie viele'],
             rows: [
               [
-                'Jede Waffe, Rüstung, [[good:shoes|Schuhe]], [[good:mead|Met]], jeder Trank und jedes Amulett',
+                'Jede Waffe, Rüstung, [[good:shoes|Schuhe]], [[good:mead|Met]], [[good:spice|Gewürze]], jeder Trank und jedes Amulett',
                 '{{barracks.gearStock}}',
               ],
               ['Nahrung', '{{barracks.foodStock}}'],
@@ -513,7 +513,7 @@ export const MILITARY: ArticleGroup = {
               ['[[building:tower_01|Wachturm 2]]', '{{tower2.mead}}', '{{tower2.food}}', '{{tower2.weapon}}'],
             ],
             num: [1, 2, 3],
-            foot: 'Posten und Trägerplätze zeigt die Karte des Turms.',
+            foot: 'Posten und Trägerplätze zeigt die Karte des Turms. Ein Turm fasst so viele [[good:spice|Gewürze]] wie Met.',
           },
         },
         {
@@ -524,7 +524,7 @@ export const MILITARY: ArticleGroup = {
             'Auf einen Posten kommt nur der passende Bogenschütze: [[job:soldier_bow_short|Kurzbogenschütze]] oder [[job:soldier_bow_long|Langbogenschütze]]. Du teilst ihn zu wie einem Arbeitsplatz.',
             'Nimmt ein Bogenschütze eine andere Waffe, verliert er den Posten.',
             'Die Besatzung isst aus dem Turmvorrat und schläft auf dem Posten. Zum Essen kommt sie erst herunter, wenn der Vorrat leer ist.',
-            'Der Assistent holt die Bogenschützen nur für [[good:mead|Met]] vom Turm. Andere Ausrüstung gibst du ihnen selbst in Auftrag.',
+            'Der Assistent holt die Bogenschützen nur für [[good:mead|Met]] und [[good:spice|Gewürze]] vom Turm. Andere Ausrüstung gibst du ihnen selbst in Auftrag.',
             '„Garnison abziehen“ holt die Bogenschützen aus dem Turm und wählt sie aus, damit du ihnen gleich einen Befehl geben kannst. Auch ein Bewegungsbefehl holt einen Bogenschützen vom Posten.',
           ],
         },

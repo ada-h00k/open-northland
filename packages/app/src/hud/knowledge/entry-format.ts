@@ -145,7 +145,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
   const factor = (template: string, value: number | undefined): readonly string[] =>
     value === undefined ? [] : [formatMessage(template, { factor: factorText(value).slice(1) })];
   const { restorePct, needDrainRelief, productionBonusPct, criticalHit, walkStepTicksSaved } = equip;
-  const { companyHoldSeconds } = equip;
+  const { companyHoldSeconds, mealBonusPct } = equip;
   return [
     ...factor(text.work, equip.workFactorPct),
     ...(productionBonusPct === undefined
@@ -154,6 +154,9 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...pct(text.energy, restorePct?.hunger),
     ...pct(text.stamina, restorePct?.fatigue),
     ...pct(text.health, restorePct?.healthMax),
+    ...(mealBonusPct === undefined
+      ? []
+      : [formatMessage(text.mealBonus, { hunger: mealBonusPct.hunger, fatigue: mealBonusPct.fatigue })]),
     ...(needDrainRelief === undefined
       ? []
       : [
@@ -206,6 +209,7 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.thrown !== undefined) return countText(text.usesThrow, equip.uses);
   if (equip.poisonOnHit !== undefined) return countText(text.usesBlow, equip.uses);
   if (equip.burningShots === true) return countText(text.usesShot, equip.uses);
+  if (equip.mealBonusPct !== undefined) return countText(text.usesPinch, equip.uses);
   // Its uses are the raw experience it adds; the experience article counts them in works.
   if (equip.workExperiencePct !== undefined) return text.usesExperience;
   const eaten = equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
