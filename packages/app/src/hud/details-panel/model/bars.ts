@@ -32,14 +32,15 @@ export function healthBar(ent: SnapshotEntity): PanelBar | null {
   const hud = messages().hud;
   const points = `${health.hitpoints}/${health.max}`;
   const poison = poisonOf(ent);
+  // A balm gives nothing to a full pool; a poisoned body can mend at the same time.
+  const mended = healthHover(points, health.hitpoints < health.max ? mendingOf(ent) : undefined);
   return {
     label: hud.health,
     pct: levelPct(health.hitpoints / health.max),
     hover:
       poison === undefined
-        ? // A balm gives nothing to a full pool.
-          healthHover(points, health.hitpoints < health.max ? mendingOf(ent) : undefined)
-        : formatMessage(hud.poisonedHealth, { points, damage: poison.perSecond }),
+        ? mended
+        : formatMessage(hud.poisonedHealth, { points: mended, damage: poison.perSecond }),
     ...(poison === undefined ? {} : { poisoned: true as const }),
   };
 }
