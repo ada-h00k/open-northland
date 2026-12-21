@@ -73,27 +73,11 @@
   },
   {
     "lang": "rus",
-    "table": "experiences",
-    "id": 58,
-    "from": "Алхимия - Нефть",
-    "to": "Алхимия - Масло",
-    "reason": "Święty olej to olej do lamp i obrzędów, a nie ropa naftowa."
-  },
-  {
-    "lang": "rus",
     "table": "goods",
     "id": 36,
     "from": "Гибкие Доспехи",
     "to": "Пластинчатые Доспехи",
     "reason": "\"Гибкие\" znaczy giętkie; towar 36 to zbroja płytowa."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 34,
-    "from": "Ковка - Пластичная Броня",
-    "to": "Ковка - Пластинчатая Броня",
-    "reason": "\"Пластичная\" znaczy plastyczna; ścieżka dotyczy zbroi płytowej."
   },
   {
     "lang": "rus",
@@ -121,115 +105,11 @@
   },
   {
     "lang": "rus",
-    "table": "experiences",
-    "id": 59,
-    "from": "Алхимия - Целебное Зелье",
-    "to": "Алхимия - Питательное Зелье",
-    "reason": "Towary 44, 45 i 50 to mikstury i amulet odżywcze; \"Целебн-\" znaczy leczniczy, a lecznicze są towary 48 i 49."
-  },
-  {
-    "lang": "rus",
     "table": "goods",
     "id": 51,
     "from": "Амулет Здоровья",
     "to": "Амулет Жизненной Силы",
     "reason": "Towar 51 to amulet wytrzymałości, jak mikstury 46 i 47 (\"Жизненной Силы\"), a nie zdrowia."
-  },
-  {
-    "lang": "pol",
-    "table": "experiences",
-    "id": 12,
-    "from": "Ciesielstwo - Drewniane Włócznie",
-    "to": "Wyrób Broni - Drewniane Włócznie",
-    "reason": "Ścieżkę 12 zdobywa płatnerz, a drewniane włócznie robi zbrojownia, nie stolarnia."
-  },
-  {
-    "lang": "eng",
-    "table": "experiences",
-    "id": 12,
-    "from": "Carpentry - Wooden Spear",
-    "to": "Arms Production - Wooden Spear",
-    "reason": "Ścieżkę 12 zdobywa płatnerz, a drewniane włócznie robi zbrojownia, nie stolarnia."
-  },
-  {
-    "lang": "ger",
-    "table": "experiences",
-    "id": 12,
-    "from": "Schreinern - Holzspeer",
-    "to": "Waffenbau - Holzspeer",
-    "reason": "Ścieżkę 12 zdobywa płatnerz, a drewniane włócznie robi zbrojownia, nie stolarnia."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 12,
-    "from": "Столярная Мастерская - Деревянное Копье",
-    "to": "Производство Оружия - Деревянное Копье",
-    "reason": "Ścieżkę 12 zdobywa płatnerz, a drewniane włócznie robi zbrojownia, nie stolarnia."
-  },
-  {
-    "lang": "pol",
-    "table": "experiences",
-    "id": 20,
-    "from": "Wyrób Broni - Katapulta",
-    "to": "Ciesielstwo - Katapulta",
-    "reason": "Ścieżkę 20 zdobywa cieśla, a katapultę robi stolarnia (poziom 4), nie zbrojownia."
-  },
-  {
-    "lang": "eng",
-    "table": "experiences",
-    "id": 20,
-    "from": "Arms Production - Catapult",
-    "to": "Carpentry - Catapult",
-    "reason": "Ścieżkę 20 zdobywa cieśla, a katapultę robi stolarnia (poziom 4), nie zbrojownia."
-  },
-  {
-    "lang": "ger",
-    "table": "experiences",
-    "id": 20,
-    "from": "Waffenbau - Katapult",
-    "to": "Schreinern - Katapult",
-    "reason": "Ścieżkę 20 zdobywa cieśla, a katapultę robi stolarnia (poziom 4), nie zbrojownia."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 20,
-    "from": "Производство Оружия - Катапульта",
-    "to": "Столярная Мастерская - Катапульта",
-    "reason": "Ścieżkę 20 zdobywa cieśla, a katapultę robi stolarnia (poziom 4), nie zbrojownia."
-  },
-  {
-    "lang": "pol",
-    "table": "experiences",
-    "id": 29,
-    "from": "Kowalstwo - Żelazne Narzędzia",
-    "to": "Ciesielstwo - Żelazne Narzędzia",
-    "reason": "Ścieżkę 29 zdobywa cieśla, a żelazne narzędzia robi stolarnia, nie kuźnia."
-  },
-  {
-    "lang": "eng",
-    "table": "experiences",
-    "id": 29,
-    "from": "Forging - Iron Tools",
-    "to": "Carpentry - Iron Tools",
-    "reason": "Ścieżkę 29 zdobywa cieśla, a żelazne narzędzia robi stolarnia, nie kuźnia."
-  },
-  {
-    "lang": "ger",
-    "table": "experiences",
-    "id": 29,
-    "from": "Schmieden - Eisenwerkzeug",
-    "to": "Schreinern - Eisenwerkzeug",
-    "reason": "Ścieżkę 29 zdobywa cieśla, a żelazne narzędzia robi stolarnia, nie kuźnia."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 29,
-    "from": "Ковка - Инструмент",
-    "to": "Столярная Мастерская - Железные Инструменты",
-    "reason": "Ścieżkę 29 zdobywa cieśla, a żelazne narzędzia robi stolarnia, nie kuźnia; rosyjski tekst gubił też słowo \"żelazne\" (eng \"Iron Tools\", pol \"Żelazne Narzędzia\")."
   },
   {
     "lang": "rus",
@@ -278,22 +158,6 @@
     "from": "Кожанные Доспехи",
     "to": "Кожаные Доспехи",
     "reason": "Literówka: \"кожаные\" z jednym \"н\"."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 44,
-    "from": "Шитье - Кожанная Броня",
-    "to": "Шитье - Кожаная Броня",
-    "reason": "Literówka: \"кожаная\" z jednym \"н\"."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 19,
-    "from": "Производство Оружия - Длинный ЛУк",
-    "to": "Производство Оружия - Длинный Лук",
-    "reason": "Literówka: wielkie \"У\" w środku słowa."
   },
   {
     "lang": "rus",
@@ -358,14 +222,6 @@
     "from": "Schiffe",
     "to": "Große Schiffe",
     "reason": "Zawód 53 to duży statek (towar 62 \"Großes Schiff\"), a \"Schiffe\" nosi już zawód 52."
-  },
-  {
-    "lang": "ger",
-    "table": "experiences",
-    "id": 16,
-    "from": "Schreinern - Schiff",
-    "to": "Schreinern - Großes Schiff",
-    "reason": "Ścieżka 16 dotyczy dużego statku (towar 62 \"Großes Schiff\"), a tę samą nazwę nosi już ścieżka 15."
   },
   {
     "lang": "ger",
@@ -454,14 +310,6 @@
     "from": "Resourcen",
     "to": "Ressourcen",
     "reason": "Literówka: po niemiecku \"Ressourcen\"."
-  },
-  {
-    "lang": "pol",
-    "table": "experiences",
-    "id": 26,
-    "from": "Kamieniarstwo - Kamień",
-    "to": "Kamieniarstwo - Kamienny blok",
-    "reason": "Kamieniarz robi kamienny blok (towar 26, ger \"Steinbau - Steinblock\"), a \"Kamień\" to surowiec 3 z wydobycia."
   },
   {
     "lang": "pol",
@@ -617,14 +465,6 @@
   },
   {
     "lang": "eng",
-    "table": "experiences",
-    "id": 16,
-    "from": "Carpentry - Ship",
-    "to": "Carpentry - Big Ship",
-    "reason": "Ścieżka 16 dotyczy dużego statku (towar 62 \"Big Ship\"), a tę samą nazwę nosi już ścieżka 15."
-  },
-  {
-    "lang": "eng",
     "table": "houses",
     "id": 45,
     "from": "Ship",
@@ -702,30 +542,6 @@
     "from": "Мед",
     "to": "Медовуха",
     "reason": "Towar 43 to miód pitny (eng \"Mead\", pol \"Miód Pitny\"), a \"Мед\" nosi już miód 12."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 53,
-    "from": "Пивоварение - Мед",
-    "to": "Пивоварение - Медовуха",
-    "reason": "Browar warzy miód pitny (towar 43, eng \"Brewing - Mead\"), a \"Мед\" to miód 12."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 13,
-    "from": "Столярная Мастерская - Ручная Повозка",
-    "to": "Столярная Мастерская - Ручная Тележка",
-    "reason": "Wózek ręczny to towar 59 \"Ручная Тележка\", a \"Повозка\" to wóz z wołami (towar 60 \"Бычья Повозка\")."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 16,
-    "from": "Столярная Мастерская - Корабль",
-    "to": "Столярная Мастерская - Большой Корабль",
-    "reason": "Ścieżka 16 dotyczy dużego statku (towar 62 \"Большой Корабль\"), a tę samą nazwę nosi już ścieżka 15."
   },
   {
     "lang": "rus",
@@ -897,14 +713,6 @@
   },
   {
     "lang": "rus",
-    "table": "experiences",
-    "id": 36,
-    "from": "Тиснение - Монеты",
-    "to": "Чеканка - Монеты",
-    "reason": "\"Тиснение\" znaczy tłoczenie wzorów; mennica bije monety, czyli \"чеканка\" (eng \"Minting - Coins\")."
-  },
-  {
-    "lang": "rus",
     "table": "misclogic",
     "id": 107,
     "from": "Включить Посуду",
@@ -1057,14 +865,6 @@
   },
   {
     "lang": "rus",
-    "table": "experiences",
-    "id": 51,
-    "from": "Выпечка - Торт",
-    "to": "Выпечка - Пирог",
-    "reason": "Wikingowie pieką placek, \"Пирог\"; \"Торт\" brzmi jak współczesny tort cukierniczy."
-  },
-  {
-    "lang": "rus",
     "table": "jobs",
     "id": 27,
     "from": "Скаут",
@@ -1110,14 +910,6 @@
     "from": "L Зелье Здоровья",
     "to": "Целебное Зелье",
     "reason": "\"Целебное зелье\" lepiej oddaje miksturę leczniczą niż \"Зелье Здоровья\". To jedyna mikstura lecznicza, którą wytwarza druid, więc nazwa traci \"L\"."
-  },
-  {
-    "lang": "rus",
-    "table": "experiences",
-    "id": 61,
-    "from": "Алхимия - Зелье Здоровья",
-    "to": "Алхимия - Целебное Зелье",
-    "reason": "\"Целебное зелье\" lepiej oddaje miksturę leczniczą niż \"Зелье Здоровья\"."
   },
   {
     "lang": "pol",
