@@ -9,7 +9,7 @@
  */
 
 import type { HomeQualityUse } from '@open-northland/data';
-import { GOOD_CATAPULT_BYZANTINE, GOOD_SPICE } from './ids/economy/goods.js';
+import { GOOD_CATAPULT_BYZANTINE, GOOD_SPICE, GOOD_THROWING_AXE } from './ids/economy/goods.js';
 
 export interface CatalogGood {
   /** Sandbox-scoped `goodType`: the ir.json typeId plus 100, clear of the core ids (≤ 14). */
@@ -176,7 +176,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   { typeId: 176, id: 'balm_heal', name: 'Healing Balm', storable: true },
   { typeId: 177, id: 'parchment', name: 'Parchment', storable: true },
   { typeId: GOOD_SPICE, id: 'spice', name: 'Spices', storable: true },
-  { typeId: 180, id: 'throwing_axe', name: 'Throwing axe', storable: true },
+  { typeId: GOOD_THROWING_AXE, id: 'throwing_axe', name: 'Throwing axe', storable: true },
   // Real goodtypes, but herded, driven or sentinel rather than warehoused, so no stock slot and no icon.
   { typeId: 156, id: 'prey', name: 'Game', storable: false },
   { typeId: 157, id: 'sheep', name: 'Sheep', storable: false },
