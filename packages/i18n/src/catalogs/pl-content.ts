@@ -105,7 +105,7 @@ export const plContent = {
     potion_berserker:
       'Wywar berserkera warzy tylko druid wikingów, w dużej chatce alchemika. Żołnierz walczący wręcz sam wypija łyk, gdy w walce padnie cios. Wpada wtedy w szał: bije i chodzi szybciej, a ciosy ranią go słabiej. Gdy szał minie, przez pewien czas jest wolniejszy niż zwykle.',
     potion_bark_skin:
-      'Miksturę korowej skóry warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Jego skóra twardnieje wtedy jak kora i przez pewien czas większość strzał odbija się od niego bez szkody. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
+      'Miksturę Korowej Skóry warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Jego skóra twardnieje wtedy jak kora i przez pewien czas większość strzał odbija się od niego bez szkody. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
   },
   goods: {
     wood: 'Drewno',
@@ -168,7 +168,7 @@ export const plContent = {
     amulet_wanderer: 'Amulet Wędrowca',
     provisions: 'Prowiant',
     potion_berserker: 'Wywar Berserkera',
-    potion_bark_skin: 'Mikstura korowej skóry',
+    potion_bark_skin: 'Mikstura Korowej Skóry',
     javelin: 'Oszczep',
     poison: 'Trucizna',
     beer: 'Piwo',

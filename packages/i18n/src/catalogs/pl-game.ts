@@ -1666,8 +1666,8 @@ export const plGame = {
           tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu. Walczący na dystans go nie biorą.',
         },
         giveBarkSkin: {
-          label: 'Mikstura korowej skóry',
-          tip: 'Każdy żołnierz bez mikstury korowej skóry pójdzie po nią do magazynu, w kolejności broni poniżej.',
+          label: 'Mikstura Korowej Skóry',
+          tip: 'Każdy żołnierz bez Mikstury Korowej Skóry pójdzie po nią do magazynu, w kolejności broni poniżej.',
         },
         giveGreekFire: {
           label: 'Ogień grecki',
