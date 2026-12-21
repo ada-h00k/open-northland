@@ -24,7 +24,8 @@ The base tree has these source namespaces:
 - `rules/editor/landscape-groups.ini`: optional; the community map editor's random landscape groups,
   `[rndGfxLandscapes]` records like those of the original's
   `Data/edit/randomgroups/random_groups_landscapes_edit_external.cif`. The map editor offers both lists.
-- `rules/particles/munitions.ini`: optional; the flying sprites of missiles the engine adds to a pack. A
+- `rules/particles/munitions.ini`: optional; the flying sprites of missiles the engine adds to a pack, such
+  as the javelin's. A
   `[munition]` record holds a `name`, the `munitiontype` it draws, a `palette`, its `bobmanager` and
   `frames`, the number of headings: the bob set holds one bob per heading, ids from 0, bob 0 pointing
   down the screen and the headings turning counter-clockwise, as the shipped arrow does. A munition
@@ -95,14 +96,19 @@ The pack's combat rules differ from the original data in these ways:
 The pack's goods differ from the original's too:
 
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
-  `potion_berserker`, good 70 `potion_bark_skin` and good 71 `balm_heal`, with pile landscape types 88,
-  89, 91, 92 and 93 and their piles appended to `ls_goods.bmd` (bobs 155 to 179). Good 66 and landscape type 90 stay free: the engine adds its frost amulet there. No
-  house stock or vehicle cargo holds good 67, which lives only in a soldier's bag.
-- Good 72 `poison` has pile landscape type 94 and its piles in `ls_goods.bmd` (bobs 180 to 184); the
-  Egyptian druid hut alone brews it, from one water, one mushroom, one herb and one crockery.
-- The druid hut makes holy oil, the big healing potion and the bark skin potion, the Viking one the
-  berserker's brew and the Egyptian one the healing balm, which no other tribe has the rows to make. The mint no longer strikes the food and stamina amulets; their
-  goods stay defined. The amulets are struck with action 92 (`<nation>_coiner_produce_amulet`).
+  `potion_berserker`, good 70 `potion_bark_skin`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
+  good 75 `greek_fire` and good 76 `balm_heal`, with pile landscape types 88, 89 and 91 to 97 and their
+  piles appended to `ls_goods.bmd` (bobs 155 to 199). Good 66 and landscape type 90 stay free: the engine
+  adds its frost amulet there. No house stock or vehicle cargo holds good 67, which lives only in a
+  soldier's bag.
+- Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
+  one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
+  mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine
+  one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The Frank
+  brewer brews beer from one water and one wheat, and every brewery stores wheat. Both smithies make the
+  javelin from one wood and one iron, and only the Saracen smith has the rows to forge it. The mint no
+  longer strikes the food and stamina amulets; their goods stay defined. The amulets are struck with
+  action 92 (`<nation>_coiner_produce_amulet`).
 - A work clip's rest and food events drain at one of four rates per tick of the clip, by how demanding
   the work is, and every attack clip that drains does so at one rate, whatever the weapon and whoever
   strikes. The workshop trades' experience tracks have factor 50.
