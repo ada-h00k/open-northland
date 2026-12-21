@@ -14,13 +14,48 @@ import type { ContentNameKind, FindingPath } from '../validate/findings.js';
  * The map-facing names the pack published and then renamed. A map-facing name is never renamed or
  * removed without a row here. A row works as a migration does: every reader of a map gets its
  * documents with the new name, so the editor saves it, and the importer writes it for an original
- * that spells the old one. The druid's food and stamina potion tracks left the pack with the potions
- * he no longer brews, so their experience counts as healing potion experience.
+ * that spells the old one. Every trade but the collector learns on its one general track, so the
+ * experience a map gave a product track counts on its trade's.
  */
 export const CONTENT_NAME_ALIASES: ContentNameAliases = {
   experienceTracks: {
-    druid_potion_food: 'druid_potion_healing',
-    druid_potion_stamina: 'druid_potion_healing',
+    armorer_long_bow: 'armorer_general',
+    armorer_short_bow: 'armorer_general',
+    armorer_wooden_spear: 'armorer_general',
+    baker_bread: 'baker_general',
+    baker_candy: 'baker_general',
+    breeder_cattle: 'breeder_general',
+    breeder_sheep: 'breeder_general',
+    brewer_mead: 'brewer_general',
+    carpenter_big_ship: 'carpenter_general',
+    carpenter_catapult: 'carpenter_general',
+    carpenter_furniture: 'carpenter_general',
+    carpenter_hand_cart: 'carpenter_general',
+    carpenter_iron_tool: 'carpenter_general',
+    carpenter_ox_cart: 'carpenter_general',
+    carpenter_small_ship: 'carpenter_general',
+    carpenter_wooden_tool: 'carpenter_general',
+    coiner_coins: 'coiner_general',
+    druid_holy_oil: 'druid_general',
+    druid_potion_food: 'druid_general',
+    druid_potion_healing: 'druid_general',
+    druid_potion_stamina: 'druid_general',
+    farmer_wheat: 'farmer_general',
+    herb_herb: 'herb_general',
+    mason_ornament: 'mason_general',
+    mason_pillar: 'mason_general',
+    miller_flour: 'miller_general',
+    potter_brick: 'potter_general',
+    potter_crockery: 'potter_general',
+    potter_tile: 'potter_general',
+    sewer_leather_armor: 'sewer_general',
+    sewer_shoes: 'sewer_general',
+    sewer_wool_armor: 'sewer_general',
+    smith_chain_armor: 'smith_general',
+    smith_iron_spear: 'smith_general',
+    smith_long_sword: 'smith_general',
+    smith_plate_armor: 'smith_general',
+    smith_short_sword: 'smith_general',
   },
 };
 

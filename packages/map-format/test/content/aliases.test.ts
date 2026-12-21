@@ -8,7 +8,7 @@ import {
   UNARMED_SOLDIER_JOB,
 } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { currentScript, currentTerrain } from '../../src/content/aliases.js';
+import { currentScript, currentTerrain, CONTENT_NAME_ALIASES } from '../../src/content/aliases.js';
 import type { MapContentNames } from '../../src/content/names.js';
 import type { LoweringRows } from '../../src/lower/names.js';
 import { lowerScript } from '../../src/lower/script.js';
@@ -220,6 +220,28 @@ describe('content name aliases', () => {
     // Every lane names, cell by cell, what it named before, spelled as the pack spells it now.
     const spelledNow = JSON.parse(JSON.stringify(namesAt(both)).replaceAll(old(''), ''));
     expect(namesAt(merged)).toEqual(spelledNow);
+  });
+
+  it("read a person's experience on a dropped product track as his trade's general track", () => {
+    if (original.map === null) throw new Error('the committed map does not parse');
+    const { script } = original.map.main;
+    const veteran = script.units.findIndex((unit) => unit.kind === 'person' && unit.experience !== undefined);
+    const units = script.units.map((unit, at) =>
+      at === veteran && unit.kind === 'person'
+        ? {
+            ...unit,
+            experience: [
+              { track: 'smith_short_sword', amount: 3 },
+              { track: 'smith_long_sword', amount: 2 },
+            ],
+          }
+        : unit,
+    );
+    const read = currentScript({ ...script, units }, CONTENT_NAME_ALIASES).units[veteran];
+    expect(read?.kind === 'person' ? read.experience : undefined).toEqual([
+      { track: 'smith_general', amount: 3 },
+      { track: 'smith_general', amount: 2 },
+    ]);
   });
 });
 
