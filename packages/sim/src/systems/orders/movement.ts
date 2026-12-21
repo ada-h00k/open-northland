@@ -14,6 +14,7 @@ import {
   Fleeing,
   GraduateWait,
   HuntFocus,
+  isHeldFast,
   MoveGoal,
   NeedOrder,
   OpenChestOrder,
@@ -339,7 +340,8 @@ export const playerOrderSystem: System = (world, ctx) => {
       stopAtNextNode(world, e);
       continue;
     }
-    if (world.has(e, CurrentAtomic)) {
+    // A stun or a freeze holds the walk, which goes on after it, order and all.
+    if (world.has(e, CurrentAtomic) && !isHeldFast(world, e)) {
       world.remove(e, PlayerOrder); // a need drive took over
       continue;
     }

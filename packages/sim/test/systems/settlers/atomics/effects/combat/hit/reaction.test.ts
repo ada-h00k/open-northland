@@ -7,6 +7,7 @@ import {
   isFrozen,
   Owner,
   PathFollow,
+  PlayerOrder,
   Position,
 } from '../../../../../../../src/components/index.js';
 import type { Entity } from '../../../../../../../src/ecs/world.js';
@@ -71,7 +72,7 @@ const stunned = (sim: Simulation, e: Entity): boolean =>
   sim.world.tryGet(e, CurrentAtomic)?.effect.kind === 'stunned';
 
 describe("a thrown good's stun", () => {
-  it('stops a walker where it is struck for its time, keeping his route', () => {
+  it('stops a walker where it is struck for its time, keeping his route and his order', () => {
     const { sim, thrower, target } = stage();
     const goal = cellAnchorNode(10, 1);
     sim.enqueueSetup({ kind: 'moveUnit', entity: target, x: goal.hx, y: goal.hy });
@@ -85,6 +86,7 @@ describe("a thrown good's stun", () => {
     expect(stunned(sim, target)).toBe(true);
     expect(sim.world.get(target, Position)).toEqual(stood);
     expect(sim.world.has(target, PathFollow)).toBe(true);
+    expect(sim.world.has(target, PlayerOrder)).toBe(true);
 
     for (let i = 0; i < WALK_TICKS; i++) sim.step();
     expect(stunned(sim, target)).toBe(false);
