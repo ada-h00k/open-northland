@@ -340,9 +340,10 @@ export const playerOrderSystem: System = (world, ctx) => {
       stopAtNextNode(world, e);
       continue;
     }
-    // A stun or a freeze holds the walk, which goes on after it, order and all.
-    if (world.has(e, CurrentAtomic) && !isHeldFast(world, e)) {
-      world.remove(e, PlayerOrder); // a need drive took over
+    if (world.has(e, CurrentAtomic)) {
+      // A stun or a freeze only holds the walk, which goes on after it, order and all; anything else is a
+      // need drive that took over.
+      if (!isHeldFast(world, e)) world.remove(e, PlayerOrder);
       continue;
     }
     if (isTravelling(world, e)) {

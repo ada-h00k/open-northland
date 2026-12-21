@@ -2,16 +2,22 @@ import { describe, expect, it } from 'vitest';
 import {
   addPerson,
   CurrentAtomic,
+  Equipment,
   FROST_FULL,
   Health,
   isFrozen,
+  MISC_EQUIP_SLOTS,
+  MoveGoal,
   Owner,
   PathFollow,
   PlayerOrder,
   Position,
+  SettlerNeeds,
 } from '../../../../../../../src/components/index.js';
 import type { Entity } from '../../../../../../../src/ecs/world.js';
 import { cellAnchorNode, fx, Simulation } from '../../../../../../../src/index.js';
+import { DRAIN_RELIEF_DRINK_LEVEL } from '../../../../../../../src/systems/lifecycle/needs/draughts.js';
+import { onNodeCentre } from '../../../../../../../src/systems/movement/nav-state.js';
 import {
   applyPendingHitReactions,
   type PendingHitReaction,
@@ -26,6 +32,7 @@ import { grassCellMap } from '../../../../../../fixtures/terrain.js';
 
 const VIKING = 1;
 const WOODCUTTER = 1;
+const MEAD = 13;
 const HUMAN_PLAYER = 0;
 const ENEMY_PLAYER = 1;
 const HANDCART = 1;
@@ -34,6 +41,11 @@ const HITPOINTS = 100;
 const BLOW = 5;
 /** Ticks a walker is let go before the blow, so it is mid-route. */
 const WALK_TICKS = 14;
+/** Ticks a walker may take to reach a node centre far enough along its route to stop there for mead. */
+const NODE_BUDGET = 200;
+/** Route stops a walk must be past before a stop for mead is allowed. */
+const MEAD_STOP_LEGS = 3;
+const GOAL = cellAnchorNode(10, 1);
 
 function settlerAt(sim: Simulation, x: number, y: number): Entity {
   const e = sim.world.create();
@@ -91,6 +103,27 @@ describe("a thrown good's stun", () => {
     for (let i = 0; i < WALK_TICKS; i++) sim.step();
     expect(stunned(sim, target)).toBe(false);
     expect(sim.world.get(target, Position)).not.toEqual(stood);
+  });
+
+  it('holds a walker struck on a node centre with his mead due, his order kept', () => {
+    const { sim, thrower, target } = stage();
+    const misc = new Array(MISC_EQUIP_SLOTS).fill(null);
+    misc[0] = { goodType: MEAD, degreeOfUse: fx.fromInt(0) };
+    sim.world.add(target, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+    sim.enqueueSetup({ kind: 'moveUnit', entity: target, x: GOAL.hx, y: GOAL.hy });
+    const alongRoute = () =>
+      onNodeCentre(sim.world, target) && (sim.world.tryGet(target, PathFollow)?.index ?? 0) > MEAD_STOP_LEGS;
+    for (let i = 0; i < NODE_BUDGET && !alongRoute(); i++) sim.step();
+    expect(alongRoute()).toBe(true);
+
+    landStun(sim, thrower, target);
+    const needs = sim.world.mut(target, SettlerNeeds);
+    needs.hunger = DRAIN_RELIEF_DRINK_LEVEL;
+    needs.asOf = sim.tick;
+    for (let i = 0; i < STUN_TICKS - 1; i++) sim.step();
+    expect(stunned(sim, target)).toBe(true);
+    expect(sim.world.has(target, PlayerOrder)).toBe(true);
+    expect(sim.world.get(target, Equipment).misc[0]).toEqual({ goodType: MEAD, degreeOfUse: fx.fromInt(0) });
   });
 
   it('starts its full time again on a body it already holds', () => {
