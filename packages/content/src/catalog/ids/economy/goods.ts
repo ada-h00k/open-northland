@@ -214,6 +214,7 @@ const GREEK_FIRE_SHOTS = 30;
  */
 const JAVELIN_THROWS = 3;
 const JAVELIN_THROWN = {
+  clip: 'spear',
   minRange: 3,
   maxRange: 7,
   speed: 6,

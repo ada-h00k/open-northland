@@ -98,11 +98,24 @@ export const EquipArrowWard = z.strictObject({
 export type EquipArrowWard = z.infer<typeof EquipArrowWard>;
 
 /**
+ * The clips a thrown good can play, our addition: the atomic slot the sim plays the throw in and the soldier
+ * body's sequence the pipeline binds to that slot. Neither slot binds a clip in the original.
+ */
+export const THROW_CLIPS = {
+  spear: { atomicId: 83, sequence: 'human_man_Warrior_spear_throw' },
+  axe: { atomicId: 96, sequence: 'human_man_Warrior_axe_throw' },
+} as const;
+export const ThrowClipId = z.enum(['spear', 'axe']);
+export type ThrowClipId = z.infer<typeof ThrowClipId>;
+
+/**
  * A carried good its bearer throws at an enemy that comes inside its band before the two meet. Each throw
  * spends one of the good's rated `uses`. Our item and our balance.
  */
 export const EquipThrown = z
   .strictObject({
+    /** The {@link THROW_CLIPS} row the throw plays. */
+    clip: ThrowClipId,
     /** The reach band in map points, read like a weapon's. */
     minRange: z.number().int().positive(),
     maxRange: z.number().int().positive(),
@@ -110,8 +123,12 @@ export const EquipThrown = z
     speed: z.number().int().positive(),
     /** The ammunition class the missile is drawn as. */
     munitionType: ClassId,
-    /** Seconds a bearer waits after one throw before the next, whichever of his copies it comes from. */
+    /** Seconds a bearer waits after one throw of this good before its next, whichever of his copies it
+     *  comes from. Another thrown good keeps its own wait. */
     cooldownSeconds: z.number().int().nonnegative(),
+    /** Seconds a person or an animal the missile strikes and leaves alive stands stunned, as after a
+     *  critical hit; absent, it stuns no one. */
+    stunSeconds: z.number().int().positive().optional(),
     /** Keyed like `WeaponType.damage`, `hitSounds` and `missSounds`. */
     damage: z.record(z.string(), z.number().int()),
     hitSounds: z.record(z.string(), z.number().int()).default({}),
@@ -217,7 +234,7 @@ export const EquipClass = z
     rage: EquipRage.optional(),
     /** The ward against arrows one sip lays on its bearer (the bark skin potion). */
     arrowWard: EquipArrowWard.optional(),
-    /** The bearer throws it at an enemy closing in (the javelin). */
+    /** The bearer throws it at an enemy closing in (the javelin, the throwing axe). */
     thrown: EquipThrown.optional(),
     /** The poison a blow or shot of the bearer leaves; each poisoned blow is one rated use of a wearing good. */
     poisonOnHit: EquipPoison.optional(),

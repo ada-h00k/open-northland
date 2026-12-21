@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addPerson,
+  CurrentAtomic,
+  FROST_FULL,
+  Health,
+  isFrozen,
+  Owner,
+  PathFollow,
+  Position,
+} from '../../../../../../../src/components/index.js';
+import type { Entity } from '../../../../../../../src/ecs/world.js';
+import { cellAnchorNode, fx, Simulation } from '../../../../../../../src/index.js';
+import {
+  applyPendingHitReactions,
+  type PendingHitReaction,
+} from '../../../../../../../src/systems/settlers/atomics/effects/combat/hit/reaction.js';
+import { resolveCombatHit } from '../../../../../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
+import { createVehicle } from '../../../../../../../src/systems/vehicles/index.js';
+import { testContent } from '../../../../../../fixtures/content.js';
+import { ctxOf } from '../../../../../../fixtures/context.js';
+import { grassCellMap } from '../../../../../../fixtures/terrain.js';
+
+// A thrown good's stun, landed on its own the way a missile's blow lands.
+
+const VIKING = 1;
+const WOODCUTTER = 1;
+const HUMAN_PLAYER = 0;
+const ENEMY_PLAYER = 1;
+const HANDCART = 1;
+const STUN_TICKS = 24;
+const HITPOINTS = 100;
+const BLOW = 5;
+/** Ticks a walker is let go before the blow, so it is mid-route. */
+const WALK_TICKS = 14;
+
+function settlerAt(sim: Simulation, x: number, y: number): Entity {
+  const e = sim.world.create();
+  sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(y) });
+  const sated = fx.fromInt(0);
+  addPerson(sim.world, e, {
+    tribe: VIKING,
+    jobType: WOODCUTTER,
+    hunger: sated,
+    fatigue: sated,
+    piety: sated,
+    enjoyment: sated,
+  });
+  sim.world.add(e, Owner, { player: HUMAN_PLAYER });
+  sim.world.add(e, Health, { hitpoints: HITPOINTS, max: HITPOINTS });
+  return e;
+}
+
+/** The stage: a thrower of the other side and the target, both on one grass strip. */
+function stage(): { sim: Simulation; thrower: Entity; target: Entity } {
+  const sim = new Simulation({ seed: 1, content: testContent(), map: grassCellMap(12, 4) });
+  const thrower = settlerAt(sim, 1, 1);
+  sim.world.mut(thrower, Owner).player = ENEMY_PLAYER;
+  return { sim, thrower, target: settlerAt(sim, 3, 1) };
+}
+
+/** Land one stunning missile of `thrower` on `target` and apply what it leaves. */
+function landStun(sim: Simulation, thrower: Entity, target: Entity, damage = BLOW): void {
+  const pending: PendingHitReaction[] = [];
+  const ctx = ctxOf(sim);
+  resolveCombatHit(sim.world, ctx, thrower, target, { damage, stunTicks: STUN_TICKS }, pending, 'projectile');
+  applyPendingHitReactions(sim.world, ctx, pending);
+}
+
+const stunned = (sim: Simulation, e: Entity): boolean =>
+  sim.world.tryGet(e, CurrentAtomic)?.effect.kind === 'stunned';
+
+describe("a thrown good's stun", () => {
+  it('stops a walker where it is struck for its time, keeping his route', () => {
+    const { sim, thrower, target } = stage();
+    const goal = cellAnchorNode(10, 1);
+    sim.enqueueSetup({ kind: 'moveUnit', entity: target, x: goal.hx, y: goal.hy });
+    for (let i = 0; i < WALK_TICKS; i++) sim.step();
+    expect(sim.world.has(target, PathFollow)).toBe(true);
+
+    landStun(sim, thrower, target);
+    expect(sim.world.get(target, CurrentAtomic)).toMatchObject({ duration: STUN_TICKS });
+    const stood = { ...sim.world.get(target, Position) };
+    for (let i = 0; i < STUN_TICKS - 1; i++) sim.step();
+    expect(stunned(sim, target)).toBe(true);
+    expect(sim.world.get(target, Position)).toEqual(stood);
+    expect(sim.world.has(target, PathFollow)).toBe(true);
+
+    for (let i = 0; i < WALK_TICKS; i++) sim.step();
+    expect(stunned(sim, target)).toBe(false);
+    expect(sim.world.get(target, Position)).not.toEqual(stood);
+  });
+
+  it('starts its full time again on a body it already holds', () => {
+    const { sim, thrower, target } = stage();
+    landStun(sim, thrower, target);
+    for (let i = 0; i < STUN_TICKS / 2; i++) sim.step();
+    landStun(sim, thrower, target);
+    for (let i = 0; i < STUN_TICKS - 1; i++) sim.step();
+    expect(stunned(sim, target)).toBe(true);
+    for (let i = 0; i < 2; i++) sim.step();
+    expect(stunned(sim, target)).toBe(false);
+  });
+
+  it('never holds a vehicle', () => {
+    const { sim, thrower } = stage();
+    const cart = createVehicle(sim.world, ctxOf(sim), {
+      vehicleType: HANDCART,
+      x: 12,
+      y: 4,
+      tribe: VIKING,
+      owner: HUMAN_PLAYER,
+    });
+    if (cart === null) throw new Error('setup: the fixture holds no handcart');
+    landStun(sim, thrower, cart);
+    expect(sim.world.get(cart, Health).hitpoints).toBeLessThan(sim.world.get(cart, Health).max);
+    expect(stunned(sim, cart)).toBe(false);
+  });
+
+  it('leaves a body it kills alone', () => {
+    const { sim, thrower, target } = stage();
+    landStun(sim, thrower, target, HITPOINTS);
+    expect(sim.world.get(target, Health).hitpoints).toBe(0);
+    expect(stunned(sim, target)).toBe(false);
+  });
+
+  it('leaves a frozen body frozen', () => {
+    const { sim, thrower, target } = stage();
+    sim.enqueueSetup({ kind: 'debugChill', target, points: FROST_FULL });
+    sim.step();
+    expect(isFrozen(sim.world, target)).toBe(true);
+    landStun(sim, thrower, target);
+    expect(isFrozen(sim.world, target)).toBe(true);
+  });
+
+  it('wins over the flinch the same blow raises', () => {
+    const { sim, thrower, target } = stage();
+    const pending: PendingHitReaction[] = [{ kind: 'flinch', victim: target, duration: 1 }];
+    const ctx = ctxOf(sim);
+    resolveCombatHit(
+      sim.world,
+      ctx,
+      thrower,
+      target,
+      { damage: BLOW, stunTicks: STUN_TICKS },
+      pending,
+      'projectile',
+    );
+    applyPendingHitReactions(sim.world, ctx, pending);
+    expect(sim.world.get(target, CurrentAtomic)).toMatchObject({
+      duration: STUN_TICKS,
+      effect: { kind: 'stunned' },
+    });
+  });
+});

@@ -98,7 +98,7 @@ function wornBoots(eq: RawEquipment | undefined, comps: Comp): RawEquipSlot {
 const PERCENT = 100;
 
 /** One equipment slot → its panel model; only a good with `equip.wears` carries a condition percent.
- *  `throwWaitTicks` is what is left of the bearer's pause between throws. */
+ *  `throwWaitTicks` is what is left of the bearer's pause before the slot's good is thrown again. */
 function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTicks = 0): EquipSlotModel {
   if (slot == null) return { occupied: false, conditionPct: null };
   const goodType = num(slot.goodType);
@@ -149,6 +149,19 @@ function carriedFacts(
   };
 }
 
+/** What is left of the bearer's pause before the next throw of each thrown good he has thrown. */
+function throwWaitsOf(comps: Comp, tick: number): Map<number, number> {
+  const waits = new Map<number, number>();
+  const stamps = (comps.ThrowCooldown as { waits?: unknown } | undefined)?.waits;
+  if (!Array.isArray(stamps)) return waits;
+  for (const stamp of stamps as ({ goodType?: unknown; readyAt?: unknown } | null)[]) {
+    const goodType = num(stamp?.goodType);
+    const readyAt = num(stamp?.readyAt);
+    if (goodType !== undefined && readyAt !== undefined) waits.set(goodType, Math.max(0, readyAt - tick));
+  }
+  return waits;
+}
+
 /**
  * The settler's equipment as labeled rows, combat gear first, from the sim `Equipment` component; a
  * settler without one shows every base slot empty. Which rows a trade offers follows the job, a monster's
@@ -197,10 +210,11 @@ export function equipmentRows(ctx: UnitPanelModelContext, comps: Comp, tick: num
   }
   const misc = Array.isArray(eq?.misc) ? (eq.misc as RawEquipSlot[]) : [];
   const miscSlots: EquipSlotModel[] = [];
-  const readyAt = num((comps.ThrowCooldown as { readyAt?: unknown } | undefined)?.readyAt) ?? 0;
-  const throwWaitTicks = Math.max(0, readyAt - tick);
+  const waits = throwWaitsOf(comps, tick);
   for (let i = 0; i < components.MISC_EQUIP_SLOTS; i++) {
-    miscSlots.push(slotModel(ctx, misc[i] ?? null, throwWaitTicks));
+    const slot = misc[i] ?? null;
+    const goodType = slot == null ? undefined : num(slot.goodType);
+    miscSlots.push(slotModel(ctx, slot, goodType === undefined ? 0 : (waits.get(goodType) ?? 0)));
   }
   rows.push({
     slotLabel: slots.misc,

@@ -215,6 +215,7 @@ function strike(
     side: proj.player,
     vehicleShot: proj.impact !== null,
     ...(proj.thrown === true ? { thrownShot: true } : {}),
+    ...(proj.stunTicks !== undefined ? { stunTicks: proj.stunTicks } : {}),
     blowTicks: proj.blowTicks,
     ...(proj.blowShare !== undefined ? { blowShare: proj.blowShare } : {}),
     ...(proj.frostOnHitPct !== undefined ? { frostOnHitPct: proj.frostOnHitPct } : {}),

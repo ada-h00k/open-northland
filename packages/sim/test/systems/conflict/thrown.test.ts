@@ -35,6 +35,7 @@ const SWORD_FIRST_HIT_FRAME = 5;
 const SWORD_HIT_FRAME = 9;
 const ATTACK_ATOMIC = 81;
 const THROW_ATOMIC = 83;
+const AXE_THROW_ATOMIC = 96;
 const THROW_LEN = 27;
 const THROW_RELEASE_FRAME = 14;
 const JAVELIN = 9;
@@ -43,6 +44,11 @@ const JAVELIN_MIN = 3;
 const JAVELIN_MAX = 7;
 const JAVELIN_DAMAGE = 300;
 const JAVELIN_COOLDOWN_SECONDS = 10;
+const AXE = 12;
+const AXE_MIN = 2;
+const AXE_MAX = 6;
+const AXE_COOLDOWN_SECONDS = 4;
+const AXE_STUN_SECONDS = 2;
 const FIRE_POT = 10;
 const FIRE_POT_USES = 30;
 const VIAL = 11;
@@ -70,11 +76,31 @@ function content(fallbackClip = false): ContentSet {
             wears: true,
             uses: JAVELIN_THROWS,
             thrown: {
+              clip: 'spear',
               minRange: JAVELIN_MIN,
               maxRange: JAVELIN_MAX,
               speed: 6,
               munitionType: 4,
               cooldownSeconds: JAVELIN_COOLDOWN_SECONDS,
+              damage: { '0': JAVELIN_DAMAGE },
+            },
+          },
+        },
+        {
+          typeId: AXE,
+          id: 'throwing_axe',
+          equip: {
+            category: 'misc',
+            wears: true,
+            uses: JAVELIN_THROWS,
+            thrown: {
+              clip: 'axe',
+              minRange: AXE_MIN,
+              maxRange: AXE_MAX,
+              speed: 6,
+              munitionType: 5,
+              cooldownSeconds: AXE_COOLDOWN_SECONDS,
+              stunSeconds: AXE_STUN_SECONDS,
               damage: { '0': JAVELIN_DAMAGE },
             },
           },
@@ -124,7 +150,10 @@ function content(fallbackClip = false): ContentSet {
             { jobType: SWORDSMAN, atomicId: ATTACK_ATOMIC, animation: 'sword_attack' },
             ...(fallbackClip
               ? []
-              : [{ jobType: SWORDSMAN, atomicId: THROW_ATOMIC, animation: 'soldier_throw' }]),
+              : [
+                  { jobType: SWORDSMAN, atomicId: THROW_ATOMIC, animation: 'soldier_throw' },
+                  { jobType: SWORDSMAN, atomicId: AXE_THROW_ATOMIC, animation: 'soldier_axe_throw' },
+                ]),
           ],
         },
       ],
@@ -141,6 +170,12 @@ function content(fallbackClip = false): ContentSet {
         {
           id: 'soldier_throw',
           name: 'soldier_throw',
+          length: THROW_LEN,
+          events: [{ at: THROW_RELEASE_FRAME, type: 25 }],
+        },
+        {
+          id: 'soldier_axe_throw',
+          name: 'soldier_axe_throw',
           length: THROW_LEN,
           events: [{ at: THROW_RELEASE_FRAME, type: 25 }],
         },
@@ -165,11 +200,18 @@ function fighterAt(sim: Simulation, x: number, tribe: number, jobType: number): 
   return e;
 }
 
-function throwerAt(sim: Simulation, x: number, player: number | null = HUMAN_PLAYER): Entity {
+function throwerAt(
+  sim: Simulation,
+  x: number,
+  player: number | null = HUMAN_PLAYER,
+  carried: readonly number[] = [JAVELIN],
+): Entity {
   const e = fighterAt(sim, x, VIKING, SWORDSMAN);
   if (player !== null) sim.world.add(e, Owner, { player });
   ensureEquipment(sim.world, e);
-  writeEquipSlot(sim.world, e, 'misc', 0, { goodType: JAVELIN, degreeOfUse: fx.fromInt(0) });
+  for (const [slot, goodType] of carried.entries()) {
+    writeEquipSlot(sim.world, e, 'misc', slot, { goodType, degreeOfUse: fx.fromInt(0) });
+  }
   return e;
 }
 
@@ -262,6 +304,39 @@ describe('a thrown good', () => {
     sim.step();
     expect(sim.world.get(thrower, CurrentAtomic)).toMatchObject({ atomicId: ATTACK_ATOMIC });
     expect(stepUntilLoosed(sim, 2, SWORD_LEN + 1)).toBe(1);
+  });
+
+  it('plays the clip slot its good names and stuns whom it strikes', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
+    const thrower = throwerAt(sim, 0, HUMAN_PLAYER, [AXE]);
+    const target = fighterAt(sim, IN_BAND_CELLS, FRANK, IDLE);
+
+    sim.step();
+    expect(sim.world.get(thrower, CurrentAtomic)).toMatchObject({ atomicId: AXE_THROW_ATOMIC });
+    expect(stepUntilLoosed(sim, 1, THROW_LEN)).toBe(1);
+    const [shot] = [...sim.world.query(Projectile)];
+    if (shot === undefined) throw new Error('no axe in flight');
+    expect(sim.world.get(shot, Projectile).stunTicks).toBe(AXE_STUN_SECONDS * TICKS_PER_SECOND);
+    while (sim.world.isAlive(shot)) sim.step();
+    expect(sim.world.get(target, CurrentAtomic).effect.kind).toBe('stunned');
+  });
+
+  it('waits on each good apart, and picks the first whose band holds the enemy', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(40, 1) });
+    const thrower = throwerAt(sim, 0, null, [JAVELIN, AXE]);
+    const target = fighterAt(sim, FAR_CELLS, FRANK, IDLE);
+    const ready = (dist: number): number | undefined =>
+      readyThrow(sim.world, ctxOf(sim), thrower, target, dist, SWORD_REACH)?.goodType;
+
+    expect(ready(JAVELIN_MIN)).toBe(JAVELIN);
+    expect(ready(AXE_MIN)).toBe(AXE);
+    spendThrow(sim.world, ctxOf(sim), thrower, JAVELIN);
+    expect(ready(JAVELIN_MIN)).toBe(AXE);
+    spendThrow(sim.world, ctxOf(sim), thrower, AXE);
+    expect(ready(JAVELIN_MIN)).toBeUndefined();
+    for (let i = 0; i < AXE_COOLDOWN_SECONDS * TICKS_PER_SECOND; i++) sim.step();
+    expect(ready(JAVELIN_MIN)).toBe(AXE);
+    expect(ready(JAVELIN_MAX)).toBeUndefined();
   });
 
   it('stays in the bag when the enemy is nearer than its band', () => {

@@ -42,12 +42,12 @@ export const ATTACKED_ATOMIC_ID = 82;
  * binds, or - for a class with no flinch of its own - the end of what the blow interrupted. A sleeper
  * wakes; a fighting unit walking an errand of its own drops the errand, so the next planner tick leaves it
  * standing where the CombatSystem can fight back with it. A critical hit can break the victim's own swing
- * and stun it.
+ * and stun it, and a thrown good that stuns stuns it, for `ticks`.
  */
 export type PendingHitReaction =
   | { readonly kind: 'flinch'; readonly victim: Entity; readonly duration: number }
   | { readonly kind: 'wake'; readonly victim: Entity }
-  | { readonly kind: 'stun'; readonly victim: Entity }
+  | { readonly kind: 'stun'; readonly victim: Entity; readonly ticks: number }
   | { readonly kind: 'halt'; readonly victim: Entity }
   | { readonly kind: 'chill'; readonly victim: Entity; readonly points: number };
 
@@ -55,19 +55,41 @@ export type PendingHitReaction =
  * Apply each struck survivor's reaction, deferred past the hit pass's own loop. Touching the atomic store
  * that pass iterates would let a victim visited later advance its own fresh clip the same tick, coupling
  * the result to iteration order; deferring makes the flinch begin advancing the next tick. Chill runs
- * first so a freezing blow captures the victim's pre-hit pose and takes precedence over flinch or stun.
+ * first so a freezing blow captures the victim's pre-hit pose and takes precedence over flinch or stun. A
+ * stun takes precedence over a flinch, the longest of a victim's stuns stands, and a stun on a stunned
+ * body starts its full time again.
  */
 export function applyPendingHitReactions(
   world: World,
   ctx: SystemContext,
   pending: readonly PendingHitReaction[],
 ): void {
+  let stuns: Map<Entity, number> | undefined;
   for (const reaction of pending) {
     if (reaction.kind === 'chill') chill(world, ctx, reaction.victim, reaction.points);
+    else if (reaction.kind === 'stun') {
+      stuns ??= new Map();
+      stuns.set(reaction.victim, Math.max(stuns.get(reaction.victim) ?? 0, reaction.ticks));
+    }
   }
   for (const reaction of pending) {
     if (reaction.kind === 'chill') continue;
     if (isFrozen(world, reaction.victim)) continue;
+    const stunTicks = stuns?.get(reaction.victim);
+    if (stunTicks !== undefined) {
+      // The victim's one stun stands in for every other reaction to this tick's blows.
+      if (reaction.kind !== 'stun') continue;
+      stuns?.delete(reaction.victim);
+      addCurrentAtomic(world, reaction.victim, {
+        atomicId: ATTACKED_ATOMIC_ID,
+        duration: stunTicks,
+        effect: { kind: 'stunned' },
+        targetEntity: null,
+        targetTile: null,
+      });
+      continue;
+    }
+    if (reaction.kind === 'stun') continue; // already applied for an earlier blow of this tick
     if (reaction.kind === 'wake') {
       removeCurrentAtomic(world, reaction.victim);
       continue;
@@ -76,12 +98,10 @@ export function applyPendingHitReactions(
       clearNavState(world, reaction.victim);
       continue;
     }
-    // A stun takes the place of the swing it broke; a class with no flinch clip stands through it.
-    const stunned = reaction.kind === 'stun';
     addCurrentAtomic(world, reaction.victim, {
       atomicId: ATTACKED_ATOMIC_ID,
-      duration: stunned ? CRITICAL_STUN_TICKS : reaction.duration,
-      effect: stunned ? { kind: 'stunned' } : { kind: 'idle' },
+      duration: reaction.duration,
+      effect: { kind: 'idle' },
       targetEntity: null,
       targetTile: null,
     });
@@ -108,6 +128,8 @@ export function collectHitReaction(
   const victim = trySettlerIdentity(world, ctx.content, target);
   if (victim === undefined) return;
   const current = world.tryGet(target, CurrentAtomic);
+  // A stunned body stands its stun out.
+  if (current?.effect.kind === 'stunned') return;
   const staggerAnim = boundAtomicAnimation(ctx.content, victim, ATTACKED_ATOMIC_ID);
   if (staggerAnim !== undefined && !isTravelling(world, target) && interruptible(ctx, victim, current)) {
     pending.push({
@@ -150,7 +172,7 @@ export function collectCriticalSwingBreak(
   if (!swingHasBlowAhead(world, ctx, target)) return;
   const share = Math.floor((damage * PERCENT) / maxHealth);
   if (ctx.rng.int(PERCENT) < CRITICAL_STUN_BASE_PCT + share) {
-    pending.push({ kind: 'stun', victim: target });
+    pending.push({ kind: 'stun', victim: target, ticks: CRITICAL_STUN_TICKS });
   }
 }
 

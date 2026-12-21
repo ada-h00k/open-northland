@@ -28,9 +28,10 @@ export interface ReadyThrow {
 }
 
 /**
- * What fighter `e` throws at `target`, `dist` map points off: the first live thrown good of his misc row,
- * when the target is a body inside its band and outside the band of the weapon he holds, and his wait
- * since the last throw is over. Our rule: the throw opens a fight, it never replaces a blow in reach.
+ * What fighter `e` throws at `target`, `dist` map points off: the first live thrown good of his misc row
+ * whose own wait since its last throw is over and whose band holds the target, when the target is a body
+ * outside the band of the weapon he holds. Our rule: the throw opens a fight, it never replaces a blow in
+ * reach.
  */
 export function readyThrow(
   world: World,
@@ -40,32 +41,37 @@ export function readyThrow(
   dist: number,
   held: WeaponBand,
 ): ReadyThrow | null {
-  const wait = world.tryGet(e, ThrowCooldown);
-  if (wait !== undefined && ctx.tick < wait.readyAt) return null;
-  const carried = carriedThrow(world, ctx, e);
+  if (withinBand(held, dist)) return null;
+  const misc = world.tryGet(e, Equipment)?.misc;
+  if (misc === undefined) return null;
+  const waits = world.tryGet(e, ThrowCooldown)?.waits;
+  const goods = contentIndex(ctx.content).goods;
+  let carried: ReadyThrow | null = null;
+  // Indexed: every chasing fighter asks each tick, and a for-of hands out an iterator result per slot.
+  for (let i = 0; i < misc.length && carried === null; i++) {
+    const slot = misc[i];
+    if (slot == null || slot.degreeOfUse >= ONE) continue;
+    const thrown = goods.get(slot.goodType)?.equip?.thrown;
+    if (thrown === undefined || !withinBand(thrown, dist)) continue;
+    if (waits !== undefined && ctx.tick < readyAtOf(waits, slot.goodType)) continue;
+    carried = { goodType: slot.goodType, thrown };
+  }
   if (carried === null) return null;
-  if (!withinBand(carried.thrown, dist) || withinBand(held, dist)) return null;
   if (world.has(target, Building) || world.has(target, Palisade) || world.has(target, Vehicle)) return null;
   return isFighter(world, ctx.content, e) ? carried : null;
 }
 
-function carriedThrow(world: World, ctx: SystemContext, e: Entity): ReadyThrow | null {
-  const misc = world.tryGet(e, Equipment)?.misc;
-  if (misc === undefined) return null;
-  const goods = contentIndex(ctx.content).goods;
-  // Indexed: every chasing fighter asks each tick, and a for-of hands out an iterator result per slot.
-  for (let i = 0; i < misc.length; i++) {
-    const slot = misc[i];
-    if (slot == null || slot.degreeOfUse >= ONE) continue;
-    const thrown = goods.get(slot.goodType)?.equip?.thrown;
-    if (thrown !== undefined) return { goodType: slot.goodType, thrown };
+function readyAtOf(waits: readonly { goodType: number; readyAt: number }[], goodType: number): number {
+  for (let i = 0; i < waits.length; i++) {
+    const wait = waits[i] as { goodType: number; readyAt: number };
+    if (wait.goodType === goodType) return wait.readyAt;
   }
-  return null;
+  return 0;
 }
 
 /**
  * Take one use of thrown good `goodType` off `e` as the missile leaves his hand and start his wait for
- * the next throw. Answers false, spending nothing, when he no longer carries a live one.
+ * that good's next throw. Answers false, spending nothing, when he no longer carries a live one.
  */
 export function spendThrow(world: World, ctx: SystemContext, e: Entity, goodType: number): boolean {
   const misc = world.tryGet(e, Equipment)?.misc;
@@ -76,8 +82,13 @@ export function spendThrow(world: World, ctx: SystemContext, e: Entity, goodType
   if (thrown === undefined) return false;
   applyEquipWear(world, e, 'misc', slot, wearStepOf(ctx, goodType));
   const readyAt = ctx.tick + thrown.cooldownSeconds * TICKS_PER_SECOND;
-  const wait = world.tryMut(e, ThrowCooldown);
-  if (wait === undefined) world.add(e, ThrowCooldown, { readyAt });
+  const cooldown = world.tryMut(e, ThrowCooldown);
+  if (cooldown === undefined) {
+    world.add(e, ThrowCooldown, { waits: [{ goodType, readyAt }] });
+    return true;
+  }
+  const wait = cooldown.waits.find((w) => w.goodType === goodType);
+  if (wait === undefined) cooldown.waits.push({ goodType, readyAt });
   else wait.readyAt = readyAt;
   return true;
 }

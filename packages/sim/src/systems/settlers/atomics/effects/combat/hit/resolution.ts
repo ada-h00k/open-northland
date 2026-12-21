@@ -15,6 +15,7 @@ import {
   type SettlerIdentity,
   SettlerProgress,
   UNOWNED_KEY,
+  Vehicle,
 } from '../../../../../../components/index.js';
 import type { AtomicEffect } from '../../../../../../core/atomic-effect.js';
 import { eventAt } from '../../../../../../core/events.js';
@@ -120,6 +121,8 @@ export interface LandingBlow {
   readonly frostOnHitPct?: number;
   /** The poison a shot carries; a melee blow reads its striker's vial as it lands. */
   readonly poison?: EquipPoison;
+  /** Ticks the blow stuns a person or an animal it leaves alive (a thrown good's stun). */
+  readonly stunTicks?: number;
 }
 
 /**
@@ -310,6 +313,10 @@ export function resolveCombatHit(
     }
     if (landed.critical) {
       collectCriticalSwingBreak(world, ctx, target, wound.damage, pool.max, pendingReactions);
+    }
+    // Every such blow stuns, a vehicle never (owner ruling).
+    if (blow.stunTicks !== undefined && identity !== undefined && !world.has(target, Vehicle)) {
+      pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
     }
     collectHitReaction(world, ctx, target, pendingReactions);
   }

@@ -205,7 +205,7 @@ describe('frost', () => {
     sim.world.remove(attacker, Equipment);
     setFrostBlows(sim.world, attacker, true);
     pending.length = 0;
-    pending.push({ kind: 'stun', victim: target });
+    pending.push({ kind: 'stun', victim: target, ticks: 1 });
     resolveCombatHit(sim.world, ctx, attacker, target, { damage: 50 }, pending, 'melee');
     applyPendingHitReactions(sim.world, ctx, pending);
     expect(isFrozen(sim.world, target)).toBe(true);

@@ -24,8 +24,12 @@ export const Armor = defineComponent<{ armorClass: number }>('Armor', 'combat');
  */
 export const Anger = defineComponent<{ until: number }>('Anger', 'combat', { simOnly: true });
 
-/** The tick from which a thrower may throw a carried good again. The stamp expires in place. */
-export const ThrowCooldown = defineComponent<{ readyAt: number }>('ThrowCooldown', 'combat');
+/** Per thrown good he has thrown, the tick from which a thrower may throw it again. A stamp expires in
+ *  place. */
+export const ThrowCooldown = defineComponent<{ waits: { goodType: number; readyAt: number }[] }>(
+  'ThrowCooldown',
+  'combat',
+);
 
 /**
  * An animal's flight from a blow. A herd leader runs from `from`, the node its attacker struck from, to
@@ -200,6 +204,8 @@ export const Projectile = defineComponent<{
   munitionType: number;
   /** A carried good thrown, not an arrow: a ward against arrows lets it through. */
   thrown?: true | undefined;
+  /** Ticks a person or an animal the shot strikes and leaves alive stands stunned. */
+  stunTicks?: number | undefined;
   /** The release point: the render's ballistic-arc start, the flight's start and where the landing blow
    *  comes from. */
   originX: Fixed;
