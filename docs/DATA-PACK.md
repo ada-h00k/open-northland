@@ -100,17 +100,18 @@ The pack's goods differ from the original's too:
 
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
   `potion_berserker`, good 70 `potion_bark_skin`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
-  good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment` and good 78 `spice`, with pile landscape
-  types 88, 89 and 91 to 99 and their piles appended to `ls_goods.bmd` (bobs 155 to 209). Good 66 and
-  landscape type 90 stay free: the engine adds its frost amulet there. No house stock or vehicle cargo
-  holds good 67, which lives only in a soldier's bag.
+  good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice` and good 79 `throwing_axe`,
+  with pile landscape types 88, 89 and 91 to 100 and their piles appended to `ls_goods.bmd` (bobs 155 to
+  214). Good 66 and landscape type 90 stay free: the engine adds its frost amulet there. No house stock or
+  vehicle cargo holds good 67, which lives only in a soldier's bag.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine
   one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The Frank
   brewer brews beer from one water and one wheat, and every brewery stores wheat. Both smithies make the
-  javelin from one wood and one iron, and only the Saracen smith has the rows to forge it. Every tailor's
-  workshop 2 (house type 19) makes the parchment from one leather, at the tunic's requirement, with action
+  javelin from one wood and one iron, and only the Saracen smith has the rows to forge it; the throwing
+  axe is made the same way, and only the Viking smith forges it. Every tailor's workshop 2 (house type
+  19) makes the parchment from one leather, at the tunic's requirement, with action
   95 (`<nation>_sewer_produce_parchment`): the tunic's clip without its Religion event and its leave and
   enter house events, which no in-house program draws, so the tailor works unseen. The mint no
   longer strikes the food and stamina amulets; their goods stay defined. The amulets are struck with

@@ -10,6 +10,7 @@ import {
 import { INDEXED_CHARACTER_PALETTE } from '@open-northland/content/catalog/roster';
 import type { ContentIr } from '@open-northland/content/ir/rows';
 import { isAnimalBody } from '@open-northland/content/settler-gfx/index';
+import { paletteLibrary } from '@open-northland/content/settler-gfx/library-layout';
 import {
   type ResolvedLook,
   resolveAnimalJobLooks,
@@ -137,7 +138,7 @@ describe.runIf(hasRealIr() && existsSync(resolve(contentDir(), 'bobs')))('charac
       (look) =>
         look.indexed &&
         soldierJobs.has(look.job) &&
-        look.bodyBmd !== VIKING_SOLDIER_BODY &&
+        paletteLibrary(look.bodyBmd) !== VIKING_SOLDIER_BODY &&
         look.bodyBmd !== GRIZZLY_BODY,
     );
     expect(soldiers.length).toBeGreaterThan(0);
