@@ -95,11 +95,11 @@ describe('withFightExperience - personal fight units raise a blow', () => {
   });
 });
 
-describe('jobExperiencePercent - product-specific track with a general fallback', () => {
+describe('jobExperiencePercent - the trade track a work reads', () => {
   const HALF_MASTERY_XP = EXPERIENCE_MASTERY_XP / 2;
   const HALF_MASTERY_PCT = experiencePercent(HALF_MASTERY_XP);
 
-  it('uses general trade experience for a product without its own specialization', () => {
+  it('reads the general track for a product with no track of its own', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const carpenter = settlerAt(sim, { jobType: CARPENTER });
     sim.world.mut(carpenter, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, HALF_MASTERY_XP);
@@ -111,23 +111,6 @@ describe('jobExperiencePercent - product-specific track with a general fallback'
     const carpenter = settlerAt(sim, { jobType: CARPENTER });
     sim.world.mut(carpenter, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, HALF_MASTERY_XP);
     expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, null)).toBe(HALF_MASTERY_PCT);
-  });
-
-  it('uses one specialization for every product variant listed on its track', () => {
-    const base = testContent();
-    const sharedTrack = base.jobExperience.find((track) => track.typeId === 4);
-    if (sharedTrack === undefined) throw new Error('fixture lacks its carpenter product track');
-    const content = {
-      ...base,
-      jobExperience: base.jobExperience.map((track) =>
-        track.typeId === sharedTrack.typeId ? { ...track, goodTypes: [...track.goodTypes, WOOD] } : track,
-      ),
-    };
-    const sim = new Simulation({ seed: 1, content });
-    const carpenter = settlerAt(sim, { jobType: CARPENTER });
-    // The curve reads raw XP whatever the track's factor.
-    sim.world.mut(carpenter, SettlerProgress).experience.set(sharedTrack.typeId, HALF_MASTERY_XP);
-    expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, WOOD)).toBe(HALF_MASTERY_PCT);
   });
 
   it('a carrier with heavy delivery XP still reads 0 (its XP is display-only)', () => {

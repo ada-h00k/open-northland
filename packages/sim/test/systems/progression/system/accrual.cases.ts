@@ -27,13 +27,13 @@ import {
 const ANY_ATOMIC = 24;
 
 describe('grantProductionExperience - one completed batch trains one operator', () => {
-  it('accrues the job-GENERAL track, bypassing the good-specific one (profession-level XP)', () => {
+  it('accrues the job-general track for a batch of no named product', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const op = makeSettler(sim, CARPENTER);
     grantProductionExperience(sim.world, ctxOf(sim), 1, { kind: 'staffed', operators: [op] });
     const xp = sim.world.get(op, SettlerProgress).experience;
     expect(xp.get(CARPENTER_GENERAL_TRACK)).toBe(100); // carpenter_general experienceFactor
-    expect(xp.size).toBe(1); // the good-specific carpenter_plank track stays untouched
+    expect(xp.size).toBe(1);
   });
 
   it('never trains more operators than completed batches (canonical order)', () => {

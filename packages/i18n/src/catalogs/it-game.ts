@@ -131,8 +131,6 @@ export const itGame = {
       collector_iron: 'Estrazione - Ferro',
       collector_gold: 'Estrazione - Oro',
       collector_mushroom: 'Raccolta - Funghi',
-      farmer_wheat: 'Agricoltura - Grano',
-      herb_herb: 'Giardinaggio - Erbe',
     },
     assignWorkplace: 'Assegna un luogo di lavoro',
     assignWorkplaceHint: 'Assegna un edificio · Esc annulla',

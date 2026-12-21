@@ -327,8 +327,8 @@ export const societyContent = {
   // Experience tracks (humanjobexperiencetypes): the woodcutter (job 1) has a wood-specific track
   // (good 1, the narrow `(job, good)` specialization) and a general track (no good) - so the
   // ProgressionSystem prefers the wood track when chopping wood and the general one otherwise. The
-  // carpenter (job 2) has both shapes too so the production grant can prove it bypasses the
-  // good-specific track; the carriers (jobs 36 and 24) carry the transport-trade general track.
+  // carpenter (job 2) trains one track for every product; the carriers (jobs 36 and 24) carry the
+  // transport-trade general track.
   jobExperience: [
     {
       typeId: 1,
@@ -343,14 +343,6 @@ export const societyContent = {
     // carcass harvest accrues it through the ordinary work-XP seam (no good-specific hunter track).
     { typeId: 37, id: 'hunter_general', name: 'hunter general', jobType: 15, experienceFactor: 200 },
     { typeId: 3, id: 'carpenter_general', name: 'carpenter general', jobType: 2, experienceFactor: 100 },
-    {
-      typeId: 4,
-      id: 'carpenter_plank',
-      name: 'carpenter plank',
-      jobType: 2,
-      goodTypes: [2],
-      experienceFactor: 7,
-    },
     { typeId: 5, id: 'carrier_general', name: 'carrier general', jobType: 36, experienceFactor: 50 },
     { typeId: 6, id: 'carrier_24_general', name: 'carrier general', jobType: 24, experienceFactor: 50 },
     { typeId: 63, id: 'trader_general', name: 'trader general', jobType: 25, experienceFactor: 100 },

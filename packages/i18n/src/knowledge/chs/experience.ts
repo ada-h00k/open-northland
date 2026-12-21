@@ -6,7 +6,7 @@ export const EXPERIENCE: ArticleGroup = {
     {
       id: 'exp-work',
       name: '工作经验',
-      lead: '每种物资的经验单独计算：木材100%不会加快毛石。',
+      lead: '经验按职业计算：铁匠打剑的经验也算在锁子甲上。采集例外，每种材料单独计算：木材100%不会加快毛石。',
       blocks: [
         {
           h: '经验的作用',
@@ -59,14 +59,14 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: '每棵树、每份、每批也计入职业的通用技能，例如“农业”。新职业由这个通用技能或某项物资的技能解锁：“农业”解锁[[job:miller|磨坊工]]，“采集 - 木材”解锁[[job:joiner|木匠]]。条件见[[article:trades|职业与学校]]。没有专属技能的物资按通用技能计算。换职业后经验还在。',
+          p: '新职业由另一职业的经验解锁，采集则由某种材料的经验解锁：“农业”解锁[[job:miller|磨坊工]]，“采集 - 木材”解锁[[job:joiner|木匠]]。条件见[[article:trades|职业与学校]]。换职业后经验还在。',
         },
         {
           h: '羊皮纸',
         },
         {
           list: [
-            '包里有[[good:parchment|羊皮纸]]时，携带者本职业的每项工作按×{{parchment.factor}}计算，商品技能和通用技能都一样。战斗经验、金币训练和[[building:school|学校]]不受影响。',
+            '包里有[[good:parchment|羊皮纸]]时，携带者本职业的每项工作按×{{parchment.factor}}计算。战斗经验、金币训练和[[building:school|学校]]不受影响。',
             '它随所加经验消耗，因此在各职业中持续得一样久：{{parchment.wood}}棵树、{{parchment.craft}}份黏土或石料、{{parchment.workshop}}个作坊周期或{{parchment.build}}次锤击。同一个包里的第二张羊皮纸要等第一张用完。',
             '[[job:sewer|裁缝]]在[[building:work_tailor_01|二级裁缝铺]]用{{parchment.leather}}份[[good:leather|皮革]]制作，前提是他已有缝纫：{{parchment.need}}次，与[[good:armor_wool|布甲]]相同。每个民族都能制作。助手的羊皮纸开关只把它发给会积累经验的职业的工人，从不发给士兵、[[job:carrier|搬运工]]、[[job:trader|商人]]或[[job:scout|侦察兵]]。',
           ],

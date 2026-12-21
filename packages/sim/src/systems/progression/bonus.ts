@@ -114,11 +114,10 @@ export function rawXpForRepeats(track: HumanJobExperienceType | undefined, repea
 }
 
 /**
- * A worker's experience percent for working `goodType`, read on the `(job, good)` track its work accrues
- * into: the product's specialization when content carries one, the profession-general track otherwise
- * and for a good-less work (`null`, the builder's), at the share of it his nation's curve reads. 0 for a
- * gone or jobless worker, a pairing with no track, or a carrier: a carrier's delivery-earned XP is
- * display-only and must not speed any work.
+ * A worker's experience percent for working `goodType`, read on the track its work accrues into
+ * ({@link trackFor}; the general track for a good-less work, `null`, the builder's), at the share of it
+ * his nation's curve reads. 0 for a gone or jobless worker, a pairing with no track, or a carrier: a
+ * carrier's delivery-earned XP is display-only and must not speed any work.
  */
 export function jobExperiencePercent(
   world: World,

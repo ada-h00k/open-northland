@@ -25,13 +25,12 @@ import { settleStrokeCadence } from '../../../fixtures/strokes.js';
 import { ctxOf, GENERAL_TRACK, makeSettler, WOOD, WOOD_TRACK, WOODCUTTER } from './support.js';
 
 describe('grantWorkExperience - accrual on a completed work atomic', () => {
-  it('trains the general and good-specific tracks together', () => {
+  it('trains the good-specific track alone, leaving the general one', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const e = makeSettler(sim, WOODCUTTER);
     grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
     expect(sim.world.get(e, SettlerProgress).experience.get(WOOD_TRACK)).toBe(10); // specific factor 10
-    expect(sim.world.get(e, SettlerProgress).experience.get(GENERAL_TRACK)).toBe(1);
-    expect(sim.world.get(e, SettlerProgress).experience.size).toBe(2);
+    expect(sim.world.get(e, SettlerProgress).experience.size).toBe(1);
   });
 
   it('falls back to the general track when the good has no specific track', () => {
@@ -77,7 +76,7 @@ describe('a carried parchment raises job experience', () => {
     return e;
   }
 
-  it('doubles both tracks of a work and wears out once it has added its rated experience', () => {
+  it("doubles the work's own track, never the trade's general one, and wears out once it has added its rated experience", () => {
     const sim = parchmentSim();
     const e = carrier(sim);
     const ctx = ctxOf(sim);
@@ -86,7 +85,7 @@ describe('a carried parchment raises job experience', () => {
     grantWorkExperience(sim.world, ctx, e, WOOD, 1); // the parchment is spent: a whole gain only
     const experience = sim.world.get(e, SettlerProgress).experience;
     expect(experience.get(WOOD_TRACK)).toBe(3 * 20 + 10);
-    expect(experience.get(GENERAL_TRACK)).toBe(3 * 2 + 1);
+    expect(experience.has(GENERAL_TRACK)).toBe(false);
   });
 
   it('does not wear for a settler a script bars from experience', () => {
@@ -98,14 +97,16 @@ describe('a carried parchment raises job experience', () => {
     expect(sim.world.get(e, SettlerProgress).experience.size).toBe(0);
   });
 
-  it('does not wear on a work whose own track is at its cap', () => {
+  it('does not wear on a work whose track is at its cap', () => {
     const sim = parchmentSim();
     const e = carrier(sim);
     const woodFactor = sim.content.jobExperience.find((t) => t.typeId === WOOD_TRACK)?.experienceFactor ?? 0;
     sim.world.mut(e, SettlerProgress).experience.set(WOOD_TRACK, woodFactor * MAX_EXPERIENCE_REPEATS);
     grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
     expect(sim.world.get(e, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
-    expect(sim.world.get(e, SettlerProgress).experience.get(GENERAL_TRACK)).toBe(2);
+    expect(sim.world.get(e, SettlerProgress).experience.get(WOOD_TRACK)).toBe(
+      woodFactor * MAX_EXPERIENCE_REPEATS,
+    );
   });
 });
 

@@ -6,7 +6,7 @@ export const EXPERIENCE: ArticleGroup = {
     {
       id: 'exp-work',
       name: 'Arbeitserfahrung',
-      lead: 'Erfahrung wächst für jede Ware einzeln: 100% bei Holz beschleunigen den Stein nicht.',
+      lead: 'Erfahrung wächst für den ganzen Beruf: die Schwerter eines Schmieds zählen auch für seine Kettenhemden. Nur beim Sammeln zählt jedes Material einzeln: 100% bei Holz beschleunigen den Stein nicht.',
       blocks: [
         {
           h: 'Was Erfahrung bringt',
@@ -64,14 +64,14 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'Jeder Baum, jedes Stück und jede Charge zählt auch für die allgemeine Fähigkeit des Berufs, zum Beispiel Ackerbau. Einen neuen Beruf schaltet entweder diese allgemeine Fähigkeit frei oder die Fähigkeit für eine einzelne Ware: Ackerbau schaltet den [[job:miller|Müller]] frei, Abbau - Holz den [[job:joiner|Schreiner]]. Die Voraussetzungen stehen unter [[article:trades|Berufe und Schule]]. Bei einer Ware ohne eigene Fähigkeit zählt die allgemeine. Erfahrung bleibt beim Berufswechsel erhalten.',
+          p: 'Einen neuen Beruf schaltet die Erfahrung in einem anderen Beruf frei, beim Sammeln die in einem einzelnen Material: Ackerbau schaltet den [[job:miller|Müller]] frei, Abbau - Holz den [[job:joiner|Schreiner]]. Die Voraussetzungen stehen unter [[article:trades|Berufe und Schule]]. Erfahrung bleibt beim Berufswechsel erhalten.',
         },
         {
           h: 'Pergament',
         },
         {
           list: [
-            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers ×{{parchment.factor}}, für die Fertigkeit der Ware wie für die allgemeine. Kampferfahrung, Münzdrill und [[building:school|Schule]] bleiben, wie sie sind.',
+            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers ×{{parchment.factor}}. Kampferfahrung, Münzdrill und [[building:school|Schule]] bleiben, wie sie sind.',
             'Es nutzt sich mit der Erfahrung ab, die es hinzufügt, und reicht so in jedem Beruf gleich lange: {{parchment.wood}} Bäume, {{parchment.craft}} Stück Lehm oder Bruchstein, {{parchment.workshop}} Werkstattzyklen oder {{parchment.build}} Hammerschläge. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
             'Der [[job:sewer|Näher]] fertigt es in der [[building:work_tailor_01|Näherei (Stufe 2)]] aus {{parchment.leather}} [[good:leather|Leder]], sobald er Nähen: {{parchment.need}} Mal hat, wie für einen [[good:armor_wool|Waffenrock]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Arbeitern, deren Beruf Erfahrung sammelt, nie Soldaten, [[job:carrier|Trägern]], [[job:trader|Händlern]] oder [[job:scout|Kundschaftern]].',
           ],

@@ -4,7 +4,6 @@ import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation } from '../../../../../src/index.js';
 import {
   EXPERIENCE_MASTERY_POINTS,
-  EXPERIENCE_MASTERY_XP,
   EXPERIENCE_XP_PER_POINT,
   experienceBonusTenths,
   experiencePercent,
@@ -16,8 +15,7 @@ import { nextTickCtxOf } from '../../../../fixtures/context.js';
 import { CYCLE_TICKS, PLANK, sawmill, WOOD, WOOD_TRACK } from './support.js';
 
 const CARPENTER_GENERAL_TRACK = 3; // fixture jobExperience typeId for "carpenter general" (factor 100)
-const CARPENTER_PLANK_TRACK = 4; // the good-specific "carpenter plank" track (factor 7)
-const PLANK_XP_PER_BATCH = 7;
+const XP_PER_BATCH = 100;
 
 describe('productionSystem grants the operator profession XP per completed batch', () => {
   it('one completed cycle accrues the carpenter general track once', () => {
@@ -27,10 +25,9 @@ describe('productionSystem grants the operator profession XP per completed batch
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1); // the batch really finished
     const xp = sim.world.get(worker, SettlerProgress).experience;
-    expect(xp.get(CARPENTER_GENERAL_TRACK)).toBe(100); // one batch = one experienceFactor grant
-    // The seeded plank-gate entry, the general track and the good-specific plank track.
-    expect(xp.get(CARPENTER_PLANK_TRACK)).toBe(PLANK_XP_PER_BATCH);
-    expect([...xp.keys()].sort()).toEqual([WOOD_TRACK, CARPENTER_GENERAL_TRACK, CARPENTER_PLANK_TRACK]);
+    expect(xp.get(CARPENTER_GENERAL_TRACK)).toBe(XP_PER_BATCH); // one batch = one experienceFactor grant
+    // The seeded plank-gate entry and the trade's track.
+    expect([...xp.keys()].sort()).toEqual([WOOD_TRACK, CARPENTER_GENERAL_TRACK]);
   });
 });
 
@@ -39,10 +36,9 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
   function seedPoints(sim: Simulation, worker: Entity, points: number): void {
     sim.world
       .mut(worker, SettlerProgress)
-      .experience.set(CARPENTER_PLANK_TRACK, points * EXPERIENCE_XP_PER_POINT - PLANK_XP_PER_BATCH);
+      .experience.set(CARPENTER_GENERAL_TRACK, points * EXPERIENCE_XP_PER_POINT - XP_PER_BATCH);
   }
   const HALF_MASTERY = EXPERIENCE_MASTERY_POINTS / 2;
-  const QUARTER_MASTERY = EXPERIENCE_MASTERY_POINTS / 4;
   const tenthsAt = (points: number) =>
     experienceBonusTenths(experiencePercent(points * EXPERIENCE_XP_PER_POINT));
 
@@ -56,20 +52,6 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
     expect(tenthsAt(HALF_MASTERY)).toBeLessThan(OUTPUT_TENTHS_PER_UNIT);
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1); // no whole bonus unit yet
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(tenthsAt(HALF_MASTERY));
-  });
-
-  it('uses the product specialization instead of faster-growing general trade experience', () => {
-    const sim = new Simulation({ seed: 1, content: testContent() });
-    const { mill, worker } = sawmill(sim, [[WOOD, 1]]);
-    if (worker === null) throw new Error('staffed sawmill should have a worker');
-    const xp = sim.world.mut(worker, SettlerProgress).experience;
-    xp.set(CARPENTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP);
-    seedPoints(sim, worker, QUARTER_MASTERY);
-    for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
-    // The completed plank raises its own specialization to a quarter of mastery. General trade XP from
-    // other products must not lend its mastered bonus to this one.
-    expect(tenthsAt(QUARTER_MASTERY)).toBeLessThan(tenthsAt(EXPERIENCE_MASTERY_POINTS));
-    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(tenthsAt(QUARTER_MASTERY));
   });
 
   it('a mastered carpenter (100%) makes two and a half planks: two shelved, five tenths banked', () => {

@@ -153,8 +153,6 @@ export const deGame = {
       collector_iron: 'Abbau - Eisen',
       collector_gold: 'Abbau - Gold',
       collector_mushroom: 'Abbau - Pilze',
-      farmer_wheat: 'Ackerbau - Weizen',
-      herb_herb: 'Gärtnern - Kräuter',
     },
     assignWorkplace: 'Arbeitsplatz zuweisen',
     assignWorkplaceHint: 'Ein Gebäude zuweisen · Esc bricht ab',

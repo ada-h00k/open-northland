@@ -1,7 +1,7 @@
 import { SANDBOX_SPECIES } from '@open-northland/content/catalog/creatures';
 import { WHEAT_WORK_REPEATS } from '@open-northland/content/catalog/farming';
 import { HUNTER_GENERAL_XP_TRACK } from '@open-northland/content/catalog/hunting';
-import { GOOD_WHEAT, JOB_FARMER_SLOT } from '@open-northland/content/catalog/ids/index';
+import { JOB_FARMER_SLOT } from '@open-northland/content/catalog/ids/index';
 import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import type { GoodRef } from '@open-northland/content/settler-gfx/index';
 import { type ContentSet, IR_VERSION, PERSONAL_NAMES, parseContentSet } from '@open-northland/data';
@@ -25,16 +25,15 @@ import type { SandboxContentExtras, WorldContentOptions } from './types.js';
 export type { SandboxContentExtras, WorldContentOptions } from './types.js';
 
 /**
- * Source basis: extracted `humanjobexperiencetypes.ini` type 46, rebound to the sandbox's farm slot job.
+ * Source basis: the pack's `humanjobexperiencetypes.ini` type 45, rebound to the sandbox's farm slot job.
  * `experienceFactor` is 0 rather than the extracted 100 so training cannot shift the flat grain rate
  * `farm-pacing.test.ts` calibrates; real content indexes the extracted row instead.
  */
-const FARMER_WHEAT_XP_TRACK = {
-  typeId: 46,
-  id: 'farmer_wheat',
-  name: 'farmer wheat',
+const FARMER_GENERAL_XP_TRACK = {
+  typeId: 45,
+  id: 'farmer_general',
+  name: 'farmer general',
   jobType: JOB_FARMER_SLOT,
-  goodTypes: [GOOD_WHEAT],
   experienceFactor: 0,
   baseRepeatCounter: WHEAT_WORK_REPEATS,
 } as const;
@@ -84,7 +83,7 @@ export function sandboxContent(map?: TerrainTypeIds, extras: SandboxContentExtra
     species: SANDBOX_SPECIES,
     personalNames: PERSONAL_NAMES.filter((pool) => tribes.has(pool.tribe)),
     animals: buildSandboxAnimals(),
-    jobExperience: [COLLECTOR_GENERAL_XP_TRACK, HUNTER_GENERAL_XP_TRACK, FARMER_WHEAT_XP_TRACK],
+    jobExperience: [COLLECTOR_GENERAL_XP_TRACK, HUNTER_GENERAL_XP_TRACK, FARMER_GENERAL_XP_TRACK],
     atomicAnimations: buildSandboxAtomicAnimations(),
   });
 }

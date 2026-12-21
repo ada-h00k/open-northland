@@ -6,7 +6,7 @@ export const EXPERIENCE: ArticleGroup = {
     {
       id: 'exp-work',
       name: 'Work Experience',
-      lead: 'Experience grows separately for each good: 100% on wood does nothing for quarrystone.',
+      lead: "Experience grows for the whole profession: a Smith's swords count toward his chain mail too. Gathering is the exception, each material on its own: 100% on wood does nothing for quarrystone.",
       blocks: [
         {
           h: 'What experience gives you',
@@ -69,14 +69,14 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: "Each tree, piece and cycle also counts toward the profession's general skill, e.g. Agriculture. A new profession opens through that general skill or through the skill of one good: Agriculture opens the [[job:miller|Miller]], and Extraction - Wood the [[job:joiner|Carpenter]]. The requirements are in [[article:trades|Professions and School]]. For a good with no skill of its own, the general skill counts. Experience stays through a change of profession.",
+          p: 'A new profession opens through experience in another one, or in gathering through one material: Agriculture opens the [[job:miller|Miller]], and Extraction - Wood the [[job:joiner|Carpenter]]. The requirements are in [[article:trades|Professions and School]]. Experience stays through a change of profession.',
         },
         {
           h: 'Parchment',
         },
         {
           list: [
-            "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade count ×{{parchment.factor}}, toward the skill of the good and the general skill alike. Combat experience, the coin drill and the [[building:school|School]] stay as they are.",
+            "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade count ×{{parchment.factor}}. Combat experience, the coin drill and the [[building:school|School]] stay as they are.",
             'It wears by the experience it adds, so it lasts as long in every trade: {{parchment.wood}} trees, {{parchment.craft}} pieces of clay or quarrystone, {{parchment.workshop}} workshop cycles or {{parchment.build}} hammer strokes. A second Parchment in the same bag waits until the first is used up.',
             "The [[job:sewer|Tailor]] makes it in the [[building:work_tailor_01|Tailor's Workshop 2]] from {{parchment.leather}} [[good:leather|Leather]] once he has Sewing: {{parchment.need}} times, as for a [[good:armor_wool|Tunic]]. Every nation makes it. The Parchment switch of the Assistant hands it to workers whose trade gains experience, never to soldiers, [[job:carrier|Carriers]], [[job:trader|Merchants]] or [[job:scout|Scouts]].",
           ],

@@ -37,9 +37,9 @@ import { isCarrierJob, type WorkplaceOperators } from '../stores/index.js';
 export { FIGHT_EXPERIENCE_FULL };
 
 /**
- * The `(job, good)` experience track a completed work atomic accrues into, or `undefined` when none
- * matches. A good-specific track must match both ids and is preferred over the job's general track, which
- * matches the job whatever the good.
+ * The `(job, good)` experience track a work on `goodType` trains and reads, or `undefined` when none
+ * matches. A good-specific track (the collector's per-material ones) must match both ids and is preferred
+ * over the job's general track, which matches the job whatever the good.
  */
 export function trackFor(
   ctx: SystemContext,
@@ -81,28 +81,22 @@ export function grantWorkExperience(
   const job = personJobOf(world, ctx.content, settler);
   if (job === null) return;
   const track = trackFor(ctx, job, goodType);
-  if (track === undefined) return;
-  accrueWork(world, ctx, settler, track, generalTrackFor(ctx, job), units);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, units);
 }
 
 /**
- * One work's `units` repeats on its `track` and on the job's `general` track when that is another, both at
- * the percent a carried raise gives (the parchment's {@link carriedExperienceRaise}). The raise wears by what
- * it added on `track` alone, so a work spends it once.
+ * One work's `units` repeats on its `track` at the percent a carried raise gives (the parchment's
+ * {@link carriedExperienceRaise}), which wears by what it added.
  */
 function accrueWork(
   world: World,
   ctx: SystemContext,
   settler: Entity,
   track: HumanJobExperienceType,
-  general: HumanJobExperienceType | undefined,
   units: number,
 ): void {
   const raise = carriedExperienceRaise(world, ctx.content, settler);
-  const pct = raise?.pct ?? PERCENT;
-  const gained = accrueTrack(world, settler, track, units, pct);
-  if (general !== undefined && general.typeId !== track.typeId)
-    accrueTrack(world, settler, general, units, pct);
+  const gained = accrueTrack(world, settler, track, units, raise?.pct ?? PERCENT);
   if (raise !== undefined)
     spendExperienceRaise(world, settler, raise, gained - track.experienceFactor * units);
 }
@@ -183,7 +177,7 @@ export function generalTrackFor(ctx: SystemContext, jobType: number): HumanJobEx
 /** One repeat on the general track of `jobType`, when the job trains one. */
 function accrueGeneralTrack(world: World, ctx: SystemContext, settler: Entity, jobType: number): void {
   const track = generalTrackFor(ctx, jobType);
-  if (track !== undefined) accrueWork(world, ctx, settler, track, undefined, 1);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, 1);
 }
 
 export function grantProfessionExperience(world: World, ctx: SystemContext, entity: Entity): void {
@@ -191,7 +185,7 @@ export function grantProfessionExperience(world: World, ctx: SystemContext, enti
   if (job !== null) accrueGeneralTrack(world, ctx, entity, job);
 }
 
-/** Each completed batch trains one present operator in its general and product-specific tracks. */
+/** Each completed batch trains one present operator on the track its product resolves to. */
 export function grantProductionExperience(
   world: World,
   ctx: SystemContext,

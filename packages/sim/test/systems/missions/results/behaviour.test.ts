@@ -280,7 +280,7 @@ describe('the bits the sim reads', () => {
     grantWorkExperience(sim.world, ctxOf(sim), barred, WOOD, 1);
     grantWorkExperience(sim.world, ctxOf(sim), learner, WOOD, 1);
     expect(sim.world.get(barred, SettlerProgress).experience.size).toBe(0);
-    expect(sim.world.get(learner, SettlerProgress).experience.size).toBe(2);
+    expect(sim.world.get(learner, SettlerProgress).experience.size).toBe(1);
   });
 
   it('leaves no bones where a ghost falls', () => {

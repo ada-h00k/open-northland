@@ -430,7 +430,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'gather.treeYield': whole(WOOD_YIELD_PER_NODE),
   'gather.strokes': whole((base) => trackOf(base, 'collector_wood')?.baseRepeatCounter),
   'gather.wheatStrokes': whole(WHEAT_WORK_REPEATS),
-  'gather.herbStrokes': whole((base) => trackOf(base, 'herb_herb')?.baseRepeatCounter),
+  'gather.herbStrokes': whole((base) => trackOf(base, 'herb_general')?.baseRepeatCounter),
   'gather.casts': whole((base) => trackOf(base, 'fisher_general')?.baseRepeatCounter),
   'gather.oreNeed': whole((base) => goodNeed(base, 'iron')),
   'gather.treeSeconds': whole((base) =>
@@ -445,7 +445,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'gather.mushroomSeconds': whole((base) => harvestSeconds(base, 'mushroom', JOB_COLLECTOR, 1)),
   'gather.wheatSeconds': whole((base) => harvestSeconds(base, 'wheat', JOB_FARMER, WHEAT_WORK_REPEATS)),
   'gather.herbSeconds': whole((base) =>
-    harvestSeconds(base, 'herb', JOB_HERBALIST, trackOf(base, 'herb_herb')?.baseRepeatCounter),
+    harvestSeconds(base, 'herb', JOB_HERBALIST, trackOf(base, 'herb_general')?.baseRepeatCounter),
   ),
   'gather.fishSeconds': whole(fishSeconds),
   'field.waterings': whole(FIELD_GROWTH_STAGES - 1),

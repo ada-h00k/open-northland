@@ -130,8 +130,6 @@ export const chtGame = {
       collector_iron: '採集 - 鐵礦',
       collector_gold: '採集 - 金礦',
       collector_mushroom: '採集 - 蘑菇',
-      farmer_wheat: '農業 - 小麥',
-      herb_herb: '園藝 - 草藥',
     },
     assignWorkplace: '指派工作地點',
     assignWorkplaceHint: '指派一座建築 · Esc 取消',

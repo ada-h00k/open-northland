@@ -134,8 +134,6 @@ export const enGame = {
       collector_iron: 'Extraction - Iron',
       collector_gold: 'Extraction - Gold',
       collector_mushroom: 'Extraction - Mushrooms',
-      farmer_wheat: 'Agriculture - Wheat',
-      herb_herb: 'Gardening - Herbs',
     },
     assignWorkplace: 'Assign a workplace',
     assignWorkplaceHint: 'Assign a building · Esc cancels',

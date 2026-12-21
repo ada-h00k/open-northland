@@ -130,8 +130,6 @@ export const chsGame = {
       collector_iron: '采集 - 铁矿',
       collector_gold: '采集 - 金矿',
       collector_mushroom: '采集 - 蘑菇',
-      farmer_wheat: '农业 - 小麦',
-      herb_herb: '园艺 - 草药',
     },
     assignWorkplace: '分配工作场所',
     assignWorkplaceHint: '分配一座建筑 · Esc 取消',

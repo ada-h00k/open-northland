@@ -6,7 +6,7 @@ export const EXPERIENCE: ArticleGroup = {
     {
       id: 'exp-work',
       name: 'Doświadczenie w pracy',
-      lead: 'Doświadczenie rośnie osobno dla każdego towaru: 100% przy drewnie nie przyspiesza kamienia.',
+      lead: 'Doświadczenie rośnie dla całego zawodu: miecze kowala liczą się też do kolczug. Wyjątkiem jest zbieranie, gdzie każdy surowiec liczy się osobno: 100% przy drewnie nie przyspiesza kamienia.',
       blocks: [
         {
           h: 'Co daje doświadczenie',
@@ -64,14 +64,14 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'Każde drzewo, sztuka i cykl liczy się też do ogólnej umiejętności zawodu, np. Rolnictwa. Nowy zawód otwiera albo ta ogólna umiejętność, albo umiejętność jednego towaru: Rolnictwo otwiera [[job:miller|Młynarza]], a Zbieranie - Drewno [[job:joiner|Cieślę]]. Wymogi są w artykule [[article:trades|Zawody i szkoła]]. Przy towarze bez własnej umiejętności liczy się ogólna. Doświadczenie zostaje przy zmianie zawodu.',
+          p: 'Nowy zawód otwiera doświadczenie w innym zawodzie, a przy zbieraniu w jednym surowcu: Rolnictwo otwiera [[job:miller|Młynarza]], a Zbieranie - Drewno [[job:joiner|Cieślę]]. Wymogi są w artykule [[article:trades|Zawody i szkoła]]. Doświadczenie zostaje przy zmianie zawodu.',
         },
         {
           h: 'Pergamin',
         },
         {
           list: [
-            'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela liczy się ×{{parchment.factor}}, i do umiejętności towaru, i do ogólnej. Doświadczenie bojowe, trening za monety i [[building:school|Szkoła]] zostają bez zmian.',
+            'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela liczy się ×{{parchment.factor}}. Doświadczenie bojowe, trening za monety i [[building:school|Szkoła]] zostają bez zmian.',
             'Zużywa się z doświadczeniem, które dodaje, więc w każdym zawodzie starcza na tyle samo: {{parchment.wood}} drzew, {{parchment.craft}} sztuk gliny lub kamienia, {{parchment.workshop}} cykli warsztatu albo {{parchment.build}} uderzeń młotkiem. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
             '[[job:sewer|Krawiec]] robi go w [[building:work_tailor_01|Zakładzie krawieckim (poziom 2)]] z {{parchment.leather}} [[good:leather|Skóry]], gdy ma Szycie: {{parchment.need}} razy, tyle co do [[good:armor_wool|Tuniki]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go pracownikom, których zawód zdobywa doświadczenie, nigdy żołnierzom, [[job:carrier|Tragarzom]], [[job:trader|Kupcom]] ani [[job:scout|Zwiadowcom]].',
           ],

@@ -9,7 +9,7 @@ import { CARPENTER, ctxOf, PLANK, sawmill } from '../economy/production/system/s
 
 /** The tribe the sawmill fixture spawns its carpenter as. */
 const OPERATOR_TRIBE = 1;
-const CARPENTER_PLANK_TRACK = 4;
+const CARPENTER_GENERAL_TRACK = 3;
 const DOUBLE_CURVE_PCT = 200;
 const STORED_XP = 500;
 /** {@link STORED_XP} as a 200 percent curve reads it. */
@@ -26,9 +26,9 @@ describe('jobExperiencePercent', () => {
     const sim = new Simulation({ seed: 1, content: fastCarpenterContent() });
     const { worker } = sawmill(sim, []);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
-    sim.world.mut(worker, SettlerProgress).experience.set(CARPENTER_PLANK_TRACK, STORED_XP);
+    sim.world.mut(worker, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, STORED_XP);
     expect(experiencePercent(CURVE_XP)).toBeGreaterThan(experiencePercent(STORED_XP));
     expect(jobExperiencePercent(sim.world, ctxOf(sim), worker, PLANK)).toBe(experiencePercent(CURVE_XP));
-    expect(sim.world.get(worker, SettlerProgress).experience.get(CARPENTER_PLANK_TRACK)).toBe(STORED_XP);
+    expect(sim.world.get(worker, SettlerProgress).experience.get(CARPENTER_GENERAL_TRACK)).toBe(STORED_XP);
   });
 });

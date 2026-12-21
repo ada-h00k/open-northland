@@ -55,15 +55,17 @@ profession-general and product-specific experience tracks. `DataCnmd/types/house
 
 ## Experience and school
 
-Completed gathering and production credit both the general and matching specialization tracks.
-Construction swings that actually advance labor credit the builder's general track. Carrying and
+Work experience counts per profession: completed gathering and production credit the one track
+their `(job, good)` pairing resolves to, a good-specific record when content has one, else the
+profession's general record. The data keeps good-specific records only for the collector, one per
+material, so every other profession trains one track for all its products. Construction swings that actually advance labor credit the builder's general track. Carrying and
 combat retain their existing grant triggers. A requirement sums only its explicitly named tracks.
 The no-job-experience mission behavior suppresses accrual through the common grant seam.
-Work speed and production efficiency both read the matching product specialization when one exists
-and fall back to the profession-general track otherwise. Original behavior: a lookup takes the
-job's general and matching specialized record, and the retry counter, experience factor and output
-amount each substitute the general record when the specialized one is absent. Experience gain
-credits both, skipping the second when they are the same record.
+Work speed, production efficiency and the strokes a work costs read that same track. Original
+behavior: a lookup takes the job's general and matching specialized record, and the retry counter,
+experience factor and output amount each substitute the general record when the specialized one is
+absent; experience gain credits both. Our rule credits only the resolved record, so a general track
+never doubles a material track's count.
 
 An experience record belongs to one profession and up to two goods: in the original the record holds
 two good slots, filled across every `good` line in the record, and any id past the second is
