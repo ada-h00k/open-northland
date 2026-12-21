@@ -21,9 +21,9 @@ export const FIELD_GROWTH_STAGES = 5;
  *  `maximumValency 5`). */
 const FIELD_YIELD_PER_FIELD = 1;
 
-/** Strokes a novice farmer plays per reaped field, transcribed from `humanjobexperiencetypes.ini` type 46
- *  "farmer wheat" `baserepeatcounter 2`. Original behavior: the reap clip's transform event is the stroke
- *  the count gates. */
+/** Strokes a novice farmer plays per reaped field: `humanjobexperiencetypes.ini` type 45 "farmer general"
+ *  `baserepeatcounter 2`, which the pack carries over from the mod's "farmer wheat" record. Original
+ *  behavior: the reap clip's transform event is the stroke the count gates. */
 export const WHEAT_WORK_REPEATS = 2;
 
 /** How far from his work centre (the workplace, or the flag he was given) a farmer sows and fetches

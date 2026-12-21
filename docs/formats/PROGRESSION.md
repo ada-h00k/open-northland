@@ -58,8 +58,9 @@ profession-general and product-specific experience tracks. `DataCnmd/types/house
 Work experience counts per profession: completed gathering and production credit the one track
 their `(job, good)` pairing resolves to, a good-specific record when content has one, else the
 profession's general record. The data keeps good-specific records only for the collector, one per
-material, so every other profession trains one track for all its products. Construction swings that actually advance labor credit the builder's general track. Carrying and
-combat retain their existing grant triggers. A requirement sums only its explicitly named tracks.
+material, so every other profession trains one track for all its products. Construction swings that
+actually advance labor credit the builder's general track. Carrying and combat retain their existing
+grant triggers. A requirement sums only its explicitly named tracks.
 The no-job-experience mission behavior suppresses accrual through the common grant seam.
 Work speed, production efficiency and the strokes a work costs read that same track. Original
 behavior: a lookup takes the job's general and matching specialized record, and the retry counter,
@@ -69,34 +70,12 @@ never doubles a material track's count.
 
 An experience record belongs to one profession and up to two goods: in the original the record holds
 two good slots, filled across every `good` line in the record, and any id past the second is
-discarded. The three druid potion records use the second slot to share one track
-between a small and a large potion. The original files at most ten records per profession; the
-corrected joiner holds nine.
+discarded.
 
-### CulturesNation experience corrections
-
-The original files each record under the `job` it names and never consults `jobEnablesGood`, so a
-product moved to another workshop silently trains and reads its new profession's general track. Three
-records CulturesNation moved and one it superseded are corrected during content conversion, confirmed
-with the mod's authors as authoring mistakes. Each keeps its `type` id, so no requirement row and no
-saved experience bucket moves.
-
-| Record | Ships as | Converted to |
-| --- | --- | --- |
-| 29 | smith iron tool (job 13, good 32) | carpenter iron tool (job 9) |
-| 20 | armorer balista (job 10, good 63) | carpenter catapult (job 9) |
-| 12 | carpenter wooden spear (job 9, good 39) | armorer wooden spear (job 10) |
-| 55 | herb mushroom (job 29, good 14) | dropped |
-
-`jobEnablesGood` and the `houses.ini` recipes agree on the new owners: the joinery makes both tool
-goods, the armoury the wooden spear. Record 55 is dropped rather than re-owned because the collector's
-own `collector mushroom` record already specializes that pairing, and no `needfor*` row names 55.
-
-Conversion applies a correction only while the record still matches what the mod ships, then fails the
-content build when any surviving specialization names a profession the tribe table does not enable for
-its good, or when two records claim the same profession and good. Products that deliberately fall back
-to a general track remain: the hunter's leather, meat and prey, the fisher's fish, and the coiner's six
-amulets.
+Our pack keeps a good-specific record only where the profession learns per material (the collector)
+and moves a dropped record's `baserepeatcounter` onto the profession's general record (the farmer's
+two reaping strokes). Content conversion fails when a good-specific record names a profession the
+tribe table does not enable for its good, or when two records claim the same profession and good.
 
 Saved experience uses a factor-scaled encoding: one counted action contributes its track's
 `experienceFactor`. The experience curve reads that total in hundredths, so the factor is the track's

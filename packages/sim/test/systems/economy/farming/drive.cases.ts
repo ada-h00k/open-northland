@@ -38,12 +38,12 @@ import {
   WHEAT,
 } from './support.js';
 
-/** The grafted fixture farmer-wheat track id (the base fixture carries no farmer track at all). */
-const FARMER_WHEAT_TRACK = 90;
+/** The grafted fixture farmer track id (the base fixture carries no farmer track at all). */
+const FARMER_TRACK = 90;
 /** Another tribe than the farmer's own. */
 const FRANK = VIKING + 1;
 
-/** The fixture plus a farmer-wheat track (rate 1) pinning `strokes` per reaped field. */
+/** The fixture plus the farmer's trade track (rate 1) pinning `strokes` per reaped field. */
 /** Two counted strokes with a re-plan and a walk to a fresh stance between them. */
 const REAP_BUDGET_TICKS = 300;
 
@@ -54,11 +54,11 @@ function contentWithStrokes(strokes: number): ReturnType<typeof testContent> {
     jobExperience: [
       ...base.jobExperience,
       {
-        typeId: FARMER_WHEAT_TRACK,
-        id: 'farmer_wheat',
-        name: 'farmer wheat',
+        typeId: FARMER_TRACK,
+        id: 'farmer_general',
+        name: 'farmer general',
         jobType: FARMER,
-        goodTypes: [WHEAT],
+        goodTypes: [],
         experienceFactor: 1,
         baseRepeatCounter: strokes,
       },
@@ -208,7 +208,7 @@ describe('planFarmer - the drive ladder', () => {
     const sim = new Simulation({ seed: 1, content: contentWithStrokes(2), map: grassMap(8, 8) });
     const { field, farmer } = plotAtCap(sim, { stage: STAGES });
     const masteryXp = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
-    sim.world.mut(farmer, components.SettlerProgress).experience.set(FARMER_WHEAT_TRACK, masteryXp);
+    sim.world.mut(farmer, components.SettlerProgress).experience.set(FARMER_TRACK, masteryXp);
 
     plannerSystem(sim.world, ctxOf(sim));
     sim.run(sim.world.get(farmer, components.CurrentAtomic).duration);

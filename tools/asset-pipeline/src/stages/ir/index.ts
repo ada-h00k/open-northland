@@ -36,7 +36,7 @@ import { loadCifTable, loadIniTable } from './cif-tables.js';
 import { withEngineVehicles } from './engine-vehicles.js';
 import { buildGatheringPipeline } from './gathering-pipeline.js';
 import { loadHumanPalettes } from './human-palettes.js';
-import { correctJobExperience } from './job-experience.js';
+import { assertJobExperienceConsistent } from './job-experience.js';
 import { loadJobGraphics } from './job-graphics.js';
 import { resolveLandscapeGroups } from './landscape-groups.js';
 import { loadMunitionSprites, withMunitionSprites } from './munition-sprites.js';
@@ -171,14 +171,13 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     landscapeGfx,
     landscapeGroups,
   });
-  // The shipped tracks first: the corrections match records as the pack ships them.
-  const correctedJobExperience = correctJobExperience(jobExperience, tribes);
+  assertJobExperienceConsistent(jobExperience, tribes);
   const added = withEngineVehicles({
     goods: frost.goods,
     buildings: frost.buildings,
     vehicles: frost.vehicles,
     tribes,
-    jobExperience: correctedJobExperience,
+    jobExperience,
     vehicleGraphics,
     houseRecords,
     buildingBobs,
