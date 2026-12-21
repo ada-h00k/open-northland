@@ -112,7 +112,12 @@ The pack's goods differ from the original's too:
   action 92 (`<nation>_coiner_produce_amulet`).
 - A work clip's rest and food events drain at one of four rates per tick of the clip, by how demanding
   the work is, and every attack clip that drains does so at one rate, whatever the weapon and whoever
-  strikes. The workshop trades' experience tracks have factor 50.
+  strikes. Every Viking attack clip but the hunter's shot (`viking_hunter_attack`) drains no rest or
+  food, and the Byzantine coin drill (`byzantine_soldier_train`) gives 35 fight points instead of 25.
+- `Data/logic/humanjobexperiencetypes.ini` keeps every track's factor, and a trade learns on its general
+  record whatever it makes: only the collector (job 8) keeps one record per material (wood, mud, stone,
+  iron, gold, mushroom). The farmer's general record repeats the 2 reaping strokes of the dropped
+  `farmer wheat`. The engine reads a good without a record of its own from the trade's general record.
 - Mead is brewed from water, honey and herbs, and the brewery (house type 16) stores herbs as it stores
   its other inputs. Every nation's brewery technology row also needs the herbalist (job 29), whose
   `jobEnablesHouse` rows lead to it.
@@ -197,9 +202,34 @@ original has none of them; without a key the nation plays the standard rule.
 | --- | --- |
 | `carryUnits <job> <units>` | the most units of one good a settler of the job carries at once by hand, picked up one a bend from one heap or topped up from a loose heap close by, set down together; one line per job |
 | `buildCarryUnits <units>` | the most units of one good a settler of the tribe carries at once, picked up the same way, to a building or a vehicle going up that it builds, crews or trains at; a craftsman whose own output goes to a site carries what `carryUnits` gives its job |
+| `productionBonusTenths <good> <tenths>` | tenths of a piece added to every finished workshop cycle of the good, banked as experience tenths are and never scaled by experience or tool; one line per good |
+| `workPacePct <job> <percent> [<good> ...]` | the pace of the job's work atomics on the listed goods, or on all its work when none is listed; a craft batch keeps its pace |
+| `carryFreeGoods <job> <good> ...` | goods a settler of the job carries without the carrying step tick |
+| `experienceCurvePct <job> <percent>` | the share of the job's stored work experience its efficiency curve reads; the stored experience and the requirement rows stay as they are |
+| `fightExperiencePct <percent>` | the personal fight experience a blow, a shot or a blow taken gives; the coin drill keeps its points |
+| `huntCadaverPct <percent>` | the size of a cadaver its hunter kills, rounded down |
+| `childFoodExtra <units>` | food a child costs on top of the common cost, at most 5 in all |
+| `soldierDrillLimit <points>` | the personal fight points below which a soldier may still coin-drill |
+| `jobSightNodes <job> <nodes>` | the sight radius in half-cell nodes of a grown settler of the job |
+| `soldierWalkDrainPct <percent>` | the share of the usual hunger and fatigue a walking soldier loses |
+| `houseAnyGround <house>` | a house type it may place on any buildable ground, not only on grass |
 
-A repeated job or key, or a line without a positive whole number of units, fails the content build.
-The pack gives the Egyptians (7) `carryUnits 24 2` for the carrier and `buildCarryUnits 2`.
+A key of one value given twice, an id repeated in a keyed table (`carryUnits`, `productionBonusTenths`,
+`experienceCurvePct`, `jobSightNodes`), a job's `workPacePct` given twice for one good or for all its
+work, or a line without its whole numbers fails the content build. The pack gives:
+
+- the Vikings (1) `workPacePct 22 125` (fisher), `workPacePct 8 125 5` (collector on wood),
+  `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5`, `productionBonusTenths 43 5` (mead) and
+  `fightExperiencePct 200`;
+- the Franks (2) `huntCadaverPct 150`, `productionBonusTenths <good> 5` for the short and long sword, the
+  iron spear and the chain and plate armour (41, 42, 40, 35, 36), `experienceCurvePct <job> 200` for every
+  workshop trade and `childFoodExtra 1`;
+- the Byzantines (3) `productionBonusTenths 8 5` (coins), `productionBonusTenths 32 5` (iron tools),
+  `childFoodExtra 1`, `soldierDrillLimit 100` and `fightExperiencePct 50`;
+- the Saracens (4) `jobSightNodes 27 36` (scout), `soldierWalkDrainPct 50` and `houseAnyGround 10` (well);
+- the Egyptians (7) `carryUnits 24 2` (carrier), `buildCarryUnits 2`, `workPacePct 7 125` (builder),
+  `workPacePct 8 125 3 6 7` and `carryFreeGoods 8 3 6 7` (collector on stone, iron and gold),
+  `productionBonusTenths 28 5` (crockery) and `houseAnyGround 10`.
 
 ## Map-facing names
 
