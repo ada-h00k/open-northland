@@ -15,6 +15,7 @@ import {
   GraduateWait,
   HuntFocus,
   isHeldFast,
+  isRooted,
   MoveGoal,
   NeedOrder,
   OpenChestOrder,
@@ -340,6 +341,8 @@ export const playerOrderSystem: System = (world, ctx) => {
       stopAtNextNode(world, e);
       continue;
     }
+    // A root holds the walk, which goes on after it, order and all; no meal or drink starts meanwhile.
+    if (isRooted(world, e, ctx.tick)) continue;
     if (world.has(e, CurrentAtomic)) {
       // A stun or a freeze only holds the walk, which goes on after it, order and all; anything else is a
       // need drive that took over.

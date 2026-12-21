@@ -360,6 +360,7 @@ export function startThrow(
         missSounds: { ...thrown.missSounds },
         thrown: true,
         ...(thrown.stunSeconds !== undefined ? { stunTicks: thrown.stunSeconds * TICKS_PER_SECOND } : {}),
+        ...(thrown.rootSeconds !== undefined ? { rootTicks: thrown.rootSeconds * TICKS_PER_SECOND } : {}),
       },
       thrown: { goodType },
     },

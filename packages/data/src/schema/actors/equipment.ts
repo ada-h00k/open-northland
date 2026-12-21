@@ -129,6 +129,9 @@ export const EquipThrown = z
     /** Seconds a person or an animal the missile strikes and leaves alive stands stunned, as after a
      *  critical hit; absent, it stuns no one. */
     stunSeconds: z.number().int().positive().optional(),
+    /** Seconds, from the hit, such a body takes no walking step, though it strikes, shoots and works in
+     *  place; a new hit starts them again. Absent, it roots no one. */
+    rootSeconds: z.number().int().positive().optional(),
     /** Keyed like `WeaponType.damage`, `hitSounds` and `missSounds`. */
     damage: z.record(z.string(), z.number().int()),
     hitSounds: z.record(z.string(), z.number().int()).default({}),

@@ -200,6 +200,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     munitionType: shot.weapon.munitionType,
     ...(shot.weapon.thrown === true ? { thrown: true } : {}),
     ...(shot.weapon.stunTicks !== undefined ? { stunTicks: shot.weapon.stunTicks } : {}),
+    ...(shot.weapon.rootTicks !== undefined ? { rootTicks: shot.weapon.rootTicks } : {}),
     // Frozen at release: the flight's start and the landing blow's direction.
     originX: from.x,
     originY: from.y,

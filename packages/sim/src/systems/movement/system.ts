@@ -1,6 +1,7 @@
 import {
   AnimalRunning,
   actionPacePct,
+  dropSpentRoot,
   Engagement,
   ForageClaim,
   Frightened,
@@ -25,6 +26,7 @@ import {
   stopX,
   stopY,
   WalkFacing,
+  WalkRoot,
 } from '../../components/index.js';
 import { type Fixed, fx, ONE, ULP, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -146,9 +148,17 @@ function walk(world: World, ctx: SystemContext, pass: WalkPass, e: Entity): void
   // A step no rule of this walker's describes goes to the read view as it stands.
   rule.endsAt = undefined;
   rule.pace = undefined;
+  dropSpentRoot(world, e, ctx.tick);
+  const rooted = world.has(e, WalkRoot);
+  // A rooted fighter gives up the walk its fight set it on and stands, so it can strike whoever is in
+  // reach; the fight paths it again once the root lets go.
+  if (rooted && world.has(e, Engagement)) {
+    dropPath(world, e);
+    return;
+  }
   const pf = world.get(e, PathFollow);
-  // A stunned or frozen body keeps its route and stands: its leg stops counting until it is let go.
-  if (isHeldFast(world, e)) {
+  // A stunned, frozen or rooted body keeps its route and stands: its leg stops counting until it is let go.
+  if (rooted || isHeldFast(world, e)) {
     if (pf.legStartedAt !== undefined) {
       const held = writableFollow(world, e, write);
       held.legElapsed = pathLegTicks(pf, ctx.tick - 1);

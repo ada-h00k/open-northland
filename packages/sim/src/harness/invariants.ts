@@ -28,6 +28,7 @@ import {
   VehicleRoute,
   VehicleStock,
   vehicleCommander,
+  WalkRoot,
 } from '../components/index.js';
 import { lookById } from '../core/content-index/looks.js';
 import { contentIndex, stageOfLevel } from '../core/content-index.js';
@@ -226,12 +227,12 @@ const splitHalvesPaired: Invariant = (world) => {
 };
 
 /** A running atomic is an in-place action: a walker that keeps its route while one plays slides along it
- *  in the action's clip. A stunned or frozen body is the exception: movement holds its route until it is
- *  let go. */
+ *  in the action's clip. A stunned, frozen or rooted body is the exception: movement holds its route until
+ *  it is let go. */
 const atomicStandsStill: Invariant = (world) => {
   const out: string[] = [];
   for (const e of world.query(CurrentAtomic)) {
-    if (isHeldFast(world, e)) continue;
+    if (isHeldFast(world, e) || world.has(e, WalkRoot)) continue;
     const atomic = world.get(e, CurrentAtomic);
     if (world.has(e, PathFollow)) {
       out.push(`entity ${e}: atomic ${atomic.atomicId} runs while following a path`);

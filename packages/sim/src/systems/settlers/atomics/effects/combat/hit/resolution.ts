@@ -12,6 +12,7 @@ import {
   Position,
   recordHumanKill,
   recordPlayerAttack,
+  rootWalk,
   type SettlerIdentity,
   SettlerProgress,
   UNOWNED_KEY,
@@ -123,6 +124,8 @@ export interface LandingBlow {
   readonly poison?: EquipPoison;
   /** Ticks the blow stuns a person or an animal it leaves alive (a thrown good's stun). */
   readonly stunTicks?: number;
+  /** Ticks the blow roots a person or an animal it leaves alive (a thrown good's root). */
+  readonly rootTicks?: number;
 }
 
 /**
@@ -314,9 +317,12 @@ export function resolveCombatHit(
     if (landed.critical) {
       collectCriticalSwingBreak(world, ctx, target, wound.damage, pool.max, pendingReactions);
     }
-    // Every such blow stuns, a vehicle never (owner ruling).
-    if (blow.stunTicks !== undefined && identity !== undefined && !world.has(target, Vehicle)) {
-      pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
+    // Every such blow stuns and roots, a vehicle never (owner ruling); a frozen body keeps its ice.
+    if (identity !== undefined && !world.has(target, Vehicle)) {
+      if (blow.stunTicks !== undefined)
+        pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
+      if (blow.rootTicks !== undefined && !isFrozen(world, target))
+        rootWalk(world, target, ctx.tick + blow.rootTicks);
     }
     collectHitReaction(world, ctx, target, pendingReactions);
   }

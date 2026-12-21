@@ -3,10 +3,12 @@ import {
   addCurrentAtomic,
   addPerson,
   CurrentAtomic,
+  Engagement,
   Equipment,
   FROST_FULL,
   Health,
   isFrozen,
+  isRooted,
   MISC_EQUIP_SLOTS,
   MoveGoal,
   Owner,
@@ -41,6 +43,7 @@ const HUMAN_PLAYER = 0;
 const ENEMY_PLAYER = 1;
 const HANDCART = 1;
 const STUN_TICKS = 24;
+const ROOT_TICKS = 36;
 const HITPOINTS = 100;
 const BLOW = 5;
 /** Ticks a walker is let go before the blow, so it is mid-route. */
@@ -237,5 +240,92 @@ describe("a thrown good's stun", () => {
       duration: STUN_TICKS,
       effect: { kind: 'stunned' },
     });
+  });
+});
+
+/** Land one rooting blow, without a stun, of `thrower` on `target` and apply what it leaves. */
+function landRoot(sim: Simulation, thrower: Entity, target: Entity): void {
+  const pending: PendingHitReaction[] = [];
+  const ctx = ctxOf(sim);
+  resolveCombatHit(
+    sim.world,
+    ctx,
+    thrower,
+    target,
+    { damage: BLOW, rootTicks: ROOT_TICKS },
+    pending,
+    'projectile',
+  );
+  applyPendingHitReactions(sim.world, ctx, pending);
+}
+
+describe("a thrown good's root", () => {
+  it('holds a walker where it is struck for its time, keeping his route and order, then lets him walk on', () => {
+    const { sim, thrower, target } = stage();
+    sim.enqueueSetup({ kind: 'moveUnit', entity: target, x: GOAL.hx, y: GOAL.hy });
+    for (let i = 0; i < WALK_TICKS; i++) sim.step();
+    landRoot(sim, thrower, target);
+    const stood = { ...sim.world.get(target, Position) };
+    for (let i = 0; i < ROOT_TICKS - 1; i++) sim.step();
+    expect(isRooted(sim.world, target, sim.tick)).toBe(true);
+    expect(sim.world.get(target, Position)).toEqual(stood);
+    expect(sim.world.has(target, PathFollow)).toBe(true);
+    expect(sim.world.has(target, PlayerOrder)).toBe(true);
+
+    for (let i = 0; i < WALK_TICKS; i++) sim.step();
+    expect(sim.world.get(target, Position)).not.toEqual(stood);
+  });
+
+  it('starts no drink on a rooted walker whose mead falls due', () => {
+    const { sim, thrower, target } = stage();
+    const misc = new Array(MISC_EQUIP_SLOTS).fill(null);
+    misc[0] = { goodType: MEAD, degreeOfUse: fx.fromInt(0) };
+    sim.world.add(target, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+    sim.enqueueSetup({ kind: 'moveUnit', entity: target, x: GOAL.hx, y: GOAL.hy });
+    const alongRoute = () =>
+      onNodeCentre(sim.world, target) && (sim.world.tryGet(target, PathFollow)?.index ?? 0) > MEAD_STOP_LEGS;
+    for (let i = 0; i < NODE_BUDGET && !alongRoute(); i++) sim.step();
+    expect(alongRoute()).toBe(true);
+
+    landRoot(sim, thrower, target);
+    const needs = sim.world.mut(target, SettlerNeeds);
+    needs.hunger = DRAIN_RELIEF_DRINK_LEVEL;
+    needs.asOf = sim.tick;
+    for (let i = 0; i < ROOT_TICKS - 1; i++) sim.step();
+    expect(sim.world.has(target, CurrentAtomic)).toBe(false);
+    expect(sim.world.has(target, PlayerOrder)).toBe(true);
+    expect(sim.world.get(target, Equipment).misc[0]).toEqual({ goodType: MEAD, degreeOfUse: fx.fromInt(0) });
+  });
+
+  it('lets a rooted fighter give up the walk his fight set him on and stand where he is', () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassCellMap(12, 4) });
+    const walker = errandWalker(sim);
+    const thrower = settlerAt(sim, 1, 1);
+    sim.world.mut(thrower, Owner).player = ENEMY_PLAYER;
+    sim.world.add(walker, Engagement, { repathAt: sim.tick + ROOT_TICKS });
+    landRoot(sim, thrower, walker);
+    expect(sim.world.has(walker, PathFollow)).toBe(true);
+    const stood = { ...sim.world.get(walker, Position) };
+    sim.step();
+    expect(sim.world.has(walker, PathFollow)).toBe(false);
+    expect(sim.world.get(walker, Position)).toEqual(stood);
+  });
+
+  it('roots neither a vehicle nor a frozen body', () => {
+    const { sim, thrower, target } = stage();
+    const cart = createVehicle(sim.world, ctxOf(sim), {
+      vehicleType: HANDCART,
+      x: 12,
+      y: 4,
+      tribe: VIKING,
+      owner: HUMAN_PLAYER,
+    });
+    if (cart === null) throw new Error('setup: the fixture holds no handcart');
+    landRoot(sim, thrower, cart);
+    expect(isRooted(sim.world, cart, sim.tick)).toBe(false);
+    sim.enqueueSetup({ kind: 'debugChill', target, points: FROST_FULL });
+    sim.step();
+    landRoot(sim, thrower, target);
+    expect(isRooted(sim.world, target, sim.tick)).toBe(false);
   });
 });
