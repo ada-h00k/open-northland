@@ -5,6 +5,8 @@ import { cellAnchorNode, fx, nodeOfPosition, positionOfNode, Simulation } from '
 import {
   EXPERIENCE_MASTERY_POINTS,
   EXPERIENCE_XP_PER_POINT,
+  MASTERY_BONUS_TENTHS,
+  OUTPUT_TENTHS_PER_UNIT,
   plannerSystem,
 } from '../../../../src/systems/index.js';
 import { dropPath } from '../../../../src/systems/movement/nav-state.js';
@@ -217,7 +219,7 @@ describe('planFarmer - the drive ladder', () => {
     expect(sim.world.has(field, Crop)).toBe(false);
   });
 
-  it("a master's reap banks his experience's extra crop in the farm, beside the field's own pile", () => {
+  it("a master's reap banks his experience's extra crop in the farm", () => {
     const sim = new Simulation({ seed: 1, content: contentWithStrokes(1), map: grassMap(8, 8) });
     const { farm, field, farmer } = plotAtCap(sim, { stage: STAGES });
     setTrackXp(sim.world, farmer, FARMER_TRACK, EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT);
@@ -226,9 +228,13 @@ describe('planFarmer - the drive ladder', () => {
     sim.run(sim.world.get(farmer, components.CurrentAtomic).duration);
 
     expect(sim.world.has(field, Crop)).toBe(false);
-    // Full experience buys fifteen tenths a field: one whole sheaf on the farm's shelf, five banked.
-    expect(sim.world.get(farm, components.Stockpile).amounts.get(WHEAT)).toBe(1);
-    expect(sim.world.get(farm, components.ProductionBonus).remainders.get(WHEAT)).toBe(5);
+    // Full experience buys its whole tenths a field: the whole sheaves on the farm's shelf, the rest banked.
+    expect(sim.world.get(farm, components.Stockpile).amounts.get(WHEAT)).toBe(
+      Math.trunc(MASTERY_BONUS_TENTHS / OUTPUT_TENTHS_PER_UNIT),
+    );
+    expect(sim.world.get(farm, components.ProductionBonus).remainders.get(WHEAT)).toBe(
+      MASTERY_BONUS_TENTHS % OUTPUT_TENTHS_PER_UNIT,
+    );
   });
 
   it('waters the least-grown field once the plot is at its cap (the can circles between sowings)', () => {

@@ -98,6 +98,7 @@ describe('a carried parchment raises job experience', () => {
     grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
     expect(sim.world.get(e, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
     expect(sim.world.get(e, SettlerProgress).experience.size).toBe(0);
+    expect(sim.world.get(e, SettlerProgress).skill).toBeUndefined();
   });
 
   it('does not wear on a work whose track is at its cap', () => {
