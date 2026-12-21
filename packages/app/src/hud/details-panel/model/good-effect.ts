@@ -104,6 +104,9 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   if (equip.thrown?.stunSeconds !== undefined) {
     parts.push(formatMessage(copy.stun, { seconds: equip.thrown.stunSeconds }));
   }
+  if (equip.thrown?.rootSeconds !== undefined) {
+    parts.push(formatMessage(copy.root, { seconds: equip.thrown.rootSeconds }));
+  }
   const poison = equip.poisonOnHit;
   if (poison !== undefined) {
     parts.push(formatMessage(copy.poison, { pct: poison.damagePct, seconds: poison.seconds }));

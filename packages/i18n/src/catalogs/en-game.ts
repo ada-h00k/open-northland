@@ -552,6 +552,10 @@ export const enGame = {
         text: 'Loses {hp} Health a second and does not heal.',
         until: 'Until he eats.',
       },
+      rooted: {
+        title: 'Rooted',
+        text: 'Cannot take a step; still strikes, shoots and works.',
+      },
       frost: {
         title: { chilled: 'Chilled', frozen: 'Frozen solid' },
         chilled: 'Walks, strikes and works {pct}% slower.',
@@ -1163,6 +1167,7 @@ export const enGame = {
       arrowWard: 'After an arrow wound: {seconds} s with a {chance}% chance to turn each arrow',
       thrown: 'Thrown at an enemy closing in',
       stun: 'Stuns whom it hits for {seconds} s',
+      root: 'Roots whom it hits in place for {seconds} s',
       companyHold: 'Holds the company need for {minutes} min',
       uses: '{count} sips',
       throws: '{count} throws',
@@ -1747,7 +1752,7 @@ export const enGame = {
         },
         giveThrowingAxes: {
           label: 'Throwing axes',
-          tip: 'Soldiers with a sword or a spear fetch a Throwing axe from the stores and throw it before closing in. A hit stuns. Bowmen take none.',
+          tip: 'Soldiers with a sword or a spear fetch a Throwing axe from the stores and throw it before closing in. A hit stuns and roots the target. Bowmen take none.',
         },
         givePoison: {
           label: 'Poison',

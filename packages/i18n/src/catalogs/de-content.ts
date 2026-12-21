@@ -288,7 +288,7 @@ export const deContent = {
     'throwing-axe': {
       title: 'Wurfbeil',
       summary:
-        'Wikinger mit Schwert und Speer werfen Wurfbeile auf feindliche Bogenschützen: Der Getroffene steht betäubt, während der Werfer herangeht und zuschlägt, auch wenn der Bogenschütze davongeht. Darunter tragen einige Wurfspeer und Wurfbeil.',
+        'Wikinger mit Schwert und Speer werfen Wurfbeile auf feindliche Bogenschützen: Der Getroffene steht betäubt und festgehalten, während der Werfer herangeht und zuschlägt, auch wenn der Bogenschütze davongeht. Darunter tragen einige Wurfspeer und Wurfbeil.',
     },
     frost: {
       title: 'Frost',

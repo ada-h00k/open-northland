@@ -191,6 +191,9 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(equip.thrown?.stunSeconds === undefined
       ? []
       : [formatMessage(messages().hud.goodEffect.stun, { seconds: equip.thrown.stunSeconds })]),
+    ...(equip.thrown?.rootSeconds === undefined
+      ? []
+      : [formatMessage(messages().hud.goodEffect.root, { seconds: equip.thrown.rootSeconds })]),
     ...factor(text.stepPenalty, equip.walkStepPenaltyPct),
     ...(companyHoldSeconds === undefined
       ? []

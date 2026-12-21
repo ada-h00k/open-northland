@@ -27,7 +27,14 @@ import type { Comp, UnitPanelModelContext } from './context.js';
 /** The modifiers the panel shows acting on a person, in the strip's fixed order: the harmful ones first,
  *  then the map's rules for the person, then the helpful ones. A new effect adds a kind here and its
  *  entry below. */
-export const ACTIVE_EFFECT_ORDER = ['frost', 'starving', 'tired', 'mapRules', 'drainRelief'] as const;
+export const ACTIVE_EFFECT_ORDER = [
+  'rooted',
+  'frost',
+  'starving',
+  'tired',
+  'mapRules',
+  'drainRelief',
+] as const;
 
 export type ActiveEffectKind = (typeof ACTIVE_EFFECT_ORDER)[number];
 
@@ -62,6 +69,8 @@ export function activeEffects(
   const tick = snapshot.tick;
   const comps = ent.components as Comp;
   const effects: ActiveEffect[] = [];
+  const rooted = rootedEffect(comps, tick);
+  if (rooted !== null) effects.push(rooted);
   const frost = frostEffect(comps, tick);
   if (frost !== null) effects.push(frost);
   if (options.needs) effects.push(...needEffects(ctx, snapshot, ent, tick));
@@ -178,6 +187,22 @@ function lostAccuracy(ctx: UnitPanelModelContext, comps: Comp, tiredness: compon
   const rested = ctx.fightEffects(settler, held, experience, 'rested').accuracyPct;
   const tired = ctx.fightEffects(settler, held, experience, tiredness).accuracyPct;
   return rested === null || tired === null ? 0 : rested - tired;
+}
+
+/** A thrown good's root: the body takes no step until it lets go, and still strikes, shoots and works. */
+function rootedEffect(comps: Comp, tick: number): ActiveEffect | null {
+  const until = num((comps.WalkRoot as { until?: unknown } | undefined)?.until);
+  if (until === undefined || until <= tick) return null;
+  const copy = messages().hud.effects.rooted;
+  return {
+    kind: 'rooted',
+    icon: 'frozen',
+    tone: 'harm',
+    title: copy.title,
+    text: copy.text,
+    secondsLeft: (until - tick) / TICKS_PER_SECOND,
+    until: null,
+  };
 }
 
 /** Frost on the body: frozen solid it holds still until the ice lets go, chilled it slows every pace by

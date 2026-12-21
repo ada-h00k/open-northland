@@ -583,6 +583,10 @@ export const deGame = {
         text: 'Verliert {hp} Gesundheit pro Sekunde und heilt nicht.',
         until: 'Bis er etwas isst.',
       },
+      rooted: {
+        title: 'Festgehalten',
+        text: 'Kann keinen Schritt tun; schlägt, schießt und arbeitet weiter.',
+      },
       frost: {
         title: { chilled: 'Unterkühlt', frozen: 'Eingefroren' },
         chilled: 'Geht, kämpft und arbeitet {pct}% langsamer.',
@@ -1239,6 +1243,7 @@ export const deGame = {
       arrowWard: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jeden Pfeil abprallen zu lassen',
       thrown: 'Wird auf nahende Feinde geworfen',
       stun: 'Betäubt den Getroffenen für {seconds} s',
+      root: 'Hält den Getroffenen {seconds} s an der Stelle fest',
       companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',
@@ -1871,7 +1876,7 @@ export const deGame = {
         },
         giveThrowingAxes: {
           label: 'Wurfbeile',
-          tip: 'Soldaten mit Schwert oder Speer holen ein Wurfbeil aus dem Lager und werfen es vor dem Nahkampf. Ein Treffer betäubt. Bogenschützen nehmen keines.',
+          tip: 'Soldaten mit Schwert oder Speer holen ein Wurfbeil aus dem Lager und werfen es vor dem Nahkampf. Ein Treffer betäubt und hält fest. Bogenschützen nehmen keines.',
         },
         givePoison: {
           label: 'Gift',

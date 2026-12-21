@@ -263,7 +263,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             '[[good:throwing_axe|飞斧]]放在背包格里。士兵或英雄走向敌人时，会在相距{{throwingAxe.min}}-{{throwingAxe.max}}格处停下投出，然后再上前近战。',
             '一次投掷让无甲敌人失去{{throwingAxe.damage}}点生命，有护甲时更少。一把飞斧可投{{throwingAxe.throws}}次，两次之间间隔{{throwingAxe.cooldown}}秒。同时携带[[good:javelin|标枪]]的人对两者分别等待。',
-            '每次命中都会让存活的人或动物眩晕{{throwingAxe.stun}}秒：目标停在被击中的地方，即使正在行走或逃跑，投掷者有足够时间走上前出手。击中已眩晕的目标会重新开始计时。车辆从不眩晕，冻住的身体保持冻住。',
+            '每次命中都会让存活的人或动物眩晕{{throwingAxe.stun}}秒，并从命中起将其定在原地{{throwingAxe.root}}秒：即使正在行走或逃跑，它也迈不出一步，但仍可在原地攻击、射击和工作，投掷者有足够时间走上前出手。每次命中都会让两者重新计时。车辆从不眩晕或被定住，冻住的身体保持冻住。',
             '只有维京人能制作：他们的铁匠在铁匠铺用{{throwingAxe.wood}}份[[good:wood|木材]]和{{throwingAxe.iron}}份[[good:iron|铁矿]]打造一把。任何民族都能存放、携带并投掷得到的飞斧。',
             '助手的“飞斧”开关让每个持剑或持矛的士兵去领取一把；弓箭手不领取。不制作飞斧的民族在仓库里有飞斧时才会看到这个开关。',
             '其余与标枪相同：只投向人和动物，塔上不投；会偏离，不给战斗经验，投掷者携带[[good:poison|毒药]]时使目标中毒，从不因[[good:greek_fire|希腊火]]燃烧，盾牌、民族的挡箭和[[good:potion_bark_skin|树皮药水]]都挡不住。',

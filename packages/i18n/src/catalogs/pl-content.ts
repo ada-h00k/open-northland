@@ -286,7 +286,7 @@ export const plContent = {
     'throwing-axe': {
       title: 'Toporek',
       summary:
-        'Wikingowie z mieczem i włócznią rzucają Toporkiem w łuczników wroga: trafiony stoi ogłuszony, a rzucający podchodzi i zadaje cios, choćby łucznik uciekał. Niżej kilku niesie Oszczep i Toporek.',
+        'Wikingowie z mieczem i włócznią rzucają Toporkiem w łuczników wroga: trafiony stoi ogłuszony i przykuty do miejsca, a rzucający podchodzi i zadaje cios, choćby łucznik uciekał. Niżej kilku niesie Oszczep i Toporek.',
     },
     frost: {
       title: 'Szron',

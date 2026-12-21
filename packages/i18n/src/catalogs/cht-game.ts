@@ -539,6 +539,10 @@ export const chtGame = {
         text: '每秒失去 {hp} 點生命，且不會恢復。',
         until: '吃東西後消失。',
       },
+      rooted: {
+        title: '被定住',
+        text: '無法邁步，但仍可攻擊、射擊和工作。',
+      },
       frost: {
         title: { chilled: '受寒', frozen: '冰凍' },
         chilled: '行走、戰鬥和工作慢 {pct}%。',
@@ -1115,6 +1119,7 @@ export const chtGame = {
       arrowWard: '被箭射傷後：{seconds} 秒內有 {chance}% 機率彈開每支箭',
       thrown: '近戰前投向逼近的敵人',
       stun: '命中後使目標暈眩 {seconds} 秒',
+      root: '命中後將目標定在原地 {seconds} 秒',
       companyHold: '{minutes} 分鐘內社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
@@ -1692,7 +1697,7 @@ export const chtGame = {
         },
         giveThrowingAxes: {
           label: '飛斧',
-          tip: '持劍或持矛的士兵從倉庫領取飛斧，並在近戰前投出。命中會使目標暈眩。弓箭手不領取。',
+          tip: '持劍或持矛的士兵從倉庫領取飛斧，並在近戰前投出。命中會使目標暈眩並定在原地。弓箭手不領取。',
         },
         givePoison: {
           label: '毒藥',

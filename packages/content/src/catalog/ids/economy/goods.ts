@@ -232,16 +232,17 @@ const JAVELIN_THROWN = {
  * weapon's reach, waits 4 seconds before the next throw, and one axe in a slot is eight throws. Its blow is
  * about a quarter of the javelin's on every armor; its sounds are the javelin's.
  *
- * Every hit stuns a survivor for {@link THROWING_AXE_STUN_SECONDS}: long enough for the thrower, from the
- * far end of the band, to walk up and land his first blow on a target that stands where the axe struck it.
- * Measured headless on the Viking wooden and iron spear and the short and long sword soldiers, each
- * standing 6 map points from a bowman who stands still and throwing at once: from the release, 7 ticks of
- * flight, 14 ticks of the throw clip after the release, up to 36 ticks of the walk to his reach and up to
- * 18 ticks from the attack clip's start to its blow, 68 ticks at worst (the iron spear), 5.7 seconds. The
- * stun adds one second and rounds up to whole seconds.
+ * Every hit on a survivor stuns him for {@link THROWING_AXE_STUN_SECONDS}, then roots him to the spot,
+ * counted from the hit: for {@link THROWING_AXE_ROOT_SECONDS} he takes no walking step, though he still
+ * strikes, shoots and works where he stands. The root is long enough for the thrower, from the far end of
+ * the band, to walk up and land his first blow on a bowman who walks straight away. Measured headless on
+ * real content with one axe and the Viking wooden and iron spear and short and long sword soldiers, each
+ * 6 map points behind a walking bowman: the hit lands 27 ticks in, and the first blow, with no swing
+ * missing, 75 to 82 ticks after it (the iron spear's), 6.8 seconds. The root adds one second and rounds up.
  */
 const THROWING_AXE_THROWS = 8;
-const THROWING_AXE_STUN_SECONDS = 7;
+const THROWING_AXE_STUN_SECONDS = 2;
+const THROWING_AXE_ROOT_SECONDS = 8;
 const THROWING_AXE_THROWN = {
   clip: 'axe',
   minRange: 2,
@@ -250,6 +251,7 @@ const THROWING_AXE_THROWN = {
   munitionType: MUNITION_THROWING_AXE,
   cooldownSeconds: 4,
   stunSeconds: THROWING_AXE_STUN_SECONDS,
+  rootSeconds: THROWING_AXE_ROOT_SECONDS,
   damage: { 0: 750, 1: 375, 2: 475, 3: 190, 4: 190, 6: 30, 7: 100, 8: 560, 9: 750 },
   hitSounds: JAVELIN_THROWN.hitSounds,
   missSounds: JAVELIN_THROWN.missSounds,

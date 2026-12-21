@@ -539,6 +539,10 @@ export const chsGame = {
         text: '每秒失去 {hp} 点生命，且不会恢复。',
         until: '吃东西后消失。',
       },
+      rooted: {
+        title: '被定住',
+        text: '无法迈步，但仍可攻击、射击和工作。',
+      },
       frost: {
         title: { chilled: '受寒', frozen: '冰冻' },
         chilled: '行走、战斗和工作慢 {pct}%。',
@@ -1114,6 +1118,7 @@ export const chsGame = {
       arrowWard: '被箭射伤后：{seconds} 秒内有 {chance}% 几率弹开每支箭',
       thrown: '近战前投向逼近的敌人',
       stun: '命中后使目标眩晕 {seconds} 秒',
+      root: '命中后将目标定在原地 {seconds} 秒',
       companyHold: '{minutes} 分钟内社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
@@ -1691,7 +1696,7 @@ export const chsGame = {
         },
         giveThrowingAxes: {
           label: '飞斧',
-          tip: '持剑或持矛的士兵从仓库领取飞斧，并在近战前投出。命中会使目标眩晕。弓箭手不领取。',
+          tip: '持剑或持矛的士兵从仓库领取飞斧，并在近战前投出。命中会使目标眩晕并定在原地。弓箭手不领取。',
         },
         givePoison: {
           label: '毒药',

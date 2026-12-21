@@ -30,7 +30,7 @@ const THROWER_X = 3;
  *  it after a miss. */
 const TARGET_AHEAD_CELLS = 3;
 const FLEEING_AHEAD_CELLS = 2;
-/** Where a fleeing bowman walks to, at the map's far side, and the cell he never gets past while the stuns
+/** Where a fleeing bowman walks to, at the map's far side, and the cell he never gets past while the roots
  *  hold him for the blows. */
 const FLIGHT_X = 34;
 const HELD_SHORT_X = FLIGHT_X / 2;
@@ -41,11 +41,17 @@ const ENDURANCE = 1_000_000;
 const PILES = { x: 6, y: 1, step: 2, states: 5 };
 const RUN_TICKS = 300;
 
+/** A soldier sent after a bowman who walks away. */
+export interface FleeingLane {
+  readonly thrower: Entity;
+  readonly bowman: Entity;
+}
+
 interface Cast {
   readonly throwers: readonly Entity[];
   readonly dual: readonly Entity[];
   readonly targets: readonly Entity[];
-  readonly fleeing: readonly Entity[];
+  readonly fleeing: readonly FleeingLane[];
 }
 const casts = new WeakMap<Simulation, Cast>();
 
@@ -55,7 +61,7 @@ function build(sim: Simulation): void {
   const throwers: Entity[] = [];
   const dual: Entity[] = [];
   const targets: Entity[] = [];
-  const fleeing: Entity[] = [];
+  const fleeing: FleeingLane[] = [];
   for (const [lane, { who, flees, javelin: both }] of LANES.entries()) {
     const y = FIRST_LANE_Y + lane * LANE_STEP;
     const thrower = spawnSettlerAtNode(sim, who, cellAnchorNode(THROWER_X, y), HUMAN_PLAYER, VIKING);
@@ -76,7 +82,7 @@ function build(sim: Simulation): void {
     if (flees) {
       const away = cellAnchorNode(FLIGHT_X, y);
       sim.enqueueSetup({ kind: 'moveUnit', entity: target, x: away.hx, y: away.hy });
-      fleeing.push(target);
+      fleeing.push({ thrower, bowman: target });
     }
     sim.enqueueSetup({ kind: 'attackUnit', entity: thrower, target });
     throwers.push(thrower);
@@ -93,10 +99,15 @@ function build(sim: Simulation): void {
 const PILED = (PILES.states * (PILES.states + 1)) / 2;
 const BOTH_GOODS = 2;
 
+/** The lanes whose bowman walks away, once the scene is built. */
+export function fleeingLanesOf(sim: Simulation): readonly FleeingLane[] {
+  return casts.get(sim)?.fleeing ?? [];
+}
+
 /**
  * Viking soldiers with throwing axes against Frank long bowmen who never shoot back, a lane each. A bowman
- * stands or walks away; every axe that strikes stuns him, so the thrower walks up and lands his blow. The
- * last lanes carry a javelin as well and throw both, each on its own wait.
+ * stands or walks away; every axe that strikes stuns him and roots him to the spot, so the thrower walks up
+ * and lands his blow. The last lanes carry a javelin as well and throw both, each on its own wait.
  */
 export const throwingAxeScene: SceneDefinition = {
   id: 'throwing-axe',
@@ -123,9 +134,11 @@ export const throwingAxeScene: SceneDefinition = {
         casts.get(sim)?.targets.every((e) => sim.world.get(e, Health).hitpoints < ENDURANCE) ?? false,
     },
     {
-      label: 'no bowman walking away gets far: the stuns hold him for the blows',
+      label: 'no bowman walking away gets far: the roots hold him for the blows',
       predicate: (sim) =>
-        casts.get(sim)?.fleeing.every((e) => sim.world.get(e, Position).x < fx.fromInt(HELD_SHORT_X)) ??
+        casts
+          .get(sim)
+          ?.fleeing.every(({ bowman }) => sim.world.get(bowman, Position).x < fx.fromInt(HELD_SHORT_X)) ??
         false,
     },
     {

@@ -543,6 +543,10 @@ export const plGame = {
         text: 'Traci {hp} Zdrowia na sekundę i się nie leczy.',
         until: 'Mija, gdy coś zje.',
       },
+      rooted: {
+        title: 'Przykuty',
+        text: 'Nie może zrobić kroku; wciąż uderza, strzela i pracuje.',
+      },
       frost: {
         title: { chilled: 'Wychłodzenie', frozen: 'Zamrożenie' },
         chilled: 'Chodzi, walczy i pracuje o {pct}% wolniej.',
@@ -1140,6 +1144,7 @@ export const plGame = {
       arrowWard: 'Po ranie od strzały: {seconds} s z {chance}% szansy na odbicie każdej strzały',
       thrown: 'Rzucany we wroga przed starciem',
       stun: 'Ogłusza trafionego na {seconds} s',
+      root: 'Przykuwa trafionego do miejsca na {seconds} s',
       companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
       uses: 'Łyków: {count}',
       throws: 'Rzutów: {count}',
@@ -1726,7 +1731,7 @@ export const plGame = {
         },
         giveThrowingAxes: {
           label: 'Toporki',
-          tip: 'Żołnierze z mieczem lub włócznią biorą Toporek z magazynu i rzucają nim, zanim ruszą do walki wręcz. Trafiony stoi ogłuszony. Łucznicy ich nie biorą.',
+          tip: 'Żołnierze z mieczem lub włócznią biorą Toporek z magazynu i rzucają nim, zanim ruszą do walki wręcz. Trafiony stoi ogłuszony i przykuty do miejsca. Łucznicy ich nie biorą.',
         },
         givePoison: {
           label: 'Trucizna',

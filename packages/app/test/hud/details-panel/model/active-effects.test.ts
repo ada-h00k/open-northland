@@ -153,6 +153,23 @@ describe('active effects', () => {
     ]);
   });
 
+  it('lists a root with the time it still holds, and nothing once it has let go', () => {
+    const rootTicks = 3 * TICKS_PER_SECOND;
+    const rooted = soldier(GOOD_SWORD_SHORT, 0, {}, { WalkRoot: { until: rootTicks } });
+    expect(effectsOf(rooted)).toEqual([
+      {
+        kind: 'rooted',
+        icon: 'frozen',
+        tone: 'harm',
+        title: 'Przykuty',
+        text: 'Nie może zrobić kroku; wciąż uderza, strzela i pracuje.',
+        secondsLeft: 3,
+        until: null,
+      },
+    ]);
+    expect(effectsOf(rooted, OWN, rootTicks)).toEqual([]);
+  });
+
   it('lists the map’s rules for the person in one entry, but not another seat’s person’s', () => {
     const flags = MISSION_BEHAVIOUR.NEEDS_FROZEN | MISSION_BEHAVIOUR.WALKS_SLOWLY;
     const ruled = soldier(GOOD_SWORD_SHORT, 0, { drain: 'none' }, { MissionBehaviour: { flags } });

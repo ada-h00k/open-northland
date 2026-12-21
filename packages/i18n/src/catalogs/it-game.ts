@@ -550,6 +550,10 @@ export const itGame = {
         text: 'Perde {hp} punti di salute al secondo e non guarisce.',
         until: 'Finché non mangia.',
       },
+      rooted: {
+        title: 'Inchiodato',
+        text: 'Non può fare un passo; colpisce, tira e lavora ancora.',
+      },
       frost: {
         title: { chilled: 'Infreddolito', frozen: 'Congelato' },
         chilled: 'Cammina, combatte e lavora il {pct}% più lentamente.',
@@ -1174,6 +1178,7 @@ export const itGame = {
         'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di deviare ogni freccia',
       thrown: 'Lanciato sul nemico che si avvicina',
       stun: 'Stordisce il colpito per {seconds} s',
+      root: 'Inchioda il colpito sul posto per {seconds} s',
       companyHold: 'Blocca il bisogno di compagnia per {minutes} min',
       uses: '{count} sorsi',
       throws: '{count} lanci',
@@ -1768,7 +1773,7 @@ export const itGame = {
         },
         giveThrowingAxes: {
           label: 'Asce da lancio',
-          tip: "I soldati con spada o lancia prendono un'Ascia da lancio dal magazzino e la lanciano prima del corpo a corpo. Chi viene colpito resta stordito. Gli arcieri non ne prendono.",
+          tip: "I soldati con spada o lancia prendono un'Ascia da lancio dal magazzino e la lanciano prima del corpo a corpo. Chi viene colpito resta stordito e inchiodato sul posto. Gli arcieri non ne prendono.",
         },
         givePoison: {
           label: 'Veleno',
