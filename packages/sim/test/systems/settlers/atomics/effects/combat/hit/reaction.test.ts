@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addCurrentAtomic,
   addPerson,
   CurrentAtomic,
   Equipment,
@@ -13,12 +14,15 @@ import {
   PlayerOrder,
   Position,
   SettlerNeeds,
+  Stance,
 } from '../../../../../../../src/components/index.js';
 import type { Entity } from '../../../../../../../src/ecs/world.js';
 import { cellAnchorNode, fx, Simulation } from '../../../../../../../src/index.js';
 import { DRAIN_RELIEF_DRINK_LEVEL } from '../../../../../../../src/systems/lifecycle/needs/draughts.js';
 import { onNodeCentre } from '../../../../../../../src/systems/movement/nav-state.js';
+import { MILITARY_MODE } from '../../../../../../../src/systems/readviews/index.js';
 import {
+  ATTACKED_ATOMIC_ID,
   applyPendingHitReactions,
   type PendingHitReaction,
 } from '../../../../../../../src/systems/settlers/atomics/effects/combat/hit/reaction.js';
@@ -70,6 +74,19 @@ function stage(): { sim: Simulation; thrower: Entity; target: Entity } {
   const thrower = settlerAt(sim, 1, 1);
   sim.world.mut(thrower, Owner).player = ENEMY_PLAYER;
   return { sim, thrower, target: settlerAt(sim, 3, 1) };
+}
+
+/** A settler who fights, though no soldier, walking an errand of his own toward {@link GOAL} that no order
+ *  of the player's gave him. A blow does not turn him on its striker as it turns a soldier. */
+function errandWalker(sim: Simulation): Entity {
+  const walker = settlerAt(sim, 3, 1);
+  sim.world.add(walker, Stance, { mode: MILITARY_MODE.DEFEND, anchorCell: null });
+  const cell = sim.terrain?.nodeAt(GOAL.hx, GOAL.hy);
+  if (cell === undefined) throw new Error('setup: the fixture map has no goal cell');
+  sim.world.add(walker, MoveGoal, { cell });
+  for (let i = 0; i < WALK_TICKS; i++) sim.step();
+  if (!sim.world.has(walker, PathFollow)) throw new Error('setup: the walker stands');
+  return walker;
 }
 
 /** Land one stunning missile of `thrower` on `target` and apply what it leaves. */
@@ -124,6 +141,40 @@ describe("a thrown good's stun", () => {
     expect(stunned(sim, target)).toBe(true);
     expect(sim.world.has(target, PlayerOrder)).toBe(true);
     expect(sim.world.get(target, Equipment).misc[0]).toEqual({ goodType: MEAD, degreeOfUse: fx.fromInt(0) });
+  });
+
+  it("keeps the errand's end a blow of the same tick raised, so he stands to fight after the stun", () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassCellMap(12, 4) });
+    const walker = errandWalker(sim);
+    // An earlier blow of the tick halted him before the axe's stun was collected.
+    const pending: PendingHitReaction[] = [
+      { kind: 'halt', victim: walker },
+      { kind: 'stun', victim: walker, ticks: STUN_TICKS },
+    ];
+    applyPendingHitReactions(sim.world, ctxOf(sim), pending);
+    expect(stunned(sim, walker)).toBe(true);
+    expect(sim.world.has(walker, PathFollow)).toBe(false);
+    expect(sim.world.has(walker, MoveGoal)).toBe(false);
+  });
+
+  it('ends that errand on a later blow of the stun too', () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassCellMap(12, 4) });
+    const walker = errandWalker(sim);
+    addCurrentAtomic(sim.world, walker, {
+      atomicId: ATTACKED_ATOMIC_ID,
+      duration: STUN_TICKS,
+      effect: { kind: 'stunned' },
+      targetEntity: null,
+      targetTile: null,
+    });
+    const thrower = settlerAt(sim, 1, 1);
+    sim.world.mut(thrower, Owner).player = ENEMY_PLAYER;
+    const pending: PendingHitReaction[] = [];
+    const ctx = ctxOf(sim);
+    resolveCombatHit(sim.world, ctx, thrower, walker, { damage: BLOW }, pending, 'projectile');
+    applyPendingHitReactions(sim.world, ctx, pending);
+    expect(stunned(sim, walker)).toBe(true);
+    expect(sim.world.has(walker, PathFollow)).toBe(false);
   });
 
   it('starts its full time again on a body it already holds', () => {

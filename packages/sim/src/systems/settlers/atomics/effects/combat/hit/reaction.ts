@@ -77,7 +77,9 @@ export function applyPendingHitReactions(
     if (isFrozen(world, reaction.victim)) continue;
     const stunTicks = stuns?.get(reaction.victim);
     if (stunTicks !== undefined) {
-      // The victim's one stun stands in for every other reaction to this tick's blows.
+      // The victim's one stun stands in for every other reaction to this tick's blows, except that a halt
+      // still ends his errand, so he stands to fight once the stun is over.
+      if (reaction.kind === 'halt') clearNavState(world, reaction.victim);
       if (reaction.kind !== 'stun') continue;
       stuns?.delete(reaction.victim);
       addCurrentAtomic(world, reaction.victim, {
@@ -128,8 +130,11 @@ export function collectHitReaction(
   const victim = trySettlerIdentity(world, ctx.content, target);
   if (victim === undefined) return;
   const current = world.tryGet(target, CurrentAtomic);
-  // A stunned body stands its stun out.
-  if (current?.effect.kind === 'stunned') return;
+  // A stunned body stands its stun out, flinching at nothing, yet a blow still ends its errand.
+  if (current?.effect.kind === 'stunned') {
+    if (walksItsOwnErrand(world, ctx, target)) pending.push({ kind: 'halt', victim: target });
+    return;
+  }
   const staggerAnim = boundAtomicAnimation(ctx.content, victim, ATTACKED_ATOMIC_ID);
   if (staggerAnim !== undefined && !isTravelling(world, target) && interruptible(ctx, victim, current)) {
     pending.push({
