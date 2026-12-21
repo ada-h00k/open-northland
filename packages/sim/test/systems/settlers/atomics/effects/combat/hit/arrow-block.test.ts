@@ -122,13 +122,13 @@ function setup(victimJob: number, chancePct = CERTAIN_PCT, naturalPct?: number) 
   return { sim, shooter, victim };
 }
 
-/** Land one arrow (a stone when `siege`) loosed from `from` on `victim`, and the events it raised. */
+/** Land one arrow, siege stone or thrown javelin loosed from `from` on `victim`, and the events it raised. */
 function landShot(
   sim: Simulation,
   shooter: Entity,
   victim: Entity,
   from: { hx: number; hy: number } | undefined,
-  siege = false,
+  missile: 'arrow' | 'stone' | 'thrown' = 'arrow',
 ) {
   if (from === undefined) throw new Error('missing neighbour');
   const origin = positionOfNode(from.hx, from.hy);
@@ -153,7 +153,8 @@ function landShot(
     cover: null,
     launchTick: fixtureTick(sim),
     landTick: fixtureTick(sim),
-    impact: siege ? { smokeTicks: null } : null,
+    impact: missile === 'stone' ? { smokeTicks: null } : null,
+    ...(missile === 'thrown' ? { thrown: true } : {}),
   });
   const before = sim.events.current().length;
   projectileSystem(sim.world, nextTickCtxOf(sim));
@@ -241,16 +242,25 @@ describe("a nation's soldiers block an arrow by nature", () => {
 
 describe('an arrow nothing can block', () => {
   it('lands a siege shot and a shot on a weapon without a chance, drawing no roll', () => {
-    for (const [job, siege] of [
-      [SHIELD_BEARER, true],
-      [PLAIN_SWORDSMAN, false],
+    for (const [job, shot] of [
+      [SHIELD_BEARER, 'stone'],
+      [PLAIN_SWORDSMAN, 'arrow'],
     ] as const) {
       const { sim, shooter, victim } = setup(job);
       const rolls = sim.rng.getState();
-      const events = landShot(sim, shooter, victim, EAST, siege);
+      const events = landShot(sim, shooter, victim, EAST, shot);
       expect(sim.rng.getState()).toBe(rolls);
       expect(events.some((e) => e.kind === 'projectileHit')).toBe(true);
       expect(sim.world.get(victim, Health).hitpoints).toBe(HITPOINTS - ARROW_DAMAGE);
     }
+  });
+
+  it("lets a thrown javelin past a certain shield and a nation's certain block, drawing no roll", () => {
+    const { sim, shooter, victim } = setup(SHIELD_BEARER, CERTAIN_PCT, CERTAIN_PCT);
+    const rolls = sim.rng.getState();
+    const events = landShot(sim, shooter, victim, EAST, 'thrown');
+    expect(sim.rng.getState()).toBe(rolls);
+    expect(events.map((e) => e.kind)).toEqual(['projectileHit']);
+    expect(sim.world.get(victim, Health).hitpoints).toBe(HITPOINTS - ARROW_DAMAGE);
   });
 });

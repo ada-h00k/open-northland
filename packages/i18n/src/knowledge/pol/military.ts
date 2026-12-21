@@ -256,6 +256,7 @@ export const MILITARY: ArticleGroup = {
             'Przełącznik Oszczepy u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią; łucznicy ich nie biorą. Nacja, która nie wytwarza Oszczepów, widzi przełącznik, gdy ma choć jeden w magazynach.',
             'Rzuca się nim w ludzi i zwierzęta, nigdy w budynki, palisady ani pojazdy. Łucznik, którego łuk sięga wroga, strzela zamiast rzucać, a żołnierz na wieży nie rzuca.',
             'Rzut żołnierza może chybić tak jak strzała, rzut bohatera nigdy. Rzut nie daje doświadczenia bojowego.',
+            'Rzut zatruwa trafionego, gdy rzucający nosi [[good:poison|Truciznę]], ale nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]], który zostaje wtedy nietknięty. Rzutu nie zatrzyma tarcza, blokada strzał nacji ani [[good:potion_bark_skin|Mikstura Korowej Skóry]].',
           ],
         },
         {

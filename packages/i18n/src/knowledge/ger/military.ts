@@ -256,6 +256,7 @@ export const MILITARY: ArticleGroup = {
             'Der Schalter Wurfspeere des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem; Bogenschützen nehmen keinen. Ein Volk, das keine Wurfspeere herstellt, sieht den Schalter, sobald es einen im Lager hat.',
             'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Bogenschütze, dessen Bogen den Feind erreicht, schießt stattdessen, und ein Soldat auf einem Turm wirft nicht.',
             'Der Wurf eines Soldaten kann wie ein Pfeil danebengehen, der eines Helden nie. Ein Wurf bringt keine Kampferfahrung.',
+            'Ein Wurf vergiftet das Opfer, wenn der Werfer [[good:poison|Gift]] trägt, brennt aber nie durch [[good:greek_fire|Griechisches Feuer]], das dabei unverbraucht bleibt. Weder ein Schild noch der Pfeilblock eines Volkes noch ein [[good:potion_bark_skin|Rindenhauttrank]] hält einen Wurf auf.',
           ],
         },
         {

@@ -262,6 +262,7 @@ export const MILITARY: ArticleGroup = {
             "L'interruttore Giavellotti dell'Assistente manda a prenderne uno ogni soldato con spada o lancia; gli arcieri non ne prendono. Una nazione che non produce Giavellotti vede l'interruttore quando ne ha uno nei magazzini.",
             "Si lancia contro persone e animali, mai contro edifici, palizzate o veicoli. Un arciere il cui arco raggiunge il nemico tira con l'arco, e un soldato su una torre non lancia.",
             'Il lancio di un soldato può deviare come una freccia, quello di un eroe mai. Un lancio non dà esperienza di combattimento.',
+            'Un lancio avvelena il bersaglio quando chi lancia porta il [[good:poison|Veleno]], ma non brucia mai con il [[good:greek_fire|Fuoco greco]], che resta intatto. Né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_bark_skin|Pozione pelle di corteccia]] fermano un lancio.',
           ],
         },
         {

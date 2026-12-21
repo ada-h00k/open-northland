@@ -256,6 +256,7 @@ export const MILITARY: ArticleGroup = {
             "The Assistant's Javelins switch sends each soldier with a sword or a spear for one; bowmen take none. A nation that does not make Javelins sees the switch once it has one in its stores.",
             'It is thrown at people and animals, never at buildings, stockades or vehicles. An archer whose bow reaches the enemy shoots instead, and a soldier on a tower does not throw.',
             "A soldier's throw can stray like an arrow, a hero's never does. A throw earns no combat experience.",
+            "A throw poisons its victim when the thrower carries [[good:poison|Poison]], but it never burns from [[good:greek_fire|Greek Fire]], which it leaves unspent. No shield, nation's arrow block or [[good:potion_bark_skin|Bark Skin Potion]] stops a throw.",
           ],
         },
         {
