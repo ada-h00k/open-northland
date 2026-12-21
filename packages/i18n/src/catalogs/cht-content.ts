@@ -68,6 +68,7 @@ export const chtContent = {
     work_animal_farm: '畜牧場',
     work_tailor_00: '一級裁縫鋪',
     work_tailor_01: '二級裁縫鋪',
+    work_tailor_02: '三級裁縫鋪',
     work_pottery_00: '一級製陶坊',
     work_pottery_01: '二級製陶坊',
     work_pottery_02: '三級製陶坊',

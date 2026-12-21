@@ -556,6 +556,20 @@ describe('selection details panel model', () => {
     expect(top.orders?.upgrade).toBeNull();
   });
 
+  it("ends a house's tiers at the first its set draws no look of", () => {
+    const ctx: UnitPanelModelContext = {
+      ...sandboxCtx(),
+      houseUpgradedLook: (house, tier) => (tier === BUILDING_HOME_03 ? undefined : house.look),
+    };
+    const model = buildUnitPanelModel(
+      snapshotOf([buildingEntity(1, BUILDING_HOME_00)], 1),
+      new Set([1]),
+      ctx,
+    );
+    if (model.kind !== 'building') throw new Error('expected a building panel');
+    expect(model.orders?.upgrade?.further.map((tier) => tier.typeId)).toEqual([BUILDING_HOME_02]);
+  });
+
   it('refuses Upgrade, every tier with it, on a home its map holds to its tier', () => {
     const held = buildUnitPanelModel(
       snapshotOf([buildingEntity(1, BUILDING_HOME_00, { components: { UpgradeLocked: {} } })], 1),

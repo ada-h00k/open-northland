@@ -68,6 +68,7 @@ export const plContent = {
     work_animal_farm: 'Ferma bydła',
     work_tailor_00: 'Zakład krawiecki (poziom 1)',
     work_tailor_01: 'Zakład krawiecki (poziom 2)',
+    work_tailor_02: 'Zakład krawiecki (poziom 3)',
     work_pottery_00: 'Warsztat garncarski (poziom 1)',
     work_pottery_01: 'Warsztat garncarski (poziom 2)',
     work_pottery_02: 'Warsztat garncarski (poziom 3)',

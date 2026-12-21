@@ -97,8 +97,8 @@ const SOURCES: BuildingSetSources = {
     house(TEMPLE, 'work_temple'),
     house(WALL, 'defence_wall'),
   ],
-  // The viking may build the first home, the temple and the wall; the second home comes by upgrade.
-  tribes: [tribe(VIKING, 'viking', [HOME_0, TEMPLE, WALL]), tribe(WERESNAKE, 'weresnake', [])],
+  // The viking may build both homes, the temple and the wall.
+  tribes: [tribe(VIKING, 'viking', [HOME_0, HOME_1, TEMPLE, WALL]), tribe(WERESNAKE, 'weresnake', [])],
   buildingBobs: [
     { tribeId: VIKING, editName: 'viking home', level: 0, typeId: HOME_0 },
     { tribeId: VIKING, editName: 'viking home', level: 1, typeId: HOME_1 },
@@ -448,6 +448,17 @@ describe('building sets', () => {
     expect(refusal((d) => vikingLooks(d).splice(1, 1))).toMatch(
       /set "viking": "home_level_00" upgrades to "home_level_01", which the set lacks/,
     );
+  });
+
+  it("lets a set lack a tier its nation may not build, so another nation's chain may reach higher", () => {
+    const lowerChain = {
+      ...SOURCES,
+      tribes: [tribe(VIKING, 'viking', [HOME_0, TEMPLE, WALL]), tribe(WERESNAKE, 'weresnake', [])],
+      buildingBobs: SOURCES.buildingBobs.filter((row) => row.typeId !== HOME_1),
+    };
+    const d = doc();
+    vikingLooks(d).splice(1, 1);
+    expect(parseBuildingSets(d, lowerChain).buildingLooks.map((look) => look.typeId)).not.toContain(HOME_1);
   });
 
   it('refuses a tribe whose sets offer a type it may build only on maps, or not at all', () => {

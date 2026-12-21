@@ -331,9 +331,17 @@ describe.runIf(hasRealIr())('real IR invariants', () => {
       );
     const defaultLook = (set: string, typeId: number) =>
       real.buildingLooks.find((look) => look.set === set && look.typeId === typeId && look.mapOnly !== true);
+    const nationOf = new Map(real.buildingSets.map((s) => [s.id, s.nation]));
+    const housesOf = new Map(real.tribes.map((t) => [t.typeId, t.permissions?.house]));
+    // A nation that may not build a tier stops a level lower, so its set draws no look of it.
+    const mayBuild = (set: string, typeId: number): boolean => {
+      const nation = nationOf.get(set);
+      return nation === undefined || (housesOf.get(nation)?.includes(typeId) ?? true);
+    };
     for (const look of real.buildingLooks) {
       const b = byTypeId.get(look.typeId);
       if (b?.upgradeTarget === undefined || look !== defaultLook(look.set, look.typeId)) continue;
+      if (!mayBuild(look.set, b.upgradeTarget)) continue;
       const target = defaultLook(look.set, b.upgradeTarget);
       const name = `${look.set}: '${b.id}' → ${b.upgradeTarget}`;
       expect(target, `${name} has no look in the set`).toBeDefined();

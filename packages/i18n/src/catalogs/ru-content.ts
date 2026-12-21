@@ -68,6 +68,7 @@ export const ruContent = {
     work_animal_farm: 'Скотный двор',
     work_tailor_00: 'Мастерская портного (уровень 1)',
     work_tailor_01: 'Мастерская портного (уровень 2)',
+    work_tailor_02: 'Мастерская портного (уровень 3)',
     work_pottery_00: 'Гончарня (уровень 1)',
     work_pottery_01: 'Гончарня (уровень 2)',
     work_pottery_02: 'Гончарня (уровень 3)',

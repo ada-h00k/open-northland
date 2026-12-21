@@ -57,6 +57,9 @@ export interface UnitPanelModelContext {
   readonly houseNation: (house: systems.HouseKey) => number | undefined;
   /** What raising a house costs before the match's cost factor: from scratch, or to an upgrade target. */
   readonly houseCost: (house: systems.HouseKey, upgradeTarget?: number) => readonly GoodQuantity[];
+  /** The look a house rises to at a tier above its type (`houseUpgradedLook`), undefined where its set
+   *  draws none. Absent offers every tier of the type's chain. */
+  readonly houseUpgradedLook?: ((house: systems.HouseKey, tier: number) => number | undefined) | undefined;
   readonly goods: readonly GoodDef[];
   /** The content jobs, so the panel can name a bound settler's job even when it is not in the profession
    *  catalog. */

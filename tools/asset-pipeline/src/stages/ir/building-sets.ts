@@ -123,16 +123,10 @@ function recordLevels(rows: BuildingSetSources['buildingBobs']): Map<string, Map
   return out;
 }
 
-/** The building types `tribe` may build, its upgrade targets included; a tribe without permission
- *  tables may build every type. */
+/** The building types `tribe` may build, a tier it may upgrade to only when allowed itself; a tribe without
+ *  permission tables may build every type. */
 function buildableTypes(tribe: TribeRecord, sources: BuildingSetSources): Set<number> {
-  const upgradeOf = new Map(sources.buildings.map((b) => [b.typeId, b.upgradeTarget]));
-  const out = new Set(tribe.permissions?.house ?? sources.buildings.map((b) => b.typeId));
-  for (const typeId of out) {
-    const next = upgradeOf.get(typeId);
-    if (next !== undefined) out.add(next);
-  }
-  return out;
+  return new Set(tribe.permissions?.house ?? sources.buildings.map((b) => b.typeId));
 }
 
 export function parseBuildingSets(json: unknown, sources: BuildingSetSources): BuildingSetLanes {
@@ -193,7 +187,7 @@ export function parseBuildingSets(json: unknown, sources: BuildingSetSources): B
       });
     }
   }
-  checkUpgradesStayInSet(buildingLooks, sources, slugOf, fail);
+  checkUpgradesStayInSet(buildingSets, buildingLooks, sources, slugOf, fail);
   checkUnnamedLooksDefault(buildingLooks, slugOf, fail);
   checkStagedLooksUnchained(buildingLooks, sources, slugOf, fail);
   checkSharedTypesNeedNoNation(buildingSets, buildingLooks, sources, slugOf, fail);
@@ -234,19 +228,26 @@ function withTwinLooks(doc: BuildingSetsDocument, twins: readonly TwinLook[]): B
   };
 }
 
+/** A set holds the upgrade target of each of its types, unless its nation may not build the target: that
+ *  nation's houses stop a level lower, as one nation's chain may reach a level the others lack. */
 function checkUpgradesStayInSet(
+  sets: readonly BuildingSet[],
   looks: readonly BuildingLook[],
   sources: BuildingSetSources,
   slugOf: (typeId: number) => string,
   fail: (why: string) => never,
 ): void {
   const upgradeOf = new Map(sources.buildings.map((b) => [b.typeId, b.upgradeTarget]));
+  const nationOf = new Map(sets.map((set) => [set.id, set.nation]));
+  const housesOf = new Map(sources.tribes.map((tribe) => [tribe.typeId, tribe.permissions?.house]));
   const typesOfSet = new Set(looks.map((look) => key(look.set, look.typeId)));
   for (const look of looks) {
     const next = upgradeOf.get(look.typeId);
-    if (next !== undefined && !typesOfSet.has(key(look.set, next))) {
-      fail(`set "${look.set}": "${slugOf(look.typeId)}" upgrades to "${slugOf(next)}", which the set lacks`);
-    }
+    if (next === undefined || typesOfSet.has(key(look.set, next))) continue;
+    const nation = nationOf.get(look.set);
+    const allowed = nation === undefined ? undefined : housesOf.get(nation);
+    if (allowed !== undefined && !allowed.includes(next)) continue;
+    fail(`set "${look.set}": "${slugOf(look.typeId)}" upgrades to "${slugOf(next)}", which the set lacks`);
   }
 }
 

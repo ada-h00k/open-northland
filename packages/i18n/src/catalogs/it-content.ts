@@ -68,6 +68,7 @@ export const itContent = {
     work_animal_farm: 'Allevamento',
     work_tailor_00: 'Bottega del sarto 1',
     work_tailor_01: 'Bottega del sarto 2',
+    work_tailor_02: 'Bottega del sarto 3',
     work_pottery_00: 'Bottega del vasaio 1',
     work_pottery_01: 'Bottega del vasaio 2',
     work_pottery_02: 'Bottega del vasaio 3',

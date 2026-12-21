@@ -638,14 +638,14 @@ removes one. The pipeline stops on a pack without the file or with one that brea
 | `(set, houseType, variant)` | unique; at most one look of a pair without `variant` |
 | record and type | named by at most one look |
 | `mapOnly` | the look is placed by maps and scripts, never offered in a build menu |
-| upgrade | the upgrade target of a type in a set is in the set |
+| upgrade | the upgrade target of a type in a set is in the set, unless the set's nation may not build it (`allowhouse`): that nation's houses stop a level lower |
 | variant lines | a look's family body holds the body of every look its variant line reaches up the upgrade chain (below) |
 | unnamed look | a pair's look without `variant` is its first look that is not `mapOnly` |
 | stages | a look with more than one stage draws a type on no upgrade chain |
 | sets without a nation | their types have no workers, recipes, stock, shelter, vehicle or collect action |
 | footprint and hit points | every look of a type has both, or no look of the type has either (see below) |
 | `tribes[]` | every tribe whose `allowhouse` list in `rules/tribes/tribetypes.ini` names a house, once, with the set it builds, whose `nation` is that tribe |
-| complete sets | a tribe builds from its set and from every set without a nation; together they offer a look that is not `mapOnly` for every type the tribe allows and every upgrade target of those, and a look for every type the tribe has a house record for |
+| complete sets | a tribe builds from its set and from every set without a nation; together they offer a look that is not `mapOnly` for every type the tribe allows, and a look for every type the tribe has a house record for |
 
 Look order is palette order; a pair's first look that is not `mapOnly` is its default, the one the
 nation builds. A nation builds a type from its own set, else from the first set without a nation. An

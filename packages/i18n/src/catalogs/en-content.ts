@@ -68,6 +68,7 @@ export const enContent = {
     work_animal_farm: 'Cattle Farm',
     work_tailor_00: "Tailor's Workshop 1",
     work_tailor_01: "Tailor's Workshop 2",
+    work_tailor_02: "Tailor's Workshop 3",
     work_pottery_00: 'Pottery 1',
     work_pottery_01: 'Pottery 2',
     work_pottery_02: 'Pottery 3',

@@ -68,6 +68,7 @@ export const deContent = {
     work_animal_farm: 'Viehzüchterei',
     work_tailor_00: 'Näherei (Stufe 1)',
     work_tailor_01: 'Näherei (Stufe 2)',
+    work_tailor_02: 'Näherei (Stufe 3)',
     work_pottery_00: 'Töpferei (Stufe 1)',
     work_pottery_01: 'Töpferei (Stufe 2)',
     work_pottery_02: 'Töpferei (Stufe 3)',

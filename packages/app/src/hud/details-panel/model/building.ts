@@ -482,8 +482,11 @@ function ordersModel(
   };
 }
 
-/** The tiers above `def` on its upgrade chain, nearest first. */
-function tiersAbove(ctx: UnitPanelModelContext, def: BuildingDef): number[] {
+/** The tiers above `def` on its upgrade chain that `ent`'s house rises to, nearest first. A tier its set
+ *  draws no look of ends the line, as the sim refuses an upgrade there. */
+function tiersAbove(ctx: UnitPanelModelContext, def: BuildingDef, ent: SnapshotEntity): number[] {
+  const house = houseOf(ent);
+  const lookAt = ctx.houseUpgradedLook;
   const tiers: number[] = [];
   const visited = new Set([def.typeId]);
   for (
@@ -491,6 +494,7 @@ function tiersAbove(ctx: UnitPanelModelContext, def: BuildingDef): number[] {
     at !== undefined && !visited.has(at);
     at = buildingDef(ctx, at)?.upgradeTarget
   ) {
+    if (house !== undefined && lookAt !== undefined && lookAt(house, at) === undefined) break;
     visited.add(at);
     tiers.push(at);
   }
@@ -523,7 +527,7 @@ function upgradeLevels(
       : finished
         ? true
         : copy.upgradeUnfinished;
-  return tiersAbove(ctx, def).map((typeId, i) => {
+  return tiersAbove(ctx, def, ent).map((typeId, i) => {
     if (refusal === true && tribe !== undefined)
       refusal = ctx.technologyReason?.(snapshot, 'house', typeId, tribe, ownerPlayerOf(ent)) ?? true;
     return {
@@ -543,7 +547,7 @@ function upgradeToLevel(
 ): number | null {
   const target = upgradeTargetOf(ent);
   if (def === undefined || target === undefined) return null;
-  const step = tiersAbove(ctx, def).indexOf(target);
+  const step = tiersAbove(ctx, def, ent).indexOf(target);
   return step < 0 ? null : shownLevel(ent) + step + 1;
 }
 

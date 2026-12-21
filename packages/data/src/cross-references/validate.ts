@@ -683,9 +683,12 @@ function checkBuildingLooks(set: ContentSet, { goodIds, buildingIds, tribeIds }:
 }
 
 /** An upgrade raises a house to a look of the next tier in its own set, so every tier a look's type
- *  upgrades to needs a look there that is not map-only. */
+ *  upgrades to needs a look there that is not map-only. A set whose nation may not build the tier needs
+ *  none: its houses stop a level lower, as one nation's chain may reach a level the others lack. */
 function upgradeTiersWithoutLook(set: ContentSet): string[] {
   const upgradeOf = new Map(set.buildings.map((b) => [b.typeId, b.upgradeTarget]));
+  const nationOf = new Map(set.buildingSets.map((s) => [s.id, s.nation]));
+  const housesOf = new Map(set.tribes.map((t) => [t.typeId, t.permissions?.house]));
   const startable = new Set(
     set.buildingLooks
       .filter((look) => look.mapOnly !== true)
@@ -694,8 +697,11 @@ function upgradeTiersWithoutLook(set: ContentSet): string[] {
   const errors = new Set<string>();
   for (const look of set.buildingLooks) {
     const tier = upgradeOf.get(look.typeId);
-    if (tier !== undefined && !startable.has(`${look.set}\u0000${tier}`))
-      errors.add(`building set "${look.set}" upgrades type ${look.typeId} to ${tier} but has no look of it`);
+    if (tier === undefined || startable.has(`${look.set}\u0000${tier}`)) continue;
+    const nation = nationOf.get(look.set);
+    const allowed = nation === undefined ? undefined : housesOf.get(nation);
+    if (allowed !== undefined && !allowed.includes(tier)) continue;
+    errors.add(`building set "${look.set}" upgrades type ${look.typeId} to ${tier} but has no look of it`);
   }
   return [...errors];
 }

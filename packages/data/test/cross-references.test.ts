@@ -843,6 +843,25 @@ describe('validateCrossReferences', () => {
         vehicles: [{ typeId: 5, id: 'catapult', jobId: 54, hitpoints: 3000 }],
       },
     },
+    {
+      name: 'a set without a look of a tier its nation may not build',
+      overrides: {
+        ...BUILDING_LOOK_ROWS,
+        buildings: [
+          { typeId: 1, id: 'hut', kind: 'home', upgradeTarget: 2 },
+          { typeId: 2, id: 'hall', kind: 'home' },
+        ],
+        tribes: [
+          {
+            typeId: 1,
+            id: 'viking',
+            kind: 'civilization',
+            permissions: { job: [], house: [1], good: [] },
+          },
+        ],
+        buildingLooks: [BUILDING_LOOK],
+      },
+    },
   ];
 
   it.each(ACCEPT_CASES)('accepts $name', ({ overrides }) => {

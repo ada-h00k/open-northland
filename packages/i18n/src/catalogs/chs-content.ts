@@ -68,6 +68,7 @@ export const chsContent = {
     work_animal_farm: '畜牧场',
     work_tailor_00: '一级裁缝铺',
     work_tailor_01: '二级裁缝铺',
+    work_tailor_02: '三级裁缝铺',
     work_pottery_00: '一级制陶坊',
     work_pottery_01: '二级制陶坊',
     work_pottery_02: '三级制陶坊',
