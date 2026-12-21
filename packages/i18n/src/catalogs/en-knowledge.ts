@@ -159,7 +159,6 @@ export const enKnowledge = {
     good: {
       effect: 'Effect',
       obtain: 'How to get it',
-      madeOnlyBy: 'Made only by: {tribes}',
       fills: 'Made at:',
       gatheredBy: 'Gathered by:',
       formed: "Forms in a soldier's bag from one unit of each:",

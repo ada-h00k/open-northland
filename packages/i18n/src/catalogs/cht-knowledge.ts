@@ -158,7 +158,6 @@ export const chtKnowledge = {
     good: {
       effect: '效果',
       obtain: '獲取方式',
-      madeOnlyBy: '僅由以下民族製作：{tribes}',
       fills: '產自：',
       gatheredBy: '採集者：',
       formed: '士兵同時攜帶以下物品各一份時，自動合成：',

@@ -159,7 +159,6 @@ export const ruKnowledge = {
     good: {
       effect: 'Действие',
       obtain: 'Как получить',
-      madeOnlyBy: 'Делают только: {tribes}',
       fills: 'Делается в:',
       gatheredBy: 'Добывает:',
       formed: 'Получается в сумке солдата из одной единицы каждого:',

@@ -159,7 +159,6 @@ export const plKnowledge = {
     good: {
       effect: 'Działanie',
       obtain: 'Jak zdobyć',
-      madeOnlyBy: 'Wytwarzają tylko: {tribes}',
       fills: 'Powstaje w:',
       gatheredBy: 'Pozyskuje:',
       formed: 'Powstaje w ekwipunku żołnierza z jednej sztuki każdego:',

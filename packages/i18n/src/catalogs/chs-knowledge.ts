@@ -158,7 +158,6 @@ export const chsKnowledge = {
     good: {
       effect: '效果',
       obtain: '获取方式',
-      madeOnlyBy: '仅由以下民族制作：{tribes}',
       fills: '产自：',
       gatheredBy: '采集者：',
       formed: '士兵同时携带以下物品各一份时，自动合成：',

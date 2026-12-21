@@ -177,7 +177,6 @@ export const itKnowledge = {
     good: {
       effect: 'Effetto',
       obtain: 'Come ottenerla',
-      madeOnlyBy: 'Prodotta solo da: {tribes}',
       fills: 'Prodotta in:',
       gatheredBy: 'Raccolta da:',
       formed: "Si formano nella bisaccia di un soldato da un'unità di ciascuno:",

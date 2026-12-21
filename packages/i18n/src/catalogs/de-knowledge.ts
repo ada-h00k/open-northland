@@ -177,7 +177,6 @@ export const deKnowledge = {
     good: {
       effect: 'Wirkung',
       obtain: 'So bekommst du sie',
-      madeOnlyBy: 'Nur hergestellt von: {tribes}',
       fills: 'Entsteht in:',
       gatheredBy: 'Abgebaut von:',
       formed: 'Entsteht im Gepäck eines Soldaten aus je einer Einheit:',

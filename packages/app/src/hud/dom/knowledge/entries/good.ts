@@ -115,12 +115,9 @@ export function obtainBlock(
   // An opened part forms it too, holding the share of the good's rated uses that part has left, rounded up.
   const openedUses = good.equip?.formsFromOpened === true ? good.equip.uses : undefined;
   if (sources.length === 0 && fills.length === 0 && workers.length === 0 && parts.length === 0) return null;
-  const makers = context.base.goodMakers.get(good.typeId);
-  const onlyBy = context.base.tribes.filter((tribe) => makers?.has(tribe.typeId)).map((tribe) => tribe.name);
   return {
     node: section(
       title,
-      makers === undefined ? null : paragraph(formatMessage(text.madeOnlyBy, { tribes: onlyBy.join(', ') })),
       sources.length === 0 ? null : recipeTable(context, sources),
       parts.length === 0 ? null : paragraph(text.formed, ' ', links(parts.map((p) => goodLink(context, p)))),
       parts.length === 0 || openedUses === undefined
