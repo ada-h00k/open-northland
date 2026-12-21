@@ -9,11 +9,6 @@ import type { SceneDefinition } from '../types.js';
 
 const { Health, Position, Stance, ThrowCooldown, writeEquipSlot } = components;
 
-/**
- * Viking soldiers with throwing axes against Frank long bowmen who never shoot back, a lane each. A bowman
- * stands or walks away; every axe that strikes stuns him, so the thrower walks up and lands his blow. The
- * last lanes carry a javelin as well and throw both, each on its own wait.
- */
 interface Lane {
   readonly who: (typeof ARMED)[keyof typeof ARMED];
   readonly flees: boolean;
@@ -98,6 +93,11 @@ function build(sim: Simulation): void {
 const PILED = (PILES.states * (PILES.states + 1)) / 2;
 const BOTH_GOODS = 2;
 
+/**
+ * Viking soldiers with throwing axes against Frank long bowmen who never shoot back, a lane each. A bowman
+ * stands or walks away; every axe that strikes stuns him, so the thrower walks up and lands his blow. The
+ * last lanes carry a javelin as well and throw both, each on its own wait.
+ */
 export const throwingAxeScene: SceneDefinition = {
   id: 'throwing-axe',
   seed: 43,

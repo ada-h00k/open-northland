@@ -229,8 +229,6 @@ const thrownInput = (slug: string, input: string) => (base: KnowledgeBase) => {
     ?.amount;
 };
 
-/** The facts of thrown good `slug`, under `key`: its band, blow on a bare target, wait, throws, stun and
- *  what one is forged from. */
 /** The facts an article reads for a thrown good; `stuns` adds its stun time, which only a stunning good has. */
 function thrownFacts(key: string, slug: string, stuns = false): Record<string, Fact> {
   const thrown = thrownOf(slug);
