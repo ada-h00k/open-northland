@@ -10,8 +10,8 @@ import {
 
 // The throws of the carried goods. The soldier bodies carry a spear throw and an axe throw the original
 // binds to no atomic; Open Northland binds each for every fighting job whose body draws it, timed off the
-// tribe's spear attack. A soldier of another weapon class whose own body lacks the throw, and an unarmed
-// one, throws as the tribe's spearman, whose body holds it.
+// tribe's spear attack. A soldier whose own body lacks the throw throws as the tribe's spearman, whose body
+// holds it.
 
 /** The attack slot a fighting job binds. */
 const ATTACK_ATOMIC = 81;
@@ -95,9 +95,7 @@ function bindThrow(
   for (const { jobType, atomicId } of tribe.atomicBindings) {
     if (atomicId !== ATTACK_ATOMIC || bindings.some((b) => b.jobType === jobType)) continue;
     if (tribe.atomicBindings.some((b) => b.jobType === jobType && b.atomicId === clip.atomicId)) continue;
-    // An unarmed soldier's body may list a throw it draws no frame of, so only a weapon class throws in
-    // its own body.
-    const own = armed(tables, jobType) ? throwBody(tables, tribe.typeId, jobType, clip) : undefined;
+    const own = throwBody(tables, tribe.typeId, jobType, clip);
     const lookJob =
       own === undefined &&
       spearman !== undefined &&
@@ -161,9 +159,6 @@ function spearmanOf(tables: ThrowClipTables<ThrowTribe>, tribe: number): GfxAnim
     .filter((g) => tables.jobs.find((j) => j.typeId === g.job)?.plays?.hero === undefined)
     .sort((a, b) => b.job - a.job)[0];
 }
-
-const armed = (tables: ThrowClipTables<ThrowTribe>, job: number): boolean =>
-  tables.jobs.find((j) => j.typeId === job)?.plays?.armed === true;
 
 /** Whether `job` is a soldier of the profession `spearJob` plays, no hero. */
 function inRanksOf(tables: ThrowClipTables<ThrowTribe>, job: number, spearJob: number): boolean {

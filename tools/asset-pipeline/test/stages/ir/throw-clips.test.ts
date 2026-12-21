@@ -114,13 +114,6 @@ describe('withEngineThrowClips', () => {
     }
   });
 
-  it('has an unarmed soldier throw as the spearman even when his own body lists the throw', () => {
-    const source = tables();
-    source.tribes[0]?.atomicBindings.push({ jobType: SOLDIER, atomicId: ATTACK, animation: 'fist_attack' });
-    const out = withEngineThrowClips(source);
-    expect(out.gfxAtomics.find((g) => g.action === THROW && g.job === SOLDIER)?.lookJob).toBe(SPEARMAN);
-  });
-
   it('times the throw off the spear attack, releasing as the spear leaves the hand', () => {
     const clip = withEngineThrowClips(tables()).atomicAnimations.find(
       (a) => a.name === 'viking_soldier_throw',
