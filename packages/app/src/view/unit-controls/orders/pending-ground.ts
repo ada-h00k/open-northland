@@ -236,6 +236,7 @@ function orderActors(command: PlayerCommand): OrderActor[] {
     case 'cancelTraining':
     case 'orderCoinDrill':
     case 'learn':
+    case 'practiseTrade':
     case 'setWorkFlag':
     case 'setGatherGood':
     case 'clearHaulFlag':
