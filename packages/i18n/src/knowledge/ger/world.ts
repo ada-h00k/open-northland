@@ -646,7 +646,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 '[[job:sewer|Näher]]',
-                '[[good:armor_wool|Waffenrock]], [[good:armor_leather|Lederrüstung]], [[good:parchment|Pergament]]',
+                '[[good:armor_wool|Waffenrock]], [[good:armor_leather|Lederrüstung]]',
                 '-',
               ],
             ],

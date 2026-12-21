@@ -623,7 +623,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 '[[job:sewer|Krawiec]]',
-                '[[good:armor_wool|Tunika]], [[good:armor_leather|Skórzana Zbroja]], [[good:parchment|Pergamin]]',
+                '[[good:armor_wool|Tunika]], [[good:armor_leather|Skórzana Zbroja]]',
                 '-',
               ],
             ],

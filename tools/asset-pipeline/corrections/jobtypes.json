@@ -1,7 +1,7 @@
 {
   "reason": "Zawód 6 nazywa się w danych „civilist” (germanizm od „Zivilist”); angielska tabela tekstów gry nazywa go „Civilian”, więc nazwa zawodu w mapie to „civilian”. Pięć zawodów załóg pojazdów ma w danych tylko dwie nazwy: „vehicle_cart” trzy razy (typy 50, 51 i 55) i „vehicle_ship” dwa razy (52 i 53). Mapa nazywa zawód nazwą, więc nazwa musi wskazywać jeden zawód. Każdy dostaje nazwę od swojego pojazdu (zawód = typ pojazdu + 49): vehicle_handcart, vehicle_oxcart, vehicle_ship_small, vehicle_ship_big, vehicle_cart_no_ox; vehicle_catapult (54) już ją ma. Mapy oryginału z dawną nazwą czyta importer jako pierwszy z tych zawodów, jak dotąd.",
   "file": "Data/logic/jobtypes.ini",
-  "sha256": "1bd8f2162fd406a73d1efd1d7b58143fa9027eabbc0f79d9e128ca31c59f6a30",
+  "sha256": "1ca44cdeb210b603411852b23a82962bf4226c5d260563fb6d5fab5ebd408bcb",
   "lines": [
     {
       "line": 62,
@@ -9,27 +9,27 @@
       "to": "name \"civilian\""
     },
     {
-      "line": 551,
+      "line": 552,
       "from": "name \"vehicle_cart\"",
       "to": "name \"vehicle_handcart\""
     },
     {
-      "line": 557,
+      "line": 558,
       "from": "name \"vehicle_cart\"",
       "to": "name \"vehicle_oxcart\""
     },
     {
-      "line": 563,
+      "line": 564,
       "from": "name \"vehicle_ship\"",
       "to": "name \"vehicle_ship_small\""
     },
     {
-      "line": 570,
+      "line": 571,
       "from": "name \"vehicle_ship\"",
       "to": "name \"vehicle_ship_big\""
     },
     {
-      "line": 584,
+      "line": 585,
       "from": "name \"vehicle_cart\"",
       "to": "name \"vehicle_cart_no_ox\""
     }

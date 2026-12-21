@@ -634,7 +634,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 '[[job:sewer|Портной]]',
-                '[[good:armor_wool|Туника]], [[good:armor_leather|Кожаные Доспехи]], [[good:parchment|Пергамент]]',
+                '[[good:armor_wool|Туника]], [[good:armor_leather|Кожаные Доспехи]]',
                 '-',
               ],
             ],

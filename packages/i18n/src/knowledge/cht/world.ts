@@ -580,11 +580,7 @@ export const WORLD: ArticleGroup = {
                 '[[good:spear_iron|鐵矛]]、[[good:sword_short|短劍]]',
                 '[[good:sword_long|長劍]]、[[good:armor_chain|鎖甲]]、[[good:armor_plate|板甲]]',
               ],
-              [
-                '[[job:sewer|裁縫]]',
-                '[[good:armor_wool|布甲]]、[[good:armor_leather|皮甲]]、[[good:parchment|羊皮紙]]',
-                '-',
-              ],
+              ['[[job:sewer|裁縫]]', '[[good:armor_wool|布甲]]、[[good:armor_leather|皮甲]]', '-'],
             ],
             foot: '所有民族相同。這些職業的其他產品不消耗信仰。',
           },

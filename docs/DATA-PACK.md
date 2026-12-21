@@ -107,7 +107,9 @@ The pack's goods differ from the original's too:
   one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The Frank
   brewer brews beer from one water and one wheat, and every brewery stores wheat. Both smithies make the
   javelin from one wood and one iron, and only the Saracen smith has the rows to forge it. Every tailor's
-  workshop 2 (house type 19) makes the parchment from one leather, at the tunic's requirement. The mint no
+  workshop 2 (house type 19) makes the parchment from one leather, at the tunic's requirement, with action
+  95 (`<nation>_sewer_produce_parchment`): the tunic's clip without its Religion event and its leave and
+  enter house events, which no in-house program draws, so the tailor works unseen. The mint no
   longer strikes the food and stamina amulets; their goods stay defined. The amulets are struck with
   action 92 (`<nation>_coiner_produce_amulet`).
 - A work clip's rest and food events drain at one of four rates per tick of the clip, by how demanding
