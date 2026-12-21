@@ -153,6 +153,7 @@ export {
 } from './economy/haul-flag.js';
 export {
   experienceBonusTenths,
+  MASTERY_BONUS_TENTHS,
   OUTPUT_TENTHS_PER_UNIT,
   toolBonusTenths,
 } from './economy/production/bonus-output.js';
@@ -309,6 +310,7 @@ export {
 } from './progression/efficiency.js';
 export {
   BLOW_TAKEN_POINTS_RATE,
+  CARRIED_UNIT_WORK_TICKS,
   FIGHT_EXPERIENCE_FULL,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
@@ -318,6 +320,7 @@ export {
   MAX_EXPERIENCE_REPEATS,
   MELEE_BLOW_POINTS_RATE,
   SHOT_POINTS_RATE,
+  STANDARD_WORK_TICKS,
   STRUCTURE_BLOW_SHARE,
   slowedFightUnits,
   startingExperience,

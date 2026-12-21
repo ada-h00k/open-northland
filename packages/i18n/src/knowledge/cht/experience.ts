@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: '表中是一般工作。木材、狩獵、捕魚和建造的增長速度不同，見下表。[[article:gathering|採集]]時經驗減少每份的敲擊次數，工坊和屠宰時則增加額外產量。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
+          p: '表中按每份{{exp.standardWorkSeconds}}秒的一般工作計算。其他工作的增長速度不同，見下表。[[article:gathering|採集]]時經驗減少每份的敲擊次數。在工坊、屠宰以及[[job:farmer|農夫]]和[[job:herb_mush_guy|草藥師]]的田裡，經驗會增加額外產量：到100%時，每批和每塊收割的田多出{{exp.fieldBonusUnits}}份。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
         },
         {
           p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。搬運工沒有星標。',
@@ -35,31 +35,38 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           table: {
-            head: ['工作', '計數單位', '到一半（{{exp.quotedPct}}%）的次數', '到100%的次數'],
+            head: ['工作', '按什麼計', '到一半（{{exp.quotedPct}}%）', '到100%'],
             rows: [
-              ['木材', '砍倒的樹', '{{exp.wood.repeatsQuoted}}', '{{exp.wood.repeatsFull}}'],
-              ['狩獵', '從獵物身上取的每份', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
-              ['捕魚', '魚', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
+              ['木材', '砍樹的一下', '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
               [
-                '黏土、毛石、鐵礦、金礦、蘑菇、草藥、小麥',
-                '按份',
-                '{{exp.craft.repeatsQuoted}}',
-                '{{exp.craft.repeatsFull}}',
+                '黏土、毛石、鐵礦、金礦',
+                '敲一下',
+                '{{exp.craft.strokesQuoted}}',
+                '{{exp.craft.strokesFull}}',
               ],
+              ['捕魚', '拋一次竿', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
+              ['狩獵', '從屍體上取一份', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
               [
-                '工坊、屠宰',
-                '按批，屠宰按頭',
-                '{{exp.workshop.repeatsQuoted}}',
-                '{{exp.workshop.repeatsFull}}',
+                '蘑菇、草藥、小麥、屠宰',
+                '一個蘑菇、收割一塊田、一頭牲畜',
+                '{{exp.pick.repeatsQuoted}}',
+                '{{exp.pick.repeatsFull}}',
               ],
+              ['工坊', '工作分鐘', '{{exp.workshop.minutesQuoted}}', '{{exp.workshop.minutesFull}}'],
               ['建造、修理', '在工地上敲一錘', '{{exp.build.repeatsQuoted}}', '{{exp.build.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: '後兩列數的是樹、份、批或敲擊。從{{build.bareGainPct}}%起，無工具的[[job:builder|建築工人]]每份材料的敲擊數減半。在居民面板的「經驗」頁裡，每項技能有自己的一行，例如「採集 - 鐵礦：{{exp.craft.repeatsQuoted}} 次，產量 +{{exp.quotedPct}}%」。',
+            foot: '後兩列數的是敲擊、拋竿、份數、工作分鐘或錘擊。從{{build.bareGainPct}}%起，無工具的[[job:builder|建築工人]]每份材料的敲擊數減半。在居民面板的「經驗」頁裡，每項技能有自己的一行：做過幾次，帶來多少加成。',
           },
         },
         {
-          p: '新職業由另一職業的經驗解鎖，採集則由某種材料的經驗解鎖：農業解鎖[[job:miller|磨坊工]]，採集 - 木材解鎖[[job:joiner|木匠]]。條件見[[article:trades|職業與學校]]。換職業不丟經驗。',
+          p: '在工坊裡，一份產品教的經驗與它花的工作時間相當：製作週期，加上每份原料和運出成品各{{exp.carrySeconds}}秒。所以用一個蘑菇做的[[good:holy_oil|油]]比用七樣原料做的[[good:potion_heal_big|治療藥水]]教得少，但按工作分鐘算差不多。',
+        },
+        {
+          p: '採集木材、黏土、毛石和礦石以及捕魚時，每敲一下、每拋一次竿都長經驗。熟練工每份敲得少，所以每份得的經驗少，但每分鐘工作得的一樣多。',
+        },
+        {
+          p: '新職業由另一職業的經驗解鎖，採集則由某種材料的經驗解鎖：農業解鎖[[job:miller|磨坊工]]，採集 - 木材解鎖[[job:joiner|木匠]]。對解鎖條件來說，每份都算一樣，不管它的工作花多久。條件見[[article:trades|職業與學校]]。換職業不丟經驗。',
         },
         {
           h: '羊皮紙',

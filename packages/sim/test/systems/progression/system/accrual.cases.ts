@@ -9,10 +9,11 @@ import {
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../../src/index.js';
-import { atomicSystem, grantProductionExperience } from '../../../../src/systems/index.js';
+import { atomicSystem, grantProductionExperience, CARRIED_UNIT_WORK_TICKS, type CompletedBatch, craftWorkShare, STANDARD_WORK_TICKS, WHOLE_WORK, type WorkShare } from '../../../../src/systems/index.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../fixtures/context.js';
+import { setTrackXp } from '../../../fixtures/skill.js';
 import {
   CARPENTER,
   CARPENTER_GENERAL_TRACK,
@@ -26,21 +27,36 @@ import {
 // The executor applies the typed effect; the atomic id only names the animation, so any id serves.
 const ANY_ATOMIC = 24;
 
+/** `count` finished batches of no named product, each one standard work. */
+function batches(count: number, share: WorkShare = WHOLE_WORK): CompletedBatch[] {
+  return Array.from({ length: count }, () => ({ product: undefined, share }));
+}
+
 describe('grantProductionExperience - one completed batch trains one operator', () => {
   it('accrues the job-general track for a batch of no named product', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const op = makeSettler(sim, CARPENTER);
-    grantProductionExperience(sim.world, ctxOf(sim), 1, { kind: 'staffed', operators: [op] });
+    grantProductionExperience(sim.world, ctxOf(sim), batches(1), { kind: 'staffed', operators: [op] });
     const xp = sim.world.get(op, SettlerProgress).experience;
     expect(xp.get(CARPENTER_GENERAL_TRACK)).toBe(100); // carpenter_general experienceFactor
     expect(xp.size).toBe(1);
+  });
+
+  it('counts a batch whole toward the unlocks and by its share of a standard work as skill', () => {
+    const sim = new Simulation({ seed: 1, content: testContent() });
+    const op = makeSettler(sim, CARPENTER);
+    const share = craftWorkShare(STANDARD_WORK_TICKS * 2 - CARRIED_UNIT_WORK_TICKS, 1);
+    grantProductionExperience(sim.world, ctxOf(sim), batches(1, share), { kind: 'staffed', operators: [op] });
+    const progress = sim.world.get(op, SettlerProgress);
+    expect(progress.experience.get(CARPENTER_GENERAL_TRACK)).toBe(100);
+    expect(progress.skill?.get(CARPENTER_GENERAL_TRACK)).toBe(200);
   });
 
   it('never trains more operators than completed batches (canonical order)', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const a = makeSettler(sim, CARPENTER);
     const b = makeSettler(sim, CARPENTER);
-    grantProductionExperience(sim.world, ctxOf(sim), 1, { kind: 'staffed', operators: [a, b] });
+    grantProductionExperience(sim.world, ctxOf(sim), batches(1), { kind: 'staffed', operators: [a, b] });
     expect(sim.world.get(a, SettlerProgress).experience.get(CARPENTER_GENERAL_TRACK)).toBe(100);
     expect(sim.world.get(b, SettlerProgress).experience.size).toBe(0); // only one batch finished
   });
@@ -48,7 +64,7 @@ describe('grantProductionExperience - one completed batch trains one operator', 
   it('excludes a carrier operator (a carrier-run utility trains only on deliveries)', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const carrier = makeSettler(sim, CARRIER);
-    grantProductionExperience(sim.world, ctxOf(sim), 1, { kind: 'staffed', operators: [carrier] });
+    grantProductionExperience(sim.world, ctxOf(sim), batches(1), { kind: 'staffed', operators: [carrier] });
     expect(sim.world.get(carrier, SettlerProgress).experience.size).toBe(0);
   });
 });

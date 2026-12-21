@@ -102,21 +102,21 @@ export type PracticeRefusal = 'house' | 'trade' | 'mastered' | 'cap' | 'cooldown
 
 /**
  * The percentage points practice may still add to the work in `jobType` of a settler of `tribe`: 100
- * minus the lowest reading, work at his nation's curve plus practice, among the trade's tracks he has work
- * XP in; 100 without work XP in it. At 0 every worked track reads full, so a session buys nothing. Our rule.
+ * minus the lowest reading, work skill at his nation's curve plus practice, among the trade's tracks he
+ * has skill in; 100 without skill in it. At 0 every worked track reads full, so a session buys nothing. Our rule.
  */
 export function practiceHeadroom(
   content: ContentSet,
   tribe: number,
   jobType: number,
-  experience: ReadonlyMap<number, number> | undefined,
+  skill: ReadonlyMap<number, number> | undefined,
   practicePct: number,
 ): number {
   const curvePct = experienceCurvePctOf(content, tribe, jobType);
   let lowest: number | undefined;
   for (const track of content.jobExperience) {
     if (track.jobType !== jobType) continue;
-    const xp = experience?.get(track.typeId) ?? 0;
+    const xp = skill?.get(track.typeId) ?? 0;
     if (xp <= 0) continue;
     const reading = experiencePercentWithPractice(curveExperienceXp(xp, curvePct), practicePct);
     lowest = Math.min(lowest ?? PERCENT, reading);
@@ -126,7 +126,7 @@ export function practiceHeadroom(
 
 /** The settler state the practice gate reads. */
 interface PracticeProgress {
-  readonly experience?: ReadonlyMap<number, number> | undefined;
+  readonly skill?: ReadonlyMap<number, number> | undefined;
   readonly practice?: ReadonlyMap<number, number> | undefined;
   readonly practiceReadyAt?: number | undefined;
 }
@@ -146,7 +146,7 @@ export function practiceSessionGain(
     Math.min(
       PRACTICE_SESSION_PCT,
       PRACTICE_CAP_PCT - practised,
-      practiceHeadroom(content, tribe, jobType, progress.experience, practised),
+      practiceHeadroom(content, tribe, jobType, progress.skill, practised),
     ),
   );
 }
@@ -171,7 +171,7 @@ export function practiceRefusal(
     return 'trade';
   const points = practisedPoints(progress, settler.jobType);
   const practised = practicePercent(points, slowdown);
-  if (practiceHeadroom(content, settler.tribe, settler.jobType, progress.experience, practised) <= 0)
+  if (practiceHeadroom(content, settler.tribe, settler.jobType, progress.skill, practised) <= 0)
     return 'mastered';
   if (points >= practiceCapPoints(slowdown)) return 'cap';
   if (practiceCoolingUntil(progress, tick) !== undefined) return 'cooldown';

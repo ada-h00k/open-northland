@@ -1,5 +1,6 @@
 import type { Recipe } from '@open-northland/data';
 import {
+  JobAssignment,
   ownerOf,
   ProductionBonus,
   type ProductionCycle,
@@ -99,6 +100,20 @@ export function accrueDepositBonus(
 ): void {
   const tenths = operatorBonusTenths(world, ctx, operator, goodType);
   if (tenths > 0) creditBonus(world, ctx, building, goodType, tenths);
+}
+
+/**
+ * Bank a reaper's share of a field he reaped into his farm's stock: the tenths his experience percent buys
+ * plus his nation's for the crop, as a workshop cycle earns them, but no tool's. Our rule: experience both
+ * cuts his reap strokes and gets more from a field, while a tool only cuts the strokes.
+ */
+export function accrueFieldBonus(world: World, ctx: SystemContext, reaper: Entity, goodType: number): void {
+  const farm = world.tryGet(reaper, JobAssignment)?.workplace;
+  if (farm === undefined || !world.has(farm, Stockpile)) return;
+  const tenths =
+    experienceBonusTenths(jobExperiencePercent(world, ctx, reaper, goodType)) +
+    productionBonusTenthsOf(ctx.content, world.get(reaper, Settler).tribe, goodType);
+  if (tenths > 0) creditBonus(world, ctx, farm, goodType, tenths);
 }
 
 /**

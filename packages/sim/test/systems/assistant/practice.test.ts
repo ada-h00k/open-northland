@@ -88,6 +88,7 @@ it('sends the worker a session raises most before a nearer or earlier one', () =
   if (track === undefined) throw new Error('the carpenter needs a track');
   sim.world.add(seasoned, SettlerProgress, {
     experience: new Map([[track.typeId, EXPERIENCE_MASTERY_XP - 1]]),
+    skill: new Map([[track.typeId, EXPERIENCE_MASTERY_XP - 1]]),
   });
   const novice = worker(sim, 0);
   dispatchPractice(sim.world, ctx, 0);

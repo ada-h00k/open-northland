@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'The table is for ordinary work. Wood, hunting, fishing and building grow at their own pace, see the table below. In [[article:gathering|gathering]], experience cuts the strokes per piece, and in workshops and at slaughter it adds extra pieces. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
+          p: 'The table counts ordinary works of {{exp.standardWorkSeconds}} s each. Other work grows at its own pace, see the table below. In [[article:gathering|gathering]], experience cuts the strokes per piece. In workshops, at slaughter and on the fields of the [[job:farmer|Farmer]] and the [[job:herb_mush_guy|Herbalist]] it adds extra pieces: at 100%, +{{exp.fieldBonusUnits}} pieces from every cycle and every field reaped. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
         },
         {
           p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",
@@ -35,27 +35,33 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           table: {
-            head: ['Work', 'Counted per', 'Times to half ({{exp.quotedPct}}%)', 'Times to 100%'],
+            head: ['Work', 'Counted per', 'To half ({{exp.quotedPct}}%)', 'To 100%'],
             rows: [
-              ['Wood', 'tree felled', '{{exp.wood.repeatsQuoted}}', '{{exp.wood.repeatsFull}}'],
+              ['Wood', 'stroke at a tree', '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
+              [
+                'Clay, quarrystone, iron, gold',
+                'stroke',
+                '{{exp.craft.strokesQuoted}}',
+                '{{exp.craft.strokesFull}}',
+              ],
+              ['Fishing', 'cast', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
               [
                 'Hunting',
                 'piece taken from a carcass',
                 '{{exp.hunt.repeatsQuoted}}',
                 '{{exp.hunt.repeatsFull}}',
               ],
-              ['Fishing', 'fish', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Clay, quarrystone, iron, gold, mushrooms, herbs, wheat',
-                'piece',
-                '{{exp.craft.repeatsQuoted}}',
-                '{{exp.craft.repeatsFull}}',
+                'Mushrooms, herbs, wheat, slaughter',
+                'mushroom, field reaped, animal',
+                '{{exp.pick.repeatsQuoted}}',
+                '{{exp.pick.repeatsFull}}',
               ],
               [
-                'Workshop, slaughter',
-                'cycle, animal at slaughter',
-                '{{exp.workshop.repeatsQuoted}}',
-                '{{exp.workshop.repeatsFull}}',
+                'Workshop',
+                'minute of work',
+                '{{exp.workshop.minutesQuoted}}',
+                '{{exp.workshop.minutesFull}}',
               ],
               [
                 'Building, repairs',
@@ -65,11 +71,17 @@ export const EXPERIENCE: ArticleGroup = {
               ],
             ],
             num: [2, 3],
-            foot: 'The last columns count trees, pieces, cycles or strokes. From {{build.bareGainPct}}% a [[job:builder|Builder]] with no tool needs half as many strokes per piece of material. In the settler panel, on the Experience tab, each skill has its own row, e.g. Extraction - Iron: {{exp.craft.repeatsQuoted}} times, output +{{exp.quotedPct}}%.',
+            foot: 'The last columns count strokes, casts, pieces, minutes of work or hammer strokes. From {{build.bareGainPct}}% a [[job:builder|Builder]] with no tool needs half as many strokes per piece of material. In the settler panel, on the Experience tab, each skill has its own row: how many times he has done it and the bonus it gives.',
           },
         },
         {
-          p: 'A new profession opens through experience in another one, or in gathering through one material: Agriculture opens the [[job:miller|Miller]], and Extraction - Wood the [[job:joiner|Carpenter]]. The requirements are in [[article:trades|Professions and School]]. Experience stays through a change of profession.',
+          p: 'In a workshop a piece teaches as much as its work takes: the making cycle plus {{exp.carrySeconds}} s for every unit of input and for carrying the product out. [[good:holy_oil|Oil]] from one mushroom therefore teaches less than a [[good:potion_heal_big|Healing Potion]] from seven ingredients, and per minute of work about the same.',
+        },
+        {
+          p: 'Gathering wood, clay, quarrystone and ores, and fishing, teach by every stroke and every cast. A skilled worker needs fewer strokes per piece, so he gets less experience per piece but the same per minute of work.',
+        },
+        {
+          p: 'A new profession opens through experience in another one, or in gathering through one material: Agriculture opens the [[job:miller|Miller]], and Extraction - Wood the [[job:joiner|Carpenter]]. Every piece counts the same toward a requirement, however long its work takes. The requirements are in [[article:trades|Professions and School]]. Experience stays through a change of profession.',
         },
         {
           h: 'Parchment',

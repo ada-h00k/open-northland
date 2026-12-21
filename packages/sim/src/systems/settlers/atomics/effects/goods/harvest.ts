@@ -21,7 +21,13 @@ import { landStrandedDrops } from '../../../../economy/goods-evict.js';
 import { schedulePickRegrowth, scheduleTreeRegrowth } from '../../../../economy/regrowth.js';
 import { toolWorkFactorPct } from '../../../../equipment/index.js';
 import { stampResourceFootprintOrFallback, unstampResourceFootprint } from '../../../../footprint/index.js';
-import { jobExperiencePercent, strokesPerUnit, workRepeatsFor } from '../../../../progression/index.js';
+import {
+  jobExperiencePercent,
+  strokesPerUnit,
+  strokeWorkShare,
+  type WorkShare,
+  workRepeatsFor,
+} from '../../../../progression/index.js';
 import { personJobOf } from '../../../../readviews/people/stage.js';
 import { addCarry } from './carry.js';
 import { dropGroundPile } from './piles.js';
@@ -52,6 +58,18 @@ export function harvestStrokesPerUnit(
     jobExperiencePercent(world, ctx, settler, goodType),
     toolWorkFactorPct(world, ctx, settler),
   );
+}
+
+/** The share of a standard work a unit that took `strokes` stroke-counted strokes of `settler` teaches:
+ *  those strokes against his trade's novice count for the good. */
+export function harvestWorkShare(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  goodType: number,
+  strokes: number,
+): WorkShare {
+  return strokeWorkShare(strokes, workRepeatsFor(ctx, personJobOf(world, ctx.content, settler), goodType));
 }
 
 /**

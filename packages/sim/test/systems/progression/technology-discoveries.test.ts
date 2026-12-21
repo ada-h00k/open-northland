@@ -21,6 +21,7 @@ import {
   jobEnabled,
   rawXpForRepeats,
   startingExperience,
+  startingProgress,
 } from '../../../src/systems/progression/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
@@ -127,6 +128,17 @@ describe('player technology discoveries', () => {
       [WOOD_TRACK, rawXpForRepeats(track, 3)],
     ]);
     expect(startingExperience(sim.content, HERO, lines)).toEqual([]);
+  });
+
+  it('starts a placed veteran with his starting work experience as skill too, the fight counter apart', () => {
+    const { sim } = setup();
+    const experience = startingExperience(sim.content, WOODCUTTER, [
+      { track: WOOD_TRACK, amount: 3 },
+      { track: FIGHT_EXPERIENCE_TYPE.PERSONAL, amount: 30 },
+    ]);
+    const progress = startingProgress(sim.content, experience);
+    expect(progress.experience).toEqual(new Map(experience));
+    expect(progress.skill).toEqual(new Map(experience.filter(([track]) => track === WOOD_TRACK)));
   });
 
   it("counts a map's fight lines in points of the personal counter, summed and capped at full", () => {

@@ -13,7 +13,6 @@ import {
   ProductionCounters,
   productionCountOf,
   Settler,
-  SettlerProgress,
   Stockpile,
   setSignpostNavigation,
   writeProductionCount,
@@ -39,6 +38,7 @@ import {
 import { isInside } from '../../../src/systems/settlers/indoors.js';
 import { retribeHouse } from '../../fixtures/buildings.js';
 import { nextTickCtxOf } from '../../fixtures/context.js';
+import { setTrackXp } from '../../fixtures/skill.js';
 import { grassCellMap, waterColumnMap } from '../../fixtures/terrain.js';
 import {
   BREED_TICKS,
@@ -468,7 +468,7 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     for (let i = 0; i < 2; i++) cowAt(sim, 4 + i, 4, { owner: P0, farm });
     sim.world.mut(doomed, FarmAnimal).summoner = breeder;
     // At mastery, so the curve tops out and every ware the clip banks comes twice.
-    sim.world.mut(breeder, SettlerProgress).experience.set(BREEDER_TRACK, EXPERIENCE_MASTERY_XP);
+    setTrackXp(sim.world, breeder, BREEDER_TRACK, EXPERIENCE_MASTERY_XP);
 
     plan(sim);
     for (let i = 0; i < 20; i++) sim.step();

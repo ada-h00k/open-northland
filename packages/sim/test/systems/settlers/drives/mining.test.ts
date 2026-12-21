@@ -11,7 +11,6 @@ import {
   MineDeposit,
   Position,
   Resource,
-  SettlerProgress,
   Stockpile,
   setSettlerJob,
 } from '../../../../src/components/index.js';
@@ -31,6 +30,7 @@ import {
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../fixtures/context.js';
+import { setTrackXp } from '../../../fixtures/skill.js';
 import { settleStrokeCadence } from '../../../fixtures/strokes.js';
 import { grassCellMap as grassMap } from '../../../fixtures/terrain.js';
 
@@ -176,7 +176,7 @@ describe("mining - strokes per unit come from the miner's track", () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const miner = makeMiner(sim, 0, 0);
     setSettlerJob(sim.world, miner, WOODCUTTER);
-    sim.world.mut(miner, SettlerProgress).experience.set(WOOD_TRACK, xp);
+    setTrackXp(sim.world, miner, WOOD_TRACK, xp);
     const node = sim.world.create();
     sim.world.add(node, Position, { x: fx.fromInt(1), y: fx.fromInt(0) });
     sim.world.add(node, Resource, { goodType: WOOD, remaining: units, harvestAtomic: HARVEST_WOOD });
@@ -214,7 +214,7 @@ describe("mining - strokes per unit come from the miner's track", () => {
     }
     expect(sim.world.get(node, MineDeposit).strikes).toBe(masterNeeds);
     expect(oreDrops(sim)).toHaveLength(0);
-    sim.world.mut(miner, SettlerProgress).experience.set(WOOD_TRACK, MASTERY_XP);
+    setTrackXp(sim.world, miner, WOOD_TRACK, MASTERY_XP);
     harvestOnce(sim, miner, node, WOOD, HARVEST_WOOD);
     expect(oreDrops(sim)).toHaveLength(1);
   });

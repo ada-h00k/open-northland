@@ -48,7 +48,9 @@ function build(sim: Simulation): void {
   components.setMissionBehaviour(sim.world, column, MISSION_BEHAVIOUR.IMPORTED, true);
 
   const master = spawnSettlerDirect(sim, JOB_COLLECTOR, FIRST_X, ROW_Y + 3, HUMAN_PLAYER);
-  sim.world.mut(master, SettlerProgress).experience.set(COLLECTOR_TRACK, MASTER_XP);
+  const progress = sim.world.mut(master, SettlerProgress);
+  progress.experience.set(COLLECTOR_TRACK, MASTER_XP);
+  progress.skill = new Map([[COLLECTOR_TRACK, MASTER_XP]]);
   const marked = spawnSettlerDirect(sim, JOB_COLLECTOR, FIRST_X + 2 * SPACING, ROW_Y + 3, HUMAN_PLAYER);
   wound(sim, marked);
   components.setMissionBehaviour(sim.world, marked, MISSION_BEHAVIOUR.IMPORTED, true);

@@ -25,6 +25,7 @@ import { atomicDuration } from '../../../../readviews/animations.js';
 import { edibleGoodFormOf } from '../../../../readviews/food.js';
 import { settlerIdentity } from '../../../../readviews/index.js';
 import { CATCH_SIGHT_NODES, exploreAround } from '../../../../vision/index.js';
+import { harvestStrokesPerUnit, harvestWorkShare } from './harvest.js';
 
 type RunningAtomic = NonNullable<(typeof CurrentAtomic)['__value']>;
 type FishingEffect = Extract<RunningAtomic['effect'], { kind: 'fish' }>;
@@ -77,7 +78,16 @@ export function advanceFishingAtomic(
     world.add(fisher, Carrying, { goodType: catchGood, amount: CATCH_UNITS });
     recordGoods(world, ownerOf(world, fisher), 'goodsProduced', catchGood, CATCH_UNITS);
     recordWorkerOutput(world, fisher, ctx.tick, catchGood, CATCH_UNITS);
-    grantWorkExperience(world, ctx, fisher, effect.goodType, 1);
+    // Each cast teaches alike: the catch trains by the casts it costs this fisher, misses included.
+    const casts = harvestStrokesPerUnit(world, ctx, fisher, effect.goodType);
+    grantWorkExperience(
+      world,
+      ctx,
+      fisher,
+      effect.goodType,
+      1,
+      harvestWorkShare(world, ctx, fisher, effect.goodType, casts),
+    );
     spendProductionCount(world, fisher, effect.goodType, CATCH_UNITS);
     // Original behavior: a catch explores around the swarm it came from.
     const swarmAt = world.tryGet(caughtFrom, Position);

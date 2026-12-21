@@ -275,10 +275,23 @@ function isComputerSeat(snapshot: WorldSnapshot, player: number): boolean {
 /** The snapshot serializes `SettlerProgress.experience` as sorted `[spec, points]` pairs. Empty for a
  *  non-settler or a malformed field. */
 export function settlerExperienceOf(components: Readonly<Record<string, unknown>>): Map<number, number> {
+  return progressPairs(components, 'experience');
+}
+
+/** `SettlerProgress.skill`, the work skill the efficiency curve reads, as {@link settlerExperienceOf}
+ *  reads the experience. */
+export function settlerSkillOf(components: Readonly<Record<string, unknown>>): Map<number, number> {
+  return progressPairs(components, 'skill');
+}
+
+function progressPairs(
+  components: Readonly<Record<string, unknown>>,
+  field: 'experience' | 'skill',
+): Map<number, number> {
   const points = new Map<number, number>();
-  const exp = (components.SettlerProgress as { experience?: unknown } | undefined)?.experience;
-  if (!Array.isArray(exp)) return points;
-  for (const pair of exp) {
+  const pairs = (components.SettlerProgress as Record<string, unknown> | undefined)?.[field];
+  if (!Array.isArray(pairs)) return points;
+  for (const pair of pairs) {
     if (!Array.isArray(pair)) continue;
     const spec = num(pair[0]);
     const value = num(pair[1]);

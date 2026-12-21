@@ -13,6 +13,7 @@ import {
   noteSettlerProgress,
   Settler,
   SettlerProgress,
+  type SettlerProgressState,
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
@@ -70,23 +71,68 @@ export const MAX_EXPERIENCE_REPEATS = 10_000;
 
 const PERCENT = 100;
 
+/**
+ * How much of a standard work one work is worth on the skill counter, `numerator / denominator`. Our rule:
+ * the skill a work teaches follows how long it takes, so every trade learns at about the same pace per
+ * minute whatever its recipe; the experience counter the unlocks read still counts the work whole.
+ */
+export interface WorkShare {
+  readonly numerator: number;
+  readonly denominator: number;
+}
+
+/** A work worth one standard work. */
+export const WHOLE_WORK: WorkShare = { numerator: 1, denominator: 1 };
+
+/**
+ * Ticks of work each unit a workshop's crew carries in or out counts for: an input fetched or a product
+ * hauled away. Our rule, an approximation measured on real content: a lone operator fetches a unit from a
+ * store 8 to 16 cells away in 280 to 410 ticks, and with the house's carrier about 150 to 250.
+ */
+export const CARRIED_UNIT_WORK_TICKS = 300;
+
+/** The craft ticks of the standard work: the common 200-tick produce clip. */
+const STANDARD_CRAFT_TICKS = 200;
+/** The units the standard work carries: two inputs in and its product out. */
+const STANDARD_CARRIED_UNITS = 3;
+
+/** The ticks of work a standard work stands for, a factor-100 track's one point of skill. Our rule. */
+export const STANDARD_WORK_TICKS = STANDARD_CRAFT_TICKS + STANDARD_CARRIED_UNITS * CARRIED_UNIT_WORK_TICKS;
+
+/** A workshop batch's share of a standard work: its produce clip of `craftTicks` plus
+ *  {@link CARRIED_UNIT_WORK_TICKS} for each of its `carriedUnits`, inputs and products together. */
+export function craftWorkShare(craftTicks: number, carriedUnits: number): WorkShare {
+  return {
+    numerator: craftTicks + carriedUnits * CARRIED_UNIT_WORK_TICKS,
+    denominator: STANDARD_WORK_TICKS,
+  };
+}
+
+/** A unit that took `strokes` of a trade whose novice needs `baseStrokes`: each stroke teaches the same,
+ *  so a worker whose skill or tool saves strokes learns no faster per minute. Our rule. */
+export function strokeWorkShare(strokes: number, baseStrokes: number): WorkShare {
+  return { numerator: strokes, denominator: Math.max(1, baseStrokes) };
+}
+
 export function grantWorkExperience(
   world: World,
   ctx: SystemContext,
   settler: Entity,
   goodType: number,
   units: number,
+  share: WorkShare = WHOLE_WORK,
 ): void {
   if (units <= 0) return;
   const job = personJobOf(world, ctx.content, settler);
   if (job === null) return;
   const track = trackFor(ctx, job, goodType);
-  if (track !== undefined) accrueWork(world, ctx, settler, track, units);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, units, share);
 }
 
 /**
- * One work's `units` repeats on its `track` at the percent a carried raise gives (the parchment's
- * {@link carriedExperienceRaise}), which wears by what it added.
+ * One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried
+ * raise gives (the parchment's {@link carriedExperienceRaise}), which wears by what it added to the
+ * repeats.
  */
 function accrueWork(
   world: World,
@@ -94,11 +140,32 @@ function accrueWork(
   settler: Entity,
   track: HumanJobExperienceType,
   units: number,
+  share: WorkShare,
 ): void {
   const raise = carriedExperienceRaise(world, ctx.content, settler);
-  const gained = accrueTrack(world, settler, track, units, raise?.pct ?? PERCENT);
-  if (raise !== undefined)
-    spendExperienceRaise(world, settler, raise, gained - track.experienceFactor * units);
+  const pct = raise?.pct ?? PERCENT;
+  const repeats = track.experienceFactor * units;
+  const gained = accrueTrack(world, settler, track, units, pct);
+  accrueSkill(
+    world,
+    settler,
+    track,
+    raisedExperience(Math.trunc((repeats * share.numerator) / share.denominator), pct),
+  );
+  if (raise !== undefined) spendExperienceRaise(world, settler, raise, gained - repeats);
+}
+
+/** Add `amount` raw XP to the skill on `track`, under the track's cap; a script that bars the unit from
+ *  getting better bars this too. */
+function accrueSkill(world: World, settler: Entity, track: HumanJobExperienceType, amount: number): void {
+  if (amount <= 0 || hasMissionBehaviour(world, settler, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return;
+  const held = world.get(settler, SettlerProgress).skill?.get(track.typeId) ?? 0;
+  const next = Math.min(track.experienceFactor * MAX_EXPERIENCE_REPEATS, held + amount);
+  if (next === held) return;
+  const progress = world.mut(settler, SettlerProgress);
+  progress.skill ??= new Map();
+  progress.skill.set(track.typeId, next);
+  noteSettlerProgress(world, settler);
 }
 
 /** A script may bar a unit from ever getting better at its trade (`MISSIONS.md`, behaviour bit 11). Returns
@@ -165,6 +232,20 @@ export function startingExperience(
   return [...xp].filter(([, amount]) => amount > 0);
 }
 
+/**
+ * The progress of a settler placed with `experience` pairs ({@link startingExperience}): the experience
+ * as given, and the same raw XP as skill on every track content describes, each repeat worth one
+ * standard work.
+ */
+export function startingProgress(
+  content: ContentSet,
+  experience: readonly (readonly [number, number])[],
+): SettlerProgressState {
+  const tracks = contentIndex(content).jobExperience;
+  const skill = new Map(experience.filter(([track]) => tracks.has(track)));
+  return { experience: new Map(experience), ...(skill.size > 0 ? { skill } : {}) };
+}
+
 /** The factor of a track no record describes: one raw point per counted action. */
 const RAW_EXPERIENCE_FACTOR = 1;
 
@@ -177,7 +258,7 @@ export function generalTrackFor(ctx: SystemContext, jobType: number): HumanJobEx
 /** One repeat on the general track of `jobType`, when the job trains one. */
 function accrueGeneralTrack(world: World, ctx: SystemContext, settler: Entity, jobType: number): void {
   const track = generalTrackFor(ctx, jobType);
-  if (track !== undefined) accrueWork(world, ctx, settler, track, 1);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, 1, WHOLE_WORK);
 }
 
 export function grantProfessionExperience(world: World, ctx: SystemContext, entity: Entity): void {
@@ -185,21 +266,30 @@ export function grantProfessionExperience(world: World, ctx: SystemContext, enti
   if (job !== null) accrueGeneralTrack(world, ctx, entity, job);
 }
 
-/** Each completed batch trains one present operator on the track its product resolves to. */
+/** One completed batch: the product it made, when known, and its share of a standard work. */
+export interface CompletedBatch {
+  readonly product: number | undefined;
+  readonly share: WorkShare;
+}
+
+/** Each completed batch trains one present operator on the track its product resolves to, by its share. */
 export function grantProductionExperience(
   world: World,
   ctx: SystemContext,
-  batches: number,
+  batches: readonly CompletedBatch[],
   operators: WorkplaceOperators,
-  products?: readonly number[],
 ): void {
   if (operators.kind === 'unstaffed') return;
-  for (const [index, op] of operators.operators.slice(0, batches).entries()) {
+  for (const [index, op] of operators.operators.slice(0, batches.length).entries()) {
     const s = world.tryGet(op, Settler);
-    if (s === undefined || s.jobType === null || isCarrierJob(ctx, s.jobType)) continue;
-    const product = products?.[index];
-    if (product !== undefined) grantWorkExperience(world, ctx, op, product, 1);
-    else accrueGeneralTrack(world, ctx, op, s.jobType);
+    const batch = batches[index];
+    if (s === undefined || s.jobType === null || isCarrierJob(ctx, s.jobType) || batch === undefined)
+      continue;
+    if (batch.product !== undefined) grantWorkExperience(world, ctx, op, batch.product, 1, batch.share);
+    else {
+      const track = generalTrackFor(ctx, s.jobType);
+      if (track !== undefined) accrueWork(world, ctx, op, track, 1, batch.share);
+    }
   }
 }
 

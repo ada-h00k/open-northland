@@ -1,4 +1,4 @@
-import type { AtomicAnimation } from '@open-northland/data';
+import type { AtomicAnimation, Recipe } from '@open-northland/data';
 import {
   AtomicClock,
   atomicElapsed,
@@ -17,7 +17,7 @@ import {
 import { ONE } from '../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
 import type { System, SystemContext } from '../context.js';
-import { grantProductionExperience } from '../progression/index.js';
+import { type CompletedBatch, craftWorkShare, grantProductionExperience } from '../progression/index.js';
 import { actionTickAtClipTick, atomicClip, clipClockAt, clipEventFactsOf } from '../readviews/animations.js';
 import { trySettlerIdentity } from '../readviews/index.js';
 import { productionAtomic } from '../readviews/production-atomic.js';
@@ -261,9 +261,8 @@ function advanceBatches(world: World, ctx: SystemContext, e: Entity, tick: numbe
   grantProductionExperience(
     world,
     ctx,
-    done.length,
+    done.map((cycle) => completedBatch(cycle, recipes)),
     staffing.kind === 'unstaffed' ? staffing : { kind: 'staffed', operators: completedOperators },
-    done.map((cycle) => cycle.goodType),
   );
   // After the grant, so the batch that just finished already counts toward its own bonus tenths.
   accrueBonusOutput(
@@ -276,6 +275,19 @@ function advanceBatches(world: World, ctx: SystemContext, e: Entity, tick: numbe
   );
   if (prod.cycles.length === 0) world.remove(e, Production);
   return tick + 1;
+}
+
+/** A finished `cycle` as the experience it teaches: its produce clip at the standard pace and the units its
+ *  recipe carries in and out. */
+function completedBatch(
+  cycle: DeepReadonly<ProductionCycle>,
+  recipes: ReadonlyMap<number, Recipe> | undefined,
+): CompletedBatch {
+  const recipe = recipes?.get(cycle.goodType);
+  let carried = 0;
+  for (const input of recipe?.inputs ?? []) carried += input.amount;
+  for (const output of recipe?.outputs ?? [{ amount: 1 }]) carried += output.amount;
+  return { product: cycle.goodType, share: craftWorkShare(cycle.clipTicks ?? cycle.duration, carried) };
 }
 
 /** The worked ticks, past `elapsed`, at which `cycle` next completes or pays a need event of `clip`, which

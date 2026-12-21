@@ -1,4 +1,5 @@
 import {
+  Crop,
   type CurrentAtomic,
   clearNeedOrder,
   DeferredOrder,
@@ -16,6 +17,7 @@ import { openChest } from '../../../chests/index.js';
 import type { SystemContext } from '../../../context.js';
 import { advanceConstructionLabor } from '../../../economy/construction.js';
 import { applySow, applyWater } from '../../../economy/fields.js';
+import { accrueFieldBonus } from '../../../economy/production/bonus-output.js';
 import { repairStructure } from '../../../economy/repair.js';
 import { slowedStrokes, strokeWearsTool } from '../../../economy/work-slowdown.js';
 import { wearWornTool } from '../../../equipment/index.js';
@@ -24,6 +26,7 @@ import {
   grantCarryExperience,
   grantProfessionExperience,
   grantWorkExperience,
+  WHOLE_WORK,
 } from '../../../progression/index.js';
 import { isStrokeCountedAtomic, trySettlerIdentity } from '../../../readviews/index.js';
 import { erectSignpost } from '../../../signposts/index.js';
@@ -48,6 +51,7 @@ import {
   equipFromStore,
   harvestFromNode,
   harvestStrokesPerUnit,
+  harvestWorkShare,
   loadVehicleHold,
   PICKUP_STROKES_PER_UNIT,
   pickupBend,
@@ -73,23 +77,37 @@ export function applyEffect(
   const effect = atomic.effect;
   switch (effect.kind) {
     // Original behavior: a split-up or transform clip is one stroke of the worker's per-unit count and
-    // wears the tool; a pickup clip takes a unit outright. Either trains once per unit it frees, and each
-    // unit it frees spends one of the gatherer's own counter for the good. The work slowdown multiplies
+    // wears the tool; a pickup clip takes a unit outright. Each unit it frees spends one of the gatherer's
+    // own counter for the good and counts as one work toward the unlocks. The work slowdown multiplies
     // the strokes and wears the tool on one in N of them.
     case 'harvest': {
       const identity = trySettlerIdentity(world, ctx.content, settler);
       const strokeCounted =
         identity !== undefined && isStrokeCountedAtomic(ctx.content, identity, atomic.atomicId);
-      const needed = slowedStrokes(
+      const strokes = strokeCounted
+        ? harvestStrokesPerUnit(world, ctx, settler, effect.goodType)
+        : PICKUP_STROKES_PER_UNIT;
+      // Read before the stroke: the reap that completes a field removes it.
+      const field = world.has(effect.resource, Crop);
+      const units = harvestFromNode(
         world,
-        strokeCounted ? harvestStrokesPerUnit(world, ctx, settler, effect.goodType) : PICKUP_STROKES_PER_UNIT,
+        ctx,
+        settler,
+        effect.resource,
+        effect.goodType,
+        slowedStrokes(world, strokes),
       );
-      const units = harvestFromNode(world, ctx, settler, effect.resource, effect.goodType, needed);
       if (strokeCounted && strokeWearsTool(world, strokesLanded(world, effect.resource))) {
         wearWornTool(world, ctx, settler);
       }
       if (units > 0) {
-        grantWorkExperience(world, ctx, settler, effect.goodType, 1);
+        // A field's time goes to sowing and watering, so its reap trains whole; other strokes train each.
+        const share =
+          strokeCounted && !field
+            ? harvestWorkShare(world, ctx, settler, effect.goodType, strokes)
+            : WHOLE_WORK;
+        grantWorkExperience(world, ctx, settler, effect.goodType, 1, share);
+        if (field) accrueFieldBonus(world, ctx, settler, effect.goodType);
         spendProductionCount(world, settler, effect.goodType, units);
         recordGoods(world, ownerOf(world, settler), 'goodsProduced', effect.goodType, units);
         recordWorkerOutput(world, settler, ctx.tick, effect.goodType, units);

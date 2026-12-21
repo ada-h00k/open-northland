@@ -392,7 +392,10 @@ export function builderWith(sim: Simulation, opts: { xp: number; tool: number | 
       piety: fx.fromInt(0),
       enjoyment: fx.fromInt(0),
     },
-    { experience: new Map(opts.xp > 0 ? [[BUILDER_GENERAL_TRACK, opts.xp]] : []) },
+    {
+      experience: new Map(opts.xp > 0 ? [[BUILDER_GENERAL_TRACK, opts.xp]] : []),
+      ...(opts.xp > 0 ? { skill: new Map([[BUILDER_GENERAL_TRACK, opts.xp]]) } : {}),
+    },
   );
   if (opts.tool !== null) {
     sim.world.add(e, Equipment, {

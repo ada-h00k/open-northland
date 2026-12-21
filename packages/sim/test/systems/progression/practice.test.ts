@@ -200,7 +200,7 @@ describe('a trade already mastered by work', () => {
   const worked = (sim: Simulation, xp: ReadonlyMap<number, number>): boolean => {
     const school = placeSchool(sim, PLAYER, SCHOOL_AT);
     const pupil = pupilOf(sim, WOODCUTTER);
-    sim.world.mut(pupil, SettlerProgress).experience = new Map(xp);
+    sim.world.mut(pupil, SettlerProgress).skill = new Map(xp);
     practise(sim, pupil, school);
     return sim.world.has(pupil, TrainingOrder);
   };
@@ -226,7 +226,7 @@ describe('a trade already mastered by work', () => {
     // Short by work, but full with the practice he already holds on top.
     const school = placeSchool(sim, PLAYER, SCHOOL_AT);
     const pupil = pupilOf(sim, WOODCUTTER);
-    sim.world.mut(pupil, SettlerProgress).experience = new Map([[first, xpReading(FULL_PCT - 1)]]);
+    sim.world.mut(pupil, SettlerProgress).skill = new Map([[first, xpReading(FULL_PCT - 1)]]);
     setPractice(sim, pupil, WOODCUTTER, practiceSessionEnd(0, STANDARD_PACE));
     practise(sim, pupil, school);
     expect(sim.world.has(pupil, TrainingOrder)).toBe(false);
@@ -252,7 +252,7 @@ describe('a session gain', () => {
       PRACTICE_TRIBE,
       CARPENTER,
       {
-        experience: new Map(workPct > 0 ? [[track.typeId, xpReading(workPct)]] : []),
+        skill: new Map(workPct > 0 ? [[track.typeId, xpReading(workPct)]] : []),
         practice: new Map([[CARPENTER, practicePoints]]),
       },
       STANDARD_PACE,
@@ -300,7 +300,7 @@ describe('practice in the work-efficiency experience', () => {
     if (worker === null) throw new Error('staffed sawmill should have a worker');
     setPractice(sim, worker, CARPENTER, practiceCapPoints(STANDARD_PACE));
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
-    const batchXp = sim.world.get(worker, SettlerProgress).experience.get(4) ?? 0;
+    const batchXp = sim.world.get(worker, SettlerProgress).skill?.get(4) ?? 0;
     const tenths = experienceBonusTenths(experiencePercentWithPractice(batchXp, PRACTICE_CAP_PCT));
     expect(tenths).toBeGreaterThan(OUTPUT_TENTHS_PER_UNIT);
     // The base plank, plus each whole unit the bonus tenths add up to; the rest stays banked.

@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Die Tabelle gilt für normale Arbeit. Holz, Jagd, Fischfang und Bau wachsen in eigenem Tempo, siehe Tabelle unten. Beim [[article:gathering|Abbau]] senkt Erfahrung die Arbeitsschläge je Stück, in der Werkstatt und beim Schlachten bringt sie zusätzliche Stücke. Erfahrung zusammen mit Werkzeug: [[article:tools|Werkzeug]]. Bau: [[article:construction|Bau, Ausbau, Reparatur]].',
+          p: 'Die Tabelle zählt normale Arbeiten von je {{exp.standardWorkSeconds}} s. Andere Arbeit wächst in eigenem Tempo, siehe Tabelle unten. Beim [[article:gathering|Abbau]] senkt Erfahrung die Arbeitsschläge je Stück. In der Werkstatt, beim Schlachten und auf den Feldern von [[job:farmer|Farmer]] und [[job:herb_mush_guy|Kräutergärtner]] bringt sie zusätzliche Stücke: bei 100% +{{exp.fieldBonusUnits}} Stück aus jeder Charge und jedem abgeernteten Feld. Erfahrung zusammen mit Werkzeug: [[article:tools|Werkzeug]]. Bau: [[article:construction|Bau, Ausbau, Reparatur]].',
         },
         {
           p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%. Träger haben keinen.',
@@ -35,22 +35,28 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           table: {
-            head: ['Arbeit', 'Was zählt', 'Mal bis zur Hälfte ({{exp.quotedPct}}%)', 'Mal bis 100%'],
+            head: ['Arbeit', 'Zählt je', 'Bis zur Hälfte ({{exp.quotedPct}}%)', 'Bis 100%'],
             rows: [
-              ['Holz', 'gefällter Baum', '{{exp.wood.repeatsQuoted}}', '{{exp.wood.repeatsFull}}'],
-              ['Jagd', 'Stück vom Kadaver', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
-              ['Fischfang', 'Fisch', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
+              ['Holz', 'Schlag am Baum', '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
               [
-                'Lehm, Bruchstein, Eisen, Gold, Pilze, Kräuter, Weizen',
-                'Stück',
-                '{{exp.craft.repeatsQuoted}}',
-                '{{exp.craft.repeatsFull}}',
+                'Lehm, Bruchstein, Eisen, Gold',
+                'Arbeitsschlag',
+                '{{exp.craft.strokesQuoted}}',
+                '{{exp.craft.strokesFull}}',
+              ],
+              ['Fischfang', 'Wurf der Angel', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
+              ['Jagd', 'Stück vom Kadaver', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
+              [
+                'Pilze, Kräuter, Weizen, Schlachten',
+                'Pilz, abgeerntetes Feld, Tier',
+                '{{exp.pick.repeatsQuoted}}',
+                '{{exp.pick.repeatsFull}}',
               ],
               [
-                'Werkstatt, Schlachtung',
-                'Charge, beim Schlachten das Tier',
-                '{{exp.workshop.repeatsQuoted}}',
-                '{{exp.workshop.repeatsFull}}',
+                'Werkstatt',
+                'Arbeitsminute',
+                '{{exp.workshop.minutesQuoted}}',
+                '{{exp.workshop.minutesFull}}',
               ],
               [
                 'Bau, Reparatur',
@@ -60,11 +66,17 @@ export const EXPERIENCE: ArticleGroup = {
               ],
             ],
             num: [2, 3],
-            foot: 'Die letzten Spalten zählen Bäume, Stücke, Chargen oder Arbeitsschläge. Ab {{build.bareGainPct}}% braucht ein [[job:builder|Bauarbeiter]] ohne Werkzeug nur noch halb so viele Arbeitsschläge je Stück Baustoff. Im Siedlerpanel steht auf der Seite Erfahrung jede Fähigkeit in einer eigenen Zeile, zum Beispiel Abbau - Eisen: {{exp.craft.repeatsQuoted}} Mal, Ertrag +{{exp.quotedPct}}%.',
+            foot: 'Die letzten Spalten zählen Schläge, Würfe, Stücke, Arbeitsminuten oder Hammerschläge. Ab {{build.bareGainPct}}% braucht ein [[job:builder|Bauarbeiter]] ohne Werkzeug nur noch halb so viele Arbeitsschläge je Stück Baustoff. Im Siedlerpanel steht auf der Seite Erfahrung jede Fähigkeit in einer eigenen Zeile: wie oft er sie ausgeübt hat und welchen Bonus sie gibt.',
           },
         },
         {
-          p: 'Einen neuen Beruf schaltet die Erfahrung in einem anderen Beruf frei, beim Sammeln die in einem einzelnen Material: Ackerbau schaltet den [[job:miller|Müller]] frei, Abbau - Holz den [[job:joiner|Schreiner]]. Die Voraussetzungen stehen unter [[article:trades|Berufe und Schule]]. Erfahrung bleibt beim Berufswechsel erhalten.',
+          p: 'In der Werkstatt lehrt ein Stück so viel, wie seine Arbeit dauert: die Fertigung plus {{exp.carrySeconds}} s für jedes Stück Rohstoff und für das Hinaustragen der Ware. [[good:holy_oil|Öl]] aus einem Pilz lehrt also weniger als ein [[good:potion_heal_big|Heiltrank]] aus sieben Zutaten, je Arbeitsminute aber etwa gleich viel.',
+        },
+        {
+          p: 'Beim Sammeln von Holz, Lehm, Bruchstein und Erzen und beim Fischfang lehrt jeder Schlag und jeder Wurf. Ein geübter Arbeiter braucht weniger Schläge je Stück, bekommt je Stück also weniger Erfahrung, je Arbeitsminute aber gleich viel.',
+        },
+        {
+          p: 'Einen neuen Beruf schaltet die Erfahrung in einem anderen Beruf frei, beim Sammeln die in einem einzelnen Material: Ackerbau schaltet den [[job:miller|Müller]] frei, Abbau - Holz den [[job:joiner|Schreiner]]. Für eine Voraussetzung zählt jedes Stück gleich, egal wie lange seine Arbeit dauert. Die Voraussetzungen stehen unter [[article:trades|Berufe und Schule]]. Erfahrung bleibt beim Berufswechsel erhalten.',
         },
         {
           h: 'Pergament',

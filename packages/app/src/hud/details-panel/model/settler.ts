@@ -20,6 +20,7 @@ import {
   settlerExperienceOf,
   settlerNeedsOf,
   settlerPracticeOf,
+  settlerSkillOf,
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
 import { minutesUntil } from '../../../view/unit-controls/panels/school-practice.js';
@@ -130,14 +131,15 @@ export function experienceLabel(
 }
 
 /** A specialization row's percent is the effect that experience actually buys, not a raw curve read: a
- *  carrier track buys none, a trade track reads at the share the settler's nation's curve takes, and a
- *  track of a practised trade adds its `practicePct`. `raw` is the bucket's stored value; the fight
- *  counter's is in its fine units. */
+ *  carrier track buys none, a trade track reads its `skill` at the share the settler's nation's curve
+ *  takes, and a track of a practised trade adds its `practicePct`. `raw` is the bucket's stored value; the
+ *  fight counter's is in its fine units. */
 function experienceBonusPct(
   ctx: UnitPanelModelContext,
   spec: number,
   track: JobExperienceDef | undefined,
   raw: number,
+  skill: number,
   tribe: number | undefined,
   practicePct: (jobType: number) => number,
 ): number | null {
@@ -146,7 +148,7 @@ function experienceBonusPct(
   if (track !== undefined && isCarrierJob(ctx, track.jobType)) return null;
   if (track === undefined) return systems.experiencePercent(raw);
   const nation = ctx.tribes.find((t) => t.typeId === tribe)?.nation;
-  const xp = systems.curveExperienceXp(raw, systems.experienceCurvePctIn(nation, track.jobType));
+  const xp = systems.curveExperienceXp(skill, systems.experienceCurvePctIn(nation, track.jobType));
   const practised = practicePct(track.jobType);
   return practised > 0 ? systems.experiencePercentWithPractice(xp, practised) : systems.experiencePercent(xp);
 }
@@ -197,6 +199,7 @@ export function experienceRows(
   const fights = job !== undefined && systems.isFighterJobOfRows(ctx.jobs, job.typeId);
   const rows: (ExperienceRowModel & { spec: number })[] = [];
   const experience = settlerExperienceOf(comps);
+  const skill = settlerSkillOf(comps);
   const tribe = num(((comps.Settler ?? {}) as Comp).tribe);
   const progress = settlerPracticeOf(comps);
   const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
@@ -231,7 +234,7 @@ export function experienceRows(
     rows.push({
       label: experienceLabel(ctx, spec, track),
       repeats,
-      bonusPct: experienceBonusPct(ctx, spec, track, points, tribe, practicePct),
+      bonusPct: experienceBonusPct(ctx, spec, track, points, skill.get(spec) ?? 0, tribe, practicePct),
       fight: personal ? fightRow(ctx, comps, experience) : null,
       practice: null,
       own,

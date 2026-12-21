@@ -5,9 +5,9 @@ import {
   buildingTypeOf,
   customRulesIn,
   practisingNow,
-  settlerExperienceOf,
   settlerJobType,
   settlerPracticeOf,
+  settlerSkillOf,
   settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
 
@@ -46,7 +46,7 @@ export function practiceOffer(
     if (learner === undefined || tribe === undefined) continue;
     const progress = {
       ...settlerPracticeOf(learner.components),
-      experience: settlerExperienceOf(learner.components),
+      skill: settlerSkillOf(learner.components),
     };
     const settler = { tribe, jobType: settlerJobType(learner) ?? null };
     const refusal = systems.practiceRefusal(

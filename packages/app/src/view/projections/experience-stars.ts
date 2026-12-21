@@ -18,6 +18,7 @@ import {
   positionOf,
   type SnapshotEntity,
   settlerExperienceOf,
+  settlerSkillOf,
   settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
 
@@ -103,7 +104,8 @@ export function computeExperienceStars(
     const experience = settlerExperienceOf(e.components);
     const weaponTier = inputs.isSoldierJob(jobType) ? starTier(systems.personalFightPoints(experience)) : 0;
     const tradeJob = wearsTradeStar(e, inputs) ? inputs.playedJobOf(e) : undefined;
-    const jobTier = tradeJob === undefined ? 0 : tradeStarTier(e, tradeJob, experience, inputs);
+    const jobTier =
+      tradeJob === undefined ? 0 : tradeStarTier(e, tradeJob, settlerSkillOf(e.components), inputs);
     if (weaponTier === 0 && jobTier === 0) continue;
     // The scene draws nobody indoors to hang the star over.
     if (isIndoorSettler(snapshot, e.components)) continue;
@@ -128,15 +130,13 @@ function wearsTradeStar(e: SnapshotEntity, inputs: ExperienceStarInputs): boolea
 function tradeStarTier(
   e: SnapshotEntity,
   jobType: number,
-  experience: ReadonlyMap<number, number>,
+  skill: ReadonlyMap<number, number>,
   inputs: ExperienceStarInputs,
 ): number {
   const curvePct = inputs.curvePctOf(e, jobType);
   let best = 0;
   for (const track of inputs.tradeTracksOf(jobType)) {
-    const percent = systems.experiencePercent(
-      systems.curveExperienceXp(experience.get(track) ?? 0, curvePct),
-    );
+    const percent = systems.experiencePercent(systems.curveExperienceXp(skill.get(track) ?? 0, curvePct));
     if (percent > best) best = percent;
   }
   return starTier(best);

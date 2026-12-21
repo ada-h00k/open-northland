@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: "La tabella vale per il lavoro normale. Legno, caccia, pesca e costruzione crescono con un ritmo proprio, vedi la tabella più sotto. Nella [[article:gathering|raccolta]] l'esperienza riduce i colpi per pezzo, mentre nelle botteghe e nella macellazione aggiunge pezzi in più. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
+          p: "La tabella conta lavori normali di {{exp.standardWorkSeconds}} s ciascuno. Gli altri lavori crescono con un ritmo proprio, vedi la tabella più sotto. Nella [[article:gathering|raccolta]] l'esperienza riduce i colpi per pezzo. Nelle botteghe, nella macellazione e sui campi del [[job:farmer|contadino]] e dell'[[job:herb_mush_guy|erborista]] aggiunge pezzi in più: al 100%, +{{exp.fieldBonusUnits}} pezzi da ogni ciclo e da ogni campo mietuto. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
         },
         {
           p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%. I trasportatori non la ricevono.',
@@ -35,27 +35,33 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           table: {
-            head: ['Lavoro', 'Si conta per', 'Volte fino a metà ({{exp.quotedPct}}%)', 'Volte fino al 100%'],
+            head: ['Lavoro', 'Conta per', 'Fino a metà ({{exp.quotedPct}}%)', 'Fino al 100%'],
             rows: [
-              ['Legno', 'albero abbattuto', '{{exp.wood.repeatsQuoted}}', '{{exp.wood.repeatsFull}}'],
+              ['Legno', "colpo all'albero", '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
+              [
+                'Argilla, pietra grezza, ferro, oro',
+                'colpo',
+                '{{exp.craft.strokesQuoted}}',
+                '{{exp.craft.strokesFull}}',
+              ],
+              ['Pesca', 'lancio della lenza', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
               [
                 'Caccia',
                 'pezzo preso da una carcassa',
                 '{{exp.hunt.repeatsQuoted}}',
                 '{{exp.hunt.repeatsFull}}',
               ],
-              ['Pesca', 'pesce', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Argilla, pietra grezza, ferro, oro, funghi, erbe, grano',
-                'pezzo',
-                '{{exp.craft.repeatsQuoted}}',
-                '{{exp.craft.repeatsFull}}',
+                'Funghi, erbe, grano, macellazione',
+                'fungo, campo mietuto, animale',
+                '{{exp.pick.repeatsQuoted}}',
+                '{{exp.pick.repeatsFull}}',
               ],
               [
-                'Bottega, macellazione',
-                'ciclo, animale macellato',
-                '{{exp.workshop.repeatsQuoted}}',
-                '{{exp.workshop.repeatsFull}}',
+                'Bottega',
+                'minuto di lavoro',
+                '{{exp.workshop.minutesQuoted}}',
+                '{{exp.workshop.minutesFull}}',
               ],
               [
                 'Costruzione, riparazioni',
@@ -65,11 +71,17 @@ export const EXPERIENCE: ArticleGroup = {
               ],
             ],
             num: [2, 3],
-            foot: 'Le ultime colonne contano alberi, pezzi, cicli o colpi. Dal {{build.bareGainPct}}% un [[job:builder|costruttore]] senza attrezzo ha bisogno della metà dei colpi per pezzo di materiale. Nel pannello del colono, nella scheda Esperienza, ogni abilità ha la sua riga, per esempio Estrazione - Ferro: {{exp.craft.repeatsQuoted}} volte, produzione +{{exp.quotedPct}}%.',
+            foot: "Le ultime colonne contano colpi, lanci, pezzi, minuti di lavoro o colpi di martello. Dal {{build.bareGainPct}}% un [[job:builder|costruttore]] senza attrezzo ha bisogno della metà dei colpi per pezzo di materiale. Nel pannello del colono, nella scheda Esperienza, ogni abilità ha la sua riga: quante volte l'ha svolta e quale bonus dà.",
           },
         },
         {
-          p: "Una nuova professione si sblocca con l'esperienza in un'altra professione o, nella raccolta, in un singolo materiale: Agricoltura sblocca il [[job:miller|mugnaio]], Estrazione - Legno il [[job:joiner|carpentiere]]. I requisiti sono in [[article:trades|Professioni e scuola]]. L'esperienza resta anche dopo un cambio di professione.",
+          p: "In bottega un pezzo insegna quanto dura il suo lavoro: il ciclo di lavorazione più {{exp.carrySeconds}} s per ogni unità di materia prima e per portare fuori il prodotto. L'[[good:holy_oil|olio]] da un fungo insegna quindi meno di una [[good:potion_heal_big|Pozione di guarigione]] da sette ingredienti, ma per minuto di lavoro più o meno lo stesso.",
+        },
+        {
+          p: 'Nella raccolta di legno, argilla, pietra grezza e minerali e nella pesca insegnano ogni colpo e ogni lancio. Un lavoratore esperto ha bisogno di meno colpi per pezzo, quindi riceve meno esperienza per pezzo ma la stessa per minuto di lavoro.',
+        },
+        {
+          p: "Una nuova professione si sblocca con l'esperienza in un'altra professione o, nella raccolta, in un singolo materiale: Agricoltura sblocca il [[job:miller|mugnaio]], Estrazione - Legno il [[job:joiner|carpentiere]]. Per un requisito ogni pezzo conta allo stesso modo, per quanto duri il suo lavoro. I requisiti sono in [[article:trades|Professioni e scuola]]. L'esperienza resta anche dopo un cambio di professione.",
         },
         {
           h: 'Pergamena',

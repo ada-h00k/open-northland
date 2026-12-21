@@ -34,7 +34,7 @@ function offerFor(
       Settler: { tribe: p.tribe ?? BYZANTINE, jobType: p.jobType ?? JOB_COLLECTOR },
       Owner: { player: 0 },
       SettlerProgress: {
-        experience: p.workXp === undefined ? [] : [[track.typeId, p.workXp]],
+        skill: p.workXp === undefined ? [] : [[track.typeId, p.workXp]],
         ...(p.points === undefined ? {} : { practice: [[p.jobType ?? JOB_COLLECTOR, p.points]] }),
         ...(p.readyAt === undefined ? {} : { practiceReadyAt: p.readyAt }),
       },

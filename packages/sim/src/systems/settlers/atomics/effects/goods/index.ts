@@ -8,6 +8,7 @@ export {
   fellStruckTree,
   harvestFromNode,
   harvestStrokesPerUnit,
+  harvestWorkShare,
   PICKUP_STROKES_PER_UNIT,
   strokesLanded,
 } from './harvest.js';

@@ -51,7 +51,7 @@ const human = (
     Owner: { player },
     Person: { person: true },
     Position: { x: fx.fromInt(id), y: fx.fromInt(1) },
-    SettlerProgress: { experience },
+    SettlerProgress: { experience, skill: experience },
     ...extra,
   },
 });

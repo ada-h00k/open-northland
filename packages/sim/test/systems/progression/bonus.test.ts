@@ -5,6 +5,7 @@ import { Simulation } from '../../../src/index.js';
 import { experiencePercent, jobExperiencePercent } from '../../../src/systems/progression/index.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
+import { setTrackXp } from '../../fixtures/skill.js';
 import { CARPENTER, ctxOf, PLANK, sawmill } from '../economy/production/system/support.js';
 
 /** The tribe the sawmill fixture spawns its carpenter as. */
@@ -26,7 +27,7 @@ describe('jobExperiencePercent', () => {
     const sim = new Simulation({ seed: 1, content: fastCarpenterContent() });
     const { worker } = sawmill(sim, []);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
-    sim.world.mut(worker, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, STORED_XP);
+    setTrackXp(sim.world, worker, CARPENTER_GENERAL_TRACK, STORED_XP);
     expect(experiencePercent(CURVE_XP)).toBeGreaterThan(experiencePercent(STORED_XP));
     expect(jobExperiencePercent(sim.world, ctxOf(sim), worker, PLANK)).toBe(experiencePercent(CURVE_XP));
     expect(sim.world.get(worker, SettlerProgress).experience.get(CARPENTER_GENERAL_TRACK)).toBe(STORED_XP);

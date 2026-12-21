@@ -12,10 +12,9 @@ import {
 } from '../../../../../src/systems/index.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../../fixtures/context.js';
-import { CYCLE_TICKS, PLANK, sawmill, WOOD, WOOD_TRACK } from './support.js';
+import { CYCLE_TICKS, PLANK, SKILL_PER_BATCH, sawmill, WOOD, WOOD_TRACK, XP_PER_BATCH } from './support.js';
 
 const CARPENTER_GENERAL_TRACK = 3; // fixture jobExperience typeId for "carpenter general" (factor 100)
-const XP_PER_BATCH = 100;
 
 describe('productionSystem grants the operator profession XP per completed batch', () => {
   it('one completed cycle accrues the carpenter general track once', () => {
@@ -26,17 +25,20 @@ describe('productionSystem grants the operator profession XP per completed batch
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1); // the batch really finished
     const xp = sim.world.get(worker, SettlerProgress).experience;
     expect(xp.get(CARPENTER_GENERAL_TRACK)).toBe(XP_PER_BATCH); // one batch = one experienceFactor grant
+    // A short clip of one input teaches less than a standard work.
+    expect(sim.world.get(worker, SettlerProgress).skill?.get(CARPENTER_GENERAL_TRACK)).toBe(SKILL_PER_BATCH);
+    expect(SKILL_PER_BATCH).toBeLessThan(XP_PER_BATCH);
     // The seeded plank-gate entry and the trade's track.
     expect([...xp.keys()].sort()).toEqual([WOOD_TRACK, CARPENTER_GENERAL_TRACK]);
   });
 });
 
 describe('productionSystem accrues the experience bonus in tenths of a unit', () => {
-  /** Seed the worker so the cycle's own grant lands it on exactly `points` curve points. */
+  /** Seed the worker so the cycle's own grant lands his skill on exactly `points` curve points. */
   function seedPoints(sim: Simulation, worker: Entity, points: number): void {
-    sim.world
-      .mut(worker, SettlerProgress)
-      .experience.set(CARPENTER_GENERAL_TRACK, points * EXPERIENCE_XP_PER_POINT - XP_PER_BATCH);
+    sim.world.mut(worker, SettlerProgress).skill = new Map([
+      [CARPENTER_GENERAL_TRACK, points * EXPERIENCE_XP_PER_POINT - SKILL_PER_BATCH],
+    ]);
   }
   const HALF_MASTERY = EXPERIENCE_MASTERY_POINTS / 2;
   const tenthsAt = (points: number) =>

@@ -1235,6 +1235,11 @@ describe('selection details panel model', () => {
               // 5 points and part of a sixth, shown as 5; the raise on his fists reads the fine units
               [systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(5) + 1],
             ],
+            // The skill those works taught, read for the bonus percent.
+            skill: [
+              [3, systems.EXPERIENCE_MASTERY_XP / 2],
+              [9, systems.EXPERIENCE_MASTERY_XP / 4],
+            ],
           },
         },
       },
@@ -1289,6 +1294,7 @@ describe('selection details panel model', () => {
             Settler: { tribe: 1, jobType: JOB_COLLECTOR },
             SettlerProgress: {
               experience: [[WOOD_TRACK, 50]],
+              skill: [[WOOD_TRACK, 50]],
               practice: [
                 [JOB_BUILDER, FIFTH_MASTERY],
                 [JOB_COLLECTOR, HALF_MASTERY],

@@ -10,6 +10,7 @@ import {
 import { dropPath } from '../../../../src/systems/movement/nav-state.js';
 import { retribeHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
+import { setTrackXp } from '../../../fixtures/skill.js';
 import { waterColumnMap } from '../../../fixtures/terrain.js';
 import {
   Carrying,
@@ -59,7 +60,7 @@ function contentWithStrokes(strokes: number): ReturnType<typeof testContent> {
         name: 'farmer general',
         jobType: FARMER,
         goodTypes: [],
-        experienceFactor: 1,
+        experienceFactor: 100,
         baseRepeatCounter: strokes,
       },
     ],
@@ -208,12 +209,26 @@ describe('planFarmer - the drive ladder', () => {
     const sim = new Simulation({ seed: 1, content: contentWithStrokes(2), map: grassMap(8, 8) });
     const { field, farmer } = plotAtCap(sim, { stage: STAGES });
     const masteryXp = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
-    sim.world.mut(farmer, components.SettlerProgress).experience.set(FARMER_TRACK, masteryXp);
+    setTrackXp(sim.world, farmer, FARMER_TRACK, masteryXp);
 
     plannerSystem(sim.world, ctxOf(sim));
     sim.run(sim.world.get(farmer, components.CurrentAtomic).duration);
 
     expect(sim.world.has(field, Crop)).toBe(false);
+  });
+
+  it("a master's reap banks his experience's extra crop in the farm, beside the field's own pile", () => {
+    const sim = new Simulation({ seed: 1, content: contentWithStrokes(1), map: grassMap(8, 8) });
+    const { farm, field, farmer } = plotAtCap(sim, { stage: STAGES });
+    setTrackXp(sim.world, farmer, FARMER_TRACK, EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT);
+
+    plannerSystem(sim.world, ctxOf(sim));
+    sim.run(sim.world.get(farmer, components.CurrentAtomic).duration);
+
+    expect(sim.world.has(field, Crop)).toBe(false);
+    // Full experience buys fifteen tenths a field: one whole sheaf on the farm's shelf, five banked.
+    expect(sim.world.get(farm, components.Stockpile).amounts.get(WHEAT)).toBe(1);
+    expect(sim.world.get(farm, components.ProductionBonus).remainders.get(WHEAT)).toBe(5);
   });
 
   it('waters the least-grown field once the plot is at its cap (the can circles between sowings)', () => {

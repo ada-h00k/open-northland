@@ -15,12 +15,14 @@ import { fx, Simulation } from '../../../../src/index.js';
 import {
   anchorOnlyFootprint,
   atomicSystem,
+  EXPERIENCE_MASTERY_XP,
   grantWorkExperience,
   MAX_EXPERIENCE_REPEATS,
   stampResourceFootprintData,
 } from '../../../../src/systems/index.js';
 import { testContent } from '../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../fixtures/context.js';
+import { setTrackXp } from '../../../fixtures/skill.js';
 import { settleStrokeCadence } from '../../../fixtures/strokes.js';
 import { ctxOf, GENERAL_TRACK, makeSettler, WOOD, WOOD_TRACK, WOODCUTTER } from './support.js';
 
@@ -83,8 +85,9 @@ describe('a carried parchment raises job experience', () => {
     for (let work = 0; work < 3; work++) grantWorkExperience(sim.world, ctx, e, WOOD, 1);
     expect(sim.world.get(e, Equipment).misc[0]).toBeNull();
     grantWorkExperience(sim.world, ctx, e, WOOD, 1); // the parchment is spent: a whole gain only
-    const experience = sim.world.get(e, SettlerProgress).experience;
+    const { experience, skill } = sim.world.get(e, SettlerProgress);
     expect(experience.get(WOOD_TRACK)).toBe(3 * 20 + 10);
+    expect(skill?.get(WOOD_TRACK)).toBe(3 * 20 + 10); // a whole work teaches skill at the same raise
     expect(experience.has(GENERAL_TRACK)).toBe(false);
   });
 
@@ -101,7 +104,7 @@ describe('a carried parchment raises job experience', () => {
     const sim = parchmentSim();
     const e = carrier(sim);
     const woodFactor = sim.content.jobExperience.find((t) => t.typeId === WOOD_TRACK)?.experienceFactor ?? 0;
-    sim.world.mut(e, SettlerProgress).experience.set(WOOD_TRACK, woodFactor * MAX_EXPERIENCE_REPEATS);
+    setTrackXp(sim.world, e, WOOD_TRACK, woodFactor * MAX_EXPERIENCE_REPEATS);
     grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
     expect(sim.world.get(e, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
     expect(sim.world.get(e, SettlerProgress).experience.get(WOOD_TRACK)).toBe(
@@ -162,5 +165,38 @@ describe('AtomicSystem grants XP on a completed harvest', () => {
     swing(); // the felling stroke - the whole 4-unit trunk drops
     expect(sim.world.has(tree, Resource)).toBe(false);
     expect(sim.world.get(e, SettlerProgress).experience.get(WOOD_TRACK)).toBe(factor); // one work
+  });
+
+  it('a felling teaches skill by the strokes it took, so a master learns no faster per stroke', () => {
+    const sim = new Simulation({ seed: 1, content: testContent() });
+    const e = makeSettler(sim, WOODCUTTER);
+    const track = sim.content.jobExperience.find((t) => t.typeId === WOOD_TRACK);
+    if (track === undefined) throw new Error('the woodcutter needs its wood track');
+    setTrackXp(sim.world, e, WOOD_TRACK, EXPERIENCE_MASTERY_XP);
+    const tree = sim.world.create();
+    sim.world.add(tree, Position, { x: fx.fromInt(1), y: fx.fromInt(1) });
+    sim.world.add(tree, Resource, { goodType: WOOD, remaining: 4, harvestAtomic: 24 });
+    stampResourceFootprintData(sim.world, tree, anchorOnlyFootprint());
+    sim.world.add(tree, Felling, { chops: 0 });
+    let strokes = 0;
+    while (sim.world.has(tree, Resource) && strokes < track.baseRepeatCounter) {
+      addCurrentAtomic(sim.world, e, {
+        atomicId: 24,
+        duration: 1,
+        effect: { kind: 'harvest', resource: tree, goodType: WOOD },
+        targetEntity: null,
+        targetTile: null,
+      });
+      atomicSystem(sim.world, nextTickCtxOf(sim));
+      removeCurrentAtomic(sim.world, e);
+      strokes++;
+    }
+    expect(sim.world.has(tree, Resource)).toBe(false);
+    expect(strokes).toBeLessThan(track.baseRepeatCounter);
+    const progress = sim.world.get(e, SettlerProgress);
+    expect(progress.experience.get(WOOD_TRACK)).toBe(EXPERIENCE_MASTERY_XP + track.experienceFactor);
+    expect(progress.skill?.get(WOOD_TRACK)).toBe(
+      EXPERIENCE_MASTERY_XP + Math.trunc((track.experienceFactor * strokes) / track.baseRepeatCounter),
+    );
   });
 });

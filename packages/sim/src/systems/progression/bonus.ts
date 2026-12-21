@@ -121,9 +121,9 @@ export function rawXpForRepeats(track: HumanJobExperienceType | undefined, repea
 }
 
 /**
- * A worker's experience percent for working `goodType`, read on the track its work accrues into
- * ({@link trackFor}; the general track for a good-less work, `null`, the builder's), at the share of it
- * his nation's curve reads. The trade's practice adds to every track of it
+ * A worker's experience percent for working `goodType`, read off his skill on the track its work accrues
+ * into ({@link trackFor}; the general track for a good-less work, `null`, the builder's), at the share of
+ * it his nation's curve reads. The trade's practice adds to every track of it
  * ({@link experiencePercentWithPractice}). 0 for a gone or jobless worker, a pairing with no track, or a
  * carrier: a carrier's delivery-earned XP is display-only and must not speed any work.
  */
@@ -139,7 +139,7 @@ export function jobExperiencePercent(
   if (track === undefined) return 0;
   const progress = world.get(worker, SettlerProgress);
   const curvePct = experienceCurvePctOf(ctx.content, world.get(worker, Settler).tribe, job);
-  const xp = curveExperienceXp(progress.experience.get(track.typeId) ?? 0, curvePct);
+  const xp = curveExperienceXp(progress.skill?.get(track.typeId) ?? 0, curvePct);
   if (progress.practice === undefined) return experiencePercent(xp);
   const practice = practicePercent(practisedPoints(progress, job), learningSlowdownFactor(world));
   return experiencePercentWithPractice(xp, practice);

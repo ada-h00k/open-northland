@@ -7,7 +7,6 @@ import {
   MISC_EQUIP_SLOTS,
   Position,
   Resource,
-  SettlerProgress,
 } from '../../../../src/components/index.js';
 import { fx, Simulation } from '../../../../src/index.js';
 import { BARE_HANDS_WORK_FACTOR_PCT } from '../../../../src/systems/equipment/index.js';
@@ -36,6 +35,7 @@ import {
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf, nextTickCtxOf } from '../../../fixtures/context.js';
 import { settlerAt } from '../../../fixtures/settler.js';
+import { setTrackXp } from '../../../fixtures/skill.js';
 import { settleStrokeCadence } from '../../../fixtures/strokes.js';
 import { grassCellMap as grassMap } from '../../../fixtures/terrain.js';
 import {
@@ -102,21 +102,21 @@ describe('jobExperiencePercent - the trade track a work reads', () => {
   it('reads the general track for a product with no track of its own', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const carpenter = settlerAt(sim, { jobType: CARPENTER });
-    sim.world.mut(carpenter, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, HALF_MASTERY_XP);
+    setTrackXp(sim.world, carpenter, CARPENTER_GENERAL_TRACK, HALF_MASTERY_XP);
     expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, WOOD)).toBe(HALF_MASTERY_PCT);
   });
 
   it('reads the general track for a good-less work', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const carpenter = settlerAt(sim, { jobType: CARPENTER });
-    sim.world.mut(carpenter, SettlerProgress).experience.set(CARPENTER_GENERAL_TRACK, HALF_MASTERY_XP);
+    setTrackXp(sim.world, carpenter, CARPENTER_GENERAL_TRACK, HALF_MASTERY_XP);
     expect(jobExperiencePercent(sim.world, ctxOf(sim), carpenter, null)).toBe(HALF_MASTERY_PCT);
   });
 
   it('a carrier with heavy delivery XP still reads 0 (its XP is display-only)', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const carrier = settlerAt(sim, { jobType: CARRIER });
-    sim.world.mut(carrier, SettlerProgress).experience.set(CARRIER_TRACK, 100_000);
+    setTrackXp(sim.world, carrier, CARRIER_TRACK, 100_000);
     expect(jobExperiencePercent(sim.world, ctxOf(sim), carrier, WOOD)).toBe(0);
   });
 });
@@ -136,7 +136,7 @@ describe("strokes rule wiring - experience and a tool cut a gatherer's strokes p
   const fell = (xp: number, tool?: number) => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(4, 1) });
     const e = settlerAt(sim, { jobType: WOODCUTTER, position: { x: fx.fromInt(1), y: fx.fromInt(0) } });
-    if (xp > 0) sim.world.mut(e, SettlerProgress).experience.set(WOOD_TRACK, xp);
+    if (xp > 0) setTrackXp(sim.world, e, WOOD_TRACK, xp);
     if (tool !== undefined) {
       sim.world.add(e, Equipment, {
         boots: null,

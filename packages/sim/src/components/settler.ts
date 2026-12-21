@@ -100,8 +100,12 @@ export type SettlerView = DeepReadonly<SettlerState>;
  * untouched in the sync digest.
  */
 export const SettlerProgress = defineComponent<{
-  /** specialization id -> experience points (humanjobexperiencetypes). */
+  /** specialization id -> experience points (humanjobexperiencetypes): completed works times the track's
+   *  factor, which the unlock gates count. */
   experience: Map<number, number>;
+  /** Track id -> the skill the efficiency curve reads, in the same raw XP, each work weighted by how long
+   *  it takes (`progression/experience.ts`); absent until the first. */
+  skill?: Map<number, number> | undefined;
   /** The trades and goods a school or a retraining added beyond the current trade. */
   learned?: { job: number[]; good: number[] };
   /** jobType -> practice points a practice house banked in that trade; absent until the first. */

@@ -45,6 +45,7 @@ import { placing, standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { setTrackXp } from '../../fixtures/skill.js';
 import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
 
 const FISHER = 22;
@@ -321,6 +322,8 @@ describe('fishing', () => {
     ]);
     expect(sim.world.get(fisher, Carrying)).toEqual({ goodType: FOOD, amount: 1 });
     expect(sim.world.get(fisher, SettlerProgress).experience.get(900)).toBe(150);
+    // Five casts, all a novice needs, teach the whole work as skill too.
+    expect(sim.world.get(fisher, SettlerProgress).skill?.get(900)).toBe(150);
     expect(sim.world.get(swarm, FishSwarm).count).toBe(0);
 
     for (let tick = 0; tick < 100 && sim.world.has(fisher, Carrying); tick++) sim.step();
@@ -362,7 +365,7 @@ describe('fishing', () => {
     if (shore === null) throw new Error('fish swarm has no shore');
     const c = terrain.coordsOf(shore);
     const fisher = fisherAt(sim, c.x, c.y);
-    sim.world.mut(fisher, SettlerProgress).experience.set(900, EXPERIENCE_MASTERY_XP);
+    setTrackXp(sim.world, fisher, 900, EXPERIENCE_MASTERY_XP);
 
     const seen: number[] = [];
     for (let tick = 0; tick < 12 && !sim.world.has(fisher, Carrying); tick++) {
@@ -372,6 +375,10 @@ describe('fishing', () => {
     }
     expect(seen).toEqual([FISH_CAST_ATOMIC, FISH_CAUGHT_ATOMIC]);
     expect(sim.world.get(fisher, Carrying)).toEqual({ goodType: FOOD, amount: 1 });
+    // The catch counts whole toward the unlocks, but its one cast teaches a fifth of a novice's five.
+    const progress = sim.world.get(fisher, SettlerProgress);
+    expect(progress.experience.get(900)).toBe(EXPERIENCE_MASTERY_XP + 150);
+    expect(progress.skill?.get(900)).toBe(EXPERIENCE_MASTERY_XP + 150 / 5);
   });
 
   it('fishes only while its counter for the raw fish is at least one, and a catch spends one', () => {
@@ -385,7 +392,7 @@ describe('fishing', () => {
     const c = terrain.coordsOf(shore);
     const fisher = fisherAt(sim, c.x, c.y);
     sim.world.add(fisher, Owner, { player: 0 });
-    sim.world.mut(fisher, SettlerProgress).experience.set(900, EXPERIENCE_MASTERY_XP); // one cast per catch
+    setTrackXp(sim.world, fisher, 900, EXPERIENCE_MASTERY_XP); // one cast per catch
     const setCount = (count: number): void =>
       setProductionCount(sim.world, ctxOf(sim), {
         kind: 'setProductionCount',

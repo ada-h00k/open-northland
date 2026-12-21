@@ -47,6 +47,7 @@ import { formCarriedGoods } from '../equipment/index.js';
 import { rollInitialNeed } from '../lifecycle/needs/index.js';
 import { evictSettlerFromBlockedSpawn } from '../movement/evict.js';
 import { anchorAtFeet, stampDefaultStance } from '../orders/index.js';
+import { startingProgress } from '../progression/experience.js';
 import {
   heroMayCarry,
   isAnimalTribe,
@@ -181,10 +182,8 @@ export function createSettler(
       piety: rollInitialNeed(rng),
       enjoyment: rollInitialNeed(rng),
     },
-    {
-      // The map hashes in sorted-key order, so a spawned veteran's starting XP is order-independent.
-      experience: new Map<number, number>(spec.experience ?? []),
-    },
+    // The map hashes in sorted-key order, so a spawned veteran's starting XP is order-independent.
+    startingProgress(content, spec.experience ?? []),
   );
   if (hero !== undefined) world.add(e, Hero, { hero });
   if (species !== undefined) world.add(e, Monster, { species });

@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Tabela dotyczy zwykłej pracy. Drewno, polowanie, połów i budowa przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę, a w warsztacie i przy uboju daje dodatkowe sztuki. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
+          p: 'Tabela liczy zwykłe prace po {{exp.standardWorkSeconds}} s. Inne prace przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę. W warsztacie, przy uboju i na polu [[job:farmer|Farmera]] i [[job:herb_mush_guy|Zielarza]] daje dodatkowe sztuki: przy 100% +{{exp.fieldBonusUnits}} sztuki z każdego cyklu i każdego zżętego pola. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
         },
         {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',
@@ -35,23 +35,24 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           table: {
-            head: ['Praca', 'Liczy się', 'Razy do połowy ({{exp.quotedPct}}%)', 'Razy do 100%'],
+            head: ['Praca', 'Liczy się', 'Do połowy ({{exp.quotedPct}}%)', 'Do 100%'],
             rows: [
-              ['Drewno', 'ścięte drzewo', '{{exp.wood.repeatsQuoted}}', '{{exp.wood.repeatsFull}}'],
+              ['Drewno', 'uderzenie w drzewo', '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
+              [
+                'Glina, kamień, żelazo, złoto',
+                'uderzenie',
+                '{{exp.craft.strokesQuoted}}',
+                '{{exp.craft.strokesFull}}',
+              ],
+              ['Połów', 'rzut wędką', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
               ['Polowanie', 'sztuka z truchła', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
-              ['Połów', 'ryba', '{{exp.fish.repeatsQuoted}}', '{{exp.fish.repeatsFull}}'],
               [
-                'Glina, kamień, żelazo, złoto, grzyby, zioła, pszenica',
-                'sztuka',
-                '{{exp.craft.repeatsQuoted}}',
-                '{{exp.craft.repeatsFull}}',
+                'Grzyby, zioła, pszenica, ubój',
+                'grzyb, zżęte pole, zwierzę',
+                '{{exp.pick.repeatsQuoted}}',
+                '{{exp.pick.repeatsFull}}',
               ],
-              [
-                'Warsztat, ubój',
-                'cykl, przy uboju zwierzę',
-                '{{exp.workshop.repeatsQuoted}}',
-                '{{exp.workshop.repeatsFull}}',
-              ],
+              ['Warsztat', 'minuta pracy', '{{exp.workshop.minutesQuoted}}', '{{exp.workshop.minutesFull}}'],
               [
                 'Budowa, naprawa',
                 'uderzenie młotka w plac budowy',
@@ -60,11 +61,17 @@ export const EXPERIENCE: ArticleGroup = {
               ],
             ],
             num: [2, 3],
-            foot: 'Ostatnie kolumny liczą drzewa, sztuki, cykle lub uderzenia. Od {{build.bareGainPct}}% [[job:builder|Budowniczy]] bez narzędzia potrzebuje o połowę mniej uderzeń na sztukę materiału. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz, np. Wydobywanie - Żelazo: {{exp.craft.repeatsQuoted}} razy, wydajność +{{exp.quotedPct}}%.',
+            foot: 'Ostatnie kolumny liczą uderzenia, rzuty, sztuki, minuty pracy lub uderzenia młotka. Od {{build.bareGainPct}}% [[job:builder|Budowniczy]] bez narzędzia potrzebuje o połowę mniej uderzeń na sztukę materiału. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz: ile razy ją wykonał i jaką daje premię.',
           },
         },
         {
-          p: 'Nowy zawód otwiera doświadczenie w innym zawodzie, a przy zbieraniu w jednym surowcu: Rolnictwo otwiera [[job:miller|Młynarza]], a Zbieranie - Drewno [[job:joiner|Cieślę]]. Wymogi są w artykule [[article:trades|Zawody i szkoła]]. Doświadczenie zostaje przy zmianie zawodu.',
+          p: 'W warsztacie sztuka uczy tyle, ile trwa jej praca: cykl wyrobu i {{exp.carrySeconds}} s za każdą sztukę surowca oraz za wyniesienie wyrobu. [[good:holy_oil|Oliwa]] z jednego grzyba uczy więc mniej niż [[good:potion_heal_big|Mikstura Lecznicza]] z siedmiu składników, a na minutę pracy mniej więcej tyle samo.',
+        },
+        {
+          p: 'Przy zbieraniu drewna, gliny, kamienia i rud oraz przy połowie uczy każde uderzenie i każdy rzut. Wprawny pracownik potrzebuje mniej uderzeń na sztukę, więc za sztukę dostaje mniej doświadczenia, ale na minutę pracy tyle samo.',
+        },
+        {
+          p: 'Nowy zawód otwiera doświadczenie w innym zawodzie, a przy zbieraniu w jednym surowcu: Rolnictwo otwiera [[job:miller|Młynarza]], a Zbieranie - Drewno [[job:joiner|Cieślę]]. Do wymogu liczy się każda sztuka tak samo, bez względu na czas jej pracy. Wymogi są w artykule [[article:trades|Zawody i szkoła]]. Doświadczenie zostaje przy zmianie zawodu.',
         },
         {
           h: 'Pergamin',
