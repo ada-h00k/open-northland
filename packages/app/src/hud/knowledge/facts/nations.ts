@@ -73,7 +73,6 @@ const FIGHTER_FACTS: Readonly<Record<string, Fact>> = {
   'nation.byzantineChainPct': whole(raisePct(BYZANTINE, 'long_sword', ARMOR_MATERIAL.CHAIN)),
   'nation.byzantinePlatePct': whole(raisePct(BYZANTINE, 'long_sword', ARMOR_MATERIAL.PLATE)),
   'nation.saracenShortBowPct': whole(raisePct(SARACEN, 'short_bow', ARMOR_MATERIAL.NONE)),
-  'nation.saracenClothCutPct': whole(takenCutPct(SARACEN, ARMOR_MATERIAL.WOOL)),
   'nation.saracenWeightPct': whole((base) => soldierTraitsOfTribe(base, SARACEN)?.equipmentWeightPct),
   'nation.egyptSpearPacePct': whole(swingRaisePct(EGYPTIAN, 'iron_spear')),
 };

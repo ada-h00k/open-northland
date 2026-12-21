@@ -56,7 +56,7 @@ export const MILITARY: ArticleGroup = {
             'Wikingowie: pięść mężczyzny i kobiety bije ludzi, zwierzęta i potwory o {{nation.vikingFistPct}}% mocniej, a [[good:sword_short|Krótki Miecz]] tnie o {{nation.vikingShortSwordPacePct}}% szybciej.',
             'Frankowie: żołnierz dostaje o {{nation.frankTakenCutPct}}% mniej obrażeń w każdym pancerzu i bez niego, a {{nation.frankArrowBlockPct}}% strzał z przodu i z boków zatrzymuje sam, z tarczą czy bez. Każdy jego krok trwa o {{nation.frankStepExtra}} s dłużej.',
             'Bizantyjczycy: [[good:sword_long|Długi Miecz]] zadaje o {{nation.byzantineChainPct}}% więcej obrażeń w [[good:armor_chain|Kolczugę]] i o {{nation.byzantinePlatePct}}% więcej w [[good:armor_plate|Zbroję Płytową]].',
-            'Saraceni: [[good:sword_short|Krótki Miecz]] bije mocniej, ale nie ma tarczy, a [[good:bow_short|Krótki Łuk]] bije ludzi, zwierzęta i potwory o {{nation.saracenShortBowPct}}% mocniej. Żołnierz czuje tylko {{nation.saracenWeightPct}}% ciężaru broni i pancerza, a w [[good:armor_wool|Tunice]] i [[good:armor_leather|Skórzanej Zbroi]] dostaje o {{nation.saracenClothCutPct}}% mniej obrażeń.',
+            'Saraceni: [[good:sword_short|Krótki Miecz]] bije mocniej, ale nie ma tarczy, a [[good:bow_short|Krótki Łuk]] bije ludzi, zwierzęta i potwory o {{nation.saracenShortBowPct}}% mocniej. Żołnierz czuje tylko {{nation.saracenWeightPct}}% ciężaru broni i pancerza.',
             'Egipcjanie: [[good:spear_wooden|Drewniana Włócznia]] i [[good:spear_iron|Żelazna Włócznia]] uderzają o {{nation.egyptSpearPacePct}}% szybciej.',
           ],
         },

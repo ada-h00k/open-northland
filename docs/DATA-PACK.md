@@ -155,7 +155,7 @@ The pack's nations differ by what their trained soldiers have by nature. A `[tri
 - `soldierEquipmentWeightPct <percent>`: the share of his gear's weight that slows his walk.
 
 The Franks take 92% in every armour and none, block 10% of arrows and take one tick more per step. The
-Saracens take 90% in tunic and leather and feel half the weight of their gear.
+Saracens feel half the weight of their gear.
 
 The pack's vehicles differ from the original's too:
 

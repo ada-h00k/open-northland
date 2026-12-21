@@ -53,7 +53,7 @@ export const MILITARY: ArticleGroup = {
             '维京人：男人和女人的拳头打人、动物和怪物的伤害高{{nation.vikingFistPct}}%，[[good:sword_short|短剑]]出手快{{nation.vikingShortSwordPacePct}}%。',
             '法兰克人：士兵无论穿什么盔甲或不穿，受到的伤害都少{{nation.frankTakenCutPct}}%，而且不论有没有盾牌，都能自己挡住从正面和侧面射来的{{nation.frankArrowBlockPct}}%箭矢。他每走一步多花{{nation.frankStepExtra}}秒。',
             '拜占庭人：[[good:sword_long|长剑]]对[[good:armor_chain|锁甲]]的伤害高{{nation.byzantineChainPct}}%，对[[good:armor_plate|板甲]]高{{nation.byzantinePlatePct}}%。',
-            '撒拉逊人：[[good:sword_short|短剑]]伤害更高但没有盾牌，[[good:bow_short|短弓]]打人、动物和怪物的伤害高{{nation.saracenShortBowPct}}%。士兵只感到武器和盔甲{{nation.saracenWeightPct}}%的重量，穿[[good:armor_wool|布甲]]或[[good:armor_leather|皮甲]]时受到的伤害少{{nation.saracenClothCutPct}}%。',
+            '撒拉逊人：[[good:sword_short|短剑]]伤害更高但没有盾牌，[[good:bow_short|短弓]]打人、动物和怪物的伤害高{{nation.saracenShortBowPct}}%。士兵只感到武器和盔甲{{nation.saracenWeightPct}}%的重量。',
             '埃及人：[[good:spear_wooden|木矛]]和[[good:spear_iron|铁矛]]出手快{{nation.egyptSpearPacePct}}%。',
           ],
         },

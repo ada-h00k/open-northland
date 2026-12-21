@@ -56,7 +56,7 @@ export const MILITARY: ArticleGroup = {
             'Викинги: кулак мужчины и женщины бьёт людей, зверей и чудовищ на {{nation.vikingFistPct}}% сильнее, а [[good:sword_short|Короткий Меч]] бьёт на {{nation.vikingShortSwordPacePct}}% быстрее.',
             'Франки: солдат получает на {{nation.frankTakenCutPct}}% меньше урона в любых доспехах и без них и сам останавливает {{nation.frankArrowBlockPct}}% стрел спереди и с боков, со щитом или без. Каждый его шаг длится на {{nation.frankStepExtra}} с дольше.',
             'Византийцы: [[good:sword_long|Длинный Меч]] наносит на {{nation.byzantineChainPct}}% больше урона по [[good:armor_chain|Кольчуге]] и на {{nation.byzantinePlatePct}}% больше по [[good:armor_plate|Латам]].',
-            'Сарацины: [[good:sword_short|Короткий Меч]] бьёт сильнее, но без щита, а [[good:bow_short|Короткий Лук]] бьёт людей, зверей и чудовищ на {{nation.saracenShortBowPct}}% сильнее. Солдат чувствует только {{nation.saracenWeightPct}}% веса оружия и доспехов и получает на {{nation.saracenClothCutPct}}% меньше урона в [[good:armor_wool|Тунике]] и [[good:armor_leather|Кожаных Доспехах]].',
+            'Сарацины: [[good:sword_short|Короткий Меч]] бьёт сильнее, но без щита, а [[good:bow_short|Короткий Лук]] бьёт людей, зверей и чудовищ на {{nation.saracenShortBowPct}}% сильнее. Солдат чувствует только {{nation.saracenWeightPct}}% веса оружия и доспехов.',
             'Египтяне: [[good:spear_wooden|Деревянное Копье]] и [[good:spear_iron|Железное Копье]] бьют на {{nation.egyptSpearPacePct}}% быстрее.',
           ],
         },
