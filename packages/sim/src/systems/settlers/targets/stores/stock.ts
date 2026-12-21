@@ -19,13 +19,11 @@ import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { pileUnderEnemyTowers } from '../../../conflict/tower-reach.js';
 import type { ContentContext, SystemContext } from '../../../context.js';
 import { anchoredStanceCells, positionedStanceCells } from '../../../footprint/index.js';
-import { houseNationOf } from '../../../readviews/index.js';
 import type { RankFrom } from '../../../spatial/walk-rank.js';
 import {
   accessibleStockAmounts,
   bankedSlot,
   buildingProduces,
-  inputsOfForeignProducts,
   isStorehouseType,
   isYardHeap,
   MAX_GROUND_STACK,
@@ -135,7 +133,6 @@ export function acceptsGood(
     // A ware the house makes outside its recipes (see `isWorkplaceOutput`) is output too: taken back in,
     // the worker hauling it out would put it straight back.
     if (buildingProduces(world, ctx, entity).includes(slot.goodType)) return false;
-    if (feedsOnlyForeignProducts(world, ctx, entity, slot.goodType)) return false;
   } else if (
     refillsOwnStock(world, ctx, entity) &&
     buildingProduces(world, ctx, entity).includes(slot.goodType)
@@ -143,22 +140,6 @@ export function acceptsGood(
     return false;
   }
   return (world.get(entity, Stockpile).amounts.get(slot.goodType) ?? 0) < slot.capacity;
-}
-
-/**
- * Whether `goodType` is an input of `workshop` only for products its nation's own goods table leaves out:
- * taken in, it would lie on the shelf for good, as a workshop's inputs are its reserve. Read off content
- * and the house alone, which is all the sink index follows; a product a script allows later is still
- * supplied by its operator's own fetch.
- */
-function feedsOnlyForeignProducts(
-  world: World,
-  ctx: ContentContext,
-  workshop: Entity,
-  goodType: number,
-): boolean {
-  const nation = houseNationOf(ctx.content, world.get(workshop, Building));
-  return nation !== undefined && inputsOfForeignProducts(world, ctx, workshop, nation).has(goodType);
 }
 
 /**
