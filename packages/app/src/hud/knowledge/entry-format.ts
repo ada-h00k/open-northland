@@ -6,7 +6,11 @@ import type {
   KnowledgeStatus,
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
-import { arrowWardEffectClause, rageEffectClauses } from '../details-panel/model/good-effect.js';
+import {
+  arrowWardEffectClause,
+  eatenInPortions,
+  rageEffectClauses,
+} from '../details-panel/model/good-effect.js';
 import { SECONDS_PER_TICK } from './base.js';
 import { clipSeconds, isRanged, perSecond } from './combat.js';
 import { durationText } from './facts/reader.js';
@@ -226,9 +230,8 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.mealBonusPct !== undefined) return countText(text.usesPinch, equip.uses);
   // Its uses are the raw experience it adds; the experience article counts them in works.
   if (equip.workExperiencePct !== undefined) return text.usesExperience;
-  const eaten = equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
   if (equip.mend !== undefined) return countText(text.usesBalm, equip.uses);
-  return countText(eaten ? text.usesPortion : text.usesSip, equip.uses);
+  return countText(eatenInPortions(equip) ? text.usesPortion : text.usesSip, equip.uses);
 }
 
 /** A meal away from home and at home. */

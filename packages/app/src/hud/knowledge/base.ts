@@ -12,7 +12,6 @@ import { withGoodOverlays, withShelterCapacity } from '@open-northland/content/r
 import {
   type BuildingType,
   type ContentSet,
-  cadaverStageGoods,
   type GoodQuantity,
   type JobType,
   type ObjectHelp,
@@ -24,6 +23,7 @@ import {
 } from '@open-northland/data';
 import { goodHelp, goodName, messages, tribeName } from '@open-northland/i18n';
 import {
+  cadaverGoodCycle,
   components,
   DEFAULT_NODE_ROUGHNESS,
   DEFAULT_WATER_ROUGHNESS,
@@ -564,17 +564,8 @@ function carcassYield(cycle: readonly number[], size: number): GoodQuantity[] {
   return [...amounts].map(([goodType, amount]) => ({ goodType, amount }));
 }
 
-function harvestCycle(content: ContentSet): readonly number[] {
-  const harvestable = new Set(
-    content.goods.filter((g) => g.atomics.harvest !== undefined).map((g) => g.typeId),
-  );
-  const goods = cadaverStageGoods(content.landscape);
-  const end = goods.findIndex((good) => !harvestable.has(good));
-  return end === -1 ? goods : goods.slice(0, end);
-}
-
 function animalRows({ content }: Joins): KnowledgeAnimal[] {
-  const cycle = harvestCycle(content);
+  const cycle = cadaverGoodCycle(content);
   const tribes = new Map(content.tribes.map((t) => [t.typeId, t]));
   // A species with no body look draws nothing, and neither a map, a script nor a chest places one.
   const species = new Map(
