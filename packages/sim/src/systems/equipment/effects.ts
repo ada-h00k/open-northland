@@ -65,6 +65,12 @@ function carriedEffect<K extends CarriedEffect>(
   return undefined;
 }
 
+/** Whether `striker` died before its blow or shot landed, so nothing it carries works for it. */
+function isFallen(world: World, striker: Entity): boolean {
+  const health = world.tryGet(striker, Health);
+  return health !== undefined && health.hitpoints <= 0;
+}
+
 /** A blow's damage after its striker's carried effects, and whether the critical hit came up for it. */
 export interface DealtBlow {
   readonly damage: number;
@@ -85,8 +91,7 @@ export function damageDealtBy(
   damage: number,
   fightUnits = 0,
 ): DealtBlow {
-  const health = world.tryGet(attacker, Health);
-  if (health !== undefined && health.hitpoints <= 0) return { damage, critical: false };
+  if (isFallen(world, attacker)) return { damage, critical: false };
   const dealtPct = carriedEffect(world, ctx.content, attacker, 'damageDealtPct');
   let dealt =
     dealtPct === undefined && fightUnits === 0 ? damage : withDealtBonuses(damage, fightUnits, dealtPct);
@@ -117,8 +122,7 @@ export function damageTakenBy(world: World, ctx: SystemContext, target: Entity, 
 /** Frost-on-hit scaling of `attacker` (percent of full frost per 100% of target max HP dealt), from its
  *  {@link FrostBlows} or a carried frost amulet; a dead attacker or one with neither returns 0. */
 export function frostOnHitPctOf(world: World, content: ContentSet, attacker: Entity): number {
-  const health = world.tryGet(attacker, Health);
-  if (health !== undefined && health.hitpoints <= 0) return 0;
+  if (isFallen(world, attacker)) return 0;
   const traitPct = world.has(attacker, FrostBlows) ? FROST_BLOW_PCT : 0;
   const amuletPct = carriedEffect(world, content, attacker, 'frostOnHitPct') ?? 0;
   return Math.max(traitPct, amuletPct);
@@ -137,9 +141,7 @@ export function spendPoisonUse(
 ): EquipPoison | undefined {
   if (!isPoisonable(world, victim)) return undefined;
   const misc = world.tryGet(attacker, Equipment)?.misc;
-  if (misc === undefined) return undefined;
-  const health = world.tryGet(attacker, Health);
-  if (health !== undefined && health.hitpoints <= 0) return undefined;
+  if (misc === undefined || isFallen(world, attacker)) return undefined;
   for (let slot = 0; slot < misc.length; slot++) {
     const held = misc[slot];
     const dose = liveEquipOf(ctx.content, held)?.poisonOnHit;
@@ -152,8 +154,7 @@ export function spendPoisonUse(
 
 /** The misc slot of `shooter` whose live good sets its shots alight, or -1; a dead shooter's sets none. */
 export function burningShotSlotOf(world: World, content: ContentSet, shooter: Entity): number {
-  const health = world.tryGet(shooter, Health);
-  if (health !== undefined && health.hitpoints <= 0) return NO_SLOT;
+  if (isFallen(world, shooter)) return NO_SLOT;
   const misc = world.tryGet(shooter, Equipment)?.misc;
   if (misc === undefined) return NO_SLOT;
   for (let i = 0; i < misc.length; i++) {
