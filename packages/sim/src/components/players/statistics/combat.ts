@@ -15,8 +15,8 @@ export type PeopleByKind = Record<PersonKind, KitCounts>;
 
 /**
  * One player's war, cumulative. Kills and razings count another owner's persons and buildings, never the
- * player's own; animals count nowhere. A kill is the blow that empties the pool, credited to the side that
- * struck it: a shot's side outlives its archer, a tower's or a catapult's shot is its owner's. Whether the
+ * player's own; animals count nowhere. A kill is the blow or the poison that empties the pool, credited to the
+ * side it came from: a shot's side outlives its archer, a tower's or a catapult's shot is its owner's. Whether the
  * victim's player was an enemy is read on the tick of the blow: either side holding `enemy` toward the
  * other, the rule a fight starts by. A blow on an ally provokes that stance, a siege burst's stray one
  * does not.

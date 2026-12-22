@@ -98,6 +98,7 @@ function carriedHelp(content: ContentSet): CarriedHelp {
     arrowWard: fighter,
     rage: (person) => fighter(person) && !armedWith(person, shooting),
     burningShots: (person) => fighter(person) && armedWith(person, shooting),
+    // A hero may throw one too, but the assistant hands heroes nothing, so none counts as missing it.
     thrown: (person) => person.kind === 'soldier' && armedWith(person, throwing),
     workExperiencePct: (person) =>
       person.kind === 'worker' &&
