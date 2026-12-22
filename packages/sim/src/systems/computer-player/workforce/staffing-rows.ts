@@ -132,7 +132,9 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // A seat raising its own catapults early earns the top tier the same way, since the small ship opens it
   // and the catapult takes as many repeats of the same man: krwawa_rzeka and magiczny_las seats made 25-45
   // joiner's goods by game minute 75, split between two or three men.
-  work_joinery_00: { islandMasterUntil: SMALL_SHIP },
+  // The lower joinery's porter is a minimum post: wooden tools are always short, and with him the seats were
+  // measured to make an eighth more tools by game minute 60.
+  work_joinery_00: { carrierMin: 1, carrierTarget: 1, islandMasterUntil: SMALL_SHIP },
   work_joinery_01: {
     operatorTarget: 2,
     carrierTarget: 1,

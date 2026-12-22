@@ -117,3 +117,9 @@ it('leaves the practice switch off for a nation without a practice house', () =>
   sim.run(PRACTICE_IDLE_TICKS);
   expect(sim.assistantPractisesTrades(SEAT)).toBe(false);
 });
+
+it('has its assistant post the men who leave school, whatever its nation', () => {
+  const { sim } = starvedJoinery([]);
+  sim.run(PRACTICE_IDLE_TICKS);
+  expect(sim.assistantPostsGraduates(SEAT)).toBe(true);
+});

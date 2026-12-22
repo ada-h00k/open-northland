@@ -1,5 +1,6 @@
 import {
   assistantMovesFlags,
+  assistantPostsGraduatesEntity,
   assistantPractisesTrades,
   assistantUpgradesTools,
   Building,
@@ -383,6 +384,7 @@ function runWorkforce(
   return [
     ...flagFollowSwitch(world, player),
     ...toolUpgradeSwitch(world, player),
+    ...graduateSwitch(world, player),
     ...practiceSwitch(world, ctx, player),
     ...settlementGrantOrders(world, ctx, player),
     ...wild.commands,
@@ -418,6 +420,15 @@ function toolUpgradeSwitch(world: World, player: number): PlayerCommand[] {
   return assistantUpgradesTools(world, player)
     ? []
     : [{ kind: 'setAssistantUpgradeTools', player, enabled: true }];
+}
+
+/** The command turning the seat's "send graduates to work" switch on, until it is: a man leaving school goes
+ *  straight to an open slot of the trade he learned. Left to the next decision, the posts allocated ahead of
+ *  the workshops' were seen to take him back within seconds, and the slot sent another man to school. */
+function graduateSwitch(world: World, player: number): PlayerCommand[] {
+  return assistantPostsGraduatesEntity(world, player) !== null
+    ? []
+    : [{ kind: 'setAssistantPostGraduates', player, enabled: true }];
 }
 
 /** The command turning the seat's "send idle workers to practise" switch on, until it is, for a seat whose
