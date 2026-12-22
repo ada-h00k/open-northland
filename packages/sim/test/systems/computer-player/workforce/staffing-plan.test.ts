@@ -14,8 +14,10 @@ import {
   aiSim,
   ctxOf,
   entityOfBuilding,
+  FARM_TYPE,
   HQ_Y,
   JOINERY_TYPE,
+  MILL_TYPE,
   MILLER,
   placeHq,
   SEAT,
@@ -66,7 +68,37 @@ function joineryPlan(archetype: EconomicArchetype, shipUnearned: boolean, nation
   return buildingStaffing(sim.world, ctx, seat, joinery, type, { operators: 1, carriers: 0 });
 }
 
+/** The grain farm's planned farmers on a seat of `nation` with no grain in store. */
+function farmerPlan(nation: string, millStands: boolean) {
+  const base = aiContent();
+  const content = parseContentSet({
+    ...base,
+    tribes: base.tribes.map((t) => (t.typeId === VIKING ? { ...t, id: nation } : t)),
+  });
+  const sim = aiSim(1, content);
+  placeHq(sim);
+  const place = (kind: number, x: number) =>
+    sim.enqueueSetup({ kind: 'placeBuilding', ...placing(content, kind, VIKING), x, y: HQ_Y, owner: SEAT });
+  place(FARM_TYPE, 40);
+  if (millStands) place(MILL_TYPE, 50);
+  sim.step();
+  const ctx = { ...ctxOf(sim), content };
+  const owned = ownedBuildings(sim.world, SEAT);
+  const supply = SeatSupply.of(sim.world, ctx, SEAT, owned, DEFAULT_BUILD_ORDER);
+  const seat = { player: SEAT, owned, supply, profile: AI_PROFILES.hard };
+  const type = contentIndex(content).buildings.get(FARM_TYPE);
+  if (type === undefined) throw new Error('setup: no farm type');
+  const farm = entityOfBuilding(sim, FARM_TYPE);
+  return buildingStaffing(sim.world, ctx, seat, farm, type, { operators: 1, carriers: 0 });
+}
+
 describe('buildingStaffing', () => {
+  it('makes the second farmer a first post once the mill stands, on a nation with food hands first', () => {
+    expect(farmerPlan('byzantine', true)?.operatorMin).toBe(2);
+    expect(farmerPlan('byzantine', false)?.operatorMin).toBe(1);
+    expect(farmerPlan('viking', true)?.operatorMin).toBe(1);
+  });
+
   it('runs one fed joiner on an island seat until he earns the small ship, and no other seat', () => {
     expect(joineryPlan('islands', true)).toMatchObject({ operatorTarget: 1, carrierMin: 1 });
     expect(joineryPlan('islands', false)?.operatorTarget).toBeGreaterThan(1);

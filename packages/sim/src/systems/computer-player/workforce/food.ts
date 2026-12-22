@@ -15,6 +15,15 @@ import type { StaffingTally } from './tally.js';
  *  third hunter out. */
 export const FOOD_SHORTAGE_HUNTERS = 2;
 
+/** The base hunters a seat putting its hands on food first (`foodHandsFirst`) keeps standing (authored): a
+ *  third brought no more meat on magiczny_las, where the game near the base runs out. */
+export const FOOD_FIRST_HUNTERS = 2;
+
+/** The farmers of such a seat once its mill stands (authored): the second a minimum post, the third at the
+ *  target tier, both only while the grain runs short. Its mill, animal farm and building sites waited on
+ *  2-5 wheat from game minute 20 to 35. */
+export const FOOD_FIRST_FARMERS = { min: 2, target: 3 } as const;
+
 /** The seat runs short of food below this many edible units in store per settler, women and children
  *  included, and has enough again from {@link FOOD_COMFORT_UNITS_PER_SETTLER} (authored: one meal and two
  *  meals a mouth, so a hunter hired at the one line keeps his post until the other). */

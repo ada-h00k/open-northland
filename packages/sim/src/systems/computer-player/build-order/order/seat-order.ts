@@ -529,6 +529,12 @@ export function seatDressesFromHerd(world: World, ctx: SystemContext, player: nu
   return play?.dressesFromHerd === true || TUNIC_SIDES.some((side) => seatHasSide(world, player, side));
 }
 
+/** What `player`'s seat changes about the order by its nation ({@link NATION_PLAY}). */
+export function seatNationPlay(world: World, ctx: SystemContext, player: number): NationPlay | undefined {
+  const nation = seatNationId(world, ctx, player);
+  return nation === undefined ? undefined : NATION_PLAY[nation];
+}
+
 /** Whether `player`'s seat raises its nation's own catapult joinery early: its nation does so, its
  *  difficulty builds catapults and its land has the room. */
 export function seatRaisesOwnCatapults(

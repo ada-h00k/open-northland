@@ -99,6 +99,36 @@ describe('build-order placement - affinity and ground rules', () => {
     expect(home?.kind).toBe('placeBuilding');
   });
 
+  it('leaves the ground its first bakery would take free on a nation keeping it', () => {
+    const spotOf = (nation: string, building: string) => {
+      const base = aiContent();
+      const content = parseContentSet({
+        ...base,
+        tribes: base.tribes.map((t) => (t.typeId === VIKING ? { ...t, id: nation } : t)),
+      });
+      const sim = aiSim(1, content);
+      placeHq(sim);
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(content, FARM_TYPE, VIKING),
+        x: HQ_X + 12,
+        y: HQ_Y,
+        owner: SEAT,
+      });
+      sim.step();
+      const order = oneLine([
+        { kind: 'place', building, count: 1, near: [{ kind: 'building', id: 'work_farm_00' }] },
+      ]);
+      const command = [...buildOrderModule(order).run(sim.world, { ...ctxOf(sim), content }, SEAT)][0];
+      if (command?.kind !== 'placeBuilding') throw new Error(`expected the ${building} placement`);
+      return { x: command.x, y: command.y };
+    };
+    const bakery = spotOf('byzantine', 'work_bakery_00');
+    expect(spotOf('viking', 'work_bakery_00')).toEqual(bakery);
+    expect(spotOf('viking', 'home_level_00')).toEqual(bakery);
+    expect(spotOf('byzantine', 'home_level_00')).not.toEqual(bakery);
+  });
+
   /** A home first, then a well still to place, which keeps a grass-short seat's reservation on. */
   const HOME_BEFORE_WELL: readonly BuildOrderEntry[] = [
     { kind: 'place', building: 'home_level_00', count: 1 },

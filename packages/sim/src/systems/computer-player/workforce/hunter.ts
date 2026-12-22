@@ -45,7 +45,9 @@ export interface HuntingPlan {
   readonly job: number;
   /** The base's hunters; the decision's hire is pushed in. */
   readonly posted: Entity[];
-  /** The opening hunter, plus the food-shortage hunters while the seat runs short ({@link foodHunters}). */
+  /** The hunters the first phase keeps and hires, ahead of the core builders. */
+  readonly standing: number;
+  /** The standing hunters, plus the food-shortage hunters while the seat runs short ({@link foodHunters}). */
   readonly want: number;
   readonly apprentices: ReadonlySet<Entity>;
   /** The decision's wildlife walks, each answered once for both phases ({@link HuntJudgement}). */
@@ -60,13 +62,14 @@ interface HuntJudgement {
 }
 
 /** The seat's {@link HuntingPlan}, or null when the content lacks the hunter trade or the base's hunter
- *  seat. `extraFor` gives the food-shortage hunters the seat wants beside the opening one, from how many
+ *  seat. `extraFor` gives the food-shortage hunters the seat wants beside the `standing` ones, from how many
  *  it holds now. */
 export function huntingPlan(
   world: World,
   ctx: SystemContext,
   player: number,
   base: Entity,
+  standing: number,
   extraFor: (held: number) => number,
   apprentices: ReadonlySet<Entity>,
 ): HuntingPlan | null {
@@ -77,7 +80,8 @@ export function huntingPlan(
     base,
     job,
     posted,
-    want: 1 + extraFor(Math.max(0, posted.length - 1)),
+    standing,
+    want: standing + extraFor(Math.max(0, posted.length - standing)),
     apprentices,
     judged: { flagSpot: undefined, workLeft: new Map() },
   };
@@ -99,7 +103,7 @@ export const HUNT_FLAG_REACH_NODES = 2 * HUNTER_WORK_FLAG_RADIUS;
  * hunting opens a trade, a ground with no game left moves: his work flag goes to the nearest game the seat
  * sees within {@link HUNT_FLAG_REACH_NODES} of the base ({@link huntFlagSpot}), and he is retired only when
  * none is in sight. An apprentice earning a discovery by his kills is never retired. The first phase keeps
- * and hires the one post; the surplus phase, out of the men the other posts leave, hires the food-shortage
+ * and hires the standing posts; the surplus phase, out of the men the other posts leave, hires the food-shortage
  * hunters the plan wants, and the first phase hands the extra ones back once the plan no longer wants
  * them, the least practised first. Employed rather than flag-bound because the post gives him the base as
  * his hunting ground and banks his kills as food.
@@ -131,7 +135,7 @@ export function allocateHunters(
         .filter((e) => !world.has(e, CurrentAtomic))
         .map((e) => ({ kind: 'setWorkFlag', entity: e, x: spot.hx, y: spot.hy }));
     }
-    if (phase === 'first') {
+    if (phase === 'first' && posted.length >= plan.standing) {
       const extra = byExperience([...posted], experienceRank(world, ctx, job)).slice(plan.want);
       return retireHunters(world, extra.filter(free), builderJob);
     }
@@ -140,7 +144,7 @@ export function allocateHunters(
     !(opensTrades && planFlagSpot(world, ctx, player, plan) !== null)
   )
     return [];
-  const want = phase === 'first' ? 1 : plan.want;
+  const want = phase === 'first' ? plan.standing : plan.want;
   if (posted.length >= want) return [];
   // Only the per-settler half of the command's own gate is left to ask of a candidate: `posted` above
   // is already this building's whole hunter headcount, since a workplace employs its owner's men alone.

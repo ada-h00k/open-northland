@@ -1,4 +1,5 @@
 import type { BuildingType, ContentSet } from '@open-northland/data';
+import { Building } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import {
@@ -6,6 +7,7 @@ import {
   goodTypeByContentId,
   tiersAtOrAbove,
 } from '../../ai-shared/content-lookup.js';
+import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { farmWorkGood } from '../../economy/fields.js';
 import { isBarracksType } from '../../readviews/index.js';
@@ -13,6 +15,7 @@ import { isCarrierJob } from '../../stores/index.js';
 import {
   seatArchetype,
   seatDressesFromHerd,
+  seatNationPlay,
   seatRaisesOwnCatapults,
 } from '../build-order/order/seat-order.js';
 import { breadChainSupplier } from '../build-order/steps/food-first.js';
@@ -27,6 +30,7 @@ import { COLLECTED_GOOD_IDS, COLLECTOR_WORKSHOP_BY_GOOD_ID } from './collectors/
 import { openingRunPending, seatCraftPlans } from './craft.js';
 import { productsOf } from './craft-goods.js';
 import type { CraftPlan } from './craft-plans.js';
+import { FOOD_FIRST_FARMERS } from './food.js';
 import {
   type BuildingStaffing,
   discoveryPending,
@@ -139,6 +143,12 @@ export function buildingStaffing(
       ? { ...row, ...authored.tunicSeat }
       : row;
   if (island && authored?.islandSeat !== undefined) plan = { ...plan, ...authored.islandSeat };
+  if (moreFarmers(world, ctx, seat, type))
+    plan = {
+      ...plan,
+      operatorMin: Math.max(plan.operatorMin, FOOD_FIRST_FARMERS.min),
+      operatorTarget: Math.max(plan.operatorTarget, FOOD_FIRST_FARMERS.target),
+    };
   if (authored?.herdIndustry === true && seatHerdKept(world, ctx, seat.player) === 'none')
     return withoutCarriers(capOperators(plan, 0));
   const opening = openingRunPending(world, ctx, building, type);
@@ -180,6 +190,15 @@ export function buildingStaffing(
     plan = withoutCarriers(capOperators(plan, 0));
   if (held.operators === 0 && hasCraftPost(ctx, type)) plan = withoutCarriers(plan);
   return plan;
+}
+
+/** Whether `type` is the grain farm of a seat putting its hands on food first (`foodHandsFirst`) whose mill
+ *  stands: until then a second farmer would split the harvests that earn the miller's trade. */
+function moreFarmers(world: World, ctx: SystemContext, seat: SeatStaffing, type: BuildingType): boolean {
+  if (type.id !== 'work_farm_00' || seatNationPlay(world, ctx, seat.player)?.foodHandsFirst !== true)
+    return false;
+  const mill = buildingTypeByContentId(ctx.content, 'work_mill_00')?.typeId;
+  return seat.owned.some((e) => world.get(e, Building).buildingType === mill && isBuilt(world, e));
 }
 
 /** The craft plans the seat's crafts work ({@link seatCraftPlans}), read once per {@link SeatStaffing}, so

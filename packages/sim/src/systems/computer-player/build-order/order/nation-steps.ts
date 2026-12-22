@@ -8,10 +8,12 @@ import {
   AFTER_FIRST_FOOD_AND_ARMS,
   druidHuts,
   FIRST_MINT,
+  FIRST_TOP_POTTERY,
   FOURTH_DRUID_HUTS,
   GOLD_GATHERER,
   HANDCART_JOINERY,
   laterBrewery,
+  MIDDLE_POTTERY,
   SECOND_BAKERY,
   SECOND_BREWERY,
   TEMPLE,
@@ -36,6 +38,12 @@ export interface NationPlay {
   /** Whether the seat raises a catapult joinery of its own early, one fed joiner earning it
    *  (`../../workforce/staffing-rows.ts`). */
   readonly ownCatapults?: true;
+  /** Whether the seat answers children that cost more food (`childFoodExtra`) with more hands on food early:
+   *  a standing second hunter and more farmers once its mill stands (`../../workforce/food.ts`). */
+  readonly foodHandsFirst?: true;
+  /** Whether the seat keeps ground beside its farm and mill free for its first bakery
+   *  (`../ground/placement.ts`). */
+  readonly keepsBakeryGround?: true;
 }
 
 /** Drink for as many settlers as a Frankish brewery serves (authored): it brews beer beside the mead, which
@@ -83,6 +91,14 @@ const EGYPTIAN_FOURTH_DRUID_HUTS: BuildOrderEntry = {
   holdUntil: { kind: 'good', good: 'balm_heal' },
 };
 
+/** The pottery straight up to its top tier, right behind the bread, waiting on no core building. Its crockery
+ *  adds one food to each delivery into a home, one piece serving 20: on magiczny_las and krwawa_rzeka 10 of
+ *  12 Byzantine seats make some in the first hour, against 3 of 12 on the default steps. */
+const EARLY_CROCKERY: readonly BuildOrderEntry[] = [
+  { kind: 'upgrade', building: 'work_pottery_01', count: 1, firstRank: true },
+  { kind: 'upgrade', building: 'work_pottery_02', count: 1, lockPasses: true, firstRank: true },
+];
+
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 
 /**
@@ -100,11 +116,17 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
       [THIRD_BREWERY, [laterBrewery(3, 2 * SETTLERS_PER_FRANKISH_BREWERY)]],
     ]),
   },
-  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest.
+  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its children cost
+  // more food, and its bakery takes 249 nodes of ground against 54-93 of the other nations': placed wherever
+  // it still fitted, it stood 17 cells from the mill on krwawa_rzeka and baked under half of a Viking one.
   byzantine: {
     ownCatapults: true,
-    raises: [HEALING_AHEAD_OF_COINS],
+    foodHandsFirst: true,
+    keepsBakeryGround: true,
+    raises: [HEALING_AHEAD_OF_COINS, { line: 'materials', aheadOf: 'brewery' }],
     swaps: new Map<BuildOrderEntry, readonly BuildOrderEntry[]>([
+      [MIDDLE_POTTERY, EARLY_CROCKERY],
+      [FIRST_TOP_POTTERY, []],
       [HANDCART_JOINERY, [HANDCART_JOINERY, BYZANTINE_CATAPULT_JOINERY]],
       [CATAPULT_JOINERY, []],
       [GOLD_GATHERER, [{ ...GOLD_GATHERER, holdUntil: AFTER_FIRST_FOOD_AND_ARMS }]],

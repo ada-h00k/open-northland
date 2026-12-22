@@ -242,6 +242,21 @@ export const MATERIAL_TIERS_DUE: StepHold = {
   ],
 };
 
+export const MIDDLE_POTTERY: BuildOrderEntry = {
+  kind: 'upgrade',
+  building: 'work_pottery_01',
+  count: 1,
+  holdUntil: MATERIAL_TIERS_DUE,
+};
+
+export const FIRST_TOP_POTTERY: BuildOrderEntry = {
+  kind: 'upgrade',
+  building: 'work_pottery_02',
+  count: 1,
+  holdUntil: MATERIAL_TIERS_DUE,
+  lockPasses: true,
+};
+
 /** Druid huts up to `count`, beside the ones standing. */
 export function druidHuts(count: number): PlaceEntry {
   return {
@@ -629,15 +644,9 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
       // the mint all wait on them. Crockery comes only from the top pottery, which unlocks once the potter
       // has learned it.
       steps: [
-        { kind: 'upgrade', building: 'work_pottery_01', count: 1, holdUntil: MATERIAL_TIERS_DUE },
+        MIDDLE_POTTERY,
         { kind: 'upgrade', building: 'work_mason_hut_01', count: 1, holdUntil: MATERIAL_TIERS_DUE },
-        {
-          kind: 'upgrade',
-          building: 'work_pottery_02',
-          count: 1,
-          holdUntil: MATERIAL_TIERS_DUE,
-          lockPasses: true,
-        },
+        FIRST_TOP_POTTERY,
       ],
     },
     {

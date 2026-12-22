@@ -153,6 +153,18 @@ describe('the seat nation shapes the build order', () => {
     expect(catapults(profileBuildOrder(byzantine, AI_PROFILES.easy))).toEqual([]);
   });
 
+  it('raises both Byzantine pottery tiers ahead of the drink, waiting on no other building', () => {
+    const byzantine = ordered('byzantine');
+    const lines = linesByPriority(byzantine);
+    const materials = lines.findIndex((line) => line.id === 'materials');
+    expect(materials).toBeLessThan(lines.findIndex((line) => line.id === 'brewery'));
+    const potteries = (lines[materials]?.steps ?? []).filter(
+      (e) => e.kind === 'upgrade' && e.building.startsWith('work_pottery'),
+    );
+    expect(potteries).toHaveLength(2);
+    expect(potteries.some((e) => e.kind === 'upgrade' && e.holdUntil !== undefined)).toBe(false);
+  });
+
   it("drops a nation's own steps where its map lacks what they need", () => {
     const mushroomless = orderSteps(ordered('egypt', ['ironArms', 'goldLine']));
     expect(mushroomless.some((e) => e.kind === 'place' && e.building === 'work_druid_01')).toBe(false);

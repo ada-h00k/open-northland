@@ -34,6 +34,7 @@ import { interactionCell } from '../../settlers/targets/index.js';
 import { type NavigationLimit, networkLimitAt } from '../../signposts/index.js';
 import { seatBaseOf } from '../base.js';
 import { type BuildOrder, lineStatuses, seatBuildOrder, seatTuning } from '../build-order/index.js';
+import { seatNationPlay } from '../build-order/order/seat-order.js';
 import { breadChainUnfinished, fishFeedsWomen, focusChainSite } from '../build-order/steps/food-first.js';
 import { openingHomesStand } from '../build-order/steps/housing.js';
 import { type ComputerProfile, computerProfileOf } from '../difficulty.js';
@@ -86,7 +87,7 @@ import {
   focusShortPosts,
   focusYieldPosts,
 } from './focus-crew.js';
-import { foodHunters } from './food.js';
+import { FOOD_FIRST_HUNTERS, foodHunters } from './food.js';
 import {
   calledGatherers,
   claimArmyCore,
@@ -262,12 +263,15 @@ function runWorkforce(
     fishers,
     fisherTarget(world, ctx, player, openingHomesStand(world, ctx, player, order, owned)),
   );
+  const foodHandsFirst = seatNationPlay(world, ctx, player)?.foodHandsFirst === true;
+  const fishes = fishersWanted(fishing);
   const hunting = huntingPlan(
     world,
     ctx,
     player,
     base,
-    (held) => foodHunters(world, ctx, player, owned, supply, tally, held, fishersWanted(fishing)),
+    foodHandsFirst && !fishes ? FOOD_FIRST_HUNTERS : 1,
+    (held) => (foodHandsFirst ? 0 : foodHunters(world, ctx, player, owned, supply, tally, held, fishes)),
     apprentices,
   );
   const posting: CollectorPosting | null =

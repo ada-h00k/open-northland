@@ -252,6 +252,27 @@ describe('workforce module - the opening hunter', () => {
     ).toEqual([]);
   });
 
+  it('keeps a second hunter ahead of its builders on a nation that puts its hands on food first', () => {
+    const base = gameContent();
+    const hunters = (nation: string) => {
+      const content = parseContentSet({
+        ...base,
+        tribes: base.tribes.map((t) => (t.typeId === VIKING ? { ...t, id: nation } : t)),
+      });
+      const { sim } = postedHunt(content);
+      const commands = [...collectModule.run(sim.world, { ...ctxOf(sim), content }, SEAT)];
+      const posted = [...sim.world.query(Settler, JobAssignment)].filter(
+        (e) => sim.world.get(e, Settler).jobType === HUNTER,
+      );
+      return (
+        posted.length +
+        commands.filter((c) => c.kind === 'assignWorker' && c.jobPriority[0] === HUNTER).length
+      );
+    };
+    expect(hunters('viking')).toBe(1);
+    expect(hunters('byzantine')).toBe(2);
+  });
+
   it('hands an idle hunter back early once no game is left in reach, and does not rehire', () => {
     const { sim, content, hunter, deer } = postedHunt();
     sim.world.destroy(deer);
