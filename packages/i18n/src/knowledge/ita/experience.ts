@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: "La tabella conta lavori normali di {{exp.standardWorkSeconds}} s ciascuno. Gli altri lavori crescono con un ritmo proprio, vedi la tabella più sotto. Nella [[article:gathering|raccolta]] l'esperienza riduce i colpi per pezzo. Nelle botteghe, nella macellazione e sui campi del [[job:farmer|contadino]] e dell'[[job:herb_mush_guy|erborista]] aggiunge pezzi in più: al 100%, +{{exp.fieldBonusUnits}} pezzi da ogni ciclo e da ogni campo mietuto. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
+          p: "La tabella conta lavori normali di {{exp.standardWorkSeconds}} s ciascuno. Gli altri lavori crescono con un ritmo proprio, vedi la tabella più sotto. Nella [[article:gathering|raccolta]] l'esperienza riduce i colpi per pezzo. Nelle botteghe e nella macellazione aggiunge pezzi in più: al 100%, +{{exp.masteryBonusUnits}} pezzi da ogni ciclo. Sui campi del [[job:farmer|contadino]] e dell'[[job:herb_mush_guy|erborista]] la sua percentuale è la probabilità di un raccolto doppio: al 100% ogni campo mietuto rende il doppio. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
         },
         {
           p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%. I trasportatori non la ricevono.',

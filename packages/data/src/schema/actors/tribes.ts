@@ -112,8 +112,8 @@ export const NationTraits = z.strictObject({
   /** `buildCarryUnits <units>`: the most units of one good any of its settlers carries for the material of a
    *  building or a vehicle going up. */
   buildCarryUnits: z.number().int().positive().optional(),
-  /** `productionBonusTenths <goodType> <tenths>`: extra output tenths per completed workshop cycle or reaped
-   *  field of the good, never scaled by experience or tool. */
+  /** `productionBonusTenths <goodType> <tenths>`: extra output tenths per completed workshop cycle of
+   *  the good, never scaled by experience or tool. */
   productionBonusTenths: z.record(z.string(), z.number().int().positive()).default({}),
   /** `workPacePct` lines in file order. */
   workPacePct: z.array(WorkPace).default([]),

@@ -513,7 +513,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   ...trackFacts('build', 'builder_general'),
   'exp.carrySeconds': whole(seconds(systems.CARRIED_UNIT_WORK_TICKS)),
   'exp.standardWorkSeconds': whole(Math.round(seconds(systems.STANDARD_WORK_TICKS))),
-  'exp.fieldBonusUnits': oneDecimal(systems.MASTERY_BONUS_TENTHS / systems.OUTPUT_TENTHS_PER_UNIT),
+  'exp.masteryBonusUnits': oneDecimal(systems.MASTERY_BONUS_TENTHS / systems.OUTPUT_TENTHS_PER_UNIT),
   'exp.quotedPct': whole(QUOTED_EXPERIENCE_PCT),
   'exp.savedStrokePct': whole(systems.EXPERIENCE_PCT_PER_SAVED_STROKE),
   'star.step': whole(STAR_TIER_STEP),

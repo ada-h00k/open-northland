@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: '表里按每份{{exp.standardWorkSeconds}}秒的普通工作计算。其他工作的增长速度不同，见下表。[[article:gathering|采集]]时经验让每份少敲几下。在工坊、屠宰以及[[job:farmer|农夫]]和[[job:herb_mush_guy|草药师]]的田里，经验会多出几份：到100%时，每批和每块收割的田多出{{exp.fieldBonusUnits}}份。经验与工具的配合见[[article:tools|工具]]，建造见[[article:construction|建造、升级与修理]]。',
+          p: '表里按每份{{exp.standardWorkSeconds}}秒的普通工作计算。其他工作的增长速度不同，见下表。[[article:gathering|采集]]时经验让每份少敲几下。在工坊和屠宰时，经验会多出几份：到100%时，每批多出{{exp.masteryBonusUnits}}份。在[[job:farmer|农夫]]和[[job:herb_mush_guy|草药师]]的田里，经验的百分比就是收成翻倍的几率：到100%时，每块收割的田都收双份。经验与工具的配合见[[article:tools|工具]]，建造见[[article:construction|建造、升级与修理]]。',
         },
         {
           p: '选中自己的居民时，他身上有职业星标。他在本职业最好的技能到{{star.step}}%时出现，每{{star.step}}%变大一级，到{{star.full}}%为止。搬运工没有星标。',

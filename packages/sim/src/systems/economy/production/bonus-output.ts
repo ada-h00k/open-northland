@@ -1,6 +1,5 @@
 import type { Recipe } from '@open-northland/data';
 import {
-  JobAssignment,
   ownerOf,
   ProductionBonus,
   type ProductionCycle,
@@ -103,22 +102,6 @@ export function accrueDepositBonus(
 }
 
 /**
- * The whole extra units a field of `goodType` drops for its reaper: the tenths his experience percent buys
- * plus his nation's for the crop, as a workshop cycle earns them, but no tool's. The tenths past a whole
- * unit are his farm's to keep; a reaper with no farm earns none. Our rule: experience both cuts his reap
- * strokes and gets more from a field, while a tool only cuts the strokes. The units fall with the sheaf and
- * never onto the farm's shelf, because a full farm goes on reaping for a warehouse with room.
- */
-export function takeFieldBonus(world: World, ctx: SystemContext, reaper: Entity, goodType: number): number {
-  const farm = world.tryGet(reaper, JobAssignment)?.workplace;
-  if (farm === undefined || !world.has(farm, Stockpile)) return 0;
-  const tenths =
-    experienceBonusTenths(jobExperiencePercent(world, ctx, reaper, goodType)) +
-    productionBonusTenthsOf(ctx.content, world.get(reaper, Settler).tribe, goodType);
-  return tenths > 0 ? bankTenths(world, farm, goodType, tenths) : 0;
-}
-
-/**
  * Add `tenths` of bonus output of `goodType` to the workplace's remainder and shelve every whole unit it
  * makes, past the stock capacity if need be: the cycles that earned it were admitted under the capacity,
  * so the overflow is at most their bonus. Original behavior: the produced amount lands in the house's
@@ -131,21 +114,17 @@ function creditBonus(
   goodType: number,
   tenths: number,
 ): void {
-  const whole = bankTenths(world, building, goodType, tenths);
-  if (whole <= 0) return;
-  const have = world.get(building, Stockpile).amounts.get(goodType) ?? 0;
-  setStockAmount(world, building, goodType, have + whole);
-  recordGoods(world, ownerOf(world, building), 'goodsProduced', goodType, whole);
-  recordBuildingOutput(world, building, ctx.tick, goodType, whole);
-  ctx.events.emit({ kind: 'goodProduced', building, goodType, amount: whole });
-}
-
-/** Add `tenths` to the workplace's {@link ProductionBonus} remainder of `goodType` and take out the whole
- *  units they make, which are the caller's to place. */
-function bankTenths(world: World, building: Entity, goodType: number, tenths: number): number {
-  const bonus = world.tryMut(building, ProductionBonus);
-  const banked = (bonus?.remainders.get(goodType) ?? 0) + tenths;
+  const banked = (world.tryGet(building, ProductionBonus)?.remainders.get(goodType) ?? 0) + tenths;
+  const whole = Math.floor(banked / OUTPUT_TENTHS_PER_UNIT);
   const remainder = banked % OUTPUT_TENTHS_PER_UNIT;
+  if (whole > 0) {
+    const have = world.get(building, Stockpile).amounts.get(goodType) ?? 0;
+    setStockAmount(world, building, goodType, have + whole);
+    recordGoods(world, ownerOf(world, building), 'goodsProduced', goodType, whole);
+    recordBuildingOutput(world, building, ctx.tick, goodType, whole);
+    ctx.events.emit({ kind: 'goodProduced', building, goodType, amount: whole });
+  }
+  const bonus = world.tryMut(building, ProductionBonus);
   if (remainder > 0) {
     if (bonus === undefined)
       world.add(building, ProductionBonus, { remainders: new Map([[goodType, remainder]]) });
@@ -154,5 +133,4 @@ function bankTenths(world: World, building: Entity, goodType: number, tenths: nu
     bonus.remainders.delete(goodType);
     if (bonus.remainders.size === 0) world.remove(building, ProductionBonus);
   }
-  return Math.floor(banked / OUTPUT_TENTHS_PER_UNIT);
 }

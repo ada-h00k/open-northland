@@ -78,7 +78,6 @@ export function harvestWorkShare(
  * drops its whole yield as a trunk, a `MineDeposit` chips one ore pile until its last unit, and a bare node
  * goes straight onto the settler's back, a mushroom scheduling its regrowth. Each completes on the stroke
  * that brings the node's landed count to `strokesNeeded`, the count then starting again for the next unit.
- * `fieldBonus` is asked once, as a field falls, for the units it drops past its yield.
  *
  * Returns the units extracted; zero while the unit is still being worked.
  */
@@ -89,7 +88,6 @@ export function harvestFromNode(
   node: Entity,
   goodType: number,
   strokesNeeded: number,
-  fieldBonus?: () => number,
 ): number {
   const res = world.tryGet(node, Resource);
   if (res === undefined) return 0;
@@ -99,7 +97,7 @@ export function harvestFromNode(
   if (world.has(node, Crop)) {
     if (res.remaining <= 0) return 0; // unripe: stands, and banks no stroke
     return strokeCompletesUnit(world, node, res.strikes, strokesNeeded)
-      ? reapField(world, node, res, fieldBonus?.() ?? 0)
+      ? reapField(world, ctx, settler, node, res)
       : 0;
   }
   const felling = world.tryGet(node, Felling);
@@ -208,18 +206,26 @@ function removeWorkedNode(
   );
 }
 
+const PERCENT = 100;
+
+/** How many times its yield a field gives a lucky reaper. */
+const LUCKY_REAP_FACTOR = 2;
+
 /**
- * Reap a ripe {@link Crop} field: drop its whole yield and the reaper's `bonus` units as one ground pile and
- * remove the field, freeing the tile to sow again. The field leaves no stump.
+ * Reap a ripe {@link Crop} field: drop its yield as one ground pile and remove the field, freeing the tile
+ * to sow again. The field leaves no stump. Our rule: the reaper's experience percent is his chance of a
+ * doubled pile, which he carries home like any other, so the store's limit holds.
  */
 function reapField(
   world: World,
+  ctx: SystemContext,
+  reaper: Entity,
   node: Entity,
   res: { goodType: number; remaining: number },
-  bonus: number,
 ): number {
   const { x, y } = world.get(node, Position);
-  const units = res.remaining + bonus;
+  const lucky = ctx.rng.int(PERCENT) < jobExperiencePercent(world, ctx, reaper, res.goodType);
+  const units = lucky ? res.remaining * LUCKY_REAP_FACTOR : res.remaining;
   dropGroundPile(world, x, y, res.goodType, units);
   removeResourceNode(world, node);
   return units;

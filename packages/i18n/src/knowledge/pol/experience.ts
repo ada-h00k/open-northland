@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Tabela liczy zwykłe prace po {{exp.standardWorkSeconds}} s. Inne prace przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę. W warsztacie, przy uboju i na polu [[job:farmer|Farmera]] i [[job:herb_mush_guy|Zielarza]] daje dodatkowe sztuki: przy 100% +{{exp.fieldBonusUnits}} sztuki z każdego cyklu i każdego zżętego pola. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
+          p: 'Tabela liczy zwykłe prace po {{exp.standardWorkSeconds}} s. Inne prace przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę. W warsztacie i przy uboju daje dodatkowe sztuki: przy 100% +{{exp.masteryBonusUnits}} sztuki z każdego cyklu. Na polu [[job:farmer|Farmera]] i [[job:herb_mush_guy|Zielarza]] jego procent to szansa na podwójny zbiór: przy 100% każde zżęte pole daje podwójnie. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
         },
         {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',
