@@ -493,6 +493,7 @@ export function forcesDetach(command: Command): command is Command & { entity: E
     case 'marry':
     case 'orderNeed':
     case 'equipGood':
+    case 'unequipGood':
       return true;
     default:
       return false;

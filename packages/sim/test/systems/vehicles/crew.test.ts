@@ -85,6 +85,9 @@ const ATTACH_WALK_TICKS = 5;
 /** A load the driven cart must keep: the fixture's wood. */
 const CART_GOOD = 1;
 const CART_LOAD = 5;
+const SHOES = 8;
+/** Long enough for a man with no store in reach to set down what he takes off. */
+const UNDRESS_TICKS = 100;
 /** A hunger reading past the drive threshold, in percent. */
 const STARVING_PCT = 90;
 /** A scout's ten-node walk at its nine ticks a node, with a tick to board. */
@@ -565,6 +568,28 @@ describe('leaving', () => {
     expect(s.world.has(scout, Position)).toBe(true);
     s.run(SAIL_TICKS);
     expect(nodeOf(s, scout)).toEqual({ hx: 2, hy: 6 }); // the order ran after the detach
+  });
+
+  it('takes a passenger off its vehicle to set down what it wears, as to fetch something to wear', () => {
+    const s = sim();
+    const cart = spawn(s, HANDCART, 12, 6);
+    const porter = spawnSettler(s, CART_DOOR.hx, CART_DOOR.hy, FIXTURE_PORTER);
+    s.world.add(porter, Equipment, {
+      tool: null,
+      weapon: null,
+      armor: null,
+      boots: { goodType: SHOES, degreeOfUse: fx.fromInt(0) },
+      misc: [null, null, null, null],
+    });
+    attach(s, porter, cart);
+    s.enqueue(playerCommand(P0, { kind: 'boardVehicle', entity: porter }));
+    boardOut(s, cart, porter);
+
+    s.enqueue(playerCommand(P0, { kind: 'unequipGood', entity: porter, group: 'boots', slot: 0 }));
+    s.step();
+    expect(s.world.has(porter, Rider)).toBe(false);
+    s.run(UNDRESS_TICKS);
+    expect(s.world.get(porter, Equipment).boots).toBeNull();
   });
 
   it('takes a cart rider off its cart when a group order posts it to a workplace', () => {
