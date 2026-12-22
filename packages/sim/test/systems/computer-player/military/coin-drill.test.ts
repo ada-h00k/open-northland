@@ -24,7 +24,6 @@ import { COIN_DRILL_LIMIT } from '../../../../src/systems/progression/coin-drill
 import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../../src/systems/progression/experience.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
-import { withNationTraits } from '../../../fixtures/content/nation.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { grassCellMap } from '../../../fixtures/terrain.js';

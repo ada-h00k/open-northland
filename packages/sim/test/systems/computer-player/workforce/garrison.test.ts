@@ -1,4 +1,3 @@
-import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { aiControlEntity, ComputerStrategy, type MilitaryRule } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
@@ -10,7 +9,6 @@ import {
   claimArmyFloor,
   garrisonArms,
 } from '../../../../src/systems/computer-player/workforce/garrison.js';
-import { SHOP_INPUT_RESERVE } from '../../../../src/systems/computer-player/workforce/recruit-weapons.js';
 import type { SystemContext } from '../../../../src/systems/context.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';

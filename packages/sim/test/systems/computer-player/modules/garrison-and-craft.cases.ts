@@ -70,6 +70,7 @@ import {
   placeResources,
   postGatherer,
   SEAT,
+  SPEAR,
   SPEARMAN,
   SWORD,
   SWORDSMAN,

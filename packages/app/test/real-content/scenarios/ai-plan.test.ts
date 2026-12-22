@@ -247,15 +247,13 @@ describe.runIf(hasRealIr())('AI opening plan against real content', () => {
     /** The goods a seat may list, its fallback seats included. */
     const seatGoods = (seat: Seat): string[] => {
       if ('rest' in seat) return [];
-      if ('firstFed' in seat) return seat.firstFed.map((line) => line.good);
-      if ('firstEnabled' in seat) return seat.firstEnabled.flatMap(seatGoods);
+      if ('good' in seat) {
+        // A line fed by a good the content lacks would never be worked.
+        if (seat.fedBy !== undefined) known(seat.fedBy, 'seat input');
+        return [seat.good, ...seatGoods(seat.unfed)];
+      }
       if ('until' in seat) {
         known(seat.until, 'seat gate');
-        return [...seatGoods(seat.works), ...seatGoods(seat.otherwise)];
-      }
-      if ('whileOwned' in seat) {
-        // A stale building id would hold the seat on its fallback for good.
-        expect(buildingById.get(seat.whileOwned), `seat building ${seat.whileOwned}`).toBeDefined();
         return [...seatGoods(seat.works), ...seatGoods(seat.otherwise)];
       }
       if ('whileGathered' in seat) {
@@ -264,10 +262,6 @@ describe.runIf(hasRealIr())('AI opening plan against real content', () => {
       }
       if ('fleet' in seat) return [seat.fleet, ...(seat.beside ?? []), ...seatGoods(seat.otherwise)];
       if ('homeWare' in seat) return [seat.homeWare, ...seatGoods(seat.otherwise)];
-      if ('yardBill' in seat) {
-        known(seat.yardBill, 'seat yard vehicle good');
-        return seatGoods(seat.otherwise);
-      }
       if (!('goods' in seat)) return [...seat];
       return [...seat.goods, ...(seat.otherwise === undefined ? [] : seatGoods(seat.otherwise))];
     };
@@ -355,11 +349,6 @@ describe.runIf(hasRealIr())('AI opening plan against real content', () => {
       if (plan.unfed !== undefined) listed.push(...seatGoods(plan.unfed));
       for (const seat of plan.seats) {
         listed.push(...seatGoods(seat));
-        if ('firstFed' in seat) {
-          // A line fed by a good the content lacks would never be picked first.
-          for (const line of seat.firstFed) known(line.input, `${id} input`);
-          continue;
-        }
         if (!('goods' in seat)) continue;
         for (const capped of Object.keys(seat.glut)) {
           // A glut on a good the seat never works would cap nothing, and a good with supply lines takes

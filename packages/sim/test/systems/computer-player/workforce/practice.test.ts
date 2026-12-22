@@ -12,23 +12,14 @@ import { EXERCISE_ATOMIC_ID } from '../../../../src/systems/settlers/atomics/sta
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
-import {
-  aiSim,
-  entityOfBuilding,
-  HQ_X,
-  HQ_Y,
-  JOINER,
-  JOINERY_00_TYPE,
-  placeHq,
-  SEAT,
-  spawnMen,
-  VIKING,
-} from '../support.js';
+import { aiSim, entityOfBuilding, HQ_X, HQ_Y, JOINER, placeHq, SEAT, spawnMen, VIKING } from '../support.js';
 
 /** The computer seat of a nation with a practice house: its assistant sends the idle to practise, and the
  *  seat's own allocator leaves them to it. */
 
 const SCHOOL = 92;
+/** The fixture's lowest joinery. */
+const JOINERY_00_TYPE = 91;
 const SCHOOL_SEATS = 5;
 const JOINER_TRACK = 70;
 const EXERCISE_CLIP = 'joiner_exercise';
