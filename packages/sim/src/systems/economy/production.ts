@@ -28,6 +28,7 @@ import {
   presentOperatorsInto,
   recipesByProductOf,
   type StaffedScratch,
+  type WorkplaceOperators,
 } from '../stores/index.js';
 import { type WorkshopWorkforce, workshopWorkforce } from '../stores/workshop-workforce.js';
 import { type ClaimProbe, FREE_SEAT, productionAssignmentsInto } from './production/assignments.js';
@@ -69,8 +70,8 @@ export {
  * batch writes nothing until it completes or stops, and its workshop is visited only on the ticks
  * {@link ProductionDormancy} files it under.
  *
- * A workplace produces only while an assigned operator is present, the original's staffed-workshop rule; a carrier at
- * the door neither runs nor speeds the craft. A building type declaring no worker slots is
+ * A workplace produces only while an assigned operator is present, the original's staffed-workshop rule; a
+ * carrier at the door neither runs nor speeds the craft. A building type declaring no worker slots is
  * unstaffed-by-design and produces one anonymous batch freely.
  *
  * Inputs are consumed at cycle start and outputs deposited at completion, so goods are conserved, and timing
@@ -251,30 +252,36 @@ function advanceBatches(world: World, ctx: SystemContext, e: Entity, tick: numbe
     if (replayed) wakeCrewInside(world, e);
     return due;
   }
-  wakeCrewInside(world, e);
-  const finished = done;
-  const prod = world.mut(e, Production);
-  prod.cycles = prod.cycles.filter((c) => !finished.includes(c));
-  const recipes = recipesByProductOf(world, ctx, e);
-  for (const cycle of done) depositCycleOutput(world, ctx, e, cycle, recipes);
-  countCompletedCycles(world, e, done);
-  grantProductionExperience(
-    world,
-    ctx,
-    done.map((cycle) => completedBatch(cycle, recipes)),
-    staffing.kind === 'unstaffed' ? staffing : { kind: 'staffed', operators: completedOperators },
-  );
-  // After the grant, so the batch that just finished already counts toward its own bonus tenths.
-  accrueBonusOutput(
+  finishBatches(
     world,
     ctx,
     e,
     done,
     staffing.kind === 'unstaffed' ? staffing : { kind: 'staffed', operators: completedOperators },
-    recipes,
   );
-  if (prod.cycles.length === 0) world.remove(e, Production);
   return tick + 1;
+}
+
+/** Take the `done` batches off `building`: deposit their outputs, teach `operators`, who finished them index
+ *  for index, and bank their bonus. */
+function finishBatches(
+  world: World,
+  ctx: SystemContext,
+  building: Entity,
+  done: readonly DeepReadonly<ProductionCycle>[],
+  operators: WorkplaceOperators,
+): void {
+  wakeCrewInside(world, building);
+  const prod = world.mut(building, Production);
+  prod.cycles = prod.cycles.filter((cycle) => !done.includes(cycle));
+  const recipes = recipesByProductOf(world, ctx, building);
+  for (const cycle of done) depositCycleOutput(world, ctx, building, cycle, recipes);
+  countCompletedCycles(world, building, done);
+  const batches = done.map((cycle) => completedBatch(cycle, recipes));
+  grantProductionExperience(world, ctx, batches, operators);
+  // After the grant, so the batch that just finished already counts toward its own bonus tenths.
+  accrueBonusOutput(world, ctx, building, done, operators, recipes);
+  if (prod.cycles.length === 0) world.remove(building, Production);
 }
 
 /** A finished `cycle` as the experience it teaches: its produce clip at the standard pace and the units its
