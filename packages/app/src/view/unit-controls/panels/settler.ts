@@ -1,5 +1,5 @@
 import type { UiCue } from '@open-northland/audio';
-import type { Entity, NeedKind, TradeOfferChoice } from '@open-northland/sim';
+import { type Entity, type NeedKind, PRODUCTION_UNLIMITED, type TradeOfferChoice } from '@open-northland/sim';
 import type { ActionOrderId } from '../../../hud/action-ring/index.js';
 import type { OrdersPress } from '../../../hud/dom/selection-panel.js';
 import type {
@@ -11,6 +11,7 @@ import { NEED_ORDER } from '../../../hud/dom/settler-panel/needs.js';
 import { ownedOrder } from '../orders/owned.js';
 import type { UnitControlsOptions } from '../types.js';
 import type { EquipPickController } from './equip-picker.js';
+import type { HerdQuestion } from './herd-question.js';
 
 /** The commands of the settler panel's sim contract, which `chrome.ts` builds. */
 export interface SettlerContractCommands {
@@ -33,6 +34,8 @@ export interface SettlerPanelHost {
   readonly attachTradeHouse: (id: number) => void;
   readonly pinTradeShip: (id: number) => void;
   readonly ringCommand: (id: ActionOrderId, targets: readonly number[], queued?: boolean) => void;
+  /** Asks before a press gives up a breeder's nation bonus; every other production press runs at once. */
+  readonly askHerd: HerdQuestion;
   readonly cue: (cue: UiCue) => void;
   readonly orderCue: (cue: UiCue) => void;
 }
@@ -90,9 +93,15 @@ export function settlerPanelActions(
     unequip: order((id, ref) =>
       enqueue({ kind: 'unequipGood', entity: id as Entity, group: ref.group, slot: ref.slot }),
     ),
-    setProductionCount: order(contract.setProductionCount),
+    setProductionCount: order((id, goodType: number, count: number) =>
+      host.askHerd(id, { goodType, count, only: false }, () =>
+        contract.setProductionCount(id, goodType, count),
+      ),
+    ),
     onlyProduct: order((id, goodType: number) =>
-      enqueue({ kind: 'setProductionGoods', entity: id as Entity, goods: [goodType] }),
+      host.askHerd(id, { goodType, count: PRODUCTION_UNLIMITED, only: true }, () =>
+        enqueue({ kind: 'setProductionGoods', entity: id as Entity, goods: [goodType] }),
+      ),
     ),
     setStance: order((id, mode: number) => enqueue({ kind: 'setStance', entity: id as Entity, mode })),
     setRegeneration: order((id, enabled: boolean) =>

@@ -897,6 +897,10 @@ export const enGame = {
       scripted: 'A mission holds this person to its task',
       onlyThis: 'Only this product',
       onlyThisLabel: 'Only {good}',
+      loneSpeciesTitle: 'Only one species?',
+      loneSpeciesQuestion:
+        'Are you sure? Saracens can breed several species at once and are far more productive that way: one feeding gives a young one to every species that has a pair.',
+      loneSpeciesKeep: 'Keep several species',
       gatherOnly: 'Only this good',
       addProduct: 'Ctrl: add',
       removeProduct: 'Ctrl: remove',

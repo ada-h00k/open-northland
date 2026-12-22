@@ -1,8 +1,9 @@
 import type { UiCue } from '@open-northland/audio';
-import type { PlayerCommand } from '@open-northland/sim';
+import { type PlayerCommand, PRODUCTION_UNLIMITED } from '@open-northland/sim';
 import { fixedViewerSeat, type ViewerSeat } from '@open-northland/world/game/viewer-seat';
 import { describe, expect, it } from 'vitest';
 import type { ActionOrderId } from '../../../../src/hud/action-ring/index.js';
+import type { ProductionPress } from '../../../../src/view/unit-controls/panels/herd-question.js';
 import { settlerPanelActions } from '../../../../src/view/unit-controls/panels/settler.js';
 import { snapshotOf } from '../../../support/sandbox.js';
 
@@ -33,6 +34,8 @@ function harness(
   const cues: UiCue[] = [];
   const rings: [ActionOrderId, readonly number[], boolean?][] = [];
   const renamed: [number, string][] = [];
+  const asked: ProductionPress[] = [];
+  const counted: [number, number, number][] = [];
   const actions = settlerPanelActions(
     { snapshot: () => SNAPSHOT, viewer, enqueue: (command) => sent.push(command) },
     {
@@ -49,13 +52,20 @@ function harness(
       pinTradeShip: () => undefined,
       ringCommand:
         ringCommand ?? ((id, targets, queued) => rings.push(queued ? [id, targets, queued] : [id, targets])),
+      askHerd: (_id, press, order) => {
+        asked.push(press);
+        order();
+      },
       cue: (cue) => cues.push(cue),
       orderCue: (cue) => cues.push(cue),
     },
-    { rename: (id, name) => renamed.push([id, name]), setProductionCount: () => undefined },
+    {
+      rename: (id, name) => renamed.push([id, name]),
+      setProductionCount: (id, goodType, count) => counted.push([id, goodType, count]),
+    },
     null,
   );
-  return { actions, sent, cues, rings, renamed };
+  return { actions, sent, cues, rings, renamed, asked, counted };
 }
 
 describe('the settler panel’s orders', () => {
@@ -64,6 +74,18 @@ describe('the settler panel’s orders', () => {
     actions.onlyProduct(OWN, GOOD);
     expect(sent).toEqual([{ kind: 'setProductionGoods', entity: OWN, goods: [GOOD] }]);
     expect(cues).toEqual(['confirm']);
+  });
+
+  it('puts both production presses before the herd question', () => {
+    const { actions, sent, asked, counted } = harness();
+    actions.onlyProduct(OWN, GOOD);
+    actions.setProductionCount(OWN, GOOD, 0);
+    expect(asked).toEqual([
+      { goodType: GOOD, count: PRODUCTION_UNLIMITED, only: true },
+      { goodType: GOOD, count: 0, only: false },
+    ]);
+    expect(sent).toHaveLength(1);
+    expect(counted).toEqual([[OWN, GOOD, 0]]);
   });
 
   it('refuses another seat’s settler and a vanished one, sending nothing', () => {

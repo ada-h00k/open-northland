@@ -7,10 +7,10 @@ import {
   type TraderView,
 } from '@open-northland/sim';
 
-/** Ticks a press overrides the live route: past a relayed session's largest input delay, so a press and
+/** Ticks a press overrides the live state: past a relayed session's largest input delay, so a press and
  *  its undo both apply under it, and short enough that a refused press snaps back soon. Game ticks, so a
  *  paused session holds it. */
-const PENDING_TICKS = TICKS_PER_SECOND * 2;
+export const PENDING_TICKS = TICKS_PER_SECOND * 2;
 
 interface Pending {
   readonly trader: number;

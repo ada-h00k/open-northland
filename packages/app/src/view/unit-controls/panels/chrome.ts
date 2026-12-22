@@ -69,6 +69,7 @@ import type { UnitControlsOptions } from '../types.js';
 import { buildingPanelActions, buildingPeers } from './building.js';
 import type { EquipPickController } from './equip-picker.js';
 import { groupPanelActions } from './group.js';
+import { createHerdQuestion } from './herd-question.js';
 import { createPendingTradeMarks } from './pending-trade-marks.js';
 import { claimOncePerTask } from './pointer-claim.js';
 import { type SettlerContractCommands, settlerPanelActions } from './settler.js';
@@ -252,6 +253,7 @@ export async function createUnitChrome(
   /** The hotkey's and the ring's gate on "change profession", for one person. */
   const mayChangeProfession = (id: number): boolean =>
     orderRecipients(opts.content, opts.snapshot(), [id], 'changeProfession').length > 0;
+  const confirm = createHudConfirm(opts.domHud.plane);
   const settlerActions = settlerPanelActions(
     panelOpts,
     {
@@ -274,6 +276,13 @@ export async function createUnitChrome(
       attachTradeHouse: callbacks.attachTradeHouse,
       pinTradeShip: callbacks.pinTradeShip,
       ringCommand: callbacks.ringCommand,
+      askHerd: createHerdQuestion({
+        content: opts.content,
+        snapshot: opts.snapshot,
+        productionOf: (snapshot, ent) => modelContext.productionOf?.(snapshot, ent) ?? null,
+        confirm,
+        readOnly: () => opts.readOnly?.() === true,
+      }),
       cue: callbacks.cue,
       orderCue: callbacks.orderCue,
     },
@@ -365,7 +374,7 @@ export async function createUnitChrome(
       cue: callbacks.orderCue,
       selectGroup: callbacks.selectGroup,
       armRallyPoint: (building) => callbacks.armPick({ kind: 'rally-point', building }),
-      confirm: createHudConfirm(opts.domHud.plane),
+      confirm,
     }),
     windows: {
       residentsFor: (jobType) => opts.domHud.centralWindows?.residentsFor(jobType),

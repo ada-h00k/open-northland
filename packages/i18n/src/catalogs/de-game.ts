@@ -943,6 +943,10 @@ export const deGame = {
       scripted: 'Diese Person ist durch eine Mission an ihre Aufgabe gebunden',
       onlyThis: 'Nur dieses Produkt',
       onlyThisLabel: 'Nur {good}',
+      loneSpeciesTitle: 'Nur eine Art?',
+      loneSpeciesQuestion:
+        'Sicher? Sarazenen können mehrere Arten zugleich züchten und erzeugen so weitaus mehr: Eine Fütterung bringt jeder Art mit einem Paar ein Jungtier.',
+      loneSpeciesKeep: 'Mehrere Arten behalten',
       gatherOnly: 'Nur diese Ware',
       addProduct: 'Ctrl: hinzufügen',
       removeProduct: 'Ctrl: entfernen',
