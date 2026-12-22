@@ -9,6 +9,7 @@ import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { seatPlacementProbe } from '../../../conflict/contested-ground.js';
 import type { SystemContext } from '../../../context.js';
 import { lookPlacementProbe } from '../../../footprint/placement/building.js';
+import { billTablesOf } from '../../../stores/index.js';
 import type { SiteSearch } from '../decision.js';
 import { grassReserved } from '../ground/grass-reserve.js';
 import { type PlaceCommand, placementSpot, siteCommand } from '../ground/placement.js';
@@ -26,7 +27,7 @@ import {
 import { type Siege, seatSiege } from '../towers/siege.js';
 import { coverageSpotSearch, firstUncovered } from '../towers/tower-coverage.js';
 import { awaitingRebuild } from './frontier.js';
-import { homeTiersOf } from './housing.js';
+import { billUnits, homeTiersOf } from './housing.js';
 import { keyedStatuses, StalledSearches } from './stalled-searches.js';
 
 /** The tiers a placing step counts toward itself: its chain from its building up, a `place` step's
@@ -40,21 +41,19 @@ export function stepTiers(ctx: SystemContext, entry: SiteEntry): ReadonlySet<num
     : tiersAtOrAbove(contentIndex(ctx.content), base);
 }
 
-function billUnits(ctx: SystemContext, typeId: number): number {
-  let units = 0;
-  for (const line of contentIndex(ctx.content).constructionBillByBuilding.get(typeId) ?? [])
-    units += line.amount;
-  return units;
+/** The units a new building of `typeId` costs, its whole tier chain included. */
+function placingUnits(world: World, ctx: SystemContext, typeId: number): number {
+  return billUnits(billTablesOf(world, ctx.content).constructionBillByBuilding.get(typeId) ?? []);
 }
 
 /** The dearest merged bill, in units, of any tier a placing step of `order` counts: the building an
  *  any-building paper is kept for. */
-function dearestPlacedBill(ctx: SystemContext, order: BuildOrder): number {
+function dearestPlacedBill(world: World, ctx: SystemContext, order: BuildOrder): number {
   let dearest = 0;
   for (const line of order.lines) {
     for (const entry of line.steps) {
       if (entry.kind === 'upgrade' || entry.kind === 'collector') continue;
-      for (const tier of stepTiers(ctx, entry)) dearest = Math.max(dearest, billUnits(ctx, tier));
+      for (const tier of stepTiers(ctx, entry)) dearest = Math.max(dearest, placingUnits(world, ctx, tier));
     }
   }
   return dearest;
@@ -113,9 +112,9 @@ export function paperedPlacement(
   }
   const any = slots.find((s) => s !== null && s.kind === 'placeAny') ?? null;
   if (any === null) return command;
-  const dearest = dearestPlacedBill(ctx, order);
+  const dearest = dearestPlacedBill(world, ctx, order);
   for (const tier of tiers) {
-    if (billUnits(ctx, tier) >= dearest && fits(tier)) return spend(tier, any);
+    if (placingUnits(world, ctx, tier) >= dearest && fits(tier)) return spend(tier, any);
   }
   return command;
 }

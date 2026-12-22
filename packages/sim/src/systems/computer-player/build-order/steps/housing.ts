@@ -30,7 +30,7 @@ import type { BuildDecision } from '../decision.js';
 import { placementSpot } from '../ground/placement.js';
 import { seatHomesCap } from '../ground/plots.js';
 import { roomHomesCap } from '../ground/room.js';
-import type { BuildOrder, BuildOrderEntry, HousingEntry, PlaceEntry } from '../order/entries.js';
+import type { BuildOrder, HousingEntry, PlaceEntry } from '../order/entries.js';
 import { billSourced, sourcedTiers } from '../supply/bill-sources.js';
 import { suppliedUpgrade } from '../supply/upgrade-supply.js';
 
@@ -385,11 +385,17 @@ interface Option<T> extends Price {
   readonly pick: T;
 }
 
+interface UpgradeOption extends Option<HousingPick> {
+  /** The slots of the home it lifts. */
+  readonly from: number;
+}
+
 function cheaper(a: Price, b: Price | null): boolean {
   return b === null || a.cost * b.slots < b.cost * a.slots;
 }
 
-function billUnits(bill: readonly GoodsLine[]): number {
+/** The units of every good on `bill`. */
+export function billUnits(bill: readonly GoodsLine[]): number {
   let units = 0;
   for (const line of bill) units += line.amount;
   return units;
@@ -403,11 +409,7 @@ function upgradesLead(stage: HousingStage): boolean {
 
 /** Whether upgrade `a` goes before `b`: while {@link upgradesLead}, the home of the lower tier first, the
  *  cheaper slot among one tier's upgrades; otherwise the cheaper slot. */
-function upgradeFirst(
-  a: Option<HousingPick> & { readonly from: number },
-  b: typeof a | null,
-  stage: HousingStage,
-): boolean {
+function upgradeFirst(a: UpgradeOption, b: UpgradeOption | null, stage: HousingStage): boolean {
   if (b === null) return true;
   if (upgradesLead(stage) && a.from !== b.from) return a.from < b.from;
   return cheaper(a, b);
@@ -455,19 +457,53 @@ function upgradeLeavesRoom(
  * ({@link roomHomesCap}). Null when nothing can be raised.
  */
 export function housingPick(decision: BuildDecision, entry: HousingEntry): HousingPick | null {
-  const { world, ctx, player, owned, tribe, made } = decision;
-  const index = contentIndex(ctx.content);
+  const { world, ctx, player, owned } = decision;
   const stage = housingStage(world, ctx, player, owned);
-  const short = slotsShort(world, ctx, player, owned, entry, stage);
   const homes = homesOf(world, ctx, owned, entry);
+  const read: HousingRead = {
+    stage,
+    short: slotsShort(world, ctx, player, owned, entry, stage),
+    homes,
+    ceiling: herdingCeiling(world, ctx, player, homes, stage),
+  };
+  const upgrade = bestUpgrade(decision, read);
+  if (upgrade !== null && upgradesLead(stage)) return upgrade.pick;
+  const place = cheapestNewHome(decision, entry, read);
+  if (place !== null && (upgrade === null || cheaper(place, upgrade))) {
+    const step: PlaceEntry = { kind: 'place', building: place.pick.id, count: 1 };
+    const spot = placementSpot(decision, place.pick, step);
+    if (spot !== null) return { kind: 'place', type: place.pick, spot };
+  }
+  return upgrade?.pick ?? null;
+}
+
+/** The seat's homes as one pick reads them. */
+interface HousingRead {
+  readonly stage: HousingStage;
+  /** Whether the family slots fall short ({@link slotsShort}). */
+  readonly short: boolean;
+  readonly homes: readonly Entity[];
+  readonly ceiling: HerdingCeiling | null;
+}
+
+/** Whether the herding stage's `ceiling` bars another home of `tier`. */
+function pastCeiling(ceiling: HerdingCeiling | null, tier: number): boolean {
+  return ceiling?.capped.has(tier) === true && (tier !== ceiling.cap || ceiling.left === 0);
+}
+
+/** The upgrade {@link housingPick} weighs against a new home, or null while no built home may rise. */
+function bestUpgrade(
+  { world, ctx, player, owned, made }: BuildDecision,
+  { stage, short, homes, ceiling }: HousingRead,
+): UpgradeOption | null {
+  const index = contentIndex(ctx.content);
   let highest = 0;
   for (const home of homes) {
     const tier = world.tryGet(home, Upgrading)?.target ?? world.get(home, Building).buildingType;
     highest = Math.max(highest, index.buildings.get(tier)?.homeSize ?? 0);
   }
-  const ceiling = herdingCeiling(world, ctx, player, homes, stage);
   const upgradeOpen = upgradeLeavesRoom(world, ctx, player, homes);
-  let upgrade: (Option<HousingPick> & { readonly from: number }) | null = null;
+  let upgrade: UpgradeOption | null = null;
   // Homes of one type offer the same tiers, so only the lowest-id built one of each is asked; its own pile
   // alone weighs in the supply check (`suppliedUpgrade`), which another home's may judge differently.
   const asked = new Set<number>();
@@ -493,7 +529,7 @@ export function housingPick(decision: BuildDecision, entry: HousingEntry): Housi
       )
         break;
       if (sourcedTiers(world, ctx, player, [tier], made).length === 0) break;
-      if (ceiling?.capped.has(tier) && (tier !== ceiling.cap || ceiling.left === 0)) break;
+      if (pastCeiling(ceiling, tier)) break;
       const lags = ceiling === null ? from.homeSize < highest : tier === ceiling.cap;
       if (!short && !lags) {
         tier = to.upgradeTarget;
@@ -516,31 +552,33 @@ export function housingPick(decision: BuildDecision, entry: HousingEntry): Housi
       tier = to.upgradeTarget;
     }
   }
-  if (upgrade !== null && upgradesLead(stage)) return upgrade.pick;
+  return upgrade;
+}
 
+/** The new home {@link housingPick} weighs, or null while the slots do not fall short, the seat has all its
+ *  homes or no tier can be raised. */
+function cheapestNewHome(
+  { world, ctx, player, tribe, made }: BuildDecision,
+  entry: HousingEntry,
+  { short, homes, ceiling }: HousingRead,
+): Option<BuildingType> | null {
+  if (!short || homes.length >= roomHomesCap(world, player, seatHomesCap(world, player, entry.count)))
+    return null;
+  const index = contentIndex(ctx.content);
+  const types = [...homeTiersOf(ctx.content, entry)]
+    .flatMap((id) => index.buildings.get(id) ?? [])
+    .sort((a, b) => b.homeSize - a.homeSize);
   let place: Option<BuildingType> | null = null;
-  const cap = roomHomesCap(world, player, seatHomesCap(world, player, entry.count));
-  if (short && homes.length < cap) {
-    const types = [...homeTiersOf(ctx.content, entry)]
-      .flatMap((id) => index.buildings.get(id) ?? [])
-      .sort((a, b) => b.homeSize - a.homeSize);
-    for (const type of types) {
-      if (type.homeSize <= 0 || !buildingEnabled(world, ctx, player, tribe, type.typeId)) continue;
-      if (ceiling?.capped.has(type.typeId) && (type.typeId !== ceiling.cap || ceiling.left === 0)) continue;
-      const option = {
-        pick: type,
-        cost: billUnits(billTablesOf(world, ctx.content).constructionBillByBuilding.get(type.typeId) ?? []),
-        slots: type.homeSize,
-      };
-      const step: BuildOrderEntry = { kind: 'place', building: type.id, count: 1 };
-      if (cheaper(option, place) && billSourced(world, ctx, player, step, made)) place = option;
-    }
+  for (const type of types) {
+    if (type.homeSize <= 0 || !buildingEnabled(world, ctx, player, tribe, type.typeId)) continue;
+    if (pastCeiling(ceiling, type.typeId)) continue;
+    const option = {
+      pick: type,
+      cost: billUnits(billTablesOf(world, ctx.content).constructionBillByBuilding.get(type.typeId) ?? []),
+      slots: type.homeSize,
+    };
+    const step: PlaceEntry = { kind: 'place', building: type.id, count: 1 };
+    if (cheaper(option, place) && billSourced(world, ctx, player, step, made)) place = option;
   }
-
-  if (place !== null && (upgrade === null || cheaper(place, upgrade))) {
-    const step: PlaceEntry = { kind: 'place', building: place.pick.id, count: 1 };
-    const spot = placementSpot(decision, place.pick, step);
-    if (spot !== null) return { kind: 'place', type: place.pick, spot };
-  }
-  return upgrade?.pick ?? null;
+  return place;
 }
