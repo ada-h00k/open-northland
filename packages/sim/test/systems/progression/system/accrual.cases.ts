@@ -32,16 +32,18 @@ import {
   WOOD,
 } from './support.js';
 
+const PLANK = 2;
+
 // The executor applies the typed effect; the atomic id only names the animation, so any id serves.
 const ANY_ATOMIC = 24;
 
-/** `count` finished batches of no named product, each one standard work. */
+/** `count` finished batches of planks, which train no track of their own, each one standard work. */
 function batches(count: number, share: WorkShare = WHOLE_WORK): CompletedBatch[] {
-  return Array.from({ length: count }, () => ({ product: undefined, share }));
+  return Array.from({ length: count }, () => ({ product: PLANK, share }));
 }
 
 describe('grantProductionExperience - one completed batch trains one operator', () => {
-  it('accrues the job-general track for a batch of no named product', () => {
+  it('accrues the job-general track for a product without a track of its own', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const op = makeSettler(sim, CARPENTER);
     grantProductionExperience(sim.world, ctxOf(sim), batches(1), { kind: 'staffed', operators: [op] });

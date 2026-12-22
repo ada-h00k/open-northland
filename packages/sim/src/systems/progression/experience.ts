@@ -300,9 +300,9 @@ export function grantProfessionExperience(world: World, ctx: SystemContext, enti
   if (job !== null) accrueGeneralTrack(world, ctx, entity, job);
 }
 
-/** One completed batch: the product it made, when known, and its share of a standard work. */
+/** One completed batch: the product it made and its share of a standard work. */
 export interface CompletedBatch {
-  readonly product: number | undefined;
+  readonly product: number;
   readonly share: WorkShare;
 }
 
@@ -319,11 +319,7 @@ export function grantProductionExperience(
     const batch = batches[index];
     if (s === undefined || s.jobType === null || isCarrierJob(ctx, s.jobType) || batch === undefined)
       continue;
-    if (batch.product !== undefined) grantWorkExperience(world, ctx, op, batch.product, 1, batch.share);
-    else {
-      const track = generalTrackFor(ctx, s.jobType);
-      if (track !== undefined) accrueWork(world, ctx, op, track, 1, batch.share);
-    }
+    grantWorkExperience(world, ctx, op, batch.product, 1, batch.share);
   }
 }
 
