@@ -396,7 +396,7 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
     expect(sim.world.get(archer, Equipment).misc[0]).toBeNull();
   });
 
-  it('a burning arrow deals half as much again to a house it comes down on', () => {
+  it('a burning arrow deals its own share more to a house it comes down on', () => {
     const sim = new Simulation({ seed: 1, content: content(), map: grassMap(28, 3) });
     setBurningShots(sim.world, marksmanAt(sim, 0, 1), true);
     const target = fighterAt(sim, 8, 1, FRANK, IDLE);

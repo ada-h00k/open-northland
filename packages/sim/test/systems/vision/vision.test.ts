@@ -63,7 +63,7 @@ import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 
 const VIKING = 1;
 const WOODCUTTER = 1; // fixture job 1 - carries test_axe (band [1,2]); id 1 is a baby to the age classes
-const CIVILIST = 6; // fixture job 6 `civilian` - a civilian eye // fixture job 31 `soldier_unarmed` // fixture job 45 `hero_saber_hatschi` // fixture job 15 `hunter`
+const CIVILIST = 6; // fixture job 6 `civilian` - a civilian eye
 const SOLDIER_JOB = 31; // fixture job 31 `soldier_unarmed`
 const HEADQUARTERS = 1; // fixture building 1 `headquarters`
 const SAWMILL = 2; // fixture building 2 `sawmill`, any other house
@@ -124,7 +124,7 @@ function rawState(sim: Simulation, player: number, x: number, y: number): number
   return fog.stateAt(player, x, y);
 }
 
-describe('vision radii - buildings and vehicles', () => {
+describe("vision radii - a nation's own", () => {
   afterEach(() => vi.restoreAllMocks());
 
   /** Each eye's radius in the first rebuild, keyed by entity; an entity that is no eye is absent. */

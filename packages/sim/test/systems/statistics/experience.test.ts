@@ -12,8 +12,11 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, playerHistory, Simulation, TICKS_PER_MINUTE } from '../../../src/index.js';
-import { accrueBonusOutput } from '../../../src/systems/economy/production/bonus-output.js';
-import { recipesByProductOf } from '../../../src/systems/index.js';
+import {
+  accrueBonusOutput,
+  OUTPUT_TENTHS_PER_UNIT,
+} from '../../../src/systems/economy/production/bonus-output.js';
+import { experienceBonusTenths, recipesByProductOf } from '../../../src/systems/index.js';
 import {
   EXPERIENCE_MASTERY_XP,
   experiencePercent,
@@ -40,9 +43,6 @@ const RAISE_USES = 1000;
 /** The fixture's wooden tool and the tenths it adds to a unit. */
 const TOOL_WOODEN = 11;
 const TOOL_TENTHS = 2;
-/** Tenths of a unit a worker at full experience adds to one unit. */
-const MASTERY_TENTHS = 15;
-const PERCENT = 100;
 
 function content(): ContentSet {
   const base = testContent();
@@ -139,17 +139,17 @@ describe('experience statistics', () => {
     const staffed = { kind: 'staffed', operators: [worker] } as const;
     accrueBonusOutput(sim.world, ctx, mill, cycle, staffed, recipesByProductOf(sim.world, ctx, mill));
 
-    const tenthsAt = (raw: number) => Math.trunc((experiencePercent(raw) * MASTERY_TENTHS) / PERCENT);
+    const tenthsAt = (raw: number) => experienceBonusTenths(experiencePercent(raw));
     const key = workGoodKey(track.typeId, PLANK);
     const { unitsBase, unitsSkill, unitsCurve, unitsPractice, unitsTool, unitsNation } = flows(sim);
-    expect(unitsBase.get(key)).toBe(10);
+    expect(unitsBase.get(key)).toBe(OUTPUT_TENTHS_PER_UNIT);
     expect(unitsSkill.get(key)).toBe(tenthsAt(xp));
     expect(unitsCurve.get(key)).toBe(tenthsAt(2 * xp) - tenthsAt(xp));
     expect(unitsPractice.size).toBe(0);
     expect(unitsTool.get(key)).toBe(TOOL_TENTHS);
     expect(unitsNation.get(key)).toBe(NATION_TENTHS);
     const banked =
-      10 * (sim.world.get(mill, Stockpile).amounts.get(PLANK) ?? 0) +
+      OUTPUT_TENTHS_PER_UNIT * (sim.world.get(mill, Stockpile).amounts.get(PLANK) ?? 0) +
       (sim.world.tryGet(mill, ProductionBonus)?.remainders.get(PLANK) ?? 0);
     const parts = [unitsSkill, unitsCurve, unitsTool, unitsNation].map((flow) => flow.get(key) ?? 0);
     expect(parts.reduce((sum, tenths) => sum + tenths, 0)).toBe(banked);

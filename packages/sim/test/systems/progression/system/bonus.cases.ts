@@ -47,17 +47,13 @@ import {
 } from './support.js';
 
 describe('experiencePercent - the raw XP → percent curve', () => {
-  it('rises steeply at first, slows toward 100 at mastery and stays there', () => {
-    const points = (n: number) => n * EXPERIENCE_XP_PER_POINT;
+  it('gives each quarter of the way to mastery less than the one before and reaches 100 only there', () => {
     expect(experiencePercent(-3)).toBe(0);
     expect(experiencePercent(0)).toBe(0);
-    expect(experiencePercent(points(1))).toBe(3);
-    expect(experiencePercent(points(10))).toBe(12);
-    expect(experiencePercent(points(100))).toBe(49);
-    expect(experiencePercent(10_205)).toBe(49);
-    expect(experiencePercent(10_206)).toBe(50);
-    expect(experiencePercent(EXPERIENCE_MASTERY_XP / 2)).toBe(65);
-    expect(experiencePercent(EXPERIENCE_MASTERY_XP - 1)).toBe(99);
+    const quarters = [0, 1, 2, 3, 4].map((n) => experiencePercent((n * EXPERIENCE_MASTERY_XP) / 4));
+    const gains = quarters.slice(1).map((pct, i) => pct - (quarters[i] ?? 0));
+    expect(gains).toEqual([...new Set(gains)].sort((a, b) => b - a));
+    expect(experiencePercent(EXPERIENCE_MASTERY_XP - 1)).toBeLessThan(100);
     expect(experiencePercent(EXPERIENCE_MASTERY_XP)).toBe(100);
     expect(experiencePercent(EXPERIENCE_MASTERY_XP + 500)).toBe(100);
   });

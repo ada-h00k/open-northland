@@ -5,6 +5,7 @@ import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation } from '../../../src/index.js';
 import { woundBearer } from '../../../src/systems/equipment/index.js';
+import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
@@ -95,12 +96,13 @@ describe('healing balm', () => {
 
     const wounded = sim.world.get(e, Health).hitpoints;
     for (let i = 0; i < TICKS_PER_SECOND; i++) sim.step();
-    // A body heals a hitpoint a tick by itself meanwhile.
+    // A body heals by itself meanwhile.
+    const healed = (ticks: number) => ticks * REGENERATION_HITPOINTS_PER_TICK;
     expect(sim.world.get(e, Health).hitpoints).toBe(
-      wounded + USE_HITPOINTS / MEND.seconds + TICKS_PER_SECOND,
+      wounded + USE_HITPOINTS / MEND.seconds + healed(TICKS_PER_SECOND),
     );
     for (let i = TICKS_PER_SECOND; i < USE_TICKS; i++) sim.step();
-    expect(sim.world.get(e, Health).hitpoints).toBe(wounded + USE_HITPOINTS + USE_TICKS);
+    expect(sim.world.get(e, Health).hitpoints).toBe(wounded + USE_HITPOINTS + healed(USE_TICKS));
     // Back over the start level, so the second use stays in the bag.
     expect(sim.world.has(e, Mending)).toBe(false);
     expect(usesLeft(sim, e, 0)).toBe(1);

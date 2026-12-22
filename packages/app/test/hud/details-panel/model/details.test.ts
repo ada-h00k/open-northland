@@ -1210,6 +1210,10 @@ describe('selection details panel model', () => {
   it('lists every trained specialization with repeats and bonus percent, own trade first', () => {
     // Two content tracks: a good-specific one (labels by the good) and a general one (labels by the job);
     // the third row is a fight bucket (sword, no content track - raw points ARE its repeats).
+    const WOOD_XP_PER_REPEAT = 10;
+    const GENERAL_XP_PER_REPEAT = 100;
+    const HALF_MASTERY = systems.EXPERIENCE_MASTERY_XP / 2;
+    const QUARTER_MASTERY = systems.EXPERIENCE_MASTERY_XP / 4;
     const ctx = {
       ...sandboxCtx(),
       jobExperience: [
@@ -1218,7 +1222,7 @@ describe('selection details panel model', () => {
           id: 'collector_wood',
           jobType: JOB_COLLECTOR,
           goodTypes: [GOOD_WOOD],
-          experienceFactor: 10,
+          experienceFactor: WOOD_XP_PER_REPEAT,
           baseRepeatCounter: 10,
         },
         {
@@ -1226,7 +1230,7 @@ describe('selection details panel model', () => {
           id: 'collector_general',
           jobType: JOB_COLLECTOR,
           goodTypes: [],
-          experienceFactor: 100,
+          experienceFactor: GENERAL_XP_PER_REPEAT,
           baseRepeatCounter: 10,
         },
       ],
@@ -1238,15 +1242,15 @@ describe('selection details panel model', () => {
           Settler: { tribe: 1, jobType: JOB_COLLECTOR },
           SettlerProgress: {
             experience: [
-              [3, systems.EXPERIENCE_MASTERY_XP / 2], // at rate 10: 1620 wood gathered, half mastery
-              [9, systems.EXPERIENCE_MASTERY_XP / 4], // at rate 100: 81 repeats, a quarter of mastery
+              [3, HALF_MASTERY],
+              [9, QUARTER_MASTERY],
               // 5 points and part of a sixth, shown as 5; the raise on his fists reads the fine units
               [systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(5) + 1],
             ],
             // The skill those works taught, read for the bonus percent.
             skill: [
-              [3, systems.EXPERIENCE_MASTERY_XP / 2],
-              [9, systems.EXPERIENCE_MASTERY_XP / 4],
+              [3, HALF_MASTERY],
+              [9, QUARTER_MASTERY],
             ],
           },
         },
@@ -1257,8 +1261,16 @@ describe('selection details panel model', () => {
     // The collector's own tracks lead, repeats descending; the percents read the curve on raw XP, and the
     // fight counter states its share alone.
     expect(model.experience.map((r) => ({ repeats: r.repeats, bonusPct: r.bonusPct, own: r.own }))).toEqual([
-      { repeats: 1620, bonusPct: systems.experiencePercent(systems.EXPERIENCE_MASTERY_XP / 2), own: true },
-      { repeats: 81, bonusPct: systems.experiencePercent(systems.EXPERIENCE_MASTERY_XP / 4), own: true },
+      {
+        repeats: HALF_MASTERY / WOOD_XP_PER_REPEAT,
+        bonusPct: systems.experiencePercent(HALF_MASTERY),
+        own: true,
+      },
+      {
+        repeats: QUARTER_MASTERY / GENERAL_XP_PER_REPEAT,
+        bonusPct: systems.experiencePercent(QUARTER_MASTERY),
+        own: true,
+      },
       { repeats: 5, bonusPct: null, own: false },
     ]);
     // 5 points raise his fists' blows by 2% and cut the blows he takes: 100 * 9800 / 10000, so -2%.

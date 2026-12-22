@@ -1,3 +1,4 @@
+import { components } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { knowledgeContent } from '../../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
@@ -37,7 +38,7 @@ describe('nation facts', () => {
       vikingCombat: '0',
       cadaver: '50',
       curve: '2',
-      frankChild: '3',
+      frankChild: String(components.CHILD_FOOD_UNITS + 1),
       drillLimit: '100',
       coinPoints: String(BYZANTINE_DRILL_POINTS),
       byzantineFight: '0,5',

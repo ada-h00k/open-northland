@@ -8,7 +8,9 @@ import {
   Position,
   ResourceFootprint,
   SettlerNeeds,
+  SPENT_ATTACK_DRAG_PCT,
   Stance,
+  TIRED_ATTACK_DRAG_PCT,
   WALK_DIRECTION,
   WalkFacing,
 } from '../../../../../src/components/index.js';
@@ -293,7 +295,7 @@ describe('combatSystem - the swing carries the ATTACK-event hit-frame + the weap
   });
 });
 
-describe('atomicSystem - the blow lands at the ATTACK-event frame, not at completion', () => {
+describe('startAttack - the pace of a swing', () => {
   it("strikes at his weapon's own pace, scaled with his", () => {
     const sim = new Simulation({ seed: 1, content: combatCadenceContent(), map: grass(3, 1) });
     const attacker = fighterAt(sim, 0, 0, VIKING, SOLDIER_SPEAR);
@@ -318,7 +320,8 @@ describe('atomicSystem - the blow lands at the ATTACK-event frame, not at comple
     expect(sim.world.get(attacker, CurrentAtomic)).toMatchObject({ duration: 13, clipTicks: 27 });
   });
 
-  it('a tired striker swings at a tenth less pace, a spent one at a fifth less, one whose bars stand still at full', () => {
+  it('a tired striker swings slower, a spent one slower still, one whose bars stand still at full pace', () => {
+    const CLIP_TICKS = 27;
     const sim = new Simulation({ seed: 1, content: combatCadenceContent(), map: grass(3, 1) });
     const attacker = fighterAt(sim, 0, 0, VIKING, SOLDIER_SPEAR);
     const target = fighterAt(sim, 1, 0, OTHER, null, { hitpoints: 10_000 });
@@ -327,17 +330,23 @@ describe('atomicSystem - the blow lands at the ATTACK-event frame, not at comple
       needs.fatigue = fatigue;
       needs.drain = drain;
     };
-    // A 27-tick clip at 90% pace takes ceil(27 * 100 / 90) = 30 ticks, at 80% ceil(33.75) = 34.
+    const swing = () => {
+      startSwing(sim, attacker, { target, damage: 2090, hitFrames: [17] }, CLIP_TICKS);
+      const { duration, clipTicks } = sim.world.get(attacker, CurrentAtomic);
+      return { duration, clipTicks };
+    };
+    const slowed = (dragPct: number) => ({
+      duration: Math.ceil((CLIP_TICKS * 100) / (100 - dragPct)),
+      clipTicks: CLIP_TICKS,
+    });
     tire(NEED_DRIVE_THRESHOLD, 'body');
-    startSwing(sim, attacker, { target, damage: 2090, hitFrames: [17] }, 27);
-    expect(sim.world.get(attacker, CurrentAtomic)).toMatchObject({ duration: 30, clipTicks: 27 });
+    expect(swing()).toEqual(slowed(TIRED_ATTACK_DRAG_PCT));
     tire(ONE, 'body');
-    startSwing(sim, attacker, { target, damage: 2090, hitFrames: [17] }, 27);
-    expect(sim.world.get(attacker, CurrentAtomic)).toMatchObject({ duration: 34, clipTicks: 27 });
+    expect(swing()).toEqual(slowed(SPENT_ATTACK_DRAG_PCT));
+    expect(SPENT_ATTACK_DRAG_PCT).toBeGreaterThan(TIRED_ATTACK_DRAG_PCT);
+    expect(TIRED_ATTACK_DRAG_PCT).toBeGreaterThan(0);
     tire(ONE, 'none');
-    startSwing(sim, attacker, { target, damage: 2090, hitFrames: [17] }, 27);
-    expect(sim.world.get(attacker, CurrentAtomic).duration).toBe(27);
-    expect(sim.world.get(attacker, CurrentAtomic).clipTicks).toBeUndefined();
+    expect(swing()).toEqual({ duration: CLIP_TICKS, clipTicks: undefined });
   });
 });
 

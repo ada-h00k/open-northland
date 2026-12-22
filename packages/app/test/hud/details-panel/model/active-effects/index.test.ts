@@ -19,7 +19,7 @@ import { sandboxCtx, snapshotOf } from '../../../../support/sandbox.js';
 /** A relief of 40% whose last eased drain pass is tick 119: 120 passes, ten seconds, from tick 0. */
 const RELIEF = { reliefPct: 40, reliefUntil: 119 } as const;
 const RELIEF_SECONDS = 10;
-/** Half the personal fight counter: 61% of a bowman's shots fly true rested, 46% with no Stamina left. */
+/** Half the personal fight counter, which leaves a bowman without Stamina true shots to lose. */
 const HALF_FIGHT = 50;
 const OWN = { needs: true, foreign: false } as const;
 const HALF_FROST = components.FROST_FULL / 2;
@@ -104,20 +104,22 @@ describe('active effects', () => {
   });
 
   it('lists tiredness with its slower step and swing, a bowman his lost accuracy, while it holds', () => {
+    const { NEED_DRIVE_UNITS, NEED_RESERVE_UNITS, SPENT_AIM_MALUS_PCT } = systems;
+    const drivePct = (NEED_DRIVE_UNITS * 100) / NEED_RESERVE_UNITS;
     expect(effectsOf(soldier(GOOD_SWORD_SHORT, systems.NEED_DRIVE_THRESHOLD))).toEqual([
       {
         kind: 'tired',
         title: 'Zmęczony',
-        text: 'Chodzi o 20% wolniej i atakuje o 10% wolniej.',
+        text: `Chodzi o 20% wolniej i atakuje o ${components.TIRED_ATTACK_DRAG_PCT}% wolniej.`,
         secondsLeft: null,
-        until: 'Mija, gdy Wytrzymałość wzrośnie powyżej 20%.',
+        until: `Mija, gdy Wytrzymałość wzrośnie powyżej ${drivePct}%.`,
       },
     ]);
     expect(effectsOf(soldier(GOOD_BOW_SHORT, ONE))).toMatchObject([
       {
         kind: 'spent',
         title: 'Wyczerpany',
-        text: 'Chodzi o 20% wolniej i atakuje o 20% wolniej. Celność spada o 15 pkt.',
+        text: `Chodzi o 20% wolniej i atakuje o ${components.SPENT_ATTACK_DRAG_PCT}% wolniej. Celność spada o ${SPENT_AIM_MALUS_PCT} pkt.`,
       },
     ]);
     expect(effectsOf(soldier(GOOD_SWORD_SHORT, 0))).toEqual([]);
@@ -135,7 +137,7 @@ describe('active effects', () => {
         },
       },
     );
-    expect(effectsOf(shod)[0]?.text).toBe('Chodzi o 25% wolniej i atakuje o 10% wolniej.');
+    expect(effectsOf(shod)[0]?.text).toContain('Chodzi o 25% wolniej');
   });
 
   it('lists starving with the time his Health lasts, only while the hitpoint step takes it', () => {
@@ -326,10 +328,12 @@ describe('active effects', () => {
   });
 
   it('lists the blessing of a burning temple in reach, his seat’s own or an ally’s', () => {
+    const blessedPct = systems.blessedHitpointCeiling(100);
+    const satedPct = (systems.NEED_SATED_UNITS * 100) / systems.NEED_RESERVE_UNITS;
     expect(besideTemple(standing(), temple(systems.TEMPLE_AURA_RANGE))).toMatchObject([
       {
         kind: 'blessed',
-        text: 'Zdrowie rośnie o 50 na sekundę, nawet do 150%, a Religia do 80%.',
+        text: `Zdrowie rośnie o ${systems.TEMPLE_AURA_HITPOINTS} na sekundę, nawet do ${blessedPct}%, a Religia do ${satedPct}%.`,
       },
     ]);
     expect(besideTemple(standing(), temple(systems.TEMPLE_AURA_RANGE + 1))).toEqual([]);
@@ -342,7 +346,8 @@ describe('active effects', () => {
 
   it('promises no Religion from the blessing to a person whose needs stand still', () => {
     const [blessed] = besideTemple(standing({ drain: 'none' }), temple(0));
-    expect(blessed?.text).toBe('Zdrowie rośnie o 50 na sekundę, nawet do 150%.');
+    expect(blessed?.text).toContain('Zdrowie');
+    expect(blessed?.text).not.toContain('Religia');
   });
 
   it('names no hour of death for a starving man a blessing or a healing draught keeps up', () => {

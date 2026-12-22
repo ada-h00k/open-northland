@@ -15,6 +15,7 @@ import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation } from '../../../src/index.js';
 import { poison } from '../../../src/systems/conflict/poison.js';
+import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { looseSettlerShot } from '../../../src/systems/settlers/atomics/effects/combat/hit/projectile-launch.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { testContent } from '../../fixtures/content.js';
@@ -168,8 +169,8 @@ describe('poison', () => {
 
     for (let i = 0; i < DOSE.seconds * TICKS_PER_SECOND; i++) sim.step();
 
-    // A body heals a hitpoint a tick by itself meanwhile.
-    const healed = DOSE.seconds * TICKS_PER_SECOND;
+    // A body heals by itself meanwhile.
+    const healed = DOSE.seconds * TICKS_PER_SECOND * REGENERATION_HITPOINTS_PER_TICK;
     expect(sim.world.get(survivor, Health).hitpoints).toBe(before - BLOW_POISON + healed);
     expect(sim.world.has(survivor, Poison)).toBe(false);
     expect(sim.world.isAlive(doomed)).toBe(false);

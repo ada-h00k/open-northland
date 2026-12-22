@@ -54,7 +54,6 @@ describe('shot scatter', () => {
         const state = ctx.rng.getState();
         const roll = ctx.rng.int(100);
         ctx.rng.setState(state);
-        // 50 points shoot true up to a roll of 45 instead of 60; a novice only on a roll of 0.
         const threshold = Math.max(0, hits + 10 - SPENT_AIM_MALUS_PCT);
         const expected = roll > threshold ? Math.floor(((roll - threshold) * quarter) / roll) : 0;
         expect(marksmanSpread(ctx, LONG_SHOT_NODES, hits, SPENT_AIM_MALUS_PCT)).toBe(expected);
