@@ -105,7 +105,6 @@ export { cadaverGoodCycle } from './core/content-index/cadaver.js';
 export {
   buildingLevelForType,
   constructionBillForType,
-  harvestJobsOf,
   jobAllowsAtomic,
   stockSlotsForType,
   upgradeBillForType,

@@ -52,12 +52,7 @@ export const REST_CLEARANCE_NODES = STAND_TO_RADIUS_NODES + SIGHT_RADIUS_NODES /
  * where its sides are hostile to `e` - a battle in the next valley is a reason to stand to, whoever
  * started it.
  */
-export function threatens(
-  world: World,
-  ctx: SystemContext,
-  e: Entity,
-  player: number,
-): (t: Entity) => boolean {
+function threatens(world: World, ctx: SystemContext, e: Entity, player: number): (t: Entity) => boolean {
   const self = settlerIdentity(world, ctx.content, e);
   return (t) => {
     const other = trySettlerIdentity(world, ctx.content, t);

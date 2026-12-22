@@ -10,9 +10,10 @@ import { armedWith, loosesMissile, type MissileWeapon, vehicleWeapon } from './w
 export const DECK_ARCHER_LIMIT = 10;
 
 /**
- * Hand `visit` the bowmen who shoot from `ship`'s deck: up to its tribe's deck archers, {@link DECK_ARCHER_LIMIT}
- * by default, of the live soldiers inside it armed with a bow, in seat order, each with his seat and bow. Heroes and hunters do not shoot, nor does
- * anyone aboard anything but a warship. `visit` returns true to stop the walk, and so does this.
+ * Hand `visit` the bowmen who shoot from `ship`'s deck: up to its tribe's deck archers,
+ * {@link DECK_ARCHER_LIMIT} by default, of the live soldiers inside it armed with a bow, in seat order, each
+ * with his seat and bow. Heroes and hunters do not shoot, nor does anyone aboard anything but a warship.
+ * `visit` returns true to stop the walk, and so does this.
  */
 export function visitDeckArchers(
   world: World,
@@ -44,7 +45,7 @@ export function isArmedVehicle(world: World, ctx: SystemContext, vehicle: Entity
 }
 
 /** Whether at least one bowman shoots from `ship`'s deck. */
-export function hasDeckArchers(world: World, ctx: SystemContext, ship: Entity): boolean {
+function hasDeckArchers(world: World, ctx: SystemContext, ship: Entity): boolean {
   return visitDeckArchers(world, ctx, ship, anyArcher);
 }
 

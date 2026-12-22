@@ -45,11 +45,6 @@ import { maxWorkCellOffset } from './content-index/terrain.js';
 export { constructionBillForType, upgradeBillForType } from './content-index/construction.js';
 export type { WorkerPost } from './content-index/production.js';
 
-/** The job types whose atomics can harvest a standing resource ({@link harvestCapableJobs}). */
-export function harvestJobsOf(content: ContentSet): ReadonlySet<number> {
-  return contentIndex(content).harvestJobs;
-}
-
 /** Whether `jobType` may run the atomic, its `baseJob` chain and `forbiddenAtomics` resolved. */
 export function jobAllowsAtomic(content: ContentSet, jobType: number | null, atomicId: number): boolean {
   return jobType !== null && (contentIndex(content).atomicsByJob.get(jobType)?.has(atomicId) ?? false);

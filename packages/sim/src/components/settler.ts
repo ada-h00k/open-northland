@@ -140,7 +140,7 @@ export const Hero = defineComponent<{ readonly hero: number }>('Hero', 'settlers
 export const Monster = defineComponent<{ readonly species: number }>('Monster', 'settlers');
 
 /** Mint separate identity and need payloads so a bar write leaves the identity revision unchanged. */
-export function addSettler(world: World, entity: Entity, state: SettlerInitialState): void {
+function addSettler(world: World, entity: Entity, state: SettlerInitialState): void {
   world.add(entity, Settler, {
     tribe: state.tribe,
     jobType: state.jobType,

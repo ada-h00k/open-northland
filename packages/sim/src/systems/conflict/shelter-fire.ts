@@ -93,7 +93,7 @@ export function fireFromShelters(
 }
 
 /** The arrows `occupants` settlers are worth on `tick`. */
-export function shotsDue(tick: number, occupants: number): number {
+function shotsDue(tick: number, occupants: number): number {
   const whole = Math.floor(occupants / SHELTER_SHOT_PERIOD_TICKS);
   return whole + (tick % SHELTER_SHOT_PERIOD_TICKS < occupants % SHELTER_SHOT_PERIOD_TICKS ? 1 : 0);
 }

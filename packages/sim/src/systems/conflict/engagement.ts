@@ -66,7 +66,7 @@ export { stanceMode };
 export const DEFEND_RADIUS_NODES = 18;
 
 /** How far (map points) from its anchor a defender armed with `weapon` takes up an enemy. */
-export function guardRadius(weapon: WeaponBand): number {
+function guardRadius(weapon: WeaponBand): number {
   return Math.max(DEFEND_RADIUS_NODES, weapon.maxRange);
 }
 

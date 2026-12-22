@@ -45,7 +45,6 @@ export {
 export { facingOfStep, VEHICLE_TURN_TICKS_PER_DIRECTION } from './helm.js';
 export {
   moveVehicle,
-  sendVehicleTo,
   snapVehicleTarget,
   stopVehicle,
   VEHICLE_TARGET_SNAP_RADIUS,

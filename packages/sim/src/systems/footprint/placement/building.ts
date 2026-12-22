@@ -75,7 +75,7 @@ function canPlaceAnchor(
 /** Whether a reserved zone may cover on-map node `(x, y)`: buildable ground clear of OBSTACLE nodes and
  *  other buildings' reserved zones, so two buildings' reserved rings never overlap. Vehicles and
  *  signposts are discounted: placement pushes them aside. */
-export function reservedCellOpen(grid: PlacementGrid, x: number, y: number): boolean {
+function reservedCellOpen(grid: PlacementGrid, x: number, y: number): boolean {
   const { terrain } = grid;
   if (!terrain.isBuildable(terrain.nodeAt(x, y))) return false; // blocking terrain too close
   return reservedSlotClear(grid, y * terrain.width + x);

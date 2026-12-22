@@ -1075,11 +1075,12 @@ export function neverFalls(world: World, target: VehicleAttackTarget): boolean {
 
 /**
  * Drive `vehicle` to `goal`, a snapped node, or hold the goal under `waitsForHuman` while the crew or
- * the pinned trader is outside, the trader turning to its ship at once. The route is judged now in either case, so an order nobody could drive is refused with
- * `vehicleNoPath` at once instead of after the boarding (approximation: the original's pathfinder runs
- * after the boarding). Returns whether a drive or a held goal now stands.
+ * the pinned trader is outside, the trader turning to its ship at once. The route is judged now in either
+ * case, so an order nobody could drive is refused with `vehicleNoPath` at once instead of after the
+ * boarding (approximation: the original's pathfinder runs after the boarding). Returns whether a drive or
+ * a held goal now stands.
  */
-export function sendVehicleTo(
+function sendVehicleTo(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
