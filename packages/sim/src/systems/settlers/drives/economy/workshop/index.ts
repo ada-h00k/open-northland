@@ -94,7 +94,7 @@ export class WorkSeatClaims {
     return seats;
   }
 
-  private readonly batches = new Map<Entity, Set<number>>();
+  private readonly batches = new Map<Entity, number[]>();
 
   /** Claim a running batch of `workplace` for `operator`: its index in the workplace's `Production`
    *  cycles, or a negative number when none is left for him. */
@@ -103,7 +103,7 @@ export class WorkSeatClaims {
     const batchTick = ctx.tick - 1;
     let claimed = this.batches.get(workplace);
     if (claimed === undefined) {
-      claimed = new Set();
+      claimed = [];
       const present = presentOperatorsInto(world, ctx, workplace, claimCrew);
       if (present.kind === 'staffed') {
         const assignments = productionAssignmentsInto(
@@ -118,7 +118,7 @@ export class WorkSeatClaims {
           const worker = present.operators[i];
           const batch = assignments[i];
           if (worker !== undefined && batch !== undefined && batch >= 0 && this.keepsSeat(worker))
-            claimed.add(batch);
+            claimed.push(batch);
         }
       }
       this.batches.set(workplace, claimed);

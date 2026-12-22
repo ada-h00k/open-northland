@@ -33,21 +33,10 @@ export interface ClaimProbe {
  * retains its paid materials and progress without blocking a different product or a replenished coworker.
  * `batchTick` is the tick the batches' clocks are read at: the current tick once production advanced them
  * and at a settled read, the previous one ahead of that in the schedule.
- */
-export function productionAssignments(
-  world: World,
-  ctx: SystemContext,
-  building: Entity,
-  operators: readonly Entity[],
-  batchTick: number,
-): number[] {
-  return productionAssignmentsInto(world, ctx, building, operators, [], batchTick);
-}
-
-/**
- * {@link productionAssignments} written over `out`, so a per-tick caller can reuse one list. Written by
- * index rather than emptied first: an emptied array drops its storage, so each pass would allocate it
- * again; an empty `operators` still answers, at that cost.
+ *
+ * Written over `out`, so a per-tick caller can reuse one list, and by index rather than emptied first: an
+ * emptied array drops its storage, so each pass would allocate it again; an empty `operators` still
+ * answers, at that cost.
  */
 export function productionAssignmentsInto(
   world: World,
@@ -107,31 +96,20 @@ const NO_CLAIMS: readonly number[] = [];
 const OWN_SWEEP = 0;
 const OPEN_SWEEP = 1;
 
-/** Claim the batch `operator` works ({@link claimInto}) for a production or planner pass. */
+/** The batch `operator` works ({@link claimInto}) beside the `claimed` ones, which it joins, or
+ *  {@link FREE_SEAT}. */
 export function claimProductionCycle(
   world: World,
   ctx: SystemContext,
   building: Entity,
   operator: Entity,
-  claimed: Set<number>,
+  claimed: number[],
   batchTick: number,
 ): number {
   const cycles = world.tryGet(building, Production)?.cycles ?? NO_CYCLES;
-  for (let sweep = OWN_SWEEP; sweep <= OPEN_SWEEP; sweep++) {
-    const open = sweep === OPEN_SWEEP;
-    for (let index = 0; index < cycles.length; index++) {
-      const cycle = cycles[index];
-      if (
-        cycle === undefined ||
-        claimed.has(index) ||
-        !worksBatch(world, ctx, building, operator, cycle, open, batchTick)
-      )
-        continue;
-      claimed.add(index);
-      return index;
-    }
-  }
-  return FREE_SEAT;
+  const batch = claimInto(world, ctx, building, cycles, operator, claimed, claimed.length, batchTick);
+  if (batch !== FREE_SEAT) claimed.push(batch);
+  return batch;
 }
 
 /** The batch `operator` works at `building` while no colleague holds one ({@link claimInto}). */
