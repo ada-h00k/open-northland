@@ -23,6 +23,7 @@ import {
 } from '../../../knowledge/combat.js';
 import { cadenceText, rangeText, requirementText } from '../../../knowledge/entry-format.js';
 import { formatFactNumber, lessonSeconds } from '../../../knowledge/facts/reader.js';
+import { mostShared } from '../../../knowledge/nation-differences/model.js';
 import { nationsBlock } from '../nations/comparison.js';
 import { goLink, goodCell, plainTable } from './blocks.js';
 import { checkbox } from './calculator/controls.js';
@@ -47,7 +48,7 @@ interface MatrixState {
   heroes: boolean;
 }
 
-/** Per window, so the table's settings survive leaving the article and Wróć. */
+/** Per window, so the table's settings survive leaving the article and coming back. */
 const matrices = new WeakMap<KnowledgeContext, MatrixState>();
 
 function matrixState(context: KnowledgeContext): MatrixState {
@@ -239,13 +240,6 @@ function armour(context: KnowledgeContext): HTMLElement {
   return plainTable([copy.armourName, copy.armourWeight], rows, formatMessage(copy.armourFoot, { blocking }));
 }
 
-/** The value most rows share. */
-function mostCommon(values: readonly number[]): number | undefined {
-  const counts = new Map<number, number>();
-  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
-}
-
 function jobs({ base }: KnowledgeContext): HTMLElement {
   const copy = messages().knowledge.mechanics;
   // A soldier's kind follows the weapon he takes, so the soldier jobs' requirements are left out.
@@ -253,7 +247,7 @@ function jobs({ base }: KnowledgeContext): HTMLElement {
   const rows = base.jobs.filter(
     (j) => j.requirements.length > 0 && j.typeId < JOB_HERO_UNARMED && !isSoldier(j.typeId),
   );
-  const course = mostCommon(
+  const course = mostShared(
     rows.flatMap((j) =>
       j.requirements.flatMap((r) => (r.route === 'train' ? (lessonSeconds(base, r.amount) ?? []) : [])),
     ),

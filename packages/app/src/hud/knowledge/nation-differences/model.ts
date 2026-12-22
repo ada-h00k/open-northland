@@ -63,7 +63,7 @@ export interface NationRule {
 export type Verdict = 'better' | 'other' | 'same' | 'worse';
 
 /** The value most of `amounts` share, the earliest one of a tie. */
-function mostShared(amounts: readonly number[]): number | undefined {
+export function mostShared(amounts: readonly number[]): number | undefined {
   const counts = new Map<number, number>();
   for (const amount of amounts) counts.set(amount, (counts.get(amount) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];

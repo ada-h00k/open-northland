@@ -15,6 +15,7 @@ import {
   type StatisticsTabFactory,
   type StatisticsUpdate,
 } from '../../tab.js';
+import { goodName } from '../buildings/table.js';
 import { formatBalance, formatRate, lastsDashTip, lastsText, NO_FIGURE } from '../economy/format.js';
 import { asStockedForms, foodTotal, RECENT_MINUTES } from '../economy/rows.js';
 import {
@@ -58,8 +59,6 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const isFood = (goodType: number): boolean => systems.isFoodIn(content, goodType);
   const foods = content.goods.map((good) => good.typeId).filter(isFood);
   const homeTypes = content.buildings.filter((b) => b.kind === BUILDING_KIND.home).map((b) => b.typeId);
-  const goodName = (goodType: number): string =>
-    naming.goodLabel(goodType) ?? naming.goodIdOf(goodType) ?? `#${goodType}`;
 
   const root = element('div', 'on-stats-tab on-stats-food');
   const summary = element('p', 'on-stats-figures');
@@ -99,7 +98,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
   setTip(section.head, formatMessage(copy.chartTip, { minutes: FLOW_AVERAGE_MINUTES }));
 
   const sources = createSourcesTable(naming.paintGood);
-  const uses = createUsesTable(foods.map((goodType) => ({ goodType, name: goodName(goodType) })));
+  const uses = createUsesTable(foods.map((goodType) => ({ goodType, name: goodName(naming, goodType) })));
   const reasons = createReasonsTable();
   const savers = createSaversList(naming.paintGood);
   const tables = [sources, uses, reasons] as const;
@@ -146,7 +145,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const crockery = systems.cookingWareOf(content);
   const kindName = (kind: FoodKind): string => {
     if (kind.dish === null) return copy.otherFood;
-    return kind.dish === crockery ? copy.crockeryFood : goodName(kind.dish);
+    return kind.dish === crockery ? copy.crockeryFood : goodName(naming, kind.dish);
   };
 
   const equipOf = new Map(content.goods.map((good) => [good.typeId, good.equip]));
@@ -243,7 +242,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     savers.update(
       foodSavers(stats, usesOf, carriedMeal).map((row) => ({
         ...row,
-        name: goodName(row.goodType),
+        name: goodName(naming, row.goodType),
         goodId: naming.goodIdOf(row.goodType),
         tip: saverTip(row.goodType),
       })),
