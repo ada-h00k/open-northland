@@ -24,8 +24,8 @@ export async function readShippedSourceFile(roots: SourceRoots, relPath: string)
   return readFile(await requireSourceFile(roots, relPath));
 }
 
-/** {@link readShippedSourceFile} through the corrections that name the file, for a rule table a
- *  correction may edit: every stage reading it must see the same records. */
+/** {@link readShippedSourceFile} through the corrections that name the file, so every stage reading it
+ *  sees the same lines. */
 export async function readCorrectedSourceFile(roots: SourceRoots, relPath: string): Promise<Uint8Array> {
   return readSourceFile(roots, await requireSourceFile(roots, relPath));
 }

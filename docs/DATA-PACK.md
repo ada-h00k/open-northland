@@ -128,11 +128,13 @@ The pack's goods differ from the original's too:
 - The pottery has the original's three levels in every nation (house types 20 to 22): level 2 makes bricks
   and tiles, level 3 crockery too, all at the original viking pottery's cost and with its requirements. The
   mod had put its wall at type 22, which is type 56 `defence wall` here. The nations without a picture of the
-  third level repeat the second.
+  third level repeat the second. The Frankish level 1 stands in a smaller house than the mod's and has 26000
+  hit points in place of 30000, the original's ratio of the two houses.
 - Leather armour (good 34) has a school course of five lessons beside the tunic's; the original teaches it
   by work alone.
-- The Byzantine long sword's hit and the first of the two Saracen ones land on frame 15 of their clips, where
-  the drawn weapon touches the target, in place of the mod's frame 23.
+- The Byzantine long sword's hit and the first of the two Saracen ones stand at frame 15 of their clips, in
+  place of the mod's 23: an event shows with the next frame, and on frame 16 the drawn weapon touches the
+  target.
 - Four records the original left unfinished are gone from `landscapes.cif`, each drawn as another good: the
   honey mine and the ground piles of fish, fruit and sausage. So are their landscape types 31, 41, 45 and 46;
   the three goods stay. The stamina amulet's pile takes the palette `flower01`, not the food amulet's.
@@ -267,7 +269,7 @@ work, or a line without its whole numbers fails the content build. The pack give
 The names a map uses for pack records ([MAP-FORMAT.md](formats/MAP-FORMAT.md#content-names)) are
 public API from release 0.9.0, so a pack release keeps them:
 
-- A name is added, never renamed or removed. A rename, by the pack or a correction, adds the old name
+- A name is added, never renamed or removed. A rename adds the old name
   to `CONTENT_NAME_ALIASES` (`packages/map-format/src/content/aliases.ts`) in the same commit; no
   map format version changes for it.
 - Within its kind a name joins one record under the content joins' folding. The real-content pin

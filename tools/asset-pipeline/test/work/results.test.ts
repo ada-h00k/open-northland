@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
@@ -90,6 +90,15 @@ describe('ResultStore', () => {
     await writeFile(entry, '');
     await reuse('a');
     expect(made).toEqual(['a', 'a', 'a']);
+  });
+
+  it('makes an unreadable entry again', async () => {
+    await reuse('a');
+    const [entry = ''] = await entries();
+    await rm(entry);
+    await mkdir(entry);
+    expect((await reuse('a')).outcome).toEqual({ status: 'fulfilled', value: 'made of a' });
+    expect(made).toEqual(['a', 'a']);
   });
 
   it('keeps no failure and no result its task holds unworthy, and leaves nothing behind', async () => {

@@ -148,20 +148,21 @@ async function keptOrClaimed<Output>(path: string, claim: string): Promise<HeldO
     if (await claimed(claim)) break;
     await sleep(CLAIM_POLL_MS);
   }
-  // Another build may have finished it between the read and the claim. An unreadable entry is made again.
-  const kept = await readEntry<Output>(path).catch(() => undefined);
+  // Another build may have finished it between the read and the claim.
+  const kept = await readEntry<Output>(path);
   if (kept !== undefined) await rm(claim, { force: true });
   return kept;
 }
 
-/** The outcome kept at `path`; a missing or damaged entry is none. */
+/** The outcome kept at `path`; a missing, unreadable or damaged entry is none and is made again. */
 async function readEntry<Output>(path: string): Promise<HeldOutcome<Output> | undefined> {
-  const entry = await readFile(path).catch(absent);
+  const entry = await readFile(path).catch(() => undefined);
   if (entry === undefined) return undefined;
   const body = entry.subarray(DIGEST_BYTES);
   if (!digestOf(body).equals(entry.subarray(0, DIGEST_BYTES))) return undefined;
   const now = new Date();
-  await utimes(path, now, now).catch(absent);
+  // Another user's entry keeps its age, so it may only be swept early.
+  await utimes(path, now, now).catch(() => undefined);
   return deserialize(body) as HeldOutcome<Output>;
 }
 
@@ -188,7 +189,11 @@ async function claimed(claim: string): Promise<boolean> {
     await writeFile(claim, String(process.pid), { flag: 'wx' });
     return true;
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') {
+      // A full disk makes the file and then fails to fill it, and other builds would wait for it.
+      await rm(claim, { force: true });
+      throw err;
+    }
   }
   const [holder, file] = await Promise.all([
     readFile(claim, 'utf8').catch(absent),

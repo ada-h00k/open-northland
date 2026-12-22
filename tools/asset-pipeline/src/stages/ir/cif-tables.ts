@@ -8,8 +8,8 @@ import {
 import { readCifSourceLines, resolveSourceFile, type SourceRoots } from '../../roots.js';
 
 /**
- * Loads a `.cif`-only table at `relFile` (the mod ships patched copies of several base `.cif` tables)
- * through its CIF correction and runs `extract` over its sections. An absent file degrades to
+ * Loads a `.cif`-only table at `relFile` (the pack holds changed copies of several base `.cif` tables)
+ * and runs `extract` over its sections. An absent file degrades to
  * `fallback`; a present but undecodable one throws, so corrupt input is not mistaken for absent input.
  */
 export async function loadCifTable<T>(

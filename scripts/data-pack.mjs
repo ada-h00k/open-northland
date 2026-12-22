@@ -128,19 +128,23 @@ export async function readDataPack(root) {
     throw new Error('Data pack inventory differs from manifest');
   const files = manifest.files.entries();
   const damaged = [];
+  const isWhole = async ({ path, size, sha256 }) => {
+    const file = join(root, path);
+    return (await lstat(file)).size === size && (await sha256File(file)) === sha256;
+  };
   // The lanes share one iterator, so each file is hashed once and every file before a damaged one is checked.
   await Promise.all(
     Array.from({ length: PARALLEL_CHECKS }, async () => {
       for (const [at, entry] of files) {
-        const path = join(root, entry.path);
-        if ((await lstat(path)).size !== entry.size || (await sha256File(path)) !== entry.sha256)
-          damaged.push(at);
+        if (!(await isWhole(entry).catch(() => false))) damaged.push(at);
         if (damaged.length > 0) return;
       }
     }),
   );
   if (damaged.length > 0)
-    throw new Error(`Data file checksum mismatch: ${manifest.files[Math.min(...damaged)].path}`);
+    throw new Error(
+      `Data file is unreadable or differs from its checksum: ${manifest.files[Math.min(...damaged)].path}`,
+    );
   if (!(await lstat(join(root, 'base', 'rules'))).isDirectory())
     throw new Error('Data pack lacks base/rules');
   await readCampaigns(root, manifest);

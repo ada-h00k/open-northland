@@ -41,8 +41,7 @@ export function readSourceFile(roots: SourceRoots, path: string, file?: string):
   return roots.corrections?.read(path, file) ?? readFile(path);
 }
 
-/** A base CIF table's decoded lines as the run sees them, through the CIF correction naming its
- *  data-relative path. */
+/** A base CIF table's decoded lines, through a CIF correction when one names its data-relative path. */
 export async function readCifSourceLines(roots: SourceRoots, path: string): Promise<readonly CifLine[]> {
   const bytes = await readSourceFile(roots, path);
   const { lines } = decodeCifStringArray(bytes);
