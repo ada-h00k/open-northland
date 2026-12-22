@@ -2,6 +2,7 @@ export {
   allocateCollectors,
   allocateGenericCollectors,
   type CollectorGround,
+  type CollectorPosting,
   SHORTAGE_BUILDER_FLOOR,
   topUpCollectors,
 } from './allocate.js';

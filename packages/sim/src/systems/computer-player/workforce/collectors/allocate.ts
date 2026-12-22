@@ -45,15 +45,31 @@ import {
   type WantedGood,
 } from './wanted-goods.js';
 
-/** Post `spare` as a flag gatherer of `w` at `spot`, recorded into the decision's `holders` list and
- *  `taken` nodes so later phases count the hire and keep off its spot before its commands apply. */
+/** One decision's gatherer posts: the goods wanted, who gathers them, and who may take a post. Each phase
+ *  records its hires and flags here, so the next counts them before their commands apply. */
+export interface CollectorPosting {
+  readonly world: World;
+  readonly ctx: SystemContext;
+  readonly player: number;
+  readonly ground: CollectorGround;
+  readonly wanted: readonly WantedGood[];
+  /** Each good's holders, most experienced first. */
+  readonly collectorsByGood: Map<number, Entity[]>;
+  readonly genericCollectors: Entity[];
+  readonly force: SpareForce;
+  readonly taken: TakenFlagNodes;
+  readonly builderJob: number | null;
+  /** The men kept on the work earning their discovery (`technology/apprentices.ts`). */
+  readonly apprentices: ReadonlySet<Entity>;
+}
+
+/** Post `spare` as a flag gatherer of `w` at `spot`. */
 function postCollector(
+  { collectorsByGood, taken }: CollectorPosting,
   spare: Entity,
   w: WantedGood,
   spot: HalfCellNode,
   holders: Entity[],
-  collectorsByGood: Map<number, Entity[]>,
-  taken: TakenFlagNodes,
   commands: PlayerCommand[],
 ): void {
   commands.push({ kind: 'setJob', entity: spare, jobType: w.job });
@@ -75,12 +91,8 @@ interface VeteranSteal {
  * every decision, each swap dropping his load and cancelling the dig.
  */
 function veteranToSteal(
-  world: World,
-  ctx: SystemContext,
+  { world, ctx, wanted, collectorsByGood, apprentices }: CollectorPosting,
   w: WantedGood,
-  wanted: readonly WantedGood[],
-  collectorsByGood: ReadonlyMap<number, Entity[]>,
-  apprentices: ReadonlySet<Entity>,
 ): VeteranSteal | null {
   for (const other of wanted) {
     if (other === w) continue;
@@ -102,13 +114,11 @@ function veteranToSteal(
 
 /** Move the stolen veteran onto `w`'s post at `spot`, off the good he leaves. */
 function postVeteran(
-  world: World,
+  { world, collectorsByGood, taken }: CollectorPosting,
   steal: VeteranSteal,
   w: WantedGood,
   spot: HalfCellNode,
   holders: Entity[],
-  collectorsByGood: Map<number, Entity[]>,
-  taken: TakenFlagNodes,
   commands: PlayerCommand[],
 ): void {
   const { veteran } = steal;
@@ -155,13 +165,7 @@ function seatGood(
 export const SHORTAGE_BUILDER_FLOOR = 4;
 
 /** The seat's builders this decision: the builder-trade men `force` still holds and those bound to a site. */
-function seatBuilders(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  force: SpareForce,
-  builderJob: number,
-): number {
+function seatBuilders({ world, ctx, player, force, builderJob }: CollectorPosting): number {
   let builders = 0;
   for (const e of force.remaining()) if (world.get(e, Settler).jobType === builderJob) builders++;
   for (const e of homeSettlers(world, ctx, player)) {
@@ -175,30 +179,20 @@ function seatBuilders(
  * `min`, each flag standing 2-3 tiles from a workable resource nearest its anchor (authored), the first
  * of a {@link COLLECTED_GOOD_IDS} good's as close to it as a legal node allows ({@link FIRST_POST_FLAG_BAND}),
  * over the upkeep of every current holder ({@link upkeepHolders}). One post per good per decision, and none beyond
- * a good's first takes a builder from a seat down to `builderFloor` of them ({@link SHORTAGE_BUILDER_FLOOR}
- * unless the open sites call for more). A post beyond the first takes a
+ * a good's first takes a builder from a seat down to `builderFloor` of them. A post beyond the first takes a
  * collect-anything gatherer before any spare man, dropping him from `genericCollectors` so the generic
  * upkeep leaves his flag to the post: the seat's least pointed man goes before a builder. Every other
  * post, here as in the top-ups and the generic posts, goes to the spare man most experienced on the
- * track it trains. An apprentice (`technology/apprentices.ts`) is never moved off his good. Only the goods
- * `posts` picks are posted; a veteran may still be moved off any wanted good. No-op on a mapless sim, which
- * has no cells to place flags over.
+ * track it trains. An apprentice is never moved off his good. Only the goods `posts` picks are posted; a
+ * veteran may still be moved off any wanted good.
  */
 export function allocateCollectors(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  ground: CollectorGround,
-  wanted: readonly WantedGood[],
-  collectorsByGood: Map<number, Entity[]>,
-  genericCollectors: Entity[],
-  force: SpareForce,
-  taken: TakenFlagNodes,
-  builderJob: number | null,
-  apprentices: ReadonlySet<Entity>,
-  builderFloor = SHORTAGE_BUILDER_FLOOR,
-  posts: (w: WantedGood) => boolean = () => true,
+  posting: CollectorPosting,
+  builderFloor: number,
+  posts: (w: WantedGood) => boolean,
 ): PlayerCommand[] {
+  const { world, ctx, ground, wanted, collectorsByGood, genericCollectors } = posting;
+  const { force, taken, builderJob, apprentices } = posting;
   const commands: PlayerCommand[] = [];
   const { workable } = ground;
   const isBuilder = (e: Entity): boolean => world.get(e, Settler).jobType === builderJob;
@@ -213,10 +207,9 @@ export function allocateCollectors(
     // The spot search floods from the anchor and the deposit, so it runs only once someone can take it.
     const qualifies = (e: Entity): boolean => meetsNeed(world, ctx, e, w.good.typeId);
     const menQualify = (holders.length > 0 && genericCollectors.some(qualifies)) || force.any(qualifies);
-    let steal = menQualify ? null : veteranToSteal(world, ctx, w, wanted, collectorsByGood, apprentices);
+    let steal = menQualify ? null : veteranToSteal(posting, w);
     if (!menQualify && steal === null) continue;
-    if (holders.length > 0 && builderJob !== null)
-      builders ??= seatBuilders(world, ctx, player, force, builderJob);
+    if (holders.length > 0 && builderJob !== null) builders ??= seatBuilders(posting);
     const keepBuilders = holders.length > 0 && builders !== undefined && builders <= builderFloor;
     // Whoever would take the post is found before its spot: a post only kept builders qualify for has
     // no taker, and the spot search is the dear part of the decision.
@@ -225,7 +218,7 @@ export function allocateCollectors(
         (holders.length > 0 && genericCollectors.some((e) => !apprentices.has(e) && qualifies(e))) ||
         force.any((e) => qualifies(e) && !(keepBuilders && isBuilder(e)));
       if (!postable) {
-        steal = veteranToSteal(world, ctx, w, wanted, collectorsByGood, apprentices);
+        steal = veteranToSteal(posting, w);
         if (steal === null) continue;
       }
     }
@@ -243,18 +236,18 @@ export function allocateCollectors(
     );
     if (spot === null) continue; // no reachable free spot beside a live node of this good
     const spare =
-      (holders.length > 0 ? takeGenericCollector(world, ctx, genericCollectors, w, apprentices) : null) ??
+      (holders.length > 0 ? takeGenericCollector(posting, w) : null) ??
       force.take(
         (e) => qualifies(e) && !(keepBuilders && isBuilder(e)),
         experienceRank(world, ctx, w.job, w.good.typeId),
       );
     if (spare !== null) {
       if (builders !== undefined && isBuilder(spare)) builders--;
-      postCollector(spare, w, spot, holders, collectorsByGood, taken, commands);
+      postCollector(posting, spare, w, spot, holders, commands);
       continue;
     }
-    steal ??= veteranToSteal(world, ctx, w, wanted, collectorsByGood, apprentices);
-    if (steal !== null) postVeteran(world, steal, w, spot, holders, collectorsByGood, taken, commands);
+    steal ??= veteranToSteal(posting, w);
+    if (steal !== null) postVeteran(posting, steal, w, spot, holders, commands);
   }
   return commands;
 }
@@ -262,11 +255,8 @@ export function allocateCollectors(
 /** The collect-anything gatherer most experienced on `w`'s track who meets the good's need, removed from
  *  `genericCollectors`, or null when none qualifies. */
 function takeGenericCollector(
-  world: World,
-  ctx: SystemContext,
-  genericCollectors: Entity[],
+  { world, ctx, genericCollectors, apprentices }: CollectorPosting,
   w: WantedGood,
-  apprentices: ReadonlySet<Entity>,
 ): Entity | null {
   const rank = experienceRank(world, ctx, w.job, w.good.typeId);
   let best: Entity | null = null;
@@ -291,15 +281,8 @@ function takeGenericCollector(
  * post are topped up, and only from the spare pool: moving a man off another good's post would leave
  * that one short instead.
  */
-export function topUpCollectors(
-  world: World,
-  ctx: SystemContext,
-  ground: CollectorGround,
-  wanted: readonly WantedGood[],
-  collectorsByGood: Map<number, Entity[]>,
-  force: SpareForce,
-  taken: TakenFlagNodes,
-): PlayerCommand[] {
+export function topUpCollectors(posting: CollectorPosting): PlayerCommand[] {
+  const { world, ctx, ground, wanted, collectorsByGood, force, taken } = posting;
   const commands: PlayerCommand[] = [];
   for (const w of wanted) {
     const holders = collectorsByGood.get(w.good.typeId) ?? [];
@@ -323,7 +306,7 @@ export function topUpCollectors(
       if (spot === null) break;
       const spare = force.take(qualifies, veteranFirst);
       if (spare === null) break;
-      postCollector(spare, w, spot, holders, collectorsByGood, taken, commands);
+      postCollector(posting, spare, w, spot, holders, commands);
     }
   }
   return commands;
@@ -340,30 +323,44 @@ export function topUpCollectors(
  * (authored).
  */
 export function allocateGenericCollectors(
-  world: World,
-  ctx: SystemContext,
-  ground: CollectorGround,
-  genericCollectors: readonly Entity[],
-  force: SpareForce,
-  taken: TakenFlagNodes,
-  builderJob: number | null,
+  posting: CollectorPosting,
   target: number,
   aim: ReadonlySet<Entity> = NO_AIM,
 ): PlayerCommand[] {
-  const commands: PlayerCommand[] = [];
-  const { baseNode, workable } = ground;
-  // The patch a stalled placement waits on goes first, every post on it at once (`./clearing-aim.ts`).
-  const aimed = (open: WorkableTest): Entity | null =>
-    aim.size === 0 ? null : nearestAimed(world, aim, baseNode, (e) => workable(e) && open(e));
-  const reach = gathererReach(world, ctx, ground.flags.terrain, ground.known ?? null);
-  // Each post's flag by holder: a re-plant or a hire keeps its resource clear of the others', so the
-  // posts fan out.
+  const { world, ground, genericCollectors } = posting;
   const flags = new Map<Entity, HalfCellNode>();
   for (const g of genericCollectors) {
     const flag = liveWorkFlag(world, g);
     const flagNode = flag === undefined ? null : anchorNodeOf(world, flag.flag);
     if (flagNode !== null) flags.set(g, flagNode);
   }
+  const posts: GenericPosts = {
+    flags,
+    // The patch a stalled placement waits on goes first, every post on it at once (`./clearing-aim.ts`).
+    aimed: (open) =>
+      aim.size === 0 ? null : nearestAimed(world, aim, ground.baseNode, (e) => ground.workable(e) && open(e)),
+  };
+  const commands: PlayerCommand[] = [];
+  moveGenericFlags(posting, posts, commands);
+  hireGenericCollectors(posting, posts, target, commands);
+  return commands;
+}
+
+/** The generic posts this decision. */
+interface GenericPosts {
+  /** Each post's flag by holder: a re-plant or a hire keeps its resource clear of the others', so the
+   *  posts fan out. */
+  readonly flags: Map<Entity, HalfCellNode>;
+  /** The nearest workable resource of the decision's aim that passes the test, or null without one. */
+  readonly aimed: (open: WorkableTest) => Entity | null;
+}
+
+/** The upkeep of the generic posts' flags: re-aim the due ones, and retire a hopeless holder. */
+function moveGenericFlags(posting: CollectorPosting, posts: GenericPosts, commands: PlayerCommand[]): void {
+  const { world, ctx, ground, genericCollectors, taken, builderJob } = posting;
+  const { baseNode, workable } = ground;
+  const { flags, aimed } = posts;
+  const reach = gathererReach(world, ctx, ground.flags.terrain, ground.known ?? null);
   for (const g of genericCollectors) {
     const flag = liveWorkFlag(world, g);
     const flagNode = flag === undefined ? null : anchorNodeOf(world, flag.flag);
@@ -404,8 +401,18 @@ export function allocateGenericCollectors(
     claimFlagNode(taken, spot);
     flags.set(g, spot);
   }
+}
+
+/** Hire generic gatherers until `target` of them hold a post. */
+function hireGenericCollectors(
+  { world, ctx, ground, genericCollectors, force, taken }: CollectorPosting,
+  { flags, aimed }: GenericPosts,
+  target: number,
+  commands: PlayerCommand[],
+): void {
+  const { baseNode, workable } = ground;
   const job = genericCollectorJob(ctx);
-  if (job === null) return commands;
+  if (job === null) return;
   for (let hired = genericCollectors.length; hired < target; hired++) {
     if (!force.any()) break;
     const resource =
@@ -431,7 +438,6 @@ export function allocateGenericCollectors(
     claimFlagNode(taken, spot);
     flags.set(spare, spot);
   }
-  return commands;
 }
 
 /** Whether the clearing resource nearest the base stands more than the band nearer to it than the holder's

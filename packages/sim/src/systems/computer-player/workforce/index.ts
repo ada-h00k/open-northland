@@ -63,6 +63,7 @@ import {
   allocateGenericCollectors,
   COLLECTED_GOOD_IDS,
   type CollectorGround,
+  type CollectorPosting,
   clearingAim,
   clearingCollectors,
   collectorAnchors,
@@ -269,24 +270,10 @@ function runWorkforce(
     (held) => foodHunters(world, ctx, player, owned, supply, tally, held, fishersWanted(fishing)),
     apprentices,
   );
-  const generic = (): PlayerCommand[] =>
+  const posting: CollectorPosting | null =
     ground === null
-      ? []
-      : allocateGenericCollectors(
-          world,
-          ctx,
-          ground,
-          genericCollectors,
-          force,
-          taken,
-          builderJob,
-          genericTarget,
-          clearing > 0 ? clearingAim(world, ctx, player, order, ground.baseNode) : undefined,
-        );
-  const firstPosts = (posts: (w: WantedGood) => boolean): PlayerCommand[] =>
-    ground === null
-      ? []
-      : allocateCollectors(
+      ? null
+      : {
           world,
           ctx,
           player,
@@ -298,9 +285,16 @@ function runWorkforce(
           taken,
           builderJob,
           apprentices,
-          Math.max(SHORTAGE_BUILDER_FLOOR, builderFloor),
-          posts,
-        );
+        };
+  const generic = (): PlayerCommand[] => {
+    if (posting === null) return [];
+    const aim = clearing > 0 ? clearingAim(world, ctx, player, order, posting.ground.baseNode) : undefined;
+    return allocateGenericCollectors(posting, genericTarget, aim);
+  };
+  const firstPosts = (posts: (w: WantedGood) => boolean): PlayerCommand[] =>
+    posting === null
+      ? []
+      : allocateCollectors(posting, Math.max(SHORTAGE_BUILDER_FLOOR, builderFloor), posts);
   // The focus site's short goods, then its builders, come ahead of the other posts.
   const shortPosts = focusShort.size === 0 ? [] : firstPosts((w) => focusShort.has(w.good.typeId));
   const focusCore = reserveBuilders(world, force, builderJob, focusFloor, ctx);
@@ -353,7 +347,7 @@ function runWorkforce(
     // A stalled placement blocks the whole build order, so clearing its ground outranks every top-up.
     ...(clearing > 0 ? generic() : []),
     ...staffBuildings(world, ctx, seat, force, tally, 'target', gated),
-    ...(ground === null ? [] : topUpCollectors(world, ctx, ground, wanted, collectorsByGood, force, taken)),
+    ...(posting === null ? [] : topUpCollectors(posting)),
   ];
   const arms = garrisonArms(world, ctx, player, profile);
   const armyFloor = claimArmyFloor(world, ctx, player, force, arms, profile, {
