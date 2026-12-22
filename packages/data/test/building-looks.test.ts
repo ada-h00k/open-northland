@@ -163,22 +163,22 @@ describe('building looks', () => {
   });
 
   it("raises a house to its variant's look, else its own record's, else the default", () => {
-    const original = { tribeId: VIKING, editName: 'viking home' };
-    const remade = { tribeId: VIKING, editName: 'viking home remade' };
+    const recordOf = (editName: string) => ({ tribeId: VIKING, editName });
+    const original = recordOf('viking home');
     const nextTier: {
       readonly variant?: string | undefined;
       readonly mapOnly?: boolean;
       readonly record: typeof original;
     }[] = [
-      { variant: 'remade', record: remade },
+      { variant: 'ours_2', record: recordOf('viking home ours_2') },
+      { mapOnly: true, variant: 'ours', record: recordOf('viking home ours') },
       { mapOnly: true, record: original },
-      { mapOnly: true, variant: 'tower', record: { tribeId: VIKING, editName: 'viking tower' } },
     ];
-    expect(nextTierLook(nextTier, { variant: 'tower', record: original })).toBe(nextTier[2]);
-    expect(nextTierLook(nextTier, { variant: undefined, record: remade })).toBe(nextTier[1]);
-    expect(nextTierLook(nextTier, { variant: 'house', record: original })).toBe(nextTier[1]);
-    expect(
-      nextTierLook(nextTier, { variant: 'house', record: { tribeId: FRANK, editName: 'frank home' } }),
-    ).toBe(nextTier[0]);
+    expect(nextTierLook(nextTier, { variant: 'ours', record: recordOf('viking home ours') })).toBe(
+      nextTier[1],
+    );
+    expect(nextTierLook(nextTier, { variant: undefined, record: original })).toBe(nextTier[2]);
+    expect(nextTierLook(nextTier, { variant: 'house', record: original })).toBe(nextTier[2]);
+    expect(nextTierLook(nextTier, { variant: 'house', record: recordOf('viking hut') })).toBe(nextTier[0]);
   });
 });
