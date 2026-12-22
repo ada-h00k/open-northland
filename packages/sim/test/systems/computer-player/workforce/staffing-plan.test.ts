@@ -27,18 +27,13 @@ import {
 const SHIP_SMALL = 28;
 
 /** The joinery's plan on a seat of `archetype`, the small ship gated behind a trade nobody holds. */
-function joineryPlan(
-  archetype: EconomicArchetype,
-  shipUnearned: boolean,
-  id = 'work_joinery_01',
-  nation = 'viking',
-) {
+function joineryPlan(archetype: EconomicArchetype, shipUnearned: boolean, nation = 'viking') {
   const base = aiContent();
   const content = parseContentSet(
     withLooks({
       ...base,
       goods: [...base.goods, { typeId: SHIP_SMALL, id: 'ship_small', weight: 1 }],
-      buildings: base.buildings.map((b) => (b.typeId === JOINERY_TYPE ? { ...b, id } : b)),
+      buildings: base.buildings.map((b) => (b.typeId === JOINERY_TYPE ? { ...b, id: 'work_joinery_01' } : b)),
       tribes: base.tribes.map((t) =>
         t.typeId !== VIKING || !shipUnearned
           ? t
@@ -76,5 +71,9 @@ describe('buildingStaffing', () => {
     expect(joineryPlan('islands', true)).toMatchObject({ operatorTarget: 1, carrierMin: 1 });
     expect(joineryPlan('islands', false)?.operatorTarget).toBeGreaterThan(1);
     expect(joineryPlan('standard', true)?.operatorTarget).toBeGreaterThan(1);
+  });
+
+  it('runs one fed joiner on a Byzantine seat until he may build its catapults', () => {
+    expect(joineryPlan('standard', true, 'byzantine')).toMatchObject({ operatorTarget: 1, carrierMin: 1 });
   });
 });

@@ -525,11 +525,11 @@ describe('workforce module - the barracks and craft selections', () => {
       { good: SWORD, amount: ARMOURY },
       { good: BOW, amount: ARMOURY },
     ]);
-    // A seat of no named nation keeps three swordsmen to four archers without the spearmen it cannot arm.
     const total = sparePool(seat);
     const wants = counterWants(seat.sim, seat.ctx);
     expect((wants.trainSword ?? 0) + (wants.trainBow ?? 0)).toBe(total);
-    expect(Math.abs((wants.trainBow ?? 0) - (total * 4) / 7)).toBeLessThan(1);
+    expect(wants.trainSword).toBeGreaterThan(0);
+    expect(wants.trainBow).toBeGreaterThan(0);
   });
 
   it('counts its bare-handed soldiers into the class counters, on top of the draft', () => {

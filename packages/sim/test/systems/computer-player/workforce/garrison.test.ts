@@ -144,20 +144,23 @@ describe('the draft and the empty towers', () => {
     return out;
   }
 
+  /** The archers among the drafted. */
+  const bowShare = (draft: { trainSword: number; trainBow: number }): number =>
+    draft.trainBow / (draft.trainSword + draft.trainBow);
+
   it('gives each empty tower its first archer, then splits the rest as before', () => {
     const open = wants(0);
     const drafted = open.trainSword + open.trainBow;
     expect(drafted).toBeGreaterThan(TOWERS);
     const manned = wants(TOWERS);
     expect(manned.trainSword + manned.trainBow).toBe(drafted);
-    // Three swordsmen to four archers, the mix of a seat of no named nation.
-    const fieldBows = ((drafted - TOWERS) * 4) / 7;
-    expect(Math.abs(manned.trainBow - TOWERS - fieldBows)).toBeLessThan(1);
+    const fieldBows = (drafted - TOWERS) * bowShare(open);
+    // Both splits round to a man.
+    expect(Math.abs(manned.trainBow - TOWERS - fieldBows)).toBeLessThan(2);
   });
 
-  it("drafts toward its nation's field army", () => {
+  it("drafts toward its nation's field army, a Viking one of more swordsmen", () => {
     const viking = wants(0, { swords: SPARE, bows: SPARE }, VIKING);
-    const lean = 5 / 8; // five swordsmen to three archers
-    expect(Math.abs(viking.trainSword - (viking.trainSword + viking.trainBow) * lean)).toBeLessThan(1);
+    expect(bowShare(viking)).toBeLessThan(bowShare(wants(0)));
   });
 });

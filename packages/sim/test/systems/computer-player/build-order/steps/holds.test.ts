@@ -12,6 +12,7 @@ import {
 import { stepHeld } from '../../../../../src/systems/computer-player/build-order/steps/holds.js';
 import { decisionMemo } from '../../../../../src/systems/computer-player/build-order/steps/memo.js';
 import { lineStatuses } from '../../../../../src/systems/computer-player/build-order/steps/status.js';
+import { minutesToTicks } from '../../../../../src/systems/computer-player/game-phase.js';
 import {
   ASSUMED_PEACE_TICKS,
   TOWER_LEAD_TICKS,
@@ -180,6 +181,10 @@ describe('build order progress', () => {
 
     it('holds while a core placement heads its line, ready to place', () => {
       expect(heldBy(tierSeat(), order({ id: 'bread', steps: [mill] }))).toBe(true);
+    });
+
+    it('lets go once the clock says so, whatever is still due', () => {
+      expect(heldBy(tierSeat(), order({ id: 'bread', steps: [mill] }), minutesToTicks(60))).toBe(false);
     });
 
     it('lets go while the core placement waits out a failed spot search', () => {

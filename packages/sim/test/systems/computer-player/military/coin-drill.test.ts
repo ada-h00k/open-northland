@@ -18,12 +18,14 @@ import {
   coinDrillOrders,
   coinDrillPorters,
   coinPriorityOrders,
+  SECOND_DRILL_PORTER_DRILLERS,
   THIRD_DRILL_PORTER_DRILLERS,
 } from '../../../../src/systems/computer-player/military/coin-drill.js';
 import { COIN_DRILL_LIMIT } from '../../../../src/systems/progression/coin-drill.js';
 import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../../src/systems/progression/experience.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
+import { withNationTraits } from '../../../fixtures/content/nation.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { grassCellMap } from '../../../fixtures/terrain.js';
@@ -175,6 +177,17 @@ describe('the computer seat coin drill', () => {
       swordsmen(sim, THIRD_DRILL_PORTER_DRILLERS);
       expect(coinDrillPorters(sim.world, ctxOf(sim), SEAT)).toBe(0);
     }
+  });
+
+  it("posts porters by the coins of a man's full course, longer where the nation drills him further", () => {
+    const porters = (content: ContentSet): number => {
+      const sim = seatSim({}, true, content);
+      barracksAt(sim, 0);
+      swordsmen(sim, SECOND_DRILL_PORTER_DRILLERS - 1);
+      return coinDrillPorters(sim.world, ctxOf(sim), SEAT);
+    };
+    const longCourse = withNationTraits(drillContent(35), VIKING, { soldierDrillLimit: 100 });
+    expect(porters(longCourse)).toBeGreaterThan(porters(drillContent()));
   });
 
   it('marks coin a priority good at the barracks while anyone may drill, and takes the mark off after', () => {
