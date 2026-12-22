@@ -75,11 +75,7 @@ export function defenceCircleOf(
 
 /** The defence circles of `owned` in any construction state, so a site defends in the plan from the
  *  decision that opens it. */
-export function seatDefenceCircles(
-  world: World,
-  ctx: SystemContext,
-  owned: readonly Entity[],
-): DefenceCircle[] {
+function seatDefenceCircles(world: World, ctx: SystemContext, owned: readonly Entity[]): DefenceCircle[] {
   const circles: DefenceCircle[] = [];
   for (let i = 0; i < owned.length; i++) {
     const e = owned[i] as Entity;

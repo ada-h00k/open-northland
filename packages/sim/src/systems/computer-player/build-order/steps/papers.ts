@@ -108,11 +108,8 @@ export function paperedPlacement(
   });
 
   for (const tier of tiers) {
-    const named =
-      slots.find(
-        (s) => s !== null && (s.kind === 'placeHouse' || s.kind === 'placeStockedHouse') && s.param === tier,
-      ) ?? null;
-    if (named !== null && fits(tier)) return spend(tier, named);
+    const named = slots.filter(namesHouse).find((paper) => paper.param === tier);
+    if (named !== undefined && fits(tier)) return spend(tier, named);
   }
   const any = slots.find((s) => s !== null && s.kind === 'placeAny') ?? null;
   if (any === null) return command;
@@ -133,7 +130,7 @@ export function holdsNamedPaper(world: World, player: number): boolean {
 }
 
 /** A `place` step of `order` a named paper the seat holds covers, with the paper and the tier it names. */
-export interface PaperedStep {
+interface PaperedStep {
   readonly line: BuildLine;
   readonly step: number;
   readonly entry: PlaceEntry;
@@ -148,7 +145,7 @@ export interface PaperedStep {
  * near it, find it standing. Owner ruling: a map that hands the seat papers for its production line means it
  * to stand at the start, its given craftsmen at work. The highest tier a paper names wins.
  */
-export function* paperedSteps(
+function* paperedSteps(
   world: World,
   ctx: SystemContext,
   player: number,
@@ -183,7 +180,7 @@ export function* paperedSteps(
 }
 
 /** A store-coverage step of `order` still short of a store, with the warehouse a named paper raises. */
-export interface PaperedStore {
+interface PaperedStore {
   readonly line: BuildLine;
   readonly step: number;
   readonly entry: Extract<CoverageEntry, { kind: 'storeCoverage' }>;
@@ -197,7 +194,7 @@ export interface PaperedStore {
  * while the seat pays for the sites: observed on arabskie_wyspy_wolna_gra_mieszana, a seat's papers lay
  * unused into the late game. A paper is free and stands finished, so it goes down at once, on any tier.
  */
-export function paperedStore(
+function paperedStore(
   world: World,
   ctx: SystemContext,
   player: number,

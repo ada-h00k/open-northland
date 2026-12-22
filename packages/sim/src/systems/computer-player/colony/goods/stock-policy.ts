@@ -222,7 +222,7 @@ function wears(eq: EquipmentData | undefined, group: EquipCategory, good: number
 
 /** How many of `people` would take a unit of `good`: those with no unit in its slot, a tool only for a trade
  *  that works with one. */
-export function settlersLacking(env: SeatEnv, people: readonly Entity[], good: number): number {
+function settlersLacking(env: SeatEnv, people: readonly Entity[], good: number): number {
   const { world, ctx } = env;
   const group = contentIndex(ctx.content).goods.get(good)?.equip?.category;
   if (group === undefined) return 0;

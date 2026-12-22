@@ -42,7 +42,7 @@ const FIT_COUNTED = FIT_PER_HOME * NO_ROOM_HOMES;
 /** The homes a seat keeps on `fit` home zones of room, {@link FIT_PER_HOME} each, from
  *  {@link PLANNED_HOMES_FLOOR} to {@link NO_ROOM_HOMES}: at the start of arabskie_wyspy_wolna_gra_mieszana
  *  the five seats fit 13, 2, 2, 13 and 6, which gives them 6, 2, 2, 6 and 3 homes. */
-export function plannedHomes(fit: number): number {
+function plannedHomes(fit: number): number {
   return Math.min(NO_ROOM_HOMES, Math.max(PLANNED_HOMES_FLOOR, Math.floor(fit / FIT_PER_HOME)));
 }
 

@@ -23,7 +23,7 @@ import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { deckReachOf } from '../../../conflict/deck-fire.js';
 import { SIGHT_RADIUS_NODES } from '../../../conflict/target-ranges.js';
 import { garrisonReach, mannedPostOf, postSpan, standsAtPost } from '../../../conflict/tower-post.js';
-import { armedWith, type attackerWeapon, vehicleWeapon } from '../../../conflict/weapons.js';
+import { armedWith, vehicleWeapon } from '../../../conflict/weapons.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFighters } from '../../../movement/collision/owned-fighters.js';
 import { houseBow, houseNationOf } from '../../../readviews/index.js';
@@ -44,7 +44,7 @@ export interface Raider extends Shooter {
   readonly target: Entity;
 }
 
-/** An enemy fighter's node and reach: how far from it his swing or shot lands, in Manhattan nodes. A loose
+/** An enemy fighter's node and reach: how far from it his swing or shot lands, in map points. A loose
  *  man's is at least his sight, since he advances on what he sees; a posted man's is his bow's with the
  *  tower's bonus, and he never leaves it. */
 export interface Shooter {
@@ -65,7 +65,7 @@ export interface EnemyFire {
   /** Whether a site anchored on `(x, y)`, its walls up to `span` nodes out from the anchor, stands inside
    *  some shooter's reach. Linear in the shooters, so narrow it first. */
   reaches(x: number, y: number, span: number): boolean;
-  /** The same fire over only the shooters whose reach, plus `span`, meets the Manhattan disc of `radius`
+  /** The same fire over only the shooters whose reach, plus `span`, meets the `radius` map points
    *  around `(x, y)`: what a search fanning that far from its centre can meet at all, usually nobody. */
   around(x: number, y: number, radius: number, span: number): EnemyFire;
 }
@@ -507,14 +507,9 @@ function engages(world: World, owner: number, player: number): boolean {
   return stance === 1;
 }
 
-/** The weapon `e` fights with and its reach band, or null for an unarmed man. */
-function heldWeapon(world: World, ctx: SystemContext, e: Entity): ReturnType<typeof attackerWeapon> {
-  return armedWith(world, ctx, e);
-}
-
 /** The far reach of the weapon `e` fights with, 0 for an unarmed man. */
 function weaponReach(world: World, ctx: SystemContext, e: Entity): number {
-  return heldWeapon(world, ctx, e)?.maxRange ?? 0;
+  return armedWith(world, ctx, e)?.maxRange ?? 0;
 }
 
 /**
@@ -542,7 +537,7 @@ export function enemyPosts(
     const owner = world.tryGet(e, Owner)?.player;
     if (owner === undefined || !engages(world, owner, player)) continue;
     const tower = (world.tryGet(e, Health)?.hitpoints ?? 0) > 0 ? mannedPostOf(world, ctx, e) : null;
-    const held = tower === null ? null : heldWeapon(world, ctx, e);
+    const held = tower === null ? null : armedWith(world, ctx, e);
     if (tower === null || held === null || held.maxRange === 0) {
       kept.delete(e);
       continue;

@@ -3,9 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { Livestock, Owner } from '../../../src/components/index.js';
 import type { Simulation } from '../../../src/index.js';
 import { positionOfNode } from '../../../src/index.js';
-import { ownedBuildings } from '../../../src/systems/ai-shared/seat-roster.js';
-import { decisionMemo } from '../../../src/systems/computer-player/build-order/steps/memo.js';
-import { entryStatus } from '../../../src/systems/computer-player/build-order/steps/status.js';
 import { AI_PROFILES } from '../../../src/systems/computer-player/difficulty.js';
 import { DEFAULT_BUILD_ORDER } from '../../../src/systems/computer-player/index.js';
 import { seatCraftPlans } from '../../../src/systems/computer-player/workforce/craft.js';
@@ -24,6 +21,7 @@ import {
   SEAT,
   seatEconomy,
   spawnMen,
+  stepStatus,
   VIKING,
 } from './support.js';
 
@@ -78,15 +76,7 @@ describe('the livestock a computer seat keeps', () => {
     if (farmStep === undefined || farmStep.kind !== 'place') throw new Error('setup: no animal farm step');
     // The farm already placed meets the step, so ask for a second copy.
     const step = { ...farmStep, count: 2 };
-    const status = () =>
-      entryStatus(
-        sim.world,
-        ctxFor(sim, content),
-        SEAT,
-        ownedBuildings(sim.world, SEAT),
-        step,
-        decisionMemo(),
-      );
+    const status = () => stepStatus(sim, step, ctxFor(sim, content));
     expect(status()).toBe('skip');
     placeAnimal(sim, 4, 4, SEAT);
     placeAnimal(sim, 5, 4, SEAT);

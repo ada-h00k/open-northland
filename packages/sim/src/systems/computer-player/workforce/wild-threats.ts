@@ -16,7 +16,7 @@ import {
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
+import { type HalfCellNode, nodeOfPosition } from '../../../nav/halfcell.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { ANIMAL_AGGRO_RADIUS_NODES } from '../../conflict/target-ranges.js';
 import { attackerWeapon } from '../../conflict/weapons.js';
@@ -162,7 +162,7 @@ export function seatWildThreats(
 
 /** Whether one of `player`'s buildings stands within {@link WILD_THREAT_REACH_NODES} of `at`, read off the
  *  building spatial index, whose box of that reach holds every node of the hex radius. */
-function nearOwnBuilding(world: World, player: number, at: { hx: number; hy: number }): boolean {
+function nearOwnBuilding(world: World, player: number, at: HalfCellNode): boolean {
   let near = false;
   forEachBuildingNear(world, at.hx, at.hy, WILD_THREAT_REACH_NODES, (b, hx, hy) => {
     if (
@@ -194,7 +194,7 @@ function mayHire(world: World, ctx: SystemContext, e: Entity, hunterJob: number)
 function nearestWithin(
   world: World,
   from: readonly Entity[],
-  at: { hx: number; hy: number },
+  at: HalfCellNode,
   radius: number,
   skip: ReadonlySet<Entity>,
 ): Entity[] {
@@ -208,7 +208,7 @@ function nearestWithin(
   return near.sort((a, b) => a.d - b.d || a.e - b.e).map((n) => n.e);
 }
 
-function nodeOf(world: World, e: Entity): { hx: number; hy: number } {
+function nodeOf(world: World, e: Entity): HalfCellNode {
   const p = world.get(e, Position);
-  return { hx: nodeHxOfPosition(p.x, p.y), hy: nodeHyOfPosition(p.x, p.y) };
+  return nodeOfPosition(p.x, p.y);
 }

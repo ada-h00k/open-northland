@@ -77,7 +77,7 @@ export const COLONY_RANGE_NODES = 96;
 const MIN_STORE_SPOTS = 300;
 
 /** What a site's block holds, the score's reads. */
-export interface SiteTally {
+interface SiteTally {
   /** Free nodes joined to the centre zone over open zones. */
   readonly room: number;
   /** Of {@link VARIETY_UNITS}' goods, how many the block holds enough of. */
@@ -90,14 +90,14 @@ export interface SiteTally {
   readonly distance: number;
 }
 
-/** {@link part} of `full` a figure makes. */
+/** The share of {@link PART_POINTS} `figure` earns of its `full` mark. */
 function part(figure: number, full: number): number {
   return Math.floor((PART_POINTS * Math.min(figure, full)) / full);
 }
 
 /** A block's score (owner ruling): open ground to grow on, varied resources in gatherers' reach, grass for a
  *  farm and a well, a shore and its fish. Distance only breaks what is left. */
-export function siteScore(tally: SiteTally): number {
+function siteScore(tally: SiteTally): number {
   const goods = Object.keys(VARIETY_UNITS).length;
   return (
     ROOM_WEIGHT * part(tally.room, ROOM_FULL_NODES) +

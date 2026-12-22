@@ -244,7 +244,7 @@ function homesLag(world: World, ctx: SystemContext, owned: readonly Entity[], en
 
 /** The homes of the seat's first wave: the most a home `place` step of its `opening` line raises (owner
  *  ruling: three on a cramped seat, four with room, five on a rich one), 0 when the line raises none. */
-export function openingHomeCount(ctx: SystemContext, order: BuildOrder): number {
+function openingHomeCount(ctx: SystemContext, order: BuildOrder): number {
   let count = 0;
   for (const line of order.lines) {
     if (line.id !== 'opening') continue;
