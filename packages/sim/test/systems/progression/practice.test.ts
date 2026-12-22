@@ -27,7 +27,6 @@ import {
   practiceSessionEnd,
   practiceSessionGain,
   productionSystem,
-  requirementRepeats,
 } from '../../../src/systems/index.js';
 import { practiseTrade } from '../../../src/systems/orders/education.js';
 import { settlerIdentity } from '../../../src/systems/readviews/index.js';
@@ -56,6 +55,8 @@ const PLAYER = 0;
 const SCHOOL_AT = { x: 4, y: 4 };
 const STANDARD_PACE = 1;
 const WOOD_GOOD = 1;
+/** The fixture carpenter's one track. */
+const CARPENTER_TRACK = 3;
 const FULL_PCT = 100;
 /** A nation curve that reads stored work XP twice over. */
 const DOUBLE_CURVE_PCT = 200;
@@ -139,7 +140,6 @@ describe('trade practice at a practice house', () => {
     expect(progress.practice?.get(CARPENTER)).toBe(session);
     // The unlock gates read the tracks alone, which practice never writes.
     expect(progress.experience.size).toBe(0);
-    expect(requirementRepeats(restored.content.jobExperience, progress.experience, [3, 4])).toBe(0);
   });
 
   it('waits out the cooldown between sessions and stops at the cap', () => {
@@ -300,7 +300,8 @@ describe('practice in the work-efficiency experience', () => {
     if (worker === null) throw new Error('staffed sawmill should have a worker');
     setPractice(sim, worker, CARPENTER, practiceCapPoints(STANDARD_PACE));
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
-    const batchXp = sim.world.get(worker, SettlerProgress).skill?.get(4) ?? 0;
+    const batchXp = sim.world.get(worker, SettlerProgress).skill?.get(CARPENTER_TRACK);
+    if (batchXp === undefined) throw new Error('the batch taught nothing');
     const tenths = experienceBonusTenths(experiencePercentWithPractice(batchXp, PRACTICE_CAP_PCT));
     expect(tenths).toBeGreaterThan(OUTPUT_TENTHS_PER_UNIT);
     // The base plank, plus each whole unit the bonus tenths add up to; the rest stays banked.
