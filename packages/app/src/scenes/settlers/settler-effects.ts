@@ -386,7 +386,7 @@ export const settlerEffectsScene: SceneDefinition = {
           world.tryGet(row.weakened, Rage)?.phase === 'spent' &&
           world.has(row.warded, ArrowWard) &&
           world.has(row.mending, Mending) &&
-          systems.companyHeld(world.get(row.merry, SettlerNeeds), sim.tick)
+          (world.get(row.merry, SettlerNeeds).companyHeldThrough ?? 0) > sim.tick
         );
       },
     },

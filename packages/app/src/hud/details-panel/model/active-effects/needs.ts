@@ -23,24 +23,23 @@ import { isUnharmed, walkSpeedChangePct } from './person.js';
 
 const PERCENT = 100;
 
-/** Starving, tiredness, a spent faith and a running drain relief, off the person's stored needs. */
+/** Starving, tiredness, a spent faith and what a draught holds or eases, off the person's stored needs.
+ *  `healthMoves` when something besides hunger changes his Health. */
 export function needEffects(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
   ent: SnapshotEntity,
-  blessed: boolean,
+  healthMoves: boolean,
 ): ActiveEffect[] {
   const needs = storedNeedsOf(ent);
   if (needs === undefined) return [];
   const { tick } = snapshot;
   const effects: ActiveEffect[] = [];
-  if (starves(snapshot, ent, needs, tick)) effects.push(starvingEffect(ctx, ent, blessed));
-  if (needs.drain !== 'none' && systems.companyHeld(needs, tick)) {
-    effects.push(
-      effect('merry', messages().hud.effects.merry, {
-        secondsLeft: ((needs.companyHeldThrough ?? tick) - tick) / TICKS_PER_SECOND,
-      }),
-    );
+  if (starves(snapshot, ent, needs, tick)) effects.push(starvingEffect(ctx, ent, healthMoves));
+  const companyHeldTicks = (needs.companyHeldThrough ?? tick) - tick;
+  if (companyHeldTicks > 0 && (needs.drain === 'all' || needs.drain === 'company')) {
+    const secondsLeft = companyHeldTicks / TICKS_PER_SECOND;
+    effects.push(effect('merry', messages().hud.effects.merry, { secondsLeft }));
   }
   const tiredness = components.tirednessOfNeeds(needs);
   if (tiredness !== 'rested') effects.push(tiredEffect(ctx, ent.components as Comp, tiredness));
@@ -81,16 +80,13 @@ function starves(
   return settlerJobType(ent) !== undefined && !isUnharmed(snapshot, ent);
 }
 
-/** Starving, with the time his Health lasts, unless poison takes more of it, or a blessing or a balm at
- *  work gives it back or one he carries will. */
-function starvingEffect(ctx: UnitPanelModelContext, ent: SnapshotEntity, blessed: boolean): ActiveEffect {
+/** Starving, with the time his Health lasts, unless something else changes it or a remedy he carries will. */
+function starvingEffect(ctx: UnitPanelModelContext, ent: SnapshotEntity, healthMoves: boolean): ActiveEffect {
   const copy = messages().hud.effects.starving;
   const perSecond = systems.STARVATION_HITPOINTS_PER_TICK * TICKS_PER_SECOND;
   const hitpoints = healthOf(ent)?.hitpoints;
-  const comps = ent.components as Comp;
-  const changes = blessed || comps.Poison !== undefined || comps.Mending !== undefined;
   const until =
-    hitpoints === undefined || changes || carriesHealing(ctx, comps)
+    hitpoints === undefined || healthMoves || carriesHealing(ctx, ent.components as Comp)
       ? copy.until
       : formatMessage(copy.untilDeath, { time: countdownText(hitpoints / perSecond) });
   return effect(

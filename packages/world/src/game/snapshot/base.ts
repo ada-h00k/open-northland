@@ -162,6 +162,12 @@ export function peaceHoldsUntilTickOf(snapshot: WorldSnapshot): number | null {
   return rules?.holds === true && typeof rules.untilTick === 'number' ? rules.untilTick : null;
 }
 
+/** Whether the lobby peace, while it holds, binds seats `a` and `b` to each other (the sim's `atPeace`). */
+export function seatsAtPeace(snapshot: WorldSnapshot, a: number, b: number): boolean {
+  if (a === b || peaceHoldsUntilTickOf(snapshot) === null) return false;
+  return seatPeaceEndTickOf(snapshot, a) !== null && seatPeaceEndTickOf(snapshot, b) !== null;
+}
+
 /** The match tick `seat`'s lobby peace ends or ended at, kept after the end; null for a seat outside the
  *  peace or a match without one. The peace ends only at its deadline, so that tick is when it ended. */
 export function seatPeaceEndTickOf(snapshot: WorldSnapshot, seat: number): number | null {

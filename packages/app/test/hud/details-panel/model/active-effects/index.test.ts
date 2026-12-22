@@ -226,13 +226,22 @@ describe('active effects', () => {
   it('lists a ground fire for whoever stands on its seven map points outdoors', () => {
     const fire = (hx: number): EntitySnapshot => ({
       id: TEMPLE_ID,
-      components: { GroundFire: { hx, hy: 0, litTick: 0, outTick: 7 * TICKS_PER_SECOND } },
+      components: {
+        GroundFire: { hx, hy: 0, litTick: 0, outTick: 7 * TICKS_PER_SECOND, player: OTHER_SEAT },
+      },
     });
-    const inFire = (ent: EntitySnapshot, hx: number) =>
-      activeEffects(sandboxCtx(), snapshotOf([ent, fire(hx)]), ent, OWN);
+    const inFire = (ent: EntitySnapshot, hx: number, ...rest: EntitySnapshot[]) =>
+      activeEffects(sandboxCtx(), snapshotOf([ent, fire(hx), ...rest]), ent, OWN);
     expect(inFire(standing(), 1)).toMatchObject([{ kind: 'burning', until: 'Ogień zgaśnie za 0:07.' }]);
     expect(inFire(standing(), 2)).toEqual([]);
     expect(inFire(standing({}, { Resting: { at: 9 } }), 0)).toEqual([]);
+    expect(inFire(standing({}, { Age: { ticks: 0 } }), 0)).toEqual([]);
+    const peace = (holds: boolean): EntitySnapshot => ({
+      id: TEMPLE_ID + 1,
+      components: { PeaceRules: { untilTick: 9, players: (1 << OWNER) | (1 << OTHER_SEAT), holds } },
+    });
+    expect(inFire(standing(), 0, peace(true))).toEqual([]);
+    expect(kindsOf(inFire(standing(), 0, peace(false)))).toEqual(['burning']);
   });
 
   it('lists a rage by its paces and the weakness after it apart', () => {
@@ -258,11 +267,22 @@ describe('active effects', () => {
     ]);
   });
 
-  it('lists a ward against arrows, a balm at work and a held company bar', () => {
+  it('gives a starving man no time to live while something else changes his Health', () => {
+    const starving = (extra: Record<string, unknown>): string | null | undefined =>
+      effectsOf(
+        soldier(GOOD_SWORD_SHORT, 0, { hunger: ONE }, { Health: { hitpoints: 900, max: 5000 }, ...extra }),
+      ).find((each) => each.kind === 'starving')?.until;
+    const untilFed = 'Mija po posiłku.';
+    expect(starving({})).not.toBe(untilFed);
+    expect(starving({ Poison: { pending: 90, perSecond: 20, strength: 1 } })).toBe(untilFed);
+    expect(starving({ Mending: { pending: 100, secondsLeft: 20 } })).toBe(untilFed);
+  });
+
+  it('lists a ward against arrows and a balm at work', () => {
     const helped = soldier(
       GOOD_SWORD_SHORT,
       0,
-      { companyHeldThrough: 2 * TICKS_PER_SECOND },
+      {},
       {
         ArrowWard: { until: TICKS_PER_SECOND, chancePct: 70 },
         Mending: { pending: 100, secondsLeft: 20 },
@@ -271,9 +291,16 @@ describe('active effects', () => {
     expect(effectsOf(helped)).toMatchObject([
       { kind: 'warded', text: 'Każda strzała ma 70% szans się od niego odbić.', secondsLeft: 1 },
       { kind: 'mending', text: 'Balsam Leczniczy przywraca 5 Zdrowia na sekundę.', secondsLeft: 20 },
-      { kind: 'merry', secondsLeft: 2 },
     ]);
     expect(kindsOf(effectsOf(helped, { needs: false, foreign: true }))).toEqual(['warded', 'mending']);
+  });
+
+  it('lists a company bar a drink holds, only while the bar would drop', () => {
+    const held = { companyHeldThrough: 2 * TICKS_PER_SECOND };
+    const drinker = (drain: components.NeedDrain) => soldier(GOOD_SWORD_SHORT, 0, { ...held, drain });
+    expect(effectsOf(drinker('company'))).toMatchObject([{ kind: 'merry', secondsLeft: 2 }]);
+    expect(effectsOf(drinker('all'), OWN, held.companyHeldThrough)).toEqual([]);
+    expect(effectsOf(drinker('body'))).toEqual([]);
   });
 
   it('lists an empty Religion bar for a trade whose work costs Religion alone', () => {

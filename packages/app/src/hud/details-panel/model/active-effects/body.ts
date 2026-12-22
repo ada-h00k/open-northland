@@ -1,7 +1,13 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { components, entitiesWith, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
-import { mendingOf, num, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
+import {
+  mendingOf,
+  num,
+  ownerPlayerOf,
+  type SnapshotEntity,
+  seatsAtPeace,
+} from '@open-northland/world/game/snapshot/index';
 import { countdownText } from '../../../countdown.js';
 import type { Comp } from '../context.js';
 import { type ActiveEffect, effect } from './effect.js';
@@ -93,16 +99,23 @@ function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffec
   return effects;
 }
 
-/** The tick the last ground fire burning the person goes out, 0 outside every fire. */
+/** The tick the last ground fire burning the person goes out, 0 outside every fire. It spares whoever is
+ *  indoors, a child, and a seat at peace with the one that lit it. */
 function groundFireOutTick(snapshot: WorldSnapshot, ent: SnapshotEntity): number {
-  const at = 'Resting' in ent.components ? undefined : nodeOf(snapshot, ent);
+  if ('Resting' in ent.components || 'Age' in ent.components) return 0;
+  const at = nodeOf(snapshot, ent);
   if (at === undefined) return 0;
+  const owner = ownerPlayerOf(ent);
   let last = 0;
   for (const { components: comps } of entitiesWith(snapshot, 'GroundFire')) {
-    const fire = comps.GroundFire as { hx?: unknown; hy?: unknown; outTick?: unknown } | undefined;
+    const fire = comps.GroundFire as
+      | { hx?: unknown; hy?: unknown; outTick?: unknown; player?: unknown }
+      | undefined;
     const hx = num(fire?.hx);
     const hy = num(fire?.hy);
     if (hx === undefined || hy === undefined) continue;
+    const lit = num(fire?.player);
+    if (lit !== undefined && owner !== undefined && seatsAtPeace(snapshot, lit, owner)) continue;
     if (hexDistanceBetween(hx, hy, at.hx, at.hy) <= GROUND_FIRE_REACH) {
       last = Math.max(last, num(fire?.outTick) ?? 0);
     }

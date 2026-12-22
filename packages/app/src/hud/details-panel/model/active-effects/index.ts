@@ -18,6 +18,8 @@ import { nodeOf, walkSpeedChangePct } from './person.js';
 export { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind } from './effect.js';
 
 const PERCENT = 100;
+/** The states of the body that take Health or give it back. */
+const HEALTH_MOVERS: readonly ActiveEffectKind[] = ['poisoned', 'burning', 'mending'];
 
 /** The effects acting on a person at the snapshot's tick: what is at work in his body, his needs' effects
  *  when `needs` (the panel shows its need bars), and, unless he is another seat's, a temple's blessing and
@@ -30,7 +32,10 @@ export function activeEffects(
 ): readonly ActiveEffect[] {
   const effects: ActiveEffect[] = [...bodyEffects(snapshot, ent)];
   const blessed = !options.foreign && isBlessed(ctx, snapshot, ent);
-  if (options.needs) effects.push(...needEffects(ctx, snapshot, ent, blessed));
+  if (options.needs) {
+    const healthMoves = blessed || effects.some((each) => HEALTH_MOVERS.includes(each.kind));
+    effects.push(...needEffects(ctx, snapshot, ent, healthMoves));
+  }
   if (blessed) effects.push(blessedEffect(options.needs && needsMove(ent)));
   if (!options.foreign) effects.push(...mapEffects(ent, ent.components as Comp));
   return effects.sort((a, b) => ACTIVE_EFFECT_ORDER.indexOf(a.kind) - ACTIVE_EFFECT_ORDER.indexOf(b.kind));
