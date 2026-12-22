@@ -407,7 +407,6 @@ export const enKnowledge = {
         sight: 'Sight range',
         childFood: 'Food per child',
         breedsEveryPair: 'Species per feeding',
-        makeLove: 'Time spent trying for a child',
         ingredient: 'Ingredient',
         experience: 'Experience bonus',
         drillLimit: 'Drill limit',

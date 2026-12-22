@@ -435,7 +435,6 @@ export const itKnowledge = {
         sight: 'Raggio visivo',
         childFood: 'Cibo per bambino',
         breedsEveryPair: 'Specie per pasto',
-        makeLove: 'Tempo per cercare un bambino',
         ingredient: 'Ingrediente',
         experience: 'Bonus di esperienza',
         drillLimit: 'Limite di addestramento',

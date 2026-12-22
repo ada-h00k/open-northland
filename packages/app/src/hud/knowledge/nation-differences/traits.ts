@@ -1,19 +1,13 @@
 import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
-import {
-  JOB_BREEDER,
-  JOB_CIVILIST,
-  JOB_SOLDIER_SWORD,
-  JOB_SOLDIER_UNARMED,
-  JOB_WOMAN,
-} from '@open-northland/content/catalog/jobs';
+import { JOB_BREEDER, JOB_SOLDIER_SWORD, JOB_SOLDIER_UNARMED } from '@open-northland/content/catalog/jobs';
 import type { NationTraits, SoldierTraits, TribeType } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { components, systems } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { CAP_POINTS, combatTargets, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
-import { numberText, preciseSecondsText, secondsText, stepsText } from '../entry-format.js';
+import { numberText, preciseSecondsText, stepsText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
-import { clipSeconds, minutes, PERCENT } from '../facts/reader.js';
+import { minutes, PERCENT } from '../facts/reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from '../facts/work.js';
 import { differencesOf, mergeAlike, modifierText, type NationDifference } from './model.js';
 import { armourSubject, goodSubject, houseSubject, jobSubject, plainSubject } from './subjects.js';
@@ -27,7 +21,6 @@ type RowsPerTrait<Traits> = { readonly [Trait in keyof Traits]-?: RuleRows };
 const NO_NATION = -1;
 /** Production bonuses are stored in tenths of the batch. */
 const PCT_PER_TENTH = 10;
-const MAKE_LOVE_ATOMIC = 78;
 
 const copy = () => messages().knowledge.entry.nation;
 const pctText = (pct: number): string => `${numberText(pct)}%`;
@@ -337,20 +330,6 @@ const CLIP_ROWS: readonly RuleRows[] = [
       write: (pct) =>
         pct === 0 ? copy().values.none : formatMessage(copy().values.perMinute, { value: pctText(pct) }),
       note: () => copy().notes.fightDrain,
-    }),
-  (base) =>
-    differencesOf(base, {
-      group: 'economy',
-      label: copy().rows.makeLove,
-      better: 'lower',
-      read: (tribe) => {
-        const spans = [JOB_WOMAN, JOB_CIVILIST].flatMap(
-          (job) => clipSeconds(base, MAKE_LOVE_ATOMIC, job, tribe) ?? [],
-        );
-        return spans.length === 0 ? undefined : Math.max(...spans);
-      },
-      relative: true,
-      write: secondsText,
     }),
 ];
 

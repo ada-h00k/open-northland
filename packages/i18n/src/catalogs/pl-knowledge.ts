@@ -408,7 +408,6 @@ export const plKnowledge = {
         sight: 'Zasięg wzroku',
         childFood: 'Jedzenie na dziecko',
         breedsEveryPair: 'Gatunki na jedno karmienie',
-        makeLove: 'Czas starania o dziecko',
         ingredient: 'Składnik',
         experience: 'Premia do doświadczenia',
         drillLimit: 'Limit musztry',

@@ -436,7 +436,6 @@ export const deKnowledge = {
         sight: 'Sichtweite',
         childFood: 'Nahrung pro Kind',
         breedsEveryPair: 'Arten pro Fütterung',
-        makeLove: 'Zeit für den Kinderwunsch',
         ingredient: 'Zutat',
         experience: 'Erfahrungsbonus',
         drillLimit: 'Drill-Grenze',

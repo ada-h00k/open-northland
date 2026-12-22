@@ -401,7 +401,6 @@ export const chsKnowledge = {
         sight: '视野',
         childFood: '每个孩子的食物',
         breedsEveryPair: '每次喂养的物种',
-        makeLove: '求子时间',
         ingredient: '原料',
         experience: '经验加成',
         drillLimit: '操练上限',

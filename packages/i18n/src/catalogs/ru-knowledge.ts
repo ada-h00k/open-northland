@@ -407,7 +407,6 @@ export const ruKnowledge = {
         sight: 'Дальность обзора',
         childFood: 'Еда на ребёнка',
         breedsEveryPair: 'Видов за одно кормление',
-        makeLove: 'Время на зачатие ребёнка',
         ingredient: 'Ингредиент',
         experience: 'Бонус к опыту',
         drillLimit: 'Предел муштры',

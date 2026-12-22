@@ -401,7 +401,6 @@ export const chtKnowledge = {
         sight: '視野',
         childFood: '每個孩子的食物',
         breedsEveryPair: '每次餵養的物種',
-        makeLove: '求子時間',
         ingredient: '原料',
         experience: '經驗加成',
         drillLimit: '操練上限',
