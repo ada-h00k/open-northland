@@ -55,6 +55,7 @@ import {
   foreignOwnerLine,
   goodDef,
   goodLabel,
+  houseNationOf,
   playedJobIn,
   type SettlerWorkStatus,
   type StoreSharingPartner,
@@ -194,8 +195,8 @@ export interface BuildingPanelModel extends RefusableOrders {
   readonly health: { readonly hitpoints: number; readonly max: number } | null;
   readonly status: BuildingStatusModel;
   readonly orders: BuildingOrdersModel | null;
-  /** Present while the building is a site, raised from nothing or a tier up. */
-  /** `upgradeTo`: the level, counted from 1, an upgrade raises the building to; null for a plain site. */
+  /** Present while the building is a site, raised from nothing or a tier up. `upgradeTo` is the level,
+   *  counted from 1, an upgrade raises the building to; null for a plain site. */
   readonly construction:
     | (ConstructionModel & { readonly pct: number; readonly upgradeTo: number | null })
     | null;
@@ -246,12 +247,6 @@ const BUILDINGS_BY_OWNER_TYPE = idsGroupedBy(
   'buildings by owner and type',
   BUILDING_OWNER_READS,
 );
-
-/** The nation whose rules a building's house follows, which its panel names. */
-function nationOf(ctx: Pick<UnitPanelModelContext, 'houseNation'>, e: SnapshotEntity): number | undefined {
-  const house = houseOf(e);
-  return house === undefined ? undefined : ctx.houseNation(house);
-}
 
 const BUILDINGS_BY_OWNER_LOOK = countedBy(
   (e) => {
@@ -336,6 +331,11 @@ function wareState(
   }
 }
 
+/** Whether the viewer may set a policy of `player`'s seat. */
+function policyControl(ctx: UnitPanelModelContext, player: number): SeatControl {
+  return player === ctx.viewer?.seat() ? true : messages().hud.buildingPanel.policyForeign;
+}
+
 function homeQuality(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
@@ -371,7 +371,7 @@ function homeQuality(
   return {
     rows,
     player,
-    control: player === ctx.viewer?.seat() ? true : messages().hud.buildingPanel.policyForeign,
+    control: policyControl(ctx, player),
   };
 }
 
@@ -390,7 +390,7 @@ function storageMinimum(
     minimums: Object.fromEntries(storageMinimumsView(snapshot, player)),
     good:
       own === undefined ? null : { goodType: own, goodId: goodDef(ctx, own)?.id, label: goodLabel(ctx, own) },
-    control: player === ctx.viewer?.seat() ? true : messages().hud.buildingPanel.policyForeign,
+    control: policyControl(ctx, player),
   };
 }
 
@@ -406,7 +406,7 @@ function storePriority(
   return {
     building: ent.id,
     goods: storePriorityGoodsOf(ent),
-    control: player === ctx.viewer?.seat() ? true : messages().hud.buildingPanel.policyForeign,
+    control: policyControl(ctx, player),
   };
 }
 
@@ -495,7 +495,7 @@ function upgradeLevels(
 ): UpgradeLevelModel[] {
   if (def === undefined) return [];
   // A house of a set every nation shares names no nation whose technology an upgrade would wait on.
-  const tribe = nationOf(ctx, ent);
+  const tribe = houseNationOf(ctx, ent);
   const own = shownLevel(ent);
   const costFactor = customRulesIn(snapshot).buildingCostFactor;
   const copy = messages().hud.buildingPanel;
@@ -669,6 +669,28 @@ export function buildingStatusRead(
   return statusReadOf(ctx, snapshot, ent, buildingFacts(ctx, snapshot, ent));
 }
 
+/** Another seat's house: whose it is, and whether its owner opened its store to the viewer. */
+function foreignMeta(
+  ctx: UnitPanelModelContext,
+  owner: number | undefined,
+  nation: number | undefined,
+  shared: boolean,
+): string {
+  const line = foreignOwnerLine(ctx, owner, nation);
+  return shared ? `${line} · ${messages().hud.buildingPanel.sharedWithYou}` : line;
+}
+
+/** An own house's civilization, named while the seat keeps houses of several. */
+function ownNationMeta(
+  ctx: UnitPanelModelContext,
+  snapshot: WorldSnapshot,
+  owner: number | undefined,
+  nation: number | undefined,
+): string | null {
+  if (nation === undefined || !ownsSeveralTribes(ctx, snapshot, owner)) return null;
+  return tribeName(nation, contentTribeName(ctx, nation));
+}
+
 export function buildingPanelModel(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
@@ -678,7 +700,7 @@ export function buildingPanelModel(
   const rawType = num(b.buildingType);
   const facts = buildingFacts(ctx, snapshot, ent);
   const { def, foreign, builtPct, site, construction, staff } = facts;
-  const tribeId = nationOf(ctx, ent);
+  const tribeId = houseNationOf(ctx, ent);
   const owner = ownerPlayerOf(ent);
   const seat = ctx.viewer === undefined ? null : pickableSeat(ctx.viewer);
   // An ally's storehouse opened to the viewer shows its shelves, which the viewer's people use.
@@ -695,40 +717,20 @@ export function buildingPanelModel(
     def === undefined ||
     tribeId === undefined ||
     systems.inputWantedBy(def, good, (made) => ctx.goodAllowed?.(made, tribeId, owner) ?? true, tribeId);
+  const shelves = (wanted?: (good: number) => boolean): StockRow[] =>
+    stockRows(
+      ctx,
+      def,
+      shelfFactorOf(def, snapshot, ent),
+      ent.components.Stockpile,
+      ent.components.ProductionBonus,
+      wanted,
+    );
   const stock = sharedWithViewer
-    ? stockRows(
-        ctx,
-        def,
-        shelfFactorOf(def, snapshot, ent),
-        ent.components.Stockpile,
-        ent.components.ProductionBonus,
-      )
+    ? shelves()
     : foreign || site
       ? []
-      : markedStock(
-          ctx,
-          snapshot,
-          def,
-          ent.id,
-          stockRows(
-            ctx,
-            def,
-            shelfFactorOf(def, snapshot, ent),
-            ent.components.Stockpile,
-            ent.components.ProductionBonus,
-            inputWanted,
-          ),
-        );
-  const meta = foreign
-    ? [
-        foreignOwnerLine(ctx, owner, tribeId),
-        sharedWithViewer ? messages().hud.buildingPanel.sharedWithYou : null,
-      ]
-        .filter((line) => line !== null)
-        .join(' · ')
-    : ownsSeveralTribes(ctx, snapshot, owner) && tribeId !== undefined
-      ? tribeName(tribeId, contentTribeName(ctx, tribeId))
-      : null;
+      : markedStock(ctx, snapshot, def, ent.id, shelves(inputWanted));
   return {
     kind: 'building',
     entityId: ent.id,
@@ -737,7 +739,9 @@ export function buildingPanelModel(
     name,
     tier,
     foreign,
-    meta,
+    meta: foreign
+      ? foreignMeta(ctx, owner, tribeId, sharedWithViewer)
+      : ownNationMeta(ctx, snapshot, owner, tribeId),
     health: health === undefined || health.max <= 0 ? null : health,
     status,
     orders: foreign ? null : ordersModel(ctx, snapshot, def, ent, finished, hireJob(def, staff)),

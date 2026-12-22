@@ -12,7 +12,6 @@ import {
 import { entitiesUnder, idsGroupedBy } from '@open-northland/world/game/snapshot/id-index';
 import {
   customRulesIn,
-  houseOf,
   liveAmounts,
   num,
   ownerPlayerOf,
@@ -25,8 +24,10 @@ import {
 import { shareToPct } from './bars.js';
 import {
   type BuildingDef,
+  type GoodDef,
   goodDef,
   goodLabel,
+  houseNationOf,
   recipeOutputs,
   type UnitPanelModelContext,
 } from './context.js';
@@ -128,6 +129,49 @@ function workCentresOf(snapshot: WorldSnapshot, farm: SnapshotEntity): Position[
   return centres;
 }
 
+/** The fields of `good` with no farm of their own that lie within its radius of one of `farm`'s work
+ *  centres: the farm, or a sower's flag. */
+function wildCropsNear(snapshot: WorldSnapshot, farm: SnapshotEntity, good: GoodDef): CropSnapshot[] {
+  const radius = good.farming?.fieldRadius;
+  if (radius === undefined) return [];
+  const near = new Map<number, CropSnapshot>();
+  for (const centre of workCentresOf(snapshot, farm)) {
+    const anchor = nodeOfPosition(centre.x, centre.y);
+    // Every position whose node lies within the radius on either axis; the exact test follows.
+    const low = positionOfNode(anchor.hx - radius, anchor.hy - radius);
+    const high = positionOfNode(anchor.hx + radius, anchor.hy + radius);
+    const box: TileBox = {
+      minX: low.x / ONE - NODE_REACH_TILES,
+      minY: low.y / ONE - NODE_REACH_TILES,
+      maxX: high.x / ONE + NODE_REACH_TILES,
+      maxY: high.y / ONE + NODE_REACH_TILES,
+    };
+    for (const field of positionedWithin(snapshot, box, [])) {
+      const crop = cropOf(field);
+      const at = placedPositionOf(field);
+      if (crop?.farm !== null || at === undefined || num(crop.goodType) !== good.typeId) continue;
+      const node = nodeOfPosition(at.x, at.y);
+      if (Math.abs(node.hx - anchor.hx) + Math.abs(node.hy - anchor.hy) <= radius) near.set(field.id, crop);
+    }
+  }
+  return [...near.values()];
+}
+
+/** The Production section of a farm growing `good`: its own fields and the wild ones its sowers tend. */
+function fieldsModel(snapshot: WorldSnapshot, farm: SnapshotEntity, good: GoodDef): ProductionModel {
+  const own = entitiesUnder(snapshot, CROPS_BY_FARM, farm.id).flatMap((field) => cropOf(field) ?? []);
+  const crops = [...own, ...wildCropsNear(snapshot, farm, good)];
+  const ripe = crops.filter(isRipe).length;
+  return {
+    kind: 'fields',
+    label: goodName(good),
+    sown: crops.length,
+    growing: crops.length - ripe,
+    ripe,
+    goodId: good.id,
+  };
+}
+
 export function productionModel(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
@@ -137,52 +181,7 @@ export function productionModel(
   // A field-farmed good is checked before the recipes, as the sim does: extracted content synthesizes an
   // abstract recipe for every producer, so a farm would otherwise draw a dead recipe bar.
   const fieldGood = (def?.produces ?? []).map((g) => goodDef(ctx, g)).find((g) => g?.farming !== undefined);
-  if (fieldGood !== undefined) {
-    let growing = 0;
-    let ripe = 0;
-    for (const field of entitiesUnder(snapshot, CROPS_BY_FARM, ent.id)) {
-      const crop = cropOf(field);
-      if (crop === undefined) continue;
-      if (isRipe(crop)) ripe++;
-      else growing++;
-    }
-    // Wild map fields count within the radius of a work centre: the farm, or a sower's flag.
-    const radius = fieldGood.farming?.fieldRadius;
-    const counted = new Set<number>();
-    if (radius !== undefined) {
-      for (const centre of workCentresOf(snapshot, ent)) {
-        const anchor = nodeOfPosition(centre.x, centre.y);
-        // Every position whose node lies within the radius on either axis; the exact test follows.
-        const low = positionOfNode(anchor.hx - radius, anchor.hy - radius);
-        const high = positionOfNode(anchor.hx + radius, anchor.hy + radius);
-        const box: TileBox = {
-          minX: low.x / ONE - NODE_REACH_TILES,
-          minY: low.y / ONE - NODE_REACH_TILES,
-          maxX: high.x / ONE + NODE_REACH_TILES,
-          maxY: high.y / ONE + NODE_REACH_TILES,
-        };
-        for (const field of positionedWithin(snapshot, box, [])) {
-          const crop = cropOf(field);
-          const at = placedPositionOf(field);
-          if (crop?.farm !== null || at === undefined || num(crop.goodType) !== fieldGood.typeId) continue;
-          if (counted.has(field.id)) continue;
-          const node = nodeOfPosition(at.x, at.y);
-          if (Math.abs(node.hx - anchor.hx) + Math.abs(node.hy - anchor.hy) > radius) continue;
-          counted.add(field.id);
-          if (isRipe(crop)) ripe++;
-          else growing++;
-        }
-      }
-    }
-    return {
-      kind: 'fields',
-      label: goodName(fieldGood),
-      sown: growing + ripe,
-      growing,
-      ripe,
-      ...(fieldGood.id !== undefined ? { goodId: fieldGood.id } : {}),
-    };
-  }
+  if (fieldGood !== undefined) return fieldsModel(snapshot, ent, fieldGood);
   const bestPct = cycleFrontRunners(ent, snapshot.tick);
   const herdRows = livestockHerdRows(ctx, def, ent, bestPct, customRulesIn(snapshot).productionCostFactor);
   if (herdRows.length > 0) return { kind: 'recipe', rows: herdRows };
@@ -191,8 +190,7 @@ export function productionModel(
   // A vehicle good is built on a hidden yard beside the workshop, never as a cycle, so its bar would
   // never move; the worker picks it in the settler window's craft choices instead.
   // A good the house's nation may not make is no row: one house record serves every nation.
-  const house = houseOf(ent);
-  const nation = house === undefined ? undefined : ctx.houseNation(house);
+  const nation = houseNationOf(ctx, ent);
   const owner = ownerPlayerOf(ent);
   const outputs = recipeOutputs(ctx, def).filter(
     (o) =>
@@ -263,8 +261,7 @@ function livestockHerdRows(
 ): ProductionRow[] {
   if (def === undefined || ctx.isLivestockWorkplace?.(def.typeId) !== true) return [];
   const held = liveAmounts(ent.components.Stockpile);
-  const house = houseOf(ent);
-  const nation = house === undefined ? undefined : ctx.houseNation(house);
+  const nation = houseNationOf(ctx, ent);
   const owner = ownerPlayerOf(ent);
   const rows: ProductionRow[] = [];
   for (const recipe of def.recipes) {

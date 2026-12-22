@@ -16,6 +16,7 @@ import {
 import { seatNumber } from '@open-northland/world/game/match/seat-names';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import {
+  houseOf,
   type PostFlagTrade,
   type SnapshotEntity,
   settlerJobType,
@@ -270,6 +271,15 @@ export function holdLoadLine(
     vehicle: title,
     goods: lines.length === 0 ? copy.vehicleEmpty : lines.join(', '),
   });
+}
+
+/** The nation whose rules a building's house follows; undefined for a house of a set every nation shares. */
+export function houseNationOf(
+  ctx: Pick<UnitPanelModelContext, 'houseNation'>,
+  building: SnapshotEntity,
+): number | undefined {
+  const house = houseOf(building);
+  return house === undefined ? undefined : ctx.houseNation(house);
 }
 
 /** The job `ent` is played as through the context's identity seam, which names and draws him: a soldier's
