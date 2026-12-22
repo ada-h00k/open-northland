@@ -121,9 +121,12 @@ export function fishFeedsWomen(world: World, ctx: SystemContext, player: number)
  * the first {@link FOCUS_CHAIN} kind the seat has none standing of at that tier or above, the lowest
  * entity id among several of one kind. The kinds past the mill count only once the seat owns a mill, site
  * or standing. Null once each counted kind stands or while none has a site open; an upgrade site never
- * counts. Past the chain the first barracks takes its turn ({@link FOCUS_BARRACKS}).
+ * counts. Past the chain the first barracks takes its turn ({@link FOCUS_BARRACKS}). While no home of the
+ * seat stands, its first home site comes ahead of them all ({@link firstHomeSite}).
  */
 export function focusChainSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
+  const home = firstHomeSite(world, ctx, owned);
+  if (home !== null) return home;
   for (const id of FOCUS_CHAIN) {
     const kind = siteOfKind(world, ctx, owned, id);
     if (kind === null) continue;
@@ -132,6 +135,20 @@ export function focusChainSite(world: World, ctx: SystemContext, owned: readonly
   }
   const barracks = siteOfKind(world, ctx, owned, FOCUS_BARRACKS);
   return barracks === null || barracks.stands ? null : barracks.site;
+}
+
+/** The seat's first open home site while none of its homes stands. Authored: observed on
+ *  battle_for_the_four_hills_multiplayer, a seat of one builder left its home short of one wood for half an
+ *  hour as each workshop of the chain went ahead of it, so its four women bore nobody. */
+function firstHomeSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
+  let site: Entity | null = null;
+  for (const e of owned) {
+    const type = contentIndex(ctx.content).buildings.get(world.get(e, Building).buildingType);
+    if (type?.kind !== BUILDING_KIND.home) continue;
+    if (isBuilt(world, e) || world.has(e, Upgrading)) return null;
+    if (site === null && isServedConstructionSite(world, ctx.content, e)) site = e;
+  }
+  return site;
 }
 
 /** What the seat owns of the kind `id` at its tier or above: its first open site, whether one stands, and

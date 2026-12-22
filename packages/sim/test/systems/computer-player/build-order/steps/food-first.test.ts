@@ -19,8 +19,15 @@ import {
   WELL_TYPE,
 } from '../../support.js';
 
-/** A seat with open sites of a home and of each `types`, placed apart beside the headquarters. */
+/** A seat with a home and an open site of each `types`, placed apart beside the headquarters. */
 function seatWithSites(types: readonly number[]): Simulation {
+  const sim = seatWithHomeSite(types);
+  finish(sim, HOME_TYPE);
+  return sim;
+}
+
+/** {@link seatWithSites} with its home still a site. */
+function seatWithHomeSite(types: readonly number[]): Simulation {
   const sim = aiSim();
   placeHq(sim);
   for (const [i, buildingType] of [HOME_TYPE, ...types].entries()) {
@@ -45,6 +52,13 @@ const finish = (sim: Simulation, buildingType: number): void => {
 };
 
 describe('focusChainSite', () => {
+  it('names the home site ahead of the chain until the first home stands', () => {
+    const sim = seatWithHomeSite([MILL_TYPE]);
+    expect(focusOf(sim)).toBe(entityOfBuilding(sim, HOME_TYPE));
+    finish(sim, HOME_TYPE);
+    expect(focusOf(sim)).toBe(entityOfBuilding(sim, MILL_TYPE));
+  });
+
   it('names the mill site, then the well, then the bakery, each until one of its kind stands', () => {
     const sim = seatWithSites([BAKERY_TYPE, WELL_TYPE, MILL_TYPE]);
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, MILL_TYPE));
