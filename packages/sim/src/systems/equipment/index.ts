@@ -25,6 +25,7 @@ export {
   toolWorkFactorPct,
 } from './effects.js';
 export {
+  foldFormedGoods,
   formCarriedGoods,
   formingPlaceIn,
   formsInBag,

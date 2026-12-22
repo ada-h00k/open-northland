@@ -1,5 +1,12 @@
 import type { ContentSet } from '@open-northland/data';
-import { Equipment, type EquipmentSlot, writeEquipSlot } from '../../components/index.js';
+import {
+  Equipment,
+  type EquipmentSlot,
+  GEAR_SLOT_UNITS,
+  ownerOf,
+  recordGoods,
+  writeEquipSlot,
+} from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -101,6 +108,15 @@ function usesWith(ctx: SystemContext, recipe: CarriedRecipe, part: EquipmentSlot
   return Math.ceil((usesLeftOf(rated, part.degreeOfUse) * recipe.uses) / rated);
 }
 
+/** Count the part spent as `recipe` formed in `e`'s bag consumed: the drink, which setting the formed good
+ *  down does not give back. The part it gives back counts as the formed good is used up. */
+function recordFormed(world: World, content: ContentSet, e: Entity, recipe: CarriedRecipe): void {
+  const kept = formsOf(content).setsDownAs.get(recipe.into);
+  for (const part of recipe.parts) {
+    if (part !== kept) recordGoods(world, ownerOf(world, e), 'goodsConsumed', part, GEAR_SLOT_UNITS);
+  }
+}
+
 /** The degree of use of a unit of `recipe` formed from `first` and `second`: unused from unused parts, else
  *  holding the fewer uses either part allows. */
 function formedDegree(
@@ -140,6 +156,7 @@ export function formCarriedGoods(world: World, ctx: SystemContext, e: Entity): v
       const degreeOfUse = formedDegree(ctx, recipe, a, b);
       writeEquipSlot(world, e, 'misc', Math.min(first, second), { goodType: recipe.into, degreeOfUse });
       writeEquipSlot(world, e, 'misc', Math.max(first, second), null);
+      recordFormed(world, ctx.content, e, recipe);
     }
   }
 }
@@ -185,6 +202,7 @@ export function formWithHeldPart(world: World, ctx: SystemContext, e: Entity, go
   if (part == null) return false;
   const degreeOfUse = formedDegree(ctx, held.recipe, { goodType, degreeOfUse: ZERO }, part);
   writeEquipSlot(world, e, 'misc', held.place, { goodType: held.recipe.into, degreeOfUse });
+  recordFormed(world, ctx.content, e, held.recipe);
   return true;
 }
 
@@ -198,6 +216,21 @@ export function goodsSetDownFrom(content: ContentSet, held: EquipmentSlot): read
   if (!formsInBag(content, held.goodType)) return [held.goodType];
   const leaves = formsOf(content).setsDownAs.get(held.goodType);
   return leaves === undefined ? [] : [leaves];
+}
+
+/** `units` by good with those of a good formed in a bag moved onto the good it sets down as: what it is
+ *  counted as outside the bag. */
+export function foldFormedGoods(
+  content: ContentSet,
+  units: ReadonlyMap<number, number>,
+): Map<number, number> {
+  const { setsDownAs } = formsOf(content);
+  const folded = new Map<number, number>();
+  for (const [good, amount] of units) {
+    const counted = setsDownAs.get(good) ?? good;
+    folded.set(counted, (folded.get(counted) ?? 0) + amount);
+  }
+  return folded;
 }
 
 /** Whether `goodType` is formed in a bag and lives only there. */

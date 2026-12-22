@@ -1,5 +1,5 @@
 import { BUILDING_KIND } from '@open-northland/data';
-import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
+import { formatDuration, formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import { button, element, onPress, setClass, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
 import { gestureOf } from '../../../dom/residents-window.js';
@@ -165,7 +165,8 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     write(figures.made, total.flow === null ? NO_FIGURE : formatRate(total.flow.produced));
     write(figures.used, total.flow === null ? NO_FIGURE : formatRate(total.flow.consumed));
     write(figures.balance, total.flow === null ? NO_FIGURE : formatBalance(total.flow.balance));
-    write(figures.lasts, lastsText(total.lasts, total.stock));
+    const gone = total.lasts.kind === 'falls' && total.stock === 0;
+    write(figures.lasts, gone ? formatDuration(0) : lastsText(total.lasts, total.stock));
     const { parentElement } = figures.lasts;
     if (parentElement !== null) setTip(parentElement, lastsDashTip(total.lasts) ?? copy.figureTips.lasts);
     setClass(figures.lasts, 'on-stats-lasts--out', total.alert === 'out');

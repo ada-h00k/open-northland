@@ -180,6 +180,7 @@ export {
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
 // How many works of a track a carried parchment lasts, for the Knowledge.
 export { raisedExperience, worksPerExperienceRaise } from './equipment/experience-raise.js';
+export { formsInBag } from './equipment/forming.js';
 export { CARRYING_WEAR_FACTOR, usesLeftOf } from './equipment/wear.js';
 export { isOnMission } from './family/eligibility.js';
 export { houseFootprintOf } from './footprint/geometry.js';

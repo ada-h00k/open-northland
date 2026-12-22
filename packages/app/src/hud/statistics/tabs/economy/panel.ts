@@ -7,7 +7,7 @@ import { createFittedChart } from '../../fitted-chart.js';
 import type { StatisticsRange } from '../../reads.js';
 import type { SeatBuildings, StatisticsNaming } from '../../tab.js';
 import type { EconomyIndex, GoodLinks } from './chain.js';
-import { formatBalance, formatRate, lastsText, NO_FIGURE } from './format.js';
+import { formatBalance, formatRate, lastsPhrase, NO_FIGURE } from './format.js';
 import { createKeyedList, type KeyedNode } from './keyed-list.js';
 import { isStopped, type ProducerRow, producerList } from './producers.js';
 import type { GoodRow } from './rows.js';
@@ -419,10 +419,7 @@ export function createGoodPanel(deps: GoodPanelDeps): GoodPanel {
       const stock = formatMessage(copy.stock, {
         stock: row.stock === null ? NO_FIGURE : formatNumber(row.stock),
       });
-      const lasts =
-        row.lasts.kind === 'falls'
-          ? formatMessage(copy.lasts, { time: lastsText(row.lasts, row.stock) })
-          : null;
+      const lasts = lastsPhrase(row.lasts, row.stock);
       write(lineText, lasts === null ? stock : `${stock} · ${lasts}`);
       lineGlyph.hidden = row.alert !== 'out';
       setClass(line, 'on-stats-good__line--out', row.alert === 'out');

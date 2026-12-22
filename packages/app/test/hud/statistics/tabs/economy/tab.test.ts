@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { currentLocale, setActiveLocale } from '@open-northland/i18n';
+import { currentLocale, messages, setActiveLocale } from '@open-northland/i18n';
 import {
   type PlayerHistoryView,
   type PlayerLedger,
@@ -34,6 +34,7 @@ const typeOf = (id: string): number => {
 };
 const FLOUR = typeOf('flour');
 const BREAD = typeOf('bread');
+const PROVISIONS = typeOf('provisions');
 const bakery = content.buildings.find((b) =>
   b.recipes.some((r) => r.outputs.some((o) => o.goodType === BREAD)),
 );
@@ -129,6 +130,20 @@ afterEach(() => {
 });
 
 describe('economy tab', () => {
+  it('leaves out a good that only a bag holds, and says of an empty stock no time it lasts', () => {
+    const { element, update } = mount();
+    const seat = stats();
+    const spent = { ...seat.ledger, goodsConsumed: new Map([...seat.ledger.goodsConsumed, [PROVISIONS, 2]]) };
+    const history = { ...seat.history, stock: new Map([[FLOUR, [6, 3, 0]]]) };
+    update({ stats: { ...seat, ledger: spent, history }, range: null, shown: null, nowTick: 3 * MINUTE + 1 });
+    const names = [...element.querySelectorAll('.on-grid__row')].map((row) => row.textContent ?? '');
+    expect(names.some((name) => name.includes('flour'))).toBe(true);
+    expect(names.some((name) => name.includes('provisions'))).toBe(false);
+    expect(element.querySelector('.on-stats-good__line')?.textContent).not.toContain(
+      messages().hud.statisticsEconomy.gone,
+    );
+  });
+
   it('lists a dish held at its maker as the food it becomes, never as a row of its own', () => {
     const economy = mount(new Map([[typeOf('fish'), 2]]));
     const names = [...economy.element.querySelectorAll('.on-grid__row')].map((r) => r.textContent ?? '');

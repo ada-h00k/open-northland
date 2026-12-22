@@ -7,9 +7,8 @@ import {
   type PlayerLedgerView,
   recordFoodUse,
 } from '../../components/index.js';
-import { ZERO } from '../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
-import { goodsSetDownFrom } from '../equipment/index.js';
+import { foldFormedGoods } from '../equipment/forming.js';
 import { edibleGoodFormOf, isEdibleFoodIn, isFighter } from '../readviews/index.js';
 
 /** Count `units` of `goodType` gone to `use` when it is food, under the food a dish becomes. */
@@ -54,8 +53,8 @@ export function foodMadeByDish(
 }
 
 /**
- * {@link foodUseKey} -> units of food gone to each use, summing to the food and the provisions `ledger`
- * counted consumed. Provisions count as the one unit of food formed into them.
+ * {@link foodUseKey} -> units of food gone to each use, summing to the food `ledger` counted consumed.
+ * Provisions count as the one unit of food formed into them.
  */
 export function foodUsed(
   content: ContentSet,
@@ -63,10 +62,8 @@ export function foodUsed(
   food: DeepReadonly<PlayerFood>,
 ): Map<number, number> {
   const used = new Map(food.used);
-  for (const [good, units] of ledger.gearSpent) {
-    const [held] = goodsSetDownFrom(content, { goodType: good, degreeOfUse: ZERO });
-    if (held === undefined || !isEdibleFoodIn(content, held)) continue;
-    add(used, foodUseKey('bags', edibleGoodFormOf(content, held)), units);
+  for (const [good, units] of foldFormedGoods(content, ledger.gearSpent)) {
+    if (isEdibleFoodIn(content, good)) add(used, foodUseKey('bags', edibleGoodFormOf(content, good)), units);
   }
   return used;
 }

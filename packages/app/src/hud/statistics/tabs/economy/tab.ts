@@ -14,7 +14,7 @@ import {
   type StatisticsUpdate,
 } from '../../tab.js';
 import { type EconomyIndex, economyIndex } from './chain.js';
-import { formatBalance, lastsText, NO_FIGURE } from './format.js';
+import { formatBalance, lastsPhrase, NO_FIGURE } from './format.js';
 import { GOODS_GROUPS, type GoodsGroup, type GoodsGroups, goodsGroups } from './groups.js';
 import { createGoodPanel } from './panel.js';
 import {
@@ -197,8 +197,9 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
         balance: total.flow === null ? NO_FIGURE : formatBalance(total.flow.balance),
       }),
     );
-    setHidden(foodLasts, total.lasts.kind !== 'falls');
-    write(foodLasts, formatMessage(copy.lasts, { time: lastsText(total.lasts, total.stock) }));
+    const lasts = lastsPhrase(total.lasts, total.stock);
+    setHidden(foodLasts, lasts === null);
+    write(foodLasts, lasts ?? '');
     setClass(foodLasts, 'on-stats-lasts--out', total.alert === 'out');
     setClass(foodLasts, 'on-stats-lasts--low', total.alert === 'low');
   };
@@ -242,7 +243,10 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
     element: root,
     update(update) {
       latest = update;
-      rows = goodRows(update.stats, deps.naming, asStockedForms(deps.content, deps.liveStock()));
+      // A good formed in a bag is never stocked: what it was made of stands for it.
+      rows = goodRows(update.stats, deps.naming, asStockedForms(deps.content, deps.liveStock())).filter(
+        (row) => !systems.formsInBag(deps.content, row.goodType),
+      );
       range.update(update.shown, update.nowTick);
       draw();
       drawPanel();

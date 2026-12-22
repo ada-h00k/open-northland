@@ -29,6 +29,7 @@ import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
+import { foldFormedGoods } from '../equipment/forming.js';
 import { homeFamilyCapacity } from '../family/home-quality.js';
 import { builtHomeType, familyCountOf } from '../family/households.js';
 import { uncountedHunger } from '../lifecycle/needs/levels.js';
@@ -221,7 +222,7 @@ export function playerSample(
     stock,
     worn,
     produced: foldDishes(ctx.content, ledger.goodsProduced),
-    consumed: foldDishes(ctx.content, ledger.goodsConsumed),
+    consumed: foldDishes(ctx.content, foldFormedGoods(ctx.content, ledger.goodsConsumed)),
     foodMade: foodMadeByDish(ctx.content, ledger, food),
     foodUsed: foodUsed(ctx.content, ledger, food),
     hunger: hungerSample(world, player, uncounted),

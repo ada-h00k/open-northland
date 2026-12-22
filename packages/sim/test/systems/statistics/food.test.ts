@@ -18,7 +18,7 @@ import {
 import { ONE, ZERO } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
-import { applyEquipWear } from '../../../src/systems/equipment/index.js';
+import { applyEquipWear, formCarriedGoods } from '../../../src/systems/equipment/index.js';
 import { consumeFoodUnits } from '../../../src/systems/family/households.js';
 import { needLevel } from '../../../src/systems/lifecycle/needs/index.js';
 import { takeMealUnit } from '../../../src/systems/settlers/atomics/effects/goods/consume.js';
@@ -44,6 +44,7 @@ const PLAYER = 1;
 const CIVILIAN = 6;
 const SOLDIER = 31;
 const PROVISIONS = 30;
+const MEAD = 13;
 const VIKING = 1;
 const HALF_WALK_DRAIN_PCT = 50;
 /** A dish of the test's own, landed as plain food. */
@@ -62,7 +63,7 @@ function newSim(): Simulation {
 }
 
 describe('food uses', () => {
-  it('splits what was eaten by the eater and the reason, summing to the food and provisions consumed', () => {
+  it('splits what was eaten by the eater and the reason, summing to the food consumed', () => {
     const sim = newSim();
     const { world } = sim;
     const ctx = ctxOf(sim);
@@ -77,7 +78,10 @@ describe('food uses', () => {
     takeMealUnit(world, ctx, woman, store, FOOD_SIMPLE);
     takeMealUnit(world, ctx, soldier, store, FOOD_SIMPLE);
     ensureEquipment(world, soldier);
-    writeEquipSlot(world, soldier, 'misc', 0, { goodType: PROVISIONS, degreeOfUse: ZERO });
+    writeEquipSlot(world, soldier, 'misc', 0, { goodType: FOOD_SIMPLE, degreeOfUse: ZERO });
+    writeEquipSlot(world, soldier, 'misc', 1, { goodType: MEAD, degreeOfUse: ZERO });
+    formCarriedGoods(world, ctx, soldier);
+    expect(playerLedger(world, PLAYER).goodsConsumed.get(MEAD)).toBe(1);
     applyEquipWear(world, soldier, 'misc', 0, ONE);
     consumeFoodUnits(world, ctx, store, 5);
 
@@ -86,9 +90,11 @@ describe('food uses', () => {
     const byUse = Object.fromEntries([...used].map(([key, units]) => [foodUseOf(key).use, units]));
     expect(byUse).toEqual({ men: 1, women: 2, fighters: 1, bags: 1, births: 5 });
     expect(used.get(foodUseKey('births', FOOD_SIMPLE))).toBe(5);
-    expect([...used.values()].reduce((sum, units) => sum + units, 0)).toBe(
-      (ledger.goodsConsumed.get(FOOD_SIMPLE) ?? 0) + (ledger.goodsConsumed.get(PROVISIONS) ?? 0),
-    );
+    // The provisions count as the food and the mead they were formed from, never as a good of their own.
+    const { consumed } = playerSample(world, ctx, PLAYER, 0);
+    expect([...used.values()].reduce((sum, units) => sum + units, 0)).toBe(consumed.get(FOOD_SIMPLE));
+    expect(consumed.get(MEAD)).toBe(1);
+    expect(consumed.has(PROVISIONS)).toBe(false);
   });
 
   it('names food by the dish it was made as, a catch apart from the plain food it lands as', () => {
