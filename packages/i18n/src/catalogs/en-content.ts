@@ -1236,6 +1236,11 @@ export const enContent = {
       summary:
         'A hundred and twenty soldiers in three blocks: archers, swordsmen and spearmen, some wounded. Boxed together they show compact thumbnails, since the group passes 99.',
     },
+    'group-bags': {
+      title: 'Group panel: bags',
+      summary:
+        'Separate companies of soldiers, builders and civilians with empty, part-filled and full bags, and sixty archers to the south. Box one company, several or everyone and compare the icons on the cards. Amulets get no icon.',
+    },
     'army-control': {
       title: 'Army control: 1000 soldiers',
       summary:

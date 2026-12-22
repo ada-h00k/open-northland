@@ -15,20 +15,43 @@ import {
   type WellFigureFit,
 } from '../figure-well.js';
 
-/** A roster well (foundation.css `.on-roster__well`, 32 x 46 design px) shows its person a little larger
- *  than a crew seat, feet above the three bars on its floor; a vehicle fits itself to its double-width well. */
-const ROSTER_FIT: WellFigureFit = { zoom: 0.62, feetInset: 12 };
-/** A compact well (`.on-roster--compact`, 24 x 34 design px), ten to a row, for a big list. */
-const COMPACT_FIT: WellFigureFit = { zoom: 0.46, feetInset: 9 };
-/** Past this many members in the group the wells turn compact, so a big army stays a few rows tall. */
-const ROSTER_COMPACT_ABOVE = 99;
-/** Wells to a row, full size and compact (foundation.css `.on-roster`); a vehicle takes two. */
-const ROSTER_COLUMNS = 8;
-const COMPACT_COLUMNS = 10;
+/** One size of the roster's wells: its class (foundation.css `.on-roster`, which holds the design px),
+ *  the wells to a row, how a well draws its person over the three bars on its floor, and the box of a bag
+ *  good's badge. A vehicle fits itself to its double-width well. */
+interface WellSize {
+  readonly className: string;
+  readonly columns: number;
+  readonly fit: WellFigureFit;
+  readonly badgePx: number;
+}
+const LARGE_WELLS: WellSize = {
+  className: 'on-roster--large',
+  columns: 6,
+  fit: { zoom: 0.76, feetInset: 12 },
+  badgePx: 12,
+};
+const PLAIN_WELLS: WellSize = {
+  className: 'on-roster--plain',
+  columns: 8,
+  fit: { zoom: 0.62, feetInset: 12 },
+  badgePx: 11,
+};
+const COMPACT_WELLS: WellSize = {
+  className: 'on-roster--compact',
+  columns: 10,
+  fit: { zoom: 0.46, feetInset: 9 },
+  badgePx: 8,
+};
 const VEHICLE_SPAN = 2;
-/** A bag good's badge down a well's right edge, full size and compact. */
-const BAG_BADGE_PX = 11;
-const COMPACT_BAG_BADGE_PX = 8;
+/** The most members a group shows in large wells, four rows of them, and in plain ones: a bigger army
+ *  turns compact to stay a few rows tall. */
+const LARGE_WELLS_UP_TO = 24;
+const PLAIN_WELLS_UP_TO = 99;
+
+function wellSizeOf(members: number): WellSize {
+  if (members <= LARGE_WELLS_UP_TO) return LARGE_WELLS;
+  return members <= PLAIN_WELLS_UP_TO ? PLAIN_WELLS : COMPACT_WELLS;
+}
 
 /** Grid rows attached beyond each edge of the roster's view, so a wheel turn shows built wells at once. */
 const ROW_MARGIN = 2;
@@ -213,7 +236,8 @@ export function createMemberRoster(
   onMember: (member: GroupMemberModel, press: MemberPress) => void,
   icons: GoodIconPainter,
 ): MemberRoster {
-  const root = element('div', 'on-roster');
+  let size = PLAIN_WELLS;
+  const root = element('div', `on-roster ${size.className}`);
   // The wells paint off the page; this canvas over them shows their copies.
   const figures = createFigureOverlay('on-roster__figures');
   const padTop = element('i', 'on-roster__pad');
@@ -244,7 +268,6 @@ export function createMemberRoster(
   let attachedWells: readonly FigureWell[] = [];
   let pending: { readonly id: number; readonly timer: ReturnType<typeof setTimeout> } | null = null;
   let hovered: number | null = null;
-  let compact = false;
   let groupRows = 0;
   let shownCopy: ReturnType<typeof messages>['hud'] | null = null;
 
@@ -271,7 +294,7 @@ export function createMemberRoster(
   };
 
   const paintBag = (entry: RosterWell, goods: readonly GroupBagGood[]): void => {
-    const px = compact ? COMPACT_BAG_BADGE_PX : BAG_BADGE_PX;
+    const px = size.badgePx;
     entry.bag.innerHTML = goods.map(() => goodIconMarkup(px)).join('');
     const frames = entry.bag.querySelectorAll<HTMLElement>('.on-good__frame');
     goods.forEach(({ goodId }, i) => {
@@ -319,7 +342,7 @@ export function createMemberRoster(
     const vehicle = member.look === 'vehicle';
     const well = createFigureWell(
       `on-seat-well on-roster__well${vehicle ? ' on-roster__well--vehicle' : ''}`,
-      compact ? COMPACT_FIT : ROSTER_FIT,
+      size.fit,
     );
     // The figure is painted off the page and copied onto the roster's canvas; a canvas left in the
     // document would make each paint bring the page's style up to date first.
@@ -425,12 +448,12 @@ export function createMemberRoster(
     element: root,
     update(members, group): void {
       const key = members.map((member) => member.id).join(',');
-      const nextCompact = group.length > ROSTER_COMPACT_ABOVE;
-      groupRows = rosterRows(group, nextCompact ? COMPACT_COLUMNS : ROSTER_COLUMNS);
-      if (nextCompact !== compact) {
-        // A well's figure fit is fixed when it is made, so the other size starts from new wells.
-        compact = nextCompact;
-        setClass(root, 'on-roster--compact', compact);
+      const nextSize = wellSizeOf(group.length);
+      groupRows = rosterRows(group, nextSize.columns);
+      if (nextSize !== size) {
+        // A well's figure fit is fixed when it is made, so another size starts from new wells.
+        root.classList.replace(size.className, nextSize.className);
+        size = nextSize;
         pitch = null;
         settle();
         hovered = null;
@@ -456,7 +479,7 @@ export function createMemberRoster(
           entry.well.node.remove();
           wells.delete(id);
         }
-        const layout = layRoster(members, compact ? COMPACT_COLUMNS : ROSTER_COLUMNS);
+        const layout = layRoster(members, size.columns);
         // A member's look is fixed by its id, so the layout holds until the ids change.
         listed = layout.members;
         rowOf = layout.rowOf;

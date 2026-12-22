@@ -1248,6 +1248,11 @@ export const itContent = {
       summary:
         'Centoventi soldati in tre blocchi: arcieri, spadaccini e lancieri, alcuni feriti. Selezionati insieme mostrano miniature compatte, perché il gruppo supera i 99.',
     },
+    'group-bags': {
+      title: 'Pannello del gruppo: borse',
+      summary:
+        'Compagnie separate di soldati, costruttori e civili con borse vuote, riempite in parte e piene, e sessanta arcieri a sud. Seleziona con il riquadro una compagnia, più di una o tutti e confronta le icone sulle schede. Gli amuleti non hanno icona.',
+    },
     'army-control': {
       title: "Controllo dell'esercito: 1000 soldati",
       summary:

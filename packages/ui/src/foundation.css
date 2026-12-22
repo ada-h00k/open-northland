@@ -5124,17 +5124,19 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   opacity: 0.85;
 }
 /* Eight 32 x 46 wells to a row, a vehicle across two; past the row cap (`--roster-rows`, set from TS to
-   what the plane leaves, and as tall in every tab) the grid scrolls in place. A big group turns compact:
-   ten 24 x 34 wells, which leave room for the scrollbar. */
+   what the plane leaves, and as tall in every tab) the grid scrolls in place. A small group shows six
+   44 x 64 wells to a row, tall enough for the bag's badges over the figure's head; a big one turns
+   compact: ten 24 x 34 wells, which leave room for the scrollbar. */
 .on-hud .on-roster {
   position: relative;
   --roster-rows: 4;
   --roster-row: 46px;
+  --roster-well: 32px;
   --roster-health: #9fcf72;
   --roster-hunger: #74aee6;
   --roster-fatigue: #cfa0e8;
   display: grid;
-  grid-template-columns: repeat(8, 32px);
+  grid-template-columns: repeat(8, var(--roster-well));
   grid-auto-rows: var(--roster-row);
   justify-content: space-between;
   gap: 3px;
@@ -5144,9 +5146,15 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   scrollbar-color: var(--bronze-lo) transparent;
   scrollbar-width: thin;
 }
+.on-hud .on-roster--large {
+  --roster-row: 64px;
+  --roster-well: 44px;
+  grid-template-columns: repeat(6, var(--roster-well));
+}
 .on-hud .on-roster--compact {
   --roster-row: 34px;
-  grid-template-columns: repeat(10, 24px);
+  --roster-well: 24px;
+  grid-template-columns: repeat(10, var(--roster-well));
 }
 .on-hud .on-roster--more {
   mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
@@ -5164,12 +5172,8 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   pointer-events: none;
 }
 .on-hud .on-seat-well.on-roster__well {
-  width: 32px;
-  height: 46px;
-}
-.on-hud .on-roster--compact .on-seat-well.on-roster__well {
-  width: 24px;
-  height: 34px;
+  width: var(--roster-well);
+  height: var(--roster-row);
 }
 .on-hud .on-seat-well.on-roster__well--vehicle {
   grid-column: span 2;
@@ -5242,28 +5246,24 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-roster__well--no-needs :is(.on-roster__bar--hunger, .on-roster__bar--fatigue) {
   display: none;
 }
-/* The bag's goods down the well's right edge, one badge each however many slots hold it. A full bag's
-   badges overlap a little, so the column ends above the bars. One shade behind the column parts the
-   icons from the figure in place of a shadow filter on each. */
+/* The bag's goods along the well's top, one badge each however many slots hold it; a bag too full for the
+   width overlaps its badges. One shade behind them parts the icons from the figure in place of a shadow
+   filter on each. */
 .on-hud .on-roster__bag {
   position: absolute;
   z-index: 1;
   top: 1px;
-  right: 1px;
+  left: 1px;
   display: flex;
-  flex-direction: column;
-  max-height: 34px;
-  border-radius: 3px;
+  max-width: calc(100% - 2px);
+  border-radius: 4px;
   pointer-events: none;
 }
 .on-hud .on-roster__bag:not(:empty) {
   background: #120c06b3;
 }
-.on-hud .on-roster--compact .on-roster__bag {
-  max-height: 24px;
-}
 .on-hud .on-roster__bag .on-good {
-  min-height: 0;
+  min-width: 0;
   filter: none;
 }
 /* What the scope wears and carries: the slot's name, then each good with how many hold it. */

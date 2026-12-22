@@ -1244,6 +1244,11 @@ export const deContent = {
       summary:
         'Hundertzwanzig Soldaten in drei Blöcken: Bogenschützen, Schwertkämpfer und Speerträger, einige davon verwundet. Werden sie gemeinsam per Auswahlrahmen ausgewählt, erscheinen kompakte Miniaturbilder, da die Gruppe mehr als 99 Einheiten umfasst.',
     },
+    'group-bags': {
+      title: 'Gruppenübersicht: Taschen',
+      summary:
+        'Getrennte Trupps von Soldaten, Baumeister und Zivilisten mit leeren, teils gefüllten und vollen Taschen, dazu sechzig Bogenschützen im Süden. Einen Trupp, mehrere oder alle per Rahmen auswählen und die Symbole auf den Karten vergleichen. Amulette erhalten kein Symbol.',
+    },
     'army-control': {
       title: 'Armeesteuerung: 1000 Soldaten',
       summary:

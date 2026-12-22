@@ -1233,6 +1233,11 @@ export const plContent = {
       summary:
         'Sto dwudziestu żołnierzy w trzech blokach: łucznicy, miecznicy i włócznicy, część rannych. Zaznaczeni ramką pokazują małe miniatury, bo grupa przekracza 99 osób.',
     },
+    'group-bags': {
+      title: 'Panel grupy: torby',
+      summary:
+        'Osobne oddziały żołnierzy, budowniczowie i cywile z pustymi, częściowo zapełnionymi i pełnymi torbami, a na południu sześćdziesięciu łuczników. Zaznacz ramką jeden oddział, kilka albo wszystkich i porównaj ikonki na kartach. Amulety nie mają ikonek.',
+    },
     'army-control': {
       title: 'Sterowanie armią: 1000 żołnierzy',
       summary:

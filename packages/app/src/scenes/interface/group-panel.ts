@@ -24,15 +24,15 @@ const RUN_TICKS = 200;
 
 /** One rank: who its men are, how many, and its block: the first cell column, the columns abreast (two unless
  *  set), the first cell row (`FIRST_ROW` unless set); files stand a row apart. */
-interface Rank {
+export interface Rank {
   readonly who: SandboxPerson;
   readonly count: number;
   readonly x: number;
   readonly width?: number;
   readonly y?: number;
   readonly armor?: string;
-  /** Every n-th of the rank carries this bag, starting with the first. */
-  readonly bag?: { readonly every: number; readonly goods: readonly string[] };
+  /** The goods in each man's bag, dealt down the rank and over again from the first. */
+  readonly bags?: readonly (readonly string[])[];
   /** Every n-th of the rank stands wounded, at `pct` of its pool. */
   readonly wounded?: { readonly every: number; readonly pct: number };
   /** Every n-th of the rank stands at these shares of its energy and stamina, over 100 with a reserve from
@@ -49,7 +49,7 @@ const RANKS: readonly Rank[] = [
     count: 12,
     x: 9,
     armor: 'armor_leather',
-    bag: { every: 2, goods: ['potion_heal_big', 'potion_food_small'] },
+    bags: [['potion_heal_big', 'potion_food_small'], []],
     wounded: { every: 4, pct: 40 },
   },
   {
@@ -57,7 +57,7 @@ const RANKS: readonly Rank[] = [
     count: 8,
     x: 11,
     armor: 'armor_chain',
-    bag: { every: 3, goods: ['potion_heal_small'] },
+    bags: [['potion_heal_small'], [], []],
     needs: { every: 3, energyPct: 75, staminaPct: 40 },
   },
   { who: ARMED.ironSpear, count: 6, x: 13, wounded: { every: 3, pct: 18 } },
@@ -82,7 +82,7 @@ const ARMY: readonly Rank[] = [
     width: ARMY_ABREAST,
     y: 4,
     armor: 'armor_leather',
-    bag: { every: 2, goods: ['potion_heal_big'] },
+    bags: [['potion_heal_big'], []],
     wounded: { every: 5, pct: 40 },
     needs: { every: 4, energyPct: 130, staminaPct: 150 },
   },
@@ -93,7 +93,7 @@ const ARMY: readonly Rank[] = [
     width: ARMY_ABREAST,
     y: 4,
     armor: 'armor_chain',
-    bag: { every: 3, goods: ['mead'] },
+    bags: [['mead'], [], []],
     wounded: { every: 7, pct: 18 },
     needs: { every: 3, energyPct: 75, staminaPct: 40 },
   },
@@ -128,9 +128,8 @@ function outfit(sim: Simulation, e: Entity, rank: Rank, index: number): void {
   if (weapon != null) equipment.weapon = { goodType: weapon.goodType, degreeOfUse: fx.fromInt(0) };
   if (rank.armor !== undefined) equipment.armor = slot(rank.armor);
   if (rank.who === JOB_BUILDER) equipment.tool = slot('tool_iron');
-  if (rank.bag !== undefined && index % rank.bag.every === 0) {
-    equipment.misc = [...rank.bag.goods.map(slot), ...equipment.misc.slice(rank.bag.goods.length)];
-  }
+  const bag = rank.bags?.[index % rank.bags.length] ?? [];
+  if (bag.length > 0) equipment.misc = [...bag.map(slot), ...equipment.misc.slice(bag.length)];
 }
 
 function wound(sim: Simulation, e: Entity, rank: Rank, index: number): void {
@@ -146,7 +145,7 @@ function setNeeds(sim: Simulation, e: Entity, rank: Rank, index: number): void {
   bars.fatigue = fx.div(fx.fromInt(PERCENT - rank.needs.staminaPct), fx.fromInt(PERCENT));
 }
 
-function spawnRanks(sim: Simulation, ranks: readonly Rank[]): void {
+export function spawnRanks(sim: Simulation, ranks: readonly Rank[]): void {
   for (const rank of ranks) {
     const width = rank.width ?? ABREAST;
     for (let index = 0; index < rank.count; index++) {
@@ -214,9 +213,6 @@ export const groupPanelArmyScene: SceneDefinition = {
   ],
 };
 
-/** A good in every misc slot, the most badges one roster well shows. */
-const FULL_BAG = ['provisions', 'potion_heal_big', 'potion_bark_skin', 'amulet_strength'] as const;
-
 /** UI acceptance arrangement, not a reconstruction of an original map. */
 export const groupSelectionScene: SceneDefinition = {
   id: 'group-selection',
@@ -226,12 +222,12 @@ export const groupSelectionScene: SceneDefinition = {
   initialZoom: INITIAL_ZOOM,
   build(sim): void {
     spawnRanks(sim, [
-      { who: ARMED.shortBow, count: 4, x: 9, armor: 'armor_leather', bag: { every: 2, goods: ['mead'] } },
-      { who: ARMED.longBow, count: 4, x: 12, bag: { every: 2, goods: FULL_BAG } },
+      { who: ARMED.shortBow, count: 4, x: 9, armor: 'armor_leather', bags: [['mead'], []] },
+      { who: ARMED.longBow, count: 4, x: 12 },
       { who: ARMED.shortSword, count: 4, x: 15, armor: 'armor_chain' },
-      { who: ARMED.longSword, count: 2, x: 18, bag: { every: 1, goods: ['mead'] } },
+      { who: ARMED.longSword, count: 2, x: 18, bags: [['mead']] },
       { who: ARMED.ironSpear, count: 4, x: 9, y: 14 },
-      { who: JOB_CIVILIST, count: 2, x: 12, y: 14, bag: { every: 1, goods: ['spice', 'parchment'] } },
+      { who: JOB_CIVILIST, count: 2, x: 12, y: 14 },
     ]);
     for (const at of CATAPULTS) spawnVehicleDirect(sim, VEHICLE_CATAPULT, at.x, at.y);
     spawnVehicleDirect(sim, VEHICLE_HANDCART, HANDCART.x, HANDCART.y);

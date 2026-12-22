@@ -11,6 +11,7 @@ import {
   type GroupScopeModel,
 } from '../../../../src/hud/details-panel/model/index.js';
 import { createSceneSim } from '../../../../src/scenes/index.js';
+import { groupBagsScene } from '../../../../src/scenes/interface/group-bags.js';
 import { groupPanelScene } from '../../../../src/scenes/interface/group-panel.js';
 import { vehicleDockFleetScene } from '../../../../src/scenes/vehicles/vehicle-dock-fleet.js';
 import { ctxOf, sandboxCtx, snapshotOf } from '../../../support/sandbox.js';
@@ -46,21 +47,26 @@ function scope(model: GroupPanelModel, label: string): GroupScopeModel {
 describe('group panel model', () => {
   const model = company();
 
-  it("lists each good of a soldier's and a civilian's bag once, in the goods' order", () => {
-    const { members } = company(() => true, groupSelectionScene);
-    const bags = members
-      .filter((m) => m.bag.length > 0)
-      .map((m) => [m.kindLabel, m.bag.map((g) => g.goodId)]);
-    const longBowBag = ['potion_heal_big', 'amulet_strength', 'provisions', 'potion_bark_skin'];
-    expect(bags).toEqual([
-      ['Miecznik (długi miecz)', ['mead']],
-      ['Miecznik (długi miecz)', ['mead']],
-      ['Łucznik', ['mead']],
-      ['Łucznik', ['mead']],
-      ['Łucznik (długi łuk)', longBowBag],
-      ['Łucznik (długi łuk)', longBowBag],
-      ['Cywil', ['parchment', 'spice']],
-      ['Cywil', ['parchment', 'spice']],
+  it('lists the goods a soldier or a civilian carries to use up once each, without the amulets', () => {
+    const { members } = company(() => true, groupBagsScene);
+    const bagsOf = (kindLabel: string, count: number) =>
+      members
+        .filter((m) => m.kindLabel === kindLabel)
+        .slice(0, count)
+        .map((m) => m.bag.map((good) => [good.goodId, good.count]));
+    expect(bagsOf('Miecznik (długi miecz)', 2)).toEqual([[['mead', 1]], [['food_simple', 1]]]);
+    expect(bagsOf('Włócznik', 3)[2]).toEqual([
+      ['potion_heal_big', 1],
+      ['provisions', 2],
+    ]);
+    expect(bagsOf('Cywil', 3)).toEqual([
+      [['spice', 1]],
+      [
+        ['beer', 1],
+        ['parchment', 1],
+        ['spice', 1],
+      ],
+      [],
     ]);
   });
 

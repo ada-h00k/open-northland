@@ -62,7 +62,7 @@ export type GroupKindIcon =
         | 'cart';
     };
 
-/** One good in a member's misc slots, `count` slots of it. */
+/** One good a member carries to use up, `count` misc slots of it. */
 export interface GroupBagGood {
   readonly goodId: string;
   readonly label: string;
@@ -83,7 +83,8 @@ export interface GroupMemberModel {
   /** What is left before the member must eat and sleep; null for whoever carries no needs (a vehicle, a
    *  hero, a growing child) and while the map's needs are off. */
   readonly needs: { readonly hungerPct: number; readonly fatiguePct: number } | null;
-  /** The goods in the misc slots, each once, in the goods' own order so alike bags read alike. */
+  /** The misc slots' goods that wear out with use, so no amulet, each once and in the goods' own order so
+   *  alike bags read alike. */
   readonly bag: readonly GroupBagGood[];
 }
 
@@ -241,8 +242,8 @@ function bagGoods(ctx: UnitPanelModelContext, misc: MemberFacts['misc']): GroupB
   return [...slots]
     .sort(([a], [b]) => a - b)
     .flatMap(([goodType, count]) => {
-      const goodId = goodDef(ctx, goodType)?.id;
-      return goodId === undefined ? [] : [{ goodId, label: goodLabel(ctx, goodType), count }];
+      const def = goodDef(ctx, goodType);
+      return def?.equip?.wears === true ? [{ goodId: def.id, label: goodLabel(ctx, goodType), count }] : [];
     });
 }
 

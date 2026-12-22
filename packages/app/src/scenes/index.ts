@@ -127,6 +127,7 @@ import { porterFlagScene } from './gathering/porter-flag.js';
 import { treeRegrowthScene } from './gathering/tree-regrowth.js';
 import { woodGatherersScene } from './gathering/wood-gatherers.js';
 import { audioMixScene } from './interface/audio-mix.js';
+import { groupBagsScene } from './interface/group-bags.js';
 import { groupPanelArmyScene, groupPanelScene, groupSelectionScene } from './interface/group-panel.js';
 import { netPanelScene } from './interface/net-panel.js';
 import { seeThroughScene } from './interface/see-through.js';
@@ -331,6 +332,7 @@ export const SCENES: readonly SceneDefinition[] = [
   groupPanelScene,
   groupSelectionScene,
   groupPanelArmyScene,
+  groupBagsScene,
   armyControlScene,
   armyPassageScene,
   audioMixScene,
