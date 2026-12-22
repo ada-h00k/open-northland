@@ -1,10 +1,15 @@
 import {
+  BUILDING_BAKERY,
   BUILDING_JOINERY,
   BUILDING_WAREHOUSE_00,
+  BUILDING_WATCHTOWER,
+  GOOD_BREAD,
+  GOOD_FLOUR,
   GOOD_GOLD,
   GOOD_MUD,
   GOOD_MUSHROOM,
   GOOD_STONE,
+  GOOD_WATER,
   GOOD_WOOD,
 } from '@open-northland/content/catalog/ids/index';
 import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
@@ -38,6 +43,30 @@ function hoverCtx(
 }
 
 describe('building hover card model', () => {
+  it('lists what a workshop uses before what it makes, each by good name, even with one side empty', () => {
+    const ctx = hoverCtx();
+    const snapshot = snapshotOf([
+      buildingEntity(1, BUILDING_BAKERY, {
+        components: stockpile([
+          [GOOD_BREAD, 2],
+          [GOOD_WATER, 3],
+          [GOOD_FLOUR, 4],
+        ]),
+      }),
+      buildingEntity(2, BUILDING_BAKERY, { components: stockpile([[GOOD_BREAD, 2]]) }),
+    ]);
+
+    const sides = (id: number) =>
+      buildingHoverModel(snapshot, id, ctx)?.rows.map((row) => [row.goodId, row.craft]);
+
+    expect(sides(1)).toEqual([
+      ['flour', 'uses'],
+      ['water', 'uses'],
+      ['bread', 'makes'],
+    ]);
+    expect(sides(2)).toEqual([['bread', 'makes']]);
+  });
+
   it("shows another seat's building by its owner and health, keeping its store and bill to the owner", () => {
     const ctx = hoverCtx();
     const foreign = { Owner: { player: OTHER_PLAYER }, Health: { hitpoints: 30, max: 120 } };

@@ -7,6 +7,7 @@ import { createMeterRow } from '@open-northland/ui/parts/meter-row';
 import { diplomacyStanceText } from '@open-northland/world/game/names';
 import type {
   BuildingHoverState,
+  HoverCardCraft,
   HoverCardFact,
   HoverCardModel,
   HoverCardRow,
@@ -65,9 +66,19 @@ interface DrawnRow {
   readonly figure: HTMLElement;
 }
 
-/** What identifies a line across two ticks of the same store: its good, or a nameless one's label. */
+/** What identifies a line across two ticks of the same store: its good, or a nameless one's label, and
+ *  the caption it stands under. */
 function rowKey(row: HoverCardRow): string {
-  return `${row.goodId ?? row.label}${row.input === true ? ':in' : ''}`;
+  return `${row.goodId ?? row.label}:${row.craft ?? ''}`;
+}
+
+/** The caption over a workshop's run of goods, in the building panel's words. */
+function craftCaption(craft: HoverCardCraft): HTMLElement {
+  const copy = messages().hud.buildingPanel;
+  const caption = document.createElement('p');
+  caption.className = 'on-hovercard__craft';
+  caption.textContent = craft === 'uses' ? copy.stockUses : copy.stockMakes;
+  return caption;
 }
 
 /** The good rows the card lists: a store's or a hold's, and none at all for a settler. */
@@ -95,7 +106,7 @@ function factElement(fact: HoverCardFact): HTMLElement {
 export function createHoverCard(deps: HoverCardDeps): HoverCard {
   const rowElement = (row: HoverCardRow): DrawnRow => {
     const line = document.createElement('p');
-    line.className = row.input === true ? 'on-tip__row on-tip__row--input' : 'on-tip__row';
+    line.className = 'on-tip__row';
     const name = document.createElement('span');
     if (row.goodId !== undefined) name.innerHTML = goodIconMarkup(ROW_ICON_PX);
     name.append(row.label);
@@ -160,9 +171,19 @@ export function createHoverCard(deps: HoverCardDeps): HoverCard {
     let changed = !same;
     if (!same) {
       drawnRows = modelRows.map(rowElement);
-      const columns = Math.min(MAX_COLUMNS, Math.max(1, Math.ceil(drawnRows.length / ROWS_PER_COLUMN)));
-      rows.style.setProperty('--rows', `${Math.ceil(drawnRows.length / columns)}`);
-      rows.replaceChildren(...drawnRows.map((drawnRow) => drawnRow.line));
+      const lines = drawnRows.flatMap(({ line }, i) => {
+        const craft = modelRows[i]?.craft;
+        return craft === undefined || craft === modelRows[i - 1]?.craft
+          ? [line]
+          : [craftCaption(craft), line];
+      });
+      // A workshop's two runs stay in one column, so no caption lands away from its goods.
+      const captioned = lines.length > drawnRows.length;
+      const columns = captioned
+        ? 1
+        : Math.min(MAX_COLUMNS, Math.max(1, Math.ceil(lines.length / ROWS_PER_COLUMN)));
+      rows.style.setProperty('--rows', `${Math.ceil(lines.length / columns)}`);
+      rows.replaceChildren(...lines);
     }
     // Outside the rebuild: a settler's card lists nothing, and its grid would still hold a line's gap.
     changed = setHidden(rows, modelRows.length === 0) || changed;

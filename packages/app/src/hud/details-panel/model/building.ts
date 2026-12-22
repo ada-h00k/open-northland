@@ -36,6 +36,7 @@ import { pct } from './bars.js';
 import {
   type ConstructionModel,
   constructionModel,
+  isProduct,
   type StockAlert,
   type StockRow,
   shelfFactorOf,
@@ -43,6 +44,7 @@ import {
   type UpgradeCostRow,
   upgradeCostRows,
   upgradeTargetOf,
+  usesAndMakes,
 } from './building-materials.js';
 import { batchShare, type ProductionModel, productionModel } from './building-production.js';
 import { type BuildingStaffModel, buildingStaff, garrisonPosts, siteCrew } from './building-staff.js';
@@ -544,12 +546,10 @@ function markedStock(
       for (const input of status.missingInputs) waiting.add(input.goodType);
     }
   }
-  // A workplace makes what it does not consume; any other house only keeps or eats its goods. A full
-  // product shelf holds the house up, unless the house tops its shelf up itself (a well, a hive).
-  const makes = def?.kind === 'workplace';
+  // A full product shelf holds the house up, unless the house tops its shelf up itself (a well, a hive).
   const stalls = def?.refillsOwnStock !== true;
   const marked = rows.map((row): StockRow => {
-    const product = makes && !row.input;
+    const product = isProduct(def, row);
     const full = product && stalls && row.capacity !== undefined && row.amount >= row.capacity;
     const alert: StockAlert | null = waiting.has(row.goodType) ? 'waiting' : full ? 'full' : null;
     return { ...row, ...(alert === null ? {} : { alert }), ...(product ? { product } : {}) };
@@ -559,8 +559,7 @@ function markedStock(
 
 function stockLayoutOf(def: BuildingDef | undefined, rows: readonly StockRow[]): StockLayout {
   if (def?.kind === 'storage' || def?.kind === 'training') return 'tabs';
-  const products = rows.filter((row) => row.product === true).length;
-  return products > 0 && products < rows.length ? 'split' : 'list';
+  return usesAndMakes(def, rows) ? 'split' : 'list';
 }
 
 /** Prefer the craftsman's diagnosis to a collector's errand, and either to a carrier's unrelated activity. */

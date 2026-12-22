@@ -21,6 +21,9 @@ export interface HoverOwner {
   readonly sharesStore?: true;
 }
 
+/** Which side of a workshop's craft a good stands on: what it consumes, or what it makes. */
+export type HoverCardCraft = 'uses' | 'makes';
+
 /** One good line: a unit the building holds, or a material line of a site's bill. */
 export interface HoverCardRow {
   /** The good's string id, the HUD's icon key; absent for a good outside the catalog. */
@@ -29,8 +32,9 @@ export interface HoverCardRow {
   readonly amount: number;
   /** Site bill only: the units the line needs in all, so the row reads "3 / 8". */
   readonly needed?: number;
-  /** A standing building's good it consumes, marked inbound on its line. */
-  readonly input?: boolean;
+  /** Set on every line of a house that both consumes and makes goods. The card captions the two runs,
+   *  and the lines come in that order, consumed first. */
+  readonly craft?: HoverCardCraft;
 }
 
 /** A building that is not standing finished: it is being raised from nothing, or raised a tier. */

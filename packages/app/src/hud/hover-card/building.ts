@@ -11,7 +11,13 @@ import {
 } from '@open-northland/world/game/snapshot/index';
 import { pickableSeat } from '@open-northland/world/game/viewer-seat';
 import { healthBar, pct } from '../details-panel/model/bars.js';
-import { constructionBillRows, shelfFactorOf, stockRows } from '../details-panel/model/building-materials.js';
+import {
+  constructionBillRows,
+  isProduct,
+  shelfFactorOf,
+  stockRows,
+  usesAndMakes,
+} from '../details-panel/model/building-materials.js';
 import type { BuildingDef, BuildingStockContext } from '../details-panel/model/context.js';
 import type { BuildingHoverModel, HoverCardRow, HoverOwner } from './model.js';
 import { foreignOwner, type HoverOwnerContext } from './owner.js';
@@ -21,8 +27,10 @@ import { foreignOwner, type HoverOwnerContext } from './owner.js';
  * the house under the cursor with its name, its construction or upgrade state as a percentage, and one
  * line per good it holds, sorted by the localized good name; goods at zero are left out. A site's lines
  * additionally carry what the bill still needs, which the original leaves to its own window. Owner rules:
- * every building shows its health, whoever reads it; another seat's building, ally or enemy, also names
- * its owner and keeps its goods and bill to itself, but for a storehouse its owner opened to the viewer.
+ * a workshop lists the goods it uses apart from those it makes, where the original only marks the used
+ * ones in its one list; every building shows its health, whoever reads it; another seat's building, ally
+ * or enemy, also names its owner and keeps its goods and bill to itself, but for a storehouse its owner
+ * opened to the viewer.
  */
 
 export interface BuildingHoverContext extends BuildingStockContext, HoverOwnerContext {}
@@ -81,26 +89,30 @@ function billRows(
   }));
 }
 
-/** A standing building lists what it actually holds; an empty slot is no line, as in the original. The
- *  original also marks the lines of the goods the house consumes as inbound. */
+/** A standing building lists what it actually holds; an empty slot is no line, as in the original. Empty
+ *  slots still count for the two runs, so a workshop out of materials says its goods are the made ones. */
 function held(
   ctx: BuildingStockContext,
   def: BuildingDef | undefined,
   ent: SnapshotEntity,
   shelfFactor: number,
 ): HoverCardRow[] {
-  return stockRows(ctx, def, shelfFactor, ent.components.Stockpile, ent.components.ProductionBonus)
+  const shelves = stockRows(ctx, def, shelfFactor, ent.components.Stockpile, ent.components.ProductionBonus);
+  const runs = usesAndMakes(def, shelves);
+  return shelves
     .filter((row) => row.amount > 0)
     .map((row) => ({
       label: row.label,
       amount: row.amount,
       ...(row.goodId !== undefined ? { goodId: row.goodId } : {}),
-      ...(row.input ? { input: true } : {}),
+      ...(runs ? { craft: isProduct(def, row) ? 'makes' : 'uses' } : {}),
     }));
 }
 
-/** The original's order: the localized good name, so one store's lines never swap places mid-work. */
+/** The original's order: the localized good name, so one store's lines never swap places mid-work. A
+ *  workshop's runs keep it within themselves. */
 function sortByLabel(rows: HoverCardRow[]): HoverCardRow[] {
   const compare = compareLabels();
-  return rows.sort((a, b) => compare(a.label, b.label));
+  const run = (row: HoverCardRow): number => (row.craft === 'makes' ? 1 : 0);
+  return rows.sort((a, b) => run(a) - run(b) || compare(a.label, b.label));
 }

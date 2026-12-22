@@ -165,6 +165,18 @@ export function stockRows(
   });
 }
 
+/** Whether a store row is a good the house makes: a workplace makes what it does not consume, and any
+ *  other house only keeps or eats its goods. */
+export function isProduct(def: BuildingDef | undefined, row: StockRow): boolean {
+  return def?.kind === 'workplace' && !row.input;
+}
+
+/** Whether the house both consumes goods and makes some, so its store reads as two runs. */
+export function usesAndMakes(def: BuildingDef | undefined, rows: readonly StockRow[]): boolean {
+  const products = rows.filter((row) => isProduct(def, row)).length;
+  return products > 0 && products < rows.length;
+}
+
 /** The tier an upgrading building rises into, as its `Upgrading` marker names it. */
 export function upgradeTargetOf(ent: SnapshotEntity): number | undefined {
   return num((ent.components.Upgrading as { target?: unknown } | undefined)?.target);
