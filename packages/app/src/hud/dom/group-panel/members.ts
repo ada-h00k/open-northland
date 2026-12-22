@@ -365,7 +365,6 @@ export function createMemberRoster(
     });
     showInWell(well, member.id);
     wells.set(member.id, entry);
-    writeWell(entry);
     return entry;
   };
 
@@ -413,13 +412,23 @@ export function createMemberRoster(
     listed.forEach((member, index) => {
       const row = rowOf[index] as number;
       if (row < first || row > last) return;
-      const { well } = wellOf(member);
+      const entry = wellOf(member);
+      const { well } = entry;
+      // An icon that loads while its well is off the page is never painted, so a well coming back is
+      // written whole.
+      if (well.node.parentElement !== root) {
+        entry.shown = null;
+        writeWell(entry);
+      }
       laid.push(well);
       nodes.push(well.node);
     });
     attachedWells = laid;
     const bottom = spanRows(padBottom, listedRows - last - 1);
     if (bottom !== null) nodes.push(bottom);
+    // A longer list's figure canvas would hold the box's scrollbar, and so the wells' width, until the
+    // next paint lays it again.
+    if (relisted) figures.canvas.style.height = '0';
     nodes.push(figures.canvas);
     // Laying a well again drops its focus; hand it back without moving the scroll.
     const focused = document.activeElement;
@@ -493,7 +502,7 @@ export function createMemberRoster(
         const entry = wells.get(member.id);
         if (entry === undefined) continue;
         entry.member = member;
-        writeWell(entry);
+        if (entry.well.node.parentElement === root) writeWell(entry);
       }
     },
     groupRows: () => groupRows,

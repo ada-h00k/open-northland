@@ -1247,7 +1247,7 @@ export const deContent = {
     'group-bags': {
       title: 'Gruppenübersicht: Taschen',
       summary:
-        'Getrennte Trupps von Soldaten, Baumeister und Zivilisten mit leeren, teils gefüllten und vollen Taschen, dazu sechzig Bogenschützen im Süden. Einen Trupp, mehrere oder alle per Rahmen auswählen und die Symbole auf den Karten vergleichen. Amulette erhalten kein Symbol.',
+        'Getrennte Trupps von Soldaten, Baumeistern und Zivilisten mit leeren, teils gefüllten und vollen Taschen, dazu sechzig Bogenschützen im Süden. Einen Trupp, mehrere oder alle per Rahmen auswählen und die Symbole auf den Karten vergleichen. Amulette erhalten kein Symbol.',
     },
     'army-control': {
       title: 'Armeesteuerung: 1000 Soldaten',

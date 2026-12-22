@@ -97,6 +97,43 @@ describe('member roster on the page', () => {
     show(settler(1));
     expect(badges()).toBe(0);
   });
+
+  it('paints the badges of a bag that changed while its well was scrolled away', async () => {
+    // The game's painter resolves its picture first and skips a frame that left the page meanwhile.
+    const roster = createMemberRoster(
+      () => {},
+      (frame, goodId) => {
+        void Promise.resolve().then(() => {
+          if (frame.isConnected) frame.dataset.good = goodId;
+        });
+      },
+    );
+    roster.element.style.gridAutoRows = `${ROW_PX}px`;
+    roster.element.style.rowGap = `${GAP_PX}px`;
+    document.body.append(roster.element);
+    const scrollTo = (top: number): void => {
+      roster.element.scrollTop = top;
+      roster.element.dispatchEvent(new Event('scroll'));
+    };
+    const carrying = (goodId: string) =>
+      Array.from({ length: MEMBERS }, (_, n) => ({
+        ...settler(n + 1),
+        bag: [{ goodId, label: goodId, count: 1 }],
+      }));
+    const mead = carrying('mead');
+    roster.update(mead, mead);
+    roster.setRows(VIEW_ROWS);
+    scrollTo(3 * VIEW_ROWS * (ROW_PX + GAP_PX));
+    const spice = carrying('spice');
+    roster.update(spice, spice);
+    await Promise.resolve();
+    scrollTo(0);
+    await Promise.resolve();
+
+    const frames = [...roster.element.querySelectorAll<HTMLElement>('.on-roster__bag .on-good__frame')];
+    expect(frames.length).toBeGreaterThan(0);
+    expect(new Set(frames.map((frame) => frame.dataset.good))).toEqual(new Set(['spice']));
+  });
 });
 
 describe('laying children in place', () => {

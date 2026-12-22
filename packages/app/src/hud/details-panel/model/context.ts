@@ -230,8 +230,19 @@ export function recipeOutputs(
   return def?.produces?.map((goodType) => ({ goodType, amount: 1 })) ?? [];
 }
 
-export function goodDef(ctx: Pick<UnitPanelModelContext, 'goods'>, goodType: number): GoodDef | undefined {
-  return ctx.goods.find((g) => g.typeId === goodType);
+/** Each goods list's defs by type: a big group's model looks up every good its members carry. */
+const goodDefs = new WeakMap<UnitPanelModelContext['goods'], ReadonlyMap<number, GoodDef>>();
+
+export function goodDef(
+  { goods }: Pick<UnitPanelModelContext, 'goods'>,
+  goodType: number,
+): GoodDef | undefined {
+  let byType = goodDefs.get(goods);
+  if (byType === undefined) {
+    byType = new Map(goods.map((good) => [good.typeId, good]));
+    goodDefs.set(goods, byType);
+  }
+  return byType.get(goodType);
 }
 
 export function goodLabel(ctx: Pick<UnitPanelModelContext, 'goods'>, goodType: number): string {
