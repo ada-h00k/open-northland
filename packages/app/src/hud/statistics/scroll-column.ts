@@ -1,7 +1,8 @@
 import { element } from '@open-northland/ui/parts/dom';
 
 /** A tab's column of tables that scrolls as one. Its scrollbar stands out in the sheet's padding, so the
- *  tables keep the width of the chart and the head above them. */
+ *  tables keep the width of the chart and the head above them; one wider than the padding takes the rest off
+ *  the tables, or the whole sheet would slide sideways. */
 export interface ScrollColumn {
   readonly element: HTMLElement;
   /** Measure the scrollbar's gutter again, after a resize. */
@@ -15,7 +16,7 @@ export function createScrollColumn(className: string): ScrollColumn {
     fit() {
       // The gutter is reserved whether the column scrolls or not, so the measure holds while it grows.
       const gutter = column.offsetWidth - column.clientWidth;
-      column.style.marginRight = gutter > 0 ? `${-gutter}px` : '';
+      column.style.marginRight = gutter > 0 ? `max(-1 * var(--stats-sheet-padding), ${-gutter}px)` : '';
     },
   };
 }
