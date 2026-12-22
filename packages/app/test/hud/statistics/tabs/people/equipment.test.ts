@@ -1,3 +1,4 @@
+import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
 import type { EquipCategory } from '@open-northland/data';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
@@ -61,5 +62,40 @@ describe('gearRows', () => {
 
     expect(rowOf(rows, `misc:${good('food_simple')}`)?.lacking).toEqual([hungry.id]);
     expect(rowOf(rows, `misc:${good('mead')}`)?.lacking).toEqual([worker.id, hungry.id]);
+  });
+
+  it('counts a carried good missing only where its effect helps', () => {
+    const collector = person('worker', job('collector'));
+    const carrier = person('worker', job('carrier'));
+    const idle = person('civilian', JOB_CIVILIST);
+    const spearman = person('soldier', job('soldier_spear'), [['weapon', 'spear_iron']]);
+    const archer = person('soldier', job('soldier_bow'), [['weapon', 'bow_long']]);
+    const hero = person('hero', null);
+    const men = [collector, carrier, idle, spearman, archer];
+    const rows = gearRows(content, index, [...men, hero], () => true);
+    const lacking = (id: string): readonly number[] | undefined => rowOf(rows, `misc:${good(id)}`)?.lacking;
+    const ids = (people: readonly SeatPerson[]): number[] => people.map(({ id }) => id);
+
+    expect(lacking('beer')).toEqual(ids([collector, carrier, idle]));
+    expect(lacking('spice')).toEqual(ids(men));
+    expect(lacking('balm_heal')).toEqual(ids([...men, hero]));
+    expect(lacking('parchment')).toEqual(ids([collector]));
+    expect(lacking('poison')).toEqual(ids([spearman, archer, hero]));
+    expect(lacking('potion_bark_skin')).toEqual(ids([spearman, archer]));
+    expect(lacking('potion_berserker')).toEqual(ids([spearman]));
+    expect(lacking('greek_fire')).toEqual(ids([archer]));
+    expect(lacking('javelin')).toEqual(ids([spearman]));
+  });
+
+  it('takes one bottle size for the other, and no thrown good for another', () => {
+    const healed = person('worker', job('joiner'), [['misc', 'potion_heal_small']]);
+    const thrower = person('soldier', job('soldier_spear'), [
+      ['weapon', 'spear_iron'],
+      ['misc', 'javelin'],
+    ]);
+    const rows = gearRows(content, index, [healed, thrower], () => true);
+
+    expect(rowOf(rows, `misc:${good('potion_heal_big')}`)?.lacking).toEqual([thrower.id]);
+    expect(rowOf(rows, `misc:${good('throwing_axe')}`)?.lacking).toEqual([thrower.id]);
   });
 });

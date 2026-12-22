@@ -368,6 +368,7 @@ export {
 } from './readviews/buildings.js';
 // The weapon and armour classes the data's `mainType` carries, which the HUD groups soldiers by.
 export { ARMOR_MAIN_TYPE } from './readviews/classes/armor.js';
+export { isRangedWeapon } from './readviews/classes/weapons.js';
 export {
   ARMOR_MATERIAL,
   MONSTER_DAMAGE_COLUMN,
