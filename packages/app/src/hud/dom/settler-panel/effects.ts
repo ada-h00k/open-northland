@@ -38,7 +38,7 @@ export function cellLines(cell: EffectCell): readonly string[] {
   return cell.effects.flatMap((effect) => ['', effect.title, ...effectLines(effect)]);
 }
 
-/** What decides a cell's element: a change rebuilds the strip, anything else patches its tooltips. */
+/** What decides a cell's mark: the marks whose key stays are kept, so their open tooltip and focus are too. */
 function cellKey(cell: EffectCell): string {
   return cell.kind === 'effect' ? cell.effect.kind : `+${cell.effects.length}`;
 }
@@ -54,14 +54,16 @@ export function createEffectsStrip(): EffectsStrip {
   const root = element('div', 'on-effects');
   setAttribute(root, 'role', 'list');
   let shown = '';
-  let nodes: HTMLElement[] = [];
-  const nodeOf = (cell: EffectCell): HTMLElement => {
-    if (cell.kind === 'more') {
-      const node = element('span', 'on-effect');
-      write(node, `+${cell.effects.length}`);
-      return node;
-    }
-    return element('span', 'on-effect', EFFECT_GLYPH[cell.effect.kind]);
+  let marks: ReadonlyMap<string, HTMLElement> = new Map();
+  const markOf = (cell: EffectCell): HTMLElement => {
+    const mark =
+      cell.kind === 'effect'
+        ? element('span', 'on-effect', EFFECT_GLYPH[cell.effect.kind])
+        : element('span', 'on-effect');
+    if (cell.kind === 'more') write(mark, `+${cell.effects.length}`);
+    mark.tabIndex = 0;
+    setAttribute(mark, 'role', 'listitem');
+    return mark;
   };
   return {
     element: root,
@@ -70,23 +72,20 @@ export function createEffectsStrip(): EffectsStrip {
       const key = cells.map(cellKey).join(',');
       if (key !== shown) {
         shown = key;
-        nodes = cells.map(nodeOf);
-        for (const node of nodes) {
-          node.tabIndex = 0;
-          setAttribute(node, 'role', 'listitem');
-        }
-        setChildren(root, nodes);
+        const kept = marks;
+        marks = new Map(cells.map((cell) => [cellKey(cell), kept.get(cellKey(cell)) ?? markOf(cell)]));
+        setChildren(root, [...marks.values()]);
       }
-      cells.forEach((cell, index) => {
-        const node = nodes[index];
-        if (node === undefined) return;
+      for (const cell of cells) {
+        const mark = marks.get(cellKey(cell));
+        if (mark === undefined) continue;
         const title =
           cell.kind === 'effect'
             ? cell.effect.title
             : formatMessage(messages().hud.effects.more, { count: cell.effects.length });
-        setAttribute(node, 'aria-label', title);
-        setReadout(node, title, cellLines(cell));
-      });
+        setAttribute(mark, 'aria-label', title);
+        setReadout(mark, title, cellLines(cell));
+      }
     },
   };
 }

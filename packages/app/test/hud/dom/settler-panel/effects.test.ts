@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -6,6 +7,7 @@ import {
 } from '../../../../src/hud/details-panel/model/active-effects/index.js';
 import {
   cellLines,
+  createEffectsStrip,
   EFFECT_STRIP_CELLS,
   effectCells,
   effectLines,
@@ -41,6 +43,17 @@ describe('effects strip', () => {
       'starving text',
       'Until he eats.',
     ]);
+  });
+
+  it('keeps the mark of a state that stays when another joins before it', () => {
+    const strip = createEffectsStrip();
+    strip.update([effect('chilled')]);
+    const [chilled] = strip.element.children;
+    strip.update([effect('poisoned'), effect('chilled')]);
+    expect(strip.element.children).toHaveLength(2);
+    expect(strip.element.children[1]).toBe(chilled);
+    strip.update([effect('poisoned')]);
+    expect(strip.element.children).toHaveLength(1);
   });
 
   it('gives every effect its own cell while they fit, else lists the rest under the last one', () => {

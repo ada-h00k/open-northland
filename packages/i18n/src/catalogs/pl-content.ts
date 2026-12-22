@@ -273,7 +273,7 @@ export const plContent = {
     'berserker-brew': {
       title: 'Wywar Berserkera',
       summary:
-        'Cztery pojedynki: miecznik pijący wywar, dwóch zwykłych, łucznik, który go nosi i nigdy nie pije, oraz dwóch pijących naprzeciw siebie. Pijący świeci na czerwono, a potem stoi przygaszony, gdy jest wyczerpany.',
+        'Cztery pojedynki: miecznik pijący wywar, dwóch zwykłych, łucznik, który go nosi i nigdy nie pije, oraz dwóch pijących naprzeciw siebie. Pijący świeci na czerwono, a potem stoi przygaszony, gdy jest osłabiony.',
       stages: {
         duels: 'Pojedynki z wywarem',
       },

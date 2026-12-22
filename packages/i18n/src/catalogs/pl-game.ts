@@ -1197,7 +1197,7 @@ export const plGame = {
       frost: 'Chłodzi i zamraża przy trafieniu',
       burning: 'Podpala strzały',
       rage: 'Szał {seconds} s: ciosy +{attack}%, marsz +{walk}%, obrażenia -{taken}%',
-      rageSpent: 'potem {seconds} s wyczerpania',
+      rageSpent: 'potem {seconds} s osłabienia',
       rageMelee: 'tylko walczący wręcz',
       arrowWard: 'Po ranie od strzały: {seconds} s z {chance}% szansy na odbicie każdej strzały',
       thrown: 'Rzucany we wroga przed starciem',

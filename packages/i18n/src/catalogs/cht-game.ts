@@ -543,7 +543,7 @@ export const chtGame = {
         until: '火焰將在 {time} 後熄滅。',
       },
       starving: {
-        title: '飢餓',
+        title: '挨餓中',
         text: '每秒失去 {hp} 點生命值。',
         until: '吃東西後消失。',
         untilDeath: '再不進食，{time} 後死亡。',
@@ -1154,7 +1154,7 @@ export const chtGame = {
       frost: '命中時附加寒霜並凍結',
       burning: '點燃箭矢',
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行軍 +{walk}%，承受傷害 -{taken}%',
-      rageSpent: '之後力竭 {seconds} 秒',
+      rageSpent: '之後虛弱 {seconds} 秒',
       rageMelee: '僅限近戰者',
       arrowWard: '被箭射傷後：{seconds} 秒內有 {chance}% 機率彈開每支箭',
       thrown: '近戰前投向逼近的敵人',

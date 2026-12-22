@@ -536,7 +536,7 @@ export const enGame = {
     company: 'Social Motivation',
     /** Added to an Energy or Stamina bar's tooltip while a sip of mead slows its drop. */
     needRelieved: 'drops {pct}% slower',
-    /** The settler panel's column of states acting on a person: each seal's tooltip. */
+    /** The states acting on a person: the tooltips of the settler panel's marks. */
     effects: {
       timeLeft: '{time} left.',
       /** The name of the cell standing for the states that did not fit. */
@@ -1218,7 +1218,7 @@ export const enGame = {
       frost: 'Chills and freezes on hit',
       burning: 'Sets arrows alight',
       rage: 'Rage {seconds} s: blows +{attack}%, walk +{walk}%, damage taken -{taken}%',
-      rageSpent: 'then spent for {seconds} s',
+      rageSpent: 'then weakened for {seconds} s',
       rageMelee: 'hand-to-hand fighters only',
       arrowWard: 'After an arrow wound: {seconds} s with a {chance}% chance to turn each arrow',
       thrown: 'Thrown at an enemy closing in',

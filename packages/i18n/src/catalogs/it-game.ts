@@ -556,7 +556,7 @@ export const itGame = {
         until: 'Il fuoco si spegne tra {time}.',
       },
       starving: {
-        title: 'Affamato',
+        title: 'Muore di fame',
         text: 'Perde {hp} di Salute al secondo.',
         until: 'Finisce con un pasto.',
         untilDeath: 'Muore tra {time} senza un pasto.',
@@ -1231,7 +1231,7 @@ export const itGame = {
       frost: 'Raffredda e congela al colpo',
       burning: 'Incendia le frecce',
       rage: 'Furia {seconds} s: colpi +{attack}%, marcia +{walk}%, danno subito -{taken}%',
-      rageSpent: 'poi {seconds} s di sfinimento',
+      rageSpent: 'poi indebolito per {seconds} s',
       rageMelee: 'solo per chi combatte corpo a corpo',
       arrowWard:
         'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di deviare ogni freccia',

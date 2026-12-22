@@ -276,7 +276,7 @@ export const enContent = {
     'berserker-brew': {
       title: "Berserker's Brew",
       summary:
-        'Four duels: a swordsman who drinks the brew, two plain ones, a bowman who carries it and never drinks, and two drinkers against each other. A drinker glows red, then stands dimmed while spent.',
+        'Four duels: a swordsman who drinks the brew, two plain ones, a bowman who carries it and never drinks, and two drinkers against each other. A drinker glows red, then stands dimmed while weakened.',
       stages: {
         duels: 'Brew duels',
       },

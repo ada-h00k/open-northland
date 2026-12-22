@@ -276,7 +276,7 @@ export const itContent = {
     'berserker-brew': {
       title: 'Infuso del berserker',
       summary:
-        "Quattro duelli: uno spadaccino che beve l'infuso, due normali, un arciere che lo porta e non lo beve mai, e due bevitori uno contro l'altro. Chi beve brilla di rosso, poi resta spento finché è esausto.",
+        "Quattro duelli: uno spadaccino che beve l'infuso, due normali, un arciere che lo porta e non lo beve mai, e due bevitori uno contro l'altro. Chi beve brilla di rosso, poi resta spento finché è indebolito.",
       stages: {
         duels: "Duelli con l'infuso",
       },
@@ -972,7 +972,7 @@ export const itContent = {
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        'Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all’equipaggiamento: rinvigorito, stanco, esausto, affamato, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c’è un fabbro senza Religione. Nella seconda fila ci sono un uomo inchiodato, uno avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce.',
+        'Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all’equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c’è un fabbro senza Religione. Nella seconda fila ci sono un uomo inchiodato, uno avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce.',
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',

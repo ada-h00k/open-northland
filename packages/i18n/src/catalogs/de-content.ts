@@ -275,7 +275,7 @@ export const deContent = {
     'berserker-brew': {
       title: 'Berserkertrank',
       summary:
-        'Vier Duelle: ein Schwertkämpfer, der den Trank trinkt, zwei gewöhnliche, ein Bogenschütze, der ihn trägt und nie trinkt, und zwei Trinker gegeneinander. Ein Trinker glüht rot und steht danach erschöpft und fahl da.',
+        'Vier Duelle: ein Schwertkämpfer, der den Trank trinkt, zwei gewöhnliche, ein Bogenschütze, der ihn trägt und nie trinkt, und zwei Trinker gegeneinander. Ein Trinker glüht rot und steht danach geschwächt und fahl da.',
       stages: {
         duels: 'Duelle mit dem Trank',
       },

@@ -1285,7 +1285,7 @@ export const ruGame = {
       frost: 'Охлаждает и замораживает при ударе',
       burning: 'Поджигает стрелы',
       rage: 'Ярость {seconds} с: удары +{attack}%, шаг +{walk}%, получаемый урон -{taken}%',
-      rageSpent: 'затем {seconds} с изнеможения',
+      rageSpent: 'затем ослаблен на {seconds} с',
       rageMelee: 'только для бойцов ближнего боя',
       arrowWard: 'После раны от стрелы: {seconds} с, шанс {chance}% отбить каждую стрелу',
       thrown: 'Метается во врага перед схваткой',

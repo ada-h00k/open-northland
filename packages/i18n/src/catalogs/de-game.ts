@@ -1300,7 +1300,7 @@ export const deGame = {
       frost: 'Kühlt und friert bei Treffer ein',
       burning: 'Setzt Pfeile in Brand',
       rage: 'Raserei {seconds} s: Schläge +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
-      rageSpent: 'danach {seconds} s erschöpft',
+      rageSpent: 'danach {seconds} s geschwächt',
       rageMelee: 'nur für Nahkämpfer',
       arrowWard: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jeden Pfeil abprallen zu lassen',
       thrown: 'Wird auf nahende Feinde geworfen',
