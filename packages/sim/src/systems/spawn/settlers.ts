@@ -45,6 +45,8 @@ import { holdToGatherGood } from '../economy/gather-goods.js';
 import { jobCanHarvestGood, syncWorkFlagToJob } from '../economy/work-flag.js';
 import { formCarriedGoods } from '../equipment/index.js';
 import { rollInitialNeed } from '../lifecycle/needs/index.js';
+import { unitHitpoints } from '../lifecycle/unit-health.js';
+import { ruledUnitPool } from '../match/strength-rules.js';
 import { evictSettlerFromBlockedSpawn } from '../movement/evict.js';
 import { anchorAtFeet, stampDefaultStance } from '../orders/index.js';
 import { startingProgress } from '../progression/experience.js';
@@ -57,6 +59,8 @@ import {
 } from '../readviews/index.js';
 import { attachAuthoredBuildings, attachAuthoredVehicle } from './attach.js';
 
+export { HUMAN_HITPOINTS } from '../lifecycle/unit-health.js';
+
 /**
  * The data of a settler to create: the `spawnSettler` command payload minus its `kind`, so a scene's direct
  * pre-tick-0 placement and the runtime command share one entity-assembly path. `x`/`y` are half-cell node
@@ -67,11 +71,6 @@ export type SettlerSpec = Omit<
   Extract<Command, { kind: 'spawnSettler' }>,
   'kind' | 'home' | 'workplace' | 'vehicle'
 >;
-
-export { HUMAN_HITPOINTS } from '../lifecycle/unit-health.js';
-
-import { unitHitpoints } from '../lifecycle/unit-health.js';
-import { ruledUnitPool } from '../match/strength-rules.js';
 
 /** The idle/unemployed job sentinel: the command wire form of `jobType: null`, since a command field cannot
  *  carry null. Valid on any content, including one whose job table starts at typeId 1. */
@@ -123,6 +122,37 @@ function spawnedSpecies(content: ContentSet, spec: SettlerSpec): number | undefi
   const person =
     spec.jobType !== undefined || spec.stage !== undefined || spec.female === true || spec.hero !== undefined;
   return person ? null : spec.species;
+}
+
+/** The armor class of `hero`, fixed by the job he is played as; undefined for one with none. */
+function heroArmorClass(content: ContentSet, hero: number): number | undefined {
+  const played = heroJob(content, hero);
+  return played === undefined ? undefined : contentIndex(content).jobs.get(played)?.fixedArmorType;
+}
+
+/**
+ * What a spawned `hero` wears, undefined for one with nothing. His weapon, armor and shoes are part of the
+ * authored class, not player-controlled inventory: the weapon of the same (tribe, job) record combat uses
+ * and the good of his fixed armor, so map placement, mission `sethuman` and admin spawning all produce the
+ * same loadout. The bag is the one part a spawn may fill, with the goods a hero may carry.
+ */
+function heroEquipment(content: ContentSet, spec: SettlerSpec, hero: number): SettlerEquipment | undefined {
+  const index = contentIndex(content);
+  const played = heroJob(content, hero);
+  const weapon =
+    played === undefined ? undefined : index.weaponsByTribeAndJob.get(spec.tribe)?.get(played)?.goodType;
+  const armorClass = heroArmorClass(content, hero);
+  const armor = armorClass === undefined ? undefined : index.armor.get(armorClass)?.goodType;
+  const shoes = index.goodTypeBySlug.get(HERO_SHOES_GOOD);
+  const bag = (spec.equipment?.misc ?? []).filter((slot) => heroCarries(content, slot));
+  if (weapon === undefined && armor === undefined && shoes === undefined && bag.length === 0)
+    return undefined;
+  return {
+    ...(weapon !== undefined ? { weapon: { goodType: weapon } } : {}),
+    ...(armor !== undefined ? { armor: { goodType: armor } } : {}),
+    ...(shoes !== undefined ? { boots: { goodType: shoes } } : {}),
+    ...(bag.length > 0 ? { misc: bag } : {}),
+  };
 }
 
 /**
@@ -202,44 +232,13 @@ export function createSettler(
     spec.hitpoints !== undefined && spec.hitpoints > 0 ? spec.hitpoints : unitHitpoints(content, species);
   const hitpoints = ruledUnitPool(world, spec.owner, stock);
   world.add(e, Health, { hitpoints, max: hitpoints });
-  const index = contentIndex(content);
-  // A hero's gear is his hero's: the rows of the job he is played as.
-  const heroPlayed = hero === undefined ? undefined : heroJob(content, hero);
-  const fixedHeroArmor = heroPlayed === undefined ? undefined : index.jobs.get(heroPlayed)?.fixedArmorType;
-  const armorClass = fixedHeroArmor ?? spec.armorClass;
+  const armorClass = (hero === undefined ? undefined : heroArmorClass(content, hero)) ?? spec.armorClass;
   if (armorClass !== undefined && armorClass > 0) {
     world.add(e, Armor, { armorClass });
   }
-  // A hero's weapon, armor and shoes are part of the authored class, not player-controlled inventory.
-  // Resolve the weapon from the same (tribe, job) record combat uses and the armor good from the fixed
-  // armor type, so map placement, mission `sethuman` and admin spawning all produce the same loadout.
-  const fixedHeroWeapon =
-    heroPlayed === undefined
-      ? undefined
-      : index.weaponsByTribeAndJob.get(spec.tribe)?.get(heroPlayed)?.goodType;
-  const fixedHeroArmorGood =
-    fixedHeroArmor === undefined ? undefined : index.armor.get(fixedHeroArmor)?.goodType;
-  const isHero = hero !== undefined;
-  const heroShoes = isHero ? index.goodTypeBySlug.get(HERO_SHOES_GOOD) : undefined;
-  // The bag is the one part of a hero's gear a spawn may fill, with the goods a hero may carry.
-  const heroBag = isHero ? (spec.equipment?.misc ?? []).filter((slot) => heroCarries(content, slot)) : [];
-  if (
-    isHero &&
-    (fixedHeroWeapon !== undefined ||
-      fixedHeroArmorGood !== undefined ||
-      heroShoes !== undefined ||
-      heroBag.length > 0)
-  ) {
-    world.add(
-      e,
-      Equipment,
-      equipmentFromCommand({
-        ...(fixedHeroWeapon !== undefined ? { weapon: { goodType: fixedHeroWeapon } } : {}),
-        ...(fixedHeroArmorGood !== undefined ? { armor: { goodType: fixedHeroArmorGood } } : {}),
-        ...(heroShoes !== undefined ? { boots: { goodType: heroShoes } } : {}),
-        ...(heroBag.length > 0 ? { misc: heroBag } : {}),
-      }),
-    );
+  const heroGear = hero === undefined ? undefined : heroEquipment(content, spec, hero);
+  if (heroGear !== undefined) {
+    world.add(e, Equipment, equipmentFromCommand(heroGear));
   } else if (mayChangeEquipment(world, e)) {
     // A woman and a child wear nothing, so a payload's equipment for them is dropped.
     const equipment = fittingEquipment(content, spec.equipment);
@@ -250,7 +249,7 @@ export function createSettler(
   }
   stampOwner(world, e, spec.owner);
   stampMissionId(world, e, spec.missionId);
-  stampMissionBehaviour(world, e, (spec.behaviourFlags ?? 0) | (isHero ? HERO_BEHAVIOUR : 0));
+  stampMissionBehaviour(world, e, (spec.behaviourFlags ?? 0) | (hero !== undefined ? HERO_BEHAVIOUR : 0));
   if (spec.nameStringId !== undefined) nameHuman(world, e, spec.nameStringId);
   if (spec.paletteRecipes !== undefined && spec.paletteRecipes.length > 0) {
     world.add(e, ScriptedLook, { recipes: [...spec.paletteRecipes] });
