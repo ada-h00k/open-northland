@@ -17,6 +17,7 @@ import {
   hasMissionBehaviour,
   healthOf,
   heldWeaponGood,
+  heroOfComponents,
   isInvulnerable,
   num,
   ownerPlayerOf,
@@ -28,7 +29,7 @@ import {
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
 import { countdownText } from '../../countdown.js';
-import type { Comp, UnitPanelModelContext } from './context.js';
+import { type Comp, goodDef, type UnitPanelModelContext } from './context.js';
 import { templeBlessing } from './temple-fire.js';
 
 /** The states the panel shows acting on a person, in the strip's fixed order: the harmful ones first, the
@@ -122,11 +123,13 @@ export function activeEffects(
   const tick = snapshot.tick;
   const comps = ent.components as Comp;
   const effects: ActiveEffect[] = [];
-  const held = heldEffect(comps, tick) ?? chilledEffect(comps, tick);
+  const held = heldEffect(comps, tick);
   if (held !== null) effects.push(held);
+  const chilled = held?.kind === 'frozen' ? null : chilledEffect(comps, tick);
+  if (chilled !== null) effects.push(chilled);
   const blessed = !options.foreign && isBlessed(ctx, snapshot, ent);
   if (options.needs) effects.push(...needEffects(ctx, snapshot, ent, blessed));
-  if (blessed) effects.push(blessedEffect(options.needs));
+  if (blessed) effects.push(blessedEffect(options.needs && needsMove(ent)));
   if (!options.foreign) effects.push(...mapEffects(ent, comps));
   return effects.sort((a, b) => ACTIVE_EFFECT_ORDER.indexOf(a.kind) - ACTIVE_EFFECT_ORDER.indexOf(b.kind));
 }
@@ -142,7 +145,7 @@ function needEffects(
   if (needs === undefined) return [];
   const { tick } = snapshot;
   const effects: ActiveEffect[] = [];
-  if (starves(snapshot, ent, needs, tick)) effects.push(starvingEffect(ent, blessed));
+  if (starves(snapshot, ent, needs, tick)) effects.push(starvingEffect(ctx, ent, blessed));
   const tiredness = components.tirednessOfNeeds(needs);
   if (tiredness !== 'rested') effects.push(tiredEffect(ctx, ent.components as Comp, tiredness));
   if (lacksFaith(ctx, ent, needs)) {
@@ -184,13 +187,14 @@ function starves(
   return owner === undefined || !seatInvulnerable(snapshot, owner);
 }
 
-/** Starving, with the time his Health lasts, unless a blessing heals him faster than hunger wounds him. */
-function starvingEffect(ent: SnapshotEntity, blessed: boolean): ActiveEffect {
+/** Starving, with the time his Health lasts, unless a blessing heals him faster than hunger wounds him or
+ *  the healing draught he carries will put his death off. */
+function starvingEffect(ctx: UnitPanelModelContext, ent: SnapshotEntity, blessed: boolean): ActiveEffect {
   const copy = messages().hud.effects.starving;
   const perSecond = systems.STARVATION_HITPOINTS_PER_TICK * TICKS_PER_SECOND;
   const hitpoints = healthOf(ent)?.hitpoints;
   const until =
-    hitpoints === undefined || blessed
+    hitpoints === undefined || blessed || carriesHealingDraught(ctx, ent.components as Comp)
       ? copy.until
       : formatMessage(copy.untilDeath, { time: countdownText(hitpoints / perSecond) });
   return effect(
@@ -198,6 +202,17 @@ function starvingEffect(ent: SnapshotEntity, blessed: boolean): ActiveEffect {
     { title: copy.title, text: formatMessage(copy.text, { hp: perSecond }) },
     { until },
   );
+}
+
+/** Whether his bag holds a draught he drinks as his wounds deepen. */
+function carriesHealingDraught(ctx: UnitPanelModelContext, comps: Comp): boolean {
+  const bag = (comps.Equipment as { misc?: unknown } | undefined)?.misc;
+  if (!Array.isArray(bag)) return false;
+  return bag.some((held: { goodType?: unknown } | null) => {
+    const good = num(held?.goodType);
+    const equip = good === undefined ? undefined : goodDef(ctx, good)?.equip;
+    return equip?.restorePct?.healthMax !== undefined && equip.stopsToDrink !== true;
+  });
 }
 
 /** Tiredness: a slower step and swing, and a bowman's lost accuracy where his tiredness costs him any. */
@@ -315,7 +330,14 @@ function isBlessed(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: Sna
   });
 }
 
-function blessedEffect(needs: boolean): ActiveEffect {
+/** Whether the person's need bars change at all: a script or a hero's nature holds some still. */
+function needsMove(ent: SnapshotEntity): boolean {
+  const needs = storedNeedsOf(ent);
+  return needs !== undefined && needs.drain !== 'none';
+}
+
+/** The blessing, with what it does for Religion when `religion` moves. */
+function blessedEffect(religion: boolean): ActiveEffect {
   const copy = messages().hud.effects.blessed;
   const values = {
     hp: systems.TEMPLE_AURA_HITPOINTS,
@@ -324,12 +346,13 @@ function blessedEffect(needs: boolean): ActiveEffect {
   };
   return effect(
     'blessed',
-    { title: copy.title, text: formatMessage(needs ? copy.textReligion : copy.text, values) },
+    { title: copy.title, text: formatMessage(religion ? copy.textReligion : copy.text, values) },
     { until: copy.until },
   );
 }
 
-/** What the map set on the person that changes one of his numbers, an effect each. */
+/** What the map set on the person that changes one of his numbers, an effect each. What every hero is
+ *  created with is his nature, not the map's doing, and is left out. */
 function mapEffects(ent: SnapshotEntity, comps: Comp): ActiveEffect[] {
   const copy = messages().hud.effects;
   const effects: ActiveEffect[] = [];
@@ -337,7 +360,8 @@ function mapEffects(ent: SnapshotEntity, comps: Comp): ActiveEffect[] {
     const { title, text } = copy.byMap[kind];
     effects.push(effect(kind, { title, text: formatMessage(text, { pct }) }, { until: copy.setByMap }));
   };
-  const has = (bit: number): boolean => hasMissionBehaviour(ent, bit);
+  const innate = heroOfComponents(comps) === undefined ? 0 : systems.HERO_BEHAVIOUR;
+  const has = (bit: number): boolean => (innate & bit) === 0 && hasMissionBehaviour(ent, bit);
   if (comps.FrostBlows !== undefined) add('frostBlows');
   if (has(MISSION_BEHAVIOUR.NEEDS_FROZEN)) add('needsNothing');
   if (has(MISSION_BEHAVIOUR.INVULNERABLE)) add('unharmable');

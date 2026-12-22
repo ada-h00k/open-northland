@@ -531,7 +531,7 @@ export const chsGame = {
       stunned: { title: '眼冒金星', text: '重击打断了攻击。无法移动或战斗。' },
       starving: {
         title: '挨饿',
-        text: '每秒失去 {hp} 点生命值，伤口不会愈合。',
+        text: '每秒失去 {hp} 点生命值。',
         until: '吃东西后消失。',
         untilDeath: '再不进食，{time} 后死亡。',
       },
@@ -561,7 +561,7 @@ export const chsGame = {
         unharmable: { title: '刀枪不入', text: '攻击、射击和饥饿都不会减少生命值。' },
         slow: { title: '步履蹒跚', text: '行走慢 {pct}%。' },
         fast: { title: '健步如飞', text: '行走快 {pct}%。' },
-        noExperience: { title: '学无所成', text: '工作不会获得经验。' },
+        noExperience: { title: '学无所成', text: '不会获得经验。' },
         shoesLast: { title: '穿不坏的鞋', text: '走路不会磨损鞋子。' },
         ageless: { title: '长不大', text: '一直是孩子。' },
       },

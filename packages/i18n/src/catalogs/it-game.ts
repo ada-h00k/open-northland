@@ -544,7 +544,7 @@ export const itGame = {
       },
       starving: {
         title: 'Muore di fame',
-        text: 'Perde {hp} di Salute al secondo e le ferite non guariscono.',
+        text: 'Perde {hp} di Salute al secondo.',
         until: 'Finisce con un pasto.',
         untilDeath: 'Senza un pasto, morte tra {time}.',
       },
@@ -588,7 +588,7 @@ export const itGame = {
         unharmable: { title: 'Invulnerabile', text: 'Colpi, frecce e fame non tolgono Salute.' },
         slow: { title: 'Si trascina', text: 'Cammina il {pct}% più lentamente.' },
         fast: { title: 'Piè veloce', text: 'Cammina il {pct}% più velocemente.' },
-        noExperience: { title: 'Non impara nulla', text: 'Il lavoro non dà esperienza.' },
+        noExperience: { title: 'Non impara nulla', text: 'Non acquisisce esperienza.' },
         shoesLast: { title: 'Scarpe indistruttibili', text: 'Camminare non consuma le scarpe.' },
         ageless: { title: 'Non cresce', text: 'Resta bambino.' },
       },

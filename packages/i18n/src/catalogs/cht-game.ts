@@ -531,7 +531,7 @@ export const chtGame = {
       stunned: { title: '眼冒金星', text: '重擊打斷了攻擊。無法移動或戰鬥。' },
       starving: {
         title: '挨餓',
-        text: '每秒失去 {hp} 點生命值，傷口不會癒合。',
+        text: '每秒失去 {hp} 點生命值。',
         until: '吃東西後消失。',
         untilDeath: '再不進食，{time} 後死亡。',
       },
@@ -561,7 +561,7 @@ export const chtGame = {
         unharmable: { title: '刀槍不入', text: '攻擊、射擊和飢餓都不會減少生命值。' },
         slow: { title: '步履蹣跚', text: '行走慢 {pct}%。' },
         fast: { title: '健步如飛', text: '行走快 {pct}%。' },
-        noExperience: { title: '學無所成', text: '工作不會獲得經驗。' },
+        noExperience: { title: '學無所成', text: '不會獲得經驗。' },
         shoesLast: { title: '穿不壞的鞋', text: '走路不會磨損鞋子。' },
         ageless: { title: '長不大', text: '一直是孩子。' },
       },

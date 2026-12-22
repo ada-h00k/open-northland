@@ -545,7 +545,7 @@ export const enGame = {
       stunned: { title: 'Seeing stars', text: 'A critical hit broke the attack. Cannot move or fight.' },
       starving: {
         title: 'Starving',
-        text: 'Loses {hp} Health a second and wounds do not heal.',
+        text: 'Loses {hp} Health a second.',
         until: 'Ends with a meal.',
         untilDeath: 'Without a meal, death comes in {time}.',
       },
@@ -589,7 +589,7 @@ export const enGame = {
         unharmable: { title: 'Cannot be harmed', text: 'Blows, shots and hunger take no Health.' },
         slow: { title: 'Drags along', text: 'Walks {pct}% slower.' },
         fast: { title: 'Fleet of foot', text: 'Walks {pct}% faster.' },
-        noExperience: { title: 'Learns nothing', text: 'Work earns no experience.' },
+        noExperience: { title: 'Learns nothing', text: 'Gains no experience.' },
         shoesLast: { title: 'Boots that never wear', text: 'Walking does not wear the shoes out.' },
         ageless: { title: 'Never grows up', text: 'Stays a child.' },
       },

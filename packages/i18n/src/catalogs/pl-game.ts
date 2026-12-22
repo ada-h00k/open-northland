@@ -538,7 +538,7 @@ export const plGame = {
       },
       starving: {
         title: 'Głoduje',
-        text: 'Traci {hp} Zdrowia na sekundę, a rany się nie goją.',
+        text: 'Traci {hp} Zdrowia na sekundę.',
         until: 'Mija po posiłku.',
         untilDeath: 'Bez posiłku śmierć za {time}.',
       },
@@ -580,7 +580,7 @@ export const plGame = {
         unharmable: { title: 'Nie do zranienia', text: 'Ciosy, strzały ani głód nie odbierają Zdrowia.' },
         slow: { title: 'Wlecze się', text: 'Chodzi o {pct}% wolniej.' },
         fast: { title: 'Pędzi co sił', text: 'Chodzi o {pct}% szybciej.' },
-        noExperience: { title: 'Nie nabiera wprawy', text: 'Praca nie daje doświadczenia.' },
+        noExperience: { title: 'Nie nabiera wprawy', text: 'Nie zdobywa doświadczenia.' },
         shoesLast: { title: 'Buty nie do zdarcia', text: 'Chodzenie nie zużywa butów.' },
         ageless: { title: 'Nie dorasta', text: 'Pozostaje dzieckiem.' },
       },

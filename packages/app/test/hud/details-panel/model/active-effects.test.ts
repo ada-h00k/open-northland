@@ -1,4 +1,9 @@
-import { GOOD_BOW_SHORT, GOOD_SHOES, GOOD_SWORD_SHORT } from '@open-northland/content/catalog/ids/index';
+import {
+  GOOD_BOW_SHORT,
+  GOOD_POTION_HEAL_BIG,
+  GOOD_SHOES,
+  GOOD_SWORD_SHORT,
+} from '@open-northland/content/catalog/ids/index';
 import { JOB_SMITH, JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
@@ -51,6 +56,7 @@ const TEMPLE_ID = 2;
 const standing = (needs: Record<string, unknown> = {}, extra: Record<string, unknown> = {}): EntitySnapshot =>
   soldier(GOOD_SWORD_SHORT, 0, needs, { Owner: { player: OWNER }, Position: { x: 0, y: 0 }, ...extra });
 
+const NODES_PER_CELL = 2;
 /** A temple of `owner` whose anchor lies `nodes` half-cell nodes east of the map's corner. */
 function temple(nodes: number, blessing = true, owner = OWNER): EntitySnapshot {
   return {
@@ -62,13 +68,12 @@ function temple(nodes: number, blessing = true, owner = OWNER): EntitySnapshot {
     },
   };
 }
-const NODES_PER_CELL = 2;
 
 function besideTemple(
   ent: EntitySnapshot,
   building: EntitySnapshot,
   over: Partial<UnitPanelModelContext> = {},
-  options = OWN,
+  options: { needs: boolean; foreign: boolean } = OWN,
 ) {
   return activeEffects({ ...sandboxCtx(), ...over }, snapshotOf([ent, building]), ent, options);
 }
@@ -142,7 +147,7 @@ describe('active effects', () => {
         kind: 'starving',
         tone: 'danger',
         title: 'Głoduje',
-        text: `Traci ${perSecond} Zdrowia na sekundę, a rany się nie goją.`,
+        text: `Traci ${perSecond} Zdrowia na sekundę.`,
         secondsLeft: null,
         until: 'Bez posiłku śmierć za 1:15.',
       },
@@ -179,7 +184,7 @@ describe('active effects', () => {
     ]);
   });
 
-  it('lists a stun with what is left of it, another seat’s man’s too', () => {
+  it('lists a stun with what is left of it beside the frost, another seat’s man’s too', () => {
     const elapsed = TICKS_PER_SECOND;
     const stunned = soldier(
       GOOD_SWORD_SHORT,
@@ -188,6 +193,7 @@ describe('active effects', () => {
       {
         CurrentAtomic: { effect: { kind: 'stunned' }, duration: systems.CRITICAL_STUN_TICKS },
         AtomicClock: { startedAt: 0 },
+        Frost: { amount: HALF_FROST, tick: 0 },
       },
     );
     expect(effectsOf(stunned, { needs: false, foreign: true }, elapsed)).toMatchObject([
@@ -196,6 +202,7 @@ describe('active effects', () => {
         tone: 'danger',
         secondsLeft: (systems.CRITICAL_STUN_TICKS - elapsed) / TICKS_PER_SECOND,
       },
+      { kind: 'chilled' },
     ]);
   });
 
@@ -237,12 +244,20 @@ describe('active effects', () => {
     expect(besideTemple(standing(), temple(0), {}, { needs: false, foreign: true })).toEqual([]);
   });
 
-  it('names no hour of death for a starving man a blessing heals faster', () => {
-    const starving = standing({ hunger: ONE }, { Health: { hitpoints: 100, max: 5000 } });
-    expect(besideTemple(starving, temple(0))[0]).toMatchObject({
-      kind: 'starving',
-      until: 'Mija po posiłku.',
-    });
+  it('promises no Religion from the blessing to a person whose needs stand still', () => {
+    const [blessed] = besideTemple(standing({ drain: 'none' }), temple(0));
+    expect(blessed?.text).toBe('Zdrowie rośnie o 50 na sekundę, nawet do 150%.');
+  });
+
+  it('names no hour of death for a starving man a blessing or a healing draught keeps up', () => {
+    const Health = { hitpoints: 100, max: 5000 };
+    const postponed = { kind: 'starving', until: 'Mija po posiłku.' };
+    expect(besideTemple(standing({ hunger: ONE }, { Health }), temple(0))[0]).toMatchObject(postponed);
+    const Equipment = {
+      weapon: { goodType: GOOD_SWORD_SHORT, degreeOfUse: 0 },
+      misc: [{ goodType: GOOD_POTION_HEAL_BIG, degreeOfUse: 0 }],
+    };
+    expect(effectsOf(standing({ hunger: ONE }, { Health, Equipment }))[0]).toMatchObject(postponed);
   });
 
   it('lists what the map set on the person, an entry each, but not on another seat’s', () => {
@@ -264,6 +279,17 @@ describe('active effects', () => {
       until: 'Tak ustawiła mapa.',
     });
     expect(effectsOf(ruled, { needs: false, foreign: true })).toEqual([]);
+  });
+
+  it('leaves out what every hero is created with, but not what the map adds to him', () => {
+    const flags = systems.HERO_BEHAVIOUR | MISSION_BEHAVIOUR.INVULNERABLE;
+    const hero = soldier(
+      GOOD_SWORD_SHORT,
+      0,
+      { drain: 'none' },
+      { Hero: { hero: 1 }, MissionBehaviour: { flags } },
+    );
+    expect(kindsOf(effectsOf(hero))).toEqual(['unharmable']);
   });
 
   it('orders the effects gravest first, then the helpful ones, then the map’s', () => {

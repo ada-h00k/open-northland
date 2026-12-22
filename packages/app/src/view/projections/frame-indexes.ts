@@ -107,6 +107,9 @@ export const FRAME_INDEX_READERS: readonly AppFrameIndexReader[] = [
   { name: 'peace rule', read: (snapshot) => peaceHoldsUntilTickOf(snapshot) },
   // A storehouse's shelves in the building panel and the storage-full note.
   { name: 'storage rule', read: (snapshot) => storageCapacityFactorOf(snapshot) },
+  // The settler panel's states read both per tick while a person is selected.
+  { name: 'temples', read: (snapshot) => entitiesWith(snapshot, 'TempleFire') },
+  { name: 'invulnerable seats', read: (snapshot) => entitiesWith(snapshot, 'InvulnerableSeats') },
   { name: 'actors', read: (snapshot) => actorIdsOf(snapshot) },
   { name: 'minimap layers', read: (snapshot) => readMinimapIndexes(snapshot) },
   { name: 'minimap standing nodes', read: (snapshot) => standingNodesRevision(snapshot, NO_GOODS) },
