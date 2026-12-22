@@ -11,7 +11,6 @@ export {
 } from './harvest.js';
 export {
   dropOrStackGood,
-  placeUnitOnTile,
   reapEmptyLoosePile,
   setDownAtFeet,
   spillOverRings,

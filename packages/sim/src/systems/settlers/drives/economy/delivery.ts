@@ -99,7 +99,6 @@ export function planDelivery(
   load: { goodType: number; amount: number },
 ): void {
   const { world, ctx, terrain, entity, here, targets } = plan;
-  const worker = plan;
   const store = deliveryTargetFor(plan, load.goodType);
 
   if (store === null) {
@@ -143,7 +142,7 @@ export function planDelivery(
       amount: topUp.amount,
     });
     atOrWalk(world, entity, here, interactionCell(world, ctx, terrain, topUp.from, here), () =>
-      startPickup(world, ctx, entity, worker.identity, topUp.from, topUp.goodType, topUp.amount),
+      startPickup(world, ctx, entity, plan.identity, topUp.from, topUp.goodType, topUp.amount),
     );
     return;
   }
@@ -193,7 +192,7 @@ export function planDelivery(
     world.remove(entity, YardDeliveryRoute);
     if (liftsWithHaulingCart(world, entity)) {
       const aboard = haulingCartHoldGood(world, ctx.content, entity, load.goodType);
-      startCartUnload(world, ctx, entity, worker.identity, store, aboard);
+      startCartUnload(world, ctx, entity, plan.identity, store, aboard);
       return;
     }
     startAtomic(
@@ -201,7 +200,7 @@ export function planDelivery(
       entity,
       PILEUP_ATOMIC_ID,
       { kind: 'pileup', store },
-      atomicDuration(ctx.content, worker.identity, PILEUP_ATOMIC_ID),
+      atomicDuration(ctx.content, plan.identity, PILEUP_ATOMIC_ID),
       store,
     );
   });

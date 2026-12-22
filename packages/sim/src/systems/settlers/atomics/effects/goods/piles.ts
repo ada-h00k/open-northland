@@ -100,7 +100,7 @@ export function stackOntoTile(world: World, x: Fixed, y: Fixed, good: number, wa
  * trades a cosmetic overlap for goods conservation. A multi-unit set-down belongs in
  * {@link spillOverRings}.
  */
-export function placeUnitOnTile(world: World, x: Fixed, y: Fixed, good: number): void {
+function placeUnitOnTile(world: World, x: Fixed, y: Fixed, good: number): void {
   if (stackOntoTile(world, x, y, good, 1) > 0) return;
   const pile = world.create();
   world.add(pile, Position, { x, y });

@@ -37,7 +37,7 @@ const DRILL_COIN_GOOD_SLUG = 'coin';
 
 /** The personal fight points from which a soldier of `tribe` may no longer drill: his nation's
  *  `soldierDrillLimit`, else {@link COIN_DRILL_LIMIT}. */
-export function coinDrillLimitOf(content: ContentSet, tribe: number): number {
+function coinDrillLimitOf(content: ContentSet, tribe: number): number {
   return soldierDrillLimitOf(content, tribe) ?? COIN_DRILL_LIMIT;
 }
 

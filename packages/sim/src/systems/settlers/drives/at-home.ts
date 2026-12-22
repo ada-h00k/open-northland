@@ -37,9 +37,9 @@ interface HomeRound {
 }
 
 /**
- * The round the at-home chain serves `e` next, rest first, then a meal off the family larder; null when `e` is not indoors in a home it uses, another system holds it there, or no bar it
- * can still top up. A round whose clip moves no bar is skipped, or the chain would hold the settler in its
- * house for good.
+ * The round the at-home chain serves `e` next, rest first, then a meal off the family larder. Null when `e`
+ * is not indoors in a home it uses, when another system holds it there and when no bar is left it can top
+ * up. A round whose clip moves no bar is skipped, or the chain would hold the settler in its house for good.
  */
 function nextHomeRound(world: World, ctx: SystemContext, supply: SupplyTally, e: Entity): HomeRound | null {
   if (!needsEnabled(world) || !carriesNeeds(world, ctx.content, e)) return null;
@@ -67,7 +67,7 @@ function nextHomeRound(world: World, ctx: SystemContext, supply: SupplyTally, e:
 }
 
 /** Whether the clip this settler plays for `atomicId` pays anything into `channel`. */
-export function homeClipServes(
+function homeClipServes(
   ctx: SystemContext,
   settler: SettlerIdentity,
   atomicId: number,

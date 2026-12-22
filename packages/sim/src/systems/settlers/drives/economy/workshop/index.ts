@@ -345,7 +345,6 @@ export function planWorkshopSupplier(
   idle: IdleStands,
 ): void {
   const { world, ctx } = plan;
-  const worker = plan;
   const recipe = mergedRecipeOf(world, ctx, workplace);
   const supply = seatClaims.carrierRecipe(world, ctx, workplace);
   const area = haulFlagArea(plan);
@@ -366,7 +365,7 @@ export function planWorkshopSupplier(
   // A carrier that is itself the workplace's operator keeps standing on the door so the production
   // presence gate still fires; one at a workshop run by other operators, or at a house that fills
   // itself, drives nothing and may loiter.
-  const drivesProduction = recipe !== undefined && isWorkplaceOperator(world, ctx, workplace, worker.jobType);
+  const drivesProduction = recipe !== undefined && isWorkplaceOperator(world, ctx, workplace, plan.jobType);
   if (area === null || drivesProduction) {
     loiterByDoor(plan, workplace, spacing, drivesProduction, idle);
     return;

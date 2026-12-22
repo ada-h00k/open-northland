@@ -27,7 +27,7 @@ export function inputWantedBy(
   let consumed = false;
   for (const recipe of recipes) {
     if (recipe.outputs.some((output) => output.goodType === goodType)) return true;
-    if (!recipe.inputs.some((input) => input.goodType === goodType)) continue;
+    if (!consumes(recipe)) continue;
     consumed = true;
     if (recipe.outputs.every((output) => allowed(output.goodType))) return true;
   }

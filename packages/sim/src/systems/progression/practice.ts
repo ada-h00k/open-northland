@@ -108,7 +108,7 @@ export type PracticeRefusal = 'house' | 'trade' | 'mastered' | 'cap' | 'cooldown
  * minus the lowest reading, work skill at his nation's curve plus practice, among the trade's tracks he
  * has skill in; 100 without skill in it. At 0 every worked track reads full, so a session buys nothing. Our rule.
  */
-export function practiceHeadroom(
+function practiceHeadroom(
   content: ContentSet,
   tribe: number,
   jobType: number,

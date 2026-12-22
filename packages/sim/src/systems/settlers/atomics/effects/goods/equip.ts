@@ -16,9 +16,6 @@ import type { SystemContext } from '../../../../context.js';
 import { formsInBag, formWithHeldPart, goodsSetDownFrom, startMending } from '../../../../equipment/index.js';
 import { exportedGoodForm } from '../../../../readviews/food.js';
 
-/** An equip errand lifts one unit into one slot, the amount its fetch claims at the source. */
-export const EQUIP_FETCH_UNITS = 1;
-
 import { accessibleStockAmounts, setAccessibleStockAmount } from '../../../../stores/index.js';
 import { cappedByStorageMinimum } from '../../../targets/stores/storage-reserve.js';
 import { addCarry } from './carry.js';
@@ -26,6 +23,9 @@ import { reapEmptyLoosePile, setDownAtFeet } from './piles.js';
 import { pileupIntoStore } from './transfer.js';
 import { unwieldWeapon, wieldWeaponGood } from './weapon-class.js';
 import { isUsed } from './wear.js';
+
+/** An equip errand lifts one unit into one slot, the amount its fetch claims at the source. */
+export const EQUIP_FETCH_UNITS = 1;
 
 // Take-off rule: a part-used unit is destroyed when it is taken off or swapped out, a fresh one survives.
 // Source basis, the game manual p. 27: "Partly used items (potions, shoes, ...) you drop are lost. Unused

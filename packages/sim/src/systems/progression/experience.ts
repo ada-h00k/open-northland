@@ -412,7 +412,7 @@ export type FightBlowTarget = 'living' | 'structure';
 export const STRUCTURE_BLOW_SHARE = { numerator: 1, denominator: 4 } as const;
 
 /** The stored units a whole attack clip of `clipTicks` at `rate` earns its striker on `target`. */
-export function strikerFightUnits(rate: FightPointsRate, clipTicks: number, target: FightBlowTarget): number {
+function strikerFightUnits(rate: FightPointsRate, clipTicks: number, target: FightBlowTarget): number {
   const units = clipTicks * fightUnitsPerClipTick(rate);
   if (target === 'living') return units;
   return Math.floor((units * STRUCTURE_BLOW_SHARE.numerator) / STRUCTURE_BLOW_SHARE.denominator);
@@ -432,7 +432,7 @@ export const WHOLE_CLIP: BlowShare = { event: 0, events: 1 };
  * Event `share.event`'s part of a whole clip's `units`: the clip's units cut at `floor(units * k / events)`,
  * so the events of one clip sum to exactly the clip's units and a remainder unit falls to a later event.
  */
-export function sharedFightUnits(units: number, share: BlowShare): number {
+function sharedFightUnits(units: number, share: BlowShare): number {
   const { event, events } = share;
   return Math.floor((units * (event + 1)) / events) - Math.floor((units * event) / events);
 }

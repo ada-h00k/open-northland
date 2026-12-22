@@ -124,10 +124,10 @@ export function planShelterRung(pass: PlannerPass, e: Entity, settler: SettlerId
 }
 
 /** A needs drive pulled `e` away, so it is no longer inside whatever it was waiting in - unless it is the
- *  home the sleep or pray rung just put it in, or a garrison that served its need on the spot and is
- *  still holding the tower. A hunter's chase is the only engagement that reaches a needs rung; dropping
- *  it and the prey hold keeps the CombatSystem off the errand, and the hunter picks its prey afresh once
- *  the need is met. A drink pulls it nowhere: it keeps its house, its post and its hunt. */
+ *  home it now sleeps or eats in, or a garrison that served its need on the spot and is still holding the
+ *  tower. A hunter's chase is the only engagement that reaches a needs rung; dropping it and the prey hold
+ *  keeps the CombatSystem off the errand, and the hunter picks its prey afresh once the need is met. A
+ *  drink pulls it nowhere: it keeps its house, its post and its hunt. */
 function leaveForNeed(world: World, e: Entity): void {
   if (drinks(world, e)) return;
   if (!isServedAtHome(world, e) && !holdsPostThroughNeed(world, e)) stepOut(world, e);

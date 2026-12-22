@@ -151,7 +151,6 @@ export function pileupIntoStore(world: World, ctx: SystemContext, settler: Entit
   // by the home. Crockery spends one durability use per delivery batch, as in the original.
   const cooking = actionHomeQualityFor(ctx, 'cooking');
   if (
-    moved > 0 &&
     isFood(ctx, slot.goodType) &&
     cooking !== undefined &&
     spendHomeQuality(world, store, 'cooking', cooking.useCost)
