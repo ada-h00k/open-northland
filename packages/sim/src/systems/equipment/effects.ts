@@ -22,7 +22,6 @@ import { applyEquipWear, usesLeftOf, wearStepOf } from './wear.js';
 // axis with no id-specific rules. A spent unit (degreeOfUse >= ONE) grants nothing.
 
 const PERCENT = 100;
-const NO_SLOT = -1;
 
 /** The content equip axis of the good in a live (non-spent) slot, or undefined. */
 function liveEquipOf(content: ContentSet, slot: EquipmentSlot | null | undefined): EquipClass | undefined {
@@ -63,6 +62,30 @@ function carriedEffect<K extends CarriedEffect>(
     if (value !== undefined) return value;
   }
   return undefined;
+}
+
+/** A live good of a misc row, with what one of its equip effects says. */
+export interface CarriedGood<K extends keyof EquipClass> {
+  readonly slot: number;
+  readonly goodType: number;
+  readonly value: NonNullable<EquipClass[K]>;
+}
+
+/** The good of `e`'s misc row that answers for `effect`: the first live one, or null when none has it. */
+export function carriedGoodWith<K extends keyof EquipClass>(
+  world: World,
+  content: ContentSet,
+  e: Entity,
+  effect: K,
+): CarriedGood<K> | null {
+  const misc = world.tryGet(e, Equipment)?.misc;
+  if (misc === undefined) return null;
+  for (let slot = 0; slot < misc.length; slot++) {
+    const held = misc[slot];
+    const value = liveEquipOf(content, held)?.[effect];
+    if (held != null && value != null) return { slot, goodType: held.goodType, value };
+  }
+  return null;
 }
 
 /** Whether `striker` died before its blow or shot landed, so nothing it carries works for it. */
@@ -139,28 +162,21 @@ export function spendPoisonUse(
   attacker: Entity,
   victim: Entity,
 ): EquipPoison | undefined {
-  if (!isPoisonable(world, victim)) return undefined;
-  const misc = world.tryGet(attacker, Equipment)?.misc;
-  if (misc === undefined || isFallen(world, attacker)) return undefined;
-  for (let slot = 0; slot < misc.length; slot++) {
-    const held = misc[slot];
-    const dose = liveEquipOf(ctx.content, held)?.poisonOnHit;
-    if (dose === undefined || held == null) continue;
-    applyEquipWear(world, attacker, 'misc', slot, wearStepOf(ctx, held.goodType));
-    return dose;
-  }
-  return undefined;
+  if (!isPoisonable(world, victim) || isFallen(world, attacker)) return undefined;
+  const vial = carriedGoodWith(world, ctx.content, attacker, 'poisonOnHit');
+  if (vial === null) return undefined;
+  applyEquipWear(world, attacker, 'misc', vial.slot, wearStepOf(ctx, vial.goodType));
+  return vial.value;
 }
 
-/** The misc slot of `shooter` whose live good sets its shots alight, or -1; a dead shooter's sets none. */
-export function burningShotSlotOf(world: World, content: ContentSet, shooter: Entity): number {
-  if (isFallen(world, shooter)) return NO_SLOT;
-  const misc = world.tryGet(shooter, Equipment)?.misc;
-  if (misc === undefined) return NO_SLOT;
-  for (let i = 0; i < misc.length; i++) {
-    if (liveEquipOf(content, misc[i])?.burningShots === true) return i;
-  }
-  return NO_SLOT;
+/** Spend one use of the good `shooter` carries that sets a shot alight, and answer whether he had one
+ *  live; a dead shooter's sets none. */
+export function spendBurningShotUse(world: World, ctx: SystemContext, shooter: Entity): boolean {
+  if (isFallen(world, shooter)) return false;
+  const fire = carriedGoodWith(world, ctx.content, shooter, 'burningShots');
+  if (fire === null) return false;
+  applyEquipWear(world, shooter, 'misc', fire.slot, wearStepOf(ctx, fire.goodType));
+  return true;
 }
 
 /** The fight effects `e`'s misc row carries, each as {@link damageDealtBy} and {@link damageTakenBy} read

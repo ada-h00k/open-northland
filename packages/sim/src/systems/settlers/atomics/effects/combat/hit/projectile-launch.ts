@@ -2,7 +2,6 @@ import { type EquipPoison, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
   BurningShots,
-  Equipment,
   Health,
   Owner,
   Palisade,
@@ -29,13 +28,7 @@ import { buildingBodyNodes } from '../../../../../conflict/target-node.js';
 import { spendThrow } from '../../../../../conflict/thrown.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
-import {
-  applyEquipWear,
-  burningShotSlotOf,
-  frostOnHitPctOf,
-  spendPoisonUse,
-  wearStepOf,
-} from '../../../../../equipment/index.js';
+import { frostOnHitPctOf, spendBurningShotUse, spendPoisonUse } from '../../../../../equipment/index.js';
 import { type BlowShare, personalFightPoints } from '../../../../../progression/index.js';
 import { isHero, trySettlerIdentity } from '../../../../../readviews/index.js';
 import { entityNode } from '../../../../../spatial/nodes.js';
@@ -113,11 +106,7 @@ export function looseSettlerShot(
   const poison = spendPoisonUse(world, ctx, shooter, target);
   // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. The owner's ruling.
   const thrown = weapon.thrown === true;
-  const fireSlot = burningShotSlotOf(world, ctx.content, shooter);
-  const fireGood =
-    thrown || fireSlot < 0 ? undefined : world.get(shooter, Equipment).misc[fireSlot]?.goodType;
-  // A carried good that sets the shot alight spends one use on it.
-  if (fireGood !== undefined) applyEquipWear(world, shooter, 'misc', fireSlot, wearStepOf(ctx, fireGood));
+  const lit = !thrown && spendBurningShotUse(world, ctx, shooter);
   looseProjectile(world, ctx, {
     source: shooter,
     target,
@@ -131,7 +120,7 @@ export function looseSettlerShot(
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
     ...(poison !== undefined ? { poison } : {}),
-    burning: !thrown && (fireGood !== undefined || world.has(shooter, BurningShots)),
+    burning: lit || (!thrown && world.has(shooter, BurningShots)),
   });
 }
 

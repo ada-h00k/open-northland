@@ -10,7 +10,7 @@ export {
 } from './draughts.js';
 export {
   BARE_HANDS_WORK_FACTOR_PCT,
-  burningShotSlotOf,
+  carriedGoodWith,
   carriedStepPenaltyPct,
   carriedStepTicksSaved,
   type DealtBlow,
@@ -20,6 +20,7 @@ export {
   holdsBodyNeeds,
   isCraftingOperator,
   scaledTakenDamage,
+  spendBurningShotUse,
   spendPoisonUse,
   toolProductionBonusPct,
   toolWorkFactorPct,

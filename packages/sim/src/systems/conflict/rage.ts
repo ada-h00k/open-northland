@@ -1,11 +1,9 @@
-import type { EquipRage } from '@open-northland/data';
-import { Age, Equipment, Health, Rage } from '../../components/index.js';
+import { Age, Health, Rage } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
-import { ONE } from '../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { spendSip } from '../equipment/index.js';
+import { carriedGoodWith, spendSip } from '../equipment/index.js';
 import { mayDrinkRageDraught } from '../equipment/rage-drinker.js';
 
 /** A blow in the last seconds of a rage drinks the next sip and extends it; an earlier one saves the
@@ -13,26 +11,6 @@ import { mayDrinkRageDraught } from '../equipment/rage-drinker.js';
 export const RAGE_RENEWAL_SECONDS = 3;
 
 const PERCENT = 100;
-
-interface RageDraught {
-  readonly slot: number;
-  readonly goodType: number;
-  readonly rage: EquipRage;
-}
-
-/** The first live rage draught in `e`'s misc row, or null. */
-function rageDraughtOf(world: World, ctx: SystemContext, e: Entity): RageDraught | null {
-  const misc = world.tryGet(e, Equipment)?.misc;
-  if (misc === undefined) return null;
-  const goods = contentIndex(ctx.content).goods;
-  for (let slot = 0; slot < misc.length; slot++) {
-    const held = misc[slot];
-    if (held == null || held.degreeOfUse >= ONE) continue;
-    const rage = goods.get(held.goodType)?.equip?.rage;
-    if (rage !== undefined) return { slot, goodType: held.goodType, rage };
-  }
-  return null;
-}
 
 /**
  * A blow of `e` took hitpoints or one took `e`'s: a fighter (soldier, hero or fighting monster) who carries
@@ -45,12 +23,12 @@ export function stirRage(world: World, ctx: SystemContext, e: Entity): void {
     if (running.phase === 'spent') return;
     if (running.until - ctx.tick > RAGE_RENEWAL_SECONDS * TICKS_PER_SECOND) return;
   }
-  const draught = rageDraughtOf(world, ctx, e);
+  const draught = carriedGoodWith(world, ctx.content, e, 'rage');
   if (draught === null || world.has(e, Age) || !mayDrinkRageDraught(world, ctx, e)) return;
   const health = world.tryGet(e, Health);
   if (health === undefined || health.hitpoints <= 0) return;
   spendSip(world, ctx, e, draught.slot);
-  const { rage } = draught;
+  const rage = draught.value;
   world.add(e, Rage, {
     phase: 'raging',
     until: Math.max(running?.until ?? ctx.tick, ctx.tick) + rage.seconds * TICKS_PER_SECOND,
