@@ -14,9 +14,10 @@ export type WeaponKind = 'short' | 'long';
 /** What a want holds its stock to. */
 export type StockTarget =
   /** The recruits still to arm ({@link ArmyNeed}), for armour the soldiers without any too
-   *  ({@link StockReads.bareSoldiers}), plus {@link ARMY_RESERVE_UNITS}, or plus `readyStock` once the seat readies its army for its deadline ({@link StockReads.readying}). With a `weapon`
-   *  only that kind's share of the men ({@link StockReads.shortPct}), beside a whole reserve of its own,
-   *  which the draft needs in store before it turns to the kind. */
+   *  ({@link StockReads.bareSoldiers}), plus {@link ARMY_RESERVE_UNITS}, or plus `readyStock` once the seat
+   *  readies its army for its deadline ({@link StockReads.readying}). With a `weapon` only that kind's share
+   *  of the men ({@link StockReads.shortPct}), beside a whole reserve of its own, which the draft needs in
+   *  store before it turns to the kind. */
   | {
       readonly kind: 'army';
       readonly need: ArmyNeed;
@@ -34,7 +35,7 @@ export type StockTarget =
       readonly most?: number;
       readonly spare?: number;
     }
-  /** The full shelf of each `building` the seat owns, or a site's bill, by its stable content id. */
+  /** The shelf each `building` the seat owns declares, or a site's bill, by its stable content id. */
   | { readonly kind: 'fuel'; readonly building: string }
   /** One bill of the yard the seat builds the vehicle good with this stable content id on. */
   | { readonly kind: 'yardBill'; readonly vehicle: string }
@@ -148,15 +149,8 @@ function targetUnits(reads: StockReads, target: StockTarget, goods: readonly num
     }
     case 'bareSoldiers':
       return reads.bareSoldiers();
-    case 'bagged': {
-      let units = target.spare ?? 0;
-      for (const good of goods) {
-        const { users, carrying } = reads.bag(good);
-        const lacking = Math.max(0, shareOf(users, target.pct ?? PERCENT) - carrying);
-        units += target.most === undefined ? lacking : Math.min(lacking, target.most);
-      }
-      return units;
-    }
+    case 'bagged':
+      return (target.spare ?? 0) + sumOver(goods, (good) => bagsLacking(reads, target, good));
     case 'fuel':
       return sumOver(goods, (good) => reads.fuel(target.building, good));
     case 'yardBill':
@@ -169,6 +163,24 @@ function targetUnits(reads: StockReads, target: StockTarget, goods: readonly num
     case 'units':
       return target.units;
   }
+}
+
+type BaggedTarget = Extract<StockTarget, { kind: 'bagged' }>;
+
+/** The men a bagged `target` still wants a unit of `good` for. */
+function bagsLacking(reads: StockReads, target: BaggedTarget, good: number): number {
+  const { users, carrying } = reads.bag(good);
+  const lacking = Math.max(0, shareOf(users, target.pct ?? PERCENT) - carrying);
+  return target.most === undefined ? lacking : Math.min(lacking, target.most);
+}
+
+/** The stock of `good` counted toward `target`. For a bagged one no more than its own men lack and the
+ *  spare, so a glut of one of two goods never hides the lack of the other. */
+function countedUnits(reads: StockReads, target: StockTarget, good: number): number {
+  const units = reads.units(good);
+  return target.kind === 'bagged'
+    ? Math.min(units, bagsLacking(reads, target, good) + (target.spare ?? 0))
+    : units;
 }
 
 /** The percent of its class's arms an army target is for. */
@@ -216,8 +228,9 @@ function liveWants(
     if (goods.length === 0) continue;
     const target = targetUnits(reads, want.target, goods);
     if (target <= 0) continue;
-    let stock = 0;
-    for (const good of typesOf(reads, want.counts ?? want.goods)) stock += reads.units(good);
+    const stock = sumOver(typesOf(reads, want.counts ?? want.goods), (good) =>
+      countedUnits(reads, want.target, good),
+    );
     const held = current.some((selected) => sameGoods(selected, goods));
     const band = Math.max(1, Math.ceil(target / STOCK_BAND_DIVISOR));
     // A want for a single unit is taken up at none.

@@ -283,8 +283,8 @@ const IRON_ARMS_SMITH_OVERFLOW: readonly CraftSeat[] = [
   },
 ];
 
-/** Owner ruling: on a seat rich in iron the army of every nation wears plate and chain mail, forged beside the
- *  weapons, the iron of a thrown weapon taken out of the same stock. The
+/** Owner ruling: on a seat rich in iron the army of every nation wears plate and chain mail, forged beside
+ *  the weapons, the iron of a thrown weapon taken out of the same stock. The
  *  armour want reads the iron armour alone: the leather the tailors sewed before plate was earned would
  *  otherwise stand in for it. */
 const IRON_ARMS_SMITHY: StockCraftPlan = {
@@ -451,7 +451,7 @@ const LEARNING_DRUID: CraftSeat = {
 };
 
 /** Owner ruling: the temple's bill takes a unit of holy oil and its blessing burns them. Its want ends at the
- *  temple's full shelf: a unit more would never be reached, as the homes burn every one left outside it. */
+ *  shelf the temple declares: past it the want would never end, as the homes burn every unit left outside. */
 const TEMPLE_OIL: StockWant = {
   goods: ['holy_oil'],
   target: { kind: 'fuel', building: 'work_temple' },

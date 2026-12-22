@@ -148,4 +148,20 @@ describe('stock-driven craft seats', () => {
     expect(work({ kind: 'bagged', most: 3 }, 2, 0)).toBe(true);
     expect(work({ kind: 'bagged', most: 3 }, 3, 0)).toBe(false);
   });
+
+  it('keeps making two bag goods while one of them is lacking, however much of the other lies in store', () => {
+    const plan: StockCraftPlan = {
+      wants: [{ goods: ['sword', 'spear'], target: { kind: 'bagged' } }],
+      overflow: [],
+    };
+    const work = (spears: number) =>
+      stockSeats(
+        plan,
+        reads({ [SWORD]: 50, [SPEAR]: spears }, {}, { bag: () => ({ users: 20, carrying: 0 }) }),
+        PRODUCTS,
+        [[SWORD, SPEAR]],
+      ).seats[0] !== REST_SEAT;
+    expect(work(19)).toBe(true);
+    expect(work(20)).toBe(false);
+  });
 });
