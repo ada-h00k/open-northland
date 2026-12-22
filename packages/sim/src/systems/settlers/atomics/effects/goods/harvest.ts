@@ -18,7 +18,7 @@ import type { NodeId } from '../../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../../context.js';
 import { stampCarcassFootprint } from '../../../../economy/carcasses.js';
 import { landStrandedDrops } from '../../../../economy/goods-evict.js';
-import { schedulePickRegrowth, scheduleTreeRegrowth } from '../../../../economy/regrowth.js';
+import { isMushroom, scheduleMushroomRegrowth, scheduleTreeRegrowth } from '../../../../economy/regrowth.js';
 import { toolWorkFactorPct } from '../../../../equipment/index.js';
 import { stampResourceFootprintOrFallback, unstampResourceFootprint } from '../../../../footprint/index.js';
 import {
@@ -32,8 +32,8 @@ import { personJobOf } from '../../../../readviews/people/stage.js';
 import { addCarry } from './carry.js';
 import { dropGroundPile } from './piles.js';
 
-// Every mutation here conserves goods: what leaves a node is exactly what it drains, except the field a
-// lucky reaper doubles (`reapField`).
+// Every mutation here conserves goods: what leaves a node is exactly what it drains, except the field or
+// the mushroom a lucky worker doubles (`luckyHarvest`).
 
 /**
  * Units one completed `harvest` atomic yields. Approximation: a real per-good yield is not modeled yet.
@@ -77,10 +77,11 @@ export function harvestWorkShare(
  * Resolve one landed harvest stroke. The node's marker components decide the shape, never its goodType,
  * so the lifecycle stays content-declared: a `Crop` field is reaped whole to the ground, a `Felling` node
  * drops its whole yield as a trunk, a `MineDeposit` chips one ore pile until its last unit, and a bare node
- * goes straight onto the settler's back, a mushroom scheduling its regrowth. Each completes on the stroke
- * that brings the node's landed count to `strokesNeeded`, the count then starting again for the next unit.
+ * goes straight onto the settler's back, a mushroom scheduling its regrowth and maybe leaving a second one
+ * on the ground. Each completes on the stroke that brings the node's landed count to `strokesNeeded`,
+ * the count then starting again for the next unit.
  *
- * Returns the units extracted; zero while the unit is still being worked.
+ * Returns the units gathered, a lucky second one included; zero while the unit is still being worked.
  */
 export function harvestFromNode(
   world: World,
@@ -114,18 +115,25 @@ export function harvestFromNode(
   if (res.remaining <= 0) return 0;
   const deposit = world.tryGet(node, MineDeposit);
   const took = Math.min(HARVEST_YIELD, res.remaining);
+  let bonus = 0;
   if (deposit !== undefined) {
     if (deposit.strikes + 1 < strokesNeeded) {
       world.mut(node, MineDeposit).strikes = deposit.strikes + 1;
       return 0;
     }
     if (deposit.strikes !== 0) world.mut(node, MineDeposit).strikes = 0;
-    dropMinedOre(world, settler, node, res.goodType, took);
+    dropAtNode(world, settler, node, res.goodType, took);
     if (deposit.infinite === true) return took;
   } else {
     if (!strokeCompletesUnit(world, node, res.strikes, strokesNeeded)) return 0;
     addCarry(world, settler, goodType, took);
-    schedulePickRegrowth(world, ctx, node);
+    if (isMushroom(world, ctx, node)) {
+      scheduleMushroomRegrowth(world, ctx, node);
+      if (luckyHarvest(world, ctx, settler, goodType)) {
+        bonus = HARVEST_YIELD;
+        dropAtNode(world, settler, node, goodType, bonus);
+      }
+    }
   }
   // Decrement only after the unit is dropped or carried, so a rejecting `addCarry` cannot lose it.
   const remaining = res.remaining - took;
@@ -137,7 +145,7 @@ export function harvestFromNode(
     const pos = world.get(node, Position);
     ctx.events.emit({ kind: 'resourceMined', node, goodType: res.goodType, at: eventAt(pos.x, pos.y) });
   }
-  return took;
+  return took + bonus;
 }
 
 /** Land one stroke on a field's or bare node's `Resource.strikes`, reporting whether it completes the unit;
@@ -209,13 +217,19 @@ function removeWorkedNode(
 
 const PERCENT = 100;
 
+/** Whether `worker` doubles the field he reaps or the mushroom he picks. Our rule: his experience percent
+ *  is his chance of it. */
+function luckyHarvest(world: World, ctx: SystemContext, worker: Entity, goodType: number): boolean {
+  return ctx.rng.int(PERCENT) < jobExperiencePercent(world, ctx, worker, goodType);
+}
+
 /** How many times its yield a field gives a lucky reaper. */
 const LUCKY_REAP_FACTOR = 2;
 
 /**
  * Reap a ripe {@link Crop} field: drop its yield as one ground pile and remove the field, freeing the tile
- * to sow again. The field leaves no stump. Our rule: the reaper's experience percent is his chance of a
- * doubled pile, which he carries home like any other, so the store's limit holds.
+ * to sow again. The field leaves no stump. A lucky reaper's pile is doubled ({@link luckyHarvest}), and he
+ * carries it home like any other, so the store's limit holds.
  */
 function reapField(
   world: World,
@@ -225,8 +239,9 @@ function reapField(
   res: { goodType: number; remaining: number },
 ): number {
   const { x, y } = world.get(node, Position);
-  const lucky = ctx.rng.int(PERCENT) < jobExperiencePercent(world, ctx, reaper, res.goodType);
-  const units = lucky ? res.remaining * LUCKY_REAP_FACTOR : res.remaining;
+  const units = luckyHarvest(world, ctx, reaper, res.goodType)
+    ? res.remaining * LUCKY_REAP_FACTOR
+    : res.remaining;
   dropGroundPile(world, x, y, res.goodType, units);
   removeResourceNode(world, node);
   return units;
@@ -292,14 +307,11 @@ function fellNode(
   });
 }
 
-/**
- * Drop the chipped units at the deposit's cell as a ground ore pile. The deposit itself stays standing
- * until its last unit is chipped.
- */
-function dropMinedOre(world: World, miner: Entity, node: Entity, goodType: number, amount: number): void {
+/** Drop units worked off a node as a ground pile at its cell, whether or not the node stands on. */
+function dropAtNode(world: World, harvester: Entity, node: Entity, goodType: number, amount: number): void {
   const { x, y } = world.get(node, Position);
   const pile = dropGroundPile(world, x, y, goodType, amount);
-  markHarvestedBy(world, pile, miner);
+  markHarvestedBy(world, pile, harvester);
 }
 
 /**

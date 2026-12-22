@@ -947,7 +947,7 @@ export const itContent = {
     'mushroom-regrowth': {
       title: 'Funghi che ricrescono',
       summary:
-        'Un fungo raccolto ricresce nella foresta qualche minuto dopo, e ogni raccolta ne programma uno.',
+        'Un fungo raccolto ricresce nella foresta qualche minuto dopo, e ogni raccolta ne programma uno. L’estrattore è un maestro: a ogni raccolta un secondo fungo cade a terra e lui torna a prenderlo.',
     },
     chests: {
       title: 'Casse e documenti',

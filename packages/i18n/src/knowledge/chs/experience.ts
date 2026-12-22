@@ -24,6 +24,9 @@ export const EXPERIENCE: ArticleGroup = {
           p: '表里按每份{{exp.standardWorkSeconds}}秒的普通工作计算。其他工作的增长速度不同，见下表。[[article:gathering|采集]]时经验让每份少敲几下。在工坊和屠宰时，经验会多出几份：到100%时，每批多出{{exp.masteryBonusUnits}}份。在[[job:farmer|农夫]]和[[job:herb_mush_guy|草药师]]的田里，经验的百分比就是收成翻倍的几率：到100%时，每块收割的田都收双份。经验与工具的配合见[[article:tools|工具]]，建造见[[article:construction|建造、升级与修理]]。',
         },
         {
+          p: '[[good:mushroom|蘑菇]]一下就能采起，没有可以少敲的次数。这里经验的百分比就是得到第二个蘑菇的几率，第二个掉在地上。[[job:collector|采集者]]先送走第一个，再回来捡第二个。',
+        },
+        {
           p: '选中自己的居民时，他身上有职业星标。他在本职业最好的技能到{{star.step}}%时出现，每{{star.step}}%变大一级，到{{star.full}}%为止。搬运工没有星标。',
         },
         {

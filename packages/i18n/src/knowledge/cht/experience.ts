@@ -24,6 +24,9 @@ export const EXPERIENCE: ArticleGroup = {
           p: '表中按每份{{exp.standardWorkSeconds}}秒的一般工作計算。其他工作的增長速度不同，見下表。[[article:gathering|採集]]時經驗減少每份的敲擊次數。在工坊和屠宰時，經驗會增加額外產量：到100%時，每批多出{{exp.masteryBonusUnits}}份。在[[job:farmer|農夫]]和[[job:herb_mush_guy|草藥師]]的田裡，經驗的百分比就是收成翻倍的機率：到100%時，每塊收割的田都收雙份。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
         },
         {
+          p: '[[good:mushroom|蘑菇]]一下就能採起，沒有可以少敲的次數。這裡經驗的百分比就是得到第二個蘑菇的機率，第二個掉在地上。[[job:collector|採集者]]先送走第一個，再回來撿第二個。',
+        },
+        {
           p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。搬運工沒有星標。',
         },
         {

@@ -77,8 +77,8 @@ export function applyEffect(
   switch (effect.kind) {
     // Original behavior: a split-up or transform clip is one stroke of the worker's per-unit count and
     // wears the tool; a pickup clip takes a unit outright. Each unit it frees spends one of the gatherer's
-    // own counter for the good and counts as one work toward the unlocks. The work slowdown multiplies
-    // the strokes and wears the tool on one in N of them.
+    // own counter for the good, and the stroke that frees them counts as one work toward the unlocks. The
+    // work slowdown multiplies the strokes and wears the tool on one in N of them.
     case 'harvest': {
       const identity = trySettlerIdentity(world, ctx.content, settler);
       const strokeCounted =

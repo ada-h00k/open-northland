@@ -940,7 +940,8 @@ export const enContent = {
     },
     'mushroom-regrowth': {
       title: 'Regrowing mushrooms',
-      summary: 'A picked mushroom grows back in the forest minutes later, and every pick schedules one.',
+      summary:
+        'A picked mushroom grows back in the forest minutes later, and every pick schedules one. The Extractor is a master, so each pick drops a second mushroom on the ground, and he comes back for it.',
     },
     chests: {
       title: 'Chests and papers',

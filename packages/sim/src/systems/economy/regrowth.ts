@@ -69,16 +69,18 @@ export function scheduleTreeRegrowth(world: World, ctx: SystemContext, tree: Ent
   scheduleRegrowth(world, ctx, tree, { kind: 'tree', wood: world.get(tree, Resource).remaining });
 }
 
-/** Schedule the regrowth a unit picked off `node` now may bring, before the node is removed: one for each
- *  pick off a mushroom, none off any other node. */
-export function schedulePickRegrowth(world: World, ctx: SystemContext, node: Entity): void {
+/** Schedule the regrowth a unit picked off `mushroom` now may bring, before the node is removed. */
+export function scheduleMushroomRegrowth(world: World, ctx: SystemContext, mushroom: Entity): void {
+  scheduleRegrowth(world, ctx, mushroom, { kind: 'mushroom' });
+}
+
+/** Whether the resource `node` stands as a {@link MUSHROOM_LANDSCAPE_SLUG}. */
+export function isMushroom(world: World, ctx: SystemContext, node: Entity): boolean {
   const gfx = tryFootprintCellsOf(world, node)?.sourceGfxIndex;
-  if (gfx === undefined) return;
+  if (gfx === undefined) return false;
   const index = contentIndex(ctx.content);
   const mushroomType = index.landscapeTypeBySlug.get(MUSHROOM_LANDSCAPE_SLUG);
-  const pickedType = index.landscapeGfxByIndex.get(gfx)?.logicType;
-  if (mushroomType === undefined || pickedType !== mushroomType) return;
-  scheduleRegrowth(world, ctx, node, { kind: 'mushroom' });
+  return mushroomType !== undefined && index.landscapeGfxByIndex.get(gfx)?.logicType === mushroomType;
 }
 
 function scheduleRegrowth(world: World, ctx: SystemContext, node: Entity, regrown: Readonly<Regrown>): void {

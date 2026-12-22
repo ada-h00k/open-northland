@@ -24,6 +24,9 @@ export const EXPERIENCE: ArticleGroup = {
           p: "La tabella conta lavori normali di {{exp.standardWorkSeconds}} s ciascuno. Gli altri lavori crescono con un ritmo proprio, vedi la tabella più sotto. Nella [[article:gathering|raccolta]] l'esperienza riduce i colpi per pezzo. Nelle botteghe e nella macellazione aggiunge pezzi in più: al 100%, +{{exp.masteryBonusUnits}} pezzi da ogni ciclo. Sui campi del [[job:farmer|contadino]] e dell'[[job:herb_mush_guy|erborista]] la sua percentuale è la probabilità di un raccolto doppio: al 100% ogni campo mietuto rende il doppio. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
         },
         {
+          p: "Un [[good:mushroom|fungo]] si raccoglie con un solo gesto, quindi non ci sono colpi da ridurre. Qui la percentuale di esperienza è la probabilità di un secondo fungo, che cade a terra. L'[[job:collector|estrattore]] porta via il primo e torna a prendere il secondo.",
+        },
+        {
           p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%. I trasportatori non la ricevono.',
         },
         {

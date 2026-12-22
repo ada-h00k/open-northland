@@ -24,6 +24,9 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'The table counts ordinary works of {{exp.standardWorkSeconds}} s each. Other work grows at its own pace, see the table below. In [[article:gathering|gathering]], experience cuts the strokes per piece. In workshops and at slaughter it adds extra pieces: at 100%, +{{exp.masteryBonusUnits}} pieces from every cycle. On the fields of the [[job:farmer|Farmer]] and the [[job:herb_mush_guy|Herbalist]] its percentage is the chance of a double harvest: at 100% every field reaped gives double. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
         },
         {
+          p: 'A [[good:mushroom|Mushroom]] is picked in a single move, so there are no strokes to cut. Here the experience percentage is the chance of a second mushroom, which drops on the ground. The [[job:collector|Extractor]] carries off the first one and comes back for the second.',
+        },
+        {
           p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",
         },
         {

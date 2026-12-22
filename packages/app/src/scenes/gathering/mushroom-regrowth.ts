@@ -32,11 +32,15 @@ const REGROW_DUE_TICKS = [60, 180, 300] as const;
 /** The collector's flag below the mushrooms. */
 const FLAG_AT = { x: 14, y: 12 } as const;
 const FLAG_RADIUS_NODES = 8;
-/** Long enough for every early regrowth and for the collector to pick a mushroom. */
-const RUN_TICKS = 600;
+/** Raw experience past any mastery: every pick of the collector finds a second mushroom. */
+const MASTER_XP = 1_000_000;
+const MASTER_UNITS_PER_PICK = 2;
+/** Long enough for every early regrowth and for the collector to bank a pick and its second mushroom,
+ *  short of the first regrowth a pick schedules. */
+const RUN_TICKS = 900;
 const INITIAL_ZOOM = 1.2;
 
-const { Position, Regrowth, Resource } = components;
+const { Carrying, GroundDrop, Position, Regrowth, Resource, SettlerProgress, Stockpile } = components;
 
 function gatherer(good: number): GathererSpec {
   const spec = GATHERERS.find((g) => g.good === good);
@@ -80,10 +84,32 @@ function build(sim: Simulation): void {
     });
   }
   const flag = placeFlag(sim, FLAG_AT.x, FLAG_AT.y);
-  spawnBoundGatherer(sim, mushroom.job, FLAG_AT.x, FLAG_AT.y + 1, flag, {
+  const collector = spawnBoundGatherer(sim, mushroom.job, FLAG_AT.x, FLAG_AT.y + 1, flag, {
     fresh: true,
     radius: FLAG_RADIUS_NODES,
   });
+  const tracks = sim.content.jobExperience.filter((track) => track.jobType === mushroom.job);
+  sim.world.mut(collector, SettlerProgress).skill = new Map(tracks.map((track) => [track.typeId, MASTER_XP]));
+}
+
+/** The collector's picks: the regrowths they scheduled, none of them due yet. */
+function picks(sim: Simulation): number {
+  let count = 0;
+  for (const e of sim.world.query(Regrowth)) {
+    const regrowth = sim.world.get(e, Regrowth);
+    if (regrowth.kind === 'mushroom' && regrowth.dueAtTick > sim.tick) count++;
+  }
+  return count;
+}
+
+/** The mushrooms gathered so far: on the ground, at the flag and in the collector's hands. */
+function gatheredMushrooms(sim: Simulation): number {
+  let units = 0;
+  for (const e of sim.world.query(Stockpile)) {
+    units += sim.world.get(e, Stockpile).amounts.get(GOOD_MUSHROOM) ?? 0;
+  }
+  for (const e of sim.world.query(Carrying)) units += sim.world.get(e, Carrying).amount;
+  return units;
 }
 
 /** Whether a mushroom stands on a node no authored mushroom took. */
@@ -105,7 +131,8 @@ function sproutedMushroom(sim: Simulation): boolean {
 
 /**
  * Mushrooms regrow in the forest: a picked mushroom may sprout again there minutes later, and every pick
- * a collector makes schedules one such regrowth.
+ * a collector makes schedules one such regrowth. The collector is a master, so each of his picks leaves a
+ * second mushroom on the ground, which he fetches next.
  */
 export const mushroomRegrowthScene: SceneDefinition = {
   id: 'mushroom-regrowth',
@@ -116,13 +143,14 @@ export const mushroomRegrowthScene: SceneDefinition = {
   initialZoom: INITIAL_ZOOM,
   checks: [
     { label: 'a mushroom sprouted in the forest', predicate: sproutedMushroom },
+    { label: "the collector's pick scheduled a mushroom's regrowth", predicate: (sim) => picks(sim) > 0 },
     {
-      label: "the collector's pick scheduled a mushroom's regrowth",
-      predicate: (sim) =>
-        [...sim.world.query(Regrowth)].some((e) => {
-          const regrowth = sim.world.get(e, Regrowth);
-          return regrowth.kind === 'mushroom' && regrowth.dueAtTick > sim.tick;
-        }),
+      label: 'each pick of the master gathered two mushrooms',
+      predicate: (sim) => gatheredMushrooms(sim) === MASTER_UNITS_PER_PICK * picks(sim),
+    },
+    {
+      label: 'he fetched the second mushrooms, the latest at most still on the ground',
+      predicate: (sim) => picks(sim) > 1 && [...sim.world.query(GroundDrop)].length <= 1,
     },
   ],
 };

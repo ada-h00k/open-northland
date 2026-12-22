@@ -937,7 +937,8 @@ export const plContent = {
     },
     'mushroom-regrowth': {
       title: 'Odrastające grzyby',
-      summary: 'Zebrany grzyb po kilku minutach odrasta w lesie, a każdy zbiór planuje jeden odrost.',
+      summary:
+        'Zebrany grzyb po kilku minutach odrasta w lesie, a każdy zbiór planuje jeden odrost. Zbieracz jest mistrzem, więc przy każdym zbiorze drugi grzyb spada na ziemię i zbieracz po niego wraca.',
     },
     chests: {
       title: 'Skrzynie i plany',

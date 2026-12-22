@@ -944,7 +944,7 @@ export const deContent = {
     'mushroom-regrowth': {
       title: 'Nachwachsende Pilze',
       summary:
-        'Ein gesammelter Pilz wächst nach einigen Minuten im Wald nach, jedes Sammeln plant ein Nachwachsen ein.',
+        'Ein gesammelter Pilz wächst nach einigen Minuten im Wald nach, jedes Sammeln plant ein Nachwachsen ein. Der Abbauer ist ein Meister: Bei jedem Sammeln fällt ein zweiter Pilz zu Boden, den er danach holt.',
     },
     chests: {
       title: 'Kisten und Briefe',

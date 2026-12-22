@@ -92,10 +92,10 @@ The first works teach the most and each later one less. The original's curve was
 many works to master a track. What the
 percent buys: a workshop cycle adds `trunc(pct * 15 / 100)` tenths of a unit on top of its recipe
 outputs, plus a worn tool's own tenths (wooden 2, iron 7), banked per good until a whole unit lands on
-the shelf; a reaped field (wheat, herb) drops twice its yield with a chance of `pct` percent; a
-gatherer's or fisher's strokes per unit are `max(1, trunc(count * 100 / toolFactor) -
-trunc(pct / 20))` with the track's `baserepeatcounter` as the count (10 when the record omits it) and
-the tool factor 100/125/175 for none/wooden/iron; a counted transform stroke on a standing node (tree)
+the shelf; a reaped field (wheat, herb) drops twice its yield, and a picked mushroom leaves a second one
+on the ground, with a chance of `pct` percent; a gatherer's or fisher's strokes per unit are
+`max(1, trunc(count * 100 / toolFactor) - trunc(pct / 20))` with the track's `baserepeatcounter` as the
+count (10 when the record omits it) and the tool factor 100/125/175 for none/wooden/iron; a counted transform stroke on a standing node (tree)
 that leaves it standing is followed by the same clip landing nothing, one of the three short idle
 clips, and a fresh stance drawn at random from the node's work area, split-up strokes (stone, clay,
 ore) follow one another in place, and a field's reap stroke (wheat, herb) ends the farmer's task, who

@@ -24,6 +24,9 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Die Tabelle zählt normale Arbeiten von je {{exp.standardWorkSeconds}} s. Andere Arbeit wächst in eigenem Tempo, siehe Tabelle unten. Beim [[article:gathering|Abbau]] senkt Erfahrung die Arbeitsschläge je Stück. In der Werkstatt und beim Schlachten bringt sie zusätzliche Stücke: bei 100% +{{exp.masteryBonusUnits}} Stück aus jeder Charge. Auf den Feldern von [[job:farmer|Farmer]] und [[job:herb_mush_guy|Kräutergärtner]] ist ihr Prozentwert die Chance auf eine doppelte Ernte: bei 100% bringt jedes abgeerntete Feld das Doppelte. Erfahrung zusammen mit Werkzeug: [[article:tools|Werkzeug]]. Bau: [[article:construction|Bau, Ausbau, Reparatur]].',
         },
         {
+          p: 'Ein [[good:mushroom|Pilz]] wird mit einem Griff gesammelt, Arbeitsschläge lassen sich dabei nicht sparen. Hier ist der Prozentwert der Erfahrung die Chance auf einen zweiten Pilz, der zu Boden fällt. Der [[job:collector|Abbauer]] trägt den ersten weg und kommt für den zweiten zurück.',
+        },
+        {
           p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%. Träger haben keinen.',
         },
         {
