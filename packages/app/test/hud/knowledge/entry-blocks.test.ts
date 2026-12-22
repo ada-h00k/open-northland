@@ -7,7 +7,7 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { categoryRows, placeOf, tribeOwnGoods } from '../../../src/hud/knowledge/entry-blocks.js';
+import { categoryRows, placeOf } from '../../../src/hud/knowledge/entry-blocks.js';
 
 const base = (): KnowledgeBase => createKnowledgeBase(knowledgeContent());
 
@@ -30,20 +30,5 @@ describe('entry places', () => {
     expect(ids('goods', FRANK)).toContain('bread');
     expect(ids('vehicles', VIKING)).toEqual([]);
     expect(ids('vehicles', FRANK)).toEqual(['handcart']);
-  });
-});
-
-describe('tribes', () => {
-  it('lists the goods one nation alone makes', () => {
-    const b = base();
-    const [first, second] = b.goods;
-    if (first === undefined || second === undefined) throw new Error('fixture has two goods');
-    const goodMakers = new Map([
-      [first.typeId, new Set([FRANK])],
-      [second.typeId, new Set([FRANK, VIKING])],
-    ]);
-    const only = { ...b, goodMakers };
-    expect(tribeOwnGoods(only, FRANK)).toEqual([first]);
-    expect(tribeOwnGoods(only, VIKING)).toEqual([]);
   });
 });

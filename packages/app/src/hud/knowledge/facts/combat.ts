@@ -35,7 +35,6 @@ import {
   type TargetId,
   takesStrengthAmulet,
 } from '../combat.js';
-import { REFERENCE_NATION } from './nations.js';
 import {
   buildingOf,
   DIAGONAL_STEP_COST,
@@ -281,8 +280,10 @@ const stoneGateRules = (base: KnowledgeBase) =>
 const stoneBill = (role: 'wall' | 'gateClosed', goodId: string): number =>
   wallConstructionBill({ role, material: 'stone' }).find((line) => line.goodId === goodId)?.amount ?? 0;
 
-/** What one blow of a weapon takes off a wall, by the name the walls' table reads it under; a soldier's
- *  weapon is a nation's whose rows carry no rule of their own. */
+/** A nation whose soldiers' weapons carry no rule of their own. */
+const REFERENCE_NATION = FRANK;
+
+/** What one blow of a weapon takes off a wall, by the name the walls' table reads it under. */
 const WALL_WEAPONS = [
   ['catapult', VIKING, 'catapult'],
   ['hero', VIKING, 'hero_sword'],

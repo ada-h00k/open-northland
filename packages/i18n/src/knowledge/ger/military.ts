@@ -46,19 +46,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          h: 'Unterschiede der Stämme',
+          h: 'Waffen der Völker',
         },
         {
-          p: 'Die Tabelle rechnet mit den Waffen des Stammes, dessen Wappen du oben im Fenster wählst. Die Waffe eines Soldaten macht in jedem Stamm denselben Schaden und reicht gleich weit, bis auf die Unterschiede unten. Helden haben eigene Werte.',
-        },
-        {
-          list: [
-            'Wikinger: Die Faust von Mann und Frau trifft Menschen, Tiere und Monster um {{nation.vikingFistPct}}% härter, und das [[good:sword_short|Kurzschwert]] schlägt um {{nation.vikingShortSwordPacePct}}% schneller zu.',
-            'Franken: Ein Soldat nimmt in jeder Rüstung und ohne um {{nation.frankTakenCutPct}}% weniger Schaden und hält von sich aus {{nation.frankArrowBlockPct}}% der Pfeile von vorn und von den Seiten auf, mit Schild oder ohne. Jeder seiner Schritte dauert {{nation.frankStepExtra}} s länger.',
-            'Byzantiner: Das [[good:sword_long|Langschwert]] macht gegen [[good:armor_chain|Kettenhemd]] {{nation.byzantineChainPct}}% und gegen [[good:armor_plate|Plattenrüstung]] {{nation.byzantinePlatePct}}% mehr Schaden.',
-            'Sarazenen: Das [[good:sword_short|Kurzschwert]] trifft härter, hat aber keinen Schild, und der [[good:bow_short|Kurzbogen]] trifft Menschen, Tiere und Monster um {{nation.saracenShortBowPct}}% härter. Ein Soldat spürt nur {{nation.saracenWeightPct}}% des Gewichts von Waffe und Rüstung.',
-            'Ägypter: [[good:spear_wooden|Holzspeer]] und [[good:spear_iron|Eisenspeer]] stoßen um {{nation.egyptSpearPacePct}}% schneller zu.',
-          ],
+          p: 'Die Tabelle rechnet mit den Waffen des Volkes, dessen Wappen du oben im Fenster wählst. Wie sich Waffen und Soldaten der Völker unterscheiden, zeigt [[article:nations|Die Völker im Vergleich]]. Helden haben eigene Werte.',
         },
         {
           h: 'Tiere und Monster',

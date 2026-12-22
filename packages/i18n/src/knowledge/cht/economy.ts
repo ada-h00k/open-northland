@@ -40,11 +40,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|薩拉森人]]可以在任何能建造的地面上建水井。',
+          p: '[[tribe:4|薩拉森人]]可以在任何能建造的地面上建水井。',
           when: 'nation.saracen.wellAnyGround',
         },
         {
-          p: '[[article:nations|埃及人]]可以在任何能建造的地面上建水井。',
+          p: '[[tribe:7|埃及人]]可以在任何能建造的地面上建水井。',
           when: 'nation.egypt.wellAnyGround',
         },
         {
@@ -71,7 +71,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|埃及]]建築工人幹活快{{nation.egypt.buildPacePct}}%。',
+          p: '[[tribe:7|埃及]]建築工人幹活快{{nation.egypt.buildPacePct}}%。',
           when: 'nation.egypt.buildPacePct',
         },
         {
@@ -322,11 +322,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|維京人]]砍樹快{{nation.viking.woodPacePct}}%，捕魚快{{nation.viking.fishPacePct}}%。',
+          p: '[[tribe:1|維京人]]砍樹快{{nation.viking.woodPacePct}}%，捕魚快{{nation.viking.fishPacePct}}%。',
           when: 'nation.viking.woodPacePct',
         },
         {
-          p: '[[article:nations|埃及人]]開採石頭快{{nation.egypt.stonePacePct}}%，鐵快{{nation.egypt.ironPacePct}}%，金快{{nation.egypt.goldPacePct}}%。',
+          p: '[[tribe:7|埃及人]]開採石頭快{{nation.egypt.stonePacePct}}%，鐵快{{nation.egypt.ironPacePct}}%，金快{{nation.egypt.goldPacePct}}%。',
           when: 'nation.egypt.stonePacePct',
         },
         {
@@ -818,11 +818,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|維京]]漁夫帶魚、採集者帶木材走路時沒有負重附加。',
+          p: '[[tribe:1|維京]]漁夫帶魚、採集者帶木材走路時沒有負重附加。',
           when: 'nation.viking.woodCarrySaved',
         },
         {
-          p: '[[article:nations|埃及]]採集者帶石頭、鐵或金走路時沒有負重附加。',
+          p: '[[tribe:7|埃及]]採集者帶石頭、鐵或金走路時沒有負重附加。',
           when: 'nation.egypt.stoneCarrySaved',
         },
         {

@@ -52,11 +52,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Saracens]] build the Well on any buildable ground.',
+          p: '[[tribe:4|Saracens]] build the Well on any buildable ground.',
           when: 'nation.saracen.wellAnyGround',
         },
         {
-          p: '[[article:nations|Egyptians]] build the Well on any buildable ground.',
+          p: '[[tribe:7|Egyptians]] build the Well on any buildable ground.',
           when: 'nation.egypt.wellAnyGround',
         },
         {
@@ -83,7 +83,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'An [[article:nations|Egyptian]] Builder works {{nation.egypt.buildPacePct}}% faster.',
+          p: 'An [[tribe:7|Egyptian]] Builder works {{nation.egypt.buildPacePct}}% faster.',
           when: 'nation.egypt.buildPacePct',
         },
         {
@@ -368,11 +368,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Vikings]] chop trees {{nation.viking.woodPacePct}}% and fish {{nation.viking.fishPacePct}}% faster.',
+          p: '[[tribe:1|Vikings]] chop trees {{nation.viking.woodPacePct}}% and fish {{nation.viking.fishPacePct}}% faster.',
           when: 'nation.viking.woodPacePct',
         },
         {
-          p: '[[article:nations|Egyptians]] mine stone {{nation.egypt.stonePacePct}}%, iron {{nation.egypt.ironPacePct}}% and gold {{nation.egypt.goldPacePct}}% faster.',
+          p: '[[tribe:7|Egyptians]] mine stone {{nation.egypt.stonePacePct}}%, iron {{nation.egypt.ironPacePct}}% and gold {{nation.egypt.goldPacePct}}% faster.',
           when: 'nation.egypt.stonePacePct',
         },
         {
@@ -886,11 +886,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'A [[article:nations|Viking]] Fisherman carrying fish and Extractor carrying wood walk without the load penalty.',
+          p: 'A [[tribe:1|Viking]] Fisherman carrying fish and Extractor carrying wood walk without the load penalty.',
           when: 'nation.viking.woodCarrySaved',
         },
         {
-          p: 'An [[article:nations|Egyptian]] Extractor carrying stone, iron or gold walks without the load penalty.',
+          p: 'An [[tribe:7|Egyptian]] Extractor carrying stone, iron or gold walks without the load penalty.',
           when: 'nation.egypt.stoneCarrySaved',
         },
         {

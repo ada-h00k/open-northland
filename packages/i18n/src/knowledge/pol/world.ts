@@ -403,7 +403,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Saraceński [[job:scout|Zwiadowca]] widzi na {{nation.saracen.scoutSight}} hexów: [[article:nations|Premie narodów]].',
+          p: 'Saraceński [[job:scout|Zwiadowca]] widzi na {{nation.saracen.scoutSight}} hexów: [[tribe:4|Saraceni]].',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -505,7 +505,7 @@ export const WORLD: ArticleGroup = {
           p: 'Co zostawia dorosłe zwierzę, podaje jego karta. Młode upolowane przez Myśliwego daje połowę tego, Koń młody tylko 1 [[good:leather|Skórę]]. Młode zabite przez kogoś innego nie zostawia nic.',
         },
         {
-          p: 'U Franków Myśliwy dostaje z każdej zdobyczy o {{nation.frank.cadaverPct}}% więcej sztuk, w zaokrągleniu w dół: [[article:nations|Premie narodów]].',
+          p: 'U Franków Myśliwy dostaje z każdej zdobyczy o {{nation.frank.cadaverPct}}% więcej sztuk, w zaokrągleniu w dół: [[tribe:2|Frankowie]].',
           when: 'nation.frank.cadaverPct',
         },
       ],
@@ -823,7 +823,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Jedzenie za dziecko',
-                'Ile jedzenia para zużywa na dziecko, u każdego gracza. Gra standardowa bierze {{family.childFood}}. Niektóre narody płacą więcej, łącznie najwyżej {{family.childFoodMax}}: [[article:nations|Premie narodów]].',
+                'Ile jedzenia para zużywa na dziecko, u każdego gracza. Gra standardowa bierze {{family.childFood}}. Niektóre narody płacą więcej, łącznie najwyżej {{family.childFoodMax}}: [[article:nations|Porównanie narodów]].',
               ],
               [
                 'Dorastanie dzieci',

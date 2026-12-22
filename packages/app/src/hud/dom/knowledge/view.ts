@@ -203,17 +203,28 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
     item.setAttribute('aria-pressed', String(known.typeId === tribe));
     item.append(tribeEmblem(known.typeId, 'kn-tribes__emblem'));
     item.addEventListener('click', () => {
-      if (known.typeId === tribe) return;
-      showTribe(known.typeId);
+      const onPage = pageNation() !== null;
+      if (known.typeId !== tribe) showTribe(known.typeId);
+      // A nation's page turns to the picked nation's own; any other page redraws for it.
+      if (onPage) go({ entry: { kind: 'tribe', id: String(known.typeId) } });
       render();
     });
     return item;
   });
+  /** The nation whose own page is open, whichever is picked; null on any other page. */
+  const pageNation = (): number | null => {
+    const { entry, query, tab } = place;
+    const open = tab === 'encyclopedia' && query.trim() === '' && entry?.kind === 'tribe';
+    return open ? Number(entry.id) : null;
+  };
+  const markTribe = (): void => {
+    const shown = pageNation() ?? tribe;
+    for (const [index, row] of deps.base.tribes.entries()) {
+      tribeButtons[index]?.setAttribute('aria-pressed', String(row.typeId === shown));
+    }
+  };
   const showTribe = (next: number): void => {
     tribe = next;
-    for (const [index, row] of deps.base.tribes.entries()) {
-      tribeButtons[index]?.setAttribute('aria-pressed', String(row.typeId === tribe));
-    }
     dropTree();
     // An entry the new nation may not have turns to its category's first row; a link still opens one.
     const open = place.entry;
@@ -331,6 +342,7 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
     for (const item of tabButtons) {
       item.setAttribute('aria-selected', String(item.dataset.tab === place.tab));
     }
+    markTribe();
     back.disabled = past.length === 0;
     zoom.hidden = !isTree(place.tab) || place.query.trim() !== '';
     if (search.value !== place.query) search.value = place.query;

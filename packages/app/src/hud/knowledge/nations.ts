@@ -1,6 +1,6 @@
 import type { EntryRef, KnowledgeBase, KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
 
-type PermissionTable = 'good' | 'house';
+type PermissionTable = 'good' | 'house' | 'job';
 
 /** By permission table, the nations each scoped type is kept to. A type every nation admits is not
  *  scoped, nor is one none admits: that is a map's handout, not a nation's. */
@@ -25,13 +25,22 @@ function scopesOf(base: KnowledgeBase): NationScopes {
   };
   const goods = base.goods.map((good) => good.typeId);
   const houses = base.buildings.map((building) => building.typeId);
-  const scopes: NationScopes = { good: scoped('good', goods), house: scoped('house', houses) };
+  const jobs = base.jobs.map((job) => job.typeId);
+  const scopes: NationScopes = {
+    good: scoped('good', goods),
+    house: scoped('house', houses),
+    job: scoped('job', jobs),
+  };
   scopesByBase.set(base, scopes);
   return scopes;
 }
 
 /** The permission rows an entry stands on: a vehicle is both its good and its yard, which share its id. */
 function permissionRows(base: KnowledgeBase, ref: EntryRef): readonly (readonly [PermissionTable, number])[] {
+  if (ref.kind === 'job') {
+    const job = base.jobById.get(ref.id);
+    return job === undefined ? [] : [['job', job.typeId]];
+  }
   const vehicle = ref.kind === 'vehicle' || base.vehicles.some((row) => row.id === ref.id);
   if (!vehicle && ref.kind !== 'good' && ref.kind !== 'building') return [];
   const good = vehicle || ref.kind === 'good' ? base.goodById.get(ref.id) : undefined;
@@ -60,4 +69,39 @@ export function nationHas(base: KnowledgeBase, ref: EntryRef, tribe: number): bo
 export function nationHasGood(base: KnowledgeBase, goodType: number, tribe: number): boolean {
   const good = base.goodByType.get(goodType);
   return good === undefined || nationHas(base, { kind: 'good', id: good.id }, tribe);
+}
+
+/** Something only some nations have, with the nations that have it. */
+export interface ScopedEntry {
+  readonly ref: EntryRef;
+  readonly nations: readonly KnowledgeTribe[];
+}
+
+/** Every good, vehicle, house and trade kept to some nations; a vehicle's good and yard are the vehicle. */
+export function scopedEntries(base: KnowledgeBase): readonly ScopedEntry[] {
+  const vehicles = new Set(base.vehicles.map((vehicle) => vehicle.id));
+  const refs: readonly EntryRef[] = [
+    ...base.goods.flatMap(({ id }) => (vehicles.has(id) ? [] : [{ kind: 'good', id } as const])),
+    ...base.vehicles.map(({ id }) => ({ kind: 'vehicle', id }) as const),
+    ...base.buildings.flatMap(({ id }) => (vehicles.has(id) ? [] : [{ kind: 'building', id } as const])),
+    ...base.jobs.map(({ id }) => ({ kind: 'job', id }) as const),
+  ];
+  return refs.flatMap((ref) => {
+    const nations = entryNations(base, ref);
+    return nations === null ? [] : [{ ref, nations }];
+  });
+}
+
+/** What `tribe` has and most nations do not, and what most have and it does not. */
+export function nationHoldings(
+  base: KnowledgeBase,
+  tribe: number,
+): { readonly own: readonly ScopedEntry[]; readonly lacks: readonly ScopedEntry[] } {
+  const entries = scopedEntries(base);
+  const common = ({ nations }: ScopedEntry): boolean => nations.length * 2 > base.tribes.length;
+  const holds = ({ nations }: ScopedEntry): boolean => nations.some((nation) => nation.typeId === tribe);
+  return {
+    own: entries.filter((entry) => holds(entry) && !common(entry)),
+    lacks: entries.filter((entry) => common(entry) && !holds(entry)),
+  };
 }

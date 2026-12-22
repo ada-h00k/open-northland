@@ -23,6 +23,7 @@ describe.runIf(hasRealIr())('the Mechaniki tab over the decoded content', () => 
       building: (id) => base.buildingById.has(id),
       good: (id) => base.goodById.has(id),
       job: (id) => base.jobById.has(id),
+      tribe: (id) => base.tribes.some((t) => String(t.typeId) === id),
       vehicle: (id) => base.vehicles.some((v) => v.id === id),
     };
     const links = articles.flatMap((article) => [

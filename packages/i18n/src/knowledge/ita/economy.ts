@@ -55,11 +55,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'I [[article:nations|Saraceni]] costruiscono il Pozzo su qualsiasi terreno edificabile.',
+          p: 'I [[tribe:4|Saraceni]] costruiscono il Pozzo su qualsiasi terreno edificabile.',
           when: 'nation.saracen.wellAnyGround',
         },
         {
-          p: 'Gli [[article:nations|Egizi]] costruiscono il Pozzo su qualsiasi terreno edificabile.',
+          p: 'Gli [[tribe:7|Egizi]] costruiscono il Pozzo su qualsiasi terreno edificabile.',
           when: 'nation.egypt.wellAnyGround',
         },
         {
@@ -86,7 +86,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Un costruttore [[article:nations|egizio]] lavora il {{nation.egypt.buildPacePct}}% più in fretta.',
+          p: 'Un costruttore [[tribe:7|egizio]] lavora il {{nation.egypt.buildPacePct}}% più in fretta.',
           when: 'nation.egypt.buildPacePct',
         },
         {
@@ -378,11 +378,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'I [[article:nations|Vichinghi]] abbattono alberi il {{nation.viking.woodPacePct}}% e pescano il {{nation.viking.fishPacePct}}% più in fretta.',
+          p: 'I [[tribe:1|Vichinghi]] abbattono alberi il {{nation.viking.woodPacePct}}% e pescano il {{nation.viking.fishPacePct}}% più in fretta.',
           when: 'nation.viking.woodPacePct',
         },
         {
-          p: 'Gli [[article:nations|Egizi]] estraggono pietra il {{nation.egypt.stonePacePct}}%, ferro il {{nation.egypt.ironPacePct}}% e oro il {{nation.egypt.goldPacePct}}% più in fretta.',
+          p: 'Gli [[tribe:7|Egizi]] estraggono pietra il {{nation.egypt.stonePacePct}}%, ferro il {{nation.egypt.ironPacePct}}% e oro il {{nation.egypt.goldPacePct}}% più in fretta.',
           when: 'nation.egypt.stonePacePct',
         },
         {
@@ -919,11 +919,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Presso i [[article:nations|Vichinghi]] il pescatore con il pesce e l’estrattore con il legno camminano senza il supplemento per il carico.',
+          p: 'Presso i [[tribe:1|Vichinghi]] il pescatore con il pesce e l’estrattore con il legno camminano senza il supplemento per il carico.',
           when: 'nation.viking.woodCarrySaved',
         },
         {
-          p: 'Presso gli [[article:nations|Egizi]] l’estrattore con pietra, ferro o oro cammina senza il supplemento per il carico.',
+          p: 'Presso gli [[tribe:7|Egizi]] l’estrattore con pietra, ferro o oro cammina senza il supplemento per il carico.',
           when: 'nation.egypt.stoneCarrySaved',
         },
         {

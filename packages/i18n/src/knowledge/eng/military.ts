@@ -46,19 +46,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          h: 'Tribe differences',
+          h: 'Weapons of the nations',
         },
         {
-          p: "The table counts the weapons of the tribe whose emblem you pick at the top of the window. A soldier's weapon deals the same damage and reaches as far in every tribe, apart from the differences listed below. Heroes have values of their own.",
-        },
-        {
-          list: [
-            'Vikings: the fist of a man and of a woman hits people, animals and monsters {{nation.vikingFistPct}}% harder, and the [[good:sword_short|Shortsword]] swings {{nation.vikingShortSwordPacePct}}% faster.',
-            'Franks: a soldier takes {{nation.frankTakenCutPct}}% less damage in any armour or none, and stops {{nation.frankArrowBlockPct}}% of arrows from the front and the sides on his own, shield or not. Each of his steps takes {{nation.frankStepExtra}} s longer.',
-            'Byzantines: the [[good:sword_long|Longsword]] deals {{nation.byzantineChainPct}}% more damage to [[good:armor_chain|Chain Mail]] and {{nation.byzantinePlatePct}}% more to [[good:armor_plate|Plate Armour]].',
-            'Saracens: the [[good:sword_short|Shortsword]] hits harder but has no shield, and the [[good:bow_short|Short Bow]] hits people, animals and monsters {{nation.saracenShortBowPct}}% harder. A soldier feels only {{nation.saracenWeightPct}}% of the weight of his weapon and armour.',
-            'Egyptians: the [[good:spear_wooden|Wooden Spear]] and the [[good:spear_iron|Iron Spear]] strike {{nation.egyptSpearPacePct}}% faster.',
-          ],
+          p: 'The table counts the weapons of the nation whose emblem you pick at the top of the window. How the weapons and soldiers of the nations differ is shown in [[article:nations|Comparing the Nations]]. Heroes have values of their own.',
         },
         {
           h: 'Animals and monsters',

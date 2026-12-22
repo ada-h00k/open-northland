@@ -30,7 +30,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'У выбранного своего поселенца видна звезда мастерства. Она появляется, когда его лучший навык в профессии доходит до {{star.step}}%, и растёт каждые {{star.step}}% до {{star.full}}%. Носильщику она не положена.',
         },
         {
-          p: 'У [[article:nations|франков]] каждая партия в мастерской засчитывается в бонус опыта в {{nation.frank.workshopCurveFactor}} раза, поэтому любой его уровень, вплоть до полной выработки, они набирают за меньшее число партий. Опыт для новых профессий они набирают как все.',
+          p: 'У [[tribe:2|франков]] каждая партия в мастерской засчитывается в бонус опыта в {{nation.frank.workshopCurveFactor}} раза, поэтому любой его уровень, вплоть до полной выработки, они набирают за меньшее число партий. Опыт для новых профессий они набирают как все.',
           when: 'nation.frank.workshopCurveFactor',
         },
         {
@@ -163,11 +163,11 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Чем больше очков, тем медленнее бой их прибавляет: при {{combat.fightGainSamplePoints}} очках нанесённые и полученные удары и выстрелы дают {{combat.fightGainSamplePct}}% своих очков, а перед самым полным счётчиком {{combat.fightGainAtFullPct}}%. Муштра всегда даёт все {{coinDrill.points}} очков.',
         },
         {
-          p: '[[article:nations|Викинги]] получают в бою ×{{nation.viking.fightXpFactor}} очков.',
+          p: '[[tribe:1|Викинги]] получают в бою ×{{nation.viking.fightXpFactor}} очков.',
           when: 'nation.viking.fightXpFactor',
         },
         {
-          p: '[[article:nations|Византийцы]] получают в бою лишь ×{{nation.byzantine.fightXpFactor}} очков, зато тренируются в Казармах до {{nation.byzantine.drillLimit}} очков.',
+          p: '[[tribe:3|Византийцы]] получают в бою лишь ×{{nation.byzantine.fightXpFactor}} очков, зато тренируются в Казармах до {{nation.byzantine.drillLimit}} очков.',
           when: 'nation.byzantine.drillLimit',
         },
         {

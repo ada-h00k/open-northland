@@ -49,11 +49,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Saraceni]] stawiają Studnię na każdym gruncie, na którym da się budować.',
+          p: '[[tribe:4|Saraceni]] stawiają Studnię na każdym gruncie, na którym da się budować.',
           when: 'nation.saracen.wellAnyGround',
         },
         {
-          p: '[[article:nations|Egipcjanie]] stawiają Studnię na każdym gruncie, na którym da się budować.',
+          p: '[[tribe:7|Egipcjanie]] stawiają Studnię na każdym gruncie, na którym da się budować.',
           when: 'nation.egypt.wellAnyGround',
         },
         {
@@ -80,7 +80,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'U [[article:nations|Egipcjan]] Budowniczy pracuje o {{nation.egypt.buildPacePct}}% szybciej.',
+          p: 'U [[tribe:7|Egipcjan]] Budowniczy pracuje o {{nation.egypt.buildPacePct}}% szybciej.',
           when: 'nation.egypt.buildPacePct',
         },
         {
@@ -365,11 +365,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Wikingowie]] rąbią drzewa o {{nation.viking.woodPacePct}}% i łowią ryby o {{nation.viking.fishPacePct}}% szybciej.',
+          p: '[[tribe:1|Wikingowie]] rąbią drzewa o {{nation.viking.woodPacePct}}% i łowią ryby o {{nation.viking.fishPacePct}}% szybciej.',
           when: 'nation.viking.woodPacePct',
         },
         {
-          p: '[[article:nations|Egipcjanie]] wydobywają kamień o {{nation.egypt.stonePacePct}}%, żelazo o {{nation.egypt.ironPacePct}}% i złoto o {{nation.egypt.goldPacePct}}% szybciej.',
+          p: '[[tribe:7|Egipcjanie]] wydobywają kamień o {{nation.egypt.stonePacePct}}%, żelazo o {{nation.egypt.ironPacePct}}% i złoto o {{nation.egypt.goldPacePct}}% szybciej.',
           when: 'nation.egypt.stonePacePct',
         },
         {
@@ -883,11 +883,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'U [[article:nations|Wikingów]] Rybak z rybą i Zbieracz z drewnem idą bez dodatku za ładunek.',
+          p: 'U [[tribe:1|Wikingów]] Rybak z rybą i Zbieracz z drewnem idą bez dodatku za ładunek.',
           when: 'nation.viking.woodCarrySaved',
         },
         {
-          p: 'U [[article:nations|Egipcjan]] Zbieracz z kamieniem, żelazem lub złotem idzie bez dodatku za ładunek.',
+          p: 'U [[tribe:7|Egipcjan]] Zbieracz z kamieniem, żelazem lub złotem idzie bez dodatku za ładunek.',
           when: 'nation.egypt.stoneCarrySaved',
         },
         {

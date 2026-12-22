@@ -88,11 +88,11 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Бой снимает с [[article:nations|викингов]] лишь {{nation.viking.combatPct}}% в минуту. Выстрел Охотника стоит им столько же, сколько остальным.',
+          p: 'Бой снимает с [[tribe:1|викингов]] лишь {{nation.viking.combatPct}}% в минуту. Выстрел Охотника стоит им столько же, сколько остальным.',
           when: 'nation.viking.combatPct',
         },
         {
-          p: 'Сарацинский солдат на марше теряет лишь {{nation.saracen.soldierWalkDrainPct}}% той Энергии и Стамины, что другие теряют со временем и при ходьбе: [[article:nations|Бонусы народов]].',
+          p: 'Сарацинский солдат на марше теряет лишь {{nation.saracen.soldierWalkDrainPct}}% той Энергии и Стамины, что другие теряют со временем и при ходьбе: [[tribe:4|Сарацины]].',
           when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
@@ -338,11 +338,11 @@ export const SETTLERS: ArticleGroup = {
       lead: 'Для рождения ребёнка нужно {{family.childFood}} шт. еды.',
       blocks: [
         {
-          p: 'Еда на ребёнка у [[article:nations|франков]]: {{nation.frank.childFood}}.',
+          p: 'Еда на ребёнка у [[tribe:2|франков]]: {{nation.frank.childFood}}.',
           when: 'nation.frank.childFood',
         },
         {
-          p: 'Еда на ребёнка у [[article:nations|византийцев]]: {{nation.byzantine.childFood}}.',
+          p: 'Еда на ребёнка у [[tribe:3|византийцев]]: {{nation.byzantine.childFood}}.',
           when: 'nation.byzantine.childFood',
         },
         {

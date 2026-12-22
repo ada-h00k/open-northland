@@ -1,5 +1,6 @@
 import { compareLabels, messages } from '@open-northland/i18n';
 import { button, element, write } from '@open-northland/ui/parts/dom';
+import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { EntryRef, KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import {
@@ -45,6 +46,7 @@ function rowPicture(context: KnowledgeContext, { entry }: CategoryRow): Node | n
     const building = base.buildingById.get(entry.id);
     return building === undefined ? null : buildingPicture(context, building, ROW_PICTURE_PX);
   }
+  if (entry.kind === 'tribe') return tribeEmblem(Number(entry.id), 'kn-row__emblem');
   if (entry.kind !== 'animal') return null;
   const image = document.createElement('img');
   image.className = 'kn-animal';

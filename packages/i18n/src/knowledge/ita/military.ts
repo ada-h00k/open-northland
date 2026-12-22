@@ -49,19 +49,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          h: 'Differenze tra le tribù',
+          h: 'Armi dei popoli',
         },
         {
-          p: "La tabella considera le armi della tribù di cui scegli lo stemma in cima alla finestra. L'arma di un soldato fa lo stesso danno e arriva alla stessa distanza in ogni tribù, salvo le differenze elencate sotto. Gli eroi hanno valori propri.",
-        },
-        {
-          list: [
-            "Vichinghi: il pugno dell'uomo e della donna colpisce persone, animali e mostri il {{nation.vikingFistPct}}% più forte, e la [[good:sword_short|Spada corta]] colpisce il {{nation.vikingShortSwordPacePct}}% più in fretta.",
-            'Franchi: il soldato subisce il {{nation.frankTakenCutPct}}% di danni in meno con qualsiasi armatura o senza, e ferma da sé il {{nation.frankArrowBlockPct}}% delle frecce di fronte e dai lati, con lo scudo o senza. Ogni suo passo dura {{nation.frankStepExtra}} s in più.',
-            'Bizantini: la [[good:sword_long|Spada lunga]] fa il {{nation.byzantineChainPct}}% di danni in più alla [[good:armor_chain|Cotta di maglia]] e il {{nation.byzantinePlatePct}}% in più alla [[good:armor_plate|Armatura a piastre]].',
-            "Saraceni: la [[good:sword_short|Spada corta]] colpisce più forte ma non ha scudo, e l'[[good:bow_short|Arco corto]] colpisce persone, animali e mostri il {{nation.saracenShortBowPct}}% più forte. Il soldato sente solo il {{nation.saracenWeightPct}}% del peso di arma e armatura.",
-            'Egizi: la [[good:spear_wooden|Lancia di legno]] e la [[good:spear_iron|Lancia di ferro]] colpiscono il {{nation.egyptSpearPacePct}}% più in fretta.',
-          ],
+          p: 'La tabella considera le armi del popolo di cui scegli lo stemma in cima alla finestra. Come differiscono armi e soldati dei popoli lo mostra il [[article:nations|Confronto tra i popoli]]. Gli eroi hanno valori propri.',
         },
         {
           h: 'Animali e mostri',

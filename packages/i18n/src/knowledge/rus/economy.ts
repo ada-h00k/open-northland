@@ -49,11 +49,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Сарацины]] строят Колодец на любой земле, где можно строить.',
+          p: '[[tribe:4|Сарацины]] строят Колодец на любой земле, где можно строить.',
           when: 'nation.saracen.wellAnyGround',
         },
         {
-          p: '[[article:nations|Египтяне]] строят Колодец на любой земле, где можно строить.',
+          p: '[[tribe:7|Египтяне]] строят Колодец на любой земле, где можно строить.',
           when: 'nation.egypt.wellAnyGround',
         },
         {
@@ -80,7 +80,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Египетский]] Строитель работает на {{nation.egypt.buildPacePct}}% быстрее.',
+          p: '[[tribe:7|Египетский]] Строитель работает на {{nation.egypt.buildPacePct}}% быстрее.',
           when: 'nation.egypt.buildPacePct',
         },
         {
@@ -362,11 +362,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Викинги]] рубят деревья на {{nation.viking.woodPacePct}}% и ловят рыбу на {{nation.viking.fishPacePct}}% быстрее.',
+          p: '[[tribe:1|Викинги]] рубят деревья на {{nation.viking.woodPacePct}}% и ловят рыбу на {{nation.viking.fishPacePct}}% быстрее.',
           when: 'nation.viking.woodPacePct',
         },
         {
-          p: '[[article:nations|Египтяне]] добывают камень на {{nation.egypt.stonePacePct}}%, железо на {{nation.egypt.ironPacePct}}% и золото на {{nation.egypt.goldPacePct}}% быстрее.',
+          p: '[[tribe:7|Египтяне]] добывают камень на {{nation.egypt.stonePacePct}}%, железо на {{nation.egypt.ironPacePct}}% и золото на {{nation.egypt.goldPacePct}}% быстрее.',
           when: 'nation.egypt.stonePacePct',
         },
         {
@@ -880,11 +880,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'У [[article:nations|викингов]] Рыбак с рыбой и Добытчик с деревом ходят без надбавки за груз.',
+          p: 'У [[tribe:1|викингов]] Рыбак с рыбой и Добытчик с деревом ходят без надбавки за груз.',
           when: 'nation.viking.woodCarrySaved',
         },
         {
-          p: 'У [[article:nations|египтян]] Добытчик с камнем, железом или золотом ходит без надбавки за груз.',
+          p: 'У [[tribe:7|египтян]] Добытчик с камнем, железом или золотом ходит без надбавки за груз.',
           when: 'nation.egypt.stoneCarrySaved',
         },
         {

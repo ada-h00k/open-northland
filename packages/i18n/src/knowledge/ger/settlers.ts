@@ -88,11 +88,11 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Der Kampf kostet [[article:nations|Wikinger]] nur {{nation.viking.combatPct}}% pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
+          p: 'Der Kampf kostet [[tribe:1|Wikinger]] nur {{nation.viking.combatPct}}% pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
           when: 'nation.viking.combatPct',
         },
         {
-          p: 'Ein marschierender sarazenischer Soldat verliert nur {{nation.saracen.soldierWalkDrainPct}}% der Energie und Kondition, die andere mit der Zeit und beim Gehen verlieren: [[article:nations|Boni der Völker]].',
+          p: 'Ein marschierender sarazenischer Soldat verliert nur {{nation.saracen.soldierWalkDrainPct}}% der Energie und Kondition, die andere mit der Zeit und beim Gehen verlieren: [[tribe:4|Sarazenen]].',
           when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
@@ -347,11 +347,11 @@ export const SETTLERS: ArticleGroup = {
       lead: 'Für die Geburt eines Kindes braucht es {{family.childFood}} Stück Essen.',
       blocks: [
         {
-          p: 'Nahrung für ein Kind bei den [[article:nations|Franken]]: {{nation.frank.childFood}}.',
+          p: 'Nahrung für ein Kind bei den [[tribe:2|Franken]]: {{nation.frank.childFood}}.',
           when: 'nation.frank.childFood',
         },
         {
-          p: 'Nahrung für ein Kind bei den [[article:nations|Byzantinern]]: {{nation.byzantine.childFood}}.',
+          p: 'Nahrung für ein Kind bei den [[tribe:3|Byzantinern]]: {{nation.byzantine.childFood}}.',
           when: 'nation.byzantine.childFood',
         },
         {

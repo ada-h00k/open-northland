@@ -12,7 +12,6 @@ import {
 } from '@open-northland/content/catalog/jobs';
 import { components, systems } from '@open-northland/sim';
 import { coinDrillPointsOf } from '@open-northland/world/game/coin-drill';
-import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { soldierTraitsOfTribe } from '../combat.js';
 import { combatDrainPerMinutePct, workDrainPerMinutePct } from './life.js';
 import {
@@ -24,74 +23,21 @@ import {
   PERCENT,
   seconds,
   twoDecimals,
-  weaponRow,
   whole,
 } from './reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from './work.js';
 
-const { ARMOR_MATERIAL } = systems;
-
-/** The nation the others' weapons are measured against: its weapon rows carry no rule of its own. */
-export const REFERENCE_NATION = FRANK;
-
-/** How many percent `tribe`'s weapon `id` hits harder at `material` than the reference nation's. */
-const raisePct =
-  (tribe: number, id: string, material: number) =>
-  (base: KnowledgeBase): FactValue => {
-    const own = weaponRow(base, tribe, id)?.damage[String(material)];
-    const reference = weaponRow(base, REFERENCE_NATION, id)?.damage[String(material)];
-    if (own === undefined || reference === undefined || reference === 0) return undefined;
-    return Math.round((own * PERCENT) / reference) - PERCENT;
-  };
-
-/** How many percent faster `tribe`'s weapon `id` swings than its clip. */
-const swingRaisePct =
-  (tribe: number, id: string) =>
-  (base: KnowledgeBase): FactValue => {
-    const row = base.content.weapons.find((w) => w.tribeType === tribe && w.id === id);
-    return row === undefined ? undefined : (row.attackPacePct ?? components.FULL_PACE_PCT) - PERCENT;
-  };
-
-/** How many percent less a nation's soldier takes in `material`. */
-const takenCutPct =
-  (tribe: number, material: number) =>
-  (base: KnowledgeBase): FactValue => {
-    const taken = soldierTraitsOfTribe(base, tribe)?.damageTakenPct[String(material)];
-    return taken === undefined ? undefined : PERCENT - taken;
-  };
-
 /** The numbers the articles name for what sets each nation's fighters apart. */
 const FIGHTER_FACTS: Readonly<Record<string, Fact>> = {
-  'nation.vikingFistPct': whole(raisePct(VIKING, 'fist', ARMOR_MATERIAL.NONE)),
-  'nation.vikingShortSwordPacePct': whole(swingRaisePct(VIKING, 'short_sword')),
-  'nation.frankTakenCutPct': whole(takenCutPct(FRANK, ARMOR_MATERIAL.NONE)),
-  'nation.frankArrowBlockPct': whole((base) => soldierTraitsOfTribe(base, FRANK)?.arrowBlock?.chancePct),
   'nation.frankStepExtra': twoDecimals((base) => {
     const ticks = soldierTraitsOfTribe(base, FRANK)?.stepTicks;
     return ticks === undefined ? undefined : seconds(ticks);
   }),
-  'nation.byzantineChainPct': whole(raisePct(BYZANTINE, 'long_sword', ARMOR_MATERIAL.CHAIN)),
-  'nation.byzantinePlatePct': whole(raisePct(BYZANTINE, 'long_sword', ARMOR_MATERIAL.PLATE)),
-  'nation.saracenShortBowPct': whole(raisePct(SARACEN, 'short_bow', ARMOR_MATERIAL.NONE)),
   'nation.saracenWeightPct': whole((base) => soldierTraitsOfTribe(base, SARACEN)?.equipmentWeightPct),
-  'nation.egyptSpearPacePct': whole(swingRaisePct(EGYPTIAN, 'iron_spear')),
 };
-
-/** Production bonuses are stored in tenths of a piece. */
-const TENTHS = 10;
 
 /** A nation's bonus fact reads undefined where the tribe carries no such trait, so its article block hides. */
 const bonus = (value: number, neutral: number): FactValue => (value === neutral ? undefined : value);
-
-/** Extra pieces per workshop cycle of `good`. */
-const productionBonus =
-  (tribe: number, good: string): FactReader =>
-  (base) => {
-    const goodType = goodTypeOf(base, good);
-    if (goodType === undefined) return undefined;
-    const tenths = bonus(systems.productionBonusTenthsOf(base.content, tribe, goodType), 0);
-    return tenths === undefined ? undefined : tenths / TENTHS;
-  };
 
 /** How much faster `job` works on `good` (or on everything), in percent over the common pace. */
 const paceGain =
@@ -164,30 +110,19 @@ const houseAnyGround =
 /** The numbers of the nations' bonuses, each read for one nation. */
 const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.viking.fishPacePct': whole(paceGain(VIKING, JOB_FISHER)),
-  'nation.viking.fishCarrySaved': twoDecimals(carrySaved(VIKING, JOB_FISHER, 'food_simple')),
   'nation.viking.woodPacePct': whole(paceGain(VIKING, JOB_COLLECTOR, 'wood')),
   'nation.viking.woodCarrySaved': twoDecimals(carrySaved(VIKING, JOB_COLLECTOR, 'wood')),
-  'nation.viking.meadBonus': oneDecimal(productionBonus(VIKING, 'mead')),
   'nation.viking.fightXpFactor': oneDecimal(fightExperienceFactor(VIKING)),
   'nation.viking.combatPct': oneDecimal(combatDrain(VIKING)),
   'nation.frank.cadaverPct': whole((base) => {
     const pct = bonus(systems.huntCadaverPctOf(base.content, FRANK), PERCENT);
     return pct === undefined ? undefined : pct - PERCENT;
   }),
-  'nation.frank.swordShortBonus': oneDecimal(productionBonus(FRANK, 'sword_short')),
-  'nation.frank.swordLongBonus': oneDecimal(productionBonus(FRANK, 'sword_long')),
-  'nation.frank.spearIronBonus': oneDecimal(productionBonus(FRANK, 'spear_iron')),
-  'nation.frank.armorChainBonus': oneDecimal(productionBonus(FRANK, 'armor_chain')),
-  'nation.frank.armorPlateBonus': oneDecimal(productionBonus(FRANK, 'armor_plate')),
   'nation.frank.workshopCurveFactor': oneDecimal((base) => {
     const pct = bonus(systems.experienceCurvePctOf(base.content, FRANK, JOB_SMITH), PERCENT);
     return pct === undefined ? undefined : pct / PERCENT;
   }),
-  'nation.frank.childFoodExtra': whole(childFoodExtra(FRANK)),
   'nation.frank.childFood': whole(childFood(FRANK)),
-  'nation.byzantine.coinBonus': oneDecimal(productionBonus(BYZANTINE, 'coin')),
-  'nation.byzantine.toolIronBonus': oneDecimal(productionBonus(BYZANTINE, 'tool_iron')),
-  'nation.byzantine.childFoodExtra': whole(childFoodExtra(BYZANTINE)),
   'nation.byzantine.childFood': whole(childFood(BYZANTINE)),
   'nation.byzantine.drillLimit': whole((base) => systems.soldierDrillLimitOf(base.content, BYZANTINE)),
   'nation.byzantine.coinPoints': whole(coinPoints(BYZANTINE)),
@@ -202,7 +137,6 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.egypt.ironPacePct': whole(paceGain(EGYPTIAN, JOB_COLLECTOR, 'iron')),
   'nation.egypt.goldPacePct': whole(paceGain(EGYPTIAN, JOB_COLLECTOR, 'gold')),
   'nation.egypt.stoneCarrySaved': twoDecimals(carrySaved(EGYPTIAN, JOB_COLLECTOR, 'stone')),
-  'nation.egypt.crockeryBonus': oneDecimal(productionBonus(EGYPTIAN, 'crockery')),
   'nation.egypt.wellAnyGround': whole(houseAnyGround(EGYPTIAN, 'work_well_00')),
 };
 

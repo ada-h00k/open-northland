@@ -488,9 +488,10 @@ export function nationMakes(base: KnowledgeBase, tribe: number, goodType: number
 }
 
 function tribeRow(tribe: TribeType): KnowledgeTribe {
+  const peoples: Readonly<Record<string, string | undefined>> = messages().knowledge.entry.nation.names;
   return {
     typeId: tribe.typeId,
-    name: tribeName(tribe.typeId, tribe.name ?? tribe.id),
+    name: peoples[tribe.id] ?? tribeName(tribe.typeId, tribe.name ?? tribe.id),
     soldier: tribe.soldier ?? null,
   };
 }

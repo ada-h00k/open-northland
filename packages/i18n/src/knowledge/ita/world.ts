@@ -434,7 +434,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Un [[job:scout|Esploratore]] saraceno vede a {{nation.saracen.scoutSight}} esagoni: [[article:nations|Bonus dei popoli]].',
+          p: 'Un [[job:scout|Esploratore]] saraceno vede a {{nation.saracen.scoutSight}} esagoni: [[tribe:4|Saraceni]].',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -540,7 +540,7 @@ export const WORLD: ArticleGroup = {
           p: 'Cosa lascia un animale adulto è indicato sulla sua scheda. Un piccolo ucciso da un cacciatore dà la metà, un piccolo di cavallo solo 1 [[good:leather|Cuoio]]. Un piccolo ucciso da chiunque altro non lascia nulla.',
         },
         {
-          p: 'Un cacciatore franco ricava da ogni preda il {{nation.frank.cadaverPct}}% di pezzi in più, arrotondato per difetto: [[article:nations|Bonus dei popoli]].',
+          p: 'Un cacciatore franco ricava da ogni preda il {{nation.frank.cadaverPct}}% di pezzi in più, arrotondato per difetto: [[tribe:2|Franchi]].',
           when: 'nation.frank.cadaverPct',
         },
       ],
@@ -873,7 +873,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Cibo per figlio',
-                'Quanto cibo una coppia spende per un figlio, per ogni giocatore. La partita standard ne prende {{family.childFood}}. Alcuni popoli pagano di più, in tutto al massimo {{family.childFoodMax}}: [[article:nations|Bonus dei popoli]].',
+                'Quanto cibo una coppia spende per un figlio, per ogni giocatore. La partita standard ne prende {{family.childFood}}. Alcuni popoli pagano di più, in tutto al massimo {{family.childFoodMax}}: [[article:nations|Confronto tra i popoli]].',
               ],
               [
                 'Crescita dei bambini',

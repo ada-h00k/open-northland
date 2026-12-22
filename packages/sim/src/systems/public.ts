@@ -338,6 +338,7 @@ export {
   practicePercent,
   practiceRefusal,
   practisedPoints,
+  tribePractisesAt,
 } from './progression/practice.js';
 export { foreignPeopleNation } from './progression/tribe-unlocks.js';
 export { neededRepeats } from './progression/unlocks.js';
@@ -576,5 +577,6 @@ export {
   SHIP_VISION_NODES,
   SIEGE_VISION_NODES,
   SOLDIER_VISION_NODES,
+  visionRadiusForJob,
 } from './vision/system.js';
 export { BREEDING_SPAN_TICKS, BREEDING_SPANS_PER_ROUND } from './wildlife/index.js';

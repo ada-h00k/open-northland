@@ -64,6 +64,12 @@
   max-height: 26px;
   object-fit: contain;
 }
+.on-hud .kn-row__emblem {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 26px;
+}
 .on-hud .kn-enc .kn-row:hover {
   background: #fff1;
 }

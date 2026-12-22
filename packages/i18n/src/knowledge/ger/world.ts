@@ -422,7 +422,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Ein sarazenischer [[job:scout|Kundschafter]] sieht {{nation.saracen.scoutSight}} Hexfelder weit: [[article:nations|Boni der Völker]].',
+          p: 'Ein sarazenischer [[job:scout|Kundschafter]] sieht {{nation.saracen.scoutSight}} Hexfelder weit: [[tribe:4|Sarazenen]].',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -528,7 +528,7 @@ export const WORLD: ArticleGroup = {
           p: 'Was ein erwachsenes Tier hinterlässt, steht auf seiner Karte. Ein vom Jäger erlegtes Jungtier bringt die Hälfte davon, ein Fohlen nur 1 [[good:leather|Leder]]. Ein Jungtier, das jemand anderes tötet, hinterlässt nichts.',
         },
         {
-          p: 'Ein fränkischer Jäger bekommt aus jeder Beute {{nation.frank.cadaverPct}}% mehr Stücke, abgerundet: [[article:nations|Boni der Völker]].',
+          p: 'Ein fränkischer Jäger bekommt aus jeder Beute {{nation.frank.cadaverPct}}% mehr Stücke, abgerundet: [[tribe:2|Franken]].',
           when: 'nation.frank.cadaverPct',
         },
       ],
@@ -858,7 +858,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Nahrung pro Kind',
-                'Wie viel Nahrung ein Paar für ein Kind ausgibt, bei jedem Spieler. Das Standardspiel nimmt {{family.childFood}}. Manche Völker zahlen mehr, insgesamt höchstens {{family.childFoodMax}}: [[article:nations|Boni der Völker]].',
+                'Wie viel Nahrung ein Paar für ein Kind ausgibt, bei jedem Spieler. Das Standardspiel nimmt {{family.childFood}}. Manche Völker zahlen mehr, insgesamt höchstens {{family.childFoodMax}}: [[article:nations|Die Völker im Vergleich]].',
               ],
               [
                 'Aufwachsen der Kinder',

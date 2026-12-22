@@ -30,7 +30,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: '选中自己的居民时，他身上有职业星标。他在本职业最好的技能到{{star.step}}%时出现，每{{star.step}}%变大一级，到{{star.full}}%为止。搬运工没有星标。',
         },
         {
-          p: '[[article:nations|法兰克人]]在作坊里每批次计入经验加成的量是{{nation.frank.workshopCurveFactor}}倍，所以用更少的批次就能达到加成的每一级，直到满产。解锁新职业的经验和别人涨得一样快。',
+          p: '[[tribe:2|法兰克人]]在作坊里每批次计入经验加成的量是{{nation.frank.workshopCurveFactor}}倍，所以用更少的批次就能达到加成的每一级，直到满产。解锁新职业的经验和别人涨得一样快。',
           when: 'nation.frank.workshopCurveFactor',
         },
         {
@@ -153,11 +153,11 @@ export const EXPERIENCE: ArticleGroup = {
           p: '点数越多，战斗中涨得越慢：到 {{combat.fightGainSamplePoints}} 点时，出手和挨打的每一击、每一箭只给原来 {{combat.fightGainSamplePct}}% 的点数，快满时只给 {{combat.fightGainAtFullPct}}%。金币操练始终给足 {{coinDrill.points}} 点。',
         },
         {
-          p: '[[article:nations|维京人]]在战斗中获得 ×{{nation.viking.fightXpFactor}} 的点数。',
+          p: '[[tribe:1|维京人]]在战斗中获得 ×{{nation.viking.fightXpFactor}} 的点数。',
           when: 'nation.viking.fightXpFactor',
         },
         {
-          p: '[[article:nations|拜占庭人]]在战斗中只获得 ×{{nation.byzantine.fightXpFactor}} 的点数，但在兵营里可以一直操练到 {{nation.byzantine.drillLimit}} 点。',
+          p: '[[tribe:3|拜占庭人]]在战斗中只获得 ×{{nation.byzantine.fightXpFactor}} 的点数，但在兵营里可以一直操练到 {{nation.byzantine.drillLimit}} 点。',
           when: 'nation.byzantine.drillLimit',
         },
         {

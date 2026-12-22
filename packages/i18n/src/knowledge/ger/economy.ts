@@ -52,11 +52,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Sarazenen]] bauen den Brunnen auf jedem bebaubaren Boden.',
+          p: '[[tribe:4|Sarazenen]] bauen den Brunnen auf jedem bebaubaren Boden.',
           when: 'nation.saracen.wellAnyGround',
         },
         {
-          p: '[[article:nations|Ägypter]] bauen den Brunnen auf jedem bebaubaren Boden.',
+          p: '[[tribe:7|Ägypter]] bauen den Brunnen auf jedem bebaubaren Boden.',
           when: 'nation.egypt.wellAnyGround',
         },
         {
@@ -83,7 +83,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Ein [[article:nations|ägyptischer]] Bauarbeiter arbeitet {{nation.egypt.buildPacePct}}% schneller.',
+          p: 'Ein [[tribe:7|ägyptischer]] Bauarbeiter arbeitet {{nation.egypt.buildPacePct}}% schneller.',
           when: 'nation.egypt.buildPacePct',
         },
         {
@@ -368,11 +368,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[article:nations|Wikinger]] fällen Bäume {{nation.viking.woodPacePct}}% und fischen {{nation.viking.fishPacePct}}% schneller.',
+          p: '[[tribe:1|Wikinger]] fällen Bäume {{nation.viking.woodPacePct}}% und fischen {{nation.viking.fishPacePct}}% schneller.',
           when: 'nation.viking.woodPacePct',
         },
         {
-          p: '[[article:nations|Ägypter]] bauen Stein {{nation.egypt.stonePacePct}}%, Eisen {{nation.egypt.ironPacePct}}% und Gold {{nation.egypt.goldPacePct}}% schneller ab.',
+          p: '[[tribe:7|Ägypter]] bauen Stein {{nation.egypt.stonePacePct}}%, Eisen {{nation.egypt.ironPacePct}}% und Gold {{nation.egypt.goldPacePct}}% schneller ab.',
           when: 'nation.egypt.stonePacePct',
         },
         {
@@ -889,11 +889,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Bei den [[article:nations|Wikingern]] gehen ein Fischer mit Fisch und ein Abbauer mit Holz ohne den Lastzuschlag.',
+          p: 'Bei den [[tribe:1|Wikingern]] gehen ein Fischer mit Fisch und ein Abbauer mit Holz ohne den Lastzuschlag.',
           when: 'nation.viking.woodCarrySaved',
         },
         {
-          p: 'Bei den [[article:nations|Ägyptern]] geht ein Abbauer mit Stein, Eisen oder Gold ohne den Lastzuschlag.',
+          p: 'Bei den [[tribe:7|Ägyptern]] geht ein Abbauer mit Stein, Eisen oder Gold ohne den Lastzuschlag.',
           when: 'nation.egypt.stoneCarrySaved',
         },
         {

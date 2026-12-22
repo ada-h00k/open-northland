@@ -229,6 +229,20 @@ describe('the Knowledge view', () => {
     expect(find('.stub-encyclopedia').textContent).toBe('good:wood');
   });
 
+  it("turns an open nation's page to the emblem clicked, and leaves the picked nation to a link", () => {
+    mount({ tribe: 1, status: () => ({ kind: 'available' }) }, nationScopedContent());
+    const emblems = view.element.querySelectorAll<HTMLElement>('.kn-tribes__item');
+    const pressed = () => [...emblems].map((item) => item.getAttribute('aria-pressed') === 'true');
+    view.open({ entry: { kind: 'tribe', id: '2' } });
+    expect(pressed()).toEqual([false, true]);
+    back();
+    expect(pressed()).toEqual([true, false]);
+    view.open({ entry: { kind: 'tribe', id: '1' } });
+    emblems[1]?.click();
+    expect(find('.stub-encyclopedia').textContent).toBe('tribe:2');
+    expect(pressed()).toEqual([false, true]);
+  });
+
   it('search spans entries and article headings, grouped, and is itself a step', () => {
     mount();
     const search = find('.kn-search input') as HTMLInputElement;

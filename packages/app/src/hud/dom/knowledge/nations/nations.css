@@ -1,0 +1,154 @@
+/* The nation page and the comparison article: one table look on both. */
+.on-hud .kn-nation-emblem {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  font: 700 26px var(--font-title);
+}
+.on-hud .kn-nation-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.on-hud .kn-table.kn-nations {
+  table-layout: auto;
+}
+.on-hud .kn-table.kn-nations tbody th {
+  font-weight: 500;
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+.on-hud .kn-table.kn-nations tbody td {
+  vertical-align: top;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.on-hud .kn-table.kn-nations .kn-table__group th {
+  padding-top: 10px;
+  font: 700 11.5px var(--font-caps);
+  letter-spacing: 0.09em;
+  color: var(--paper-warn);
+}
+.on-hud .kn-nations--page thead th.kn-num {
+  min-width: 84px;
+}
+.on-hud .kn-nations--page tbody td {
+  font-size: 15.5px;
+}
+.on-hud .kn-nations tbody tr:hover {
+  background: #fff3;
+}
+.on-hud .kn-nations--compare thead .kn-link {
+  font: inherit;
+  letter-spacing: 0;
+}
+.on-hud .kn-nations--compare tbody td,
+.on-hud .kn-nations--compare thead th.kn-num {
+  padding-inline: 5px;
+}
+.on-hud .kn-nations .kn-nation-under {
+  padding-left: 10px;
+  font-weight: 500;
+}
+.on-hud .kn-nation-rule,
+.on-hud .kn-nation-about.is-lead {
+  font-weight: 700;
+}
+.on-hud .kn-nation-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 6px;
+  font-weight: 500;
+}
+.on-hud .kn-nation-subject {
+  display: inline-flex;
+  align-items: center;
+}
+.on-hud .kn-nations .kn-nation-about .kn-link,
+.on-hud .kn-nations .kn-nation-about .on-good {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+.on-hud .kn-nations .kn-nation-about .kn-link {
+  gap: 4px;
+}
+.on-hud .kn-table.kn-nations .kn-nation-note,
+.on-hud .kn-nation-list .kn-nation-note {
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+.on-hud .kn-nation-same {
+  color: var(--ink-muted);
+}
+.on-hud .kn-nation-other {
+  font-weight: 700;
+}
+.on-hud .kn-nation-better,
+.on-hud .kn-nation-has {
+  font-weight: 700;
+  color: #35592a;
+}
+.on-hud .kn-nation-worse {
+  font-weight: 700;
+  color: var(--paper-error);
+}
+.on-hud .kn-nations td.kn-nation-better,
+.on-hud .kn-nations td.kn-nation-has {
+  background: #6f8f5a3d;
+}
+.on-hud .kn-nations td.kn-nation-worse {
+  background: #a8412f2b;
+}
+.on-hud .kn-nations td.kn-nation-other {
+  background: #c9a26238;
+}
+.on-hud .kn-nations .is-own {
+  background: #c9a26238;
+  font-weight: 700;
+}
+.on-hud .kn-nation-mark {
+  font-size: 10px;
+}
+.on-hud .kn-nation-list {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.on-hud .kn-nation-list li {
+  margin-bottom: 6px;
+}
+.on-hud .kn-nation-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.on-hud .kn-nation-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid #8d754966;
+  background: #fff2;
+  color: var(--ink);
+  font: 13.5px / 1.2 var(--font-body);
+  text-align: center;
+  pointer-events: auto;
+}
+.on-hud .kn-nation-card:hover {
+  background: #fff6;
+}
+.on-hud .kn-nation-card small {
+  color: var(--ink-muted);
+  font-size: 12px;
+}

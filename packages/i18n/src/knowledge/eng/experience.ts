@@ -30,7 +30,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",
         },
         {
-          p: 'For the [[article:nations|Franks]] each workshop batch counts {{nation.frank.workshopCurveFactor}} times toward the experience bonus, so they reach every level of it, full output included, in fewer batches. They earn the experience for new trades like everyone else.',
+          p: 'For the [[tribe:2|Franks]] each workshop batch counts {{nation.frank.workshopCurveFactor}} times toward the experience bonus, so they reach every level of it, full output included, in fewer batches. They earn the experience for new trades like everyone else.',
           when: 'nation.frank.workshopCurveFactor',
         },
         {
@@ -168,11 +168,11 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'The more points, the slower battle adds them: at {{combat.fightGainSamplePoints}} points blows and shots, dealt and taken, give {{combat.fightGainSamplePct}}% of their points, and just short of a full counter {{combat.fightGainAtFullPct}}%. The coin drill always gives its full {{coinDrill.points}} points.',
         },
         {
-          p: '[[article:nations|Vikings]] gain combat points ×{{nation.viking.fightXpFactor}}.',
+          p: '[[tribe:1|Vikings]] gain combat points ×{{nation.viking.fightXpFactor}}.',
           when: 'nation.viking.fightXpFactor',
         },
         {
-          p: '[[article:nations|Byzantines]] gain combat points only ×{{nation.byzantine.fightXpFactor}}, but drill in the Barracks up to {{nation.byzantine.drillLimit}} points.',
+          p: '[[tribe:3|Byzantines]] gain combat points only ×{{nation.byzantine.fightXpFactor}}, but drill in the Barracks up to {{nation.byzantine.drillLimit}} points.',
           when: 'nation.byzantine.drillLimit',
         },
         {

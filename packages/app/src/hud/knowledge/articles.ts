@@ -55,12 +55,12 @@ export function findArticle(articles: LoadedArticles, id: string): Article | und
   return articles.groups.flatMap((group) => group.items).find((article) => article.id === id);
 }
 
-export type InlineLinkKind = 'animal' | 'article' | 'building' | 'good' | 'job' | 'vehicle';
+export type InlineLinkKind = 'animal' | 'article' | 'building' | 'good' | 'job' | 'tribe' | 'vehicle';
 
 export type InlinePart =
   { readonly text: string } | { readonly kind: InlineLinkKind; readonly id: string; readonly label: string };
 
-const LINK = /\[\[(good|building|job|article|vehicle|animal):([^|\]]+)\|([^\]]+)\]\]/g;
+const LINK = /\[\[(good|building|job|article|vehicle|animal|tribe):([^|\]]+)\|([^\]]+)\]\]/g;
 const TOKEN = /\{\{([\w.]+)\}\}/g;
 
 function isLinkKind(kind: string | undefined): kind is InlineLinkKind {
@@ -70,6 +70,7 @@ function isLinkKind(kind: string | undefined): kind is InlineLinkKind {
     kind === 'building' ||
     kind === 'good' ||
     kind === 'job' ||
+    kind === 'tribe' ||
     kind === 'vehicle'
   );
 }

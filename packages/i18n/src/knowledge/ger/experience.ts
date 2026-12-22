@@ -30,7 +30,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%. Träger haben keinen.',
         },
         {
-          p: 'Bei den [[article:nations|Franken]] zählt jede Charge in Werkstätten {{nation.frank.workshopCurveFactor}}-fach für den Erfahrungsbonus, sie erreichen also jede Stufe davon bis zur vollen Leistung nach weniger Chargen. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
+          p: 'Bei den [[tribe:2|Franken]] zählt jede Charge in Werkstätten {{nation.frank.workshopCurveFactor}}-fach für den Erfahrungsbonus, sie erreichen also jede Stufe davon bis zur vollen Leistung nach weniger Chargen. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
           when: 'nation.frank.workshopCurveFactor',
         },
         {
@@ -168,11 +168,11 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Je mehr Punkte, desto langsamer kommen im Kampf neue hinzu: bei {{combat.fightGainSamplePoints}} Punkten bringen ausgeteilte und erlittene Schläge und Schüsse {{combat.fightGainSamplePct}}% ihrer Punkte, kurz vor dem vollen Zähler {{combat.fightGainAtFullPct}}%. Das Exerzieren bringt immer die vollen {{coinDrill.points}} Punkte.',
         },
         {
-          p: '[[article:nations|Wikinger]] sammeln im Kampf ×{{nation.viking.fightXpFactor}} Punkte.',
+          p: '[[tribe:1|Wikinger]] sammeln im Kampf ×{{nation.viking.fightXpFactor}} Punkte.',
           when: 'nation.viking.fightXpFactor',
         },
         {
-          p: '[[article:nations|Byzantiner]] sammeln im Kampf nur ×{{nation.byzantine.fightXpFactor}} Punkte, drillen dafür in der Kaserne bis {{nation.byzantine.drillLimit}} Punkte.',
+          p: '[[tribe:3|Byzantiner]] sammeln im Kampf nur ×{{nation.byzantine.fightXpFactor}} Punkte, drillen dafür in der Kaserne bis {{nation.byzantine.drillLimit}} Punkte.',
           when: 'nation.byzantine.drillLimit',
         },
         {

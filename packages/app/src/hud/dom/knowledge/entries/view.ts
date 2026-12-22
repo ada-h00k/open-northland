@@ -2,13 +2,13 @@ import { messages } from '@open-northland/i18n';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { EntryRef } from '@open-northland/world-view/knowledge/model';
 import { placeOf } from '../../../knowledge/entry-blocks.js';
+import { renderNation } from '../nations/page.js';
 import { renderAnimal } from './animal.js';
 import { renderArmour } from './armour.js';
 import { renderBuilding } from './building.js';
 import { renderGood } from './good.js';
 import { renderJob } from './job.js';
 import { emptyEntry } from './parts.js';
-import { renderTribe } from './tribe.js';
 import { renderVehicle } from './vehicle.js';
 import { renderWeapon } from './weapon.js';
 import { renderWonder } from './wonder.js';
@@ -46,7 +46,7 @@ function pageOf(context: KnowledgeContext, ref: EntryRef): HTMLElement | null {
     case 'tribe':
       return render(
         base.tribes.find((t) => String(t.typeId) === id),
-        renderTribe,
+        renderNation,
       );
   }
 }

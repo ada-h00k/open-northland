@@ -23,6 +23,7 @@ import {
 } from '../../../knowledge/combat.js';
 import { cadenceText, rangeText, requirementText } from '../../../knowledge/entry-format.js';
 import { formatFactNumber, lessonSeconds } from '../../../knowledge/facts/reader.js';
+import { nationsBlock } from '../nations/comparison.js';
 import { goLink, goodCell, plainTable } from './blocks.js';
 import { checkbox } from './calculator/controls.js';
 
@@ -323,6 +324,7 @@ const DATA_BLOCKS: Readonly<Record<ArticleDataBlock, (context: KnowledgeContext)
   homes,
   jobs,
   matrix,
+  nations: nationsBlock,
 };
 
 export function renderDataBlock(context: KnowledgeContext, name: ArticleDataBlock): HTMLElement {

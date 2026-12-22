@@ -20,10 +20,8 @@ import type {
   KnowledgeVehicle,
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
-import { buildingHitpoints } from './base.js';
 import { rawCost, recipesOf } from './chains.js';
-import { combatTargets, isCatapult, isNamedHeroWeapon, landed, shownWeapons, weaponsOf } from './combat.js';
-import { cadenceText, rangeText, wholeText } from './entry-format.js';
+import { isCatapult, isNamedHeroWeapon, shownWeapons, weaponsOf } from './combat.js';
 import { nationHas } from './nations.js';
 
 export type EntryCategory =
@@ -420,88 +418,10 @@ export function tribeHeroes(base: KnowledgeBase, tribe: number): readonly Knowle
   });
 }
 
-export type TribeStat = 'absent' | 'cadence' | 'damage' | 'range' | 'weight';
-
-/** One number that differs between a tribe and the reference. */
-export interface TribeDifference {
-  readonly subject: string;
-  readonly stat: TribeStat;
-  readonly reference: string | null;
-  readonly own: string | null;
-}
-
-export interface BuildingDifference {
-  readonly building: KnowledgeBuilding;
-  readonly reference: number;
-  readonly own: number;
-}
-
-export interface TribeDifferences {
-  readonly weapons: readonly TribeDifference[];
-  readonly buildings: readonly BuildingDifference[];
-}
-
 /** A weapon's name in a table; the catapult's row names its stone as the good. */
 export function weaponName(base: KnowledgeBase, weapon: KnowledgeWeapon): string {
   if (isCatapult(weapon)) {
     return base.vehicles.find((v) => v.jobType === weapon.jobType)?.name ?? weapon.id;
   }
   return weapon.goodName ?? weapon.jobName ?? weapon.id;
-}
-
-function weaponDifferences(
-  base: KnowledgeBase,
-  referenceRow: KnowledgeWeapon,
-  own: KnowledgeWeapon,
-): readonly TribeDifference[] {
-  const bare = combatTargets(base)[0];
-  const subject = weaponName(base, own);
-  const pair = (stat: TribeStat, read: (row: KnowledgeWeapon) => string): readonly TribeDifference[] => {
-    const before = read(referenceRow);
-    const after = read(own);
-    return before === after ? [] : [{ subject, stat, reference: before, own: after }];
-  };
-  return [
-    ...pair('damage', (row) => (bare === undefined ? '' : wholeText(landed(row, bare)))),
-    ...pair('cadence', cadenceText),
-    ...pair('range', rangeText),
-    ...pair('weight', (row) => String(row.weight)),
-  ];
-}
-
-/** The goods `tribe` makes and no other nation does. */
-export function tribeOwnGoods(base: KnowledgeBase, tribe: number): readonly KnowledgeGood[] {
-  return base.goods.filter((good) => {
-    const tribes = base.goodMakers.get(good.typeId);
-    return tribes?.size === 1 && tribes.has(tribe);
-  });
-}
-
-/** What sets `tribe` apart from `reference`, computed from their rows so nothing is authored. */
-export function tribeDifferences(base: KnowledgeBase, tribe: number, reference: number): TribeDifferences {
-  const theirs = tribeWeapons(base, reference);
-  const ours = tribeWeapons(base, tribe);
-  const byJob = (rows: readonly KnowledgeWeapon[], job: number | null): KnowledgeWeapon | undefined =>
-    rows.find((row) => row.jobType === job);
-  const weapons: TribeDifference[] = [];
-  for (const row of ours) {
-    const other = byJob(theirs, row.jobType);
-    if (other === undefined) {
-      weapons.push({ subject: weaponName(base, row), stat: 'absent', reference: null, own: '' });
-    } else weapons.push(...weaponDifferences(base, other, row));
-  }
-  for (const row of theirs) {
-    if (byJob(ours, row.jobType) === undefined) {
-      weapons.push({ subject: weaponName(base, row), stat: 'absent', reference: '', own: null });
-    }
-  }
-  const buildings = base.buildings.flatMap((building): BuildingDifference[] => {
-    const own = buildingHitpoints(building, tribe);
-    const other = buildingHitpoints(building, reference);
-    return own === null || other === null || own === other ? [] : [{ building, reference: other, own }];
-  });
-  return {
-    weapons,
-    buildings,
-  };
 }

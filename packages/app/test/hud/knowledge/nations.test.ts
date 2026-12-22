@@ -1,3 +1,4 @@
+import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
 import { describe, expect, it } from 'vitest';
 import {
   FRANK,
@@ -6,7 +7,7 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { entryNations, nationHas } from '../../../src/hud/knowledge/nations.js';
+import { entryNations, nationHas, nationHoldings } from '../../../src/hud/knowledge/nations.js';
 
 describe('nation-only entries', () => {
   it('keeps a refused good, and a vehicle by its good or its yard, to the nations that admit it', () => {
@@ -33,5 +34,20 @@ describe('nation-only entries', () => {
     expect(entryNations(createKnowledgeBase(knowledgeContent()), { kind: 'good', id: 'wood' })).toEqual([
       expect.objectContaining({ typeId: FRANK }),
     ]);
+  });
+
+  it('lists as own what few nations have and as lacking what most do, a vehicle once', () => {
+    const content = nationScopedContent();
+    const third = content.tribes
+      .filter((tribe) => tribe.typeId === FRANK)
+      .map((tribe) => ({ ...tribe, typeId: BYZANTINE, id: 'byzantine' }));
+    const ids = (tribes: typeof content.tribes, tribe: number) => {
+      const { own, lacks } = nationHoldings(createKnowledgeBase({ ...content, tribes }), tribe);
+      return { own: own.map(({ ref }) => ref.id), lacks: lacks.map(({ ref }) => ref.id) };
+    };
+    const most = [...content.tribes, ...third];
+    expect(ids(most, VIKING)).toEqual({ own: [], lacks: ['bread', 'handcart'] });
+    expect(ids(most, FRANK)).toEqual({ own: [], lacks: [] });
+    expect(ids(content.tribes, FRANK)).toEqual({ own: ['bread', 'handcart'], lacks: [] });
   });
 });

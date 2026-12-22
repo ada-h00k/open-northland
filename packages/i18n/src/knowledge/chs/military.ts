@@ -43,19 +43,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          h: '民族差异',
+          h: '各民族的武器',
         },
         {
-          p: '表格按你在窗口顶部选中徽章的民族计算武器。除下面列出的差别外，士兵的武器在每个民族的伤害和射程都相同。英雄有自己的数值。',
-        },
-        {
-          list: [
-            '维京人：男人和女人的拳头打人、动物和怪物的伤害高{{nation.vikingFistPct}}%，[[good:sword_short|短剑]]出手快{{nation.vikingShortSwordPacePct}}%。',
-            '法兰克人：士兵无论穿什么盔甲或不穿，受到的伤害都少{{nation.frankTakenCutPct}}%，而且不论有没有盾牌，都能自己挡住从正面和侧面射来的{{nation.frankArrowBlockPct}}%箭矢。他每走一步多花{{nation.frankStepExtra}}秒。',
-            '拜占庭人：[[good:sword_long|长剑]]对[[good:armor_chain|锁甲]]的伤害高{{nation.byzantineChainPct}}%，对[[good:armor_plate|板甲]]高{{nation.byzantinePlatePct}}%。',
-            '撒拉逊人：[[good:sword_short|短剑]]伤害更高但没有盾牌，[[good:bow_short|短弓]]打人、动物和怪物的伤害高{{nation.saracenShortBowPct}}%。士兵只感到武器和盔甲{{nation.saracenWeightPct}}%的重量。',
-            '埃及人：[[good:spear_wooden|木矛]]和[[good:spear_iron|铁矛]]出手快{{nation.egyptSpearPacePct}}%。',
-          ],
+          p: '表格按你在窗口顶部选中徽章的民族计算武器。各民族武器和士兵的差别见[[article:nations|民族比较]]。英雄有自己的数值。',
         },
         {
           h: '动物与怪物',

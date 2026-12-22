@@ -414,7 +414,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'A Saracen [[job:scout|Scout]] sees {{nation.saracen.scoutSight}} hexes: [[article:nations|Nation Bonuses]].',
+          p: 'A Saracen [[job:scout|Scout]] sees {{nation.saracen.scoutSight}} hexes: [[tribe:4|Saracens]].',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -516,7 +516,7 @@ export const WORLD: ArticleGroup = {
           p: 'What an adult animal leaves is on its card. A young one killed by a Hunter gives half of that, a young Horse just 1 [[good:leather|Leather]]. A young one killed by anyone else leaves nothing.',
         },
         {
-          p: 'A Frankish Hunter gets {{nation.frank.cadaverPct}}% more pieces from every kill, rounded down: [[article:nations|Nation Bonuses]].',
+          p: 'A Frankish Hunter gets {{nation.frank.cadaverPct}}% more pieces from every kill, rounded down: [[tribe:2|Franks]].',
           when: 'nation.frank.cadaverPct',
         },
       ],
@@ -837,7 +837,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Food per child',
-                'The food a couple spends on a child, for every player. The standard game takes {{family.childFood}}. Some nations pay more, at most {{family.childFoodMax}} in all: [[article:nations|Nation Bonuses]].',
+                'The food a couple spends on a child, for every player. The standard game takes {{family.childFood}}. Some nations pay more, at most {{family.childFoodMax}} in all: [[article:nations|Comparing the Nations]].',
               ],
               [
                 'Childhood length',

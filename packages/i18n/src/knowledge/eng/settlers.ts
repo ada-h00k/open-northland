@@ -88,11 +88,11 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: "Combat costs [[article:nations|Vikings]] only {{nation.viking.combatPct}}% a minute. The Hunter's shot costs them as much as anyone else.",
+          p: "Combat costs [[tribe:1|Vikings]] only {{nation.viking.combatPct}}% a minute. The Hunter's shot costs them as much as anyone else.",
           when: 'nation.viking.combatPct',
         },
         {
-          p: 'A marching Saracen soldier loses only {{nation.saracen.soldierWalkDrainPct}}% of the Energy and Stamina others lose to time and walking: [[article:nations|Nation Bonuses]].',
+          p: 'A marching Saracen soldier loses only {{nation.saracen.soldierWalkDrainPct}}% of the Energy and Stamina others lose to time and walking: [[tribe:4|Saracens]].',
           when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
@@ -344,11 +344,11 @@ export const SETTLERS: ArticleGroup = {
       lead: 'A child needs {{family.childFood}} pieces of food to be born.',
       blocks: [
         {
-          p: 'Food for a child among the [[article:nations|Franks]]: {{nation.frank.childFood}}.',
+          p: 'Food for a child among the [[tribe:2|Franks]]: {{nation.frank.childFood}}.',
           when: 'nation.frank.childFood',
         },
         {
-          p: 'Food for a child among the [[article:nations|Byzantines]]: {{nation.byzantine.childFood}}.',
+          p: 'Food for a child among the [[tribe:3|Byzantines]]: {{nation.byzantine.childFood}}.',
           when: 'nation.byzantine.childFood',
         },
         {

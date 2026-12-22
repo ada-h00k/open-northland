@@ -19,6 +19,12 @@ describe('knowledge search', () => {
     expect(searchItems(items, 'miecz').map((i) => i.target)).toEqual([2, 3]);
   });
 
+  it('reaches goods, buildings, jobs, animals and nations', () => {
+    const base = createKnowledgeBase(knowledgeContent());
+    const groups = new Set(entrySearchItems(base, FRANK).map((i) => i.target.group));
+    expect(groups).toEqual(new Set(['goods', 'buildings', 'jobs', 'animals', 'nations']));
+  });
+
   it('finds a nation-only entry only while a nation that may have it is picked', () => {
     const base = createKnowledgeBase(nationScopedContent());
     const name = base.goodById.get('handcart')?.name ?? '';

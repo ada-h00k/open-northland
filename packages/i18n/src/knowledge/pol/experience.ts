@@ -30,7 +30,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',
         },
         {
-          p: 'U [[article:nations|Franków]] każda partia w warsztacie liczy się do premii z doświadczenia {{nation.frank.workshopCurveFactor}} razy, więc każdy poziom premii, aż po pełną wydajność, osiągają po mniejszej liczbie partii. Doświadczenie do nowych zawodów zbierają jak inni.',
+          p: 'U [[tribe:2|Franków]] każda partia w warsztacie liczy się do premii z doświadczenia {{nation.frank.workshopCurveFactor}} razy, więc każdy poziom premii, aż po pełną wydajność, osiągają po mniejszej liczbie partii. Doświadczenie do nowych zawodów zbierają jak inni.',
           when: 'nation.frank.workshopCurveFactor',
         },
         {
@@ -158,11 +158,11 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Im więcej punktów, tym wolniej przybywają w walce: przy {{combat.fightGainSamplePoints}} pkt ciosy i strzały, zadane i przyjęte, dają {{combat.fightGainSamplePct}}% swoich punktów, a tuż przed pełnym licznikiem {{combat.fightGainAtFullPct}}%. Musztra zawsze daje pełne {{coinDrill.points}} pkt.',
         },
         {
-          p: '[[article:nations|Wikingowie]] zdobywają w walce ×{{nation.viking.fightXpFactor}} punktów.',
+          p: '[[tribe:1|Wikingowie]] zdobywają w walce ×{{nation.viking.fightXpFactor}} punktów.',
           when: 'nation.viking.fightXpFactor',
         },
         {
-          p: '[[article:nations|Bizantyjczycy]] zdobywają w walce tylko ×{{nation.byzantine.fightXpFactor}} punktów, za to ćwiczą w Koszarach aż do {{nation.byzantine.drillLimit}} pkt.',
+          p: '[[tribe:3|Bizantyjczycy]] zdobywają w walce tylko ×{{nation.byzantine.fightXpFactor}} punktów, za to ćwiczą w Koszarach aż do {{nation.byzantine.drillLimit}} pkt.',
           when: 'nation.byzantine.drillLimit',
         },
         {

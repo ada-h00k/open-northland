@@ -9,7 +9,7 @@ export interface SearchItem<T> {
   readonly target: T;
 }
 
-export type EntrySearchGroup = 'animals' | 'buildings' | 'goods' | 'jobs';
+export type EntrySearchGroup = 'animals' | 'buildings' | 'goods' | 'jobs' | 'nations';
 
 export interface EntrySearchTarget {
   readonly group: EntrySearchGroup;
@@ -40,5 +40,6 @@ export function entrySearchItems(
     ...base.buildings.map((b) => item('buildings', 'building', b.id, b.name)),
     ...listedJobs(base).map((j) => item('jobs', 'job', j.id, shownJobName(j))),
     ...base.animals.map((a) => item('animals', 'animal', String(a.tribe), a.name)),
+    ...base.tribes.map((t) => item('nations', 'tribe', String(t.typeId), t.name)),
   ].filter(({ target }) => nationHas(base, target.entry, tribe));
 }
