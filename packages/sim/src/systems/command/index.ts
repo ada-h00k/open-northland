@@ -23,7 +23,7 @@ import {
   setUnplayedSeats,
 } from '../../components/index.js';
 import { assertNever } from '../../core/brand.js';
-import { type Command, MAX_UNIT_MEMBER_ACTIONS, MAX_UNIT_ORDER_MEMBERS } from '../../core/commands/index.js';
+import { type Command, MAX_UNIT_ORDER_MEMBERS } from '../../core/commands/index.js';
 import type { World } from '../../ecs/world.js';
 import { setPaperRule } from '../chests/index.js';
 import { chill } from '../conflict/frost.js';
@@ -143,6 +143,7 @@ import {
   debugTeleport,
   debugToggleBurningShots,
 } from './debug.js';
+import { memberOrders } from './member-orders.js';
 import { cancelUpgrade, placeBuilding, upgradeBuilding } from './placement.js';
 import { demolish, demolishSignpost, dropGood, placeResource } from './world-edit.js';
 
@@ -235,105 +236,16 @@ function applyCommand(
   if (releasesHaulingCart(command)) releaseHaulingCart(world, ctx, command.entity);
   switch (command.kind) {
     case 'setVehicleStanceGroup':
-      if (command.members.length > MAX_UNIT_ORDER_MEMBERS) return;
-      for (const { entity: vehicle } of command.members)
-        setVehicleStance(world, { kind: 'setVehicleStance', vehicle, stance: command.stance });
-      return;
     case 'moveVehicleGroup':
-      if (command.members.length > MAX_UNIT_ORDER_MEMBERS) return;
-      for (const { entity: vehicle, x, y } of command.members) {
-        applyCommand(
-          world,
-          ctx,
-          {
-            kind: 'moveVehicle',
-            vehicle,
-            x,
-            y,
-            ...(command.attackMove ? { attackMove: true } : {}),
-            ...(command.patrol ? { patrol: true } : {}),
-            ...(command.queued ? { queued: true } : {}),
-          },
-          pass,
-          seatIssued,
-          origin,
-        );
-      }
-      return;
     case 'attackWithVehicleGroup':
-      if (command.members.length > MAX_UNIT_ORDER_MEMBERS) return;
-      for (const { entity: vehicle } of command.members)
-        applyCommand(
-          world,
-          ctx,
-          {
-            kind: 'attackWithVehicle',
-            vehicle,
-            target: command.target,
-            ...(command.queued ? { queued: true } : {}),
-          },
-          pass,
-          seatIssued,
-          origin,
-        );
-      return;
-    case 'unitOrdersGroup':
-      if (
-        command.members.length > MAX_UNIT_ORDER_MEMBERS ||
-        command.members.some((member) => member.actions.length > MAX_UNIT_MEMBER_ACTIONS)
-      )
-        return;
-      for (const { entity, actions } of command.members) {
-        for (const action of actions)
-          applyCommand(world, ctx, { ...action, entity }, pass, seatIssued, origin);
-      }
-      return;
     case 'unitActionGroup':
-      if (command.members.length > MAX_UNIT_ORDER_MEMBERS) return;
-      for (const { entity } of command.members) {
-        applyCommand(world, ctx, { ...command.action, entity }, pass, seatIssued, origin);
-      }
-      return;
+    case 'unitOrdersGroup':
     case 'moveUnitGroup':
-    case 'attackMoveUnitGroup': {
-      if (command.members.length > MAX_UNIT_ORDER_MEMBERS) return;
-      const kind = command.kind === 'moveUnitGroup' ? 'moveUnit' : 'attackMoveUnit';
-      for (const member of command.members) {
-        applyCommand(
-          world,
-          ctx,
-          {
-            kind,
-            ...member,
-            ...('patrol' in command && command.patrol ? { patrol: true } : {}),
-            ...(command.queued ? { queued: true } : {}),
-          },
-          pass,
-          seatIssued,
-          origin,
-        );
-      }
-      return;
-    }
+    case 'attackMoveUnitGroup':
     case 'attackUnitGroup':
     case 'setStanceGroup':
     case 'setRegenerationGroup':
-      if (command.members.length > MAX_UNIT_ORDER_MEMBERS) return;
-      for (const { entity } of command.members) {
-        const single: Command =
-          command.kind === 'attackUnitGroup'
-            ? {
-                kind: 'attackUnit',
-                entity,
-                target: command.target,
-                ...(command.queued ? { queued: true } : {}),
-                ...(command.assault ? { assault: true } : {}),
-              }
-            : command.kind === 'setStanceGroup'
-              ? { kind: 'setStance', entity, mode: command.mode }
-              : { kind: 'setRegeneration', entity, enabled: command.enabled };
-        applyCommand(world, ctx, single, pass, seatIssued, origin);
-      }
+      for (const order of memberOrders(command)) applyCommand(world, ctx, order, pass, seatIssued, origin);
       return;
     case 'placeBuilding':
       placeBuilding(world, ctx, command, seatIssued);
