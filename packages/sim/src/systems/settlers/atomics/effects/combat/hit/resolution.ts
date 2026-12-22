@@ -94,14 +94,14 @@ export function resolveAttackHit(
   resolveCombatHit(world, ctx, attacker, effect.target, blow, pendingReactions, 'melee');
 }
 
-/** The blow a melee swing or a landing projectile delivers: the weapon's column for the victim, the striker's weapon class for the fight-experience
- *  bucket, and the impact sound the weapon lists for the victim's material. `from` is where the blow
- *  comes from, which a person's hit direction reads: a shot's release point, or the striker's own
- *  position when absent. `vehicleShot` marks a vehicle's stone, which the commander's amulets do not
- *  raise. `blowTicks` is a shot's attack cadence (`Projectile.blowTicks`); a melee blow reads its striker's
- *  attack clip instead. `blowShare` is the blow's share of that clip, the whole clip when absent. `side` is
- *  a shot's side (`Projectile.player`), whose damage rule scales the blow; a melee blow reads its striker's
- *  owner. */
+/** The blow a melee swing or a landing projectile delivers: the weapon's column for the victim, the
+ *  striker's weapon class for the fight-experience bucket, and the impact sound the weapon lists for the
+ *  victim's material. `from` is where the blow comes from, which a person's hit direction reads: a shot's
+ *  release point, or the striker's own position when absent. `vehicleShot` marks a vehicle's stone, which
+ *  the commander's amulets do not raise. `blowTicks` is a shot's attack cadence (`Projectile.blowTicks`); a
+ *  melee blow reads its striker's attack clip instead. `blowShare` is the blow's share of that clip, the
+ *  whole clip when absent. `side` is a shot's side (`Projectile.player`), whose damage rule scales the
+ *  blow; a melee blow reads its striker's owner. */
 export interface LandingBlow {
   readonly damage: number;
   readonly side?: number | null;
@@ -166,6 +166,10 @@ export interface BlockedArrow {
   readonly blocked: WeaponArrowBlock;
 }
 
+/** What landed the blow: a melee swing, a shot at its own mark, or a siege burst on a side not at war with
+ *  the shooter. */
+type BlowSource = 'melee' | 'projectile' | 'collateral';
+
 const NO_DAMAGE: DealtBlow = { damage: 0, critical: false };
 
 /**
@@ -188,7 +192,7 @@ export function resolveCombatHit(
   target: Entity,
   blow: LandingBlow,
   pendingReactions: PendingHitReaction[],
-  source: 'melee' | 'projectile' | 'collateral',
+  source: BlowSource,
 ): HitDamage | BlockedArrow | null {
   // Children are immune until growth removes Age, including collateral projectile hits.
   // Original behavior reported by the owner; not independently verified in the running original.
@@ -229,23 +233,7 @@ export function resolveCombatHit(
     ...(isFrozen(world, target) ? { frozen: true as const } : {}),
   };
   // Ranged hits do not emit this, because `projectileSystem` announces its own `projectileHit`.
-  if (source === 'melee' && dealtDamage) {
-    const at = world.tryGet(target, Position);
-    if (at !== undefined) {
-      const attackerPlayer = ownerOf(world, attacker);
-      ctx.events.emit({
-        kind: 'combatHit',
-        ...wound,
-        attacker,
-        ...(attackerPlayer !== undefined ? { attackerPlayer } : {}),
-        target,
-        at: eventAt(at.x, at.y),
-        ...(weaponMainType !== undefined ? { weaponMainType } : {}),
-        ...(blow.hitSoundType != null ? { soundType: blow.hitSoundType } : {}),
-        ...(isStructureTarget(world, target) ? { structure: true } : {}),
-      });
-    }
-  }
+  if (source === 'melee' && dealtDamage) announceMeleeHit(world, ctx, attacker, target, blow, wound);
   // A script-shielded target still hears the blow and still turns on its attacker; only its pool is
   // spared here, as starvation spares it in the needs pass.
   if (dealt > 0) {
@@ -256,69 +244,120 @@ export function resolveCombatHit(
   // struck side answers a deck bowman's shot at his ship, the only body of him on the map.
   const striker = deckShipOf(world, ctx, attacker) ?? attacker;
   reactToBlowOnAnimal(world, ctx, striker, target);
-  if (dealtDamage && source !== 'collateral') provokeHostility(world, ctx, attacker, target);
+  const attack = dealtDamage && source !== 'collateral';
+  if (attack) provokeHostility(world, ctx, attacker, target);
   turnOnAttacker(world, ctx, striker, target);
   raiseHitAlarm(world, ctx, striker, target);
   const struckSide = ownerOf(world, target);
-  if (dealtDamage && source !== 'collateral' && struckSide !== undefined) {
-    noteOffence(world, ctx, attacker, struckSide);
-  }
+  if (attack && struckSide !== undefined) noteOffence(world, ctx, attacker, struckSide);
   // A damaging blow on a human marks its owner as attacked by the striker's owner, shield or no shield:
   // the original marks it on the computed damage, before the pool is touched.
-  if (
-    dealtDamage &&
-    source !== 'collateral' &&
-    (world.has(target, Person) || world.has(target, AnimalForm))
-  ) {
-    recordPlayerAttack(world, ownerOf(world, target), ownerOf(world, attacker));
+  if (attack && (world.has(target, Person) || world.has(target, AnimalForm))) {
+    recordPlayerAttack(world, struckSide, ownerOf(world, attacker));
   }
-  // Fight experience is earned by blow time, and only from a blow that took hitpoints: a script-shielded
-  // target trains neither its striker nor itself, or an army could train to full on an indestructible house.
-  // A shot grants its striker's once for all it strikes (`projectileSystem`).
   const survives = world.get(target, Health).hitpoints > 0;
   if (dealt > 0) {
     if (source === 'melee') stirRage(world, ctx, attacker);
     if (survives) stirRage(world, ctx, target);
     if (survives && arrow) raiseArrowWard(world, ctx, target);
-    const blowTicks = source === 'melee' ? meleeClipTicks(world, ctx, attacker) : (blow.blowTicks ?? 0);
-    const share = blow.blowShare ?? WHOLE_CLIP;
-    if (source === 'melee') {
-      const struck = isStructureTarget(world, target) ? 'structure' : 'living';
-      grantFightExperience(world, ctx, attacker, weaponMainType, 'melee', blowTicks, struck, share);
-    }
-    if (survives && (world.has(target, Person) || world.has(target, AnimalForm))) {
-      grantBlowTakenExperience(world, ctx, target, blowTicks, share);
-    }
+    teachByBlow(world, ctx, attacker, target, blow, source, survives);
   }
-  if (!survives) {
-    creditKill(world, ctx, attacker, side, target);
-  } else {
-    // All reactions are applied after the caller's loop.
-    if (dealt > 0) {
-      const frostPct =
-        source === 'melee'
-          ? frostOnHitPctOf(world, ctx.content, attacker)
-          : blow.vehicleShot === true
-            ? 0
-            : (blow.frostOnHitPct ?? 0);
-      const frostPoints = frostFromDamage(dealt, pool.max, frostPct);
-      if (frostPoints > 0) pendingReactions.push({ kind: 'chill', victim: target, points: frostPoints });
-      poisonStruck(world, ctx, attacker, target, blow, source, dealt);
-    }
-    if (landed.critical) {
-      collectCriticalSwingBreak(world, ctx, target, wound.damage, pool.max, pendingReactions);
-    }
-    // Every such blow stuns and roots, a vehicle never (owner ruling); a frozen body keeps its ice.
-    if (identity !== undefined && !world.has(target, Vehicle)) {
-      if (blow.stunTicks !== undefined)
-        pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
-      if (blow.rootTicks !== undefined && !isFrozen(world, target))
-        rootWalk(world, target, ctx.tick + blow.rootTicks);
-    }
-    collectHitReaction(world, ctx, target, pendingReactions);
-  }
+  if (survives) markSurvivor(world, ctx, attacker, target, blow, source, { dealt, wound }, pendingReactions);
+  else creditKill(world, ctx, attacker, side, target);
   if (blocked !== undefined) return { blocked };
   return dealtDamage ? wound : null;
+}
+
+function announceMeleeHit(
+  world: World,
+  ctx: SystemContext,
+  attacker: Entity,
+  target: Entity,
+  blow: LandingBlow,
+  wound: HitDamage,
+): void {
+  const at = world.tryGet(target, Position);
+  if (at === undefined) return;
+  const attackerPlayer = ownerOf(world, attacker);
+  ctx.events.emit({
+    kind: 'combatHit',
+    ...wound,
+    attacker,
+    ...(attackerPlayer !== undefined ? { attackerPlayer } : {}),
+    target,
+    at: eventAt(at.x, at.y),
+    ...(blow.weaponMainType != null ? { weaponMainType: blow.weaponMainType } : {}),
+    ...(blow.hitSoundType != null ? { soundType: blow.hitSoundType } : {}),
+    ...(isStructureTarget(world, target) ? { structure: true } : {}),
+  });
+}
+
+/**
+ * The fight experience of a blow that took hitpoints, earned by blow time: a script-shielded target trains
+ * neither its striker nor itself, or an army could train to full on an indestructible house. A shot grants
+ * its striker's once for all it strikes (`projectileSystem`).
+ */
+function teachByBlow(
+  world: World,
+  ctx: SystemContext,
+  attacker: Entity,
+  target: Entity,
+  blow: LandingBlow,
+  source: BlowSource,
+  survives: boolean,
+): void {
+  const blowTicks = source === 'melee' ? meleeClipTicks(world, ctx, attacker) : (blow.blowTicks ?? 0);
+  const share = blow.blowShare ?? WHOLE_CLIP;
+  if (source === 'melee') {
+    const struck = isStructureTarget(world, target) ? 'structure' : 'living';
+    const weaponMainType = blow.weaponMainType ?? undefined;
+    grantFightExperience(world, ctx, attacker, weaponMainType, 'melee', blowTicks, struck, share);
+  }
+  if (survives && (world.has(target, Person) || world.has(target, AnimalForm))) {
+    grantBlowTakenExperience(world, ctx, target, blowTicks, share);
+  }
+}
+
+/** What a blow leaves on a target it did not kill: frost and poison where it took hitpoints, a critical
+ *  hit's break, a stun, a root and the flinch. The reactions are applied after the caller's loop. */
+function markSurvivor(
+  world: World,
+  ctx: SystemContext,
+  attacker: Entity,
+  target: Entity,
+  blow: LandingBlow,
+  source: BlowSource,
+  { dealt, wound }: { readonly dealt: number; readonly wound: HitDamage },
+  pendingReactions: PendingHitReaction[],
+): void {
+  const maxHealth = wound.targetMaxHealth;
+  if (dealt > 0) {
+    const frostPoints = frostFromDamage(dealt, maxHealth, frostPctOf(world, ctx, attacker, blow, source));
+    if (frostPoints > 0) pendingReactions.push({ kind: 'chill', victim: target, points: frostPoints });
+    poisonStruck(world, ctx, attacker, target, blow, source, dealt);
+  }
+  if (wound.critical)
+    collectCriticalSwingBreak(world, ctx, target, wound.damage, maxHealth, pendingReactions);
+  // Every such blow stuns and roots, a vehicle never (owner ruling); a frozen body keeps its ice.
+  if (wound.targetIdentity !== undefined && !world.has(target, Vehicle)) {
+    if (blow.stunTicks !== undefined)
+      pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
+    if (blow.rootTicks !== undefined && !isFrozen(world, target))
+      rootWalk(world, target, ctx.tick + blow.rootTicks);
+  }
+  collectHitReaction(world, ctx, target, pendingReactions);
+}
+
+/** The frost percent of a blow: its melee striker's, or what a shot carries, a vehicle's stone none. */
+function frostPctOf(
+  world: World,
+  ctx: SystemContext,
+  attacker: Entity,
+  blow: LandingBlow,
+  source: BlowSource,
+): number {
+  if (source === 'melee') return frostOnHitPctOf(world, ctx.content, attacker);
+  return blow.vehicleShot === true ? 0 : (blow.frostOnHitPct ?? 0);
 }
 
 /**
@@ -332,7 +371,7 @@ function poisonStruck(
   attacker: Entity,
   target: Entity,
   blow: LandingBlow,
-  source: 'melee' | 'projectile' | 'collateral',
+  source: BlowSource,
   dealt: number,
 ): void {
   if (source === 'collateral' || blow.vehicleShot === true) return;
