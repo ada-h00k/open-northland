@@ -101,9 +101,10 @@ The pack's goods differ from the original's too:
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
   `potion_berserker`, good 70 `potion_bark_skin`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
   good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice` and good 79 `throwing_axe`,
-  with pile landscape types 88, 89 and 91 to 100 and their piles appended to `ls_goods.bmd` (bobs 155 to
-  214). Good 66 and landscape type 90 stay free: the engine adds its frost amulet there. No house stock or
-  vehicle cargo holds good 67, which lives only in a soldier's bag.
+  with pile landscape types 91 to 102 and their piles appended to `ls_goods.bmd` (bobs 155 to 214). Good
+  66 and landscape type 103 stay free: the engine adds its frost amulet there. Landscape types 88 to 90
+  belong to the stone wall. No house stock or vehicle cargo holds good 67, which lives only in a soldier's
+  bag.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine

@@ -10,7 +10,7 @@ const SPEED_AMULET = 55;
 const SPEED_PILE = 79;
 /** The pack's goods and pile types run past the frost amulet's ids. */
 const PACK_LAST_GOOD = 68;
-const PACK_LAST_PILE = 89;
+const PACK_LAST_PILE = 102;
 
 const good = (typeId: number, id: string, landscapeType?: number): GoodType =>
   GoodType.parse({ typeId, id, ...(landscapeType === undefined ? {} : { landscapeType }) });

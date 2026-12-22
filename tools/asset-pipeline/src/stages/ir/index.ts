@@ -282,7 +282,7 @@ const FROST_AMULET_ID = 'amulet_frost';
 /** The frost amulet's good id, which the data pack keeps free below its own later goods. */
 export const FROST_AMULET_GOOD_TYPE = 66;
 /** The frost amulet pile's landscape type, the first after the pack's own. */
-export const FROST_AMULET_LANDSCAPE_TYPE = 90;
+export const FROST_AMULET_LANDSCAPE_TYPE = 103;
 const FROST_AMULET_PCT = 150;
 const FROST_AMULET_EDIT_NAME = 'amulett frost';
 const FROST_AMULET_PALETTE = 'goods_amulet_frost';
