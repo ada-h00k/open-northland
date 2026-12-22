@@ -11,8 +11,6 @@ export interface GoodNeedModel {
   readonly text: string;
   readonly short: boolean;
   readonly tooltip: string;
-  /** The amount on the icon's corner while the figures do not fit; absent for a need of one. */
-  readonly count?: string;
 }
 
 export interface GoodLineModel {
@@ -68,18 +66,18 @@ export function createGoodLine(icons: GoodIconPainter): GoodLine {
   let needTexts = '';
   let chips: HTMLElement[] = [];
 
-  /** Show the ingredients beside the name with their figures, else as icons alone, else none: a part
-   *  of the list would read as the whole recipe. A wrapped chip sits below the first; the tooltip still
-   *  lists them all. */
+  /** Show the ingredients beside the name with their figures beside the icons, else under them, else
+   *  none: a part of the list would read as the whole recipe. A wrapped chip sits below the first; the
+   *  tooltip still lists them all. */
   const fitNeeds = (): void => {
     const wraps = (): boolean => {
       const top = chips[0]?.offsetTop;
       return chips.some((chip) => chip.offsetTop !== top);
     };
     setClass(needs, 'on-cargo-row__needs--clipped', false);
-    setClass(needs, 'on-cargo-row__needs--icons', false);
+    setClass(needs, 'on-cargo-row__needs--stacked', false);
     if (!wraps()) return;
-    setClass(needs, 'on-cargo-row__needs--icons', true);
+    setClass(needs, 'on-cargo-row__needs--stacked', true);
     setClass(needs, 'on-cargo-row__needs--clipped', wraps());
   };
   // The name's width and the panel's first layout move the room left; a hidden chip keeps its box.
@@ -91,7 +89,7 @@ export function createGoodLine(icons: GoodIconPainter): GoodLine {
       needGoods = key;
       needTexts = '';
       chips = list.map((need) => {
-        const chip = element('span', 'on-need', `${goodIconMarkup(NEED_ICON_PX)}<b></b><small></small>`);
+        const chip = element('span', 'on-need', `${goodIconMarkup(NEED_ICON_PX)}<b></b>`);
         const icon = chip.querySelector('.on-good__frame');
         if (icon instanceof HTMLElement && need.goodId !== undefined) icons(icon, need.goodId, NEED_ICON_PX);
         return chip;
@@ -105,10 +103,8 @@ export function createGoodLine(icons: GoodIconPainter): GoodLine {
     list.forEach((need, index) => {
       const chip = chips[index];
       const figure = chip?.querySelector('b');
-      const count = chip?.querySelector('small');
-      if (chip === undefined || figure == null || count == null) return;
+      if (chip === undefined || figure == null) return;
       write(figure, need.text);
-      write(count, need.count ?? '');
       setClass(chip, 'on-need--short', need.short);
       setTip(chip, need.tooltip);
     });

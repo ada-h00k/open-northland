@@ -3,12 +3,9 @@ import { amountText } from '@open-northland/ui/parts/amount';
 import { button, element, setAttribute, setHidden, write } from '@open-northland/ui/parts/dom';
 import { meterFill } from '@open-northland/ui/parts/meter-row';
 import { createSection } from '@open-northland/ui/parts/section';
-import type { BuildingPanelModel } from '../../details-panel/model/index.js';
+import type { BuildingPanelModel, ProductionRow } from '../../details-panel/model/index.js';
 import type { BuildingPanelDeps } from './actions.js';
 import { createGoodLine, type GoodLine, syncLines, withEffect } from './good-line.js';
-
-/** An ingredient needed once shows no count on its icon. */
-const SINGLE_UNIT = 1;
 
 /** A list of this many products or more folds to the batches in flight behind "show". */
 export const PRODUCTION_FOLD_FROM = 4;
@@ -22,7 +19,7 @@ export interface ProductionSection {
   update(model: BuildingPanelModel): void;
 }
 
-export function createProductionSection(deps: BuildingPanelDeps): ProductionSection {
+export function createProductionSection(deps: Pick<BuildingPanelDeps, 'icons'>): ProductionSection {
   const toggle = button('on-more');
   const title = createSection(toggle);
   const list = element('ul', 'on-manifest');
@@ -82,26 +79,22 @@ export function createProductionSection(deps: BuildingPanelDeps): ProductionSect
       const line = kept[index];
       if (line === undefined) return;
       setHidden(line.element, folded && !row.running);
-      const inputs = row.inputs.map((input) => `${input.label} ×${input.need}`).join(', ');
       line.update({
         goodId: row.goodId,
         label: row.label,
         value: `${row.pct}%`,
         fill: `${row.pct}%`,
-        tooltip: withEffect(
-          inputs === '' ? row.label : formatMessage(copy.needs, { good: row.label, inputs }),
-          row.effect,
-        ),
+        tooltip: withEffect(recipeTooltip(row), row.effect),
         muted: row.pct === 0,
         needs: row.inputs.map((input) => ({
           goodId: input.goodId,
           text: `${amountText(input.have)}/${amountText(input.need)}`,
           short: input.have < input.need,
-          ...(input.need > SINGLE_UNIT ? { count: amountText(input.need) } : {}),
-          tooltip: formatMessage(copy.need, {
+          tooltip: formatMessage(input.have < input.need ? copy.needShort : copy.need, {
             good: input.label,
             have: amountText(input.have),
             need: amountText(input.need),
+            missing: amountText(input.need - input.have),
           }),
         })),
       });
@@ -109,4 +102,21 @@ export function createProductionSection(deps: BuildingPanelDeps): ProductionSect
   };
 
   return { element: root, update: paint };
+}
+
+/** The product, its recipe, and what the shelf lacks for the next cycle: the line may have no room for
+ *  its ingredients. */
+function recipeTooltip(row: ProductionRow): string {
+  if (row.inputs.length === 0) return row.label;
+  const copy = messages().hud.buildingPanel;
+  const amounts = (list: readonly { label: string; amount: number }[]): string =>
+    list.map(({ label, amount }) => `${label} ×${amountText(amount)}`).join(', ');
+  const recipe = formatMessage(copy.needs, {
+    good: row.label,
+    inputs: amounts(row.inputs.map(({ label, need }) => ({ label, amount: need }))),
+  });
+  const lacking = row.inputs.filter((input) => input.have < input.need);
+  if (lacking.length === 0) return recipe;
+  const lacks = amounts(lacking.map(({ label, have, need }) => ({ label, amount: need - have })));
+  return `${recipe}\n${formatMessage(copy.lacks, { inputs: lacks })}`;
 }
