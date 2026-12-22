@@ -99,6 +99,18 @@ export function residentKindOf(
   return 'worker';
 }
 
+const postedTradesByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
+
+/** The trades some workplace employs: a builder or a scout works in the open and needs no post. */
+function tradesWithPosts(content: ContentSet): ReadonlySet<number> {
+  let trades = postedTradesByContent.get(content);
+  if (trades === undefined) {
+    trades = new Set(content.buildings.flatMap((building) => building.workers.map((slot) => slot.jobType)));
+    postedTradesByContent.set(content, trades);
+  }
+  return trades;
+}
+
 /**
  * What the resident goes without. The groups follow the original subjects window: no home and no
  * partner skip soldiers and heroes, no children counts the women, no weapon the soldiers. The worn
@@ -114,7 +126,6 @@ function lacksOf(
   ent: SnapshotEntity,
   kind: ResidentKind,
   jobType: number | null,
-  postedTrades: ReadonlySet<number>,
   worn: WornSlots,
 ): ResidentLack[] {
   if (kind === 'child') return [];
@@ -124,7 +135,7 @@ function lacksOf(
   if (
     kind === 'worker' &&
     jobType !== null &&
-    postedTrades.has(jobType) &&
+    tradesWithPosts(ctx.content).has(jobType) &&
     workplaceOf(ent) === undefined &&
     workFlagOf(ent) === undefined
   ) {
@@ -212,28 +223,12 @@ function hasGrowingChild(snapshot: WorldSnapshot, ent: SnapshotEntity): boolean 
   return living !== undefined && !isAdult(living);
 }
 
-/** The trades some workplace employs: a builder or a scout works in the open and needs no post. */
-function tradesWithPosts(content: ContentSet): ReadonlySet<number> {
-  const trades = new Set<number>();
-  for (const building of content.buildings) {
-    for (const slot of building.workers ?? []) trades.add(slot.jobType);
-  }
-  return trades;
-}
-
-const postedTradesByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
-
 /**
  * The seat's people as the residents window lists them, in snapshot order: humans the local player
  * owns, so animals, vehicles and other seats' people stay out. One walk over the seat's settlers off the
  * owner index; pull it only while the window is open.
  */
 export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionContext): ResidentRow[] {
-  let postedTrades = postedTradesByContent.get(ctx.content);
-  if (postedTrades === undefined) {
-    postedTrades = tradesWithPosts(ctx.content);
-    postedTradesByContent.set(ctx.content, postedTrades);
-  }
   const nameCtx = { jobs: ctx.content.jobs, mapText: ctx.mapText };
   const rows: ResidentRow[] = [];
   for (const ent of settlersOwnedBy(snapshot, ctx.localPlayer)) {
@@ -265,7 +260,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
             : '',
       posted: workplaceEnt !== undefined || vehicleEnt !== undefined,
       products: kind === 'worker' ? (ctx.products?.(snapshot, ent) ?? null) : null,
-      lacks: lacksOf(ctx, snapshot, ent, kind, jobType, postedTrades, worn),
+      lacks: lacksOf(ctx, snapshot, ent, kind, jobType, worn),
     });
   }
   return rows;
