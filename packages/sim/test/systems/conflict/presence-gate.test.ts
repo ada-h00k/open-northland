@@ -179,12 +179,12 @@ describe('combat presence gate - diplomacy', () => {
   it('sees a stance a landed blow flipped earlier in the same tick', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: bigMap() });
     const fighter = combatantAtNode(sim, 40, 40, P0, MILITARY_MODE.ATTACK);
-    const raider = combatantAtNode(sim, 46, 40, P1, MILITARY_MODE.IGNORE);
+    combatantAtNode(sim, 46, 40, P1, MILITARY_MODE.IGNORE);
     setPair(sim, 'neutral', 'neutral');
     const ctx = ctxOf(sim);
 
     // The atomic pass lands the raider's blow before combat runs: the victim's side turns enemy.
-    provokeHostility(sim.world, ctx, raider, fighter);
+    provokeHostility(sim.world, ctx, P1, fighter);
     expect(diplomacyStance(sim.world, P0, P1)).toBe('enemy');
     combatSystem(sim.world, ctx);
 

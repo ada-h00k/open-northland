@@ -37,11 +37,11 @@ describe('diplomacyStance - the DiplomacyRules read/write pair', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(20, 1) });
     sim.enqueueSetup({ kind: 'setFogMode', mode: FOG_MODE.RECON_FOG_OF_WAR });
     // 15 cells = 1020 px apart: beyond both 408 px civilian eyes, so only the blow reveals anything.
-    const attacker = fighterAt(sim, 0, 0, VIKING, WOODCUTTER, { owner: P0 });
+    fighterAt(sim, 0, 0, VIKING, WOODCUTTER, { owner: P0 });
     const victim = fighterAt(sim, 15, 0, VIKING, WOODCUTTER, { owner: P1 });
     sim.step(); // apply the mode and settle the first rebuild
 
-    provokeHostility(sim.world, ctxOf(sim), attacker, victim);
+    provokeHostility(sim.world, ctxOf(sim), P0, victim);
 
     expect(sim.hasMetPlayer(P1, P0)).toBe(true); // the victim learned who struck it
     expect(sim.hasMetPlayer(P0, P1)).toBe(false); // the attacker learned nothing new

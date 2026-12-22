@@ -217,7 +217,8 @@ export function resolveCombatHit(
     blocked !== undefined
       ? NO_DAMAGE
       : landedDamage(world, ctx, attacker, target, blow.damage, from, blow.vehicleShot === true, fightUnits);
-  // The damage rule scales what the blow takes after armor, amulets and the critical roll.
+  // The side that struck, which a shot recorded as it was loosed, so it stands when the shooter is gone. Its
+  // damage rule scales what the blow takes after armor, amulets and the critical roll.
   const side = blow.side === undefined ? ownerOf(world, attacker) : (blow.side ?? undefined);
   const damage = ruledBlowDamage(world, side, landed.damage);
   // A blow counts as damaging by its damage value, before a script's shield. Original behavior: a blow that
@@ -245,15 +246,15 @@ export function resolveCombatHit(
   const striker = deckShipOf(world, ctx, attacker) ?? attacker;
   reactToBlowOnAnimal(world, ctx, striker, target);
   const attack = dealtDamage && source !== 'collateral';
-  if (attack) provokeHostility(world, ctx, attacker, target);
+  if (attack) provokeHostility(world, ctx, side, target);
   turnOnAttacker(world, ctx, striker, target);
   raiseHitAlarm(world, ctx, striker, target);
   const struckSide = ownerOf(world, target);
   if (attack && struckSide !== undefined) noteOffence(world, ctx, attacker, struckSide);
-  // A damaging blow on a human marks its owner as attacked by the striker's owner, shield or no shield:
-  // the original marks it on the computed damage, before the pool is touched.
+  // A damaging blow on a human marks its owner as attacked by the striking side, shield or no shield: the
+  // original marks it on the computed damage, before the pool is touched.
   if (attack && (world.has(target, Person) || world.has(target, AnimalForm))) {
-    recordPlayerAttack(world, struckSide, ownerOf(world, attacker));
+    recordPlayerAttack(world, struckSide, side);
   }
   const survives = world.get(target, Health).hitpoints > 0;
   if (dealt > 0) {

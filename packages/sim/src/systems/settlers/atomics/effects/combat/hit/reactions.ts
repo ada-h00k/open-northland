@@ -78,25 +78,28 @@ function provokeAnger(world: World, ctx: SystemContext, target: Entity): void {
 }
 
 /**
- * Turn a struck player against its aggressor: the victim's directed stance flips to `enemy` on a landed
- * blow, so a one-way authored pair ends in retaliation through the same table engagement reads. The
- * player-axis twin of {@link provokeAnger}, and permanent where anger lapses (source basis: observed
- * original behavior). The already-`enemy` guard keeps a default-hostile world from ever growing the
+ * Turn a struck player against `striker`, the side that struck: the victim's directed stance flips to
+ * `enemy` on a landed blow, so a one-way authored pair ends in retaliation through the same table
+ * engagement reads. The player-axis twin of {@link provokeAnger}, and permanent where anger lapses (source
+ * basis: observed original behavior). The already-`enemy` guard keeps a default-hostile world from ever growing the
  * `DiplomacyRules` singleton, so pre-diplomacy hashes stay put.
  */
-export function provokeHostility(world: World, ctx: SystemContext, attacker: Entity, target: Entity): void {
-  const attackerOwner = world.tryGet(attacker, Owner);
-  const targetOwner = world.tryGet(target, Owner);
-  if (attackerOwner === undefined || targetOwner === undefined) return;
-  if (attackerOwner.player === targetOwner.player) return;
+export function provokeHostility(
+  world: World,
+  ctx: SystemContext,
+  striker: number | undefined,
+  target: Entity,
+): void {
+  const struck = world.tryGet(target, Owner)?.player;
+  if (striker === undefined || struck === undefined || striker === struck) return;
   // A blow also teaches the victim who struck it, even from beyond every eye (a standoff archer), so
   // the diplomacy roster cannot show nobody while units die. Approximation: the original's first-
   // contact trigger is unobserved. Fog-off worlds skip the write - discovery already reads true there.
   if (ctx.fog !== undefined && ctx.fog.activeMode !== FOG_MODE.OFF) {
-    recordContact(world, targetOwner.player, attackerOwner.player);
+    recordContact(world, struck, striker);
   }
-  if (diplomacyStance(world, targetOwner.player, attackerOwner.player) === 'enemy') return;
-  setDiplomacyStance(world, targetOwner.player, attackerOwner.player, 'enemy');
+  if (diplomacyStance(world, struck, striker) === 'enemy') return;
+  setDiplomacyStance(world, struck, striker, 'enemy');
 }
 
 /**

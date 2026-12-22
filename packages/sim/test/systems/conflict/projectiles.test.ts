@@ -7,6 +7,7 @@ import {
   BURNING_ARROW_VS_STRUCTURE_PCT,
   Building,
   CurrentAtomic,
+  diplomacyStance,
   Equipment,
   Felling,
   GroundDrop,
@@ -24,8 +25,10 @@ import {
   Stump,
   setBurningShots,
   setCustomRules,
+  setDiplomacyStance,
   setMissionBehaviour,
   setPeaceTime,
+  wasAttackedBy,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
@@ -930,6 +933,27 @@ describe('projectiles - the damage rules', () => {
     sim.world.destroy(shooter);
     sim.step();
     expect(sim.world.get(enemy, Health).hitpoints).toBe(TARGET_HP - (BOW_DAMAGE * AI_DAMAGE_PCT) / 100);
+  });
+});
+
+describe('projectiles - a shot whose shooter is gone', () => {
+  it('is still an attack by its side, which turns the struck side on it', () => {
+    const SHOOTER_SIDE = 0;
+    const STRUCK_SIDE = 1;
+    const sim = new Simulation({ seed: 1, content: content(), map: grassMap(28, 3) });
+    setDiplomacyStance(sim.world, STRUCK_SIDE, SHOOTER_SIDE, 'neutral');
+    const archer = marksmanAt(sim, 0, 1);
+    sim.world.add(archer, Owner, { player: SHOOTER_SIDE });
+    const target = fighterAt(sim, 8, 1, FRANK, IDLE);
+    sim.world.add(target, Owner, { player: STRUCK_SIDE });
+    stepToLaunch(sim);
+    const shot = shotInFlight(sim);
+    sim.world.destroy(archer);
+    for (let i = 0; i < 20 && sim.world.isAlive(shot); i++) sim.step();
+
+    expect(sim.world.get(target, Health).hitpoints).toBe(TARGET_HP - BOW_DAMAGE);
+    expect(wasAttackedBy(sim.world, STRUCK_SIDE, SHOOTER_SIDE)).toBe(true);
+    expect(diplomacyStance(sim.world, STRUCK_SIDE, SHOOTER_SIDE)).toBe('enemy');
   });
 });
 
