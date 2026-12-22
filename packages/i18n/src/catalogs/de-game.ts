@@ -608,7 +608,6 @@ export const deGame = {
         title: 'Gestärkt',
         text: 'Nach Met oder Proviant sinken Energie und Kondition {pct}% langsamer.',
       },
-      setByMap: 'Von der Karte so bestimmt.',
       byMap: {
         frostBlows: {
           title: 'Frostige Hiebe',

@@ -575,8 +575,7 @@ export const enGame = {
         title: 'Refreshed',
         text: 'After Mead or Provisions, Energy and Stamina drop {pct}% slower.',
       },
-      /** What a map or its script set on the person; each tooltip ends with `setByMap`. */
-      setByMap: 'Set by the map.',
+      /** What a map or its script set on the person. */
       byMap: {
         frostBlows: {
           title: 'Frost blows',

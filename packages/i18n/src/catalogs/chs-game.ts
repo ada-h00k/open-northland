@@ -554,7 +554,6 @@ export const chsGame = {
         until: '在神庙附近有效。',
       },
       relief: { title: '精神振奋', text: '喝过蜂蜜酒或吃过干粮后，体力和耐力下降减慢 {pct}%。' },
-      setByMap: '由地图设定。',
       byMap: {
         frostBlows: { title: '寒霜攻击', text: '攻击和射击会让目标受寒，并可能将其冰冻。' },
         needsNothing: { title: '没有需求', text: '体力、耐力、社交和信仰都不会变化。' },

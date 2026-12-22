@@ -268,7 +268,7 @@ describe('active effects', () => {
       title: 'Spowolniony',
       text: 'Chodzi o 50% wolniej.',
       secondsLeft: null,
-      until: 'Ustawione przez mapę.',
+      until: null,
     });
     expect(effectsOf(ruled, { needs: false, foreign: true })).toEqual([]);
   });

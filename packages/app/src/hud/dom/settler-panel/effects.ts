@@ -1,19 +1,10 @@
 import { formatMessage, messages } from '@open-northland/i18n';
-import {
-  element,
-  setAttribute,
-  setChildren,
-  setClass,
-  setReadout,
-  write,
-} from '@open-northland/ui/parts/dom';
-import { effectIconMarkup } from '@open-northland/ui/parts/effect-icon';
+import { element, setAttribute, setChildren, setReadout, write } from '@open-northland/ui/parts/dom';
+import { EFFECT_GLYPH } from '@open-northland/ui/parts/effect-icon';
 import { countdownText } from '../../countdown.js';
 import type { ActiveEffect } from '../../details-panel/model/index.js';
 
-/** The marks one column beside the equipment holds. */
-export const EFFECT_COLUMN_CELLS = 3;
-/** The marks the strip holds in its two dense columns. */
+/** The marks the strip holds in its two columns. */
 export const EFFECT_STRIP_CELLS = 8;
 
 /** One cell: an effect, or the ones the strip has no room for. */
@@ -70,7 +61,7 @@ export function createEffectsStrip(): EffectsStrip {
       write(node, `+${cell.effects.length}`);
       return node;
     }
-    return element('span', 'on-effect', effectIconMarkup(cell.effect.kind));
+    return element('span', 'on-effect', EFFECT_GLYPH[cell.effect.kind]);
   };
   return {
     element: root,
@@ -85,7 +76,6 @@ export function createEffectsStrip(): EffectsStrip {
           setAttribute(node, 'role', 'listitem');
         }
         setChildren(root, nodes);
-        setClass(root, 'on-effects--dense', cells.length > EFFECT_COLUMN_CELLS);
       }
       cells.forEach((cell, index) => {
         const node = nodes[index];

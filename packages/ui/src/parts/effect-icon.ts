@@ -1,32 +1,62 @@
-/** The silhouettes of the states acting on a person, in the order of their cells along the sheet
- *  (`assets/effects/icons.webp`, one row of square cells): a new name adds a cell at the end. */
-export const EFFECT_ICONS = [
-  'frozen',
-  'stunned',
-  'starving',
-  'spent',
-  'tired',
-  'chilled',
-  'faithless',
-  'blessed',
-  'relief',
-  'frostBlows',
-  'needsNothing',
-  'unharmable',
-  'slow',
-  'fast',
-  'noExperience',
-  'shoesLast',
-  'ageless',
-] as const;
+import { GLYPH } from '../icons.js';
 
-export type EffectIcon = (typeof EFFECT_ICONS)[number];
-
-const FULL_PCT = 100;
-
-/** The silhouette of `icon`, filled with the text colour of the box it fills. */
-export function effectIconMarkup(icon: EffectIcon): string {
-  const cells = EFFECT_ICONS.length;
-  const x = (EFFECT_ICONS.indexOf(icon) / (cells - 1)) * FULL_PCT;
-  return `<span class="on-effect-icon" style="mask-size:${cells * FULL_PCT}% 100%;mask-position:${x}% 0"></span>`;
+function glyph(shapes: string): string {
+  return `<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24">${shapes}</svg>`;
 }
+
+/** The line glyphs of the states acting on a person, in the hand of the HUD's other glyphs. */
+export const EFFECT_GLYPH = {
+  /* Icicles. */
+  frozen: glyph('<path d="M2.5 4h19M4.5 4 7 13 9.5 4M9.5 4 12 21l2.5-17M14.5 4 17 15l2.5-11"/>'),
+  /* A dizzy spiral under a star. */
+  stunned: glyph(
+    '<path d="M10.5 13a2 2 0 0 1 4 0 4.2 4.2 0 0 1-8.4 0 6.5 6.5 0 0 1 13 0 8.5 8.5 0 0 1-8.5 8.5M5 2.5v5M2.5 5h5"/>',
+  ),
+  /* A fish picked to the bone. */
+  starving: glyph(
+    '<path d="M8 7.5C4.5 8 2.5 12 2.5 12s2 4 5.5 4.5ZM8 12h10M11 8.5v7M14.5 9.5v5M18 12l3.5-3.5v7Z"/>',
+  ),
+  /* Drops of sweat. */
+  spent: glyph(
+    '<path d="M9 3.5c3.3 4.5 5 7.2 5 9.9a5 5 0 0 1-10 0c0-2.7 1.7-5.4 5-9.9ZM18 11.5c1.7 2.4 2.5 3.7 2.5 5.1a2.5 2.5 0 0 1-5 0c0-1.4.8-2.7 2.5-5.1Z"/>',
+  ),
+  /* The moon and a snore. */
+  tired: glyph('<path d="M11 4a8.5 8.5 0 1 0 9.5 11.5A7.5 7.5 0 0 1 11 4ZM15.5 4H21l-5.5 6H21"/>'),
+  /* A snowflake. */
+  chilled: glyph('<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/>'),
+  /* A candle gone out. */
+  faithless: glyph('<path d="M8.5 12.5h7V21h-7ZM5 21h14M12 12.5V10M12 7.5c-2.5-1.7 2.5-3 0-5"/>'),
+  /* A flame with its rays. */
+  blessed: glyph(
+    '<path d="M12 7.5c.8 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.6.8-2.8 1.6-3.6 0 1.6.8 2.4 1.6 2.4 0-2.4-.8-4.8.8-6.8ZM12 2v1.5M4.5 5.5 5.7 6.7M19.5 5.5l-1.2 1.2M2.5 13H4M20 13h1.5"/>',
+  ),
+  /* A foaming tankard. */
+  relief: glyph(
+    '<path d="M5 10v11h10.5V10M15.5 12.5H18a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2.5M5 10a2.3 2.3 0 0 1 .5-4.5 3.2 3.2 0 0 1 5.7-1.5 2.8 2.8 0 0 1 4.3 2.5A1.8 1.8 0 0 1 15.5 10ZM8.5 13.5v4M12 13.5v4"/>',
+  ),
+  /* A blade beside a snowflake. */
+  frostBlows: glyph('<path d="M7 2.5 9.5 6v9h-5V6ZM2.5 15h9M7 15v6.5M18 8v8M14.5 10l7 4M21.5 10l-7 4"/>'),
+  needsNothing: GLYPH.infinity,
+  /* A shield that holds. */
+  unharmable: glyph('<path d="M12 3 19 5.5V12c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V5.5ZM8.5 12l2.5 2.5 4.5-5"/>'),
+  /* A snail. */
+  slow: glyph(
+    '<circle cx="9.5" cy="11.5" r="6"/><path d="M12 12.5a2.5 2.5 0 1 1-2.5-3M2.5 20.5H17a4 4 0 0 0 4-4V10M21 10l1-3.5M21 10l-3-2.5"/>',
+  ),
+  /* A boot at a run. */
+  fast: glyph('<path d="M10.5 4h4.5v9l5.5 2.5a2 2 0 0 1 1 2V20h-11ZM10.5 16.5H15M2 7h5M3.5 11.5H7M2 16h5"/>'),
+  /* A star struck out. */
+  noExperience: glyph(
+    '<path d="M9.5 9 12 3.5 14.5 9l6 .6-4.5 4M17.3 19.5 12 16.5l-5.3 3 1.3-5.9-4.5-4 2.5-.3M3 3l18 18"/>',
+  ),
+  /* A shining boot. */
+  shoesLast: glyph(
+    '<path d="M4 7h5v7l6 2.5a2 2 0 0 1 1.5 2V21H4ZM4 17.5h5M17 2.5c.4 2.6 1.4 3.6 4 4-2.6.4-3.6 1.4-4 4-.4-2.6-1.4-3.6-4-4 2.6-.4 3.6-1.4 4-4Z"/>',
+  ),
+  /* A seedling. */
+  ageless: glyph(
+    '<path d="M12 21v-9.5M12 11.5C12 7 9 4.5 4 4.5c0 4.5 3 7 8 7ZM12 14.5c0-3.5 3-5.5 8-5.5 0 4-3 5.5-8 5.5Z"/>',
+  ),
+} as const satisfies Readonly<Record<string, string>>;
+
+export type EffectIcon = keyof typeof EFFECT_GLYPH;

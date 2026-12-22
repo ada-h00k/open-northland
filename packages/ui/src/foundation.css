@@ -4206,24 +4206,19 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   display: grid;
   gap: 5px;
 }
-/* The states acting on the person: bare marks on the panel, with nothing round them, so none reads as a
-   button. One column of 20 px marks spans the two 30 px socket rows and the 5 px between; more marks than it
-   holds stand 16 px large in two columns of four, the width a bag of four sockets leaves. The columns fill
-   from the panel's edge, so the first one keeps its side. */
+/* The states acting on the person: bare line glyphs on the panel, with nothing round them, so none reads as
+   a button. A column of four 15 px marks spans the two 30 px socket rows and the 5 px between. A second one
+   takes the width a bag of four sockets leaves. The columns fill from the panel's edge, so the first one
+   keeps its side. */
 .on-hud .on-effects {
-  --effect-size: 20px;
+  --effect-size: 15px;
   grid-area: 1 / 2;
   display: grid;
-  grid-template-rows: repeat(3, var(--effect-size));
+  grid-template-rows: repeat(4, var(--effect-size));
   grid-auto-flow: column;
   direction: rtl;
   align-content: start;
-  gap: 2.5px 1px;
-}
-.on-hud .on-effects--dense {
-  --effect-size: 16px;
-  grid-template-rows: repeat(4, var(--effect-size));
-  row-gap: 0.3px;
+  gap: 1.6px 2px;
 }
 .on-hud .on-effect {
   display: grid;
@@ -4231,10 +4226,14 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   width: var(--effect-size);
   height: var(--effect-size);
   direction: ltr;
-  color: var(--text);
-  filter: drop-shadow(0 1px 1px #000b);
+  color: var(--bronze);
   font: 700 10px / 1 var(--font-body);
   cursor: default;
+}
+.on-hud .on-effect .on-glyph {
+  width: 100%;
+  height: 100%;
+  stroke-width: 2;
 }
 .on-hud .on-effect:focus-visible {
   outline: 1px solid var(--focus);
@@ -7460,14 +7459,6 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   padding: 0 5px;
   background: #2b2117;
   font-size: 10px;
-}
-/* A state's silhouette: one cell of the sheet's single row, which `effect-icon.ts` sizes and places. */
-.on-effect-icon {
-  width: 100%;
-  height: 100%;
-  background: currentcolor;
-  mask-image: url("./assets/effects/icons.webp");
-  mask-repeat: no-repeat;
 }
 /* A map button's picture: one cell of the sheet, twelve across and twelve down. */
 .on-button-icon {

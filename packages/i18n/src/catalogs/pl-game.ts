@@ -567,7 +567,6 @@ export const plGame = {
         title: 'Pokrzepiony',
         text: 'Po Miodzie pitnym lub Prowiancie Energia i Wytrzymałość spadają o {pct}% wolniej.',
       },
-      setByMap: 'Ustawione przez mapę.',
       byMap: {
         frostBlows: {
           title: 'Mroźne ciosy',

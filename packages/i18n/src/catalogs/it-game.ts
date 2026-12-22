@@ -575,7 +575,6 @@ export const itGame = {
         title: 'Rinvigorito',
         text: 'Dopo Idromele o Provviste, Energia e Resistenza calano il {pct}% più lentamente.',
       },
-      setByMap: 'Impostato dalla mappa.',
       byMap: {
         frostBlows: {
           title: 'Colpi gelidi',

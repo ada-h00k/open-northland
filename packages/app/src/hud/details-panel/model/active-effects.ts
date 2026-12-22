@@ -64,7 +64,7 @@ export interface ActiveEffect {
   readonly text: string;
   /** Game seconds it still lasts; null for one that holds as long as its cause. */
   readonly secondsLeft: number | null;
-  /** What ends it or where it holds, for one that holds as long as its cause; null for a timed one. */
+  /** What ends it or where it holds; null for a timed one and for what the map set. */
   readonly until: string | null;
 }
 
@@ -73,7 +73,7 @@ const PERCENT = 100;
 function effect(
   kind: ActiveEffectKind,
   copy: { readonly title: string; readonly text: string },
-  ends: { readonly secondsLeft: number } | { readonly until: string },
+  ends: { readonly secondsLeft: number } | { readonly until: string } | null,
 ): ActiveEffect {
   return {
     kind,
@@ -332,7 +332,7 @@ function mapEffects(ent: SnapshotEntity, comps: Comp): ActiveEffect[] {
   const effects: ActiveEffect[] = [];
   const add = (kind: Extract<ActiveEffectKind, keyof typeof copy.byMap>, pct = 0): void => {
     const { title, text } = copy.byMap[kind];
-    effects.push(effect(kind, { title, text: formatMessage(text, { pct }) }, { until: copy.setByMap }));
+    effects.push(effect(kind, { title, text: formatMessage(text, { pct }) }, null));
   };
   const innate = heroOfComponents(comps) === undefined ? 0 : systems.HERO_BEHAVIOUR;
   const has = (bit: number): boolean => (innate & bit) === 0 && hasMissionBehaviour(ent, bit);
