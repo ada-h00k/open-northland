@@ -32,7 +32,7 @@ import {
 import { type WorkshopWorkforce, workshopWorkforce } from '../stores/workshop-workforce.js';
 import { type ClaimProbe, FREE_SEAT, productionAssignmentsInto } from './production/assignments.js';
 import { accrueBonusOutput } from './production/bonus-output.js';
-import { depositCycleOutput, startFirstStartable } from './production/cycles.js';
+import { cycleOutputs, depositCycleOutput, startFirstStartable } from './production/cycles.js';
 import { crewOffRoute, NEVER_DUE, type ProductionDormancy, watchProduction } from './production/dormancy.js';
 import { incomingRecipeReservations, recipeInputUnits } from './production/reservations.js';
 import { type CycleChoice, lastStartOf, nextCycleFor, startCycleChoice } from './production/rotation.js';
@@ -283,10 +283,9 @@ function completedBatch(
   cycle: DeepReadonly<ProductionCycle>,
   recipes: ReadonlyMap<number, Recipe> | undefined,
 ): CompletedBatch {
-  const recipe = recipes?.get(cycle.goodType);
   let carried = 0;
-  for (const input of recipe?.inputs ?? []) carried += input.amount;
-  for (const output of recipe?.outputs ?? [{ amount: 1 }]) carried += output.amount;
+  for (const input of recipes?.get(cycle.goodType)?.inputs ?? []) carried += input.amount;
+  for (const output of cycleOutputs(recipes, cycle.goodType)) carried += output.amount;
   return { product: cycle.goodType, share: craftWorkShare(cycle.clipTicks ?? cycle.duration, carried) };
 }
 

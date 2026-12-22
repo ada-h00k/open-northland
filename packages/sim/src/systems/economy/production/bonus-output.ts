@@ -16,6 +16,7 @@ import { jobExperienceSteps } from '../../progression/index.js';
 import { livestockTribeOfGood, productionBonusTenthsOf } from '../../readviews/index.js';
 import { recordWorkUnits, type WorkBonus } from '../../statistics/experience.js';
 import type { WorkplaceOperators } from '../../stores/index.js';
+import { cycleOutputs } from './cycles.js';
 
 /**
  * A completed cycle's extra output on top of its recipe outputs, in tenths of a unit: the operator's
@@ -111,8 +112,7 @@ export function accrueBonusOutput(
     // rated `uses: N` credits N cycles, not N - 1.
     const earned = workBonusOf(world, ctx, op, cycle.goodType);
     if (isCraftingOperator(world, ctx, op)) wearWornTool(world, ctx, op);
-    const outputs = recipes?.get(cycle.goodType)?.outputs ?? [{ goodType: cycle.goodType, amount: 1 }];
-    for (const output of outputs) {
+    for (const output of cycleOutputs(recipes, cycle.goodType)) {
       // A species good is not a ware on a shelf but the calf the herd bears, so there is no fraction
       // of one to bank; the wares its slaughter yields carry the bonus instead.
       if (livestockTribeOfGood(ctx.content, output.goodType) !== null) continue;

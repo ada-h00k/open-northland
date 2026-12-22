@@ -4,19 +4,16 @@ import {
   Building,
   consumeGoods,
   ownerOf,
-  PRODUCTION_UNLIMITED,
   Production,
-  ProductionCounters,
   type ProductionCycle,
   pacedTicks,
-  productionCountOf,
   recordBuildingOutput,
   recordGoods,
   Settler,
   STANDARD_RULE_FACTOR,
   Stockpile,
   setStockAmount,
-  writeProductionCount,
+  spendProductionCount,
 } from '../../../components/index.js';
 import { ONE } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -298,17 +295,19 @@ function alsoBredWith(
   });
 }
 
-/** Spend one unit of `operator`'s finite count of `good`; an unlimited or stopped count stays. */
-function spendProductionUnit(world: World, operator: Entity, good: number): void {
-  const count = productionCountOf(world.tryGet(operator, ProductionCounters), good);
-  if (count > 0 && count < PRODUCTION_UNLIMITED) writeProductionCount(world, operator, good, count - 1);
+/** What a finished cycle of `goodType` yields: its recipe's outputs, or one unit of the product when a
+ *  content rebase removed the recipe mid-cycle. */
+export function cycleOutputs(
+  recipes: ReadonlyMap<number, Recipe> | undefined,
+  goodType: number,
+): Recipe['outputs'] {
+  return recipes?.get(goodType)?.outputs ?? [{ goodType, amount: 1 }];
 }
 
 /**
  * Deposit a completed cycle's product into the workplace's stockpile and emit `goodProduced` per output.
  * Capacity is not re-checked: the room was reserved at cycle start and production is the only writer of a
- * workplace's own outputs. A recipe removed by a content rebase mid-cycle degrades to one unit of the
- * product.
+ * workplace's own outputs.
  */
 export function depositCycleOutput(
   world: World,
@@ -325,14 +324,13 @@ export function depositCycleOutput(
       if (speciesHerdOf(world, ctx, building, species).adults !== BREEDING_PAIR) continue;
       if (herdRoom(world, ctx, building, species) <= 0) continue;
       bearCalf(world, ctx, building, species);
-      if (cycle.operator !== null) spendProductionUnit(world, cycle.operator, species);
+      if (cycle.operator !== null) spendProductionCount(world, cycle.operator, species, 1);
     }
     return;
   }
   const stock = world.get(building, Stockpile).amounts;
-  const outputs = recipes?.get(cycle.goodType)?.outputs ?? [{ goodType: cycle.goodType, amount: 1 }];
   const owner = ownerOf(world, building);
-  for (const output of outputs) {
+  for (const output of cycleOutputs(recipes, cycle.goodType)) {
     const have = stock.get(output.goodType) ?? 0;
     setStockAmount(world, building, output.goodType, have + output.amount);
     recordGoods(world, owner, 'goodsProduced', output.goodType, output.amount);
