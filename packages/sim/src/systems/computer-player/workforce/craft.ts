@@ -23,14 +23,14 @@ import { breedsEveryPair } from '../../livestock/index.js';
 import { settlerMeetsNeed, typeAllowed } from '../../progression/index.js';
 import { needSubjectOf } from '../../progression/need-subject.js';
 import { productionBonusTenthsOf, soldierDrillLimitOf } from '../../readviews/index.js';
-import { billTablesOf, isCarrierJob, stockCapacity } from '../../stores/index.js';
+import { billTablesOf, isCarrierJob } from '../../stores/index.js';
 import { militaryWaits, seatArchetype, seatHasSide } from '../build-order/order/seat-order.js';
 import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
 import { seatHerdKept, seatNation } from '../herd.js';
 import { type JoineryRole, joineryRoles } from '../joinery-role.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
-import { bareSoldiersOf } from '../military/outfit.js';
+import { bareSoldiersOf } from '../military/fit.js';
 import { seatNeedsShips } from '../sea-route.js';
 import { type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 import { type BagUse, bagUseOf } from './bag-users.js';
@@ -678,7 +678,7 @@ function stockReads(world: World, ctx: SystemContext, player: number, reads: Sea
 }
 
 /** The units of `good` that `player`'s buildings of the type with stable content id `buildingId` shelve: a
- *  finished one's room for it, a site's bill line. */
+ *  finished one's declared shelf, whatever a map lifts it to, a site's bill line. */
 function fuelUnits(
   world: World,
   ctx: SystemContext,
@@ -693,7 +693,7 @@ function fuelUnits(
   for (const e of homeBuildings(world, ctx, player)) {
     if (world.get(e, Building).buildingType !== type) continue;
     units += isBuilt(world, e)
-      ? stockCapacity(world, ctx, e, good)
+      ? (contentIndex(ctx.content).stockSlotCapacityByBuilding.get(type)?.get(good) ?? 0)
       : (bill?.find((line) => line.goodType === good)?.amount ?? 0);
   }
   return units;

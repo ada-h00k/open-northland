@@ -13,7 +13,7 @@ export type WeaponKind = 'short' | 'long';
 
 /** What a want holds its stock to. */
 export type StockTarget =
-  /** The recruits still to arm ({@link ArmyNeed}), for armour the soldiers wearing none too
+  /** The recruits still to arm ({@link ArmyNeed}), for armour the soldiers without any too
    *  ({@link StockReads.bareSoldiers}), plus {@link ARMY_RESERVE_UNITS}, or plus `readyStock` once the seat readies its army for its deadline ({@link StockReads.readying}). With a `weapon`
    *  only that kind's share of the men ({@link StockReads.shortPct}), beside a whole reserve of its own,
    *  which the draft needs in store before it turns to the kind. */
@@ -23,7 +23,7 @@ export type StockTarget =
       readonly readyStock?: number;
       readonly weapon?: WeaponKind;
     }
-  /** A unit for each soldier wearing no armour. */
+  /** A unit for each soldier still to dress ({@link StockReads.bareSoldiers}). */
   | { readonly kind: 'bareSoldiers' }
   /** A unit for each of the seat's men the good serves who carries none ({@link StockReads.bag}), counting
    *  at most `most` of them at once, so a large army's want does not outgrow the others, plus `spare`
@@ -81,7 +81,7 @@ export interface StockReads {
   consumers(good: number): number;
   /** The recruits the seat's assistant counters still have to arm for `need`. */
   recruits(need: ArmyNeed): number;
-  /** The seat's armed soldiers who wear no armour. */
+  /** The seat's armed soldiers without armour who would put it on. */
   bareSoldiers(): number;
   /** Whether the seat may make the good with this content id (its experience gates). */
   earned(id: string): boolean;

@@ -12,7 +12,6 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { spokenFor } from '../../ai-shared/military/errand.js';
 import type { SystemContext } from '../../context.js';
-import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import {
   armorGoodsByProtection,
   houseNationOf,
@@ -102,21 +101,6 @@ export function seatArmsStock(world: World, ctx: SystemContext, player: number):
   return reachableStock(world, ctx, terrain, player, reach);
 }
 
-/** Whether `e` holds a weapon and wears no armour. */
-function armedAndBare(world: World, e: Entity): boolean {
-  const eq = world.tryGet(e, Equipment);
-  return eq !== undefined && eq.weapon !== null && eq.armor === null;
-}
-
-/** How many of `player`'s armed fighters wear no armour and may put one on. Costs the seat's fighters. */
-export function bareSoldiersOf(world: World, ctx: SystemContext, player: number): number {
-  let bare = 0;
-  for (const e of ownedFightersOf(world, ctx.content, player)) {
-    if (armedAndBare(world, e) && mayChangeEquipSlot(world, e, 'armor')) bare++;
-  }
-  return bare;
-}
-
 /** Armed soldiers the seat sends for armour per decision. Authored: a few at a time keep most of the band
  *  at the door while it dresses, and at one decision every 60 ticks a stocked village still dresses dozens
  *  of men a game minute. */
@@ -140,7 +124,8 @@ export function armourFetchOrders(
   let underway: Map<number, number> | undefined;
   for (const e of men) {
     if (commands.length >= ARMOUR_FETCHES_PER_DECISION) break;
-    if (!armedAndBare(world, e)) continue;
+    const eq = world.tryGet(e, Equipment);
+    if (eq === undefined || eq.weapon === null || eq.armor !== null) continue;
     if (world.has(e, AssistantRecruit) || spokenFor(world, e)) continue;
     if (!mayChangeEquipSlot(world, e, 'armor')) continue;
     stock ??= seatArmsStock(world, ctx, player) ?? lendableStockOf(world, ctx, player);

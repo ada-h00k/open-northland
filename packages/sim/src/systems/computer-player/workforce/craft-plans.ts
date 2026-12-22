@@ -465,21 +465,23 @@ const CATAPULT_FIRE: StockWant = {
   oneIn: 2,
 };
 
+/** The brews only some nations know. */
+const NATIONAL_BREWS: readonly string[] = ['potion_berserker', 'poison', 'greek_fire', 'balm_heal'];
+
 /** The upper hut's brews for `pct` percent of the soldiers each serves, or for all. Owner ruling: the
- *  nation's own come first and in volume, which is half the druids and the lone one, then the big healing
- *  potion and the bark skin. */
+ *  nation's own come first and in volume, which is half the druids and the lone one, in turn where it has
+ *  two, then the big healing potion and the bark skin. */
 function druidHut(pct?: number): StockCraftPlan {
   const target: StockTarget = {
     kind: 'bagged',
     ...(pct === undefined ? {} : { pct }),
     spare: BATTLE_GOOD_SPARE_UNITS,
   };
-  const national = ['potion_berserker', 'poison', 'greek_fire', 'balm_heal'];
   return {
     wants: [
       TEMPLE_OIL,
       CATAPULT_FIRE,
-      ...national.map((brew): StockWant => ({ goods: [brew], target, oneIn: 2 })),
+      { goods: NATIONAL_BREWS, target, oneIn: 2 },
       { goods: ['potion_heal_big'], target },
       { goods: ['potion_bark_skin'], target },
     ],

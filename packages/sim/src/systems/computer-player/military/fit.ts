@@ -4,6 +4,7 @@ import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { fighterWeaponClass } from '../../ai-shared/military/census.js';
 import { towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
+import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { armorGoodsByProtection, isFighter, mayChangeEquipSlot } from '../../readviews/index.js';
 import { seatHasSide } from '../build-order/order/seat-order.js';
 import { seatArmsStock } from './outfit.js';
@@ -71,6 +72,14 @@ function waitsForArmour(world: World, ctx: SystemContext, e: Entity): boolean {
   if ((world.tryGet(e, Equipment)?.armor ?? null) !== null) return false;
   if (!mayChangeEquipSlot(world, e, 'armor')) return false;
   return towerPostFor(world, ctx, e) === null;
+}
+
+/** How many of `player`'s fighters, at home or away, an errand would dress ({@link waitsForArmour}). Costs the
+ *  seat's fighters. */
+export function bareSoldiersOf(world: World, ctx: SystemContext, player: number): number {
+  let bare = 0;
+  for (const e of ownedFightersOf(world, ctx.content, player)) if (waitsForArmour(world, ctx, e)) bare++;
+  return bare;
 }
 
 /** Whether `player`'s strategy dresses its army: the content has armour and the seat picked an arms side
