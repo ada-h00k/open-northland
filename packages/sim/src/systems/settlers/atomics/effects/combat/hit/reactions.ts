@@ -81,8 +81,8 @@ function provokeAnger(world: World, ctx: SystemContext, target: Entity): void {
  * Turn a struck player against `striker`, the side that struck: the victim's directed stance flips to
  * `enemy` on a landed blow, so a one-way authored pair ends in retaliation through the same table
  * engagement reads. The player-axis twin of {@link provokeAnger}, and permanent where anger lapses (source
- * basis: observed original behavior). The already-`enemy` guard keeps a default-hostile world from ever growing the
- * `DiplomacyRules` singleton, so pre-diplomacy hashes stay put.
+ * basis: observed original behavior). A victim already hostile writes nothing, so a default-hostile world
+ * never grows the `DiplomacyRules` singleton.
  */
 export function provokeHostility(
   world: World,

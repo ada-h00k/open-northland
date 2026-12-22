@@ -3,7 +3,7 @@ import { components, type Entity, type Fixed, fx, type Simulation, systems } fro
 import { dropSandboxGood } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from './sandbox-queries.js';
 
-/** Set-up steps several scenes share, for a scene's `build`. */
+// Set-up steps several scenes share, for a scene's `build`.
 
 const { ensureEquipment, Health, setMissionBehaviour, Stance, writeEquipSlot } = components;
 
