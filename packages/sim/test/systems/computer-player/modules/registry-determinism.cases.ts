@@ -90,7 +90,7 @@ describe('the full strategic registry - replay', () => {
     // waits for grown sons, which this run doesn't simulate. The list closes once the cadenced
     // gathering has fed every site; the budget keeps slack without dragging the suite (per-tick cost
     // here is dominated by the settler micro-planner, not the strategic AI).
-    spawnMen(sim, 23);
+    spawnMen(sim, 18);
     sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true });
     sim.run(9000);
     // The military line alone still waits, for its deadline. A `satisfied` step may still be a site, so no

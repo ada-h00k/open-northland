@@ -94,7 +94,7 @@ function seat(
       owner: SEAT,
       force: true,
     });
-  spawnMen(sim, 12);
+  spawnMen(sim, 8);
   sim.step();
   const farmer = [...sim.world.query(Settler)].find((e) => sim.world.get(e, Settler).jobType === CIVILIST);
   if (farmer === undefined) throw new Error('setup: no spawned man');

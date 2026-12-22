@@ -83,14 +83,16 @@ export interface ComputerProfile {
   };
 }
 
-/** How many builders a hard seat's pool keeps (authored), enough for the build order's opening sites at
- *  once. Claimed right after minimum staffing, so construction never starves, and before every top-up
- *  tier, so the surplus ladder distributes only what is beyond the reserve. */
-export const BUILDER_CAP = 12;
+/** How many builders a hard seat's pool keeps (authored). Claimed right after minimum staffing, so
+ *  construction never starves, and before every top-up tier, so the surplus ladder distributes only what is
+ *  beyond the reserve. Measured on seven maps under a 60-minute peace: the sites wait on goods rather than on
+ *  hands, so eight builders raise all but one of the buildings of twelve by game minute 60, and the men freed
+ *  make a tenth more food and tools; four fall far behind. */
+export const BUILDER_CAP = 8;
 
 /** A hard seat's reserve once it has grown (`LATE_GAME_CIVILIANS`, `workforce/staffing-plan.ts`)
  *  (authored). */
-const GROWN_SEAT_BUILDER_CAP = 14;
+const GROWN_SEAT_BUILDER_CAP = 10;
 
 /** A hard seat's reserve from the late game on, whatever the head count (authored): the build order then
  *  keeps four sites open (`build-order/order/limits.ts`). */

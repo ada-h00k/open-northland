@@ -94,16 +94,16 @@ const SMALL_SHIP: DiscoveryTarget = { kind: 'good', id: 'ship_small' };
  *  its row, decide when it rests (`productsRest`). */
 export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // One farmer while the grain keeps up. Short of it, one more per unit it lacks: a lone farmer cannot walk
-  // the watering circuit in time, so the second hand comes at the target tier, and the third and fourth,
-  // which only pay off out of genuine surplus, from the surplus tier. Once the opening's men stand he is a
-  // minimum post: behind the builder reserve he was seen to come at game minute 75 or never on krwawa_rzeka,
-  // with 3-6 wheat in store from minute 30 on while the mill and two animal farms waited. The crew
-  // shrinks to its first farmer at the grain's glut.
+  // the watering circuit in time, so the second hand comes at the target tier, and the fourth, which only
+  // pays off out of genuine surplus, from the surplus tier. Once the opening's men stand the second and the
+  // third are minimum posts: behind the builder reserve the second was seen to come at game minute 75 or
+  // never on krwawa_rzeka, with 3-6 wheat in store from minute 30 on while the mill and two animal farms
+  // waited. The crew shrinks to its first farmer at the grain's glut.
   work_farm_00: {
     operatorTarget: 2,
     operatorSurplus: 4,
     productGated: true,
-    settled: { operatorMin: 2 },
+    settled: { operatorMin: 3, operatorTarget: 3 },
     late: { gateFloor: 2 },
   },
   // One miller while the flour keeps up; one farm grows roughly what one miller grinds, so the second seat
@@ -175,9 +175,11 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   },
   work_pottery_02: { operatorMin: 2, operatorTarget: 3, carrierTarget: 1 },
   work_mason_hut_01: { operatorTarget: 2, productGated: true, keptUntil: ORNAMENT },
-  // Owner ruling: each tailor runs a porter at the target tier, as the animal farm does, and a tunic
-  // seat's upper tailor its second tailor as a minimum post, so its two shops' four tailors stand early.
-  work_tailor_00: { carrierTarget: 1, herdIndustry: true },
+  // Owner ruling: each tailor runs a porter, and a tunic seat's upper tailor its second tailor as a minimum
+  // post, so its two shops' four tailors stand early. The lower tailor's porter is a minimum post too: boots
+  // take a quarter off every step, and with leather lying in store a lone tailor fetching it himself had two
+  // fifths of the men in boots by game minute 60, a fed one more than half.
+  work_tailor_00: { carrierMin: 1, carrierTarget: 1, herdIndustry: true },
   work_tailor_01: { operatorTarget: 2, carrierTarget: 1, tunicSeat: { operatorMin: 2 }, herdIndustry: true },
   // A porter fetches the lower smith's iron and wood until chain mail, which opens the upper tier, is
   // earned, so he forges rather than walks: a lone smith forging about a piece every two to three minutes

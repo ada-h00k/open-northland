@@ -238,7 +238,7 @@ const RIVAL_CAMP = { x: 100, y: 20 };
 /** A rival stronger than the floor's minimum, so the match, not the minimum, sets the floor. */
 const RIVAL_FIGHTERS = ARMY_FLOOR_MIN + 2;
 /** A crew whose posts, with no floor, leave fewer spare men than {@link RIVAL_FIGHTERS}. */
-const FLOOR_CREW = 28;
+const FLOOR_CREW = 24;
 /** Men beyond {@link FLOOR_CREW}, so a floor of {@link RIVAL_FIGHTERS} plus a man or two leaves some
  *  for the generic posts behind it and a case can tell the floor's size from the crew's. */
 const FLOOR_SLACK = 3;
@@ -701,7 +701,7 @@ describe('workforce module - the barracks and craft selections', () => {
   it('keeps its first soldiers coming at the deadline though open sites call for every man', () => {
     const SITES = 6;
     /** Too few for the posts and the sites' builders. */
-    const MEN = 16;
+    const MEN = 12;
     const seat = (peaceUntil: number): ArmedSeat =>
       rivalSeat(RIVAL_FIGHTERS, peaceUntil, {
         men: MEN,
