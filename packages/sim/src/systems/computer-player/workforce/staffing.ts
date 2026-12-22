@@ -1,5 +1,12 @@
 import type { BuildingType } from '@open-northland/data';
-import { Building, Carrying, CurrentAtomic, JobAssignment, Settler } from '../../../components/index.js';
+import {
+  Building,
+  Carrying,
+  CurrentAtomic,
+  JobAssignment,
+  Settler,
+  TrainingOrder,
+} from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -384,9 +391,9 @@ interface StaffRow {
 /**
  * Hand back as builders each built building's staff of the `role` trades beyond the plan's `keep` count,
  * per trade. The most experienced on the trade's general track keep their posts, the lowest id on a tie,
- * so the kept set is deterministic. A man mid-action or holding a load is left until he is free, since
- * the trade change would cancel the one or drop the other, and a man of a trade the seat has not discovered
- * ({@link staffGivenCraftsmen}) keeps his post until it has.
+ * so the kept set is deterministic. A man mid-action, holding a load or at a lesson is left until he is
+ * free, since the trade change would cancel the one, drop the other or end the course, and a man of a trade
+ * the seat has not discovered ({@link staffGivenCraftsmen}) keeps his post until it has.
  */
 function releaseSurplus(
   world: World,
@@ -436,7 +443,7 @@ function releaseSurplus(
       const surplus = byExperience(staff, experienceRank(world, ctx, job)).slice(kept);
       for (let k = 0; k < surplus.length; k++) {
         const e = surplus[k] as Entity;
-        if (world.has(e, CurrentAtomic) || world.has(e, Carrying)) continue;
+        if (world.has(e, CurrentAtomic) || world.has(e, Carrying) || world.has(e, TrainingOrder)) continue;
         if (seat.apprentices?.has(e) ?? false) continue; // earning a discovery at this post
         if (!seatKnowsJob(world, ctx, seat, e, job)) continue;
         commands.push({ kind: 'setJob', entity: e, jobType: builderJob });
