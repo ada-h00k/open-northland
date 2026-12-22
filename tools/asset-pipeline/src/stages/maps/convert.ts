@@ -21,7 +21,7 @@ import { writeFileWithParents } from '../../files.js';
 import { reportMissing } from '../../report.js';
 import { collectSourceFiles, readSourceFile, type SourceFile, type SourceRoots } from '../../roots.js';
 import { MAPS_DIR } from '../content-tree.js';
-import { convertPackMaps, type MapContent } from './pack-map.js';
+import { convertPackMaps, type MapContent, type PackMap } from './pack-map.js';
 import { mapProvenanceKind, takesSourceLanguageOverlays } from './provenance.js';
 
 /** One emitted map, summarized for the run log, the listings and the verb check. */
@@ -123,7 +123,7 @@ export async function convertMapDatTree(roots: SourceRoots, content: MapContent)
   const isDat = ({ rel }: SourceFile): boolean => `/${rel.toLowerCase()}`.endsWith(`/${MAP_DAT_FILE}`);
   const folders = findMapFolders(await readMapTree(roots, files.filter(isDat)));
   const folderFiles = filesByFolder(files, folders);
-  const maps = await convertPackMaps(roots, content, folders, async (key) => {
+  const read = async (key: string): Promise<PackMap> => {
     const tree = await readMapTree(roots, folderFiles.get(key) ?? []);
     return {
       tree,
@@ -132,21 +132,17 @@ export async function convertMapDatTree(roots: SourceRoots, content: MapContent)
       provenance: mapProvenanceKind(key),
       sourceLanguageOverlays: takesSourceLanguageOverlays(key, mapAdditionsGame(tree, key)),
     };
+  };
+  const maps = await convertPackMaps(roots, content, folders, read, (key, map) => {
+    if (!(map instanceof MapImportError)) return map;
+    // A pack map's own additions file is ours to keep valid: a broken one fails the build.
+    const additions = `${key}/${MAP_ADDITIONS_FILE}`;
+    if (folderFiles.get(key)?.some(({ rel }) => rel.toLowerCase() === additions)) throw map;
+    reportMissing('maps', key, map.message);
+    return undefined;
   });
-  const byId = new Map<string, ConvertedMap>();
-  for (const [index, key] of folders.entries()) {
-    const map = maps[index];
-    if (map === undefined) continue;
-    if (map instanceof MapImportError) {
-      // A pack map's own additions file is ours to keep valid: a broken one fails the build.
-      const additions = `${key}/${MAP_ADDITIONS_FILE}`;
-      if (folderFiles.get(key)?.some(({ rel }) => rel.toLowerCase() === additions)) throw map;
-      reportMissing('maps', key, map.message);
-      continue;
-    }
-    // A same-id twin converted earlier keeps its place in the order and gives up its files.
-    byId.set(map.id, map);
-  }
+  // A same-id twin converted earlier keeps its place in the order and gives up its files.
+  const byId = new Map(maps.flatMap((map) => (map === undefined ? [] : [[map.id, map] as const])));
   return [...byId.values()];
 }
 

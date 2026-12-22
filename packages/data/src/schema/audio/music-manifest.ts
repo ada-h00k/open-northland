@@ -22,7 +22,7 @@ export const MusicManifestTrack = z.strictObject({
 export type MusicManifestTrack = z.infer<typeof MusicManifestTrack>;
 
 /** The whole manifest, tracks keyed by lower-cased segment stem. `renderVersion` names the renderer and
- *  `sources` is a digest of the segments and banks the tracks were rendered from. */
+ *  `sources` is a digest of the names and sizes of the segments and banks. */
 export const MusicManifestDocument = z.strictObject({
   version: z.literal(MUSIC_MANIFEST_VERSION),
   renderVersion: z.number().int(),

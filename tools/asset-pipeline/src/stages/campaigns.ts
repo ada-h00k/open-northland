@@ -24,7 +24,7 @@ import {
 import type { CampaignFilmSource, CampaignSource } from '../../../../scripts/data-pack.mjs';
 import { reportNote } from '../report.js';
 import { readSourceFile, type SourceRoots } from '../roots.js';
-import { convertPackMaps, type MapContent } from './maps/index.js';
+import { convertPackMaps, type MapContent, type PackMap } from './maps/index.js';
 import { type PackCampaigns, writePackCampaigns } from './pack-campaigns.js';
 
 /** Served at `/campaigns/<id>/`, the root `campaigns-index.json` names its pictures and films under. */
@@ -279,25 +279,27 @@ export async function convertCampaignMaps(
   const slots = campaigns.flatMap((campaign) =>
     campaign.maps.map((map) => ({ campaign, map, id: campaignMapId(campaign.id, map.id) })),
   );
-  for (const { id } of slots)
+  const read = async ({ campaign, map, id }: (typeof slots)[number]): Promise<PackMap> => {
     if (baseMapIds.has(id)) throw new Error(`campaign map ${id} collides with a base map`);
-  const converted = await convertPackMaps(roots, content, slots, async ({ campaign, map, id }) => ({
-    ...(await readCampaignMapTree(roots, packRoot, campaign, map)),
-    id,
-    provenance: 'mod',
-    // Campaign text keeps the corrections.
-    sourceLanguageOverlays: false,
-  }));
-  const mapsOf = new Map(campaigns.map((campaign) => [campaign, [] as ConvertedMap[]]));
-  for (const [index, { campaign, id }] of slots.entries()) {
-    const map = converted[index];
-    if (map === undefined || map instanceof MapImportError) throw map ?? new Error(`${id} was not converted`);
+    return {
+      ...(await readCampaignMapTree(roots, packRoot, campaign, map)),
+      id,
+      provenance: 'mod',
+      // Campaign text keeps the corrections.
+      sourceLanguageOverlays: false,
+    };
+  };
+  const converted = await convertPackMaps(roots, content, slots, read, ({ campaign }, map) => {
+    if (map instanceof MapImportError) throw map;
     const named = map.documents.meta.listing.campaignMission?.campaign;
     if (named !== campaign.campaignId)
       throw new Error(`${map.folder}: map.cif names campaign ${named}, not ${campaign.campaignId}`);
-    mapsOf.get(campaign)?.push(map);
-  }
-  return [...mapsOf].map(([source, maps]) => ({ source, maps }));
+    return { campaign, map };
+  });
+  return campaigns.map((source) => ({
+    source,
+    maps: converted.flatMap(({ campaign, map }) => (campaign === source ? [map] : [])),
+  }));
 }
 
 /** The campaigns the pack carries in the campaign format, with the rows of the shipped maps they name. */

@@ -1,5 +1,6 @@
 import { readdir, readFile, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { HeldOutcome } from '../../src/report.js';
@@ -8,6 +9,8 @@ import type { Task } from '../../src/work/task.js';
 import { makeTempDir, type TempDir } from '../support/game-tree.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Longer than a step of the clock that stamps files. */
+const CLOCK_STEP_MS = 50;
 
 describe('ResultStore', () => {
   let temp: TempDir;
@@ -31,6 +34,7 @@ describe('ResultStore', () => {
   async function reuse(
     input: string,
     outcome: HeldOutcome<string>['outcome'] = { status: 'fulfilled', value: `made of ${input}` },
+    meanwhile = async (): Promise<void> => {},
   ): Promise<HeldOutcome<string>> {
     const task: Task<string, string> = {
       module: pathToFileURL(join(temp.path, 'encode.mjs')).href,
@@ -38,8 +42,10 @@ describe('ResultStore', () => {
       run: () => 'unused',
       kept: (output) => output !== 'half made',
     };
-    return new ResultStore(dir).reuse(task, input, async () => {
+    // The clock's whole milliseconds may lie before a file written just now.
+    return new ResultStore(dir, Date.now() + 1).reuse(task, input, async () => {
       made.push(input);
+      await meanwhile();
       return { outcome, reported: [`encoding ${input}`] };
     });
   }
@@ -63,6 +69,15 @@ describe('ResultStore', () => {
     await writeFile(join(temp.path, 'level.mjs'), 'export const level = 2;\n');
     await reuse('a');
     expect(made).toEqual(['a', 'a']);
+  });
+
+  it('keeps no result of a run whose code changed under it', async () => {
+    const recompile = async (): Promise<void> => {
+      await sleep(CLOCK_STEP_MS);
+      await writeFile(join(temp.path, 'level.mjs'), 'export const level = 2;\n');
+    };
+    await reuse('a', { status: 'fulfilled', value: 'made of a' }, recompile);
+    expect(await entries()).toEqual([]);
   });
 
   it('makes a damaged entry again', async () => {

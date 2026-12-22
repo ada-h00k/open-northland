@@ -143,7 +143,7 @@ The slow encodings (sprite atlases, sound clips, briefing voices, music tracks) 
 primary checkout's ignored `.cache/pipeline/`, which every worktree shares, so a build after a rule edit
 encodes nothing again. A result is named by a digest of all it is made from: its input, the code that
 makes it, the installed packages and the Node version. A change of any of them makes a new result, so the
-directory never needs clearing by hand and is safe to delete. One pack's results take about 0.5 GB; a
+directory never needs clearing by hand and is safe to delete while no build runs. One pack's results take about 0.5 GB; a
 build removes those unused for 14 days, then the longest unused above 3 GiB. Two builds at once share the
 work.
 

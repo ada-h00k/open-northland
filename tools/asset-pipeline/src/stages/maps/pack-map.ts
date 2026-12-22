@@ -75,24 +75,29 @@ interface PackMapResult {
 }
 
 /**
- * Converts maps of the pack side by side through the corrections and the overlays: per item of `items`,
- * whose map `read` gives, the converted map or why it does not convert, in item order. Any other
- * failure is thrown.
+ * Converts maps of the pack side by side through the corrections and the overlays: `read` gives an
+ * item's map, and `take` makes the item's result of the converted map or of why it does not convert.
+ * Both may throw, which fails the run as any other failure does.
  */
-export async function convertPackMaps<Item>(
+export async function convertPackMaps<Item, Result>(
   roots: SourceRoots,
   content: MapContent,
   items: readonly Item[],
   read: (item: Item) => Promise<PackMap>,
-): Promise<(ConvertedMap | MapImportError)[]> {
+  take: (item: Item, map: ConvertedMap | MapImportError) => Result,
+): Promise<Result[]> {
   const contentJson = JSON.stringify(content);
-  const results = await inOrder(items, async (item) =>
-    runTask(packMapConversion, await conversionOf(roots, contentJson, await read(item))),
-  );
-  return results.map(({ map, corrected, stringsCorrected }) => {
+  const results = await inOrder(items, async (item) => {
+    const conversion = await conversionOf(roots, contentJson, await read(item));
+    const { map, ...marks } = await runTask(packMapConversion, conversion);
+    const taken = take(item, 'message' in map ? new MapImportError(map.kind, map.message) : map);
+    return { taken, ...marks };
+  });
+  // Marked in item order, since maps that share an id share its string corrections.
+  return results.map(({ taken, corrected, stringsCorrected }) => {
     for (const [id, mark] of corrected) roots.corrections?.marks.set(id, mark);
     for (const [entry, mark] of stringsCorrected) roots.mapStringCorrections?.marks.set(entry, mark);
-    return 'message' in map ? new MapImportError(map.kind, map.message) : map;
+    return taken;
   });
 }
 

@@ -110,8 +110,7 @@ async function convert(args: Args): Promise<void> {
     bindings: [...packGraphics.bindings, ...engineVehicleBindings(ir.vehicleGraphics)],
   };
   const assets = await indexSourceAssets(roots);
-  // Every atlas stage writes content-addressed sheets here and skips a name already present, so the
-  // reset belongs to the run.
+  // Every atlas stage writes content-addressed sheets here, so the reset belongs to the run.
   await rm(join(args.out, BOBS_DIR), { recursive: true, force: true });
   const bobAtlases = new BobAtlasCatalog(args.out);
   // The IR rows name the stems the app's DOM shows, which keep RGB sheets.

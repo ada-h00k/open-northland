@@ -42,9 +42,11 @@ const current = new AsyncLocalStorage<Threads>();
 /** Runs `convert` with its items spread over threads, and its kept results under `cacheDir` when given. */
 export async function withThreads<T>(cacheDir: string | undefined, convert: () => Promise<T>): Promise<T> {
   const results = cacheDir === undefined ? undefined : new ResultStore(cacheDir);
-  const converted = await current.run({ results }, convert);
-  await results?.sweep();
-  return converted;
+  try {
+    return await current.run({ results }, convert);
+  } finally {
+    await results?.sweep();
+  }
 }
 
 /** The output of `task` for `input`: a kept one, or made on a thread of the {@link inOrder} it is run

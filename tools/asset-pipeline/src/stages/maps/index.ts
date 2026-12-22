@@ -13,7 +13,7 @@ export {
 } from './format-maps.js';
 export { decodeMapTree, mapCifToInfo } from './info.js';
 export { summarizeMapOverlays } from './overlays.js';
-export { convertPackMaps, type MapContent } from './pack-map.js';
+export { convertPackMaps, type MapContent, type PackMap } from './pack-map.js';
 export {
   assertReplacedOriginalsUncorrected,
   type MapReplacement,

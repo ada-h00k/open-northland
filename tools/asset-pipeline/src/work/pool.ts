@@ -21,7 +21,10 @@ export class WorkerPool {
   readonly #idle: Worker[] = [];
   readonly #jobs = new Map<Worker, Job | undefined>();
 
-  constructor(readonly size: number) {}
+  constructor(
+    readonly size: number,
+    readonly entry = new URL('./worker.js', import.meta.url),
+  ) {}
 
   /** Runs `task` in a worker; rejects only when the worker itself dies, a failed task is an outcome. */
   run<Input, Output>(task: Task<Input, Output>, input: Input): Promise<HeldOutcome<Output>> {
@@ -49,7 +52,7 @@ export class WorkerPool {
   }
 
   #start(): Worker {
-    const worker = new Worker(new URL('./worker.js', import.meta.url));
+    const worker = new Worker(this.entry);
     const take = (): Job | undefined => {
       const job = this.#jobs.get(worker);
       this.#jobs.set(worker, undefined);
@@ -64,6 +67,8 @@ export class WorkerPool {
     const lost = (error: Error): void => {
       take()?.fail(error);
       this.#jobs.delete(worker);
+      const idle = this.#idle.indexOf(worker);
+      if (idle >= 0) this.#idle.splice(idle, 1);
       this.#next();
     };
     worker.on('error', lost);

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { deserialize, serialize } from 'node:v8';
 import type { HeldOutcome } from '../report.js';
-import { codeDigest } from './code.js';
+import { type TaskCode, taskCode, unchangedSince } from './code.js';
 import type { Task } from './task.js';
 
 /** Part of every key; a change to what an entry holds bumps it. */
@@ -16,8 +16,8 @@ const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 /** An entry no build used for this long is removed. */
 const UNUSED_MS = 14 * DAY_MS;
-/** The size the store is cut down to after a run, about eight sets of results. */
-export const MAX_STORE_BYTES = 3 * 1024 ** 3;
+/** The size the store is cut down to after a run, about six sets of results. */
+const MAX_STORE_BYTES = 3 * 1024 ** 3;
 
 const CLAIM_SUFFIX = '.claim';
 const PARTIAL_SUFFIX = '.partial';
@@ -31,10 +31,15 @@ const CLAIM_POLL_MS = 50;
  * directory: an entry appears whole by a rename, and a build waits for the result another is making.
  */
 export class ResultStore {
-  readonly #code = new Map<string, Promise<string>>();
+  readonly #code = new Map<string, Promise<TaskCode | undefined>>();
   readonly #pending = new Map<string, Promise<HeldOutcome<unknown>>>();
 
-  constructor(readonly dir: string) {}
+  /** `loadedMs` is when this process began to load code. A task whose code changed since may run either
+   *  version, so its results are neither taken from the store nor kept. */
+  constructor(
+    readonly dir: string,
+    readonly loadedMs = performance.timeOrigin,
+  ) {}
 
   /** The kept outcome of `task` for `input`, or `make`'s, which is kept when the task says so. */
   async reuse<Input, Output>(
@@ -42,10 +47,17 @@ export class ResultStore {
     input: Input,
     make: () => Promise<HeldOutcome<Output>>,
   ): Promise<HeldOutcome<Output>> {
-    const path = join(this.dir, task.name, await this.#key(task, input));
+    const code = await this.#codeOf(task.module);
+    if (code === undefined) return make();
+    const key = createHash(DIGEST)
+      .update(serialize([ENTRY_FORMAT, code.digest, task.name, input]))
+      .digest('hex');
+    const path = join(this.dir, task.name, key);
     let pending = this.#pending.get(path) as Promise<HeldOutcome<Output>> | undefined;
     if (pending === undefined) {
-      pending = readOrMake(path, make, task.kept ?? (() => false)).finally(() => this.#pending.delete(path));
+      const worthKeeping = async (output: Output): Promise<boolean> =>
+        task.kept?.(output) === true && (await unchangedSince(code.files, this.loadedMs));
+      pending = readOrMake(path, make, worthKeeping).finally(() => this.#pending.delete(path));
       this.#pending.set(path, pending);
     }
     return pending;
@@ -69,22 +81,23 @@ export class ResultStore {
     }
   }
 
-  async #key<Input, Output>(task: Task<Input, Output>, input: Input): Promise<string> {
-    let code = this.#code.get(task.module);
+  /** The code this process runs for `module`, or none when it changed since the process began. */
+  #codeOf(module: string): Promise<TaskCode | undefined> {
+    let code = this.#code.get(module);
     if (code === undefined) {
-      code = codeDigest(task.module);
-      this.#code.set(task.module, code);
+      code = taskCode(module).then(async (read) =>
+        (await unchangedSince(read.files, this.loadedMs)) ? read : undefined,
+      );
+      this.#code.set(module, code);
     }
-    return createHash(DIGEST)
-      .update(serialize([ENTRY_FORMAT, await code, task.name, input]))
-      .digest('hex');
+    return code;
   }
 }
 
 async function readOrMake<Output>(
   path: string,
   make: () => Promise<HeldOutcome<Output>>,
-  worthKeeping: (output: Output) => boolean,
+  worthKeeping: (output: Output) => Promise<boolean>,
 ): Promise<HeldOutcome<Output>> {
   await mkdir(dirname(path), { recursive: true });
   const claim = path + CLAIM_SUFFIX;
@@ -99,7 +112,7 @@ async function readOrMake<Output>(
     const kept = await readEntry<Output>(path);
     if (kept !== undefined) return kept;
     const made = await make();
-    if (made.outcome.status === 'fulfilled' && worthKeeping(made.outcome.value)) {
+    if (made.outcome.status === 'fulfilled' && (await worthKeeping(made.outcome.value))) {
       await writeEntry(path, made);
     }
     return made;
