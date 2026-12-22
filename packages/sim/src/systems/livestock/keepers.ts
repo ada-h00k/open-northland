@@ -38,7 +38,7 @@ export function tribeKeepsAnimal(
 
 /** Whether `breeder` (an employed settler) tends species `good` by trade and nation: his trade plays the
  *  species' produce atomic and his nation keeps it. His production choice is the caller's to read. */
-export function breederMayTend(
+function breederMayTend(
   world: World,
   ctx: SystemContext,
   breeder: Entity,
