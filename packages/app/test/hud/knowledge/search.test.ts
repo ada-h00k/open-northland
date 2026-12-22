@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { FRANK, nationScopedContent, VIKING } from '../../../../content/test/support/knowledge-content.js';
+import {
+  FRANK,
+  knowledgeContent,
+  nationScopedContent,
+  VIKING,
+} from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { entrySearchItems, searchItems } from '../../../src/hud/knowledge/search.js';
 
