@@ -129,7 +129,7 @@ function flagBearer(sim: Simulation, site: Entity): Entity {
 
 /** The single strike that raises a segment, from its flag bearer. */
 function hammerOut(sim: Simulation, site: Entity): void {
-  expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, flagBearer(sim, site))).toBe(true);
+  expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, flagBearer(sim, site))).toBeGreaterThan(0);
 }
 
 /** One melee blow of `damage` on `target` from an unarmed stand-in attacker. */

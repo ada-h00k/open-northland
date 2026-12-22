@@ -68,7 +68,7 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'W warsztacie sztuka uczy tyle, ile trwa jej praca: cykl wyrobu i {{exp.carrySeconds}} s za każdą sztukę surowca oraz za wyniesienie wyrobu. [[good:holy_oil|Oliwa]] z jednego grzyba uczy więc mniej niż [[good:potion_heal_big|Mikstura Lecznicza]] z siedmiu składników, a na minutę pracy mniej więcej tyle samo.',
+          p: 'W warsztacie sztuka uczy tyle, ile trwa jej praca: cykl wyrobu i {{exp.carrySeconds}} s za każdą sztukę surowca oraz za wyniesienie wyrobu. [[good:holy_oil|Oliwa]] z jednego grzyba uczy więc mniej niż [[good:potion_heal_big|Mikstura Lecznicza]] z siedmiu składników, a na minutę pracy mniej więcej tyle samo. Pojazd uczy z każdym uderzeniem młotka, w całości mniej więcej tyle, co wyrób o równie długiej pracy.',
         },
         {
           p: 'Przy zbieraniu drewna, gliny, kamienia i rud oraz przy połowie uczy każde uderzenie i każdy rzut. Wprawny pracownik potrzebuje mniej uderzeń na sztukę, więc za sztukę dostaje mniej doświadczenia, ale na minutę pracy tyle samo.',
@@ -81,7 +81,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela liczy się ×{{parchment.factor}}. Doświadczenie bojowe, trening za monety i [[building:school|Szkoła]] zostają bez zmian.',
+            'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela liczy się ×{{parchment.factor}}. Doświadczenie bojowe, trening za monety i [[building:school|Szkoła]] zostają bez zmian. Przy budowie pojazdów podnosi tylko wydajność, a wymogi liczą się zwykle.',
             'Zużywa się z doświadczeniem, które dodaje, więc w każdym zawodzie starcza na tyle samo: {{parchment.wood}} drzew, {{parchment.craft}} sztuk gliny lub kamienia, {{parchment.workshop}} cykli warsztatu albo {{parchment.build}} uderzeń młotkiem. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
             '[[job:sewer|Krawiec]] robi go w [[building:work_tailor_01|Zakładzie krawieckim (poziom 2)]] z {{parchment.leather}} [[good:leather|Skóry]], gdy ma Szycie: {{parchment.need}} razy, tyle co do [[good:armor_wool|Tuniki]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go pracownikom, których zawód zdobywa doświadczenie, nigdy żołnierzom, [[job:carrier|Tragarzom]], [[job:trader|Kupcom]] ani [[job:scout|Zwiadowcom]].',
           ],

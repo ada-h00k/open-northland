@@ -17,6 +17,7 @@ import { recipesByProductOf } from '../../../src/systems/index.js';
 import {
   EXPERIENCE_MASTERY_XP,
   experiencePercent,
+  grantStrokeOfWare,
   grantWorkExperience,
   trackFor,
 } from '../../../src/systems/progression/index.js';
@@ -113,6 +114,19 @@ describe('experience statistics', () => {
     expect(report?.skill).toEqual([
       { track: track.typeId, total: counted, recent: report?.skill[0]?.recent.map(() => counted) },
     ]);
+  });
+
+  it('teaches a stroke of a long ware by its share, which alone a carried raise adds to and wears by', () => {
+    const { sim, worker, track } = shop();
+    carry(sim, worker, { misc: [{ goodType: PARCHMENT, degreeOfUse: fx.fromInt(0) }] });
+    grantStrokeOfWare(sim.world, ctxOf(sim), worker, { numerator: 1, denominator: 4 });
+    const share = track.experienceFactor / 4;
+    const { experience, skill } = sim.world.get(worker, SettlerProgress);
+    expect(experience.get(track.typeId)).toBe(track.experienceFactor); // one whole work to the unlocks
+    expect(skill?.get(track.typeId)).toBe(2 * share);
+    expect(flows(sim).skillRaised.get(track.typeId)).toBe(share);
+    const worn = sim.world.get(worker, Equipment).misc[0]?.degreeOfUse;
+    expect(worn).toBe(fx.divCeil(fx.fromInt(share), fx.fromInt(RAISE_USES)));
   });
 
   it('counts the bonus a batch banked by what gave it', () => {

@@ -192,6 +192,7 @@ export {
 export {
   isShipVehicle,
   isSiegeVehicle,
+  isVehicleYard,
   isWarship,
   ownVehicleGood,
   tribePassengerSlots,

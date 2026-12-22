@@ -78,7 +78,7 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'In a workshop a piece teaches as much as its work takes: the making cycle plus {{exp.carrySeconds}} s for every unit of input and for carrying the product out. [[good:holy_oil|Oil]] from one mushroom therefore teaches less than a [[good:potion_heal_big|Healing Potion]] from seven ingredients, and per minute of work about the same.',
+          p: 'In a workshop a piece teaches as much as its work takes: the making cycle plus {{exp.carrySeconds}} s for every unit of input and for carrying the product out. [[good:holy_oil|Oil]] from one mushroom therefore teaches less than a [[good:potion_heal_big|Healing Potion]] from seven ingredients, and per minute of work about the same. A vehicle teaches with every hammer swing, in all about as much as a ware of equally long work.',
         },
         {
           p: 'Gathering wood, clay, quarrystone and ores, and fishing, teach by every stroke and every cast. A skilled worker needs fewer strokes per piece, so he gets less experience per piece but the same per minute of work.',
@@ -91,7 +91,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade count ×{{parchment.factor}}. Combat experience, the coin drill and the [[building:school|School]] stay as they are.",
+            "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade count ×{{parchment.factor}}. Combat experience, the coin drill and the [[building:school|School]] stay as they are. On vehicles it raises only the efficiency, and requirements count as usual.",
             'It wears by the experience it adds, so it lasts as long in every trade: {{parchment.wood}} trees, {{parchment.craft}} pieces of clay or quarrystone, {{parchment.workshop}} workshop cycles or {{parchment.build}} hammer strokes. A second Parchment in the same bag waits until the first is used up.',
             "The [[job:sewer|Tailor]] makes it in the [[building:work_tailor_01|Tailor's Workshop 2]] from {{parchment.leather}} [[good:leather|Leather]] once he has Sewing: {{parchment.need}} times, as for a [[good:armor_wool|Tunic]]. Every nation makes it. The Parchment switch of the Assistant hands it to workers whose trade gains experience, never to soldiers, [[job:carrier|Carriers]], [[job:trader|Merchants]] or [[job:scout|Scouts]].",
           ],

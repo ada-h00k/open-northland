@@ -37,7 +37,19 @@ import { ruledBuildingPool } from '../match/strength-rules.js';
 import { evictSettlersFromFootprint } from '../movement/evict.js';
 import { EnemyProximity } from '../palisades/enemy-near.js';
 import { settleClosedWall, travellerOnClosing } from '../palisades/index.js';
-import { houseHitpointsOf, houseLookOf, houseNationOf, templeFuelSlotOf } from '../readviews/index.js';
+import {
+  CARRIED_UNIT_WORK_TICKS,
+  grantProfessionExperience,
+  grantStrokeOfWare,
+  STANDARD_WORK_TICKS,
+} from '../progression/index.js';
+import {
+  houseHitpointsOf,
+  houseLookOf,
+  houseNationOf,
+  isVehicleYard,
+  templeFuelSlotOf,
+} from '../readviews/index.js';
 import { cancelRoadSitesUnder, finishRoadSite } from '../roads/sites.js';
 import { retargetHomeErrands } from '../settlers/drives/home-upgrade.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
@@ -485,18 +497,19 @@ export function remainingConstructionSteps(world: World, ctx: SystemContext, sit
  * Advance a site's builder-work `labor` by one hammer swing of `builder` - the `construct` atomic's
  * effect. A swing installs the steps the builder's experience and tool are worth. A free (empty-cost)
  * type has nothing to install, so a single swing completes it. A wall segment takes the swing only from
- * the one builder holding its claim.
+ * the one builder holding its claim. Returns the steps the swing was worth, 0 for one that installed
+ * nothing.
  */
 export function advanceConstructionLabor(
   world: World,
   ctx: SystemContext,
   site: Entity,
   builder: Entity,
-): boolean {
+): number {
   const uc = world.tryMut(site, UnderConstruction);
-  if (uc === undefined) return false;
+  if (uc === undefined) return 0;
   const before = uc.labor;
-  if (isSoloSite(world, site) && !holdsSiteClaim(world, site, builder)) return false;
+  if (isSoloSite(world, site) && !holdsSiteClaim(world, site, builder)) return 0;
   const steps = swingStepsOf(world, ctx, builder);
   // Cap the swing at the delivered-material fraction, so `built = min(labor, delivered)` moves as swings
   // land rather than jumping when the next material arrives. Original behavior: the steps past the
@@ -505,8 +518,32 @@ export function advanceConstructionLabor(
   const cap = fx.min(delivered, ONE);
   const advanced = laborAfterSteps(uc.labor, laborStepOf(world, ctx, site), steps);
   uc.labor = fx.min(advanced, cap);
-  if (uc.labor <= before) return false;
+  if (uc.labor <= before) return 0;
   // One strike finishes a solo site at any skill, so experience speeds nothing there.
   if (!isSoloSite(world, site)) recordSwingPace(world, ctx, builder, steps);
-  return true;
+  return steps;
+}
+
+/**
+ * Train `worker` by a swing of `swingTicks` worth `steps` that installed work at `site`. A builder's track
+ * counts swings. The trades that build vehicles count wares, so by our rule a swing at one teaches the part
+ * of a standard work its time takes: the swing, and its steps' part of carrying the material in.
+ */
+export function trainBySwing(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  site: Entity,
+  steps: number,
+  swingTicks: number,
+): void {
+  if (!isVehicleYard(world, ctx.content, site)) {
+    grantProfessionExperience(world, ctx, worker);
+    return;
+  }
+  const carryTicks = Math.trunc((steps * CARRIED_UNIT_WORK_TICKS) / STEPS_PER_UNIT);
+  grantStrokeOfWare(world, ctx, worker, {
+    numerator: swingTicks + carryTicks,
+    denominator: STANDARD_WORK_TICKS,
+  });
 }

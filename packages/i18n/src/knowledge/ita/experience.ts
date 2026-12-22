@@ -78,7 +78,7 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: "In bottega un pezzo insegna quanto dura il suo lavoro: il ciclo di lavorazione più {{exp.carrySeconds}} s per ogni unità di materia prima e per portare fuori il prodotto. L'[[good:holy_oil|olio]] da un fungo insegna quindi meno di una [[good:potion_heal_big|Pozione di guarigione]] da sette ingredienti, ma per minuto di lavoro più o meno lo stesso.",
+          p: "In bottega un pezzo insegna quanto dura il suo lavoro: il ciclo di lavorazione più {{exp.carrySeconds}} s per ogni unità di materia prima e per portare fuori il prodotto. L'[[good:holy_oil|olio]] da un fungo insegna quindi meno di una [[good:potion_heal_big|Pozione di guarigione]] da sette ingredienti, ma per minuto di lavoro più o meno lo stesso. Un veicolo insegna a ogni colpo di martello, in tutto più o meno quanto un prodotto di pari durata.",
         },
         {
           p: 'Nella raccolta di legno, argilla, pietra grezza e minerali e nella pesca insegnano ogni colpo e ogni lancio. Un lavoratore esperto ha bisogno di meno colpi per pezzo, quindi riceve meno esperienza per pezzo ma la stessa per minuto di lavoro.',
@@ -91,7 +91,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta conta ×{{parchment.factor}}. L'esperienza di combattimento, l'addestramento a monete e la [[building:school|Scuola]] restano come sono.",
+            "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta conta ×{{parchment.factor}}. L'esperienza di combattimento, l'addestramento a monete e la [[building:school|Scuola]] restano come sono. Sui veicoli aumenta solo l'efficienza, i requisiti contano come al solito.",
             "Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere: {{parchment.wood}} alberi, {{parchment.craft}} pezzi di argilla o pietra, {{parchment.workshop}} cicli di bottega o {{parchment.build}} colpi di martello. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.",
             "Il [[job:sewer|Sarto]] la fa nella [[building:work_tailor_01|Bottega del sarto 2]] con {{parchment.leather}} [[good:leather|Cuoio]] quando ha Cucito: {{parchment.need}} volte, come per una [[good:armor_wool|Tunica]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà ai lavoratori il cui mestiere accumula esperienza, mai a soldati, [[job:carrier|Trasportatori]], [[job:trader|Mercanti]] o [[job:scout|Esploratori]].",
           ],

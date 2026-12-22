@@ -63,7 +63,7 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: '在工坊裡，一份產品教的經驗與它花的工作時間相當：製作週期，加上每份原料和運出成品各{{exp.carrySeconds}}秒。所以用一個蘑菇做的[[good:holy_oil|油]]比用七樣原料做的[[good:potion_heal_big|治療藥水]]教得少，但按工作分鐘算差不多。',
+          p: '在工坊裡，一份產品教的經驗與它花的工作時間相當：製作週期，加上每份原料和運出成品各{{exp.carrySeconds}}秒。所以用一個蘑菇做的[[good:holy_oil|油]]比用七樣原料做的[[good:potion_heal_big|治療藥水]]教得少，但按工作分鐘算差不多。載具每敲一鎚都教一點，總共與同樣費時的產品大致相當。',
         },
         {
           p: '採集木材、黏土、毛石和礦石以及捕魚時，每敲一下、每拋一次竿都長經驗。熟練工每份敲得少，所以每份得的經驗少，但每分鐘工作得的一樣多。',
@@ -76,7 +76,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            '包裡有[[good:parchment|羊皮紙]]時，攜帶者本職業的每項工作按×{{parchment.factor}}計算。戰鬥經驗、金幣訓練和[[building:school|學校]]不受影響。',
+            '包裡有[[good:parchment|羊皮紙]]時，攜帶者本職業的每項工作按×{{parchment.factor}}計算。戰鬥經驗、金幣訓練和[[building:school|學校]]不受影響。造載具時只提高效率，解鎖條件照常計算。',
             '它隨所加經驗消耗，因此在各職業中持續得一樣久：{{parchment.wood}}棵樹、{{parchment.craft}}份黏土或石料、{{parchment.workshop}}個作坊週期或{{parchment.build}}次錘擊。同一個包裡的第二張羊皮紙要等第一張用完。',
             '[[job:sewer|裁縫]]在[[building:work_tailor_01|二級裁縫鋪]]用{{parchment.leather}}份[[good:leather|皮革]]製作，前提是他已有縫紉：{{parchment.need}}次，與[[good:armor_wool|布甲]]相同。每個民族都能製作。助手的羊皮紙開關只把它發給會累積經驗的職業的工人，從不發給士兵、[[job:carrier|搬運工]]、[[job:trader|商人]]或[[job:scout|偵察兵]]。',
           ],

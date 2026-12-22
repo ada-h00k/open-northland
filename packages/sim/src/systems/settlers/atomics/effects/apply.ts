@@ -15,7 +15,7 @@ import { assertNever } from '../../../../core/brand.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { openChest } from '../../../chests/index.js';
 import type { SystemContext } from '../../../context.js';
-import { advanceConstructionLabor } from '../../../economy/construction.js';
+import { advanceConstructionLabor, trainBySwing } from '../../../economy/construction.js';
 import { applySow, applyWater } from '../../../economy/fields.js';
 import { repairStructure } from '../../../economy/repair.js';
 import { slowedStrokes, strokeWearsTool } from '../../../economy/work-slowdown.js';
@@ -63,7 +63,7 @@ import {
 
 type CompletedAtomic = Pick<
   NonNullable<(typeof CurrentAtomic)['__value']>,
-  'atomicId' | 'duration' | 'effect'
+  'atomicId' | 'duration' | 'clipTicks' | 'effect'
 >;
 
 /** Apply a completed atomic's effect. Returns the units a `harvest` swing extracted or a `pickup` has still
@@ -200,9 +200,11 @@ export function applyEffect(
     // A swing wears the tool whether or not it installed anything, after the tool counted for it; only an
     // installing swing trains.
     case 'construct': {
-      const installed = advanceConstructionLabor(world, ctx, effect.site, settler);
+      const steps = advanceConstructionLabor(world, ctx, effect.site, settler);
       wearWornTool(world, ctx, settler);
-      if (installed) grantProfessionExperience(world, ctx, settler);
+      // At the clip's own length: a stroke teaches the same at any pace of work.
+      const swingTicks = atomic.clipTicks ?? atomic.duration;
+      if (steps > 0) trainBySwing(world, ctx, settler, effect.site, steps, swingTicks);
       return;
     }
     case 'repair': {

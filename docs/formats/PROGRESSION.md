@@ -59,8 +59,10 @@ Work experience counts per profession: completed gathering and production credit
 their `(job, good)` pairing resolves to, a good-specific record when content has one, else the
 profession's general record. The data keeps good-specific records only for the collector, one per
 material, so every other profession trains one track for all its products. Construction swings that
-actually advance labor credit the builder's general track. Carrying and combat retain their existing
-grant triggers. A requirement sums only its explicitly named tracks.
+actually advance labor credit the builder's general track. A swing at a vehicle, which a workshop trade
+builds, counts whole for the unlocks and teaches only the part of a standard work its time takes (our
+rule): the swing's clip plus the carrying in of the material its steps install. Carrying and combat retain
+their existing grant triggers. A requirement sums only its explicitly named tracks.
 The no-job-experience mission behavior suppresses accrual through the common grant seam.
 Work speed, production efficiency and the strokes a work costs read that same track. Original
 behavior: a lookup takes the job's general and matching specialized record, and the retry counter,

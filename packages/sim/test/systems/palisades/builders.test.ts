@@ -388,7 +388,7 @@ describe('wall claims', () => {
     sim.world.add(striker, SiteAssignment, { site, pinned: false });
     expect(claimSite(sim.world, site, striker)).toBe(true);
     setStockAmount(sim.world, site, WOOD, 1);
-    expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, striker)).toBe(true);
+    expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, striker)).toBeGreaterThan(0);
     expect(playerExperience(sim.world, HUMAN).flows.paceSpent.size).toBe(0);
   });
 

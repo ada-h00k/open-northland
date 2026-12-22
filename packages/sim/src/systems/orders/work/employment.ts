@@ -1,4 +1,4 @@
-import { BUILDING_KIND, isFoldedJob } from '@open-northland/data';
+import { isFoldedJob } from '@open-northland/data';
 import {
   Age,
   Building,
@@ -34,7 +34,7 @@ import { releaseSiteClaim } from '../../economy/site-claim.js';
 import { interactionNode } from '../../footprint/index.js';
 import { clearNavState } from '../../movement/nav-state.js';
 import { canChooseJob, needSubjectOf } from '../../progression/index.js';
-import { isHeroJob, personJobOf } from '../../readviews/index.js';
+import { isHeroJob, isVehicleYard, personJobOf } from '../../readviews/index.js';
 import { jobCanBuild, startDrop } from '../../settlers/atomics/start.js';
 import { markIfPostedOutOfReach } from '../../settlers/drives/cut-off.js';
 import { releaseTowerPost } from '../../settlers/drives/tower-post.js';
@@ -203,7 +203,7 @@ export function assignBuilder(
   const site = command.site;
   if (!world.isAlive(site)) return;
   if (!world.has(site, UnderConstruction) && !needsRepair(world, site)) return;
-  if (isVehicleYard(world, ctx, site)) return;
+  if (isVehicleYard(world, ctx.content, site)) return;
   if (!sameSide(world, e, site)) return; // another player's foundation - not this side's
   const jobType = personJobOf(world, ctx.content, e);
   if (jobType === null || !jobCanBuild(ctx.content, jobType)) return;
@@ -222,14 +222,6 @@ export function assignBuilder(
   world.add(e, SiteAssignment, { site, pinned: true });
   const mode = buildModeOf(world, site);
   if (mode !== undefined) world.add(e, BuildMode, { kind: mode });
-}
-
-function isVehicleYard(world: World, ctx: SystemContext, site: Entity): boolean {
-  const building = world.tryGet(site, Building);
-  return (
-    building !== undefined &&
-    contentIndex(ctx.content).buildings.get(building.buildingType)?.kind === BUILDING_KIND.vehicle
-  );
 }
 
 /** The run a hand-assigned site starts: every road site, or every wall segment still to raise. */

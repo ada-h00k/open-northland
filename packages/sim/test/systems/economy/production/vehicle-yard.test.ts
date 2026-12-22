@@ -34,7 +34,7 @@ import {
   VEHICLE_SITE_RINGS,
   vehicleSiteWorkPoint,
 } from '../../../../src/systems/footprint/index.js';
-import { plannerSystem } from '../../../../src/systems/index.js';
+import { EXPERIENCE_XP_PER_POINT, plannerSystem, STEPS_PER_UNIT } from '../../../../src/systems/index.js';
 import { setBuildForbidden } from '../../../../src/systems/landscape/edits.js';
 import { setProductionGoods } from '../../../../src/systems/orders/index.js';
 import { BUILD_HOUSE_ATOMIC_ID } from '../../../../src/systems/settlers/atomics/start.js';
@@ -81,6 +81,8 @@ const HANDCART_WOOD = 2;
 /** The fixture's `needforgood PLANK` gate: the wood track's raw XP that clears it. */
 const WOOD_TRACK = 1;
 const PLANK_GATE_RAW_XP = 300;
+/** The fixture's `carpenter general` track, a hundred raw XP a work. */
+const CARPENTER_TRACK = 3;
 const MAP_CELLS = 24;
 /** Open water cell rows above the shore of the off-shore ship map. */
 const OFF_SHORE_WATER_ROWS = 8;
@@ -667,6 +669,20 @@ describe('building the vehicle', () => {
     expect(vehiclesOf(s, HANDCART)).toHaveLength(1);
     expect(s.world.has(hauler, JobAssignment)).toBe(false);
     expect(s.world.has(worker, JobAssignment)).toBe(true); // the workshop's own crew keeps its post
+  });
+
+  it('teaches a cart as one ware of as long a work, though the unlocks count its every swing', () => {
+    const s = sim();
+    const { worker } = yardWorld(s);
+    const progress = () => s.world.get(worker, SettlerProgress);
+    for (let i = 0; i < BUILD_BUDGET_TICKS && vehiclesOf(s, HANDCART).length === 0; i++) s.step();
+    const skill = progress().skill?.get(CARPENTER_TRACK) ?? 0;
+    expect(skill).toBeGreaterThan(0);
+    expect(skill).toBeLessThan(2 * EXPERIENCE_XP_PER_POINT);
+    const swings = HANDCART_WOOD * STEPS_PER_UNIT;
+    expect(progress().experience.get(CARPENTER_TRACK)).toBeGreaterThan(
+      (swings / 2) * EXPERIENCE_XP_PER_POINT,
+    );
   });
 
   /** The yard world on `map`, its store at `storeAt`, with a ship site anchored off the shore and its crew

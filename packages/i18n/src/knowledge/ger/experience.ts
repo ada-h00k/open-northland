@@ -73,7 +73,7 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'In der Werkstatt lehrt ein Stück so viel, wie seine Arbeit dauert: die Fertigung plus {{exp.carrySeconds}} s für jedes Stück Rohstoff und für das Hinaustragen der Ware. [[good:holy_oil|Öl]] aus einem Pilz lehrt also weniger als ein [[good:potion_heal_big|Heiltrank]] aus sieben Zutaten, je Arbeitsminute aber etwa gleich viel.',
+          p: 'In der Werkstatt lehrt ein Stück so viel, wie seine Arbeit dauert: die Fertigung plus {{exp.carrySeconds}} s für jedes Stück Rohstoff und für das Hinaustragen der Ware. [[good:holy_oil|Öl]] aus einem Pilz lehrt also weniger als ein [[good:potion_heal_big|Heiltrank]] aus sieben Zutaten, je Arbeitsminute aber etwa gleich viel. Ein Fahrzeug lehrt mit jedem Hammerschlag, insgesamt etwa so viel wie eine Ware mit gleich langer Arbeit.',
         },
         {
           p: 'Beim Sammeln von Holz, Lehm, Bruchstein und Erzen und beim Fischfang lehrt jeder Schlag und jeder Wurf. Ein geübter Arbeiter braucht weniger Schläge je Stück, bekommt je Stück also weniger Erfahrung, je Arbeitsminute aber gleich viel.',
@@ -86,7 +86,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers ×{{parchment.factor}}. Kampferfahrung, Münzdrill und [[building:school|Schule]] bleiben, wie sie sind.',
+            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers ×{{parchment.factor}}. Kampferfahrung, Münzdrill und [[building:school|Schule]] bleiben, wie sie sind. Beim Fahrzeugbau hebt es nur die Leistung, die Voraussetzungen zählen wie sonst.',
             'Es nutzt sich mit der Erfahrung ab, die es hinzufügt, und reicht so in jedem Beruf gleich lange: {{parchment.wood}} Bäume, {{parchment.craft}} Stück Lehm oder Bruchstein, {{parchment.workshop}} Werkstattzyklen oder {{parchment.build}} Hammerschläge. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
             'Der [[job:sewer|Näher]] fertigt es in der [[building:work_tailor_01|Näherei (Stufe 2)]] aus {{parchment.leather}} [[good:leather|Leder]], sobald er Nähen: {{parchment.need}} Mal hat, wie für einen [[good:armor_wool|Waffenrock]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Arbeitern, deren Beruf Erfahrung sammelt, nie Soldaten, [[job:carrier|Trägern]], [[job:trader|Händlern]] oder [[job:scout|Kundschaftern]].',
           ],

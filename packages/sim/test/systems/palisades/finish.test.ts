@@ -91,7 +91,7 @@ function hammer(sim: Simulation, site: Entity, wood = 1): void {
   const builder = sim.world.create();
   sim.world.add(builder, SiteAssignment, { site, pinned: false });
   claimSite(sim.world, site, builder);
-  expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, builder)).toBe(true);
+  expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, builder)).toBeGreaterThan(0);
 }
 
 function nodeOf(sim: Simulation, e: Entity): { hx: number; hy: number } {

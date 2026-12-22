@@ -147,12 +147,45 @@ function accrueWork(
   const pct = raise?.pct ?? PERCENT;
   const repeats = track.experienceFactor * units;
   const gained = accrueTrack(world, settler, track, units, pct);
-  const worked = Math.trunc((repeats * share.numerator) / share.denominator);
+  teachSkill(world, ctx, settler, track, sharedXp(repeats, share), pct);
+  if (raise !== undefined) spendExperienceRaise(world, settler, raise, gained - repeats);
+}
+
+/** Train the skill on `track` by `worked` raw XP at `pct` percent; returns what the percent above the
+ *  whole added. */
+function teachSkill(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  track: HumanJobExperienceType,
+  worked: number,
+  pct: number,
+): number {
   const learned = accrueSkill(world, settler, track, raisedExperience(worked, pct));
   // Under a full track the raise is what the cap cuts first.
   const byWork = Math.min(learned, worked);
   recordSkillEarned(world, ctx, settler, track, byWork, learned - byWork);
-  if (raise !== undefined) spendExperienceRaise(world, settler, raise, gained - repeats);
+  return learned - byWork;
+}
+
+function sharedXp(xp: number, share: WorkShare): number {
+  return Math.trunc((xp * share.numerator) / share.denominator);
+}
+
+/**
+ * One stroke of a ware that takes many, on the general track of `settler`'s trade: its `share` of skill,
+ * while the unlocks count every stroke as a work. A carried raise adds to the skill alone and wears by it,
+ * or a single ware would use up many works' worth.
+ */
+export function grantStrokeOfWare(world: World, ctx: SystemContext, settler: Entity, share: WorkShare): void {
+  const job = personJobOf(world, ctx.content, settler);
+  const track = job === null ? undefined : generalTrackFor(ctx, job);
+  if (track === undefined) return;
+  accrueTrack(world, settler, track, 1, PERCENT);
+  const raise = carriedExperienceRaise(world, ctx.content, settler);
+  const worked = sharedXp(track.experienceFactor, share);
+  const raised = teachSkill(world, ctx, settler, track, worked, raise?.pct ?? PERCENT);
+  if (raise !== undefined) spendExperienceRaise(world, settler, raise, raised);
 }
 
 /** Add `amount` raw XP to the skill on `track`, under the track's cap; a script that bars the unit from

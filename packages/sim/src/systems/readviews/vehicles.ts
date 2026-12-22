@@ -1,5 +1,11 @@
-import { type ContentSet, ownEntry, type VehicleTribeTraits, type VehicleType } from '@open-northland/data';
-import { Rider, Settler, Vehicle } from '../../components/index.js';
+import {
+  BUILDING_KIND,
+  type ContentSet,
+  ownEntry,
+  type VehicleTribeTraits,
+  type VehicleType,
+} from '@open-northland/data';
+import { Building, Rider, Settler, Vehicle } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { Traversal } from '../../nav/terrain/index.js';
@@ -91,6 +97,12 @@ export function awaitsDraughtAnimal(vehicle: VehicleType, state: { readonly harn
  */
 export function vehicleHouseOfGood(content: ContentSet, goodType: number): number | undefined {
   return contentIndex(content).goods.get(goodType)?.vehicleHouse;
+}
+
+/** Whether `site` is such a house: one that becomes its vehicle once raised. */
+export function isVehicleYard(world: World, content: ContentSet, site: Entity): boolean {
+  const type = world.tryGet(site, Building)?.buildingType;
+  return type !== undefined && contentIndex(content).buildings.get(type)?.kind === BUILDING_KIND.vehicle;
 }
 
 /**
