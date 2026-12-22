@@ -209,7 +209,7 @@ function accrueExperience(
   settler: Entity,
   trackId: number,
   amount: number,
-  limit = MAX_EXPERIENCE_REPEATS,
+  limit: number,
 ): number {
   if (hasMissionBehaviour(world, settler, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return 0;
   if (amount <= 0) return 0; // a zero-rate track must not plant a hash-visible bucket with no meaning
