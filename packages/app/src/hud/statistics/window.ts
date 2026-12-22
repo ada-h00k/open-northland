@@ -133,8 +133,6 @@ export interface StatisticsWindowDeps {
   /** The chip the window's tooltips show in. */
   readonly tooltip: TipChip;
   readonly cue: (cue: UiCue) => void;
-  /** A tab's factory in place of the shipped one. */
-  readonly tabs?: Partial<Record<StatisticsTabId, StatisticsTabFactory>>;
 }
 
 /** The statistics window: the sections of one seat's statistics over a header of live figures. */
@@ -330,7 +328,7 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
     deadName: seam.deadName,
     cue: deps.cue,
   };
-  const build = (id: StatisticsTabId): StatisticsTab => (deps.tabs?.[id] ?? TAB_FACTORIES[id])(tabDeps);
+  const build = (id: StatisticsTabId): StatisticsTab => TAB_FACTORIES[id](tabDeps);
   const tabs: Readonly<Record<StatisticsTabId, StatisticsTab>> = {
     economy: build('economy'),
     food: build('food'),

@@ -44,11 +44,7 @@ interface Mounted {
 
 let mounted: StatisticsWindow | null = null;
 
-function mount(
-  tabs?: Parameters<typeof createStatisticsWindow>[0]['tabs'],
-  result?: StatisticsSeam['result'],
-  seamPatch: Partial<StatisticsSeam> = {},
-): Mounted {
+function mount(seamPatch: Partial<StatisticsSeam> = {}): Mounted {
   let reads = 0;
   let tick = 3 * TICKS_PER_MINUTE + 5;
   const host: StatisticsHost = {
@@ -85,7 +81,6 @@ function mount(
     peaceEnd: () => null,
     centreOn: () => undefined,
     deadName: (entry) => `#${entry.settler}`,
-    ...(result === undefined ? {} : { result }),
     ...seamPatch,
   };
   const plane = document.createElement('div');
@@ -102,7 +97,6 @@ function mount(
     seam,
     tooltip: { show: () => undefined, hide: () => undefined },
     cue: () => undefined,
-    ...(tabs === undefined ? {} : { tabs }),
   });
   return {
     window: mounted,
@@ -178,7 +172,7 @@ describe('statistics window', () => {
     let failing = true;
     let now = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => now);
-    const { window, plane } = mount(undefined, undefined, {
+    const { window, plane } = mount({
       host: {
         ...realHost,
         playerLedger: (seat) => {
@@ -234,7 +228,7 @@ describe('statistics window', () => {
   it("offers a spectator watching no seat the seats to watch, without any seat's figures", async () => {
     const SEATS = [0, 1, 2];
     const watched: number[] = [];
-    const { window, plane } = mount(undefined, undefined, {
+    const { window, plane } = mount({
       viewer: () => ({ seat: null, matchOver: false }),
       watchable: { seats: () => SEATS, watch: (seat) => watched.push(seat) },
     });
@@ -255,7 +249,7 @@ describe('statistics window', () => {
     ]);
     let seat = HUMAN_PLAYER;
     const reported: number[] = [];
-    const { window, plane } = mount(undefined, undefined, {
+    const { window, plane } = mount({
       viewer: () => ({ seat, matchOver: false }),
       people: { people: (of) => PEOPLE.get(of) ?? [] },
       host: {
