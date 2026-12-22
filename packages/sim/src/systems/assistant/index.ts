@@ -251,6 +251,24 @@ function dispatchTraining(
   counters: AssistantCounterValues,
   scans: BeatScans,
 ): void {
+  const beat = trainingBeat(world, ctx, player, counters, scans);
+  if (beat === null) return;
+  if (ctx.terrain !== undefined) rebookStrandedRecruits(world, ctx, ctx.terrain, beat);
+  const people = scans.people(player);
+  armBareSoldiers(world, ctx, beat, people);
+  // Nothing to draft for: the scan below would be dropped at its first candidate.
+  if (beat.budget <= 0 || wantedInTurn(beat).length === 0) return;
+  draftFreeMen(world, ctx, beat, people);
+}
+
+/** The seat's training beat, or null while no counter has headroom or no barracks stands. */
+function trainingBeat(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  counters: AssistantCounterValues,
+  scans: BeatScans,
+): TrainingBeat | null {
   const remaining = new Map<AssistantRecruitIntent, number>();
   for (let j = 0; j < ASSISTANT_RECRUIT_INTENTS.length; j++) {
     const intent = ASSISTANT_RECRUIT_INTENTS[j];
@@ -259,8 +277,7 @@ function dispatchTraining(
     const target = counter.infinite ? Number.POSITIVE_INFINITY : counter.value;
     if (target > 0) remaining.set(intent, target);
   }
-  if (remaining.size === 0) return;
-  // The class recruits still waiting for a weapon, drilled or bare: the stock they will take is spoken for.
+  if (remaining.size === 0) return null;
   const unarmed = new Map<AssistantRecruitIntent, number>();
   for (const e of world.query(AssistantRecruit)) {
     if (ownerOf(world, e) !== player) continue;
@@ -271,35 +288,43 @@ function dispatchTraining(
     if (left !== undefined) remaining.set(booking.intent, left - 1);
   }
   const wanted = ASSISTANT_RECRUIT_INTENTS.filter((intent) => (remaining.get(intent) ?? 0) > 0);
-  if (wanted.length === 0) return;
+  if (wanted.length === 0) return null;
   const houses = ownedBarracks(world, ctx, player, scans);
-  if (houses.length === 0) return;
-
-  const beat: TrainingBeat = {
+  if (houses.length === 0) return null;
+  return {
     player,
+    houses,
     wanted,
     remaining,
     unarmed,
     vetoed: playerGoodList(world, AssistantWeaponVetoes, player),
     // Beat-rotated starting intent: fairness without stored state.
     turn: Math.floor(ctx.tick / ASSISTANT_DECISION_PERIOD_TICKS) % wanted.length,
+    budget: TRAIN_DISPATCHES_PER_DECISION,
     doorUnits: new Map(),
   };
+}
+
+/** Book the seat's bare soldiers for arming, and hold a counter slot for each one not booked this beat, so
+ *  no man is drafted in his place. */
+function armBareSoldiers(
+  world: World,
+  ctx: SystemContext,
+  beat: TrainingBeat,
+  people: readonly Entity[],
+): void {
   const terrain = ctx.terrain;
-  if (terrain !== undefined) rebookStrandedRecruits(world, ctx, terrain, beat);
-  let budget = TRAIN_DISPATCHES_PER_DECISION;
   // Listed first by a loop that holds no closure, so the seat's every settler costs no allocation here;
   // arming one soldier changes no other's answer.
-  const people = scans.people(player);
   const bare: Entity[] = [];
   for (let i = 0; i < people.length; i++) {
     const e = people[i] as Entity;
-    if (isBareSoldier(world, ctx, e, player)) bare.push(e);
+    if (isBareSoldier(world, ctx, e, beat.player)) bare.push(e);
   }
   for (let j = 0; j < bare.length; j++) {
     const e = bare[j] as Entity;
     const { tribe } = world.get(e, Settler);
-    const classes = wantedInTurn(wanted, remaining, beat.turn).filter(
+    const classes = wantedInTurn(beat).filter(
       (intent): intent is ClassIntent =>
         intent !== 'trainSoldiers' &&
         armingGoodPreference(ctx.content, tribe, intent, beat.vetoed).length > 0,
@@ -307,57 +332,74 @@ function dispatchTraining(
     const held = classes[0];
     if (held === undefined) continue;
     beat.turn += 1;
-    const free = budget > 0 && !world.has(e, EquipOrder) && !anotherSystemOwns(world, e);
+    const free = beat.budget > 0 && !world.has(e, EquipOrder) && !anotherSystemOwns(world, e);
     const at = standingNode(world, e);
     // The first class in turn whose weapon he can fetch now; failing every one, he holds the turn's.
     const taken =
       free && terrain !== undefined && at !== undefined
         ? classes.find((intent) => weaponInReach(world, ctx, terrain, beat, at, tribe, intent, false))
         : undefined;
-    const intent = taken ?? held;
-    // Taken or not this beat, he holds a slot: no man is drafted while a bare soldier waits for it.
-    remaining.set(intent, (remaining.get(intent) ?? 1) - 1);
+    takeSlot(beat, taken ?? held);
     if (taken === undefined || terrain === undefined) continue;
-    const house = gatheringBarracks(world, ctx, terrain, e, houses);
+    const house = gatheringBarracks(world, ctx, terrain, e, beat.houses);
     if (house === undefined) continue;
-    world.add(e, AssistantRecruit, { intent: taken, armed: false, barracks: house });
-    unarmed.set(taken, (unarmed.get(taken) ?? 0) + 1);
-    budget -= 1;
+    bookRecruit(world, beat, e, taken, house);
   }
+}
 
-  // Nothing to draft for: the scan below would be dropped at its first candidate.
-  if (budget <= 0 || wantedInTurn(wanted, remaining, beat.turn).length === 0) return;
-  const members = scans.people(player);
-  for (let k = 0; k < members.length; k++) {
-    const e = members[k] as Entity;
-    if (!isFreeMan(world, e, player)) continue;
-    if (budget <= 0) return;
-    const inTurn = wantedInTurn(wanted, remaining, beat.turn);
+/** Draft the seat's free men while the beat's budget and a counter's headroom last. */
+function draftFreeMen(world: World, ctx: SystemContext, beat: TrainingBeat, people: readonly Entity[]): void {
+  for (let k = 0; k < people.length; k++) {
+    const e = people[k] as Entity;
+    if (!isFreeMan(world, e, beat.player)) continue;
+    if (beat.budget <= 0) return;
+    const inTurn = wantedInTurn(beat);
     if (inTurn.length === 0) return;
-    const draft = draftFor(world, ctx, beat, houses, e, inTurn);
+    const draft = draftFor(world, ctx, beat, e, inTurn);
     if (draft === null) continue;
-    const { house, intent } = draft;
     // Every recruit serves the one standard drill; a class recruit leaves it wearing what gear the barracks
     // holds, and the arming pass fetches the rest.
-    startDrill(world, ctx, e, house, BARRACKS_DRILL_TICKS);
-    world.add(e, AssistantRecruit, { intent, armed: false, barracks: house });
-    remaining.set(intent, (remaining.get(intent) ?? 1) - 1);
-    unarmed.set(intent, (unarmed.get(intent) ?? 0) + 1);
+    startDrill(world, ctx, e, draft.house, BARRACKS_DRILL_TICKS);
+    takeSlot(beat, draft.intent);
+    bookRecruit(world, beat, e, draft.intent, draft.house);
     beat.turn += 1;
-    budget -= 1;
   }
+}
+
+/** Count one of `intent`'s wanted men as found. */
+function takeSlot(beat: TrainingBeat, intent: AssistantRecruitIntent): void {
+  beat.remaining.set(intent, (beat.remaining.get(intent) ?? 1) - 1);
+}
+
+/** Book `e` for `intent` at `house`, one of the beat's dispatches. */
+function bookRecruit(
+  world: World,
+  beat: TrainingBeat,
+  e: Entity,
+  intent: AssistantRecruitIntent,
+  house: Entity,
+): void {
+  world.add(e, AssistantRecruit, { intent, armed: false, barracks: house });
+  beat.unarmed.set(intent, (beat.unarmed.get(intent) ?? 0) + 1);
+  beat.budget -= 1;
 }
 
 /** One seat's training beat: each intent's headroom and unpaid bookings, kept current as the beat books. */
 interface TrainingBeat {
   readonly player: number;
+  /** The seat's standing barracks, at least one. */
+  readonly houses: readonly Entity[];
   /** The intents whose counters had headroom at the beat's start, in counter order. */
   readonly wanted: readonly AssistantRecruitIntent[];
   readonly remaining: Map<AssistantRecruitIntent, number>;
+  /** The class recruits still waiting for a weapon, drilled or bare: the stock they will take is spoken
+   *  for. */
   readonly unarmed: Map<AssistantRecruitIntent, number>;
   readonly vetoed: readonly number[];
   /** The round robin's position over `wanted`. */
   turn: number;
+  /** The dispatches the beat may still make. */
+  budget: number;
   /** The class weapons in reach of a barracks door, by `house/tribe/intent`: drafting moves no stock. */
   readonly doorUnits: Map<string, number>;
 }
@@ -386,7 +428,7 @@ function rebookStrandedRecruits(
     if (at === undefined) continue;
     const { tribe } = world.get(e, Settler);
     if (weaponInReach(world, ctx, terrain, beat, at, tribe, own, true)) continue;
-    const taker = wantedInTurn(beat.wanted, beat.remaining, beat.turn).find(
+    const taker = wantedInTurn(beat).find(
       (intent): intent is ClassIntent =>
         intent !== 'trainSoldiers' &&
         intent !== own &&
@@ -417,7 +459,6 @@ function draftFor(
   world: World,
   ctx: SystemContext,
   beat: TrainingBeat,
-  houses: readonly Entity[],
   e: Entity,
   inTurn: readonly AssistantRecruitIntent[],
 ): Draft | null {
@@ -426,14 +467,14 @@ function draftFor(
   let drillable: readonly Entity[] | undefined;
   for (const intent of inTurn) {
     if (intent === 'trainSoldiers') {
-      drillable ??= drillableHouses(world, ctx, e, houses);
+      drillable ??= drillableHouses(world, ctx, e, beat.houses);
       const house = drillable[0];
       if (house !== undefined) return { house, intent };
       continue;
     }
     // Without a map no arming errand runs.
     if (terrain === undefined || !classStockCovers(world, ctx, beat, tribe, intent, false)) continue;
-    drillable ??= drillableHouses(world, ctx, e, houses);
+    drillable ??= drillableHouses(world, ctx, e, beat.houses);
     const house = drillable.find((h) => doorReaches(world, ctx, terrain, beat, h, tribe, intent));
     if (house !== undefined) return { house, intent };
   }
@@ -519,12 +560,8 @@ function standingNode(world: World, e: Entity): HalfCellNode | undefined {
   return p === undefined ? undefined : nodeOfPosition(p.x, p.y);
 }
 
-/** The intents with headroom in round-robin order from `turn` over the beat's wanted list. */
-function wantedInTurn(
-  wanted: readonly AssistantRecruitIntent[],
-  remaining: ReadonlyMap<AssistantRecruitIntent, number>,
-  turn: number,
-): AssistantRecruitIntent[] {
+/** The beat's intents with headroom, in round-robin order from its turn. */
+function wantedInTurn({ wanted, remaining, turn }: TrainingBeat): AssistantRecruitIntent[] {
   const inTurn: AssistantRecruitIntent[] = [];
   for (let i = 0; i < wanted.length; i++) {
     const intent = wanted[(turn + i) % wanted.length];
