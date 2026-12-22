@@ -70,11 +70,13 @@ const EARNED_TRADE_WORKSHOPS: readonly string[] = [
   'work_bakery_00',
 ];
 
-/** The site past the chain every builder goes to: a seat's first barracks. Authored: observed on
- *  arabskie_wyspy_wolna_gra_mieszana, a seat's barracks stood unbuilt for most of an hour with its goods in
- *  stock, its builders spread over many sites and the towers beside them, and a rival's landing razed a seat
- *  with no soldier. */
-const FOCUS_BARRACKS = 'barracks';
+/** The sites past the chain every builder goes to, in this order: a seat's first barracks and its first
+ *  druid hut. Authored: observed on arabskie_wyspy_wolna_gra_mieszana, a seat's barracks stood unbuilt for
+ *  most of an hour with its goods in stock, its builders spread over many sites and the towers beside them,
+ *  and a rival's landing razed a seat with no soldier. The druid hut follows because its nation's brews
+ *  (owner ruling: a focus of every seat) take a long training: with both, the seats of nine maps were
+ *  measured to brew two to three times as many by game minute 90. */
+const FOCUS_AFTER_CHAIN: readonly string[] = ['barracks', 'work_druid_00'];
 
 /** The bread chain's supplier ({@link FOCUS_CHAIN}): the workshop making a good the bakery's bill
  *  takes and no food. */
@@ -122,7 +124,7 @@ export function fishFeedsWomen(world: World, ctx: SystemContext, player: number)
  * the first {@link FOCUS_CHAIN} kind the seat has none standing of at that tier or above, the lowest
  * entity id among several of one kind. The kinds past the mill count only once the seat owns a mill, site
  * or standing. Null once each counted kind stands or while none has a site open; an upgrade site never
- * counts. Past the chain the first barracks takes its turn ({@link FOCUS_BARRACKS}). While no home of the
+ * counts. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn. While no home of the
  * seat stands, its first home site comes ahead of them all ({@link firstHomeSite}).
  */
 export function focusChainSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
@@ -134,8 +136,11 @@ export function focusChainSite(world: World, ctx: SystemContext, owned: readonly
     if (id === BREAD_CHAIN_OPENER && !kind.owns) break;
     if (!kind.stands && kind.site !== null) return kind.site;
   }
-  const barracks = siteOfKind(world, ctx, owned, FOCUS_BARRACKS);
-  return barracks === null || barracks.stands ? null : barracks.site;
+  for (const id of FOCUS_AFTER_CHAIN) {
+    const kind = siteOfKind(world, ctx, owned, id);
+    if (kind !== null && !kind.stands && kind.site !== null) return kind.site;
+  }
+  return null;
 }
 
 /** The seat's first open home site while none of its homes stands. Authored: observed on

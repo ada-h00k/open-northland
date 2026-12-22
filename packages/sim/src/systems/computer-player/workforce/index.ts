@@ -191,9 +191,9 @@ function runWorkforce(
   // and smocza_kraina, seats with many open sites kept few builders while their clearing gatherers piled
   // wood).
   const clearingPosts = Math.max(0, clearing - Math.max(0, builderFloor - builders));
-  // The focus site (the first home, then the pottery, the mason hut and the bread chain) takes the reserve's
-  // builders ahead of every other site, unless the seat is under attack; the gatherers of a good it waits on
-  // take one more post ahead of the reserve.
+  // The focus site (`../build-order/steps/food-first.ts`) takes the reserve's builders ahead of every other
+  // site, unless the seat is under attack; the gatherers of a good it waits on take one more post ahead of
+  // the reserve.
   const focus = underAttack(world, player) ? null : focusChainSite(world, ctx, owned);
   const focusShort = focus === null ? NO_GOODS : focusShortGoods(world, ctx, focus, supply);
   const allWanted = focusShortPosts(

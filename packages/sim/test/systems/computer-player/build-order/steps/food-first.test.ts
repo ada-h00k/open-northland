@@ -1,8 +1,11 @@
+import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import type { Simulation } from '../../../../../src/index.js';
 import { ownedBuildings } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import { focusChainSite } from '../../../../../src/systems/computer-player/build-order/steps/food-first.js';
+import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
+import { withLooks } from '../../../../fixtures/content/looks.js';
 import {
   aiSim,
   BAKERY_TYPE,
@@ -15,9 +18,27 @@ import {
   MILL_TYPE,
   placeHq,
   SEAT,
+  STONE,
   VIKING,
   WELL_TYPE,
 } from '../../support.js';
+
+const DRUID_TYPE = 90;
+const base = aiContent();
+const content = parseContentSet(
+  withLooks({
+    ...base,
+    buildings: [
+      ...base.buildings,
+      {
+        typeId: DRUID_TYPE,
+        id: 'work_druid_00',
+        kind: 'workplace',
+        construction: [{ goodType: STONE, amount: 1 }],
+      },
+    ],
+  }),
+);
 
 /** A seat with a home and an open site of each `types`, placed apart beside the headquarters. */
 function seatWithSites(types: readonly number[]): Simulation {
@@ -28,7 +49,7 @@ function seatWithSites(types: readonly number[]): Simulation {
 
 /** {@link seatWithSites} with its home still a site. */
 function seatWithHomeSite(types: readonly number[]): Simulation {
-  const sim = aiSim();
+  const sim = aiSim(1, content);
   placeHq(sim);
   for (const [i, buildingType] of [HOME_TYPE, ...types].entries()) {
     sim.enqueueSetup({
@@ -44,7 +65,8 @@ function seatWithHomeSite(types: readonly number[]): Simulation {
   return sim;
 }
 
-const focusOf = (sim: Simulation) => focusChainSite(sim.world, ctxOf(sim), ownedBuildings(sim.world, SEAT));
+const focusOf = (sim: Simulation) =>
+  focusChainSite(sim.world, { ...ctxOf(sim), content }, ownedBuildings(sim.world, SEAT));
 
 const finish = (sim: Simulation, buildingType: number): void => {
   sim.enqueueSetup({ kind: 'debugCompleteConstruction', target: entityOfBuilding(sim, buildingType) });
@@ -70,13 +92,15 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBeNull();
   });
 
-  it('names the first barracks site past the chain, with no mill owned too', () => {
-    const sim = seatWithSites([BARRACKS_TYPE, MILL_TYPE]);
+  it('names the first barracks site past the chain, with no mill owned too, then the first druid hut', () => {
+    const sim = seatWithSites([DRUID_TYPE, BARRACKS_TYPE, MILL_TYPE]);
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, MILL_TYPE));
     finish(sim, MILL_TYPE);
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, BARRACKS_TYPE));
     expect(focusOf(seatWithSites([BARRACKS_TYPE, BAKERY_TYPE]))).not.toBeNull();
     finish(sim, BARRACKS_TYPE);
+    expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
+    finish(sim, DRUID_TYPE);
     expect(focusOf(sim)).toBeNull();
   });
 });

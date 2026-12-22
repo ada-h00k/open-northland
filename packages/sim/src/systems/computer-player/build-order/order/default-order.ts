@@ -188,10 +188,10 @@ const AFTER_FOOD_AND_ARMS: StepHold = {
   ],
 };
 
-/** The same order kept on the first tiers: what the druids wait for, whose hut takes a cheap bill and whose
- *  brews take a long training. Authored: each man brews 15 batches before his first draught, seen to take
- *  15-25 game minutes on magiczny_las and krwawa_rzeka, so a druid hut waiting for the upper tiers has
- *  nothing for the army when the peace ends. */
+/** The same order kept on the first tiers: what the druids' herb hut and mushrooms wait for, since each
+ *  druid's brews take a long training. Authored: he brews 15 batches before his first draught, seen to take
+ *  15-25 game minutes on magiczny_las and krwawa_rzeka, so a line waiting for the upper tiers has nothing
+ *  for the army when the peace ends. */
 export const AFTER_FIRST_FOOD_AND_ARMS: StepHold = {
   kind: 'all',
   holds: [
@@ -199,6 +199,16 @@ export const AFTER_FIRST_FOOD_AND_ARMS: StepHold = {
     { kind: 'built', building: 'work_brewery' },
     { kind: 'built', building: 'work_drying_house' },
     { kind: 'built', building: 'work_smithy_00' },
+    { kind: 'built', building: 'work_joinery_00' },
+  ],
+};
+
+/** What the druid's hut waits for: his training oil takes no herbs, so the brewery loses nothing to him, and
+ *  waiting for it and the smithy too kept the hut up to half an hour behind his trade. Authored. */
+const AFTER_FIRST_BREAD_AND_TOOLS: StepHold = {
+  kind: 'all',
+  holds: [
+    { kind: 'built', building: 'work_bakery_00' },
     { kind: 'built', building: 'work_joinery_00' },
   ],
 };
@@ -833,16 +843,17 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           needsResources: ['mushroom'],
           holdUntil: AFTER_FIRST_FOOD_AND_ARMS,
         },
-        // Owner ruling: every nation's own brews are a focus of its seat, so once the first food and arms
-        // stand the druid's hut goes up the moment his trade is earned. The upper tier follows when its bill
-        // has a source, the druid training at the lower one meanwhile.
+        // Owner ruling: every nation's own brews are a focus of its seat, so once the first bread and tools
+        // stand the druid's hut goes up the moment his trade is earned, and the builders raise it ahead of
+        // their other sites (`../steps/food-first.ts`). The upper tier follows when its bill has a source,
+        // the druid training at the lower one meanwhile.
         {
           kind: 'place',
           building: 'work_druid_00',
           count: 1,
           near: [{ kind: 'building', id: 'work_herb_hut' }],
           needsResources: ['mushroom'],
-          holdUntil: AFTER_FIRST_FOOD_AND_ARMS,
+          holdUntil: AFTER_FIRST_BREAD_AND_TOOLS,
           atUnlock: true,
         },
         DRUID_HERB_HUT,
