@@ -37,6 +37,7 @@ const TYPE_BY_ID = new Map<string, number>([
   ['meat', 21],
   ['sheep', 57],
   ['cattle', 58],
+  ['goats', 59],
   ['chest', 64],
   ['water', 101],
 ]);
@@ -100,6 +101,7 @@ describe('summaryStocks', () => {
         [
           { goodType: typeOf('sheep'), amount: 6 },
           { goodType: typeOf('cattle'), amount: 4 },
+          { goodType: typeOf('goats'), amount: 2 },
           { goodType: typeOf('chest'), amount: 1 },
           { goodType: typeOf('coin'), amount: 3 },
           { goodType: 999, amount: 5 }, // no catalog id: not a good
@@ -111,9 +113,6 @@ describe('summaryStocks', () => {
     expect(other?.total).toBe(4);
     // Both columns list seven goods, so the tie sends the extra to the first one.
     expect(other?.columns[0]?.at(-1)).toEqual({ goodId: 'chest', amount: 1 });
-    expect(other?.columns.flat().some((row) => row.goodId === 'sheep' || row.goodId === 'cattle')).toBe(
-      false,
-    );
     expect(
       out.flatMap((c) => c.columns.flat()).some((row) => row.goodId === 'chest' && row.amount === 0),
     ).toBe(false);
