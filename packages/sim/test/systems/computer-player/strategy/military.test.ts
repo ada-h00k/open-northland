@@ -3,6 +3,7 @@ import { aiControlEntity, ComputerStrategy, MILITARY_PLANS } from '../../../../s
 import { Simulation } from '../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../src/systems/ai-shared/cadence.js';
 import {
+  drawMilitaryPlan,
   ordersFor,
   POSTURE_REVIEW_EVERY_DECISIONS,
   type PostureInputs,
@@ -11,7 +12,7 @@ import {
 } from '../../../../src/systems/computer-player/index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
-import { makeAiSeat, placeHq, SEAT } from '../support.js';
+import { ctxOf, makeAiSeat, placeHq, SEAT, VIKING } from '../support.js';
 
 const TARGET = 1;
 /** The target owner's believed points the ratio cases weigh against. */
@@ -50,6 +51,22 @@ describe('military plan', () => {
     for (let i = 0; i < 2 * POSTURE_REVIEW_EVERY_DECISIONS * COMPUTER_DECISION_INTERVAL_TICKS; i++)
       sim.step();
     expect(sim.world.tryGet(carrier, ComputerStrategy)?.military.plan).toBe(other);
+  });
+
+  it('leans on the nation yet bars no plan: Vikings attack more often than they sit back', () => {
+    const DRAWS = 300;
+    const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(64, 32) });
+    makeAiSeat(sim, SEAT);
+    sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [VIKING] });
+    sim.step();
+    const ctx = ctxOf(sim);
+    const drawn = new Map(MILITARY_PLANS.map((plan) => [plan, 0]));
+    for (let i = 0; i < DRAWS; i++) {
+      const plan = drawMilitaryPlan(sim.world, ctx, SEAT);
+      drawn.set(plan, (drawn.get(plan) ?? 0) + 1);
+    }
+    expect(Math.min(...drawn.values())).toBeGreaterThan(0);
+    expect(drawn.get('aggressive')).toBeGreaterThan(drawn.get('defensive') ?? 0);
   });
 });
 

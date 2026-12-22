@@ -35,6 +35,7 @@ import {
 import { friendHoldsArea, holdAreaOf, postOf, stayingGuardians } from '../military/operations/hold-area.js';
 import { launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
 import { seaRouteOf } from '../sea-route.js';
+import { type NationLean, seatNationLean } from './nation-lean.js';
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -127,9 +128,16 @@ const DEFENSIVE_SEA_ARMY_MEN = 80;
 /** A seat that prepares or defends keeps this much more of its floor (authored). */
 const HOLD_FLOOR_SHARE: Share = { num: 5, den: 4 };
 
-/** The seat's plan, drawn once. The hook for a later lobby or map setting. */
-function drawMilitaryPlan(ctx: SystemContext): MilitaryPlan {
-  return MILITARY_PLANS[ctx.rng.int(MILITARY_PLANS.length)] ?? 'balanced';
+/** The seat's plan, drawn once by its nation's leaning ({@link NationLean}). The hook for a later lobby or
+ *  map setting. */
+export function drawMilitaryPlan(world: World, ctx: SystemContext, seat: number): MilitaryPlan {
+  const { plans } = seatNationLean(world, ctx, seat);
+  let left = ctx.rng.int(MILITARY_PLANS.reduce((sum, plan) => sum + plans[plan], 0));
+  for (const plan of MILITARY_PLANS) {
+    left -= plans[plan];
+    if (left < 0) return plan;
+  }
+  return 'balanced';
 }
 
 /** What a posture review reads, gathered by {@link postureInputsOf}. */
@@ -267,7 +275,7 @@ export function reviewMilitary(
 
 /** The first military section of a seat: its plan drawn and its posture chosen with nothing held. */
 export function firstMilitary(world: World, ctx: SystemContext, seat: number): MilitaryStrategyState {
-  const plan = drawMilitaryPlan(ctx);
+  const plan = drawMilitaryPlan(world, ctx, seat);
   const choice = selectPosture(plan, postureInputsOf(world, ctx, seat), null);
   return { ...choice, plan, decidedAt: ctx.tick, challenger: null };
 }
