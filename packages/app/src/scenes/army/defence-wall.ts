@@ -16,7 +16,7 @@ const { Building, Health } = components;
 const MAP_W = 30;
 const MAP_H = 16;
 const TOWER = { x: 8, y: 8 } as const;
-/** The defence wall's catalog id (`house-types` correction, logictype 56). */
+/** The defence wall's catalog id (`rules/types/houses.ini`, logictype 56). */
 const DEFENCE_WALL = 'defence_wall';
 /** Two walls between the tower and the enemy, nearer to the enemy than the tower, with a gap at the centre. */
 const WALLS: readonly { readonly x: number; readonly y: number }[] = [

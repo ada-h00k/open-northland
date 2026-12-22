@@ -258,7 +258,7 @@ public API from release 0.9.0, so a pack release keeps them:
   name disappears without an alias or an unpinned one appears; `UPDATE_NAME_PIN=1` re-pins an
   intended change in the same commit.
 
-The pack or the corrections rename these records. The importer converts an original map's spelling
+The pack renames these records. The importer converts an original map's spelling
 (`LEGACY_SPELLINGS`, `packages/map-import/src/legacy-spellings.ts`); a map of the format holds the
 pack's spelling only.
 
