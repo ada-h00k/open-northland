@@ -17,9 +17,13 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { everySettlerOf, homeBuildings } from '../../ai-shared/home-roster.js';
+import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { breedsEveryPair } from '../../livestock/index.js';
-import { isCarrierJob } from '../../stores/index.js';
+import { settlerMeetsNeed, typeAllowed } from '../../progression/index.js';
+import { needSubjectOf } from '../../progression/need-subject.js';
+import { productionBonusTenthsOf, soldierDrillLimitOf } from '../../readviews/index.js';
+import { billTablesOf, isCarrierJob, stockCapacity } from '../../stores/index.js';
 import { militaryWaits, seatArchetype, seatHasSide } from '../build-order/order/seat-order.js';
 import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
@@ -27,6 +31,8 @@ import { seatHerdKept, seatNation } from '../herd.js';
 import { type JoineryRole, joineryRoles } from '../joinery-role.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
 import { seatNeedsShips } from '../sea-route.js';
+import { type NationLean, seatNationLean } from '../strategy/nation-lean.js';
+import { type BagUse, bagUseOf } from './bag-users.js';
 import { fleetReserve, shipsWanted } from './craft-fleet.js';
 import {
   enabledProducts,
@@ -35,6 +41,7 @@ import {
   type InputStock,
   inputsInStock,
   inputsSpare,
+  recipeAt,
   recipeProductsOf,
   resting,
   sameGoods,
@@ -44,16 +51,26 @@ import {
   COLONY_JOINERY_PLAN,
   COLONY_SHIP_JOINERY_PLAN,
   CRAFT_OPENING_RUN_BY_BUILDING_ID,
+  CRAFT_PLANS_BY_BUILDING_ID,
   type CraftPlan,
   type CraftSeat,
   HERD_CRAFT_PLANS,
   ISLAND_CRAFT_PLANS,
+  NATION_CRAFT_PLANS,
+  type NationCraftTrait,
   NO_CATAPULT_ROLE_PLANS,
   type SeatCraftPlan,
   SIDE_CRAFT_PLANS,
   TUNIC_HERD_CRAFT_PLANS,
 } from './craft-plans.js';
-import { REST, type SeatChoice, type SeatReads, seatProducts, seatReads } from './craft-seats.js';
+import {
+  REST,
+  type SeatChoice,
+  type SeatReads,
+  seatProducts,
+  seatReads,
+  yardBillUnits,
+} from './craft-seats.js';
 import { needCounters, type StockReads, type StockSeats, stockSeats } from './craft-stock.js';
 import { abandonedYardOrders, type YardHand } from './craft-yards.js';
 import type { SeatSupply, SupplyLine } from './supply.js';
@@ -70,7 +87,7 @@ const sidePlans = new WeakMap<
 >();
 
 /** The craft plans `player`'s seat works: its difficulty's, with its sides' rows and then the rows of the
- *  livestock it keeps ({@link seatHerdKept}) over them. */
+ *  livestock it keeps ({@link seatHerdKept}) and of its nation over them. */
 export function seatCraftPlans(
   world: World,
   ctx: SystemContext,
@@ -80,11 +97,10 @@ export function seatCraftPlans(
   const held = SIDE_CRAFT_PLANS.find(([side]) => seatHasSide(world, player, side));
   const herd = seatHerdKept(world, ctx, player);
   const island = seatArchetype(world, player) === 'islands';
-  const nation = seatNation(world, player);
-  const everyPair = nation !== undefined && breedsEveryPair(ctx, nation);
-  if (held === undefined && !island && !everyPair && (herd === 'both' || herd === 'none'))
+  const traits = nationCraftTraits(world, ctx, player);
+  if (held === undefined && !island && traits.length === 0 && (herd === 'both' || herd === 'none'))
     return profile.craftPlans;
-  const key = `${held?.[0] ?? ''}|${herd}|${island}|${everyPair}`;
+  const key = `${held?.[0] ?? ''}|${herd}|${island}|${traits.join()}`;
   let byKey = sidePlans.get(profile.craftPlans);
   if (byKey === undefined) {
     byKey = new Map();
@@ -97,29 +113,42 @@ export function seatCraftPlans(
       ...profile.craftPlans,
       ...held?.[1],
       ...herdRows,
+      ...nationRows(profile, traits),
       ...(island ? ISLAND_CRAFT_PLANS : undefined),
     };
-    if (everyPair) plans = { ...plans, ...everyPairFarm(plans) };
     byKey.set(key, plans);
   }
   return plans;
 }
 
-/** The animal farm's stable content id. */
-const ANIMAL_FARM_ID = 'work_animal_farm';
+/** What the seat's nation does that its plans follow, in a fixed order. */
+function nationCraftTraits(world: World, ctx: SystemContext, player: number): readonly NationCraftTrait[] {
+  const nation = seatNation(world, player);
+  if (nation === undefined) return [];
+  const { content } = ctx;
+  const coin = goodTypeByContentId(content, 'coin')?.typeId;
+  const beer = goodTypeByContentId(content, 'beer')?.typeId;
+  const traits: NationCraftTrait[] = [];
+  if (breedsEveryPair(ctx, nation)) traits.push('everyPair');
+  if (
+    soldierDrillLimitOf(content, nation) !== undefined ||
+    (coin !== undefined && productionBonusTenthsOf(content, nation, coin) > 0)
+  )
+    traits.push('coins');
+  if (beer !== undefined && typeAllowed(world, ctx, player, nation, 'good', beer)) traits.push('beer');
+  return traits;
+}
 
-/** For a nation whose one feeding breeds every species with a pair, the animal farm plan with every breeder
- *  tending all the species its seats name, so no feeding breeds one species alone; none without a farm plan
- *  of plain lists. */
-function everyPairFarm(plans: Readonly<Record<string, CraftPlan>>): Readonly<Record<string, CraftPlan>> {
-  const farm = plans[ANIMAL_FARM_ID];
-  if (farm === undefined || !('seats' in farm)) return {};
-  const species: string[] = [];
-  for (const seat of farm.seats) {
-    if (!Array.isArray(seat)) return {};
-    for (const id of seat as readonly string[]) if (!species.includes(id)) species.push(id);
-  }
-  return { [ANIMAL_FARM_ID]: { seats: [species] } };
+/** The {@link NATION_CRAFT_PLANS} rows of `traits` but those `profile` has a plan of its own for. */
+function nationRows(
+  profile: ComputerProfile,
+  traits: readonly NationCraftTrait[],
+): Readonly<Record<string, CraftPlan>> {
+  const rows: Record<string, CraftPlan> = {};
+  for (const trait of traits)
+    for (const [id, plan] of Object.entries(NATION_CRAFT_PLANS[trait]))
+      if (profile.craftPlans[id] === CRAFT_PLANS_BY_BUILDING_ID[id]) rows[id] = plan;
+  return rows;
 }
 
 /** The operators of one restricted type working one plan. */
@@ -185,7 +214,7 @@ export function tuneCraftCounters(
     reserve: fleetReserve(world, ctx, player, roleOf, ships),
     apprentices,
     reads,
-    stockReads: stockReads(world, ctx, player, supply, reads.earned),
+    stockReads: stockReads(world, ctx, player, reads),
   };
   const commands: PlayerCommand[] = [];
   for (const entity of crews.released) commands.push({ kind: 'setProductionGoods', entity, goods: [] });
@@ -203,7 +232,6 @@ export function tuneCraftCounters(
 /** What every crew of the seat reads this decision. */
 interface CraftDecision extends InputStock {
   readonly player: number;
-  readonly tribe: number | undefined;
   readonly apprentices: ReadonlySet<Entity>;
   readonly reads: SeatReads;
   readonly stockReads: StockReads;
@@ -321,9 +349,20 @@ function choiceOf(decision: CraftDecision, type: BuildingType, plan: CraftPlan):
     ...reads,
     // A colony's crew furnishes no homes: its wares stay over the sea.
     homes: plan === COLONY_JOINERY_PLAN || plan === COLONY_SHIP_JOINERY_PLAN ? NO_HOMES : reads.homes,
-    type,
+    recipe: (good) => recipeAt(decision, type, good),
+    fed: (good, selected) => inputsInStock(decision, type, good, selected),
     products: enabledProducts(world, ctx, player, tribe, type),
   };
+}
+
+/** What the crew's operator at `seat` chooses by, his own experience included. */
+function operatorChoice({ world, ctx }: CraftDecision, { choice, crew }: CrewWork, seat: number): SeatChoice {
+  const subject = needSubjectOf(world, crew[seat] as Entity);
+  const learned = (id: string): boolean => {
+    const good = goodTypeByContentId(ctx.content, id)?.typeId;
+    return good !== undefined && settlerMeetsNeed(world, ctx, subject, 'good', good);
+  };
+  return { ...choice, learned };
 }
 
 /** One restricted crew with the lists it works now and the seats its plan hands out. */
@@ -335,8 +374,6 @@ interface CrewWork extends RestrictedCrew {
   readonly seatPlan: SeatCraftPlan | null;
   readonly stock: StockSeats | null;
   readonly seats: readonly CraftSeat[];
-  /** Whether the stock holds the inputs of the good ({@link inputsInStock}). */
-  readonly fed: (good: number, selected: boolean) => boolean;
 }
 
 function crewWork(decision: CraftDecision, restricted: RestrictedCrew): CrewWork {
@@ -354,7 +391,6 @@ function crewWork(decision: CraftDecision, restricted: RestrictedCrew): CrewWork
     seatPlan,
     stock,
     seats: stock?.seats ?? seatPlan?.seats ?? [],
-    fed: (good, selected) => inputsInStock(decision, type, good, selected),
   };
 }
 
@@ -363,8 +399,8 @@ type CrewLists = (readonly number[] | null)[];
 
 function crewLists(decision: CraftDecision, work: CrewWork): CrewLists {
   const { world, ctx, supply, reserve } = decision;
-  const { type, workplaces, current, seatPlan, stock, fed } = work;
-  const { products } = work.choice;
+  const { type, workplaces, current, seatPlan, stock } = work;
+  const { products, fed } = work.choice;
   const listed: CrewLists = [];
   const free: number[] = []; // the crew members off any opening run, at work
   let surplusTurn = 0; // the surplus wants rotate over the operators past every want
@@ -409,7 +445,8 @@ function seatGoods(
 /** What the operator at `seat` works by his own seat, or null while it rests him. An apprentice on a fixed
  *  seat works past its glut. */
 function ownGoods(decision: CraftDecision, work: CrewWork, seat: number): readonly number[] | null {
-  const { crew, choice, current, seats, seatPlan } = work;
+  const { crew, current, seats, seatPlan } = work;
+  const choice = operatorChoice(decision, work, seat);
   const held = current[seat] ?? [];
   const option = seats[seat % Math.max(1, seats.length)];
   const own = seatGoods(choice, held, option);
@@ -420,15 +457,15 @@ function ownGoods(decision: CraftDecision, work: CrewWork, seat: number): readon
 /** What a stock plan's operator past every want makes: a surplus good with its inputs in stock, by `turn`,
  *  and only from inputs the sites can spare. Null while no surplus want has any. */
 function surplusGoods(
-  { ctx, supply }: CraftDecision,
-  { type, choice, current, fed }: CrewWork,
+  { ctx }: CraftDecision,
+  { choice, current }: CrewWork,
   stock: StockSeats,
   seat: number,
   turn: number,
 ): readonly number[] | null {
   const held = current[seat] ?? [];
   const spare = (good: number): boolean =>
-    inputsSpare(ctx, supply, type, good, held.includes(good)) && fed(good, held.includes(good));
+    inputsSpare(choice, good, held.includes(good)) && choice.fed(good, held.includes(good));
   const sourced = stock.surplus
     .map((ids) => goodsOf(ctx, choice.products, ids).filter(spare))
     .filter((goods) => goods.length > 0);
@@ -442,12 +479,15 @@ function surplusGoods(
  * rank and then its overflow.
  */
 function workedGoods(
-  { ctx, supply, apprentices }: CraftDecision,
-  { type, crew, choice, current, seats, seatPlan, stock, fed }: CrewWork,
+  decision: CraftDecision,
+  work: CrewWork,
   seat: number,
   own: readonly number[],
 ): readonly number[] {
-  const { products } = choice;
+  const { ctx, apprentices } = decision;
+  const { crew, current, seats, seatPlan, stock } = work;
+  const choice = operatorChoice(decision, work, seat);
+  const { products, fed } = choice;
   const held = current[seat] ?? [];
   const others = stock?.fallbacks ?? seats.map((_, step) => seats[(seat + step + 1) % seats.length]);
   // A list keeps a good of its own that lacks its inputs while another has them: the worker's rotation
@@ -471,7 +511,7 @@ function workedGoods(
   }
   const sparing = goodsOf(ctx, products, seatPlan?.sparing ?? []);
   const spared = (stocked.length > 0 ? stocked : goods).filter(
-    (good) => !sparing.includes(good) || inputsSpare(ctx, supply, type, good, held.includes(good)),
+    (good) => !sparing.includes(good) || inputsSpare(choice, good, held.includes(good)),
   );
   return spared.length > 0 ? spared : own;
 }
@@ -549,7 +589,7 @@ const SHORT_PRODUCT_LINES: Readonly<
  */
 function shortFirst(
   { ctx, supply }: CraftDecision,
-  { choice, current, seatPlan, fed }: CrewWork,
+  { plan, choice, current, seatPlan }: CrewWork,
   free: readonly number[],
   listed: CrewLists,
 ): void {
@@ -560,14 +600,20 @@ function shortFirst(
     const fixed = goods.length > 0 && goods.every((good) => firm.includes(good));
     return !fixed && goods.every((good) => !supply.isShort(good, true));
   });
+  // A good a stock plan wants is held to its own target alone: the temple's oil is a bill's good too, and
+  // toward the bills' lines the druids would boil it without end, as the homes burn it.
+  const wanted =
+    'wants' in plan ? plan.wants.flatMap((want) => goodsOf(ctx, choice.products, want.goods)) : [];
   for (const good of choice.products) {
+    if (wanted.includes(good)) continue;
     if (plentiful.length === 0) return;
     const lines = supply.lines(good);
     const surplus = supply.surplus(good);
     if (lines === undefined || surplus === undefined) continue;
     const extra = plentiful.filter((seat) => !onlyGood(listed[seat], good));
     const holders = extra.filter((seat) => onlyGood(current[seat], good));
-    if (!supply.isUnder(good, holders.length > 0 ? hold : hire) || !fed(good, holders.length > 0)) continue;
+    if (!supply.isUnder(good, holders.length > 0 ? hold : hire) || !choice.fed(good, holders.length > 0))
+      continue;
     const seats = Math.min(Math.ceil((lines[hold] - surplus) / lines.unit), SHORT_PRODUCT_SEATS);
     const others = extra.filter((seat) => !holders.includes(seat)).reverse();
     for (const seat of [...holders, ...others].slice(0, seats)) {
@@ -582,21 +628,37 @@ function onlyGood(goods: readonly number[] | null | undefined, good: number): bo
   return goods !== undefined && goods !== null && goods.length === 1 && goods[0] === good;
 }
 
+/** The percent of short weapons a class is made in while its long one is unearned. */
+const ALL_SHORT_PCT = 100;
+
 /** The seat's {@link StockReads} this decision, each read made once on first use. */
-function stockReads(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  supply: SeatSupply,
-  earned: (id: string) => boolean,
-): StockReads {
+function stockReads(world: World, ctx: SystemContext, player: number, reads: SeatReads): StockReads {
+  const { supply, earned } = reads;
   let counters: AssistantCounterValues | null | undefined;
+  let lean: NationLean | undefined;
+  const bags = new Map<number, BagUse>();
   return {
     typeOf: (id) => goodTypeByContentId(ctx.content, id)?.typeId,
     units: (good) => supply.units(good),
     consumers: (good) => supply.plannedConsumers(good),
     earned,
     readying: () => !militaryWaits(world, ctx, player, BARRACKS_LEAD_TICKS),
+    shortPct(need) {
+      lean ??= seatNationLean(world, ctx, player);
+      if (need === 'sword') return earned('sword_long') ? lean.shortSwordPct : ALL_SHORT_PCT;
+      if (need === 'bow') return earned('bow_long') ? lean.shortBowPct : ALL_SHORT_PCT;
+      return 0;
+    },
+    bag(good) {
+      let use = bags.get(good);
+      if (use === undefined) {
+        use = bagUseOf(world, ctx, player, good);
+        bags.set(good, use);
+      }
+      return use;
+    },
+    fuel: (building, good) => fuelUnits(world, ctx, player, building, good),
+    yardBill: (vehicle, good) => yardBillUnits(reads, vehicle, good),
     recruits(need) {
       if (counters === undefined) {
         const carrier = assistantCountersEntity(world, player);
@@ -607,6 +669,28 @@ function stockReads(
       return recruits;
     },
   };
+}
+
+/** The units of `good` that `player`'s buildings of the type with stable content id `buildingId` shelve: a
+ *  finished one's room for it, a site's bill line. */
+function fuelUnits(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  buildingId: string,
+  good: number,
+): number {
+  const type = contentIndex(ctx.content).buildingTypeBySlug.get(buildingId);
+  if (type === undefined) return 0;
+  const bill = billTablesOf(world, ctx.content).constructionBillByBuilding.get(type);
+  let units = 0;
+  for (const e of homeBuildings(world, ctx, player)) {
+    if (world.get(e, Building).buildingType !== type) continue;
+    units += isBuilt(world, e)
+      ? stockCapacity(world, ctx, e, good)
+      : (bill?.find((line) => line.goodType === good)?.amount ?? 0);
+  }
+  return units;
 }
 
 /** Whether `workplace`'s opening run is still unfinished; false for a type without one. */

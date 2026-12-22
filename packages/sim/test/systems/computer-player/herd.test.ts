@@ -101,18 +101,28 @@ describe('the livestock a computer seat keeps', () => {
     expect(firstWant()).toEqual(['armor_wool']);
   });
 
-  it('puts every breeder on every species for a nation whose one feeding breeds every pair', () => {
+  it('puts every breeder on every species, whatever the side and herd, and the tailors on both armours for a nation whose one feeding breeds every pair', () => {
     const plain = herdContent();
     const content = {
       ...plain,
       tribes: plain.tribes.map((t) => (t.typeId === VIKING ? { ...t, breedsEveryPair: true } : t)),
     };
     const { sim } = farmSeat(content);
+    const holds = () => {
+      const plans = seatCraftPlans(sim.world, ctxFor(sim, content), SEAT, AI_PROFILES.hard);
+      expect(plans.work_animal_farm).toEqual({ seats: [['sheep', 'cattle', 'goats']] });
+      expect((plans.work_tailor_01 as StockCraftPlan).wants[0]?.goods).toEqual([
+        'armor_leather',
+        'armor_wool',
+      ]);
+    };
     placeAnimal(sim, 4, 4, SEAT);
     placeAnimal(sim, 5, 4, SEAT);
+    holds();
+    seatEconomy(sim, 'standard', ['ironArms']);
+    holds();
     placeSheep(sim, 6, 4, SEAT);
     placeSheep(sim, 7, 4, SEAT);
-    const plans = seatCraftPlans(sim.world, ctxFor(sim, content), SEAT, AI_PROFILES.hard);
-    expect(plans.work_animal_farm).toEqual({ seats: [['sheep', 'cattle', 'goats']] });
+    holds();
   });
 });

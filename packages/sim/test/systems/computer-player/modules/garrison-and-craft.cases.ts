@@ -39,8 +39,8 @@ import { ARMY_RESERVE_UNITS } from '../../../../src/systems/computer-player/work
 import {
   ARMY_FLOOR_LEAD_TICKS,
   ARMY_FLOOR_MIN,
-  WEAPON_VETO_STOCK_MARGIN,
 } from '../../../../src/systems/computer-player/workforce/garrison.js';
+import { WEAPON_VETO_STOCK_MARGIN } from '../../../../src/systems/computer-player/workforce/recruit-weapons.js';
 import type { SystemContext } from '../../../../src/systems/index.js';
 import { playedJobOf, WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
 import { seatStockOf } from '../../../../src/systems/stores/index.js';
@@ -151,30 +151,30 @@ function armedSeat(arms: readonly { good: number; amount: number }[], options: S
   return { sim, ctx: { ...ctxOf(sim), content }, men };
 }
 
-/** A long sword that outranks the fixture's short one. */
-const LONG_SWORD = 42;
-const LONG_SWORDSMAN = 35;
-const LONG_SWORD_DAMAGE = 3800;
+/** An iron spear that outranks the fixture's wooden one. */
+const IRON_SPEAR = 40;
+const IRON_SPEARMAN = 33;
+const IRON_SPEAR_DAMAGE = 3800;
 
-/** {@link armedContent} with a long sword beside the short one, so the sword class has a weaker weapon. */
-function longSwordContent(): ContentSet {
+/** {@link armedContent} with an iron spear beside the wooden one, so the spear class has a weaker weapon. */
+function ironSpearContent(): ContentSet {
   const base = armedContent();
   return parseContentSet({
     ...base,
-    goods: [...base.goods, { typeId: LONG_SWORD, id: 'sword_long', weight: 1 }],
-    jobs: [...base.jobs, { typeId: LONG_SWORDSMAN, id: 'soldier_sword_long', baseJob: 31 }],
+    goods: [...base.goods, { typeId: IRON_SPEAR, id: 'spear_iron', weight: 1 }],
+    jobs: [...base.jobs, { typeId: IRON_SPEARMAN, id: 'soldier_spear_iron', baseJob: 31 }],
     weapons: [
       ...base.weapons,
       {
         typeId: 8,
-        id: 'viking_sword_long',
+        id: 'viking_spear_iron',
         tribeType: VIKING,
-        jobType: LONG_SWORDSMAN,
-        mainType: WEAPON_MAIN_TYPE.SWORD,
-        goodType: LONG_SWORD,
+        jobType: IRON_SPEARMAN,
+        mainType: WEAPON_MAIN_TYPE.SPEAR,
+        goodType: IRON_SPEAR,
         minRange: 1,
-        maxRange: 1,
-        damage: { '0': LONG_SWORD_DAMAGE },
+        maxRange: 2,
+        damage: { '0': IRON_SPEAR_DAMAGE },
       },
     ],
   });
@@ -520,29 +520,15 @@ describe('workforce module - the barracks and craft selections', () => {
   });
 
   it('splits the standing order between swordsmen and archers once both arms are in store', () => {
-    const both = [
+    const seat = armedSeat([
       { good: SWORD, amount: ARMOURY },
       { good: BOW, amount: ARMOURY },
-    ];
-    // The ladder's claims set the pool's parity, so of two crews one man apart, one splits evenly.
-    const [even, odd] = [armedSeat(both), armedSeat(both, { men: SPARE_MEN - 1 })].sort(
-      (a, b) => (sparePool(a) % 2) - (sparePool(b) % 2),
-    );
-    if (even === undefined || odd === undefined) throw new Error('setup: two seats');
-    const evenTotal = sparePool(even);
-    expect(evenTotal % 2).toBe(0);
-    expect(counterWants(even.sim, even.ctx)).toEqual({
-      trainSword: evenTotal / 2,
-      trainBow: evenTotal / 2,
-    });
-
-    // An odd pool: the extra recruit fights in reach, never at range.
-    const oddTotal = sparePool(odd);
-    expect(oddTotal % 2).toBe(1);
-    expect(counterWants(odd.sim, odd.ctx)).toEqual({
-      trainSword: (oddTotal + 1) / 2,
-      trainBow: (oddTotal - 1) / 2,
-    });
+    ]);
+    // A seat of no named nation keeps three swordsmen to four archers without the spearmen it cannot arm.
+    const total = sparePool(seat);
+    const wants = counterWants(seat.sim, seat.ctx);
+    expect((wants.trainSword ?? 0) + (wants.trainBow ?? 0)).toBe(total);
+    expect(Math.abs((wants.trainBow ?? 0) - (total * 4) / 7)).toBeLessThan(1);
   });
 
   it('counts its bare-handed soldiers into the class counters, on top of the draft', () => {
@@ -555,30 +541,30 @@ describe('workforce module - the barracks and craft selections', () => {
   it('vetoes a weaker weapon once the best one is stocked past its margin', () => {
     const seat = armedSeat(
       [
-        { good: SWORD, amount: ARMOURY },
-        { good: LONG_SWORD, amount: WEAPON_VETO_STOCK_MARGIN },
+        { good: SPEAR, amount: ARMOURY },
+        { good: IRON_SPEAR, amount: WEAPON_VETO_STOCK_MARGIN },
       ],
-      { content: longSwordContent() },
+      { content: ironSpearContent() },
     );
     const first = collectModule.run(seat.sim.world, seat.ctx, SEAT);
     const vetoes = first.filter((c) => c.kind === 'setAssistantWeaponVeto');
-    expect(vetoes).toEqual([{ kind: 'setAssistantWeaponVeto', player: SEAT, goodType: SWORD, vetoed: true }]);
+    expect(vetoes).toEqual([{ kind: 'setAssistantWeaponVeto', player: SEAT, goodType: SPEAR, vetoed: true }]);
     for (const veto of vetoes) seat.sim.enqueueSetup(veto);
     seat.sim.step();
 
     const again = collectModule.run(seat.sim.world, seat.ctx, SEAT);
     expect(again.some((c) => c.kind === 'setAssistantWeaponVeto')).toBe(false);
-    // The vetoed short swords arm nobody, so only the long swords open the draft.
-    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSword: WEAPON_VETO_STOCK_MARGIN });
+    // The vetoed wooden spears arm nobody, so only the iron spears open the draft.
+    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSpear: WEAPON_VETO_STOCK_MARGIN });
   });
 
   it('vetoes no weaker weapon for best ones no recruit can fetch, such as those in a carrier hands', () => {
-    const seat = armedSeat([{ good: SWORD, amount: ARMOURY }], { content: longSwordContent() });
+    const seat = armedSeat([{ good: SPEAR, amount: ARMOURY }], { content: ironSpearContent() });
     const [carrier] = ownedSettlers(seat.sim.world, SEAT);
     if (carrier === undefined) throw new Error('setup: no settler to carry');
-    seat.sim.world.add(carrier, Carrying, { goodType: LONG_SWORD, amount: WEAPON_VETO_STOCK_MARGIN });
-    // The seat stock counts the carried swords, which would have vetoed the short ones.
-    expect(seatStockOf(seat.sim.world, SEAT).units(LONG_SWORD)).toBe(WEAPON_VETO_STOCK_MARGIN);
+    seat.sim.world.add(carrier, Carrying, { goodType: IRON_SPEAR, amount: WEAPON_VETO_STOCK_MARGIN });
+    // The seat stock counts the carried spears, which would have vetoed the wooden ones.
+    expect(seatStockOf(seat.sim.world, SEAT).units(IRON_SPEAR)).toBe(WEAPON_VETO_STOCK_MARGIN);
 
     const commands = collectModule.run(seat.sim.world, seat.ctx, SEAT);
     expect(commands.some((c) => c.kind === 'setAssistantWeaponVeto')).toBe(false);
@@ -603,32 +589,32 @@ describe('workforce module - the barracks and craft selections', () => {
   });
 
   it('arms with the weaker weapon while the best one is not in store, and lifts a standing veto', () => {
-    // Owner ruling: the smith opens on the short sword and earns the long one later.
-    const seat = armedSeat([{ good: SWORD, amount: ARMOURY }], { content: longSwordContent() });
+    // The smith opens on the wooden spear and earns the iron one later.
+    const seat = armedSeat([{ good: SPEAR, amount: ARMOURY }], { content: ironSpearContent() });
     const first = collectModule.run(seat.sim.world, seat.ctx, SEAT);
     expect(first.some((c) => c.kind === 'setAssistantWeaponVeto')).toBe(false);
-    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSword: sparePool(seat) });
+    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSpear: sparePool(seat) });
 
-    seat.sim.enqueueSetup({ kind: 'setAssistantWeaponVeto', player: SEAT, goodType: SWORD, vetoed: true });
+    seat.sim.enqueueSetup({ kind: 'setAssistantWeaponVeto', player: SEAT, goodType: SPEAR, vetoed: true });
     seat.sim.step();
     const lifted = collectModule.run(seat.sim.world, seat.ctx, SEAT);
     expect(lifted.filter((c) => c.kind === 'setAssistantWeaponVeto')).toEqual([
-      { kind: 'setAssistantWeaponVeto', player: SEAT, goodType: SWORD, vetoed: false },
+      { kind: 'setAssistantWeaponVeto', player: SEAT, goodType: SPEAR, vetoed: false },
     ]);
     // The same decision already drafts as if the veto were gone.
-    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSword: sparePool(seat) });
+    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSpear: sparePool(seat) });
   });
 
   it('lifts its weapon vetoes when the AI lets go of the seat or its military module', () => {
     const vetoedSeat = (): ArmedSeat => {
-      const seat = armedSeat([{ good: LONG_SWORD, amount: WEAPON_VETO_STOCK_MARGIN }], {
-        content: longSwordContent(),
+      const seat = armedSeat([{ good: IRON_SPEAR, amount: WEAPON_VETO_STOCK_MARGIN }], {
+        content: ironSpearContent(),
       });
       for (const c of collectModule.run(seat.sim.world, seat.ctx, SEAT)) {
         if (c.kind === 'setAssistantWeaponVeto') seat.sim.enqueueSetup(c);
       }
       seat.sim.step();
-      expect(seat.sim.assistantWeaponVetoes(SEAT)).toEqual([SWORD]);
+      expect(seat.sim.assistantWeaponVetoes(SEAT)).toEqual([SPEAR]);
       return seat;
     };
     const detached = vetoedSeat();
@@ -740,7 +726,7 @@ describe('workforce module - the barracks and craft selections', () => {
 
   it('releases the crew of a workshop without a plan to every product', () => {
     const seat = crewedWorkshop(
-      joineryRecastAs('work_brewery', [
+      joineryRecastAs('work_drying_house', [
         { typeId: SHOES, id: 'shoes' },
         { typeId: LEATHER_ARMOUR, id: 'armor_leather' },
       ]),
@@ -827,6 +813,7 @@ describe('workforce module - the barracks and craft selections', () => {
     // Every want met: both smiths rest while the sites want the wood, and with wood to spare forge the
     // army's arms for stock, the armour first.
     smiths.stock(SPEAR_IRON, ARMY_RESERVE_UNITS);
+    smiths.stock(SWORD_SHORT, ARMY_RESERVE_UNITS);
     smiths.stock(ARMOUR_PLATE, ARMY_RESERVE_UNITS);
     const wood = woodLines(recast, smiths.sim.tick);
     smiths.stock(WOOD, wood.short - 1);
@@ -908,15 +895,16 @@ describe('workforce module - the barracks and craft selections', () => {
     );
   }
 
-  it("brews on the second druid the Greek fire its nation's own catapult yard takes, up to one bill", () => {
+  it("puts a druid of his own on the Greek fire its nation's own catapult yard takes, up to one bill", () => {
     const druids = crewedWorkshop(greekFireContent(), 2);
-    expect(druids.products()).toEqual([[POTION_BIG], [GREEK_FIRE]]);
+    // One druid on the yard's bill, one on the archers' own.
+    expect(druids.products()).toEqual([[GREEK_FIRE], [GREEK_FIRE]]);
     druids.stock(GREEK_FIRE, GREEK_FIRE_BILL);
     expect(druids.products()).toEqual([[POTION_BIG]]);
   });
 
-  it('brews no Greek fire for a seat that keeps no catapults', () => {
+  it('brews Greek fire for the archers alone on a seat that keeps no catapults', () => {
     const druids = crewedWorkshop(greekFireContent(), 2);
-    expect(druids.products(AI_PROFILES.easy)).toEqual([[POTION_BIG], [POTION_BIG]]);
+    expect(druids.products(AI_PROFILES.easy)).toEqual([[GREEK_FIRE], [POTION_BIG]]);
   });
 });

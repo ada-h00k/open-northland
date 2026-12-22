@@ -1,9 +1,8 @@
-import type { BuildingType, ContentSet } from '@open-northland/data';
+import type { BuildingType, ContentSet, Recipe } from '@open-northland/data';
 import {
   PRODUCTION_UNLIMITED,
   type ProductionCountersView,
   productionCountOf,
-  professionProgressionEnabled,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { World } from '../../../ecs/world.js';
@@ -14,19 +13,16 @@ import { recipeTablesOf } from '../../stores/index.js';
 import type { SeatSupply } from './supply.js';
 
 /**
- * Whether every input of `good` at `type` with supply lines lies at or above its comfort line, or while the
+ * Whether every input of `good`'s `recipe` with supply lines lies at or above its comfort line, or while the
  * worker already makes the good (`selected`) above its short line: a surplus product never eats the wood
  * or stone the sites and homes still want. True for an input without supply lines.
  */
 export function inputsSpare(
-  ctx: SystemContext,
-  supply: SeatSupply,
-  type: BuildingType,
+  { supply, recipe }: { readonly supply: SeatSupply; readonly recipe: (good: number) => Recipe | undefined },
   good: number,
   selected: boolean,
 ): boolean {
-  const recipe = contentIndex(ctx.content).recipeByProductByBuilding.get(type.typeId)?.get(good);
-  return recipe === undefined || recipe.inputs.every((input) => !supply.isShort(input.goodType, !selected));
+  return recipe(good)?.inputs.every((input) => !supply.isShort(input.goodType, !selected)) ?? true;
 }
 
 /** The goods named by content `ids` that the type makes (`products`), each once, ascending. */
@@ -39,8 +35,8 @@ export function goodsOf(ctx: SystemContext, products: readonly number[], ids: re
   return goods.sort((a, b) => a - b);
 }
 
-/** The {@link productsOf} `player` may make: under the experience gates, the goods its `tribe` has
- *  discovered ({@link goodEnabled}), so a smith is never held to a weapon his seat has still to earn. */
+/** The {@link productsOf} `player` may make: the goods its `tribe` may have and, under the experience gates,
+ *  has discovered ({@link goodEnabled}), so a smith is never held to a weapon his seat has still to earn. */
 export function enabledProducts(
   world: World,
   ctx: SystemContext,
@@ -49,7 +45,7 @@ export function enabledProducts(
   type: BuildingType,
 ): readonly number[] {
   const products = productsOf(ctx, type);
-  if (tribe === undefined || !professionProgressionEnabled(world)) return products;
+  if (tribe === undefined) return products;
   return products.filter((good) => goodEnabled(world, ctx, player, tribe, good));
 }
 
@@ -99,6 +95,22 @@ export interface InputStock {
   readonly supply: SeatSupply;
   /** The units of each good held back for the ships the seat still lacks (`fleetReserve`). */
   readonly reserve: ReadonlyMap<number, number>;
+  /** The seat's nation, whose own recipe of a good goes before the common one. */
+  readonly tribe: number | undefined;
+}
+
+/** The recipe of `good` at a `type` house of the seat's nation, at the match's production cost. */
+export function recipeAt(
+  { world, ctx, tribe }: InputStock,
+  type: BuildingType,
+  good: number,
+): Recipe | undefined {
+  const tables = recipeTablesOf(world, ctx.content);
+  const own =
+    tribe === undefined
+      ? undefined
+      : tables.nationRecipeByProductByBuilding.get(type.typeId)?.get(tribe)?.get(good);
+  return own ?? tables.recipeByProductByBuilding.get(type.typeId)?.get(good);
 }
 
 /**
@@ -108,12 +120,13 @@ export interface InputStock {
  * inputs, as a vehicle built on its yard.
  */
 export function inputsInStock(
-  { world, ctx, supply, reserve }: InputStock,
+  stock: InputStock,
   type: BuildingType,
   good: number,
   selected: boolean,
 ): boolean {
-  const recipe = recipeTablesOf(world, ctx.content).recipeByProductByBuilding.get(type.typeId)?.get(good);
+  const { supply, reserve } = stock;
+  const recipe = recipeAt(stock, type, good);
   if (recipe === undefined) return true;
   return recipe.inputs.every(
     (input) =>
@@ -122,14 +135,10 @@ export function inputsInStock(
 }
 
 /** Whether a cycle of `good` at `type` would take an input below what the {@link InputStock.reserve} holds back. */
-export function heldBack(
-  { world, ctx, supply, reserve }: InputStock,
-  type: BuildingType,
-  good: number,
-): boolean {
-  const recipe = recipeTablesOf(world, ctx.content).recipeByProductByBuilding.get(type.typeId)?.get(good);
+export function heldBack(stock: InputStock, type: BuildingType, good: number): boolean {
+  const { supply, reserve } = stock;
   return (
-    recipe?.inputs.some((input) => {
+    recipeAt(stock, type, good)?.inputs.some((input) => {
       const held = reserve.get(input.goodType) ?? 0;
       return held > 0 && supply.units(input.goodType) - held < input.amount;
     }) === true

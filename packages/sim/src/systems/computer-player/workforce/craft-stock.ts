@@ -1,5 +1,6 @@
 import type { AssistantCounterKind } from '../../../components/index.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
+import type { BagUse } from './bag-users.js';
 import { sameGoods } from './craft-goods.js';
 import type { CraftSeat } from './craft-plans.js';
 
@@ -7,11 +8,34 @@ import type { CraftSeat } from './craft-plans.js';
  *  in a weapon class, or for armour in every class. */
 export type ArmyNeed = 'armour' | 'sword' | 'spear' | 'bow';
 
+/** The kind of a weapon class's arms a target is for: the weaker short one or the best, long one. */
+export type WeaponKind = 'short' | 'long';
+
 /** What a want holds its stock to. */
 export type StockTarget =
   /** The recruits still to arm ({@link ArmyNeed}) plus {@link ARMY_RESERVE_UNITS}, or plus `readyStock`
-   *  once the seat readies its army for its deadline ({@link StockReads.readying}). */
-  | { readonly kind: 'army'; readonly need: ArmyNeed; readonly readyStock?: number }
+   *  once the seat readies its army for its deadline ({@link StockReads.readying}). With a `weapon`
+   *  only that kind's share of the men ({@link StockReads.shortPct}), beside a whole reserve of its own,
+   *  which the draft needs in store before it turns to the kind. */
+  | {
+      readonly kind: 'army';
+      readonly need: ArmyNeed;
+      readonly readyStock?: number;
+      readonly weapon?: WeaponKind;
+    }
+  /** A unit for each of the seat's men the good serves who carries none ({@link StockReads.bag}), counting
+   *  at most `most` of them at once, so a large army's want does not outgrow the others, plus `spare`
+   *  units. With `pct` only that share of the men is to carry one. */
+  | {
+      readonly kind: 'bagged';
+      readonly pct?: number;
+      readonly most?: number;
+      readonly spare?: number;
+    }
+  /** The full shelf of each `building` the seat owns, or a site's bill, by its stable content id. */
+  | { readonly kind: 'fuel'; readonly building: string }
+  /** One bill of the yard the seat builds the vehicle good with this stable content id on. */
+  | { readonly kind: 'yardBill'; readonly vehicle: string }
   /** `perConsumer` units per planned operator of the seat's built workshops that consume the good. */
   | { readonly kind: 'consumers'; readonly perConsumer: number }
   | { readonly kind: 'units'; readonly units: number };
@@ -26,10 +50,14 @@ export interface StockWant {
   readonly counts?: readonly string[];
   /** A good whose earning ends the want: a weaker product made only while the better one is unearned. */
   readonly until?: string;
+  /** One operator in so many, rounded, works the want ahead of every other, in authored order, one per
+   *  {@link OPERATOR_SHARE_UNITS} it lacks at most. A crew too small for one leaves it to its turn. */
+  readonly oneIn?: number;
 }
 
 /**
- * A workplace type whose crew is shared out over its wants by stock each decision. Every want under its
+ * A workplace type whose crew is shared out over its wants by stock each decision. The wants with a share of
+ * the crew ({@link StockWant.oneIn}) take it first. Every other want under its
  * target takes one operator, the most lacking army want first, then each spare operator goes to the want
  * that lacks the most beyond {@link OPERATOR_SHARE_UNITS} per operator it already has. Operators past every
  * want work the `overflow` seats in turn; one whose overflow seat rests works a surplus want instead
@@ -55,11 +83,22 @@ export interface StockReads {
   earned(id: string): boolean;
   /** Whether the seat readies its army for its military deadline: the arms go into stock ahead of it. */
   readying(): boolean;
+  /** The percent of short weapons among the arms made for `need`: all while the long one is unearned. */
+  shortPct(need: ArmyNeed): number;
+  /** How the seat's men stand to the good in their bags. */
+  bag(good: number): BagUse;
+  /** The units of the good the seat's buildings of the type with this stable content id shelve, a site
+   *  what its bill takes. */
+  fuel(building: string, good: number): number;
+  /** The units of the good one yard of the vehicle takes, 0 while no plan of the seat builds it. */
+  yardBill(vehicle: string, good: number): number;
 }
 
 /** The arms a stock-driven type keeps in hand beyond the recruits still to arm (authored): a wave's draft,
  *  so the next draft finds them. */
 export const ARMY_RESERVE_UNITS = WAVE_MIN_SOLDIERS;
+
+const PERCENT = 100;
 
 /** The units one operator counts for against a want's lack once every want has one (authored): the crew's
  *  spare men follow the larger lack, a few cycles each. */
@@ -89,15 +128,32 @@ interface LiveWant {
   readonly goods: readonly number[];
   readonly army: boolean;
   readonly lack: number;
+  /** Its place in the plan. */
+  readonly order: number;
 }
 
 /** The units `target` asks for this decision. */
 function targetUnits(reads: StockReads, target: StockTarget, goods: readonly number[]): number {
   switch (target.kind) {
     case 'army': {
+      const pct = weaponPct(reads, target);
       const ready = target.readyStock !== undefined && reads.readying() ? target.readyStock : 0;
-      return reads.recruits(target.need) + Math.max(ARMY_RESERVE_UNITS, ready);
+      const men = shareOf(reads.recruits(target.need), pct);
+      return pct === 0 ? 0 : men + Math.max(ARMY_RESERVE_UNITS, shareOf(ready, pct));
     }
+    case 'bagged': {
+      let units = target.spare ?? 0;
+      for (const good of goods) {
+        const { users, carrying } = reads.bag(good);
+        const lacking = Math.max(0, shareOf(users, target.pct ?? PERCENT) - carrying);
+        units += target.most === undefined ? lacking : Math.min(lacking, target.most);
+      }
+      return units;
+    }
+    case 'fuel':
+      return sumOver(goods, (good) => reads.fuel(target.building, good));
+    case 'yardBill':
+      return sumOver(goods, (good) => reads.yardBill(target.vehicle, good));
     case 'consumers': {
       let consumers = 0;
       for (const good of goods) consumers = Math.max(consumers, reads.consumers(good));
@@ -106,6 +162,24 @@ function targetUnits(reads: StockReads, target: StockTarget, goods: readonly num
     case 'units':
       return target.units;
   }
+}
+
+/** The percent of its class's arms an army target is for. */
+function weaponPct(reads: StockReads, target: Extract<StockTarget, { kind: 'army' }>): number {
+  if (target.weapon === undefined) return PERCENT;
+  const short = reads.shortPct(target.need);
+  return target.weapon === 'short' ? short : PERCENT - short;
+}
+
+/** `pct` percent of `units`, rounded up. */
+function shareOf(units: number, pct: number): number {
+  return Math.ceil((units * pct) / PERCENT);
+}
+
+function sumOver(goods: readonly number[], units: (good: number) => number): number {
+  let sum = 0;
+  for (const good of goods) sum += units(good);
+  return sum;
 }
 
 function typesOf(reads: StockReads, ids: readonly string[], products?: readonly number[]): number[] {
@@ -120,14 +194,15 @@ function typesOf(reads: StockReads, ids: readonly string[], products?: readonly 
 
 /** The plan's wants the seat lacks this decision, in priority order: the army wants by lack, the most
  *  first, then the rest by lack, authored order on a tie. A want an operator already works (`current`)
- *  reads its target, any other its target less the band, and ranks one share higher. */
+ *  reads its target and ranks one share higher, any other its target less the band. A bagged want ranks by
+ *  its lack alone: the men empty its stock as it is made, so a man held on it would never leave it. */
 function liveWants(
   plan: StockCraftPlan,
   reads: StockReads,
   products: readonly number[],
   current: readonly (readonly number[])[],
 ): LiveWant[] {
-  const live: (LiveWant & { readonly rank: number; readonly order: number })[] = [];
+  const live: (LiveWant & { readonly rank: number })[] = [];
   for (const [order, want] of plan.wants.entries()) {
     if (want.until !== undefined && reads.earned(want.until)) continue;
     const goods = typesOf(reads, want.goods, products);
@@ -137,13 +212,33 @@ function liveWants(
     let stock = 0;
     for (const good of typesOf(reads, want.counts ?? want.goods)) stock += reads.units(good);
     const held = current.some((selected) => sameGoods(selected, goods));
-    const line = held ? target : target - Math.max(1, Math.ceil(target / STOCK_BAND_DIVISOR));
+    const band = Math.max(1, Math.ceil(target / STOCK_BAND_DIVISOR));
+    // A want for a single unit is taken up at none.
+    const line = held ? target : Math.max(1, target - band);
     if (stock >= line) continue;
     const lack = target - stock;
     const army = want.target.kind === 'army';
-    live.push({ want, goods, army, lack, rank: lack + (held ? OPERATOR_SHARE_UNITS : 0), order });
+    const kept = held && want.target.kind !== 'bagged';
+    live.push({ want, goods, army, lack, rank: lack + (kept ? OPERATOR_SHARE_UNITS : 0), order });
   }
   return live.sort((a, b) => Number(b.army) - Number(a.army) || b.rank - a.rank || a.order - b.order);
+}
+
+/** The wants with a share of a crew of `crew` ({@link StockWant.oneIn}) and the operators each gets, in
+ *  authored order. */
+function sharedWants(wants: readonly LiveWant[], crew: number): Map<LiveWant, number> {
+  const shares = new Map<LiveWant, number>();
+  let left = crew;
+  for (const want of [...wants].sort((a, b) => a.order - b.order)) {
+    const { oneIn } = want.want;
+    if (oneIn === undefined) continue;
+    const share = Math.floor((2 * crew + oneIn) / (2 * oneIn)); // rounded to the nearest, a half up
+    const men = Math.min(left, share, Math.ceil(want.lack / OPERATOR_SHARE_UNITS));
+    if (men === 0) continue;
+    shares.set(want, men);
+    left -= men;
+  }
+  return shares;
 }
 
 /** A stock plan's seats this decision. */
@@ -155,8 +250,9 @@ export interface StockSeats {
   readonly fallbacks: readonly CraftSeat[];
   /** The goods an operator past every want makes for stock rather than rest (owner ruling: a surplus
    *  beats an idle crafter): every want the seat may still work and that has a use, met or not, the army
-   *  wants first, then in authored order. A want ended by `until` or with no target this decision (an
-   *  input nobody consumes) is no use and never listed, so a surplus keeps to the seat's own rules. */
+   *  wants first, then in authored order. A want ended by `until`, with no target this decision (an input
+   *  nobody consumes) or made for its target alone ({@link madeToTarget}) is never listed, so a surplus
+   *  keeps to the seat's own rules. */
   readonly surplus: readonly (readonly string[])[];
 }
 
@@ -171,10 +267,12 @@ export function stockSeats(
   products: readonly number[],
   current: readonly (readonly number[])[],
 ): StockSeats {
-  const wants = liveWants(plan, reads, products, current);
-  const places = wants.map(() => 0);
-  let left = current.length;
-  for (let i = 0; i < wants.length && left > 0; i++, left--) places[i] = 1;
+  const live = liveWants(plan, reads, products, current);
+  const shares = sharedWants(live, current.length);
+  const wants = [...shares.keys(), ...live.filter((want) => !shares.has(want))];
+  const places = wants.map((want) => shares.get(want) ?? 0);
+  let left = current.length - places.reduce((sum, men) => sum + men, 0);
+  for (let i = shares.size; i < wants.length && left > 0; i++, left--) places[i] = 1;
   while (left > 0) {
     let best = -1;
     let bestLack = 0;
@@ -219,6 +317,16 @@ export function stockSeats(
   };
 }
 
+/** Whether nothing is made past the target: a building's fuel, a yard's bill, and a good only a part of the
+ *  men is to carry. */
+function madeToTarget(target: StockTarget): boolean {
+  return (
+    target.kind === 'fuel' ||
+    target.kind === 'yardBill' ||
+    (target.kind === 'bagged' && target.pct !== undefined)
+  );
+}
+
 /** The plan's {@link StockSeats.surplus} this decision, each goods list once. */
 function surplusWants(
   plan: StockCraftPlan,
@@ -226,6 +334,7 @@ function surplusWants(
   products: readonly number[],
 ): (readonly string[])[] {
   const useful = plan.wants.filter((want) => {
+    if (madeToTarget(want.target)) return false;
     if (want.until !== undefined && reads.earned(want.until)) return false;
     const goods = typesOf(reads, want.goods, products);
     return goods.length > 0 && targetUnits(reads, want.target, goods) > 0;

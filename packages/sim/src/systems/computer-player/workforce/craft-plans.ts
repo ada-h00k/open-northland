@@ -1,6 +1,5 @@
 import type { EconomicSide } from '../../../components/index.js';
 import { TRADE_SHIP_ID } from '../colony/sea/trade-ship.js';
-import { TEMPLE_OIL_UNITS } from '../colony/settlement/industry.js';
 import type { HerdKept } from '../herd.js';
 import { type JoineryRole, ROLE_JOINERY_ID } from '../joinery-role.js';
 import {
@@ -22,19 +21,17 @@ export type CraftSeat =
   /** Worked as listed. */
   | readonly string[]
   | GlutSeat
-  /** Works the first line whose `input` the seat holds a unit of, and while it holds none of them `unfed`, or
-   *  every line without one. */
+  /** Works the good while the seat holds a unit of its `fedBy` good, or without one every input of the good's
+   *  recipe (`inputsInStock`), and `unfed` meanwhile. */
+  | { readonly good: string; readonly fedBy?: string; readonly unfed: CraftSeat }
+  /** Works `works` until the seat has earned the good it names, with `each` until the operator himself may make
+   *  it too, `otherwise` from then on. */
   | {
-      readonly firstFed: readonly { readonly good: string; readonly input: string }[];
-      readonly unfed?: CraftSeat;
+      readonly until: string;
+      readonly each?: true;
+      readonly works: CraftSeat;
+      readonly otherwise: CraftSeat;
     }
-  /** Works the first seat that names a good the seat may make right now, so a better product replaces weaker
-   *  ones once earned. */
-  | { readonly firstEnabled: readonly CraftSeat[] }
-  /** Works `works` until the seat has earned the good, `otherwise` from then on. */
-  | { readonly until: string; readonly works: CraftSeat; readonly otherwise: CraftSeat }
-  /** Works `works` while the seat owns a building of that type, standing or a site. */
-  | { readonly whileOwned: string; readonly works: CraftSeat; readonly otherwise: CraftSeat }
   /** Works `works` while a gatherer of the seat, at home or on a colony, is held to the good
    *  (`seatGathers`). */
   | { readonly whileGathered: string; readonly works: CraftSeat; readonly otherwise: CraftSeat }
@@ -42,9 +39,6 @@ export type CraftSeat =
    *  homes the ware serves, rounded up, and from inputs the sites can spare (`inputsSpare`). What the homes
    *  hold in their pools is not counted. */
   | { readonly homeWare: string; readonly homesPerUnit: number; readonly otherwise: CraftSeat }
-  /** Works the goods of its workplace that the yard of the seat's vehicle good (`seatVehicleGood`) takes,
-   *  while the seat holds fewer than that bill asks and a fleet seat of its plans builds that vehicle. */
-  | { readonly yardBill: string; readonly otherwise: CraftSeat }
   /** Stops every product of its operator. */
   | typeof REST_SEAT
   | FleetSeat;
@@ -204,6 +198,18 @@ const TRADE_SHIP_SEAT: CraftSeat = { fleet: TRADE_SHIP_ID, cap: COLONY_TRADE_FLE
  *  them. */
 export const SHOES_STOCK_UNITS = 24;
 
+/** The shoes under which a second tailor sews them ahead of anything but the army's clothing (authored):
+ *  parchment takes the same leather. */
+const SHOES_FLOOR_UNITS = 8;
+
+/** The parchments made ahead of the men waiting for one (authored): the trades take them as fast as they are
+ *  made, so this sizes the tailors' share of the work, not the parchments the seat ends up with. */
+const PARCHMENTS_AHEAD = 2;
+
+/** {@link PARCHMENTS_AHEAD} of a nation whose herds yield the most leather. Owner ruling: the Saracens make
+ *  more parchment. */
+const HUSBANDRY_PARCHMENTS_AHEAD = 8;
+
 /** Owner ruling: an input good is kept in a small buffer sized to what consumes it, one cycle's unit per
  *  operator of the seat's workshops that take it. */
 export const INPUT_UNITS_PER_CONSUMER = 1;
@@ -212,9 +218,11 @@ export const INPUT_UNITS_PER_CONSUMER = 1;
 const ARMOUR_GOOD_IDS: readonly string[] = ['armor_plate', 'armor_chain', 'armor_leather', 'armor_wool'];
 
 const ARMY_ARMOUR: StockTarget = { kind: 'army', need: 'armour' };
-const ARMY_SWORD: StockTarget = { kind: 'army', need: 'sword' };
+const ARMY_LONG_SWORD: StockTarget = { kind: 'army', need: 'sword', weapon: 'long' };
+const ARMY_SHORT_SWORD: StockTarget = { kind: 'army', need: 'sword', weapon: 'short' };
 const ARMY_SPEAR: StockTarget = { kind: 'army', need: 'spear' };
-const ARMY_BOW: StockTarget = { kind: 'army', need: 'bow' };
+const ARMY_LONG_BOW: StockTarget = { kind: 'army', need: 'bow', weapon: 'long' };
+const ARMY_SHORT_BOW: StockTarget = { kind: 'army', need: 'bow', weapon: 'short' };
 const INPUT_BUFFER: StockTarget = { kind: 'consumers', perConsumer: INPUT_UNITS_PER_CONSUMER };
 
 /** Owner ruling: the economy first, the army shortly before the deadline. An iron-rich seat stocks two
@@ -224,21 +232,37 @@ const INPUT_BUFFER: StockTarget = { kind: 'consumers', perConsumer: INPUT_UNITS_
  *  in leather from game minute 60. */
 const IRON_ARMS_READY_UNITS = 2 * ARMY_RESERVE_UNITS;
 const READY_ARMOUR: StockTarget = { ...ARMY_ARMOUR, readyStock: IRON_ARMS_READY_UNITS };
-const READY_SWORD: StockTarget = { ...ARMY_SWORD, readyStock: IRON_ARMS_READY_UNITS };
+const READY_LONG_SWORD: StockTarget = { ...ARMY_LONG_SWORD, readyStock: IRON_ARMS_READY_UNITS };
+const READY_SHORT_SWORD: StockTarget = { ...ARMY_SHORT_SWORD, readyStock: IRON_ARMS_READY_UNITS };
 const READY_SPEAR: StockTarget = { ...ARMY_SPEAR, readyStock: IRON_ARMS_READY_UNITS };
 
-/** Owner ruling: short swords only as the strength amulet's input and, until the long sword is earned, to
- *  arm the swordsmen and earn it. */
-const SHORT_SWORD_WANTS: readonly StockWant[] = [
-  { goods: ['sword_short'], target: ARMY_SWORD, until: 'sword_long' },
-  { goods: ['sword_short'], target: INPUT_BUFFER },
-];
+/** The units of a battle good made beyond the soldiers waiting for one (authored), for the next draft. */
+const BATTLE_GOOD_SPARE_UNITS = 3;
 
-/** Owner ruling: the smiths focus on long swords and iron spears. */
+/** The soldiers without a thrown weapon the smiths' want counts at once (authored), so arming a large army
+ *  with it never outweighs the arms themselves in the crew's spare hands. */
+const THROWN_WEAPONS_AT_ONCE = 8;
+
+/** The nation's own weapon to throw, for every soldier who fights with a sword or a spear. Owner ruling: a
+ *  strong focus on it; the smiths' share is authored, about a man's part of the weapon, armour and thrown
+ *  weapon each soldier takes. */
+const THROWN_WEAPONS: StockWant = {
+  goods: ['throwing_axe', 'javelin'],
+  target: { kind: 'bagged', most: THROWN_WEAPONS_AT_ONCE, spare: BATTLE_GOOD_SPARE_UNITS },
+  oneIn: 3,
+};
+
+/** Short swords as the strength amulet's input. */
+const SHORT_SWORD_INPUT: StockWant = { goods: ['sword_short'], target: INPUT_BUFFER };
+
+/** The smiths' weapons for the army. Owner ruling: long swords and iron spears first, short swords for the
+ *  nation's share of the swordsmen, for all of them until the long sword is earned. */
 const WEAPON_WANTS: readonly StockWant[] = [
-  { goods: ['sword_long'], target: ARMY_SWORD },
+  { goods: ['sword_long'], target: ARMY_LONG_SWORD },
   { goods: ['spear_iron'], target: ARMY_SPEAR },
-  ...SHORT_SWORD_WANTS,
+  { goods: ['sword_short'], target: ARMY_SHORT_SWORD },
+  THROWN_WEAPONS,
+  SHORT_SWORD_INPUT,
 ];
 
 /** Past every want a smith forges short swords while the long sword is still to earn, and from then on the
@@ -259,15 +283,18 @@ const IRON_ARMS_SMITH_OVERFLOW: readonly CraftSeat[] = [
   },
 ];
 
-/** Owner ruling: on a seat rich in iron the army wears plate and chain mail, forged beside the weapons. The
+/** Owner ruling: on a seat rich in iron the army of every nation wears plate and chain mail, forged beside the
+ *  weapons, the iron of a thrown weapon taken out of the same stock. The
  *  armour want reads the iron armour alone: the leather the tailors sewed before plate was earned would
  *  otherwise stand in for it. */
 const IRON_ARMS_SMITHY: StockCraftPlan = {
   wants: [
     { goods: ['armor_plate', 'armor_chain'], target: READY_ARMOUR },
-    { goods: ['sword_long'], target: READY_SWORD },
+    { goods: ['sword_long'], target: READY_LONG_SWORD },
     { goods: ['spear_iron'], target: READY_SPEAR },
-    ...SHORT_SWORD_WANTS,
+    { goods: ['sword_short'], target: READY_SHORT_SWORD },
+    THROWN_WEAPONS,
+    SHORT_SWORD_INPUT,
   ],
   overflow: IRON_ARMS_SMITH_OVERFLOW,
 };
@@ -275,20 +302,35 @@ const IRON_ARMS_SMITHY: StockCraftPlan = {
 /** Owner ruling: a seat with little iron forges weapons alone and dresses its army in tunics. */
 const IRON_WEAPONS_SMITHY: StockCraftPlan = { wants: WEAPON_WANTS, overflow: SMITH_OVERFLOW };
 
-/** Owner ruling: short bows only to arm the archers and earn the long bow, then long bows alone, for the
- *  archers and as the precision amulet's input; wooden spears as the iron spear's input and, until the
- *  iron spear is earned or where no smith forges one, for the spearmen. Past every want an armourer makes
- *  both earners while the long bow is still to earn, and from then on the wanted goods for stock. */
+/** Owner ruling: long and short bows for the archers, the short ones for the nation's share of them and for
+ *  all until the long bow is earned, and long bows as the precision amulet's input; wooden spears as the
+ *  iron spear's input and, until the iron spear is earned or where no smith forges one, for the spearmen.
+ *  Past every want an armourer makes both earners while the long bow is still to earn, and from then on the
+ *  wanted goods for stock. The smiths' input has a man of its own, as the archers' two bows would keep both
+ *  armourers of the one armoury most seats raise. */
 const ARMORY: StockCraftPlan = {
   wants: [
-    { goods: ['bow_long'], target: ARMY_BOW },
-    { goods: ['bow_short'], target: ARMY_BOW, until: 'bow_long' },
+    { goods: ['bow_long'], target: ARMY_LONG_BOW },
+    { goods: ['bow_short'], target: ARMY_SHORT_BOW },
     { goods: ['spear_wooden'], target: ARMY_SPEAR, until: 'spear_iron' },
-    { goods: ['spear_wooden'], target: INPUT_BUFFER },
+    { goods: ['spear_wooden'], target: INPUT_BUFFER, oneIn: 2 },
     { goods: ['bow_long'], target: INPUT_BUFFER },
   ],
   overflow: [{ until: 'bow_long', works: ['bow_short', 'spear_wooden'], otherwise: REST_SEAT }],
 };
+
+/** Shoes toward their stock, and under {@link SHOES_FLOOR_UNITS} a second tailor on them. */
+const SHOES_WANTS: readonly StockWant[] = [
+  { goods: ['shoes'], target: { kind: 'units', units: SHOES_FLOOR_UNITS } },
+  { goods: ['shoes'], target: { kind: 'units', units: SHOES_STOCK_UNITS } },
+];
+
+/** Parchments for the men whose trade learns from one, `ahead` at once. */
+function parchments(ahead: number): StockWant {
+  return { goods: ['parchment'], target: { kind: 'bagged', most: ahead } };
+}
+
+const PARCHMENT_WANT: StockWant = parchments(PARCHMENTS_AHEAD);
 
 /** Owner ruling: on a seat rich in iron leather armour is only the defence amulet's input and the army's
  *  armour until plate is earned; the tailors keep shoes in stock and sew the wanted goods for stock past
@@ -297,8 +339,9 @@ const IRON_ARMS_TAILOR: StockCraftPlan = {
   wants: [
     { goods: ['armor_leather'], target: ARMY_ARMOUR, counts: ARMOUR_GOOD_IDS, until: 'armor_plate' },
     { goods: ['armor_wool'], target: ARMY_ARMOUR, counts: ARMOUR_GOOD_IDS, until: 'armor_plate' },
-    { goods: ['shoes'], target: { kind: 'units', units: SHOES_STOCK_UNITS } },
+    ...SHOES_WANTS,
     { goods: ['armor_leather'], target: INPUT_BUFFER },
+    PARCHMENT_WANT,
   ],
   overflow: [],
 };
@@ -308,7 +351,8 @@ const IRON_ARMS_TAILOR: StockCraftPlan = {
 const TUNIC_TAILOR: StockCraftPlan = {
   wants: [
     { goods: ['armor_wool'], target: ARMY_ARMOUR, counts: ARMOUR_GOOD_IDS },
-    { goods: ['shoes'], target: { kind: 'units', units: SHOES_STOCK_UNITS } },
+    ...SHOES_WANTS,
+    PARCHMENT_WANT,
   ],
   overflow: [],
 };
@@ -318,68 +362,132 @@ const TUNIC_TAILOR: StockCraftPlan = {
 const LEATHER_TAILOR: StockCraftPlan = {
   wants: [
     { goods: ['armor_leather'], target: ARMY_ARMOUR, counts: ARMOUR_GOOD_IDS },
-    { goods: ['shoes'], target: { kind: 'units', units: SHOES_STOCK_UNITS } },
+    ...SHOES_WANTS,
+    PARCHMENT_WANT,
   ],
   overflow: [],
 };
 
-const STRENGTH_AMULET_LINE = { good: 'amulet_strength', input: 'sword_short' } as const;
-const DEFENCE_AMULET_LINE = { good: 'amulet_defense', input: 'armor_leather' } as const;
-const PRECISION_AMULET_LINE = { good: 'amulet_crithit', input: 'bow_long' } as const;
-const AMULET_LINES = [STRENGTH_AMULET_LINE, DEFENCE_AMULET_LINE, PRECISION_AMULET_LINE] as const;
+/** The armour the tailors sew. */
+const SEWN_ARMOUR_GOOD_IDS: readonly string[] = ['armor_leather', 'armor_wool'];
+
+/** Owner ruling: a nation breeding every pair at once sews tunics and leather armour for the army whatever
+ *  its side and herd, beside the smiths' plate, which the draft still takes first, and more parchment. */
+const HUSBANDRY_TAILOR: StockCraftPlan = {
+  wants: [
+    { goods: SEWN_ARMOUR_GOOD_IDS, target: ARMY_ARMOUR },
+    ...SHOES_WANTS,
+    { goods: ['armor_leather'], target: INPUT_BUFFER },
+    parchments(HUSBANDRY_PARCHMENTS_AHEAD),
+  ],
+  overflow: [],
+};
 
 /** The coins a mint seat strikes. */
 const COIN_SEAT: CraftSeat = ['coin'];
 
-/** An amulet seat, coins until the amulet is earned. Owner ruling: a coiner keeps to his own amulet, so
+/** The seat of `amulet`, coins until it is earned. Owner ruling: a coiner keeps to his own amulet, so
  *  its inputs and experience pile up, and strikes coins, with no cap, as the barracks coin drill spends
- *  them, only while its input is out of store. */
-function amuletSeat(line: (typeof AMULET_LINES)[number]): CraftSeat {
-  return { until: line.good, works: COIN_SEAT, otherwise: { firstFed: [line], unfed: COIN_SEAT } };
+ *  them, only while its input is out of store: its `fedBy` good, or without one any of its recipe's, which
+ *  differs by nation for the wanderer's. */
+function amuletSeat(amulet: string, fedBy?: string): CraftSeat {
+  const works = { good: amulet, ...(fedBy === undefined ? {} : { fedBy }), unfed: COIN_SEAT };
+  return { until: amulet, works: COIN_SEAT, otherwise: works };
 }
+
+const STRENGTH_SEAT = amuletSeat('amulet_strength', 'sword_short');
+const DEFENCE_SEAT = amuletSeat('amulet_defense', 'armor_leather');
+const PRECISION_SEAT = amuletSeat('amulet_crithit', 'bow_long');
+const SPEED_SEAT = amuletSeat('amulet_speed', 'shoes');
+const WANDERER_SEAT = amuletSeat('amulet_wanderer');
 
 /** Owner ruling: the seat's coiners, over all its mints, take the strength, defence and precision amulets
  *  and the coins in turn, so a lone mint strikes strength and defence, the second adds precision and
- *  coins. */
+ *  coins. The third adds speed and the wanderer's (authored). */
 const MINT: StockCraftPlan = {
   wants: [],
-  overflow: [...AMULET_LINES.map(amuletSeat), COIN_SEAT],
+  overflow: [STRENGTH_SEAT, DEFENCE_SEAT, PRECISION_SEAT, COIN_SEAT, SPEED_SEAT, WANDERER_SEAT],
+};
+
+/** A mint of a nation that strikes more coins a batch or drills its soldiers further on them: every second
+ *  coiner strikes coins (authored). */
+const COIN_MINT: StockCraftPlan = {
+  wants: [],
+  overflow: [STRENGTH_SEAT, DEFENCE_SEAT, PRECISION_SEAT, SPEED_SEAT, WANDERER_SEAT].flatMap((amulet) => [
+    amulet,
+    COIN_SEAT,
+  ]),
+};
+
+/** The percent of the men who are no fighters that are to carry a beer (authored). A mug's three sips hold
+ *  the company bar for half an hour, so a third of them always served takes about a quarter of the brew. */
+const BEER_DRINKERS_PCT = 33;
+
+/** The drinks brewed beyond the men waiting for one (authored). */
+const DRINK_SPARE_UNITS = 2;
+
+/** Of a nation that brews beer beside its mead: a brewer on each while both are short and every other on
+ *  mead, then all of them on mead once enough men carry a beer. */
+const TWO_DRINK_BREWERY: StockCraftPlan = {
+  wants: [
+    { goods: ['mead'], target: { kind: 'bagged', spare: DRINK_SPARE_UNITS } },
+    { goods: ['beer'], target: { kind: 'bagged', pct: BEER_DRINKERS_PCT, spare: DRINK_SPARE_UNITS } },
+  ],
+  overflow: [],
 };
 
 /** The bows and wooden spears in stock at which the easy seat's first armourer drops that line (authored). */
 const ARMOURY_GLUT_UNITS = 20;
 
-/** How many druids a seat's six huts employ. */
-const DRUID_SEATS = 12;
-
-/** Owner ruling: a druid boils holy oil, the cheapest brew, only to earn the big healing potion, and from
- *  then on brews the big potion alone. Every brew trains the druid's general track, which the potion's
- *  discovery reads, so the oil's one herb buys the same experience as a potion's eight inputs. */
-const POTION_SEAT: CraftSeat = { firstEnabled: [['potion_heal_big'], ['holy_oil']] };
-
-/** The band under {@link TEMPLE_OIL_UNITS}, which the seat's stock counts the temple's store in, at which
- *  the temple's druid takes the oil back (authored). */
-const TEMPLE_OIL_BAND_UNITS = 1;
-
-/** The first druid keeps the temple in holy oil while the seat owns one, a site or standing: its bill
- *  takes a unit and its blessing burns them (owner ruling). */
-const TEMPLE_SEAT: CraftSeat = {
-  whileOwned: 'work_temple',
-  works: {
-    goods: ['holy_oil'],
-    glut: { holy_oil: TEMPLE_OIL_UNITS },
-    band: TEMPLE_OIL_BAND_UNITS,
-    otherwise: POTION_SEAT,
-  },
-  otherwise: POTION_SEAT,
+/** Owner ruling: a druid boils holy oil, the cheapest brew, only to learn the potions: every brew trains
+ *  his general track, which their discovery and his own right to brew them read. */
+const LEARNING_DRUID: CraftSeat = {
+  until: 'potion_heal_big',
+  each: true,
+  works: ['holy_oil'],
+  otherwise: REST_SEAT,
 };
 
-/** Authored: the second druid brews what the seat's catapult yard takes of his hut's goods, such as
- *  the Byzantine catapult's Greek fire, up to one yard's bill. */
-const CATAPULT_YARD_SEAT: CraftSeat = { yardBill: 'catapult', otherwise: POTION_SEAT };
+/** Owner ruling: the temple's bill takes a unit of holy oil and its blessing burns them. Its want ends at the
+ *  temple's full shelf: a unit more would never be reached, as the homes burn every one left outside it. */
+const TEMPLE_OIL: StockWant = {
+  goods: ['holy_oil'],
+  target: { kind: 'fuel', building: 'work_temple' },
+  oneIn: 2,
+};
+
+/** The Greek fire a Byzantine catapult's yard takes, up to one yard's bill (authored). */
+const CATAPULT_FIRE: StockWant = {
+  goods: ['greek_fire'],
+  target: { kind: 'yardBill', vehicle: 'catapult' },
+  oneIn: 2,
+};
+
+/** The upper hut's brews for `pct` percent of the soldiers each serves, or for all. Owner ruling: the
+ *  nation's own come first and in volume, which is half the druids and the lone one, then the big healing
+ *  potion and the bark skin. */
+function druidHut(pct?: number): StockCraftPlan {
+  const target: StockTarget = {
+    kind: 'bagged',
+    ...(pct === undefined ? {} : { pct }),
+    spare: BATTLE_GOOD_SPARE_UNITS,
+  };
+  const national = ['potion_berserker', 'poison', 'greek_fire', 'balm_heal'];
+  return {
+    wants: [
+      TEMPLE_OIL,
+      CATAPULT_FIRE,
+      ...national.map((brew): StockWant => ({ goods: [brew], target, oneIn: 2 })),
+      { goods: ['potion_heal_big'], target },
+      { goods: ['potion_bark_skin'], target },
+    ],
+    overflow: [LEARNING_DRUID],
+  };
+}
 
 /**
- * The product plans per workplace type (authored). Smithies, armouries, tailors and mints pick from stock
+ * The product plans per workplace type (authored). Smithies, armouries, tailors, mints and druids pick from
+ * stock
  * each decision (owner ruling, {@link StockCraftPlan}); the rest keep fixed seats whose lists interleave so
  * a partly staffed type already runs its main lines. Whatever the lists say, a product the build order runs
  * short of comes first (`tuneCraftCounters`); over the lists, a type's sink takes the whole crew while
@@ -425,16 +533,9 @@ export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
   work_smithy_01: IRON_ARMS_SMITHY,
   work_armory_00: ARMORY,
   work_armory_01: ARMORY,
-  // The druids boil holy oil until the big healing potion is earned and brew only it from then on; the
-  // first keeps the temple in oil. The lower hut boils only holy oil.
-  work_druid_00: { seats: [['holy_oil']] },
-  work_druid_01: {
-    seats: [
-      TEMPLE_SEAT,
-      CATAPULT_YARD_SEAT,
-      ...Array.from({ length: DRUID_SEATS - 2 }, (): CraftSeat => POTION_SEAT),
-    ],
-  },
+  // The lower hut boils only holy oil, for the temple once its druid has learned the potions.
+  work_druid_00: { wants: [TEMPLE_OIL], overflow: [LEARNING_DRUID] },
+  work_druid_01: druidHut(),
   work_coin_mint: MINT,
 };
 
@@ -514,15 +615,21 @@ export const CRAFT_PLANS_BY_JOINERY_ROLE: JoineryRolePlans = joineryRolePlans(
   AI_CATAPULT_RESUME,
 );
 
+const EASY_BREWS_PCT = 33;
+
 /**
  * The easy seat's plans over {@link CRAFT_PLANS_BY_BUILDING_ID} (authored): its one mint strikes coins
  * only, and its smithies and armoury make each class's weaker weapon beside the best, since it arms its
  * recruits with either: the short sword takes less iron than the long one, the wooden spear and the short
- * bow only wood.
+ * bow only wood. Its nation's goods come in small numbers: the thrown weapon in turn with one smith's short
+ * swords, the druids' brews for a third of the soldiers each serves.
  */
 export const EASY_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
   work_coin_mint: { seats: [['coin']] },
-  work_smithy_01: { seats: [['sword_short'], ['armor_chain'], ['sword_long'], ['spear_iron']] },
+  work_druid_01: druidHut(EASY_BREWS_PCT),
+  work_smithy_01: {
+    seats: [['sword_short', ...THROWN_WEAPONS.goods], ['armor_chain'], ['sword_long'], ['spear_iron']],
+  },
   work_armory_01: {
     seats: [
       {
@@ -578,6 +685,29 @@ export const TUNIC_HERD_CRAFT_PLANS: Readonly<Record<HerdKept, Readonly<Record<s
     work_tailor_00: LEATHER_TAILOR,
     work_tailor_01: LEATHER_TAILOR,
   },
+};
+
+/** What a seat's nation does that its plans follow. */
+export type NationCraftTrait =
+  /** Its breeders breed every species with a pair in one feeding (`breedsEveryPair`). */
+  | 'everyPair'
+  /** It strikes more coins a batch, or drills its soldiers further on them. */
+  | 'coins'
+  /** It may brew beer. */
+  | 'beer';
+
+/** The rows over a seat's plans by each {@link NationCraftTrait} of its nation. A row its difficulty plans
+ *  for itself stays. */
+export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Record<string, CraftPlan>>>> = {
+  // Every species it may keep, whatever its side and herd: a species without a pair costs the feeding
+  // nothing, and a stray of it is taken in only while a breeder tends it.
+  everyPair: {
+    work_animal_farm: { seats: [['sheep', 'cattle', 'goats']] },
+    work_tailor_00: HUSBANDRY_TAILOR,
+    work_tailor_01: HUSBANDRY_TAILOR,
+  },
+  coins: { work_coin_mint: COIN_MINT },
+  beer: { work_brewery: TWO_DRINK_BREWERY },
 };
 
 /** The sides whose rows lie over a seat's difficulty plans, and those rows. */

@@ -1,5 +1,5 @@
-import { BUILDING_KIND, type BuildingType, type GoodType } from '@open-northland/data';
-import { Building, playerPlacementTribes, professionProgressionEnabled } from '../../../components/index.js';
+import { BUILDING_KIND, type GoodType, type Recipe } from '@open-northland/data';
+import { Building, playerPlacementTribes } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
@@ -12,7 +12,7 @@ import { goodEnabled, typeAllowed } from '../../progression/index.js';
 import { ownVehicleGood } from '../../readviews/index.js';
 import { type BillTables, billTablesOf } from '../../stores/index.js';
 import { type ShipsWanted, seatFleet } from './craft-fleet.js';
-import { craftedGoods, goodsOf, inputsSpare } from './craft-goods.js';
+import { craftedGoods, inputsSpare } from './craft-goods.js';
 import {
   COLONY_TRADE_FLEET,
   CRAFT_GLUT_BAND_UNITS,
@@ -29,8 +29,6 @@ export interface SeatReads {
   /** How many of the vehicle made as `good` the seat owns ({@link seatFleet}). */
   readonly fleetOf: (good: number, freeOnly: boolean) => number;
   readonly ships: ShipsWanted;
-  /** Whether the seat owns a building of the type with this stable content id, standing or a site. */
-  readonly owns: (buildingId: string) => boolean;
   /** Whether the seat may make the good with this stable content id ({@link goodEnabled}). */
   readonly earned: (id: string) => boolean;
   /** Whether the seat's nation may have the good at all ({@link typeAllowed}). */
@@ -49,8 +47,13 @@ export interface SeatReads {
 
 /** What one workplace type's seats read this decision. */
 export interface SeatChoice extends SeatReads {
-  /** The workplace type whose recipes a `spareOnly` seat reads. */
-  readonly type: BuildingType;
+  /** The recipe of a good at the workplace type (`recipeAt`). */
+  readonly recipe: (good: number) => Recipe | undefined;
+  /** Whether the operator choosing may make the good with this stable content id himself; unset where no one
+   *  operator chooses. */
+  readonly learned?: (id: string) => boolean;
+  /** Whether the inputs of a good of the type are in stock (`inputsInStock`). */
+  readonly fed: (good: number, selected: boolean) => boolean;
   /** The goods the type makes that the seat may make ({@link enabledProducts}). */
   readonly products: readonly number[];
   /** Read a glutted goods list as still wanted rather than handing over to its `otherwise`, and an `until`
@@ -78,15 +81,9 @@ export function seatReads(
     supply,
     fleetOf: (good, freeOnly) => (freeOnly ? freeVehicles(good) : ownedVehicles(good)),
     ships,
-    owns: oncePerKey((id) => ownsBuildingOf(world, ctx, player, id)),
     earned: oncePerKey((id) => {
       const good = goodOf(id);
-      return (
-        good !== undefined &&
-        (tribe === undefined ||
-          !professionProgressionEnabled(world) ||
-          goodEnabled(world, ctx, player, tribe, good))
-      );
+      return good !== undefined && (tribe === undefined || goodEnabled(world, ctx, player, tribe, good));
     }),
     allowed: (good) => tribe === undefined || typeAllowed(world, ctx, player, tribe, 'good', good),
     bills: billTablesOf(world, ctx.content),
@@ -149,50 +146,21 @@ export function seatProducts(
       : seatProducts(choice, current, seat.otherwise);
   }
   if ('until' in seat) {
-    if (!choice.earned(seat.until)) return seatProducts(choice, current, seat.works);
+    const learning = seat.each === true && choice.learned?.(seat.until) === false;
+    if (learning || !choice.earned(seat.until)) return seatProducts(choice, current, seat.works);
     const goods = seatProducts(choice, current, seat.otherwise);
     return goods === REST && choice.pastGlut === true ? seatProducts(choice, current, seat.works) : goods;
   }
-  if ('whileOwned' in seat) {
-    const owned = choice.owns(seat.whileOwned);
-    return seatProducts(choice, current, owned ? seat.works : seat.otherwise);
-  }
   if ('whileGathered' in seat)
     return seatProducts(choice, current, choice.gathers(seat.whileGathered) ? seat.works : seat.otherwise);
-  if ('firstEnabled' in seat) {
-    for (const option of seat.firstEnabled) {
-      const goods = seatProducts(choice, current, option);
-      if (goods === REST || goodsOf(ctx, choice.products, goods).length > 0) return goods;
-    }
-    return [];
-  }
-  if ('firstFed' in seat) {
-    const fed = seat.firstFed.find((line) => {
-      const input = goodTypeByContentId(ctx.content, line.input);
-      return input !== undefined && supply.units(input.typeId) > 0;
-    });
-    if (fed !== undefined) return [fed.good];
-    return seat.unfed === undefined
-      ? seat.firstFed.map((line) => line.good)
-      : seatProducts(choice, current, seat.unfed);
-  }
-  if ('yardBill' in seat) {
-    if (!choice.buildsFleet(seat.yardBill)) return seatProducts(choice, current, seat.otherwise);
-    const house = seatVehicleGood(choice, seat.yardBill)?.vehicleHouse;
-    const index = contentIndex(ctx.content);
-    const short: string[] = [];
-    for (const line of house === undefined
-      ? []
-      : (choice.bills.constructionBillByBuilding.get(house) ?? [])) {
-      const id = index.goods.get(line.goodType)?.id;
-      if (
-        id !== undefined &&
-        choice.products.includes(line.goodType) &&
-        supply.units(line.goodType) < line.amount
-      )
-        short.push(id);
-    }
-    return short.length > 0 ? short : seatProducts(choice, current, seat.otherwise);
+  if ('unfed' in seat) {
+    const input = seat.fedBy === undefined ? undefined : goodTypeByContentId(ctx.content, seat.fedBy)?.typeId;
+    const good = goodTypeByContentId(ctx.content, seat.good)?.typeId;
+    const fed =
+      seat.fedBy === undefined
+        ? good !== undefined && choice.fed(good, current.includes(good))
+        : input !== undefined && supply.units(input) > 0;
+    return fed ? [seat.good] : seatProducts(choice, current, seat.unfed);
   }
   if ('homeWare' in seat) {
     const good = goodTypeByContentId(ctx.content, seat.homeWare)?.typeId;
@@ -201,7 +169,7 @@ export function seatProducts(
       good !== undefined &&
       choice.products.includes(good) &&
       supply.units(good) < line &&
-      inputsSpare(ctx, supply, choice.type, good, current.includes(good));
+      inputsSpare(choice, good, current.includes(good));
     return wanted ? [seat.homeWare] : seatProducts(choice, current, seat.otherwise);
   }
   if (!('goods' in seat)) return seat;
@@ -209,7 +177,7 @@ export function seatProducts(
     seat.spareOnly === true
       ? seat.goods.filter((id) => {
           const good = goodTypeByContentId(ctx.content, id)?.typeId;
-          return good === undefined || inputsSpare(ctx, supply, choice.type, good, current.includes(good));
+          return good === undefined || inputsSpare(choice, good, current.includes(good));
         })
       : seat.goods;
   const kept = goods.filter((id) => {
@@ -226,11 +194,20 @@ export function seatProducts(
 }
 
 /** The vehicle good the seat builds for the one with stable content id `id` ({@link ownVehicleGood}). */
-function seatVehicleGood(choice: SeatChoice, id: string): GoodType | undefined {
+function seatVehicleGood(choice: SeatReads, id: string): GoodType | undefined {
   const named = goodTypeByContentId(choice.ctx.content, id);
   const own =
     named === undefined ? undefined : ownVehicleGood(choice.ctx.content, named.typeId, choice.allowed);
   return own === undefined ? undefined : contentIndex(choice.ctx.content).goods.get(own);
+}
+
+/** The units of `good` one yard of the seat's own vehicle for the one named `id` takes, 0 while no plan of
+ *  the seat builds it. */
+export function yardBillUnits(reads: SeatReads, id: string, good: number): number {
+  if (!reads.buildsFleet(id)) return 0;
+  const house = seatVehicleGood(reads, id)?.vehicleHouse;
+  const bill = house === undefined ? undefined : reads.bills.constructionBillByBuilding.get(house);
+  return bill?.find((line) => line.goodType === good)?.amount ?? 0;
 }
 
 /** Whether the seat can get the bill of vehicle `good`'s yard: each line it holds, whose good no recipe
@@ -272,8 +249,7 @@ function plannedFleets(plan: CraftPlan): ReadonlySet<string> {
 /** The seats a {@link CraftSeat} may hand over to. */
 function seatBranches(seat: CraftSeat): readonly (CraftSeat | undefined)[] {
   if ('works' in seat) return [seat.works, seat.otherwise];
-  if ('firstEnabled' in seat) return seat.firstEnabled;
-  if ('firstFed' in seat) return [seat.unfed];
+  if ('unfed' in seat) return [seat.unfed];
   if ('otherwise' in seat) return [seat.otherwise];
   return [];
 }
@@ -302,13 +278,4 @@ function seatGathers(world: World, ctx: SystemContext, player: number, good: num
   return everySettlerOf(world, player).some(
     (e) => liveWorkFlag(world, e) !== undefined && heldGatherGood(world, ctx, e) === good,
   );
-}
-
-/** Whether `player` owns a building of the type with stable content id `buildingId`, standing or a site. */
-function ownsBuildingOf(world: World, ctx: SystemContext, player: number, buildingId: string): boolean {
-  const type = contentIndex(ctx.content).buildingTypeBySlug.get(buildingId);
-  if (type === undefined) return false;
-  for (const e of homeBuildings(world, ctx, player))
-    if (world.get(e, Building).buildingType === type) return true;
-  return false;
 }

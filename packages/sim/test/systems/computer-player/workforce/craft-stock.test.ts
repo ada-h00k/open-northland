@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   ARMY_RESERVE_UNITS,
   type ArmyNeed,
+  REST_SEAT,
   STOCK_BAND_DIVISOR,
   type StockCraftPlan,
   type StockReads,
+  type StockTarget,
   stockSeats,
 } from '../../../../src/systems/computer-player/workforce/craft-stock.js';
 
@@ -31,16 +33,20 @@ const PLAN: StockCraftPlan = {
 function reads(
   stock: Readonly<Partial<Record<number, number>>> = {},
   recruits: Readonly<Partial<Record<ArmyNeed, number>>> = {},
-  unearned: readonly string[] = [],
-  readying = false,
+  more: Partial<StockReads> = {},
 ): StockReads {
   return {
     typeOf: (id) => GOODS[id],
     units: (good) => stock[good] ?? 0,
     consumers: (good) => (good === SHORT ? SHORT_CONSUMERS : 0),
     recruits: (need) => recruits[need] ?? 0,
-    earned: (id) => !unearned.includes(id),
-    readying: () => readying,
+    earned: () => true,
+    readying: () => false,
+    shortPct: () => 0,
+    bag: () => ({ users: 0, carrying: 0 }),
+    fuel: () => 0,
+    yardBill: () => 0,
+    ...more,
   };
 }
 
@@ -81,5 +87,50 @@ describe('stock-driven craft seats', () => {
       stockSeats(PLAN, reads({ [SPEAR]: units }), [SPEAR], [[SWORD, SPEAR]]).seats;
     expect(work(ARMY_RESERVE_UNITS - band)).toEqual([['sword', 'spear']]);
     expect(work(ARMY_RESERVE_UNITS - band - 1)).toEqual([['spear']]);
+  });
+
+  it("splits a class's recruits by the nation's share of short weapons, each kind with its own reserve", () => {
+    const plan: StockCraftPlan = {
+      wants: [
+        { goods: ['sword'], target: { kind: 'army', need: 'sword', weapon: 'long' } },
+        { goods: ['short'], target: { kind: 'army', need: 'sword', weapon: 'short' } },
+      ],
+      overflow: [],
+    };
+    const RECRUITS = 8;
+    const SHORT_PCT = 25;
+    const held = (long: number, short: number, shortPct = SHORT_PCT) =>
+      stockSeats(
+        plan,
+        reads(
+          { [SWORD]: long, [SHORT]: short },
+          { sword: RECRUITS },
+          {
+            shortPct: () => shortPct,
+          },
+        ),
+        PRODUCTS,
+        [[SWORD], [SHORT]],
+      ).seats;
+    const longLine = 6 + ARMY_RESERVE_UNITS;
+    const shortLine = 2 + ARMY_RESERVE_UNITS;
+    expect(held(longLine - 1, shortLine - 1)).toEqual([['sword'], ['short']]);
+    expect(held(longLine, shortLine)).toEqual([REST_SEAT, REST_SEAT]);
+    // Every sword short while the long one is unearned.
+    expect(held(0, shortLine, 100)).toEqual([['short'], ['short']]);
+  });
+
+  it('makes one bag good for each man without, a share of the men or a few at a time, and a spare', () => {
+    const work = (target: Extract<StockTarget, { kind: 'bagged' }>, stock: number, carrying: number) => {
+      const plan: StockCraftPlan = { wants: [{ goods: ['spear'], target }], overflow: [] };
+      const r = reads({ [SPEAR]: stock }, {}, { bag: () => ({ users: 20, carrying }) });
+      return stockSeats(plan, r, PRODUCTS, [[SPEAR]]).seats[0] !== REST_SEAT;
+    };
+    expect(work({ kind: 'bagged', spare: 2 }, 6, 15)).toBe(true);
+    expect(work({ kind: 'bagged', spare: 2 }, 7, 15)).toBe(false);
+    expect(work({ kind: 'bagged', pct: 50 }, 4, 5)).toBe(true);
+    expect(work({ kind: 'bagged', pct: 50 }, 5, 5)).toBe(false);
+    expect(work({ kind: 'bagged', most: 3 }, 2, 0)).toBe(true);
+    expect(work({ kind: 'bagged', most: 3 }, 3, 0)).toBe(false);
   });
 });
