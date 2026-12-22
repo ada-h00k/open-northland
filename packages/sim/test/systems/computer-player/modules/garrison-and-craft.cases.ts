@@ -23,7 +23,7 @@ import {
   WORKFORCE_EVERY_DECISIONS,
 } from '../../../../src/systems/ai-shared/cadence.js';
 import { ownedBuildings, ownedSettlers } from '../../../../src/systems/ai-shared/seat-roster.js';
-import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
+import { AI_PROFILES, type ComputerProfile } from '../../../../src/systems/computer-player/difficulty.js';
 import { gamePhase } from '../../../../src/systems/computer-player/game-phase.js';
 import {
   DEFAULT_BUILD_ORDER,
@@ -356,9 +356,8 @@ function furnitureContent(): ContentSet {
 const SHOES = 19;
 const LEATHER_ARMOUR = 20;
 const SWORD_SHORT = 22;
-/** Free fixture slots for the tailors', breeders' and druids' goods and the temple. */
+/** Free fixture slots for the tailors' goods and their inputs, and the smiths' arms. */
 const TUNIC = 60;
-/** Free fixture slots for the tailors' inputs and the upgraded joinery's handcart. */
 const LEATHER = 67;
 const WOOL = 68;
 const ARMOUR_PLATE = 73;
@@ -403,7 +402,7 @@ function decisions(commands: readonly PlayerCommand[]): (readonly number[] | 're
 }
 
 /** One decision's craft selections, over the seat's supply at the time. */
-function tune(world: World, ctx: SystemContext, profile = AI_PROFILES.hard): PlayerCommand[] {
+function tune(world: World, ctx: SystemContext, profile: ComputerProfile): PlayerCommand[] {
   const supply = SeatSupply.of(world, ctx, SEAT, ownedBuildings(world, SEAT), DEFAULT_BUILD_ORDER);
   return tuneCraftCounters(world, ctx, SEAT, supply, profile);
 }
@@ -436,8 +435,8 @@ function crewedWorkshop(content: ContentSet, crew: number) {
     stock: (good: number, units: number) =>
       setStockAmount(sim.world, entityOfBuilding(sim, HQ_TYPE), good, units),
     /** The decision's product changes, applied. */
-    products(): (readonly number[] | 'rest')[] {
-      const commands = tune(sim.world, ctx);
+    products(profile = AI_PROFILES.hard): (readonly number[] | 'rest')[] {
+      const commands = tune(sim.world, ctx, profile);
       for (const c of commands) sim.enqueueSetup(c);
       sim.step();
       return decisions(commands);
@@ -732,56 +731,6 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(decisions(tuned)).toEqual([[TOOL_WOODEN], [TOOL_WOODEN]]);
   });
 
-  /** `workshops` recast joineries of two operator seats each at 20-node steps, with `crew` builders hired
-   *  two a workshop, lowest id first, by `hire` and released to every product; the products each decision
-   *  at `tick` hands them. */
-  function crewedWorkshops(content: ContentSet, workshops: number, crew: number, tick = 0) {
-    const sim = new Simulation({ seed: 1, content, map: grassNodeMap(192, 32) });
-    placeHq(sim);
-    for (let i = 0; i < workshops; i++) {
-      sim.enqueueSetup({
-        kind: 'placeBuilding',
-        ...placing(sim.content, JOINERY_TYPE, VIKING),
-        x: 40 + 20 * i,
-        y: 16,
-        owner: SEAT,
-      });
-    }
-    spawnMen(sim, crew, BUILDER);
-    sim.step();
-    const ctx = { ...ctxOf(sim, tick), content };
-    const buildings = [...sim.world.query(Building)]
-      .filter((e) => sim.world.get(e, Building).buildingType === JOINERY_TYPE)
-      .sort((a, b) => a - b);
-    const men = [...sim.world.query(Settler)]
-      .filter((e) => sim.world.get(e, Settler).jobType === BUILDER)
-      .sort((a, b) => a - b);
-    return {
-      sim,
-      buildings,
-      /** Put `units` of the good into the headquarters, the seat's fetchable stock. */
-      stock: (good: number, units: number) =>
-        setStockAmount(sim.world, entityOfBuilding(sim, HQ_TYPE), good, units),
-      hire(from: number, to: number): void {
-        for (let i = from; i < to; i++) {
-          const man = men[i];
-          const building = buildings[Math.floor(i / 2)];
-          if (man === undefined || building === undefined) throw new Error('setup: too few men or workshops');
-          sim.enqueueSetup({ kind: 'assignWorker', entity: man, building, jobPriority: [JOINER] });
-          sim.enqueueSetup({ kind: 'setProductionGoods', entity: man, goods: [] });
-        }
-        sim.step();
-      },
-      /** The decision's product changes, applied. */
-      products(profile = AI_PROFILES.hard): (readonly number[] | 'rest')[] {
-        const commands = tune(sim.world, ctx, profile);
-        for (const c of commands) sim.enqueueSetup(c);
-        sim.step();
-        return decisions(commands);
-      },
-    };
-  }
-
   /** The wood's supply lines at `tick`. */
   function woodLines(content: ContentSet, tick: number) {
     const wood = supplyLines(content, DEFAULT_BUILD_ORDER, gamePhase(tick)).get(WOOD);
@@ -809,10 +758,9 @@ describe('workforce module - the barracks and craft selections', () => {
   });
 
   it('sews tunics and shoes, never leather armour, on a seat arming without iron', () => {
-    const tailors = crewedWorkshops(tailorContent(), 1, 2);
+    const tailors = crewedWorkshop(tailorContent(), 2);
     tailors.stock(LEATHER, 10);
     tailors.stock(WOOL, 10);
-    tailors.hire(0, 2);
     // Plate is out of reach of this content: the iron seat's army takes leather armour and tunics.
     expect(tailors.products()).toEqual([[LEATHER_ARMOUR], [TUNIC]]);
     seatEconomy(tailors.sim, 'standard', ['naturalArms']);
@@ -871,8 +819,7 @@ describe('workforce module - the barracks and craft selections', () => {
       { typeId: SPEAR_IRON, id: 'spear_iron' },
       { typeId: SWORD_SHORT, id: 'sword_short' },
     ]);
-    const smiths = crewedWorkshops(recast, 1, 2);
-    smiths.hire(0, 2);
+    const smiths = crewedWorkshop(recast, 2);
     expect(smiths.products()).toEqual([[ARMOUR_PLATE, ARMOUR_CHAIN], [SWORD_LONG]]);
     // The long swords at the army's line: the weapon smith turns to iron spears.
     smiths.stock(SWORD_LONG, ARMY_RESERVE_UNITS);
@@ -962,16 +909,14 @@ describe('workforce module - the barracks and craft selections', () => {
   }
 
   it("brews on the second druid the Greek fire its nation's own catapult yard takes, up to one bill", () => {
-    const druids = crewedWorkshops(greekFireContent(), 1, 2);
-    druids.hire(0, 2);
+    const druids = crewedWorkshop(greekFireContent(), 2);
     expect(druids.products()).toEqual([[POTION_BIG], [GREEK_FIRE]]);
     druids.stock(GREEK_FIRE, GREEK_FIRE_BILL);
     expect(druids.products()).toEqual([[POTION_BIG]]);
   });
 
   it('brews no Greek fire for a seat that keeps no catapults', () => {
-    const druids = crewedWorkshops(greekFireContent(), 1, 2);
-    druids.hire(0, 2);
+    const druids = crewedWorkshop(greekFireContent(), 2);
     expect(druids.products(AI_PROFILES.easy)).toEqual([[POTION_BIG], [POTION_BIG]]);
   });
 });
