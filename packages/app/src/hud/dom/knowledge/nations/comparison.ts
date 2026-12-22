@@ -1,5 +1,5 @@
 import { messages } from '@open-northland/i18n';
-import { button, setReadout } from '@open-northland/ui/parts/dom';
+import { button, setReadout, setTip } from '@open-northland/ui/parts/dom';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
@@ -8,7 +8,7 @@ import {
   type NationDifference,
   nationDifferences,
 } from '../../../knowledge/nation-differences/index.js';
-import { newGoods, type ScopedEntry, scopedChains } from '../../../knowledge/nations.js';
+import { nationGoods, type ScopedEntry, scopedWorks } from '../../../knowledge/nations.js';
 import { node } from '../entries/parts.js';
 import { goodEffects } from './effects.js';
 import { houseFold } from './houses.js';
@@ -35,7 +35,7 @@ function headLink(tribe: KnowledgeTribe): HTMLElement {
   return node('th', 'kn-num', link);
 }
 
-/** The goods the nations' crafts added, then what else some of them go without. */
+/** The goods that tell the nations apart, then the houses, trades and vehicles that do. */
 function uniqueRows(context: KnowledgeContext, columns: number): readonly HTMLElement[] {
   const { base } = context;
   const text = messages().knowledge.entry.nation;
@@ -60,7 +60,14 @@ function uniqueRows(context: KnowledgeContext, columns: number): readonly HTMLEl
   };
   const titled = (title: string, entries: readonly ScopedEntry[]): readonly HTMLElement[] =>
     entries.length === 0 ? [] : [groupRow(title, columns), ...entries.map(rowOf)];
-  return [...titled(text.unique.goods, newGoods(base)), ...titled(text.unique.rest, scopedChains(base))];
+  return [...titled(text.unique.goods, nationGoods(base)), ...titled(text.unique.works, scopedWorks(base))];
+}
+
+/** A nation's value with what its own page notes under the row as the tip. */
+function notedCell(row: NationDifference, tribe: number): HTMLElement {
+  const cell = valueCell(row, tribe);
+  setTip(cell, row.notes.get(tribe) ?? '');
+  return cell;
 }
 
 /** Every rule the nations do not share, one column a nation. */
@@ -71,7 +78,7 @@ export function nationsBlock(context: KnowledgeContext): HTMLElement {
   const table = {
     columns,
     compact: true,
-    cells: (row: NationDifference) => base.tribes.map(({ typeId }) => valueCell(row, typeId)),
+    cells: (row: NationDifference) => base.tribes.map(({ typeId }) => notedCell(row, typeId)),
   };
   const rows = nationDifferences(base);
   const body = DIFFERENCE_GROUPS.flatMap((group) => {

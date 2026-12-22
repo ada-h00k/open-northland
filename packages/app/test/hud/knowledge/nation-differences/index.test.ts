@@ -26,7 +26,9 @@ const numbersOf = (row: NationDifference, tribe: number): string => {
       subject?.entry?.id ?? aspects.find(([, text]) => text === subject?.text)?.[0] ?? subject?.text,
   );
   const names = about.filter((name) => name !== undefined);
-  return [...names, rounded(row.standard.amount), '>', rounded(row.values.get(tribe)?.amount)].join(' ');
+  const own = row.values.get(tribe);
+  const numbers = [...names, rounded(row.standard.amount), '>', rounded(own?.amount)];
+  return [...numbers, ...(own?.extra === undefined ? [] : ['and more'])].join(' ');
 };
 
 describe('the nations of the content', () => {
@@ -53,10 +55,9 @@ describe('the nations of the content', () => {
           "drill 25 > 35",
         ],
         "egypt": [
-          "collector stone iron gold 100 > 150",
+          "collector stone iron gold 100 > 150 and more",
           "7 100 > 125",
           "crockery 100 > 150",
-          "collector stone iron gold 0.08 > 0",
           "carrier buildMaterial 1 > 2",
         ],
         "frank": [
@@ -67,24 +68,41 @@ describe('the nations of the content', () => {
           "workshops smith 100 > 200",
           "100 > 150",
           "2 > 3",
-          "ownBlows 0 > 5.4",
+          "0 > 5.4",
         ],
         "saracen": [
           "100 > 50",
           "27 15 > 36",
           "work_well_00 0 > 1",
-          "march 100 > 50",
+          "100 > 50",
           "16 0 > 1",
         ],
         "viking": [
           "22 100 > 125",
-          "collector wood 100 > 125",
+          "collector wood 100 > 125 and more",
           "mead 100 > 150",
-          "collector wood 0.08 > 0",
           "fight 100 > 200",
         ],
       }
     `);
+  });
+
+  it('have a load carried free told by the work it goes with, and alone where the pace is the usual', () => {
+    const content = nationContent();
+    const usualPace = {
+      ...content,
+      tribes: content.tribes.map((tribe) =>
+        tribe.typeId === VIKING && tribe.nation !== undefined
+          ? { ...tribe, nation: { ...tribe.nation, workPacePct: [] } }
+          : tribe,
+      ),
+    };
+    const collecting = (set: typeof content) =>
+      nationDifferences(createKnowledgeBase(set))
+        .filter((row) => row.subjects.some((subject) => subject.entry?.id === 'wood'))
+        .map((row) => numbersOf(row, VIKING));
+    expect(collecting(content)).toEqual(['collector wood 100 > 125 and more']);
+    expect(collecting(usualPace)).toEqual(['collector wood 0.08 > 0']);
   });
 
   it('share every rule when their content carries no trait', () => {

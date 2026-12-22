@@ -38,7 +38,7 @@ const copy = () => messages().knowledge.entry;
 
 interface NationStory {
   readonly lead: string;
-  readonly reasons: readonly { readonly what: string; readonly why: string }[];
+  readonly lines: readonly string[];
 }
 
 const nationSlug = ({ base }: KnowledgeContext, tribe: number): string | undefined =>
@@ -98,16 +98,14 @@ function differencesBlock(context: KnowledgeContext, { name, typeId }: Knowledge
   };
 }
 
-/** Who the nation is and where its traits come from. */
+/** Who the nation is, where its traits come from and what they mean in play. */
 function storyBlock(context: KnowledgeContext, tribe: number): EntryBlock | null {
   const text = copy().nation;
   const stories: Readonly<Record<string, NationStory | undefined>> = text.stories;
   const story = stories[nationSlug(context, tribe) ?? ''];
   if (story === undefined) return null;
-  const reasons = story.reasons.map(({ what, why }) => node('li', '', node('b', '', `${what}.`), ` ${why}`));
-  return {
-    node: section(null, paragraph(story.lead), node('ul', 'kn-nation-story', ...reasons)),
-  };
+  const lines = story.lines.map((line) => node('li', '', line));
+  return { node: section(null, paragraph(story.lead), node('ul', 'kn-nation-story', ...lines)) };
 }
 
 /** What a good does, then who else has the entry. */

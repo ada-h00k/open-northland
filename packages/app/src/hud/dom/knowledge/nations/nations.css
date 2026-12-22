@@ -208,18 +208,22 @@
   vertical-align: middle;
 }
 .on-hud .kn-nation-story {
+  max-width: 760px;
   margin: 6px 0 2px;
-  padding: 0;
-  list-style: none;
+  padding-left: 18px;
 }
 .on-hud .kn-nation-story li {
-  margin-bottom: 4px;
+  margin-bottom: 5px;
+  line-height: 1.4;
 }
-.on-hud .kn-nation-story b {
+.on-hud .kn-nation-story li::marker {
   color: var(--paper-warn);
 }
 .on-hud :is(.kn-article, .kn-entry) .kn-table.kn-nations .kn-nation-average > * {
   font-weight: 700;
+}
+.on-hud .kn-nations--compare td[data-tip] {
+  cursor: help;
 }
 /* The trades behind the holder's name are in its tip. */
 .on-hud .kn-nation-subject[data-tip] {

@@ -113,10 +113,31 @@ const holds = ({ nations }: ScopedEntry, tribe: number): boolean =>
 /** The goods the original game lacks that every nation makes. */
 const NEW_FOR_ALL: readonly string[] = ['parchment'];
 
-/** The goods the original game lacks: those few nations have, then those all share. */
-export function newGoods(base: KnowledgeBase): readonly ScopedEntry[] {
+/** What a settlement eats, drinks and breeds, then what a soldier carries; a good not named here follows. */
+const GOODS_IN_ORDER: readonly string[] = [
+  'mead',
+  'beer',
+  'spice',
+  'goats',
+  'throwing_axe',
+  'javelin',
+  'potion_berserker',
+  'poison',
+  'greek_fire',
+  'balm_heal',
+];
+
+const goodRank = ({ ref }: ScopedEntry): number => {
+  const place = GOODS_IN_ORDER.indexOf(ref.id);
+  return place === -1 ? GOODS_IN_ORDER.length : place;
+};
+
+/** The goods that tell the nations apart, then the new ones they all share. */
+export function nationGoods(base: KnowledgeBase): readonly ScopedEntry[] {
   return [
-    ...scopedEntries(base).filter((entry) => entry.ref.kind === 'good' && !isCommon(base, entry)),
+    ...scopedEntries(base)
+      .filter((entry) => entry.ref.kind === 'good')
+      .sort((a, b) => goodRank(a) - goodRank(b)),
     ...NEW_FOR_ALL.flatMap((id) =>
       base.goodById.has(id) ? [{ ref: { kind: 'good', id } as const, nations: base.tribes }] : [],
     ),
@@ -137,13 +158,9 @@ function byHouse(base: KnowledgeBase, entries: readonly ScopedEntry[]): readonly
   return [...new Set([...chains, ...entries])];
 }
 
-/** The houses, trades, vehicles and older goods that not every nation has. */
-export function scopedChains(base: KnowledgeBase): readonly ScopedEntry[] {
-  return byHouse(
-    base,
-    scopedEntries(base).filter((entry) => entry.ref.kind !== 'good' || isCommon(base, entry)),
-  );
-}
+/** The houses, trades and vehicles that not every nation has. */
+export const scopedWorks = (base: KnowledgeBase): readonly ScopedEntry[] =>
+  byHouse(base, scopedEntries(base)).filter((entry) => entry.ref.kind !== 'good');
 
 export interface NationHoldings {
   readonly goods: readonly ScopedEntry[];
@@ -154,10 +171,11 @@ export interface NationHoldings {
 }
 
 export function nationHoldings(base: KnowledgeBase, tribe: number): NationHoldings {
-  const chains = scopedChains(base);
   return {
-    goods: newGoods(base).filter((entry) => holds(entry, tribe)),
-    own: chains.filter((entry) => holds(entry, tribe) && !isCommon(base, entry)),
-    lacks: chains.filter((entry) => isCommon(base, entry) && !holds(entry, tribe)),
+    goods: nationGoods(base).filter((entry) => holds(entry, tribe)),
+    own: scopedWorks(base).filter((entry) => holds(entry, tribe) && !isCommon(base, entry)),
+    lacks: byHouse(base, scopedEntries(base)).filter(
+      (entry) => isCommon(base, entry) && !holds(entry, tribe),
+    ),
   };
 }

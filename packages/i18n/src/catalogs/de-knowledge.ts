@@ -394,133 +394,60 @@ export const deKnowledge = {
       },
       stories: {
         viking: {
-          lead: 'Die Wikinger leben von Meer und Wald. Ihr Boden ist karg, also fischen sie, schlagen Holz und fahren für den Rest zur See. Kämpfen lernen sie als Kinder, und an Deck fühlen sie sich zu Hause.',
-          reasons: [
-            {
-              what: 'Fisch und Holz',
-              why: 'Boot und Axt kennt jeder von klein auf. Fischer und Abbauer von Holz arbeiten schneller und werden unter Last nicht langsamer.',
-            },
-            {
-              what: 'Met',
-              why: 'Nach jeder Fahrt wird gefeiert, deshalb brauen die Braumeister mehr davon.',
-            },
-            {
-              what: 'Kampf',
-              why: 'Den Krieg lernen sie im Gefecht, nicht auf dem Übungsplatz. Sie sammeln dort schneller Erfahrung, schlagen mit dem Kurzschwert schneller zu und ermüden nicht durch eigene Hiebe. Auch ihre Fäuste treffen hart.',
-            },
-            {
-              what: 'Schiff',
-              why: 'Sie bauen es für weite Fahrten: Es ist schneller, stabiler und fasst eine größere Mannschaft.',
-            },
+          lead: 'Die Wikinger sind Krieger und Seefahrer, die weit übers Meer auf Beutezug fuhren. Die meisten Boni haben sie im Kampf und auf See, spiele sie also von Anfang an angriffslustig.',
+          lines: [
+            'Sie lebten am Meer und bauten mit Holz. Ihr Fischer und ihr Abbauer für Holz arbeiten schneller als bei anderen Völkern und werden nicht langsamer, wenn sie Waren tragen.',
+            'Ein wikingischer Braumeister macht aus derselben Menge Rohstoffe mehr Met. Nach einem Schluck Met sinken Energie und Kondition langsamer.',
+            'Erfahrung sammelten sie auf ihren Fahrten, darum gewinnen sie sie im Kampf viel schneller als andere. Hiebe und Schüsse kosten sie weder Energie noch Kondition, so können sie länger kämpfen.',
+            'Mit dem Kurzschwert schlagen sie schneller zu als andere, stütze dein Heer am Anfang also auf Schwertkämpfer. Gegen Feinde in Kettenhemd oder Plattenrüstung ist dieses Schwert zu schwach. Männer und Frauen richten auch mit den Fäusten mehr Schaden an.',
+            'Vor dem Zusammenstoß können sie ein Wurfbeil werfen, das den Getroffenen betäubt und einige Sekunden an der Stelle hält. Nach dem Berserkertrank gerät ein Nahkämpfer in Raserei: Er schlägt und geht schneller, und Feinde verwunden ihn weniger. Danach ist er kurz geschwächt.',
+            'Sie bauten einige der besten Schiffe ihrer Zeit. Ihr Schiff ist schneller, hält mehr aus und nimmt mehr Leute mit, und mehr Bogenschützen können vom Deck schießen. Auf Karten mit Wasser sind sie beim Transport und im Kampf im Vorteil.',
           ],
         },
         frank: {
-          lead: 'Die Franken sind eine Wiege der Zivilisation: fleißig, zäh und gut organisiert. Darum bauen sie enge, feste Städte und stellen ein gut gerüstetes Heer.',
-          reasons: [
-            {
-              what: 'Werkstätten',
-              why: 'Das Handwerk geht vom Meister auf den Lehrling über, und die Zunft wacht über die Qualität. Handwerker sammeln schneller Erfahrung.',
-            },
-            {
-              what: 'Waffenschmieden',
-              why: 'Das ganze Reich arbeitet für das Heer. Aus denselben Rohstoffen entstehen mehr Schwerter, Eisenspeere, Kettenhemden und Plattenrüstungen.',
-            },
-            {
-              what: 'Schwere Infanterie',
-              why: 'Ein Soldat übt von Anfang an in voller Rüstung. Er steckt Hiebe weg und wehrt Pfeile ab, marschiert aber langsamer.',
-            },
-            {
-              what: 'Jagd',
-              why: 'Vom erlegten Wild wird hier nichts verschwendet, daher bringt die Jagd mehr ein.',
-            },
-            {
-              what: 'Kinder',
-              why: 'Am Essen spart hier niemand, deshalb braucht ein Kind mehr Nahrung.',
-            },
-            {
-              what: 'Gebäude',
-              why: 'Ihre Städte stehen dicht hinter der Mauer. Die Häuser brauchen wenig Platz und halten viel aus.',
-            },
+          lead: 'Die Franken sind eine Wiege der Zivilisation: fleißig, zäh und gut organisiert. Ihre Handwerker sammeln schnell Erfahrung, und ihr Heer marschiert langsam, hält aber viel aus.',
+          lines: [
+            'In den Werkstätten erreichen sie früher volles Können, und ein erfahrener Handwerker stellt mehr Waren her. Neue Berufe und Waren werden aber im üblichen Tempo freigeschaltet.',
+            'Fränkische Schwerter waren in ganz Europa begehrt. Die Franken machen aus derselben Menge Rohstoffe mehr Waffen und Rüstungen: Kurz- und Langschwerter, Eisenspeere, Kettenhemden und Plattenrüstungen.',
+            'Ein Soldat erleidet weniger Schaden und wehrt manche Pfeile sogar ohne Schild ab, darum taugt er für die erste Reihe. Dafür marschiert er langsamer als andere: Einen fliehenden Feind holt er nicht ein, und zur Verteidigung der Siedlung kommt er womöglich zu spät.',
+            'Kinder kosten sie mehr Nahrung, und die Siedlung wächst langsamer. Die Jäger helfen, denn sie bringen von der Jagd mehr Beute mit.',
+            'Fränkische Gebäude sind im Schnitt die kleinsten von allen, und nur die Byzantiner haben robustere. Auf einer engen Karte finden sie leicht Platz, und sie sind schwer zu zerstören.',
+            'Nur die Franken brauen Bier. Wer es trinkt, verliert lange keine Soziale Motivation und verlässt seltener die Arbeit, um mit jemandem zu reden.',
           ],
         },
         byzantine: {
-          lead: 'Die Byzantiner haben vom Kaiserreich Städte, Schulen und eine volle Schatzkammer geerbt. Lieber zahlen, planen und befestigen sie, als eine offene Schlacht zu wagen.',
-          reasons: [
-            {
-              what: 'Münzen und Werkzeug',
-              why: 'Der Staat steht auf Gold und gutem Werkzeug, deshalb machen die Werkstätten aus denselben Rohstoffen mehr davon.',
-            },
-            {
-              what: 'Drill',
-              why: 'Das Heer besteht aus Berufssoldaten und übt gegen Sold. Eine Münze bringt mehr Erfahrung und kann einen Soldaten ganz ausbilden, dafür lehrt ihn der Kampf selbst weniger.',
-            },
-            {
-              what: 'Schule',
-              why: 'Ein Handwerk lernen sie auch aus Büchern, deshalb kann man sich in der Schule im eigenen Beruf weiterbilden.',
-            },
-            {
-              what: 'Schwert und Katapult',
-              why: 'Sie rüsten sich gegen gepanzerte Feinde und für Belagerungen. Das Langschwert durchdringt Kettenhemd und Plattenrüstung besser, und ihr Katapult schleudert Feuer.',
-            },
-            { what: 'Kinder', why: 'Sie lernen lange und fleißig, und das kostet mehr Nahrung.' },
-            {
-              what: 'Gebäude',
-              why: 'Sie bauen groß und für Generationen. Die Häuser sind stabil, brauchen aber am meisten Platz.',
-            },
+          lead: 'Byzanz war einer der reichsten Staaten des Mittelalters und unterhielt ein Berufsheer, das in Gold bezahlt wurde. Die Byzantiner kommen langsam in Gang: Verteidige und entwickle dich zuerst, und greife erst mit einem ausgebildeten Heer an.',
+          lines: [
+            'Die byzantinische Goldmünze lief jahrhundertelang in Europa und im Nahen Osten um, darum prägen sie aus derselben Menge Rohstoffe mehr Münzen. Sie machen auch mehr Eisenwerkzeug, und du kannst deine Arbeiter früher damit ausrüsten.',
+            'Das Exerzieren in der Kaserne gibt ihren Soldaten mehr Erfahrung als anderen, und nur sie erreichen so die volle. Im Kampf lernen sie dafür langsamer, gib deine Münzen also fürs Exerzieren aus, bevor du angreifst.',
+            'Nur bei den Byzantinern kann ein Arbeiter sein Handwerk in der Schule verfeinern. Den größten Teil der Erfahrung bekommt er dort, den Rest bei der Arbeit.',
+            'Mit dem Langschwert verwunden sie Feinde in Kettenhemd und Plattenrüstung schwerer, und nur ihre Bogenschützen zünden Pfeile mit Griechischem Feuer an. Statt des gewöhnlichen Katapults bauen sie das Byzantinische Katapult: Es ist schneller, richtet mehr Schaden an und schleudert brennende Geschosse.',
+            'Ein Kind braucht bei ihnen mehr Nahrung, darum fehlen ihnen am Anfang Leute für die Arbeit und fürs Heer.',
+            'Konstantinopel war für seine mächtigen Mauern berühmt, und byzantinische Gebäude sind im Schnitt die robustesten von allen. Sie brauchen aber mit Abstand am meisten Platz, und auf einer engen Karte geht dir dafür bald das Gelände aus.',
           ],
         },
         saracen: {
-          lead: 'Die Sarazenen sind unterwegs groß geworden, zwischen Weide und Brunnen. Ihren ganzen Besitz können sie mitnehmen, darum ist ihre Ausrüstung leicht und ihr Heer ausdauernd auf dem Marsch.',
-          reasons: [
-            {
-              what: 'Leichtes Heer',
-              why: 'In der Hitze zehrt eine schwere Rüstung mehr als der Feind. Ihre Waffen und Rüstungen wiegen weniger, und der Marsch kostet weniger Kraft.',
-            },
-            {
-              what: 'Schwert und Bogen',
-              why: 'Sie schlagen zu und weichen zurück. Kurzschwert und Kurzbogen treffen härter, doch zu diesem Schwert tragen sie keinen Schild und stecken selbst härtere Treffer ein.',
-            },
-            {
-              what: 'Viehzucht',
-              why: 'Die Herde ist ihr Vermögen. Eine Fütterung vermehrt alle Arten zugleich, und nur sie halten Ziegen.',
-            },
-            {
-              what: 'Kundschafter',
-              why: 'In der Wüste gewinnt, wer den anderen zuerst sieht, deshalb sehen ihre Kundschafter weiter.',
-            },
-            {
-              what: 'Gebäude',
-              why: 'Wasser finden sie selbst im Sand, darum steht ein Brunnen auf jedem Boden. Ihre Häuser sind klein und leicht und lassen sich leichter zerstören.',
-            },
+          lead: 'Die Sarazenen sind ein Nomadenvolk, das von Viehzucht und Handel lebt. Ihr Heer ermüdet auf dem Marsch wenig und kann weit von der Siedlung angreifen, ihre Gebäude sind aber leicht zu zerstören.',
+          lines: [
+            'Nomaden lebten von ihren Herden. Beim sarazenischen Viehzüchter vermehren sich nach einer Fütterung alle Arten zugleich, bei anderen Völkern nur eine. Nur die Sarazenen züchten auch Ziegen, die Fleisch und Leder geben.',
+            'Ihr Kundschafter sieht weiter als bei anderen Völkern, so deckst du die Karte schneller auf und bemerkst den Gegner früher.',
+            'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
+            'Waffen und Rüstung bremsen sie weniger als andere. Auf dem Marsch verlieren sie Energie und Kondition langsamer und sind darum auch nach einem langen Weg kampfbereit.',
+            'Mit Kurzschwert und Kurzbogen richten sie mehr Schaden an als andere. Mit dem Kurzschwert kämpfen sie aber ohne Schild, schicke Schwertkämpfer also nicht geradewegs auf feindliche Bogenschützen. Vor dem Zusammenstoß können sie einen Wurfspeer werfen, der sehr schwer verwundet, aber nur für wenige Würfe reicht.',
+            'Die Gebäude sind klein, und die Siedlung findet leicht Platz, sie sind aber genauso leicht zu zerstören. Greife zuerst an und kämpfe auf dem Gebiet des Gegners.',
+            'Die Sarazenen handelten mit Gewürzen, darum haben sie statt Met aus der Brauerei Gewürze aus dem Dörrhaus. Mit jeder Mahlzeit geben sie einem Siedler zusätzlich Energie und Kondition.',
           ],
         },
         egypt: {
-          lead: 'Die Ägypter errichten seit Generationen Gräber und Tempel, niemand kennt Stein so gut wie sie. Ihre Priester brachten das Wissen über Kräuter, Gifte und Heilung dazu.',
-          reasons: [
-            {
-              what: 'Stein und Erz',
-              why: 'Steinbrüche und Minen gab es hier schon immer. Abbauer von Bruchstein, Eisen und Gold arbeiten schneller und werden unter Last nicht langsamer.',
-            },
-            {
-              what: 'Bau',
-              why: 'Große Baustellen sind hier alle gewohnt. Bauarbeiter arbeiten schneller, und Träger sowie jeder, der Baumaterial bringt, tragen mehr Stück auf einmal.',
-            },
-            {
-              what: 'Geschirr',
-              why: 'Der Fluss lässt den besten Lehm zurück, deshalb entsteht aus denselben Rohstoffen mehr Geschirr.',
-            },
-            {
-              what: 'Speer',
-              why: 'Er ist ihre Waffe seit den ältesten Kriegen, darum stoßen sie schneller zu.',
-            },
-            {
-              what: 'Gift und Balsam',
-              why: 'Die Priester kennen die Kräuter, die töten, und die, die heilen.',
-            },
-            {
-              what: 'Gebäude',
-              why: 'Einen Brunnen graben sie auf jedem Boden. Häuser aus getrockneten Ziegeln sind etwas kleiner, halten aber weniger aus.',
-            },
+          lead: 'Ägypten ist eine uralte Zivilisation, bekannt für monumentale Bauten und eine hoch entwickelte Medizin. Die Ägypter bauen ihre Siedlung schnell aus und verwenden im Krieg Gift und Heilbalsam, die kein anderes Volk hat.',
+          lines: [
+            'Pyramiden und Tempel verschlangen riesige Mengen Stein, darum baut der ägyptische Abbauer Stein schneller ab, ebenso Eisen und Gold. Er wird auch nicht langsamer, wenn er sie trägt.',
+            'Der Bauarbeiter arbeitet schneller als bei anderen Völkern, und Träger und alle, die Baumaterial bringen, nehmen mehr Waren auf einmal. Neue Gebäude stehen schnell, und nach einem Angriff ist die Siedlung leichter wieder aufgebaut.',
+            'Ein ägyptischer Töpfer macht aus derselben Menge Rohstoffe mehr Geschirr.',
+            'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
+            'Gewöhnliche Häuser baute man in Ägypten aus getrockneten Ziegeln, nicht aus Stein, darum sind ägyptische Gebäude leicht zu zerstören. Lass einen Teil des Heeres zur Verteidigung der Siedlung zurück.',
+            'Die ägyptische Infanterie kämpfte vor allem mit Speeren, darum greifen sie mit Holzspeer und Eisenspeer schneller an als andere. Ihre Waffen können sie mit Gift bestreichen, und ein getroffener Feind verliert noch einige Sekunden lang Gesundheit. Gib Verwundeten Heilbalsam, der nach und nach einen großen Teil der Gesundheit zurückgibt.',
+            'Wie die Sarazenen haben sie weder Brauerei noch Met. Dafür machen sie im Dörrhaus Gewürze, die mit jeder Mahlzeit zusätzlich Energie und Kondition geben.',
           ],
         },
       },
@@ -529,12 +456,13 @@ export const deKnowledge = {
       rule: 'Was',
       others: 'Andere Völker',
       basis: 'Anstelle von: {name}',
+      fatigue: 'Verlust von Energie und Kondition',
       better: 'Vorteil',
       worse: 'Nachteil',
       own: 'Einzigartig',
       unique: {
         goods: 'Neue Gegenstände',
-        rest: 'Nur bei manchen Völkern',
+        works: 'Gebäude, Berufe und Fahrzeuge',
         names: { goats: 'Ziegenzucht' },
       },
       has: 'vorhanden',
@@ -573,11 +501,12 @@ export const deKnowledge = {
         ingredient: 'Zutat',
         experience: 'Erfahrungsbonus',
         drillLimit: 'Drill-Grenze',
-        practice: 'Weiterbildung im Beruf',
+        practice: 'Handwerk verfeinern',
         ground: 'Baugrund',
         averageGround: 'Durchschnittliche Größe',
         averageHealth: 'Durchschnittliche Gesundheit',
-        fatigue: 'Verlust von Energie und Kondition',
+        marchFatigue: 'Marschmüdigkeit',
+        fightFatigue: 'Kampfmüdigkeit',
         damageTaken: 'Erlittener Schaden',
         arrowBlock: 'Pfeilabwehr ohne Schild',
         marchPace: 'Marschtempo',
@@ -603,8 +532,6 @@ export const deKnowledge = {
         workshops: 'Werkstätten',
         fight: 'Kampf',
         drill: 'Drill pro Münze',
-        march: 'Marsch',
-        ownBlows: 'Hiebe und Schüsse',
         buildMaterial: 'jeder mit Baumaterial',
       },
       values: {
@@ -618,8 +545,10 @@ export const deKnowledge = {
         upTo: 'bis {value}',
         perMinute: '{value}/min',
         perStep: '{value} pro Schritt',
+        freeLoad: 'kein Abzug mit Last',
       },
       notes: {
+        freeLoad: 'Eine Last in den Händen macht sonst jeden Schritt um {value} länger.',
         production: 'Vom Grundertrag gerechnet, ohne Boni aus Erfahrung und Werkzeug.',
         workshops: 'Berufe und Waren werden im üblichen Tempo frei.',
         huntYield: 'Abgerundet.',

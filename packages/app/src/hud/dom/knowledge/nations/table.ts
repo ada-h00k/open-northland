@@ -98,6 +98,12 @@ const leadLine = (...items: readonly Child[]): HTMLElement =>
 const noteLine = (note: string | null | undefined): HTMLElement | null =>
   note == null || note === '' ? null : node('p', 'kn-nation-note', note);
 
+/** The note every one of `rows` carries, which their lead tells once. */
+function sharedNote(rows: readonly NationDifference[], table: RuleTable): string | undefined {
+  const [note, ...others] = new Set(rows.map((row) => table.note?.(row)));
+  return others.length === 0 ? note : undefined;
+}
+
 function ruleRow(
   className: string,
   row: NationDifference,
@@ -124,7 +130,14 @@ function ledRows(
   table: RuleTable,
 ): readonly HTMLElement[] {
   const [first] = rows;
-  const lead = node('th', '', leadLine(...leadItems(context, first)), noteLine(first.basis));
+  const shared = sharedNote(rows, table);
+  const lead = node(
+    'th',
+    '',
+    leadLine(...leadItems(context, first)),
+    noteLine(first.gloss),
+    noteLine(shared),
+  );
   lead.colSpan = table.columns;
   lead.scope = 'rowgroup';
   return [
@@ -136,7 +149,7 @@ function ledRows(
         table,
         node('span', 'on-sr', `${leadOf(row)}: `),
         aboutLine(...ownItems(context, row, table)),
-        noteLine(table.note?.(row)),
+        shared === undefined ? noteLine(table.note?.(row)) : null,
       ),
     ),
   ];
@@ -147,7 +160,7 @@ function loneRow(context: KnowledgeContext, row: NationDifference, table: RuleTa
   const own = ownItems(context, row, table);
   const lead = leadLine(...leadItems(context, row));
   if (own.length > 0) (lead.lastElementChild ?? lead).append(':');
-  return ruleRow('', row, table, aboutLine(lead, ...own), noteLine(row.basis), noteLine(table.note?.(row)));
+  return ruleRow('', row, table, aboutLine(lead, ...own), noteLine(row.gloss), noteLine(table.note?.(row)));
 }
 
 /** One group's rules in reading order, those with one lead gathered where the first of them stands. */
@@ -185,6 +198,7 @@ export function valueCell(row: NationDifference, tribe: number, change = true): 
     value.text,
     value.change === undefined || !change ? null : node('small', '', ` (${value.change})`),
     ...(verdict === 'other' ? [] : [verdictMark(verdict), node('span', 'on-sr', copy()[verdict])]),
+    value.extra === undefined ? null : node('p', 'kn-nation-note', value.extra),
   );
 }
 

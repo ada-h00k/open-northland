@@ -51,6 +51,20 @@ function acrossNations(
 const typesIn = (record: Readonly<Record<string, unknown>>): readonly number[] =>
   Object.keys(record).map(Number);
 
+/** Whether `tribe` walks at full pace with what `job` works at: with `good`, or with all it carries free. */
+const haulsFree = (base: KnowledgeBase, tribe: number, job: number, good: number | undefined): boolean => {
+  const free = nationOf(base, tribe)?.carryFreeGoods[job] ?? [];
+  return good === undefined ? free.length > 0 : free.includes(good);
+};
+
+/** Whether every nation that carries `good` free also works it at a pace of its own, whose row tells both. */
+const toldByPace = (base: KnowledgeBase, job: number, good: number): boolean =>
+  base.tribes.every(
+    ({ typeId }) =>
+      !haulsFree(base, typeId, job, good) ||
+      systems.workPacePctOf(base.content, typeId, job, good) !== PERCENT,
+  );
+
 const NATION_ROWS: RowsPerTrait<NationTraits> = {
   workPacePct: (base) => {
     const { content } = base;
@@ -71,6 +85,11 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
           standard: PERCENT,
           read: (tribe) => systems.workPacePctOf(content, tribe, job, good),
           write: modifierText,
+          extra: (tribe) => (haulsFree(base, tribe, job, good) ? copy().values.freeLoad : undefined),
+          note: (tribe) =>
+            haulsFree(base, tribe, job, good)
+              ? formatMessage(copy().notes.freeLoad, { value: preciseSecondsText(CARRY_STEP_EXTRA_SECONDS) })
+              : undefined,
         }),
       );
     });
@@ -105,20 +124,23 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
     const jobs = acrossNations(base, (traits) => typesIn(traits.carryFreeGoods));
     return jobs.flatMap((job) =>
       acrossNations(base, (traits) => traits.carryFreeGoods[job] ?? []).flatMap((good) =>
-        differencesOf(base, {
-          group: 'economy',
-          label: copy().rows.loadPenalty,
-          holder: jobSubject(base, job),
-          // A catch is raw food, which the window only knows as the dish it becomes: the trade says enough.
-          subjects: base.goodByType.get(good)?.typeId === good ? [goodSubject(base, good)] : [],
-          better: 'lower',
-          standard: CARRY_STEP_EXTRA_SECONDS,
-          read: (tribe) => (systems.carriesFree(content, tribe, job, good) ? 0 : CARRY_STEP_EXTRA_SECONDS),
-          write: (seconds) =>
-            seconds === 0
-              ? copy().values.none
-              : formatMessage(copy().values.perStep, { value: preciseSecondsText(seconds) }),
-        }),
+        toldByPace(base, job, good)
+          ? []
+          : differencesOf(base, {
+              group: 'economy',
+              label: copy().rows.loadPenalty,
+              holder: jobSubject(base, job),
+              // A catch is raw food, which the window only knows as the dish it becomes: the trade says enough.
+              subjects: base.goodByType.get(good)?.typeId === good ? [goodSubject(base, good)] : [],
+              better: 'lower',
+              standard: CARRY_STEP_EXTRA_SECONDS,
+              read: (tribe) =>
+                systems.carriesFree(content, tribe, job, good) ? 0 : CARRY_STEP_EXTRA_SECONDS,
+              write: (seconds) =>
+                seconds === 0
+                  ? copy().values.none
+                  : formatMessage(copy().values.perStep, { value: preciseSecondsText(seconds) }),
+            }),
       ),
     );
   },
@@ -194,8 +216,8 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
   soldierWalkDrainPct: (base) =>
     differencesOf(base, {
       group: 'soldiers',
-      label: copy().rows.fatigue,
-      holder: plainSubject(copy().aspects.march),
+      label: copy().rows.marchFatigue,
+      gloss: copy().fatigue,
       better: 'lower',
       standard: PERCENT,
       read: (tribe) => systems.soldierWalkDrainPctOf(base.content, tribe),
@@ -324,8 +346,8 @@ const CLIP_ROWS: readonly RuleRows[] = [
   (base) =>
     differencesOf(base, {
       group: 'soldiers',
-      label: copy().rows.fatigue,
-      holder: plainSubject(copy().aspects.ownBlows),
+      label: copy().rows.fightFatigue,
+      gloss: copy().fatigue,
       better: 'lower',
       read: (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe),
       write: (pct) =>

@@ -31,12 +31,14 @@ const rowsByBase = new WeakMap<KnowledgeBase, readonly NationDifference[]>();
 export function nationDifferences(base: KnowledgeBase): readonly NationDifference[] {
   const known = rowsByBase.get(base);
   if (known !== undefined) return known;
-  const rows = mergeAlike([
-    ...traitDifferences(base),
+  const rows = [
+    ...mergeAlike([
+      ...traitDifferences(base),
+      ...HOUSE_MEASURES.flatMap((measure) => averageHouse(base, measure) ?? []),
+      ...gearDifferences(base),
+    ]),
     ...recipeDifferences(base),
-    ...HOUSE_MEASURES.flatMap((measure) => averageHouse(base, measure) ?? []),
-    ...gearDifferences(base),
-  ]);
+  ];
   rowsByBase.set(base, rows);
   return rows;
 }

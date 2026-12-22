@@ -365,121 +365,60 @@ export const enKnowledge = {
       },
       stories: {
         viking: {
-          lead: 'The Vikings live off the sea and the forest. Their land is poor, so they fish, fell trees and sail out for the rest. They learn to fight as children and feel at home on a deck.',
-          reasons: [
-            {
-              what: 'Fish and wood',
-              why: 'Everyone knows a boat and an axe from childhood. Fishermen and wood Extractors work faster and do not slow down under a load.',
-            },
-            { what: 'Mead', why: 'Every voyage ends in a feast, so the Brewers make more of it.' },
-            {
-              what: 'Fighting',
-              why: 'They learn war in battle, not on a drill ground. They gain fight experience faster, swing the Shortsword faster, and their own blows do not tire them. Their bare fists hit hard too.',
-            },
-            {
-              what: 'Ship',
-              why: 'They build it for long voyages: it is faster, tougher and carries a larger crew.',
-            },
+          lead: 'The Vikings are warriors and seafarers who sailed far overseas for plunder. Most of their bonuses go to fighting and sailing, so play them aggressively from the start.',
+          lines: [
+            'They lived by the sea and built in wood. Their Fisherman and wood Extractor work faster than in other nations and do not slow down when carrying goods.',
+            'A Viking Brewer makes more Mead from the same amount of materials, and Mead makes Energy and Stamina fall more slowly.',
+            'They gathered experience on their raids, so they gain it in combat much faster than others. Blows and shots cost them no Energy or Stamina, which lets them fight longer.',
+            'They strike faster than others with the Shortsword, so build your early army on swordsmen. Against an enemy in Chain Mail or Plate Armour that sword is too weak. Men and women also deal more damage with their fists.',
+            "Before a clash they can hurl a Throwing axe, which stuns the man it hits and holds him in place for a few seconds. After Berserker's Brew a hand-to-hand fighter goes into a rage: he strikes and walks faster, and enemies wound him less. Afterwards he is weakened for a moment.",
+            'They built some of the best ships of their time. Their Ship is faster, tougher and carries more people, and more archers can shoot from its deck. On maps with water they have the edge in both transport and combat.',
           ],
         },
         frank: {
-          lead: 'The Franks are a cradle of civilisation: hard-working, stubborn and well organised. That is why they build compact, strong towns and field a well-equipped army.',
-          reasons: [
-            {
-              what: 'Workshops',
-              why: 'A craft passes from master to apprentice, and the guild keeps the standard. Craftsmen gain experience faster.',
-            },
-            {
-              what: 'Armouries',
-              why: 'The whole kingdom works for the army, so the same materials give more swords, Iron Spears, Chain Mail and Plate Armour.',
-            },
-            {
-              what: 'Heavy infantry',
-              why: 'A soldier trains in full gear from the start. He can take a blow and turn an arrow, but he marches slower.',
-            },
-            { what: 'Hunting', why: 'Nothing of the game goes to waste here, so a hunt yields more.' },
-            { what: 'Children', why: 'Nobody here saves on meals, so a child needs more food.' },
-            {
-              what: 'Buildings',
-              why: 'They build their towns tight, behind a wall. Houses take little room and stand up to a lot.',
-            },
+          lead: 'The Franks are a cradle of civilisation: hard-working, stubborn and well organised. Their craftsmen gain experience quickly, and their army marches slowly but can take a lot.',
+          lines: [
+            'In the workshops they reach full skill sooner, and an experienced craftsman makes more goods. New trades and goods still unlock at the usual pace.',
+            'Frankish swords were prized all over Europe. The Franks make more weapons and armour from the same amount of materials: Shortswords, Longswords, Iron Spears, Chain Mail and Plate Armour.',
+            'A soldier takes less damage and blocks some arrows even without a shield, which makes him good in the front line. He marches slower than others, though: he will not catch a fleeing enemy and may not get back in time to defend the settlement.',
+            'Children cost them more food, and the settlement grows more slowly. The Hunters help, as they bring back more from a hunt.',
+            'Frankish buildings are on average the smallest of all, and only the Byzantines have tougher ones. They are easy to fit on a cramped map and hard to tear down.',
+            'Only the Franks brew Beer. Whoever drinks it does not lose Social Motivation for a good while, so he leaves work less often to talk to someone.',
           ],
         },
         byzantine: {
-          lead: 'The Byzantines inherited cities, schools and a full treasury from the empire. They would rather pay, plan and fortify than risk a battle in the open.',
-          reasons: [
-            {
-              what: 'Coins and tools',
-              why: 'The state stands on gold and good tools, so the workshops make more of both from the same materials.',
-            },
-            {
-              what: 'Drill',
-              why: 'The army is professional and trains for pay. A Coin gives more experience and can train a soldier all the way, but fighting itself teaches him less.',
-            },
-            {
-              what: 'School',
-              why: 'They learn a craft from books as well, so at the School people can train further in their own trade.',
-            },
-            {
-              what: 'Sword and catapult',
-              why: 'They prepare for armoured enemies and for sieges. The Longsword cuts better through Chain Mail and Plate Armour, and their catapult throws fire.',
-            },
-            { what: 'Children', why: 'They study long and hard, and that costs more food.' },
-            {
-              what: 'Buildings',
-              why: 'They build large and for generations. Houses are tough but take the most room.',
-            },
+          lead: 'Byzantium was one of the richest states of the Middle Ages and kept a professional army paid in gold. The Byzantines are slow to get going, so defend and develop at first, and attack only with a trained army.',
+          lines: [
+            'The Byzantine gold coin circulated in Europe and the Middle East for centuries, so they mint more Coins from the same amount of materials. They also make more Iron Tools, and you can equip your workers with them sooner.',
+            'Drill at the Barracks gives their soldiers more experience than others get, and only they can reach full experience that way. In combat they learn more slowly, so spend your Coins on drill before you attack.',
+            'Only a Byzantine worker can hone his craft at the School. He gains most of his experience there and the rest at work.',
+            'With the Longsword they wound enemies in Chain Mail and Plate Armour more heavily, and only their archers set arrows alight with Greek Fire. Instead of the ordinary Catapult they build the Byzantine Catapult: it is faster, deals more damage and throws burning shots.',
+            'A child takes more food, so early on they are short of people both for work and for the army.',
+            'Constantinople was famous for its mighty walls, and Byzantine buildings are on average the toughest of all. They also take up by far the most room, and on a cramped map you soon run out of ground for them.',
           ],
         },
         saracen: {
-          lead: 'The Saracens grew up on the road, between pasture and well. They can take all they own with them, so their gear is light and their army marches far.',
-          reasons: [
-            {
-              what: 'Light army',
-              why: 'In the heat, heavy armour wears a man down more than the enemy does. Their weapons and armour weigh less, and marching costs less strength.',
-            },
-            {
-              what: 'Sword and bow',
-              why: 'They strike and pull back. The Shortsword and the Short Bow hit harder, but they carry no shield with that sword and take harder blows themselves.',
-            },
-            {
-              what: 'Animal breeding',
-              why: 'The herd is their wealth. One feeding breeds every species at once, and only they keep goats.',
-            },
-            {
-              what: 'Scout',
-              why: 'In the desert, whoever sees the other first wins, so their Scouts see farther.',
-            },
-            {
-              what: 'Buildings',
-              why: 'They find water even in sand, so a Well can stand on any ground. Their houses are small and light, which makes them easier to tear down.',
-            },
+          lead: 'The Saracens are a nomadic people who live from animal breeding and trade. Their army tires little on the march and can attack far from the settlement, but their buildings are easy to tear down.',
+          lines: [
+            'Nomads lived off their herds. With a Saracen Stock Farmer, one feeding makes every species breed at once, while in other nations only one does. Only the Saracens also breed goats, which give meat and leather.',
+            'Their Scout sees farther than in other nations, so you uncover the map faster and notice the enemy earlier.',
+            'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
+            'Weapons and armour slow them down less than others. On the march they lose Energy and Stamina more slowly, so they are ready to fight even after a long way.',
+            'They deal more damage than others with the Shortsword and the Short Bow. With the Shortsword, though, they fight without a shield, so do not send swordsmen straight at enemy archers. Before a clash they can throw a Javelin, which wounds very heavily but lasts only a few throws.',
+            'Their buildings are small and the settlement is easy to fit in, but they are just as easy to tear down. Strike first and fight on enemy ground.',
+            'The Saracens traded in spices, so instead of Mead from the Brewery they have Spices from the Drying House. With every meal these give a settler extra Energy and Stamina.',
           ],
         },
         egypt: {
-          lead: 'The Egyptians have raised tombs and temples for generations, so nobody knows stone as they do. Their priests added the knowledge of herbs, poisons and healing.',
-          reasons: [
-            {
-              what: 'Stone and ore',
-              why: 'Quarries and mines have always worked here. Extractors of Stone, Iron and Gold work faster and do not slow down under a load.',
-            },
-            {
-              what: 'Construction',
-              why: 'Everyone is used to great building sites. Builders work faster, and Carriers and anyone bringing building material take more pieces at once.',
-            },
-            {
-              what: 'Crockery',
-              why: 'The river leaves the best clay, so the same materials give more Crockery.',
-            },
-            {
-              what: 'Spear',
-              why: 'It has been their weapon since the oldest wars, so they thrust it faster.',
-            },
-            { what: 'Poison and balm', why: 'The priests know the herbs that kill and the ones that heal.' },
-            {
-              what: 'Buildings',
-              why: 'They can dig a Well on any ground. Houses of dried brick are a little smaller but less tough.',
-            },
+          lead: 'Egypt is an ancient civilisation known for monumental buildings and advanced medicine. The Egyptians expand their settlement quickly, and in war they use Poison and Healing Balm, which no other nation has.',
+          lines: [
+            'Pyramids and temples took enormous amounts of stone, so the Egyptian Extractor digs stone faster, and iron and gold too. He does not slow down when carrying them either.',
+            'The Builder works faster than in other nations, and Carriers and everyone bringing building material take more goods at once. New buildings go up quickly, and the settlement is easier to rebuild after an attack.',
+            'An Egyptian Potter makes more Crockery from the same amount of materials.',
+            'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
+            'Ordinary houses in Egypt were built of dried brick, not stone, so Egyptian buildings are easy to tear down. Leave part of the army to defend the settlement.',
+            'Egyptian infantry fought mainly with spears, so they attack faster than others with the Wooden Spear and the Iron Spear. They can coat their weapons with Poison, and an enemy who is hit goes on losing health for a few seconds. Give the wounded Healing Balm, which gradually restores a large part of their health.',
+            'Like the Saracens, they have no Brewery and no Mead. In the Drying House they make Spices instead, which add Energy and Stamina to every meal.',
           ],
         },
       },
@@ -488,12 +427,13 @@ export const enKnowledge = {
       rule: 'What',
       others: 'Other nations',
       basis: 'In place of: {name}',
+      fatigue: 'Energy and Stamina loss',
       better: 'advantage',
       worse: 'drawback',
       own: 'Unique',
       unique: {
         goods: 'New items',
-        rest: 'Only some nations',
+        works: 'Buildings, trades and vehicles',
         names: { goats: 'Goat breeding' },
       },
       has: 'has it',
@@ -532,11 +472,12 @@ export const enKnowledge = {
         ingredient: 'Ingredient',
         experience: 'Experience bonus',
         drillLimit: 'Drill limit',
-        practice: 'Further training in a trade',
+        practice: 'Honing a craft',
         ground: 'Building ground',
         averageGround: 'Average size',
         averageHealth: 'Average health',
-        fatigue: 'Energy and Stamina loss',
+        marchFatigue: 'March fatigue',
+        fightFatigue: 'Combat fatigue',
         damageTaken: 'Damage taken',
         arrowBlock: 'Arrow block without a shield',
         marchPace: 'March pace',
@@ -562,8 +503,6 @@ export const enKnowledge = {
         workshops: 'Workshops',
         fight: 'Combat',
         drill: 'Drill per Coin',
-        march: 'Marching',
-        ownBlows: 'Blows and shots',
         buildMaterial: 'anyone with building material',
       },
       values: {
@@ -577,8 +516,10 @@ export const enKnowledge = {
         upTo: 'up to {value}',
         perMinute: '{value}/min',
         perStep: '{value} per step',
+        freeLoad: 'no load penalty',
       },
       notes: {
+        freeLoad: 'A load in the hands normally adds {value} to every step.',
         production: 'Counted from the base output, without the experience and tool bonuses.',
         workshops: 'Trades and goods unlock at the usual pace.',
         huntYield: 'Rounded down.',

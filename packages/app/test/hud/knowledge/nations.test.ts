@@ -8,7 +8,7 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { entryNations, nationHas, nationHoldings, scopedChains } from '../../../src/hud/knowledge/nations.js';
+import { entryNations, nationHas, nationHoldings, scopedWorks } from '../../../src/hud/knowledge/nations.js';
 
 describe('nation-only entries', () => {
   it('keeps a refused good, and a vehicle by its good or its yard, to the nations that admit it', () => {
@@ -43,7 +43,7 @@ describe('nation-only entries', () => {
     expect(nationHas(base, { kind: 'job', id: 'smith' }, VIKING)).toBe(false);
     expect(nationHas(base, { kind: 'job', id: 'smith' }, FRANK)).toBe(true);
     // The house leads the trade it employs, ahead of what belongs to no house.
-    expect(scopedChains(base).map(({ ref }) => `${ref.kind}:${ref.id}`)).toEqual([
+    expect(scopedWorks(base).map(({ ref }) => `${ref.kind}:${ref.id}`)).toEqual([
       'building:work_smithy_00',
       'job:smith',
       'vehicle:handcart',
@@ -64,7 +64,7 @@ describe('nation-only entries', () => {
     ]);
   });
 
-  it('lists as own what few nations have and as lacking what most do, a vehicle once', () => {
+  it('lists every good not all have, as own else what few have, and as lacking what most do', () => {
     const content = nationScopedContent();
     const third = content.tribes
       .filter((tribe) => tribe.typeId === FRANK)
@@ -78,7 +78,7 @@ describe('nation-only entries', () => {
     };
     const most = [...content.tribes, ...third];
     expect(ids(most, VIKING)).toEqual({ own: [], lacks: ['bread', 'handcart'] });
-    expect(ids(most, FRANK)).toEqual({ own: [], lacks: [] });
+    expect(ids(most, FRANK)).toEqual({ own: ['bread'], lacks: [] });
     expect(ids(content.tribes, FRANK)).toEqual({ own: ['bread', 'handcart'], lacks: [] });
   });
 });

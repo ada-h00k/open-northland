@@ -14,6 +14,8 @@ export interface DifferenceValue {
   readonly amount: number;
   /** Its change from the standard, where the rule is no share already: +25%. */
   readonly change?: string;
+  /** What else the nation does otherwise in the same act, told under the value. */
+  readonly extra?: string;
 }
 
 /** A trade, good or house a rule is about; null for one without a page. */
@@ -35,8 +37,8 @@ export interface NationDifference {
   readonly values: ReadonlyMap<number, DifferenceValue>;
   /** By tribe type, the sentence that nation's own page adds under the row. */
   readonly notes: ReadonlyMap<number, string>;
-  /** What the standard is, where it is another thing than the subject. */
-  readonly basis: string | null;
+  /** What the label leaves unsaid in every table: what is measured, or what stands for the standard. */
+  readonly gloss: string | null;
   /** The same rule on other targets, labelled by target alone; a nation's page folds them away. */
   readonly folded: readonly NationDifference[];
 }
@@ -53,8 +55,9 @@ export interface NationRule {
   readonly relative?: 'amount' | 'time';
   /** The rule without any nation's trait; absent, what {@link usualAmount} takes for it. */
   readonly standard?: number;
-  readonly note?: (tribe: number, amount: number) => string;
-  readonly basis?: string;
+  readonly extra?: (tribe: number) => string | undefined;
+  readonly note?: (tribe: number, amount: number) => string | undefined;
+  readonly gloss?: string;
 }
 
 export type Verdict = 'better' | 'other' | 'same' | 'worse';
@@ -96,15 +99,16 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
   const { better = 'higher' } = rule;
   const standard = rule.standard ?? usualAmount(amounts, better);
   if (standard === undefined || amounts.every(([, amount]) => amount === standard)) return [];
-  const { note, relative } = rule;
+  const { extra, note, relative } = rule;
   const changeOf = (amount: number): Pick<DifferenceValue, 'change'> => {
     if (relative === undefined || amount === standard || standard === 0) return {};
     return { change: relative === 'time' ? changeText(standard, amount) : changeText(amount, standard) };
   };
-  const value = (amount: number): DifferenceValue => ({
+  const value = (amount: number, more?: string): DifferenceValue => ({
     amount,
     text: rule.write(amount),
     ...changeOf(amount),
+    ...(more === undefined ? {} : { extra: more }),
   });
   return [
     {
@@ -114,13 +118,14 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
       subjects: rule.subjects ?? [],
       better,
       standard: value(standard),
-      values: new Map(amounts.map(([tribe, amount]) => [tribe, value(amount)])),
+      values: new Map(amounts.map(([tribe, amount]) => [tribe, value(amount, extra?.(tribe))])),
       notes: new Map(
-        note === undefined
-          ? []
-          : amounts.flatMap(([tribe, amount]) => (amount === standard ? [] : [[tribe, note(tribe, amount)]])),
+        amounts.flatMap(([tribe, amount]) => {
+          const told = amount === standard ? undefined : note?.(tribe, amount);
+          return told === undefined ? [] : [[tribe, told] as const];
+        }),
       ),
-      basis: rule.basis ?? null,
+      gloss: rule.gloss ?? null,
       folded: [],
     },
   ];
@@ -132,7 +137,7 @@ const keyOf = (row: NationDifference): string =>
     row.label,
     row.holder?.text,
     row.standard.text,
-    [...row.values].map(([tribe, value]) => [tribe, value.text]),
+    [...row.values].map(([tribe, value]) => [tribe, value.text, value.extra]),
     [...row.notes],
   ]);
 

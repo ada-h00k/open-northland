@@ -366,121 +366,60 @@ export const plKnowledge = {
       },
       stories: {
         viking: {
-          lead: 'Wikingowie żyją z morza i lasu. Ziemię mają kiepską, więc łowią, rąbią drewno, a po resztę wypływają. Walczyć uczą się od dziecka i na pokładzie czują się jak w domu.',
-          reasons: [
-            {
-              what: 'Ryby i drewno',
-              why: 'Łódź i siekierę każdy zna od małego. Rybacy i Zbieracze Drewna pracują szybciej i nie zwalniają pod ładunkiem.',
-            },
-            { what: 'Miód Pitny', why: 'Po każdej wyprawie jest uczta, więc Piwowarzy robią go więcej.' },
-            {
-              what: 'Walka',
-              why: 'Wojny uczą się w boju, nie na placu ćwiczeń. Szybciej zdobywają w niej doświadczenie, szybciej tną Krótkim Mieczem, a własne ciosy ich nie męczą. Na gołe pięści też lepiej z nimi nie iść.',
-            },
-            {
-              what: 'Statek',
-              why: 'Budują go pod dalekie wyprawy: jest szybszy, mocniejszy i zabiera większą drużynę.',
-            },
+          lead: 'Wikingowie to wojownicy i żeglarze, którzy pływali po łupy daleko za morze. Najwięcej premii mają do walki i żeglugi, dlatego graj nimi agresywnie od początku.',
+          lines: [
+            'Mieszkali nad morzem i budowali z drewna. Ich Rybak i Zbieracz drewna pracują szybciej niż u innych narodów i nie zwalniają, gdy niosą towar.',
+            'Wikiński Piwowar z tej samej ilości surowców robi więcej Miodu Pitnego, po którym Energia i Wytrzymałość spadają wolniej.',
+            'Doświadczenie zbierali na wyprawach, dlatego w walce zyskują je znacznie szybciej niż inni. Ciosy i strzały nie zabierają im Energii ani Wytrzymałości, więc mogą walczyć dłużej.',
+            'Krótkim Mieczem uderzają szybciej niż inni, więc na początku oprzyj armię na miecznikach. Na wroga w Kolczudze albo Zbroi Płytowej ten miecz jest już za słaby. Mężczyźni i kobiety zadają też większe obrażenia pięściami.',
+            'Przed starciem mogą rzucić Toporkiem, który ogłusza trafionego i na kilka sekund zatrzymuje go w miejscu. Po Wywarze Berserkera walczący wręcz wpada w szał: szybciej bije i chodzi, a wrogowie ranią go słabiej. Potem przez chwilę jest osłabiony.',
+            'Budowali jedne z najlepszych okrętów swoich czasów. Ich Statek jest szybszy, wytrzymalszy i zabiera więcej ludzi, a z pokładu może strzelać więcej łuczników. Na mapach z wodą mają przewagę i w transporcie, i w walce.',
           ],
         },
         frank: {
-          lead: 'Frankowie to kolebka cywilizacji: są pracowici, nieustępliwi i dobrze zorganizowani. Dlatego budują zwarte, mocne warownie i wystawiają dobrze wyposażone wojsko.',
-          reasons: [
-            {
-              what: 'Warsztaty',
-              why: 'Fach przechodzi z mistrza na ucznia, a cech pilnuje poziomu. Rzemieślnicy szybciej nabierają doświadczenia.',
-            },
-            {
-              what: 'Zbrojownie',
-              why: 'Całe królestwo pracuje na wojsko, więc z tych samych surowców wychodzi więcej mieczy, Żelaznych Włóczni, Kolczug i Zbroi Płytowych.',
-            },
-            {
-              what: 'Ciężka piechota',
-              why: 'Żołnierz od początku ćwiczy w pełnym rynsztunku. Umie przyjąć cios i odbić strzałę, ale maszeruje wolniej.',
-            },
-            { what: 'Polowanie', why: 'Z upolowanej zwierzyny nic się tu nie marnuje, stąd większy łup.' },
-            {
-              what: 'Dzieci',
-              why: 'Na stole nikt tu nie oszczędza, więc na dziecko trzeba więcej jedzenia.',
-            },
-            {
-              what: 'Budynki',
-              why: 'Miasta stawiają ciasno, za murem. Domy zajmują mało miejsca i dużo wytrzymują.',
-            },
+          lead: 'Frankowie to kolebka cywilizacji: są pracowici, nieustępliwi i dobrze zorganizowani. Ich rzemieślnicy szybko zdobywają doświadczenie, a wojsko maszeruje wolno, ale dużo wytrzymuje.',
+          lines: [
+            'W warsztatach Frankowie szybciej dochodzą do pełnej wprawy, a doświadczony rzemieślnik robi więcej towaru. Nowe zawody i towary odblokowują się jednak w zwykłym tempie.',
+            'Frankijskie miecze ceniono w całej Europie. Frankowie z tej samej ilości surowców robią więcej broni i pancerzy: Krótkich i Długich Mieczy, Żelaznych Włóczni, Kolczug i Zbroi Płytowych.',
+            'Ich żołnierz otrzymuje mniejsze obrażenia, a część strzał blokuje nawet bez tarczy, dlatego sprawdza się w pierwszej linii. Maszeruje za to wolniej od innych: nie dogoni uciekającego wroga i może nie zdążyć wrócić do obrony osady.',
+            'Dzieci kosztują ich więcej jedzenia i osada rośnie wolniej. Pomagają Myśliwi, którzy przynoszą z polowania większy łup.',
+            'Budynki Franków są średnio najmniejsze ze wszystkich, a wytrzymalsze mają tylko Bizantyjczycy. Łatwo zmieścić je na ciasnej mapie i trudno zburzyć.',
+            'Tylko Frankowie warzą Piwo. Kto je wypije, temu Towarzystwo przez dłuższy czas nie spada, więc rzadziej odchodzi od pracy, żeby z kimś porozmawiać.',
           ],
         },
         byzantine: {
-          lead: 'Bizantyjczycy odziedziczyli po cesarstwie miasta, szkoły i pełny skarbiec. Wolą zapłacić, policzyć i dobrze się obwarować, niż ryzykować bitwę w polu.',
-          reasons: [
-            {
-              what: 'Monety i narzędzia',
-              why: 'Państwo stoi na złocie i dobrych narzędziach, więc warsztaty robią ich więcej z tych samych surowców.',
-            },
-            {
-              what: 'Musztra',
-              why: 'Wojsko jest zawodowe i szkoli się za żołd. Moneta daje więcej doświadczenia i można nią wyszkolić żołnierza do końca, za to sama walka uczy go mniej.',
-            },
-            {
-              what: 'Szkoła',
-              why: 'Fachu uczą się też z ksiąg, dlatego w Szkole można się doszkalać w swoim zawodzie.',
-            },
-            {
-              what: 'Miecz i katapulta',
-              why: 'Szykują się na opancerzonego wroga i na oblężenia. Długi Miecz lepiej przebija Kolczugę i Zbroję Płytową, a ich katapulta miota ogień.',
-            },
-            { what: 'Dzieci', why: 'Uczą się długo i pilnie, a to kosztuje więcej jedzenia.' },
-            {
-              what: 'Budynki',
-              why: 'Budują z rozmachem i na pokolenia. Domy są wytrzymałe, ale zajmują najwięcej miejsca.',
-            },
+          lead: 'Bizancjum było jednym z najbogatszych państw średniowiecza i utrzymywało zawodową armię opłacaną złotem. Bizantyjczycy rozkręcają się powoli, więc na początku broń się i rozwijaj, a atakuj dopiero z wyszkolonym wojskiem.',
+          lines: [
+            'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie, dlatego Bizantyjczycy z tej samej ilości surowców biją więcej Monet. Robią też więcej Żelaznych Narzędzi i szybciej wyposażysz w nie pracowników.',
+            'Musztra w Koszarach daje ich żołnierzom więcej doświadczenia niż innym i tylko oni mogą w ten sposób zdobyć pełne. W walce uczą się za to wolniej, więc wydaj Monety na musztrę, zanim ruszysz do ataku.',
+            'Tylko u Bizantyjczyków pracownik może doskonalić swój fach w Szkole. Większość doświadczenia zdobędzie tam, a resztę w pracy.',
+            'Długim Mieczem mocniej ranią wrogów w Kolczudze i Zbroi Płytowej, a ich łucznicy jako jedyni podpalają strzały Ogniem Greckim. Zamiast zwykłej Katapulty budują Bizantyjską Katapultę: jest szybsza, zadaje większe obrażenia i strzela płonącymi pociskami.',
+            'Na dziecko potrzebują więcej jedzenia, dlatego na początku brakuje im ludzi i do pracy, i do wojska.',
+            'Konstantynopol słynął z potężnych murów, a bizantyjskie budynki są średnio najwytrzymalsze ze wszystkich. Zajmują jednak zdecydowanie najwięcej miejsca i na ciasnej mapie szybko zabraknie na nie terenu.',
           ],
         },
         saracen: {
-          lead: 'Saraceni wyrośli w drodze, między pastwiskiem a studnią. Cały majątek umieją zabrać ze sobą, więc sprzęt mają lekki, a wojsko wytrzymałe w marszu.',
-          reasons: [
-            {
-              what: 'Lekkie wojsko',
-              why: 'W upale ciężki pancerz męczy bardziej niż wróg. Ich broń i pancerze ważą mniej, a marsz kosztuje mniej sił.',
-            },
-            {
-              what: 'Miecz i łuk',
-              why: 'Walczą z doskoku. Krótkim Mieczem i Krótkim Łukiem biją mocniej, ale do tego miecza nie biorą tarczy i sami mocniej obrywają.',
-            },
-            {
-              what: 'Hodowla',
-              why: 'Stado to ich majątek. Jedno karmienie rozmnaża u nich wszystkie gatunki naraz, a kozy hodują tylko oni.',
-            },
-            {
-              what: 'Zwiadowca',
-              why: 'Na pustyni wygrywa ten, kto pierwszy zobaczy drugiego, więc Zwiadowcy patrzą dalej.',
-            },
-            {
-              what: 'Budynki',
-              why: 'Wodę znajdą nawet w piasku, dlatego Studnię postawią na każdym terenie. Domy mają małe i lekkie, więc łatwiej je zburzyć.',
-            },
+          lead: 'Saraceni to koczowniczy lud, który żyje z hodowli zwierząt i handlu. Ich wojsko mało męczy się w marszu i może atakować daleko od osady, za to budynki łatwo zburzyć.',
+          lines: [
+            'Koczownicy utrzymywali się ze stad. U saraceńskiego Hodowcy Bydła po jednym karmieniu rozmnażają się wszystkie gatunki naraz, a u innych narodów tylko jeden. Tylko Saraceni hodują też kozy, które dają mięso i skóry.',
+            'Zwiadowca widzi u nich dalej, więc szybciej odkryjesz mapę i wcześniej zauważysz przeciwnika.',
+            'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
+            'Broń i pancerz spowalniają ich słabiej niż innych. W marszu wolniej tracą Energię i Wytrzymałość, dlatego nawet po długiej drodze są gotowi do walki.',
+            'Krótkim Mieczem i Krótkim Łukiem zadają większe obrażenia niż inni. Krótkim Mieczem walczą jednak bez tarczy, więc nie wysyłaj mieczników prosto na wrogich łuczników. Przed starciem mogą rzucić Oszczepem, który rani bardzo mocno, ale starcza tylko na kilka rzutów.',
+            'Budynki są małe i łatwo zmieścić osadę, ale równie łatwo je zburzyć. Atakuj pierwszy i walcz na terenie przeciwnika.',
+            'Saraceni handlowali przyprawami, dlatego zamiast Miodu Pitnego z Browaru mają Przyprawy z Suszarni. Z każdym posiłkiem dodają one osadnikowi Energii i Wytrzymałości.',
           ],
         },
         egypt: {
-          lead: 'Egipcjanie od pokoleń wznoszą grobowce i świątynie, więc na kamieniu znają się jak nikt. Kapłani dołożyli do tego wiedzę o ziołach, truciznach i leczeniu.',
-          reasons: [
-            {
-              what: 'Kamień i kruszce',
-              why: 'Kamieniołomy i kopalnie działają tu od zawsze. Zbieracze Kamienia, Żelaza i Złota pracują szybciej i nie zwalniają pod ładunkiem.',
-            },
-            {
-              what: 'Budowa',
-              why: 'Do wielkich budów przywykli wszyscy. Budowniczy pracuje szybciej, a Tragarze i każdy, kto niesie materiał na budowę, biorą więcej sztuk naraz.',
-            },
-            {
-              what: 'Naczynia',
-              why: 'Rzeka zostawia najlepszą glinę, więc z tych samych surowców wychodzi więcej Naczyń.',
-            },
-            { what: 'Włócznia', why: 'To ich broń od najdawniejszych wojen, dlatego kłują nią szybciej.' },
-            { what: 'Trucizna i balsam', why: 'Kapłani znają zioła, które zabijają, i takie, które leczą.' },
-            {
-              what: 'Budynki',
-              why: 'Studnię wykopią na każdym terenie. Domy lepią z suszonej cegły: są trochę mniejsze, ale mniej wytrzymałe.',
-            },
+          lead: 'Egipt to starożytna cywilizacja znana z monumentalnych budowli i rozwiniętej medycyny. Egipcjanie szybko rozbudowują osadę, a w walce używają Trucizny i Balsamu Leczniczego, których nie ma żaden inny naród.',
+          lines: [
+            'Piramidy i świątynie wymagały ogromnych ilości kamienia, dlatego egipski Zbieracz szybciej wydobywa kamień, a także żelazo i złoto. Nie zwalnia też, gdy je niesie.',
+            'Budowniczy pracuje szybciej niż u innych narodów, a Tragarze i wszyscy, którzy noszą materiał na budowę, biorą naraz więcej towaru. Nowe budynki powstają szybko, a po ataku łatwiej odbudować osadę.',
+            'Egipski Garncarz z tej samej ilości surowców robi więcej Naczyń.',
+            'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
+            'Zwykłe domy w Egipcie stawiano z suszonej cegły, a nie z kamienia, dlatego egipskie budynki łatwo zburzyć. Zostaw część wojska do obrony osady.',
+            'Egipska piechota walczyła głównie włóczniami, dlatego Drewnianą i Żelazną Włócznią Egipcjanie atakują szybciej niż inni. Broń mogą zatruć Trucizną, po której trafiony wróg jeszcze przez kilka sekund traci zdrowie. Rannym daj Balsam Leczniczy, który stopniowo przywraca dużą część zdrowia.',
+            'Tak jak Saraceni nie mają Browaru ani Miodu Pitnego. W Suszarni robią za to Przyprawy, które z każdym posiłkiem dodają Energii i Wytrzymałości.',
           ],
         },
       },
@@ -489,12 +428,13 @@ export const plKnowledge = {
       rule: 'Co',
       others: 'Inne narody',
       basis: 'Zamiast: {name}',
+      fatigue: 'Utrata Energii i Wytrzymałości',
       better: 'zaleta',
       worse: 'wada',
       own: 'Unikalne',
       unique: {
         goods: 'Nowe przedmioty',
-        rest: 'Tylko u niektórych narodów',
+        works: 'Budynki, zawody i pojazdy',
         names: { goats: 'Hodowla kóz' },
       },
       has: 'ma',
@@ -533,11 +473,12 @@ export const plKnowledge = {
         ingredient: 'Składnik',
         experience: 'Premia do doświadczenia',
         drillLimit: 'Limit musztry',
-        practice: 'Doszkalanie w zawodzie',
+        practice: 'Doskonalenie fachu',
         ground: 'Teren pod budowę',
         averageGround: 'Średni rozmiar',
         averageHealth: 'Średnie zdrowie',
-        fatigue: 'Utrata Energii i Wytrzymałości',
+        marchFatigue: 'Zmęczenie marszem',
+        fightFatigue: 'Zmęczenie walką',
         damageTaken: 'Otrzymywane obrażenia',
         arrowBlock: 'Blok strzał bez tarczy',
         marchPace: 'Tempo marszu',
@@ -563,8 +504,6 @@ export const plKnowledge = {
         workshops: 'Warsztaty',
         fight: 'Walka',
         drill: 'Musztra za Monetę',
-        march: 'Marsz',
-        ownBlows: 'Ciosy i strzały',
         buildMaterial: 'każdy z materiałem na budowę',
       },
       values: {
@@ -578,8 +517,10 @@ export const plKnowledge = {
         upTo: 'do {value}',
         perMinute: '{value}/min',
         perStep: '{value} na krok',
+        freeLoad: 'bez kary za ładunek',
       },
       notes: {
+        freeLoad: 'Zwykle ładunek w rękach dodaje {value} do każdego kroku.',
         production: 'Liczony od podstawy, bez premii za doświadczenie i narzędzia.',
         workshops: 'Zawody i towary odblokowują się w zwykłym tempie.',
         huntYield: 'Zaokrąglane w dół.',

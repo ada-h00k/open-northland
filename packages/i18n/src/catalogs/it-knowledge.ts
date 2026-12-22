@@ -393,133 +393,60 @@ export const itKnowledge = {
       },
       stories: {
         viking: {
-          lead: 'I Vichinghi vivono di mare e di bosco. La loro terra è povera, perciò pescano, tagliano legna e salpano per il resto. Imparano a combattere da bambini e sul ponte di una nave si sentono a casa.',
-          reasons: [
-            {
-              what: 'Pesce e legno',
-              why: 'Tutti conoscono barca e ascia fin da piccoli. Pescatori ed Estrattori di legno lavorano più in fretta e non rallentano sotto il carico.',
-            },
-            {
-              what: 'Idromele',
-              why: 'Ogni viaggio finisce con un banchetto, perciò i Birrai ne producono di più.',
-            },
-            {
-              what: 'Combattimento',
-              why: 'Imparano la guerra in battaglia, non al campo di addestramento. Lì fanno esperienza più in fretta, colpiscono più rapidi con la Spada corta e i propri colpi non li stancano. Anche i loro pugni fanno male.',
-            },
-            {
-              what: 'Nave',
-              why: 'La costruiscono per i lunghi viaggi: è più veloce, più robusta e porta un equipaggio più grande.',
-            },
+          lead: 'I Vichinghi sono guerrieri e navigatori che andavano a far bottino lontano, oltre il mare. Hanno quasi tutti i bonus nel combattimento e nella navigazione, perciò giocali in modo aggressivo fin dall’inizio.',
+          lines: [
+            'Vivevano sul mare e costruivano in legno. Il loro Pescatore e il loro Estrattore di legno lavorano più in fretta che negli altri popoli e non rallentano quando portano merci.',
+            'Un Birraio vichingo ricava più Idromele dalla stessa quantità di materiali, e con l’Idromele Energia e Resistenza calano più lentamente.',
+            'Facevano esperienza nelle spedizioni, perciò in combattimento la guadagnano molto più in fretta degli altri. Colpi e tiri non costano loro né Energia né Resistenza, così possono combattere più a lungo.',
+            'Con la Spada corta colpiscono più in fretta degli altri, perciò all’inizio basa l’esercito sugli spadaccini. Contro un nemico in Cotta di maglia o Armatura di piastre questa spada è troppo debole. Uomini e donne infliggono anche più danni con i pugni.',
+            'Prima dello scontro possono scagliare un’Ascia da lancio, che stordisce chi colpisce e lo blocca sul posto per qualche secondo. Dopo l’Infuso del berserker chi combatte in mischia va in furia: colpisce e cammina più in fretta e i nemici lo feriscono di meno. Poi resta indebolito per un momento.',
+            'Costruivano alcune delle migliori navi del loro tempo. La loro Nave è più veloce, più resistente e porta più persone, e dal ponte possono tirare più arcieri. Sulle mappe con l’acqua sono in vantaggio sia nel trasporto sia in battaglia.',
           ],
         },
         frank: {
-          lead: 'I Franchi sono una culla della civiltà: laboriosi, tenaci e ben organizzati. Perciò costruiscono città compatte e solide e schierano un esercito ben equipaggiato.',
-          reasons: [
-            {
-              what: 'Laboratori',
-              why: "Il mestiere passa dal maestro all'apprendista e la corporazione vigila sulla qualità. Gli artigiani fanno esperienza più in fretta.",
-            },
-            {
-              what: 'Armerie',
-              why: "Tutto il regno lavora per l'esercito, perciò dagli stessi materiali escono più spade, Lance di ferro, Cotte di maglia e Armature di piastre.",
-            },
-            {
-              what: 'Fanteria pesante',
-              why: "Il soldato si addestra subito con l'equipaggiamento completo. Sa incassare un colpo e deviare una freccia, ma marcia più lento.",
-            },
-            {
-              what: 'Caccia',
-              why: 'Qui della selvaggina non si spreca nulla, perciò la caccia rende di più.',
-            },
-            {
-              what: 'Bambini',
-              why: 'A tavola qui nessuno risparmia, quindi un bambino richiede più cibo.',
-            },
-            {
-              what: 'Edifici',
-              why: 'Le loro città sono fitte, dietro le mura. Le case occupano poco spazio e resistono a lungo.',
-            },
+          lead: 'I Franchi sono una culla della civiltà: laboriosi, tenaci e ben organizzati. I loro artigiani fanno esperienza in fretta, e l’esercito marcia lento ma resiste a molto.',
+          lines: [
+            'Nelle botteghe raggiungono prima la piena abilità, e un artigiano esperto produce più merci. Nuove professioni e merci si sbloccano però al ritmo normale.',
+            'Le spade franche erano apprezzate in tutta Europa. Dalla stessa quantità di materiali i Franchi ricavano più armi e armature: Spade corte e lunghe, Lance di ferro, Cotte di maglia e Armature di piastre.',
+            'Un soldato subisce meno danni e blocca alcune frecce anche senza scudo, perciò rende bene in prima linea. Marcia però più lento degli altri: non raggiunge un nemico in fuga e può non tornare in tempo a difendere l’insediamento.',
+            'I figli costano loro più cibo e l’insediamento cresce più lentamente. Aiutano i Cacciatori, che dalla caccia riportano di più.',
+            'Gli edifici dei Franchi sono in media i più piccoli di tutti, e solo i Bizantini ne hanno di più resistenti. Trovano posto facilmente su una mappa stretta e sono difficili da abbattere.',
+            'Solo i Franchi producono la Birra. A chi la beve la Socialità non cala per un bel po’, perciò lascia meno spesso il lavoro per parlare con qualcuno.',
           ],
         },
         byzantine: {
-          lead: "I Bizantini hanno ereditato dall'impero città, scuole e un tesoro pieno. Preferiscono pagare, pianificare e fortificarsi piuttosto che rischiare una battaglia in campo aperto.",
-          reasons: [
-            {
-              what: 'Monete e attrezzi',
-              why: "Lo stato si regge sull'oro e sui buoni attrezzi, perciò i laboratori ne producono di più con gli stessi materiali.",
-            },
-            {
-              what: 'Addestramento',
-              why: "L'esercito è di mestiere e si addestra a pagamento. Una Moneta dà più esperienza e può completare la formazione di un soldato, ma il combattimento gli insegna meno.",
-            },
-            {
-              what: 'Scuola',
-              why: 'Il mestiere si impara anche dai libri, perciò a Scuola ci si può perfezionare nella propria professione.',
-            },
-            {
-              what: 'Spada e catapulta',
-              why: "Si preparano a nemici corazzati e agli assedi. La Spada lunga penetra meglio la Cotta di maglia e l'Armatura di piastre, e la loro catapulta lancia fuoco.",
-            },
-            { what: 'Bambini', why: 'Studiano a lungo e con impegno, e questo costa più cibo.' },
-            {
-              what: 'Edifici',
-              why: 'Costruiscono in grande e per generazioni. Le case sono robuste ma occupano più spazio di tutte.',
-            },
+          lead: 'Bisanzio era uno degli stati più ricchi del Medioevo e manteneva un esercito di professionisti pagato in oro. I Bizantini partono lentamente, perciò all’inizio difenditi e cresci, e attacca solo con un esercito addestrato.',
+          lines: [
+            'La moneta d’oro bizantina circolò per secoli in Europa e in Medio Oriente, perciò dalla stessa quantità di materiali coniano più Monete. Producono anche più Attrezzi di ferro, e puoi darli prima ai lavoratori.',
+            'L’addestramento nella Caserma dà ai loro soldati più esperienza che agli altri, e solo loro possono raggiungere così quella piena. In combattimento imparano invece più lentamente, perciò spendi le Monete nell’addestramento prima di attaccare.',
+            'Solo tra i Bizantini un lavoratore può affinare il suo mestiere nella Scuola. Gran parte dell’esperienza la ottiene lì, il resto lavorando.',
+            'Con la Spada lunga feriscono di più i nemici in Cotta di maglia e Armatura di piastre, e solo i loro arcieri incendiano le frecce con il Fuoco greco. Al posto della Catapulta comune costruiscono la Catapulta bizantina: è più veloce, infligge più danni e lancia proiettili infuocati.',
+            'Per un figlio serve loro più cibo, perciò all’inizio mancano persone sia per il lavoro sia per l’esercito.',
+            'Costantinopoli era famosa per le sue mura possenti, e gli edifici bizantini sono in media i più resistenti di tutti. Occupano però di gran lunga più spazio, e su una mappa stretta il terreno finisce presto.',
           ],
         },
         saracen: {
-          lead: 'I Saraceni sono cresciuti in cammino, tra il pascolo e il pozzo. Sanno portare con sé tutto ciò che possiedono, perciò hanno un equipaggiamento leggero e un esercito resistente alla marcia.',
-          reasons: [
-            {
-              what: 'Esercito leggero',
-              why: "Nel caldo un'armatura pesante logora più del nemico. Le loro armi e armature pesano meno e la marcia costa meno forze.",
-            },
-            {
-              what: 'Spada e arco',
-              why: "Colpiscono e si ritirano. La Spada corta e l'Arco corto fanno più male, ma con quella spada non portano lo scudo e subiscono colpi più duri.",
-            },
-            {
-              what: 'Allevamento',
-              why: 'Il gregge è la loro ricchezza. Un solo pasto fa riprodurre tutte le specie insieme, e solo loro allevano capre.',
-            },
-            {
-              what: 'Esploratore',
-              why: "Nel deserto vince chi vede l'altro per primo, perciò i loro Esploratori vedono più lontano.",
-            },
-            {
-              what: 'Edifici',
-              why: "Trovano l'acqua anche nella sabbia, perciò un Pozzo sta su ogni terreno. Le case sono piccole e leggere, quindi più facili da abbattere.",
-            },
+          lead: 'I Saraceni sono un popolo nomade che vive di allevamento e di commercio. Il loro esercito si stanca poco in marcia e può attaccare lontano dall’insediamento, ma gli edifici sono facili da abbattere.',
+          lines: [
+            'I nomadi vivevano delle loro greggi. Con un Allevatore saraceno, dopo un solo pasto si riproducono tutte le specie insieme, mentre negli altri popoli solo una. Solo i Saraceni allevano anche capre, che danno carne e cuoio.',
+            'L’Esploratore vede più lontano che negli altri popoli, così scopri prima la mappa e noti prima l’avversario.',
+            'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
+            'Armi e armature li rallentano meno degli altri. In marcia perdono Energia e Resistenza più lentamente, perciò sono pronti a combattere anche dopo una lunga strada.',
+            'Con la Spada corta e l’Arco corto infliggono più danni degli altri. Con la Spada corta combattono però senza scudo, perciò non mandare gli spadaccini dritti contro gli arcieri nemici. Prima dello scontro possono lanciare un Giavellotto, che ferisce gravemente ma basta solo per pochi lanci.',
+            'Gli edifici sono piccoli e l’insediamento trova posto facilmente, ma sono altrettanto facili da abbattere. Attacca per primo e combatti sul terreno dell’avversario.',
+            'I Saraceni commerciavano in spezie, perciò al posto dell’Idromele della Distilleria hanno le Spezie dell’Essiccatoio. A ogni pasto danno a un colono Energia e Resistenza in più.',
           ],
         },
         egypt: {
-          lead: 'Gli Egizi innalzano tombe e templi da generazioni, perciò nessuno conosce la pietra come loro. I sacerdoti vi hanno aggiunto il sapere su erbe, veleni e cure.',
-          reasons: [
-            {
-              what: 'Pietra e metalli',
-              why: 'Qui cave e miniere lavorano da sempre. Gli Estrattori di pietra, ferro e oro lavorano più in fretta e non rallentano sotto il carico.',
-            },
-            {
-              what: 'Edilizia',
-              why: 'Tutti sono abituati ai grandi cantieri. I Costruttori lavorano più in fretta, e i portatori e chiunque porti materiale da costruzione prendono più pezzi alla volta.',
-            },
-            {
-              what: 'Vasellame',
-              why: "Il fiume lascia l'argilla migliore, perciò dagli stessi materiali esce più Vasellame.",
-            },
-            {
-              what: 'Lancia',
-              why: 'È la loro arma fin dalle guerre più antiche, perciò colpiscono più in fretta.',
-            },
-            {
-              what: 'Veleno e balsamo',
-              why: 'I sacerdoti conoscono le erbe che uccidono e quelle che curano.',
-            },
-            {
-              what: 'Edifici',
-              why: "Scavano un Pozzo su ogni terreno. Le case di mattoni essiccati sono un po' più piccole ma meno resistenti.",
-            },
+          lead: 'L’Egitto è un’antica civiltà nota per gli edifici monumentali e la medicina progredita. Gli Egizi ampliano in fretta l’insediamento, e in guerra usano Veleno e Balsamo curativo, che nessun altro popolo ha.',
+          lines: [
+            'Piramidi e templi richiedevano enormi quantità di pietra, perciò l’Estrattore egizio cava più in fretta la pietra, e anche ferro e oro. E non rallenta quando li trasporta.',
+            'Il Costruttore lavora più in fretta che negli altri popoli, e i Trasportatori e chiunque porti materiale da costruzione prendono più merci alla volta. I nuovi edifici sorgono in fretta, e dopo un attacco è più facile ricostruire l’insediamento.',
+            'Un Vasaio egizio ricava più Vasellame dalla stessa quantità di materiali.',
+            'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
+            'Le case comuni in Egitto erano di mattoni essiccati, non di pietra, perciò gli edifici egizi sono facili da abbattere. Lascia una parte dell’esercito a difendere l’insediamento.',
+            'La fanteria egizia combatteva soprattutto con le lance, perciò con la Lancia di legno e la Lancia di ferro attaccano più in fretta degli altri. Possono avvelenare le armi con il Veleno, e il nemico colpito continua a perdere salute per qualche secondo. Dai ai feriti il Balsamo curativo, che ridà a poco a poco gran parte della salute.',
+            'Come i Saraceni non hanno né Distilleria né Idromele. Nell’Essiccatoio producono invece le Spezie, che a ogni pasto danno Energia e Resistenza in più.',
           ],
         },
       },
@@ -528,12 +455,13 @@ export const itKnowledge = {
       rule: 'Cosa',
       others: 'Altri popoli',
       basis: 'Al posto di: {name}',
+      fatigue: 'Perdita di Energia e Resistenza',
       better: 'vantaggio',
       worse: 'svantaggio',
       own: 'Unici',
       unique: {
         goods: 'Nuovi oggetti',
-        rest: 'Solo per alcuni popoli',
+        works: 'Edifici, professioni e veicoli',
         names: { goats: 'Allevamento di capre' },
       },
       has: 'presente',
@@ -572,11 +500,12 @@ export const itKnowledge = {
         ingredient: 'Ingrediente',
         experience: 'Bonus di esperienza',
         drillLimit: 'Limite di addestramento',
-        practice: 'Perfezionamento nella professione',
+        practice: 'Affinare il mestiere',
         ground: 'Terreno edificabile',
         averageGround: 'Dimensione media',
         averageHealth: 'Salute media',
-        fatigue: 'Perdita di Energia e Resistenza',
+        marchFatigue: 'Fatica di marcia',
+        fightFatigue: 'Fatica in battaglia',
         damageTaken: 'Danni subiti',
         arrowBlock: 'Blocco delle frecce senza scudo',
         marchPace: 'Ritmo di marcia',
@@ -602,8 +531,6 @@ export const itKnowledge = {
         workshops: 'Botteghe',
         fight: 'Combattimento',
         drill: 'Addestramento per Moneta',
-        march: 'Marcia',
-        ownBlows: 'Colpi e tiri',
         buildMaterial: 'chiunque porti materiale da costruzione',
       },
       values: {
@@ -617,8 +544,10 @@ export const itKnowledge = {
         upTo: 'fino a {value}',
         perMinute: '{value}/min',
         perStep: '{value} per passo',
+        freeLoad: 'nessuna penalità di carico',
       },
       notes: {
+        freeLoad: 'Di norma un carico in mano aggiunge {value} a ogni passo.',
         production: 'Calcolato sulla resa di base, senza i bonus di esperienza e attrezzi.',
         workshops: 'Professioni e beni si sbloccano al ritmo usuale.',
         huntYield: 'Arrotondato per difetto.',

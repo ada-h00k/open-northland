@@ -221,7 +221,7 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
       group: 'vehicles',
       label,
       subjects: own,
-      basis: formatMessage(copy().basis, { name: common.name }),
+      gloss: formatMessage(copy().basis, { name: common.name }),
       ...(relative === undefined ? {} : { relative }),
       standard,
       read: (tribe) => {
