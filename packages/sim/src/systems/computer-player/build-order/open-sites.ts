@@ -38,12 +38,11 @@ export interface OpenSites {
   readonly full: boolean;
 }
 
-/** The {@link OpenSites} of a seat standing on `base` whose open sites are `sites`. */
+/** The {@link OpenSites} of a seat whose open sites are `sites`. */
 export function countOpenSites(
   world: World,
   ctx: SystemContext,
   player: number,
-  base: Entity,
   owned: readonly Entity[],
   sites: readonly Entity[],
   order: BuildOrder,
@@ -60,7 +59,7 @@ export function countOpenSites(
   const ringOpen = apart && crewRoom && ringTowers.length < towerRingSites(world, ctx, player);
   const paced = sites.length - homes.beyond - ringTowers.length;
   const paceTaken = paced >= cap;
-  const earnedOpen = earnedSiteOpen(base, profile, paced, cap);
+  const earnedOpen = earnedSiteOpen(profile, paced, cap);
   return {
     cap,
     paced,

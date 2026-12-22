@@ -86,7 +86,7 @@ export function runBuildOrder(
     const papered = paperedOpening(world, ctx, terrain, player, owned, base, order, statusesNow());
     if (papered !== null) return started(papered);
   }
-  const open = countOpenSites(world, ctx, player, base, owned, sites, order, profile);
+  const open = countOpenSites(world, ctx, player, owned, sites, order, profile);
   // A step placed at its unlock goes up over the pace; a profile's free-site pause still holds it.
   const unlockDue = atUnlockPending(world, ctx, order, owned);
   if (!unlockDue && open.full) return [];

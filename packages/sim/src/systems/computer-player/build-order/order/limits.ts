@@ -1,7 +1,7 @@
 import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { ComputerProfile } from '../../difficulty.js';
 import { LATE_GAME_FROM_TICKS, SITES_GROW_FROM_TICKS } from '../../game-phase.js';
-import type { BuildOrderEntry } from './entries.js';
+import type { PlaceEntry } from './entries.js';
 
 /** The warehouse tiers a seat with no base puts up, best first: the headquarters declares an empty
  *  construction bill and would raise for free, so a warehouse takes the goods hub over instead. Owner
@@ -9,7 +9,7 @@ import type { BuildOrderEntry } from './entries.js';
 export const BASE_REPLACEMENT_IDS: readonly string[] = ['stock_02', 'stock_01', 'stock_00'];
 
 /** The replacement's placement modifiers; `building` names the top tier and `count` is structural. */
-export const BASE_REPLACEMENT_ENTRY: Extract<BuildOrderEntry, { kind: 'place' }> = {
+export const BASE_REPLACEMENT_ENTRY: PlaceEntry = {
   kind: 'place',
   building: 'stock_02',
   count: 1,

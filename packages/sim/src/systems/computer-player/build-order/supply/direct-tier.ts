@@ -9,6 +9,7 @@ import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
 import { homeStockOf } from '../../home-stock.js';
 import { militaryDeadlineTick } from '../../military/deadline.js';
 import { enabledTiersAbove } from '../../top-tier.js';
+import type { BuildDecision } from '../decision.js';
 import type { BuildOrderEntry } from '../order/entries.js';
 import { seatDefenceFirst } from '../order/seat-order.js';
 import { goodsMadeBy, sourcedTiers } from './bill-sources.js';
@@ -30,15 +31,8 @@ const EARLY_ATTACKS_BEFORE_TICKS = MID_GAME_FROM_TICKS;
  * ring keeps the lower tier while the seat's attacks come early ({@link attacksComeEarly}), and a home its
  * step's: the housing lane paces the home tiers by the seat's food (`../steps/housing.ts`).
  */
-export function directTier(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  owned: readonly Entity[],
-  tribe: number,
-  entry: PlacingEntry,
-  made: () => ReadonlySet<number>,
-): BuildingType | undefined {
+export function directTier(decision: BuildDecision, entry: PlacingEntry): BuildingType | undefined {
+  const { world, ctx, player, owned, tribe, made } = decision;
   const base = buildingTypeByContentId(ctx.content, entry.building);
   if (base?.upgradeTarget === undefined || base.kind === BUILDING_KIND.home) return base;
   const index = contentIndex(ctx.content);

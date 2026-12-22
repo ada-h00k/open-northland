@@ -44,11 +44,11 @@ export function passesOver(ctx: SystemContext, entry: BuildOrderEntry, tribe: nu
 
 /** The {@link Verdict} on an unmet `entry` its line may pass over ({@link passesOver}). */
 export function searchVerdict(decision: BuildDecision, entry: BuildOrderEntry): Verdict {
-  const { world, ctx, player, owned, tribe, made } = decision;
+  const { ctx, player, tribe } = decision;
   switch (entry.kind) {
     case 'place': {
       if (!placementPassesOver(ctx, entry, tribe)) return ACTS;
-      const type = directTier(world, ctx, player, owned, tribe, entry, made);
+      const type = directTier(decision, entry);
       if (type === undefined) return ACTS;
       const spot = placementSpot(decision, type, entry);
       return spot === null
@@ -83,12 +83,12 @@ export function housingCommand(decision: BuildDecision, entry: HousingEntry): Pl
  * picks. Nothing while the entry's own tier is not enabled yet.
  */
 export function coverageCommand(decision: BuildDecision, entry: CoverageEntry): PlayerCommand | null {
-  const { world, ctx, player, owned, tribe, made } = decision;
+  const { world, ctx, player, owned, tribe } = decision;
   const base = buildingTypeByContentId(ctx.content, entry.building);
   if (base === undefined) return null; // unreachable after 'skip', kept for the type system
   if (!buildingEnabled(world, ctx, player, tribe, base.typeId)) return null;
   const lowerTier = entry.kind === 'towerCoverage' && entry.lowerTier === true;
-  const type = lowerTier ? base : (directTier(world, ctx, player, owned, tribe, entry, made) ?? base);
+  const type = lowerTier ? base : (directTier(decision, entry) ?? base);
   const coverage = coverageOf(world, ctx, player, entry);
   if (coverage.by === 'tower') return towerCommand(decision, coverage, type, lowerTier ? undefined : base);
   const spotFor = coverageSpotSearch(decision, type, coverage);

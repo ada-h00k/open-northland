@@ -246,9 +246,9 @@ export class LineWalk {
   private stepCommand(line: BuildLine, step: number, entry: BuildOrderEntry): PlayerCommand | null {
     switch (entry.kind) {
       case 'place': {
-        const { world, ctx, player, owned, searches, made, decision } = this.at;
+        const { ctx, player, searches, decision } = this.at;
         if (decision === null || searches.waits(line.id, step, ctx.tick)) return null;
-        const type = directTier(world, ctx, player, owned, decision.tribe, entry, made);
+        const type = directTier(decision, entry);
         if (type === undefined) return null; // unreachable after 'skip', kept for the type system
         const spot = placementSpot(decision, type, entry);
         searches.searched(line.id, step, ctx.tick, spot !== null, true);

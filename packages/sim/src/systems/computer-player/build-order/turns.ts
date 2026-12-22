@@ -13,6 +13,7 @@ import {
   type BuildOrderEntry,
   isLaneEntry,
   type LineStatuses,
+  type PlaceEntry,
   type StepHold,
 } from './order/entries.js';
 import { DEFENCE_LINES } from './order/seat-order.js';
@@ -55,7 +56,7 @@ export const TURN = {
 } as const;
 
 /** Whether `entry` goes up at its building's unlock ({@link BuildOrderEntry} `atUnlock`). */
-export function atUnlockStep(entry: BuildOrderEntry): entry is Extract<BuildOrderEntry, { kind: 'place' }> {
+export function atUnlockStep(entry: BuildOrderEntry): entry is PlaceEntry {
   return entry.kind === 'place' && entry.atUnlock === true;
 }
 

@@ -1,5 +1,5 @@
 import { LATE_GAME_FROM_TICKS, LATE_LATE_GAME_SETTLERS, minutesToTicks } from '../../game-phase.js';
-import type { BuildOrder, BuildOrderEntry, PlacementAffinity, StepHold } from './entries.js';
+import type { BuildOrder, BuildOrderEntry, PlaceEntry, PlacementAffinity, StepHold } from './entries.js';
 import { MILITARY_LINE } from './military-line.js';
 
 /** How near a water-drinking workshop (the bakery, the brewery, the animal farm) a well must stand to
@@ -35,7 +35,7 @@ const IRON_AND_WOOD: readonly PlacementAffinity[] = [
  *  has one. `cap` only caps the seat's wells: one for the opening mill and bakeries and one for every
  *  other water-drinking building the order raises up to this step, counted as if the lines ran one after
  *  another, so it bounds the wells rather than matching the other lines' progress. */
-function wellBeside(building: string, cap: number): Extract<BuildOrderEntry, { kind: 'place' }> {
+function wellBeside(building: string, cap: number): PlaceEntry {
   return {
     kind: 'place',
     building: 'work_well_00',
@@ -46,7 +46,7 @@ function wellBeside(building: string, cap: number): Extract<BuildOrderEntry, { k
 }
 
 /** The mason hut, by the stone its gatherers work. */
-const MASON_HUT: Extract<BuildOrderEntry, { kind: 'place' }> = {
+const MASON_HUT: PlaceEntry = {
   kind: 'place',
   building: 'work_mason_hut_00',
   count: 1,
@@ -88,7 +88,7 @@ const SECOND_ARMORY_FROM_SETTLERS = LATE_LATE_GAME_SETTLERS;
  *  an hour, about what one brewery brews (measured), so unlike the hive and the well a brewery never shares
  *  one. Placed whatever the crews of those standing, whose herbalists beyond the first work only while herbs
  *  run short (`../../workforce/staffing-rows.ts`). */
-function herbHuts(count: number): Extract<BuildOrderEntry, { kind: 'place' }> {
+function herbHuts(count: number): PlaceEntry {
   return {
     kind: 'place',
     building: 'work_herb_hut',
@@ -225,7 +225,7 @@ export const SECOND_TOP_POTTERY: BuildOrderEntry = {
 };
 
 /** Mints up to `count`, by the gold. */
-function mints(count: number): Extract<BuildOrderEntry, { kind: 'place' }> {
+function mints(count: number): PlaceEntry {
   return {
     kind: 'place',
     building: 'work_coin_mint',

@@ -300,20 +300,7 @@ function boundedSpot(
   const { world, ctx, terrain, player, owned, anchor, tribe } = search;
   const tuning = seatTuning(world, player);
   const settlement = buildReach(world, owned, anchor, tuning.reachNodes);
-  const target = searchCentre(
-    world,
-    ctx,
-    terrain,
-    player,
-    owned,
-    anchor,
-    settlement,
-    type,
-    tribe,
-    entry,
-    acceptor,
-    search.underFire(),
-  );
+  const target = searchCentre(search, type, entry, settlement, acceptor);
   if (target === null) return null;
   const { within } = target;
   const home = seatBaseLand(world, ctx, terrain, player);

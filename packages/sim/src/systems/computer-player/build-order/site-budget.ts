@@ -60,7 +60,7 @@ export function homeSiteBudget(
   siteCap: number,
   apart: boolean,
 ): { readonly beyond: number; readonly open: boolean } {
-  const entry = order.lines.flatMap((line) => line.steps).find((step) => step.kind === 'housing');
+  const entry = orderSteps(order).find((step) => step.kind === 'housing');
   if (entry?.kind !== 'housing') return { beyond: 0, open: false };
   const chain = homeTiersOf(ctx.content, entry);
   const homes = sites.filter((e) => chain.has(world.get(e, Building).buildingType)).length;
@@ -103,15 +103,9 @@ export function homesApart(profile: ComputerProfile, tick: number): boolean {
 export const EARNED_WORKSHOP_EXTRA_SITES = 1;
 
 /** Whether a seat at `sites` open sites of its pace's `siteCap` may still open one for an earned workshop:
- *  only with a base and a profile that never pauses between sites, since the slower profiles' pace is their
- *  throttle. */
-export function earnedSiteOpen(
-  base: Entity | null,
-  profile: ComputerProfile,
-  sites: number,
-  siteCap: number,
-): boolean {
-  return base !== null && profile.freeSitePauseTicks === 0 && sites < siteCap + EARNED_WORKSHOP_EXTRA_SITES;
+ *  only on a profile that never pauses between sites, since the slower profiles' pace is their throttle. */
+export function earnedSiteOpen(profile: ComputerProfile, sites: number, siteCap: number): boolean {
+  return profile.freeSitePauseTicks === 0 && sites < siteCap + EARNED_WORKSHOP_EXTRA_SITES;
 }
 
 /** Whether the seat's free site still waits out its profile's {@link ComputerProfile.freeSitePauseTicks}: the

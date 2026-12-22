@@ -7,7 +7,6 @@ import { withinNodeRadius } from '../../../../nav/node-circle.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SpotAcceptor } from '../../../ai-shared/building-spot.js';
 import { countedTiers, goodTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
-import type { EnemyFire } from '../../../ai-shared/military/defence/index.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { shipYardProbe } from '../../../footprint/placement/vehicle-site.js';
@@ -17,7 +16,8 @@ import { SHIP_JOINERY_SHORE_RINGS, smallestShipHouse } from '../../joinery-role.
 import { knownResourceTest, nearestLiveResource } from '../../live-resources.js';
 import { coastsOf, seaRouteOf } from '../../sea-route.js';
 import { workedDeposit } from '../../workforce/collectors/anchor.js';
-import type { BuildOrderEntry, PlacementAffinity } from '../order/entries.js';
+import type { SeatGround } from '../decision.js';
+import type { PlaceEntry, PlacementAffinity } from '../order/entries.js';
 import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../order/limits.js';
 import { type BuildReach, buildReach } from './reach.js';
 
@@ -31,15 +31,11 @@ export type SpotBound = ((x: number, y: number) => boolean) | null;
  *  placement exists to serve. A `resource` deposit is the one the seat's gatherers of it work
  *  ({@link workedDeposit}), else the one nearest `from`. */
 function affinityNode(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  from: HalfCellNode,
+  { world, ctx, terrain, player, owned }: SeatGround,
   type: BuildingType,
-  entry: Extract<BuildOrderEntry, { kind: 'place' }>,
+  entry: PlaceEntry,
   affinity: Exclude<PlacementAffinity, { kind: 'shore' }>,
+  from: HalfCellNode,
 ): HalfCellNode | null {
   switch (affinity.kind) {
     case 'building': {
@@ -95,13 +91,7 @@ const SHORE_SPOT_SPAN_NODES = Math.ceil((3 * SHORE_SPOT_RINGS) / 2);
  * same way. Null when no such water lies within {@link SHORE_SEARCH_RADIUS_NODES}.
  */
 function shoreTarget(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-  tribe: number,
+  { world, ctx, terrain, player, owned, anchor, tribe }: SeatGround,
   accept: (x: number, y: number) => boolean,
 ): { readonly node: HalfCellNode; readonly home: number } | null {
   const route = seaRouteOf(world, ctx, player);
@@ -224,26 +214,20 @@ function mapCentreNode(terrain: TerrainGraph): HalfCellNode {
  *  the ship water a `shore` affinity found, on the seat's continent. Null when a `shore` affinity finds
  *  no water, since a spot anywhere else would serve no ship. */
 export function searchCentre(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-  reach: BuildReach,
+  ground: SeatGround,
   type: BuildingType,
-  tribe: number,
-  entry: Extract<BuildOrderEntry, { kind: 'place' }>,
+  entry: PlaceEntry,
+  reach: BuildReach,
   acceptor: SpotAcceptor,
-  underFire: EnemyFire,
 ): { centre: HalfCellNode; within: SpotBound } | null {
+  const { terrain, anchor } = ground;
   const anchors: HalfCellNode[] = [];
   let firstDeposit: HalfCellNode | null = null;
   let within: SpotBound = null;
   for (const affinity of entry.near ?? []) {
     if (affinity.kind === 'shore') {
-      const accept = acceptor.around(underFire, anchor, SHORE_SEARCH_RADIUS_NODES + SHORE_SPOT_SPAN_NODES);
-      const shore = shoreTarget(world, ctx, terrain, player, owned, anchor, tribe, accept);
+      const span = SHORE_SEARCH_RADIUS_NODES + SHORE_SPOT_SPAN_NODES;
+      const shore = shoreTarget(ground, acceptor.around(ground.underFire(), anchor, span));
       if (shore === null) return null;
       const { node, home } = shore;
       anchors.push(node);
@@ -253,7 +237,7 @@ export function searchCentre(
       continue;
     }
     const from = affinity.kind === 'resource' ? (firstDeposit ?? anchor) : anchor;
-    const node = affinityNode(world, ctx, terrain, player, owned, from, type, entry, affinity);
+    const node = affinityNode(ground, type, entry, affinity, from);
     if (node === null) continue;
     anchors.push(node);
     if (affinity.kind === 'resource') firstDeposit ??= node;

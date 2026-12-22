@@ -5,7 +5,7 @@ import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
 import { houseNationOf, placingHouse } from '../../../readviews/house.js';
 import { houseOnAnyGround } from '../../../readviews/tribes/nation-traits.js';
-import type { BuildOrder, BuildOrderEntry, LineStatuses } from '../order/entries.js';
+import type { BuildOrder, BuildOrderEntry, LineStatuses, PlaceEntry } from '../order/entries.js';
 import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../order/limits.js';
 
 /** A seat with fewer buildable grass nodes than this within {@link BUILD_SEARCH_MAX_RADIUS_NODES} of its
@@ -23,7 +23,7 @@ export function grassBound(
   content: ContentSet,
   type: BuildingType,
   tribe: number | undefined,
-  entry?: Extract<BuildOrderEntry, { kind: 'place' }>,
+  entry?: PlaceEntry,
 ): boolean {
   if (entry?.ground === 'plantable') return true;
   if (!type.buildOnBioPattern) return false;

@@ -27,6 +27,7 @@ import {
   type BuildOrderEntry,
   isLaneEntry,
   type LineStatuses,
+  type PlaceEntry,
   type StepHold,
   stepKey,
 } from '../order/entries.js';
@@ -194,7 +195,7 @@ function copyAwaitsCrews(
   ctx: SystemContext,
   player: number,
   owned: readonly Entity[],
-  entry: Extract<BuildOrderEntry, { kind: 'place' }>,
+  entry: PlaceEntry,
 ): boolean {
   if (entry.role !== undefined || entry.aheadOfCrews === true) return false;
   const type = buildingTypeByContentId(ctx.content, entry.building);
