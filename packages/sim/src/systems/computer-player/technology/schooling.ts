@@ -50,7 +50,7 @@ const NONE: Enrolment = { kind: 'none' };
  * discovered trade the school teaches is filled by a pupil already in its lesson, counted once, or else
  * by a spare man sent to the nearest standing school with a free seat (its `schoolSize`, counting every
  * order there and this decision's pupils), the man least practised in other trades first. The graduate
- * qualifies for the slot and is posted by the next allocation.
+ * is posted by the seat's assistant as he leaves (`../workforce/index.ts`), else by the next allocation.
  */
 export class Schooling {
   private pupils: Map<number, number> | undefined;

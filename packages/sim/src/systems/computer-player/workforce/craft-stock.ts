@@ -174,13 +174,18 @@ function bagsLacking(reads: StockReads, target: BaggedTarget, good: number): num
   return target.most === undefined ? lacking : Math.min(lacking, target.most);
 }
 
-/** The stock of `good` counted toward `target`. For a bagged one no more than its own men lack and the
- *  spare, so a glut of one of two goods never hides the lack of the other. */
-function countedUnits(reads: StockReads, target: StockTarget, good: number): number {
-  const units = reads.units(good);
-  return target.kind === 'bagged'
-    ? Math.min(units, bagsLacking(reads, target, good) + (target.spare ?? 0))
-    : units;
+/** A bagged `want` for those of its goods alone that the type may make and whose stock falls short of the men
+ *  lacking them and the spare, so a glut of one brew neither hides the lack of another nor grows with it.
+ *  Any other want stands as planned. */
+function lackingGoods(reads: StockReads, want: StockWant, products: readonly number[]): StockWant {
+  const { target } = want;
+  if (target.kind !== 'bagged') return want;
+  const goods = want.goods.filter((id) => {
+    const good = reads.typeOf(id);
+    if (good === undefined || !products.includes(good)) return false;
+    return reads.units(good) < bagsLacking(reads, target, good) + (target.spare ?? 0);
+  });
+  return { ...want, goods };
 }
 
 /** The percent of its class's arms an army target is for. */
@@ -222,15 +227,14 @@ function liveWants(
   current: readonly (readonly number[])[],
 ): LiveWant[] {
   const live: (LiveWant & { readonly rank: number })[] = [];
-  for (const [order, want] of plan.wants.entries()) {
+  for (const [order, planned] of plan.wants.entries()) {
+    const want = lackingGoods(reads, planned, products);
     if (want.until !== undefined && reads.earned(want.until)) continue;
     const goods = typesOf(reads, want.goods, products);
     if (goods.length === 0) continue;
     const target = targetUnits(reads, want.target, goods);
     if (target <= 0) continue;
-    const stock = sumOver(typesOf(reads, want.counts ?? want.goods), (good) =>
-      countedUnits(reads, want.target, good),
-    );
+    const stock = sumOver(typesOf(reads, want.counts ?? want.goods), (good) => reads.units(good));
     const held = current.some((selected) => sameGoods(selected, goods));
     const band = Math.max(1, Math.ceil(target / STOCK_BAND_DIVISOR));
     // A want for a single unit is taken up at none.

@@ -118,8 +118,11 @@ it('leaves the practice switch off for a nation without a practice house', () =>
   expect(sim.assistantPractisesTrades(SEAT)).toBe(false);
 });
 
-it('has its assistant post the men who leave school, whatever its nation', () => {
+it('has its assistant post the men who leave school, whatever its nation, until the computer lets the seat go', () => {
   const { sim } = starvedJoinery([]);
   sim.run(PRACTICE_IDLE_TICKS);
   expect(sim.assistantPostsGraduates(SEAT)).toBe(true);
+  sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: false });
+  sim.step();
+  expect(sim.assistantPostsGraduates(SEAT)).toBe(false);
 });

@@ -2,6 +2,7 @@ import {
   AiControl,
   AssistantFoundsFamilies,
   AssistantMovesFlags,
+  AssistantPostsGraduates,
   AssistantPractisesTrades,
   AssistantUpgradesTools,
   aiControlEntity,
@@ -120,6 +121,7 @@ function applyAiControl(
     withdrawMilitaryPublications(world, ctx, command.player);
     setAssistantSwitch(world, AssistantMovesFlags, command.player, false);
     setAssistantSwitch(world, AssistantUpgradesTools, command.player, false);
+    setAssistantSwitch(world, AssistantPostsGraduates, command.player, false);
     setAssistantSwitch(world, AssistantFoundsFamilies, command.player, false);
     setAssistantSwitch(world, AssistantPractisesTrades, command.player, false);
     revokeAssistantGrants(world, command.player, settlementGrantGoods(ctx));
@@ -181,6 +183,7 @@ function applyAiControl(
   if (previous.collectResources && !next.collectResources) {
     setAssistantSwitch(world, AssistantMovesFlags, command.player, false);
     setAssistantSwitch(world, AssistantUpgradesTools, command.player, false);
+    setAssistantSwitch(world, AssistantPostsGraduates, command.player, false);
     setAssistantSwitch(world, AssistantPractisesTrades, command.player, false);
     revokeAssistantGrants(world, command.player, settlementGrantGoods(ctx));
   }

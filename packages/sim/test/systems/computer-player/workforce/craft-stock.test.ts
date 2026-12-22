@@ -149,19 +149,17 @@ describe('stock-driven craft seats', () => {
     expect(work({ kind: 'bagged', most: 3 }, 3, 0)).toBe(false);
   });
 
-  it('keeps making two bag goods while one of them is lacking, however much of the other lies in store', () => {
+  it('makes of two bag goods only the lacking one, and counts none the workshop cannot make', () => {
     const plan: StockCraftPlan = {
       wants: [{ goods: ['sword', 'spear'], target: { kind: 'bagged' } }],
       overflow: [],
     };
-    const work = (spears: number) =>
-      stockSeats(
-        plan,
-        reads({ [SWORD]: 50, [SPEAR]: spears }, {}, { bag: () => ({ users: 20, carrying: 0 }) }),
-        PRODUCTS,
-        [[SWORD, SPEAR]],
-      ).seats[0] !== REST_SEAT;
-    expect(work(19)).toBe(true);
-    expect(work(20)).toBe(false);
+    const seat = (stock: Readonly<Partial<Record<number, number>>>, products = PRODUCTS) =>
+      stockSeats(plan, reads(stock, {}, { bag: () => ({ users: 20, carrying: 0 }) }), products, [[]])
+        .seats[0];
+    expect(seat({})).toEqual(['sword', 'spear']);
+    expect(seat({ [SWORD]: 50 })).toEqual(['spear']);
+    expect(seat({ [SWORD]: 50 }, [SPEAR])).toEqual(['spear']);
+    expect(seat({ [SWORD]: 20, [SPEAR]: 20 })).toBe(REST_SEAT);
   });
 });

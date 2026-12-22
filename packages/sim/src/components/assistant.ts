@@ -343,7 +343,8 @@ export const AssistantRecruit = defineComponent<{
 
 /**
  * The per-player "send graduates to work" switch, on while the carrier exists: a settler leaving school is
- * bound once to a free workplace slot in its new trade. Off by default.
+ * bound once to a free workplace slot in its new trade. Off by default for a player; a computer seat keeps it
+ * on.
  */
 export const AssistantPostsGraduates = defineComponent<{
   /** The player slot the switch belongs to (`[0, MAX_PLAYERS)`). */

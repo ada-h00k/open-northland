@@ -116,8 +116,7 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   work_drying_house: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1 },
   // Both breeders keep the cattle (CRAFT_PLANS_BY_BUILDING_ID), or a tunic seat's one cattle and one
   // sheep, so the pair works from the start. Owner ruling: a porter feeds them wheat and water, at the
-  // target tier: as a minimum post with the tailors' and the joinery's it left a krwawa_rzeka seat of
-  // 35-45 settlers 2-6 builders at game minute 20 and 7-13 at 60 (12-15 without them).
+  // target tier: measured on seven maps, a minimum post brought no more meat or people by game minute 60.
   work_animal_farm: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1, herdIndustry: true },
   // The level-0 bakery offers a single baker slot, so only its carrier is planned.
   work_bakery_00: { carrierMin: 1, carrierTarget: 1 },

@@ -29,8 +29,8 @@ export const GARRISON_WEAPON_INTENTS = [
 const PERCENT = 100;
 
 /** The percent of short weapons among each class the seat fields in two kinds (`strategy/nation-lean.ts`).
- *  Every other class is armed with its best weapon alone while one is in stock ({@link weaponVetoChanges}).
- *  */
+ *  Every other class is armed with its best weapon alone while one is in stock
+ *  ({@link weaponVetoChanges}). */
 const SHORT_SHARE_PCT = {
   trainSword: (lean) => lean.shortSwordPct,
   trainBow: (lean) => lean.shortBowPct,
