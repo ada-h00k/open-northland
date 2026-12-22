@@ -5126,7 +5126,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 /* Eight 32 x 46 wells to a row, a vehicle across two; past the row cap (`--roster-rows`, set from TS to
    what the plane leaves, and as tall in every tab) the grid scrolls in place. A small group shows six
    44 x 64 wells to a row, tall enough for the bag's badges over the figure's head; a big one turns
-   compact: ten 24 x 34 wells, which leave room for the scrollbar. */
+   compact: ten 24 x 34 wells. A scrollbar beside the grid narrows its wells. */
 .on-hud .on-roster {
   position: relative;
   --roster-rows: 4;
@@ -5136,12 +5136,12 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   --roster-hunger: #74aee6;
   --roster-fatigue: #cfa0e8;
   display: grid;
-  grid-template-columns: repeat(8, var(--roster-well));
+  grid-template-columns: repeat(8, minmax(0, var(--roster-well)));
   grid-auto-rows: var(--roster-row);
   justify-content: space-between;
   gap: 3px;
   height: calc(var(--roster-rows) * var(--roster-row) + (var(--roster-rows) - 1) * 3px);
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--bronze-lo) transparent;
   scrollbar-width: thin;
@@ -5149,12 +5149,12 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-roster--large {
   --roster-row: 64px;
   --roster-well: 44px;
-  grid-template-columns: repeat(6, var(--roster-well));
+  grid-template-columns: repeat(6, minmax(0, var(--roster-well)));
 }
 .on-hud .on-roster--compact {
   --roster-row: 34px;
   --roster-well: 24px;
-  grid-template-columns: repeat(10, var(--roster-well));
+  grid-template-columns: repeat(10, minmax(0, var(--roster-well)));
 }
 .on-hud .on-roster--more {
   mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
@@ -5172,12 +5172,11 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   pointer-events: none;
 }
 .on-hud .on-seat-well.on-roster__well {
-  width: var(--roster-well);
+  width: 100%;
   height: var(--roster-row);
 }
 .on-hud .on-seat-well.on-roster__well--vehicle {
   grid-column: span 2;
-  width: auto;
 }
 /* The member's health in green over its hunger in blue and its fatigue in violet, three hairlines along
    the well's floor, health thicker in a full-size well; what the member holds past its full is gold. */
