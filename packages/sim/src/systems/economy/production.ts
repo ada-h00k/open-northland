@@ -55,7 +55,6 @@ export {
 } from './production/cycles.js';
 export {
   advanceRotation,
-  craftablePool,
   nextRotationPick,
   type RotationPick,
   skipUnfundedRecipe,

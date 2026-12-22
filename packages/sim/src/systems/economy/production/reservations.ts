@@ -6,8 +6,9 @@ import type { SystemContext } from '../../context.js';
 import { interactionNode } from '../../footprint/index.js';
 import { operatorRecipeEnabled } from '../../progression/index.js';
 import type { WorkshopWorkforce } from '../../stores/workshop-workforce.js';
+import { craftablePoolInto } from './craftable-pool.js';
 import { cycleCoveredWith, outputRoomForCycles } from './cycles.js';
-import { type CycleChoice, craftablePoolInto, lastStartOf, nextCycleFor } from './rotation.js';
+import { type CycleChoice, lastStartOf, nextCycleFor } from './rotation.js';
 
 const NO_RESERVATIONS: ReadonlyMap<number, number> = new Map();
 

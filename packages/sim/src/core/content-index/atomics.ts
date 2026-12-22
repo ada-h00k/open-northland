@@ -10,6 +10,12 @@ export const BUILD_WALL_ATOMIC_ID = 42;
  *  `allowatomic 41` in `jobtypes.ini`). */
 export const BUILD_ROAD_ATOMIC_ID = 41;
 
+/**
+ * The original's EXERCISE action, bound `setatomic 6 89 "..._exercise"` for the civilian across tribes.
+ * Every trade drills on this clip through the civilian fallback.
+ */
+export const EXERCISE_ATOMIC_ID = 89;
+
 /** The flag-gathering trades: a job whose resolved atomics include some non-farmed good's harvest
  *  atomic, whether declared or inherited from its base job. */
 export function harvestCapableJobs(content: ContentSet): ReadonlySet<number> {

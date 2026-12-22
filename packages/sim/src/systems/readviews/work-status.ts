@@ -28,8 +28,8 @@ import {
   jobGathersGood,
 } from '../economy/gather-goods.js';
 import { batchWorkedBy, productionAssignmentsInto } from '../economy/production/assignments.js';
+import { craftablePool } from '../economy/production/craftable-pool.js';
 import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../economy/production/cycles.js';
-import { craftablePool } from '../economy/production/rotation.js';
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';

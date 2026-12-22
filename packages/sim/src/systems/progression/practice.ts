@@ -1,5 +1,6 @@
 import type { ContentSet } from '@open-northland/data';
 import { type SettlerIdentity, SettlerProgress } from '../../components/index.js';
+import { EXERCISE_ATOMIC_ID } from '../../core/content-index/atomics.js';
 import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_MINUTE } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -7,7 +8,6 @@ import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip } from '../readviews/animati
 import { isDruidJob, isFighterJob, isHunterJob, isScoutJob, isTraderJob } from '../readviews/jobs.js';
 import { playedIdentity } from '../readviews/people/played-identity.js';
 import { experienceCurvePctOf } from '../readviews/tribes/nation-traits.js';
-import { EXERCISE_ATOMIC_ID } from '../settlers/atomics/start.js';
 import { isCarrierJob } from '../stores/index.js';
 import { curveExperienceXp, experiencePercentWithPractice } from './bonus.js';
 

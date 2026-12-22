@@ -17,7 +17,7 @@ import { contentIndex } from '../../../../../src/core/content-index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../../../src/index.js';
 import { forceFinishConstruction } from '../../../../../src/systems/economy/construction.js';
-import { craftablePool } from '../../../../../src/systems/economy/production.js';
+import { craftablePool } from '../../../../../src/systems/economy/production/craftable-pool.js';
 import { assignWorker } from '../../../../../src/systems/orders/index.js';
 import { standingHouse } from '../../../../fixtures/buildings.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';

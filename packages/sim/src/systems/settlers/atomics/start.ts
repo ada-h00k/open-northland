@@ -133,12 +133,6 @@ export const SLEEP_ATOMIC_ID = 8;
  */
 export const PRAY_ATOMIC_ID = 12;
 
-/**
- * The original's EXERCISE action, bound `setatomic 6 89 "..._exercise"` for the civilian across tribes.
- * Every trade drills on this clip through the civilian fallback.
- */
-export const EXERCISE_ATOMIC_ID = 89;
-
 /** The original's generic pickup=22; like {@link PILEUP_ATOMIC_ID} the readable data binds no per-good
  *  pickup. A house may name its own shelf action instead ({@link collectAtomicOf}). */
 export const PICKUP_ATOMIC_ID = 22;
@@ -147,7 +141,11 @@ export const PICKUP_ATOMIC_ID = 22;
  *  `DataCnmd/tribetypes12/tribetypes.ini` and the builder's `allowatomic 39` in `jobtypes.ini`). */
 export const BUILD_HOUSE_ATOMIC_ID = 39;
 
-export { BUILD_ROAD_ATOMIC_ID, BUILD_WALL_ATOMIC_ID } from '../../../core/content-index/atomics.js';
+export {
+  BUILD_ROAD_ATOMIC_ID,
+  BUILD_WALL_ATOMIC_ID,
+  EXERCISE_ATOMIC_ID,
+} from '../../../core/content-index/atomics.js';
 
 /** Construction labor belongs to the builder trade. Other jobs may expose the same atomic for their
  *  animation set, so atomic permission alone does not establish the construction role. */

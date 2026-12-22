@@ -3,7 +3,7 @@ import { Settler } from '../../components/index.js';
 import { contentIndex, jobAllowsAtomic } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { craftablePool } from '../economy/production/rotation.js';
+import { craftablePool } from '../economy/production/craftable-pool.js';
 import { typeAllowed } from '../progression/availability.js';
 import { livestockGoodOfTribe, livestockTribeOfGood } from '../readviews/index.js';
 

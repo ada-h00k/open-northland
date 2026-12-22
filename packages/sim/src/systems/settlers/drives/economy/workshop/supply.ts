@@ -5,7 +5,7 @@ import type { Entity, World } from '../../../../../ecs/world.js';
 import type { NodeId } from '../../../../../nav/terrain/index.js';
 import { pileUnderEnemyTowers } from '../../../../conflict/tower-reach.js';
 import type { SystemContext } from '../../../../context.js';
-import { craftablePoolInto } from '../../../../economy/production/rotation.js';
+import { craftablePoolInto } from '../../../../economy/production/craftable-pool.js';
 import { startableCycleCount } from '../../../../economy/production.js';
 import { religionAllowsAtomic } from '../../../../lifecycle/needs/religion.js';
 import { settlerIdentity } from '../../../../readviews/index.js';
