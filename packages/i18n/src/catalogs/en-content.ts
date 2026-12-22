@@ -975,7 +975,7 @@ export const enContent = {
     'soldier-provisions': {
       title: "A soldier's food",
       summary:
-        "With the Assistant's Food and Mead switches on, three soldiers fetch food first and then mead from the headquarters. The two become provisions in each bag. Their Energy drops below the mead level, but a whole portion would not fit yet, so they keep the provisions whole. A hungry fourth soldier eats a portion as soon as his provisions form. Two rested soldiers with opened mead fetch food alone: mead with one sip drunk makes whole provisions, mead with two makes provisions of one portion. The last one walks east with food in his bag and eats it on the road when his Energy runs low.",
+        "With the Assistant's Food and Mead switches on, three soldiers fetch food first, bread from the bakery, and then mead from the headquarters. The two become provisions in each bag. Their Energy drops below the mead level, but a whole portion would not fit yet, so they keep the provisions whole. A hungry fourth soldier eats a portion as soon as his provisions form. Two rested soldiers with opened mead fetch food alone: mead with one sip drunk makes whole provisions, mead with two makes provisions of one portion. The last one walks east with food in his bag and eats it on the road when his Energy runs low.",
     },
     'provisions-set-down': {
       title: 'Putting provisions down',

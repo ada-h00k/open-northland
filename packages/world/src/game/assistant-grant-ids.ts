@@ -1,3 +1,5 @@
+import { systems } from '@open-northland/sim';
+
 /** The assistant's switch rows: the "give …" grants (gear, supplies and charms), one that swaps held tools
  *  for better granted ones, one that sends school graduates straight to a free workplace, one that lets
  *  gatherers move their flags after the resources, one that houses and weds the women and one that sends
@@ -88,6 +90,16 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
   giveThrowingAxes: ['throwing_axe'],
   givePoison: ['poison'],
 };
+/** The units a give switch can hand out: those `stockOf` counts of each of its goods and of the dishes that
+ *  become one once lifted, as bread and meat become food. */
+export function giveSwitchStock(id: GiveSwitchId, stockOf: (goodId: string) => number): number {
+  const goods = GIVE_SWITCH_GOODS[id];
+  let units = 0;
+  for (const goodId of goods) units += stockOf(goodId);
+  for (const [dish, edible] of systems.EDIBLE_FORM_BY_DISH)
+    if (goods.includes(edible)) units += stockOf(dish);
+  return units;
+}
 /** The give switches in {@link GRANT_IDS} order. */
 export const GIVE_SWITCH_IDS: readonly GiveSwitchId[] = GRANT_IDS.filter(
   (id): id is GiveSwitchId => id in GIVE_SWITCH_GOODS,

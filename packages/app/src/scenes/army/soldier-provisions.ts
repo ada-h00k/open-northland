@@ -1,5 +1,5 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { BUILDING_HEADQUARTERS } from '@open-northland/content/catalog/ids/index';
+import { BUILDING_BAKERY, BUILDING_HEADQUARTERS } from '@open-northland/content/catalog/ids/index';
 import {
   cellAnchorNode,
   components,
@@ -19,8 +19,8 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * A soldier's food. With the Assistant's food and mead switches on, three soldiers fetch plain food and then
- * mead from the headquarters, which form provisions in each bag. Their Energy falls past the level mead is
+ * A soldier's food. With the Assistant's food and mead switches on, three soldiers fetch food, bread off the
+ * bakery's shelf, and then mead from the headquarters, which form provisions in each bag. Their Energy falls past the level mead is
  * drunk at, but a portion would not fit whole yet, so they keep the provisions whole. A hungry fourth soldier
  * does the same and eats one portion as soon as it forms, his Energy low enough for all of it. Two rested
  * soldiers carrying opened mead fetch food alone: mead one sip short of full forms whole provisions, mead half
@@ -31,6 +31,7 @@ import type { SceneDefinition } from '../types.js';
 const MAP_W = 28;
 const MAP_H = 18;
 const HQ_AT = { x: 18, y: 6 } as const;
+const BAKERY_AT = { x: 13, y: 10 } as const;
 const SQUAD = [
   { x: 5, y: 2 },
   { x: 5, y: 4 },
@@ -100,7 +101,9 @@ function openedMeadSoldier(
 function build(sim: Simulation): void {
   const hq = placeBuiltSandboxBuilding(sim, BUILDING_HEADQUARTERS, HQ_AT.x, HQ_AT.y);
   const fetchers = SQUAD.length + 1;
-  setStockAmount(sim.world, hq, goodBySlug(sim, 'food_simple'), fetchers + 2);
+  // The only food in reach lies in the bakery under its own name, which the bag takes as plain food.
+  const bakery = placeBuiltSandboxBuilding(sim, BUILDING_BAKERY, BAKERY_AT.x, BAKERY_AT.y);
+  setStockAmount(sim.world, bakery, goodBySlug(sim, 'bread'), fetchers + 2);
   setStockAmount(sim.world, hq, goodBySlug(sim, 'mead'), fetchers);
   for (const { x, y } of SQUAD) {
     setBars(sim, spawnSandboxSettlerDirect(sim, ARMED.shortSword, x, y, HUMAN_PLAYER), SQUAD_ENERGY_PCT);

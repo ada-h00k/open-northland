@@ -5,6 +5,7 @@ export {
   nearestFreeYardNode,
   nearestStoreFor,
   nearestStoreHolding,
+  nearestStoreHoldingAny,
   nearestStoreHoldingAnywhere,
   nearestStoreHoldingWithin,
   type StoreLends,

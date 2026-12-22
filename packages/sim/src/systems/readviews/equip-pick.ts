@@ -20,6 +20,7 @@ import { LendableTally, storageLendable } from '../settlers/targets/stores/stora
 import { equipErrandConfinement, navigationLimitFor } from '../signposts/index.js';
 import { goodsSearchCatchAt } from '../signposts/reach.js';
 import { accessibleStockAmounts, mayFetchGoodFrom } from '../stores/index.js';
+import { edibleGoodFormOf } from './food.js';
 import { isFighterJob, isHeroJob, isSoldierJob } from './jobs.js';
 import { isHero } from './people/roles.js';
 import { heldJobOf } from './people/stage.js';
@@ -131,13 +132,21 @@ interface EquipSource {
   readonly store: Entity;
   /** The building's door, or a pile's own node; null in a mapless sim, where no gate applies. */
   readonly node: NodeId | null;
-  readonly goods: readonly { readonly goodType: number; readonly amount: number }[];
+  readonly goods: readonly SourceGood[];
+}
+
+/** Units of `goodType` in one store, which a fetch puts on as `worn`: a dish as the edible it becomes,
+ *  any other good as itself. */
+interface SourceGood {
+  readonly goodType: number;
+  readonly worn: number;
+  readonly amount: number;
 }
 
 interface SelectionRow {
   readonly group: EquipCategory;
-  /** Each store counts once however many settlers reach it. */
-  readonly reached: Set<Entity>;
+  /** Each store's units count once however many settlers reach it. */
+  readonly reached: Set<SourceGood>;
   /** The units the reached stores give up, capped by each owner's minimum once across its storehouses. */
   readonly available: LendableTally;
   readonly takers: Entity[];
@@ -199,18 +208,19 @@ export function equipPicksForSelection(
     for (const source of sources) {
       if (!onSide(source.store)) continue;
       if (gate !== null && source.node !== null && !gate.allowsNode(source.node)) continue;
-      for (const { goodType, amount } of source.goods) {
-        const equip = classOf.get(goodType);
+      for (const good of source.goods) {
+        const { goodType, worn, amount } = good;
+        const equip = classOf.get(worn);
         if (equip === undefined || !tradeMayCarry(content, jobType, equip)) continue;
         const group = equip.category;
-        if (hero && !heroMayCarry(content, goodType)) continue;
-        let row = rows.get(goodType);
+        if (hero && !heroMayCarry(content, worn)) continue;
+        let row = rows.get(worn);
         if (row === undefined) {
           row = { group, reached: new Set(), available: new LendableTally(world, fetchCtx), takers: [] };
-          rows.set(goodType, row);
+          rows.set(worn, row);
         }
-        if (!row.reached.has(source.store)) {
-          row.reached.add(source.store);
+        if (!row.reached.has(good)) {
+          row.reached.add(good);
           row.available.add(source.store, goodType, amount);
         }
         if (row.takers[row.takers.length - 1] !== entity) row.takers.push(entity);
@@ -238,11 +248,12 @@ function equipSources(
   for (const store of world.query(Stockpile, Position)) {
     const stock = accessibleStockAmounts(world, store);
     if (stock === undefined) continue;
-    const goods: { goodType: number; amount: number }[] = [];
+    const goods: SourceGood[] = [];
     for (const [goodType, amount] of stock) {
-      if (amount <= 0 || !groupOf.has(goodType)) continue;
+      const worn = edibleGoodFormOf(ctx.content, goodType);
+      if (amount <= 0 || !groupOf.has(worn)) continue;
       if (!mayFetchGoodFrom(world, fetchCtx, store, goodType)) continue;
-      if (storageLendable(world, fetchCtx, store, goodType) > 0) goods.push({ goodType, amount });
+      if (storageLendable(world, fetchCtx, store, goodType) > 0) goods.push({ goodType, worn, amount });
     }
     if (goods.length === 0) continue;
     sources.push({ store, node: fetchNodeOf(world, ctx, store), goods });

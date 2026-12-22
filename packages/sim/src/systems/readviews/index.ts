@@ -76,6 +76,7 @@ export {
   isEdibleFoodIn,
   isFood,
   isFoodIn,
+  sourceFormsOf,
 } from './food.js';
 export {
   type HouseKey,

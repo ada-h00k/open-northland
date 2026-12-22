@@ -30,6 +30,7 @@ export {
   nearestPrayerSite,
   nearestStoreFor,
   nearestStoreHolding,
+  nearestStoreHoldingAny,
   nearestStoreHoldingAnywhere,
   nearestStoreHoldingWithin,
   nearestWorkplaceOutput,

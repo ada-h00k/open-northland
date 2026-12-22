@@ -16,6 +16,7 @@ import {
   DRAUGHT_LINE_SWITCH_IDS,
   GIVE_SWITCH_GOODS,
   type GiveSwitchId,
+  giveSwitchStock,
 } from '@open-northland/world/game/assistant-grant-ids';
 import {
   type AssistantShortage,
@@ -226,9 +227,6 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     const goodType = deps.goodTypeOf(goodId);
     return goodType === undefined ? 0 : stockOfType(goodType);
   };
-  /** A give switch's stock: every bottle size of a potion counts. */
-  const stockOfAll = (goodIds: readonly string[]): number =>
-    goodIds.reduce((sum, goodId) => sum + stockOf(goodId), 0);
   let writable = false;
   let liveCounters = deps.counters.read();
   let liveSwitches = deps.switches.read();
@@ -556,8 +554,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
    *  amulet), and either an on/off switch or, for a drink and an amulet, one switch per group. A battle
    *  draught's row carries its weapon line. */
   const giveRow = (id: GiveSwitchId): HTMLElement => {
-    const goods = GIVE_SWITCH_GOODS[id];
-    const { art, count, lack } = goodArt(goods[0], ROW_ICON_PX);
+    const { art, count, lack } = goodArt(GIVE_SWITCH_GOODS[id][0], ROW_ICON_PX);
     const audience = AUDIENCE_SWITCH_IDS.includes(id);
     const gear = audience ? audienceRow(id, art) : switchRow(id, art);
     const rowAudience = (): RowAudience => {
@@ -568,7 +565,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       const shortage = shortages[id];
       const choice = rowAudience();
       const lacking = audienceLacking(shortage, choice);
-      const amount = stockOfAll(goods);
+      const amount = giveSwitchStock(id, stockOf);
       showStock(count, amount, gear.on(), shortageText(shortage, choice, lacking, amount));
       write(lack, String(lacking));
       setHidden(lack, lacking === 0);

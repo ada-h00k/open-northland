@@ -31,7 +31,7 @@ const naming: MessageNaming = {
 /** A seat's assistant: the switches in `on`, the men each switch in `lacking` would dress, the goods in `stock`. */
 function assistant(state: {
   on?: readonly AssistantGrantId[];
-  lacking?: Partial<Record<'giveBoots' | 'giveMead' | 'giveHealingPotions', number>>;
+  lacking?: Partial<Record<'giveBoots' | 'giveMead' | 'giveFood' | 'giveHealingPotions', number>>;
   stock?: Readonly<Record<string, number>>;
 }): { seam: AssistantReminderSeam; on: Set<AssistantGrantId> } {
   const on = new Set(state.on ?? []);
@@ -75,6 +75,11 @@ describe('assistant reminders', () => {
     const raised = swept(new AssistantReminders(seam));
     expect(raised.map((r) => r.pending.assistantSwitch)).toEqual(['giveBoots']);
     expect(raised[0]?.compose().short).toBe('Not issued: Shoes');
+  });
+
+  it('counts bread as the food switch stock', () => {
+    const { seam } = assistant({ lacking: { giveFood: 1 }, stock: { bread: 2 } });
+    expect(swept(new AssistantReminders(seam)).map((r) => r.pending.assistantSwitch)).toEqual(['giveFood']);
   });
 
   it('stays silent while the switch is on, the store is empty or everyone is served', () => {

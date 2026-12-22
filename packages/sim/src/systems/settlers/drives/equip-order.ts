@@ -14,6 +14,7 @@ import { formsInBag } from '../../equipment/index.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { heroMayCarry, heroMayChangeSlot, tradeMayCarry } from '../../readviews/equip-pick.js';
+import { sourceFormsOf } from '../../readviews/food.js';
 import { isHeroJob } from '../../readviews/jobs.js';
 import { equipErrandConfinement, type NavigationLimit, rankFromSpot } from '../../signposts/index.js';
 import type { RankFrom } from '../../spatial/walk-rank.js';
@@ -26,7 +27,7 @@ import type { TargetCandidates } from '../targets/index.js';
 import {
   interactionCell,
   nearestStoreFor,
-  nearestStoreHolding,
+  nearestStoreHoldingAny,
   storeHoldingMayLieIn,
 } from '../targets/index.js';
 import { unreachableGoalVeto } from '../unreachable-goals.js';
@@ -147,10 +148,10 @@ function planTakeOff(errand: EquipErrand): boolean {
 }
 
 /**
- * The `acquire` stage of a wear order: fetch `goodType` from the nearest reachable store or pile.
- * Nothing reachable to fetch ends the errand rather than parking the settler. Only a human seat's own
- * order takes a pile under an enemy tower (owner ruling); a computer seat's order passes over it as the
- * assistant's errands do.
+ * The `acquire` stage of a wear order: fetch `goodType`, or for food a dish that becomes it, from the
+ * nearest reachable store or pile. Nothing reachable to fetch ends the errand rather than parking the
+ * settler. Only a human seat's own order takes a pile under an enemy tower (owner ruling); a computer
+ * seat's order passes over it as the assistant's errands do.
  */
 function planFetch(errand: EquipErrand, goodType: number): boolean {
   const { world, ctx, entity, order, here, owner, gate, rank, avoid, targets, supply } = errand;
@@ -168,12 +169,12 @@ function planFetch(errand: EquipErrand, goodType: number): boolean {
   errand.fetches.remaining--;
   const humanOrder = order.issuer === 'player' && owner !== undefined && !isMachinePlayer(world, owner);
   const underFire = humanOrder ? 'take' : 'pass-over';
-  const src = nearestStoreHolding(
+  const src = nearestStoreHoldingAny(
     targets.bands,
     world,
     here,
     rank,
-    goodType,
+    sourceFormsOf(ctx.content, goodType),
     owner,
     supply,
     gate,
@@ -184,11 +185,12 @@ function planFetch(errand: EquipErrand, goodType: number): boolean {
     errand.failedGood = goodType;
     return endErrand(errand);
   }
-  fetchFrom(errand, src, goodType);
+  fetchFrom(errand, src.entity, src.payload);
   return true;
 }
 
-/** Claim a unit of `goodType` at `src` and walk there to lift it into the order's slot. */
+/** Claim a unit of `goodType` at `src`, the good as it lies there, and walk there to lift it into the
+ *  order's slot. */
 function fetchFrom(errand: EquipErrand, src: Entity, goodType: number): void {
   const { world, ctx, entity, settler, order, supply } = errand;
   supply.stampPickupClaim(entity, { source: src, goodType, amount: EQUIP_FETCH_UNITS });
@@ -286,19 +288,21 @@ function chainAssistantGrant(errand: EquipErrand): boolean | null {
   const inReach = owedAssistantGrants(world, ctx, entity).filter(
     (owed) =>
       owed.goodType !== errand.failedGood &&
-      storeHoldingMayLieIn(targets.bands, world, owed.goodType, owner, supply, gate),
+      sourceFormsOf(ctx.content, owed.goodType).some((form) =>
+        storeHoldingMayLieIn(targets.bands, world, form, owner, supply, gate),
+      ),
   );
   if (inReach.length === 0) return null;
   if (errand.fetches.remaining <= 0) return true;
   for (const owed of inReach) {
     if (errand.fetches.remaining <= 0) return null;
     errand.fetches.remaining--;
-    const src = nearestStoreHolding(
+    const src = nearestStoreHoldingAny(
       targets.bands,
       world,
       here,
       rank,
-      owed.goodType,
+      sourceFormsOf(ctx.content, owed.goodType),
       owner,
       supply,
       gate,
@@ -310,7 +314,7 @@ function chainAssistantGrant(errand: EquipErrand): boolean | null {
     live.slot = owed.slot;
     live.goodType = owed.goodType;
     live.stage = 'acquire';
-    fetchFrom(errand, src, owed.goodType);
+    fetchFrom(errand, src.entity, src.payload);
     return true;
   }
   return null;

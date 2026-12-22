@@ -176,7 +176,7 @@ export type AtomicEffect =
    *  `MAX_GROUND_STACK` cap onto the nearest free walkable nodes. No good is lost. */
   | { readonly kind: 'drop' }
   /** The settler lifts one unit of `goodType` out of the store or pile `from` straight into equipment
-   *  slot (`group`, `slot`). A fresh swapped-out good moves onto the back for stowing and a part-used
+   *  slot (`group`, `slot`), a dish as the edible it becomes. A fresh swapped-out good moves onto the back for stowing and a part-used
    *  one is destroyed; otherwise goods are conserved, and a source gone or emptied mid-swing whiffs. */
   | {
       readonly kind: 'equip';

@@ -47,6 +47,10 @@ const MEAD = 13;
 /** The fixture's plain food, which a soldier carries, and the provisions it forms with mead. */
 const FOOD = 3;
 const PROVISIONS = 30;
+/** The dishes that become plain food once lifted, and the fixture's bakery, which shelves only its bread. */
+const BREAD = 7;
+const MEAT = 21;
+const KITCHEN = 21;
 /** The fixture's small healing potion, and a big one of the same effect this suite appends. */
 const HEAL_SMALL = 16;
 const HEAL_BIG = 60;
@@ -129,6 +133,13 @@ function pileAt(
   sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(y) });
   sim.world.add(e, Stockpile, { amounts: new Map([[goodType, amount]]) });
   if (player !== undefined) sim.world.add(e, Owner, { player });
+  return e;
+}
+
+/** The human seat's standing bakery at visual cell (x,y) with `loaves` on its shelf. */
+function kitchenAt(sim: Simulation, x: number, y: number, loaves: number): Entity {
+  const e = pileAt(sim, x, y, BREAD, loaves, HUMAN_PLAYER);
+  sim.world.add(e, Building, standingHouse(sim.content, KITCHEN, VIKING));
   return e;
 }
 
@@ -960,6 +971,63 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(carried(worker)).toEqual([MEAD]); // food is a soldier's alone
     expect(sim.world.get(food, Stockpile).amounts.get(FOOD)).toBe(2);
     expect(sim.world.get(mead, Stockpile).amounts.get(MEAD)).toBe(1);
+  });
+
+  it('hands out bread off the bakery shelf and meat off the ground as food, one man for each unit', () => {
+    const sim = freshSim();
+    const soldiers = [1, 2, 3].map((y) => {
+      const e = ownedSettler(sim, 2, y);
+      enlist(sim, e);
+      return e;
+    });
+    const kitchen = kitchenAt(sim, 12, 1, 1);
+    pileAt(sim, 12, 4, MEAT, 1);
+    pileAt(sim, 10, 4, MEAD, 3);
+    grant(sim, MEAD);
+    grant(sim, FOOD);
+
+    let mostAfterFood = 0;
+    for (let i = 0; i < 3 * ERRAND_TICKS; i++) {
+      sim.step();
+      const afterFood = soldiers.filter((e) => {
+        const order = sim.world.tryGet(e, EquipOrder);
+        return order?.goodType === FOOD && order.stage === 'acquire';
+      });
+      mostAfterFood = Math.max(mostAfterFood, afterFood.length);
+    }
+    const carried = soldiers.map((e) =>
+      sim.world.get(e, Equipment).misc.flatMap((slot) => (slot === null ? [] : [slot.goodType])),
+    );
+    expect(carried.sort()).toEqual([[MEAD], [PROVISIONS], [PROVISIONS]]);
+    expect(mostAfterFood).toBe(2); // the loaf and the meat count together, and hold one man each
+    expect(sim.world.get(kitchen, Stockpile).amounts.get(BREAD)).toBe(0);
+  });
+
+  it('sends a soldier for meat where no other food lies', () => {
+    const sim = freshSim();
+    const soldier = ownedSettler(sim, 2, 2);
+    enlist(sim, soldier);
+    pileAt(sim, 12, 2, MEAT, 1);
+    grant(sim, FOOD);
+
+    sim.run(ERRAND_TICKS);
+    expect(sim.world.get(soldier, Equipment).misc[0]?.goodType).toBe(FOOD);
+  });
+
+  it('chains a loaf baked while a soldier is out for mead onto the same outing', () => {
+    const sim = freshSim();
+    const soldier = ownedSettler(sim, 2, 2);
+    enlist(sim, soldier);
+    pileAt(sim, 12, 4, MEAD, 1);
+    const kitchen = kitchenAt(sim, 12, 1, 0);
+    grant(sim, MEAD);
+    grant(sim, FOOD);
+    while (!sim.world.has(soldier, EquipOrder) && sim.tick < ERRAND_TICKS) sim.step();
+    expect(sim.world.get(soldier, EquipOrder).goodType).toBe(MEAD);
+    sim.world.mut(kitchen, Stockpile).amounts.set(BREAD, 1);
+
+    while (sim.world.has(soldier, EquipOrder) && sim.tick < 2 * ERRAND_TICKS) sim.step();
+    expect(sim.world.get(soldier, Equipment).misc[0]?.goodType).toBe(PROVISIONS); // home once, with both
   });
 
   it('sends a soldier with one free place for food and mead, one with mead in his last place for food, none with a full bag', () => {

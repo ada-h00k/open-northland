@@ -40,6 +40,7 @@ import {
   type InteractionCellIndex,
   type NearestByCell,
   nearBox,
+  nearerOf,
   QUALIFIES,
   RING_MIN_BUCKETS,
 } from '../cell-index.js';
@@ -293,6 +294,45 @@ export function nearestStoreHolding(
   );
 }
 
+/**
+ * {@link nearestStoreHolding} over several goods that meet one want alike (`sourceFormsOf`): the nearest
+ * store holding any of them, the good it holds as the payload, the earlier of `goodTypes` where one store
+ * holds two.
+ */
+export function nearestStoreHoldingAny(
+  bands: TargetBands,
+  world: World,
+  here: NodeId,
+  rank: RankFrom,
+  goodTypes: readonly number[],
+  owner: number | undefined,
+  supply: SupplyTally,
+  gate?: SpatialGate,
+  avoid?: (cell: NodeId) => boolean,
+  underFire: PilesUnderFire = 'pass-over',
+): NearestByCell<number> | null {
+  let goodsGate: SpatialGate | undefined;
+  let best: NearestByCell<number> | null = null;
+  for (const goodType of goodTypes) {
+    if (sideLendsNone(bands, world, owner, goodType) || !bands.holding(goodType).hasCandidates()) continue;
+    goodsGate ??= bands.goodsGate(here, owner, gate);
+    const found = nearestLender(
+      bands,
+      world,
+      here,
+      rank,
+      goodType,
+      owner,
+      supply,
+      goodsGate,
+      avoid,
+      underFire,
+    );
+    if (found !== null) best = nearerOf(best, { ...found, payload: goodType });
+  }
+  return best;
+}
+
 /** {@link nearestStoreHolding} under `goodsGate`, the fetcher's gate already met with the goods-search
  *  limit at `here` ({@link TargetBands.goodsGate}), for a caller that reads that gate once for many goods.
  *  An owned fetcher's field is first narrowed to the side's stores filed near the gate, as
@@ -313,6 +353,26 @@ export function nearestStoreHoldingWithin(
   /** {@link storeLendVerdicts} of this good, owner and `underFire`, for a caller asking for many fetchers. */
   verdicts?: StoreLends,
 ): Entity | null {
+  return (
+    nearestLender(bands, world, here, rank, goodType, owner, supply, goodsGate, avoid, underFire, verdicts)
+      ?.entity ?? null
+  );
+}
+
+/** {@link nearestStoreHoldingWithin}'s search, with the winner's place in the ranking. */
+function nearestLender(
+  bands: TargetBands,
+  world: World,
+  here: NodeId,
+  rank: RankFrom,
+  goodType: number,
+  owner: number | undefined,
+  supply: SupplyTally,
+  goodsGate: SpatialGate | undefined,
+  avoid: ((cell: NodeId) => boolean) | undefined,
+  underFire: PilesUnderFire,
+  verdicts?: StoreLends,
+): NearestByCell | null {
   if (sideLendsNone(bands, world, owner, goodType)) return null;
   const holders = bands.holding(goodType);
   if (!holders.hasCandidates()) return null;
@@ -341,10 +401,10 @@ export function nearestStoreHoldingWithin(
     // Past the ring search's own linear threshold its rings answer, with the identical winner; a field
     // without a lender ends before the sweep.
     if (!anyLends(filed, lends)) return null;
-    return holders.nearest(here, rank, lends, goodsGate, avoid, usableStoreFor(world, owner))?.entity ?? null;
+    return holders.nearest(here, rank, lends, goodsGate, avoid, usableStoreFor(world, owner));
   }
   sortAscending(narrowedField, filed);
-  return holders.nearestAmong(narrowedField, filed, here, rank, lends, goodsGate, avoid)?.entity ?? null;
+  return holders.nearestAmong(narrowedField, filed, here, rank, lends, goodsGate, avoid);
 }
 
 /** The stores {@link nearestStoreHolding} weighs for an owned fetcher, ranked as {@link
@@ -433,16 +493,14 @@ function nearestHolderIn(
   goodsGate: SpatialGate | undefined,
   avoid: ((cell: NodeId) => boolean) | undefined,
   fetcher: number | undefined,
-): Entity | null {
-  return (
-    holders.nearest(
-      here,
-      rank,
-      holdsUnclaimed(world, bands.ctx, supply, goodType, fetcher),
-      goodsGate,
-      avoid,
-      usableStoreFor(world, owner),
-    )?.entity ?? null
+): NearestByCell | null {
+  return holders.nearest(
+    here,
+    rank,
+    holdsUnclaimed(world, bands.ctx, supply, goodType, fetcher),
+    goodsGate,
+    avoid,
+    usableStoreFor(world, owner),
   );
 }
 

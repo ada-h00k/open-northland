@@ -46,6 +46,7 @@ import {
   isSoldierJob,
   isTraderJob,
   mayChangeEquipment,
+  sourceFormsOf,
 } from '../../readviews/index.js';
 import { goodsSearchGate } from '../../signposts/index.js';
 import { anotherSystemOwns } from '../action-owner.js';
@@ -133,6 +134,9 @@ export function assistantGrantGroupOf(content: ContentSet, jobType: number | nul
 /** One granted good, its slot group pre-resolved from content. */
 interface GrantSpec {
   readonly goodType: number;
+  /** The goods a store may lend for it ({@link sourceFormsOf}): food also as the bread and meat that become
+   *  it, which a bakery and an animal farm keep under their own names. */
+  readonly sources: readonly number[];
   readonly category: EquipCategory;
   /** The tool rank ({@link toolRankOf}) a held tool must stay below to be upgraded to this good. */
   readonly toolRank: number;
@@ -159,6 +163,15 @@ interface GrantSpec {
   readonly forCompany: boolean;
   /** A good that raises job experience, which only {@link experienceRaiseHelpsJob} trades are handed. */
   readonly raisesExperience: boolean;
+}
+
+/** Whether `player` holds more than `units` of `spec`'s sources together that it may give up. */
+function stockExceeds(stock: FetchableStock, player: number, spec: GrantSpec, units: number): boolean {
+  let held = 0;
+  for (let i = 0; i < spec.sources.length; i++) {
+    held += stock.lendableUnits(player, spec.sources[i] as number);
+  }
+  return held > units;
 }
 
 function anyThrown(specs: readonly GrantSpec[]): boolean {
@@ -202,7 +215,7 @@ function nodeUnder(world: World, terrain: TerrainGraph | undefined, e: Entity): 
 }
 
 export function dispatchAssistantGrants(pass: PlannerPass): void {
-  const { world, ctx, targets } = pass;
+  const { world, ctx } = pass;
   const grants = collectGrantSpecs(world, ctx);
   if (grants.size === 0) return; // no player granted anything: the pass costs one empty query
   const stampedHere = new PlayerGoodCounts();
@@ -261,28 +274,16 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
       if (slot === null) continue;
       const goodType = spec.goodType;
       const underway = (heldAtStart?.get(goodType) ?? 0) + stampedHere.of(owner, goodType);
-      if (!stock.exceeds(owner, goodType, underway)) continue;
+      if (!stockExceeds(stock, owner, spec, underway)) continue;
       const place = spec.battle ? reads.turns.placeOf(owner, goodType, e) : 0;
       if (place === null) continue;
       route ??= grantRouteFor(pass, e, owner);
       const here = route.here;
-      const src = nearestStoreHoldingWithin(
-        targets.bands,
-        world,
-        here,
-        here, // by distance: the grant reads only whether a store is found
-        goodType,
-        owner,
-        pass.supply,
-        route.gate,
-        route.veto,
-        'pass-over',
-        reads.lends(owner, goodType),
-      );
+      const src = lenderInReach(pass, reads, spec, owner, route);
       if (src === null) continue; // nothing reachable through this settler's signpost network
       if (place > 0) {
         const ahead = reads.turns.ahead(owner, spec, place, nodeUnder(world, pass.terrain, src) ?? here);
-        if (ahead > 0 && !stock.exceeds(owner, spec.goodType, underway + ahead)) continue;
+        if (ahead > 0 && !stockExceeds(stock, owner, spec, underway + ahead)) continue;
       }
       world.add(e, EquipOrder, {
         group: spec.category,
@@ -301,6 +302,35 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
       break; // one errand per settler; it chains the rest of its slots from the store
     }
   }
+}
+
+/** A store in the settler's `route` lending one of `spec`'s sources, or null: the first source's nearest,
+ *  as the grant reads little more than whether a store is found; the errand picks its own. */
+function lenderInReach(
+  pass: PlannerPass,
+  reads: GrantPassReads,
+  spec: GrantSpec,
+  owner: number,
+  route: GrantRoute,
+): Entity | null {
+  for (let i = 0; i < spec.sources.length; i++) {
+    const source = spec.sources[i] as number;
+    const store = nearestStoreHoldingWithin(
+      pass.targets.bands,
+      pass.world,
+      route.here,
+      route.here, // by distance, a cheaper rank than the walk
+      source,
+      owner,
+      pass.supply,
+      route.gate,
+      route.veto,
+      'pass-over',
+      reads.lends(owner, source),
+    );
+    if (store !== null) return store;
+  }
+  return null;
 }
 
 /** What {@link dispatchAssistantGrants} reads once per granting player and pass rather than per settler.
@@ -334,7 +364,7 @@ class GrantPassReads {
       const covered: GrantSpec[] = [];
       for (let i = 0; i < wanted.length; i++) {
         const spec = wanted[i] as GrantSpec;
-        if (this.stock.exceeds(player, spec.goodType, held?.get(spec.goodType) ?? 0)) covered.push(spec);
+        if (stockExceeds(this.stock, player, spec, held?.get(spec.goodType) ?? 0)) covered.push(spec);
       }
       specs = covered;
       this.coverableByPlayer.set(player, specs);
@@ -447,6 +477,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
       const equivalents = drinkEquivalents(ctx.content, goodType, equip);
       specs.push({
         goodType,
+        sources: sourceFormsOf(ctx.content, goodType),
         category: equip.category,
         ...(equivalents === null ? {} : { equivalents }),
         toolRank: toolRankOf(equip),
@@ -676,7 +707,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
     if (spec.battle && !bearsDraught(world, ctx, spec, e)) continue;
     const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade, thrower);
     const held = underway?.get(spec.goodType) ?? 0;
-    if (slot === null || !stock.exceeds(owner, spec.goodType, held)) continue;
+    if (slot === null || !stockExceeds(stock, owner, spec, held)) continue;
     if (spec.battle) {
       turns ??= new DraughtTurns(world, ctx, awaitsDraught);
       const place = turns.placeOf(owner, spec.goodType, e);
@@ -684,7 +715,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
       // He stands at the store, and awaits the unit himself only in his own place.
       const at = nodeUnder(world, ctx.terrain, e);
       const ahead = at === null ? 0 : turns.ahead(owner, spec, place, at);
-      if (ahead > 0 && !stock.exceeds(owner, spec.goodType, held + ahead)) continue;
+      if (ahead > 0 && !stockExceeds(stock, owner, spec, held + ahead)) continue;
     }
     owed.push({ goodType: spec.goodType, category: spec.category, slot });
   }

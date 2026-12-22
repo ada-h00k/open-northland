@@ -1,8 +1,8 @@
 import {
   type AssistantGrantId,
-  GIVE_SWITCH_GOODS,
   GIVE_SWITCH_IDS,
   type GiveSwitchId,
+  giveSwitchStock,
 } from '@open-northland/world/game/assistant-grant-ids';
 import type { AssistantShortages } from '@open-northland/world/game/assistant-shortages';
 import type { SnapshotEntity } from '@open-northland/world/game/snapshot/index';
@@ -80,7 +80,7 @@ export class AssistantReminders {
     const shortages = this.seam.shortages();
     for (const id of GIVE_SWITCH_IDS) {
       if (on[id] || shortages[id].lacking === 0) continue;
-      if (!GIVE_SWITCH_GOODS[id].some((goodId) => this.seam.stockOf(goodId) > 0)) continue;
+      if (giveSwitchStock(id, this.seam.stockOf) === 0) continue;
       raiseGiveSwitchReminder(raiser, naming, id, this.seam.labelOf(id));
     }
   }

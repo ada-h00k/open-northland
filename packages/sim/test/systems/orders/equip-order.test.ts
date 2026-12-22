@@ -66,6 +66,10 @@ const HEAL_POTION = 16;
 const STRENGTH_AMULET = 25;
 const LONG_SWORD = 17;
 const MAIL = 18;
+/** Plain food, and the dishes that become it once lifted. */
+const FOOD = 3;
+const BREAD = 7;
+const MEAT = 21;
 const WOOD = 1;
 const WOODCUTTER = 1;
 const CARPENTER = 2;
@@ -949,6 +953,22 @@ describe('source claims - a fetch holds the unit it walks to', () => {
 });
 
 describe('equipPickList - the pick-menu read view', () => {
+  it('lists bread and meat as the food they become, which the picked errand then carries', () => {
+    const sim = freshSim();
+    const settler = ownedSettler(sim, 2, 2);
+    setSettlerJob(sim.world, settler, FIGHTER_JOB);
+    const loaves = pileAt(sim, 6, 2, BREAD, 2);
+    pileAt(sim, 12, 2, MEAT, 3);
+    pileAt(sim, 13, 2, FOOD, 1);
+
+    expect(sim.equipPickList(settler, 'misc')).toEqual([{ goodType: FOOD, available: 6 }]);
+
+    sim.enqueueSetup(equip(settler, FOOD, 'misc'));
+    sim.run(ERRAND_TICKS);
+    expect(sim.world.get(settler, Equipment).misc[0]?.goodType).toBe(FOOD);
+    expect(sim.world.get(loaves, Stockpile).amounts.get(BREAD)).toBe(1); // the nearest dish
+  });
+
   it('counts only the settler’s own side - a rival store is not the errand’s to fetch from', () => {
     const sim = freshSim();
     const settler = ownedSettler(sim, 2, 2);

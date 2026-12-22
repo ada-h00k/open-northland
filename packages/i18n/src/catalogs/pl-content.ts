@@ -972,7 +972,7 @@ export const plContent = {
     'soldier-provisions': {
       title: 'Jedzenie żołnierza',
       summary:
-        'Gdy w Asystencie włączone są Żywność i Miód Pitny, trzech żołnierzy bierze z siedziby najpierw żywność, potem miód pitny. W ekwipunku każdego stają się one prowiantem. Ich Energia spada poniżej poziomu picia miodu, ale cała porcja jeszcze by się nie zmieściła, więc prowiant zostaje nietknięty. Głodny czwarty żołnierz zjada porcję, gdy tylko prowiant powstanie. Dwóch wypoczętych żołnierzy z napoczętym miodem idzie tylko po żywność: miód z jednym wypitym łykiem daje cały prowiant, a z dwoma prowiant z jedną porcją. Ostatni idzie na wschód z żywnością w ekwipunku i zjada ją w drodze, gdy Energii zaczyna brakować.',
+        'Gdy w Asystencie włączone są Żywność i Miód Pitny, trzech żołnierzy bierze najpierw żywność, czyli chleb z piekarni, a potem miód pitny z siedziby. W ekwipunku każdego stają się one prowiantem. Ich Energia spada poniżej poziomu picia miodu, ale cała porcja jeszcze by się nie zmieściła, więc prowiant zostaje nietknięty. Głodny czwarty żołnierz zjada porcję, gdy tylko prowiant powstanie. Dwóch wypoczętych żołnierzy z napoczętym miodem idzie tylko po żywność: miód z jednym wypitym łykiem daje cały prowiant, a z dwoma prowiant z jedną porcją. Ostatni idzie na wschód z żywnością w ekwipunku i zjada ją w drodze, gdy Energii zaczyna brakować.',
     },
     'provisions-set-down': {
       title: 'Odkładanie prowiantu',

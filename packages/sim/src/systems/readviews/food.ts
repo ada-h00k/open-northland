@@ -155,3 +155,10 @@ function edibleClasses(content: ContentSet): ReadonlyMap<number, readonly number
 export function edibleClassOf(content: ContentSet, edible: number): readonly number[] {
   return edibleClasses(content).get(edible) ?? NO_GOODS;
 }
+
+/** The goods a source may hold for a want of `good`: an edible's whole {@link edibleClassOf}, since each
+ *  of its dishes becomes it once lifted, else `good` alone. */
+export function sourceFormsOf(content: ContentSet, good: number): readonly number[] {
+  const forms = edibleClassOf(content, good);
+  return forms.length > 0 ? forms : [good];
+}

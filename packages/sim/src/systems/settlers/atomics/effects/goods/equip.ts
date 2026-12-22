@@ -14,6 +14,7 @@ import { fx } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { SystemContext } from '../../../../context.js';
 import { formsInBag, formWithHeldPart, goodsSetDownFrom, startMending } from '../../../../equipment/index.js';
+import { exportedGoodForm } from '../../../../readviews/food.js';
 
 /** An equip errand lifts one unit into one slot, the amount its fetch claims at the source. */
 export const EQUIP_FETCH_UNITS = 1;
@@ -47,7 +48,8 @@ function advanceOrder(world: World, settler: Entity, stage: 'stow' | 'return'): 
 
 /**
  * Resolve one completed `equip`: move one unit of `goodType` out of `from`'s accessible inventory straight
- * into the settler's equipment slot, or into the misc place of a held part it forms a good with. A still-fresh
+ * into the settler's equipment slot, or into the misc place of a held part it forms a good with. A dish is
+ * worn as the edible it becomes ({@link exportedGoodForm}). A still-fresh
  * swapped-out good lands on the back for the errand's stow step, a part-used one is destroyed by the
  * take-off rule and one formed in a bag is set down as its set-down good. A source gone or emptied since the
  * planner chose it wears nothing and the errand re-searches. The settler reached here empty-handed, so
@@ -75,13 +77,14 @@ export function equipFromStore(
   recordGoodsShared(world, ownerOf(world, from), ownerOf(world, settler), goodType, EQUIP_FETCH_UNITS);
   reapEmptyLoosePile(world, from);
   ensureEquipment(world, settler);
-  if (group === 'misc' && formWithHeldPart(world, ctx, settler, goodType)) {
+  const worn = exportedGoodForm(ctx, goodType);
+  if (group === 'misc' && formWithHeldPart(world, ctx, settler, worn)) {
     advanceOrder(world, settler, 'return'); // the addressed place keeps what it holds
     return;
   }
   const previous = wornSlot(world, settler, group, slot);
-  if (group === 'weapon') wieldWeaponGood(world, ctx, settler, goodType);
-  else writeEquipSlot(world, settler, group, slot, { goodType, degreeOfUse: fx.fromInt(0) });
+  if (group === 'weapon') wieldWeaponGood(world, ctx, settler, worn);
+  else writeEquipSlot(world, settler, group, slot, { goodType: worn, degreeOfUse: fx.fromInt(0) });
   const stows = previous !== null && !isUsed(previous) && !formsInBag(ctx.content, previous.goodType);
   if (stows) addCarry(world, settler, previous.goodType, 1);
   else if (previous !== null) shedTakenOff(world, ctx, settler, previous);
