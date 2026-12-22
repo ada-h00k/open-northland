@@ -1,8 +1,10 @@
 import type { BobSequenceSet } from '@open-northland/data';
+import type { FrameEdit } from '@open-northland/formats/atlas/index';
 import { type Bmd, BOB_TYPE_8BIT, decodeBobFrame } from '@open-northland/formats/bmd/index';
 import { describe, expect, it } from 'vitest';
 import { packLineControl } from '../../../../../packages/formats/test/fixtures/bmd.js';
-import { carriedLoadBakePalette, carriedLoadBandEdit } from '../../../src/stages/bmd/load-band.js';
+import { carriedLoadBakePalette, carriedLoadOf } from '../../../src/stages/bmd/load-band.js';
+import { carriedLoadBandEdit } from '../../../src/stages/bmd/load-band-edit.js';
 
 const WOMAN_BMD = 'data/engine2d/bin/bobs/cr_hum_body_10_variant5.bmd';
 /** A woman's body shipping no `[bobseq]` table, laid out by the viking woman's. */
@@ -42,8 +44,14 @@ const sets = (carryLength = 1, imagelib = 'cr_hum_body_10_variant5.bmd'): BobSeq
   },
 ];
 
+/** The edit of the load `path`'s sheet carries; none for a body that carries none. */
+function editOf(path: string, bmd: Bmd, sequenceSets: readonly BobSequenceSet[]): FrameEdit | undefined {
+  const load = carriedLoadOf(path, sequenceSets);
+  return load === undefined ? undefined : carriedLoadBandEdit(load, bmd);
+}
+
 function edited(bmd: Bmd, bobId: number): number[] {
-  const edit = carriedLoadBandEdit(WOMAN_BMD, bmd, sets());
+  const edit = editOf(WOMAN_BMD, bmd, sets());
   const frame = decodeBobFrame(bmd, bobId);
   edit?.(bobId, frame);
   return [...frame.pixels];
@@ -56,17 +64,17 @@ describe('carriedLoadBandEdit', () => {
 
   it("moves every dress-band pixel of a tableless body that draws no dress, by its layout's table", () => {
     const bmd = sheet([0xf4, 0x51, 0xf6], [0x51, 0x52]);
-    const edit = carriedLoadBandEdit(TABLELESS_BMD, bmd, sets(1, 'cr_hum_body_10.bmd'));
+    const edit = editOf(TABLELESS_BMD, bmd, sets(1, 'cr_hum_body_10.bmd'));
     const frame = decodeBobFrame(bmd, CARRY_ID);
     edit?.(CARRY_ID, frame);
     expect([...frame.pixels]).toEqual([0x04, 0x51, 0x06]);
   });
 
   it("throws when the body's sheet lacks a walk or a walk reaches past it", () => {
-    expect(() => carriedLoadBandEdit(WOMAN_BMD, sheet(), [])).toThrow(/has no human_woman_generic_walk$/);
+    expect(() => editOf(WOMAN_BMD, sheet(), [])).toThrow(/has no human_woman_generic_walk$/);
     const [set] = sets();
     const plainOnly = set === undefined ? [] : [{ ...set, sequences: set.sequences.slice(0, 1) }];
-    expect(() => carriedLoadBandEdit(WOMAN_BMD, sheet(), plainOnly)).toThrow(/carry walk/);
+    expect(() => editOf(WOMAN_BMD, sheet(), plainOnly)).toThrow(/carry walk/);
     const past =
       set === undefined
         ? []
@@ -79,14 +87,12 @@ describe('carriedLoadBandEdit', () => {
               ],
             },
           ];
-    expect(() => carriedLoadBandEdit(WOMAN_BMD, sheet(), past)).toThrow(/reaches past the sheet/);
+    expect(() => editOf(WOMAN_BMD, sheet(), past)).toThrow(/reaches past the sheet/);
   });
 
   it('throws when the sheet already draws in the load band or a carry walk does not pair', () => {
-    expect(() => carriedLoadBandEdit(WOMAN_BMD, sheet([0xc4, 0xf1, 0xf6]), sets())).toThrow(
-      /already draws in band 12/,
-    );
-    expect(() => carriedLoadBandEdit(WOMAN_BMD, sheet(), sets(2))).toThrow(/has 2 frames/);
+    expect(() => editOf(WOMAN_BMD, sheet([0xc4, 0xf1, 0xf6]), sets())).toThrow(/already draws in band 12/);
+    expect(() => editOf(WOMAN_BMD, sheet(), sets(2))).toThrow(/has 2 frames/);
   });
 });
 

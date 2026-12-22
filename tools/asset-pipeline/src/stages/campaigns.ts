@@ -13,22 +13,18 @@ import {
   PACK_LANGUAGES,
 } from '@open-northland/data';
 import {
-  type ConversionTables,
   type ConvertedMap,
-  convertMapFolder,
   findMapFolders,
-  type MapDatTerrainFile,
+  MapImportError,
   type MapTree,
   NO_IMPORT_LIMITS,
   type SubMapPlace,
   treeFromFolder,
 } from '@open-northland/map-import';
 import type { CampaignFilmSource, CampaignSource } from '../../../../scripts/data-pack.mjs';
-import { pipelineOpus } from '../opus.js';
 import { reportNote } from '../report.js';
 import { readSourceFile, type SourceRoots } from '../roots.js';
-import { correctMapStrings } from '../string-corrections.js';
-import { mapOverlaySource } from './maps/index.js';
+import { convertPackMaps, type MapContent } from './maps/index.js';
 import { type PackCampaigns, writePackCampaigns } from './pack-campaigns.js';
 
 /** Served at `/campaigns/<id>/`, the root `campaigns-index.json` names its pictures and films under. */
@@ -80,45 +76,6 @@ export async function readCampaignMapTree(
   const [key, ...others] = findMapFolders(tree);
   if (key === undefined || others.length > 0) throw new Error(`${folder}: expected exactly one map folder`);
   return { folder, tree, key };
-}
-
-/** Converts one map from its shared files and every language layer, all languages in one map. A
- *  source-language overlay is refused: campaign text keeps the corrections. */
-async function convertCampaignMap(
-  roots: SourceRoots,
-  packRoot: string,
-  campaign: CampaignSource,
-  map: CampaignSource['maps'][number],
-  tables: ConversionTables,
-  synthesizeMinimap: ((terrain: MapDatTerrainFile) => Promise<Uint8Array | undefined>) | undefined,
-): Promise<ConvertedMap> {
-  const { folder, tree, key } = await readCampaignMapTree(roots, packRoot, campaign, map);
-  const stringCorrections = roots.mapStringCorrections;
-  const overlays = mapOverlaySource(roots, false);
-  const converted = await convertMapFolder(tree, key, {
-    id: campaignMapId(campaign.id, map.id),
-    provenance: 'mod',
-    limits: NO_IMPORT_LIMITS,
-    opus: pipelineOpus,
-    ...(roots.corrections === undefined
-      ? {}
-      : {
-          correctCifLines: roots.corrections.correctCifLines,
-          correctObjects: roots.corrections.correctObjects,
-          shippedFile: roots.corrections.shipped,
-        }),
-    ...(synthesizeMinimap === undefined ? {} : { minimap: synthesizeMinimap }),
-    tables,
-    ...(stringCorrections === undefined
-      ? {}
-      : { correctStrings: (id, strings) => correctMapStrings(stringCorrections, id, strings) }),
-    ...(overlays === undefined ? {} : { overlays }),
-    onWarning: reportNote,
-  });
-  const named = converted.documents.meta.listing.campaignMission?.campaign;
-  if (named !== campaign.campaignId)
-    throw new Error(`${folder}: map.cif names campaign ${named}, not ${campaign.campaignId}`);
-  return converted;
 }
 
 /** Copies one pack file of the campaign into `campaigns/<id>/` and returns the URL the app fetches it at. */
@@ -317,20 +274,30 @@ export async function convertCampaignMaps(
   packRoot: string,
   campaigns: readonly CampaignSource[],
   baseMapIds: ReadonlySet<string>,
-  tables: ConversionTables,
-  synthesizeMinimap?: (terrain: MapDatTerrainFile) => Promise<Uint8Array | undefined>,
+  content: MapContent,
 ): Promise<ConvertedCampaign[]> {
-  const converted: ConvertedCampaign[] = [];
-  for (const campaign of campaigns) {
-    const maps: ConvertedMap[] = [];
-    for (const map of campaign.maps) {
-      const id = campaignMapId(campaign.id, map.id);
-      if (baseMapIds.has(id)) throw new Error(`campaign map ${id} collides with a base map`);
-      maps.push(await convertCampaignMap(roots, packRoot, campaign, map, tables, synthesizeMinimap));
-    }
-    converted.push({ source: campaign, maps });
+  const slots = campaigns.flatMap((campaign) =>
+    campaign.maps.map((map) => ({ campaign, map, id: campaignMapId(campaign.id, map.id) })),
+  );
+  for (const { id } of slots)
+    if (baseMapIds.has(id)) throw new Error(`campaign map ${id} collides with a base map`);
+  const converted = await convertPackMaps(roots, content, slots, async ({ campaign, map, id }) => ({
+    ...(await readCampaignMapTree(roots, packRoot, campaign, map)),
+    id,
+    provenance: 'mod',
+    // Campaign text keeps the corrections.
+    sourceLanguageOverlays: false,
+  }));
+  const mapsOf = new Map(campaigns.map((campaign) => [campaign, [] as ConvertedMap[]]));
+  for (const [index, { campaign, id }] of slots.entries()) {
+    const map = converted[index];
+    if (map === undefined || map instanceof MapImportError) throw map ?? new Error(`${id} was not converted`);
+    const named = map.documents.meta.listing.campaignMission?.campaign;
+    if (named !== campaign.campaignId)
+      throw new Error(`${map.folder}: map.cif names campaign ${named}, not ${campaign.campaignId}`);
+    mapsOf.get(campaign)?.push(map);
   }
-  return converted;
+  return [...mapsOf].map(([source, maps]) => ({ source, maps }));
 }
 
 /** The campaigns the pack carries in the campaign format, with the rows of the shipped maps they name. */

@@ -13,15 +13,8 @@ import {
   packIndexedBobAtlas,
 } from '@open-northland/formats/atlas/index';
 import type { Bmd } from '@open-northland/formats/bmd/index';
-import type { RgbaImage } from '@open-northland/formats/image';
-import { statIfExists, writeFileWithParents } from '../files.js';
-import {
-  atlasImageExtension,
-  atlasImageName,
-  encodeAtlasImage,
-  encodePalettedSheet,
-  PALETTED_SHEET_EXTENSION,
-} from './atlas-image.js';
+import { writeFileWithParents } from '../files.js';
+import { atlasEncoder, type EncodedAtlas, type PalettedBobAtlas } from './atlas-bake.js';
 
 // The output tree is served as static files, so each directory's name is the URL root the app fetches
 // it at, and every file inside is lower-cased because the IR's references are.
@@ -49,37 +42,6 @@ export interface BobAtlasFiles {
 }
 
 /**
- * Writes `image` under {@link BOBS_DIR} at its content-addressed name and returns that name: a WebP or,
- * with graded alpha, a PNG; for a `paletted` sheet an `index-coverage-png`. A sheet already written this run is not encoded
- * again; the run clears the directory first, so a present file holds these bytes.
- */
-async function writeAtlasImage(outDir: string, image: RgbaImage, paletted = false): Promise<string> {
-  const extension = paletted ? PALETTED_SHEET_EXTENSION : atlasImageExtension(image);
-  const name = atlasImageName(image, extension);
-  const path = join(outDir, BOBS_DIR, name);
-  if ((await statIfExists(path)) === undefined) {
-    await writeFileWithParents(
-      path,
-      await (paletted ? encodePalettedSheet(image) : encodeAtlasImage(image, extension)),
-    );
-  }
-  return name;
-}
-
-/**
- * One recolour of an indexed bob set: the indexed atlas (`packIndexedBobAtlas`, with the alpha options
- * the RGB bake would take) and this stem's palette. It is served as the indexed sheet (an
- * `index-coverage-png`) plus the palette, which the app draws the sheet through, so the bob set's
- * recolours cost one sheet. A stem the DOM shows carries its frames in colour beside as `picture`.
- */
-export interface PalettedBobAtlas {
-  readonly indexed: BobAtlas;
-  readonly palette: Uint8Array;
-  /** The stem's frames in colour for the app's DOM, packed like `indexed`. */
-  readonly picture?: BobAtlas;
-}
-
-/**
  * How the app reads a stem's sheet: the RGBA loader, the `.indexed` loader that reads coverage from
  * green, the straight `displacement` loader of an effect, or the colouring of a `paletted` sheet.
  */
@@ -97,62 +59,64 @@ function layoutByName(stem: string): ServedSheetLayout {
 }
 
 /**
- * The run's bob atlases: each stage writes its sheets under {@link BOBS_DIR} through
+ * The run's bob atlases: each stage writes its sheets under {@link BOBS_DIR} through {@link serve} or
  * {@link writeAtlas}, and the manifests stay here until {@link writeDocument} serves them all as one
  * {@link BOB_ATLASES_PATH}, so a boot fetches one file instead of one per stem. Stems sharing a frame
  * layout (a bob set's recolours) share one geometry entry.
  */
 export class BobAtlasCatalog {
   readonly #stems = new Map<string, CatalogStem>();
+  /** The sheets this run wrote; stems and bob sets share some. */
+  readonly #written = new Set<string>();
 
   constructor(readonly outDir: string) {}
 
-  /**
-   * Writes a packed bob atlas's sheet, and a `'build-time'` bake's time sheet, and keeps the stem's
-   * manifest naming them. A {@link PalettedBobAtlas} writes its indexed sheet, keeps the palette and
-   * writes its `picture`, which must be placed like the indexed sheet. A
-   * stem written again takes the later atlas, as its file did. `layout` defaults to the one the app
-   * picks by the stem's name.
-   */
+  /** Encodes a packed atlas and serves it as {@link serve} does. */
   async writeAtlas(
     stem: string,
     atlas: BobAtlas | PalettedBobAtlas,
     layout?: 'displacement',
   ): Promise<BobAtlasFiles> {
-    const paletted = 'indexed' in atlas;
-    if (paletted && atlas.palette.length !== ATLAS_PALETTE_BYTES) {
-      throw new Error(
-        `atlas: ${stem} palette has ${atlas.palette.length} bytes, expected ${ATLAS_PALETTE_BYTES}`,
-      );
+    return this.serve(stem, await atlasEncoder()(atlas), layout);
+  }
+
+  /**
+   * Writes an atlas's sheets under {@link BOBS_DIR} and keeps the stem's manifest naming them. A picture
+   * must be placed like the sheet it stands beside. A stem served again takes the later atlas, as its
+   * file did. `layout` defaults to the one the app picks by the stem's name.
+   */
+  async serve(stem: string, atlas: EncodedAtlas, layout?: 'displacement'): Promise<BobAtlasFiles> {
+    const { image, timeImage, picture, palette } = atlas;
+    if (palette !== undefined && palette.length !== ATLAS_PALETTE_BYTES) {
+      throw new Error(`atlas: ${stem} palette has ${palette.length} bytes, expected ${ATLAS_PALETTE_BYTES}`);
     }
-    const packed = paletted ? atlas.indexed : atlas;
-    const image = await writeAtlasImage(this.outDir, packed.image, paletted);
-    const buildImage =
-      packed.timeImage === undefined ? undefined : await writeAtlasImage(this.outDir, packed.timeImage);
-    const geometry = encodeAtlasGeometry(packed.manifest);
-    const picture = paletted && atlas.picture !== undefined ? atlas.picture : undefined;
+    const geometry = encodeAtlasGeometry(atlas.manifest);
     if (
       picture !== undefined &&
       JSON.stringify(encodeAtlasGeometry(picture.manifest)) !== JSON.stringify(geometry)
     ) {
       throw new Error(`atlas: ${stem} picture is not placed like its indexed sheet`);
     }
+    for (const [name, bytes] of atlas.files) {
+      if (this.#written.has(name)) continue;
+      this.#written.add(name);
+      await writeFileWithParents(join(this.outDir, BOBS_DIR, name), bytes);
+    }
     const sheet = {
       image,
-      ...(paletted
-        ? {
-            palette: Buffer.from(atlas.palette).toString('base64'),
+      ...(palette === undefined
+        ? {}
+        : {
+            palette: Buffer.from(palette).toString('base64'),
             imageEncoding: 'index-coverage-png' as const,
-          }
-        : {}),
-      ...(buildImage === undefined ? {} : { buildImage }),
-      ...(picture === undefined ? {} : { picture: await writeAtlasImage(this.outDir, picture.image) }),
+          }),
+      ...(timeImage === undefined ? {} : { buildImage: timeImage }),
+      ...(picture === undefined ? {} : { picture: picture.image }),
     };
-    const kept: CatalogStem = {
+    this.#stems.set(stem, {
       served: { sheet, geometry },
-      layout: layout ?? (paletted ? 'paletted' : layoutByName(stem)),
-    };
-    this.#stems.set(stem, kept);
+      layout: layout ?? (palette === undefined ? layoutByName(stem) : 'paletted'),
+    });
     return { image: `${BOBS_DIR}/${image}` };
   }
 
@@ -247,17 +211,6 @@ export async function emitIndexedAndPreviewAtlas(
 export function bobAtlasStem(bmdRel: string, suffix: string): string {
   const name = basename(bmdRel).replace(/\.bmd$/i, '');
   return `${name.toLowerCase()}.${suffix}`;
-}
-
-/** Writes a packed atlas for the source `.bmd` at `bmdRel` under its {@link bobAtlasStem}. */
-export async function writeSourceBobAtlas(
-  atlases: BobAtlasCatalog,
-  bmdRel: string,
-  suffix: string,
-  atlas: BobAtlas | PalettedBobAtlas,
-  layout?: 'displacement',
-): Promise<BobAtlasFiles> {
-  return atlases.writeAtlas(bobAtlasStem(bmdRel, suffix), atlas, layout);
 }
 
 /**

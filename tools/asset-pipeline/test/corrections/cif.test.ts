@@ -5,7 +5,7 @@ import { decodeCifStringArray } from '@open-northland/formats/cif';
 import { ScriptDocument } from '@open-northland/map-format';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildStringCif } from '../../../../packages/formats/test/fixtures/cif.js';
-import { groundedMapDat, TABLES } from '../../../../packages/map-import/test/support/maps.js';
+import { groundedMapDat } from '../../../../packages/map-import/test/support/maps.js';
 import { loadSourceCorrections } from '../../src/corrections.js';
 import { makeTempDir, type TempDir } from '../support/game-tree.js';
 import { servedScript } from '../support/served-script.js';
@@ -103,7 +103,7 @@ describe('decoded CIF source corrections', () => {
   it('feeds corrected properties to the real map conversion without rewriting source bytes', async () => {
     await writeFile(join(data, 'maps/community/sample/map.dat'), groundedMapDat(1, 1, [2, 2, 2, 2]));
     const corrections = await load();
-    const [map] = await shipBaseMaps({ data, corrections }, join(temp.path, 'out'), TABLES);
+    const [map] = await shipBaseMaps({ data, corrections }, join(temp.path, 'out'));
     expect(map?.id).toBe('sample');
     expect((await servedScript(join(temp.path, 'out'), 'sample')).missions[0]?.goals).toEqual([
       { opcode: 'GoodsGlobal', player: 0, good: { ref: 'name', name: 'stone' }, amount: 1 },

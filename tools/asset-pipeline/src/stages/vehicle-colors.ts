@@ -1,7 +1,5 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { packIndexedBobAtlas } from '@open-northland/formats/atlas/index';
-import { decodeBmd } from '@open-northland/formats/bmd/index';
 import { buildPaletteLutImage } from '@open-northland/formats/image';
 import { type PaletteAlias, paletteAliasMap, type VehicleGraphicsBinding } from '@open-northland/formats/ini';
 import { decodePcx } from '@open-northland/formats/pcx';
@@ -9,7 +7,8 @@ import { encodePng } from '@open-northland/formats/png';
 import { errorMessage } from '../errors.js';
 import { writeFileWithParents } from '../files.js';
 import { reportMissing } from '../report.js';
-import { BOBS_DIR, type BobAtlasCatalog, INDEXED_ATLAS_SUFFIX, writeSourceBobAtlas } from './content-tree.js';
+import { bakeSourceAtlas } from './bake-source.js';
+import { BOBS_DIR, type BobAtlasCatalog, bobAtlasStem, INDEXED_ATLAS_SUFFIX } from './content-tree.js';
 import { paletteFamily } from './ir/vehicle-graphics.js';
 import type { SourceAssetIndex } from './source-files.js';
 
@@ -58,13 +57,13 @@ export async function convertVehiclePaletteFamilies(
       reportMissing('vehicle colours', `indexed ${bmdRef}`, 'not found in any source layer');
       continue;
     }
-    try {
-      const atlas = packIndexedBobAtlas(decodeBmd(await readFile(source.path)));
-      const { image } = await writeSourceBobAtlas(atlases, source.rel, INDEXED_ATLAS_SUFFIX, atlas);
-      indexed.push(image);
-    } catch (err) {
-      reportMissing('vehicle colours', `indexed ${bmdRef}`, errorMessage(err));
+    const atlas = await bakeSourceAtlas(source, 'indexed');
+    if ('failed' in atlas) {
+      reportMissing('vehicle colours', `indexed ${bmdRef}`, atlas.failed);
+      continue;
     }
+    const stem = bobAtlasStem(source.rel, INDEXED_ATLAS_SUFFIX);
+    indexed.push((await atlases.serve(stem, atlas)).image);
   }
   return { indexed, luts: [...lutByFamily.values()].filter((png) => png !== undefined) };
 }

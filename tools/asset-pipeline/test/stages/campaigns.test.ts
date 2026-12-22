@@ -5,7 +5,7 @@ import { MAP_TYPE, NAMED_SEAT_PLAYER } from '@open-northland/data';
 import { MetaDocument, SUB_MAP_CAMPAIGN_ID } from '@open-northland/map-format';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildStringCif } from '../../../../packages/formats/test/fixtures/cif.js';
-import { groundedMapDat, TABLES } from '../../../../packages/map-import/test/support/maps.js';
+import { groundedMapDat } from '../../../../packages/map-import/test/support/maps.js';
 import type { CampaignSource } from '../../../../scripts/data-pack.mjs';
 import { loadSourceCorrections } from '../../src/corrections.js';
 import { writeFileWithParents } from '../../src/files.js';
@@ -104,14 +104,7 @@ describe('shipCampaigns', () => {
   });
 
   it('converts every language into one campaign-scoped map and indexes the campaign screen', async () => {
-    const result = await shipCampaigns(
-      { data: join(pack, 'base') },
-      pack,
-      [source()],
-      out,
-      new Set(),
-      TABLES,
-    );
+    const result = await shipCampaigns({ data: join(pack, 'base') }, pack, [source()], out, new Set());
     const id = campaignMapId(CAMPAIGN, MAP);
     expect(result.maps.map((map) => map.id)).toEqual([id]);
 
@@ -157,7 +150,7 @@ describe('shipCampaigns', () => {
       data: join(pack, 'base'),
       corrections: await loadSourceCorrections(corrections, join(pack, 'base')),
     };
-    await shipCampaigns(roots, pack, [source()], out, new Set(), TABLES);
+    await shipCampaigns(roots, pack, [source()], out, new Set());
 
     const id = campaignMapId(CAMPAIGN, MAP);
     const meta = MetaDocument.parse(JSON.parse(await readFile(join(out, 'maps', `${id}.meta.json`), 'utf8')));
@@ -168,11 +161,11 @@ describe('shipCampaigns', () => {
   it('refuses a campaign map whose id a base map uses, or a map of another campaign slot', async () => {
     const base = { data: join(pack, 'base') };
     await expect(
-      shipCampaigns(base, pack, [source()], out, new Set([campaignMapId(CAMPAIGN, MAP)]), TABLES),
+      shipCampaigns(base, pack, [source()], out, new Set([campaignMapId(CAMPAIGN, MAP)])),
     ).rejects.toThrow(/collides with a base map/);
-    await expect(
-      shipCampaigns(base, pack, [source({ campaignId: 7 })], out, new Set(), TABLES),
-    ).rejects.toThrow(/names campaign 100, not 7/);
+    await expect(shipCampaigns(base, pack, [source({ campaignId: 7 })], out, new Set())).rejects.toThrow(
+      /names campaign 100, not 7/,
+    );
   });
 
   it('reads a campaign map.cif through the decoded CIF correction naming its folder', async () => {
@@ -202,7 +195,7 @@ describe('shipCampaigns', () => {
     );
     const data = join(pack, 'base');
     const corrections = await loadSourceCorrections(dir, data);
-    const result = await shipCampaigns({ data, corrections }, pack, [source()], out, new Set(), TABLES);
+    const result = await shipCampaigns({ data, corrections }, pack, [source()], out, new Set());
     const [map] = result.maps;
     if (map === undefined) throw new Error('no map');
     expect((await servedScript(out, map.id)).missions[0]?.results).toEqual([
@@ -250,7 +243,7 @@ describe('shipCampaigns', () => {
 
     it('joins the map that starts it and leaves the campaign index', async () => {
       const data = join(pack, 'base');
-      const result = await shipCampaigns({ data }, pack, [withSub()], out, new Set(), TABLES);
+      const result = await shipCampaigns({ data }, pack, [withSub()], out, new Set());
       const id = campaignMapId(CAMPAIGN, MAP);
       expect(result.maps.map((map) => map.id)).toEqual([id]);
       expect(result.index.campaigns[0]?.maps).toEqual([{ id, missionId: MISSION_SLOT }]);
@@ -269,7 +262,7 @@ describe('shipCampaigns', () => {
     it('stays a separate map when a stage shows it on the campaign screen', async () => {
       const stages = [...source().stages, { missionId: SUB_SLOT, x: 0, y: 0 }];
       const data = join(pack, 'base');
-      const result = await shipCampaigns({ data }, pack, [withSub({ stages })], out, new Set(), TABLES);
+      const result = await shipCampaigns({ data }, pack, [withSub({ stages })], out, new Set());
       expect(result.maps.map((map) => map.id)).toEqual([MAP, SUB].map((map) => campaignMapId(CAMPAIGN, map)));
     });
   });
@@ -277,7 +270,7 @@ describe('shipCampaigns', () => {
   it('refuses a stage whose mission no map of the campaign holds', async () => {
     const stages = [{ missionId: MISSION_SLOT + 1, x: 0, y: 0 }];
     await expect(
-      shipCampaigns({ data: join(pack, 'base') }, pack, [source({ stages })], out, new Set(), TABLES),
+      shipCampaigns({ data: join(pack, 'base') }, pack, [source({ stages })], out, new Set()),
     ).rejects.toThrow(/no map for mission 3/);
   });
 });

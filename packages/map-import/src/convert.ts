@@ -112,6 +112,9 @@ export interface ConvertOptions {
   readonly tables: ConversionTables;
   /** The encoder a map's recordings convert with, asked for only once a map holds one. */
   readonly opus: () => Promise<OggOpusEncoder>;
+  /** The recording the caller already made of a briefing clip, by the clip's tree path; the tree need not
+   *  hold that clip. Without one the clip converts here. */
+  readonly recording?: (file: string) => Uint8Array | undefined;
   readonly onProgress?: (progress: ConvertProgress) => void;
   /** Recoverable problems: an unreadable optional file or layer, which the map then goes without. */
   readonly onWarning?: (message: string) => void;
@@ -400,7 +403,7 @@ export async function convertMapFolder(
   } catch (err) {
     throw limitFailure(err, folder.rel);
   }
-  const { shippedFile } = options;
+  const { shippedFile, recording } = options;
   const overlays = planMapOverlays(
     folder,
     stringTables,
@@ -461,7 +464,12 @@ export async function convertMapFolder(
   const recordings =
     resolved === undefined
       ? new Map<string, Uint8Array>()
-      : await convertBriefingVoices(folder, resolved.pages, options.opus);
+      : await convertBriefingVoices(
+          folder,
+          resolved.pages,
+          options.opus,
+          recording === undefined ? undefined : (clip) => recording(sourceFile(clip)),
+        );
 
   const pageGroups = resolved === undefined ? [] : pageGroupsOf(resolved.pages);
   let lifted = liftFolderScript(folder, id, { script, entities, pageGroups }, terrain, options.tables);

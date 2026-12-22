@@ -135,12 +135,22 @@ the pin. Published packs stay available under their hash, so any checkout builds
 whose pack is not published yet fails before downloading anything: publish first, then commit the pin.
 
 Conversion runs in a temporary tree and replaces `content/` only after success; a conversion that
-skipped an output (`[pipeline] incomplete`) fails, so a partial tree never replaces it. Existing rendered
-music is reused when its own source fingerprint and render version still match. To run the pipeline
-against an already unpacked pack:
+skipped an output (`[pipeline] incomplete`) fails, so a partial tree never replaces it. It spreads each
+stage over half the logical cores, at most 16 threads, below normal priority; a build that encodes
+everything takes up to about 1 GB of memory per thread.
+
+The slow encodings (sprite atlases, sound clips, briefing voices, music tracks) are kept under the
+primary checkout's ignored `.cache/pipeline/`, which every worktree shares, so a build after a rule edit
+encodes nothing again. A result is named by a digest of all it is made from: its input, the code that
+makes it, the installed packages and the Node version. A change of any of them makes a new result, so the
+directory never needs clearing by hand and is safe to delete. One pack's results take about 0.5 GB; a
+build removes those unused for 14 days, then the longest unused above 3 GiB. Two builds at once share the
+work.
+
+To run the pipeline against an already unpacked pack, with `--cache` to reuse and keep results as above:
 
 ```bash
-npm run pipeline -- --data-root .cache/data/unpacked --out content
+npm run pipeline -- --data-root .cache/data/unpacked --out content --cache .cache/pipeline
 ```
 
 The [source pack contract](DATA-PACK.md) describes the base and the campaign layout. Original source

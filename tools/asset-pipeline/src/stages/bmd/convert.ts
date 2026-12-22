@@ -1,30 +1,22 @@
 import { readFile } from 'node:fs/promises';
 import type { BobSequenceSet, LandscapeGfx } from '@open-northland/data';
-import {
-  type BobAtlas,
-  type PackBobAtlasOptions,
-  packBobAtlas,
-  packDisplacementBobAtlas,
-  packIndexedBobAtlas,
-  packShadowBobAtlas,
-} from '@open-northland/formats/atlas/index';
-import { type Bmd, decodeBmd } from '@open-northland/formats/bmd/index';
 import { paletteAliasMap } from '@open-northland/formats/ini';
 import { decodePcx } from '@open-northland/formats/pcx';
 import { errorMessage } from '../../errors.js';
 import { reportMissing } from '../../report.js';
+import type { SourceFile } from '../../roots.js';
+import { inOrder } from '../../work/task.js';
+import { bakeSourceAtlas, bakeSourceSet } from '../bake-source.js';
 import {
   assertDistinctBobBasenames,
   type BobAtlasCatalog,
   bobAtlasStem,
   INDEXED_ATLAS_SUFFIX,
-  type PalettedBobAtlas,
-  writeSourceBobAtlas,
 } from '../content-tree.js';
 import { isCharacterBmd } from '../player-colors.js';
 import type { SourceAssetIndex } from '../source-files.js';
 import { bindingKey, type GraphicsBindingSet } from './bindings.js';
-import { carriedLoadBakePalette, carriedLoadBandEdit } from './load-band.js';
+import { carriedLoadBakePalette, carriedLoadOf } from './load-band.js';
 
 /** One emitted bob atlas: the binding it came from, its served stem and its sheet's path. */
 export interface BmdConversion {
@@ -82,7 +74,7 @@ interface ResolvedBinding {
  * Required with no default, since an accidentally-empty set silently ghosts every building.
  *
  * `sequenceSets` (the IR's `bobSequences`) pair a woman's carry walks with her plain walk for
- * {@link carriedLoadBandEdit}. A binding whose palette `synthesized` names colours through that recolour.
+ * {@link carriedLoadOf}. A binding whose palette `synthesized` names colours through that recolour.
  */
 export async function convertBmdTree(
   graphics: GraphicsBindingSet,
@@ -96,7 +88,7 @@ export async function convertBmdTree(
   assertDistinctBobBasenames(bindings.map((b) => b.bmd).filter((ref) => tree.has(ref)));
   const paletteByName = paletteAliasMap(palettes);
   const seen = new Set<string>();
-  const byBmd = new Map<string, ResolvedBinding[]>();
+  const byBmd = new Map<string, { readonly source: SourceFile; readonly bindings: ResolvedBinding[] }>();
   for (const binding of bindings) {
     const key = bindingKey(binding);
     if (seen.has(key)) continue;
@@ -131,55 +123,47 @@ export async function convertBmdTree(
       reportMissing('bmd', binding.bmd, `palette ${pcxRel} has no trailer`);
       continue;
     }
-    const group = byBmd.get(binding.bmd) ?? [];
-    group.push({ paletteName: binding.paletteName, palette: recipe?.recolour(palette) ?? palette });
-    byBmd.set(binding.bmd, group);
+    const set = byBmd.get(binding.bmd) ?? { source: bmdSource, bindings: [] };
+    set.bindings.push({ paletteName: binding.paletteName, palette: recipe?.recolour(palette) ?? palette });
+    byBmd.set(binding.bmd, set);
   }
-  const done: BmdConversion[] = [];
-  for (const [bmd, group] of byBmd) {
-    const bmdSource = tree.get(bmd);
-    if (bmdSource === undefined) continue;
-    const coverage = coverageBobs.get(bmd);
-    const stems = group.map((binding) => {
-      const slug = paletteSlug(binding.paletteName);
-      return { ...binding, slug, inColour: domPictures.has(bobAtlasStem(bmdSource.rel, slug)) };
+  const sets = await inOrder([...byBmd], async ([bmd, { source, bindings: group }]) => {
+    const stems = group.map(({ paletteName, palette }) => {
+      const stem = bobAtlasStem(source.rel, paletteSlug(paletteName));
+      return { paletteName, palette, stem, inColour: domPictures.has(stem) };
     });
     const sharing = stems.filter((stem) => !stem.inColour).length;
     const house = buildTimeBmds.has(bmd);
     const shared = house || sharing > 1 || (sharing === 1 && isCharacterBmd(bmd));
-    let decoded: Bmd;
-    try {
-      decoded = decodeBmd(await readFile(bmdSource.path));
-    } catch (err) {
-      reportMissing('bmd', bmd, errorMessage(err));
-      continue;
-    }
-    // Outside the per-binding guard: a sheet that no longer pairs its carry walks fails the run.
-    const editFrame = carriedLoadBandEdit(bmd, decoded, sequenceSets);
-    const options: PackBobAtlasOptions = {
-      alpha: buildTimeBmds.has(bmd) ? 'build-time' : 'per-pixel',
+    const coverage = coverageBobs.get(bmd);
+    const baked = await bakeSourceSet(source, {
+      alpha: house ? 'build-time' : 'per-pixel',
       ...(coverage === undefined ? {} : { coverageBobs: coverage }),
-      ...(editFrame === undefined ? {} : { editFrame }),
-    };
-    let indexed: BobAtlas | undefined;
-    try {
-      if (shared) indexed = packIndexedBobAtlas(decoded, options);
-    } catch (err) {
-      reportMissing('bmd', bmd, errorMessage(err));
+      carriedLoad: carriedLoadOf(bmd, sequenceSets),
+      atlases: stems.map(({ palette: shipped, inColour }) => {
+        const palette = carriedLoadBakePalette(bmd, shipped);
+        return shared && (house || !inColour)
+          ? { as: 'paletted', palette, picture: inColour }
+          : { as: 'coloured', palette };
+      }),
+    });
+    return { bmd, stems, baked };
+  });
+  const done: BmdConversion[] = [];
+  for (const { bmd, stems, baked } of sets) {
+    if ('failed' in baked) {
+      reportMissing('bmd', bmd, baked.failed);
       continue;
     }
-    for (const { paletteName, palette: source, slug, inColour } of stems) {
-      const palette = carriedLoadBakePalette(bmd, source);
-      try {
-        const atlas: BobAtlas | PalettedBobAtlas =
-          indexed === undefined || (inColour && !house)
-            ? packBobAtlas(decoded, palette, options)
-            : { indexed, palette, ...(inColour ? { picture: packBobAtlas(decoded, palette, options) } : {}) };
-        const { image } = await writeSourceBobAtlas(atlases, bmdSource.rel, slug, atlas);
-        done.push({ bmd, paletteName, image, stem: bobAtlasStem(bmdSource.rel, slug) });
-      } catch (err) {
-        reportMissing('bmd', bmd, errorMessage(err));
+    for (const [at, atlas] of baked.atlases.entries()) {
+      const { stem, paletteName } = stems[at] ?? {};
+      if (stem === undefined || paletteName === undefined) throw new Error(`${bmd}: a bake lost its stem`);
+      if ('failed' in atlas) {
+        reportMissing('bmd', bmd, atlas.failed);
+        continue;
       }
+      const { image } = await atlases.serve(stem, atlas);
+      done.push({ bmd, paletteName, image, stem });
     }
   }
   return done;
@@ -203,29 +187,27 @@ export async function convertShadowBmdTree(
 ): Promise<string[]> {
   const convertible = (ref: string | undefined): ref is string => ref !== undefined && tree.has(ref);
   assertDistinctBobBasenames(graphics.bindings.map((b) => b.shadowBmd).filter(convertible));
-  const seen = new Set<string>();
-  const done: string[] = [];
-  for (const binding of graphics.bindings) {
-    const shadowBmd = binding.shadowBmd;
-    if (shadowBmd === undefined || seen.has(shadowBmd)) continue;
-    seen.add(shadowBmd);
+  const shadowBmds = new Set(graphics.bindings.flatMap(({ shadowBmd }) => shadowBmd ?? []));
+  const baked = await inOrder([...shadowBmds], async (shadowBmd) => {
     const source = tree.get(shadowBmd);
     if (source === undefined) {
       reportMissing('shadow bmd', shadowBmd, 'not found in any source layer');
-      continue;
+      return undefined;
     }
     if (!/\.bmd$/i.test(source.rel)) {
       reportMissing('shadow bmd', shadowBmd, 'source has no .bmd extension');
-      continue;
+      return undefined;
     }
-    try {
-      const atlas = packShadowBobAtlas(decodeBmd(await readFile(source.path)));
-      const { image } = await writeSourceBobAtlas(atlases, source.rel, SHADOW_ATLAS_SUFFIX, atlas);
-      done.push(image);
-    } catch (err) {
-      reportMissing('shadow bmd', shadowBmd, errorMessage(err));
+    const atlas = await bakeSourceAtlas(source, 'shadow');
+    if ('failed' in atlas) {
+      reportMissing('shadow bmd', shadowBmd, atlas.failed);
+      return undefined;
     }
-  }
+    return { stem: bobAtlasStem(source.rel, SHADOW_ATLAS_SUFFIX), atlas };
+  });
+  const done: string[] = [];
+  for (const shadow of baked)
+    if (shadow !== undefined) done.push((await atlases.serve(shadow.stem, shadow.atlas)).image);
   return done;
 }
 
@@ -248,19 +230,13 @@ export async function convertEffectBmdTree(
       reportMissing('effect bmd', bmdRef, 'no .bmd source in any layer');
       continue;
     }
-    try {
-      const atlas = packDisplacementBobAtlas(decodeBmd(await readFile(source.path)));
-      const { image } = await writeSourceBobAtlas(
-        atlases,
-        source.rel,
-        INDEXED_ATLAS_SUFFIX,
-        atlas,
-        'displacement',
-      );
-      done.push(image);
-    } catch (err) {
-      reportMissing('effect bmd', bmdRef, errorMessage(err));
+    const atlas = await bakeSourceAtlas(source, 'displacement');
+    if ('failed' in atlas) {
+      reportMissing('effect bmd', bmdRef, atlas.failed);
+      continue;
     }
+    const stem = bobAtlasStem(source.rel, INDEXED_ATLAS_SUFFIX);
+    done.push((await atlases.serve(stem, atlas, 'displacement')).image);
   }
   return done;
 }

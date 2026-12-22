@@ -38,12 +38,13 @@ import {
   assertStaticVerbsKnown,
   convertMapDatTree,
   formatMapNames,
+  type MapContent,
   readFormatMaps,
   readMapReplacements,
   summarizeConversion,
   summarizeMapOverlays,
 } from './stages/maps/index.js';
-import { createMinimapSynthesizer } from './stages/maps/synth-minimap.js';
+import { minimapSynthesizer, minimapTable } from './stages/maps/synth-minimap.js';
 import { renderMusicStage } from './stages/music/index.js';
 import { campaignMissionMap, packCampaignMissions, readPackCampaigns } from './stages/pack-campaigns.js';
 import { composeMaskedTransitionPages, convertPcxTree } from './stages/pcx.js';
@@ -63,11 +64,12 @@ import {
   MAP_STRING_CORRECTIONS_FILE,
   STRING_CORRECTIONS_FILE,
 } from './string-corrections.js';
+import { withThreads } from './work/task.js';
 
 /** Runs the full conversion of the base data root into the IR under `args.out`, and reports what it left
  *  out: a run that skipped a deliverable wrote a partial tree. */
 export async function runPipeline(args: Args): Promise<ConversionReport> {
-  return (await collectReport(() => convert(args))).report;
+  return (await collectReport(() => withThreads(args.cache, () => convert(args)))).report;
 }
 
 async function convert(args: Args): Promise<void> {
@@ -200,7 +202,7 @@ async function convert(args: Args): Promise<void> {
 
   // Synthesizing a minimap reads back the `text_NNN` pages the pictures stage emitted above.
   const texturesDir = join(args.out, TEXTURES_DIR);
-  const synthesizeMinimap = createMinimapSynthesizer({
+  const minimap = await minimapTable({
     gfxPatterns: ir.gfxPatterns,
     terrainPatterns: ir.terrainPatterns,
     landscapeGfx: ir.landscapeGfx,
@@ -224,7 +226,7 @@ async function convert(args: Args): Promise<void> {
     names: formatMapNames(ir),
     lowering: tables.lowering,
     grounds: groundTable({ patterns: ir.gfxPatterns, triangleTypes: ir.trianglePatternTypes }),
-    minimap: synthesizeMinimap,
+    minimap: minimapSynthesizer(minimap),
   };
   const packCampaigns = await readPackCampaigns(roots);
   const missions = packCampaignMissions(packCampaigns);
@@ -238,7 +240,8 @@ async function convert(args: Args): Promise<void> {
     `[pipeline] map format: ${formatMaps.length} map(s) the pack carries in the map format, ` +
       `${replacements.length} fixed copy(ies) of shipped maps`,
   );
-  const baseMaps = await convertMapDatTree(roots, tables, synthesizeMinimap);
+  const content: MapContent = { view, minimap };
+  const baseMaps = await convertMapDatTree(roots, content);
   const terrains = baseMaps.map(summarizeConversion);
   const totalCells = terrains.reduce((sum, t) => sum + t.width * t.height, 0);
   const mapPictures = terrains.filter((t) => t.index.picture !== undefined).length;
@@ -258,8 +261,7 @@ async function convert(args: Args): Promise<void> {
     pack.root,
     pack.campaigns,
     new Set(baseMaps.map((map) => map.id)),
-    tables,
-    synthesizeMinimap,
+    content,
   );
   const converted = [
     ...terrains,
@@ -296,7 +298,7 @@ async function convert(args: Args): Promise<void> {
   console.log(
     music.skipped !== undefined
       ? `[pipeline] music skipped: ${music.skipped}`
-      : `[pipeline] music: ${music.rendered} rendered, ${music.kept} kept, ${music.failed} failed ` +
+      : `[pipeline] music: ${music.rendered} rendered, ${music.failed} failed ` +
           `into ${join(args.out, 'music')}`,
   );
 

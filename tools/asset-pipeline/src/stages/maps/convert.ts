@@ -2,13 +2,11 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MAP_ADDITIONS_FILE, type MapsIndexEntry } from '@open-northland/data';
 import {
-  type ConversionTables,
   type ConvertedMap,
-  convertMapFolder,
   findMapFolders,
   isMapTreePath,
+  MAP_DAT_FILE,
   MAP_FILE_SUFFIXES,
-  type MapDatTerrainFile,
   MapImportError,
   type MapOverlayOutcome,
   type MapTree,
@@ -20,12 +18,10 @@ import {
   treeFromFolder,
 } from '@open-northland/map-import';
 import { writeFileWithParents } from '../../files.js';
-import { pipelineOpus } from '../../opus.js';
-import { reportMissing, reportNote } from '../../report.js';
-import { collectSourceFiles, readSourceFile, type SourceRoots } from '../../roots.js';
-import { correctMapStrings } from '../../string-corrections.js';
+import { reportMissing } from '../../report.js';
+import { collectSourceFiles, readSourceFile, type SourceFile, type SourceRoots } from '../../roots.js';
 import { MAPS_DIR } from '../content-tree.js';
-import { mapOverlaySource } from './overlays.js';
+import { convertPackMaps, type MapContent } from './pack-map.js';
 import { mapProvenanceKind, takesSourceLanguageOverlays } from './provenance.js';
 
 /** One emitted map, summarized for the run log, the listings and the verb check. */
@@ -86,13 +82,33 @@ export async function readBaseMapTree(
   roots: SourceRoots,
   include: (path: string) => boolean = () => true,
 ): Promise<MapTree> {
-  const found = await collectSourceFiles(roots, (path) => isMapTreePath(path) && include(path));
-  const pathByRel = new Map(found.map(({ rel, path }) => [rel, path]));
+  return readMapTree(roots, await collectSourceFiles(roots, (path) => isMapTreePath(path) && include(path)));
+}
+
+/** `files` of the base data root as a map tree, read through the corrections. */
+function readMapTree(roots: SourceRoots, files: readonly SourceFile[]): Promise<MapTree> {
+  const pathByRel = new Map(files.map(({ rel, path }) => [rel, path]));
   return treeFromFolder(
-    found.map(({ rel }) => rel),
+    pathByRel.keys(),
     (rel) => readSourceFile(roots, pathByRel.get(rel) ?? join(roots.data, rel)),
     NO_IMPORT_LIMITS,
   );
+}
+
+/** The files under each of `folders` (lower-cased paths). */
+function filesByFolder(
+  files: readonly SourceFile[],
+  folders: readonly string[],
+): ReadonlyMap<string, readonly SourceFile[]> {
+  const byFolder = new Map(folders.map((folder) => [folder, [] as SourceFile[]]));
+  for (const file of files) {
+    let folder = file.rel.toLowerCase();
+    while (folder !== '') {
+      folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
+      byFolder.get(folder)?.push(file);
+    }
+  }
+  return byFolder;
 }
 
 /**
@@ -102,48 +118,30 @@ export async function readBaseMapTree(
  * only. Two folders with one slug convert to one id, the later one winning. A `map.dat` that fails
  * to decode is logged and skipped; a missing mod root propagates.
  */
-export async function convertMapDatTree(
-  roots: SourceRoots,
-  tables: ConversionTables,
-  synthesizeMinimap?: (terrain: MapDatTerrainFile) => Promise<Uint8Array | undefined>,
-): Promise<ConvertedMap[]> {
-  const tree = await readBaseMapTree(roots);
-  const folders = findMapFolders(tree);
-  const stringCorrections = roots.mapStringCorrections;
+export async function convertMapDatTree(roots: SourceRoots, content: MapContent): Promise<ConvertedMap[]> {
+  const files = await collectSourceFiles(roots, isMapTreePath);
+  const isDat = ({ rel }: SourceFile): boolean => `/${rel.toLowerCase()}`.endsWith(`/${MAP_DAT_FILE}`);
+  const folders = findMapFolders(await readMapTree(roots, files.filter(isDat)));
+  const folderFiles = filesByFolder(files, folders);
+  const maps = await convertPackMaps(roots, content, folders, async (key) => {
+    const tree = await readMapTree(roots, folderFiles.get(key) ?? []);
+    return {
+      tree,
+      key,
+      // The provenance reads the folder path case-folded, so the lower-cased key classifies it alike.
+      provenance: mapProvenanceKind(key),
+      sourceLanguageOverlays: takesSourceLanguageOverlays(key, mapAdditionsGame(tree, key)),
+    };
+  });
   const byId = new Map<string, ConvertedMap>();
   for (const [index, key] of folders.entries()) {
-    // The provenance reads the folder path case-folded, so the lower-cased key classifies it alike.
-    const overlays = mapOverlaySource(roots, takesSourceLanguageOverlays(key, mapAdditionsGame(tree, key)));
-    let map: ConvertedMap;
-    try {
-      map = await convertMapFolder(
-        tree,
-        key,
-        {
-          provenance: mapProvenanceKind,
-          limits: NO_IMPORT_LIMITS,
-          opus: pipelineOpus,
-          ...(roots.corrections === undefined
-            ? {}
-            : {
-                correctCifLines: roots.corrections.correctCifLines,
-                correctObjects: roots.corrections.correctObjects,
-                shippedFile: roots.corrections.shipped,
-              }),
-          ...(synthesizeMinimap === undefined ? {} : { minimap: synthesizeMinimap }),
-          tables,
-          ...(stringCorrections === undefined
-            ? {}
-            : { correctStrings: (id, strings) => correctMapStrings(stringCorrections, id, strings) }),
-          ...(overlays === undefined ? {} : { overlays }),
-          onWarning: reportNote,
-        },
-        { index, total: folders.length },
-      );
-    } catch (err) {
+    const map = maps[index];
+    if (map === undefined) continue;
+    if (map instanceof MapImportError) {
       // A pack map's own additions file is ours to keep valid: a broken one fails the build.
-      if (!(err instanceof MapImportError) || tree.files.has(`${key}/${MAP_ADDITIONS_FILE}`)) throw err;
-      reportMissing('maps', key, err.message);
+      const additions = `${key}/${MAP_ADDITIONS_FILE}`;
+      if (folderFiles.get(key)?.some(({ rel }) => rel.toLowerCase() === additions)) throw map;
+      reportMissing('maps', key, map.message);
       continue;
     }
     // A same-id twin converted earlier keeps its place in the order and gives up its files.

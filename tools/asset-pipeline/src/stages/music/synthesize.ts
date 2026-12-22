@@ -3,8 +3,6 @@
  * DLS banks. Each band instrument becomes one MIDI channel (a bank's 17th instance opens another
  * processor); notes falling in regions the download validation rejects stay silent.
  */
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import {
   type DlsInstrumentRejects,
   type DlsKeyRange,
@@ -26,28 +24,17 @@ export interface DlsBank {
   readonly rejected: readonly DlsInstrumentRejects[];
 }
 
-/** Every collection under `dir`, keyed by its lowercased file name (how bands reference it). */
-export async function loadDlsBanks(dir: string): Promise<Map<string, DlsBank>> {
-  const banks = new Map<string, DlsBank>();
-  for (const file of await dlsFileNames(dir)) {
-    const bytes = await readFile(join(dir, file));
-    // The loader takes ownership of an ArrayBuffer, so it gets its own copy of the read.
-    const buffer = new ArrayBuffer(bytes.byteLength);
-    new Uint8Array(buffer).set(bytes);
-    banks.set(file.toLowerCase(), {
-      file,
-      bank: SoundBankLoader.fromArrayBuffer(buffer),
-      rejected: decodeRejectedRegions(bytes),
-    });
-  }
-  return banks;
+/** One collection's file, under the name a band's reference matches in any case. */
+export interface DlsSource {
+  readonly file: string;
+  readonly bytes: Uint8Array;
 }
 
-export async function dlsFileNames(dir: string): Promise<string[]> {
-  return (await readdir(dir, { withFileTypes: true }))
-    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.dls'))
-    .map((entry) => entry.name)
-    .sort();
+export function loadDlsBank({ file, bytes }: DlsSource): DlsBank {
+  // The loader takes ownership of an ArrayBuffer, so it gets its own copy of the read.
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return { file, bank: SoundBankLoader.fromArrayBuffer(buffer), rejected: decodeRejectedRegions(bytes) };
 }
 
 /** Maximum processor block; shorter blocks keep events on their authored sample frame. */

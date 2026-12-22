@@ -89,7 +89,7 @@ describe('map.dat object corrections', () => {
   };
   /** The served objects as placement triples, the form the corrections name them in. */
   const convert = async (corrections: Awaited<ReturnType<typeof load>>) => {
-    await shipBaseMaps({ data, corrections }, join(temp.path, 'out'), TABLES);
+    await shipBaseMaps({ data, corrections }, join(temp.path, 'out'));
     const served = JSON.parse(await readFile(join(temp.path, 'out/maps/sample.terrain.json'), 'utf8'));
     return lowerTerrain(decodeTerrain(TerrainDocument.parse(served)), TABLES.terrain.grounds).objects;
   };
@@ -135,9 +135,7 @@ describe('map.dat object corrections', () => {
     },
     { name: 'a node off the map', extra: { objects: [{ ...FILL, hx: 4 }] }, why: /outside the 2x2 map/ },
   ])('refuses $name and fails the run', async ({ extra, why }) => {
-    const corrections = await load(extra);
-    await expect(convert(corrections)).rejects.toThrow(why);
-    expect(() => corrections.assertApplied()).toThrow(why);
+    await expect(convert(await load(extra))).rejects.toThrow(why);
   });
 
   it.each([{ objects: [FILL, FILL] }, { objects: [{ ...FILL, to: { ...WALL, owner: 20 } }] }])(

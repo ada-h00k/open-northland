@@ -28,6 +28,8 @@ const CACHE_DIR = resolve(repoRoot, '.cache', 'data');
 const PRIMARY_ROOT = primaryCheckoutRoot();
 const PRIMARY_OUT_DIR = PRIMARY_ROOT === repoRoot ? undefined : resolve(PRIMARY_ROOT, 'content');
 const PRIMARY_CACHE_DIR = PRIMARY_ROOT === repoRoot ? undefined : resolve(PRIMARY_ROOT, '.cache', 'data');
+/** The encoded sprites and sounds the pipeline keeps by their inputs, for every checkout at once. */
+const PIPELINE_CACHE_DIR = resolve(PRIMARY_ROOT, '.cache', 'pipeline');
 const UNPACKED_DIR_NAME = 'unpacked';
 const UNPACKED_STAMP_NAME = 'unpacked.sha256';
 const CONTENT_STAGING_PREFIX = 'content-';
@@ -280,11 +282,12 @@ export async function contentIsCurrent(outDir, stamp) {
   }
 }
 
-/** Both trees lie in the checkout and are named from it: Windows' shell splits an argument at a space,
- *  which a user's home folder may hold. */
+/** The folders are named from the checkout: Windows' shell splits an argument at a space, which a user's
+ *  home folder may hold. */
 function runPipeline(dataRoot, out) {
-  const [data, target] = [dataRoot, out].map((path) => relative(repoRoot, path));
-  return run('npm', ['run', 'pipeline', '--', '--data-root', data, '--out', target], repoRoot);
+  const [data, target, cache] = [dataRoot, out, PIPELINE_CACHE_DIR].map((path) => relative(repoRoot, path));
+  const args = ['--data-root', data, '--out', target, '--cache', cache];
+  return run('npm', ['run', 'pipeline', '--', ...args], repoRoot);
 }
 
 /** The command that clones a tree: APFS `clonefile` through macOS `cp -c`, a reflink on Btrfs or XFS
@@ -375,8 +378,6 @@ async function replaceContent(outDir, fill) {
 export async function buildContent(zip, log, stamp, { outDir, dataRootOptions, convert = runPipeline }) {
   const dataRoot = await obtainPinnedDataRoot(zip, log, dataRootOptions);
   await replaceContent(outDir, async (staging) => {
-    if (existsSync(join(outDir, 'music')))
-      await cp(join(outDir, 'music'), join(staging, 'music'), { recursive: true });
     log(`running asset pipeline into ${staging}`);
     await convert(dataRoot, staging);
     await writeFile(join(staging, BUILD_STAMP_NAME), `${JSON.stringify(stamp, null, 2)}\n`);

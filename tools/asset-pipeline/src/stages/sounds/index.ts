@@ -20,8 +20,9 @@ import {
   DATA_SOUNDS_DIR,
   type SourceRoots,
 } from '../../roots.js';
+import { inOrder, runTask } from '../../work/task.js';
 import { SOUNDS_DIR } from '../content-tree.js';
-import { encodeSound, type SoundEncoder } from './encode.js';
+import { type SoundEncoder, soundFile } from './encode.js';
 
 const SOUNDS_SOURCE_PREFIX = `${DATA_SOUNDS_DIR.toLowerCase()}/`;
 const ATTACK_ALERTS_SOURCE_PREFIX = `${DATA_ATTACK_ALERTS_DIR}/`;
@@ -65,7 +66,7 @@ export async function convertSoundTree(
   roots: SourceRoots,
   outDir: string,
   losslessOnly: ReadonlySet<string>,
-  encode: SoundEncoder = encodeSound,
+  encode: SoundEncoder = (...clip) => runTask(soundFile, clip),
 ): Promise<SoundStageReport> {
   const root = join(outDir, SOUNDS_DIR);
   await rm(root, { recursive: true, force: true });
@@ -75,15 +76,13 @@ export async function convertSoundTree(
       (rel.startsWith(SOUNDS_SOURCE_PREFIX) || rel.startsWith(ATTACK_ALERTS_SOURCE_PREFIX)) &&
       rel.endsWith('.wav'),
   );
-  // The encoders run synchronously on this thread, so clips encode one after another.
-  const clips: EncodedClip[] = [];
-  for (const { rel, path } of sources) {
+  const clips = await inOrder(sources, async ({ rel, path }): Promise<EncodedClip> => {
     const wav = new Uint8Array(await readFile(path));
     const encoded = { lossless: await encode(wav, 'lossless'), compact: await encode(wav, 'compact') };
     const lower = rel.toLowerCase();
     const file = lower.startsWith(SOUNDS_SOURCE_PREFIX) ? lower.slice(SOUNDS_SOURCE_PREFIX.length) : lower;
-    clips.push({ file, encoded });
-  }
+    return { file, encoded };
+  });
   const document: SoundBanksDocument = {
     version: SOUND_BANKS_VERSION,
     losslessOnly: clips.map((clip) => clip.file).filter((file) => losslessOnly.has(file)),

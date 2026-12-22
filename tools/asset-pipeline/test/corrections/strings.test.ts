@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { ScriptDocument, TextsDocument } from '@open-northland/map-format';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildStringCif } from '../../../../packages/formats/test/fixtures/cif.js';
-import { groundedMapDat, TABLES } from '../../../../packages/map-import/test/support/maps.js';
+import { groundedMapDat } from '../../../../packages/map-import/test/support/maps.js';
 import { convertGuiStrings } from '../../src/stages/gui/strings.js';
 import {
   loadMapStringCorrections,
@@ -221,7 +221,7 @@ describe('map string corrections', () => {
   }> => {
     await writeFile(file, JSON.stringify(entries));
     const corrections = await loadMapStringCorrections(file);
-    await shipBaseMaps({ data: temp.game, mapStringCorrections: corrections }, temp.out, TABLES);
+    await shipBaseMaps({ data: temp.game, mapStringCorrections: corrections }, temp.out);
     const { texts } = TextsDocument.parse(
       JSON.parse(await readFile(join(temp.out, `maps/${MAP_ID}.texts.json`), 'utf8')),
     );

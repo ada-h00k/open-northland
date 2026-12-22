@@ -6,10 +6,11 @@
  */
 
 import { realpathSync } from 'node:fs';
+import { constants, setPriority } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { assertOutStaysInCheckout, parseArgs, resolveArgs } from './args.js';
 import { isComplete } from './report.js';
-import { runPipeline } from './run.js';
+import { threadCount } from './work/task.js';
 
 // Auto-run only when invoked as the entry point, not when a test imports this module.
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
@@ -17,6 +18,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   const baseDir = process.env.INIT_CWD ?? process.cwd();
   const args = resolveArgs(parseArgs(process.argv.slice(2)), baseDir);
   assertOutStaysInCheckout(args.out, baseDir);
+  // Node sizes its thread pool on first use, so this comes before the stages and sharp load.
+  process.env.UV_THREADPOOL_SIZE ??= String(threadCount());
+  try {
+    setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
+  } catch {
+    // Priority is best effort; a host may forbid it.
+  }
+  const { runPipeline } = await import('./run.js');
   runPipeline(args).then(
     (report) => {
       if (isComplete(report)) return;

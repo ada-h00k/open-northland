@@ -37,13 +37,14 @@ const BABIES = [
   { typeId: CIVILIAN, id: 'civilian' },
 ];
 const BABY_NUMBERS = new Set(BABIES.map((job) => job.typeId));
-const TABLES = conversionTables({
+const VIEW = {
   ...CONVERSION_VIEW,
   joins: {
     ...CONVERSION_VIEW.joins,
     jobs: [...CONVERSION_VIEW.joins.jobs.filter((job) => !BABY_NUMBERS.has(job.typeId)), ...BABIES],
   },
-});
+};
+const TABLES = conversionTables(VIEW);
 
 /** Synthetic scaffold at the correction's pinned line numbers; no source map is copied into tests. */
 async function correctedScript() {
@@ -77,9 +78,9 @@ async function correctedScript() {
       join(dir, 'lesson.json'),
       JSON.stringify({ ...named, file, sha256: createHash('sha256').update(bytes).digest('hex') }),
     );
-    const [original] = await shipBaseMaps({ data }, join(temp.path, 'original'), TABLES);
+    const [original] = await shipBaseMaps({ data }, join(temp.path, 'original'), { view: VIEW });
     const corrections = await loadSourceCorrections(dir, data);
-    const [map] = await shipBaseMaps({ data, corrections }, join(temp.path, 'out'), TABLES);
+    const [map] = await shipBaseMaps({ data, corrections }, join(temp.path, 'out'), { view: VIEW });
     corrections.assertApplied();
     if (original === undefined || map === undefined) throw new Error('no map');
     const resolved = resolveMissionScript(

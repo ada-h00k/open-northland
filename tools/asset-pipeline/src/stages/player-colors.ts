@@ -6,8 +6,6 @@ import {
   wallFamilyOf,
   wallTakesOwnerPalette,
 } from '@open-northland/data';
-import { packIndexedBobAtlas } from '@open-northland/formats/atlas/index';
-import { type Bmd, decodeBmd } from '@open-northland/formats/bmd/index';
 import { type BmdPaletteBinding, normalizeAssetPath } from '@open-northland/formats/ini';
 import { decodePcx } from '@open-northland/formats/pcx';
 import {
@@ -15,10 +13,13 @@ import {
   type PlayerColorDef,
   synthesizePlayerSource,
 } from '@open-northland/formats/player-palette';
-import { errorMessage } from '../errors.js';
 import { reportMissing } from '../report.js';
-import { carriedLoadBandEdit } from './bmd/load-band.js';
-import { type BobAtlasCatalog, INDEXED_ATLAS_SUFFIX, writeSourceBobAtlas } from './content-tree.js';
+import type { SourceFile } from '../roots.js';
+import { inOrder } from '../work/task.js';
+import type { EncodedAtlas, FailedBake } from './atlas-bake.js';
+import { bakeSourceAtlas, bakeSourceSet } from './bake-source.js';
+import { carriedLoadOf } from './bmd/load-band.js';
+import { type BobAtlasCatalog, bobAtlasStem, INDEXED_ATLAS_SUFFIX } from './content-tree.js';
 import type { SourceAssetIndex } from './source-files.js';
 
 /** Directory holding the creature `.pcx` palettes, the `playerNN.pcx` player colours among them. */
@@ -92,28 +93,48 @@ export async function convertPlayerPaletteAtlases(
   const palettes = await Promise.all(
     PLAYER_COLORS.map((color) => playerSourcePalette(tree, reference, color)),
   );
-  let emitted = 0;
-  for (const bmdRef of bmds) {
+  const baked = await inOrder(bmds, async (bmdRef) => {
+    const subject = `player atlases of ${bmdRef}`;
     const source = tree.get(normalizeAssetPath(bmdRef));
     if (source === undefined) {
-      reportMissing('player colours', `player atlases of ${bmdRef}`, 'not found in any source layer');
-      continue;
+      reportMissing('player colours', subject, 'not found in any source layer');
+      return [];
     }
-    try {
-      const indexed = packIndexedBobAtlas(decodeBmd(await readFile(source.path)));
-      for (const [at, color] of PLAYER_COLORS.entries()) {
-        const palette = palettes[at];
-        if (palette === undefined) continue;
-        // The `player_NN` suffix is a string contract with the app's `playerPaletteAtlasStem`.
-        const suffix = `player_${String(color.id).padStart(2, '0')}`;
-        await writeSourceBobAtlas(atlases, source.rel, suffix, { indexed, palette });
-        emitted++;
-      }
-    } catch (err) {
-      reportMissing('player colours', `player atlases of ${bmdRef}`, errorMessage(err));
+    const recolours = await bakeRecolours(source, palettes);
+    if ('failed' in recolours) {
+      reportMissing('player colours', subject, recolours.failed);
+      return [];
     }
+    // The `player_NN` suffix is a string contract with the app's `playerPaletteAtlasStem`.
+    return PLAYER_COLORS.map((color, at) => ({
+      stem: bobAtlasStem(source.rel, `player_${String(color.id).padStart(2, '0')}`),
+      atlas: recolours[at],
+    }));
+  });
+  let emitted = 0;
+  for (const { stem, atlas } of baked.flat()) {
+    if (atlas === undefined) continue;
+    await atlases.serve(stem, atlas);
+    emitted++;
   }
   return emitted;
+}
+
+/** The source `.bmd` as one paletted atlas per palette, or why one of them did not bake. */
+async function bakeRecolours(
+  source: SourceFile,
+  palettes: readonly Uint8Array[],
+): Promise<EncodedAtlas[] | FailedBake> {
+  const baked = await bakeSourceSet(source, {
+    atlases: palettes.map((palette) => ({ as: 'paletted', palette, picture: false })),
+  });
+  if ('failed' in baked) return baked;
+  const encoded: EncodedAtlas[] = [];
+  for (const atlas of baked.atlases) {
+    if ('failed' in atlas) return atlas;
+    encoded.push(atlas);
+  }
+  return encoded;
 }
 
 /**
@@ -127,15 +148,16 @@ export async function convertSignPlayerAtlases(
 ): Promise<number> {
   const source = tree.get(normalizeAssetPath(SIGN_BMD));
   if (source === undefined) throw new Error('sign atlases: ls_temp.bmd not found in any source layer');
-  const indexed = packIndexedBobAtlas(decodeBmd(await readFile(source.path)));
   const reference = await readCreaturePalette(tree, SYNTHETIC_REFERENCE_PCX);
   const synthetic = PLAYER_COLORS.filter((color) => color.source.kind === 'synthetic');
-  for (const color of synthetic) {
+  const palettes = await Promise.all(synthetic.map((color) => playerSourcePalette(tree, reference, color)));
+  const recolours = await bakeRecolours(source, palettes);
+  if ('failed' in recolours) throw new Error(`sign atlases: ${recolours.failed}`);
+  for (const [at, atlas] of recolours.entries()) {
+    const color = synthetic[at];
+    if (color === undefined) continue;
     const suffix = `human_player${String(color.id + 1).padStart(2, '0')}`;
-    await writeSourceBobAtlas(atlases, source.rel, suffix, {
-      indexed,
-      palette: await playerSourcePalette(tree, reference, color),
-    });
+    await atlases.serve(bobAtlasStem(source.rel, suffix), atlas);
   }
   return synthetic.length;
 }
@@ -155,7 +177,7 @@ async function playerSourcePalette(
  * Emits an indexed atlas (`<bmd-basename>.indexed`) for every human character `.bmd`
  * in `bindings`, deduped because many bindings share one body. A missing or malformed `.bmd` is skipped
  * with a warning. `sequenceSets` (the IR's `bobSequences`) pair a woman's carry walks for
- * {@link carriedLoadBandEdit}.
+ * {@link carriedLoadOf}.
  */
 export async function convertIndexedCharacterAtlases(
   bindings: readonly BmdPaletteBinding[],
@@ -167,29 +189,21 @@ export async function convertIndexedCharacterAtlases(
   for (const b of bindings) {
     if (isCharacterBmd(b.bmd) && /\.bmd$/i.test(b.bmd)) characterBmds.add(b.bmd);
   }
-  const done: string[] = [];
-  for (const bmdRef of characterBmds) {
+  const baked = await inOrder([...characterBmds], async (bmdRef) => {
     const source = tree.get(bmdRef);
     if (source === undefined) {
       reportMissing('player colours', `indexed ${bmdRef}`, 'not found in any source layer');
-      continue;
+      return undefined;
     }
-    let bmd: Bmd;
-    try {
-      bmd = decodeBmd(await readFile(source.path));
-    } catch (err) {
-      reportMissing('player colours', `indexed ${bmdRef}`, errorMessage(err));
-      continue;
+    const atlas = await bakeSourceAtlas(source, 'indexed', carriedLoadOf(bmdRef, sequenceSets));
+    if ('failed' in atlas) {
+      reportMissing('player colours', `indexed ${bmdRef}`, atlas.failed);
+      return undefined;
     }
-    // Outside the per-file guard: a sheet that no longer pairs its carry walks fails the run.
-    const editFrame = carriedLoadBandEdit(bmdRef, bmd, sequenceSets);
-    try {
-      const atlas = packIndexedBobAtlas(bmd, editFrame === undefined ? {} : { editFrame });
-      const { image } = await writeSourceBobAtlas(atlases, source.rel, INDEXED_ATLAS_SUFFIX, atlas);
-      done.push(image);
-    } catch (err) {
-      reportMissing('player colours', `indexed ${bmdRef}`, errorMessage(err));
-    }
-  }
+    return { stem: bobAtlasStem(source.rel, INDEXED_ATLAS_SUFFIX), atlas };
+  });
+  const done: string[] = [];
+  for (const body of baked)
+    if (body !== undefined) done.push((await atlases.serve(body.stem, body.atlas)).image);
   return done;
 }

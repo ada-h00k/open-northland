@@ -3,11 +3,12 @@ import { join } from 'node:path';
 import { decodePng } from '@open-northland/formats/png';
 import { MAX_TEXT_CHARS, MetaDocument, ScriptDocument, TextsDocument } from '@open-northland/map-format';
 import { DEFAULT_IMPORT_LIMITS, mapIdFromPath } from '@open-northland/map-import';
+import { mapPreviewSize } from '@open-northland/render/data';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildStringCif } from '../../../../../packages/formats/test/fixtures/cif.js';
 import { rampPalette } from '../../../../../packages/formats/test/fixtures/palette.js';
 import { encodePcx } from '../../../../../packages/formats/test/fixtures/pcx.js';
-import { groundedMapDat, TABLES } from '../../../../../packages/map-import/test/support/maps.js';
+import { CONVERSION_VIEW, groundedMapDat } from '../../../../../packages/map-import/test/support/maps.js';
 import { collectReport } from '../../../src/report.js';
 import { assertStaticVerbsKnown } from '../../../src/stages/maps/index.js';
 import { makeTempDir } from '../../support/game-tree.js';
@@ -45,7 +46,7 @@ describe('convertMapDatTree', () => {
   });
 
   it('writes maps/<id>.terrain.json for every map.dat, sorted by rel path, id from folder', async () => {
-    const done = await shipBaseMaps({ data: game }, out, TABLES);
+    const done = await shipBaseMaps({ data: game }, out);
     expect(done.map((d) => d.id)).toEqual(['forteca', 'tutorial_002']); // sorted by rel path
     expect(done.find((d) => d.id === 'tutorial_002')).toMatchObject({ width: 2, height: 1 });
 
@@ -68,7 +69,7 @@ describe('convertMapDatTree', () => {
     // together pass the public budget.
     const paragraphs = Math.ceil(DEFAULT_IMPORT_LIMITS.hypertextCharacters / MAX_TEXT_CHARS) + 1;
     await writeFile(join(briefings, '0000.hlt'), `${'x'.repeat(MAX_TEXT_CHARS)}\\n\\n`.repeat(paragraphs));
-    const done = await shipBaseMaps({ data: game }, out, TABLES);
+    const done = await shipBaseMaps({ data: game }, out);
     expect(done.map(({ id }) => id)).toContain('forteca');
     expect((await readFile(join(out, 'maps', 'forteca.briefing.json'))).byteLength).toBeGreaterThan(
       DEFAULT_IMPORT_LIMITS.hypertextCharacters,
@@ -79,23 +80,23 @@ describe('convertMapDatTree', () => {
     const dir = join(game, 'maps/community', 'tutorial_002', 'Text');
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, 'map.dat'), groundedMapDat(1, 1, [2, 2, 2, 2]));
-    const done = await shipBaseMaps({ data: game }, out, TABLES);
+    const done = await shipBaseMaps({ data: game }, out);
     expect(done.map((d) => d.id)).toEqual(['forteca', 'tutorial_002']); // no ghost `text` map
     await expect(readFile(join(out, 'maps', 'text.terrain.json'))).rejects.toThrow();
   });
 
   it('drops the artifacts of a map that vanished from the source between runs', async () => {
-    await shipBaseMaps({ data: game }, out, TABLES);
+    await shipBaseMaps({ data: game }, out);
     await readFile(join(out, 'maps', 'forteca.terrain.json')); // emitted on the first run
     await rm(join(game, 'maps/community', 'forteca'), { recursive: true, force: true });
-    const done = await shipBaseMaps({ data: game }, out, TABLES);
+    const done = await shipBaseMaps({ data: game }, out);
     expect(done.map((d) => d.id)).toEqual(['tutorial_002']);
     await expect(readFile(join(out, 'maps', 'forteca.terrain.json'))).rejects.toThrow();
   });
 
   it('skips and reports a malformed map.dat instead of aborting the batch', async () => {
     await writeFile(join(game, 'maps/community', 'forteca', 'map.dat'), Uint8Array.from([0, 1, 2, 3]));
-    const { result: done, report } = await collectReport(() => shipBaseMaps({ data: game }, out, TABLES));
+    const { result: done, report } = await collectReport(() => shipBaseMaps({ data: game }, out));
     expect(done.map((d) => d.id)).toEqual(['tutorial_002']); // the good one still converts
     expect(report.missing).toEqual([
       {
@@ -118,7 +119,7 @@ describe('convertMapDatTree', () => {
         'sethuman 0 "viking" "collector" 1 1 5 0',
       ].join('\r\n'),
     );
-    await shipBaseMaps({ data: game }, out, TABLES);
+    await shipBaseMaps({ data: game }, out);
     const people = async () => {
       const script = ScriptDocument.parse(
         JSON.parse(await readFile(join(out, 'maps', 'forteca.script.json'), 'utf8')),
@@ -134,7 +135,7 @@ describe('convertMapDatTree', () => {
       join(dir, 'staticobjects.inc'),
       '[StaticObjects]\nsethuman 1 "frank" "collector" 1 0 0 0\n',
     );
-    await shipBaseMaps({ data: game }, out, TABLES);
+    await shipBaseMaps({ data: game }, out);
     expect(await people()).toEqual([['frank', 'collector', 1, 1, 0]]);
   });
 
@@ -145,7 +146,7 @@ describe('convertMapDatTree', () => {
     );
     // The units ride in the script, so the map ships one.
     await writeFile(join(game, 'maps/community', 'forteca', 'mission.inc'), '[MissionData]\ngoal "True"\n');
-    const { result: done, report } = await collectReport(() => shipBaseMaps({ data: game }, out, TABLES));
+    const { result: done, report } = await collectReport(() => shipBaseMaps({ data: game }, out));
     expect(report.missing).toEqual([]);
     expect(report.notes).toContainEqual(
       'map maps/community/forteca/map.dat: unknown [StaticObjects] verb(s) skipped: AdoptHuman',
@@ -175,7 +176,7 @@ describe('convertMapDatTree', () => {
       join(dir, 'minimap', 'minimap.pcx'),
       encodePcx({ width: 2, height: 1, pixels: Uint8Array.from([1, 2]), palette: rampPalette() }),
     );
-    const done = await shipBaseMaps({ data: game }, out, TABLES);
+    const done = await shipBaseMaps({ data: game }, out);
     const picture = done.find((d) => d.id === 'tutorial_002')?.index.picture;
     expect(picture).toBeDefined();
     const meta = JSON.parse(await readFile(join(out, 'maps', 'tutorial_002.meta.json'), 'utf8'));
@@ -191,16 +192,17 @@ describe('convertMapDatTree', () => {
       join(dir, 'minimap', 'minimap.pcx'),
       encodePcx({ width: 2, height: 1, pixels: Uint8Array.from([1, 2]), palette: rampPalette() }),
     );
-    const synthesized = Uint8Array.of(7, 7, 7);
-    const done = await shipBaseMaps({ data: game }, out, TABLES, async () => synthesized);
+    const minimap = { patternColours: { 'meadow 01': 0x3c8c32 }, typeColours: {}, features: {} };
+    const done = await shipBaseMaps({ data: game }, out, { view: CONVERSION_VIEW, minimap });
     expect(
       done.map(({ id, index }) => ({ id, picture: index.picture !== undefined, minimap: index.minimap })),
     ).toEqual([
       { id: 'forteca', picture: false, minimap: true },
       { id: 'tutorial_002', picture: true, minimap: true },
     ]);
-    expect(new Uint8Array(await readFile(join(out, 'maps', 'forteca.map.png')))).toEqual(synthesized);
-    expect(new Uint8Array(await readFile(join(out, 'maps', 'tutorial_002.map.png')))).toEqual(synthesized);
+    const drawn = async (id: string) => decodePng(await readFile(join(out, 'maps', `${id}.map.png`)));
+    expect(await drawn('forteca')).toMatchObject(mapPreviewSize(1, 1));
+    expect(await drawn('tutorial_002')).toMatchObject(mapPreviewSize(2, 1));
     expect((await readdir(join(out, 'maps'))).filter((file) => file.startsWith('forteca.asset-'))).toEqual(
       [],
     );
@@ -233,7 +235,7 @@ describe('convertMapDatTree', () => {
         rawBytes(`[text]\nstringn 99 "${name}"\nstringn 98 "Desc ${lang}"\n`),
       );
     }
-    await shipBaseMaps({ data: game }, out, TABLES);
+    await shipBaseMaps({ data: game }, out);
     const meta = await metaOf('tutorial_002');
     expect(meta).toMatchObject({
       title: { pol: 'Samotnia', eng: 'Hermitage' },
@@ -253,7 +255,7 @@ describe('convertMapDatTree', () => {
         { level: 2, text: 'stringn 1 "Opis"' },
       ]),
     );
-    await shipBaseMaps({ data: game }, out, TABLES);
+    await shipBaseMaps({ data: game }, out);
     const meta = await metaOf('tutorial_002');
     expect(meta).toMatchObject({ title: { pol: 'Błękit' }, description: { pol: 'Opis' } });
   });
@@ -269,7 +271,7 @@ describe('convertMapDatTree', () => {
         { level: 2, text: 'stringn 0 "Encrypted"' },
       ]),
     );
-    await shipBaseMaps({ data: game }, out, TABLES);
+    await shipBaseMaps({ data: game }, out);
     const meta = await metaOf('tutorial_002');
     expect(meta).toMatchObject({ title: { pol: 'Readable' } });
   });
@@ -286,7 +288,7 @@ describe('convertMapDatTree', () => {
       join(dir, 'text', 'eng', 'strings.ini'),
       rawBytes('[text]\nstringn 0 "Name"\nstringn 12 "Pay the tribute"\n'),
     );
-    const done = await shipBaseMaps({ data: game }, out, TABLES);
+    const done = await shipBaseMaps({ data: game }, out);
     expect(done.find((d) => d.id === 'tutorial_002')).toMatchObject({ strings: true });
     const texts = async () =>
       TextsDocument.parse(JSON.parse(await readFile(join(out, 'maps', 'tutorial_002.texts.json'), 'utf8')))
@@ -296,7 +298,7 @@ describe('convertMapDatTree', () => {
       t12: { pol: 'Zaplac danine', eng: 'Pay the tribute' },
     });
     await rm(join(dir, 'text'), { recursive: true, force: true });
-    const rerun = await shipBaseMaps({ data: game }, out, TABLES);
+    const rerun = await shipBaseMaps({ data: game }, out);
     expect(rerun.find((d) => d.id === 'tutorial_002')).toMatchObject({ strings: false });
     expect(await texts()).toEqual({});
   });
@@ -311,7 +313,7 @@ describe('convertMapDatTree', () => {
       join(twin, 'minimap', 'minimap.pcx'),
       encodePcx({ width: 2, height: 1, pixels: Uint8Array.from([1, 2]), palette: rampPalette() }),
     );
-    const done = await shipBaseMaps({ data: game }, out, TABLES);
+    const done = await shipBaseMaps({ data: game }, out);
     expect(done.map((d) => d.id)).toEqual(['forteca', 'tutorial_002']);
     expect((await metaOf('tutorial_002')).origin).toEqual({
       kind: 'original',

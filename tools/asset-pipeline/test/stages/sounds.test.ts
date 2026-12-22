@@ -8,6 +8,7 @@ import { statIfExists, writeFileWithParents } from '../../src/files.js';
 import { encodeSound } from '../../src/stages/sounds/encode.js';
 import { convertSoundTree, loopedBedClips, MAX_BANK_BYTES } from '../../src/stages/sounds/index.js';
 import { type GameOutTemp, makeGameOutTemp } from '../support/game-tree.js';
+import { pcmWav } from '../support/wav.js';
 
 /** Stands in for the encoders: each quality's bytes are the source bytes behind a one-byte quality tag. */
 const QUALITY_TAG: Readonly<Record<SoundQuality, number>> = { lossless: 0xf1, compact: 0x0c };
@@ -124,30 +125,6 @@ describe('convertSoundTree', () => {
     expect(await statIfExists(join(temp.out, 'maps/community/some_map/briefing.flac'))).toBeUndefined();
   });
 });
-
-/** A 16-bit mono PCM wav of `samples`, as the mod ships its clips. */
-function pcmWav(samples: Int16Array, sampleRate: number): Uint8Array {
-  const header = new DataView(new ArrayBuffer(44));
-  const ascii = (at: number, text: string): void => {
-    for (const [i, char] of [...text].entries()) header.setUint8(at + i, char.charCodeAt(0));
-  };
-  ascii(0, 'RIFF');
-  header.setUint32(4, 36 + samples.byteLength, true);
-  ascii(8, 'WAVEfmt ');
-  header.setUint32(16, 16, true);
-  header.setUint16(20, 1, true);
-  header.setUint16(22, 1, true);
-  header.setUint32(24, sampleRate, true);
-  header.setUint32(28, sampleRate * 2, true);
-  header.setUint16(32, 2, true);
-  header.setUint16(34, 16, true);
-  ascii(36, 'data');
-  header.setUint32(40, samples.byteLength, true);
-  const out = new Uint8Array(44 + samples.byteLength);
-  out.set(new Uint8Array(header.buffer));
-  out.set(new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength), 44);
-  return out;
-}
 
 /** The packets of a single-stream Ogg file, header packets included, and its last granule. */
 function oggPackets(bytes: Uint8Array): { packets: Uint8Array[]; granule: bigint } {

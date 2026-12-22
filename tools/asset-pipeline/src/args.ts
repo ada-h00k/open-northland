@@ -8,6 +8,8 @@ export interface Args {
   /** Where to write what the import made of each map's script; absent writes no report. It is a
    *  record of the build for its checks, so it lies outside `out`, which is served whole. */
   scriptReport?: string;
+  /** Where slow results are kept between runs, for every checkout that names it; absent keeps none. */
+  cache?: string;
 }
 
 export function parseArgs(argv: readonly string[]): Args {
@@ -18,14 +20,16 @@ export function parseArgs(argv: readonly string[]): Args {
   const dataRoot = get('--data-root');
   if (dataRoot === undefined) {
     throw new Error(
-      'usage: pipeline --data-root <dir> [--out <dir>] [--script-report <file>] - unpacked data.zip with manifest.json',
+      'usage: pipeline --data-root <dir> [--out <dir>] [--script-report <file>] [--cache <dir>] - unpacked data.zip with manifest.json',
     );
   }
   const scriptReport = get('--script-report');
+  const cache = get('--cache');
   return {
     dataRoot,
     out: get('--out') ?? 'content',
     ...(scriptReport === undefined ? {} : { scriptReport }),
+    ...(cache === undefined ? {} : { cache }),
   };
 }
 
@@ -40,6 +44,7 @@ export function resolveArgs(args: Args, baseDir: string): Args {
     dataRoot: resolve(baseDir, args.dataRoot),
     out: resolve(baseDir, args.out),
     ...(args.scriptReport === undefined ? {} : { scriptReport: resolve(baseDir, args.scriptReport) }),
+    ...(args.cache === undefined ? {} : { cache: resolve(baseDir, args.cache) }),
   };
 }
 

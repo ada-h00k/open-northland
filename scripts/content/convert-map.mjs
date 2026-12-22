@@ -137,7 +137,7 @@ const [key] = mapImport.findMapFolders(tree);
 if (key === undefined) throw new Error(`no ${mapImport.MAP_DAT_FILE} under ${folder}`);
 
 const ir = JSON.parse(await readFile(join(content, 'ir.json'), 'utf8'));
-const synthesizeMinimap = pipeline.minimap.createMinimapSynthesizer({
+const minimapTable = await pipeline.minimap.minimapTable({
   gfxPatterns: ir.gfxPatterns,
   terrainPatterns: ir.terrainPatterns,
   landscapeGfx: ir.landscapeGfx,
@@ -168,7 +168,7 @@ const map = await mapImport.convertMapFolder(tree, key, {
   correctCifLines: corrections.correctCifLines,
   correctObjects: corrections.correctObjects,
   shippedFile: corrections.shipped,
-  minimap: synthesizeMinimap,
+  minimap: pipeline.minimap.minimapSynthesizer(minimapTable),
   tables: mapImport.conversionTables(mapFormat.mapConversionView(ir)),
   correctStrings: (id, tables) => pipeline.strings.correctMapStrings(mapStringCorrections, id, tables),
   overlays: pipeline.overlays.mapOverlaySource(

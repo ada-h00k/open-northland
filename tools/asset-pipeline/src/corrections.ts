@@ -55,19 +55,29 @@ interface ObjectCorrection extends CorrectionHeader {
 /** A fix to the mod file `file`, applied only while its bytes still hash to `sha256`. */
 export type SourceCorrection = LineCorrection | ObjectCorrection;
 
+/** What became of the corrections a run tried, by entry: null for an applied one, else why it did not
+ *  fit. Marks made on another thread are set here to count for the run. */
+export type CorrectionMarks = Map<string, string | null>;
+
+/** The corrections of values a map reader decodes. */
+export interface DecodedCorrections {
+  /** Correct decoded properties against the original bytes, before any map readers consume them. */
+  correctCifLines(file: string, bytes: Uint8Array, lines: readonly CifLine[]): readonly CifLine[];
+  /** Correct a map.dat's decoded landscape objects against its original bytes. */
+  correctObjects(file: string, bytes: Uint8Array, terrain: MapDatTerrainFile): MapDatTerrainFile['objects'];
+}
+
 /** One pipeline run's corrections, and which of them its reads applied. */
-export interface SourceCorrections {
+export interface SourceCorrections extends DecodedCorrections {
   readonly list: readonly SourceCorrection[];
+  /** By correction id. */
+  readonly marks: CorrectionMarks;
   /** The bytes at `path`, with the correction naming that mod file applied. `file` names a source
    *  outside the data root by its map tree path instead, as a campaign map's files are. */
   read(path: string, file?: string): Promise<Uint8Array>;
   /** The bytes the pack shipped for `file`, named as `read` names it, when a read so far corrected
    *  them; translation overlay bases hash the shipped text. */
   shipped(file: string): Uint8Array | undefined;
-  /** Correct decoded properties against the original bytes, before any map readers consume them. */
-  correctCifLines(file: string, bytes: Uint8Array, lines: readonly CifLine[]): readonly CifLine[];
-  /** Correct a map.dat's decoded landscape objects against its original bytes. */
-  correctObjects(file: string, bytes: Uint8Array, terrain: MapDatTerrainFile): MapDatTerrainFile['objects'];
   /** Every correction the reads so far did not apply, and why; a run that read only part of the data
    *  filters it to the files it read. */
   unapplied(): readonly UnappliedCorrection[];
@@ -109,42 +119,25 @@ export async function loadSourceCorrections(dir: string, dataRoot: string): Prom
     const id = basename(name, '.json');
     list.push(parseCorrection(id, JSON.parse(await readFile(join(dir, name), 'utf8'))));
   }
-  const byFile = new Map<string, SourceCorrection>();
-  for (const correction of list) {
-    const key = correction.file.toLowerCase();
-    const twin = byFile.get(key);
-    if (twin !== undefined) {
-      throw new Error(`corrections ${twin.id} and ${correction.id} both name ${correction.file}; merge them`);
-    }
-    byFile.set(key, correction);
-  }
-
-  const applied = new Set<string>();
-  const failures = new Map<string, string>();
+  const byFile = correctionsByFile(list);
+  const marks: CorrectionMarks = new Map();
   const shipped = new Map<string, Uint8Array>();
   const unapplied = (): UnappliedCorrection[] =>
-    list
-      .filter((correction) => !applied.has(correction.id))
-      .map((correction) => ({
-        id: correction.id,
-        file: correction.file,
-        why:
-          failures.get(correction.id) ??
-          'never read: the mod lacks the file, or its stage reads it without readSourceFile',
-      }));
-  /** A refusal for `correction` that fails the run, after checking that `bytes` still hash to its pin. */
-  const refuse = (correction: SourceCorrection, bytes: Uint8Array): ((why: string) => never) => {
-    const fail = (why: string): never => {
-      applied.delete(correction.id);
-      failures.set(correction.id, why);
-      throw new Error(`correction ${correction.id} (${correction.file}): ${why}`);
-    };
-    const actual = createHash('sha256').update(bytes).digest('hex');
-    if (actual !== correction.sha256) fail(`the file changed (sha256 ${actual}); revisit the correction`);
-    return fail;
-  };
+    list.flatMap(({ id, file }) => {
+      const why = marks.get(id);
+      return why === null
+        ? []
+        : [
+            {
+              id,
+              file,
+              why: why ?? 'never read: the mod lacks the file, or its stage reads it without readSourceFile',
+            },
+          ];
+    });
   return {
     list,
+    marks,
     unapplied,
     async read(path, file = relative(dataRoot, path).split(sep).join('/')) {
       const bytes = await readFile(path);
@@ -154,14 +147,58 @@ export async function loadSourceCorrections(dir: string, dataRoot: string): Prom
       if (correction.format !== undefined) return bytes;
       const corrected = applyCorrection(correction, bytes);
       if (typeof corrected === 'string') {
-        failures.set(correction.id, corrected);
+        marks.set(correction.id, corrected);
         return bytes;
       }
-      applied.add(correction.id);
+      marks.set(correction.id, null);
       shipped.set(file.toLowerCase(), bytes);
       return corrected;
     },
     shipped: (file) => shipped.get(file.toLowerCase()),
+    ...decodedCorrections(list, marks),
+    assertApplied() {
+      const problems = unapplied().map(({ id, file, why }) => `${id} (${file}): ${why}`);
+      if (problems.length > 0) {
+        throw new Error(
+          `corrections not applied; update or delete them in ${dir}:\n  ${problems.join('\n  ')}`,
+        );
+      }
+    },
+  };
+}
+
+/** `list` by the lower-cased file it corrects; two naming one file throw. */
+function correctionsByFile(list: readonly SourceCorrection[]): Map<string, SourceCorrection> {
+  const byFile = new Map<string, SourceCorrection>();
+  for (const correction of list) {
+    const key = correction.file.toLowerCase();
+    const twin = byFile.get(key);
+    if (twin !== undefined) {
+      throw new Error(`corrections ${twin.id} and ${correction.id} both name ${correction.file}; merge them`);
+    }
+    byFile.set(key, correction);
+  }
+  return byFile;
+}
+
+/** The map readers' part of `list`, which marks what it tries in `marks`. A correction that no longer
+ *  fits its file throws. */
+export function decodedCorrections(
+  list: readonly SourceCorrection[],
+  marks: CorrectionMarks,
+): DecodedCorrections {
+  const byFile = correctionsByFile(list);
+  /** A refusal for `correction` that fails the run, after checking that `bytes` still hash to its pin. */
+  const refuse = (correction: SourceCorrection, bytes: Uint8Array): ((why: string) => never) => {
+    const fail = (why: string): never => {
+      marks.set(correction.id, why);
+      throw new Error(`correction ${correction.id} (${correction.file}): ${why}`);
+    };
+    const actual = createHash('sha256').update(bytes).digest('hex');
+    if (actual !== correction.sha256) fail(`the file changed (sha256 ${actual}); revisit the correction`);
+    return fail;
+  };
+  return {
     correctCifLines(file, bytes, lines) {
       const correction = byFile.get(file.toLowerCase());
       if (correction?.format !== 'cif') return lines;
@@ -183,23 +220,15 @@ export async function loadSourceCorrections(dir: string, dataRoot: string): Prom
         if (edit === undefined) return [{ ...line }];
         return edit === null ? [] : edit.to.map((text) => ({ level: 2, text }));
       });
-      applied.add(correction.id);
+      marks.set(correction.id, null);
       return corrected;
     },
     correctObjects(file, bytes, terrain) {
       const correction = byFile.get(file.toLowerCase());
       if (correction?.format !== 'mapdat') return terrain.objects;
       const corrected = applyMapObjectEdits(correction.objects, terrain, refuse(correction, bytes));
-      applied.add(correction.id);
+      marks.set(correction.id, null);
       return corrected;
-    },
-    assertApplied() {
-      const problems = unapplied().map(({ id, file, why }) => `${id} (${file}): ${why}`);
-      if (problems.length > 0) {
-        throw new Error(
-          `corrections not applied; update or delete them in ${dir}:\n  ${problems.join('\n  ')}`,
-        );
-      }
     },
   };
 }

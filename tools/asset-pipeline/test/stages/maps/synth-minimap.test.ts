@@ -9,8 +9,10 @@ import {
 } from '@open-northland/render/data';
 import { describe, expect, it } from 'vitest';
 import {
-  createMinimapSynthesizer,
-  minimapFeatureByEditName,
+  type MinimapSynthesizerSources,
+  type MinimapTerrain,
+  minimapSynthesizer,
+  minimapTable,
 } from '../../../src/stages/maps/synth-minimap.js';
 
 const BLUE = 0x0000ff;
@@ -93,20 +95,31 @@ async function synthesized(png: Uint8Array | undefined): Promise<RgbaImage> {
   return decodePng(png);
 }
 
-describe('createMinimapSynthesizer', () => {
+async function synthesize(
+  sources: MinimapSynthesizerSources,
+  terrain: MinimapTerrain,
+): Promise<Uint8Array | undefined> {
+  return minimapSynthesizer(await minimapTable(sources))(terrain);
+}
+
+describe('minimapTable', () => {
+});
+
+describe('minimapSynthesizer', () => {
+
   it('draws the styled minimap of the ground lanes in the preview box', async () => {
-    const synthesize = createMinimapSynthesizer({
+    const sources = {
       gfxPatterns: [WATER],
       terrainPatterns: [],
-      readPage: async (key) => (key === 'text_007' ? solidPage(0, 0, 255) : null),
+      readPage: async (key: string) => (key === 'text_007' ? solidPage(0, 0, 255) : null),
       ...NO_HARVEST,
-    });
+    };
     const ground = {
       patterns: ['water 01'],
       a: new Array<number>(CELLS).fill(0),
       b: new Array<number>(CELLS).fill(0),
     };
-    const image = await synthesized(await synthesize({ ...GRID, ground }));
+    const image = await synthesized(await synthesize(sources, { ...GRID, ground }));
     const size = mapPreviewSize(SIZE, SIZE);
     expect([image.width, image.height]).toEqual([size.width, size.height]);
     const expected = rasterizeMinimap(
@@ -129,9 +142,11 @@ describe('createMinimapSynthesizer', () => {
       placements: [4, 4, 0, 6, 4, 0, 6, 8, 1, 2, 8, 2],
     };
     const terrain = { ...GRID, ground: MEADOW_GROUND, objects };
-    const image = await synthesized(await createMinimapSynthesizer({ ...sources, ...HARVEST })(terrain));
-    const bare = await synthesized(await createMinimapSynthesizer({ ...sources, ...NO_HARVEST })(terrain));
-    const lanes = minimapObjectLanes(SIZE, SIZE, objects, minimapFeatureByEditName(HARVEST));
+    const image = await synthesized(await synthesize({ ...sources, ...HARVEST }, terrain));
+    const bare = await synthesized(await synthesize({ ...sources, ...NO_HARVEST }, terrain));
+    const lanes = minimapObjectLanes(SIZE, SIZE, objects, (name) =>
+      name === 'yew 01' ? 'forest' : name === 'iron mine 01' ? 'iron' : undefined,
+    );
     const meadow = (60 << 16) | (140 << 8) | 50;
     const expected = rasterizeMinimap(
       minimapScene(terrain, () => meadow, lanes),
@@ -143,15 +158,18 @@ describe('createMinimapSynthesizer', () => {
   });
 
   it('yields nothing without ground lanes or when no lane pattern resolves a colour', async () => {
-    const synthesize = createMinimapSynthesizer({
+    const sources = {
       gfxPatterns: [WATER],
       terrainPatterns: [LAND_TYPE],
       readPage: async () => null,
       ...NO_HARVEST,
-    });
-    expect(await synthesize(GRID)).toBeUndefined();
+    };
+    expect(await synthesize(sources, GRID)).toBeUndefined();
     expect(
-      await synthesize({ ...GRID, ground: { patterns: ['water 01'], a: [0, 0, 0, 0], b: [0, 0, 0, 0] } }),
+      await synthesize(sources, {
+        ...GRID,
+        ground: { patterns: ['water 01'], a: [0, 0, 0, 0], b: [0, 0, 0, 0] },
+      }),
     ).toBeUndefined();
   });
 });

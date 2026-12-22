@@ -1,31 +1,32 @@
 import type { CampaignIndex } from '@open-northland/data';
-import type { ConversionTables, MapDatTerrainFile } from '@open-northland/map-import';
+import { conversionTables } from '@open-northland/map-import';
+import { CONVERSION_VIEW } from '../../../../packages/map-import/test/support/maps.js';
 import type { CampaignSource } from '../../../../scripts/data-pack.mjs';
 import type { SourceRoots } from '../../src/roots.js';
 import { convertCampaignMaps, writeCampaignIndex } from '../../src/stages/campaigns.js';
 import {
   convertMapDatTree,
+  type MapContent,
   type MapDatConversion,
   summarizeConversion,
 } from '../../src/stages/maps/index.js';
 import { writeShippedMaps } from '../../src/stages/sub-maps.js';
 
-type Minimap = (terrain: MapDatTerrainFile) => Promise<Uint8Array | undefined>;
+const MAP_CONTENT: MapContent = { view: CONVERSION_VIEW };
 
 /** The base maps of `roots` as the pipeline ships them without a campaign: converted, joined and
  *  written into `outDir`; one summary per shipped map. */
 export async function shipBaseMaps(
   roots: SourceRoots,
   outDir: string,
-  tables: ConversionTables,
-  minimap?: Minimap,
+  content = MAP_CONTENT,
 ): Promise<MapDatConversion[]> {
   const shipped = await writeShippedMaps(
     outDir,
-    await convertMapDatTree(roots, tables, minimap),
+    await convertMapDatTree(roots, content),
     [],
     [],
-    tables,
+    conversionTables(content.view),
   );
   return shipped.maps.map(summarizeConversion);
 }
@@ -38,10 +39,10 @@ export async function shipCampaigns(
   campaigns: readonly CampaignSource[],
   outDir: string,
   baseMapIds: ReadonlySet<string>,
-  tables: ConversionTables,
+  content = MAP_CONTENT,
 ): Promise<{ readonly maps: readonly MapDatConversion[]; readonly index: CampaignIndex }> {
-  const converted = await convertCampaignMaps(roots, packRoot, campaigns, baseMapIds, tables);
-  const shipped = await writeShippedMaps(outDir, [], converted, [], tables);
+  const converted = await convertCampaignMaps(roots, packRoot, campaigns, baseMapIds, content);
+  const shipped = await writeShippedMaps(outDir, [], converted, [], conversionTables(content.view));
   const index = await writeCampaignIndex(roots, packRoot, outDir, converted, shipped.joined);
   return { maps: shipped.maps.map(summarizeConversion), index };
 }

@@ -19,7 +19,7 @@ import { mapSourceTextDigest } from '@open-northland/map-import';
 import type { TranslationOverlays } from '@open-northland/translations';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildStringCif } from '../../../../packages/formats/test/fixtures/cif.js';
-import { groundedMapDat, TABLES } from '../../../../packages/map-import/test/support/maps.js';
+import { groundedMapDat } from '../../../../packages/map-import/test/support/maps.js';
 import type { CampaignSource } from '../../../../scripts/data-pack.mjs';
 import { loadSourceCorrections } from '../../src/corrections.js';
 import { writeFileWithParents } from '../../src/files.js';
@@ -101,7 +101,7 @@ describe('base maps stage', () => {
       }),
     };
 
-    const done = await shipBaseMaps(roots, temp.out, TABLES);
+    const done = await shipBaseMaps(roots, temp.out);
 
     const strings = async (id: string) =>
       TextsDocument.parse(await readJson(join(temp.out, 'maps', `${id}.texts.json`))).texts;
@@ -172,7 +172,7 @@ describe('base maps stage, an edit of a community map', () => {
       }),
     };
 
-    const [map] = await shipBaseMaps(roots, temp.out, TABLES);
+    const [map] = await shipBaseMaps(roots, temp.out);
 
     corrections.assertApplied();
     expect(map?.overlays).toEqual([{ lang: 'pol', status: 'applied', stale: false }]);
@@ -458,7 +458,7 @@ describe('campaigns stage', () => {
     };
 
     const { result, report } = await collectReport(() =>
-      shipCampaigns(roots, pack, [source()], temp.out, new Set(), TABLES),
+      shipCampaigns(roots, pack, [source()], temp.out, new Set()),
     );
 
     const [campaign] = result.index.campaigns;
@@ -528,7 +528,7 @@ describe('campaigns stage', () => {
     };
 
     const { result, report } = await collectReport(() =>
-      shipCampaigns(roots, pack, [campaign], temp.out, new Set(), TABLES),
+      shipCampaigns(roots, pack, [campaign], temp.out, new Set()),
     );
 
     const [entry] = result.index.campaigns;

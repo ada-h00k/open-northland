@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { MAP_TEXT_LANGUAGES, PACK_LANGUAGES, SOURCE_LANGUAGES } from '@open-northland/data';
 import type { MapStringTables } from '@open-northland/map-import';
+import type { CorrectionMarks } from './corrections.js';
 import { errorMessage } from './errors.js';
 import { EXPORTED_TABLES, OBJECT_HELP_TABLES } from './stages/gui/strings.js';
 
@@ -29,11 +30,19 @@ export interface StringCorrection {
   readonly reason: string;
 }
 
+/** `byId` with every correction naming `lang`/`scope` applied where the text still matches. */
+export type StringCorrector = (
+  lang: string,
+  scope: string,
+  byId: Readonly<Record<number, string>>,
+) => Record<number, string>;
+
 /** One pipeline run's string corrections, and which of them the decoded tables took. */
 export interface StringCorrections {
   readonly list: readonly StringCorrection[];
-  /** `byId` with every correction naming `lang`/`scope` applied where the text still matches. */
-  correct(lang: string, scope: string, byId: Readonly<Record<number, string>>): Record<number, string>;
+  /** By {@link entryKey}. */
+  readonly marks: CorrectionMarks;
+  readonly correct: StringCorrector;
   /** Every correction the tables decoded so far did not take, and why; a run that decoded only part
    *  of the data filters it to the scopes it decoded. */
   unapplied(): readonly UnappliedStringCorrection[];
@@ -99,7 +108,7 @@ export function loadMapStringCorrections(path: string): Promise<StringCorrection
 
 /** Map `id`'s decoded tables with every correction naming that map applied. */
 export function correctMapStrings(
-  corrections: StringCorrections,
+  corrections: Pick<StringCorrections, 'correct'>,
   id: string,
   tables: MapStringTables,
 ): MapStringTables {
@@ -120,39 +129,25 @@ async function loadCorrections(path: string, kind: CorrectionKind): Promise<Stri
   }
   const list = text === undefined ? [] : parseStringCorrections(path, kind, parseJson(path, text));
 
-  const applied = new Set<StringCorrection>();
-  const failures = new Map<StringCorrection, string>();
+  const marks: CorrectionMarks = new Map();
   const unapplied = (): UnappliedStringCorrection[] =>
-    list
-      .filter((entry) => !applied.has(entry))
-      .map((entry) => ({
-        entry,
-        why:
-          failures.get(entry) ??
-          `never read: the data lacks that ${kind.scopeKey} or language, or no stage decodes it`,
-      }));
+    list.flatMap((entry) => {
+      const why = marks.get(entryKey(entry));
+      return why === null
+        ? []
+        : [
+            {
+              entry,
+              why:
+                why ?? `never read: the data lacks that ${kind.scopeKey} or language, or no stage decodes it`,
+            },
+          ];
+    });
   return {
     list,
+    marks,
     unapplied,
-    correct(lang, scope, byId) {
-      const corrected: Record<number, string> = { ...byId };
-      for (const entry of list) {
-        if (entry.lang !== lang || entry.scope !== scope) continue;
-        const actual = corrected[entry.id];
-        const fixed =
-          kind.isPhrased(scope) && entry.from !== null
-            ? phraseFixed(entry, actual)
-            : wholeFixed(entry, actual, Object.hasOwn(byId, entry.id));
-        if (typeof fixed === 'string') {
-          corrected[entry.id] = fixed;
-          applied.add(entry);
-        } else {
-          applied.delete(entry);
-          failures.set(entry, fixed.why);
-        }
-      }
-      return corrected;
-    },
+    correct: corrector(list, kind, marks),
     assertApplied() {
       const problems = unapplied().map(
         ({ entry, why }) => `${entry.lang}/${entry.scope}/${entry.id} ${JSON.stringify(entry.from)}: ${why}`,
@@ -163,6 +158,40 @@ async function loadCorrections(path: string, kind: CorrectionKind): Promise<Stri
         );
       }
     },
+  };
+}
+
+/** What tells an entry from the others of its file. */
+function entryKey({ lang, scope, id, from }: StringCorrection): string {
+  return JSON.stringify([lang, scope, id, from]);
+}
+
+/** Applies map-string `list`, marking what it tries in `marks`. */
+export function mapStringCorrector(
+  list: readonly StringCorrection[],
+  marks: CorrectionMarks,
+): StringCorrector {
+  return corrector(list, MAP_KIND, marks);
+}
+
+function corrector(
+  list: readonly StringCorrection[],
+  kind: CorrectionKind,
+  marks: CorrectionMarks,
+): StringCorrector {
+  return (lang, scope, byId) => {
+    const corrected: Record<number, string> = { ...byId };
+    for (const entry of list) {
+      if (entry.lang !== lang || entry.scope !== scope) continue;
+      const actual = corrected[entry.id];
+      const fixed =
+        kind.isPhrased(scope) && entry.from !== null
+          ? phraseFixed(entry, actual)
+          : wholeFixed(entry, actual, Object.hasOwn(byId, entry.id));
+      if (typeof fixed === 'string') corrected[entry.id] = fixed;
+      marks.set(entryKey(entry), typeof fixed === 'string' ? null : fixed.why);
+    }
+    return corrected;
   };
 }
 

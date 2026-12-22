@@ -3,6 +3,7 @@ import { encodeFlac } from '@open-northland/formats/audio/flac';
 import { toInt16 } from '@open-northland/formats/audio/pcm';
 import { decodeWav } from '@open-northland/formats/audio/wav';
 import { pipelineOpus } from '../../opus.js';
+import type { Task } from '../../work/task.js';
 
 /** Turns one source wav into one quality's bytes. */
 export type SoundEncoder = (wav: Uint8Array, quality: SoundQuality) => Promise<Uint8Array>;
@@ -26,4 +27,12 @@ export const encodeSound: SoundEncoder = async (wav, quality) => {
   return quality === 'lossless'
     ? encodeFlac({ sampleRate: pcm.sampleRate, channels: pcm.channels.map(toInt16) })
     : (await pipelineOpus())(pcm.channels, pcm.sampleRate, COMPACT_OPUS_BITRATE);
+};
+
+/** {@link encodeSound} as a kept task. */
+export const soundFile: Task<Parameters<SoundEncoder>, Uint8Array> = {
+  module: import.meta.url,
+  name: 'soundFile',
+  run: (clip) => encodeSound(...clip),
+  kept: () => true,
 };

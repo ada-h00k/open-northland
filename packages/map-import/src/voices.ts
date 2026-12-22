@@ -21,16 +21,23 @@ import {
  * The clips the pages speak that the folder ships under `sfx/<lang>/`, each converted once to an Ogg
  * Opus recording, by `briefingVoiceKey`. A clip the folder lacks is left out, and so, with a warning,
  * is one that holds no sound a wav decodes to, runs longer than a recording may, or does not
- * convert: its callback stays silent and the rest of the map converts.
+ * convert: its callback stays silent and the rest of the map converts. A clip `made` has a recording
+ * of, by its path in the folder, takes that one unread.
  */
 export async function convertBriefingVoices(
   folder: MapFolder,
   pages: RenderedPages,
   opus: () => Promise<OggOpusEncoder>,
+  made: (clip: string) => Uint8Array | undefined = () => undefined,
 ): Promise<Map<string, Uint8Array>> {
   const recordings = new Map<string, Uint8Array>();
   for (const voice of spokenClips(pages).values()) {
     const file = voiceClipFile(voice.id);
+    const ready = made(`${VOICE_DIR}/${voice.lang}/${file}`);
+    if (ready !== undefined) {
+      recordings.set(briefingVoiceKey(voice), ready);
+      continue;
+    }
     const bytes = folder.read([VOICE_DIR, voice.lang, file]);
     if (bytes === undefined) continue;
     const clip = decodedClip(bytes);

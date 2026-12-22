@@ -67,6 +67,18 @@ describe('convertBriefingVoices', () => {
     ]);
   });
 
+  it('takes a recording the caller made of a clip, without the clip itself', async () => {
+    const MADE = Uint8Array.of(1, 2, 3);
+    const dir = testFolder();
+    dir.write('sfx/pol/0002.wav', silentWav(PLAIN_RATE, PLAIN_RATE));
+    const recordings = await convertBriefingVoices(dir.folder, speaking(1, 2), testOpus, (clip) =>
+      clip === 'sfx/pol/0001.wav' ? MADE : undefined,
+    );
+    expect(recordings.get('pol:1')).toBe(MADE);
+    expect(recordings.has('pol:2')).toBe(true);
+    expect(dir.warnings).toEqual([]);
+  });
+
   it('leaves out a clip longer than a recording holds before decoding it', async () => {
     const dir = testFolder();
     dir.write(

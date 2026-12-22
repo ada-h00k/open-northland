@@ -16,9 +16,13 @@ export interface ConversionReport {
   readonly notes: readonly string[];
 }
 
+/** One thing a stage reported: a missing deliverable, or a note's text. */
+export type Reported = MissingDeliverable | string;
+
 interface Collecting {
-  readonly missing: MissingDeliverable[];
-  readonly notes: string[];
+  readonly reported: Reported[];
+  /** Whether the reports wait for {@link replayReports} instead of reaching the log. */
+  readonly held: boolean;
 }
 
 /** The report of the conversion running in this async context; the stages record into it without
@@ -29,9 +33,33 @@ const current = new AsyncLocalStorage<Collecting>();
 export async function collectReport<T>(
   convert: () => Promise<T>,
 ): Promise<{ readonly result: T; readonly report: ConversionReport }> {
-  const report: Collecting = { missing: [], notes: [] };
-  const result = await current.run(report, convert);
-  return { result, report };
+  const reported: Reported[] = [];
+  const result = await current.run({ reported, held: false }, convert);
+  return {
+    result,
+    report: {
+      missing: reported.filter((entry) => typeof entry !== 'string'),
+      notes: reported.filter((entry) => typeof entry === 'string'),
+    },
+  };
+}
+
+/** How `work` ended, with what it reported on the way: nothing is logged until {@link replayReports}. */
+export interface HeldOutcome<T> {
+  readonly outcome: PromiseSettledResult<T>;
+  readonly reported: readonly Reported[];
+}
+
+/** Run `work` and hold its reports back, so work done side by side can report in its own order. */
+export async function holdReports<T>(work: () => Promise<T>): Promise<HeldOutcome<T>> {
+  const reported: Reported[] = [];
+  const [outcome] = await Promise.allSettled([current.run({ reported, held: true }, work)]);
+  return { outcome, reported };
+}
+
+/** Report `reported` in the running conversion as if its stage had just done so. */
+export function replayReports(reported: readonly Reported[]): void {
+  for (const entry of reported) report(entry);
 }
 
 /** Whether the conversion made every deliverable. */
@@ -41,12 +69,21 @@ export function isComplete(report: ConversionReport): boolean {
 
 /** Record a deliverable the run skipped, logged as `[pipeline] <stage>: skipped <subject>: <reason>`. */
 export function reportMissing(stage: string, subject: string, reason: string): void {
-  console.warn(`[pipeline] ${stage}: skipped ${subject}: ${reason}`);
-  current.getStore()?.missing.push({ stage, subject, reason });
+  report({ stage, subject, reason });
 }
 
 /** Record a warning that leaves the output whole, logged as `[pipeline] <message>`. */
 export function reportNote(message: string): void {
-  console.warn(`[pipeline] ${message}`);
-  current.getStore()?.notes.push(message);
+  report(message);
+}
+
+function report(entry: Reported): void {
+  const collecting = current.getStore();
+  collecting?.reported.push(entry);
+  if (collecting?.held) return;
+  console.warn(
+    typeof entry === 'string'
+      ? `[pipeline] ${entry}`
+      : `[pipeline] ${entry.stage}: skipped ${entry.subject}: ${entry.reason}`,
+  );
 }

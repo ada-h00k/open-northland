@@ -41,15 +41,14 @@ export interface MinimapSynthesizerSources {
   readonly gatheringPipeline: readonly HarvestJoinPipeline[];
 }
 
-/** The minimap feature each placed object `EditName` draws as, through the good it is harvested for. */
-export function minimapFeatureByEditName(
-  sources: Pick<MinimapSynthesizerSources, 'landscapeGfx' | 'gatheringPipeline'>,
-): (editName: string) => MinimapFeature | undefined {
-  const harvest = harvestObjectsByEditName(sources.landscapeGfx, sources.gatheringPipeline);
-  return (editName) => {
-    const goodId = harvest.get(editName)?.goodId;
-    return goodId === undefined ? undefined : minimapFeatureOfGood(goodId);
-  };
+/** What the content gives a minimap, as JSON-safe data a map converted on another thread takes along. */
+export interface MinimapTable {
+  /** The mean colour of each ground pattern, by `EditName`; one whose page was never emitted has none. */
+  readonly patternColours: Readonly<Record<string, number>>;
+  /** The laneless fallback colour by ground typeId. */
+  readonly typeColours: Readonly<Record<number, number>>;
+  /** The feature each placed object `EditName` draws as, through the good it is harvested for. */
+  readonly features: Readonly<Record<string, MinimapFeature>>;
 }
 
 /** What a minimap is drawn from: a decoded `map.dat`'s lanes, or a format map's terrain lowered over
@@ -59,26 +58,19 @@ export type MinimapTerrain = Pick<
   'width' | 'height' | 'typeIds' | 'ground' | 'elevation' | 'brightness'
 > & { readonly objects?: MinimapObjects | undefined };
 
-/**
- * Builds the per-run synthesizer: pattern mean colours and page pixels are memoised across maps, so
- * each referenced page is read and averaged once. The returned function yields undefined when the map
- * carries no ground lanes or no lane pattern resolves a colour.
- */
-export function createMinimapSynthesizer(
-  sources: MinimapSynthesizerSources,
-): (terrain: MinimapTerrain) => Promise<Uint8Array | undefined> {
+/** Averages every ground pattern of `sources`; each texture page is read once. */
+export async function minimapTable(sources: MinimapSynthesizerSources): Promise<MinimapTable> {
   const patternByName = new Map<string, GfxPattern>();
   for (const row of sources.gfxPatterns) {
     if (row.editName !== undefined && row.texture !== undefined) patternByName.set(row.editName, row);
   }
-  const typeColours = new Map<number, number>();
+  const typeColours: Record<number, number> = {};
   for (const row of sources.terrainPatterns) {
     const rgb = row.debugColor;
     if (rgb !== undefined) {
-      typeColours.set(row.typeId, ((rgb[0] & 0xff) << 16) | ((rgb[1] & 0xff) << 8) | (rgb[2] & 0xff));
+      typeColours[row.typeId] = ((rgb[0] & 0xff) << 16) | ((rgb[1] & 0xff) << 8) | (rgb[2] & 0xff);
     }
   }
-  const featureOf = minimapFeatureByEditName(sources);
   const pages = new Map<string, Promise<RgbaImage | null>>();
   const readPage = (key: string): Promise<RgbaImage | null> => {
     let page = pages.get(key);
@@ -88,33 +80,39 @@ export function createMinimapSynthesizer(
     }
     return page;
   };
-  const colours = new Map<string, Promise<number | undefined>>();
-  const colourOf = (name: string): Promise<number | undefined> => {
-    let colour = colours.get(name);
-    if (colour === undefined) {
-      colour = (async () => {
-        const pattern = patternByName.get(name);
-        if (
-          pattern?.texture === undefined ||
-          pattern.coordsA === undefined ||
-          pattern.coordsB === undefined
-        ) {
-          return undefined;
-        }
-        const page = await readPage(texturePageKey(pattern.texture));
-        if (page === null) return undefined;
-        const rect = patternSrcRect(pattern.coordsA, pattern.coordsB);
-        return averagePatternColour(page.rgba, page.width, page.height, rect);
-      })();
-      colours.set(name, colour);
-    }
-    return colour;
-  };
+  const patternColours: Record<string, number> = {};
+  for (const [name, { texture, coordsA, coordsB }] of patternByName) {
+    if (texture === undefined || coordsA === undefined || coordsB === undefined) continue;
+    const page = await readPage(texturePageKey(texture));
+    if (page === null) continue;
+    const rect = patternSrcRect(coordsA, coordsB);
+    const colour = averagePatternColour(page.rgba, page.width, page.height, rect);
+    if (colour !== undefined) patternColours[name] = colour;
+  }
+  const features: Record<string, MinimapFeature> = {};
+  for (const [name, { goodId }] of harvestObjectsByEditName(
+    sources.landscapeGfx,
+    sources.gatheringPipeline,
+  )) {
+    const feature = minimapFeatureOfGood(goodId);
+    if (feature !== undefined) features[name] = feature;
+  }
+  return { patternColours, typeColours, features };
+}
 
+/**
+ * The synthesizer over `table`: it yields undefined when the map carries no ground lanes or no lane
+ * pattern resolves a colour.
+ */
+export function minimapSynthesizer(
+  table: MinimapTable,
+): (terrain: MinimapTerrain) => Promise<Uint8Array | undefined> {
+  const patternColours = new Map(Object.entries(table.patternColours));
+  const features = new Map(Object.entries(table.features));
   return async (terrain) => {
     const ground = terrain.ground;
     if (ground === undefined) return undefined;
-    const laneColours = await Promise.all(ground.patterns.map(colourOf));
+    const laneColours = ground.patterns.map((name) => patternColours.get(name));
     if (!laneColours.some((colour) => colour !== undefined)) return undefined;
     const cellColours = cellColoursFromGround(
       ground,
@@ -124,10 +122,10 @@ export function createMinimapSynthesizer(
     const { width, height } = mapPreviewSize(terrain.width, terrain.height);
     const scene = minimapScene(
       terrain,
-      cellColourResolver(cellColours, (typeId) => typeColours.get(typeId) ?? UNRESOLVED_CELL_COLOUR),
+      cellColourResolver(cellColours, (typeId) => table.typeColours[typeId] ?? UNRESOLVED_CELL_COLOUR),
       terrain.objects === undefined
         ? undefined
-        : minimapObjectLanes(terrain.width, terrain.height, terrain.objects, featureOf),
+        : minimapObjectLanes(terrain.width, terrain.height, terrain.objects, (name) => features.get(name)),
     );
     const rgba = rasterizeMinimap(scene, width, height);
     return encodePng({ width, height, rgba });
