@@ -14,8 +14,8 @@ export const GOOD_GOLD = 7;
 export const GOOD_COIN = 8;
 export const GOOD_MUSHROOM = 14;
 
-/** Synthetic sandbox-only goods have no ir.json counterpart, so they sit above the real (1-68) and
- *  extended (101-168) id ranges and never collide with a real good. */
+/** Synthetic sandbox-only goods have no ir.json counterpart, so they sit above the real and the
+ *  extended id ranges and never collide with a real good. */
 const SYNTHETIC_GOOD_BASE = 200;
 export const GOOD_PLANK = SYNTHETIC_GOOD_BASE;
 
@@ -164,7 +164,7 @@ const POISON_VIAL_USES = 300;
 const POISON_ON_HIT = { damagePct: 30, seconds: 6 } as const;
 
 /**
- * The healing balm, our item and the owner's balance: cheap to make and slow, so it heals between fights
+ * The healing balm, our item and our balance: cheap to make and slow, so it heals between fights
  * where a healing potion saves a life in one.
  */
 const HEALING_BALM_USES = 2;
@@ -195,10 +195,10 @@ const BERSERKER_RAGE = {
 } as const;
 /** The logic sound type of an arrow in wood, which a shield's block plays too. */
 const ARROW_IN_WOOD_SOUND = 80;
-/** The bark skin potion, the owner's balance. Measured at 60 and 75 percent with unarmoured long swords
- *  charging long bows: twenty warded swords lose to forty bowmen at 60 and beat them at 75. */
 /** The bark skin potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
 const BARK_SKIN_SIPS = HEALING_POTION_USES;
+/** Our balance. Measured at a chance of 60 and 75 percent with unarmoured long swords charging long bows:
+ *  twenty warded swords lose to forty bowmen at 60 and beat them at 75. */
 const BARK_SKIN_WARD = { seconds: 30, chancePct: 70, soundType: ARROW_IN_WOOD_SOUND } as const;
 /** Beer, our balance: sips to a mug and the seconds one sip keeps the company bar from falling. */
 const BEER_SIPS = 3;

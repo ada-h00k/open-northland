@@ -21,8 +21,8 @@ export interface PracticeOffer {
 /**
  * The practice row `house` offers `students`, read through the sim's own gate at the snapshot's tick;
  * undefined when none of their nations practises in that house, so the dialog shows no row. With nobody
- * able, the reason names a session already under way first, then the soonest end of a break, then a trade mastered by work, then a trade at
- * the cap, then a trade the school cannot raise.
+ * able, the reason names a session already under way first, then the soonest end of a break, then a trade
+ * mastered by work, then a trade at the cap, then a trade the school cannot raise.
  */
 export function practiceOffer(
   content: ContentSet,

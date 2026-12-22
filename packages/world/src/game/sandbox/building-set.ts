@@ -207,7 +207,7 @@ function holyOilRecipe(): SandboxRecipe {
 /** Water, mushroom and herb the level-2 hut's healing potion costs, two of each. */
 const HEALING_POTION_INGREDIENTS = 2;
 
-/** Owner ruling: every bottle takes one crockery. */
+/** Every bottle takes one crockery. Our balance. */
 const CROCKERY_PER_POTION = 1;
 
 function healingPotionRecipe(): SandboxRecipe {
