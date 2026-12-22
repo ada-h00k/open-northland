@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, totalmem } from 'node:os';
 import { type HeldOutcome, holdReports, replayReports } from '../report.js';
+import { taskSources, unchangedSince } from './code.js';
 import { WorkerPool } from './pool.js';
 import { ResultStore } from './results.js';
 
@@ -20,12 +21,15 @@ export interface Task<Input, Output> {
 
 /** More threads than this gain little on one pack and leave no room for another worktree's build. */
 const MAX_THREADS = 16;
+/** Twice what one thread was measured to take at most, so that a build leaves the machine half its memory. */
+const MEMORY_PER_THREAD = 2 * 1024 ** 3;
 /** Items in flight per thread, so that a thread finds its next input ready. */
 const ITEMS_PER_THREAD = 2;
 
-/** The threads one run computes on, and the size its thread pool is given: half the logical cores. */
-export function threadCount(): number {
-  return Math.min(MAX_THREADS, Math.max(1, Math.floor(availableParallelism() / 2)));
+/** The threads one run computes on, and the size its thread pool is given: half the logical cores, fewer
+ *  on a machine short of memory. */
+export function threadCount(cores = availableParallelism(), memory = totalmem()): number {
+  return Math.max(1, Math.min(MAX_THREADS, Math.floor(cores / 2), Math.floor(memory / MEMORY_PER_THREAD)));
 }
 
 interface Threads {
@@ -33,6 +37,8 @@ interface Threads {
    *  threads grew is returned before the next starts. */
   readonly pool?: WorkerPool;
   readonly results: ResultStore | undefined;
+  /** The modules of the tasks run so far. */
+  readonly modules: Set<string>;
 }
 
 /** The threads of the run in this async context. Outside one, as in a stage's test, work runs inline,
@@ -42,17 +48,29 @@ const current = new AsyncLocalStorage<Threads>();
 /** Runs `convert` with its items spread over threads, and its kept results under `cacheDir` when given. */
 export async function withThreads<T>(cacheDir: string | undefined, convert: () => Promise<T>): Promise<T> {
   const results = cacheDir === undefined ? undefined : new ResultStore(cacheDir);
+  const modules = new Set<string>();
   try {
-    return await current.run({ results }, convert);
+    const converted = await current.run({ results, modules }, convert);
+    await assertOneVersionRan(modules);
+    return converted;
   } finally {
     await results?.sweep();
   }
 }
 
+/** Each stage's threads load the code as it is on disk by then, so a compile meanwhile would have mixed two
+ *  versions in one tree. */
+async function assertOneVersionRan(modules: Iterable<string>): Promise<void> {
+  const sources = await Promise.all([...modules].map(taskSources));
+  if (!(await unchangedSince(sources.flat(), performance.timeOrigin)))
+    throw new Error('the pipeline was compiled again during the build; run the build again');
+}
+
 /** The output of `task` for `input`: a kept one, or made on a thread of the {@link inOrder} it is run
  *  in. What the task reports is reported here, a kept result's reports included. */
 export async function runTask<Input, Output>(task: Task<Input, Output>, input: Input): Promise<Output> {
-  const { pool, results } = current.getStore() ?? {};
+  const { pool, results, modules } = current.getStore() ?? {};
+  modules?.add(task.module);
   const make = (): Promise<HeldOutcome<Output>> =>
     pool === undefined ? holdReports(async () => task.run(input)) : pool.run(task, input);
   const { outcome, reported } =

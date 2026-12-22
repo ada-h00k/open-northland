@@ -9,7 +9,7 @@ function editNameOf(record: RuleSection): string | undefined {
 /**
  * The base `[GfxHouse]` records whose exact `EditName` no rule record defines. The rule record wins a
  * name both tables define; a name only the base defines (a house the mod dropped that original maps
- * still place, or one whose mod record a correction removes) keeps its base record, whose `LogicType`
+ * still place, or one the data pack removes) keeps its base record, whose `LogicType`
  * the mod may give a different house.
  */
 function baseOnlyHouseRecords(base: readonly RuleSection[], rules: readonly RuleSection[]): RuleSection[] {

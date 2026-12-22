@@ -32,8 +32,6 @@ describe('loadMusicManifest', () => {
     const manifest = await loadMusicManifest(
       serving({
         version: MUSIC_MANIFEST_VERSION,
-        renderVersion: 1,
-        sources: '',
         tracks: { attack_viking: rendered },
       }),
     );

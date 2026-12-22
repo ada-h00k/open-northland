@@ -17,8 +17,6 @@ const track = (stem: string, digit: string) => ({
 
 const MANIFEST = parseMusicManifest({
   version: MUSIC_MANIFEST_VERSION,
-  renderVersion: 1,
-  sources: 'test',
   tracks: {
     theme_franken_neutral: track('theme_franken_neutral', 'a'),
     theme_viking_friendly: track('theme_viking_friendly', 'b'),

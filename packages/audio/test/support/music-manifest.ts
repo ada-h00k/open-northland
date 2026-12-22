@@ -26,5 +26,5 @@ export function musicTrack(stem: string, overrides: Partial<MusicTrack> & { same
 
 /** A whole manifest document over `tracks`, keyed by stem. */
 export function manifestDocument(tracks: Readonly<Record<string, MusicTrack>>) {
-  return { version: MUSIC_MANIFEST_VERSION, renderVersion: 1, sources: 'test', tracks };
+  return { version: MUSIC_MANIFEST_VERSION, tracks };
 }

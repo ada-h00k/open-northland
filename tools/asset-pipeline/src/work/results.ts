@@ -3,7 +3,8 @@ import { mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from 'n
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { deserialize, serialize } from 'node:v8';
-import type { HeldOutcome } from '../report.js';
+import { errorMessage } from '../errors.js';
+import { type HeldOutcome, reportNote } from '../report.js';
 import { type TaskCode, taskCode, unchangedSince } from './code.js';
 import type { Task } from './task.js';
 
@@ -19,6 +20,8 @@ const UNUSED_MS = 14 * DAY_MS;
 /** The size the store is cut down to after a run, about six sets of results. */
 const MAX_STORE_BYTES = 3 * 1024 ** 3;
 
+/** What the store itself writes under a task's folder; a sweep touches nothing else. */
+const STORE_FILE = /^[0-9a-f]{64}(\.claim|\.\d+\.partial)?$/;
 const CLAIM_SUFFIX = '.claim';
 const PARTIAL_SUFFIX = '.partial';
 /** Longer than any one result takes: a claim or partial file this old was left by a stopped build. */
@@ -29,10 +32,12 @@ const CLAIM_POLL_MS = 50;
  * Task results on disk, each named by a digest of the task's input and of the code that makes it, so a
  * change of either finds no entry instead of a stale one. Builds of several checkouts share one
  * directory: an entry appears whole by a rename, and a build waits for the result another is making.
+ * A store that cannot be read or written costs time, never a build: the run goes on without it after one note.
  */
 export class ResultStore {
   readonly #code = new Map<string, Promise<TaskCode | undefined>>();
   readonly #pending = new Map<string, Promise<HeldOutcome<unknown>>>();
+  #troubled = false;
 
   /** `loadedMs` is when this process began to load code. A task whose code changed since may run either
    *  version, so its results are neither taken from the store nor kept. */
@@ -47,7 +52,7 @@ export class ResultStore {
     input: Input,
     make: () => Promise<HeldOutcome<Output>>,
   ): Promise<HeldOutcome<Output>> {
-    const code = await this.#codeOf(task.module);
+    const code = this.#troubled ? undefined : await this.#codeOf(task.module);
     if (code === undefined) return make();
     const key = createHash(DIGEST)
       .update(serialize([ENTRY_FORMAT, code.digest, task.name, input]))
@@ -57,7 +62,7 @@ export class ResultStore {
     if (pending === undefined) {
       const worthKeeping = async (output: Output): Promise<boolean> =>
         task.kept?.(output) === true && (await unchangedSince(code.files, this.loadedMs));
-      pending = readOrMake(path, make, worthKeeping).finally(() => this.#pending.delete(path));
+      pending = this.#readOrMake(path, make, worthKeeping).finally(() => this.#pending.delete(path));
       this.#pending.set(path, pending);
     }
     return pending;
@@ -65,9 +70,17 @@ export class ResultStore {
 
   /** Removes the entries no build used lately, then the longest unused ones beyond `maxBytes`. */
   async sweep(maxBytes = MAX_STORE_BYTES): Promise<void> {
+    try {
+      await this.#sweep(maxBytes);
+    } catch (err) {
+      this.#note(err);
+    }
+  }
+
+  async #sweep(maxBytes: number): Promise<void> {
     const now = Date.now();
     const kept: { readonly path: string; readonly size: number; readonly usedMs: number }[] = [];
-    for (const path of await filesUnder(this.dir)) {
+    for (const path of await storeFiles(this.dir)) {
       const file = await stat(path).catch(() => undefined);
       if (file === undefined) continue;
       const passing = path.endsWith(CLAIM_SUFFIX) || path.endsWith(PARTIAL_SUFFIX);
@@ -85,40 +98,60 @@ export class ResultStore {
   #codeOf(module: string): Promise<TaskCode | undefined> {
     let code = this.#code.get(module);
     if (code === undefined) {
-      code = taskCode(module).then(async (read) =>
-        (await unchangedSince(read.files, this.loadedMs)) ? read : undefined,
-      );
+      code = taskCode(module)
+        .then(async (read) => ((await unchangedSince(read.files, this.loadedMs)) ? read : undefined))
+        .catch((err: unknown) => this.#note(err));
       this.#code.set(module, code);
     }
     return code;
   }
+
+  async #readOrMake<Output>(
+    path: string,
+    make: () => Promise<HeldOutcome<Output>>,
+    worthKeeping: (output: Output) => Promise<boolean>,
+  ): Promise<HeldOutcome<Output>> {
+    const claim = path + CLAIM_SUFFIX;
+    try {
+      const kept = await keptOrClaimed<Output>(path, claim);
+      if (kept !== undefined) return kept;
+    } catch (err) {
+      this.#note(err);
+      return make();
+    }
+    try {
+      const made = await make();
+      if (made.outcome.status === 'fulfilled') {
+        const { value } = made.outcome;
+        await worthKeeping(value)
+          .then((worth) => (worth ? writeEntry(path, made) : undefined))
+          .catch((err: unknown) => this.#note(err));
+      }
+      return made;
+    } finally {
+      await rm(claim, { force: true }).catch((err: unknown) => this.#note(err));
+    }
+  }
+
+  #note(err: unknown): undefined {
+    if (!this.#troubled) reportNote(`results are not kept in ${this.dir} any more: ${errorMessage(err)}`);
+    this.#troubled = true;
+  }
 }
 
-async function readOrMake<Output>(
-  path: string,
-  make: () => Promise<HeldOutcome<Output>>,
-  worthKeeping: (output: Output) => Promise<boolean>,
-): Promise<HeldOutcome<Output>> {
+/** The outcome kept at `path`, waiting for a build that is making it, or none once `claim` is ours. */
+async function keptOrClaimed<Output>(path: string, claim: string): Promise<HeldOutcome<Output> | undefined> {
   await mkdir(dirname(path), { recursive: true });
-  const claim = path + CLAIM_SUFFIX;
   for (;;) {
     const kept = await readEntry<Output>(path);
     if (kept !== undefined) return kept;
     if (await claimed(claim)) break;
     await sleep(CLAIM_POLL_MS);
   }
-  try {
-    // Another build may have finished it between the read and the claim.
-    const kept = await readEntry<Output>(path);
-    if (kept !== undefined) return kept;
-    const made = await make();
-    if (made.outcome.status === 'fulfilled' && (await worthKeeping(made.outcome.value))) {
-      await writeEntry(path, made);
-    }
-    return made;
-  } finally {
-    await rm(claim, { force: true });
-  }
+  // Another build may have finished it between the read and the claim. An unreadable entry is made again.
+  const kept = await readEntry<Output>(path).catch(() => undefined);
+  if (kept !== undefined) await rm(claim, { force: true });
+  return kept;
 }
 
 /** The outcome kept at `path`; a missing or damaged entry is none. */
@@ -135,8 +168,13 @@ async function readEntry<Output>(path: string): Promise<HeldOutcome<Output> | un
 async function writeEntry(path: string, held: HeldOutcome<unknown>): Promise<void> {
   const body = serialize(held);
   const partial = `${path}.${process.pid}${PARTIAL_SUFFIX}`;
-  await writeFile(partial, [digestOf(body), body]);
-  await rename(partial, path);
+  try {
+    await writeFile(partial, [digestOf(body), body]);
+    await rename(partial, path);
+  } catch (err) {
+    await rm(partial, { force: true });
+    throw err;
+  }
 }
 
 function digestOf(bytes: Uint8Array): Buffer {
@@ -172,9 +210,19 @@ function isRunning(pid: number): boolean {
   }
 }
 
-async function filesUnder(dir: string): Promise<string[]> {
-  const entries = await readdir(dir, { recursive: true, withFileTypes: true }).catch(absent);
-  return (entries ?? []).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
+/** The files of the store in `dir`: `<task>/<digest>` with the claims and partial files beside them. */
+async function storeFiles(dir: string): Promise<string[]> {
+  const tasks = (await readdir(dir, { withFileTypes: true }).catch(absent)) ?? [];
+  const files = await Promise.all(
+    tasks
+      .filter((task) => task.isDirectory())
+      .map(async ({ name }) =>
+        (await readdir(join(dir, name), { withFileTypes: true }))
+          .filter((entry) => entry.isFile() && STORE_FILE.test(entry.name))
+          .map((entry) => join(dir, name, entry.name)),
+      ),
+  );
+  return files.flat();
 }
 
 function absent(err: NodeJS.ErrnoException): undefined {

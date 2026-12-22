@@ -1,9 +1,9 @@
-import { readdir, readFile, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { HeldOutcome } from '../../src/report.js';
+import { collectReport, type HeldOutcome } from '../../src/report.js';
 import { ResultStore } from '../../src/work/results.js';
 import type { Task } from '../../src/work/task.js';
 import { makeTempDir, type TempDir } from '../support/game-tree.js';
@@ -121,5 +121,40 @@ describe('ResultStore', () => {
     await store.sweep((await readFile(old)).length);
     expect(await entries()).not.toContain(old);
     expect(await kept()).toBe(1);
+  });
+
+  it('sweeps nothing it did not write', async () => {
+    const foreign = [join(dir, 'notes.txt'), join(dir, 'data', 'old.zip'), join(dir, 'encode', 'old.zip')];
+    await reuse('a');
+    await mkdir(join(dir, 'data'));
+    for (const path of foreign) {
+      await writeFile(path, 'theirs');
+      await utimes(path, new Date(0), new Date(0));
+    }
+    await new ResultStore(dir).sweep(0);
+    for (const path of foreign) expect(await readFile(path, 'utf8')).toBe('theirs');
+    expect(await entries()).toEqual([join(dir, 'encode', 'old.zip')]);
+  });
+
+  it('makes the results of a run whose store cannot be written, and says so once', async () => {
+    await writeFile(dir, 'a file where the store belongs');
+    const store = new ResultStore(dir, Date.now() + 1);
+    const task: Task<string, string> = {
+      module: pathToFileURL(join(temp.path, 'encode.mjs')).href,
+      name: 'encode',
+      run: () => 'unused',
+      kept: () => true,
+    };
+    const make = async (): Promise<HeldOutcome<string>> => ({
+      outcome: { status: 'fulfilled', value: 'made' },
+      reported: [],
+    });
+    const { result, report } = await collectReport(async () => {
+      const outcomes = [await store.reuse(task, 'a', make), await store.reuse(task, 'b', make)];
+      await store.sweep();
+      return outcomes.map(({ outcome }) => outcome.status);
+    });
+    expect(result).toEqual(['fulfilled', 'fulfilled']);
+    expect(report.notes).toEqual([expect.stringContaining('results are not kept')]);
   });
 });

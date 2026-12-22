@@ -23,26 +23,35 @@ export interface TaskCode {
  * checkouts of the same code agree.
  */
 export async function taskCode(module: string): Promise<TaskCode> {
-  const [bundle, installed] = await Promise.all([
-    build({
-      entryPoints: [fileURLToPath(module)],
-      absWorkingDir: REPO_ROOT,
-      bundle: true,
-      write: false,
-      metafile: true,
-      format: 'esm',
-      platform: 'node',
-      external: NATIVE_PACKAGES,
-      minifyWhitespace: true,
-      legalComments: 'none',
-      logLevel: 'silent',
-    }),
-    installedPackages(),
-  ]);
+  const [{ contents, sources }, installed] = await Promise.all([bundled(module), installedPackages()]);
   const digest = createHash('sha256').update(JSON.stringify([process.version, platform, arch, installed]));
-  for (const file of bundle.outputFiles) digest.update(file.contents);
-  const sources = Object.keys(bundle.metafile.inputs).map((file) => join(REPO_ROOT, file));
+  for (const content of contents) digest.update(content);
   return { digest: digest.digest('hex'), files: [...sources, INSTALLED_PACKAGES] };
+}
+
+/** The code files a worker loads for `module`. */
+export async function taskSources(module: string): Promise<readonly string[]> {
+  return (await bundled(module)).sources;
+}
+
+async function bundled(module: string): Promise<{ contents: Uint8Array[]; sources: string[] }> {
+  const { outputFiles, metafile } = await build({
+    entryPoints: [fileURLToPath(module)],
+    absWorkingDir: REPO_ROOT,
+    bundle: true,
+    write: false,
+    metafile: true,
+    format: 'esm',
+    platform: 'node',
+    external: NATIVE_PACKAGES,
+    minifyWhitespace: true,
+    legalComments: 'none',
+    logLevel: 'silent',
+  });
+  return {
+    contents: outputFiles.map((file) => file.contents),
+    sources: Object.keys(metafile.inputs).map((file) => join(REPO_ROOT, file)),
+  };
 }
 
 /** Whether none of `files` was written or replaced since `sinceMs`. The change time shows both, while a

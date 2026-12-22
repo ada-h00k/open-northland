@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /** Layout version of the music stage's `music/manifest.json`. A reader accepts only this one; a
  *  layout change bumps it. */
-export const MUSIC_MANIFEST_VERSION = 2 as const;
+export const MUSIC_MANIFEST_VERSION = 3 as const;
 
 /** One rendered segment: the ogg, its ring-loop region and its loudness correction. */
 export const MusicManifestTrack = z.strictObject({
@@ -21,12 +21,9 @@ export const MusicManifestTrack = z.strictObject({
 });
 export type MusicManifestTrack = z.infer<typeof MusicManifestTrack>;
 
-/** The whole manifest, tracks keyed by lower-cased segment stem. `renderVersion` names the renderer and
- *  `sources` is a digest of the names and sizes of the segments and banks. */
+/** The whole manifest, tracks keyed by lower-cased segment stem. */
 export const MusicManifestDocument = z.strictObject({
   version: z.literal(MUSIC_MANIFEST_VERSION),
-  renderVersion: z.number().int(),
-  sources: z.string(),
   tracks: z.record(
     z.string(),
     MusicManifestTrack.refine((track) => track.loopStartS < track.loopEndS, {

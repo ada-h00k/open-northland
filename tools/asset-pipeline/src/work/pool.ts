@@ -48,7 +48,15 @@ export class WorkerPool {
     if (worker === undefined) return;
     const job = this.#queue.shift();
     this.#jobs.set(worker, job);
-    worker.postMessage(job?.request);
+    try {
+      worker.postMessage(job?.request);
+    } catch (err) {
+      // The input cannot be copied to a thread, so the thread never got the job.
+      this.#jobs.set(worker, undefined);
+      this.#idle.push(worker);
+      job?.fail(err as Error);
+      this.#next();
+    }
   }
 
   #start(): Worker {

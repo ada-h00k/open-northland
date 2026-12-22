@@ -1,15 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  FNV_OFFSET_BASIS,
-  fnvHex,
-  fnvMixWord,
-  MUSIC_MANIFEST_VERSION,
-  type MusicManifestTrack,
-} from '@open-northland/data';
+import { MUSIC_MANIFEST_VERSION, type MusicManifestTrack } from '@open-northland/data';
 import { errorMessage } from '../../errors.js';
-import { statIfExists, writeFileWithParents } from '../../files.js';
+import { writeFileWithParents } from '../../files.js';
 import { reportMissing } from '../../report.js';
 import { findPathCaseInsensitive, type SourceRoots } from '../../roots.js';
 import { inOrder, runTask } from '../../work/task.js';
@@ -33,9 +27,6 @@ import { collectionsOf, musicTrack } from './render.js';
  * the soundtrack missing and writes none.
  */
 
-/** The renderer's revision the manifest names beside its sources; nothing decides by either. */
-const RENDER_VERSION = 17;
-
 export const MUSIC_DIR = 'music';
 export const MUSIC_MANIFEST_NAME = 'manifest.json';
 
@@ -45,17 +36,6 @@ export interface MusicStageResult {
   readonly failed: number;
   /** Why the stage did nothing, when it was skipped entirely. */
   readonly skipped?: string;
-}
-
-/** FNV-1a over the input sizes, so the manifest carries one short token instead of a file list. */
-async function sourcesFingerprint(dm2: string, files: readonly string[]): Promise<string> {
-  let hash = FNV_OFFSET_BASIS;
-  for (const file of files) {
-    const size = (await statIfExists(join(dm2, file)))?.size ?? 0;
-    const text = `${file.toLowerCase()}:${size};`;
-    for (let i = 0; i < text.length; i++) hash = fnvMixWord(hash, text.charCodeAt(i));
-  }
-  return fnvHex(hash);
 }
 
 function skipMusic(reason: string): MusicStageResult {
@@ -106,8 +86,6 @@ export async function renderMusicStage(roots: SourceRoots, outDir: string): Prom
   const tracks = rendered.filter((track) => track !== undefined).sort(([a], [b]) => a.localeCompare(b));
   await writeJsonFile(outDir, `${MUSIC_DIR}/${MUSIC_MANIFEST_NAME}`, {
     version: MUSIC_MANIFEST_VERSION,
-    renderVersion: RENDER_VERSION,
-    sources: await sourcesFingerprint(dm2, [...segments, ...collections]),
     tracks: Object.fromEntries(tracks),
   });
   return { rendered: tracks.length, failed: segments.length - tracks.length };

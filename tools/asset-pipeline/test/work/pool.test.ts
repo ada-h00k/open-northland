@@ -45,6 +45,13 @@ describe('WorkerPool', () => {
     expect(next).toMatchObject({ status: 'fulfilled', value: { outcome: { value: 'a' } } });
   });
 
+  it('fails the job whose input no thread can take and runs the ones behind it', async () => {
+    const uncloneable = (() => 'a function') as unknown as string;
+    const [refused, next] = await Promise.allSettled([pool.run(echo, uncloneable), pool.run(echo, 'a')]);
+    expect(refused).toMatchObject({ status: 'rejected', reason: { name: 'DataCloneError' } });
+    expect(next).toMatchObject({ status: 'fulfilled', value: { outcome: { value: 'a' } } });
+  });
+
   it('gives no job to a thread that died after its last one', async () => {
     await pool.run(echo, 'die after');
     await sleep(DEATH_MS);

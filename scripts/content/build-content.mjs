@@ -28,8 +28,13 @@ const CACHE_DIR = resolve(repoRoot, '.cache', 'data');
 const PRIMARY_ROOT = primaryCheckoutRoot();
 const PRIMARY_OUT_DIR = PRIMARY_ROOT === repoRoot ? undefined : resolve(PRIMARY_ROOT, 'content');
 const PRIMARY_CACHE_DIR = PRIMARY_ROOT === repoRoot ? undefined : resolve(PRIMARY_ROOT, '.cache', 'data');
-/** The encoded sprites and sounds the pipeline keeps by their inputs, for every checkout at once. */
-const PIPELINE_CACHE_DIR = resolve(PRIMARY_ROOT, '.cache', 'pipeline');
+/** The encoded sprites and sounds the pipeline keeps by their inputs, for every checkout at once. The primary
+ *  root is only the folder of the Git directory, which a bare repository or a submodule has elsewhere. */
+const PIPELINE_CACHE_DIR = resolve(
+  existsSync(join(PRIMARY_ROOT, 'scripts', 'data-release.json')) ? PRIMARY_ROOT : repoRoot,
+  '.cache',
+  'pipeline',
+);
 const UNPACKED_DIR_NAME = 'unpacked';
 const UNPACKED_STAMP_NAME = 'unpacked.sha256';
 const CONTENT_STAGING_PREFIX = 'content-';

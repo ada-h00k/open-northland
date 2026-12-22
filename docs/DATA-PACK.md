@@ -125,6 +125,22 @@ The pack's goods differ from the original's too:
   record whatever it makes: only the collector (job 8) keeps one record per material (wood, mud, stone,
   iron, gold, mushroom). The farmer's general record repeats the 2 reaping strokes of the dropped
   `farmer wheat`. The engine reads a good without a record of its own from the trade's general record.
+- The pottery has the original's three levels in every nation (house types 20 to 22): level 2 makes bricks
+  and tiles, level 3 crockery too, all at the original viking pottery's cost and with its requirements. The
+  mod had put its wall at type 22, which is type 56 `defence wall` here. The nations without a picture of the
+  third level repeat the second.
+- Leather armour (good 34) has a school course of five lessons beside the tunic's; the original teaches it
+  by work alone.
+- The Byzantine long sword's hit and the first of the two Saracen ones land on frame 15 of their clips, where
+  the drawn weapon touches the target, in place of the mod's frame 23.
+- Four records the original left unfinished are gone from `landscapes.cif`, each drawn as another good: the
+  honey mine and the ground piles of fish, fruit and sausage. So are their landscape types 31, 41, 45 and 46;
+  the three goods stay. The stamina amulet's pile takes the palette `flower01`, not the food amulet's.
+- `rules/buildings/houses.ini` names pictures that exist where the mod named others: the building stages of
+  the Frankish stonemason's hut (its own bobs 4, 2 and 0, at 0, 35 and 100 percent, thresholds set by eye),
+  the Frankish druid's hut and pottery, the Egyptian and Byzantine catapult yards, the shadow of every ship
+  yard, and the water of the slanted Hanging Gardens. The Byzantine library's building stage has no shadow,
+  whose offset in the file is wrong.
 - Mead is brewed from water, honey and herbs, and the brewery (house type 16) stores herbs as it stores
   its other inputs. Every nation's brewery technology row also needs the herbalist (job 29), whose
   `jobEnablesHouse` rows lead to it.

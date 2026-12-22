@@ -1,9 +1,29 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { describe, expect, it } from 'vitest';
+import { pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { monoRecording } from '../../src/opus.js';
 import { collectReport, reportNote } from '../../src/report.js';
-import { inOrder, withThreads } from '../../src/work/task.js';
+import { bobSetBake } from '../../src/stages/atlas-bake.js';
+import { packMapConversion } from '../../src/stages/maps/pack-map.js';
+import { musicTrack } from '../../src/stages/music/render.js';
+import { soundFile } from '../../src/stages/sounds/encode.js';
+import { WorkerPool } from '../../src/work/pool.js';
+import { inOrder, runTask, type Task, threadCount, withThreads } from '../../src/work/task.js';
+import { makeTempDir, type TempDir } from '../support/game-tree.js';
 
 const SLOW_MS = 20;
+const GIB = 1024 ** 3;
+
+describe('threadCount', () => {
+  it('takes half the cores, and fewer where the memory would not hold them', () => {
+    expect(threadCount(32, 64 * GIB)).toBe(16);
+    expect(threadCount(16, 8 * GIB)).toBe(4);
+    expect(threadCount(1, GIB)).toBe(1);
+  });
+});
 
 describe('inOrder', () => {
   it('gives results and reports in item order whichever item ends first', async () => {
@@ -48,5 +68,55 @@ describe('inOrder', () => {
     expect(notes).toEqual(['Error: item 1 failed']);
     expect(report.notes).toEqual(['item 0', 'item 1']);
     expect(started.length).toBeLessThan(items.length);
+  });
+});
+
+describe('a task in a worker thread', () => {
+  let temp: TempDir;
+  beforeEach(async () => {
+    temp = await makeTempDir('task');
+  });
+  afterEach(() => temp.cleanup());
+
+  /** A task of a module written just now, which is therefore newer than this process. */
+  async function shout(): Promise<Task<string, string>> {
+    const file = join(temp.path, 'shout.mjs');
+    await writeFile(file, 'export const shout = { run: (input) => input.toUpperCase() };\n');
+    return { module: pathToFileURL(file).href, name: 'shout', run: (input) => input.toUpperCase() };
+  }
+
+  it('is found by the module and name each pipeline task gives', async () => {
+    for (const task of [monoRecording, bobSetBake, packMapConversion, musicTrack, soundFile])
+      expect((await import(task.module))[task.name]).toBe(task);
+  });
+
+  it('runs in the worker the pipeline starts, which names a task its module lacks', async () => {
+    const worker = join(temp.path, 'worker.mjs');
+    const entry = new URL('../../src/work/worker.ts', import.meta.url);
+    await build({
+      entryPoints: [entry.pathname],
+      outfile: worker,
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+    });
+    const pool = new WorkerPool(1, pathToFileURL(worker));
+    const task = await shout();
+    try {
+      expect((await pool.run(task, 'a')).outcome).toEqual({ status: 'fulfilled', value: 'A' });
+      expect((await pool.run({ ...task, name: 'whisper' }, 'a')).outcome).toMatchObject({
+        status: 'rejected',
+        reason: { message: expect.stringContaining('exports no task whisper') },
+      });
+    } finally {
+      await pool.close();
+    }
+  });
+
+  it('fails a run whose code was compiled again meanwhile', async () => {
+    const compiled = await shout();
+    await expect(withThreads(undefined, () => runTask(compiled, 'a'))).rejects.toThrow('run the build again');
+    const settled = { ...compiled, module: new URL('../../src/errors.ts', import.meta.url).href };
+    expect(await withThreads(undefined, () => runTask(settled, 'a'))).toBe('A');
   });
 });
