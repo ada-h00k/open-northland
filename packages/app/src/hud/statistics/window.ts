@@ -39,6 +39,7 @@ import {
 import { createBuildingsTab } from './tabs/buildings/tab.js';
 import { createDeadTab } from './tabs/dead/tab.js';
 import { createEconomyTab } from './tabs/economy/tab.js';
+import { createFoodTab } from './tabs/food/tab.js';
 import { createMilitaryTab } from './tabs/military/tab.js';
 import { createPeopleTab } from './tabs/people/tab.js';
 import './statistics.css';
@@ -71,6 +72,7 @@ const LEAST_FREE_STRIP_PX = 120;
 
 const TAB_FACTORIES: Readonly<Record<StatisticsTabId, StatisticsTabFactory>> = {
   economy: createEconomyTab,
+  food: createFoodTab,
   buildings: createBuildingsTab,
   people: createPeopleTab,
   military: createMilitaryTab,
@@ -133,7 +135,7 @@ export interface StatisticsWindowDeps {
   readonly tabs?: Partial<Record<StatisticsTabId, StatisticsTabFactory>>;
 }
 
-/** The statistics window: five sections of one seat's statistics over a header of live figures. */
+/** The statistics window: six sections of one seat's statistics over a header of live figures. */
 export interface StatisticsWindow extends ToolWindow {
   /** The tick's figures: the header's people, drawn only while the window is open. */
   update(model: HudModel): void;
@@ -271,6 +273,10 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
       const seat = shownSeat();
       return seat === null ? [] : seam.buildings.staffing(seat, types);
     },
+    stored: (types, goods) => {
+      const seat = shownSeat();
+      return seat === null ? 0 : seam.buildings.stored(seat, types, goods);
+    },
     version: () => seam.buildings.version(),
   };
 
@@ -325,6 +331,7 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
   const build = (id: StatisticsTabId): StatisticsTab => (deps.tabs?.[id] ?? TAB_FACTORIES[id])(tabDeps);
   const tabs: Readonly<Record<StatisticsTabId, StatisticsTab>> = {
     economy: build('economy'),
+    food: build('food'),
     buildings: build('buildings'),
     people: build('people'),
     military: build('military'),

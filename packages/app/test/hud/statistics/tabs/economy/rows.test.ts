@@ -1,4 +1,4 @@
-import { components, type PlayerHistoryView, type PlayerLedger, TICKS_PER_MINUTE } from '@open-northland/sim';
+import { type PlayerHistoryView, type PlayerLedger, TICKS_PER_MINUTE } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import {
   type EconomyStats,
@@ -8,6 +8,7 @@ import {
   lastsOf,
   rangeRates,
 } from '../../../../../src/hud/statistics/tabs/economy/rows.js';
+import { historyOf, seatStatistics } from '../../../../support/statistics.js';
 
 const MINUTE = TICKS_PER_MINUTE;
 const BREAD = 10;
@@ -24,39 +25,11 @@ function history(
     readonly consumed?: ReadonlyMap<number, readonly number[]>;
   },
 ): PlayerHistoryView {
-  const zeroes = ticks.map(() => 0);
-  const totals = {} as Record<components.HistoryTotal, readonly number[]>;
-  for (const total of components.HISTORY_TOTALS) totals[total] = zeroes;
-  return {
-    player: 0,
-    ticks,
-    totals,
-    stock: goods.stock ?? new Map(),
-    worn: new Map(),
-    produced: goods.produced ?? new Map(),
-    consumed: goods.consumed ?? new Map(),
-    buildingTypes: new Map(),
-    soldierKits: [],
-    soldiersKilled: [],
-    buildingsRazed: new Map(),
-  };
+  return { ...historyOf(ticks), ...goods };
 }
 
 function ledger(produced: ReadonlyMap<number, number>, consumed: ReadonlyMap<number, number>): PlayerLedger {
-  return {
-    humansDied: 0,
-    soldiersDied: 0,
-    humansKilled: 0,
-    settlersBorn: 0,
-    settlersTrained: new Map(),
-    buildingsFinished: 0,
-    goodsProduced: new Map(produced),
-    goodsConsumed: new Map(consumed),
-    goodsTradedIn: new Map(),
-    goodsTradedOut: new Map(),
-    goodsSharedIn: new Map(),
-    goodsSharedOut: new Map(),
-  };
+  return { ...seatStatistics().ledger, goodsProduced: new Map(produced), goodsConsumed: new Map(consumed) };
 }
 
 const naming = {

@@ -2,7 +2,6 @@
 
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import {
-  components,
   type PlayerHistoryView,
   type PlayerLedger,
   playerCombat,
@@ -15,6 +14,7 @@ import type { SeatStatistics } from '../../../../../src/hud/statistics/reads.js'
 import type { StatisticsTab } from '../../../../../src/hud/statistics/tab.js';
 import { createEconomyTab } from '../../../../../src/hud/statistics/tabs/economy/tab.js';
 import { createSceneSim, getScene } from '../../../../../src/scenes/index.js';
+import { historyOf, seatStatistics } from '../../../../support/statistics.js';
 
 const locale = currentLocale();
 const MINUTE = TICKS_PER_MINUTE;
@@ -40,37 +40,19 @@ const bakery = content.buildings.find((b) =>
 
 function stats(): SeatStatistics {
   const ticks = [MINUTE, 2 * MINUTE, 3 * MINUTE];
-  const totals = {} as Record<components.HistoryTotal, readonly number[]>;
-  for (const total of components.HISTORY_TOTALS) totals[total] = ticks.map(() => 0);
   const history: PlayerHistoryView = {
-    player: 0,
-    ticks,
-    totals,
+    ...historyOf(ticks),
     stock: new Map([
       [FLOUR, [9, 6, 3]],
       [BREAD, [1, 2, 3]],
     ]),
-    worn: new Map(),
     produced: new Map([[BREAD, [1, 2, 3]]]),
     consumed: new Map([[FLOUR, [3, 6, 9]]]),
-    buildingTypes: new Map(),
-    soldierKits: [],
-    soldiersKilled: [],
-    buildingsRazed: new Map(),
   };
   const ledger: PlayerLedger = {
-    humansDied: 0,
-    soldiersDied: 0,
-    humansKilled: 0,
-    settlersBorn: 0,
-    settlersTrained: new Map(),
-    buildingsFinished: 0,
+    ...seatStatistics().ledger,
     goodsProduced: new Map([[BREAD, 3]]),
     goodsConsumed: new Map([[FLOUR, 9]]),
-    goodsTradedIn: new Map(),
-    goodsTradedOut: new Map(),
-    goodsSharedIn: new Map(),
-    goodsSharedOut: new Map(),
   };
   return {
     seat: 0,
@@ -104,6 +86,7 @@ function mount(liveStock: ReadonlyMap<number, number> = new Map()): StatisticsTa
           : [],
       counts: (types) => new Map(types.map((type) => [type, 1])),
       staffing: () => [],
+      stored: () => 0,
       version: () => answersVersion,
     },
     tick: () => 3 * MINUTE + 1,

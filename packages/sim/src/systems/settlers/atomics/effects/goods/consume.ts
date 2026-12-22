@@ -9,6 +9,7 @@ import {
 import { eventAt } from '../../../../../core/events.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { SystemContext } from '../../../../context.js';
+import { countFoodUse, eaterUse } from '../../../../statistics/food.js';
 import { accessibleStockAmounts, setAccessibleStockAmount } from '../../../../stores/index.js';
 import { cappedByStorageMinimum } from '../../../targets/stores/storage-reserve.js';
 import { shrinkCarry } from './carry.js';
@@ -42,7 +43,9 @@ export function takeMealUnit(
     recordGoodsShared(world, ownerOf(world, from), ownerOf(world, settler), goodType, MEAL_UNITS);
     reapEmptyLoosePile(world, from);
   }
-  recordGoods(world, ownerOf(world, settler), 'goodsConsumed', goodType, MEAL_UNITS);
+  const player = ownerOf(world, settler);
+  recordGoods(world, player, 'goodsConsumed', goodType, MEAL_UNITS);
+  countFoodUse(world, ctx.content, player, eaterUse(world, ctx.content, settler), goodType, MEAL_UNITS);
   return true;
 }
 

@@ -35,6 +35,8 @@ export const HISTORY_TOTALS = [
   'children',
   /** Soldiers, heroes and fighting monsters. */
   'soldiers',
+  /** `soldiers` who grow hungry: heroes and monsters do not. */
+  'eatingSoldiers',
   /** Grown men holding no trade. */
   'idleAdults',
   /** People living in a home. */
@@ -108,12 +110,18 @@ export function soldierKitOf(key: number): { weaponGood: number | undefined; arm
   };
 }
 
+/** The parts of a full food bar a sample counts hunger in: whole numbers, fine enough for a share. */
+export const HUNGER_SAMPLE_PARTS = 100;
+
 /** The figures a sample keys by a number, one column per key. */
 export const HISTORY_KEYED = [
   'stock',
   'worn',
   'produced',
   'consumed',
+  'foodMade',
+  'foodUsed',
+  'hunger',
   'soldiersKilled',
   'buildingsRazed',
 ] as const;
@@ -132,6 +140,13 @@ export interface PlayerSample extends Readonly<Record<HistoryKeyed, ReadonlyMap<
   /** Good type -> units the ledger had counted produced and consumed. */
   readonly produced: ReadonlyMap<number, number>;
   readonly consumed: ReadonlyMap<number, number>;
+  /** Dish -> units of food counted produced as it. */
+  readonly foodMade: ReadonlyMap<number, number>;
+  /** `foodUseKey` -> units of food counted gone to that use. */
+  readonly foodUsed: ReadonlyMap<number, number>;
+  /** Index in `HUNGER_CAUSES` -> what the cause took off the food bars, in {@link HUNGER_SAMPLE_PARTS} of
+   *  a bar. */
+  readonly hunger: ReadonlyMap<number, number>;
   /** {@link soldierKitKey} -> an enemy player's soldiers killed holding that kit, the score's kills. */
   readonly soldiersKilled: ReadonlyMap<number, number>;
   /** Building type -> an enemy player's standing buildings razed. */
@@ -203,6 +218,9 @@ function emptySeries(length: number): PlayerSeries {
     worn: new Map(),
     produced: new Map(),
     consumed: new Map(),
+    foodMade: new Map(),
+    foodUsed: new Map(),
+    hunger: new Map(),
     soldiersKilled: new Map(),
     buildingsRazed: new Map(),
     buildingTypes: new Map(),
@@ -257,6 +275,9 @@ const NO_SAMPLE: PlayerSample = {
   worn: new Map(),
   produced: new Map(),
   consumed: new Map(),
+  foodMade: new Map(),
+  foodUsed: new Map(),
+  hunger: new Map(),
   soldiersKilled: new Map(),
   buildingsRazed: new Map(),
   buildingTypes: new Map(),

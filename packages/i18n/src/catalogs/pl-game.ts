@@ -1956,7 +1956,7 @@ export const plGame = {
       },
       foodTotal: 'Całe jedzenie',
       foodTotalTip:
-        'Wszystko, co ludzie jedzą, liczone razem: zapas, bilans na minutę i na jak długo starczy.',
+        'Wszystko, co ludzie jedzą, liczone razem: zapas, bilans na minutę z ostatnich {minutes} minut i na jak długo starczy.',
       foodBalance: 'bilans {balance} /min',
       columns: {
         good: 'Towar',
@@ -2016,6 +2016,107 @@ export const plGame = {
       moreLinks: '+{count} więcej',
       consumerTipMany:
         'Kliknięcie pokazuje kolejny z tych budynków i otwiera jego okno. Ctrl+klik dodaje go do zaznaczenia.',
+    },
+    statisticsFood: {
+      chart: 'Produkcja i zużycie żywności',
+      chartTip:
+        'Sztuki na minutę, średnio z {minutes} minut. Warstwy to rodzaje produkcji, linia to zużycie.',
+      chartFlat: 'W wybranym okresie nic nie wytworzono ani nie zjedzono.',
+      usedLine: 'Zużycie',
+      otherFood: 'Inna żywność',
+      otherFoodTip: 'Dodatkowe sztuki, które domy z naczyniami dokładają do dostaw.',
+      starving: '{hungry}, w tym głodują: {starving}',
+      mealEvery: '{minutes} min',
+      empty: 'Nic jeszcze nie wytworzono ani nie zjedzono.',
+      figures: {
+        stock: 'Zapas',
+        homes: 'z tego w domach',
+        made: 'Produkcja /min',
+        used: 'Zużycie /min',
+        balance: 'Bilans /min',
+        lasts: 'Starczy na',
+        hungry: 'Głodni',
+      },
+      figureTips: {
+        stock:
+          'Gotowe jedzenie razem z ciastkami: w magazynach, domach i na ziemi w zasięgu osady. Pasek u góry dolicza też pszenicę, mąkę, miód, przyprawy i napoje.',
+        homes: 'Tę żywność zjedzą tylko mieszkańcy domów. Nikt jej stamtąd nie wyniesie.',
+        made: 'Produkcja na minutę, średnio z ostatnich {minutes} minut.',
+        used: 'Zużycie na minutę, średnio z ostatnich {minutes} minut.',
+        balance:
+          'Produkcja minus zużycie na minutę, średnio z ostatnich {minutes} minut. Handel i dary się nie liczą.',
+        lasts: 'Na jak długo starczy zapasu przy tym bilansie.',
+        hungry:
+          'Ludzie, którym Energia spadła tak nisko, że szukają jedzenia. Głodujący nie mają jej wcale i tracą zdrowie. Kliknięcie zaznacza ich, Ctrl+klik dodaje do zaznaczenia.',
+      },
+      sources: 'Skąd się bierze',
+      sourcesTip:
+        'Mięso, chleb i ryby trafiają do magazynu jako jedna Żywność, więc przy zużyciu nie widać już, czym były.',
+      uses: 'Kto zużywa',
+      usesTip: 'Kto zjadł żywność i na co ją wydano w wybranym okresie.',
+      reasons: 'Dlaczego schodzi (szacunek)',
+      reasonsTip:
+        'Szacunek: zjedzona żywność podzielona według tego, co w wybranym okresie odebrało ludziom Energię.',
+      columns: {
+        kind: 'Rodzaj',
+        use: 'Kto lub na co',
+        reason: 'Powód',
+        meal: 'Posiłek co',
+        food: '{food} /min',
+        rate: '/min',
+        share: 'Udział',
+      },
+      tips: {
+        meal: 'Co ile minut jedna osoba zjada sztukę żywności. Żołnierze razem z prowiantem.',
+        food: '{food} na minutę, średnio z wybranego okresu.',
+        madeRate: 'Produkcja na minutę, średnio z wybranego okresu.',
+        madeShare: 'Jaka część całej produkcji żywności.',
+        usedShare: 'Jaka część całego zużycia żywności.',
+        reasonRate: 'Tyle sztuk na minutę schodzi z tego powodu.',
+        usedRate: 'Razem na minutę, średnio z wybranego okresu.',
+      },
+      useNames: {
+        men: 'Mężczyźni',
+        women: 'Kobiety',
+        fighters: 'Żołnierze: posiłki',
+        bags: 'Żołnierze: prowiant',
+        births: 'Narodziny dzieci',
+        crafting: 'Składnik wyrobów',
+        tribute: 'Daniny',
+      },
+      useTips: {
+        men: 'Posiłki mężczyzn, którzy nie walczą.',
+        women: 'Posiłki kobiet.',
+        fighters: 'Posiłki żołnierzy z magazynów, wież i statków.',
+        bags: 'Żywność i Prowiant, które żołnierze zużyli z ekwipunku. Prowiant liczy się jako jedna sztuka żywności.',
+        births: 'Żywność, którą para zużywa na dziecko.',
+        crafting: 'Żywność zużyta jako składnik w warsztatach.',
+        tribute: 'Żywność oddana jako danina.',
+      },
+      reasonNames: {
+        time: 'Zwykły głód',
+        walking: 'Chodzenie',
+        deeds: 'Praca',
+        fighterTime: 'Żołnierze: zwykły głód',
+        fighterWalking: 'Żołnierze: marsz',
+        fighterDeeds: 'Żołnierze: walka',
+        births: 'Narodziny dzieci',
+        crafting: 'Składnik wyrobów',
+        tribute: 'Daniny',
+      },
+      reasonTips: {
+        time: 'Energia spada sama, także gdy człowiek odpoczywa. Bez żołnierzy, oni mają osobne wiersze.',
+        walking:
+          'Każdy krok zabiera trochę Energii, bez butów więcej. Bez żołnierzy, oni mają osobne wiersze.',
+        deeds:
+          'Energia, którą zabiera praca, na przykład wypiek, kucie albo ścinanie drzew. Bez żołnierzy, oni mają osobne wiersze.',
+        fighterTime: 'Energia żołnierzy spada cały czas, także gdy stoją.',
+        fighterWalking: 'Każdy krok zabiera żołnierzowi trochę Energii, bez butów więcej.',
+        fighterDeeds: 'Energia, którą zabierają ciosy i strzały.',
+        births: 'Żywność, którą para zużywa na dziecko.',
+        crafting: 'Żywność zużyta jako składnik w warsztatach.',
+        tribute: 'Żywność oddana jako danina.',
+      },
     },
     statisticsPeople: {
       populationChart: 'Ludność w czasie',
@@ -2237,6 +2338,7 @@ export const plGame = {
       tabsLabel: 'Działy statystyk',
       tabs: {
         economy: 'Gospodarka',
+        food: 'Żywność',
         buildings: 'Budynki',
         people: 'Ludzie',
         military: 'Wojsko',

@@ -50,7 +50,13 @@ function mount(deaths: readonly DeathLogEntry[], totals = deaths.length): Mounte
   const made = createDeadTab(
     tabDeps(content, {
       tick: () => tick,
-      buildings: { states: () => [], counts: () => new Map(), staffing: () => staffing, version: () => 0 },
+      buildings: {
+        states: () => [],
+        counts: () => new Map(),
+        staffing: () => staffing,
+        stored: () => 0,
+        version: () => 0,
+      },
       select: (ids, show) => selections.push([ids, show]),
       centreOn: (at) => centred.push(at),
     }),

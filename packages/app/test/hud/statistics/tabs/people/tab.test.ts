@@ -28,6 +28,7 @@ const worker = (id: number, jobType: number): SeatPerson => ({
   monster: false,
   female: false,
   fightPct: null,
+  hunger: 'fed',
   housed: true,
   held: [],
 });
@@ -54,6 +55,7 @@ function mount(people: readonly SeatPerson[]): StatisticsTab {
       states: () => [],
       counts: () => new Map(),
       staffing: () => STAFFING,
+      stored: () => 0,
       version: () => 0,
     },
     tick: () => 0,

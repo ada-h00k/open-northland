@@ -1987,7 +1987,7 @@ export const enGame = {
       },
       foodTotal: 'All food',
       foodTotalTip:
-        'Everything people eat, counted together: stock, balance per minute and how long it lasts.',
+        'Everything people eat, counted together: stock, balance per minute over the last {minutes} minutes and how long it lasts.',
       foodBalance: 'balance {balance} /min',
       columns: {
         good: 'Good',
@@ -2047,6 +2047,106 @@ export const enGame = {
       moreLinks: '+{count} more',
       consumerTipMany:
         'Click shows the next of these buildings and opens its window. Ctrl+click adds it to the selection.',
+    },
+    statisticsFood: {
+      chart: 'Food made and used',
+      chartTip:
+        'Units per minute, averaged over {minutes} minutes. The layers are the kinds made, the line is the food used.',
+      chartFlat: 'No food made or eaten in the chosen period.',
+      usedLine: 'Used',
+      otherFood: 'Other food',
+      otherFoodTip: 'The extra units homes with crockery add to their deliveries.',
+      starving: '{hungry}, starving: {starving}',
+      mealEvery: '{minutes} min',
+      empty: 'No food has been made or eaten yet.',
+      figures: {
+        stock: 'Stock',
+        homes: 'of it in homes',
+        made: 'Made /min',
+        used: 'Used /min',
+        balance: 'Net /min',
+        lasts: 'Lasts',
+        hungry: 'Hungry',
+      },
+      figureTips: {
+        stock:
+          'Food ready to eat, cakes included: in stores, homes and on the ground within reach of the settlement. The bar at the top also counts wheat, flour, honey, spices and drinks.',
+        homes: 'Only the families living there eat this food. Nobody carries it out again.',
+        made: 'Units made per minute, averaged over the last {minutes} minutes.',
+        used: 'Units used per minute, averaged over the last {minutes} minutes.',
+        balance:
+          'Made less used per minute, averaged over the last {minutes} minutes. Trade and gifts do not count.',
+        lasts: 'How long the stock lasts at this net rate.',
+        hungry:
+          'People whose Energy is low enough to go looking for food. The starving have none left and lose health. Click selects them, Ctrl+click adds them to the selection.',
+      },
+      sources: 'Where it comes from',
+      sourcesTip:
+        'Meat, bread and fish are stored as one Food, so what is used no longer shows which it was.',
+      uses: 'Who uses it',
+      usesTip: 'Who ate the food and what it was spent on in the chosen period.',
+      reasons: 'Why it goes (estimate)',
+      reasonsTip: "An estimate: the food eaten, split by what took people's Energy in the chosen period.",
+      columns: {
+        kind: 'Kind',
+        use: 'Who or what',
+        reason: 'Reason',
+        meal: 'Meal every',
+        food: '{food} /min',
+        rate: '/min',
+        share: 'Share',
+      },
+      tips: {
+        meal: 'How many minutes pass before one person eats a unit of food again. Soldiers count their provisions too.',
+        food: '{food} per minute, averaged over the chosen period.',
+        madeRate: 'Units made per minute, averaged over the chosen period.',
+        madeShare: 'The part of all the food made.',
+        usedShare: 'The part of all the food used.',
+        reasonRate: 'Units a minute that go for this reason.',
+        usedRate: 'In all per minute, averaged over the chosen period.',
+      },
+      useNames: {
+        men: 'Men',
+        women: 'Women',
+        fighters: 'Soldiers: meals',
+        bags: 'Soldiers: provisions',
+        births: 'Births',
+        crafting: 'Workshop ingredient',
+        tribute: 'Tribute',
+      },
+      useTips: {
+        men: 'The meals of men who do not fight.',
+        women: "Women's meals.",
+        fighters: "Soldiers' meals from stores, towers and ships.",
+        bags: 'Food and Provisions soldiers used up out of their equipment. Provisions count as one unit of food.',
+        births: 'The food a couple spends on a child.',
+        crafting: 'Food used as an ingredient in workshops.',
+        tribute: 'Food handed over as tribute.',
+      },
+      reasonNames: {
+        time: 'Everyday hunger',
+        walking: 'Walking',
+        deeds: 'Work',
+        fighterTime: 'Soldiers: everyday hunger',
+        fighterWalking: 'Soldiers: marching',
+        fighterDeeds: 'Soldiers: fighting',
+        births: 'Births',
+        crafting: 'Workshop ingredient',
+        tribute: 'Tribute',
+      },
+      reasonTips: {
+        time: 'Energy drops by itself, at rest too. Without the soldiers, who have rows of their own.',
+        walking:
+          'Every step takes a little Energy, more without shoes. Without the soldiers, who have rows of their own.',
+        deeds:
+          'The Energy work takes, such as baking, forging or felling trees. Without the soldiers, who have rows of their own.',
+        fighterTime: "Soldiers' Energy drops all the time, standing still too.",
+        fighterWalking: "Every step takes a little of a soldier's Energy, more without shoes.",
+        fighterDeeds: 'The Energy blows and shots take.',
+        births: 'The food a couple spends on a child.',
+        crafting: 'Food used as an ingredient in workshops.',
+        tribute: 'Food handed over as tribute.',
+      },
     },
     statisticsPeople: {
       populationChart: 'Population over time',
@@ -2268,6 +2368,7 @@ export const enGame = {
       tabsLabel: 'Statistics sections',
       tabs: {
         economy: 'Economy',
+        food: 'Food',
         buildings: 'Buildings',
         people: 'People',
         military: 'Military',

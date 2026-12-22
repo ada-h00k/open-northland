@@ -8,6 +8,7 @@ import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { inlineSessionHost } from '@open-northland/world/session/index';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StatisticsHost } from '../../../src/hud/statistics/reads.js';
+import { STATISTICS_TABS, type StatisticsTabFactory } from '../../../src/hud/statistics/tab.js';
 import {
   createStatisticsWindow,
   type StatisticsSeam,
@@ -71,7 +72,13 @@ function mount(
     idle: () => IDLE_MEN,
     selection: () => new Set([SELECTED]),
     onSelect: (ids, show) => selections.push([ids, show]),
-    buildings: { states: () => [], counts: () => new Map(), staffing: () => [], version: () => 0 },
+    buildings: {
+      states: () => [],
+      counts: () => new Map(),
+      staffing: () => [],
+      stored: () => 0,
+      version: () => 0,
+    },
     people: { people: () => [] },
     seatName: (player) => `Seat ${player}`,
     seatColour: () => 0,
@@ -207,14 +214,14 @@ describe('statistics window', () => {
     expect(window.isOpen()).toBe(true);
   });
 
-  it('picks tabs by keys 1 to 5', async () => {
+  it('picks tabs by keys in their order', async () => {
     const { window, plane } = mount();
     window.toggle();
     await settle();
     plane
       .querySelector('.on-window')
-      ?.dispatchEvent(new KeyboardEvent('keydown', { key: '5', bubbles: true }));
-    expect(tabButton(plane, 4).getAttribute('aria-selected')).toBe('true');
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: `${STATISTICS_TABS.length}`, bubbles: true }));
+    expect(tabButton(plane, STATISTICS_TABS.length - 1).getAttribute('aria-selected')).toBe('true');
   });
 
   it('takes the keyboard focus when it opens, so its keys work without a click', async () => {
@@ -263,7 +270,7 @@ describe('statistics window', () => {
       plane.querySelector('.on-stats-people .on-stats-figures .on-stats-figure b')?.textContent;
     window.toggle();
     await settle();
-    tabButton(plane, 2).click();
+    tabButton(plane, STATISTICS_TABS.indexOf('people')).click();
     expect(men()).toBe('2');
 
     seat = OTHER;
@@ -271,7 +278,7 @@ describe('statistics window', () => {
     await settle();
     expect(men()).toBe('1');
 
-    tabButton(plane, 1).click();
+    tabButton(plane, STATISTICS_TABS.indexOf('buildings')).click();
     await settle();
     seat = HUMAN_PLAYER;
     window.refresh();

@@ -1,6 +1,13 @@
 import type { AtomicAnimation } from '@open-northland/data';
-import { needsEnabled, type SettlerIdentity, SettlerNeeds } from '../../../../components/index.js';
+import {
+  needsEnabled,
+  ownerOf,
+  recordHunger,
+  type SettlerIdentity,
+  SettlerNeeds,
+} from '../../../../components/index.js';
 import type { AtomicEffect } from '../../../../core/atomic-effect.js';
+import { fx } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { holdsBodyNeeds } from '../../../equipment/index.js';
@@ -116,7 +123,11 @@ export function applyClipNeedEvents(
   }
   const s = mutNeeds(world, e, ctx.tick);
   if (rest !== 0) s.fatigue = applyNeedUnits(s.fatigue, rest);
-  if (food !== 0) s.hunger = applyNeedUnits(s.hunger, food);
+  if (food !== 0) {
+    const before = s.hunger;
+    s.hunger = applyNeedUnits(before, food);
+    if (food < 0) recordHunger(world, ownerOf(world, e), s.drain, 'deeds', fx.sub(s.hunger, before));
+  }
   if (company !== 0) s.enjoyment = applyNeedUnits(s.enjoyment, company);
   if (piety !== 0) s.piety = applyNeedUnits(s.piety, piety);
 }

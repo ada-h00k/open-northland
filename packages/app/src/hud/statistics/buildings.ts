@@ -1,5 +1,6 @@
 import type { WorldSnapshot } from '@open-northland/sim';
 import { isFinishedBuilding, settlerJobType, staffOf } from '@open-northland/world/game/snapshot/index';
+import { liveAmounts } from '@open-northland/world/game/snapshot/stockpile';
 import {
   type BuildingStatusRead,
   buildingStatusRead,
@@ -44,6 +45,8 @@ export interface StatisticsBuildings {
   counts(seat: number, types: readonly number[]): ReadonlyMap<number, number>;
   /** `seat`'s finished buildings of `types`, ascending by id within a type, with their staff's trades. */
   staffing(seat: number, types: readonly number[]): readonly BuildingStaffing[];
+  /** Units of `goods` in the finished `seat` buildings of `types` together. */
+  stored(seat: number, types: readonly number[], goods: readonly number[]): number;
   /** Moves when an answer a state reads lands, such as a worker's diagnosis asked by the last read. */
   version(): number;
 }
@@ -103,6 +106,18 @@ export function snapshotBuildings(
             staff: staffOf(shot, ent.id).map((worker) => settlerJobType(worker) ?? null),
           })),
       );
+    },
+    stored(seat, types, goods) {
+      const shot = snapshot();
+      let units = 0;
+      for (const type of types) {
+        for (const ent of ownedBuildingsOfType(shot, seat, type)) {
+          if (!isFinishedBuilding(ent)) continue;
+          const held = liveAmounts(ent.components.Stockpile);
+          for (const good of goods) units += held.get(good) ?? 0;
+        }
+      }
+      return units;
     },
     version: answersVersion,
   };

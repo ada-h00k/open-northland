@@ -1,6 +1,10 @@
 import {
   type BuildingTypeCount,
+  type FoodUse,
+  foodUseOf,
   type HistoryTotal,
+  HUNGER_CAUSES,
+  type HungerCause,
   historyPages,
   joinPlayerSeries,
   type PageSlice,
@@ -28,6 +32,14 @@ export interface PlayerHistoryView {
   readonly worn: ReadonlyMap<number, Series>;
   readonly produced: ReadonlyMap<number, Series>;
   readonly consumed: ReadonlyMap<number, Series>;
+  /** Dish -> units of food counted produced as it since the game began: a catch under the raw fish, food
+   *  made as no dish under the food itself. Together they are {@link produced} of the foods. */
+  readonly foodMade: ReadonlyMap<number, Series>;
+  /** The food gone to each use since the game began, together {@link consumed} of the foods and of the
+   *  provisions formed from them. */
+  readonly foodUsed: readonly FoodUseSeries[];
+  /** What each cause took off the people's food bars since the game began, in hundredths of a bar. */
+  readonly hunger: Readonly<Record<HungerCause, Series>>;
   readonly buildingTypes: ReadonlyMap<number, Readonly<Record<keyof BuildingTypeCount, Series>>>;
   /** The fighters by the weapon and armor good they hold, in the order the kits first appeared. */
   readonly soldierKits: readonly SoldierKitSeries[];
@@ -35,6 +47,13 @@ export interface PlayerHistoryView {
   readonly soldiersKilled: readonly KilledKitSeries[];
   /** Building type -> an enemy player's standing buildings razed since the game began. */
   readonly buildingsRazed: ReadonlyMap<number, Series>;
+}
+
+/** Units of one food gone to one use. */
+export interface FoodUseSeries {
+  readonly use: FoodUse;
+  readonly goodType: number;
+  readonly units: Series;
 }
 
 /** The soldiers of one kit killed, a slot's good undefined while empty. */
@@ -93,11 +112,16 @@ export function playerHistory(
     slices.push({ page, from, to });
     for (let i = from; i < to; i++) ticks.push(page.ticks[i] as number);
   }
-  const { soldierKits, soldiersKilled, ...series } = joinPlayerSeries(slices, player);
+  const { soldierKits, soldiersKilled, foodUsed, hunger, ...series } = joinPlayerSeries(slices, player);
+  const nothing = ticks.map(() => 0);
   return {
     player,
     ticks,
     ...series,
+    foodUsed: [...foodUsed].map(([key, units]) => ({ ...foodUseOf(key), units })),
+    hunger: Object.fromEntries(
+      HUNGER_CAUSES.map((cause, index): [HungerCause, Series] => [cause, hunger.get(index) ?? nothing]),
+    ) as Record<HungerCause, Series>,
     soldierKits: [...soldierKits].map(([key, record]) => ({ ...soldierKitOf(key), ...record })),
     soldiersKilled: [...soldiersKilled].map(([key, killed]) => ({ ...soldierKitOf(key), killed })),
   };

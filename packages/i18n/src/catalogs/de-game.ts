@@ -2113,7 +2113,7 @@ export const deGame = {
       },
       foodTotal: 'Alle Nahrung',
       foodTotalTip:
-        'Alles, was die Leute essen, zusammengezählt: Vorrat, Bilanz pro Minute und wie lange er reicht.',
+        'Alles, was die Leute essen, zusammengezählt: Vorrat, Bilanz pro Minute über die letzten {minutes} Minuten und wie lange er reicht.',
       foodBalance: 'Bilanz {balance} /Min',
       columns: {
         good: 'Ware',
@@ -2173,6 +2173,107 @@ export const deGame = {
       moreLinks: '+{count} weitere',
       consumerTipMany:
         'Klick zeigt das nächste dieser Gebäude und öffnet sein Fenster. Strg+Klick fügt es der Auswahl hinzu.',
+    },
+    statisticsFood: {
+      chart: 'Nahrung: Herstellung und Verbrauch',
+      chartTip:
+        'Einheiten pro Minute, gemittelt über {minutes} Minuten. Die Schichten sind die Arten der Herstellung, die Linie ist der Verbrauch.',
+      chartFlat: 'Im gewählten Zeitraum wurde keine Nahrung hergestellt oder gegessen.',
+      usedLine: 'Verbrauch',
+      otherFood: 'Andere Nahrung',
+      otherFoodTip: 'Die zusätzlichen Einheiten, die Häuser mit Geschirr zu ihren Lieferungen beisteuern.',
+      starving: '{hungry}, davon verhungernd: {starving}',
+      mealEvery: '{minutes} Min.',
+      empty: 'Noch wurde keine Nahrung hergestellt oder gegessen.',
+      figures: {
+        stock: 'Vorrat',
+        homes: 'davon in Wohnhäusern',
+        made: 'Hergestellt /Min',
+        used: 'Verbraucht /Min',
+        balance: 'Bilanz /Min',
+        lasts: 'Reicht',
+        hungry: 'Hungrig',
+      },
+      figureTips: {
+        stock:
+          'Fertige Nahrung samt Kuchen: in Lagern, Wohnhäusern und am Boden in Reichweite der Siedlung. Die Leiste oben zählt auch Weizen, Mehl, Honig, Gewürze und Getränke mit.',
+        homes: 'Diese Nahrung essen nur die Familien, die dort wohnen. Niemand trägt sie wieder hinaus.',
+        made: 'Hergestellt pro Minute, gemittelt über die letzten {minutes} Minuten.',
+        used: 'Verbraucht pro Minute, gemittelt über die letzten {minutes} Minuten.',
+        balance:
+          'Hergestellt minus verbraucht pro Minute, gemittelt über die letzten {minutes} Minuten. Handel und Geschenke zählen nicht.',
+        lasts: 'Wie lange der Vorrat bei dieser Bilanz reicht.',
+        hungry:
+          'Leute, deren Energie so niedrig ist, dass sie Nahrung suchen. Verhungernde haben keine mehr und verlieren Gesundheit. Klick wählt sie aus, Strg+Klick fügt sie der Auswahl hinzu.',
+      },
+      sources: 'Woher sie kommt',
+      sourcesTip:
+        'Fleisch, Brot und Fisch lagern als eine einzige Nahrung. Beim Verbrauch ist nicht mehr zu sehen, was sie einmal war.',
+      uses: 'Wer sie verbraucht',
+      usesTip: 'Wer die Nahrung im gewählten Zeitraum gegessen hat und wofür sie ausgegeben wurde.',
+      reasons: 'Warum sie draufgeht (Schätzung)',
+      reasonsTip:
+        'Eine Schätzung: die gegessene Nahrung, aufgeteilt nach dem, was den Leuten im gewählten Zeitraum Energie genommen hat.',
+      columns: {
+        kind: 'Art',
+        use: 'Wer oder wofür',
+        reason: 'Grund',
+        meal: 'Mahlzeit alle',
+        food: '{food} /Min',
+        rate: '/Min',
+        share: 'Anteil',
+      },
+      tips: {
+        meal: 'Nach wie vielen Minuten eine Person wieder eine Einheit Nahrung isst. Bei Soldaten zählt der Proviant mit.',
+        food: '{food} pro Minute, gemittelt über den gewählten Zeitraum.',
+        madeRate: 'Hergestellt pro Minute, gemittelt über den gewählten Zeitraum.',
+        madeShare: 'Der Anteil an aller hergestellten Nahrung.',
+        usedShare: 'Der Anteil an aller verbrauchten Nahrung.',
+        reasonRate: 'So viele Einheiten pro Minute gehen aus diesem Grund drauf.',
+        usedRate: 'Insgesamt pro Minute, gemittelt über den gewählten Zeitraum.',
+      },
+      useNames: {
+        men: 'Männer',
+        women: 'Frauen',
+        fighters: 'Soldaten: Mahlzeiten',
+        bags: 'Soldaten: Proviant',
+        births: 'Geburten',
+        crafting: 'Zutat für Waren',
+        tribute: 'Tribut',
+      },
+      useTips: {
+        men: 'Die Mahlzeiten der Männer, die nicht kämpfen.',
+        women: 'Die Mahlzeiten der Frauen.',
+        fighters: 'Die Mahlzeiten der Soldaten aus Lagern, Türmen und Schiffen.',
+        bags: 'Nahrung und Proviant, die Soldaten aus ihrer Ausrüstung verbraucht haben. Proviant zählt als eine Einheit Nahrung.',
+        births: 'Die Nahrung, die ein Paar für ein Kind verbraucht.',
+        crafting: 'Nahrung, die in Werkstätten als Zutat verbraucht wurde.',
+        tribute: 'Als Tribut abgegebene Nahrung.',
+      },
+      reasonNames: {
+        time: 'Normaler Hunger',
+        walking: 'Gehen',
+        deeds: 'Arbeit',
+        fighterTime: 'Soldaten: normaler Hunger',
+        fighterWalking: 'Soldaten: Marsch',
+        fighterDeeds: 'Soldaten: Kampf',
+        births: 'Geburten',
+        crafting: 'Zutat für Waren',
+        tribute: 'Tribut',
+      },
+      reasonTips: {
+        time: 'Energie sinkt von selbst, auch beim Ausruhen. Ohne die Soldaten, die eigene Zeilen haben.',
+        walking:
+          'Jeder Schritt kostet etwas Energie, ohne Schuhe mehr. Ohne die Soldaten, die eigene Zeilen haben.',
+        deeds:
+          'Die Energie, die Arbeit kostet, etwa Backen, Schmieden oder Bäumefällen. Ohne die Soldaten, die eigene Zeilen haben.',
+        fighterTime: 'Die Energie der Soldaten sinkt ständig, auch im Stehen.',
+        fighterWalking: 'Jeder Schritt kostet einen Soldaten etwas Energie, ohne Schuhe mehr.',
+        fighterDeeds: 'Die Energie, die Hiebe und Schüsse kosten.',
+        births: 'Die Nahrung, die ein Paar für ein Kind verbraucht.',
+        crafting: 'Nahrung, die in Werkstätten als Zutat verbraucht wurde.',
+        tribute: 'Als Tribut abgegebene Nahrung.',
+      },
     },
     statisticsPeople: {
       populationChart: 'Bevölkerung im Verlauf',
@@ -2395,6 +2496,7 @@ export const deGame = {
       tabsLabel: 'Statistikbereiche',
       tabs: {
         economy: 'Wirtschaft',
+        food: 'Nahrung',
         buildings: 'Gebäude',
         people: 'Bevölkerung',
         military: 'Militär',

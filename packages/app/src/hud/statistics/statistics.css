@@ -429,6 +429,10 @@
   overflow: visible;
   scrollbar-gutter: auto;
 }
+.on-hud .on-stats-scroll .on-grid__head {
+  /* A scaled HUD rounds the column's clip and the stuck head apart, and the rows would show between. */
+  top: -2px;
+}
 .on-hud .on-stats-scroll > .on-stats-title {
   margin-top: 4px;
 }

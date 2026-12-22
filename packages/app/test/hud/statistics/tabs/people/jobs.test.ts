@@ -47,6 +47,7 @@ const person = (kind: SeatPerson['kind'], jobType: number | null): SeatPerson =>
   monster: false,
   female: false,
   fightPct: null,
+  hunger: 'fed',
   housed: true,
   held: [],
 });

@@ -76,6 +76,7 @@ function mount(): GoodPanel {
       states: (types) => STANDING.filter((building) => types.includes(building.type)),
       counts: () => new Map(),
       staffing: () => [],
+      stored: () => 0,
       version: () => 0,
     },
     peopleIn: () => 0,

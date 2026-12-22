@@ -6,6 +6,7 @@ import {
   ownerOf,
   Position,
   paceAtomic,
+  recordFoodLanded,
   recordGoods,
   recordWorkerOutput,
   spendProductionCount,
@@ -77,6 +78,7 @@ export function advanceFishingAtomic(
     const catchGood = edibleGoodFormOf(ctx.content, effect.goodType);
     world.add(fisher, Carrying, { goodType: catchGood, amount: CATCH_UNITS });
     recordGoods(world, ownerOf(world, fisher), 'goodsProduced', catchGood, CATCH_UNITS);
+    recordFoodLanded(world, ownerOf(world, fisher), effect.goodType, CATCH_UNITS);
     recordWorkerOutput(world, fisher, ctx.tick, catchGood, CATCH_UNITS);
     // Each cast teaches alike: the catch trains by the casts it costs this fisher, misses included.
     const casts = harvestStrokesPerUnit(world, ctx, fisher, effect.goodType);

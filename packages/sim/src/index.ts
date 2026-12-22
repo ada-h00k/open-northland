@@ -40,6 +40,8 @@ export {
   PLACING_PAPER_KINDS,
 } from './components/players/papers.js';
 export { buildTribes } from './components/players/placement.js';
+export { FOOD_USES, type FoodUse } from './components/players/statistics/food.js';
+export { HUNGER_CAUSES, type HungerCause } from './components/players/statistics/hunger.js';
 export type { PlayerLedger } from './components/players/statistics/ledger.js';
 export type { UnlockKind } from './components/players/unlocks.js';
 export { roadShardKey } from './components/roads.js';
@@ -163,6 +165,7 @@ export {
   playerDeathLog,
 } from './inspect/player-casualties.js';
 export {
+  type FoodUseSeries,
   type GoodRates,
   goodRates,
   type KilledKitSeries,

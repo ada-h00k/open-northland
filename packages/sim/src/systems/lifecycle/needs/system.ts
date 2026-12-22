@@ -6,6 +6,7 @@ import {
   needsRatePct,
   ownerOf,
   Person,
+  recordHunger,
   Settler,
   SettlerNeeds,
   type SettlerNeedsView,
@@ -66,7 +67,9 @@ export function chargeBarefootStep(
   const charged = Math.trunc((units * walkingDrainPct(world, ctx, e)) / FULL_PCT);
   if (charged === 0) return;
   const s = mutNeeds(world, e, ctx.tick);
-  s.hunger = applyNeedUnits(s.hunger, -charged);
+  const before = s.hunger;
+  s.hunger = applyNeedUnits(before, -charged);
+  recordHunger(world, ownerOf(world, e), s.drain, 'walking', fx.sub(s.hunger, before));
 }
 
 /** A hauled good doubles a barefoot step's hunger (`roughness << 1`). */
@@ -87,7 +90,13 @@ export function chargeWalkingLeg(world: World, ctx: SystemContext, e: Entity, le
   const s = mutNeeds(world, e, ctx.tick);
   for (const bar of WALKING_BARS) {
     const spared = walkingDrainSpared(s, bar, ctx.tick, legTicks, keptPct);
-    s[bar] = clampNeed(fx.sub(fx.add(s[bar], rise), spared));
+    const before = s[bar];
+    s[bar] = clampNeed(fx.sub(fx.add(before, rise), spared));
+    if (bar !== 'hunger') continue;
+    // The spared part is taken off the time that will take it, so each cause keeps its own.
+    const owner = ownerOf(world, e);
+    recordHunger(world, owner, s.drain, 'walking', fx.add(fx.sub(s.hunger, before), spared));
+    recordHunger(world, owner, s.drain, 'time', fx.sub(ZERO, spared));
   }
 }
 

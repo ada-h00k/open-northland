@@ -16,6 +16,7 @@ import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
 import type { ContentContext } from '../context.js';
 import { HEADQUARTERS_BUILDING_ID } from '../readviews/buildings.js';
 import { edibleClassOf, edibleGoodFormOf } from '../readviews/food.js';
+import { countFoodUse } from '../statistics/food.js';
 import { countsAsOwnStock, stockOf, takeStock } from './stock.js';
 
 /** One open, unpaid tribute as the diplomacy window lists it: each demand with what the payer's
@@ -126,6 +127,7 @@ function drain(
       if (take > 0) {
         takeStock(world, house.entity, stocked, take);
         recordGoods(world, ownerOf(world, house.entity), 'goodsConsumed', stocked, take);
+        countFoodUse(world, ctx.content, ownerOf(world, house.entity), 'tribute', stocked, take);
       }
       demand.amount -= take;
     }

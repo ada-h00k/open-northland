@@ -11,6 +11,7 @@ import {
   Position,
   Rider,
   recordHumanDeath,
+  recordHunger,
   Settler,
   SettlerNeeds,
   type SettlerNeedsView,
@@ -38,7 +39,7 @@ import { type DeathCircumstances, isStashedSoldier, recordPersonDeath } from '..
 import { abandonCargoRun } from '../vehicles/cargo.js';
 import { abandonHaulingCart, releaseHaulingCart, releaseTradeShip } from '../vehicles/hauling-cart.js';
 import { vacateSeat } from '../vehicles/movement.js';
-import { needLevel } from './needs/levels.js';
+import { needLevel, uncountedHunger } from './needs/levels.js';
 
 // A settler's death and silent removal: a leaf below the cleanup system, so a vehicle sinking its crew
 // and the cleanup reaping a vehicle do not import each other.
@@ -57,7 +58,8 @@ export function reap(
   const settler = world.tryGet(e, Settler);
   const stash = world.tryGet(e, StashedPerson);
   const animal = isWildlife(world, e) && !world.has(e, AnimalForm);
-  const cause = causeOf(world.tryGet(e, SettlerNeeds) ?? stash?.needs, ctx.tick);
+  const needs = world.tryGet(e, SettlerNeeds) ?? stash?.needs;
+  const cause = causeOf(needs, ctx.tick);
   ctx.events.emit({
     kind: 'settlerDied',
     entity: e,
@@ -71,6 +73,9 @@ export function reap(
     const soldier =
       stash !== undefined ? isStashedSoldier(ctx.content, stash) : isSoldier(world, ctx.content, e);
     recordHumanDeath(world, owner?.player, soldier);
+    if (needs !== undefined) {
+      recordHunger(world, owner?.player, needs.drain, 'time', uncountedHunger(needs, ctx.tick));
+    }
     const starved = cause === DEATH_CAUSE_STARVATION;
     recordPersonDeath(world, ctx, e, sinking === undefined ? { starved } : { starved, sinking });
   }

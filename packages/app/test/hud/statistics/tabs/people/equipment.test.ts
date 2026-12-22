@@ -27,6 +27,7 @@ const person = (
   monster: false,
   female: false,
   fightPct: null,
+  hunger: 'fed',
   housed: true,
   held: held.map(([slot, id]) => ({ goodType: good(id), slot })),
 });

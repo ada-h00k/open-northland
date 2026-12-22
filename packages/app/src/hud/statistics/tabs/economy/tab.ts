@@ -17,7 +17,16 @@ import { type EconomyIndex, economyIndex } from './chain.js';
 import { formatBalance, lastsText, NO_FIGURE } from './format.js';
 import { GOODS_GROUPS, type GoodsGroup, type GoodsGroups, goodsGroups } from './groups.js';
 import { createGoodPanel } from './panel.js';
-import { foodTotal, type GoodRow, goodRow, goodRows, perMinute } from './rows.js';
+import {
+  asStockedForms,
+  edibleStock,
+  foodTotal,
+  type GoodRow,
+  goodRow,
+  goodRows,
+  perMinute,
+  RECENT_MINUTES,
+} from './rows.js';
 import { createGoodsTable } from './table.js';
 import './economy.css';
 
@@ -48,17 +57,6 @@ function indexOf(content: ContentSet): EconomyIndex {
     indexes.set(content, index);
   }
   return index;
-}
-
-/** `stock` with each dish's units moved onto the food it becomes: a dish at its maker is held as that
- *  food, the good the history counts it under, never as a row of its own. */
-function asStockedForms(content: ContentSet, stock: ReadonlyMap<number, number>): Map<number, number> {
-  const forms = new Map<number, number>();
-  for (const [good, units] of stock) {
-    const form = systems.edibleGoodFormOf(content, good);
-    forms.set(form, (forms.get(form) ?? 0) + units);
-  }
-  return forms;
 }
 
 /** The economy section: the seat's goods with their stock and flow, and a selected good's detail. */
@@ -135,7 +133,7 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const foodBalance = element('span', '');
   const foodLasts = element('span', 'on-stats-economy__food-lasts');
   food.append(foodName, foodStock, foodBalance, foodLasts);
-  setTip(food, copy.foodTotalTip);
+  setTip(food, formatMessage(copy.foodTotalTip, { minutes: RECENT_MINUTES }));
   list.append(food, table.element, empty);
 
   const panel = createGoodPanel({
@@ -191,7 +189,7 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const drawFood = (): void => {
     setHidden(food, category !== 'food' || latest === null);
     if (category !== 'food' || latest === null) return;
-    const total = foodTotal(rows, groups.edible, latest.stats.history.ticks.length);
+    const total = foodTotal(edibleStock(rows, groups.edible), latest.stats);
     write(foodStock, formatMessage(copy.stock, { stock: formatNumber(total.stock ?? 0) }));
     write(
       foodBalance,

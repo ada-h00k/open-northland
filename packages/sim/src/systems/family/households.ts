@@ -16,6 +16,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { heldJobOf, isFood, jobIgnoresHomeHouse } from '../readviews/index.js';
 import { EntityReferences } from '../spatial/entity-references.js';
+import { countFoodUse } from '../statistics/food.js';
 import { accessibleStockAmounts, setAccessibleStockAmount } from '../stores/index.js';
 import { homeFamilyCapacity } from './home-quality.js';
 
@@ -238,6 +239,7 @@ export function consumeFoodUnits(world: World, ctx: SystemContext, house: Entity
     const take = Math.min(amount, left);
     setAccessibleStockAmount(world, house, goodType, amount - take);
     recordGoods(world, ownerOf(world, house), 'goodsConsumed', goodType, take);
+    countFoodUse(world, ctx.content, ownerOf(world, house), 'births', goodType, take);
     left -= take;
   }
 }

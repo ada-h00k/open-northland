@@ -9,25 +9,34 @@ import {
   Female,
   GEAR_SLOT_UNITS,
   type HistoryTotal,
+  HUNGER_CAUSES,
+  HUNGER_SAMPLE_PARTS,
+  type HungerCause,
+  hungerCauseOf,
   type PlayerSample,
   playerCombatLedger,
+  playerFood,
+  playerHunger,
   playerLedger,
   Residence,
+  SettlerNeeds,
   SettlerProgress,
   type SoldierKitCount,
   soldierKitKey,
   zeroHistoryTotals,
 } from '../../components/index.js';
-import { ONE } from '../../core/fixed.js';
+import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
 import { homeFamilyCapacity } from '../family/home-quality.js';
 import { builtHomeType, familyCountOf } from '../family/households.js';
+import { uncountedHunger } from '../lifecycle/needs/levels.js';
 import { personalFightPoints } from '../progression/index.js';
 import { edibleGoodFormOf, foldDishes, hasNoTrade, isFighter } from '../readviews/index.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { seatStockOf, workerPostsOf } from '../stores/index.js';
+import { foodMadeByDish, foodUsed } from './food.js';
 
 /** A building type's posts, every slot's head count summed. */
 function postsOfType(ctx: SystemContext, buildingType: number): number {
@@ -85,6 +94,7 @@ function countPeople(
   player: number,
   totals: Record<HistoryTotal, number>,
   worn: Map<number, number>,
+  uncounted: Map<HungerCause, Fixed>,
 ): Map<number, SoldierKitCount> {
   const kits = new Map<number, SoldierKitCount>();
   for (const e of ownedSettlers(world, player)) {
@@ -95,6 +105,11 @@ function countPeople(
       totals.children++;
       continue;
     }
+    const needs = world.tryGet(e, SettlerNeeds);
+    if (needs !== undefined) {
+      const cause = hungerCauseOf(needs.drain, 'time');
+      uncounted.set(cause, fx.add(uncounted.get(cause) ?? ZERO, uncountedHunger(needs, ctx.tick)));
+    }
     if (!isFighter(world, ctx.content, e)) {
       totals.adults++;
       if (world.has(e, Female)) totals.adultWomen++;
@@ -103,6 +118,7 @@ function countPeople(
       continue;
     }
     totals.soldiers++;
+    if (needs !== undefined && needs.drain !== 'none') totals.eatingSoldiers++;
     const key = soldierKitKey(equipment?.weapon?.goodType, equipment?.armor?.goodType);
     let kit = kits.get(key);
     if (kit === undefined) {
@@ -144,6 +160,22 @@ function countBuildings(
   return types;
 }
 
+/** `player`'s hunger so far by cause with the `uncounted` of the living, in the parts a sample counts it
+ *  in. */
+function hungerSample(
+  world: World,
+  player: number,
+  uncounted: ReadonlyMap<HungerCause, Fixed>,
+): Map<number, number> {
+  const hunger = playerHunger(world, player);
+  return new Map(
+    HUNGER_CAUSES.map((cause, index) => {
+      const lost = fx.add(hunger[cause], uncounted.get(cause) ?? ZERO);
+      return [index, fx.toInt(fx.mulInt(lost, HUNGER_SAMPLE_PARTS))];
+    }),
+  );
+}
+
 /**
  * What `player` holds now, with `technologies` discovered. A dish counts as its edible form, the good it
  * is stocked and eaten as, so a food's produced, consumed and held meet on one good. Costs one pass over
@@ -158,7 +190,8 @@ export function playerSample(
 ): PlayerSample {
   const totals = zeroHistoryTotals();
   const worn = new Map<number, number>();
-  const soldierKits = countPeople(world, ctx, player, totals, worn);
+  const uncounted = new Map<HungerCause, Fixed>();
+  const soldierKits = countPeople(world, ctx, player, totals, worn, uncounted);
   const buildingTypes = countBuildings(world, ctx, player, totals);
   const held = seatStockOf(world, player);
   const stock = new Map<number, number>();
@@ -169,6 +202,7 @@ export function playerSample(
     stock.set(form, (stock.get(form) ?? 0) + units);
   }
   const ledger = playerLedger(world, player);
+  const food = playerFood(world, player);
   const war = playerCombatLedger(world, player);
   const soldiersKilled = enemySoldiersKilledByKit(war);
   const buildingsRazed = enemyBuildingsRazedByType(war);
@@ -188,6 +222,9 @@ export function playerSample(
     worn,
     produced: foldDishes(ctx.content, ledger.goodsProduced),
     consumed: foldDishes(ctx.content, ledger.goodsConsumed),
+    foodMade: foodMadeByDish(ctx.content, ledger, food),
+    foodUsed: foodUsed(ctx.content, ledger, food),
+    hunger: hungerSample(world, player, uncounted),
     soldiersKilled,
     buildingsRazed,
     buildingTypes,

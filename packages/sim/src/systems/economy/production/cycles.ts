@@ -30,6 +30,7 @@ import {
 } from '../../livestock/index.js';
 import { operatorRecipeEnabled, workplaceRecipeEnabled } from '../../progression/index.js';
 import { livestockTribeOfGood, vehicleHouseOfGood } from '../../readviews/index.js';
+import { countFoodUse } from '../../statistics/food.js';
 import { recipesByProductOf, stockCapacity } from '../../stores/index.js';
 import { batchPlays } from '../work-slowdown.js';
 
@@ -216,6 +217,7 @@ export function anyCycleStartable(
  *  {@link canStartCycle}. The ticks are clamped to the `>= 1` {@link ProductionCycle} requires. */
 export function beginCycle(
   world: World,
+  ctx: SystemContext,
   building: Entity,
   recipe: Recipe,
   goodType: number,
@@ -224,7 +226,10 @@ export function beginCycle(
 ): void {
   consumeGoods(world, building, recipe.inputs);
   const owner = ownerOf(world, building);
-  for (const input of recipe.inputs) recordGoods(world, owner, 'goodsConsumed', input.goodType, input.amount);
+  for (const input of recipe.inputs) {
+    recordGoods(world, owner, 'goodsConsumed', input.goodType, input.amount);
+    countFoodUse(world, ctx.content, owner, 'crafting', input.goodType, input.amount);
+  }
   const clipTicks = Math.max(1, craftTicks);
   const duration =
     operator === null ? clipTicks : pacedTicks(clipTicks, actionPacePct(world, operator, 'work'));
@@ -253,7 +258,7 @@ export function startFirstStartable(
 ): void {
   for (const [good, recipe] of recipes) {
     if (!canStartCycle(world, ctx, building, recipe)) continue;
-    beginCycle(world, building, recipe, good, recipe.ticks, null);
+    beginCycle(world, ctx, building, recipe, good, recipe.ticks, null);
     return;
   }
 }

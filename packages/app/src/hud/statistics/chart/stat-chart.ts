@@ -55,6 +55,9 @@ export interface StatChartSeries {
   readonly own?: boolean;
   /** Stack: a line over the layers instead of a layer, such as the homes' capacity. */
   readonly reference?: boolean;
+  /** Stack: the layer's colour by number, so it keeps its own whichever layers are there; its place among
+   *  the layers without one. */
+  readonly layer?: number;
   /** Held flat until the next sample whatever the range, as a capacity changes. */
   readonly step?: boolean;
   /** Bars: drawn down from the axis, in the problem tone. */
@@ -210,7 +213,7 @@ export function createStatChart(spec: StatChartSpec): StatChart {
   /** The series the legend lists, and those of them switched on, which the plot draws. */
   let listed: readonly StatChartSeries[] = [];
   let drawn: readonly StatChartSeries[] = [];
-  /** Each stack layer's place among the listed layers, by id: its colour, whichever are switched off. */
+  /** Each stack layer's colour number, by id, whichever are switched off. */
   let layerIndex = new Map<string, number>();
   const swatchClass = (series: StatChartSeries): string =>
     keySwatchClass(spec.kind, series, layerIndex.get(series.id) ?? 0);
@@ -683,7 +686,9 @@ export function createStatChart(spec: StatChartSpec): StatChart {
     window = chartWindow(next.nowTick, next.rangeMinutes);
     listed = shownSeries(next.series);
     drawn = listed.filter(switchedOn);
-    layerIndex = new Map(listed.filter((s) => s.reference !== true).map((s, index) => [s.id, index]));
+    layerIndex = new Map(
+      listed.filter((s) => s.reference !== true).map((s, index) => [s.id, s.layer ?? index]),
+    );
     const series = drawn;
     const hasSample = next.ticks.some((tick) => tick >= window.fromTick && tick <= window.toTick);
     const minutes = bucketMinutes(next.rangeMinutes, window);

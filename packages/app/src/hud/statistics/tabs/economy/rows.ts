@@ -1,4 +1,11 @@
-import { type GoodRates, goodRates, type PlayerHistoryView, TICKS_PER_MINUTE } from '@open-northland/sim';
+import type { ContentSet } from '@open-northland/data';
+import {
+  type GoodRates,
+  goodRates,
+  type PlayerHistoryView,
+  systems,
+  TICKS_PER_MINUTE,
+} from '@open-northland/sim';
 import type { SeatStatistics } from '../../reads.js';
 import type { StatisticsNaming } from '../../tab.js';
 
@@ -132,6 +139,51 @@ export function goodRow(
   };
 }
 
+/** `stock` with each dish's units moved onto the food it becomes: a dish at its maker is held as that
+ *  food, the good the history counts it under, never as a row of its own. */
+export function asStockedForms(content: ContentSet, stock: ReadonlyMap<number, number>): Map<number, number> {
+  const forms = new Map<number, number>();
+  for (const [good, units] of stock) {
+    const form = systems.edibleGoodFormOf(content, good);
+    forms.set(form, (forms.get(form) ?? 0) + units);
+  }
+  return forms;
+}
+
+/** Game minutes back that a food total's flow is measured over, whatever range is shown: how the settlement
+ *  feeds itself now, not how it did on the way here. */
+export const RECENT_MINUTES = 10;
+
+type FlowStats = Pick<SeatStatistics, 'fromTick' | 'history'>;
+type CounterRate = (counter: readonly number[]) => number;
+
+/** Growth per minute of a cumulative counter from the sample `from` to the last one, -1 standing for the
+ *  game's start. Null without the time to measure over. */
+function rateSince(ticks: readonly number[], from: number): CounterRate | null {
+  const last = ticks.at(-1);
+  const start = from < 0 ? 0 : ticks[from];
+  if (last === undefined || start === undefined || last <= start) return null;
+  const minutes = (last - start) / TICKS_PER_MINUTE;
+  return (counter) => ((counter.at(-1) ?? 0) - (from < 0 ? 0 : (counter[from] ?? 0))) / minutes;
+}
+
+/** The sample a view's counters grow from: the game's start when the view reaches it, else its first. */
+const firstBase = (stats: FlowStats): number => (stats.fromTick === 0 ? -1 : 0);
+
+/** A cumulative counter's growth per minute over the shown range; null without the samples for it. */
+export function rangeRate(stats: FlowStats): CounterRate | null {
+  return rateSince(stats.history.ticks, firstBase(stats));
+}
+
+/** {@link rangeRate} over the last {@link RECENT_MINUTES}, or as far back as the view reaches. */
+function recentRate(stats: FlowStats): CounterRate | null {
+  const { ticks } = stats.history;
+  const since = (ticks.at(-1) ?? 0) - RECENT_MINUTES * TICKS_PER_MINUTE;
+  let from = firstBase(stats);
+  while (from + 1 < ticks.length && (ticks[from + 1] as number) <= since) from++;
+  return rateSince(ticks, from);
+}
+
 /** One row per listed good of `stats` and of the seat's `live` stock, in good type order. */
 export function goodRows(
   stats: EconomyStats,
@@ -152,7 +204,7 @@ export function compareLasts(a: GoodRow, b: GoodRow): number {
   return (a.flow?.balance ?? 0) - (b.flow?.balance ?? 0);
 }
 
-/** The edible goods summed: their stock now and over the range, and their flow. */
+/** All the food together: its stock, how it is made and used of late, and how long it lasts at that. */
 export interface FoodTotal {
   readonly stock: number | null;
   readonly flow: GoodFlow | null;
@@ -160,28 +212,25 @@ export interface FoodTotal {
   readonly alert: GoodAlert;
 }
 
-/** `rows`' sum over the goods `edible` keeps, read as one good: how long the food lasts at the
- *  balance of every food together. */
-export function foodTotal(
-  rows: readonly GoodRow[],
-  edible: (goodType: number) => boolean,
-  samples: number,
-): FoodTotal {
-  const eaten = rows.filter((row) => edible(row.goodType));
-  const stock = eaten.some((row) => row.stock !== null)
-    ? eaten.reduce((sum, row) => sum + (row.stock ?? 0), 0)
-    : null;
-  const flows = eaten.flatMap((row) => (row.flow === null ? [] : [row.flow]));
-  const flow =
-    flows.length === 0
-      ? null
-      : {
-          produced: flows.reduce((sum, f) => sum + f.produced, 0),
-          consumed: flows.reduce((sum, f) => sum + f.consumed, 0),
-          balance: flows.reduce((sum, f) => sum + f.balance, 0),
-        };
+/** The stock of `rows`' goods `edible` keeps; null before any is known. */
+export function edibleStock(rows: readonly GoodRow[], edible: (goodType: number) => boolean): number | null {
+  const stocks = rows.flatMap((row) => (edible(row.goodType) && row.stock !== null ? [row.stock] : []));
+  return stocks.length === 0 ? null : stocks.reduce((sum, stock) => sum + stock, 0);
+}
+
+/** `stock` units of food read as one good. What was used counts the provisions soldiers used up, which left
+ *  the stock as food. */
+export function foodTotal(stock: number | null, stats: FlowStats): FoodTotal {
+  const { history } = stats;
+  const rate = recentRate(stats);
+  let flow: GoodFlow | null = null;
+  if (rate !== null) {
+    const produced = [...history.foodMade.values()].reduce((sum, units) => sum + rate(units), 0);
+    const consumed = history.foodUsed.reduce((sum, { units }) => sum + rate(units), 0);
+    flow = { produced, consumed, balance: produced - consumed };
+  }
   const lasts: GoodLasts =
-    flow === null || samples < LASTS_LEAST_SAMPLES
+    flow === null || history.ticks.length < LASTS_LEAST_SAMPLES
       ? { kind: 'early' }
       : flow.balance < 0
         ? { kind: 'falls', minutes: (stock ?? 0) / -flow.balance }

@@ -1,5 +1,11 @@
 import type { ContentSet } from '@open-northland/data';
-import { components, type PlayerCombatSummary, type PlayerHistoryView } from '@open-northland/sim';
+import {
+  components,
+  HUNGER_CAUSES,
+  type HungerCause,
+  type PlayerCombatSummary,
+  type PlayerHistoryView,
+} from '@open-northland/sim';
 import type { SeatStatistics } from '../../src/hud/statistics/reads.js';
 import type { SeatPerson } from '../../src/hud/statistics/seat-people.js';
 import type { StatisticsTabDeps } from '../../src/hud/statistics/tab.js';
@@ -27,6 +33,16 @@ export function combatSummary(parts: Partial<PlayerCombatSummary> = {}): PlayerC
   };
 }
 
+/** Every cause's hunger over `ticks`, zero but for `causes`. */
+export function hungerOf(
+  ticks: readonly number[],
+  causes: Partial<Record<HungerCause, readonly number[]>> = {},
+): PlayerHistoryView['hunger'] {
+  const all = {} as Record<HungerCause, readonly number[]>;
+  for (const cause of HUNGER_CAUSES) all[cause] = causes[cause] ?? ticks.map(() => 0);
+  return all;
+}
+
 /** A history sampled at `ticks` with every total zero but `totals`. */
 export function historyOf(
   ticks: readonly number[],
@@ -42,6 +58,9 @@ export function historyOf(
     worn: new Map(),
     produced: new Map(),
     consumed: new Map(),
+    foodMade: new Map(),
+    foodUsed: [],
+    hunger: hungerOf(ticks),
     buildingTypes: new Map(),
     soldierKits: [],
     soldiersKilled: [],
@@ -63,6 +82,7 @@ export function seatStatistics(parts: Partial<SeatStatistics> = {}): SeatStatist
       buildingsFinished: 0,
       goodsProduced: new Map(),
       goodsConsumed: new Map(),
+      gearSpent: new Map(),
       goodsTradedIn: new Map(),
       goodsTradedOut: new Map(),
       goodsSharedIn: new Map(),
@@ -87,6 +107,7 @@ export function seatPerson(id: number, parts: Partial<SeatPerson> = {}): SeatPer
     housed: true,
     held: [],
     fightPct: null,
+    hunger: 'fed',
     ...parts,
   };
 }
@@ -101,7 +122,13 @@ export function tabDeps(content: ContentSet, parts: Partial<StatisticsTabDeps> =
       goodIdOf: () => undefined,
     },
     content,
-    buildings: { states: () => [], counts: () => new Map(), staffing: () => [], version: () => 0 },
+    buildings: {
+      states: () => [],
+      counts: () => new Map(),
+      staffing: () => [],
+      stored: () => 0,
+      version: () => 0,
+    },
     tick: () => 0,
     peopleIn: () => 0,
     liveStock: () => new Map(),

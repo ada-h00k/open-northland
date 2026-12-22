@@ -36,6 +36,8 @@ export interface GridColumn<R> {
   /** Design px of the table's width under which the column is left out, so a narrow window keeps the
    *  columns that matter most. */
   readonly collapseBelow?: number;
+  /** Whether the column says nothing of the table's `rows`, which then do without it. */
+  readonly absent?: (rows: readonly R[]) => boolean;
 }
 
 export interface TableGridSpec<R, K extends string | number> {
@@ -130,8 +132,10 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
   let active = -1;
   const views = new Map<K, RowView<R>>();
   let attached: readonly K[] = [];
-  /** Per column, whether the table's width leaves it out. */
+  /** Per column, whether the table's width or its rows leave it out. */
   let collapsed: readonly boolean[] = [];
+  /** The table's measured width; 0 before the first measure. */
+  let width = 0;
 
   const heads = spec.columns.map((column) => {
     const cell = element(column.compare === undefined ? 'span' : 'button', 'on-grid__th');
@@ -160,9 +164,11 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
     return { column, cell };
   });
 
-  /** Leave out the columns the table's `width` has no room for; 0 is a width not measured yet. */
-  const fitColumns = (width: number): void => {
-    const next = spec.columns.map((column) => width > 0 && width < (column.collapseBelow ?? 0));
+  /** Leave out the columns the table has no room for, and those its rows have nothing for. */
+  const fitColumns = (): void => {
+    const next = spec.columns.map(
+      (column) => (width > 0 && width < (column.collapseBelow ?? 0)) || column.absent?.(rows) === true,
+    );
     if (next.length === collapsed.length && next.every((out, index) => out === collapsed[index])) return;
     collapsed = next;
     const tracks = spec.columns.filter((_, index) => collapsed[index] !== true).map((column) => column.track);
@@ -374,12 +380,13 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
     return true;
   };
 
-  fitColumns(0);
+  fitColumns();
   if (typeof ResizeObserver !== 'undefined') {
     // A table laid out whole in its owner's scroll grows as its pads take the rows' height, so a new
     // height attaches the rows it now shows.
     new ResizeObserver(() => {
-      fitColumns(root.clientWidth);
+      width = root.clientWidth;
+      fitColumns();
       attach();
     }).observe(root);
   }
@@ -395,6 +402,7 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
     update(next) {
       rows = next;
       byKey = new Map(next.map((row) => [spec.keyOf(row), row]));
+      fitColumns();
       relist();
     },
     thaw() {

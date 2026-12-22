@@ -38,6 +38,7 @@ import { isAboardShip } from '../readviews/vehicles.js';
 import { MEAL_UNITS } from '../settlers/atomics/effects/goods/index.js';
 import { EAT_ATOMIC_ID, mealAtomicId, SLEEP_ATOMIC_ID } from '../settlers/atomics/start.js';
 import { canonicalById } from '../spatial/nodes.js';
+import { countFoodUse, eaterUse } from '../statistics/food.js';
 import { landingOf, landRider, letsRidersOut, pinnedTraderOf } from './crew.js';
 import { consumeVehicleGood } from './stock.js';
 
@@ -157,7 +158,9 @@ function eatAboard(world: World, ctx: SystemContext, e: Entity, vehicle: Entity)
   if (food === undefined) return false;
   const worth = clipWorth(ctx, world, e, mealAtomicId(ctx.content, settler, food), HUNGER);
   if (worth <= 0 || !consumeVehicleGood(world, vehicle, ctx.content, food)) return false;
-  recordGoods(world, ownerOf(world, e), 'goodsConsumed', food, MEAL_UNITS);
+  const player = ownerOf(world, e);
+  recordGoods(world, player, 'goodsConsumed', food, MEAL_UNITS);
+  countFoodUse(world, ctx.content, player, eaterUse(world, ctx.content, e), food, MEAL_UNITS);
   const s = mutNeeds(world, e, ctx.tick);
   s.hunger = applyNeedUnits(s.hunger, worth);
   return true;

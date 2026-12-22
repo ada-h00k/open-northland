@@ -1,5 +1,5 @@
 import type { ContentSet, EquipCategory } from '@open-northland/data';
-import { systems, type WorldSnapshot } from '@open-northland/sim';
+import { ONE, systems, type WorldSnapshot } from '@open-northland/sim';
 import {
   isFemale,
   isMonster,
@@ -10,6 +10,7 @@ import {
   type SnapshotEntity,
   settlerExperienceOf,
   settlersOwnedBy,
+  storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
 import { residentKindOf } from '../tool-panel/residents/projection.js';
 import type { ResidentKind } from '../tool-panel/residents/rows.js';
@@ -37,7 +38,11 @@ export interface SeatPerson {
   /** A fighter's personal fight counter as a whole percent of its full, as his panel shows it; null for
    *  anyone who does not fight. */
   readonly fightPct: number | null;
+  readonly hunger: PersonHunger;
 }
+
+/** How a person's Energy stands: enough, low enough to look for food, or empty, which costs health. */
+export type PersonHunger = 'fed' | 'hungry' | 'starving';
 
 /** Any seat's people off the owner index; the window asks only for the seat it may show. */
 export interface StatisticsPeople {
@@ -49,6 +54,14 @@ const SINGLE_SLOTS = ['boots', 'tool', 'weapon', 'armor'] as const;
 function fightPctOf(ent: SnapshotEntity): number {
   const points = systems.personalFightPoints(settlerExperienceOf(ent.components));
   return Math.trunc((points * PERCENT) / systems.FIGHT_EXPERIENCE_FULL);
+}
+
+/** Off the bars as last stored, which stand on the same side of both levels as the current ones. */
+function hungerOf(ent: SnapshotEntity): PersonHunger {
+  const hunger = storedNeedsOf(ent)?.hunger;
+  if (hunger === undefined) return 'fed';
+  if (hunger >= ONE) return 'starving';
+  return hunger >= systems.NEED_DRIVE_THRESHOLD ? 'hungry' : 'fed';
 }
 
 function heldGoods(ent: SnapshotEntity): HeldGood[] {
@@ -90,6 +103,7 @@ export function snapshotPeople(snapshot: () => WorldSnapshot, content: ContentSe
           housed: residenceHomeOf(ent) !== undefined,
           held: heldGoods(ent),
           fightPct: fights ? fightPctOf(ent) : null,
+          hunger: hungerOf(ent),
         });
       }
       return people;

@@ -2,6 +2,8 @@ import {
   type NeedDrain,
   type NeedKind,
   type NeedLevels,
+  ownerOf,
+  recordHunger,
   SettlerNeeds,
   type SettlerNeedsState,
   type SettlerNeedsView,
@@ -201,6 +203,12 @@ export function needLevel(needs: SettlerNeedsView, need: NeedKind, drainedThroug
   return fx.min(risen, ONE);
 }
 
+/** The food bar's loss to time between the stored bar and `drainedThrough`: what no write has counted into
+ *  the hunger statistics yet. */
+export function uncountedHunger(needs: SettlerNeedsView, drainedThrough: number): Fixed {
+  return fx.sub(needLevel(needs, 'hunger', drainedThrough), needs.hunger);
+}
+
 /** All four bars at `drainedThrough`, for a reader that shows them together. */
 export function needLevels(needs: SettlerNeedsView, drainedThrough: number): NeedLevels {
   return {
@@ -228,7 +236,9 @@ function rebaseNeeds(s: SettlerNeedsState, drainedThrough: number): void {
  *  through the result is the current bar. */
 export function mutNeeds(world: World, e: Entity, drainedThrough: number): SettlerNeedsState {
   const s = world.mut(e, SettlerNeeds);
+  const before = s.hunger;
   rebaseNeeds(s, drainedThrough);
+  recordHunger(world, ownerOf(world, e), s.drain, 'time', fx.sub(s.hunger, before));
   return s;
 }
 

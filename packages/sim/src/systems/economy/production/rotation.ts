@@ -177,7 +177,7 @@ export function startCycleChoice(
   choice: CycleChoice,
 ): void {
   const duration = craftCycleTicks(world, ctx, operator, choice.good, choice.recipe);
-  beginCycle(world, building, choice.recipe, choice.good, duration, operator);
+  beginCycle(world, ctx, building, choice.recipe, choice.good, duration, operator);
   spendRotationPick(world, operator, choice, ctx.tick);
 }
 

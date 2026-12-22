@@ -1,0 +1,48 @@
+/* The food section (tab.ts): the figures line, the food made and used over time, then the tables in two
+   columns that fold into one on a narrow sheet. */
+.on-hud .on-stats-food > [hidden] {
+  display: none;
+}
+/* Seven figures, kept on one line on a narrow sheet. */
+.on-hud .on-stats-food > .on-stats-figures {
+  column-gap: 6px;
+}
+.on-hud .on-stats-food__body {
+  container-type: inline-size;
+}
+.on-hud .on-stats-food__columns {
+  display: grid;
+  gap: 8px 20px;
+  align-items: start;
+}
+/* Where it comes from over why it goes, beside the longer table of who uses it. */
+@container (min-width: 720px) {
+  .on-hud .on-stats-food__columns {
+    grid-template-areas: "sources uses" "reasons uses";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+  .on-hud .on-stats-food__part--sources {
+    grid-area: sources;
+  }
+  .on-hud .on-stats-food__part--uses {
+    grid-area: uses;
+  }
+  .on-hud .on-stats-food__part--reasons {
+    grid-area: reasons;
+  }
+}
+.on-hud .on-stats-food__part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.on-hud .on-stats-food__part > .on-grid {
+  flex-shrink: 0;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+.on-hud .on-stats-food__hungry--starving > b {
+  color: var(--paper-error);
+}

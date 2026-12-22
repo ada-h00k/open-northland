@@ -2003,7 +2003,7 @@ export const itGame = {
       },
       foodTotal: 'Tutto il cibo',
       foodTotalTip:
-        'Tutto ciò che la gente mangia, contato insieme: scorta, bilancio al minuto e quanto dura.',
+        'Tutto ciò che la gente mangia, contato insieme: scorta, bilancio al minuto negli ultimi {minutes} minuti e quanto dura.',
       foodBalance: 'bilancio {balance} /min',
       columns: {
         good: 'Merce',
@@ -2063,6 +2063,107 @@ export const itGame = {
       moreLinks: 'altri {count}',
       consumerTipMany:
         'Un clic mostra il prossimo di questi edifici e ne apre la finestra. Ctrl+clic lo aggiunge alla selezione.',
+    },
+    statisticsFood: {
+      chart: 'Cibo prodotto e consumato',
+      chartTip:
+        'Unità al minuto, in media su {minutes} minuti. Gli strati sono i tipi prodotti, la linea è il consumo.',
+      chartFlat: 'Nel periodo scelto non è stato prodotto né mangiato cibo.',
+      usedLine: 'Consumo',
+      otherFood: 'Altro cibo',
+      otherFoodTip: 'Le unità in più che le case con stoviglie aggiungono alle consegne.',
+      starving: '{hungry}, di cui alla fame: {starving}',
+      mealEvery: '{minutes} min',
+      empty: 'Non è ancora stato prodotto né mangiato cibo.',
+      figures: {
+        stock: 'Scorta',
+        homes: 'di cui nelle case',
+        made: 'Prodotto /min',
+        used: 'Consumato /min',
+        balance: 'Saldo /min',
+        lasts: 'Dura',
+        hungry: 'Affamati',
+      },
+      figureTips: {
+        stock:
+          "Cibo pronto, dolci compresi: nei magazzini, nelle case e a terra alla portata dell'insediamento. La barra in alto conta anche grano, farina, miele, spezie e bevande.",
+        homes: 'Questo cibo lo mangiano solo le famiglie che vi abitano. Nessuno lo porta più fuori.',
+        made: 'Prodotto al minuto, in media sugli ultimi {minutes} minuti.',
+        used: 'Consumato al minuto, in media sugli ultimi {minutes} minuti.',
+        balance:
+          'Prodotto meno consumato al minuto, in media sugli ultimi {minutes} minuti. Commercio e doni non contano.',
+        lasts: 'Quanto dura la scorta con questo saldo.',
+        hungry:
+          "Le persone con l'energia così bassa da cercare cibo. Chi è alla fame non ne ha più e perde salute. Un clic le seleziona, Ctrl+clic le aggiunge alla selezione.",
+      },
+      sources: 'Da dove viene',
+      sourcesTip:
+        'Carne, pane e pesce finiscono in magazzino come un unico Cibo, quindi nel consumo non si vede più che cosa fossero.',
+      uses: 'Chi lo consuma',
+      usesTip: 'Chi ha mangiato il cibo e per che cosa è stato speso nel periodo scelto.',
+      reasons: 'Perché se ne va (stima)',
+      reasonsTip:
+        'Una stima: il cibo mangiato, diviso secondo ciò che ha tolto energia alle persone nel periodo scelto.',
+      columns: {
+        kind: 'Tipo',
+        use: 'Chi o che cosa',
+        reason: 'Motivo',
+        meal: 'Un pasto ogni',
+        food: '{food} /min',
+        rate: '/min',
+        share: 'Quota',
+      },
+      tips: {
+        meal: "Dopo quanti minuti una persona mangia un'altra unità di cibo. Per i soldati contano anche le provviste.",
+        food: '{food} al minuto, in media sul periodo scelto.',
+        madeRate: 'Prodotto al minuto, in media sul periodo scelto.',
+        madeShare: 'La quota di tutto il cibo prodotto.',
+        usedShare: 'La quota di tutto il cibo consumato.',
+        reasonRate: 'Le unità al minuto che se ne vanno per questo motivo.',
+        usedRate: 'In tutto al minuto, in media sul periodo scelto.',
+      },
+      useNames: {
+        men: 'Uomini',
+        women: 'Donne',
+        fighters: 'Soldati: pasti',
+        bags: 'Soldati: provviste',
+        births: 'Nascite',
+        crafting: 'Ingrediente di merci',
+        tribute: 'Tributi',
+      },
+      useTips: {
+        men: 'I pasti degli uomini che non combattono.',
+        women: 'I pasti delle donne.',
+        fighters: 'I pasti dei soldati da magazzini, torri e navi.',
+        bags: "Cibo e provviste che i soldati hanno consumato dall'equipaggiamento. Le provviste contano come un'unità di cibo.",
+        births: 'Il cibo che una coppia spende per un figlio.',
+        crafting: 'Cibo usato come ingrediente nelle officine.',
+        tribute: 'Cibo ceduto come tributo.',
+      },
+      reasonNames: {
+        time: 'Fame normale',
+        walking: 'Camminare',
+        deeds: 'Lavoro',
+        fighterTime: 'Soldati: fame normale',
+        fighterWalking: 'Soldati: marcia',
+        fighterDeeds: 'Soldati: combattimento',
+        births: 'Nascite',
+        crafting: 'Ingrediente di merci',
+        tribute: 'Tributi',
+      },
+      reasonTips: {
+        time: "L'energia cala da sola, anche a riposo. Senza i soldati, che hanno righe proprie.",
+        walking:
+          "Ogni passo toglie un po' di energia, di più senza scarpe. Senza i soldati, che hanno righe proprie.",
+        deeds:
+          "L'energia che toglie il lavoro, come cuocere il pane, forgiare o abbattere alberi. Senza i soldati, che hanno righe proprie.",
+        fighterTime: "L'energia dei soldati cala di continuo, anche da fermi.",
+        fighterWalking: "Ogni passo toglie un po' di energia al soldato, di più senza scarpe.",
+        fighterDeeds: "L'energia che tolgono i colpi e i tiri.",
+        births: 'Il cibo che una coppia spende per un figlio.',
+        crafting: 'Cibo usato come ingrediente nelle officine.',
+        tribute: 'Cibo ceduto come tributo.',
+      },
     },
     statisticsPeople: {
       populationChart: 'Popolazione nel tempo',
@@ -2285,6 +2386,7 @@ export const itGame = {
       tabsLabel: 'Sezioni delle statistiche',
       tabs: {
         economy: 'Economia',
+        food: 'Cibo',
         buildings: 'Edifici',
         people: 'Popolazione',
         military: 'Esercito',
