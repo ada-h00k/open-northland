@@ -89,6 +89,7 @@ import {
 import { foodHunters } from './food.js';
 import {
   calledGatherers,
+  claimArmyCore,
   claimArmyFloor,
   garrisonArms,
   trainGarrison,
@@ -338,9 +339,15 @@ function runWorkforce(
   // homes and the other sites too.
   const focusCrew =
     focus === null ? [] : focusPriorityOrders(world, focus, fishFeedsWomen(world, ctx, player));
-  // The standing buildings' target crews and the gatherers the reached entries count come before the army
-  // floor (authored): both are bounded by what stands, so a seat staffs every building it raised and
-  // still leaves the rest to the army. The floor outranks the surplus tier and the generic posts, which
+  const arms = garrisonArms(world, ctx, player, profile);
+  // The first soldiers come out of the reserve past its core even while open sites call for more hands.
+  const armyCore = claimArmyCore(world, ctx, player, force, arms, profile, civilians, {
+    men: upperReserve(reserve.reserved, reserveCap, 0),
+    builderJob,
+  });
+  // The standing buildings' target crews and the gatherers the reached entries count come before the rest of
+  // the army floor (authored): both are bounded by what stands, so a seat staffs every building it raised
+  // and still leaves the rest to the army. The floor outranks the surplus tier and the generic posts, which
   // could absorb every man.
   const targets = [
     // A stalled placement blocks the whole build order, so clearing its ground outranks every top-up.
@@ -348,13 +355,22 @@ function runWorkforce(
     ...staffBuildings(world, ctx, seat, force, tally, 'target', gated),
     ...(posting === null ? [] : topUpCollectors(posting)),
   ];
-  const arms = garrisonArms(world, ctx, player, profile);
-  const armyFloor = claimArmyFloor(world, ctx, player, force, arms, profile, {
-    men: upperReserve(reserve.reserved, reserveCap, builderFloor),
-    builderJob,
-    gatherers: calledGatherers(world, ctx, player, collectorsByGood, supply, apprentices),
-  });
-  const drafted = new Set(armyFloor.men);
+  const armyFloor = claimArmyFloor(
+    world,
+    ctx,
+    player,
+    force,
+    arms,
+    profile,
+    {
+      men: upperReserve(reserve.reserved, reserveCap, builderFloor).filter((e) => !armyCore.men.includes(e)),
+      builderJob,
+      gatherers: calledGatherers(world, ctx, player, collectorsByGood, supply, apprentices),
+    },
+    armyCore,
+  );
+  const soldiers = [...armyCore.men, ...armyFloor.men];
+  const drafted = new Set(soldiers);
   const undrafted = (c: PlayerCommand): boolean => !('entity' in c && drafted.has(c.entity));
   return [
     ...flagFollowSwitch(world, player),
@@ -369,12 +385,13 @@ function runWorkforce(
     ...reserve.commands.filter(undrafted),
     ...focusCrew,
     ...targets,
+    ...armyCore.commands,
     ...armyFloor.commands,
     ...allocateFishers(world, ctx, fishing, force, builderJob, taken, 'topUp'),
     ...allocateHunters(world, ctx, player, hunting, force, builderJob, tally, 'surplus'),
     ...staffBuildings(world, ctx, seat, force, tally, 'surplus', gated),
     ...(clearing > 0 ? [] : generic()),
-    ...trainGarrison(world, ctx, player, force, armyFloor.men, arms, profile),
+    ...trainGarrison(world, ctx, player, force, soldiers, arms, profile),
     ...tuneCraftCounters(world, ctx, player, supply, profile, apprentices),
     ...gated.schooling.teachMethods(),
     ...assignHaulingCarts(world, ctx, player),

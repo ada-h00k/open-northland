@@ -71,6 +71,11 @@ const GARRISON_INTENTS: readonly AssistantRecruitIntent[] = ['trainSoldiers', ..
  *  can march while another still holds the door. */
 export const ARMY_FLOOR_MIN = 2 * WAVE_MIN_SOLDIERS;
 
+/** The settlers at home per soldier of the {@link claimArmyCore}, up to {@link ARMY_FLOOR_MIN} soldiers
+ *  (authored): seats of up to 150 settlers were seen without one soldier half an hour past the peace, tens of
+ *  swords in store, as every grown man went to a workshop's crew or a site. */
+const CIVILIANS_PER_CORE_SOLDIER = 10;
+
 /** How long before the seat's military deadline the army floor starts drafting: from when its barracks
  *  stands (owner ruling: the army ready by the deadline). */
 export const ARMY_FLOOR_LEAD_TICKS = BARRACKS_STANDS_BEFORE_TICKS;
@@ -240,6 +245,8 @@ export interface ReclaimableReserve {
   readonly gatherers?: readonly Entity[];
 }
 
+const NO_RESERVE: ReclaimableReserve = { men: [], builderJob: null };
+
 /** The army floor's claim: the men it drafts, and the commands turning a reclaimed builder back into a
  *  civilian the drill takes. */
 export interface ArmyFloorClaim {
@@ -262,6 +269,7 @@ const NO_CLAIM: ArmyFloorClaim = { men: [], commands: [] };
  * drill. Capped by the {@link bachelorSurplus}, by the men draftable at all and, for the armed classes, by
  * the weapons in stock past the bare soldiers ({@link armsToSpare}); nobody is claimed while the draft has
  * no class to put him in.
+ * The men of the {@link claimArmyCore} (`core`) are part of it.
  * Returns the claimed men for {@link trainGarrison} to publish and the reclaimed builders' retrades.
  */
 export function claimArmyFloor(
@@ -271,20 +279,60 @@ export function claimArmyFloor(
   force: SpareForce,
   arms: GarrisonArms,
   profile: ComputerProfile,
-  reserve: ReclaimableReserve = { men: [], builderJob: null },
+  reserve: ReclaimableReserve = NO_RESERVE,
+  core: ArmyFloorClaim = NO_CLAIM,
+): ArmyFloorClaim {
+  const floor = (): number =>
+    Math.max(
+      ARMY_FLOOR_MIN,
+      shareOf(
+        shareOf(enemyInOwnMen(world, ctx, player), profile.army.floorShare),
+        militaryOrdersOf(world, player).floorShare,
+      ),
+    );
+  return claimSoldiers(world, ctx, player, force, arms, profile, floor, reserve, core.men.length);
+}
+
+/**
+ * The first soldiers of the army floor, one per {@link CIVILIANS_PER_CORE_SOLDIER} of the seat's `civilians`
+ * up to {@link ARMY_FLOOR_MIN}. Called ahead of the target-tier posts, which take every man of a seat that
+ * grows slowly, so the army is there when the peace ends (owner ruling: ready by the deadline). It opens
+ * with the floor and claims under the same limits.
+ */
+export function claimArmyCore(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  force: SpareForce,
+  arms: GarrisonArms,
+  profile: ComputerProfile,
+  civilians: number,
+  reserve: ReclaimableReserve,
+): ArmyFloorClaim {
+  const size = Math.min(ARMY_FLOOR_MIN, Math.trunc(civilians / CIVILIANS_PER_CORE_SOLDIER));
+  return claimSoldiers(world, ctx, player, force, arms, profile, () => size, reserve, 0);
+}
+
+/** The men missing to an army of `size`, `claimed` of them claimed already this decision. */
+function claimSoldiers(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  force: SpareForce,
+  arms: GarrisonArms,
+  profile: ComputerProfile,
+  size: () => number,
+  reserve: ReclaimableReserve,
+  claimed: number,
 ): ArmyFloorClaim {
   const barracks = drillFloorOf(world, ctx, player);
   if (barracks === null) return NO_CLAIM;
   if (floorWaits(world, ctx, player)) return NO_CLAIM;
   // The seat's own roster settles the draftable count before the enemies' rosters are walked.
-  const surplus = arms.surplus();
+  const surplus = arms.surplus() - claimed;
   if (surplus <= 0) return NO_CLAIM;
-  const orders = militaryOrdersOf(world, player);
-  const floor = Math.max(
-    ARMY_FLOOR_MIN,
-    shareOf(shareOf(enemyInOwnMen(world, ctx, player), profile.army.floorShare), orders.floorShare),
-  );
-  const missing = draftCeiling(profile, orders.draftCapShare, floor) - arms.onHand();
+  const { draftCapShare } = militaryOrdersOf(world, player);
+  const missing = draftCeiling(profile, draftCapShare, size()) - arms.onHand() - claimed;
   const wanted = Math.min(missing, surplus);
   if (wanted <= 0) return NO_CLAIM;
   // A man the floor retrades waits until he sets his load down, since the trade change would drop it.
@@ -299,7 +347,7 @@ export function claimArmyFloor(
   const classes = arms.classesFor(barracks, next);
   if (classes.length === 0) return NO_CLAIM;
   const armed = classes.some(isWeaponIntent);
-  const claim = armed ? Math.min(wanted, armsToSpare(arms, next, classes)) : wanted;
+  const claim = armed ? Math.min(wanted, armsToSpare(arms, next, classes) - claimed) : wanted;
   if (claim <= 0) return NO_CLAIM;
   const men: Entity[] = [];
   while (men.length < claim) {

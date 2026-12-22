@@ -698,6 +698,31 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(drafted(seat)).toBe(RIVAL_FIGHTERS);
   });
 
+  it('keeps its first soldiers coming at the deadline though open sites call for every man', () => {
+    const SITES = 6;
+    /** Too few for the posts and the sites' builders. */
+    const MEN = 16;
+    const seat = (peaceUntil: number): ArmedSeat =>
+      rivalSeat(RIVAL_FIGHTERS, peaceUntil, {
+        men: MEN,
+        setup: (sim) => {
+          for (let i = 0; i < SITES; i++)
+            sim.enqueueSetup({
+              kind: 'placeBuilding',
+              ...placing(sim.content, HOME_TYPE, VIKING),
+              x: SMITHY_AT.x + 8 * (i % 3),
+              y: SMITHY_AT.y + 8 * Math.floor(i / 3),
+              owner: SEAT,
+              underConstruction: true,
+            });
+        },
+      });
+    expect(drafted(seat(DISTANT_PEACE))).toBe(0);
+    const ready = drafted(seat(ARMY_FLOOR_LEAD_TICKS));
+    expect(ready).toBeGreaterThan(0);
+    expect(ready).toBeLessThan(ARMY_FLOOR_MIN);
+  });
+
   it('turns joiners with no iron to wooden tools up to their line, and back once iron comes', () => {
     const seat = crewedWorkshop(furnitureContent(), 2);
     postGatherer(seat.sim, IRON);
