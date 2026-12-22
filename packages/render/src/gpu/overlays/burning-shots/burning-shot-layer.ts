@@ -27,6 +27,11 @@ export class BurningShotLayer {
     this.landed = new LandedFire(this.brush);
   }
 
+  /** The layer of the embers, sparks and arrow heads, for the painter's order over the sprites. */
+  get embers(): Container {
+    return this.brush.embers;
+  }
+
   /** Take in the burning shots that came down this frame. */
   ingest(events: readonly SimEvent[], tick: number): void {
     this.landed.ingest(events, tick);

@@ -214,6 +214,7 @@ export class LandedFire {
       const strength = groundFireStrength(frame.renderTime - litTick, outTick - frame.renderTime);
       if (strength <= 0) continue;
       const over = this.frontOf(frame, this.fireOver.get(nodeKey(hx, hy))?.over);
+      this.brush.source('groundFire', entity.id);
       this.drawGroundFlames(frame, entity.id, hx, hy, strength, over);
       if (frame.detail.fireEmbers && shown < MAX_FULL_FIRES) {
         this.drawRisingSmoke(frame, entity.id, hx, hy, strength, over);
@@ -274,7 +275,7 @@ export class LandedFire {
       const spread = (frac(id, i + EMBER_SPREAD_DRAW) - 0.5) * EMBER_SPREAD_PX;
       const ex = x + spread + Math.sin(t * EMBER_SWAY_RATE + i) * EMBER_SWAY_PX;
       const alpha = Math.sin(t * Math.PI) * EMBER_ALPHA * strength;
-      this.brush.ember(i, ex, y - t * EMBER_RISE_PX, depth, EMBER_PX, alpha);
+      this.brush.ember(i, ex, y - t * EMBER_RISE_PX, EMBER_PX, alpha);
     }
   }
 
@@ -290,6 +291,7 @@ export class LandedFire {
     const front = screenDepth(x, groundY + BURST_FORWARD_ROWS * TILE_HALF_H, 'projectile');
     const depth = Math.max(this.frontOf(frame, over), front);
     const full = frame.detail.fireEmbers;
+    brush.source('burst', seed);
     if (full) {
       for (let i = 0; i < BURST_SPLATTERS; i++) {
         burstSplatter(seed, i, age, this.splatter);
@@ -325,7 +327,7 @@ export class LandedFire {
     for (let i = 0; i < BURST_SPARKS; i++) {
       burstSpark(seed, i, age, this.spark);
       const { x: dx, y: dy, alpha } = this.spark;
-      brush.dot(x + dx, y + dy, depth, SPARK_PX, alpha, i % 2 === 0 ? EMBER_BRIGHT : FIRE_CORE);
+      brush.dot(x + dx, y + dy, SPARK_PX, alpha, i % 2 === 0 ? EMBER_BRIGHT : FIRE_CORE);
     }
   }
 
@@ -343,6 +345,7 @@ export class LandedFire {
       ? ARROW_GROUND_FLAME_SCALE * (MARK_FLAME_LOW_SHARE + (1 - MARK_FLAME_LOW_SHARE) * left)
       : ARROW_FLASH_SCALE * (MARK_FLASH_GROWTH - left);
     const depth = screenDepth(x, groundY, 'projectile') + FLAME_DEPTH_EPS;
+    this.brush.source('mark', mark.seed);
     this.brush.flame(mark.seed, x, y, depth, scale, Math.min(1, left * MARK_FADE_OUT));
   }
 

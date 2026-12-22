@@ -76,6 +76,7 @@ export type MarkSlots = Pick<
   | 'selection'
   | 'orderPaths'
   | 'orderMarkers'
+  | 'embers'
   | 'bones'
   | 'bloodGround'
   | 'footprints'
@@ -218,6 +219,7 @@ export class WorldMarks {
       selection: this.selection.container,
       orderPaths: this.orderPaths.container,
       orderMarkers: this.orderMarkers.container,
+      embers: this.burningShots.embers,
       bones: this.effects.groundContainer,
       bloodGround: this.blood.groundContainer,
       footprints: this.footfall.container,

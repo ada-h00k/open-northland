@@ -124,8 +124,9 @@ export class FlyingFire {
     const depth = (frame.drawn.depthOf?.(ref) ?? screenDepth(at.x, at.y, 'projectile')) + FLAME_DEPTH_EPS;
     // The flame streams back off the head, against the way the arrow flies.
     const lean = -trail.dirX * ARROW_FLAME_LEAN_RAD;
+    this.brush.source('arrow', ref);
     this.brush.flame(ref, x, y + ARROW_FLAME_DROP_PX, depth, ARROW_FLAME_SCALE, 1, 1, lean);
-    this.brush.dot(x, y, depth, ARROW_CORE_PX, 1, FIRE_CORE);
+    this.brush.dot(x, y, ARROW_CORE_PX, 1, FIRE_CORE);
     this.brush.light('burningArrow', ref, x, y);
     if (!frame.detail.fireEmbers) return;
     growTrail(trail, x, y);
@@ -134,7 +135,7 @@ export class FlyingFire {
       const size = TRAIL_DOT_MIN_PX + TRAIL_DOT_GROW_PX * fade;
       const ex = trail.points[i * 2] ?? x;
       const ey = trail.points[i * 2 + 1] ?? y;
-      this.brush.ember(i, ex, ey, depth, size, fade * EMBER_ALPHA);
+      this.brush.ember(i, ex, ey, size, fade * EMBER_ALPHA);
     }
   }
 
@@ -144,6 +145,7 @@ export class FlyingFire {
     if (frame.drawn.anchorOf(shot.ref) === undefined) return;
     const flown = ticksFlownAsDrawn(shot, frame.renderTime);
     if (flown < 0 || flown > shot.flightTicks) return;
+    this.brush.source('stone', shot.ref);
     if (frame.detail.fireEmbers) this.drawStoneTail(shot, path, flown);
     const pose = shotPoseAt(path, shot, flown, this.pose);
     const y = pose.y - pose.lift;

@@ -1,4 +1,4 @@
-import { type Container, Sprite, Texture } from 'pixi.js';
+import { type Container, Texture } from 'pixi.js';
 import { flameFrame, frac } from '../../../data/effects/index.js';
 import { LightSiteList } from '../../../data/lighting/light-sites.js';
 import {
@@ -6,7 +6,7 @@ import {
   FIRE_FRAMES,
   FIRE_VARIANTS,
 } from '../../building-damage/effect-textures.js';
-import { worldBatched } from '../../world-batch/batcher.js';
+import { EmberDots, type FireSource, FireSprites } from './fire-sprites.js';
 
 /** A flame draws in front of the shot or body it burns on at the same ground point. */
 export const FLAME_DEPTH_EPS = 0.01;
@@ -29,15 +29,16 @@ const MAX_LIGHTS = 40;
 const MAX_ARROW_LIGHTS = 28;
 
 /**
- * Paints one frame's fire into the depth-sorted sprite layer: flames, smoke and embers at a point (world
- * px) and a depth, and the lights they cast. Everything draws through the world batcher from the damage
- * pass's one flame atlas, so a frame's fire costs no draw call of its own. Sprites are handed out in draw
- * order and kept, so a frame allocates only when it shows more than any frame before it.
+ * Paints one frame's fire: flames and smoke at a point (world px) and a depth in the depth-sorted sprite
+ * layer, embers, sparks and arrow heads, dots of a few pixels, over every sprite in {@link embers}, and the
+ * lights they cast. Flames and smoke draw through the world batcher from the damage pass's one flame atlas,
+ * so a frame's fire costs no draw call of its own. Sprites are kept, so a frame makes one only when a kind of
+ * fire shows more than ever before.
  */
 export class FireBrush {
-  private readonly flames: SpriteRun;
-  private readonly dots: SpriteRun;
-  private readonly puffs: SpriteRun;
+  private readonly flames: FireSprites;
+  private readonly puffs: FireSprites;
+  private readonly dots = new EmberDots();
   /** What lit the ground in the last drawn frame, for the light pass of the next one. */
   private readonly lights = new LightSiteList();
   private art: DamageEffectTextures | undefined;
@@ -47,9 +48,13 @@ export class FireBrush {
     parent: Container,
     private readonly loadArt: (() => DamageEffectTextures) | undefined,
   ) {
-    this.flames = new SpriteRun(parent, 0.5, FLAME_ANCHOR_Y);
-    this.dots = new SpriteRun(parent, 0.5, 0.5);
-    this.puffs = new SpriteRun(parent, 0.5, 0.5);
+    this.flames = new FireSprites(parent, 0.5, FLAME_ANCHOR_Y);
+    this.puffs = new FireSprites(parent, 0.5, 0.5);
+  }
+
+  /** The dots' layer, for the painter's order over the sprites. */
+  get embers(): Container {
+    return this.dots.container;
   }
 
   begin(renderTime: number): void {
@@ -70,6 +75,12 @@ export class FireBrush {
   ready(): boolean {
     this.art = this.loadArt?.();
     return this.art !== undefined && this.art.flames.length > 0;
+  }
+
+  /** The flames and smoke painted from now on belong to `id`'s fire of `kind`. */
+  source(kind: FireSource, id: number): void {
+    this.flames.from(kind, id);
+    this.puffs.from(kind, id);
   }
 
   /** One flame with its foot at the point; `widen` stretches it sideways and `lean` tilts it, radians. */
@@ -108,20 +119,18 @@ export class FireBrush {
     puff.zIndex = depth;
   }
 
-  dot(x: number, y: number, depth: number, size: number, alpha: number, tint: number): void {
+  dot(x: number, y: number, size: number, alpha: number, tint: number): void {
     if (alpha <= 0) return;
     const dot = this.dots.next();
-    dot.texture = Texture.WHITE;
     dot.position.set(x, y);
     dot.scale.set(size / Texture.WHITE.width);
     dot.alpha = alpha;
     dot.tint = tint;
-    dot.zIndex = depth;
   }
 
   /** Ember `i` of a run, bright and dark ones by turns. */
-  ember(i: number, x: number, y: number, depth: number, size: number, alpha: number): void {
-    this.dot(x, y, depth, size, alpha, i % 2 === 0 ? EMBER_BRIGHT : EMBER_DARK);
+  ember(i: number, x: number, y: number, size: number, alpha: number): void {
+    this.dot(x, y, size, alpha, i % 2 === 0 ? EMBER_BRIGHT : EMBER_DARK);
   }
 
   light(kind: 'fire' | 'burningArrow', seed: number, x: number, y: number): void {
@@ -138,49 +147,5 @@ export class FireBrush {
     this.flames.destroy();
     this.dots.destroy();
     this.puffs.destroy();
-  }
-}
-
-/** Sprites of one kind handed out in draw order and kept: a frame takes the first `used`, and the ones
- *  the frame before took beyond that are hidden. */
-class SpriteRun {
-  private readonly sprites: Sprite[] = [];
-  private used = 0;
-  private shown = 0;
-
-  constructor(
-    private readonly parent: Container,
-    private readonly anchorX: number,
-    private readonly anchorY: number,
-  ) {}
-
-  begin(): void {
-    this.used = 0;
-  }
-
-  next(): Sprite {
-    let sprite = this.sprites[this.used];
-    if (sprite === undefined) {
-      sprite = worldBatched(new Sprite());
-      sprite.anchor.set(this.anchorX, this.anchorY);
-      this.parent.addChild(sprite);
-      this.sprites.push(sprite);
-    }
-    this.used++;
-    sprite.visible = true;
-    return sprite;
-  }
-
-  end(): void {
-    for (let i = this.used; i < this.shown; i++) {
-      const sprite = this.sprites[i];
-      if (sprite !== undefined) sprite.visible = false;
-    }
-    this.shown = this.used;
-  }
-
-  destroy(): void {
-    for (const sprite of this.sprites) sprite.destroy();
-    this.sprites.length = 0;
   }
 }
