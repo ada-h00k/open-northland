@@ -30,6 +30,7 @@ import { type GamePhase, gamePhase } from '../game-phase.js';
 import { seatHerdKept, seatNation } from '../herd.js';
 import { type JoineryRole, joineryRoles } from '../joinery-role.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
+import { bareSoldiersOf } from '../military/outfit.js';
 import { seatNeedsShips } from '../sea-route.js';
 import { type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 import { type BagUse, bagUseOf } from './bag-users.js';
@@ -636,6 +637,7 @@ function stockReads(world: World, ctx: SystemContext, player: number, reads: Sea
   const { supply, earned } = reads;
   let counters: AssistantCounterValues | null | undefined;
   let lean: NationLean | undefined;
+  let bare: number | undefined;
   const bags = new Map<number, BagUse>();
   return {
     typeOf: (id) => goodTypeByContentId(ctx.content, id)?.typeId,
@@ -667,6 +669,10 @@ function stockReads(world: World, ctx: SystemContext, player: number, reads: Sea
       let recruits = 0;
       for (const kind of needCounters(need)) recruits += counters?.[kind].value ?? 0;
       return recruits;
+    },
+    bareSoldiers() {
+      bare ??= bareSoldiersOf(world, ctx, player);
+      return bare;
     },
   };
 }

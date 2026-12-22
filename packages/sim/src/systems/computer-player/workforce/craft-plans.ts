@@ -334,11 +334,13 @@ const PARCHMENT_WANT: StockWant = parchments(PARCHMENTS_AHEAD);
 
 /** Owner ruling: on a seat rich in iron leather armour is only the defence amulet's input and the army's
  *  armour until plate is earned; the tailors keep shoes in stock and sew the wanted goods for stock past
- *  their wants. Tunics stand in for the leather armour until plate is earned. */
+ *  their wants. Tunics stand in for the leather armour until plate is earned. From then on leather armour
+ *  still dresses the soldiers the smiths have left without any (authored). */
 const IRON_ARMS_TAILOR: StockCraftPlan = {
   wants: [
     { goods: ['armor_leather'], target: ARMY_ARMOUR, counts: ARMOUR_GOOD_IDS, until: 'armor_plate' },
     { goods: ['armor_wool'], target: ARMY_ARMOUR, counts: ARMOUR_GOOD_IDS, until: 'armor_plate' },
+    { goods: ['armor_leather'], target: { kind: 'bareSoldiers' }, counts: ARMOUR_GOOD_IDS },
     ...SHOES_WANTS,
     { goods: ['armor_leather'], target: INPUT_BUFFER },
     PARCHMENT_WANT,

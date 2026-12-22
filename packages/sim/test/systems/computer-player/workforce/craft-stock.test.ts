@@ -40,6 +40,7 @@ function reads(
     units: (good) => stock[good] ?? 0,
     consumers: (good) => (good === SHORT ? SHORT_CONSUMERS : 0),
     recruits: (need) => recruits[need] ?? 0,
+    bareSoldiers: () => 0,
     earned: () => true,
     readying: () => false,
     shortPct: () => 0,
@@ -87,6 +88,20 @@ describe('stock-driven craft seats', () => {
       stockSeats(PLAN, reads({ [SPEAR]: units }), [SPEAR], [[SWORD, SPEAR]]).seats;
     expect(work(ARMY_RESERVE_UNITS - band)).toEqual([['sword', 'spear']]);
     expect(work(ARMY_RESERVE_UNITS - band - 1)).toEqual([['spear']]);
+  });
+
+  it('arms the soldiers who serve without armour beside the recruits', () => {
+    const armoured = (stock: number, bare: number) =>
+      stockSeats(
+        PLAN,
+        reads({ [PLATE]: stock }, { armour: 2 }, { bareSoldiers: () => bare }),
+        [PLATE],
+        [[PLATE]],
+      ).seats[0];
+    const line = 2 + ARMY_RESERVE_UNITS;
+    expect(armoured(line, 0)).not.toBe(armoured(line, 3));
+    expect(armoured(line, 3)).toEqual(['plate']);
+    expect(armoured(line + 3, 3)).toEqual(armoured(line, 0));
   });
 
   it("splits a class's recruits by the nation's share of short weapons, each kind with its own reserve", () => {

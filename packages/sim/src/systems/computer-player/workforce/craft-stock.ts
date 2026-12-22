@@ -13,8 +13,8 @@ export type WeaponKind = 'short' | 'long';
 
 /** What a want holds its stock to. */
 export type StockTarget =
-  /** The recruits still to arm ({@link ArmyNeed}) plus {@link ARMY_RESERVE_UNITS}, or plus `readyStock`
-   *  once the seat readies its army for its deadline ({@link StockReads.readying}). With a `weapon`
+  /** The recruits still to arm ({@link ArmyNeed}), for armour the soldiers wearing none too
+   *  ({@link StockReads.bareSoldiers}), plus {@link ARMY_RESERVE_UNITS}, or plus `readyStock` once the seat readies its army for its deadline ({@link StockReads.readying}). With a `weapon`
    *  only that kind's share of the men ({@link StockReads.shortPct}), beside a whole reserve of its own,
    *  which the draft needs in store before it turns to the kind. */
   | {
@@ -23,6 +23,8 @@ export type StockTarget =
       readonly readyStock?: number;
       readonly weapon?: WeaponKind;
     }
+  /** A unit for each soldier wearing no armour. */
+  | { readonly kind: 'bareSoldiers' }
   /** A unit for each of the seat's men the good serves who carries none ({@link StockReads.bag}), counting
    *  at most `most` of them at once, so a large army's want does not outgrow the others, plus `spare`
    *  units. With `pct` only that share of the men is to carry one. */
@@ -79,6 +81,8 @@ export interface StockReads {
   consumers(good: number): number;
   /** The recruits the seat's assistant counters still have to arm for `need`. */
   recruits(need: ArmyNeed): number;
+  /** The seat's armed soldiers who wear no armour. */
+  bareSoldiers(): number;
   /** Whether the seat may make the good with this content id (its experience gates). */
   earned(id: string): boolean;
   /** Whether the seat readies its army for its military deadline: the arms go into stock ahead of it. */
@@ -138,9 +142,12 @@ function targetUnits(reads: StockReads, target: StockTarget, goods: readonly num
     case 'army': {
       const pct = weaponPct(reads, target);
       const ready = target.readyStock !== undefined && reads.readying() ? target.readyStock : 0;
-      const men = shareOf(reads.recruits(target.need), pct);
+      const bare = target.need === 'armour' ? reads.bareSoldiers() : 0;
+      const men = shareOf(reads.recruits(target.need) + bare, pct);
       return pct === 0 ? 0 : men + Math.max(ARMY_RESERVE_UNITS, shareOf(ready, pct));
     }
+    case 'bareSoldiers':
+      return reads.bareSoldiers();
     case 'bagged': {
       let units = target.spare ?? 0;
       for (const good of goods) {
