@@ -1,5 +1,6 @@
+import type { ContentSet } from '@open-northland/data';
 import { computerModuleRuns } from '../../../components/ai/control.js';
-import { Building, storePriorityGoods } from '../../../components/index.js';
+import { Building, type SettlerIdentity, storePriorityGoods } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
@@ -8,7 +9,13 @@ import { spokenFor } from '../../ai-shared/military/errand.js';
 import type { SystemContext } from '../../context.js';
 import { mayCoinDrillAt } from '../../orders/coin-drill.js';
 import { unclaimedSeats } from '../../orders/training-seats.js';
-import { drillCoinGood } from '../../progression/coin-drill.js';
+import {
+  coinDrillClip,
+  coinDrillCoinsOf,
+  coinDrillLimitOf,
+  coinDrillPointsOf,
+  drillCoinGood,
+} from '../../progression/coin-drill.js';
 import { isBarracks, isSoldier, settlerIdentity } from '../../readviews/index.js';
 import { soldierMayCoinDrill } from '../../settlers/drives/coin-drill.js';
 import { freeDrillCoins } from '../../settlers/drives/coin-drill-coins.js';
@@ -22,7 +29,12 @@ import { seatBarracksOf } from '../base.js';
 // porters fetching them as a priority good, and drills the idle soldiers standing near a barracks that
 // holds a free coin. The counts and the reach are authored.
 
-/** From how many soldiers who may still drill the seat posts a second porter, and a third. */
+/** The coins that take a fresh soldier to the usual drill limit, the course the porter counts below are
+ *  authored for: two terms of 25 points to 50. */
+const USUAL_COURSE_COINS = 2;
+
+/** From how many soldiers who may still drill the seat posts a second porter, and a third. A nation whose
+ *  course costs more coins reaches both with fewer men. */
 export const SECOND_DRILL_PORTER_DRILLERS = 10;
 export const THIRD_DRILL_PORTER_DRILLERS = 20;
 
@@ -37,28 +49,39 @@ const DRILL_PORTERS_BY_DRILLERS: readonly { readonly drillers: number; readonly 
  *  walk from the rally ground beside it, never a march across the settlement. */
 export const COIN_DRILL_REACH_NODES = 30;
 
-/** How many of `player`'s home soldiers may still coin-drill ({@link soldierMayCoinDrill}). Work scales
- *  with the seat's settlers, as the census's does. */
-function seatDrillerCount(world: World, ctx: SystemContext, player: number): number {
-  let count = 0;
+/** The coins a fresh soldier's whole course costs, to his nation's drill limit. */
+function courseCoins(content: ContentSet, soldier: SettlerIdentity): number {
+  const clip = coinDrillClip(content, soldier);
+  const points = clip === undefined ? 0 : coinDrillPointsOf(clip);
+  if (clip === undefined || points <= 0) return 0;
+  return Math.ceil(coinDrillLimitOf(content, soldier.tribe) / points) * coinDrillCoinsOf(clip);
+}
+
+/** The course coins ({@link courseCoins}) of `player`'s home soldiers who may still coin-drill
+ *  ({@link soldierMayCoinDrill}). Work scales with the seat's settlers, as the census's does. */
+function seatCourseCoins(world: World, ctx: SystemContext, player: number): number {
+  let coins = 0;
   const settlers = homeSettlers(world, ctx, player);
   for (let i = 0; i < settlers.length; i++) {
     const e = settlers[i] as Entity;
     const settler = settlerIdentity(world, ctx.content, e);
-    if (isSoldier(world, ctx.content, e) && soldierMayCoinDrill(world, ctx, e, settler)) count++;
+    if (isSoldier(world, ctx.content, e) && soldierMayCoinDrill(world, ctx, e, settler)) {
+      coins += courseCoins(ctx.content, settler);
+    }
   }
-  return count;
+  return coins;
 }
 
 /**
  * The porters `player` posts at its barracks for the drill coins: none while the military module does
  * not run, no barracks stands, the content has no coin or no soldier may still drill; else one, two from
- * {@link SECOND_DRILL_PORTER_DRILLERS} such soldiers and three from {@link THIRD_DRILL_PORTER_DRILLERS}.
+ * {@link SECOND_DRILL_PORTER_DRILLERS} such soldiers and three from {@link THIRD_DRILL_PORTER_DRILLERS},
+ * each man counted by the coins of his nation's course against {@link USUAL_COURSE_COINS}.
  */
 export function coinDrillPorters(world: World, ctx: SystemContext, player: number): number {
   if (!computerModuleRuns(world, player, 'military')) return 0;
   if (drillCoinGood(ctx.content) === undefined || seatBarracksOf(world, ctx, player) === null) return 0;
-  const drillers = seatDrillerCount(world, ctx, player);
+  const drillers = Math.ceil(seatCourseCoins(world, ctx, player) / USUAL_COURSE_COINS);
   return DRILL_PORTERS_BY_DRILLERS.find((step) => drillers >= step.drillers)?.porters ?? 0;
 }
 

@@ -24,6 +24,7 @@ import { COIN_DRILL_LIMIT } from '../../../../src/systems/progression/coin-drill
 import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../../src/systems/progression/experience.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
+import { withNationTraits } from '../../../fixtures/content/nation.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { grassCellMap } from '../../../fixtures/terrain.js';
@@ -51,7 +52,7 @@ const BARRACKS_SEATS = 3;
 const MAP = { width: 48, height: 16 } as const;
 const BARRACKS_AT = { x: 4, y: 6 } as const;
 
-function drillContent(): ContentSet {
+function drillContent(pointsPerCoin = POINTS_PER_COIN): ContentSet {
   const base = testContent();
   const viking = base.tribes[0];
   if (viking === undefined) throw new Error('fixture tribe missing');
@@ -95,7 +96,7 @@ function drillContent(): ContentSet {
           length: TRAIN_CLIP_TICKS,
           events: [
             { at: COIN_FRAME, type: 30, value: -1 },
-            { at: POINTS_FRAME, type: 29, value: POINTS_PER_COIN },
+            { at: POINTS_FRAME, type: 29, value: pointsPerCoin },
           ],
         },
       ],
@@ -116,8 +117,9 @@ function drillContent(): ContentSet {
 function seatSim(
   modules: Parameters<typeof computerModuleEnables>[0] = {},
   computerEnabled = true,
+  content = drillContent(),
 ): Simulation {
-  const sim = new Simulation({ seed: 1, content: drillContent(), map: grassCellMap(MAP.width, MAP.height) });
+  const sim = new Simulation({ seed: 1, content, map: grassCellMap(MAP.width, MAP.height) });
   sim.world.add(sim.world.create(), AiControl, {
     player: SEAT,
     computerEnabled,
