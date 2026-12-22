@@ -46,27 +46,22 @@ import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
 import { type ReachableStockUnits, seatArmsStock } from '../military/outfit.js';
 import { isLiveFighter } from '../military/points.js';
 import { militaryOrdersOf } from '../strategy/military.js';
+import { type FieldClass, type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 import { COLLECTED_GOOD_IDS, fedAhead } from './collectors/index.js';
 import { productsOf } from './craft-goods.js';
+import {
+  GARRISON_WEAPON_INTENTS,
+  isMixedClass,
+  isWeaponIntent,
+  SHOP_INPUT_RESERVE,
+  type WeaponOrderChange,
+  type WeaponVetoChange,
+  weaponOrderChanges,
+  weaponsShopsTake,
+  weaponTribes,
+  weaponVetoChanges,
+} from './recruit-weapons.js';
 import type { SeatSupply } from './supply.js';
-
-/** The army's armed classes; publication order breaks a draft tie, leaving the odd man in reach. */
-const GARRISON_WEAPON_INTENTS = [
-  'trainSword',
-  'trainBow',
-  'trainSpear',
-] as const satisfies readonly AssistantRecruitIntent[];
-type GarrisonWeaponIntent = (typeof GARRISON_WEAPON_INTENTS)[number];
-
-/** The field army's weapon mix while a store can arm every class (authored): four archers to three
- *  swordsmen and three spearmen. Over fewer armable classes the field splits evenly, so a stalled weapon
- *  line leaves the rest half and half. The archers posted to towers leave the field for good and are not
- *  counted. */
-const FULL_FIELD_SHARES: Readonly<Record<GarrisonWeaponIntent, number>> = {
-  trainSword: 3,
-  trainBow: 4,
-  trainSpear: 3,
-};
 
 /** Every counter this rung owns: the armed classes plus `trainSoldiers`, the weaponless base class
  *  the drill enlists into - the fallback for a seat that can arm nobody and has no weapon shop yet. */
@@ -100,6 +95,8 @@ export function underAttack(world: World, player: number): boolean {
 export interface GarrisonArms {
   /** The weapon veto changes the seat still needs ({@link weaponVetoChanges}); the draft publishes them. */
   readonly vetoChanges: readonly WeaponVetoChange[];
+  /** The {@link weaponOrderChanges} the seat still needs, judged when asked. */
+  orderChanges(): readonly WeaponOrderChange[];
   /** The classes a draft splits over ({@link draftingClasses}), judged once, for the first man asked about. */
   classesFor(barracks: Entity, next: Entity): readonly AssistantRecruitIntent[];
   /** The seat's {@link bachelorSurplus}, counted once for the floor and the draft. */
@@ -109,7 +106,9 @@ export interface GarrisonArms {
   /** The seat's bare soldiers ({@link isBareSoldier}), listed once for the floor and the draft. */
   bare(): readonly Entity[];
   /** The {@link weaponRoom} for `next`'s tribe, judged once, for the first man asked about. */
-  roomFor(next: Entity): ReadonlyMap<GarrisonWeaponIntent, number>;
+  roomFor(next: Entity): ReadonlyMap<FieldClass, number>;
+  /** The seat's {@link fieldFighters}, listed once for the class split and the weapon orders. */
+  field(): readonly Entity[];
   /** The seat's {@link unpaidBookings}, listed once for every count that reads them. */
   bookings(): readonly Entity[];
 }
@@ -127,7 +126,9 @@ export function garrisonArms(
     unpaid ??= unpaidBookings(world, ctx, player);
     return unpaid;
   };
-  const vetoChanges = weaponVetoChanges(world, ctx, player, vetoed, profile, stock, bookings);
+  const vetoChanges = weaponVetoChanges(world, ctx, player, vetoed, profile, stock, () =>
+    bookedByIntent(world, bookings()),
+  );
   // The changes land a tick later, so this decision's draft already judges the arms as they will stand.
   const judged = [
     ...vetoed.filter((good) => !vetoChanges.some((c) => c.goodType === good && !c.vetoed)),
@@ -137,9 +138,21 @@ export function garrisonArms(
   let surplus: number | undefined;
   let onHand: number | undefined;
   let bare: readonly Entity[] | undefined;
-  let room: ReadonlyMap<GarrisonWeaponIntent, number> | undefined;
+  let room: ReadonlyMap<FieldClass, number> | undefined;
+  let fighters: readonly Entity[] | undefined;
+  const field = (): readonly Entity[] => {
+    fighters ??= fieldFighters(world, ctx, player);
+    return fighters;
+  };
+  let inputs: ReadonlySet<number> | undefined;
+  const shopInputs = (): ReadonlySet<number> => {
+    inputs ??= weaponsShopsTake(world, ctx, player);
+    return inputs;
+  };
   return {
     vetoChanges,
+    orderChanges: () => weaponOrderChanges(world, ctx, player, profile, stock, shopInputs, field),
+    field,
     classesFor: (barracks, next) => {
       classes ??= draftingClasses(world, ctx, player, barracks, next, judged);
       return classes;
@@ -157,7 +170,15 @@ export function garrisonArms(
       return bare;
     },
     roomFor: (next) => {
-      room ??= weaponRoom(world, ctx, world.get(next, Settler).tribe, judged, stock, bookings());
+      room ??= weaponRoom(
+        world,
+        ctx,
+        world.get(next, Settler).tribe,
+        judged,
+        stock,
+        shopInputs(),
+        bookings(),
+      );
       return room;
     },
     bookings,
@@ -172,8 +193,8 @@ function armsStockOf(world: World, ctx: SystemContext, player: number): Reachabl
 
 /**
  * Per armed class, the weapons the seat's recruits can fetch ({@link armsStockOf}) that its arming would hand
- * out ({@link armingGoodPreference} past the `vetoed` goods), less the class's recruits already booked and
- * waiting for one. The draft takes no more men into a class than this: a recruit drilled past the arms in
+ * out ({@link armingGoodPreference} past the `vetoed` goods), less {@link SHOP_INPUT_RESERVE} of a mixed
+ * class's weapon among `shopInputs` and less the class's recruits already booked and waiting for one. The draft takes no more men into a class than this: a recruit drilled past the arms in
  * stock waits unarmed at the barracks and fights bare when the settlement is raided.
  */
 function weaponRoom(
@@ -182,13 +203,17 @@ function weaponRoom(
   tribe: number,
   vetoed: readonly number[],
   stock: ReachableStockUnits,
+  shopInputs: ReadonlySet<number>,
   bookings: readonly Entity[],
-): ReadonlyMap<GarrisonWeaponIntent, number> {
+): ReadonlyMap<FieldClass, number> {
   const waiting = bookedByIntent(world, bookings);
-  const room = new Map<GarrisonWeaponIntent, number>();
+  const room = new Map<FieldClass, number>();
   for (const intent of GARRISON_WEAPON_INTENTS) {
     let units = 0;
-    for (const good of armingGoodPreference(ctx.content, tribe, intent, vetoed)) units += stock.units(good);
+    for (const good of armingGoodPreference(ctx.content, tribe, intent, vetoed)) {
+      const kept = isMixedClass(intent) && shopInputs.has(good) ? SHOP_INPUT_RESERVE : 0;
+      units += Math.max(0, stock.units(good) - kept);
+    }
     room.set(intent, Math.max(0, units - (waiting.get(intent) ?? 0)));
   }
   return room;
@@ -374,7 +399,10 @@ export function trainGarrison(
   const vetoes = arms.vetoChanges.map(
     ({ goodType, vetoed }): PlayerCommand => ({ kind: 'setAssistantWeaponVeto', player, goodType, vetoed }),
   );
-  return [...vetoes, ...counters];
+  const orders = arms
+    .orderChanges()
+    .map(({ intent, order }): PlayerCommand => ({ kind: 'setAssistantWeaponOrder', player, intent, order }));
+  return [...vetoes, ...orders, ...counters];
 }
 
 /** The weapons the armed `classes` still hold for new recruits once the bare soldiers, armed first, have
@@ -425,116 +453,13 @@ function armyOnHand(world: World, ctx: SystemContext, player: number, bookings: 
   return armed + drilling.length;
 }
 
-/** One weapon good to veto or to release on the seat. */
-export interface WeaponVetoChange {
-  readonly goodType: number;
-  readonly vetoed: boolean;
-}
-
-/** How many of a class's best weapons beyond its recruits waiting for one the seat holds before it vetoes
- *  the class's weaker ones (authored): a few in hand, so the next draft finds them. On magiczny_las a
- *  veto at the first long sword was lifted again as soon as a recruit took it, up to ten veto commands a
- *  seat in 83 game minutes. */
-export const WEAPON_VETO_STOCK_MARGIN = 3;
-
-/** Below this stock of a class's best weapon a standing veto on its weaker ones is lifted (authored): the
- *  last one gone, so the class is armed with what the seat has rather than not at all. */
-const WEAPON_VETO_LIFT_STOCK = 1;
-
-/**
- * The AI arms its recruits only with each class's best weapon (authored): short swords, wooden spears and
- * short bows would field weak men, and the short swords and wooden spears its own shops make are inputs to
- * amulets and iron spears. A weaker good ({@link weakerWeaponGoods}) is vetoed once the seat's recruits can
- * fetch enough of a best weapon it ranks below ({@link armsStockOf}) to arm that class's waiting recruits and
- * {@link WEAPON_VETO_STOCK_MARGIN} more, and the veto is lifted only when no best weapon above it is left
- * ({@link WEAPON_VETO_LIFT_STOCK}), so the veto does not flip with every weapon forged and taken. A seat
- * whose smiths have yet to forge the long sword arms with the short one meanwhile (owner ruling: the smith
- * opens on the short sword, the long sword comes later). The changes from the seat's `vetoed` goods; none
- * while the military module is off, and an easy seat ({@link ComputerProfile.weakerWeapons}) wants no veto.
- */
-function weaponVetoChanges(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  vetoed: readonly number[],
-  profile: ComputerProfile,
-  stock: ReachableStockUnits,
-  bookings: () => readonly Entity[],
-): readonly WeaponVetoChange[] {
-  if (!computerModuleRuns(world, player, 'military')) return [];
-  const marks = profile.weakerWeapons ? null : bestWeaponMarks(world, ctx, stock, bookings());
-  const changes: WeaponVetoChange[] = [];
-  for (const goodType of weakerWeaponGoods(ctx.content)) {
-    const held = vetoed.includes(goodType);
-    const want = marks === null ? false : held ? !marks.lift.has(goodType) : marks.veto.has(goodType);
-    if (want !== held) changes.push({ goodType, vetoed: want });
-  }
-  return changes;
-}
-
-/** The weaker weapon goods some armed class may veto now ({@link WEAPON_VETO_STOCK_MARGIN}), and those every
- *  class ranking them below its best has run out of ({@link WEAPON_VETO_LIFT_STOCK}). */
-interface BestWeaponMarks {
-  readonly veto: ReadonlySet<number>;
-  readonly lift: ReadonlySet<number>;
-}
-
-function bestWeaponMarks(
-  world: World,
-  ctx: SystemContext,
-  stock: ReachableStockUnits,
-  bookings: readonly Entity[],
-): BestWeaponMarks {
-  const weaker = new Set(weakerWeaponGoods(ctx.content));
-  const waiting = bookedByIntent(world, bookings);
-  const veto = new Set<number>();
-  const kept = new Set<number>();
-  for (const tribe of weaponTribes(ctx.content)) {
-    for (let i = 0; i < GARRISON_WEAPON_INTENTS.length; i++) {
-      const intent = GARRISON_WEAPON_INTENTS[i];
-      if (intent === undefined) continue;
-      const [strongest, ...rest] = armingGoodPreference(ctx.content, tribe, intent, []);
-      if (strongest === undefined) continue;
-      const units = stock.units(strongest);
-      const covers = units >= (waiting.get(intent) ?? 0) + WEAPON_VETO_STOCK_MARGIN;
-      for (let j = 0; j < rest.length; j++) {
-        const good = rest[j] as number;
-        if (!weaker.has(good)) continue;
-        if (covers) veto.add(good);
-        if (units >= WEAPON_VETO_LIFT_STOCK) kept.add(good);
-      }
-    }
-  }
-  return { veto, lift: new Set([...weaker].filter((good) => !kept.has(good))) };
-}
-
-const weakerWeaponsByContent = new WeakMap<ContentSet, readonly number[]>();
-
-/** The weapon goods, ascending, that some tribe's armed class ranks below its best and none ranks best. */
-function weakerWeaponGoods(content: ContentSet): readonly number[] {
-  const known = weakerWeaponsByContent.get(content);
-  if (known !== undefined) return known;
-  const best = new Set<number>();
-  const weaker = new Set<number>();
-  for (const tribe of weaponTribes(content)) {
-    for (const intent of GARRISON_WEAPON_INTENTS) {
-      const [strongest, ...rest] = armingGoodPreference(content, tribe, intent, []);
-      if (strongest !== undefined) best.add(strongest);
-      for (const good of rest) weaker.add(good);
-    }
-  }
-  const goods = [...weaker].filter((good) => !best.has(good)).sort((a, b) => a - b);
-  weakerWeaponsByContent.set(content, goods);
-  return goods;
-}
-
 /**
  * The wanted value per counter: its own unpaid bookings ({@link bookedByIntent}) plus a share of the seat's
  * bare-handed soldiers, whom the dispatcher arms before it drafts anyone ({@link isBareSoldier}), and of
  * the `draftable` men (the army floor's first, then the spare), so the headroom the dispatcher sees
  * (`counter - bookings`) sums to exactly that number. Each man goes to the armable class furthest below
- * its field share ({@link fieldedByIntent}, {@link FULL_FIELD_SHARES}), the earlier class on a tie, and no
- * class takes more men than its {@link weaponRoom}. A seat that can arm none of them leaves its bare
+ * its nation's part of the field ({@link fieldedByIntent}, `strategy/nation-lean.ts`), the earlier class on
+ * a tie, and no class takes more men than its {@link weaponRoom}. A seat that can arm none of them leaves its bare
  * soldiers as they stand and drafts by {@link draftingClasses}' fallback: `trainSoldiers`, or nobody.
  */
 function standingOrder(
@@ -568,9 +493,10 @@ function standingOrder(
     wants.set(intent, (wants.get(intent) ?? 0) - out);
   }
   if (classes.length === 0) return wants;
-  const fielded = fieldedByIntent(world, ctx, player, booked);
+  const fielded = fieldedByIntent(world, ctx, arms.field(), booked);
+  const parts = seatNationLean(world, ctx, player).field;
   const room = new Map(arms.roomFor(judged));
-  shareOut(bare.length, classes.filter(isWeaponIntent), fielded, wants, room);
+  shareOut(bare.length, classes.filter(isWeaponIntent), parts, fielded, wants, room);
   // The empty towers take their first archer ahead of the field share. Those archers are posted before
   // any band marches, so the field split below still counts only the men who stay in it.
   const towerBows = classes.includes('trainBow')
@@ -584,7 +510,7 @@ function standingOrder(
     wants.set('trainBow', (wants.get('trainBow') ?? 0) + towerBows);
     room.set('trainBow', (room.get('trainBow') ?? 0) - towerBows);
   }
-  shareOut(allowance - Math.max(0, towerBows), classes, fielded, wants, room);
+  shareOut(allowance - Math.max(0, towerBows), classes, parts, fielded, wants, room);
   return wants;
 }
 
@@ -608,19 +534,20 @@ function emptyTowers(world: World, ctx: SystemContext, player: number): number {
   return towers.filter((t) => !held.has(t)).length;
 }
 
-/** Add `count` men to `wants`, each to the class of `classes` furthest below its field share in `fielded`,
- *  which counts him there, while the class keeps `room` ({@link weaponRoom}), which he spends. Full shares
- *  apply only over all three armed classes. Men past every armed class's room are not added. */
+/** Add `count` men to `wants`, each to the class of `classes` furthest below its part of the field (`parts`)
+ *  in `fielded`, which counts him there, while the class keeps `room` ({@link weaponRoom}), which he spends.
+ *  Classes the seat cannot arm leave the others their proportion. Men past every armed class's room are not
+ *  added. */
 function shareOut(
   count: number,
   classes: readonly AssistantRecruitIntent[],
+  parts: NationLean['field'],
   fielded: Map<AssistantRecruitIntent, number>,
   wants: Map<AssistantRecruitIntent, number>,
-  room: Map<GarrisonWeaponIntent, number>,
+  room: Map<FieldClass, number>,
 ): void {
   if (count === 0 || classes.length === 0) return;
-  const full = GARRISON_WEAPON_INTENTS.every((intent) => classes.includes(intent));
-  const shares = classes.map((intent) => (full && isWeaponIntent(intent) ? FULL_FIELD_SHARES[intent] : 1));
+  const shares = classes.map((intent) => (isWeaponIntent(intent) ? parts[intent] : 1));
   const standing = classes.map((intent) => fielded.get(intent) ?? 0);
   // standing / share compared by cross-multiplication, so the pick stays in integers.
   const behind = (i: number, j: number): boolean =>
@@ -641,21 +568,8 @@ function shareOut(
   }
 }
 
-function isWeaponIntent(intent: AssistantRecruitIntent): intent is GarrisonWeaponIntent {
-  return (GARRISON_WEAPON_INTENTS as readonly AssistantRecruitIntent[]).includes(intent);
-}
-
-/**
- * The seat's field army per armed class: its fighters outside the towers, by the class of the weapon they
- * fight with, plus each class's unpaid bookings. A booked man still waiting for his weapon counts only as
- * the booking, and a fighter of another class or none counts for no class.
- */
-function fieldedByIntent(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  booked: ReadonlyMap<AssistantRecruitIntent, number>,
-): Map<AssistantRecruitIntent, number> {
+/** The seat's fighters outside the towers, less the booked men still waiting for a weapon. */
+function fieldFighters(world: World, ctx: SystemContext, player: number): readonly Entity[] {
   const field: Entity[] = [];
   const settlers = homeSettlers(world, ctx, player);
   for (let j = 0; j < settlers.length; j++) {
@@ -665,6 +579,20 @@ function fieldedByIntent(
     if (world.tryGet(e, AssistantRecruit)?.armed === false) continue;
     field.push(e);
   }
+  return field;
+}
+
+/**
+ * The seat's `field` army ({@link fieldFighters}) per armed class, by the class of the weapon each man fights
+ * with, plus each class's unpaid bookings. A fighter of another class or none counts for no class. The
+ * archers posted to towers leave the field for good and are not counted.
+ */
+function fieldedByIntent(
+  world: World,
+  ctx: SystemContext,
+  field: readonly Entity[],
+  booked: ReadonlyMap<AssistantRecruitIntent, number>,
+): Map<AssistantRecruitIntent, number> {
   const fielded = new Map<AssistantRecruitIntent, number>();
   for (let j = 0; j < GARRISON_WEAPON_INTENTS.length; j++) {
     const intent = GARRISON_WEAPON_INTENTS[j];
@@ -733,11 +661,6 @@ function weaponShopTypes(ctx: SystemContext): ReadonlySet<number> {
   );
   weaponShopsByContent.set(ctx.content, shops);
   return shops;
-}
-
-/** The tribes some weapon row names. */
-function weaponTribes(content: ContentSet): ReadonlySet<number> {
-  return new Set(content.weapons.flatMap((w) => (w.tribeType === undefined ? [] : [w.tribeType])));
 }
 
 /** The spare men the dispatcher could still draft, in its own draft order. Men already booked are not

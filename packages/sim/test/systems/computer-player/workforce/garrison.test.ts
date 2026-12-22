@@ -1,3 +1,4 @@
+import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { aiControlEntity, ComputerStrategy, type MilitaryRule } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
@@ -9,6 +10,7 @@ import {
   claimArmyFloor,
   garrisonArms,
 } from '../../../../src/systems/computer-player/workforce/garrison.js';
+import { SHOP_INPUT_RESERVE } from '../../../../src/systems/computer-player/workforce/recruit-weapons.js';
 import type { SystemContext } from '../../../../src/systems/context.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
@@ -99,8 +101,9 @@ describe('the draft and the empty towers', () => {
   function wants(
     towers: number,
     arms = { swords: SPARE, bows: SPARE },
+    nation?: number,
+    content = armedContent(),
   ): { trainSword: number; trainBow: number } {
-    const content = armedContent();
     const sim = new Simulation({ seed: 1, content, map: grassNodeMap(128, 32) });
     sim.enqueueSetup({
       kind: 'placeBuilding',
@@ -128,6 +131,9 @@ describe('the draft and the empty towers', () => {
         owner: SEAT,
       });
     }
+    if (nation !== undefined) {
+      sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [nation] });
+    }
     spawnMen(sim, SPARE, CIVILIST);
     makeAiSeat(sim, SEAT);
     sim.step();
@@ -144,10 +150,16 @@ describe('the draft and the empty towers', () => {
     const open = wants(0);
     const drafted = open.trainSword + open.trainBow;
     expect(drafted).toBeGreaterThan(TOWERS);
-    const rest = drafted - TOWERS;
-    expect(wants(TOWERS)).toEqual({
-      trainSword: Math.ceil(rest / 2),
-      trainBow: TOWERS + Math.floor(rest / 2),
-    });
+    const manned = wants(TOWERS);
+    expect(manned.trainSword + manned.trainBow).toBe(drafted);
+    // Three swordsmen to four archers, the mix of a seat of no named nation.
+    const fieldBows = ((drafted - TOWERS) * 4) / 7;
+    expect(Math.abs(manned.trainBow - TOWERS - fieldBows)).toBeLessThan(1);
+  });
+
+  it("drafts toward its nation's field army", () => {
+    const viking = wants(0, { swords: SPARE, bows: SPARE }, VIKING);
+    const lean = 5 / 8; // five swordsmen to three archers
+    expect(Math.abs(viking.trainSword - (viking.trainSword + viking.trainBow) * lean)).toBeLessThan(1);
   });
 });
