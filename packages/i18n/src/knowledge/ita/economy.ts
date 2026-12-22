@@ -404,7 +404,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Ogni annaffiatura fa salire di 1 stadio quel campo e i 6 campi vicini, quindi un campo ha bisogno al massimo di {{field.waterings}} annaffiature. Senza acqua un campo cresce anche da solo, ma lentamente: 1 stadio ogni {{field.stageSeconds}} s. Dopo il raccolto resta 1 pezzo di raccolto, e il punto si può seminare di nuovo.',
+          p: "Ogni annaffiatura fa salire di 1 stadio quel campo e i 6 campi vicini, quindi un campo ha bisogno al massimo di {{field.waterings}} annaffiature. Senza acqua un campo cresce anche da solo, ma lentamente: 1 stadio ogni {{field.stageSeconds}} s. Dopo la mietitura resta 1 pezzo di raccolto, o 2 quando l'esperienza del lavoratore porta un raccolto doppio ([[article:exp-work|Esperienza di lavoro]]), e il punto si può seminare di nuovo.",
         },
         {
           p: "Semina e annaffiatura non costano niente, nemmeno l'acqua.",

@@ -348,7 +348,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '每次澆水讓本田和6塊相鄰田各長1階段，所以一塊田最多澆{{field.waterings}}次。不澆水田地也會自己長，只是很慢：每{{field.stageSeconds}}秒長1階段。收割後留下1份收成，這塊地可以重新播種。',
+          p: '每次澆水讓本田和6塊相鄰田各長1階段，所以一塊田最多澆{{field.waterings}}次。不澆水田地也會自己長，只是很慢：每{{field.stageSeconds}}秒長1階段。收割後留下1份收成，工人的經驗帶來雙份收成時留下2份（見[[article:exp-work|工作經驗]]），這塊地可以重新播種。',
         },
         {
           p: '播種和澆水都不花東西，連水也不用。',

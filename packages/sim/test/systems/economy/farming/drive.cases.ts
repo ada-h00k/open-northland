@@ -219,12 +219,15 @@ describe('planFarmer - the drive ladder', () => {
     expect(sim.world.has(field, Crop)).toBe(false);
   });
 
-  it("a master's field always falls as a doubled sheaf, never onto the shelf of a full farm", () => {
+  it.each([
+    { reaper: 'novice', points: 0, sheaf: 1 },
+    { reaper: 'master', points: EXPERIENCE_MASTERY_POINTS, sheaf: 2 },
+  ])("a $reaper's field falls as a sheaf of $sheaf, never onto a full farm's shelf", ({ points, sheaf }) => {
     const sim = new Simulation({ seed: 1, content: contentWithStrokes(1), map: grassMap(8, 8) });
     const { farm, field, farmer } = plotAtCap(sim, { stage: STAGES });
     components.setStockAmount(sim.world, farm, WHEAT, FARM_WHEAT_CAP);
     granaryAt(sim, 7, 7); // room elsewhere, so the full farm goes on reaping
-    setTrackXp(sim.world, farmer, FARMER_TRACK, EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT);
+    setTrackXp(sim.world, farmer, FARMER_TRACK, points * EXPERIENCE_XP_PER_POINT);
 
     plannerSystem(sim.world, ctxOf(sim));
     sim.run(sim.world.get(farmer, components.CurrentAtomic).duration);
@@ -233,7 +236,7 @@ describe('planFarmer - the drive ladder', () => {
     const sheaves = [...sim.world.query(GroundDrop)].map((e) =>
       sim.world.get(e, Stockpile).amounts.get(WHEAT),
     );
-    expect(sheaves).toEqual([2]);
+    expect(sheaves).toEqual([sheaf]);
     expect(sim.world.get(farm, Stockpile).amounts.get(WHEAT)).toBe(FARM_WHEAT_CAP);
     expect(sim.world.has(farm, components.ProductionBonus)).toBe(false);
   });
