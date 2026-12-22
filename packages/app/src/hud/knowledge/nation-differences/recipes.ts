@@ -28,30 +28,29 @@ function formedDifferences(base: KnowledgeBase): readonly NationDifference[] {
   });
 }
 
-/** The goods some nations make from other ingredients, told by the ingredients that differ. */
+/** The goods some nations make from other ingredients, each told by those not every nation's recipe takes. */
 export function recipeDifferences(base: KnowledgeBase): readonly NationDifference[] {
-  const made = base.buildings.flatMap((house) =>
-    house.nationRecipes.flatMap(({ nations, recipe }) => {
-      const { madeGood } = recipe;
+  const made = base.buildings.flatMap((house) => {
+    const goods = new Set(house.nationRecipes.map(({ recipe }) => recipe.madeGood));
+    return [...goods].flatMap((madeGood) => {
       const common = house.recipes.find((row) => row.madeGood === madeGood);
       if (madeGood === null || common === undefined) return [];
-      const bill = (own: readonly GoodQuantity[], other: readonly GoodQuantity[]): string =>
-        own
-          .filter((row) => !holds(other, row))
-          .map((row) => `${goodSubject(base, row.goodType).text} ${amountText(row.amount)}`)
-          .join(', ');
-      const theirs = bill(recipe.namedInputs, common.namedInputs);
-      const usual = bill(common.namedInputs, recipe.namedInputs);
+      const own = house.nationRecipes.filter(({ recipe }) => recipe.madeGood === madeGood);
+      const bills = [common, ...own.map(({ recipe }) => recipe)].map((recipe) => recipe.namedInputs);
       return differencesOf(base, {
         group: 'economy',
         label: messages().knowledge.entry.nation.rows.ingredient,
         subjects: [goodSubject(base, madeGood)],
         better: 'neither',
         standard: 0,
-        read: (tribe) => (nations.includes(tribe) ? 1 : 0),
-        write: (own) => (own > 0 ? theirs : usual),
+        read: (tribe) => own.findIndex(({ nations }) => nations.includes(tribe)) + 1,
+        write: (index) =>
+          (bills[index] ?? [])
+            .filter((row) => !bills.every((bill) => holds(bill, row)))
+            .map((row) => `${goodSubject(base, row.goodType).text} ${amountText(row.amount)}`)
+            .join(', '),
       });
-    }),
-  );
+    });
+  });
   return [...made, ...formedDifferences(base)];
 }

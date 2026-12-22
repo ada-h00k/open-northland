@@ -128,6 +128,13 @@ describe('the Knowledge view', () => {
     expect(plays).toBe(before + 1);
   });
 
+  it('leaves nothing of its own on the page after dispose', () => {
+    mount();
+    view.dispose();
+    view.element.remove();
+    expect([...document.body.children]).toEqual([]);
+  });
+
   it('steps back through every move it made, tab by tab', () => {
     mount();
     expect((find('.kn-back') as HTMLButtonElement).disabled).toBe(true);

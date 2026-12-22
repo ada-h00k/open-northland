@@ -372,7 +372,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: '薩拉森的[[job:scout|偵察兵]]能看{{nation.saracen.scoutSight}}格：[[tribe:4|薩拉森人]]。',
+          p: '撒拉遜的[[job:scout|偵察兵]]能看{{nation.saracen.scoutSight}}格：[[tribe:4|撒拉遜人]]。',
           when: 'nation.saracen.scoutSight',
         },
       ],

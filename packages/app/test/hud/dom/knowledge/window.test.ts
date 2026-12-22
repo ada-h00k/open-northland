@@ -78,6 +78,14 @@ describe('the Knowledge window', () => {
     expect(opened).toHaveLength(1);
   });
 
+  it('disposes a view that arrives after the window is gone', async () => {
+    const { window, view } = mount();
+    window.show();
+    window.dispose();
+    await settle();
+    expect(view.dispose).toHaveBeenCalledOnce();
+  });
+
   it('asks the view to take Esc before the panel closes it', async () => {
     const { window, setLayers } = mount();
     expect(window.escape()).toBe(false);

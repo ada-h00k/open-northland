@@ -86,4 +86,17 @@ describe('nation differences', () => {
       ['bow'],
     ]);
   });
+
+  it('keep rows apart that stand on another measure or fold other numbers', () => {
+    const [plain] = rowsOf([7, 5, 5], { subject: 'sword' });
+    if (plain === undefined) throw new Error('the rule has no row');
+    const rows = [
+      plain,
+      { ...plain, gloss: 'against another thing' },
+      { ...plain, better: 'lower' as const },
+      { ...plain, folded: rowsOf([9, 5, 5]) },
+      { ...plain, folded: rowsOf([8, 5, 5]) },
+    ];
+    expect(mergeAlike(rows)).toHaveLength(rows.length);
+  });
 });

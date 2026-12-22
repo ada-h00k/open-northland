@@ -21,7 +21,7 @@ import type {
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
 import { rawCost, recipesOf } from './chains.js';
-import { isCatapult, isNamedHeroWeapon, shownWeapons, weaponsOf } from './combat.js';
+import { isCatapult, shownWeapons, weaponsOf } from './combat.js';
 import { nationHas } from './nations.js';
 
 export type EntryCategory =
@@ -401,27 +401,29 @@ export function huntWeapons(
   };
 }
 
-/** A tribe's weapons in table order: the catapult is a vehicle's shot, so it closes the list. */
+/** The vehicle `tribe` builds whose crew fires as `jobType`. */
+export const engineOf = (
+  base: KnowledgeBase,
+  jobType: number | null,
+  tribe: number,
+): KnowledgeVehicle | undefined =>
+  base.vehicles.find(
+    (vehicle) => vehicle.jobType === jobType && nationHas(base, { kind: 'vehicle', id: vehicle.id }, tribe),
+  );
+
+/** A tribe's weapons in table order: the catapult is a vehicle's shot, so it closes the list at the damage
+ *  of the engine the tribe builds. */
 export function tribeWeapons(base: KnowledgeBase, tribe: number): readonly KnowledgeWeapon[] {
   const rows = shownWeapons(base, tribe);
-  return [...rows.filter((w) => !isCatapult(w)), ...rows.filter(isCatapult)];
-}
-
-/** A tribe's heroes: the rows held by a hero's job, whatever the row's own id says. */
-export function tribeHeroes(base: KnowledgeBase, tribe: number): readonly KnowledgeWeapon[] {
-  const seen = new Set<number>();
-  return weaponsOf(base, tribe).filter((w) => {
-    if (!w.usable || w.jobType === null || !isNamedHeroWeapon(w)) return false;
-    if (jobFamily({ typeId: w.jobType }) !== 'hero' || seen.has(w.jobType)) return false;
-    seen.add(w.jobType);
-    return true;
+  const shots = rows.filter(isCatapult).map((row) => {
+    const engine = engineOf(base, row.jobType, tribe);
+    return (engine === undefined ? undefined : vehicleWeapon(base, engine, tribe)) ?? row;
   });
+  return [...rows.filter((w) => !isCatapult(w)), ...shots];
 }
 
-/** A weapon's name in a table; the catapult's row names its stone as the good. */
-export function weaponName(base: KnowledgeBase, weapon: KnowledgeWeapon): string {
-  if (isCatapult(weapon)) {
-    return base.vehicles.find((v) => v.jobType === weapon.jobType)?.name ?? weapon.id;
-  }
+/** A weapon's name in a table; the catapult's row names its stone as the good, so it takes its engine's. */
+export function weaponName(base: KnowledgeBase, weapon: KnowledgeWeapon, tribe: number): string {
+  if (isCatapult(weapon)) return engineOf(base, weapon.jobType, tribe)?.name ?? weapon.id;
   return weapon.goodName ?? weapon.jobName ?? weapon.id;
 }

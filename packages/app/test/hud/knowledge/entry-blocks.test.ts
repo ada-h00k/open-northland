@@ -7,7 +7,27 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { categoryRows, placeOf } from '../../../src/hud/knowledge/entry-blocks.js';
+import {
+  animalBlocks,
+  buildingBlocks,
+  buildingCapacity,
+  capacityShows,
+  categoryRows,
+  goodBlocks,
+  jobBlocks,
+  jobFamily,
+  jobsLedTo,
+  levelChain,
+  missingTech,
+  placeOf,
+  rawCostAddsSteps,
+  tribeWeapons,
+  vehicleHolds,
+} from '../../../src/hud/knowledge/entry-blocks.js';
+
+const HERO_UNARMED = 42;
+const SOLDIER = 31;
+const TRADE = 8;
 
 const base = (): KnowledgeBase => createKnowledgeBase(knowledgeContent());
 
@@ -32,3 +52,32 @@ describe('entry places', () => {
     expect(ids('vehicles', FRANK)).toEqual(['handcart']);
   });
 });
+
+describe('block selection', () => {
+  const good = (over: Partial<KnowledgeGood>): KnowledgeGood => {
+    const row = base().goods[0];
+    if (row === undefined) throw new Error('fixture has a good');
+    return { ...row, equip: null, meal: null, ...over };
+  };
+});
+
+describe('building facts', () => {
+});
+
+describe('raw cost', () => {
+});
+
+describe('vehicles', () => {
+});
+
+describe('tribes', () => {
+});
+
+describe('jobs', () => {
+});
+
+function rowOf(b: KnowledgeBase) {
+  const row = b.weapons.get(VIKING)?.[0];
+  if (row === undefined) throw new Error('fixture has a weapon');
+  return { ...row, usable: true, goodType: 39 };
+}

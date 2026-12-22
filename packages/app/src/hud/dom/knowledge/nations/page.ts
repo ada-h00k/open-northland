@@ -151,7 +151,7 @@ function weaponFold(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBloc
     const armoured = landed(weapon, plate);
     const seconds = clipSeconds(weapon);
     return {
-      label: weaponLink(context, weapon),
+      label: weaponLink(context, weapon, tribe.typeId),
       cells: [
         { text: wholeText(open), heat: open },
         { text: wholeText(armoured), heat: armoured },

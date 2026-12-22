@@ -80,7 +80,7 @@ export const SETTLERS: ArticleGroup = {
           when: 'nation.viking.combatPct',
         },
         {
-          p: '行軍中的薩拉森士兵只損失別人隨時間和走路所失體力和耐力的{{nation.saracen.soldierWalkDrainPct}}%：[[tribe:4|薩拉森人]]。',
+          p: '行軍中的撒拉遜士兵只損失別人隨時間和走路所失體力和耐力的{{nation.saracen.soldierWalkDrainPct}}%：[[tribe:4|撒拉遜人]]。',
           when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
@@ -618,7 +618,7 @@ export const SETTLERS: ArticleGroup = {
           p: '[[good:beer|啤酒]]只有法蘭克人能釀，在[[building:work_brewery|釀酒坊]]用1份[[good:wheat|小麥]]和1份[[good:water|水]]釀成。攜帶方式和蜂蜜酒一樣。喝一口不恢復任何需求：時間一過，社交又開始下降，居民再喝下一口。士兵不喝啤酒，也不去取，因為他們的社交不會下降。其他民族只有在庫存中至少有一杯啤酒時，助手裡才會出現啤酒開關。',
         },
         {
-          p: '薩拉森人和埃及人不釀蜂蜜酒。他們的[[job:dryer|晾曬工]]在[[building:work_drying_house|晾曬房]]裡用{{spice.herb}}份[[good:herb|草藥]]曬出[[good:spice|香料]]。香料像蜂蜜酒一樣隨身攜帶。一份有{{spice.uses}}撮：每吃一頓飯，無論在家還是在外，包括吃灌木果子，只要體力條還放得下，都會用掉一撮，並額外獲得體力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。任何民族得到香料都能攜帶。',
+          p: '撒拉遜人和埃及人不釀蜂蜜酒。他們的[[job:dryer|晾曬工]]在[[building:work_drying_house|晾曬房]]裡用{{spice.herb}}份[[good:herb|草藥]]曬出[[good:spice|香料]]。香料像蜂蜜酒一樣隨身攜帶。一份有{{spice.uses}}撮：每吃一頓飯，無論在家還是在外，包括吃灌木果子，只要體力條還放得下，都會用掉一撮，並額外獲得體力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。任何民族得到香料都能攜帶。',
         },
         {
           h: '士兵的口糧',

@@ -1,4 +1,4 @@
-import type { VehicleTribeTraits } from '@open-northland/data';
+import type { GoodQuantity, VehicleTribeTraits } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type {
@@ -15,7 +15,7 @@ import {
   weaponsOf,
   weaponTableTargets,
 } from '../combat.js';
-import { numberText, preciseSecondsText, stepsText, wholeText } from '../entry-format.js';
+import { amountText, numberText, preciseSecondsText, stepsText, wholeText } from '../entry-format.js';
 import { PERCENT } from '../facts/reader.js';
 import { nationHas } from '../nations.js';
 import {
@@ -154,35 +154,44 @@ const vehicleSubject = ({ id, name }: KnowledgeVehicle): DifferenceSubject => ({
   entry: { kind: 'vehicle', id },
 });
 
+/** A rule of `vehicle`, which has a value only for the nations that build it. */
+function vehicleRule(
+  base: KnowledgeBase,
+  vehicle: KnowledgeVehicle,
+  rule: Omit<NationRule, 'group' | 'subjects'>,
+): readonly NationDifference[] {
+  const built = (tribe: number): boolean => nationHas(base, { kind: 'vehicle', id: vehicle.id }, tribe);
+  return differencesOf(base, {
+    ...rule,
+    group: 'vehicles',
+    subjects: [vehicleSubject(vehicle)],
+    read: (tribe) => (built(tribe) ? rule.read(tribe) : undefined),
+  });
+}
+
 type VehicleRow = (base: KnowledgeBase, vehicle: KnowledgeVehicle) => readonly NationDifference[];
 
 /** One reader per departure a tribe's vehicle may have, as the trait rows. */
 const VEHICLE_ROWS: { readonly [Trait in keyof VehicleTribeTraits]-?: VehicleRow } = {
   speedPct: (base, vehicle) =>
-    differencesOf(base, {
-      group: 'vehicles',
+    vehicleRule(base, vehicle, {
       label: copy().rows.vehicleSpeed,
-      subjects: [vehicleSubject(vehicle)],
       standard: PERCENT,
       read: (tribe) =>
         Math.round((vehicle.moveTicks * PERCENT) / (vehicle.tribes[tribe]?.moveTicks ?? vehicle.moveTicks)),
       write: modifierText,
     }),
   hitpointsPct: (base, vehicle) =>
-    differencesOf(base, {
-      group: 'vehicles',
+    vehicleRule(base, vehicle, {
       label: copy().rows.vehicleHealth,
-      subjects: [vehicleSubject(vehicle)],
       relative: 'amount',
       standard: vehicle.hitpoints,
       read: (tribe) => vehicle.tribes[tribe]?.hitpoints ?? vehicle.hitpoints,
       write: wholeText,
     }),
   passengerSlots: (base, vehicle) =>
-    differencesOf(base, {
-      group: 'vehicles',
+    vehicleRule(base, vehicle, {
       label: copy().rows.vehicleSeats,
-      subjects: [vehicleSubject(vehicle)],
       relative: 'amount',
       standard: vehicle.passengerSlots,
       read: (tribe) => vehicle.tribes[tribe]?.passengerSlots ?? vehicle.passengerSlots,
@@ -190,10 +199,8 @@ const VEHICLE_ROWS: { readonly [Trait in keyof VehicleTribeTraits]-?: VehicleRow
     }),
   deckArchers: (base, vehicle) => {
     const row = base.content.vehicles.find(({ id }) => id === vehicle.id);
-    return differencesOf(base, {
-      group: 'vehicles',
+    return vehicleRule(base, vehicle, {
       label: copy().rows.deckArchers,
-      subjects: [vehicleSubject(vehicle)],
       relative: 'amount',
       standard: systems.DECK_ARCHER_LIMIT,
       read: (tribe) => row?.tribes[tribe]?.deckArchers ?? systems.DECK_ARCHER_LIMIT,
@@ -215,14 +222,14 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
     standard: number,
     read: (engine: KnowledgeVehicle) => number,
     write: (amount: number) => string,
-    relative?: NationRule['relative'],
+    more: Pick<NationRule, 'better' | 'relative'> = {},
   ): readonly NationDifference[] =>
     differencesOf(base, {
       group: 'vehicles',
       label,
       subjects: own,
       gloss: formatMessage(copy().basis, { name: common.name }),
-      ...(relative === undefined ? {} : { relative }),
+      ...more,
       standard,
       read: (tribe) => {
         const engine = engineOf(tribe);
@@ -230,6 +237,12 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
       },
       write,
     });
+  /** What the engine's yard takes to build it. */
+  const billOf = (engine: KnowledgeVehicle): readonly GoodQuantity[] =>
+    base.buildingById.get(engine.id)?.cost ?? [];
+  const costOf = (engine: KnowledgeVehicle, good: number): number =>
+    billOf(engine).find((row) => row.goodType === good)?.amount ?? 0;
+  const goods = [...new Set(engines.flatMap(billOf).map((row) => row.goodType))];
   const burns = (engine: KnowledgeVehicle): number =>
     base.content.vehicles.find(({ id }) => id === engine.id)?.burningShots === true ? 1 : 0;
   const text = copy();
@@ -240,9 +253,20 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
       (engine) => Math.round((common.moveTicks * PERCENT) / engine.moveTicks),
       modifierText,
     ),
-    ...stat(text.rows.vehicleHealth, common.hitpoints, (engine) => engine.hitpoints, wholeText, 'amount'),
+    ...stat(text.rows.vehicleHealth, common.hitpoints, (engine) => engine.hitpoints, wholeText, {
+      relative: 'amount',
+    }),
     ...stat(text.rows.shotDamage, PERCENT, (engine) => engine.shotDamagePct ?? PERCENT, modifierText),
     ...stat(text.rows.burningShots, 0, burns, (amount) => (amount > 0 ? text.values.yes : '')),
+    ...goods.flatMap((good) =>
+      stat(
+        formatMessage(text.rows.buildCost, { good: goodSubject(base, good).text }),
+        costOf(common, good),
+        (engine) => costOf(engine, good),
+        (amount) => (amount > 0 ? amountText(amount) : ''),
+        { better: 'lower' },
+      ),
+    ),
   ];
 }
 

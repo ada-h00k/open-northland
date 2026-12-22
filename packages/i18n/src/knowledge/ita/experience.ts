@@ -172,11 +172,11 @@ export const EXPERIENCE: ArticleGroup = {
           when: 'nation.viking.fightXpFactor',
         },
         {
-          p: 'I [[tribe:3|Bizantini]] guadagnano punti di combattimento solo ×{{nation.byzantine.fightXpFactor}}, ma si addestrano in caserma fino a {{nation.byzantine.drillLimit}} punti.',
+          p: 'I [[tribe:3|Bizantini]] guadagnano punti di combattimento solo ×{{nation.byzantine.fightXpFactor}}, ma si esercitano in caserma fino a {{nation.byzantine.drillLimit}} punti.',
           when: 'nation.byzantine.drillLimit',
         },
         {
-          p: 'L’addestramento dà a un soldato bizantino {{nation.byzantine.coinPoints}} punti per moneta.',
+          p: 'L’esercitazione dà a un soldato bizantino {{nation.byzantine.coinPoints}} punti per moneta.',
           when: 'nation.byzantine.coinPoints',
         },
         {

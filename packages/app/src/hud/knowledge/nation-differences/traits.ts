@@ -51,19 +51,27 @@ function acrossNations(
 const typesIn = (record: Readonly<Record<string, unknown>>): readonly number[] =>
   Object.keys(record).map(Number);
 
-/** Whether `tribe` walks at full pace with what `job` works at: with `good`, or with all it carries free. */
-const haulsFree = (base: KnowledgeBase, tribe: number, job: number, good: number | undefined): boolean => {
-  const free = nationOf(base, tribe)?.carryFreeGoods[job] ?? [];
-  return good === undefined ? free.length > 0 : free.includes(good);
-};
+/** The good a rule on `good` names; a catch is raw food, which the window only knows as the dish it becomes,
+ *  so its trade says enough. */
+const namedGood = (base: KnowledgeBase, good: number): number | undefined =>
+  base.goodByType.get(good)?.typeId === good ? good : undefined;
 
-/** Whether every nation that carries `good` free also works it at a pace of its own, whose row tells both. */
-const toldByPace = (base: KnowledgeBase, job: number, good: number): boolean =>
-  base.tribes.every(
-    ({ typeId }) =>
-      !haulsFree(base, typeId, job, good) ||
-      systems.workPacePctOf(base.content, typeId, job, good) !== PERCENT,
-  );
+/** Whether `tribe` walks at full pace with the good a pace row of `job` names, or with its unnamed catch. */
+const haulsFree = (base: KnowledgeBase, tribe: number, job: number, named: number | undefined): boolean =>
+  (nationOf(base, tribe)?.carryFreeGoods[job] ?? []).some((good) => namedGood(base, good) === named);
+
+/** Whether every nation that carries `good` free has a pace row naming the same, which tells both. */
+const toldByPace = (base: KnowledgeBase, job: number, good: number): boolean => {
+  const named = namedGood(base, good);
+  return base.tribes.every(({ typeId }) => {
+    if (!haulsFree(base, typeId, job, named)) return true;
+    const lines = nationOf(base, typeId)?.workPacePct.filter((line) => line.jobType === job) ?? [];
+    return lines.some(({ goodTypes, pct }) => {
+      const same = named === undefined ? goodTypes.length === 0 : goodTypes.includes(named);
+      return same && pct !== PERCENT;
+    });
+  });
+};
 
 const NATION_ROWS: RowsPerTrait<NationTraits> = {
   workPacePct: (base) => {
@@ -130,8 +138,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
               group: 'economy',
               label: copy().rows.loadPenalty,
               holder: jobSubject(base, job),
-              // A catch is raw food, which the window only knows as the dish it becomes: the trade says enough.
-              subjects: base.goodByType.get(good)?.typeId === good ? [goodSubject(base, good)] : [],
+              subjects: namedGood(base, good) === undefined ? [] : [goodSubject(base, good)],
               better: 'lower',
               standard: CARRY_STEP_EXTRA_SECONDS,
               read: (tribe) =>

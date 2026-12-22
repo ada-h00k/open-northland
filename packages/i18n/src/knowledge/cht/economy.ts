@@ -40,7 +40,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '[[tribe:4|薩拉森人]]可以在任何能建造的地面上建水井。',
+          p: '[[tribe:4|撒拉遜人]]可以在任何能建造的地面上建水井。',
           when: 'nation.saracen.wellAnyGround',
         },
         {

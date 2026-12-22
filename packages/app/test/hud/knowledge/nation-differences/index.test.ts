@@ -1,4 +1,6 @@
 import { BYZANTINE, EGYPTIAN, FRANK, SARACEN } from '@open-northland/content/catalog/civilizations';
+import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
+import type { NationTraits } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import { describe, expect, it } from 'vitest';
 import { knowledgeContent, VIKING } from '../../../../../content/test/support/knowledge-content.js';
@@ -18,17 +20,20 @@ const HUNDREDTHS = 100;
 const rounded = (amount: number | undefined): number =>
   Math.round((amount ?? Number.NaN) * HUNDREDTHS) / HUNDREDTHS;
 
-/** Whom the row is about and its two numbers, without the wording. */
+/** The rule by its catalog key, whom it is about, its two numbers and which way the nation leans. */
 const numbersOf = (row: NationDifference, tribe: number): string => {
-  const aspects = Object.entries(messages().knowledge.entry.nation.aspects);
+  const { nation } = messages().knowledge.entry;
+  const aspects = Object.entries(nation.aspects);
+  const rule = Object.entries(nation.rows).find(([, text]) => text === row.label)?.[0] ?? row.label;
   const about = [row.holder, ...row.subjects].map(
     (subject) =>
       subject?.entry?.id ?? aspects.find(([, text]) => text === subject?.text)?.[0] ?? subject?.text,
   );
   const names = about.filter((name) => name !== undefined);
   const own = row.values.get(tribe);
-  const numbers = [...names, rounded(row.standard.amount), '>', rounded(own?.amount)];
-  return [...numbers, ...(own?.extra === undefined ? [] : ['and more'])].join(' ');
+  const numbers = [rounded(row.standard.amount), '>', rounded(own?.amount), verdictOf(row, tribe)];
+  const more = own?.extra === undefined ? [] : ['and more'];
+  return [`${rule}:`, ...names, ...numbers, ...more].join(' ');
 };
 
 describe('the nations of the content', () => {
@@ -47,62 +52,65 @@ describe('the nations of the content', () => {
     }).toMatchInlineSnapshot(`
       {
         "byzantine": [
-          "coin 100 > 150",
-          "2 > 3",
-          "fight 100 > 50",
-          "50 > 100",
-          "38 0 > 75",
-          "drill 25 > 35",
+          "production: coin 100 > 150 better",
+          "childFood: 2 > 3 worse",
+          "experience: fight 100 > 50 worse",
+          "drillLimit: 50 > 100 better",
+          "practice: 38 0 > 75 better",
+          "experience: drill 25 > 35 better",
         ],
         "egypt": [
-          "collector stone iron gold 100 > 150 and more",
-          "7 100 > 125",
-          "crockery 100 > 150",
-          "carrier buildMaterial 1 > 2",
+          "workPace: collector stone iron gold 100 > 150 better and more",
+          "workPace: 7 100 > 125 better",
+          "production: crockery 100 > 150 better",
+          "carryUnits: carrier buildMaterial 1 > 2 better",
         ],
         "frank": [
-          "100 > 92",
-          "0 > 10",
-          "100 > 86",
-          "armor_plate sword_short 100 > 150",
-          "workshops smith 100 > 200",
-          "100 > 150",
-          "2 > 3",
-          "0 > 5.4",
+          "damageTaken: 100 > 92 better",
+          "arrowBlock: 0 > 10 better",
+          "marchPace: 100 > 86 worse",
+          "production: armor_plate sword_short 100 > 150 better",
+          "experience: workshops smith 100 > 200 better",
+          "huntYield: 100 > 150 better",
+          "childFood: 2 > 3 worse",
+          "fightFatigue: 0 > 5.4 worse",
         ],
         "saracen": [
-          "100 > 50",
-          "27 15 > 36",
-          "work_well_00 0 > 1",
-          "100 > 50",
-          "16 0 > 1",
+          "gearWeight: 100 > 50 better",
+          "sight: 27 15 > 36 better",
+          "ground: work_well_00 0 > 1 better",
+          "marchFatigue: 100 > 50 better",
+          "breedsEveryPair: 16 0 > 1 better",
         ],
         "viking": [
-          "22 100 > 125",
-          "collector wood 100 > 125 and more",
-          "mead 100 > 150",
-          "fight 100 > 200",
+          "workPace: 22 100 > 125 better",
+          "workPace: collector wood 100 > 125 better and more",
+          "production: mead 100 > 150 better",
+          "experience: fight 100 > 200 better",
         ],
       }
     `);
   });
 
-  it('have a load carried free told by the work it goes with, and alone where the pace is the usual', () => {
+  it('have a load carried free told by the work it goes with, and alone where no pace row names the good', () => {
     const content = nationContent();
-    const usualPace = {
+    const withPace = (workPacePct: NationTraits['workPacePct']): typeof content => ({
       ...content,
       tribes: content.tribes.map((tribe) =>
         tribe.typeId === VIKING && tribe.nation !== undefined
-          ? { ...tribe, nation: { ...tribe.nation, workPacePct: [] } }
+          ? { ...tribe, nation: { ...tribe.nation, workPacePct } }
           : tribe,
       ),
-    };
+    });
+    const usualPace = withPace([]);
     const collecting = (set: typeof content) =>
       nationDifferences(createKnowledgeBase(set))
         .filter((row) => row.subjects.some((subject) => subject.entry?.id === 'wood'))
         .map((row) => numbersOf(row, VIKING));
-    expect(collecting(content)).toEqual(['collector wood 100 > 125 and more']);
-    expect(collecting(usualPace)).toEqual(['collector wood 0.08 > 0']);
+    expect(collecting(content)).toEqual(['workPace: collector wood 100 > 125 better and more']);
+    expect(collecting(usualPace)).toEqual(['loadPenalty: collector wood 0.08 > 0 better']);
+    const anyGood = withPace([{ jobType: JOB_COLLECTOR, pct: 125, goodTypes: [] }]);
+    expect(collecting(anyGood)).toEqual(['loadPenalty: collector wood 0.08 > 0 better']);
   });
 
   it('share every rule when their content carries no trait', () => {

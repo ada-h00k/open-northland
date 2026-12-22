@@ -10,7 +10,7 @@ import type {
   KnowledgeStatus,
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
-import { shownJobName, weaponName } from '../../../knowledge/entry-blocks.js';
+import { engineOf, shownJobName, weaponName } from '../../../knowledge/entry-blocks.js';
 import { amountText, statusText } from '../../../knowledge/entry-format.js';
 import { treeHolds } from '../../../knowledge/lanes.js';
 import { entryNations } from '../../../knowledge/nations.js';
@@ -333,9 +333,13 @@ export const emptyEntry = (text: string): HTMLElement => {
 };
 
 /** A weapon's name in a table, a link to its page. */
-export function weaponLink(context: KnowledgeContext, weapon: KnowledgeWeapon): HTMLElement {
-  const name = weaponName(context.base, weapon);
-  const vehicle = context.base.vehicles.find((v) => v.jobType === weapon.jobType);
+export function weaponLink(
+  context: KnowledgeContext,
+  weapon: KnowledgeWeapon,
+  tribe = context.tribe(),
+): HTMLElement {
+  const name = weaponName(context.base, weapon, tribe);
+  const vehicle = engineOf(context.base, weapon.jobType, tribe);
   if (vehicle !== undefined) return textLink(`vehicle:${vehicle.id}`, name);
   const good = weapon.goodType === null ? undefined : context.base.goodByType.get(weapon.goodType);
   return good === undefined ? node('span', '', name) : goodLink(context, good);

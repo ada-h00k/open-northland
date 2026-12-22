@@ -429,6 +429,7 @@ export const plKnowledge = {
       others: 'Inne narody',
       basis: 'Zamiast: {name}',
       fatigue: 'Utrata Energii i Wytrzymałości',
+      averaged: 'Tylko budynki, którymi różnią się narody.',
       better: 'zaleta',
       worse: 'wada',
       own: 'Unikalne',
@@ -499,6 +500,7 @@ export const plKnowledge = {
         deckArchers: 'Łucznicy strzelający z pokładu',
         shotDamage: 'Obrażenia pocisku',
         burningShots: 'Płonące pociski',
+        buildCost: 'Koszt budowy ({good})',
       },
       aspects: {
         workshops: 'Warsztaty',

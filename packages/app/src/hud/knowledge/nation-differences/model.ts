@@ -136,9 +136,12 @@ const keyOf = (row: NationDifference): string =>
     row.group,
     row.label,
     row.holder?.text,
+    row.better,
+    row.gloss,
     row.standard.text,
     [...row.values].map(([tribe, value]) => [tribe, value.text, value.extra]),
     [...row.notes],
+    row.folded.map(keyOf),
   ]);
 
 /** Rows that say the same of several subjects, as one row naming them all. */

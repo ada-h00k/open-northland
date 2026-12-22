@@ -60,6 +60,7 @@ export function createKnowledgeWindow(deps: KnowledgeWindowDeps): KnowledgeWindo
   let building: Promise<KnowledgeView> | null = null;
   /** Bumped by every open, so only the last one renders when its reads land. */
   let opens = 0;
+  let disposed = false;
 
   const close = (): void => {
     window.close();
@@ -73,6 +74,10 @@ export function createKnowledgeWindow(deps: KnowledgeWindowDeps): KnowledgeWindo
     opens += 1;
     const ask = opens;
     building ??= deps.createView().then((made) => {
+      if (disposed) {
+        made.dispose();
+        return made;
+      }
       view = made;
       window.element.querySelector('.on-window__close')?.before(made.head);
       window.body.append(made.element);
@@ -103,6 +108,7 @@ export function createKnowledgeWindow(deps: KnowledgeWindowDeps): KnowledgeWindo
     },
     onDismiss: window.onDismiss,
     dispose: () => {
+      disposed = true;
       view?.dispose();
       window.dispose();
     },

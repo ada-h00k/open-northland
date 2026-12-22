@@ -53,12 +53,13 @@ export function averageHouse(
 ): NationDifference | null {
   const shared = houseDifferences(base, measure).filter((row) => row.values.size === base.tribes.length);
   if (shared.length === 0) return null;
-  const { averageGround, averageHealth } = messages().knowledge.entry.nation.rows;
+  const { averaged, rows } = messages().knowledge.entry.nation;
   const average = (tribe: number): number =>
     Math.round(shared.reduce((sum, row) => sum + (row.values.get(tribe)?.amount ?? 0), 0) / shared.length);
   const [row] = differencesOf(base, {
     group: 'buildings',
-    label: measure === 'ground' ? averageGround : averageHealth,
+    label: measure === 'ground' ? rows.averageGround : rows.averageHealth,
+    gloss: averaged,
     better: BETTER[measure],
     relative: 'amount',
     standard: average(VIKING),
