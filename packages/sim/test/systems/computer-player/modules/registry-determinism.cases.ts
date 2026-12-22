@@ -62,11 +62,7 @@ describe('the full strategic registry - replay', () => {
     return sim;
   }
 
-  // A long unattended run shares CPU with the whole suite - the explicit timeout keeps a loaded
-  // machine from flaking it.
-  it('carries the opening list to completion unattended (stocked HQ + a large crew)', {
-    timeout: 60_000,
-  }, () => {
+  it('carries the opening list to completion unattended (stocked HQ + a large crew)', () => {
     const sim = aiSim(21);
     // Needs are off because this fixture cannot restore them: a tired or lonely settler parks for good,
     // so with them on the list closes only if the crew happens to outrun that. The run budget is the
