@@ -440,6 +440,10 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   opacity: 0.7;
   font-variant-numeric: tabular-nums;
 }
+/* No count leaves no margin that would push the words off the tab's middle. */
+.on-hud .on-tab__count:empty {
+  display: none;
+}
 .on-hud .on-tab[aria-selected="true"] .on-tab__count {
   opacity: 0.85;
 }

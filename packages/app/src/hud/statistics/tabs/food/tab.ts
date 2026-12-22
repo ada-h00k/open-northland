@@ -23,11 +23,12 @@ import {
   type FoodKind,
   foodKinds,
   foodReasons,
+  foodSavers,
   foodSources,
   foodUses,
   summed,
 } from './model.js';
-import { createReasonsTable, createSourcesTable, createUsesTable } from './tables.js';
+import { createReasonsTable, createSaversTable, createSourcesTable, createUsesTable } from './tables.js';
 import './food.css';
 
 /** The chart's share of the tab's height. */
@@ -36,7 +37,7 @@ const CHART_SHARE = 0.28;
 const USED_LINE = 'used';
 /** The chart's layer colour of each dish by content id: red meat, golden bread, blue fish, pink cakes. */
 const DISH_LAYERS: Readonly<Record<string, number>> = { meat: 0, bread: 1, fish: 2, candy: 3 };
-/** The layer colour of food made as none of them. */
+/** The layer colour of food made as none of them: what the homes' crockery adds. */
 const OTHER_LAYER = 4;
 /** Digits of a rate at the chart's axis and readout. */
 const CHART_DIGITS = 1;
@@ -45,7 +46,8 @@ const CHART_DIGITS = 1;
 const FIGURES = ['stock', 'homes', 'made', 'used', 'balance', 'lasts'] as const;
 
 /** The food section: what the seat has to eat and who is hungry, the food made by kind over time under
- *  the food used, then where the food comes from, who takes it, and what it is used up on. */
+ *  the food used, then where the food comes from, who takes it, what it is used up on, and the carried goods
+ *  that spare it. */
 export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const copy = messages().hud.statisticsFood;
   const { content, naming } = deps;
@@ -95,20 +97,33 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const sources = createSourcesTable(naming.paintGood);
   const uses = createUsesTable(foods.slice(1).map((goodType) => ({ goodType, name: goodName(goodType) })));
   const reasons = createReasonsTable();
-  const tables = [sources, uses, reasons] as const;
+  const savers = createSaversTable(naming.paintGood);
+  const noSavers = element('p', 'on-stats-food__none');
+  write(noSavers, copy.saversEmpty);
+  const tables = [sources, uses, reasons, savers] as const;
   const column = createScrollColumn('on-stats-food__body');
   const columns = element('div', 'on-stats-food__columns');
-  const part = (id: string, title: string, tip: string, table: HTMLElement): HTMLElement => {
+  const part = (id: string, title: string, tip: string, ...body: HTMLElement[]): HTMLElement => {
     const node = element('div', `on-stats-food__part on-stats-food__part--${id}`);
     const { node: head } = sectionHead(title);
     setTip(head, tip);
-    node.append(head, table);
+    node.append(head, ...body);
+    return node;
+  };
+  const side = (...parts: HTMLElement[]): HTMLElement => {
+    const node = element('div', 'on-stats-food__side');
+    node.append(...parts);
     return node;
   };
   columns.append(
-    part('sources', copy.sources, copy.sourcesTip, sources.element),
-    part('uses', copy.uses, copy.usesTip, uses.element),
-    part('reasons', copy.reasons, copy.reasonsTip, reasons.element),
+    side(
+      part('sources', copy.sources, copy.sourcesTip, sources.element),
+      part('reasons', copy.reasons, copy.reasonsTip, reasons.element),
+    ),
+    side(
+      part('uses', copy.uses, copy.usesTip, uses.element),
+      part('savers', copy.savers, copy.saversTip, savers.element, noSavers),
+    ),
   );
   column.element.append(columns);
   const empty = element('p', 'on-stats-empty');
@@ -126,7 +141,19 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     deps.select(ids, !(event instanceof MouseEvent) || gestureOf(event) === 'show');
   });
 
-  const kindName = (kind: FoodKind): string => (kind.dish === null ? copy.otherFood : goodName(kind.dish));
+  const crockery = systems.cookingWareOf(content);
+  const kindName = (kind: FoodKind): string => {
+    if (kind.dish === null) return copy.otherFood;
+    return kind.dish === crockery ? copy.crockeryFood : goodName(kind.dish);
+  };
+
+  const equipOf = new Map(content.goods.map((good) => [good.typeId, good.equip]));
+  const usesOf = (goodType: number): number => equipOf.get(goodType)?.uses ?? 1;
+  const saverTip = (goodType: number): string => {
+    const equip = equipOf.get(goodType);
+    if (equip?.formedFrom !== undefined) return copy.saverTips.formed;
+    return equip?.mealBonusPct === undefined ? copy.saverTips.relief : copy.saverTips.meal;
+  };
 
   const layerOf = (kind: FoodKind): number =>
     DISH_LAYERS[(kind.dish === null ? undefined : naming.goodIdOf(kind.dish)) ?? ''] ?? OTHER_LAYER;
@@ -188,11 +215,22 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
         ...source,
         name: kindName(source),
         goodId: naming.goodIdOf(source.dish ?? foods[0] ?? 0),
-        tip: source.dish === null ? copy.otherFoodTip : '',
+        tip: source.dish !== null && source.dish === crockery ? copy.crockeryFoodTip : '',
       })),
     );
     uses.update(useRows);
     reasons.update(foodReasons(stats));
+    const saverRows = foodSavers(stats, usesOf);
+    setHidden(savers.element, saverRows.length === 0);
+    setHidden(noSavers, saverRows.length > 0);
+    savers.update(
+      saverRows.map((row) => ({
+        ...row,
+        name: goodName(row.goodType),
+        goodId: naming.goodIdOf(row.goodType),
+        tip: saverTip(row.goodType),
+      })),
+    );
   };
 
   const readLive = (): void => {

@@ -61,6 +61,8 @@ export function historyOf(
     foodMade: new Map(),
     foodUsed: [],
     hunger: hungerOf(ticks),
+    aidUses: new Map(),
+    aidEnergy: new Map(),
     buildingTypes: new Map(),
     soldierKits: [],
     soldiersKilled: [],

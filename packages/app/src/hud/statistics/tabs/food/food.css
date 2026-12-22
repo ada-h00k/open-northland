@@ -11,25 +11,29 @@
   container-type: inline-size;
 }
 .on-hud .on-stats-food__columns {
-  display: grid;
-  gap: 8px 20px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px 20px;
 }
-/* Where it comes from over why it goes, beside the longer table of who uses it. */
+/* One column runs through the parts of both sides: who uses the food right after where it comes from. */
+.on-hud .on-stats-food__side {
+  display: contents;
+}
+.on-hud .on-stats-food__part--reasons,
+.on-hud .on-stats-food__part--savers {
+  order: 1;
+}
 @container (min-width: 720px) {
   .on-hud .on-stats-food__columns {
-    grid-template-areas: "sources uses" "reasons uses";
-    grid-template-rows: auto 1fr;
+    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: start;
   }
-  .on-hud .on-stats-food__part--sources {
-    grid-area: sources;
-  }
-  .on-hud .on-stats-food__part--uses {
-    grid-area: uses;
-  }
-  .on-hud .on-stats-food__part--reasons {
-    grid-area: reasons;
+  .on-hud .on-stats-food__side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
   }
 }
 .on-hud .on-stats-food__part {
@@ -45,4 +49,11 @@
 }
 .on-hud .on-stats-food__hungry--starving > b {
   color: var(--paper-error);
+}
+.on-hud .on-stats-food__none {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.on-hud .on-stats-food__part > [hidden] {
+  display: none;
 }

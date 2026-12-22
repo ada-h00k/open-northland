@@ -3,6 +3,7 @@ import {
   type NeedKind,
   type NeedLevels,
   ownerOf,
+  recordEnergyAid,
   recordHunger,
   SettlerNeeds,
   type SettlerNeedsState,
@@ -209,6 +210,21 @@ export function uncountedHunger(needs: SettlerNeedsView, drainedThrough: number)
   return fx.sub(needLevel(needs, 'hunger', drainedThrough), needs.hunger);
 }
 
+/** What the relief running on `needs` kept off the food bar's loss to time over the passes after `from`
+ *  through `to`, short of an empty bar; `needs` must be stored as of `from`. */
+export function reliefSpares(needs: SettlerNeedsView, from: number, to: number): Fixed {
+  const until = needs.reliefUntil;
+  if (until === undefined || until <= from || to <= from || !drains(needs.drain, 'hunger')) return ZERO;
+  const through = Math.min(to, until);
+  const pct = drainPctOf(needs);
+  const eased = easedPctFor(needs, 'hunger');
+  const per = perOf('hunger');
+  const own = fx.sub(riseThrough(through, pct, per), riseThrough(from, pct, per));
+  const spared = fx.sub(own, fx.sub(riseThrough(through, eased, per), riseThrough(from, eased, per)));
+  const room = fx.sub(ONE, needLevel(needs, 'hunger', to));
+  return spared < room ? spared : room;
+}
+
 /** All four bars at `drainedThrough`, for a reader that shows them together. */
 export function needLevels(needs: SettlerNeedsView, drainedThrough: number): NeedLevels {
   return {
@@ -229,6 +245,7 @@ function rebaseNeeds(s: SettlerNeedsState, drainedThrough: number): void {
   if (s.reliefUntil !== undefined && s.reliefUntil <= drainedThrough) {
     s.reliefPct = undefined;
     s.reliefUntil = undefined;
+    s.reliefGood = undefined;
   }
 }
 
@@ -236,23 +253,39 @@ function rebaseNeeds(s: SettlerNeedsState, drainedThrough: number): void {
  *  through the result is the current bar. */
 export function mutNeeds(world: World, e: Entity, drainedThrough: number): SettlerNeedsState {
   const s = world.mut(e, SettlerNeeds);
-  const before = s.hunger;
+  countHungerOverTime(world, e, s, drainedThrough);
   rebaseNeeds(s, drainedThrough);
-  recordHunger(world, ownerOf(world, e), s.drain, 'time', fx.sub(s.hunger, before));
   return s;
 }
 
-/** Start, or start afresh, a relief of `pct` percent on `e`'s hunger and fatigue, covering the `ticks`
- *  ticks after `drainedThrough`. */
+/** Count into the statistics what the time since `e`'s bars were stored took off its food bar, and what a
+ *  relief kept of it. Once per stretch of time: as the bars are stored anew, or as their bearer dies. */
+export function countHungerOverTime(
+  world: World,
+  e: Entity,
+  needs: SettlerNeedsView,
+  drainedThrough: number,
+): void {
+  const owner = ownerOf(world, e);
+  recordHunger(world, owner, needs.drain, 'time', uncountedHunger(needs, drainedThrough));
+  if (needs.reliefGood !== undefined) {
+    recordEnergyAid(world, owner, needs.reliefGood, 0, reliefSpares(needs, needs.asOf, drainedThrough));
+  }
+}
+
+/** Start, or start afresh, a relief of `pct` percent on `e`'s hunger and fatigue covering the `ticks`
+ *  ticks after `drainedThrough`; the statistics count what it spares under `goodType`. */
 export function startDrainRelief(
   world: World,
   e: Entity,
   drainedThrough: number,
   relief: { readonly pct: number; readonly ticks: number },
+  goodType?: number,
 ): void {
   const s = mutNeeds(world, e, drainedThrough);
   s.reliefPct = relief.pct;
   s.reliefUntil = drainedThrough + relief.ticks;
+  s.reliefGood = goodType;
 }
 
 /** Whether the drain pass of `tick` raises one of the bars onto a {@link NEED_BAND_THRESHOLDS} level. */

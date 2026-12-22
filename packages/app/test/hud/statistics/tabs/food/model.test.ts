@@ -5,6 +5,7 @@ import {
   FLOW_AVERAGE_MINUTES,
   foodKinds,
   foodReasons,
+  foodSavers,
   foodSources,
   foodUses,
 } from '../../../../../src/hud/statistics/tabs/food/model.js';
@@ -80,6 +81,25 @@ describe('food section model', () => {
     expect(shares.get('fighterWalking')).toBeCloseTo(0.5);
     expect(shares.has('fighterDeeds')).toBe(false);
     expect(shares.get('births')).toBeCloseTo(0.8);
+  });
+
+  it('prices what a carried good spared in the meals people ate, a unit over the whole game', () => {
+    const MEAD = 43;
+    const SIPS = 4;
+    const view: PlayerHistoryView = {
+      ...history,
+      // 17 meals gave 850 parts of a bar: 50 a unit of food. A bag's food and a birth are no meals.
+      totals: { ...history.totals, mealEnergy: [300, 850] },
+      aidUses: new Map([[MEAD, [4, 8]]]),
+      aidEnergy: new Map([[MEAD, [100, 300]]]),
+    };
+    expect(foodSavers({ fromTick: 0, history: view }, () => SIPS)).toEqual([
+      { goodType: MEAD, perMinute: 0.2, saved: 0.6, each: 3 },
+    ]);
+    // Before the first meal nothing says what a unit of food gives.
+    const { mealEnergy: _, ...totals } = view.totals;
+    const unfed = { ...view, totals: { ...totals, mealEnergy: [0, 0] } };
+    expect(foodSavers({ fromTick: 0, history: unfed }, () => SIPS)).toEqual([]);
   });
 
   it('averages a rate over the trailing minutes, with no rate at the first sample of a later range', () => {

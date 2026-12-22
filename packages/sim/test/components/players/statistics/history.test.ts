@@ -33,6 +33,8 @@ function sampleOf(born: number, extra: ReadonlyMap<number, number> = new Map()):
     foodMade: new Map(),
     foodUsed: new Map(),
     hunger: new Map(),
+    aidUses: new Map(),
+    aidEnergy: new Map(),
     soldiersKilled: new Map(),
     buildingsRazed: new Map(),
     buildingTypes: new Map(),

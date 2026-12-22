@@ -373,7 +373,13 @@ export {
   WILDLIFE_DAMAGE_COLUMN,
 } from './readviews/combat.js';
 export { canEquipCategory, heroMayChangeSlot, tradeMayCarry } from './readviews/equip-pick.js';
-export { EDIBLE_FORM_BY_DISH, edibleClassOf, edibleGoodFormOf, isFoodIn } from './readviews/food.js';
+export {
+  cookingWareOf,
+  EDIBLE_FORM_BY_DISH,
+  edibleClassOf,
+  edibleGoodFormOf,
+  isFoodIn,
+} from './readviews/food.js';
 // How the app names a building's house: the same accessors the sim's rules read it through.
 export {
   type HouseKey,

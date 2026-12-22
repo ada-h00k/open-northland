@@ -69,6 +69,7 @@ export {
   tradeMayCarry,
 } from './equip-pick.js';
 export {
+  cookingWareOf,
   edibleGoodFormOf,
   exportedGoodForm,
   foldDishes,

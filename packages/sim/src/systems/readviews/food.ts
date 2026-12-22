@@ -162,3 +162,8 @@ export function sourceFormsOf(content: ContentSet, good: number): readonly numbe
   const forms = edibleClassOf(content, good);
   return forms.length > 0 ? forms : [good];
 }
+
+/** The good a home cooks more food with, its crockery; undefined for content without one. */
+export function cookingWareOf(content: ContentSet): number | undefined {
+  return content.goods.find((good) => good.homeQuality?.effect === 'cooking')?.typeId;
+}

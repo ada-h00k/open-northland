@@ -6,6 +6,7 @@ import {
   needsRatePct,
   ownerOf,
   Person,
+  recordEnergyAid,
   recordHunger,
   Settler,
   SettlerNeeds,
@@ -28,6 +29,7 @@ import {
   drainReliefPctAt,
   mutNeeds,
   needLevel,
+  reliefSpares,
   storedDrainPct,
   walkLegRise,
 } from './levels.js';
@@ -88,6 +90,12 @@ export function chargeWalkingLeg(world: World, ctx: SystemContext, e: Entity, le
   const rise = pctOf(walkLegRise(needsRatePct(world), relief, legTicks), keptPct);
   if (rise <= 0 && keptPct === FULL_PCT) return;
   const s = mutNeeds(world, e, ctx.tick);
+  if (relief > 0 && s.reliefGood !== undefined) {
+    const uneased = pctOf(walkLegRise(needsRatePct(world), 0, legTicks), keptPct);
+    // Of the drain over time given back below, the relief spares only the kept percent.
+    const ahead = pctOf(reliefSpares(s, ctx.tick, ctx.tick + legTicks), FULL_PCT - keptPct);
+    recordEnergyAid(world, ownerOf(world, e), s.reliefGood, 0, fx.sub(fx.sub(uneased, rise), ahead));
+  }
   for (const bar of WALKING_BARS) {
     const spared = walkingDrainSpared(s, bar, ctx.tick, legTicks, keptPct);
     const before = s[bar];

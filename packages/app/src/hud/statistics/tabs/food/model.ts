@@ -21,15 +21,15 @@ type Series = readonly number[];
 /** `part` of `whole`, 0 of nothing. */
 const shareOf = (part: number, whole: number): number => (whole > 0 ? part / whole : 0);
 
-/** One kind of food as it is made: a dish, or null for all that was made as none, such as what a home's
- *  crockery adds to a delivery. */
+/** One kind of food as it is made: a dish, the crockery that added it to a home's delivery, or null for all
+ *  that was made as none. */
 export interface FoodKind {
   readonly dish: number | null;
   /** Units made since the game began, at each sample. */
   readonly made: Series;
 }
 
-/** Every kind of food the seat ever made, the dishes by good type and the rest last: the order the chart
+/** Every kind of food the seat ever made, by good type and the rest last: the order the chart
  *  stacks them in, which no rate moves. */
 export function foodKinds(history: PlayerHistoryView, isFood: (goodType: number) => boolean): FoodKind[] {
   const ever = [...history.foodMade].filter(([, made]) => (made.at(-1) ?? 0) > 0);
@@ -168,6 +168,49 @@ export function foodReasons(stats: FoodStats): FoodReasonRow[] {
     .filter(([, perMinute]) => perMinute > 0)
     .map(([reason, perMinute]) => ({ reason, perMinute, share: shareOf(perMinute, total) }))
     .sort((a, b) => b.perMinute - a.perMinute);
+}
+
+/** What one carried good that spares food did for the seat. */
+export interface FoodSaverRow {
+  readonly goodType: number;
+  /** Units of it used up a minute over the range. */
+  readonly perMinute: number;
+  /** Units of food a minute it spared over the range. */
+  readonly saved: number;
+  /** Units of food one unit of it spares, over the whole game, which a short range would leave to chance. */
+  readonly each: number;
+}
+
+/** The uses whose food was eaten as a meal, which {@link PlayerHistoryView.totals} `mealEnergy` counts. */
+const MEALS: readonly FoodUse[] = ['men', 'women', 'fighters'];
+
+/**
+ * The carried goods that spared food, most first. An estimate: the food bars a good gave or kept from being
+ * lost, over what a unit of food gave its eaters on average since the game began. `usesOf` is how many uses a
+ * unit of the good holds. Empty before the first meal, which prices nothing.
+ */
+export function foodSavers(stats: FoodStats, usesOf: (goodType: number) => number): FoodSaverRow[] {
+  const { history } = stats;
+  const eaten = history.foodUsed
+    .filter((entry) => MEALS.includes(entry.use))
+    .reduce((sum, entry) => sum + (entry.units.at(-1) ?? 0), 0);
+  const mealEnergy = history.totals.mealEnergy.at(-1) ?? 0;
+  if (eaten === 0 || mealEnergy === 0) return [];
+  const foodFor = (energy: number): number => (energy * eaten) / mealEnergy;
+  const rate = rangeRate(stats);
+  return [...history.aidUses]
+    .filter(([, uses]) => (uses.at(-1) ?? 0) > 0)
+    .map(([goodType, uses]): FoodSaverRow => {
+      const energy = history.aidEnergy.get(goodType) ?? [];
+      const units = (uses.at(-1) ?? 0) / usesOf(goodType);
+      return {
+        goodType,
+        perMinute: rate === null ? 0 : rate(uses) / usesOf(goodType),
+        saved: rate === null ? 0 : Math.max(0, foodFor(rate(energy))),
+        each: foodFor(energy.at(-1) ?? 0) / units,
+      };
+    })
+    .sort((a, b) => b.saved - a.saved);
 }
 
 /**

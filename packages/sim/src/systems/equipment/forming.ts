@@ -117,6 +117,14 @@ function recordFormed(world: World, content: ContentSet, e: Entity, recipe: Carr
   }
 }
 
+/** Percent of the food bar the food in a formed unit of `goodType` gives a soldier who eats it by itself; 0
+ *  for a good no food is formed into. */
+export function carriedMealPct(content: ContentSet, goodType: number): number {
+  const kept = formsOf(content).setsDownAs.get(goodType);
+  if (kept === undefined) return 0;
+  return contentIndex(content).goods.get(kept)?.equip?.restorePct?.hunger ?? 0;
+}
+
 /** The degree of use of a unit of `recipe` formed from `first` and `second`: unused from unused parts, else
  *  holding the fewer uses either part allows. */
 function formedDegree(

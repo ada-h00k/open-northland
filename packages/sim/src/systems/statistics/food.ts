@@ -9,7 +9,7 @@ import {
 } from '../../components/index.js';
 import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
 import { foldFormedGoods } from '../equipment/forming.js';
-import { edibleGoodFormOf, isEdibleFoodIn, isFighter } from '../readviews/index.js';
+import { cookingWareOf, edibleGoodFormOf, isEdibleFoodIn, isFighter } from '../readviews/index.js';
 
 /** Count `units` of `goodType` gone to `use` when it is food, under the food a dish becomes. */
 export function countFoodUse(
@@ -35,8 +35,8 @@ function add(counts: Map<number, number>, key: number, units: number): void {
 }
 
 /**
- * Dish -> units of food `ledger` counted produced, by what they were made as: bread, meat, a catch. Food
- * made as no dish, such as what a home's crockery adds, stands under the food itself.
+ * Good -> units of food `ledger` counted produced, by what they were made as: a dish such as bread, meat or a
+ * catch, or the crockery that added them to a home's delivery. Food made as none stands under itself.
  */
 export function foodMadeByDish(
   content: ContentSet,
@@ -48,6 +48,13 @@ export function foodMadeByDish(
   for (const [dish, units] of food.landedAs) {
     add(made, dish, units);
     add(made, edibleGoodFormOf(content, dish), -units);
+  }
+  const crockery = cookingWareOf(content);
+  if (crockery !== undefined) {
+    for (const [good, units] of food.cooked) {
+      add(made, crockery, units);
+      add(made, good, -units);
+    }
   }
   return made;
 }

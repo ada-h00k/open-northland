@@ -6,12 +6,14 @@ import {
   Position,
   Rider,
   recordGoods,
+  recordMealEnergy,
   Settler,
   SettlerNeeds,
   TALK_ATOMIC_ID,
   VehicleStock,
   vehicleStockEntries,
 } from '../../components/index.js';
+import { fx } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import { BattleFront } from '../conflict/battle-alert.js';
@@ -162,7 +164,9 @@ function eatAboard(world: World, ctx: SystemContext, e: Entity, vehicle: Entity)
   recordGoods(world, player, 'goodsConsumed', food, MEAL_UNITS);
   countFoodUse(world, ctx.content, player, eaterUse(world, ctx.content, e), food, MEAL_UNITS);
   const s = mutNeeds(world, e, ctx.tick);
-  s.hunger = applyNeedUnits(s.hunger, worth);
+  const before = s.hunger;
+  s.hunger = applyNeedUnits(before, worth);
+  recordMealEnergy(world, player, fx.sub(before, s.hunger));
   return true;
 }
 

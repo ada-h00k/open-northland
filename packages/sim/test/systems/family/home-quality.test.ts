@@ -10,6 +10,8 @@ import {
   HomeQuality,
   Owner,
   Position,
+  playerFood,
+  playerLedger,
   Residence,
   Resting,
   Stockpile,
@@ -43,6 +45,7 @@ import { settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { pileupIntoStore } from '../../../src/systems/settlers/atomics/effects/goods/transfer.js';
 import { atomicSystem } from '../../../src/systems/settlers/atomics/system.js';
 import { planHomeTopUp } from '../../../src/systems/settlers/drives/at-home.js';
+import { foodMadeByDish } from '../../../src/systems/statistics/food.js';
 import { collectSupplyTally } from '../../../src/systems/stores/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -216,8 +219,11 @@ describe('household quality goods', () => {
     expect(deliver(sim, carrier, home, FOOD)).toBe(1);
     expect(sim.world.get(home, Stockpile).amounts.get(FOOD)).toBe(2);
     expect(sim.world.get(home, HomeQuality).cooking).toBe(95);
-    // The added unit is the home's own output.
+    // The added unit is the home's own output, and the player's food made by the crockery.
     expect(sim.world.get(home, BuildingOutput).goods).toMatchObject([{ goodType: FOOD, total: 1 }]);
+    const made = foodMadeByDish(sim.content, playerLedger(sim.world, 0), playerFood(sim.world, 0));
+    expect(made.get(CROCKERY)).toBe(1);
+    expect(made.get(FOOD) ?? 0).toBe(0);
   });
 
   it('takes one extra family per stored piece of furniture while its owner allows it', () => {

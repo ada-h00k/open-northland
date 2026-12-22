@@ -28,8 +28,24 @@ const FIGHTER_CAUSES: Readonly<Record<HungerSource, HungerCause>> = {
   deeds: 'fighterDeeds',
 };
 
-/** Food bars lost to each cause, a full bar being `ONE`. */
-export type PlayerHunger = Record<HungerCause, Fixed>;
+/** What the uses of one carried good did for its bearers' food bars. */
+export interface EnergyAid {
+  /** Sips, pinches or portions taken. */
+  uses: number;
+  /** Food bars it gave back or kept from being lost. */
+  energy: Fixed;
+}
+
+/** One player's food bars, a full bar being `ONE`. */
+export interface PlayerHunger {
+  /** Bars lost to each cause. */
+  lost: Record<HungerCause, Fixed>;
+  /** Bars the meals off a store, a heap, a ship's hold or the eater's own load gave back: neither the
+   *  berries off a bush nor the food of a soldier's bag. */
+  meals: Fixed;
+  /** Good type -> what its uses did, for a carried good that spares food: mead, spices, provisions. */
+  aids: Map<number, EnergyAid>;
+}
 
 /** Every player's hunger on one carrier, by player: walkers write it nearly every tick, and one lookup
  *  serves them all. Apart from the ledgers, so those writes fold no goods map into the sync digest. */
@@ -38,7 +54,8 @@ const HungerLedger = defineComponent<{ players: Map<number, PlayerHunger> }>('Hu
 });
 
 function noHunger(): PlayerHunger {
-  return Object.fromEntries(HUNGER_CAUSES.map((cause) => [cause, ZERO])) as PlayerHunger;
+  const lost = Object.fromEntries(HUNGER_CAUSES.map((cause) => [cause, ZERO])) as Record<HungerCause, Fixed>;
+  return { lost, meals: ZERO, aids: new Map() };
 }
 
 const NO_HUNGER: DeepReadonly<PlayerHunger> = Object.freeze(noHunger());
@@ -54,18 +71,9 @@ export function hungerCauseOf(drain: NeedDrain, source: HungerSource): HungerCau
   return drain === 'body' || drain === 'held' ? FIGHTER_CAUSES[source] : source;
 }
 
-/**
- * Count `lost` of a food bar that `source` took off one of `player`'s people, whose bars run under
- * `drain`. Negative for a loss counted ahead of its cause and given back. Nobody's people count nowhere.
- */
-export function recordHunger(
-  world: World,
-  player: number | undefined,
-  drain: NeedDrain,
-  source: HungerSource,
-  lost: Fixed,
-): void {
-  if (lost === ZERO || player === undefined || !isValidPlayer(player)) return;
+/** `player`'s hunger acquired for writing; null for nobody's people. */
+function hungerForWrite(world: World, player: number | undefined): PlayerHunger | null {
+  if (player === undefined || !isValidPlayer(player)) return null;
   let carrier = world.lowestEntityWith(HungerLedger);
   if (carrier === null) {
     carrier = world.create();
@@ -77,6 +85,50 @@ export function recordHunger(
     hunger = noHunger();
     players.set(player, hunger);
   }
+  return hunger;
+}
+
+/**
+ * Count `lost` of a food bar that `source` took off one of `player`'s people, whose bars run under
+ * `drain`. Negative for a loss counted ahead of its cause and given back. Nobody's people count nowhere.
+ */
+export function recordHunger(
+  world: World,
+  player: number | undefined,
+  drain: NeedDrain,
+  source: HungerSource,
+  lost: Fixed,
+): void {
+  if (lost === ZERO) return;
+  const hunger = hungerForWrite(world, player);
+  if (hunger === null) return;
   const cause = hungerCauseOf(drain, source);
-  hunger[cause] = fx.add(hunger[cause], lost);
+  hunger.lost[cause] = fx.add(hunger.lost[cause], lost);
+}
+
+/** Count the `energy` of a food bar a meal gave one of `player`'s people. */
+export function recordMealEnergy(world: World, player: number | undefined, energy: Fixed): void {
+  if (energy === ZERO) return;
+  const hunger = hungerForWrite(world, player);
+  if (hunger !== null) hunger.meals = fx.add(hunger.meals, energy);
+}
+
+/** Count `uses` of the carried `goodType` by one of `player`'s people and the `energy` of a food bar it gave
+ *  or spared; negative energy takes back what was counted ahead. */
+export function recordEnergyAid(
+  world: World,
+  player: number | undefined,
+  goodType: number,
+  uses: number,
+  energy: Fixed,
+): void {
+  if (uses === 0 && energy === ZERO) return;
+  const hunger = hungerForWrite(world, player);
+  if (hunger === null) return;
+  const aid = hunger.aids.get(goodType);
+  if (aid === undefined) hunger.aids.set(goodType, { uses, energy });
+  else {
+    aid.uses += uses;
+    aid.energy = fx.add(aid.energy, energy);
+  }
 }

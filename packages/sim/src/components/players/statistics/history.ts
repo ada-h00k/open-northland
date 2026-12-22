@@ -49,6 +49,8 @@ export const HISTORY_TOTALS = [
   /** Technologies discovered so far. */
   'technologies',
   // The ledger's counters as they stood at the sample.
+  /** What the meals gave the food bars, in `HUNGER_SAMPLE_PARTS` of a bar. */
+  'mealEnergy',
   'settlersBorn',
   'humansDied',
   'soldiersDied',
@@ -122,6 +124,8 @@ export const HISTORY_KEYED = [
   'foodMade',
   'foodUsed',
   'hunger',
+  'aidUses',
+  'aidEnergy',
   'soldiersKilled',
   'buildingsRazed',
 ] as const;
@@ -140,13 +144,17 @@ export interface PlayerSample extends Readonly<Record<HistoryKeyed, ReadonlyMap<
   /** Good type -> units the ledger had counted produced and consumed. */
   readonly produced: ReadonlyMap<number, number>;
   readonly consumed: ReadonlyMap<number, number>;
-  /** Dish -> units of food counted produced as it. */
+  /** Dish, or the crockery that added it -> units of food counted produced as it. */
   readonly foodMade: ReadonlyMap<number, number>;
   /** `foodUseKey` -> units of food counted gone to that use. */
   readonly foodUsed: ReadonlyMap<number, number>;
   /** Index in `HUNGER_CAUSES` -> what the cause took off the food bars, in {@link HUNGER_SAMPLE_PARTS} of
    *  a bar. */
   readonly hunger: ReadonlyMap<number, number>;
+  /** Carried good that spares food -> its uses, and what they gave the food bars beyond the food in it, in
+   *  {@link HUNGER_SAMPLE_PARTS} of a bar. */
+  readonly aidUses: ReadonlyMap<number, number>;
+  readonly aidEnergy: ReadonlyMap<number, number>;
   /** {@link soldierKitKey} -> an enemy player's soldiers killed holding that kit, the score's kills. */
   readonly soldiersKilled: ReadonlyMap<number, number>;
   /** Building type -> an enemy player's standing buildings razed. */
@@ -221,6 +229,8 @@ function emptySeries(length: number): PlayerSeries {
     foodMade: new Map(),
     foodUsed: new Map(),
     hunger: new Map(),
+    aidUses: new Map(),
+    aidEnergy: new Map(),
     soldiersKilled: new Map(),
     buildingsRazed: new Map(),
     buildingTypes: new Map(),
@@ -278,6 +288,8 @@ const NO_SAMPLE: PlayerSample = {
   foodMade: new Map(),
   foodUsed: new Map(),
   hunger: new Map(),
+  aidUses: new Map(),
+  aidEnergy: new Map(),
   soldiersKilled: new Map(),
   buildingsRazed: new Map(),
   buildingTypes: new Map(),

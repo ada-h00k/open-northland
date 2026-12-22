@@ -10,14 +10,16 @@ import {
   NeedOrder,
   NoRegeneration,
   Owner,
+  ownerOf,
   PathFollow,
   PathRoute,
+  recordEnergyAid,
   SettlerNeeds,
   type SettlerNeedsView,
   Sheltering,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
-import { type Fixed, fx, ONE } from '../../../core/fixed.js';
+import { type Fixed, fx, ONE, ZERO } from '../../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
@@ -338,8 +340,10 @@ export function seasonMeal(world: World, ctx: SystemContext, e: Entity): void {
   );
   if (fed < NEED_OVERFILL_FLOOR) return;
   const s = mutNeeds(world, e, ctx.tick);
-  s.hunger = applyNeedUnits(s.hunger, reserveUnits(bonus.hunger));
+  const before = s.hunger;
+  s.hunger = applyNeedUnits(before, reserveUnits(bonus.hunger));
   s.fatigue = applyNeedUnits(s.fatigue, reserveUnits(bonus.fatigue));
+  recordEnergyAid(world, ownerOf(world, e), draught.goodType, 1, fx.sub(before, s.hunger));
   spendSip(world, ctx, e, draught.slot);
 }
 
@@ -348,10 +352,13 @@ export function seasonMeal(world: World, ctx: SystemContext, e: Entity): void {
  *  a player's order for that need. */
 function sip(world: World, ctx: SystemContext, e: Entity, draught: CarriedDraught): void {
   const { restorePct, needDrainRelief, companyHoldSeconds } = draught.equip;
+  let fed: Fixed = ZERO;
   if (restorePct?.hunger !== undefined || restorePct?.fatigue !== undefined) {
     const s = mutNeeds(world, e, ctx.tick);
     if (restorePct.hunger !== undefined) {
-      s.hunger = applyNeedUnits(s.hunger, reserveUnits(restorePct.hunger));
+      const before = s.hunger;
+      s.hunger = applyNeedUnits(before, reserveUnits(restorePct.hunger));
+      fed = fx.sub(before, s.hunger);
       clearNeedOrder(world, e, 'hunger');
     }
     if (restorePct.fatigue !== undefined) {
@@ -359,7 +366,10 @@ function sip(world: World, ctx: SystemContext, e: Entity, draught: CarriedDraugh
       clearNeedOrder(world, e, 'fatigue');
     }
   }
-  if (needDrainRelief !== undefined) startDrainRelief(world, e, ctx.tick, needDrainRelief);
+  if (needDrainRelief !== undefined) {
+    startDrainRelief(world, e, ctx.tick, needDrainRelief, draught.goodType);
+    recordEnergyAid(world, ownerOf(world, e), draught.goodType, 1, fed);
+  }
   if (companyHoldSeconds !== undefined) {
     mutNeeds(world, e, ctx.tick).companyHeldThrough = ctx.tick + companyHoldSeconds * TICKS_PER_SECOND;
   }

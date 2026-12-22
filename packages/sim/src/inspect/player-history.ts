@@ -33,13 +33,18 @@ export interface PlayerHistoryView {
   readonly produced: ReadonlyMap<number, Series>;
   /** A good formed in a bag counts as the one it is set down as: provisions as food. */
   readonly consumed: ReadonlyMap<number, Series>;
-  /** Dish -> units of food counted produced as it since the game began: a catch under the raw fish, food
-   *  made as no dish under the food itself. Together they are {@link produced} of the foods. */
+  /** Good -> units of food counted produced as it since the game began: a dish, a catch under the raw fish,
+   *  what a home's crockery added under the crockery, food made as none of them under itself. Together they
+   *  are {@link produced} of the foods. */
   readonly foodMade: ReadonlyMap<number, Series>;
   /** The food gone to each use since the game began, together {@link consumed} of the foods. */
   readonly foodUsed: readonly FoodUseSeries[];
   /** What each cause took off the people's food bars since the game began, in hundredths of a bar. */
   readonly hunger: Readonly<Record<HungerCause, Series>>;
+  /** Carried good that spares food -> its uses since the game began, and what they gave the food bars or kept
+   *  from being lost beyond the food in it, in hundredths of a bar. */
+  readonly aidUses: ReadonlyMap<number, Series>;
+  readonly aidEnergy: ReadonlyMap<number, Series>;
   readonly buildingTypes: ReadonlyMap<number, Readonly<Record<keyof BuildingTypeCount, Series>>>;
   /** The fighters by the weapon and armor good they hold, in the order the kits first appeared. */
   readonly soldierKits: readonly SoldierKitSeries[];

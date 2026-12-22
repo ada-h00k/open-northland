@@ -39,6 +39,8 @@ export function foodUseOf(key: number): { readonly use: FoodUse; readonly goodTy
 export interface PlayerFood {
   /** Dish -> units that came in as the food it becomes, never as the dish: a fisher lands plain food. */
   landedAs: Map<number, number>;
+  /** Food -> units the homes' crockery added to deliveries. */
+  cooked: Map<number, number>;
   /** {@link foodUseKey} -> units. */
   used: Map<number, number>;
 }
@@ -46,7 +48,7 @@ export interface PlayerFood {
 /** Sim-only beside the ledger, on its carrier. */
 const PlayerFoods = defineComponent<PlayerFood>('PlayerFood', 'players', { simOnly: true });
 
-const NO_FOOD: DeepReadonly<PlayerFood> = { landedAs: new Map(), used: new Map() };
+const NO_FOOD: DeepReadonly<PlayerFood> = { landedAs: new Map(), cooked: new Map(), used: new Map() };
 
 /** `player`'s food; a player nothing was counted for, or an invalid slot, reads empty. */
 export function playerFood(world: World, player: number): DeepReadonly<PlayerFood> {
@@ -65,7 +67,7 @@ function writeFood(
   const carrier = ensureLedgerCarrier(world, player);
   if (carrier === null) return;
   if (!world.has(carrier, PlayerFoods)) {
-    world.add(carrier, PlayerFoods, { landedAs: new Map(), used: new Map() });
+    world.add(carrier, PlayerFoods, { landedAs: new Map(), cooked: new Map(), used: new Map() });
   }
   const held = world.mut(carrier, PlayerFoods)[counts];
   held.set(key, (held.get(key) ?? 0) + units);
@@ -79,6 +81,17 @@ export function recordFoodLanded(
   units: number,
 ): void {
   writeFood(world, player, 'landedAs', dish, units);
+}
+
+/** Count `units` of the food `goodType` the crockery of `player`'s home added, beside its
+ *  `goodsProduced`. */
+export function recordFoodCooked(
+  world: World,
+  player: number | undefined,
+  goodType: number,
+  units: number,
+): void {
+  writeFood(world, player, 'cooked', goodType, units);
 }
 
 /** Count `units` of `player`'s food `goodType` gone to `use`, beside its `goodsConsumed`. */

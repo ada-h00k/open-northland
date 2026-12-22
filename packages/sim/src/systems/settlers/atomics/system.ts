@@ -141,7 +141,8 @@ function advanceAtomic(
   }
   // A drink borrows the eat clip, and the draught pays instead of the clip's food events.
   if (needsOn && !workshopDisplay && running.effect.kind !== 'drink' && settler !== undefined) {
-    for (let at = before + 1; at <= played; at++) applyClipNeedEvents(world, ctx, e, settler, clip, at);
+    const meal = running.effect.kind === 'eat';
+    for (let at = before + 1; at <= played; at++) applyClipNeedEvents(world, ctx, e, settler, clip, at, meal);
   }
   // Tested here: only a slaughter clip deposits, and the pass is too large for the call to inline.
   if (running.effect.kind === 'slay') {

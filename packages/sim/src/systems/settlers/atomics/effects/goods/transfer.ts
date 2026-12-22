@@ -4,6 +4,7 @@ import {
   ownerOf,
   PickupClaim,
   recordBuildingOutput,
+  recordFoodCooked,
   recordGoods,
   recordGoodsShared,
   Stockpile,
@@ -160,6 +161,7 @@ export function pileupIntoStore(world: World, ctx: SystemContext, settler: Entit
   setStockAmount(world, store, slot.goodType, banked);
   const made = banked - have - moved;
   recordGoods(world, ownerOf(world, store), 'goodsProduced', slot.goodType, made);
+  recordFoodCooked(world, ownerOf(world, store), slot.goodType, made);
   recordBuildingOutput(world, store, ctx.tick, slot.goodType, made);
   recordGoodsShared(world, ownerOf(world, settler), ownerOf(world, store), slot.goodType, moved);
   shrinkCarry(world, settler, load, moved);

@@ -1,3 +1,4 @@
+import type { ContentSet } from '@open-northland/data';
 import {
   Age,
   Building,
@@ -13,6 +14,7 @@ import {
   HUNGER_SAMPLE_PARTS,
   type HungerCause,
   hungerCauseOf,
+  type PlayerLedgerView,
   type PlayerSample,
   playerCombatLedger,
   playerFood,
@@ -29,15 +31,17 @@ import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
-import { foldFormedGoods } from '../equipment/forming.js';
+import { carriedMealPct, foldFormedGoods } from '../equipment/forming.js';
 import { homeFamilyCapacity } from '../family/home-quality.js';
 import { builtHomeType, familyCountOf } from '../family/households.js';
-import { uncountedHunger } from '../lifecycle/needs/levels.js';
+import { reliefSpares, uncountedHunger } from '../lifecycle/needs/levels.js';
 import { personalFightPoints } from '../progression/index.js';
 import { edibleGoodFormOf, foldDishes, hasNoTrade, isFighter } from '../readviews/index.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { seatStockOf, workerPostsOf } from '../stores/index.js';
 import { foodMadeByDish, foodUsed } from './food.js';
+
+const FULL_PCT = 100;
 
 /** A building type's posts, every slot's head count summed. */
 function postsOfType(ctx: SystemContext, buildingType: number): number {
@@ -89,13 +93,20 @@ function addWorn(worn: Map<number, number>, equipment: Readonly<EquipmentData> |
   for (const slot of equipment.misc) addWornSlot(worn, slot);
 }
 
+/** What the time since the living's bars were stored took off their food bars by cause, and what each good's
+ *  relief kept of it: no write has counted it yet. */
+interface UncountedHunger {
+  readonly lost: Map<HungerCause, Fixed>;
+  readonly spared: Map<number, Fixed>;
+}
+
 function countPeople(
   world: World,
   ctx: SystemContext,
   player: number,
   totals: Record<HistoryTotal, number>,
   worn: Map<number, number>,
-  uncounted: Map<HungerCause, Fixed>,
+  uncounted: UncountedHunger,
 ): Map<number, SoldierKitCount> {
   const kits = new Map<number, SoldierKitCount>();
   for (const e of ownedSettlers(world, player)) {
@@ -109,7 +120,12 @@ function countPeople(
     const needs = world.tryGet(e, SettlerNeeds);
     if (needs !== undefined) {
       const cause = hungerCauseOf(needs.drain, 'time');
-      uncounted.set(cause, fx.add(uncounted.get(cause) ?? ZERO, uncountedHunger(needs, ctx.tick)));
+      const { lost, spared } = uncounted;
+      lost.set(cause, fx.add(lost.get(cause) ?? ZERO, uncountedHunger(needs, ctx.tick)));
+      const good = needs.reliefGood;
+      if (good !== undefined) {
+        spared.set(good, fx.add(spared.get(good) ?? ZERO, reliefSpares(needs, needs.asOf, ctx.tick)));
+      }
     }
     if (!isFighter(world, ctx.content, e)) {
       totals.adults++;
@@ -163,18 +179,40 @@ function countBuildings(
 
 /** `player`'s hunger so far by cause with the `uncounted` of the living, in the parts a sample counts it
  *  in. */
-function hungerSample(
-  world: World,
-  player: number,
-  uncounted: ReadonlyMap<HungerCause, Fixed>,
-): Map<number, number> {
-  const hunger = playerHunger(world, player);
+function hungerSample(world: World, player: number, uncounted: UncountedHunger): Map<number, number> {
+  const { lost } = playerHunger(world, player);
   return new Map(
-    HUNGER_CAUSES.map((cause, index) => {
-      const lost = fx.add(hunger[cause], uncounted.get(cause) ?? ZERO);
-      return [index, fx.toInt(fx.mulInt(lost, HUNGER_SAMPLE_PARTS))];
-    }),
+    HUNGER_CAUSES.map((cause, index) => [
+      index,
+      sampleParts(fx.add(lost[cause], uncounted.lost.get(cause) ?? ZERO)),
+    ]),
   );
+}
+
+/** A food bar's worth of `energy` in the parts a sample counts it in. */
+function sampleParts(energy: Fixed): number {
+  return fx.toInt(fx.mulInt(energy, HUNGER_SAMPLE_PARTS));
+}
+
+/** The uses of the carried goods that spare `player`'s food and what each good gave the food bars, less the
+ *  meal the food in a formed good would have been by itself: what is left of it is the drink's or the
+ *  spices' doing. */
+function aidSample(
+  world: World,
+  content: ContentSet,
+  player: number,
+  ledger: PlayerLedgerView,
+  uncounted: UncountedHunger,
+): Pick<PlayerSample, 'aidUses' | 'aidEnergy'> {
+  const aidUses = new Map<number, number>();
+  const aidEnergy = new Map<number, number>();
+  for (const [good, { uses, energy }] of playerHunger(world, player).aids) {
+    aidUses.set(good, uses);
+    const parts = sampleParts(fx.add(energy, uncounted.spared.get(good) ?? ZERO));
+    const ownMeals = (ledger.gearSpent.get(good) ?? 0) * carriedMealPct(content, good);
+    aidEnergy.set(good, Math.max(0, parts - Math.trunc((ownMeals * HUNGER_SAMPLE_PARTS) / FULL_PCT)));
+  }
+  return { aidUses, aidEnergy };
 }
 
 /**
@@ -191,7 +229,7 @@ export function playerSample(
 ): PlayerSample {
   const totals = zeroHistoryTotals();
   const worn = new Map<number, number>();
-  const uncounted = new Map<HungerCause, Fixed>();
+  const uncounted: UncountedHunger = { lost: new Map(), spared: new Map() };
   const soldierKits = countPeople(world, ctx, player, totals, worn, uncounted);
   const buildingTypes = countBuildings(world, ctx, player, totals);
   const held = seatStockOf(world, player);
@@ -208,6 +246,7 @@ export function playerSample(
   const soldiersKilled = enemySoldiersKilledByKit(war);
   const buildingsRazed = enemyBuildingsRazedByType(war);
   totals.technologies = technologies;
+  totals.mealEnergy = sampleParts(playerHunger(world, player).meals);
   totals.settlersBorn = ledger.settlersBorn;
   totals.humansDied = ledger.humansDied;
   totals.soldiersDied = ledger.soldiersDied;
@@ -226,6 +265,7 @@ export function playerSample(
     foodMade: foodMadeByDish(ctx.content, ledger, food),
     foodUsed: foodUsed(ctx.content, ledger, food),
     hunger: hungerSample(world, player, uncounted),
+    ...aidSample(world, ctx.content, player, ledger, uncounted),
     soldiersKilled,
     buildingsRazed,
     buildingTypes,

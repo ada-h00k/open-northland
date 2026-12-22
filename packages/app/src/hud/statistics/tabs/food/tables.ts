@@ -7,7 +7,7 @@ import { writeMeter } from '../../meter.js';
 import { percentOf } from '../../percent.js';
 import { formatRate, NO_FIGURE } from '../economy/format.js';
 import { ROW_ICON_PX } from '../economy/table.js';
-import type { FoodReasonRow, FoodSource, FoodUseRow } from './model.js';
+import type { FoodReasonRow, FoodSaverRow, FoodSource, FoodUseRow } from './model.js';
 
 /** Digits of a "one meal every" figure under ten minutes; a longer wait is whole minutes. */
 const MEAL_DIGITS = 1;
@@ -54,6 +54,23 @@ function shareColumn<R extends SharedRow>(tip: string): GridColumn<R> {
   };
 }
 
+/** The column of a row's good icon; a row without a content id leaves it blank. */
+function iconColumn<R extends { readonly goodId: string | undefined }>(
+  paintGood: GoodIconPainter | undefined,
+): GridColumn<R> {
+  return {
+    id: 'icon',
+    label: '',
+    track: `${ROW_ICON_PX + 2}px`,
+    render: (row, cell) => {
+      if (cell.firstChild !== null || row.goodId === undefined) return;
+      cell.innerHTML = goodIconMarkup(ROW_ICON_PX);
+      const frame = cell.querySelector('.on-good__frame');
+      if (frame instanceof HTMLElement) paintGood?.(frame, row.goodId, ROW_ICON_PX);
+    },
+  };
+}
+
 /** The key of what was made as no dish; every dish keys by its good type, which is never negative. */
 const NO_DISH = -1;
 
@@ -70,17 +87,7 @@ export function createSourcesTable(paintGood: GoodIconPainter | undefined): Tabl
   return createTableGrid<SourceLine, number>({
     label: copy.sources,
     columns: [
-      {
-        id: 'icon',
-        label: '',
-        track: `${ROW_ICON_PX + 2}px`,
-        render: (row, cell) => {
-          if (cell.firstChild !== null || row.goodId === undefined) return;
-          cell.innerHTML = goodIconMarkup(ROW_ICON_PX);
-          const frame = cell.querySelector('.on-good__frame');
-          if (frame instanceof HTMLElement) paintGood?.(frame, row.goodId, ROW_ICON_PX);
-        },
-      },
+      iconColumn(paintGood),
       {
         id: 'name',
         label: copy.columns.kind,
@@ -182,5 +189,53 @@ export function createReasonsTable(): TableGrid<FoodReasonRow, string> {
     ],
     keyOf: (row) => row.reason,
     sort: BY_SHARE,
+  });
+}
+
+export interface SaverLine extends FoodSaverRow {
+  readonly name: string;
+  readonly goodId: string | undefined;
+  /** What a use of it does, over its name. */
+  readonly tip: string;
+}
+
+export function createSaversTable(paintGood: GoodIconPainter | undefined): TableGrid<SaverLine, number> {
+  const copy = messages().hud.statisticsFood;
+  const figure = (
+    id: 'usedUp' | 'saved' | 'each',
+    track: string,
+    value: (row: SaverLine) => number,
+  ): GridColumn<SaverLine> => ({
+    id,
+    label: copy.columns[id],
+    tip: copy.tips[id],
+    track,
+    numeric: true,
+    opensDescending: true,
+    text: (row) => formatRate(value(row)),
+    compare: (a, b) => value(a) - value(b),
+  });
+  return createTableGrid<SaverLine, number>({
+    label: copy.savers,
+    columns: [
+      iconColumn(paintGood),
+      {
+        id: 'good',
+        label: copy.columns.good,
+        track: 'minmax(90px, 1fr)',
+        truncate: true,
+        compare: (a, b) => compareLabels()(a.name, b.name),
+        render: (row, cell) => {
+          cell.textContent = row.name;
+          setTip(cell, row.tip);
+        },
+      },
+      figure('usedUp', '64px', (row) => row.perMinute),
+      figure('saved', '84px', (row) => row.saved),
+      figure('each', '60px', (row) => row.each),
+    ],
+    keyOf: (row) => row.goodType,
+    sort: { column: 'saved', descending: true },
+    inactive: (row) => row.perMinute === 0 && row.saved === 0,
   });
 }

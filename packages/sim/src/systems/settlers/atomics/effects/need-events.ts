@@ -2,7 +2,9 @@ import type { AtomicAnimation } from '@open-northland/data';
 import {
   needsEnabled,
   ownerOf,
+  recordEnergyAid,
   recordHunger,
+  recordMealEnergy,
   type SettlerIdentity,
   SettlerNeeds,
 } from '../../../../components/index.js';
@@ -15,6 +17,7 @@ import {
   applyNeedUnits,
   drainReliefPctAt,
   mutNeeds,
+  needBar,
   settlerCarriesNeeds,
 } from '../../../lifecycle/needs/index.js';
 import { atomicClip, clipEventFactsOf, clipFrameAt } from '../../../readviews/animations.js';
@@ -63,11 +66,13 @@ export function applyAtomicNeedEvents(
     settler,
     atomicClip(ctx.content, settler, atomic.atomicId),
     clipTick,
+    atomic.effect.kind === 'eat',
     repeatClip,
   );
 }
 
-/** {@link applyAtomicNeedEvents} for a pass that has checked needs are on and resolved the settler's clip. */
+/** {@link applyAtomicNeedEvents} for a pass that has checked needs are on and resolved the settler's clip;
+ *  `meal` for one that eats a unit of food. */
 export function applyClipNeedEvents(
   world: World,
   ctx: SystemContext,
@@ -75,6 +80,7 @@ export function applyClipNeedEvents(
   settler: SettlerIdentity,
   animation: AtomicAnimation | undefined,
   clipTick: number,
+  meal: boolean,
   repeatClip = true,
 ): void {
   if (animation === undefined) return;
@@ -88,6 +94,8 @@ export function applyClipNeedEvents(
   let company = 0;
   let piety = 0;
   let atHome: boolean | undefined;
+  /** Food units a running relief takes off what the events cost. */
+  let eased = 0;
   for (let i = 0; i < animation.events.length; i++) {
     const event = animation.events[i];
     if (event === undefined) continue;
@@ -117,7 +125,11 @@ export function applyClipNeedEvents(
       const relief = drainReliefPctAt(world.get(e, SettlerNeeds), ctx.tick);
       if (relief > 0) {
         if (rest < 0) rest = Math.trunc((rest * (PERCENT - relief)) / PERCENT);
-        if (food < 0) food = Math.trunc((food * (PERCENT - relief)) / PERCENT);
+        if (food < 0) {
+          const full = food;
+          food = Math.trunc((food * (PERCENT - relief)) / PERCENT);
+          eased = food - full;
+        }
       }
     }
   }
@@ -126,7 +138,12 @@ export function applyClipNeedEvents(
   if (food !== 0) {
     const before = s.hunger;
     s.hunger = applyNeedUnits(before, food);
-    if (food < 0) recordHunger(world, ownerOf(world, e), s.drain, 'deeds', fx.sub(s.hunger, before));
+    const owner = ownerOf(world, e);
+    if (food < 0) recordHunger(world, owner, s.drain, 'deeds', fx.sub(s.hunger, before));
+    else if (meal) recordMealEnergy(world, owner, fx.sub(before, s.hunger));
+    if (eased > 0 && s.reliefGood !== undefined) {
+      recordEnergyAid(world, owner, s.reliefGood, 0, needBar(eased));
+    }
   }
   if (company !== 0) s.enjoyment = applyNeedUnits(s.enjoyment, company);
   if (piety !== 0) s.piety = applyNeedUnits(s.piety, piety);

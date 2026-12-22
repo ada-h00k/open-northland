@@ -33,6 +33,8 @@ function sampledWorld(): World {
       foodMade: new Map(),
       foodUsed: new Map(),
       hunger: new Map(),
+      aidUses: new Map(),
+      aidEnergy: new Map(),
       soldiersKilled: new Map([[soldierKitKey(SWORD, undefined), 2 * i]]),
       buildingsRazed: new Map(),
       buildingTypes: new Map(),

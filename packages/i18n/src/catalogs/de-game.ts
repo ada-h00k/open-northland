@@ -2181,7 +2181,9 @@ export const deGame = {
       chartFlat: 'Im gewählten Zeitraum wurde keine Nahrung hergestellt oder gegessen.',
       usedLine: 'Verbrauch',
       otherFood: 'Andere Nahrung',
-      otherFoodTip: 'Die zusätzlichen Einheiten, die Häuser mit Geschirr zu ihren Lieferungen beisteuern.',
+      crockeryFood: 'Zugabe durch Geschirr',
+      crockeryFoodTip:
+        'Die zusätzlichen Einheiten, die Häuser mit Geschirr zu ihren Nahrungslieferungen beisteuern.',
       starving: '{hungry}, davon verhungernd: {starving}',
       mealEvery: '{minutes} Min.',
       empty: 'Noch wurde keine Nahrung hergestellt oder gegessen.',
@@ -2206,24 +2208,43 @@ export const deGame = {
         hungry:
           'Leute, deren Energie so niedrig ist, dass sie Nahrung suchen. Verhungernde haben keine mehr und verlieren Gesundheit. Klick wählt sie aus, Strg+Klick fügt sie der Auswahl hinzu.',
       },
-      sources: 'Woher sie kommt',
+      sources: 'Herstellung',
       sourcesTip:
         'Fleisch, Brot und Fisch lagern als eine einzige Nahrung. Beim Verbrauch ist nicht mehr zu sehen, was sie einmal war.',
-      uses: 'Wer sie verbraucht',
+      uses: 'Verbrauch',
       usesTip: 'Wer die Nahrung im gewählten Zeitraum gegessen hat und wofür sie ausgegeben wurde.',
-      reasons: 'Warum sie draufgeht (Schätzung)',
+      reasons: 'Ursachen des Verbrauchs (Schätzung)',
       reasonsTip:
         'Eine Schätzung: die gegessene Nahrung, aufgeteilt nach dem, was den Leuten im gewählten Zeitraum Energie genommen hat.',
+      savers: 'Gesparte Nahrung (Schätzung)',
+      saversTip:
+        'Wie viel weniger Nahrung dank dieser Waren verbraucht wird. Eine Schätzung: die Energie, die sie gegeben oder gespart haben, umgerechnet in durchschnittliche Mahlzeiten. Ausdauer zählt hier nicht.',
+      saversEmpty: 'Met, Gewürze oder Proviant wurden noch nicht verbraucht.',
+      saverTips: {
+        relief: 'Ein Schluck verlangsamt den Energieverlust für einige Minuten.',
+        meal: 'Eine Prise gibt einer Mahlzeit zusätzliche Energie.',
+        formed:
+          'Gibt mehr Energie als die Nahrung allein und verlangsamt den Energieverlust. Es zählt nur, was über die enthaltene Nahrung hinausgeht.',
+      },
       columns: {
         kind: 'Art',
-        use: 'Wer oder wofür',
-        reason: 'Grund',
+        use: 'Zweck',
+        reason: 'Ursache',
+        good: 'Ware',
+        usedUp: 'Verbrauch /Min',
+        saved: 'Ersparnis /Min',
+        each: 'Pro Stück',
         meal: 'Mahlzeit alle',
         food: '{food} /Min',
         rate: '/Min',
         share: 'Anteil',
       },
       tips: {
+        usedUp:
+          'Verbrauchte Einheiten pro Minute, gemittelt über den gewählten Zeitraum. Eine angebrochene Einheit zählt anteilig.',
+        saved:
+          'So viele Einheiten Nahrung pro Minute werden weniger verbraucht, gemittelt über den gewählten Zeitraum.',
+        each: 'So viele Einheiten Nahrung spart eine Einheit der Ware, gemittelt über das ganze Spiel.',
         meal: 'Nach wie vielen Minuten eine Person wieder eine Einheit Nahrung isst. Bei Soldaten zählt der Proviant mit.',
         food: '{food} pro Minute, gemittelt über den gewählten Zeitraum.',
         madeRate: 'Hergestellt pro Minute, gemittelt über den gewählten Zeitraum.',

@@ -68,6 +68,8 @@ function sample(minute: number): PlayerSample {
     foodMade: new Map(),
     foodUsed: new Map(),
     hunger: new Map(),
+    aidUses: new Map(),
+    aidEnergy: new Map(),
     soldiersKilled: new Map([[unarmed, 1]]),
     buildingsRazed: new Map([[SAWMILL, 1]]),
     buildingTypes: new Map([[SAWMILL, { standing: 2, staffed: 1, posts: 2 }]]),
