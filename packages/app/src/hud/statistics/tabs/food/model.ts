@@ -93,13 +93,16 @@ function averageOver(ticks: Series, values: Series): number {
   return sum / ((ticks[values.length - 1] as number) - (ticks[0] as number));
 }
 
-/** The uses that ever took food, in the order of {@link FOOD_USES}. */
+/** The uses every settlement has, listed before they took any food: an army that eats nothing says so. */
+const STANDING_USES: ReadonlySet<FoodUse> = new Set(['men', 'women', 'fighters', 'bags', 'births']);
+
+/** The standing uses and the others that ever took food, in the order of {@link FOOD_USES}. */
 export function foodUses(stats: FoodStats): FoodUseRow[] {
   const { history } = stats;
   const rate = rangeRate(stats);
   const rows = FOOD_USES.flatMap((use) => {
     const taken = history.foodUsed.filter((entry) => entry.use === use && (entry.units.at(-1) ?? 0) > 0);
-    if (taken.length === 0) return [];
+    if (taken.length === 0 && !STANDING_USES.has(use)) return [];
     const byFood = new Map<number, number>();
     for (const { goodType, units } of taken) {
       const perMinute = rate === null ? 0 : rate(units);
@@ -177,6 +180,8 @@ export interface FoodSaverRow {
   readonly perMinute: number;
   /** Units of food a minute it spared over the range. */
   readonly saved: number;
+  /** How much less food was used for it over the range, 0..1 of what would have been. */
+  readonly less: number;
   /** Units of food one unit of it spares, over the whole game, which a short range would leave to chance. */
   readonly each: number;
 }
@@ -184,33 +189,54 @@ export interface FoodSaverRow {
 /** The uses whose food was eaten as a meal, which {@link PlayerHistoryView.totals} `mealEnergy` counts. */
 const MEALS: readonly FoodUse[] = ['men', 'women', 'fighters'];
 
-/**
- * The carried goods that spared food, most first. An estimate: the food bars a good gave or kept from being
- * lost, over what a unit of food gave its eaters on average since the game began. `usesOf` is how many uses a
- * unit of the good holds. Empty before the first meal, which prices nothing.
- */
-export function foodSavers(stats: FoodStats, usesOf: (goodType: number) => number): FoodSaverRow[] {
-  const { history } = stats;
+/** Units of food a part of a food bar is worth: what a unit gave its eaters on average since the game began.
+ *  Null before the first meal, which prices nothing. */
+function foodPerEnergy(history: PlayerHistoryView): number | null {
   const eaten = history.foodUsed
     .filter((entry) => MEALS.includes(entry.use))
     .reduce((sum, entry) => sum + (entry.units.at(-1) ?? 0), 0);
   const mealEnergy = history.totals.mealEnergy.at(-1) ?? 0;
-  if (eaten === 0 || mealEnergy === 0) return [];
-  const foodFor = (energy: number): number => (energy * eaten) / mealEnergy;
+  return eaten === 0 || mealEnergy === 0 ? null : eaten / mealEnergy;
+}
+
+/**
+ * The carried goods that spared food, most first. An estimate: the food bars a good gave or kept from being
+ * lost, priced by {@link foodPerEnergy}. `usesOf` is how many uses a unit of the good holds.
+ */
+export function foodSavers(stats: FoodStats, usesOf: (goodType: number) => number): FoodSaverRow[] {
+  const { history } = stats;
+  const price = foodPerEnergy(history);
+  if (price === null) return [];
   const rate = rangeRate(stats);
+  const used = rate === null ? 0 : history.foodUsed.reduce((sum, entry) => sum + rate(entry.units), 0);
   return [...history.aidUses]
     .filter(([, uses]) => (uses.at(-1) ?? 0) > 0)
     .map(([goodType, uses]): FoodSaverRow => {
       const energy = history.aidEnergy.get(goodType) ?? [];
       const units = (uses.at(-1) ?? 0) / usesOf(goodType);
+      const saved = rate === null ? 0 : Math.max(0, rate(energy) * price);
       return {
         goodType,
         perMinute: rate === null ? 0 : rate(uses) / usesOf(goodType),
-        saved: rate === null ? 0 : Math.max(0, foodFor(rate(energy))),
-        each: foodFor(energy.at(-1) ?? 0) / units,
+        saved,
+        less: shareOf(saved, used + saved),
+        each: ((energy.at(-1) ?? 0) * price) / units,
       };
     })
     .sort((a, b) => b.saved - a.saved);
+}
+
+/** The food used and the food the carried goods spared, as one rate per sample ({@link averagedRate}): what
+ *  would have been used without them. Null while they spared none. */
+export function usedWithoutSavers(stats: FoodStats, used: Series): (number | null)[] | null {
+  const { history } = stats;
+  const price = foodPerEnergy(history);
+  const energy = summed(history.ticks, history.aidEnergy.values());
+  if (price === null || (energy.at(-1) ?? 0) === 0) return null;
+  const spared = averagedRate(stats, energy);
+  return averagedRate(stats, used).map((rate, i) =>
+    rate === null ? null : rate + Math.max(0, spared[i] ?? 0) * price,
+  );
 }
 
 /**

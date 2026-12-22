@@ -27,14 +27,18 @@ import {
   foodSources,
   foodUses,
   summed,
+  usedWithoutSavers,
 } from './model.js';
-import { createReasonsTable, createSaversTable, createSourcesTable, createUsesTable } from './tables.js';
+import { createSaversList } from './savers.js';
+import { createReasonsTable, createSourcesTable, createUsesTable } from './tables.js';
 import './food.css';
 
 /** The chart's share of the tab's height. */
 const CHART_SHARE = 0.28;
 /** The chart's line over the kinds made. */
 const USED_LINE = 'used';
+/** The chart's line of what would have been used without the goods that spare food. */
+const WITHOUT_LINE = 'without';
 /** The chart's layer colour of each dish by content id: red meat, golden bread, blue fish, pink cakes. */
 const DISH_LAYERS: Readonly<Record<string, number>> = { meat: 0, bread: 1, fish: 2, candy: 3 };
 /** The layer colour of food made as none of them: what the homes' crockery adds. */
@@ -95,19 +99,17 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
   setTip(section.head, formatMessage(copy.chartTip, { minutes: FLOW_AVERAGE_MINUTES }));
 
   const sources = createSourcesTable(naming.paintGood);
-  const uses = createUsesTable(foods.slice(1).map((goodType) => ({ goodType, name: goodName(goodType) })));
+  const uses = createUsesTable(foods.map((goodType) => ({ goodType, name: goodName(goodType) })));
   const reasons = createReasonsTable();
-  const savers = createSaversTable(naming.paintGood);
-  const noSavers = element('p', 'on-stats-food__none');
-  write(noSavers, copy.saversEmpty);
-  const tables = [sources, uses, reasons, savers] as const;
+  const savers = createSaversList(naming.paintGood);
+  const tables = [sources, uses, reasons] as const;
   const column = createScrollColumn('on-stats-food__body');
   const columns = element('div', 'on-stats-food__columns');
-  const part = (id: string, title: string, tip: string, ...body: HTMLElement[]): HTMLElement => {
+  const part = (id: string, title: string, tip: string, body: HTMLElement): HTMLElement => {
     const node = element('div', `on-stats-food__part on-stats-food__part--${id}`);
     const { node: head } = sectionHead(title);
     setTip(head, tip);
-    node.append(head, ...body);
+    node.append(head, body);
     return node;
   };
   const side = (...parts: HTMLElement[]): HTMLElement => {
@@ -122,7 +124,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     ),
     side(
       part('uses', copy.uses, copy.usesTip, uses.element),
-      part('savers', copy.savers, copy.saversTip, savers.element, noSavers),
+      part('savers', copy.savers, copy.saversTip, savers.element),
     ),
   );
   column.element.append(columns);
@@ -165,6 +167,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
       history.ticks,
       history.foodUsed.map((entry) => entry.units),
     );
+    const without = usedWithoutSavers(stats, used);
     return {
       ticks: history.ticks,
       series: [
@@ -175,6 +178,17 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
           values: averagedRate(stats, kind.made),
         })),
         { id: USED_LINE, label: copy.usedLine, values: averagedRate(stats, used), reference: true },
+        ...(without === null
+          ? []
+          : [
+              {
+                id: WITHOUT_LINE,
+                label: copy.withoutLine,
+                values: without,
+                reference: true,
+                tone: 'loss' as const,
+              },
+            ]),
       ],
       nowTick,
       rangeMinutes: shown,
@@ -206,7 +220,9 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     const kinds = foodKinds(stats.history, isFood);
     section.update(chartData(update, kinds), shown, nowTick);
     const useRows = foodUses(stats);
-    const nothing = kinds.length === 0 && useRows.length === 0;
+    const nothing = kinds.length === 0 && stats.history.foodUsed.length === 0;
+    // The rows listed while nothing was eaten stand in no order worth keeping.
+    if (!nothing && !empty.hidden) for (const table of tables) table.thaw();
     setHidden(empty, !nothing);
     setHidden(column.element, nothing);
     section.hide(nothing);
@@ -220,11 +236,8 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     );
     uses.update(useRows);
     reasons.update(foodReasons(stats));
-    const saverRows = foodSavers(stats, usesOf);
-    setHidden(savers.element, saverRows.length === 0);
-    setHidden(noSavers, saverRows.length > 0);
     savers.update(
-      saverRows.map((row) => ({
+      foodSavers(stats, usesOf).map((row) => ({
         ...row,
         name: goodName(row.goodType),
         goodId: naming.goodIdOf(row.goodType),

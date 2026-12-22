@@ -50,10 +50,37 @@
 .on-hud .on-stats-food__hungry--starving > b {
   color: var(--paper-error);
 }
-.on-hud .on-stats-food__none {
-  margin: 0;
+/* What each good that spares food gave (savers.ts): its gain beside its name, the rest said under it. */
+.on-hud .on-stats-savers {
+  border: 1px solid var(--parchment-lo);
+  border-radius: 3px;
+  background: var(--parchment-hi);
+  font-size: var(--table-text);
+}
+.on-hud .on-stats-saver {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  align-items: center;
+  padding: 6px 8px;
+}
+.on-hud .on-stats-saver + .on-stats-saver {
+  border-top: 1px solid var(--parchment-lo);
+}
+.on-hud .on-stats-saver__icon {
+  grid-row: span 2;
+}
+.on-hud .on-stats-saver__detail {
+  grid-column: 2 / -1;
+}
+.on-hud .on-stats-saver--idle {
   color: var(--ink-muted);
 }
-.on-hud .on-stats-food__part > [hidden] {
+.on-hud .on-stats-saver--idle .on-stats-saver__gain {
   display: none;
+}
+.on-hud .on-stats-savers__none {
+  margin: 0;
+  padding: 8px;
+  color: var(--ink-muted);
 }

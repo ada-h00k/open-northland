@@ -16,7 +16,6 @@ const typeOf = (id: string): number => {
   return good.typeId;
 };
 const FOOD = typeOf('food_simple');
-const CAKES = typeOf('food_extra');
 const BREAD = typeOf('bread');
 const CROCKERY = typeOf('crockery');
 const MEAD = typeOf('mead');
@@ -48,7 +47,7 @@ afterEach(() => {
 });
 
 describe('food section', () => {
-  it('shows the empty line until food is made or eaten, then its tables, cakes only once eaten', () => {
+  it('shows the empty line until food is made or eaten, then its tables', () => {
     const { element, update } = mount();
     const empty = element.querySelector<HTMLElement>(':scope > .on-stats-empty');
     const frame = { range: null, shown: null, nowTick: TICKS_PER_MINUTE };
@@ -68,25 +67,15 @@ describe('food section', () => {
         (row) => row.textContent ?? '',
       );
     expect(rowsOf('sources')).toEqual([expect.stringContaining(`good ${BREAD}`)]);
-    expect(rowsOf('uses')).toEqual([expect.stringContaining(copy.useNames.women)]);
+    expect(rowsOf('uses')[0]).toContain(copy.useNames.women);
+    expect(rowsOf('uses').some((row) => row.includes(copy.useNames.fighters))).toBe(true);
     expect(rowsOf('reasons')).toEqual([expect.stringContaining(copy.reasonNames.time)]);
-    const cakesHidden = (): unknown =>
-      [...element.querySelectorAll<HTMLElement>('.on-grid__th')].find((head) =>
-        head.textContent?.includes(`good ${CAKES}`),
-      )?.hidden;
-    expect(cakesHidden()).toBe(true);
-    const dessert = { use: 'women' as const, goodType: CAKES, units: [1] };
-    update({
-      ...frame,
-      stats: seatStatistics({ history: { ...history, foodUsed: [...history.foodUsed, dessert] } }),
-    });
-    expect(cakesHidden()).toBe(false);
   });
 
   it('names what the crockery added, and lists the goods that spare food in place of the line saying none was used', () => {
     const { element, update } = mount();
     const copy = messages().hud.statisticsFood;
-    const none = element.querySelector<HTMLElement>('.on-stats-food__none');
+    const savers = (): string => element.querySelector('.on-stats-savers')?.textContent ?? '';
     const history = {
       ...historyOf(TICKS, { adultWomen: [2], mealEnergy: [80] }),
       foodMade: new Map([[CROCKERY, [3]]]),
@@ -95,13 +84,14 @@ describe('food section', () => {
     const frame = { range: null, shown: null, nowTick: TICKS_PER_MINUTE };
     update({ ...frame, stats: seatStatistics({ history }) });
     expect(element.querySelector('.on-stats-food__part--sources')?.textContent).toContain(copy.crockeryFood);
-    expect(none?.hidden).toBe(false);
+    expect(savers()).toBe(copy.saversEmpty);
+    expect(element.textContent).not.toContain(copy.withoutLine);
 
     const sipped = { ...history, aidUses: new Map([[MEAD, [4]]]), aidEnergy: new Map([[MEAD, [80]]]) };
     update({ ...frame, stats: seatStatistics({ history: sipped }) });
-    expect(none?.hidden).toBe(true);
-    const row = element.querySelector('.on-stats-food__part--savers .on-grid__row');
-    expect(row?.textContent).toContain(`good ${MEAD}`);
+    expect(savers()).toContain(`good ${MEAD}`);
+    expect(savers()).not.toContain(copy.saversEmpty);
+    expect(element.textContent).toContain(copy.withoutLine);
   });
 
   it('selects the hungry and the starving on a press of their count', () => {

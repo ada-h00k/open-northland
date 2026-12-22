@@ -2177,9 +2177,10 @@ export const deGame = {
     statisticsFood: {
       chart: 'Nahrung: Herstellung und Verbrauch',
       chartTip:
-        'Einheiten pro Minute, gemittelt über {minutes} Minuten. Die Schichten sind die Arten der Herstellung, die Linie ist der Verbrauch.',
+        'Einheiten pro Minute, gemittelt über {minutes} Minuten. Die Schichten sind die Arten der Herstellung, die Linie ist der Verbrauch. Der Abstand zwischen den Linien ist der Gewinn durch Met und Gewürze.',
       chartFlat: 'Im gewählten Zeitraum wurde keine Nahrung hergestellt oder gegessen.',
       usedLine: 'Verbrauch',
+      withoutLine: 'Verbrauch ohne Met und Gewürze',
       otherFood: 'Andere Nahrung',
       crockeryFood: 'Zugabe durch Geschirr',
       crockeryFoodTip:
@@ -2216,7 +2217,10 @@ export const deGame = {
       reasons: 'Ursachen des Verbrauchs (Schätzung)',
       reasonsTip:
         'Eine Schätzung: die gegessene Nahrung, aufgeteilt nach dem, was den Leuten im gewählten Zeitraum Energie genommen hat.',
-      savers: 'Gesparte Nahrung (Schätzung)',
+      savers: 'Gewinn durch Met und Gewürze (Schätzung)',
+      saverGain: '{food} Nahrung /Min gespart',
+      saverDetail: '{percent} weniger Nahrung verbraucht. Eine Einheit spart {each} Nahrung.',
+      saverIdle: 'Im gewählten Zeitraum nicht genutzt. Eine Einheit spart {each} Nahrung.',
       saversTip:
         'Wie viel weniger Nahrung dank dieser Waren verbraucht wird. Eine Schätzung: die Energie, die sie gegeben oder gespart haben, umgerechnet in durchschnittliche Mahlzeiten. Ausdauer zählt hier nicht.',
       saversEmpty: 'Met, Gewürze oder Proviant wurden noch nicht verbraucht.',
@@ -2230,31 +2234,21 @@ export const deGame = {
         kind: 'Art',
         use: 'Zweck',
         reason: 'Ursache',
-        good: 'Ware',
-        usedUp: 'Verbrauch /Min',
-        saved: 'Ersparnis /Min',
-        each: 'Pro Stück',
         meal: 'Mahlzeit alle',
         food: '{food} /Min',
         rate: '/Min',
         share: 'Anteil',
       },
       tips: {
-        usedUp:
-          'Verbrauchte Einheiten pro Minute, gemittelt über den gewählten Zeitraum. Eine angebrochene Einheit zählt anteilig.',
-        saved:
-          'So viele Einheiten Nahrung pro Minute werden weniger verbraucht, gemittelt über den gewählten Zeitraum.',
-        each: 'So viele Einheiten Nahrung spart eine Einheit der Ware, gemittelt über das ganze Spiel.',
         meal: 'Nach wie vielen Minuten eine Person wieder eine Einheit Nahrung isst. Bei Soldaten zählt der Proviant mit.',
         food: '{food} pro Minute, gemittelt über den gewählten Zeitraum.',
         madeRate: 'Hergestellt pro Minute, gemittelt über den gewählten Zeitraum.',
         madeShare: 'Der Anteil an aller hergestellten Nahrung.',
         usedShare: 'Der Anteil an aller verbrauchten Nahrung.',
         reasonRate: 'So viele Einheiten pro Minute gehen aus diesem Grund drauf.',
-        usedRate: 'Insgesamt pro Minute, gemittelt über den gewählten Zeitraum.',
       },
       useNames: {
-        men: 'Männer',
+        men: 'Siedler: Männer',
         women: 'Frauen',
         fighters: 'Soldaten: Mahlzeiten',
         bags: 'Soldaten: Proviant',

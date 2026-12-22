@@ -8,6 +8,7 @@ import {
   foodSavers,
   foodSources,
   foodUses,
+  usedWithoutSavers,
 } from '../../../../../src/hud/statistics/tabs/food/model.js';
 import { historyOf, hungerOf } from '../../../../support/statistics.js';
 
@@ -60,7 +61,9 @@ describe('food section model', () => {
 
   it("splits a use by food and times a soldier's meals with his provisions", () => {
     const rows = new Map(foodUses(stats).map((row) => [row.use, row]));
-    expect([...rows.keys()]).toEqual(['men', 'fighters', 'bags', 'births']);
+    // Every settlement's uses are listed, a women's row that took nothing too.
+    expect([...rows.keys()]).toEqual(['men', 'women', 'fighters', 'bags', 'births']);
+    expect(rows.get('women')).toMatchObject({ perMinute: 0, mealEvery: null });
     expect(rows.get('men')).toMatchObject({ perMinute: 1.2, share: 0.3, mealEvery: 5 });
     expect(rows.get('men')?.byFood).toEqual(
       new Map([
@@ -93,13 +96,18 @@ describe('food section model', () => {
       aidUses: new Map([[MEAD, [4, 8]]]),
       aidEnergy: new Map([[MEAD, [100, 300]]]),
     };
-    expect(foodSavers({ fromTick: 0, history: view }, () => SIPS)).toEqual([
-      { goodType: MEAD, perMinute: 0.2, saved: 0.6, each: 3 },
-    ]);
+    const spared = { fromTick: 0, history: view };
+    const [mead, ...others] = foodSavers(spared, () => SIPS);
+    expect(others).toEqual([]);
+    expect(mead).toMatchObject({ goodType: MEAD, perMinute: 0.2, saved: 0.6, each: 3 });
+    // 4 units a minute went, 4.6 would have.
+    expect(mead?.less).toBeCloseTo(0.6 / 4.6);
+    expect(usedWithoutSavers(spared, [0, 40])?.at(-1)).toBeCloseTo(8 + 0.8);
     // Before the first meal nothing says what a unit of food gives.
     const { mealEnergy: _, ...totals } = view.totals;
     const unfed = { ...view, totals: { ...totals, mealEnergy: [0, 0] } };
     expect(foodSavers({ fromTick: 0, history: unfed }, () => SIPS)).toEqual([]);
+    expect(usedWithoutSavers({ fromTick: 0, history: unfed }, [0, 40])).toBeNull();
   });
 
   it('averages a rate over the trailing minutes, with no rate at the first sample of a later range', () => {

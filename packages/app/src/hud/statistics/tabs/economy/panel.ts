@@ -4,11 +4,11 @@ import { button, element, onPress, setClass, setHidden, setTip, write } from '@o
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import type { BuildingState, LiveBuilding } from '../../buildings.js';
 import { createFittedChart } from '../../fitted-chart.js';
+import { createKeyedList, type KeyedNode } from '../../keyed-list.js';
 import type { StatisticsRange } from '../../reads.js';
 import type { SeatBuildings, StatisticsNaming } from '../../tab.js';
 import type { EconomyIndex, GoodLinks } from './chain.js';
 import { formatBalance, formatRate, lastsPhrase, NO_FIGURE } from './format.js';
-import { createKeyedList, type KeyedNode } from './keyed-list.js';
 import { isStopped, type ProducerRow, producerList } from './producers.js';
 import type { GoodRow } from './rows.js';
 

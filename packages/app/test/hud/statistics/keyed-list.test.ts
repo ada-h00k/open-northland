@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  createKeyedList,
-  type KeyedNode,
-} from '../../../../../src/hud/statistics/tabs/economy/keyed-list.js';
+import { createKeyedList, type KeyedNode } from '../../../src/hud/statistics/keyed-list.js';
 
 const link = (key: string, shows: string): KeyedNode => ({
   key,
