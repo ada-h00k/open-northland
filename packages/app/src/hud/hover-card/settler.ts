@@ -19,7 +19,7 @@ import { foreignOwner, type HoverOwnerContext } from './owner.js';
 /**
  * What the cursor card over a settler says: who it is and what it does, on one line. Short on purpose -
  * the details panel owns the rest, and the card has to stay readable over a
- * crowded settlement. Owner rules: another seat's person adds a line naming its owner; the viewer's own
+ * crowded settlement. Another seat's person adds a line naming its owner; the viewer's own
  * worker names the goods it is set to make after its trade, or "everything" while every open one runs,
  * and adds its trained tracks and the one profession it is nearest to unlocking.
  */

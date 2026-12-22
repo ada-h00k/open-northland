@@ -174,7 +174,7 @@ describe('the Knowledge view', () => {
     expect(pinned()).toEqual(['good:iron']);
   });
 
-  it('the close button and Esc drop the pin and its pane, and Wróć brings them back', () => {
+  it('the close button and Esc drop the pin and its pane, and the back button brings them back', () => {
     mount();
     click(card('good:wood'));
     click('.kn-pane__close');

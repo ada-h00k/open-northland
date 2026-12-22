@@ -117,10 +117,10 @@ export function practiceText(
     : formatMessage(text.practiceAs, { amount: requirement.amount, experience, job: jobs.join(', ') });
 }
 
-/** Where a skill's name splits its trade from its good: "Wydobywanie - Żelazo". */
+/** Where a skill's name splits its trade from its good: "Extraction - Iron". */
 const SKILL_SEPARATOR = ' - ';
 
-/** Skill names joined as a list, a trade they all share written once: "Wydobywanie - Żelazo i Złoto". */
+/** Skill names joined as a list, a trade they all share written once: "Extraction - Iron and Gold". */
 function skillList(names: readonly string[]): string {
   const list = new Intl.ListFormat(bcp47Tag(), { type: 'conjunction' });
   const parts = names.map((name) => name.split(SKILL_SEPARATOR));

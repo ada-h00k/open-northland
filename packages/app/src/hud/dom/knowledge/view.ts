@@ -49,7 +49,7 @@ const ENTRY_KINDS: ReadonlySet<string> = new Set<EntryKind>([
 /** Rows a search group lists before it is cut; its heading still counts them all. */
 const GROUP_ROW_LIMIT = 12;
 const HIT_ICON_PX = 24;
-/** Steps Wróć remembers; the oldest falls away past this. */
+/** Steps the back button remembers; the oldest falls away past this. */
 const PAST_LIMIT = 100;
 
 const isTree = (tab: KnowledgeTab): tab is KnowledgeTree => tab === 'goods' || tab === 'buildings';

@@ -32,8 +32,8 @@ export interface SummaryCategorySpec {
 }
 
 /**
- * The five categories and their rows, as the user grouped them for the approved design. A named
- * approximation keyed by the goods' stable string ids: no such grouping exists in `goodtypes.ini`.
+ * The five categories and their rows. Our approximation, keyed by the goods' stable string ids: no such
+ * grouping exists in `goodtypes.ini`.
  * A stocked good outside every list joins "other", so nothing on hand goes unreported. Food lists the
  * two edibles the larders slot (`food_simple`, `food_extra`) rather than the dishes: a dish still in
  * its bakery or farm is counted as the edible it leaves as (`EDIBLE_FORM_BY_DISH`), so bread never

@@ -23,14 +23,10 @@ import type { BuildingHoverModel, HoverCardRow, HoverOwner } from './model.js';
 import { foreignOwner, type HoverOwnerContext } from './owner.js';
 
 /**
- * What the cursor card over a building says. Original behavior: the engine draws a tooltip overlay for
- * the house under the cursor with its name, its construction or upgrade state as a percentage, and one
- * line per good it holds, sorted by the localized good name; goods at zero are left out. A site's lines
- * additionally carry what the bill still needs, which the original leaves to its own window. Owner rules:
- * a workshop lists the goods it uses apart from those it makes, where the original only marks the used
- * ones in its one list; every building shows its health, whoever reads it; another seat's building, ally
- * or enemy, also names its owner and keeps its goods and bill to itself, but for a storehouse its owner
- * opened to the viewer.
+ * What the cursor card over a building says. Original behavior: the house's name, its construction or
+ * upgrade state as a percentage, and one line per good it holds, sorted by the localized name, goods at
+ * zero left out. Ours: what a site's bill still needs, the health, a workshop's used goods apart from
+ * those it makes, and another seat's owner in place of its goods.
  */
 
 export interface BuildingHoverContext extends BuildingStockContext, HoverOwnerContext {}

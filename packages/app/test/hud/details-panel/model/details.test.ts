@@ -646,7 +646,7 @@ describe('selection details panel model', () => {
     expect(group.members[0]).toMatchObject({ healthPct: 130, needs: { hungerPct: 150, fatiguePct: 120 } });
   });
 
-  it('shows the Ogólne bars in order with pinned labels, satisfaction levels and hover values', () => {
+  it('shows the General bars in order with their satisfaction levels and hover values', () => {
     // Needs are rising fixed-point DEFICITS; the bars must show the satisfaction LEVEL (100 − need).
     const snapshot = snapshotOf([
       {
@@ -714,7 +714,7 @@ describe('selection details panel model', () => {
     ]);
   });
 
-  it('drops every need bar while the needs rule is off, leaving only Zdrowie', () => {
+  it('drops every need bar while the needs rule is off, leaving only Health', () => {
     const settler = {
       Settler: { tribe: 1 },
       SettlerNeeds: {
@@ -925,7 +925,7 @@ describe('selection details panel model', () => {
     expect(ironOf(veteran)?.locked).toBeNull();
   });
 
-  it('shows a farm as "Farma" with fields production and a single wheat stock row', () => {
+  it('shows a farm with fields production and a single wheat stock row', () => {
     const field = (id: number, farm: number, stage: number): WorldSnapshot['entities'][number] => ({
       id,
       components: { Crop: { farm, stage, stages: 5 } },
@@ -1522,7 +1522,7 @@ describe('settler upcoming-unlock rows', () => {
 });
 
 describe('the animal farm panel - the species rows are its herd', () => {
-  it('keeps the herd rows out of Magazyn and makes them the Produkcja rows, counted', () => {
+  it('keeps the herd rows out of Storage and makes them the Production rows, counted', () => {
     const snapshot = snapshotOf([
       // The snapshot's stockpile is the sim's Map flattened to pairs, which is what the rows must read.
       buildingEntity(1, BUILDING_ANIMAL_FARM, { components: { Stockpile: { amounts: [[GOOD_SHEEP, 3]] } } }),

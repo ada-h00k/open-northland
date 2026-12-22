@@ -112,7 +112,7 @@ function fillBook(
   });
 }
 
-/** The Mechaniki tab on one article; the text of a language arrives as its own chunk. */
+/** The Mechanics tab on one article; the text of a language arrives as its own chunk. */
 export function renderArticle(context: KnowledgeContext, id: string, focus: ArticleFocus = {}): HTMLElement {
   const book = element('div', 'kn-book');
   if (focus.calculator !== undefined) selectCalculatorWeapon(context, focus.calculator);
