@@ -8,12 +8,8 @@ import {
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { religionAllowsAtomic } from '../../lifecycle/needs/religion.js';
-import {
-  emptyNeedSubject,
-  needSubjectInto,
-  operatorRecipeEnabled,
-  settlerMeetsNeed,
-} from '../../progression/index.js';
+import { operatorRecipeEnabled, settlerMeetsNeed } from '../../progression/index.js';
+import { emptyNeedSubject, needSubjectInto } from '../../progression/need-subject.js';
 import { resolvedAtomicLength } from '../../readviews/animations.js';
 import { settlerIdentity, trySettlerIdentity } from '../../readviews/index.js';
 import { productionAtomic } from '../../readviews/production-atomic.js';

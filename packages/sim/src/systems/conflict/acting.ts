@@ -48,7 +48,8 @@ import { ATTACK_RETURN_SLACK_NODES, guardPost } from './chase.js';
 import type { CombatIndex } from './combat-index.js';
 import { asleepOnDuty } from './engage-combatant.js';
 import { DEFEND_RADIUS_NODES } from './engagement.js';
-import { ANIMAL_AGGRO_RADIUS_NODES, SIGHT_RADIUS_NODES, wildPursuit } from './targeting.js';
+import { ANIMAL_AGGRO_RADIUS_NODES, SIGHT_RADIUS_NODES } from './target-ranges.js';
+import { wildPursuit } from './targeting.js';
 import { garrisonReach, postSpan } from './tower-post.js';
 import { armedWith, type WeaponReach } from './weapons.js';
 

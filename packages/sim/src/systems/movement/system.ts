@@ -32,7 +32,7 @@ import { type Fixed, fx, ONE, ULP, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { type WalkLegs, walkLegsOf } from '../../inspect/walk-legs.js';
 import { DEFAULT_NODE_ROUGHNESS, type NodeId, type TerrainGraph } from '../../nav/terrain/index.js';
-import { HALF_COLUMN, HALF_ROW, ROW_STEP, worldDistance } from '../../nav/world-metric.js';
+import { HALF_ROW, ROW_STEP, worldDistance } from '../../nav/world-metric.js';
 import { trafficCounter } from '../computer-player/traffic.js';
 import { BattleFront } from '../conflict/battle-alert.js';
 import type { System, SystemContext } from '../context.js';
@@ -59,7 +59,6 @@ import {
   isCarryingGood,
   MAX_STEP_TICKS,
   MIN_STEP_TICKS,
-  REFERENCE_STEP_TICKS,
   walkStepModifiersOf,
   walkStepTicks,
 } from './walk-cost.js';
@@ -72,9 +71,6 @@ import {
  * body radius.
  */
 export const MAX_STEP_PER_TICK: Fixed = fx.divCeil(ROW_STEP, fx.fromInt(MIN_STEP_TICKS));
-
-/** The reference human pace the separation approximations scale their caps by. */
-export const REFERENCE_PACE_PER_TICK: Fixed = fx.div(HALF_COLUMN, fx.fromInt(REFERENCE_STEP_TICKS));
 
 /** The pre-existing fallback for an animal whose row explicitly sets `movespeed` to 0. Rows that omit
  *  `movespeed` receive the content default of 8 before reaching this system. */

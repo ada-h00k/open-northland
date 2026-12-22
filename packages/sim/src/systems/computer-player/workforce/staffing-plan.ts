@@ -20,7 +20,8 @@ import {
 } from '../game-phase.js';
 import { seatHerdKept } from '../herd.js';
 import { COLLECTED_GOOD_IDS, COLLECTOR_WORKSHOP_BY_GOOD_ID } from './collectors/index.js';
-import { type CraftPlan, openingRunPending, productsOf, seatCraftPlans } from './craft.js';
+import { openingRunPending, productsOf, seatCraftPlans } from './craft.js';
+import type { CraftPlan } from './craft-plans.js';
 import {
   type BuildingStaffing,
   discoveryPending,

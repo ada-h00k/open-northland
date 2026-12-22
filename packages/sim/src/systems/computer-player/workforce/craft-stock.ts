@@ -1,6 +1,6 @@
 import type { AssistantCounterKind } from '../../../components/index.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
-import type { CraftSeat } from './craft.js';
+import type { CraftSeat } from './craft-plans.js';
 
 /** The army demand a want's target follows: the recruits the seat's assistant counters still have to arm
  *  in a weapon class, or for armour in every class. */

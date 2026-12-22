@@ -18,7 +18,7 @@ import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
-import { ANIMAL_AGGRO_RADIUS_NODES } from '../../conflict/targeting.js';
+import { ANIMAL_AGGRO_RADIUS_NODES } from '../../conflict/target-ranges.js';
 import { attackerWeapon } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
 import { atomicBlocksOrder } from '../../orders/guards.js';

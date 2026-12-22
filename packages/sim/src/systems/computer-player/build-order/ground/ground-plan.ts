@@ -22,12 +22,17 @@ import { seatBaseLand } from '../../base.js';
 import { minutesToTicks } from '../../game-phase.js';
 import { clearingPatch } from '../../workforce/collectors/clearing-aim.js';
 import type { BuildOrder, BuildOrderEntry, LineStatuses } from '../order/entries.js';
-import { overflowBuildReachNodes, STALLED_PLACEMENT_RETRY_DECISIONS } from '../order/limits.js';
-import { NO_ROOM_HOMES, seatHasSide, seatTuning } from '../order/seat-order.js';
+import {
+  FIT_PER_HOME,
+  NO_ROOM_HOMES,
+  overflowBuildReachNodes,
+  STALLED_PLACEMENT_RETRY_DECISIONS,
+} from '../order/limits.js';
+import { seatHasSide, seatTuning } from '../order/seat-order.js';
 import { placementPassesOver, placementSpot } from './placement.js';
 import { plottedNodes, seatSpotAcceptor } from './plots.js';
 import { buildReach } from './reach.js';
-import { FIT_PER_HOME, freeHomeZones, ROOM_HOME_BUILDING } from './room.js';
+import { freeHomeZones, ROOM_HOME_BUILDING } from './room.js';
 import { baseWalkTest } from './spot-walk.js';
 
 /** Owner ruling: on very little room a seat's homes go as low as this, and the more room the more homes. */

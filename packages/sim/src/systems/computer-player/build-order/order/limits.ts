@@ -91,3 +91,12 @@ export function overflowBuildReachNodes(reachNodes: number): number {
  *  passed-over entry's included, about 60 s at the decision interval. It never gives up, since felled
  *  trees or a razed building can free room later. Approximation: a tuned cadence, not an original value. */
 export const STALLED_PLACEMENT_RETRY_DECISIONS = 15;
+
+/** The most homes of a seat with no room (authored): a cramped seat fits eight homes on 3.3-3.5k free
+ *  nodes of home band, about 420 nodes a home, and the islands' home bands hold 1.5-3.2k, 2.6k on average.
+ *  What the seat's own ground holds may cut it further (`../ground/ground-plan.ts`). */
+export const NO_ROOM_HOMES = 6;
+
+/** Home zones of room a seat keeps for each home it raises (authored): the ground beside a home stays for
+ *  what else grows there. */
+export const FIT_PER_HOME = 2;

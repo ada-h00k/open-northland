@@ -121,7 +121,7 @@ export {
   ANIMAL_ACQUIRE_RANGE_NODES,
   ANIMAL_AGGRO_RADIUS_NODES,
   SIGHT_RADIUS_NODES,
-} from './conflict/targeting.js';
+} from './conflict/target-ranges.js';
 // The weapon goods whose soldier the assistant hands a thrown good.
 export { throwerWeaponGoods } from './conflict/thrown.js';
 export { houseSpan, postedBowReach } from './conflict/tower-post.js';

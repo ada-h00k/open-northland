@@ -16,6 +16,7 @@ import {
 import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import { plottedNodes } from '../../../../../src/systems/computer-player/build-order/ground/plots.js';
 import type { BuildOrderEntry } from '../../../../../src/systems/computer-player/index.js';
+import { NO_ROOM_HOMES } from '../../../../../src/systems/computer-player/build-order/order/limits.js';
 import { placedType, placing } from '../../../../fixtures/buildings.js';
 import {
   BARRACKS_AND_HOME_END,

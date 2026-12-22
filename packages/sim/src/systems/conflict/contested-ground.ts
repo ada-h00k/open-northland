@@ -28,7 +28,7 @@ import { hexDisc, vehicleDisc } from '../footprint/vehicle-footprint.js';
 import { peaceGroundFor } from '../match/peace.js';
 import { isFighter } from '../readviews/index.js';
 import { type FogState, playerSeesEntity } from '../vision/index.js';
-import { SIGHT_RADIUS_NODES } from './targeting.js';
+import { SIGHT_RADIUS_NODES } from './target-ranges.js';
 import { standsAtPost } from './tower-post.js';
 import { VEHICLE_SCAN_RADIUS_POINTS } from './vehicle-targets.js';
 import { vehicleWeapon } from './weapons.js';

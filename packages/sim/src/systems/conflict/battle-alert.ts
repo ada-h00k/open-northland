@@ -14,7 +14,8 @@ import { type HalfCellNode, nodeHxOfPosition, nodeHyOfPosition } from '../../nav
 import type { SystemContext } from '../context.js';
 import { settlerIdentity, stanceFights, stanceMode, trySettlerIdentity } from '../readviews/index.js';
 import { playerSeesEntity } from '../vision/index.js';
-import { isValidTarget, SIGHT_RADIUS_NODES } from './targeting.js';
+import { SIGHT_RADIUS_NODES } from './target-ranges.js';
+import { isValidTarget } from './targeting.js';
 
 // The battle alert: a unit whose stance fights takes no rest and no company while a battle is on around it,
 // and one asleep in the open gets up for a fight near enough to join. A battle is on where fighting is

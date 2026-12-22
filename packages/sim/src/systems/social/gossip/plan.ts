@@ -31,7 +31,7 @@ import type { SystemContext } from '../../context.js';
 import { carriesNeeds, NEED_DRIVE_THRESHOLD, needLevel } from '../../lifecycle/needs/index.js';
 import { NEED_RESERVE_UNITS, needBar } from '../../lifecycle/needs/scale.js';
 import { isTravelling } from '../../movement/nav-state.js';
-import { REFERENCE_STEP_TICKS } from '../../movement/walk-cost.js';
+import { REFERENCE_STEP_TICKS } from '../../movement/reference-pace.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { isFighterJob, settlerIdentity } from '../../readviews/index.js';
 import { IDLE_MEDIUM_ATOMIC_ID, IDLE_SHORT_ATOMIC_IDS } from '../../settlers/atomics/start.js';

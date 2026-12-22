@@ -25,6 +25,18 @@ import {
   supplyLines,
 } from '../../../../src/systems/computer-player/index.js';
 import {
+  collectorAnchors,
+  seatHolders,
+} from '../../../../src/systems/computer-player/workforce/collectors/anchor.js';
+import { tuneCraftCounters } from '../../../../src/systems/computer-player/workforce/craft.js';
+import { CRAFT_OPENING_RUN_BY_BUILDING_ID } from '../../../../src/systems/computer-player/workforce/craft-plans.js';
+import {
+  claimFlagNode,
+  flagGround,
+  flagSpotNear,
+  type TakenFlagNodes,
+} from '../../../../src/systems/computer-player/workforce/flag-spots.js';
+import {
   buildingStaffing,
   type HeldStaff,
   type SeatStaffing,

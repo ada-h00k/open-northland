@@ -31,10 +31,21 @@ import {
   supplyLines,
 } from '../../../../src/systems/computer-player/index.js';
 import {
+  believedDefendingPoints,
+  strongestBelievedEnemy,
+} from '../../../../src/systems/computer-player/military/enemy-strength.js';
+import { armourFetchOrders } from '../../../../src/systems/computer-player/military/outfit.js';
+import { COUNTED_ONCE, unitPoints } from '../../../../src/systems/computer-player/military/points.js';
+import { PLAN_TUNING } from '../../../../src/systems/computer-player/strategy/military.js';
+import { tuneCraftCounters } from '../../../../src/systems/computer-player/workforce/craft.js';
+import {
+  CRAFT_GLUT_BAND_UNITS,
+  CRAFT_OPENING_RUN_BY_BUILDING_ID,
+  HOMES_PER_STORED_FURNITURE,
+  JOINERY_TOOL_GLUT_UNITS,
   SHOES_STOCK_UNITS,
-  tuneCraftCounters,
   WOODEN_TOOL_GLUT_UNITS,
-} from '../../../../src/systems/computer-player/workforce/craft.js';
+} from '../../../../src/systems/computer-player/workforce/craft-plans.js';
 import { ARMY_RESERVE_UNITS } from '../../../../src/systems/computer-player/workforce/craft-stock.js';
 import {
   ARMY_FLOOR_LEAD_TICKS,

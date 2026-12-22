@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aiControlEntity, SeatRoom, Stockpile, setStockAmount } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
+import { FIT_PER_HOME } from '../../../../../src/systems/computer-player/build-order/order/limits.js';
 import { filledTowersWait } from '../../../../../src/systems/computer-player/build-order/towers/filled-towers.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';

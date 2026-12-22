@@ -8,6 +8,7 @@ import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js
 import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
 import { DEFAULT_BUILD_ORDER, SeatSupply } from '../../../../src/systems/computer-player/index.js';
 import { tuneCraftCounters } from '../../../../src/systems/computer-player/workforce/craft.js';
+import { AI_FREE_HANDCARTS, JOINERY_TOOL_GLUT_UNITS } from '../../../../src/systems/computer-player/workforce/craft-plans.js';
 import { assignHaulingCarts } from '../../../../src/systems/computer-player/workforce/hauling-carts.js';
 import { createVehicle } from '../../../../src/systems/vehicles/index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';

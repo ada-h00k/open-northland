@@ -34,9 +34,15 @@ import {
 } from '../../../../src/systems/computer-player/joinery-role.js';
 import * as seaRoute from '../../../../src/systems/computer-player/sea-route.js';
 import {
+  LANDING_FLEET_MAX_SHIPS,
+  LANDING_FLEET_MIN_SHIPS,
   landingFleetShips,
   tuneCraftCounters,
 } from '../../../../src/systems/computer-player/workforce/craft.js';
+import {
+  AI_CATAPULT_CAP,
+  AI_CATAPULT_RESUME,
+} from '../../../../src/systems/computer-player/workforce/craft-plans.js';
 import { findVehicleSite } from '../../../../src/systems/footprint/index.js';
 import type { SystemContext } from '../../../../src/systems/index.js';
 import { createVehicle, removeVehicle } from '../../../../src/systems/vehicles/index.js';

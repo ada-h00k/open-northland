@@ -19,7 +19,7 @@ import {
   EASY_CRAFT_PLANS,
   type JoineryRolePlans,
   joineryRolePlans,
-} from './workforce/craft.js';
+} from './workforce/craft-plans.js';
 
 /** A share as an integer fraction, so the sim never multiplies by a float. */
 export interface Share {

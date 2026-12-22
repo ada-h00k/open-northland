@@ -309,8 +309,8 @@ export const EARLY_SECOND_TAILOR: BuildOrderEntry = {
 };
 
 /** Owner ruling: a seat dressing its army in tunics runs two upper tailors, two of the four tailors on
- *  shoes and two on tunics (`workforce/craft.ts`), and upgrades both as soon as the sewer learns the wool
- *  armour: one step ahead of the single upgrade, so the second never waits for the first one's site. */
+ *  shoes and two on tunics (`workforce/craft-plans.ts`), and upgrades both as soon as the sewer learns the
+ *  wool armour: one step ahead of the single upgrade, so the second never waits for the first one's site. */
 export const SECOND_UPPER_TAILOR: BuildOrderEntry = {
   kind: 'upgrade',
   building: 'work_tailor_01',
@@ -650,7 +650,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           belowTier: 'work_joinery_03',
         },
         { kind: 'upgrade', building: 'work_joinery_01', count: 1, belowTier: 'work_joinery_03' },
-        // Soon after, a tier up for the carriers' handcarts (`workforce/craft.ts`).
+        // Soon after, a tier up for the carriers' handcarts (`workforce/craft-plans.ts`).
         { kind: 'upgrade', building: 'work_joinery_02', count: 1, belowTier: 'work_joinery_03' },
         // Owner ruling: one joinery falls behind the handcarts, tools and furniture of a grown seat, so a
         // second follows, at the highest tier the seat sources and lifted to the first one's; a seat

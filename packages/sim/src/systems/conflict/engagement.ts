@@ -20,7 +20,7 @@ import {
 import type { Entity, World } from '../../ecs/world.js';
 import { type NodeId, StepBuffer, type TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
-import { REFERENCE_STEP_TICKS } from '../movement/walk-cost.js';
+import { REFERENCE_STEP_TICKS } from '../movement/reference-pace.js';
 import {
   isAnimalTribe,
   isFighterJob,
@@ -40,12 +40,11 @@ import { isInvulnerableHuman } from './invulnerable.js';
 import type { Crowding, OwnClaims, Side } from './melee-slots.js';
 import type { CombatPass } from './pass.js';
 import { combatTargetNode, targetReachable } from './target-node.js';
+import { ANIMAL_AGGRO_RADIUS_NODES, SIGHT_RADIUS_NODES } from './target-ranges.js';
 import {
-  ANIMAL_AGGRO_RADIUS_NODES,
   isPriorityCombatTarget,
   isValidTarget,
   pressesWildAttack,
-  SIGHT_RADIUS_NODES,
   strikeRank,
   turnsAsideUnder,
   WILD_VICTIM_TIERS,

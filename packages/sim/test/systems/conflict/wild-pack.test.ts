@@ -19,8 +19,8 @@ import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
 import {
   ANIMAL_ACQUIRE_RANGE_NODES,
   ANIMAL_AGGRO_RADIUS_NODES,
-  isFleeThreat,
-} from '../../../src/systems/conflict/targeting.js';
+} from '../../../src/systems/conflict/target-ranges.js';
+import { isFleeThreat } from '../../../src/systems/conflict/targeting.js';
 import { atomicSystem, cleanupSystem, combatSystem, herdingSystem } from '../../../src/systems/index.js';
 import { MILITARY_MODE, settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { KIN_ALARM_RADIUS_NODES } from '../../../src/systems/settlers/atomics/effects/combat/hit/reactions.js';

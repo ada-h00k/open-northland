@@ -27,7 +27,13 @@ import {
   SPICE_LINE_STEPS,
 } from './default-order.js';
 import type { BuildLine, BuildLineId, BuildOrder, BuildOrderEntry, StepHold } from './entries.js';
-import { BUILD_SEARCH_MAX_RADIUS_NODES, HQ_PULL_DIVISOR_NODES, type SitePace, sitePace } from './limits.js';
+import {
+  BUILD_SEARCH_MAX_RADIUS_NODES,
+  HQ_PULL_DIVISOR_NODES,
+  NO_ROOM_HOMES,
+  type SitePace,
+  sitePace,
+} from './limits.js';
 import { CATAPULT_JOINERY } from './military-line.js';
 
 /** What an economic archetype changes about the build order and its placements (authored). */
@@ -212,11 +218,6 @@ const TUNIC_ARMS: StepMatch = {
   steps: [EARLY_SECOND_TAILOR, SECOND_UPPER_TAILOR, SECOND_ANIMAL_FARM, SECOND_ANIMAL_FARM_WELL],
 };
 
-/** The most homes of a seat with no room (authored): a cramped seat fits eight homes on 3.3-3.5k free
- *  nodes of home band, about 420 nodes a home, and the islands' home bands hold 1.5-3.2k, 2.6k on average.
- *  What the seat's own ground holds may cut it further (`../ground/ground-plan.ts`). */
-export const NO_ROOM_HOMES = 6;
-
 /** Owner ruling: a seat with almost no room to grow (arabskie_wyspy_wolna_gra_mieszana's islands) limits
  *  its expansion hard: one smithy, bakery, animal farm, tailor, brewery or drying house, armory and tools joinery, fewer homes, no
  *  catapults. Its gold line already goes where no gold lies on its land. */
@@ -269,7 +270,7 @@ const SIDE_RULES: Readonly<Record<EconomicSide, SideRule>> = {
     },
     copyCaps: NO_ROOM_COPY_CAPS,
     // Owner ruling: no second carpenter beside the one the seat has. Without catapults every top-tier
-    // joinery of this side works tools (`workforce/craft.ts`), the ship joinery once its fleet stands.
+    // joinery of this side works tools (`workforce/craft-plans.ts`), the ship joinery once its fleet stands.
     tightGround: true,
   },
 };

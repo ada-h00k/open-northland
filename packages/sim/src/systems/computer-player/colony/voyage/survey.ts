@@ -10,7 +10,7 @@ import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
-import { ANIMAL_ACQUIRE_RANGE_NODES } from '../../../conflict/targeting.js';
+import { ANIMAL_ACQUIRE_RANGE_NODES } from '../../../conflict/target-ranges.js';
 import type { SystemContext } from '../../../context.js';
 import { placementProbe } from '../../../footprint/placement/building.js';
 import { placingHouse } from '../../../readviews/index.js';

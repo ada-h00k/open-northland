@@ -22,17 +22,13 @@ import { ANCHOR_ONLY, houseFootprintOf, translatedCells } from '../../../footpri
 import { placingHouse } from '../../../readviews/index.js';
 import { seatBaseLand } from '../../base.js';
 import { HOUSING_HOMES_CAP } from '../order/default-order.js';
-import { overflowBuildReachNodes, STALLED_PLACEMENT_RETRY_DECISIONS } from '../order/limits.js';
+import { FIT_PER_HOME, overflowBuildReachNodes, STALLED_PLACEMENT_RETRY_DECISIONS } from '../order/limits.js';
 import { seatHasSide, seatTuning } from '../order/seat-order.js';
 import { seatSpotAcceptor } from './plots.js';
 import { buildReach } from './reach.js';
 
 /** The stable content id of the home chain's base tier, whose zone is the unit room is measured in. */
 export const ROOM_HOME_BUILDING = 'home_level_00';
-
-/** Home zones of room a seat keeps for each home it raises (authored): the ground beside a home stays for
- *  what else grows there. */
-export const FIT_PER_HOME = 2;
 
 /**
  * How many free zones a review counts at most, `homes` standing against a housing cap of `cap`: what its
