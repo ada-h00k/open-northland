@@ -30,11 +30,9 @@ import type { BuildDecision } from '../decision.js';
 import { placementSpot } from '../ground/placement.js';
 import { seatHomesCap } from '../ground/plots.js';
 import { roomHomesCap } from '../ground/room.js';
-import type { BuildOrder, BuildOrderEntry, PlaceEntry } from '../order/entries.js';
+import type { BuildOrder, BuildOrderEntry, HousingEntry, PlaceEntry } from '../order/entries.js';
 import { billSourced, sourcedTiers } from '../supply/bill-sources.js';
 import { suppliedUpgrade } from '../supply/upgrade-supply.js';
-
-type HousingEntry = Extract<BuildOrderEntry, { kind: 'housing' }>;
 
 /**
  * How far the housing lane runs ahead, by the seat's food (owner ruling: homes come slowly at the very

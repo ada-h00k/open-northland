@@ -171,6 +171,9 @@ export type BuildOrderEntry =
 
 export type PlaceEntry = Extract<BuildOrderEntry, { kind: 'place' }>;
 export type CoverageEntry = Extract<BuildOrderEntry, { kind: 'towerCoverage' | 'storeCoverage' }>;
+export type HousingEntry = Extract<BuildOrderEntry, { kind: 'housing' }>;
+/** A step that opens a new building's site. */
+export type SiteEntry = PlaceEntry | CoverageEntry | HousingEntry;
 
 /** Whether `entry` is a lane running beside the lines rather than a step of its line. */
 export function isLaneEntry(entry: BuildOrderEntry): boolean {

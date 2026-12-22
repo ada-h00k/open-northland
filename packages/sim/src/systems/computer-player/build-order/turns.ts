@@ -9,11 +9,10 @@ import { houseNationOf } from '../../readviews/index.js';
 import type { TechnologyTable } from '../technology/requirements.js';
 import {
   type BuildLine,
-  type BuildLineId,
   type BuildOrder,
   type BuildOrderEntry,
-  type EntryStatus,
   isLaneEntry,
+  type LineStatuses,
   type StepHold,
 } from './order/entries.js';
 import { DEFENCE_LINES } from './order/seat-order.js';
@@ -90,36 +89,38 @@ function waitsOnDeadline(hold: StepHold): boolean {
   return hold.kind === 'deadline';
 }
 
-/** What the food rule asks of {@link turnOrder}: whether the seat's food fails ({@link seatFoodFailing}),
- *  and whether a step is ready for a site rather than held or waiting on a discovery. */
-interface FoodTurn {
+/** What {@link turnOrder} ranks the lines by. */
+export interface TurnRead {
+  readonly world: World;
+  readonly ctx: SystemContext;
+  readonly player: number;
+  readonly owned: readonly Entity[];
+  /** The order's lines, in priority order. */
+  readonly lines: readonly BuildLine[];
+  readonly statuses: LineStatuses;
+  readonly memo: DecisionMemo;
+  /** The seat's technology table while its progression gates apply. */
+  readonly gated: TechnologyTable | null;
+  /** Whether the seat's defence comes first. */
+  readonly defending: boolean;
+  /** Whether the seat's food production is missing ({@link seatFoodFailing}). */
   readonly foodFailing: boolean;
+  /** Whether an unmet step is passed over, so it never heads its line. */
+  readonly passed: (entry: BuildOrderEntry) => boolean;
+  /** Whether an unmet step is ready for a site rather than held or waiting on a discovery. */
   readonly ready: (entry: BuildOrderEntry) => boolean;
 }
 
 /** A line's {@link TURN}, and whether it may take the earned workshops' site over the pace. */
-interface LineTurn {
+export interface LineTurn {
   readonly line: BuildLine;
   readonly turn: number;
   readonly extraSite: boolean;
 }
 
-/** `lines`, stable in priority order, by {@link TURN}, each with its turn. `gated` holds the seat's
- *  technology table while its progression gates apply; `defending` whether its defence comes first; a
- *  `passed` step never heads its line. */
-export function turnOrder(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  owned: readonly Entity[],
-  lines: readonly BuildLine[],
-  statusOf: (line: BuildLineId, step: number) => EntryStatus | undefined,
-  memo: DecisionMemo,
-  gated: TechnologyTable | null,
-  defending: boolean,
-  passed: (entry: BuildOrderEntry) => boolean,
-  food: FoodTurn,
-): LineTurn[] {
+/** The lines, stable in priority order, by {@link TURN}, each with its turn. */
+export function turnOrder(read: TurnRead): LineTurn[] {
+  const { world, ctx, player, owned, memo } = read;
   const standing = owned.filter((e) => !world.has(e, UnderConstruction) || world.has(e, Upgrading));
   const ownedTypes = new Set(owned.map((e) => world.get(e, Building).buildingType));
   /** Whether the seat owns a building `entry` counts, so the step adds another of a kind it has. */
@@ -130,20 +131,21 @@ export function turnOrder(
     for (const kind of countedTiers(ctx.content, type, below)) if (ownedTypes.has(kind)) return true;
     return false;
   };
-  const heads = lines.map((line) => {
+  const heads = read.lines.map((line) => {
+    const statuses = read.statuses.get(line.id) ?? [];
     let next: BuildOrderEntry | undefined;
     let rising = false;
     for (let step = 0; step < line.steps.length; step++) {
       const entry = line.steps[step] as BuildOrderEntry;
       if (isLaneEntry(entry)) continue;
-      const status = statusOf(line.id, step);
+      const status = statuses[step];
       if (
         !rising &&
         status === 'satisfied' &&
         entryStatus(world, ctx, player, standing, entry, memo, false) === 'unmet'
       )
         rising = true;
-      if (status === 'unmet' && !passed(entry)) next ??= entry;
+      if (status === 'unmet' && !read.passed(entry)) next ??= entry;
       if (rising && next !== undefined) break;
     }
     const type =
@@ -152,12 +154,12 @@ export function turnOrder(
         : buildingTypeByContentId(ctx.content, next.building);
     // The food turn raises the first of a food chain kind; copies wait their turn like any other.
     const feeds =
-      food.foodFailing &&
+      read.foodFailing &&
       next !== undefined &&
       type !== undefined &&
       foodChainStep(ctx, next) &&
       !ownsKind(next, type) &&
-      food.ready(next);
+      read.ready(next);
     return { line, next, type, rising, feeds };
   });
   const foodWaits = heads.some((head) => head.feeds);
@@ -167,12 +169,12 @@ export function turnOrder(
       turn,
       extraSite: turn === TURN.due || turn === TURN.earned,
     });
-    if (defending && !rising && next !== undefined && DEFENCE_LINES.includes(line.id))
+    if (read.defending && !rising && next !== undefined && DEFENCE_LINES.includes(line.id))
       return plain(TURN.defence);
     // A later step met by a rising site, such as a tower upgrade met by a ring tower raised at the upper
     // tier, never puts a deadline step behind the economy.
     if (next !== undefined && deadlineStep(next)) return plain(TURN.due);
-    const earned = type !== undefined && earnedWorkshop(gated, type);
+    const earned = type !== undefined && earnedWorkshop(read.gated, type);
     if (feeds) return { turn: TURN.food, extraSite: earned };
     const ranked = next !== undefined && firstRankStep(next);
     if (rising && !ranked) return plain(TURN.rising);

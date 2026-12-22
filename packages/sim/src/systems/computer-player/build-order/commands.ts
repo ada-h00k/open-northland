@@ -7,7 +7,7 @@ import { buildingEnabled } from '../../progression/index.js';
 import type { BuildDecision } from './decision.js';
 import { towerUpgradeWaits } from './ground/front.js';
 import { placementPassesOver, placementSpot, siteCommand } from './ground/placement.js';
-import type { BuildOrderEntry, CoverageEntry } from './order/entries.js';
+import type { BuildOrderEntry, CoverageEntry, HousingEntry } from './order/entries.js';
 import { housingPick } from './steps/housing.js';
 import { sourcedTiers } from './supply/bill-sources.js';
 import { directTier } from './supply/direct-tier.js';
@@ -68,10 +68,7 @@ export function searchVerdict(decision: BuildDecision, entry: BuildOrderEntry): 
 }
 
 /** The housing lane's next site ({@link housingPick}) as a command, or null when it has none. */
-export function housingCommand(
-  decision: BuildDecision,
-  entry: Extract<BuildOrderEntry, { kind: 'housing' }>,
-): PlayerCommand | null {
+export function housingCommand(decision: BuildDecision, entry: HousingEntry): PlayerCommand | null {
   const pick = housingPick(decision, entry);
   if (pick === null) return null;
   if (pick.kind === 'upgrade')

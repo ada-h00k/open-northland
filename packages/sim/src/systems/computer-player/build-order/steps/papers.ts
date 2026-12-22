@@ -16,11 +16,12 @@ import {
   type BuildLine,
   type BuildLineId,
   type BuildOrder,
-  type BuildOrderEntry,
+  type CoverageEntry,
   isLaneEntry,
   type LineStatuses,
   linesByPriority,
   type PlaceEntry,
+  type SiteEntry,
 } from '../order/entries.js';
 import { type Siege, seatSiege } from '../towers/siege.js';
 import { coverageSpotSearch, firstUncovered } from '../towers/tower-coverage.js';
@@ -28,14 +29,9 @@ import { awaitingRebuild } from './frontier.js';
 import { homeTiersOf } from './housing.js';
 import { keyedStatuses, StalledSearches } from './stalled-searches.js';
 
-type PlacingEntry = Extract<
-  BuildOrderEntry,
-  { kind: 'place' | 'towerCoverage' | 'storeCoverage' | 'housing' }
->;
-
 /** The tiers a placing step counts toward itself: its chain from its building up, a `place` step's
  *  stopping below its `belowTier`. */
-export function stepTiers(ctx: SystemContext, entry: PlacingEntry): ReadonlySet<number> {
+export function stepTiers(ctx: SystemContext, entry: SiteEntry): ReadonlySet<number> {
   if (entry.kind === 'housing') return homeTiersOf(ctx.content, entry);
   const base = buildingTypeByContentId(ctx.content, entry.building);
   if (base === undefined) return new Set();
@@ -190,7 +186,7 @@ export function* paperedSteps(
 export interface PaperedStore {
   readonly line: BuildLine;
   readonly step: number;
-  readonly entry: Extract<BuildOrderEntry, { kind: 'storeCoverage' }>;
+  readonly entry: Extract<CoverageEntry, { kind: 'storeCoverage' }>;
   readonly type: BuildingType;
   readonly paper: Paper;
 }
