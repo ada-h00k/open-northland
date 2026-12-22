@@ -2,7 +2,7 @@ import { defineComponent, type Entity } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
 
 /** A school course: a new trade or good, or a practice session in the trade held. */
-type TrainingLesson =
+export type TrainingLesson =
   | { kind: 'job' | 'good'; typeId: number }
   | { kind: 'practice'; typeId: number; untilPoints: number };
 

@@ -14,11 +14,12 @@ import {
   type SettlerIdentity,
   SettlerProgress,
   sameSide,
+  type TrainingLesson,
   TrainingOrder,
   UnderConstruction,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
-import type { Entity, World } from '../../../ecs/world.js';
+import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { postGraduate } from '../../assistant/graduates.js';
 import type { SystemContext } from '../../context.js';
@@ -55,6 +56,9 @@ import { deliveryTargetFor } from './economy/delivery-targets.js';
 import { fetchNeededMaterial } from './economy/site-supply.js';
 import { loiterCell } from './spacing.js';
 
+/** A lesson that teaches a trade or a good, as opposed to a practice session. */
+type TradeLesson = DeepReadonly<Exclude<TrainingLesson, { kind: 'practice' }>>;
+
 /** The goods a school lesson in `good` teaches: the good and those {@link LEARNED_GOOD_INCLUDES} adds
  *  that the content defines. */
 function lessonGoods(content: ContentSet, good: number): number[] {
@@ -79,8 +83,8 @@ export const BARRACKS_DRILL_TICKS = BARRACKS_TERM_TICKS;
  * The barracks-drill rung: drive a settler's live `TrainingOrder` one step forward. It walks to the
  * barracks door, steps inside and runs the exercise atomic one repetition at a time until the drill time is
  * served, then steps back out enlisted. A house still under construction is supplied with its missing
- * material, else waited for beside its door, re-checked on the idle beat. The order is abandoned when the house is gone or its door is no longer open
- * to the settler, rather than looping on a dead errand.
+ * material, else waited for beside its door, re-checked on the idle beat. The order is abandoned when the
+ * house is gone or its door is no longer open to the settler, rather than looping on a dead errand.
  */
 export function planTraining(
   plan: PlannerContext,
@@ -92,98 +96,14 @@ export function planTraining(
   const { world, ctx, terrain, entity: e, here, limit } = plan;
   const order = world.tryGet(e, TrainingOrder);
   if (order === undefined) return false;
-  // A script that fixes the trade mid-term ends the errand: the term could only end in a refused change.
-  if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.JOB_LOCKED)) return abandonDrill(world, e);
-  // Practice ends with its term or the trade it drills; it changes no trade, so it settles here.
-  if (order.lesson?.kind === 'practice') {
-    if (order.drillTicksLeft <= 0 || settler.jobType !== order.lesson.typeId) return abandonDrill(world, e);
-  }
-  // A course the seat may no longer teach is refused even when served; the house is checked below.
-  else if (
-    order.lesson !== undefined &&
-    !typeAllowed(world, ctx, ownerOf(world, e), settler.tribe, order.lesson.kind, order.lesson.typeId)
-  )
-    return abandonDrill(world, e);
-  if (order.lesson?.kind === 'good') {
-    const job = schoolMethodJob(ctx.content, settler.tribe, order.lesson.typeId, settler.jobType);
-    if (job === undefined || !typeAllowed(world, ctx, ownerOf(world, e), settler.tribe, 'job', job))
-      return abandonDrill(world, e);
-  }
+  if (!errandStands(world, ctx, e, settler, order)) return abandonDrill(world, e);
   // Time served is served: the enlistment or lesson settles before the house is looked at again, so a
   // barracks or school razed between the last repetition and this planning cannot swallow it. It takes
   // the settler for the tick because the trade changes, and the rungs below were entered with the old one.
   if (order.drillTicksLeft <= 0) {
     abandonDrill(world, e);
-    if (order.lesson === undefined) {
-      const jobType = keepingOrderQueue(world, e, () => {
-        const enlisted = enlist(world, ctx, e);
-        // Arming first: a recruit the barracks dresses in full has no booking left and walks at once.
-        armRecruitInPlace(plan, e, order.house);
-        if (enlisted !== null) sendToRallyPoint(world, ctx, e, order.house);
-        return enlisted;
-      });
-      if (jobType !== null) {
-        recordSettlerTrained(world, ownerOf(world, e), jobType);
-        recordSoldierEnlisted(world, ownerOf(world, e));
-        ctx.events.emit({
-          kind: 'settlerTrained',
-          entity: e,
-          course: 'barracks',
-          target: 'job',
-          typeId: jobType,
-        });
-      }
-    } else if (order.lesson.kind !== 'practice') {
-      const s = world.get(e, Settler);
-      const progress = world.mut(e, SettlerProgress);
-      progress.learned ??= { job: [], good: [] };
-      const ids = progress.learned[order.lesson.kind];
-      const taught =
-        order.lesson.kind === 'good' ? lessonGoods(ctx.content, order.lesson.typeId) : [order.lesson.typeId];
-      for (const id of taught) if (!ids.includes(id)) ids.push(id);
-      ids.sort((a, b) => a - b);
-      noteSettlerProgress(world, e);
-      const job =
-        order.lesson.kind === 'job'
-          ? order.lesson.typeId
-          : schoolMethodJob(ctx.content, s.tribe, order.lesson.typeId, s.jobType);
-      if (job !== undefined) {
-        if (!progress.learned.job.includes(job)) {
-          progress.learned.job.push(job);
-          progress.learned.job.sort((a, b) => a - b);
-        }
-        if (s.jobType !== job) {
-          world.remove(e, JobAssignment);
-          keepingOrderQueue(world, e, () => reidleAsJob(world, ctx, e, job));
-        }
-        // A graduate without a workplace takes a free one if the assistant posts graduates, else waits by
-        // the school.
-        if (
-          !world.has(e, JobAssignment) &&
-          !postGraduate(world, ctx, terrain, e, here, limit, job, order.lesson.kind === 'good' ? taught : [])
-        )
-          world.add(e, GraduateWait, { school: order.house });
-        // A gatherer taught a good (a collector's iron or gold) leaves school gathering only that good,
-        // unless the player already held it to one.
-        const good = order.lesson.typeId;
-        if (
-          order.lesson.kind === 'good' &&
-          jobChangesProduction(ctx.content, job) &&
-          jobGathersGood(ctx, job, good) &&
-          heldGatherGood(world, ctx, e) === undefined
-        ) {
-          holdToGatherGood(world, ctx, e, job, good);
-        }
-      }
-      if (job !== undefined) recordSettlerTrained(world, ownerOf(world, e), job);
-      ctx.events.emit({
-        kind: 'settlerTrained',
-        entity: e,
-        course: 'school',
-        target: order.lesson.kind,
-        typeId: order.lesson.typeId,
-      });
-    }
+    if (order.lesson === undefined) settleEnlistment(plan, order.house);
+    else if (order.lesson.kind !== 'practice') settleLesson(plan, order.house, order.lesson);
     return true;
   }
   const teaches = order.lesson === undefined ? isBarracksOrFoundation : isSchoolOrFoundation;
@@ -205,6 +125,100 @@ export function planTraining(
     ),
   );
   return true;
+}
+
+/** Whether `e` may go on with `order`, its house aside. */
+function errandStands(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  settler: SettlerIdentity,
+  order: { readonly drillTicksLeft: number; readonly lesson?: DeepReadonly<TrainingLesson> },
+): boolean {
+  // A script that fixes the trade mid-term ends the errand: the term could only end in a refused change.
+  if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.JOB_LOCKED)) return false;
+  const lesson = order.lesson;
+  if (lesson === undefined) return true;
+  // Practice ends with its term or the trade it drills; it changes no trade, so nothing is left to settle.
+  if (lesson.kind === 'practice') return order.drillTicksLeft > 0 && settler.jobType === lesson.typeId;
+  // A course the seat may no longer teach is refused even when served.
+  const owner = ownerOf(world, e);
+  if (!typeAllowed(world, ctx, owner, settler.tribe, lesson.kind, lesson.typeId)) return false;
+  if (lesson.kind === 'job') return true;
+  const job = schoolMethodJob(ctx.content, settler.tribe, lesson.typeId, settler.jobType);
+  return job !== undefined && typeAllowed(world, ctx, owner, settler.tribe, 'job', job);
+}
+
+/** Bring the recruit that served its term at `barracks` back out a soldier, armed from the stock as far
+ *  as it goes, and post him. */
+function settleEnlistment(plan: PlannerContext, barracks: Entity): void {
+  const { world, ctx, entity: e } = plan;
+  const jobType = keepingOrderQueue(world, e, () => {
+    const enlisted = enlist(world, ctx, e);
+    // Arming first: a recruit the barracks dresses in full has no booking left and walks at once.
+    armRecruitInPlace(plan, e, barracks);
+    if (enlisted !== null) sendToRallyPoint(world, ctx, e, barracks);
+    return enlisted;
+  });
+  if (jobType === null) return;
+  recordSettlerTrained(world, ownerOf(world, e), jobType);
+  recordSoldierEnlisted(world, ownerOf(world, e));
+  ctx.events.emit({
+    kind: 'settlerTrained',
+    entity: e,
+    course: 'barracks',
+    target: 'job',
+    typeId: jobType,
+  });
+}
+
+/** Bank the finished school `lesson` and put the graduate into the trade it teaches. */
+function settleLesson(plan: PlannerContext, school: Entity, lesson: TradeLesson): void {
+  const { world, ctx, terrain, entity: e, here, limit } = plan;
+  const s = world.get(e, Settler);
+  const progress = world.mut(e, SettlerProgress);
+  progress.learned ??= { job: [], good: [] };
+  const taught = lesson.kind === 'good' ? lessonGoods(ctx.content, lesson.typeId) : [lesson.typeId];
+  learn(progress.learned[lesson.kind], taught);
+  noteSettlerProgress(world, e);
+  const job =
+    lesson.kind === 'job' ? lesson.typeId : schoolMethodJob(ctx.content, s.tribe, lesson.typeId, s.jobType);
+  if (job !== undefined) {
+    learn(progress.learned.job, [job]);
+    if (s.jobType !== job) {
+      world.remove(e, JobAssignment);
+      keepingOrderQueue(world, e, () => reidleAsJob(world, ctx, e, job));
+    }
+    // A graduate without a workplace takes a free one if the assistant posts graduates, else waits by
+    // the school.
+    const goods = lesson.kind === 'good' ? taught : [];
+    if (!world.has(e, JobAssignment) && !postGraduate(world, ctx, terrain, e, here, limit, job, goods))
+      world.add(e, GraduateWait, { school });
+    // A gatherer taught a good (a collector's iron or gold) leaves school gathering only that good,
+    // unless the player already held it to one.
+    if (
+      lesson.kind === 'good' &&
+      jobChangesProduction(ctx.content, job) &&
+      jobGathersGood(ctx, job, lesson.typeId) &&
+      heldGatherGood(world, ctx, e) === undefined
+    ) {
+      holdToGatherGood(world, ctx, e, job, lesson.typeId);
+    }
+    recordSettlerTrained(world, ownerOf(world, e), job);
+  }
+  ctx.events.emit({
+    kind: 'settlerTrained',
+    entity: e,
+    course: 'school',
+    target: lesson.kind,
+    typeId: lesson.typeId,
+  });
+}
+
+/** Add `ids` to the ascending list `known`, each once. */
+function learn(known: number[], ids: readonly number[]): void {
+  for (const id of ids) if (!known.includes(id)) known.push(id);
+  known.sort((a, b) => a - b);
 }
 
 /**
