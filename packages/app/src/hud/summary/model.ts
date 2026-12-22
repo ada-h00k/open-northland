@@ -12,6 +12,7 @@ import {
 } from '@open-northland/content/catalog/jobs';
 import type { HudModel, HudPeople } from '@open-northland/render';
 import { IDLE_JOB, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
+import { countdownText } from '../countdown.js';
 
 /**
  * The top-right summary's figures, read off the per-tick {@link HudModel}: the seat's people split by
@@ -105,16 +106,6 @@ const UNLISTED_CATEGORY: SummaryCategoryId = 'other';
 /** Working stock and live herds are shown by their buildings, not as goods on the bar. */
 export const HIDDEN_GOODS: ReadonlySet<string> = new Set(['water', 'sheep', 'cattle']);
 const LISTED_GOODS: ReadonlySet<string> = new Set(SUMMARY_CATEGORIES.flatMap((c) => c.columns.flat()));
-const CATEGORY_BY_GOOD: ReadonlyMap<string, SummaryCategoryId> = new Map(
-  SUMMARY_CATEGORIES.flatMap((category) => category.columns.flat().map((goodId) => [goodId, category.id])),
-);
-
-/** The category a good is tallied under on the bar: a dish under its edible's, an unlisted good under
- *  {@link UNLISTED_CATEGORY}. */
-export function categoryOfGood(goodId: string): SummaryCategoryId {
-  const shown = systems.EDIBLE_FORM_BY_DISH.get(goodId) ?? goodId;
-  return CATEGORY_BY_GOOD.get(shown) ?? UNLISTED_CATEGORY;
-}
 
 export interface SummaryPopulation {
   /** Grown people with the sim's `Female` marker, a woman in a trade included, and everyone else. A
@@ -249,8 +240,5 @@ export function formatSimMinutes(tick: number): string {
 /** The time a peace ending at `endsAt` still holds at `tick` as `m:ss`, minutes unbounded, a started
  *  second counted, so it never reads `0:00` while the peace holds. */
 export function formatPeaceLeft(endsAt: number, tick: number): string {
-  const totalSeconds = Math.ceil(Math.max(0, endsAt - tick) / TICKS_PER_SECOND);
-  const seconds = totalSeconds % SECONDS_PER_MINUTE;
-  const minutes = Math.floor(totalSeconds / SECONDS_PER_MINUTE);
-  return `${String(minutes)}:${String(seconds).padStart(2, '0')}`;
+  return countdownText((endsAt - tick) / TICKS_PER_SECOND);
 }
