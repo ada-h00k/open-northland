@@ -43,7 +43,7 @@ export function storedFoodGood(
   entity: Entity,
   claims?: SupplyTally,
 ): number | null {
-  return stockedMealGood(world, ctx.content, entity, unclaimedGoodsAt(world, ctx, claims, entity));
+  return stockedMealGood(world, ctx, entity, unclaimedGoodsAt(world, ctx, claims, entity));
 }
 
 /**

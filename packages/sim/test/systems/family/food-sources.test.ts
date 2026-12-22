@@ -159,6 +159,41 @@ describe('foodSourcesOf', () => {
     expect(sim.world.verifyCaches()).toEqual([]);
   });
 
+  it("holds back the inputs of the house nation's own recipe in place of the shared one's", () => {
+    const base = foodContent();
+    const processor = 91;
+    const recipe = (input: number) => ({
+      inputs: [{ goodType: input, amount: 1 }],
+      outputs: [{ goodType: FOOD_EXTRA, amount: 1 }],
+      ticks: 20,
+    });
+    const content = parseContentSet(
+      withLooks({
+        ...base,
+        tribes: [...base.tribes, { typeId: VIKING, id: 'viking', kind: 'civilization' }],
+        buildings: [
+          ...base.buildings,
+          {
+            typeId: processor,
+            id: 'food_processor',
+            kind: 'workplace',
+            stock: [
+              { goodType: FOOD, capacity: 5 },
+              { goodType: MEAT, capacity: 5 },
+            ],
+            recipes: [recipe(FOOD)],
+            nationRecipes: [{ nations: [VIKING], recipe: recipe(MEAT) }],
+          },
+        ],
+      }),
+    );
+    const sim = new Simulation({ seed: 1, content });
+    storeAt(sim, 1, MEAT, 3, processor);
+    const spare = storeAt(sim, 3, FOOD, 3, processor);
+
+    expect(foodSourcesOf(sim.world, content).candidates).toEqual([spare]);
+  });
+
   it('leaves out a home larder, a site hold and a destroyed store, and counts an upgrade inventory', () => {
     const sim = new Simulation({ seed: 1, content: foodContent() });
     const home = storeAt(sim, 1, FOOD, 2, HOME);

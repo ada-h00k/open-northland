@@ -14,9 +14,10 @@ import { contentIndex } from '../../core/content-index.js';
 import { JournaledCaptures } from '../../ecs/journaled-captures.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
+import type { ContentContext } from '../context.js';
 import { isCandyMeal, isEdibleFoodIn, isLivestockWorkplaceType } from '../readviews/index.js';
 import { NodeBuckets } from '../spatial/nodes.js';
-import { accessibleStockAmounts, recipeConsumes } from '../stores/index.js';
+import { accessibleStockAmounts, mergedRecipeOf, recipeConsumes } from '../stores/index.js';
 import { SidedCandidates, sidesMatch } from './candidate-sides.js';
 
 /**
@@ -48,11 +49,13 @@ export class FoodSources {
   private readonly farmMeat = new SidedCandidates();
   private nodeBuckets: NodeBuckets;
   readonly captures: JournaledCaptures<SourceNode>;
+  private readonly ctx: ContentContext;
 
   constructor(
     private readonly world: World,
     readonly content: ContentSet,
   ) {
+    this.ctx = { content };
     this.nodeBuckets = new NodeBuckets(world, []);
     this.captures = new JournaledCaptures<SourceNode>(
       world,
@@ -62,7 +65,7 @@ export class FoodSources {
       },
       () => world.canonicalQuery(Stockpile, Position),
       {
-        capture: (e) => (isFoodSource(world, content, e) ? sourceNode(world, content, e) : null),
+        capture: (e) => (isFoodSource(world, this.ctx, e) ? sourceNode(world, content, e) : null),
         apply: (e, node) => {
           this.sides.insert(e, node.owner, node.sharedWith);
           if (node.farmMeat) this.farmMeat.insert(e, node.owner);
@@ -105,7 +108,7 @@ export class FoodSources {
     this.captures.catchUp();
     const fresh = this.world
       .canonicalQuery(Stockpile, Position)
-      .filter((e) => isFoodSource(this.world, this.content, e));
+      .filter((e) => isFoodSource(this.world, this.ctx, e));
     const held = this.candidates;
     const same = fresh.length === held.length && fresh.every((e, i) => e === held[i]);
     if (!same) return ['familyFoodSources disagree with a fresh store scan'];
@@ -177,13 +180,16 @@ function holdsFarmMeat(world: World, content: ContentSet, e: Entity): boolean {
   return (accessibleStockAmounts(world, e)?.get(meat) ?? 0) > 0;
 }
 
-function isFoodSource(world: World, content: ContentSet, e: Entity): boolean {
+function isFoodSource(world: World, ctx: ContentContext, e: Entity): boolean {
   if (!world.has(e, Stockpile) || !world.has(e, Position)) return false;
   const building = world.tryGet(e, Building);
-  if (building !== undefined && contentIndex(content).buildings.get(building.buildingType)?.kind === 'home') {
+  if (
+    building !== undefined &&
+    contentIndex(ctx.content).buildings.get(building.buildingType)?.kind === 'home'
+  ) {
     return false;
   }
-  return stockedMealGood(world, content, e) !== null;
+  return stockedMealGood(world, ctx, e) !== null;
 }
 
 /**
@@ -198,25 +204,21 @@ function isFoodSource(world: World, content: ContentSet, e: Entity): boolean {
  */
 export function stockedMealGood(
   world: World,
-  content: ContentSet,
+  ctx: ContentContext,
   store: Entity,
   accepts?: (goodType: number) => boolean,
 ): number | null {
   const amounts = accessibleStockAmounts(world, store);
   if (amounts === undefined) return null;
-  const building = world.tryGet(store, Building);
-  const inputs =
-    building === undefined
-      ? undefined
-      : contentIndex(content).mergedRecipeByBuilding.get(building.buildingType)?.inputs;
+  const inputs = mergedRecipeOf(world, ctx, store)?.inputs;
   let candy: number | null = null;
   let plain: number | null = null;
   for (const goodType of amounts.keys()) {
     if ((amounts.get(goodType) ?? 0) <= 0) continue;
-    const sweet = isCandyMeal(content, goodType);
+    const sweet = isCandyMeal(ctx.content, goodType);
     const best = sweet ? candy : plain;
     if (best !== null && goodType >= best) continue;
-    if (!isEdibleFoodIn(content, goodType) || recipeConsumes(inputs, goodType)) continue;
+    if (!isEdibleFoodIn(ctx.content, goodType) || recipeConsumes(inputs, goodType)) continue;
     if (accepts !== undefined && !accepts(goodType)) continue;
     if (sweet) candy = goodType;
     else plain = goodType;
