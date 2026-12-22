@@ -8,7 +8,7 @@ import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { inlineSessionHost } from '@open-northland/world/session/index';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StatisticsHost } from '../../../src/hud/statistics/reads.js';
-import { STATISTICS_TABS, type StatisticsTabFactory } from '../../../src/hud/statistics/tab.js';
+import { STATISTICS_TABS } from '../../../src/hud/statistics/tab.js';
 import {
   createStatisticsWindow,
   type StatisticsSeam,

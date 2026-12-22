@@ -1,16 +1,27 @@
 import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Building, Carrying, Resource, Stockpile, Equipment, Owner, playerHunger } from '../../../../../src/components/index.js';
-import { ONE, Simulation, type Fixed } from '../../../../../src/index.js';
+import {
+  addPerson,
+  Building,
+  Carrying,
+  Equipment,
+  Owner,
+  playerHunger,
+  Resource,
+  Stockpile,
+} from '../../../../../src/components/index.js';
 import type { AtomicEffect } from '../../../../../src/core/atomic-effect.js';
+import { type Fixed, fx, ONE, Simulation } from '../../../../../src/index.js';
 import {
   anchorOnlyFootprint,
   atomicSystem,
+  needBar,
   stampResourceFootprintData,
 } from '../../../../../src/systems/index.js';
 import { standingHouse } from '../../../../fixtures/buildings.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../../fixtures/context.js';
+import { needsOf } from '../../../../fixtures/settler.js';
 import { PLANK, SAWMILL, startAtomic, WOOD } from './support.js';
 
 /** The eat slot, its fixture clip's length, and the one `event 3 2 +4000` meal that clip pays out. */

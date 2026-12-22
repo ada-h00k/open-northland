@@ -11,7 +11,7 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../src/index.js';
 import { ownedSettlers } from '../../../../src/systems/ai-shared/seat-roster.js';
 import { BUILDER_CAP } from '../../../../src/systems/computer-player/index.js';
-import { GENERIC_COLLECTOR_TARGET, type WantedGood } from '../../../../src/systems/computer-player/workforce/collectors/index.js';
+import { GENERIC_COLLECTOR_TARGET } from '../../../../src/systems/computer-player/workforce/collectors/index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
@@ -24,6 +24,8 @@ import {
   ctxOf,
   entityOfBuilding,
   placeHq,
+  placeResources,
+  RESOURCE_SPOTS,
   SEAT,
   spawnMen,
   VIKING,

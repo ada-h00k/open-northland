@@ -1,12 +1,10 @@
+import type { ArticleBlock } from '@open-northland/i18n/knowledge/article';
 import { describe, expect, it } from 'vitest';
-import { knowledgeContent, FRANK, VIKING } from '../../../../content/test/support/knowledge-content.js';
-import { fillTokens, tokensOf, blockShownTo } from '../../../src/hud/knowledge/articles.js';
+import { FRANK, knowledgeContent, VIKING } from '../../../../content/test/support/knowledge-content.js';
+import { blockShownTo, fillTokens, tokensOf } from '../../../src/hud/knowledge/articles.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { HUMAN_HITPOINTS } from '../../../src/hud/knowledge/combat.js';
 import { FACTS, factText } from '../../../src/hud/knowledge/facts/index.js';
-
-describe('parseInline', () => {
-});
 
 describe('nation blocks', () => {
   it('shows a block kept to nations only while one of them is picked', () => {

@@ -4,7 +4,6 @@ import type { Simulation } from '../../../../../src/index.js';
 import { nextRoomReviewTick } from '../../../../../src/systems/computer-player/build-order/ground/room.js';
 import type { BuildOrderEntry } from '../../../../../src/systems/computer-player/build-order/order/entries.js';
 import { roomReviewModule } from '../../../../../src/systems/computer-player/index.js';
-import { FIT_PER_HOME } from '../../../../../src/systems/computer-player/build-order/order/limits.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { BARRACKS_AND_HOME_END, contextOf, HQ, island, LONG_END } from '../../../../fixtures/island-strip.js';
 import { BARRACKS_TYPE, oneLine, SEAT, VIKING } from '../../support.js';

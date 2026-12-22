@@ -1,4 +1,4 @@
-import { currentLocale, setActiveLocale } from '@open-northland/i18n';
+import { currentLocale, messages, setActiveLocale } from '@open-northland/i18n';
 import { describe, expect, it } from 'vitest';
 import type { EquipRow, SettlerPanelModel } from '../../../../src/hud/details-panel/model/index.js';
 import { PRODUCTION_UNLIMITED } from '../../../../src/hud/details-panel/model/index.js';

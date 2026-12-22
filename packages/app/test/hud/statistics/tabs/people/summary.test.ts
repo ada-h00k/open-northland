@@ -1,18 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SeatPerson } from '../../../../../src/hud/statistics/seat-people.js';
-import { composition, grownOver, homeless } from '../../../../../src/hud/statistics/tabs/people/summary.js';
-import { historyOf, seatPerson } from '../../../../support/statistics.js';
-
-const MINUTE = TICKS_PER_MINUTE;
-
-function history(ticks: readonly number[], born: readonly number[]): PlayerHistoryView {
-  return historyOf(ticks, { settlersBorn: born });
-}
-
-const ledger: Pick<PlayerLedger, 'settlersBorn' | 'humansDied'> = { settlersBorn: 9, humansDied: 4 };
-
-describe('grownOver', () => {
-});
+import { homeless } from '../../../../../src/hud/statistics/tabs/people/summary.js';
 
 describe('homeless', () => {
   it('lists the grown civilians without a home, never a soldier, a hero or a child', () => {

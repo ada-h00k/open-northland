@@ -7,6 +7,7 @@ import {
   Health,
   Hero,
   JobAssignment,
+  MISC_EQUIP_SLOTS,
   Owner,
   Position,
   Settler,
@@ -41,7 +42,6 @@ const HEAL = 16;
 /** The fixture's plain food, which forms provisions with mead in a soldier's bag. */
 const FOOD = 3;
 const PROVISIONS = 30;
-const WOOD = 1;
 /** A short and a long bow, each arming a bowman class of its own. */
 const BOW = 90;
 const BOWMAN = 40;

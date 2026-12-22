@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GroundDrop, MoveGoal, Owner } from '../../../../../src/components/index.js';
+import { GroundDrop, HarvestedBy, MoveGoal, Owner } from '../../../../../src/components/index.js';
 import { Simulation } from '../../../../../src/index.js';
+import { plannerSystem } from '../../../../../src/systems/index.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { roughNodeMap } from '../../../../fixtures/terrain.js';
 import {
   bindToFlag,
+  ctxOf,
   grassMap,
   groundHeapWood,
   makeLooseTrunk,

@@ -39,11 +39,7 @@ const WOOD = 1;
 const STONE = 4;
 const CHOP = 24;
 const MINE = 25;
-const CUT_CADAVER = 33;
 const WORK_AREA_RADIUS = 20;
-
-/** The farthest winner the growing-box edge sweep places, past several doublings of the first box. */
-const EDGE_SWEEP_MAX = 140;
 
 function newSim(): Simulation {
   return new Simulation({ seed: 1, content: testContent(), map: grassNodeMap(48, 32) });

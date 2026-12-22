@@ -71,6 +71,3 @@ describe('gearRows', () => {
     expect(rowOf(rows, `misc:${good('mead')}`)?.lacking).toEqual([worker.id, hungry.id]);
   });
 });
-
-describe('namedHolders', () => {
-});

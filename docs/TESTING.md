@@ -10,6 +10,8 @@ npx vitest run --project='!content' packages/app/test/hud/chat -t 'test name'
 ```
 
 Focused runs do not typecheck. After changing types that tests use, run `npm run typecheck` (seconds).
+Vitest hides an import loop as an `undefined` value. `scripts/test/load-order.test.mjs` names it: it fails when a
+module uses an import while it loads and that import leads back to the module.
 
 ## Finishing a change
 

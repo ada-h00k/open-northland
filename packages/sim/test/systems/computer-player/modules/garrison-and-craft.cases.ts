@@ -30,19 +30,8 @@ import {
   SeatSupply,
   supplyLines,
 } from '../../../../src/systems/computer-player/index.js';
-import {
-  believedDefendingPoints,
-  strongestBelievedEnemy,
-} from '../../../../src/systems/computer-player/military/enemy-strength.js';
-import { armourFetchOrders } from '../../../../src/systems/computer-player/military/outfit.js';
-import { COUNTED_ONCE, unitPoints } from '../../../../src/systems/computer-player/military/points.js';
-import { PLAN_TUNING } from '../../../../src/systems/computer-player/strategy/military.js';
 import { tuneCraftCounters } from '../../../../src/systems/computer-player/workforce/craft.js';
 import {
-  CRAFT_GLUT_BAND_UNITS,
-  CRAFT_OPENING_RUN_BY_BUILDING_ID,
-  HOMES_PER_STORED_FURNITURE,
-  JOINERY_TOOL_GLUT_UNITS,
   SHOES_STOCK_UNITS,
   WOODEN_TOOL_GLUT_UNITS,
 } from '../../../../src/systems/computer-player/workforce/craft-plans.js';
@@ -90,6 +79,10 @@ import {
   VIKING,
   WOOD,
 } from '../support.js';
+
+const HOLY_OIL = 63;
+
+const POTION_BIG = 65;
 
 // The garrison sizing out of the true bachelor surplus, the weapon mix it publishes, and the
 // per-seat craft restrictions.

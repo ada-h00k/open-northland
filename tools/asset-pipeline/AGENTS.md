@@ -15,16 +15,30 @@ The pipeline converts an unpacked [source data pack](../../docs/DATA-PACK.md) in
   when the original ignores it too.
 - Record provenance only in the fields the schema has.
 
+## Threads and kept results
+
+- Convert many independent items with `inOrder` (`src/work/task.ts`): results, reports and the first error keep
+  the items' order. CPU-bound work goes to a `Task`, a function of its plain-data input alone, exported by
+  its module so a worker thread can load it. An error's class does not cross threads.
+- A task with `kept` is stored between builds under a digest of its input and its module's bundled code
+  (`src/work/results.ts`). It reads nothing else, not even a file beside its code, and answers `false` for a
+  result that carries a failure, so the next build tries again.
+- The module of a kept task imports no value from `@open-northland/data` or `@open-northland/map-format`:
+  those change with the rules, and every kept result would be made again. Decide what is drawn, heard or
+  named in the stage and pass the task pixels, samples and numbers.
+
 ## Corrections
 
 A correction fixes an authoring error in the pack that no data rule can express. Every one names the text or
 object it replaces and applies only while the pack still holds it. One the run did not apply fails the
 pipeline: check whether the data now fixes it, then delete the correction or pin it again.
 
-- `corrections/<id>.json` edits one source file pinned by its SHA-256: whole lines, `"format": "cif"`
-  properties by line number, or `"format": "mapdat"` objects. The types in `src/corrections.ts` document the
-  fields. Read the file through `readSourceFile` (a base `.cif` table through `readCifSourceLines`), or the
-  correction counts as never applied.
+- `corrections/<id>.json` edits one map file pinned by its SHA-256: whole lines, `"format": "cif"`
+  properties of an encrypted map script by line number, or `"format": "mapdat"` objects. The types in
+  `src/corrections.ts` document the fields. Read the file through `readSourceFile`, or the correction counts
+  as never applied.
+- The rule files under `rules/`, `Data/logic/` and `Data/engine2d/inis/` take no correction: the pack holds them
+  as they should read, so a balance change there never meets a pinned hash.
 - `corrections/strings/tables.json` edits display strings and help texts by id, `strings/maps.json` a map's
   own strings (`src/string-corrections.ts`). In a help text, quote the shortest phrase that occurs once.
   `"from": null` adds an id the table lacks.

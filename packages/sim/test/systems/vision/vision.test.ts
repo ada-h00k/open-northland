@@ -41,6 +41,9 @@ import {
   CIVILIAN_VISION_NODES,
   exploreAround,
   FOG_STATE,
+  FogState,
+  SCOUT_VISION_NODES,
+  SOLDIER_VISION_NODES,
   stampVision,
   VISION_CADENCE_TICKS,
 } from '../../../src/systems/vision/index.js';
@@ -61,6 +64,7 @@ import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 const VIKING = 1;
 const WOODCUTTER = 1; // fixture job 1 - carries test_axe (band [1,2]); id 1 is a baby to the age classes
 const CIVILIST = 6; // fixture job 6 `civilian` - a civilian eye // fixture job 31 `soldier_unarmed` // fixture job 45 `hero_saber_hatschi` // fixture job 15 `hunter`
+const SOLDIER_JOB = 31; // fixture job 31 `soldier_unarmed`
 const HEADQUARTERS = 1; // fixture building 1 `headquarters`
 const SAWMILL = 2; // fixture building 2 `sawmill`, any other house
 const SCOUT_JOB = 27; // fixture job 27 `scout` - the widest eye
@@ -120,26 +124,8 @@ function rawState(sim: Simulation, player: number, x: number, y: number): number
   return fog.stateAt(player, x, y);
 }
 
-describe('vision radii - the per-job classification', () => {
-});
-
 describe('vision radii - buildings and vehicles', () => {
   afterEach(() => vi.restoreAllMocks());
-
-  /** A standing (or rising) owned building of `buildingType` on cell (x, 2). */
-  function house(sim: Simulation, x: number, buildingType: number): Entity {
-    const e = sim.world.create();
-    sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(2) });
-    sim.world.add(e, Owner, { player: P0 });
-    sim.world.add(e, Building, { ...standingHouse(sim.content, buildingType, VIKING), built: ONE, level: 0 });
-    return e;
-  }
-
-  function vehicle(sim: Simulation, x: number, vehicleType: number): Entity {
-    const e = createVehicle(sim.world, ctxOf(sim), { vehicleType, x: 2 * x, y: 4, tribe: VIKING, owner: P0 });
-    if (e === null) throw new Error(`vehicle type ${vehicleType} not in the fixture`);
-    return e;
-  }
 
   /** Each eye's radius in the first rebuild, keyed by entity; an entity that is no eye is absent. */
   function radiiOfFirstRebuild(sim: Simulation): Map<Entity, number> {

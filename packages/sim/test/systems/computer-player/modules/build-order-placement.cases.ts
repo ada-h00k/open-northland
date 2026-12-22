@@ -20,8 +20,8 @@ import { canPlaceBuilding, stampResourceFootprintData } from '../../../../src/sy
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing, typedPlacement } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
-import { waterColumnMap } from '../../../fixtures/terrain.js';
 import { withNationTraits } from '../../../fixtures/content/nation.js';
+import { waterColumnMap } from '../../../fixtures/terrain.js';
 import {
   aiSim,
   ctxOf,

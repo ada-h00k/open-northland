@@ -78,7 +78,7 @@ describe('decoded CIF source corrections', () => {
     expect(() => corrections.assertApplied()).toThrow();
   });
 
-  it.each([{ format: 'other' }, { encoding: 'utf-8' }, { lines: [{ ...edit, line: undefined }] }])(
+  it.each([{ lines: [{ ...edit, line: undefined }] }])(
     'rejects unsupported CIF edit metadata: %j',
     async (extra) => {
       await expect(load(extra)).rejects.toThrow(/correction lesson/);

@@ -22,7 +22,6 @@ import {
   buildOrderModule,
   threatWatchNodes,
 } from '../../../../src/systems/computer-player/index.js';
-import { SIGHT_RADIUS_NODES } from '../../../../src/systems/conflict/target-ranges.js';
 import { standsAtPost, TOWER_RANGE_BONUS_NODES } from '../../../../src/systems/conflict/tower-post.js';
 import { attackerWeapon } from '../../../../src/systems/conflict/weapons.js';
 import { houseFootprintOf } from '../../../../src/systems/footprint/geometry.js';

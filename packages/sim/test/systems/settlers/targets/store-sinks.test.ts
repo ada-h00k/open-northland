@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../../../../src/ecs/world.js';
-import type { Simulation } from '../../../../src/index.js';
+import { Simulation } from '../../../../src/index.js';
 import { StoreSinks } from '../../../../src/systems/settlers/targets/stores/sinks.js';
-import { ctxOf } from '../../economy/production/producer-supply/support.js';
+import { testContent } from '../../../fixtures/content.js';
+import {
+  BREAD,
+  buildingAt,
+  ctxOf,
+  grassMap,
+  HEADQUARTERS,
+  KITCHEN,
+  WOOD,
+} from '../../economy/production/producer-supply/support.js';
 import {
   farmAt,
   HEADQUARTERS as LIVESTOCK_HEADQUARTERS,

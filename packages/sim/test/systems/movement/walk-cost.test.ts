@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_STEP_TICKS, UNMODIFIED_STEP, walkStepTicks, walkStepModifiersOf } from '../../../src/systems/movement/walk-cost.js';
 import { Carrying } from '../../../src/components/index.js';
 import { Simulation } from '../../../src/index.js';
+import {
+  MIN_STEP_TICKS,
+  UNMODIFIED_STEP,
+  walkStepModifiersOf,
+  walkStepTicks,
+} from '../../../src/systems/movement/walk-cost.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
 import { settlerAt } from '../../fixtures/settler.js';

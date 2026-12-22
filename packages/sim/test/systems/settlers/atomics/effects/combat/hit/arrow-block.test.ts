@@ -23,6 +23,12 @@ import { fixtureTick, nextTickCtxOf } from '../../../../../../fixtures/context.j
 import { addSettlerOfTribe } from '../../../../../../fixtures/settler.js';
 import { grassCellMap } from '../../../../../../fixtures/terrain.js';
 
+/** The shield's ruled chance, which must let some arrows through. */
+const QUARTER_PCT = 25;
+
+/** Arrows of {@link ARROW_DAMAGE} the victim's {@link HITPOINTS} survive all of. */
+const VOLLEY = 20;
+
 const SHIELD_TRIBE = 1;
 const ARCHER_TRIBE = 2;
 const IDLE = 0;

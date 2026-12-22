@@ -1,10 +1,14 @@
 import { ContentSet } from '@open-northland/data';
+import { messages } from '@open-northland/i18n';
 import { describe, expect, it } from 'vitest';
 import {
   COLLECTOR_JOB,
+  FRANK,
   GOOD,
+  HOUSE,
   knowledgeContent,
   SPEAR_CLIP_TICKS,
+  UNPERMITTED_JOB,
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase, nationMakes } from '../../../src/hud/knowledge/base.js';

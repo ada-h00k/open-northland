@@ -12,8 +12,8 @@ import {
   rawCost,
   recipeForTribe,
   recipesOf,
-  sourceNameOf,
   upstreamOf,
+  usesOf,
 } from '../../../src/hud/knowledge/chains.js';
 
 const base = (): KnowledgeBase => createKnowledgeBase(knowledgeContent());

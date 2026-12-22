@@ -42,6 +42,8 @@ model.
 - What makes an entity walk, strike or work faster or slower writes `ActionPace`, or like frost joins
   `actionPacePct`; it never scales a duration at the call site. A step, a swing, a work action and a craft
   batch read the pace once as they start, and nothing re-times one in flight.
+- A swing also scales by its weapon's `attackPacePct`, and a work action by its performer's nation pace for his
+  job and good (`workPacePct`). A craft batch takes neither.
 - Start every atomic through `addCurrentAtomic`. Code that re-arms a running one goes through
   `paceAtomic`, or sets `duration` and clears `clipTicks` together, or the clip's events fire on wrong
   ticks.

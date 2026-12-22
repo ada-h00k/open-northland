@@ -102,11 +102,7 @@ async function synthesize(
   return minimapSynthesizer(await minimapTable(sources))(terrain);
 }
 
-describe('minimapTable', () => {
-});
-
 describe('minimapSynthesizer', () => {
-
   it('draws the styled minimap of the ground lanes in the preview box', async () => {
     const sources = {
       gfxPatterns: [WATER],

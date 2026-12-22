@@ -8,7 +8,7 @@ import {
   UNARMED_SOLDIER_JOB,
 } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { currentScript, currentTerrain, CONTENT_NAME_ALIASES } from '../../src/content/aliases.js';
+import { CONTENT_NAME_ALIASES, currentScript, currentTerrain } from '../../src/content/aliases.js';
 import type { MapContentNames } from '../../src/content/names.js';
 import type { LoweringRows } from '../../src/lower/names.js';
 import { lowerScript } from '../../src/lower/script.js';

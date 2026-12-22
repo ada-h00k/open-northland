@@ -20,10 +20,8 @@ import {
   linesByPriority,
   orderSteps,
   SECOND_TOP_POTTERY,
-  SECOND_UPPER_TAILOR,
   SPICE_LINE_STEPS,
   seatBuildOrder,
-  seatSitePace,
   shapeBuildOrder,
 } from '../../../../../src/systems/computer-player/index.js';
 import { TOWER_LEAD_TICKS } from '../../../../../src/systems/computer-player/military/deadline.js';
@@ -64,12 +62,10 @@ const FORECAST: MilitaryStrategyState = {
 };
 
 const AI_CONTENT = aiContent();
-
-/** A seat whose strategy step has run once, its record then overwritten with `economy` and `military`. */
-
-const AI_CONTENT = aiContent();
 /** A free building slot of the AI fixture. */
 const DRYING_HOUSE_TYPE = 40;
+
+/** A seat whose strategy step has run once, its record then overwritten with `economy` and `military`. */
 function seatWith(
   economy: Partial<EconomicStrategyState>,
   military: Partial<MilitaryStrategyState> = {},

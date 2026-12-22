@@ -12,6 +12,7 @@ import {
   EquipOrder,
   Female,
   MISC_EQUIP_SLOTS,
+  MoveGoal,
   Owner,
   PickupClaim,
   Position,
@@ -53,7 +54,6 @@ const MEAT = 21;
 const KITCHEN = 21;
 /** The fixture's small healing potion, and a big one of the same effect this suite appends. */
 const HEAL_SMALL = 16;
-const HEAL_BIG = 60;
 /** A company draught this suite appends. */
 const BEER = 172;
 /** A rage draught and a ranged soldier weapon this suite appends. */
@@ -230,23 +230,6 @@ function swordCounter(sim: Simulation, infinite: boolean): void {
     counter: 'trainSword',
     value: 0,
     infinite,
-  });
-}
-
-/** The shared fixture plus the big healing potion: the small one's effect in a five-sip bottle. */
-function twoBottleContent(): ContentSet {
-  const base = testContent();
-  return parseContentSet({
-    ...base,
-    goods: [
-      ...base.goods,
-      {
-        typeId: HEAL_BIG,
-        id: 'potion_heal_big',
-        weight: 0,
-        equip: { category: 'misc', wears: true, uses: 5, restorePct: { healthMax: 40 } },
-      },
-    ],
   });
 }
 

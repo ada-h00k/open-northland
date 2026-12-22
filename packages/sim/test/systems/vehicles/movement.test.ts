@@ -65,7 +65,6 @@ const GRASS = 0;
 const WATER = 1;
 /** The fixture grass reads the default land roughness 2: a cart's map point takes 8 ticks, a catapult's 16. */
 const CART_PERIOD_GRASS = 8;
-const CATAPULT_PERIOD_GRASS = 16;
 /** A catapult driving at 115% crosses a grass map point in 16 / 1.15 ticks, rounded. */
 const FASTER_DRIVE_PCT = 115;
 const FASTER_CATAPULT_PERIOD_GRASS = 14;

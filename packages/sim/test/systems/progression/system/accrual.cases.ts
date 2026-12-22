@@ -9,11 +9,19 @@ import {
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../../src/index.js';
-import { atomicSystem, grantProductionExperience, CARRIED_UNIT_WORK_TICKS, type CompletedBatch, craftWorkShare, STANDARD_WORK_TICKS, WHOLE_WORK, type WorkShare } from '../../../../src/systems/index.js';
+import {
+  atomicSystem,
+  CARRIED_UNIT_WORK_TICKS,
+  type CompletedBatch,
+  craftWorkShare,
+  grantProductionExperience,
+  STANDARD_WORK_TICKS,
+  WHOLE_WORK,
+  type WorkShare,
+} from '../../../../src/systems/index.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../fixtures/context.js';
-import { setTrackXp } from '../../../fixtures/skill.js';
 import {
   CARPENTER,
   CARPENTER_GENERAL_TRACK,

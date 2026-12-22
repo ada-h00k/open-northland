@@ -6,8 +6,6 @@ import {
   mapPointDistance,
   marksmanSpread,
   SPENT_AIM_MALUS_PCT,
-  scatteredNode,
-  shelterSpread,
   shotFlightTicks,
   shotLandDelay,
 } from '../../../src/systems/conflict/shot-aim.js';

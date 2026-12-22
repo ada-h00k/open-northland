@@ -44,7 +44,15 @@ import {
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
 import { messages } from '@open-northland/i18n';
-import { components, fx, ONE, systems, upgradeBillForType, type WorldSnapshot, TICKS_PER_MINUTE } from '@open-northland/sim';
+import {
+  components,
+  fx,
+  ONE,
+  systems,
+  TICKS_PER_MINUTE,
+  upgradeBillForType,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { num } from '@open-northland/world/game/snapshot/index';

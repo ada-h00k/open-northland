@@ -14,7 +14,17 @@ import type { Entity, Simulation } from '../../../src/index.js';
 import { positionOfNode } from '../../../src/index.js';
 import { livestockCaptureSystem } from '../../../src/systems/index.js';
 import { settlerAt } from '../../fixtures/settler.js';
-import { BEAR_TRIBE, COW_GOOD, cowAt, ctxOf, farmAt, livestockSim, scoutAt, DEER_GOOD, DEER_TRIBE } from './support.js';
+import {
+  BEAR_TRIBE,
+  COW_GOOD,
+  cowAt,
+  ctxOf,
+  DEER_GOOD,
+  DEER_TRIBE,
+  farmAt,
+  livestockSim,
+  scoutAt,
+} from './support.js';
 
 const P0 = 0;
 const P1 = 1;

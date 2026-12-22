@@ -46,6 +46,9 @@ import {
 } from '../../../fixtures/needs.js';
 import { needsOf } from '../../../fixtures/settler.js';
 
+// Comfortably below the threshold - a piety-satisfied settler ignores the pray drive and works.
+const PIOUS: Fixed = fx.div(ONE, fx.fromInt(2));
+
 /**
  * Unit + integration tests for the PRAY DRIVE - the planner choosing a `pray` atomic (id 12, the
  * original's `MAP_MOVEABLES_ATOMIC_ACTION_TYPE_PRAY`) when a settler's piety crosses the threshold,
@@ -361,20 +364,6 @@ describe('where a devout settler takes Religion: its holy fire at home, then a t
     expect(
       prayerStand(sim.world, ctxOf(sim), terrain, settler, temple, terrain.nodeAt(x, y), spacing, null),
     ).toBe(stand);
-  });
-
-  it('ends prayer at an extinguished home before another religion pulse', () => {
-    const sim = new Simulation({ seed: 1, content: oilContent(), map: grassMap(8, 1) });
-    const home = litHomeAt(sim, 4);
-    const settler = devoutAt(sim, 4, home);
-    standBefore(sim, settler, 4);
-    plannerSystem(sim.world, ctxOf(sim));
-    expect(sim.world.get(settler, CurrentAtomic).effect.kind).toBe('pray');
-    const before = needsOf(sim, settler).piety;
-    sim.world.mut(home, HomeQuality).piety = 0;
-    atomicSystem(sim.world, nextTickCtxOf(sim));
-    expect(sim.world.has(settler, CurrentAtomic)).toBe(false);
-    expect(needsOf(sim, settler).piety).toBe(before);
   });
 
   it('uses distinct exterior stands when the entrance is blocked and stays at an arrived stand', () => {

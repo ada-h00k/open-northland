@@ -135,13 +135,3 @@ describe('member roster on the page', () => {
     expect(new Set(frames.map((frame) => frame.dataset.good))).toEqual(new Set(['spice']));
   });
 });
-
-describe('laying children in place', () => {
-  const nodes = (names: string): HTMLElement[] =>
-    [...names].map((name) => {
-      const node = document.createElement('i');
-      node.id = name;
-      return node;
-    });
-  const order = (parent: Element): string => [...parent.children].map((child) => child.id).join('');
-});

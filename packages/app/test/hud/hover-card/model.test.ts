@@ -2,7 +2,6 @@ import {
   BUILDING_BAKERY,
   BUILDING_JOINERY,
   BUILDING_WAREHOUSE_00,
-  BUILDING_WATCHTOWER,
   GOOD_BREAD,
   GOOD_FLOUR,
   GOOD_GOLD,
@@ -14,7 +13,7 @@ import {
 } from '@open-northland/content/catalog/ids/index';
 import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import { playerSwatchHex } from '@open-northland/content/catalog/roster';
-import { ONE, systems } from '@open-northland/sim';
+import { ONE } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
   fixedViewerSeat,

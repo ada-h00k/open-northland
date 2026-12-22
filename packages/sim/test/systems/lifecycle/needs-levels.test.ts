@@ -7,7 +7,7 @@ import {
   setCustomRules,
   setSettlerJob,
 } from '../../../src/components/index.js';
-import { fx, Simulation } from '../../../src/index.js';
+import { fx, ONE, Simulation } from '../../../src/index.js';
 import {
   applyNeedUnits,
   mutNeeds,
@@ -240,7 +240,7 @@ const LEG_TICKS = [3, 7, 8, 9, 40] as const;
 describe('walking leg drain', () => {
   it.each([
     [STANDARD_RULE_PCT, 0],
-    [OFF_STANDARD_RATES[2], 0],
+    [OFF_STANDARD_RATES[1], 0],
     [STANDARD_RULE_PCT, RELIEF_PCT],
   ])(
     'drains a leg at %i percent of the walk rate under a %i percent relief, to the nearest quantum',

@@ -98,9 +98,6 @@ it('submits one school gesture and skips courses learned since the dialog opened
   ]);
 });
 
-/** The fixture's students' tribe. */
-const VIKING = 1;
-
 it('opens on the practice row alone for a nation that practises there but has no course left, and sends it', () => {
   const content = sandboxContent();
   const students = [1, 2].map((id) => ({

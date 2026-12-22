@@ -4,7 +4,6 @@ import {
   Building,
   CurrentAtomic,
   MoveGoal,
-  PathFollow,
   PathRequest,
   PlayerOrder,
   Position,
@@ -15,7 +14,6 @@ import {
   Stranded,
   UnreachableGoals,
 } from '../../../../src/components/index.js';
-import { ZERO } from '../../../../src/core/fixed.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { ONE, positionOfNode, Simulation } from '../../../../src/index.js';
 import type { NodeId } from '../../../../src/nav/terrain/index.js';
@@ -25,7 +23,7 @@ import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
-import { setNeeds, settlerAt } from '../../../fixtures/settler.js';
+import { settlerAt } from '../../../fixtures/settler.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 
 /** Where the resident starts: a walk long enough to be under way at the upgrade, inside the range a

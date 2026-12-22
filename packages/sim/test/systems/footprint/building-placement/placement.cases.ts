@@ -26,7 +26,7 @@ import {
   placementProbe,
   stampResourceFootprintData,
 } from '../../../../src/systems/index.js';
-import { placing } from '../../../fixtures/buildings.js';
+import { lookBuiltBy, placing } from '../../../fixtures/buildings.js';
 import { withNationTraits } from '../../../fixtures/content/nation.js';
 import {
   BIO_HUT,

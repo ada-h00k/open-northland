@@ -25,8 +25,8 @@ import {
 } from '../../../../../src/systems/index.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../../fixtures/context.js';
-import { CYCLE_TICKS, ctxOf, PLANK, sawmill, WOOD, SKILL_PER_BATCH } from './support.js';
 import { setTrackXp } from '../../../../fixtures/skill.js';
+import { CYCLE_TICKS, ctxOf, PLANK, SKILL_PER_BATCH, sawmill, WOOD } from './support.js';
 
 // The worn tool's ADDITIVE per-cycle credit (a sum with the experience tenths, never a product) + its
 // one wear step per completed cycle. Fixture: tool_wooden 11 (+20%, 2 tenths), tool_iron 12 (+70%,
@@ -34,7 +34,6 @@ import { setTrackXp } from '../../../../fixtures/skill.js';
 
 const TOOL_WOODEN = 11;
 const TOOL_IRON = 12;
-const CARRIER = 24;
 const CARPENTER_GENERAL_TRACK = 3;
 /** Raw XP the seeded worker stands on: a quarter of mastery, so the curve's tenths and a tool's read as a
  *  sum, not a product. */

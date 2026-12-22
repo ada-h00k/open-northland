@@ -5,7 +5,13 @@ import {
   PROJECTILE_ARC_PEAK_FRACTION,
   SHOT_STRIKE_HEIGHT_PX,
 } from '../../../../src/data/scene/index.js';
-import { BOW_LAUNCH, THROW_ARC_PEAK_FRACTION, THROW_LAUNCH, THROW_LAUNCH_HEIGHT_PX } from '../../../../src/data/scene/projectiles/arc.js';
+import {
+  BOW_LAUNCH,
+  projectileArc,
+  THROW_ARC_PEAK_FRACTION,
+  THROW_LAUNCH,
+  THROW_LAUNCH_HEIGHT_PX,
+} from '../../../../src/data/scene/projectiles/arc.js';
 import { buildSpriteScene, ONE, tileToScreen } from '../../../../src/index.js';
 import { entity, shotAt, snapshotOf } from '../../../support/fixtures.js';
 

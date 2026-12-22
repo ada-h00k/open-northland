@@ -1,6 +1,7 @@
 import { parseContentSet, WERESNAKE_TRIBE } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  ActionPace,
   CurrentAtomic,
   Health,
   Owner,

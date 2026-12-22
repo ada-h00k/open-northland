@@ -9,7 +9,6 @@ import { aiContent } from '../../../fixtures/ai-content.js';
 import { grassNodeMap, waterColumnMap } from '../../../fixtures/terrain.js';
 import {
   CATTLE,
-  COW_TRIBE,
   ctxOf,
   husbandryContent,
   makeAiSeat,

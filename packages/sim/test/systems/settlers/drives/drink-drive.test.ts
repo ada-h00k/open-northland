@@ -14,7 +14,6 @@ import {
   Owner,
   PathFollow,
   Position,
-  Resting,
   SettlerNeeds,
   Stockpile,
   WALK_DIRECTION,
@@ -84,8 +83,6 @@ const HALF: Fixed = fx.div(ONE, fx.fromInt(2));
 const MEAD_RELIEF_TICKS = 2160;
 /** A relief short enough to run out within a test. */
 const SHORT_RELIEF = { pct: 50, ticks: 5 } as const;
-/** Enough ticks for a walker to leave its start and reach the next node on its route. */
-const WALK_TICKS = 60;
 /** Enough ticks for a walker to cross the fixture's 12-cell row, with a drink on the way. */
 const ARRIVE_TICKS = 1200;
 
