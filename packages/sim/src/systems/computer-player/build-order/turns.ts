@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { Building, UnderConstruction, Upgrading } from '../../../components/index.js';
+import { Building, playerPlacementTribes, UnderConstruction, Upgrading } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { buildingTypeByContentId, countedTiers } from '../../ai-shared/content-lookup.js';
@@ -60,14 +60,17 @@ export function atUnlockStep(entry: BuildOrderEntry): entry is PlaceEntry {
   return entry.kind === 'place' && entry.atUnlock === true;
 }
 
-/** Whether some `atUnlock` step of `order` raises a kind the seat owns none of, the cheap test before
- *  the decision reads the lines' statuses for {@link atUnlockStep} placements. */
+/** Whether some `atUnlock` step of `order` raises a kind the seat owns none of and may raise now, the cheap
+ *  test before the decision reads the lines' statuses for {@link atUnlockStep} placements. */
 export function atUnlockPending(
   world: World,
   ctx: SystemContext,
+  player: number,
   order: BuildOrder,
   owned: readonly Entity[],
 ): boolean {
+  const tribe = playerPlacementTribes(world, player)?.[0];
+  if (tribe === undefined) return false;
   let ownedTypes: Set<number> | undefined;
   for (let i = 0; i < order.lines.length; i++) {
     const line = order.lines[i] as BuildLine;
@@ -75,7 +78,7 @@ export function atUnlockPending(
       const entry = line.steps[j] as BuildOrderEntry;
       if (!atUnlockStep(entry)) continue;
       const type = buildingTypeByContentId(ctx.content, entry.building);
-      if (type === undefined) continue;
+      if (type === undefined || !buildingEnabled(world, ctx, player, tribe, type.typeId)) continue;
       ownedTypes ??= new Set(owned.map((e) => world.get(e, Building).buildingType));
       const tiers = countedTiers(ctx.content, type, entry.belowTier);
       if (![...tiers].some((kind) => ownedTypes?.has(kind) === true)) return true;

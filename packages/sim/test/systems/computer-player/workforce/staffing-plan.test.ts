@@ -27,7 +27,12 @@ import {
 const SHIP_SMALL = 28;
 
 /** The joinery's plan on a seat of `archetype`, the small ship gated behind a trade nobody holds. */
-function joineryPlan(archetype: EconomicArchetype, shipUnearned: boolean, id = 'work_joinery_01') {
+function joineryPlan(
+  archetype: EconomicArchetype,
+  shipUnearned: boolean,
+  id = 'work_joinery_01',
+  nation = 'viking',
+) {
   const base = aiContent();
   const content = parseContentSet(
     withLooks({
@@ -39,6 +44,7 @@ function joineryPlan(archetype: EconomicArchetype, shipUnearned: boolean, id = '
           ? t
           : {
               ...t,
+              id: nation,
               jobEnables: [...t.jobEnables, { jobType: MILLER, kind: 'good' as const, targetId: SHIP_SMALL }],
             },
       ),

@@ -10,7 +10,11 @@ import type { SystemContext } from '../../context.js';
 import { farmWorkGood } from '../../economy/fields.js';
 import { isBarracksType } from '../../readviews/index.js';
 import { isCarrierJob } from '../../stores/index.js';
-import { seatArchetype, seatHasSide, TUNIC_SIDES } from '../build-order/order/seat-order.js';
+import {
+  seatArchetype,
+  seatDressesFromHerd,
+  seatRaisesOwnCatapults,
+} from '../build-order/order/seat-order.js';
 import { breadChainSupplier } from '../build-order/steps/food-first.js';
 import type { ComputerProfile } from '../difficulty.js';
 import {
@@ -131,7 +135,7 @@ export function buildingStaffing(
   const authored = STAFFING_BY_BUILDING_ID[type.id];
   const island = seatArchetype(world, seat.player) === 'islands';
   let plan =
-    authored?.tunicSeat !== undefined && TUNIC_SIDES.some((side) => seatHasSide(world, seat.player, side))
+    authored?.tunicSeat !== undefined && seatDressesFromHerd(world, ctx, seat.player)
       ? { ...row, ...authored.tunicSeat }
       : row;
   if (island && authored?.islandSeat !== undefined) plan = { ...plan, ...authored.islandSeat };
@@ -140,15 +144,19 @@ export function buildingStaffing(
   const opening = openingRunPending(world, ctx, building, type);
   const gated = authored?.productGated === true ? gatedOperators(ctx, seat, type, held.operators) : null;
   const gate = gated === null ? null : Math.max(gated, gateFloor);
-  const islandMaster = island && discoveryPending(world, ctx, seat.player, authored?.islandMasterUntil);
-  if (opening || islandMaster || discoveryPending(world, ctx, seat.player, authored?.aloneUntil))
+  const master =
+    (island && discoveryPending(world, ctx, seat.player, authored?.islandMasterUntil)) ||
+    (authored?.catapultMasterUntil !== undefined &&
+      seatRaisesOwnCatapults(world, ctx, seat.player, seat.profile) &&
+      discoveryPending(world, ctx, seat.player, authored.catapultMasterUntil));
+  if (opening || master || discoveryPending(world, ctx, seat.player, authored?.aloneUntil))
     plan = capOperators(plan, 1);
   else if (gate !== null) plan = capOperators(plan, gate);
   const holdsCarrier = held.carriers > 0;
   if (
     suppliesShort(ctx, seat, type, holdsCarrier) ||
     discoveryPending(world, ctx, seat.player, authored?.porterUntil) ||
-    islandMaster
+    master
   ) {
     plan = {
       ...plan,
@@ -165,7 +173,7 @@ export function buildingStaffing(
     };
   else if (
     !opening &&
-    !islandMaster &&
+    !master &&
     !discoveryPending(world, ctx, seat.player, authored?.keptUntil) &&
     productsRest(world, ctx, seat, building, type, held.operators)
   )

@@ -15,6 +15,7 @@ import { seatNation } from '../../herd.js';
 import { BARRACKS_LEAD_TICKS, beforeDeadlineLead } from '../../military/deadline.js';
 import {
   DEFAULT_BUILD_ORDER,
+  DRUID_HERB_HUT,
   EARLY_SECOND_TAILOR,
   LATE_SMITHIES,
   LATER_MINTS,
@@ -24,6 +25,7 @@ import {
   SECOND_ANIMAL_FARM_WELL,
   SECOND_TOP_POTTERY,
   SECOND_UPPER_TAILOR,
+  SPICE_DRUID_HERB_HUT,
   SPICE_LINE_STEPS,
 } from './default-order.js';
 import type { BuildLine, BuildLineId, BuildOrder, BuildOrderEntry, StepHold } from './entries.js';
@@ -35,6 +37,7 @@ import {
   sitePace,
 } from './limits.js';
 import { CATAPULT_JOINERY } from './military-line.js';
+import { BYZANTINE_CATAPULT_JOINERY, NATION_PLAY, type NationPlay, seatNationId } from './nation-steps.js';
 
 /** What an economic archetype changes about the build order and its placements (authored). */
 export interface ArchetypeTuning {
@@ -89,6 +92,7 @@ const CRAMPED: ArchetypeTuning = {
     'healing',
   ],
   copyCaps: {
+    work_farm_00: 1,
     work_bakery_00: 1,
     home_level_00: 8,
     work_bakery_01: 1,
@@ -222,6 +226,7 @@ const TUNIC_ARMS: StepMatch = {
  *  its expansion hard: one smithy, bakery, animal farm, tailor, brewery or drying house, armory and tools joinery, fewer homes, no
  *  catapults. Its gold line already goes where no gold lies on its land. */
 const NO_ROOM_COPY_CAPS: Readonly<Record<string, number>> = {
+  work_farm_00: 1,
   work_smithy_00: 1,
   work_smithy_01: 1,
   work_bakery_00: 1,
@@ -232,6 +237,7 @@ const NO_ROOM_COPY_CAPS: Readonly<Record<string, number>> = {
   work_brewery: 1,
   work_drying_house: 1,
   work_hive_00: 1,
+  work_herb_hut: 2,
   work_armory_00: 1,
   work_armory_01: 1,
   work_joinery_00: 1,
@@ -266,7 +272,7 @@ const SIDE_RULES: Readonly<Record<EconomicSide, SideRule>> = {
     drops: {
       buildings: [],
       collectors: [],
-      steps: [ROOMY_OPENING_HOMES, CATAPULT_JOINERY, SECOND_TOP_POTTERY],
+      steps: [ROOMY_OPENING_HOMES, CATAPULT_JOINERY, BYZANTINE_CATAPULT_JOINERY, SECOND_TOP_POTTERY],
     },
     copyCaps: NO_ROOM_COPY_CAPS,
     // Owner ruling: no second carpenter beside the one the seat has. Without catapults every top-tier
@@ -280,6 +286,11 @@ const SIDE_RULES: Readonly<Record<EconomicSide, SideRule>> = {
 export const TUNIC_SIDES: readonly EconomicSide[] = (Object.keys(SIDE_RULES) as EconomicSide[]).filter(
   (side) => SIDE_RULES[side].keeps === TUNIC_ARMS,
 );
+
+/** Whether a seat of these `sides` and nation plays the tunic sides' early herd and tailors. */
+function dressesFromHerd(sides: readonly EconomicSide[], play: NationPlay | undefined): boolean {
+  return play?.dressesFromHerd === true || sides.some((side) => TUNIC_SIDES.includes(side));
+}
 
 /** The lines a phase moves up right behind the opening (authored): from the mid game the army line, from
  *  the late game also the homes line with its warehouse lane. */
@@ -329,20 +340,22 @@ interface OrderShape {
   readonly sides: readonly EconomicSide[];
   readonly phase: GamePhase;
   readonly defenceFirst: boolean;
+  /** The tribe content id of the seat's nation, whose {@link NATION_PLAY} it plays. */
+  readonly nation?: string | undefined;
 }
 
 function shapeKey(shape: OrderShape): string {
-  return `${shape.archetype}|${shape.sides.join(',')}|${shape.phase}|${shape.defenceFirst}`;
+  return `${shape.archetype}|${shape.sides.join(',')}|${shape.phase}|${shape.defenceFirst}|${shape.nation ?? ''}`;
 }
 
 const shapedOrders = new WeakMap<BuildOrder, Map<string, BuildOrder>>();
 
 /**
- * `order` as `shape` plays it: the archetype's priority, copies and leading steps, each side's dropped and
- * kept steps, then the tunic sides', the phase's and the defence's raised lines. Memoized per order and
- * shape, so the caches keyed on an order stay shared; the steps depend only on the archetype and sides,
- * which a seat brief keeps steady, so a line's step keys stay put while the phase and posture move
- * priorities.
+ * `order` as `shape` plays it: the nation's steps, the archetype's priority, copies and leading steps, each
+ * side's dropped and kept steps, then the tunic sides', the nation's, the phase's and the defence's raised
+ * lines. Memoized per order and shape, so the caches keyed on an order stay shared; the steps depend only on
+ * the nation, archetype and sides, which a seat keeps steady, so a line's step keys stay put while the phase
+ * and posture move priorities.
  */
 export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrder {
   let byShape = shapedOrders.get(order);
@@ -354,14 +367,18 @@ export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrde
   const known = byShape.get(key);
   if (known !== undefined) return known;
   const tuning = ARCHETYPE_TUNING[shape.archetype];
-  const drops = sideDrops(shape.sides);
+  const play = shape.nation === undefined ? undefined : NATION_PLAY[shape.nation];
+  const fromHerd = dressesFromHerd(shape.sides, play);
+  const drops = sideDrops(shape.sides, fromHerd);
   const caps = copyCapsOf(tuning, shape.sides);
   const tightGround = shape.sides.some((side) => SIDE_RULES[side].tightGround === true);
-  const lines = order.lines.map((line) => shapeLine(line, tuning, drops, caps, tightGround));
+  const lines = order.lines.map((line) => shapeLine(line, tuning, play, drops, caps, tightGround));
   // An archetype on the default priority keeps the order's own; one with an authored priority plays it.
   let priority = tuning.priority === STANDARD_PRIORITY ? order.priority : tuning.priority;
-  if (shape.sides.some((side) => TUNIC_SIDES.includes(side)))
-    priority = raised(priority, ['clothing'], 'brewery');
+  if (fromHerd) priority = raised(priority, ['clothing'], 'brewery');
+  for (const raise of play?.raises ?? [])
+    if (raise.onSide === undefined || shape.sides.includes(raise.onSide))
+      priority = raisedAhead(priority, raise.line, raise.aheadOf);
   priority = raised(priority, PHASE_RAISES[shape.phase], 'opening');
   if (shape.defenceFirst) priority = raised(priority, DEFENCE_LINES, 'opening');
   const shaped: BuildOrder =
@@ -372,10 +389,11 @@ export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrde
   return shaped;
 }
 
-/** Whether a step goes, given the sides held: a held side drops it, or every side keeping it is lacking. */
+/** Whether a step goes, given the sides held: a held side drops it, or every side keeping it is lacking. A
+ *  nation dressing from its herd (`fromHerd`) keeps the tunic steps on every side. */
 type SideDrop = (entry: BuildOrderEntry) => boolean;
 
-function sideDrops(sides: readonly EconomicSide[]): SideDrop {
+function sideDrops(sides: readonly EconomicSide[], fromHerd: boolean): SideDrop {
   const held: SideRule[] = [];
   const lacking: StepMatch[] = [];
   for (const side of Object.keys(SIDE_RULES) as EconomicSide[]) {
@@ -386,6 +404,7 @@ function sideDrops(sides: readonly EconomicSide[]): SideDrop {
   return (entry) =>
     held.some((rule) => rule.drops !== undefined && matches(rule.drops, entry)) ||
     (lacking.some((keeps) => matches(keeps, entry)) &&
+      !(fromHerd && matches(TUNIC_ARMS, entry)) &&
       !held.some((rule) => rule.keeps !== undefined && matches(rule.keeps, entry)));
 }
 
@@ -408,11 +427,13 @@ function copyCapsOf(tuning: ArchetypeTuning, sides: readonly EconomicSide[]): Co
 function shapeLine(
   line: BuildLine,
   tuning: ArchetypeTuning,
+  play: NationPlay | undefined,
   dropped: SideDrop,
   caps: CopyCaps,
   tightGround: boolean,
 ): BuildLine {
   let steps = line.steps
+    .flatMap((entry) => play?.swaps?.get(entry) ?? [entry])
     .filter((entry) => !tuning.drops.includes(entry) && !dropped(entry))
     .flatMap((entry) => copiesOf(entry, caps))
     .map((entry) => (tightGround ? onTightGround(entry) : entry));
@@ -471,6 +492,16 @@ function raised(
   return result.every((id, i) => id === priority[i]) ? priority : result;
 }
 
+/** `priority` with `line` moved right ahead of `of`, left alone where it already comes earlier. */
+function raisedAhead(
+  priority: readonly BuildLineId[],
+  line: BuildLineId,
+  of: BuildLineId,
+): readonly BuildLineId[] {
+  if (priority.indexOf(line) < priority.indexOf(of)) return priority;
+  return priority.filter((id) => id !== line).flatMap((id) => (id === of ? [line, id] : [id]));
+}
+
 /** The seat's economic archetype; null before its strategy is decided. */
 export function seatArchetype(world: World, player: number): EconomicArchetype | null {
   const carrier = aiControlEntity(world, player);
@@ -490,7 +521,32 @@ export function seatHasSide(world: World, player: number, side: EconomicSide): b
   return strategy?.economy.sides.includes(side) ?? false;
 }
 
-/** The build order `player`'s seat plays now: `order` shaped by its strategy, then trimmed by its
+/** Whether `player`'s seat dresses its people from its herd: a tunic side ({@link TUNIC_SIDES}), or a nation
+ *  that does so on every side ({@link NationPlay}). */
+export function seatDressesFromHerd(world: World, ctx: SystemContext, player: number): boolean {
+  const nation = seatNationId(world, ctx, player);
+  const play = nation === undefined ? undefined : NATION_PLAY[nation];
+  return play?.dressesFromHerd === true || TUNIC_SIDES.some((side) => seatHasSide(world, player, side));
+}
+
+/** Whether `player`'s seat raises its nation's own catapult joinery early: its nation does so, its
+ *  difficulty builds catapults and its land has the room. */
+export function seatRaisesOwnCatapults(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  profile: ComputerProfile,
+): boolean {
+  const nation = seatNationId(world, ctx, player);
+  return (
+    nation !== undefined &&
+    NATION_PLAY[nation]?.ownCatapults === true &&
+    profile.catapults.cap > 0 &&
+    !seatHasSide(world, player, 'noRoom')
+  );
+}
+
+/** The build order `player`'s seat plays now: `order` shaped by its nation and strategy, then trimmed by its
  *  difficulty `profile`. A seat with no strategy decided yet plays the order with every side's steps. */
 export function seatBuildOrder(
   world: World,
@@ -510,6 +566,7 @@ export function seatBuildOrder(
           sides: strategy.economy.sides,
           phase: gamePhase(ctx.tick),
           defenceFirst: defenceFirst(strategy.military, deadlineNear(world, ctx, player)),
+          nation: seatNationId(world, ctx, player),
         });
   return profileBuildOrder(shaped, profile);
 }
@@ -529,12 +586,20 @@ export function driesSpices(world: World, ctx: SystemContext, player: number): b
   return allows('work_drying_house') && !allows('work_brewery');
 }
 
-/** `order` with {@link SPICE_LINE_STEPS} in its brewery line, one copy per order. */
+/** `order` with {@link SPICE_LINE_STEPS} in its brewery line and the druids' herb hut counted over the
+ *  drying house's, one copy per order. */
 function spiceOrder(order: BuildOrder): BuildOrder {
   let swapped = spiceOrders.get(order);
   if (swapped === undefined) {
     const lines = order.lines.map((line) =>
-      line.id === DRINK_LINE ? { ...line, steps: SPICE_LINE_STEPS } : line,
+      line.id === DRINK_LINE
+        ? { ...line, steps: SPICE_LINE_STEPS }
+        : line.steps.includes(DRUID_HERB_HUT)
+          ? {
+              ...line,
+              steps: line.steps.map((entry) => (entry === DRUID_HERB_HUT ? SPICE_DRUID_HERB_HUT : entry)),
+            }
+          : line,
     );
     swapped = { ...order, lines };
     spiceOrders.set(order, swapped);

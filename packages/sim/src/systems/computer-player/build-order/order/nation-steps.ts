@@ -1,0 +1,132 @@
+import type { EconomicSide } from '../../../../components/index.js';
+import { contentIndex } from '../../../../core/content-index.js';
+import type { World } from '../../../../ecs/world.js';
+import type { SystemContext } from '../../../context.js';
+import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
+import { seatNation } from '../../herd.js';
+import {
+  AFTER_FIRST_FOOD_AND_ARMS,
+  druidHuts,
+  FIRST_MINT,
+  FOURTH_DRUID_HUTS,
+  GOLD_GATHERER,
+  HANDCART_JOINERY,
+  laterBrewery,
+  SECOND_BAKERY,
+  SECOND_BREWERY,
+  TEMPLE,
+  THIRD_BREWERY,
+} from './default-order.js';
+import type { BuildLineId, BuildOrderEntry } from './entries.js';
+import { CATAPULT_JOINERY } from './military-line.js';
+
+/** What a nation changes about its seat's build order, over the archetype's tuning and under its sides: a
+ *  step the sides or the map rule out still goes. */
+export interface NationPlay {
+  /** Steps of the default order the nation plays otherwise, each with what stands in its place. */
+  readonly swaps?: ReadonlyMap<BuildOrderEntry, readonly BuildOrderEntry[]>;
+  /** Lines moved right ahead of another in the priority, `onSide` only on a seat holding that side. */
+  readonly raises?: readonly {
+    readonly line: BuildLineId;
+    readonly aheadOf: BuildLineId;
+    readonly onSide?: EconomicSide;
+  }[];
+  /** Whether the seat plays the tunic sides' second animal farm and two early tailors on every side. */
+  readonly dressesFromHerd?: true;
+  /** Whether the seat raises a catapult joinery of its own early, one fed joiner earning it
+   *  (`../../workforce/staffing-rows.ts`). */
+  readonly ownCatapults?: true;
+}
+
+/** Drink for as many settlers as a Frankish brewery serves (authored): it brews beer beside the mead, which
+ *  was seen to halve the mead of a lone brewery. */
+const SETTLERS_PER_FRANKISH_BREWERY = 100;
+
+/** The settlers from which a Byzantine seat raises its catapult joinery (authored, owner ruling that its late
+ *  game leans on its own catapults): Byzantine seats count 45-104 settlers at game minute 75 on
+ *  magiczny_las and krwawa_rzeka, so even the smallest reaches it by then. */
+const BYZANTINE_CATAPULTS_FROM_SETTLERS = 45;
+
+/** The Byzantine catapult joinery, a step of the tools line right behind the handcarts' joinery: the joiner
+ *  who earned that tier earns this one next, and no tower upgrade stands before it. */
+export const BYZANTINE_CATAPULT_JOINERY: BuildOrderEntry = {
+  ...CATAPULT_JOINERY,
+  holdUntil: {
+    kind: 'all',
+    holds: [
+      { kind: 'settlers', count: BYZANTINE_CATAPULTS_FROM_SETTLERS },
+      { kind: 'tick', tick: MID_GAME_FROM_TICKS },
+    ],
+  },
+};
+
+/** A second grain farm, for the herd: each animal bred eats two wheat, more than one farm grows beside the
+ *  mill's share for two animal farms (observed: 3-12 wheat left in store on krwawa_rzeka). It does not wait
+ *  for the first farm's crew, whose second man leaves while the grain keeps up. */
+const HERD_GRAIN_FARM: BuildOrderEntry = {
+  kind: 'place',
+  building: 'work_farm_00',
+  count: 2,
+  near: [{ kind: 'building', id: 'work_animal_farm' }],
+  ground: 'plantable',
+  aheadOfCrews: true,
+  onlyWhen: 'livestock',
+};
+
+/** The second Egyptian druid hut, raised without waiting for the first one's crew or draughts: every druid
+ *  brews his own 15 batches of training, so two train at once. */
+const EGYPTIAN_SECOND_DRUID_HUT: BuildOrderEntry = { ...druidHuts(2), aheadOfCrews: true };
+
+/** The further ones wait only for the balm, which takes no crockery. */
+const EGYPTIAN_FOURTH_DRUID_HUTS: BuildOrderEntry = {
+  ...druidHuts(4),
+  holdUntil: { kind: 'good', good: 'balm_heal' },
+};
+
+const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
+
+/**
+ * The build order's changes per nation, by the tribe's stable content id (authored). Owner ruling: every
+ * nation makes and uses its own goods and leans on them, and Saracens live and dress off their herds.
+ */
+export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
+  // The berserker's brew arms its many men in close combat.
+  viking: { raises: [HEALING_AHEAD_OF_COINS] },
+  // The smiths' nation, brewing mead and beer.
+  frank: {
+    raises: [{ line: 'weapons', aheadOf: 'clothing', onSide: 'ironArms' }],
+    swaps: new Map([
+      [SECOND_BREWERY, [laterBrewery(2, SETTLERS_PER_FRANKISH_BREWERY)]],
+      [THIRD_BREWERY, [laterBrewery(3, 2 * SETTLERS_PER_FRANKISH_BREWERY)]],
+    ]),
+  },
+  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest.
+  byzantine: {
+    ownCatapults: true,
+    raises: [HEALING_AHEAD_OF_COINS],
+    swaps: new Map<BuildOrderEntry, readonly BuildOrderEntry[]>([
+      [HANDCART_JOINERY, [HANDCART_JOINERY, BYZANTINE_CATAPULT_JOINERY]],
+      [CATAPULT_JOINERY, []],
+      [GOLD_GATHERER, [{ ...GOLD_GATHERER, holdUntil: AFTER_FIRST_FOOD_AND_ARMS }]],
+      [FIRST_MINT, [{ ...FIRST_MINT, holdUntil: AFTER_FIRST_FOOD_AND_ARMS }]],
+    ]),
+  },
+  saracen: {
+    dressesFromHerd: true,
+    swaps: new Map([[SECOND_BAKERY, [SECOND_BAKERY, HERD_GRAIN_FARM]]]),
+  },
+  // Poison and balm.
+  egypt: {
+    raises: [HEALING_AHEAD_OF_COINS],
+    swaps: new Map([
+      [TEMPLE, [EGYPTIAN_SECOND_DRUID_HUT, TEMPLE]],
+      [FOURTH_DRUID_HUTS, [EGYPTIAN_FOURTH_DRUID_HUTS]],
+    ]),
+  },
+};
+
+/** The stable content id of the nation `player`'s seat places, or undefined for a seat with none. */
+export function seatNationId(world: World, ctx: SystemContext, player: number): string | undefined {
+  const nation = seatNation(world, player);
+  return nation === undefined ? undefined : contentIndex(ctx.content).tribes.get(nation)?.id;
+}

@@ -9,8 +9,11 @@ import {
   type MilitaryStrategyState,
 } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
+import { CATAPULT_JOINERY } from '../../../../../src/systems/computer-player/build-order/order/military-line.js';
+import { BYZANTINE_CATAPULT_JOINERY } from '../../../../../src/systems/computer-player/build-order/order/nation-steps.js';
 import { computerProfileOf } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
+  AI_PROFILES,
   type BuildOrder,
   type BuildOrderEntry,
   buildOrderModule,
@@ -19,6 +22,7 @@ import {
   EARLY_SECOND_TAILOR,
   linesByPriority,
   orderSteps,
+  profileBuildOrder,
   SECOND_TOP_POTTERY,
   SPICE_LINE_STEPS,
   seatBuildOrder,
@@ -126,6 +130,36 @@ function dryingHouseContent(spiceNation: boolean): ContentSet {
 function firstCommand(sim: Simulation, order: BuildOrder) {
   return [...buildOrderModule(order).run(sim.world, ctxOf(sim), SEAT)][0];
 }
+
+describe('the seat nation shapes the build order', () => {
+  const IRON_RICH = ['ironArms', 'goldLine', 'healingLine'] as const;
+  const ordered = (nation: string, sides: readonly EconomicSide[] = IRON_RICH): BuildOrder =>
+    shapeBuildOrder(DEFAULT_BUILD_ORDER, {
+      archetype: 'standard',
+      sides,
+      phase: 'opening',
+      defenceFirst: false,
+      nation,
+    });
+
+  it('raises the Byzantine catapult joinery in place of the default one, dropped with no room or on easy', () => {
+    const byzantine = ordered('byzantine');
+    const catapults = (order: BuildOrder) =>
+      orderSteps(order).filter((e) => e.kind === 'place' && e.role === 'catapult');
+    expect(catapults(byzantine)).toEqual([BYZANTINE_CATAPULT_JOINERY]);
+    expect(catapults(ordered('viking'))).toEqual([CATAPULT_JOINERY]);
+    expect(catapults(ordered('byzantine', [...IRON_RICH, 'noRoom']))).toEqual([]);
+    expect(catapults(profileBuildOrder(byzantine, AI_PROFILES.medium))).toEqual([BYZANTINE_CATAPULT_JOINERY]);
+    expect(catapults(profileBuildOrder(byzantine, AI_PROFILES.easy))).toEqual([]);
+  });
+
+  it("drops a nation's own steps where its map lacks what they need", () => {
+    const mushroomless = orderSteps(ordered('egypt', ['ironArms', 'goldLine']));
+    expect(mushroomless.some((e) => e.kind === 'place' && e.building === 'work_druid_01')).toBe(false);
+    const goldless = orderSteps(ordered('byzantine', ['ironArms', 'healingLine']));
+    expect(goldless.some((e) => e.kind === 'collector' && e.good === 'gold')).toBe(false);
+  });
+});
 
 describe('the seat strategy shapes the build order', () => {
   it("keeps a custom order's priority on an archetype with the default one", () => {

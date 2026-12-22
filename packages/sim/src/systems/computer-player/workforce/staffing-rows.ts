@@ -6,7 +6,7 @@ import type { SystemContext } from '../../context.js';
 import { goodEnabled, jobEnabled, typeAllowed } from '../../progression/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { isCarrierJob } from '../../stores/index.js';
-import { LATE_GAME_FROM_TICKS } from '../game-phase.js';
+import { CORE_CREW_FROM_TICKS, LATE_GAME_FROM_TICKS } from '../game-phase.js';
 
 /** A building's staffing plan: workers per operator trade and total transport carriers, filled tier by
  *  tier so everyone's minimum beats anyone's second worker. Slot counts cap every value. */
@@ -47,7 +47,10 @@ export interface StaffingRow extends StaffingTiers {
    *  none works there, under its glut line while more do, one operator more per supply unit it lacks to
    *  its comfort line (`gatedOperators`). The surplus tier is gated the same way. */
   readonly productGated?: true;
-  /** The tiers from the late game ({@link LATE_GAME_FROM_TICKS}) on, over the rest of the row. */
+  /** The tiers from {@link CORE_CREW_FROM_TICKS} on, over the rest of the row. */
+  readonly settled?: StaffingTiers;
+  /** The tiers from the late game ({@link LATE_GAME_FROM_TICKS}) on, over the rest of the row and
+   *  {@link settled}. */
   readonly late?: StaffingTiers;
   /** A discovery until which the building keeps one operator: a discovery's experience counts on one
    *  man, so a second hand would halve the first one's share of the work. */
@@ -60,10 +63,13 @@ export interface StaffingRow extends StaffingTiers {
   readonly porterUntil?: DiscoveryTarget;
   /** On an island seat alone, {@link aloneUntil}, {@link keptUntil} and {@link porterUntil} at once. */
   readonly islandMasterUntil?: DiscoveryTarget;
+  /** The same on a seat raising its nation's own catapult joinery early (`seatRaisesOwnCatapults`,
+   *  `../build-order/order/seat-order.ts`). */
+  readonly catapultMasterUntil?: DiscoveryTarget;
   /** The tiers on an island seat, over the rest of the row. */
   readonly islandSeat?: Partial<BuildingStaffing>;
-  /** The tiers on a seat dressing its army in tunics (`TUNIC_SIDES`, `../build-order/order/seat-order.ts`),
-   *  over the rest of the row. */
+  /** The tiers on a seat dressing from its herd (`seatDressesFromHerd`,
+   *  `../build-order/order/seat-order.ts`), over the rest of the row. */
   readonly tunicSeat?: Partial<BuildingStaffing>;
   /** A workplace of the livestock industry: it employs nobody while the seat keeps no pair of either
    *  species (owner ruling, `../herd.ts`). */
@@ -78,19 +84,28 @@ export interface DiscoveryTarget {
 
 const BIG_HEALING_POTION: DiscoveryTarget = { kind: 'good', id: 'potion_heal_big' };
 const TILE: DiscoveryTarget = { kind: 'good', id: 'tile' };
+const CROCKERY: DiscoveryTarget = { kind: 'good', id: 'crockery' };
 const ORNAMENT: DiscoveryTarget = { kind: 'good', id: 'ornament' };
 const SMALL_SHIP: DiscoveryTarget = { kind: 'good', id: 'ship_small' };
 
 /** Per-building overrides of {@link DEFAULT_WORKPLACE_STAFFING}, by stable content id (authored),
  *  applied per building instance. A second hand is a target-tier extra unless its row says otherwise,
- *  so a farm knowingly runs on one farmer until men are actually spare. A workshop's product lines, not
+ *  so it waits until men are actually spare. A workshop's product lines, not
  *  its row, decide when it rests (`productsRest`). */
 export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // One farmer while the grain keeps up. Short of it, one more per unit it lacks: a lone farmer cannot walk
   // the watering circuit in time, so the second hand comes at the target tier, and the third and fourth,
-  // which only pay off out of genuine surplus, from the surplus tier. The crew shrinks to its first
-  // farmer at the grain's glut.
-  work_farm_00: { operatorTarget: 2, operatorSurplus: 4, productGated: true, late: { gateFloor: 2 } },
+  // which only pay off out of genuine surplus, from the surplus tier. Once the opening's men stand he is a
+  // minimum post: behind the builder reserve he was seen to come at game minute 75 or never on krwawa_rzeka,
+  // with 3-6 wheat in store from minute 30 on while the mill and two animal farms waited. The crew
+  // shrinks to its first farmer at the grain's glut.
+  work_farm_00: {
+    operatorTarget: 2,
+    operatorSurplus: 4,
+    productGated: true,
+    settled: { operatorMin: 2 },
+    late: { gateFloor: 2 },
+  },
   // One miller while the flour keeps up; one farm grows roughly what one miller grinds, so the second seat
   // is worth filling only out of surplus and only while the flour runs short.
   // Owner ruling: a porter feeds the miller wheat until the bakery's baker is earned.
@@ -114,9 +129,23 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // Owner ruling: on the island plan the carpenter comes first: one man, kept and fed by a porter, earns
   // the small ship. Observed on arabskie_wyspy_wolna_gra_mieszana: a lone joiner waited on his shelves with
   // iron and wood in store, many times slower than a fed one.
+  // A seat raising its own catapults early earns the top tier the same way, since the small ship opens it
+  // and the catapult takes as many repeats of the same man: krwawa_rzeka and magiczny_las seats made 25-45
+  // joiner's goods by game minute 75, split between two or three men.
   work_joinery_00: { islandMasterUntil: SMALL_SHIP },
-  work_joinery_01: { operatorTarget: 2, carrierTarget: 1, islandMasterUntil: SMALL_SHIP },
-  work_joinery_02: { operatorTarget: 3, carrierMin: 1, carrierTarget: 1, islandMasterUntil: SMALL_SHIP },
+  work_joinery_01: {
+    operatorTarget: 2,
+    carrierTarget: 1,
+    islandMasterUntil: SMALL_SHIP,
+    catapultMasterUntil: SMALL_SHIP,
+  },
+  work_joinery_02: {
+    operatorTarget: 3,
+    carrierMin: 1,
+    carrierTarget: 1,
+    islandMasterUntil: SMALL_SHIP,
+    catapultMasterUntil: SMALL_SHIP,
+  },
   // Owner ruling: on the island plan the ship joinery runs its whole crew and a porter as minimum posts: a
   // yard's bill goes up one fetch at a time, and a lone joiner was seen taking far longer per small ship on
   // arabskie_wyspy_wolna_gra_mieszana with every good of the bill in store.
@@ -133,7 +162,8 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // opening run is done). Owner ruling: the top pottery always keeps three potters at the target tier, its
   // crockery potter and its first brick potter as minimum posts, and a carrier while clay is not short.
   // Owner ruling: the potter and the mason stay at work until they earn the tiles and the ornaments,
-  // since the upper tiers' bills wait on them.
+  // since the upper tiers' bills wait on them. The middle pottery's stays on for the crockery, which opens
+  // the top pottery and goes into most druids' brews.
   work_pottery_00: { carrierTarget: 1, keptUntil: TILE, islandMasterUntil: TILE },
   work_mason_hut_00: { carrierTarget: 1, keptUntil: ORNAMENT },
   work_pottery_01: {
@@ -141,7 +171,7 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
     operatorTarget: 2,
     productGated: true,
     late: { carrierTarget: 1 },
-    keptUntil: TILE,
+    keptUntil: CROCKERY,
   },
   work_pottery_02: { operatorMin: 2, operatorTarget: 3, carrierTarget: 1 },
   work_mason_hut_01: { operatorTarget: 2, productGated: true, keptUntil: ORNAMENT },
@@ -227,19 +257,24 @@ export interface RowPlan {
 export function rowPlan(ctx: SystemContext, type: BuildingType): RowPlan {
   let plans = rowPlansByType.get(type);
   if (plans === undefined) {
-    plans = { early: deriveRowPlan(type, false), late: deriveRowPlan(type, true) };
+    const row = STAFFING_BY_BUILDING_ID[type.id];
+    plans = {
+      early: deriveRowPlan([row]),
+      settled: deriveRowPlan([row, row?.settled]),
+      late: deriveRowPlan([row, row?.settled, row?.late]),
+    };
     rowPlansByType.set(type, plans);
   }
-  return ctx.tick >= LATE_GAME_FROM_TICKS ? plans.late : plans.early;
+  if (ctx.tick >= LATE_GAME_FROM_TICKS) return plans.late;
+  return ctx.tick >= CORE_CREW_FROM_TICKS ? plans.settled : plans.early;
 }
 
-function deriveRowPlan(type: BuildingType, lateGame: boolean): RowPlan {
-  const row = STAFFING_BY_BUILDING_ID[type.id];
-  const { gateFloor, ...tiers } = {
-    gateFloor: DEFAULT_GATE_FLOOR,
-    ...tiersOf(row),
-    ...(row?.late !== undefined && lateGame ? tiersOf(row.late) : {}),
-  };
+/** The plan of `sources` laid over each other, the later over the earlier. */
+function deriveRowPlan(sources: readonly (StaffingTiers | undefined)[]): RowPlan {
+  const { gateFloor = DEFAULT_GATE_FLOOR, ...tiers }: StaffingTiers = Object.assign(
+    {},
+    ...sources.map(tiersOf),
+  );
   return { plan: { ...DEFAULT_WORKPLACE_STAFFING, ...tiers }, gateFloor };
 }
 
@@ -267,9 +302,12 @@ function tiersOf(source: StaffingTiers | undefined): StaffingTiers {
   return tiers;
 }
 
-/** {@link rowPlan} per content building type, before and from the late game: the rows are authored
- *  constants, so the plans are content-static. */
-const rowPlansByType = new WeakMap<BuildingType, { readonly early: RowPlan; readonly late: RowPlan }>();
+/** {@link rowPlan} per content building type and clock step: the rows are authored constants, so the plans
+ *  are content-static. */
+const rowPlansByType = new WeakMap<
+  BuildingType,
+  { readonly early: RowPlan; readonly settled: RowPlan; readonly late: RowPlan }
+>();
 
 /** Whether the seat may still make the `target` discovery under the experience gates and has not yet;
  *  false with no target, with the gates off, for a banned one or one the content lacks. */

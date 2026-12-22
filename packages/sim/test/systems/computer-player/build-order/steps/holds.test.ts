@@ -12,6 +12,7 @@ import {
 import { stepHeld } from '../../../../../src/systems/computer-player/build-order/steps/holds.js';
 import { decisionMemo } from '../../../../../src/systems/computer-player/build-order/steps/memo.js';
 import { lineStatuses } from '../../../../../src/systems/computer-player/build-order/steps/status.js';
+import { minutesToTicks } from '../../../../../src/systems/computer-player/game-phase.js';
 import {
   ASSUMED_PEACE_TICKS,
   TOWER_LEAD_TICKS,
@@ -170,8 +171,8 @@ describe('build order progress', () => {
       sim.step();
       return sim;
     };
-    const heldBy = (sim: Simulation, held: BuildOrder): boolean => {
-      const ctx = { ...ctxOf(sim), content };
+    const heldBy = (sim: Simulation, held: BuildOrder, tick = sim.tick): boolean => {
+      const ctx = { ...ctxOf(sim, tick), content };
       const owned = ownedBuildings(sim.world, SEAT);
       const memo = decisionMemo();
       const statuses = lineStatuses(sim.world, ctx, SEAT, owned, held, memo);

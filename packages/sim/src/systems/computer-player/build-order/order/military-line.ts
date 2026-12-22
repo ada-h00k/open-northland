@@ -51,13 +51,12 @@ const TOWER_UPGRADES: readonly BuildOrderEntry[] = Array.from({ length: UPGRADED
 }));
 
 /** Owner ruling: the catapult joinery belongs to the late late game, so it waits for its settlement and
- *  for the late game's clock: magiczny_las seats reached that settlement by game minute 71-85, which the
- *  owner still found too early. */
+ *  for the late game's clock, since the largest magiczny_las seats reach that settlement well before it. */
 const CATAPULT_JOINERY_FROM_SETTLERS = LATE_LATE_GAME_SETTLERS;
 
 /** The catapult joinery stands by the barracks, where the army musters. A land map gets one top-tier
  *  joinery, a sea map two. */
-export const CATAPULT_JOINERY: BuildOrderEntry = {
+export const CATAPULT_JOINERY: Extract<BuildOrderEntry, { kind: 'place' }> = {
   kind: 'place',
   building: 'work_joinery_03',
   count: 1,

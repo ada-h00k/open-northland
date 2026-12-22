@@ -203,6 +203,7 @@ const EASY: ComputerProfile = {
     work_brewery: 1,
     work_drying_house: 1,
     work_hive_00: 1,
+    work_herb_hut: 2,
     work_druid_01: 1,
     work_armory_01: 1,
     work_coin_mint: 1,

@@ -88,7 +88,7 @@ export function runBuildOrder(
   }
   const open = countOpenSites(world, ctx, player, owned, sites, order, profile);
   // A step placed at its unlock goes up over the pace; a profile's free-site pause still holds it.
-  const unlockDue = atUnlockPending(world, ctx, order, owned);
+  const unlockDue = atUnlockPending(world, ctx, player, order, owned);
   if (!unlockDue && open.full) return [];
   if (!open.paceTaken && waitsOnFreeSite(world, carrier, profile, ctx.tick)) return [];
 
