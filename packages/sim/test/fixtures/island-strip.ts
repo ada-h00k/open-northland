@@ -1,4 +1,4 @@
-import { type FootprintCell, parseContentSet } from '@open-northland/data';
+import { type ContentSet, type FootprintCell, parseContentSet } from '@open-northland/data';
 import type { EconomicSide } from '../../src/components/index.js';
 import type { PlayerCommand } from '../../src/core/commands/index.js';
 import { Simulation, type TerrainMap } from '../../src/index.js';
@@ -61,17 +61,30 @@ const ZONES: Readonly<Record<string, readonly FootprintCell[]>> = {
 };
 
 const base = aiContent();
-export const content = parseContentSet(
-  withLooks({
-    ...base,
-    buildings: base.buildings.map((b) => {
-      const zone = ZONES[b.id];
-      return zone === undefined ? b : { ...b, footprint: footprintOf(zone) };
+
+/** The strip's content, its seat's nation renamed to `nation` and the building ids of `zones` reserving
+ *  those cells besides {@link ZONES}. */
+export function stripContent(
+  nation?: string,
+  zones: Readonly<Record<string, readonly FootprintCell[]>> = {},
+): ContentSet {
+  return parseContentSet(
+    withLooks({
+      ...base,
+      tribes: base.tribes.map((t) =>
+        nation !== undefined && t.typeId === VIKING ? { ...t, id: nation } : t,
+      ),
+      buildings: base.buildings.map((b) => {
+        const zone = zones[b.id] ?? ZONES[b.id];
+        return zone === undefined ? b : { ...b, footprint: footprintOf(zone) };
+      }),
+      // A tree's walk body blocks its own node, as a real tree's does.
+      landscapeGfx: base.landscapeGfx.map((gfx) => ({ ...gfx, walkBlockAreas: [[0, 0, 0, 1]] })),
     }),
-    // A tree's walk body blocks its own node, as a real tree's does.
-    landscapeGfx: base.landscapeGfx.map((gfx) => ({ ...gfx, walkBlockAreas: [[0, 0, 0, 1]] })),
-  }),
-);
+  );
+}
+
+export const content = stripContent();
 
 export function islandMap(stripEnd: number): TerrainMap {
   const typeIds = new Array<number>(MAP_W * MAP_H).fill(WATER);

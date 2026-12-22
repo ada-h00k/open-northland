@@ -4,7 +4,7 @@ import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
-import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
+import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SpotAcceptor } from '../../../ai-shared/building-spot.js';
 import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
 import { anchorCentroid, anchorNodeOf, bestRingNode, towardNode } from '../../../ai-shared/node-geometry.js';
@@ -14,13 +14,14 @@ import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.
 import { placingHouse } from '../../../readviews/index.js';
 import { seatBaseLand } from '../../base.js';
 import type { SiteSearch } from '../decision.js';
+import { FIRST_BAKERY } from '../order/default-order.js';
 import type { PlaceEntry } from '../order/entries.js';
 import { overflowBuildReachNodes } from '../order/limits.js';
 import { seatNationPlay, seatTuning } from '../order/seat-order.js';
 import { type SpotBound, searchCentre } from './affinity.js';
 import { scriptedFrontLine } from './front.js';
 import { grassBound, grassBoundEntry } from './grass-reserve.js';
-import { seatSpotAcceptor } from './plots.js';
+import { hasPlot, offNodes, seatSpotAcceptor, zoneNodes } from './plots.js';
 import { type BuildReach, buildReach } from './reach.js';
 import { baseWalkTest } from './spot-walk.js';
 
@@ -252,6 +253,9 @@ export function footprintOnGrass(
  * On a seat with forecast scripted attacks every search first keeps behind its tower line
  * ({@link scriptedFrontLine}, owner ruling: the town's buildings go behind the towers, never in front of
  * them toward the attacks), and only a seat with no room left behind it places beyond.
+ *
+ * A nation keeping its first bakery's ground ({@link keptBakeryGround}) spares it in each of those searches
+ * and takes it only when they find no other.
  */
 export function placementSpot(
   search: SiteSearch,
@@ -260,11 +264,19 @@ export function placementSpot(
 ): HalfCellNode | null {
   const { world, ctx, terrain, player, owned, tribe } = search;
   const line = scriptedFrontLine(world, ctx, player, owned);
-  // One acceptor for both passes: the unbounded one re-walks the nodes the bounded one judged.
+  // One acceptor for every pass: a later one re-walks the nodes an earlier one judged.
   const acceptor = seatSpotAcceptor(world, ctx, terrain, player, type.typeId, tribe);
-  const spot = (front: SpotBound) => boundedSpot(search, type, entry, acceptor, front);
-  if (line === null) return spot(null);
-  return spot((x, y) => !line.beyond(x, y)) ?? spot(null);
+  const kept = keptBakeryGround(search, type);
+  const spot = (front: SpotBound, ground: KeptGround | null) => {
+    const legal =
+      ground === null
+        ? acceptor
+        : offNodes(ctx, terrain, acceptor, placingHouse(ctx.content, type.typeId, tribe), ground.nodes);
+    return boundedSpot(search, type, entry, legal, front, ground);
+  };
+  const sparing = (front: SpotBound) => (kept === null ? null : spot(front, kept)) ?? spot(front, null);
+  if (line === null) return sparing(null);
+  return sparing((x, y) => !line.beyond(x, y)) ?? sparing(null);
 }
 
 /** What every ring walk of one placement keeps to. */
@@ -289,23 +301,24 @@ interface SpotWalk {
   readonly spareGrass: boolean;
 }
 
-/** {@link placementSpot} with every spot also inside `front`, or anywhere for null. */
+/** {@link placementSpot} with every spot also inside `front`, or anywhere for null, `acceptor` keeping it
+ *  off the `kept` ground if any. */
 function boundedSpot(
   search: SiteSearch,
   type: BuildingType,
   entry: PlaceEntry,
   acceptor: SpotAcceptor,
   front: SpotBound,
+  kept: KeptGround | null,
 ): HalfCellNode | null {
   const { world, ctx, terrain, player, owned, anchor, tribe } = search;
   const tuning = seatTuning(world, player);
   const settlement = buildReach(world, owned, anchor, tuning.reachNodes);
   const target = searchCentre(search, type, entry, settlement, acceptor);
   if (target === null) return null;
+  const { within } = target;
   const home = seatBaseLand(world, ctx, terrain, player);
   if (tuning.homeLandOnly && home === NO_COMPONENT) return null;
-  const kept = keptBakeryGround(search, type);
-  const within = bothBounds(target.within, kept === null ? null : kept.clear);
   // A home stays off the field farms' ground and leans to the far side of the base from them: each
   // search first runs without the ground near a farm and takes it only when nothing else is left. A spot
   // pulled toward a deposit pays a few rings for the ground beside a farm that its chain will want.
@@ -356,18 +369,17 @@ function boundedSpot(
   if (offGrass !== null) return offGrass;
   const found = farFirst((land) => onOrBeside((rule) => inReach(land, rule, false)));
   // A bounded entry's disc already lies in the usual reach, so only an unbounded one overflows.
-  if (found !== null || target.within !== null) return found;
+  if (found !== null || within !== null) return found;
   if (home === NO_COMPONENT) return null;
   const overflowNodes = overflowBuildReachNodes(tuning.reachNodes);
   const overflow = buildReach(world, owned, anchor, overflowNodes);
-  const clearHomeLand = bothBounds(onHomeLand, kept === null ? null : kept.clear);
   return farFirst((land) =>
     onOrBeside((rule) =>
       spotAround(search, rules, {
         reach: overflow,
         centre,
         fan: 2 * overflowNodes,
-        within: clearHomeLand,
+        within: onHomeLand,
         land,
         ground: rule,
         spareGrass: false,
@@ -380,42 +392,53 @@ const BAKERY = 'work_bakery_00';
 const BAKERY_FARM = 'work_farm_00';
 const BAKERY_MILL = 'work_mill_00';
 
+/** Ground left free for a building still to come: the spot it would take and its zone there. */
+interface KeptGround {
+  readonly spot: HalfCellNode;
+  readonly nodes: ReadonlySet<NodeId>;
+}
+
+/** One seat's bakery ground as a decision found it: `owned` is that decision's own list. */
+interface SearchedGround {
+  readonly tick: number;
+  readonly owned: readonly Entity[];
+  readonly kept: KeptGround | null;
+}
+
+/** The bakery ground each seat searched last, by player, held for the rest of that decision. */
+const lastBakeryGround = new WeakMap<World, Map<number, SearchedGround>>();
+
 /**
  * The ground a seat keeping it (`keepsBakeryGround`) leaves its first bakery while it owns a farm and no
- * bakery: the `spot` the bakery would take now, beside the mill, or the farm before one is placed, and
- * whether a building of `type` placed at a node stays `clear` of it. Null for any other seat, for the bakery
- * itself, and while no spot takes it.
+ * bakery: what {@link FIRST_BAKERY} would take now, or the same beside the farm before a mill is placed. Null
+ * for any other seat, for the bakery itself, while no spot takes it, and where the seat's ground plan plots
+ * the bakery already.
  */
-function keptBakeryGround(
-  search: SiteSearch,
-  type: BuildingType,
-): { readonly spot: HalfCellNode; readonly clear: (x: number, y: number) => boolean } | null {
+function keptBakeryGround(search: SiteSearch, type: BuildingType): KeptGround | null {
   const { world, ctx, terrain, player, owned, tribe } = search;
   if (seatNationPlay(world, ctx, player)?.keepsBakeryGround !== true) return null;
   const bakery = buildingTypeByContentId(ctx.content, BAKERY);
   if (bakery === undefined || tiersAtOrAbove(contentIndex(ctx.content), bakery).has(type.typeId)) return null;
+  const bySeat = lastBakeryGround.get(world) ?? new Map<number, SearchedGround>();
+  lastBakeryGround.set(world, bySeat);
+  const last = bySeat.get(player);
+  if (last !== undefined && last.tick === ctx.tick && last.owned === owned) return last.kept;
   const owns = (id: string): boolean => {
     const kind = buildingTypeByContentId(ctx.content, id);
     if (kind === undefined) return false;
     const tiers = tiersAtOrAbove(contentIndex(ctx.content), kind);
     return owned.some((e) => tiers.has(world.get(e, Building).buildingType));
   };
-  if (!owns(BAKERY_FARM) || owns(BAKERY)) return null;
-  const spot = placementSpot(search, bakery, {
-    kind: 'place',
-    building: BAKERY,
-    count: 1,
-    near: [{ kind: 'building', id: owns(BAKERY_MILL) ? BAKERY_MILL : BAKERY_FARM }],
-  });
-  if (spot === null) return null;
-  const nodesAt = (kind: BuildingType, x: number, y: number): number[] => {
-    const nodes =
-      houseFootprintOf(ctx.content, placingHouse(ctx.content, kind.typeId, tribe))?.reserved ?? [];
-    if (nodes.length === 0) return [y * terrain.width + x]; // the anchor alone, as reservedNodes counts it
-    return nodes.map((c) => (y + c.dy) * terrain.width + x + footprintCellDx(y, c));
-  };
-  const kept = new Set(nodesAt(bakery, spot.hx, spot.hy));
-  return { spot, clear: (x, y) => !nodesAt(type, x, y).some((node) => kept.has(node)) };
+  let kept: KeptGround | null = null;
+  if (owns(BAKERY_FARM) && !owns(BAKERY) && !hasPlot(world, player, BAKERY)) {
+    const entry = owns(BAKERY_MILL)
+      ? FIRST_BAKERY
+      : { ...FIRST_BAKERY, near: [{ kind: 'building', id: BAKERY_FARM } as const] };
+    const spot = placementSpot(search, bakery, entry);
+    if (spot !== null) kept = { spot, nodes: new Set(zoneNodes(ctx, terrain, bakery.typeId, tribe, spot)) };
+  }
+  bySeat.set(player, { tick: ctx.tick, owned, kept });
+  return kept;
 }
 
 function bothBounds(a: SpotBound, b: SpotBound): SpotBound {

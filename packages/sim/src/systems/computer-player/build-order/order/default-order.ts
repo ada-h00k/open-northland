@@ -206,7 +206,7 @@ export const AFTER_FIRST_FOOD_AND_ARMS: StepHold = {
 /** The homes every seat's opening raises (owner ruling): a roomy or rich seat raises more on top. */
 const OPENING_HOMES = 3;
 
-/** From when the tile and marble tiers stop giving way (authored): with the slower growth one of the core
+/** From when the mason hut's marble tier stops giving way (authored): with the slower growth one of the core
  *  buildings stays due for an hour on krwawa_rzeka, and the upper bakery, the druids' brews and the mint all
  *  wait on the tiles and marble. */
 const MATERIAL_TIERS_FROM_TICKS = minutesToTicks(40);
@@ -214,11 +214,11 @@ const MATERIAL_TIERS_FROM_TICKS = minutesToTicks(40);
 /**
  * When the mason hut goes up a tier (owner ruling: the mill, the bakery, the homes, the joinery, the animal
  * farm, the well and the tailor come before it, since the marble only that tier makes goes into later
- * buildings and an early upgrade takes the builders from the core). The upgrade gives way only while one of those is ready to be placed and has no site yet, so it follows
- * right behind them rather than waiting for a building that takes tiles; a step of another line already
- * wanting tiles or marble, as the upper bakery once the baker has learned its candy, lets it go at once, and
- * so does the clock at {@link MATERIAL_TIERS_FROM_TICKS}.
- * The tier unlocks only with the marble discovery.
+ * buildings and an early upgrade takes the builders from the core). The upgrade gives way only while one of
+ * those is ready to be placed and has no site yet, so it follows right behind them rather than waiting for a
+ * building that takes tiles; a step of another line already wanting tiles or marble, as the upper bakery once
+ * the baker has learned its candy, lets it go at once, and so does the clock at {@link
+ * MATERIAL_TIERS_FROM_TICKS}. The tier unlocks only with the marble discovery.
  */
 export const MATERIAL_TIERS_DUE: StepHold = {
   kind: 'any',
@@ -421,6 +421,17 @@ export const SECOND_ANIMAL_FARM: BuildOrderEntry = {
  *  water drinker the lines raise before the late druid huts. */
 export const SECOND_ANIMAL_FARM_WELL: BuildOrderEntry = wellBeside('work_animal_farm', 12);
 
+export const FIRST_BAKERY: Extract<BuildOrderEntry, { kind: 'place' }> = {
+  kind: 'place',
+  building: 'work_bakery_00',
+  count: 1,
+  near: [
+    { kind: 'building', id: 'work_mill_00' },
+    { kind: 'building', id: 'work_well_00' },
+  ],
+  atUnlock: true,
+};
+
 /** Owner ruling: a second bakery where the seat has room; a cramped seat caps this at one
  *  (`./seat-order.ts`). It waits for the first one's baker like every copy (`../steps/holds.ts`). */
 export const SECOND_BAKERY: BuildOrderEntry = {
@@ -590,16 +601,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         // is still being earned, so it stands when the bakery does; a mill with a well in reach, or with no
         // room for one, passes it over. The cap counts a far well the seat may already own.
         { ...wellBeside('work_mill_00', OPENING_WELLS_CAP), atUnlock: true },
-        {
-          kind: 'place',
-          building: 'work_bakery_00',
-          count: 1,
-          near: [
-            { kind: 'building', id: 'work_mill_00' },
-            { kind: 'building', id: 'work_well_00' },
-          ],
-          atUnlock: true,
-        },
+        FIRST_BAKERY,
         // A seat dressing its army in tunics only (`./seat-order.ts`).
         SECOND_ANIMAL_FARM,
         SECOND_ANIMAL_FARM_WELL,
@@ -873,12 +875,13 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
     },
   ],
   // Owner ruling: the economy first. The opening, so the farm, the first homes and the material workshops
-  // take the first sites; then bread and drink, the tools (the handcarts matter a great deal), clothing
-  // (boots speed every trade up; a seat dressing its army in tunics raises it ahead of the tools,
-  // `./seat-order.ts`) and the first smithy steps, and only then the tile and marble tiers, which are needed
-  // a bit later; the army the garrison waits on, the mint and the druids, whose first steps also wait for
-  // the food and arms to stand ({@link AFTER_FOOD_AND_ARMS}, {@link AFTER_FIRST_FOOD_AND_ARMS}). The homes
-  // line holds only lanes.
+  // take the first sites; then bread, drink, the tools (the handcarts matter a great deal), clothing (boots
+  // speed every trade up; a seat dressing its army in tunics raises it ahead of the tools,
+  // `./seat-order.ts`) and the first smithy steps; then the army the garrison waits on, the mint and the
+  // druids, whose first steps also wait for the food and arms to stand ({@link AFTER_FOOD_AND_ARMS},
+  // {@link AFTER_FIRST_FOOD_AND_ARMS}). The materials stand behind the bread for the pottery's crockery
+  // ({@link EARLY_CROCKERY}, measured); their marble tier waits by its own hold ({@link MATERIAL_TIERS_DUE}).
+  // The homes line holds only lanes.
   priority: [
     'opening',
     'bread',

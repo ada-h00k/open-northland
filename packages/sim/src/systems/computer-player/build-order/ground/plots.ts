@@ -1,13 +1,61 @@
 import { footprintCellDx } from '@open-northland/data';
 import { aiControlEntity, GroundPlan, playerPlacementTribes } from '../../../../components/index.js';
 import type { World } from '../../../../ecs/world.js';
+import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { type SpotAcceptor, spotAcceptor } from '../../../ai-shared/building-spot.js';
 import { buildingTypeByContentId, countedTiers } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
 import { ANCHOR_ONLY, houseFootprintOf, translatedCells } from '../../../footprint/geometry.js';
-import { placingHouse } from '../../../readviews/index.js';
+import { type HouseKey, placingHouse } from '../../../readviews/index.js';
 import { seatDepositKept } from './deposit-keep.js';
+
+/** The nodes a building of `typeId` reserves at `spot`, its anchor alone without a footprint. */
+export function zoneNodes(
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  typeId: number,
+  tribe: number,
+  spot: HalfCellNode,
+): Iterable<NodeId> {
+  const zone = houseFootprintOf(ctx.content, placingHouse(ctx.content, typeId, tribe))?.reserved;
+  return translatedCells(terrain, zone ?? ANCHOR_ONLY, spot.hx, spot.hy);
+}
+
+/** `acceptor` of `house` refusing also each spot whose zone takes a node of `kept`. */
+export function offNodes(
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  acceptor: SpotAcceptor,
+  house: HouseKey,
+  kept: ReadonlySet<NodeId>,
+): SpotAcceptor {
+  const reserved = houseFootprintOf(ctx.content, house)?.reserved;
+  const zone = reserved !== undefined && reserved.length > 0 ? reserved : ANCHOR_ONLY;
+  const clear = (x: number, y: number): boolean => {
+    for (const c of zone) {
+      const cx = x + footprintCellDx(y, c);
+      const cy = y + c.dy;
+      if (terrain.inBounds(cx, cy) && kept.has(terrain.nodeAt(cx, cy))) return false;
+    }
+    return true;
+  };
+  return {
+    refused: acceptor.refused,
+    grassBeside: acceptor.grassBeside,
+    around(underFire, centre, fan, spareGrass) {
+      const accept = acceptor.around(underFire, centre, fan, spareGrass);
+      return (x, y) => accept(x, y) && clear(x, y);
+    },
+  };
+}
+
+/** Whether the seat's ground plan keeps a plot for `building`. */
+export function hasPlot(world: World, player: number, building: string): boolean {
+  const carrier = aiControlEntity(world, player);
+  const plots = carrier === null ? undefined : world.tryGet(carrier, GroundPlan)?.plots;
+  return plots?.some((plot) => plot.building === building) === true;
+}
 
 /**
  * The reserved nodes of the seat's ground plots (`./ground-plan.ts`), but those of a plot `forType` takes
@@ -29,8 +77,7 @@ export function plottedNodes(
     const type = buildingTypeByContentId(ctx.content, building);
     if (type === undefined) continue;
     if (forType !== undefined && countedTiers(ctx.content, type, undefined).has(forType)) continue;
-    const zone = houseFootprintOf(ctx.content, placingHouse(ctx.content, type.typeId, tribe))?.reserved;
-    for (const node of translatedCells(terrain, zone ?? ANCHOR_ONLY, hx, hy)) nodes.add(node);
+    for (const node of zoneNodes(ctx, terrain, type.typeId, tribe, { hx, hy })) nodes.add(node);
   }
   return nodes.size === 0 ? null : nodes;
 }
@@ -59,24 +106,7 @@ export function seatSpotAcceptor(
   );
   const plotted = plottedNodes(world, ctx, terrain, player, buildingTypeId);
   if (plotted === null) return acceptor;
-  const reserved = houseFootprintOf(ctx.content, house)?.reserved;
-  const zone = reserved !== undefined && reserved.length > 0 ? reserved : ANCHOR_ONLY;
-  const offPlots = (x: number, y: number): boolean => {
-    for (const c of zone) {
-      const cx = x + footprintCellDx(y, c);
-      const cy = y + c.dy;
-      if (terrain.inBounds(cx, cy) && plotted.has(terrain.nodeAt(cx, cy))) return false;
-    }
-    return true;
-  };
-  return {
-    refused: acceptor.refused,
-    grassBeside: acceptor.grassBeside,
-    around(underFire, centre, fan, spareGrass) {
-      const accept = acceptor.around(underFire, centre, fan, spareGrass);
-      return (x, y) => accept(x, y) && offPlots(x, y);
-    },
-  };
+  return offNodes(ctx, terrain, acceptor, house, plotted);
 }
 
 /** `count` homes under the seat's ground plan's cut (`./ground-plan.ts`). */
