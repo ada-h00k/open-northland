@@ -86,6 +86,7 @@ export const itContent = {
     work_herb_hut: 'Capanna delle erbe',
     work_druid_00: "Capanna dell'alchimista 1",
     work_druid_01: "Capanna dell'alchimista 2",
+    work_druid_02: "Capanna dell'alchimista 3",
     work_temple: 'Tempio',
     school: 'Scuola',
     barracks: 'Caserma',

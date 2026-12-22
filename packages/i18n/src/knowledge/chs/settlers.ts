@@ -298,7 +298,7 @@ export const SETTLERS: ArticleGroup = {
             '[[good:balm_heal|治疗药膏]]放在背包里，可用{{balm.uses}}次。每次在{{balm.seconds}}秒内恢复{{balm.health}}点生命值（{{balm.pct}}%），即每秒{{balm.perSecond}}点，与自然恢复叠加。药膏生效时，定居者脚下会有一片淡淡的暖光；药膏恢复多少可在生命条上看到。',
             '当伤害使定居者的生命值低于{{balm.below}}时，他会开始使用一次；这一次用完后若仍低于该值，就开始下一次。药膏超出满生命值的部分会作废。它无法挡下致命一击。',
             '药膏正在生效或背包里还有药膏的定居者，会留着治疗药水，直到伤害会使他低于{{balm.potionBelow}}。',
-            '只有埃及人能制作药膏：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]中用{{balm.water}}份[[good:water|水]]和{{balm.herb}}份[[good:herb|草药]]调制一份。任何民族都可以储存和携带得到的药膏。助手的治疗药膏开关会让所选群体去领取。',
+            '只有埃及人能制作药膏：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]或[[building:work_druid_02|三级炼金小屋]]中用{{balm.water}}份[[good:water|水]]和{{balm.herb}}份[[good:herb|草药]]调制一份。任何民族都可以储存和携带得到的药膏。助手的治疗药膏开关会让所选群体去领取。',
           ],
         },
       ],
@@ -808,7 +808,7 @@ export const SETTLERS: ArticleGroup = {
           h: '毒药',
         },
         {
-          p: '[[good:poison|毒药]]是放在行囊中的一瓶毒，可用于{{poison.uses}}次带毒攻击。每一次伤到人或动物的攻击和箭矢都会在其体内留下毒：目标在{{poison.seconds}}秒内再次失去该次攻击伤害的{{poison.pct}}%。后续攻击会叠加毒量，并把全部毒量重新分摊到{{poison.seconds}}秒内。这比[[good:amulet_strength|力量护符]]的加成少，而且来得慢；目标被杀时尚未生效的毒会作废。毒发作期间，[[good:potion_heal_big|治疗药水]]和[[good:balm_heal|治疗药膏]]对目标的治疗减少{{poison.healingLostPct}}%。毒可以致死。箭矢在射出时取毒，因此射空就浪费了。毒药对建筑、栅栏和载具无效。只有埃及人能制作毒药：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]中用{{poison.water}}份[[good:water|水]]、{{poison.mushroom}}份[[good:mushroom|蘑菇]]、{{poison.herb}}份[[good:herb|草药]]和{{poison.crockery}}份[[good:crockery|陶器]]熬制一瓶。任何民族都可以储存和携带得到的毒药。助手的毒药开关会让士兵按武器顺序去领取；不制作毒药的民族在仓库里至少有一瓶时才会看到这个开关。',
+          p: '[[good:poison|毒药]]是放在行囊中的一瓶毒，可用于{{poison.uses}}次带毒攻击。每一次伤到人或动物的攻击和箭矢都会在其体内留下毒：目标在{{poison.seconds}}秒内再次失去该次攻击伤害的{{poison.pct}}%。后续攻击会叠加毒量，并把全部毒量重新分摊到{{poison.seconds}}秒内。这比[[good:amulet_strength|力量护符]]的加成少，而且来得慢；目标被杀时尚未生效的毒会作废。毒发作期间，[[good:potion_heal_big|治疗药水]]和[[good:balm_heal|治疗药膏]]对目标的治疗减少{{poison.healingLostPct}}%。毒可以致死。箭矢在射出时取毒，因此射空就浪费了。毒药对建筑、栅栏和载具无效。只有埃及人能制作毒药：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]或[[building:work_druid_02|三级炼金小屋]]中用{{poison.water}}份[[good:water|水]]、{{poison.mushroom}}份[[good:mushroom|蘑菇]]、{{poison.herb}}份[[good:herb|草药]]和{{poison.crockery}}份[[good:crockery|陶器]]熬制一瓶。任何民族都可以储存和携带得到的毒药。助手的毒药开关会让士兵按武器顺序去领取；不制作毒药的民族在仓库里至少有一瓶时才会看到这个开关。',
         },
         {
           h: '同时佩戴',

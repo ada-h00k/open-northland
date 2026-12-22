@@ -86,6 +86,7 @@ export const chtContent = {
     work_herb_hut: '草藥屋',
     work_druid_00: '一級鍊金小屋',
     work_druid_01: '二級鍊金小屋',
+    work_druid_02: '三級鍊金小屋',
     work_temple: '神廟',
     school: '學校',
     barracks: '兵營',

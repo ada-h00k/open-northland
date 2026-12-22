@@ -86,6 +86,7 @@ export const deContent = {
     work_herb_hut: 'Kräuterhütte',
     work_druid_00: 'Alchemistenhütte (Stufe 1)',
     work_druid_01: 'Alchemistenhütte (Stufe 2)',
+    work_druid_02: 'Alchemistenhütte (Stufe 3)',
     work_temple: 'Tempel',
     school: 'Schule',
     barracks: 'Kaserne',

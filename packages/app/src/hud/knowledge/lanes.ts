@@ -152,7 +152,7 @@ export const BUILDING_LANES: readonly Lane[] = [
     roots: [
       t(
         'work_herb_hut',
-        t('work_druid_00', t('work_druid_01', t('work_pyramid'))),
+        t('work_druid_00', t('work_druid_01', t('work_druid_02'), t('work_pyramid'))),
         t('work_temple'),
         t('work_drying_house'),
       ),

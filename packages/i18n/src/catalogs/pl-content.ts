@@ -86,6 +86,7 @@ export const plContent = {
     work_herb_hut: 'Chatka zielarza',
     work_druid_00: 'Chatka alchemika (poziom 1)',
     work_druid_01: 'Chatka alchemika (poziom 2)',
+    work_druid_02: 'Chatka alchemika (poziom 3)',
     work_temple: 'Świątynia',
     school: 'Szkoła',
     barracks: 'Koszary',

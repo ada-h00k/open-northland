@@ -86,6 +86,7 @@ export const ruContent = {
     work_herb_hut: 'Хижина травника',
     work_druid_00: 'Хижина алхимика (уровень 1)',
     work_druid_01: 'Хижина алхимика (уровень 2)',
+    work_druid_02: 'Хижина алхимика (уровень 3)',
     work_temple: 'Храм',
     school: 'Школа',
     barracks: 'Казармы',

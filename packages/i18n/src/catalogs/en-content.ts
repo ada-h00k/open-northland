@@ -86,6 +86,7 @@ export const enContent = {
     work_herb_hut: 'Herb Hut',
     work_druid_00: "Alchemist's Hut 1",
     work_druid_01: "Alchemist's Hut 2",
+    work_druid_02: "Alchemist's Hut 3",
     work_temple: 'Temple',
     school: 'School',
     barracks: 'Barracks',

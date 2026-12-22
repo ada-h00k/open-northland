@@ -86,6 +86,7 @@ export const chsContent = {
     work_herb_hut: '草药屋',
     work_druid_00: '一级炼金小屋',
     work_druid_01: '二级炼金小屋',
+    work_druid_02: '三级炼金小屋',
     work_temple: '神庙',
     school: '学校',
     barracks: '兵营',
