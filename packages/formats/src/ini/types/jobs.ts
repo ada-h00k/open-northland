@@ -277,11 +277,9 @@ function extractCarryFreeGoods(sec: RuleSection, src: SourceRef): Record<string,
   return table;
 }
 
-/** `houseAnyGround <houseType>` lines, each house once. */
-function extractHouseAnyGround(sec: RuleSection, src: SourceRef): number[] {
-  const houses = nationLines(sec, 'houseAnyGround', src, ([house, ...extra]) =>
-    extra.length > 0 ? undefined : house,
-  );
+/** A record's `<key> <houseType>` lines, one house each, in file order without repeats. */
+function houseList(sec: RuleSection, key: string, src: SourceRef): number[] {
+  const houses = nationLines(sec, key, src, ([house, ...extra]) => (extra.length > 0 ? undefined : house));
   return [...new Set(houses)];
 }
 
@@ -300,28 +298,12 @@ function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | u
     soldierDrillLimit: singleInt(sec, 'soldierDrillLimit', src),
     jobSightNodes: nationTable(sec, 'jobSightNodes', src),
     soldierWalkDrainPct: singleInt(sec, 'soldierWalkDrainPct', src),
-    houseAnyGround: extractHouseAnyGround(sec, src),
+    houseAnyGround: houseList(sec, 'houseAnyGround', src),
   };
   const carriesAny = Object.values(traits).some(
     (value) => value !== undefined && (typeof value === 'number' || Object.keys(value).length > 0),
   );
   return carriesAny ? NationTraits.parse(traits) : undefined;
-}
-
-/** `practiceHouse <houseType>` lines, one house each, in file order without repeats. */
-function extractPracticeHouses(sec: RuleSection, src: SourceRef): number[] {
-  const houses: number[] = [];
-  for (const p of findProps(sec, 'practiceHouse')) {
-    if (p.values.length !== 1) throw new Error(`ini: \`practiceHouse\` takes one house in ${src.file}`);
-    const raw = p.values[0];
-    if (raw === undefined || !/^\d+$/.test(raw))
-      throw new Error(
-        `ini: \`practiceHouse\` needs a whole house type, got ${JSON.stringify(raw)} in ${src.file}`,
-      );
-    const house = Number.parseInt(raw, 10);
-    if (!houses.includes(house)) houses.push(house);
-  }
-  return houses;
 }
 
 /** The readable mod `tribetypes.ini` covers the playable tribes and the animal tribes alike. */
@@ -363,7 +345,7 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         technology: extractTechnology(sec),
         jobEnables: extractJobEnables(sec),
         jobRequirements: extractJobRequirements(sec),
-        practiceHouses: extractPracticeHouses(sec, src),
+        practiceHouses: houseList(sec, 'practiceHouse', src),
         source: makeSource(src, 'tribetype'),
       }),
     );

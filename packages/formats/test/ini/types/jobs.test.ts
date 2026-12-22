@@ -227,19 +227,19 @@ describe('extractTribes', () => {
     expect(read('buildCarryUnits 2\nbuildCarryUnits 2\n')).toThrow(/`buildCarryUnits` repeated/);
   });
 
-  it('reads practice houses, empty on a tribe without them', () => {
-    const tribes = extractTribes(
-      parseIniSections('[tribetype]\ntype 3\npracticeHouse 38\npracticeHouse 40\n[tribetype]\ntype 1\n'),
-      { file: 'f.ini' },
-    );
+  it('reads each practice house once, none on a tribe without them', () => {
+    const lines = 'practiceHouse 38\npracticeHouse 40\npracticeHouse 38\n';
+    const tribes = extractTribes(parseIniSections(`[tribetype]\ntype 3\n${lines}[tribetype]\ntype 1\n`), {
+      file: 'f.ini',
+    });
     expect(tribes.map(({ practiceHouses }) => practiceHouses)).toEqual([[38, 40], []]);
   });
 
   it('throws on a malformed practice house', () => {
     const read = (body: string) => () =>
       extractTribes(parseIniSections(`[tribetype]\ntype 3\n${body}`), { file: 'f.ini' });
-    expect(read('practiceHouse 38 39\n')).toThrow(/`practiceHouse` takes one house/);
-    expect(read('practiceHouse school\n')).toThrow(/`practiceHouse` needs a whole house type/);
+    expect(read('practiceHouse 38 39\n')).toThrow(/`practiceHouse 38 39` lacks its whole numbers/);
+    expect(read('practiceHouse school\n')).toThrow(/`practiceHouse school` lacks its whole numbers/);
   });
 
   it('maps `setatomic` triples to (jobType, atomicId, animation) bindings in file order', () => {

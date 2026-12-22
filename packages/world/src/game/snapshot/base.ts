@@ -292,7 +292,7 @@ export function settlerSkillOf(components: Readonly<Record<string, unknown>>): M
 
 function progressPairs(
   components: Readonly<Record<string, unknown>>,
-  field: 'experience' | 'skill',
+  field: 'experience' | 'skill' | 'practice',
 ): Map<number, number> {
   const points = new Map<number, number>();
   const pairs = (components.SettlerProgress as Record<string, unknown> | undefined)?.[field];
@@ -326,18 +326,11 @@ export function settlerPracticeOf(components: Readonly<Record<string, unknown>>)
   readonly practice: ReadonlyMap<number, number>;
   readonly practiceReadyAt: number | undefined;
 } {
-  const progress = components.SettlerProgress as
-    | { practice?: unknown; practiceReadyAt?: unknown }
-    | undefined;
-  const practice = new Map<number, number>();
-  if (Array.isArray(progress?.practice))
-    for (const pair of progress.practice) {
-      if (!Array.isArray(pair)) continue;
-      const job = num(pair[0]);
-      const points = num(pair[1]);
-      if (job !== undefined && points !== undefined) practice.set(job, points);
-    }
-  return { practice, practiceReadyAt: num(progress?.practiceReadyAt) };
+  const progress = components.SettlerProgress as { practiceReadyAt?: unknown } | undefined;
+  return {
+    practice: progressPairs(components, 'practice'),
+    practiceReadyAt: num(progress?.practiceReadyAt),
+  };
 }
 
 /** Whether a settler is in a practice session now; each banked repetition restarts his break, so his
