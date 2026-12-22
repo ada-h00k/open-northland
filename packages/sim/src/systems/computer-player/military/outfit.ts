@@ -27,18 +27,28 @@ import { keepsStorePriority, stockCapacity } from '../../stores/index.js';
 import { seatBarracksOf } from '../base.js';
 
 /** The misc goods the seat grants its soldiers through the assistant, one slot each as a store holds a
- *  unit. Owner ruling: the healing potions and every amulet go to the soldiers alone. The small potion is
- *  granted with the big one, as the player's healing switch does, so a watched seat's window reads the
- *  switch as on. */
+ *  unit. Owner ruling: the healing goods, every amulet, the battle draughts, the poison and the thrown
+ *  goods go to the soldiers alone. A good the seat's nation never makes only waits for a chest or a captured
+ *  store. The small potion is granted with the big one, as the player's healing switch does, so a watched
+ *  seat's window reads the switch as on. */
 export const SOLDIER_OUTFIT_GOOD_IDS: readonly string[] = [
   'potion_heal_big',
   'potion_heal_small',
+  'balm_heal',
+  'potion_berserker',
+  'potion_bark_skin',
+  'greek_fire',
+  'poison',
+  'javelin',
+  'throwing_axe',
   'amulet_defense',
   'amulet_strength',
   'amulet_food',
   'amulet_stamina',
   'amulet_crithit',
   'amulet_speed',
+  'amulet_wanderer',
+  'amulet_frost',
 ];
 
 /** The good types of {@link SOLDIER_OUTFIT_GOOD_IDS} that are wearables in this content set. */
@@ -139,27 +149,20 @@ function lendableStockOf(world: World, ctx: SystemContext, player: number): Reac
   return { units: (good) => ledger.lendableUnits(player, good) };
 }
 
-/** The healing potions the barracks marks as priority. */
-const BARRACKS_POTION_GOOD_IDS: readonly string[] = ['potion_heal_big', 'potion_heal_small'];
 /** Mead, and the spices the nations without it carry in its place. */
 const BARRACKS_MEAD_GOOD_IDS: readonly string[] = ['mead', 'spice'];
-/** The amulets the barracks marks, the ones the seat grants its soldiers. */
-const BARRACKS_AMULET_GOOD_IDS: readonly string[] = SOLDIER_OUTFIT_GOOD_IDS.filter((id) =>
-  id.startsWith('amulet_'),
-);
+const isAmulet = (id: string): boolean => id.startsWith('amulet_');
+/** The amulets the barracks marks, and the potions and battle goods: all the seat grants its soldiers. */
+const BARRACKS_AMULET_GOOD_IDS: readonly string[] = SOLDIER_OUTFIT_GOOD_IDS.filter(isAmulet);
+const BARRACKS_BATTLE_GOOD_IDS: readonly string[] = SOLDIER_OUTFIT_GOOD_IDS.filter((id) => !isAmulet(id));
 
-/** The low-tier gear the barracks leaves off its priority (owner ruling): the wooden spear, the short bow,
- *  the short sword and leather armour. */
-const BARRACKS_UNMARKED_GOOD_IDS: readonly string[] = [
-  'spear_wooden',
-  'bow_short',
-  'sword_short',
-  'armor_leather',
-];
+/** The low-tier gear the barracks leaves off its priority (owner ruling): the wooden spear and leather
+ *  armour. */
+const BARRACKS_UNMARKED_GOOD_IDS: readonly string[] = ['spear_wooden', 'armor_leather'];
 
 /**
  * The goods a barracks of `tribe` marks as priority, in the owner's ranking: weapons arming a trade of
- * that tribe, every armour, the healing potions, mead, the amulets, less {@link BARRACKS_UNMARKED_GOOD_IDS}.
+ * that tribe, every armour, the potions and battle goods, mead, the amulets, less {@link BARRACKS_UNMARKED_GOOD_IDS}.
  * Owner ruling; the store marks a set, so the ranking orders only the commands.
  */
 function barracksPriorityGoods(ctx: SystemContext, tribe: number | undefined): number[] {
@@ -168,7 +171,7 @@ function barracksPriorityGoods(ctx: SystemContext, tribe: number | undefined): n
     tribe === undefined ? undefined : contentIndex(ctx.content).weaponByTribeAndGoodType.get(tribe);
   for (const [goodType, weapon] of weapons ?? []) if (weapon.jobType !== undefined) goods.push(goodType);
   goods.push(...armorGoodsByProtection(ctx.content));
-  for (const ids of [BARRACKS_POTION_GOOD_IDS, BARRACKS_MEAD_GOOD_IDS, BARRACKS_AMULET_GOOD_IDS]) {
+  for (const ids of [BARRACKS_BATTLE_GOOD_IDS, BARRACKS_MEAD_GOOD_IDS, BARRACKS_AMULET_GOOD_IDS]) {
     for (let i = 0; i < ids.length; i++) {
       const id = ids[i] as string;
       const good = goodTypeByContentId(ctx.content, id);

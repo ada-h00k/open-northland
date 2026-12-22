@@ -1,3 +1,4 @@
+import { EQUIP_GOODS } from '@open-northland/content/catalog/ids/economy/goods';
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
@@ -17,7 +18,9 @@ import {
   ARMOUR_FETCHES_PER_DECISION,
   armourFetchOrders,
   barracksPriorityOrders,
+  outfitGrantOrders,
 } from '../../../../src/systems/computer-player/military/outfit.js';
+import { settlementGrantGoods } from '../../../../src/systems/computer-player/workforce/grants.js';
 import { armorGoodsByProtection, WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
@@ -133,7 +136,6 @@ const AMULET_SPEED = 55;
 /** A weapon good arming only another tribe's soldier. */
 const FOREIGN_AXE = 70;
 const OTHER_TRIBE = 2;
-/** The long sword, the one weapon of the fixture's tribe a barracks marks. */
 const SWORD_LONG = 42;
 const LONG_SWORDSMAN = 35;
 const LONG_SWORD_WEAPON = 10;
@@ -234,8 +236,8 @@ function apply(sim: Simulation, commands: readonly PlayerCommand[]): void {
   sim.step();
 }
 
-/** The wooden spear and the short sword are low-tier gear the barracks leaves unmarked. */
-const BARRACKS_GEAR = [SWORD_LONG, ARMOR_33, POTION_HEAL_BIG, MEAD, AMULET_SPEED];
+/** The wooden spear is low-tier gear the barracks leaves unmarked. */
+const BARRACKS_GEAR = [AI_SWORD, SWORD_LONG, ARMOR_33, POTION_HEAL_BIG, MEAD, AMULET_SPEED];
 
 describe('barracksPriorityOrders - the barracks fetches the army gear', () => {
   it('marks a barracks built after the first, and a rebuilt one, leaving the marked one alone', () => {
@@ -256,5 +258,57 @@ describe('barracksPriorityOrders - the barracks fetches the army gear', () => {
     const rebuilt = marksByBarracks(barracksOrders(sim));
     expect(rebuilt.size).toBe(1);
     expect([...rebuilt.values()][0]).toHaveLength(BARRACKS_GEAR.length);
+  });
+});
+
+/** What a man eats or drinks for his needs, food and the draughts nobody brews any more: never granted to
+ *  the soldiers alone. */
+const PROVENDER = [
+  'food_simple',
+  'provisions',
+  'potion_food_small',
+  'potion_food_big',
+  'potion_stamina_small',
+  'potion_stamina_big',
+];
+
+describe('outfitGrantOrders - every shipped good for a soldier', () => {
+  it('grants each carried good to the soldiers alone, or to the whole settlement', () => {
+    const base = testContent();
+    const fixtureTypeOf = new Map(base.goods.map((good) => [good.id, good.typeId]));
+    const shipped = EQUIP_GOODS.map(({ typeId, id, ...equip }) => ({
+      typeId: fixtureTypeOf.get(id) ?? typeId,
+      id,
+      weight: 0,
+      equip,
+    }));
+    const shippedIds = new Set(shipped.map((good) => good.id));
+    const content = parseContentSet({
+      ...base,
+      goods: [...base.goods.filter((good) => !shippedIds.has(good.id)), ...shipped],
+    });
+    const ids = new Map(content.goods.map((good) => [good.typeId, good.id]));
+    const sim = new Simulation({ seed: 1, content, map: grassCellMap(4, 4) });
+    const everyone = new Set(settlementGrantGoods(ctxOf(sim)));
+    const wanted = shipped
+      .filter(
+        (good) =>
+          good.equip.category === 'misc' && !everyone.has(good.typeId) && !PROVENDER.includes(good.id),
+      )
+      .map((good) => good.id);
+
+    const orders = outfitGrantOrders(sim.world, ctxOf(sim), SEAT);
+
+    const granted = orders.flatMap((c) => (c.kind === 'setAssistantGrant' ? [ids.get(c.goodType)] : []));
+    const soldiersOnly = orders.flatMap((c) =>
+      c.kind === 'setAssistantGrantAudience' && c.groups.join() === 'soldiers' ? [ids.get(c.goodType)] : [],
+    );
+    expect([...granted].sort()).toEqual([...wanted].sort());
+    expect(soldiersOnly).toEqual(granted);
+    expect([...everyone].map((good) => ids.get(good))).toContain('parchment');
+
+    for (const c of orders) sim.enqueueSetup(c);
+    sim.step();
+    expect(outfitGrantOrders(sim.world, ctxOf(sim), SEAT)).toEqual([]);
   });
 });

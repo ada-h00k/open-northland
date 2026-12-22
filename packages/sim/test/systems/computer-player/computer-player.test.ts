@@ -42,6 +42,7 @@ const STRENGTH_AMULET = 25;
 const DEFENCE_AMULET = 26;
 const CRIT_AMULET = 27;
 const SPEED_AMULET = 28;
+const WANDERER_AMULET = 29;
 const HEAL_BIG = 60;
 /** Fixture goods neither the soldier outfit nor the settlement grants name. */
 const FUR_BOOTS = 10;
@@ -128,6 +129,7 @@ describe('setAiControl - the AI seat flag', () => {
       STAMINA_AMULET,
       CRIT_AMULET,
       SPEED_AMULET,
+      WANDERER_AMULET,
     ];
     expect(published).toEqual(
       outfit.flatMap((goodType) => [
