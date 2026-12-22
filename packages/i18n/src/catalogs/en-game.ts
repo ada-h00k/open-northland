@@ -1221,7 +1221,7 @@ export const enGame = {
       walk: 'Faster march',
       frost: 'Chills and freezes on hit',
       burning: 'Sets arrows alight',
-      rage: 'Rage {seconds} s: blows +{attack}%, walk +{walk}%, damage taken -{taken}%',
+      rage: 'Rage {seconds} s: attack speed +{attack}%, walk +{walk}%, damage taken -{taken}%',
       rageSpent: 'then weakened for {seconds} s',
       rageMelee: 'hand-to-hand fighters only',
       arrowWard: 'After an arrow wound: {seconds} s with a {chance}% chance to turn each arrow',

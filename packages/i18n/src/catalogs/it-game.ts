@@ -1234,7 +1234,7 @@ export const itGame = {
       walk: 'Marcia più veloce',
       frost: 'Raffredda e congela al colpo',
       burning: 'Incendia le frecce',
-      rage: 'Furia {seconds} s: colpi +{attack}%, marcia +{walk}%, danno subito -{taken}%',
+      rage: 'Furia {seconds} s: velocità di attacco +{attack}%, marcia +{walk}%, danno subito -{taken}%',
       rageSpent: 'poi indebolito per {seconds} s',
       rageMelee: 'solo per chi combatte corpo a corpo',
       arrowWard:
