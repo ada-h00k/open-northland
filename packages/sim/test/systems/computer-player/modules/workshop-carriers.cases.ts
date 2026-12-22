@@ -48,7 +48,6 @@ import {
   FARMER,
   HQ_TYPE,
   MILL_TYPE,
-  MUD,
   placeHq,
   SEAT,
   STONE,
@@ -57,91 +56,45 @@ import {
   WOOD,
 } from '../support.js';
 
-/** The pottery's and mason hut's crews: the first craftsman's carrier, the supply carrier an upgraded
- *  workshop keeps while its goods run short, the second potter while a product runs short or, at the top
- *  pottery, the crockery is wanted, the potters' product split with its glut sink, and a workshop resting
- *  while its products lie at glut early in the game. The farm's and mill's crews sized by the grain and
- *  flour they lack, the phase's gluts, and the stores' carriers late in the game. */
+/** The crews a workshop runs by its stock: the mason resting while his pillars lie at glut or the sites want
+ *  the stone, the farm's and herb hut's hands sized by what they lack, and the men a workshop waits with
+ *  until its trade is in. */
 
-const POTTER = 12;
 const MASON = 13;
-const BRICK = 50;
-const TILE = 51;
-const CROCKERY = 52;
 const PILLAR = 53;
-const ORNAMENT = 54;
-const POTTERY = 50;
-const POTTERY_UPGRADED = 51;
 const MASON_HUT = 52;
-const MASON_HUT_UPGRADED = 53;
-const POTTERY_TOP = 54;
-/** The top pottery's potter seats. */
-const TOP_POTTERY_POTTERS = 3;
 /** Enough men that the pool still has a spare hand after the builder reserve and every early post. */
 const SPARE_MEN = 20;
 /** The top home's own bill lines of the materials, so each good's supply unit is its own number. */
 const TOP_HOME_MATERIALS = [
   { goodType: STONE, amount: 4 },
-  { goodType: BRICK, amount: 3 },
-  { goodType: TILE, amount: 2 },
   { goodType: PILLAR, amount: 5 },
-  { goodType: ORNAMENT, amount: 1 },
 ] as const;
 
-function workshop(
-  typeId: number,
-  id: string,
-  craft: number,
-  crafters: number,
-  outputs: readonly number[],
-  upgradeTarget?: number,
-  inputs: readonly number[] = [],
-) {
-  return {
-    typeId,
-    id,
-    kind: 'workplace' as const,
-    workers: [
-      { jobType: craft, count: crafters },
-      { jobType: CARRIER, count: 1 },
-    ],
-    recipes: outputs.map((goodType) => ({
-      inputs: inputs.map((input) => ({ goodType: input, amount: 1 })),
-      outputs: [{ goodType, amount: 1 }],
-    })),
-    stock: outputs.map((goodType) => ({ goodType, capacity: 10 })),
-    construction: [{ goodType: 1, amount: 1 }],
-    ...(upgradeTarget === undefined ? {} : { upgradeTarget }),
-  };
-}
-
-function workshopsContent(): ContentSet {
+/** The AI content with a one-mason hut that makes pillars of stone, which the top home takes. */
+function masonContent(): ContentSet {
   const base = aiContent();
   return parseContentSet(
     withLooks({
       ...base,
-      goods: [
-        ...base.goods,
-        ...(
-          [
-            [BRICK, 'brick'],
-            [TILE, 'tile'],
-            [CROCKERY, 'crockery'],
-            [PILLAR, 'pillar'],
-            [ORNAMENT, 'ornament'],
-          ] as const
-        ).map(([typeId, id]) => ({ typeId, id })),
-      ],
-      jobs: [...base.jobs, { typeId: POTTER, id: 'potter' }, { typeId: MASON, id: 'mason' }],
+      goods: [...base.goods, { typeId: PILLAR, id: 'pillar' }],
+      jobs: [...base.jobs, { typeId: MASON, id: 'mason' }],
       buildings: [
         ...base.buildings.map((b) =>
           b.id === 'home_level_02' ? { ...b, construction: [...b.construction, ...TOP_HOME_MATERIALS] } : b,
         ),
-        workshop(POTTERY, 'work_pottery_00', POTTER, 1, [BRICK], POTTERY_UPGRADED),
-        workshop(POTTERY_UPGRADED, 'work_pottery_01', POTTER, 2, [BRICK, TILE], POTTERY_TOP),
-        workshop(POTTERY_TOP, 'work_pottery_02', POTTER, TOP_POTTERY_POTTERS, [BRICK, TILE, CROCKERY]),
-        workshop(MASON_HUT, 'work_mason_hut_00', MASON, 1, [PILLAR], MASON_HUT_UPGRADED, [STONE]),
-        workshop(MASON_HUT_UPGRADED, 'work_mason_hut_01', MASON, 2, [PILLAR, ORNAMENT]),
+        {
+          typeId: MASON_HUT,
+          id: 'work_mason_hut_00',
+          kind: 'workplace',
+          workers: [
+            { jobType: MASON, count: 1 },
+            { jobType: CARRIER, count: 1 },
+          ],
+          recipes: [{ inputs: [{ goodType: STONE, amount: 1 }], outputs: [{ goodType: PILLAR, amount: 1 }] }],
+          stock: [{ goodType: PILLAR, capacity: 10 }],
+          construction: [{ goodType: WOOD, amount: 1 }],
+        },
       ],
     }),
   );
@@ -153,8 +106,8 @@ interface Seat {
   decide(tick?: number): Command[];
   apply(commands: readonly Command[]): void;
   crew(building: Entity, job: number): Entity[];
-  /** Put `units` of each good into the headquarters. */
-  stock(goods: readonly number[], units: number): void;
+  /** Put `units` of the good into the headquarters. */
+  stock(good: number, units: number): void;
 }
 
 /** A seat over `content` with the HQ, `men` builders and a building of each of `buildingTypes`, placed
@@ -185,20 +138,18 @@ function seatOn(content: ContentSet, buildingTypes: readonly number[], men: numb
         (e) =>
           sim.world.get(e, JobAssignment).workplace === building && sim.world.get(e, Settler).jobType === job,
       ),
-    stock(goods, units) {
-      for (const good of goods) setStockAmount(sim.world, entityOfBuilding(sim, HQ_TYPE), good, units);
-    },
+    stock: (good, units) => setStockAmount(sim.world, entityOfBuilding(sim, HQ_TYPE), good, units),
   };
 }
 
 const FIRST_BUILDING_X = 40;
 const BUILDING_SPACING = 10;
 
-function workshopSeat(men = BUILDER_CAP + SPARE_MEN): Seat {
-  const content = workshopsContent();
-  const seat = seatOn(content, [POTTERY, MASON_HUT], men);
-  // The clay and stone the two workshops eat: plentiful, so their carriers are hired at all.
-  for (const good of RAW_GOODS) seat.stock([good], linesOf(content, good).comfort);
+function masonSeat(): Seat {
+  const content = masonContent();
+  const seat = seatOn(content, [MASON_HUT], BUILDER_CAP + SPARE_MEN);
+  // Plentiful stone, so the hut's carrier is hired at all.
+  seat.stock(STONE, linesOf(content, STONE).comfort);
   return seat;
 }
 
@@ -209,23 +160,14 @@ function linesOf(content: ContentSet, good: number): SupplyLines {
   return lines;
 }
 
-/** Stock every good at its own line. */
-function stockAtLine(
-  seat: Seat,
-  goods: readonly number[],
-  line: 'short' | 'comfort' | 'glut',
-  offset = 0,
-): void {
-  const content = workshopsContent();
-  for (const good of goods) seat.stock([good], linesOf(content, good)[line] + offset);
+/** Stock `good` at its own line in {@link masonContent}. */
+function stockAtLine(seat: Seat, good: number, line: 'short' | 'comfort' | 'glut', offset = 0): void {
+  seat.stock(good, linesOf(masonContent(), good)[line] + offset);
 }
-
-/** The raw goods the two workshops eat, and the builders need too. */
-const RAW_GOODS = [MUD, STONE];
 
 describe('workforce module - a workshop with nothing left to make', () => {
   it('lets the lone mason and his carrier go while the pillars lie at glut, and hires him back once they run short', () => {
-    const seat = workshopSeat();
+    const seat = masonSeat();
     seat.apply(seat.decide());
     const hut = entityOfBuilding(seat.sim, MASON_HUT);
     const [mason] = seat.crew(hut, MASON);
@@ -238,9 +180,9 @@ describe('workforce module - a workshop with nothing left to make', () => {
         .decide()
         .filter((c) => c.kind === 'assignWorker' && c.building === hut && c.jobPriority.includes(MASON));
 
-    stockAtLine(seat, [PILLAR], 'glut', -1);
+    stockAtLine(seat, PILLAR, 'glut', -1);
     expect(released()).toEqual([]);
-    stockAtLine(seat, [PILLAR], 'glut');
+    stockAtLine(seat, PILLAR, 'glut');
     // Never mid-action or under a load: the trade change would cancel the one or drop the other.
     seat.sim.world.add(mason, Carrying, { goodType: STONE, amount: 1 });
     expect(released()).toEqual([{ kind: 'setJob', entity: carrier, jobType: BUILDER }]);
@@ -262,35 +204,35 @@ describe('workforce module - a workshop with nothing left to make', () => {
     expect(seat.crew(hut, MASON)).toEqual([]);
 
     // The empty hut waits down to the short line, and takes a mason back under it.
-    stockAtLine(seat, [PILLAR], 'short');
+    stockAtLine(seat, PILLAR, 'short');
     expect(masonHires()).toEqual([]);
-    stockAtLine(seat, [PILLAR], 'short', -1);
+    stockAtLine(seat, PILLAR, 'short', -1);
     expect(masonHires()).toHaveLength(1);
   });
 
   it('rests the mason at any clock while the sites run short of stone and his pillars reach their comfort line', () => {
-    const seat = workshopSeat();
+    const seat = masonSeat();
     seat.apply(seat.decide());
-    const content = workshopsContent();
+    const content = masonContent();
     const hut = entityOfBuilding(seat.sim, MASON_HUT);
     for (const tick of [0, CORE_CREW_FROM_TICKS]) {
       const tiers = (held: HeldStaff) => planOf(seat, content, hut, held, tick);
-      stockAtLine(seat, [STONE], 'short', -1);
-      stockAtLine(seat, [PILLAR], 'comfort');
+      stockAtLine(seat, STONE, 'short', -1);
+      stockAtLine(seat, PILLAR, 'comfort');
       expect(tiers(alone)).toMatchObject({ operatorMin: 0, operatorTarget: 0 });
       // Pillars under their comfort line keep him at work while the stone runs short.
-      stockAtLine(seat, [PILLAR], 'comfort', -1);
+      stockAtLine(seat, PILLAR, 'comfort', -1);
       expect(tiers(alone)).toMatchObject({ operatorMin: 1, operatorTarget: 1 });
       // The empty hut waits until the pillars run short or the stone reaches its comfort line.
-      stockAtLine(seat, [PILLAR], 'short');
-      stockAtLine(seat, [STONE], 'comfort', -1);
+      stockAtLine(seat, PILLAR, 'short');
+      stockAtLine(seat, STONE, 'comfort', -1);
       expect(tiers(crewOf(0))).toMatchObject({ operatorMin: 0, operatorTarget: 0 });
-      stockAtLine(seat, [PILLAR], 'short', -1);
+      stockAtLine(seat, PILLAR, 'short', -1);
       expect(tiers(crewOf(0))).toMatchObject({ operatorMin: 1, operatorTarget: 1 });
     }
     // From the core-crew time on, stone at its comfort line brings him back whatever the pillars.
-    stockAtLine(seat, [PILLAR], 'glut');
-    stockAtLine(seat, [STONE], 'comfort');
+    stockAtLine(seat, PILLAR, 'glut');
+    stockAtLine(seat, STONE, 'comfort');
     expect(planOf(seat, content, hut, crewOf(0), CORE_CREW_FROM_TICKS)).toMatchObject({
       operatorMin: 1,
       operatorTarget: 1,
@@ -387,7 +329,7 @@ describe('workforce module - the farm and mill crews', () => {
     const farm = entityOfBuilding(seat.sim, FARM_TYPE);
     const { short, comfort } = linesOf(content, WHEAT);
     const tiers = (wheat: number) => {
-      seat.stock([WHEAT], wheat);
+      seat.stock(WHEAT, wheat);
       return operatorTiers(seat, content, farm, alone);
     };
     // Down to the comfort line a lone farmer keeps the grain up.
@@ -405,12 +347,12 @@ describe('workforce module - the farm and mill crews', () => {
     const { glut } = linesOf(content, WHEAT);
     const released = () => seat.decide().filter((c) => c.kind === 'setJob' && c.jobType === BUILDER);
 
-    seat.stock([WHEAT], 0);
+    seat.stock(WHEAT, 0);
     seat.apply(seat.decide());
     const farmers = seat.crew(farm, FARMER).sort((a, b) => a - b);
     expect(farmers).toHaveLength(4);
 
-    seat.stock([WHEAT], glut);
+    seat.stock(WHEAT, glut);
     expect(released()).toEqual(
       farmers.slice(1).map((entity) => ({ kind: 'setJob', entity, jobType: BUILDER })),
     );
@@ -467,7 +409,7 @@ describe('workforce module - the herb hut crew', () => {
     const hut = entityOfBuilding(seat.sim, HERB_HUT);
     const { comfort, glut } = linesOf(content, HERB);
     const tiers = (herbs: number, held: HeldStaff) => {
-      seat.stock([HERB], herbs);
+      seat.stock(HERB, herbs);
       return operatorTiers(seat, content, hut, held);
     };
     expect(tiers(comfort, alone)).toEqual({ min: 1, target: 1, surplus: 1 });
