@@ -31,6 +31,7 @@ import { defaultStance, MILITARY_MODE, seatLeftToMapAi } from '../readviews/stan
 import { isMonsterTribe } from '../readviews/tribes/monsters.js';
 import { retireComputerCampaign, standDownAutonomousSorties, withdrawAiOrders } from './ai-lifecycle.js';
 import {
+  clearAssistantWeaponOrders,
   clearAssistantWeaponVetoes,
   liftAssistantGrantLimits,
   resetAssistantCounters,
@@ -195,11 +196,12 @@ function applyAiControl(
   return released;
 }
 
-/** Lift the recruit weapon vetoes and the soldier outfit (its grants and their audience limits) the
- *  military module published for `player`. Like the vetoes and the published counter kinds, the outfit
+/** Lift the recruit weapon vetoes and orders and the soldier outfit (its grants and their audience limits)
+ *  the military module published for `player`. Like the vetoes and the published counter kinds, the outfit
  *  goods are the module's while it runs: a hand that set the same goods before loses them with it. */
 function withdrawMilitaryPublications(world: World, ctx: SystemContext, player: number): void {
   clearAssistantWeaponVetoes(world, player);
+  clearAssistantWeaponOrders(world, player);
   const outfit = soldierOutfitGoods(ctx);
   revokeAssistantGrants(world, player, outfit);
   liftAssistantGrantLimits(world, player, outfit);

@@ -105,4 +105,12 @@ describe('the sword a recruit of a viking seat shops for first', () => {
     expect(decided(sim, field, SHOP_INPUT_RESERVE + 1, mint)).toEqual(LONG_FIRST);
     expect(decided(sim, field, SHOP_INPUT_RESERVE + WEAPON_ORDER_STOCK_MARGIN, mint)).toEqual(SHORT_FIRST);
   });
+
+  it('goes back to the default with the military module', () => {
+    const sim = vikingSeat();
+    expect(decided(sim, men(sim, 6, 0))).toEqual(SHORT_FIRST);
+    sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true, modules: { military: false } });
+    sim.step();
+    expect(sim.assistantWeaponOrder(SEAT, 'trainSword')).toEqual(LONG_FIRST);
+  });
 });

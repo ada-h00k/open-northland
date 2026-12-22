@@ -186,6 +186,13 @@ export function setAssistantWeaponOrder(
   else world.mut(carrier, AssistantWeaponOrders)[intent] = [...order];
 }
 
+/** Put every weapon class of `player` back on the default weapon order: the withdrawal a detached AI seat
+ *  makes of the orders its garrison published. */
+export function clearAssistantWeaponOrders(world: World, player: number): void {
+  const carrier = assistantWeaponOrdersEntity(world, player);
+  if (carrier !== null) world.destroy(carrier);
+}
+
 /** Set one battle draught's weapon line for `player` - see the command doc. The default line drops the
  *  draught's entry, and the carrier goes with the last entry. */
 export function setAssistantDraughtOrder(
