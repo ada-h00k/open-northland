@@ -215,6 +215,11 @@ describe('energy aids', () => {
     formCarriedGoods(world, ctx, soldier);
 
     drinkSip(world, ctx, soldier, 0, PROVISIONS);
+    // One portion of two, less half the meal the food would have been; the bag still holds the food.
+    const opened = playerSample(world, ctx, PLAYER, 0);
+    expect(opened.aidEnergy.get(PROVISIONS)).toBeGreaterThanOrEqual(PORTION_PARTS / 2 - 1);
+    expect(opened.aidEnergy.get(PROVISIONS)).toBeLessThanOrEqual(PORTION_PARTS / 2);
+    expect(opened.worn).toEqual(new Map([[FOOD_SIMPLE, 1]]));
     drinkSip(world, ctx, soldier, 0, PROVISIONS);
 
     const { aidUses, aidEnergy, totals } = playerSample(world, ctx, PLAYER, 0);

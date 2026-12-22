@@ -13,6 +13,7 @@ import {
   Rider,
   RouteMarch,
   Settler,
+  SettlerNeeds,
   Signpost,
   SiteAssignment,
   Stance,
@@ -26,6 +27,7 @@ import { releaseSiteClaim } from '../../economy/site-claim.js';
 import { householdGoodAllowed } from '../../family/home-quality.js';
 import { moveOutOfUnfurnishedHomes } from '../../family/lodging.js';
 import { leaveFamily } from '../../family/widowhood.js';
+import { mutNeeds } from '../../lifecycle/needs/levels.js';
 import { cutAnimalBindings } from '../../livestock/capture.js';
 import { resizeUnitPoolForOwner } from '../../match/strength-rules.js';
 import { anchorAtFeet } from '../../orders/combat.js';
@@ -149,6 +151,8 @@ export function handAnimalsToPlayer(
 function restamp(pass: MissionPass, e: Entity, player: number): void {
   const { world, ctx } = pass;
   const previous = ownerOf(world, e);
+  // The hunger since his bars were stored is his old owner's. Missions run before the tick's needs pass.
+  if (world.has(e, Person) && world.has(e, SettlerNeeds)) mutNeeds(world, e, ctx.tick - 1);
   stampOwner(world, e, player);
   if (ownerOf(world, e) !== player) return;
   // The old player's patrol ends with the leg under way, as the orders it queued lapse.

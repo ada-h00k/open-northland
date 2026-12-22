@@ -4,7 +4,8 @@ import { ensureLedgerCarrier, ledgerCarrier } from './ledger.js';
 /**
  * Who ate a unit of food, or what it was spent on. A meal is eaten off a store, a heap, a ship's hold or
  * the eater's own load; `bags` is the food a soldier took into his equipment, its provisions included,
- * counted as the unit is used up or lost there. The order is persisted ({@link foodUseKey}).
+ * counted as the unit is used up or thrown away part-used; what a fallen man still held counts nowhere, as
+ * the rest of his gear. The order is persisted ({@link foodUseKey}).
  */
 export const FOOD_USES = [
   'men',

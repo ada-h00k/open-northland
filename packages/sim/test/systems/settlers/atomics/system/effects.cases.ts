@@ -1,6 +1,6 @@
 import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Building, Carrying, Resource, Stockpile, Equipment } from '../../../../../src/components/index.js';
+import { Building, Carrying, Resource, Stockpile, Equipment, Owner, playerHunger } from '../../../../../src/components/index.js';
 import { ONE, Simulation, type Fixed } from '../../../../../src/index.js';
 import type { AtomicEffect } from '../../../../../src/core/atomic-effect.js';
 import {
@@ -19,6 +19,7 @@ const EAT_CLIP_TICKS = 5;
 const MEAL = needBar(4000);
 /** A pinch of the fixture spices: +15% of both bars, five pinches a unit. */
 const SPICE = 31;
+const SPICED_PLAYER = 0;
 const PINCH = needBar(1500);
 const PINCHES = 5;
 
@@ -81,6 +82,7 @@ describe('atomicSystem - effects', () => {
         piety: fx.fromInt(0),
         enjoyment: fx.fromInt(0),
       });
+      sim.world.add(settler, Owner, { player: SPICED_PLAYER });
       const fresh = { goodType: SPICE, degreeOfUse: fx.fromInt(0) };
       sim.world.add(settler, Equipment, {
         boots: null,
@@ -106,6 +108,10 @@ describe('atomicSystem - effects', () => {
       expect(sim.world.get(settler, Equipment).misc[0]?.degreeOfUse).toBe(
         fx.divCeil(ONE, fx.fromInt(PINCHES)),
       );
+      // The statistics keep the meal and the pinch apart.
+      const { meals, aids } = playerHunger(sim.world, SPICED_PLAYER);
+      expect(meals).toBe(MEAL);
+      expect(aids).toEqual(new Map([[SPICE, { uses: 1, energy: PINCH }]]));
     });
 
     it("a bush's fruit is seasoned like a meal", () => {

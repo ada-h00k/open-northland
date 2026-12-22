@@ -14,7 +14,6 @@ import {
   HUNGER_SAMPLE_PARTS,
   type HungerCause,
   hungerCauseOf,
-  type PlayerLedgerView,
   type PlayerSample,
   playerCombatLedger,
   playerFood,
@@ -27,6 +26,7 @@ import {
   soldierKitKey,
   zeroHistoryTotals,
 } from '../../components/index.js';
+import { contentIndex } from '../../core/content-index.js';
 import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
@@ -196,12 +196,12 @@ function sampleParts(energy: Fixed): number {
 
 /** The uses of the carried goods that spare `player`'s food and what each good gave the food bars, less the
  *  meal the food in a formed good would have been by itself: what is left of it is the drink's or the
- *  spices' doing. */
+ *  spices' doing. Each use pays its share of that meal, so a unit opened and lost pays for what it gave. An
+ *  approximation for a unit formed from an opened part, whose fewer uses hold the whole meal. */
 function aidSample(
   world: World,
   content: ContentSet,
   player: number,
-  ledger: PlayerLedgerView,
   uncounted: UncountedHunger,
 ): Pick<PlayerSample, 'aidUses' | 'aidEnergy'> {
   const aidUses = new Map<number, number>();
@@ -209,7 +209,8 @@ function aidSample(
   for (const [good, { uses, energy }] of playerHunger(world, player).aids) {
     aidUses.set(good, uses);
     const parts = sampleParts(fx.add(energy, uncounted.spared.get(good) ?? ZERO));
-    const ownMeals = (ledger.gearSpent.get(good) ?? 0) * carriedMealPct(content, good);
+    const ratedUses = contentIndex(content).goods.get(good)?.equip?.uses ?? 1;
+    const ownMeals = (uses * carriedMealPct(content, good)) / ratedUses;
     aidEnergy.set(good, Math.max(0, parts - Math.trunc((ownMeals * HUNGER_SAMPLE_PARTS) / FULL_PCT)));
   }
   return { aidUses, aidEnergy };
@@ -259,13 +260,13 @@ export function playerSample(
   return {
     totals,
     stock,
-    worn,
+    worn: foldFormedGoods(ctx.content, worn),
     produced: foldDishes(ctx.content, ledger.goodsProduced),
     consumed: foldDishes(ctx.content, foldFormedGoods(ctx.content, ledger.goodsConsumed)),
     foodMade: foodMadeByDish(ctx.content, ledger, food),
     foodUsed: foodUsed(ctx.content, ledger, food),
     hunger: hungerSample(world, player, uncounted),
-    ...aidSample(world, ctx.content, player, ledger, uncounted),
+    ...aidSample(world, ctx.content, player, uncounted),
     soldiersKilled,
     buildingsRazed,
     buildingTypes,

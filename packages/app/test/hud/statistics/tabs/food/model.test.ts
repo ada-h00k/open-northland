@@ -17,6 +17,10 @@ const FOOD = 16;
 const CAKE = 17;
 const BREAD = 19;
 const FISH = 22;
+const MEAD = 43;
+const SIPS = 4;
+/** Parts of a food bar a unit of food eaten out of a bag gives. */
+const CARRIED_MEAL = 40;
 const isFood = (good: number): boolean => good === FOOD || good === CAKE;
 
 /** Ten minutes from the game's start, sampled halfway and at the end. */
@@ -87,8 +91,6 @@ describe('food section model', () => {
   });
 
   it('prices what a carried good spared in the meals people ate, a unit over the whole game', () => {
-    const MEAD = 43;
-    const SIPS = 4;
     const view: PlayerHistoryView = {
       ...history,
       // 17 meals gave 850 parts of a bar: 50 a unit of food. A bag's food and a birth are no meals.
@@ -97,17 +99,24 @@ describe('food section model', () => {
       aidEnergy: new Map([[MEAD, [100, 300]]]),
     };
     const spared = { fromTick: 0, history: view };
-    const [mead, ...others] = foodSavers(spared, () => SIPS);
+    const [mead, ...others] = foodSavers(spared, () => SIPS, CARRIED_MEAL);
     expect(others).toEqual([]);
     expect(mead).toMatchObject({ goodType: MEAD, perMinute: 0.2, saved: 0.6, each: 3 });
     // 4 units a minute went, 4.6 would have.
     expect(mead?.less).toBeCloseTo(0.6 / 4.6);
-    expect(usedWithoutSavers(spared, [0, 40])?.at(-1)).toBeCloseTo(8 + 0.8);
-    // Before the first meal nothing says what a unit of food gives.
-    const { mealEnergy: _, ...totals } = view.totals;
-    const unfed = { ...view, totals: { ...totals, mealEnergy: [0, 0] } };
-    expect(foodSavers({ fromTick: 0, history: unfed }, () => SIPS)).toEqual([]);
-    expect(usedWithoutSavers({ fromTick: 0, history: unfed }, [0, 40])).toBeNull();
+    expect(usedWithoutSavers(spared, [0, 40], CARRIED_MEAL)?.at(-1)).toBeCloseTo(8 + 0.8);
+  });
+
+  it('prices what was spared by a meal out of the bag until the first meal off a store', () => {
+    const view: PlayerHistoryView = {
+      ...historyOf(TICKS, { eatingSoldiers: [1, 1] }),
+      foodUsed: [{ use: 'bags', goodType: FOOD, units: [0, 1] }],
+      aidUses: new Map([[MEAD, [0, SIPS]]]),
+      aidEnergy: new Map([[MEAD, [0, 2 * CARRIED_MEAL]]]),
+    };
+    expect(foodSavers({ fromTick: 0, history: view }, () => SIPS, CARRIED_MEAL)).toMatchObject([
+      { goodType: MEAD, each: 2 },
+    ]);
   });
 
   it('averages a rate over the trailing minutes, with no rate at the first sample of a later range', () => {

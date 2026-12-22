@@ -81,7 +81,7 @@ export const SettlerNeeds = defineComponent<{
   /** The tick through whose drain pass {@link enjoyment} does not rise, set by a sip of a company
    *  draught; a tick already passed holds nothing. */
   companyHeldThrough?: number | undefined;
-}>('SettlerNeeds', 'settlers');
+}>('SettlerNeeds', 'settlers', { simOnlyFields: ['reliefGood'] });
 
 export type SettlerNeedsState = NonNullable<(typeof SettlerNeeds)['__value']>;
 export type SettlerNeedsView = DeepReadonly<SettlerNeedsState>;

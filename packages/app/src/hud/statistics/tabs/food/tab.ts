@@ -151,6 +151,10 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
 
   const equipOf = new Map(content.goods.map((good) => [good.typeId, good.equip]));
   const usesOf = (goodType: number): number => equipOf.get(goodType)?.uses ?? 1;
+  // A percent of the food bar is one of the parts the history counts Energy in.
+  const carriedMeal = foods
+    .map((food) => equipOf.get(food)?.restorePct?.hunger)
+    .find((pct) => pct !== undefined);
   const saverTip = (goodType: number): string => {
     const equip = equipOf.get(goodType);
     if (equip?.formedFrom !== undefined) return copy.saverTips.formed;
@@ -167,7 +171,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
       history.ticks,
       history.foodUsed.map((entry) => entry.units),
     );
-    const without = usedWithoutSavers(stats, used);
+    const without = usedWithoutSavers(stats, used, carriedMeal);
     return {
       ticks: history.ticks,
       series: [
@@ -237,7 +241,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     uses.update(useRows);
     reasons.update(foodReasons(stats));
     savers.update(
-      foodSavers(stats, usesOf).map((row) => ({
+      foodSavers(stats, usesOf, carriedMeal).map((row) => ({
         ...row,
         name: goodName(row.goodType),
         goodId: naming.goodIdOf(row.goodType),

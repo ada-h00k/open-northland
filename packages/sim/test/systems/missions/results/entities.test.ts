@@ -19,10 +19,12 @@ import {
   ownerOf,
   Person,
   Position,
+  playerHunger,
   Residence,
   Rider,
   ScriptedLook,
   Settler,
+  SettlerNeeds,
   Signpost,
   Stance,
   setCustomRules,
@@ -37,6 +39,7 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { ONE, playerCommand, type Simulation } from '../../../../src/index.js';
 import { hexDistance, nodeOfPosition } from '../../../../src/nav/halfcell.js';
 import { createSignpost, signpostNetwork } from '../../../../src/systems/index.js';
+import { uncountedHunger } from '../../../../src/systems/lifecycle/needs/levels.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../../src/systems/lifecycle/needs/system.js';
 import { ANIMAL_ADULT_AGE_TICKS } from '../../../../src/systems/livestock/growth.js';
 import type { MissionResultOp } from '../../../../src/systems/missions/index.js';
@@ -123,6 +126,9 @@ const SET_HUMAN: Extract<MissionResultOp, { opcode: 'SetHuman' }> = {
   humanId: 77,
   behaviour: 33,
 };
+
+/** Long enough for a bar to fall by more than its rounding. */
+const HUNGRY_TICKS = 100;
 
 describe('the spawn results', () => {
   it('places one settler for the owner, id and behaviour mask the line names', () => {
@@ -365,6 +371,18 @@ describe('the ownership results', () => {
     expect(ownerOf(sim.world, moved)).toBe(4);
     expect(sim.world.has(moved, Residence)).toBe(false);
     expect(sim.world.has(moved, CoinDrillOrder)).toBe(false);
+  });
+
+  it('leaves the hunger of the time before the handover with the old owner', () => {
+    const { sim, moved } = housed([{ opcode: 'ChangeHumanPlayerId', humanId: 77, player: 4 }]);
+    sim.run(HUNGRY_TICKS);
+    const lostBy = (player: number): number => playerHunger(sim.world, player).lost.fighterTime;
+    const counted = lostBy(2);
+    const uncounted = uncountedHunger(sim.world.get(moved, SettlerNeeds), sim.tick);
+    expect(uncounted).toBeGreaterThan(0);
+    runLoadPass(sim);
+    expect(ownerOf(sim.world, moved)).toBe(4);
+    expect(lostBy(2)).toBe(counted + uncounted);
   });
 
   it("resizes a handed human's pool to his new seat's hitpoint rule, keeping his share of it", () => {

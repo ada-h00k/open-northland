@@ -2222,7 +2222,7 @@ export const deGame = {
       saverDetail: '{percent} weniger Nahrung verbraucht. Eine Einheit spart {each} Nahrung.',
       saverIdle: 'Im gewählten Zeitraum nicht genutzt. Eine Einheit spart {each} Nahrung.',
       saversTip:
-        'Wie viel weniger Nahrung dank dieser Waren verbraucht wird. Eine Schätzung: die Energie, die sie gegeben oder gespart haben, umgerechnet in durchschnittliche Mahlzeiten. Ausdauer zählt hier nicht.',
+        'Wie viel weniger Nahrung dank dieser Waren verbraucht wird. Eine Schätzung: die Energie, die sie gegeben oder gespart haben, umgerechnet in durchschnittliche Mahlzeiten. Kondition zählt hier nicht.',
       saversEmpty: 'Met, Gewürze oder Proviant wurden noch nicht verbraucht.',
       saverTips: {
         relief: 'Ein Schluck verlangsamt den Energieverlust für einige Minuten.',
