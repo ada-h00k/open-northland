@@ -4,7 +4,6 @@ export const deKnowledge = {
     unavailable: 'Für das Wissen fehlen dieser Kopie noch die Spieldaten.',
   },
   shell: {
-    title: 'Wissen',
     tabs: {
       goods: 'Waren',
       buildings: 'Gebäude',
@@ -86,7 +85,6 @@ export const deKnowledge = {
       armour: 'Bewaffnung · Rüstung',
       job: 'Beruf',
       jobReligion: 'Beruf · braucht Religion bei der Arbeit',
-      soldier: 'Soldat',
       hero: 'Held',
       vehicle: 'Fahrzeug',
       animal: 'Tier',
@@ -141,7 +139,6 @@ export const deKnowledge = {
       timeToKill: 'Zeit bis zum Tod',
       protection: 'Schutz',
       moreColumns: 'Weitere Spalten',
-      trait: 'Eigenschaft',
     },
     weapon: {
       obtain: 'So bekommst du sie',
@@ -173,7 +170,6 @@ export const deKnowledge = {
       note: 'Ohne Boni. Schutz: so viel weniger Schaden kommt durch als ohne Rüstung.',
       slows: 'Bremst',
       slowsNot: 'bremst nicht',
-      durability: 'Haltbarkeit',
     },
     good: {
       effect: 'Wirkung',

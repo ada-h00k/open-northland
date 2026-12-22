@@ -4,7 +4,6 @@ export const chsKnowledge = {
     unavailable: '这份游戏副本还没有知识所需的数据。',
   },
   shell: {
-    title: '知识',
     tabs: { goods: '物资', buildings: '建筑', encyclopedia: '百科', mechanics: '机制' },
     tabsLabel: '知识分类',
     back: '返回',
@@ -80,7 +79,6 @@ export const chsKnowledge = {
       armour: '军备 · 护甲',
       job: '职业',
       jobReligion: '职业 · 工作需要信仰',
-      soldier: '士兵',
       hero: '英雄',
       vehicle: '载具',
       animal: '动物',
@@ -122,7 +120,6 @@ export const chsKnowledge = {
       timeToKill: '击杀用时',
       protection: '防护',
       moreColumns: '其余列',
-      trait: '项目',
     },
     weapon: {
       obtain: '获取方式',
@@ -154,7 +151,6 @@ export const chsKnowledge = {
       note: '不含加成。防护指比无甲少受多少伤害。',
       slows: '减速',
       slowsNot: '不减速',
-      durability: '耐久',
     },
     good: {
       effect: '效果',

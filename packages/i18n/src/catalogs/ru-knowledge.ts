@@ -4,7 +4,6 @@ export const ruKnowledge = {
     unavailable: 'Для Знаний нужны данные игры, которых в этой копии пока нет.',
   },
   shell: {
-    title: 'Знания',
     tabs: { goods: 'Товары', buildings: 'Здания', encyclopedia: 'Энциклопедия', mechanics: 'Механики' },
     tabsLabel: 'Разделы Знаний',
     back: 'Назад',
@@ -81,7 +80,6 @@ export const ruKnowledge = {
       armour: 'Вооружение · Доспехи',
       job: 'Профессия',
       jobReligion: 'Профессия · работа тратит Религию',
-      soldier: 'Солдат',
       hero: 'Герой',
       vehicle: 'Машина',
       animal: 'Животное',
@@ -123,7 +121,6 @@ export const ruKnowledge = {
       timeToKill: 'Время до смерти',
       protection: 'Защита',
       moreColumns: 'Остальные столбцы',
-      trait: 'Параметр',
     },
     weapon: {
       obtain: 'Как получить',
@@ -155,7 +152,6 @@ export const ruKnowledge = {
       note: 'Без бонусов. Защита показывает, насколько урон меньше, чем без доспехов.',
       slows: 'Замедляет',
       slowsNot: 'не замедляет',
-      durability: 'Прочность',
     },
     good: {
       effect: 'Действие',

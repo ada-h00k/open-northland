@@ -4,7 +4,6 @@ export const plKnowledge = {
     unavailable: 'Wiedza potrzebuje danych gry, których ta kopia jeszcze nie ma.',
   },
   shell: {
-    title: 'Wiedza',
     tabs: { goods: 'Towary', buildings: 'Budynki', encyclopedia: 'Encyklopedia', mechanics: 'Mechaniki' },
     tabsLabel: 'Działy Wiedzy',
     back: 'Wróć',
@@ -81,7 +80,6 @@ export const plKnowledge = {
       armour: 'Uzbrojenie · Pancerz',
       job: 'Zawód',
       jobReligion: 'Zawód · wymaga wiary przy pracy',
-      soldier: 'Żołnierz',
       hero: 'Bohater',
       vehicle: 'Pojazd',
       animal: 'Zwierzę',
@@ -123,7 +121,6 @@ export const plKnowledge = {
       timeToKill: 'Czas zabicia',
       protection: 'Ochrona',
       moreColumns: 'Reszta kolumn',
-      trait: 'Cecha',
     },
     weapon: {
       obtain: 'Jak zdobyć',
@@ -155,7 +152,6 @@ export const plKnowledge = {
       note: 'Bez bonusów. Ochrona to ile mniej wchodzi niż bez pancerza.',
       slows: 'Spowalnia',
       slowsNot: 'nie spowalnia',
-      durability: 'Trwałość',
     },
     good: {
       effect: 'Działanie',

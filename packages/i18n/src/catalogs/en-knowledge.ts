@@ -4,7 +4,6 @@ export const enKnowledge = {
     unavailable: 'Knowledge needs the game data, which this copy does not have yet.',
   },
   shell: {
-    title: 'Knowledge',
     tabs: { goods: 'Goods', buildings: 'Buildings', encyclopedia: 'Encyclopedia', mechanics: 'Mechanics' },
     tabsLabel: 'Knowledge sections',
     back: 'Back',
@@ -81,7 +80,6 @@ export const enKnowledge = {
       armour: 'Arms · Armour',
       job: 'Profession',
       jobReligion: 'Profession · work costs Religion',
-      soldier: 'Soldier',
       hero: 'Hero',
       vehicle: 'Vehicle',
       animal: 'Animal',
@@ -123,7 +121,6 @@ export const enKnowledge = {
       timeToKill: 'Time to kill',
       protection: 'Protection',
       moreColumns: 'Other columns',
-      trait: 'Trait',
     },
     weapon: {
       obtain: 'How to get it',
@@ -155,7 +152,6 @@ export const enKnowledge = {
       note: 'Without bonuses. Protection is how much less damage gets through than with no armour.',
       slows: 'Slows by',
       slowsNot: 'does not slow',
-      durability: 'Durability',
     },
     good: {
       effect: 'Effect',

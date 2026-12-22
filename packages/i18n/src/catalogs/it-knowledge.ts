@@ -4,7 +4,6 @@ export const itKnowledge = {
     unavailable: 'Il Sapere richiede i dati del gioco, che questa copia non ha ancora.',
   },
   shell: {
-    title: 'Sapere',
     tabs: {
       goods: 'Merci',
       buildings: 'Edifici',
@@ -86,7 +85,6 @@ export const itKnowledge = {
       armour: 'Armi · Armatura',
       job: 'Professione',
       jobReligion: 'Professione · il lavoro consuma religione',
-      soldier: 'Soldato',
       hero: 'Eroe',
       vehicle: 'Veicolo',
       animal: 'Animale',
@@ -141,7 +139,6 @@ export const itKnowledge = {
       timeToKill: 'Tempo per uccidere',
       protection: 'Protezione',
       moreColumns: 'Altre colonne',
-      trait: 'Caratteristica',
     },
     weapon: {
       obtain: 'Come ottenerla',
@@ -173,7 +170,6 @@ export const itKnowledge = {
       note: 'Senza bonus. La protezione indica quanto danno in meno passa rispetto a nessuna armatura.',
       slows: 'Rallenta di',
       slowsNot: 'non rallenta',
-      durability: 'Durata',
     },
     good: {
       effect: 'Effetto',

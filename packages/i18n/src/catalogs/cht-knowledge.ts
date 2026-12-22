@@ -4,7 +4,6 @@ export const chtKnowledge = {
     unavailable: '這份遊戲副本還沒有知識所需的資料。',
   },
   shell: {
-    title: '知識',
     tabs: { goods: '貨物', buildings: '建築', encyclopedia: '百科', mechanics: '機制' },
     tabsLabel: '知識分類',
     back: '返回',
@@ -80,7 +79,6 @@ export const chtKnowledge = {
       armour: '軍備 · 護甲',
       job: '職業',
       jobReligion: '職業 · 工作需要信仰',
-      soldier: '士兵',
       hero: '英雄',
       vehicle: '載具',
       animal: '動物',
@@ -122,7 +120,6 @@ export const chtKnowledge = {
       timeToKill: '擊殺用時',
       protection: '防護',
       moreColumns: '其餘列',
-      trait: '項目',
     },
     weapon: {
       obtain: '獲取方式',
@@ -154,7 +151,6 @@ export const chtKnowledge = {
       note: '不含加成。防護指比無甲少受多少傷害。',
       slows: '減速',
       slowsNot: '不減速',
-      durability: '耐久',
     },
     good: {
       effect: '效果',
