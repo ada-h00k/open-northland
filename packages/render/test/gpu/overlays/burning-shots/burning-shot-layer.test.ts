@@ -1,0 +1,130 @@
+import type { Entity, SimEvent } from '@open-northland/sim';
+import { Container, Texture } from 'pixi.js';
+import { describe, expect, it } from 'vitest';
+import { BURST_TICKS } from '../../../../src/data/effects/index.js';
+import { LightSiteList } from '../../../../src/data/lighting/light-sites.js';
+import { ONE } from '../../../../src/data/projection/index.js';
+import { VIEW_DETAILS } from '../../../../src/data/view-detail.js';
+import type { DamageEffectTextures } from '../../../../src/gpu/building-damage/effect-textures.js';
+import { BurningShotLayer } from '../../../../src/gpu/overlays/burning-shots/burning-shot-layer.js';
+import type { BurningShotFrame } from '../../../../src/gpu/overlays/burning-shots/frame.js';
+import { drawnGeometry, snapshotOf } from '../../../support/fixtures.js';
+
+const ARROW = 7;
+const STONE = 8;
+const FIRE = 9;
+const HOUSE = 20;
+const HOUSE_DEPTH = 5000;
+const TICK = 10;
+const FEET = { x: 300, y: 200 };
+const art = { flames: [Texture.EMPTY], smoke: [Texture.EMPTY] } as unknown as DamageEffectTextures;
+
+const shot = (id: number, fields: Record<string, unknown> = {}) => ({
+  id,
+  components: {
+    Projectile: {
+      originX: 2 * ONE,
+      originY: 4 * ONE,
+      aimX: 10 * ONE,
+      aimY: 4 * ONE,
+      launchTick: 0,
+      landTick: 2 * TICK,
+      munitionType: 1,
+      burning: true,
+      ...fields,
+    },
+  },
+});
+const groundFire = {
+  id: FIRE,
+  components: { GroundFire: { hx: 6, hy: 6, litTick: 0, outTick: 10 * TICK } },
+};
+const landing = {
+  projectile: STONE as Entity,
+  munitionType: 2,
+  burning: true as const,
+  at: { hx: 6, hy: 6 },
+};
+
+function fire() {
+  const parent = new Container();
+  const layer = new BurningShotLayer(parent, () => art);
+  const draw = (entities: Parameters<typeof snapshotOf>[0], over: Partial<BurningShotFrame> = {}) => {
+    layer.draw({
+      snapshot: snapshotOf(entities, TICK),
+      drawn: drawnGeometry({
+        anchorOf: () => FEET,
+        depthOf: (ref) => (ref === HOUSE ? HOUSE_DEPTH : undefined),
+      }),
+      elevation: { maxLift: 0, liftAt: () => 0, liftAtNode: () => 0 },
+      viewport: { minX: -1e6, maxX: 1e6, minY: -1e6, maxY: 1e6 },
+      detail: VIEW_DETAILS.minimal,
+      renderTime: TICK,
+      ...over,
+    });
+    const lights = new LightSiteList();
+    layer.collectLights(lights);
+    return {
+      shown: parent.children.filter((node) => node.visible),
+      lights: lights.sites.map(({ kind, seed }) => [kind, seed]),
+    };
+  };
+  return { layer, parent, draw };
+}
+
+describe('BurningShotLayer', () => {
+  it('burns and lights a burning shot the pool drew, and none it culled or one that is not alight', () => {
+    const { draw } = fire();
+    const stone = shot(STONE, { munitionType: 2, impact: {} });
+    expect(draw([shot(ARROW), stone]).lights).toEqual([
+      ['burningArrow', ARROW],
+      ['fire', STONE],
+    ]);
+    const culled = draw([shot(ARROW), stone], { drawn: drawnGeometry() });
+    expect(culled).toMatchObject({ shown: [], lights: [] });
+    expect(draw([shot(ARROW, { burning: false })]).shown).toEqual([]);
+  });
+
+  it('puts the fire out with the shot or the ground fire that leaves the snapshot, keeping its sprites', () => {
+    const { draw, parent } = fire();
+    expect(draw([shot(ARROW), groundFire]).shown.length).toBeGreaterThan(0);
+    const kept = parent.children.length;
+    expect(draw([])).toMatchObject({ shown: [], lights: [] });
+    draw([shot(ARROW), groundFire]);
+    expect(parent.children.length).toBe(kept);
+  });
+
+  it('shows no ground fire or landing the fog hides', () => {
+    const { layer, draw } = fire();
+    layer.ingest([{ kind: 'groundBurst', ...landing }], TICK);
+    expect(draw([groundFire], { fogVisible: () => false })).toMatchObject({ shown: [], lights: [] });
+    expect(draw([groundFire], { fogVisible: () => true }).lights).toEqual([
+      ['fire', FIRE],
+      ['fire', STONE],
+    ]);
+  });
+
+  it('draws a burst and the fire it leaves in front of the house the stone struck', () => {
+    const { layer, draw } = fire();
+    const struck: SimEvent = {
+      kind: 'projectileHit',
+      ...landing,
+      shooter: 1 as Entity,
+      target: HOUSE as Entity,
+      structure: true,
+      damage: 1,
+      targetMaxHealth: 10,
+    };
+    layer.ingest([struck, { kind: 'groundBurst', ...landing }], TICK);
+    const { shown } = draw([groundFire]);
+    expect(shown.length).toBeGreaterThan(0);
+    for (const sprite of shown) expect(sprite.zIndex).toBeGreaterThan(HOUSE_DEPTH);
+  });
+
+  it('forgets a burst once it has burned down', () => {
+    const { layer, draw } = fire();
+    layer.ingest([{ kind: 'groundBurst', ...landing }], TICK);
+    expect(draw([], { renderTime: TICK + BURST_TICKS - 1 }).lights).toEqual([['fire', STONE]]);
+    expect(draw([], { renderTime: TICK + BURST_TICKS })).toMatchObject({ shown: [], lights: [] });
+  });
+});

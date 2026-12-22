@@ -1,0 +1,55 @@
+import type { SimEvent } from '@open-northland/sim';
+import type { Container } from 'pixi.js';
+import type { LightSiteList } from '../../../data/lighting/light-sites.js';
+import type { DamageEffectTextures } from '../../building-damage/effect-textures.js';
+import { FireBrush } from './fire-brush.js';
+import { FlyingFire } from './flying-fire.js';
+import type { BurningShotFrame } from './frame.js';
+import { LandedFire } from './landed-fire.js';
+
+/**
+ * Everything a burning shot shows beyond the shot itself: the flame an arrow and a stone carry and the
+ * embers behind them, the fireball a burning stone bursts into, the fire it leaves on the ground while the
+ * sim's `GroundFire` burns, and the flame an arrow leaves where it lands. All of it Open Northland's own.
+ */
+export class BurningShotLayer {
+  private readonly brush: FireBrush;
+  private readonly flying: FlyingFire;
+  private readonly landed: LandedFire;
+
+  constructor(
+    spriteLayer: Container,
+    /** The shared smoke and fire art, asked for only once something burns; without it nothing draws. */
+    art: (() => DamageEffectTextures) | undefined,
+  ) {
+    this.brush = new FireBrush(spriteLayer, art);
+    this.flying = new FlyingFire(this.brush);
+    this.landed = new LandedFire(this.brush);
+  }
+
+  /** Take in the burning shots that came down this frame. */
+  ingest(events: readonly SimEvent[], tick: number): void {
+    this.landed.ingest(events, tick);
+  }
+
+  draw(frame: BurningShotFrame): void {
+    this.brush.begin(frame.renderTime);
+    this.landed.retireSpent(frame.renderTime);
+    this.flying.sync(frame);
+    if ((this.flying.burns() || this.landed.burns(frame.snapshot)) && this.brush.ready()) {
+      this.flying.draw(frame);
+      this.landed.draw(frame);
+    }
+    this.brush.end();
+  }
+
+  /** Hand the night's light pass what burned in the last drawn frame. */
+  collectLights(out: LightSiteList): void {
+    this.brush.collectLights(out);
+  }
+
+  destroy(): void {
+    this.brush.destroy();
+    this.flying.destroy();
+  }
+}

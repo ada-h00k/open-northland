@@ -12,6 +12,7 @@ import {
   shotPath,
   shotPoseAt,
   siegeShotsOf,
+  ticksFlownAsDrawn,
 } from '../../data/scene/index.js';
 import { type ParticleRef, particleFrame } from '../../data/sprites/index.js';
 import { type ElevationField, elevationLiftPerUnit, terrainLiftAtNode } from '../../data/terrain/index.js';
@@ -106,9 +107,7 @@ export class ShotLayer {
   ): void {
     for (const [ref, track] of this.tracks) {
       const { shot, path } = track;
-      // The pool draws each entity a tick behind the snapshot, sliding from its previous anchor; the stone
-      // keeps that pace, so it lands as the snapshot that drops it arrives.
-      const flown = frame.renderTime - SNAPSHOT_LAG_TICKS - shot.launchTick;
+      const flown = ticksFlownAsDrawn(shot, frame.renderTime);
       const trail = trails[shot.munitionType];
       if (flown > shot.flightTicks + (trail === undefined ? 0 : trailLifeTicks(trail)) + 1) {
         this.tracks.delete(ref);
@@ -279,8 +278,6 @@ interface ImpactSmoke {
   readonly lifetime: number;
 }
 
-/** The pool's one-tick draw lag behind the snapshot, which the stone keeps. */
-const SNAPSHOT_LAG_TICKS = 1;
 /** A trail puff's life: its shrinking frames once through, a tick each (approximation of the pacing). */
 function trailLifeTicks(trail: ParticleRef): number {
   return trail.valencies[0]?.length ?? 0;

@@ -16,6 +16,7 @@ import {
   readBuiltPct,
   readCraftWorkplace,
   readPosition,
+  readProjectileSiege,
   readStoreExchangeRef,
 } from './snapshot-readers/index.js';
 
@@ -306,8 +307,8 @@ export function burningArrowsOf(snapshot: WorldSnapshot): readonly number[] {
   if (cached !== undefined) return cached;
   let refs: number[] | undefined;
   for (const entity of entitiesWith(snapshot, 'Projectile')) {
-    const p = entity.components.Projectile as { burning?: unknown; impact?: unknown } | undefined;
-    if (p?.burning !== true || (p.impact !== undefined && p.impact !== null)) continue;
+    const p = entity.components.Projectile as { burning?: unknown } | undefined;
+    if (p?.burning !== true || readProjectileSiege(entity.components)) continue;
     refs ??= [];
     refs.push(entity.id);
   }

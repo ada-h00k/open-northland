@@ -103,6 +103,15 @@ export function shotPath(shot: SiegeShot, elevation: ElevationField | undefined)
   return { from, to, fromLift, toLift, peak };
 }
 
+/** The pool draws each entity a tick behind the snapshot, sliding from its previous anchor. */
+const POOL_LAG_TICKS = 1;
+
+/** Ticks a shot has flown as drawn at `renderTime`, negative before its launch. It keeps the pool's lag, so
+ *  it lands as the snapshot that drops it arrives. */
+export function ticksFlownAsDrawn(shot: SiegeShot, renderTime: number): number {
+  return renderTime - POOL_LAG_TICKS - shot.launchTick;
+}
+
 /** The shot's pose `flown` ticks after launch (fractional), clamped to the chord's ends, written into
  *  `out` when a caller passes one to reuse. */
 export function shotPoseAt(
