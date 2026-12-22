@@ -9,9 +9,12 @@ import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import { components, type EntitySnapshot, fx, ONE, systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type ActiveEffect, activeEffects } from '../../../../src/hud/details-panel/model/active-effects.js';
-import type { UnitPanelModelContext } from '../../../../src/hud/details-panel/model/context.js';
-import { sandboxCtx, snapshotOf } from '../../../support/sandbox.js';
+import {
+  type ActiveEffect,
+  activeEffects,
+} from '../../../../../src/hud/details-panel/model/active-effects/index.js';
+import type { UnitPanelModelContext } from '../../../../../src/hud/details-panel/model/context.js';
+import { sandboxCtx, snapshotOf } from '../../../../support/sandbox.js';
 
 /** A relief of 40% whose last eased drain pass is tick 119: 120 passes, ten seconds, from tick 0. */
 const RELIEF = { reliefPct: 40, reliefUntil: 119 } as const;
@@ -198,6 +201,79 @@ describe('active effects', () => {
       },
       { kind: 'chilled' },
     ]);
+  });
+
+  it('lists a root and poison with the time they still hold, nothing once the root has let go', () => {
+    const struck = soldier(
+      GOOD_SWORD_SHORT,
+      0,
+      {},
+      {
+        WalkRoot: { until: 3 * TICKS_PER_SECOND },
+        Poison: { pending: 90, perSecond: 20, strength: 1 },
+      },
+    );
+    expect(effectsOf(struck)).toMatchObject([
+      { kind: 'rooted', title: 'Przykuty', secondsLeft: 3 },
+      { kind: 'poisoned', text: 'Traci 20 Zdrowia na sekundę.', secondsLeft: 5 },
+    ]);
+    expect(kindsOf(effectsOf(struck, OWN, 3 * TICKS_PER_SECOND))).toEqual(['poisoned']);
+    const flags = MISSION_BEHAVIOUR.INVULNERABLE;
+    const unharmable = { ...struck, components: { ...struck.components, MissionBehaviour: { flags } } };
+    expect(kindsOf(effectsOf(unharmable))).toEqual(['rooted', 'unharmable']);
+  });
+
+  it('lists a ground fire for whoever stands on its seven map points outdoors', () => {
+    const fire = (hx: number): EntitySnapshot => ({
+      id: TEMPLE_ID,
+      components: { GroundFire: { hx, hy: 0, litTick: 0, outTick: 7 * TICKS_PER_SECOND } },
+    });
+    const inFire = (ent: EntitySnapshot, hx: number) =>
+      activeEffects(sandboxCtx(), snapshotOf([ent, fire(hx)]), ent, OWN);
+    expect(inFire(standing(), 1)).toMatchObject([{ kind: 'burning', until: 'Ogień zgaśnie za 0:07.' }]);
+    expect(inFire(standing(), 2)).toEqual([]);
+    expect(inFire(standing({}, { Resting: { at: 9 } }), 0)).toEqual([]);
+  });
+
+  it('lists a rage by its paces and the weakness after it apart', () => {
+    const until = 4 * TICKS_PER_SECOND;
+    const rage = (phase: string, pace: number, damageTakenPct: number) =>
+      effectsOf(
+        soldier(
+          GOOD_SWORD_SHORT,
+          0,
+          {},
+          { Rage: { phase, until, attackPacePct: pace, walkPacePct: pace, damageTakenPct } },
+        ),
+      );
+    expect(rage('raging', 130, 75)).toMatchObject([
+      {
+        kind: 'raging',
+        text: 'Atakuje o 30% szybciej, chodzi o 30% szybciej i otrzymuje o 25% mniej obrażeń.',
+        secondsLeft: 4,
+      },
+    ]);
+    expect(rage('spent', 75, 100)).toMatchObject([
+      { kind: 'weakened', text: 'Po szale atakuje o 25% wolniej i chodzi o 25% wolniej.', secondsLeft: 4 },
+    ]);
+  });
+
+  it('lists a ward against arrows, a balm at work and a held company bar', () => {
+    const helped = soldier(
+      GOOD_SWORD_SHORT,
+      0,
+      { companyHeldThrough: 2 * TICKS_PER_SECOND },
+      {
+        ArrowWard: { until: TICKS_PER_SECOND, chancePct: 70 },
+        Mending: { pending: 100, secondsLeft: 20 },
+      },
+    );
+    expect(effectsOf(helped)).toMatchObject([
+      { kind: 'warded', text: 'Każda strzała ma 70% szans się od niego odbić.', secondsLeft: 1 },
+      { kind: 'mending', text: 'Balsam Leczniczy przywraca 5 Zdrowia na sekundę.', secondsLeft: 20 },
+      { kind: 'merry', secondsLeft: 2 },
+    ]);
+    expect(kindsOf(effectsOf(helped, { needs: false, foreign: true }))).toEqual(['warded', 'mending']);
   });
 
   it('lists an empty Religion bar for a trade whose work costs Religion alone', () => {

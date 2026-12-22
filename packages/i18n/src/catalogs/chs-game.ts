@@ -529,6 +529,19 @@ export const chsGame = {
       more: '另有 {count} 个状态',
       frozen: { title: '冰冻', text: '无法移动、战斗或工作。' },
       stunned: { title: '眩晕', text: '无法移动或战斗。' },
+      rooted: {
+        title: '定身',
+        text: '无法行走，但仍可在原地战斗和工作。',
+      },
+      poisoned: {
+        title: '中毒',
+        text: '每秒失去 {hp} 点生命值。',
+      },
+      burning: {
+        title: '身处火中',
+        text: '站在火焰中时每秒失去生命值。',
+        until: '火焰将在 {time} 后熄灭。',
+      },
       starving: {
         title: '饥饿',
         text: '每秒失去 {hp} 点生命值。',
@@ -540,6 +553,10 @@ export const chsGame = {
         text: '行走慢 {walk}%，攻击慢 {attack}%。',
         textAim: '行走慢 {walk}%，攻击慢 {attack}%。命中率降低 {aim} 个百分点。',
         until: '耐力回升到 {pct}% 以上时消失。',
+      },
+      weakened: {
+        title: '虚弱',
+        text: '狂暴过后，攻击慢 {attack}%，行走慢 {walk}%。',
       },
       chilled: { title: '受寒', text: '行走、战斗和工作慢 {pct}%。再受寒霜攻击可能被冰冻。' },
       faithless: {
@@ -553,7 +570,23 @@ export const chsGame = {
         textReligion: '生命值每秒增加 {hp} 点，最高可达 {max}%；信仰最高恢复到 {religion}%。',
         until: '在神庙附近有效。',
       },
+      raging: {
+        title: '狂暴',
+        text: '攻击快 {attack}%，行走快 {walk}%，所受伤害减少 {taken}%。',
+      },
+      warded: {
+        title: '防箭',
+        text: '每支箭有 {pct}% 几率被弹开。',
+      },
+      mending: {
+        title: '治疗中',
+        text: '治疗药膏每秒恢复 {hp} 点生命值。',
+      },
       relief: { title: '精神振奋', text: '喝过蜂蜜酒或吃过干粮后，体力和耐力下降减慢 {pct}%。' },
+      merry: {
+        title: '愉快',
+        text: '喝过啤酒后，社交不会下降。',
+      },
       byMap: {
         frostBlows: { title: '寒霜攻击', text: '攻击和射击会让目标受寒，并可能将其冰冻。' },
         needsNothing: { title: '没有需求', text: '体力、耐力、社交和信仰都不会变化。' },

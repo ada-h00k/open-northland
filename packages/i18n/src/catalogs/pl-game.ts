@@ -536,6 +536,19 @@ export const plGame = {
         title: 'Ogłuszony',
         text: 'Nie może się ruszać ani walczyć.',
       },
+      rooted: {
+        title: 'Przykuty',
+        text: 'Nie może chodzić, ale walczy i pracuje w miejscu.',
+      },
+      poisoned: {
+        title: 'Zatruty',
+        text: 'Traci {hp} Zdrowia na sekundę.',
+      },
+      burning: {
+        title: 'W ogniu',
+        text: 'Traci Zdrowie co sekundę, dopóki stoi w płomieniach.',
+        until: 'Ogień zgaśnie za {time}.',
+      },
       starving: {
         title: 'Wygłodzony',
         text: 'Traci {hp} Zdrowia na sekundę.',
@@ -547,6 +560,10 @@ export const plGame = {
         text: 'Chodzi o {walk}% wolniej i atakuje o {attack}% wolniej.',
         textAim: 'Chodzi o {walk}% wolniej i atakuje o {attack}% wolniej. Celność spada o {aim} pkt.',
         until: 'Mija, gdy Wytrzymałość wzrośnie powyżej {pct}%.',
+      },
+      weakened: {
+        title: 'Osłabiony',
+        text: 'Po szale atakuje o {attack}% wolniej i chodzi o {walk}% wolniej.',
       },
       chilled: {
         title: 'Wychłodzony',
@@ -563,9 +580,25 @@ export const plGame = {
         textReligion: 'Zdrowie rośnie o {hp} na sekundę, nawet do {max}%, a Religia do {religion}%.',
         until: 'Działa w pobliżu Świątyni.',
       },
+      raging: {
+        title: 'W szale',
+        text: 'Atakuje o {attack}% szybciej, chodzi o {walk}% szybciej i otrzymuje o {taken}% mniej obrażeń.',
+      },
+      warded: {
+        title: 'Chroniony przed strzałami',
+        text: 'Każda strzała ma {pct}% szans się od niego odbić.',
+      },
+      mending: {
+        title: 'Leczony',
+        text: 'Balsam Leczniczy przywraca {hp} Zdrowia na sekundę.',
+      },
       relief: {
         title: 'Pokrzepiony',
         text: 'Po Miodzie pitnym lub Prowiancie Energia i Wytrzymałość spadają o {pct}% wolniej.',
+      },
+      merry: {
+        title: 'Rozweselony',
+        text: 'Po Piwie Towarzystwo nie spada.',
       },
       byMap: {
         frostBlows: {

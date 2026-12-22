@@ -542,6 +542,19 @@ export const itGame = {
         title: 'Stordito',
         text: 'Non può muoversi né combattere.',
       },
+      rooted: {
+        title: 'Inchiodato',
+        text: 'Non può camminare, ma combatte e lavora sul posto.',
+      },
+      poisoned: {
+        title: 'Avvelenato',
+        text: 'Perde {hp} di Salute al secondo.',
+      },
+      burning: {
+        title: 'Tra le fiamme',
+        text: 'Perde Salute ogni secondo finché resta nel fuoco.',
+        until: 'Il fuoco si spegne tra {time}.',
+      },
       starving: {
         title: 'Affamato',
         text: 'Perde {hp} di Salute al secondo.',
@@ -554,6 +567,10 @@ export const itGame = {
         textAim:
           'Cammina il {walk}% più lentamente e attacca il {attack}% più lentamente. La Precisione cala di {aim} punti.',
         until: 'Finisce quando la Resistenza supera il {pct}%.',
+      },
+      weakened: {
+        title: 'Indebolito',
+        text: 'Dopo la furia attacca il {attack}% più lentamente e cammina il {walk}% più lentamente.',
       },
       chilled: {
         title: 'Infreddolito',
@@ -571,9 +588,25 @@ export const itGame = {
           'La Salute sale di {hp} al secondo, fino al {max}%, e la Religione fino al {religion}%.',
         until: 'Agisce vicino a un Tempio.',
       },
+      raging: {
+        title: 'Infuriato',
+        text: 'Attacca il {attack}% più velocemente, cammina il {walk}% più velocemente e subisce il {taken}% di danni in meno.',
+      },
+      warded: {
+        title: 'Protetto dalle frecce',
+        text: 'Ogni freccia ha il {pct}% di probabilità di rimbalzare.',
+      },
+      mending: {
+        title: 'In guarigione',
+        text: 'Il Balsamo curativo ripristina {hp} di Salute al secondo.',
+      },
       relief: {
         title: 'Rinvigorito',
         text: 'Dopo Idromele o Provviste, Energia e Resistenza calano il {pct}% più lentamente.',
+      },
+      merry: {
+        title: 'Allegro',
+        text: 'Dopo la Birra la Socialità non cala.',
       },
       byMap: {
         frostBlows: {

@@ -22,7 +22,7 @@ import {
   stanceModeOf,
 } from '@open-northland/world/game/snapshot/index';
 import { ownedByAnotherSeat, pickableSeat } from '@open-northland/world/game/viewer-seat';
-import { type ActiveEffect, activeEffects } from './active-effects.js';
+import { type ActiveEffect, activeEffects } from './active-effects/index.js';
 import type { PanelBar } from './bars.js';
 import {
   animalFormSpeciesName,

@@ -575,6 +575,19 @@ export const deGame = {
         title: 'Betäubt',
         text: 'Kann sich nicht bewegen und nicht kämpfen.',
       },
+      rooted: {
+        title: 'Festgehalten',
+        text: 'Kann nicht gehen, kämpft und arbeitet aber an Ort und Stelle.',
+      },
+      poisoned: {
+        title: 'Vergiftet',
+        text: 'Verliert {hp} Gesundheit pro Sekunde.',
+      },
+      burning: {
+        title: 'Im Feuer',
+        text: 'Verliert jede Sekunde Gesundheit, solange er in den Flammen steht.',
+        until: 'Das Feuer erlischt in {time}.',
+      },
       starving: {
         title: 'Ausgehungert',
         text: 'Verliert {hp} Gesundheit pro Sekunde.',
@@ -587,6 +600,10 @@ export const deGame = {
         textAim:
           'Geht {walk}% langsamer und greift {attack}% langsamer an. Die Treffsicherheit sinkt um {aim} Punkte.',
         until: 'Endet, sobald die Kondition über {pct}% steigt.',
+      },
+      weakened: {
+        title: 'Geschwächt',
+        text: 'Greift nach der Raserei {attack}% langsamer an und geht {walk}% langsamer.',
       },
       chilled: {
         title: 'Unterkühlt',
@@ -604,9 +621,25 @@ export const deGame = {
           'Die Gesundheit steigt um {hp} pro Sekunde, bis auf {max}%, und die Religion bis auf {religion}%.',
         until: 'Wirkt in der Nähe eines Tempels.',
       },
+      raging: {
+        title: 'In Raserei',
+        text: 'Greift {attack}% schneller an, geht {walk}% schneller und erleidet {taken}% weniger Schaden.',
+      },
+      warded: {
+        title: 'Vor Pfeilen geschützt',
+        text: 'Jeder Pfeil prallt mit {pct}% Wahrscheinlichkeit ab.',
+      },
+      mending: {
+        title: 'Heilt',
+        text: 'Der Heilbalsam stellt {hp} Gesundheit pro Sekunde wieder her.',
+      },
       relief: {
         title: 'Gestärkt',
         text: 'Nach Met oder Proviant sinken Energie und Kondition {pct}% langsamer.',
+      },
+      merry: {
+        title: 'Vergnügt',
+        text: 'Nach Bier sinkt die Soziale Motivation nicht.',
       },
       byMap: {
         frostBlows: {

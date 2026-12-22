@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ACTIVE_EFFECT_ORDER,
   type ActiveEffect,
-} from '../../../../src/hud/details-panel/model/active-effects.js';
+} from '../../../../src/hud/details-panel/model/active-effects/index.js';
 import {
   cellLines,
   EFFECT_STRIP_CELLS,

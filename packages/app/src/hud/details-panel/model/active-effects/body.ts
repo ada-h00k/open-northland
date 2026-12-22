@@ -1,0 +1,163 @@
+import { hexDistanceBetween } from '@open-northland/data';
+import { formatMessage, messages } from '@open-northland/i18n';
+import { components, entitiesWith, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+import { mendingOf, num, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
+import { countdownText } from '../../../countdown.js';
+import type { Comp } from '../context.js';
+import { type ActiveEffect, effect } from './effect.js';
+import { isUnharmed, nodeOf } from './person.js';
+
+const PERCENT = 100;
+/** How far from its centre a ground fire burns, in map points: the one it lies on and the six around. */
+const GROUND_FIRE_REACH = 1;
+
+/** What is at work in the person's body, whoever looks: what holds or slows it, wounds it or heals it. */
+export function bodyEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): readonly ActiveEffect[] {
+  const { tick } = snapshot;
+  const comps = ent.components as Comp;
+  const effects: ActiveEffect[] = [];
+  const held = heldEffect(comps, tick);
+  if (held !== null) effects.push(held);
+  const chilled = held?.kind === 'frozen' ? null : chilledEffect(comps, tick);
+  if (chilled !== null) effects.push(chilled);
+  effects.push(...woundEffects(snapshot, ent), ...draughtEffects(ent, tick));
+  return effects;
+}
+
+/** A body that cannot act: frozen solid until the ice lets go, or stunned by a critical hit until the stun
+ *  has run. */
+function heldEffect(comps: Comp, tick: number): ActiveEffect | null {
+  const copy = messages().hud.effects;
+  const atomic = comps.CurrentAtomic as { effect?: { kind?: unknown }; duration?: unknown } | undefined;
+  switch (atomic?.effect?.kind) {
+    case 'frozen': {
+      const until = num((comps.Frost as { tick?: unknown } | undefined)?.tick) ?? tick;
+      return effect('frozen', copy.frozen, { secondsLeft: Math.max(0, until - tick) / TICKS_PER_SECOND });
+    }
+    case 'stunned': {
+      const clock = comps.AtomicClock as components.AtomicClockState | undefined;
+      const elapsed = clock === undefined ? 0 : components.atomicElapsed(clock, tick);
+      const left = Math.max(0, (num(atomic?.duration) ?? 0) - elapsed);
+      return effect('stunned', copy.stunned, { secondsLeft: left / TICKS_PER_SECOND });
+    }
+    default:
+      return null;
+  }
+}
+
+/** Frost short of freezing: it slows every pace by what it takes off until it has melted. */
+function chilledEffect(comps: Comp, tick: number): ActiveEffect | null {
+  const frost = comps.Frost as { amount?: unknown; tick?: unknown } | undefined;
+  const amount = num(frost?.amount);
+  const since = num(frost?.tick);
+  if (amount === undefined || since === undefined) return null;
+  const left = components.meltedFrost(amount, tick - since);
+  const pct = components.frostDragPct(left);
+  if (pct <= 0) return null;
+  const copy = messages().hud.effects.chilled;
+  return effect(
+    'chilled',
+    { title: copy.title, text: formatMessage(copy.text, { pct }) },
+    { secondsLeft: left / components.FROST_THAW_PER_TICK / TICKS_PER_SECOND },
+  );
+}
+
+/** What a thrown good, poison or a fire does to the body: no step, or Health lost every second. */
+function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffect[] {
+  const { tick } = snapshot;
+  const copy = messages().hud.effects;
+  const comps = ent.components as Comp;
+  const effects: ActiveEffect[] = [];
+  const rootedUntil = num((comps.WalkRoot as { until?: unknown } | undefined)?.until) ?? tick;
+  if (rootedUntil > tick) {
+    effects.push(effect('rooted', copy.rooted, { secondsLeft: (rootedUntil - tick) / TICKS_PER_SECOND }));
+  }
+  if (isUnharmed(snapshot, ent)) return effects;
+  const poison = comps.Poison as { pending?: unknown; perSecond?: unknown } | undefined;
+  const pending = num(poison?.pending);
+  const perSecond = num(poison?.perSecond);
+  if (pending !== undefined && perSecond !== undefined && perSecond > 0) {
+    effects.push(
+      effect(
+        'poisoned',
+        { title: copy.poisoned.title, text: formatMessage(copy.poisoned.text, { hp: perSecond }) },
+        { secondsLeft: Math.ceil(pending / perSecond) },
+      ),
+    );
+  }
+  const outTick = groundFireOutTick(snapshot, ent);
+  if (outTick > tick) {
+    const time = countdownText((outTick - tick) / TICKS_PER_SECOND);
+    effects.push(effect('burning', copy.burning, { until: formatMessage(copy.burning.until, { time }) }));
+  }
+  return effects;
+}
+
+/** The tick the last ground fire burning the person goes out, 0 outside every fire. */
+function groundFireOutTick(snapshot: WorldSnapshot, ent: SnapshotEntity): number {
+  const at = 'Resting' in ent.components ? undefined : nodeOf(snapshot, ent);
+  if (at === undefined) return 0;
+  let last = 0;
+  for (const { components: comps } of entitiesWith(snapshot, 'GroundFire')) {
+    const fire = comps.GroundFire as { hx?: unknown; hy?: unknown; outTick?: unknown } | undefined;
+    const hx = num(fire?.hx);
+    const hy = num(fire?.hy);
+    if (hx === undefined || hy === undefined) continue;
+    if (hexDistanceBetween(hx, hy, at.hx, at.hy) <= GROUND_FIRE_REACH) {
+      last = Math.max(last, num(fire?.outTick) ?? 0);
+    }
+  }
+  return last;
+}
+
+/** What a draught or a balm does in the body: a rage and the weakness after it, a ward against arrows,
+ *  slow healing. */
+function draughtEffects(ent: SnapshotEntity, tick: number): ActiveEffect[] {
+  const copy = messages().hud.effects;
+  const comps = ent.components as Comp;
+  const effects: ActiveEffect[] = [];
+  const rage = comps.Rage as
+    | Partial<Record<'phase' | 'until' | 'attackPacePct' | 'walkPacePct' | 'damageTakenPct', unknown>>
+    | undefined;
+  const rageUntil = num(rage?.until) ?? tick;
+  if (rageUntil > tick) {
+    const raging = rage?.phase === 'raging';
+    const kind = raging ? 'raging' : 'weakened';
+    const attack = Math.abs((num(rage?.attackPacePct) ?? PERCENT) - PERCENT);
+    const walk = Math.abs((num(rage?.walkPacePct) ?? PERCENT) - PERCENT);
+    const taken = PERCENT - (num(rage?.damageTakenPct) ?? PERCENT);
+    const { title, text } = copy[kind];
+    effects.push(
+      effect(
+        kind,
+        { title, text: formatMessage(text, { attack, walk, taken }) },
+        { secondsLeft: (rageUntil - tick) / TICKS_PER_SECOND },
+      ),
+    );
+  }
+  const ward = comps.ArrowWard as { until?: unknown; chancePct?: unknown } | undefined;
+  const wardUntil = num(ward?.until) ?? tick;
+  if (wardUntil > tick) {
+    effects.push(
+      effect(
+        'warded',
+        {
+          title: copy.warded.title,
+          text: formatMessage(copy.warded.text, { pct: num(ward?.chancePct) ?? 0 }),
+        },
+        { secondsLeft: (wardUntil - tick) / TICKS_PER_SECOND },
+      ),
+    );
+  }
+  const mending = mendingOf(ent);
+  if (mending !== undefined) {
+    effects.push(
+      effect(
+        'mending',
+        { title: copy.mending.title, text: formatMessage(copy.mending.text, { hp: mending.perSecond }) },
+        { secondsLeft: num((comps.Mending as { secondsLeft?: unknown }).secondsLeft) ?? 0 },
+      ),
+    );
+  }
+  return effects;
+}

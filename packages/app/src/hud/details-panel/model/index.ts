@@ -27,7 +27,7 @@ export {
   type ActiveEffect,
   type ActiveEffectKind,
   activeEffects,
-} from './active-effects.js';
+} from './active-effects/index.js';
 export { type PanelBar, remainingPct } from './bars.js';
 export {
   type BuildingOfferModel,

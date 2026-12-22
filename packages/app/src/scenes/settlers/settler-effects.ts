@@ -2,6 +2,7 @@ import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { JOB_SMITH } from '@open-northland/content/catalog/jobs';
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
+  cellAnchorNode,
   components,
   type Entity,
   type Fixed,
@@ -15,6 +16,7 @@ import {
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
+  CIVILIAN,
   type SandboxPerson,
   spawnSandboxSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
@@ -27,12 +29,14 @@ import type { SceneDefinition, StageOrder } from '../types.js';
  * exhausted bowman, a starving soldier, a chilled one, a frozen one, one the map's rules hold, one under
  * six states at once, which the strip sets in two columns, and one stunned for the whole scene. A smith with
  * no Religion left ends the row. The stage's buttons chill and freeze the cold ones again once their frost
- * has melted. The temple's blessing has a scene of its own (`temple-aura`).
+ * has melted. The second row holds what thrown goods, poison, fire and draughts do, each lasting the whole
+ * scene, and the rest of the map's rules. The temple's blessing has a scene of its own (`temple-aura`).
  */
 
 const MAP_W = 24;
-const MAP_H = 10;
+const MAP_H = 14;
 const ROW_Y = 4;
+const SECOND_ROW_Y = 8;
 const FIRST_X = 3;
 const STEP_X = 2;
 /** The row's places, west to east. */
@@ -48,11 +52,34 @@ const SLOT = {
   stunned: 8,
   faithless: 9,
 } as const;
-const VIEW = { focus: { x: FIRST_X + STEP_X * (SLOT.faithless / 2), y: ROW_Y }, zoom: 1.2 } as const;
+/** The second row's places, west to east. */
+const SECOND_SLOT = {
+  rooted: 0,
+  poisoned: 1,
+  burning: 2,
+  raging: 3,
+  weakened: 4,
+  warded: 5,
+  mending: 6,
+  merry: 7,
+  gifted: 8,
+  ageless: 9,
+} as const;
+const VIEW = {
+  focus: { x: FIRST_X + STEP_X * (SLOT.faithless / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
+  zoom: 1.2,
+} as const;
 const RUN_TICKS = 60;
 const HALF_FROST = components.FROST_FULL / 2;
-/** A stun long enough to read its tooltip, where a critical hit's own lasts three seconds. */
-const LASTING_STUN_TICKS = 600 * TICKS_PER_SECOND;
+/** Long enough to read a tooltip of a state that lasts seconds in play. */
+const LASTING_SECONDS = 600;
+const LASTING_TICKS = LASTING_SECONDS * TICKS_PER_SECOND;
+/** Poison and fire weak enough for their men to live through the scene. */
+const POISON_PER_SECOND = 2;
+const FIRE_DAMAGE = 100;
+const MENDING_PER_SECOND = 2;
+/** The share of a blow a body no longer raging takes: all of it. */
+const FULL_DAMAGE_PCT = 100;
 /** A bar with no deficit: full. */
 const FULL_BAR = fx.fromInt(0);
 /** Stamina a little past the level tiredness starts at, so the swordsman stays tired. */
@@ -64,16 +91,26 @@ const MAP_RULES =
   MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE;
 
 const CROWDING_RULES = MISSION_BEHAVIOUR.WALKS_SLOWLY | MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE;
+const GIFTS = MISSION_BEHAVIOUR.WALKS_FAST | MISSION_BEHAVIOUR.SHOES_DO_NOT_WEAR;
 
 const {
   addCurrentAtomic,
+  Age,
+  ArrowWard,
   CurrentAtomic,
+  GroundFire,
   Health,
+  Mending,
+  Poison,
+  Rage,
   SettlerNeeds,
   frostAt,
   isFrozen,
+  rootWalk,
+  setFrostBlows,
   setMissionBehaviour,
   tirednessOf,
+  WalkRoot,
 } = components;
 
 interface Cast {
@@ -87,11 +124,91 @@ interface Cast {
   readonly everything: Entity;
   readonly stunned: Entity;
   readonly faithless: Entity;
+  readonly second: SecondRow;
 }
+
+type SecondRow = Readonly<Record<keyof typeof SECOND_SLOT, Entity>>;
 
 const casts = new WeakMap<Simulation, Cast>();
 
 const columnOf = (slot: number): number => FIRST_X + STEP_X * slot;
+
+/** The second row, each man rested and fed so his state stands alone. */
+function buildSecondRow(sim: Simulation): SecondRow {
+  const { world, tick } = sim;
+  const until = tick + LASTING_TICKS;
+  const man = (who: SandboxPerson | number, slot: keyof typeof SECOND_SLOT): Entity => {
+    const e = spawnSandboxSettlerDirect(sim, who, columnOf(SECOND_SLOT[slot]), SECOND_ROW_Y, HUMAN_PLAYER);
+    sim.enqueueSetup({ kind: 'setRegeneration', entity: e, enabled: false });
+    const needs = systems.mutNeeds(world, e, tick);
+    needs.hunger = FULL_BAR;
+    needs.fatigue = FULL_BAR;
+    return e;
+  };
+  const equipOf = (slug: string) => sim.content.goods.find((good) => good.id === slug)?.equip;
+
+  const rooted = man(ARMED.shortSword, 'rooted');
+  rootWalk(world, rooted, until);
+  const poisoned = man(ARMED.shortSword, 'poisoned');
+  systems.poison(world, poisoned, POISON_PER_SECOND * LASTING_SECONDS, LASTING_SECONDS, null, null);
+  const burning = man(ARMED.shortSword, 'burning');
+  const at = cellAnchorNode(columnOf(SECOND_SLOT.burning), SECOND_ROW_Y);
+  world.add(world.create(), GroundFire, {
+    hx: at.hx,
+    hy: at.hy,
+    litTick: tick,
+    outTick: until,
+    source: burning,
+    player: null,
+    munitionType: 0,
+    damage: { 0: FIRE_DAMAGE },
+  });
+  const raging = man(ARMED.shortSword, 'raging');
+  const weakened = man(ARMED.shortSword, 'weakened');
+  const brew = sim.content.goods.find((good) => good.id === 'potion_berserker');
+  const rage = brew?.equip?.rage;
+  if (brew !== undefined && rage !== undefined) {
+    const { attackPacePct, walkPacePct, damageTakenPct } = rage;
+    const goodType = brew.typeId;
+    world.add(raging, Rage, {
+      phase: 'raging',
+      until,
+      goodType,
+      attackPacePct,
+      walkPacePct,
+      damageTakenPct,
+    });
+    world.add(weakened, Rage, {
+      phase: 'spent',
+      until,
+      goodType,
+      attackPacePct: rage.spentAttackPacePct,
+      walkPacePct: rage.spentWalkPacePct,
+      damageTakenPct: FULL_DAMAGE_PCT,
+    });
+  }
+  const warded = man(ARMED.shortSword, 'warded');
+  const ward = equipOf('potion_bark_skin')?.arrowWard;
+  if (ward !== undefined) {
+    world.add(warded, ArrowWard, { until, chancePct: ward.chancePct, soundType: ward.soundType });
+  }
+  const mending = man(ARMED.shortSword, 'mending');
+  const health = world.mut(mending, Health);
+  health.hitpoints = Math.trunc(health.max / 2);
+  world.add(mending, Mending, {
+    pending: MENDING_PER_SECOND * LASTING_SECONDS,
+    secondsLeft: LASTING_SECONDS,
+  });
+  const merry = man(JOB_SMITH, 'merry');
+  systems.mutNeeds(world, merry, tick).companyHeldThrough = until;
+  const gifted = man(ARMED.shortSword, 'gifted');
+  setFrostBlows(world, gifted, true);
+  setMissionBehaviour(world, gifted, GIFTS, true);
+  const ageless = man(CIVILIAN.boy, 'ageless');
+  world.mut(ageless, Age).ticks = systems.CHILD_AGE_TICKS;
+  setMissionBehaviour(world, ageless, MISSION_BEHAVIOUR.AGELESS, true);
+  return { rooted, poisoned, burning, raging, weakened, warded, mending, merry, gifted, ageless };
+}
 
 function build(sim: Simulation): void {
   const soldier = (who: SandboxPerson, slot: number): Entity => {
@@ -138,7 +255,7 @@ function build(sim: Simulation): void {
   needs(stunned, { fatigue: FULL_BAR, hunger: FULL_BAR });
   addCurrentAtomic(sim.world, stunned, {
     atomicId: systems.ATTACKED_ATOMIC_ID,
-    duration: LASTING_STUN_TICKS,
+    duration: LASTING_TICKS,
     effect: { kind: 'stunned' },
     targetEntity: null,
     targetTile: null,
@@ -157,6 +274,7 @@ function build(sim: Simulation): void {
     everything,
     stunned,
     faithless,
+    second: buildSecondRow(sim),
   });
 }
 
@@ -251,6 +369,24 @@ export const settlerEffectsScene: SceneDefinition = {
           cast !== undefined &&
           sim.world.tryGet(cast.stunned, CurrentAtomic)?.effect.kind === 'stunned' &&
           sim.world.get(cast.faithless, SettlerNeeds).piety === ONE
+        );
+      },
+    },
+    {
+      label: 'the second row keeps its wounds and draughts at work',
+      predicate: (sim) => {
+        const row = casts.get(sim)?.second;
+        if (row === undefined) return false;
+        const { world } = sim;
+        return (
+          world.has(row.rooted, WalkRoot) &&
+          world.has(row.poisoned, Poison) &&
+          world.get(row.burning, Health).hitpoints < world.get(row.burning, Health).max &&
+          world.tryGet(row.raging, Rage)?.phase === 'raging' &&
+          world.tryGet(row.weakened, Rage)?.phase === 'spent' &&
+          world.has(row.warded, ArrowWard) &&
+          world.has(row.mending, Mending) &&
+          systems.companyHeld(world.get(row.merry, SettlerNeeds), sim.tick)
         );
       },
     },

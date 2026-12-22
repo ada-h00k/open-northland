@@ -543,6 +543,19 @@ export const enGame = {
       more: 'More states: {count}',
       frozen: { title: 'Frozen', text: 'Cannot move, fight or work.' },
       stunned: { title: 'Stunned', text: 'Cannot move or fight.' },
+      rooted: {
+        title: 'Rooted',
+        text: 'Cannot walk, but fights and works on the spot.',
+      },
+      poisoned: {
+        title: 'Poisoned',
+        text: 'Loses {hp} Health a second.',
+      },
+      burning: {
+        title: 'On fire',
+        text: 'Loses Health every second while standing in the flames.',
+        until: 'The fire goes out in {time}.',
+      },
       starving: {
         title: 'Starving',
         text: 'Loses {hp} Health a second.',
@@ -554,6 +567,11 @@ export const enGame = {
         text: 'Walks {walk}% slower and attacks {attack}% slower.',
         textAim: 'Walks {walk}% slower and attacks {attack}% slower. Accuracy drops by {aim} points.',
         until: 'Ends once Stamina rises above {pct}%.',
+      },
+      /** The slack after a rage. */
+      weakened: {
+        title: 'Weakened',
+        text: 'After the rage, attacks {attack}% slower and walks {walk}% slower.',
       },
       chilled: {
         title: 'Chilled',
@@ -571,9 +589,25 @@ export const enGame = {
         textReligion: 'Health rises by {hp} a second, up to {max}%, and Religion up to {religion}%.',
         until: 'Works near a Temple.',
       },
+      raging: {
+        title: 'Raging',
+        text: 'Attacks {attack}% faster, walks {walk}% faster and takes {taken}% less damage.',
+      },
+      warded: {
+        title: 'Guarded from arrows',
+        text: 'Each arrow has a {pct}% chance to glance off.',
+      },
+      mending: {
+        title: 'Healing',
+        text: 'The Healing Balm restores {hp} Health a second.',
+      },
       relief: {
         title: 'Refreshed',
         text: 'After Mead or Provisions, Energy and Stamina drop {pct}% slower.',
+      },
+      merry: {
+        title: 'Merry',
+        text: 'After Beer, Social Motivation does not drop.',
       },
       /** What a map or its script set on the person. */
       byMap: {

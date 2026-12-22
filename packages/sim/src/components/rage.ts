@@ -15,7 +15,7 @@ export const Rage = defineComponent<{
   walkPacePct: number;
   damageTakenPct: number;
 }>('Rage', 'settlers', {
-  simOnlyFields: ['until', 'goodType', 'attackPacePct', 'walkPacePct', 'damageTakenPct'],
+  simOnlyFields: ['goodType'],
 });
 
 const PERCENT = 100;

@@ -197,6 +197,7 @@ export {
   COMPANY_DRAIN_DENOMINATOR,
   COMPANY_DRAIN_NUMERATOR,
   COMPANY_DRINK_UNITS,
+  companyHeld,
   DRAIN_RELIEF_DRINK_UNITS,
   drainReliefPctAt,
   drainReliefTicksLeft,

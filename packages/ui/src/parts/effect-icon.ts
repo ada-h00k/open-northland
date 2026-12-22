@@ -12,6 +12,16 @@ export const EFFECT_GLYPH = {
   stunned: glyph(
     '<path d="M10.5 13a2 2 0 0 1 4 0 4.2 4.2 0 0 1-8.4 0 6.5 6.5 0 0 1 13 0 8.5 8.5 0 0 1-8.5 8.5M5 2.5v5M2.5 5h5"/>',
   ),
+  /* A ball on its chain. */
+  rooted: glyph('<circle cx="8.5" cy="15.5" r="6"/><path d="m13 11.5 2-2"/><circle cx="18" cy="6" r="3.5"/>'),
+  /* A skull. */
+  poisoned: glyph(
+    '<path d="M12 3a8 8 0 0 0-8 8c0 2.8 1.5 4.6 3.5 5.8V21h9v-4.2c2-1.2 3.5-3 3.5-5.8a8 8 0 0 0-8-8ZM8.7 11.5v.5M15.3 11.5v.5M12 17.5V21"/>',
+  ),
+  /* A flame. */
+  burning: glyph(
+    '<path d="M12 2.5c1 4.5 7 6.5 7 12a7 7 0 0 1-14 0c0-2.8 1.5-4.8 2.8-6 0 2.5 1.2 3.8 2.5 3.8 0-3.5-.5-6.5 1.7-9.8Z"/>',
+  ),
   /* A fish picked to the bone. */
   starving: glyph(
     '<path d="M8 7.5C4.5 8 2.5 12 2.5 12s2 4 5.5 4.5ZM8 12h10M11 8.5v7M14.5 9.5v5M18 12l3.5-3.5v7Z"/>',
@@ -20,19 +30,35 @@ export const EFFECT_GLYPH = {
   spent: glyph(
     '<path d="M9 3.5c3.3 4.5 5 7.2 5 9.9a5 5 0 0 1-10 0c0-2.7 1.7-5.4 5-9.9ZM18 11.5c1.7 2.4 2.5 3.7 2.5 5.1a2.5 2.5 0 0 1-5 0c0-1.4.8-2.7 2.5-5.1Z"/>',
   ),
+  /* A blade sinking. */
+  weakened: glyph(
+    '<path d="M7 2.5 9.5 6v9h-5V6ZM2.5 15h9M7 15v6.5M14.5 8.5 18 12l3.5-3.5M14.5 14.5 18 18l3.5-3.5"/>',
+  ),
   /* The moon and a snore. */
   tired: glyph('<path d="M11 4a8.5 8.5 0 1 0 9.5 11.5A7.5 7.5 0 0 1 11 4ZM15.5 4H21l-5.5 6H21"/>'),
   /* A snowflake. */
   chilled: glyph('<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/>'),
   /* A candle gone out. */
   faithless: glyph('<path d="M8.5 12.5h7V21h-7ZM5 21h14M12 12.5V10M12 7.5c-2.5-1.7 2.5-3 0-5"/>'),
-  /* A flame with its rays. */
+  /* A sun. */
   blessed: glyph(
-    '<path d="M12 7.5c.8 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.6.8-2.8 1.6-3.6 0 1.6.8 2.4 1.6 2.4 0-2.4-.8-4.8.8-6.8ZM12 2v1.5M4.5 5.5 5.7 6.7M19.5 5.5l-1.2 1.2M2.5 13H4M20 13h1.5"/>',
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',
   ),
+  /* A blade rising. */
+  raging: glyph(
+    '<path d="M7 2.5 9.5 6v9h-5V6ZM2.5 15h9M7 15v6.5M14.5 9.5 18 6l3.5 3.5M14.5 15.5 18 12l3.5 3.5"/>',
+  ),
+  /* A shield that turns an arrow. */
+  warded: glyph('<path d="M12 3 19 5.5V12c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V5.5ZM9 14.5l6-6M11 8.5h4v4"/>'),
+  /* A healing cross. */
+  mending: glyph('<path d="M9 3.5h6V9h5.5v6H15v5.5H9V15H3.5V9H9Z"/>'),
   /* A foaming tankard. */
   relief: glyph(
     '<path d="M5 10v11h10.5V10M15.5 12.5H18a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2.5M5 10a2.3 2.3 0 0 1 .5-4.5 3.2 3.2 0 0 1 5.7-1.5 2.8 2.8 0 0 1 4.3 2.5A1.8 1.8 0 0 1 15.5 10ZM8.5 13.5v4M12 13.5v4"/>',
+  ),
+  /* A smile. */
+  merry: glyph(
+    '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.7 2.4 2.5 4 2.5s3-.8 4-2.5M9 9v.5M15 9v.5"/>',
   ),
   /* A blade beside a snowflake. */
   frostBlows: glyph('<path d="M7 2.5 9.5 6v9h-5V6ZM2.5 15h9M7 15v6.5M18 8v8M14.5 10l7 4M21.5 10l-7 4"/>'),

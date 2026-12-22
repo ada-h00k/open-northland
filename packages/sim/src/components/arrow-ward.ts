@@ -7,5 +7,5 @@ export const ArrowWard = defineComponent<{
   chancePct: number;
   soundType: number;
 }>('ArrowWard', 'settlers', {
-  simOnlyFields: ['until', 'chancePct', 'soundType'],
+  simOnlyFields: ['soundType'],
 });
