@@ -589,7 +589,7 @@ export const enGame = {
         unharmable: { title: 'Cannot be harmed', text: 'Blows, shots and hunger take no Health.' },
         slow: { title: 'Drags along', text: 'Walks {pct}% slower.' },
         fast: { title: 'Fleet of foot', text: 'Walks {pct}% faster.' },
-        noExperience: { title: 'Learns nothing', text: 'Gains no experience.' },
+        noExperience: { title: 'Learns nothing', text: 'Neither work nor fighting earns experience.' },
         shoesLast: { title: 'Boots that never wear', text: 'Walking does not wear the shoes out.' },
         ageless: { title: 'Never grows up', text: 'Stays a child.' },
       },

@@ -561,7 +561,7 @@ export const chsGame = {
         unharmable: { title: '刀枪不入', text: '攻击、射击和饥饿都不会减少生命值。' },
         slow: { title: '步履蹒跚', text: '行走慢 {pct}%。' },
         fast: { title: '健步如飞', text: '行走快 {pct}%。' },
-        noExperience: { title: '学无所成', text: '不会获得经验。' },
+        noExperience: { title: '学无所成', text: '工作和战斗都不会带来经验。' },
         shoesLast: { title: '穿不坏的鞋', text: '走路不会磨损鞋子。' },
         ageless: { title: '长不大', text: '一直是孩子。' },
       },

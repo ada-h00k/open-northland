@@ -561,7 +561,7 @@ export const chtGame = {
         unharmable: { title: '刀槍不入', text: '攻擊、射擊和飢餓都不會減少生命值。' },
         slow: { title: '步履蹣跚', text: '行走慢 {pct}%。' },
         fast: { title: '健步如飛', text: '行走快 {pct}%。' },
-        noExperience: { title: '學無所成', text: '不會獲得經驗。' },
+        noExperience: { title: '學無所成', text: '工作和戰鬥都不會帶來經驗。' },
         shoesLast: { title: '穿不壞的鞋', text: '走路不會磨損鞋子。' },
         ageless: { title: '長不大', text: '一直是孩子。' },
       },

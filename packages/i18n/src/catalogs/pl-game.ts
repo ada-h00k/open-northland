@@ -580,7 +580,7 @@ export const plGame = {
         unharmable: { title: 'Nie do zranienia', text: 'Ciosy, strzały ani głód nie odbierają Zdrowia.' },
         slow: { title: 'Wlecze się', text: 'Chodzi o {pct}% wolniej.' },
         fast: { title: 'Pędzi co sił', text: 'Chodzi o {pct}% szybciej.' },
-        noExperience: { title: 'Nie nabiera wprawy', text: 'Nie zdobywa doświadczenia.' },
+        noExperience: { title: 'Nie nabiera wprawy', text: 'Ani praca, ani walka nie dają doświadczenia.' },
         shoesLast: { title: 'Buty nie do zdarcia', text: 'Chodzenie nie zużywa butów.' },
         ageless: { title: 'Nie dorasta', text: 'Pozostaje dzieckiem.' },
       },

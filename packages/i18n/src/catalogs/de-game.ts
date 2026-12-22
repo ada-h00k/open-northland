@@ -621,7 +621,7 @@ export const deGame = {
         unharmable: { title: 'Unverwundbar', text: 'Hiebe, Schüsse und Hunger kosten keine Gesundheit.' },
         slow: { title: 'Schleppt sich dahin', text: 'Geht {pct}% langsamer.' },
         fast: { title: 'Schnell zu Fuß', text: 'Geht {pct}% schneller.' },
-        noExperience: { title: 'Lernt nichts dazu', text: 'Sammelt keine Erfahrung.' },
+        noExperience: { title: 'Lernt nichts dazu', text: 'Weder Arbeit noch Kampf bringt Erfahrung.' },
         shoesLast: { title: 'Unverwüstliche Schuhe', text: 'Gehen nutzt die Schuhe nicht ab.' },
         ageless: { title: 'Wird nicht erwachsen', text: 'Bleibt ein Kind.' },
       },
