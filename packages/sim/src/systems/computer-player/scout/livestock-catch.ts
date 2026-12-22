@@ -1,5 +1,5 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { Building, Livestock, mapBriefOf, Owner, Position } from '../../../components/index.js';
+import { Building, Livestock, mapBriefOf, Owner, ownerOf, Position } from '../../../components/index.js';
 import { ONE } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
@@ -7,12 +7,13 @@ import { homeBuildings } from '../../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { interactionNode, routeRegions } from '../../footprint/index.js';
-import { claimableBy } from '../../livestock/index.js';
+import { claimableBy, freeStockOf, herdedFarms, herdOf, speciesGoodOf } from '../../livestock/index.js';
 import { peaceGroundFor } from '../../match/peace.js';
+import { livestockGoodOfTribe } from '../../readviews/index.js';
 import { forEachBuildingNear } from '../../spatial/buildings.js';
 import { playerSawNode, playerSeesNode } from '../../vision/gates.js';
 import { seatBaseOf } from '../base.js';
-import { seatKeepsSpeciesTribe, seatNation } from '../herd.js';
+import { HERD_PAIR, seatKeepsSpeciesTribe, seatNation } from '../herd.js';
 import { type ScoutDanger, scoutDanger } from './danger.js';
 import { scoutLostZones } from './lost-zones.js';
 
@@ -32,6 +33,12 @@ import { scoutLostZones } from './lost-zones.js';
  */
 export const SCOUT_CATCH_RADIUS_NODES = 160;
 
+/** How much nearer an animal, or a herd's start spot, of a species the seat keeps no breeding pair of ranks
+ *  (authored, owner ruling that Saracens breed sheep, cattle and goats at once): one sight radius of the
+ *  scout, so of the animals about him he takes the species the seat lacks first, and never crosses the map
+ *  for it. */
+export const LACKED_SPECIES_PULL_NODES = 30;
+
 /** The scout's next round-up errand: go after an animal the seat sees, or walk to a herd's start spot
  *  the seat has not yet looked at. */
 export type LivestockCatch =
@@ -42,9 +49,11 @@ export type LivestockCatch =
  * The seat's next round-up errand within {@link SCOUT_CATCH_RADIUS_NODES} of one of its STANDING buildings,
  * nearest first, ranked `(distance, entity id)`, the distance from the scout's node `scoutAt` when given
  * (owner ruling: the scout picks the animal close to him rather than crossing the settlement between a
- * sheep and a cow) and from the settlement otherwise: the {@link Livestock} creature it could claim and sees now,
+ * sheep and a cow) and from the settlement otherwise, {@link LACKED_SPECIES_PULL_NODES} less for a species
+ * the seat lacks: the {@link Livestock} creature it could claim and sees now,
  * wild stock and a rival's alike, the set contact actually claims (`livestock/capture.ts`); else the start
- * spot of a wild herd in the map brief that its sight never reached, where the herd may still graze. The
+ * spot of a wild herd in the map brief that its sight never reached, where the herd may still graze. A
+ * lacked species' spot ranking nearer goes before an animal of a species already kept. The
  * seat knows the herds' start layout, never where they moved since: a herd that left its spot is found again
  * only by seeing it. Null when nothing is in reach.
  *
@@ -93,8 +102,11 @@ export function nextLivestockCatch(
     forEachBuildingNear(world, ax, ay, SCOUT_CATCH_RADIUS_NODES, visit);
     return nearest;
   };
-  const nearOf = (node: HalfCellNode, settlement: number): number =>
-    scoutAt === null ? settlement : hexDistanceBetween(scoutAt.hx, scoutAt.hy, node.hx, node.hy);
+  const paired = pairedSpecies(world, ctx, player);
+  const lacks = (species: number | null): boolean => species !== null && !paired.has(species);
+  const nearOf = (node: HalfCellNode, settlement: number, lacked: boolean): number =>
+    (scoutAt === null ? settlement : hexDistanceBetween(scoutAt.hx, scoutAt.hy, node.hx, node.hy)) -
+    (lacked ? LACKED_SPECIES_PULL_NODES : 0);
   const animals: Candidate[] = [];
   const nation = seatNation(world, player);
   for (const e of world.query(Livestock, Position)) {
@@ -103,8 +115,9 @@ export function nextLivestockCatch(
     if (node === null || !terrain.inBounds(node.hx, node.hy)) continue;
     if (!playerSeesNode(ctx.fog, player, node.hx, node.hy)) continue;
     const distance = reach(node);
-    if (distance <= SCOUT_CATCH_RADIUS_NODES)
-      animals.push({ rank: e, entity: e, node, near: nearOf(node, distance) });
+    if (distance > SCOUT_CATCH_RADIUS_NODES) continue;
+    const lacked = lacks(speciesGoodOf(world, ctx, e));
+    animals.push({ rank: e, entity: e, node, lacked, near: nearOf(node, distance, lacked) });
   }
   const spots: Candidate[] = [];
   for (const [i, spot] of (mapBriefOf(world)?.livestock ?? []).entries()) {
@@ -112,8 +125,9 @@ export function nextLivestockCatch(
     if (!seatKeepsSpeciesTribe(world, ctx, player, spot.species)) continue;
     const node = { hx: spot.hx, hy: spot.hy };
     const distance = reach(node);
-    if (distance <= SCOUT_CATCH_RADIUS_NODES)
-      spots.push({ rank: i, entity: null, node, near: nearOf(node, distance) });
+    if (distance > SCOUT_CATCH_RADIUS_NODES) continue;
+    const lacked = lacks(livestockGoodOfTribe(ctx.content, spot.species));
+    spots.push({ rank: i, entity: null, node, lacked, near: nearOf(node, distance, lacked) });
   }
   if (animals.length === 0 && spots.length === 0) return null;
 
@@ -140,17 +154,40 @@ export function nextLivestockCatch(
     return null;
   };
   const animal = first(animals);
-  if (animal?.entity != null) return { kind: 'claim', animal: animal.entity };
+  if (animal?.entity != null) {
+    const wanted = animal.lacked ? null : first(spots.filter((spot) => spot.lacked));
+    return wanted !== null && wanted.near < animal.near
+      ? { kind: 'look', node: wanted.node }
+      : { kind: 'claim', animal: animal.entity };
+  }
   const spot = first(spots);
   return spot === null ? null : { kind: 'look', node: spot.node };
 }
 
+/** The species, by their goods, `player` owns a breeding pair ({@link HERD_PAIR}) of: its claimed stock no
+ *  farm holds and its farms' herds. Goats count on their own here, unlike in `seatHerdKept`. */
+function pairedSpecies(world: World, ctx: SystemContext, player: number): ReadonlySet<number> {
+  const counts = new Map<number, number>();
+  const count = (animals: readonly Entity[]): void => {
+    for (const animal of animals) {
+      const good = speciesGoodOf(world, ctx, animal);
+      if (good !== null) counts.set(good, (counts.get(good) ?? 0) + 1);
+    }
+  };
+  count(freeStockOf(world, player));
+  for (const farm of herdedFarms(world)) if (ownerOf(world, farm) === player) count(herdOf(world, farm));
+  const paired = new Set<number>();
+  for (const [good, owned] of counts) if (owned >= HERD_PAIR) paired.add(good);
+  return paired;
+}
+
 /** A round-up candidate: an animal (`rank` its entity id) or a brief spot (`rank` its index, no entity),
- *  `near` the distance it is ranked by. */
+ *  `lacked` whether the seat keeps no pair of its species, `near` the distance it is ranked by. */
 interface Candidate {
   readonly rank: number;
   readonly entity: Entity | null;
   readonly node: HalfCellNode;
+  readonly lacked: boolean;
   readonly near: number;
 }
 

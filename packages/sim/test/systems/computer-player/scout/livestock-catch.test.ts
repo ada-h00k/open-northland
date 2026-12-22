@@ -1,11 +1,14 @@
+import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { FOG_MODE, Position } from '../../../../src/components/index.js';
+import { FOG_MODE, Livestock, Position } from '../../../../src/components/index.js';
 import { positionOfNode, Simulation, type TerrainMap } from '../../../../src/index.js';
 import { nextLivestockCatch } from '../../../../src/systems/computer-player/index.js';
+import { LACKED_SPECIES_PULL_NODES } from '../../../../src/systems/computer-player/scout/livestock-catch.js';
 import type { SystemContext } from '../../../../src/systems/index.js';
 import { cellOfNode } from '../../../../src/systems/vision/gates.js';
 import type { FogState } from '../../../../src/systems/vision/state.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
+import { settlerAt } from '../../../fixtures/settler.js';
 import { grassNodeMap, waterColumnMap } from '../../../fixtures/terrain.js';
 import {
   CATTLE,
@@ -79,6 +82,21 @@ describe('the round-up under fog of war', () => {
 });
 
 describe('the round-up by the seat nation', () => {
+  /** The sheep's animal tribe, beside the fixture's cow. */
+  const SHEEP_TRIBE = 14;
+
+  function twoSpeciesContent(): ContentSet {
+    const base = husbandryContent();
+    return parseContentSet({
+      ...base,
+      tribes: [...base.tribes, { typeId: SHEEP_TRIBE, id: 'sheep', kind: 'animal' }],
+      animals: [
+        ...base.animals,
+        { id: 'sheep', tribeType: SHEEP_TRIBE, catchable: true, warrantable: true, hitpointsAdult: 1000 },
+      ],
+    });
+  }
+
   /** A seat of {@link VIKING} that sees one wild cow, its nation keeping cattle or not. */
   function catchOf(keepsCattle: boolean): ReturnType<typeof nextLivestockCatch> {
     const base = husbandryContent();
@@ -99,6 +117,30 @@ describe('the round-up by the seat nation', () => {
     sim.step();
     return nextLivestockCatch(sim.world, { ...ctxOf(sim, sim.tick), content }, SEAT);
   }
+
+  it('prefers the species it keeps no pair of among the animals near it, not across the map', () => {
+    /** The seat's pick between a cow at {@link HERD_START} and a sheep `further` nodes past it. */
+    const pick = (cowsOwned: number, further: number): 'cow' | 'sheep' => {
+      const content = twoSpeciesContent();
+      const sim = new Simulation({ seed: 1, content, map: grassNodeMap(256, 256) });
+      makeAiSeat(sim, SEAT);
+      placeHq(sim, HOME.x, HOME.y);
+      for (let i = 0; i < cowsOwned; i++) placeAnimal(sim, HOME.x + 2 * i, HOME.y + 8, SEAT);
+      const cow = placeAnimal(sim, HERD_START.x, HERD_START.y);
+      const sheep = settlerAt(sim, {
+        jobType: null,
+        tribe: SHEEP_TRIBE,
+        position: positionOfNode(HERD_START.x + further, HERD_START.y),
+      });
+      sim.world.add(sheep, Livestock, {});
+      sim.step();
+      const next = nextLivestockCatch(sim.world, { ...ctxOf(sim, sim.tick), content }, SEAT);
+      return next?.kind === 'claim' && next.animal === cow ? 'cow' : 'sheep';
+    };
+    expect(pick(0, 10)).toBe('cow');
+    expect(pick(2, 10)).toBe('sheep');
+    expect(pick(2, LACKED_SPECIES_PULL_NODES + 10)).toBe('cow');
+  });
 
   it('rounds up only a species its nation keeps', () => {
     expect(catchOf(true)?.kind).toBe('claim');
