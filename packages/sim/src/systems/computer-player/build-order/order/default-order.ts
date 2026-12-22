@@ -212,14 +212,13 @@ const OPENING_HOMES = 3;
 const MATERIAL_TIERS_FROM_TICKS = minutesToTicks(40);
 
 /**
- * When the pottery and the mason hut go up a tier (owner ruling: the mill, the bakery, the homes, the
- * joinery, the animal farm, the well and the tailor come before them, since the tiles and marble only
- * those tiers make go into later buildings and an early upgrade takes the builders from the core). The
- * upgrade gives way only while one of those is ready to be placed and has no site yet, so it follows
+ * When the mason hut goes up a tier (owner ruling: the mill, the bakery, the homes, the joinery, the animal
+ * farm, the well and the tailor come before it, since the marble only that tier makes goes into later
+ * buildings and an early upgrade takes the builders from the core). The upgrade gives way only while one of those is ready to be placed and has no site yet, so it follows
  * right behind them rather than waiting for a building that takes tiles; a step of another line already
  * wanting tiles or marble, as the upper bakery once the baker has learned its candy, lets it go at once, and
  * so does the clock at {@link MATERIAL_TIERS_FROM_TICKS}.
- * The pottery's tier unlocks only with the tile discovery, the mason hut's with the marble one.
+ * The tier unlocks only with the marble discovery.
  */
 export const MATERIAL_TIERS_DUE: StepHold = {
   kind: 'any',
@@ -242,20 +241,13 @@ export const MATERIAL_TIERS_DUE: StepHold = {
   ],
 };
 
-export const MIDDLE_POTTERY: BuildOrderEntry = {
-  kind: 'upgrade',
-  building: 'work_pottery_01',
-  count: 1,
-  holdUntil: MATERIAL_TIERS_DUE,
-};
-
-export const FIRST_TOP_POTTERY: BuildOrderEntry = {
-  kind: 'upgrade',
-  building: 'work_pottery_02',
-  count: 1,
-  holdUntil: MATERIAL_TIERS_DUE,
-  lockPasses: true,
-};
+/** The pottery straight up to its top tier, right behind the bread, waiting on no core building: its
+ *  crockery adds one food to each delivery into a home, one piece serving 20. Measured on seven maps under a
+ *  60-minute peace against the mason hut's hold: a tenth more food and births by game minute 60. */
+const EARLY_CROCKERY: readonly BuildOrderEntry[] = [
+  { kind: 'upgrade', building: 'work_pottery_01', count: 1, firstRank: true },
+  { kind: 'upgrade', building: 'work_pottery_02', count: 1, lockPasses: true, firstRank: true },
+];
 
 /** Druid huts up to `count`, beside the ones standing. */
 export function druidHuts(count: number): PlaceEntry {
@@ -644,9 +636,8 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
       // the mint all wait on them. Crockery comes only from the top pottery, which unlocks once the potter
       // has learned it.
       steps: [
-        MIDDLE_POTTERY,
+        ...EARLY_CROCKERY,
         { kind: 'upgrade', building: 'work_mason_hut_01', count: 1, holdUntil: MATERIAL_TIERS_DUE },
-        FIRST_TOP_POTTERY,
       ],
     },
     {
@@ -891,12 +882,12 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
   priority: [
     'opening',
     'bread',
+    'materials',
     'brewery',
     'tools',
     'clothing',
     'weapons',
     'armory',
-    'materials',
     'military',
     'coins',
     'healing',

@@ -8,12 +8,10 @@ import {
   AFTER_FIRST_FOOD_AND_ARMS,
   druidHuts,
   FIRST_MINT,
-  FIRST_TOP_POTTERY,
   FOURTH_DRUID_HUTS,
   GOLD_GATHERER,
   HANDCART_JOINERY,
   laterBrewery,
-  MIDDLE_POTTERY,
   SECOND_BAKERY,
   SECOND_BREWERY,
   TEMPLE,
@@ -91,14 +89,6 @@ const EGYPTIAN_FOURTH_DRUID_HUTS: BuildOrderEntry = {
   holdUntil: { kind: 'good', good: 'balm_heal' },
 };
 
-/** The pottery straight up to its top tier, right behind the bread, waiting on no core building. Its crockery
- *  adds one food to each delivery into a home, one piece serving 20: on magiczny_las and krwawa_rzeka 10 of
- *  12 Byzantine seats make some in the first hour, against 3 of 12 on the default steps. */
-const EARLY_CROCKERY: readonly BuildOrderEntry[] = [
-  { kind: 'upgrade', building: 'work_pottery_01', count: 1, firstRank: true },
-  { kind: 'upgrade', building: 'work_pottery_02', count: 1, lockPasses: true, firstRank: true },
-];
-
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 
 /**
@@ -123,10 +113,8 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
     ownCatapults: true,
     foodHandsFirst: true,
     keepsBakeryGround: true,
-    raises: [HEALING_AHEAD_OF_COINS, { line: 'materials', aheadOf: 'brewery' }],
+    raises: [HEALING_AHEAD_OF_COINS],
     swaps: new Map<BuildOrderEntry, readonly BuildOrderEntry[]>([
-      [MIDDLE_POTTERY, EARLY_CROCKERY],
-      [FIRST_TOP_POTTERY, []],
       [HANDCART_JOINERY, [HANDCART_JOINERY, BYZANTINE_CATAPULT_JOINERY]],
       [CATAPULT_JOINERY, []],
       [GOLD_GATHERER, [{ ...GOLD_GATHERER, holdUntil: AFTER_FIRST_FOOD_AND_ARMS }]],

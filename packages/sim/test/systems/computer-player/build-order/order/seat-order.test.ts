@@ -153,9 +153,8 @@ describe('the seat nation shapes the build order', () => {
     expect(catapults(profileBuildOrder(byzantine, AI_PROFILES.easy))).toEqual([]);
   });
 
-  it('raises both Byzantine pottery tiers ahead of the drink, waiting on no other building', () => {
-    const byzantine = ordered('byzantine');
-    const lines = linesByPriority(byzantine);
+  it('raises both pottery tiers ahead of the drink, waiting on no other building', () => {
+    const lines = linesByPriority(ordered('viking'));
     const materials = lines.findIndex((line) => line.id === 'materials');
     expect(materials).toBeLessThan(lines.findIndex((line) => line.id === 'brewery'));
     const potteries = (lines[materials]?.steps ?? []).filter(

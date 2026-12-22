@@ -74,18 +74,18 @@ const SHIP_JOINERY_FIRST_MINUTES = 50;
  *  three quarters of the standard reach, twice the pull toward the base, clearing from two thirds of the
  *  standard spread, one bakery and the three first homes (owner ruling: two bakeries and more homes only
  *  where there is room), the late copies of the bigger workshops capped about as the medium seat's and
- *  eight homes, and the economy lines in the standard order but the tile and marble upgrades and the homes'
- *  lanes ahead of the army, mint and druid lines, which add the most buildings. */
+ *  eight homes, and the lines in the standard order but the homes' lanes ahead of the army, mint and druid
+ *  lines, which add the most buildings. */
 const CRAMPED: ArchetypeTuning = {
   priority: [
     'opening',
     'bread',
+    'materials',
     'brewery',
     'tools',
     'clothing',
     'weapons',
     'armory',
-    'materials',
     'homes',
     'military',
     'coins',
