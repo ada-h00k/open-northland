@@ -18,13 +18,13 @@ import {
   takeHaulingCart,
 } from '../../../vehicles/hauling-cart.js';
 import {
-  atOrWalk,
   startCartFetch,
   startCartLoad,
   startCartStow,
   startCartUnload,
   startRefillWait,
-} from '../../atomics/start.js';
+} from '../../atomics/lift.js';
+import { atOrWalk } from '../../atomics/start.js';
 import type { PlannerContext } from '../../planner/context.js';
 import { interactionCell, unclaimedStockOf } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';

@@ -7,6 +7,7 @@ import {
   hasMissionBehaviour,
   PathRequest,
   PlayerOrder,
+  pullsHaulingCart,
   type SettlerIdentity,
   SettlerNeeds,
   Sheltering,
@@ -24,7 +25,7 @@ import { isFighterJob, type MilitaryMode, stanceFights } from '../readviews/inde
 import { atomicHoldsSettler } from '../settlers/atomics/busy.js';
 import { startDrop } from '../settlers/atomics/start.js';
 import { COMPASS_DIRECTIONS } from '../spatial/nodes.js';
-import { parkHaulingCart, pullsHaulingCart } from '../vehicles/hauling-cart.js';
+import { parkHaulingCart } from '../vehicles/hauling-cart.js';
 
 // The run a blow starts for anyone who is not a fighter. Original behavior: no one runs at the mere sight
 // of an enemy.

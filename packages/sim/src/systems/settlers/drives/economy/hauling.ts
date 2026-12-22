@@ -2,7 +2,7 @@ import { JobAssignment } from '../../../../components/index.js';
 import { isTempleFuel } from '../../../readviews/index.js';
 import { isCarrierJob } from '../../../stores/index.js';
 import { carryCapacityOf } from '../../../vehicles/hauling-cart.js';
-import { walkPickupBatch } from '../../atomics/start.js';
+import { walkPickupBatch } from '../../atomics/lift.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import type { IdleStands } from '../../planner/idle-replan.js';
 import { nearestWorkplaceOutput } from '../../targets/index.js';

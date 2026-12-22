@@ -25,6 +25,7 @@ import {
   PickupClaim,
   PlayerOrder,
   Position,
+  pullsHaulingCart,
   RouteMarch,
   removeCurrentAtomic,
   Settler,
@@ -55,7 +56,6 @@ import { stepOut } from '../settlers/indoors.js';
 import { announceLostWay, liftLostWalk, markLostWay } from '../settlers/lost-way.js';
 import { navigationLimitFor } from '../signposts/index.js';
 import { entityNode } from '../spatial/nodes.js';
-import { pullsHaulingCart } from '../vehicles/hauling-cart.js';
 import { recordAiOrder } from './ai-lifecycle.js';
 import { moveAnchor } from './combat.js';
 import { deferOrderDuringAtomic, supersedeStandingOrders } from './guards.js';

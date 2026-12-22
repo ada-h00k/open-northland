@@ -4,6 +4,7 @@ import {
   type HaulingLift,
   JobAssignment,
   prioritizesGood,
+  pullsHaulingCart,
   Stockpile,
   sameSideAs,
 } from '../../../../components/index.js';
@@ -17,9 +18,8 @@ import {
   haulingCartRoom,
   haulingCartTakes,
   haulingCartUnits,
-  pullsHaulingCart,
 } from '../../../vehicles/hauling-cart.js';
-import { walkFetchInput, walkPickupBatch } from '../../atomics/start.js';
+import { walkFetchInput, walkPickupBatch } from '../../atomics/lift.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import {
   boundWorkplaceTarget,

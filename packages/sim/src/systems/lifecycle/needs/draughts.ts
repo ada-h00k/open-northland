@@ -13,6 +13,7 @@ import {
   ownerOf,
   PathFollow,
   PathRoute,
+  pullsHaulingCart,
   recordEnergyAid,
   SettlerNeeds,
   type SettlerNeedsView,
@@ -28,7 +29,6 @@ import type { SystemContext } from '../../context.js';
 import { type CarriedDraught, draughtFor, holdsBodyNeeds, spendSip } from '../../equipment/index.js';
 import { settlerIdentity } from '../../readviews/index.js';
 import { startDrink } from '../../settlers/atomics/start.js';
-import { pullsHaulingCart } from '../../vehicles/hauling-cart.js';
 import { carriesNeeds } from './drain-class.js';
 import { companyHeld, drainReliefCovers, mutNeeds, needLevel, startDrainRelief } from './levels.js';
 import {

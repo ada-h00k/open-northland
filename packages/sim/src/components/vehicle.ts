@@ -229,6 +229,18 @@ export const HaulingCart = defineComponent<{
   lift: HaulingLift | null;
 }>('HaulingCart', 'economy');
 
+/** Whether `settler` lifts with its hauling cart: the cart in hand, or standing beside it for a lift. A
+ *  cart parked for a break is neither; the carrier takes it up before its next lift. */
+export function liftsWithHaulingCart(world: World, settler: Entity): boolean {
+  const held = world.tryGet(settler, HaulingCart);
+  return held !== undefined && (held.taken || held.lift !== null);
+}
+
+/** Whether `settler` has its hauling cart in hand right now, off the map and travelling with it. */
+export function pullsHaulingCart(world: World, settler: Entity): boolean {
+  return world.tryGet(settler, HaulingCart)?.taken === true;
+}
+
 /** Where a trade ship sails once its trader calls it off: `onward` for the other stop, `round` to the stop's
  *  own mooring. */
 export type TradeDeparture = 'onward' | 'round';

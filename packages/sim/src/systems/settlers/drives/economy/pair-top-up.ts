@@ -1,6 +1,7 @@
 import {
   DeliveryFlag,
   JobAssignment,
+  pullsHaulingCart,
   SiteAssignment,
   Stockpile,
   sameSideAs,
@@ -11,7 +12,6 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { buildingBlockedCells } from '../../../footprint/index.js';
 import { buildMaterialUnits, handsUnits } from '../../../readviews/tribes/carry.js';
 import { bankedSlot, neededConstructionGoods } from '../../../stores/index.js';
-import { pullsHaulingCart } from '../../../vehicles/hauling-cart.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import { type Qualified, unclaimedStockOf } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';

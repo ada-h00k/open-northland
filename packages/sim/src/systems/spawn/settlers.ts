@@ -48,7 +48,7 @@ import { rollInitialNeed } from '../lifecycle/needs/index.js';
 import { unitHitpoints } from '../lifecycle/unit-health.js';
 import { ruledUnitPool } from '../match/strength-rules.js';
 import { evictSettlerFromBlockedSpawn } from '../movement/evict.js';
-import { anchorAtFeet, stampDefaultStance } from '../orders/index.js';
+import { anchorAtFeet, stampDefaultStance } from '../orders/combat.js';
 import { startingProgress } from '../progression/experience.js';
 import {
   heroMayCarry,

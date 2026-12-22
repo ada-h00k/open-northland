@@ -14,7 +14,8 @@ import { resourceStanceCells } from '../../../footprint/index.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { isHunterJob, jobNeedsWorkHouse } from '../../../readviews/index.js';
 import { workplaceStocksGood, workplaceStoredGoods } from '../../../stores/index.js';
-import { atOrWalk, startAtomic, walkPickupBatch } from '../../atomics/start.js';
+import { walkPickupBatch } from '../../atomics/lift.js';
+import { atOrWalk, startAtomic } from '../../atomics/start.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import type { IdleStands } from '../../planner/idle-replan.js';
 import {

@@ -1,10 +1,10 @@
 import type { Recipe } from '@open-northland/data';
-import { Stockpile } from '../../../../../components/index.js';
+import { pullsHaulingCart, Stockpile } from '../../../../../components/index.js';
 import type { Entity } from '../../../../../ecs/world.js';
 import type { NodeId } from '../../../../../nav/terrain/index.js';
 import { manhattan } from '../../../../spatial/metric.js';
 import { rankLength, rankWalk } from '../../../../spatial/walk-rank.js';
-import { haulingCartGoods, haulingCartUnits, pullsHaulingCart } from '../../../../vehicles/hauling-cart.js';
+import { haulingCartGoods, haulingCartUnits } from '../../../../vehicles/hauling-cart.js';
 import { type PlannerContext, planRank } from '../../../planner/context.js';
 import { interactionCell } from '../../../targets/index.js';
 import { deliverableGoodProbe, deliveryTargetFor, sinkRoomFor } from '../delivery-targets.js';

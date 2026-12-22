@@ -3,8 +3,10 @@ import {
   Carrying,
   DeliveryFlag,
   JobAssignment,
+  liftsWithHaulingCart,
   PathRequest,
   Position,
+  pullsHaulingCart,
   UnderConstruction,
   WorkFlag,
   YardDeliveryRoute,
@@ -16,21 +18,10 @@ import { clearNavState } from '../../../movement/nav-state.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { isTempleFuel } from '../../../readviews/buildings.js';
 import { nearestRankedCell } from '../../../spatial/walk-rank.js';
-import {
-  haulingCartHoldGood,
-  liftsWithHaulingCart,
-  pullsHaulingCart,
-} from '../../../vehicles/hauling-cart.js';
+import { haulingCartHoldGood } from '../../../vehicles/hauling-cart.js';
 import { dropCarryAtOwnTile } from '../../atomics/effects/goods/index.js';
-import {
-  atOrWalk,
-  cartStandOrCell,
-  PILEUP_ATOMIC_ID,
-  startAtomic,
-  startCartUnload,
-  startDrop,
-  startPickup,
-} from '../../atomics/start.js';
+import { cartStandOrCell, startCartUnload } from '../../atomics/lift.js';
+import { atOrWalk, PILEUP_ATOMIC_ID, startAtomic, startDrop, startPickup } from '../../atomics/start.js';
 import { enterBuilding } from '../../enter-building.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import type { PlannerSpacing } from '../../planner/spacing.js';

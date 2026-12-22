@@ -11,7 +11,7 @@ import { manhattan } from '../../../spatial/metric.js';
 import { rankLength, rankWalk } from '../../../spatial/walk-rank.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import { isCarrierJob, mergedRecipeOf } from '../../../stores/index.js';
-import { walkFetchInput, walkPickupBatch } from '../../atomics/start.js';
+import { walkFetchInput, walkPickupBatch } from '../../atomics/lift.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import { nearestStoreHolding, unclaimedStockOf } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
