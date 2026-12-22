@@ -99,35 +99,9 @@ export function tokensOf(text: string): readonly string[] {
   return [...text.matchAll(TOKEN)].flatMap((match) => match[1] ?? []);
 }
 
-/** Every string a block shows, in reading order. */
-export function blockStrings(block: ArticleBlock): readonly string[] {
-  if ('h' in block) return [block.h];
-  if ('p' in block) return [block.p];
-  if ('list' in block) return block.list;
-  if ('steps' in block) return block.steps;
-  if ('faq' in block) return block.faq.flat();
-  if ('data' in block) return [];
-  if ('figure' in block) return block.figure.caption === undefined ? [] : [block.figure.caption];
-  const { head, rows, foot, filter } = block.table;
-  return [
-    ...head,
-    ...rows.flat().map(String),
-    ...(foot === undefined ? [] : [foot]),
-    ...(typeof filter === 'string' ? [filter] : []),
-  ];
-}
-
 /** Whether a block shows while `tribe` is picked: a block kept to nations shows only to theirs. */
 export function blockShownTo(block: ArticleBlock, base: KnowledgeBase, tribe: number): boolean {
   if (block.tribes === undefined) return true;
   const slug = base.content.tribes.find((row) => row.typeId === tribe)?.id;
   return slug !== undefined && block.tribes.includes(slug);
-}
-
-export function articleStrings(article: Article): readonly string[] {
-  return [
-    article.name,
-    ...(article.lead === undefined ? [] : [article.lead]),
-    ...article.blocks.flatMap(blockStrings),
-  ];
 }

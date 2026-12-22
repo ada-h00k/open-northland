@@ -1,6 +1,5 @@
 import { formatMessage, type Messages, messages } from '@open-northland/i18n';
 import type { EntryRef, KnowledgeBase, KnowledgeTree } from '@open-northland/world-view/knowledge/model';
-import { edges } from './chains.js';
 
 export type LaneId = keyof Messages['knowledge']['lanes'];
 
@@ -184,30 +183,6 @@ function walkNodes(lanes: readonly Lane[], visit: (node: LaneNode) => void): voi
     node.kids.forEach(descend);
   };
   for (const lane of lanes) lane.roots.forEach(descend);
-}
-
-/** What is wrong with the authored lanes against `base`: an id it does not hold, or a goods-tree parent
- *  that is no real input of its child. Empty when the tables agree with the content. */
-export function checkLanes(base: KnowledgeBase): readonly string[] {
-  const problems: string[] = [];
-  const pairs = new Set(edges(base).map((e) => `${e.from}>${e.to}`));
-  walkNodes(GOOD_LANES, (node) => {
-    const good = base.goodById.get(node.id);
-    if (good === undefined) {
-      problems.push(`good lane names unknown good ${node.id}`);
-      return;
-    }
-    for (const kid of node.kids) {
-      const child = base.goodById.get(kid.id);
-      if (child !== undefined && !pairs.has(`${good.typeId}>${child.typeId}`)) {
-        problems.push(`${node.id} is no input of ${kid.id}`);
-      }
-    }
-  });
-  walkNodes(BUILDING_LANES, (node) => {
-    if (!base.buildingById.has(node.id)) problems.push(`building lane names unknown building ${node.id}`);
-  });
-  return problems;
 }
 
 function laneIds(lanes: readonly Lane[]): ReadonlySet<string> {

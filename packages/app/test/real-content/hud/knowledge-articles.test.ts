@@ -1,6 +1,6 @@
 import { ARTICLES } from '@open-northland/i18n/knowledge/pol/index';
 import { describe, expect, it } from 'vitest';
-import { articleStrings, parseInline } from '../../../src/hud/knowledge/articles.js';
+import { parseInline } from '../../../src/hud/knowledge/articles.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import {
   blowResult,
@@ -9,6 +9,7 @@ import {
   ranking,
   weaponGroups,
 } from '../../../src/hud/knowledge/calculator.js';
+import { articleStrings } from '../../support/article-strings.js';
 import { hasRealIr, loadContentUnderTest } from '../helpers.js';
 
 const articles = ARTICLES.flatMap((group) => group.items);

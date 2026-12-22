@@ -1,14 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { rawCost } from '../../../src/hud/knowledge/chains.js';
+import { edges, rawCost } from '../../../src/hud/knowledge/chains.js';
 import { combatTargets } from '../../../src/hud/knowledge/combat.js';
-import { checkLanes } from '../../../src/hud/knowledge/lanes.js';
+import { BUILDING_LANES, GOOD_LANES, type Lane, type LaneNode } from '../../../src/hud/knowledge/lanes.js';
 import { hasRealIr, loadContentUnderTest } from '../helpers.js';
 
+const withKids = (node: LaneNode): readonly LaneNode[] => [node, ...node.kids.flatMap(withKids)];
+const laneNodes = (lanes: readonly Lane[]): readonly LaneNode[] =>
+  lanes.flatMap((lane) => lane.roots.flatMap(withKids));
+
 describe.runIf(hasRealIr())('the knowledge base over the decoded content', () => {
-  it('agrees with every authored lane', async () => {
+  it('holds every good and building the authored lanes name', async () => {
     const { merge } = await loadContentUnderTest();
-    expect(checkLanes(createKnowledgeBase(merge.content))).toEqual([]);
+    const base = createKnowledgeBase(merge.content);
+    expect(laneNodes(GOOD_LANES).filter(({ id }) => !base.goodById.has(id))).toEqual([]);
+    expect(laneNodes(BUILDING_LANES).filter(({ id }) => !base.buildingById.has(id))).toEqual([]);
+  });
+
+  it('makes every good of an authored lane from its parent', async () => {
+    const { merge } = await loadContentUnderTest();
+    const base = createKnowledgeBase(merge.content);
+    const made = new Set(edges(base).map(({ from, to }) => `${from}>${to}`));
+    const typeOf = (node: LaneNode) => base.goodById.get(node.id)?.typeId;
+    const unmade = laneNodes(GOOD_LANES).flatMap((node) =>
+      node.kids
+        .filter((kid) => !made.has(`${typeOf(node)}>${typeOf(kid)}`))
+        .map((kid) => `${node.id} > ${kid.id}`),
+    );
+    expect(unmade).toEqual([]);
   });
 
   it('reads the same off the decoded rows as off the merged ones', async () => {

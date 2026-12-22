@@ -1,13 +1,9 @@
 import type { Locale } from '@open-northland/i18n';
 import type { Article, ArticleBlock, ArticleGroup } from '@open-northland/i18n/knowledge/article';
 import { describe, expect, it } from 'vitest';
-import {
-  ARTICLE_MODULES,
-  articleStrings,
-  parseInline,
-  tokensOf,
-} from '../../../src/hud/knowledge/articles.js';
+import { ARTICLE_MODULES, parseInline, tokensOf } from '../../../src/hud/knowledge/articles.js';
 import { FACTS } from '../../../src/hud/knowledge/facts/index.js';
+import { articleStrings } from '../../support/article-strings.js';
 
 const REFERENCE: Locale = 'pol';
 const DECIMAL_COMMA = /(\d),(\d)/g;
