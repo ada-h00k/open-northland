@@ -960,9 +960,9 @@ export const plContent = {
         'Dwóch głodnych i zmęczonych osadników idzie do siedziby i je. Północny ma w ekwipunku Przyprawy i zużywa do posiłku jedną z pięciu szczypt, więc odchodzi z 15% więcej Energii i 15% więcej Wytrzymałości niż południowy, który przypraw nie ma. Poniżej leżą stosy od jednej do pięciu Przypraw.',
     },
     'settler-effects': {
-      title: 'Efekty na osadnikach',
+      title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy pod modyfikatorami, które jego panel pokazuje obok ekwipunku: łyk miodu pitnego, zmęczenie, wyczerpanie, głód, wychłodzenie, pełne zamrożenie, zasady mapy i cztery efekty naraz, więcej, niż mieści pasek.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: po miodzie, opada z sił, pada z nóg, głoduje, marznie, w bryle lodu, z zasadami mapy, z czterema stanami naraz, więcej, niż mieści pasek, i ogłuszony. Na końcu stoi kowal bez Religii, który wątpi w bogów.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',

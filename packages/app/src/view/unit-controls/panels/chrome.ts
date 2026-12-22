@@ -516,6 +516,8 @@ export async function createUnitChrome(
     postJob: (post) => postPlayedJob(opts.content, post),
     fightEffects: (settler, held, experience, tiredness) =>
       systems.fightExperienceEffects(opts.content, settler, held, experience, tiredness),
+    needsReligion: (jobType) => systems.jobNeedsReligion(opts.content, jobType),
+    ...(opts.allied !== undefined ? { allied: opts.allied } : {}),
     ...(opts.mapText !== undefined ? { mapText: opts.mapText } : {}),
     ...(opts.signpostReach !== undefined ? { signpostReach: opts.signpostReach } : {}),
     ...(traderView !== undefined

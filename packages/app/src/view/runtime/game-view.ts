@@ -1487,6 +1487,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       },
       workStatus: answers.workStatus,
       diplomacyStance: (owner) => host.diplomacyStance(viewerPlayer(), owner),
+      allied: (a, b) => host.diplomacyStance(a, b) === 'friend' && host.diplomacyStance(b, a) === 'friend',
       storeSharingPartners: () => diplomacy.sharingPartners(host.snapshot()),
       ...(deps.seatNameOf !== undefined ? { seatNameOf: deps.seatNameOf } : {}),
     });

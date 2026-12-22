@@ -1,8 +1,8 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import { element, setHidden } from '@open-northland/ui/parts/dom';
 import { createSection } from '@open-northland/ui/parts/section';
+import { countdownText } from '../../countdown.js';
 import type { BuildingPanelModel } from '../../details-panel/model/index.js';
-import { countdownText } from '../countdown.js';
 import type { BuildingPanelDeps } from './actions.js';
 import { createGoodLine } from './good-line.js';
 

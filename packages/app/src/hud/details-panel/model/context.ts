@@ -136,6 +136,12 @@ export interface UnitPanelModelContext {
         tiredness: components.Tiredness,
       ) => systems.FightExperienceEffects)
     | undefined;
+  /** Whether the trade's work costs Religion (`systems.jobNeedsReligion`), so an empty bar holds it up.
+   *  Absent reads no trade as one. */
+  readonly needsReligion?: ((jobType: number) => boolean) | undefined;
+  /** Whether two seats are allies, each a friend of the other, whose temples bless one another's people.
+   *  Absent allies none. */
+  readonly allied?: ((a: number, b: number) => boolean) | undefined;
   /** The viewer seat's stance toward another owner, for a foreign person's owner line. */
   readonly diplomacyStance?: ((owner: number) => DiplomacyStance) | undefined;
   /** Another seat's name in play, as the hover card shows it; absent or unnamed, the seat's number. */

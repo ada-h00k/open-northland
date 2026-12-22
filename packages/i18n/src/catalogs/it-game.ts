@@ -536,38 +536,61 @@ export const itGame = {
     needRelieved: 'cala il {pct}% più lentamente',
     effects: {
       timeLeft: 'Ancora {time}.',
-      more: 'Altri effetti: {count}',
-      relief: { title: 'Ritemprato', text: 'Energia e resistenza calano il {pct}% più lentamente.' },
-      tired: {
-        title: { tired: 'Stanchezza', spent: 'Sfinimento' },
-        text: 'Cammina il {walk}% più lentamente e attacca il {attack}% più lentamente.',
-        textAim:
-          'Cammina il {walk}% più lentamente, attacca il {attack}% più lentamente e ha {aim} punti di precisione in meno.',
-        until: 'Finché la resistenza non supera il {pct}%.',
+      more: 'Altri stati: {count}',
+      frozen: { title: 'In un blocco di ghiaccio', text: 'Non può muoversi, combattere né lavorare.' },
+      stunned: {
+        title: 'Vede le stelle',
+        text: 'Un colpo critico ha interrotto l’attacco. Non può muoversi né combattere.',
       },
       starving: {
-        title: 'Fame',
-        text: 'Perde {hp} punti di salute al secondo e non guarisce.',
-        until: 'Finché non mangia.',
+        title: 'Muore di fame',
+        text: 'Perde {hp} di Salute al secondo e le ferite non guariscono.',
+        until: 'Finisce con un pasto.',
+        untilDeath: 'Senza un pasto, morte tra {time}.',
       },
-      rooted: {
-        title: 'Inchiodato',
-        text: 'Non può fare un passo; colpisce, tira e lavora ancora.',
+      tired: {
+        title: { tired: 'Perde le forze', spent: 'Non si regge in piedi' },
+        text: 'Cammina il {walk}% più lentamente e attacca il {attack}% più lentamente.',
+        textAim:
+          'Cammina il {walk}% più lentamente e attacca il {attack}% più lentamente. La Precisione cala di {aim} punti.',
+        until: 'Ha bisogno di dormire: finisce quando la Resistenza supera il {pct}%.',
       },
-      frost: {
-        title: { chilled: 'Infreddolito', frozen: 'Congelato' },
-        chilled: 'Cammina, combatte e lavora il {pct}% più lentamente.',
-        frozen: 'Non può muoversi né agire.',
+      chilled: {
+        title: 'Trema di freddo',
+        text: 'Cammina, combatte e lavora il {pct}% più lentamente. Altri colpi gelidi possono chiudere in un blocco di ghiaccio.',
       },
-      mapRules: {
-        title: 'Regole della mappa',
-        needsHeld: 'I suoi bisogni non cambiano.',
-        invulnerable: 'Non subisce danni.',
-        walksSlowly: 'Cammina il {pct}% più lentamente.',
-        walksFast: 'Cammina il {pct}% più velocemente.',
-        noExperience: 'Non guadagna esperienza.',
-        shoesLast: 'Le sue scarpe non si consumano.',
-        ageless: 'Non cresce.',
+      faithless: {
+        title: 'Dubita degli dei',
+        text: 'La Religione è a zero. Non produce armi né armature, perché costano Religione.',
+        until: 'Finisce con una preghiera.',
+      },
+      blessed: {
+        title: 'Protetto dagli dei',
+        text: 'La Salute sale di {hp} al secondo, fino al {max}%.',
+        textReligion:
+          'La Salute sale di {hp} al secondo, fino al {max}%, e la Religione fino al {religion}%.',
+        until: 'Agisce vicino a un Tempio.',
+      },
+      relief: {
+        title: 'Forza dell’idromele',
+        text: 'Energia e Resistenza calano il {pct}% più lentamente. È l’effetto di un sorso di Idromele o di una porzione di Provviste.',
+      },
+      setByMap: 'Impostato dalla mappa.',
+      byMap: {
+        frostBlows: {
+          title: 'Mano di gelo',
+          text: 'Colpi e frecce raffreddano chi colpiscono e possono chiuderlo nel ghiaccio.',
+        },
+        needsNothing: {
+          title: 'Non ha bisogno di nulla',
+          text: 'Energia, Resistenza, Socialità e Religione non cambiano.',
+        },
+        unharmable: { title: 'Invulnerabile', text: 'Colpi, frecce e fame non tolgono Salute.' },
+        slow: { title: 'Si trascina', text: 'Cammina il {pct}% più lentamente.' },
+        fast: { title: 'Piè veloce', text: 'Cammina il {pct}% più velocemente.' },
+        noExperience: { title: 'Non impara nulla', text: 'Il lavoro non dà esperienza.' },
+        shoesLast: { title: 'Scarpe indistruttibili', text: 'Camminare non consuma le scarpe.' },
+        ageless: { title: 'Non cresce', text: 'Resta bambino.' },
       },
     },
     religion: 'Religione',

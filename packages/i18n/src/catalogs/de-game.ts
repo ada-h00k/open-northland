@@ -569,38 +569,61 @@ export const deGame = {
     needRelieved: 'sinkt {pct}% langsamer',
     effects: {
       timeLeft: 'Noch {time}.',
-      more: 'Weitere Effekte: {count}',
-      relief: { title: 'Gestärkt', text: 'Energie und Kondition sinken {pct}% langsamer.' },
-      tired: {
-        title: { tired: 'Müdigkeit', spent: 'Erschöpfung' },
-        text: 'Geht {walk}% langsamer und greift {attack}% langsamer an.',
-        textAim:
-          'Geht {walk}% langsamer, greift {attack}% langsamer an und hat {aim} Punkte weniger Treffsicherheit.',
-        until: 'Bis die Kondition über {pct}% steigt.',
+      more: 'Weitere Zustände: {count}',
+      frozen: { title: 'Im Eisblock', text: 'Kann sich nicht bewegen, nicht kämpfen und nicht arbeiten.' },
+      stunned: {
+        title: 'Sieht Sterne',
+        text: 'Ein kritischer Treffer hat den Angriff unterbrochen. Kann sich nicht bewegen und nicht kämpfen.',
       },
       starving: {
-        title: 'Hunger',
-        text: 'Verliert {hp} Gesundheit pro Sekunde und heilt nicht.',
-        until: 'Bis er etwas isst.',
+        title: 'Verhungert',
+        text: 'Verliert {hp} Gesundheit pro Sekunde, und Wunden heilen nicht.',
+        until: 'Endet mit einer Mahlzeit.',
+        untilDeath: 'Ohne Mahlzeit tritt der Tod in {time} ein.',
       },
-      rooted: {
-        title: 'Festgehalten',
-        text: 'Kann keinen Schritt tun; schlägt, schießt und arbeitet weiter.',
+      tired: {
+        title: { tired: 'Mit müden Beinen', spent: 'Am Ende der Kräfte' },
+        text: 'Geht {walk}% langsamer und greift {attack}% langsamer an.',
+        textAim:
+          'Geht {walk}% langsamer und greift {attack}% langsamer an. Die Treffsicherheit sinkt um {aim} Punkte.',
+        until: 'Braucht Schlaf: endet, sobald die Kondition über {pct}% steigt.',
       },
-      frost: {
-        title: { chilled: 'Unterkühlt', frozen: 'Eingefroren' },
-        chilled: 'Geht, kämpft und arbeitet {pct}% langsamer.',
-        frozen: 'Kann sich nicht bewegen und nichts tun.',
+      chilled: {
+        title: 'Friert',
+        text: 'Geht, kämpft und arbeitet {pct}% langsamer. Weitere eisige Treffer können im Eisblock enden.',
       },
-      mapRules: {
-        title: 'Von der Karte bestimmt',
-        needsHeld: 'Seine Bedürfnisse ändern sich nicht.',
-        invulnerable: 'Nimmt keinen Schaden.',
-        walksSlowly: 'Geht {pct}% langsamer.',
-        walksFast: 'Geht {pct}% schneller.',
-        noExperience: 'Sammelt keine Erfahrung.',
-        shoesLast: 'Seine Schuhe nutzen sich nicht ab.',
-        ageless: 'Wird nicht erwachsen.',
+      faithless: {
+        title: 'Zweifelt an den Göttern',
+        text: 'Die Religion ist auf null. Stellt keine Waffen und Rüstungen her, denn sie kosten Religion.',
+        until: 'Endet mit einem Gebet.',
+      },
+      blessed: {
+        title: 'Im Schutz der Götter',
+        text: 'Die Gesundheit steigt um {hp} pro Sekunde, bis auf {max}%.',
+        textReligion:
+          'Die Gesundheit steigt um {hp} pro Sekunde, bis auf {max}%, und die Religion bis auf {religion}%.',
+        until: 'Wirkt in der Nähe eines Tempels.',
+      },
+      relief: {
+        title: 'Vom Met gestärkt',
+        text: 'Energie und Kondition sinken {pct}% langsamer. Das bewirkt ein Schluck Met oder eine Portion Proviant.',
+      },
+      setByMap: 'Von der Karte so bestimmt.',
+      byMap: {
+        frostBlows: {
+          title: 'Eisige Hand',
+          text: 'Hiebe und Schüsse kühlen Getroffene aus und können sie in Eis einschließen.',
+        },
+        needsNothing: {
+          title: 'Braucht nichts',
+          text: 'Energie, Kondition, Soziale Motivation und Religion ändern sich nicht.',
+        },
+        unharmable: { title: 'Unverwundbar', text: 'Hiebe, Schüsse und Hunger kosten keine Gesundheit.' },
+        slow: { title: 'Schleppt sich dahin', text: 'Geht {pct}% langsamer.' },
+        fast: { title: 'Schnell zu Fuß', text: 'Geht {pct}% schneller.' },
+        noExperience: { title: 'Lernt nichts dazu', text: 'Arbeit bringt keine Erfahrung.' },
+        shoesLast: { title: 'Unverwüstliche Schuhe', text: 'Gehen nutzt die Schuhe nicht ab.' },
+        ageless: { title: 'Wird nicht erwachsen', text: 'Bleibt ein Kind.' },
       },
     },
     religion: 'Religion',

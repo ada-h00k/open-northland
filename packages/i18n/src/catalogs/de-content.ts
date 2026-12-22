@@ -967,9 +967,9 @@ export const deContent = {
         'Zwei hungrige, müde Siedler gehen zum Hauptquartier und essen. Der nördliche trägt Gewürze und verbraucht für die Mahlzeit eine ihrer fünf Prisen, deshalb geht er mit 15% mehr Energie und 15% mehr Kondition weiter als der südliche, der keine trägt. Darunter liegen Haufen von einem bis fünf Gewürzen.',
     },
     'settler-effects': {
-      title: 'Effekte auf Siedlern',
+      title: 'Zustände der Siedler',
       summary:
-        'Eine Reihe Soldaten mit verbotener Regeneration, jeder unter den Modifikatoren, die sein Fenster neben der Ausrüstung zeigt: ein Schluck Met, Müdigkeit, Erschöpfung, Hunger, Kälte, ganz eingefroren, die Regeln der Karte und vier Effekte zugleich, mehr als die Leiste fasst.',
+        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: vom Met gestärkt, mit müden Beinen, am Ende der Kräfte, verhungernd, frierend, im Eisblock, unter den Regeln der Karte, unter vier Zuständen zugleich, mehr als die Leiste fasst, und betäubt. Am Ende steht ein Schmied ohne Religion, der an den Göttern zweifelt.',
       stages: {
         row: 'Die Reihe',
         chill: 'Wieder unterkühlen',

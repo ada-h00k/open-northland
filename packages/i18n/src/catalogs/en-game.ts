@@ -536,40 +536,62 @@ export const enGame = {
     company: 'Social Motivation',
     /** Added to an Energy or Stamina bar's tooltip while a sip of mead slows its drop. */
     needRelieved: 'drops {pct}% slower',
-    /** The settler panel's row of effects acting on a person: each icon's tooltip. */
+    /** The settler panel's column of states acting on a person: each seal's tooltip. */
     effects: {
       timeLeft: '{time} left.',
-      more: 'More effects: {count}',
-      relief: { title: 'Fortified', text: 'Energy and Stamina drop {pct}% slower.' },
-      tired: {
-        title: { tired: 'Tired', spent: 'Exhausted' },
-        text: 'Walks {walk}% slower and attacks {attack}% slower.',
-        textAim: 'Walks {walk}% slower, attacks {attack}% slower and has {aim} points less Accuracy.',
-        until: 'Until Stamina is above {pct}%.',
-      },
+      /** The name of the cell standing for the states that did not fit. */
+      more: 'More states: {count}',
+      frozen: { title: 'Encased in ice', text: 'Cannot move, fight or work.' },
+      stunned: { title: 'Seeing stars', text: 'A critical hit broke the attack. Cannot move or fight.' },
       starving: {
         title: 'Starving',
-        text: 'Loses {hp} Health a second and does not heal.',
-        until: 'Until he eats.',
+        text: 'Loses {hp} Health a second and wounds do not heal.',
+        until: 'Ends with a meal.',
+        untilDeath: 'Without a meal, death comes in {time}.',
       },
-      rooted: {
-        title: 'Rooted',
-        text: 'Cannot take a step; still strikes, shoots and works.',
+      tired: {
+        title: { tired: 'Worn out', spent: 'Ready to drop' },
+        text: 'Walks {walk}% slower and attacks {attack}% slower.',
+        textAim: 'Walks {walk}% slower and attacks {attack}% slower. Accuracy drops by {aim} points.',
+        until: 'Needs sleep: ends once Stamina is above {pct}%.',
       },
-      frost: {
-        title: { chilled: 'Chilled', frozen: 'Frozen solid' },
-        chilled: 'Walks, strikes and works {pct}% slower.',
-        frozen: 'Cannot move or act.',
+      chilled: {
+        title: 'Chilled to the bone',
+        text: 'Walks, fights and works {pct}% slower. More icy blows may end in a block of ice.',
       },
-      mapRules: {
-        title: 'Set by the map',
-        needsHeld: 'His needs do not change.',
-        invulnerable: 'Takes no damage.',
-        walksSlowly: 'Walks {pct}% slower.',
-        walksFast: 'Walks {pct}% faster.',
-        noExperience: 'Gains no experience.',
-        shoesLast: 'His shoes do not wear out.',
-        ageless: 'Does not grow up.',
+      faithless: {
+        title: 'Doubts the gods',
+        text: 'Religion is at zero. Makes no weapons or armour, since they cost Religion.',
+        until: 'Ends with a prayer.',
+      },
+      /** `textReligion` for a person whose Religion bar moves. */
+      blessed: {
+        title: 'In the care of the gods',
+        text: 'Health rises by {hp} a second, up to {max}%.',
+        textReligion: 'Health rises by {hp} a second, up to {max}%, and Religion up to {religion}%.',
+        until: 'Works near a Temple.',
+      },
+      relief: {
+        title: 'Warmed by mead',
+        text: 'Energy and Stamina drop {pct}% slower. A sip of Mead or a portion of Provisions does this.',
+      },
+      /** What a map or its script set on the person; each tooltip ends with `setByMap`. */
+      setByMap: 'Set by the map.',
+      byMap: {
+        frostBlows: {
+          title: 'Icy touch',
+          text: 'Blows and shots chill whoever they hit and can encase them in ice.',
+        },
+        needsNothing: {
+          title: 'Needs nothing',
+          text: 'Energy, Stamina, Social Motivation and Religion do not change.',
+        },
+        unharmable: { title: 'Cannot be harmed', text: 'Blows, shots and hunger take no Health.' },
+        slow: { title: 'Drags along', text: 'Walks {pct}% slower.' },
+        fast: { title: 'Fleet of foot', text: 'Walks {pct}% faster.' },
+        noExperience: { title: 'Learns nothing', text: 'Work earns no experience.' },
+        shoesLast: { title: 'Boots that never wear', text: 'Walking does not wear the shoes out.' },
+        ageless: { title: 'Never grows up', text: 'Stays a child.' },
       },
     },
     religion: 'Religion',

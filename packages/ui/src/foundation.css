@@ -4206,48 +4206,41 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   display: grid;
   gap: 5px;
 }
-/* The modifiers acting on the person: a column of lighter cells than a socket's well, from the first socket
-   row's top. Three 20 px cells and their two gaps span the two 30 px socket rows and the 5 px between. A
-   harm sits in a square, a help or a rule the map set in a circle, so the shape tells them apart as well as
-   the rim's colour. */
+/* The states acting on the person: a column of small seals from the first socket row's top. Three 20 px
+   seals and their two gaps span the two 30 px socket rows and the 5 px between. */
 .on-hud .on-effects {
+  --seal-size: 20px;
   grid-area: 1 / 2;
   display: flex;
   flex-direction: column;
   gap: 2.5px;
 }
 .on-hud .on-effect {
-  --effect-rim: #c9a26240;
   display: grid;
   place-items: center;
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
+  width: var(--seal-size);
+  height: var(--seal-size);
   border-radius: 50%;
-  background: #0d1411b3;
-  box-shadow: inset 0 0 0 1px var(--effect-rim);
-  color: var(--muted);
+  color: #fff6df;
   font: 700 10px / 1 var(--font-body);
   cursor: help;
 }
-.on-hud .on-effect--boon {
-  --effect-rim: #e3b8688c;
+/* What the map set on the person, and the count of the states that did not fit. */
+.on-hud .on-effect--rule {
+  background: radial-gradient(circle at 40% 35%, #4b4032, #1a1712 75%);
+  box-shadow: inset 0 0 0 1px var(--bronze-lo);
+  color: var(--bronze-hi);
 }
-.on-hud .on-effect--harm,
-.on-hud .on-effect--more {
-  border-radius: 3px;
+.on-hud .on-effect:hover {
+  filter: brightness(1.15);
 }
-.on-hud .on-effect--harm {
-  --effect-rim: #d2735e8c;
-}
-.on-hud .on-effect:hover,
 .on-hud .on-effect:focus-visible {
-  --effect-rim: var(--bronze-hi);
-  outline: none;
+  outline: 1px solid var(--bronze-hi);
 }
-.on-hud .on-effect__icon {
-  width: 18px;
-  height: 18px;
+.on-hud .on-effect > .on-glyph {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.1;
   pointer-events: none;
 }
 .on-hud .on-equip-row {
@@ -7471,11 +7464,6 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   padding: 0 5px;
   background: #2b2117;
   font-size: 10px;
-}
-/* An effect's picture: one cell of the sheet's single row, which `effect-icon.ts` sizes and places. */
-.on-effect-icon {
-  display: inline-block;
-  background: url("./assets/effects/icons.webp") 0 0 no-repeat;
 }
 /* A map button's picture: one cell of the sheet, twelve across and twelve down. */
 .on-button-icon {

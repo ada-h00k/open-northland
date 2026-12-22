@@ -970,9 +970,9 @@ export const itContent = {
         'Due coloni affamati e stanchi vanno al quartier generale e mangiano. Quello a nord porta delle Spezie e ne usa uno dei cinque pizzichi per il pasto, così riparte con il 15% di Energia e il 15% di Resistenza in più di quello a sud, che non ne porta. Sotto di loro ci sono mucchi da una a cinque Spezie.',
     },
     'settler-effects': {
-      title: 'Effetti sui coloni',
+      title: 'Stati dei coloni',
       summary:
-        "Una fila di soldati con la rigenerazione vietata, ognuno sotto i modificatori che il suo pannello mostra accanto all'equipaggiamento: un sorso di idromele, stanchezza, sfinimento, fame, freddo, congelamento completo, le regole della mappa e quattro effetti insieme, più di quanti la striscia ne contenga.",
+        'Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all’equipaggiamento: con la forza dell’idromele, senza forze, sfinito, affamato, infreddolito, nel ghiaccio, sotto le regole della mappa, sotto quattro stati insieme, più di quanti la striscia ne contenga, e stordito. In fondo c’è un fabbro senza Religione che dubita degli dei.',
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',

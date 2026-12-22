@@ -231,6 +231,8 @@ export interface UnitControlsOptions {
   readonly workStatus?: (entity: number) => SettlerWorkStatus | undefined;
   /** The viewer seat's stance toward another owner, for a foreign person's owner line. */
   readonly diplomacyStance?: (owner: number) => DiplomacyStance;
+  /** Whether two seats are allies, for the temple blessing a person's panel shows; absent allies none. */
+  readonly allied?: (a: number, b: number) => boolean;
   /** The allies the viewer's seat may open a storehouse to; absent offers no sharing. */
   readonly storeSharingPartners?: () => readonly StoreSharingPartner[];
   /** The roster's authored seat name, for another seat's house card and an observer's chest label; absent

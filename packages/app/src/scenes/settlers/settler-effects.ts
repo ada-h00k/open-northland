@@ -1,4 +1,5 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
+import { JOB_SMITH } from '@open-northland/content/catalog/jobs';
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   components,
@@ -8,6 +9,7 @@ import {
   ONE,
   type Simulation,
   systems,
+  TICKS_PER_SECOND,
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
@@ -20,11 +22,12 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition, StageOrder } from '../types.js';
 
 /**
- * The modifiers a settler's panel shows beside his equipment. A row of soldiers stands with regeneration
+ * The states a settler's panel shows beside his equipment. A row of soldiers stands with regeneration
  * prohibited, so none goes to eat or sleep on his own: one under a sip of mead, a tired swordsman, an
- * exhausted bowman, a starving soldier, a chilled one, a frozen one, one the map's rules hold, and a last
- * one under four effects at once, more than the strip has cells for. The stage's buttons chill and freeze
- * the cold ones again once their frost has melted.
+ * exhausted bowman, a starving soldier, a chilled one, a frozen one, one the map's rules hold, one under
+ * four states at once, more than the strip has cells for, and one stunned for the whole scene. A smith with
+ * no Religion left ends the row. The stage's buttons chill and freeze the cold ones again once their frost
+ * has melted. The temple's blessing has a scene of its own (`temple-aura`).
  */
 
 const MAP_W = 24;
@@ -42,10 +45,14 @@ const SLOT = {
   frozen: 5,
   ruled: 6,
   everything: 7,
+  stunned: 8,
+  faithless: 9,
 } as const;
-const VIEW = { focus: { x: FIRST_X + STEP_X * (SLOT.everything / 2), y: ROW_Y }, zoom: 1.2 } as const;
+const VIEW = { focus: { x: FIRST_X + STEP_X * (SLOT.faithless / 2), y: ROW_Y }, zoom: 1.2 } as const;
 const RUN_TICKS = 60;
 const HALF_FROST = components.FROST_FULL / 2;
+/** A stun long enough to read its tooltip, where a critical hit's own lasts three seconds. */
+const LASTING_STUN_TICKS = 600 * TICKS_PER_SECOND;
 /** A bar with no deficit: full. */
 const FULL_BAR = fx.fromInt(0);
 /** Stamina a little past the level tiredness starts at, so the swordsman stays tired. */
@@ -56,7 +63,16 @@ const MAP_RULES =
   MISSION_BEHAVIOUR.WALKS_SLOWLY |
   MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE;
 
-const { Health, SettlerNeeds, frostAt, isFrozen, setMissionBehaviour, tirednessOf } = components;
+const {
+  addCurrentAtomic,
+  CurrentAtomic,
+  Health,
+  SettlerNeeds,
+  frostAt,
+  isFrozen,
+  setMissionBehaviour,
+  tirednessOf,
+} = components;
 
 interface Cast {
   readonly relieved: Entity;
@@ -67,6 +83,8 @@ interface Cast {
   readonly frozen: Entity;
   readonly ruled: Entity;
   readonly everything: Entity;
+  readonly stunned: Entity;
+  readonly faithless: Entity;
 }
 
 const casts = new WeakMap<Simulation, Cast>();
@@ -113,7 +131,30 @@ function build(sim: Simulation): void {
   const everything = soldier(ARMED.shortSword, SLOT.everything);
   needs(everything, { fatigue: ONE, hunger: ONE, relieved: true });
   chill(everything, HALF_FROST);
-  casts.set(sim, { relieved, tired, spent, starving, chilled, frozen, ruled, everything });
+  const stunned = soldier(ARMED.shortSword, SLOT.stunned);
+  needs(stunned, { fatigue: FULL_BAR, hunger: FULL_BAR });
+  addCurrentAtomic(sim.world, stunned, {
+    atomicId: systems.ATTACKED_ATOMIC_ID,
+    duration: LASTING_STUN_TICKS,
+    effect: { kind: 'stunned' },
+    targetEntity: null,
+    targetTile: null,
+  });
+  const faithless = spawnSandboxSettlerDirect(sim, JOB_SMITH, columnOf(SLOT.faithless), ROW_Y, HUMAN_PLAYER);
+  needs(faithless, { fatigue: FULL_BAR, hunger: FULL_BAR });
+  systems.mutNeeds(sim.world, faithless, sim.tick).piety = ONE;
+  casts.set(sim, {
+    relieved,
+    tired,
+    spent,
+    starving,
+    chilled,
+    frozen,
+    ruled,
+    everything,
+    stunned,
+    faithless,
+  });
 }
 
 /** `points` of frost on the row's soldiers standing in `slots`, as the snapshot holds them. */
@@ -196,6 +237,17 @@ export const settlerEffectsScene: SceneDefinition = {
           frostAt(sim.world, cast.chilled, sim.tick) > 0 &&
           !isFrozen(sim.world, cast.chilled) &&
           isFrozen(sim.world, cast.frozen)
+        );
+      },
+    },
+    {
+      label: 'the stunned soldier cannot act and the smith has no Religion left',
+      predicate: (sim) => {
+        const cast = casts.get(sim);
+        return (
+          cast !== undefined &&
+          sim.world.tryGet(cast.stunned, CurrentAtomic)?.effect.kind === 'stunned' &&
+          sim.world.get(cast.faithless, SettlerNeeds).piety === ONE
         );
       },
     },

@@ -60,17 +60,15 @@ export function warmModel(goodIds: readonly string[]): SettlerPanelModel {
     bars: [bar('Warm', 130), bar('Warm', 50, 'hunger'), bar('Warm', 25, 'fatigue'), bar('Warm', 10, 'piety')],
     effects: [
       {
-        kind: 'tired',
-        icon: 'tired',
-        tone: 'harm',
+        kind: 'spent',
+        tone: 'danger',
         title: 'Warm',
         text: 'Warm',
         secondsLeft: null,
         until: 'Warm',
       },
       {
-        kind: 'mapRules',
-        icon: 'map',
+        kind: 'needsNothing',
         tone: 'rule',
         title: 'Warm',
         text: 'Warm',
@@ -78,8 +76,7 @@ export function warmModel(goodIds: readonly string[]): SettlerPanelModel {
         until: null,
       },
       {
-        kind: 'drainRelief',
-        icon: 'relief',
+        kind: 'relief',
         tone: 'boon',
         title: 'Warm',
         text: 'Warm',

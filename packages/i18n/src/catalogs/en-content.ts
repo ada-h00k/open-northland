@@ -963,9 +963,9 @@ export const enContent = {
         'Two hungry, tired settlers walk to the headquarters and eat. The north one carries Spices and uses one of their five pinches on the meal, so he leaves with 15% more Energy and 15% more Stamina than the south one, who carries none. Below them lie heaps of one to five Spices.',
     },
     'settler-effects': {
-      title: 'Effects on settlers',
+      title: 'Settler states',
       summary:
-        "A row of soldiers with regeneration prohibited, each under the modifiers its panel shows beside the equipment: a sip of mead, tiredness, exhaustion, starving, frost, a full freeze, the map's own rules, and four effects at once, more than the strip has room for.",
+        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: warmed by mead, worn out, ready to drop, starving, chilled, encased in ice, under the map’s own rules, under four states at once, more than the strip has room for, and stunned. A smith with no Religion left, who doubts the gods, ends the row.',
       stages: {
         row: 'The row',
         chill: 'Chill again',
