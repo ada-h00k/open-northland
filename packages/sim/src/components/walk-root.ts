@@ -18,7 +18,8 @@ export function isRooted(world: World, e: Entity, tick: number): boolean {
   return root !== undefined && tick < root.until;
 }
 
-/** Take a root that has run out off `e`, so no spent one lingers in the world. */
+/** Take a root that has run out off walker `e`. A body that stands keeps its spent one until it next
+ *  walks, so a reader asks {@link isRooted}, not whether there is a root. */
 export function dropSpentRoot(world: World, e: Entity, tick: number): void {
   const root = world.tryGet(e, WalkRoot);
   if (root !== undefined && tick >= root.until) world.remove(e, WalkRoot);
