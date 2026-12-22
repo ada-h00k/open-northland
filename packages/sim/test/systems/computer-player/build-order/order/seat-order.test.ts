@@ -36,10 +36,12 @@ import {
   HOME_TYPE,
   HQ_X,
   HQ_Y,
+  MILL_TYPE,
   makeAiSeat,
   placeHq,
   SEAT,
   VIKING,
+  WELL_TYPE,
 } from '../../support.js';
 
 const BUILDING_UP: MilitaryStrategyState = {
@@ -239,12 +241,28 @@ describe('the seat strategy shapes the build order', () => {
     expect(breweryLine(false)).not.toBe(SPICE_LINE_STEPS);
   });
 
-  it('ranks only the first brewery, its herb hut, hive and well with the bakery', () => {
-    const brewery = DEFAULT_BUILD_ORDER.lines.find((line) => line.id === 'brewery');
-    const ranked = (brewery?.steps ?? []).flatMap((e) =>
-      e.kind === 'place' && e.firstRank === true ? [`${e.building}:${e.count}`] : [],
-    );
-    expect(ranked).toEqual(['work_herb_hut:1', 'work_brewery:1', 'work_hive_00:1', 'work_well_00:2']);
+  it("gives a firstRank step a site beside its own line's rising one, ahead of another line's new kind", () => {
+    const sim = seatWith({ archetype: 'standard' });
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, WELL_TYPE, VIKING),
+      x: HQ_X + 8,
+      y: HQ_Y,
+      owner: SEAT,
+      underConstruction: true,
+    });
+    sim.step();
+    const order = (mill: BuildOrderEntry): BuildOrder => ({
+      lines: [
+        { id: 'brewery', steps: [{ kind: 'place', building: 'work_well_00', count: 1 }, mill] },
+        { id: 'opening', steps: [{ kind: 'place', building: 'home_level_00', count: 1 }] },
+      ],
+      priority: ['brewery', 'opening'],
+    });
+    const mill = { kind: 'place', building: 'work_mill_00', count: 1 } as const;
+    const placed = (entry: BuildOrderEntry) => typedPlacement(AI_CONTENT, firstCommand(sim, order(entry)));
+    expect(placed(mill)).toMatchObject({ buildingType: HOME_TYPE });
+    expect(placed({ ...mill, firstRank: true })).toMatchObject({ buildingType: MILL_TYPE });
   });
 
   it('holds a step until the building it waits on stands, and passes a hold it can never meet', () => {

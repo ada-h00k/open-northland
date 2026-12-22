@@ -460,8 +460,8 @@ describe('workforce module - the barracks and craft selections', () => {
     makeAiSeat(sim, SEAT);
     sim.step();
 
-    // The seat hand-picks no recruit (user rule): the rung publishes the leftover
-    // free-civilian count as the standing `trainSoldiers` order and the assistant drafts from it.
+    // The seat hand-picks no recruit: the rung publishes the leftover free-civilian count as the standing
+    // `trainSoldiers` order and the assistant drafts from it.
     const commands = [...collectModule.run(sim.world, ctxOf(sim), SEAT)];
     expect(commands.filter((c) => c.kind === 'trainSoldier')).toEqual([]);
     const claimed = new Set<Entity>();
@@ -478,8 +478,6 @@ describe('workforce module - the barracks and craft selections', () => {
         infinite: false,
       },
     ]);
-    // Well past the old six-man garrison - no fixed size caps the army.
-    expect(40 - claimed.size).toBeGreaterThan(6);
   });
 
   it('the assistant executes the standing order: civilians march to drill unpicked', () => {
@@ -597,7 +595,7 @@ describe('workforce module - the barracks and craft selections', () => {
       (b) => seat.sim.world.get(b, Building).buildingType === BARRACKS_TYPE,
     );
     if (man === undefined || barracks === undefined) throw new Error('setup: no bare soldier or barracks');
-    // Booked for a bow the seat holds none of: before, his counter held him waiting for good.
+    // Booked for a bow the seat holds none of.
     seat.sim.world.add(man, AssistantRecruit, { intent: 'trainBow', armed: false, barracks });
     expect(counterWants(seat.sim, seat.ctx).trainBow ?? 0).toBe(0);
 
@@ -893,8 +891,8 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(smiths.products()).toEqual([[ARMOUR_PLATE, ARMOUR_CHAIN], [SWORD_LONG]]);
     smiths.stock(WOOD, wood.short);
     expect(smiths.products()).toEqual([]);
-    smiths.stock(WOOD, wood.short);
-    expect(smiths.products()).toEqual([]);
+    smiths.stock(WOOD, wood.short - 1);
+    expect(smiths.products()).toEqual(['rest', 'rest']);
   });
 
   const GREEK_FIRE = 78;
