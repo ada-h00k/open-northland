@@ -61,7 +61,6 @@ export function warmModel(goodIds: readonly string[]): SettlerPanelModel {
     effects: [
       {
         kind: 'spent',
-        tone: 'danger',
         title: 'Warm',
         text: 'Warm',
         secondsLeft: null,
@@ -69,7 +68,6 @@ export function warmModel(goodIds: readonly string[]): SettlerPanelModel {
       },
       {
         kind: 'needsNothing',
-        tone: 'rule',
         title: 'Warm',
         text: 'Warm',
         secondsLeft: null,
@@ -77,7 +75,6 @@ export function warmModel(goodIds: readonly string[]): SettlerPanelModel {
       },
       {
         kind: 'relief',
-        tone: 'boon',
         title: 'Warm',
         text: 'Warm',
         secondsLeft: 1,

@@ -1,8 +1,9 @@
-import { TIP_ATTRIBUTE } from './dom.js';
+import { READOUT_ATTRIBUTE, TIP_ATTRIBUTE } from './dom.js';
 
 /** The cursor-following text chip a tip layer shows its tooltips in. */
 export interface TipChip {
-  show(clientX: number, clientY: number, text: string): void;
+  /** `headed` sets the text's first line apart as its heading. */
+  show(clientX: number, clientY: number, text: string, headed?: boolean): void;
   hide(): void;
 }
 
@@ -22,7 +23,8 @@ export function tipRefresh(shownText: string, text: string, present: boolean): T
 /**
  * One tooltip behaviour for a surface: the tip of the control under the cursor (`data-tip`, set with
  * `setTip`) shows in `chip` after {@link TIP_DELAY_MS}, follows the cursor while it stays on the
- * control, and goes on leave or on a press. Keyboard focus shows the focused control's tip at once,
+ * control, and goes on leave or on a press. A readout's tip (`setReadout`) shows at once and stays
+ * through a press, since there is nothing to press. Keyboard focus shows the focused control's tip at once,
  * at the control, until focus leaves it. The browser's own `title` tooltip is not used on the
  * surface: its delay cannot be set.
  */
@@ -51,6 +53,7 @@ export function attachTipLayer(surface: HTMLElement, chip: TipChip, delayMs = TI
     if (shownText !== '') chip.hide();
     shownText = '';
   };
+  const isReadout = (node: HTMLElement | null): boolean => node?.hasAttribute(READOUT_ATTRIBUTE) === true;
   const present = (node: HTMLElement): boolean => surface.contains(node) && node.checkVisibility();
   /** Show the control's current text at `at`, or hide when there is none to show. */
   const show = (): void => {
@@ -59,7 +62,7 @@ export function attachTipLayer(surface: HTMLElement, chip: TipChip, delayMs = TI
       hide();
       return;
     }
-    chip.show(at.x, at.y, text);
+    chip.show(at.x, at.y, text, isReadout(control));
     shownText = text;
   };
   const controlAt = (target: EventTarget | null): HTMLElement | null => {
@@ -73,7 +76,8 @@ export function attachTipLayer(surface: HTMLElement, chip: TipChip, delayMs = TI
     if (next === control) return;
     hide();
     control = next;
-    if (control !== null) timer = setTimeout(show, delayMs);
+    if (isReadout(control)) show();
+    else if (control !== null) timer = setTimeout(show, delayMs);
   };
   const onMove = (event: MouseEvent): void => {
     at = { x: event.clientX, y: event.clientY };
@@ -84,6 +88,9 @@ export function attachTipLayer(surface: HTMLElement, chip: TipChip, delayMs = TI
     const to = event.relatedTarget;
     if (to instanceof Node && control.contains(to)) return;
     hide();
+  };
+  const onDown = (): void => {
+    if (!isReadout(control)) hide();
   };
   // Only a keyboard focus: a click focuses its button too, and the press hides the tip. A text field
   // counts as keyboard-focused even when clicked, and its tip would cover what lies below while typing.
@@ -108,7 +115,7 @@ export function attachTipLayer(surface: HTMLElement, chip: TipChip, delayMs = TI
   surface.addEventListener('mouseover', onOver);
   surface.addEventListener('mousemove', onMove);
   surface.addEventListener('mouseout', onOut);
-  surface.addEventListener('mousedown', hide);
+  surface.addEventListener('mousedown', onDown);
   surface.addEventListener('focusin', onFocusIn);
   surface.addEventListener('focusout', onFocusOut);
   return {
@@ -122,7 +129,7 @@ export function attachTipLayer(surface: HTMLElement, chip: TipChip, delayMs = TI
           hide();
           return;
         case 'show':
-          chip.show(at.x, at.y, text);
+          chip.show(at.x, at.y, text, isReadout(control));
           shownText = text;
           return;
       }
@@ -133,7 +140,7 @@ export function attachTipLayer(surface: HTMLElement, chip: TipChip, delayMs = TI
       surface.removeEventListener('mouseover', onOver);
       surface.removeEventListener('mousemove', onMove);
       surface.removeEventListener('mouseout', onOut);
-      surface.removeEventListener('mousedown', hide);
+      surface.removeEventListener('mousedown', onDown);
       surface.removeEventListener('focusin', onFocusIn);
       surface.removeEventListener('focusout', onFocusOut);
     },

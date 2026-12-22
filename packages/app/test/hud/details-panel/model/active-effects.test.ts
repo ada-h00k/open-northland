@@ -91,9 +91,8 @@ describe('active effects', () => {
     expect(effectsOf(relieved)).toEqual([
       {
         kind: 'relief',
-        tone: 'boon',
-        title: 'Po miodzie',
-        text: 'Energia i Wytrzymałość spadają o 40% wolniej. Tak działa łyk Miodu pitnego i porcja Prowiantu.',
+        title: 'Pokrzepiony',
+        text: 'Po Miodzie pitnym lub Prowiancie Energia i Wytrzymałość spadają o 40% wolniej.',
         secondsLeft: RELIEF_SECONDS,
         until: null,
       },
@@ -105,18 +104,16 @@ describe('active effects', () => {
     expect(effectsOf(soldier(GOOD_SWORD_SHORT, systems.NEED_DRIVE_THRESHOLD))).toEqual([
       {
         kind: 'tired',
-        tone: 'warn',
-        title: 'Opada z sił',
+        title: 'Zmęczony',
         text: 'Chodzi o 20% wolniej i atakuje o 10% wolniej.',
         secondsLeft: null,
-        until: 'Potrzebuje snu: mija, gdy Wytrzymałość wzrośnie powyżej 20%.',
+        until: 'Mija, gdy Wytrzymałość wzrośnie powyżej 20%.',
       },
     ]);
     expect(effectsOf(soldier(GOOD_BOW_SHORT, ONE))).toMatchObject([
       {
         kind: 'spent',
-        tone: 'danger',
-        title: 'Pada z nóg',
+        title: 'Wyczerpany',
         text: 'Chodzi o 20% wolniej i atakuje o 20% wolniej. Celność spada o 15 pkt.',
       },
     ]);
@@ -145,11 +142,10 @@ describe('active effects', () => {
     expect(effectsOf(soldier(GOOD_SWORD_SHORT, 0, { hunger: ONE }, { Health }))).toEqual([
       {
         kind: 'starving',
-        tone: 'danger',
-        title: 'Głoduje',
+        title: 'Wygłodzony',
         text: `Traci ${perSecond} Zdrowia na sekundę.`,
         secondsLeft: null,
-        until: 'Bez posiłku śmierć za 1:15.',
+        until: 'Umrze za 1:15, jeśli nic nie zje.',
       },
     ]);
     const unharmed = { MissionBehaviour: { flags: MISSION_BEHAVIOUR.INVULNERABLE } };
@@ -164,7 +160,6 @@ describe('active effects', () => {
     expect(effectsOf(chilled)).toMatchObject([
       {
         kind: 'chilled',
-        tone: 'warn',
         text: expect.stringContaining(`o ${components.frostDragPct(HALF_FROST)}% wolniej`),
         secondsLeft: HALF_FROST / components.FROST_THAW_PER_TICK / TICKS_PER_SECOND,
       },
@@ -180,7 +175,7 @@ describe('active effects', () => {
       },
     );
     expect(effectsOf(frozen)).toMatchObject([
-      { kind: 'frozen', tone: 'danger', secondsLeft: components.FROZEN_TICKS / TICKS_PER_SECOND },
+      { kind: 'frozen', secondsLeft: components.FROZEN_TICKS / TICKS_PER_SECOND },
     ]);
   });
 
@@ -199,7 +194,6 @@ describe('active effects', () => {
     expect(effectsOf(stunned, { needs: false, foreign: true }, elapsed)).toMatchObject([
       {
         kind: 'stunned',
-        tone: 'danger',
         secondsLeft: (systems.CRITICAL_STUN_TICKS - elapsed) / TICKS_PER_SECOND,
       },
       { kind: 'chilled' },
@@ -232,7 +226,6 @@ describe('active effects', () => {
     expect(besideTemple(standing(), temple(systems.TEMPLE_AURA_RANGE))).toMatchObject([
       {
         kind: 'blessed',
-        tone: 'boon',
         text: 'Zdrowie rośnie o 50 na sekundę, nawet do 150%, a Religia do 80%.',
       },
     ]);
@@ -272,11 +265,10 @@ describe('active effects', () => {
     expect(kindsOf(effects)).toEqual(['frostBlows', 'needsNothing', 'slow']);
     expect(effects[2]).toEqual({
       kind: 'slow',
-      tone: 'rule',
-      title: 'Wlecze się',
+      title: 'Spowolniony',
       text: 'Chodzi o 50% wolniej.',
       secondsLeft: null,
-      until: 'Tak ustawiła mapa.',
+      until: 'Ustawione przez mapę.',
     });
     expect(effectsOf(ruled, { needs: false, foreign: true })).toEqual([]);
   });

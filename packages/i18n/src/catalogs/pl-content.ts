@@ -962,7 +962,7 @@ export const plContent = {
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: po miodzie, opada z sił, pada z nóg, głoduje, marznie, w bryle lodu, z zasadami mapy, z czterema stanami naraz, więcej, niż mieści pasek, i ogłuszony. Na końcu stoi kowal bez Religii, który wątpi w bogów.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',

@@ -56,34 +56,9 @@ export const ACTIVE_EFFECT_ORDER = [
 
 export type ActiveEffectKind = (typeof ACTIVE_EFFECT_ORDER)[number];
 
-/** How an effect reads at a glance: it stops or kills the person, it hinders him, it helps him, or the map
- *  set it. */
-export type ActiveEffectTone = 'danger' | 'warn' | 'boon' | 'rule';
-
-const TONE: Readonly<Record<ActiveEffectKind, ActiveEffectTone>> = {
-  frozen: 'danger',
-  stunned: 'danger',
-  starving: 'danger',
-  spent: 'danger',
-  tired: 'warn',
-  chilled: 'warn',
-  faithless: 'warn',
-  blessed: 'boon',
-  relief: 'boon',
-  frostBlows: 'rule',
-  needsNothing: 'rule',
-  unharmable: 'rule',
-  slow: 'rule',
-  fast: 'rule',
-  noExperience: 'rule',
-  shoesLast: 'rule',
-  ageless: 'rule',
-};
-
 /** One state acting on a person now. */
 export interface ActiveEffect {
   readonly kind: ActiveEffectKind;
-  readonly tone: ActiveEffectTone;
   readonly title: string;
   /** What it changes, with its size, in one or a few sentences. */
   readonly text: string;
@@ -102,7 +77,6 @@ function effect(
 ): ActiveEffect {
   return {
     kind,
-    tone: TONE[kind],
     title: copy.title,
     text: copy.text,
     secondsLeft: null,

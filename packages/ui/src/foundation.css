@@ -4197,51 +4197,47 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 }
 .on-hud .on-portrait__beside--effects {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(20px, auto);
   grid-template-rows: auto 1fr;
-  column-gap: 5px;
+  column-gap: 4px;
 }
 .on-hud .on-equipment {
   grid-area: 1 / 1;
   display: grid;
   gap: 5px;
 }
-/* The states acting on the person: a column of small seals from the first socket row's top. Three 20 px
-   seals and their two gaps span the two 30 px socket rows and the 5 px between. */
+/* The states acting on the person: bare marks on the panel, with nothing round them, so none reads as a
+   button. One column of 20 px marks spans the two 30 px socket rows and the 5 px between; more marks than it
+   holds stand 16 px large in two columns of four, the width a bag of four sockets leaves. The columns fill
+   from the panel's edge, so the first one keeps its side. */
 .on-hud .on-effects {
-  --seal-size: 20px;
+  --effect-size: 20px;
   grid-area: 1 / 2;
-  display: flex;
-  flex-direction: column;
-  gap: 2.5px;
+  display: grid;
+  grid-template-rows: repeat(3, var(--effect-size));
+  grid-auto-flow: column;
+  direction: rtl;
+  align-content: start;
+  gap: 2.5px 1px;
+}
+.on-hud .on-effects--dense {
+  --effect-size: 16px;
+  grid-template-rows: repeat(4, var(--effect-size));
+  row-gap: 0.3px;
 }
 .on-hud .on-effect {
   display: grid;
   place-items: center;
-  width: var(--seal-size);
-  height: var(--seal-size);
-  border-radius: 50%;
-  color: #fff6df;
+  width: var(--effect-size);
+  height: var(--effect-size);
+  direction: ltr;
+  color: var(--text);
+  filter: drop-shadow(0 1px 1px #000b);
   font: 700 10px / 1 var(--font-body);
-  cursor: help;
-}
-/* What the map set on the person, and the count of the states that did not fit. */
-.on-hud .on-effect--rule {
-  background: radial-gradient(circle at 40% 35%, #4b4032, #1a1712 75%);
-  box-shadow: inset 0 0 0 1px var(--bronze-lo);
-  color: var(--bronze-hi);
-}
-.on-hud .on-effect:hover {
-  filter: brightness(1.15);
+  cursor: default;
 }
 .on-hud .on-effect:focus-visible {
-  outline: 1px solid var(--bronze-hi);
-}
-.on-hud .on-effect > .on-glyph {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.1;
-  pointer-events: none;
+  outline: 1px solid var(--focus);
 }
 .on-hud .on-equip-row {
   display: flex;
@@ -7464,6 +7460,14 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   padding: 0 5px;
   background: #2b2117;
   font-size: 10px;
+}
+/* A state's silhouette: one cell of the sheet's single row, which `effect-icon.ts` sizes and places. */
+.on-effect-icon {
+  width: 100%;
+  height: 100%;
+  background: currentcolor;
+  mask-image: url("./assets/effects/icons.webp");
+  mask-repeat: no-repeat;
 }
 /* A map button's picture: one cell of the sheet, twelve across and twelve down. */
 .on-button-icon {

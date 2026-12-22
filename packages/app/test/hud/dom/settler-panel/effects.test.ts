@@ -1,11 +1,14 @@
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { ActiveEffect } from '../../../../src/hud/details-panel/model/index.js';
 import {
-  cellTooltip,
+  ACTIVE_EFFECT_ORDER,
+  type ActiveEffect,
+} from '../../../../src/hud/details-panel/model/active-effects.js';
+import {
+  cellLines,
   EFFECT_STRIP_CELLS,
   effectCells,
-  effectTooltip,
+  effectLines,
 } from '../../../../src/hud/dom/settler-panel/effects.js';
 
 const TIMED_SECONDS = 75;
@@ -13,7 +16,6 @@ const TIMED_SECONDS = 75;
 function effect(kind: ActiveEffect['kind'], over: Partial<ActiveEffect> = {}): ActiveEffect {
   return {
     kind,
-    tone: 'boon',
     title: kind,
     text: `${kind} text`,
     secondsLeft: null,
@@ -30,23 +32,32 @@ describe('effects strip', () => {
   });
   afterEach(() => setActiveLocale(previous));
 
-  it('names the effect, says what it changes, then how long it lasts or what ends it', () => {
-    expect(effectTooltip(effect('relief', { secondsLeft: TIMED_SECONDS }))).toBe(
-      'relief\nrelief text\n1:15 left.',
-    );
-    expect(effectTooltip(effect('starving', { until: 'Until he eats.' }))).toBe(
-      'starving\nstarving text\nUntil he eats.',
-    );
+  it('says what the effect changes, then how long it lasts or what ends it', () => {
+    expect(effectLines(effect('relief', { secondsLeft: TIMED_SECONDS }))).toEqual([
+      'relief text',
+      '1:15 left.',
+    ]);
+    expect(effectLines(effect('starving', { until: 'Until he eats.' }))).toEqual([
+      'starving text',
+      'Until he eats.',
+    ]);
   });
 
-  it('shows every effect that fits, else the first ones and one cell for the rest', () => {
-    const three = [effect('frozen'), effect('starving'), effect('tired')];
-    expect(effectCells(three).map((cell) => cell.kind)).toEqual(['effect', 'effect', 'effect']);
-    const four = [...three, effect('relief')];
-    const cells = effectCells(four);
+  it('gives every effect its own cell while they fit, else lists the rest under the last one', () => {
+    const fitting = ACTIVE_EFFECT_ORDER.slice(0, EFFECT_STRIP_CELLS).map((kind) => effect(kind));
+    expect(effectCells(fitting).map((cell) => cell.kind)).toEqual(fitting.map(() => 'effect'));
+    const cells = effectCells([...fitting, effect('ageless')]);
     expect(cells).toHaveLength(EFFECT_STRIP_CELLS);
-    const rest = cells[EFFECT_STRIP_CELLS - 1];
-    expect(rest?.kind).toBe('more');
-    expect(rest === undefined ? '' : cellTooltip(rest)).toBe('tired\ntired text\n\nrelief\nrelief text');
+    const last = cells.at(-1);
+    expect(last?.kind).toBe('more');
+    const left = fitting.at(-1)?.kind;
+    expect(last === undefined ? [] : cellLines(last)).toEqual([
+      '',
+      left,
+      `${left} text`,
+      '',
+      'ageless',
+      'ageless text',
+    ]);
   });
 });

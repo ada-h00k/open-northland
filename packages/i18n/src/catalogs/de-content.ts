@@ -969,7 +969,7 @@ export const deContent = {
     'settler-effects': {
       title: 'Zustände der Siedler',
       summary:
-        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: vom Met gestärkt, mit müden Beinen, am Ende der Kräfte, verhungernd, frierend, im Eisblock, unter den Regeln der Karte, unter vier Zuständen zugleich, mehr als die Leiste fasst, und betäubt. Am Ende steht ein Schmied ohne Religion, der an den Göttern zweifelt.',
+        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende steht ein Schmied ohne Religion.',
       stages: {
         row: 'Die Reihe',
         chill: 'Wieder unterkühlen',

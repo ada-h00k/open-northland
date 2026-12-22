@@ -111,6 +111,9 @@ export function setTitle(node: HTMLElement, text: string): void {
 /** The attribute a tip layer (`tip-layer.ts`) reads the hovered control's tooltip from. */
 export const TIP_ATTRIBUTE = 'data-tip';
 
+/** Marks a tip as the whole purpose of what carries it: a readout, with nothing to press. */
+export const READOUT_ATTRIBUTE = 'data-tip-readout';
+
 /** Where assistive tech reads a tip: a disabled control's reason lives only there and in the chip. */
 const DESCRIPTION_ATTRIBUTE = 'aria-description';
 
@@ -125,6 +128,12 @@ export function setTip(node: HTMLElement, text: string): void {
   // A tip that is the control's name already would be read twice as its description.
   if (node.getAttribute('aria-label') === text) removeAttribute(node, DESCRIPTION_ATTRIBUTE);
   else setAttribute(node, DESCRIPTION_ATTRIBUTE, text);
+}
+
+/** The tip of a readout: `title` heads it, and the tip layer shows it at once and through a press. */
+export function setReadout(node: HTMLElement, title: string, lines: readonly string[]): void {
+  setAttribute(node, READOUT_ATTRIBUTE, '');
+  setTip(node, [title, ...lines].join('\n'));
 }
 
 /** A control the player may see but not press: faded, still focusable, its reason in the tooltip. */

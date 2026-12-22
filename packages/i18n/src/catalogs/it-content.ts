@@ -972,7 +972,7 @@ export const itContent = {
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        'Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all’equipaggiamento: con la forza dell’idromele, senza forze, sfinito, affamato, infreddolito, nel ghiaccio, sotto le regole della mappa, sotto quattro stati insieme, più di quanti la striscia ne contenga, e stordito. In fondo c’è un fabbro senza Religione che dubita degli dei.',
+        'Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all’equipaggiamento: rinvigorito, stanco, esausto, affamato, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c’è un fabbro senza Religione.',
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',

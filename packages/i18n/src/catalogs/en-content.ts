@@ -965,7 +965,7 @@ export const enContent = {
     'settler-effects': {
       title: 'Settler states',
       summary:
-        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: warmed by mead, worn out, ready to drop, starving, chilled, encased in ice, under the map’s own rules, under four states at once, more than the strip has room for, and stunned. A smith with no Religion left, who doubts the gods, ends the row.',
+        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row.',
       stages: {
         row: 'The row',
         chill: 'Chill again',

@@ -9,6 +9,7 @@ const CURSOR_OFFSET = 14;
 const MAX_WIDTH = 300;
 /** Minimum gap kept between the chip and the viewport edges when clamping (CSS px). */
 const EDGE_MARGIN = 6;
+const HEADING_CSS = 'font-weight:700;color:#efd28f';
 /** A chip's default stacking order, above the HUD. */
 export const TOOLTIP_Z_INDEX = 2000;
 
@@ -29,8 +30,9 @@ export function chipPlacement(
 }
 
 export interface Tooltip {
-  /** Anchors `text` below-right of a client (CSS) point, above it when the bottom edge is near. */
-  show(clientX: number, clientY: number, text: string): void;
+  /** Anchors `text` below-right of a client (CSS) point, above it when the bottom edge is near.
+   *  `headed` sets its first line apart as the heading. */
+  show(clientX: number, clientY: number, text: string, headed?: boolean): void;
   hide(): void;
   destroy(): void;
 }
@@ -60,6 +62,7 @@ export function createTooltip(
   ].join(';');
   (opts.parent ?? document.body).appendChild(el);
   let shownText = '';
+  let shownHeaded = false;
   let visible = false;
   // The chip's size follows its text alone, so it is measured when the text or the visibility changes
   // rather than forcing a layout on every frame the chip follows the cursor.
@@ -69,10 +72,18 @@ export function createTooltip(
   let placedLeft = '';
   let placedTop = '';
   return {
-    show(clientX, clientY, text): void {
-      if (text !== shownText) {
-        el.textContent = text;
+    show(clientX, clientY, text, headed = false): void {
+      if (text !== shownText || headed !== shownHeaded) {
+        const heading = headed ? (text.split('\n', 1)[0] ?? '') : '';
+        el.textContent = text.slice(heading.length);
+        if (heading !== '') {
+          const head = document.createElement('b');
+          head.style.cssText = HEADING_CSS;
+          head.textContent = heading;
+          el.prepend(head);
+        }
         shownText = text;
+        shownHeaded = headed;
         measured = false;
       }
       if (!visible) {

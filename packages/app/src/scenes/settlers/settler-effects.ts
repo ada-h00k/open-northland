@@ -25,7 +25,7 @@ import type { SceneDefinition, StageOrder } from '../types.js';
  * The states a settler's panel shows beside his equipment. A row of soldiers stands with regeneration
  * prohibited, so none goes to eat or sleep on his own: one under a sip of mead, a tired swordsman, an
  * exhausted bowman, a starving soldier, a chilled one, a frozen one, one the map's rules hold, one under
- * four states at once, more than the strip has cells for, and one stunned for the whole scene. A smith with
+ * six states at once, which the strip sets in two columns, and one stunned for the whole scene. A smith with
  * no Religion left ends the row. The stage's buttons chill and freeze the cold ones again once their frost
  * has melted. The temple's blessing has a scene of its own (`temple-aura`).
  */
@@ -62,6 +62,8 @@ const MAP_RULES =
   MISSION_BEHAVIOUR.INVULNERABLE |
   MISSION_BEHAVIOUR.WALKS_SLOWLY |
   MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE;
+
+const CROWDING_RULES = MISSION_BEHAVIOUR.WALKS_SLOWLY | MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE;
 
 const {
   addCurrentAtomic,
@@ -131,6 +133,7 @@ function build(sim: Simulation): void {
   const everything = soldier(ARMED.shortSword, SLOT.everything);
   needs(everything, { fatigue: ONE, hunger: ONE, relieved: true });
   chill(everything, HALF_FROST);
+  setMissionBehaviour(sim.world, everything, CROWDING_RULES, true);
   const stunned = soldier(ARMED.shortSword, SLOT.stunned);
   needs(stunned, { fatigue: FULL_BAR, hunger: FULL_BAR });
   addCurrentAtomic(sim.world, stunned, {
