@@ -2,49 +2,47 @@ import type { BuildLineId, StepKey } from '../../../../components/ai/computer-pl
 import type { JoineryRole } from '../../joinery-role.js';
 
 /** Where a placement gravitates, on top of the always-on near-base rule; `../ground/affinity.ts` resolves
- *  each kind to a node. `resource` is the good's nearest live deposit, or the seat's store holding the
- *  most of the good once none stands. `rallyFlag` is the rally flag the seat planted for its barracks, the
- *  barracks itself while it has none. `shore` is the nearest
- *  water beside the seat's land a ship can sail, a body that also touches the enemy's continent first; unlike
- *  the others it is a hard rule, the spot landing close enough to that water for the workshop's ship yard. */
+ *  each kind to a node. */
 export type PlacementAffinity =
   | { readonly kind: 'building'; readonly id: string }
+  /** The good's nearest live deposit, or the seat's store holding the most of the good once none stands. */
   | { readonly kind: 'resource'; readonly good: string }
   | { readonly kind: 'mapCentre' }
+  /** The rally flag the seat planted for its barracks, the barracks itself while it has none. */
   | { readonly kind: 'rallyFlag' }
+  /** The nearest water beside the seat's land a ship can sail, a body that also touches the enemy's
+   *  continent first. A hard rule, unlike the others: the spot lands close enough to that water for the
+   *  workshop's ship yard. */
   | { readonly kind: 'shore' };
 
 /**
- * What a step waits for while its line holds on it:
- * - `built`: a standing building of the id at that tier or above (a rising site does not count);
- * - `placedUnlessDefending`: a placed one (its site counts), unless the seat's defence comes first;
- * - `good`: the seat has discovered how to make the good;
- * - `wanted`: a step heading another line wants the good (it holds on nothing of its own, its tier is open
- *   to the seat and its bill takes the good);
- * - `noneDue`: no step heading another line is ready to place one of `buildings` (`../steps/holds.ts`);
- * - `shipPath`: the seat needs ships, for a rival over the sea or its colony (`../../sea-route.ts`), and its
- *   defence does not come first;
- * - `settlers`: the seat counts `count` settlers;
- * - `deadline`: the clock reaches `leadTicks` before the seat's military deadline
- *   (`../../military/deadline.ts`), lifted at once while its defence comes first;
- * - `tick`: the clock reaches `tick`;
- * - `filledGround`: the seat's land is built up and its store spares a lower tower
- *   (`../towers/filled-towers.ts`);
- * - `all` / `any`: every one, or any one, of `holds`.
- * A hold the seat can never meet (a building or good missing from the content, a discovery it can never
- * make, a building or the good's maker no unskipped step raises) lets the step act; within `all` only that
- * hold drops out.
+ * What a step waits for while its line holds on it. A hold the seat can never meet (a building or good
+ * missing from the content, a discovery it can never make, a building or the good's maker no unskipped step
+ * raises) lets the step act; within `all` only that hold drops out.
  */
 export type StepHold =
+  /** A standing building of the id at that tier or above; a rising site does not count. */
   | { readonly kind: 'built'; readonly building: string }
+  /** A placed one, its site counting, unless the seat's defence comes first. */
   | { readonly kind: 'placedUnlessDefending'; readonly building: string }
+  /** The seat has discovered how to make the good. */
   | { readonly kind: 'good'; readonly good: string }
+  /** A step heading another line wants the good: it holds on nothing of its own, its tier is open to the
+   *  seat and its bill takes the good. */
   | { readonly kind: 'wanted'; readonly good: string }
+  /** No step heading another line is ready to place one of `buildings` (`../steps/holds.ts`). */
   | { readonly kind: 'noneDue'; readonly buildings: readonly string[] }
+  /** The seat needs ships, for a rival over the sea or its colony (`../../sea-route.ts`), and its defence
+   *  does not come first. */
   | { readonly kind: 'shipPath' }
+  /** The seat counts `count` settlers. */
   | { readonly kind: 'settlers'; readonly count: number }
+  /** The clock reaches `leadTicks` before the seat's military deadline (`../../military/deadline.ts`),
+   *  lifted at once while its defence comes first. */
   | { readonly kind: 'deadline'; readonly leadTicks: number }
+  /** The clock reaches `tick`. */
   | { readonly kind: 'tick'; readonly tick: number }
+  /** The seat's land is built up and its store spares a lower tower (`../towers/filled-towers.ts`). */
   | { readonly kind: 'filledGround' }
   | { readonly kind: 'all'; readonly holds: readonly StepHold[] }
   | { readonly kind: 'any'; readonly holds: readonly StepHold[] };
@@ -56,97 +54,104 @@ export interface DefenceWants {
   readonly front: number;
 }
 
+/** What an `onlyWhen` step is skipped without: a need of ships, for a rival over the sea or a colony kept
+ *  (`../../sea-route.ts`), or a pair of either livestock species (`../../herd.ts`). */
+type SeatCondition = 'needsShips' | 'livestock';
+
 export type BuildOrderEntry =
-  /** Place `count` buildings of the stable content id. `near` pulls the spot toward its anchors,
-   *  `ground: 'plantable'` puts the footprint on sowable ground, or where none fits, beside free sowable
-   *  ground (`../ground/placement.ts`). `needsResources`
-   *  names the map goods the building exists to work up; an unmet entry is skipped while the map holds
-   *  none of any one of them, like a collector entry. `unlessWithin` skips the entry while every one of
-   *  the seat's named buildings (at that tier or above) has one of the buildings the entry counts within
-   *  `radius` world-metric nodes, or while the seat has none of those; a `near` affinity on the same id
-   *  then pulls the spot toward the first one lacking. `onlyWhen: 'needsShips'` skips the entry while
-   *  the seat needs no ships, its rival reached by land and no colony kept (`../../sea-route.ts`),
-   *  `'livestock'` while the seat keeps no pair of either species (`../../herd.ts`). An entry of a grass
-   *  building with no grass left for it is passed over unless `essential`, which holds its line until it
-   *  stands. `belowTier` stops the count below that tier of the chain, so buildings placed straight at it
-   *  never meet the entry. `role` counts only the joineries of the counted tiers holding that role
-   *  (`../../joinery-role.ts`). `holdUntil` holds the line on the unmet entry, acting on nothing, until its
-   *  {@link StepHold} is met. `aheadOfCrews` places the copy without waiting for the crews of those standing
-   *  (`../steps/holds.ts`). `room` names the buildings that later stand beside this one: the spot is scored
-   *  by the free ground around it against their footprints (`../ground/placement.ts`). `amongHomes` searches
-   *  as a home does, on the far side of the base from the field farms. `core` gives the step an earned
-   *  workshop's turn while no food turn waits (`../turns.ts`). `firstRank` keeps the turn of a first new
-   *  kind, or the earned one, beside a rising site of its own line and when the seat owns a building of its
-   *  kind, so it goes up with the bread chain's first buildings. `atUnlock` places the entry the moment its
-   *  building unlocks, over the site pace and ahead of the lanes and the other lines, unless the seat is
-   *  attacked (`../turns.ts`). `lockPasses` passes over the entry while its building's tier is locked instead
-   *  of holding its line. `yieldsRoom` passes over an entry whose search finds no spot, a copy on a seat
-   *  short of ground. */
+  /** Place `count` buildings of the stable content id. */
   | {
       readonly kind: 'place';
       readonly building: string;
       readonly count: number;
+      /** What pulls the spot toward itself. */
       readonly near?: readonly PlacementAffinity[];
+      /** The footprint on sowable ground, or where none fits, beside free sowable ground
+       *  (`../ground/placement.ts`). */
       readonly ground?: 'plantable';
+      /** The map goods the building exists to work up: an unmet entry is skipped while the map holds none of
+       *  any one of them, like a collector entry. */
       readonly needsResources?: readonly string[];
+      /** Skips the entry while every one of the seat's named buildings (at that tier or above) has one of the
+       *  buildings the entry counts within `radius` world-metric nodes, or while the seat has none of those.
+       *  A `near` affinity on the same id then pulls the spot toward the first one lacking. */
       readonly unlessWithin?: { readonly building: string; readonly radius: number };
-      readonly onlyWhen?: 'needsShips' | 'livestock';
+      readonly onlyWhen?: SeatCondition;
+      /** Holds its line until it stands; without it a grass building with no grass left is passed over. */
       readonly essential?: true;
+      /** Stops the count below that tier of the chain, so buildings placed straight at it never meet the
+       *  entry. */
       readonly belowTier?: string;
+      /** Counts only the joineries of the counted tiers holding that role (`../../joinery-role.ts`). */
       readonly role?: JoineryRole;
+      /** Holds the line on the unmet entry, acting on nothing, until its {@link StepHold} is met. */
       readonly holdUntil?: StepHold;
+      /** Places the copy without waiting for the crews of those standing (`../steps/holds.ts`). */
       readonly aheadOfCrews?: true;
+      /** The buildings that later stand beside this one: the spot is scored by the free ground around it
+       *  against their footprints (`../ground/placement.ts`). */
       readonly room?: readonly string[];
+      /** Searches as a home does, on the far side of the base from the field farms. */
       readonly amongHomes?: true;
+      /** Takes an earned workshop's turn while no food turn waits (`../turns.ts`). */
       readonly core?: true;
+      /** Keeps the turn of a first new kind, or the earned one, beside a rising site of its own line and when
+       *  the seat owns a building of its kind, so it goes up with the bread chain's first buildings. */
       readonly firstRank?: true;
+      /** Places the entry the moment its building unlocks, over the site pace and ahead of the lanes and the
+       *  other lines, unless the seat is attacked (`../turns.ts`). */
       readonly atUnlock?: true;
+      /** Passes over the entry while its building's tier is locked instead of holding its line. */
       readonly lockPasses?: true;
+      /** Passes over the entry when its search finds no spot, for a copy on a seat short of ground. */
       readonly yieldsRoom?: true;
     }
   /** Upgrade owned buildings up their `upgradeTarget` chain until `count` stand at or above the
-   *  named tier, and below `belowTier` when given. `role` counts and lifts only the joineries holding that
-   *  role; `onlyWhen`, `holdUntil`, `lockPasses` and `firstRank` act as a placement's. */
+   *  named tier, and below `belowTier` when given. */
   | {
       readonly kind: 'upgrade';
       readonly building: string;
       readonly count: number;
       readonly belowTier?: string;
+      /** Counts and lifts only the joineries holding that role. */
       readonly role?: JoineryRole;
-      readonly onlyWhen?: 'needsShips' | 'livestock';
+      // These act as a placement's.
+      readonly onlyWhen?: SeatCondition;
       readonly holdUntil?: StepHold;
       readonly lockPasses?: true;
       readonly firstRank?: true;
     }
   /** Wait for `count` (default 1) flag-bound gatherers of the good; the workforce module owns the hire
    *  and keeps at least that many. Posts past the first come out of spare men only, so its line holds
-   *  here until the seat has them. A good with no live resource is skipped. `fromTick` holds the line
-   *  here, hiring nobody, until the game clock reaches it, and `holdUntil` until its {@link StepHold} is
-   *  met. `stockedAt` passes the entry over, its posts released, while the seat stores that many units of
-   *  the good, and until it falls under half of them again once nobody gathers it. */
+   *  here until the seat has them. A good with no live resource is skipped. */
   | {
       readonly kind: 'collector';
       readonly good: string;
       readonly count?: number;
+      /** Holds the line here, hiring nobody, until the game clock reaches it. */
       readonly fromTick?: number;
+      /** Holds the line here, hiring nobody, until its {@link StepHold} is met. */
       readonly holdUntil?: StepHold;
+      /** Passes the entry over, its posts released, while the seat stores that many units of the good, and
+       *  until it falls under half of them again once nobody gathers it. */
       readonly stockedAt?: number;
     }
-  /** Keep the seat's defence at the `defence` wants (default `OPENING_DEFENCE`,
-   *  `../towers/tower-defence.ts`): a tower wherever the defence circles leave a building or the front short.
-   *  Unlike the counted entries it re-arms whenever a later building lands short, so the tower count is
-   *  dynamic. A `lane` entry runs beside the lines once every counted step before it in its line stands met,
-   *  and the game clock reaches `fromTick`: it holds one site of its building at a time, taken out of the
-   *  clock's site count, never stalls the steps behind it, and they never wait on it. `holdUntil` holds a
-   *  line's ring as a placement's. `lowerTier` raises only `building`'s own tier and lifts no standing
-   *  tower. */
+  /** Keep the seat's defence at its wants: a tower wherever the defence circles leave a building or the front
+   *  short. Unlike the counted entries it re-arms whenever a later building lands short, so the tower count
+   *  is dynamic. */
   | {
       readonly kind: 'towerCoverage';
       readonly building: string;
+      /** By default `OPENING_DEFENCE` (`../towers/tower-defence.ts`). */
       readonly defence?: DefenceWants;
+      /** Runs beside the lines once every counted step before it in its line stands met and the game clock
+       *  reaches `fromTick`: it holds one site of its building at a time, taken out of the clock's site count,
+       *  never stalls the steps behind it, and they never wait on it. */
       readonly lane?: true;
       readonly fromTick?: number;
+      /** Holds a line's ring as a placement's. */
       readonly holdUntil?: StepHold;
+      /** Raises only `building`'s own tier and lifts no standing tower. */
       readonly lowerTier?: true;
     }
   /** The same rule over the seat's stores: every owned building within `radius` nodes of the base or a

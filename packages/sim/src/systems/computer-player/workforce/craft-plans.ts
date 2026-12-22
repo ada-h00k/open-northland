@@ -14,51 +14,56 @@ import {
 // The authored product plans of a computer seat's workshops, which `craft.ts` hands out to the operators.
 
 /**
- * One operator seat's products, by stable content ids. A plain list is worked as is. A `glut` seat drops
- * each of its `goods` while the seat holds at least that many units of it (the summary bar's figure:
- * stores, workshop shelves, hands and the heaps in reach), and takes it back once the stock has fallen its
- * `band` (default {@link CRAFT_GLUT_BAND_UNITS}) under the glut; while every capped good is dropped it
- * works `otherwise`, or the whole list when there is none. With `spareOnly` it also drops, for an
- * apprentice too, a good whose inputs the sites cannot spare (`inputsSpare`). A `firstFed` seat
- * works the first of its lines whose `input` the seat holds a unit of, and while it holds none of them its
- * `unfed` seat, or every line when it has none. A good with supply lines
- * (`SeatSupply`) takes no authored glut: {@link SeatCraftPlan.sink} covers it. A `firstEnabled` seat
- * works the first of its seats that names a good the seat may make right now, so a better product
- * replaces weaker ones once earned. An `until` seat works `works` until the seat has earned the good it
- * names and `otherwise` from then on. A `whileOwned` seat works `works` while the seat owns a building of
- * that type, standing or a site, and `otherwise` meanwhile. A `whileGathered` seat works `works` while a
- * gatherer of the seat, at home or on a colony, is held to the good it names (`seatGathers`), and
- * `otherwise` meanwhile. A `homeWare` seat works the household ware it names while its stock lies under one
- * unit per `homesPerUnit` of the seat's built homes the ware serves, rounded up, and from inputs the sites
- * can spare (`inputsSpare`), `otherwise` from then on. The stock is the seat's figure, so what the
- * homes hold in their pools is not counted. A `yardBill` seat works the goods of its workplace that the yard
- * of the seat's vehicle good it names (`seatVehicleGood`) takes, while the seat holds fewer than
- * that bill asks and a fleet seat of its plans builds that vehicle, and `otherwise` meanwhile. A `rest`
- * seat stops every product of its operator.
- * Over every kind, a seat whose goods all lack their inputs (`inputsInStock`) works the next seat's in
- * the plan with one that has them, {@link SeatCraftPlan.unfed} last, and its own while none has.
+ * One operator seat's products, by stable content ids. Over every kind, a seat whose goods all lack their
+ * inputs (`inputsInStock`) works the next seat's in the plan with one that has them,
+ * {@link SeatCraftPlan.unfed} last, and its own while none has.
  */
 export type CraftSeat =
+  /** Worked as listed. */
   | readonly string[]
-  | {
-      readonly goods: readonly string[];
-      readonly glut: Readonly<Record<string, number>>;
-      readonly band?: number;
-      readonly spareOnly?: true;
-      readonly otherwise?: CraftSeat;
-    }
+  | GlutSeat
+  /** Works the first line whose `input` the seat holds a unit of, and while it holds none of them `unfed`, or
+   *  every line without one. */
   | {
       readonly firstFed: readonly { readonly good: string; readonly input: string }[];
       readonly unfed?: CraftSeat;
     }
+  /** Works the first seat that names a good the seat may make right now, so a better product replaces weaker
+   *  ones once earned. */
   | { readonly firstEnabled: readonly CraftSeat[] }
+  /** Works `works` until the seat has earned the good, `otherwise` from then on. */
   | { readonly until: string; readonly works: CraftSeat; readonly otherwise: CraftSeat }
+  /** Works `works` while the seat owns a building of that type, standing or a site. */
   | { readonly whileOwned: string; readonly works: CraftSeat; readonly otherwise: CraftSeat }
+  /** Works `works` while a gatherer of the seat, at home or on a colony, is held to the good
+   *  (`seatGathers`). */
   | { readonly whileGathered: string; readonly works: CraftSeat; readonly otherwise: CraftSeat }
+  /** Works the household ware while its stock lies under one unit per `homesPerUnit` of the seat's built
+   *  homes the ware serves, rounded up, and from inputs the sites can spare (`inputsSpare`). What the homes
+   *  hold in their pools is not counted. */
   | { readonly homeWare: string; readonly homesPerUnit: number; readonly otherwise: CraftSeat }
+  /** Works the goods of its workplace that the yard of the seat's vehicle good (`seatVehicleGood`) takes,
+   *  while the seat holds fewer than that bill asks and a fleet seat of its plans builds that vehicle. */
   | { readonly yardBill: string; readonly otherwise: CraftSeat }
+  /** Stops every product of its operator. */
   | typeof REST_SEAT
   | FleetSeat;
+
+/** A seat that stops making a good the seat has plenty of. A good with supply lines (`SeatSupply`) takes no
+ *  glut here: {@link SeatCraftPlan.sink} covers it. */
+interface GlutSeat {
+  readonly goods: readonly string[];
+  /** The units at which each good is dropped, counted as the summary bar does: stores, workshop shelves, hands
+   *  and the heaps in reach. */
+  readonly glut: Readonly<Record<string, number>>;
+  /** How far under its glut a dropped good's stock falls before it is taken back, by default
+   *  {@link CRAFT_GLUT_BAND_UNITS}. */
+  readonly band?: number;
+  /** Also drops, for an apprentice too, a good whose inputs the sites cannot spare (`inputsSpare`). */
+  readonly spareOnly?: true;
+  /** Worked while every capped good is dropped, the whole list without one. */
+  readonly otherwise?: CraftSeat;
+}
 
 /**
  * A seat on a vehicle good (`fleet`, the seat's own of it by `seatVehicleGood`) with a cap on the

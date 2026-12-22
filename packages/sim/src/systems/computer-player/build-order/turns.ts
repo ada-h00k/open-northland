@@ -21,28 +21,38 @@ import type { DecisionMemo } from './steps/memo.js';
 import { entryStatus, upgradeCandidate, upgradeFilter } from './steps/status.js';
 import { upgradeReach } from './supply/upgrade-reach.js';
 
-/** A line's turn, the lower first: a defence line ({@link DEFENCE_LINES}) with no rising site of its own
- *  while the seat's defence comes first; a next placement waiting on the military deadline
- *  ({@link deadlineStep}), even beside a rising site of its own, and it takes the earned workshops' extra
- *  site too (owner ruling: the barracks stands a bit before the deadline; on krwawa_rzeka and magiczny_las
- *  under a 60-minute peace, with every site of the pace taken, it waited behind the economy's new kinds and
- *  earned workshops until minute 60-90); no rising site and a next step raising a workshop the seat lacks
- *  whose discovery it earned ({@link earnedWorkshop}); no rising site and a next step raising a kind it
- *  lacks or a copy placed ahead of the crews (owner ruling: a tunic seat's second tailor shop lost every
- *  freed site to new kinds until game minute 37-83 on krwawa_rzeka); no rising site; a site of its own
- *  still rising. On mroczny_las a seat defending from the first
- *  minute gave every freed site to its earned workshops and raised no barracks before the scripted wave.
- *  On a seat whose food production is missing ({@link seatFoodFailing}), a step ready to raise the first
- *  of a food chain kind comes right after the due steps, a rising site of its line or not, ahead of the
- *  lanes too, and takes the extra site only as an earned workshop (owner ruling: food before the
- *  population, weapons and joiner). A `core` step takes the earned turn and its extra site while no food
- *  turn waits: as a new kind the school never won a freed site from the earned workshops, and ahead of the
- *  food it beat the mill and bakery. A `firstRank` step keeps the turn of a first new kind, the earned one
- *  once discovered, beside a rising site of its line and as another of a kind the seat owns (owner
+/** A line's turn at a free site, the lower first. A `firstRank` step keeps the turn of a first new kind, the
+ *  earned one once discovered, beside a rising site of its line and as another of a kind the seat owns (owner
  *  ruling: the first brewery, its herb hut, hive and well rank with the bakery; on magiczny_las the hive,
  *  unlocked with the brewery, waited out the brewery's eight to ten minute site in the rising turn, and the
  *  brewery brews nothing without honey). */
-export const TURN = { defence: 0, due: 1, food: 2, earned: 3, newKind: 4, more: 5, rising: 6 } as const;
+export const TURN = {
+  /** A defence line ({@link DEFENCE_LINES}) with no rising site of its own while the seat's defence comes
+   *  first: on mroczny_las a seat defending from the first minute otherwise gave every freed site to its
+   *  earned workshops and raised no barracks before the scripted wave. */
+  defence: 0,
+  /** A next placement waiting on the military deadline ({@link deadlineStep}), even beside a rising site of
+   *  its own; it takes the earned workshops' extra site too (owner ruling: the barracks stands a bit before
+   *  the deadline; on krwawa_rzeka and magiczny_las under a 60-minute peace, with every site of the pace
+   *  taken, it waited behind the economy until minute 60-90). */
+  due: 1,
+  /** On a seat whose food production is missing ({@link seatFoodFailing}), a step ready to raise the first of
+   *  a food chain kind, a rising site of its line or not. It comes ahead of the lanes too, and takes the extra
+   *  site only as an earned workshop (owner ruling: food before the population, weapons and joiner). */
+  food: 2,
+  /** No rising site and a next step raising a workshop the seat lacks whose discovery it earned
+   *  ({@link earnedWorkshop}), or a `core` step while no food turn waits: as a new kind the school never won a
+   *  freed site from the earned workshops, and ahead of the food it beat the mill and bakery. */
+  earned: 3,
+  /** No rising site and a next step raising a kind the seat lacks, or a copy placed ahead of the crews (owner
+   *  ruling: a tunic seat's second tailor shop lost every freed site to new kinds until game minute 37-83 on
+   *  krwawa_rzeka). */
+  newKind: 4,
+  /** No rising site. */
+  more: 5,
+  /** A site of its own still rising. */
+  rising: 6,
+} as const;
 
 /** Whether `entry` goes up at its building's unlock ({@link BuildOrderEntry} `atUnlock`). */
 export function atUnlockStep(entry: BuildOrderEntry): entry is Extract<BuildOrderEntry, { kind: 'place' }> {
