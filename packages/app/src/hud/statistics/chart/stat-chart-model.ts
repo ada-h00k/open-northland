@@ -253,7 +253,7 @@ export function plotRuns(
 /** Samples per pixel above which a line is thinned to each column's extremes. */
 const PX_PER_SAMPLE = 2;
 
-export function decimate(points: readonly ChartPoint[], widthPx: number): ChartPoint[] {
+function decimate(points: readonly ChartPoint[], widthPx: number): ChartPoint[] {
   if (points.length <= widthPx / PX_PER_SAMPLE) return [...points];
   const kept: ChartPoint[] = [];
   let column: ChartPoint[] = [];

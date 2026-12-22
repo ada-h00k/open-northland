@@ -15,7 +15,7 @@ export const TOOLTIP_Z_INDEX = 2000;
 
 /** Where a chip of `width` × `height` goes for a cursor at (`clientX`, `clientY`): below-right of it,
  *  pulled in from the right edge, and above the cursor when the bottom edge is too near. */
-export function chipPlacement(
+function chipPlacement(
   clientX: number,
   clientY: number,
   width: number,

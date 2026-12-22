@@ -17,7 +17,7 @@ export const SOCKET_WORN_BELOW_PCT = 25;
 
 export type SocketWearTone = 'fresh' | 'wearing' | 'worn';
 
-export function socketWearTone(wearPct: number): SocketWearTone {
+function socketWearTone(wearPct: number): SocketWearTone {
   if (wearPct < SOCKET_WORN_BELOW_PCT) return 'worn';
   return wearPct < SOCKET_WEARING_BELOW_PCT ? 'wearing' : 'fresh';
 }

@@ -60,7 +60,7 @@ const WHOLE_PERCENT = 100;
 const copy = () => messages().knowledge.entry;
 
 /** The strip that always stays on screen: the four numbers a player compares weapons by. */
-export function weaponStrip(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock {
+function weaponStrip(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock {
   const text = copy().strip;
   const bare = combatTargets(context.base)[0];
   const cell = (label: string, value: string): HTMLElement =>
@@ -86,7 +86,7 @@ function bearerTraits(context: KnowledgeContext, weapon: KnowledgeWeapon) {
     : null;
 }
 
-export function weaponFilm(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock | null {
+function weaponFilm(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock | null {
   const text = copy().weapon;
   const { jobType } = weapon;
   if (jobType === null) return null;

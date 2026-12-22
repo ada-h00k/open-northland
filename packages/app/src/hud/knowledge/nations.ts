@@ -90,7 +90,7 @@ export interface ScopedEntry {
 }
 
 /** Every good, vehicle, house and trade kept to some nations; a vehicle's good and yard are the vehicle. */
-export function scopedEntries(base: KnowledgeBase): readonly ScopedEntry[] {
+function scopedEntries(base: KnowledgeBase): readonly ScopedEntry[] {
   const vehicles = new Set(base.vehicles.map((vehicle) => vehicle.id));
   const refs: readonly EntryRef[] = [
     ...base.goods.flatMap(({ id }) => (vehicles.has(id) ? [] : [{ kind: 'good', id } as const])),

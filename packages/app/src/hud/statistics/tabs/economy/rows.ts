@@ -83,7 +83,7 @@ export function lastsOf(rates: GoodRates | null, samples: number): GoodLasts {
   return rates.lastsMinutes === null ? { kind: 'steady' } : { kind: 'falls', minutes: rates.lastsMinutes };
 }
 
-export function alertOf(lasts: GoodLasts): GoodAlert {
+function alertOf(lasts: GoodLasts): GoodAlert {
   if (lasts.kind !== 'falls') return null;
   if (lasts.minutes < RUNS_OUT_MINUTES) return 'out';
   return lasts.minutes < RUNS_LOW_MINUTES ? 'low' : null;

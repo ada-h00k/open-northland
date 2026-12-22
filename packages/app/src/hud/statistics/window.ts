@@ -56,7 +56,7 @@ const STATISTICS_WINDOW_TOP = 66;
 
 /** The window's one width for a screen: centred, it leaves the selection panel's strip free on either
  *  side, so what a row selects shows beside it; a narrow screen keeps a usable width over that strip. */
-export function statisticsWindowWidth(screen: ScreenSize): number {
+function statisticsWindowWidth(screen: ScreenSize): number {
   const clear = screen.width - 2 * SELECTION_PANEL_W;
   return Math.min(STATISTICS_WINDOW_MAX_W, screen.width, Math.max(STATISTICS_WINDOW_MIN_W, clear));
 }

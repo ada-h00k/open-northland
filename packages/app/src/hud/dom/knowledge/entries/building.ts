@@ -251,7 +251,7 @@ function levelsBlock(context: KnowledgeContext, building: KnowledgeBuilding): En
 }
 
 /** The width and height in steps of the footprint `tribe`'s look stands on; null for a look with none. */
-export function footprintSize(building: KnowledgeBuilding, tribe: number): string | null {
+function footprintSize(building: KnowledgeBuilding, tribe: number): string | null {
   const blocked = building.houses.get(tribe)?.footprint?.blocked ?? [];
   if (blocked.length === 0) return null;
   const across = blocked.map((cell) => cell.dx);

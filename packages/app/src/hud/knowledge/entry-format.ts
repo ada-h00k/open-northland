@@ -29,7 +29,7 @@ const SECONDS_PER_MINUTE = 60;
 const formatted = (value: number, least: number, most: number): string => formatNumber(value, most, least);
 
 export const numberText = (value: number): string => formatted(value, WHOLE_DIGITS, NUMBER_DIGITS);
-export const preciseText = (value: number): string => formatted(value, PRECISE_DIGITS, PRECISE_DIGITS);
+const preciseText = (value: number): string => formatted(value, PRECISE_DIGITS, PRECISE_DIGITS);
 export const wholeText = (value: number): string => formatted(Math.round(value), WHOLE_DIGITS, WHOLE_DIGITS);
 
 /** A recipe or stock amount, written after its icon. */
@@ -82,7 +82,7 @@ export function perSecondText(damage: number, weapon: KnowledgeWeapon): string {
 export type SpeedVerdict = 'slower' | 'same' | 'faster';
 
 /** A step period against a person's: a longer step is a slower walker. */
-export function speedVerdict(stepTicks: number, humanTicks: number): SpeedVerdict {
+function speedVerdict(stepTicks: number, humanTicks: number): SpeedVerdict {
   if (stepTicks === humanTicks) return 'same';
   return stepTicks > humanTicks ? 'slower' : 'faster';
 }

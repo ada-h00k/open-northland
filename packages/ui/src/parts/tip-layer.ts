@@ -15,7 +15,7 @@ export const TIP_DELAY_MS = 500;
 export type TipRefresh = 'keep' | 'show' | 'hide';
 
 /** `present` is false once the control left the surface or is no longer drawn. */
-export function tipRefresh(shownText: string, text: string, present: boolean): TipRefresh {
+function tipRefresh(shownText: string, text: string, present: boolean): TipRefresh {
   if (!present || text === '') return 'hide';
   return text === shownText ? 'keep' : 'show';
 }

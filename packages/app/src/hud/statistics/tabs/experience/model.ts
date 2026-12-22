@@ -172,7 +172,7 @@ export interface ExperienceBuilding {
 }
 
 /** The percent `person`'s skill reads on `track`, as his own panel shows it. */
-export function levelOn(content: ContentSet, person: SeatPerson, track: HumanJobExperienceType): number {
+function levelOn(content: ContentSet, person: SeatPerson, track: HumanJobExperienceType): number {
   const curvePct =
     person.tribe === null ? PERCENT : systems.experienceCurvePctOf(content, person.tribe, track.jobType);
   const xp = systems.curveExperienceXp(person.skill.get(track.typeId) ?? 0, curvePct);

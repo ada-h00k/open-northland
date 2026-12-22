@@ -13,7 +13,7 @@ const SIDE_GAP = 12;
 export const KNOWLEDGE_ART_PX = 34;
 
 /** As wide as the design allows, always in the middle of the screen. */
-export function knowledgeWindowWidth(screen: ScreenSize): number {
+function knowledgeWindowWidth(screen: ScreenSize): number {
   return Math.min(WINDOW_MAX_W, Math.max(0, screen.width - 2 * SIDE_GAP));
 }
 

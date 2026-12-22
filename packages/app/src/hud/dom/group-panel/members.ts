@@ -98,7 +98,7 @@ function walkRoster(
   return row + 1;
 }
 
-export function layRoster(members: readonly GroupMemberModel[], columns: number): RosterLayout {
+function layRoster(members: readonly GroupMemberModel[], columns: number): RosterLayout {
   const order: GroupMemberModel[] = [];
   const rowOf: number[] = [];
   const rows = walkRoster(members, columns, (member, row) => {
@@ -109,7 +109,7 @@ export function layRoster(members: readonly GroupMemberModel[], columns: number)
 }
 
 /** The rows {@link layRoster} would fill, without building the layout. */
-export function rosterRows(members: readonly GroupMemberModel[], columns: number): number {
+function rosterRows(members: readonly GroupMemberModel[], columns: number): number {
   return walkRoster(members, columns, null);
 }
 
@@ -121,7 +121,7 @@ export interface RosterPitch {
 
 /** The rows a roster scrolled to `scrollTop` shows at least in part, `viewRows` tall, first and last;
  *  the arithmetic of a row's offset against the scroll box, so no frame reads the layout. */
-export function rowsInView(
+function rowsInView(
   pitch: RosterPitch,
   viewRows: number,
   scrollTop: number,
@@ -139,7 +139,7 @@ export function rowsInView(
 /** Make `nodes` the children of `parent` in order, moving only the ones out of place: a member that
  *  changed kind or a scroll by a row moves a few wells, and every other well keeps its layout box,
  *  which replacing the children would tear down and build again. */
-export function layChildren(parent: Element, nodes: readonly Element[]): void {
+function layChildren(parent: Element, nodes: readonly Element[]): void {
   const kept = new Set(nodes);
   for (const child of [...parent.children]) if (!kept.has(child)) child.remove();
   let at = parent.firstElementChild;

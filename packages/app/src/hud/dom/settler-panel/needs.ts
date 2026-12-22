@@ -17,7 +17,7 @@ export const NEED_ORDER: Readonly<Record<NeedKind, 'eat' | 'sleep' | 'talk' | 'p
 };
 
 /** A bar's tooltip: its value (a stored reserve too), and for a need the order a press gives. */
-export function needTooltip(bar: PanelBar, uiString: UiString): string {
+function needTooltip(bar: PanelBar, uiString: UiString): string {
   if (bar.need === undefined) return `${bar.label}: ${bar.hover}`;
   return formatMessage(messages().hud.settlerPanel.orderTooltip, {
     value: bar.hover,
