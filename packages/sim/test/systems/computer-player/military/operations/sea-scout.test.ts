@@ -17,7 +17,7 @@ import { SEA_SCOUT_TRIP_TIMEOUT_TICKS } from '../../../../../src/systems/compute
 import {
   landingFewestShips,
   landingFleetShips,
-} from '../../../../../src/systems/computer-player/workforce/craft.js';
+} from '../../../../../src/systems/computer-player/workforce/craft-fleet.js';
 import { spawnSettler } from '../../../../../src/systems/spawn/index.js';
 import { createVehicle } from '../../../../../src/systems/vehicles/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';

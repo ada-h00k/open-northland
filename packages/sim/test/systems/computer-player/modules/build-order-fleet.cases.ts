@@ -33,10 +33,8 @@ import {
   SHIP_JOINERY_SHORE_RINGS,
 } from '../../../../src/systems/computer-player/joinery-role.js';
 import * as seaRoute from '../../../../src/systems/computer-player/sea-route.js';
-import {
-  landingFleetShips,
-  tuneCraftCounters,
-} from '../../../../src/systems/computer-player/workforce/craft.js';
+import { tuneCraftCounters } from '../../../../src/systems/computer-player/workforce/craft.js';
+import { landingFleetShips } from '../../../../src/systems/computer-player/workforce/craft-fleet.js';
 import { findVehicleSite } from '../../../../src/systems/footprint/index.js';
 import type { SystemContext } from '../../../../src/systems/index.js';
 import { createVehicle, removeVehicle } from '../../../../src/systems/vehicles/index.js';

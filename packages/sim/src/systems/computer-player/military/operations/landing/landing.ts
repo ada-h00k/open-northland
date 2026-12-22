@@ -34,7 +34,7 @@ import {
   landingFromTick,
   plannedFleetShips,
   SOLDIERS_PER_SHIP,
-} from '../../../workforce/craft.js';
+} from '../../../workforce/craft-fleet.js';
 import { underAttack } from '../../../workforce/garrison.js';
 import { ownArmyPoints } from '../../enemy-strength.js';
 import { marchOrders } from '../../muster.js';

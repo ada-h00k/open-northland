@@ -58,7 +58,7 @@ import { militaryOrdersOf } from '../../../../../../src/systems/computer-player/
 import {
   LANDING_BIG_SHIPS,
   landingFleetShips,
-} from '../../../../../../src/systems/computer-player/workforce/craft.js';
+} from '../../../../../../src/systems/computer-player/workforce/craft-fleet.js';
 import { spawnSettler } from '../../../../../../src/systems/spawn/index.js';
 import { createVehicle } from '../../../../../../src/systems/vehicles/index.js';
 import { crewInside } from '../../../../../../src/systems/vehicles/movement.js';

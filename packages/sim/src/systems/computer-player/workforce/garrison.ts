@@ -47,7 +47,7 @@ import { type ReachableStockUnits, seatArmsStock } from '../military/outfit.js';
 import { isLiveFighter } from '../military/points.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { COLLECTED_GOOD_IDS, fedAhead } from './collectors/index.js';
-import { productsOf } from './craft.js';
+import { productsOf } from './craft-goods.js';
 import type { SeatSupply } from './supply.js';
 
 /** The army's armed classes; publication order breaks a draft tie, leaving the odd man in reach. */

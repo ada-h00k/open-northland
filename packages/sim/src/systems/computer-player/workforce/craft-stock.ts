@@ -1,5 +1,6 @@
 import type { AssistantCounterKind } from '../../../components/index.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
+import { sameGoods } from './craft-goods.js';
 import type { CraftSeat } from './craft-plans.js';
 
 /** The army demand a want's target follows: the recruits the seat's assistant counters still have to arm
@@ -243,7 +244,3 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
 
 /** The seat of an operator with nothing worth making: every product of his stopped. */
 export const REST_SEAT = { rest: true } as const;
-
-function sameGoods(a: readonly number[], b: readonly number[]): boolean {
-  return a.length === b.length && a.every((g, i) => g === b[i]);
-}

@@ -1,134 +1,62 @@
-import { BUILDING_KIND, type BuildingType, type ContentSet, type GoodType } from '@open-northland/data';
+import type { BuildingType } from '@open-northland/data';
 import {
   AssistantCounters,
   type AssistantCounterValues,
   assistantCountersEntity,
   Building,
   CompletedCycles,
-  Health,
   JobAssignment,
-  PRODUCTION_UNLIMITED,
   ProductionCounters,
-  type ProductionCountersView,
   playerPlacementTribes,
   productionCountOf,
-  professionProgressionEnabled,
   Settler,
-  seatPeaceEndTick,
   UnderConstruction,
-  Vehicle,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { hexDistance } from '../../../nav/halfcell.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
-import { everyBuildingOf, everySettlerOf, homeBuildings } from '../../ai-shared/home-roster.js';
-import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
-import { isBuilt } from '../../ai-shared/seat-roster.js';
+import { everySettlerOf, homeBuildings } from '../../ai-shared/home-roster.js';
 import type { SystemContext } from '../../context.js';
-import { heldGatherGood } from '../../economy/gather-goods.js';
-import { liveWorkFlag } from '../../economy/work-flag.js';
-import { vehicleSiteRings } from '../../footprint/index.js';
 import { breedsEveryPair } from '../../livestock/index.js';
-import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
-import { goodEnabled, typeAllowed } from '../../progression/index.js';
-import { ownVehicleGood, vehicleHouseOfGood } from '../../readviews/index.js';
-import { type BillTables, billTablesOf, isCarrierJob, recipeTablesOf } from '../../stores/index.js';
-import { vehicleIndex } from '../../vehicles/registry.js';
+import { isCarrierJob } from '../../stores/index.js';
 import { militaryWaits, seatArchetype, seatHasSide } from '../build-order/order/seat-order.js';
-import { colonyFleetShips, colonySmallShips, colonyTradeShips } from '../colony/sea/fleet.js';
-import { TRADE_SHIP_ID } from '../colony/sea/trade-ship.js';
-import { type ComputerProfile, shareOf } from '../difficulty.js';
+import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
 import { seatHerdKept, seatNation } from '../herd.js';
-import { type JoineryRole, joineryRoles, ROLE_JOINERY_ID, smallestShipHouse } from '../joinery-role.js';
+import { type JoineryRole, joineryRoles } from '../joinery-role.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
-import { seatNeedsShips, strandedShip } from '../sea-route.js';
-import { militaryOrdersOf } from '../strategy/military.js';
-import { COLLECTED_GOOD_IDS } from './collectors/wanted-goods.js';
+import { seatNeedsShips } from '../sea-route.js';
+import { fleetReserve, shipsWanted } from './craft-fleet.js';
+import {
+  enabledProducts,
+  goodsOf,
+  heldBack,
+  type InputStock,
+  inputsInStock,
+  inputsSpare,
+  recipeProductsOf,
+  resting,
+  sameGoods,
+  selectedGoods,
+} from './craft-goods.js';
 import {
   COLONY_JOINERY_PLAN,
   COLONY_SHIP_JOINERY_PLAN,
-  COLONY_TRADE_FLEET,
-  CRAFT_GLUT_BAND_UNITS,
   CRAFT_OPENING_RUN_BY_BUILDING_ID,
   type CraftPlan,
   type CraftSeat,
   HERD_CRAFT_PLANS,
   ISLAND_CRAFT_PLANS,
-  LANDING_FLEET,
   NO_CATAPULT_ROLE_PLANS,
+  type SeatCraftPlan,
   SIDE_CRAFT_PLANS,
   TUNIC_HERD_CRAFT_PLANS,
 } from './craft-plans.js';
-import { needCounters, type StockReads, stockSeats } from './craft-stock.js';
-import { standsFree } from './hauling-carts.js';
+import { REST, type SeatChoice, type SeatReads, seatProducts, seatReads } from './craft-seats.js';
+import { needCounters, type StockReads, type StockSeats, stockSeats } from './craft-stock.js';
+import { abandonedYardOrders, type YardHand } from './craft-yards.js';
 import type { SeatSupply, SupplyLine } from './supply.js';
-
-/** Owner ruling: a small ship carries 20 soldiers, its 19 passengers and the commander at the helm. */
-export const SOLDIERS_PER_SHIP = 20;
-
-/** Owner ruling: an island seat gathers a fleet of 2 to 10 ships for its landing. */
-export const LANDING_FLEET_MIN_SHIPS = 2;
-export const LANDING_FLEET_MAX_SHIPS = 10;
-
-/** Owner ruling: a big landing sails with at least 4 loaded ships, about 80 men, or with the seat's whole
- *  landing fleet ({@link landingFleetShips}) when that is smaller, and never fewer than
- *  {@link LANDING_FLEET_MIN_SHIPS}. */
-export const LANDING_BIG_SHIPS = 4;
-
-/** The fewest free ships a landing sails with for a landing fleet of `fleet` ships. */
-export function landingFewestShips(fleet: number): number {
-  return Math.max(LANDING_FLEET_MIN_SHIPS, Math.min(LANDING_BIG_SHIPS, fleet));
-}
-
-/** Owner ruling: an island seat scouts its rival by sea. Its joinery builds enough ships that this many
- *  can scout while the landing's fewest ({@link landingFewestShips}) lie free. */
-export const SEA_SCOUT_SHIPS = 1;
-
-/** The ships a seat's planned army fills: the army at which its barracks sends the whole band scaled by its
- *  plan's draft share (`strategy/military.ts`), in {@link SOLDIERS_PER_SHIP}, within the owner's fleet
- *  band. The pause between landings is measured against it. */
-export function plannedFleetShips(world: World, player: number, profile: ComputerProfile): number {
-  return fleetFor(shareOf(profile.army.cap, militaryOrdersOf(world, player).draftCapShare));
-}
-
-/**
- * The ships a seat's landing takes, and its joinery builds toward: its {@link plannedFleetShips}, and once
- * the seat may land (its peace over and its difficulty's first wave due) at least the fighters it holds
- * now, in {@link SOLDIERS_PER_SHIP}, within the owner's fleet band. So an army grown past its plan gets the
- * ships to land as a whole, at most {@link LANDING_FLEET_MAX_SHIPS}, and no seat builds for it while it may
- * not land. Costs the seat's fighters once it may land.
- */
-export function landingFleetShips(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  profile: ComputerProfile,
-): number {
-  const planned = plannedFleetShips(world, player, profile);
-  const mayLand = ctx.tick >= landingFromTick(world, player, profile);
-  return mayLand ? Math.max(planned, fleetFor(liveFighters(world, ctx, player))) : planned;
-}
-
-/** The tick from which `player` may land: its peace over and its difficulty's first wave due. */
-export function landingFromTick(world: World, player: number, profile: ComputerProfile): number {
-  return Math.max(seatPeaceEndTick(world, player), profile.army.firstWaveFromTick);
-}
-
-function fleetFor(men: number): number {
-  const ships = Math.ceil(men / SOLDIERS_PER_SHIP);
-  return Math.min(LANDING_FLEET_MAX_SHIPS, Math.max(LANDING_FLEET_MIN_SHIPS, ships));
-}
-
-/** The live fighters of `player`'s, a colony's and an operation's included. */
-function liveFighters(world: World, ctx: SystemContext, player: number): number {
-  let men = 0;
-  for (const e of ownedFightersOf(world, ctx.content, player))
-    if ((world.tryGet(e, Health)?.hitpoints ?? 0) > 0) men++;
-  return men;
-}
 
 /** The most plentiful seats a short product takes at once ({@link shortFirst}) (authored), so the type's
  *  other lines keep a hand. */
@@ -194,6 +122,7 @@ function everyPairFarm(plans: Readonly<Record<string, CraftPlan>>): Readonly<Rec
   return { [ANIMAL_FARM_ID]: { seats: [species] } };
 }
 
+/** The operators of one restricted type working one plan. */
 interface RestrictedCrew {
   readonly type: BuildingType;
   readonly plan: CraftPlan;
@@ -227,32 +156,106 @@ export function tuneCraftCounters(
   profile: ComputerProfile,
   apprentices: ReadonlySet<Entity> = NO_APPRENTICES,
 ): PlayerCommand[] {
-  const commands: PlayerCommand[] = [];
-  const index = contentIndex(ctx.content);
   const plans = seatCraftPlans(world, ctx, player, profile);
+  const rolePlans = seatHasSide(world, player, 'noRoom') ? NO_CATAPULT_ROLE_PLANS : profile.joineryRolePlans;
   let shipsNeeded: boolean | undefined;
   const needsShips = (): boolean => (shipsNeeded ??= seatNeedsShips(world, ctx, player));
   const roleOf = joineryRoles(world, ctx, player, needsShips);
-  const rolePlans = seatHasSide(world, player, 'noRoom') ? NO_CATAPULT_ROLE_PLANS : profile.joineryRolePlans;
-  const fleets = new Map<string, number>();
-  const fleetOf = (good: number, freeOnly: boolean): number => {
-    const key = `${good}:${freeOnly}`;
-    let owned = fleets.get(key);
-    if (owned === undefined) {
-      owned = seatFleet(world, ctx, player, good, freeOnly);
-      fleets.set(key, owned);
+  const planOf = workplacePlans(world, ctx, player, plans, rolePlans, roleOf, needsShips);
+  const crews = seatCrews(world, ctx, player, planOf);
+  const ships = shipsWanted(world, ctx, player, profile, needsShips);
+  const brewing = new Map<number, boolean>();
+  const brews = (good: number): boolean => {
+    let known = brewing.get(good);
+    if (known === undefined) {
+      brewing.set(good, false); // a seat reading its own good back finds nobody
+      known = operatorMakes(decision, crews, good);
+      brewing.set(good, known);
     }
-    return owned;
+    return known;
   };
-  // Restricted plan and type -> its operators across the seat, gathered first because a seat's share
-  // depends on how many men the plan employs. A plan shared by tiers splits per tier, since a command
-  // naming a good the tier does not make is ignored. Insertion follows the canonical settler walk, so the
-  // seats and the emitted command order are both deterministic. A colony's workshop crews work the seat's
-  // plans with home's, which no other reader of the home roster sees: the army they arm is home's.
-  const crews = new Map<CraftPlan, Map<number, RestrictedCrew>>();
+  const everyPlan = [...Object.values(plans), ...Object.values(rolePlans).flatMap((r) => Object.values(r))];
+  const reads = seatReads(world, ctx, player, supply, everyPlan, ships, brews);
+  const decision: CraftDecision = {
+    world,
+    ctx,
+    player,
+    tribe: playerPlacementTribes(world, player)?.[0],
+    supply,
+    reserve: fleetReserve(world, ctx, player, roleOf, ships),
+    apprentices,
+    reads,
+    stockReads: stockReads(world, ctx, player, supply, reads.earned),
+  };
+  const commands: PlayerCommand[] = [];
+  for (const entity of crews.released) commands.push({ kind: 'setProductionGoods', entity, goods: [] });
+  const yardHands: YardHand[] = [];
+  for (const crew of crews.restricted) {
+    const work = crewWork(decision, crew);
+    const listed = crewLists(decision, work);
+    issueLists(commands, decision, work, listed);
+    yardHands.push(...yardHandsOf(decision, work, listed));
+  }
+  commands.push(...abandonedYardOrders(world, ctx, player, yardHands));
+  return commands;
+}
+
+/** What every crew of the seat reads this decision. */
+interface CraftDecision extends InputStock {
+  readonly player: number;
+  readonly tribe: number | undefined;
+  readonly apprentices: ReadonlySet<Entity>;
+  readonly reads: SeatReads;
+  readonly stockReads: StockReads;
+}
+
+/** The plan each workplace of the seat works, by its type and for a role type by its building's role. */
+function workplacePlans(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  plans: Readonly<Record<string, CraftPlan>>,
+  rolePlans: ComputerProfile['joineryRolePlans'],
+  roleOf: (joinery: Entity) => JoineryRole,
+  needsShips: () => boolean,
+): (workplace: Entity, type: BuildingType) => CraftPlan | undefined {
+  let atHome: ReadonlySet<Entity> | undefined;
+  return (workplace, type) => {
+    const roles = rolePlans[type.id];
+    if (roles === undefined) return plans[type.id];
+    atHome ??= new Set(homeBuildings(world, ctx, player));
+    if (atHome.has(workplace)) return roles[roleOf(workplace)];
+    // A role joinery off home is a colony's.
+    return needsShips() ? COLONY_SHIP_JOINERY_PLAN : COLONY_JOINERY_PLAN;
+  };
+}
+
+/** The seat's craft operators by the plan they work. */
+interface SeatCrews {
+  readonly restricted: readonly RestrictedCrew[];
+  /** The workplace type of each operator without a plan. */
+  readonly unplanned: readonly BuildingType[];
+  /** The operators without a plan still held to a list. */
+  readonly released: readonly Entity[];
+}
+
+/**
+ * The operators of each plan and type across the seat, gathered first because a seat's share depends on how
+ * many men the plan employs. A plan shared by tiers splits per tier, since a command naming a good the tier
+ * does not make is ignored. Insertion follows the canonical settler walk, so the seats and the emitted
+ * command order are both deterministic. A colony's workshop crews work the seat's plans with home's, which
+ * no other reader of the home roster sees: the army they arm is home's.
+ */
+function seatCrews(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  planOf: (workplace: Entity, type: BuildingType) => CraftPlan | undefined,
+): SeatCrews {
+  const index = contentIndex(ctx.content);
+  const byPlan = new Map<CraftPlan, Map<number, RestrictedCrew>>();
   const unplanned: BuildingType[] = [];
-  // Read once a role type's crew turns up: a role joinery off home is a colony's.
-  let homeSet: ReadonlySet<Entity> | undefined;
+  const released: Entity[] = [];
   const everySettler = everySettlerOf(world, player);
   for (let i = 0; i < everySettler.length; i++) {
     const e = everySettler[i] as Entity;
@@ -260,496 +263,259 @@ export function tuneCraftCounters(
     if (assignment === undefined) continue;
     const job = world.get(e, Settler).jobType;
     if (job === null || isCarrierJob(ctx, job) || index.harvestJobs.has(job)) continue;
-    const building = world.tryGet(assignment.workplace, Building);
+    const { workplace } = assignment;
+    const building = world.tryGet(workplace, Building);
     const type = building === undefined ? undefined : index.buildings.get(building.buildingType);
     if (type === undefined) continue;
-    const roles = rolePlans[type.id];
-    if (roles !== undefined) homeSet ??= new Set(homeBuildings(world, ctx, player));
-    const plan =
-      roles === undefined
-        ? plans[type.id]
-        : homeSet?.has(assignment.workplace) === false
-          ? needsShips()
-            ? COLONY_SHIP_JOINERY_PLAN
-            : COLONY_JOINERY_PLAN
-          : roles[roleOf(assignment.workplace)];
+    const plan = planOf(workplace, type);
     if (plan === undefined) {
       unplanned.push(type);
       // An unplanned workshop's crew works every product, while a fresh hire starts on the first alone.
-      if ((world.tryGet(e, ProductionCounters)?.counters.length ?? 0) > 0)
-        commands.push({ kind: 'setProductionGoods', entity: e, goods: [] });
+      if ((world.tryGet(e, ProductionCounters)?.counters.length ?? 0) > 0) released.push(e);
       continue;
     }
-    let byType = crews.get(plan);
+    let byType = byPlan.get(plan);
     if (byType === undefined) {
       byType = new Map();
-      crews.set(plan, byType);
+      byPlan.set(plan, byType);
     }
     const seated = byType.get(type.typeId);
     if (seated !== undefined) {
       seated.crew.push(e);
-      seated.workplaces.push(assignment.workplace);
-    } else byType.set(type.typeId, { type, plan, crew: [e], workplaces: [assignment.workplace] });
+      seated.workplaces.push(workplace);
+    } else byType.set(type.typeId, { type, plan, crew: [e], workplaces: [workplace] });
   }
-  let landing: number | undefined;
-  const landingShips = (): number => {
-    if (landing === undefined) {
-      const fleet = landingFleetShips(world, ctx, player, profile);
-      const sails = seatNeedsShips(world, ctx, player);
-      landing =
-        (sails ? Math.max(fleet, landingFewestShips(fleet) + SEA_SCOUT_SHIPS) : fleet) +
-        colonyShipsOf(world, ctx, player, smallShipVehicle(ctx)) +
-        colonySmallShips(world, ctx, player);
-    }
-    return landing;
-  };
-  let trade: number | undefined;
-  const tradeShips = (): number =>
-    (trade ??=
-      colonyTradeShips(world, ctx, player) + colonyShipsOf(world, ctx, player, tradeShipVehicle(ctx)));
-  const tribe = playerPlacementTribes(world, player)?.[0];
-  const ownedTypes = new Map<string, boolean>();
-  const owns = (buildingId: string): boolean => {
-    let owned = ownedTypes.get(buildingId);
-    if (owned === undefined) {
-      owned = ownsBuildingOf(world, ctx, player, buildingId);
-      ownedTypes.set(buildingId, owned);
-    }
-    return owned;
-  };
-  const earnedIds = new Map<string, boolean>();
-  const earned = (id: string): boolean => {
-    let known = earnedIds.get(id);
-    if (known === undefined) {
-      const good = goodTypeByContentId(ctx.content, id)?.typeId;
-      known =
-        good !== undefined &&
-        (tribe === undefined ||
-          !professionProgressionEnabled(world) ||
-          goodEnabled(world, ctx, player, tribe, good));
-      earnedIds.set(id, known);
-    }
-    return known;
-  };
-  const gatheredIds = new Map<string, boolean>();
-  const gathers = (id: string): boolean => {
-    let known = gatheredIds.get(id);
-    if (known === undefined) {
-      const good = goodTypeByContentId(ctx.content, id)?.typeId;
-      known = good !== undefined && seatGathers(world, ctx, player, good);
-      gatheredIds.set(id, known);
-    }
-    return known;
-  };
-  const servedIds = new Map<string, number>();
-  const homes = (ware: string): number => {
-    let served = servedIds.get(ware);
-    if (served === undefined) {
-      served = servedHomes(world, ctx, player, ware);
-      servedIds.set(ware, served);
-    }
-    return served;
-  };
-  const allowed = (good: number): boolean =>
-    tribe === undefined || typeAllowed(world, ctx, player, tribe, 'good', good);
-  const bills = billTablesOf(world, ctx.content);
-  let fleetIds: Set<string> | undefined;
-  const buildsFleet = (id: string): boolean => {
-    if (fleetIds === undefined) {
-      fleetIds = new Set();
-      const roles = Object.values(rolePlans).flatMap((byRole) => Object.values(byRole));
-      for (const plan of [...Object.values(plans), ...roles])
-        for (const fleet of plannedFleets(plan)) fleetIds.add(fleet);
-    }
-    return fleetIds.has(id);
-  };
-  const reads = stockReads(world, ctx, player, supply, earned);
-  const reserve = fleetReserve(world, ctx, player, roleOf, landingShips, tradeShips);
-  const restricted = [...crews.values()].flatMap((byType) => [...byType.values()]);
-  const yardHands: YardHand[] = [];
-  const brewing = new Map<number, boolean>();
-  // Whether an operator of the seat works `good` this decision from inputs in stock: one of an unplanned
-  // workshop, a stock plan's, or one whose own seat lists it.
-  const brews = (good: number): boolean => {
-    let known = brewing.get(good);
-    if (known !== undefined) return known;
-    brewing.set(good, false); // a seat reading its own good back finds nobody
-    const id = index.goods.get(good)?.id;
-    const able = (type: BuildingType): boolean =>
-      recipeProductsOf(ctx, type).includes(good) &&
-      enabledProducts(world, ctx, player, tribe, type).includes(good) &&
-      inputsInStock(world, ctx, supply, reserve, type, good, false);
-    known =
-      unplanned.some(able) ||
-      restricted.some(({ type, plan, crew }) => {
-        if (!able(type)) return false;
-        if ('wants' in plan) return true;
-        const choice = choiceOf(type, plan);
-        const recipeProducts = recipeProductsOf(ctx, type);
-        return crew.some((e, seat) => {
-          const held = selectedGoods(world.tryGet(e, ProductionCounters), recipeProducts);
-          const work = seatProducts(choice, held, plan.seats[seat % Math.max(1, plan.seats.length)] ?? []);
-          return work !== REST && id !== undefined && work.includes(id);
-        });
-      });
-    brewing.set(good, known);
-    return known;
-  };
-  const choiceOf = (type: BuildingType, plan: CraftPlan): SeatChoice => ({
-    ctx,
-    supply,
-    type,
-    fleetOf,
-    landingShips,
-    tradeShips,
-    owns,
-    earned,
-    allowed,
-    bills,
-    buildsFleet,
-    brews,
-    gathers,
-    homes: plan === COLONY_JOINERY_PLAN || plan === COLONY_SHIP_JOINERY_PLAN ? NO_HOMES : homes,
-    products: enabledProducts(world, ctx, player, tribe, type),
-  });
-  for (let j = 0; j < restricted.length; j++) {
-    const { type, plan, crew, workplaces } = restricted[j] as RestrictedCrew;
-    const choice = choiceOf(type, plan);
-    const { products } = choice;
-    const recipeProducts = recipeProductsOf(ctx, type);
-    const counters = crew.map((e) => world.tryGet(e, ProductionCounters));
-    const current = counters.map((selection) => selectedGoods(selection, recipeProducts));
-    const fed = (good: number, selected: boolean): boolean =>
-      inputsInStock(world, ctx, supply, reserve, type, good, selected);
-    const stock = 'wants' in plan ? stockSeats(plan, reads, products, current) : null;
-    const seatPlan = 'wants' in plan ? null : plan;
-    const seats = stock?.seats ?? seatPlan?.seats ?? [];
-    /** A crew member's goods, or null while he rests. */
-    const listed: (readonly number[] | null)[] = [];
-    const free: number[] = []; // the crew members off any opening run, at work
-    let surplusTurn = 0; // the surplus wants rotate over the operators past every want
-    for (let seat = 0; seat < workplaces.length; seat++) {
-      const workplace = workplaces[seat] as Entity;
-      const opening = openingRun(world, ctx, workplace, type);
-      if (opening !== null) {
-        countCycles(world, workplace);
-        listed.push(goodsOf(ctx, products, [opening]));
-        continue;
-      }
-      const held = current[seat] ?? [];
-      // A seat whose goods the seat may not make yet hands over to the next seat in the plan that has some,
-      // and one whose goods all lack their inputs to the next with a good that has them; a stock plan's
-      // operator hands over to its wants by rank and then its overflow.
-      const others = stock?.fallbacks ?? seats.map((_, step) => seats[(seat + step + 1) % seats.length]);
-      const workOf = (option: CraftSeat | undefined): number[] | null => {
-        const work = seatProducts(choice, held, option ?? []);
-        return work === REST ? null : goodsOf(ctx, products, work);
-      };
-      // A list keeps a good of its own that lacks its inputs while another has them: the worker's rotation
-      // passes over an unsourced recipe by itself.
-      const anyFed = (goods: readonly number[]): boolean =>
-        goods.some((good) => fed(good, held.includes(good)));
-      let own = workOf(seats[seat % Math.max(1, seats.length)]);
-      if (own === null && seatPlan !== null && apprentices.has(crew[seat] as Entity)) {
-        const work = seatProducts({ ...choice, pastGlut: true }, held, seats[seat % seats.length] ?? []);
-        own = work === REST ? null : goodsOf(ctx, products, work);
-      }
-      if (own === null && stock !== null) {
-        // A stock plan's operator past every want makes a surplus good with its inputs in stock, in turn,
-        // and only from inputs the sites can spare.
-        const spare = (good: number): boolean =>
-          inputsSpare(ctx, supply, type, good, held.includes(good)) && fed(good, held.includes(good));
-        const sourced = stock.surplus
-          .map((ids) => goodsOf(ctx, products, ids).filter(spare))
-          .filter((goods) => goods.length > 0);
-        own = sourced[surplusTurn++ % Math.max(1, sourced.length)] ?? null;
-      }
-      if (own === null) {
-        listed.push(null);
-        continue;
-      }
-      free.push(seat);
-      const alone =
-        crew.length === 1 && seatPlan?.alone !== undefined ? goodsOf(ctx, products, seatPlan.alone) : [];
-      let goods = alone.length > 0 ? alone : own;
-      for (let step = 0; goods.length === 0 && step < others.length; step++)
-        goods = workOf(others[step]) ?? [];
-      let stocked = anyFed(goods) ? goods : [];
-      for (let step = 0; stocked.length === 0 && step < others.length; step++) {
-        const next = workOf(others[step]) ?? [];
-        if (anyFed(next)) stocked = next;
-      }
-      if (stocked.length === 0 && seatPlan?.unfed !== undefined) {
-        // An apprentice works past the fallback's glut too: resting earns him no repeats.
-        const apprentice = apprentices.has(crew[seat] as Entity);
-        const work = seatProducts(apprentice ? { ...choice, pastGlut: true } : choice, held, seatPlan.unfed);
-        const unfed = work === REST ? [] : goodsOf(ctx, products, work);
-        if (anyFed(unfed)) stocked = unfed;
-      }
-      const work = stocked.length > 0 ? stocked : goods;
-      const sparing = goodsOf(ctx, products, seatPlan?.sparing ?? []);
-      const spared = work.filter(
-        (good) => !sparing.includes(good) || inputsSpare(ctx, supply, type, good, held.includes(good)),
-      );
-      listed.push(spared.length > 0 ? spared : own);
-    }
-    const sinkGoods = goodsOf(ctx, products, seatPlan?.sink ?? []);
-    // The whole crew, since a seat of its own may work the sink's goods, as the top pottery's first does.
-    const sinking = free.length > 0 && free.every((seat) => sameGoods(current[seat] ?? [], sinkGoods));
-    // A sink none of whose goods has its inputs takes nobody.
-    const sink = sinkGoods.some((good) => fed(good, sinking)) ? sinkGoods : [];
-    if (sink.length > 0 && sinkHolds(supply, products, sinking))
-      for (let i = 0; i < free.length; i++) {
-        const seat = free[i] as number;
-        listed[seat] = sink;
-      }
-    else {
-      const firm = goodsOf(ctx, products, seatPlan?.firm ?? []);
-      shortFirst(supply, gamePhase(ctx.tick), products, free, listed, current, fed, firm);
-    }
-    if (reserve.size > 0) {
-      for (let i = 0; i < free.length; i++) {
-        const seat = free[i] as number;
-        const kept =
-          listed[seat]?.filter((good) => !heldBack(world, ctx, supply, reserve, type, good)) ?? null;
-        listed[seat] = kept === null || kept.length === 0 ? null : kept;
-      }
-    }
-    for (let seat = 0; seat < crew.length; seat++) {
-      const entity = crew[seat] as Entity;
-      const goods = listed[seat];
-      // A man the plan has no goods for keeps what his counters allow.
-      const works =
-        goods === null
-          ? []
-          : goods?.length
-            ? goods
-            : recipeProducts.filter((good) => productionCountOf(counters[seat], good) !== 0);
-      yardHands.push({ workplace: workplaces[seat] as Entity, makes: recipeProducts, works });
-      if (goods === null) {
-        const [first] = recipeProducts;
-        if (first === undefined || resting(counters[seat], recipeProducts)) continue;
-        // Only this good, then not even it: every product stopped.
-        commands.push({ kind: 'setProductionGoods', entity, goods: [first] });
-        commands.push({ kind: 'setProductionCount', entity, goodType: first, count: 0 });
-        continue;
-      }
-      if (goods === undefined || goods.length === 0 || sameGoods(current[seat] ?? [], goods)) continue;
-      commands.push({ kind: 'setProductionGoods', entity, goods });
-    }
-  }
-  commands.push(...abandonedYardOrders(world, ctx, player, yardHands));
-  return commands;
+  return { restricted: [...byPlan.values()].flatMap((crews) => [...crews.values()]), unplanned, released };
 }
 
-/** A workshop operator as his vehicle yards see him: every good his workplace makes and those he works. */
-interface YardHand {
-  readonly workplace: Entity;
-  readonly makes: readonly number[];
-  readonly works: readonly number[];
-}
-
-/**
- * Tear down each vehicle yard whose vehicle none of the `hands` in its reach works any more (authored). A
- * crew that launches a seat's last wanted vehicle opens the next yard at once, before this decision takes
- * the vehicle off its list, and the empty yard would keep its ground or shore for good. A yard no hand in
- * reach could work waits for its next crew. The delivered material is left on the ground.
- */
-function abandonedYardOrders(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  hands: readonly YardHand[],
-): PlayerCommand[] {
-  const index = contentIndex(ctx.content);
-  const commands: PlayerCommand[] = [];
-  for (const site of everyBuildingOf(world, player)) {
-    if (!world.has(site, UnderConstruction)) continue;
-    const house = index.buildings.get(world.get(site, Building).buildingType);
-    const at = anchorNodeOf(world, site);
-    if (house?.vehicleType === undefined || at === null) continue;
-    const isYardGood = (good: number): boolean => vehicleHouseOfGood(ctx.content, good) === house.typeId;
-    const near = hands.filter(({ workplace, makes }) => {
-      const centre = anchorNodeOf(world, workplace);
-      return makes.some(isYardGood) && centre !== null && hexDistance(centre, at) < vehicleSiteRings(house);
-    });
-    if (near.length > 0 && !near.some(({ works }) => works.some(isYardGood)))
-      commands.push({ kind: 'demolish', building: site });
-  }
-  return commands;
-}
-
-/**
- * Whether the seat's stock (stores, shelves, hands, heaps in reach) holds the inputs of one cycle of
- * `good` at `type`: each input's recipe amount, or while the worker already has the good `selected`, a
- * unit of each, so a cycle half fed keeps its man through the band. True for a good without a recipe or
- * inputs, as a vehicle built on its yard.
- */
-function inputsInStock(
-  world: World,
-  ctx: SystemContext,
-  supply: SeatSupply,
-  reserve: ReadonlyMap<number, number>,
-  type: BuildingType,
-  good: number,
-  selected: boolean,
-): boolean {
-  const recipe = recipeTablesOf(world, ctx.content).recipeByProductByBuilding.get(type.typeId)?.get(good);
-  if (recipe === undefined) return true;
-  return recipe.inputs.every(
-    (input) =>
-      supply.units(input.goodType) - (reserve.get(input.goodType) ?? 0) >= (selected ? 1 : input.amount),
-  );
-}
-
-/** Whether a cycle of `good` at `type` would take an input below what the {@link fleetReserve} holds
- *  back. */
-function heldBack(
-  world: World,
-  ctx: SystemContext,
-  supply: SeatSupply,
-  reserve: ReadonlyMap<number, number>,
-  type: BuildingType,
-  good: number,
-): boolean {
-  const recipe = recipeTablesOf(world, ctx.content).recipeByProductByBuilding.get(type.typeId)?.get(good);
+/** Whether an operator of the seat works `good` this decision from inputs in stock: one of an unplanned
+ *  workshop, a stock plan's, or one whose own seat lists it. */
+function operatorMakes(decision: CraftDecision, { unplanned, restricted }: SeatCrews, good: number): boolean {
+  const { world, ctx, player, tribe } = decision;
+  const id = contentIndex(ctx.content).goods.get(good)?.id;
+  const able = (type: BuildingType): boolean =>
+    recipeProductsOf(ctx, type).includes(good) &&
+    enabledProducts(world, ctx, player, tribe, type).includes(good) &&
+    inputsInStock(decision, type, good, false);
   return (
-    recipe?.inputs.some((input) => {
-      const held = reserve.get(input.goodType) ?? 0;
-      return held > 0 && supply.units(input.goodType) - held < input.amount;
-    }) === true
+    unplanned.some(able) ||
+    restricted.some(({ type, plan, crew }) => {
+      if (!able(type)) return false;
+      if ('wants' in plan) return true;
+      const choice = choiceOf(decision, type, plan);
+      const recipeProducts = recipeProductsOf(ctx, type);
+      return crew.some((e, seat) => {
+        const held = selectedGoods(world.tryGet(e, ProductionCounters), recipeProducts);
+        const work = seatProducts(choice, held, plan.seats[seat % Math.max(1, plan.seats.length)] ?? []);
+        return work !== REST && id !== undefined && work.includes(id);
+      });
+    })
   );
 }
 
-/**
- * The units of each good the seat's crafts leave in stock for the ships its landing fleet and its colonies'
- * trade ships still lack, while its ship joinery stands: the missing ships' share of every line of their
- * bills that no collector gathers (the wood and the like come through the supply lines and their gatherers).
- * Authored: observed on arabskie_wyspy_wolna_gra_mieszana, a seat's tailors sewed the leather it started
- * with into shoes, and its ship yard then waited long on the leather of its bill.
- */
-function fleetReserve(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  roleOf: (joinery: Entity) => JoineryRole,
-  landingShips: () => number,
-  tradeShips: () => number,
-): ReadonlyMap<number, number> {
-  const index = contentIndex(ctx.content);
-  const house = smallestShipHouse(index);
-  const joinery = index.buildingTypeBySlug.get(ROLE_JOINERY_ID);
-  const vehicleType = house === null ? undefined : index.buildings.get(house)?.vehicleType;
-  if (house === null || joinery === undefined || vehicleType === undefined) return NO_RESERVE;
-  const shipYard = homeBuildings(world, ctx, player).some(
-    (e) => world.get(e, Building).buildingType === joinery && isBuilt(world, e) && roleOf(e) === 'ship',
-  );
-  if (!shipYard) return NO_RESERVE;
-  const tradeVehicle = tradeShipVehicle(ctx);
-  let standing = 0;
-  let trading = 0;
-  for (const e of vehicleIndex(world).ownedBy(player)) {
-    const type = world.get(e, Vehicle).vehicleType;
-    if ((type !== vehicleType && type !== tradeVehicle) || strandedShip(world, ctx, player, e)) continue;
-    if (type === vehicleType) standing++;
-    else trading++;
-  }
-  const missing = Math.max(0, landingShips() - standing);
-  const trade = Math.max(0, tradeShips() - trading);
-  if (missing === 0 && trade === 0) return NO_RESERVE;
-  const collected = new Set(COLLECTED_GOOD_IDS.flatMap((id) => index.goodTypeBySlug.get(id) ?? []));
-  const reserve = new Map<number, number>();
-  const hold = (ship: number | undefined, ships: number): void => {
-    for (const line of billTablesOf(world, ctx.content).constructionBillByBuilding.get(ship ?? -1) ?? [])
-      if (!collected.has(line.goodType))
-        reserve.set(line.goodType, (reserve.get(line.goodType) ?? 0) + ships * line.amount);
+const NO_HOMES = (): number => 0;
+
+function choiceOf(decision: CraftDecision, type: BuildingType, plan: CraftPlan): SeatChoice {
+  const { world, ctx, player, tribe, reads } = decision;
+  return {
+    ...reads,
+    // A colony's crew furnishes no homes: its wares stay over the sea.
+    homes: plan === COLONY_JOINERY_PLAN || plan === COLONY_SHIP_JOINERY_PLAN ? NO_HOMES : reads.homes,
+    type,
+    products: enabledProducts(world, ctx, player, tribe, type),
   };
-  hold(house, missing);
-  hold(index.buildingTypeBySlug.get(TRADE_SHIP_ID), trade);
-  return reserve;
 }
 
-const NO_RESERVE: ReadonlyMap<number, number> = new Map();
-const NO_APPRENTICES: ReadonlySet<Entity> = new Set();
+/** One restricted crew with the lists it works now and the seats its plan hands out. */
+interface CrewWork extends RestrictedCrew {
+  readonly choice: SeatChoice;
+  /** Each operator's live list, index for index with `crew`. */
+  readonly current: readonly (readonly number[])[];
+  /** The plan's fixed seats, or null for a plan shared out by stock. */
+  readonly seatPlan: SeatCraftPlan | null;
+  readonly stock: StockSeats | null;
+  readonly seats: readonly CraftSeat[];
+  /** Whether the stock holds the inputs of the good ({@link inputsInStock}). */
+  readonly fed: (good: number, selected: boolean) => boolean;
+}
+
+function crewWork(decision: CraftDecision, restricted: RestrictedCrew): CrewWork {
+  const { world, ctx } = decision;
+  const { type, plan, crew } = restricted;
+  const choice = choiceOf(decision, type, plan);
+  const recipeProducts = recipeProductsOf(ctx, type);
+  const current = crew.map((e) => selectedGoods(world.tryGet(e, ProductionCounters), recipeProducts));
+  const stock = 'wants' in plan ? stockSeats(plan, decision.stockReads, choice.products, current) : null;
+  const seatPlan = 'wants' in plan ? null : plan;
+  return {
+    ...restricted,
+    choice,
+    current,
+    seatPlan,
+    stock,
+    seats: stock?.seats ?? seatPlan?.seats ?? [],
+    fed: (good, selected) => inputsInStock(decision, type, good, selected),
+  };
+}
+
+/** Each crew member's goods, or null while he rests. */
+type CrewLists = (readonly number[] | null)[];
+
+function crewLists(decision: CraftDecision, work: CrewWork): CrewLists {
+  const { world, ctx, supply, reserve } = decision;
+  const { type, workplaces, current, seatPlan, stock, fed } = work;
+  const { products } = work.choice;
+  const listed: CrewLists = [];
+  const free: number[] = []; // the crew members off any opening run, at work
+  let surplusTurn = 0; // the surplus wants rotate over the operators past every want
+  for (let seat = 0; seat < workplaces.length; seat++) {
+    const workplace = workplaces[seat] as Entity;
+    const opening = openingRun(world, ctx, workplace, type);
+    if (opening !== null) {
+      countCycles(world, workplace);
+      listed.push(goodsOf(ctx, products, [opening]));
+      continue;
+    }
+    let own = ownGoods(decision, work, seat);
+    if (own === null && stock !== null) own = surplusGoods(decision, work, stock, seat, surplusTurn++);
+    if (own !== null) free.push(seat);
+    listed.push(own === null ? null : workedGoods(decision, work, seat, own));
+  }
+  const sinkGoods = goodsOf(ctx, products, seatPlan?.sink ?? []);
+  // The whole crew, since a seat of its own may work the sink's goods, as the top pottery's first does.
+  const sinking = free.length > 0 && free.every((seat) => sameGoods(current[seat] ?? [], sinkGoods));
+  // A sink none of whose goods has its inputs takes nobody.
+  if (sinkGoods.some((good) => fed(good, sinking)) && sinkHolds(supply, products, sinking))
+    for (const seat of free) listed[seat] = sinkGoods;
+  else shortFirst(decision, work, free, listed);
+  if (reserve.size > 0)
+    for (const seat of free) {
+      const kept = listed[seat]?.filter((good) => !heldBack(decision, type, good)) ?? [];
+      listed[seat] = kept.length === 0 ? null : kept;
+    }
+  return listed;
+}
+
+/** The goods `option` resolves to for an operator on `held`, or null for a rest. */
+function seatGoods(
+  choice: SeatChoice,
+  held: readonly number[],
+  option: CraftSeat | undefined,
+): readonly number[] | null {
+  const work = seatProducts(choice, held, option ?? []);
+  return work === REST ? null : goodsOf(choice.ctx, choice.products, work);
+}
+
+/** What the operator at `seat` works by his own seat, or null while it rests him. An apprentice on a fixed
+ *  seat works past its glut. */
+function ownGoods(decision: CraftDecision, work: CrewWork, seat: number): readonly number[] | null {
+  const { crew, choice, current, seats, seatPlan } = work;
+  const held = current[seat] ?? [];
+  const option = seats[seat % Math.max(1, seats.length)];
+  const own = seatGoods(choice, held, option);
+  if (own !== null || seatPlan === null || !decision.apprentices.has(crew[seat] as Entity)) return own;
+  return seatGoods({ ...choice, pastGlut: true }, held, option);
+}
+
+/** What a stock plan's operator past every want makes: a surplus good with its inputs in stock, by `turn`,
+ *  and only from inputs the sites can spare. Null while no surplus want has any. */
+function surplusGoods(
+  { ctx, supply }: CraftDecision,
+  { type, choice, current, fed }: CrewWork,
+  stock: StockSeats,
+  seat: number,
+  turn: number,
+): readonly number[] | null {
+  const held = current[seat] ?? [];
+  const spare = (good: number): boolean =>
+    inputsSpare(ctx, supply, type, good, held.includes(good)) && fed(good, held.includes(good));
+  const sourced = stock.surplus
+    .map((ids) => goodsOf(ctx, choice.products, ids).filter(spare))
+    .filter((goods) => goods.length > 0);
+  return sourced[turn % Math.max(1, sourced.length)] ?? null;
+}
 
 /**
- * Whether every input of `good` at `type` with supply lines lies at or above its comfort line, or while the
- * worker already makes the good (`selected`) above its short line: a surplus product never eats the wood
- * or stone the sites and homes still want. True for an input without supply lines.
+ * What the operator at `seat`, `own` by his seat, works: a seat whose goods the seat may not make yet hands
+ * over to the next seat in the plan that has some, and one whose goods all lack their inputs to the next
+ * with a good that has them, then to the plan's `unfed`; a stock plan's operator hands over to its wants by
+ * rank and then its overflow.
  */
-function inputsSpare(
-  ctx: SystemContext,
-  supply: SeatSupply,
-  type: BuildingType,
-  good: number,
-  selected: boolean,
-): boolean {
-  const recipe = contentIndex(ctx.content).recipeByProductByBuilding.get(type.typeId)?.get(good);
-  return recipe === undefined || recipe.inputs.every((input) => !supply.isShort(input.goodType, !selected));
-}
-
-/** The goods named by content `ids` that the type makes (`products`), each once, ascending. */
-function goodsOf(ctx: SystemContext, products: readonly number[], ids: readonly string[]): number[] {
-  const goods: number[] = [];
-  for (const id of ids) {
-    const good = goodTypeByContentId(ctx.content, id)?.typeId;
-    if (good !== undefined && products.includes(good) && !goods.includes(good)) goods.push(good);
-  }
-  return goods.sort((a, b) => a - b);
-}
-
-/** The {@link productsOf} `player` may make: under the experience gates, the goods its `tribe` has
- *  discovered ({@link goodEnabled}), so a smith is never held to a weapon his seat has still to earn. */
-function enabledProducts(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  tribe: number | undefined,
-  type: BuildingType,
+function workedGoods(
+  { ctx, supply, apprentices }: CraftDecision,
+  { type, crew, choice, current, seats, seatPlan, stock, fed }: CrewWork,
+  seat: number,
+  own: readonly number[],
 ): readonly number[] {
-  const products = productsOf(ctx, type);
-  if (tribe === undefined || !professionProgressionEnabled(world)) return products;
-  return products.filter((good) => goodEnabled(world, ctx, player, tribe, good));
+  const { products } = choice;
+  const held = current[seat] ?? [];
+  const others = stock?.fallbacks ?? seats.map((_, step) => seats[(seat + step + 1) % seats.length]);
+  // A list keeps a good of its own that lacks its inputs while another has them: the worker's rotation
+  // passes over an unsourced recipe by itself.
+  const anyFed = (goods: readonly number[]): boolean => goods.some((good) => fed(good, held.includes(good)));
+  const alone =
+    crew.length === 1 && seatPlan?.alone !== undefined ? goodsOf(ctx, products, seatPlan.alone) : [];
+  let goods = alone.length > 0 ? alone : own;
+  for (let step = 0; goods.length === 0 && step < others.length; step++)
+    goods = seatGoods(choice, held, others[step]) ?? [];
+  let stocked = anyFed(goods) ? goods : [];
+  for (let step = 0; stocked.length === 0 && step < others.length; step++) {
+    const next = seatGoods(choice, held, others[step]) ?? [];
+    if (anyFed(next)) stocked = next;
+  }
+  if (stocked.length === 0 && seatPlan?.unfed !== undefined) {
+    // An apprentice works past the fallback's glut too: resting earns him no repeats.
+    const apprentice = apprentices.has(crew[seat] as Entity);
+    const unfed = seatGoods(apprentice ? { ...choice, pastGlut: true } : choice, held, seatPlan.unfed) ?? [];
+    if (anyFed(unfed)) stocked = unfed;
+  }
+  const sparing = goodsOf(ctx, products, seatPlan?.sparing ?? []);
+  const spared = (stocked.length > 0 ? stocked : goods).filter(
+    (good) => !sparing.includes(good) || inputsSpare(ctx, supply, type, good, held.includes(good)),
+  );
+  return spared.length > 0 ? spared : own;
 }
 
-/** The goods a workplace type's recipes make, ascending: the products a selection counter can name. */
-function recipeProductsOf(ctx: SystemContext, type: BuildingType): readonly number[] {
-  let byType = recipeProductsByContent.get(ctx.content);
-  if (byType === undefined) {
-    byType = new Map();
-    recipeProductsByContent.set(ctx.content, byType);
+/** Command each crew member onto his list unless he works it already. */
+function issueLists(
+  commands: PlayerCommand[],
+  { world, ctx }: CraftDecision,
+  { type, crew, current }: CrewWork,
+  listed: CrewLists,
+): void {
+  const recipeProducts = recipeProductsOf(ctx, type);
+  for (let seat = 0; seat < crew.length; seat++) {
+    const entity = crew[seat] as Entity;
+    const goods = listed[seat];
+    if (goods === null) {
+      const [first] = recipeProducts;
+      if (first === undefined || resting(world.tryGet(entity, ProductionCounters), recipeProducts)) continue;
+      // Only this good, then not even it: every product stopped.
+      commands.push({ kind: 'setProductionGoods', entity, goods: [first] });
+      commands.push({ kind: 'setProductionCount', entity, goodType: first, count: 0 });
+      continue;
+    }
+    if (goods === undefined || goods.length === 0 || sameGoods(current[seat] ?? [], goods)) continue;
+    commands.push({ kind: 'setProductionGoods', entity, goods });
   }
-  let products = byType.get(type.typeId);
-  if (products === undefined) {
-    const recipes = contentIndex(ctx.content).recipeByProductByBuilding.get(type.typeId);
-    products = [...(recipes?.keys() ?? [])].sort((a, b) => a - b);
-    byType.set(type.typeId, products);
-  }
-  return products;
 }
 
-/** {@link recipeProductsOf} per content and building type id: content-static, shared, never edited. */
-const recipeProductsByContent = new WeakMap<ContentSet, Map<number, readonly number[]>>();
-
-/** The goods a workplace type makes, ascending: its recipes' outputs and the field-farmed goods it
- *  produces without a recipe, as the farm's grain. */
-export function productsOf(ctx: SystemContext, type: BuildingType): readonly number[] {
-  let byType = productsByContent.get(ctx.content);
-  if (byType === undefined) {
-    byType = new Map();
-    productsByContent.set(ctx.content, byType);
-  }
-  let products = byType.get(type.typeId);
-  if (products === undefined) {
-    const crafted = contentIndex(ctx.content).mergedRecipeByBuilding.get(type.typeId)?.outputs ?? [];
-    products = [...new Set([...crafted.map((o) => o.goodType), ...type.produces])].sort((a, b) => a - b);
-    byType.set(type.typeId, products);
-  }
-  return products;
+/** The crew as the vehicle yards see it. A man the plan has no goods for keeps what his counters allow. */
+function yardHandsOf(
+  { world, ctx }: CraftDecision,
+  { type, crew, workplaces }: CrewWork,
+  listed: CrewLists,
+): YardHand[] {
+  const makes = recipeProductsOf(ctx, type);
+  return crew.map((entity, seat) => {
+    const goods = listed[seat];
+    const counters = world.tryGet(entity, ProductionCounters);
+    const allowed = goods?.length ? goods : makes.filter((good) => productionCountOf(counters, good) !== 0);
+    return { workplace: workplaces[seat] as Entity, makes, works: goods === null ? [] : allowed };
+  });
 }
 
-/** {@link productsOf} per content and building type id: content-static, shared, never edited. */
-const productsByContent = new WeakMap<ContentSet, Map<number, readonly number[]>>();
+const NO_APPRENTICES: ReadonlySet<Entity> = new Set();
 
 /** Whether the type's products with supply lines all lie at their glut lines, or while the whole crew
  *  already works the sink (`sinking`), all at or above their comfort lines. False for a type with none. */
@@ -775,29 +541,26 @@ const SHORT_PRODUCT_LINES: Readonly<
 /**
  * Put each short product, ascending, on seats of its own: one per supply unit it lacks to its hold line
  * ({@link SHORT_PRODUCT_LINES}), at most {@link SHORT_PRODUCT_SEATS}, taken from the free seats whose listed
- * goods all lie at or above their comfort lines and are not all `firm` (`SeatCraftPlan.firm`), those
+ * goods all lie at or above their comfort lines and are not all {@link SeatCraftPlan.firm}, those
  * already working the product alone first, then the last. A seat the plan itself lists on the product alone
  * is neither counted nor taken: the seats here come on top of it. While a seat works it the product holds
  * to the hold line, otherwise it reads the hire line. Selection changes cost nothing, so the two lines are
  * the whole hysteresis. A product whose inputs are out (`fed`) takes no seat.
  */
 function shortFirst(
-  supply: SeatSupply,
-  phase: GamePhase,
-  products: readonly number[],
+  { ctx, supply }: CraftDecision,
+  { choice, current, seatPlan, fed }: CrewWork,
   free: readonly number[],
-  listed: (readonly number[] | null)[],
-  current: readonly (readonly number[])[],
-  fed: (good: number, selected: boolean) => boolean,
-  firm: readonly number[],
+  listed: CrewLists,
 ): void {
-  const { hire, hold } = SHORT_PRODUCT_LINES[phase];
+  const { hire, hold } = SHORT_PRODUCT_LINES[gamePhase(ctx.tick)];
+  const firm = goodsOf(ctx, choice.products, seatPlan?.firm ?? []);
   const plentiful = free.filter((seat) => {
     const goods = listed[seat] ?? [];
     const fixed = goods.length > 0 && goods.every((good) => firm.includes(good));
     return !fixed && goods.every((good) => !supply.isShort(good, true));
   });
-  for (const good of products) {
+  for (const good of choice.products) {
     if (plentiful.length === 0) return;
     const lines = supply.lines(good);
     const surplus = supply.surplus(good);
@@ -814,276 +577,9 @@ function shortFirst(
   }
 }
 
-function sameGoods(a: readonly number[], b: readonly number[]): boolean {
-  return a.length === b.length && a.every((g, i) => g === b[i]);
-}
-
 /** Whether `goods` lists `good` alone. */
 function onlyGood(goods: readonly number[] | null | undefined, good: number): boolean {
   return goods !== undefined && goods !== null && goods.length === 1 && goods[0] === good;
-}
-
-/**
- * The list `setProductionGoods` leaves on `selection`: its unlimited products when every other one of
- * `recipeProducts` (ascending) is stopped. Empty for no selection or for a finite counter the player set,
- * so the tuner reissues its list.
- */
-function selectedGoods(
-  selection: ProductionCountersView | undefined,
-  recipeProducts: readonly number[],
-): readonly number[] {
-  if (selection === undefined) return [];
-  const goods: number[] = [];
-  for (const good of recipeProducts) {
-    const count = productionCountOf(selection, good);
-    if (count === PRODUCTION_UNLIMITED) goods.push(good);
-    else if (count !== 0) return [];
-  }
-  return goods;
-}
-
-/** What one workplace type's seats read this decision. */
-interface SeatChoice {
-  readonly ctx: SystemContext;
-  readonly supply: SeatSupply;
-  /** The workplace type whose recipes a `spareOnly` seat reads. */
-  readonly type: BuildingType;
-  readonly fleetOf: (good: number, freeOnly: boolean) => number;
-  /** The ships the seat's joinery builds: its {@link landingFleetShips}, with room for {@link SEA_SCOUT_SHIPS}. */
-  readonly landingShips: () => number;
-  /** The trade ships the seat's joinery builds: those its colonies owe ({@link colonyTradeShips}) beside the
-   *  ones they hold. */
-  readonly tradeShips: () => number;
-  /** Whether the seat owns a building of the type with this stable content id, standing or a site. */
-  readonly owns: (buildingId: string) => boolean;
-  /** Whether the seat may make the good with this stable content id ({@link goodEnabled}). */
-  readonly earned: (id: string) => boolean;
-  /** Whether the seat's nation may have the good at all ({@link typeAllowed}). */
-  readonly allowed: (good: number) => boolean;
-  /** The construction bills the match charges. */
-  readonly bills: BillTables;
-  /** Whether a fleet seat of the seat's plans names the vehicle good with this stable content id. */
-  readonly buildsFleet: (id: string) => boolean;
-  /** Whether an operator of the seat works the good this decision from inputs in stock. */
-  readonly brews: (good: number) => boolean;
-  /** Whether the seat gathers the good with this stable content id ({@link seatGathers}). */
-  readonly gathers: (id: string) => boolean;
-  /** The seat's built homes a `homeWare` line counts: those the ware with this stable content id serves
-   *  ({@link servedHomes}), or none for a colony's crew, whose wares stay over the sea. */
-  readonly homes: (ware: string) => number;
-  /** The goods the type makes that the seat may make ({@link enabledProducts}). */
-  readonly products: readonly number[];
-  /** Read a glutted goods list as still wanted rather than handing over to its `otherwise`, and an `until`
-   *  seat that would rest once its good is earned as still working its `works`. */
-  readonly pastGlut?: true;
-}
-
-/** What a {@link CraftSeat} resolves to when its operator rests. */
-const REST = 'rest';
-
-/**
- * What a {@link CraftSeat} works right now, or {@link REST}. A capped good the worker has on his `current`
- * selection is dropped at its glut; one he does not have comes back only under the glut by the band, so the
- * two lines a stock crosses are the hysteresis and no state beyond the live selection is kept.
- */
-function seatProducts(
-  choice: SeatChoice,
-  current: readonly number[],
-  seat: CraftSeat,
-): readonly string[] | typeof REST {
-  const { ctx, supply, fleetOf } = choice;
-  if ('rest' in seat) return REST;
-  if ('fleet' in seat) {
-    // A vehicle the seat has yet to earn: the crew works `otherwise`, which earns it.
-    const good = seatVehicleGood(choice, seat.fleet);
-    if (good === undefined || !choice.products.includes(good.typeId) || !yardBillSupplied(choice, good))
-      return seatProducts(choice, current, seat.otherwise);
-    const limit =
-      seat.cap === LANDING_FLEET
-        ? choice.landingShips()
-        : seat.cap === COLONY_TRADE_FLEET
-          ? choice.tradeShips()
-          : current.includes(good.typeId)
-            ? seat.cap
-            : seat.resume + 1;
-    return fleetOf(good.typeId, seat.freeOnly === true) < limit
-      ? [good.id, ...(seat.beside ?? [])]
-      : seatProducts(choice, current, seat.otherwise);
-  }
-  if ('until' in seat) {
-    if (!choice.earned(seat.until)) return seatProducts(choice, current, seat.works);
-    const goods = seatProducts(choice, current, seat.otherwise);
-    return goods === REST && choice.pastGlut === true ? seatProducts(choice, current, seat.works) : goods;
-  }
-  if ('whileOwned' in seat) {
-    const owned = choice.owns(seat.whileOwned);
-    return seatProducts(choice, current, owned ? seat.works : seat.otherwise);
-  }
-  if ('whileGathered' in seat)
-    return seatProducts(choice, current, choice.gathers(seat.whileGathered) ? seat.works : seat.otherwise);
-  if ('firstEnabled' in seat) {
-    for (const option of seat.firstEnabled) {
-      const goods = seatProducts(choice, current, option);
-      if (goods === REST || goodsOf(ctx, choice.products, goods).length > 0) return goods;
-    }
-    return [];
-  }
-  if ('firstFed' in seat) {
-    const fed = seat.firstFed.find((line) => {
-      const input = goodTypeByContentId(ctx.content, line.input);
-      return input !== undefined && supply.units(input.typeId) > 0;
-    });
-    if (fed !== undefined) return [fed.good];
-    return seat.unfed === undefined
-      ? seat.firstFed.map((line) => line.good)
-      : seatProducts(choice, current, seat.unfed);
-  }
-  if ('yardBill' in seat) {
-    if (!choice.buildsFleet(seat.yardBill)) return seatProducts(choice, current, seat.otherwise);
-    const house = seatVehicleGood(choice, seat.yardBill)?.vehicleHouse;
-    const index = contentIndex(ctx.content);
-    const short: string[] = [];
-    for (const line of house === undefined
-      ? []
-      : (choice.bills.constructionBillByBuilding.get(house) ?? [])) {
-      const id = index.goods.get(line.goodType)?.id;
-      if (
-        id !== undefined &&
-        choice.products.includes(line.goodType) &&
-        supply.units(line.goodType) < line.amount
-      )
-        short.push(id);
-    }
-    return short.length > 0 ? short : seatProducts(choice, current, seat.otherwise);
-  }
-  if ('homeWare' in seat) {
-    const good = goodTypeByContentId(ctx.content, seat.homeWare)?.typeId;
-    const line = Math.ceil(choice.homes(seat.homeWare) / seat.homesPerUnit);
-    const wanted =
-      good !== undefined &&
-      choice.products.includes(good) &&
-      supply.units(good) < line &&
-      inputsSpare(ctx, supply, choice.type, good, current.includes(good));
-    return wanted ? [seat.homeWare] : seatProducts(choice, current, seat.otherwise);
-  }
-  if (!('goods' in seat)) return seat;
-  const goods =
-    seat.spareOnly === true
-      ? seat.goods.filter((id) => {
-          const good = goodTypeByContentId(ctx.content, id)?.typeId;
-          return good === undefined || inputsSpare(ctx, supply, choice.type, good, current.includes(good));
-        })
-      : seat.goods;
-  const kept = goods.filter((id) => {
-    const glut = seat.glut[id];
-    const good = glut === undefined ? undefined : goodTypeByContentId(ctx.content, id);
-    if (glut === undefined || good === undefined) return true;
-    const dropAt = current.includes(good.typeId) ? glut : glut - (seat.band ?? CRAFT_GLUT_BAND_UNITS);
-    return !supply.exceeds(good.typeId, dropAt - 1);
-  });
-  if (kept.length > 0 || (choice.pastGlut === true && goods.length > 0))
-    return kept.length > 0 ? kept : goods;
-  if (seat.otherwise !== undefined) return seatProducts(choice, current, seat.otherwise);
-  return goods.length > 0 ? goods : REST;
-}
-
-const NO_HOMES = (): number => 0;
-
-/** The vehicle good the seat builds for the one with stable content id `id` ({@link ownVehicleGood}). */
-function seatVehicleGood(choice: SeatChoice, id: string): GoodType | undefined {
-  const named = goodTypeByContentId(choice.ctx.content, id);
-  const own =
-    named === undefined ? undefined : ownVehicleGood(choice.ctx.content, named.typeId, choice.allowed);
-  return own === undefined ? undefined : contentIndex(choice.ctx.content).goods.get(own);
-}
-
-/** Whether the seat can get the bill of vehicle `good`'s yard: each line it holds, whose good no recipe
- *  makes (gatherers bring it), or that an operator of the seat works this decision. */
-function yardBillSupplied(choice: SeatChoice, good: GoodType): boolean {
-  const house = good.vehicleHouse;
-  if (house === undefined) return true;
-  const crafted = craftedGoods(choice.ctx.content);
-  return (choice.bills.constructionBillByBuilding.get(house) ?? []).every(
-    (line) =>
-      choice.supply.units(line.goodType) >= line.amount ||
-      !crafted.has(line.goodType) ||
-      choice.brews(line.goodType),
-  );
-}
-
-/** Content-keyed: the goods a workplace's recipe makes. */
-const craftedByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
-
-function craftedGoods(content: ContentSet): ReadonlySet<number> {
-  let crafted = craftedByContent.get(content);
-  if (crafted === undefined) {
-    const tables = [...contentIndex(content).recipeByProductByBuilding.values()];
-    crafted = new Set(tables.flatMap((byProduct) => [...byProduct.keys()]));
-    craftedByContent.set(content, crafted);
-  }
-  return crafted;
-}
-
-/** Plan-keyed: the vehicle goods, by stable content id, a fleet seat of the plan names. */
-const fleetsByPlan = new WeakMap<CraftPlan, ReadonlySet<string>>();
-
-function plannedFleets(plan: CraftPlan): ReadonlySet<string> {
-  let fleets = fleetsByPlan.get(plan);
-  if (fleets === undefined) {
-    const found = new Set<string>();
-    const walk = (seat: CraftSeat | undefined): void => {
-      if (seat === undefined) return;
-      if ('fleet' in seat) found.add(seat.fleet);
-      for (const next of seatBranches(seat)) walk(next);
-    };
-    if (!('wants' in plan)) {
-      for (const seat of plan.seats) walk(seat);
-      walk(plan.unfed);
-    }
-    fleets = found;
-    fleetsByPlan.set(plan, fleets);
-  }
-  return fleets;
-}
-
-/** The seats a {@link CraftSeat} may hand over to. */
-function seatBranches(seat: CraftSeat): readonly (CraftSeat | undefined)[] {
-  if ('works' in seat) return [seat.works, seat.otherwise];
-  if ('firstEnabled' in seat) return seat.firstEnabled;
-  if ('firstFed' in seat) return [seat.unfed];
-  if ('otherwise' in seat) return [seat.otherwise];
-  return [];
-}
-
-/** How many of `player`'s built homes at home take the household ware with stable content id `ware`: those
- *  at its `minimumHomeLevel`, and for the lodging ware those with extra family slots to furnish. */
-function servedHomes(world: World, ctx: SystemContext, player: number, ware: string): number {
-  const use = goodTypeByContentId(ctx.content, ware)?.homeQuality;
-  if (use === undefined) return 0;
-  const index = contentIndex(ctx.content);
-  let homes = 0;
-  for (const e of homeBuildings(world, ctx, player)) {
-    const building = world.get(e, Building);
-    const type = index.buildings.get(building.buildingType);
-    if (type?.kind !== BUILDING_KIND.home || !isBuilt(world, e) || building.level < use.minimumHomeLevel)
-      continue;
-    if (use.effect === 'lodging' && type.furnishedFamilies === 0) continue;
-    homes++;
-  }
-  return homes;
-}
-
-/** Whether a settler of `player`, at home or on a colony, works a live flag held to `good`: a colony ships
- *  its dug surplus home. */
-function seatGathers(world: World, ctx: SystemContext, player: number, good: number): boolean {
-  return everySettlerOf(world, player).some(
-    (e) => liveWorkFlag(world, e) !== undefined && heldGatherGood(world, ctx, e) === good,
-  );
-}
-
-/** Whether `selection` stops every one of `recipeProducts`: a worker the tuner rested. */
-function resting(selection: ProductionCountersView | undefined, recipeProducts: readonly number[]): boolean {
-  return selection !== undefined && recipeProducts.every((good) => productionCountOf(selection, good) === 0);
 }
 
 /** The seat's {@link StockReads} this decision, each read made once on first use. */
@@ -1111,66 +607,6 @@ function stockReads(
       return recruits;
     },
   };
-}
-
-/** The ships of `vehicleType` `player`'s colonies hold off the home fleet: the joinery builds that many
- *  more. */
-function colonyShipsOf(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  vehicleType: number | undefined,
-): number {
-  if (vehicleType === undefined) return 0;
-  return colonyFleetShips(world, ctx, player).filter(
-    (e) => world.tryGet(e, Vehicle)?.vehicleType === vehicleType,
-  ).length;
-}
-
-/** The vehicle type of the smallest ship, the landing fleet's. */
-function smallShipVehicle(ctx: SystemContext): number | undefined {
-  const index = contentIndex(ctx.content);
-  const house = smallestShipHouse(index);
-  return house === null ? undefined : index.buildings.get(house)?.vehicleType;
-}
-
-/** The vehicle type of the trade ship ({@link TRADE_SHIP_ID}). */
-function tradeShipVehicle(ctx: SystemContext): number | undefined {
-  const index = contentIndex(ctx.content);
-  const house = index.buildingTypeBySlug.get(TRADE_SHIP_ID);
-  return house === undefined ? undefined : index.buildings.get(house)?.vehicleType;
-}
-
-/** Whether `player` owns a building of the type with stable content id `buildingId`, standing or a site. */
-function ownsBuildingOf(world: World, ctx: SystemContext, player: number, buildingId: string): boolean {
-  const type = contentIndex(ctx.content).buildingTypeBySlug.get(buildingId);
-  if (type === undefined) return false;
-  for (const e of homeBuildings(world, ctx, player))
-    if (world.get(e, Building).buildingType === type) return true;
-  return false;
-}
-
-/** How many of the vehicle made as `good` the seat owns: standing on the map or carried, or with
- *  `freeOnly` standing free. A yard still under construction does not count, so its crew finishes it
- *  while the fleet stands under its cap rather than leaving it half built at the cap; the crew reuses an
- *  unfinished yard before it opens another (`vehicle-yard.ts`). The cost is the seat's vehicles. */
-function seatFleet(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  good: number,
-  freeOnly: boolean,
-): number {
-  const house = vehicleHouseOfGood(ctx.content, good);
-  const vehicleType =
-    house === undefined ? undefined : contentIndex(ctx.content).buildings.get(house)?.vehicleType;
-  if (house === undefined || vehicleType === undefined) return 0;
-  let owned = 0;
-  for (const e of vehicleIndex(world).ownedBy(player)) {
-    if (world.get(e, Vehicle).vehicleType !== vehicleType || strandedShip(world, ctx, player, e)) continue;
-    if (!freeOnly || standsFree(world, e)) owned++;
-  }
-  return owned;
 }
 
 /** Whether `workplace`'s opening run is still unfinished; false for a type without one. */
