@@ -27,11 +27,15 @@ import {
   Rng,
   Simulation,
 } from '../../../src/index.js';
+import { homeBuildings } from '../../../src/systems/ai-shared/home-roster.js';
+import { decisionMemo } from '../../../src/systems/computer-player/build-order/steps/memo.js';
+import { entryStatus } from '../../../src/systems/computer-player/build-order/steps/status.js';
 import {
   type BuildLineId,
   type BuildOrder,
   type BuildOrderEntry,
   DEFAULT_BUILD_ORDER,
+  type EntryStatus,
   workforceModule,
 } from '../../../src/systems/computer-player/index.js';
 import { shelterFireRadius } from '../../../src/systems/conflict/shelter-fire.js';
@@ -159,6 +163,11 @@ export function ctxOf(sim: Simulation, tick = 0): SystemContext {
     commands: new CommandQueue(),
     ...(sim.terrain !== undefined ? { terrain: sim.terrain } : {}),
   };
+}
+
+/** The seat's status of one build-order step now. */
+export function stepStatus(sim: Simulation, entry: BuildOrderEntry, ctx = ctxOf(sim)): EntryStatus {
+  return entryStatus(sim.world, ctx, SEAT, homeBuildings(sim.world, ctx, SEAT), entry, decisionMemo());
 }
 
 export function placeHq(sim: Simulation, x = HQ_X, y = HQ_Y): void {

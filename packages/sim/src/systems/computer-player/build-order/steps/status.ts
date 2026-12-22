@@ -15,9 +15,10 @@ import {
   goodTypeByContentId,
   upgradesInto,
 } from '../../../ai-shared/content-lookup.js';
-import { colonyOverflow, homeBuildings } from '../../../ai-shared/home-roster.js';
+import { colonyOverflow } from '../../../ai-shared/home-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { homeStockOf } from '../../home-stock.js';
+import type { JoineryRole } from '../../joinery-role.js';
 import { anyLiveResource, knownResourceTest } from '../../live-resources.js';
 import { technologyReach } from '../../technology/reach.js';
 import { unservedAnchor } from '../ground/affinity.js';
@@ -32,6 +33,7 @@ import {
   type LineStatuses,
   linesByPriority,
   orderSteps,
+  type PlaceEntry,
 } from '../order/entries.js';
 import { coverageOf, seatCovered } from '../towers/tower-coverage.js';
 import { stepHeld } from './holds.js';
@@ -93,9 +95,20 @@ export function upgradeFilter(
   return (e) => roleOf(e) === entry.role;
 }
 
-/** `owned` is the seat's {@link homeBuildings} list and `memo` this decision's, both passed in so one
- *  decision computes them once. An upgrade in flight counts toward the tier it is becoming, as a placed
- *  site counts toward its entry, unless `inFlightUpgrades` is false. */
+/** What one step's status is read from. */
+interface StatusRead {
+  readonly world: World;
+  readonly ctx: SystemContext;
+  readonly player: number;
+  readonly owned: readonly Entity[];
+  readonly memo: DecisionMemo;
+  readonly inFlightUpgrades: boolean;
+}
+
+/** `entry`'s status now. It can regress (a razed home, a fringe building re-arming `towerCoverage`), so a
+ *  reader must tolerate a temporary drop. `owned` is the seat's home buildings and `memo` this decision's,
+ *  both passed in so one decision computes them once. An upgrade in flight counts toward the tier it is
+ *  becoming, as a placed site counts toward its entry, unless `inFlightUpgrades` is false. */
 export function entryStatus(
   world: World,
   ctx: SystemContext,
@@ -105,113 +118,133 @@ export function entryStatus(
   memo: DecisionMemo,
   inFlightUpgrades = true,
 ): EntryStatus {
-  const index = contentIndex(ctx.content);
+  const read: StatusRead = { world, ctx, player, owned, memo, inFlightUpgrades };
   switch (entry.kind) {
-    case 'place': {
-      const type = buildingTypeByContentId(ctx.content, entry.building);
-      if (type === undefined) return 'skip';
-      // The placed tier or anything above it on its chain, below `belowTier`, counts, so an upgraded
-      // workshop never triggers a duplicate placement; a home entry counts every home tier.
-      const counted = countedTiers(ctx.content, type, entry.belowTier);
-      const roleOf = entry.role === undefined ? undefined : memoRoles(world, ctx, player, memo);
-      let have = 0;
-      if (roleOf === undefined) {
-        const tally = ownedTally(world, index, owned, memo);
-        have = type.kind === 'home' ? tally.homes : countOfTypes(tally, counted);
-        if (inFlightUpgrades && type.kind !== 'home') have += becomingCounted(tally, counted);
-      } else {
-        for (let i = 0; i < owned.length; i++) {
-          const e = owned[i] as Entity;
-          const ownedType = index.buildings.get(world.get(e, Building).buildingType);
-          if (ownedType === undefined) continue;
-          const becoming = inFlightUpgrades ? world.tryGet(e, Upgrading)?.target : undefined;
-          const matches =
-            type.kind === 'home'
-              ? ownedType.kind === 'home'
-              : counted.has(ownedType.typeId) || (becoming !== undefined && counted.has(becoming));
-          if (matches && roleOf(e) === entry.role) have++;
-        }
-      }
-      have += handedOverCount(index, world, player, counted, memo);
-      // A seat short of grass raises one of each grass-bound building, the grass holding no more.
-      const wanted =
-        entry.count > 1 &&
-        grassBound(ctx.content, type, playerPlacementTribes(world, player)?.[0], entry) &&
-        memoGrassScarce(world, ctx, player, memo)
-          ? 1
-          : type.kind === 'home'
-            ? seatHomesCap(world, player, entry.count)
-            : entry.count;
-      if (have >= wanted) return 'satisfied';
-      if (entry.onlyWhen === 'needsShips' && !memoNeedsShips(world, ctx, player, memo)) return 'skip';
-      if (entry.onlyWhen === 'livestock' && memoHerdless(world, ctx, player, memo)) return 'skip';
-      if (
-        entry.unlessWithin !== undefined &&
-        unservedAnchor(world, index, owned, counted, entry.unlessWithin) === null
-      )
-        return 'skip';
-      const needs = entry.needsResources ?? [];
-      for (let j = 0; j < needs.length; j++) {
-        const goodId = needs[j] as string;
-        const needed = goodTypeByContentId(ctx.content, goodId);
-        if (needed === undefined || !liveResourceOnMap(world, ctx, player, needed.typeId, memo.live))
-          return 'skip';
-      }
-      return technologyReach(world, ctx, player, memo)?.house(type.typeId) === false ? 'skip' : 'unmet';
-    }
-    case 'upgrade': {
-      const target = buildingTypeByContentId(ctx.content, entry.building);
-      if (target === undefined) return 'skip';
-      const done = countedTiers(ctx.content, target, entry.belowTier);
-      // `upgradeBuilding` keeps the lower type until the site finishes, so a site counts by the tier it is
-      // becoming, which may skip tiers and so meet several entries at once.
-      let have = 0;
-      if (entry.role === undefined) {
-        const tally = ownedTally(world, index, owned, memo);
-        have = countOfTypes(tally, done);
-        if (inFlightUpgrades) have += becomingCounted(tally, done);
-      } else {
-        const roleOf = memoRoles(world, ctx, player, memo);
-        for (let i = 0; i < owned.length; i++) {
-          const e = owned[i] as Entity;
-          if (roleOf(e) !== entry.role) continue;
-          const becoming = inFlightUpgrades ? world.tryGet(e, Upgrading)?.target : undefined;
-          if (done.has(world.get(e, Building).buildingType) || (becoming !== undefined && done.has(becoming)))
-            have++;
-        }
-      }
-      have += handedOverCount(index, world, player, done, memo);
-      if (have >= entry.count) return 'satisfied';
-      if (entry.onlyWhen === 'needsShips' && !memoNeedsShips(world, ctx, player, memo)) return 'skip';
-      if (entry.onlyWhen === 'livestock' && memoHerdless(world, ctx, player, memo)) return 'skip';
-      return technologyReach(world, ctx, player, memo)?.house(target.typeId) === false ? 'skip' : 'unmet';
-    }
-    case 'collector': {
-      const good = goodTypeByContentId(ctx.content, entry.good);
-      if (good?.atomics?.harvest === undefined) return 'skip';
-      const holders = memoFlagsByGood(world, ctx, player, memo).get(good.typeId) ?? 0;
-      if (collectorStocked(world, ctx, player, entry, good.typeId, holders)) return 'skip';
-      if (holders >= collectorCount(entry)) return 'satisfied';
-      // Nothing left to collect anywhere counts as done, so the list never stalls on a dry map.
-      if (!liveResourceOnMap(world, ctx, player, good.typeId, memo.live)) return 'skip';
-      return technologyReach(world, ctx, player, memo)?.target('good', good.typeId) === false
-        ? 'skip'
-        : 'unmet';
-    }
+    case 'place':
+      return placeStatus(read, entry);
+    case 'upgrade':
+      return upgradeStatus(read, entry);
+    case 'collector':
+      return collectorStatus(read, entry);
     case 'towerCoverage':
-    case 'storeCoverage': {
-      const type = buildingTypeByContentId(ctx.content, entry.building);
-      if (type === undefined) return 'skip';
+    case 'storeCoverage':
+      if (buildingTypeByContentId(ctx.content, entry.building) === undefined) return 'skip';
       return seatCovered(world, ctx, player, owned, coverageOf(world, ctx, player, entry))
         ? 'satisfied'
         : 'unmet';
-    }
-    case 'housing': {
-      const type = buildingTypeByContentId(ctx.content, entry.building);
-      if (type === undefined) return 'skip';
+    case 'housing':
+      if (buildingTypeByContentId(ctx.content, entry.building) === undefined) return 'skip';
       return housingShort(world, ctx, player, owned, entry) ? 'unmet' : 'satisfied';
-    }
   }
+}
+
+function placeStatus(read: StatusRead, entry: PlaceEntry): EntryStatus {
+  const { world, ctx, player, owned, memo } = read;
+  const index = contentIndex(ctx.content);
+  const type = buildingTypeByContentId(ctx.content, entry.building);
+  if (type === undefined) return 'skip';
+  // The placed tier or anything above it on its chain, below `belowTier`, counts, so an upgraded
+  // workshop never triggers a duplicate placement; a home entry counts every home tier.
+  const counted = countedTiers(ctx.content, type, entry.belowTier);
+  const have =
+    type.kind === 'home'
+      ? ownedTally(world, index, owned, memo).homes
+      : tiersHeld(read, index, counted, entry.role);
+  const handedOver = handedOverCount(index, world, player, counted, memo);
+  if (have + handedOver >= placesWanted(read, type, entry)) return 'satisfied';
+  if (!conditionMet(read, entry)) return 'skip';
+  if (
+    entry.unlessWithin !== undefined &&
+    unservedAnchor(world, index, owned, counted, entry.unlessWithin) === null
+  )
+    return 'skip';
+  const needs = entry.needsResources ?? [];
+  for (let j = 0; j < needs.length; j++) {
+    const needed = goodTypeByContentId(ctx.content, needs[j] as string);
+    if (needed === undefined || !liveResourceOnMap(world, ctx, player, needed.typeId, memo.live))
+      return 'skip';
+  }
+  return unmetHouse(read, type);
+}
+
+function upgradeStatus(read: StatusRead, entry: Extract<BuildOrderEntry, { kind: 'upgrade' }>): EntryStatus {
+  const { world, ctx, player, memo } = read;
+  const index = contentIndex(ctx.content);
+  const target = buildingTypeByContentId(ctx.content, entry.building);
+  if (target === undefined) return 'skip';
+  const done = countedTiers(ctx.content, target, entry.belowTier);
+  const have = tiersHeld(read, index, done, entry.role) + handedOverCount(index, world, player, done, memo);
+  if (have >= entry.count) return 'satisfied';
+  return conditionMet(read, entry) ? unmetHouse(read, target) : 'skip';
+}
+
+function collectorStatus(
+  { world, ctx, player, memo }: StatusRead,
+  entry: Extract<BuildOrderEntry, { kind: 'collector' }>,
+): EntryStatus {
+  const good = goodTypeByContentId(ctx.content, entry.good);
+  if (good?.atomics?.harvest === undefined) return 'skip';
+  const holders = memoFlagsByGood(world, ctx, player, memo).get(good.typeId) ?? 0;
+  if (collectorStocked(world, ctx, player, entry, good.typeId, holders)) return 'skip';
+  if (holders >= collectorCount(entry)) return 'satisfied';
+  // Nothing left to collect anywhere counts as done, so the list never stalls on a dry map.
+  if (!liveResourceOnMap(world, ctx, player, good.typeId, memo.live)) return 'skip';
+  return technologyReach(world, ctx, player, memo)?.target('good', good.typeId) === false ? 'skip' : 'unmet';
+}
+
+/** The buildings of the read's list at one of `tiers`, with a `role` only the joineries holding it.
+ *  `upgradeBuilding` keeps the lower type until the site finishes, so one in flight counts by the tier it is
+ *  becoming, which may skip tiers and so meet several entries at once. */
+function tiersHeld(
+  { world, ctx, player, owned, memo, inFlightUpgrades }: StatusRead,
+  index: ContentIndex,
+  tiers: ReadonlySet<number>,
+  role: JoineryRole | undefined,
+): number {
+  if (role === undefined) {
+    const tally = ownedTally(world, index, owned, memo);
+    return countOfTypes(tally, tiers) + (inFlightUpgrades ? becomingCounted(tally, tiers) : 0);
+  }
+  const roleOf = memoRoles(world, ctx, player, memo);
+  let have = 0;
+  for (let i = 0; i < owned.length; i++) {
+    const e = owned[i] as Entity;
+    const becoming = inFlightUpgrades ? world.tryGet(e, Upgrading)?.target : undefined;
+    const counts =
+      tiers.has(world.get(e, Building).buildingType) || (becoming !== undefined && tiers.has(becoming));
+    if (counts && roleOf(e) === role) have++;
+  }
+  return have;
+}
+
+/** How many of `type` a placement asks for: a seat short of grass raises one of each grass-bound building,
+ *  the grass holding no more, and its ground plan cuts its homes. */
+function placesWanted(
+  { world, ctx, player, memo }: StatusRead,
+  type: BuildingType,
+  entry: PlaceEntry,
+): number {
+  if (
+    entry.count > 1 &&
+    grassBound(ctx.content, type, playerPlacementTribes(world, player)?.[0], entry) &&
+    memoGrassScarce(world, ctx, player, memo)
+  )
+    return 1;
+  return type.kind === 'home' ? seatHomesCap(world, player, entry.count) : entry.count;
+}
+
+/** Whether the seat needs what `entry` raises (its `onlyWhen`). */
+function conditionMet(
+  { world, ctx, player, memo }: StatusRead,
+  entry: Extract<BuildOrderEntry, { kind: 'place' | 'upgrade' }>,
+): boolean {
+  if (entry.onlyWhen === 'needsShips') return memoNeedsShips(world, ctx, player, memo);
+  return entry.onlyWhen !== 'livestock' || !memoHerdless(world, ctx, player, memo);
+}
+
+/** The status of a short step raising `type`: skipped when the seat can never discover it. */
+function unmetHouse({ world, ctx, player, memo }: StatusRead, type: BuildingType): EntryStatus {
+  return technologyReach(world, ctx, player, memo)?.house(type.typeId) === false ? 'skip' : 'unmet';
 }
 
 /** Whether the map still holds a live resource of `goodType` the seat knows of, once per good per
@@ -228,21 +261,6 @@ function liveResourceOnMap(
   const found = anyLiveResource(world, goodType, knownResourceTest(world, ctx, player));
   live.set(goodType, found);
   return found;
-}
-
-/**
- * The statuses of `entries` in order. Statuses are recomputed each decision and can regress (a razed
- * home, a fringe building re-arming `towerCoverage`), so consumers must tolerate a temporary drop.
- */
-export function entryStatuses(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  entries: readonly BuildOrderEntry[],
-): EntryStatus[] {
-  const owned = homeBuildings(world, ctx, player);
-  const memo = decisionMemo();
-  return entries.map((entry) => entryStatus(world, ctx, player, owned, entry, memo));
 }
 
 /** Every step's status of every line of `order`, one decision's {@link entryStatus} answers. */

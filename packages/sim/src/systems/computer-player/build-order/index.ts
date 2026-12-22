@@ -29,7 +29,7 @@ export {
   shapeBuildOrder,
 } from './order/seat-order.js';
 export { crewSiteCap, EARNED_WORKSHOP_EXTRA_SITES, MEN_PER_OPEN_SITE } from './site-budget.js';
-export { collectorGoodStocked, collectorGoodsWanted, entryStatuses, lineStatuses } from './steps/status.js';
+export { collectorGoodStocked, collectorGoodsWanted, lineStatuses } from './steps/status.js';
 export { type Siege, seatSiege } from './towers/siege.js';
 export { DEFENCE_FIRST_WANT_PCT, OPENING_DEFENCE } from './towers/tower-defence.js';
 

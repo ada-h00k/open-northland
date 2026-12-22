@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Simulation } from '../../../../../src/index.js';
 import type { BuildOrderEntry } from '../../../../../src/systems/computer-player/build-order/order/entries.js';
-import { entryStatuses } from '../../../../../src/systems/computer-player/build-order/steps/status.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import {
   aiSim,
   BAKERY_TOP_TYPE,
   BAKERY_TYPE,
-  ctxOf,
   entityOfBuilding,
   HQ_TYPE,
   HQ_X,
@@ -17,6 +15,7 @@ import {
   placeResources,
   RESOURCE_SPOTS,
   SEAT,
+  stepStatus,
   VIKING,
 } from '../../support.js';
 
@@ -49,20 +48,17 @@ describe('build order progress', () => {
       owner: SEAT,
     });
     sim.step();
-    expect(entryStatuses(sim.world, ctxOf(sim), SEAT, [entry])).toEqual(['unmet']);
+    expect(stepStatus(sim, entry)).toBe('unmet');
     const bakery = entityOfBuilding(sim, BAKERY_TYPE);
     sim.enqueueSetup({ kind: 'upgradeBuilding', building: bakery, target: BAKERY_TOP_TYPE });
     sim.step();
-    expect(entryStatuses(sim.world, ctxOf(sim), SEAT, [entry])).toEqual(['satisfied']);
+    expect(stepStatus(sim, entry)).toBe('satisfied');
   });
 
   it('passes a collector over while its good lies stocked, hiring again under half of it', () => {
     const STOCKED = 10;
     const gatherer: BuildOrderEntry = { kind: 'collector', good: 'iron', stockedAt: STOCKED };
-    const status = (stock: number) => {
-      const sim = seat(stock);
-      return entryStatuses(sim.world, ctxOf(sim), SEAT, [gatherer])[0];
-    };
+    const status = (stock: number) => stepStatus(seat(stock), gatherer);
     expect(status(STOCKED)).toBe('skip');
     expect(status(STOCKED / 2)).toBe('skip');
     expect(status(STOCKED / 2 - 1)).toBe('unmet');

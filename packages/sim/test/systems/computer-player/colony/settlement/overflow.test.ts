@@ -22,7 +22,6 @@ import {
   homeBuildings,
   homeSettlers,
 } from '../../../../../src/systems/ai-shared/home-roster.js';
-import { entryStatuses } from '../../../../../src/systems/computer-player/build-order/steps/status.js';
 import {
   isOverflowBuilding,
   reviewOverflow,
@@ -46,7 +45,7 @@ import {
 import { runningWorld } from '../../../../fixtures/colony-scenarios.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';
 import { ctxOf } from '../../../../fixtures/context.js';
-import { SEAT, VIKING } from '../../support.js';
+import { SEAT, stepStatus, VIKING } from '../../support.js';
 
 const MATERIAL_WORKSHOP_IDS = [
   'work_pottery_00',
@@ -105,7 +104,7 @@ describe('overflow production', () => {
     const { sim } = runningWorld();
     expect(stepUntil(sim, REVIEWED_TICKS, () => handedOver(sim).includes(ARMORY_ID))).toBe(true);
     const entry = { kind: 'place', building: ARMORY_ID, count: 1 } as const;
-    expect(entryStatuses(sim.world, ctxOf(sim), SEAT, [entry])).toEqual(['satisfied']);
+    expect(stepStatus(sim, entry, ctxOf(sim))).toBe('satisfied');
 
     expect(
       stepUntil(sim, WORKSHOP_DUE_TICKS, () => {
@@ -150,10 +149,10 @@ describe('overflow production', () => {
     const handed = blankColony(land, { overflow: [{ line: 'armory', step: 0, building: ARMORY_ID }] });
     sim.world.add(carrier, ComputerColony, { colonies: [handed], rejected: [], retryAt: 0 });
     const entry = { kind: 'place', building: ARMORY_ID, count: 1 } as const;
-    const status = () => entryStatuses(sim.world, ctxOf(sim), SEAT, [entry]);
-    expect(status()).toEqual(['satisfied']);
+    const status = () => stepStatus(sim, entry, ctxOf(sim));
+    expect(status()).toBe('satisfied');
     editColony(sim).phase = 'abandoned';
-    expect(status()).toEqual(['unmet']);
+    expect(status()).toBe('unmet');
   });
 
   it('keeps a handed-over workshop once the colony lifts it a tier', () => {

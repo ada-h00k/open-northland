@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { setMapPermission } from '../../../../src/components/index.js';
 import type { Simulation } from '../../../../src/index.js';
-import { type BuildOrderEntry, entryStatuses } from '../../../../src/systems/computer-player/index.js';
-import { aiSim, ctxOf, MILLER, placeHq, SEAT, technologyContent, VIKING } from '../support.js';
+import type { BuildOrderEntry } from '../../../../src/systems/computer-player/index.js';
+import { aiSim, ctxOf, MILLER, placeHq, SEAT, stepStatus, technologyContent, VIKING } from '../support.js';
 
 const MILL_STEP: BuildOrderEntry = { kind: 'place', building: 'work_mill_00', count: 1 };
 
@@ -14,9 +14,9 @@ describe('technology reach', () => {
     sim.step();
     const ctx = { ...ctxOf(sim), content };
     // No farmer has earned the miller yet, but a farmer could: the step waits, not skipped.
-    expect(entryStatuses(sim.world, ctx, SEAT, [MILL_STEP])).toEqual(['unmet']);
+    expect(stepStatus(sim, MILL_STEP, ctx)).toBe('unmet');
     banMiller(sim);
-    expect(entryStatuses(sim.world, ctx, SEAT, [MILL_STEP])).toEqual(['skip']);
+    expect(stepStatus(sim, MILL_STEP, ctx)).toBe('skip');
   });
 });
 
