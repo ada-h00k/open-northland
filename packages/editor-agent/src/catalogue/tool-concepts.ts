@@ -2,7 +2,7 @@ import { DEFAULT_RESPONSE_CHARS } from '../budget/index.js';
 import { MAX_NOTE_CHARS } from '../edits/envelope.js';
 import { OBJECT_KINDS } from '../ports/index.js';
 import { NODE_FORMS } from '../reads/args.js';
-import { LABELS_ABOVE_RULES } from '../reads/script.js';
+import { LABELS_ABOVE_RULES } from '../reads/reply.js';
 import { MAX_UNIT_ROWS } from '../reads/things.js';
 import { MAX_SPOT_PLACES } from '../spots/covering.js';
 import {

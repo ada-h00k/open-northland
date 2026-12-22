@@ -12,6 +12,10 @@ import { type AgentSession, headerLine, type MapMemory } from '../session/index.
 /** The header lines of a reply, which a cut keeps. */
 const HEADER_LINES = 1;
 
+/** More matching rules than this answer as labels unless `detail` or `ids` says otherwise. An agent
+ *  design value: about the summaries of this many rules fill one page. */
+export const LABELS_ABOVE_RULES = 20;
+
 /** The answer of a read: header and `body`, within the hard cap. */
 export const answered = (call: Call, body: string, isError = false): ToolReply =>
   cappedReply(replied(call, body, isError), { head: HEADER_LINES });

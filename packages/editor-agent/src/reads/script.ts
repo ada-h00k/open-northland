@@ -12,7 +12,7 @@ import { fieldRefusals, fieldsText } from './fields.js';
 import { ruleFlow } from './flow.js';
 import { knownIds, scopeIds, type ThingKind } from './ids.js';
 import { readQuery } from './query.js';
-import { answered, answeredList, firstTime } from './reply.js';
+import { answered, answeredList, firstTime, LABELS_ABOVE_RULES } from './reply.js';
 import {
   type Held,
   lineFilterRefusals,
@@ -28,10 +28,6 @@ import { differenceText, sameShape } from './similar.js';
 
 const DETAILS = ['labels', 'summary', 'full', 'flow'] as const;
 export type Detail = (typeof DETAILS)[number];
-
-/** More matching rules than this answer as labels unless `detail` or `ids` says otherwise. An agent
- *  design value: about the summaries of this many rules fill one page. */
-export const LABELS_ABOVE_RULES = 20;
 
 export const ReadScriptArgs = z.strictObject({
   scope: z.string().optional(),

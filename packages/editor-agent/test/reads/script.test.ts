@@ -2,6 +2,7 @@ import { type Rule, ScriptDocument } from '@open-northland/map-format';
 import { describe, expect, it } from 'vitest';
 import { largeScript, rulesScript } from '../../../editor/test/fixtures/rules.js';
 import { DEFAULT_RESPONSE_CHARS } from '../../src/budget/index.js';
+import { LABELS_ABOVE_RULES } from '../../src/reads/reply.js';
 import { readScript } from '../../src/reads/script.js';
 import { createAgentSession } from '../../src/session/index.js';
 import { agentMapPort, agentModel, agentPorts } from '../support/agent-map.js';
