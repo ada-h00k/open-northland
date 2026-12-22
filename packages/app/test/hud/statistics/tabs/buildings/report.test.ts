@@ -43,6 +43,7 @@ const bakery = (entity: number, recent30: number, parts: Partial<BuildingReport>
   home: false,
   idle: null,
   output: [made(BREAD, recent30)],
+  skill: [],
   ...parts,
 });
 

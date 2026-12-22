@@ -1,6 +1,7 @@
 import { TICKS_PER_MINUTE } from '../../../core/loop.js';
 import { type DeepReadonly, defineComponent, type Entity, type World } from '../../../ecs/world.js';
 import { defineWorldSingleton } from '../../../ecs/world-singleton.js';
+import { EXPERIENCE_FLOWS } from './experience.js';
 
 /** Ticks between two samples. Our rule: a minute of game time is the finest step a statistics chart draws. */
 export const HISTORY_SAMPLE_TICKS = TICKS_PER_MINUTE;
@@ -128,6 +129,8 @@ export const HISTORY_KEYED = [
   'aidEnergy',
   'soldiersKilled',
   'buildingsRazed',
+  // What work taught and gave, the counters of `PlayerExperience`.
+  ...EXPERIENCE_FLOWS,
 ] as const;
 
 export type HistoryKeyed = (typeof HISTORY_KEYED)[number];
@@ -217,22 +220,20 @@ function zeroes(length: number): Column {
   return new Array<number>(length).fill(0);
 }
 
+/** A fresh empty map per {@link HISTORY_KEYED} figure. */
+export function emptyHistoryKeyed<V>(): Record<HistoryKeyed, Map<number, V>> {
+  return Object.fromEntries(HISTORY_KEYED.map((keyed) => [keyed, new Map()])) as Record<
+    HistoryKeyed,
+    Map<number, V>
+  >;
+}
+
 function emptySeries(length: number): PlayerSeries {
   const totals = {} as Record<HistoryTotal, Column>;
   for (const total of HISTORY_TOTALS) totals[total] = zeroes(length);
   return {
     totals,
-    stock: new Map(),
-    worn: new Map(),
-    produced: new Map(),
-    consumed: new Map(),
-    foodMade: new Map(),
-    foodUsed: new Map(),
-    hunger: new Map(),
-    aidUses: new Map(),
-    aidEnergy: new Map(),
-    soldiersKilled: new Map(),
-    buildingsRazed: new Map(),
+    ...emptyHistoryKeyed<Column>(),
     buildingTypes: new Map(),
     soldierKits: new Map(),
   };
@@ -281,17 +282,7 @@ function appendRecords<F extends string>(
 
 const NO_SAMPLE: PlayerSample = {
   totals: zeroHistoryTotals(),
-  stock: new Map(),
-  worn: new Map(),
-  produced: new Map(),
-  consumed: new Map(),
-  foodMade: new Map(),
-  foodUsed: new Map(),
-  hunger: new Map(),
-  aidUses: new Map(),
-  aidEnergy: new Map(),
-  soldiersKilled: new Map(),
-  buildingsRazed: new Map(),
+  ...emptyHistoryKeyed<number>(),
   buildingTypes: new Map(),
   soldierKits: new Map(),
 };

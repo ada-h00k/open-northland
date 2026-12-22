@@ -8,6 +8,7 @@ import {
   peopleIndex,
   vacantOf,
 } from '../../../../../src/hud/statistics/tabs/people/jobs.js';
+import { seatPerson } from '../../../../support/statistics.js';
 
 const CIVILIAN = 6;
 const BUILDER = 7;
@@ -40,17 +41,8 @@ const content = {
 };
 
 let nextId = 1;
-const person = (kind: SeatPerson['kind'], jobType: number | null): SeatPerson => ({
-  id: nextId++,
-  kind,
-  jobType,
-  monster: false,
-  female: false,
-  fightPct: null,
-  hunger: 'fed',
-  housed: true,
-  held: [],
-});
+const person = (kind: SeatPerson['kind'], jobType: number | null): SeatPerson =>
+  seatPerson(nextId++, { kind, jobType });
 
 const row = (rows: readonly JobRow[], key: number): JobRow => {
   const found = rows.find((r) => r.key === key);

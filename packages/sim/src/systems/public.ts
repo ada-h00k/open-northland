@@ -329,6 +329,7 @@ export {
 export { type FightExperienceEffects, fightExperienceEffects } from './progression/fight-effects.js';
 // What the school dialog and the settler panel ask of trade practice.
 export {
+  experiencePaysIn,
   PRACTICE_CAP_PCT,
   PRACTICE_COOLDOWN_TICKS,
   PRACTICE_POINTS_TO_MASTERY,

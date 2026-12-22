@@ -10,6 +10,7 @@ export {
   harvestStrokesPerUnit,
   harvestWorkShare,
   PICKUP_STROKES_PER_UNIT,
+  recordHarvestPace,
   strokesLanded,
 } from './harvest.js';
 export {

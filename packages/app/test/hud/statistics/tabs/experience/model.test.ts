@@ -1,0 +1,181 @@
+import { formatMessage, messages } from '@open-northland/i18n';
+import {
+  components,
+  type Entity,
+  type PlayerBuildingsView,
+  type PlayerHistoryView,
+  systems,
+  TICKS_PER_MINUTE,
+} from '@open-northland/sim';
+import { describe, expect, it } from 'vitest';
+import type { SeatPerson } from '../../../../../src/hud/statistics/seat-people.js';
+import type { StatisticsNaming } from '../../../../../src/hud/statistics/tab.js';
+import {
+  type ExperienceStats,
+  experienceLines,
+  experienceRows,
+  experienceTotals,
+  sourceSeries,
+} from '../../../../../src/hud/statistics/tabs/experience/model.js';
+import { historyOf, seatPerson } from '../../../../support/statistics.js';
+import { BUILDER, CARRIER, experienceContent, JOINER, WOOD } from './support.js';
+
+const content = experienceContent;
+const MINUTE = TICKS_PER_MINUTE;
+const POINT = systems.EXPERIENCE_XP_PER_POINT;
+const TICKS = [10 * MINUTE, 20 * MINUTE];
+const PLANK = 1;
+const TILE = 2;
+const WORKSHOP_TYPE = content.buildings[0]?.typeId ?? 0;
+const WORKSHOP = 700;
+const SITE = 600;
+const numbered = (number: number): string =>
+  formatMessage(messages().hud.statisticsBuildings.member, { number: String(number) });
+
+const naming: StatisticsNaming = {
+  jobLabel: (job) => `job ${job}`,
+  goodLabel: (good) => `good ${good}`,
+  buildingLabel: (type) => `building ${type}`,
+  goodIdOf: () => undefined,
+};
+
+type Flows = Partial<Record<components.ExperienceFlow, readonly (readonly [number, readonly number[]])[]>>;
+
+function stats(flows: Flows, fromTick = 0): ExperienceStats {
+  const history: PlayerHistoryView = {
+    ...historyOf(TICKS),
+    ...Object.fromEntries(Object.entries(flows).map(([flow, columns]) => [flow, new Map(columns)])),
+  };
+  return { fromTick, history };
+}
+
+const worked = stats({
+  skillWorked: [
+    [JOINER.typeId, [2 * POINT, 6 * POINT]],
+    [CARRIER.typeId, [0, 9 * POINT]],
+  ],
+  skillRaised: [[JOINER.typeId, [0, 2 * POINT]]],
+  skillCurve: [[JOINER.typeId, [2 * POINT, 8 * POINT]]],
+  unitsBase: [
+    [components.workGoodKey(JOINER.typeId, PLANK), [100, 300]],
+    [components.workGoodKey(JOINER.typeId, TILE), [0, 100]],
+  ],
+  unitsSkill: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 50]]],
+  unitsCurve: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 30]]],
+  unitsTool: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 20]]],
+  unitsNation: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 10]]],
+});
+
+const half = Math.trunc(systems.EXPERIENCE_MASTERY_XP / 2);
+const skilled = (id: number, jobType: number | null, track: number, parts: Partial<SeatPerson> = {}) =>
+  seatPerson(id, { jobType, skill: new Map([[track, half]]), ...parts });
+
+const rowsOf = (
+  of: ExperienceStats,
+  people: readonly SeatPerson[],
+  view: PlayerBuildingsView | null = null,
+) => experienceRows(of, null, content, people, view, naming);
+
+describe('the experience tab’s totals', () => {
+  it('reads a whole game from its start and a later range from its first sample', () => {
+    const whole = experienceTotals(worked);
+    expect(whole.points).toEqual({ worked: 15, curve: 8, raised: 2 });
+    expect(whole.pointsPerMinute).toBe(25 / 20);
+    expect(whole.made).toBe(51);
+    expect(whole.units).toEqual({ skill: 5, curve: 3, practice: 0 });
+    expect(whole.toolUnits).toBe(2);
+
+    const range = experienceTotals({ ...worked, fromTick: TICKS[0] ?? 0 });
+    expect(range.points).toEqual({ worked: 13, curve: 6, raised: 2 });
+    expect(range.made).toBe(41);
+  });
+
+  it('sums every key of a source for the chart', () => {
+    expect(sourceSeries(worked.history, 'points')).toEqual([
+      { id: 'worked', values: [2, 15] },
+      { id: 'curve', values: [2, 8] },
+      { id: 'raised', values: [0, 2] },
+    ]);
+  });
+});
+
+describe('the experience tab’s rows', () => {
+  it('states what a trade earned, its goods’ gain and its people’s level', () => {
+    const people = [skilled(1, JOINER.jobType, JOINER.typeId), seatPerson(2, { jobType: JOINER.jobType })];
+    const row = rowsOf(worked, people).find((r) => r.track === JOINER.typeId);
+    expect(row).toMatchObject({
+      name: `job ${JOINER.jobType}`,
+      people: [1, 2],
+      points: { worked: 6, curve: 8, raised: 2 },
+      pays: true,
+    });
+    expect(row?.level).toBe(systems.experiencePercent(half) / 2);
+    expect(row).toMatchObject({ mastered: 0 });
+    expect(row?.goods).toEqual([
+      { goodType: PLANK, made: 41, gain: 8, curve: 3, practice: 0, tools: 2, nation: 1 },
+      { goodType: TILE, made: 10, gain: 0, curve: 0, practice: 0, tools: 0, nation: 0 },
+    ]);
+  });
+
+  it('marks a trade whose work never reads its experience, and lists no trade nobody works', () => {
+    const rows = rowsOf(worked, []);
+    expect(rows.map((r) => r.track).sort((a, b) => a - b)).toEqual([JOINER.typeId, CARRIER.typeId]);
+    expect(rows.find((r) => r.track === CARRIER.typeId)).toMatchObject({ pays: false, level: null });
+  });
+
+  it('names a collector’s row by its material and counts those who have worked it', () => {
+    const cut = stats({
+      skillWorked: [[WOOD.typeId, [0, POINT]]],
+      paceWorth: [[WOOD.typeId, [0, 30]]],
+      paceSpent: [[WOOD.typeId, [0, 24]]],
+    });
+    const people = [skilled(1, WOOD.jobType, WOOD.typeId), seatPerson(2, { jobType: WOOD.jobType })];
+    const [row] = rowsOf(cut, people).filter((r) => r.track === WOOD.typeId);
+    expect(row).toMatchObject({ name: `job ${WOOD.jobType}: good ${WOOD.goodTypes[0]}`, people: [1] });
+    expect(row?.faster).toBeCloseTo(0.25);
+  });
+
+  it('counts those of a trade at the full percent, whatever others learned of it', () => {
+    const master = seatPerson(1, {
+      jobType: JOINER.jobType,
+      skill: new Map([[JOINER.typeId, systems.EXPERIENCE_MASTERY_XP]]),
+    });
+    const people = [master, skilled(2, BUILDER.jobType, JOINER.typeId)];
+    const row = rowsOf(worked, people).find((r) => r.track === JOINER.typeId);
+    expect(row).toMatchObject({ people: [1], mastered: 1 });
+  });
+
+  it('opens a trade onto its goods and the buildings it earned in, by their shares', () => {
+    const workshop = (entity: number, stage: 'site' | 'standing', points: number) => ({
+      entity: entity as Entity,
+      buildingType: WORKSHOP_TYPE,
+      stage,
+      finishedTick: 0,
+      standingSince: 0,
+      refills: false,
+      staffed: 1,
+      posts: 1,
+      home: false,
+      idle: null,
+      output: [],
+      skill: [{ track: JOINER.typeId, recent: [], total: points * POINT }],
+    });
+    const view: PlayerBuildingsView = {
+      player: 0,
+      tick: TICKS[1] ?? 0,
+      windows: [],
+      buildings: [workshop(SITE, 'site', 1), workshop(WORKSHOP, 'standing', 3)],
+    };
+    const rows = rowsOf(worked, [skilled(1, JOINER.jobType, JOINER.typeId, { workplace: WORKSHOP })], view);
+    const lines = experienceLines(rows, new Set([JOINER.typeId])).filter(
+      (l) => l.row.track === JOINER.typeId,
+    );
+    expect(lines.map((l) => l.line)).toEqual(['track', 'good', 'good', 'building', 'building']);
+    // Finished buildings are numbered before sites, as the buildings section numbers them.
+    const label = `building ${WORKSHOP_TYPE}`;
+    expect(lines.slice(-2)).toMatchObject([
+      { building: { id: WORKSHOP, name: `${label}, ${numbered(1)}`, people: [1], share: 0.75 } },
+      { building: { id: SITE, name: `${label}, ${numbered(2)}`, people: [], share: 0.25 } },
+    ]);
+  });
+});

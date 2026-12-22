@@ -36,6 +36,15 @@ export interface BuildingGoodOutput {
   readonly totalSinceStanding: number;
 }
 
+/** The skill a building's people earned at work on one experience track, in XP as their work counts it. */
+export interface BuildingTrackSkill {
+  readonly track: number;
+  /** Over each window of {@link PlayerBuildingsView.windows}, in its order. */
+  readonly recent: readonly number[];
+  /** Since the building's record began. */
+  readonly total: number;
+}
+
 export interface BuildingReport {
   readonly entity: Entity;
   readonly buildingType: number;
@@ -56,6 +65,8 @@ export interface BuildingReport {
   readonly idle: BuildingIdleHint | null;
   /** Ascending good type; empty for a building that never produced. */
   readonly output: readonly BuildingGoodOutput[];
+  /** Ascending track; empty for a building whose people learned nothing. */
+  readonly skill: readonly BuildingTrackSkill[];
 }
 
 /** A trailing window the recent output is summed over: `minutes` whole and the bucket still filling, so it
@@ -107,9 +118,18 @@ function outputOf(record: DeepReadonly<BuildingOutputData>, tick: number): Build
   });
 }
 
+function skillOf(record: DeepReadonly<BuildingOutputData>, tick: number): BuildingTrackSkill[] {
+  return record.skill.map((skill) => ({
+    track: skill.track,
+    recent: OUTPUT_WINDOW_MINUTES.map((minutes) => outputWithin(record, skill, tick, minutes)),
+    total: skill.total,
+  }));
+}
+
 /**
- * `player`'s buildings at `tick` with what each produced. Walks the player's building roster once, so it
- * costs the player's buildings and the goods they made; a reader calls it on demand, never per tick.
+ * `player`'s buildings at `tick` with what each produced and taught. Walks the player's building roster
+ * once, so it costs the player's buildings and the goods they made; a reader calls it on demand, never per
+ * tick.
  */
 export function playerBuildings(
   world: World,
@@ -137,6 +157,7 @@ export function playerBuildings(
       home,
       idle: stage === 'standing' && !home ? idleHintOf(world, ctx, e, staffed, posts, refills) : null,
       output: record === undefined ? [] : outputOf(record, tick),
+      skill: record === undefined ? [] : skillOf(record, tick),
     });
   }
   return {

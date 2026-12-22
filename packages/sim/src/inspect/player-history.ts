@@ -1,5 +1,6 @@
 import {
   type BuildingTypeCount,
+  type ExperienceFlow,
   type FoodUse,
   foodUseOf,
   type HistoryTotal,
@@ -19,7 +20,7 @@ type Series = readonly number[];
 
 /** One player's sampled history over a tick range as detached columns; a map holds only the keys the
  *  player ever had a figure for. */
-export interface PlayerHistoryView {
+export interface PlayerHistoryView extends Readonly<Record<ExperienceFlow, ReadonlyMap<number, Series>>> {
   readonly player: number;
   /** The tick of each sample, ascending. Old samples lie farther apart than recent ones. */
   readonly ticks: Series;

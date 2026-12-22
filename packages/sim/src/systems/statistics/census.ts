@@ -16,6 +16,7 @@ import {
   hungerCauseOf,
   type PlayerSample,
   playerCombatLedger,
+  playerExperience,
   playerFood,
   playerHunger,
   playerLedger,
@@ -246,6 +247,7 @@ export function playerSample(
   const war = playerCombatLedger(world, player);
   const soldiersKilled = enemySoldiersKilledByKit(war);
   const buildingsRazed = enemyBuildingsRazedByType(war);
+  const experience = playerExperience(world, player);
   totals.technologies = technologies;
   totals.mealEnergy = sampleParts(playerHunger(world, player).meals);
   totals.settlersBorn = ledger.settlersBorn;
@@ -269,6 +271,7 @@ export function playerSample(
     ...aidSample(world, ctx.content, player, uncounted),
     soldiersKilled,
     buildingsRazed,
+    ...experience.flows,
     buildingTypes,
     soldierKits,
   };

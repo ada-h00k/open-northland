@@ -41,6 +41,7 @@ const bakery = (entity: number, units: number): BuildingReport => ({
       totalSinceStanding: units,
     },
   ],
+  skill: [],
 });
 
 let tab: StatisticsTab | null = null;

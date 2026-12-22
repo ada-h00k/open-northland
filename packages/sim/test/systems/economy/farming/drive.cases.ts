@@ -5,6 +5,7 @@ import { cellAnchorNode, fx, nodeOfPosition, positionOfNode, Simulation } from '
 import {
   EXPERIENCE_MASTERY_POINTS,
   EXPERIENCE_XP_PER_POINT,
+  OUTPUT_TENTHS_PER_UNIT,
   plannerSystem,
 } from '../../../../src/systems/index.js';
 import { dropPath } from '../../../../src/systems/movement/nav-state.js';
@@ -68,6 +69,8 @@ function contentWithStrokes(strokes: number): ReturnType<typeof testContent> {
     ],
   };
 }
+
+const PLAYER = 0;
 
 describe('planFarmer - the drive ladder', () => {
   it('a farmer keeps the sow spot it set out for: arriving there sows instead of drawing a fresh one', () => {
@@ -228,6 +231,7 @@ describe('planFarmer - the drive ladder', () => {
     components.setStockAmount(sim.world, farm, WHEAT, FARM_WHEAT_CAP);
     granaryAt(sim, 7, 7); // room elsewhere, so the full farm goes on reaping
     setTrackXp(sim.world, farmer, FARMER_TRACK, points * EXPERIENCE_XP_PER_POINT);
+    sim.world.add(farmer, components.Owner, { player: PLAYER });
 
     plannerSystem(sim.world, ctxOf(sim));
     sim.run(sim.world.get(farmer, components.CurrentAtomic).duration);
@@ -239,6 +243,11 @@ describe('planFarmer - the drive ladder', () => {
     expect(sheaves).toEqual([sheaf]);
     expect(sim.world.get(farm, Stockpile).amounts.get(WHEAT)).toBe(FARM_WHEAT_CAP);
     expect(sim.world.has(farm, components.ProductionBonus)).toBe(false);
+
+    // The statistics credit the doubled sheaf to the reaper's own skill.
+    const { unitsBase, unitsSkill } = components.playerExperience(sim.world, PLAYER).flows;
+    expect([...unitsBase.values()]).toEqual([OUTPUT_TENTHS_PER_UNIT]);
+    expect([...unitsSkill.values()]).toEqual(sheaf > 1 ? [OUTPUT_TENTHS_PER_UNIT] : []);
   });
 
   it('waters the least-grown field once the plot is at its cap (the can circles between sowings)', () => {

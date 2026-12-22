@@ -39,6 +39,7 @@ import {
 import { createBuildingsTab } from './tabs/buildings/tab.js';
 import { createDeadTab } from './tabs/dead/tab.js';
 import { createEconomyTab } from './tabs/economy/tab.js';
+import { createExperienceTab } from './tabs/experience/tab.js';
 import { createFoodTab } from './tabs/food/tab.js';
 import { createMilitaryTab } from './tabs/military/tab.js';
 import { createPeopleTab } from './tabs/people/tab.js';
@@ -75,6 +76,7 @@ const TAB_FACTORIES: Readonly<Record<StatisticsTabId, StatisticsTabFactory>> = {
   food: createFoodTab,
   buildings: createBuildingsTab,
   people: createPeopleTab,
+  experience: createExperienceTab,
   military: createMilitaryTab,
   dead: createDeadTab,
 };
@@ -135,7 +137,7 @@ export interface StatisticsWindowDeps {
   readonly tabs?: Partial<Record<StatisticsTabId, StatisticsTabFactory>>;
 }
 
-/** The statistics window: six sections of one seat's statistics over a header of live figures. */
+/** The statistics window: the sections of one seat's statistics over a header of live figures. */
 export interface StatisticsWindow extends ToolWindow {
   /** The tick's figures: the header's people, drawn only while the window is open. */
   update(model: HudModel): void;
@@ -334,6 +336,7 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
     food: build('food'),
     buildings: build('buildings'),
     people: build('people'),
+    experience: build('experience'),
     military: build('military'),
     dead: build('dead'),
   };

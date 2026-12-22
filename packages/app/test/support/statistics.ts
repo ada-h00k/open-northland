@@ -54,19 +54,12 @@ export function historyOf(
     player: 0,
     ticks,
     totals: all,
-    stock: new Map(),
-    worn: new Map(),
-    produced: new Map(),
-    consumed: new Map(),
-    foodMade: new Map(),
+    ...components.emptyHistoryKeyed<readonly number[]>(),
     foodUsed: [],
     hunger: hungerOf(ticks),
-    aidUses: new Map(),
-    aidEnergy: new Map(),
     buildingTypes: new Map(),
     soldierKits: [],
     soldiersKilled: [],
-    buildingsRazed: new Map(),
   };
 }
 
@@ -110,6 +103,10 @@ export function seatPerson(id: number, parts: Partial<SeatPerson> = {}): SeatPer
     held: [],
     fightPct: null,
     hunger: 'fed',
+    tribe: null,
+    skill: new Map(),
+    practicePct: new Map(),
+    workplace: null,
     ...parts,
   };
 }

@@ -7,6 +7,7 @@ import type { BuildingStaffing } from '../../../../../src/hud/statistics/buildin
 import type { SeatPerson } from '../../../../../src/hud/statistics/seat-people.js';
 import type { StatisticsTab, StatisticsTabId } from '../../../../../src/hud/statistics/tab.js';
 import { createPeopleTab } from '../../../../../src/hud/statistics/tabs/people/tab.js';
+import { seatPerson } from '../../../../support/statistics.js';
 
 const locale = currentLocale();
 const content = sandboxContent();
@@ -21,17 +22,7 @@ const HQ_ID = 500;
 const STORE_ID = 501;
 const STORE = typeOf(content.buildings, 'stock_00');
 
-const worker = (id: number, jobType: number): SeatPerson => ({
-  id,
-  kind: 'worker',
-  jobType,
-  monster: false,
-  female: false,
-  fightPct: null,
-  hunger: 'fed',
-  housed: true,
-  held: [],
-});
+const worker = (id: number, jobType: number): SeatPerson => seatPerson(id, { jobType });
 const CARRIERS = [worker(1, CARRIER), worker(2, CARRIER)];
 const STAFFING: BuildingStaffing[] = [
   { id: HQ_ID, type: HEADQUARTERS, staff: [CARRIER, CARRIER] },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   appendHistorySamples,
+  emptyHistoryKeyed,
   HISTORY_MAX_PAGES,
   HISTORY_PAGE_SAMPLES,
   HISTORY_SAMPLE_TICKS,
@@ -26,17 +27,8 @@ function sampleOf(born: number, extra: ReadonlyMap<number, number> = new Map()):
   totals.settlersBorn = born;
   return {
     totals,
+    ...emptyHistoryKeyed<number>(),
     stock: new Map([[WOOD, born], ...extra]),
-    worn: new Map(),
-    produced: new Map(),
-    consumed: new Map(),
-    foodMade: new Map(),
-    foodUsed: new Map(),
-    hunger: new Map(),
-    aidUses: new Map(),
-    aidEnergy: new Map(),
-    soldiersKilled: new Map(),
-    buildingsRazed: new Map(),
     buildingTypes: new Map(),
     soldierKits: new Map(),
   };

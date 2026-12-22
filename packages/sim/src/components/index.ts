@@ -52,6 +52,7 @@ export * from './players/relations.js';
 export * from './players/sight-limits.js';
 export * from './players/statistics/combat.js';
 export * from './players/statistics/deaths.js';
+export * from './players/statistics/experience.js';
 export * from './players/statistics/food.js';
 export * from './players/statistics/history.js';
 export * from './players/statistics/hunger.js';

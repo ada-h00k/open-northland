@@ -18,17 +18,22 @@ import type { NodeId } from '../../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../../context.js';
 import { stampCarcassFootprint } from '../../../../economy/carcasses.js';
 import { landStrandedDrops } from '../../../../economy/goods-evict.js';
+import { OUTPUT_TENTHS_PER_UNIT } from '../../../../economy/production/bonus-output.js';
 import { isMushroom, scheduleMushroomRegrowth, scheduleTreeRegrowth } from '../../../../economy/regrowth.js';
 import { toolWorkFactorPct } from '../../../../equipment/index.js';
 import { stampResourceFootprintOrFallback, unstampResourceFootprint } from '../../../../footprint/index.js';
 import {
   jobExperiencePercent,
+  jobExperienceSteps,
+  NOVICE_EXPERIENCE_PCT,
   strokesPerUnit,
   strokeWorkShare,
+  trackFor,
   type WorkShare,
   workRepeatsFor,
 } from '../../../../progression/index.js';
 import { personJobOf } from '../../../../readviews/people/stage.js';
+import { recordWorkPace, recordWorkUnits } from '../../../../statistics/experience.js';
 import { addCarry } from './carry.js';
 import { dropGroundPile } from './piles.js';
 
@@ -71,6 +76,26 @@ export function harvestWorkShare(
   strokes: number,
 ): WorkShare {
   return strokeWorkShare(strokes, workRepeatsFor(ctx, personJobOf(world, ctx.content, settler), goodType));
+}
+
+/** Count a unit `settler` worked off with `strokes` stroke-counted strokes against what it costs a novice
+ *  holding the same tool. */
+export function recordHarvestPace(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  goodType: number,
+  strokes: number,
+): void {
+  const job = personJobOf(world, ctx.content, settler);
+  const track = job === null ? undefined : trackFor(ctx, job, goodType);
+  if (track === undefined) return;
+  const novice = strokesPerUnit(
+    workRepeatsFor(ctx, job, goodType),
+    NOVICE_EXPERIENCE_PCT,
+    toolWorkFactorPct(world, ctx, settler),
+  );
+  recordWorkPace(world, settler, track, novice, strokes);
 }
 
 /**
@@ -129,8 +154,8 @@ export function harvestFromNode(
     addCarry(world, settler, goodType, took);
     if (isMushroom(world, ctx, node)) {
       scheduleMushroomRegrowth(world, ctx, node);
-      if (luckyHarvest(world, ctx, settler, goodType)) {
-        bonus = HARVEST_YIELD;
+      if (luckyHarvest(world, ctx, settler, goodType, took)) {
+        bonus = took * (LUCKY_HARVEST_FACTOR - 1);
         dropAtNode(world, settler, node, goodType, bonus);
       }
     }
@@ -217,14 +242,37 @@ function removeWorkedNode(
 
 const PERCENT = 100;
 
-/** Whether `worker` doubles the field he reaps or the mushroom he picks. Our rule: his experience percent
- *  is his chance of it. */
-function luckyHarvest(world: World, ctx: SystemContext, worker: Entity, goodType: number): boolean {
-  return ctx.rng.int(PERCENT) < jobExperiencePercent(world, ctx, worker, goodType);
-}
+/** How many times its yield a field or a mushroom gives a lucky worker. */
+const LUCKY_HARVEST_FACTOR = 2;
 
-/** How many times its yield a field gives a lucky reaper. */
-const LUCKY_REAP_FACTOR = 2;
+/**
+ * Whether `worker` doubles the `units` of the field he reaps or the mushroom he picks, counted for the
+ * statistics either way. Our rule: his experience percent is his chance of it.
+ */
+function luckyHarvest(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  goodType: number,
+  units: number,
+): boolean {
+  const steps = jobExperienceSteps(world, ctx, worker, goodType);
+  const roll = ctx.rng.int(PERCENT);
+  if (steps === null) return false;
+  const tenths = units * OUTPUT_TENTHS_PER_UNIT;
+  // The doubling is credited to the part of his percent the roll fell in.
+  const within = (from: number, to: number): number =>
+    roll >= from && roll < to ? tenths * (LUCKY_HARVEST_FACTOR - 1) : 0;
+  recordWorkUnits(world, worker, steps.track, goodType, tenths, 1, {
+    // A curve under the whole takes from the skill's own part.
+    skill: within(0, Math.min(steps.skill, steps.withCurve)),
+    curve: within(steps.skill, steps.withCurve),
+    practice: within(steps.withCurve, steps.withPractice),
+    tool: 0,
+    nation: 0,
+  });
+  return roll < steps.withPractice;
+}
 
 /**
  * Reap a ripe {@link Crop} field: drop its yield as one ground pile and remove the field, freeing the tile
@@ -239,8 +287,8 @@ function reapField(
   res: { goodType: number; remaining: number },
 ): number {
   const { x, y } = world.get(node, Position);
-  const units = luckyHarvest(world, ctx, reaper, res.goodType)
-    ? res.remaining * LUCKY_REAP_FACTOR
+  const units = luckyHarvest(world, ctx, reaper, res.goodType, res.remaining)
+    ? res.remaining * LUCKY_HARVEST_FACTOR
     : res.remaining;
   dropGroundPile(world, x, y, res.goodType, units);
   removeResourceNode(world, node);

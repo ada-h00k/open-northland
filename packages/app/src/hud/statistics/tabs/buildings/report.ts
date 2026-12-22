@@ -91,12 +91,12 @@ export interface BuildingGroup {
 
 /** Where the range starts and which of the read's windows sums it; `at` is null for the whole game. Null
  *  for a range the read has no window of. */
-interface RangeRead {
+export interface RangeRead {
   readonly fromTick: number;
   readonly at: number | null;
 }
 
-function rangeRead(view: PlayerBuildingsView, range: StatisticsRange): RangeRead | null {
+export function rangeRead(view: PlayerBuildingsView, range: StatisticsRange): RangeRead | null {
   if (range === null) return { fromTick: 0, at: null };
   const at = view.windows.findIndex((window) => window.minutes === range);
   const window = view.windows[at];
@@ -200,6 +200,10 @@ function groupOutput(reports: readonly BuildingReport[], view: PlayerBuildingsVi
 
 const stageRank = (stage: BuildingStage): number => (stage === 'site' ? 1 : 0);
 
+/** The order a type's buildings are numbered in: finished ones first, then sites, each ascending by id. */
+export const byNumber = (a: BuildingReport, b: BuildingReport): number =>
+  stageRank(a.stage) - stageRank(b.stage) || a.entity - b.entity;
+
 /** The seat's buildings by type over the range, in the list's default order: by kind, production first,
  *  then by type. */
 export function buildingGroups(
@@ -218,9 +222,7 @@ export function buildingGroups(
     else list.push(report);
   }
   const groups = [...byType].map(([type, reports]): BuildingGroup => {
-    const sorted = [...reports].sort(
-      (a, b) => stageRank(a.stage) - stageRank(b.stage) || a.entity - b.entity,
-    );
+    const sorted = [...reports].sort(byNumber);
     const members = membersOf(sorted, view, read);
     const finished = sorted.filter((report) => report.stage === 'standing');
     const staffedOnes = finished.filter((report) => !report.refills);

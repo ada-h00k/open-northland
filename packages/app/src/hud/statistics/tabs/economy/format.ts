@@ -32,7 +32,7 @@ export function lastsText(lasts: GoodLasts, stock: number | null): string {
   return formatDuration(lasts.minutes);
 }
 
-/** "Lasts 45 min" beside a stock; null for one that does not fall, or is empty already. */
+/** "For 45 min" beside a stock; null for one that does not fall, or is empty already. */
 export function lastsPhrase(lasts: GoodLasts, stock: number | null): string | null {
   if (lasts.kind !== 'falls' || stock === 0) return null;
   return formatMessage(messages().hud.statisticsEconomy.lasts, { time: lastsText(lasts, stock) });

@@ -13,7 +13,9 @@ import {
   HarvestFocus,
   MISC_EQUIP_SLOTS,
   MineDeposit,
+  Owner,
   Position,
+  playerExperience,
   Resource,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -45,6 +47,8 @@ const CHIP_ATOMIC = 25;
 const TOOL_IRON = 12;
 const TREE_YIELD = 4;
 const DEPOSIT_SIZE = 3;
+const WOODCUTTER_STROKES =
+  testContent().jobExperience.find((t) => t.id === 'woodcutter_wood')?.baseRepeatCounter ?? 0;
 const DEPOSIT_LEVELS = testContent().goods.find((g) => g.id === 'stone')?.gathering?.depositLevels ?? 0;
 
 /** The rest slots' clips, one length each so the slot drawn is readable off the atomic's duration. */
@@ -159,9 +163,7 @@ describe('stroke cadence - what follows a counted stroke that leaves the node st
 
   it('the stroke that fells the tree releases the cutter at once, with nothing to return to', () => {
     const { sim, cutter, tree, clip } = scene(1);
-    const needed =
-      testContent().jobExperience.find((t) => t.id === 'woodcutter_wood')?.baseRepeatCounter ?? 0;
-    sim.world.mut(tree, Felling).chops = needed - 1;
+    sim.world.mut(tree, Felling).chops = WOODCUTTER_STROKES - 1;
     sim.world.add(cutter, HarvestFocus, { node: tree });
     startChop(sim, cutter, tree, clip);
     run(sim, clip);
@@ -169,6 +171,21 @@ describe('stroke cadence - what follows a counted stroke that leaves the node st
     expect([...sim.world.query(GroundDrop)]).toHaveLength(1);
     expect(sim.world.has(cutter, CurrentAtomic)).toBe(false);
     expect(sim.world.has(cutter, HarvestFocus)).toBe(false);
+  });
+
+  it('counts the pace of the stroke that breaks the axe with the axe still in hand', () => {
+    const PLAYER = 0;
+    const { sim, cutter, tree, clip } = scene(1, TOOL_IRON);
+    sim.world.add(cutter, Owner, { player: PLAYER });
+    const lastUse = fx.sub(fx.fromInt(1), wearStepOf(ctxOf(sim), TOOL_IRON));
+    sim.world.mut(cutter, Equipment).tool = { goodType: TOOL_IRON, degreeOfUse: lastUse };
+    sim.world.mut(tree, Felling).chops = WOODCUTTER_STROKES - 1;
+    startChop(sim, cutter, tree, clip);
+    run(sim, clip);
+    expect(sim.world.get(cutter, Equipment).tool).toBeNull();
+    const { paceSpent, paceWorth } = playerExperience(sim.world, PLAYER).flows;
+    expect(paceSpent.size).toBe(1);
+    expect(paceWorth).toEqual(paceSpent); // a novice is no faster than a novice
   });
 
   it('a parked order releases the cutter at the follow-through boundary, skipping the rest', () => {

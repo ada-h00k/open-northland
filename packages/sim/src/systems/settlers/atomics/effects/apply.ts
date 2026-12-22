@@ -55,6 +55,7 @@ import {
   PICKUP_STROKES_PER_UNIT,
   pickupBend,
   pileupIntoStore,
+  recordHarvestPace,
   strokesLanded,
   unequipWornGood,
   unloadVehicleHold,
@@ -96,6 +97,8 @@ export function applyEffect(
         effect.goodType,
         slowedStrokes(world, strokes),
       );
+      // Read before the wear: the stroke that breaks the tool was still struck with it.
+      if (strokeCounted && units > 0) recordHarvestPace(world, ctx, settler, effect.goodType, strokes);
       if (strokeCounted && strokeWearsTool(world, strokesLanded(world, effect.resource))) {
         wearWornTool(world, ctx, settler);
       }

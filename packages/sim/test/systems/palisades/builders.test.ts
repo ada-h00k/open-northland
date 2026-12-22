@@ -11,6 +11,7 @@ import {
   Owner,
   Palisade,
   Position,
+  playerExperience,
   SiteAssignment,
   Stockpile,
   SupplyRun,
@@ -26,11 +27,13 @@ import {
   type ScriptLandscapeType,
   Simulation,
 } from '../../../src/index.js';
+import { advanceConstructionLabor } from '../../../src/systems/economy/construction.js';
 import { WALL_REPAIR_CREW_LIMIT } from '../../../src/systems/economy/repair.js';
 import { claimSite, siteClaimHolder } from '../../../src/systems/economy/site-claim.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST } from '../../fixtures/content.js';
+import { ctxOf } from '../../fixtures/context.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 const VIKING = 1;
@@ -94,6 +97,9 @@ function builderContent() {
         { typeId: 0, id: 'none' },
         { typeId: STONE, id: 'stone' },
         { typeId: WOOD, id: 'wood' },
+      ],
+      jobExperience: [
+        { typeId: 1, id: 'builder_general', name: 'builder general', jobType: BUILDER, experienceFactor: 5 },
       ],
       jobs: [
         { typeId: IDLE, id: 'idle' },
@@ -373,6 +379,17 @@ describe('wall claims', () => {
     expect(sim.world.has(assigned, BuildMode)).toBe(false);
     expect(siteClaimHolder(sim.world, site)).toBe(holder);
     expect(sim.world.get(site, UnderConstruction).labor).toBe(0);
+  });
+
+  it('count no pace for the strike that raises a segment, which skill makes no faster', () => {
+    const sim = wallSim();
+    const site = wallSite(sim, 24);
+    const striker = builderAt(sim, 24);
+    sim.world.add(striker, SiteAssignment, { site, pinned: false });
+    expect(claimSite(sim.world, site, striker)).toBe(true);
+    setStockAmount(sim.world, site, WOOD, 1);
+    expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, striker)).toBe(true);
+    expect(playerExperience(sim.world, HUMAN).flows.paceSpent.size).toBe(0);
   });
 
   it('drop the flag when the claim holder is pinned elsewhere or dies', () => {

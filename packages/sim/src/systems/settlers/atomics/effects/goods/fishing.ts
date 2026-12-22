@@ -26,7 +26,7 @@ import { atomicDuration } from '../../../../readviews/animations.js';
 import { edibleGoodFormOf } from '../../../../readviews/food.js';
 import { settlerIdentity } from '../../../../readviews/index.js';
 import { CATCH_SIGHT_NODES, exploreAround } from '../../../../vision/index.js';
-import { harvestStrokesPerUnit, harvestWorkShare } from './harvest.js';
+import { harvestStrokesPerUnit, harvestWorkShare, recordHarvestPace } from './harvest.js';
 
 type RunningAtomic = NonNullable<(typeof CurrentAtomic)['__value']>;
 type FishingEffect = Extract<RunningAtomic['effect'], { kind: 'fish' }>;
@@ -90,6 +90,7 @@ export function advanceFishingAtomic(
       1,
       harvestWorkShare(world, ctx, fisher, effect.goodType, casts),
     );
+    recordHarvestPace(world, ctx, fisher, effect.goodType, casts);
     spendProductionCount(world, fisher, effect.goodType, CATCH_UNITS);
     // Original behavior: a catch explores around the swarm it came from.
     const swarmAt = world.tryGet(caughtFrom, Position);

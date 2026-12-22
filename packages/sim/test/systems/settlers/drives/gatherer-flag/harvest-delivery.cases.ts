@@ -1,8 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { Carrying, GroundDrop, Regrowth, Resource, Stockpile } from '../../../../../src/components/index.js';
+import {
+  Carrying,
+  GroundDrop,
+  Owner,
+  playerExperience,
+  Regrowth,
+  Resource,
+  Stockpile,
+  workGoodKey,
+} from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation } from '../../../../../src/index.js';
-import { EXPERIENCE_MASTERY_POINTS, EXPERIENCE_XP_PER_POINT } from '../../../../../src/systems/index.js';
+import {
+  EXPERIENCE_MASTERY_POINTS,
+  EXPERIENCE_XP_PER_POINT,
+  OUTPUT_TENTHS_PER_UNIT,
+} from '../../../../../src/systems/index.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { setTrackXp } from '../../../../fixtures/skill.js';
 import { MUSHROOM, mushroomAt, PICK_ATOMIC, treeContent } from '../../../../fixtures/trees.js';
@@ -23,6 +36,7 @@ import {
 
 /** The fixture woodcutter's general track, which a good without its own track trains and reads. */
 const GENERAL_TRACK = 2;
+const PLAYER = 0;
 /** Ticks to pick a mushroom, carry it to the flag beside it, and come back for a second one. */
 const TWO_LOADS_TICKS = 600;
 
@@ -69,12 +83,18 @@ describe('flag-bound gatherer - banks its harvest at its own flag (req 1)', () =
 
   it("a master's pick leaves a second mushroom on the ground, which he fetches after the first", () => {
     const { sim, picker } = mushroomPicker();
+    sim.world.add(picker, Owner, { player: PLAYER });
     setTrackXp(sim.world, picker, GENERAL_TRACK, EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT);
 
     for (let i = 0; i < TWO_LOADS_TICKS && !sim.world.has(picker, Carrying); i++) sim.step();
     expect(sim.world.get(picker, Carrying)).toMatchObject({ goodType: MUSHROOM, amount: 1 });
     expect(mushroomsIn(sim, sim.world.query(GroundDrop))).toBe(1);
     expect([...sim.world.query(Regrowth)]).toHaveLength(1); // one mushroom grew there, so one regrows
+    // The statistics credit the second one to his skill.
+    const { unitsBase, unitsSkill } = playerExperience(sim.world, PLAYER).flows;
+    const picked = workGoodKey(GENERAL_TRACK, MUSHROOM);
+    expect(unitsBase.get(picked)).toBe(OUTPUT_TENTHS_PER_UNIT);
+    expect(unitsSkill.get(picked)).toBe(OUTPUT_TENTHS_PER_UNIT);
 
     expect(runTicks(sim, TWO_LOADS_TICKS)).toEqual([]);
     expect(mushroomsIn(sim, groundHeaps(sim))).toBe(2);

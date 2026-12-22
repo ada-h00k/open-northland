@@ -1,0 +1,146 @@
+/* The experience section (tab.ts): two totals cut by their sources, the chart in the same tones, and the
+   trades, which take the rest of the tab and scroll on their own. */
+.on-hud .on-stats-exp__table {
+  flex: 1 1 auto;
+  min-height: calc(var(--table-row) * 4);
+}
+.on-hud .on-stats-exp__splits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, auto);
+  gap: 4px 24px;
+}
+.on-hud .on-stats-exp__splits[hidden] {
+  display: none;
+}
+
+/* A total (split-row.ts): its words and figure, a bar cut by source, and a key naming each part. */
+/* The two totals share their rows, so the bars stay level when one's words wrap. */
+.on-hud .on-stats-split {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  font-size: 13px;
+}
+.on-hud .on-stats-split__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.on-hud .on-stats-split__head > .on-stats-figure {
+  min-height: 0;
+  margin-inline: -4px;
+  padding-block: 0;
+}
+.on-hud .on-stats-split__sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  align-items: baseline;
+}
+.on-hud .on-stats-split__title,
+.on-hud .on-stats-split__note {
+  color: var(--ink-muted);
+}
+.on-hud .on-stats-split__total {
+  color: var(--ink);
+  font-size: 16px;
+}
+.on-hud :is(.on-stats-split__bar, .on-stats-exp__bar) {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--parchment-lo) 55%, transparent);
+}
+.on-hud .on-stats-split__bar {
+  height: 12px;
+}
+.on-hud .on-stats-split__part {
+  flex: 0 0 auto;
+  width: var(--share, 0%);
+  background: var(--layer);
+  opacity: 0.85;
+}
+.on-hud .on-stats-split__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.on-hud .on-stats-split__key {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.on-hud .on-stats-split__key[hidden] {
+  display: none;
+}
+.on-hud .on-stats-split__swatch {
+  width: 10px;
+  height: 10px;
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  border-radius: 2px;
+  background: var(--layer);
+}
+
+/* The switch names what the chart draws. */
+.on-hud .on-stats-exp .on-stats-section-head > .on-stats-title {
+  display: none;
+}
+
+/* The points and the gain start clear of the figure before them, which ends at their edge. */
+.on-hud .on-stats-exp__table :is(.on-grid__head, .on-grid__row) > :is(:nth-child(4), :nth-child(5)) {
+  padding-left: 10px;
+}
+
+/* A track that opens onto its goods and buildings: bold, its chevron turning while open; they stand set
+   in under it. */
+.on-hud .on-stats-exp__track--open {
+  font-weight: 700;
+}
+.on-hud .on-stats-exp__track--open .on-stats-go {
+  transform: rotate(180deg);
+}
+.on-hud .on-stats-exp__member {
+  background: color-mix(in srgb, var(--parchment) 35%, transparent);
+}
+.on-hud .on-stats-exp__member > .on-grid__td:first-child {
+  padding-left: 18px;
+}
+
+.on-hud .on-stats-exp__table .on-grid__td:has(> :is(.on-stats-exp__bar, .on-stats-exp__icons)) {
+  gap: 6px;
+}
+.on-hud .on-stats-exp__bar {
+  flex: 1;
+  height: 8px;
+  min-width: 32px;
+}
+.on-hud .on-stats-exp__bar[hidden] {
+  display: none;
+}
+.on-hud .on-stats-exp__points {
+  min-width: 40px;
+  margin-left: auto;
+  text-align: right;
+}
+.on-hud .on-stats-exp__icons {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+.on-hud .on-stats-exp__icons[hidden] {
+  display: none;
+}
+.on-hud .on-stats-exp__gain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.on-hud .on-stats-exp__gain--muted {
+  color: var(--ink-muted);
+}

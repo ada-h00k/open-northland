@@ -3,6 +3,9 @@
 
 const PERCENT = 100;
 
+/** The experience percent of a worker who has learned nothing yet. */
+export const NOVICE_EXPERIENCE_PCT = 0;
+
 /** Experience percent that saves one stroke per unit: a master saves five. */
 export const EXPERIENCE_PCT_PER_SAVED_STROKE = 20;
 

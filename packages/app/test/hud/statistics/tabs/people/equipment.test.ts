@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { SeatPerson } from '../../../../../src/hud/statistics/seat-people.js';
 import { type GearRow, gearRows } from '../../../../../src/hud/statistics/tabs/people/equipment.js';
 import { peopleIndex } from '../../../../../src/hud/statistics/tabs/people/jobs.js';
+import { seatPerson } from '../../../../support/statistics.js';
 
 const content = sandboxContent();
 const index = peopleIndex(content);
@@ -20,17 +21,8 @@ const person = (
   kind: SeatPerson['kind'],
   jobType: number | null,
   held: readonly [EquipCategory, string][] = [],
-): SeatPerson => ({
-  id: nextId++,
-  kind,
-  jobType,
-  monster: false,
-  female: false,
-  fightPct: null,
-  hunger: 'fed',
-  housed: true,
-  held: held.map(([slot, id]) => ({ goodType: good(id), slot })),
-});
+): SeatPerson =>
+  seatPerson(nextId++, { kind, jobType, held: held.map(([slot, id]) => ({ goodType: good(id), slot })) });
 
 const rowOf = (rows: readonly GearRow[], key: string): GearRow | undefined => rows.find((r) => r.key === key);
 

@@ -16,8 +16,16 @@ export const LIVE_READ_TICKS = TICKS_PER_SECOND;
 /** The tick of a live read not made yet, so the next refresh reads. */
 export const NEVER_READ = Number.NEGATIVE_INFINITY;
 
-/** The window's sections in tab order; keys 1 to 6 pick them. */
-export const STATISTICS_TABS = ['economy', 'food', 'buildings', 'people', 'military', 'dead'] as const;
+/** The window's sections in tab order; keys 1 to 7 pick them. */
+export const STATISTICS_TABS = [
+  'economy',
+  'food',
+  'buildings',
+  'people',
+  'experience',
+  'military',
+  'dead',
+] as const;
 export type StatisticsTabId = (typeof STATISTICS_TABS)[number];
 
 /** The names a tab writes: content ids to the reader's words. Undefined for an id no catalog names. */

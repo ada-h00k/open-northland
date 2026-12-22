@@ -398,6 +398,7 @@ export {
   type BuildingIdleHint,
   type BuildingReport,
   type BuildingStage,
+  type BuildingTrackSkill,
   type OutputWindow,
   type PlayerBuildingsView,
   playerBuildings,

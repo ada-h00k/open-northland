@@ -133,16 +133,69 @@ export function jobExperiencePercent(
   worker: Entity,
   goodType: number | null,
 ): number {
+  const skill = workSkillOf(world, ctx, worker, goodType);
+  if (skill === null) return 0;
+  const xp = curveExperienceXp(skill.xp, skill.curvePct);
+  return skill.practicePct === 0
+    ? experiencePercent(xp)
+    : experiencePercentWithPractice(xp, skill.practicePct);
+}
+
+/** What {@link jobExperiencePercent} reads a worker's percent off. */
+interface WorkSkill {
+  readonly track: HumanJobExperienceType;
+  readonly xp: number;
+  readonly curvePct: number;
+  readonly practicePct: number;
+}
+
+function workSkillOf(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  goodType: number | null,
+): WorkSkill | null {
   const job = personJobOf(world, ctx.content, worker);
-  if (job === null || isCarrierJob(ctx, job)) return 0;
+  if (job === null || isCarrierJob(ctx, job)) return null;
   const track = goodType === null ? generalTrackFor(ctx, job) : trackFor(ctx, job, goodType);
-  if (track === undefined) return 0;
+  if (track === undefined) return null;
   const progress = world.get(worker, SettlerProgress);
-  const curvePct = experienceCurvePctOf(ctx.content, world.get(worker, Settler).tribe, job);
-  const xp = curveExperienceXp(progress.skill?.get(track.typeId) ?? 0, curvePct);
-  if (progress.practice === undefined) return experiencePercent(xp);
-  const practice = practicePercent(practisedPoints(progress, job), learningSlowdownFactor(world));
-  return experiencePercentWithPractice(xp, practice);
+  return {
+    track,
+    xp: progress.skill?.get(track.typeId) ?? 0,
+    curvePct: experienceCurvePctOf(ctx.content, world.get(worker, Settler).tribe, job),
+    practicePct:
+      progress.practice === undefined
+        ? 0
+        : practicePercent(practisedPoints(progress, job), learningSlowdownFactor(world)),
+  };
+}
+
+/** A worker's {@link jobExperiencePercent} as it builds up: the percent of his skill alone, then with his
+ *  nation's curve, then with his practice. */
+export interface ExperienceSteps {
+  readonly track: HumanJobExperienceType;
+  readonly skill: number;
+  readonly withCurve: number;
+  readonly withPractice: number;
+}
+
+/** Null where {@link jobExperiencePercent} reads no track. */
+export function jobExperienceSteps(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  goodType: number | null,
+): ExperienceSteps | null {
+  const skill = workSkillOf(world, ctx, worker, goodType);
+  if (skill === null) return null;
+  const xp = curveExperienceXp(skill.xp, skill.curvePct);
+  return {
+    track: skill.track,
+    skill: experiencePercent(skill.xp),
+    withCurve: experiencePercent(xp),
+    withPractice: experiencePercentWithPractice(xp, skill.practicePct),
+  };
 }
 
 /** A person's personal fight counter in its stored units ({@link FIGHT_EXPERIENCE_UNITS_PER_POINT} a

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   appendHistorySamples,
+  emptyHistoryKeyed,
   HISTORY_SAMPLE_TICKS,
   type PlayerSample,
   soldierKitKey,
@@ -26,17 +27,11 @@ function sampledWorld(): World {
   SAMPLES.forEach(([stock, produced, consumed], i) => {
     const sample: PlayerSample = {
       totals: zeroHistoryTotals(),
+      ...emptyHistoryKeyed<number>(),
       stock: new Map([[BREAD, stock]]),
-      worn: new Map(),
       produced: new Map([[BREAD, produced]]),
       consumed: new Map([[BREAD, consumed]]),
-      foodMade: new Map(),
-      foodUsed: new Map(),
-      hunger: new Map(),
-      aidUses: new Map(),
-      aidEnergy: new Map(),
       soldiersKilled: new Map([[soldierKitKey(SWORD, undefined), 2 * i]]),
-      buildingsRazed: new Map(),
       buildingTypes: new Map(),
       soldierKits: new Map([[soldierKitKey(SWORD, undefined), { soldiers: i, experience: 0 }]]),
     };

@@ -1,13 +1,16 @@
 /* The statistics chart (stat-chart.ts): an SVG plot with an HTML layer for the readout, the markers
    and the line-end names. On parchment it draws in ink; on the result screen in the dark surface's
    tones. */
-.on-hud .on-chart {
-  /* A stack's layers, bottom up: muted hues apart from their neighbours, dark enough for the parchment. */
+/* A stack's layers, bottom up: muted hues apart from their neighbours, dark enough for the parchment. A
+   split bar beside a chart wears the same. */
+.on-hud :is(.on-chart, .on-stats-sheet) {
   --chart-layer-0: #8a3d33;
   --chart-layer-1: #b88a3c;
   --chart-layer-2: #52708f;
   --chart-layer-3: #c0808e;
   --chart-layer-4: #6f7f4a;
+}
+.on-hud .on-chart {
   --chart-ink: var(--ink);
   --chart-axis: var(--ink-muted);
   --chart-grid: color-mix(in srgb, var(--ink) 14%, transparent);

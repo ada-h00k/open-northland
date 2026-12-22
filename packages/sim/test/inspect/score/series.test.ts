@@ -2,6 +2,7 @@ import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   appendHistorySamples,
+  emptyHistoryKeyed,
   HISTORY_SAMPLE_TICKS,
   type PlayerSample,
   soldierKitKey,
@@ -61,15 +62,8 @@ function sample(minute: number): PlayerSample {
   const unarmed = soldierKitKey(undefined, undefined);
   return {
     totals,
-    stock: new Map(),
-    worn: new Map(),
+    ...emptyHistoryKeyed<number>(),
     produced: new Map([[RAW_GOOD, PRODUCED_PER_MINUTE * minute]]),
-    consumed: new Map(),
-    foodMade: new Map(),
-    foodUsed: new Map(),
-    hunger: new Map(),
-    aidUses: new Map(),
-    aidEnergy: new Map(),
     soldiersKilled: new Map([[unarmed, 1]]),
     buildingsRazed: new Map([[SAWMILL, 1]]),
     buildingTypes: new Map([[SAWMILL, { standing: 2, staffed: 1, posts: 2 }]]),

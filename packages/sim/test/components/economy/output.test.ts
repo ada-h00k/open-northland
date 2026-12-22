@@ -10,6 +10,7 @@ import {
   outputWindowStart,
   outputWithin,
   recordBuildingOutput,
+  recordBuildingSkill,
   recordWorkerOutput,
 } from '../../../src/components/index.js';
 import { ONE } from '../../../src/core/fixed.js';
@@ -18,6 +19,7 @@ import { type Entity, World } from '../../../src/ecs/world.js';
 const BREAD = 7;
 const FLOUR = 3;
 const BAKERY = 12;
+const CARRYING = 4;
 const FINISHED_AT = 100;
 const UPGRADED_AT = 400;
 
@@ -66,6 +68,18 @@ describe('building output record', () => {
     expect(breadOf(world, e, at(3), 10)).toBe(3);
     expect(breadOf(world, e, at(4), 10)).toBe(0);
     expect(breadOf(world, e, at(1 + OUTPUT_BUCKETS), 120)).toBe(0);
+  });
+
+  it('stamps the finish on a site whose posted staff opened the record while it went up', () => {
+    const world = new World();
+    const site = bakery(world);
+    recordBuildingSkill(world, site, 1, CARRYING, 100);
+    markBuildingFinished(world, site, FINISHED_AT);
+    expect(world.get(site, BuildingOutput)).toMatchObject({
+      finishedTick: FINISHED_AT,
+      standingSince: FINISHED_AT,
+      skill: [{ track: CARRYING, total: 100 }],
+    });
   });
 
   it('keeps the record through an upgrade and counts what it made so far as the earlier tier’s', () => {

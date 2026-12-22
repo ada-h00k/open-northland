@@ -59,7 +59,7 @@ const byGroup =
   (a: BuildingView, b: BuildingView): number =>
     value(a.line.group) - value(b.line.group);
 
-function goodName(naming: StatisticsNaming, goodType: number): string {
+export function goodName(naming: StatisticsNaming, goodType: number): string {
   return naming.goodLabel(goodType) ?? naming.goodIdOf(goodType) ?? `#${goodType}`;
 }
 

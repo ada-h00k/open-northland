@@ -32,13 +32,11 @@ import { type Fixed, fx, ONE, ULP } from '../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import type { System, SystemContext } from '../context.js';
-import { toolWorkFactorPct } from '../equipment/index.js';
 import { interactionNodeId } from '../footprint/interaction.js';
 import { ruledBuildingPool } from '../match/strength-rules.js';
 import { evictSettlersFromFootprint } from '../movement/evict.js';
 import { EnemyProximity } from '../palisades/enemy-near.js';
 import { settleClosedWall, travellerOnClosing } from '../palisades/index.js';
-import { buildStepsPerSwing, jobExperiencePercent } from '../progression/index.js';
 import { houseHitpointsOf, houseLookOf, houseNationOf, templeFuelSlotOf } from '../readviews/index.js';
 import { cancelRoadSitesUnder, finishRoadSite } from '../roads/sites.js';
 import { retargetHomeErrands } from '../settlers/drives/home-upgrade.js';
@@ -55,6 +53,7 @@ import { createVehicle } from '../vehicles/create.js';
 import { evictVehiclesFromFootprint } from '../vehicles/evict.js';
 import { awakeSitesOf } from './awake-sites.js';
 import { destroyBerryBushesInReserved } from './berries.js';
+import { recordSwingPace, swingStepsOf } from './build-swing.js';
 import { evictCarcassesFromFootprint } from './carcasses.js';
 import { retireCompletedSiteErrands, siteCrew } from './completed-site-errands.js';
 import { destroyFieldsUnderBuilding } from './fields.js';
@@ -498,10 +497,7 @@ export function advanceConstructionLabor(
   if (uc === undefined) return false;
   const before = uc.labor;
   if (isSoloSite(world, site) && !holdsSiteClaim(world, site, builder)) return false;
-  const steps = buildStepsPerSwing(
-    jobExperiencePercent(world, ctx, builder, null),
-    toolWorkFactorPct(world, ctx, builder),
-  );
+  const steps = swingStepsOf(world, ctx, builder);
   // Cap the swing at the delivered-material fraction, so `built = min(labor, delivered)` moves as swings
   // land rather than jumping when the next material arrives. Original behavior: the steps past the
   // delivered material are lost, not carried.
@@ -509,5 +505,8 @@ export function advanceConstructionLabor(
   const cap = fx.min(delivered, ONE);
   const advanced = laborAfterSteps(uc.labor, laborStepOf(world, ctx, site), steps);
   uc.labor = fx.min(advanced, cap);
-  return uc.labor > before;
+  if (uc.labor <= before) return false;
+  // One strike finishes a solo site at any skill, so experience speeds nothing there.
+  if (!isSoloSite(world, site)) recordSwingPace(world, ctx, builder, steps);
+  return true;
 }

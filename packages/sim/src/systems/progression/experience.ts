@@ -32,6 +32,7 @@ import {
   isTraderJob,
   personJobOf,
 } from '../readviews/index.js';
+import { recordSkillEarned } from '../statistics/experience.js';
 import { isCarrierJob, type WorkplaceOperators } from '../stores/index.js';
 
 /** Full fight experience, in points: a map's bounds read it as well. */
@@ -146,26 +147,26 @@ function accrueWork(
   const pct = raise?.pct ?? PERCENT;
   const repeats = track.experienceFactor * units;
   const gained = accrueTrack(world, settler, track, units, pct);
-  accrueSkill(
-    world,
-    settler,
-    track,
-    raisedExperience(Math.trunc((repeats * share.numerator) / share.denominator), pct),
-  );
+  const worked = Math.trunc((repeats * share.numerator) / share.denominator);
+  const learned = accrueSkill(world, settler, track, raisedExperience(worked, pct));
+  // Under a full track the raise is what the cap cuts first.
+  const byWork = Math.min(learned, worked);
+  recordSkillEarned(world, ctx, settler, track, byWork, learned - byWork);
   if (raise !== undefined) spendExperienceRaise(world, settler, raise, gained - repeats);
 }
 
 /** Add `amount` raw XP to the skill on `track`, under the track's cap; a script that bars the unit from
- *  getting better bars this too. */
-function accrueSkill(world: World, settler: Entity, track: HumanJobExperienceType, amount: number): void {
-  if (amount <= 0 || hasMissionBehaviour(world, settler, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return;
+ *  getting better bars this too. Returns what the skill gained. */
+function accrueSkill(world: World, settler: Entity, track: HumanJobExperienceType, amount: number): number {
+  if (amount <= 0 || hasMissionBehaviour(world, settler, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return 0;
   const held = world.get(settler, SettlerProgress).skill?.get(track.typeId) ?? 0;
   const next = Math.min(track.experienceFactor * MAX_EXPERIENCE_REPEATS, held + amount);
-  if (next === held) return;
+  if (next === held) return 0;
   const progress = world.mut(settler, SettlerProgress);
   progress.skill ??= new Map();
   progress.skill.set(track.typeId, next);
   noteSettlerProgress(world, settler);
+  return next - held;
 }
 
 /** A script may bar a unit from ever getting better at its trade (`MISSIONS.md`, behaviour bit 11). Returns
