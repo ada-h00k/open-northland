@@ -5,7 +5,9 @@ import { defineComponent, type Entity, type World } from '../ecs/world.js';
 // approximation awaiting balance.
 
 /** A shooter whose shots fly alight: a bowman, a building that shoots, or a war vehicle. */
-export const BurningShots = defineComponent<Record<string, never>>('BurningShots', 'combat');
+export const BurningShots = defineComponent<Record<string, never>>('BurningShots', 'combat', {
+  simOnly: true,
+});
 
 /** Set `e`'s shots alight, or put them out. */
 export function setBurningShots(world: World, e: Entity, on: boolean): void {
@@ -37,7 +39,7 @@ export const GroundFire = defineComponent<{
   munitionType: number;
   /** The shot's `damagevalue` table, of which each pulse deals {@link GROUND_FIRE_PULSE_DAMAGE_PCT}. */
   damage: Readonly<Record<string, number>>;
-}>('GroundFire', 'combat');
+}>('GroundFire', 'combat', { simOnlyFields: ['source', 'munitionType', 'damage'] });
 
 export const GROUND_FIRE_TICKS = 10 * TICKS_PER_SECOND;
 export const GROUND_FIRE_PULSE_TICKS = TICKS_PER_SECOND;

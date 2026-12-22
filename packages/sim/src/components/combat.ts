@@ -194,8 +194,9 @@ export const Projectile = defineComponent<{
   frostOnHitPct?: number | undefined;
   /** The poison the shot carries from the shooter's vial, whose dose was spent at release. */
   poison?: EquipPoison | undefined;
-  /** The shot flies alight (its shooter's `BurningShots` at release): an arrow deals
-   *  `BURNING_ARROW_VS_BODY_PCT` or `BURNING_ARROW_VS_STRUCTURE_PCT`, a siege shot lights a `GroundFire` where it comes down. */
+  /** The shot flies alight (its shooter's `BurningShots` or carried good at release): an arrow deals
+   *  `BURNING_ARROW_VS_BODY_PCT` or `BURNING_ARROW_VS_STRUCTURE_PCT`, a siege shot lights a `GroundFire`
+   *  where it comes down. */
   burning?: true | undefined;
   /** The weapon's `soundtype_NoHit` table by ground logic type: what a shot that strikes nothing plays
    *  where it comes down. Carried whole and handed on with the miss event, because the sim navigates
@@ -225,7 +226,25 @@ export const Projectile = defineComponent<{
   /** A siege shot's burst on its landing node, `null` for a shot that strikes one thing where it lands. A
    *  burst strikes everything there, whatever its side. */
   impact: ProjectileImpact | null;
-}>('Projectile', 'combat');
+}>('Projectile', 'combat', {
+  // Read views carry how the shot flies and looks, not what its landing resolves.
+  simOnlyFields: [
+    'target',
+    'player',
+    'hitSelf',
+    'area',
+    'damage',
+    'hitSounds',
+    'weaponMainType',
+    'blowTicks',
+    'blowShare',
+    'frostOnHitPct',
+    'missSounds',
+    'thrown',
+    'stunTicks',
+    'rootTicks',
+  ],
+});
 
 /** What a ground-burst shot carries beyond the damage tables every shot holds. */
 export interface ProjectileImpact {
