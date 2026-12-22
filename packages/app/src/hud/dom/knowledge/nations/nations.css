@@ -134,12 +134,6 @@
 .on-hud .kn-nations td.kn-nation-worse {
   background: #a8412f2b;
 }
-.on-hud .kn-nations .is-own {
-  box-shadow:
-    inset 2px 0 #8d7549,
-    inset -2px 0 #8d7549;
-  font-weight: 700;
-}
 .on-hud .kn-nation-mark {
   display: inline-block;
   box-sizing: border-box;
@@ -156,18 +150,9 @@
 .on-hud .kn-nation-mark--worse {
   background: var(--nation-minus);
 }
-.on-hud .kn-nation-legend {
-  font-size: 13px;
-}
-.on-hud .kn-nation-legend > span {
-  margin-right: 12px;
-}
-.on-hud .kn-nation-legend .kn-nation-mark {
-  margin-left: 0;
-}
 .on-hud .kn-nation-targets {
   display: grid;
-  grid-template-columns: max-content max-content;
+  grid-template-columns: minmax(min-content, max-content) max-content;
   gap: 1px 14px;
   margin: 2px 0 4px;
   font-size: 12.5px;
@@ -189,6 +174,23 @@
 }
 .on-hud .kn-nation-weapons td {
   white-space: nowrap;
+}
+@container (width < 900px) {
+  .on-hud .kn-table.kn-nations tbody td {
+    padding-inline: 4px;
+  }
+  .on-hud .kn-table.kn-nations tbody td:is(.kn-nation-same, .kn-nation-other) {
+    white-space: normal;
+  }
+  .on-hud .kn-table.kn-nations--compare tbody td {
+    font-size: 12.5px;
+  }
+  .on-hud .kn-table.kn-nations--page tbody td {
+    font-size: 13.5px;
+  }
+  .on-hud .kn-table.kn-nations--page tbody th {
+    hyphens: auto;
+  }
 }
 @container (width < 760px) {
   .on-hud .kn-entry .kn-table.kn-nations--compare :is(td, th) {

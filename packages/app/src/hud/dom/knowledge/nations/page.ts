@@ -36,7 +36,7 @@ import {
   textLink,
   weaponLink,
 } from '../entries/parts.js';
-import { entryLink, groupRow, houseFold, legend, ruleRows, tableOf, valueCell } from './table.js';
+import { entryLink, groupRow, houseFold, ruleRows, tableOf, valueCell } from './table.js';
 
 const TABLE_COLUMNS = 3;
 
@@ -52,22 +52,9 @@ function nationText(
   return slug === undefined ? null : (lines[slug] ?? null);
 }
 
-/** The nation's character in a few words. */
-export const nationTagline = (context: KnowledgeContext, tribe: number): string | null =>
-  nationText(context, tribe, copy().nation.taglines);
-
-/** How the nation plays, over the way to the other four. */
-function leadBlock(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlock {
-  const text = copy().nation;
-  const lead = nationText(context, tribe.typeId, text.leads);
-  return {
-    node: section(
-      null,
-      lead === null ? null : paragraph(lead),
-      paragraph(textLink('article:nations', text.compare)),
-    ),
-  };
-}
+/** What the nation is made to be good at. */
+export const nationDomains = (context: KnowledgeContext, tribe: number): string | null =>
+  nationText(context, tribe, copy().nation.domains);
 
 /** The other targets the nation's blow differs on, each with the standard blow and its own. */
 function targetsFold(row: NationDifference, tribe: number): HTMLElement | null {
@@ -106,7 +93,7 @@ function differencesBlock(context: KnowledgeContext, { name, typeId }: Knowledge
   });
   const head = [node('th', '', text.rule), node('th', 'kn-num', text.standard), node('th', 'kn-num', name)];
   return {
-    node: section(text.differences, legend(text.restForNation), tableOf('kn-nations--page', head, body)),
+    node: section(text.differences, tableOf('kn-nations--page', head, body)),
   };
 }
 
@@ -192,9 +179,9 @@ function weaponFold(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBloc
 function housesBlock(
   context: KnowledgeContext,
   measure: HouseMeasure,
-  { typeId }: KnowledgeTribe,
+  tribe: KnowledgeTribe,
 ): EntryBlock | null {
-  const houses = houseFold(context, measure, typeId);
+  const houses = houseFold(context, measure, tribe);
   return houses === null ? null : { node: houses };
 }
 
@@ -205,14 +192,14 @@ export function renderNation(context: KnowledgeContext, tribe: KnowledgeTribe): 
     {
       picture: tribeEmblem(tribe.typeId, 'kn-nation-emblem'),
       title: tribe.name,
-      kicker: nationTagline(context, tribe.typeId) ?? text.kicker.tribe,
+      kicker: nationDomains(context, tribe.typeId) ?? text.kicker.tribe,
     },
     [
-      leadBlock(context, tribe),
+      { node: section(null, paragraph(textLink('article:nations', text.nation.compare))) },
       ...holdingsBlocks(context, tribe),
       differencesBlock(context, tribe),
-      housesBlock(context, 'health', tribe),
       housesBlock(context, 'ground', tribe),
+      housesBlock(context, 'health', tribe),
       weaponFold(context, tribe),
       {
         node: section(

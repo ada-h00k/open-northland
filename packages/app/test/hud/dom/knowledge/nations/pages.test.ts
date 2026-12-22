@@ -31,15 +31,15 @@ describe('the nation pages', () => {
     const frank = base.tribes.find((tribe) => tribe.typeId === FRANK);
     if (frank === undefined) throw new Error('fixture lacks the nation');
     const [standard, own] = smithRow(renderNation(context, frank));
-    expect(standard?.textContent).toBe('100%');
-    expect(own?.textContent).toContain('200%');
+    expect(standard?.textContent).toBe('');
+    expect(own?.textContent).toContain('+100%');
     expect(own?.classList.contains('kn-nation-better')).toBe(true);
     expect(own?.querySelector('.on-sr')?.textContent).not.toBe('');
   });
 
   it('compare the nations in one row, marking only the one off the standard', () => {
     const [standard, ...nations] = smithRow(nationsBlock(context));
-    expect(standard?.textContent).toBe('100%');
+    expect(standard?.textContent).toBe('');
     expect(nations).toHaveLength(base.tribes.length);
     const marked = nations.filter((cell) => !cell.classList.contains('kn-nation-same'));
     expect(marked.map((cell) => nations.indexOf(cell))).toEqual([

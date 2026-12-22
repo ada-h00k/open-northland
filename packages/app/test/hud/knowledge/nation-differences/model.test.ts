@@ -4,6 +4,7 @@ import {
   type BetterWay,
   differencesOf,
   mergeAlike,
+  modifierText,
   type NationDifference,
   verdictOf,
 } from '../../../../src/hud/knowledge/nation-differences/model.js';
@@ -34,9 +35,15 @@ describe('nation differences', () => {
     expect(rowsOf([5, 5, 5], { standard: 5 })).toEqual([]);
   });
 
-  it('measure against the value most nations have, or against the rule without traits', () => {
+  it('measure against the Vikings, whose own gain alone counts as their trait', () => {
+    expect(rowsOf([3, 5, 5])[0]?.standard.amount).toBe(3);
     expect(rowsOf([7, 5, 5])[0]?.standard.amount).toBe(5);
+    expect(rowsOf([7, 5, 5], { better: 'lower' })[0]?.standard.amount).toBe(7);
     expect(rowsOf([7, 7, 5], { standard: 5 })[0]?.standard.amount).toBe(5);
+  });
+
+  it('write a share as what it adds or takes, and the usual share as nothing', () => {
+    expect([150, 100, 50].map(modifierText)).toEqual(['+50%', '', '\u221250%']);
   });
 
   it('judge a value by which way is better', () => {

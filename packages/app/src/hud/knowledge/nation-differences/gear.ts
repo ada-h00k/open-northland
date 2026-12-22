@@ -24,6 +24,7 @@ import {
   type DifferenceGroup,
   type DifferenceSubject,
   differencesOf,
+  modifierText,
   type NationDifference,
   type NationRule,
   verdictOf,
@@ -151,7 +152,7 @@ function weaponDifferences(base: KnowledgeBase, weapon: KnowledgeWeapon): readon
     // No weight slows a hero.
     ...(isHeroWeapon(weapon) ? [] : stat(text.weight, 'lower', (row) => row.weight, numberText, relative)),
     ...stat(text.shieldArrows, 'higher', (row) => row.arrowBlockPct ?? 0, pctText, { note: shieldless }),
-    ...stat(text.shieldTaken, 'lower', (row) => row.damageTakenPct ?? PERCENT, pctText),
+    ...stat(text.shieldCut, 'higher', (row) => PERCENT - (row.damageTakenPct ?? PERCENT), pctText),
   ];
 }
 
@@ -172,7 +173,7 @@ const VEHICLE_ROWS: { readonly [Trait in keyof VehicleTribeTraits]-?: VehicleRow
       standard: PERCENT,
       read: (tribe) =>
         Math.round((vehicle.moveTicks * PERCENT) / (vehicle.tribes[tribe]?.moveTicks ?? vehicle.moveTicks)),
-      write: pctText,
+      write: modifierText,
     }),
   hitpointsPct: (base, vehicle) =>
     differencesOf(base, {
@@ -244,10 +245,10 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
       text.rows.vehicleSpeed,
       PERCENT,
       (engine) => Math.round((common.moveTicks * PERCENT) / engine.moveTicks),
-      pctText,
+      modifierText,
     ),
     ...stat(text.rows.vehicleHealth, common.hitpoints, (engine) => engine.hitpoints, wholeText, true),
-    ...stat(text.rows.shotDamage, PERCENT, (engine) => engine.shotDamagePct ?? PERCENT, pctText),
+    ...stat(text.rows.shotDamage, PERCENT, (engine) => engine.shotDamagePct ?? PERCENT, modifierText),
     ...stat(text.rows.burningShots, 0, burns, (amount) => (amount > 0 ? text.values.yes : text.values.no)),
   ];
 }

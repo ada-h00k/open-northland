@@ -1,3 +1,4 @@
+import { VIKING } from '@open-northland/content/catalog/buildings';
 import { formatNumber } from '@open-northland/i18n';
 import type { EntryRef, KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { PERCENT } from '../facts/reader.js';
@@ -5,7 +6,14 @@ import { PERCENT } from '../facts/reader.js';
 /** Which way a rule favours a nation; `neither` where the values are only different. */
 export type BetterWay = 'higher' | 'lower' | 'neither';
 
-export type DifferenceGroup = 'economy' | 'heroes' | 'soldiers' | 'vehicles' | 'weapons';
+export type DifferenceGroup =
+  | 'buildings'
+  | 'economy'
+  | 'experience'
+  | 'heroes'
+  | 'soldiers'
+  | 'vehicles'
+  | 'weapons';
 
 export interface DifferenceValue {
   readonly text: string;
@@ -50,7 +58,7 @@ export interface NationRule {
   readonly write: (amount: number) => string;
   /** The change from the standard is written beside the value. */
   readonly relative?: boolean;
-  /** The rule without any nation's trait; absent, the value most nations share. */
+  /** The rule without any nation's trait; absent, what {@link usualAmount} takes for it. */
   readonly standard?: number;
   readonly note?: (tribe: number, amount: number) => string;
   readonly basis?: string;
@@ -65,9 +73,26 @@ function mostShared(amounts: readonly number[]): number | undefined {
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
+/** The Vikings are what the others are measured by, so only their gain over the value most nations share
+ *  counts as their own trait. */
+function usualAmount(
+  amounts: readonly (readonly [tribe: number, amount: number])[],
+  better: BetterWay,
+): number | undefined {
+  const shared = mostShared(amounts.map(([, amount]) => amount));
+  const viking = amounts.find(([tribe]) => tribe === VIKING)?.[1];
+  if (shared === undefined || viking === undefined || better === 'neither') return viking ?? shared;
+  const gains = better === 'higher' ? viking > shared : viking < shared;
+  return gains ? shared : viking;
+}
+
+const signedPct = (pct: number): string => `${formatNumber(Math.round(pct), 0, 0, true, 'exceptZero')}%`;
+
+/** A share of the usual, written as what it adds or takes; the usual itself is left blank. */
+export const modifierText = (pct: number): string => (pct === PERCENT ? '' : signedPct(pct - PERCENT));
+
 /** `own` over `standard` as the share it changes by: +25%, -10%. */
-const changeText = (own: number, standard: number): string =>
-  `${formatNumber(Math.round((own / standard - 1) * PERCENT), 0, 0, true, 'exceptZero')}%`;
+const changeText = (own: number, standard: number): string => signedPct((own / standard - 1) * PERCENT);
 
 /** The rule's row, or none when every nation plays the standard. */
 export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly NationDifference[] {
@@ -75,7 +100,8 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
     const amount = rule.read(typeId);
     return amount === undefined ? [] : [[typeId, amount] as const];
   });
-  const standard = rule.standard ?? mostShared(amounts.map(([, amount]) => amount));
+  const { better = 'higher' } = rule;
+  const standard = rule.standard ?? usualAmount(amounts, better);
   if (standard === undefined || amounts.every(([, amount]) => amount === standard)) return [];
   const { note, relative = false } = rule;
   const value = (amount: number): DifferenceValue => ({
@@ -89,7 +115,7 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
       label: rule.label,
       holder: rule.holder ?? null,
       subjects: rule.subjects ?? [],
-      better: rule.better ?? 'higher',
+      better,
       standard: value(standard),
       values: new Map(amounts.map(([tribe, amount]) => [tribe, value(amount)])),
       notes: new Map(

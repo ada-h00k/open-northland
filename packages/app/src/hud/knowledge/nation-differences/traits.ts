@@ -2,7 +2,6 @@ import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
 import {
   JOB_BREEDER,
   JOB_CIVILIST,
-  JOB_HUNTER,
   JOB_SOLDIER_SWORD,
   JOB_SOLDIER_UNARMED,
   JOB_WOMAN,
@@ -16,8 +15,8 @@ import { numberText, preciseSecondsText, secondsText, stepsText } from '../entry
 import { workDrainPerMinutePct } from '../facts/life.js';
 import { clipSeconds, minutes, PERCENT } from '../facts/reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from '../facts/work.js';
-import { differencesOf, mergeAlike, type NationDifference } from './model.js';
-import { armourSubject, goodSubject, houseSubject, jobSubject } from './subjects.js';
+import { differencesOf, mergeAlike, modifierText, type NationDifference } from './model.js';
+import { armourSubject, goodSubject, houseSubject, jobSubject, plainSubject } from './subjects.js';
 
 type RuleRows = (base: KnowledgeBase) => readonly NationDifference[];
 
@@ -26,8 +25,8 @@ type RowsPerTrait<Traits> = { readonly [Trait in keyof Traits]-?: RuleRows };
 
 /** A tribe no record names: every trait reader answers it with the standard rule. */
 const NO_NATION = -1;
-/** Production bonuses are stored in tenths of a piece. */
-const TENTHS = 10;
+/** Production bonuses are stored in tenths of the batch. */
+const PCT_PER_TENTH = 10;
 const MAKE_LOVE_ATOMIC = 78;
 
 const copy = () => messages().knowledge.entry.nation;
@@ -57,15 +56,6 @@ function acrossNations(
 const typesIn = (record: Readonly<Record<string, unknown>>): readonly number[] =>
   Object.keys(record).map(Number);
 
-/** The pieces one batch of `goodType` makes before any bonus. */
-function batchOf(base: KnowledgeBase, goodType: number): number {
-  for (const { recipes } of base.buildings) {
-    const made = recipes.flatMap((recipe) => recipe.outputs).find((out) => out.goodType === goodType);
-    if (made !== undefined) return made.amount;
-  }
-  return 1;
-}
-
 const NATION_ROWS: RowsPerTrait<NationTraits> = {
   workPacePct: (base) => {
     const { content } = base;
@@ -85,36 +75,34 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
           subjects: good === undefined ? [] : [goodSubject(base, good)],
           standard: PERCENT,
           read: (tribe) => systems.workPacePctOf(content, tribe, job, good),
-          write: pctText,
+          write: modifierText,
         }),
       );
     });
   },
   productionBonusTenths: (base) =>
-    acrossNations(base, (traits) => typesIn(traits.productionBonusTenths)).flatMap((good) => {
-      const batch = batchOf(base, good);
-      return differencesOf(base, {
+    acrossNations(base, (traits) => typesIn(traits.productionBonusTenths)).flatMap((good) =>
+      differencesOf(base, {
         group: 'economy',
-        label: copy().rows.batch,
+        label: copy().rows.production,
         subjects: [goodSubject(base, good)],
-        relative: true,
-        standard: batch,
-        read: (tribe) => batch * (1 + systems.productionBonusTenthsOf(base.content, tribe, good) / TENTHS),
-        write: numberText,
-        note: () => copy().notes.batch,
-      });
-    }),
+        standard: PERCENT,
+        read: (tribe) => PERCENT + systems.productionBonusTenthsOf(base.content, tribe, good) * PCT_PER_TENTH,
+        write: modifierText,
+        note: () => copy().notes.production,
+      }),
+    ),
   experienceCurvePct: (base) =>
     acrossNations(base, (traits) => typesIn(traits.experienceCurvePct)).flatMap((job) =>
       differencesOf(base, {
-        group: 'economy',
-        label: copy().rows.workshopLearning,
+        group: 'experience',
+        label: copy().rows.experience,
+        holder: plainSubject(copy().aspects.workshops),
         subjects: [jobSubject(base, job)],
         standard: PERCENT,
         read: (tribe) => systems.experienceCurvePctOf(base.content, tribe, job),
-        write: pctText,
-        note: (_, pct) =>
-          formatMessage(copy().notes.workshopLearning, { pct: numberText((PERCENT * PERCENT) / pct) }),
+        write: modifierText,
+        note: () => copy().notes.workshops,
       }),
     ),
   carryFreeGoods: (base) => {
@@ -124,14 +112,17 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       acrossNations(base, (traits) => traits.carryFreeGoods[job] ?? []).flatMap((good) =>
         differencesOf(base, {
           group: 'economy',
-          label: copy().rows.loadedStep,
+          label: copy().rows.loadPenalty,
           holder: jobSubject(base, job),
           // A catch is raw food, which the window only knows as the dish it becomes: the trade says enough.
           subjects: base.goodByType.get(good)?.typeId === good ? [goodSubject(base, good)] : [],
           better: 'lower',
           standard: CARRY_STEP_EXTRA_SECONDS,
           read: (tribe) => (systems.carriesFree(content, tribe, job, good) ? 0 : CARRY_STEP_EXTRA_SECONDS),
-          write: (seconds) => (seconds === 0 ? secondsText(0) : preciseSecondsText(seconds)),
+          write: (seconds) =>
+            seconds === 0
+              ? copy().values.none
+              : formatMessage(copy().values.perStep, { value: preciseSecondsText(seconds) }),
         }),
       ),
     );
@@ -141,7 +132,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       differencesOf(base, {
         group: 'economy',
         label: copy().rows.carryUnits,
-        holder: jobSubject(base, job),
+        subjects: [jobSubject(base, job)],
         relative: true,
         standard: components.CARRY_CAPACITY,
         read: (tribe) => nationOf(base, tribe)?.carryUnits[job] ?? components.CARRY_CAPACITY,
@@ -151,21 +142,20 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
   buildCarryUnits: (base) =>
     differencesOf(base, {
       group: 'economy',
-      label: copy().rows.buildCarryUnits,
+      label: copy().rows.carryUnits,
+      subjects: [plainSubject(copy().aspects.buildMaterial)],
       relative: true,
       standard: components.CARRY_CAPACITY,
       read: (tribe) => nationOf(base, tribe)?.buildCarryUnits ?? components.CARRY_CAPACITY,
       write: numberText,
-      note: () => copy().notes.buildCarryUnits,
     }),
   huntCadaverPct: (base) =>
     differencesOf(base, {
       group: 'economy',
       label: copy().rows.huntYield,
-      holder: jobSubject(base, JOB_HUNTER),
       standard: PERCENT,
       read: (tribe) => systems.huntCadaverPctOf(base.content, tribe),
-      write: pctText,
+      write: modifierText,
       note: () => copy().notes.huntYield,
     }),
   jobSightNodes: (base) =>
@@ -183,7 +173,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
   houseAnyGround: (base) =>
     acrossNations(base, (traits) => traits.houseAnyGround).flatMap((house) =>
       differencesOf(base, {
-        group: 'economy',
+        group: 'buildings',
         label: copy().rows.ground,
         holder: houseSubject(base, house),
         standard: 0,
@@ -209,29 +199,25 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
   soldierWalkDrainPct: (base) =>
     differencesOf(base, {
       group: 'soldiers',
-      label: copy().rows.marchDrain,
+      label: copy().rows.fatigue,
+      holder: plainSubject(copy().aspects.march),
       better: 'lower',
       standard: PERCENT,
       read: (tribe) => systems.soldierWalkDrainPctOf(base.content, tribe),
-      write: pctText,
+      write: modifierText,
     }),
   fightExperiencePct: (base) =>
     differencesOf(base, {
-      group: 'soldiers',
-      label: copy().rows.fightLearning,
+      group: 'experience',
+      label: copy().rows.experience,
+      holder: plainSubject(copy().aspects.fight),
       standard: PERCENT,
       read: (tribe) => systems.fightExperiencePctOf(base.content, tribe),
-      write: pctText,
-      note: () =>
-        formatMessage(copy().notes.fightLearning, {
-          full: numberText(CAP_POINTS),
-          dealt: numberText(systems.FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL),
-          taken: numberText(systems.FIGHT_EXPERIENCE_TAKEN_PCT_AT_FULL),
-        }),
+      write: modifierText,
     }),
   soldierDrillLimit: (base) =>
     differencesOf(base, {
-      group: 'soldiers',
+      group: 'experience',
       label: copy().rows.drillLimit,
       relative: true,
       standard: systems.COIN_DRILL_LIMIT,
@@ -252,7 +238,7 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
         better: 'lower',
         standard: PERCENT,
         read: (tribe) => soldierTraitsOfTribe(base, tribe)?.damageTakenPct[target.column] ?? PERCENT,
-        write: pctText,
+        write: modifierText,
       }),
     );
     // A cut that holds in every armour needs no list of them.
@@ -276,7 +262,7 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
       standard: PERCENT,
       read: (tribe) =>
         Math.round((stepSeconds(0) * PERCENT) / stepSeconds(0, true, soldierTraitsOfTribe(base, tribe))),
-      write: pctText,
+      write: modifierText,
       note: (tribe) =>
         formatMessage(copy().notes.marchPace, {
           own: preciseSecondsText(stepSeconds(0, true, soldierTraitsOfTribe(base, tribe))),
@@ -290,7 +276,7 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
       better: 'lower',
       standard: PERCENT,
       read: (tribe) => soldierTraitsOfTribe(base, tribe)?.equipmentWeightPct ?? PERCENT,
-      write: pctText,
+      write: modifierText,
     }),
 };
 
@@ -299,7 +285,7 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'breedsEveryPair' | 'practiceHous
     const houses = [...new Set(base.content.tribes.flatMap((tribe) => tribe.practiceHouses))];
     return houses.flatMap((house) =>
       differencesOf(base, {
-        group: 'economy',
+        group: 'experience',
         label: copy().rows.practice,
         holder: houseSubject(base, house),
         standard: 0,
@@ -331,8 +317,9 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'breedsEveryPair' | 'practiceHous
 const CLIP_ROWS: readonly RuleRows[] = [
   (base) =>
     differencesOf(base, {
-      group: 'soldiers',
-      label: copy().rows.drillPoints,
+      group: 'experience',
+      label: copy().rows.experience,
+      holder: plainSubject(copy().aspects.drill),
       read: (tribe) => {
         const clip = systems.coinDrillClip(base.content, systems.playedIdentity(tribe, JOB_SOLDIER_UNARMED));
         return clip === undefined ? undefined : systems.coinDrillPointsOf(clip);
@@ -343,10 +330,12 @@ const CLIP_ROWS: readonly RuleRows[] = [
   (base) =>
     differencesOf(base, {
       group: 'soldiers',
-      label: copy().rows.fightDrain,
+      label: copy().rows.fatigue,
+      holder: plainSubject(copy().aspects.ownBlows),
       better: 'lower',
       read: (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe),
-      write: (pct) => formatMessage(copy().values.perMinute, { value: pctText(pct) }),
+      write: (pct) =>
+        pct === 0 ? copy().values.none : formatMessage(copy().values.perMinute, { value: pctText(pct) }),
       note: () => copy().notes.fightDrain,
     }),
   (base) =>

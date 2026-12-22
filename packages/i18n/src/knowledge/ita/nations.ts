@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Confronto tra i popoli',
-      lead: 'La tabella mostra ogni regola in cui i popoli differiscono. Un punto significa che il popolo segue lo standard. Clicca su un popolo: la sua pagina mostra le spiegazioni e i danni contro ogni armatura.',
+      lead: 'Il riferimento sono i Vichinghi. I dettagli sono nella pagina di ogni popolo.',
       blocks: [
         {
           data: 'nations',

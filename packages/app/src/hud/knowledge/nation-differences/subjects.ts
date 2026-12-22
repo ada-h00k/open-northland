@@ -3,6 +3,9 @@ import { type CombatTarget, targetName } from '../combat.js';
 import { shownJobName } from '../entry-blocks.js';
 import type { DifferenceSubject } from './model.js';
 
+/** What a rule applies to where that has no page of its own: a march, a drill. */
+export const plainSubject = (text: string): DifferenceSubject => ({ text, entry: null });
+
 export function goodSubject(base: KnowledgeBase, goodType: number): DifferenceSubject {
   const good = base.goodByType.get(goodType);
   return good === undefined

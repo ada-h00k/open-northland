@@ -1,3 +1,4 @@
+import { VIKING } from '@open-northland/content/catalog/buildings';
 import { describe, expect, it } from 'vitest';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { nationDifferences, verdictOf } from '../../../src/hud/knowledge/nation-differences/index.js';
@@ -16,11 +17,8 @@ describe.runIf(hasRealIr())('the nations of the served content', () => {
         name,
       ).toBe(true);
     }
-    // The page calls the standard what most nations have.
-    for (const { label, standard, values } of rows) {
-      const shared = [...values.values()].filter((value) => value.amount === standard.amount).length;
-      expect(shared * 2, label).toBeGreaterThan(values.size);
-    }
+    // The Vikings are what the others are measured by: their column holds gains alone.
+    expect(rows.filter((row) => verdictOf(row, VIKING) === 'worse').map((row) => row.label)).toEqual([]);
     const names = rows.flatMap((row) => [row.holder, ...row.subjects].flatMap((it) => it?.text ?? []));
     expect(names.filter((name) => BARE_ID.test(name))).toEqual([]);
   });

@@ -1,43 +1,60 @@
+import { VIKING } from '@open-northland/content/catalog/buildings';
+import { messages } from '@open-northland/i18n';
 import type { KnowledgeBase, KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
 import { buildingHitpoints } from '../base.js';
+import { stepsText, wholeText } from '../entry-format.js';
 import { nationHas } from '../nations.js';
-import type { Verdict } from './model.js';
+import { differencesOf, type NationDifference } from './model.js';
+import { houseSubject } from './subjects.js';
 
-/** What each nation's own house of a type sets: its hit points, or the map points it stands on. */
+/** What each nation's own house of a type sets: the map points it stands on, or its hit points. */
 export type HouseMeasure = 'ground' | 'health';
 
-export interface HouseDifference {
-  readonly house: KnowledgeBuilding;
-  /** By tribe type; a nation without the house is absent. */
-  readonly amounts: ReadonlyMap<number, number>;
-}
+const HOUSE_MEASURES: readonly HouseMeasure[] = ['ground', 'health'];
+const BETTER = { ground: 'lower', health: 'higher' } as const;
 
 const READ: Readonly<Record<HouseMeasure, (house: KnowledgeBuilding, tribe: number) => number | null>> = {
   ground: (house, tribe) => house.houses.get(tribe)?.footprint?.blocked.length || null,
   health: buildingHitpoints,
 };
 
-/** The houses `measure` sets apart between the nations that build them. */
-export function houseDifferences(base: KnowledgeBase, measure: HouseMeasure): readonly HouseDifference[] {
+/** A row per house `measure` sets apart, against the Vikings' own; one they do not build is judged by none. */
+export function houseDifferences(base: KnowledgeBase, measure: HouseMeasure): readonly NationDifference[] {
   return base.buildings.flatMap((house) => {
-    const amounts = new Map<number, number>();
-    for (const { typeId } of base.tribes) {
-      const amount = READ[measure](house, typeId);
-      if (amount !== null && nationHas(base, { kind: 'building', id: house.id }, typeId)) {
-        amounts.set(typeId, amount);
-      }
-    }
-    return new Set(amounts.values()).size > 1 ? [{ house, amounts }] : [];
+    const read = (tribe: number): number | undefined =>
+      nationHas(base, { kind: 'building', id: house.id }, tribe)
+        ? (READ[measure](house, tribe) ?? undefined)
+        : undefined;
+    const viking = read(VIKING);
+    return differencesOf(base, {
+      group: 'buildings',
+      label: house.name,
+      holder: houseSubject(base, house.typeId),
+      better: viking === undefined ? 'neither' : BETTER[measure],
+      relative: true,
+      ...(viking === undefined ? {} : { standard: viking }),
+      read,
+      write: wholeText,
+    });
   });
 }
 
-/** Whether `tribe` has the best or the worst of the row, unless most nations share it. */
-export function houseVerdict({ amounts }: HouseDifference, measure: HouseMeasure, tribe: number): Verdict {
-  const own = amounts.get(tribe);
-  const all = [...amounts.values()];
-  if (own === undefined || all.filter((amount) => amount === own).length * 2 > all.length) return 'same';
-  const [best, worst] =
-    measure === 'health' ? [Math.max(...all), Math.min(...all)] : [Math.min(...all), Math.max(...all)];
-  if (own === best) return 'better';
-  return own === worst ? 'worse' : 'same';
+/** What a nation's house measures on average over the houses that differ and every nation builds. */
+export function averageHouses(base: KnowledgeBase): readonly NationDifference[] {
+  const { averageGround, averageHealth } = messages().knowledge.entry.nation.rows;
+  return HOUSE_MEASURES.flatMap((measure) => {
+    const shared = houseDifferences(base, measure).filter((row) => row.values.size === base.tribes.length);
+    if (shared.length === 0) return [];
+    const average = (tribe: number): number =>
+      Math.round(shared.reduce((sum, row) => sum + (row.values.get(tribe)?.amount ?? 0), 0) / shared.length);
+    return differencesOf(base, {
+      group: 'buildings',
+      label: measure === 'ground' ? averageGround : averageHealth,
+      better: BETTER[measure],
+      relative: true,
+      standard: average(VIKING),
+      read: average,
+      write: measure === 'ground' ? (points) => stepsText(points) : wholeText,
+    });
+  });
 }
