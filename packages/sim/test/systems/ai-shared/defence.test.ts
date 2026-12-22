@@ -495,6 +495,8 @@ describe('ai defence - the sortie', () => {
 });
 
 describe('ai defence - the soldier list', () => {
+  const HERO = 1;
+
   function enlistments(commands: readonly Command[]): Entity[] {
     return commands.flatMap((c) => (c.kind === 'setRegeneration' && !c.enabled ? [c.entity] : []));
   }
@@ -516,6 +518,15 @@ describe('ai defence - the soldier list', () => {
     expect(enlistments(first)).toEqual([...band, archer]);
     apply(sim, first);
     expect(enlistments(run(sim))).toEqual([]);
+  });
+
+  it('leaves out a hero, who refuses the order', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    const [hero, soldier] = spawn(sim, 2, { x: BARRACKS.x - 2, y: BARRACKS.y + 2 }, SPEARMAN);
+    if (hero === undefined) throw new Error('setup: the hero spawn was refused');
+    sim.world.add(hero, Hero, { hero: HERO });
+    expect(enlistments(run(sim))).toEqual([soldier]);
   });
 });
 
