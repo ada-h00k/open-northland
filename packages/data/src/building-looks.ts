@@ -90,8 +90,7 @@ export interface BuildingLookResolver {
 
 const FIRST_STAGE = 0;
 
-/** A pair's default look, in pack order: the one a nation builds. The pipeline guarantees that a pair's
- *  unnamed look is this one. */
+/** A pair's default look, in pack order: the one a nation builds. */
 export function defaultLook<L extends { readonly mapOnly?: boolean | undefined }>(
   pair: readonly L[],
 ): L | undefined {
@@ -105,6 +104,26 @@ export function variantLook<
 >(pair: readonly L[], variant: string | undefined): L | undefined {
   const same = variant === undefined ? undefined : pair.find((look) => look.variant === variant);
   return same ?? defaultLook(pair);
+}
+
+/** The look of `pair`, the next tier's looks in the same set, that a house of look `from` rises to: the
+ *  one of the same variant id (the unnamed one for an unnamed house), else one its own house record draws
+ *  there, else the pair's {@link defaultLook}. A map's original house so keeps its record's line where
+ *  the set builds the type as another look. */
+export function nextTierLook<
+  L extends {
+    readonly variant?: string | undefined;
+    readonly mapOnly?: boolean | undefined;
+    readonly record: { readonly tribeId: number; readonly editName: string };
+  },
+>(pair: readonly L[], from: Pick<L, 'variant' | 'record'>): L | undefined {
+  return (
+    pair.find((look) => look.variant === from.variant) ??
+    pair.find(
+      (look) => look.record.tribeId === from.record.tribeId && look.record.editName === from.record.editName,
+    ) ??
+    defaultLook(pair)
+  );
 }
 
 function key(...parts: readonly (string | number)[]): string {

@@ -639,8 +639,6 @@ removes one. The pipeline stops on a pack without the file or with one that brea
 | record and type | named by at most one look |
 | `mapOnly` | the look is placed by maps and scripts, never offered in a build menu |
 | upgrade | the upgrade target of a type in a set is in the set, unless the set's nation may not build it (`allowhouse`): that nation's houses stop a level lower |
-| variant lines | a look's family body holds the body of every look its variant line reaches up the upgrade chain (below) |
-| unnamed look | a pair's look without `variant` is its first look that is not `mapOnly` |
 | stages | a look with more than one stage draws a type on no upgrade chain |
 | sets without a nation | their types have no workers, recipes, stock, shelter, vehicle or collect action |
 | footprint and hit points | every look of a type has both, or no look of the type has either (see below) |
@@ -649,11 +647,14 @@ removes one. The pipeline stops on a pack without the file or with one that brea
 
 Look order is palette order; a pair's first look that is not `mapOnly` is its default, the one the
 nation builds. A nation builds a type from its own set, else from the first set without a nation. An
-upgrade keeps the house's variant where the next tier has it, else takes that tier's default look. A
-record no look names cannot be placed by a map.
+upgrade keeps the house's variant where the next tier has it (the unnamed look for an unnamed house),
+else takes the look its own house record draws there, else that tier's default look, so a map's original
+house keeps its record's line where the set builds the type as another look. A record no look names
+cannot be placed by a map.
 
-A look stands on its record's ground; its reserved zone also covers the default looks up its upgrade
-chain, so a house keeps clear the ground it grows into.
+A look stands on its record's ground; its reserved zone also covers the looks its line reaches up its
+upgrade chain, and below it the looks of its own record, else the default looks, so a house keeps clear
+the ground it grows into and a map's original house no more.
 
 A look has its record's own hit points (`logichitpoints <level> <points>`) and cost
 (`LogicConstructionGoods <level> <good> <good> …`, a good repeated for each unit), both at its first

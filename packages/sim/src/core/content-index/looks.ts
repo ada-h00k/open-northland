@@ -3,7 +3,7 @@ import {
   type ContentSet,
   defaultLook,
   type GoodQuantity,
-  variantLook,
+  nextTierLook,
 } from '@open-northland/data';
 import { byKey } from './by-key.js';
 
@@ -89,9 +89,8 @@ export function lookTables(content: ContentSet): LookTables {
 
 const NO_UPGRADES: ReadonlyMap<number, LookEntry> = new Map();
 
-/** The looks `look` takes up its type's upgrade chain, one tier at a time: at each tier the look of the
- *  same variant in its own set ({@link variantLook}). Content validation gives every tier a look there;
- *  the line stops at a tier the set lacks and at a chain that loops. */
+/** The looks `look` takes up its type's upgrade chain, one tier at a time, in its own set
+ *  ({@link nextTierLook}). The line stops at a tier the set lacks and at a chain that loops. */
 function upgradeLine(
   look: LookEntry,
   pairs: LookTables['pairs'],
@@ -102,7 +101,7 @@ function upgradeLine(
   for (let tier = upgradeTargetOf.get(look.typeId); tier !== undefined; tier = upgradeTargetOf.get(tier)) {
     if (tier === look.typeId || line?.has(tier) === true) break;
     const pair = pairs.get(at.set)?.get(tier);
-    const next = pair === undefined ? undefined : variantLook(pair, at.variant);
+    const next = pair === undefined ? undefined : nextTierLook(pair, at);
     if (next === undefined) break;
     line ??= new Map();
     line.set(tier, next);

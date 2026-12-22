@@ -214,7 +214,7 @@ describe('building sets', () => {
     ]);
   });
 
-  it("stands each look on its record's first stage, widened over its chain's default looks in the set", () => {
+  it("stands each look on its record's first stage, widened over the looks of its chain in the set", () => {
     const [home0, home1, stone, hall, wall] = parseBuildingSets(doc(), SOURCES).buildingLooks;
 
     const chainBody = [cell(0, 0), cell(0, 1)];
@@ -226,7 +226,7 @@ describe('building sets', () => {
     expect([hall?.footprint, hall?.hitpoints]).toEqual([HALL_GROUND, HALL_HP]);
   });
 
-  it("widens another look of a chained pair over its own pair's default look too", () => {
+  it("widens a map-only look of a chained pair over the line it rises along, not its pair's default", () => {
     const withTower = doc();
     vikingLooks(withTower).push(viking('viking tower', 'home_level_00', { variant: 'tower', mapOnly: true }));
     const sources = {
@@ -245,7 +245,8 @@ describe('building sets', () => {
       (look) => look.variant === 'tower',
     );
 
-    const towerBody = [cell(0, 0), cell(0, 1), cell(6, 6)];
+    // The tower rises to the home's second level, the default it reaches; its own pair's default stays out.
+    const towerBody = [cell(0, 1), cell(6, 6)];
     expect(tower?.footprint).toEqual({ ...TOWER_GROUND, familyBody: towerBody, reserved: towerBody });
     expect(tower?.hitpoints).toBe(HALL_HP);
   });
@@ -357,32 +358,6 @@ describe('building sets', () => {
     });
   });
 
-  it('refuses a variant line whose next body leaves the family body of the look it upgrades from', () => {
-    const towerLine = (upperGround: BuildingFootprint): BuildingSetSources => ({
-      ...SOURCES,
-      buildingBobs: [
-        ...SOURCES.buildingBobs,
-        { tribeId: VIKING, editName: 'viking tower', level: 0, typeId: HOME_0 },
-        { tribeId: VIKING, editName: 'viking tower', level: 1, typeId: HOME_1 },
-      ],
-      houseRecords: [
-        ...SOURCES.houseRecords,
-        record('viking tower', HOME_0, [[FIRST_LEVEL, TOWER_GROUND, HALL_HP]]),
-        record('viking tower', HOME_1, [[SECOND_LEVEL, upperGround, HALL_HP]]),
-      ],
-    });
-    const withTowers = doc();
-    vikingLooks(withTowers).push(
-      viking('viking tower', 'home_level_00', { variant: 'tower', mapOnly: true }),
-      viking('viking tower', 'home_level_01', { variant: 'tower', mapOnly: true }),
-    );
-
-    expect(() => parseBuildingSets(withTowers, towerLine(TOWER_GROUND))).not.toThrow();
-    expect(() => parseBuildingSets(withTowers, towerLine(ground(cell(7, 7))))).toThrow(
-      /look "viking\/home_level_00#tower" upgrades into "viking\/home_level_01#tower", whose body leaves its family body/,
-    );
-  });
-
   it('refuses a look without the footprint or hit points another look of its type has', () => {
     const withoutHall = {
       ...SOURCES,
@@ -395,6 +370,21 @@ describe('building sets', () => {
     const bareWall = { ...SOURCES, houseRecords: SOURCES.houseRecords.filter((r) => r.editName !== 'Mur h') };
     const wall = parseBuildingSets(doc(), bareWall).buildingLooks.at(-1);
     expect([wall?.footprint, wall?.hitpoints]).toEqual([undefined, undefined]);
+  });
+
+  it("keeps a map's unnamed look behind the variant its nation now builds, on its own hit points", () => {
+    const d = doc();
+    const hall = vikingLooks(d)[3];
+    const stone = vikingLooks(d)[2];
+    if (hall === undefined || stone === undefined) throw new Error('fixture lost its temples');
+    delete hall.variant;
+    vikingLooks(d).splice(2, 2, hall, stone);
+    hall.mapOnly = true;
+    const temples = parseBuildingSets(d, SOURCES).buildingLooks.filter((look) => look.typeId === TEMPLE);
+    expect(temples.map((look) => [look.variant, look.mapOnly, look.hitpoints])).toEqual([
+      [undefined, true, HALL_HP],
+      ['stone', undefined, TEMPLE_HP],
+    ]);
   });
 
   it('refuses a staged look of a type on an upgrade chain', () => {

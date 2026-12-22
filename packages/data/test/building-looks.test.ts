@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type BuildingLookRows, buildingLooks, defaultLook, variantLook } from '../src/building-looks.js';
+import {
+  type BuildingLookRows,
+  buildingLooks,
+  defaultLook,
+  nextTierLook,
+  variantLook,
+} from '../src/building-looks.js';
 
 const VIKING = 1;
 const FRANK = 2;
@@ -154,5 +160,25 @@ describe('building looks', () => {
     expect(variantLook(pair, 'patrician')).toBe(pair[2]);
     expect(variantLook(pair, 'gabled')).toBe(pair[1]);
     expect(variantLook(pair, undefined)).toBe(pair[1]);
+  });
+
+  it("raises a house to its variant's look, else its own record's, else the default", () => {
+    const original = { tribeId: VIKING, editName: 'viking home' };
+    const remade = { tribeId: VIKING, editName: 'viking home remade' };
+    const nextTier: {
+      readonly variant?: string | undefined;
+      readonly mapOnly?: boolean;
+      readonly record: typeof original;
+    }[] = [
+      { variant: 'remade', record: remade },
+      { mapOnly: true, record: original },
+      { mapOnly: true, variant: 'tower', record: { tribeId: VIKING, editName: 'viking tower' } },
+    ];
+    expect(nextTierLook(nextTier, { variant: 'tower', record: original })).toBe(nextTier[2]);
+    expect(nextTierLook(nextTier, { variant: undefined, record: remade })).toBe(nextTier[1]);
+    expect(nextTierLook(nextTier, { variant: 'house', record: original })).toBe(nextTier[1]);
+    expect(
+      nextTierLook(nextTier, { variant: 'house', record: { tribeId: FRANK, editName: 'frank home' } }),
+    ).toBe(nextTier[0]);
   });
 });

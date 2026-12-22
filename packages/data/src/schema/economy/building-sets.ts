@@ -28,9 +28,9 @@ export const BuildingLook = z.strictObject({
   stageLevels: z.array(z.number().int().nonnegative()).min(1),
   /** Placed by maps and scripts only, never offered in a build menu. */
   mapOnly: z.literal(true).optional(),
-  /** The record's ground at the first stage, its family body and reserved zone widened over the default
-   *  looks of every type of the type's upgrade chain in the set; absent for a type no record gives a
-   *  footprint. */
+  /** The record's ground at the first stage, its family body and reserved zone widened over a look of
+   *  every other type of the type's upgrade chain in the set (the pipeline's `withLookValues`); absent
+   *  for a type no record gives a footprint. */
   footprint: BuildingFootprint.optional(),
   /** The record's max hitpoints at the first stage. */
   hitpoints: z.number().int().positive().optional(),
