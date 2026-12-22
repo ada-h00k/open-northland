@@ -412,9 +412,9 @@ export interface IndustryWant {
   readonly upTo: number;
 }
 
-/** The holy oil a seat or a colony with druids keeps for its temple (authored): its store of five, which
+/** The holy oil a colony with druids keeps for its temple (authored): its store of five, which
  *  its blessing burns (owner ruling), and a unit spare, the first of them for its bill. */
-export const TEMPLE_OIL_UNITS = 6;
+const TEMPLE_OIL_UNITS = 6;
 /** The holy oil a temple's bill takes: all a colony without druids wants, since nobody there carries more
  *  to the temple and its blessing ends with that unit. */
 export const TEMPLE_BILL_OIL_UNITS = 1;

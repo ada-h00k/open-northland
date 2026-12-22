@@ -37,8 +37,8 @@ import { isLiveFighter, unitPoints } from '../points.js';
 // scored against what it believes defends it. Every figure is authored; the source basis is the owner's
 // ruling that a raid hits gatherers at the edge of a base, from the side, away from towers and armies.
 
-/** What a gatherer the seat sees is worth to a raid, in fighter points (authored): about four short
- *  swordsmen, so a lone tower's believed garrison outweighs it. */
+/** What a gatherer the seat sees is worth to a raid, in fighter points (authored): about one short
+ *  swordsman, so a lone tower's believed garrison outweighs it. */
 const RAID_GATHERER_VALUE = 100;
 /** What a remembered economy building is worth, its gatherers unseen (authored): below a seen gatherer. */
 const RAID_ECONOMY_BUILDING_VALUE = 60;
