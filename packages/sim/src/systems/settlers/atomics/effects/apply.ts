@@ -1,5 +1,4 @@
 import {
-  Crop,
   type CurrentAtomic,
   clearNeedOrder,
   DeferredOrder,
@@ -7,9 +6,6 @@ import {
   FROST_AFTER_THAW,
   Frost,
   ownerOf,
-  recordGoods,
-  recordWorkerOutput,
-  spendProductionCount,
 } from '../../../../components/index.js';
 import { assertNever } from '../../../../core/brand.js';
 import type { Entity, World } from '../../../../ecs/world.js';
@@ -18,16 +14,13 @@ import type { SystemContext } from '../../../context.js';
 import { advanceConstructionLabor, trainBySwing } from '../../../economy/construction.js';
 import { applySow, applyWater } from '../../../economy/fields.js';
 import { repairStructure } from '../../../economy/repair.js';
-import { slowedStrokes, strokeWearsTool } from '../../../economy/work-slowdown.js';
 import { wearWornTool } from '../../../equipment/index.js';
 import { drinkSip, seasonMeal } from '../../../lifecycle/needs/index.js';
 import {
   grantCarryExperience,
   grantProfessionExperience,
   grantWorkExperience,
-  WHOLE_WORK,
 } from '../../../progression/index.js';
-import { isStrokeCountedAtomic, trySettlerIdentity } from '../../../readviews/index.js';
 import { erectSignpost } from '../../../signposts/index.js';
 import {
   fetchFromTradeShip,
@@ -48,15 +41,10 @@ import { serveDrillRepetition } from '../../drives/training.js';
 import {
   dropCarriedLoad,
   equipFromStore,
-  harvestFromNode,
-  harvestStrokesPerUnit,
-  harvestWorkShare,
+  landHarvestStroke,
   loadVehicleHold,
-  PICKUP_STROKES_PER_UNIT,
   pickupBend,
   pileupIntoStore,
-  recordHarvestPace,
-  strokesLanded,
   unequipWornGood,
   unloadVehicleHold,
 } from './goods/index.js';
@@ -76,45 +64,8 @@ export function applyEffect(
 ): number | undefined {
   const effect = atomic.effect;
   switch (effect.kind) {
-    // Original behavior: a split-up or transform clip is one stroke of the worker's per-unit count and
-    // wears the tool; a pickup clip takes a unit outright. Each unit it frees spends one of the gatherer's
-    // own counter for the good, and the stroke that frees them counts as one work toward the unlocks. The
-    // work slowdown multiplies the strokes and wears the tool on one in N of them.
-    case 'harvest': {
-      const identity = trySettlerIdentity(world, ctx.content, settler);
-      const strokeCounted =
-        identity !== undefined && isStrokeCountedAtomic(ctx.content, identity, atomic.atomicId);
-      const strokes = strokeCounted
-        ? harvestStrokesPerUnit(world, ctx, settler, effect.goodType)
-        : PICKUP_STROKES_PER_UNIT;
-      // Read before the stroke: the reap that completes a field removes it.
-      const field = world.has(effect.resource, Crop);
-      const units = harvestFromNode(
-        world,
-        ctx,
-        settler,
-        effect.resource,
-        effect.goodType,
-        slowedStrokes(world, strokes),
-      );
-      // Read before the wear: the stroke that breaks the tool was still struck with it.
-      if (strokeCounted && units > 0) recordHarvestPace(world, ctx, settler, effect.goodType, strokes);
-      if (strokeCounted && strokeWearsTool(world, strokesLanded(world, effect.resource))) {
-        wearWornTool(world, ctx, settler);
-      }
-      if (units > 0) {
-        // A field's time goes to sowing and watering, so its reap trains whole; other strokes train each.
-        const share =
-          strokeCounted && !field
-            ? harvestWorkShare(world, ctx, settler, effect.goodType, strokes)
-            : WHOLE_WORK;
-        grantWorkExperience(world, ctx, settler, effect.goodType, 1, share);
-        spendProductionCount(world, settler, effect.goodType, units);
-        recordGoods(world, ownerOf(world, settler), 'goodsProduced', effect.goodType, units);
-        recordWorkerOutput(world, settler, ctx.tick, effect.goodType, units);
-      }
-      return units;
-    }
+    case 'harvest':
+      return landHarvestStroke(world, ctx, settler, effect, atomic.atomicId);
     // Fishing owns its multi-clip state machine in the executor; it never reaches the generic applier.
     case 'fish':
       return;

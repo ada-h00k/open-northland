@@ -6,12 +6,8 @@ export { EQUIP_FETCH_UNITS, equipFromStore, unequipWornGood } from './equip.js';
 export {
   continuesHarvest,
   fellStruckTree,
-  harvestFromNode,
-  harvestStrokesPerUnit,
-  harvestWorkShare,
-  PICKUP_STROKES_PER_UNIT,
+  landHarvestStroke,
   recordHarvestPace,
-  strokesLanded,
 } from './harvest.js';
 export {
   dropOrStackGood,

@@ -4,12 +4,17 @@ import {
   HarvestedBy,
   KilledBy,
   MineDeposit,
+  ownerOf,
   Position,
   Resource,
   ResourceLayers,
+  recordGoods,
+  recordWorkerOutput,
   Stump,
+  spendProductionCount,
   WorkFlag,
 } from '../../../../../components/index.js';
+import type { AtomicEffect } from '../../../../../core/atomic-effect.js';
 import { eventAt } from '../../../../../core/events.js';
 import type { Fixed } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
@@ -20,18 +25,22 @@ import { stampCarcassFootprint } from '../../../../economy/carcasses.js';
 import { landStrandedDrops } from '../../../../economy/goods-evict.js';
 import { OUTPUT_TENTHS_PER_UNIT } from '../../../../economy/production/bonus-output.js';
 import { isMushroom, scheduleMushroomRegrowth, scheduleTreeRegrowth } from '../../../../economy/regrowth.js';
-import { toolWorkFactorPct } from '../../../../equipment/index.js';
+import { slowedStrokes, strokeWearsTool } from '../../../../economy/work-slowdown.js';
+import { toolWorkFactorPct, wearWornTool } from '../../../../equipment/index.js';
 import { stampResourceFootprintOrFallback, unstampResourceFootprint } from '../../../../footprint/index.js';
 import {
+  grantWorkExperience,
   jobExperiencePercent,
   jobExperienceSteps,
   NOVICE_EXPERIENCE_PCT,
   strokesPerUnit,
   strokeWorkShare,
   trackFor,
+  WHOLE_WORK,
   type WorkShare,
   workRepeatsFor,
 } from '../../../../progression/index.js';
+import { isStrokeCountedAtomic, trySettlerIdentity } from '../../../../readviews/index.js';
 import { personJobOf } from '../../../../readviews/people/stage.js';
 import { recordWorkPace, recordWorkUnits } from '../../../../statistics/experience.js';
 import { addCarry } from './carry.js';
@@ -96,6 +105,45 @@ export function recordHarvestPace(
     toolWorkFactorPct(world, ctx, settler),
   );
   recordWorkPace(world, settler, track, novice, strokes);
+}
+
+/**
+ * Land a `harvest` clip on its node and answer the units it freed. Original behavior: a split-up or
+ * transform clip is one stroke of the worker's per-unit count and wears the tool; a pickup clip takes a
+ * unit outright. Each unit it frees spends one of the gatherer's own counter for the good, and the stroke
+ * that frees them counts as one work toward the unlocks. The work slowdown multiplies the strokes and
+ * wears the tool on one in N of them.
+ */
+export function landHarvestStroke(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  { resource, goodType }: Extract<AtomicEffect, { kind: 'harvest' }>,
+  atomicId: number,
+): number {
+  const identity = trySettlerIdentity(world, ctx.content, settler);
+  const strokeCounted = identity !== undefined && isStrokeCountedAtomic(ctx.content, identity, atomicId);
+  const strokes = strokeCounted
+    ? harvestStrokesPerUnit(world, ctx, settler, goodType)
+    : PICKUP_STROKES_PER_UNIT;
+  // Read before the stroke: the reap that completes a field removes it.
+  const field = world.has(resource, Crop);
+  const units = harvestFromNode(world, ctx, settler, resource, goodType, slowedStrokes(world, strokes));
+  // Read before the wear: the stroke that breaks the tool was still struck with it.
+  if (strokeCounted && units > 0) recordHarvestPace(world, ctx, settler, goodType, strokes);
+  if (strokeCounted && strokeWearsTool(world, strokesLanded(world, resource))) {
+    wearWornTool(world, ctx, settler);
+  }
+  if (units > 0) {
+    // A field's time goes to sowing and watering, so its reap trains whole; other strokes train each.
+    const share =
+      strokeCounted && !field ? harvestWorkShare(world, ctx, settler, goodType, strokes) : WHOLE_WORK;
+    grantWorkExperience(world, ctx, settler, goodType, 1, share);
+    spendProductionCount(world, settler, goodType, units);
+    recordGoods(world, ownerOf(world, settler), 'goodsProduced', goodType, units);
+    recordWorkerOutput(world, settler, ctx.tick, goodType, units);
+  }
+  return units;
 }
 
 /**
@@ -191,7 +239,7 @@ function strokeCompletesUnit(
 }
 
 /** The strokes landed on the unit `node` is part-way through; zero on a fresh unit or a node gone. */
-export function strokesLanded(world: World, node: Entity): number {
+function strokesLanded(world: World, node: Entity): number {
   const res = world.tryGet(node, Resource);
   if (res === undefined) return 0;
   const felling = world.tryGet(node, Felling);
