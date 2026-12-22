@@ -188,14 +188,15 @@ export function nearestHarvestableFor(
  * The nearest {@link GroundDrop} pile across `lists` whose good `pick` selects, with its rank
  * length. Every `targets.groundDrops` entry already carries GroundDrop+Stockpile+Position, so the scan
  * re-checks no markers. The good `pick` returns then faces the work-cell reachability, signpost and
- * sealed-pocket gates. Piles are resolved nearest node first under the scan's total order, so a pile
- * listed twice is harmless and the pick matches one scan over the lists' sorted union.
+ * sealed-pocket gates, and outside the ground whose piles he `knows` of, his goods search. Piles are
+ * resolved nearest node first under the scan's total order, so a pile listed twice is harmless and the
+ * pick matches one scan over the lists' sorted union.
  */
 function nearestDropFor(
   plan: PlannerContext,
   lists: readonly (readonly Entity[])[],
   pick: (e: Entity) => number | null,
-  within?: WorkBound,
+  { within, knows }: { readonly within?: WorkBound | undefined; readonly knows?: WorkBound } = {},
 ): { pile: Entity; goodType: number; cell: NodeId; dist: number } | null {
   const { world, ctx, terrain, here } = plan;
   const rank = rankFromSpot(plan.limit, here);
@@ -215,7 +216,11 @@ function nearestDropFor(
         terrain.xOf(here),
         terrain.yOf(here),
       );
-      passes = (node) => stance(node) && (goods === null || goods.allowsNode(node));
+      passes = (node) =>
+        stance(node) &&
+        (goods === null ||
+          (knows !== undefined && inWorkBound(terrain, knows, node)) ||
+          goods.allowsNode(node));
     }
     const stance = nearestEligibleStance(
       terrain,
@@ -294,30 +299,36 @@ export function nearestCollectablePileFor(
       if (harvestAtomic === undefined || !allowed.has(harvestAtomic)) return null; // not this job's trade
       return good;
     },
-    opts.within,
+    { within: opts.within },
   );
 }
 
 /**
  * The nearest ground drop whose {@link HarvestedBy} mark names this gatherer, with its rank length, or
  * null. Unlike {@link nearestCollectablePileFor}'s trade-wide scan it ignores every pile
- * the gatherer did not make: it carries only what it dug, unless a porter already walks to lift it.
+ * the gatherer did not make: it carries only what it dug, unless a porter already walks to lift it. Our
+ * rule: it knows where it left them, so inside its `workArea` it needs no goods search, as its harvest
+ * there needs none. A trunk falls a work offset past the stance it was felled from.
  */
 export function nearestOwnDropFor(
   plan: PlannerContext,
+  workArea: WorkBound,
 ): { pile: Entity; goodType: number; cell: NodeId; dist: number } | null {
   const { world, entity: gatherer, targets } = plan;
   const own = targets.ownDropsOf(gatherer);
   if (own === undefined) return null;
-  return nearestDropFor(plan, [own], (e) => {
-    const mark = world.tryGet(e, HarvestedBy);
-    if (mark === undefined || mark.by !== gatherer) return null; // not this gatherer's own drop
-    const good = lowestStockedGood(
-      world.get(e, Stockpile),
-      unclaimedGoodsAt(world, plan.ctx, plan.supply, e),
-    );
-    return good; // null when emptied, about to be reaped, or claimed whole by a porter
-  });
+  const reach = workArea.radius + contentIndex(plan.ctx.content).maxResourceWorkOffset;
+  return nearestDropFor(
+    plan,
+    [own],
+    (e) => {
+      const mark = world.tryGet(e, HarvestedBy);
+      if (mark === undefined || mark.by !== gatherer) return null; // not this gatherer's own drop
+      // Null when emptied, about to be reaped, or claimed whole by a porter.
+      return lowestStockedGood(world.get(e, Stockpile), unclaimedGoodsAt(world, plan.ctx, plan.supply, e));
+    },
+    { knows: { ...workArea, radius: reach } },
+  );
 }
 
 /** A resolved candidate, with the length it ranks at when its stance was ranked as the candidates are. */

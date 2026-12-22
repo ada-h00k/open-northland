@@ -16,6 +16,7 @@ import {
   nearestHarvestableFor,
   nearestOwnDropFor,
 } from '../../../../src/systems/settlers/targets/index.js';
+import type { WorkBound } from '../../../../src/systems/settlers/targets/resource-stances.js';
 import { GossipCandidates } from '../../../../src/systems/social/index.js';
 import { collectSupplyTally } from '../../../../src/systems/stores/index.js';
 import { testContent } from '../../../fixtures/content.js';
@@ -38,6 +39,11 @@ const WOOD = 1;
 const STONE = 4;
 const CHOP = 24;
 const MINE = 25;
+const CUT_CADAVER = 33;
+const WORK_AREA_RADIUS = 20;
+
+/** The farthest winner the growing-box edge sweep places, past several doublings of the first box. */
+const EDGE_SWEEP_MAX = 140;
 
 function newSim(): Simulation {
   return new Simulation({ seed: 1, content: testContent(), map: grassNodeMap(48, 32) });
@@ -46,6 +52,11 @@ function newSim(): Simulation {
 function node(sim: Simulation, hx: number, hy: number): NodeId {
   if (sim.terrain === undefined) throw new Error('fixture map missing');
   return sim.terrain.nodeAt(hx, hy);
+}
+
+/** A flag area round the seeker that holds every pile these scans place. */
+function workArea(plan: PlannerContext): WorkBound {
+  return { center: plan.here, radius: WORK_AREA_RADIUS };
 }
 
 function planFor(sim: Simulation, jobType: number, hx: number, hy: number): PlannerContext {
@@ -111,12 +122,12 @@ describe('claimed piles', () => {
     sim.world.add(near, HarvestedBy, { by: plan.entity });
     const porter = settlerAt(sim, { jobType: CIVILIST, tribe: VIKING, position: positionOfNode(6, 10) });
     const fresh = { ...plan, targets: collectTargets(sim.world, plan.ctx, plan.terrain) };
-    expect(nearestOwnDropFor(fresh)?.pile).toBe(near);
+    expect(nearestOwnDropFor(fresh, workArea(fresh))?.pile).toBe(near);
 
     fresh.supply.stampPickupClaim(porter, { source: near, goodType: STONE, amount: 1 });
 
     expect(nearestCollectablePileFor(fresh)?.pile).toBe(far);
-    expect(nearestOwnDropFor(fresh)).toBeNull();
+    expect(nearestOwnDropFor(fresh, workArea(fresh))).toBeNull();
   });
 });
 

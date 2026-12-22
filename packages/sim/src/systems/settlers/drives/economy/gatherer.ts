@@ -146,7 +146,7 @@ function planFlagGatherer(
   const { world, ctx, terrain, entity: e, here } = plan;
   const flagCell = interactionCell(world, ctx, terrain, flag.flag, here);
 
-  const own = nearestOwnDropFor(plan);
+  const own = nearestOwnDropFor(plan, { center: flagCell, radius: flag.radius });
   if (own !== null) {
     walkPickupBatch(plan, own.pile, own.goodType, own.cell);
     return true;
