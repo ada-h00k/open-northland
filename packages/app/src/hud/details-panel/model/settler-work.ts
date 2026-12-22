@@ -1,7 +1,12 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import { entityById, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import { buildingDef, buildingTitle } from '@open-northland/world/game/names';
-import { learningGateOf, num, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
+import {
+  buildingTypeOf,
+  learningGateOf,
+  num,
+  type SnapshotEntity,
+} from '@open-northland/world/game/snapshot/index';
 import { technologyLabel } from '@open-northland/world/game/technology';
 import {
   type BuildingDef,
@@ -164,6 +169,53 @@ export interface SettlerWorkModel {
 
 const NO_WORK: SettlerWorkModel = { place: null, production: null, lesson: null };
 
+/** The type of the building `id` names; undefined without one. */
+function buildingTypeAt(snapshot: WorldSnapshot, id: number | undefined): number | undefined {
+  const building = id === undefined ? undefined : entityById(snapshot, id);
+  return building === undefined ? undefined : buildingTypeOf(building);
+}
+
+/** A `TrainingOrder` with its lesson under way. */
+interface LessonOrder {
+  readonly house?: unknown;
+  readonly drillTicksLeft?: number;
+  readonly lesson: { readonly kind: 'job' | 'good' | 'practice'; readonly typeId: number };
+}
+
+function lessonOrderOf(comps: Comp): LessonOrder | undefined {
+  const order = comps.TrainingOrder as Partial<LessonOrder> | undefined;
+  return order?.lesson === undefined ? undefined : { ...order, lesson: order.lesson };
+}
+
+/** The work of a pupil: his school and the lesson, with how long it still takes. */
+function lessonWork(
+  ctx: UnitPanelModelContext,
+  snapshot: WorldSnapshot,
+  comps: Comp,
+  learningGate: number | null,
+  { house, drillTicksLeft, lesson: { kind, typeId } }: LessonOrder,
+): SettlerWorkModel {
+  const practice = kind === 'practice';
+  // Practice drills the trade held, so it reads as honing that trade, not as a course.
+  const lesson = formatMessage(practice ? messages().hud.practiceProgress : messages().hud.schoolProgress, {
+    target: technologyLabel(ctx, practice ? 'job' : kind, typeId),
+    seconds: Math.ceil(Math.max(0, drillTicksLeft ?? 0) / TICKS_PER_SECOND),
+  });
+  // A practising worker keeps his place of work and goes back to it, so the Work row stays there.
+  if (practice)
+    return { ...settlerWork(ctx, snapshot, { ...comps, TrainingOrder: undefined }, learningGate), lesson };
+  const school = num(house);
+  const type = buildingTypeAt(snapshot, school);
+  return {
+    place: {
+      id: school ?? null,
+      label: type === undefined ? messages().hud.schoolTitle : buildingTitle(ctx, type),
+    },
+    production: null,
+    lesson,
+  };
+}
+
 /**
  * The settler's place of work and what it makes there. A gatherer's goods follow the sim's forage
  * filter (what the workplace stocks, a good's edible form counting too), a craft operator's the
@@ -175,38 +227,8 @@ export function settlerWork(
   comps: Comp,
   learningGate: number | null,
 ): SettlerWorkModel {
-  const training = comps.TrainingOrder as
-    | {
-        house?: unknown;
-        drillTicksLeft?: number;
-        lesson?: { kind: 'job' | 'good' | 'practice'; typeId: number };
-      }
-    | undefined;
-  if (training?.lesson !== undefined) {
-    const { kind, typeId } = training.lesson;
-    const practice = kind === 'practice';
-    // Practice drills the trade held, so it reads as honing that trade, not as a course.
-    const lesson = formatMessage(practice ? messages().hud.practiceProgress : messages().hud.schoolProgress, {
-      target: technologyLabel(ctx, kind === 'practice' ? 'job' : kind, typeId),
-      seconds: Math.ceil(Math.max(0, training.drillTicksLeft ?? 0) / TICKS_PER_SECOND),
-    });
-    // A practising worker keeps his place of work and goes back to it, so the Work row stays there.
-    if (practice)
-      return { ...settlerWork(ctx, snapshot, { ...comps, TrainingOrder: undefined }, learningGate), lesson };
-    const house = num(training.house);
-    const houseType = num(
-      (entityById(snapshot, house ?? -1)?.components.Building as { buildingType?: unknown } | undefined)
-        ?.buildingType,
-    );
-    return {
-      place: {
-        id: house ?? null,
-        label: houseType === undefined ? messages().hud.schoolTitle : buildingTitle(ctx, houseType),
-      },
-      production: null,
-      lesson,
-    };
-  }
+  const pupil = lessonOrderOf(comps);
+  if (pupil !== undefined) return lessonWork(ctx, snapshot, comps, learningGate, pupil);
   const settlerComp = comps.Settler as { tribe?: unknown; jobType?: unknown } | undefined;
   const jobType = num(settlerComp?.jobType);
   const tribe = num(settlerComp?.tribe) ?? 0;
@@ -227,10 +249,7 @@ export function settlerWork(
   }
   const siteAssignment = comps.SiteAssignment as { site?: unknown; pinned?: unknown } | undefined;
   const pinnedSiteId = siteAssignment?.pinned === true ? num(siteAssignment.site) : undefined;
-  const pinnedType = num(
-    (entityById(snapshot, pinnedSiteId ?? -1)?.components.Building as { buildingType?: unknown } | undefined)
-      ?.buildingType,
-  );
+  const pinnedType = buildingTypeAt(snapshot, pinnedSiteId);
   if (pinnedSiteId !== undefined && pinnedType !== undefined) {
     return {
       place: { id: pinnedSiteId, label: buildingTitle(ctx, pinnedType) },
@@ -240,10 +259,7 @@ export function settlerWork(
   }
   const workplaceId = num((comps.JobAssignment as { workplace?: unknown } | undefined)?.workplace);
   if (workplaceId === undefined) return NO_WORK;
-  const rawType = num(
-    (entityById(snapshot, workplaceId)?.components.Building as { buildingType?: unknown } | undefined)
-      ?.buildingType,
-  );
+  const rawType = buildingTypeAt(snapshot, workplaceId);
   const def = buildingDef(ctx, rawType);
   const place: SettlerPlace = { id: workplaceId, label: buildingTitle(ctx, rawType) };
   if (!chooses) return { place, production: null, lesson: null };
