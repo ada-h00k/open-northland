@@ -98,6 +98,9 @@ export function parseDataManifest(value) {
   return manifest;
 }
 
+/** Files checked at once: a pack holds tens of thousands of small ones. */
+const PARALLEL_CHECKS = 16;
+
 export async function sha256File(path) {
   const hash = createHash('sha256');
   for await (const chunk of createReadStream(path)) hash.update(chunk);
@@ -123,11 +126,17 @@ export async function readDataPack(root) {
   const expected = new Set(['manifest.json', ...manifest.files.map((entry) => entry.path)]);
   if (paths.length !== expected.size || paths.some((path) => !expected.has(path)))
     throw new Error('Data pack inventory differs from manifest');
-  for (const entry of manifest.files) {
-    const path = join(root, entry.path);
-    if ((await lstat(path)).size !== entry.size || (await sha256File(path)) !== entry.sha256)
-      throw new Error(`Data file checksum mismatch: ${entry.path}`);
-  }
+  const files = manifest.files.values();
+  // The workers share one iterator, so each file is hashed once.
+  await Promise.all(
+    Array.from({ length: PARALLEL_CHECKS }, async () => {
+      for (const entry of files) {
+        const path = join(root, entry.path);
+        if ((await lstat(path)).size !== entry.size || (await sha256File(path)) !== entry.sha256)
+          throw new Error(`Data file checksum mismatch: ${entry.path}`);
+      }
+    }),
+  );
   if (!(await lstat(join(root, 'base', 'rules'))).isDirectory())
     throw new Error('Data pack lacks base/rules');
   await readCampaigns(root, manifest);
