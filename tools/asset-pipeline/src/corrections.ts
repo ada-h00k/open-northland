@@ -13,9 +13,7 @@ export const CORRECTIONS_DIR = fileURLToPath(new URL('../corrections/', import.m
  * One whole line of the file replaced by the `to` lines, none deleting it; with `every`, each line
  * spelled like `from`. With `section`, only lines inside the `[...]` block holding the one line spelled
  * `section` count, for a line that repeats verbatim across records. `line` (1-based) names the one
- * line instead, which must read `from`; the pinned hash keeps the number stable. With `through`, the
- * lines from `from` to the first line spelled `through` after it, in the same scope, are replaced as one;
- * in a CIF correction such a run is one whole record, header to last property, and is removed.
+ * line instead, which must read `from`; the pinned hash keeps the number stable.
  */
 interface LineEdit {
   readonly from: string;
@@ -24,7 +22,6 @@ interface LineEdit {
   readonly every: boolean;
   readonly section?: string;
   readonly line?: number;
-  readonly through?: string;
 }
 
 /** One placed landscape object: its `[GfxLandscape]` `EditName`, `lmlv` level and `lmlp` owner (null neutral). */
@@ -92,7 +89,7 @@ export interface UnappliedCorrection {
 }
 
 const CORRECTION_KEYS = ['reason', 'file', 'sha256', 'format', 'encoding', 'lines', 'objects'] as const;
-const LINE_EDIT_KEYS = ['from', 'to', 'every', 'section', 'line', 'through'] as const;
+const LINE_EDIT_KEYS = ['from', 'to', 'every', 'section', 'line'] as const;
 const OBJECT_EDIT_KEYS = ['hx', 'hy', 'from', 'to'] as const;
 const MAP_OBJECT_KEYS = ['type', 'level', 'owner'] as const;
 /** `lmlv` is a byte lane. */
@@ -203,22 +200,18 @@ export function decodedCorrections(
       const correction = byFile.get(file.toLowerCase());
       if (correction?.format !== 'cif') return lines;
       const fail = refuse(correction, bytes);
-      // A replaced property maps to its edit; every line of a removed record maps to null.
-      const edits = new Map<number, LineEdit | null>();
+      const edits = new Map<number, LineEdit>();
       for (const edit of correction.lines) {
         const index = (edit.line ?? 0) - 1;
-        const last = edit.through === undefined ? index : cifRecordEnd(lines, index, edit, fail);
-        if (edit.through === undefined && (lines[index]?.level !== 2 || lines[index]?.text !== edit.from))
+        if (lines[index]?.level !== 2 || lines[index]?.text !== edit.from)
           fail(`decoded line ${edit.line} is not the property "${edit.from}"`);
-        for (let i = index; i <= last; i++) {
-          if (edits.has(i)) fail(`two edits replace decoded line ${i + 1}`);
-          edits.set(i, edit.through === undefined ? edit : null);
-        }
+        if (edits.has(index)) fail(`two edits replace decoded line ${edit.line}`);
+        edits.set(index, edit);
       }
       const corrected = lines.flatMap((line, index) => {
         const edit = edits.get(index);
         if (edit === undefined) return [{ ...line }];
-        return edit === null ? [] : edit.to.map((text) => ({ level: 2, text }));
+        return edit.to.map((text) => ({ level: 2, text }));
       });
       marks.set(correction.id, null);
       return corrected;
@@ -233,30 +226,6 @@ export function decodedCorrections(
   };
 }
 
-/**
- * The index of the last line of the CIF record whose level-1 header `edit` names at `index`: the line
- * spelled `edit.through`, which must be the record's last. `fail` gets why the run is not one record.
- */
-function cifRecordEnd(
-  lines: readonly CifLine[],
-  index: number,
-  edit: LineEdit,
-  fail: (why: string) => never,
-): number {
-  const header = lines[index];
-  if (header?.level !== 1 || header.text !== edit.from)
-    fail(`decoded line ${edit.line} is not the record "${edit.from}"`);
-  let last = index + 1;
-  while (last < lines.length && lines[last]?.level !== 1 && lines[last]?.text !== edit.through) last++;
-  const end = lines[last];
-  if (end === undefined || end.level === 1)
-    fail(`the record at decoded line ${edit.line} holds no line "${edit.through}"`);
-  const next = lines[last + 1];
-  if (next !== undefined && next.level !== 1)
-    fail(`"${edit.through}" does not end the record at decoded line ${edit.line}`);
-  return last;
-}
-
 /** The corrected bytes, or why the correction no longer fits the file. */
 function applyCorrection(correction: LineCorrection, bytes: Uint8Array): Uint8Array | string {
   const actual = createHash('sha256').update(bytes).digest('hex');
@@ -265,28 +234,23 @@ function applyCorrection(correction: LineCorrection, bytes: Uint8Array): Uint8Ar
   }
   // latin1 maps each byte to one code unit, so every untouched line keeps its exact bytes.
   const lines = Buffer.from(bytes).toString('latin1').split('\n');
-  // A replaced line maps to its edit; the later lines of a `through` run map to null, removed.
-  const edits = new Map<number, LineEdit | null>();
+  const edits = new Map<number, LineEdit>();
   const decoder = correction.encoding === undefined ? undefined : new TextDecoder(correction.encoding);
   const text = lines.map((line) => {
     const bare = line.replace(/\r$/, '');
     return decoder === undefined ? bare : decoder.decode(Buffer.from(bare, 'latin1'));
   });
-  /** Claims the line at `index`, and with `through` the run after it up to `end`, or says why not. */
-  const claim = (edit: LineEdit, index: number, end: number): string | undefined => {
-    const last = edit.through === undefined ? index : text.indexOf(edit.through, index + 1);
-    if (last === -1 || last >= end) return `no line "${edit.through}" follows "${edit.from}"`;
-    for (let i = index; i <= last; i++) {
-      if (edits.has(i)) return `two edits replace the line "${text[i]}"`;
-      edits.set(i, i === index ? edit : null);
-    }
+  /** Claims the line at `index`, or says why not. */
+  const claim = (edit: LineEdit, index: number): string | undefined => {
+    if (edits.has(index)) return `two edits replace the line "${text[index]}"`;
+    edits.set(index, edit);
     return undefined;
   };
   for (const edit of correction.lines) {
     if (edit.line !== undefined) {
       const index = edit.line - 1;
       if (text[index] !== edit.from) return `line ${edit.line} does not read "${edit.from}"`;
-      const refused = claim(edit, index, text.length);
+      const refused = claim(edit, index);
       if (refused !== undefined) return refused;
       continue;
     }
@@ -300,14 +264,13 @@ function applyCorrection(correction: LineCorrection, bytes: Uint8Array): Uint8Ar
       return `"${edit.from}" matches ${at.length} lines${scope} instead of one`;
     }
     for (const index of at) {
-      const refused = claim(edit, index, range.end);
+      const refused = claim(edit, index);
       if (refused !== undefined) return refused;
     }
   }
   const corrected = lines.flatMap((line, index) => {
     const edit = edits.get(index);
     if (edit === undefined) return [line];
-    if (edit === null) return [];
     const eol = line.endsWith('\r') ? '\r' : '';
     return edit.to.map((replacement) => `${replacement}${eol}`);
   });
@@ -365,7 +328,7 @@ function parseCorrection(id: string, raw: unknown): SourceCorrection {
       (key) => !(LINE_EDIT_KEYS as readonly string[]).includes(key),
     );
     if (unknownEditKey !== undefined) fail(`unknown line edit key "${unknownEditKey}"`);
-    const { from, to, every, section, line, through } = edit as Record<string, unknown>;
+    const { from, to, every, section, line } = edit as Record<string, unknown>;
     const target = isText(to) ? [to] : Array.isArray(to) && to.every(isText) ? to : undefined;
     if (!isText(from) || target === undefined) {
       return fail(
@@ -390,19 +353,12 @@ function parseCorrection(id: string, raw: unknown): SourceCorrection {
       return fail('"line" is a 1-based line number, without "every" or "section"');
     }
     if (format === 'cif' && lineNumber === undefined) return fail('CIF edits require an explicit "line"');
-    if (through !== undefined && (!isText(through) || every !== undefined)) {
-      return fail('"through" is a line ending the replaced run, without "every"');
-    }
-    if (through !== undefined && format === 'cif' && target.length > 0) {
-      return fail('a CIF "through" run removes whole records, so its "to" is empty');
-    }
     return {
       from,
       to: bytes,
       every: every === true,
       ...(section === undefined ? {} : { section }),
       ...(lineNumber === undefined ? {} : { line: lineNumber }),
-      ...(through === undefined ? {} : { through }),
     };
   });
   return {
