@@ -374,7 +374,7 @@ export {
   WEAPON_MAIN_TYPE,
   WILDLIFE_DAMAGE_COLUMN,
 } from './readviews/combat.js';
-export { canEquipCategory, heroMayChangeSlot, tradeMayCarry } from './readviews/equip-pick.js';
+export { heroMayChangeSlot, tradeMayCarry } from './readviews/equip-pick.js';
 export {
   cookingWareOf,
   EDIBLE_FORM_BY_DISH,

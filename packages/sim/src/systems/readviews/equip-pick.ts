@@ -90,19 +90,15 @@ export function mayChangeEquipSlot(world: World, entity: Entity, group: EquipCat
   return mayChangeEquipment(world, entity);
 }
 
-/** Whether the trade may wear this equipment category in the original change-equipment window. */
-export function canEquipCategory(content: ContentSet, jobType: number | null, group: EquipCategory): boolean {
-  return fighterMayWear(isFighterJob(content, jobType), group);
-}
-
 /** Whether a man of the trade may carry a good of class `equip`: a category his trade may wear, and a good
  *  kept to soldiers (carried food, provisions) only as a soldier. */
 export function tradeMayCarry(content: ContentSet, jobType: number | null, equip: EquipClass): boolean {
   if (equip.soldierOnly === true && !isSoldierJob(content, jobType)) return false;
-  return canEquipCategory(content, jobType, equip.category);
+  return fighterMayWear(isFighterJob(content, jobType), equip.category);
 }
 
-/** {@link canEquipCategory} for a fighter or a civilian. */
+/** Whether a fighter or a civilian may wear this equipment category in the original change-equipment
+ *  window. */
 export function fighterMayWear(fighter: boolean, group: EquipCategory): boolean {
   return fighter ? group !== 'tool' : group !== 'weapon' && group !== 'armor';
 }
@@ -176,15 +172,10 @@ export function equipPicksForSelection(
   terrain: TerrainGraph | undefined,
   entities: readonly Entity[],
 ): EquipSelectionPick[] {
-  const groupOf = new Map<number, EquipCategory>(); // insertion = content order, the menu's row order
-  const classOf = new Map<number, EquipClass>();
-  for (const good of content.goods) {
-    if (good.equip === undefined) continue;
-    groupOf.set(good.typeId, good.equip.category);
-    classOf.set(good.typeId, good.equip);
-  }
-  if (groupOf.size === 0 || entities.length === 0) return [];
-  const sources = equipSources(world, terrain === undefined ? { content } : { content, terrain }, groupOf);
+  const wearable = new Map<number, EquipClass>(); // insertion = content order, the menu's row order
+  for (const good of content.goods) if (good.equip !== undefined) wearable.set(good.typeId, good.equip);
+  if (wearable.size === 0 || entities.length === 0) return [];
+  const sources = equipSources(world, terrain === undefined ? { content } : { content, terrain }, wearable);
   if (sources.length === 0) return [];
   const fetchCtx: ContentContext = { content };
   const rows = new Map<number, SelectionRow>();
@@ -210,13 +201,17 @@ export function equipPicksForSelection(
       if (gate !== null && source.node !== null && !gate.allowsNode(source.node)) continue;
       for (const good of source.goods) {
         const { goodType, worn, amount } = good;
-        const equip = classOf.get(worn);
+        const equip = wearable.get(worn);
         if (equip === undefined || !tradeMayCarry(content, jobType, equip)) continue;
-        const group = equip.category;
-        if (hero && !heroMayCarry(content, worn)) continue;
+        if (hero && !heroMayCarryClass(equip)) continue;
         let row = rows.get(worn);
         if (row === undefined) {
-          row = { group, reached: new Set(), available: new LendableTally(world, fetchCtx), takers: [] };
+          row = {
+            group: equip.category,
+            reached: new Set(),
+            available: new LendableTally(world, fetchCtx),
+            takers: [],
+          };
           rows.set(worn, row);
         }
         if (!row.reached.has(good)) {
@@ -228,7 +223,7 @@ export function equipPicksForSelection(
     }
   }
   const picks: EquipSelectionPick[] = [];
-  for (const goodType of groupOf.keys()) {
+  for (const goodType of wearable.keys()) {
     const row = rows.get(goodType);
     if (row !== undefined) {
       picks.push({ goodType, group: row.group, available: row.available.total(), takers: row.takers });
@@ -241,7 +236,7 @@ export function equipPicksForSelection(
 function equipSources(
   world: World,
   ctx: MapContext,
-  groupOf: ReadonlyMap<number, EquipCategory>,
+  wearable: ReadonlyMap<number, EquipClass>,
 ): EquipSource[] {
   const fetchCtx: ContentContext = { content: ctx.content };
   const sources: EquipSource[] = [];
@@ -251,7 +246,7 @@ function equipSources(
     const goods: SourceGood[] = [];
     for (const [goodType, amount] of stock) {
       const worn = edibleGoodFormOf(ctx.content, goodType);
-      if (amount <= 0 || !groupOf.has(worn)) continue;
+      if (amount <= 0 || !wearable.has(worn)) continue;
       if (!mayFetchGoodFrom(world, fetchCtx, store, goodType)) continue;
       if (storageLendable(world, fetchCtx, store, goodType) > 0) goods.push({ goodType, worn, amount });
     }

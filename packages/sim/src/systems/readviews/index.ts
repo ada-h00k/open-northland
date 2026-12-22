@@ -57,7 +57,6 @@ export {
 } from './combat.js';
 export { houseBow, shelterCapacityOf, sheltersOnAlarm } from './defence.js';
 export {
-  canEquipCategory,
   type EquipPickEntry,
   type EquipSelectionPick,
   equipPickList,
