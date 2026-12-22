@@ -1,81 +1,162 @@
 import { type ContentSet, IR_VERSION, parseContentSet, type WeaponType } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { fighterPoints } from '../../../../src/systems/computer-player/military/points.js';
+import { Equipment, Health } from '../../../../src/components/index.js';
+import { ZERO } from '../../../../src/core/fixed.js';
+import { Simulation } from '../../../../src/index.js';
+import { fighterPoints, unitPoints } from '../../../../src/systems/computer-player/military/points.js';
+import { HUMAN_HITPOINTS } from '../../../../src/systems/lifecycle/unit-health.js';
 import { ARMOR_MATERIAL, WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
+import { ctxOf } from '../../../fixtures/context.js';
+import { settlerAt } from '../../../fixtures/settler.js';
 
 const VIKING = 1;
 /** The armours' blocking value, as every base armour record carries it. */
 const BLOCKING = 5;
 
-/** The viking sword, spear and bow rows of the real `weapons.ini` columns (material 0 bare, 1 wool, 2
- *  leather, 3 chain, 4 plate). */
+const ATTACK_ATOMIC = 81;
+const ATTACK_EVENT = 25;
+const SHORT_SWORDSMAN = 34;
+const SHORT_BOWMAN = 40;
+
+const POISON = 50;
+const GREEK_FIRE = 51;
+const BERSERKER_BREW = 52;
+const BARK_SKIN = 53;
+const JAVELIN = 54;
+const BALM = 55;
+
+/** The viking sword, spear and bow rows with the real columns (material 0 bare, 1 wool, 2 leather, 3 chain,
+ *  4 plate) and the ticks of their trades' attack clips. */
+const WEAPONS = [
+  {
+    job: 32,
+    id: 'wooden_spear',
+    mainType: WEAPON_MAIN_TYPE.SPEAR,
+    good: 39,
+    clip: 27,
+    damage: [2400, 1200, 1530, 360, 360],
+  },
+  {
+    job: 33,
+    id: 'iron_spear',
+    mainType: WEAPON_MAIN_TYPE.SPEAR,
+    good: 40,
+    clip: 27,
+    damage: [3800, 1900, 2420, 950, 2090],
+  },
+  {
+    job: SHORT_SWORDSMAN,
+    id: 'short_sword',
+    mainType: WEAPON_MAIN_TYPE.SWORD,
+    good: 41,
+    clip: 12,
+    damage: [1280, 640, 815, 320, 320],
+  },
+  {
+    job: 35,
+    id: 'long_sword',
+    mainType: WEAPON_MAIN_TYPE.SWORD,
+    good: 42,
+    clip: 29,
+    damage: [3800, 1900, 2420, 2090, 950],
+  },
+  {
+    job: SHORT_BOWMAN,
+    id: 'short_bow',
+    mainType: WEAPON_MAIN_TYPE.BOW,
+    good: 37,
+    clip: 12,
+    damage: [385, 185, 245, 100, 100],
+  },
+  {
+    job: 41,
+    id: 'long_bow',
+    mainType: WEAPON_MAIN_TYPE.BOW,
+    good: 38,
+    clip: 28,
+    damage: [700, 355, 475, 315, 315],
+  },
+] as const;
+
+const columns = (damage: readonly number[]) => Object.fromEntries(damage.map((d, i) => [String(i), d]));
+/** What the short sword's shield keeps off its bearer. */
+const SHIELD = { damageTakenPct: 85, arrowBlock: { chancePct: 35, soundType: 80 } };
+
 function soldierContent(): ContentSet {
-  const weapon = (
-    typeId: number,
-    id: string,
-    mainType: number,
-    goodType: number,
-    maxRange: number,
-    damage: Record<string, number>,
-  ) => ({ typeId, id, tribeType: VIKING, mainType, goodType, minRange: 1, maxRange, damage });
+  const misc = (typeId: number, effect: object) => ({
+    typeId,
+    id: `battle_good_${typeId}`,
+    equip: { category: 'misc', wears: true, uses: 2, ...effect },
+  });
   return parseContentSet(
     withLooks({
       manifest: { version: IR_VERSION, generatedFrom: { data: 'synthetic-test-fixture' }, locale: 'eng' },
       goods: [
-        { typeId: 37, id: 'short_bow' },
-        { typeId: 38, id: 'long_bow' },
-        { typeId: 39, id: 'wooden_spear' },
-        { typeId: 40, id: 'iron_spear' },
-        { typeId: 41, id: 'short_sword' },
-        { typeId: 42, id: 'long_sword' },
+        ...WEAPONS.map((w) => ({ typeId: w.good, id: w.id })),
+        misc(POISON, { poisonOnHit: { damagePct: 30, seconds: 6 } }),
+        misc(GREEK_FIRE, { burningShots: true }),
+        misc(BERSERKER_BREW, {
+          rage: {
+            seconds: 60,
+            attackPacePct: 130,
+            walkPacePct: 130,
+            damageTakenPct: 75,
+            spentSeconds: 15,
+            spentAttackPacePct: 75,
+            spentWalkPacePct: 75,
+          },
+        }),
+        misc(BARK_SKIN, { arrowWard: { seconds: 30, chancePct: 70, soundType: 80 } }),
+        misc(JAVELIN, {
+          thrown: {
+            clip: 'spear',
+            minRange: 3,
+            maxRange: 7,
+            speed: 6,
+            munitionType: 3,
+            cooldownSeconds: 10,
+            damage: columns([3000, 1500, 1900, 750, 750]),
+          },
+        }),
+        misc(BALM, { mend: { healthMaxPct: 60, seconds: 120 } }),
       ],
-      jobs: [],
+      jobs: [
+        { typeId: 31, id: 'soldier_unarmed' },
+        ...WEAPONS.map((w) => ({ typeId: w.job, id: `soldier_${w.id}`, baseJob: 31 })),
+      ],
       buildings: [],
-      weapons: [
-        weapon(4, 'wooden_spear', WEAPON_MAIN_TYPE.SPEAR, 39, 2, {
-          '0': 2400,
-          '1': 1200,
-          '2': 1800,
-          '3': 240,
-          '4': 240,
-        }),
-        weapon(5, 'iron_spear', WEAPON_MAIN_TYPE.SPEAR, 40, 2, {
-          '0': 3800,
-          '1': 1900,
-          '2': 2850,
-          '3': 950,
-          '4': 2090,
-        }),
-        weapon(7, 'short_sword', WEAPON_MAIN_TYPE.SWORD, 41, 1, {
-          '0': 1600,
-          '1': 800,
-          '2': 1200,
-          '3': 400,
-          '4': 400,
-        }),
-        weapon(8, 'long_sword', WEAPON_MAIN_TYPE.SWORD, 42, 2, {
-          '0': 3800,
-          '1': 1900,
-          '2': 2850,
-          '3': 2090,
-          '4': 950,
-        }),
-        weapon(16, 'short_bow', WEAPON_MAIN_TYPE.BOW, 37, 15, {
-          '0': 500,
-          '1': 128,
-          '2': 400,
-          '3': 100,
-          '4': 100,
-        }),
-        weapon(17, 'long_bow', WEAPON_MAIN_TYPE.BOW, 38, 23, {
-          '0': 700,
-          '1': 448,
-          '2': 560,
-          '3': 360,
-          '4': 360,
-        }),
+      atomicAnimations: WEAPONS.map((w) => ({
+        id: `attack_${w.id}`,
+        name: `attack_${w.id}`,
+        length: w.clip,
+        events: [{ at: 5, type: ATTACK_EVENT, value: 1 }],
+      })),
+      tribes: [
+        {
+          typeId: VIKING,
+          id: 'viking',
+          kind: 'civilization',
+          atomicBindings: WEAPONS.map((w) => ({
+            jobType: w.job,
+            atomicId: ATTACK_ATOMIC,
+            animation: `attack_${w.id}`,
+          })),
+        },
       ],
+      weapons: WEAPONS.map((w) => ({
+        typeId: w.job,
+        id: w.id,
+        tribeType: VIKING,
+        jobType: w.job,
+        mainType: w.mainType,
+        goodType: w.good,
+        minRange: 1,
+        maxRange: 2,
+        damage: columns(w.damage),
+        ...(w.mainType === WEAPON_MAIN_TYPE.BOW ? { munitionType: 1, speed: 8 } : {}),
+        ...(w.id === 'short_sword' ? SHIELD : {}),
+      })),
     }),
   );
 }
@@ -105,5 +186,24 @@ describe('fighter points', () => {
     expect(wearing(ARMOR_MATERIAL.LEATHER)).toBeLessThan(wearing(ARMOR_MATERIAL.WOOL));
     expect(wearing(ARMOR_MATERIAL.WOOL)).toBeLessThan(wearing(ARMOR_MATERIAL.CHAIN));
     expect(wearing(ARMOR_MATERIAL.CHAIN)).toBe(wearing(ARMOR_MATERIAL.PLATE));
+  });
+
+  it('counts the battle goods in a man bag that work with his weapon', () => {
+    const sim = new Simulation({ seed: 1, content });
+    const pointsOf = (jobType: number, good: number | null): number => {
+      const e = settlerAt(sim, { jobType });
+      sim.world.add(e, Health, { hitpoints: HUMAN_HITPOINTS, max: HUMAN_HITPOINTS });
+      const bag = good === null ? null : { goodType: good, degreeOfUse: ZERO };
+      sim.world.add(e, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc: [bag] });
+      return unitPoints(sim.world, ctxOf(sim), e);
+    };
+    const gains = (jobType: number): number[] => {
+      const plain = pointsOf(jobType, null);
+      return [POISON, GREEK_FIRE, BERSERKER_BREW, BARK_SKIN, JAVELIN, BALM].filter(
+        (good) => pointsOf(jobType, good) > plain,
+      );
+    };
+    expect(gains(SHORT_SWORDSMAN)).toEqual([POISON, BERSERKER_BREW, BARK_SKIN, JAVELIN, BALM]);
+    expect(gains(SHORT_BOWMAN)).toEqual([POISON, GREEK_FIRE, BARK_SKIN, BALM]);
   });
 });

@@ -1,7 +1,20 @@
-import type { ContentSet, WeaponType } from '@open-northland/data';
-import { Health, ownerOf, Person, SettlerProgress, unitDamagePct } from '../../../components/index.js';
+import type { ContentSet, EquipClass, EquipRage, EquipThrown, WeaponType } from '@open-northland/data';
+import {
+  BURNING_ARROW_VS_BODY_PCT,
+  Equipment,
+  FULL_PACE_PCT,
+  Health,
+  ownerOf,
+  Person,
+  pacedTicks,
+  SettlerProgress,
+  unitDamagePct,
+} from '../../../components/index.js';
+import { contentIndex } from '../../../core/content-index.js';
+import { ONE } from '../../../core/fixed.js';
+import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { armedWith, targetBlocking, targetMaterial } from '../../conflict/weapons.js';
+import { armedWith, attackClipTiming, targetBlocking, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
 import { carriedCombatEffects, healingReserveOf } from '../../equipment/effects.js';
 import { HUMAN_HITPOINTS } from '../../lifecycle/unit-health.js';
@@ -17,21 +30,23 @@ import {
 import {
   ARMOR_MATERIAL,
   isRangedWeapon,
+  isSoldierJob,
+  playedIdentity,
+  soldierTraitsOf,
   WEAPON_MAIN_TYPE,
   weaponDamageVsMaterial,
 } from '../../readviews/index.js';
 
 // A fighter's combat value in points, derived from content (owner ruling: strength counts each visible
-// unit by its weapon and its armour; short sword, short bow and wooden spear rank low, the advanced
-// weapons high; armour none < leather < tunic < chain = plate). Attack: the weapon's damage averaged over
-// the armour columns a soldier can wear, ranked within its weapon class: the class's strongest member
-// scores the strongest class's top, the others in proportion. That puts a bow's top level with a
-// sword's and stands in for its reach; within a class reach and damage rise together. Survival: his
-// hitpoints over the damage he takes per blow, averaged over every soldier's weapon, after his armour's
-// blocking. Points are attack times survival, the duel value a square law weighs. Approximation: blind
-// to the swing rate (the attack clip the trade binds, not the weapon record) and the hit direction. His
-// fight experience scales his dealt and taken shares as it scales his blows, and so do the match's damage
-// rule and, through his hitpoints, its hitpoint rule.
+// unit by its weapon and its armour; armour none < leather < tunic < chain = plate). Attack: the weapon's
+// damage a minute at its trade's attack clip and pace, averaged over the armour columns a soldier can wear;
+// a bow's is raised so the best bow stands level with the best hand weapon, which stands in for its reach.
+// Survival: his hitpoints over the damage a minute every soldier's weapon lands on him, after his armour's
+// blocking, his shield and his nation's traits. Points are attack times survival, the duel value a square
+// law weighs. Approximation: blind to the hit direction, so a shield guards from every side. His fight
+// experience scales his dealt and taken shares as it scales his blows, and so do the match's damage rule
+// and, through his hitpoints, its hitpoint rule. Each battle good he carries counts at its expected share of
+// a fight, whatever is left of it.
 
 /** The armour columns a weapon's attack is averaged over, equally: bare and the four base armours. */
 const REFERENCE_ARMOUR_MATERIALS: readonly number[] = [
@@ -54,84 +69,118 @@ const NON_SOLDIER_CLASSES: ReadonlySet<number> = new Set([
   WEAPON_MAIN_TYPE.CATAPULT,
 ]);
 
-/** Scales attack times survival into points (authored): a bare man with a viking short sword at full
- *  hitpoints scores about 17, one in chain with a long sword about 140. */
-const POINTS_DIVISOR = 100;
+/** Scales attack times survival into points (authored): a viking with a long sword at full
+ *  hitpoints scores about 45 bare and 140 in chain, his short sword a little less. */
+const POINTS_DIVISOR = 95;
 
 const PERCENT = 100;
+const SECONDS_PER_MINUTE = TICKS_PER_MINUTE / TICKS_PER_SECOND;
+
+/** How long a man stands in one fight, against which a good slower than it counts by the share it gets to
+ *  do. Approximation. */
+const FIGHT_SECONDS = 30;
+
+/** Percent of a poison's damage that lands before its victim is dead of the blows alone. Approximation. */
+const POISON_LANDED_PCT = 50;
 
 /** What a fighter carries beyond his weapon and armour, each read off the unit where the sim exposes it. */
 export interface FighterBuffs {
-  /** Percent of its damage a blow deals: the strength amulet, and the critical-hit amulet's expected share. */
+  /** Percent of its damage a blow deals: the amulets and battle goods at their expected share. */
   readonly dealtPct: number;
-  /** Percent of a blow's damage he takes: the defence amulet. */
+  /** Percent of any blow's damage he takes: the defence amulet, his nation's trait and a rage draught. */
   readonly takenPct: number;
-  /** His hitpoints now, a temple's blessing above the max included, plus his healing potions' reserve. */
+  /** Percent of the arrows at him that reach him: his nation's trait and an arrow ward. */
+  readonly arrowsTakenPct: number;
+  /** His hitpoints now, a temple's blessing above the max included, plus what his healing goods give back. */
   readonly hitpoints: number;
 }
 
 /** A fresh man at the human pool with nothing carried. */
-const UNBUFFED: FighterBuffs = { dealtPct: PERCENT, takenPct: PERCENT, hitpoints: HUMAN_HITPOINTS };
+const UNBUFFED: FighterBuffs = {
+  dealtPct: PERCENT,
+  takenPct: PERCENT,
+  arrowsTakenPct: PERCENT,
+  hitpoints: HUMAN_HITPOINTS,
+};
 
 /** A fresh man of `owner` with nothing carried, at his side's damage and hitpoint match rules. */
 export function unbuffedOf(world: World, owner: number | undefined): FighterBuffs {
   return {
     dealtPct: scaledByRulePct(PERCENT, unitDamagePct(world, owner)),
     takenPct: PERCENT,
+    arrowsTakenPct: PERCENT,
     hitpoints: ruledUnitPool(world, owner, HUMAN_HITPOINTS),
   };
 }
 
+/** The damage a minute a man takes, split by what an arrow block can stop. */
+interface DamageTaken {
+  readonly byHand: number;
+  readonly byArrows: number;
+}
+
 interface PointsTable {
   readonly reference: readonly WeaponType[];
-  /** The highest raw attack among the soldier weapons of each class (`mainType`). */
-  readonly classTop: ReadonlyMap<number, number>;
-  /** The highest class top: what every class's strongest member scores. */
-  readonly top: number;
+  /** The best soldier's weapon by {@link meanRate}, of the hand weapons and of the bows. */
+  readonly handTop: number;
+  readonly bowTop: number;
   readonly attack: Map<WeaponType, number>;
   /** By `material * BLOCKING_KEY_SPAN + blocking`. */
-  readonly taken: Map<number, number>;
+  readonly taken: Map<number, DamageTaken>;
 }
 
 /** Packs a blocking value beside its material; content blocking values sit far below it. */
 const BLOCKING_KEY_SPAN = 1 << 16;
 
-/** The class key of a weapon record without a `mainType`. */
-const NO_CLASS = -1;
+/** The tribe of a weapon record that names none, which binds no attack clip. */
+const NO_TRIBE = -1;
 
 const tables = new WeakMap<ContentSet, PointsTable>();
 
-function classOf(weapon: WeaponType): number {
-  return weapon.mainType ?? NO_CLASS;
+function isBow(weapon: WeaponType): boolean {
+  return weapon.mainType === WEAPON_MAIN_TYPE.BOW;
 }
 
-function isSoldierWeapon(weapon: WeaponType): boolean {
-  return weapon.goodType !== undefined && !NON_SOLDIER_CLASSES.has(classOf(weapon));
+/** Whether a drilled soldier fights with `weapon`; a hero's own weapon is no measure of the rest. */
+function isSoldierWeapon(content: ContentSet, weapon: WeaponType): boolean {
+  if (weapon.goodType === undefined || !isSoldierJob(content, weapon.jobType ?? null)) return false;
+  return weapon.mainType !== undefined && !NON_SOLDIER_CLASSES.has(weapon.mainType);
 }
 
-/** `weapon`'s damage per blow averaged over {@link REFERENCE_ARMOUR_MATERIALS}. */
-function rawAttack(weapon: WeaponType): number {
+/** The damage a minute `weapon` lands on armour `material` after `blocking`, at the attack clip its tribe
+ *  binds to its trade and its own pace. */
+function damageRate(content: ContentSet, weapon: WeaponType, material: number, blocking: number): number {
+  const blow = Math.max(0, weaponDamageVsMaterial(weapon, material) - blocking);
+  const clip = attackClipTiming(
+    content,
+    playedIdentity(weapon.tribeType ?? NO_TRIBE, weapon.jobType ?? null),
+  );
+  const swingTicks = Math.max(1, pacedTicks(clip.length, weapon.attackPacePct ?? FULL_PACE_PCT));
+  return Math.floor((blow * Math.max(1, clip.blows) * TICKS_PER_MINUTE) / swingTicks);
+}
+
+/** `weapon`'s {@link damageRate} averaged over {@link REFERENCE_ARMOUR_MATERIALS}. */
+function meanRate(content: ContentSet, weapon: WeaponType): number {
   let sum = 0;
-  for (const material of REFERENCE_ARMOUR_MATERIALS) sum += weaponDamageVsMaterial(weapon, material);
+  for (const material of REFERENCE_ARMOUR_MATERIALS) sum += damageRate(content, weapon, material, 0);
   return Math.floor(sum / REFERENCE_ARMOUR_MATERIALS.length);
 }
 
 function tableOf(content: ContentSet): PointsTable {
   let table = tables.get(content);
   if (table === undefined) {
-    const soldiers = content.weapons.filter(isSoldierWeapon);
-    const classTop = new Map<number, number>();
-    let top = 0;
+    const soldiers = content.weapons.filter((weapon) => isSoldierWeapon(content, weapon));
+    let handTop = 0;
+    let bowTop = 0;
     for (const weapon of soldiers) {
-      const raw = rawAttack(weapon);
-      const mainType = classOf(weapon);
-      if (raw > (classTop.get(mainType) ?? 0)) classTop.set(mainType, raw);
-      if (raw > top) top = raw;
+      const rate = meanRate(content, weapon);
+      if (isBow(weapon)) bowTop = Math.max(bowTop, rate);
+      else handTop = Math.max(handTop, rate);
     }
     table = {
       reference: soldiers.length > 0 ? soldiers : content.weapons,
-      classTop,
-      top,
+      handTop,
+      bowTop,
       attack: new Map(),
       taken: new Map(),
     };
@@ -140,48 +189,48 @@ function tableOf(content: ContentSet): PointsTable {
   return table;
 }
 
-/** `weapon`'s attack: its raw damage ranked within its class against the strongest class's top. A weapon
- *  of a class no soldier carries (fists, claws, siege) keeps its raw damage. Memoized per content. */
+/** `weapon`'s attack: its {@link meanRate}, a bow's raised for its reach by as much as brings the best bow
+ *  level with the best hand weapon. Memoized per content. */
 function weaponAttackScore(content: ContentSet, weapon: WeaponType): number {
   const table = tableOf(content);
   const held = table.attack.get(weapon);
   if (held !== undefined) return held;
-  const raw = rawAttack(weapon);
-  const classTop = table.classTop.get(classOf(weapon));
-  const score = classTop === undefined || classTop <= 0 ? raw : Math.floor((raw * table.top) / classTop);
+  const rate = meanRate(content, weapon);
+  const raised = isBow(weapon) && table.bowTop > 0 && table.handTop > 0;
+  const score = raised ? Math.floor((rate * table.handTop) / table.bowTop) : rate;
   table.attack.set(weapon, score);
   return score;
 }
 
-/** The damage per blow `weapon` lands on armour `material` after `blocking`. */
-function blowTaken(weapon: WeaponType, material: number, blocking: number): number {
-  return Math.max(0, weaponDamageVsMaterial(weapon, material) - blocking);
-}
-
-/** The damage per blow a man of armour `material` and `blocking` takes, averaged over every soldier's
- *  weapon in the content, at least 1. Memoized per content. */
-function armourTakenScore(content: ContentSet, material: number, blocking: number): number {
+/** The damage a minute a man of armour `material` and `blocking` takes, averaged over every soldier's
+ *  weapon in the content. Memoized per content. */
+function armourTakenScore(content: ContentSet, material: number, blocking: number): DamageTaken {
   const table = tableOf(content);
   const key = material * BLOCKING_KEY_SPAN + blocking;
   const held = table.taken.get(key);
   if (held !== undefined) return held;
   const heavy = HEAVY_ARMOUR_PAIR.has(material);
-  let sum = 0;
+  let byHand = 0;
+  let byArrows = 0;
   for (const weapon of table.reference) {
-    sum += heavy
+    const rate = heavy
       ? Math.floor(
-          (blowTaken(weapon, ARMOR_MATERIAL.CHAIN, blocking) +
-            blowTaken(weapon, ARMOR_MATERIAL.PLATE, blocking)) /
+          (damageRate(content, weapon, ARMOR_MATERIAL.CHAIN, blocking) +
+            damageRate(content, weapon, ARMOR_MATERIAL.PLATE, blocking)) /
             HEAVY_ARMOUR_PAIR.size,
         )
-      : blowTaken(weapon, material, blocking);
+      : damageRate(content, weapon, material, blocking);
+    if (isBow(weapon)) byArrows += rate;
+    else byHand += rate;
   }
-  const score = Math.max(1, Math.floor(sum / Math.max(1, table.reference.length)));
-  table.taken.set(key, score);
-  return score;
+  const count = Math.max(1, table.reference.length);
+  const taken = { byHand: Math.floor(byHand / count), byArrows: Math.floor(byArrows / count) };
+  table.taken.set(key, taken);
+  return taken;
 }
 
-/** One fighter's points, at least 1 for any live man so a body of fist fighters still weighs. */
+/** One fighter's points, at least 1 for any live man so a body of fist fighters still weighs. His `weapon`
+ *  brings its shield. */
 export function fighterPoints(
   content: ContentSet,
   weapon: WeaponType | null,
@@ -190,17 +239,76 @@ export function fighterPoints(
   buffs: FighterBuffs = UNBUFFED,
 ): number {
   const attack = weapon === null ? 0 : weaponAttackScore(content, weapon);
-  const taken = armourTakenScore(content, material, blocking) * Math.max(1, buffs.takenPct);
+  const { byHand, byArrows } = armourTakenScore(content, material, blocking);
+  const arrowsPct = pctOf(buffs.arrowsTakenPct, PERCENT - (weapon?.arrowBlock?.chancePct ?? 0));
+  const guardedPct = Math.max(1, pctOf(buffs.takenPct, weapon?.damageTakenPct ?? PERCENT));
+  const taken = Math.max(1, byHand + pctOf(byArrows, arrowsPct)) * guardedPct;
   return Math.max(1, Math.floor((attack * buffs.dealtPct * buffs.hitpoints) / (taken * POINTS_DIVISOR)));
 }
 
-/** What `e` carries into a fight: his amulets, his fight experience, his hitpoints now and his healing
- *  potions. Experience raises the blows of a melee `weapon` only, as it does in a swing. */
+/** `pct` percent of `value`, truncating. */
+function pctOf(value: number, pct: number): number {
+  return Math.floor((value * pct) / PERCENT);
+}
+
+/** The first of each battle good in a man's bag that still has a use left. */
+interface BattleGoods {
+  poison?: EquipClass['poisonOnHit'];
+  burningShots?: boolean | undefined;
+  rage?: EquipClass['rage'];
+  arrowWard?: EquipClass['arrowWard'];
+  thrown?: EquipClass['thrown'];
+  mend?: EquipClass['mend'];
+}
+
+const NO_BATTLE_GOODS: BattleGoods = {};
+
+function battleGoodsOf(world: World, content: ContentSet, e: Entity): Readonly<BattleGoods> {
+  const misc = world.tryGet(e, Equipment)?.misc;
+  if (misc === undefined) return NO_BATTLE_GOODS;
+  let goods: BattleGoods | undefined;
+  for (let i = 0; i < misc.length; i++) {
+    const slot = misc[i];
+    if (slot == null || slot.degreeOfUse >= ONE) continue;
+    const equip = contentIndex(content).goods.get(slot.goodType)?.equip;
+    if (equip === undefined) continue;
+    goods ??= {};
+    goods.poison ??= equip.poisonOnHit;
+    goods.burningShots ??= equip.burningShots;
+    goods.rage ??= equip.rage;
+    goods.arrowWard ??= equip.arrowWard;
+    goods.thrown ??= equip.thrown;
+    goods.mend ??= equip.mend;
+  }
+  return goods ?? NO_BATTLE_GOODS;
+}
+
+/** A rage's value in percent over one draught, its spent spell after it included: `raging` for its seconds
+ *  and `spent` for the rest. */
+function overRage(rage: EquipRage, raging: number, spent: number): number {
+  return Math.floor((raging * rage.seconds + spent * rage.spentSeconds) / (rage.seconds + rage.spentSeconds));
+}
+
+/** Percent the opening throw of `thrown` adds to what `weapon` deals in a fight: its damage, and the blows
+ *  its stun leaves the thrower free to land. One throw a fight, since it opens one and replaces no blow. */
+function thrownGainPct(content: ContentSet, weapon: WeaponType, thrown: EquipThrown): number {
+  let sum = 0;
+  for (const material of REFERENCE_ARMOUR_MATERIALS) sum += weaponDamageVsMaterial(thrown, material);
+  const damage = Math.floor(sum / REFERENCE_ARMOUR_MATERIALS.length);
+  const rate = Math.max(1, weaponAttackScore(content, weapon));
+  const gained = damage * SECONDS_PER_MINUTE + (thrown.stunSeconds ?? 0) * rate;
+  return Math.floor((PERCENT * gained) / (rate * FIGHT_SECONDS));
+}
+
+/** What `e` of armour `material` brings into a fight beyond his `weapon`: his amulets and battle goods, his
+ *  fight experience, his nation's traits, his hitpoints now and his healing goods. Experience raises the
+ *  blows of a melee `weapon` only, as it does in a swing. */
 function fighterBuffsOf(
   world: World,
   content: ContentSet,
   e: Entity,
   weapon: WeaponType | null,
+  material: number,
 ): FighterBuffs {
   const effects = carriedCombatEffects(world, content, e);
   const experience = world.tryGet(e, SettlerProgress)?.experience;
@@ -219,29 +327,64 @@ function fighterBuffsOf(
         (PERCENT * PERCENT),
     );
   }
+  const goods = battleGoodsOf(world, content, e);
+  const melee = weapon !== null && !isRangedWeapon(weapon);
+  const rage = melee ? goods.rage : undefined;
+  if (goods.poison !== undefined) {
+    dealtPct = pctOf(dealtPct, PERCENT + pctOf(goods.poison.damagePct, POISON_LANDED_PCT));
+  }
+  if (goods.burningShots === true && !melee) dealtPct = pctOf(dealtPct, BURNING_ARROW_VS_BODY_PCT);
+  if (rage !== undefined) {
+    dealtPct = pctOf(dealtPct, overRage(rage, rage.attackPacePct, rage.spentAttackPacePct));
+  }
+  if (melee && goods.thrown !== undefined) {
+    dealtPct = pctOf(dealtPct, PERCENT + thrownGainPct(content, weapon, goods.thrown));
+  }
   // The damage rule of his side scales every blow he lands.
   dealtPct = scaledByRulePct(dealtPct, unitDamagePct(world, ownerOf(world, e)));
   const health = world.tryGet(e, Health);
   const hitpoints =
     health === undefined
       ? HUMAN_HITPOINTS
-      : health.hitpoints + healingReserveOf(world, content, e, health.max);
-  const takenPct = Math.floor(
+      : health.hitpoints +
+        healingReserveOf(world, content, e, health.max) +
+        mendedInFight(health.max, goods.mend);
+  let takenPct = Math.floor(
     ((effects.damageTakenPct ?? PERCENT) * fightExperienceTakenFactor(settlerFightUnits(world, e))) /
       FIGHT_EXPERIENCE_FACTOR_SCALE,
   );
-  return { dealtPct, takenPct, hitpoints };
+  if (rage !== undefined) takenPct = pctOf(takenPct, overRage(rage, rage.damageTakenPct, PERCENT));
+  const traits = soldierTraitsOf(world, content, e);
+  takenPct = pctOf(takenPct, traits?.damageTakenPct[String(material)] ?? PERCENT);
+  let arrowsTakenPct = PERCENT - (traits?.arrowBlock?.chancePct ?? 0);
+  const ward = goods.arrowWard;
+  if (ward !== undefined) {
+    arrowsTakenPct = pctOf(arrowsTakenPct, PERCENT - inFight(ward.chancePct, ward.seconds));
+  }
+  return { dealtPct, takenPct, arrowsTakenPct, hitpoints };
 }
 
-/** A live fighter's points as anyone who sees him can read them: weapon, armour, amulets, hitpoints. */
+/** The hitpoints a balm gives a man of `max` back while one fight lasts. */
+function mendedInFight(max: number, mend: EquipClass['mend']): number {
+  if (mend === undefined) return 0;
+  return Math.floor((pctOf(max, mend.healthMaxPct) * Math.min(FIGHT_SECONDS, mend.seconds)) / mend.seconds);
+}
+
+/** `pct` averaged over a fight whose first `seconds` it holds. */
+function inFight(pct: number, seconds: number): number {
+  return Math.floor((pct * Math.min(FIGHT_SECONDS, seconds)) / FIGHT_SECONDS);
+}
+
+/** A live fighter's points as anyone who sees him can read them: weapon, armour, goods, hitpoints. */
 export function unitPoints(world: World, ctx: SystemContext, e: Entity): number {
-  const armed = armedWith(world, ctx, e);
+  const weapon = armedWith(world, ctx, e)?.weapon ?? null;
+  const material = targetMaterial(world, ctx, e);
   return fighterPoints(
     ctx.content,
-    armed?.weapon ?? null,
-    targetMaterial(world, ctx, e),
+    weapon,
+    material,
     targetBlocking(world, ctx, e),
-    fighterBuffsOf(world, ctx.content, e, armed?.weapon ?? null),
+    fighterBuffsOf(world, ctx.content, e, weapon, material),
   );
 }
 
