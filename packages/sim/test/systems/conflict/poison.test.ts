@@ -8,6 +8,7 @@ import {
   Poison,
   Position,
   Projectile,
+  playerCombatLedger,
   playerTally,
 } from '../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
@@ -173,5 +174,9 @@ describe('poison', () => {
     expect(sim.world.has(survivor, Poison)).toBe(false);
     expect(sim.world.isAlive(doomed)).toBe(false);
     expect(playerTally(sim.world, STRIKER_PLAYER).humansKilled).toBe(1);
+    const lost = playerCombatLedger(sim.world, VICTIM_PLAYER);
+    expect(lost.deaths.combat).toBe(1);
+    expect(lost.lossesByKiller).toEqual(new Map([[STRIKER_PLAYER, 1]]));
+    expect(playerCombatLedger(sim.world, STRIKER_PLAYER).kills.has(VICTIM_PLAYER)).toBe(true);
   });
 });

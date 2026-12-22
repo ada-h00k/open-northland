@@ -2,20 +2,16 @@ import type { EquipPoison, WeaponArrowBlock } from '@open-northland/data';
 import {
   Age,
   AnimalForm,
-  FatalBlow,
   frostFromDamage,
   Health,
   isFrozen,
-  isWildlife,
   ownerOf,
   Person,
   Position,
-  recordHumanKill,
   recordPlayerAttack,
   rootWalk,
   type SettlerIdentity,
   SettlerProgress,
-  UNOWNED_KEY,
   Vehicle,
 } from '../../../../../../components/index.js';
 import type { AtomicEffect } from '../../../../../../core/atomic-effect.js';
@@ -26,6 +22,7 @@ import { raiseArrowWard, rolledWardBlock } from '../../../../../conflict/arrow-w
 import { deckShipOf } from '../../../../../conflict/deck-archers.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
 import { isUnharmable } from '../../../../../conflict/invulnerable.js';
+import { creditKill } from '../../../../../conflict/kill.js';
 import { noteOffence } from '../../../../../conflict/offenders.js';
 import { poison, poisonOfBlow } from '../../../../../conflict/poison.js';
 import { stirRage } from '../../../../../conflict/rage.js';
@@ -54,7 +51,6 @@ import { hexNodeDistance } from '../../../../../spatial/metric.js';
 import { entityNode } from '../../../../../spatial/nodes.js';
 import { atomicClipSounds, type SoundingAtomic } from '../../../sound-cue.js';
 import { rolledArrowBlock } from './arrow-block.js';
-import { spawnCarcasses } from './carcass.js';
 import { landedDamage } from './damage.js';
 import { launchProjectile } from './projectile-launch.js';
 import { collectCriticalSwingBreak, collectHitReaction, type PendingHitReaction } from './reaction.js';
@@ -295,12 +291,7 @@ export function resolveCombatHit(
     }
   }
   if (!survives) {
-    spawnCarcasses(world, ctx, attacker, target);
-    // The side that struck is credited as the cleanup reaps the target; a hunted animal counts nowhere.
-    if (!isWildlife(world, target) || world.has(target, AnimalForm))
-      world.add(target, FatalBlow, { player: side ?? UNOWNED_KEY });
-    // Only humans are counted: a razed house belongs to no kill tally a goal reads.
-    if (world.has(target, Person) || world.has(target, AnimalForm)) recordHumanKill(world, side);
+    creditKill(world, ctx, attacker, side, target);
   } else {
     // All reactions are applied after the caller's loop.
     if (dealt > 0) {

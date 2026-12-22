@@ -50,7 +50,7 @@ export type PlayerCombatView = DeepReadonly<PlayerCombat>;
 const PlayerCombats = defineComponent<PlayerCombat>('PlayerCombat', 'players', { simOnly: true });
 
 /**
- * The owner whose unit dealt the blow that emptied this entity's pool, written by that blow and read as the
+ * The owner whose unit's blow or poison emptied this entity's pool, written as it did and read as the
  * cleanup reaps the entity at the end of the tick; the cleanup strips it from a target whose pool rose
  * again first. Sim-only: no reader outside the death counts needs it.
  */

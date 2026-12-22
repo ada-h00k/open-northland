@@ -2,18 +2,16 @@ import type { EquipPoison } from '@open-northland/data';
 import {
   Health,
   isPoisonable,
-  Person,
   POISON_STEP_PER_MILLE,
   POISON_STRENGTH_STEPS,
   Poison,
-  recordHumanKill,
 } from '../../components/index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { woundBearer } from '../equipment/index.js';
-import { spawnCarcasses } from '../settlers/atomics/effects/combat/hit/carcass.js';
 import { isUnharmable } from './invulnerable.js';
+import { creditKill } from './kill.js';
 
 const PERCENT = 100;
 const PER_MILLE = 1000;
@@ -60,8 +58,7 @@ export function poisonSystem(world: World, ctx: SystemContext): void {
     if (!isUnharmable(world, ctx.content, e)) {
       woundBearer(world, ctx, e, taken);
       if (world.get(e, Health).hitpoints <= 0) {
-        if (held.by !== null && world.isAlive(held.by)) spawnCarcasses(world, ctx, held.by, e);
-        if (world.has(e, Person)) recordHumanKill(world, held.player ?? undefined);
+        creditKill(world, ctx, held.by, held.player ?? undefined, e);
         continue;
       }
     }
