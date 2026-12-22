@@ -5242,13 +5242,29 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-roster__well--no-needs :is(.on-roster__bar--hunger, .on-roster__bar--fatigue) {
   display: none;
 }
-/* A mead bearer's badge: the bottle in the well's top corner, one however many it carries. */
-.on-hud .on-roster__mead {
+/* The bag's goods down the well's right edge, one badge each however many slots hold it. A full bag's
+   badges overlap a little, so the column ends above the bars. One shade behind the column parts the
+   icons from the figure in place of a shadow filter on each. */
+.on-hud .on-roster__bag {
   position: absolute;
   z-index: 1;
   top: 1px;
   right: 1px;
+  display: flex;
+  flex-direction: column;
+  max-height: 34px;
+  border-radius: 3px;
   pointer-events: none;
+}
+.on-hud .on-roster__bag:not(:empty) {
+  background: #120c06b3;
+}
+.on-hud .on-roster--compact .on-roster__bag {
+  max-height: 24px;
+}
+.on-hud .on-roster__bag .on-good {
+  min-height: 0;
+  filter: none;
 }
 /* What the scope wears and carries: the slot's name, then each good with how many hold it. */
 .on-hud .on-gear {

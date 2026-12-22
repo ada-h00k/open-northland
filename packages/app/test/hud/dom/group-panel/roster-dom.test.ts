@@ -21,7 +21,7 @@ const settler = (id: number): GroupMemberModel => ({
   kindLabel: 'settler',
   healthPct: 100,
   needs: { hungerPct: 100, fatiguePct: 100 },
-  carriesMead: false,
+  bag: [],
 });
 
 describe('member roster on the page', () => {
@@ -72,4 +72,39 @@ describe('member roster on the page', () => {
     expect(roster.element.contains(focused ?? null)).toBe(true);
     expect(document.activeElement).toBe(focused);
   });
+
+  it("badges each good of a member's bag, names it in the tooltip, and repaints only a changed bag", () => {
+    const painted: string[] = [];
+    const roster = createMemberRoster(
+      () => {},
+      (_frame, goodId) => painted.push(goodId),
+    );
+    document.body.append(roster.element);
+    const show = (member: GroupMemberModel): void => roster.update([member], [member]);
+    const badges = (): number => roster.element.querySelectorAll('.on-roster__bag .on-good').length;
+    const bag = [
+      { goodId: 'mead', label: 'Mead', count: 2 },
+      { goodId: 'provisions', label: 'Provisions', count: 1 },
+    ];
+    show({ ...settler(1), bag });
+    expect(badges()).toBe(2);
+    expect(painted).toEqual(['mead', 'provisions']);
+    const tip = roster.element.querySelector('.on-roster__well')?.getAttribute('aria-description');
+    expect(tip).toContain('Mead ×2 · Provisions');
+
+    show({ ...settler(1), bag, healthPct: 50 });
+    expect(painted).toHaveLength(2);
+    show(settler(1));
+    expect(badges()).toBe(0);
+  });
+});
+
+describe('laying children in place', () => {
+  const nodes = (names: string): HTMLElement[] =>
+    [...names].map((name) => {
+      const node = document.createElement('i');
+      node.id = name;
+      return node;
+    });
+  const order = (parent: Element): string => [...parent.children].map((child) => child.id).join('');
 });

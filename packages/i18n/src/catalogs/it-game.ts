@@ -1074,6 +1074,7 @@ export const itGame = {
       membersOf: 'Selezionati · {label}',
       memberTooltip: '{name} · {type}',
       memberMeter: '{label} {pct}%',
+      memberBagGood: '{good} ×{count}',
       memberHint:
         'Clic: solo questo · Doppio clic: mostra sulla mappa\nMaiusc+clic: togli dal gruppo · Ctrl+clic: tutti di questo tipo',
       overview: 'Equipaggiamento',

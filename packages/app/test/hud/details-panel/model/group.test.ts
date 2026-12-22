@@ -46,6 +46,24 @@ function scope(model: GroupPanelModel, label: string): GroupScopeModel {
 describe('group panel model', () => {
   const model = company();
 
+  it("lists each good of a soldier's and a civilian's bag once, in the goods' order", () => {
+    const { members } = company(() => true, groupSelectionScene);
+    const bags = members
+      .filter((m) => m.bag.length > 0)
+      .map((m) => [m.kindLabel, m.bag.map((g) => g.goodId)]);
+    const longBowBag = ['potion_heal_big', 'amulet_strength', 'provisions', 'potion_bark_skin'];
+    expect(bags).toEqual([
+      ['Miecznik (długi miecz)', ['mead']],
+      ['Miecznik (długi miecz)', ['mead']],
+      ['Łucznik', ['mead']],
+      ['Łucznik', ['mead']],
+      ['Łucznik (długi łuk)', longBowBag],
+      ['Łucznik (długi łuk)', longBowBag],
+      ['Cywil', ['parchment', 'spice']],
+      ['Cywil', ['parchment', 'spice']],
+    ]);
+  });
+
   it('offers the catapults their own stance', () => {
     const all = model.scopes[0];
     expect(all?.siege?.ids).toHaveLength(2);

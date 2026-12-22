@@ -1064,6 +1064,7 @@ export const enGame = {
       membersOf: 'Selected · {label}',
       memberTooltip: '{name} · {type}',
       memberMeter: '{label} {pct}%',
+      memberBagGood: '{good} ×{count}',
       memberHint:
         'Click: only this one · Double-click: show on the map\nShift+click: drop from the group · Ctrl+click: all of this kind',
       overview: 'Equipment',

@@ -1131,6 +1131,7 @@ export const deGame = {
       membersOf: 'Ausgewählt · {label}',
       memberTooltip: '{name} · {type}',
       memberMeter: '{label} {pct}%',
+      memberBagGood: '{good} ×{count}',
       memberHint:
         'Klick: nur diese Einheit auswählen · Doppelklick: auf der Karte anzeigen\nShift+Klick: aus der Gruppe entfernen · Ctrl+Klick: alle Einheiten dieses Typs auswählen',
       overview: 'Ausrüstung',

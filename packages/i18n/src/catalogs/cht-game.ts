@@ -1018,6 +1018,7 @@ export const chtGame = {
       membersOf: '已選取 · {label}',
       memberTooltip: '{name} · {type}',
       memberMeter: '{label} {pct}%',
+      memberBagGood: '{good} ×{count}',
       memberHint: '點擊：只選此人 · 雙擊：在地圖上顯示\nShift+點擊：移出群組 · Ctrl+點擊：所有同種類',
       overview: '裝備',
       overviewShow: '顯示',

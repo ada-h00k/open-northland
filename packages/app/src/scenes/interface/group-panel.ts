@@ -214,6 +214,9 @@ export const groupPanelArmyScene: SceneDefinition = {
   ],
 };
 
+/** A good in every misc slot, the most badges one roster well shows. */
+const FULL_BAG = ['provisions', 'potion_heal_big', 'potion_bark_skin', 'amulet_strength'] as const;
+
 /** UI acceptance arrangement, not a reconstruction of an original map. */
 export const groupSelectionScene: SceneDefinition = {
   id: 'group-selection',
@@ -224,11 +227,11 @@ export const groupSelectionScene: SceneDefinition = {
   build(sim): void {
     spawnRanks(sim, [
       { who: ARMED.shortBow, count: 4, x: 9, armor: 'armor_leather', bag: { every: 2, goods: ['mead'] } },
-      { who: ARMED.longBow, count: 4, x: 12 },
+      { who: ARMED.longBow, count: 4, x: 12, bag: { every: 2, goods: FULL_BAG } },
       { who: ARMED.shortSword, count: 4, x: 15, armor: 'armor_chain' },
       { who: ARMED.longSword, count: 2, x: 18, bag: { every: 1, goods: ['mead'] } },
       { who: ARMED.ironSpear, count: 4, x: 9, y: 14 },
-      { who: JOB_CIVILIST, count: 2, x: 12, y: 14 },
+      { who: JOB_CIVILIST, count: 2, x: 12, y: 14, bag: { every: 1, goods: ['spice', 'parchment'] } },
     ]);
     for (const at of CATAPULTS) spawnVehicleDirect(sim, VEHICLE_CATAPULT, at.x, at.y);
     spawnVehicleDirect(sim, VEHICLE_HANDCART, HANDCART.x, HANDCART.y);

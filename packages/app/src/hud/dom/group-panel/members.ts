@@ -4,7 +4,7 @@ import { element, onPress, setClass, setStyleVar, setTip } from '@open-northland
 import { createFigureOverlay } from '@open-northland/ui/parts/figure-overlay';
 import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { meterStops } from '@open-northland/ui/parts/meter-row';
-import { type GroupMemberModel, MEAD_GOOD_ID } from '../../details-panel/model/index.js';
+import type { GroupBagGood, GroupMemberModel } from '../../details-panel/model/index.js';
 import type { FigureSlot } from '../../figures/live-figures.js';
 import {
   createFigureWell,
@@ -26,9 +26,9 @@ const ROSTER_COMPACT_ABOVE = 99;
 const ROSTER_COLUMNS = 8;
 const COMPACT_COLUMNS = 10;
 const VEHICLE_SPAN = 2;
-/** The mead badge in a well's top corner, full size and compact; its icon paints on the first bearer. */
-const MEAD_BADGE_PX = 11;
-const COMPACT_MEAD_BADGE_PX = 8;
+/** A bag good's badge down a well's right edge, full size and compact. */
+const BAG_BADGE_PX = 11;
+const COMPACT_BAG_BADGE_PX = 8;
 
 /** Grid rows attached beyond each edge of the roster's view, so a wheel turn shows built wells at once. */
 const ROW_MARGIN = 2;
@@ -150,12 +150,18 @@ export function memberPress(
 
 interface RosterWell {
   readonly well: FigureWell;
-  readonly mead: HTMLElement;
-  meadPainted: boolean;
+  readonly bag: HTMLElement;
   member: GroupMemberModel;
   /** The member as its bars and tooltip last showed it; a rebuild skips a well whose member held. */
   shown: GroupMemberModel | null;
 }
+
+const sameBag = (a: readonly GroupBagGood[], b: readonly GroupBagGood[]): boolean =>
+  a.length === b.length &&
+  a.every((good, i) => {
+    const other = b[i];
+    return good.goodId === other?.goodId && good.label === other.label && good.count === other.count;
+  });
 
 const sameShown = (a: GroupMemberModel, b: GroupMemberModel): boolean =>
   a.healthPct === b.healthPct &&
@@ -163,7 +169,7 @@ const sameShown = (a: GroupMemberModel, b: GroupMemberModel): boolean =>
   a.needs?.fatiguePct === b.needs?.fatiguePct &&
   a.name === b.name &&
   a.kindLabel === b.kindLabel &&
-  a.carriesMead === b.carriesMead;
+  sameBag(a.bag, b.bag);
 
 /** Fill one of a well's bars to `pct`, which may pass 100 (foundation.css `.on-roster__bar`). */
 function fillBar(well: HTMLElement, name: '--health' | '--hunger' | '--fatigue', pct: number): void {
@@ -172,8 +178,8 @@ function fillBar(well: HTMLElement, name: '--health' | '--hunger' | '--fatigue',
   setStyleVar(well, `${name}-surplus`, stops.surplus);
 }
 
-/** The selected members as live wells, health, hunger and fatigue lines under each and a mead badge on a
- *  bearer; past the row cap the grid scrolls in place. Only the wells in view are painted. */
+/** The selected members as live wells, health, hunger and fatigue lines under each and a badge for each good
+ *  in its bag; past the row cap the grid scrolls in place. Only the wells in view are painted. */
 export interface MemberRoster {
   readonly element: HTMLElement;
   /** Show `members`, the tab's share of `group`; the well size follows the whole group, so a tab switch
@@ -264,10 +270,21 @@ export function createMemberRoster(
     };
   };
 
-  /** Write the well's bars, badge and tooltip when its member's shown values changed. */
+  const paintBag = (entry: RosterWell, goods: readonly GroupBagGood[]): void => {
+    const px = compact ? COMPACT_BAG_BADGE_PX : BAG_BADGE_PX;
+    entry.bag.innerHTML = goods.map(() => goodIconMarkup(px)).join('');
+    const frames = entry.bag.querySelectorAll<HTMLElement>('.on-good__frame');
+    goods.forEach(({ goodId }, i) => {
+      const frame = frames[i];
+      if (frame !== undefined) icons(frame, goodId, px);
+    });
+  };
+
+  /** Write the well's bars, badges and tooltip when its member's shown values changed. */
   const writeWell = (entry: RosterWell): void => {
     const { well, member } = entry;
-    if (entry.shown !== null && sameShown(entry.shown, member)) return;
+    const { shown } = entry;
+    if (shown !== null && sameShown(shown, member)) return;
     entry.shown = member;
     const copy = messages().hud.groupPanel;
     const hud = messages().hud;
@@ -279,22 +296,18 @@ export function createMemberRoster(
       fillBar(well.node, '--hunger', needs.hungerPct);
       fillBar(well.node, '--fatigue', needs.fatiguePct);
     }
-    entry.mead.hidden = !member.carriesMead;
-    const frame = member.carriesMead && !entry.meadPainted && entry.mead.querySelector('.on-good__frame');
-    if (frame instanceof HTMLElement) {
-      entry.meadPainted = true;
-      icons(frame, MEAD_GOOD_ID, compact ? COMPACT_MEAD_BADGE_PX : MEAD_BADGE_PX);
-    }
+    if (shown === null || !sameBag(shown.bag, member.bag)) paintBag(entry, member.bag);
     const meter = (label: string, pct: number): string => formatMessage(copy.memberMeter, { label, pct });
     const meters = [
       ...(healthPct === null ? [] : [meter(hud.health, healthPct)]),
       ...(needs === null ? [] : [meter(hud.hunger, needs.hungerPct), meter(hud.sleep, needs.fatiguePct)]),
     ];
     const who = formatMessage(copy.memberTooltip, { name: member.name, type: member.kindLabel });
-    setTip(
-      well.node,
-      [who, ...(meters.length === 0 ? [] : [meters.join(' · ')]), copy.memberHint].join('\n'),
+    const bag = member.bag.map(({ label, count }) =>
+      count === 1 ? label : formatMessage(copy.memberBagGood, { good: label, count }),
     );
+    const lines = [who, meters.join(' · '), bag.join(' · '), copy.memberHint];
+    setTip(well.node, lines.filter((line) => line !== '').join('\n'));
   };
 
   const wellOf = (member: GroupMemberModel): RosterWell => {
@@ -312,16 +325,14 @@ export function createMemberRoster(
     // document would make each paint bring the page's style up to date first.
     well.canvas.remove();
     well.glyph.innerHTML = vehicle ? GLYPH.wheel : FIGURE.man;
-    const mead = element('span', 'on-roster__mead');
-    mead.innerHTML = goodIconMarkup(compact ? COMPACT_MEAD_BADGE_PX : MEAD_BADGE_PX);
-    mead.hidden = true;
+    const bag = element('span', 'on-roster__bag');
     well.node.append(
       element('i', 'on-roster__bar on-roster__bar--health'),
       element('i', 'on-roster__bar on-roster__bar--hunger'),
       element('i', 'on-roster__bar on-roster__bar--fatigue'),
-      mead,
+      bag,
     );
-    const entry: RosterWell = { well, mead, meadPainted: false, member, shown: null };
+    const entry: RosterWell = { well, bag, member, shown: null };
     onPress(well.node, (event) => press(entry, event));
     well.node.addEventListener('mouseenter', () => {
       hovered = entry.member.id;

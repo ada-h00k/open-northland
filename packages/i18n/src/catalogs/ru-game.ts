@@ -1123,6 +1123,7 @@ export const ruGame = {
       membersOf: 'Выбрано · {label}',
       memberTooltip: '{name} · {type}',
       memberMeter: '{label} {pct}%',
+      memberBagGood: '{good} ×{count}',
       memberHint:
         'Щелчок: выбрать только этого юнита · двойной щелчок: показать на карте\nShift+щелчок: убрать из группы · Ctrl+щелчок: выбрать всех юнитов этого типа',
       overview: 'Снаряжение',

@@ -20,7 +20,7 @@ function group(pct: number, ids: readonly number[] = [1, 2]): UnitPanelModel {
       kindLabel: '',
       healthPct: pct,
       needs: { hungerPct: pct, fatiguePct: pct },
-      carriesMead: false,
+      bag: [],
     })),
     scopes: [],
     orders: true,

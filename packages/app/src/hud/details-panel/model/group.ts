@@ -62,6 +62,13 @@ export type GroupKindIcon =
         | 'cart';
     };
 
+/** One good in a member's misc slots, `count` slots of it. */
+export interface GroupBagGood {
+  readonly goodId: string;
+  readonly label: string;
+  readonly count: number;
+}
+
 /** One selected settler or vehicle as its well shows it. */
 export interface GroupMemberModel {
   readonly id: number;
@@ -76,8 +83,8 @@ export interface GroupMemberModel {
   /** What is left before the member must eat and sleep; null for whoever carries no needs (a vehicle, a
    *  hero, a growing child) and while the map's needs are off. */
   readonly needs: { readonly hungerPct: number; readonly fatiguePct: number } | null;
-  /** At least one bottle of mead in the misc slots, which the well marks however many there are. */
-  readonly carriesMead: boolean;
+  /** The goods in the misc slots, each once, in the goods' own order so alike bags read alike. */
+  readonly bag: readonly GroupBagGood[];
 }
 
 /** One good worn or carried across the scope, with how many hold it; `sips` counts a draught's uses left. */
@@ -147,9 +154,6 @@ export interface GroupPanelModel extends RefusableOrders {
 export const ALL_SCOPE = 'all';
 
 const FULL_PCT = 100;
-
-/** The good the roster marks on a bearer's well: the drink a player hands out before a march. */
-export const MEAD_GOOD_ID = 'mead';
 
 const STANCE_OF_MODE: ReadonlyMap<number, GroupStance> = new Map([
   [systems.MILITARY_MODE.ATTACK, 'attack'],
@@ -229,6 +233,17 @@ function armorGood(ctx: UnitPanelModelContext, ent: SnapshotEntity, worn: number
   const armorClass = num((ent.components.Armor as { armorClass?: unknown } | undefined)?.armorClass);
   if (armorClass === undefined) return null;
   return ctx.armor?.find((a) => a.typeId === armorClass)?.goodType ?? null;
+}
+
+function bagGoods(ctx: UnitPanelModelContext, misc: MemberFacts['misc']): GroupBagGood[] {
+  const slots = new Map<number, number>();
+  for (const { goodType } of misc) slots.set(goodType, (slots.get(goodType) ?? 0) + 1);
+  return [...slots]
+    .sort(([a], [b]) => a - b)
+    .flatMap(([goodType, count]) => {
+      const goodId = goodDef(ctx, goodType)?.id;
+      return goodId === undefined ? [] : [{ goodId, label: goodLabel(ctx, goodType), count }];
+    });
 }
 
 function settlerFacts(
@@ -317,7 +332,7 @@ function settlerFacts(
         hunger === undefined || fatigue === undefined
           ? null
           : { hungerPct: hunger.pct, fatiguePct: fatigue.pct },
-      carriesMead: misc.some((item) => goodDef(ctx, item.goodType)?.id === MEAD_GOOD_ID),
+      bag: bagGoods(ctx, misc),
     },
     fighter,
     worker: !animal && (role === 'worker' || role === 'civilian'),
@@ -372,7 +387,7 @@ function vehicleFacts(ctx: UnitPanelModelContext, ent: SnapshotEntity, owned: bo
       kindLabel: title,
       healthPct: healthBar(ent)?.pct ?? null,
       needs: null,
-      carriesMead: false,
+      bag: [],
     },
     fighter: false,
     worker: false,

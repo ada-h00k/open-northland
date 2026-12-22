@@ -1041,6 +1041,7 @@ export const plGame = {
       membersOf: 'Zaznaczeni · {label}',
       memberTooltip: '{name} · {type}',
       memberMeter: '{label} {pct}%',
+      memberBagGood: '{good} ×{count}',
       memberHint:
         'Klik: tylko on · Dwuklik: pokaż na mapie\nShift+klik: usuń z grupy · Ctrl+klik: cały ten rodzaj',
       overview: 'Wyposażenie',

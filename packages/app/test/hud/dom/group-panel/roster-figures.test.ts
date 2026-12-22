@@ -22,7 +22,7 @@ const settler = (id: number): GroupMemberModel => ({
   kindLabel: 'settler',
   healthPct: 100,
   needs: { hungerPct: 100, fatiguePct: 100 },
-  carriesMead: false,
+  bag: [],
 });
 
 /** Where a laid well sits: its place among the roster's wells, after the rows scrolled away above it. */

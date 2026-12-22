@@ -1017,6 +1017,7 @@ export const chsGame = {
       membersOf: '已选中 · {label}',
       memberTooltip: '{name} · {type}',
       memberMeter: '{label} {pct}%',
+      memberBagGood: '{good} ×{count}',
       memberHint: '点击：仅选此人 · 双击：在地图上显示\nShift+点击：移出队伍 · Ctrl+点击：选中所有同类',
       overview: '装备',
       overviewShow: '显示',

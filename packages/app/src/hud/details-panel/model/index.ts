@@ -65,6 +65,7 @@ export {
 } from './context.js';
 export {
   ALL_SCOPE,
+  type GroupBagGood,
   type GroupGear,
   type GroupGearItem,
   type GroupGearRow,
@@ -75,7 +76,6 @@ export {
   type GroupScopeModel,
   type GroupSiegeModel,
   type GroupStance,
-  MEAD_GOOD_ID,
 } from './group.js';
 export {
   EXPERIENCE_FOLDED_MAX,
