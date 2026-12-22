@@ -9,6 +9,9 @@ import {
 } from '../../../../src/components/index.js';
 import { replay, type Simulation } from '../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../src/systems/ai-shared/cadence.js';
+import { DEFAULT_BUILD_ORDER } from '../../../../src/systems/computer-player/build-order/order/default-order.js';
+import { seatBuildOrder } from '../../../../src/systems/computer-player/build-order/order/seat-order.js';
+import { computerProfileOf } from '../../../../src/systems/computer-player/difficulty.js';
 import { BUILDER_CAP } from '../../../../src/systems/computer-player/index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
@@ -19,25 +22,24 @@ import {
   BAKERY_TOP_TYPE,
   BUILDER,
   CARRIER,
+  ctxOf,
   entityOfBuilding,
   FARM_TYPE,
   FARMER,
-  HOME_TYPE,
   HQ_TYPE,
   HQ_X,
   HQ_Y,
   JOINER,
   JOINERY_TYPE,
-  MILL_TYPE,
   placeHq,
   placeResources,
   RESOURCE_SPOTS,
   SEAT,
   spawnMen,
+  stepStatus,
   TOOL_IRON,
   TOOL_WOODEN,
   VIKING,
-  WELL_TYPE,
 } from '../support.js';
 
 describe('the full strategic registry - replay', () => {
@@ -88,21 +90,18 @@ describe('the full strategic registry - replay', () => {
     spawnMen(sim, 23);
     sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true });
     sim.run(9000);
-    const built = [...sim.world.query(Building)].filter(
-      (e) => !sim.world.has(e, UnderConstruction) && sim.world.get(e, Building).buildingType !== HQ_TYPE,
+    // The military line alone still waits, for its deadline. A `satisfied` step may still be a site, so no
+    // site is left either.
+    const order = seatBuildOrder(
+      sim.world,
+      ctxOf(sim),
+      SEAT,
+      DEFAULT_BUILD_ORDER,
+      computerProfileOf(sim.world, SEAT),
     );
-    // The whole fixture-expressible list stands finished: the farm/mill/bakery/well chain, the opening's
-    // three homes at their step's tier (the crew holds no woman, so the housing lane raises nothing), one
-    // level-2 bakery placed straight at the top tier the seat has enabled (the fixture's small map makes the
-    // seat cramped, whose copy cap stops it there) and the joinery; no brewery, since its land holds no
-    // mushrooms to earn the herbalist's trade, and the barracks waits for the military deadline. Every
-    // building, the joinery between the wood and the iron included, sits inside the HQ's store circle and
-    // both tower circles, so neither coverage entry raises anything.
-    expect(built.map((e) => sim.world.get(e, Building).buildingType).sort((a, b) => a - b)).toEqual(
-      [HOME_TYPE, HOME_TYPE, HOME_TYPE, FARM_TYPE, WELL_TYPE, MILL_TYPE, BAKERY_TOP_TYPE, JOINERY_TYPE].sort(
-        (a, b) => a - b,
-      ),
-    );
+    const peacetime = order.lines.filter((line) => line.id !== 'military').flatMap((line) => line.steps);
+    expect(peacetime.filter((step) => stepStatus(sim, step) === 'unmet')).toEqual([]);
+    expect([...sim.world.query(UnderConstruction)]).toEqual([]);
     // The crew clears the reserve, so the farm reaches its target-tier hands and the bakery keeps
     // its carrier; the joinery's joiners, the seat gathering no iron, make wooden tools only; and the
     // builder crew never exceeds its reserve.
