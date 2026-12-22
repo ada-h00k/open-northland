@@ -18,6 +18,7 @@ import {
   Carrying,
   Crop,
   ctxOf,
+  FARM_WHEAT_CAP,
   FARMER,
   FIELD_CAP,
   FIELD_RADIUS,
@@ -26,6 +27,7 @@ import {
   fieldAt,
   fieldAtNode,
   GroundDrop,
+  granaryAt,
   grassMap,
   PICKUP_ATOMIC,
   Position,
@@ -219,19 +221,23 @@ describe('planFarmer - the drive ladder', () => {
     expect(sim.world.has(field, Crop)).toBe(false);
   });
 
-  it("a master's reap banks his experience's extra crop in the farm", () => {
+  it("a master's extra crop falls with the sheaf, never onto the shelf of a full farm", () => {
     const sim = new Simulation({ seed: 1, content: contentWithStrokes(1), map: grassMap(8, 8) });
     const { farm, field, farmer } = plotAtCap(sim, { stage: STAGES });
+    components.setStockAmount(sim.world, farm, WHEAT, FARM_WHEAT_CAP);
+    granaryAt(sim, 7, 7); // room elsewhere, so the full farm goes on reaping
     setTrackXp(sim.world, farmer, FARMER_TRACK, EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT);
 
     plannerSystem(sim.world, ctxOf(sim));
     sim.run(sim.world.get(farmer, components.CurrentAtomic).duration);
 
     expect(sim.world.has(field, Crop)).toBe(false);
-    // Full experience buys its whole tenths a field: the whole sheaves on the farm's shelf, the rest banked.
-    expect(sim.world.get(farm, components.Stockpile).amounts.get(WHEAT)).toBe(
-      Math.trunc(MASTERY_BONUS_TENTHS / OUTPUT_TENTHS_PER_UNIT),
+    // Full experience buys its whole tenths a field: the whole units in the sheaf, the rest banked.
+    const sheaves = [...sim.world.query(GroundDrop)].map((e) =>
+      sim.world.get(e, Stockpile).amounts.get(WHEAT),
     );
+    expect(sheaves).toEqual([1 + Math.trunc(MASTERY_BONUS_TENTHS / OUTPUT_TENTHS_PER_UNIT)]);
+    expect(sim.world.get(farm, Stockpile).amounts.get(WHEAT)).toBe(FARM_WHEAT_CAP);
     expect(sim.world.get(farm, components.ProductionBonus).remainders.get(WHEAT)).toBe(
       MASTERY_BONUS_TENTHS % OUTPUT_TENTHS_PER_UNIT,
     );

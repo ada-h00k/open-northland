@@ -17,7 +17,7 @@ import { openChest } from '../../../chests/index.js';
 import type { SystemContext } from '../../../context.js';
 import { advanceConstructionLabor } from '../../../economy/construction.js';
 import { applySow, applyWater } from '../../../economy/fields.js';
-import { accrueFieldBonus } from '../../../economy/production/bonus-output.js';
+import { takeFieldBonus } from '../../../economy/production/bonus-output.js';
 import { repairStructure } from '../../../economy/repair.js';
 import { slowedStrokes, strokeWearsTool } from '../../../economy/work-slowdown.js';
 import { wearWornTool } from '../../../equipment/index.js';
@@ -96,6 +96,7 @@ export function applyEffect(
         effect.resource,
         effect.goodType,
         slowedStrokes(world, strokes),
+        () => takeFieldBonus(world, ctx, settler, effect.goodType),
       );
       if (strokeCounted && strokeWearsTool(world, strokesLanded(world, effect.resource))) {
         wearWornTool(world, ctx, settler);
@@ -107,7 +108,6 @@ export function applyEffect(
             ? harvestWorkShare(world, ctx, settler, effect.goodType, strokes)
             : WHOLE_WORK;
         grantWorkExperience(world, ctx, settler, effect.goodType, 1, share);
-        if (field) accrueFieldBonus(world, ctx, settler, effect.goodType);
         spendProductionCount(world, settler, effect.goodType, units);
         recordGoods(world, ownerOf(world, settler), 'goodsProduced', effect.goodType, units);
         recordWorkerOutput(world, settler, ctx.tick, effect.goodType, units);

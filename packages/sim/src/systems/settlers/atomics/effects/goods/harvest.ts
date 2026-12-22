@@ -78,6 +78,7 @@ export function harvestWorkShare(
  * drops its whole yield as a trunk, a `MineDeposit` chips one ore pile until its last unit, and a bare node
  * goes straight onto the settler's back, a mushroom scheduling its regrowth. Each completes on the stroke
  * that brings the node's landed count to `strokesNeeded`, the count then starting again for the next unit.
+ * `fieldBonus` is asked once, as a field falls, for the units it drops past its yield.
  *
  * Returns the units extracted; zero while the unit is still being worked.
  */
@@ -88,6 +89,7 @@ export function harvestFromNode(
   node: Entity,
   goodType: number,
   strokesNeeded: number,
+  fieldBonus?: () => number,
 ): number {
   const res = world.tryGet(node, Resource);
   if (res === undefined) return 0;
@@ -96,7 +98,9 @@ export function harvestFromNode(
   if (res.goodType !== goodType) return 0;
   if (world.has(node, Crop)) {
     if (res.remaining <= 0) return 0; // unripe: stands, and banks no stroke
-    return strokeCompletesUnit(world, node, res.strikes, strokesNeeded) ? reapField(world, node, res) : 0;
+    return strokeCompletesUnit(world, node, res.strikes, strokesNeeded)
+      ? reapField(world, node, res, fieldBonus?.() ?? 0)
+      : 0;
   }
   const felling = world.tryGet(node, Felling);
   if (felling !== undefined) {
@@ -205,14 +209,20 @@ function removeWorkedNode(
 }
 
 /**
- * Reap a ripe {@link Crop} field: drop its whole yield as a ground pile and remove the field, freeing the
- * tile to sow again. The field leaves no stump.
+ * Reap a ripe {@link Crop} field: drop its whole yield and the reaper's `bonus` units as one ground pile and
+ * remove the field, freeing the tile to sow again. The field leaves no stump.
  */
-function reapField(world: World, node: Entity, res: { goodType: number; remaining: number }): number {
+function reapField(
+  world: World,
+  node: Entity,
+  res: { goodType: number; remaining: number },
+  bonus: number,
+): number {
   const { x, y } = world.get(node, Position);
-  dropGroundPile(world, x, y, res.goodType, res.remaining);
+  const units = res.remaining + bonus;
+  dropGroundPile(world, x, y, res.goodType, units);
   removeResourceNode(world, node);
-  return res.remaining;
+  return units;
 }
 
 /**
