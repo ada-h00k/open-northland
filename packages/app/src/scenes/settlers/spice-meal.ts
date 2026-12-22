@@ -3,12 +3,9 @@ import { BUILDING_HEADQUARTERS } from '@open-northland/content/catalog/ids/index
 import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import { components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
-import {
-  dropSandboxGood,
-  placeBuiltSandboxBuilding,
-  spawnSettlerDirect,
-} from '@open-northland/world/game/sandbox/index';
+import { placeBuiltSandboxBuilding, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { carry, dropPileRow } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -32,10 +29,7 @@ const UNITS_TO_CRITICAL = 48;
 const TIRED_LEVEL = fx.div(fx.fromInt(3), fx.fromInt(5));
 /** Both settlers reach the larder and eat in about 400 ticks. */
 const RUN_TICKS = 700;
-const HEAP_ROW_Y = 17;
-const FIRST_HEAP_X = 9;
-const HEAP_STEP = 3;
-const PILE_STATES = 5;
+const HEAPS = { x: 9, y: 17, step: 3 } as const;
 const INITIAL_ZOOM = 0.7;
 
 const { Equipment, Settler, SettlerNeeds, Stockpile } = components;
@@ -53,22 +47,13 @@ function hungryAndTired(sim: Simulation, e: Entity): Entity {
 function build(sim: Simulation): void {
   const larder = placeBuiltSandboxBuilding(sim, BUILDING_HEADQUARTERS, LARDER.x, LARDER.y, HUMAN_PLAYER);
   sim.world.mut(larder, Stockpile).amounts.set(goodBySlug(sim, 'food_simple'), LARDER_RATIONS);
-  const spice = goodBySlug(sim, 'spice');
   const spiced = hungryAndTired(
     sim,
     spawnSettlerDirect(sim, JOB_COLLECTOR, FROM_X, ROWS.spiced, HUMAN_PLAYER),
   );
-  sim.world.add(spiced, Equipment, {
-    boots: null,
-    tool: null,
-    weapon: null,
-    armor: null,
-    misc: [{ goodType: spice, degreeOfUse: fx.fromInt(0) }, null, null, null],
-  });
+  carry(sim, spiced, ['spice']);
   hungryAndTired(sim, spawnSettlerDirect(sim, JOB_COLLECTOR, FROM_X, ROWS.bare, HUMAN_PLAYER));
-  for (let i = 0; i < PILE_STATES; i++) {
-    dropSandboxGood(sim, spice, FIRST_HEAP_X + i * HEAP_STEP, HEAP_ROW_Y, i + 1);
-  }
+  dropPileRow(sim, 'spice', HEAPS, HEAPS.step);
 }
 
 /** The settler carrying spices, or the one carrying none; both end the run at the same larder. */

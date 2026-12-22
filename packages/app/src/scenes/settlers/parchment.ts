@@ -1,13 +1,13 @@
 import { grassTerrain, VIKING } from '@open-northland/content/catalog/buildings';
 import { GATHERERS, GOOD_WOOD } from '@open-northland/content/catalog/ids/index';
 import type { Entity, Simulation } from '@open-northland/sim';
-import { cellAnchorNode, components, fx, systems } from '@open-northland/sim';
+import { cellAnchorNode, components, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
-import { dropSandboxGood, placeFlag, placeResourceNode } from '@open-northland/world/game/sandbox/index';
-import { goodBySlug } from '../sandbox-queries.js';
+import { placeFlag, placeResourceNode } from '@open-northland/world/game/sandbox/index';
+import { carry, dropPileRow } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Equipment, MISC_EQUIP_SLOTS, SettlerProgress, WorkFlag } = components;
+const { Equipment, SettlerProgress, WorkFlag } = components;
 
 const WIDTH = 22;
 const HEIGHT = 20;
@@ -29,10 +29,7 @@ const TREE_OFFSETS = [
 ] as const;
 const RUN_TICKS = 2400;
 /** A row of ground heaps of one to five parchments south of the woodcutters, to show every pile state. */
-const HEAP_ROW_Y = 15;
-const FIRST_HEAP_X = 7;
-const HEAP_STEP = 3;
-const PILE_STATES = 5;
+const HEAPS = { x: 7, y: 15, step: 3 } as const;
 
 function woodcutterRow(sim: Simulation, y: number, parchment: boolean): void {
   if (WOOD === undefined) throw new Error('parchment: missing woodcutter');
@@ -49,21 +46,14 @@ function woodcutterRow(sim: Simulation, y: number, parchment: boolean): void {
     );
     if (e === null) throw new Error('parchment: missing woodcutter job');
     sim.world.add(e, WorkFlag, { flag, radius: FLAG_RADIUS_NODES });
-    if (!parchment) continue;
-    const misc = Array.from({ length: MISC_EQUIP_SLOTS }, (_, slot) =>
-      slot === 0 ? { goodType: goodBySlug(sim, 'parchment'), degreeOfUse: fx.fromInt(0) } : null,
-    );
-    sim.world.add(e, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+    if (parchment) carry(sim, e, ['parchment']);
   }
 }
 
 function build(sim: Simulation): void {
   woodcutterRow(sim, PARCHMENT_ROW_Y, true);
   woodcutterRow(sim, BARE_ROW_Y, false);
-  const parchment = goodBySlug(sim, 'parchment');
-  for (let i = 0; i < PILE_STATES; i++) {
-    dropSandboxGood(sim, parchment, FIRST_HEAP_X + i * HEAP_STEP, HEAP_ROW_Y, i + 1);
-  }
+  dropPileRow(sim, 'parchment', HEAPS, HEAPS.step);
 }
 
 /** The woodcutters that carry a parchment, or those that carry none. */

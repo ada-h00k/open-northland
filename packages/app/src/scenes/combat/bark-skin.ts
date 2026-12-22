@@ -1,11 +1,11 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
+import { carry, makeTarget, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { ArrowWard, Equipment, Health, Stance, writeEquipSlot } = components;
+const { ArrowWard, Equipment, Health, Stance } = components;
 const POTION = 'potion_bark_skin';
 const POTION_SLOT = 0;
 const VIEW = { focus: { x: 9, y: 6 }, zoom: 1.5 };
@@ -29,15 +29,9 @@ const casts = new WeakMap<Simulation, Cast>();
 function target(sim: Simulation, y: number, potion: boolean): Entity {
   const node = cellAnchorNode(TARGET_X, y);
   const e = spawnSettlerAtNode(sim, ARMED.longSword, node, HUMAN_PLAYER);
-  sim.world.mut(e, Stance).mode = systems.MILITARY_MODE.IGNORE;
-  components.setMissionBehaviour(sim.world, e, MISSION_BEHAVIOUR.PASSIVE, true);
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = ENDURANCE;
-  health.max = ENDURANCE;
-  const good = sim.content.goods.find((g) => g.id === POTION);
-  if (potion && good !== undefined) {
-    writeEquipSlot(sim.world, e, 'misc', POTION_SLOT, { goodType: good.typeId, degreeOfUse: fx.fromInt(0) });
-  }
+  toughen(sim, e, ENDURANCE);
+  makeTarget(sim, e);
+  if (potion) carry(sim, e, [POTION]);
   return e;
 }
 

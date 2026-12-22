@@ -16,6 +16,7 @@ import {
   spawnSandboxSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { needAtPct } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -63,15 +64,10 @@ const ONE_PORTION_LEFT = fx.div(fx.fromInt(1), fx.fromInt(2));
 
 const { Equipment, Position, Settler, SettlerNeeds, setStockAmount } = components;
 
-/** The deficit of a bar at `pct` percent. */
-function deficitAt(pct: number): Fixed {
-  return fx.div(fx.fromInt(FULL_PCT - pct), fx.fromInt(FULL_PCT));
-}
-
 /** Set `e`'s Energy to `energyPct` and his Stamina full. */
 function setBars(sim: Simulation, e: Entity, energyPct: number): void {
   const needs = systems.mutNeeds(sim.world, e, sim.tick);
-  needs.hunger = deficitAt(energyPct);
+  needs.hunger = needAtPct(energyPct);
   needs.fatigue = UNUSED;
 }
 

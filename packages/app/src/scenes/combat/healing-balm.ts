@@ -1,12 +1,12 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import type { Entity, Simulation } from '@open-northland/sim';
-import { components, fx, TICKS_PER_SECOND } from '@open-northland/sim';
+import { components, TICKS_PER_SECOND } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
-import { ARMED, keptWeapon, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
-import { goodBySlug } from '../sandbox-queries.js';
+import { ARMED, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
+import { carry } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Equipment, Health, MISC_EQUIP_SLOTS } = components;
+const { Equipment, Health } = components;
 
 const MAP_W = 24;
 const MAP_H = 14;
@@ -23,10 +23,7 @@ const PERCENT = 100;
 function woundedRow(sim: Simulation, y: number, balm: boolean): void {
   for (let i = 0; i < ROW_SIZE; i++) {
     const e = spawnSettlerDirect(sim, ARMED.shortSword, FIRST_X + i * SPACING, y, HUMAN_PLAYER);
-    const misc = Array.from({ length: MISC_EQUIP_SLOTS }, (_, slot) =>
-      balm && slot === 0 ? { goodType: goodBySlug(sim, 'balm_heal'), degreeOfUse: fx.fromInt(0) } : null,
-    );
-    sim.world.add(e, Equipment, { boots: null, tool: null, weapon: keptWeapon(sim, e), armor: null, misc });
+    if (balm) carry(sim, e, ['balm_heal']);
     sim.enqueueSetup({ kind: 'debugSetHealth', target: e, percent: WOUNDED_PCT });
   }
 }

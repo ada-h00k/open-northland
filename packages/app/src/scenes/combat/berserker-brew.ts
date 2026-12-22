@@ -1,11 +1,11 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
+import { carry, makeTarget, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Equipment, Health, Rage, Stance, writeEquipSlot } = components;
+const { Equipment, Health, Rage, Stance } = components;
 const BREW = 'potion_berserker';
 const BREW_SLOT = 0;
 const VIEW = { focus: { x: 9, y: 7 }, zoom: 1.5 };
@@ -38,13 +38,8 @@ function fighter(
   const node = cellAnchorNode(at.x, at.y);
   const e = spawnSettlerAtNode(sim, person, { hx: node.hx + dx, hy: node.hy }, player);
   sim.world.mut(e, Stance).mode = systems.MILITARY_MODE.ATTACK;
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = ENDURANCE;
-  health.max = ENDURANCE;
-  const good = sim.content.goods.find((g) => g.id === BREW);
-  if (brew && good !== undefined) {
-    writeEquipSlot(sim.world, e, 'misc', BREW_SLOT, { goodType: good.typeId, degreeOfUse: fx.fromInt(0) });
-  }
+  toughen(sim, e, ENDURANCE);
+  if (brew) carry(sim, e, [BREW]);
   return e;
 }
 
@@ -57,8 +52,7 @@ function build(sim: Simulation): void {
   fighter(sim, ARMED.shortSword, BOTH, 1, ENEMY_PLAYER, true);
   const bowman = fighter(sim, ARMED.longBow, BOWMAN, 0, HUMAN_PLAYER, true);
   // He stands his ground, so the blows reach him.
-  sim.world.mut(bowman, Stance).mode = systems.MILITARY_MODE.IGNORE;
-  components.setMissionBehaviour(sim.world, bowman, MISSION_BEHAVIOUR.PASSIVE, true);
+  makeTarget(sim, bowman);
   const striker = fighter(sim, ARMED.shortSword, BOWMAN, 1, ENEMY_PLAYER, false);
   sim.enqueueSetup({ kind: 'attackUnit', entity: striker, target: bowman });
   casts.set(sim, { drinker, bowman });

@@ -1,17 +1,10 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import {
-  components,
-  type Entity,
-  type Fixed,
-  fx,
-  nodeHyOfPosition,
-  type Simulation,
-  systems,
-} from '@open-northland/sim';
+import { components, type Entity, fx, nodeHyOfPosition, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SoldierSpawn, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
 import { holdsSometimeDuring } from '../runtime.js';
 import { goodBySlug } from '../sandbox-queries.js';
+import { needAtPct } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -56,11 +49,6 @@ const { Equipment, Health, Owner, Position, Settler, tirednessOf } = components;
 
 const centreHyOf = (pair: number): number => FIRST_PAIR_HY + pair * PAIR_PITCH_HY;
 
-/** The deficit of a bar at `pct` percent. */
-function deficitAt(pct: number): Fixed {
-  return fx.div(fx.fromInt(FULL_PCT - pct), fx.fromInt(FULL_PCT));
-}
-
 /** One squad of `weapon` in leather at `hx`, centred on `centreHy`, every bar full but Stamina at
  *  `staminaPct`, each man bound for `towardHx` on his own row. */
 function squad(
@@ -78,10 +66,10 @@ function squad(
     const entity = spawnSettlerAtNode(sim, weapon, { hx, hy }, owner);
     sim.world.mut(entity, Equipment).armor = { goodType: leather, degreeOfUse: fx.fromInt(0) };
     const needs = systems.mutNeeds(sim.world, entity, sim.tick);
-    needs.hunger = deficitAt(FULL_PCT);
-    needs.fatigue = deficitAt(staminaPct);
-    needs.piety = deficitAt(FULL_PCT);
-    needs.enjoyment = deficitAt(FULL_PCT);
+    needs.hunger = needAtPct(FULL_PCT);
+    needs.fatigue = needAtPct(staminaPct);
+    needs.piety = needAtPct(FULL_PCT);
+    needs.enjoyment = needAtPct(FULL_PCT);
     return { entity, x: towardHx, y: hy };
   });
   sim.enqueueSetup({ kind: 'attackMoveUnitGroup', members });

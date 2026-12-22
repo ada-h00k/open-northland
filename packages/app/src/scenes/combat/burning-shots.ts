@@ -4,7 +4,6 @@ import { VEHICLE_CATAPULT } from '@open-northland/content/catalog/ids/index';
 import {
   components,
   type Entity,
-  fx,
   playerCommand,
   type Simulation,
   SUCCESSFUL_IF,
@@ -13,12 +12,12 @@ import {
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
-  dropSandboxGood,
   placeBuiltSandboxBuilding,
   spawnSettlerDirect,
   spawnVehicleDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { carry, dropPileRow, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -27,8 +26,9 @@ import type { SceneDefinition } from '../types.js';
  * catapult throws plain stones at a hut with a picket standing in its yard, and on real content a
  * Byzantine catapult throws burning ones at a second hut. Watch the flame and embers on each arrow, the
  * fire round the Byzantine stone, the fireball where it lands and the fire that burns on the ground for a
- * few seconds after, wounding the picket once a second. Below lie Greek fire piles of one to five beside crockery and potions, and a Byzantine and a
- * Viking alchemist's hut, whose panels differ by the wood the Byzantine one takes for Greek fire.
+ * few seconds after, wounding the picket once a second. Below lie Greek fire piles of one to five beside
+ * crockery and potions, and a Byzantine and a Viking alchemist's hut, whose panels differ by the wood the
+ * Byzantine one takes for Greek fire.
  */
 
 const MAP_W = 44;
@@ -65,11 +65,10 @@ const BYZANTINE_CATAPULT = 'catapult_byzantine';
 const BYZANTINE_CATAPULT_AT = { x: 22, y: 18 } as const;
 const GREEK_FIRE = 'greek_fire';
 /** A short bow spends a jar in about half the run, so every bowman carries a bagful. */
-const GREEK_FIRE_JARS = 4;
+const BAG_OF_GREEK_FIRE = new Array<string>(components.MISC_EQUIP_SLOTS).fill(GREEK_FIRE);
 const PILE_GOODS = [GREEK_FIRE, 'crockery', 'potion_heal_small'] as const;
 const PILE_ORIGIN = { x: 20, y: 23 } as const;
 const PILE_STEP = { x: 3, y: 2 } as const;
-const PILE_AMOUNTS = [1, 2, 3, 4, 5] as const;
 const ALCHEMIST_HUT = 'work_druid_01';
 const ALCHEMIST_HUTS = [
   { tribe: BYZANTINE, x: 6, y: 29 },
@@ -82,23 +81,11 @@ const RUN_TICKS = 420;
 /** Between the bowmen and the hut, so the browser opens on both. */
 const CAMERA_AT = { hx: 38, hy: 23 } as const;
 
-const {
-  BurningShots,
-  Equipment,
-  GroundFire,
-  Health,
-  Owner,
-  Settler,
-  SettlerProgress,
-  Stance,
-  writeEquipSlot,
-} = components;
+const { BurningShots, Equipment, GroundFire, Health, Owner, Settler, SettlerProgress, Stance } = components;
 
 function passive(sim: Simulation, x: number, y: number): Entity {
   const e = spawnSettlerDirect(sim, ARMED.shortSword, x, y, ENEMY_PLAYER);
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = TARGET_HITPOINTS;
-  health.max = TARGET_HITPOINTS;
+  toughen(sim, e, TARGET_HITPOINTS);
   const stance = sim.world.mut(e, Stance);
   stance.mode = systems.MILITARY_MODE.IGNORE;
   stance.anchorCell = null;
@@ -106,7 +93,6 @@ function passive(sim: Simulation, x: number, y: number): Entity {
 }
 
 function build(sim: Simulation): void {
-  const greekFire = goodBySlug(sim, GREEK_FIRE);
   for (const lane of LANES) {
     const target = passive(sim, lane.target.x, lane.target.y);
     const archer = spawnSettlerDirect(sim, lane.bow, lane.archer.x, lane.archer.y, HUMAN_PLAYER);
@@ -115,9 +101,7 @@ function build(sim: Simulation): void {
         .mut(archer, SettlerProgress)
         .experience.set(systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(MARKSMAN_POINTS));
     }
-    for (let slot = 0; slot < GREEK_FIRE_JARS; slot++) {
-      writeEquipSlot(sim.world, archer, 'misc', slot, { goodType: greekFire, degreeOfUse: fx.fromInt(0) });
-    }
+    carry(sim, archer, BAG_OF_GREEK_FIRE);
     sim.enqueueSetup({ kind: 'attackUnit', entity: archer, target });
   }
 
@@ -131,11 +115,7 @@ function build(sim: Simulation): void {
   }
 
   PILE_GOODS.forEach((slug, row) => {
-    const good = goodBySlug(sim, slug);
-    PILE_AMOUNTS.forEach((amount, column) => {
-      const x = PILE_ORIGIN.x + column * PILE_STEP.x;
-      dropSandboxGood(sim, good, x, PILE_ORIGIN.y + row * PILE_STEP.y, amount);
-    });
+    dropPileRow(sim, slug, { x: PILE_ORIGIN.x, y: PILE_ORIGIN.y + row * PILE_STEP.y }, PILE_STEP.x);
   });
   for (const hut of ALCHEMIST_HUTS) {
     placeBuiltSandboxBuilding(sim, ALCHEMIST_HUT, hut.x, hut.y, HUMAN_PLAYER, { tribe: hut.tribe });
@@ -158,9 +138,7 @@ function batterHut(
   sim.enqueue(playerCommand(HUMAN_PLAYER, { kind: 'attachToVehicle', entity: commander, vehicle: catapult }));
   const hutX = at.x + HUT_DX;
   const hut = placeBuiltSandboxBuilding(sim, ENEMY_HUT, hutX, at.y, ENEMY_PLAYER);
-  const hutHealth = sim.world.mut(hut, Health);
-  hutHealth.hitpoints = HUT_HITPOINTS;
-  hutHealth.max = HUT_HITPOINTS;
+  toughen(sim, hut, HUT_HITPOINTS);
   for (const [dx, dy] of PICKET) passive(sim, hutX + dx, at.y + dy);
   sim.enqueueAt(
     playerCommand(HUMAN_PLAYER, {

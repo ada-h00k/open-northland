@@ -1,16 +1,15 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
-import type { Entity, Fixed, Simulation } from '@open-northland/sim';
+import type { Fixed, Simulation } from '@open-northland/sim';
 import { components, fx, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
   isPlayedAs,
-  keptWeapon,
   type SandboxPerson,
   spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
-import { goodBySlug } from '../sandbox-queries.js';
+import { carry } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const { Equipment, Health, MISC_EQUIP_SLOTS, Settler } = components;
@@ -34,14 +33,6 @@ const DEFENDER_HEALTH_PCT = 55;
 const PERCENT = 100;
 const RUN_TICKS = 400;
 
-function carrying(sim: Simulation, e: Entity, slugs: readonly string[]): void {
-  const misc = Array.from({ length: MISC_EQUIP_SLOTS }, (_, slot) => {
-    const slug = slugs[slot];
-    return slug === undefined ? null : { goodType: goodBySlug(sim, slug), degreeOfUse: fx.fromInt(0) };
-  });
-  sim.world.add(e, Equipment, { boots: null, tool: null, weapon: keptWeapon(sim, e), armor: null, misc });
-}
-
 /** The need level that reaches the drive level `ticks` drain passes from now; a pass drains one of the
  *  bar's reserve units. */
 function pressingIn(ticks: number): Fixed {
@@ -52,7 +43,7 @@ function pressingIn(ticks: number): Fixed {
 function drinkerRow(sim: Simulation, y: number, potion: string, need: 'hunger' | 'fatigue', delay: number) {
   for (let i = 0; i < DRINKERS_PER_ROW; i++) {
     const e = spawnSettlerDirect(sim, JOB_COLLECTOR, FIRST_DRINKER_X + i * DRINKER_SPACING, y, HUMAN_PLAYER);
-    carrying(sim, e, [potion]);
+    carry(sim, e, [potion]);
     const needs = systems.mutNeeds(sim.world, e, sim.tick);
     needs.hunger = fx.fromInt(0);
     needs.fatigue = fx.fromInt(0);
@@ -65,7 +56,7 @@ function build(sim: Simulation): void {
   drinkerRow(sim, STAMINA_ROW_Y, 'potion_stamina_big', 'fatigue', STAMINA_ROW_DELAY_TICKS);
 
   const defender = spawnSettlerDirect(sim, ARMED.shortSword, DEFENDER_X, DUEL_Y, HUMAN_PLAYER);
-  carrying(sim, defender, new Array<string>(MISC_EQUIP_SLOTS).fill('potion_heal_big'));
+  carry(sim, defender, new Array<string>(MISC_EQUIP_SLOTS).fill('potion_heal_big'));
   const health = sim.world.mut(defender, Health);
   health.hitpoints = Math.round((health.max * DEFENDER_HEALTH_PCT) / PERCENT);
   for (const x of RIVAL_XS) spawnSettlerDirect(sim, ARMED.shortSword, x, DUEL_Y, ENEMY_PLAYER);

@@ -1,13 +1,13 @@
 import { grassTerrain, VIKING } from '@open-northland/content/catalog/buildings';
 import { FRANK } from '@open-northland/content/catalog/civilizations';
-import { MISSION_BEHAVIOUR } from '@open-northland/data';
-import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
+import { cellAnchorNode, components, type Entity, fx, type Simulation } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug, yardGood } from '../sandbox-queries.js';
+import { carry, dropPileRow, makeTarget, PILE_ROW_UNITS } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Health, Position, Stance, ThrowCooldown, writeEquipSlot } = components;
+const { Health, Position, ThrowCooldown } = components;
 
 interface Lane {
   readonly who: (typeof ARMED)[keyof typeof ARMED];
@@ -37,8 +37,7 @@ const HELD_SHORT_X = FLIGHT_X / 2;
 const FIRST_LANE_Y = 3;
 const LANE_STEP = 3;
 const ENDURANCE = 1_000_000;
-/** The five pile states of the good on the ground, one axe to five. */
-const PILES = { x: 6, y: 1, step: 2, states: 5 };
+const PILES = { x: 6, y: 1, step: 2 };
 const RUN_TICKS = 300;
 
 /** A soldier sent after a bowman who walks away. */
@@ -56,8 +55,6 @@ interface Cast {
 const casts = new WeakMap<Simulation, Cast>();
 
 function build(sim: Simulation): void {
-  const axe = goodBySlug(sim, 'throwing_axe');
-  const javelin = goodBySlug(sim, 'javelin');
   const throwers: Entity[] = [];
   const dual: Entity[] = [];
   const targets: Entity[] = [];
@@ -65,10 +62,7 @@ function build(sim: Simulation): void {
   for (const [lane, { who, flees, javelin: both }] of LANES.entries()) {
     const y = FIRST_LANE_Y + lane * LANE_STEP;
     const thrower = spawnSettlerAtNode(sim, who, cellAnchorNode(THROWER_X, y), HUMAN_PLAYER, VIKING);
-    const carried = both ? [javelin, axe] : [axe];
-    for (const [slot, goodType] of carried.entries()) {
-      writeEquipSlot(sim.world, thrower, 'misc', slot, { goodType, degreeOfUse: fx.fromInt(0) });
-    }
+    carry(sim, thrower, both ? ['javelin', 'throwing_axe'] : ['throwing_axe']);
     const target = spawnSettlerAtNode(
       sim,
       ARMED.longBow,
@@ -77,8 +71,7 @@ function build(sim: Simulation): void {
       FRANK,
     );
     sim.world.mut(target, Health).hitpoints = ENDURANCE;
-    sim.world.mut(target, Stance).mode = systems.MILITARY_MODE.IGNORE;
-    components.setMissionBehaviour(sim.world, target, MISSION_BEHAVIOUR.PASSIVE, true);
+    makeTarget(sim, target);
     if (flees) {
       const away = cellAnchorNode(FLIGHT_X, y);
       sim.enqueueSetup({ kind: 'moveUnit', entity: target, x: away.hx, y: away.hy });
@@ -89,14 +82,10 @@ function build(sim: Simulation): void {
     if (both) dual.push(thrower);
     targets.push(target);
   }
-  for (let amount = 1; amount <= PILES.states; amount++) {
-    const node = cellAnchorNode(PILES.x + (amount - 1) * PILES.step, PILES.y);
-    sim.enqueueSetup({ kind: 'dropGood', good: axe, x: node.hx, y: node.hy, amount });
-  }
+  dropPileRow(sim, 'throwing_axe', PILES, PILES.step);
   casts.set(sim, { throwers, dual, targets, fleeing });
 }
 
-const PILED = (PILES.states * (PILES.states + 1)) / 2;
 const BOTH_GOODS = 2;
 
 /** The lanes whose bowman walks away, once the scene is built. */
@@ -143,7 +132,7 @@ export const throwingAxeScene: SceneDefinition = {
     },
     {
       label: 'throwing axes lie on the ground in piles of one to five',
-      predicate: (sim) => yardGood(sim, goodBySlug(sim, 'throwing_axe')) === PILED,
+      predicate: (sim) => yardGood(sim, goodBySlug(sim, 'throwing_axe')) === PILE_ROW_UNITS,
     },
   ],
 };

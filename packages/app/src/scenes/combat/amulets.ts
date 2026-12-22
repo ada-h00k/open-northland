@@ -6,14 +6,14 @@ import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
   isPlayedAs,
-  keptWeapon,
   type SoldierSpawn,
   spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { carry } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { SettlerNeeds, Equipment, Health, MISC_EQUIP_SLOTS, Position, Settler } = components;
+const { SettlerNeeds, Equipment, Health, Position, Settler } = components;
 
 const MAP_W = 72;
 const MAP_H = 18;
@@ -64,17 +64,9 @@ const COMPANY_AMULETS: readonly (readonly string[])[] = [
 const RUN_TICKS = 300;
 const INITIAL_ZOOM = 0.8;
 
-function carrying(sim: Simulation, e: Entity, slugs: readonly string[]): void {
-  const misc = Array.from({ length: MISC_EQUIP_SLOTS }, (_, slot) => {
-    const slug = slugs[slot];
-    return slug === undefined ? null : { goodType: goodBySlug(sim, slug), degreeOfUse: fx.fromInt(0) };
-  });
-  sim.world.add(e, Equipment, { boots: null, tool: null, weapon: keptWeapon(sim, e), armor: null, misc });
-}
-
 function racer(sim: Simulation, y: number, slugs: readonly string[]): void {
   const e = spawnSettlerDirect(sim, JOB_COLLECTOR, RACE_START_X, y, HUMAN_PLAYER);
-  carrying(sim, e, slugs);
+  carry(sim, e, slugs);
   const finish = cellAnchorNode(RACE_FINISH_X, y);
   sim.enqueueSetup({ kind: 'moveUnit', entity: e, x: finish.hx, y: finish.hy });
 }
@@ -84,26 +76,26 @@ function build(sim: Simulation): void {
   racer(sim, RACE_AMULET_Y, ['amulet_speed']);
 
   const champion = spawnSettlerDirect(sim, ARMED.shortSword, DUEL_AMULET_X, DUEL_Y, HUMAN_PLAYER);
-  carrying(sim, champion, ['amulet_strength', 'amulet_crithit', 'amulet_defense']);
+  carry(sim, champion, ['amulet_strength', 'amulet_crithit', 'amulet_defense']);
   spawnSettlerDirect(sim, ARMED.shortSword, DUEL_RIVAL_X, DUEL_Y, ENEMY_PLAYER);
 
   for (let row = 0; row < TROOP.rows; row++) {
     for (let column = 0; column < TROOP.columns; column++) {
       const who = row % 2 === 0 ? ARMED.woodenSpear : JOB_COLLECTOR;
       const member = spawnSettlerDirect(sim, who, TROOP.x + column, TROOP.y + row, HUMAN_PLAYER);
-      carrying(sim, member, ['amulet_speed']);
+      carry(sim, member, ['amulet_speed']);
     }
   }
 
   const wearer = spawnSettlerDirect(sim, JOB_COLLECTOR, WEARER.x, WEARER.y, HUMAN_PLAYER);
-  carrying(sim, wearer, ['amulet_food', 'amulet_stamina']);
+  carry(sim, wearer, ['amulet_food', 'amulet_stamina']);
   const needs = systems.mutNeeds(sim.world, wearer, sim.tick);
   needs.hunger = PRESSING_NEED;
   needs.fatigue = PRESSING_NEED;
 
   PARADE_AMULETS.forEach((slugs, place) => {
     const x = PARADE.x + place * PARADE.step;
-    carrying(sim, spawnSettlerDirect(sim, JOB_COLLECTOR, x, PARADE.y, HUMAN_PLAYER), slugs);
+    carry(sim, spawnSettlerDirect(sim, JOB_COLLECTOR, x, PARADE.y, HUMAN_PLAYER), slugs);
   });
 
   for (let rank = 0; rank < COMPANY.ranks; rank++) {
@@ -111,7 +103,7 @@ function build(sim: Simulation): void {
       const place = rank * COMPANY.files + file;
       const armed = COMPANY_SOLDIERS[rank % COMPANY_SOLDIERS.length] ?? ARMED.ironSpear;
       const soldier = spawnSettlerDirect(sim, armed, COMPANY.x + file, COMPANY.y + rank, HUMAN_PLAYER);
-      carrying(sim, soldier, COMPANY_AMULETS[place % COMPANY_AMULETS.length] ?? []);
+      carry(sim, soldier, COMPANY_AMULETS[place % COMPANY_AMULETS.length] ?? []);
     }
   }
 }

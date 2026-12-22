@@ -2,6 +2,8 @@ import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
+import { goodBySlug } from '../sandbox-queries.js';
+import { carry, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const { Armor, Equipment, Health, POISON_STEP_PER_MILLE, Stance, writeEquipSlot } = components;
@@ -42,20 +44,12 @@ const SKIRMISHES: readonly Skirmish[] = [
   { x: 14, y: 13, gap: 10, person: ARMED.longBow, armor: 'armor_leather', count: 5 },
 ];
 
-function goodType(sim: Simulation, slug: string): number | undefined {
-  return sim.content.goods.find((good) => good.id === slug)?.typeId;
-}
-
 function equip(sim: Simulation, entity: Entity, armor: string, carried: string | undefined): void {
-  const armorGood = goodType(sim, armor);
-  if (armorGood !== undefined) {
-    writeEquipSlot(sim.world, entity, 'armor', 0, { goodType: armorGood, degreeOfUse: UNUSED });
-    const worn = sim.content.armor.find((a) => a.goodType === armorGood);
-    if (worn !== undefined) sim.world.add(entity, Armor, { armorClass: worn.materialType });
-  }
-  const misc = carried === undefined ? undefined : goodType(sim, carried);
-  if (misc !== undefined)
-    writeEquipSlot(sim.world, entity, 'misc', 0, { goodType: misc, degreeOfUse: UNUSED });
+  const armorGood = goodBySlug(sim, armor);
+  writeEquipSlot(sim.world, entity, 'armor', 0, { goodType: armorGood, degreeOfUse: UNUSED });
+  const worn = sim.content.armor.find((a) => a.goodType === armorGood);
+  if (worn !== undefined) sim.world.add(entity, Armor, { armorClass: worn.materialType });
+  if (carried !== undefined) carry(sim, entity, [carried]);
 }
 
 interface Cast {
@@ -93,7 +87,7 @@ function build(sim: Simulation): void {
       cellAnchorNode(LADDER.x + i * LADDER.step, LADDER.y),
       HUMAN_PLAYER,
     );
-    sim.world.add(body, Health, { hitpoints: ENDURANCE, max: ENDURANCE });
+    toughen(sim, body, ENDURANCE);
     // The poison that takes exactly `strength` marks a second for the whole of the ladder's time.
     const perSecond = (strength * ENDURANCE * POISON_STEP_PER_MILLE) / PER_MILLE;
     systems.poison(sim.world, body, perSecond * LADDER_SECONDS, LADDER_SECONDS, null, null);
