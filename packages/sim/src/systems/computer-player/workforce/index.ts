@@ -28,6 +28,7 @@ import {
 } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
 import { isUnwed } from '../../family/eligibility.js';
+import { isHome } from '../../family/households.js';
 import { scoutJobType } from '../../readviews/index.js';
 import { atomicHoldsSettler } from '../../settlers/atomics/busy.js';
 import { interactionCell } from '../../settlers/targets/index.js';
@@ -154,9 +155,9 @@ function buildsSites(w: WantedGood): boolean {
 /**
  * The CollectResources module - the seat's one workforce allocator: no other module ever claims a
  * settler. The returned array's order is the allocation priority: essentials first, then the army's first
- * soldiers, the clearing posts, the standing buildings' target crews and the reached gatherer posts, then the rest of the army floor, the surplus
- * tier and the generic posts, garrison sizing last, and every target is recomputed from live state, so a transient conflict
- * self-heals on the next decision.
+ * soldiers, the clearing posts, the standing buildings' target crews and the reached gatherer posts, then the
+ * rest of the army floor, the surplus tier and the generic posts, garrison sizing last, and every target is
+ * recomputed from live state, so a transient conflict self-heals on the next decision.
  */
 function runWorkforce(
   world: World,
@@ -189,8 +190,9 @@ function runWorkforce(
   // and smocza_kraina, seats with many open sites kept few builders while their clearing gatherers piled
   // wood).
   const clearingPosts = Math.max(0, clearing - Math.max(0, builderFloor - builders));
-  // The core chain's next site (pottery, mason hut, then the bread chain) takes the reserve's builders
-  // ahead of every other site, unless the seat is under attack; the gatherers of a good it waits on take one more post ahead of the reserve.
+  // The focus site (the first home, then the pottery, the mason hut and the bread chain) takes the reserve's
+  // builders ahead of every other site, unless the seat is under attack; the gatherers of a good it waits on
+  // take one more post ahead of the reserve.
   const focus = underAttack(world, player) ? null : focusChainSite(world, ctx, owned);
   const focusShort = focus === null ? NO_GOODS : focusShortGoods(world, ctx, focus, supply);
   const allWanted = focusShortPosts(
@@ -339,10 +341,12 @@ function runWorkforce(
     commands: [...focusCore.commands, ...core.commands, ...rest.commands],
     reserved: [...focusCore.reserved, ...core.reserved, ...rest.reserved],
   };
-  // While the seat's catch feeds its women, the focus site is not marked, so the builders keep the
-  // homes and the other sites too.
+  // While the seat's catch feeds its women, a workshop's focus site is not marked, so the builders keep
+  // the further homes and the other sites too.
   const focusCrew =
-    focus === null ? [] : focusPriorityOrders(world, focus, fishFeedsWomen(world, ctx, player));
+    focus === null
+      ? []
+      : focusPriorityOrders(world, focus, !isHome(world, ctx, focus) && fishFeedsWomen(world, ctx, player));
   const arms = garrisonArms(world, ctx, player, profile);
   // The first soldiers come out of the reserve past its core even while open sites call for more hands.
   const armyCore = claimArmyCore(world, ctx, player, force, arms, profile, civilians, {

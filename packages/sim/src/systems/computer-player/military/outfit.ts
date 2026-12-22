@@ -162,8 +162,8 @@ const BARRACKS_UNMARKED_GOOD_IDS: readonly string[] = ['spear_wooden', 'armor_le
 
 /**
  * The goods a barracks of `tribe` marks as priority, in the owner's ranking: weapons arming a trade of
- * that tribe, every armour, the potions and battle goods, mead, the amulets, less {@link BARRACKS_UNMARKED_GOOD_IDS}.
- * Owner ruling; the store marks a set, so the ranking orders only the commands.
+ * that tribe, every armour, the potions and battle goods, mead, the amulets, less {@link
+ * BARRACKS_UNMARKED_GOOD_IDS}. Owner ruling; the store marks a set, so the ranking orders only the commands.
  */
 function barracksPriorityGoods(ctx: SystemContext, tribe: number | undefined): number[] {
   const goods: number[] = [];

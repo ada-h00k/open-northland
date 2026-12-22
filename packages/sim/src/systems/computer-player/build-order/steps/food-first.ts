@@ -5,6 +5,7 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
+import { isHome } from '../../../family/households.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
 import { femaleDemand } from '../../female-stock.js';
 import { flagFishers } from '../../workforce/fisher.js';
@@ -143,8 +144,7 @@ export function focusChainSite(world: World, ctx: SystemContext, owned: readonly
 function firstHomeSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
   let site: Entity | null = null;
   for (const e of owned) {
-    const type = contentIndex(ctx.content).buildings.get(world.get(e, Building).buildingType);
-    if (type?.kind !== BUILDING_KIND.home) continue;
+    if (!isHome(world, ctx, e)) continue;
     if (isBuilt(world, e) || world.has(e, Upgrading)) return null;
     if (site === null && isServedConstructionSite(world, ctx.content, e)) site = e;
   }

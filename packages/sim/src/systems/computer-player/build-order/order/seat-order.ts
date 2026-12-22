@@ -524,8 +524,7 @@ export function seatHasSide(world: World, player: number, side: EconomicSide): b
 /** Whether `player`'s seat dresses its people from its herd: a tunic side ({@link TUNIC_SIDES}), or a nation
  *  that does so on every side ({@link NationPlay}). */
 export function seatDressesFromHerd(world: World, ctx: SystemContext, player: number): boolean {
-  const nation = seatNationId(world, ctx, player);
-  const play = nation === undefined ? undefined : NATION_PLAY[nation];
+  const play = seatNationPlay(world, ctx, player);
   return play?.dressesFromHerd === true || TUNIC_SIDES.some((side) => seatHasSide(world, player, side));
 }
 
@@ -543,10 +542,8 @@ export function seatRaisesOwnCatapults(
   player: number,
   profile: ComputerProfile,
 ): boolean {
-  const nation = seatNationId(world, ctx, player);
   return (
-    nation !== undefined &&
-    NATION_PLAY[nation]?.ownCatapults === true &&
+    seatNationPlay(world, ctx, player)?.ownCatapults === true &&
     profile.catapults.cap > 0 &&
     !seatHasSide(world, player, 'noRoom')
   );

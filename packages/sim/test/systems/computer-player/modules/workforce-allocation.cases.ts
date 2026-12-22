@@ -95,6 +95,7 @@ import {
 const FIRST_WORKSHOP_SPOT = { x: 40, y: 16 };
 const SECOND_WORKSHOP_SPOT = { x: 40, y: 26 };
 const THIRD_WORKSHOP_SPOT = { x: 50, y: 26 };
+const HOME_SPOT = { x: 12, y: 30 };
 
 /** The fixture's eaten food good (`food_simple`). */
 const FOOD = 3;
@@ -150,6 +151,16 @@ const posted = (commands: readonly Command[]) =>
 
 const holdersOf = (sim: Simulation, good: number) =>
   [...sim.world.query(Settler, WorkFlag)].filter((e) => gatherPick(sim, e) === good);
+
+/** A home of the seat's, so an open home site is no longer its first one, which takes the builders first. */
+function placeStandingHome(sim: Simulation): void {
+  sim.enqueueSetup({
+    kind: 'placeBuilding',
+    ...placing(sim.content, HOME_TYPE, VIKING),
+    ...HOME_SPOT,
+    owner: SEAT,
+  });
+}
 
 /** The allocator's hiring ladder: collector posts, workshop staffing tiers, scout, builder reserve. */
 
@@ -231,6 +242,7 @@ describe('workforce module (collectResources)', () => {
         owner: SEAT,
         underConstruction: true,
       });
+    placeStandingHome(sim);
     const sitesFloor = 3 * BUILDERS_PER_OPEN_SITE;
     expect(sitesFloor).toBeGreaterThan(SHORTAGE_BUILDER_FLOOR);
     for (const spot of [FIRST_WORKSHOP_SPOT, SECOND_WORKSHOP_SPOT, THIRD_WORKSHOP_SPOT]) site(spot);
@@ -668,6 +680,7 @@ describe('workforce module (collectResources)', () => {
     const content = bakingContent();
     const sim = aiSim(1, content);
     placeHq(sim);
+    placeStandingHome(sim);
     sim.enqueueSetup({
       kind: 'placeBuilding',
       ...placing(sim.content, HOME_TYPE, VIKING),

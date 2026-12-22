@@ -199,8 +199,9 @@ function armsStockOf(world: World, ctx: SystemContext, player: number): Reachabl
 /**
  * Per armed class, the weapons the seat's recruits can fetch ({@link armsStockOf}) that its arming would hand
  * out ({@link armingGoodPreference} past the `vetoed` goods), less {@link SHOP_INPUT_RESERVE} of a mixed
- * class's weapon among `shopInputs` and less the class's recruits already booked and waiting for one. The draft takes no more men into a class than this: a recruit drilled past the arms in
- * stock waits unarmed at the barracks and fights bare when the settlement is raided.
+ * class's weapon among `shopInputs` and less the class's recruits already booked and waiting for one. The
+ * draft takes no more men into a class than this: a recruit drilled past the arms in stock waits unarmed at
+ * the barracks and fights bare when the settlement is raided.
  */
 function weaponRoom(
   world: World,
@@ -506,8 +507,8 @@ function armyOnHand(world: World, ctx: SystemContext, player: number, bookings: 
  * the `draftable` men (the army floor's first, then the spare), so the headroom the dispatcher sees
  * (`counter - bookings`) sums to exactly that number. Each man goes to the armable class furthest below
  * its nation's part of the field ({@link fieldedByIntent}, `strategy/nation-lean.ts`), the earlier class on
- * a tie, and no class takes more men than its {@link weaponRoom}. A seat that can arm none of them leaves its bare
- * soldiers as they stand and drafts by {@link draftingClasses}' fallback: `trainSoldiers`, or nobody.
+ * a tie, and no class takes more men than its {@link weaponRoom}. A seat that can arm none of them leaves its
+ * bare soldiers as they stand and drafts by {@link draftingClasses}' fallback: `trainSoldiers`, or nobody.
  */
 function standingOrder(
   world: World,

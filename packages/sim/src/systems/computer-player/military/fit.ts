@@ -74,8 +74,8 @@ function waitsForArmour(world: World, ctx: SystemContext, e: Entity): boolean {
   return towerPostFor(world, ctx, e) === null;
 }
 
-/** How many of `player`'s fighters, at home or away, an errand would dress ({@link waitsForArmour}). Costs the
- *  seat's fighters. */
+/** How many of `player`'s fighters, at home or away, an errand would dress ({@link waitsForArmour}). Costs
+ *  the seat's fighters. */
 export function bareSoldiersOf(world: World, ctx: SystemContext, player: number): number {
   let bare = 0;
   for (const e of ownedFightersOf(world, ctx.content, player)) if (waitsForArmour(world, ctx, e)) bare++;

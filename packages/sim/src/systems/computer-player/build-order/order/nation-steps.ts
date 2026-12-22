@@ -106,9 +106,10 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
       [THIRD_BREWERY, [laterBrewery(3, 2 * SETTLERS_PER_FRANKISH_BREWERY)]],
     ]),
   },
-  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its children cost
-  // more food, and its bakery takes 249 nodes of ground against 54-93 of the other nations': placed wherever
-  // it still fitted, it stood 17 cells from the mill on krwawa_rzeka and baked under half of a Viking one.
+  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its children
+  // cost more food, and its bakery takes 249 nodes of ground against 54-93 of the other nations': placed
+  // wherever it still fitted, it stood 17 cells from the mill on krwawa_rzeka and baked under half of a
+  // Viking one.
   byzantine: {
     ownCatapults: true,
     foodHandsFirst: true,
