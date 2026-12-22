@@ -152,8 +152,8 @@ function buildsSites(w: WantedGood): boolean {
 
 /**
  * The CollectResources module - the seat's one workforce allocator: no other module ever claims a
- * settler. The returned array's order is the allocation priority: essentials first, then the clearing posts,
- * the standing buildings' target crews and the reached gatherer posts, then the army floor, the surplus
+ * settler. The returned array's order is the allocation priority: essentials first, then the army's first
+ * soldiers, the clearing posts, the standing buildings' target crews and the reached gatherer posts, then the rest of the army floor, the surplus
  * tier and the generic posts, garrison sizing last, and every target is recomputed from live state, so a transient conflict
  * self-heals on the next decision.
  */

@@ -256,7 +256,7 @@ export function druidHuts(count: number): PlaceEntry {
 /** The druid huts after the first, once the seat makes the big healing potion. */
 const POTION_HUTS: StepHold = { kind: 'all', holds: [BIG_POTION, TOP_POTTERY] };
 
-export const SECOND_DRUID_HUTS: BuildOrderEntry = { ...druidHuts(2), holdUntil: POTION_HUTS };
+const SECOND_DRUID_HUTS: BuildOrderEntry = { ...druidHuts(2), holdUntil: POTION_HUTS };
 
 export const FOURTH_DRUID_HUTS: BuildOrderEntry = { ...druidHuts(4), holdUntil: POTION_HUTS };
 
@@ -849,9 +849,9 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         // reach.
         wellBeside('work_druid_01', 5),
         TEMPLE,
-        // Owner ruling: one druid until he has learned the big healing potion; the huts after him make only
-        // big potions, so they wait for the top pottery too, with a second mushroom gatherer to feed them
-        // once they stand.
+        // Owner ruling: one druid until he has learned the big healing potion. The huts after him brew in
+        // volume, so they wait for the top pottery's crockery too, with a second mushroom gatherer to feed
+        // them once they stand.
         SECOND_DRUID_HUTS,
         { kind: 'collector', good: 'mushroom', count: 2, stockedAt: MUSHROOMS_STOCKED },
         wellBeside('work_druid_01', 10),

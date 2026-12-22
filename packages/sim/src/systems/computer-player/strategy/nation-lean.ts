@@ -21,7 +21,7 @@ export interface NationLean {
   readonly shortSwordPct: number;
 }
 
-/** A seat whose nation has no lean of its own: the mix every nation once shared. */
+/** A seat whose nation has no lean of its own: a balanced mix. */
 const COMMON: NationLean = {
   field: { trainSword: 3, trainBow: 4, trainSpear: 3 },
   shortBowPct: 50,

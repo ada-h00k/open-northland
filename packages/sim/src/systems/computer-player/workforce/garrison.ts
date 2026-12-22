@@ -151,7 +151,7 @@ export function garrisonArms(
   };
   let inputs: ReadonlySet<number> | undefined;
   const shopInputs = (): ReadonlySet<number> => {
-    inputs ??= weaponsShopsTake(world, ctx, player);
+    inputs ??= weaponsShopsTake(world, ctx, player, profile);
     return inputs;
   };
   return {
@@ -231,8 +231,7 @@ const ARMY_FLOOR_BUILDER_CORE: Share = { num: 1, den: 3 };
 
 /** The builder reserve's men past its core of `cap`, the last claimed first: the fresh men it was about to
  *  turn builders ahead of the builders it kept. The core is {@link ARMY_FLOOR_BUILDER_CORE} of the cap, or
- *  the `siteNeed` builders the open sites call for when that is more, so the army never takes a man off a
- *  site the seat keeps open. */
+ *  the `siteNeed` builders the open sites call for when that is more. */
 export function upperReserve(reserved: readonly Entity[], cap: number, siteNeed: number): readonly Entity[] {
   return reserved.slice(Math.max(shareOf(cap, ARMY_FLOOR_BUILDER_CORE), siteNeed)).reverse();
 }

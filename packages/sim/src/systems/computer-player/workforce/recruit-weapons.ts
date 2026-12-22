@@ -134,7 +134,7 @@ export interface WeaponOrderChange {
 
 /** How many men a mixed class's short weapons may stand off their share of the field before the seat turns
  *  to the kind it lacks (authored), so the order does not flip with every man armed. */
-export const WEAPON_MIX_SLACK_MEN = 2;
+const WEAPON_MIX_SLACK_MEN = 2;
 
 /** The units of a kind in reach before the seat's recruits turn to it (authored). */
 export const WEAPON_ORDER_STOCK_MARGIN = 3;
@@ -254,11 +254,17 @@ function weaponInputTypes(content: ContentSet): ReadonlyMap<number, readonly num
   return inputs;
 }
 
-/** The weapon goods the seat's finished workshops take as an input. */
-export function weaponsShopsTake(world: World, ctx: SystemContext, player: number): ReadonlySet<number> {
+/** The weapon goods the seat's finished workshops take as an input: none on a `profile` that arms its men
+ *  with either kind, whose mint makes no amulets. */
+export function weaponsShopsTake(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  profile: ComputerProfile,
+): ReadonlySet<number> {
   const inputs = weaponInputTypes(ctx.content);
   const taken = new Set<number>();
-  if (inputs.size === 0) return taken;
+  if (inputs.size === 0 || profile.weakerWeapons) return taken;
   for (const b of homeBuildings(world, ctx, player)) {
     const goods = inputs.get(world.get(b, Building).buildingType);
     if (goods !== undefined && isBuilt(world, b)) for (const good of goods) taken.add(good);
