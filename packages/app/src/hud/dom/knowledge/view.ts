@@ -2,6 +2,8 @@ import { messages } from '@open-northland/i18n';
 import type { ArticleBlock, ArticleGroup } from '@open-northland/i18n/knowledge/article';
 import { GLYPH } from '@open-northland/ui/icons';
 import { button, element, write } from '@open-northland/ui/parts/dom';
+import { attachTipLayer } from '@open-northland/ui/parts/tip-layer';
+import { createTooltip } from '@open-northland/ui/parts/tooltip';
 import { PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type {
@@ -249,6 +251,8 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
   const head = element('div', 'kn-head');
   head.append(back, tabs, gap, zoom, tribes, searchBox);
   root.append(head, main);
+  const chip = createTooltip();
+  const tips = attachTipLayer(main, chip);
 
   const dropTree = (): void => {
     tree?.view.dispose();
@@ -340,6 +344,7 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
   };
 
   function render(restored: Scrolls | null = null): void {
+    tips.hide();
     for (const item of tabButtons) {
       item.setAttribute('aria-selected', String(item.dataset.tab === place.tab));
     }
@@ -466,10 +471,15 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
       else if (target !== undefined) go(target);
     },
     escape: dropLayer,
-    close: leavePage,
+    close: () => {
+      tips.hide();
+      leavePage();
+    },
     dispose: () => {
       dropTree();
       leavePage();
+      tips.dispose();
+      chip.destroy();
     },
   };
 }

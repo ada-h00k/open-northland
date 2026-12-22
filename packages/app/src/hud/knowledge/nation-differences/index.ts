@@ -1,11 +1,11 @@
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { gearDifferences } from './gear.js';
-import { averageHouses } from './houses.js';
+import { averageHouse, HOUSE_MEASURES } from './houses.js';
 import { type DifferenceGroup, mergeAlike, type NationDifference } from './model.js';
 import { recipeDifferences } from './recipes.js';
 import { traitDifferences } from './traits.js';
 
-export { type HouseMeasure, houseDifferences } from './houses.js';
+export { averageHouse, type HouseMeasure, houseDifferences } from './houses.js';
 export {
   type DifferenceGroup,
   type DifferenceSubject,
@@ -23,7 +23,6 @@ export const DIFFERENCE_GROUPS: readonly DifferenceGroup[] = [
   'soldiers',
   'weapons',
   'vehicles',
-  'heroes',
 ];
 
 const rowsByBase = new WeakMap<KnowledgeBase, readonly NationDifference[]>();
@@ -35,7 +34,7 @@ export function nationDifferences(base: KnowledgeBase): readonly NationDifferenc
   const rows = mergeAlike([
     ...traitDifferences(base),
     ...recipeDifferences(base),
-    ...averageHouses(base),
+    ...HOUSE_MEASURES.flatMap((measure) => averageHouse(base, measure) ?? []),
     ...gearDifferences(base),
   ]);
   rowsByBase.set(base, rows);

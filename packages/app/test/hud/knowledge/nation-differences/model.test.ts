@@ -14,7 +14,12 @@ const base = { tribes: NATIONS.map((typeId) => ({ typeId })) } as unknown as Kno
 
 const rowsOf = (
   amounts: readonly (number | undefined)[],
-  rule: { readonly standard?: number; readonly better?: BetterWay; readonly subject?: string } = {},
+  rule: {
+    readonly standard?: number;
+    readonly better?: BetterWay;
+    readonly subject?: string;
+    readonly relative?: 'amount' | 'time';
+  } = {},
 ): readonly NationDifference[] =>
   differencesOf(base, {
     group: 'economy',
@@ -22,6 +27,7 @@ const rowsOf = (
     subjects: [{ text: rule.subject ?? 'thing', entry: null }],
     ...(rule.better === undefined ? {} : { better: rule.better }),
     ...(rule.standard === undefined ? {} : { standard: rule.standard }),
+    ...(rule.relative === undefined ? {} : { relative: rule.relative }),
     read: (tribe) => amounts[NATIONS.indexOf(tribe)],
     write: String,
   });
@@ -44,6 +50,15 @@ describe('nation differences', () => {
 
   it('write a share as what it adds or takes, and the usual share as nothing', () => {
     expect([150, 100, 50].map(modifierText)).toEqual(['+50%', '', '\u221250%']);
+  });
+
+  it('write a change of a time as the change of its pace', () => {
+    const changes = (relative: 'amount' | 'time') =>
+      [...(rowsOf([10, 8, 10], { better: 'lower', relative })[0]?.values.values() ?? [])].map(
+        (value) => value.change,
+      );
+    expect(changes('amount')).toEqual([undefined, '−20%', undefined]);
+    expect(changes('time')).toEqual([undefined, '+25%', undefined]);
   });
 
   it('judge a value by which way is better', () => {

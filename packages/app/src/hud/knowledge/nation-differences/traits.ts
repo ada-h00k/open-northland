@@ -24,6 +24,8 @@ const PCT_PER_TENTH = 10;
 
 const copy = () => messages().knowledge.entry.nation;
 const pctText = (pct: number): string => `${numberText(pct)}%`;
+/** A chance or limit no nation has by the standard rule stays blank there. */
+const gainedPctText = (pct: number): string => (pct === 0 ? '' : pctText(pct));
 const numberOf = (flag: boolean | undefined): number => (flag === true ? 1 : 0);
 const pointsText = (points: number): string =>
   formatMessage(copy().values.points, { points: numberText(points) });
@@ -126,7 +128,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         group: 'economy',
         label: copy().rows.carryUnits,
         subjects: [jobSubject(base, job)],
-        relative: true,
+        relative: 'amount',
         standard: components.CARRY_CAPACITY,
         read: (tribe) => nationOf(base, tribe)?.carryUnits[job] ?? components.CARRY_CAPACITY,
         write: numberText,
@@ -137,7 +139,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       group: 'economy',
       label: copy().rows.carryUnits,
       subjects: [plainSubject(copy().aspects.buildMaterial)],
-      relative: true,
+      relative: 'amount',
       standard: components.CARRY_CAPACITY,
       read: (tribe) => nationOf(base, tribe)?.buildCarryUnits ?? components.CARRY_CAPACITY,
       write: numberText,
@@ -157,7 +159,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         group: 'economy',
         label: copy().rows.sight,
         holder: jobSubject(base, job),
-        relative: true,
+        relative: 'amount',
         standard: systems.visionRadiusForJob(base.content, NO_NATION, job),
         read: (tribe) => systems.visionRadiusForJob(base.content, tribe, job),
         write: (nodes) => stepsText(nodes),
@@ -179,7 +181,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       group: 'economy',
       label: copy().rows.childFood,
       better: 'lower',
-      relative: true,
+      relative: 'amount',
       standard: components.CHILD_FOOD_UNITS,
       read: (tribe) =>
         Math.min(
@@ -212,7 +214,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
     differencesOf(base, {
       group: 'experience',
       label: copy().rows.drillLimit,
-      relative: true,
+      relative: 'amount',
       standard: systems.COIN_DRILL_LIMIT,
       read: (tribe) => systems.soldierDrillLimitOf(base.content, tribe) ?? systems.COIN_DRILL_LIMIT,
       write: pointsText,
@@ -245,7 +247,7 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
       label: copy().rows.arrowBlock,
       standard: 0,
       read: (tribe) => soldierTraitsOfTribe(base, tribe)?.arrowBlock?.chancePct ?? 0,
-      write: pctText,
+      write: gainedPctText,
       note: () => copy().notes.arrowBlock,
     }),
   stepTicks: (base) =>
@@ -284,8 +286,7 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'breedsEveryPair' | 'practiceHous
         standard: 0,
         read: (tribe) =>
           systems.tribePractisesAt(base.content, tribe, house) ? systems.PRACTICE_CAP_PCT : 0,
-        write: (pct) =>
-          pct === 0 ? copy().values.none : formatMessage(copy().values.upTo, { value: pctText(pct) }),
+        write: (pct) => (pct === 0 ? '' : formatMessage(copy().values.upTo, { value: pctText(pct) })),
         note: () =>
           formatMessage(copy().notes.practice, {
             points: systems.PRACTICE_SESSION_PCT,
@@ -317,7 +318,7 @@ const CLIP_ROWS: readonly RuleRows[] = [
         const clip = systems.coinDrillClip(base.content, systems.playedIdentity(tribe, JOB_SOLDIER_UNARMED));
         return clip === undefined ? undefined : systems.coinDrillPointsOf(clip);
       },
-      relative: true,
+      relative: 'amount',
       write: pointsText,
     }),
   (base) =>

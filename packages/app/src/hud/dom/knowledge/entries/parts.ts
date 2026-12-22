@@ -1,5 +1,5 @@
 import { formatMessage, messages } from '@open-northland/i18n';
-import { button, element, setStyleVar, write } from '@open-northland/ui/parts/dom';
+import { button, element, setStyleVar, setTip, write } from '@open-northland/ui/parts/dom';
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type {
@@ -64,13 +64,26 @@ export function goodIcon(context: KnowledgeContext, good: KnowledgeGood, boxPx: 
 }
 
 /** A good with its amount: the icon, a gap, `x3`, the name. */
-export function goodLink(context: KnowledgeContext, good: KnowledgeGood, amount?: number): HTMLElement {
+export function goodLink(
+  context: KnowledgeContext,
+  good: KnowledgeGood,
+  amount?: number,
+  name = good.name,
+): HTMLElement {
   return link(
     `good:${good.id}`,
     goodIcon(context, good, LINK_ICON_PX),
     amount === undefined ? null : node('b', 'kn-amount', amountText(amount)),
-    node('span', '', good.name),
+    node('span', '', name),
   );
+}
+
+/** A good as its icon alone, named by its tip. */
+export function goodIconLink(context: KnowledgeContext, good: KnowledgeGood): HTMLElement {
+  const made = link(`good:${good.id}`, goodIcon(context, good, LINK_ICON_PX));
+  made.setAttribute('aria-label', good.name);
+  setTip(made, good.name);
+  return made;
 }
 
 /** The goods of a bill by type, a meal under its own name; a type the reference hides drops out. */

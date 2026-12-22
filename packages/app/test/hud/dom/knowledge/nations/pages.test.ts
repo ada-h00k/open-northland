@@ -27,19 +27,19 @@ function smithRow(root: HTMLElement): readonly HTMLElement[] {
 }
 
 describe('the nation pages', () => {
-  it('put the nation its number beside the standard, and say aloud which way it leans', () => {
+  it('put the nation its number beside the Vikings, and say aloud which way it leans', () => {
     const frank = base.tribes.find((tribe) => tribe.typeId === FRANK);
     if (frank === undefined) throw new Error('fixture lacks the nation');
-    const [standard, own] = smithRow(renderNation(context, frank));
-    expect(standard?.textContent).toBe('');
+    const [viking, own, ...more] = smithRow(renderNation(context, frank));
+    expect(more).toEqual([]);
+    expect(viking?.classList.contains('kn-nation-same')).toBe(true);
     expect(own?.textContent).toContain('+100%');
     expect(own?.classList.contains('kn-nation-better')).toBe(true);
     expect(own?.querySelector('.on-sr')?.textContent).not.toBe('');
   });
 
   it('compare the nations in one row, marking only the one off the standard', () => {
-    const [standard, ...nations] = smithRow(nationsBlock(context));
-    expect(standard?.textContent).toBe('');
+    const nations = smithRow(nationsBlock(context));
     expect(nations).toHaveLength(base.tribes.length);
     const marked = nations.filter((cell) => !cell.classList.contains('kn-nation-same'));
     expect(marked.map((cell) => nations.indexOf(cell))).toEqual([

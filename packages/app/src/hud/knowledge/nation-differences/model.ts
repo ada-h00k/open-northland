@@ -6,14 +6,7 @@ import { PERCENT } from '../facts/reader.js';
 /** Which way a rule favours a nation; `neither` where the values are only different. */
 export type BetterWay = 'higher' | 'lower' | 'neither';
 
-export type DifferenceGroup =
-  | 'buildings'
-  | 'economy'
-  | 'experience'
-  | 'heroes'
-  | 'soldiers'
-  | 'vehicles'
-  | 'weapons';
+export type DifferenceGroup = 'buildings' | 'economy' | 'experience' | 'soldiers' | 'vehicles' | 'weapons';
 
 export interface DifferenceValue {
   readonly text: string;
@@ -56,8 +49,8 @@ export interface NationRule {
   readonly better?: BetterWay;
   readonly read: (tribe: number) => number | undefined;
   readonly write: (amount: number) => string;
-  /** The change from the standard is written beside the value. */
-  readonly relative?: boolean;
+  /** The change from the standard is written beside the value: of a `time`, how much faster it makes the act. */
+  readonly relative?: 'amount' | 'time';
   /** The rule without any nation's trait; absent, what {@link usualAmount} takes for it. */
   readonly standard?: number;
   readonly note?: (tribe: number, amount: number) => string;
@@ -103,11 +96,15 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
   const { better = 'higher' } = rule;
   const standard = rule.standard ?? usualAmount(amounts, better);
   if (standard === undefined || amounts.every(([, amount]) => amount === standard)) return [];
-  const { note, relative = false } = rule;
+  const { note, relative } = rule;
+  const changeOf = (amount: number): Pick<DifferenceValue, 'change'> => {
+    if (relative === undefined || amount === standard || standard === 0) return {};
+    return { change: relative === 'time' ? changeText(standard, amount) : changeText(amount, standard) };
+  };
   const value = (amount: number): DifferenceValue => ({
     amount,
     text: rule.write(amount),
-    ...(relative && standard !== 0 && amount !== standard ? { change: changeText(amount, standard) } : {}),
+    ...changeOf(amount),
   });
   return [
     {

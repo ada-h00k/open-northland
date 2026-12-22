@@ -8,7 +8,7 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { entryNations, nationHas, nationHoldings } from '../../../src/hud/knowledge/nations.js';
+import { entryNations, nationHas, nationHoldings, scopedChains } from '../../../src/hud/knowledge/nations.js';
 
 describe('nation-only entries', () => {
   it('keeps a refused good, and a vehicle by its good or its yard, to the nations that admit it', () => {
@@ -42,6 +42,12 @@ describe('nation-only entries', () => {
     const base = createKnowledgeBase(noSmithy);
     expect(nationHas(base, { kind: 'job', id: 'smith' }, VIKING)).toBe(false);
     expect(nationHas(base, { kind: 'job', id: 'smith' }, FRANK)).toBe(true);
+    // The house leads the trade it employs, ahead of what belongs to no house.
+    expect(scopedChains(base).map(({ ref }) => `${ref.kind}:${ref.id}`)).toEqual([
+      'building:work_smithy_00',
+      'job:smith',
+      'vehicle:handcart',
+    ]);
   });
 
   it('scopes nothing no nation admits', () => {
@@ -64,8 +70,11 @@ describe('nation-only entries', () => {
       .filter((tribe) => tribe.typeId === FRANK)
       .map((tribe) => ({ ...tribe, typeId: BYZANTINE, id: 'byzantine' }));
     const ids = (tribes: typeof content.tribes, tribe: number) => {
-      const { own, lacks } = nationHoldings(createKnowledgeBase({ ...content, tribes }), tribe);
-      return { own: own.map(({ ref }) => ref.id), lacks: lacks.map(({ ref }) => ref.id) };
+      const { goods, own, lacks } = nationHoldings(createKnowledgeBase({ ...content, tribes }), tribe);
+      return {
+        own: [...goods, ...own].map(({ ref }) => ref.id),
+        lacks: lacks.map(({ ref }) => ref.id),
+      };
     };
     const most = [...content.tribes, ...third];
     expect(ids(most, VIKING)).toEqual({ own: [], lacks: ['bread', 'handcart'] });

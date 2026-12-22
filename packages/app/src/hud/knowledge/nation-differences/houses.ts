@@ -10,8 +10,13 @@ import { houseSubject } from './subjects.js';
 /** What each nation's own house of a type sets: the map points it stands on, or its hit points. */
 export type HouseMeasure = 'ground' | 'health';
 
-const HOUSE_MEASURES: readonly HouseMeasure[] = ['ground', 'health'];
+export const HOUSE_MEASURES: readonly HouseMeasure[] = ['ground', 'health'];
 const BETTER = { ground: 'lower', health: 'higher' } as const;
+
+const WRITE_AVERAGE: Readonly<Record<HouseMeasure, (amount: number) => string>> = {
+  ground: (points) => stepsText(points),
+  health: wholeText,
+};
 
 const READ: Readonly<Record<HouseMeasure, (house: KnowledgeBuilding, tribe: number) => number | null>> = {
   ground: (house, tribe) => house.houses.get(tribe)?.footprint?.blocked.length || null,
@@ -31,7 +36,7 @@ export function houseDifferences(base: KnowledgeBase, measure: HouseMeasure): re
       label: house.name,
       holder: houseSubject(base, house.typeId),
       better: viking === undefined ? 'neither' : BETTER[measure],
-      relative: true,
+      relative: 'amount',
       ...(viking === undefined ? {} : { standard: viking }),
       read,
       write: wholeText,
@@ -39,22 +44,26 @@ export function houseDifferences(base: KnowledgeBase, measure: HouseMeasure): re
   });
 }
 
-/** What a nation's house measures on average over the houses that differ and every nation builds. */
-export function averageHouses(base: KnowledgeBase): readonly NationDifference[] {
+/** What a nation's house measures on average over the houses that differ and every nation builds; null when
+ *  none does. */
+export function averageHouse(
+  base: KnowledgeBase,
+  measure: HouseMeasure,
+  write: (amount: number) => string = WRITE_AVERAGE[measure],
+): NationDifference | null {
+  const shared = houseDifferences(base, measure).filter((row) => row.values.size === base.tribes.length);
+  if (shared.length === 0) return null;
   const { averageGround, averageHealth } = messages().knowledge.entry.nation.rows;
-  return HOUSE_MEASURES.flatMap((measure) => {
-    const shared = houseDifferences(base, measure).filter((row) => row.values.size === base.tribes.length);
-    if (shared.length === 0) return [];
-    const average = (tribe: number): number =>
-      Math.round(shared.reduce((sum, row) => sum + (row.values.get(tribe)?.amount ?? 0), 0) / shared.length);
-    return differencesOf(base, {
-      group: 'buildings',
-      label: measure === 'ground' ? averageGround : averageHealth,
-      better: BETTER[measure],
-      relative: true,
-      standard: average(VIKING),
-      read: average,
-      write: measure === 'ground' ? (points) => stepsText(points) : wholeText,
-    });
+  const average = (tribe: number): number =>
+    Math.round(shared.reduce((sum, row) => sum + (row.values.get(tribe)?.amount ?? 0), 0) / shared.length);
+  const [row] = differencesOf(base, {
+    group: 'buildings',
+    label: measure === 'ground' ? averageGround : averageHealth,
+    better: BETTER[measure],
+    relative: 'amount',
+    standard: average(VIKING),
+    read: average,
+    write,
   });
+  return row ?? null;
 }

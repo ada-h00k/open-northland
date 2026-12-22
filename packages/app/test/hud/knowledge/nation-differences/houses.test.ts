@@ -8,7 +8,7 @@ import {
   VIKING,
 } from '../../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
-import { averageHouses, houseDifferences } from '../../../../src/hud/knowledge/nation-differences/houses.js';
+import { averageHouse, houseDifferences } from '../../../../src/hud/knowledge/nation-differences/houses.js';
 import { verdictOf } from '../../../../src/hud/knowledge/nation-differences/model.js';
 
 /** The fixture with the Vikings barred from the `refused` houses. */
@@ -45,10 +45,10 @@ describe('the houses that differ by nation', () => {
   });
 
   it('average over the houses every nation builds', () => {
-    const [health, ...more] = averageHouses(baseWithout());
-    expect(more).toEqual([]);
+    expect(averageHouse(baseWithout(), 'ground')).toBeNull();
+    const health = averageHouse(baseWithout(), 'health');
     expect(health?.standard.amount).toBe(SMITHY_HITPOINTS);
     expect(health?.values.get(FRANK)?.amount).toBe(FRANK_SMITHY_HITPOINTS);
-    expect(averageHouses(baseWithout([HOUSE.smithy]))).toEqual([]);
+    expect(averageHouse(baseWithout([HOUSE.smithy]), 'health')).toBeNull();
   });
 });

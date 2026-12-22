@@ -363,21 +363,143 @@ export const enKnowledge = {
         saracen: 'Mobility, Animal Breeding',
         egypt: 'Construction, Alchemy',
       },
+      stories: {
+        viking: {
+          lead: 'The Vikings live off the sea and the forest. Their land is poor, so they fish, fell trees and sail out for the rest. They learn to fight as children and feel at home on a deck.',
+          reasons: [
+            {
+              what: 'Fish and wood',
+              why: 'Everyone knows a boat and an axe from childhood. Fishermen and wood Extractors work faster and do not slow down under a load.',
+            },
+            { what: 'Mead', why: 'Every voyage ends in a feast, so the Brewers make more of it.' },
+            {
+              what: 'Fighting',
+              why: 'They learn war in battle, not on a drill ground. They gain fight experience faster, swing the Shortsword faster, and their own blows do not tire them. Their bare fists hit hard too.',
+            },
+            {
+              what: 'Ship',
+              why: 'They build it for long voyages: it is faster, tougher and carries a larger crew.',
+            },
+          ],
+        },
+        frank: {
+          lead: 'The Franks are a cradle of civilisation: hard-working, stubborn and well organised. That is why they build compact, strong towns and field a well-equipped army.',
+          reasons: [
+            {
+              what: 'Workshops',
+              why: 'A craft passes from master to apprentice, and the guild keeps the standard. Craftsmen gain experience faster.',
+            },
+            {
+              what: 'Armouries',
+              why: 'The whole kingdom works for the army, so the same materials give more swords, Iron Spears, Chain Mail and Plate Armour.',
+            },
+            {
+              what: 'Heavy infantry',
+              why: 'A soldier trains in full gear from the start. He can take a blow and turn an arrow, but he marches slower.',
+            },
+            { what: 'Hunting', why: 'Nothing of the game goes to waste here, so a hunt yields more.' },
+            { what: 'Children', why: 'Nobody here saves on meals, so a child needs more food.' },
+            {
+              what: 'Buildings',
+              why: 'They build their towns tight, behind a wall. Houses take little room and stand up to a lot.',
+            },
+          ],
+        },
+        byzantine: {
+          lead: 'The Byzantines inherited cities, schools and a full treasury from the empire. They would rather pay, plan and fortify than risk a battle in the open.',
+          reasons: [
+            {
+              what: 'Coins and tools',
+              why: 'The state stands on gold and good tools, so the workshops make more of both from the same materials.',
+            },
+            {
+              what: 'Drill',
+              why: 'The army is professional and trains for pay. A Coin gives more experience and can train a soldier all the way, but fighting itself teaches him less.',
+            },
+            {
+              what: 'School',
+              why: 'They learn a craft from books as well, so at the School people can train further in their own trade.',
+            },
+            {
+              what: 'Sword and catapult',
+              why: 'They prepare for armoured enemies and for sieges. The Longsword cuts better through Chain Mail and Plate Armour, and their catapult throws fire.',
+            },
+            { what: 'Children', why: 'They study long and hard, and that costs more food.' },
+            {
+              what: 'Buildings',
+              why: 'They build large and for generations. Houses are tough but take the most room.',
+            },
+          ],
+        },
+        saracen: {
+          lead: 'The Saracens grew up on the road, between pasture and well. They can take all they own with them, so their gear is light and their army marches far.',
+          reasons: [
+            {
+              what: 'Light army',
+              why: 'In the heat, heavy armour wears a man down more than the enemy does. Their weapons and armour weigh less, and marching costs less strength.',
+            },
+            {
+              what: 'Sword and bow',
+              why: 'They strike and pull back. The Shortsword and the Short Bow hit harder, but they carry no shield with that sword and take harder blows themselves.',
+            },
+            {
+              what: 'Animal breeding',
+              why: 'The herd is their wealth. One feeding breeds every species at once, and only they keep goats.',
+            },
+            {
+              what: 'Scout',
+              why: 'In the desert, whoever sees the other first wins, so their Scouts see farther.',
+            },
+            {
+              what: 'Buildings',
+              why: 'They find water even in sand, so a Well can stand on any ground. Their houses are small and light, which makes them easier to tear down.',
+            },
+          ],
+        },
+        egypt: {
+          lead: 'The Egyptians have raised tombs and temples for generations, so nobody knows stone as they do. Their priests added the knowledge of herbs, poisons and healing.',
+          reasons: [
+            {
+              what: 'Stone and ore',
+              why: 'Quarries and mines have always worked here. Extractors of Stone, Iron and Gold work faster and do not slow down under a load.',
+            },
+            {
+              what: 'Construction',
+              why: 'Everyone is used to great building sites. Builders work faster, and Carriers and anyone bringing building material take more pieces at once.',
+            },
+            {
+              what: 'Crockery',
+              why: 'The river leaves the best clay, so the same materials give more Crockery.',
+            },
+            {
+              what: 'Spear',
+              why: 'It has been their weapon since the oldest wars, so they thrust it faster.',
+            },
+            { what: 'Poison and balm', why: 'The priests know the herbs that kill and the ones that heal.' },
+            {
+              what: 'Buildings',
+              why: 'They can dig a Well on any ground. Houses of dried brick are a little smaller but less tough.',
+            },
+          ],
+        },
+      },
       differences: 'Differences',
       none: 'No differences.',
       rule: 'What',
-      standard: 'Standard',
+      others: 'Other nations',
       basis: 'In place of: {name}',
       better: 'advantage',
       worse: 'drawback',
       own: 'Unique',
       unique: {
-        goods: 'Unique items',
-        rest: 'Unique buildings, trades and vehicles',
+        goods: 'New items',
+        rest: 'Only some nations',
+        names: { goats: 'Goat breeding' },
       },
       has: 'has it',
       hasNot: 'does not have it',
       ownAlso: 'Shared with: {names}',
+      forAll: 'Every nation has it',
       lacks: 'Unavailable',
       compare: 'Compare all nations',
       fullTable: 'Full weapon table',
@@ -386,6 +508,7 @@ export const enKnowledge = {
       slaughter: 'From slaughter: {goods}',
       building: 'Building',
       houses: {
+        average: 'Average',
         ground: 'Size of each building (in hexes)',
         health: 'Health of each building',
       },
@@ -396,7 +519,6 @@ export const enKnowledge = {
         soldiers: 'Soldiers',
         weapons: 'Weapons',
         vehicles: 'Vehicles',
-        heroes: 'Heroes',
       },
       rows: {
         workPace: 'Work pace',
@@ -422,7 +544,7 @@ export const enKnowledge = {
         bareDamage: 'Damage (no armour)',
         damage: 'Damage ({target})',
         blowsPerAttack: 'Blows per attack',
-        cadence: 'Attack every',
+        cadence: 'Attack speed',
         reach: 'Maximum range',
         nearest: 'Minimum range',
         missileSpeed: 'Arrow speed',
@@ -434,7 +556,7 @@ export const enKnowledge = {
         vehicleSeats: 'Seats',
         deckArchers: 'Archers shooting from the deck',
         shotDamage: 'Shot damage',
-        burningShots: 'Shots set fire',
+        burningShots: 'Burning shots',
       },
       aspects: {
         workshops: 'Workshops',
@@ -446,7 +568,6 @@ export const enKnowledge = {
       },
       values: {
         yes: 'yes',
-        no: 'no',
         none: 'none',
         oneSpecies: 'one',
         allSpecies: 'all',

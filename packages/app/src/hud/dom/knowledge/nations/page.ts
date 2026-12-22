@@ -1,19 +1,11 @@
+import { VIKING } from '@open-northland/content/catalog/buildings';
 import { formatMessage, messages } from '@open-northland/i18n';
-import { systems } from '@open-northland/sim';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
-import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
 import { clipSeconds, combatTargets, landed, perSecond } from '../../../knowledge/combat.js';
 import { tribeWeapons } from '../../../knowledge/entry-blocks.js';
-import {
-  amountText,
-  equipDurability,
-  equipEffects,
-  perSecondText,
-  preciseSecondsText,
-  wholeText,
-} from '../../../knowledge/entry-format.js';
+import { perSecondText, preciseSecondsText, wholeText } from '../../../knowledge/entry-format.js';
 import {
   DIFFERENCE_GROUPS,
   type HouseMeasure,
@@ -21,7 +13,7 @@ import {
   nationDifferences,
   verdictOf,
 } from '../../../knowledge/nation-differences/index.js';
-import { armourSubject, goodSubject } from '../../../knowledge/nation-differences/subjects.js';
+import { armourSubject } from '../../../knowledge/nation-differences/subjects.js';
 import { nationHoldings, type ScopedEntry } from '../../../knowledge/nations.js';
 import {
   type Child,
@@ -36,25 +28,27 @@ import {
   textLink,
   weaponLink,
 } from '../entries/parts.js';
-import { entryLink, groupRow, houseFold, ruleRows, tableOf, valueCell } from './table.js';
+import { goodEffects } from './effects.js';
+import { houseFold } from './houses.js';
+import { entryLink, groupRow, plainCell, ruleRows, tableOf, valueCell } from './table.js';
 
 const TABLE_COLUMNS = 3;
 
 const copy = () => messages().knowledge.entry;
 
-/** `lines`' own text for the nation; null for one the texts do not know. */
-function nationText(
-  { base }: KnowledgeContext,
-  tribe: number,
-  lines: Readonly<Record<string, string | undefined>>,
-): string | null {
-  const slug = base.content.tribes.find((row) => row.typeId === tribe)?.id;
-  return slug === undefined ? null : (lines[slug] ?? null);
+interface NationStory {
+  readonly lead: string;
+  readonly reasons: readonly { readonly what: string; readonly why: string }[];
 }
 
-/** What the nation is made to be good at. */
-export const nationDomains = (context: KnowledgeContext, tribe: number): string | null =>
-  nationText(context, tribe, copy().nation.domains);
+const nationSlug = ({ base }: KnowledgeContext, tribe: number): string | undefined =>
+  base.content.tribes.find((row) => row.typeId === tribe)?.id;
+
+/** What the nation is made to be good at; null for one the texts do not know. */
+export function nationDomains(context: KnowledgeContext, tribe: number): string | null {
+  const domains: Readonly<Record<string, string | undefined>> = copy().nation.domains;
+  return domains[nationSlug(context, tribe) ?? ''] ?? null;
+}
 
 /** The other targets the nation's blow differs on, each with the standard blow and its own. */
 function targetsFold(row: NationDifference, tribe: number): HTMLElement | null {
@@ -73,14 +67,17 @@ function targetsFold(row: NationDifference, tribe: number): HTMLElement | null {
 }
 
 function differencesBlock(context: KnowledgeContext, { name, typeId }: KnowledgeTribe): EntryBlock {
+  const { base } = context;
   const text = copy().nation;
-  const rows = nationDifferences(context.base).filter((row) => verdictOf(row, typeId) !== 'same');
+  const rows = nationDifferences(base).filter((row) => verdictOf(row, typeId) !== 'same');
   if (rows.length === 0) return { node: section(text.differences, paragraph(text.none)) };
+  // The Vikings are the measure of the others; their own page sets them against the rest.
+  const viking = base.tribes.find((tribe) => tribe.typeId === VIKING && typeId !== VIKING);
   const table = {
     columns: TABLE_COLUMNS,
     cells: (row: NationDifference) => [
-      node('td', 'kn-num kn-nation-same', row.standard.text),
-      valueCell(row.values.get(typeId), verdictOf(row, typeId)),
+      plainCell(viking === undefined ? row.standard : row.values.get(VIKING)),
+      valueCell(row, typeId),
     ],
     note: (row: NationDifference) => row.notes.get(typeId),
     folded: (row: NationDifference) => targetsFold(row, typeId),
@@ -91,40 +88,44 @@ function differencesBlock(context: KnowledgeContext, { name, typeId }: Knowledge
       ? []
       : [groupRow(text.groups[group], TABLE_COLUMNS), ...ruleRows(context, held, table)];
   });
-  const head = [node('th', '', text.rule), node('th', 'kn-num', text.standard), node('th', 'kn-num', name)];
+  const head = [
+    node('th', '', text.rule),
+    node('th', 'kn-num', viking?.name ?? text.others),
+    node('th', 'kn-num', name),
+  ];
   return {
     node: section(text.differences, tableOf('kn-nations--page', head, body)),
   };
 }
 
-/** What a good does for its bearer or its keeper, then who else has the entry. */
+/** Who the nation is and where its traits come from. */
+function storyBlock(context: KnowledgeContext, tribe: number): EntryBlock | null {
+  const text = copy().nation;
+  const stories: Readonly<Record<string, NationStory | undefined>> = text.stories;
+  const story = stories[nationSlug(context, tribe) ?? ''];
+  if (story === undefined) return null;
+  const reasons = story.reasons.map(({ what, why }) => node('li', '', node('b', '', `${what}.`), ` ${why}`));
+  return {
+    node: section(null, paragraph(story.lead), node('ul', 'kn-nation-story', ...reasons)),
+  };
+}
+
+/** What a good does, then who else has the entry. */
 function holdingNotes({ base }: KnowledgeContext, { ref, nations }: ScopedEntry, tribe: number): string[] {
   const text = copy().nation;
   const good = ref.kind === 'good' ? base.goodById.get(ref.id) : undefined;
-  const equip = good?.equip ?? null;
-  const thrown = equip?.thrown?.damage[String(systems.ARMOR_MATERIAL.NONE)];
-  const lasts = equip === null ? null : equipDurability(equip);
-  const effects = [
-    ...(thrown === undefined
-      ? []
-      : [messages().hud.goodEffect.thrown, formatMessage(text.thrownDamage, { damage: wholeText(thrown) })]),
-    ...(equip === null ? [] : equipEffects(equip, (ticks) => ticks * SECONDS_PER_TICK)),
-    ...(lasts === null ? [] : [lasts]),
-  ];
-  const yielded = (good?.slaughterYield ?? []).map(
-    ({ goodType, amount }) => `${goodSubject(base, goodType).text} ${amountText(amount)}`,
-  );
+  const effects = good === undefined ? [] : goodEffects(base, good);
   const others = nations.filter((nation) => nation.typeId !== tribe).map((nation) => nation.name);
-  return [
-    ...(effects.length === 0 ? [] : [effects.join(' · ')]),
-    ...(yielded.length === 0 ? [] : [formatMessage(text.slaughter, { goods: yielded.join(', ') })]),
-    ...(others.length === 0 ? [] : [formatMessage(text.ownAlso, { names: others.join(', ') })]),
-  ];
+  const shared =
+    nations.length === base.tribes.length
+      ? text.forAll
+      : formatMessage(text.ownAlso, { names: others.join(', ') });
+  return [...(effects.length === 0 ? [] : [effects.join(' · ')]), ...(others.length === 0 ? [] : [shared])];
 }
 
 function holdingsBlocks(context: KnowledgeContext, tribe: KnowledgeTribe): readonly (EntryBlock | null)[] {
   const text = copy().nation;
-  const { own, lacks } = nationHoldings(context.base, tribe.typeId);
+  const { goods, own, lacks } = nationHoldings(context.base, tribe.typeId);
   const list = (title: string, entries: readonly ScopedEntry[], told: boolean): EntryBlock | null => {
     if (entries.length === 0) return null;
     const items: readonly Child[] = entries.map((entry) => {
@@ -138,7 +139,7 @@ function holdingsBlocks(context: KnowledgeContext, tribe: KnowledgeTribe): reado
     });
     return { node: section(title, node('ul', 'kn-nation-list', ...items)), side: true };
   };
-  return [list(text.own, own, true), list(text.lacks, lacks, false)];
+  return [list(text.unique.goods, goods, true), list(text.own, own, true), list(text.lacks, lacks, false)];
 }
 
 function weaponFold(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlock | null {
@@ -166,7 +167,7 @@ function weaponFold(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBloc
       { title: text.table.weapon },
       { title: text.nation.rows.bareDamage },
       { title: formatMessage(text.nation.rows.damage, { target: armourSubject(context.base, plate).text }) },
-      { title: text.strip.cadence, extra: true },
+      { title: text.nation.rows.cadence, extra: true },
       { title: text.strip.perSecond, extra: true },
     ],
     rows,
@@ -195,6 +196,7 @@ export function renderNation(context: KnowledgeContext, tribe: KnowledgeTribe): 
       kicker: nationDomains(context, tribe.typeId) ?? text.kicker.tribe,
     },
     [
+      storyBlock(context, tribe.typeId),
       { node: section(null, paragraph(textLink('article:nations', text.nation.compare))) },
       ...holdingsBlocks(context, tribe),
       differencesBlock(context, tribe),
@@ -205,7 +207,6 @@ export function renderNation(context: KnowledgeContext, tribe: KnowledgeTribe): 
         node: section(
           text.good.seeAlso,
           links([
-            textLink('article:heroes', text.articles.heroes),
             textLink('article:damage', text.articles.damage),
             textLink('article:trades', text.articles.trades),
           ]),

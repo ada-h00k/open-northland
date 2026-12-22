@@ -364,21 +364,143 @@ export const plKnowledge = {
         saracen: 'Mobilność, Hodowla zwierząt',
         egypt: 'Budownictwo, Alchemia',
       },
+      stories: {
+        viking: {
+          lead: 'Wikingowie żyją z morza i lasu. Ziemię mają kiepską, więc łowią, rąbią drewno, a po resztę wypływają. Walczyć uczą się od dziecka i na pokładzie czują się jak w domu.',
+          reasons: [
+            {
+              what: 'Ryby i drewno',
+              why: 'Łódź i siekierę każdy zna od małego. Rybacy i Zbieracze Drewna pracują szybciej i nie zwalniają pod ładunkiem.',
+            },
+            { what: 'Miód Pitny', why: 'Po każdej wyprawie jest uczta, więc Piwowarzy robią go więcej.' },
+            {
+              what: 'Walka',
+              why: 'Wojny uczą się w boju, nie na placu ćwiczeń. Szybciej zdobywają w niej doświadczenie, szybciej tną Krótkim Mieczem, a własne ciosy ich nie męczą. Na gołe pięści też lepiej z nimi nie iść.',
+            },
+            {
+              what: 'Statek',
+              why: 'Budują go pod dalekie wyprawy: jest szybszy, mocniejszy i zabiera większą drużynę.',
+            },
+          ],
+        },
+        frank: {
+          lead: 'Frankowie to kolebka cywilizacji: są pracowici, nieustępliwi i dobrze zorganizowani. Dlatego budują zwarte, mocne warownie i wystawiają dobrze wyposażone wojsko.',
+          reasons: [
+            {
+              what: 'Warsztaty',
+              why: 'Fach przechodzi z mistrza na ucznia, a cech pilnuje poziomu. Rzemieślnicy szybciej nabierają doświadczenia.',
+            },
+            {
+              what: 'Zbrojownie',
+              why: 'Całe królestwo pracuje na wojsko, więc z tych samych surowców wychodzi więcej mieczy, Żelaznych Włóczni, Kolczug i Zbroi Płytowych.',
+            },
+            {
+              what: 'Ciężka piechota',
+              why: 'Żołnierz od początku ćwiczy w pełnym rynsztunku. Umie przyjąć cios i odbić strzałę, ale maszeruje wolniej.',
+            },
+            { what: 'Polowanie', why: 'Z upolowanej zwierzyny nic się tu nie marnuje, stąd większy łup.' },
+            {
+              what: 'Dzieci',
+              why: 'Na stole nikt tu nie oszczędza, więc na dziecko trzeba więcej jedzenia.',
+            },
+            {
+              what: 'Budynki',
+              why: 'Miasta stawiają ciasno, za murem. Domy zajmują mało miejsca i dużo wytrzymują.',
+            },
+          ],
+        },
+        byzantine: {
+          lead: 'Bizantyjczycy odziedziczyli po cesarstwie miasta, szkoły i pełny skarbiec. Wolą zapłacić, policzyć i dobrze się obwarować, niż ryzykować bitwę w polu.',
+          reasons: [
+            {
+              what: 'Monety i narzędzia',
+              why: 'Państwo stoi na złocie i dobrych narzędziach, więc warsztaty robią ich więcej z tych samych surowców.',
+            },
+            {
+              what: 'Musztra',
+              why: 'Wojsko jest zawodowe i szkoli się za żołd. Moneta daje więcej doświadczenia i można nią wyszkolić żołnierza do końca, za to sama walka uczy go mniej.',
+            },
+            {
+              what: 'Szkoła',
+              why: 'Fachu uczą się też z ksiąg, dlatego w Szkole można się doszkalać w swoim zawodzie.',
+            },
+            {
+              what: 'Miecz i katapulta',
+              why: 'Szykują się na opancerzonego wroga i na oblężenia. Długi Miecz lepiej przebija Kolczugę i Zbroję Płytową, a ich katapulta miota ogień.',
+            },
+            { what: 'Dzieci', why: 'Uczą się długo i pilnie, a to kosztuje więcej jedzenia.' },
+            {
+              what: 'Budynki',
+              why: 'Budują z rozmachem i na pokolenia. Domy są wytrzymałe, ale zajmują najwięcej miejsca.',
+            },
+          ],
+        },
+        saracen: {
+          lead: 'Saraceni wyrośli w drodze, między pastwiskiem a studnią. Cały majątek umieją zabrać ze sobą, więc sprzęt mają lekki, a wojsko wytrzymałe w marszu.',
+          reasons: [
+            {
+              what: 'Lekkie wojsko',
+              why: 'W upale ciężki pancerz męczy bardziej niż wróg. Ich broń i pancerze ważą mniej, a marsz kosztuje mniej sił.',
+            },
+            {
+              what: 'Miecz i łuk',
+              why: 'Walczą z doskoku. Krótkim Mieczem i Krótkim Łukiem biją mocniej, ale do tego miecza nie biorą tarczy i sami mocniej obrywają.',
+            },
+            {
+              what: 'Hodowla',
+              why: 'Stado to ich majątek. Jedno karmienie rozmnaża u nich wszystkie gatunki naraz, a kozy hodują tylko oni.',
+            },
+            {
+              what: 'Zwiadowca',
+              why: 'Na pustyni wygrywa ten, kto pierwszy zobaczy drugiego, więc Zwiadowcy patrzą dalej.',
+            },
+            {
+              what: 'Budynki',
+              why: 'Wodę znajdą nawet w piasku, dlatego Studnię postawią na każdym terenie. Domy mają małe i lekkie, więc łatwiej je zburzyć.',
+            },
+          ],
+        },
+        egypt: {
+          lead: 'Egipcjanie od pokoleń wznoszą grobowce i świątynie, więc na kamieniu znają się jak nikt. Kapłani dołożyli do tego wiedzę o ziołach, truciznach i leczeniu.',
+          reasons: [
+            {
+              what: 'Kamień i kruszce',
+              why: 'Kamieniołomy i kopalnie działają tu od zawsze. Zbieracze Kamienia, Żelaza i Złota pracują szybciej i nie zwalniają pod ładunkiem.',
+            },
+            {
+              what: 'Budowa',
+              why: 'Do wielkich budów przywykli wszyscy. Budowniczy pracuje szybciej, a Tragarze i każdy, kto niesie materiał na budowę, biorą więcej sztuk naraz.',
+            },
+            {
+              what: 'Naczynia',
+              why: 'Rzeka zostawia najlepszą glinę, więc z tych samych surowców wychodzi więcej Naczyń.',
+            },
+            { what: 'Włócznia', why: 'To ich broń od najdawniejszych wojen, dlatego kłują nią szybciej.' },
+            { what: 'Trucizna i balsam', why: 'Kapłani znają zioła, które zabijają, i takie, które leczą.' },
+            {
+              what: 'Budynki',
+              why: 'Studnię wykopią na każdym terenie. Domy lepią z suszonej cegły: są trochę mniejsze, ale mniej wytrzymałe.',
+            },
+          ],
+        },
+      },
       differences: 'Różnice',
       none: 'Bez różnic.',
       rule: 'Co',
-      standard: 'Standard',
+      others: 'Inne narody',
       basis: 'Zamiast: {name}',
       better: 'zaleta',
       worse: 'wada',
       own: 'Unikalne',
       unique: {
-        goods: 'Unikalne przedmioty',
-        rest: 'Unikalne budynki, zawody i pojazdy',
+        goods: 'Nowe przedmioty',
+        rest: 'Tylko u niektórych narodów',
+        names: { goats: 'Hodowla kóz' },
       },
       has: 'ma',
       hasNot: 'nie ma',
       ownAlso: 'Mają też: {names}',
+      forAll: 'Mają wszystkie narody',
       lacks: 'Niedostępne',
       compare: 'Porównaj wszystkie narody',
       fullTable: 'Pełna tabela broni',
@@ -387,6 +509,7 @@ export const plKnowledge = {
       slaughter: 'Z uboju: {goods}',
       building: 'Budynek',
       houses: {
+        average: 'Średnia',
         ground: 'Rozmiar każdego budynku (w hexach)',
         health: 'Zdrowie każdego budynku',
       },
@@ -397,7 +520,6 @@ export const plKnowledge = {
         soldiers: 'Żołnierze',
         weapons: 'Broń',
         vehicles: 'Pojazdy',
-        heroes: 'Bohaterowie',
       },
       rows: {
         workPace: 'Tempo pracy',
@@ -423,7 +545,7 @@ export const plKnowledge = {
         bareDamage: 'Obrażenia (bez pancerza)',
         damage: 'Obrażenia ({target})',
         blowsPerAttack: 'Ciosy na atak',
-        cadence: 'Atak co',
+        cadence: 'Prędkość ataku',
         reach: 'Maksymalny zasięg',
         nearest: 'Minimalny zasięg',
         missileSpeed: 'Prędkość strzały',
@@ -435,7 +557,7 @@ export const plKnowledge = {
         vehicleSeats: 'Miejsca',
         deckArchers: 'Łucznicy strzelający z pokładu',
         shotDamage: 'Obrażenia pocisku',
-        burningShots: 'Pociski podpalają',
+        burningShots: 'Płonące pociski',
       },
       aspects: {
         workshops: 'Warsztaty',
@@ -447,7 +569,6 @@ export const plKnowledge = {
       },
       values: {
         yes: 'tak',
-        no: 'nie',
         none: 'brak',
         oneSpecies: 'jeden',
         allSpecies: 'wszystkie',

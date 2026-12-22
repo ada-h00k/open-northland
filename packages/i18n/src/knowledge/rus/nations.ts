@@ -12,7 +12,7 @@ export const NATIONS: ArticleGroup = {
           data: 'nations',
         },
       ],
-      see: ['article:exp-work', 'article:exp-combat', 'article:family', 'article:damage', 'article:heroes'],
+      see: ['article:exp-work', 'article:exp-combat', 'article:family', 'article:damage'],
     },
   ],
 };

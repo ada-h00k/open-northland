@@ -392,21 +392,155 @@ export const deKnowledge = {
         saracen: 'Mobilität, Viehzucht',
         egypt: 'Baukunst, Alchemie',
       },
+      stories: {
+        viking: {
+          lead: 'Die Wikinger leben von Meer und Wald. Ihr Boden ist karg, also fischen sie, schlagen Holz und fahren für den Rest zur See. Kämpfen lernen sie als Kinder, und an Deck fühlen sie sich zu Hause.',
+          reasons: [
+            {
+              what: 'Fisch und Holz',
+              why: 'Boot und Axt kennt jeder von klein auf. Fischer und Abbauer von Holz arbeiten schneller und werden unter Last nicht langsamer.',
+            },
+            {
+              what: 'Met',
+              why: 'Nach jeder Fahrt wird gefeiert, deshalb brauen die Braumeister mehr davon.',
+            },
+            {
+              what: 'Kampf',
+              why: 'Den Krieg lernen sie im Gefecht, nicht auf dem Übungsplatz. Sie sammeln dort schneller Erfahrung, schlagen mit dem Kurzschwert schneller zu und ermüden nicht durch eigene Hiebe. Auch ihre Fäuste treffen hart.',
+            },
+            {
+              what: 'Schiff',
+              why: 'Sie bauen es für weite Fahrten: Es ist schneller, stabiler und fasst eine größere Mannschaft.',
+            },
+          ],
+        },
+        frank: {
+          lead: 'Die Franken sind eine Wiege der Zivilisation: fleißig, zäh und gut organisiert. Darum bauen sie enge, feste Städte und stellen ein gut gerüstetes Heer.',
+          reasons: [
+            {
+              what: 'Werkstätten',
+              why: 'Das Handwerk geht vom Meister auf den Lehrling über, und die Zunft wacht über die Qualität. Handwerker sammeln schneller Erfahrung.',
+            },
+            {
+              what: 'Waffenschmieden',
+              why: 'Das ganze Reich arbeitet für das Heer. Aus denselben Rohstoffen entstehen mehr Schwerter, Eisenspeere, Kettenhemden und Plattenrüstungen.',
+            },
+            {
+              what: 'Schwere Infanterie',
+              why: 'Ein Soldat übt von Anfang an in voller Rüstung. Er steckt Hiebe weg und wehrt Pfeile ab, marschiert aber langsamer.',
+            },
+            {
+              what: 'Jagd',
+              why: 'Vom erlegten Wild wird hier nichts verschwendet, daher bringt die Jagd mehr ein.',
+            },
+            {
+              what: 'Kinder',
+              why: 'Am Essen spart hier niemand, deshalb braucht ein Kind mehr Nahrung.',
+            },
+            {
+              what: 'Gebäude',
+              why: 'Ihre Städte stehen dicht hinter der Mauer. Die Häuser brauchen wenig Platz und halten viel aus.',
+            },
+          ],
+        },
+        byzantine: {
+          lead: 'Die Byzantiner haben vom Kaiserreich Städte, Schulen und eine volle Schatzkammer geerbt. Lieber zahlen, planen und befestigen sie, als eine offene Schlacht zu wagen.',
+          reasons: [
+            {
+              what: 'Münzen und Werkzeug',
+              why: 'Der Staat steht auf Gold und gutem Werkzeug, deshalb machen die Werkstätten aus denselben Rohstoffen mehr davon.',
+            },
+            {
+              what: 'Drill',
+              why: 'Das Heer besteht aus Berufssoldaten und übt gegen Sold. Eine Münze bringt mehr Erfahrung und kann einen Soldaten ganz ausbilden, dafür lehrt ihn der Kampf selbst weniger.',
+            },
+            {
+              what: 'Schule',
+              why: 'Ein Handwerk lernen sie auch aus Büchern, deshalb kann man sich in der Schule im eigenen Beruf weiterbilden.',
+            },
+            {
+              what: 'Schwert und Katapult',
+              why: 'Sie rüsten sich gegen gepanzerte Feinde und für Belagerungen. Das Langschwert durchdringt Kettenhemd und Plattenrüstung besser, und ihr Katapult schleudert Feuer.',
+            },
+            { what: 'Kinder', why: 'Sie lernen lange und fleißig, und das kostet mehr Nahrung.' },
+            {
+              what: 'Gebäude',
+              why: 'Sie bauen groß und für Generationen. Die Häuser sind stabil, brauchen aber am meisten Platz.',
+            },
+          ],
+        },
+        saracen: {
+          lead: 'Die Sarazenen sind unterwegs groß geworden, zwischen Weide und Brunnen. Ihren ganzen Besitz können sie mitnehmen, darum ist ihre Ausrüstung leicht und ihr Heer ausdauernd auf dem Marsch.',
+          reasons: [
+            {
+              what: 'Leichtes Heer',
+              why: 'In der Hitze zehrt eine schwere Rüstung mehr als der Feind. Ihre Waffen und Rüstungen wiegen weniger, und der Marsch kostet weniger Kraft.',
+            },
+            {
+              what: 'Schwert und Bogen',
+              why: 'Sie schlagen zu und weichen zurück. Kurzschwert und Kurzbogen treffen härter, doch zu diesem Schwert tragen sie keinen Schild und stecken selbst härtere Treffer ein.',
+            },
+            {
+              what: 'Viehzucht',
+              why: 'Die Herde ist ihr Vermögen. Eine Fütterung vermehrt alle Arten zugleich, und nur sie halten Ziegen.',
+            },
+            {
+              what: 'Kundschafter',
+              why: 'In der Wüste gewinnt, wer den anderen zuerst sieht, deshalb sehen ihre Kundschafter weiter.',
+            },
+            {
+              what: 'Gebäude',
+              why: 'Wasser finden sie selbst im Sand, darum steht ein Brunnen auf jedem Boden. Ihre Häuser sind klein und leicht und lassen sich leichter zerstören.',
+            },
+          ],
+        },
+        egypt: {
+          lead: 'Die Ägypter errichten seit Generationen Gräber und Tempel, niemand kennt Stein so gut wie sie. Ihre Priester brachten das Wissen über Kräuter, Gifte und Heilung dazu.',
+          reasons: [
+            {
+              what: 'Stein und Erz',
+              why: 'Steinbrüche und Minen gab es hier schon immer. Abbauer von Bruchstein, Eisen und Gold arbeiten schneller und werden unter Last nicht langsamer.',
+            },
+            {
+              what: 'Bau',
+              why: 'Große Baustellen sind hier alle gewohnt. Bauarbeiter arbeiten schneller, und Träger sowie jeder, der Baumaterial bringt, tragen mehr Stück auf einmal.',
+            },
+            {
+              what: 'Geschirr',
+              why: 'Der Fluss lässt den besten Lehm zurück, deshalb entsteht aus denselben Rohstoffen mehr Geschirr.',
+            },
+            {
+              what: 'Speer',
+              why: 'Er ist ihre Waffe seit den ältesten Kriegen, darum stoßen sie schneller zu.',
+            },
+            {
+              what: 'Gift und Balsam',
+              why: 'Die Priester kennen die Kräuter, die töten, und die, die heilen.',
+            },
+            {
+              what: 'Gebäude',
+              why: 'Einen Brunnen graben sie auf jedem Boden. Häuser aus getrockneten Ziegeln sind etwas kleiner, halten aber weniger aus.',
+            },
+          ],
+        },
+      },
       differences: 'Unterschiede',
       none: 'Keine Unterschiede.',
       rule: 'Was',
-      standard: 'Standard',
+      others: 'Andere Völker',
       basis: 'Anstelle von: {name}',
       better: 'Vorteil',
       worse: 'Nachteil',
       own: 'Einzigartig',
       unique: {
-        goods: 'Einzigartige Gegenstände',
-        rest: 'Einzigartige Gebäude, Berufe und Fahrzeuge',
+        goods: 'Neue Gegenstände',
+        rest: 'Nur bei manchen Völkern',
+        names: { goats: 'Ziegenzucht' },
       },
       has: 'vorhanden',
       hasNot: 'nicht vorhanden',
       ownAlso: 'Auch bei: {names}',
+      forAll: 'Bei allen Völkern',
       lacks: 'Nicht verfügbar',
       compare: 'Alle Völker vergleichen',
       fullTable: 'Ganze Waffentabelle',
@@ -415,6 +549,7 @@ export const deKnowledge = {
       slaughter: 'Aus der Schlachtung: {goods}',
       building: 'Gebäude',
       houses: {
+        average: 'Durchschnitt',
         ground: 'Größe jedes Gebäudes (in Hexfeldern)',
         health: 'Gesundheit jedes Gebäudes',
       },
@@ -425,7 +560,6 @@ export const deKnowledge = {
         soldiers: 'Soldaten',
         weapons: 'Waffen',
         vehicles: 'Fahrzeuge',
-        heroes: 'Helden',
       },
       rows: {
         workPace: 'Arbeitstempo',
@@ -451,7 +585,7 @@ export const deKnowledge = {
         bareDamage: 'Schaden (ohne Rüstung)',
         damage: 'Schaden ({target})',
         blowsPerAttack: 'Hiebe pro Angriff',
-        cadence: 'Angriff alle',
+        cadence: 'Angriffstempo',
         reach: 'Maximale Reichweite',
         nearest: 'Minimale Reichweite',
         missileSpeed: 'Geschwindigkeit des Pfeils',
@@ -463,7 +597,7 @@ export const deKnowledge = {
         vehicleSeats: 'Plätze',
         deckArchers: 'Bogenschützen, die vom Deck schießen',
         shotDamage: 'Schaden des Geschosses',
-        burningShots: 'Geschosse setzen in Brand',
+        burningShots: 'Brennende Geschosse',
       },
       aspects: {
         workshops: 'Werkstätten',
@@ -475,7 +609,6 @@ export const deKnowledge = {
       },
       values: {
         yes: 'ja',
-        no: 'nein',
         none: 'entfällt',
         oneSpecies: 'eine',
         allSpecies: 'alle',

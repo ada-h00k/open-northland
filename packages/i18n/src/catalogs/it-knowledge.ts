@@ -391,21 +391,155 @@ export const itKnowledge = {
         saracen: 'Mobilità, Allevamento',
         egypt: 'Edilizia, Alchimia',
       },
+      stories: {
+        viking: {
+          lead: 'I Vichinghi vivono di mare e di bosco. La loro terra è povera, perciò pescano, tagliano legna e salpano per il resto. Imparano a combattere da bambini e sul ponte di una nave si sentono a casa.',
+          reasons: [
+            {
+              what: 'Pesce e legno',
+              why: 'Tutti conoscono barca e ascia fin da piccoli. Pescatori ed Estrattori di legno lavorano più in fretta e non rallentano sotto il carico.',
+            },
+            {
+              what: 'Idromele',
+              why: 'Ogni viaggio finisce con un banchetto, perciò i Birrai ne producono di più.',
+            },
+            {
+              what: 'Combattimento',
+              why: 'Imparano la guerra in battaglia, non al campo di addestramento. Lì fanno esperienza più in fretta, colpiscono più rapidi con la Spada corta e i propri colpi non li stancano. Anche i loro pugni fanno male.',
+            },
+            {
+              what: 'Nave',
+              why: 'La costruiscono per i lunghi viaggi: è più veloce, più robusta e porta un equipaggio più grande.',
+            },
+          ],
+        },
+        frank: {
+          lead: 'I Franchi sono una culla della civiltà: laboriosi, tenaci e ben organizzati. Perciò costruiscono città compatte e solide e schierano un esercito ben equipaggiato.',
+          reasons: [
+            {
+              what: 'Laboratori',
+              why: "Il mestiere passa dal maestro all'apprendista e la corporazione vigila sulla qualità. Gli artigiani fanno esperienza più in fretta.",
+            },
+            {
+              what: 'Armerie',
+              why: "Tutto il regno lavora per l'esercito, perciò dagli stessi materiali escono più spade, Lance di ferro, Cotte di maglia e Armature di piastre.",
+            },
+            {
+              what: 'Fanteria pesante',
+              why: "Il soldato si addestra subito con l'equipaggiamento completo. Sa incassare un colpo e deviare una freccia, ma marcia più lento.",
+            },
+            {
+              what: 'Caccia',
+              why: 'Qui della selvaggina non si spreca nulla, perciò la caccia rende di più.',
+            },
+            {
+              what: 'Bambini',
+              why: 'A tavola qui nessuno risparmia, quindi un bambino richiede più cibo.',
+            },
+            {
+              what: 'Edifici',
+              why: 'Le loro città sono fitte, dietro le mura. Le case occupano poco spazio e resistono a lungo.',
+            },
+          ],
+        },
+        byzantine: {
+          lead: "I Bizantini hanno ereditato dall'impero città, scuole e un tesoro pieno. Preferiscono pagare, pianificare e fortificarsi piuttosto che rischiare una battaglia in campo aperto.",
+          reasons: [
+            {
+              what: 'Monete e attrezzi',
+              why: "Lo stato si regge sull'oro e sui buoni attrezzi, perciò i laboratori ne producono di più con gli stessi materiali.",
+            },
+            {
+              what: 'Addestramento',
+              why: "L'esercito è di mestiere e si addestra a pagamento. Una Moneta dà più esperienza e può completare la formazione di un soldato, ma il combattimento gli insegna meno.",
+            },
+            {
+              what: 'Scuola',
+              why: 'Il mestiere si impara anche dai libri, perciò a Scuola ci si può perfezionare nella propria professione.',
+            },
+            {
+              what: 'Spada e catapulta',
+              why: "Si preparano a nemici corazzati e agli assedi. La Spada lunga penetra meglio la Cotta di maglia e l'Armatura di piastre, e la loro catapulta lancia fuoco.",
+            },
+            { what: 'Bambini', why: 'Studiano a lungo e con impegno, e questo costa più cibo.' },
+            {
+              what: 'Edifici',
+              why: 'Costruiscono in grande e per generazioni. Le case sono robuste ma occupano più spazio di tutte.',
+            },
+          ],
+        },
+        saracen: {
+          lead: 'I Saraceni sono cresciuti in cammino, tra il pascolo e il pozzo. Sanno portare con sé tutto ciò che possiedono, perciò hanno un equipaggiamento leggero e un esercito resistente alla marcia.',
+          reasons: [
+            {
+              what: 'Esercito leggero',
+              why: "Nel caldo un'armatura pesante logora più del nemico. Le loro armi e armature pesano meno e la marcia costa meno forze.",
+            },
+            {
+              what: 'Spada e arco',
+              why: "Colpiscono e si ritirano. La Spada corta e l'Arco corto fanno più male, ma con quella spada non portano lo scudo e subiscono colpi più duri.",
+            },
+            {
+              what: 'Allevamento',
+              why: 'Il gregge è la loro ricchezza. Un solo pasto fa riprodurre tutte le specie insieme, e solo loro allevano capre.',
+            },
+            {
+              what: 'Esploratore',
+              why: "Nel deserto vince chi vede l'altro per primo, perciò i loro Esploratori vedono più lontano.",
+            },
+            {
+              what: 'Edifici',
+              why: "Trovano l'acqua anche nella sabbia, perciò un Pozzo sta su ogni terreno. Le case sono piccole e leggere, quindi più facili da abbattere.",
+            },
+          ],
+        },
+        egypt: {
+          lead: 'Gli Egizi innalzano tombe e templi da generazioni, perciò nessuno conosce la pietra come loro. I sacerdoti vi hanno aggiunto il sapere su erbe, veleni e cure.',
+          reasons: [
+            {
+              what: 'Pietra e metalli',
+              why: 'Qui cave e miniere lavorano da sempre. Gli Estrattori di pietra, ferro e oro lavorano più in fretta e non rallentano sotto il carico.',
+            },
+            {
+              what: 'Edilizia',
+              why: 'Tutti sono abituati ai grandi cantieri. I Costruttori lavorano più in fretta, e i portatori e chiunque porti materiale da costruzione prendono più pezzi alla volta.',
+            },
+            {
+              what: 'Vasellame',
+              why: "Il fiume lascia l'argilla migliore, perciò dagli stessi materiali esce più Vasellame.",
+            },
+            {
+              what: 'Lancia',
+              why: 'È la loro arma fin dalle guerre più antiche, perciò colpiscono più in fretta.',
+            },
+            {
+              what: 'Veleno e balsamo',
+              why: 'I sacerdoti conoscono le erbe che uccidono e quelle che curano.',
+            },
+            {
+              what: 'Edifici',
+              why: "Scavano un Pozzo su ogni terreno. Le case di mattoni essiccati sono un po' più piccole ma meno resistenti.",
+            },
+          ],
+        },
+      },
       differences: 'Differenze',
       none: 'Nessuna differenza.',
       rule: 'Cosa',
-      standard: 'Standard',
+      others: 'Altri popoli',
       basis: 'Al posto di: {name}',
       better: 'vantaggio',
       worse: 'svantaggio',
       own: 'Unici',
       unique: {
-        goods: 'Oggetti unici',
-        rest: 'Edifici, professioni e veicoli unici',
+        goods: 'Nuovi oggetti',
+        rest: 'Solo per alcuni popoli',
+        names: { goats: 'Allevamento di capre' },
       },
       has: 'presente',
       hasNot: 'assente',
       ownAlso: 'Li hanno anche: {names}',
+      forAll: 'Li hanno tutti i popoli',
       lacks: 'Non disponibili',
       compare: 'Confronta tutti i popoli',
       fullTable: 'Tabella completa delle armi',
@@ -414,6 +548,7 @@ export const itKnowledge = {
       slaughter: 'Dalla macellazione: {goods}',
       building: 'Edificio',
       houses: {
+        average: 'Media',
         ground: 'Dimensione di ogni edificio (in esagoni)',
         health: 'Salute di ogni edificio',
       },
@@ -424,7 +559,6 @@ export const itKnowledge = {
         soldiers: 'Soldati',
         weapons: 'Armi',
         vehicles: 'Veicoli',
-        heroes: 'Eroi',
       },
       rows: {
         workPace: 'Ritmo di lavoro',
@@ -450,7 +584,7 @@ export const itKnowledge = {
         bareDamage: 'Danno (senza armatura)',
         damage: 'Danno ({target})',
         blowsPerAttack: 'Colpi per attacco',
-        cadence: 'Attacco ogni',
+        cadence: 'Velocità di attacco',
         reach: 'Gittata massima',
         nearest: 'Gittata minima',
         missileSpeed: 'Velocità della freccia',
@@ -462,7 +596,7 @@ export const itKnowledge = {
         vehicleSeats: 'Posti',
         deckArchers: 'Arcieri che tirano dal ponte',
         shotDamage: 'Danno del proiettile',
-        burningShots: 'I proiettili incendiano',
+        burningShots: 'Proiettili infuocati',
       },
       aspects: {
         workshops: 'Botteghe',
@@ -474,7 +608,6 @@ export const itKnowledge = {
       },
       values: {
         yes: 'sì',
-        no: 'no',
         none: 'assente',
         oneSpecies: 'una',
         allSpecies: 'tutte',

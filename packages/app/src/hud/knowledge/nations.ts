@@ -104,16 +104,60 @@ export function scopedEntries(base: KnowledgeBase): readonly ScopedEntry[] {
   });
 }
 
-/** What `tribe` has and most nations do not, and what most have and it does not. */
-export function nationHoldings(
-  base: KnowledgeBase,
-  tribe: number,
-): { readonly own: readonly ScopedEntry[]; readonly lacks: readonly ScopedEntry[] } {
-  const entries = scopedEntries(base);
-  const common = ({ nations }: ScopedEntry): boolean => nations.length * 2 > base.tribes.length;
-  const holds = ({ nations }: ScopedEntry): boolean => nations.some((nation) => nation.typeId === tribe);
+const isCommon = (base: KnowledgeBase, { nations }: ScopedEntry): boolean =>
+  nations.length * 2 > base.tribes.length;
+
+const holds = ({ nations }: ScopedEntry, tribe: number): boolean =>
+  nations.some((nation) => nation.typeId === tribe);
+
+/** The goods the original game lacks that every nation makes. */
+const NEW_FOR_ALL: readonly string[] = ['parchment'];
+
+/** The goods the original game lacks: those few nations have, then those all share. */
+export function newGoods(base: KnowledgeBase): readonly ScopedEntry[] {
+  return [
+    ...scopedEntries(base).filter((entry) => entry.ref.kind === 'good' && !isCommon(base, entry)),
+    ...NEW_FOR_ALL.flatMap((id) =>
+      base.goodById.has(id) ? [{ ref: { kind: 'good', id } as const, nations: base.tribes }] : [],
+    ),
+  ];
+}
+
+/** `entries` with each house followed by the trades that work in it and the goods it makes. */
+function byHouse(base: KnowledgeBase, entries: readonly ScopedEntry[]): readonly ScopedEntry[] {
+  const chains = entries.flatMap((entry) => {
+    const house = entry.ref.kind === 'building' ? base.buildingById.get(entry.ref.id) : undefined;
+    if (house === undefined) return [];
+    const worksIn = ({ ref }: ScopedEntry): boolean =>
+      ref.kind === 'job' && house.workers.some((slot) => slot.jobType === base.jobById.get(ref.id)?.typeId);
+    const madeIn = ({ ref }: ScopedEntry): boolean =>
+      ref.kind === 'good' && house.produces.includes(base.goodById.get(ref.id)?.typeId ?? -1);
+    return [entry, ...entries.filter(worksIn), ...entries.filter(madeIn)];
+  });
+  return [...new Set([...chains, ...entries])];
+}
+
+/** The houses, trades, vehicles and older goods that not every nation has. */
+export function scopedChains(base: KnowledgeBase): readonly ScopedEntry[] {
+  return byHouse(
+    base,
+    scopedEntries(base).filter((entry) => entry.ref.kind !== 'good' || isCommon(base, entry)),
+  );
+}
+
+export interface NationHoldings {
+  readonly goods: readonly ScopedEntry[];
+  /** What else `tribe` has and most nations do not. */
+  readonly own: readonly ScopedEntry[];
+  /** What most nations have and it does not. */
+  readonly lacks: readonly ScopedEntry[];
+}
+
+export function nationHoldings(base: KnowledgeBase, tribe: number): NationHoldings {
+  const chains = scopedChains(base);
   return {
-    own: entries.filter((entry) => holds(entry) && !common(entry)),
-    lacks: entries.filter((entry) => common(entry) && !holds(entry)),
+    goods: newGoods(base).filter((entry) => holds(entry, tribe)),
+    own: chains.filter((entry) => holds(entry, tribe) && !isCommon(base, entry)),
+    lacks: chains.filter((entry) => isCommon(base, entry) && !holds(entry, tribe)),
   };
 }

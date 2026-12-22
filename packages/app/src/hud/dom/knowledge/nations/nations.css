@@ -94,13 +94,12 @@
   display: inline-flex;
   align-items: center;
 }
-.on-hud .kn-nations .kn-nation-about .kn-link,
-.on-hud .kn-nations .kn-nation-about .on-good {
+.on-hud .kn-nations :is(.kn-nation-about, .kn-nation-entry) :is(.kn-link, .on-good) {
   display: inline-flex;
   align-items: center;
   margin: 0;
 }
-.on-hud .kn-nations .kn-nation-about .kn-link {
+.on-hud .kn-nations :is(.kn-nation-about, .kn-nation-entry) .kn-link {
   gap: 4px;
 }
 .on-hud .kn-table.kn-nations .kn-nation-note,
@@ -204,6 +203,29 @@
   .on-hud .kn-entry .kn-nations--compare .kn-nation-mark {
     margin-left: 2px;
   }
+}
+.on-hud .kn-table.kn-nations .kn-nation-entry > * {
+  vertical-align: middle;
+}
+.on-hud .kn-nation-story {
+  margin: 6px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+.on-hud .kn-nation-story li {
+  margin-bottom: 4px;
+}
+.on-hud .kn-nation-story b {
+  color: var(--paper-warn);
+}
+.on-hud :is(.kn-article, .kn-entry) .kn-table.kn-nations .kn-nation-average > * {
+  font-weight: 700;
+}
+/* The trades behind the holder's name are in its tip. */
+.on-hud .kn-nation-subject[data-tip] {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
 }
 .on-hud .kn-nation-list {
   margin: 4px 0;
