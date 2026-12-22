@@ -57,9 +57,7 @@ export function withEngineThrowClips<T extends ThrowTribe>(tables: ThrowClipTabl
   const gfxAtomics = [...tables.gfxAtomics];
   const atomicAnimations = [...tables.atomicAnimations];
   const tribes = tables.tribes.map((tribe) => {
-    const spear = tables.gfxAtomics.find(
-      (g) => g.tribe === tribe.typeId && g.action === ATTACK_ATOMIC && g.bodySeq === SPEAR_ATTACK_SEQUENCE,
-    );
+    const [spear] = spearAttacks(tables, tribe.typeId);
     if (spear === undefined) return tribe;
     const bound: ThrowTribe['atomicBindings'] = [];
     for (const clip of ENGINE_THROW_CLIPS) {

@@ -41,13 +41,13 @@ export interface EngineVehicle {
   readonly recolour: (rgb: Uint8Array) => Uint8Array;
 }
 
-/** Owner rulings: the Byzantine catapult drives and strikes a little better and its yard takes 2 Greek
- *  fire more; the two percentages are our reading of "a little". */
+/** Our balance: the Byzantine catapult drives and strikes a little better than the shipped one, and its yard
+ *  takes this much Greek fire more. */
 const BYZANTINE_CATAPULT_DRIVE_PCT = 115;
 const BYZANTINE_CATAPULT_SHOT_DAMAGE_PCT = 115;
 const BYZANTINE_CATAPULT_GREEK_FIRE = 2;
 
-export const ENGINE_VEHICLES: readonly EngineVehicle[] = [
+const ENGINE_VEHICLES: readonly EngineVehicle[] = [
   {
     id: 'catapult_byzantine',
     like: 'catapult',
@@ -297,7 +297,7 @@ const LUMA = [0.299, 0.587, 0.114] as const;
 
 /** A 768-byte RGB palette turned toward ash grey: each colour keeps about half of its colourfulness around
  *  its own luminance, a little darkened. */
-export function ashPalette(source: Uint8Array): Uint8Array {
+function ashPalette(source: Uint8Array): Uint8Array {
   const out = new Uint8Array(source.length);
   for (let i = 0; i + 2 < source.length; i += RGB) {
     const rgb = [source[i] ?? 0, source[i + 1] ?? 0, source[i + 2] ?? 0] as const;

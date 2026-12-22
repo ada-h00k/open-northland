@@ -6,7 +6,7 @@ import { frac } from './random.js';
 // the fire it leaves on the ground. Our own presentation, every number tuned by eye.
 
 /** Flame frames a sim tick plays: about 19 a second, so fire moves faster than a walk cycle. */
-export const FLAME_FRAMES_PER_TICK = 1.6;
+const FLAME_FRAMES_PER_TICK = 1.6;
 
 /** The frame of an `frames`-long flame loop at `renderTime`, each `seed` starting elsewhere in it. */
 export function flameFrame(seed: number, renderTime: number, frames: number): number {
