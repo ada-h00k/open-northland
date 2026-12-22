@@ -159,7 +159,7 @@ const MEDIUM: ComputerProfile = {
     },
   ],
   freeSitePauseTicks: MEDIUM_FREE_SITE_PAUSE_TICKS,
-  builders: { opening: 9, grown: 11, late: 12, perCivilian: MEDIUM_BUILDERS_PER_CIVILIAN },
+  builders: { opening: 7, grown: 9, late: 12, perCivilian: MEDIUM_BUILDERS_PER_CIVILIAN },
   birthShare: HALF,
   buildingCaps: {
     home_level_00: 8,
