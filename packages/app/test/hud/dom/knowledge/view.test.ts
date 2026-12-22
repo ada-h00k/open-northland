@@ -54,7 +54,10 @@ vi.mock('../../../../src/hud/dom/knowledge/entries/encyclopedia.js', () => ({
     const category = document.createElement('button');
     category.className = 'stub-category';
     category.addEventListener('click', () => onCategory({ kind: 'job', id: 'carrier' }));
-    encyclopedia.append(category);
+    const link = document.createElement('button');
+    link.className = 'stub-link';
+    link.dataset.go = 'good:iron';
+    encyclopedia.append(category, link);
     return encyclopedia;
   },
 }));
@@ -227,6 +230,18 @@ describe('the Knowledge view', () => {
     expect(find('.stub-encyclopedia').textContent).toBe('good:bread');
     nation(0);
     expect(find('.stub-encyclopedia').textContent).toBe('good:wood');
+  });
+
+  it('picks the nation whose page a link is followed from, and redraws nothing for its own emblem', () => {
+    mount(null, nationScopedContent());
+    const emblems = view.element.querySelectorAll<HTMLElement>('.kn-tribes__item');
+    view.open({ entry: { kind: 'tribe', id: '2' } });
+    const open = find('.stub-encyclopedia');
+    emblems[1]?.click();
+    expect(find('.stub-encyclopedia')).toBe(open);
+    click('.stub-link');
+    expect(find('.stub-encyclopedia').textContent).toBe('good:iron');
+    expect(emblems[1]?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it("turns an open nation's page to the emblem clicked, and leaves the picked nation to a link", () => {

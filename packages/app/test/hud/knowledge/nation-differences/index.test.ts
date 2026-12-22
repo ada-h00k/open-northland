@@ -40,8 +40,9 @@ describe('the nations of the content', () => {
         "byzantine": [
           "coin 1 > 1.5",
           "2 > 3",
-          "50 > 100",
           "100 > 50",
+          "50 > 100",
+          "38 0 > 75",
           "25 > 35",
         ],
         "egypt": [
@@ -49,8 +50,13 @@ describe('the nations of the content', () => {
           "7 100 > 125",
           "crockery 1 > 1.5",
           "collector stone iron gold 0.08 > 0",
+          "carrier 1 > 2",
+          "1 > 2",
         ],
         "frank": [
+          "100 > 92",
+          "0 > 10",
+          "100 > 86",
           "armor_plate sword_short 1 > 1.5",
           "smith 100 > 200",
           "15 100 > 150",
@@ -58,9 +64,11 @@ describe('the nations of the content', () => {
           "0 > 5.4",
         ],
         "saracen": [
+          "100 > 50",
           "27 15 > 36",
           "work_well_00 0 > 1",
           "100 > 50",
+          "16 0 > 1",
         ],
         "viking": [
           "22 100 > 125",

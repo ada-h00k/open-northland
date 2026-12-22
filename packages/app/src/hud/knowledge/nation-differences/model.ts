@@ -1,4 +1,6 @@
+import { formatNumber } from '@open-northland/i18n';
 import type { EntryRef, KnowledgeBase } from '@open-northland/world-view/knowledge/model';
+import { PERCENT } from '../facts/reader.js';
 
 /** Which way a rule favours a nation; `neither` where the values are only different. */
 export type BetterWay = 'higher' | 'lower' | 'neither';
@@ -9,7 +11,7 @@ export interface DifferenceValue {
   readonly text: string;
   /** What two nations' values compare by. */
   readonly amount: number;
-  /** Its change from the standard, where the rule writes one: +25%. */
+  /** Its change from the standard, where the rule is no share already: +25%. */
   readonly change?: string;
 }
 
@@ -32,6 +34,10 @@ export interface NationDifference {
   readonly values: ReadonlyMap<number, DifferenceValue>;
   /** By tribe type, the sentence that nation's own page adds under the row. */
   readonly notes: ReadonlyMap<number, string>;
+  /** What the standard is, where it is another thing than the subject. */
+  readonly basis: string | null;
+  /** The same rule on other targets, labelled by target alone; a nation's page folds them away. */
+  readonly folded: readonly NationDifference[];
 }
 
 export interface NationRule {
@@ -42,10 +48,12 @@ export interface NationRule {
   readonly better?: BetterWay;
   readonly read: (tribe: number) => number | undefined;
   readonly write: (amount: number) => string;
-  readonly writeChange?: (amount: number, standard: number) => string;
+  /** The change from the standard is written beside the value. */
+  readonly relative?: boolean;
   /** The rule without any nation's trait; absent, the value most nations share. */
   readonly standard?: number;
   readonly note?: (tribe: number, amount: number) => string;
+  readonly basis?: string;
 }
 
 export type Verdict = 'better' | 'other' | 'same' | 'worse';
@@ -57,6 +65,10 @@ function mostShared(amounts: readonly number[]): number | undefined {
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
+/** `own` over `standard` as the share it changes by: +25%, -10%. */
+const changeText = (own: number, standard: number): string =>
+  `${formatNumber(Math.round((own / standard - 1) * PERCENT), 0, 0, true, 'exceptZero')}%`;
+
 /** The rule's row, or none when every nation plays the standard. */
 export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly NationDifference[] {
   const amounts = base.tribes.flatMap(({ typeId }) => {
@@ -65,11 +77,11 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
   });
   const standard = rule.standard ?? mostShared(amounts.map(([, amount]) => amount));
   if (standard === undefined || amounts.every(([, amount]) => amount === standard)) return [];
-  const { note, writeChange } = rule;
+  const { note, relative = false } = rule;
   const value = (amount: number): DifferenceValue => ({
     amount,
     text: rule.write(amount),
-    ...(writeChange === undefined || amount === standard ? {} : { change: writeChange(amount, standard) }),
+    ...(relative && standard !== 0 && amount !== standard ? { change: changeText(amount, standard) } : {}),
   });
   return [
     {
@@ -85,6 +97,8 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
           ? []
           : amounts.flatMap(([tribe, amount]) => (amount === standard ? [] : [[tribe, note(tribe, amount)]])),
       ),
+      basis: rule.basis ?? null,
+      folded: [],
     },
   ];
 }

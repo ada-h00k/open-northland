@@ -1,4 +1,12 @@
-/* The nation page and the comparison article: one table look on both. */
+/* The nation page and the comparison article: one table look on both. The parchment darkens towards its
+ * foot, so the small print here is a shade darker than the window's. */
+.on-hud .kn-entry:has(.kn-nations),
+.on-hud .kn-article:has(.kn-nations) {
+  --ink-muted: #46382a;
+  --paper-warn: #5a3b0b;
+  --nation-plus: #274a1c;
+  --nation-minus: #6d2516;
+}
 .on-hud .kn-nation-emblem {
   display: flex;
   flex: none;
@@ -16,7 +24,7 @@
 .on-hud .kn-table.kn-nations {
   table-layout: auto;
 }
-.on-hud .kn-table.kn-nations tbody th {
+.on-hud :is(.kn-article, .kn-entry) .kn-table.kn-nations tbody th {
   font-weight: 500;
   overflow-wrap: break-word;
   vertical-align: top;
@@ -26,11 +34,19 @@
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.on-hud .kn-table.kn-nations .kn-table__group th {
+.on-hud :is(.kn-article, .kn-entry) .kn-table.kn-nations .kn-table__group th {
   padding-top: 10px;
   font: 700 11.5px var(--font-caps);
   letter-spacing: 0.09em;
   color: var(--paper-warn);
+}
+.on-hud .kn-nations--page {
+  max-width: 760px;
+}
+.on-hud .kn-entry .kn-table.kn-nations--page thead th {
+  position: sticky;
+  top: -14px;
+  z-index: 1;
 }
 .on-hud .kn-nations--page thead th.kn-num {
   min-width: 84px;
@@ -45,24 +61,34 @@
   font: inherit;
   letter-spacing: 0;
 }
+.on-hud .kn-table.kn-nations--compare thead th.kn-num {
+  letter-spacing: 0;
+  white-space: nowrap;
+}
 .on-hud .kn-nations--compare tbody td,
 .on-hud .kn-nations--compare thead th.kn-num {
   padding-inline: 5px;
 }
-.on-hud .kn-nations .kn-nation-under {
-  padding-left: 10px;
-  font-weight: 500;
-}
 .on-hud .kn-nation-rule,
-.on-hud .kn-nation-about.is-lead {
+.on-hud :is(.kn-article, .kn-entry) .kn-table.kn-nations .kn-nation-lead th {
   font-weight: 700;
+}
+/* A led row belongs to the lead over it: only the last of them closes the block. */
+.on-hud .kn-table.kn-nations .kn-nation-lead > *,
+.on-hud .kn-table.kn-nations .kn-nation-led:has(+ .kn-nation-led) > * {
+  border-bottom: 0;
+}
+.on-hud .kn-table.kn-nations .kn-nation-lead > * {
+  padding-bottom: 0;
+}
+.on-hud .kn-table.kn-nations .kn-nation-led > th {
+  padding-left: 20px;
 }
 .on-hud .kn-nation-about {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 1px 6px;
-  font-weight: 500;
 }
 .on-hud .kn-nation-subject {
   display: inline-flex;
@@ -95,11 +121,11 @@
 .on-hud .kn-nation-better,
 .on-hud .kn-nation-has {
   font-weight: 700;
-  color: #35592a;
+  color: var(--nation-plus);
 }
 .on-hud .kn-nation-worse {
   font-weight: 700;
-  color: var(--paper-error);
+  color: var(--nation-minus);
 }
 .on-hud .kn-nations td.kn-nation-better,
 .on-hud .kn-nations td.kn-nation-has {
@@ -108,15 +134,74 @@
 .on-hud .kn-nations td.kn-nation-worse {
   background: #a8412f2b;
 }
-.on-hud .kn-nations td.kn-nation-other {
-  background: #c9a26238;
-}
 .on-hud .kn-nations .is-own {
-  background: #c9a26238;
+  box-shadow:
+    inset 2px 0 #8d7549,
+    inset -2px 0 #8d7549;
   font-weight: 700;
 }
 .on-hud .kn-nation-mark {
-  font-size: 10px;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--nation-plus);
+  color: #f3e8cb;
+  font: 700 13px / 12px var(--font-body);
+  text-align: center;
+  vertical-align: 1px;
+}
+.on-hud .kn-nation-mark--worse {
+  background: var(--nation-minus);
+}
+.on-hud .kn-nation-legend {
+  font-size: 13px;
+}
+.on-hud .kn-nation-legend > span {
+  margin-right: 12px;
+}
+.on-hud .kn-nation-legend .kn-nation-mark {
+  margin-left: 0;
+}
+.on-hud .kn-nation-targets {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 1px 14px;
+  margin: 2px 0 4px;
+  font-size: 12.5px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.on-hud .kn-nation-targets dd {
+  margin: 0;
+}
+.on-hud .kn-nations .kn-fold {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+}
+/* Here a strong blow is no drawback: the heat keeps clear of the minus's red. */
+.on-hud .kn-entry .kn-nation-weapons .kn-heat {
+  background: color-mix(in srgb, #8d7549 calc(var(--heat) * 52%), transparent);
+}
+.on-hud .kn-nation-weapons .kn-table :is(td, thead th) {
+  overflow-wrap: normal;
+}
+.on-hud .kn-nation-weapons td {
+  white-space: nowrap;
+}
+@container (width < 760px) {
+  .on-hud .kn-entry .kn-table.kn-nations--compare :is(td, th) {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  .on-hud .kn-entry .kn-table.kn-nations--compare thead th.kn-num {
+    font-size: 10px;
+    white-space: normal;
+  }
+  .on-hud .kn-entry .kn-nations--compare .kn-nation-mark {
+    margin-left: 2px;
+  }
 }
 .on-hud .kn-nation-list {
   margin: 4px 0;

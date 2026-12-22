@@ -1,24 +1,25 @@
-import { messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
-import type { EntryRef, KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
-import { buildingHitpoints } from '../../../knowledge/base.js';
+import type { EntryRef } from '@open-northland/world-view/knowledge/model';
 import { shownJobName } from '../../../knowledge/entry-blocks.js';
 import { wholeText } from '../../../knowledge/entry-format.js';
 import {
   type DifferenceGroup,
   type DifferenceSubject,
   type DifferenceValue,
-  housesByHealth,
+  type HouseMeasure,
+  houseDifferences,
+  houseVerdict,
   type NationDifference,
   type Verdict,
 } from '../../../knowledge/nation-differences/index.js';
-import { buildingLink, type Child, goodLink, node, textLink } from '../entries/parts.js';
+import { buildingLink, type Child, fold, goodLink, node, paragraph, textLink } from '../entries/parts.js';
 import './nations.css';
 
 /** The groups whose rows are read by the thing they are about, its rules listed under it. */
 const THING_GROUPS: ReadonlySet<DifferenceGroup> = new Set(['heroes', 'vehicles', 'weapons']);
 
-const VERDICT_MARK: Readonly<Record<Verdict, string>> = { better: '▲', other: '', same: '', worse: '▼' };
+const VERDICT_MARK = { better: '+', worse: '−' } as const;
 
 const copy = () => messages().knowledge.entry.nation;
 
@@ -36,23 +37,28 @@ const listed = (all: readonly Child[]): readonly HTMLElement[] => {
   );
 };
 
-interface RuleCell {
-  /** The row over this one: what both lead with is only said aloud in this one. */
-  readonly above?: NationDifference | undefined;
+/** What a table puts beside the rule and the things it is about. */
+export interface RuleTable {
+  readonly columns: number;
+  readonly cells: (row: NationDifference) => readonly HTMLElement[];
   /** How many subjects are listed; the rest are counted, and named on hover. */
   readonly most?: number;
-  readonly note?: string | undefined;
+  readonly note?: (row: NationDifference) => string | undefined;
+  readonly folded?: (row: NationDifference) => HTMLElement | null;
 }
 
-const leadOf = ({ group, label, subjects }: NationDifference): string =>
-  THING_GROUPS.has(group) ? subjects.map((subject) => subject.text).join() : label;
+const subjectNames = ({ subjects }: NationDifference): string =>
+  subjects.map((subject) => subject.text).join(', ');
 
-/** The rule and whom it is about, the one the group is read by first. */
-export function ruleCell(
+const leadOf = (row: NationDifference): string =>
+  THING_GROUPS.has(row.group) ? subjectNames(row) : row.label;
+
+/** Whom the rule is about: the holder, then what of his it touches. */
+function aboutLine(
   context: KnowledgeContext,
   row: NationDifference,
-  { above, most = row.subjects.length, note = '' }: RuleCell = {},
-): HTMLElement {
+  { most = row.subjects.length }: RuleTable,
+): HTMLElement | null {
   const { holder, subjects } = row;
   const rest = subjects.slice(most);
   const counted = rest.length === 0 ? null : node('span', 'kn-nation-rest', `+${rest.length}`);
@@ -63,30 +69,90 @@ export function ruleCell(
       : [node('span', '', subjectLink(context, holder), subjects.length > 0 ? ':' : null)]),
     ...listed([...subjects.slice(0, most).map((subject) => subjectLink(context, subject)), counted]),
   ];
-  const byThing = THING_GROUPS.has(row.group) && about.length > 0;
-  const rule = node('div', byThing ? 'kn-nation-under' : 'kn-nation-rule', row.label);
-  const whom =
-    about.length === 0 ? null : node('div', `kn-nation-about${byThing ? ' is-lead' : ''}`, ...about);
-  const [lead, under] = byThing ? [whom, rule] : [rule, whom];
-  if (above !== undefined && leadOf(above) === leadOf(row)) lead?.classList.add('on-sr');
-  const cell = node('th', '', lead, under, note === '' ? null : node('p', 'kn-nation-note', note));
-  cell.scope = 'row';
-  return cell;
+  return about.length === 0 ? null : node('div', 'kn-nation-about', ...about);
 }
+
+const noteLine = (note: string | null | undefined): HTMLElement | null =>
+  note == null || note === '' ? null : node('p', 'kn-nation-note', note);
+
+function ruleRow(
+  className: string,
+  row: NationDifference,
+  table: RuleTable,
+  ...lead: readonly Child[]
+): HTMLElement {
+  const cell = node('th', '', ...lead, table.folded?.(row) ?? null);
+  cell.scope = 'row';
+  return node('tr', className, cell, ...table.cells(row));
+}
+
+/** Rows that share a lead: it takes a line of its own, and each row says only what sets it apart. */
+function ledRows(
+  context: KnowledgeContext,
+  rows: readonly [NationDifference, ...NationDifference[]],
+  table: RuleTable,
+): readonly HTMLElement[] {
+  const [first] = rows;
+  const byThing = THING_GROUPS.has(first.group);
+  const notes = new Set(rows.map((row) => table.note?.(row)));
+  const shared = !byThing && notes.size === 1 ? table.note?.(first) : undefined;
+  const lead = node(
+    'th',
+    '',
+    byThing ? aboutLine(context, first, table) : node('div', '', first.label),
+    noteLine(first.basis),
+    noteLine(shared),
+  );
+  lead.colSpan = table.columns;
+  lead.scope = 'rowgroup';
+  return [
+    node('tr', 'kn-nation-lead', lead),
+    ...rows.map((row) =>
+      ruleRow(
+        'kn-nation-led',
+        row,
+        table,
+        node('span', 'on-sr', `${leadOf(row)}: `),
+        byThing ? node('div', '', row.label) : aboutLine(context, row, table),
+        shared === undefined ? noteLine(table.note?.(row)) : null,
+      ),
+    ),
+  ];
+}
+
+/** One group's rules in reading order: those about one weapon, or one rule for several trades, together. */
+export function ruleRows(
+  context: KnowledgeContext,
+  rows: readonly NationDifference[],
+  table: RuleTable,
+): readonly HTMLElement[] {
+  const blocks: [NationDifference, ...NationDifference[]][] = [];
+  for (const row of rows) {
+    const last = blocks.at(-1);
+    if (last !== undefined && leadOf(last[0]) === leadOf(row)) last.push(row);
+    else blocks.push([row]);
+  }
+  return blocks.flatMap((block) => {
+    const [row] = block;
+    if (block.length > 1 || THING_GROUPS.has(row.group)) return ledRows(context, block, table);
+    const rule = node('div', 'kn-nation-rule', row.label);
+    return [ruleRow('', row, table, rule, aboutLine(context, row, table), noteLine(table.note?.(row)))];
+  });
+}
+
+const verdictMark = (verdict: 'better' | 'worse'): HTMLElement =>
+  node('span', `kn-nation-mark kn-nation-mark--${verdict}`, VERDICT_MARK[verdict]);
 
 /** A nation's value: marked, coloured and said aloud by how it compares with the standard. */
 export function valueCell(value: DifferenceValue | undefined, verdict: Verdict): HTMLElement {
   if (value === undefined) return node('td', 'kn-num kn-nation-same', '-');
-  const text = copy();
-  const said = verdict === 'better' ? text.better : verdict === 'worse' ? text.worse : null;
+  const marked = verdict === 'better' || verdict === 'worse';
   return node(
     'td',
     `kn-num kn-nation-${verdict}`,
     value.text,
     value.change === undefined ? null : node('small', '', ` (${value.change})`),
-    said === null
-      ? null
-      : node('span', 'kn-nation-mark', ` ${VERDICT_MARK[verdict]}`, node('span', 'on-sr', said)),
+    ...(marked ? [verdictMark(verdict), node('span', 'on-sr', copy()[verdict])] : []),
   );
 }
 
@@ -109,11 +175,18 @@ export const tableOf = (
     node('tbody', '', ...rows),
   );
 
-export function legend(): HTMLElement {
+/** What the marks and the standard mean; `rest` says what of the unlisted rules. */
+export function legend(rest: string): HTMLElement {
   const text = copy();
   const sign = (verdict: 'better' | 'worse'): HTMLElement =>
-    node('span', `kn-nation-${verdict}`, `${VERDICT_MARK[verdict]} ${text[verdict]}`);
-  return node('p', 'kn-foot', sign('better'), ' · ', sign('worse'), '. ', text.legend);
+    node('span', `kn-nation-${verdict}`, verdictMark(verdict), ` ${text[verdict]}`);
+  return node(
+    'p',
+    'kn-nation-legend',
+    sign('better'),
+    sign('worse'),
+    node('span', '', text.legend, ' ', rest),
+  );
 }
 
 /** An entry's own link; null for one the window does not show. */
@@ -135,26 +208,36 @@ export function entryLink(context: KnowledgeContext, { kind, id }: EntryRef): HT
   return job === undefined ? null : textLink(`job:${id}`, shownJobName(job));
 }
 
-/** Each house whose hit points differ, one column a nation; `own` picks out one of them. */
-export function healthTable(context: KnowledgeContext, own?: number): HTMLElement {
+/** The houses `measure` sets apart, folded, one column a nation; `own` picks out one of them. */
+export function houseFold(
+  context: KnowledgeContext,
+  measure: HouseMeasure,
+  own?: number,
+): HTMLElement | null {
   const { base } = context;
-  const mark = ({ typeId }: KnowledgeTribe): string => (typeId === own ? ' is-own' : '');
-  return tableOf(
+  const rows = houseDifferences(base, measure);
+  if (rows.length === 0) return null;
+  const text = copy();
+  const table = tableOf(
     'kn-nations--compare',
-    [
-      node('th', '', messages().knowledge.entry.nation.rule),
-      ...base.tribes.map((tribe) => node('th', `kn-num${mark(tribe)}`, tribe.name)),
-    ],
-    housesByHealth(base).map((house) =>
-      node(
+    [node('th', '', text.building), ...base.tribes.map((tribe) => node('th', 'kn-num', tribe.name))],
+    rows.map((row) => {
+      const house = node('th', '', buildingLink(row.house));
+      house.scope = 'row';
+      return node(
         'tr',
         '',
-        node('th', '', buildingLink(house)),
-        ...base.tribes.map((tribe) => {
-          const pool = buildingHitpoints(house, tribe.typeId);
-          return node('td', `kn-num${mark(tribe)}`, pool === null ? '-' : wholeText(pool));
+        house,
+        ...base.tribes.map(({ typeId }) => {
+          const amount = row.amounts.get(typeId);
+          const value = amount === undefined ? undefined : { amount, text: wholeText(amount) };
+          const cell = valueCell(value, houseVerdict(row, measure, typeId));
+          if (typeId === own) cell.classList.add('is-own');
+          return cell;
         }),
-      ),
-    ),
+      );
+    }),
   );
+  const { title, note } = text.houses[measure];
+  return fold(formatMessage(title, { count: rows.length }), paragraph(note), table);
 }

@@ -1,3 +1,4 @@
+import type { TribeType } from '@open-northland/data';
 import type { EntryRef, KnowledgeBase, KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
 
 type PermissionTable = 'good' | 'house' | 'job';
@@ -13,10 +14,21 @@ function scopesOf(base: KnowledgeBase): NationScopes {
   if (known !== undefined) return known;
   const playable = new Set(base.tribes.map((tribe) => tribe.typeId));
   const nations = base.content.tribes.filter((tribe) => playable.has(tribe.typeId));
+  const admits = (nation: TribeType, table: PermissionTable, typeId: number): boolean =>
+    nation.permissions?.[table].includes(typeId) ?? true;
+  /** A permitted trade no house of the nation employs is one its people can never take up. */
+  const employs = (nation: TribeType, jobType: number): boolean => {
+    const houses = base.content.buildings.filter((house) =>
+      house.workers.some((slot) => slot.jobType === jobType),
+    );
+    return houses.length === 0 || houses.some((house) => admits(nation, 'house', house.typeId));
+  };
   const scoped = (table: PermissionTable, typeIds: readonly number[]): Map<number, ReadonlySet<number>> => {
     const out = new Map<number, ReadonlySet<number>>();
     for (const typeId of typeIds) {
-      const admitting = nations.filter((nation) => nation.permissions?.[table].includes(typeId) ?? true);
+      const admitting = nations.filter(
+        (nation) => admits(nation, table, typeId) && (table !== 'job' || employs(nation, typeId)),
+      );
       if (admitting.length > 0 && admitting.length < nations.length) {
         out.set(typeId, new Set(admitting.map((nation) => nation.typeId)));
       }

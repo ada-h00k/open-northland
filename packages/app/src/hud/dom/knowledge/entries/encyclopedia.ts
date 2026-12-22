@@ -24,14 +24,16 @@ function sortedRows(base: KnowledgeBase, category: EntryCategory, tribe: number)
   return [...categoryRows(base, category, tribe)].sort((a, b) => compare(a.name, b.name));
 }
 
-/** The first row `tribe` lists in `category`: where the Encyclopedia opens before the reader picked
- *  anything. */
+/** Where the Encyclopedia opens `category` before the reader picked anything: at the first row `tribe`
+ *  lists, or at the nation itself. */
 export function firstEntry(
   base: KnowledgeBase,
   tribe: number,
   category: EntryCategory = DEFAULT_CATEGORY,
 ): EntryRef | null {
-  return sortedRows(base, category, tribe)[0]?.entry ?? null;
+  const rows = sortedRows(base, category, tribe);
+  const own = rows.find(({ entry }) => entry.kind === 'tribe' && Number(entry.id) === tribe);
+  return (own ?? rows[0])?.entry ?? null;
 }
 
 function rowPicture(context: KnowledgeContext, { entry }: CategoryRow): Node | null {

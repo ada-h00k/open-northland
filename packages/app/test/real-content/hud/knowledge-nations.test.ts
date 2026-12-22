@@ -16,6 +16,11 @@ describe.runIf(hasRealIr())('the nations of the served content', () => {
         name,
       ).toBe(true);
     }
+    // The page calls the standard what most nations have.
+    for (const { label, standard, values } of rows) {
+      const shared = [...values.values()].filter((value) => value.amount === standard.amount).length;
+      expect(shared * 2, label).toBeGreaterThan(values.size);
+    }
     const names = rows.flatMap((row) => [row.holder, ...row.subjects].flatMap((it) => it?.text ?? []));
     expect(names.filter((name) => BARE_ID.test(name))).toEqual([]);
   });

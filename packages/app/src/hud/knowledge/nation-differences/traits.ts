@@ -11,7 +11,7 @@ import type { NationTraits, SoldierTraits, TribeType } from '@open-northland/dat
 import { formatMessage, messages } from '@open-northland/i18n';
 import { components, systems } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
-import { combatTargets, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
+import { CAP_POINTS, combatTargets, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
 import { numberText, preciseSecondsText, secondsText, stepsText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
 import { clipSeconds, minutes, PERCENT } from '../facts/reader.js';
@@ -33,7 +33,8 @@ const MAKE_LOVE_ATOMIC = 78;
 const copy = () => messages().knowledge.entry.nation;
 const pctText = (pct: number): string => `${numberText(pct)}%`;
 const numberOf = (flag: boolean | undefined): number => (flag === true ? 1 : 0);
-const yesNo = (amount: number): string => (amount > 0 ? copy().values.yes : copy().values.no);
+const pointsText = (points: number): string =>
+  formatMessage(copy().values.points, { points: numberText(points) });
 
 const nationOf = (base: KnowledgeBase, tribe: number): NationTraits | undefined =>
   base.content.tribes.find((row) => row.typeId === tribe)?.nation;
@@ -96,8 +97,9 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         group: 'economy',
         label: copy().rows.batch,
         subjects: [goodSubject(base, good)],
+        relative: true,
         standard: batch,
-        read: (tribe) => batch + systems.productionBonusTenthsOf(base.content, tribe, good) / TENTHS,
+        read: (tribe) => batch * (1 + systems.productionBonusTenthsOf(base.content, tribe, good) / TENTHS),
         write: numberText,
         note: () => copy().notes.batch,
       });
@@ -129,7 +131,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
           better: 'lower',
           standard: CARRY_STEP_EXTRA_SECONDS,
           read: (tribe) => (systems.carriesFree(content, tribe, job, good) ? 0 : CARRY_STEP_EXTRA_SECONDS),
-          write: (seconds) => (seconds === 0 ? copy().values.none : `+${preciseSecondsText(seconds)}`),
+          write: (seconds) => (seconds === 0 ? secondsText(0) : preciseSecondsText(seconds)),
         }),
       ),
     );
@@ -140,6 +142,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         group: 'economy',
         label: copy().rows.carryUnits,
         holder: jobSubject(base, job),
+        relative: true,
         standard: components.CARRY_CAPACITY,
         read: (tribe) => nationOf(base, tribe)?.carryUnits[job] ?? components.CARRY_CAPACITY,
         write: numberText,
@@ -149,6 +152,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
     differencesOf(base, {
       group: 'economy',
       label: copy().rows.buildCarryUnits,
+      relative: true,
       standard: components.CARRY_CAPACITY,
       read: (tribe) => nationOf(base, tribe)?.buildCarryUnits ?? components.CARRY_CAPACITY,
       write: numberText,
@@ -170,6 +174,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         group: 'economy',
         label: copy().rows.sight,
         holder: jobSubject(base, job),
+        relative: true,
         standard: systems.visionRadiusForJob(base.content, NO_NATION, job),
         read: (tribe) => systems.visionRadiusForJob(base.content, tribe, job),
         write: (nodes) => stepsText(nodes),
@@ -191,6 +196,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       group: 'economy',
       label: copy().rows.childFood,
       better: 'lower',
+      relative: true,
       standard: components.CHILD_FOOD_UNITS,
       read: (tribe) =>
         Math.min(
@@ -209,14 +215,6 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       read: (tribe) => systems.soldierWalkDrainPctOf(base.content, tribe),
       write: pctText,
     }),
-  soldierDrillLimit: (base) =>
-    differencesOf(base, {
-      group: 'soldiers',
-      label: copy().rows.drillLimit,
-      standard: systems.COIN_DRILL_LIMIT,
-      read: (tribe) => systems.soldierDrillLimitOf(base.content, tribe) ?? systems.COIN_DRILL_LIMIT,
-      write: (points) => formatMessage(copy().values.points, { points: numberText(points) }),
-    }),
   fightExperiencePct: (base) =>
     differencesOf(base, {
       group: 'soldiers',
@@ -224,6 +222,22 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       standard: PERCENT,
       read: (tribe) => systems.fightExperiencePctOf(base.content, tribe),
       write: pctText,
+      note: () =>
+        formatMessage(copy().notes.fightLearning, {
+          full: numberText(CAP_POINTS),
+          dealt: numberText(systems.FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL),
+          taken: numberText(systems.FIGHT_EXPERIENCE_TAKEN_PCT_AT_FULL),
+        }),
+    }),
+  soldierDrillLimit: (base) =>
+    differencesOf(base, {
+      group: 'soldiers',
+      label: copy().rows.drillLimit,
+      relative: true,
+      standard: systems.COIN_DRILL_LIMIT,
+      read: (tribe) => systems.soldierDrillLimitOf(base.content, tribe) ?? systems.COIN_DRILL_LIMIT,
+      write: pointsText,
+      note: () => formatMessage(copy().notes.drillLimit, { full: numberText(CAP_POINTS) }),
     }),
 };
 
@@ -258,12 +272,16 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
   stepTicks: (base) =>
     differencesOf(base, {
       group: 'soldiers',
-      label: copy().rows.step,
-      better: 'lower',
-      standard: stepSeconds(0),
-      read: (tribe) => stepSeconds(0, true, soldierTraitsOfTribe(base, tribe)),
-      write: preciseSecondsText,
-      note: () => copy().notes.step,
+      label: copy().rows.marchPace,
+      standard: PERCENT,
+      read: (tribe) =>
+        Math.round((stepSeconds(0) * PERCENT) / stepSeconds(0, true, soldierTraitsOfTribe(base, tribe))),
+      write: pctText,
+      note: (tribe) =>
+        formatMessage(copy().notes.marchPace, {
+          own: preciseSecondsText(stepSeconds(0, true, soldierTraitsOfTribe(base, tribe))),
+          usual: preciseSecondsText(stepSeconds(0)),
+        }),
     }),
   equipmentWeightPct: (base) =>
     differencesOf(base, {
@@ -288,7 +306,7 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'breedsEveryPair' | 'practiceHous
         read: (tribe) =>
           systems.tribePractisesAt(base.content, tribe, house) ? systems.PRACTICE_CAP_PCT : 0,
         write: (pct) =>
-          pct === 0 ? copy().values.no : formatMessage(copy().values.upTo, { value: pctText(pct) }),
+          pct === 0 ? copy().values.none : formatMessage(copy().values.upTo, { value: pctText(pct) }),
         note: () =>
           formatMessage(copy().notes.practice, {
             points: systems.PRACTICE_SESSION_PCT,
@@ -304,7 +322,7 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'breedsEveryPair' | 'practiceHous
       holder: jobSubject(base, JOB_BREEDER),
       standard: 0,
       read: (tribe) => numberOf(base.content.tribes.find((row) => row.typeId === tribe)?.breedsEveryPair),
-      write: yesNo,
+      write: (every) => (every > 0 ? copy().values.allSpecies : copy().values.oneSpecies),
       note: () => copy().notes.breedsEveryPair,
     }),
 };
@@ -319,7 +337,8 @@ const CLIP_ROWS: readonly RuleRows[] = [
         const clip = systems.coinDrillClip(base.content, systems.playedIdentity(tribe, JOB_SOLDIER_UNARMED));
         return clip === undefined ? undefined : systems.coinDrillPointsOf(clip);
       },
-      write: (points) => formatMessage(copy().values.points, { points: numberText(points) }),
+      relative: true,
+      write: pointsText,
     }),
   (base) =>
     differencesOf(base, {
@@ -328,6 +347,7 @@ const CLIP_ROWS: readonly RuleRows[] = [
       better: 'lower',
       read: (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe),
       write: (pct) => formatMessage(copy().values.perMinute, { value: pctText(pct) }),
+      note: () => copy().notes.fightDrain,
     }),
   (base) =>
     differencesOf(base, {
@@ -340,6 +360,7 @@ const CLIP_ROWS: readonly RuleRows[] = [
         );
         return spans.length === 0 ? undefined : Math.max(...spans);
       },
+      relative: true,
       write: secondsText,
     }),
 ];

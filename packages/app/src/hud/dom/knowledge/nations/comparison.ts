@@ -1,18 +1,18 @@
-import { formatMessage, messages } from '@open-northland/i18n';
+import { messages } from '@open-northland/i18n';
 import { button } from '@open-northland/ui/parts/dom';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
 import {
   DIFFERENCE_GROUPS,
-  housesByHealth,
+  type NationDifference,
   nationDifferences,
   verdictOf,
 } from '../../../knowledge/nation-differences/index.js';
 import { scopedEntries } from '../../../knowledge/nations.js';
-import { fold, node } from '../entries/parts.js';
+import { node } from '../entries/parts.js';
 import { nationTagline } from './page.js';
-import { entryLink, groupRow, healthTable, legend, ruleCell, tableOf, valueCell } from './table.js';
+import { entryLink, groupRow, houseFold, legend, ruleRows, tableOf, valueCell } from './table.js';
 
 const NO_CHANGE = '·';
 const HAS = '✓';
@@ -64,27 +64,26 @@ function exclusiveRows(context: KnowledgeContext): readonly HTMLElement[] {
 export function nationsBlock(context: KnowledgeContext): HTMLElement {
   const { base } = context;
   const text = messages().knowledge.entry.nation;
+  const columns = base.tribes.length + 2;
+  const table = {
+    columns,
+    most: SUBJECTS_SHOWN,
+    cells: (row: NationDifference) => [
+      node('td', 'kn-num', row.standard.text),
+      ...base.tribes.map(({ typeId }) => {
+        const verdict = verdictOf(row, typeId);
+        return verdict === 'same'
+          ? node('td', 'kn-num kn-nation-same', NO_CHANGE)
+          : valueCell(row.values.get(typeId), verdict);
+      }),
+    ],
+  };
   const rows = nationDifferences(base);
   const body = DIFFERENCE_GROUPS.flatMap((group) => {
     const held = rows.filter((row) => row.group === group);
-    if (held.length === 0) return [];
-    return [
-      groupRow(text.groups[group], base.tribes.length + 2),
-      ...held.map((row, index) =>
-        node(
-          'tr',
-          '',
-          ruleCell(context, row, { above: held[index - 1], most: SUBJECTS_SHOWN }),
-          node('td', 'kn-num', row.standard.text),
-          ...base.tribes.map(({ typeId }) => {
-            const verdict = verdictOf(row, typeId);
-            return verdict === 'same'
-              ? node('td', 'kn-num kn-nation-same', NO_CHANGE)
-              : valueCell(row.values.get(typeId), verdict);
-          }),
-        ),
-      ),
-    ];
+    return held.length === 0
+      ? []
+      : [groupRow(text.groups[group], columns), ...ruleRows(context, held, table)];
   });
   const head = [
     node('th', '', text.rule),
@@ -92,16 +91,21 @@ export function nationsBlock(context: KnowledgeContext): HTMLElement {
     ...base.tribes.map((tribe) => headLink(tribe)),
   ];
   const exclusives = exclusiveRows(context);
-  const houses = housesByHealth(base).length;
   return node(
     'div',
     'kn-block',
     node('div', 'kn-nation-cards', ...base.tribes.map((tribe) => nationCard(context, tribe))),
-    legend(),
+    legend(text.restForAll),
     tableOf('kn-nations--compare', head, [
       ...body,
-      ...(exclusives.length === 0 ? [] : [groupRow(text.exclusives, head.length), ...exclusives]),
+      ...(exclusives.length === 0
+        ? []
+        : [
+            groupRow(`${text.exclusives} (${HAS} ${text.has}, ${HAS_NOT} ${text.hasNot})`, columns),
+            ...exclusives,
+          ]),
     ]),
-    houses === 0 ? null : fold(formatMessage(text.buildingHealth, { count: houses }), healthTable(context)),
+    houseFold(context, 'health'),
+    houseFold(context, 'ground'),
   );
 }

@@ -2,6 +2,7 @@ import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
 import { BYZANTINE, EGYPTIAN, SARACEN } from '@open-northland/content/catalog/civilizations';
 import {
   JOB_BUILDER,
+  JOB_CARRIER,
   JOB_COLLECTOR,
   JOB_FISHER,
   JOB_SCOUT,
@@ -35,6 +36,7 @@ const COMMON_DRILL_POINTS = 25;
 export const BYZANTINE_DRILL_POINTS = 35;
 const SWORD_DRAIN_UNITS = 30;
 const CLIP_TICKS = 40;
+const ARROW_IN_ARMOUR_SOUND = 77;
 
 const clip = (name: string, events: readonly { type: number; value: number }[]) => ({
   id: name,
@@ -109,11 +111,17 @@ export function nationContent(): ContentSet {
           jobSightNodes: {},
           houseAnyGround: [],
         },
+        soldier: {
+          damageTakenPct: { '0': 92, '1': 92, '2': 92, '3': 92, '4': 92 },
+          arrowBlock: { chancePct: 10, soundType: ARROW_IN_ARMOUR_SOUND },
+          stepTicks: 1,
+        },
       },
       {
         ...frank,
         typeId: BYZANTINE,
         id: 'byzantine',
+        practiceHouses: [HOUSE.school],
         atomicBindings: [binding(JOB_SOLDIER, systems.COIN_DRILL_ATOMIC_ID, 'byzantine_soldier_train')],
         nation: {
           carryUnits: {},
@@ -132,6 +140,8 @@ export function nationContent(): ContentSet {
         ...frank,
         typeId: SARACEN,
         id: 'saracen',
+        breedsEveryPair: true,
+        soldier: { damageTakenPct: {}, equipmentWeightPct: 50 },
         nation: {
           carryUnits: {},
           productionBonusTenths: {},
@@ -148,7 +158,8 @@ export function nationContent(): ContentSet {
         typeId: EGYPTIAN,
         id: 'egypt',
         nation: {
-          carryUnits: {},
+          carryUnits: { [JOB_CARRIER]: 2 },
+          buildCarryUnits: 2,
           productionBonusTenths: { [GOOD.crockery]: 5 },
           workPacePct: [
             { jobType: JOB_BUILDER, pct: 125, goodTypes: [] },

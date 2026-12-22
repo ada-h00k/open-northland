@@ -1,5 +1,5 @@
 import type { VehicleTribeTraits } from '@open-northland/data';
-import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type {
   KnowledgeBase,
@@ -13,7 +13,6 @@ import {
   isHeroWeapon,
   isNamedHeroWeapon,
   landed,
-  targetName,
   weaponsOf,
   weaponTableTargets,
 } from '../combat.js';
@@ -26,8 +25,10 @@ import {
   type DifferenceSubject,
   differencesOf,
   type NationDifference,
+  type NationRule,
+  verdictOf,
 } from './model.js';
-import { goodSubject, jobSubject } from './subjects.js';
+import { armourSubject, goodSubject, jobSubject } from './subjects.js';
 
 const copy = () => messages().knowledge.entry.nation;
 const pctText = (pct: number): string => `${numberText(pct)}%`;
@@ -38,7 +39,8 @@ function weaponSubject(base: KnowledgeBase, weapon: KnowledgeWeapon): Difference
   return { text: weaponLabel(weapon), entry: null };
 }
 
-/** The weapon rows a player meets, each id once: a nameless hero's is left out, a catapult's is its vehicle's. */
+/** The weapon rows a player meets, each id once and fists last: a nameless hero's is left out, a catapult's
+ *  is its vehicle's. */
 function weaponRows(base: KnowledgeBase): readonly KnowledgeWeapon[] {
   const siege = new Set(base.vehicles.map((vehicle) => vehicle.jobType));
   const rows = new Map<string, KnowledgeWeapon>();
@@ -48,52 +50,52 @@ function weaponRows(base: KnowledgeBase): readonly KnowledgeWeapon[] {
       if (met && !siege.has(weapon.jobType ?? -1) && !rows.has(weapon.id)) rows.set(weapon.id, weapon);
     }
   }
-  return [...rows.values()];
+  return [...rows.values()].sort((a, b) => Number(a.goodType === null) - Number(b.goodType === null));
 }
-
-/** `own` over `standard` as the share it changes by: +25%, -10%. */
-const changeText = (own: number, standard: number): string =>
-  standard === 0
-    ? ''
-    : `${formatNumber(Math.round((own / standard - 1) * PERCENT), 0, 0, true, 'exceptZero')}%`;
 
 const isBareTarget = (target: CombatTarget): boolean => target.person && target.good === null;
 
 const rowOf = (base: KnowledgeBase, tribe: number, { id }: KnowledgeWeapon): KnowledgeWeapon | undefined =>
   weaponsOf(base, tribe).find((row) => row.id === id);
 
+const missileSpeed = (base: KnowledgeBase, tribe: number, { id }: KnowledgeWeapon): number | null =>
+  base.content.weapons.find((row) => row.tribeType === tribe && row.id === id)?.speed ?? null;
+
 const weaponGroup = (weapon: KnowledgeWeapon): DifferenceGroup =>
   isHeroWeapon(weapon) ? 'heroes' : 'weapons';
 
-/** The blow at a bare man, with the other targets it changes on listed in its note; a weapon whose bare blow
- *  is the standard one has a row per target it differs on. */
+/** The nations `row` sets off the standard. */
+const offStandard = (row: NationDifference): readonly number[] =>
+  [...row.values.keys()].filter((tribe) => verdictOf(row, tribe) !== 'same');
+
+/** The blow at a bare man, with the other targets it changes on folded under it; a target some nation
+ *  differs on while its bare blow is the standard one keeps a row of its own. */
 function damageDifferences(base: KnowledgeBase, weapon: KnowledgeWeapon): readonly NationDifference[] {
-  const rows = weaponTableTargets(base).flatMap((target) =>
-    differencesOf(base, {
+  const text = copy().rows;
+  const rows = weaponTableTargets(base).flatMap((target) => {
+    const name = armourSubject(base, target).text;
+    return differencesOf(base, {
       group: weaponGroup(weapon),
-      label: formatMessage(copy().rows.damage, { target: targetName(target) }),
+      label: isBareTarget(target) ? text.bareDamage : formatMessage(text.damage, { target: name }),
       subjects: [weaponSubject(base, weapon)],
+      relative: true,
       read: (tribe) => {
         const row = rowOf(base, tribe, weapon);
         return row === undefined ? undefined : landed(row, target);
       },
       write: wholeText,
-      writeChange: changeText,
-    }).map((row) => ({ row, target })),
-  );
+    }).map((row) => ({ row, target, name }));
+  });
   const [first, ...more] = rows;
   if (first === undefined || !isBareTarget(first.target)) return rows.map(({ row }) => row);
-  const noteOf = (tribe: number): string =>
-    more
-      .flatMap(({ row, target }) => {
-        const own = row.values.get(tribe);
-        return own === undefined || own.amount === row.standard.amount
-          ? []
-          : [`${targetName(target)} ${row.standard.text} → ${own.text}`.replaceAll(' ', '\u00a0')];
-      })
-      .join(' · ');
+  const led = new Set(offStandard(first.row));
+  const foldable = (row: NationDifference): boolean => offStandard(row).every((tribe) => led.has(tribe));
   return [
-    { ...first.row, notes: new Map([...first.row.values.keys()].map((tribe) => [tribe, noteOf(tribe)])) },
+    {
+      ...first.row,
+      folded: more.flatMap(({ row, name }) => (foldable(row) ? [{ ...row, label: name }] : [])),
+    },
+    ...more.flatMap(({ row }) => (foldable(row) ? [] : [row])),
   ];
 }
 
@@ -102,9 +104,9 @@ function weaponDifferences(base: KnowledgeBase, weapon: KnowledgeWeapon): readon
   const stat = (
     label: string,
     better: BetterWay,
-    read: (row: KnowledgeWeapon) => number | null,
+    read: (row: KnowledgeWeapon, tribe: number) => number | null,
     write: (amount: number) => string,
-    note?: (tribe: number) => string,
+    more: Pick<NationRule, 'note' | 'relative'> = {},
   ): readonly NationDifference[] =>
     differencesOf(base, {
       group: weaponGroup(weapon),
@@ -113,32 +115,42 @@ function weaponDifferences(base: KnowledgeBase, weapon: KnowledgeWeapon): readon
       subjects: [weaponSubject(base, weapon)],
       read: (tribe) => {
         const row = rowOf(base, tribe, weapon);
-        return row === undefined ? undefined : (read(row) ?? undefined);
+        return row === undefined ? undefined : (read(row, tribe) ?? undefined);
       },
       write,
-      ...(note === undefined ? {} : { note }),
+      ...more,
     });
+  const relative = { relative: true };
   const shieldless = (tribe: number): string =>
     rowOf(base, tribe, weapon)?.arrowBlockPct == null ? copy().notes.noShield : '';
   return [
     ...damageDifferences(base, weapon),
-    ...stat(text.blowsPerAttack, 'higher', (row) => row.blows, numberText),
-    ...stat(text.cadence, 'lower', clipSeconds, preciseSecondsText),
+    ...stat(text.blowsPerAttack, 'higher', (row) => row.blows, numberText, relative),
+    ...stat(text.cadence, 'lower', clipSeconds, preciseSecondsText, relative),
     ...stat(
       text.reach,
       'higher',
       (row) => row.maxRange,
       (nodes) => stepsText(nodes),
+      relative,
     ),
     ...stat(
       text.nearest,
       'lower',
       (row) => row.minRange,
       (nodes) => stepsText(nodes),
+      relative,
+    ),
+    ...stat(
+      text.missileSpeed,
+      'higher',
+      (row, tribe) => missileSpeed(base, tribe, row),
+      numberText,
+      relative,
     ),
     // No weight slows a hero.
-    ...(isHeroWeapon(weapon) ? [] : stat(text.weight, 'lower', (row) => row.weight, numberText)),
-    ...stat(text.shieldArrows, 'higher', (row) => row.arrowBlockPct ?? 0, pctText, shieldless),
+    ...(isHeroWeapon(weapon) ? [] : stat(text.weight, 'lower', (row) => row.weight, numberText, relative)),
+    ...stat(text.shieldArrows, 'higher', (row) => row.arrowBlockPct ?? 0, pctText, { note: shieldless }),
     ...stat(text.shieldTaken, 'lower', (row) => row.damageTakenPct ?? PERCENT, pctText),
   ];
 }
@@ -167,6 +179,7 @@ const VEHICLE_ROWS: { readonly [Trait in keyof VehicleTribeTraits]-?: VehicleRow
       group: 'vehicles',
       label: copy().rows.vehicleHealth,
       subjects: [vehicleSubject(vehicle)],
+      relative: true,
       standard: vehicle.hitpoints,
       read: (tribe) => vehicle.tribes[tribe]?.hitpoints ?? vehicle.hitpoints,
       write: wholeText,
@@ -176,6 +189,7 @@ const VEHICLE_ROWS: { readonly [Trait in keyof VehicleTribeTraits]-?: VehicleRow
       group: 'vehicles',
       label: copy().rows.vehicleSeats,
       subjects: [vehicleSubject(vehicle)],
+      relative: true,
       standard: vehicle.passengerSlots,
       read: (tribe) => vehicle.tribes[tribe]?.passengerSlots ?? vehicle.passengerSlots,
       write: numberText,
@@ -186,6 +200,7 @@ const VEHICLE_ROWS: { readonly [Trait in keyof VehicleTribeTraits]-?: VehicleRow
       group: 'vehicles',
       label: copy().rows.deckArchers,
       subjects: [vehicleSubject(vehicle)],
+      relative: true,
       standard: systems.DECK_ARCHER_LIMIT,
       read: (tribe) => row?.tribes[tribe]?.deckArchers ?? systems.DECK_ARCHER_LIMIT,
       write: numberText,
@@ -206,11 +221,14 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
     standard: number,
     read: (engine: KnowledgeVehicle) => number,
     write: (amount: number) => string,
+    relative = false,
   ): readonly NationDifference[] =>
     differencesOf(base, {
       group: 'vehicles',
       label,
       subjects: own,
+      basis: formatMessage(copy().basis, { name: common.name }),
+      relative,
       standard,
       read: (tribe) => {
         const engine = engineOf(tribe);
@@ -228,7 +246,7 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
       (engine) => Math.round((common.moveTicks * PERCENT) / engine.moveTicks),
       pctText,
     ),
-    ...stat(text.rows.vehicleHealth, common.hitpoints, (engine) => engine.hitpoints, wholeText),
+    ...stat(text.rows.vehicleHealth, common.hitpoints, (engine) => engine.hitpoints, wholeText, true),
     ...stat(text.rows.shotDamage, PERCENT, (engine) => engine.shotDamagePct ?? PERCENT, pctText),
     ...stat(text.rows.burningShots, 0, burns, (amount) => (amount > 0 ? text.values.yes : text.values.no)),
   ];

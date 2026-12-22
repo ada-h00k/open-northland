@@ -52,7 +52,15 @@ export function rageEffectClauses(rage: EquipRage): readonly string[] {
       walk: rage.walkPacePct - WHOLE_PCT,
       taken: WHOLE_PCT - rage.damageTakenPct,
     }),
-    ...(rage.spentSeconds > 0 ? [formatMessage(copy.rageSpent, { seconds: rage.spentSeconds })] : []),
+    ...(rage.spentSeconds === 0
+      ? []
+      : [
+          formatMessage(copy.rageSpent, {
+            seconds: rage.spentSeconds,
+            attack: WHOLE_PCT - rage.spentAttackPacePct,
+            walk: WHOLE_PCT - rage.spentWalkPacePct,
+          }),
+        ]),
     copy.rageMelee,
   ];
 }

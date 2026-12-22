@@ -2,6 +2,7 @@ import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
 import { describe, expect, it } from 'vitest';
 import {
   FRANK,
+  HOUSE,
   knowledgeContent,
   nationScopedContent,
   VIKING,
@@ -20,6 +21,27 @@ describe('nation-only entries', () => {
     expect(names('good', 'wood')).toBeNull();
     expect(nationHas(base, { kind: 'good', id: 'bread' }, VIKING)).toBe(false);
     expect(nationHas(base, { kind: 'job', id: 'smith' }, VIKING)).toBe(true);
+  });
+
+  it('keeps a permitted trade from a nation without a house that employs it', () => {
+    const content = nationScopedContent();
+    const noSmithy = {
+      ...content,
+      tribes: content.tribes.map((tribe) =>
+        tribe.typeId === VIKING && tribe.permissions !== undefined
+          ? {
+              ...tribe,
+              permissions: {
+                ...tribe.permissions,
+                house: tribe.permissions.house.filter((type) => type !== HOUSE.smithy),
+              },
+            }
+          : tribe,
+      ),
+    };
+    const base = createKnowledgeBase(noSmithy);
+    expect(nationHas(base, { kind: 'job', id: 'smith' }, VIKING)).toBe(false);
+    expect(nationHas(base, { kind: 'job', id: 'smith' }, FRANK)).toBe(true);
   });
 
   it('scopes nothing no nation admits', () => {

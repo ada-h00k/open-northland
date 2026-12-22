@@ -1,10 +1,10 @@
-import type { KnowledgeBase, KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
-import { buildingHitpoints } from '../base.js';
+import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { gearDifferences } from './gear.js';
 import { type DifferenceGroup, mergeAlike, type NationDifference } from './model.js';
 import { recipeDifferences } from './recipes.js';
 import { traitDifferences } from './traits.js';
 
+export { type HouseDifference, type HouseMeasure, houseDifferences, houseVerdict } from './houses.js';
 export {
   type DifferenceGroup,
   type DifferenceSubject,
@@ -32,12 +32,4 @@ export function nationDifferences(base: KnowledgeBase): readonly NationDifferenc
   const rows = mergeAlike([...traitDifferences(base), ...recipeDifferences(base), ...gearDifferences(base)]);
   rowsByBase.set(base, rows);
   return rows;
-}
-
-/** The houses whose hit points differ by nation. */
-export function housesByHealth(base: KnowledgeBase): readonly KnowledgeBuilding[] {
-  return base.buildings.filter((house) => {
-    const pools = base.tribes.flatMap(({ typeId }) => buildingHitpoints(house, typeId) ?? []);
-    return new Set(pools).size > 1;
-  });
 }

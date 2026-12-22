@@ -203,11 +203,12 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
     item.setAttribute('aria-pressed', String(known.typeId === tribe));
     item.append(tribeEmblem(known.typeId, 'kn-tribes__emblem'));
     item.addEventListener('click', () => {
-      const onPage = pageNation() !== null;
+      const shown = pageNation();
+      if (known.typeId === (shown ?? tribe)) return;
       if (known.typeId !== tribe) showTribe(known.typeId);
       // A nation's page turns to the picked nation's own; any other page redraws for it.
-      if (onPage) go({ entry: { kind: 'tribe', id: String(known.typeId) } });
-      render();
+      if (shown !== null) go({ entry: { kind: 'tribe', id: String(known.typeId) } });
+      else render();
     });
     return item;
   });
@@ -407,6 +408,9 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
       return;
     }
     if (!isEntryKind(kind)) return;
+    // What a nation's page points at opens with that nation's numbers.
+    const nation = pageNation();
+    if (nation !== null && nation !== tribe && kind !== 'tribe') showTribe(nation);
     const entry: EntryRef = { kind, id };
     const home = kind === 'good' ? 'goods' : 'buildings';
     if (inTree && treeHolds(deps.base, home, entry)) go({ tree: home, pin: entry });

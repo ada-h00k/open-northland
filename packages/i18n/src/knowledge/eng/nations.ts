@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Comparing the Nations',
-      lead: 'The table shows every rule the nations differ in. A dot means the nation plays by the standard. Click a nation to open its own page with explanations.',
+      lead: 'The table shows every rule the nations differ in. A dot means the nation plays by the standard. Click a nation to see explanations and damage against every armour on its own page.',
       blocks: [
         {
           data: 'nations',

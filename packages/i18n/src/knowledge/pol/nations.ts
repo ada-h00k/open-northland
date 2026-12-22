@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Porównanie narodów',
-      lead: 'Tabela pokazuje każdą zasadę, w której narody się różnią. Kropka znaczy, że naród gra według standardu. Kliknij naród, żeby zobaczyć jego stronę z objaśnieniami.',
+      lead: 'Tabela pokazuje każdą zasadę, w której narody się różnią. Kropka znaczy, że naród gra według standardu. Kliknij naród, żeby zobaczyć na jego stronie objaśnienia i obrażenia przeciw każdemu pancerzowi.',
       blocks: [
         {
           data: 'nations',

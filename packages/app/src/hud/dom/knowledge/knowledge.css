@@ -149,6 +149,25 @@
   gap: 2px 8px;
   margin-bottom: 10px;
 }
+.on-hud .kn-hits .kn-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 2px 6px;
+  border: 1px solid #8d754966;
+  background: #fff2;
+  color: var(--ink);
+  font: 13.5px / 1.1 var(--font-body);
+  text-align: left;
+  pointer-events: auto;
+}
+.on-hud .kn-hits .kn-row:hover {
+  background: #fff6;
+}
+.on-hud .kn-page > section > .on-section {
+  color: var(--paper-warn);
+}
 .on-hud .kn-search-empty {
   text-align: center;
 }

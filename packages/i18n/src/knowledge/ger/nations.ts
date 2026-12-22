@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Die Völker im Vergleich',
-      lead: 'Die Tabelle zeigt jede Regel, in der sich die Völker unterscheiden. Ein Punkt heißt, dass das Volk nach dem Standard spielt. Klicke auf ein Volk, um seine eigene Seite mit Erklärungen zu öffnen.',
+      lead: 'Die Tabelle zeigt jede Regel, in der sich die Völker unterscheiden. Ein Punkt heißt, dass das Volk nach dem Standard spielt. Klicke auf ein Volk: Seine eigene Seite zeigt Erklärungen und den Schaden gegen jede Rüstung.',
       blocks: [
         {
           data: 'nations',
