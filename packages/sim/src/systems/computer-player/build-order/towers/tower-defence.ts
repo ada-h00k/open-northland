@@ -12,9 +12,7 @@ import { ONE } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { hexDistance } from '../../../../nav/halfcell.js';
-import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
-import type { EnemyFire } from '../../../ai-shared/military/defence/index.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
 import { shelterFireRadius } from '../../../conflict/shelter-fire.js';
 import type { SystemContext } from '../../../context.js';
@@ -23,6 +21,7 @@ import { seatBaseOf } from '../../base.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
 import { forecastAttackOrigin } from '../../military/deadline.js';
 import { militaryOrdersOf } from '../../strategy/military.js';
+import type { SiteSearch } from '../decision.js';
 import { scheduledTowers, seatFrontLine, TOWER_CONTENT_IDS } from '../ground/front.js';
 import { grassBound } from '../ground/grass-reserve.js';
 import { seatSpotAcceptor } from '../ground/plots.js';
@@ -360,23 +359,14 @@ const CANDIDATE_SPREAD_PCT = 25;
  * With `reserveGrass` it looks off the grass around every centre of a target first, and it takes only a
  * spot a fair walk from the base door, as `placementSpot` does.
  */
-export function towerSpot(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  plan: TowerPlan,
-  type: BuildingType,
-  tribe: number,
-  underFire: EnemyFire,
-  reserveGrass: boolean,
-): HalfCellNode | null {
+export function towerSpot(search: SiteSearch, plan: TowerPlan, type: BuildingType): HalfCellNode | null {
+  const { world, ctx, terrain, player, tribe } = search;
   const base = seatBaseOf(world, ctx, player);
   const baseNode = base === null ? null : anchorNodeOf(world, base);
   if (baseNode === null) return null;
   const acceptor = seatSpotAcceptor(world, ctx, terrain, player, type.typeId, tribe);
   const walkable = baseWalkTest(world, ctx, terrain, player);
-  const spareGrass = reserveGrass && !grassBound(ctx.content, type, tribe);
+  const spareGrass = search.reserveGrass && !grassBound(ctx.content, type, tribe);
   for (const target of plan.short) {
     const circle = defenceCircleOf(ctx, placingHouse(ctx.content, type.typeId, tribe), target.node);
     if (circle === null) return null;
@@ -405,9 +395,9 @@ export function towerSpot(
       .sort((a, b) => b.gain - a.gain || b.out - a.out || a.i - b.i);
     // A tower guards the land it stands on: one across the water covers nothing of the target's.
     const land = terrain.componentOf(terrain.nodeAtClamped(hx, hy));
-    const search = (c: HalfCellNode, offGrass: boolean): HalfCellNode | null => {
+    const nearCentre = (c: HalfCellNode, offGrass: boolean): HalfCellNode | null => {
       const reach = plan.reach.around(c, spread);
-      const accept = acceptor.around(underFire, c, spread, offGrass);
+      const accept = acceptor.around(search.underFire(), c, spread, offGrass);
       return firstRingNode(c.hx, c.hy, spread, (x, y) => {
         if (hexDistanceBetween(x, y, hx, hy) > radius) return false;
         if (!terrain.inBounds(x, y) || terrain.componentOf(terrain.nodeAt(x, y)) !== land) return false;
@@ -418,7 +408,7 @@ export function towerSpot(
     };
     for (const offGrass of spareGrass ? [true, false] : [false]) {
       for (const { c } of centres) {
-        const spot = search(c, offGrass);
+        const spot = nearCentre(c, offGrass);
         if (spot !== null) return spot;
       }
     }

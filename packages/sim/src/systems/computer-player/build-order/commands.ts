@@ -1,16 +1,13 @@
 import type { BuildingType } from '@open-northland/data';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
-import type { Entity, World } from '../../../ecs/world.js';
-import type { HalfCellNode } from '../../../nav/halfcell.js';
-import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { buildingTypeByContentId } from '../../ai-shared/content-lookup.js';
-import type { EnemyFire } from '../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../context.js';
 import { buildingEnabled } from '../../progression/index.js';
+import type { BuildDecision } from './decision.js';
 import { towerUpgradeWaits } from './ground/front.js';
 import { placementPassesOver, placementSpot, siteCommand } from './ground/placement.js';
-import type { BuildOrderEntry } from './order/entries.js';
+import type { BuildOrderEntry, CoverageEntry } from './order/entries.js';
 import { housingPick } from './steps/housing.js';
 import { sourcedTiers } from './supply/bill-sources.js';
 import { directTier } from './supply/direct-tier.js';
@@ -45,57 +42,22 @@ export function passesOver(ctx: SystemContext, entry: BuildOrderEntry, tribe: nu
   return entry.kind === 'place' && placementPassesOver(ctx, entry, tribe);
 }
 
-export function searchVerdict(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-  tribe: number | undefined,
-  entry: BuildOrderEntry,
-  underFire: EnemyFire,
-  reserveGrass: boolean,
-  made: () => ReadonlySet<number>,
-): Verdict {
-  if (tribe === undefined) return ACTS;
+/** The {@link Verdict} on an unmet `entry` its line may pass over ({@link passesOver}). */
+export function searchVerdict(decision: BuildDecision, entry: BuildOrderEntry): Verdict {
+  const { world, ctx, player, owned, tribe, made } = decision;
   switch (entry.kind) {
     case 'place': {
       if (!placementPassesOver(ctx, entry, tribe)) return ACTS;
       const type = directTier(world, ctx, player, owned, tribe, entry, made);
       if (type === undefined) return ACTS;
-      const spot = placementSpot(
-        world,
-        ctx,
-        terrain,
-        player,
-        owned,
-        anchor,
-        type,
-        tribe,
-        entry,
-        underFire,
-        reserveGrass,
-      );
+      const spot = placementSpot(decision, type, entry);
       return spot === null
         ? PASSED_OVER
         : { kind: 'act', placement: siteCommand(ctx, type, spot, tribe, player) };
     }
     case 'towerCoverage':
     case 'storeCoverage': {
-      const placed = coverageCommand(
-        world,
-        ctx,
-        terrain,
-        player,
-        owned,
-        anchor,
-        tribe,
-        entry,
-        underFire,
-        reserveGrass,
-        made,
-      );
+      const placed = coverageCommand(decision, entry);
       return placed === null ? PASSED_OVER : { kind: 'act', placement: placed };
     }
     case 'upgrade':
@@ -107,34 +69,14 @@ export function searchVerdict(
 
 /** The housing lane's next site ({@link housingPick}) as a command, or null when it has none. */
 export function housingCommand(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-  tribe: number,
+  decision: BuildDecision,
   entry: Extract<BuildOrderEntry, { kind: 'housing' }>,
-  underFire: EnemyFire,
-  decision: { readonly reserveGrass: boolean; readonly made: () => ReadonlySet<number> },
 ): PlayerCommand | null {
-  const pick = housingPick(
-    world,
-    ctx,
-    terrain,
-    player,
-    owned,
-    anchor,
-    tribe,
-    entry,
-    underFire,
-    decision.reserveGrass,
-    decision.made,
-  );
+  const pick = housingPick(decision, entry);
   if (pick === null) return null;
   if (pick.kind === 'upgrade')
     return { kind: 'upgradeBuilding', building: pick.building, target: pick.target };
-  return siteCommand(ctx, pick.type, pick.spot, tribe, player);
+  return siteCommand(decision.ctx, pick.type, pick.spot, decision.tribe, decision.player);
 }
 
 /**
@@ -143,74 +85,36 @@ export function housingCommand(
  * seat's build reach or ground another store already serves passed over, at the tier {@link directTier}
  * picks. Nothing while the entry's own tier is not enabled yet.
  */
-export function coverageCommand(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-  tribe: number,
-  entry: Extract<BuildOrderEntry, { kind: 'towerCoverage' | 'storeCoverage' }>,
-  underFire: EnemyFire,
-  reserveGrass: boolean,
-  made: () => ReadonlySet<number>,
-): PlayerCommand | null {
+export function coverageCommand(decision: BuildDecision, entry: CoverageEntry): PlayerCommand | null {
+  const { world, ctx, player, owned, tribe, made } = decision;
   const base = buildingTypeByContentId(ctx.content, entry.building);
   if (base === undefined) return null; // unreachable after 'skip', kept for the type system
   if (!buildingEnabled(world, ctx, player, tribe, base.typeId)) return null;
   const lowerTier = entry.kind === 'towerCoverage' && entry.lowerTier === true;
   const type = lowerTier ? base : (directTier(world, ctx, player, owned, tribe, entry, made) ?? base);
   const coverage = coverageOf(world, ctx, player, entry);
-  if (coverage.by === 'tower')
-    return towerCommand(world, ctx, terrain, player, owned, tribe, base, type, coverage, underFire, {
-      reserveGrass,
-      made,
-      lifts: !lowerTier,
-    });
-  const spotFor = coverageSpotSearch(
-    world,
-    ctx,
-    terrain,
-    player,
-    owned,
-    anchor,
-    type,
-    tribe,
-    coverage,
-    underFire,
-    reserveGrass,
-  );
+  if (coverage.by === 'tower') return towerCommand(decision, coverage, type, lowerTier ? undefined : base);
+  const spotFor = coverageSpotSearch(decision, type, coverage);
   const spot = firstUncovered(world, ctx, player, owned, coverage, spotFor);
   return spot === null ? null : siteCommand(ctx, type, spot, tribe, player);
 }
 
-/** A short tower ring's next command (`./towers/tower-defence.ts`): the upgrade of a lower tower that lifts
- *  its defence, while the ring `lifts` towers and the seat may start one, else a new tower of `type` where it
- *  lifts the lowest covered target most. */
+/** A short tower ring's next command (`./towers/tower-defence.ts`): the upgrade of a standing `lower` tower
+ *  that lifts its defence, while the seat may start one, else a new tower of `type` where it lifts the
+ *  lowest covered target most. A ring that lifts no tower names no `lower`. */
 function towerCommand(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  tribe: number,
-  base: BuildingType,
-  type: BuildingType,
+  decision: BuildDecision,
   coverage: TowerCoverage,
-  underFire: EnemyFire,
-  decision: {
-    readonly reserveGrass: boolean;
-    readonly made: () => ReadonlySet<number>;
-    readonly lifts: boolean;
-  },
+  type: BuildingType,
+  lower: BuildingType | undefined,
 ): PlayerCommand | null {
+  const { world, ctx, player, owned, tribe } = decision;
   const plan = towerPlan(world, ctx, player, owned, coverage);
   if (plan === null || plan.short.length === 0) return null;
   const upper =
-    !decision.lifts || base.upgradeTarget === undefined
+    lower?.upgradeTarget === undefined
       ? undefined
-      : contentIndex(ctx.content).buildings.get(base.upgradeTarget);
+      : contentIndex(ctx.content).buildings.get(lower.upgradeTarget);
   if (
     upper !== undefined &&
     buildingEnabled(world, ctx, player, tribe, upper.typeId) &&
@@ -223,6 +127,6 @@ function towerCommand(
     if (candidate !== null && reach !== undefined)
       return { kind: 'upgradeBuilding', building: candidate, target: reach };
   }
-  const spot = towerSpot(world, ctx, terrain, player, plan, type, tribe, underFire, decision.reserveGrass);
+  const spot = towerSpot(decision, plan, type);
   return spot === null ? null : siteCommand(ctx, type, spot, tribe, player);
 }

@@ -7,14 +7,14 @@ import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SpotAcceptor } from '../../../ai-shared/building-spot.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
-import type { EnemyFire } from '../../../ai-shared/military/defence/index.js';
 import { anchorCentroid, anchorNodeOf, bestRingNode, towardNode } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { houseFootprintOf } from '../../../footprint/geometry.js';
 import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.js';
 import { placingHouse } from '../../../readviews/index.js';
 import { seatBaseLand } from '../../base.js';
-import type { BuildOrderEntry } from '../order/entries.js';
+import type { SiteSearch } from '../decision.js';
+import type { PlaceEntry } from '../order/entries.js';
 import { overflowBuildReachNodes } from '../order/limits.js';
 import { seatTuning } from '../order/seat-order.js';
 import { type SpotBound, searchCentre } from './affinity.js';
@@ -29,7 +29,7 @@ import { baseWalkTest } from './spot-walk.js';
  *  seat short of ground lets go (`yieldsRoom`): its line passes it over when no spot is found. */
 export function placementPassesOver(
   ctx: SystemContext,
-  entry: Extract<BuildOrderEntry, { kind: 'place' }>,
+  entry: PlaceEntry,
   tribe: number | undefined,
 ): boolean {
   if (entry.yieldsRoom === true || entry.unlessWithin !== undefined) return true;
@@ -132,6 +132,9 @@ export const ROOM_SHORTFALL_MAX_RINGS = 12;
  *  chain): a deposit spot a few rings off still beats taking that ground. */
 export const FARM_ROOM_RESOURCE_PENALTY_RINGS = 6;
 
+/** The rings a spot costs on top of its distance from the walk's centre. */
+type SpotCost = (x: number, y: number) => number;
+
 /** The reserved nodes of the type's footprint, the anchor alone for a type with none. */
 function reservedNodes(ctx: SystemContext, typeId: number, tribe: number): number {
   return Math.max(
@@ -149,13 +152,10 @@ function reservedNodes(ctx: SystemContext, typeId: number, tribe: number): numbe
  * spots and within one search, since the placement grid is live.
  */
 function roomPenalty(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
+  { world, ctx, terrain, tribe }: SiteSearch,
   type: BuildingType,
-  tribe: number,
-  entry: Extract<BuildOrderEntry, { kind: 'place' }>,
-): ((x: number, y: number) => number) | null {
+  entry: PlaceEntry,
+): SpotCost | null {
   if (entry.room === undefined) return null;
   let need = reservedNodes(ctx, type.typeId, tribe);
   for (const id of entry.room) {
@@ -254,60 +254,53 @@ export function footprintOnGrass(
  * them toward the attacks), and only a seat with no room left behind it places beyond.
  */
 export function placementSpot(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
+  search: SiteSearch,
   type: BuildingType,
-  tribe: number,
-  entry: Extract<BuildOrderEntry, { kind: 'place' }>,
-  underFire: EnemyFire,
-  reserveGrass: boolean,
+  entry: PlaceEntry,
 ): HalfCellNode | null {
+  const { world, ctx, terrain, player, owned, tribe } = search;
   const line = scriptedFrontLine(world, ctx, player, owned);
   // One acceptor for both passes: the unbounded one re-walks the nodes the bounded one judged.
   const acceptor = seatSpotAcceptor(world, ctx, terrain, player, type.typeId, tribe);
-  const spot = (front: SpotBound) =>
-    boundedSpot(
-      world,
-      ctx,
-      terrain,
-      player,
-      owned,
-      anchor,
-      type,
-      tribe,
-      entry,
-      underFire,
-      reserveGrass,
-      front,
-      acceptor,
-    );
+  const spot = (front: SpotBound) => boundedSpot(search, type, entry, acceptor, front);
   if (line === null) return spot(null);
   return spot((x, y) => !line.beyond(x, y)) ?? spot(null);
 }
 
+/** What every ring walk of one placement keeps to. */
+interface SpotRules {
+  readonly type: BuildingType;
+  readonly acceptor: SpotAcceptor;
+  /** The pull toward the anchor and off the ground beside a farm ({@link anchorPull}). */
+  readonly pull: SpotCost;
+  /** The {@link roomPenalty}, which only an accepted spot may be asked for. */
+  readonly room: SpotCost | null;
+  readonly walkable: SpotBound;
+}
+
+/** One ring walk of a placement: where it fans from, how far, and the ground it takes. */
+interface SpotWalk {
+  readonly reach: BuildReach;
+  readonly centre: HalfCellNode;
+  readonly fan: number;
+  readonly within: SpotBound;
+  readonly land: SpotBound;
+  readonly ground: GroundRule;
+  readonly spareGrass: boolean;
+}
+
 /** {@link placementSpot} with every spot also inside `front`, or anywhere for null. */
 function boundedSpot(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
+  search: SiteSearch,
   type: BuildingType,
-  tribe: number,
-  entry: Extract<BuildOrderEntry, { kind: 'place' }>,
-  underFire: EnemyFire,
-  reserveGrass: boolean,
-  front: SpotBound,
+  entry: PlaceEntry,
   acceptor: SpotAcceptor,
+  front: SpotBound,
 ): HalfCellNode | null {
+  const { world, ctx, terrain, player, owned, anchor, tribe } = search;
   const tuning = seatTuning(world, player);
   const settlement = buildReach(world, owned, anchor, tuning.reachNodes);
-  const search = searchCentre(
+  const target = searchCentre(
     world,
     ctx,
     terrain,
@@ -319,79 +312,54 @@ function boundedSpot(
     tribe,
     entry,
     acceptor,
-    underFire,
+    search.underFire(),
   );
-  if (search === null) return null;
-  const { within } = search;
-  let { centre } = search;
+  if (target === null) return null;
+  const { within } = target;
+  const home = seatBaseLand(world, ctx, terrain, player);
+  if (tuning.homeLandOnly && home === NO_COMPONENT) return null;
   // A home stays off the field farms' ground and leans to the far side of the base from them: each
   // search first runs without the ground near a farm and takes it only when nothing else is left. A spot
   // pulled toward a deposit pays a few rings for the ground beside a farm that its chain will want.
-  const fan = 2 * tuning.reachNodes;
   const affinities = entry.near ?? [];
   const amongHomes =
     entry.amongHomes === true || (type.kind === BUILDING_KIND.home && affinities.length === 0);
   const deposit = affinities.some((a) => a.kind === 'resource');
   const farms = amongHomes || deposit ? fieldFarms(world, ctx, owned) : [];
   const farSide = amongHomes ? homeFarSide(world, farms, anchor) : null;
-  if (farSide !== null) centre = settlement.clamp(farSide.centre);
-  const nearFarm = farSide?.nearFarm;
-  const avoid =
-    deposit && farms.length > 0
-      ? (x: number, y: number) =>
-          farms.some((f) => Math.abs(f.node.hx - x) + Math.abs(f.node.hy - y) <= CHAIN_ROOM_RADIUS_NODES)
-            ? FARM_ROOM_RESOURCE_PENALTY_RINGS
-            : 0
-      : null;
-  const room = roomPenalty(world, ctx, terrain, type, tribe, entry);
-  const home = seatBaseLand(world, ctx, terrain, player);
+  const centre = farSide === null ? target.centre : settlement.clamp(farSide.centre);
+  const rules: SpotRules = {
+    type,
+    acceptor,
+    pull: anchorPull(anchor, tuning.hqPullDivisorNodes, deposit ? farms : []),
+    room: roomPenalty(search, type, entry),
+    walkable: baseWalkTest(world, ctx, terrain, player),
+  };
   const onHomeLand = (x: number, y: number) => terrain.componentOf(terrain.nodeAt(x, y)) === home;
-  if (tuning.homeLandOnly && home === NO_COMPONENT) return null;
   const anyLand = bothBounds(tuning.homeLandOnly ? onHomeLand : null, front);
-  const offFarms = nearFarm === undefined ? null : bothBounds(anyLand, (x, y) => !nearFarm(x, y));
-  const farFirst = (search: (land: SpotBound) => HalfCellNode | null) =>
-    offFarms === null ? search(anyLand) : (search(offFarms) ?? search(anyLand));
-  const walkable = baseWalkTest(world, ctx, terrain, player);
-  const ground: GroundRule = entry.ground === 'plantable' ? 'on' : 'any';
-  const near = (
-    land: SpotBound,
-    reach: BuildReach,
-    from: HalfCellNode,
-    bound: SpotBound,
-    fan: number,
-    rule: GroundRule,
-    spareGrass = false,
-  ) =>
-    spotAround(
-      ctx,
-      terrain,
-      reach,
-      acceptor,
-      anchor,
-      tuning.hqPullDivisorNodes,
-      avoid,
-      from,
-      bound,
-      land,
-      fan,
-      type,
-      tribe,
-      rule,
-      underFire,
-      spareGrass,
-      room,
-      walkable,
-    );
+  const offFarms = farSide === null ? null : bothBounds(anyLand, (x, y) => !farSide.nearFarm(x, y));
+  const farFirst = (walk: (land: SpotBound) => HalfCellNode | null) =>
+    offFarms === null ? walk(anyLand) : (walk(offFarms) ?? walk(anyLand));
   // A `plantable` entry stands on the grass where it fits, else beside it.
-  const onOrBeside = (search: (rule: GroundRule) => HalfCellNode | null) =>
-    search(ground) ?? (ground === 'on' ? search('beside') : null);
-  const inReach = (land: SpotBound, rule: GroundRule, spareGrass: boolean) =>
-    near(land, settlement, centre, within, fan, rule, spareGrass) ??
-    (centre.hx === anchor.hx && centre.hy === anchor.hy
-      ? null
-      : near(land, settlement, anchor, within, fan, rule, spareGrass));
+  const ground: GroundRule = entry.ground === 'plantable' ? 'on' : 'any';
+  const onOrBeside = (walk: (rule: GroundRule) => HalfCellNode | null) =>
+    walk(ground) ?? (ground === 'on' ? walk('beside') : null);
+  const fan = 2 * tuning.reachNodes;
+  const inReach = (land: SpotBound, rule: GroundRule, spareGrass: boolean) => {
+    const from = (at: HalfCellNode) =>
+      spotAround(search, rules, {
+        reach: settlement,
+        centre: at,
+        fan,
+        within,
+        land,
+        ground: rule,
+        spareGrass,
+      });
+    return from(centre) ?? (centre.hx === anchor.hx && centre.hy === anchor.hy ? null : from(anchor));
+  };
   const offGrass =
-    reserveGrass && !grassBound(ctx.content, type, tribe, entry)
+    search.reserveGrass && !grassBound(ctx.content, type, tribe, entry)
       ? farFirst((land) => inReach(land, ground, true))
       : null;
   if (offGrass !== null) return offGrass;
@@ -402,7 +370,17 @@ function boundedSpot(
   const overflowNodes = overflowBuildReachNodes(tuning.reachNodes);
   const overflow = buildReach(world, owned, anchor, overflowNodes);
   return farFirst((land) =>
-    onOrBeside((rule) => near(land, overflow, centre, onHomeLand, 2 * overflowNodes, rule)),
+    onOrBeside((rule) =>
+      spotAround(search, rules, {
+        reach: overflow,
+        centre,
+        fan: 2 * overflowNodes,
+        within: onHomeLand,
+        land,
+        ground: rule,
+        spareGrass: false,
+      }),
+    ),
   );
 }
 
@@ -412,36 +390,35 @@ function bothBounds(a: SpotBound, b: SpotBound): SpotBound {
   return (x, y) => a(x, y) && b(x, y);
 }
 
-function spotAround(
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  settlement: BuildReach,
-  acceptor: SpotAcceptor,
+/** A ring a spot costs per `divisorNodes` it stands off `anchor`, and
+ *  {@link FARM_ROOM_RESOURCE_PENALTY_RINGS} more beside one of `farms`. */
+function anchorPull(
   anchor: HalfCellNode,
-  hqPullDivisorNodes: number,
-  avoid: ((x: number, y: number) => number) | null,
-  centre: HalfCellNode,
-  within: SpotBound,
-  land: SpotBound,
-  fan: number,
-  type: BuildingType,
-  tribe: number,
-  ground: GroundRule,
-  underFire: EnemyFire,
-  spareGrass: boolean,
-  room: ((x: number, y: number) => number) | null,
-  walkable: SpotBound,
-): HalfCellNode | null {
-  const accept = acceptor.around(underFire, centre, fan, spareGrass);
-  const inReach = settlement.around(centre, fan).boxTest(centre, fan);
-  const hqPull = (x: number, y: number): number =>
-    Math.floor((Math.abs(x - anchor.hx) + Math.abs(y - anchor.hy)) / hqPullDivisorNodes) +
-    (avoid === null ? 0 : avoid(x, y));
+  divisorNodes: number,
+  farms: ReturnType<typeof fieldFarms>,
+): SpotCost {
+  const offAnchor: SpotCost = (x, y) =>
+    Math.floor((Math.abs(x - anchor.hx) + Math.abs(y - anchor.hy)) / divisorNodes);
+  if (farms.length === 0) return offAnchor;
+  return (x, y) => {
+    const besideFarm = farms.some(
+      (f) => Math.abs(f.node.hx - x) + Math.abs(f.node.hy - y) <= CHAIN_ROOM_RADIUS_NODES,
+    );
+    return offAnchor(x, y) + (besideFarm ? FARM_ROOM_RESOURCE_PENALTY_RINGS : 0);
+  };
+}
+
+function spotAround(search: SiteSearch, rules: SpotRules, walk: SpotWalk): HalfCellNode | null {
+  const { ctx, terrain, tribe } = search;
+  const { type, acceptor, room, walkable } = rules;
+  const { centre, fan, within, land, ground } = walk;
+  const accept = acceptor.around(search.underFire(), centre, fan, walk.spareGrass);
+  const inReach = walk.reach.around(centre, fan).boxTest(centre, fan);
   return bestRingNode(
     centre.hx,
     centre.hy,
     fan,
-    hqPull,
+    rules.pull,
     (x, y) => {
       // The reach first: an affinity-pulled centre puts much of every ring outside it, and a stalled
       // entry re-walks the whole fan on every retry.

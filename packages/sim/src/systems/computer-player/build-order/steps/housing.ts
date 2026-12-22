@@ -11,10 +11,8 @@ import {
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
-import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
 import { homeSettlers } from '../../../ai-shared/home-roster.js';
-import type { EnemyFire } from '../../../ai-shared/military/defence/index.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { childFoodCost } from '../../../family/children/food-cost.js';
@@ -28,10 +26,11 @@ import { homeStockOf } from '../../home-stock.js';
 import { seatFishes } from '../../workforce/fisher.js';
 import { foodSourcesAtWork, foodWorkshopBuilt, storedFoodUnits } from '../../workforce/food.js';
 import { seatHuntsGame } from '../../workforce/hunter.js';
+import type { BuildDecision } from '../decision.js';
 import { placementSpot } from '../ground/placement.js';
 import { seatHomesCap } from '../ground/plots.js';
 import { roomHomesCap } from '../ground/room.js';
-import type { BuildOrder, BuildOrderEntry } from '../order/entries.js';
+import type { BuildOrder, BuildOrderEntry, PlaceEntry } from '../order/entries.js';
 import { billSourced, sourcedTiers } from '../supply/bill-sources.js';
 import { suppliedUpgrade } from '../supply/upgrade-supply.js';
 
@@ -457,19 +456,8 @@ function upgradeLeavesRoom(
  * further ({@link seatHomesCap}); once its homes reach that, the room its land still holds lifts it
  * ({@link roomHomesCap}). Null when nothing can be raised.
  */
-export function housingPick(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-  tribe: number,
-  entry: HousingEntry,
-  underFire: EnemyFire,
-  reserveGrass: boolean,
-  made: () => ReadonlySet<number>,
-): HousingPick | null {
+export function housingPick(decision: BuildDecision, entry: HousingEntry): HousingPick | null {
+  const { world, ctx, player, owned, tribe, made } = decision;
   const index = contentIndex(ctx.content);
   const stage = housingStage(world, ctx, player, owned);
   const short = slotsShort(world, ctx, player, owned, entry, stage);
@@ -552,24 +540,8 @@ export function housingPick(
   }
 
   if (place !== null && (upgrade === null || cheaper(place, upgrade))) {
-    const step: Extract<BuildOrderEntry, { kind: 'place' }> = {
-      kind: 'place',
-      building: place.pick.id,
-      count: 1,
-    };
-    const spot = placementSpot(
-      world,
-      ctx,
-      terrain,
-      player,
-      owned,
-      anchor,
-      place.pick,
-      tribe,
-      step,
-      underFire,
-      reserveGrass,
-    );
+    const step: PlaceEntry = { kind: 'place', building: place.pick.id, count: 1 };
+    const spot = placementSpot(decision, place.pick, step);
     if (spot !== null) return { kind: 'place', type: place.pick, spot };
   }
   return upgrade?.pick ?? null;

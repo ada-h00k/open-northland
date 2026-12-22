@@ -7,13 +7,10 @@ import {
   type GroundPlot,
 } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
-import type { Entity, World } from '../../../../ecs/world.js';
+import type { Entity } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
-import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../ai-shared/cadence.js';
 import { buildingTypeByContentId, countedTiers, upgradesInto } from '../../../ai-shared/content-lookup.js';
-import type { EnemyFire } from '../../../ai-shared/military/defence/index.js';
-import type { SystemContext } from '../../../context.js';
 import { ANCHOR_ONLY, houseFootprintOf } from '../../../footprint/geometry.js';
 import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.js';
 import { placementProbe } from '../../../footprint/placement/building.js';
@@ -21,7 +18,8 @@ import { placingHouse } from '../../../readviews/index.js';
 import { seatBaseLand } from '../../base.js';
 import { minutesToTicks } from '../../game-phase.js';
 import { clearingPatch } from '../../workforce/collectors/clearing-aim.js';
-import type { BuildOrder, BuildOrderEntry, LineStatuses } from '../order/entries.js';
+import type { SiteSearch } from '../decision.js';
+import type { BuildOrder, LineStatuses, PlaceEntry } from '../order/entries.js';
 import {
   FIT_PER_HOME,
   NO_ROOM_HOMES,
@@ -72,25 +70,6 @@ const RIM_STEPS: readonly (readonly [number, number])[] = [
 /** A row's weight in a cell's key, wider than any footprint. */
 const RIM_KEY_ROW = 1024;
 
-type PlaceEntry = Extract<BuildOrderEntry, { kind: 'place' }>;
-
-/** What a plot search reads of the decision. */
-interface PlotDecision {
-  readonly underFire: () => EnemyFire;
-  readonly reserveGrass: boolean;
-}
-
-interface Seat {
-  readonly world: World;
-  readonly ctx: SystemContext;
-  readonly terrain: TerrainGraph;
-  readonly player: number;
-  readonly owned: readonly Entity[];
-  readonly anchor: HalfCellNode;
-  readonly tribe: number;
-  readonly decision: PlotDecision;
-}
-
 /**
  * Owner ruling: a seat that scans very little room keeps ground for what it cannot do without, so homes
  * and copies never block its expansion. From {@link GROUND_PLAN_FROM_TICKS} a seat with the `noRoom` side
@@ -101,28 +80,17 @@ interface Seat {
  * back on. Each placement decision after that drops a plot once its step stands met and moves one something
  * else came to block; a plot with no ground left goes, and its step stalls as any other.
  */
-export function keepGroundPlan(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-  tribe: number,
-  order: BuildOrder,
-  statuses: LineStatuses,
-  decision: PlotDecision,
-): void {
+export function keepGroundPlan(seat: SiteSearch, order: BuildOrder, statuses: LineStatuses): void {
+  const { world, ctx, player } = seat;
   const carrier = aiControlEntity(world, player);
   if (carrier === null || !seatHasSide(world, player, 'noRoom')) return;
-  const seat: Seat = { world, ctx, terrain, player, owned, anchor, tribe, decision };
   if (!world.has(carrier, GroundPlan)) measureGround(seat, carrier, order, statuses);
   if (ctx.tick < GROUND_PLAN_FROM_TICKS) return;
   if (world.get(carrier, GroundPlan).drawn) reviewPlots(seat, carrier, order, statuses);
   else drawGroundPlan(seat, carrier, order, statuses);
 }
 
-function plotSteps(seat: Seat, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
+function plotSteps(seat: SiteSearch, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
   for (const step of essentialSteps(seat, order, statuses)) {
     const plot = plotOf(seat, step);
     if (plot !== null) seat.world.mut(carrier, GroundPlan).plots.push(plot);
@@ -131,7 +99,7 @@ function plotSteps(seat: Seat, carrier: Entity, order: BuildOrder, statuses: Lin
 
 /** The seat's first decision sizes its homes on the plots it would draw, or the opening's homes would be
  *  past the cut before any plot stands; the plots themselves wait for {@link GROUND_PLAN_FROM_TICKS}. */
-function measureGround(seat: Seat, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
+function measureGround(seat: SiteSearch, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
   const { world } = seat;
   world.add(carrier, GroundPlan, {
     plots: [],
@@ -146,7 +114,7 @@ function measureGround(seat: Seat, carrier: Entity, order: BuildOrder, statuses:
   plan.homes = homes;
 }
 
-function drawGroundPlan(seat: Seat, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
+function drawGroundPlan(seat: SiteSearch, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
   const { world, ctx } = seat;
   const start = world.mut(carrier, GroundPlan);
   start.drawn = true;
@@ -156,7 +124,7 @@ function drawGroundPlan(seat: Seat, carrier: Entity, order: BuildOrder, statuses
   if (homes !== world.get(carrier, GroundPlan).homes) world.mut(carrier, GroundPlan).homes = homes;
 }
 
-function zoneOf(seat: Seat, typeId: number): readonly FootprintCell[] {
+function zoneOf(seat: SiteSearch, typeId: number): readonly FootprintCell[] {
   return (
     houseFootprintOf(seat.ctx.content, placingHouse(seat.ctx.content, typeId, seat.tribe))?.reserved ??
     ANCHOR_ONLY
@@ -174,7 +142,7 @@ interface PlottedStep {
  *  {@link NEVER_CUT} first, then biggest, then by content id, one per building: a role joinery's top tier,
  *  which an upgrade of a lower joinery meets, and a step only serving something beside it stay out, the
  *  shore's own joinery in. */
-function essentialSteps(seat: Seat, order: BuildOrder, statuses: LineStatuses): readonly PlottedStep[] {
+function essentialSteps(seat: SiteSearch, order: BuildOrder, statuses: LineStatuses): readonly PlottedStep[] {
   const { world, ctx, owned } = seat;
   const index = contentIndex(ctx.content);
   const lifted = (target: BuildingType): boolean =>
@@ -205,27 +173,13 @@ function essentialSteps(seat: Seat, order: BuildOrder, statuses: LineStatuses): 
 
 /** Where `plotted`'s step would land now, off the plots already drawn, or else the cheapest ground it
  *  could clear; null when the seat holds neither. A shore step has no ground but the shore's. */
-function plotOf(seat: Seat, plotted: PlottedStep): GroundPlot | null {
-  const { world, ctx, terrain, player, owned, anchor, tribe, decision } = seat;
+function plotOf(seat: SiteSearch, plotted: PlottedStep): GroundPlot | null {
+  const { world, ctx, terrain, player, anchor, tribe } = seat;
   const { entry, line, step } = plotted;
   const type = buildingTypeByContentId(ctx.content, entry.building);
   if (type === undefined) return null;
   const placed = entry.ground !== undefined || entry.role !== undefined;
-  const spot = placed
-    ? placementSpot(
-        world,
-        ctx,
-        terrain,
-        player,
-        owned,
-        anchor,
-        type,
-        tribe,
-        entry,
-        decision.underFire(),
-        decision.reserveGrass,
-      )
-    : packedSpot(seat, type);
+  const spot = placed ? placementSpot(seat, type, entry) : packedSpot(seat, type);
   const plot = { building: entry.building, line, step };
   if (spot !== null) return { ...plot, ...spot, clearing: false };
   if (entry.near?.some((a) => a.kind === 'shore') === true) return null;
@@ -239,22 +193,22 @@ function plotOf(seat: Seat, plotted: PlottedStep): GroundPlot | null {
  * cuts the land in fewer pieces than one out in the open, and the search its step runs still takes any
  * nearer ground off the other plots.
  */
-function packedSpot(seat: Seat, type: BuildingType): HalfCellNode | null {
+function packedSpot(seat: SiteSearch, type: BuildingType): HalfCellNode | null {
   // The grass stays for the grass buildings where a plot need not take it.
-  if (seat.decision.reserveGrass) {
+  if (seat.reserveGrass) {
     const offGrass = packedOn(seat, type, true);
     if (offGrass !== null) return offGrass;
   }
   return packedOn(seat, type, false);
 }
 
-function packedOn(seat: Seat, type: BuildingType, spareGrass: boolean): HalfCellNode | null {
-  const { world, ctx, terrain, player, owned, anchor, tribe, decision } = seat;
+function packedOn(seat: SiteSearch, type: BuildingType, spareGrass: boolean): HalfCellNode | null {
+  const { world, ctx, terrain, player, owned, anchor, tribe } = seat;
   const fan = overflowBuildReachNodes(seatTuning(world, player).reachNodes);
   const reach = buildReach(world, owned, anchor, fan);
   const land = seatBaseLand(world, ctx, terrain, player);
   const accept = seatSpotAcceptor(world, ctx, terrain, player, type.typeId, tribe).around(
-    decision.underFire(),
+    seat.underFire(),
     anchor,
     fan,
     spareGrass,
@@ -320,33 +274,22 @@ function rimOf(zone: readonly FootprintCell[]): readonly FootprintCell[] {
 
 /** The home zones the seat's land takes off its plots: those it owns plus as many more as fit one beside
  *  the other ({@link freeHomeZones}), up to {@link FIT_COUNTED}. Homes are the first copies a plan cuts. */
-function homeFit(seat: Seat): number {
-  const { world, ctx, terrain, player, owned, anchor, tribe, decision } = seat;
+function homeFit(seat: SiteSearch): number {
+  const { world, ctx, player, owned } = seat;
   const home = buildingTypeByContentId(ctx.content, ROOM_HOME_BUILDING);
   if (home === undefined) return FIT_COUNTED;
   const chain = countedTiers(ctx.content, home, undefined);
   const fits = owned.filter((e) => chain.has(world.get(e, Building).buildingType)).length;
   // The plan sizes its homes on the overflow fan round the base.
   const area = { radius: overflowBuildReachNodes(seatTuning(world, player).reachNodes) };
-  const free = freeHomeZones(
-    world,
-    ctx,
-    terrain,
-    player,
-    anchor,
-    tribe,
-    decision.underFire(),
-    FIT_COUNTED - fits,
-    area,
-  );
-  return fits + free;
+  return fits + freeHomeZones(seat, FIT_COUNTED - fits, area);
 }
 
 /** The plots still waiting after this decision: those whose step stands met go, a free one that no
  *  longer fits moves ({@link plotOf}). A plot on ground still to clear waits for the plan's review, which
  *  searches it again, and plots a never-cut step with no plot, its building lost or no ground found
  *  before. */
-function reviewPlots(seat: Seat, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
+function reviewPlots(seat: SiteSearch, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
   const { world, ctx, terrain, tribe } = seat;
   const plan = world.get(carrier, GroundPlan);
   const kept: GroundPlot[] = [];
@@ -374,7 +317,7 @@ function reviewPlots(seat: Seat, carrier: Entity, order: BuildOrder, statuses: L
   if (ctx.tick >= plan.reviewTick) reviewGround(seat, carrier, order, statuses);
 }
 
-function reviewGround(seat: Seat, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
+function reviewGround(seat: SiteSearch, carrier: Entity, order: BuildOrder, statuses: LineStatuses): void {
   const { world, ctx } = seat;
   world.mut(carrier, GroundPlan).reviewTick = ctx.tick + PLAN_REVIEW_TICKS;
   // Ground to clear may stand free by now, or a free fit may have opened elsewhere.

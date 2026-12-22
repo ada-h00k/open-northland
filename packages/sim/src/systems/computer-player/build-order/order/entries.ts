@@ -169,6 +169,9 @@ export type BuildOrderEntry =
       readonly count: number;
     };
 
+export type PlaceEntry = Extract<BuildOrderEntry, { kind: 'place' }>;
+export type CoverageEntry = Extract<BuildOrderEntry, { kind: 'towerCoverage' | 'storeCoverage' }>;
+
 /** Whether `entry` is a lane running beside the lines rather than a step of its line. */
 export function isLaneEntry(entry: BuildOrderEntry): boolean {
   if (entry.kind === 'housing') return true;

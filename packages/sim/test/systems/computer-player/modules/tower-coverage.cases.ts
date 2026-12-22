@@ -154,6 +154,16 @@ describe('build-order tower and store coverage', () => {
     const wants = { village: 2 * value, front: 2 * value };
     const shortOf = () =>
       towerPlan(sim.world, ctx, SEAT, ownedBuildings(sim.world, SEAT), { ...tower, wants })?.short ?? [];
+    const search = {
+      world: sim.world,
+      ctx,
+      player: SEAT,
+      owned: ownedBuildings(sim.world, SEAT),
+      anchor: { hx: HQ_X, hy: HQ_Y },
+      tribe: VIKING,
+      underFire: () => NO_FIRE,
+      reserveGrass: false,
+    };
     const placed: { hx: number; hy: number }[] = [];
     for (const has of [0, value]) {
       const short = shortOf();
@@ -163,7 +173,7 @@ describe('build-order tower and store coverage', () => {
       const terrain = sim.terrain;
       const type = aiContent().buildings.find((b) => b.typeId === TOWER_TYPE);
       if (terrain === undefined || type === undefined) throw new Error('setup: no terrain or tower type');
-      const spot = towerSpot(sim.world, ctx, terrain, SEAT, plan, type, VIKING, NO_FIRE, false);
+      const spot = towerSpot({ ...search, terrain }, plan, type);
       if (spot === null) throw new Error('expected a tower spot');
       // Never beside a tower already standing: at least half a radius off.
       for (const t of placed)

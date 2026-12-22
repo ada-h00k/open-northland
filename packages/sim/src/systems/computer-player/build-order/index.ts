@@ -86,6 +86,7 @@ import {
   searchVerdict,
   type Verdict,
 } from './commands.js';
+import type { BuildDecision, SeatGround } from './decision.js';
 import { laneSiteOpen, laneTiers, type OpenLane, openLanes } from './lanes.js';
 import {
   constructionSites,
@@ -184,18 +185,9 @@ function reviewSeatRoom(world: World, ctx: SystemContext, player: number, fullOr
   if (anchor === null || tribe === undefined) return;
   const order = seatBuildOrder(world, ctx, player, fullOrder, computerProfileOf(world, player));
   const owned = homeBuildings(world, ctx, player);
-  const cap = housingCap(world, player, order);
-  keepSeatRoom(
-    world,
-    ctx,
-    terrain,
-    player,
-    owned,
-    anchor,
-    tribe,
-    cap,
-    () => seatSiege(world, ctx, terrain, player, owned).underFire,
-  );
+  const underFire = () => seatSiege(world, ctx, terrain, player, owned).underFire;
+  const ground: SeatGround = { world, ctx, terrain, player, owned, anchor, tribe, underFire };
+  keepSeatRoom(ground, housingCap(world, player, order));
 }
 
 function runBuildOrder(
@@ -275,17 +267,27 @@ function runBuildOrder(
 
   const statuses = statusesNow();
   const statusOf = (line: BuildLineId, step: number): EntryStatus | undefined => statuses.get(line)?.[step];
-  const reserveGrass = grassReserved(ctx, terrain, anchor, tribe, order, statuses);
-  if (tribe !== undefined) {
-    keepGroundPlan(world, ctx, terrain, player, owned, anchor, tribe, order, statuses, {
-      underFire: () => siegeOf().underFire,
-      reserveGrass,
-    });
-  }
-  const searches = new StalledSearches(world, player, keyedStatuses(order, statuses));
   let made: ReadonlySet<number> | undefined;
   const madeGoods = (): ReadonlySet<number> =>
     (made ??= goodsMadeBy(world, ctx, everyBuildingOf(world, player)));
+  // A seat with no placement tribe raises no building; its upgrades still run.
+  const decision: BuildDecision | null =
+    tribe === undefined
+      ? null
+      : {
+          world,
+          ctx,
+          terrain,
+          player,
+          owned,
+          anchor,
+          tribe,
+          underFire: () => siegeOf().underFire,
+          reserveGrass: grassReserved(ctx, terrain, anchor, tribe, order, statuses),
+          made: madeGoods,
+        };
+  if (decision !== null) keepGroundPlan(decision, order, statuses);
+  const searches = new StalledSearches(world, player, keyedStatuses(order, statuses));
   const locked = (entry: BuildOrderEntry): boolean =>
     stepLocked(world, ctx, player, owned, tribe, entry, memo);
   const held = (entry: BuildOrderEntry): boolean =>
@@ -305,21 +307,9 @@ function runBuildOrder(
     let verdict = ACTS;
     if (entry !== undefined && passesOver(ctx, entry, tribe)) {
       if (searches.waits(line.id, step, ctx.tick)) verdict = PASSED_OVER;
-      else {
-        verdict = searchVerdict(
-          world,
-          ctx,
-          terrain,
-          player,
-          owned,
-          anchor,
-          tribe,
-          entry,
-          siegeOf().underFire,
-          reserveGrass,
-          madeGoods,
-        );
-        if (tribe !== undefined) searches.searched(line.id, step, ctx.tick, verdict.kind === 'act', false);
+      else if (decision !== null) {
+        verdict = searchVerdict(decision, entry);
+        searches.searched(line.id, step, ctx.tick, verdict.kind === 'act', false);
       }
     }
     verdicts.set(key, verdict);
@@ -368,25 +358,13 @@ function runBuildOrder(
   const stepCommand = (line: BuildLine, step: number, entry: BuildOrderEntry): PlayerCommand | null => {
     switch (entry.kind) {
       case 'place': {
-        if (tribe === undefined) return null;
+        if (decision === null) return null;
         if (searches.waits(line.id, step, ctx.tick)) return null;
-        const type = directTier(world, ctx, player, owned, tribe, entry, madeGoods);
+        const type = directTier(world, ctx, player, owned, decision.tribe, entry, madeGoods);
         if (type === undefined) return null; // unreachable after 'skip', kept for the type system
-        const spot = placementSpot(
-          world,
-          ctx,
-          terrain,
-          player,
-          owned,
-          anchor,
-          type,
-          tribe,
-          entry,
-          siegeOf().underFire,
-          reserveGrass,
-        );
+        const spot = placementSpot(decision, type, entry);
         searches.searched(line.id, step, ctx.tick, spot !== null, true);
-        return spot === null ? null : siteCommand(ctx, type, spot, tribe, player);
+        return spot === null ? null : siteCommand(ctx, type, spot, decision.tribe, player);
       }
       case 'upgrade': {
         const target = buildingTypeByContentId(ctx.content, entry.building);
@@ -533,7 +511,7 @@ function runBuildOrder(
     }
   }
   for (const lane of lanes) {
-    if (tribe === undefined || !laneActive(lane)) continue;
+    if (decision === null || !laneActive(lane)) continue;
     const entry = lane.entry;
     if (entry.kind === 'towerCoverage' && !crewRoom) continue;
     if (entry.kind === 'housing') {
@@ -549,24 +527,7 @@ function runBuildOrder(
     } else if (!billSourced(world, ctx, player, entry, madeGoods)) continue;
     if (siegeOf().attacked) return [];
     const placed =
-      entry.kind === 'housing'
-        ? housingCommand(world, ctx, terrain, player, owned, anchor, tribe, entry, siegeOf().underFire, {
-            reserveGrass,
-            made: madeGoods,
-          })
-        : coverageCommand(
-            world,
-            ctx,
-            terrain,
-            player,
-            owned,
-            anchor,
-            tribe,
-            entry,
-            siegeOf().underFire,
-            reserveGrass,
-            madeGoods,
-          );
+      entry.kind === 'housing' ? housingCommand(decision, entry) : coverageCommand(decision, entry);
     searches.searched(lane.line, lane.step, ctx.tick, placed !== null, false);
     if (placed !== null) return started(papered(placed, entry));
   }

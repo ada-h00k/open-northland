@@ -75,19 +75,18 @@ export function replaceMissingBase(
   if (centre === null) return [];
   const type = baseReplacementType(world, ctx, player, owned, tribe);
   if (type === undefined) return []; // content without a warehouse expresses no replacement
-  const spot = placementSpot(
+  const search = {
     world,
     ctx,
     terrain,
     player,
     owned,
-    centre,
-    type,
+    anchor: centre,
     tribe,
-    BASE_REPLACEMENT_ENTRY,
-    siege.underFire,
-    false,
-  );
+    underFire: () => siege.underFire,
+    reserveGrass: false,
+  };
+  const spot = placementSpot(search, type, BASE_REPLACEMENT_ENTRY);
   if (spot === null) return [];
   return [siteCommand(ctx, type, spot, tribe, player)];
 }

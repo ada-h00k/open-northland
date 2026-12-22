@@ -5,9 +5,8 @@ import {
   SeatRoom,
   type SeatRoomState,
 } from '../../../../components/index.js';
-import type { Entity, World } from '../../../../ecs/world.js';
-import type { HalfCellNode } from '../../../../nav/halfcell.js';
-import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
+import type { World } from '../../../../ecs/world.js';
+import type { NodeId } from '../../../../nav/terrain/index.js';
 import {
   COMPUTER_DECISION_INTERVAL_TICKS,
   computerDecisionSlot,
@@ -15,12 +14,12 @@ import {
   moduleBeatDue,
 } from '../../../ai-shared/cadence.js';
 import { buildingTypeByContentId, countedTiers } from '../../../ai-shared/content-lookup.js';
-import type { EnemyFire } from '../../../ai-shared/military/defence/index.js';
 import { firstRingNode } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { ANCHOR_ONLY, houseFootprintOf, translatedCells } from '../../../footprint/geometry.js';
 import { placingHouse } from '../../../readviews/index.js';
 import { seatBaseLand } from '../../base.js';
+import type { SeatGround } from '../decision.js';
 import { HOUSING_HOMES_CAP } from '../order/default-order.js';
 import { FIT_PER_HOME, overflowBuildReachNodes, STALLED_PLACEMENT_RETRY_DECISIONS } from '../order/limits.js';
 import { seatHasSide, seatTuning } from '../order/seat-order.js';
@@ -69,12 +68,7 @@ export interface RoomArea {
 
 /** The area a home placement may search at its widest (`./placement.ts`): the overflow reach of every
  *  building the seat owns, walked out to twice that from the base. */
-export function placementArea(
-  world: World,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-): RoomArea {
+function placementArea({ world, player, owned, anchor }: SeatGround): RoomArea {
   const overflow = overflowBuildReachNodes(seatTuning(world, player).reachNodes);
   const radius = 2 * overflow;
   // Laid out once over the walk's box, so each node's test is one read.
@@ -85,18 +79,9 @@ export function placementArea(
  * How many home zones fit side by side on the seat's base land, off its plots, within `area`: one ring walk
  * out from `anchor`, each accepted spot taking its zone, up to `max`.
  */
-export function freeHomeZones(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  anchor: HalfCellNode,
-  tribe: number,
-  underFire: EnemyFire,
-  max: number,
-  area: RoomArea,
-): number {
+export function freeHomeZones(ground: SeatGround, max: number, area: RoomArea): number {
   if (max <= 0) return 0;
+  const { world, ctx, terrain, player, anchor, tribe } = ground;
   const home = buildingTypeByContentId(ctx.content, ROOM_HOME_BUILDING);
   if (home === undefined) return 0;
   const zone =
@@ -104,7 +89,7 @@ export function freeHomeZones(
   const fan = area.radius;
   const within = area.contains;
   const accept = seatSpotAcceptor(world, ctx, terrain, player, home.typeId, tribe).around(
-    underFire,
+    ground.underFire(),
     anchor,
     fan,
   );
@@ -142,17 +127,8 @@ export function roomReviewDue(world: World, ctx: SystemContext, player: number):
  * arabskie_wyspy_wolna_gra_mieszana: measured from the start, a seat cut to two homes raised four on the
  * ground its brewery and barracks were later plotted on.
  */
-export function keepSeatRoom(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  owned: readonly Entity[],
-  anchor: HalfCellNode,
-  tribe: number,
-  homesCap: number,
-  underFire: () => EnemyFire,
-): void {
+export function keepSeatRoom(ground: SeatGround, homesCap: number): void {
+  const { world, ctx, player, owned } = ground;
   const carrier = aiControlEntity(world, player);
   if (carrier === null) return;
   if (seatHasSide(world, player, 'noRoom') && world.tryGet(carrier, GroundPlan)?.drawn !== true) return;
@@ -161,17 +137,7 @@ export function keepSeatRoom(
   const home = buildingTypeByContentId(ctx.content, ROOM_HOME_BUILDING);
   const chain = home === undefined ? new Set<number>() : countedTiers(ctx.content, home, undefined);
   const homes = owned.filter((e) => chain.has(world.get(e, Building).buildingType)).length;
-  const freeZones = freeHomeZones(
-    world,
-    ctx,
-    terrain,
-    player,
-    anchor,
-    tribe,
-    underFire(),
-    zonesCounted(homes, homesCap),
-    placementArea(world, player, owned, anchor),
-  );
+  const freeZones = freeHomeZones(ground, zonesCounted(homes, homesCap), placementArea(ground));
   const reviewTick = nextRoomReviewTick(ctx.tick, player);
   if (held === undefined) world.add(carrier, SeatRoom, { freeZones, homes, reviewTick });
   else {

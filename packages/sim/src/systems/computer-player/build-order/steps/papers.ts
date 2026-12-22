@@ -9,16 +9,18 @@ import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { seatPlacementProbe } from '../../../conflict/contested-ground.js';
 import type { SystemContext } from '../../../context.js';
 import { lookPlacementProbe } from '../../../footprint/placement/building.js';
+import type { SiteSearch } from '../decision.js';
 import { grassReserved } from '../ground/grass-reserve.js';
 import { type PlaceCommand, placementSpot, siteCommand } from '../ground/placement.js';
-import type { LineStatuses } from '../order/entries.js';
 import {
   type BuildLine,
   type BuildLineId,
   type BuildOrder,
   type BuildOrderEntry,
   isLaneEntry,
+  type LineStatuses,
   linesByPriority,
+  type PlaceEntry,
 } from '../order/entries.js';
 import { type Siege, seatSiege } from '../towers/siege.js';
 import { coverageSpotSearch, firstUncovered } from '../towers/tower-coverage.js';
@@ -138,7 +140,7 @@ export function holdsNamedPaper(world: World, player: number): boolean {
 export interface PaperedStep {
   readonly line: BuildLine;
   readonly step: number;
-  readonly entry: Extract<BuildOrderEntry, { kind: 'place' }>;
+  readonly entry: PlaceEntry;
   readonly tier: number;
   readonly paper: Paper;
 }
@@ -238,7 +240,20 @@ export function paperedOpening(
   if (tribe === undefined || anchor === null) return null;
   const searches = new StalledSearches(world, player, keyedStatuses(order, statuses));
   let siege: Siege | null = null;
-  let reserveGrass: boolean | undefined;
+  const siegeOf = (): Siege => (siege ??= seatSiege(world, ctx, terrain, player, owned));
+  let search: SiteSearch | undefined;
+  const searchOf = (): SiteSearch =>
+    (search ??= {
+      world,
+      ctx,
+      terrain,
+      player,
+      owned,
+      anchor,
+      tribe,
+      underFire: () => siegeOf().underFire,
+      reserveGrass: grassReserved(ctx, terrain, anchor, tribe, order, statuses),
+    });
   const stalledLines = new Set<BuildLineId>();
   for (const { line, step, entry, tier, paper } of paperedSteps(world, ctx, player, order, statuses)) {
     if (stalledLines.has(line.id) || searches.waits(line.id, step, ctx.tick)) {
@@ -247,26 +262,12 @@ export function paperedOpening(
     }
     const type = contentIndex(ctx.content).buildings.get(tier);
     if (type === undefined) continue;
-    siege ??= seatSiege(world, ctx, terrain, player, owned);
-    if (siege.attacked) return null;
+    if (siegeOf().attacked) return null;
     if (awaitingRebuild(world, player, line.id, step, entry, ctx.tick)) {
       stalledLines.add(line.id);
       continue;
     }
-    reserveGrass ??= grassReserved(ctx, terrain, anchor, tribe, order, statuses);
-    const spot = placementSpot(
-      world,
-      ctx,
-      terrain,
-      player,
-      owned,
-      anchor,
-      type,
-      tribe,
-      entry,
-      siege.underFire,
-      reserveGrass,
-    );
+    const spot = placementSpot(searchOf(), type, entry);
     searches.searched(line.id, step, ctx.tick, spot !== null, true);
     if (spot === null) {
       stalledLines.add(line.id);
@@ -277,30 +278,10 @@ export function paperedOpening(
   }
   const store = paperedStore(world, ctx, player, order, statuses);
   if (store === null || searches.waits(store.line.id, store.step, ctx.tick)) return null;
-  siege ??= seatSiege(world, ctx, terrain, player, owned);
-  if (siege.attacked) return null;
-  reserveGrass ??= grassReserved(ctx, terrain, anchor, tribe, order, statuses);
+  if (siegeOf().attacked) return null;
   const coverage = { by: 'store', radius: store.entry.radius } as const;
-  const spot = firstUncovered(
-    world,
-    ctx,
-    player,
-    owned,
-    coverage,
-    coverageSpotSearch(
-      world,
-      ctx,
-      terrain,
-      player,
-      owned,
-      anchor,
-      store.type,
-      tribe,
-      coverage,
-      siege.underFire,
-      reserveGrass,
-    ),
-  );
+  const spotFor = coverageSpotSearch(searchOf(), store.type, coverage);
+  const spot = firstUncovered(world, ctx, player, owned, coverage, spotFor);
   searches.searched(store.line.id, store.step, ctx.tick, spot !== null, true);
   if (spot === null) return null;
   searches.acting(store.line.id, store.step);
