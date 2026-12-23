@@ -1,26 +1,16 @@
 import type { ContentSet } from '@open-northland/data';
 import type { ExperienceStar } from '@open-northland/render';
-// The Pixi-free entry: the root barrel would drag Pixi into headless callers.
-import { isIndoorSettler, ONE } from '@open-northland/render/data';
-import {
-  bucketedWhere,
-  bucketsReach,
-  entityById,
-  indexesOf,
-  systems,
-  type TileBox,
-  type WorldSnapshot,
-} from '@open-northland/sim';
+import { bucketedWhere, systems, type TileBox, type WorldSnapshot } from '@open-northland/sim';
 import {
   heldJobType,
   ownerPlayerOf,
   playedJobType,
-  positionOf,
   type SnapshotEntity,
   settlerExperienceOf,
   settlerSkillOf,
   settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
+import { overheadMarks } from './overhead-marks.js';
 
 /**
  * The experience a star's size steps by, and the experience its largest size needs. Original behavior
@@ -76,9 +66,6 @@ export function experienceStarRules(
 
 const NO_TRACKS: readonly number[] = [];
 
-/** Reused output of the box query; the slots past a query's count hold earlier frames' bodies. */
-const boxed: SnapshotEntity[] = [];
-
 /**
  * Each on-screen person's stars, ascending by id. Only units standing in `box` are read; no box reads
  * the whole map. Original behavior (reading, unconfirmed against the running original):
@@ -93,29 +80,19 @@ export function computeExperienceStars(
   inputs: ExperienceStarInputs,
   box?: TileBox,
 ): ExperienceStar[] {
-  const out: ExperienceStar[] = [];
-  const candidates = box === undefined ? snapshot.entities : boxed;
-  const count = box === undefined ? candidates.length : collectCandidates(snapshot, box, inputs);
-  for (let i = 0; i < count; i++) {
-    const e = candidates[i] as SnapshotEntity;
-    if (e.components.Person === undefined) continue;
+  const candidates = { wearers: SEASONED_FIGHTERS, selected: inputs.selected };
+  return overheadMarks(snapshot, candidates, box, (e, { x, y }): ExperienceStar | undefined => {
+    if (e.components.Person === undefined) return undefined;
     const jobType = inputs.heldJobOf(e);
-    if (jobType === undefined) continue;
+    if (jobType === undefined) return undefined;
     const experience = settlerExperienceOf(e.components);
     const weaponTier = inputs.isSoldierJob(jobType) ? starTier(systems.personalFightPoints(experience)) : 0;
     const tradeJob = wearsTradeStar(e, inputs) ? inputs.playedJobOf(e) : undefined;
     const jobTier =
       tradeJob === undefined ? 0 : tradeStarTier(e, tradeJob, settlerSkillOf(e.components), inputs);
-    if (weaponTier === 0 && jobTier === 0) continue;
-    // The scene draws nobody indoors to hang the star over.
-    if (isIndoorSettler(snapshot, e.components)) continue;
-    const pos = positionOf(e, snapshot.tick);
-    if (pos === undefined) continue;
-    // The buckets hold a walker by where its leg starts; the box keeps it where it stands now.
-    if (box !== undefined && !bucketsReach(box, pos.x / ONE, pos.y / ONE)) continue;
-    out.push({ id: e.id, x: pos.x, y: pos.y, weaponTier, jobTier });
-  }
-  return box === undefined ? out : out.sort((a, b) => a.id - b.id);
+    if (weaponTier === 0 && jobTier === 0) return undefined;
+    return { id: e.id, x, y, weaponTier, jobTier };
+  });
 }
 
 /** A star's size `1..4` for an experience percent, 0 below the first quarter. */
@@ -140,21 +117,6 @@ function tradeStarTier(
     if (percent > best) best = percent;
   }
   return starTier(best);
-}
-
-/** The people in `box`'s position buckets who may wear a star, written over {@link boxed}: the indexed
- *  seasoned fighters, then the selected ones the index does not hold. Returns the count. */
-function collectCandidates(snapshot: WorldSnapshot, box: TileBox, inputs: ExperienceStarInputs): number {
-  const fighters = indexesOf(snapshot).get(SEASONED_FIGHTERS);
-  let count = fighters.collect(box, boxed);
-  for (const id of inputs.selected ?? []) {
-    if (fighters.has(id)) continue;
-    const e = entityById(snapshot, id);
-    const pos = e === undefined ? undefined : positionOf(e, snapshot.tick);
-    if (e !== undefined && pos !== undefined && bucketsReach(box, pos.x / ONE, pos.y / ONE))
-      boxed[count++] = e;
-  }
-  return count;
 }
 
 /** The people whose personal fight experience reaches the first star. The test needs no content, so the

@@ -1,30 +1,18 @@
 import { teamColour } from '@open-northland/client-shell/accessibility/team-colour';
 import { PLAYER_SWATCH_COLORS } from '@open-northland/content/catalog/roster';
 import type { LifeHeart } from '@open-northland/render';
-// The Pixi-free entry: the root barrel would drag Pixi into headless callers.
-import { isIndoorSettler, ONE } from '@open-northland/render/data';
-import {
-  bucketedWhere,
-  bucketsReach,
-  entityById,
-  indexesOf,
-  type TileBox,
-  type WorldSnapshot,
-} from '@open-northland/sim';
+import { bucketedWhere, type TileBox, type WorldSnapshot } from '@open-northland/sim';
 import {
   healthOf,
   isSettler,
   ownerPlayerOf,
-  positionOf,
   type SnapshotEntity,
   settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
 import { ownedByAnotherSeat } from '@open-northland/world/game/viewer-seat';
+import { overheadMarks } from './overhead-marks.js';
 
 const UNKNOWN_PLAYER_HEART_COLOUR = 0xffffff;
-
-/** Reused output of the box query; the slots past a query's count hold earlier frames' bodies. */
-const boxed: SnapshotEntity[] = [];
 
 /** What the projection resolves outside the snapshot. */
 export interface LifeHeartInputs {
@@ -49,45 +37,18 @@ export function computeLifeHearts(
   inputs: LifeHeartInputs,
   box?: TileBox,
 ): LifeHeart[] {
-  const out: LifeHeart[] = [];
-  const candidates = box === undefined ? snapshot.entities : boxed;
-  const count = box === undefined ? candidates.length : collectCandidates(snapshot, box, inputs);
-  for (let i = 0; i < count; i++) {
-    const e = candidates[i] as SnapshotEntity;
-    if (!isSettler(e)) continue;
+  const candidates = { wearers: UNASKED_WEARERS, selected: inputs.selected };
+  return overheadMarks(snapshot, candidates, box, (e, { x, y }): LifeHeart | undefined => {
+    if (!isSettler(e)) return undefined;
     const player = ownerPlayerOf(e);
-    if (player === undefined) continue; // wild - no faction, no heart
+    if (player === undefined) return undefined; // wild - no faction, no heart
     const tribe = settlerTribeOf(e);
-    if (tribe === undefined) continue;
-    const life = lifeFractionOf(e);
-    if (!wearsHeart(e.id, player, tribe, inputs)) continue;
-    // The scene draws nobody indoors to hang the heart over.
-    if (isIndoorSettler(snapshot, e.components)) continue;
-    const pos = positionOf(e, snapshot.tick);
-    if (pos === undefined) continue;
-    // The buckets hold a walker by where its leg starts; the box keeps it where it stands now.
-    if (box !== undefined && !bucketsReach(box, pos.x / ONE, pos.y / ONE)) continue;
+    if (tribe === undefined || !wearsHeart(e.id, player, tribe, inputs)) return undefined;
     const slot = inputs.playerColourOf?.(player) ?? player;
     const swatch = PLAYER_SWATCH_COLORS[slot % PLAYER_SWATCH_COLORS.length];
     const colour = swatch === undefined ? UNKNOWN_PLAYER_HEART_COLOUR : teamColour(swatch);
-    out.push({ id: e.id, x: pos.x, y: pos.y, colour, life });
-  }
-  return box === undefined ? out : out.sort((a, b) => a.id - b.id);
-}
-
-/** The units in `box`'s position buckets that may wear a heart, written over {@link boxed}: the indexed
- *  animals, then the selected ones the index does not hold. Returns the count. */
-function collectCandidates(snapshot: WorldSnapshot, box: TileBox, inputs: LifeHeartInputs): number {
-  const wearers = indexesOf(snapshot).get(UNASKED_WEARERS);
-  let count = wearers.collect(box, boxed);
-  for (const id of inputs.selected ?? []) {
-    if (wearers.has(id)) continue;
-    const e = entityById(snapshot, id);
-    const pos = e === undefined ? undefined : positionOf(e, snapshot.tick);
-    if (e !== undefined && pos !== undefined && bucketsReach(box, pos.x / ONE, pos.y / ONE))
-      boxed[count++] = e;
-  }
-  return count;
+    return { id: e.id, x, y, colour, life: lifeFractionOf(e) };
+  });
 }
 
 /** The owned units that may wear a heart whatever the selection: every owned animal (the stock test is
