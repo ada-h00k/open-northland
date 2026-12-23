@@ -144,25 +144,43 @@ export function bloodDrops(mark: BloodMark, bodyRise = 20): readonly BloodDrop[]
   });
 }
 
-export interface BloodDropPose {
+export interface BloodDropPoint {
   x: number;
   y: number;
   groundY: number;
-  angle: number;
-  stretch: number;
   landed: boolean;
   visible: boolean;
 }
 
-/** Closed-form ballistics, clamped at contact; the caller reuses its pose scratch each frame. */
-export function bloodDroplet(drop: BloodDrop, age: number, out: BloodDropPose): void {
+export interface BloodDropPose extends BloodDropPoint {
+  /** The unit direction the drop travels in, which its long axis follows. */
+  dirX: number;
+  dirY: number;
+  stretch: number;
+}
+
+export function newBloodDropPose(): BloodDropPose {
+  return { x: 0, y: 0, groundY: 0, landed: false, visible: false, dirX: 1, dirY: 0, stretch: 1 };
+}
+
+/** Where a drop is at `age`: closed-form ballistics, clamped at contact. The caller reuses its scratch.
+ *  Answers the ticks it has flown. */
+export function bloodDropPoint(drop: BloodDrop, age: number, out: BloodDropPoint): number {
   out.landed = age >= drop.delay + drop.flight;
   const t = out.landed ? drop.flight : Math.max(0, age - drop.delay);
-  const fallSpeed = GRAVITY * t - drop.lift;
   out.x = drop.vx * t;
   out.groundY = drop.vy * t;
   out.y = out.groundY - (out.landed ? 0 : Math.max(0, drop.rise + drop.lift * t - 0.5 * GRAVITY * t * t));
-  out.angle = Math.atan2(drop.vy + fallSpeed, drop.vx);
-  out.stretch = 1 + Math.min(1.1, Math.hypot(drop.vx, drop.vy + fallSpeed) * 0.16);
   out.visible = age >= drop.delay;
+  return t;
+}
+
+/** {@link bloodDropPoint} with the drop's direction and stretch. */
+export function bloodDroplet(drop: BloodDrop, age: number, out: BloodDropPose): void {
+  const t = bloodDropPoint(drop, age, out);
+  const fall = drop.vy + GRAVITY * t - drop.lift;
+  const speed = Math.hypot(drop.vx, fall);
+  out.dirX = speed === 0 ? 1 : drop.vx / speed;
+  out.dirY = speed === 0 ? 0 : fall / speed;
+  out.stretch = 1 + Math.min(1.1, speed * 0.16);
 }

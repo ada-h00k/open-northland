@@ -18,6 +18,9 @@ import { worldBatched } from '../world-batch/batcher.js';
 import { retireUndrawn } from './retained-pool.js';
 import { WalkerHits } from './walker-hits.js';
 
+/** A star owns a sprite under its body and one over, and shows the one on its side of the ring. */
+const STAR_SIDES = 2;
+
 /** The height of a body whose drawn bounds are not known this frame, world px. */
 const FALLBACK_BODY_HEIGHT = 34;
 
@@ -34,7 +37,8 @@ export interface StunStarFrame {
 /**
  * The stars circling the head of each drawn human a critical hit stunned (see
  * `data/effects/stun-stars.ts`). The sprites sit in the depth-sorted sprite layer just over or under
- * the body, by the side of the ring each star is on, and draw through the world batch off one frame.
+ * the body and draw through the world batch off one frame. A sprite keeps its side for life and a star
+ * passing round the head hands over by alpha, so a standing body's stars never re-sort their depth band.
  */
 export class StunStarLayer {
   private readonly sheet = new PaintedSheet(() => ({
@@ -42,6 +46,7 @@ export class StunStarLayer {
     frameWidth: STUN_STAR_FRAME_PX,
     frameHeight: STUN_STAR_FRAME_PX,
   }));
+  /** Each stunned body's {@link STAR_SIDES} sprites per star: the one under it, then the one over it. */
   private readonly nodes = new Map<number, Sprite[]>();
   private readonly seen = new Set<number>();
   private readonly star: StunStar = { x: 0, y: 0, scale: 1, rotation: 0, front: true };
@@ -76,7 +81,7 @@ export class StunStarLayer {
     let node = this.nodes.get(ref);
     if (node !== undefined) return node;
     const texture = this.sheet.frame();
-    node = Array.from({ length: STUN_STARS }, () => {
+    node = Array.from({ length: STUN_STARS * STAR_SIDES }, () => {
       const sprite = worldBatched(new Sprite(texture));
       sprite.anchor.set(0.5);
       this.spriteLayer.addChild(sprite);
@@ -95,14 +100,19 @@ export class StunStarLayer {
     renderTime: number,
   ): void {
     const star = this.star;
-    for (let i = 0; i < node.length; i++) {
-      const sprite = node[i];
-      if (sprite === undefined) continue;
+    for (let i = 0; i < STUN_STARS; i++) {
+      const back = node[i * STAR_SIDES];
+      const front = node[i * STAR_SIDES + 1];
+      if (back === undefined || front === undefined) continue;
       stunStar(renderTime, ref, i, star);
-      sprite.position.set(x + star.x, y + star.y);
-      sprite.scale.set(star.scale * STUN_STAR_DRAW_SCALE);
-      sprite.rotation = star.rotation;
-      sprite.zIndex = depth + (star.front ? SHADOW_DEPTH_EPS : -SHADOW_DEPTH_EPS);
+      const shown = star.front ? front : back;
+      shown.position.set(x + star.x, y + star.y);
+      shown.scale.set(star.scale * STUN_STAR_DRAW_SCALE);
+      shown.rotation = star.rotation;
+      shown.alpha = 1;
+      (star.front ? back : front).alpha = 0;
+      back.zIndex = depth - SHADOW_DEPTH_EPS;
+      front.zIndex = depth + SHADOW_DEPTH_EPS;
     }
   }
 }

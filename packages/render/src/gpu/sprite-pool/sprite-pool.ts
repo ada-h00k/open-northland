@@ -1551,12 +1551,12 @@ export class SpritePool {
           const continuous = pe.lastSeen === this.frameId - 1 || pe.viewSeen >= this.frameId - 1;
           if (!continuous) pe.motion.tick = -1;
           borrowed.push(pe);
-          this.layerFor(item).addChild(pe.container);
           const layers = presentEntity(pe, item, frame, this.sheet);
           this.binder.bind(pe, item, layers, frame, this.frameId);
           if (item.kind === 'settler') this.coat(pe, item, frame);
           pe.boundsFrame = MAP_VIEW_BOUNDS_FRAME;
           pe.container.zIndex = pooledDepth(pe, item);
+          this.layerFor(item).addChild(pe.container);
           pe.viewSeen = this.frameId;
         }
         if (item.ref === view.solo) solo = pe.container;

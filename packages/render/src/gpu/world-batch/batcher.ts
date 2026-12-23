@@ -92,6 +92,16 @@ export function isWorldBatched(sprite: object): boolean {
   return worldSprites.has(sprite);
 }
 
+/** Meshes whose vertices are quads, four corners in a row. */
+const quadMeshes = new WeakSet<object>();
+
+/** Mark a world-batched mesh whose vertices are quads, four corners in a row, so a batch holding it still
+ *  tells where its quads stand ({@link QuadReaching}). */
+export function packedInQuads<T extends ViewContainer>(mesh: T): T {
+  quadMeshes.add(mesh);
+  return mesh;
+}
+
 /**
  * Pixi mints each sprite's batchable record lazily per renderer, always named `default`, and replaces it
  * on `unload()`; the renderer's batch pipe renames a world sprite's record when it next batches. Only a
@@ -790,7 +800,7 @@ function defineWorldBatcher(): WorldBatcherClass {
     private texelsPerUnit = Number.POSITIVE_INFINITY;
     /** Whether any element packed since the last `begin` carries blood; a repack in place only raises it. */
     private stained = false;
-    /** Whether every element packed since the last `begin` was a quad. */
+    /** Whether every element packed since the last `begin` was a quad or made of quads. */
     private quadsOnly = true;
 
     quadsReach(view: Viewport, pad: number): boolean | undefined {
@@ -1100,8 +1110,9 @@ function defineWorldBatcher(): WorldBatcherClass {
       textureId: number,
     ): void {
       const textureIdAndRound = (textureId << 16) | (element.roundPixels & 0xffff);
-      this.quadsOnly = false;
-      beginRenderable(renderableOf(element));
+      const renderable = renderableOf(element);
+      if (renderable === null || !quadMeshes.has(renderable)) this.quadsOnly = false;
+      beginRenderable(renderable);
       beginElement(element.texture, textureIdAndRound, element.color, this.flagsOf(element));
       if (packingStained()) this.stained = true;
       // A mesh's vertices may stretch its texels anywhere.

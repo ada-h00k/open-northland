@@ -1,5 +1,5 @@
 import { type Entity, positionOfNode, type SimEvent } from '@open-northland/sim';
-import { Container, Mesh, Rectangle, Texture, TextureSource } from 'pixi.js';
+import { Container, Mesh, MeshGeometry, Rectangle, Texture, TextureSource } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import {
   BLOOD_AIR_TICKS,
@@ -50,6 +50,16 @@ const vp = cameraViewport({ offsetX: 400, offsetY: 300, scale: 1 }, 800, 600, 51
 const draw = (layer: BloodLayer, renderTime: number, over: Partial<BloodFrame> = {}): void => {
   layer.draw({ elevation: flat, viewport: vp, water: NO_WATER, renderTime, ...over });
 };
+/** Past the last tick a spent burst's sprites wait for the next one at their ground point. */
+const LONG_AFTER = 1000;
+/** Whether anything under `place` covers a pixel: spent sprites stay with no size. */
+const draws = (place: Container | undefined): boolean =>
+  place?.children.some((child) =>
+    child instanceof Mesh && child.geometry instanceof MeshGeometry
+      ? child.geometry.positions.some((at) => at !== 0)
+      : child.scale.x !== 0,
+  ) === true;
+
 describe('blood event history', () => {
   it('distinguishes cuts, punctures and blunt hits and marks only the final impact as fatal', () => {
     expect(
@@ -131,6 +141,8 @@ describe('blood layer', () => {
     draw(layer, 5, { fogVisible: () => true });
     expect(sprites.children[0]?.visible).toBe(true);
     draw(layer, 30, { fogVisible: () => true });
+    expect(draws(sprites.children[0])).toBe(false);
+    draw(layer, LONG_AFTER, { fogVisible: () => true });
     expect(sprites.children).toHaveLength(0);
     layer.destroy();
   });
@@ -168,11 +180,12 @@ describe('blood layer', () => {
     });
     expect(sprites.children).toHaveLength(1);
     const air = sprites.children[0];
+    expect(draws(air)).toBe(true);
     draw(layer, 3, { screenViewport: { minX: 10000, maxX: 11000, minY: 10000, maxY: 11000 } });
-    expect(air?.destroyed).toBe(true);
+    expect(draws(air)).toBe(false);
     draw(layer, 50, { water: { ...NO_WATER, surface: () => 1 } });
     expect(layer.groundContainer.children[0]?.visible).toBe(false);
-    expect(sprites.children).toHaveLength(0);
+    expect(draws(air)).toBe(false);
     draw(layer, 51);
     expect(layer.groundContainer.children[0]?.visible).toBe(true);
     layer.destroy();
@@ -205,7 +218,7 @@ it('deposits scenery blood at contact, retires caught drops, and clears through 
     expect(mesh.geometry.indexCount).toBeLessThan((bloodDrops(marks).length + 1) * 6);
     draw(layer, BLOOD_AIR_TICKS);
     expect(Math.abs(surface.packed[3] ?? 0)).toBeGreaterThan(0);
-    expect(root.children).toEqual([wall]);
+    expect(root.children.filter((child) => draws(child))).toEqual([]);
     layer.setEnabled(false);
     expect([...surface.packed]).toEqual(new Array(4).fill(0));
   } finally {

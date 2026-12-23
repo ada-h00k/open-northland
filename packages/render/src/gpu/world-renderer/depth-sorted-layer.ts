@@ -28,6 +28,9 @@ const WIDE_BANDS_BELOW = 0.35;
  *  resting on it does not refile every entry each frame. */
 const BAND_WIDTH_HYSTERESIS = 0.03;
 
+/** The index of the band that holds what no depth has filed yet, below every other. */
+const UNFILED = Number.NEGATIVE_INFINITY;
+
 /** The width a row-sorted band takes at camera `scale`, given the width it had. */
 function bandWidthAt(scale: number, previous: number): number {
   const below = previous === WIDE_BAND_WIDTH ? WIDE_BANDS_BELOW + BAND_WIDTH_HYSTERESIS : WIDE_BANDS_BELOW;
@@ -108,9 +111,15 @@ class DepthBand extends Container {
   /** Of the children moved in, those before here rose from a lower band. */
   risenTo = 0;
 
-  constructor(readonly layer: DepthSortedLayer) {
+  constructor(
+    readonly layer: DepthSortedLayer,
+    index = 0,
+  ) {
     super();
-    this.isRenderGroup = true;
+    this.index = index;
+    // Pixi empties a render group's lists of changed children as it draws the group, so in one that never
+    // draws they would hold every child ever added.
+    this.isRenderGroup = index !== UNFILED;
     this.on('childAdded', (child) => {
       // Custom notifications keep their side effects and ordinary Pixi invalidation.
       if (child.depthOfChildModified === ordinaryDepthChanged) child.depthOfChildModified = bandDepthChanged;
@@ -297,6 +306,12 @@ export class DepthSortedLayer extends Container {
   private arrivalCount = 0;
   private sortFrom = 0;
   private readonly scratch = new SortScratch();
+  /**
+   * Children added at the depth Pixi starts a container with, off the scene until the sort files them. A
+   * drawer adds its sprite and then writes its depth, so a band taken at the add would rebuild for a child
+   * that leaves it before it ever draws.
+   */
+  private readonly unfiled = new DepthBand(this, UNFILED);
   /** {@link BAND_DEPTH}s a row-sorted band spans. */
   private bandWidth = NARROW_BAND_WIDTH;
   /** Draws the pooled entries of each band from a retained mesh; absent, Pixi batches every entry. */
@@ -314,9 +329,11 @@ export class DepthSortedLayer extends Container {
   override addChild<U extends ContainerChild[]>(...children: U): U[0] {
     for (const child of children) {
       if (child.parent instanceof DepthBand && child.parent.layer === this) child.parent.removeChild(child);
-      const band = this.bandAt(bandIndexOf(child.zIndex, this.bandWidth));
+      const depthless = child.zIndex === 0;
+      const band = depthless ? this.unfiled : this.bandAt(bandIndexOf(child.zIndex, this.bandWidth));
       band.addChild(child);
       (child as ArrivalHost)[ARRIVAL] = this.arrivalCount++;
+      if (depthless) this.leavers.add(child);
       this.queueSort(band);
     }
     // Pixi's contract: the first argument. Indexing a generic array cannot prove it exists.
@@ -373,6 +390,7 @@ export class DepthSortedLayer extends Container {
 
   /** Every entry in painter order; allocates, for tests and tools rather than per-frame work. */
   entries(): Container[] {
+    this.sortChildren();
     return this.children.flatMap((band) => band.children);
   }
 
@@ -433,6 +451,7 @@ export class DepthSortedLayer extends Container {
   override destroy(options?: Parameters<Container['destroy']>[0]): void {
     for (const band of this.spareBands) band.destroy();
     this.spareBands.length = 0;
+    this.unfiled.destroy(options);
     this.stills?.destroy();
     this.stills = null;
     super.destroy(options);

@@ -1,15 +1,6 @@
 import type { SimEvent, WorldSnapshot } from '@open-northland/sim';
-import { Container, Sprite } from 'pixi.js';
-import {
-  BLOOD_AIR_TICKS,
-  type BloodDrop,
-  type BloodDropPose,
-  type BloodMark,
-  bloodDroplet,
-  bloodDrops,
-  GROUND_SQUASH,
-  smoothUnit,
-} from '../../data/effects/blood.js';
+import { Container } from 'pixi.js';
+import { BLOOD_AIR_TICKS, type BloodDrop, type BloodMark, bloodDrops } from '../../data/effects/blood.js';
 import type { TribeMarkLookup } from '../../data/effects/blood-appearance.js';
 import { BloodHistory } from '../../data/effects/blood-history.js';
 import { fogOpenAtNode } from '../../data/fog/index.js';
@@ -19,10 +10,9 @@ import {
   isVisible,
   type Viewport,
 } from '../../data/projection/index.js';
-import { screenDepth } from '../../data/scene/index.js';
 import { type ElevationField, terrainLiftAtNode, type WaterField } from '../../data/terrain/index.js';
 import type { DrawnGeometry } from '../sprite-pool/index.js';
-import { worldBatched } from '../world-batch/batcher.js';
+import { BloodAir } from './air.js';
 import { BloodGround } from './ground.js';
 import { BloodSurfaces, type SurfaceContact } from './surfaces.js';
 import { BloodTextures } from './textures.js';
@@ -38,29 +28,6 @@ export interface BloodFrame {
   readonly drawn?: DrawnGeometry;
 }
 
-const DEFAULT_JET_RISE = 20;
-/** The jet's life in sim ticks, within BLOOD_AIR_TICKS: it opens, holds a moment, then thins away. */
-const JET_SPREAD_TICKS = 3;
-const JET_HOLD_TICKS = 1.5;
-const JET_THIN_TICKS = 8;
-/** How much wider the jet gets while it thins, and how far of its height it sags. */
-const JET_THIN_GROWTH = 0.45;
-const JET_SAG = 0.25;
-/** Above 1 the opacity drops fast first and lingers faint. */
-const JET_FADE_POWER = 1.8;
-
-interface AirNode {
-  readonly container: Container;
-  readonly jet: Sprite;
-  readonly strength: number;
-  /** Height of the wound over the ground, in pixels: where the jet bursts and how far it falls. */
-  readonly rise: number;
-  readonly drops: readonly {
-    readonly motion: BloodDrop;
-    readonly sprite: Sprite;
-    readonly contact: SurfaceContact | undefined;
-  }[];
-}
 interface ContactPlan {
   readonly contacts: readonly (SurfaceContact | undefined)[];
   delivered: number;
@@ -68,6 +35,7 @@ interface ContactPlan {
 interface Place {
   readonly x: number;
   readonly baseY: number;
+  /** The wound's height over the ground, once a drawn frame chose it. */
   rise: number | undefined;
   elevation: ElevationField;
   y: number;
@@ -89,7 +57,6 @@ export class BloodLayer {
     this.pending.delete(mark);
   });
   private readonly launches = new Map<number, { hx: number; hy: number; tick: number }>();
-  private readonly nodes = new Map<BloodMark, AirNode>();
   private readonly candidates: BloodMark[] = [];
   private visible: BloodMark[] = [];
   private nextVisible: BloodMark[] = [];
@@ -99,19 +66,11 @@ export class BloodLayer {
   private readonly reach = { cells: new Set<number>(), rows: [] as number[] };
   private textures: BloodTextures | undefined;
   private ground: BloodGround | undefined;
+  private air: BloodAir | undefined;
   private revision = -1;
   private view: Viewport | undefined;
   private elevation: ElevationField | undefined;
   private water: WaterField | undefined;
-  private readonly pose: BloodDropPose = {
-    x: 0,
-    y: 0,
-    groundY: 0,
-    angle: 0,
-    stretch: 1,
-    landed: false,
-    visible: false,
-  };
 
   constructor(
     private readonly spriteLayer: Container,
@@ -131,8 +90,7 @@ export class BloodLayer {
     this.history.clear();
     this.launches.clear();
     this.places.clear();
-    for (const node of this.nodes.values()) node.container.destroy({ children: true });
-    this.nodes.clear();
+    this.air?.clear();
     this.candidates.length = 0;
     this.visible.length = 0;
     this.nextVisible.length = 0;
@@ -185,16 +143,7 @@ export class BloodLayer {
     this.deposit(tick);
     this.ground?.draw(tick);
     this.surfaces.draw(tick);
-    for (const [mark, node] of this.nodes) {
-      const age = tick - mark.spawnTick;
-      if (age >= BLOOD_AIR_TICKS) {
-        node.container.destroy({ children: true });
-        this.nodes.delete(mark);
-        continue;
-      }
-      node.container.visible = watched(mark, frame);
-      this.animate(node, age);
-    }
+    this.air?.draw(tick, (mark) => watched(mark, frame));
   }
 
   private reconcile(frame: BloodFrame, view: Viewport): void {
@@ -238,23 +187,18 @@ export class BloodLayer {
         ? this.ground?.add(mark, place.x, place.y, place.surface, place.rise, place.contacts)
         : undefined;
       if (!airborne) continue;
-      let node = this.nodes.get(mark);
-      if (node === undefined) {
-        node = this.makeAir(mark, place, motions ?? drops ?? bloodDrops(mark, place.rise), this.textures);
-        this.nodes.set(mark, node);
+      this.air ??= new BloodAir(this.spriteLayer, this.textures);
+      if (!this.air.has(mark)) {
+        const airborneDrops = motions ?? drops ?? bloodDrops(mark, place.rise);
+        this.air.raise(mark, place, place.rise, airborneDrops);
       }
-      node.container.position.set(place.x, place.y);
       this.seenAir.add(mark);
     }
     if (rebuild) this.ground?.finish();
     const previous = this.visible;
     this.visible = this.nextVisible;
     this.nextVisible = previous;
-    for (const [mark, node] of this.nodes) {
-      if (this.seenAir.has(mark)) continue;
-      node.container.destroy({ children: true });
-      this.nodes.delete(mark);
-    }
+    this.air?.keepOnly(this.seenAir);
   }
 
   /**
@@ -309,32 +253,6 @@ export class BloodLayer {
     return place;
   }
 
-  private makeAir(
-    mark: BloodMark,
-    place: Place,
-    motions: readonly BloodDrop[],
-    textures: BloodTextures,
-  ): AirNode {
-    const container = this.spriteLayer.addChild(new Container());
-    container.zIndex = screenDepth(place.x, place.baseY, 'settler') + 0.125;
-    const jet = container.addChild(worldBatched(new Sprite(textures.stain(mark.seed + 3, mark.palette))));
-    jet.anchor.set(0.1, 0.5);
-    jet.position.set(0, -(place.rise ?? DEFAULT_JET_RISE));
-    jet.rotation = Math.atan2(Math.sin(mark.heading) * GROUND_SQUASH, Math.cos(mark.heading));
-    const drops = motions.map((motion, i) => {
-      const sprite = container.addChild(worldBatched(new Sprite(textures.droplet(mark.palette))));
-      sprite.anchor.set(0.5);
-      return { motion, sprite, contact: place.contacts?.[i] };
-    });
-    return {
-      container,
-      jet,
-      drops,
-      strength: (mark.profile === 'blunt' ? 0.5 : 0.85) * Math.sqrt(mark.amount * mark.volume),
-      rise: place.rise ?? DEFAULT_JET_RISE,
-    };
-  }
-
   private deposit(tick: number): void {
     if (this.pending.size === 0) return;
     const due: { contact: SurfaceContact; tick: number; palette: BloodMark['palette'] }[] = [];
@@ -356,27 +274,6 @@ export class BloodLayer {
     // eviction must follow impact time, not emitter or droplet enumeration order.
     due.sort((a, b) => a.tick - b.tick);
     for (const impact of due) this.surfaces.stamp(impact.contact, impact.tick, impact.palette);
-  }
-
-  private animate(node: AirNode, age: number): void {
-    // The jet bursts open, then thins like mist: it keeps widening and sags a little while it fades,
-    // fast at first with a long faint tail, so it never stands still and dims.
-    const spread = smoothUnit(age / JET_SPREAD_TICKS);
-    const thin = Math.max(0, Math.min(1, (age - JET_HOLD_TICKS) / JET_THIN_TICKS));
-    const widened = 1 + JET_THIN_GROWTH * thin;
-    node.jet.alpha = (1 - thin) ** JET_FADE_POWER;
-    node.jet.position.y = -node.rise * (1 - JET_SAG * thin * thin);
-    node.jet.scale.set(
-      node.strength * (0.25 + spread * 0.7) * widened,
-      node.strength * (0.23 + spread * 0.2) * widened,
-    );
-    for (const { motion, sprite, contact } of node.drops) {
-      bloodDroplet(motion, age, this.pose);
-      sprite.visible = this.pose.visible && !this.pose.landed && (contact === undefined || age < contact.age);
-      sprite.position.set(this.pose.x, this.pose.y);
-      sprite.rotation = this.pose.angle;
-      sprite.scale.set((motion.size * this.pose.stretch) / 4, motion.size / 4);
-    }
   }
 
   destroy(): void {

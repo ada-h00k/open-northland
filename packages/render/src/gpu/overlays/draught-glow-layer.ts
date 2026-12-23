@@ -1,5 +1,5 @@
 import type { SimEvent } from '@open-northland/sim';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, GraphicsContext } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
 import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
@@ -143,17 +143,23 @@ export interface DraughtGlowFrame {
   readonly renderTime: number;
 }
 
-function sparkShape(): Graphics {
+function ringShape(): GraphicsContext {
+  return new GraphicsContext()
+    .ellipse(0, 0, RING_RADIUS, RING_RADIUS * ISO_RATIO)
+    .stroke({ color: 0xffffff, width: RING_WIDTH });
+}
+
+function sparkShape(): GraphicsContext {
   const waist = SPARK_RADIUS * SPARK_WAIST;
-  return new Graphics()
+  return new GraphicsContext()
     .poly([0, -SPARK_RADIUS, waist, -waist, SPARK_RADIUS, 0, waist, waist])
     .poly([0, SPARK_RADIUS, -waist, waist, -SPARK_RADIUS, 0, -waist, -waist])
     .poly([waist, -waist, waist, waist, -waist, waist, -waist, -waist])
     .fill({ color: 0xffffff });
 }
 
-function glowShape(): Graphics {
-  const glow = new Graphics();
+function glowShape(): GraphicsContext {
+  const glow = new GraphicsContext();
   for (let step = GLOW_STEPS; step >= 1; step--) {
     glow
       .circle(0, 0, (GLOW_UNIT_RADIUS * step) / GLOW_STEPS)
@@ -168,6 +174,8 @@ export class DraughtGlowLayer {
   private readonly nodes = new Map<number, GlowNode>();
   private readonly seen = new Set<number>();
   private colourOfGood: ReadonlyMap<number, number> | undefined;
+  /** The white shapes every sip draws in its own tint, so a company's sips triangulate nothing. */
+  private readonly shapes = { ring: ringShape(), glow: glowShape(), spark: sparkShape() };
 
   /** The nodes sit in the depth-sorted sprite layer, so what stands in front of the drinker covers them. */
   constructor(private readonly spriteLayer: Container) {}
@@ -210,16 +218,15 @@ export class DraughtGlowLayer {
     for (const node of this.nodes.values()) destroyNode(node);
     this.nodes.clear();
     this.sips.clear();
+    for (const shape of Object.values(this.shapes)) shape.destroy();
   }
 
   private nodeOf(id: number, colour: number): GlowNode {
     let node = this.nodes.get(id);
     if (node === undefined) {
-      const ring = new Graphics()
-        .ellipse(0, 0, RING_RADIUS, RING_RADIUS * ISO_RATIO)
-        .stroke({ color: 0xffffff, width: RING_WIDTH });
-      const glow = glowShape();
-      const sparks = Array.from({ length: SPARKS }, sparkShape);
+      const ring = new Graphics(this.shapes.ring);
+      const glow = new Graphics(this.shapes.glow);
+      const sparks = Array.from({ length: SPARKS }, () => new Graphics(this.shapes.spark));
       const over = new Container();
       over.addChild(glow, ...sparks);
       // Only the glow adds light: added to the ground, the ring and sparks would lose the drink's hue.

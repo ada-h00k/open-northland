@@ -4,8 +4,9 @@ import {
   BLOOD_CLOCK_FRESH_TICKS,
   BLOOD_LIFETIME_TICKS,
   type BloodDrop,
-  type BloodDropPose,
   bloodDroplet,
+  bloodDropPoint,
+  newBloodDropPose,
   smoothUnit,
 } from '../../data/effects/blood.js';
 import type { BloodPalette } from '../../data/effects/blood-appearance.js';
@@ -102,15 +103,7 @@ export class BloodSurfaces {
   private readonly buckets = new Map<number, Candidate[]>();
   /** What the running prepare buckets; undefined buckets every candidate in every cell it covers. */
   private reach: ContactReach | undefined;
-  private readonly sweepPose: BloodDropPose = {
-    x: 0,
-    y: 0,
-    groundY: 0,
-    angle: 0,
-    stretch: 1,
-    landed: false,
-    visible: false,
-  };
+  private readonly pose = newBloodDropPose();
   private readonly stack: Matrix[] = [];
   private readonly candidates = new WeakMap<BloodSurface, CachedCandidate>();
   private groundY = 0;
@@ -152,11 +145,14 @@ export class BloodSurfaces {
 
   /** Add the cells {@link trace} reads for `drop` launched at `(x, y)` to `into`. */
   sweep(drop: BloodDrop, x: number, y: number, into: Set<number>): void {
-    const pose = this.sweepPose;
+    const pose = this.pose;
     const steps = Math.ceil(drop.flight / TRACE_STEP);
+    let last: number | undefined;
     for (let step = 1; step <= steps; step++) {
-      bloodDroplet(drop, traceAge(drop, step), pose);
-      into.add(cellKey(x + pose.x, y + pose.y));
+      bloodDropPoint(drop, traceAge(drop, step), pose);
+      const key = cellKey(x + pose.x, y + pose.y);
+      if (key !== last) into.add(key);
+      last = key;
     }
   }
 
@@ -290,7 +286,7 @@ export class BloodSurfaces {
 
   trace(drop: BloodDrop, x: number, y: number, groundY = this.groundY): SurfaceContact | undefined {
     if (this.buckets.size === 0) return;
-    const pose = { x: 0, y: 0, groundY: 0, angle: 0, stretch: 1, landed: false, visible: false };
+    const pose = this.pose;
     const point = new Point();
     const contactPoint = new Point();
     const local = new Point();
@@ -298,7 +294,7 @@ export class BloodSurfaces {
     const steps = Math.ceil(drop.flight / TRACE_STEP);
     for (let step = 1; step <= steps; step++) {
       const age = traceAge(drop, step);
-      bloodDroplet(drop, age, pose);
+      bloodDropPoint(drop, age, pose);
       point.set(x + pose.x, y + pose.y);
       const candidates = this.buckets.get(cellKey(point.x, point.y));
       if (candidates === undefined) continue;
@@ -317,10 +313,6 @@ export class BloodSurfaces {
         if (surface.flat && !pose.landed && pose.groundY - pose.y > GROUND_CONTACT_HEIGHT) continue;
         const sprite = surface.sprite;
         const { frame, orig } = sprite.texture;
-        const angle = Math.atan2(
-          inverse.b * Math.cos(pose.angle) + inverse.d * Math.sin(pose.angle),
-          inverse.a * Math.cos(pose.angle) + inverse.c * Math.sin(pose.angle),
-        );
         contactPoint.set(point.x, contactY);
         inverse.apply(contactPoint, local);
         const px = local.x + sprite.anchor.x * orig.width;
@@ -329,6 +321,7 @@ export class BloodSurfaces {
         const mask = alphaMaskOf(sprite.texture.source);
         // Unreadable art cannot prove a contact; never stop a drop on a transparent rectangle.
         if (mask === null || !maskSolidAt(mask, frame.x + Math.floor(px), frame.y + Math.floor(py))) continue;
+        bloodDroplet(drop, age, pose);
         return {
           surface,
           x: px / frame.width,
@@ -337,7 +330,10 @@ export class BloodSurfaces {
             MAX_RADIUS,
             (surface.flat ? 1.5 + drop.size * 1.5 : 2.5 + drop.size * 2.5) / scale,
           ),
-          angle,
+          angle: Math.atan2(
+            inverse.b * pose.dirX + inverse.d * pose.dirY,
+            inverse.a * pose.dirX + inverse.c * pose.dirY,
+          ),
           age,
         };
       }

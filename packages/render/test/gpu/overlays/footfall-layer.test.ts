@@ -139,6 +139,28 @@ describe('FootfallLayer', () => {
     expect(bobOf(print)).toBe(222);
   });
 
+  it('raises boot dust in the sprite layer, a frame a tick, and draws the next step there with its sprite', () => {
+    const { layer, sprites, draw } = setup(false, null);
+    sprites.isRenderGroup = true;
+    const shod = (hx: number, tick: number) =>
+      draw(snapshotOf([walkerAt(hx, ROAD_HY, true, bootsAt(0))], tick));
+    shod(4, 10);
+    shod(5, 11);
+    const dust = sprites.children[0] as Sprite;
+    expect(layer.container.children).toHaveLength(0);
+    expect([bobOf(dust), dust.x, dust.zIndex > 0]).toEqual([187, halfCellToScreen(5, ROAD_HY).x, true]);
+    shod(5, 12);
+    expect(bobOf(dust)).toBe(188);
+    // Nothing else rebuilds the band, so the ended dust leaves its sprite there.
+    sprites.renderGroup.structureDidChange = false;
+    shod(5, 11 + DUST_BOBS.length);
+    expect(dust.alpha).toBe(0);
+    shod(4, 20);
+    shod(5, 21);
+    expect([bobOf(dust), dust.alpha > 0]).toEqual([187, true]);
+    expect(sprites.children).toHaveLength(2);
+  });
+
   it('splashes a step on rain-wet ground in the ground slot in place of the dust, on a road too, fainter on damp ground', () => {
     const { layer, sprites, draw } = setup(true, ground, 1);
     const shod = (hx: number, tick: number) =>

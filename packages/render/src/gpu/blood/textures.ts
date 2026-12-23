@@ -10,6 +10,8 @@ const COLUMNS = 8;
  * Generated from our own shapes; no game assets or per-mark canvas/GPU surfaces. */
 export class BloodTextures {
   private readonly source: BufferImageSource;
+  /** Every stain and drop on one texture, for geometry that names their frames by uv. */
+  readonly atlas: Texture;
   readonly stains: readonly Texture[];
   readonly drop: Texture;
   private readonly drops: readonly Texture[];
@@ -88,6 +90,7 @@ export class BloodTextures {
       scaleMode: 'linear',
       autoGenerateMipmaps: false,
     });
+    this.atlas = new Texture({ source: this.source });
     this.stains = Array.from(
       { length: VARIANTS * BLOOD_PALETTES.length },
       (_, i) =>
@@ -124,6 +127,7 @@ export class BloodTextures {
   destroy(): void {
     for (const texture of this.stains) texture.destroy();
     for (const texture of this.drops) texture.destroy();
+    this.atlas.destroy();
     this.source.destroy();
   }
 }

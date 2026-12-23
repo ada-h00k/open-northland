@@ -46,10 +46,12 @@ import { type ParticleRef, particleFrame } from '../../data/sprites/index.js';
 import { type ElevationField, terrainLiftAtNode } from '../../data/terrain/index.js';
 import type { DrawnWalker } from '../sprite-pool/index.js';
 import { layeredLayerFor } from '../sprite-pool/layers/layered.js';
+import type { ResolvedLayer } from '../sprite-pool/layers/resolved-layer.js';
 import { PaintedSheet } from '../textures/painted-sheet.js';
 import type { SpriteSheet } from '../textures/sprite-sheet.js';
 import type { TextureCache } from '../textures/texture-cache.js';
 import { worldBatched } from '../world-batch/batcher.js';
+import { GroundPlaces } from './ground-places.js';
 
 /** One frame's inputs: the pool's drawn walkers and the clock and cull box the marks draw by. */
 export interface FootfallFrame {
@@ -81,8 +83,10 @@ const ON_NODE_TOLERANCE = ONE / 16;
 
 /** The byte the world batch packs a sprite's opacity into: the levels a fade can show. */
 const ALPHA_LEVELS = 255;
-const NO_ALPHA_LEVEL = -1;
 const NO_BOB = -1;
+/** The walkers of a crowd rarely step where one just did, so a node kept for the next costs its band more
+ *  than it saves. */
+const DUST_KEEP_TICKS = 0;
 
 /** A mark's kind: what the ground or the boots leave, or the splash of a step on rain-wet ground. */
 type MarkKind = FootfallKind | 'splash';
@@ -99,11 +103,20 @@ interface Footfall {
   readonly x: number;
   readonly y: number;
   readonly depth: number;
-  /** The mark's sprite, minted when it first draws on screen. */
+  /** A ground mark's sprite, minted when it first draws on screen; the dust draws with {@link DustSprite}s. */
   node: Sprite | undefined;
-  /** The opacity byte and the frame `node` was last dressed with. */
-  alphaLevel: number;
+  /** The frame a splash shows. */
   bob: number;
+}
+
+/** A puff's sprite and the frame it shows; {@link NO_BOB} while it hangs hidden. */
+class DustSprite extends Sprite {
+  bob = NO_BOB;
+}
+
+function hideDust(node: DustSprite): void {
+  node.bob = NO_BOB;
+  node.alpha = 0;
 }
 
 /**
@@ -121,7 +134,9 @@ interface Footfall {
  * the ground slot and raises no dust, roads included; snow keeps its print and takes no splash.
  */
 export class FootfallLayer {
-  readonly container = new Container();
+  /** Its own render group: a crowd's steps come and go every frame, and would rebuild the whole world's
+   *  instructions with them. */
+  readonly container = new Container({ isRenderGroup: true });
   private ground: FootfallGround | null = null;
   /** Each tracked walker's node at its last sighting, updated in place. */
   private readonly lastNode = new Map<number, WalkerSteps>();
@@ -137,13 +152,22 @@ export class FootfallLayer {
     columns: WET_STEP_FRAMES,
     scaleMode: 'nearest',
   }));
+  /** The dust that has drawn on screen. */
+  private readonly dust: GroundPlaces<Footfall, DustSprite>;
 
   constructor(
-    private readonly spriteLayer: Container,
+    spriteLayer: Container,
     private readonly textures: TextureCache,
     /** Undefined, or a sheet with no footfall binding, draws nothing. */
     private readonly sheet: SpriteSheet | undefined,
-  ) {}
+  ) {
+    this.dust = new GroundPlaces(
+      spriteLayer,
+      () => worldBatched(new DustSprite()),
+      hideDust,
+      DUST_KEEP_TICKS,
+    );
+  }
 
   /** The map's footfall per cell; `null` leaves no step a mark of its ground. */
   setGround(ground: FootfallGround | null): void {
@@ -161,8 +185,14 @@ export class FootfallLayer {
         continue;
       }
       const ref = binding?.[mark.kind];
-      if (ref !== undefined) this.place(mark, mark.kind, ref, frame);
+      if (ref === undefined) continue;
+      if (mark.kind !== 'dust') this.placePrint(mark, ref, frame);
+      else if (!this.dust.has(mark) && isVisible(frame.viewport, mark.x, mark.y))
+        this.dust.add(mark, mark.depth, frame.renderTime);
     }
+    const dust = binding?.dust;
+    if (dust !== undefined)
+      this.dust.draw(frame.renderTime, (node, mark) => this.placeDust(node, mark, dust, frame));
   }
 
   destroy(): void {
@@ -174,6 +204,7 @@ export class FootfallLayer {
   private dropMarks(): void {
     for (const mark of this.marks) mark.node?.destroy();
     this.marks.length = 0;
+    this.dust.clear();
   }
 
   /** Raise a mark for every drawn walker that reached a new node since the last snapshot, and drop the
@@ -276,7 +307,6 @@ export class FootfallLayer {
       y,
       depth,
       node: undefined,
-      alphaLevel: NO_ALPHA_LEVEL,
       bob: NO_BOB,
     });
   }
@@ -286,7 +316,10 @@ export class FootfallLayer {
     let kept = 0;
     for (const mark of this.marks) {
       if (tick - mark.tick < lifeOf(mark, this.sheet)) this.marks[kept++] = mark;
-      else mark.node?.destroy();
+      else {
+        mark.node?.destroy();
+        this.dust.remove(mark);
+      }
     }
     this.marks.length = kept;
   }
@@ -315,49 +348,64 @@ export class FootfallLayer {
     node.visible = true;
   }
 
-  private place(mark: Footfall, kind: FootfallKind, ref: ParticleRef, frame: FootfallFrame): void {
-    const age = frame.renderTime - mark.tick;
-    const print = kind !== 'dust';
-    const alpha = print ? printAlpha(age) : dustAlpha(age, lifeOf(mark, this.sheet));
+  /** Draw a print, fading out; its frame never changes. */
+  private placePrint(mark: Footfall, ref: ParticleRef, frame: FootfallFrame): void {
+    const alpha = printAlpha(frame.renderTime - mark.tick);
     let node = mark.node;
     if (alpha <= 0 || !isVisible(frame.viewport, mark.x, mark.y)) {
       if (node !== undefined) node.visible = false;
       return;
     }
-    // A print's frame never changes, so its sprite is dressed once; the dust turns a frame a tick.
-    let bob = mark.bob;
-    if (node === undefined || !print)
-      bob = (print ? particleFrame(ref, 0, mark.valency) : particleFrame(ref, age)) ?? NO_BOB;
-    if (bob !== mark.bob || node === undefined) {
-      const sheet = this.sheet;
-      this.lookup.layer = ref.layer;
-      this.lookup.bob = bob;
-      const resolved =
-        bob === NO_BOB || sheet === undefined ? null : layeredLayerFor(sheet, 'projectile', this.lookup);
-      if (resolved === null) {
-        if (node !== undefined) node.visible = false;
-        return;
-      }
-      if (node === undefined) {
-        node = worldBatched(new Sprite());
-        (print ? this.container : this.spriteLayer).addChild(node);
-        mark.node = node;
-        if (!print) node.zIndex = mark.depth;
-      }
-      node.texture = this.textures.get(resolved.source, resolved.frame);
-      const scale = print ? resolved.scale : resolved.scale * DUST_SCALE;
-      node.scale.set(scale);
-      node.position.set(mark.x + resolved.frame.offsetX * scale, mark.y + resolved.frame.offsetY * scale);
-      mark.bob = bob;
+    if (node === undefined) {
+      const resolved = this.frameOf(ref, particleFrame(ref, 0, mark.valency));
+      if (resolved === null) return;
+      node = worldBatched(new Sprite());
+      this.dress(node, mark, resolved, resolved.scale);
+      this.container.addChild(node);
+      mark.node = node;
     }
-    // The batch draws the opacity as a byte, so a fade within one level writes nothing.
-    const level = (alpha * ALPHA_LEVELS) | 0;
-    if (level !== mark.alphaLevel) {
-      node.alpha = alpha;
-      mark.alphaLevel = level;
-    }
+    fade(node, alpha);
     node.visible = true;
   }
+
+  /** Draw a puff's frame for its age, a frame a tick. */
+  private placeDust(node: DustSprite, mark: Footfall, ref: ParticleRef, frame: FootfallFrame): void {
+    const age = frame.renderTime - mark.tick;
+    const alpha = dustAlpha(age, lifeOf(mark, this.sheet));
+    const bob = particleFrame(ref, age);
+    if (alpha <= 0 || bob === undefined || !isVisible(frame.viewport, mark.x, mark.y)) {
+      hideDust(node);
+      return;
+    }
+    if (bob !== node.bob) {
+      const resolved = this.frameOf(ref, bob);
+      if (resolved === null) {
+        hideDust(node);
+        return;
+      }
+      this.dress(node, mark, resolved, resolved.scale * DUST_SCALE);
+      node.bob = bob;
+    }
+    fade(node, alpha);
+  }
+
+  private frameOf(ref: ParticleRef, bob: number | undefined): ResolvedLayer | null {
+    if (bob === undefined || this.sheet === undefined) return null;
+    this.lookup.layer = ref.layer;
+    this.lookup.bob = bob;
+    return layeredLayerFor(this.sheet, 'projectile', this.lookup);
+  }
+
+  private dress(node: Sprite, mark: Footfall, { source, frame }: ResolvedLayer, scale: number): void {
+    node.texture = this.textures.get(source, frame);
+    node.scale.set(scale);
+    node.position.set(mark.x + frame.offsetX * scale, mark.y + frame.offsetY * scale);
+  }
+}
+
+/** The batch draws an opacity as a byte, so a change within one level writes nothing. */
+function fade(node: Sprite, alpha: number): void {
+  if (((alpha * ALPHA_LEVELS) | 0) !== ((node.alpha * ALPHA_LEVELS) | 0)) node.alpha = alpha;
 }
 
 /** Ticks a mark stays: a print its shown life, the dust its frames once, a splash its own life. */
