@@ -2,6 +2,8 @@ import type { EntityKind } from '../draw-item.js';
 
 /** Which drawable kind a snapshot entity is, by the first marker component it carries. */
 export function classify(components: Readonly<Record<string, unknown>>): EntityKind | null {
+  // Asked first: most of a crowded view is settlers, and none of the markers below stands on one.
+  if ('Settler' in components) return 'settler';
   if ('Projectile' in components) return 'projectile';
   if ('Vehicle' in components) return 'vehicle';
   if ('Building' in components) return 'building';
@@ -17,7 +19,6 @@ export function classify(components: Readonly<Record<string, unknown>>): EntityK
   if ('Chest' in components || 'OpenedChest' in components) return 'chest';
   if ('Stump' in components) return 'stump';
   if ('Signpost' in components) return 'signpost';
-  if ('Settler' in components) return 'settler';
   // A delivery flag draws in the stockpile family but holds no goods of its own: it carries no
   // Stockpile, so the harvest piles beside it as separate loose heaps.
   if ('DeliveryFlag' in components) return 'stockpile';

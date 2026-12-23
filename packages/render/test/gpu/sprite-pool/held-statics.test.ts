@@ -381,4 +381,26 @@ describe('SpritePool - a still entity of a kind every build re-emits', () => {
     expect(layer.children.length).toBe(1 + CROWD);
     expect(pool.boundsOf(POST)).toBeUndefined();
   });
+
+  it('covers a unit with a tree that stands unvisited, across a break in the scans and until it is felled', () => {
+    const TREE_X = 4;
+    const mirror = mirrorOf([
+      entity(SETTLER, TREE_X, 1, walker),
+      entity(TREE, TREE_X, 1.1, { Resource: { goodType: 1 } }),
+    ]);
+    const pool = new SpritePool(new Container(), new TextureCache(), sheet);
+    const ghosted = (snapshot: WorldSnapshot, occlusionOutline = true): boolean => {
+      pool.reconcile(frameOf(snapshot, { occlusionOutline }));
+      return pool.occlusionGhosts.marks.children.some((stamp) => stamp.alpha > 0);
+    };
+    const step = (x: number) => advance(mirror, [moved(SETTLER, x, walker)]);
+    expect(ghosted(mirror.snapshot())).toBe(true);
+    const presented = presentedRefs();
+    expect(ghosted(step(TREE_X + 0.1))).toBe(true);
+    expect(ghosted(step(TREE_X), false)).toBe(false);
+    expect(ghosted(step(TREE_X + 0.1))).toBe(true);
+    expect(presented()).not.toContain(TREE);
+    expect(ghosted(advance(mirror, [moved(SETTLER, TREE_X, walker)], [TREE]))).toBe(false);
+    pool.destroy();
+  });
 });

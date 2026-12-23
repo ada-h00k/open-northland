@@ -52,6 +52,7 @@ import { anchorTileBox, emitEntities, emitShotsInFlight } from './entity-source.
 import { assembleItem, type SceneBuild } from './item-assembly.js';
 import { isSelfContainedKind, type OwnItems, ownsItsItem, type SceneItemMemo } from './item-memo.js';
 import { collectRebuiltPositioned, type TouchedIds, touchedIdsOf } from './scene-feeds.js';
+import { drawOrder, StaticRun } from './static-run.js';
 
 /** Whether a ref is alive (drawable) this frame. A `ReadonlySet` satisfies it; the viewport build
  *  serves it without materializing the map-wide set, which is why it is not a set type. */
@@ -269,10 +270,7 @@ function exposedBoxes(view: Viewport, previous: Viewport): Viewport[] {
  * drains is shared by the snapshot lineage.
  */
 export class IncrementalScene {
-  statics: readonly SpriteDrawItem[] = [];
-  /** The refs of {@link statics}, so a build asks whether a touched entity stands in the run at all
-   *  before it walks the run to drop it. */
-  readonly staticRefs = new Set<number>();
+  readonly statics = new StaticRun();
   /** The last build's other items, sorted like the draw list, and the snapshot they were emitted from:
    *  a pan over that same snapshot keeps the ones the new view still shows instead of emitting them. */
   others: readonly SpriteDrawItem[] = [];
@@ -286,8 +284,7 @@ export class IncrementalScene {
   spliced = false;
 
   clear(): void {
-    this.statics = [];
-    this.staticRefs.clear();
+    this.statics.reset([]);
     this.others = [];
     this.othersSnapshot = null;
     this.anchors.reset();
@@ -297,49 +294,15 @@ export class IncrementalScene {
   }
 }
 
-/** Depth, then ref: the order every build sorts its draw list in. */
-function drawOrder(a: SpriteDrawItem, b: SpriteDrawItem): number {
-  return a.depth - b.depth || a.ref - b.ref;
-}
-
-/** Where a merge carries the kept flags: the left run's per item, and the merged order's to write. */
-interface MergeFlags {
-  readonly leftKept: Uint8Array;
-  readonly kept: Uint8Array;
-}
-
-/** Two runs sorted by {@link drawOrder} merged into one, as sorting their union would order it. With
- *  `flags`, the left run's items carry their `leftKept` flag into `kept`, which starts zeroed, and the
- *  right run's stay 0. */
-function mergeSorted(
-  left: readonly SpriteDrawItem[],
-  right: readonly SpriteDrawItem[],
-  flags?: MergeFlags,
-): SpriteDrawItem[] {
-  const out = new Array<SpriteDrawItem>(left.length + right.length);
-  const leftKept = flags?.leftKept;
-  const kept = flags?.kept;
+/** Two runs sorted by {@link drawOrder} merged into one, as sorting their union would order it. */
+function mergeSorted(left: readonly SpriteDrawItem[], right: readonly SpriteDrawItem[]): SpriteDrawItem[] {
+  const out: SpriteDrawItem[] = [];
   let i = 0;
-  let j = 0;
-  let k = 0;
-  let a = left[0];
-  let b = right[0];
-  while (a !== undefined && b !== undefined) {
-    // `drawOrder(a, b) <= 0` for the finite depths draw items carry, spelled out: it runs once per item.
-    if (a.depth < b.depth || (a.depth === b.depth && a.ref <= b.ref)) {
-      if (kept !== undefined && leftKept !== undefined && leftKept[i] === 1) kept[k] = 1;
-      out[k++] = a;
-      a = left[++i];
-    } else {
-      out[k++] = b;
-      b = right[++j];
-    }
+  for (const b of right) {
+    for (let a = left[i]; a !== undefined && drawOrder(a, b) <= 0; a = left[++i]) out.push(a);
+    out.push(b);
   }
-  for (; a !== undefined; a = left[++i]) {
-    if (kept !== undefined && leftKept !== undefined && leftKept[i] === 1) kept[k] = 1;
-    out[k++] = a;
-  }
-  for (; b !== undefined; b = right[++j]) out[k++] = b;
+  for (let a = left[i]; a !== undefined; a = left[++i]) out.push(a);
   return out;
 }
 
@@ -365,53 +328,29 @@ export function isStaticItem(item: SpriteDrawItem): boolean {
   return item.kind !== 'craftfx' && isSelfContainedKind(item.kind, item.isFlag) && item.ghost !== true;
 }
 
-/** Whether `refs` holds any id of `ids`, the smaller set by far. */
-function holdsAny(refs: ReadonlySet<number>, ids: ReadonlySet<number>): boolean {
-  for (const id of ids) if (refs.has(id)) return true;
-  return false;
-}
-
-/**
- * Take the `dropped` entities out of the held static run, with the items a view moved to `movedTo` no
- * longer shows, whose refs join `left`, and merge the sorted `fresh` items in. Answers, per item of the
- * new run, 1 for one the last build held.
- */
+/** Take the `released` entities out of the held static run, with the items a view moved to `movedTo` no
+ *  longer shows, whose refs join `released`, and put the sorted `fresh` items in. */
 function spliceStatics(
-  incremental: IncrementalScene,
+  run: StaticRun,
   fresh: readonly SpriteDrawItem[],
-  dropped: ReadonlySet<number>,
+  released: Set<number>,
   movedTo: Viewport | undefined,
-  left: number[],
-): Uint8Array {
-  const held = incremental.statics;
-  const runRefs = incremental.staticRefs;
-  // Most deltas touch no self-contained entity under the view: the run stands as it was. A static item's
-  // cull point is its own anchor, so the run keeps an item exactly when the view still shows it.
-  const kept =
-    movedTo !== undefined
-      ? held.filter((i) => {
-          if (dropped.has(i.ref)) return false;
-          if (isVisible(movedTo, i.x, i.y)) return true;
-          left.push(i.ref);
-          return false;
-        })
-      : !holdsAny(runRefs, dropped)
-        ? held
-        : held.filter((i) => !dropped.has(i.ref));
-  if (kept !== held) {
-    for (const id of dropped) runRefs.delete(id);
-    for (const id of left) runRefs.delete(id);
+): void {
+  const gone: SpriteDrawItem[] = [];
+  for (const id of released) {
+    const item = run.get(id);
+    if (item !== undefined) gone.push(item);
   }
-  for (const item of fresh) runRefs.add(item.ref);
-  const flags = new Uint8Array(kept.length + fresh.length);
-  if (fresh.length === 0) {
-    flags.fill(1);
-    incremental.statics = kept;
-    return flags;
+  // A static item's cull point is its own anchor, so the run keeps an item exactly when the view still
+  // shows it. One it no longer shows releases its hold too, so the pool detaches its sprite.
+  if (movedTo !== undefined) {
+    for (const item of run.items) {
+      if (released.has(item.ref) || isVisible(movedTo, item.x, item.y)) continue;
+      gone.push(item);
+      released.add(item.ref);
+    }
   }
-  const leftKept = new Uint8Array(kept.length).fill(1);
-  incremental.statics = mergeSorted(kept, fresh, { leftKept, kept: flags });
-  return flags;
+  run.splice(gone, fresh);
 }
 
 const NO_ITEMS: readonly MutableSpriteDrawItem[] = [];
@@ -757,16 +696,12 @@ function collectScene(
     else others.sort(drawOrder);
     incremental.others = others;
     fresh.sort(drawOrder);
-    const left: number[] = [];
-    const dropped = withheld.size === 0 ? touched.ids : new Set([...touched.ids, ...withheld]);
-    const staticKept = spliceStatics(incremental, fresh, dropped, viewMoved ? viewport : undefined, left);
-    const { statics } = incremental;
-    keptFlags = new Uint8Array(statics.length + others.length);
-    items = mergeSorted(statics, others, { leftKept: staticKept, kept: keptFlags });
-    // An item the view no longer shows releases its hold too, so the pool detaches its sprite.
     const released = new Set(touched.ids);
     for (const id of withheld) released.add(id);
-    for (const id of left) released.add(id);
+    spliceStatics(incremental.statics, fresh, released, viewMoved ? viewport : undefined);
+    const merged = incremental.statics.mergedWith(others);
+    items = merged.items;
+    keptFlags = merged.kept;
     releasedStatics = released;
     const positioned: LiveRefs = {
       has: (ref) => collected.has(ref) || (isPositioned(snapshot, ref) && staticRefs?.has(ref) !== true),
@@ -783,9 +718,7 @@ function collectScene(
     if (order !== undefined) order.sort(items);
     else items.sort(drawOrder);
     if (incremental !== undefined) {
-      incremental.statics = inputs === null ? [] : items.filter(inRun);
-      incremental.staticRefs.clear();
-      for (const item of incremental.statics) incremental.staticRefs.add(item.ref);
+      incremental.statics.reset(inputs === null ? [] : items.filter(inRun));
       incremental.others = inputs === null ? [] : items.filter((item) => !inRun(item));
       incremental.spliced = false;
     }
