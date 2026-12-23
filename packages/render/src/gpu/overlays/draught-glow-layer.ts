@@ -1,10 +1,11 @@
 import type { SimEvent } from '@open-northland/sim';
-import { Container, Graphics, GraphicsContext } from 'pixi.js';
+import { BufferImageSource, Container, Graphics, GraphicsContext, Sprite, Texture } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
 import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import type { DrawnGeometry } from '../sprite-pool/index.js';
+import { worldBatched } from '../world-batch/batcher.js';
 import { retireUndrawn } from './retained-pool.js';
 
 /**
@@ -28,9 +29,9 @@ const GLOW_ABOVE_FEET = 19;
 /** The glow swells this much over its life. */
 const GLOW_START_SCALE = 0.8;
 const GLOW_END_SCALE = 1.15;
-/** Concentric discs, each as faint as the next, add up to a soft falloff. */
-const GLOW_STEPS = 12;
-const GLOW_UNIT_RADIUS = 16;
+const GLOW_FRAME_PX = 64;
+const RGBA = 4;
+const OPAQUE = 255;
 
 const RING_TICKS = 9;
 const RING_RADIUS = 21;
@@ -131,7 +132,7 @@ interface GlowNode {
   readonly ring: Graphics;
   /** Over the drinker: the glow and the sparks. */
   readonly over: Container;
-  readonly glow: Graphics;
+  readonly glow: Sprite;
   readonly sparks: readonly Graphics[];
   colour: number | undefined;
 }
@@ -158,14 +159,26 @@ function sparkShape(): GraphicsContext {
     .fill({ color: 0xffffff });
 }
 
-function glowShape(): GraphicsContext {
-  const glow = new GraphicsContext();
-  for (let step = GLOW_STEPS; step >= 1; step--) {
-    glow
-      .circle(0, 0, (GLOW_UNIT_RADIUS * step) / GLOW_STEPS)
-      .fill({ color: 0xffffff, alpha: 1 / GLOW_STEPS });
+/** A round white light, fading evenly to its rim. Its alpha stays zero, so in the premultiplied batch it
+ *  adds to what it covers without a blend mode of its own. */
+function glowTexture(): Texture {
+  const pixels = new Uint8Array(GLOW_FRAME_PX * GLOW_FRAME_PX * RGBA);
+  const middle = (GLOW_FRAME_PX - 1) / 2;
+  for (let y = 0; y < GLOW_FRAME_PX; y++) {
+    for (let x = 0; x < GLOW_FRAME_PX; x++) {
+      const light = OPAQUE * clamp01(1 - Math.hypot(x - middle, y - middle) / middle);
+      const at = (y * GLOW_FRAME_PX + x) * RGBA;
+      pixels.fill(light, at, at + RGBA - 1);
+    }
   }
-  return glow;
+  const source = new BufferImageSource({
+    resource: pixels,
+    width: GLOW_FRAME_PX,
+    height: GLOW_FRAME_PX,
+    alphaMode: 'premultiplied-alpha',
+    scaleMode: 'linear',
+  });
+  return new Texture({ source });
 }
 
 export class DraughtGlowLayer {
@@ -175,7 +188,8 @@ export class DraughtGlowLayer {
   private readonly seen = new Set<number>();
   private colourOfGood: ReadonlyMap<number, number> | undefined;
   /** The white shapes every sip draws in its own tint, so a company's sips triangulate nothing. */
-  private readonly shapes = { ring: ringShape(), glow: glowShape(), spark: sparkShape() };
+  private readonly shapes = { ring: ringShape(), spark: sparkShape() };
+  private glowLight: Texture | undefined;
 
   /** The nodes sit in the depth-sorted sprite layer, so what stands in front of the drinker covers them. */
   constructor(private readonly spriteLayer: Container) {}
@@ -219,18 +233,20 @@ export class DraughtGlowLayer {
     this.nodes.clear();
     this.sips.clear();
     for (const shape of Object.values(this.shapes)) shape.destroy();
+    this.glowLight?.destroy(true);
+    this.glowLight = undefined;
   }
 
   private nodeOf(id: number, colour: number): GlowNode {
     let node = this.nodes.get(id);
     if (node === undefined) {
       const ring = new Graphics(this.shapes.ring);
-      const glow = new Graphics(this.shapes.glow);
+      this.glowLight ??= glowTexture();
+      const glow = worldBatched(new Sprite(this.glowLight));
+      glow.anchor.set(0.5);
       const sparks = Array.from({ length: SPARKS }, () => new Graphics(this.shapes.spark));
       const over = new Container();
       over.addChild(glow, ...sparks);
-      // Only the glow adds light: added to the ground, the ring and sparks would lose the drink's hue.
-      glow.blendMode = 'add';
       this.spriteLayer.addChild(ring, over);
       node = { ring, over, glow, sparks, colour: undefined };
       this.nodes.set(id, node);
@@ -261,8 +277,8 @@ export class DraughtGlowLayer {
     node.over.zIndex = depth + SHADOW_DEPTH_EPS;
     node.glow.alpha = pose.glowAlpha;
     node.glow.scale.set(
-      (GLOW_HALF_WIDTH / GLOW_UNIT_RADIUS) * pose.glowScale,
-      (GLOW_HALF_HEIGHT / GLOW_UNIT_RADIUS) * pose.glowScale,
+      ((2 * GLOW_HALF_WIDTH) / GLOW_FRAME_PX) * pose.glowScale,
+      ((2 * GLOW_HALF_HEIGHT) / GLOW_FRAME_PX) * pose.glowScale,
     );
     for (let i = 0; i < node.sparks.length; i++) {
       const spark = node.sparks[i];
