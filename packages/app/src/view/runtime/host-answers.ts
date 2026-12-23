@@ -1,14 +1,15 @@
-import type {
-  ConstructionSupply,
-  Entity,
-  OpenTribute,
-  Paper,
-  SignpostReachView,
-  TradeOffer,
-  TraderView,
-  UnlockKind,
-  UnlockStatus,
-  WorkStatus,
+import {
+  type ConstructionSupply,
+  type Entity,
+  type OpenTribute,
+  type Paper,
+  type SignpostReachView,
+  TICKS_PER_SECOND,
+  type TradeOffer,
+  type TraderView,
+  type UnlockKind,
+  type UnlockStatus,
+  type WorkStatus,
 } from '@open-northland/sim';
 import type { MissionBriefingAnswer } from '@open-northland/world/game/map/mission-brief';
 import {
@@ -44,6 +45,11 @@ const NO_OFFERS: readonly TradeOffer[] = [];
 const NO_TRIBUTES: readonly OpenTribute[] = [];
 const NO_PAPERS: readonly Paper[] = [];
 const NO_PAGES: readonly number[] = [];
+/** The professions open to each settler asked about. */
+type OpenJobs = ReadonlyMap<number, ReadonlySet<number>>;
+const NO_OPEN_JOBS: OpenJobs = new Map();
+/** Selections whose open professions are kept: one list is open at a time. */
+const OPEN_JOBS_CAPACITY = 4;
 /** A read that follows the world tick by tick, as the sim answered it inline. */
 const PER_TICK = true;
 const NO_INPUTS = '';
@@ -75,6 +81,9 @@ export interface HostAnswers {
     player?: number,
   ) => UnlockStatus | undefined;
   readonly canChooseJob: (entity: number, jobType: number) => boolean;
+  /** The professions open to each of `members`, asked again once a game second: an open profession list
+   *  reads it for the whole selection. A member not answered yet is missing. */
+  readonly jobsOpenTo: (members: readonly number[]) => OpenJobs;
   /** `canChooseJob`, undefined while unanswered rather than refused. */
   readonly jobChoiceAnswer: (entity: number, jobType: number) => boolean | undefined;
   readonly askCanChooseJob: (entity: number, jobType: number) => Promise<boolean>;
@@ -128,6 +137,15 @@ function sameIds(held: ReadonlySet<number>, landed: ReadonlySet<number>): boolea
   return true;
 }
 
+function sameOpenJobs(held: OpenJobs, landed: OpenJobs): boolean {
+  if (held.size !== landed.size) return false;
+  for (const [id, jobs] of landed) {
+    const before = held.get(id);
+    if (before === undefined || !sameIds(before, jobs)) return false;
+  }
+  return true;
+}
+
 /** `briefingViewer` is the seat whose briefing pages are read, null for a viewer of every seat. */
 export function createHostAnswers(
   host: SessionHost,
@@ -168,6 +186,10 @@ export function createHostAnswers(
     same: samePlainData,
   });
   const jobChoices = cache<boolean>({ capacity: ROSTER_CAPACITY });
+  const openJobs = cache<OpenJobs>({ capacity: OPEN_JOBS_CAPACITY, same: sameOpenJobs });
+  /** The members of the last {@link HostAnswers.jobsOpenTo} read and their key: each row of a list reads
+   *  with the same array. */
+  let jobMembers: { readonly members: readonly number[]; readonly key: string } = { members: [], key: '' };
   const traders = cache<TraderView | undefined>({ same: samePlainData });
   const tradeHouses = cache<ReadonlySet<number>>({ same: sameIds });
   const tradeShips = cache<ReadonlySet<number>>({ same: sameIds });
@@ -218,6 +240,20 @@ export function createHostAnswers(
         host.unlockStatus(kind, typeId, tribe, player),
       ),
     canChooseJob: (entity, jobType) => jobChoiceAnswer(entity, jobType) === true,
+    jobsOpenTo: (members) => {
+      if (jobMembers.members !== members) jobMembers = { members, key: members.join() };
+      const second = Math.floor(host.tick / TICKS_PER_SECOND);
+      return (
+        openJobs.read(
+          jobMembers.key,
+          () =>
+            host
+              .jobsOpenTo(members as readonly Entity[])
+              .then((jobs) => new Map(members.map((id, at) => [id, new Set(jobs[at])]))),
+          `${second}`,
+        ) ?? NO_OPEN_JOBS
+      );
+    },
     jobChoiceAnswer,
     hasEarnedGood: (entity, goodType) =>
       perTick(jobChoices, `good:${entity}:${goodType}`, () =>
@@ -285,7 +321,7 @@ export function createHostAnswers(
         reach.version,
       technology: () => statuses.version,
       attachPicks: () => tradeHouses.version + tradeShips.version + vehicles.version,
-      jobChoices: () => jobChoices.version,
+      jobChoices: () => jobChoices.version + openJobs.version,
       mission: () => pages.version + missionEntities.version,
       construction: () => availabilities.version + tribeLists.version + papers.version,
     },

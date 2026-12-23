@@ -11,6 +11,7 @@ import {
   setProfessionProgression,
 } from '../../../../src/components/index.js';
 import {
+  type Entity,
   exportSaveGame,
   parseSaveGame,
   restoreSimulation,
@@ -202,6 +203,23 @@ describe('EnableJob and JobEnabled', () => {
     expect(sim.canChooseJob(trainee, CARPENTER)).toBe(false);
     grantScriptUnlock(sim.world, 'enabled', OWNER, VIKING, 'job', CARPENTER);
     expect(sim.canChooseJob(trainee, CARPENTER)).toBe(true);
+  });
+
+  it('the professions open to a group are those each member may choose, none for an id that is no settler', () => {
+    const sim = new Simulation({ seed: 1, content: cutterGatedContent() });
+    const [trainee, stranger] = [OWNER, RIVAL].map((player) => {
+      const settler = settlerAt(sim, { jobType: null, tribe: VIKING });
+      sim.world.add(settler, Owner, { player });
+      return settler;
+    });
+    if (trainee === undefined || stranger === undefined) throw new Error('two settlers were spawned');
+    grantScriptUnlock(sim.world, 'enabled', OWNER, VIKING, 'job', CARPENTER);
+    const chosen = (entity: Entity) =>
+      sim.content.jobs.map((job) => job.typeId).filter((job) => sim.canChooseJob(entity, job));
+    const open = sim.jobsOpenTo([stranger, sim.world.create(), trainee]);
+    expect(open).toEqual([chosen(stranger), [], chosen(trainee)]);
+    expect(open[0]).not.toContain(CARPENTER);
+    expect(open[2]).toContain(CARPENTER);
   });
 });
 

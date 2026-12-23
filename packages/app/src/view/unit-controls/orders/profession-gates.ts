@@ -32,8 +32,9 @@ import { enqueueUnitSelection } from './group.js';
 export interface ProfessionGateDeps {
   readonly content: ContentSet;
   readonly snapshot: () => WorldSnapshot;
-  /** The last answer, for the list the picker draws. */
-  readonly canChooseJob: (entity: number, jobType: number) => boolean;
+  /** The professions open to each of `members` at the last answer, for the list the picker draws. A
+   *  member not answered yet is missing. */
+  readonly jobsOpenTo: (members: readonly number[]) => ReadonlyMap<number, ReadonlySet<number>>;
   /** The answer as of now, for the pick that orders. */
   readonly askCanChooseJob: (entity: number, jobType: number) => Promise<boolean>;
   readonly technologyStatus?: TechnologyStatusRead | undefined;
@@ -47,19 +48,40 @@ type ProfessionGates = Pick<
   'jobVisible' | 'jobUnlocked' | 'jobBlockedReason' | 'jobGoods' | 'onSetJob'
 >;
 
+/** The selected settlers the order reaches, and the professions they hold, as one snapshot shows them. */
+interface OrderedGroup {
+  readonly snapshot: WorldSnapshot;
+  readonly ids: readonly number[];
+  readonly members: readonly number[];
+  readonly held: ReadonlySet<number>;
+}
+
 /** The profession list's rows for the selected settlers the order reaches, and the pick that changes
  *  those the sim lets take the trade. */
 export function professionGates(deps: ProfessionGateDeps): ProfessionGates {
-  const targets = (ids: readonly number[]): number[] =>
-    orderRecipients(deps.content, deps.snapshot(), ids, 'changeProfession');
-  // The row a settler shows as held is the job it is played as: an armed soldier holds his class, no
-  // picker row.
-  const currentProfession = (id: number): number | undefined => {
-    const ent = entityById(deps.snapshot(), id);
-    return ent === undefined ? undefined : playedJobType(deps.content, ent);
+  /** Kept for the snapshot it was read off: every row of the list asks for the same group. */
+  let group: OrderedGroup | null = null;
+  const groupOf = (ids: readonly number[]): OrderedGroup => {
+    const snapshot = deps.snapshot();
+    if (group !== null && group.snapshot === snapshot && group.ids === ids) return group;
+    const members = orderRecipients(deps.content, snapshot, ids, 'changeProfession');
+    const held = new Set<number>();
+    for (const id of members) {
+      const ent = entityById(snapshot, id);
+      // The row a settler shows as held is the job it is played as: an armed soldier holds his class, no
+      // picker row.
+      const job = ent === undefined ? undefined : playedJobType(deps.content, ent);
+      if (job !== undefined) held.add(job);
+    }
+    group = { snapshot, ids, members, held };
+    return group;
   };
-  const mayTake = (ids: readonly number[], jobType: number): boolean =>
-    targets(ids).some((id) => deps.canChooseJob(id, jobType));
+  const takers = (ids: readonly number[], jobType: number): number[] => {
+    const { members } = groupOf(ids);
+    const open = deps.jobsOpenTo(members);
+    return members.filter((id) => open.get(id)?.has(jobType) === true);
+  };
+  const mayTake = (ids: readonly number[], jobType: number): boolean => takers(ids, jobType).length > 0;
   const goodsContext: UnitPanelModelContext = {
     ...deps.content,
     people: deps.content,
@@ -77,11 +99,10 @@ export function professionGates(deps: ProfessionGateDeps): ProfessionGates {
   };
 
   return {
-    jobVisible: (ids, jobType) =>
-      mayTake(ids, jobType) || targets(ids).some((id) => currentProfession(id) === jobType),
+    jobVisible: (ids, jobType) => mayTake(ids, jobType) || groupOf(ids).held.has(jobType),
     jobUnlocked: mayTake,
     jobBlockedReason: (ids, jobType) => {
-      for (const id of targets(ids)) {
+      for (const id of groupOf(ids).members) {
         const ent = entityById(deps.snapshot(), id);
         if (ent === undefined) continue;
         const tribe = num((ent.components.Settler as { tribe?: unknown } | undefined)?.tribe);
@@ -99,9 +120,7 @@ export function professionGates(deps: ProfessionGateDeps): ProfessionGates {
       const goods = harvestableGoodsFor(deps.content, jobType);
       if (goods.length < 2) return [];
       const snapshot = deps.snapshot();
-      const gates = targets(ids)
-        .filter((id) => deps.canChooseJob(id, jobType))
-        .flatMap((id) => goodGateOf(snapshot, id) ?? []);
+      const gates = takers(ids, jobType).flatMap((id) => goodGateOf(snapshot, id) ?? []);
       // A good shows while any settler taking the trade may see it, and opens while any one of them may
       // gather it; the pick holds only those to it.
       const choices = goods.flatMap((good): JobGoodChoice[] => {
@@ -117,7 +136,7 @@ export function professionGates(deps: ProfessionGateDeps): ProfessionGates {
       return choices.length < 2 ? [] : choices;
     },
     onSetJob: (ids, jobType, goods) => {
-      const asked = targets(ids);
+      const asked = groupOf(ids).members;
       if (new Set(asked).size > MAX_UNIT_ORDER_MEMBERS) {
         deps.onOrderLimit?.();
         return;

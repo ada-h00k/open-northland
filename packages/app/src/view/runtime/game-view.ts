@@ -1399,7 +1399,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       technologyVersion: answers.versions.technology,
       panelAnswersVersion: answers.versions.unitPanel,
       attachPicksVersion: answers.versions.attachPicks,
-      canChooseJob: answers.canChooseJob,
+      jobsOpenTo: answers.jobsOpenTo,
       jobChoiceAnswer: answers.jobChoiceAnswer,
       askCanChooseJob: answers.askCanChooseJob,
       jobChoicesVersion: answers.versions.jobChoices,

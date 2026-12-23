@@ -63,6 +63,7 @@ export const HOST_REQUESTS = [
   'unlockStatus',
   'buildTribes',
   'canChooseJob',
+  'jobsOpenTo',
   'hasEarnedGood',
   'equipPickList',
   'equipPicksForSelection',

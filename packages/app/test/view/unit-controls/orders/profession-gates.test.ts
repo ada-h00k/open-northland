@@ -32,7 +32,7 @@ describe('profession pick', () => {
     const gates = professionGates({
       content,
       snapshot: () => snapshotOf(settlers),
-      canChooseJob: () => false,
+      jobsOpenTo: () => new Map(),
       askCanChooseJob: () => Promise.resolve(true),
       answered: createAnsweredOrders(),
       enqueue: (command) => orders.push(command),
@@ -55,7 +55,7 @@ describe('profession pick', () => {
     const gates = professionGates({
       content,
       snapshot: () => snapshot,
-      canChooseJob: () => false,
+      jobsOpenTo: () => new Map(),
       askCanChooseJob: (entity) => Promise.resolve(entity === 2),
       answered: createAnsweredOrders(),
       enqueue: (command) => orders.push(command),
@@ -68,11 +68,34 @@ describe('profession pick', () => {
   });
 });
 
+describe('profession rows', () => {
+  it('offers a trade one of the group may take and the one a member holds', () => {
+    const gates = professionGates({
+      content,
+      snapshot: () => snapshot,
+      jobsOpenTo: () => new Map([[2, new Set([JOB_HUNTER])]]),
+      askCanChooseJob: () => Promise.resolve(true),
+      answered: createAnsweredOrders(),
+      enqueue: () => undefined,
+    });
+    const rows = (ids: readonly number[]) =>
+      [JOB_HUNTER, JOB_COLLECTOR].map((job) => [gates.jobVisible(ids, job), gates.jobUnlocked(ids, job)]);
+    expect(rows([1, 2])).toEqual([
+      [true, true],
+      [true, false],
+    ]);
+    expect(rows([1])).toEqual([
+      [false, false],
+      [true, false],
+    ]);
+  });
+});
+
 describe('gathering goods page', () => {
   const gates = professionGates({
     content,
     snapshot: () => snapshot,
-    canChooseJob: () => true,
+    jobsOpenTo: (members) => new Map(members.map((id) => [id, new Set([JOB_COLLECTOR])])),
     askCanChooseJob: () => Promise.resolve(true),
     technologyStatus: (kind, typeId) =>
       kind === 'good' && typeId === GOLD ? { ...OPEN, allowed: false } : OPEN,
@@ -100,7 +123,7 @@ describe('gathering goods page', () => {
     professionGates({
       content,
       snapshot: () => snapshotOf(settlers),
-      canChooseJob: () => true,
+      jobsOpenTo: (members) => new Map(members.map((id) => [id, new Set([JOB_COLLECTOR])])),
       askCanChooseJob: () => Promise.resolve(true),
       technologyStatus: (kind, typeId, _tribe, player) =>
         kind === 'good' && typeId === GOLD && player === BARRED_SEAT ? { ...OPEN, allowed: false } : OPEN,

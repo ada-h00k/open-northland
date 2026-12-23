@@ -503,6 +503,18 @@ export class Simulation {
     return canChooseJob(this.world, { content: this.content }, needSubjectOf(this.world, entity), jobType);
   }
 
+  /** The professions a profession order may give each of `members`, in their order. */
+  jobsOpenTo(members: readonly Entity[]): number[][] {
+    const ctx = { content: this.content };
+    return members.map((entity) => {
+      if (!this.world.has(entity, Settler)) return [];
+      const subject = needSubjectOf(this.world, entity);
+      return this.content.jobs
+        .map((job) => job.typeId)
+        .filter((jobType) => canChooseJob(this.world, ctx, subject, jobType));
+    });
+  }
+
   /** Whether the settler has earned `goodType` under its tribe's `needforgood` table, the gate on
    *  gathering or making it. */
   hasEarnedGood(entity: Entity, goodType: number): boolean {

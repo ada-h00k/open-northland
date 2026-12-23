@@ -81,12 +81,12 @@ export interface UnitControlsOptions {
   readonly panelAnswersVersion?: () => number;
   /** Bumped when an attach rule's answer changes, which re-lights the picks. */
   readonly attachPicksVersion?: () => number;
-  /** The sim's own answer to whether a settler may take a trade; the picker offers a row when a selected
-   *  settler the profession order reaches may, and changes only those who may. */
-  readonly canChooseJob: (entity: number, jobType: number) => boolean;
-  /** `canChooseJob` as of now, which a profession pick awaits before it orders. */
+  /** The sim's own answer to which trades each of `members` may take; the picker offers a row when a
+   *  selected settler the profession order reaches may, and changes only those who may. */
+  readonly jobsOpenTo: (members: readonly number[]) => ReadonlyMap<number, ReadonlySet<number>>;
+  /** Whether a settler may take a trade as of now, which a profession pick awaits before it orders. */
   readonly askCanChooseJob: (entity: number, jobType: number) => Promise<boolean>;
-  /** Bumped when a `canChooseJob` answer changes, which redraws an open profession list. */
+  /** Bumped when an answer about a trade changes, which redraws an open profession list. */
   readonly jobChoicesVersion: () => number;
   /** The job-choice and attach rules' last answers, undefined while unanswered; the label beside the
    *  cursor reads them, and names the action optimistically without them. */

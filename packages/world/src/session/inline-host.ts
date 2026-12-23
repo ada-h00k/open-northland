@@ -108,6 +108,7 @@ export function inlineSessionHost(sim: Simulation, options: InlineSessionHostOpt
       Promise.resolve(sim.unlockStatus(kind, typeId, tribe, player)),
     buildTribes: (player) => Promise.resolve(sim.buildTribes(player)),
     canChooseJob: (entity, jobType) => Promise.resolve(sim.canChooseJob(entity, jobType)),
+    jobsOpenTo: (members) => Promise.resolve(sim.jobsOpenTo(members)),
     hasEarnedGood: (entity, goodType) => Promise.resolve(sim.hasEarnedGood(entity, goodType)),
     equipPickList: (entity, group) => Promise.resolve(sim.equipPickList(entity, group)),
     equipPicksForSelection: (entities) => Promise.resolve(sim.equipPicksForSelection(entities)),

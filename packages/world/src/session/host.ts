@@ -232,6 +232,8 @@ export interface SessionHost {
   /** The tribes `player` may place houses of, its own tribe first. */
   buildTribes(player: number): Promise<readonly number[]>;
   canChooseJob(entity: Entity, jobType: number): Promise<boolean>;
+  /** The professions a profession order may give each of `members`, in their order. */
+  jobsOpenTo(members: readonly Entity[]): Promise<readonly (readonly number[])[]>;
   hasEarnedGood(entity: Entity, goodType: number): Promise<boolean>;
   equipPickList(entity: Entity, group: EquipCategory): Promise<readonly EquipPickEntry[]>;
   /** The selection's equip menu: every good some of `entities` can wear and reach, with its takers. */

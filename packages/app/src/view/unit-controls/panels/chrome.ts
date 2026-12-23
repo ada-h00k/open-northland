@@ -575,7 +575,7 @@ export async function createUnitChrome(
       ...professionGates({
         content: opts.content,
         snapshot: opts.snapshot,
-        canChooseJob: opts.canChooseJob,
+        jobsOpenTo: opts.jobsOpenTo,
         askCanChooseJob: opts.askCanChooseJob,
         technologyStatus: opts.technologyStatus,
         answered: callbacks.answered,
