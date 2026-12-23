@@ -76,11 +76,11 @@ export class WorldChrome {
     if (!minifying && !enhanced) {
       if (this.linearPages.size === 0) return;
       for (const source of this.linearPages) setPageSampling(source, 'nearest');
+      this.textures.pageSamplingChanged(this.linearPages);
       this.linearPages.clear();
-      this.textures.pageSamplingChanged();
       return;
     }
-    const flipped = this.linearPages.size;
+    const flipped = new Set<TextureSource>();
     // Sprite smoothing claims every page it finds nearest, but only while minifying. The art filter
     // claims the original's pixel-art pages at any zoom and nothing else, so own art keeps the sampling
     // its loader chose from the sprite-smoothing setting.
@@ -91,17 +91,17 @@ export class WorldChrome {
         if (source.scaleMode !== 'nearest') continue; // a page someone loaded linear stays theirs
         setPageSampling(source, 'linear');
         this.linearPages.add(source);
+        flipped.add(source);
       }
     }
     // A page one condition claimed and neither still wants goes back, rather than waiting for both off.
-    let restored = false;
     for (const source of this.linearPages) {
       if (claimed(source)) continue;
       setPageSampling(source, 'nearest');
       this.linearPages.delete(source);
-      restored = true;
+      flipped.add(source);
     }
-    if (restored || this.linearPages.size !== flipped) this.textures.pageSamplingChanged();
+    this.textures.pageSamplingChanged(flipped);
   }
 
   /** Destroy the chrome quads and hand the app-owned atlas pages back at the sampling they were lent at.

@@ -82,6 +82,8 @@ export class TextureCache {
   private readonly colouredCopies = new Map<AtlasFrame, { texture: Texture; page: TextureSource }>();
   private colouredCopyBytes = 0;
   private readonly pages = new Set<TextureSource>();
+  /** The pages a copy that follows their sampling was made of. */
+  private readonly copiedPages = new WeakSet<TextureSource>();
   /** The silhouette pages among {@link pages}: coverage only, so a prescaler leaves them. */
   private readonly shadowPages = new Set<TextureSource>();
   /** Bottom-kept views of a frame, keyed by how many top pixels are hidden. Nested so the primary
@@ -107,8 +109,9 @@ export class TextureCache {
    *  by the margin. A view goes when its texture does. */
   private readonly grown = new Map<Texture, Map<number, Texture>>();
 
-  /** Bumps whenever a bind of unchanged layers would pick other textures: a shadow or ground switch or
-   *  a page sampling flip. A bake a budget turned away does not bump it: see {@link deferrals}. */
+  /** Bumps whenever a bind of unchanged layers would pick other textures or sampling: a shadow or ground
+   *  switch or a sampling flip of a page with copies. A bake a budget turned away does not bump it: see
+   *  {@link deferrals}. */
   get textureRevision(): number {
     return this.revision;
   }
@@ -215,13 +218,18 @@ export class TextureCache {
     this.revision++;
   }
 
-  /** The world pages' sampling flipped: copies that follow a page's sampling pick it up on their next
-   *  bind, and the coloured copies here, since their holders bind once. */
-  pageSamplingChanged(): void {
+  /** The sampling of `pages` flipped. Copies that follow a page's sampling pick it up on their next
+   *  bind; a page without any keeps every bind, so a view may meet new pages without one. The coloured
+   *  copies are set here, since their holders bind once. */
+  pageSamplingChanged(pages: ReadonlySet<TextureSource>): void {
     for (const { texture, page } of this.colouredCopies.values()) {
-      if (texture !== Texture.EMPTY) setPageSampling(texture.source, page.scaleMode);
+      if (pages.has(page) && texture !== Texture.EMPTY) setPageSampling(texture.source, page.scaleMode);
     }
-    this.revision++;
+    for (const page of pages) {
+      if (!this.copiedPages.has(page)) continue;
+      this.revision++;
+      return;
+    }
   }
 
   /** The ground buildings set their feet into; null draws every building as the original. */
@@ -260,6 +268,7 @@ export class TextureCache {
    * texture memory.
    */
   castSilhouette(source: TextureSource, frame: AtlasFrame, rows: number = frame.height): Texture {
+    if (!this.useSoftShadows) this.copiedPages.add(source);
     const kept = clamp(Math.round(rows), 0, frame.height);
     let byRows = this.casts.get(frame);
     if (byRows === undefined) {
@@ -361,6 +370,7 @@ export class TextureCache {
   erased(
     source: TextureSource,
     frame: AtlasFrame,
+    if (!enhanced) this.copiedPages.add(source);
     region: ErasedRegion,
     placement: FramePlacement,
   ): ErasedFrame | null {
@@ -376,6 +386,7 @@ export class TextureCache {
     if (tex === undefined) {
       tex = this.frameView(source, frame, new Rectangle(frame.x, frame.y, frame.width, frame.height));
       this.cache.set(frame, tex);
+    this.copiedPages.add(source);
     }
     return tex;
   }
@@ -500,6 +511,7 @@ export class TextureCache {
    */
   bakeReveal(
     source: TextureSource,
+    this.copiedPages.add(source);
     frame: AtlasFrame,
     times: BuildTimeSheet,
     threshold: number,

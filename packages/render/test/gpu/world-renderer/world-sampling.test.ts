@@ -56,6 +56,25 @@ describe('world sprite smoothing', () => {
     originalArt.destroy();
   });
 
+  it('asks for new binds on a flip only when a copy follows the page', () => {
+    const cache = new TextureCache();
+    const chrome = new WorldChrome(cache, false, true);
+    const drawn = atlas(cache, 'nearest');
+    const before = cache.textureRevision;
+    chrome.applyWorldSampling(0.5);
+    expect(drawn.scaleMode).toBe('linear');
+    expect(cache.textureRevision).toBe(before);
+    const copied = atlas(cache, 'nearest');
+    const frame = { x: 0, y: 0, width: 8, height: 8, offsetX: 0, offsetY: 0 };
+    cache.erased(copied, frame, [{ minX: 0, minY: 0, maxX: 4, maxY: 4 }], { scale: 1 });
+    chrome.applyWorldSampling(0.5);
+    expect(cache.textureRevision).toBeGreaterThan(before);
+    chrome.destroy();
+    cache.clear();
+    drawn.destroy();
+    copied.destroy();
+  });
+
   it('releases a page as soon as the condition that claimed it lapses', () => {
     const cache = new TextureCache();
     const ownArt = atlas(cache, 'nearest', false);
