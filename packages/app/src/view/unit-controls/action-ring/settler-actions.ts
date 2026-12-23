@@ -78,7 +78,7 @@ export async function mountSettlerActions(opts: SettlerActionsOptions): Promise<
     cleanup.push(() => tooltip.remove());
 
     // Every order bakes once; each frame's layout places only the subset the selection allows.
-    const visuals = createActionRingVisuals({
+    const visuals = await createActionRingVisuals({
       uiString: opts.uiString,
       app,
       art,

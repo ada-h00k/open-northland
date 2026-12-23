@@ -19,8 +19,12 @@ export interface IconCell {
 }
 
 export interface IconPage {
-  /** The page as an image URL, for a CSS background crop. */
+  /** The page as an object URL, for a CSS background crop; its holder revokes it. A data URL's text would
+   *  be the whole page, which the style of every glyph parses. */
   readonly url: string;
+  /** Held so the browser keeps the page decoded: the ring opens long after the bake, and would show
+   *  without its glyphs until the page loaded. */
+  readonly image: HTMLImageElement;
   readonly width: number;
   readonly height: number;
   /** Page px per canvas (screen) px of the drawn glyph: the bake's oversample over the ring scale. */
@@ -34,12 +38,12 @@ export interface IconPage {
  * an integer oversample, where every alpha is 0 or 255 and the colours are exact, and the browser's
  * linear downscale smooths the rims.
  */
-export function bakeIconPage(
+export async function bakeIconPage(
   app: Application,
   art: GuiArt,
   frameNames: readonly GuiFrameName[],
   scale: number,
-): IconPage | null {
+): Promise<IconPage | null> {
   const ss = oversampleFor(scale, app.renderer.resolution, MIN_SUPERSAMPLE, MAX_SUPERSAMPLE);
   const made = [...new Set(frameNames)].flatMap((name) => {
     const sprite = makeGuiSprite(art, guiFrameIndex(name), { defaultPalette: 'context', colorKey: 'round' });
@@ -80,8 +84,14 @@ export function bakeIconPage(
   canvas.height = read.height;
   const context = canvas.getContext('2d');
   if (context === null) return null;
-  const image = context.createImageData(read.width, read.height);
-  image.data.set(read.pixels);
-  context.putImageData(image, 0, 0);
-  return { url: canvas.toDataURL(), width, height, pagePxPerCanvasPx: ss / scale, cells };
+  const pixels = context.createImageData(read.width, read.height);
+  pixels.data.set(read.pixels);
+  context.putImageData(pixels, 0, 0);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+  if (blob === null) return null;
+  const image = new Image();
+  image.src = URL.createObjectURL(blob);
+  // A page that fails to decode here is left for the ring's own style to load.
+  await image.decode().catch(() => undefined);
+  return { url: image.src, image, width, height, pagePxPerCanvasPx: ss / scale, cells };
 }

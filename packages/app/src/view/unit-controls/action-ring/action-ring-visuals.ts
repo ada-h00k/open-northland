@@ -73,10 +73,10 @@ export interface ActionRingVisuals {
  * The order buttons as DOM elements, one per command, placed from the layout each frame. The glyphs are
  * baked once onto one page from the GUI atlas; without it each button is a flat disc at the same geometry.
  */
-export function createActionRingVisuals(deps: ActionRingVisualsDeps): ActionRingVisuals {
+export async function createActionRingVisuals(deps: ActionRingVisualsDeps): Promise<ActionRingVisuals> {
   const { app, art, scale, layer } = deps;
 
-  const bake = (): IconPage | null =>
+  const bake = async (): Promise<IconPage | null> =>
     art === null
       ? null
       : bakeIconPage(
@@ -87,13 +87,19 @@ export function createActionRingVisuals(deps: ActionRingVisualsDeps): ActionRing
         );
   /** Mutable: a live DPR change replaces the page at the new density. */
   let page: IconPage | null = null;
+  const dropPage = (): void => {
+    if (page !== null) URL.revokeObjectURL(page.url);
+  };
   /** Every glyph reads the page off the layer, so a re-bake writes one URL. */
   const setPage = (next: IconPage | null): void => {
     if (next === null) return;
-    page = next;
     layer.style.setProperty('--ring-page', `url("${next.url}")`);
+    dropPage();
+    page = next;
   };
-  setPage(bake());
+  /** The renderer resolution the page was baked at; a DPR change re-bakes it at the next placement. */
+  let bakedResolution = app.renderer.resolution;
+  setPage(await bake());
 
   const visuals: ButtonVisual[] = deps.commands.map((command) => {
     const button = document.createElement('button');
@@ -124,11 +130,17 @@ export function createActionRingVisuals(deps: ActionRingVisualsDeps): ActionRing
   });
   const visualByCommand = new Map(visuals.map((v) => [v.command, v]));
 
-  /** The renderer resolution the page was baked at; a DPR change re-bakes it at the next placement. */
-  let bakedResolution = app.renderer.resolution;
-  const rebake = (): void => {
-    bakedResolution = app.renderer.resolution;
-    setPage(bake());
+  let disposed = false;
+  /** The buttons keep the old page until the new one is ready. */
+  const rebake = async (): Promise<void> => {
+    const resolution = app.renderer.resolution;
+    bakedResolution = resolution;
+    const next = await bake();
+    if (next !== null && (disposed || bakedResolution !== resolution)) {
+      URL.revokeObjectURL(next.url);
+      return;
+    }
+    setPage(next);
     for (const v of visuals) v.placed = '';
   };
 
@@ -151,7 +163,7 @@ export function createActionRingVisuals(deps: ActionRingVisualsDeps): ActionRing
 
   return {
     placeLayout(layout, screen, withheld): void {
-      if (app.renderer.resolution !== bakedResolution) rebake();
+      if (app.renderer.resolution !== bakedResolution) void rebake();
       pass++;
       layout.buttons.forEach((placed, index) => {
         const v = visualByCommand.get(placed.command);
@@ -186,6 +198,8 @@ export function createActionRingVisuals(deps: ActionRingVisualsDeps): ActionRing
     },
     hideAll,
     dispose(): void {
+      disposed = true;
+      dropPage();
       for (const unmark of unmarks) unmark();
       for (const v of visuals) v.button.remove();
     },
