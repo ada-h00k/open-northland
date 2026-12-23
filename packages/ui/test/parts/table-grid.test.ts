@@ -63,6 +63,52 @@ describe('table grid', () => {
     expect(grid.sort()).toEqual({ column: 'count', descending: false });
   });
 
+  it('brings a row into view by scrolling with the figures given while it was out of view', () => {
+    const LINES = 200;
+    const ROW_PX = 28;
+    const VIEW_PX = 10 * ROW_PX;
+    const linesOf = (more: number): Line[] =>
+      Array.from({ length: LINES }, (_, at) => ({ key: `line ${at}`, count: LINES - at + more }));
+    const grid = mount();
+    Object.defineProperty(grid.element, 'clientHeight', { value: VIEW_PX });
+    const scrollTo = (px: number): void => {
+      grid.element.scrollTop = px;
+      grid.element.dispatchEvent(new Event('scroll'));
+    };
+    const lastRow = (): string | null | undefined =>
+      [...grid.element.querySelectorAll('.on-grid__row')].at(-1)?.textContent;
+    const bottom = LINES * ROW_PX - VIEW_PX;
+    grid.update(linesOf(0));
+    scrollTo(bottom);
+    expect(lastRow()).toBe(`line ${LINES - 1}1`);
+    scrollTo(0);
+    expect(keys(grid)).not.toContain(`line ${LINES - 1}`);
+    grid.update(linesOf(1));
+    scrollTo(bottom);
+    expect(lastRow()).toBe(`line ${LINES - 1}2`);
+  });
+
+  it('leaves the rows that keep their place in the document while others come, go and swap', async () => {
+    const grid = mount('Nothing');
+    const lines = (...names: string[]): Line[] => names.map((key, at) => ({ key, count: names.length - at }));
+    grid.update(lines('axe', 'bow', 'club', 'dirk', 'spear'));
+    const taken: string[] = [];
+    const watch = new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.removedNodes) taken.push(node.textContent ?? '');
+    });
+    watch.observe(grid.element, { childList: true });
+    grid.thaw();
+    grid.update(lines('bow', 'axe', 'club', 'sling', 'spear'));
+    await Promise.resolve();
+    watch.disconnect();
+    expect(keys(grid)).toEqual(['bow', 'axe', 'club', 'sling', 'spear']);
+    expect(taken.map((text) => text.replace(/\d+$/, '')).sort()).toEqual(['bow', 'dirk']);
+    grid.update([]);
+    expect(keys(grid)).toEqual([]);
+    expect(grid.element.lastElementChild?.textContent).toBe('Nothing');
+  });
+
   it('puts a member that appears right under its group, not at the end', () => {
     const grid = mount();
     const groups = [

@@ -92,8 +92,9 @@ export interface TableGrid<R, K extends string | number> {
 const ROW_PX = 28;
 /** Rows attached beyond each edge of the visible strip, so a wheel turn shows written rows at once. */
 const ROW_MARGIN = 8;
-/** Rows attached before the table's height is known. */
-const ROWS_BEFORE_MEASURE = 40;
+/** Rows attached before the table's height is known: about a view of them, as the measure attaches the rest
+ *  before the frame paints. */
+const ROWS_BEFORE_MEASURE = 24;
 const PAGE_ROWS = 10;
 
 interface RowView<R> {
@@ -102,6 +103,8 @@ interface RowView<R> {
   row: R;
   /** The class {@link TableGridSpec.rowClass} gave the row last. */
   extra: string | null;
+  /** The listing the cells were last written in; 0 for none yet. */
+  written: number;
 }
 
 export function createTableGrid<R, K extends string | number>(spec: TableGridSpec<R, K>): TableGrid<R, K> {
@@ -129,9 +132,19 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
   /** The keyboard's row, an index into `order`; -1 for none. */
   let active = -1;
   const views = new Map<K, RowView<R>>();
-  let attached: readonly K[] = [];
+  let attached: readonly HTMLElement[] = [];
   /** Per column, whether the table's width leaves it out. */
   let collapsed: readonly boolean[] = [];
+  /** Counts the listings of the rows: a row attached again in the same one keeps its cells. */
+  let listing = 0;
+  /** The table's scroll and the height it shows, as last measured: reading them on every update would
+   *  force a layout. 0 px before the table was laid out. */
+  let scrollTop = 0;
+  let viewPx = 0;
+  const measure = (): void => {
+    scrollTop = root.scrollTop;
+    viewPx = root.clientHeight;
+  };
 
   const heads = spec.columns.map((column) => {
     const cell = element(column.compare === undefined ? 'span' : 'button', 'on-grid__th');
@@ -200,7 +213,7 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
       node.append(cell);
       return cell;
     });
-    const view: RowView<R> = { element: node, cells, row, extra: null };
+    const view: RowView<R> = { element: node, cells, row, extra: null, written: 0 };
     hideCollapsed(view);
     onPress(node, (event) => {
       const at = order?.indexOf(spec.keyOf(view.row)) ?? -1;
@@ -242,20 +255,10 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
     else setAttribute(view.element, 'aria-expanded', String(expanded));
   };
 
-  const viewPx = (): number => root.clientHeight;
-
   const attach = (): void => {
     const keys = order ?? [];
-    const range = attachedRange(
-      root.scrollTop,
-      viewPx(),
-      ROW_PX,
-      keys.length,
-      ROW_MARGIN,
-      ROWS_BEFORE_MEASURE,
-    );
+    const range = attachedRange(scrollTop, viewPx, ROW_PX, keys.length, ROW_MARGIN, ROWS_BEFORE_MEASURE);
     const nodes: HTMLElement[] = [];
-    const shown: K[] = [];
     for (let at = range.first; at <= range.last; at++) {
       const key = keys[at];
       const row = key === undefined ? undefined : byKey.get(key);
@@ -265,20 +268,33 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
         view = buildRow(row);
         views.set(key, view);
       }
-      view.row = row;
-      writeRow(view, key);
+      if (view.written !== listing) {
+        view.written = listing;
+        view.row = row;
+        writeRow(view, key);
+      }
       nodes.push(view.element);
-      shown.push(key);
     }
     padTop.style.height = `${Math.max(0, range.first) * ROW_PX}px`;
     padBottom.style.height = `${Math.max(0, keys.length - range.last - 1) * ROW_PX}px`;
     emptyNote.hidden = keys.length > 0;
-    const moved = shown.length !== attached.length || shown.some((key, index) => key !== attached[index]);
-    if (moved) {
-      const focused = document.activeElement;
-      root.replaceChildren(head, padTop, ...nodes, ...tail);
-      if (focused instanceof HTMLElement && root.contains(focused)) focused.focus({ preventScroll: true });
-      attached = shown;
+    place(nodes);
+  };
+
+  /** Show `nodes` as the table's rows. Only the rows out of place move, as one taken out and put back is
+   *  styled and laid out again. */
+  const place = (nodes: readonly HTMLElement[]): void => {
+    const focused = document.activeElement;
+    const kept = new Set(nodes);
+    for (const node of attached) if (!kept.has(node)) node.remove();
+    let next = padTop.nextSibling;
+    for (const node of nodes) {
+      if (node === next) next = node.nextSibling;
+      else root.insertBefore(node, next);
+    }
+    attached = nodes;
+    if (focused !== document.activeElement && focused instanceof HTMLElement && root.contains(focused)) {
+      focused.focus({ preventScroll: true });
     }
   };
 
@@ -306,6 +322,7 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
       }) ?? null;
     for (const key of views.keys()) if (!byKey.has(key)) views.delete(key);
     active = activeKey === undefined ? -1 : order.indexOf(activeKey);
+    listing += 1;
     showSort();
     attach();
   };
@@ -320,13 +337,17 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
       if (view !== undefined) setClass(view.element, 'on-grid__row--active', changed === key);
     }
     if (scroll && index >= 0) {
-      const next = scrollToRow(index, root.scrollTop, viewPx(), ROW_PX, head.offsetHeight);
-      if (next !== root.scrollTop) root.scrollTop = next;
+      measure();
+      // Read with the measure: the pads keep the rows' whole height, whichever rows are attached.
+      const whole = root.scrollHeight <= viewPx;
+      const next = scrollToRow(index, scrollTop, viewPx, ROW_PX, head.offsetHeight);
+      if (next !== scrollTop) {
+        root.scrollTop = next;
+        scrollTop = root.scrollTop;
+      }
       attach();
       // A table laid out whole inside its owner's scroll brings the row into that view instead.
-      if (root.scrollHeight <= root.clientHeight && key !== undefined) {
-        views.get(key)?.element.scrollIntoView?.({ block: 'nearest' });
-      }
+      if (whole && key !== undefined) views.get(key)?.element.scrollIntoView?.({ block: 'nearest' });
     }
   };
 
@@ -334,6 +355,7 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
   const showTop = (): void => {
     if (root.scrollHeight > root.clientHeight) {
       root.scrollTop = 0;
+      scrollTop = 0;
       attach();
       return;
     }
@@ -379,11 +401,17 @@ export function createTableGrid<R, K extends string | number>(spec: TableGridSpe
     // A table laid out whole in its owner's scroll grows as its pads take the rows' height, so a new
     // height attaches the rows it now shows.
     new ResizeObserver(() => {
+      // A table out of view keeps the columns and the strip it showed, ready to show again.
+      if (root.clientHeight === 0) return;
+      measure();
       fitColumns(root.clientWidth);
       attach();
     }).observe(root);
   }
-  root.addEventListener('scroll', () => attach());
+  root.addEventListener('scroll', () => {
+    measure();
+    attach();
+  });
   root.addEventListener('keydown', (event) => {
     if (event.target !== root || !onKey(event)) return;
     event.preventDefault();
