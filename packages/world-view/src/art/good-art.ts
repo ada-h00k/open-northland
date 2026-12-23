@@ -63,23 +63,29 @@ export async function goodIconSource(
 }
 
 /** Sheets being decoded, shared by the icons one panel asks for together; a decoded sheet is not kept. */
-const decoding = new Map<string, Promise<HTMLImageElement>>();
+const decoding = new Map<string, Promise<ImageBitmap>>();
 const pictures = createStaticPictures();
 /** Each frame's crop by its sheet and rect, so a sheet is decoded only for a frame not yet cut. */
 const crops = new Map<string, Promise<GoodIconSource>>();
 
-function loadSheet(url: string): Promise<HTMLImageElement> {
+function loadSheet(url: string): Promise<ImageBitmap> {
   let pending = decoding.get(url);
   if (pending === undefined) {
-    const image = new Image();
-    image.src = url;
-    pending = image
-      .decode()
-      .then(() => image)
-      .finally(() => decoding.delete(url));
+    pending = decodeSheet(url).finally(() => decoding.delete(url));
     decoding.set(url, pending);
   }
   return pending;
+}
+
+/** Decodes off the page: drawing from an image element decodes its whole sheet again on the page, a long
+ *  task for one icon. */
+async function decodeSheet(url: string): Promise<ImageBitmap> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const sheet = await createImageBitmap(await response.blob());
+  // The icons waiting for the sheet cut their frames as this resolves, before the next task runs.
+  setTimeout(() => sheet.close());
+  return sheet;
 }
 
 /**
@@ -171,7 +177,8 @@ export function createGoodIconPainter(
     }
     pending
       .then((source) => {
-        if (source !== null && frame.isConnected) frame.style.cssText = goodIconStyle(source, boxPx);
+        // A frame off the page for now is filled too: a table takes a scrolled row out and puts it back.
+        if (source !== null) frame.style.cssText = goodIconStyle(source, boxPx);
       })
       .catch((error: unknown) => diag.warn('hud', `good icon ${goodId}: ${String(error)}`));
   };

@@ -11,23 +11,34 @@ const SHEET: GoodIconSource = {
 const pack = { goodIconSource: () => SHEET } as unknown as PresentationPack;
 
 const draws: unknown[][] = [];
+/** Whether the decoded sheet can still be drawn from. */
+let sheetOpen = true;
 
 describe('good icon pictures', () => {
   beforeEach(() => {
     // The canvas pictures are drawn on is made once and kept by its module.
     vi.resetModules();
-    vi.stubGlobal(
-      'Image',
-      class {
-        src = '';
-        decode = () => Promise.resolve();
-      },
+    draws.length = 0;
+    sheetOpen = true;
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response('sheet')));
+    vi.stubGlobal('createImageBitmap', () =>
+      Promise.resolve({
+        close: () => {
+          sheetOpen = false;
+        },
+      }),
     );
     const canvas = {
       width: 0,
       height: 0,
       toDataURL: () => 'data:crop',
-      getContext: () => ({ canvas, drawImage: (...args: unknown[]) => draws.push(args.slice(1)) }),
+      getContext: () => ({
+        canvas,
+        drawImage: (...args: unknown[]) => {
+          expect(sheetOpen).toBe(true);
+          draws.push(args.slice(1));
+        },
+      }),
     };
     vi.stubGlobal('document', { createElement: () => canvas });
   });
@@ -51,12 +62,8 @@ describe('good icon pictures', () => {
   it('draws from the sheet it could not cut, and reports it only from a page still there', async () => {
     vi.useFakeTimers();
     try {
-      vi.stubGlobal(
-        'Image',
-        class {
-          src = '';
-          decode = () => Promise.reject(new DOMException('cannot be decoded', 'EncodingError'));
-        },
+      vi.stubGlobal('createImageBitmap', () =>
+        Promise.reject(new DOMException('cannot be decoded', 'InvalidStateError')),
       );
       const { diag } = await import('@open-northland/platform/log');
       const warn = vi.spyOn(diag, 'warn').mockImplementation(() => undefined);
@@ -68,5 +75,24 @@ describe('good icon pictures', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('fills a frame that is off the page while its picture arrives', async () => {
+    const { createGoodIconPainter } = await import('../../src/art/good-art.js');
+    const frame = { isConnected: false, style: { cssText: '' } };
+    createGoodIconPainter(pack, null)(frame as unknown as HTMLElement, 'wood', 24);
+    await vi.waitFor(() => expect(frame.style.cssText).toContain('data:crop'));
+  });
+
+  it('cuts every icon asked for together from one decode of their sheet before letting it go', async () => {
+    const { goodIconPicture } = await import('../../src/art/good-art.js');
+    const beside = { ...SHEET, rect: { ...SHEET.rect, x: 80 } };
+    const two = {
+      goodIconSource: (good: string) => (good === 'wood' ? SHEET : beside),
+    } as unknown as PresentationPack;
+    await Promise.all(['wood', 'stone'].map((good) => goodIconPicture(good, two, null)));
+    expect(draws.map(([x]) => x)).toEqual([40, 80]);
+    await new Promise((done) => setTimeout(done));
+    expect(sheetOpen).toBe(false);
   });
 });
