@@ -1,10 +1,11 @@
 import { entityById, type WorldSnapshot } from '@open-northland/sim';
-import { BufferImageSource, type Container, Sprite, Texture } from 'pixi.js';
+import { type Container, Sprite } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import { readsMending } from '../../data/scene/snapshot-readers/index.js';
 import type { DrawnGeometry, DrawnWalker } from '../sprite-pool/index.js';
+import { PaintedSheet } from '../textures/painted-sheet.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { retireUndrawn } from './retained-pool.js';
 import { WalkerHits } from './walker-hits.js';
@@ -66,8 +67,11 @@ export interface MendingGlowFrame {
  * through the world batch off one frame.
  */
 export class MendingGlowLayer {
-  private source: BufferImageSource | undefined;
-  private texture: Texture | undefined;
+  private readonly sheet = new PaintedSheet(() => ({
+    pixels: glowFrame(),
+    frameWidth: GLOW_FRAME_PX,
+    frameHeight: GLOW_FRAME_PX,
+  }));
   private readonly nodes = new Map<number, Sprite>();
   private readonly seen = new Set<number>();
   private readonly mending = new WalkerHits((snapshot, ref) => {
@@ -96,35 +100,19 @@ export class MendingGlowLayer {
   destroy(): void {
     for (const node of this.nodes.values()) destroyNode(node);
     this.nodes.clear();
-    this.texture?.destroy();
-    this.texture = undefined;
-    this.source?.destroy();
-    this.source = undefined;
+    this.sheet.destroy();
   }
 
   private nodeOf(ref: number): Sprite {
     let glow = this.nodes.get(ref);
     if (glow !== undefined) return glow;
-    glow = worldBatched(new Sprite(this.glowTexture()));
+    glow = worldBatched(new Sprite(this.sheet.frame()));
     glow.anchor.set(0.5);
     glow.width = GLOW_WIDTH;
     glow.height = GLOW_HEIGHT;
     this.spriteLayer.addChild(glow);
     this.nodes.set(ref, glow);
     return glow;
-  }
-
-  private glowTexture(): Texture {
-    if (this.texture !== undefined) return this.texture;
-    this.source = new BufferImageSource({
-      resource: glowFrame(),
-      width: GLOW_FRAME_PX,
-      height: GLOW_FRAME_PX,
-      alphaMode: 'premultiplied-alpha',
-      scaleMode: 'linear',
-    });
-    this.texture = new Texture({ source: this.source });
-    return this.texture;
   }
 }
 
