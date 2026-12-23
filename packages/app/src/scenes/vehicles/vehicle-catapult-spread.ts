@@ -1,11 +1,12 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { VEHICLE_CATAPULT } from '@open-northland/content/catalog/ids/index';
 import { hexDistanceBetween } from '@open-northland/data';
-import { components, type Simulation } from '@open-northland/sim';
+import type { Simulation } from '@open-northland/sim';
 import { ENEMY_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding } from '@open-northland/world/game/sandbox/index';
 import { ownVehicles } from '../sandbox-queries.js';
 import { openingCamera } from '../setting.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 import { type CatapultPost, crewedCatapult } from './fleet.js';
 
@@ -34,13 +35,10 @@ const RUN_TICKS = 900;
 /** Between the battery and the hut. */
 const CAMERA_AT = { hx: 18, hy: 18 } as const;
 
-const { Health } = components;
-
 function build(sim: Simulation): void {
   for (const post of BATTERY) crewedCatapult(sim, post);
   const hut = placeBuiltSandboxBuilding(sim, ENEMY_HUT[0], ENEMY_HUT[1], ENEMY_HUT[2], ENEMY_PLAYER);
-  sim.world.mut(hut, Health).hitpoints = TOUGH_HUT_HITPOINTS;
-  sim.world.mut(hut, Health).max = TOUGH_HUT_HITPOINTS;
+  toughen(sim, hut, TOUGH_HUT_HITPOINTS);
 }
 
 export const vehicleCatapultSpreadScene: SceneDefinition = {

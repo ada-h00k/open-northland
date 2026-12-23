@@ -3,6 +3,7 @@ import type { Entity, Simulation } from '@open-northland/sim';
 import { cellAnchorNode, components, nodeOfPosition, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const MAP_W = 28;
@@ -30,9 +31,7 @@ const { Health, Owner, Position, Projectile, Settler, SettlerProgress, Stance } 
 function build(sim: Simulation): void {
   for (const lane of LANES) {
     const target = spawnSettlerDirect(sim, ARMED.shortSword, lane.target.x, lane.target.y, ENEMY_PLAYER);
-    const health = sim.world.mut(target, Health);
-    health.hitpoints = TARGET_HITPOINTS;
-    health.max = TARGET_HITPOINTS;
+    toughen(sim, target, TARGET_HITPOINTS);
     const stance = sim.world.mut(target, Stance);
     stance.mode = systems.MILITARY_MODE.IGNORE;
     stance.anchorCell = null;

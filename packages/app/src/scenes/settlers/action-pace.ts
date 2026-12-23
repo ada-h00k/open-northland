@@ -12,6 +12,7 @@ import {
   type SandboxPerson,
   spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const { ActionPace, Felling, Health, Owner, Position, Settler, Stance, WorkFlag } = components;
@@ -40,9 +41,7 @@ const treeCell = (band: number) => ({ x: FLAG_X + TREE_DX, y: bandY(band) + WORK
 
 function sturdy(sim: Simulation, x: number, y: number, owner: number): Entity {
   const e = spawnSettlerDirect(sim, ARMED.shortSword, x, y, owner);
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = HITPOINTS;
-  health.max = HITPOINTS;
+  toughen(sim, e, HITPOINTS);
   return e;
 }
 

@@ -18,6 +18,7 @@ import {
   spawnSandboxSettler,
 } from '@open-northland/world/game/sandbox/index';
 import { alarmedTowers, garrisonOf } from '../sandbox-queries.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /** The headless twin's sandbox content arms only the viking towers; the browser's extracted content arms
@@ -64,9 +65,7 @@ function build(sim: Simulation): void {
     TARGET_AT.y,
     ENEMY_PLAYER,
   );
-  const health = sim.world.mut(target, Health);
-  health.hitpoints = TARGET_HITPOINTS;
-  health.max = TARGET_HITPOINTS;
+  toughen(sim, target, TARGET_HITPOINTS);
   for (const { tribe, ref, at, crowd } of TOWERS) {
     const tower = placeBuiltSandboxBuilding(sim, ref, at.x, at.y, HUMAN_PLAYER, { tribe });
     for (let i = 0; i < shelterCapacityById(ref); i++) {

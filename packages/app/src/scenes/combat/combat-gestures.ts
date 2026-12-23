@@ -13,6 +13,7 @@ import {
 } from '@open-northland/world/game/sandbox/index';
 import { holdsSometimeDuring } from '../runtime.js';
 import { goodBySlug } from '../sandbox-queries.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const { Carrying, CurrentAtomic, Health, Owner, Settler, Stance } = components;
@@ -32,9 +33,7 @@ const MELEE_GAP = 1;
 const BOW_GAP = 9;
 
 function sturdy(sim: Simulation, e: Entity): Entity {
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = HITPOINTS;
-  health.max = HITPOINTS;
+  toughen(sim, e, HITPOINTS);
   return e;
 }
 

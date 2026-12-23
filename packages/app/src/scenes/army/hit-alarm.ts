@@ -20,6 +20,7 @@ import {
 } from '@open-northland/world/game/sandbox/index';
 import { holdsSometimeDuring } from '../runtime.js';
 import { enemyLivingSettlers } from '../sandbox-queries.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -45,7 +46,7 @@ const SOLDIER_ROWS: readonly number[] = [ROW - 1, ROW, ROW + 1];
 const MARK_HITPOINTS = 100_000;
 const RUN_TICKS = 700;
 
-const { Engagement, Fleeing, Health, Owner, Position, Settler, Stance } = components;
+const { Engagement, Fleeing, Owner, Position, Settler, Stance } = components;
 
 function setStance(sim: Simulation, e: Entity, mode: MilitaryMode): void {
   const stance = sim.world.mut(e, Stance);
@@ -55,8 +56,7 @@ function setStance(sim: Simulation, e: Entity, mode: MilitaryMode): void {
 
 function build(sim: Simulation): void {
   const woman = spawnSettlerDirect(sim, CIVILIAN.woman, WOMAN_AT.x, WOMAN_AT.y, HUMAN_PLAYER);
-  sim.world.mut(woman, Health).hitpoints = MARK_HITPOINTS;
-  sim.world.mut(woman, Health).max = MARK_HITPOINTS;
+  toughen(sim, woman, MARK_HITPOINTS);
   spawnSettlerDirect(sim, JOB_HUNTER, HUNTER_AT.x, HUNTER_AT.y, HUMAN_PLAYER); // IGNORE by trade
   const steady = spawnSettlerDirect(sim, JOB_CIVILIST, STEADY_AT.x, STEADY_AT.y, HUMAN_PLAYER);
   setStance(sim, steady, systems.MILITARY_MODE.DEFEND);

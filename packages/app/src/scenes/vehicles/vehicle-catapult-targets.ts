@@ -17,6 +17,7 @@ import {
 } from '@open-northland/world/game/sandbox/index';
 import { enemyBuildings, labelledSceneSettler, labelSceneSettler, ownVehicles } from '../sandbox-queries.js';
 import { openingCamera } from '../setting.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 import { crewedCatapult } from './fleet.js';
 
@@ -56,12 +57,10 @@ const { Health, Position } = components;
 
 function build(sim: Simulation): void {
   const catapult = crewedCatapult(sim, POST);
-  sim.world.mut(catapult, Health).hitpoints = TOUGH_HULL_HITPOINTS;
-  sim.world.mut(catapult, Health).max = TOUGH_HULL_HITPOINTS;
+  toughen(sim, catapult, TOUGH_HULL_HITPOINTS);
   sim.enqueue(playerCommand(HUMAN_PLAYER, { kind: 'setVehicleStance', vehicle: catapult, stance: 'attack' }));
   const tower = placeBuiltSandboxBuilding(sim, ENEMY_TOWER[0], ENEMY_TOWER[1], ENEMY_TOWER[2], ENEMY_PLAYER);
-  sim.world.mut(tower, Health).hitpoints = TOWER_HITPOINTS;
-  sim.world.mut(tower, Health).max = TOWER_HITPOINTS;
+  toughen(sim, tower, TOWER_HITPOINTS);
   const archer = spawnSandboxSettlerDirect(
     sim,
     ARMED.shortBow,

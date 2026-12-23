@@ -24,6 +24,7 @@ import { ownerPlayerOf } from '@open-northland/world/game/snapshot/base';
 import { GATHERER_BY_GOOD, VILLAGE, WAREHOUSE_IDS } from '../sandbox/placements.js';
 import { membersOf } from '../sandbox-queries.js';
 import { groundWithWater } from '../setting.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition, SceneStage, StageOrder } from '../types.js';
 
 /**
@@ -109,7 +110,7 @@ const ZOOM_NEAR = 1;
 const ZOOM_MID = 0.6;
 const ZOOM_FAR = 0.35;
 
-const { Health, Stance } = components;
+const { Stance } = components;
 
 function buildCity(sim: Simulation): void {
   for (const [ox, oy] of VILLAGE_ORIGINS) {
@@ -157,9 +158,7 @@ function standFirm(sim: Simulation, e: Entity): void {
   const stance = sim.world.mut(e, Stance);
   stance.mode = systems.MILITARY_MODE.IGNORE;
   stance.anchorCell = null;
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = TARGET_HITPOINTS;
-  health.max = TARGET_HITPOINTS;
+  toughen(sim, e, TARGET_HITPOINTS);
 }
 
 function build(sim: Simulation): void {

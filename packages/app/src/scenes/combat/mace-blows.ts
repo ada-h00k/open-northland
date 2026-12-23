@@ -5,6 +5,7 @@ import type { HalfCellNode, Simulation } from '@open-northland/sim';
 import { cellAnchorNode, components, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import { ARMED, type SoldierSpawn, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const { Health, Owner, Settler, Stance } = components;
@@ -29,9 +30,7 @@ function spawnSturdy(
   tribe: number,
 ) {
   const e = spawnSettlerAtNode(sim, soldier, node, owner, tribe);
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = HITPOINTS;
-  health.max = HITPOINTS;
+  toughen(sim, e, HITPOINTS);
   return e;
 }
 

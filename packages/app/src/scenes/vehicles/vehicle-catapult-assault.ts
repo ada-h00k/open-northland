@@ -19,6 +19,7 @@ import {
 } from '@open-northland/world/game/sandbox/index';
 import { enemyBuildings, ownVehicles } from '../sandbox-queries.js';
 import { openingCamera, standPalisade } from '../setting.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 import { type CatapultPost, crewedCatapult, ORDER_SEQUENCE } from './fleet.js';
 
@@ -111,8 +112,7 @@ function build(sim: Simulation): void {
     );
   }
   const tower = placeBuiltSandboxBuilding(sim, ENEMY_TOWER[0], ENEMY_TOWER[1], ENEMY_TOWER[2], ENEMY_PLAYER);
-  sim.world.mut(tower, Health).hitpoints = TOWER_HITPOINTS;
-  sim.world.mut(tower, Health).max = TOWER_HITPOINTS;
+  toughen(sim, tower, TOWER_HITPOINTS);
   for (const [x, y] of ENEMY_SWORDSMEN) {
     const swordsman = spawnSandboxSettlerDirect(sim, ARMED.shortSword, x, y, ENEMY_PLAYER, {
       hitpoints: SWORDSMAN_HITPOINTS,

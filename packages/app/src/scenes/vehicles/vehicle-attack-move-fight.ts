@@ -5,6 +5,7 @@ import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding } from '@open-northland/world/game/sandbox/index';
 import { enemyBuildings, ownVehicles } from '../sandbox-queries.js';
 import { openingCamera } from '../setting.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 import { crewedCatapult, ORDER_SEQUENCE } from './fleet.js';
 
@@ -40,7 +41,7 @@ const RUN_TICKS = 400;
 /** Between the catapult and the tower. */
 const CAMERA_AT = { hx: 26, hy: 18 } as const;
 
-const { Building, Health, Vehicle } = components;
+const { Building, Vehicle } = components;
 
 function build(sim: Simulation): void {
   const catapult = crewedCatapult(sim, POST);
@@ -49,8 +50,7 @@ function build(sim: Simulation): void {
     [ENEMY_TOWER, TOWER_HITPOINTS],
   ] as const) {
     const building = placeBuiltSandboxBuilding(sim, id, x, y, ENEMY_PLAYER);
-    sim.world.mut(building, Health).hitpoints = hitpoints;
-    sim.world.mut(building, Health).max = hitpoints;
+    toughen(sim, building, hitpoints);
   }
   sim.enqueueAt(
     playerCommand(HUMAN_PLAYER, {

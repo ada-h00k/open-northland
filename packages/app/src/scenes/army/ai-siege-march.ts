@@ -17,6 +17,7 @@ import {
   spawnVehicleDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { openingCamera } from '../setting.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 // The red AI seat sends its first wave across the map: four catapults, the fewest that make a siege
@@ -96,7 +97,7 @@ const RUN_TICKS = 5000;
 /** Past the HQ's fall. Measured: every check holds from about tick 1700 through at least 7000. */
 const BAND_RUN_TICKS = 2400;
 
-const { Building, Health, isAboardVehicle, Owner, Settler, Vehicle, vehicleCommander } = components;
+const { Building, isAboardVehicle, Owner, Settler, Vehicle, vehicleCommander } = components;
 
 interface SiegeSetup {
   /** Overrides the HQ's hitpoints, so it outlasts the men's first blows. */
@@ -124,9 +125,7 @@ function buildWith({ headquartersHitpoints, band = [] }: SiegeSetup): (sim: Simu
       HUMAN_PLAYER,
     );
     if (headquartersHitpoints !== undefined) {
-      const health = sim.world.mut(hq, Health);
-      health.hitpoints = headquartersHitpoints;
-      health.max = headquartersHitpoints;
+      toughen(sim, hq, headquartersHitpoints);
     }
     for (const [x, y] of TOWER_ARCHER_STARTS) {
       const archer = spawnSettlerDirect(sim, ARMED.shortBow, x, y, HUMAN_PLAYER);

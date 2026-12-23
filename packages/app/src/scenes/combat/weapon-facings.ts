@@ -4,9 +4,10 @@ import type { HalfCellNode, Simulation } from '@open-northland/sim';
 import { cellAnchorNode, components, nodeOfPosition, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
+import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Health, Owner, Position, Settler, Stance, WalkFacing } = components;
+const { Owner, Position, Settler, Stance, WalkFacing } = components;
 const { E, SE, SW, W, NW, NE, N, S } = components.WALK_DIRECTION;
 
 /** One row of lanes per weapon class, fists to longbow. */
@@ -78,9 +79,7 @@ const LANES: readonly Lane[] = SOLDIERS.flatMap((who, row) =>
 
 function spawnSturdy(sim: Simulation, who: SandboxPerson, node: HalfCellNode, owner: number) {
   const e = spawnSettlerAtNode(sim, who, node, owner);
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = HITPOINTS;
-  health.max = HITPOINTS;
+  toughen(sim, e, HITPOINTS);
   return e;
 }
 

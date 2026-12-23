@@ -20,6 +20,7 @@ import {
 import { buildingTypeOf, ownerPlayerOf } from '@open-northland/world/game/snapshot/base';
 import { holdsSometimeDuring } from '../runtime.js';
 import { buildingOfType, membersOf } from '../sandbox-queries.js';
+import { toughen } from '../staging.js';
 import type { SceneDefinition, StageOrder } from '../types.js';
 
 /**
@@ -52,9 +53,7 @@ const RUN_TICKS = 500;
 const { AttackOrder, Engagement, Health, Owner, Settler, Stance } = components;
 
 function endure(sim: Simulation, e: Entity): void {
-  const health = sim.world.mut(e, Health);
-  health.hitpoints = ENDURANCE;
-  health.max = ENDURANCE;
+  toughen(sim, e, ENDURANCE);
 }
 
 function build(sim: Simulation): void {
