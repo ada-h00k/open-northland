@@ -33,8 +33,8 @@ import { planWomanHoard } from '../../../src/systems/family/hoard.js';
 import {
   demandedHomeQualityGoods,
   drainHolyOil,
+  holyFireBurnsAt,
   homeFamilyCapacity,
-  homeQualityActive,
   homeQualityAllowed,
   setHouseholdGoodUse,
   spendHomeQuality,
@@ -276,7 +276,7 @@ describe('household quality goods', () => {
     sim.world.add(home, Health, { hitpoints: 50, max: 100 });
     for (let i = 0; i < Math.ceil(oil / 3); i++) drainHolyOil(sim.world, ctxOf(sim));
     expect(sim.world.get(home, HomeQuality).piety).toBe(0);
-    expect(homeQualityActive(sim.world, ctxOf(sim), home, 'piety')).toBe(false);
+    expect(holyFireBurnsAt(sim.world, ctxOf(sim), home)).toBe(false);
   });
 
   it('does not request sacred oil until the home reaches zero-based level two', () => {
@@ -344,7 +344,7 @@ describe('household quality goods', () => {
     });
     expect(spendHomeQuality(sim.world, home, 'cooking', 5)).toBe(false);
     expect(spendHomeQuality(sim.world, home, 'lodging', 5)).toBe(false);
-    expect(homeQualityActive(sim.world, ctxOf(sim), home, 'piety')).toBe(true);
+    expect(holyFireBurnsAt(sim.world, ctxOf(sim), home)).toBe(true);
     expect(sim.world.get(home, HomeQuality)).toEqual({ cooking: 100, lodging: FURNITURE_PIECE, piety: 1000 });
 
     const foodCarrier = sim.world.create();
@@ -367,7 +367,7 @@ describe('household quality goods', () => {
     toggle(sim, 'piety', false);
     drainHolyOil(sim.world, { ...ctxOf(sim), tick: 12 });
     expect(sim.world.get(home, HomeQuality).piety).toBe(997);
-    expect(homeQualityActive(sim.world, ctxOf(sim), home, 'piety')).toBe(true);
+    expect(holyFireBurnsAt(sim.world, ctxOf(sim), home)).toBe(true);
     expect(deliver(sim, sim.world.create(), home, OIL)).toBe(0);
   });
 

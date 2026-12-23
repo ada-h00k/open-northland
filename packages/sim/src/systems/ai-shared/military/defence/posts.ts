@@ -211,10 +211,9 @@ function standingWalls(
     const at = terrain.coordsOf(door);
     const watch = threatWatchNodes(ctx, tribe) + THREAT_STAND_DOWN_MARGIN_NODES;
     const near = raiders();
-    const threatened = nearestRaiderWithin(near, at.x, at.y, watch, null) !== null;
+    const threatened = nearestRaiderWithin(near, at.x, at.y, watch) !== null;
     const calm =
-      !threatened &&
-      nearestRaiderWithin(near, at.x, at.y, watch + THREAT_STAND_DOWN_MARGIN_NODES, null) === null;
+      !threatened && nearestRaiderWithin(near, at.x, at.y, watch + THREAT_STAND_DOWN_MARGIN_NODES) === null;
     const quiet = planned === null ? peaceSlots(slots) : plannedSlots(slots, planned);
     walls.push({
       tower,

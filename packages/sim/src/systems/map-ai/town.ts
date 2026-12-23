@@ -82,7 +82,7 @@ export function townStaffingOrders(
   { staff, house }: { readonly staff: boolean; readonly house: boolean },
 ): PlayerCommand[] {
   const safe = (at: Placed): boolean =>
-    nearestRaiderWithin(raiders, at.x, at.y, TOWN_ENEMY_NEAR_POINTS, null) === null;
+    nearestRaiderWithin(raiders, at.x, at.y, TOWN_ENEMY_NEAR_POINTS) === null;
   const commands: PlayerCommand[] = [];
   if (staff) {
     // Craftsmen take their own trades before the builders are drawn, so a site never retrains the baker

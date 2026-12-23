@@ -134,7 +134,7 @@ export function rebuildOrders(
     // pays no spot search for each lost house. A raider this near the old anchor is near every spot.
     if (!crewWithin(house.hx, house.hy, REBUILD_NEAR_POINTS + REBUILD_RADIUS_POINTS)) continue;
     const nearAnywhere = REBUILD_NEAR_POINTS - REBUILD_RADIUS_POINTS;
-    if (nearestRaiderWithin(raiders, house.hx, house.hy, nearAnywhere, null) !== null) continue;
+    if (nearestRaiderWithin(raiders, house.hx, house.hy, nearAnywhere) !== null) continue;
     const site = placeableTier(world, ctx, index, seat, house);
     if (site === null) continue;
     let acceptor = acceptors.get(site.id);
@@ -146,7 +146,7 @@ export function rebuildOrders(
     const accept = acceptor.around(fire, centre, REBUILD_RADIUS_POINTS);
     const spot = bestRingNode(house.hx, house.hy, REBUILD_RADIUS_POINTS, () => 0, accept);
     if (spot === null) continue;
-    if (nearestRaiderWithin(raiders, spot.hx, spot.hy, REBUILD_NEAR_POINTS, null) !== null) continue;
+    if (nearestRaiderWithin(raiders, spot.hx, spot.hy, REBUILD_NEAR_POINTS) !== null) continue;
     if (!crewWithin(spot.hx, spot.hy, REBUILD_NEAR_POINTS)) continue;
     commands.push({
       kind: 'placeBuilding',

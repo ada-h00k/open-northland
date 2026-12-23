@@ -10,7 +10,7 @@ import type { AtomicEffect } from '../../../core/atomic-effect.js';
 import { ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
-import { homeQualityActive } from '../../family/home-quality.js';
+import { holyFireBurnsAt } from '../../family/home-quality.js';
 import { homeUsedBy } from '../../family/households.js';
 import { wearLodging } from '../../family/lodging.js';
 import { carriesNeeds, mutNeeds, NEED_SATED_THRESHOLD, needLevel } from '../../lifecycle/needs/index.js';
@@ -96,8 +96,7 @@ export function serveOnComingHome(world: World, ctx: SystemContext, e: Entity): 
   if (world.has(e, Marriage) && needLevel(needs, 'enjoyment', ctx.tick) !== ZERO)
     mutNeeds(world, e, ctx.tick).enjoyment = ZERO;
   const home = world.tryGet(e, Residence)?.home;
-  if (home === undefined || !isInside(world, e, home) || !homeQualityActive(world, ctx, home, 'piety'))
-    return;
+  if (home === undefined || !isInside(world, e, home) || !holyFireBurnsAt(world, ctx, home)) return;
   if (world.get(e, SettlerNeeds).piety > ZERO) world.mut(e, SettlerNeeds).piety = ZERO;
   clearNeedOrder(world, e, 'piety');
 }

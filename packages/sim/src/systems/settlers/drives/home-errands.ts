@@ -2,7 +2,7 @@ import { CurrentAtomic, Residence, type SettlerIdentity } from '../../../compone
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
-import { homeQualityActive } from '../../family/home-quality.js';
+import { holyFireBurnsAt } from '../../family/home-quality.js';
 import { builtHomeType, homeUsedBy } from '../../family/households.js';
 import { wearLodging } from '../../family/lodging.js';
 import { atomicDuration } from '../../readviews/animations.js';
@@ -79,7 +79,7 @@ export function visitHomeFire(
   limit: NavigationLimit | null,
 ): boolean {
   const home = homeUsedBy(world, ctx, e);
-  if (home === undefined || !homeQualityActive(world, ctx, home, 'piety')) return false;
+  if (home === undefined || !holyFireBurnsAt(world, ctx, home)) return false;
   const door = homeErrandDoor(world, ctx, terrain, home, here, limit, unreachableGoals(world, ctx, e));
   if (door === null) return false;
   enterBuilding(world, e, home, here, door, () => serveOnComingHome(world, ctx, e));

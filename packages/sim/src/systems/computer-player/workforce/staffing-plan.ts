@@ -220,12 +220,12 @@ function withoutCarriers(plan: BuildingStaffing): BuildingStaffing {
   return { ...plan, carrierMin: 0, carrierTarget: 0, carrierSurplus: 0 };
 }
 
-function capOperators(plan: BuildingStaffing, cap: number, surplusCap = cap): BuildingStaffing {
+function capOperators(plan: BuildingStaffing, cap: number): BuildingStaffing {
   return {
     ...plan,
     operatorMin: Math.min(plan.operatorMin, cap),
     operatorTarget: Math.min(plan.operatorTarget, cap),
-    operatorSurplus: Math.min(plan.operatorSurplus ?? plan.operatorTarget, surplusCap),
+    operatorSurplus: Math.min(plan.operatorSurplus ?? plan.operatorTarget, cap),
   };
 }
 

@@ -634,21 +634,17 @@ function anyWithin(shooters: readonly Shooter[], x: number, y: number, extra: nu
  * The raider nearest `(x, y)` within `radius` map points, the measure of the bow reach the band is read
  * from, with his distance, or null when none is that close.
  * Candidates arrive ascending-id, so the strict `<` keeps the lowest id among equal distances.
- *
- * `reachable` is the walkable component a candidate must share, or null to take him wherever he stands:
- * the alarm answers anyone who can shoot into the town, while an order to go out at him cannot.
+ * He is taken wherever he stands, over the water too: who can shoot into the town is answered.
  */
 export function nearestRaiderWithin(
   raiders: readonly Raider[],
   x: number,
   y: number,
   radius: number,
-  reachable: number | null,
 ): { raider: Raider; distance: number } | null {
   let best: Raider | null = null;
   let bestDistance = 0;
   for (const raider of raiders) {
-    if (reachable !== null && raider.component !== reachable) continue;
     const distance = hexDistanceBetween(raider.x, raider.y, x, y);
     if (distance > radius) continue;
     if (best === null || distance < bestDistance) {

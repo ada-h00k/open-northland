@@ -104,17 +104,12 @@ function householdGoodPolicyEntity(world: World, player: number): Entity | null 
   return best;
 }
 
-/** Whether a finished home may currently use this quality role. The policy pauses the use of stored
- *  crockery and furniture; stored holy oil serves whatever it says. */
-export function homeQualityActive(
-  world: World,
-  ctx: ContentContext,
-  home: Entity,
-  effect: HomeQualityEffect,
-): boolean {
-  const pool = homeQualityValue(world, home, effect);
+/** Whether `home`, finished, burns the holy oil it stores. The household policy pauses the use of stored
+ *  crockery and furniture, never of oil. */
+export function holyFireBurnsAt(world: World, ctx: ContentContext, home: Entity): boolean {
+  const pool = homeQualityValue(world, home, 'piety');
   if (pool <= 0) return false;
-  const use = homeQualityUseFor(ctx, effect);
+  const use = homeQualityUseFor(ctx, 'piety');
   const building = world.tryGet(home, Building);
   if (use === undefined || building === undefined) return false;
   return homeWareServes(
@@ -123,7 +118,7 @@ export function homeQualityActive(
       built: building.built,
       level: building.level,
       pool,
-      allowed: effect === 'piety' || homeQualityAllowed(world, home, effect),
+      allowed: true,
     },
     use,
   );
@@ -308,7 +303,7 @@ export function drainHolyOil(world: World, ctx: SystemContext): void {
   const oil = actionHomeQualityFor(ctx, 'piety');
   if (oil === undefined) return;
   for (const home of world.query(HomeQuality, Building)) {
-    if (!homeQualityActive(world, ctx, home, 'piety')) continue;
+    if (!holyFireBurnsAt(world, ctx, home)) continue;
     spendHomeQuality(world, home, 'piety', Math.min(oil.useCost, homeQualityValue(world, home, 'piety')));
   }
 }
