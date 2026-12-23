@@ -677,6 +677,7 @@ export class LayerBinder {
     tint: number,
     enhanceBuilding: boolean,
   ): void {
+    const deferrals = this.textures.deferrals;
     const grounded =
       layer.groundFoot === undefined
         ? null
@@ -690,6 +691,8 @@ export class LayerBinder {
             enhanceBuilding,
             layer.footStrip,
           );
+    // The sunk body comes within frames, so the plain one is not sharpened to stand in for it.
+    const awaitsGround = this.textures.deferrals !== deferrals;
     if (layer.groundFoot === 'shade' || layer.groundFoot === 'cover') {
       if (grounded === null) {
         hideLayer(spr);
@@ -714,7 +717,9 @@ export class LayerBinder {
         : layer.shadow === true
           ? this.textures.getShadow(layer.source, layer.frame)
           : enhanceBuilding && layer.reveal === undefined && layer.revealWindow === undefined
-            ? this.textures.getBuilding(layer.source, layer.frame)
+            ? awaitsGround
+              ? this.textures.groundedStandIn(layer.source, layer.frame)
+              : this.textures.getBuilding(layer.source, layer.frame)
             : this.textures.get(layer.source, layer.frame));
     if (layer.stretch !== undefined) {
       placeStretched(spr, layer.scale, box, layer.stretch);

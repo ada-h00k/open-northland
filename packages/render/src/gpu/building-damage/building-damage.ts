@@ -21,6 +21,9 @@ import { analyseSurface, damageLevel, type Fracture } from './surface.js';
 export interface DamageSubject {
   readonly container: Container;
   readonly damageBodies?: readonly Sprite[];
+  /** While it still draws a stand-in for a body on its way, its pixels are not read: the scars would go
+   *  with the stand-in. */
+  readonly bound?: { readonly retrying: boolean };
 }
 
 /** A collapse borrows the last visible damaged body until its own transient ends. */
@@ -239,7 +242,7 @@ export class BuildingDamage {
           }
         }
         if (surface === undefined) {
-          if (!detailed || this.unreadable.has(sprite.texture)) continue;
+          if (!detailed || subject.bound?.retrying === true || this.unreadable.has(sprite.texture)) continue;
           if (preparations <= 0) continue;
           preparations--;
           firstWorkedBody ??= body;

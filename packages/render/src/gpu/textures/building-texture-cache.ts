@@ -3,11 +3,15 @@ import type { AtlasFrame } from '../../data/sprites/index.js';
 import { isPixelArtSource, markMagnifiedTexture } from '../pixel-art/registry.js';
 import { isDrawableResource, readable2dContext } from './drawable-resource.js';
 import { setPageSampling } from './page-sampling.js';
-import { frameImageData, RecolouredPageSource } from './recoloured-pages.js';
+import { drawFrameInto, frameImageData, RecolouredPageSource } from './recoloured-pages.js';
 
 const PADDING = 2;
 const MAX_GPU_BYTES = 32 * 1024 * 1024;
 const MAX_FRAME_PIXELS = 1024 * 1024;
+/** Pixels one budgeted frame may bake. A bake is synchronous, so without a ceiling a jump to a town not
+ *  seen before would bake every building in it at once. A frame's first bake always runs, so a backlog
+ *  always drains. */
+const MAX_BAKE_PIXELS_PER_FRAME = 256 * 256;
 
 /** Side of the opaque neighbourhood a pixel must fill before it is sharpened at all. */
 const SHARPEN_WINDOW = 5;
@@ -93,6 +97,8 @@ export interface BuildingBake {
   /** The enhanced-sampling look: a sharpened interior, linear sampling and generated mips. Otherwise the
    *  copy samples like its atlas page. */
   readonly enhanced: boolean;
+  /** False leaves the enhanced look unsharpened, for a copy that only has to be quick. */
+  readonly sharpened?: boolean;
   /** Reworks the frame's isolated RGBA copy, placed at `pad` px in an image `stride` wide, before the
    *  enhancement touches it. */
   readonly rework?: (frame: AtlasFrame, image: Uint8ClampedArray, stride: number, pad: number) => void;
@@ -107,8 +113,32 @@ export class BuildingTextureCache {
   private readonly pixelArtBakes = new WeakSet<TextureSource>();
   private unavailable = new WeakSet<AtlasFrame>();
   private gpuBytes = 0;
+  private framePixels = 0;
+  /** Whether the open frame is held to {@link MAX_BAKE_PIXELS_PER_FRAME}. */
+  private budgeted = false;
+  private deferred = false;
+  /** Requests a spent budget turned away, ever; see {@link SoftShadowCache.deferrals}. */
+  deferrals = 0;
 
   constructor(private readonly bake: BuildingBake = { enhanced: true }) {}
+
+  /** Whether the frame just drawn ran out of bake budget, so some buildings still draw a stand-in and
+   *  need asking again. */
+  get deferredBakes(): boolean {
+    return this.deferred;
+  }
+
+  /** Opens a drawn frame; an unbudgeted one bakes every building it asks for. */
+  beginFrame(budgeted: boolean): void {
+    this.budgeted = budgeted;
+    this.framePixels = 0;
+    this.deferred = false;
+  }
+
+  /** The bake of `frame` when an earlier request made one. */
+  made(frame: AtlasFrame): Texture | undefined {
+    return this.textures.get(frame);
+  }
 
   get(source: TextureSource, frame: AtlasFrame): Texture | null {
     // Authored assets already have their own mip policy; never bake them again.
@@ -130,20 +160,23 @@ export class BuildingTextureCache {
       this.unavailable.add(frame);
       return null;
     }
+    const pixels = width * height;
+    if (this.budgeted && this.framePixels > 0 && this.framePixels + pixels > MAX_BAKE_PIXELS_PER_FRAME) {
+      this.deferred = true;
+      this.deferrals++;
+      return null;
+    }
     const ctx = readable2dContext(width, height);
     if (ctx === null) {
       this.unavailable.add(frame);
       return null;
     }
+    this.framePixels += pixels;
     try {
-      const image = frameImageData(ctx, source, frame, PADDING, PADDING);
-      if (image === null) {
+      if (!this.paint(ctx, source, frame, width, height)) {
         this.unavailable.add(frame);
         return null;
       }
-      this.bake.rework?.(frame, image.data, width, PADDING);
-      if (this.bake.enhanced) sharpenBuildingInterior(image.data, width, height);
-      ctx.putImageData(image, 0, 0);
       const baked = new CanvasSource({
         resource: ctx.canvas,
         scaleMode: this.bake.enhanced ? 'linear' : source.scaleMode,
@@ -165,9 +198,34 @@ export class BuildingTextureCache {
     }
   }
 
+  /** Puts the baked frame on its `width` x `height` canvas; false when its pixels cannot be read. */
+  private paint(
+    ctx: NonNullable<ReturnType<typeof readable2dContext>>,
+    source: TextureSource,
+    frame: AtlasFrame,
+    width: number,
+    height: number,
+  ): boolean {
+    const { enhanced, sharpened = enhanced, rework } = this.bake;
+    if (rework === undefined && !sharpened) return drawFrameInto(ctx, source, frame, PADDING, PADDING);
+    const image = frameImageData(ctx, source, frame, PADDING, PADDING);
+    if (image === null) return false;
+    rework?.(frame, image.data, width, PADDING);
+    if (sharpened) sharpenBuildingInterior(image.data, width, height);
+    ctx.putImageData(image, 0, 0);
+    return true;
+  }
+
   /** Whether `source` is a bake of this cache cut from a pixel-art page. */
   isPixelArtBake(source: TextureSource): boolean {
     return this.pixelArtBakes.has(source);
+  }
+
+  /** Drops every copy without destroying it: a sprite still drawing one keeps it, and Pixi's idle GC
+   *  unloads its GPU side once nothing draws it. */
+  forget(): void {
+    this.textures.clear();
+    this.gpuBytes = 0;
   }
 
   clear(): void {

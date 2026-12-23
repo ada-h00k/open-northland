@@ -118,6 +118,52 @@ describe('building frame cache', () => {
   });
 });
 
+describe('building bake budget', () => {
+  it('spreads the buildings a later frame shows for the first time over the frames after it', () => {
+    mockCanvas();
+    const cache = new TextureCache();
+    const page = new TextureSource({ width: 1024, height: 1024 });
+    const town = Array.from({ length: 3 }, () => ({ ...FRAME, width: 200, height: 200 }));
+    const baked = () =>
+      town.map((frame) => cache.getBuilding(page, frame) !== cache.groundedStandIn(page, frame));
+    cache.beginFrame();
+    cache.beginFrame();
+    expect(baked()).toEqual([true, false, false]);
+    expect(cache.deferrals).toBe(2);
+    cache.beginFrame();
+    expect(baked()).toEqual([true, true, false]);
+    cache.beginFrame();
+    expect(baked()).toEqual([true, true, true]);
+    cache.clear();
+    page.destroy();
+  });
+
+  it('never draws a waiting building off its page, and drops the copies once none waits', () => {
+    mockCanvas();
+    const cache = new TextureCache();
+    const page = new TextureSource({ width: 1024, height: 1024 });
+    const [first, second] = [0, 1].map(() => ({ ...FRAME, width: 200, height: 200 })) as [
+      AtlasFrame,
+      AtlasFrame,
+    ];
+    cache.beginFrame();
+    cache.beginFrame();
+    cache.getBuilding(page, first);
+    const waiting = cache.getBuilding(page, second);
+    expect(waiting.source).not.toBe(page);
+    expect(cache.pageSources().has(page)).toBe(false);
+    cache.beginFrame();
+    expect(cache.groundedStandIn(page, second)).toBe(waiting);
+    cache.beginFrame();
+    expect(cache.groundedStandIn(page, second)).not.toBe(waiting);
+    // A sprite off the view may still hold it.
+    expect(waiting.destroyed).toBe(false);
+    cache.clear();
+    waiting.destroy(true);
+    page.destroy();
+  });
+});
+
 describe('building sampling bind', () => {
   it('toggles the existing sprite back to its atlas while retaining offsets, picking bounds and selection', () => {
     mockCanvas();

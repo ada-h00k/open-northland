@@ -91,6 +91,21 @@ function shapesIn(container: Container): Graphics[] {
 }
 
 describe('visible damage ownership', () => {
+  it('scars a house once its own body is bound, not the stand-in drawn before it', () => {
+    const reads = mockCanvas();
+    const damage = new BuildingDamage();
+    const bound = { retrying: true };
+    const house = { ...subject(), bound };
+    const draw = () => damage.draw([{ ref: 7, hpFrac: 0.1 }], () => house, 10, undefined, true, true, 1);
+    draw();
+    expect(reads).not.toHaveBeenCalled();
+    expect(house.body.texture).toBe(house.texture);
+    bound.retrying = false;
+    draw();
+    expect(house.body.texture).not.toBe(house.texture);
+    damage.destroy();
+  });
+
   it('keeps disabled effects smoke-only and creates detailed art only when enabled', () => {
     mockCanvas();
     const damage = new BuildingDamage(),

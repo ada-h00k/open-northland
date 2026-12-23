@@ -61,6 +61,11 @@ export class TextureCache {
   /** Sunk building bodies in the enhanced look, and in the page's own sampling. */
   private readonly groundedEnhanced = new BuildingTextureCache({ enhanced: true, rework: this.sinkFoot });
   private readonly groundedPlain = new BuildingTextureCache({ enhanced: false, rework: this.sinkFoot });
+  /** Quick copies of enhanced bodies whose bake is on its way. The page itself would have to go to the
+   *  GPU whole, up to 22 MB in one frame, for a body it draws for a few frames. */
+  private readonly standIns = new BuildingTextureCache({ enhanced: true, sharpened: false });
+  /** {@link deferrals} as the last frame began. */
+  private deferralsBefore = 0;
   private readonly softShadows = new SoftShadowCache();
   private readonly stageShadows = new StageShadowCache();
   private readonly erasedFrames = new ErasedFrameCache();
@@ -124,9 +129,16 @@ export class TextureCache {
   }
 
   /** Bake requests a spent budget has turned away so far. A bind that saw it grow drew a stand-in (a
-   *  hard silhouette, a plain foot) and should ask again next frame. */
+   *  hard silhouette, a plain foot or body) and should ask again next frame. */
   get deferrals(): number {
-    return this.softShadows.deferrals + this.groundedFeet.deferrals + this.stageShadows.deferrals;
+    return (
+      this.softShadows.deferrals +
+      this.groundedFeet.deferrals +
+      this.stageShadows.deferrals +
+      this.buildings.deferrals +
+      this.groundedEnhanced.deferrals +
+      this.groundedPlain.deferrals
+    );
   }
 
   /** Opens a frame. The first frame bakes everything it shows, so a map opens with its soft shadows and
@@ -134,13 +146,21 @@ export class TextureCache {
    *  the revision, so the layers still holding hard silhouettes or plain feet rebind and the backlog
    *  drains a frame at a time. */
   beginFrame(): void {
-    // A deferred stage shadow is a building's, which the sprite pool retries itself through `deferrals`.
-    if (this.softShadows.deferredBakes || this.groundedFeet.deferredBakes) this.retry++;
+    // A deferred stage shadow or enhanced body is a building's, which the sprite pool retries itself
+    // through `deferrals`; a map object stands on a plain one.
+    if (this.softShadows.deferredBakes || this.groundedFeet.deferredBakes || this.groundedPlain.deferredBakes)
+      this.retry++;
+    // A frame that turned nothing away ends the wait the stand-ins were made for.
+    if (this.deferrals === this.deferralsBefore) this.standIns.forget();
+    this.deferralsBefore = this.deferrals;
     const budgeted = this.framesBegun > 0;
     this.framesBegun++;
     this.softShadows.beginFrame(budgeted);
     this.groundedFeet.beginFrame(budgeted);
     this.stageShadows.beginFrame(budgeted);
+    this.buildings.beginFrame(budgeted);
+    this.groundedEnhanced.beginFrame(budgeted);
+    this.groundedPlain.beginFrame(budgeted);
   }
 
   /** Set before the first view of a recoloured frame is minted: every such view names this LUT. */
@@ -256,6 +276,7 @@ export class TextureCache {
     threshold: number,
     frameStamp: number,
   ): Texture | null {
+    if (!this.useSoftShadows) this.copiedPages.add(source);
     return this.stageShadows.get(source, frame, threshold, this.useSoftShadows, frameStamp);
   }
 
@@ -268,7 +289,6 @@ export class TextureCache {
    * texture memory.
    */
   castSilhouette(source: TextureSource, frame: AtlasFrame, rows: number = frame.height): Texture {
-    if (!this.useSoftShadows) this.copiedPages.add(source);
     const kept = clamp(Math.round(rows), 0, frame.height);
     let byRows = this.casts.get(frame);
     if (byRows === undefined) {
@@ -358,6 +378,7 @@ export class TextureCache {
   ): Texture | null {
     const overlays = this.groundedFeet.overlaysAt(source, frame, scale, x, y);
     if (overlays === null) return null;
+    if (!enhanced) this.copiedPages.add(source);
     // An overlay without its sunk body would shade a foot that still stands on the ground.
     const body = (enhanced ? this.groundedEnhanced : this.groundedPlain).get(source, frame);
     if (body === null) return null;
@@ -370,15 +391,28 @@ export class TextureCache {
   erased(
     source: TextureSource,
     frame: AtlasFrame,
-    if (!enhanced) this.copiedPages.add(source);
     region: ErasedRegion,
     placement: FramePlacement,
   ): ErasedFrame | null {
+    this.copiedPages.add(source);
     return this.erasedFrames.get(source, frame, region, placement);
   }
 
   getBuilding(source: TextureSource, frame: AtlasFrame): Texture {
-    return this.buildings.get(source, frame) ?? this.get(source, frame);
+    const deferrals = this.buildings.deferrals;
+    const baked = this.buildings.get(source, frame);
+    if (baked !== null) return baked;
+    return this.buildings.deferrals === deferrals ? this.get(source, frame) : this.standIn(source, frame);
+  }
+
+  /** What an enhanced building body draws until its {@link groundedPart} comes: the sunk body another
+   *  building of its kind had made, which lacks only the ground's overlays, or a quick copy. */
+  groundedStandIn(source: TextureSource, frame: AtlasFrame): Texture {
+    return this.groundedEnhanced.made(frame) ?? this.standIn(source, frame);
+  }
+
+  private standIn(source: TextureSource, frame: AtlasFrame): Texture {
+    return this.standIns.get(source, frame) ?? this.get(source, frame);
   }
 
   get(source: TextureSource, frame: AtlasFrame): Texture {
@@ -386,7 +420,6 @@ export class TextureCache {
     if (tex === undefined) {
       tex = this.frameView(source, frame, new Rectangle(frame.x, frame.y, frame.width, frame.height));
       this.cache.set(frame, tex);
-    this.copiedPages.add(source);
     }
     return tex;
   }
@@ -499,6 +532,7 @@ export class TextureCache {
     }
     const texture = this.bakeReveal(source, frame, times, q);
     if (texture === null) return null;
+    this.copiedPages.add(source);
     byThreshold.set(q, { texture, stamp: frameStamp });
     evictOldBakes(byThreshold, frameStamp);
     return texture;
@@ -511,7 +545,6 @@ export class TextureCache {
    */
   bakeReveal(
     source: TextureSource,
-    this.copiedPages.add(source);
     frame: AtlasFrame,
     times: BuildTimeSheet,
     threshold: number,
@@ -534,6 +567,7 @@ export class TextureCache {
     this.buildings.clear();
     this.groundedEnhanced.clear();
     this.groundedPlain.clear();
+    this.standIns.clear();
     this.groundedFeet.clear();
     this.softShadows.clear();
     this.stageShadows.clear();

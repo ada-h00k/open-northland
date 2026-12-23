@@ -101,6 +101,18 @@ describe('GroundedFootCache', () => {
     cache.setGround(null);
     expect(cache.overlaysAt(source, FRAME, 1, 0, 0)).toBeNull();
   });
+
+  it('lets a house waiting for its ground draw the sunk body of its kind', () => {
+    mockFrames(art(WALL_BOX));
+    const cache = new TextureCache();
+    cache.setGroundColours(flat(GRASS));
+    const copy = cache.groundedStandIn(source, FRAME);
+    const sunk = cache.groundedPart('body', source, FRAME, 1, 0, 0, true);
+    expect(sunk).not.toBeNull();
+    expect(copy).not.toBe(sunk);
+    expect(cache.groundedStandIn(source, FRAME)).toBe(sunk);
+    cache.clear();
+  });
 });
 
 describe('TextureCache ground switch', () => {
