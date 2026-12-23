@@ -317,18 +317,25 @@ export function postTerrainReach(
   return found;
 }
 
+/** Every span a post's reach is asked under: the link pass's, the goods search's and both walks'. */
+const WARMED_SPANS: readonly ReachSpan[] = [
+  SIGNPOST_LINK_SPAN,
+  GOODS_SEARCH_SPAN,
+  WALK_REACH_SHAPE.post,
+  CARRIER_WALK_REACH_SHAPE.post,
+];
+
 /**
- * Flood every standing post's reach before the first tick of a restored world, where a load pause is
+ * Flood every standing post's reaches before the first tick of a restored world, where a load pause is
  * expected: a held reach is only returned while it equals a fresh flood, so warming changes no answer,
- * and the first link pass and goods searches no longer flood every post inside one tick.
+ * and the first link pass, goods searches and walks no longer flood a whole signpost group inside one tick.
  */
 export function warmPostReaches(world: World, content: ContentSet, terrain: TerrainGraph): void {
   for (const post of world.query(Signpost, Position)) {
     const p = world.get(post, Position);
     const hx = nodeHxOfPosition(p.x, p.y);
     const hy = nodeHyOfPosition(p.x, p.y);
-    postTerrainReach(world, content, terrain, post, hx, hy, SIGNPOST_LINK_SPAN);
-    postTerrainReach(world, content, terrain, post, hx, hy, GOODS_SEARCH_SPAN);
+    for (const span of WARMED_SPANS) postTerrainReach(world, content, terrain, post, hx, hy, span);
   }
 }
 
