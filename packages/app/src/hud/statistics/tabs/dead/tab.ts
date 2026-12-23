@@ -6,7 +6,7 @@ import type { StatChartData } from '../../chart/stat-chart.js';
 import { createChartSection } from '../../chart-section.js';
 import { createFilterChips, type FilterChip } from '../../chips.js';
 import {
-  LIVE_READ_TICKS,
+  liveReadDue,
   NEVER_READ,
   type StatisticsTab,
   type StatisticsTabFactory,
@@ -24,7 +24,7 @@ import {
   logTruncated,
 } from './log.js';
 import { createLogTable, type LogView } from './log-table.js';
-import { vacatedPosts } from './vacated.js';
+import { type VacatedPost, vacatedPosts } from './vacated.js';
 import { createVacatedTable, type VacatedLine } from './vacated-table.js';
 import './dead.css';
 
@@ -77,6 +77,7 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
     deps.cue('confirm');
     chosen = true;
     showView(next);
+    drawTable();
   });
   views.element.classList.add('on-segmented--auto', 'on-stats-switch');
 
@@ -126,9 +127,17 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const jobName = (jobType: number | null): string =>
     jobType === null ? '' : (deps.naming.jobLabel(jobType) ?? `#${jobType}`);
 
+  let posts: readonly VacatedPost[] = [];
   /** The free posts and the dead as last counted, for the switch's words. */
   let vacant = 0;
   let deadCount = 0;
+  /** Count the free posts of the latest read against the buildings' staff now. */
+  const readPosts = (): void => {
+    if (latest === null) return;
+    liveAt = deps.tick();
+    posts = vacatedPosts(index, latest.stats.deaths, deps.buildings.staffing(index.postedTypes));
+    vacant = posts.reduce((sum, post) => sum + post.dead.length, 0);
+  };
   const drawViews = (): void => {
     setHidden(causes.element, view !== 'log' || deadCount === 0);
     views.update(
@@ -146,14 +155,9 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
     view = next;
     setHidden(vacatedTable.element, view !== 'vacated');
     setHidden(logTable.element, view !== 'log');
-    drawViews();
   };
 
   const drawVacated = (): void => {
-    if (latest === null) return;
-    const { deaths } = latest.stats;
-    const staffing = deps.buildings.staffing(index.postedTypes);
-    const posts = vacatedPosts(index, deaths, staffing);
     const lines: VacatedLine[] = posts.map((post) => {
       const [first, ...rest] = post.dead;
       const name = first === undefined ? '' : deps.deadName(first);
@@ -164,10 +168,7 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
         who: rest.length === 0 ? name : formatMessage(copy.more, { name, count: formatNumber(rest.length) }),
       };
     });
-    vacant = posts.reduce((sum, post) => sum + post.dead.length, 0);
     vacatedTable.update(lines);
-    if (opening && !chosen) showView(vacant > 0 ? 'vacated' : 'log');
-    drawViews();
   };
 
   const viewOf = (line: LogLine, groupWords: Map<string, LogView>): LogView => {
@@ -192,7 +193,6 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
     if (latest === null) return;
     const { deaths, combat } = latest.stats;
     const totals = combat.deaths;
-    deadCount = deathTotal(totals);
     const chips: FilterChip<CauseFilter>[] = [
       { key: ALL_CAUSES, label: copy.allCauses, count: deathTotal(totals) },
       ...components.DEATH_CAUSES.filter((cause) => totals[cause] > 0).map((cause) => ({
@@ -209,15 +209,17 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
       viewOf(line, groupWords),
     );
     logTable.update(lines);
+  };
+
+  /** Draw the table in view with the switch over it; the other is drawn when it is picked. */
+  const drawTable = (): void => {
+    if (view === 'vacated') drawVacated();
+    else drawLog();
     drawViews();
   };
 
-  const drawAll = (): void => {
-    drawVacated();
-    drawLog();
-  };
-
   showView(view);
+  drawViews();
 
   const fitChart = (): void => {
     births.fit(root.clientWidth, root.clientHeight);
@@ -230,24 +232,29 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
     update(update) {
       latest = update;
       births.update(birthsChartData(update), update.shown, update.nowTick);
-      drawAll();
+      readPosts();
+      deadCount = deathTotal(update.stats.combat.deaths);
+      if (opening && !chosen) showView(vacant > 0 ? 'vacated' : 'log');
+      drawTable();
       if (update !== heldAtShow) opening = false;
     },
     show() {
       vacatedTable.thaw();
       logTable.thaw();
-      liveAt = deps.tick();
       opening = true;
       heldAtShow = latest;
-      drawVacated();
     },
     refresh() {
-      const tick = deps.tick();
-      if (tick - liveAt < LIVE_READ_TICKS && tick >= liveAt) return;
-      liveAt = tick;
-      drawVacated();
+      if (!liveReadDue(deps.tick(), liveAt)) return;
+      readPosts();
+      if (view === 'vacated') drawVacated();
+      drawViews();
     },
     alert: () => vacant,
+    count(update) {
+      latest = update;
+      readPosts();
+    },
     onKey: (event) => (view === 'vacated' ? vacatedTable : logTable).onKey(event),
     dispose() {
       resize?.disconnect();

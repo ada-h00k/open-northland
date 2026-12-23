@@ -9,7 +9,7 @@ import { percentOf } from '../../percent.js';
 import { ROUND_CELL_CLASS } from '../../round-cell.js';
 import type { SeatPerson } from '../../seat-people.js';
 import {
-  LIVE_READ_TICKS,
+  liveReadDue,
   NEVER_READ,
   type StatisticsTab,
   type StatisticsTabFactory,
@@ -193,12 +193,10 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     table.update(experienceLines(rows, open));
   };
 
-  /** Read the seat's people and buildings afresh: one walk over each, the buildings answered a frame or
-   *  more later. */
+  /** Read the seat's buildings afresh, and its people once the answer lands a frame or more later, so the
+   *  table is drawn once for both: one walk over each. */
   const readLive = (): void => {
     liveAt = deps.tick();
-    people = deps.people();
-    drawTable();
     if (reading) return;
     reading = true;
     const epoch = seatEpoch;
@@ -207,6 +205,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
       .then((next) => {
         if (epoch !== seatEpoch) return;
         buildings = next;
+        people = deps.people();
         drawTable();
       })
       .catch((error: unknown) => diag.warn('hud', `statistics experience read: ${String(error)}`))
@@ -224,6 +223,10 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     element: root,
     update(update) {
       latest = update;
+      if (liveReadDue(deps.tick(), liveAt)) {
+        people = deps.people();
+        readLive();
+      }
       drawTotals();
       drawChart();
       drawTable();
@@ -231,11 +234,10 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     },
     show() {
       table.thaw();
-      readLive();
+      liveAt = NEVER_READ;
     },
     refresh() {
-      const tick = deps.tick();
-      if (tick - liveAt >= LIVE_READ_TICKS || tick < liveAt) readLive();
+      if (liveReadDue(deps.tick(), liveAt)) readLive();
     },
     forget() {
       seatEpoch += 1;

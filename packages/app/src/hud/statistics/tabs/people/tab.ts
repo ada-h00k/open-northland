@@ -7,7 +7,7 @@ import { createChartSection } from '../../chart-section.js';
 import { createScrollColumn } from '../../scroll-column.js';
 import type { SeatPerson } from '../../seat-people.js';
 import {
-  LIVE_READ_TICKS,
+  liveReadDue,
   NEVER_READ,
   type StatisticsTab,
   type StatisticsTabFactory,
@@ -86,7 +86,7 @@ export const createPeopleTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const views = createSegmented<PeopleView>(PEOPLE_VIEWS, copy.viewsLabel, (next) => {
     deps.cue('confirm');
     view = next;
-    showView();
+    drawTables();
   });
   views.element.classList.add('on-segmented--auto', 'on-stats-switch');
   viewRow.append(views.element);
@@ -131,13 +131,12 @@ export const createPeopleTab: StatisticsTabFactory = (deps): StatisticsTab => {
   });
   lower.element.append(jobsTable.element, gearTable.element);
 
-  /** The gear rows as last drawn, for the switch's words. */
-  let gearCount = 0;
+  let gear: readonly GearRow[] = [];
   const showView = (): void => {
     views.update(
       {
         jobs: { label: copy.jobsTable },
-        gear: { label: copy.gear, enabled: gearCount > 0, tooltip: gearCount > 0 ? '' : copy.gearNone },
+        gear: { label: copy.gear, enabled: gear.length > 0, tooltip: gear.length > 0 ? '' : copy.gearNone },
       },
       view,
     );
@@ -227,18 +226,14 @@ export const createPeopleTab: StatisticsTabFactory = (deps): StatisticsTab => {
     );
   };
 
-  const drawGear = (): void => {
-    if (people === null || latest === null) return;
-    const stock = latest.stats.history.stock;
-    const rows = gearRows(deps.content, index, people, (good) => (stock.get(good)?.at(-1) ?? 0) > 0);
-    const lines: GearLine[] = rows.map((row) => ({
-      row,
-      name: itemName(row),
-      who: whoText(row, tradeName),
-    }));
-    gearCount = lines.length;
-    if (gearCount === 0) view = 'jobs';
-    gearTable.update(lines);
+  /** Draw the table in view with the switch over it; the other is drawn when it is picked. */
+  const drawTables = (): void => {
+    if (gear.length === 0) view = 'jobs';
+    if (view === 'jobs') jobsTable.update(jobs);
+    else
+      gearTable.update(
+        gear.map((row): GearLine => ({ row, name: itemName(row), who: whoText(row, tradeName) })),
+      );
     showView();
   };
 
@@ -250,15 +245,20 @@ export const createPeopleTab: StatisticsTabFactory = (deps): StatisticsTab => {
     jobs = jobRows(index, people, staffing, tradeName, compareLabels());
     homelessIds = homeless(people);
     livingNow = composition(people);
+  };
+
+  /** Draw all that follows the people: the figures and the tables. */
+  const drawPeople = (): void => {
+    if (people === null || latest === null) return;
+    const { stock } = latest.stats.history;
+    gear = gearRows(deps.content, index, people, (good) => (stock.get(good)?.at(-1) ?? 0) > 0);
     const nobody = people.length === 0;
     setHidden(empty, !nobody);
     setHidden(who, nobody);
     section.hide(nobody);
     setHidden(viewRow, nobody);
     setHidden(lower.element, nobody);
-    jobsTable.update(jobs);
-    drawGear();
-    showView();
+    drawTables();
     drawSummary();
   };
 
@@ -273,18 +273,20 @@ export const createPeopleTab: StatisticsTabFactory = (deps): StatisticsTab => {
     element: root,
     update(update) {
       latest = update;
+      if (liveReadDue(deps.tick(), liveAt)) readLive();
       drawChart();
-      drawSummary();
-      drawGear();
+      drawPeople();
+      lower.fit();
     },
     show() {
       jobsTable.thaw();
       gearTable.thaw();
-      readLive();
+      liveAt = NEVER_READ;
     },
     refresh() {
-      const tick = deps.tick();
-      if (tick - liveAt >= LIVE_READ_TICKS || tick < liveAt) readLive();
+      if (!liveReadDue(deps.tick(), liveAt)) return;
+      readLive();
+      drawPeople();
     },
     forget() {
       people = null;

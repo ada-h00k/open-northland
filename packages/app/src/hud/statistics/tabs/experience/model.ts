@@ -237,6 +237,22 @@ function buildingNames(
   return names;
 }
 
+/** `people` by the job or building `keyOf` names, each list in their order; those without one left out. */
+function grouped(
+  people: readonly SeatPerson[],
+  keyOf: (person: SeatPerson) => number | null,
+): ReadonlyMap<number, readonly SeatPerson[]> {
+  const groups = new Map<number, SeatPerson[]>();
+  for (const person of people) {
+    const key = keyOf(person);
+    if (key === null) continue;
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, [person]);
+    else group.push(person);
+  }
+  return groups;
+}
+
 /** The buildings `track` earned in over the range or whose people hold its trade now, the most first. The
  *  read's windows reach a little further back than the view's samples, so they give shares, no points. */
 function buildingsOf(
@@ -248,10 +264,11 @@ function buildingsOf(
   range: StatisticsRange,
 ): ExperienceBuilding[] {
   const window = rangeRead(view, range);
+  const crews = grouped(people, (person) => person.workplace);
   const worked = view.buildings.map((report) => {
     const skill = report.skill.find((entry) => entry.track === track.typeId);
     const xp = window === null ? 0 : window.at === null ? skill?.total : skill?.recent[window.at];
-    return { report, xp: xp ?? 0, crew: people.filter((person) => person.workplace === report.entity) };
+    return { report, xp: xp ?? 0, crew: crews.get(report.entity) ?? [] };
   });
   const all = worked.reduce((sum, { xp }) => sum + xp, 0);
   return worked
@@ -276,12 +293,15 @@ export function experienceRows(
   buildings: PlayerBuildingsView | null,
   naming: StatisticsNaming,
 ): ExperienceRow[] {
-  const workers = people.filter((person) => person.kind === 'worker');
+  const trades = grouped(
+    people.filter((person) => person.kind === 'worker'),
+    (person) => person.jobType,
+  );
   const names = buildings === null ? null : buildingNames(buildings, naming);
   const rows: ExperienceRow[] = [];
   for (const track of content.jobExperience) {
     const ofMaterial = track.goodTypes.length > 0;
-    const trade = workers.filter((person) => person.jobType === track.jobType);
+    const trade = trades.get(track.jobType) ?? [];
     const working = ofMaterial ? trade.filter((person) => person.skill.has(track.typeId)) : trade;
     const points = splitOf(
       POINT_SOURCES,

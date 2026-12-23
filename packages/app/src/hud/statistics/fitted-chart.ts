@@ -11,6 +11,7 @@ export const SHEET_CHART_W = 632;
 /** A tab's chart drawn at the size its tab lays it out at: a new size draws it afresh from the last data. */
 export interface FittedChart {
   readonly element: HTMLElement;
+  /** Draw `data`, unless the chart shows the same samples already: its axis moves on with the next one. */
   update(data: StatChartData): void;
   /** Design px the chart takes now; the same size again draws nothing. */
   fit(width: number, height: number): void;
@@ -18,6 +19,22 @@ export interface FittedChart {
   focus(seriesId: string | null): void;
   dispose(): void;
 }
+
+/** Whether two values hold the same, lists and plain records by what they hold. */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a)) {
+    return Array.isArray(b) && a.length === b.length && a.every((value, at) => sameValue(value, b[at]));
+  }
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  const entries = Object.entries(a);
+  const other = new Map(Object.entries(b));
+  return entries.length === other.size && entries.every(([key, value]) => sameValue(value, other.get(key)));
+}
+
+/** Whether `next` draws as `shown` does but for the moment the axis ends at. */
+const sameDrawing = (shown: StatChartData, next: StatChartData): boolean =>
+  sameValue({ ...shown, nowTick: next.nowTick }, next);
 
 export function createFittedChart(
   spec: Omit<StatChartSpec, 'width' | 'height'>,
@@ -36,6 +53,7 @@ export function createFittedChart(
   return {
     element: host,
     update(next) {
+      if (data !== null && sameDrawing(data, next)) return;
       data = next;
       chart.update(next);
     },

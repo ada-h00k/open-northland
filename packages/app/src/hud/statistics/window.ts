@@ -133,6 +133,8 @@ export interface StatisticsWindowDeps {
   /** The chip the window's tooltips show in. */
   readonly tooltip: TipChip;
   readonly cue: (cue: UiCue) => void;
+  /** A tab's factory in place of the shipped one, for a test of when the window draws which. */
+  readonly tabs?: Partial<Record<StatisticsTabId, StatisticsTabFactory>>;
 }
 
 /** The statistics window: the sections of one seat's statistics over a header of live figures. */
@@ -229,7 +231,8 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
   });
   seatPicker.element.classList.add('on-stats-seats');
   setHidden(seatPicker.element, true);
-  sheet.append(loading, seatPicker.element);
+  const pages = element('div', 'on-stats-pages');
+  sheet.append(loading, seatPicker.element, pages);
   window.body.append(strip, sheet);
 
   const placeWindow = centralWindowPlacer(window, deps.plane, statisticsWindowWidth, {
@@ -328,7 +331,7 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
     deadName: seam.deadName,
     cue: deps.cue,
   };
-  const build = (id: StatisticsTabId): StatisticsTab => TAB_FACTORIES[id](tabDeps);
+  const build = (id: StatisticsTabId): StatisticsTab => (deps.tabs?.[id] ?? TAB_FACTORIES[id])(tabDeps);
   const tabs: Readonly<Record<StatisticsTabId, StatisticsTab>> = {
     economy: build('economy'),
     food: build('food'),
@@ -340,7 +343,7 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
   };
   for (const id of STATISTICS_TABS) {
     tabs[id].element.hidden = true;
-    sheet.append(tabs[id].element);
+    pages.append(tabs[id].element);
   }
 
   let headerPeople = { population: 0, idle: 0, soldiers: 0 };
@@ -360,24 +363,43 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
   let lastReadAt = Number.NEGATIVE_INFINITY;
   /** The time (`performance.now`) a failed read may be asked again from. */
   let retryFrom = Number.NEGATIVE_INFINITY;
+  /** The window opened or turned to another seat and waits for its first read since, which draws the shown
+   *  tab as one come into view. */
+  let arriving = true;
 
   /** Keys reach the window, not the map, while its shown table holds the focus. */
   const focusShown = (): void => {
-    const grid = [...tabs[tabId].element.querySelectorAll<HTMLElement>('.on-grid')].find(
-      (node) => node.offsetParent !== null,
-    );
+    const { element: root } = tabs[tabId];
+    const grids = root.hidden ? [] : [...root.querySelectorAll<HTMLElement>('.on-grid')];
+    const grid = grids.find((node) => node.offsetParent !== null);
     (grid ?? window.element).focus({ preventScroll: true });
   };
 
-  const showTab = (id: StatisticsTabId): void => {
+  /** The tabs drawn at least once. */
+  const drawn = new Set<StatisticsTabId>();
+  const drawTab = (id: StatisticsTabId, update: StatisticsUpdate): void => {
+    tabs[id].update(update);
+    drawn.add(id);
+  };
+
+  /** Bring a tab into view and read afresh; until the read lands it shows `held`, or what it last drew. */
+  const showTab = (id: StatisticsTabId, held: StatisticsUpdate | null = latestUpdate): void => {
     tabId = id;
     for (const [other, tab] of tabButtons) selectTextTab(tab, other === id);
     for (const other of STATISTICS_TABS) setHidden(tabs[other].element, other !== id || latest === null);
-    tabs[id].show?.();
-    if (latestUpdate !== null) tabs[id].update(latestUpdate);
+    if (held !== null) {
+      tabs[id].show?.();
+      drawTab(id, held);
+    }
     generation += 1;
     placeWindow();
     focusShown();
+  };
+
+  /** Draw a tab not shown yet out of view, one a call, so its first showing only rewrites what changed. */
+  const prepareNext = (): void => {
+    const id = STATISTICS_TABS.find((other) => !drawn.has(other));
+    if (id !== undefined && latestUpdate !== null) drawTab(id, latestUpdate);
   };
 
   /** The dead tab's caption counts the posts the dead left free, with the warning glyph. */
@@ -400,17 +422,16 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
   };
 
   const apply = (update: StatisticsUpdate): void => {
-    const first = latest === null;
+    const first = arriving;
+    arriving = false;
     latest = update.stats;
     latestUpdate = update;
     setHidden(loading, true);
     setHidden(seatPicker.element, true);
-    if (first) {
-      setHidden(tabs[tabId].element, false);
-      // The seat's live figures are readable only now, and a paused game would not ask again.
-      tabs[tabId].show?.();
-    }
-    for (const id of STATISTICS_TABS) tabs[id].update(update);
+    setHidden(tabs[tabId].element, false);
+    if (first) tabs[tabId].show?.();
+    drawTab(tabId, update);
+    for (const id of STATISTICS_TABS) if (id !== tabId) tabs[id].count?.(update);
     header.update({ ...headerPeople, homes: homesOf(update.stats) });
     writeSubtitle();
     writeAlerts();
@@ -425,6 +446,7 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
     latestUpdate = null;
     readKey = '';
     generation += 1;
+    arriving = true;
     for (const id of STATISTICS_TABS) {
       setHidden(tabs[id].element, true);
       tabs[id].forget?.();
@@ -522,7 +544,9 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
     writeSubtitle();
     if (lastModel !== null) writeLive(lastModel);
     setHidden(summary, seam.result?.shown() !== true);
-    showTab(tabId);
+    arriving = true;
+    // The figures held may be long out of date: the tab keeps what it last drew for the frames of a read.
+    showTab(tabId, null);
     readIfWanted();
   };
 
@@ -558,12 +582,12 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
       if (!window.isOpen()) return;
       followSeat();
       placeWindow();
-      if (latest !== null) {
+      if (!arriving) {
         const now = performance.now();
         if (now - tabRefreshedAt >= TAB_REFRESH_MS) {
           tabRefreshedAt = now;
           tabs[tabId].refresh?.();
-        }
+        } else prepareNext();
         writeAlerts();
       }
       setHidden(summary, seam.result?.shown() !== true);

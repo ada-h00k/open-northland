@@ -113,15 +113,30 @@
   --stats-sheet-padding: 8px;
   padding: var(--stats-sheet-padding);
 }
-.on-hud .on-stats-tab {
+/* The tabs lie over each other, each the size of the pages. A hidden one keeps its layout and its scroll
+   under the shown one, so showing it again lays out only what changed meanwhile. */
+.on-hud .on-stats-pages {
+  position: relative;
+  isolation: isolate;
   flex: 1;
+  min-height: 0;
+}
+.on-hud .on-stats-tab {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 0;
 }
 .on-hud .on-stats-tab[hidden] {
-  display: none;
+  z-index: -1;
+  content-visibility: hidden;
+}
+/* Without `content-visibility` a kept layout would show through the tab over it. */
+@supports not (content-visibility: hidden) {
+  .on-hud .on-stats-tab[hidden] {
+    display: none;
+  }
 }
 /* Every empty state of the window and its charts: one sentence with one padding. */
 .on-hud .on-stats-empty,
@@ -417,6 +432,8 @@
   gap: 8px;
   min-height: 0;
   overflow-y: auto;
+  /* Rows that sort elsewhere must not drag the scroll along with them. */
+  overflow-anchor: none;
   scrollbar-color: var(--bronze-lo) transparent;
   scrollbar-gutter: stable;
   scrollbar-width: thin;

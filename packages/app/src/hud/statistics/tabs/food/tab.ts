@@ -9,7 +9,7 @@ import { createScrollColumn } from '../../scroll-column.js';
 import type { SeatPerson } from '../../seat-people.js';
 import { sectionHead } from '../../section-head.js';
 import {
-  LIVE_READ_TICKS,
+  liveReadDue,
   NEVER_READ,
   type StatisticsTab,
   type StatisticsTabFactory,
@@ -262,7 +262,6 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     );
     setClass(hungryButton, 'on-stats-food__hungry--starving', starving > 0);
     write(figures.homes, formatNumber(deps.buildings.stored(homeTypes, foods)));
-    if (latest !== null) writeTotal(latest.stats);
   };
 
   const fit = (): void => {
@@ -276,16 +275,18 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     element: root,
     update(update) {
       latest = update;
+      if (liveReadDue(deps.tick(), liveAt)) readLive();
       draw(update);
+      column.fit();
     },
     show() {
       for (const table of tables) table.thaw();
-      readLive();
-      if (latest !== null) draw(latest);
+      liveAt = NEVER_READ;
     },
     refresh() {
-      const tick = deps.tick();
-      if (tick - liveAt >= LIVE_READ_TICKS || tick < liveAt) readLive();
+      if (!liveReadDue(deps.tick(), liveAt)) return;
+      readLive();
+      if (latest !== null) writeTotal(latest.stats);
     },
     forget() {
       latest = null;

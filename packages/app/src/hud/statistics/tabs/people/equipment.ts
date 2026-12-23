@@ -132,6 +132,39 @@ function slotUseful(content: ContentSet, slot: SingleGearSlot, person: SeatPerso
   }
 }
 
+/** A carried good as every read of the gear counts it. */
+interface CarriedGood {
+  readonly goodType: number;
+  /** Whether it does something for a person. */
+  readonly helps: Helps;
+  /** The goods the assistant takes as meeting its want, whose holder does not lack it: the other bottle
+   *  size, provisions for mead. */
+  readonly standIns: ReadonlySet<number> | null;
+}
+
+const carriedByContent = new WeakMap<ContentSet, readonly CarriedGood[]>();
+
+/** The goods carried in the pockets, made once per content set. */
+function carriedGoods(content: ContentSet): readonly CarriedGood[] {
+  let carried = carriedByContent.get(content);
+  if (carried === undefined) {
+    const helpOf = carriedHelp(content);
+    carried = content.goods.flatMap(({ typeId, equip }) =>
+      equip?.category === 'misc'
+        ? [
+            {
+              goodType: typeId,
+              helps: helpOf(equip),
+              standIns: systems.drinkEquivalents(content, typeId, equip),
+            },
+          ]
+        : [],
+    );
+    carriedByContent.set(content, carried);
+  }
+  return carried;
+}
+
 function byTradeOf(index: PeopleIndex, holders: readonly SeatPerson[]): GearHolders[] {
   const counts = new Map<number, number>();
   for (const person of holders) {
@@ -181,29 +214,24 @@ export function gearRows(
       byTrade: byTradeOf(index, holders),
     });
   }
-  const helpOf = carriedHelp(content);
-  const carried = content.goods.filter((good) => good.equip?.category === 'misc');
-  for (const good of carried) {
-    const equip = good.equip;
-    if (equip === undefined) continue;
-    // Whoever holds a good the assistant takes as meeting its want holds it too: the other bottle size,
-    // provisions for mead.
-    const standIns = systems.drinkEquivalents(content, good.typeId, equip);
-    const helps = helpOf(equip);
+  const pockets = people.map((person) => ({
+    person,
+    own: person.held.filter((held) => held.slot === 'misc'),
+  }));
+  for (const { goodType, helps, standIns } of carriedGoods(content)) {
     const holders: SeatPerson[] = [];
     const lacking: number[] = [];
-    for (const person of people) {
-      const own = person.held.filter((held) => held.slot === 'misc');
-      if (own.some((held) => held.goodType === good.typeId)) holders.push(person);
+    for (const { person, own } of pockets) {
+      if (own.some((held) => held.goodType === goodType)) holders.push(person);
       else if (helps(person) && !own.some((held) => standIns?.has(held.goodType))) {
         lacking.push(person.id);
       }
     }
-    if (holders.length === 0 && (lacking.length === 0 || !stocked(good.typeId))) continue;
+    if (holders.length === 0 && (lacking.length === 0 || !stocked(goodType))) continue;
     rows.push({
-      key: `misc:${good.typeId}`,
+      key: `misc:${goodType}`,
       slot: 'misc',
-      goods: [{ goodType: good.typeId, holders: holders.length }],
+      goods: [{ goodType, holders: holders.length }],
       holders: holders.map((person) => person.id),
       lacking,
       byTrade: byTradeOf(index, holders),

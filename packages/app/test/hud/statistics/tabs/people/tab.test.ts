@@ -7,7 +7,7 @@ import type { BuildingStaffing } from '../../../../../src/hud/statistics/buildin
 import type { SeatPerson } from '../../../../../src/hud/statistics/seat-people.js';
 import type { StatisticsTab, StatisticsTabId } from '../../../../../src/hud/statistics/tab.js';
 import { createPeopleTab } from '../../../../../src/hud/statistics/tabs/people/tab.js';
-import { seatPerson } from '../../../../support/statistics.js';
+import { seatPerson, seatStatistics } from '../../../../support/statistics.js';
 
 const locale = currentLocale();
 const content = sandboxContent();
@@ -65,6 +65,7 @@ function mount(people: readonly SeatPerson[]): StatisticsTab {
   });
   document.body.append(made.element);
   made.show?.();
+  made.update({ stats: seatStatistics(), range: null, shown: null, nowTick: 0 });
   tab = made;
   return made;
 }

@@ -8,7 +8,7 @@ import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { gestureOf } from '../../../dom/residents-window.js';
 import { createRangePicker } from '../../range-picker.js';
 import {
-  LIVE_READ_TICKS,
+  liveReadDue,
   type StatisticsTab,
   type StatisticsTabFactory,
   type StatisticsUpdate,
@@ -159,11 +159,18 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
   write(unchosenNote, copy.noGoodChosen);
   unchosen.append(unchosenNote);
   body.append(list, panel.element, unchosen);
+  panel.element.hidden = true;
+  unchosenNote.hidden = true;
+  /** The tab's first figures drew the list alone: the panel follows in the next frame, so that no frame of
+   *  the window's opening draws both. */
+  let panelFollows = false;
 
   const drawPanel = (): void => {
+    panelFollows = false;
     const shown = latest !== null && selected !== null;
     setHidden(panel.element, !shown);
     setHidden(unchosen, shown);
+    setHidden(unchosenNote, false);
     if (latest === null || selected === null) return;
     const { stats } = latest;
     const rowOf = (goodType: number): GoodRow =>
@@ -204,6 +211,7 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
     setClass(foodLasts, 'on-stats-lasts--low', total.alert === 'low');
   };
 
+  /** The tab is coming into view: once drawn it lights and moves to the chosen good's row. */
   let revealSelected = false;
   /** Draw the list; true when it chose another good for the panel, which the caller then draws. */
   const draw = (): boolean => {
@@ -228,11 +236,6 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
     const chose = first !== null && (selected === null || !inCategory(selected, category));
     if (chose) selected = first;
     table.select(selected);
-    // A tab shown again lights and moves to the chosen good's row.
-    if (revealSelected && selected !== null && shown.length > 0) {
-      revealSelected = false;
-      table.reveal(selected);
-    }
     return chose;
   };
 
@@ -242,6 +245,7 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
   return {
     element: root,
     update(update) {
+      panelFollows = latest === null;
       latest = update;
       // A good formed in a bag is never stocked: what it was made of stands for it.
       rows = goodRows(update.stats, deps.naming, asStockedForms(deps.content, deps.liveStock())).filter(
@@ -249,16 +253,25 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
       );
       range.update(update.shown, update.nowTick);
       draw();
-      drawPanel();
+      if (!panelFollows) drawPanel();
+      // Last, as it measures the table: one layout then serves the whole tab.
+      if (revealSelected && selected !== null) {
+        revealSelected = false;
+        table.reveal(selected);
+      }
     },
     show() {
       table.thaw();
       revealSelected = true;
     },
     refresh() {
+      if (panelFollows) {
+        drawPanel();
+        return;
+      }
       if (selected === null || latest === null) return;
       const tick = deps.tick();
-      const due = tick - liveAt >= LIVE_READ_TICKS || tick < liveAt;
+      const due = liveReadDue(tick, liveAt);
       // A read asks for answers that land frames later; reading again then, or while paused, shows them.
       const landed = deps.buildings.version() !== liveVersion && (awaitingAnswers || tick === liveAt);
       if (due || landed) readLive(tick, due);

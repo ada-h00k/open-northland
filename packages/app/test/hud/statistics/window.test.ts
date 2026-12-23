@@ -8,7 +8,11 @@ import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { inlineSessionHost } from '@open-northland/world/session/index';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StatisticsHost } from '../../../src/hud/statistics/reads.js';
-import { STATISTICS_TABS } from '../../../src/hud/statistics/tab.js';
+import {
+  STATISTICS_TABS,
+  type StatisticsTabFactory,
+  type StatisticsTabId,
+} from '../../../src/hud/statistics/tab.js';
 import {
   createStatisticsWindow,
   type StatisticsSeam,
@@ -44,7 +48,10 @@ interface Mounted {
 
 let mounted: StatisticsWindow | null = null;
 
-function mount(seamPatch: Partial<StatisticsSeam> = {}): Mounted {
+function mount(
+  seamPatch: Partial<StatisticsSeam> = {},
+  tabs: Partial<Record<StatisticsTabId, StatisticsTabFactory>> = {},
+): Mounted {
   let reads = 0;
   let tick = 3 * TICKS_PER_MINUTE + 5;
   const host: StatisticsHost = {
@@ -97,6 +104,7 @@ function mount(seamPatch: Partial<StatisticsSeam> = {}): Mounted {
     seam,
     tooltip: { show: () => undefined, hide: () => undefined },
     cue: () => undefined,
+    tabs,
   });
   return {
     window: mounted,
@@ -166,6 +174,77 @@ describe('statistics window', () => {
     window.refresh();
     await settle();
     expect(reads()).toBe(3);
+  });
+
+  describe('with tabs that log what is asked of them', () => {
+    const VACATED = 4;
+    let log: string[] = [];
+    const logged = (id: StatisticsTabId): StatisticsTabFactory => {
+      return () => {
+        let vacated = 0;
+        return {
+          element: document.createElement('div'),
+          update: () => log.push(`${id} drawn`),
+          show: () => log.push(`${id} shown`),
+          ...(id === 'dead'
+            ? {
+                count: () => {
+                  vacated = VACATED;
+                },
+                alert: () => vacated,
+              }
+            : {}),
+          dispose: () => undefined,
+        };
+      };
+    };
+    const TABS = Object.fromEntries(STATISTICS_TABS.map((id) => [id, logged(id)]));
+    const [FIRST_TAB, SECOND_TAB] = STATISTICS_TABS;
+    beforeEach(() => {
+      log = [];
+    });
+
+    it('draws the shown tab alone on a read, once', async () => {
+      const { window, setTick } = mount({}, TABS);
+      window.toggle();
+      await settle();
+      expect(log).toEqual([`${FIRST_TAB} shown`, `${FIRST_TAB} drawn`]);
+
+      log = [];
+      setTick(4 * TICKS_PER_MINUTE + 1);
+      window.refresh();
+      await settle();
+      expect(log.filter((line) => line === `${FIRST_TAB} drawn`)).toHaveLength(1);
+    });
+
+    it('draws the other tabs out of view one a frame, and counts the dead while theirs is hidden', async () => {
+      const { window, plane } = mount({}, TABS);
+      window.toggle();
+      await settle();
+      log = [];
+      for (let frame = 0; frame <= STATISTICS_TABS.length; frame++) {
+        const before = log.length;
+        window.refresh();
+        expect(log.length - before).toBeLessThanOrEqual(1);
+      }
+      expect(log).toHaveLength(STATISTICS_TABS.length - 1);
+      expect(new Set(log).size).toBe(log.length);
+      const caption = tabButton(plane, STATISTICS_TABS.indexOf('dead')).textContent;
+      expect(caption).toContain(`${VACATED}`);
+    });
+
+    it('draws a picked tab once at the press, and again on the read it asks for', async () => {
+      const { window, plane } = mount({}, TABS);
+      window.toggle();
+      await settle();
+      log = [];
+      tabButton(plane, 1).click();
+      expect(log).toEqual([`${SECOND_TAB} shown`, `${SECOND_TAB} drawn`]);
+      window.refresh();
+      await settle();
+      expect(log.filter((line) => line === `${SECOND_TAB} drawn`)).toHaveLength(2);
+      expect(log.filter((line) => line === `${SECOND_TAB} shown`)).toHaveLength(1);
+    });
   });
 
   it('asks again after a read that failed, a moment later', async () => {

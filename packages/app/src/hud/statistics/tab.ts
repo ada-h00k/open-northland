@@ -13,8 +13,13 @@ import type { SeatPerson } from './seat-people.js';
 
 /** Ticks between two reads of the seat's live people and posts while a tab shows them. */
 export const LIVE_READ_TICKS = TICKS_PER_SECOND;
-/** The tick of a live read not made yet, so the next refresh reads. */
+/** The tick of a live read not made yet, which is due whatever the tick. */
 export const NEVER_READ = Number.NEGATIVE_INFINITY;
+
+/** Whether a live read made at `readAt` is due again at `tick`; a loaded game may stand before it. */
+export function liveReadDue(tick: number, readAt: number): boolean {
+  return tick - readAt >= LIVE_READ_TICKS || tick < readAt;
+}
 
 /** The window's sections in tab order; keys 1 to 7 pick them. */
 export const STATISTICS_TABS = [
@@ -87,7 +92,7 @@ export interface StatisticsTabDeps {
   readonly cue: (cue: UiCue) => void;
 }
 
-/** One read's figures, handed to every tab. */
+/** One read's figures. */
 export interface StatisticsUpdate {
   readonly stats: SeatStatistics;
   /** The range the player chose; `shown` is the one in effect while the game is shorter. */
@@ -101,9 +106,11 @@ export interface StatisticsUpdate {
  *  draws only from the update it is handed. */
 export interface StatisticsTab {
   readonly element: HTMLElement;
+  /** Draw a read's figures, the live ones read afresh when due. Only the shown tab is handed every read;
+   *  another draws the latest once, to be ready before it is shown. */
   update(update: StatisticsUpdate): void;
-  /** The tab came into view, on a tab switch or the window opening: frozen row orders sort afresh. An
-   *  update follows at once. */
+  /** The tab came into view, on a tab switch or the window opening: frozen row orders sort afresh and the
+   *  live figures are due. An update follows at once, so this draws nothing. */
   show?(): void;
   /** Once a frame while the tab is shown: live figures the reads do not carry. */
   refresh?(): void;
@@ -111,8 +118,10 @@ export interface StatisticsTab {
    *  new seat's first figures, whether or not the game moves. */
   forget?(): void;
   /** How many problems the tab's caption counts with a warning, such as posts the dead left free; read
-   *  once a frame, so it answers from what the tab last drew. */
+   *  once a frame, so it answers from what the tab last counted. */
   alert?(): number;
+  /** A read made while the tab is out of view: count {@link alert} from it, drawing nothing. */
+  count?(update: StatisticsUpdate): void;
   /** A key pressed in the window that the window does not take itself (arrows, Enter); true when the
    *  tab took it. Escape always closes the window. */
   onKey?(event: KeyboardEvent): boolean;

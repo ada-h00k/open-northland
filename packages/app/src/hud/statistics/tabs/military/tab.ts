@@ -8,7 +8,7 @@ import { createScrollColumn } from '../../scroll-column.js';
 import type { SeatPerson } from '../../seat-people.js';
 import { sectionHead } from '../../section-head.js';
 import {
-  LIVE_READ_TICKS,
+  liveReadDue,
   NEVER_READ,
   type StatisticsTab,
   type StatisticsTabFactory,
@@ -167,7 +167,6 @@ export const createMilitaryTab: StatisticsTabFactory = (deps): StatisticsTab => 
   const readLive = (): void => {
     liveAt = deps.tick();
     people = deps.people();
-    drawArmy();
   };
 
   const fitChart = (): void => {
@@ -181,18 +180,21 @@ export const createMilitaryTab: StatisticsTabFactory = (deps): StatisticsTab => 
     element: root,
     update(update) {
       latest = update;
+      if (liveReadDue(deps.tick(), liveAt)) readLive();
       fights.update(fightsChartData(update, deps.peaceEnd()), update.shown, update.nowTick);
       drawArmy();
       drawKills();
+      column.fit();
     },
     show() {
       armyTable.thaw();
       killsTable.thaw();
-      readLive();
+      liveAt = NEVER_READ;
     },
     refresh() {
-      const tick = deps.tick();
-      if (tick - liveAt >= LIVE_READ_TICKS || tick < liveAt) readLive();
+      if (!liveReadDue(deps.tick(), liveAt)) return;
+      readLive();
+      drawArmy();
     },
     forget() {
       people = [];

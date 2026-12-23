@@ -20,6 +20,7 @@ const BREAD = typeOf('bread');
 const CROCKERY = typeOf('crockery');
 const MEAD = typeOf('mead');
 const TICKS = [TICKS_PER_MINUTE];
+const FRAME = { range: null, shown: null, nowTick: TICKS_PER_MINUTE };
 
 const PEOPLE = [seatPerson(1), seatPerson(2, { hunger: 'hungry' }), seatPerson(3, { hunger: 'starving' })];
 
@@ -32,6 +33,7 @@ function mount(): StatisticsTab {
   );
   document.body.append(made.element);
   made.show?.();
+  made.update({ ...FRAME, stats: seatStatistics({ history: historyOf(TICKS) }) });
   tab = made;
   return made;
 }
@@ -50,8 +52,6 @@ describe('food section', () => {
   it('shows the empty line until food is made or eaten, then its tables', () => {
     const { element, update } = mount();
     const empty = element.querySelector<HTMLElement>(':scope > .on-stats-empty');
-    const frame = { range: null, shown: null, nowTick: TICKS_PER_MINUTE };
-    update({ ...frame, stats: seatStatistics({ history: historyOf(TICKS) }) });
     expect(empty?.hidden).toBe(false);
 
     const history = {
@@ -59,7 +59,7 @@ describe('food section', () => {
       foodMade: new Map([[BREAD, [3]]]),
       foodUsed: [{ use: 'women' as const, goodType: FOOD, units: [2] }],
     };
-    update({ ...frame, stats: seatStatistics({ history }) });
+    update({ ...FRAME, stats: seatStatistics({ history }) });
     expect(empty?.hidden).toBe(true);
     const copy = messages().hud.statisticsFood;
     const rowsOf = (part: string): string[] =>
@@ -81,14 +81,13 @@ describe('food section', () => {
       foodMade: new Map([[CROCKERY, [3]]]),
       foodUsed: [{ use: 'women' as const, goodType: FOOD, units: [2] }],
     };
-    const frame = { range: null, shown: null, nowTick: TICKS_PER_MINUTE };
-    update({ ...frame, stats: seatStatistics({ history }) });
+    update({ ...FRAME, stats: seatStatistics({ history }) });
     expect(element.querySelector('.on-stats-food__part--sources')?.textContent).toContain(copy.crockeryFood);
     expect(savers()).toBe(copy.saversEmpty);
     expect(element.textContent).not.toContain(copy.withoutLine);
 
     const sipped = { ...history, aidUses: new Map([[MEAD, [4]]]), aidEnergy: new Map([[MEAD, [80]]]) };
-    update({ ...frame, stats: seatStatistics({ history: sipped }) });
+    update({ ...FRAME, stats: seatStatistics({ history: sipped }) });
     expect(savers()).toContain(`good ${MEAD}`);
     expect(savers()).not.toContain(copy.saversEmpty);
     expect(element.textContent).toContain(copy.withoutLine);

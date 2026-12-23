@@ -7,7 +7,7 @@ import { gestureOf } from '../../../dom/residents-window.js';
 import { createRangePicker } from '../../range-picker.js';
 import { sectionHead } from '../../section-head.js';
 import {
-  LIVE_READ_TICKS,
+  liveReadDue,
   NEVER_READ,
   type StatisticsNaming,
   type StatisticsTab,
@@ -170,15 +170,15 @@ export const createBuildingsTab: StatisticsTabFactory = (deps): StatisticsTab =>
     element: root,
     update(update) {
       latest = update;
+      if (liveReadDue(deps.tick(), liveAt)) readLive();
       draw();
     },
     show() {
       table.thaw();
-      readLive();
+      liveAt = NEVER_READ;
     },
     refresh() {
-      const tick = deps.tick();
-      if (tick - liveAt >= LIVE_READ_TICKS || tick < liveAt) readLive();
+      if (liveReadDue(deps.tick(), liveAt)) readLive();
     },
     forget() {
       seatEpoch += 1;

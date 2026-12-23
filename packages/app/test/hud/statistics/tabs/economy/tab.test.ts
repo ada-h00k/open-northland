@@ -106,6 +106,7 @@ function mount(liveStock: ReadonlyMap<number, number> = new Map()): StatisticsTa
   });
   document.body.append(made.element);
   made.update({ stats: stats(), range: null, shown: null, nowTick: 3 * MINUTE + 1 });
+  made.refresh?.();
   tab = made;
   return made;
 }
