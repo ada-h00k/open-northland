@@ -1,5 +1,5 @@
 import type { WorldSnapshot } from '@open-northland/sim';
-import { Container, TextureSource } from 'pixi.js';
+import { Container, Sprite, Texture, TextureSource } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { HumanPaletteBook } from '../../../src/data/palettes/human-palettes.js';
 import type { ElevationField } from '../../../src/data/terrain/index.js';
@@ -27,6 +27,10 @@ import { flatRamp, syntheticLane, TEST_BASE } from '../../support/human-palettes
 
 /** The alphas of the entities drawn into `layer`, most faded first. */
 const alphasOf = (layer: Container): number[] => layer.children.map((c) => c.alpha).sort((a, b) => a - b);
+
+/** The quads of the clip's covers that hide something; an emptied one waits for the next cover. */
+const shownCovers = (covers: Container): Container[] =>
+  covers.children.flatMap((cover) => cover.children.filter((quad) => quad.alpha > 0));
 
 const FLAT: ElevationField = { maxLift: 0, liftAt: () => 0, liftAtNode: () => 0 };
 const CAMERA = { offsetX: 0, offsetY: 0 };
@@ -213,6 +217,28 @@ describe('SpritePool - a unit a standing sprite hides shows as an occlusion ghos
     pool.destroy();
   });
 
+  it('lays the cover of a static map-object tree on its crown, though a house used the cover before', () => {
+    const layer = new Container();
+    const pool = new SpritePool(layer, new TextureCache(), sheetWithAnimals());
+    const alone = snapshotOf([settler(1, 5, 5)]);
+    pool.reconcile(frame(snapshotOf([settler(1, 5, 5), house(2, 5, 5.1)])));
+    const before = shownCovers(pool.occlusionGhosts.covers);
+    expect(before).toHaveLength(1);
+    pool.reconcile(frame(alone));
+    const unit = pool.boundsOf(1);
+    if (unit === undefined) throw new Error('the unit drew no bounds');
+    const crown = new Sprite(Texture.WHITE);
+    crown.position.set(unit.minX, unit.minY);
+    const tree: GhostOccluder = { depth: 1e9, bounds: () => unit, body: () => crown };
+    pool.reconcile({ ...frame(alone), staticOccluders: [tree] });
+    const covers = shownCovers(pool.occlusionGhosts.covers);
+    expect(covers).toHaveLength(1);
+    expect(before).toContain(covers[0]);
+    const at = covers.map((quad) => [(quad.parent?.x ?? 0) + quad.x, (quad.parent?.y ?? 0) + quad.y]);
+    expect(at).toEqual([[crown.x, crown.y]]);
+    pool.destroy();
+  });
+
   it('ghosts behind a static map-object tree the pool never drew, by its bound pose', () => {
     const layer = new Container();
     const pool = new SpritePool(layer, new TextureCache(), undefined);
@@ -251,7 +277,7 @@ describe('SpritePool - a unit a standing sprite hides shows as an occlusion ghos
     // The sheet's single 8 px frame sits at its anchor, so a tenth of a row keeps the boxes together.
     pool.reconcile(frame(snapshotOf([settler(1, 0, 0), house(2, 0, 0.1), house(3, 0, -0.1)])));
     // The house behind the unit hides nothing and gets no copy.
-    expect(ghosts.covers.children.length).toBe(1);
+    expect(shownCovers(ghosts.covers)).toHaveLength(1);
     const cover = ghosts.covers.children[0]?.children[0] as SelectionSprite;
     expect(cover.selectionEffect).toBe(SELECTION_COVER);
     const mark = ghosts.marks.children[0]?.children[0] as SelectionSprite;
@@ -261,7 +287,14 @@ describe('SpritePool - a unit a standing sprite hides shows as an occlusion ghos
       ...frame(snapshotOf([settler(1, 0, 0.3), house(2, 0, 0.1), house(3, 0, -0.1)])),
       tick: 1,
     });
-    expect(ghosts.covers.children.length).toBe(0);
+    expect(shownCovers(ghosts.covers)).toHaveLength(0);
+    // Its emptied quads hold no texture the house may free, and serve the next cover.
+    expect(cover.texture).toBe(Texture.EMPTY);
+    pool.reconcile({
+      ...frame(snapshotOf([settler(1, 0, 0), house(2, 0, 0.1), house(3, 0, -0.1)])),
+      tick: 2,
+    });
+    expect(shownCovers(ghosts.covers)).toEqual([cover]);
     pool.destroy();
   });
 
@@ -301,13 +334,13 @@ describe('SpritePool - a unit a standing sprite hides shows as an occlusion ghos
     const shown = (): number[] => marks.children.filter((m) => m.alpha > 0).map((m) => m.position.x);
     pool.reconcile(frame(mixed));
     expect(shown()).toEqual([pool.anchorOf(1)?.x]);
-    expect(covers.children.length).toBe(1);
+    expect(shownCovers(covers)).toHaveLength(1);
     pool.reconcile({ ...frame(mixed), fadeOccluders: true });
     expect(shown()).toEqual([pool.anchorOf(1)?.x, pool.anchorOf(4)?.x]);
-    expect(covers.children.length).toBe(0);
+    expect(shownCovers(covers)).toHaveLength(0);
     pool.reconcile(frame(mixed));
     expect(shown()).toEqual([pool.anchorOf(1)?.x]);
-    expect(covers.children.length).toBe(1);
+    expect(shownCovers(covers)).toHaveLength(1);
     pool.destroy();
     sheet.source.destroy();
   });

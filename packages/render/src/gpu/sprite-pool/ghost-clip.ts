@@ -1,4 +1,12 @@
-import { Container, RenderContainer, type Renderer, WebGLRenderer } from 'pixi.js';
+import {
+  Container,
+  type InstructionSet,
+  RenderContainer,
+  type Renderer,
+  type RenderLayer,
+  WebGLRenderer,
+} from 'pixi.js';
+import { StillSpriteMesh } from '../still-mesh/still-mesh.js';
 
 /** The painter-depth span the clip spreads over the depth range: above the feet rows of the largest
  *  map's sorted pass, and narrow enough that a 24-bit depth buffer still tells a paint step apart. */
@@ -9,6 +17,25 @@ const ALL_CHANNELS = 0b1111;
 /** The clip-space z of a painter depth: the nearer a sprite paints, the smaller its z. */
 export function clipDepthOf(depth: number): number {
   return 1 - 2 * Math.min(1, Math.max(0, depth / CLIP_DEPTH_SPAN));
+}
+
+/**
+ * A group of the clip, its own render group and drawn from a retained mesh: a copy or a stamp minted or
+ * freed rewrites this group's draw indices, not the world's instructions nor the quads that stand.
+ */
+class MeshedGroup extends Container {
+  constructor(private readonly mesh: StillSpriteMesh) {
+    super({ isRenderGroup: true });
+  }
+
+  override collectRenderablesSimple(
+    instructionSet: InstructionSet,
+    renderer: Renderer,
+    layer: RenderLayer,
+  ): void {
+    if (!this.mesh.collectBand(this, instructionSet, renderer, layer))
+      super.collectRenderablesSimple(instructionSet, renderer, layer);
+  }
 }
 
 /**
@@ -23,11 +50,11 @@ export function clipDepthOf(depth: number): number {
  * its own.
  */
 export class GhostClip {
-  /** The occluder copies, drawn without colour. Its own render group, as the marks are: a copy or a
-   *  stamp minted or freed rebuilds these short instruction lists, not the whole world's. */
-  readonly covers = new Container({ isRenderGroup: true });
+  private readonly mesh = new StillSpriteMesh(() => true);
+  /** The occluder copies, drawn without colour. */
+  readonly covers: Container = new MeshedGroup(this.mesh);
   /** The ghost stamps the covers clip. */
-  readonly marks = new Container({ isRenderGroup: true });
+  readonly marks: Container = new MeshedGroup(this.mesh);
   /** Whether a ghost shows this frame; an idle clip leaves the depth buffer alone. */
   active = false;
   /** Whether the marks draw whole instead of on the hidden parts alone. */
@@ -37,6 +64,8 @@ export class GhostClip {
   shown = true;
 
   constructor(overlay: Container) {
+    // The covers build first of the two.
+    this.covers.onRender = () => this.mesh.beforeRender();
     overlay.addChild(
       new RenderContainer((renderer) => this.beginCovers(renderer)),
       this.covers,
@@ -44,6 +73,11 @@ export class GhostClip {
       this.marks,
       new RenderContainer((renderer) => this.end(renderer)),
     );
+  }
+
+  /** Free the mesh; the groups go with the overlay. */
+  destroy(): void {
+    this.mesh.destroy();
   }
 
   private gates(renderer: Renderer): renderer is WebGLRenderer {

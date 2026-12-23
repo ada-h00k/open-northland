@@ -1,4 +1,4 @@
-import { Container, Matrix, type Sprite } from 'pixi.js';
+import { Container, Matrix, type Sprite, Texture } from 'pixi.js';
 import { GLOW_PALETTE_INDEX } from '../../data/palettes/glow-colour.js';
 import { createHumanPaletteColours, type HumanPaletteBook } from '../../data/palettes/human-palettes.js';
 import type { DrawItem, SpriteDrawItem } from '../../data/scene/index.js';
@@ -147,6 +147,8 @@ interface OccluderSlot {
   readonly cells: number[];
   /** The scan run the slot was last marked in; probes skip older ones. */
   run: number;
+  /** The bind of {@link pe} the depth and box were read from. */
+  bindSerial: number;
   /** The unit walk that last visited the slot, deduping a multi-cell occluder within one walk. */
   visited: number;
   /** The scan run the slot last stood in front of a ghosted unit, and its copies in the clip, minted
@@ -155,7 +157,12 @@ interface OccluderSlot {
   cover: CoverStamp | undefined;
 }
 
-/** An occluder's copies in the ghosts' clip: one quad per art layer drawn this frame. */
+/** The slot a draw item's entity was last marked by, kept on the item: a wide view holds thousands of
+ *  trees that stand, and each lookup by entity would cost more than the mark. */
+const SLOT: unique symbol = Symbol('occluder slot');
+type SlottedItem = SpriteDrawItem & { [SLOT]?: OccluderSlot | undefined };
+
+/** An occluder's copies in the ghosts' clip: one quad per art layer drawn this frame, the rest empty. */
 interface CoverStamp {
   readonly container: Container;
   readonly quads: SelectionSprite[];
@@ -206,16 +213,20 @@ export class OcclusionGhosts {
    *  is in the latter, so the eviction walks the previous view's occluders, not the grid. */
   private marked: OccluderSlot[] = [];
   private previouslyMarked: OccluderSlot[] = [];
-  /** The scan's pool occluders, flat, marked only once a unit drew and the grid is probed. */
+  /** The scan's pool occluders, flat, marked only once a unit drew and the grid is probed: the slots of
+   *  those that stand as last marked, and the rest. */
+  private readonly standing: OccluderSlot[] = [];
   private readonly occluderPe: PooledEntity[] = [];
-  private readonly occluderDepth: number[] = [];
-  private occluderCount = 0;
+  private readonly occluderItem: SlottedItem[] = [];
   /** The current scan run, stamped on every slot marked this frame. */
   private run = 0;
   /** The running unit walk, stamped on every slot it visited. */
   private unitRun = 0;
-  /** The slots holding a cover, which the sweep hides or frees. */
+  /** The slots holding a cover, which the sweep frees. */
   private readonly coverSlots = new Set<OccluderSlot>();
+  /** Covers of no slot, all their quads empty. They only write depth, so any stands in for any other, and
+   *  one that stays spares the clip a rebuild. */
+  private readonly spareCovers: CoverStamp[] = [];
   /** The slots the last unit walk found in front of a unit, laid after the walk and again on each frame
    *  it repeats in, since an occluder's art may sway where it stands. */
   private readonly covering: OccluderSlot[] = [];
@@ -306,10 +317,17 @@ export class OcclusionGhosts {
     this.run++;
     this.fadedNowPes.clear();
     this.fadedNowStatic.clear();
-    this.occluderCount = 0;
+    this.standing.length = 0;
+    this.occluderPe.length = 0;
+    this.occluderItem.length = 0;
     this.candidateCount = 0;
     this.covering.length = 0;
-    for (const item of items) {
+    for (const item of items as readonly SlottedItem[]) {
+      const slot = item[SLOT];
+      if (slot !== undefined && this.stands(slot)) {
+        this.standing.push(slot);
+        continue;
+      }
       // A portrait cutout hides on the main map, and a fog ghost is a dimmed memory, not a live body.
       if (item.portraitOnly === true || item.ghost === true) continue;
       const pe = pool.get(item.ref);
@@ -321,9 +339,8 @@ export class OcclusionGhosts {
         this.candidatePe[at] = pe;
         this.candidateItem[at] = item;
       } else if (OCCLUDER_KINDS.has(item.kind) && pe.boundsFrame === frameOf(pe)) {
-        const at = this.occluderCount++;
-        this.occluderPe[at] = pe;
-        this.occluderDepth[at] = pooledDepth(pe, item);
+        this.occluderPe.push(pe);
+        this.occluderItem.push(item);
       }
     }
     this.candidatePe.length = this.candidateCount;
@@ -338,16 +355,33 @@ export class OcclusionGhosts {
       this.sweep();
       return;
     }
+    const lastMarkRun = this.markRun;
     this.markRun = this.run;
-    for (let o = 0; o < this.occluderCount; o++) {
+    for (const slot of this.standing) {
+      slot.run = this.markRun;
+      this.marked.push(slot);
+    }
+    for (let o = 0; o < this.occluderPe.length; o++) {
       const pe = this.occluderPe[o];
-      if (pe !== undefined) this.mark(pe, undefined, pe, this.occluderDepth[o] ?? 0, pe.bounds);
+      const item = this.occluderItem[o];
+      if (pe !== undefined && item !== undefined)
+        item[SLOT] = this.mark(pe, undefined, pe, pooledDepth(pe, item), pe.bounds);
     }
     this.staticSlots.length = staticOccluders.length;
     for (let i = 0; i < staticOccluders.length; i++) {
       const occ = staticOccluders[i];
+      const last = this.staticSlots[i];
       this.staticSlots[i] =
-        occ === undefined ? undefined : this.mark(occ, occ, undefined, occ.depth, occ.bounds());
+        occ === undefined
+          ? undefined
+          : this.mark(
+              occ,
+              occ,
+              undefined,
+              occ.depth,
+              occ.bounds(),
+              last?.key === occ && last.run === lastMarkRun ? last : undefined,
+            );
     }
     // Before the eviction swaps this scan's marks away.
     if (revealAll) this.fadeAllMarked();
@@ -500,7 +534,7 @@ export class OcclusionGhosts {
   }
 
   /** Free or hide the stamps whose units no longer ghost: a unit still drawn keeps a hidden stamp it
-   *  may re-show next frame, a vanished one dies with its ref. A cover no unit stands behind dies at
+   *  may re-show next frame, a vanished one dies with its ref. A cover no unit stands behind empties at
    *  once: a kept copy would outlive the texture it shows, which a construction site's rising walls
    *  replace and free while the site stands. */
   private sweep(): void {
@@ -569,6 +603,8 @@ export class OcclusionGhosts {
     this.stamps.clear();
     this.clearGrid();
     for (const slot of this.coverSlots) this.freeCover(slot);
+    for (const cover of this.spareCovers) cover.container.destroy({ children: true });
+    this.spareCovers.length = 0;
     this.clip.active = false;
     for (const pe of this.fadedPes) if (!pe.container.destroyed) pe.container.alpha = 1;
     for (const occ of this.fadedStatic) occ.setFade?.(undefined);
@@ -593,35 +629,55 @@ export class OcclusionGhosts {
   /** Free every stamp and cell; the pool calls this on its own teardown. */
   destroy(): void {
     this.reset();
+    this.clip.destroy();
     this.container.destroy({ children: true });
   }
 
   private freeCover(slot: OccluderSlot): void {
-    slot.cover?.container.destroy({ children: true });
-    slot.cover = undefined;
     this.coverSlots.delete(slot);
+    if (slot.cover === undefined) return;
+    emptyCoverFrom(slot.cover, 0);
+    this.spareCovers.push(slot.cover);
+    slot.cover = undefined;
   }
 
   private clearGrid(): void {
     if (this.cellSlots.size === 0) return;
+    // No slot stands any more.
+    this.markRun = ++this.run;
     this.cellSlots.clear();
     this.slots = new WeakMap();
     this.marked.length = 0;
     this.previouslyMarked.length = 0;
   }
 
+  /** Whether the occluder of `slot` stands as the last marking scan saw it, still in the grid: its entity
+   *  holds still, which any visit that moved it or drew it otherwise would have ended or bound anew. */
+  private stands(slot: OccluderSlot): boolean {
+    const pe = slot.pe;
+    return (
+      slot.run === this.markRun &&
+      pe !== undefined &&
+      pe.attached &&
+      pe.held !== -1 &&
+      pe.bindSerial === slot.bindSerial
+    );
+  }
+
   /** Mark `key`'s occluder for the running scan at `depth`, registering its box into the grid when it
    *  moved; its slot, or `undefined` without a box. An unchanged box keeps its cell entries from earlier
-   *  runs, so an unchanged frame costs one depth stamp per occluder instead of a grid refill. */
+   *  runs, so an unchanged frame costs one depth stamp per occluder instead of a grid refill. `known` is
+   *  the slot `key` still has in the grid, where the caller held on to it. */
   private mark(
     key: object,
     occ: GhostOccluder | undefined,
     pe: PooledEntity | undefined,
     depth: number,
     bounds: EntityBounds | undefined,
+    known?: OccluderSlot,
   ): OccluderSlot | undefined {
     if (bounds === undefined) return undefined;
-    let slot = this.slots.get(key);
+    let slot = known ?? this.slots.get(key);
     if (slot === undefined) {
       slot = {
         key,
@@ -630,6 +686,7 @@ export class OcclusionGhosts {
         depth,
         bounds: { minX: bounds.minX, minY: bounds.minY, maxX: bounds.maxX, maxY: bounds.maxY },
         cells: [],
+        bindSerial: pe?.bindSerial ?? 0,
         run: this.markRun,
         visited: -1,
         coverRun: -1,
@@ -642,6 +699,7 @@ export class OcclusionGhosts {
     }
     if (slot.run !== this.markRun) this.marked.push(slot);
     slot.run = this.markRun;
+    slot.bindSerial = pe?.bindSerial ?? 0;
     slot.depth = depth;
     const b = slot.bounds;
     if (slot.cells.length !== 0 && sameBox(b, bounds)) return slot;
@@ -721,13 +779,9 @@ export class OcclusionGhosts {
   /** Lay `slot`'s copies over its art as drawn this frame, one quad per layer that hides anything: a
    *  shadow and a layer the picker ignores hide nothing. */
   private layCover(slot: OccluderSlot): void {
-    let cover = slot.cover;
-    if (cover === undefined) {
-      cover = { container: new Container(), quads: [] };
-      slot.cover = cover;
-      this.coverSlots.add(slot);
-      this.clip.covers.addChild(cover.container);
-    }
+    const cover = slot.cover ?? this.spareCovers.pop() ?? this.mintCover();
+    slot.cover = cover;
+    this.coverSlots.add(slot);
     const z = clipDepthOf(slot.depth);
     let count = 0;
     const pe = slot.pe;
@@ -743,10 +797,17 @@ export class OcclusionGhosts {
       }
     } else {
       const body = slot.occ?.body();
+      cover.container.position.set(0, 0);
       if (body !== undefined) this.layCoverQuad(coverQuadAt(cover, count++), body, z);
     }
-    // A layer the art dropped takes its copy with it, for the same reason an unused cover dies.
-    while (cover.quads.length > count) cover.quads.pop()?.destroy();
+    // A layer the art dropped takes its copy with it, for the same reason an unused cover empties.
+    emptyCoverFrom(cover, count);
+  }
+
+  private mintCover(): CoverStamp {
+    const cover = { container: new Container(), quads: [] };
+    this.clip.covers.addChild(cover.container);
+    return cover;
   }
 
   /** A cover packs its art's whole quad: cut to the marks, it would interpolate its uvs between other
@@ -932,6 +993,16 @@ function coverQuadAt(cover: CoverStamp, index: number): SelectionSprite {
   cover.quads[index] = quad;
   cover.container.addChild(quad);
   return quad;
+}
+
+/** Empty `cover`'s quads from `first` on in place; the shader writes no depth for them. */
+function emptyCoverFrom(cover: CoverStamp, first: number): void {
+  for (let i = first; i < cover.quads.length; i++) {
+    const quad = cover.quads[i];
+    if (quad === undefined || quad.texture === Texture.EMPTY) continue;
+    quad.texture = Texture.EMPTY;
+    quad.alpha = 0;
+  }
 }
 
 /** Retire a stamp quad in place: zero alpha repacks without rebuilding the batch's instructions. The
