@@ -9,9 +9,6 @@ export {
 export {
   type CommandsSection,
   type ComponentSection,
-  type EntitiesSection,
-  type FogSection,
-  type RngSection,
   SAVE_FORMAT_VERSION,
   SAVE_KIND,
   SAVE_MAP_KEY,
@@ -22,5 +19,5 @@ export {
 } from './format.js';
 export { savedMissionCounters, withMissionCounters } from './mission-counters.js';
 export { parseSaveGame } from './parse.js';
-export { type RestoreOptions, restoreSimulation, savedOnOtherMapRules } from './restore.js';
+export { restoreSimulation, savedOnOtherMapRules } from './restore.js';
 export { warmWorldIndexes } from './warm.js';

@@ -15,7 +15,6 @@ export { PRACTICE_IDLE_TICKS, PRACTICE_SEATS_KEPT_FREE } from './assistant/pract
 export {
   CHEST_CONTENTS,
   type ChestReward,
-  type ChestSpec,
   createChest,
   jobCanOpenChest,
   resolveChestReward,
@@ -26,7 +25,6 @@ export { conditionHitpoints } from './command/placement.js';
 // the served IR: an unknown id silently skips its entry in the sim.
 export {
   BASE_REPLACEMENT_ENTRY,
-  type BuildOrderEntry,
   DEFAULT_BUILD_ORDER,
   MAX_ACTIVE_CONSTRUCTION_SITES,
   TOWER_CONTENT_IDS,
@@ -34,28 +32,18 @@ export {
 // The difficulty profiles, whose craft plans and trimmed build orders the real-content suite resolves too.
 export { AI_PROFILES, profileBuildOrder } from './computer-player/difficulty.js';
 // What a computer seat remembers of the other seats, for a debug view.
-export type {
-  IntelOwnerSummary,
-  SeatIntelSummary,
-  SeatIntelView,
-} from './computer-player/knowledge/intel/index.js';
+export type { SeatIntelView } from './computer-player/knowledge/intel/index.js';
 // What the map's scripts mean for a seat - objectives and scripted attacks - for a debug view; the
 // static part (`seatMapIntentOf`) reads only the scripts and the brief, so a snapshot view can call it.
 export {
   type Objective,
   type SeatMapIntent,
-  type SeatThreat,
   seatMapIntentOf,
   seatTerritoryOf,
   type Trigger,
-  type TriggerCondition,
 } from './computer-player/knowledge/map-intent/index.js';
 // A seat's view of the map brief (the `MapBrief` component in a snapshot), for a debug view.
 export {
-  type AccessClass,
-  type GoodAccess,
-  type SeatBrief,
-  type SeatNeighbour,
   seatBriefOf,
   type ZoneSums,
 } from './computer-player/knowledge/seat-brief.js';
@@ -64,8 +52,6 @@ export { SOLDIER_OUTFIT_GOOD_IDS, TOWER_GARRISON_ARCHERS } from './computer-play
 // A seat's strategy (economy, military plan and posture) and the seat brief it was chosen from, for a
 // debug view.
 export {
-  type MilitaryOrders,
-  militaryOrdersOf,
   ordersFor,
   type SeatStrategyView,
   sendsFlankRaids,
@@ -76,7 +62,6 @@ export {
   COLLECTOR_TARGET_BY_GOOD_ID,
   COLLECTOR_WORKSHOP_BY_GOOD_ID,
   CRAFT_PLANS_BY_BUILDING_ID,
-  CRAFT_PLANS_BY_JOINERY_ROLE,
   DEFAULT_COLLECTOR_TARGET,
   NATURAL_ARMS_CRAFT_PLANS,
   STAFFING_BY_BUILDING_ID,
@@ -144,7 +129,7 @@ export {
 } from './economy/fish.js';
 // The gather gate, so the app's right-click on a resource names the same gatherers `setGatherGood` accepts.
 export { heldGatherGood, jobGatherGoods, jobGathersGood } from './economy/gather-goods.js';
-export { createGroundGoods, type GroundGoodsSpec } from './economy/ground-goods.js';
+export { createGroundGoods } from './economy/ground-goods.js';
 export {
   postCollectsAroundWorkplace,
   postTakesHaulFlag,
@@ -184,7 +169,6 @@ export { formsInBag } from './equipment/forming.js';
 export { CARRYING_WEAR_FACTOR, usesLeftOf } from './equipment/wear.js';
 export { isOnMission } from './family/eligibility.js';
 export { houseFootprintOf } from './footprint/geometry.js';
-export { footprintCellsOf } from './footprint/resource-footprint-cells.js';
 export {
   createResourceNode,
   resourceFootprintForGood,
@@ -208,7 +192,6 @@ export {
   NEED_CRITICAL_UNITS,
   NEED_DRIVE_THRESHOLD,
   NEED_DRIVE_UNITS,
-  NEED_OVERFILL_FLOOR,
   NEED_OVERFILL_UNITS,
   NEED_RESERVE_UNITS,
   NEED_SATED_UNITS,
@@ -245,8 +228,6 @@ export { RANGE_SCAN_TURNS } from './map-ai/conditions.js';
 export {
   MATCH_DEATH_CHECK_INTERVAL_TICKS,
   MATCH_DEATH_GRACE_TICKS,
-  MATCH_GOAL_CHECK_TICKS,
-  type MatchGoalProgress,
 } from './match/index.js';
 export { PEACE_KEEP_OUT_RADIUS_NODES, PEACE_NOTICE_MINUTES } from './match/peace.js';
 // The mission engine's cadence and the ids a world's placements carry: the real-content suite reads
@@ -315,7 +296,6 @@ export {
   FIGHT_EXPERIENCE_FULL,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
-  FIGHT_EXPERIENCE_UNITS_PER_POINT,
   FIGHT_GAIN_PCT_AT_FULL,
   fightUnitsOfPoints,
   MAX_EXPERIENCE_REPEATS,
@@ -334,7 +314,6 @@ export {
   PRACTICE_COOLDOWN_TICKS,
   PRACTICE_POINTS_TO_MASTERY,
   PRACTICE_SESSION_PCT,
-  type PracticeRefusal,
   practiceCoolingUntil,
   practicePercent,
   practiceRefusal,
@@ -356,7 +335,6 @@ export {
   ATOMIC_EVENT_TYPE_TRANSFORM,
   atomicClipName,
   atomicDuration,
-  atomicDurationForName,
   atomicEventChannelDelta,
   resolvedAtomicLength,
 } from './readviews/animations.js';
@@ -387,7 +365,6 @@ export {
 export {
   type HouseKey,
   houseNationOf,
-  houseTopStage,
   houseUpgradedLook,
   placingHouse,
   standingHouse,
@@ -510,14 +487,7 @@ export { IDLE_REPLAN_PERIOD_TICKS } from './settlers/planner/idle-replan.js';
 export { BUSH_AT_HAND_NODES } from './settlers/targets/food.js';
 export { UNREACHABLE_GOAL_MEMO_TICKS } from './settlers/unreachable-goals.js';
 // createSignpost lets pre-tick assembly and a scene stand a post the way the erect does, links included.
-export {
-  canPlaceSignpost,
-  createSignpost,
-  type SignpostProbe,
-  type SignpostSite,
-  signpostNetwork,
-  signpostProbe,
-} from './signposts/index.js';
+export { createSignpost } from './signposts/index.js';
 export { GOODS_SEARCH_SPAN } from './signposts/terrain-reach.js';
 // The company bar under which settlers chat in passing, for the Knowledge window.
 export { CHAT_PASSING_UNITS } from './social/index.js';
@@ -536,33 +506,23 @@ export {
   slotCapacityFactor,
   UNLIMITED_STOCK_CAPACITY,
 } from './stores/index.js';
-export { canPinTradeShip, type TraderShipState } from './trade/index.js';
 export {
   cartDragTicks,
   cartLiftTicks,
   DRAWN_CART_FULL_SPEED_LOSS_PERCENT,
-  DRAWN_CART_LIFT_PERCENT,
   HANDCART_FULL_SPEED_LOSS_PERCENT,
-  HANDCART_LIFT_PERCENT,
   loadSpeedLossPercent,
 } from './vehicles/drag.js';
 export { DRAUGHT_BREEDING_PAIR } from './vehicles/draught.js';
 export { SHIP_FIRE_DAMAGE_PER_SECOND, SHIP_FIRE_HEALTH_PERCENT } from './vehicles/hull-fire.js';
-// createVehicle stands a vehicle in pre-tick assembly the way the command does and boardRider seats a
-// crew inside it there; modifyVehicleStock and stockVehicleGoods are the writes into a hold, the second
-// the booked-and-stowed one a loaded spawn uses.
+// createVehicle stands a vehicle in pre-tick assembly the way the command does, boardRider seats a crew
+// inside it there, and stockVehicleGoods books and stows its cargo as a loaded spawn does.
 export {
   boardRider,
   createVehicle,
-  modifyVehicleStock,
-  removeVehicle,
-  snapVehicleTarget,
   stockVehicleGoods,
   VEHICLE_TARGET_SNAP_RADIUS,
-  type VehicleStockView,
-  type VehicleView,
   vehicleMovePeriod,
-  vehicleStockGood,
 } from './vehicles/index.js';
 export { VEHICLE_CARGO_SPILL_RADIUS } from './vehicles/remove.js';
 // The units a hold books in all, which a spawn's cargo is stowed under.

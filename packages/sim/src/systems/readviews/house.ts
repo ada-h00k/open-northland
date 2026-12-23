@@ -52,11 +52,6 @@ export function houseNationOf(content: ContentSet, house: HouseKey): number | un
   return houseLookOf(content, house)?.nation;
 }
 
-/** The last stage `house`'s look draws its type at; 0 for a look of one stage or none. */
-export function houseTopStage(content: ContentSet, house: HouseKey): number {
-  return Math.max(0, (houseLookOf(content, house)?.stages ?? 0) - 1);
-}
-
 /** The look `house` stands as once upgraded to `targetType`, a tier above its type in its upgrade chain;
  *  undefined where its line has no such tier. */
 export function houseUpgradedLook(

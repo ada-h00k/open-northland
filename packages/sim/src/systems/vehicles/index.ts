@@ -79,4 +79,4 @@ export {
   vehicleLineCap,
   vehicleStockGood,
 } from './stock.js';
-export { type VehicleStockView, type VehicleView, vehiclesOf, vehicleView } from './view.js';
+export { type VehicleView, vehiclesOf, vehicleView } from './view.js';

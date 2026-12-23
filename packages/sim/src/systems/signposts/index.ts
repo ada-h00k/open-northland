@@ -9,7 +9,6 @@ export {
   networkLimitAt,
   rankFromNode,
   rankFromSpot,
-  type SignpostSite,
   signpostNetwork,
   signpostNetworkRevision,
   spotsReaching,

@@ -8,7 +8,6 @@ export type {
 export {
   PRODUCTION_COUNT_MAX,
   PRODUCTION_UNLIMITED,
-  type ProductionCount,
   productionCountOf,
 } from './components/economy/production.js';
 export * as components from './components/index.js';
@@ -46,18 +45,15 @@ export type { PlayerLedger } from './components/players/statistics/ledger.js';
 export type { UnlockKind } from './components/players/unlocks.js';
 export { roadShardKey } from './components/roads.js';
 export {
-  atPeace,
   type DiplomacyState,
   FOG_MODE,
   type FogMode,
   type FogSettings,
   fogModeOf,
   fogSettings,
-  peaceHoldsUntilTick,
 } from './components/rules.js';
 export {
   NEED_DRAINS,
-  type NeedDrain,
   type NeedLevels,
   type SettlerIdentity,
   type SettlerNeedsView,
@@ -75,7 +71,6 @@ export {
   type TradeOfferChoice,
 } from './components/trade.js';
 export type { AtomicEffect } from './core/atomic-effect.js';
-export type { Brand } from './core/brand.js';
 export type { LoggedCommand } from './core/command-queue.js';
 export {
   adminCommand,
@@ -94,7 +89,6 @@ export {
   type PlayerCommand,
   playerCommand,
   type SettlerEquipment,
-  type SettlerEquipmentSlot,
   setupCommand,
   type UnitSelectionAction,
   type UnitSelectionCommand,
@@ -113,7 +107,6 @@ export {
   EventBuffer,
   eventNode,
   type MapNotice,
-  type ScriptCameraFix,
   type ScriptCameraHold,
   type SimEvent,
   type SimEventKind,
@@ -122,55 +115,35 @@ export {
 } from './core/events.js';
 export { type Fixed, fx, ONE } from './core/fixed.js';
 export { FixedTimestep, MS_PER_TICK, TICKS_PER_MINUTE, TICKS_PER_SECOND } from './core/loop.js';
-export { PersonalNames } from './core/personal-names.js';
 export { Rng } from './core/rng.js';
 export { codePointLength, hasControlCharacter } from './core/untrusted.js';
 export { releaseStepCaches } from './ecs/step-caches.js';
-export type { Component, Entity, MutationSink, SyncDomain } from './ecs/world.js';
+export type { Component, Entity, SyncDomain } from './ecs/world.js';
 export { SYNC_DOMAINS, World } from './ecs/world.js';
 export { CORE_INVARIANTS, checkInvariants, type Invariant } from './harness/invariants.js';
+export { scenario } from './harness/scenario.js';
+export { diffDigestInputs } from './inspect/digest-inputs-diff.js';
 export {
-  type RunOptions,
-  type ScenarioOptions,
-  type ScenarioResult,
-  scenario,
-} from './harness/scenario.js';
-export { type DigestInputDifference, diffDigestInputs } from './inspect/digest-inputs-diff.js';
-export {
-  type DigestComponentInputsJson,
   digestInputsFromJson,
   digestInputsToJson,
   type SyncDigestInputsJson,
 } from './inspect/digest-inputs-json.js';
-export {
-  type DeltaDigest,
-  type DigestMismatch,
-  MirrorTruth,
-} from './inspect/entity-digest.js';
-export {
-  type Divergence,
-  HashTrace,
-  type HashTraceEntry,
-  type HashTraceOptions,
-} from './inspect/hashtrace.js';
+export { MirrorTruth } from './inspect/entity-digest.js';
+export { HashTrace } from './inspect/hashtrace.js';
 export { homeFamilyCapacityView, homeWareStock, lodgingPiecesView } from './inspect/home-capacity.js';
-export { type HouseholdGoodPolicyView, householdGoodPolicyView } from './inspect/household-policy.js';
-export { clonePlain, cloneReadView } from './inspect/plain-clone.js';
+export { householdGoodPolicyView } from './inspect/household-policy.js';
+export { cloneReadView } from './inspect/plain-clone.js';
 export {
   type DeathLogEntry,
-  type KilledKit,
   type PlayerCombatSummary,
   playerCombat,
   playerDeathLog,
 } from './inspect/player-casualties.js';
 export {
-  type FoodUseSeries,
   type GoodRates,
   goodRates,
-  type KilledKitSeries,
   type PlayerHistoryView,
   playerHistory,
-  type SoldierKitSeries,
 } from './inspect/player-history.js';
 export {
   ECONOMY_WINDOW_TICKS,
@@ -178,11 +151,10 @@ export {
   type ScoreSample,
   scoreSeries,
 } from './inspect/score/series.js';
-export { KIT_POINT_TENTHS, type ScoreWeights, scoreWeights } from './inspect/score/weights.js';
+export { scoreWeights } from './inspect/score/weights.js';
 export {
   type EntitySnapshot,
   entityById,
-  type HomeQualityView,
   homeQualityView,
   indexOfEntity,
   indexOfEntityFrom,
@@ -192,29 +164,21 @@ export {
 export {
   cloneEvents,
   SnapshotDeltaStream,
-  type SnapshotDeltaStreamOptions,
 } from './inspect/snapshot-clones.js';
 export {
   deltaChanges,
-  type EntityChange,
   type EntityDelta,
   type EntitySnapshotDelta,
   entityDeltas,
   packSnapshotDelta,
   type SnapshotDelta,
-  touchedIds,
 } from './inspect/snapshot-delta.js';
-export {
-  type ChangedEntity,
-  type ComponentChange,
-  diffSnapshots,
-  type SnapshotDiff,
-} from './inspect/snapshot-diff.js';
+export { diffSnapshots } from './inspect/snapshot-diff.js';
 export {
   bucketedWhere,
   collectPositioned,
   countedBy,
-  EntityGroups,
+  type EntityGroups,
   entitiesWith,
   firstDifference,
   groupedBy,
@@ -222,7 +186,6 @@ export {
   isPositioned,
   listedWhere,
   positionedWithin,
-  type SnapshotIndexReader,
   type SnapshotIndexReads,
   type SnapshotIndexSpec,
   withComponent,
@@ -233,11 +196,8 @@ export { bucketsReach, TILE_BUCKET_SIZE, type TileBox, TileBuckets } from './ins
 export {
   componentsAtTick,
   positionAt,
-  type TickPosition,
-  type WalkLegView,
   walkLegReach,
 } from './inspect/walk-legs.js';
-export type { BlockOverlay } from './nav/block-overlay.js';
 export { ClearanceField, MAX_CLEARANCE_CLASS } from './nav/clearance.js';
 export { formationNodes, pairBySpace } from './nav/formation.js';
 export {
@@ -256,7 +216,7 @@ export {
   rowReachLeft,
   rowReachRight,
 } from './nav/halfcell.js';
-export { findPath, type SearchStats } from './nav/pathfinding/index.js';
+export { findPath } from './nav/pathfinding/index.js';
 export { type ReachArea, reachContains, unionReachAreas } from './nav/range-search.js';
 export {
   buildTerrainGraph,
@@ -277,19 +237,15 @@ export {
   type ScriptLandscapeType,
 } from './nav/terrain/landscapes.js';
 export { HALF_COLUMN, worldDistance } from './nav/world-metric.js';
-export { type DivergenceReport, localizeDivergence } from './replay/localize-divergence.js';
-export { type ReplayOptions, type RunReplay, replay, stepReplaying } from './replay/replay.js';
+export { localizeDivergence } from './replay/localize-divergence.js';
+export { type RunReplay, replay, stepReplaying } from './replay/replay.js';
 export { scrubWindow } from './replay/scrub-window.js';
 export {
   type CommandsSection,
   type ComponentSection,
-  type EntitiesSection,
   type ExportSaveOptions,
   exportSaveGame,
-  type FogSection,
   parseSaveGame,
-  type RestoreOptions,
-  type RngSection,
   restoreSimulation,
   SAVE_FORMAT_VERSION,
   SAVE_KIND,
@@ -320,7 +276,6 @@ export {
 export {
   type MooringAnswer,
   NODE_SET_STRIDE,
-  NOT_IN_SET,
   type NodeGridAnswer,
   type NodeSetAnswer,
   nodeGridAccepts,
@@ -331,7 +286,6 @@ export {
 } from './simulation/probe-answers.js';
 export { fogViewOfMask, SHARED_SIGHT_VIEWER } from './simulation/read-seams.js';
 export {
-  type DigestComponentInputs,
   type FogMaskAnswer,
   type FogView,
   type PlacementAsk,
@@ -346,7 +300,6 @@ export {
   buildingWalkBodyOf,
   type ConstructionPlot,
   dynamicBlockOverlay,
-  type PlacementProbe,
   type ResourceNodeSpec,
 } from './systems/footprint/index.js';
 export {
@@ -383,27 +336,19 @@ export type { FormationOrder, FormationSlotGroup } from './systems/orders/format
 export type { PalisadeGateProbeResult } from './systems/palisades/index.js';
 export type { UnlockStatus } from './systems/progression/index.js';
 export * as systems from './systems/public.js';
-export type {
-  ConstructionShortfall,
-  ConstructionSupply,
-} from './systems/readviews/construction-supply.js';
+export type { ConstructionSupply } from './systems/readviews/construction-supply.js';
 export type { HerdWait } from './systems/readviews/herd-hold.js';
 export type { EquipPickEntry, EquipSelectionPick, MilitaryMode } from './systems/readviews/index.js';
 export type { WorkStatus } from './systems/readviews/work-status.js';
-export type { SignpostProbe } from './systems/signposts/index.js';
 export type { SignpostReachPost, SignpostReachView } from './systems/signposts/reach.js';
-export {
-  type BuildingGoodOutput,
-  type BuildingIdleHint,
-  type BuildingReport,
-  type BuildingStage,
-  type BuildingTrackSkill,
-  type OutputWindow,
-  type PlayerBuildingsView,
-  playerBuildings,
+export type {
+  BuildingIdleHint,
+  BuildingReport,
+  BuildingStage,
+  PlayerBuildingsView,
 } from './systems/statistics/buildings.js';
 export { heapReach } from './systems/stores/seat-stock.js';
 export type { TradeOffer, TraderShipState, TraderView, TradeStopView } from './systems/trade/index.js';
 export { HULL_GAP_NODES } from './systems/vehicles/dock.js';
-export type { MooringProbe, VehicleStockView, VehicleView } from './systems/vehicles/index.js';
+export type { MooringProbe, VehicleView } from './systems/vehicles/index.js';
 export { FOG_STATE } from './systems/vision/index.js';

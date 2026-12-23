@@ -218,7 +218,7 @@ import {
 import { FogState, playerHasMet } from './systems/vision/index.js';
 
 export type { FogMaskAnswer, FogView, PlacementAsk } from './simulation/read-seams.js';
-export type { DigestComponentInputs, SyncDigest, SyncDigestInputs } from './simulation/sync-digest.js';
+export type { SyncDigest, SyncDigestInputs } from './simulation/sync-digest.js';
 
 export interface SimOptions {
   seed: number;
