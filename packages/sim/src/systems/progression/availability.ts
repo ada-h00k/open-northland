@@ -23,7 +23,7 @@ import {
 import { contentIndex } from '../../core/content-index.js';
 import type { Component, Entity, World } from '../../ecs/world.js';
 import type { ContentContext } from '../context.js';
-import { houseNationOf } from '../readviews/index.js';
+import { houseNationOf } from '../readviews/house.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { aliveTribeJobs } from './alive-jobs.js';
 
