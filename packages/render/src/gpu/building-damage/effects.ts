@@ -123,7 +123,7 @@ export class DamageEffects {
   ) {
     if (style.rubble) {
       this.rubble = new DamageRubble(seed);
-      this.container.addChild(this.rubble.graphics);
+      this.container.addChild(this.rubble.container);
     }
     for (let i = 0; i < style.plumes * style.puffs; i++) {
       const puff = worldBatched(new Sprite(art.smoke[i % 4] ?? Texture.EMPTY));
@@ -164,6 +164,8 @@ export class DamageEffects {
     ground: readonly GroundContact[],
   ): void {
     const { style } = this;
+    const house = this.container.parent;
+    if (house !== null) this.rubble?.standAt(house.x, house.y);
     this.rubble?.draw(ground, Math.round(level * 16) / 16, true);
     if (this.lastHp !== undefined && hp < this.lastHp - 0.0001) this.hitTick = tick;
     this.lastHp = hp;

@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { clamp01 } from '../../data/math.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { noise } from './surface.js';
@@ -31,15 +31,29 @@ export function groundContacts(
   return points;
 }
 
-/** Dirt, stone chips and splinters accumulate in place. One retained mesh, rebuilt only on damage changes. */
+/**
+ * Dirt, stone chips and splinters accumulate in place. One retained mesh, rebuilt only on damage changes.
+ *
+ * Its own render group, or each rebuild of the house's depth band would pack its thousands of vertices
+ * again. The group stands at the negative of the house's place and the shapes at that place, so it draws in
+ * the band's own space and pushes no uniforms (`inheritParentGroupUniforms`).
+ */
 export class DamageRubble {
-  readonly graphics = worldBatched(new Graphics());
+  readonly container = new Container({ isRenderGroup: true });
+  private readonly graphics = worldBatched(new Graphics());
   private points: readonly GroundContact[] | undefined;
   private level = -1;
 
   constructor(private readonly seed: number) {
     // Critical rubble exceeds Pixi's automatic vertex threshold but still belongs in the world batch.
     this.graphics.context.batchMode = 'batch';
+    this.container.addChild(this.graphics);
+  }
+
+  /** Take the place of the house whose container holds the rubble. */
+  standAt(x: number, y: number): void {
+    this.container.position.set(-x, -y);
+    this.graphics.position.set(x, y);
   }
 
   draw(points: readonly GroundContact[], damage: number, enabled: boolean): void {

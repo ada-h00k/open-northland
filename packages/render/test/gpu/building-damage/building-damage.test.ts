@@ -85,6 +85,11 @@ describe('health relative to construction', () => {
   });
 });
 
+/** Every graphics shape in `container`, at any depth. */
+function shapesIn(container: Container): Graphics[] {
+  return container.children.flatMap((child) => (child instanceof Graphics ? [child] : shapesIn(child)));
+}
+
 describe('visible damage ownership', () => {
   it('keeps disabled effects smoke-only and creates detailed art only when enabled', () => {
     mockCanvas();
@@ -101,7 +106,7 @@ describe('visible damage ownership', () => {
     draw(true);
     expect(smoke?.destroyed).toBe(true);
     const detailed = house.container.children[1];
-    expect(detailed?.children.filter((child) => child instanceof Graphics)).toHaveLength(9);
+    expect(detailed === undefined ? [] : shapesIn(detailed)).toHaveLength(9);
     draw(false);
     expect(detailed?.destroyed).toBe(true);
     expect(house.container.children[1]?.children).toHaveLength(3);
@@ -112,13 +117,30 @@ describe('visible damage ownership', () => {
     mockCanvas();
     const art = new DamageEffectTextures();
     const effects = new DamageEffects(art, 7);
-    const contexts = effects.container.children
-      .filter((child): child is Graphics => child instanceof Graphics)
-      .map((child) => child.context);
+    const contexts = shapesIn(effects.container).map((shape) => shape.context);
     expect(contexts).toHaveLength(9);
     effects.destroy();
     expect(contexts.every((context) => context.destroyed)).toBe(true);
     expect(art.flames.every((texture) => !texture.destroyed && !texture.source.destroyed)).toBe(true);
+    art.destroy();
+  });
+
+  it("draws the rubble in the space of the house's parent, so its group needs no uniforms of its own", () => {
+    mockCanvas();
+    const art = new DamageEffectTextures();
+    const effects = new DamageEffects(art, 7);
+    const house = new Container();
+    house.position.set(1234.7, 567.3);
+    house.addChild(effects.container);
+    effects.draw([], 0.2, 5, 10, undefined, 1, [{ x: 3, y: 4, colour: 0xffffff }]);
+    const [rubble] = shapesIn(effects.container);
+    const group = rubble?.parent;
+    expect(group?.isRenderGroup).toBe(true);
+    // The parent's identity: the group's own place takes the house's back out.
+    expect(house.x + (group?.x ?? 0)).toBe(0);
+    expect(house.y + (group?.y ?? 0)).toBe(0);
+    expect(rubble?.position).toMatchObject({ x: house.x, y: house.y });
+    effects.destroy();
     art.destroy();
   });
 
