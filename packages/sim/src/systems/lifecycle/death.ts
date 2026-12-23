@@ -38,7 +38,7 @@ import { type DeathCircumstances, isStashedSoldier, recordPersonDeath } from '..
 import { abandonCargoRun } from '../vehicles/cargo.js';
 import { abandonHaulingCart, releaseHaulingCart, releaseTradeShip } from '../vehicles/hauling-cart.js';
 import { vacateSeat } from '../vehicles/movement.js';
-import { countHungerOverTime, needLevel } from './needs/levels.js';
+import { mutNeeds, needLevel } from './needs/levels.js';
 
 // A settler's death and silent removal: a leaf below the cleanup system, so a vehicle sinking its crew
 // and the cleanup reaping a vehicle do not import each other.
@@ -72,7 +72,8 @@ export function reap(
     const soldier =
       stash !== undefined ? isStashedSoldier(ctx.content, stash) : isSoldier(world, ctx.content, e);
     recordHumanDeath(world, owner?.player, soldier);
-    if (needs !== undefined) countHungerOverTime(world, e, needs, ctx.tick);
+    // Counts the hunger since the bars were last stored, his steps' too; an animal form's bars stand still.
+    if (world.has(e, SettlerNeeds)) mutNeeds(world, e, ctx.tick);
     const starved = cause === DEATH_CAUSE_STARVATION;
     recordPersonDeath(world, ctx, e, sinking === undefined ? { starved } : { starved, sinking });
   }

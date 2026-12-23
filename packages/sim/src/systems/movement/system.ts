@@ -39,11 +39,12 @@ import type { System, SystemContext } from '../context.js';
 import { wearWornBoots } from '../equipment/index.js';
 import {
   beginDrink,
-  chargeBarefootStep,
-  chargeWalkingLeg,
   drinkDueOnTheWay,
   drinkPressingDraughts,
   NEED_DRIVE_THRESHOLD,
+  payWalkEnd,
+  walkBarefootStep,
+  walkLeg,
 } from '../lifecycle/needs/index.js';
 import { leavesWorkForMeal } from '../orders/meal-break.js';
 import { isEdibleFoodIn, locomotionOf } from '../readviews/index.js';
@@ -219,6 +220,7 @@ function walk(world: World, ctx: SystemContext, pass: WalkPass, e: Entity): void
           hasLiveBoots(world, e),
           isCarryingGood(world, e),
         );
+        payWalkEnd(world, ctx, e);
       }
       dropPath(world, e);
       world.remove(e, AnimalRunning);
@@ -314,7 +316,7 @@ function chargeNode(
   carrying: boolean,
 ): void {
   if (shoes) wearWornBoots(world, ctx, e, resistance, carrying);
-  else chargeBarefootStep(world, ctx, e, resistance, carrying);
+  else walkBarefootStep(world, ctx, e, resistance, carrying);
   drinkPressingDraughts(world, ctx, e);
 }
 
@@ -366,7 +368,7 @@ function walkHumanLeg(
     turn = beginWalkTurn(world, e, from, target);
     if (pf.departureCharged !== true) {
       // Laying the leg and the turn out writes neither boots nor load, so the modifiers still hold.
-      chargeWalkingLeg(world, ctx, e, follow.legCost);
+      walkLeg(world, ctx, e, follow.legCost);
       chargeNode(world, ctx, e, resistance, modifiers.shoes, modifiers.carrying);
       follow.departureCharged = true;
     }

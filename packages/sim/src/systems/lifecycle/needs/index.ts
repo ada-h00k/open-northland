@@ -49,8 +49,6 @@ export {
 } from './scale.js';
 export {
   AI_NEED_REFILL_TURNS,
-  chargeBarefootStep,
-  chargeWalkingLeg,
   isNearDeath,
   NEED_INIT_SPREAD_UNITS,
   needsSystem,
@@ -59,3 +57,4 @@ export {
   STARVATION_HITPOINTS_PER_TICK,
   sateEveryNeed,
 } from './system.js';
+export { payWalkEnd, walkBarefootStep, walkLeg } from './walk-toll.js';

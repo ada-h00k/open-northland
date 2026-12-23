@@ -6,34 +6,23 @@ import {
   needsRatePct,
   ownerOf,
   Person,
-  recordEnergyAid,
-  recordHunger,
   Settler,
   SettlerNeeds,
   type SettlerNeedsView,
   type SettlerView,
 } from '../../../components/index.js';
-import { type Fixed, fx, ONE, ZERO } from '../../../core/fixed.js';
+import { type Fixed, ONE, ZERO } from '../../../core/fixed.js';
 import type { Rng } from '../../../core/rng.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { handlerTurn, mapAiSeatOnTurn } from '../../ai-shared/cadence.js';
 import { isInvulnerableHuman } from '../../conflict/invulnerable.js';
 import type { System, SystemContext } from '../../context.js';
-import { holdsBodyNeeds, woundBearer } from '../../equipment/index.js';
-import { isFighter, soldierWalkDrainPctOf, trySettlerIdentity } from '../../readviews/index.js';
+import { woundBearer } from '../../equipment/index.js';
+import { isFighter, trySettlerIdentity } from '../../readviews/index.js';
 import { wakeHumanIdler } from '../../settlers/planner/idle-replan.js';
-import { carriedDrain, carriesNeeds, frozenInCart, settlerCarriesNeeds } from './drain-class.js';
-import {
-  drainAhead,
-  drainReachesBand,
-  drainReliefPctAt,
-  mutNeeds,
-  needLevel,
-  reliefSpares,
-  storedDrainPct,
-  walkLegRise,
-} from './levels.js';
-import { applyNeedUnits, clampNeed, NEED_CRITICAL_THRESHOLD, NEED_RESERVE_UNITS, needBar } from './scale.js';
+import { carriedDrain, frozenInCart, settlerCarriesNeeds } from './drain-class.js';
+import { drainReachesBand, mutNeeds, needLevel, storedDrainPct } from './levels.js';
+import { NEED_CRITICAL_THRESHOLD, NEED_RESERVE_UNITS, needBar } from './scale.js';
 import { type NeedsWake, needsWakeOf } from './wake.js';
 import { woundedPersonsOf } from './wounded.js';
 
@@ -44,100 +33,6 @@ export const NEED_INIT_SPREAD_UNITS = NEED_RESERVE_UNITS / 2;
 /** One seeded starting deficit in `[0, NEED_INIT_SPREAD_UNITS)` reserve units. */
 export function rollInitialNeed(rng: Rng): Fixed {
   return needBar(rng.int(NEED_INIT_SPREAD_UNITS));
-}
-
-/**
- * A barefoot step's hunger, at departure or terminal arrival: without live boots, the walker's
- * food bar loses that many reserve units, twice as many while hauling a good. The shoes' other promise
- * in the manual ("uses up less energy"). Original behavior: on reaching a new map position, a spent or
- * absent shoe condition sends `roughness << carrying` off the food field instead of the pair, on the same
- * 10000-unit bar the level table names, for an adult whose needs are not frozen. The sim also retains
- * {@link carriesNeeds}'s hero and non-settler-tribe exemptions, beyond the original's age and script
- * gates. A good that holds the walker's hunger still spares it the charge, and a fighter's nation
- * `soldierWalkDrainPct` scales it as it scales the walking leg.
- */
-export function chargeBarefootStep(
-  world: World,
-  ctx: SystemContext,
-  e: Entity,
-  roughness: number,
-  carrying: boolean,
-): void {
-  if (roughness === 0 || !needsEnabled(world) || !carriesNeeds(world, ctx.content, e)) return;
-  if (holdsBodyNeeds(world, ctx.content, e)) return;
-  const units = carrying ? roughness * CARRYING_HUNGER_FACTOR : roughness;
-  const charged = Math.trunc((units * walkingDrainPct(world, ctx, e)) / FULL_PCT);
-  if (charged === 0) return;
-  const s = mutNeeds(world, e, ctx.tick);
-  const before = s.hunger;
-  s.hunger = applyNeedUnits(before, -charged);
-  recordHunger(world, ownerOf(world, e), s.drain, 'walking', fx.sub(s.hunger, before));
-}
-
-/** A hauled good doubles a barefoot step's hunger (`roughness << 1`). */
-const CARRYING_HUNGER_FACTOR = 2;
-
-/** A walking leg's hunger and fatigue, charged whole as it departs so the lazy drain keeps no walking
- *  state ({@link walkLegRise}). Our rule. Riders and passengers walk no leg; a good that holds the
- *  walker's hunger and fatigue spares it as it spares the drain over time. A fighter whose nation carries
- *  `soldierWalkDrainPct` is charged that percent of the leg's rise and given back the rest of what the
- *  drain over time will take from each bar during the leg ({@link walkingDrainSpared}). */
-export function chargeWalkingLeg(world: World, ctx: SystemContext, e: Entity, legTicks: number): void {
-  if (!needsEnabled(world) || !carriesNeeds(world, ctx.content, e)) return;
-  if (holdsBodyNeeds(world, ctx.content, e)) return;
-  const keptPct = walkingDrainPct(world, ctx, e);
-  const relief = drainReliefPctAt(world.get(e, SettlerNeeds), ctx.tick);
-  const rise = pctOf(walkLegRise(needsRatePct(world), relief, legTicks), keptPct);
-  if (rise <= 0 && keptPct === FULL_PCT) return;
-  const s = mutNeeds(world, e, ctx.tick);
-  if (relief > 0 && s.reliefGood !== undefined) {
-    const uneased = pctOf(walkLegRise(needsRatePct(world), 0, legTicks), keptPct);
-    // Of the drain over time given back below, the relief spares only the kept percent.
-    const ahead = pctOf(reliefSpares(s, ctx.tick, ctx.tick + legTicks), FULL_PCT - keptPct);
-    recordEnergyAid(world, ownerOf(world, e), s.reliefGood, 0, fx.sub(fx.sub(uneased, rise), ahead));
-  }
-  for (const bar of WALKING_BARS) {
-    const spared = walkingDrainSpared(s, bar, ctx.tick, legTicks, keptPct);
-    const before = s[bar];
-    s[bar] = clampNeed(fx.sub(fx.add(before, rise), spared));
-    if (bar !== 'hunger') continue;
-    // The spared part is taken off the time that will take it, so each cause keeps its own.
-    const owner = ownerOf(world, e);
-    recordHunger(world, owner, s.drain, 'walking', fx.add(fx.sub(s.hunger, before), spared));
-    recordHunger(world, owner, s.drain, 'time', fx.sub(ZERO, spared));
-  }
-}
-
-const FULL_PCT = 100;
-const WALKING_BARS = ['hunger', 'fatigue'] as const;
-
-/** `value` at `pct` percent, truncated. */
-function pctOf(value: Fixed, pct: number): Fixed {
-  return pct === FULL_PCT ? value : fx.div(fx.mulInt(value, pct), fx.fromInt(FULL_PCT));
-}
-
-/** The percent of a walking leg's hunger and fatigue `e` loses: his nation's `soldierWalkDrainPct` for a
- *  fighter, else the whole. */
-function walkingDrainPct(world: World, ctx: SystemContext, e: Entity): number {
-  if (!isFighter(world, ctx.content, e)) return FULL_PCT;
-  return soldierWalkDrainPctOf(ctx.content, world.get(e, Settler).tribe);
-}
-
-/**
- * What a leg of `legTicks` departing after `drainedThrough` spares `bar` of the drain over time at a
- * walking drain of `keptPct`: the rest of the drain the leg's passes will add at the bar's stored rate and
- * relief ({@link drainAhead}), given back as the leg departs so the lazy drain keeps no walking state.
- * Our rule. A leg cut short keeps what it was given, as it keeps its whole walk charge.
- */
-function walkingDrainSpared(
-  needs: SettlerNeedsView,
-  bar: NeedKind,
-  drainedThrough: number,
-  legTicks: number,
-  keptPct: number,
-): Fixed {
-  if (keptPct >= FULL_PCT) return ZERO;
-  return pctOf(drainAhead(needs, bar, drainedThrough, legTicks), FULL_PCT - keptPct);
 }
 
 /** Hitpoints a grown settler loses each tick while its food sits at zero. Original behavior. */

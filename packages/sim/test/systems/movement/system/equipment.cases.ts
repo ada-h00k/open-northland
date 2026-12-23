@@ -175,9 +175,9 @@ describe('movementSystem - worn boots', () => {
       const bars = needsOf(sim, e);
       return fx.sub(bars.hunger, bars.fatigue);
     };
-    // Each step moves the bar by its own truncated quantum, so the sum is `steps` quanta, not one.
-    expect(walked(false, false)).toBe(fx.mul(needBar(LAND_ROUGHNESS), fx.fromInt(WALK_STEPS + 1)));
-    expect(walked(true, false)).toBe(fx.mul(needBar(LAND_ROUGHNESS * 2), fx.fromInt(WALK_STEPS + 1)));
+    // The walk pays for its steps together, where it ends.
+    expect(walked(false, false)).toBe(needBar(LAND_ROUGHNESS * (WALK_STEPS + 1)));
+    expect(walked(true, false)).toBe(needBar(LAND_ROUGHNESS * 2 * (WALK_STEPS + 1)));
     expect(walked(false, true)).toBe(fx.fromInt(0)); // shod: the pair pays, not the bar
     expect(walked(false, false, MISSION_BEHAVIOUR.SHOES_DO_NOT_WEAR)).toBe(walked(false, false));
   });

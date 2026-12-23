@@ -9,12 +9,15 @@ import {
   type SettlerNeedsState,
   type SettlerNeedsView,
   STANDARD_RULE_PCT,
+  WalkToll,
 } from '../../../components/index.js';
 import { type Fixed, fx, ONE, ULP, ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import {
+  applyNeedUnits,
   COMPANY_DRAIN_DENOMINATOR,
   COMPANY_DRAIN_NUMERATOR,
+  clampNeed,
   HUNDRED_TICKS,
   NEED_CRITICAL_THRESHOLD,
   NEED_DRAIN_UNITS_PER_TICK,
@@ -63,7 +66,7 @@ function drains(drain: NeedDrain, need: NeedKind): boolean {
 }
 
 /** Whether `drain` raises hunger and fatigue. */
-function drainsBody(drain: NeedDrain): boolean {
+export function drainsBody(drain: NeedDrain): boolean {
   return drain === 'body' || drain === 'all';
 }
 
@@ -249,23 +252,75 @@ function rebaseNeeds(s: SettlerNeedsState, drainedThrough: number): void {
   }
 }
 
-/** Acquire `e`'s bars for writing, stored as they stand at `drainedThrough`, so a field read or written
- *  through the result is the current bar. */
+/** Acquire `e`'s bars for writing, stored as they stand at `drainedThrough` and with the steps walked paid
+ *  for, so a field read or written through the result is the current bar. */
 export function mutNeeds(world: World, e: Entity, drainedThrough: number): SettlerNeedsState {
   const s = world.mut(e, SettlerNeeds);
   countHungerOverTime(world, e, s, drainedThrough);
+  const relief = { pct: drainReliefPctAt(s, drainedThrough), goodType: s.reliefGood };
   rebaseNeeds(s, drainedThrough);
+  payWalkToll(world, e, s, drainedThrough, relief);
   return s;
 }
 
-/** Count into the statistics what the time since `e`'s bars were stored took off its food bar, and what a
- *  relief kept of it. Once per stretch of time: as the bars are stored anew, or as their bearer dies. */
-export function countHungerOverTime(
+const FULL_PCT = 100;
+const WALKING_BARS = ['hunger', 'fatigue'] as const;
+
+/**
+ * Take what `e`'s steps gathered off its bars `s`, stored as of `drainedThrough`. Paid at the owner, class,
+ * rate and relief the bars were stored under, as each of those changes through {@link mutNeeds}; only a
+ * relief that ran out on the way no longer eases the steps it covered (approximation, one payment long). A
+ * walker who keeps less than the whole is charged that percent of the legs' rise and given back the rest of
+ * what the drain over time takes from each bar in as many ticks, so the lazy drain keeps no walking state.
+ * Our rule.
+ */
+function payWalkToll(
   world: World,
   e: Entity,
-  needs: SettlerNeedsView,
+  s: SettlerNeedsState,
   drainedThrough: number,
+  relief: { readonly pct: number; readonly goodType: number | undefined },
 ): void {
+  const owed = world.tryGet(e, WalkToll);
+  if (owed === undefined || !owesSteps(owed)) return;
+  const { ticks, barefootUnits, keptPct } = owed;
+  const toll = world.mutUnseen(e, WalkToll);
+  toll.ticks = 0;
+  toll.barefootUnits = 0;
+  const owner = ownerOf(world, e);
+  const sparedPct = FULL_PCT - keptPct;
+  const rise = pctOf(walkLegRise(drainPctOf(s), relief.pct, ticks), keptPct);
+  if (relief.pct > 0 && relief.goodType !== undefined) {
+    const uneased = pctOf(walkLegRise(drainPctOf(s), 0, ticks), keptPct);
+    // Of the drain over time given back below, the relief spares only the kept percent.
+    const ahead = pctOf(reliefSpares(s, drainedThrough, drainedThrough + ticks), sparedPct);
+    recordEnergyAid(world, owner, relief.goodType, 0, fx.sub(fx.sub(uneased, rise), ahead));
+  }
+  for (const bar of WALKING_BARS) {
+    const spared = sparedPct === 0 ? ZERO : pctOf(drainAhead(s, bar, drainedThrough, ticks), sparedPct);
+    const before = s[bar];
+    s[bar] = clampNeed(fx.sub(fx.add(before, rise), spared));
+    if (bar !== 'hunger') continue;
+    s.hunger = applyNeedUnits(s.hunger, -barefootUnits);
+    // The spared part is taken off the time that will take it, so each cause keeps its own.
+    recordHunger(world, owner, s.drain, 'walking', fx.add(fx.sub(s.hunger, before), spared));
+    recordHunger(world, owner, s.drain, 'time', fx.sub(ZERO, spared));
+  }
+}
+
+/** Whether steps no bar has paid for yet stand in `toll`. */
+export function owesSteps(toll: { readonly ticks: number; readonly barefootUnits: number }): boolean {
+  return toll.ticks > 0 || toll.barefootUnits > 0;
+}
+
+/** `value` at `pct` percent, truncated. */
+function pctOf(value: Fixed, pct: number): Fixed {
+  return pct === FULL_PCT ? value : fx.div(fx.mulInt(value, pct), fx.fromInt(FULL_PCT));
+}
+
+/** Count into the statistics what the time since `e`'s bars were stored took off its food bar, and what a
+ *  relief kept of it. */
+function countHungerOverTime(world: World, e: Entity, needs: SettlerNeedsView, drainedThrough: number): void {
   const owner = ownerOf(world, e);
   recordHunger(world, owner, needs.drain, 'time', uncountedHunger(needs, drainedThrough));
   if (needs.reliefGood !== undefined) {

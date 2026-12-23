@@ -85,6 +85,18 @@ export const SettlerNeeds = defineComponent<{
 
 export type SettlerNeedsState = NonNullable<(typeof SettlerNeeds)['__value']>;
 export type SettlerNeedsView = DeepReadonly<SettlerNeedsState>;
+
+/** What a walker's steps since its bars were last stored will take off them, kept apart from the bars so a
+ *  step writes none (`systems/lifecycle/needs/walk-toll.ts`). */
+export const WalkToll = defineComponent<{
+  /** Ticks of the legs walked. */
+  ticks: number;
+  /** Food reserve units the nodes walked barefoot cost, at {@link keptPct}. */
+  barefootUnits: number;
+  /** The percent of the steps' hunger and fatigue the walker loses, set by the first of them. */
+  keptPct: number;
+}>('WalkToll', 'settlers', { simOnly: true });
+
 /** The four bars at one tick. */
 export type NeedLevels = Pick<SettlerNeedsState, 'hunger' | 'fatigue' | 'piety' | 'enjoyment'>;
 export type SettlerInitialState = {
