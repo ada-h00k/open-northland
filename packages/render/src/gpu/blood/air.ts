@@ -17,8 +17,6 @@ import type { BloodTextures } from './textures.js';
 
 /** A burst paints over the fighters of its ground point, by half a paint step. */
 const BURST_DEPTH_EPS = 0.125;
-/** Ticks a ground point keeps its nodes for the next burst: longer than a fighter's pause between blows. */
-const BURST_KEEP_TICKS = 72;
 /** The jet's life in sim ticks, within BLOOD_AIR_TICKS: it opens, holds a moment, then thins away. */
 const JET_SPREAD_TICKS = 3;
 const JET_HOLD_TICKS = 1.5;
@@ -164,7 +162,7 @@ export class BloodAir {
     spriteLayer: Container,
     private readonly textures: BloodTextures,
   ) {
-    this.bursts = new GroundPlaces(spriteLayer, () => new BurstNode(textures), hideBurst, BURST_KEEP_TICKS);
+    this.bursts = new GroundPlaces(spriteLayer, () => new BurstNode(textures), hideBurst);
   }
 
   has(mark: BloodMark): boolean {

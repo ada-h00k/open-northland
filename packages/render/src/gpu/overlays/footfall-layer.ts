@@ -84,9 +84,6 @@ const ON_NODE_TOLERANCE = ONE / 16;
 /** The byte the world batch packs a sprite's opacity into: the levels a fade can show. */
 const ALPHA_LEVELS = 255;
 const NO_BOB = -1;
-/** The walkers of a crowd rarely step where one just did, so a node kept for the next costs its band more
- *  than it saves. */
-const DUST_KEEP_TICKS = 0;
 
 /** A mark's kind: what the ground or the boots leave, or the splash of a step on rain-wet ground. */
 type MarkKind = FootfallKind | 'splash';
@@ -161,12 +158,7 @@ export class FootfallLayer {
     /** Undefined, or a sheet with no footfall binding, draws nothing. */
     private readonly sheet: SpriteSheet | undefined,
   ) {
-    this.dust = new GroundPlaces(
-      spriteLayer,
-      () => worldBatched(new DustSprite()),
-      hideDust,
-      DUST_KEEP_TICKS,
-    );
+    this.dust = new GroundPlaces(spriteLayer, () => worldBatched(new DustSprite()), hideDust);
   }
 
   /** The map's footfall per cell; `null` leaves no step a mark of its ground. */

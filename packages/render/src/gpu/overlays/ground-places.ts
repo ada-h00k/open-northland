@@ -1,7 +1,8 @@
 import type { Container } from 'pixi.js';
 import { DepthSortedLayer } from '../world-renderer/depth-sorted-layer.js';
 
-/** Ticks after its last item a ground point's nodes go even if that alone rebuilds their band. */
+/** Ticks after its last item a ground point's nodes go even if that alone rebuilds their band. Until then
+ *  they go with the band's next rebuild: every kept node splits what the band draws at once. */
 export const LONGEST_IDLE_TICKS = 300;
 
 /** One ground point: what is there, the oldest first, and the nodes it draws with. */
@@ -31,9 +32,6 @@ export class GroundPlaces<Item, Node extends Container> {
     private readonly mint: () => Node,
     /** Make a node draw nothing without a structural change: no size or no opacity, never `visible`. */
     private readonly hide: (node: Node) => void,
-    /** Ticks a point keeps its nodes after its last item; then they go with the next rebuild of their
-     *  band. Every kept node makes the rebuilds of its band dearer. */
-    private readonly keepTicks: number,
   ) {}
 
   has(item: Item): boolean {
@@ -75,7 +73,7 @@ export class GroundPlaces<Item, Node extends Container> {
       }
       place.shown = items.length;
       if (items.length > 0) place.shownAt = time;
-      else if (this.leaves(place, time - place.shownAt)) {
+      else if (leaves(place, time - place.shownAt)) {
         destroyNodes(place);
         this.places.delete(place.depth);
       }
@@ -88,11 +86,6 @@ export class GroundPlaces<Item, Node extends Container> {
     this.placeOf.clear();
   }
 
-  private leaves(place: Place<Item, Node>, idle: number): boolean {
-    if (idle < this.keepTicks) return false;
-    return idle >= LONGEST_IDLE_TICKS || place.nodes[0]?.parentRenderGroup?.structureDidChange !== false;
-  }
-
   private addNode(place: Place<Item, Node>): Node {
     const node = this.mint();
     node.zIndex = place.depth;
@@ -100,6 +93,10 @@ export class GroundPlaces<Item, Node extends Container> {
     this.layer.addChild(node);
     return node;
   }
+}
+
+function leaves(place: Place<unknown, Container>, idle: number): boolean {
+  return idle >= LONGEST_IDLE_TICKS || place.nodes[0]?.parentRenderGroup?.structureDidChange !== false;
 }
 
 function destroyNodes(place: Place<unknown, Container>): void {

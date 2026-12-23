@@ -5,7 +5,7 @@ import { DepthSortedLayer } from '../../../src/gpu/world-renderer/depth-sorted-l
 
 const NEAR = 500;
 const FAR = 100;
-const KEEP_TICKS = 72;
+const LATER = 72;
 
 /** A node whose label names the item it shows. */
 function setup() {
@@ -16,7 +16,6 @@ function setup() {
     (node) => {
       node.label = '';
     },
-    KEEP_TICKS,
   );
   const draw = (time: number): string[] => {
     places.draw(time, (node, item) => {
@@ -56,9 +55,8 @@ describe('GroundPlaces', () => {
     const other = new Container({ label: 'other' });
     layer.addChild(other);
     other.zIndex = NEAR;
-    expect(draw(2)).toEqual(['', 'other']);
-    places.add('b', NEAR, 3);
-    expect(draw(3)).toEqual(['other', 'b']);
+    places.add('b', NEAR, 2);
+    expect(draw(2)).toEqual(['other', 'b']);
   });
 
   it('leaves the items a point draws already in their place when another comes', () => {
@@ -83,8 +81,8 @@ describe('GroundPlaces', () => {
     expect(draw(1)).toEqual(['b', '']);
     places.remove('b');
     expect(draw(2)).toEqual(['', '']);
-    places.add('c', NEAR, KEEP_TICKS);
-    expect(draw(KEEP_TICKS)).toEqual(['c', '']);
+    places.add('c', NEAR, LATER);
+    expect(draw(LATER)).toEqual(['c', '']);
     expect(rebuilds()).toBe(false);
   });
 
@@ -96,11 +94,11 @@ describe('GroundPlaces', () => {
     rebuilds();
     places.remove('a');
     places.remove('far');
-    draw(KEEP_TICKS);
+    draw(LATER);
     expect(rebuilds()).toBe(false);
     const neighbour = new Container({ zIndex: NEAR + 1 });
     layer.addChild(neighbour);
-    draw(KEEP_TICKS);
+    draw(LATER);
     expect(layer.entries()).toHaveLength(2);
     expect(layer.entries()).toContain(neighbour);
     draw(LONGEST_IDLE_TICKS);
