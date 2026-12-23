@@ -186,13 +186,12 @@ function planFlagGatherer(
 }
 
 /**
- * The production counters' node gate, or undefined while the gatherer holds none: a node is work while it
- * holds a good whose counter is at least one. A carcass body worth such a good is worked through its
+ * The node filter the production counters set: a node is work while it holds a good whose counter is at
+ * least one. Undefined for a trade without counters, null when every counter is at 0, so no node scan is
+ * worth running (loose piles are still carried off). A carcass body worth such a good is worked through its
  * stopped stages too, and the one-kill gate (`huntingGroundHoldsCarcass`) reads bodies the same way, so a
  * hunter held to one good neither leaves a half-plucked body nor wedges on one it will not touch.
  */
-/** The node filter the production counters set: undefined for a trade without counters, null when every
- *  counter is at 0, so no node scan is worth running (loose piles are still carried off). */
 function countersAdmit(plan: PlannerContext): ((node: Entity) => boolean) | null | undefined {
   const open = openGatherGoods(plan.world, plan.ctx, plan.entity, plan.jobType);
   if (open === undefined) return undefined;

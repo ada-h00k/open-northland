@@ -301,10 +301,10 @@ function assertFreeIds(
 
 /** The fixture catapult's vehicle job, which the fuzz-local stone is bound to. */
 const CATAPULT_JOB = 54;
-/** Herd tribes: bear pack / bee / boar / cow / deer, the hitpoints-0 decorative butterfly (spawns
- *  nothing), plus two non-animals (viking, unknown) - skipped. */
 /** A cart, a ship, a catapult and an id the fixture lacks. */
 const VEHICLE_TYPES = [1, 3, 5, INVALID_TYPE] as const;
+/** Herd tribes: bear pack / bee / boar / cow / deer, the hitpoints-0 decorative butterfly (spawns
+ *  nothing), plus two non-animals (viking, unknown) - skipped. */
 const HERD_TRIBES = [10, 11, 12, 13, 14, 15, VIKING, INVALID_TYPE] as const;
 /** The leather armor of the combatant-spawn extras. */
 const LEATHER = 1;
@@ -594,12 +594,12 @@ function pick<T>(rng: Rng, options: readonly T[]): T {
   return v;
 }
 
-/** One random command - a pure function of `rng` alone (NEVER world state; see the module doc). */
 /** A Shift-click flag on every other queueable order. */
 function queuedOr(rng: Rng): { queued?: true } {
   return rng.int(2) === 0 ? { queued: true } : {};
 }
 
+/** One random command - a pure function of `rng` alone (NEVER world state; see the module doc). */
 function nextCommand(rng: Rng, content: ContentSet): Command {
   const x = rng.int(NODE_W);
   const y = rng.int(NODE_H);

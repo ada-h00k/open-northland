@@ -47,10 +47,10 @@ const FARMER_TRACK = 90;
 /** Another tribe than the farmer's own. */
 const FRANK = VIKING + 1;
 
-/** The fixture plus the farmer's trade track (rate 1) pinning `strokes` per reaped field. */
 /** Two counted strokes with a re-plan and a walk to a fresh stance between them. */
 const REAP_BUDGET_TICKS = 300;
 
+/** The fixture plus the farmer's trade track (rate 1) pinning `strokes` per reaped field. */
 function contentWithStrokes(strokes: number): ReturnType<typeof testContent> {
   const base = testContent();
   return {

@@ -6,9 +6,9 @@ import { sandboxContent } from '@open-northland/world/game/sandbox/content/index
 import { describe, expect, it } from 'vitest';
 import { playerChoices } from '../../src/units/choices.js';
 
-/** Every record by its slug, but the two bakeries under one name, as two real records may be. */
 /** A wonder's building type, which no sandbox building takes. */
 const WONDER_TYPE = 47;
+/** Every record by its slug, but the two bakeries under one name, as two real records may be. */
 const names = {
   content: (_: string, slug: string) => (slug.startsWith('work_bakery') ? 'Piekarnia' : slug),
   stance: (stance: string) => stance,
