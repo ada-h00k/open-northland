@@ -65,8 +65,7 @@ function armsGoods(base: KnowledgeBase): ReadonlySet<number> {
   return types;
 }
 
-const isArmsGood = (base: KnowledgeBase, good: KnowledgeGood): boolean =>
-  armsGoods(base).has(good.typeId);
+const isArmsGood = (base: KnowledgeBase, good: KnowledgeGood): boolean => armsGoods(base).has(good.typeId);
 
 const isVehicleId = (base: KnowledgeBase, id: string): boolean => base.vehicles.some((v) => v.id === id);
 

@@ -160,8 +160,7 @@ export function drainAhead(
 ): Fixed {
   if (!drains(needs.drain, need) || needs[need] >= ONE) return ZERO;
   const rise = riseBetween(needs, need, drainedThrough, drainedThrough + ticks);
-  const room = fx.sub(ONE, needs[need]);
-  return rise < room ? rise : room;
+  return fx.min(rise, fx.sub(ONE, needs[need]));
 }
 
 /** The drain passes the relief covering `tick` still eases, that tick's included; 0 when none does. */
@@ -221,8 +220,7 @@ export function reliefSpares(needs: SettlerNeedsView, from: number, to: number):
   const per = perOf('hunger');
   const own = fx.sub(riseThrough(through, pct, per), riseThrough(from, pct, per));
   const spared = fx.sub(own, fx.sub(riseThrough(through, eased, per), riseThrough(from, eased, per)));
-  const room = fx.sub(ONE, needLevel(needs, 'hunger', to));
-  return spared < room ? spared : room;
+  return fx.min(spared, fx.sub(ONE, needLevel(needs, 'hunger', to)));
 }
 
 /** All four bars at `drainedThrough`, for a reader that shows them together. */
