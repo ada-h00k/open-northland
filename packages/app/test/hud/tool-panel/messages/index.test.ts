@@ -3,7 +3,7 @@ import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
 import type { Entity, SimEvent, WorldSnapshot } from '@open-northland/sim';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as noticeArt from '../../../../src/hud/dom/notices/art.js';
-import type { FigureFrames } from '../../../../src/hud/figures/figure-frames.js';
+import { FigureFrames } from '../../../../src/hud/figures/figure-frames.js';
 import { createMessageCenter } from '../../../../src/hud/tool-panel/messages/index.js';
 
 const FIRST_SEAT = 0;
@@ -59,7 +59,7 @@ it("a spectator's switch to another seat closes the open stack and lists that se
     settlerName: (settler) => `settler ${settler.id}`,
     plane,
     bottomInset: 0,
-    figureFrames: { generation: () => 0 } as FigureFrames,
+    figureFrames: new FigureFrames(undefined),
     viewer: { seat: () => seat, wholeMap: () => false, sharedSight: () => false, version: () => seat },
     buildingLabel: () => undefined,
     vehicleLabel: () => undefined,

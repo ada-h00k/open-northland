@@ -30,12 +30,8 @@ export interface FigureFrameImage {
   readonly height: number;
 }
 
-/** The side of the one page every recoloured frame is packed into (px). A full page is emptied whole and
- *  refilled. Chrome gives every 2d canvas its own GPU surface until garbage collection, so a canvas per
- *  frame piled up thousands of them, exhausted macOS surfaces and cost the map its WebGL context. */
-const PAGE_SIZE = 1024;
-/** Clear px between packed frames, so a smoothed draw never samples a neighbour. */
-const PAGE_GUTTER = 1;
+/** Pixels of recoloured frames kept, 16 MB of them; past it the next figure empties the store. */
+const RECOLOURED_STORE_PX = 4 * 1024 * 1024;
 /** A LUT's column count: one per palette index. */
 const LUT_WIDTH = 256;
 const CHANNELS = 4;
@@ -69,39 +65,6 @@ function recolourPixels(indexed: Uint8Array, colours: Uint8Array, out: Uint8Clam
     out[i + 1] = colours[at + 1] ?? 0;
     out[i + 2] = colours[at + 2] ?? 0;
     out[i + 3] = coverage;
-  }
-}
-
-/** Row-by-row placement of rectangles on a fixed page; `null` once the page cannot take one more. */
-class ShelfPacker {
-  private shelfY = 0;
-  private shelfHeight = 0;
-  private cursorX = 0;
-
-  constructor(
-    private readonly width: number,
-    private readonly height: number,
-    private readonly gutter: number,
-  ) {}
-
-  place(width: number, height: number): { readonly x: number; readonly y: number } | null {
-    if (width > this.width) return null;
-    if (this.cursorX + width > this.width) {
-      this.shelfY += this.shelfHeight + this.gutter;
-      this.shelfHeight = 0;
-      this.cursorX = 0;
-    }
-    if (this.shelfY + height > this.height) return null;
-    const at = { x: this.cursorX, y: this.shelfY };
-    this.cursorX += width + this.gutter;
-    this.shelfHeight = Math.max(this.shelfHeight, height);
-    return at;
-  }
-
-  reset(): void {
-    this.shelfY = 0;
-    this.shelfHeight = 0;
-    this.cursorX = 0;
   }
 }
 
@@ -229,39 +192,29 @@ class LutRowColours {
 /**
  * Settler or vehicle frames for 2d canvases. A baked look's frame is its atlas image; an indexed look's
  * frame is recoloured on the CPU through its palette, as the paletted shader does on the GPU, and cached
- * per (frame, palette) on one shared page. Every settler rolls its own palette, so each animation step of
- * each figure is a recolour of its own. Nothing here needs the GPU, so a DOM element can draw the figure
- * the map draws.
+ * per (frame, palette). Every settler rolls its own palette, so each animation step of each figure is a
+ * recolour of its own. Nothing here needs the GPU, so a DOM element can draw the figure the map draws.
  */
 export class FigureFrames {
-  private readonly recoloured = new WeakMap<AtlasFrame, Map<Uint8Array, FigureFrameImage | null>>();
-  /** Every frame with a cached recolour, so the cache can be emptied wholesale: a WeakMap cannot be
-   *  cleared, but dropping the per-frame maps lets the frames be rebuilt. */
-  private readonly cachedFrames = new Set<AtlasFrame>();
+  private readonly recoloured = new Map<AtlasFrame, Map<Uint8Array, FigureFrameImage | null>>();
+  private recolouredPx = 0;
+  private board: ReturnType<typeof readable2dContext> = null;
   /** A baked look's frame as one stable image, so a painter can tell an unchanged picture by identity. */
   private readonly baked = new WeakMap<AtlasFrame, FigureFrameImage>();
   private readonly indexed = new Map<AtlasFrame, Uint8Array | null>();
   private indexedBytes = 0;
-  private readonly packer = new ShelfPacker(PAGE_SIZE, PAGE_SIZE, PAGE_GUTTER);
   private readonly palettes: FigurePalettes;
-  private page: CanvasRenderingContext2D | null | undefined;
-  /** Bumped each time the page is emptied, which invalidates every image on it. */
-  private pageGeneration = 0;
   private readonly drawImages: (FigureFrameImage | null)[] = [];
 
   constructor(sheet: SpriteSheet | undefined) {
     this.palettes = new FigurePalettes(sheet);
   }
 
-  /** Moves each time the page is emptied: an image resolved under an earlier value has lost its pixels. */
-  generation(): number {
-    return this.pageGeneration;
-  }
-
   /**
    * `item`'s images for `layers` into `out`, one per layer, null for a layer drawn without an image (a
    * shadow, an undrawable source). A recolour due once `performance.now()` has passed `deadline` stops it:
-   * the answer is false and `out` is incomplete. The same frame and palette answer the same image object.
+   * the answer is false and `out` is incomplete. The same frame and palette answer the same image object
+   * while the store keeps it; `out` is good to draw from until the next resolve.
    */
   resolve(
     layers: readonly ResolvedLayer[],
@@ -269,21 +222,9 @@ export class FigureFrames {
     out: (FigureFrameImage | null)[],
     deadline = Number.POSITIVE_INFINITY,
   ): boolean {
-    const page = this.pageGeneration;
-    const done = this.resolveOnce(layers, item, out, deadline);
-    // A recolour that emptied the page took the pixels of the layers resolved before it; on the fresh page
-    // the second pass finds room for the whole figure.
-    if (!done || this.pageGeneration === page) return done;
-    return this.resolveOnce(layers, item, out, deadline);
-  }
-
-  private resolveOnce(
-    layers: readonly ResolvedLayer[],
-    item: DrawItem,
-    out: (FigureFrameImage | null)[],
-    deadline: number,
-  ): boolean {
     out.length = 0;
+    // Between figures, so that none loses a picture it has yet to draw.
+    if (this.recolouredPx > RECOLOURED_STORE_PX) this.emptyStore();
     const palettes = this.palettes.of(item);
     for (const layer of layers) {
       const glow =
@@ -370,48 +311,67 @@ export class FigureFrames {
     frame: AtlasFrame,
     colours: Uint8Array,
   ): FigureFrameImage | null {
-    // Looked up again after: a recolour that fills the page empties the cache.
     const image = this.recolour(resource, frame, colours);
     let perFrame = this.recoloured.get(frame);
     if (perFrame === undefined) {
       perFrame = new Map();
       this.recoloured.set(frame, perFrame);
-      this.cachedFrames.add(frame);
     }
     perFrame.set(colours, image);
+    this.recolouredPx += frame.width * frame.height;
     return image;
   }
 
+  private emptyStore(): void {
+    for (const perFrame of this.recoloured.values())
+      for (const held of perFrame.values()) if (held !== null && 'close' in held.image) held.image.close();
+    this.recoloured.clear();
+    this.recolouredPx = 0;
+  }
+
+  /** The one canvas frames are read and recoloured on, resized for each. */
+  private boardOf(width: number, height: number): ReturnType<typeof readable2dContext> {
+    this.board ??= readable2dContext(width, height);
+    if (this.board !== null) {
+      this.board.canvas.width = width;
+      this.board.canvas.height = height;
+    }
+    return this.board;
+  }
+
+  /** The frame in `colours` as a bitmap. With a canvas for each frame every garbage collection walks
+   *  thousands of them, and Chrome may hold a GPU surface for each. */
   private recolour(
     source: DrawableResource,
     frame: AtlasFrame,
     colours: Uint8Array,
   ): FigureFrameImage | null {
-    const page = this.readPage();
-    if (page === null || frame.width === 0 || frame.height === 0) return null;
+    const { width, height } = frame;
+    if (width === 0 || height === 0) return null;
     const indexed = this.indexedOf(source, frame);
-    if (indexed === null) return null;
-    const out = new ImageData(frame.width, frame.height);
+    const board = this.boardOf(width, height);
+    if (indexed === null || board === null) return null;
+    const out = new ImageData(width, height);
     recolourPixels(indexed, colours, out.data);
-    let at = this.packer.place(frame.width, frame.height);
-    if (at === null) {
-      this.emptyPage(page);
-      at = this.packer.place(frame.width, frame.height);
-      if (at === null) return null;
+    board.putImageData(out, 0, 0);
+    const { canvas } = board;
+    if ('transferToImageBitmap' in canvas) {
+      return { image: canvas.transferToImageBitmap(), x: 0, y: 0, width, height };
     }
-    page.putImageData(out, at.x, at.y);
-    return { image: page.canvas, x: at.x, y: at.y, width: frame.width, height: frame.height };
+    // A page canvas has no bitmap to hand over: it is the picture, and the next frame takes another.
+    this.board = null;
+    return { image: canvas, x: 0, y: 0, width, height };
   }
 
   /** The frame's indexed pixels, read back from its atlas once and kept while the store has room. */
   private indexedOf(source: DrawableResource, frame: AtlasFrame): Uint8Array | null {
     const held = this.indexed.get(frame);
     if (held !== undefined) return held;
-    const scratch = readable2dContext(frame.width, frame.height);
+    const board = this.boardOf(frame.width, frame.height);
     let pixels: Uint8Array | null = null;
-    if (scratch !== null) {
-      scratch.drawImage(source, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
-      pixels = indexedPixels(scratch.getImageData(0, 0, frame.width, frame.height).data);
+    if (board !== null) {
+      board.drawImage(source, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
+      pixels = indexedPixels(board.getImageData(0, 0, frame.width, frame.height).data);
     }
     const bytes = pixels?.length ?? 0;
     if (this.indexedBytes + bytes > INDEXED_STORE_BYTES) {
@@ -421,23 +381,5 @@ export class FigureFrames {
     this.indexed.set(frame, pixels);
     this.indexedBytes += bytes;
     return pixels;
-  }
-
-  /** Drop every cached recolour with the pixels they point at; the frames are rebuilt on demand. */
-  private emptyPage(page: CanvasRenderingContext2D): void {
-    for (const frame of this.cachedFrames) this.recoloured.delete(frame);
-    this.cachedFrames.clear();
-    this.pageGeneration += 1;
-    this.packer.reset();
-    page.clearRect(0, 0, PAGE_SIZE, PAGE_SIZE);
-  }
-
-  private readPage(): CanvasRenderingContext2D | null {
-    if (this.page !== undefined) return this.page;
-    const canvas = document.createElement('canvas');
-    canvas.width = PAGE_SIZE;
-    canvas.height = PAGE_SIZE;
-    this.page = canvas.getContext('2d');
-    return this.page;
   }
 }

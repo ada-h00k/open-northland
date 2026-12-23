@@ -1191,7 +1191,6 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   --covered: 0px;
   --edge-room: 0px;
   position: relative;
-  z-index: var(--z);
   margin-bottom: 7px;
   transition:
     margin-top 0.14s,
@@ -1628,7 +1627,6 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 /* The open stack's members, as compact rows inside the column under its card; they never fan. */
 .on-hud .on-members {
   position: relative;
-  z-index: var(--z);
   margin: -3px 0 7px 14px;
   padding: 0 0 0 7px;
   border-left: 1px solid #c9a26255;

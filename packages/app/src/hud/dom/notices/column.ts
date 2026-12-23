@@ -1,7 +1,7 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
 import { NOTICE_COLUMN } from '@open-northland/ui/layout/regions';
-import { setAttribute, setHidden, setTitle, write } from '@open-northland/ui/parts/dom';
+import { setAttribute, setHidden, setStyleVar, setTitle, write } from '@open-northland/ui/parts/dom';
 import { fanBelowOpen, fanOverlap } from '../../tool-panel/messages/cards.js';
 import type { NoticeFigureBox, NoticeFigureSlot } from '../../tool-panel/messages/figures.js';
 import type { MessagePriorityLevel } from '../../tool-panel/messages/types.js';
@@ -195,8 +195,8 @@ export function createNoticeColumn(deps: NoticeColumnDeps): NoticeColumn {
     const fold = list.scrollTop + list.clientHeight;
     let below = 0;
     for (const li of items()) if (li.offsetTop + li.offsetHeight - FOLD_TOLERANCE > fold) below++;
-    more.hidden = below === 0;
-    moreCount.textContent = formatMessage(copy.more, { count: below });
+    setHidden(more, below === 0);
+    write(moreCount, formatMessage(copy.more, { count: below }));
     column.classList.toggle(OVERFLOWING, list.scrollHeight > list.clientHeight + 1);
   };
 
@@ -247,10 +247,7 @@ export function createNoticeColumn(deps: NoticeColumnDeps): NoticeColumn {
    */
   const layout = (): void => {
     const shown = items();
-    shown.forEach((li, i) => {
-      li.style.setProperty('--z', String(shown.length - i));
-      li.style.removeProperty('--overlap');
-    });
+    for (const li of shown) li.style.removeProperty('--overlap');
     const styles = getComputedStyle(list);
     const room =
       column.clientHeight - list.offsetTop - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
@@ -259,16 +256,22 @@ export function createNoticeColumn(deps: NoticeColumnDeps): NoticeColumn {
     const openIndex = openLi === undefined || !members.element.isConnected ? -1 : shown.indexOf(openLi);
     let below = 0;
     if (openIndex < 0) {
-      column.classList.remove(STACKED);
-      overlap = fanOverlap(heights(), room, CARD_GAP, MIN_CARD_STRIP);
-      if (overlap > 0) {
-        column.classList.add(STACKED);
+      // Fanned cards are the lower ones, so where they overflow the full ones do too: a column fanned
+      // already is measured as it stands, and only one that may unfan lays the cards out both ways.
+      overlap = column.classList.contains(STACKED)
+        ? fanOverlap(heights(), room, CARD_GAP, MIN_CARD_STRIP)
+        : 0;
+      if (overlap === 0) {
+        column.classList.remove(STACKED);
         overlap = fanOverlap(heights(), room, CARD_GAP, MIN_CARD_STRIP);
+        if (overlap > 0) {
+          column.classList.add(STACKED);
+          overlap = fanOverlap(heights(), room, CARD_GAP, MIN_CARD_STRIP);
+        }
       }
     } else {
       overlap = openAbove;
       column.classList.toggle(STACKED, overlap > 0);
-      members.element.style.setProperty('--z', String(shown.length - openIndex));
       const rows = (): number => members.element.offsetHeight;
       below = fanBelowOpen(heights(), openIndex, rows(), overlap, room, CARD_GAP, MIN_CARD_STRIP);
       if (below > 0 && !column.classList.contains(STACKED)) {
@@ -279,7 +282,12 @@ export function createNoticeColumn(deps: NoticeColumnDeps): NoticeColumn {
         if (i > openIndex) li.style.setProperty('--overlap', `${below}px`);
       });
     }
-    list.style.setProperty('--overlap', `${overlap}px`);
+    // Written after the heights are read, or reading them would force a layout of its own.
+    setStyleVar(list, '--overlap', `${overlap}px`);
+    shown.forEach((li, i) => {
+      li.style.zIndex = String(shown.length - i);
+    });
+    if (openIndex >= 0) members.element.style.zIndex = String(shown.length - openIndex);
     covered.clear();
     shown.forEach((li, i) => {
       covered.set(li, i === 0 || i === openIndex + 1 ? 0 : i > openIndex && openIndex >= 0 ? below : overlap);
@@ -293,8 +301,9 @@ export function createNoticeColumn(deps: NoticeColumnDeps): NoticeColumn {
       anchor = null;
     }
     placeFull();
-    updateMore();
+    // The figures only read the layout and the fold writes to it, so it goes last.
     findFigureSlots();
+    updateMore();
   };
 
   let pinned: HTMLLIElement | null = null;
@@ -513,24 +522,23 @@ export function createNoticeColumn(deps: NoticeColumnDeps): NoticeColumn {
   list.addEventListener('mouseout', onLeave);
   list.addEventListener('focusin', onEnter);
   list.addEventListener('focusout', onLeave);
-  // A scroll or a settled transition moves the figure canvases: they are found again once per frame, in
-  // the resize-observer pass after the browser's own layout.
-  const slotFinder = new ResizeObserver(() => findFigureSlots());
-  const findSlotsAfterFrame = (): void => {
-    slotFinder.unobserve(list);
-    slotFinder.observe(list);
+  // A scroll or a settled transition moves the cards: their figures are found and the fold is counted again
+  // once per frame, in the resize-observer pass after the browser's own layout.
+  const settled = new ResizeObserver(() => {
+    findFigureSlots();
+    updateMore();
+  });
+  const settleAfterFrame = (): void => {
+    settled.unobserve(list);
+    settled.observe(list);
   };
   list.addEventListener('scroll', () => {
     placeFull();
-    updateMore();
-    findSlotsAfterFrame();
+    settleAfterFrame();
   });
-  // The fan settles through a margin transition; count the fold and place the figures again once it has.
-  list.addEventListener('transitionend', () => {
-    updateMore();
-    findSlotsAfterFrame();
-  });
-  list.addEventListener('mouseleave', updateMore);
+  // The fan settles through a margin transition.
+  list.addEventListener('transitionend', settleAfterFrame);
+  list.addEventListener('mouseleave', settleAfterFrame);
   more.addEventListener('click', () => {
     list.scrollBy({ top: list.clientHeight - MORE_SCROLL_KEEP, behavior: 'smooth' });
   });
@@ -726,7 +734,7 @@ export function createNoticeColumn(deps: NoticeColumnDeps): NoticeColumn {
       hover.dispose();
       resize.disconnect();
       cardSizes.disconnect();
-      slotFinder.disconnect();
+      settled.disconnect();
       column.remove();
     },
   };
