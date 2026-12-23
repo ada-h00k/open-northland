@@ -196,21 +196,24 @@ describe('SpritePool - entities off the screen', () => {
     expect(pool.drawnItems()).toEqual([]);
   });
 
-  it('keeps the settlers a portrait inset framed last frame, and every settler before it framed', () => {
+  it('keeps the settlers around a portrait subject before its inset framed, and those it framed last frame', () => {
     const LOST = settler(4, 20, 26);
+    const BESIDE_LOST = settler(5, 21, 26);
     const layer = new Container();
     const pool = new SpritePool(layer, new TextureCache(), settlerSheet);
-    const frame = { ...poolFrame(snapshotOf([NEAR, FAR, OTHER, LOST]), FRAMES_EVERYTHING), portraitRef: 3 };
+    const everyone = [NEAR, FAR, OTHER, LOST, BESIDE_LOST];
+    const frame = { ...poolFrame(snapshotOf(everyone), FRAMES_EVERYTHING), portraitRef: 4 };
     pool.reconcile(frame);
-    expect(pool.anchorOf(4)).toBeDefined();
+    expect(pool.anchorOf(5)).toBeDefined();
+    expect(pool.anchorOf(2)).toBeUndefined();
     // An inset of 100x100 px at zoom 1 centred on the far settler.
     const far = tileToScreen(4, 26);
     const inset = { camera: { offsetX: 50 - far.x, offsetY: 50 - far.y, scale: 1 }, width: 100, height: 100 };
     const main = { camera: CAMERA, width: 800, height: 600 };
-    pool.portraitPass([3], inset, main, () => {});
-    pool.reconcile({ ...frame, snapshot: snapshotOf([NEAR, FAR, OTHER, LOST], 2), tick: 1 });
+    pool.portraitPass([4], inset, main, () => {});
+    pool.reconcile({ ...frame, snapshot: snapshotOf(everyone, 2), tick: 1 });
     expect(pool.anchorOf(2)).toBeDefined();
-    expect(pool.anchorOf(4)).toBeUndefined();
+    expect(pool.anchorOf(5)).toBeUndefined();
   });
 });
 

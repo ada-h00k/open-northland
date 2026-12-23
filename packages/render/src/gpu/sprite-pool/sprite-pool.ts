@@ -285,6 +285,11 @@ function scaledSlack(reach: KindReach | undefined, item: DrawItem): number {
  *  subject that moves farther snaps, as a teleport does. */
 const INSET_FOLLOW_SLACK = SNAP_DISTANCE;
 
+/** World px around its feet a subject's inset is taken to show until it has framed once: a person's fixed
+ *  window, and a house's or a vehicle's drawing with its margin. Approximation; it stands for one frame. */
+const UNFRAMED_PERSON_REACH = 64;
+const UNFRAMED_HOUSE_REACH = 600;
+
 /** The world box one portrait inset framed, and the subjects it framed. */
 interface FramedInset {
   readonly subjects: readonly number[];
@@ -312,6 +317,23 @@ function framesSubjects(framed: readonly FramedInset[], subjects: readonly numbe
   const seen = new Set<number>();
   for (const inset of framed) for (const ref of inset.subjects) seen.add(ref);
   return seen.size === new Set(subjects).size && subjects.every((ref) => seen.has(ref));
+}
+
+/** What the insets of `subjects` may show before they have framed. */
+function unframedInsets(
+  subjects: readonly number[],
+  items: readonly DrawItem[],
+): Pick<FramedInset, 'view' | 'zoom'>[] {
+  return items
+    .filter((item) => subjects.includes(item.ref))
+    .map((item) => {
+      const reach = item.kind === 'settler' ? UNFRAMED_PERSON_REACH : UNFRAMED_HOUSE_REACH;
+      const y = item.y - (item.lift ?? 0);
+      return {
+        view: { minX: item.x - reach, minY: y - reach, maxX: item.x + reach, maxY: y + reach },
+        zoom: 1,
+      };
+    });
 }
 
 export class SpritePool {
@@ -377,7 +399,7 @@ export class SpritePool {
   /** The selected, flagged and flashing refs the last full pass saw: it gave each its emphasis, or
    *  found it off the draw list or drawn plain, so a still frame owes it nothing new. */
   private readonly passNamed = new Set<number>();
-  /** Whether the last full pass kept every item because no inset had framed its portrait subjects. */
+  /** Whether the last full pass culled by guessed boxes because no inset had framed its portrait subjects. */
   private passUnframed = false;
   /** The portrait subject the last frame named, which a detail tier leaves its shadows. */
   private shadowedSubject: PoolFrame['portraitRef'];
@@ -696,10 +718,10 @@ export class SpritePool {
     this.rebindPending = false;
     const kept = scene.kept;
     const generation = this.holdGeneration;
-    const culls = this.cullBoxes(frame);
+    const culls = this.cullBoxes(frame, scene.items);
     const cullsStand = this.cullsStand;
     // A new list per full pass: a reader keying on the list sees a rebuild as a new one.
-    const drawn: SpriteDrawItem[] | null = culls === undefined ? null : [];
+    const drawn: SpriteDrawItem[] = [];
     for (let i = 0; i < scene.items.length; i++) {
       const item = scene.items[i];
       if (item === undefined) continue;
@@ -708,12 +730,12 @@ export class SpritePool {
         kept !== undefined && kept[i] === 1 && (item as unknown as HoldMarked)[HELD] === generation;
       // A held item passed every cull since its hold began, so under the last pass's boxes it still does.
       if (held && cullsStand) {
-        drawn?.push(item);
+        drawn.push(item);
         this.lastPooled[i] = undefined;
         continue;
       }
       // An item drawing nothing on screen stays detached, and out of the drawn list the pickers read.
-      const boxes = culls?.[item.kind];
+      const boxes = culls[item.kind];
       if (
         boxes !== undefined &&
         item.portraitOnly !== true &&
@@ -723,7 +745,7 @@ export class SpritePool {
         this.release(item);
         continue;
       }
-      drawn?.push(item);
+      drawn.push(item);
       if (held) {
         this.lastPooled[i] = undefined;
         continue;
@@ -753,7 +775,7 @@ export class SpritePool {
     }
     this.stepLoopers(frame);
     this.lastItems = scene.items;
-    this.drawn = drawn ?? scene.items;
+    this.drawn = drawn;
     this.lastPooled.length = scene.items.length;
     this.passEpoch = this.epoch.current;
     this.passMarks = frame.marks;
@@ -867,12 +889,15 @@ export class SpritePool {
   }
 
   /**
-   * Per kind with a reach, where an item's drawn feet must stand to show this frame; undefined keeps every
-   * item of the scene. An item shows on screen or in a portrait inset, which frames the world around its
-   * subjects off the main screen too. The insets frame after this reconcile, so their views are the last
-   * frame's; until the insets have framed the frame's subjects once, the scene's own box decides.
+   * Per kind with a reach, where an item's drawn feet must stand to show this frame. An item shows on
+   * screen or in a portrait inset, which frames the world around its subjects off the main screen too.
+   * The insets frame after this reconcile, so their views are the last frame's; until the insets have
+   * framed the frame's subjects once, a box around each subject among `items` stands for its view.
    */
-  private cullBoxes(frame: PoolFrame): Partial<Record<DrawItem['kind'], Viewport[]>> | undefined {
+  private cullBoxes(
+    frame: PoolFrame,
+    items: readonly DrawItem[],
+  ): Partial<Record<DrawItem['kind'], Viewport[]>> {
     const subjects = portraitSubjectsOf(frame);
     const castShear = frame.shadowStyle?.castShear ?? 0;
     const screenOnly = subjects.length === 0;
@@ -881,23 +906,21 @@ export class SpritePool {
     this.cullScreenOnly = screenOnly;
     this.cullShear = castShear;
     this.passUnframed = !screenOnly && !framesSubjects(this.framed, subjects);
-    if (this.passUnframed) return undefined;
+    const insets = this.passUnframed ? unframedInsets(subjects, items) : screenOnly ? [] : this.framed;
     const screen = cameraViewport(frame.camera, frame.screenW, frame.screenH);
     const boxes: Partial<Record<DrawItem['kind'], Viewport[]>> = {};
     for (const kind of Object.keys(this.reaches) as (keyof KindReaches)[]) {
       const reach = this.reaches[kind];
       if (reach === undefined) continue;
       const kindBoxes = [cullBox(screen, reach, castShear, frame.camera.scale ?? 1)];
-      if (subjects.length > 0) {
-        for (const inset of this.framed) {
-          const box = cullBox(inset.view, reach, castShear, inset.zoom);
-          kindBoxes.push({
-            minX: box.minX - INSET_FOLLOW_SLACK,
-            minY: box.minY - INSET_FOLLOW_SLACK,
-            maxX: box.maxX + INSET_FOLLOW_SLACK,
-            maxY: box.maxY + INSET_FOLLOW_SLACK,
-          });
-        }
+      for (const inset of insets) {
+        const box = cullBox(inset.view, reach, castShear, inset.zoom);
+        kindBoxes.push({
+          minX: box.minX - INSET_FOLLOW_SLACK,
+          minY: box.minY - INSET_FOLLOW_SLACK,
+          maxX: box.maxX + INSET_FOLLOW_SLACK,
+          maxY: box.maxY + INSET_FOLLOW_SLACK,
+        });
       }
       boxes[kind] = kindBoxes;
     }

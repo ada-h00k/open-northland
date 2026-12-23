@@ -71,7 +71,8 @@ export interface SpriteScene {
    *  last build (its entity untouched since and still in view), 0 for an item this build emitted. */
   readonly kept?: Uint8Array;
   /** Present on a spliced build: the self-contained entities whose last-build items it dropped, because
-   *  a delta touched them, their withheld state changed, or they left the view. */
+   *  a delta touched them, they were withheld or handed back, a portrait took or left them, or they left
+   *  the view. */
   readonly releasedStatics?: ReadonlySet<number>;
 }
 
@@ -183,19 +184,20 @@ interface StaticInputs {
   readonly elevation: ElevationField | undefined;
   readonly staticRefs: ReadonlySet<number> | undefined;
   readonly staticCount: number;
-  /** Not compared: a build splices the refs it gained or lost (see {@link withheldChanges}). */
+  /** Not compared: a build splices the refs it gained or lost (see {@link addChangedRefs}). */
   readonly withheldRefs: ReadonlySet<number> | undefined;
   readonly fogVisible: SpriteSceneOptions['fogVisible'];
   readonly fogEpoch: number | undefined;
   readonly playerColourOf: SpriteSceneOptions['playerColourOf'];
-  /** The portrait subjects, forced through the culls and kept out of the static run. */
-  readonly subjects: readonly number[];
+  /** The portrait subjects, forced through the culls and kept out of the static run. Not compared, as
+   *  {@link withheldRefs}. */
+  readonly subjects: ReadonlySet<number>;
 }
 
 /** What a build's static run rests on, or null for a build that can neither keep nor splice one: without a
  *  view box, narrowed to some entities, keeping settlers the map hides, or under a fog cull with no
  *  version to tell its answers by. */
-function staticInputsOf(opts: DrawListOptions, subjects: readonly number[]): StaticInputs | null {
+function staticInputsOf(opts: DrawListOptions, subjects: ReadonlySet<number>): StaticInputs | null {
   const { viewport, elevation, staticRefs, withheldRefs, fogVisible, fogEpoch, playerColourOf } = opts;
   if (
     viewport === undefined ||
@@ -221,10 +223,6 @@ function staticInputsOf(opts: DrawListOptions, subjects: readonly number[]): Sta
   };
 }
 
-function sameRefs(a: readonly number[], b: readonly number[]): boolean {
-  return a.length === b.length && a.every((ref, i) => ref === b[i]);
-}
-
 /** Everything but the view box: a build across a pan or zoom keeps the run under the new box. */
 function sameStaticInputs(a: StaticInputs, b: StaticInputs): boolean {
   return (
@@ -233,8 +231,7 @@ function sameStaticInputs(a: StaticInputs, b: StaticInputs): boolean {
     a.staticCount === b.staticCount &&
     a.fogVisible === b.fogVisible &&
     a.fogEpoch === b.fogEpoch &&
-    a.playerColourOf === b.playerColourOf &&
-    sameRefs(a.subjects, b.subjects)
+    a.playerColourOf === b.playerColourOf
   );
 }
 
@@ -308,18 +305,16 @@ function mergeSorted(left: readonly SpriteDrawItem[], right: readonly SpriteDraw
 
 const NO_REFS: ReadonlySet<number> = new Set();
 
-/** The refs one withheld set holds and the other does not: the entities whose items a build that
- *  splices across the change must emit again, as if a delta touched them. Each owner change hands a new
- *  set, so equal identity means no change. */
-function withheldChanges(
+/** Add to `changed` the refs one set holds and the other does not: the entities whose items a build that
+ *  splices across the change must emit again, as if a delta touched them. */
+function addChangedRefs(
+  changed: Set<number>,
   before: ReadonlySet<number> | undefined,
   after: ReadonlySet<number> | undefined,
-): ReadonlySet<number> {
-  if (before === after) return NO_REFS;
-  const changed = new Set<number>();
+): void {
+  if (before === after) return;
   for (const ref of before ?? NO_REFS) if (after?.has(ref) !== true) changed.add(ref);
   for (const ref of after ?? NO_REFS) if (before?.has(ref) !== true) changed.add(ref);
-  return changed;
 }
 
 /** Whether a build keeps `item` in its static run: exactly the items a spliced build's released statics
@@ -596,10 +591,10 @@ function collectScene(
   const touched = incremental === undefined ? undefined : touchedIdsOf(snapshot);
   // A portrait forces its subjects through the culls, which a kept run cannot answer for: every build
   // emits them afresh, and the run never holds one.
-  const subjects: number[] = [...(insetRefs ?? [])];
-  if (portraitRef !== undefined) subjects.push(portraitRef);
-  if (portraitHouse !== undefined) subjects.push(portraitHouse);
-  const inRun = (item: SpriteDrawItem): boolean => isStaticItem(item) && !subjects.includes(item.ref);
+  const subjects = new Set(insetRefs);
+  if (portraitRef !== undefined) subjects.add(portraitRef);
+  if (portraitHouse !== undefined) subjects.add(portraitHouse);
+  const inRun = (item: SpriteDrawItem): boolean => isStaticItem(item) && !subjects.has(item.ref);
   const inputs = incremental === undefined ? null : staticInputsOf(opts, subjects);
   const splices =
     incremental !== undefined &&
@@ -617,16 +612,18 @@ function collectScene(
   let releasedStatics: ReadonlySet<number> | undefined;
   if (splices && viewport !== undefined && touched !== undefined && incremental !== undefined) {
     const previous = incremental.inputs;
-    const withheld = withheldChanges(previous?.withheldRefs, withheldRefs);
+    const changed = new Set<number>();
+    addChangedRefs(changed, previous?.withheldRefs, withheldRefs);
+    addChangedRefs(changed, previous?.subjects, subjects);
     const viewMoved = previous !== null && !sameView(previous, viewport);
     // Over an unchanged snapshot the other kinds' items stand too: a pan keeps those the new view still
     // shows and emits only the entities its uncovered strips bring in.
     const keptOthers =
       viewMoved &&
-      subjects.length === 0 &&
+      subjects.size === 0 &&
       incremental.othersSnapshot === snapshot &&
       touched.ids.size === 0 &&
-      withheld.size === 0
+      changed.size === 0
         ? keepShownOthers(incremental, viewport, collected)
         : undefined;
     if (keptOthers !== undefined && previous !== null) {
@@ -668,7 +665,7 @@ function collectScene(
       if (kind !== null && isSelfContainedKind(kind, 'DeliveryFlag' in entity.components)) emit(entity, true);
     };
     for (const id of touched.ids) emitTouched(id);
-    for (const id of withheld) if (!touched.ids.has(id)) emitTouched(id);
+    for (const id of changed) if (!touched.ids.has(id)) emitTouched(id);
     // A subject the queries above passed over, off the view or in no feed.
     for (const ref of subjects) {
       if (collected.has(ref)) continue;
@@ -679,7 +676,7 @@ function collectScene(
       // A subject the loop above already emitted is skipped.
       emitExposedStatics(snapshot, viewport, previous, memo, (entity) => {
         const id = entity.id;
-        if (!touched.ids.has(id) && !withheld.has(id) && !collected.has(id)) emit(entity, true);
+        if (!touched.ids.has(id) && !changed.has(id) && !collected.has(id)) emit(entity, true);
       });
     }
     if (ghosts !== undefined) pushGhostItems(list, ghosts, viewport, elevation, liveVehicles, playerColourOf);
@@ -697,7 +694,7 @@ function collectScene(
     incremental.others = others;
     fresh.sort(drawOrder);
     const released = new Set(touched.ids);
-    for (const id of withheld) released.add(id);
+    for (const id of changed) released.add(id);
     spliceStatics(incremental.statics, fresh, released, viewMoved ? viewport : undefined);
     const merged = incremental.statics.mergedWith(others);
     items = merged.items;

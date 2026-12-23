@@ -254,6 +254,30 @@ describe('IncrementalScene', () => {
     expect(scene).toEqual(scratch(snapshot, swapped));
   });
 
+  it('splices the entities a portrait takes and leaves, in and out of view, over one snapshot', () => {
+    const mirror = mirrorOf([
+      entity(1, 1, 1, SETTLER),
+      entity(2, 3, 2, tree(1)),
+      entity(3, 4, 4, tree(2)),
+      entity(4, 60, 60, tree(1)), // off view
+      entity(5, 60, 61, SETTLER), // off view
+    ]);
+    const { incremental, build, scratch } = buildLoop();
+    build(mirror.snapshot());
+    const snapshot = advance(mirror, [moved(1, 2, 1, SETTLER)]);
+    const subjects: SpriteSceneOptions[] = [
+      { portraitRef: 1 },
+      { portraitRef: 2 },
+      { portraitRef: 4 },
+      { portraitRef: 5, insetRefs: [3] },
+      {},
+    ];
+    for (const options of subjects) {
+      expect(build(snapshot, options)).toEqual(scratch(snapshot, options));
+      expect(incremental.spliced).toBe(true);
+    }
+  });
+
   it('matches a build from scratch across a mirror rebuild', () => {
     const mirror = mirrorOf([entity(1, 1, 1, SETTLER), entity(2, 3, 2, tree(1)), entity(3, 4, 4, tree(2))]);
     const { build, scratch } = buildLoop();
