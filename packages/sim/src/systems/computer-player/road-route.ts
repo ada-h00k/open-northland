@@ -14,6 +14,8 @@ export type RoadStepCost = (node: NodeId) => number | null;
 
 interface OpenRecord extends IndexedHeapRecord {
   readonly node: NodeId;
+  /** What entering the node costs, asked once: the tests behind it are the search's dearest reads. */
+  readonly cost: number;
   g: number;
   f: number;
 }
@@ -55,6 +57,7 @@ export function roadRoute(
   const heap: OpenRecord[] = [];
   const start: OpenRecord = {
     node: from,
+    cost: 0,
     g: 0,
     f: heuristic(terrain.xOf(from), terrain.yOf(from)),
     heapIdx: 0,
@@ -70,7 +73,7 @@ export function roadRoute(
       siftDown(heap, 0, better);
     }
     closed.add(current.node);
-    if (current.node === to) return walkBack(terrain, from, to, records, closed, stepCost);
+    if (current.node === to) return walkBack(terrain, from, to, records, closed);
     const x = terrain.xOf(current.node);
     const y = terrain.yOf(current.node);
     for (const offset of HEX_NEIGHBOUR_OFFSETS) {
@@ -79,12 +82,12 @@ export function roadRoute(
       if (!terrain.inBounds(nx, ny)) continue;
       const next = terrain.nodeAt(nx, ny);
       if (closed.has(next)) continue;
-      const cost = stepCost(next);
+      const held = records.get(next);
+      const cost = held === undefined ? stepCost(next) : held.cost;
       if (cost === null) continue;
       const g = current.g + cost;
-      const held = records.get(next);
       if (held === undefined) {
-        const record: OpenRecord = { node: next, g, f: g + heuristic(nx, ny), heapIdx: heap.length };
+        const record: OpenRecord = { node: next, cost, g, f: g + heuristic(nx, ny), heapIdx: heap.length };
         records.set(next, record);
         heap.push(record);
         siftUp(heap, record.heapIdx, better);
@@ -106,7 +109,6 @@ function walkBack(
   to: NodeId,
   records: ReadonlyMap<NodeId, OpenRecord>,
   closed: ReadonlySet<NodeId>,
-  stepCost: RoadStepCost,
 ): NodeId[] {
   const screenX = (x: number, y: number): number => x * NODE_SCREEN_X + (y & 1) * ODD_ROW_SCREEN_X;
   const ax = screenX(terrain.xOf(from), terrain.yOf(from));
@@ -119,8 +121,8 @@ function walkBack(
   const route: NodeId[] = [to];
   let node = to;
   while (node !== from) {
-    const g = records.get(node)?.g ?? 0;
-    const entered = g - (stepCost(node) ?? 0);
+    const settled = records.get(node);
+    const entered = (settled?.g ?? 0) - (settled?.cost ?? 0);
     const x = terrain.xOf(node);
     const y = terrain.yOf(node);
     let best: NodeId | null = null;

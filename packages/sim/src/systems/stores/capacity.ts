@@ -2,6 +2,7 @@ import { BUILDING_KIND, type ContentSet } from '@open-northland/data';
 import {
   Building,
   DeliveryFlag,
+  type GoodsLine,
   GroundDrop,
   Palisade,
   Position,
@@ -45,10 +46,7 @@ export function stockCapacity(world: World, ctx: ContentContext, store: Entity, 
     if (building.built < ONE) {
       // Construction site: the ceiling is that good's line in the bill, cumulative from-scratch or the
       // upgrade difference; any other good is refused.
-      for (const line of constructionBillOf(world, ctx, store)) {
-        if (line.goodType === goodType) return line.amount;
-      }
-      return 0;
+      return billedAmount(constructionBillOf(world, ctx, store), goodType);
     }
     const slot = contentIndex(ctx.content).stockSlotCapacityByBuilding.get(type.typeId)?.get(goodType) ?? 0;
     // An input slot only products the owner may not have consume holds nothing.
@@ -60,10 +58,7 @@ export function stockCapacity(world: World, ctx: ContentContext, store: Entity, 
   }
   if (world.has(store, Palisade) || world.has(store, RoadSite)) {
     // A wall or road site takes its bill, and a bill may name more than one good.
-    for (const line of constructionBillOf(world, ctx, store)) {
-      if (line.goodType === goodType) return line.amount;
-    }
-    return 0;
+    return billedAmount(constructionBillOf(world, ctx, store), goodType);
   }
   const stock = world.tryGet(store, Stockpile);
   if (stock !== undefined && world.has(store, Position)) {
@@ -74,6 +69,16 @@ export function stockCapacity(world: World, ctx: ContentContext, store: Entity, 
     return MAX_GROUND_STACK;
   }
   return UNCAPPED_CAPACITY;
+}
+
+/** The units of `goodType` a construction bill names, 0 for a good it does not. */
+function billedAmount(bill: readonly GoodsLine[], goodType: number): number {
+  // Indexed: a content bill is a frozen list, which a for-of pays an iterator result per line for.
+  for (let i = 0; i < bill.length; i++) {
+    const line = bill[i] as GoodsLine;
+    if (line.goodType === goodType) return line.amount;
+  }
+  return 0;
 }
 
 /** What a finished building type's declared stock slots are multiplied by under a world's storage factor

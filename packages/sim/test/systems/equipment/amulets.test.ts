@@ -253,7 +253,7 @@ describe('speed amulet', () => {
     const s = sim();
     const walker = needsSettlerAt(s, 0, 0, {});
     const terms = () => {
-      const m = walkStepModifiersOf(s.world, walker, s.content, s.tick);
+      const m = walkStepModifiersOf(s.world, walker, s.content);
       return [m.stepTicksSaved, m.stepPenaltyPct];
     };
     expect(terms()).toEqual([0, 100]);

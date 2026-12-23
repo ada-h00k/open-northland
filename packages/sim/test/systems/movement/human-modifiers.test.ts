@@ -52,7 +52,7 @@ describe('human walk modifiers', () => {
     const terms = (jobType: number | null) => {
       const e = settlerAt(sim, { tribe: 203, jobType });
       sim.world.add(e, Armor, { armorClass: 1 });
-      const { stepTicksAdded, equipmentWeight } = walkStepModifiersOf(sim.world, e, soldiers, sim.tick);
+      const { stepTicksAdded, equipmentWeight } = walkStepModifiersOf(sim.world, e, soldiers);
       return { stepTicksAdded, equipmentWeight };
     };
     expect(terms(103)).toEqual({ stepTicksAdded: 1, equipmentWeight: 1 }); // floor(3 * 50%)
@@ -62,7 +62,7 @@ describe('human walk modifiers', () => {
   it('resolves combined worn weight, tribe-scoped weapons, class fallbacks and hero exemption', () => {
     const sim = new Simulation({ seed: 1, content });
     const e = settlerAt(sim, { tribe: 201, jobType: 103 });
-    const weight = (of: typeof e) => walkStepModifiersOf(sim.world, of, content, sim.tick).equipmentWeight;
+    const weight = (of: typeof e) => walkStepModifiersOf(sim.world, of, content).equipmentWeight;
     const holding = (of: typeof e, weapon: number) =>
       sim.world.add(of, Equipment, {
         weapon: { goodType: weapon, degreeOfUse: fx.fromInt(1) },

@@ -13,7 +13,6 @@ import {
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { AgeClass } from '../lifecycle/ageclass.js';
-import { needLevel } from '../lifecycle/needs/levels.js';
 import { NEED_DRIVE_THRESHOLD } from '../lifecycle/needs/scale.js';
 import { carriesFree } from '../readviews/index.js';
 import { cartDragTicks } from '../vehicles/drag.js';
@@ -179,7 +178,6 @@ export function walkStepModifiersOf(
   world: World,
   e: Entity,
   content: ContentSet,
-  tick: number,
   out: WalkStepModifiersScratch = emptyWalkStepModifiers(),
 ): WalkStepModifiers {
   heldWalkTraits(world, content, e, out);
@@ -190,7 +188,7 @@ export function walkStepModifiersOf(
   out.carrying = load !== undefined;
   out.carriesFree = load !== undefined && carriesFreeLoad(world, content, e, load.goodType);
   out.cartSpeedLossPercent = haulingCartSpeedLossPercent(world, content, e);
-  out.tired = needs !== undefined && needLevel(needs, 'fatigue', tick) >= NEED_DRIVE_THRESHOLD;
+  out.tired = needs !== undefined && needs.fatigue >= NEED_DRIVE_THRESHOLD;
   out.pacePct = actionPacePct(world, e, 'walk');
   return out;
 }

@@ -44,7 +44,6 @@ import {
   drinkDueOnTheWay,
   drinkPressingDraughts,
   NEED_DRIVE_THRESHOLD,
-  needLevel,
 } from '../lifecycle/needs/index.js';
 import { leavesWorkForMeal } from '../orders/meal-break.js';
 import { isEdibleFoodIn, locomotionOf } from '../readviews/index.js';
@@ -356,7 +355,7 @@ function walkHumanLeg(
     if (stopsToDrink(world, ctx, front, e, pf) || stopsForMeal(world, ctx, e, pf)) return false;
     const resistance = departureResistance(ctx.terrain, pf, route.nodes);
     const follow = writableFollow(world, e, write);
-    const modifiers = walkStepModifiersOf(world, e, ctx.content, ctx.tick, stepModifiers);
+    const modifiers = walkStepModifiersOf(world, e, ctx.content, stepModifiers);
     beginTimedLeg(follow, route, p, target, walkStepTicks(resistance, modifiers));
     // The planned heading is fixed for this leg. Separation can nudge the position across an octant
     // boundary; re-aiming every tick would insert fresh turn holds in the middle of a steady step.
@@ -415,9 +414,10 @@ function stopsToDrink(
  * hitpoints, and at every stop. A walk to food goes on.
  */
 function stopsForMeal(world: World, ctx: SystemContext, e: Entity, pf: Readonly<FollowState>): boolean {
-  // Asked at every stop of every walk, so the bar answers first: few walkers are hungry.
+  // Asked at every stop of every walk, so the stored bar answers first: few walkers are hungry, and it sits
+  // on the drive level's side of the derived one (NEED_BAND_THRESHOLDS).
   const needs = world.tryGet(e, SettlerNeeds);
-  if (needs === undefined || needLevel(needs, 'hunger', ctx.tick) < NEED_DRIVE_THRESHOLD) return false;
+  if (needs === undefined || needs.hunger < NEED_DRIVE_THRESHOLD) return false;
   if (pf.departureCharged === true || divertsErrand(world, e)) return false;
   if (world.has(e, Rider) || world.has(e, Sheltering) || world.has(e, MealBreak)) return false;
   // A leg restarted between two nodes is no stop.
@@ -534,7 +534,7 @@ export function walkPacePerTick(world: World, ctx: SystemContext, e: Entity): Fi
         ? pacedStepPeriod(world, e, period)
         : walkStepTicks(
             departureResistance(ctx.terrain, pf, stops),
-            walkStepModifiersOf(world, e, ctx.content, ctx.tick, stepModifiers),
+            walkStepModifiersOf(world, e, ctx.content, stepModifiers),
           );
   return fx.div(worldDistance(from.x, from.y, to.x, to.y), fx.fromInt(ticks));
 }

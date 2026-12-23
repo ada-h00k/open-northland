@@ -41,7 +41,7 @@ export const DRAIN_RISE: Fixed = fx.sub(ZERO, needBar(-NEED_DRAIN_UNITS_PER_TICK
 /**
  * The levels the needs pass rewrites a draining bar at when it rises to them, so a stored bar always sits
  * on the same side of each as the bar it derives to. A reader without the tick, such as a snapshot index
- * predicate, may compare the stored bar against these.
+ * predicate, or one on a hot path may compare the stored bar against these.
  */
 export const NEED_BAND_THRESHOLDS: readonly Fixed[] = [
   NEED_SATED_THRESHOLD,
@@ -94,6 +94,8 @@ function ownPctOf(needs: SettlerNeedsView, need: NeedKind): number {
 /** The deficit the drain adds from tick zero through the pass of `tick` at `pct` parts in `per` of the
  *  standard rate. */
 function riseThrough(tick: number, pct: number, per: number): Fixed {
+  // The standard rate: the same value undivided.
+  if (pct === per) return fx.mulInt(DRAIN_RISE, tick);
   return fx.div(fx.mulInt(DRAIN_RISE, tick * pct), fx.fromInt(per));
 }
 

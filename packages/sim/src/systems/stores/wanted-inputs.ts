@@ -60,7 +60,20 @@ export function houseWantsInput(
   building: StandingHouseFields,
   goodType: number,
 ): boolean {
-  if (scopedInputs(ctx.content).get(building.buildingType)?.has(goodType) !== true) return true;
+  // The closures over the parameters live apart: here they would cost an allocation on every call.
+  return (
+    scopedInputs(ctx.content).get(building.buildingType)?.has(goodType) !== true ||
+    ownerWantsInput(world, ctx, house, building, goodType)
+  );
+}
+
+function ownerWantsInput(
+  world: World,
+  ctx: ContentContext,
+  house: Entity,
+  building: StandingHouseFields,
+  goodType: number,
+): boolean {
   const type = contentIndex(ctx.content).buildings.get(building.buildingType);
   if (type === undefined) return true;
   const owner = ownerOf(world, house);

@@ -65,7 +65,7 @@ describe('walkStepTicks', () => {
     const landStep = (tribe: number, jobType: number, goodType: number) => {
       const e = settlerAt(sim, { tribe, jobType });
       sim.world.add(e, Carrying, { goodType, amount: 1 });
-      return walkStepTicks(2, walkStepModifiersOf(sim.world, e, content, sim.tick));
+      return walkStepTicks(2, walkStepModifiersOf(sim.world, e, content));
     };
     expect(landStep(FREE, COLLECTOR, STONE)).toBe(8);
     expect(landStep(FREE, COLLECTOR, WOOD)).toBe(9);

@@ -246,7 +246,18 @@ export function unclaimedGoodsAt(
   supply: SupplyTally | undefined,
   store: Entity,
 ): ((goodType: number) => boolean) | undefined {
-  if (supply?.hasClaims(store) !== true && !storehouseKeepsMinimums(world, ctx, store)) return undefined;
+  // The closure is made apart: captured here, the parameters would cost an allocation on every call.
+  return supply?.hasClaims(store) === true || storehouseKeepsMinimums(world, ctx, store)
+    ? unclaimedTest(world, ctx, supply, store)
+    : undefined;
+}
+
+function unclaimedTest(
+  world: World,
+  ctx: ContentContext,
+  supply: SupplyTally | undefined,
+  store: Entity,
+): (goodType: number) => boolean {
   return (goodType) => unclaimedStockOf(world, ctx, supply, store, goodType) > 0;
 }
 

@@ -1,4 +1,4 @@
-export { NO_READMITTED, STEP_COSTS, STEP_ROWS, StepGate, slantDx } from './edges.js';
+export { NO_READMITTED, STEP_COSTS, STEP_ROWS, StepGate } from './edges.js';
 export {
   DEFAULT_NODE_ROUGHNESS,
   DEFAULT_WATER_ROUGHNESS,

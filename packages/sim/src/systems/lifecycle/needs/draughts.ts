@@ -43,6 +43,8 @@ import {
 /** A restore percent in need reserve units. */
 const reserveUnits = (pct: number): number => (pct * NEED_RESERVE_UNITS) / 100;
 
+/** Whether a bar stands at the drive level, asked of a bar's stored value or its derived one alike: the drive
+ *  level is one of {@link NEED_BAND_THRESHOLDS}. */
 const pressing = (level: Fixed): boolean => level >= NEED_DRIVE_THRESHOLD;
 
 /** The bars a carried draught restores, hunger first. */
@@ -116,14 +118,10 @@ const DRINK_STOP_CLEARANCE_LEGS = 2;
  */
 export function drinkPressingDraughts(world: World, ctx: SystemContext, e: Entity): void {
   const bars = world.tryGet(e, SettlerNeeds);
-  if (
-    bars === undefined ||
-    !(pressing(needLevel(bars, 'hunger', ctx.tick)) || pressing(needLevel(bars, 'fatigue', ctx.tick)))
-  )
-    return;
+  if (bars === undefined || !(pressing(bars.hunger) || pressing(bars.fatigue))) return;
   if (world.has(e, NeedOrder) || !carriesNeeds(world, ctx.content, e)) return;
   for (const need of DRAUGHT_BARS) {
-    if (!pressing(needLevel(world.get(e, SettlerNeeds), need, ctx.tick))) continue;
+    if (!pressing(world.get(e, SettlerNeeds)[need])) continue;
     const draught = draughtFor(world, ctx, e, need);
     if (draught !== null) sip(world, ctx, e, draught);
   }

@@ -6,7 +6,6 @@ import {
   NO_COMPONENT,
   type NodeId,
   StepBuffer,
-  slantDx,
   type TerrainGraph,
 } from '../../nav/terrain/index.js';
 import { HALF_COLUMN, QUARTER_COLUMN, ROW_EDGE } from '../../nav/world-metric.js';
@@ -29,7 +28,7 @@ const FRONTIER_INITIAL_CAPACITY = 256;
 
 /** A binary min-heap of (cost, node), ties by node id, so the settle order is byte-identical. Held in
  *  typed slots that double when full, so a push or pop allocates nothing. */
-class WalkFrontier<N extends number = NodeId> {
+class WalkFrontier {
   private costs = new Float64Array(FRONTIER_INITIAL_CAPACITY);
   private nodes = new Int32Array(FRONTIER_INITIAL_CAPACITY);
   size = 0;
@@ -44,11 +43,11 @@ class WalkFrontier<N extends number = NodeId> {
     return (this.costs[i] ?? 0) as Fixed;
   }
 
-  nodeAt(i: number): N {
-    return (this.nodes[i] ?? 0) as N;
+  nodeAt(i: number): NodeId {
+    return (this.nodes[i] ?? 0) as NodeId;
   }
 
-  push(cost: Fixed, node: N): void {
+  push(cost: Fixed, node: NodeId): void {
     if (this.size === this.nodes.length) this.grow();
     const { costs, nodes } = this;
     let i = this.size++;
@@ -69,10 +68,10 @@ class WalkFrontier<N extends number = NodeId> {
   poppedCost: Fixed = fx.fromInt(0);
 
   /** The least entry's node; its cost lands in {@link poppedCost}, so a settle allocates nothing. */
-  pop(): N {
+  pop(): NodeId {
     if (this.size === 0) throw new Error('pop on an empty frontier');
     const { costs, nodes } = this;
-    const top = (nodes[0] ?? 0) as N;
+    const top = (nodes[0] ?? 0) as NodeId;
     this.poppedCost = (costs[0] ?? 0) as Fixed;
     const size = --this.size;
     if (size > 0) {
@@ -406,69 +405,39 @@ export function walkLowerBound(ax: number, ay: number, bx: number, by: number): 
   return doubledColumnDistance(2 * (bx - ax) + (by & 1) - (ay & 1), by - ay);
 }
 
-type OpenStep = readonly [dx: number, dy: number, cost: Fixed];
-
-/** The unobstructed lattice's step offsets and costs from a row whose slants shift `slant` columns:
- *  {@link TerrainGraph.stepsInto}'s edge set on open ground, where every edge is open. */
-function openSteps(slant: number): readonly OpenStep[] {
-  return [
-    [1, 0, HALF_COLUMN],
-    [0, 1, ROW_EDGE],
-    [slant, 1, ROW_EDGE],
-    [-1, 0, HALF_COLUMN],
-    [slant, -1, ROW_EDGE],
-    [0, -1, ROW_EDGE],
-  ];
+/** How many nodes of an open, unbounded lattice a walk of at most `cost` reaches: on each row, the ones its
+ *  row crossings alone lead to, then two more per half column sideways ({@link walkLowerBound}'s metric). */
+function openLatticeNodesWithin(cost: Fixed): number {
+  let count = 0;
+  for (let rows = 0; ; rows++) {
+    const sideways = fx.sub(cost, fx.mulInt(ROW_EDGE, rows));
+    if (sideways < 0) return count;
+    const onRow = rows + 1 + 2 * Math.floor(sideways / HALF_COLUMN);
+    count += rows === 0 ? onRow : 2 * onRow;
+  }
 }
-/** Any even and any odd row: only the parity matters. */
-const EVEN_ROW = 0;
-const ODD_ROW = 1;
-const OPEN_STEPS_EVEN = openSteps(slantDx(EVEN_ROW));
-const OPEN_STEPS_ODD = openSteps(slantDx(ODD_ROW));
-/** Packs an unobstructed lattice offset into one key; offsets stay far inside the span for any budget a
- *  map flood uses. */
-const OPEN_LATTICE_SPAN = 1 << 13;
-const OPEN_LATTICE_CENTRE = OPEN_LATTICE_SPAN >> 1;
 
 const certainBelowByBudget = new Map<number, Fixed>();
 
 /**
  * The walk cost under which a node always ranks within the first `budget` a {@link WalkFlood} settles:
- * the cost of the `budget + 1`-th node an open, unbounded lattice settles. A walk never undercuts the
- * open lattice's, so every node settled before one cheaper than this is one of those `budget`. The
- * lattice from an odd row is the even row's mirror image, so one origin (on an even row) settles the
- * same cost sequence for both.
+ * the least cost within which an open, unbounded lattice holds more than `budget` nodes. A walk never
+ * undercuts the open lattice's, so every node settled before one cheaper than this is one of those
+ * `budget`.
  */
 function budgetCertainBelow(budget: number): Fixed {
   const known = certainBelowByBudget.get(budget);
   if (known !== undefined) return known;
-  const frontier = new WalkFrontier<number>();
-  const best = new Map<number, Fixed>();
-  const settled = new Set<number>();
-  const origin = OPEN_LATTICE_CENTRE * OPEN_LATTICE_SPAN + OPEN_LATTICE_CENTRE;
-  frontier.push(ZERO, origin);
-  let certain: Fixed = ZERO;
-  while (frontier.size > 0) {
-    const key = frontier.pop();
-    if (settled.has(key)) continue;
-    certain = frontier.poppedCost;
-    if (settled.size === budget) break;
-    settled.add(key);
-    const x = Math.floor(key / OPEN_LATTICE_SPAN);
-    const y = key % OPEN_LATTICE_SPAN;
-    const steps = (y & 1) === 0 ? OPEN_STEPS_EVEN : OPEN_STEPS_ODD;
-    for (const [dx, dy, cost] of steps) {
-      const next = (x + dx) * OPEN_LATTICE_SPAN + (y + dy);
-      if (settled.has(next)) continue;
-      const stepCost = fx.add(certain, cost);
-      const held = best.get(next);
-      if (held !== undefined && held <= stepCost) continue;
-      best.set(next, stepCost);
-      frontier.push(stepCost, next);
-    }
+  let low = ZERO;
+  let high = HALF_COLUMN;
+  while (openLatticeNodesWithin(high) <= budget) high = fx.mulInt(high, 2);
+  while (low < high) {
+    const middle = ((low + high) >> 1) as Fixed;
+    if (openLatticeNodesWithin(middle) > budget) high = middle;
+    else low = fx.add(middle, ULP);
   }
-  certainBelowByBudget.set(budget, certain);
-  return certain;
+  certainBelowByBudget.set(budget, high);
+  return high;
 }
 
 /** What a {@link SeedWalks} answers. `flood`: exactly what one lazy {@link WalkFlood} of the budget from

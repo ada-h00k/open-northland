@@ -74,39 +74,45 @@ function scaledTablesOf(content: ContentSet, factor: number): ScaledTables | nul
   }
   let tables = byFactor.get(factor);
   if (tables === undefined) {
-    // One scaled copy per authored recipe, so the per-product and the merged tables share them.
-    const scaled = new Map<Recipe, Recipe>();
-    const cost = (recipe: Recipe): Recipe => {
-      let held = scaled.get(recipe);
-      if (held === undefined) {
-        held = recipeAtCost(content, recipe, factor);
-        scaled.set(recipe, held);
-      }
-      return held;
-    };
-    const recipeByProductByBuilding = recipeProductTables(content, cost);
-    const nationRecipeByProductByBuilding = nationRecipeProductTables(content, cost);
-    const batchInputByBuilding = new Map<number, ReadonlyMap<number, number>>();
-    for (const [type, byProduct] of recipeByProductByBuilding) {
-      const most = new Map<number, number>();
-      const tablesOfType = [byProduct, ...(nationRecipeByProductByBuilding.get(type)?.values() ?? [])];
-      for (const table of tablesOfType) {
-        for (const recipe of table.values()) {
-          for (const input of recipe.inputs) {
-            most.set(input.goodType, Math.max(most.get(input.goodType) ?? 0, input.amount));
-          }
-        }
-      }
-      batchInputByBuilding.set(type, most);
-    }
-    tables = {
-      recipeByProductByBuilding,
-      mergedRecipeByBuilding: mergedRecipes(content, cost),
-      nationRecipeByProductByBuilding,
-      nationMergedRecipeByBuilding: nationMergedRecipes(content, cost),
-      batchInputByBuilding,
-    };
+    tables = scaleTables(content, factor);
     byFactor.set(factor, tables);
   }
   return tables;
+}
+
+/** Build the tables {@link scaledTablesOf} holds. Its own function, because a closure over the parameters
+ *  there would allocate on every lookup. */
+function scaleTables(content: ContentSet, factor: number): ScaledTables {
+  // One scaled copy per authored recipe, so the per-product and the merged tables share them.
+  const scaled = new Map<Recipe, Recipe>();
+  const cost = (recipe: Recipe): Recipe => {
+    let held = scaled.get(recipe);
+    if (held === undefined) {
+      held = recipeAtCost(content, recipe, factor);
+      scaled.set(recipe, held);
+    }
+    return held;
+  };
+  const recipeByProductByBuilding = recipeProductTables(content, cost);
+  const nationRecipeByProductByBuilding = nationRecipeProductTables(content, cost);
+  const batchInputByBuilding = new Map<number, ReadonlyMap<number, number>>();
+  for (const [type, byProduct] of recipeByProductByBuilding) {
+    const most = new Map<number, number>();
+    const tablesOfType = [byProduct, ...(nationRecipeByProductByBuilding.get(type)?.values() ?? [])];
+    for (const table of tablesOfType) {
+      for (const recipe of table.values()) {
+        for (const input of recipe.inputs) {
+          most.set(input.goodType, Math.max(most.get(input.goodType) ?? 0, input.amount));
+        }
+      }
+    }
+    batchInputByBuilding.set(type, most);
+  }
+  return {
+    recipeByProductByBuilding,
+    mergedRecipeByBuilding: mergedRecipes(content, cost),
+    nationRecipeByProductByBuilding,
+    nationMergedRecipeByBuilding: nationMergedRecipes(content, cost),
+    batchInputByBuilding,
+  };
 }
