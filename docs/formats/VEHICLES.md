@@ -795,7 +795,9 @@ these choices for the holes:
   palette indices, per indexed atlas, slide sideways on a travelling wave inside the sail's fixed
   outline. `ls_vehicles` paints its sails with the cream ramp 104..111 and the owner band,
   `ve_test_ship` with the grey-cream ramp 192..207, which its deck awning shares and so ripples along
-  (observations of the decoded frames). A moored ship's furled sail stays rigid.
+  (observations of the decoded frames). Every other ship library is one the data pack adds, whose
+  sails use the cream ramp and the first owner ramp 128..143 and whose shields and awnings use the
+  second, 144..159, so that only its sails ripple. A moored ship's furled sail stays rigid.
 - The ships' two hulls: action 2 (bobs 0..31 of `ls_vehicles`) has the sails set, action 4 (bobs 66..94)
   has them furled with crates on deck (observation of the baked frames). A moored ship draws the furled
   hull, a ship standing or sailing at sea the set one. The `wood` gait the rows author as the loaded

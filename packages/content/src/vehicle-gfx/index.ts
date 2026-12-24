@@ -1,6 +1,7 @@
 export {
   buildVehicleBinding,
   type DrawableFrames,
+  shipSailRanges,
   vehicleAtlasStems,
   vehicleAttackClipTicks,
   vehicleGraphicsRows,

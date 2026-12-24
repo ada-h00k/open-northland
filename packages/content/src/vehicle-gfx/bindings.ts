@@ -38,11 +38,28 @@ const SHIP_OWNER_BAND = [128, 159] as const;
  * shows no owner colour.
  */
 const BIG_SHIP_SAIL_RAMP = [192, 207] as const;
+/**
+ * The first owner ramp alone. The nations' own ships paint their sails with it and the cream ramp, and
+ * their shields and awnings with the second ramp, so that only the sails ripple.
+ */
+const SAIL_OWNER_RAMP = [128, 143] as const;
 /** The sail ranges by served indexed atlas stem, both ranges of a single-ramp sail being the ramp. */
-export const SHIP_SAIL_INDEX_RANGES: Readonly<Record<string, ClothIndexRanges>> = {
+const SHIP_SAIL_INDEX_RANGES: Readonly<Record<string, ClothIndexRanges>> = {
   [`ls_vehicles.${INDEXED_SUFFIX}`]: [...SAIL_CREAM_RAMP, ...SHIP_OWNER_BAND],
   [`ve_test_ship.${INDEXED_SUFFIX}`]: [...BIG_SHIP_SAIL_RAMP, ...BIG_SHIP_SAIL_RAMP],
 };
+const NATION_SHIP_SAIL_RANGES: ClothIndexRanges = [...SAIL_CREAM_RAMP, ...SAIL_OWNER_RAMP];
+
+/** The palette indices that are sail in each indexed atlas of `stems`. */
+export function shipSailRanges(stems: Iterable<string>): Readonly<Record<string, ClothIndexRanges>> {
+  const ranges: Record<string, ClothIndexRanges> = {};
+  for (const stem of stems) {
+    if (stem.endsWith(`.${INDEXED_SUFFIX}`)) {
+      ranges[stem] = SHIP_SAIL_INDEX_RANGES[stem] ?? NATION_SHIP_SAIL_RANGES;
+    }
+  }
+  return ranges;
+}
 
 /** Whether `row` draws per owner: its body palette starts the family whose LUT loaded. */
 function drawsPerOwner(row: VehicleGraphics, ownerFamily: string | undefined): boolean {

@@ -13,7 +13,7 @@ import { contentUrl } from '../url.js';
 import {
   buildVehicleBinding,
   type DrawableFrames,
-  SHIP_SAIL_INDEX_RANGES,
+  shipSailRanges,
   vehicleAtlasStems,
   vehicleAttackClipTicks,
   vehicleGraphicsRows,
@@ -52,20 +52,23 @@ export interface VehicleSheet {
 
 /** The owner-colour LUT of a palette family (`/bobs/<family>.lut.png`, one row per member), its row
  *  count read off the texture; `undefined` when the pipeline hasn't produced it. */
-async function loadOwnerLut(family: string | undefined): Promise<VehicleColourLut | undefined> {
+async function loadOwnerLut(
+  family: string | undefined,
+): Promise<Pick<VehicleColourLut, 'source' | 'colours'> | undefined> {
   if (family === undefined) return undefined;
   const source = await loadTextureIfPresent(contentUrl(`/bobs/${family}.lut.png`));
   if (source === undefined) return undefined;
-  return { source, colours: source.pixelHeight, sailRanges: SHIP_SAIL_INDEX_RANGES };
+  return { source, colours: source.pixelHeight };
 }
 
 /** The pages of every vehicle body the IR binds, and the owner-colour LUT, whatever tribes a world fields. */
 export async function loadVehicleFamilies(ir: ContentIr | null) {
   const rows = vehicleGraphicsRows(ir);
   const family = vehicleOwnerFamily(rows);
-  const palette = await loadOwnerLut(family);
-  const ownerFamily = palette === undefined ? undefined : family;
+  const ownerLut = await loadOwnerLut(family);
+  const ownerFamily = ownerLut === undefined ? undefined : family;
   const { stems, shadowByStem } = vehicleAtlasStems(rows, ownerFamily);
+  const palette = ownerLut === undefined ? undefined : { ...ownerLut, sailRanges: shipSailRanges(stems) };
   const families: Record<string, SpriteLayer> = {};
   await Promise.all(
     [...stems].map(async (stem) => {
@@ -80,9 +83,8 @@ export async function loadVehicleFamilies(ir: ContentIr | null) {
 }
 
 /**
- * Load every vehicle body the IR binds, whatever tribes the world fields: most bodies are shared across
- * tribes (three cart palettes, two ship libraries), and only the Saracen caravan's and the Byzantine
- * catapult's belong to one. With the ships'
+ * Load every vehicle body the IR binds, whatever tribes the world fields: the bodies are shared across
+ * tribes (three cart palettes, one library a ship look), so the whole table costs few pages. With the ships'
  * owner LUT served, their libraries load as the indexed body instead of the baked first palette.
  */
 export async function loadVehicleSheet(ir: ContentIr | null, fallbackTribe: number): Promise<VehicleSheet> {

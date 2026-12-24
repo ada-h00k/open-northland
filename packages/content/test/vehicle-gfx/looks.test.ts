@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildVehicleBinding,
   type DrawableFrames,
+  shipSailRanges,
   vehicleAtlasStems,
   vehicleLook,
   vehicleOwnerFamily,
@@ -237,5 +238,17 @@ describe('the vehicle look join', () => {
     expect(byzantine?.idle).toEqual(
       vehicleLook(byzantineOxcart, new Set([stem]), drawable(stem, CART_FRAMES))?.idle,
     );
+  });
+
+  it('ripples only the cream and the first owner ramp of a nation’s own ship, and nothing of a baked atlas', () => {
+    const ranges = shipSailRanges([
+      'ls_vehicles.indexed',
+      'ls_ship_frank_war.indexed',
+      'cr_veh_body_00.oxcart',
+    ]);
+    expect(ranges).toEqual({
+      'ls_vehicles.indexed': [104, 111, 128, 159],
+      'ls_ship_frank_war.indexed': [104, 111, 128, 143],
+    });
   });
 });
