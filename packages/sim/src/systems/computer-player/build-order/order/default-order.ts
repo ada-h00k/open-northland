@@ -63,6 +63,11 @@ const MASON_HUT: PlaceEntry = {
  *  and one more the seat may own already out of the mill's reach. */
 const OPENING_WELLS_CAP = 2;
 
+/** The wells the seat may own when the first brewery gets one beside it (authored): those of the mill, the
+ *  bakeries and the animal farm stand by then, seldom in the brewery's reach, and its one carrier fetches the
+ *  water, the honey and the herbs of every bottle. */
+const BREWERY_WELLS_CAP = 8;
+
 /** The settlers one brewery keeps in mead (measured on magiczny_las and krwawa_rzeka): with the slower skill
  *  growth it brews 55-170 bottles an hour, 110 on average, an adult drinks 1.15 to 1.3 bottles an hour of
  *  the four-sip, seven-minute mead, and the seat counts its children too, about 1.11 settlers per adult, so
@@ -691,7 +696,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           near: [{ kind: 'building', id: 'work_brewery' }],
           firstRank: true,
         },
-        { ...wellBeside('work_brewery', 2), firstRank: true },
+        { ...wellBeside('work_brewery', BREWERY_WELLS_CAP), firstRank: true },
         // Beside the first with a herb hut of its own, sharing its hive and well when they stand in reach;
         // a second hive and well beside it otherwise. The third, the last, beside the first two the same way.
         ...withSupplies(SECOND_BREWERY, 8),
