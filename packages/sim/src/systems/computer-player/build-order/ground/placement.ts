@@ -230,8 +230,9 @@ export function footprintOnGrass(
 }
 
 /**
- * The legal node inside the seat's {@link BuildReach} of least ring radius from {@link searchCentre} plus
- * the pull toward `anchor`, or null to stall the entry. The reach radius and the pull are the seat's
+ * The legal node inside the seat's {@link BuildReach} of least ring radius from {@link searchCentre} (of least
+ * mean distance to its affinities where it has several, {@link pullSpread}) plus the pull toward `anchor`, or
+ * null to stall the entry. The reach radius and the pull are the seat's
  * archetype's ({@link seatTuning}), `BUILD_SEARCH_MAX_RADIUS_NODES` and `HQ_PULL_DIVISOR_NODES` on the
  * standard one, and an archetype keeping to its own land bounds every search to the base's land
  * component. The ring budget is twice the reach radius, so a centre inside one building's disc reaches every
@@ -286,7 +287,8 @@ export function placementSpot(
 interface SpotRules {
   readonly type: BuildingType;
   readonly acceptor: SpotAcceptor;
-  /** The pull toward the anchor and off the ground beside a farm ({@link anchorPull}). */
+  /** The pull toward the anchor and off the ground beside a farm ({@link anchorPull}), and between
+   *  several affinities ({@link pullSpread}). */
   readonly pull: SpotCost;
   /** The {@link roomPenalty}, which only an accepted spot may be asked for. */
   readonly room: SpotCost | null;
@@ -335,10 +337,12 @@ function boundedSpot(
   // The mill stands halfway between its farm and the bakery's ground, so neither haul is long.
   if (kept !== null && type.id === BAKERY_MILL)
     centre = { hx: (centre.hx + kept.spot.hx) >> 1, hy: (centre.hy + kept.spot.hy) >> 1 };
+  const offAnchor = anchorPull(anchor, tuning.hqPullDivisorNodes, deposit ? farms : []);
+  const offPulls = pullSpread(centre, target.pulls);
   const rules: SpotRules = {
     type,
     acceptor,
-    pull: anchorPull(anchor, tuning.hqPullDivisorNodes, deposit ? farms : []),
+    pull: offPulls === null ? offAnchor : (x, y) => offAnchor(x, y) + offPulls(x, y),
     room: roomPenalty(search, type, entry),
     walkable: baseWalkTest(world, ctx, terrain, player),
   };
@@ -471,6 +475,23 @@ function anchorPull(
       (f) => Math.abs(f.node.hx - x) + Math.abs(f.node.hy - y) <= CHAIN_ROOM_RADIUS_NODES,
     );
     return offAnchor(x, y) + (besideFarm ? FARM_ROOM_RESOURCE_PENALTY_RINGS : 0);
+  };
+}
+
+/** The rings a spot's mean distance to `pulls` exceeds its distance from `centre`, their mean node, so that
+ *  the ring walk ranks spots by that mean distance: a spot out to the side of two goods is as near to
+ *  their middle as one between them, but a longer walk from both. The mean distance is never the shorter
+ *  one but for the centre's rounding or clamping. Null for fewer than two pulls, where the two are one. */
+function pullSpread(centre: HalfCellNode, pulls: readonly HalfCellNode[]): SpotCost | null {
+  if (pulls.length < 2) return null;
+  return (x, y) => {
+    let sum = 0;
+    for (let i = 0; i < pulls.length; i++) {
+      const pull = pulls[i];
+      if (pull !== undefined) sum += Math.abs(x - pull.hx) + Math.abs(y - pull.hy);
+    }
+    const offCentre = Math.abs(x - centre.hx) + Math.abs(y - centre.hy);
+    return Math.max(0, Math.floor(sum / pulls.length) - offCentre);
   };
 }
 

@@ -27,6 +27,7 @@ import {
   ctxOf,
   entityOfBuilding,
   FARM_TYPE,
+  GATHERER_FLAG,
   HOME_TYPE,
   HQ_X,
   HQ_Y,
@@ -36,11 +37,13 @@ import {
   oneLine,
   placeHq,
   placeResources,
+  postGatherer,
   RESOURCE_SPOTS,
   SAND,
   SEAT,
   VIKING,
   WELL_TYPE,
+  WOOD,
 } from '../support.js';
 
 /** The fixture's edible good, field-farmed where a test gives it a `farming` block. */
@@ -269,6 +272,61 @@ describe('build-order placement - affinity and ground rules', () => {
     expect(Math.abs(spot.x - HQ_X) + Math.abs(spot.y - HQ_Y)).toBeLessThanOrEqual(
       BUILD_SEARCH_MAX_RADIUS_NODES,
     );
+  });
+
+  it('stands a workshop by the yard its gatherers fill, not by a nearer deposit no one works', () => {
+    const sim = aiSim();
+    placeHq(sim);
+    placeResources(sim, [RESOURCE_SPOTS.wood, { ...RESOURCE_SPOTS.wood, x: GATHERER_FLAG.x - 3 }]);
+    const atWood = (): { x: number; y: number } => {
+      const spot = firstCommandOf(sim, [
+        { kind: 'place', building: 'work_well_00', count: 1, near: [{ kind: 'resource', good: 'wood' }] },
+      ]);
+      if (spot?.kind !== 'placeBuilding') throw new Error('expected a placement by the wood');
+      return spot;
+    };
+    sim.step();
+    expect(atWood().x).toBeGreaterThan(HQ_X);
+    postGatherer(sim, WOOD);
+    const { x, y } = atWood();
+    expect(Math.abs(x - GATHERER_FLAG.x) + Math.abs(y - GATHERER_FLAG.y)).toBeLessThanOrEqual(
+      DEPOSIT_NEIGHBOURHOOD_NODES,
+    );
+  });
+
+  it('ranks spots between two goods by the walk from both, not from their middle', () => {
+    const sim = aiSim();
+    placeHq(sim);
+    // Clay north and stone south of a middle a well already takes.
+    const COLUMN = 44;
+    const NORTH = 6;
+    const SOUTH = 26;
+    placeResources(sim, [
+      { ...RESOURCE_SPOTS.mud, x: COLUMN, y: NORTH },
+      { ...RESOURCE_SPOTS.stone, x: COLUMN, y: SOUTH },
+    ]);
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, WELL_TYPE, VIKING),
+      x: COLUMN,
+      y: (NORTH + SOUTH) / 2,
+      owner: SEAT,
+    });
+    sim.step();
+    const spot = firstCommandOf(sim, [
+      {
+        kind: 'place',
+        building: 'work_well_00',
+        count: 2,
+        near: [
+          { kind: 'resource', good: 'mud' },
+          { kind: 'resource', good: 'stone' },
+        ],
+        aheadOfCrews: true,
+      },
+    ]);
+    if (spot?.kind !== 'placeBuilding') throw new Error('expected a placement between the goods');
+    expect(spot.x).toBe(COLUMN);
   });
 
   it('stands a home on the far side of the base from the field farm, off its fields', () => {

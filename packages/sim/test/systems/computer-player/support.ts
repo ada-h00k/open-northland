@@ -193,7 +193,7 @@ export function spawnMen(sim: Simulation, count: number, who: SpawnedPerson = CI
 
 /** Where {@link postGatherer} spawns its collector and plants his flag. */
 const GATHERER_SPAWN = { x: 12, y: 24 };
-const GATHERER_FLAG = { x: 14, y: 26 };
+export const GATHERER_FLAG = { x: 14, y: 26 };
 
 /** Spawn a collector of the seat on a flag held to `good`, so the seat gathers it. */
 export function postGatherer(sim: Simulation, good: number): Entity {

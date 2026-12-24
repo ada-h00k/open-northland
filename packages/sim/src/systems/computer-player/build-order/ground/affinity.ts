@@ -15,7 +15,7 @@ import { seatBarracksOf, seatBaseLand } from '../../base.js';
 import { SHIP_JOINERY_SHORE_RINGS, smallestShipHouse } from '../../joinery-role.js';
 import { knownResourceTest, nearestLiveResource } from '../../live-resources.js';
 import { coastsOf, seaRouteOf } from '../../sea-route.js';
-import { workedDeposit } from '../../workforce/collectors/anchor.js';
+import { workedYard } from '../../workforce/collectors/anchor.js';
 import type { SeatGround } from '../decision.js';
 import type { PlaceEntry, PlacementAffinity } from '../order/entries.js';
 import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../order/limits.js';
@@ -28,8 +28,8 @@ export type SpotBound = ((x: number, y: number) => boolean) | null;
  *  `building` affinity takes the seat's lowest-id building of that id or a tier above it, so the pick is
  *  deterministic and an upgraded workshop still anchors; when the entry's `unlessWithin` names the same
  *  id, it takes the first such building with none of the entry's counted kind in reach, the one the
- *  placement exists to serve. A `resource` deposit is the one the seat's gatherers of it work
- *  ({@link workedDeposit}), else the one nearest `from`. */
+ *  placement exists to serve. A `resource` is the yard the seat's gatherers of it work ({@link workedYard}),
+ *  else its deposit nearest `from`. */
 function affinityNode(
   { world, ctx, terrain, player, owned }: SeatGround,
   type: BuildingType,
@@ -50,10 +50,10 @@ function affinityNode(
     case 'resource': {
       const good = goodTypeByContentId(ctx.content, affinity.good);
       if (good === undefined) return null;
+      const yard = workedYard(world, ctx, player, good.typeId, from);
+      if (yard !== null) return yard;
       const known = knownResourceTest(world, ctx, player) ?? undefined;
-      const resource =
-        workedDeposit(world, ctx, player, affinity.good, good.typeId, from, known) ??
-        nearestLiveResource(world, good.typeId, from, known);
+      const resource = nearestLiveResource(world, good.typeId, from, known);
       return resource === null
         ? stockedStoreNode(world, ctx, owned, good.typeId)
         : anchorNodeOf(world, resource);
@@ -205,9 +205,17 @@ function mapCentreNode(terrain: TerrainGraph): HalfCellNode {
   return { hx: Math.floor(terrain.width / 2), hy: Math.floor(terrain.height / 2) };
 }
 
+/** Where an entry's ring search grows from and what it weighs. */
+export interface SearchCentre {
+  readonly centre: HalfCellNode;
+  readonly within: SpotBound;
+  /** The entry's resolved affinity nodes, whose mean distance ranks the spots (`./placement.ts`). */
+  readonly pulls: readonly HalfCellNode[];
+}
+
 /** The centre the ring search grows from: the integer mean of the entry's resolved affinity nodes,
  *  clamped back into the seat's {@link BuildReach}, or the anchor itself when nothing resolves. The first
- *  `resource` deposit is the worked one or the one nearest the anchor, every later one the one nearest it
+ *  `resource` is the yard or deposit nearest the anchor, every later one the one nearest it
  *  (authored): a smithy wants its iron and wood side by side, and the wood nearest the base often lies on
  *  the far side of it from the iron, which drew the mean to the base and the smithy away from both. `within`
  *  keeps the spot in reach of what it serves: the building an `unlessWithin` entry's affinity picked, or
@@ -219,7 +227,7 @@ export function searchCentre(
   entry: PlaceEntry,
   reach: BuildReach,
   acceptor: SpotAcceptor,
-): { centre: HalfCellNode; within: SpotBound } | null {
+): SearchCentre | null {
   const { terrain, anchor } = ground;
   const anchors: HalfCellNode[] = [];
   let firstDeposit: HalfCellNode | null = null;
@@ -249,7 +257,7 @@ export function searchCentre(
     )
       within = (x, y) => withinNodeRadius(node.hx, node.hy, x, y, serveRadius);
   }
-  if (anchors.length === 0) return { centre: anchor, within };
+  if (anchors.length === 0) return { centre: anchor, within, pulls: [] };
   let sx = 0;
   let sy = 0;
   for (const a of anchors) {
@@ -259,5 +267,6 @@ export function searchCentre(
   return {
     centre: reach.clamp({ hx: Math.floor(sx / anchors.length), hy: Math.floor(sy / anchors.length) }),
     within,
+    pulls: anchors,
   };
 }

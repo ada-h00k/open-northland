@@ -26,6 +26,12 @@ const WOOD_AND_IRON: readonly PlacementAffinity[] = [
   { kind: 'resource', good: 'iron' },
 ];
 
+/** The pottery fetches a unit of wood for every one of clay (measured: 25 and 24 % of the trips to it). */
+const CLAY_AND_WOOD: readonly PlacementAffinity[] = [
+  { kind: 'resource', good: 'mud' },
+  { kind: 'resource', good: 'wood' },
+];
+
 const IRON_AND_WOOD: readonly PlacementAffinity[] = [
   { kind: 'resource', good: 'iron' },
   { kind: 'resource', good: 'wood' },
@@ -303,7 +309,7 @@ export const SECOND_TOP_POTTERY: BuildOrderEntry = {
   kind: 'place',
   building: 'work_pottery_02',
   count: 2,
-  near: [{ kind: 'resource', good: 'mud' }],
+  near: CLAY_AND_WOOD,
   holdUntil: { kind: 'tick', tick: LATE_GAME_FROM_TICKS },
 };
 
@@ -556,7 +562,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           kind: 'place',
           building: 'work_pottery_00',
           count: 1,
-          near: [{ kind: 'resource', good: 'mud' }],
+          near: CLAY_AND_WOOD,
           atUnlock: true,
           lockPasses: true,
         },
