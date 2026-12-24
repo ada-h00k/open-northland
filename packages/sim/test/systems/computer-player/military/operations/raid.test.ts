@@ -407,5 +407,16 @@ describe('raid operations', () => {
       expect(route?.length).toBeGreaterThan(0);
       for (const at of route ?? []) expect(clearOf(towers, at), JSON.stringify(at)).toBe(true);
     });
+
+    it('gives every raid waypoints of its own, so two raids on one way can both be saved', () => {
+      const sim = aiSim();
+      const terrain = terrainOf(sim);
+      const home = terrain.nodeAtClamped(HOME.hx, HOME.hy);
+      const towers = [tower(37, 48)];
+      const first = flankRoute(sim.world, terrain, home, target, towers) ?? [];
+      const second = flankRoute(sim.world, terrain, home, target, towers) ?? [];
+      expect(second).toEqual(first);
+      expect(second.some((at) => first.includes(at))).toBe(false);
+    });
   });
 });

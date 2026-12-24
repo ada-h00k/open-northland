@@ -391,7 +391,8 @@ export function flankRoute(
     }
     if (reach < path.length - 1) {
       const at = grid.nodes[path[reach] ?? goal];
-      if (at !== undefined) waypoints.push(at);
+      // A copy: the squares are cached per terrain, and a raid keeps its waypoints in saved state.
+      if (at !== undefined) waypoints.push({ hx: at.hx, hy: at.hy });
     }
     anchor = reach;
   }
