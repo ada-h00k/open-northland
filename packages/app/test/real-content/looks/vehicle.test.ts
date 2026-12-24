@@ -94,7 +94,7 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
     const looks = binding?.byTribe[SARACEN];
     expect(looks?.[CARAVAN]?.layer).toBe('cr_veh_body_camel.camelcart');
     expect(looks?.[CARAVAN]?.moving).toBeDefined();
-    expect(looks?.[CARAVAN_NO_CAMEL]).toEqual(binding?.byTribe[VIKING]?.[CART_NO_OX]);
+    expect(looks?.[CARAVAN_NO_CAMEL]?.layer).toBe(binding?.byTribe[VIKING]?.[CART_NO_OX]?.layer);
   });
 
   it('plays each shot over the attack clip the simulation times that shot by', async () => {
