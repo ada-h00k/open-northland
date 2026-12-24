@@ -252,7 +252,7 @@ export const CARAVAN_INI = `[vehicletype]
 type 8
 name "caravan"
 logicsize 0
-stockslots 35
+stockslots 40
 fullspeedlosspct 5
 passengerslots 0
 logicpassenger 25

@@ -227,7 +227,7 @@ describe('extractVehicles', () => {
       typeId: 8,
       id: 'caravan',
       jobId: 57,
-      stockSlots: 35,
+      stockSlots: 40,
       fullSpeedLossPct: 5,
     });
   });

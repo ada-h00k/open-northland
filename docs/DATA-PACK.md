@@ -164,7 +164,7 @@ The pack's goods differ from the original's too:
 - The caravan is the Saracens' second drawn cart: vehicle type 8 `caravan`, a camel under an ox cart's tubs,
   and type 9 `caravan_no_camel`, which waits for the camel and becomes 8. Good 81 and its yard, house type
   58, cost what the ox cart does and share the name `caravan`, which pairs them; only the Saracen record
-  allows them. It holds 35 units to the ox cart's 30, and its `fullspeedlosspct 5` takes the place of the
+  allows them. It holds 40 units to the ox cart's 30, and its `fullspeedlosspct 5` takes the place of the
   15% a full ox cart loses; the step time still rounds to whole ticks, so on a road and on plain ground a full
   caravan loses nothing and a full ox cart one tick a step. The numbers are this project's balance choice.
 - Every workshop (`logicmaintype 3`) holds half the original's output on each `logicstock <good> <cap> 0`
