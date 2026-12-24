@@ -183,8 +183,8 @@ describe('military module - the army waits inside its temple aura', () => {
 
     const terrain = terrainOf(sim);
     const doorNode = terrain.nodeAt(door.x, door.y);
-    const his = walks(run(sim, content)).find((w) => w.entity === recruit);
-    if (his === undefined) throw new Error('expected the recruit called in');
+    const his = run(sim, content).find((c) => c.kind === 'moveUnit' && c.entity === recruit);
+    if (his?.kind !== 'moveUnit') throw new Error('expected the recruit called in');
     expect(manhattan(terrain, terrain.nodeAt(his.x, his.y), doorNode)).toBeLessThanOrEqual(
       RALLY_HOLD_RADIUS_NODES,
     );

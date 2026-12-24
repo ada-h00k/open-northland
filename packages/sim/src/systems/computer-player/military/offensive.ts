@@ -35,7 +35,7 @@ import {
   type WaveAim,
   type WaveDecision,
 } from './march/index.js';
-import { gatherAt, meleeCoreFor, musterAround, rallyAt, WAVE_MIN_SOLDIERS } from './muster.js';
+import { gatherAt, meleeCoreFor, musterAround, type Rally, rallyAt, WAVE_MIN_SOLDIERS } from './muster.js';
 import { abandonWave, decideWave } from './plan.js';
 import { strayRecallOrders } from './strays.js';
 import { type StandGround, standGroundOf, templeStationOf } from './temple-station.js';
@@ -83,6 +83,8 @@ export function runOffensive(
   const { army: armyProfile } = computerProfileOf(world, player);
   const peaceEnd = Math.max(seatPeaceEndTick(world, player), armyProfile.firstWaveFromTick);
   const { assault } = armyProfile;
+  const gather = (units: readonly Entity[], rally: Rally): PlayerCommand[] =>
+    gatherAt(world, ctx, terrain, units, rally, armyProfile.disciplined);
   const orders = militaryOrdersOf(world, player);
   const launchRatio = orders.launchRatio;
   const goal =
@@ -105,11 +107,11 @@ export function runOffensive(
       const unarmed = doorBound(awaitingWeapon, armourWaiting);
       const atStand = rallyAt(world, ctx, terrain, stand, armed);
       const atDoor = rallyAt(world, ctx, terrain, home, unarmed);
-      return [...gatherAt(world, terrain, armed, atStand), ...gatherAt(world, terrain, unarmed, atDoor)];
+      return [...gather(armed, atStand), ...gather(unarmed, atDoor)];
     }
     const everyone = [...army, ...wave, ...awaitingWeapon];
     const rally = rallyAt(world, ctx, terrain, home, everyone);
-    return gatherAt(world, terrain, everyone, rally);
+    return gather(everyone, rally);
   }
 
   const aimAt = (objective: CampaignObjective): WaveAim => ({
@@ -216,8 +218,8 @@ export function runOffensive(
   return [
     ...marchOn.commands,
     ...launch,
-    ...gatherAt(world, terrain, waiting, rally),
-    ...(station === null ? [] : gatherAt(world, terrain, unarmed, doorRally)),
+    ...gather(waiting, rally),
+    ...(station === null ? [] : gather(unarmed, doorRally)),
   ];
 }
 

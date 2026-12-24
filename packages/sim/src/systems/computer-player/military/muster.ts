@@ -2,10 +2,10 @@ import { MoveGoal, PlayerOrder } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
-import type { WeaponMix } from '../../ai-shared/military/census.js';
+import { fighterWeaponClass, type WeaponMix } from '../../ai-shared/military/census.js';
 import { spokenFor } from '../../ai-shared/military/errand.js';
 import { stanceOrder } from '../../ai-shared/military/stance.js';
-import type { ContentContext } from '../../context.js';
+import type { ContentContext, SystemContext } from '../../context.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { MILITARY_MODE } from '../../readviews/index.js';
@@ -221,28 +221,38 @@ function nextRallyPass(scratch: RallyScratch): number {
  * (`conflict/engage-combatant.ts`, `suppressedByMoveOrder`), leaving every man called in across contested
  * ground a free target. Skipped for a man already spoken for, and for ground the door cannot be walked to,
  * which would be re-ordered every decision. A man the rally has no free place for waits where he is.
+ * A `disciplined` seat (`../difficulty.ts`) keeps a man without a weapon out of fights: he is called in on a
+ * plain walk in the IGNORE stance, since the recruits on their way to fetch a weapon were most of the dead
+ * of the seats fighting in their own town on wyspa_egejska.
  */
 export function gatherAt(
   world: World,
+  ctx: SystemContext,
   terrain: TerrainGraph,
   units: readonly Entity[],
   rally: Rally,
+  disciplined: boolean,
 ): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   const reachable = terrain.componentOf(rally.door);
   let placed = 0;
   for (const e of units) {
     if (terrain.componentOf(entityNode(world, terrain, e)) !== reachable) continue;
-    const restance = stanceOrder(world, e, MILITARY_MODE.ATTACK);
+    const unarmed = disciplined && fighterWeaponClass(world, ctx, e) === null;
+    const restance = stanceOrder(world, e, unarmed ? MILITARY_MODE.IGNORE : MILITARY_MODE.ATTACK);
     if (formedUpAt(world, terrain, e, rally)) {
       commands.push(...restance);
       continue;
     }
-    if (spokenFor(world, e)) continue;
+    if (spokenFor(world, e)) {
+      // He is most often on his way to fetch the weapon, across a town that may be under attack.
+      if (unarmed) commands.push(...restance);
+      continue;
+    }
     const spot = rally.free[placed++];
     if (spot === undefined) continue;
     const { x, y } = terrain.coordsOf(spot);
-    commands.push(...restance, { kind: 'attackMoveUnit', entity: e, x, y });
+    commands.push(...restance, { kind: unarmed ? 'moveUnit' : 'attackMoveUnit', entity: e, x, y });
   }
   return commands;
 }

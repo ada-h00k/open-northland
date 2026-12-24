@@ -106,7 +106,8 @@ export interface ComputerProfile {
    *  seat drafts. `floorShare` is the part of the strongest enemy's army the seat keeps as its floor.
    *  No wave marches before `firstWaveFromTick`, nor before the seat's peace ends, and the wave band
    *  grows from the later of the two (`military/plan.ts`). A `disciplined` seat raises a lost
-   *  barracks again at once, even under attack (`build-order/turns.ts`). */
+   *  barracks again at once, even under attack (`build-order/turns.ts`), and keeps its men
+   *  without a weapon out of fights (`military/muster.ts`). */
   readonly army: {
     readonly cap: number;
     readonly draftToCap: boolean;

@@ -340,11 +340,11 @@ describe('military module - the muster', () => {
     sim.enqueueSetup({ kind: 'setJob', entity: waiting, jobType: FIST });
     sim.step();
 
-    // The armed men march; he is called in to the barracks to be armed.
+    // The armed men march; he is called in to the barracks to be armed, past any enemy on the way.
     const commands = run(sim);
     expect(assaulting(sim, commands, buildingOfType(sim, HQ_TYPE, FOE))).toHaveLength(WAVE_MIN_SOLDIERS);
-    expect(commands.some((c) => c.kind === 'attackMoveUnit' && c.entity === waiting)).toBe(true);
-    expect(gatheringAt(sim, commands, rally)).toBe(1);
+    expect(commands).toContainEqual({ kind: 'setStance', entity: waiting, mode: MILITARY_MODE.IGNORE });
+    expect(commands.filter((c) => c.kind === 'moveUnit').map((c) => c.entity)).toEqual([waiting]);
   });
 });
 
