@@ -1,6 +1,13 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import { type ContentSet, MAX_FISH_PER_SWARM, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Female, FishSwarm, Position, Settler, WALK_RANGE_NODES } from '../../../../src/components/index.js';
+import {
+  type ComputerDifficulty,
+  Female,
+  FishSwarm,
+  Position,
+  Settler,
+  WALK_RANGE_NODES,
+} from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import type { TerrainMap } from '../../../../src/index.js';
 import { nodeOfPosition, positionOfNode, Simulation } from '../../../../src/index.js';
@@ -49,6 +56,11 @@ const OPENING_WAVE_HOMES = 5;
 const HOMES_ROW = HQ_Y + 28;
 /** Women past which one fisher's catch no longer carries the seat, so a second is hired. */
 const WOMEN_FOR_TWO_FISHERS = 5;
+/** Women past which the seat wants four fishers. */
+const WOMEN_FOR_FOUR_FISHERS = 13;
+/** Full swarms off the headquarters holding fish for four fishers, and too few for a third. */
+const RICH_WATER = Array.from({ length: 7 }, (_, i) => ({ hx: HQ_X + 4 + 2 * i, hy: HQ_Y }));
+const POOR_WATER = RICH_WATER.slice(0, 2);
 /** Decisions the catch test runs: long enough for a walk to the shore and several casts. */
 const FISHING_DECISIONS = 120;
 
@@ -199,6 +211,23 @@ describe('workforce module - the fishers', () => {
     const two = fisherPosts(grown);
     expect(two).toHaveLength(2);
     expect(two[0]?.flag).not.toEqual(two[1]?.flag);
+  });
+
+  it('posts a third and a fourth fisher only on rich water and a hard seat', () => {
+    const hires = (water: readonly { hx: number; hy: number }[], difficulty: ComputerDifficulty): number => {
+      const sim = fishingSeat(BUILDER_CAP + 12, water, MAX_FISH_PER_SWARM);
+      sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true, difficulty });
+      addWomen(sim, WOMEN_FOR_FOUR_FISHERS);
+      return fisherPosts(sim).length;
+    };
+    expect(hires(RICH_WATER, 'hard')).toBe(4);
+    expect(hires(POOR_WATER, 'hard')).toBe(2);
+    expect(hires(RICH_WATER, 'medium')).toBe(2);
+    expect(hires(RICH_WATER, 'easy')).toBe(2);
+  });
+
+  it('posts nobody at water a full neighbour fed a fish or two', () => {
+    expect(fisherPosts(fishingSeat(BUILDER_CAP + 6, [NEAR_SWARM], 2))).toEqual([]);
   });
 
   it('hires no fisher while no fish swim within a trip of the door', () => {

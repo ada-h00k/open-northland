@@ -264,7 +264,7 @@ function runWorkforce(
     player,
     ground?.flags ?? null,
     fishers,
-    fisherTarget(world, ctx, player, openingHomesStand(world, ctx, player, order, owned)),
+    fisherTarget(world, ctx, player, openingHomesStand(world, ctx, player, order, owned), profile.fisherCap),
   );
   const foodHandsFirst = seatNationPlay(world, ctx, player)?.foodHandsFirst === true;
   const fishes = fishersWanted(fishing);

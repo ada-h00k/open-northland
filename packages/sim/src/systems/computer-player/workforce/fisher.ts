@@ -26,20 +26,36 @@ import { femaleDemand } from '../female-stock.js';
 import { NEAR_BAND_NODES } from '../knowledge/seat-brief.js';
 import { claimFlagNode, type FlagGround, legalFlagNodeTest, type TakenFlagNodes } from './flag-spots.js';
 
-/** The most fishers the seat keeps while fish swim in reach (authored): the first is hired beside the
- *  first collector posts, the second only as a top-up, unless the seat's economy leans on fishing. */
-const FISHER_TARGET = 2;
+/** The fishers any water carries (authored): the first is hired beside the first collector posts, the second
+ *  only as a top-up, unless the seat's economy leans on fishing. */
+const FISHERS_ON_ANY_WATER = 2;
+
+/** The fish within a trip of the nearest stand's store per fisher past the {@link FISHERS_ON_ANY_WATER}, up to
+ *  the difficulty's `fisherCap` (authored). A fisher lands more food than any other hand and needs no
+ *  workshop: a wyspa_egejska seat has some 300 fish within a trip and feeds four fishers for an hour and a
+ *  half, a wyspa_lupiezcow one at most 90, where a third fisher catches nothing more. */
+const FISH_PER_FISHER = 50;
+
+/** The fish a shore's water holds before the seat posts a fisher there (authored): a full swarm feeds an
+ *  emptied one a fish or two at a time, for which fishers were hired and handed back every few minutes. */
+const FISH_WORTH_A_POST = 5;
 
 /**
- * How many fishers the seat hires up to ({@link FISHER_TARGET} at most), the far fisher among them (owner
- * ruling: the homes go up first, so the women start children before the men go fishing, and one fisher
- * comes before more): none until its first wave of homes stands (`homesStand`), then one, and one more for
- * each {@link HOUSING_WOMEN_PER_FOOD_SOURCE} women and booked daughters past the first.
+ * How many fishers the seat hires up to (`cap` at most), the far fisher among them (owner ruling: the homes
+ * go up first, so the women start children before the men go fishing, and one fisher comes before more):
+ * none until its first wave of homes stands (`homesStand`), then one, and one more for each
+ * {@link HOUSING_WOMEN_PER_FOOD_SOURCE} women and booked daughters past the first.
  */
-export function fisherTarget(world: World, ctx: SystemContext, player: number, homesStand: boolean): number {
+export function fisherTarget(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  homesStand: boolean,
+  cap: number,
+): number {
   if (!homesStand) return 0;
   const women = femaleDemand(world, ctx, player);
-  return Math.min(FISHER_TARGET, Math.max(1, Math.ceil(women / HOUSING_WOMEN_PER_FOOD_SOURCE)));
+  return Math.min(cap, Math.max(1, Math.ceil(women / HOUSING_WOMEN_PER_FOOD_SOURCE)));
 }
 
 /** How far past a fisher's own shore search his water may lie from a store's door, in Manhattan nodes
@@ -104,7 +120,8 @@ export interface FishingPlan {
   readonly stands: readonly FishingStand[];
   /** The seat's flag fishers; the decision's hires are pushed in and its retirements taken out. */
   readonly fishers: Entity[];
-  /** How many fishers the seat hires up to ({@link fisherTarget}); the top-up phase fills it. */
+  /** How many fishers the seat hires up to ({@link fisherTarget}), as far as the water carries them; the
+   *  top-up phase fills it. */
   readonly target: number;
   /** How many fishers the first phase hires up to: the whole {@link target} for a seat with the `fishing`
    *  side (owner ruling: where fish exist a fisher catches a lot), at most one otherwise. */
@@ -120,7 +137,7 @@ export interface FishingPlan {
 
 /**
  * The seat's fishing stands, one per built store with fished water within a trip of its door, and its
- * flag `fishers`. Null when the content lacks the fisher trade or the map has no terrain.
+ * flag `fishers`, hired up to `wanted`. Null when the content lacks the fisher trade or the map has no terrain.
  */
 export function fishingPlan(
   world: World,
@@ -128,7 +145,7 @@ export function fishingPlan(
   player: number,
   ground: FlagGround | null,
   fishers: readonly Entity[],
-  target: number,
+  wanted: number,
 ): FishingPlan | null {
   const terrain = ctx.terrain;
   const job = ctx.content.jobs.find((j) => isFisherJob(ctx.content, j.typeId))?.typeId;
@@ -151,6 +168,10 @@ export function fishingPlan(
   const stands = standsWithin(TRIP_REACH);
   const waterNear = stores.some(({ door }) => swarmWithinTrip(world, terrain, door));
   const far = stands.length === 0 && !waterNear ? (standsWithin(FAR_REACH)[0] ?? null) : null;
+  const nearest = stands[0];
+  const carried =
+    nearest === undefined ? 0 : Math.floor(fishWithinTrip(world, terrain, nearest.door) / FISH_PER_FISHER);
+  const target = Math.min(wanted, Math.max(FISHERS_ON_ANY_WATER, carried));
   const firstHires = seatHasSide(world, player, 'fishing') ? target : Math.min(1, target);
   const employed = homeSettlers(world, ctx, player).filter(
     (e) => world.has(e, JobAssignment) && world.get(e, Settler).jobType === job,
@@ -310,8 +331,9 @@ function fisherFlagSpot(plan: FishingPlan, stand: FishingStand, taken: TakenFlag
 }
 
 /**
- * The nearest shore of a swarm holding fish within the `reach` radius of the store's `door` that a man can
- * walk to from it within the reach's span, on its ground and inside the seat's signpost reach, or null.
+ * The nearest shore worth a post ({@link FISH_WORTH_A_POST}) of a swarm within the `reach` radius of the
+ * store's `door` that a man can walk to from it within the reach's span, on its ground and inside the seat's
+ * signpost reach, or null.
  */
 function fishedShoreNear(
   world: World,
@@ -347,7 +369,9 @@ function fishedShoreNear(
   if (open.length === 0) return null;
   const walk = shoreWalk(world, ctx, terrain, reach, store, at.x, at.y, open);
   for (const shore of open) {
-    if (reachContains(walk.area, shore.hx, shore.hy)) return terrain.nodeAt(shore.hx, shore.hy);
+    if (!reachContains(walk.area, shore.hx, shore.hy)) continue;
+    const node = terrain.nodeAt(shore.hx, shore.hy);
+    if (fishAround(world, terrain, node) >= FISH_WORTH_A_POST) return node;
   }
   return null;
 }
@@ -392,15 +416,40 @@ function swarmWithinTrip(world: World, terrain: TerrainGraph, door: NodeId): boo
   return false;
 }
 
-/** Whether a swarm holding fish has its shore inside a fisher's shore search from `from`, which walks
- *  Manhattan rings. An emptied swarm never refills, so a dry flag stays dry. */
+/** The fish of the swarms with a shore on `door`'s land within {@link FISHING_TRIP_RADIUS_NODES} of it. */
+function fishWithinTrip(world: World, terrain: TerrainGraph, door: NodeId): number {
+  const at = terrain.coordsOf(door);
+  const land = terrain.componentOf(door);
+  let fish = 0;
+  for (const e of fishSwarmsNearNode(
+    world,
+    at.x,
+    at.y,
+    FISHING_TRIP_RADIUS_NODES + FISH_SHORE_SEARCH_RADIUS,
+  )) {
+    const { shore, count } = world.get(e, FishSwarm);
+    if (shore === null || terrain.componentOf(shore) !== land) continue;
+    if (manhattan(terrain, door, shore) <= FISHING_TRIP_RADIUS_NODES) fish += count;
+  }
+  return fish;
+}
+
+/** Whether the fisher's shore search from `from` still finds fish. An emptied swarm refills only from a full
+ *  neighbour, so a dry flag mostly stays dry. */
 function fishInReach(world: World, terrain: TerrainGraph, from: NodeId): boolean {
+  return fishAround(world, terrain, from) > 0;
+}
+
+/** The fish of the swarms whose shore lies inside a fisher's shore search from `from`, which walks Manhattan
+ *  rings. */
+function fishAround(world: World, terrain: TerrainGraph, from: NodeId): number {
   const at = terrain.coordsOf(from);
+  let fish = 0;
   // A swarm's shore lies within the search radius of the swarm, so twice the radius bounds the query.
   for (const e of fishSwarmsNearNode(world, at.x, at.y, 2 * FISH_SHORE_SEARCH_RADIUS)) {
     const swarm = world.get(e, FishSwarm);
     if (swarm.count <= 0 || swarm.shore === null) continue;
-    if (manhattan(terrain, from, swarm.shore) <= FISH_SHORE_SEARCH_RADIUS) return true;
+    if (manhattan(terrain, from, swarm.shore) <= FISH_SHORE_SEARCH_RADIUS) fish += swarm.count;
   }
-  return false;
+  return fish;
 }

@@ -55,6 +55,8 @@ export interface ComputerProfile {
   /** How many children, growing up or on the way, the seat keeps at once, as a share of its wives, at
    *  least one; null books every housed wife. */
   readonly birthShare: Share | null;
+  /** The most fishers the seat keeps, as far as its water carries them (`workforce/fisher.ts`). */
+  readonly fisherCap: number;
   /** The most of a building, by stable content id, that a `place`, `upgrade` or `housing` entry asks for
    *  (the housing lane's homes under the home chain's base tier): a higher count is cut to it, and an entry
    *  capped at zero is dropped. */
@@ -107,6 +109,11 @@ const HARD_BUILDERS_PER_CIVILIAN: Share = { num: 1, den: 16 };
 /** The medium seat's share (authored): it keeps two sites open, so half the hard rate. */
 const MEDIUM_BUILDERS_PER_CIVILIAN: Share = { num: 1, den: 32 };
 
+/** The fishers a hard seat posts on rich water, and those of the lower difficulties (authored). Measured on
+ *  wyspa_egejska: four fed the seat a quarter more by game minute 70 than two, and it counted a tenth more people. */
+const HARD_FISHER_CAP = 4;
+const LOWER_FISHER_CAP = 2;
+
 const WHOLE: Share = { num: 1, den: 1 };
 const HALF: Share = { num: 1, den: 2 };
 const THIRD: Share = { num: 1, den: 3 };
@@ -123,6 +130,7 @@ const HARD: ComputerProfile = {
     perCivilian: HARD_BUILDERS_PER_CIVILIAN,
   },
   birthShare: null,
+  fisherCap: HARD_FISHER_CAP,
   buildingCaps: {},
   denseTowerRing: true,
   catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME },
@@ -161,6 +169,7 @@ const MEDIUM: ComputerProfile = {
   freeSitePauseTicks: MEDIUM_FREE_SITE_PAUSE_TICKS,
   builders: { opening: 7, grown: 9, late: 12, perCivilian: MEDIUM_BUILDERS_PER_CIVILIAN },
   birthShare: HALF,
+  fisherCap: LOWER_FISHER_CAP,
   buildingCaps: {
     home_level_00: 8,
     work_smithy_01: 4,
@@ -199,6 +208,7 @@ const EASY: ComputerProfile = {
   // One open site in every phase: a larger crew would stand idle.
   builders: { opening: 6, grown: 8, late: 8, perCivilian: null },
   birthShare: THIRD,
+  fisherCap: LOWER_FISHER_CAP,
   buildingCaps: {
     home_level_00: 5,
     work_smithy_01: 2,
