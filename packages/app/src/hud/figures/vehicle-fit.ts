@@ -1,4 +1,4 @@
-import type { ResolvedLayer } from '@open-northland/render';
+import { type ResolvedLayer, type SpriteSheet, sheetRevision } from '@open-northland/render';
 
 /** The room a vehicle keeps inside its thumbnail (design px), as a building's body does: the sides, the
  *  bottom and the top, and on a covered card a top that follows the cover, clearing its edge by a few px
@@ -41,6 +41,32 @@ export function growFigureBounds(
     }
   }
   return out;
+}
+
+/** Each shown vehicle's box over every frame it has drawn, so its fit holds still as it animates. The boxes
+ *  start over once `sheet` grows: a ship may have drawn another nation's hull until its own loaded. */
+export class VehicleBounds {
+  private readonly boxes = new Map<number, FigureBounds>();
+  private artRevision = 0;
+
+  constructor(private readonly sheet: SpriteSheet | undefined) {}
+
+  /** Drop the boxes of the vehicles not in `live`. */
+  keepOnly(live: ReadonlySet<number>): void {
+    for (const entity of this.boxes.keys()) if (!live.has(entity)) this.boxes.delete(entity);
+  }
+
+  /** The box of `entity`, grown by the frames it draws now; null before it draws any. */
+  grown(entity: number, layers: readonly ResolvedLayer[]): FigureBounds | null {
+    const artRevision = sheetRevision(this.sheet);
+    if (artRevision !== this.artRevision) {
+      this.artRevision = artRevision;
+      this.boxes.clear();
+    }
+    const box = growFigureBounds(this.boxes.get(entity) ?? null, layers);
+    if (box !== null) this.boxes.set(entity, box);
+    return box;
+  }
 }
 
 /** Where a vehicle's feet go on its canvas (canvas px) and its zoom (canvas px per map px). */

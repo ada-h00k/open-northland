@@ -292,11 +292,11 @@ export async function loadGrowingHumanSpriteSheet(
       ? { palette: lut, ...(characters !== undefined ? { cartDrive: CART_DRIVE } : {}) }
       : {}),
   };
-  const growVehicles = async (wanted: Iterable<number>): Promise<void> => {
-    if (!(await vehicles.grow(wanted))) return;
-    Object.assign(families, vehicles.families);
-    growth.revision++;
-  };
+  const growVehicles = (wanted: Iterable<number>): Promise<void> =>
+    vehicles.grow(wanted, () => {
+      Object.assign(families, vehicles.families);
+      growth.revision++;
+    });
   const growCharacters = async (tribe: number): Promise<void> => {
     if ((await humanCharacters?.grow(tribe)) === true) growth.revision++;
   };

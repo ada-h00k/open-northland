@@ -4,7 +4,7 @@ import { CanvasContexts } from '../../figures/canvas-contexts.js';
 import type { FigureFrameImage, FigureFrames } from '../../figures/figure-frames.js';
 import { FigureScene } from '../../figures/figure-scene.js';
 import { type DrawKey, sameDrawKey, writeDrawKey } from '../../figures/live-figures.js';
-import { type FigureBounds, growFigureBounds, vehicleFit } from '../../figures/vehicle-fit.js';
+import { VehicleBounds, vehicleFit } from '../../figures/vehicle-fit.js';
 
 /** The figure's map-px multiplier on its thumbnail, and how far above the thumbnail's bottom edge its
  *  feet stand (design px): the usual place, and the closest a covered card's lowered figure comes. */
@@ -59,8 +59,7 @@ export interface NoticeFigureBox {
  */
 export class NoticeFigures {
   private readonly scene: FigureScene;
-  /** Each shown vehicle's box over every frame it has drawn, so its fit holds still as it animates. */
-  private readonly vehicleBounds = new Map<number, FigureBounds>();
+  private readonly vehicleBounds: VehicleBounds;
   private readonly contexts = new CanvasContexts();
   /** The slot list last painted and its subjects, so an unchanged list costs no allocation. */
   private shownSlots: readonly NoticeFigureSlot[] = [];
@@ -78,6 +77,7 @@ export class NoticeFigures {
     playerColourOf?: (player: number) => number,
   ) {
     this.scene = new FigureScene(sheet, playerColourOf);
+    this.vehicleBounds = new VehicleBounds(sheet);
   }
 
   /** `alpha` is the frame's inter-tick fraction, as the map draws with. `unpictured` takes a slot whose
@@ -96,8 +96,7 @@ export class NoticeFigures {
       this.subjects = slots.map((s) => s.entity);
       this.live = new Set(this.subjects);
       this.scene.keepOnly(this.live);
-      for (const entity of this.vehicleBounds.keys())
-        if (!this.live.has(entity)) this.vehicleBounds.delete(entity);
+      this.vehicleBounds.keepOnly(this.live);
     }
     const items = this.scene.items(snapshot, this.subjects);
     const width = Math.max(1, Math.round(box.width * box.pixelScale));
@@ -159,9 +158,8 @@ export class NoticeFigures {
     height: number,
     pixelScale: number,
   ): FigurePlace | null {
-    const bounds = growFigureBounds(this.vehicleBounds.get(slot.entity) ?? null, layers);
+    const bounds = this.vehicleBounds.grown(slot.entity, layers);
     if (bounds === null) return null;
-    this.vehicleBounds.set(slot.entity, bounds);
     return vehicleFit(bounds, width, height, slot.visible * pixelScale, pixelScale);
   }
 }

@@ -52,9 +52,10 @@ export interface VehicleSheet {
   readonly binding: VehicleBinding;
   readonly families: Record<string, SpriteLayer>;
   readonly palette: VehicleColourLut | undefined;
-  /** Load the bodies of the `tribes` not drawn yet into {@link families}, then bind their looks in
-   *  {@link binding}; resolves with whether it bound a tribe it had not. */
-  grow(tribes: Iterable<number>): Promise<boolean>;
+  /** Load the bodies of the `tribes` not drawn yet into {@link families} and bind each tribe's looks in
+   *  {@link binding} once its own are in, calling `bound` then. Rejects after the last of them when a body
+   *  failed to load, which leaves its tribe alone unbound. */
+  grow(tribes: Iterable<number>, bound: () => void): Promise<void>;
 }
 
 /** The owner-colour LUT of a palette family (`/bobs/<family>.lut.png`, one row per member), its row
@@ -101,24 +102,29 @@ export async function loadVehicleSheet(ir: ContentIr | null, tribes: WorldTribes
     }
   });
   const byTribe: Record<number, VehicleTribeLooks> = {};
-  const grow: VehicleSheet['grow'] = async (wanted) => {
-    const lacking = new Map<number, readonly VehicleGraphics[]>();
-    for (const tribe of wanted) {
-      const own = byTribe[tribe] === undefined ? rows.filter((row) => row.tribe === tribe) : [];
-      if (own.length > 0) lacking.set(tribe, own);
-    }
-    const bodies = vehicleAtlasStems([...lacking.values()].flat(), ownerFamily).stems;
-    await Promise.all([...bodies].map(loadBody));
-    let grew = false;
-    for (const [tribe, own] of lacking) {
-      // An ask running beside this one may have bound the tribe first.
-      if (byTribe[tribe] !== undefined) continue;
-      byTribe[tribe] = vehicleTribeLooks(own, frames, options, byTribe[baseTribe]);
-      grew = true;
-    }
-    return grew;
+  const rowsOf = (tribe: number): readonly VehicleGraphics[] => rows.filter((row) => row.tribe === tribe);
+  const loadBodies = async (tribe: number): Promise<void> => {
+    await Promise.all([...vehicleAtlasStems(rowsOf(tribe), ownerFamily).stems].map(loadBody));
   };
-  await grow(tribes);
+  /** Bind `tribe` over its loaded bodies; whether it has vehicles of its own and was not bound yet. */
+  const bind = (tribe: number): boolean => {
+    const own = rowsOf(tribe);
+    if (own.length === 0 || byTribe[tribe] !== undefined) return false;
+    byTribe[tribe] = vehicleTribeLooks(own, frames, options, byTribe[baseTribe]);
+    return true;
+  };
+  await Promise.all(tribes.map(loadBodies));
+  // In order, the base tribe first, whose drives the others borrow.
+  for (const tribe of tribes) bind(tribe);
+  const grow: VehicleSheet['grow'] = async (wanted, bound) => {
+    const growing = [...new Set(wanted)].map(async (tribe) => {
+      await loadBodies(tribe);
+      if (bind(tribe)) bound();
+    });
+    await Promise.allSettled(growing);
+    // Every nation whose bodies came in is bound by now; the first that failed rejects.
+    await Promise.all(growing);
+  };
   const yards = vehicleYards(ir);
   const binding: VehicleBinding = {
     byTribe,

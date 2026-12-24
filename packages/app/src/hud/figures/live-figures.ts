@@ -1,9 +1,9 @@
-import { type DrawItem, type ResolvedLayer, type SpriteSheet, sheetRevision } from '@open-northland/render';
+import type { DrawItem, ResolvedLayer, SpriteSheet } from '@open-northland/render';
 import type { WorldSnapshot } from '@open-northland/sim';
 import { CanvasContexts } from './canvas-contexts.js';
 import type { FigureFrameImage, FigureFrames } from './figure-frames.js';
 import { FigureScene } from './figure-scene.js';
-import { type FigureBounds, growFigureBounds, vehicleFit } from './vehicle-fit.js';
+import { VehicleBounds, vehicleFit } from './vehicle-fit.js';
 
 /** A canvas's size on screen: the box in design px and the device px per design px. */
 export interface FigureBox {
@@ -76,10 +76,7 @@ export class LiveFigures {
   private readonly drawn = new Set<number>();
   /** The canvases the last paint drew on or cleared, for an owner that copies them elsewhere. */
   private readonly repaintedCanvases = new Set<HTMLCanvasElement>();
-  /** Each shown vehicle's box over every frame it has drawn, so its fit holds still as it animates. */
-  private readonly vehicleBounds = new Map<number, FigureBounds>();
-  /** The sheet's growths behind {@link vehicleBounds}: a ship may have drawn another nation's hull. */
-  private artRevision = 0;
+  private readonly vehicleBounds: VehicleBounds;
   /** The slot list last painted and its settlers, so an unchanged list costs no allocation. */
   private shownSlots: readonly FigureSlot[] = [];
   private subjects: readonly number[] = [];
@@ -95,11 +92,12 @@ export class LiveFigures {
 
   /** `frames` is the sheet's recoloured-frame cache, shared with every other figure painter. */
   constructor(
-    private readonly sheet: SpriteSheet | undefined,
+    sheet: SpriteSheet | undefined,
     private readonly frames: FigureFrames,
     playerColourOf?: (player: number) => number,
   ) {
     this.scene = new FigureScene(sheet, playerColourOf);
+    this.vehicleBounds = new VehicleBounds(sheet);
   }
 
   /** Paint `slots` for this frame; `alpha` is its inter-tick fraction. Answers the units drawn: a slot
@@ -116,13 +114,7 @@ export class LiveFigures {
       this.subjects = slots.map((slot) => slot.entity);
       const live = new Set(this.subjects);
       this.scene.keepOnly(live);
-      for (const entity of this.vehicleBounds.keys())
-        if (!live.has(entity)) this.vehicleBounds.delete(entity);
-    }
-    const artRevision = sheetRevision(this.sheet);
-    if (artRevision !== this.artRevision) {
-      this.artRevision = artRevision;
-      this.vehicleBounds.clear();
+      this.vehicleBounds.keepOnly(live);
     }
     const items = this.scene.items(snapshot, this.subjects);
     this.drawn.clear();
@@ -218,9 +210,8 @@ export class LiveFigures {
   ): { readonly zoom: number; readonly feetX: number; readonly feetY: number } | null {
     const { box } = slot;
     if (item.kind === 'vehicle') {
-      const bounds = growFigureBounds(this.vehicleBounds.get(slot.entity) ?? null, layers);
+      const bounds = this.vehicleBounds.grown(slot.entity, layers);
       if (bounds === null) return null;
-      this.vehicleBounds.set(slot.entity, bounds);
       return vehicleFit(bounds, width, height, height, box.pixelScale);
     }
     return {

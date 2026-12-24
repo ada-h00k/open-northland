@@ -8,7 +8,7 @@ import {
   type WorldLooks,
 } from '@open-northland/content/sprite-sheet/index';
 import { diag } from '@open-northland/platform/log';
-import type { RememberedMarkers } from '@open-northland/render';
+import type { ViewerFogMemory, WorldRenderer } from '@open-northland/render';
 import { entitiesWith, entityById, type SimEvent, type WorldSnapshot } from '@open-northland/sim';
 import { houseOf, num, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
 import type { PresentationPack } from '../../presentation-pack.js';
@@ -75,14 +75,25 @@ function standingArt(snapshot: WorldSnapshot): { looks: Set<number>; nations: Se
   return { looks: standingLooks(snapshot), nations };
 }
 
-/** Load into `sheet` the art of what a restored fog memory holds: a razed wonder or a ship that sailed
- *  off stands nowhere the boot looks, so its remembered ghost would draw the default. */
-export function showRemembered(sheet: GrowingSpriteSheet, memory: RememberedMarkers): void {
+/**
+ * Restore a save's fog `memory` into `renderer`, and load into `sheet` the art of what its seats remember:
+ * a razed wonder or a ship that sailed off stands nowhere the boot looks, so its remembered ghost would
+ * draw the default. The ghosts are read off `memory`, as the renderer shows a seat's only from that
+ * seat's first view.
+ */
+export function restoreRemembered(
+  renderer: Pick<WorldRenderer, 'restoreFogMemory'>,
+  sheet: GrowingSpriteSheet,
+  memory: ViewerFogMemory,
+): void {
+  renderer.restoreFogMemory(memory);
   const looks = new Set<number>();
   const nations = new Set<number>();
-  for (const ghost of memory.markers([])) {
-    if (ghost.kind === 'building' && ghost.look !== undefined) looks.add(ghost.look);
-    if (ghost.kind === 'vehicle' && ghost.tribe !== undefined) nations.add(ghost.tribe);
+  for (const { statics } of memory.memories) {
+    for (const ghost of statics.ghosts) {
+      if (ghost.kind === 'building' && ghost.look !== undefined) looks.add(ghost.look);
+      if (ghost.kind === 'vehicle' && ghost.tribe !== undefined) nations.add(ghost.tribe);
+    }
   }
   showLooks(sheet, looks);
   showVehicles(sheet, nations);

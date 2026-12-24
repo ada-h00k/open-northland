@@ -70,22 +70,27 @@ describe('loadVehicleSheet', () => {
     const sheet = await loadVehicleSheet(ir, [VIKING]);
     const { binding, families } = sheet;
     // Egypt has no vehicles of its own here, so it keeps the base tribe's.
-    const asks = [sheet.grow([SARACEN, EGYPT]), sheet.grow([VIKING, SARACEN])];
-    expect(await Promise.all(asks)).toEqual([true, false]);
-    expect(await sheet.grow([VIKING, SARACEN, EGYPT])).toBe(false);
+    const bound = vi.fn();
+    await Promise.all([sheet.grow([SARACEN, EGYPT], bound), sheet.grow([VIKING, SARACEN], bound)]);
+    await sheet.grow([VIKING, SARACEN, EGYPT], bound);
+    expect(bound).toHaveBeenCalledTimes(1);
     expect(binding.byTribe[SARACEN]?.[SHIP]?.layer).toBe(layerOf('dhow'));
     expect(binding.byTribe[EGYPT]).toBeUndefined();
     expect(Object.keys(families)).toEqual([layerOf('drakkar'), layerOf('dhow')]);
     expect(served.asked).toEqual([layerOf('drakkar'), layerOf('dhow')]);
   });
 
-  it('keeps a nation on the base looks after a failed load, and takes it at the next ask', async () => {
+  it('keeps the one nation whose body failed on the base looks, and takes it at the next ask', async () => {
     const sheet = await loadVehicleSheet(ir, [VIKING]);
     served.broken.add(layerOf('dhow'));
-    await expect(sheet.grow([SARACEN])).rejects.toThrow(layerOf('dhow'));
+    const bound = vi.fn();
+    await expect(sheet.grow([SARACEN, FRANK], bound)).rejects.toThrow(layerOf('dhow'));
+    expect(bound).toHaveBeenCalledTimes(1);
     expect(sheet.binding.byTribe[SARACEN]).toBeUndefined();
+    expect(sheet.binding.byTribe[FRANK]?.[SHIP]?.layer).toBe(layerOf('cog'));
     served.broken.clear();
-    expect(await sheet.grow([SARACEN])).toBe(true);
+    await sheet.grow([SARACEN], bound);
+    expect(bound).toHaveBeenCalledTimes(2);
     expect(sheet.binding.byTribe[SARACEN]?.[SHIP]).toBeDefined();
   });
 });

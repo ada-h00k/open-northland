@@ -1,17 +1,25 @@
 import type { ContentIr } from '@open-northland/content/ir/rows';
 import type { GrowingSpriteSheet } from '@open-northland/content/sprite-sheet/index';
-import type { FogGhost, PlayedJobOf, RememberedMarkers, SpriteSheet } from '@open-northland/render';
+import type {
+  FogGhost,
+  PlayedJobOf,
+  SeatFogMemory,
+  SpriteSheet,
+  ViewerFogMemory,
+} from '@open-northland/render';
 import type { SimEvent } from '@open-northland/sim';
 import { expect, it } from 'vitest';
+import { FogMemories } from '../../../../render/src/data/fog/memories.js';
 import { type Ent, snapshotOf } from '../../../../world/test/support/snapshot.js';
 import type { PresentationPack } from '../../../src/presentation-pack.js';
 import {
   bindArtGrowth,
   growStanding,
   loadWorldSpriteSheet,
-  showRemembered,
+  restoreRemembered,
 } from '../../../src/runtime/world/sheet.js';
 
+const NODE_WIDTH = 64;
 const PLACED_LOOK = 7;
 const UPGRADED_LOOK = 9;
 const house = (id: number, look: number): Ent => ({
@@ -89,16 +97,26 @@ it("folds the people of a presentation pack's sheet through the content when the
   expect(kept.sheet.playedJobOf).toBe(own);
 });
 
-it('loads what a remembered fog holds, a razed wonder of a look nothing stands as and a ship sailed off', () => {
+it('loads what every seat of a save remembers, though the renderer holds each until its first view', () => {
   const WONDER_LOOK = 11;
-  const ghosts = [
-    { ref: 1, kind: 'building', tileX: 0, tileY: 0, look: WONDER_LOOK },
-    { ref: 2, kind: 'building', tileX: 4, tileY: 0, look: PLACED_LOOK },
-    { ref: 3, kind: 'vehicle', tileX: 8, tileY: 0, tribe: SARACEN },
-  ] as unknown as FogGhost[];
-  const memory: RememberedMarkers = { markers: (out) => [...out, ...ghosts] };
+  const seat = (player: number, ghosts: readonly FogGhost[]): SeatFogMemory => ({
+    statics: { player, ghosts, reconSeeded: true },
+    roads: [],
+  });
+  const saved: ViewerFogMemory = {
+    memories: [
+      seat(0, [
+        { ref: 1, kind: 'building', tileX: 0, tileY: 0, look: WONDER_LOOK },
+        { ref: 2, kind: 'vehicle', tileX: 4, tileY: 0, typeId: 3, tribe: SARACEN },
+      ]),
+      seat(1, [{ ref: 3, kind: 'vehicle', tileX: 8, tileY: 0, typeId: 3, tribe: FRANK }]),
+    ],
+  };
+  const fog = new FogMemories(NODE_WIDTH);
+  const renderer = { restoreFogMemory: (memory: ViewerFogMemory) => fog.restore(memory) };
   const { sheet, looks, nations } = askedSheet();
-  showRemembered(sheet, memory);
-  expect(looks).toEqual([[WONDER_LOOK, PLACED_LOOK]]);
-  expect(nations).toEqual([[SARACEN]]);
+  restoreRemembered(renderer, sheet, saved);
+  expect(looks).toEqual([[WONDER_LOOK]]);
+  expect(nations).toEqual([[SARACEN, FRANK]]);
+  expect(fog.saved()).toEqual(saved);
 });

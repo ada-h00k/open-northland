@@ -57,7 +57,7 @@ import { cameraCenteredOnTile, createCameraController } from '@open-northland/wo
 import { mapCenterParam, mapZoomParam } from '@open-northland/world-view/camera/map-params';
 import { linkWorldPrograms } from '@open-northland/world-view/graphics/night-shaders';
 import { terrainColourOption } from '@open-northland/world-view/runtime/world/bootstrap';
-import { bindArtGrowth, showLooks, showRemembered } from '@open-northland/world-view/runtime/world/sheet';
+import { bindArtGrowth, restoreRemembered, showLooks } from '@open-northland/world-view/runtime/world/sheet';
 import { worldCanShowNight } from '@open-northland/world-view/script/tints';
 import { loadCampaigns, playedCampaign } from '../../campaign/catalog.js';
 import { CAMPAIGN_PARAM, withPlayedCampaign } from '../../campaign/launch.js';
@@ -209,10 +209,7 @@ export async function presentMapWorld(
     savedMemory !== null && savedMemory.seat === (localPlayer ?? null) && savedMemory.mapId === worldToken
       ? savedMemory
       : null;
-  if (restoredMemory !== null) {
-    renderer.restoreFogMemory(restoredMemory);
-    showRemembered(world.sheet, renderer.fogMemory);
-  }
+  if (restoredMemory !== null) restoreRemembered(renderer, world.sheet, restoredMemory);
   const staticLayer =
     staticObjects !== undefined && loaded !== null && simHeld !== null
       ? bindStaticLayer(
