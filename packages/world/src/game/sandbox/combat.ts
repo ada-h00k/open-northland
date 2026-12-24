@@ -195,10 +195,10 @@ const CROSSBOW_MAX_RANGE = 22;
 const BOLT_SPEED = 12;
 const CROSSBOW_DAMAGE: Readonly<Record<string, number>> = {
   '0': 1700,
-  '1': 950,
+  '1': 900,
   '2': 1200,
-  '3': 950,
-  '4': 900,
+  '3': 800,
+  '4': 760,
   '6': 200,
   '7': 250,
   '8': 1300,
