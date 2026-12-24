@@ -78,9 +78,9 @@ describe('military plan', () => {
   });
 });
 
-describe('raid cadence', () => {
-  /** How often a seat of `difficulty` drawn to `plan` raids. */
-  function cadence(difficulty: ComputerDifficulty, plan: MilitaryPlan) {
+describe('plans by level', () => {
+  /** The orders of a seat of `difficulty` drawn to `plan`. */
+  function orders(difficulty: ComputerDifficulty, plan: MilitaryPlan) {
     const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(64, 32) });
     makeAiSeat(sim, SEAT);
     placeHq(sim);
@@ -89,8 +89,14 @@ describe('raid cadence', () => {
     if (seat === null) throw new Error('setup: no computer seat');
     sim.world.mut(seat, AiControl).difficulty = difficulty;
     sim.world.mut(seat, ComputerStrategy).military.plan = plan;
-    return militaryOrdersOf(sim.world, SEAT).raidCadence;
+    return militaryOrdersOf(sim.world, SEAT);
   }
+  const cadence = (difficulty: ComputerDifficulty, plan: MilitaryPlan) =>
+    orders(difficulty, plan).raidCadence;
+  const floor = (difficulty: ComputerDifficulty, plan: MilitaryPlan) => {
+    const { num, den } = orders(difficulty, plan).floorShare;
+    return num / den;
+  };
 
   it('sends a hard harasser out again and again, and no other plan or level as often', () => {
     const harasser = cadence('hard', 'harasser');
@@ -101,6 +107,11 @@ describe('raid cadence', () => {
     const medium = cadence('medium', 'harasser');
     expect(medium.seatChancePct).toBe(harasser.seatChancePct);
     expect(medium.delayMinTicks).toBeGreaterThan(harasser.delayMaxTicks);
+  });
+
+  it('drafts no larger army floor for a hard aggressive seat, as the lower levels do', () => {
+    expect(floor('hard', 'aggressive')).toBe(floor('hard', 'balanced'));
+    expect(floor('medium', 'aggressive')).toBeGreaterThan(floor('medium', 'balanced'));
   });
 });
 

@@ -387,8 +387,9 @@ function isEconomyBuilding(ctx: SystemContext, buildingType: number): boolean {
 }
 
 /**
- * The waypoints a band from `home` walks before it strikes `target`, clear of the reach of `shooters`: a cheapest route over squares of {@link RAID_ROUTE_CELL_NODES} on `home`'s land, a square closed
- * when no node of it is walkable or its node lies in a shooter's reach, steps dearer within
+ * The waypoints a band from `home` walks before it strikes `target`, clear of the reach of `shooters`: a
+ * cheapest route over squares of {@link RAID_ROUTE_CELL_NODES} on `home`'s land, a square closed when no
+ * node of it is walkable or its node lies in a shooter's reach, steps dearer within
  * {@link RAID_BASE_BERTH_NODES} of the target owner's start so the band comes in from the side; then pulled
  * tight to the squares where it must turn. Empty when the way is straight; null when every way crosses a
  * shooter's reach. At most one search per call, none when the squares reachable from `home` under the same

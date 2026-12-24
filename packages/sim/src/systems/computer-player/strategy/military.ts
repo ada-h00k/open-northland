@@ -78,11 +78,12 @@ const WHOLE: Share = { num: 1, den: 1 };
 
 /** Owner ruling: an aggressive seat attacks more often, from a smaller edge, with more army and fewer
  *  towers; a defensive one attacks only from a clear edge and rings more towers. Balanced keeps the
- *  parity launch the computer player had before plans. */
+ *  parity launch the computer player had before plans. More army means the whole draft cap: a floor half as
+ *  high again drafted men who stood idle and unarmoured, and lost against the same plan without it. */
 const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   aggressive: {
     launchRatio: { num: 4, den: 5 },
-    floorShare: { num: 3, den: 2 },
+    floorShare: WHOLE,
     draftCapShare: WHOLE,
     towerWantDivisorPct: 120,
     raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(12), delayMaxTicks: minutes(30) },
@@ -109,6 +110,9 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     raidCadence: RARE_RAIDS,
   },
 };
+
+/** What an aggressive seat below hard multiplies its army floor by (authored). */
+const LOWER_LEVEL_AGGRESSIVE_FLOOR: Share = { num: 3, den: 2 };
 
 /** How a plan holds an area the map rewards holding (`military/operations/hold.ts`). */
 export interface HoldTuning {
@@ -442,10 +446,20 @@ export function militaryOrdersOf(world: World, seat: number): MilitaryOrders {
   const difficulty = carrier === null ? 'hard' : world.get(carrier, AiControl).difficulty;
   const flankSeat = sendsFlankRaids(difficulty, strategy.economy.archetype);
   const orders = ordersFor(military.plan, military.posture, military.evidence, flankSeat);
-  // The harasser plan raids at every level, but only the hard computer at its plan's pace.
-  if (AI_PROFILES[difficulty].flankRaids) return orders;
-  const seatChancePct = military.plan === 'harasser' ? CERTAIN_PCT : RARE_RAIDS.seatChancePct;
-  return { ...orders, raidCadence: { ...RARE_RAIDS, seatChancePct } };
+  return difficulty === 'hard' ? orders : lowerLevelOrders(military.plan, orders);
+}
+
+/** `orders` as the levels below hard follow them: raids stay rare, though a harasser always sends some, and
+ *  an aggressive seat keeps the larger army floor that costs it more than it brings. */
+function lowerLevelOrders(plan: MilitaryPlan, orders: MilitaryOrders): MilitaryOrders {
+  const seatChancePct = plan === 'harasser' ? CERTAIN_PCT : RARE_RAIDS.seatChancePct;
+  const floorShare =
+    plan === 'aggressive' ? shareTimes(orders.floorShare, LOWER_LEVEL_AGGRESSIVE_FLOOR) : orders.floorShare;
+  return { ...orders, raidCadence: { ...RARE_RAIDS, seatChancePct }, floorShare };
+}
+
+function shareTimes(a: Share, b: Share): Share {
+  return { num: a.num * b.num, den: a.den * b.den };
 }
 
 /** Whether a seat of `difficulty` playing `archetype` may send flank raids (owner ruling: the hard
@@ -483,12 +497,7 @@ export function ordersFor(
     raidCadence: tuning.raidCadence,
     raidsRecalled: !raidsAllowed && !(flankSeat && posture !== 'defend'),
     hold: holdsIn(plan, posture, evidence) ? HOLD_TUNING[plan] : null,
-    floorShare: holdHome
-      ? {
-          num: tuning.floorShare.num * HOLD_FLOOR_SHARE.num,
-          den: tuning.floorShare.den * HOLD_FLOOR_SHARE.den,
-        }
-      : tuning.floorShare,
+    floorShare: holdHome ? shareTimes(tuning.floorShare, HOLD_FLOOR_SHARE) : tuning.floorShare,
     draftCapShare: tuning.draftCapShare,
     towerWantDivisorPct: tuning.towerWantDivisorPct,
     callsGatherers: posture === 'prepare' && evidence.includes('forecastThreat'),
