@@ -1,5 +1,6 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
 import { FRANK, SARACEN } from '@open-northland/content/catalog/civilizations';
+import { JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import {
   CLOSED_GATE_LOGIC_ID,
   POST_STRENGTH,
@@ -523,4 +524,40 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
     return pct === undefined ? undefined : pct - PERCENT;
   }),
   'groundFire.seconds': whole(components.GROUND_FIRE_TICKS / TICKS_PER_SECOND),
+};
+
+const stormHouse = (base: KnowledgeBase) => base.content.buildings.find((row) => row.sandstorm !== undefined);
+
+const stormPower = (base: KnowledgeBase) => stormHouse(base)?.sandstorm;
+
+/** The recipe that charges the storm's house, and how much of a full charge one batch of it gives. */
+const stormBatch = (base: KnowledgeBase) => {
+  const house = stormHouse(base);
+  const charge = house?.sandstorm?.chargeGood;
+  const recipe = house?.recipes.find((row) => row.outputs.some((out) => out.goodType === charge));
+  const units = recipe?.outputs.find((out) => out.goodType === charge)?.amount;
+  return recipe === undefined || units === undefined ? undefined : { recipe, units };
+};
+
+/** The sandstorm and the house that calls it. */
+export const STORM_FACTS: Readonly<Record<string, Fact>> = {
+  'storm.priests': whole(
+    (base) => stormHouse(base)?.workers.find((post) => post.jobType === JOB_PRIEST)?.count,
+  ),
+  'storm.oil': whole((base) => stormBatch(base)?.recipe.inputs[0]?.amount),
+  'storm.step': whole((base) => {
+    const batch = stormBatch(base);
+    const full = stormPower(base)?.chargeFull;
+    return batch === undefined || full === undefined ? undefined : (batch.units * PERCENT) / full;
+  }),
+  'storm.radius': whole((base) => stormPower(base)?.radius),
+  'storm.seconds': whole((base) => stormPower(base)?.seconds),
+  'storm.walk': whole((base) => {
+    const pct = stormPower(base)?.walkPacePct;
+    return pct === undefined ? undefined : PERCENT - pct;
+  }),
+  'storm.attack': whole((base) => {
+    const pct = stormPower(base)?.attackPacePct;
+    return pct === undefined ? undefined : PERCENT - pct;
+  }),
 };

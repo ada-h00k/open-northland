@@ -30,6 +30,7 @@ import { livestockTribeOfGood, vehicleHouseOfGood } from '../../readviews/index.
 import { countFoodUse } from '../../statistics/food.js';
 import { recipesByProductOf, stockCapacity } from '../../stores/index.js';
 import { batchPlays } from '../work-slowdown.js';
+import { addStormCharge, chargedBy, stormChargeOf } from './storm-charge.js';
 
 /** The herd the original breeds from: exactly two grown animals of the species, no more and no fewer
  *  in the original. A third adult is slaughtered instead. */
@@ -117,10 +118,17 @@ export function outputRoomForCycles(
   for (let i = 0; i < outputs.length; i++) {
     const output = outputs[i];
     if (output === undefined) continue;
-    const have = stock.get(output.goodType) ?? 0;
-    const capacity = stockCapacity(world, ctx, building, output.goodType);
+    const charge = chargedBy(world, ctx, building, output.goodType);
+    // A charge takes the batch that fills it even when a part of that batch is lost, so it never stops short.
+    const batches =
+      charge !== undefined
+        ? Math.ceil((charge.chargeFull - stormChargeOf(world, building)) / output.amount)
+        : Math.floor(
+            (stockCapacity(world, ctx, building, output.goodType) - (stock.get(output.goodType) ?? 0)) /
+              output.amount,
+          );
     // Every same-product batch already grinding still owes a deposit of `amount`.
-    room = Math.min(room, Math.floor((capacity - have) / output.amount) - inFlight);
+    room = Math.min(room, batches - inFlight);
   }
   return Math.max(0, room);
 }
@@ -314,7 +322,8 @@ export function cycleOutputs(
 }
 
 /**
- * Deposit a completed cycle's product into the workplace's stockpile and emit `goodProduced` per output.
+ * Deposit a completed cycle's product into the workplace's stockpile, or its sandstorm's charge, and emit
+ * `goodProduced` per output.
  * Capacity is not re-checked: the room was reserved at cycle start and production is the only writer of a
  * workplace's own outputs.
  */
@@ -335,15 +344,17 @@ export function depositCycleOutput(
   const stock = world.get(building, Stockpile).amounts;
   const owner = ownerOf(world, building);
   for (const output of cycleOutputs(recipes, cycle.goodType)) {
-    const have = stock.get(output.goodType) ?? 0;
-    setStockAmount(world, building, output.goodType, have + output.amount);
-    recordGoods(world, owner, 'goodsProduced', output.goodType, output.amount);
-    recordBuildingOutput(world, building, ctx.tick, output.goodType, output.amount);
-    ctx.events.emit({
-      kind: 'goodProduced',
-      building,
-      goodType: output.goodType,
-      amount: output.amount,
-    });
+    const charge = chargedBy(world, ctx, building, output.goodType);
+    let made = output.amount;
+    if (charge !== undefined) {
+      made = addStormCharge(world, building, charge, output.amount);
+      if (made === 0) continue;
+    } else {
+      const have = stock.get(output.goodType) ?? 0;
+      setStockAmount(world, building, output.goodType, have + made);
+    }
+    recordGoods(world, owner, 'goodsProduced', output.goodType, made);
+    recordBuildingOutput(world, building, ctx.tick, output.goodType, made);
+    ctx.events.emit({ kind: 'goodProduced', building, goodType: output.goodType, amount: made });
   }
 }

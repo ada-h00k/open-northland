@@ -1,5 +1,13 @@
 import type { Recipe } from '@open-northland/data';
-import { Building, CustomRules, Owner, Production, Settler, Stockpile } from '../../../components/index.js';
+import {
+  Building,
+  CustomRules,
+  Owner,
+  Production,
+  Settler,
+  Stockpile,
+  StormCharge,
+} from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
@@ -17,6 +25,7 @@ import { anyCycleStartable } from './cycles.js';
 interface GateAnswer {
   open: boolean;
   stock: number | undefined;
+  charge: number | undefined;
   readonly batches: number[];
   building: number | undefined;
   owner: number | undefined;
@@ -46,9 +55,10 @@ function startRulesGeneration(world: World): number {
 const NO_CYCLES: readonly { readonly goodType: number }[] = [];
 
 /**
- * {@link anyCycleStartable}, answered from memory while a workshop keeps the stock, batches, building,
- * owner, crew tribes, unlocks and match rules its last answer read. A tribe without a technology table and a breeding
- * recipe read state outside those (the alive trades, the herd), so they are always asked.
+ * {@link anyCycleStartable}, answered from memory while a workshop keeps the stock, charge, batches,
+ * building, owner, crew tribes, unlocks and match rules its last answer read. A tribe without a technology
+ * table and a breeding recipe read state outside those (the alive trades, the herd), so they are always
+ * asked.
  */
 export function cycleStartable(
   world: World,
@@ -81,6 +91,7 @@ function retakeAnswer(
   const answer = held ?? {
     open,
     stock: undefined,
+    charge: undefined,
     batches: [],
     building: undefined,
     owner: undefined,
@@ -89,6 +100,7 @@ function retakeAnswer(
   };
   answer.open = open;
   answer.stock = world.revisionOf(building, Stockpile);
+  answer.charge = world.revisionOf(building, StormCharge);
   answer.building = world.revisionOf(building, Building);
   answer.owner = world.revisionOf(building, Owner);
   answer.unlocks = unlocks;
@@ -158,6 +170,7 @@ function answerCurrent(world: World, building: Entity, answer: GateAnswer, unloc
   if (
     answer.unlocks !== unlocks ||
     answer.stock !== world.revisionOf(building, Stockpile) ||
+    answer.charge !== world.revisionOf(building, StormCharge) ||
     answer.building !== world.revisionOf(building, Building) ||
     answer.owner !== world.revisionOf(building, Owner)
   )

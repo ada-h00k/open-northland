@@ -115,6 +115,13 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
         })),
       })),
     },
+    stormCharge: {
+      ...good(0),
+      label: 'Warm',
+      pct: 50,
+      ready: false,
+      power: { chargeGood: 0, chargeFull: 2, radius: 1, seconds: 1, walkPacePct: 50, attackPacePct: 50 },
+    },
     templeFire: { doused: false },
     stock: Array.from({ length: WARM_STOCK_LINES }, (_, goodType) => ({
       goodType,

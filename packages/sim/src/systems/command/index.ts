@@ -28,6 +28,7 @@ import { type Command, MAX_UNIT_ORDER_MEMBERS } from '../../core/commands/index.
 import type { World } from '../../ecs/world.js';
 import { setPaperRule } from '../chests/index.js';
 import { chill } from '../conflict/frost.js';
+import { callSandstorm } from '../conflict/sandstorm.js';
 import type { System, SystemContext } from '../context.js';
 import { forceFinishConstruction } from '../economy/construction.js';
 import { carriesFoodAmulet } from '../equipment/effects.js';
@@ -465,6 +466,9 @@ function applyCommand(
       return;
     case 'setTempleFire':
       setTempleFire(world, ctx, command);
+      return;
+    case 'callSandstorm':
+      callSandstorm(world, ctx, command);
       return;
     case 'placeSignpost':
       obeyDespiteHunger(world, ctx, command.entity, () => placeSignpost(world, ctx, command, origin));

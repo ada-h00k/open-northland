@@ -525,6 +525,7 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
   setRallyPoint: { required: { building: 'integer', ...NODE } },
   clearRallyPoint: { required: { building: 'integer' } },
   setTempleFire: { required: { building: 'integer', lit: 'boolean' } },
+  callSandstorm: { required: { building: 'integer', ...NODE } },
   setJob: { required: { entity: 'integer', jobType: 'integer' }, optional: JOB_GOODS },
   continueMatch: { required: { player: 'integer' } },
   endMatchContinuation: { required: {} },

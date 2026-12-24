@@ -44,6 +44,7 @@ export function idleReasonOf(status: WorkStatus | undefined): IdleReason | null 
     case 'waitingInput':
     case 'herdNotReady':
     case 'outputFull':
+    case 'stormCharged':
     case 'productsLocked':
     case 'noWorkplace':
     case 'noTool':

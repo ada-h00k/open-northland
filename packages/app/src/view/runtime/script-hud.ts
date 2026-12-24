@@ -2,12 +2,13 @@ import type { UiCue } from '@open-northland/audio';
 import type { PlayerCommand, SimEvent } from '@open-northland/sim';
 import type { KeyBindings } from '@open-northland/ui/keybindings';
 import type { SessionHost } from '@open-northland/world/session/index';
-import { mountScriptButtons } from '../script/buttons.js';
+import { mountScriptButtons, type ScriptButtonsDeps } from '../script/buttons.js';
 import { mountScriptNotices } from '../script/notices.js';
 import { mountScriptQuestions } from '../script/questions.js';
 import type { LocalSeat } from './seat/local-seat.js';
 
-/** What a map's script puts on the viewer's screen: its notices, its buttons and its questions. */
+/** What a map's script puts on the viewer's screen: its notices, its buttons and its questions. The seat's
+ *  own house power joins the buttons, and its storms the notices. */
 export interface ScriptHud {
   onEvents(events: readonly SimEvent[]): void;
   /** Once a frame, with the frame's tick. */
@@ -32,6 +33,7 @@ export function mountScriptHud(deps: {
   /** Hold the game paused while a question's window is open. */
   readonly hold: (held: boolean) => void;
   readonly cue: (cue: UiCue) => void;
+  readonly sandstorm: ScriptButtonsDeps['sandstorm'];
 }): ScriptHud {
   const { plane, host, seat, lifetime, mapText, submit, cue } = deps;
   const { viewer } = seat;
@@ -54,6 +56,7 @@ export function mountScriptHud(deps: {
     submit,
     bindings: deps.bindings,
     cue,
+    sandstorm: deps.sandstorm,
   });
   const questions = mountScriptQuestions({
     plane,

@@ -33,11 +33,13 @@ import type { DiplomacySimView } from '../projections/diplomacy-rows.js';
 
 const LOCKED: BuildingAvailability = { kind: 'locked' };
 const FORBIDDEN: BuildingAvailability = { kind: 'forbidden' };
+const AT_LIMIT: BuildingAvailability = { kind: 'atLimit' };
 
 /** A house's place in the construction window: banned entries are never listed, undiscovered ones
  *  wait at the end. */
 function technologyAvailability(status: UnlockStatus): BuildingAvailability {
   if (!status.allowed) return FORBIDDEN;
+  if (status.atLimit === true) return AT_LIMIT;
   return status.enabled ? OPEN_AVAILABILITY : LOCKED;
 }
 

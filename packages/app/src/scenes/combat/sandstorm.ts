@@ -1,0 +1,137 @@
+import { grassTerrain } from '@open-northland/content/catalog/buildings';
+import { EGYPTIAN } from '@open-northland/content/catalog/civilizations';
+import { JOB_CARRIER, JOB_PRIEST } from '@open-northland/content/catalog/jobs';
+import { cellAnchorNode, components, type Entity, type Simulation, systems } from '@open-northland/sim';
+import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
+import {
+  ARMED,
+  placeBuiltSandboxBuilding,
+  spawnSettlerAtNode,
+  spawnSettlerDirect,
+} from '@open-northland/world/game/sandbox/index';
+import { toughen } from '../staging.js';
+import type { SceneDefinition } from '../types.js';
+
+/**
+ * Two equal skirmishes, the west one under a sandstorm: its fighters walk and strike at half pace, so they
+ * lose far less health than the open one's. The extracted content also stands a charged pyramid with its
+ * priests at hand, to call a storm from; the committed catalogue has none.
+ */
+
+const MAP_W = 72;
+const MAP_H = 44;
+const ROW_SIZE = 6;
+const ROW_Y = 12;
+const GAP = 6;
+const SKIRMISHES = { stormed: 14, open: 52 } as const;
+/** Long enough to outlast any look at the fights. */
+const ENDURANCE = 1_000_000;
+const RUN_TICKS = 360;
+const STORM = { radius: 24, walkPacePct: 50, attackPacePct: 50 } as const;
+const PYRAMID_AT = { x: 32, y: 34 } as const;
+/** The middle of its picture, which rises north of its door. */
+const PYRAMID_VIEW = { x: 33, y: 29 } as const;
+const PRIESTS = 3;
+/** Cells south of the pyramid its crew starts, clear of its front. */
+const CREW_ROW = 6;
+/** How much of the open fight's losses the stormed one may take at most: half the blows, and a slower
+ *  walk up to them. */
+const MOST_LOSS_SHARE = 0.75;
+const VIEW = { focus: { x: 17, y: 14 }, zoom: 0.8 } as const;
+
+const { Health, SandBlown, Sandstorm, Stance } = components;
+
+interface Cast {
+  readonly stormed: readonly Entity[];
+  readonly open: readonly Entity[];
+}
+const casts = new WeakMap<Simulation, Cast>();
+
+function skirmish(sim: Simulation, x: number): Entity[] {
+  const fighters: Entity[] = [];
+  for (let i = 0; i < ROW_SIZE; i++) {
+    for (const [cellX, player] of [
+      [x, HUMAN_PLAYER],
+      [x + GAP, ENEMY_PLAYER],
+    ] as const) {
+      const fighter = spawnSettlerAtNode(sim, ARMED.shortSword, cellAnchorNode(cellX, ROW_Y + i), player);
+      toughen(sim, fighter, ENDURANCE);
+      sim.world.mut(fighter, Stance).mode = systems.MILITARY_MODE.ATTACK;
+      fighters.push(fighter);
+    }
+  }
+  return fighters;
+}
+
+function standPyramid(sim: Simulation): void {
+  const type = sim.content.buildings.find((house) => house.sandstorm !== undefined)?.typeId;
+  if (type === undefined) return;
+  const pyramid = placeBuiltSandboxBuilding(sim, type, PYRAMID_AT.x, PYRAMID_AT.y, HUMAN_PLAYER, {
+    tribe: EGYPTIAN,
+  });
+  sim.enqueueSetup({ kind: 'debugFillStockpile', target: pyramid });
+  for (let i = 0; i <= PRIESTS; i++) {
+    const job = i < PRIESTS ? JOB_PRIEST : JOB_CARRIER;
+    const person = spawnSettlerDirect(
+      sim,
+      job,
+      PYRAMID_AT.x + i,
+      PYRAMID_AT.y + CREW_ROW,
+      HUMAN_PLAYER,
+      EGYPTIAN,
+    );
+    sim.enqueueSetup({ kind: 'assignWorker', entity: person, building: pyramid, jobPriority: [job] });
+  }
+}
+
+function build(sim: Simulation): void {
+  const cast = { stormed: skirmish(sim, SKIRMISHES.stormed), open: skirmish(sim, SKIRMISHES.open) };
+  casts.set(sim, cast);
+  const { hx, hy } = cellAnchorNode(SKIRMISHES.stormed + GAP / 2, ROW_Y + ROW_SIZE / 2);
+  const until = sim.tick + RUN_TICKS * 2;
+  sim.world.add(sim.world.create(), Sandstorm, {
+    player: ENEMY_PLAYER,
+    hx,
+    hy,
+    startedAt: sim.tick,
+    until,
+    ...STORM,
+  });
+  standPyramid(sim);
+}
+
+const lost = (sim: Simulation, fighters: readonly Entity[]): number =>
+  fighters.reduce((sum, e) => sum + ENDURANCE - (sim.world.tryGet(e, Health)?.hitpoints ?? 0), 0);
+
+export const sandstormScene: SceneDefinition = {
+  id: 'sandstorm',
+  seed: 17,
+  terrain: grassTerrain(MAP_W, MAP_H),
+  build,
+  initialZoom: VIEW.zoom,
+  runTicks: RUN_TICKS,
+  stages: [
+    { id: 'fights', focus: VIEW.focus, zoom: VIEW.zoom, actions: [] },
+    { id: 'pyramid', focus: PYRAMID_VIEW, zoom: VIEW.zoom, actions: [] },
+  ],
+  checks: [
+    {
+      label: 'the storm holds every fighter under it and no other',
+      predicate: (sim) => {
+        const cast = casts.get(sim);
+        if (cast === undefined) return false;
+        const blown = (e: Entity): boolean => sim.world.has(e, SandBlown);
+        return cast.stormed.every(blown) && !cast.open.some(blown);
+      },
+    },
+    {
+      label: 'the fighters in the storm lose far less health than those outside it',
+      predicate: (sim) => {
+        const cast = casts.get(sim);
+        if (cast === undefined) return false;
+        const open = lost(sim, cast.open);
+        return open > 0 && lost(sim, cast.stormed) < open * MOST_LOSS_SHARE;
+      },
+    },
+  ],
+};

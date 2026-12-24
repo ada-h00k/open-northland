@@ -184,6 +184,7 @@ describe('building status', () => {
     workDetail: null,
     families: null,
     blessing: null,
+    stormReady: false,
   };
   const status = messages().hud.buildingPanel.status;
 
@@ -520,6 +521,7 @@ describe('building orders', () => {
       name: 'Dom',
       construction: null,
       templeFire: null,
+      stormCharge: null,
     });
     expect(refused.map((view) => view.order)).toEqual(['workers', 'knowledge', 'demolish', 'upgrade']);
     expect(refused[0]).toMatchObject({ enabled: false, tooltip: copy.hireNone });
@@ -530,6 +532,7 @@ describe('building orders', () => {
         name: 'Dom',
         construction: null,
         templeFire: null,
+        stormCharge: null,
       })[3]?.order,
     ).toBe('cancelUpgrade');
   });
@@ -553,6 +556,7 @@ describe('building orders', () => {
       cue: (cue) => cues.push(cue),
       selectGroup: (ids) => selected.push(ids),
       armRallyPoint: () => {},
+      armSandstorm: () => {},
       confirm: (question) => {
         asked.push(`${question.title}: ${question.message}`);
         return Promise.resolve(answers.shift() ?? false);
@@ -621,6 +625,7 @@ describe('building rally orders', () => {
       cue: (cue) => cues.push(cue),
       selectGroup: () => {},
       armRallyPoint: (building) => armed.push(building),
+      armSandstorm: () => {},
       confirm: () => Promise.resolve(false),
     });
     actions.armRallyPoint(1);

@@ -22,6 +22,7 @@ import { eventAt } from '../../core/events.js';
 import { type Fixed, fx, ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import { addStormCharge } from '../economy/production/storm-charge.js';
 import { clearRepairedDamage, markShortPool } from '../economy/repair.js';
 import { startMending } from '../equipment/index.js';
 import { unstampResourceFootprint } from '../footprint/index.js';
@@ -136,7 +137,8 @@ function needFixedFromPct(pct: number): Fixed {
 
 /**
  * Fill declared stock slots, or just the selected good. A construction site's stockpile is its delivered
- * material, so a site gets its construction bill instead: every line, or the selected good's line.
+ * material, so a site gets its construction bill instead: every line, or the selected good's line. A house
+ * that calls sandstorms is charged in full too.
  * Invalid selections and targets are no-ops.
  */
 export function debugFillStockpile(
@@ -148,6 +150,11 @@ export function debugFillStockpile(
   if (building === undefined || !world.has(command.target, Stockpile)) return;
   const type = contentIndex(ctx.content).commandBuildings.get(building.buildingType);
   if (type === undefined) return;
+  const storm = type.sandstorm;
+  if (storm !== undefined && !world.has(command.target, UnderConstruction)) {
+    if (command.goodType === undefined || command.goodType === storm.chargeGood)
+      addStormCharge(world, command.target, storm, storm.chargeFull);
+  }
   const slots = world.has(command.target, UnderConstruction)
     ? constructionBillOf(world, ctx, command.target).map((line) => ({
         goodType: line.goodType,

@@ -18,6 +18,7 @@ import {
 import { healthBar, pct } from './bars.js';
 import { type BuildingPanelModel, buildingPanelModel } from './building.js';
 import { goodLabel, type UnitPanelModelContext } from './context.js';
+
 import { type GroupPanelModel, groupPanelModel } from './group.js';
 import type { RefusableOrders } from './settler-household.js';
 import { type SettlerPanelModel, settlerPanelModel } from './settler-panel.js';
@@ -42,6 +43,7 @@ export {
   type HomeQualityModel,
   type HomeQualityRow,
   type HouseholdEffect,
+  ownedBuildingsOfType,
   type PersonLook,
   type ProductionModel,
   type ProductionRow,
@@ -55,6 +57,7 @@ export {
   type UpgradeLevelModel,
 } from './building.js';
 export {
+  type BuildingDef,
   type DiplomacyStance,
   PRODUCTION_COUNT_MAX,
   PRODUCTION_UNLIMITED,
@@ -109,6 +112,7 @@ export type {
 export type { UnlockProgressRowModel } from './settler-unlocks.js';
 export type { SettlerVehicleLink, SettlerVehicleRow } from './settler-vehicle.js';
 export type { SettlerPlace, SettlerProductionModel, SettlerProductionRow } from './settler-work.js';
+export { type StormChargeModel, stormChargeModel } from './storm-charge.js';
 export {
   TRADE_LIMIT_MAX,
   TRADE_LIMIT_NONE,

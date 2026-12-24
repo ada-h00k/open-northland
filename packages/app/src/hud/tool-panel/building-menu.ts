@@ -14,6 +14,8 @@ export type BuildingAvailability =
   | { readonly kind: 'open' }
   /** Not discovered yet: listed after the open entries. */
   | { readonly kind: 'locked' }
+  /** The seat already holds as many as it may: listed with the locked ones, saying so. */
+  | { readonly kind: 'atLimit' }
   /** The map or the tribe bans it: never listed. */
   | { readonly kind: 'forbidden' };
 

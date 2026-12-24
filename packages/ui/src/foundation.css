@@ -7631,6 +7631,12 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   transform: translateY(1px) scale(0.96);
   filter: brightness(1.2);
 }
+/* Its pick waits for a spot on the map. */
+.on-hud .on-act--armed,
+.on-hud .on-act--armed:hover {
+  border-color: #7a2e1d;
+  box-shadow: 0 0 0 2px #e9b949;
+}
 .on-hud .on-act[aria-disabled="true"] {
   border-color: #8d754977;
   background: #d8c9a455;

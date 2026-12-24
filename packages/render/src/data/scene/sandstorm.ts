@@ -1,0 +1,75 @@
+import { type EntitySnapshot, entitiesWith, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+import { halfCellToScreenX, halfCellToScreenY, TILE_HALF_H, TILE_HALF_W } from '../projection/index.js';
+
+/** Game seconds a storm takes to rise when called and to settle before it ends. Tuned by eye. */
+export const STORM_RISE_SECONDS = 1.5;
+export const STORM_SETTLE_SECONDS = 3;
+
+/** One sandstorm as it is drawn. */
+export interface DrawnSandstorm {
+  readonly id: number;
+  /** Its centre, a half-cell node. */
+  readonly hx: number;
+  readonly hy: number;
+  /** Map points (hex distance). */
+  readonly radius: number;
+  /** 0 not risen yet or settled, 1 at full strength. */
+  readonly strength: number;
+}
+
+interface StormState {
+  readonly hx?: unknown;
+  readonly hy?: unknown;
+  readonly radius?: unknown;
+  readonly startedAt?: unknown;
+  readonly until?: unknown;
+}
+
+function stormOf(entity: EntitySnapshot, renderTime: number): DrawnSandstorm | null {
+  const { hx, hy, radius, startedAt, until } = (entity.components.Sandstorm ?? {}) as StormState;
+  if (
+    typeof hx !== 'number' ||
+    typeof hy !== 'number' ||
+    typeof radius !== 'number' ||
+    typeof startedAt !== 'number' ||
+    typeof until !== 'number'
+  )
+    return null;
+  const risen = (renderTime - startedAt) / (STORM_RISE_SECONDS * TICKS_PER_SECOND);
+  const left = (until - renderTime) / (STORM_SETTLE_SECONDS * TICKS_PER_SECOND);
+  return { id: entity.id, hx, hy, radius, strength: Math.min(1, Math.max(0, Math.min(risen, left))) };
+}
+
+/** The sandstorms over the map at `renderTime` ticks. A match has a storm a seat at most, so a frame walks
+ *  them all. */
+export function sandstormsOf(snapshot: WorldSnapshot, renderTime: number): readonly DrawnSandstorm[] {
+  const storms: DrawnSandstorm[] = [];
+  for (const entity of entitiesWith(snapshot, 'Sandstorm')) {
+    const storm = stormOf(entity, renderTime);
+    if (storm !== null) storms.push(storm);
+  }
+  return storms;
+}
+
+/** A storm's ground ellipse in world px, its centre unlifted. */
+export interface StormEllipse {
+  readonly x: number;
+  readonly y: number;
+  readonly radiusX: number;
+  readonly radiusY: number;
+}
+
+/** Half the width of a map-point range's hexagon, which its ellipse spans east-west: √3/2 of its corners'. */
+const HEX_WIDTH_SHARE = Math.sqrt(3) / 2;
+/** World px between two rows of half-cell nodes. */
+const NODE_ROW_PX = TILE_HALF_H / 2;
+
+/** The largest ellipse inside a storm's reach, so the picture never covers ground the storm does not. */
+export function stormEllipse(storm: Pick<DrawnSandstorm, 'hx' | 'hy' | 'radius'>): StormEllipse {
+  return {
+    x: halfCellToScreenX(storm.hx, storm.hy),
+    y: halfCellToScreenY(storm.hy),
+    radiusX: storm.radius * TILE_HALF_W * HEX_WIDTH_SHARE,
+    radiusY: storm.radius * NODE_ROW_PX,
+  };
+}

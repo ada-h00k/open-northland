@@ -66,6 +66,7 @@ export {
 export { anchorTileBox } from './scene/build/entity-source.js';
 export { collectRebuiltPositioned } from './scene/build/scene-feeds.js';
 export type { ImportMarkerExemption } from './scene/import-markers.js';
+export { sandstormsOf } from './scene/sandstorm.js';
 export { isIndoorSettler, type RoadShardView, roadShardOf } from './scene/snapshot-index.js';
 export { type PlayedJobOf, readPlayedJob } from './scene/snapshot-readers/index.js';
 export { type SceneGround, type SceneTerrain, terrainMapToScene } from './scene/terrain-scene.js';
@@ -102,6 +103,11 @@ export {
   winterWeather,
 } from './weather/ambient.js';
 export { THUNDER_MAX_DELAY_SECONDS, thunderDelaySeconds } from './weather/climate.js';
-export { WEATHER_SECTOR_NODES, weatherAmountAt } from './weather/field.js';
+export {
+  type StormSand,
+  WEATHER_SECTOR_NODES,
+  weatherAmountAt,
+  withStormSand,
+} from './weather/field.js';
 export type { LightningStrike, WeatherConditions, WeatherKind, WeatherRegionInput } from './weather/types.js';
 export { WEATHER_DENSITY_FULL, WEATHER_KINDS } from './weather/types.js';

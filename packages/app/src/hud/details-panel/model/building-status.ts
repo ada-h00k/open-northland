@@ -31,6 +31,8 @@ export interface BuildingStatusInputs {
   readonly workDetail: string | null;
   /** A home's families, null for any other house. */
   readonly families: number | null;
+  /** The house's sandstorm is charged and waits for the call. */
+  readonly stormReady: boolean;
   /** A finished temple's blessing, null for any other house and another seat's temple. */
   readonly blessing: TempleBlessing | null;
 }
@@ -76,6 +78,7 @@ export function buildingStatus(inputs: BuildingStatusInputs): BuildingStatusMode
       ? { label: copy.lived, detail: null, tone: 'ok' }
       : { label: copy.empty, detail: null, tone: 'neutral' };
   }
+  if (inputs.stormReady) return { label: messages().hud.sandstorm.ready, detail: null, tone: 'ok' };
   if (inputs.crafting !== null) return { label: copy.working, detail: inputs.crafting, tone: 'ok' };
   if (garrison !== null) {
     return garrison > 0

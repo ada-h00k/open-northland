@@ -18,7 +18,7 @@ export interface CatalogueRow {
 export interface CataloguePartition {
   /** Buildable now, in catalogue order. */
   readonly open: readonly CatalogueRow[];
-  /** Waiting on a discovery, listed after the open entries. */
+  /** Waiting on a discovery or already held to the limit, listed after the open entries. */
   readonly locked: readonly CatalogueRow[];
 }
 
@@ -31,7 +31,7 @@ export function partitionCatalogue(entries: readonly MenuBuildingEntry[], tribe:
     const availability = entry.availability?.(tribe) ?? OPEN_AVAILABILITY;
     const row = { entry, category: categoryOfKind(entry.kind), availability };
     if (availability.kind === 'open') open.push(row);
-    else if (availability.kind === 'locked') locked.push(row);
+    else if (availability.kind !== 'forbidden') locked.push(row);
   }
   return { open, locked };
 }
@@ -39,7 +39,8 @@ export function partitionCatalogue(entries: readonly MenuBuildingEntry[], tribe:
 /** A change key over every listed entry's availability, so the window re-sorts its cards only on a
  *  discovery or a script's permission change, never per frame. */
 export function availabilityKey(partition: CataloguePartition): string {
-  const ids = (rows: readonly CatalogueRow[]): string => rows.map((row) => row.entry.typeId).join(',');
+  const ids = (rows: readonly CatalogueRow[]): string =>
+    rows.map((row) => `${row.entry.typeId}:${row.availability.kind}`).join(',');
   return `${ids(partition.open)}|${ids(partition.locked)}`;
 }
 

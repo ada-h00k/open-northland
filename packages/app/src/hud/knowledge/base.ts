@@ -22,7 +22,7 @@ import {
   type VehicleType,
   type WeaponType,
 } from '@open-northland/data';
-import { goodHelp, goodName, messages, tribeName } from '@open-northland/i18n';
+import { goodHelp, goodName, houseHelp, messages, tribeName } from '@open-northland/i18n';
 import {
   cadaverGoodCycle,
   components,
@@ -265,7 +265,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
     name: buildingNameOf(b),
     kind: b.kind,
     row: b,
-    help: help?.houses[b.typeId] ?? null,
+    help: help?.houses[b.typeId] ?? houseHelp(b.id) ?? null,
     homeSize: b.homeSize,
     furnishedFamilies: b.furnishedFamilies,
     schoolSize: b.schoolSize ?? 0,

@@ -13,6 +13,7 @@ export const ACTIVE_EFFECT_ORDER = [
   'weakened',
   'tired',
   'chilled',
+  'sandBlown',
   'faithless',
   'blessed',
   'raging',

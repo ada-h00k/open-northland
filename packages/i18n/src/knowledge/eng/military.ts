@@ -892,5 +892,34 @@ export const MILITARY: ArticleGroup = {
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
     },
+    {
+      id: 'sandstorm',
+      name: 'Sandstorm',
+      lead: 'Egyptians can call a sandstorm once their Priests have charged the Pyramid of Set. It draws a fight out, so Poison and the Healing Balm have time to work.',
+      blocks: [
+        {
+          h: 'Pyramid of Set',
+        },
+        {
+          list: [
+            'The [[building:work_pyramid|Pyramid of Set]] is the last Egyptian building, and a player can own only one. The first [[job:priest|Priest]] opens it, and only an experienced [[job:druid|Druid]] can become a Priest.',
+            '{{storm.priests}} Priests and a carrier work there. A Priest burns {{storm.oil}} [[good:holy_oil|Oil]] at a time and raises the [[good:wrath_of_set|Wrath of Set]] by {{storm.step}}%. A more experienced Priest gets more out of the same Oil.',
+            'Once the charge is full, the Priests stop burning Oil.',
+          ],
+        },
+        {
+          h: 'The storm',
+        },
+        {
+          list: [
+            "With a full charge, call it from Actions or from the pyramid's panel, then click the map. It strikes only where one of our fighters stands within its reach, and it spends the whole charge.",
+            'For {{storm.seconds}} s every fighter in its reach, ours too, walks {{storm.walk}}% and attacks {{storm.attack}}% slower. It reaches {{storm.radius}} hexes from its centre. Civilians are not slowed.',
+            'Overlapping storms do not add up. A fighter who leaves the storm regains his pace.',
+            'With weather switched off in the settings the storm still shows, in a simpler form.',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
+    },
   ],
 };

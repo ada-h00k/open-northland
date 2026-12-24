@@ -6,20 +6,24 @@ import {
   spriteGoodIcon,
   swarmFishIcon,
 } from '@open-northland/content/sprite-good-icons';
-import type { ContentSet } from '@open-northland/data';
+import { BUTTON_ICONS, type ButtonIcon, type ContentSet } from '@open-northland/data';
 import { diag } from '@open-northland/platform/log';
 import { systems } from '@open-northland/sim';
+import { buttonIconCell } from '@open-northland/ui/parts/button-icon';
 import { GOOD_ICON_BOX_PX, type GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import { createStaticPictures } from '@open-northland/ui/static-picture';
 import type { GoodIconSource, PresentationPack } from '../presentation-pack.js';
 
 /**
  * A good's icon for a DOM surface, drawn as a CSS background crop of its sheet: the presentation pack's
- * icon when it has one, the swarm fish for the fish, which has no pile of its own, else the original's
- * recoloured pile atlas (`ls_goods.<palette>`), the same frame the Pixi panels show, else a vehicle's or
- * an animal's own sprite for a good with no pile, else for a dish with no pile (fruit, sausage) the pile
- * of the edible it becomes. `null` when nothing is served.
+ * icon when it has one, a map button's picture for a good that is never seen, the swarm fish for the fish,
+ * which has no pile of its own, else the original's recoloured pile atlas (`ls_goods.<palette>`), the same
+ * frame the Pixi panels show, else a vehicle's or an animal's own sprite for a good with no pile, else for
+ * a dish with no pile (fruit, sausage) the pile of the edible it becomes. `null` when nothing is served.
  */
+
+/** The goods nobody ever sees lying: a map button's picture stands for each. */
+const BUTTON_PICTURE_GOODS: ReadonlyMap<string, ButtonIcon> = new Map([['wrath_of_set', 'whirlwind']]);
 
 async function pileIcon(goodId: string): Promise<SpriteIconFrame | null> {
   const manifest = await loadGoodsManifest();
@@ -43,6 +47,8 @@ export async function goodIconSource(
 ): Promise<GoodIconSource | null> {
   const packed = pack?.goodIconSource(goodId);
   if (packed !== undefined) return packed;
+  const button = BUTTON_PICTURE_GOODS.get(goodId);
+  if (button !== undefined) return buttonIconCell(BUTTON_ICONS.indexOf(button));
   const icon =
     content === null
       ? ((await pileIcon(goodId)) ?? (await ediblePileIcon(goodId)))

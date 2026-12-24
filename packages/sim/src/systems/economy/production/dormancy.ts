@@ -18,6 +18,7 @@ import {
   SettlerNeeds,
   Stockpile,
   StorageRules,
+  StormCharge,
   YoungAnimal,
 } from '../../../components/index.js';
 import type { ChangeFeed } from '../../../ecs/change-feed.js';
@@ -247,7 +248,7 @@ export function crewOffRoute(world: World, workshop: Entity): boolean {
 
 /** A dormancy over `world`, watching the stores a production visit reads. */
 export function watchProduction(world: World): ProductionDormancy {
-  const workshop = [Production, Stockpile, Building, Owner];
+  const workshop = [Production, Stockpile, StormCharge, Building, Owner];
   const crew = [Settler, SettlerNeeds, Resting, CurrentAtomic, AtomicClock];
   const bindings = [JobAssignment, FarmAnimal];
   return new ProductionDormancy(

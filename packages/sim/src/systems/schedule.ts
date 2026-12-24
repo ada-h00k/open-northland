@@ -12,6 +12,7 @@ import { groundFireSystem } from './conflict/ground-fire.js';
 import { poisonSystem } from './conflict/poison.js';
 import { projectileSystem } from './conflict/projectile.js';
 import { rageSystem } from './conflict/rage.js';
+import { sandstormSystem } from './conflict/sandstorm.js';
 import type { System } from './context.js';
 import { defenceSystem } from './defence/index.js';
 import { berryGrowthSystem } from './economy/berries.js';
@@ -196,6 +197,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'frost', system: frostSystem },
   // Before combat, so a phase that ends this tick no longer paces the swings and shots started this tick.
   { name: 'rage', system: rageSystem },
+  // Beside the rage and for the same reason: who stands in a storm is settled before anyone swings.
+  { name: 'sandstorm', system: sandstormSystem },
   { name: 'arrowWard', system: arrowWardSystem },
   { name: 'combat', system: combatSystem },
   { name: 'projectile', system: projectileSystem },

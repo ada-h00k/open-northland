@@ -1,3 +1,4 @@
+import { messages } from '@open-northland/i18n';
 import type { MapNotice, SimEvent } from '@open-northland/sim';
 import { type CentreNoticeText, createCentreNotice } from '../../hud/dom/centre-notice.js';
 
@@ -60,6 +61,20 @@ export class NoticeQueue<T> {
   }
 }
 
+/** The centre-screen words of the sandstorms a batch of events calls over a viewer of `seat`: his own, and
+ *  one that caught his fighters. A viewer of every seat (null) reads each. */
+function stormNoticesOf(events: readonly SimEvent[], seat: number | null): CentreNoticeText[] {
+  const copy = messages().hud.sandstorm;
+  return events.flatMap((event) =>
+    event.kind === 'sandstormCalled' && (seat === null || event.seats.includes(seat))
+      ? [{ title: copy.name, detail: copy.notice }]
+      : [],
+  );
+}
+
+const sameText = (a: CentreNoticeText, b: CentreNoticeText): boolean =>
+  a.title === b.title && a.detail === b.detail;
+
 export interface ScriptNoticesDeps {
   readonly plane: HTMLElement;
   /** The map's own strings by id, in the player's map text language; the notices' words. */
@@ -69,7 +84,7 @@ export interface ScriptNoticesDeps {
   readonly seat: () => number | null;
 }
 
-/** The centre-screen notices a map's rules show, one at a time in the order they were raised. */
+/** The centre-screen notices a map's rules and the sandstorms raise, one at a time in that order. */
 export interface ScriptNotices {
   onEvents(events: readonly SimEvent[]): void;
   /** Once a frame. */
@@ -78,21 +93,25 @@ export interface ScriptNotices {
 }
 
 export function mountScriptNotices(deps: ScriptNoticesDeps): ScriptNotices {
-  const queue = new NoticeQueue<MapNotice>(sameNotice);
+  const queue = new NoticeQueue<CentreNoticeText>(sameText);
   const banner = createCentreNotice(deps.plane, NOTICE_SHOWN_MS);
-  let showing: NoticeShowing<MapNotice> | null = null;
+  let showing: NoticeShowing<CentreNoticeText> | null = null;
   return {
     onEvents(events) {
       // A notice the map has no words for takes no turn on screen.
-      for (const notice of mapNoticesOf(events, deps.seat()))
-        if (noticeText(notice, deps.mapText) !== null) queue.push(notice);
+      const seat = deps.seat();
+      for (const notice of mapNoticesOf(events, seat)) {
+        const text = noticeText(notice, deps.mapText);
+        if (text !== null) queue.push(text);
+      }
+      for (const text of stormNoticesOf(events, seat)) queue.push(text);
     },
     frame() {
       const next = queue.current(deps.now());
       if (next !== showing) {
         showing = next;
-        // A fresh text for every showing, so a notice shown again restarts its fade.
-        banner.show(next === null ? null : noticeText(next.notice, deps.mapText));
+        // A fresh object for every showing, so a notice shown again restarts its fade.
+        banner.show(next === null ? null : { ...next.notice });
       }
     },
     dispose() {

@@ -27,7 +27,7 @@ describe('chains over the cards', () => {
   it('relates a building through its lane parents and the workplace of its discovery', () => {
     const relation = relateBuilding(base, 'building:work_druid_00', FRANK);
     expect(relation.up).toEqual(new Set(['building:work_herb_hut', 'building:work_smithy_00']));
-    expect(relation.down).toEqual(new Set(['building:work_druid_01']));
+    expect(relation.down).toEqual(new Set(['building:work_druid_01', 'building:work_pyramid']));
     expect(relation.links).toEqual([
       { from: 'building:work_smithy_00', to: 'building:work_druid_00', kind: 'up' },
     ]);

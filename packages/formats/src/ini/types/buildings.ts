@@ -4,10 +4,11 @@ import {
   BuildingType,
   PRAYER_SITE,
   type PrayerSite,
+  SandstormPower,
 } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
 import { makeSource, type SourceRef, slug } from '../ir-fields.js';
-import { findProps, getInt, getIntList, getStr } from '../props.js';
+import { findProps, getInt, getIntList, getIntValues, getStr } from '../props.js';
 
 /** The source names no kind: these `logicmaintype` ids are observed from the `houses.ini` records. */
 const HOUSE_KIND_BY_MAIN_TYPE: Readonly<Record<number, BuildingKind>> = {
@@ -51,6 +52,24 @@ function houseKind(mainType: number | undefined): BuildingType['kind'] {
   return HOUSE_KIND_BY_MAIN_TYPE[mainType] ?? `maintype_${mainType}`;
 }
 
+/** `logicsandstorm <charge good> <full charge> <radius> <seconds> <walk pct> <attack pct>`, whole or an
+ *  error: a short line would leave a house whose workers charge nothing. */
+function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefined {
+  const row = getIntValues(sec, 'logicsandstorm');
+  if (row.length === 0) return undefined;
+  const [chargeGood, chargeFull, radius, seconds, walkPacePct, attackPacePct] = row;
+  const parsed = SandstormPower.safeParse({
+    chargeGood,
+    chargeFull,
+    radius,
+    seconds,
+    walkPacePct,
+    attackPacePct,
+  });
+  if (!parsed.success) throw new Error(`ini: bad \`logicsandstorm\` line in ${src.file}`);
+  return parsed.data;
+}
+
 /**
  * A house record keys its id on `logictype`, not the `type` every other table uses, and its name on
  * `debugname`. `logicbuildonbiopattern` is retained because it directly gates placement, and the engine's
@@ -85,6 +104,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
       stock.push({ goodType, capacity, input: !Number.isNaN(flag) && flag !== 0 });
     }
     const id = name ? slug(name) : `house_${typeId}`;
+    const sandstorm = sandstormOf(sec, src);
     buildings.push(
       BuildingType.parse({
         typeId,
@@ -97,6 +117,8 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
         collectAtomic: COLLECT_ATOMIC_BY_LOGIC_TYPE[typeId],
         refillsOwnStock: SELF_FILLING_LOGIC_TYPES.has(typeId),
         prayerSite: PRAYER_SITE_BY_LOGIC_TYPE[typeId],
+        maxPerPlayer: getInt(sec, 'logicmaxperplayer'),
+        ...(sandstorm !== undefined ? { sandstorm } : {}),
         canEnableDefenceMode: getInt(sec, 'logicCanEnableDefenceMode') === 1,
         ...(vehicleType !== undefined ? { vehicleType } : {}),
         ignoreContinents: getInt(sec, 'logicignorecontinentsflag') === 1,

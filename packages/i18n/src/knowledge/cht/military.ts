@@ -856,5 +856,34 @@ export const MILITARY: ArticleGroup = {
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
     },
+    {
+      id: 'sandstorm',
+      name: '沙塵暴',
+      lead: '祭司為賽特金字塔充滿能量後，埃及人就能召喚沙塵暴。它會拖長戰鬥，讓毒藥和治療藥膏有時間起效。',
+      blocks: [
+        {
+          h: '賽特金字塔',
+        },
+        {
+          list: [
+            '[[building:work_pyramid|賽特金字塔]]是埃及人的最後一座建築，每位玩家只能擁有一座。第一位[[job:priest|祭司]]會解鎖它，而只有經驗豐富的[[job:druid|德魯伊]]才能成為祭司。',
+            '裡面有{{storm.priests}}名祭司和一名搬運工工作。祭司每次燃燒{{storm.oil}}份[[good:holy_oil|油]]，讓[[good:wrath_of_set|賽特之怒]]增加{{storm.step}}%。經驗越豐富的祭司，用同樣的油得到的越多。',
+            '充滿後，祭司不再燃燒油。',
+          ],
+        },
+        {
+          h: '沙塵暴',
+        },
+        {
+          list: [
+            '充滿後，可用「行動」中的按鈕或金字塔面板召喚，再點擊地圖。它只能降臨在範圍內有我方戰士的地方，並耗盡全部充能。',
+            '在{{storm.seconds}}秒內，範圍內的每名戰士（包括我方）行走慢{{storm.walk}}%，攻擊慢{{storm.attack}}%。範圍是從中心起{{storm.radius}}格。平民不受影響。',
+            '重疊的沙塵暴不會疊加。離開沙塵暴的戰士會恢復速度。',
+            '在設定中關閉天氣後，沙塵暴仍會以較簡單的形式顯示。',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
+    },
   ],
 };

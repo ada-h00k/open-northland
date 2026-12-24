@@ -77,6 +77,13 @@ describe('home holy fire projection', () => {
     expect(holyFireOverlays(snapshot(unfinished), HOME, unfinished, lookup)).toEqual([]);
   });
 
+  it('burns on a house that calls sandstorms while it holds a charge', () => {
+    const { HomeQuality: _none, ...spent } = components;
+    const charged = { ...spent, StormCharge: { amount: 1 } };
+    expect(holyFireOverlays(snapshot(charged), HOME, charged, lookup)).toHaveLength(1);
+    expect(holyFireOverlays(snapshot(spent), HOME, spent, lookup)).toEqual([]);
+  });
+
   it("shows a temple's fire only while it burns", () => {
     const temple = (burning: boolean) => ({
       Building: { buildingType: TEMPLE, look: TEMPLE_LOOK, level: 0, built: ONE },

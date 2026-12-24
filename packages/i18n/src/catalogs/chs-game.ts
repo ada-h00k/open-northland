@@ -472,6 +472,7 @@ export const chsGame = {
       placeSignpost: '放置路标',
       bombard: '炮击',
       rallyPoint: '设置集结点',
+      sandstorm: '召唤沙尘暴',
       coinDrill: '操练',
       tooManyUnits: '单位过多',
       noFreePlaces: '没有空位',
@@ -486,6 +487,7 @@ export const chsGame = {
       cannotPinShip: '无法指定这艘船',
       cannotMoorHere: '无法在此靠岸',
       cannotPlaceSignpost: '此处不能放置路标',
+      noFighterNear: '附近没有我方战士',
     },
     statuses: {
       ordered: '执行命令中',
@@ -553,6 +555,11 @@ export const chsGame = {
         text: '狂暴过后，攻击慢 {attack}%，行走慢 {walk}%。',
       },
       chilled: { title: '受寒', text: '行走、战斗和工作慢 {pct}%。再受寒霜攻击可能被冰冻。' },
+      sandBlown: {
+        title: '身处沙尘暴',
+        text: '行走慢 {walk}%，攻击慢 {attack}%。',
+        until: '离开沙尘暴后消失。',
+      },
       faithless: {
         title: '信仰耗尽',
         text: '无法制作武器和护甲，因为它们要花信仰。',
@@ -616,6 +623,7 @@ export const chsGame = {
       misc: '随身物品',
     },
     construction: {
+      atLimit: '已达每位玩家的上限',
       search: '搜索建筑…',
       searchPlaceholder: '搜索…',
       noMatches: '没有匹配的建筑',
@@ -1380,6 +1388,14 @@ export const chsGame = {
       keepMoreTooltip: '多留一些 · Shift：每次 10 · Ctrl：{max}',
       remove: '移除调运',
       removeLabel: '移除调运：{good}',
+    },
+    sandstorm: {
+      name: '沙尘暴',
+      call: '选择降临的地点',
+      hint: '范围内的战士（包括我方）在 {seconds} 秒内行走慢 {walk}%、攻击慢 {attack}%。只能降临在附近有我方战士的地方。',
+      charging: '已积蓄：{pct}%',
+      ready: '可以召唤',
+      notice: '范围内的战士行走和攻击大幅变慢',
     },
     mapButtons: {
       cost: '花费：{cost}',

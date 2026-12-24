@@ -294,6 +294,27 @@ describe('validateCrossReferences', () => {
       },
       error: /building "well" refills its own stock and also carries a recipe/,
     },
+    {
+      name: 'a sandstorm charged with a good the house does not make',
+      overrides: {
+        buildings: [
+          {
+            typeId: 1,
+            id: 'pyramid',
+            kind: 'workplace',
+            sandstorm: {
+              chargeGood: 1,
+              chargeFull: 10,
+              radius: 5,
+              seconds: 5,
+              walkPacePct: 50,
+              attackPacePct: 50,
+            },
+          },
+        ],
+      },
+      error: /building "pyramid" charges its sandstorm with goodType 1, which it does not make/,
+    },
     // tribes
     {
       name: 'an atomic binding naming an unknown job',

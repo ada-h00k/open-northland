@@ -38,6 +38,7 @@ export const EFFECT_GLYPH = {
   tired: glyph('<path d="M11 4a8.5 8.5 0 1 0 9.5 11.5A7.5 7.5 0 0 1 11 4ZM15.5 4H21l-5.5 6H21"/>'),
   /* A snowflake. */
   chilled: glyph('<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/>'),
+  sandBlown: GLYPH.whirlwind,
   /* A candle gone out. */
   faithless: glyph('<path d="M8.5 12.5h7V21h-7ZM5 21h14M12 12.5V10M12 7.5c-2.5-1.7 2.5-3 0-5"/>'),
   /* A sun. */

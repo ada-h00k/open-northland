@@ -1,5 +1,6 @@
 import { entityById, type WorldSnapshot } from '@open-northland/sim';
 import { Container, Graphics, type Mesh } from 'pixi.js';
+import { halfCellToScreenX, halfCellToScreenY } from '../../data/projection/index.js';
 import { classify, readPosition } from '../../data/scene/snapshot-readers/index.js';
 import type { SelectionEllipse } from '../../data/sprites/atlas.js';
 import type { ElevationField } from '../../data/terrain/index.js';
@@ -54,11 +55,15 @@ export class SelectionLayer {
     work: new Map(),
     defence: new Map(),
     blessing: new Map(),
+    storm: new Map(),
+    stormRefused: new Map(),
   };
   private readonly seenRanges: Readonly<Record<RangeRingKind, Set<number>>> = {
     work: new Set(),
     defence: new Set(),
     blessing: new Set(),
+    storm: new Set(),
+    stormRefused: new Set(),
   };
   /** Reused per-frame scratch of ids drawn this frame (one per pool; avoids a per-frame allocation). */
   private readonly seen = new Set<number>();
@@ -86,16 +91,8 @@ export class SelectionLayer {
   private reconcileRanges(ranges: readonly RangeRing[], frame: SelectionFrame): void {
     for (const kind of RANGE_RING_KINDS) this.seenRanges[kind].clear();
     for (const range of ranges) {
-      const ent = entityById(frame.snapshot, range.entity);
-      if (ent === undefined) continue;
-      const pos = readPosition(ent.components, frame.snapshot.tick);
-      if (pos === null) continue;
-      const s = feetAnchor(
-        range.kind === 'blessing' ? undefined : frame.drawn,
-        range.entity,
-        pos,
-        frame.elevation,
-      );
+      const s = range.at === undefined ? rangeCentre(range, frame) : nodeCentre(range.at, frame.elevation);
+      if (s === null) continue;
       const pool = this.rangeRings[range.kind];
       let held = pool.get(range.entity);
       if (held === undefined || held.radiusNodes !== range.radiusNodes || held.metric !== range.metric) {
@@ -178,4 +175,20 @@ export class SelectionLayer {
     this.focusRings.clear();
     for (const kind of RANGE_RING_KINDS) this.rangeRings[kind].clear();
   }
+}
+
+/** Where the entity a range centres on stands on screen, null once it is gone. */
+function rangeCentre(range: RangeRing, frame: SelectionFrame): { x: number; y: number } | null {
+  const ent = entityById(frame.snapshot, range.entity);
+  const pos = ent === undefined ? null : readPosition(ent.components, frame.snapshot.tick);
+  if (pos === null) return null;
+  const drawn = range.kind === 'blessing' ? undefined : frame.drawn;
+  return feetAnchor(drawn, range.entity, pos, frame.elevation);
+}
+
+function nodeCentre(at: { readonly hx: number; readonly hy: number }, elevation?: ElevationField) {
+  return {
+    x: halfCellToScreenX(at.hx, at.hy),
+    y: halfCellToScreenY(at.hy) - (elevation?.liftAtNode(at.hx, at.hy) ?? 0),
+  };
 }

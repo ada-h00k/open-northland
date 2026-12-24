@@ -30,6 +30,7 @@ import {
 import { batchWorkedBy, productionAssignmentsInto } from '../economy/production/assignments.js';
 import { craftablePool } from '../economy/production/craftable-pool.js';
 import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../economy/production/cycles.js';
+import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
 import { holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
@@ -91,6 +92,8 @@ export type WorkStatus =
       readonly missingInputs: readonly MissingWorkInput[];
     }
   | { readonly kind: 'outputFull'; readonly outputs: readonly BlockedWorkOutput[] }
+  /** The house's sandstorm is charged in full, so its workers rest until it is called. */
+  | { readonly kind: 'stormCharged' }
   /** A breeder whose herd keeps it from breeding, and no other product of its waits for inputs. */
   | ({ readonly kind: 'herdNotReady' } & HerdHold)
   | { readonly kind: 'nothingSelected' }
@@ -272,6 +275,9 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
     operatorRecipeEnabled(world, ctx, workplace, entity, entry.recipe),
   );
   if (enabled.length === 0) return { kind: 'productsLocked', goodTypes: pool.slice() };
+  const power = sandstormPowerOf(world, ctx, workplace);
+  if (power !== undefined && stormChargeOf(world, workplace) >= power.chargeFull)
+    return { kind: 'stormCharged' };
   const stock = world.get(workplace, Stockpile).amounts;
   const sinks = StoreSinks.of(world, ctx);
   const outputs = enabled

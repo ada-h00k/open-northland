@@ -63,6 +63,7 @@ export * from './poison.js';
 export * from './rage.js';
 export * from './roads.js';
 export * from './rules.js';
+export * from './sandstorm.js';
 export * from './settler.js';
 export * from './shapeshift.js';
 export * from './signpost.js';

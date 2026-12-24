@@ -18,6 +18,7 @@ export * from './open-doors.js';
 export * from './rally-banners.js';
 export * from './range-rings.js';
 export * from './road-entrances.js';
+export * from './seat-storm.js';
 export * from './selected-flags.js';
 export * from './settler-bubbles.js';
 export * from './snapshot-projections.js';

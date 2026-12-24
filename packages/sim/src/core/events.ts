@@ -306,6 +306,15 @@ export type SimEvent =
       readonly at: HalfCellNode;
     }
   | {
+      /** `player` called a sandstorm down on `at`. `seats` are the seats it concerns, ascending: the
+       *  caller's and every one with a fighter under it. */
+      readonly kind: 'sandstormCalled';
+      readonly storm: Entity;
+      readonly player: number;
+      readonly at: HalfCellNode;
+      readonly seats: readonly number[];
+    }
+  | {
       readonly kind: 'goodProduced';
       readonly building: Entity;
       readonly goodType: number;

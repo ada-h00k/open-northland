@@ -38,6 +38,8 @@ export interface BuildingPanelActions {
   readonly setConstructionPriority: (building: number, prioritized: boolean) => boolean;
   /** Light the temple `building`'s holy fire, or put it out. */
   readonly setTempleFire: (building: number, lit: boolean) => void;
+  /** Arm the aiming of `building`'s charged sandstorm: the next click on the ground calls it there. */
+  readonly armSandstorm: (building: number) => void;
 }
 
 /** The central windows the panel opens. */

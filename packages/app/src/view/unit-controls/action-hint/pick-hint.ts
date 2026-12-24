@@ -40,6 +40,8 @@ export function pickHint(snapshot: WorldSnapshot, aim: PickAim | null): PlanHint
       return action('workArea');
     case 'rallyPoint':
       return action('rallyPoint');
+    case 'sandstorm':
+      return either(aim.fits, 'sandstorm', 'noFighterNear');
     case 'signpost':
       return either(aim.fits, 'placeSignpost', 'cannotPlaceSignpost');
     case 'drive':

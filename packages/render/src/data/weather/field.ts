@@ -1,3 +1,4 @@
+import { hexDistanceBetween } from '@open-northland/data';
 import type { Viewport } from '../projection/viewport.js';
 import { WEATHER_NODES_PER_WORLD_X, WEATHER_NODES_PER_WORLD_Y } from './precipitation.js';
 import { WEATHER_DENSITY_FULL, WEATHER_KINDS, type WeatherKind, type WeatherRegionInput } from './types.js';
@@ -49,6 +50,36 @@ export function buildWeatherField(
     }
   }
   return { sectorsX, sectorsY, amounts, any: amounts.some((amount) => amount > 0) };
+}
+
+/** The sand a sandstorm blows over its own ground, a half-cell node and map points (hex distance). */
+export interface StormSand {
+  readonly hx: number;
+  readonly hy: number;
+  readonly radius: number;
+  /** 0 still .. 1 blowing in full. */
+  readonly strength: number;
+}
+
+/** The sand amount of a full storm, the heaviest sand the original's scale reads as a sandstorm. */
+const STORM_SAND_AMOUNT = 0.1;
+
+/** `field` with the sand of `storms` over each sector whose centre lies in one, the denser sand winning. */
+export function withStormSand(field: WeatherField, storms: readonly StormSand[]): WeatherField {
+  const sand = kindIndex('sand');
+  const amounts = field.amounts.slice();
+  for (let sy = 0; sy < field.sectorsY; sy++) {
+    for (let sx = 0; sx < field.sectorsX; sx++) {
+      const hx = sx * WEATHER_SECTOR_NODES + SECTOR_CENTRE_NODES;
+      const hy = sy * WEATHER_SECTOR_NODES + SECTOR_CENTRE_NODES;
+      const at = (sy * field.sectorsX + sx) * KIND_COUNT + sand;
+      for (const storm of storms) {
+        if (hexDistanceBetween(hx, hy, storm.hx, storm.hy) > storm.radius) continue;
+        amounts[at] = Math.max(amounts[at] ?? 0, storm.strength * STORM_SAND_AMOUNT);
+      }
+    }
+  }
+  return { ...field, amounts, any: field.any || storms.some((storm) => storm.strength > 0) };
 }
 
 /** An inclusive rectangle of sectors. */

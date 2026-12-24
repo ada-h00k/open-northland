@@ -26,6 +26,8 @@ export function bodyEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): reado
   if (held !== null) effects.push(held);
   const chilled = held?.kind === 'frozen' ? null : chilledEffect(comps, tick);
   if (chilled !== null) effects.push(chilled);
+  const sand = sandEffect(comps);
+  if (sand !== null) effects.push(sand);
   effects.push(...woundEffects(snapshot, ent), ...draughtEffects(ent, tick));
   return effects;
 }
@@ -65,6 +67,20 @@ function chilledEffect(comps: Comp, tick: number): ActiveEffect | null {
     'chilled',
     { title: copy.title, text: formatMessage(copy.text, { pct }) },
     { secondsLeft: left / components.FROST_THAW_PER_TICK / TICKS_PER_SECOND },
+  );
+}
+
+/** A sandstorm around a fighter: it slows him while he stands in it. */
+function sandEffect(comps: Comp): ActiveEffect | null {
+  const blown = comps.SandBlown as { walkPacePct?: unknown; attackPacePct?: unknown } | undefined;
+  const walk = num(blown?.walkPacePct);
+  const attack = num(blown?.attackPacePct);
+  if (walk === undefined || attack === undefined) return null;
+  const copy = messages().hud.effects.sandBlown;
+  return effect(
+    'sandBlown',
+    { title: copy.title, text: formatMessage(copy.text, { walk: PERCENT - walk, attack: PERCENT - attack }) },
+    { until: copy.until },
   );
 }
 

@@ -512,6 +512,7 @@ export const deGame = {
       placeSignpost: 'Wegweiser setzen',
       bombard: 'Beschießen',
       rallyPoint: 'Sammelpunkt setzen',
+      sandstorm: 'Sturm beschwören',
       coinDrill: 'Exerzieren',
       tooManyUnits: 'Zu viele Einheiten',
       noFreePlaces: 'Keine freien Plätze',
@@ -526,6 +527,7 @@ export const deGame = {
       cannotPinShip: 'Dieses Schiff lässt sich nicht zuweisen',
       cannotMoorHere: 'Hier kann nicht angelegt werden',
       cannotPlaceSignpost: 'Hier passt kein Wegweiser',
+      noFighterNear: 'Keiner unserer Kämpfer in der Nähe',
     },
     statuses: {
       ordered: 'Führt einen Befehl aus',
@@ -602,6 +604,11 @@ export const deGame = {
       chilled: {
         title: 'Unterkühlt',
         text: 'Geht, kämpft und arbeitet {pct}% langsamer. Weitere frostige Hiebe können ihn einfrieren.',
+      },
+      sandBlown: {
+        title: 'Im Sandsturm',
+        text: 'Geht {walk}% und greift {attack}% langsamer an.',
+        until: 'Endet, sobald er den Sturm verlässt.',
       },
       faithless: {
         title: 'Keine Religion',
@@ -691,6 +698,7 @@ export const deGame = {
       misc: 'Ausrüstung',
     },
     construction: {
+      atLimit: 'Höchstzahl pro Spieler erreicht',
       search: 'Gebäude suchen…',
       searchPlaceholder: 'Suchen…',
       noMatches: 'Keine passenden Gebäude',
@@ -1534,6 +1542,14 @@ export const deGame = {
       keepMoreTooltip: 'Mehr behalten · Shift: um 10 · Ctrl: {max}',
       remove: 'Transport entfernen',
       removeLabel: 'Transport entfernen: {good}',
+    },
+    sandstorm: {
+      name: 'Sandsturm',
+      call: 'Wähle, wo er losbricht',
+      hint: 'Kämpfer in seiner Reichweite, auch unsere, gehen {seconds} s lang {walk}% und greifen {attack}% langsamer an. Er bricht nur dort los, wo einer unserer Kämpfer in der Nähe steht.',
+      charging: 'Aufgeladen: {pct}%',
+      ready: 'Bereit zum Beschwören',
+      notice: 'Kämpfer in seiner Reichweite gehen und greifen viel langsamer an',
     },
     mapButtons: {
       cost: 'Kosten: {cost}',

@@ -894,5 +894,34 @@ export const MILITARY: ArticleGroup = {
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
     },
+    {
+      id: 'sandstorm',
+      name: 'Sandsturm',
+      lead: 'Ägypter können einen Sandsturm beschwören, sobald ihre Priester die Pyramide des Seth aufgeladen haben. Er zieht den Kampf in die Länge, sodass Gift und Heilbalsam Zeit haben zu wirken.',
+      blocks: [
+        {
+          h: 'Pyramide des Seth',
+        },
+        {
+          list: [
+            'Die [[building:work_pyramid|Pyramide des Seth]] ist das letzte Gebäude der Ägypter, und jeder Spieler kann nur eine besitzen. Der erste [[job:priest|Priester]] schaltet sie frei, und nur ein erfahrener [[job:druid|Druide]] kann Priester werden.',
+            'Dort arbeiten {{storm.priests}} Priester und ein Träger. Ein Priester verbrennt je {{storm.oil}} [[good:holy_oil|Öl]] und erhöht den [[good:wrath_of_set|Zorn des Seth]] um {{storm.step}}%. Ein erfahrenerer Priester holt mehr aus demselben Öl heraus.',
+            'Ist die Ladung voll, verbrennen die Priester kein Öl mehr.',
+          ],
+        },
+        {
+          h: 'Der Sturm',
+        },
+        {
+          list: [
+            'Mit voller Ladung beschwörst du ihn über Aktionen oder im Fenster der Pyramide und klickst dann auf die Karte. Er bricht nur dort los, wo einer unserer Kämpfer in seiner Reichweite steht, und verbraucht die ganze Ladung.',
+            '{{storm.seconds}} s lang geht jeder Kämpfer in seiner Reichweite, auch unserer, {{storm.walk}}% langsamer und greift {{storm.attack}}% langsamer an. Er reicht {{storm.radius}} Felder weit von seiner Mitte. Zivilisten bremst er nicht.',
+            'Mehrere Stürme übereinander wirken nicht stärker. Wer den Sturm verlässt, ist wieder so schnell wie zuvor.',
+            'Auch bei ausgeschaltetem Wetter ist der Sturm zu sehen, nur einfacher.',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
+    },
   ],
 };

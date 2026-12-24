@@ -17,6 +17,7 @@ import { livestockTribeOfGood, productionBonusTenthsOf } from '../../readviews/i
 import { recordWorkUnits, type WorkBonus } from '../../statistics/experience.js';
 import type { WorkplaceOperators } from '../../stores/index.js';
 import { cycleOutputs } from './cycles.js';
+import { addStormCharge, chargedBy } from './storm-charge.js';
 
 /**
  * A completed cycle's extra output on top of its recipe outputs, in tenths of a unit: the operator's
@@ -141,6 +142,21 @@ export function accrueDepositBonus(
   bankWorkBonus(world, ctx, building, operator, work, earned);
 }
 
+/** Put `units` of `goodType` in the workplace's sandstorm charge or on its shelf; returns those kept. */
+function creditUnits(
+  world: World,
+  ctx: SystemContext,
+  building: Entity,
+  goodType: number,
+  units: number,
+): number {
+  const charge = chargedBy(world, ctx, building, goodType);
+  if (charge !== undefined) return addStormCharge(world, building, charge, units);
+  const have = world.get(building, Stockpile).amounts.get(goodType) ?? 0;
+  setStockAmount(world, building, goodType, have + units);
+  return units;
+}
+
 /**
  * Add `tenths` of bonus output of `goodType` to the workplace's remainder and shelve every whole unit it
  * makes, past the stock capacity if need be: the cycles that earned it were admitted under the capacity,
@@ -157,12 +173,11 @@ function creditBonus(
   const banked = (world.tryGet(building, ProductionBonus)?.remainders.get(goodType) ?? 0) + tenths;
   const whole = Math.floor(banked / OUTPUT_TENTHS_PER_UNIT);
   const remainder = banked % OUTPUT_TENTHS_PER_UNIT;
-  if (whole > 0) {
-    const have = world.get(building, Stockpile).amounts.get(goodType) ?? 0;
-    setStockAmount(world, building, goodType, have + whole);
-    recordGoods(world, ownerOf(world, building), 'goodsProduced', goodType, whole);
-    recordBuildingOutput(world, building, ctx.tick, goodType, whole);
-    ctx.events.emit({ kind: 'goodProduced', building, goodType, amount: whole });
+  const made = whole > 0 ? creditUnits(world, ctx, building, goodType, whole) : 0;
+  if (made > 0) {
+    recordGoods(world, ownerOf(world, building), 'goodsProduced', goodType, made);
+    recordBuildingOutput(world, building, ctx.tick, goodType, made);
+    ctx.events.emit({ kind: 'goodProduced', building, goodType, amount: made });
   }
   const bonus = world.tryMut(building, ProductionBonus);
   if (remainder > 0) {

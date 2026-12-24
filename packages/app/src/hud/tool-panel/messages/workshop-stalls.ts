@@ -123,6 +123,7 @@ export function stallOf(status: WorkStatus): ProductionStall | null {
     case 'unknown':
       return status.reason === 'productionGate' ? { reason: 'unknown', goodType: null } : null;
     // A gatherer's, a hunter's, a builder's, a carrier's or a priest's reasons, and no blocker at all.
+    case 'stormCharged':
     case 'nothingSelected':
     case 'noEligibleResource':
     case 'resourceRouteBlocked':

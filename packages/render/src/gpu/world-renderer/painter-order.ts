@@ -21,11 +21,15 @@ export interface WorldSceneLayers {
   readonly viewOverlay: Container;
   /** The rings running out from blessing priests: on the ground, under the selection drawn over it. */
   readonly blessings: Container;
+  /** A sandstorm's sand on the ground: under the fog, like the ground it covers. */
+  readonly sandstormGround: Container;
   readonly selection: Container;
   readonly bones: Container;
   readonly sprites: Container;
   /** Sparks and embers of burning shots, over the sprites. */
   readonly embers: Container;
+  /** A sandstorm's dust in the air: over everyone in it, under the marks that name them. */
+  readonly sandstormAir: Container;
   /** The marks of units a standing sprite hides, over the sprites and under every marker layer. */
   readonly occlusionGhosts: Container;
   /** In the see-through view, the outlines of the houses and vehicles that are picked, hovered or
@@ -69,6 +73,7 @@ export function mountPainterOrder(world: Container, layers: WorldSceneLayers): v
     layers.wakes,
     layers.weatherGround,
     layers.blessings,
+    layers.sandstormGround,
     layers.rememberedPlots,
     layers.fog,
     layers.constructionPlots,
@@ -79,6 +84,7 @@ export function mountPainterOrder(world: Container, layers: WorldSceneLayers): v
     layers.bones,
     layers.sprites,
     layers.embers,
+    layers.sandstormAir,
     layers.occlusionGhosts,
     layers.raisedOutlines,
     layers.orderPaths,

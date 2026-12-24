@@ -62,6 +62,7 @@ export const plContent = {
     work_bakery_01: 'Piekarnia (poziom 2)',
     work_brewery: 'Browar',
     work_drying_house: 'Suszarnia',
+    work_pyramid: 'Piramida Seta',
     work_animal_farm: 'Ferma bydła',
     work_tailor_00: 'Zakład krawiecki (poziom 1)',
     work_tailor_01: 'Zakład krawiecki (poziom 2)',
@@ -104,6 +105,10 @@ export const plContent = {
     wonder_8th_wonder: '8. Cud',
     defence_wall: 'Mur obronny',
   },
+  houseHelp: {
+    work_pyramid:
+      'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wszystkich wojowników, naszych też. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik.',
+  },
   goodHelp: {
     parchment:
       'Pergamin robi Krawiec w Zakładzie krawieckim (poziom 2) ze skóry, gdy ma już doświadczenie potrzebne do tuniki. Pracownik, który go nosi, zdobywa więcej doświadczenia z każdej pracy swojego zawodu, aż pergamin się zużyje. Zużywa się z dodanym doświadczeniem, więc w każdym zawodzie starcza na tyle samo. Doświadczenie bojowe się nie liczy.',
@@ -115,6 +120,8 @@ export const plContent = {
       'Miksturę Korowej Skóry warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Jego skóra twardnieje wtedy jak kora i przez pewien czas większość strzał odbija się od niego bez szkody. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
     spice:
       'Przyprawy suszy z ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
+    wrath_of_set:
+      'Gniew Seta wzbudza tylko egipski kapłan w Piramidzie Seta, spalając oliwę. Nigdy nie leży w magazynie: ładuje piramidę, a pełny ładunek przywołuje jedną burzę piaskową.',
   },
   goods: {
     wood: 'Drewno',
@@ -187,6 +194,7 @@ export const plContent = {
     balm_heal: 'Balsam Leczniczy',
     parchment: 'Pergamin',
     spice: 'Przyprawy',
+    wrath_of_set: 'Gniew Seta',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -1297,6 +1305,12 @@ export const plContent = {
       title: 'Pergamin',
       summary:
         'Dwa rzędy zbieraczy ścinają takie same drzewa. Północny rząd nosi po Pergaminie i z każdego drzewa zdobywa więcej doświadczenia; południowy pracuje bez niego. Otwórz zbieracza, by porównać jego Zbieranie - Drewno, i patrz, jak Pergamin zużywa się w torbie. Niżej leżą kupki od jednego do pięciu Pergaminów.',
+    },
+    sandstorm: {
+      title: 'Burza piaskowa',
+      summary:
+        'Dwa jednakowe starcia. Nad zachodnim leży burza piaskowa: jego wojownicy chodzą i biją o połowę wolniej i tracą dużo mniej zdrowia. Na pełnych danych gry na południu stoi naładowana Piramida Seta, więc z Akcji można przywołać kolejną burzę.',
+      stages: { fights: 'Starcia', pyramid: 'Piramida' },
     },
     'healing-balm': {
       title: 'Balsam Leczniczy',

@@ -79,6 +79,8 @@ export const GOOD_GREEK_FIRE = 175;
 export const GOOD_BALM_HEAL = 176;
 export const GOOD_PARCHMENT = 177;
 export const GOOD_SPICE = 178;
+/** What the priests stir up in the Egyptian pyramid; it charges the house and lies on no shelf. */
+export const GOOD_WRATH_OF_SET = 182;
 export const GOOD_THROWING_AXE = 179;
 export const GOOD_CROSSBOW = 183;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never

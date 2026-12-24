@@ -1,5 +1,5 @@
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
-import { AIM_FACTS, COMBAT_FACTS, FIGHT_FACTS, WALL_FACTS, WEAPON_FACTS } from './combat.js';
+import { AIM_FACTS, COMBAT_FACTS, FIGHT_FACTS, STORM_FACTS, WALL_FACTS, WEAPON_FACTS } from './combat.js';
 import { HEALTH_FACTS, LIFE_FACTS, NEED_FACTS } from './life.js';
 import { NATION_FACTS } from './nations.js';
 import { RANKED_FACTS } from './ranked.js';
@@ -23,6 +23,7 @@ export const FACTS: Readonly<Record<string, Fact>> = {
   ...TOOL_FACTS,
   ...CART_LOAD_FACTS,
   ...FIGHT_FACTS,
+  ...STORM_FACTS,
   ...NATION_FACTS,
   ...RANKED_FACTS,
 };

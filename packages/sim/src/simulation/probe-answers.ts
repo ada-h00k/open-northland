@@ -45,7 +45,6 @@ import {
 import { walkBlockMask } from '../systems/footprint/walk-block-mask.js';
 import { peaceGroundWithin } from '../systems/match/peace.js';
 import { ownPalisadeNodeList, palisadePlacementProbe } from '../systems/palisades/index.js';
-import { houseBuildEnabled } from '../systems/progression/index.js';
 import { roadAreaKey } from '../systems/roads/index.js';
 import { roadSiteAreaKey } from '../systems/roads/site-index.js';
 import { roadSitePlacementProbe } from '../systems/roads/sites.js';
@@ -56,7 +55,7 @@ import {
 } from '../systems/signposts/index.js';
 import { mooringSpotsOf } from '../systems/vehicles/index.js';
 import type { FogState } from '../systems/vision/index.js';
-import type { PlacementAsk } from './read-seams.js';
+import { askedHouseEnabled, type PlacementAsk } from './read-seams.js';
 
 /** A probe's verdict on every node of an area. */
 export interface NodeGridAnswer {
@@ -263,8 +262,7 @@ export function placementAnswerFor(
   const { player } = ask;
   const withinReach = ask.withinReach !== false;
   const { key: version, grid: footprint } = footprintGrid(world, content, terrain, entry, area);
-  const enabled =
-    ask.gated === false || houseBuildEnabled(world, { content }, player, entry.nation, entry.typeId);
+  const enabled = askedHouseEnabled(world, content, entry, ask);
   if (player === undefined) {
     return {
       area,

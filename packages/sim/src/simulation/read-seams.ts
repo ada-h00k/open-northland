@@ -4,13 +4,13 @@
  */
 import type { ContentSet } from '@open-northland/data';
 import { FOG_MODE, type FogMode, fogMode } from '../components/index.js';
-import { lookById } from '../core/content-index/looks.js';
+import { type LookEntry, lookById } from '../core/content-index/looks.js';
 import { contentIndex } from '../core/content-index.js';
 import type { World } from '../ecs/world.js';
 import type { TerrainGraph } from '../nav/terrain/index.js';
 import { type SeatPlacement, seatPlacementProbe } from '../systems/conflict/contested-ground.js';
 import { lookPlacementProbe, type PlacementProbe } from '../systems/footprint/index.js';
-import { houseBuildEnabled } from '../systems/progression/index.js';
+import { houseBuildEnabled, seatAtHouseLimit } from '../systems/progression/index.js';
 import { type SignpostProbe, signpostProbe } from '../systems/signposts/index.js';
 import { effectiveFogState, type FogState, maskFogState, viewedFogState } from '../systems/vision/index.js';
 
@@ -44,6 +44,18 @@ export interface PlacementAsk extends Omit<SeatPlacement, 'paperLook'> {
 
 const REFUSES_EVERY_NODE: PlacementProbe = { canPlace: () => false };
 
+/** Whether the asking seat may place `look`'s house at all: its limit always holds, the technology gate
+ *  unless a paper waives it. A trusted placement, asked without the seat's reach, is under neither. */
+export function askedHouseEnabled(
+  world: World,
+  content: ContentSet,
+  look: LookEntry,
+  ask: PlacementAsk,
+): boolean {
+  if (ask.gated !== false) return houseBuildEnabled(world, { content }, ask.player, look.nation, look.typeId);
+  return ask.withinReach === false || !seatAtHouseLimit(world, { content }, ask.player, look.typeId);
+}
+
 /** The placement rule for a house standing as `look`, as the `placeBuilding` command gates it; it refuses
  *  every node for a look the content has no row for. Null for a mapless sim. */
 export function placementProbeFor(
@@ -62,8 +74,7 @@ export function placementProbeFor(
     withinReach: ask.withinReach,
     paperLook: ask.paper === true ? entry : undefined,
   });
-  if (ask.gated === false) return probe;
-  const enabled = houseBuildEnabled(world, { content }, ask.player, entry.nation, entry.typeId);
+  const enabled = askedHouseEnabled(world, content, entry, ask);
   return { canPlace: (x, y) => enabled && probe.canPlace(x, y) };
 }
 

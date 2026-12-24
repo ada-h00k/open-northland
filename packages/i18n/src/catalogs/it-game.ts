@@ -482,6 +482,7 @@ export const itGame = {
       placeSignpost: 'Posa cartello',
       bombard: 'Bombarda',
       rallyPoint: 'Imposta il punto di raccolta',
+      sandstorm: 'Evoca la tempesta',
       coinDrill: 'Esercitati',
       tooManyUnits: 'Troppe unità',
       noFreePlaces: 'Nessun posto libero',
@@ -496,6 +497,7 @@ export const itGame = {
       cannotPinShip: 'Impossibile fissare questa nave',
       cannotMoorHere: 'Impossibile attraccare qui',
       cannotPlaceSignpost: 'Niente cartello qui',
+      noFighterNear: 'Nessun nostro combattente vicino',
     },
     statuses: {
       ordered: 'Esegue un ordine',
@@ -569,6 +571,11 @@ export const itGame = {
       chilled: {
         title: 'Infreddolito',
         text: 'Cammina, combatte e lavora il {pct}% più lentamente. Altri colpi gelidi possono congelarlo.',
+      },
+      sandBlown: {
+        title: 'In una tempesta di sabbia',
+        text: 'Cammina il {walk}% e attacca il {attack}% più lentamente.',
+        until: 'Passa quando esce dalla tempesta.',
       },
       faithless: {
         title: 'Senza Religione',
@@ -655,6 +662,7 @@ export const itGame = {
       misc: 'Equipaggiamento',
     },
     construction: {
+      atLimit: 'Limite per giocatore raggiunto',
       search: 'Cerca edifici…',
       searchPlaceholder: 'Cerca…',
       noMatches: 'Nessun edificio corrispondente',
@@ -1464,6 +1472,14 @@ export const itGame = {
       keepMoreTooltip: 'Tieni di più · Maiusc: di 10 · Ctrl: {max}',
       remove: 'Rimuovi il trasferimento',
       removeLabel: 'Rimuovi il trasferimento: {good}',
+    },
+    sandstorm: {
+      name: 'Tempesta di sabbia',
+      call: 'Scegli dove si abbatte',
+      hint: 'I combattenti nel suo raggio, anche i nostri, camminano il {walk}% e attaccano il {attack}% più lentamente per {seconds} s. Si abbatte solo dove è vicino un nostro combattente.',
+      charging: 'Carica: {pct}%',
+      ready: 'Pronta da evocare',
+      notice: 'I combattenti nel suo raggio camminano e attaccano molto più lentamente',
     },
     mapButtons: {
       cost: 'Costo: {cost}',

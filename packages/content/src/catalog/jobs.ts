@@ -46,7 +46,8 @@ export const JOB_HERBALIST = 29; // jobtypes.ini "herb & mush guy"
 /** Our data pack's trade: the Saracen and Egyptian spice maker, a copy of the brewer. */
 export const JOB_DRYER = 56; // jobtypes.ini "dryer"
 export const JOB_DRUID = 30;
-/** Our data pack's trade, which every nation has: its temple's soldiers' healer. */
+/** Our data pack's trade, which every nation has: its temple's soldiers' healer, and in Egypt the crew of the
+ *  pyramid. */
 export const JOB_PRIEST = 59; // jobtypes.ini "priest"
 
 // Soldiers ride the real `jobtypes.ini` ids 31..41, and our pack's crossbowman 60, so each class draws its

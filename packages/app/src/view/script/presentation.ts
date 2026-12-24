@@ -3,6 +3,7 @@ import { messages } from '@open-northland/i18n';
 import { diag } from '@open-northland/platform/log';
 import type { Camera, ElevationField } from '@open-northland/render';
 import { halfCellToScreen } from '@open-northland/render';
+import { sandstormsOf } from '@open-northland/render/data';
 import type {
   HalfCellNode,
   InfoLineView,
@@ -280,6 +281,10 @@ export function createScriptPresentation(deps: ScriptPresentationDeps): ScriptPr
     glideTo: (worldX, worldY) => scriptCamera.glideTo(worldX, worldY, deps.now()),
     jitter: (nowMs) => effects.jitter(nowMs),
     frame(snapshot, camera, nowMs) {
+      // The storm layer keeps to the ground in sight by itself; the weather's sand would show through the fog.
+      weather.setStorms(
+        sandstormsOf(snapshot, snapshot.tick).filter(({ hx, hy }) => deps.seesNode?.(hx, hy) ?? true),
+      );
       weather.frame(snapshot.tick / TICKS_PER_SECOND);
       trace?.refresh(snapshot.tick);
       // A seat switch re-reads at once: the cadence paces one seat's lines, not a change of seat.

@@ -81,6 +81,39 @@ describe('a building only one nation has', () => {
   });
 });
 
+describe('a building a seat may own once', () => {
+  const HEADQUARTERS = 1;
+  const single = parseContentSet(
+    withLooks({
+      manifest: TEST_MANIFEST,
+      ...economyContent,
+      ...combatContent,
+      ...societyContent,
+      buildings: economyContent.buildings.map((b) =>
+        b.typeId === HEADQUARTERS ? { ...b, maxPerPlayer: 1 } : b,
+      ),
+    }),
+  );
+  const look = placing(single, HEADQUARTERS, VIKING);
+  const RIVAL = 1;
+
+  it('is refused to a seat that has one, a site included, and still given to another seat', () => {
+    const sim = new Simulation({ seed: 3, content: single });
+    for (const player of [0, RIVAL])
+      sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player, tribes: [VIKING] });
+    const place = (player: number, x: number): void => {
+      sim.enqueue(playerCommand(player, { kind: 'placeBuilding', ...look, x, y: 4 }));
+      sim.step();
+    };
+    place(0, 4);
+    expect(sim.unlockStatus('house', HEADQUARTERS, VIKING, 0)).toMatchObject({ atLimit: true });
+    place(0, 40);
+    expect(buildings(sim)).toHaveLength(1);
+    place(RIVAL, 40);
+    expect(buildings(sim)).toHaveLength(2);
+  });
+});
+
 describe('roster-authorized placement tribes', () => {
   it.each([playerCommand, aiCommand])(
     'admits declared tribes and rejects foreign and unknown ones',

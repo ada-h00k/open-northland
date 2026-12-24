@@ -22,6 +22,7 @@ import {
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Component, Entity, World } from '../../ecs/world.js';
+import { ownedBuildings } from '../ai-shared/seat-roster.js';
 import type { ContentContext } from '../context.js';
 import { houseNationOf } from '../readviews/house.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
@@ -42,9 +43,26 @@ export function buildingEnabled(
   );
 }
 
+/** Whether `owner` holds as many `buildingType` houses, sites included, as the type allows one seat. */
+export function seatAtHouseLimit(
+  world: World,
+  ctx: ContentContext,
+  owner: number | undefined,
+  buildingType: number,
+): boolean {
+  const limit = contentIndex(ctx.content).buildings.get(buildingType)?.maxPerPlayer;
+  if (limit === undefined || owner === undefined) return false;
+  let held = 0;
+  for (const e of ownedBuildings(world, owner)) {
+    if (world.get(e, Building).buildingType === buildingType) held++;
+  }
+  return held >= limit;
+}
+
 /** {@link buildingEnabled} for a house of `nation` raised to `buildingType` (its own type, or a tier above
  *  for an upgrade). A house of a set every nation shares (a wall, a wonder) has no nation: it is enabled
- *  for any nation its owner builds, or for an unowned house any nation with a building set. */
+ *  for any nation its owner builds, or for an unowned house any nation with a building set. A type its owner
+ *  already holds the most of ({@link seatAtHouseLimit}) is not. */
 export function houseBuildEnabled(
   world: World,
   ctx: ContentContext,
@@ -52,6 +70,7 @@ export function houseBuildEnabled(
   nation: number | undefined,
   buildingType: number,
 ): boolean {
+  if (seatAtHouseLimit(world, ctx, owner, buildingType)) return false;
   if (nation !== undefined) return buildingEnabled(world, ctx, owner, nation, buildingType);
   const nations =
     owner === undefined
@@ -390,6 +409,8 @@ function typeVerdict(
 export interface UnlockStatus {
   allowed: boolean;
   enabled: boolean;
+  /** A house the seat already owns the most of ({@link seatAtHouseLimit}), enabled or not. */
+  atLimit?: true;
   enablingJobs: number[];
   requiredJobs: number[];
   /** Each good the house still waits on, with the jobs whose work discovers it. */
@@ -426,6 +447,7 @@ export function unlockStatus(
         .map((good) => ({ good, jobs: [...(enablers?.get('good')?.get(good) ?? [])] })) ?? [],
     allowed,
     enabled,
+    ...(kind === 'house' && seatAtHouseLimit(world, ctx, owner, typeId) ? { atLimit: true as const } : {}),
     enablingJobs: [...(enablers?.get(kind)?.get(typeId) ?? [])],
   };
 }

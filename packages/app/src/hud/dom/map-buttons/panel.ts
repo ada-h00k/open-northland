@@ -129,6 +129,13 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
       .join('\n');
   };
 
+  /** What stands over a control that takes no press yet: a wait's clock, or how far a house has charged. */
+  const waitText = (row: MapButtonRow): string => {
+    if (row.locked) return '';
+    if (row.charge?.ready === false) return `${row.charge.pct}%`;
+    return row.waitSeconds > 0 ? formatCountdown(row.waitSeconds) : '';
+  };
+
   const structureKey = (): string =>
     `${folded}|${rows.map((row) => `${row.button}:${row.icon}:${row.caption}:${costText(row)}:${keyOf(row) ?? ''}`).join('\n')}`;
 
@@ -162,10 +169,10 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
       for (const control of controls.get(row.button) ?? NO_CONTROLS) {
         setDisabled(control, !enabled || !takesPress(row));
         setClass(control, 'on-act--short', !row.payable);
+        setClass(control, 'on-act--armed', row.armed);
         setTip(control, tipOf(row, control.dataset.pin !== undefined));
         const wait = control.querySelector('.on-act__wait');
-        if (wait !== null)
-          write(wait, !row.locked && row.waitSeconds > 0 ? formatCountdown(row.waitSeconds) : '');
+        if (wait !== null) write(wait, waitText(row));
       }
     }
     tips.refresh();

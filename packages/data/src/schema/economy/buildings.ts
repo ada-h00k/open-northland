@@ -62,6 +62,26 @@ export const BUILDING_KIND = {
 } as const;
 export type BuildingKind = (typeof BUILDING_KIND)[keyof typeof BUILDING_KIND];
 
+/**
+ * The sandstorm a house calls up once its workers have filled its charge: over the ground within `radius`
+ * of the chosen point every fighter, whatever his side, walks and strikes at these paces for `seconds`.
+ * Our rule.
+ */
+export const SandstormPower = z.strictObject({
+  /** The good a finished batch adds to the charge. It never lies on a shelf: one of the house's recipes
+   *  makes it, and the call spends it. */
+  chargeGood: TypeId,
+  /** The units of a full charge, which one call spends whole. */
+  chargeFull: z.number().int().positive(),
+  /** Map points (hex distance). */
+  radius: z.number().int().positive(),
+  /** Game seconds. */
+  seconds: z.number().int().positive(),
+  walkPacePct: z.number().int().min(1).max(100),
+  attackPacePct: z.number().int().min(1).max(100),
+});
+export type SandstormPower = z.infer<typeof SandstormPower>;
+
 /** The buildings where a settler prays without holy oil of its own: temples first, then the headquarters. */
 export const PRAYER_SITE = {
   temple: 'temple',
@@ -138,6 +158,11 @@ export const BuildingType = z.strictObject({
    * people around it.
    */
   prayerSite: z.enum(PRAYER_SITE).optional(),
+  /** `logicmaxperplayer <n>`: the most houses of the type a seat owns at once, its sites included. Our rule;
+   *  absent, any number. */
+  maxPerPlayer: z.number().int().positive().optional(),
+  /** `logicsandstorm <charge good> <full charge> <radius> <seconds> <walk pct> <attack pct>`. */
+  sandstorm: SandstormPower.optional(),
   /** Extracted `houses.ini` `logicCanEnableDefenceMode`: whether the player may raise defence mode on it. */
   canEnableDefenceMode: z.boolean().default(false),
   /** `logicvehicletype` - the vehicle a finished site of this `vehicle`-kind house spawns. The good whose

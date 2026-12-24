@@ -1,6 +1,6 @@
 import type { UiCue } from '@open-northland/audio';
 import { diag } from '@open-northland/platform/log';
-import type { TargetMark } from '@open-northland/render';
+import type { RangeRing, TargetMark } from '@open-northland/render';
 import {
   type Entity,
   entitiesWith,
@@ -10,7 +10,7 @@ import {
 } from '@open-northland/sim';
 import { ownerPlayerOf } from '@open-northland/world/game/snapshot/index';
 import { clampTile, nodeBounds, pickTopAt, type Tile } from '@open-northland/world-view/picking';
-import { memoBySnapshot } from '../projections/index.js';
+import { memoBySnapshot, seatFighterNear } from '../projections/index.js';
 import { type BuildingPickKind, type BuildingPicksDeps, createBuildingPicks } from './building-picks.js';
 import { markOf, type TradeShipRule, tradeShipPick } from './highlights/index.js';
 import { DOCK_PICK_SNAP_NODES } from './orders/berths.js';
@@ -40,6 +40,14 @@ export type PickMode =
   | { readonly kind: SpotPickKind; readonly units: readonly number[] }
   /** A barracks' rally flag: the next click on the ground plants it there. */
   | { readonly kind: 'rally-point'; readonly building: number }
+  /** The sandstorm `building` has charged: the next click on the ground calls it there, `radius` map points
+   *  wide, and one with no fighter of `player` within them leaves it armed. */
+  | {
+      readonly kind: 'sandstorm';
+      readonly building: number;
+      readonly player: number;
+      readonly radius: number;
+    }
   | { readonly kind: MarchPickKind; readonly units: readonly number[]; readonly vehicles: readonly number[] }
   | { readonly kind: StrikePickKind; readonly units: readonly number[] }
   | { readonly kind: 'vehicle'; readonly settler: number }
@@ -84,6 +92,7 @@ type SpotMode = Extract<
     readonly kind:
       | SpotPickKind
       | 'rally-point'
+      | 'sandstorm'
       | MarchPickKind
       | ScoutPickKind
       | VehicleSpotPickKind
@@ -108,11 +117,18 @@ const buildingPickOf = (mode: PickMode): BuildingPickKind | null => {
 };
 
 const SPOT_MODES: ReadonlySet<PickMode['kind']> = new Set<
-  SpotPickKind | 'rally-point' | MarchPickKind | ScoutPickKind | VehicleSpotPickKind | 'vehicle-dock'
+  | SpotPickKind
+  | 'rally-point'
+  | 'sandstorm'
+  | MarchPickKind
+  | ScoutPickKind
+  | VehicleSpotPickKind
+  | 'vehicle-dock'
 >([
   'destination',
   'work-area',
   'rally-point',
+  'sandstorm',
   'attack-move',
   'patrol',
   'signpost',
@@ -150,6 +166,7 @@ export type PickAim =
   | { readonly kind: 'walk' }
   | { readonly kind: 'workArea' }
   | { readonly kind: 'rallyPoint' }
+  | { readonly kind: 'sandstorm'; readonly fits: boolean }
   | { readonly kind: 'signpost'; readonly fits: boolean }
   | { readonly kind: 'drive'; readonly ship: boolean }
   | { readonly kind: 'dock'; readonly fits: boolean; readonly landing: DockLanding }
@@ -174,7 +191,14 @@ export type PickAim =
  *  at once. */
 type QueueableKind = Exclude<
   PickMode['kind'],
-  'workplace' | 'workplace-or-flag' | 'home' | 'trade-house' | 'trade-ship' | 'work-area' | 'rally-point'
+  | 'workplace'
+  | 'workplace-or-flag'
+  | 'home'
+  | 'trade-house'
+  | 'trade-ship'
+  | 'work-area'
+  | 'rally-point'
+  | 'sandstorm'
 >;
 
 const QUEUEABLE_MODES: ReadonlySet<PickMode['kind']> = new Set<QueueableKind>([
@@ -279,6 +303,8 @@ export interface PickModeController {
   flagActive(): boolean;
   /** The barracks rally-point pick is armed, so the rally banner follows the cursor. */
   rallyActive(): boolean;
+  /** Where the armed sandstorm would come down for a press at the client point; null while none is armed. */
+  stormRing(clientX: number, clientY: number): RangeRing | null;
   /** Non-null when the armed mode took the press: it resolved or cancelled it, so the caller must not fall
    *  through to selection or an order. */
   handleMouseDown(event: MouseEvent): PickPress | null;
@@ -399,6 +425,8 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
         return deps.orders().issueSetWorkFlag(target, mode.units);
       case 'rally-point':
         return deps.orders().issueRallyPoint(mode.building, target);
+      case 'sandstorm':
+        return deps.orders().issueSandstorm(mode.building, target);
       case 'attack-move':
       case 'patrol': {
         if (mode.units.length + mode.vehicles.length > MAX_UNIT_ORDER_MEMBERS) {
@@ -610,6 +638,11 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
   ): PickPress => {
     const queued = shift && QUEUEABLE_MODES.has(mode.kind);
     if (mode.kind === 'signpost') return resolveSignpostPress(mode, target, queued);
+    if (mode.kind === 'sandstorm' && !stormFits(mode, clamped(target))) {
+      setMode(mode);
+      deps.cue?.('fail');
+      return 'missed';
+    }
     return chained(mode, resolveSpot(mode, target, queued, landing), queued);
   };
 
@@ -760,6 +793,8 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
         return { kind: 'workArea' };
       case 'rally-point':
         return { kind: 'rallyPoint' };
+      case 'sandstorm':
+        return { kind: 'sandstorm', fits: stormFits(mode, clampedNode(clientX, clientY)) };
       case 'attack-move': {
         const prey = mode.units.length > 0 ? strikeAim(preyAt(deps.targets, world), true) : null;
         return prey ?? { kind: 'attackMove' };
@@ -826,11 +861,22 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
     }
   };
 
-  /** The node a press at the client point names, clamped into the map as the spot presses clamp it. */
-  const clampedNode = (clientX: number, clientY: number): Tile => {
+  const clamped = (target: Tile): Tile => {
     const { width, height } = nodeBounds(deps.mapSize);
-    return clampTile(deps.nodeAt(clientX, clientY), width, height);
+    return clampTile(target, width, height);
   };
+  /** The node a press at the client point names, clamped into the map as the spot presses clamp it. */
+  const clampedNode = (clientX: number, clientY: number): Tile => clamped(deps.nodeAt(clientX, clientY));
+
+  /** The sim's own rule for the seat's reach, so a press it would drop leaves the storm armed. */
+  const stormFits = (mode: Extract<PickMode, { readonly kind: 'sandstorm' }>, target: Tile): boolean =>
+    seatFighterNear(
+      deps.content,
+      deps.snapshot(),
+      mode.player,
+      { hx: target.col, hy: target.row },
+      mode.radius,
+    );
 
   return {
     arm: setMode,
@@ -842,6 +888,17 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
     dockShips: () => (pickMode?.kind === 'vehicle-dock' ? pickMode.vehicles : []),
     flagActive: () => pickMode?.kind === 'workplace-or-flag' || pickMode?.kind === 'work-area',
     rallyActive: () => pickMode?.kind === 'rally-point',
+    stormRing: (clientX, clientY) => {
+      if (pickMode?.kind !== 'sandstorm') return null;
+      const { col, row } = clampedNode(clientX, clientY);
+      return {
+        entity: pickMode.building,
+        at: { hx: col, hy: row },
+        radiusNodes: pickMode.radius,
+        metric: 'hex',
+        kind: stormFits(pickMode, { col, row }) ? 'storm' : 'stormRefused',
+      };
+    },
     handleMouseDown,
     handleOverviewPress,
     endShiftChain: () => {

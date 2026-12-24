@@ -469,9 +469,9 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
     // an armed pick marks its targets, and the one it aims at stands for the hovered target.
     const pickMarks = controls.targetMarks();
     renderer.setTargetMarks(toolPanel.controller.gateSites()?.highlight ?? wallDemolish ?? pickMarks);
-    const aimed = controls.aimTarget(
-      pointer !== null && !controls.claimsPointer(pointer.clientX, pointer.clientY) ? pointer : null,
-    );
+    const worldPointer =
+      pointer !== null && !controls.claimsPointer(pointer.clientX, pointer.clientY) ? pointer : null;
+    const aimed = controls.aimTarget(worldPointer);
     stage = 'render';
     const constructionSigns = constructionSignsFor(snap);
     // Blood and bones decay against the sim tick, so a pause or a screenshot reproduces.
@@ -527,7 +527,7 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
         flagged: controls.flaggedFlagIds(),
         focused: controls.focusedIds(),
         groupNumbers: controls.groupNumbers(),
-        rangeRings: controls.rangeRings(),
+        rangeRings: controls.rangeRings(worldPointer),
         orderPaths: controls.orderPaths(),
         orderMarkers: controls.orderMarkers(),
         mapPings: loop.mapPings?.(),

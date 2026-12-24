@@ -62,7 +62,7 @@ export function placeBuiltSandboxBuilding(
 }
 
 /** {@link placeBuiltSandboxBuilding} anchored at half-cell node `(hx, hy)`, for a scene that spaces
- *  buildings node by node. */
+ *  buildings node by node. A numeric `ref` may name any type the content defines. */
 export function placeBuiltSandboxBuildingAtNode(
   sim: Simulation,
   ref: number | string,
@@ -72,7 +72,7 @@ export function placeBuiltSandboxBuildingAtNode(
   opts: { readonly fillStock?: boolean; readonly tribe?: number } = {},
 ): Entity {
   const { Building, Health, Owner, Position, Stockpile } = components;
-  const typeId = resolveVikingBuilding(ref).typeId;
+  const typeId = typeof ref === 'number' ? ref : resolveVikingBuilding(ref).typeId;
   const def = buildingDef(sim, typeId);
   const node = { hx, hy };
   const e = sim.world.create();

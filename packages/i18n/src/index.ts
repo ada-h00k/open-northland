@@ -289,6 +289,12 @@ export function goodHelp(id: string, locale: Locale = currentLocale()): string |
   return help[id];
 }
 
+/** Our own Knowledge description of house `id`, for a house the pack's help text does not cover. */
+export function houseHelp(id: string, locale: Locale = currentLocale()): string | undefined {
+  const help: Readonly<Record<string, string | undefined>> = messages(locale).houseHelp;
+  return help[id];
+}
+
 /** The menu title and summary of scene `id`, or undefined for an id the catalog does not know. */
 export function sceneCopy(
   id: string,

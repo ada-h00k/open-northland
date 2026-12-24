@@ -14,11 +14,19 @@ import {
 } from '@open-northland/ui/parts/dom';
 import { meterFill, meterTone } from '@open-northland/ui/parts/meter-row';
 import type { BuildingOrdersModel, BuildingPanelModel } from '../../details-panel/model/index.js';
+import { stormWords } from '../../storm-words.js';
 import type { BuildingPanelDeps } from './actions.js';
 import { createUpgradeLevels } from './upgrade-levels.js';
 
 export type BuildingOrder =
-  'upgrade' | 'cancelUpgrade' | 'workers' | 'knowledge' | 'demolish' | 'prioritize' | 'templeFire';
+  | 'upgrade'
+  | 'cancelUpgrade'
+  | 'workers'
+  | 'knowledge'
+  | 'demolish'
+  | 'prioritize'
+  | 'templeFire'
+  | 'callSandstorm';
 
 /** Plays the star's pop on the Prioritize tile, from the mark being set until the animation ends. */
 const MARK_SET_CLASS = 'on-order--mark-set';
@@ -46,10 +54,14 @@ export interface BuildingOrderView {
  * Knowledge, Demolish, then Upgrade. A site trades Upgrade, which it would only refuse, for Prioritize; a
  * building being upgraded shows Cancel last and gives up Knowledge for it. A refused order stays in its
  * place, faded, its tooltip the reason. A temple that burns oil adds its fire's order after Demolish, as a
- * barracks adds its rally tile there. Another seat's building offers Knowledge alone.
+ * barracks adds its rally tile and a pyramid its sandstorm there. Another seat's building offers Knowledge
+ * alone.
  */
 export function orderViews(
-  model: Pick<BuildingPanelModel, 'orders' | 'name' | 'construction' | 'templeFire' | 'ordersRefused'>,
+  model: Pick<
+    BuildingPanelModel,
+    'orders' | 'name' | 'construction' | 'templeFire' | 'stormCharge' | 'ordersRefused'
+  >,
 ): BuildingOrderView[] {
   const copy = messages().hud.buildingPanel;
   const knowledge: BuildingOrderView = {
@@ -67,6 +79,7 @@ export function orderViews(
   const upgrading = site !== null && orders.cancelUpgrade;
   const tier = site === null || upgrading ? tierView(orders) : null;
   const fire = site === null ? model.templeFire : null;
+  const storm = site === null ? model.stormCharge : null;
   /** Knowledge and the residents window stay open to a seat whose orders are refused. */
   const order = (view: BuildingOrderView): BuildingOrderView =>
     model.ordersRefused === undefined ? view : { ...view, enabled: false, tooltip: model.ordersRefused };
@@ -97,6 +110,18 @@ export function orderViews(
             label: fire.doused ? copy.templeFireLight : copy.templeFireDouse,
             tooltip: copy.templeFireDouseTooltip,
             enabled: true,
+            danger: false,
+          }),
+        ]),
+    ...(storm === null
+      ? []
+      : [
+          order({
+            order: 'callSandstorm',
+            glyph: GLYPH.whirlwind,
+            label: messages().hud.sandstorm.name,
+            tooltip: `${storm.ready ? messages().hud.sandstorm.call : formatMessage(messages().hud.sandstorm.charging, { pct: storm.pct })}\n${stormWords(storm.power)}`,
+            enabled: storm.ready,
             danger: false,
           }),
         ]),
@@ -232,6 +257,9 @@ export function createPortraitSection(
         deps.building.setTempleFire(id, fire.doused);
         return true;
       }
+      case 'callSandstorm':
+        deps.building.armSandstorm(id);
+        return true;
       default: {
         const unreachable: never = order;
         throw new Error(`unhandled building order: ${String(unreachable)}`);

@@ -101,6 +101,7 @@ function harness(
     jitter: () => null,
   };
   const weather: WeatherFeed = {
+    setStorms: () => undefined,
     write: (region) => calls.push(`weather:${region.weather}`),
     writeAll: (regions) => {
       for (const region of regions) calls.push(`weather:${region.weather}`);

@@ -41,7 +41,7 @@ import { doorNodeOf } from '../footprint/geometry.js';
 import { lookPlacementProbe } from '../footprint/placement/building.js';
 import { ruledBuildingPool } from '../match/strength-rules.js';
 import { evictSettlersFromFootprint } from '../movement/evict.js';
-import { houseBuildEnabled } from '../progression/index.js';
+import { houseBuildEnabled, seatAtHouseLimit } from '../progression/index.js';
 import { houseLookOf } from '../readviews/index.js';
 import { cancelRoadSitesUnder } from '../roads/sites.js';
 import { wakeCrewInside } from '../settlers/planner/idle-replan.js';
@@ -79,6 +79,7 @@ export function placeBuilding(
     return;
   }
   if (seatIssued && !seatBuildsLook(world, ctx, command.owner, look)) return;
+  if (seatIssued && seatAtHouseLimit(world, ctx, command.owner, look.typeId)) return;
 
   if (command.force !== true) {
     // A placing paper authorizes the chosen house whether it names one type or lets the player choose any.

@@ -144,6 +144,8 @@ interface Card {
   readonly tribe: number;
   readonly element: HTMLElement;
   readonly pick: HTMLButtonElement;
+  /** Why no more may stand, in the card once the seat holds as many as it may. */
+  readonly limit: HTMLElement;
   readonly slots: readonly CostSlotView[];
   /** Takes the card's highlight mark away. */
   readonly unmark: () => void;
@@ -488,6 +490,9 @@ export function createConstructionWindow(deps: ConstructionWindowDeps): Construc
     }
     if (!paintType(thumb, entry.typeId, THUMB_BOX_PX, tribe)) thumb.outerHTML = GLYPH.house;
     setTip(help, copy.helpHint);
+    const limit = document.createElement('span');
+    limit.className = 'on-bcard__effect';
+    limit.textContent = copy.atLimit;
     const slots = [...element.querySelectorAll('.on-cost__slot')].flatMap((slot, index) => {
       const line = entry.cost[index];
       if (!(slot instanceof HTMLElement) || line === undefined) return [];
@@ -513,7 +518,7 @@ export function createConstructionWindow(deps: ConstructionWindowDeps): Construc
       deps.onHelp(entry.typeId);
     });
     const unmark = deps.highlights.mark({ kind: 'building', houseType: entry.typeId }, element);
-    return { row, tribe, element, pick, slots, unmark };
+    return { row, tribe, element, pick, limit, slots, unmark };
   };
 
   const setPicked = (typeId: number | null): void => {
@@ -743,6 +748,9 @@ export function createConstructionWindow(deps: ConstructionWindowDeps): Construc
         listedCards.push(card);
         card.element.classList.toggle('on-bcard--locked', locked);
         card.pick.disabled = locked;
+        if (row.availability.kind === 'atLimit')
+          card.pick.querySelector('.on-bcard__body')?.append(card.limit);
+        else card.limit.remove();
         if (locked) card.pick.removeAttribute('aria-pressed');
         else card.pick.setAttribute('aria-pressed', String(row.entry.typeId === state.picked));
         grid.append(card.element);

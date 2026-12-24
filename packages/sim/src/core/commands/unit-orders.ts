@@ -782,6 +782,14 @@ export type UnitOrderCommand =
       readonly kind: 'setTempleFire';
       readonly building: Entity;
       readonly lit: boolean;
+    }
+  | {
+      /** Call the sandstorm `building` has charged down on the half-cell node (x,y). Refused while the
+       *  charge is short, and with none of the seat's own fighters within the storm's radius. */
+      readonly kind: 'callSandstorm';
+      readonly building: Entity;
+      readonly x: number;
+      readonly y: number;
     };
 
 /**

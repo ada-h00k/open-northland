@@ -65,6 +65,7 @@ import {
   type GeometryDebugItem,
   HudLayer,
   type ImportMarkerGfx,
+  SandstormLayer,
   type SettlerBubbleGfx,
 } from '../overlays/index.js';
 import { PagePrescaler, type PrescaleStats } from '../pixel-art/page-prescaler.js';
@@ -149,6 +150,7 @@ export class WorldRenderer {
   /** The detail the last frame drew, which the next one's tier choice leans on. */
   private detail: ViewDetail = FULL_DETAIL;
   private readonly weatherSky: WeatherSky;
+  private readonly sandstorms = new SandstormLayer();
   private readonly sceneLight = new SceneLight();
   /** This frame's night lights, refilled only while the scene light burns them. */
   private readonly lights = new LightSiteList();
@@ -296,6 +298,8 @@ export class WorldRenderer {
       sprites: this.spriteLayer,
       occlusionGhosts: pool.occlusionGhosts.container,
       raisedOutlines: pool.raisedOutlines,
+      sandstormGround: this.sandstorms.ground,
+      sandstormAir: this.sandstorms.air,
       ...this.marks.slots,
     });
     app.stage.addChild(this.scene);
@@ -303,6 +307,7 @@ export class WorldRenderer {
     // Screen-space like the chrome, but under its vignette and pause wash.
     this.scene.addChild(this.weatherSky.container);
     this.weatherSky.watchFog(this.fog.washMask);
+    this.sandstorms.watchFog(this.fog.washMask);
     // Over the world and the weather, so rain takes the grade; framed world renders never include it.
     this.scene.addChild(this.sceneLight.container);
     this.chrome = new WorldChrome(this.textureCache, opts?.postFx === true, opts?.spriteSmoothing);
@@ -404,6 +409,7 @@ export class WorldRenderer {
       elevation: this.elevation,
     });
     this.weatherSky.setMapSize(terrain.width, terrain.height);
+    this.sandstorms.setMap(terrain.width, terrain.height);
   }
 
   /**
@@ -792,6 +798,13 @@ export class WorldRenderer {
     const siteFog = this.fog.siteFog;
     this.rememberedPlots.set(this.sites.rememberedPlots(siteFog), this.elevation);
     this.weatherSky.update(this.weather, weatherView, gameSeconds);
+    this.sandstorms.draw({
+      snapshot,
+      elevation: this.elevation,
+      viewport: weatherView.viewport,
+      renderTime,
+      weather: this.weatherEnabled,
+    });
     // An inset draws the world round its subject, wherever that stands, so it could show a member the
     // main view only holds off screen.
     this.mapObjects.setHoldSlack(this.portrait.shown ? 0 : TALL_HOLD_SLACK_PX / (camera.scale ?? 1));
@@ -1114,6 +1127,7 @@ export class WorldRenderer {
     this.groundWaves.destroy();
     this.weatherGround.destroy();
     this.weatherSky.destroy();
+    this.sandstorms.destroy();
     this.sceneLight.destroy();
     this.terrain.destroy();
     this.mapObjects.dispose();

@@ -3,9 +3,9 @@ import { type ShownButton, TICKS_PER_SECOND } from '@open-northland/sim';
 import { MAP_BUTTON_ACTIONS } from '@open-northland/ui/keybindings';
 import { secondsLeft } from '@open-northland/world/game/map/countdown';
 
-/** One button of the map as the panel shows it to the viewer's seat. */
+/** One button of the panel as it shows to the viewer's seat: a map's, or a power of the seat's own house. */
 export interface MapButtonRow {
-  /** The button's index in the script, which the press command names. */
+  /** The button's index in the script, which the press command names, or {@link SANDSTORM_BUTTON}. */
   readonly button: number;
   readonly caption: string;
   readonly hint: string | null;
@@ -20,13 +20,21 @@ export interface MapButtonRow {
   readonly cost: readonly { readonly good: string; readonly amount: number; readonly onHand: number }[];
   /** Whether the seat's stock holds the whole cost. */
   readonly payable: boolean;
+  /** What a house still charges, in whole percent of full; null for a button that charges nothing. */
+  readonly charge: { readonly pct: number; readonly ready: boolean } | null;
+  /** Its press armed a pick that still waits for its spot. */
+  readonly armed: boolean;
 }
+
+/** The sandstorm of the seat's own house, under an index no script gives. */
+export const SANDSTORM_BUTTON = -1;
 
 /** The shortcut row holds as many buttons as there are keys for it; a further pinned one lists only. */
 export const SHORTCUT_SLOTS = MAP_BUTTON_ACTIONS.length;
 
 /** Whether a press of `row` would be taken now. */
-export const takesPress = (row: MapButtonRow): boolean => !row.locked && row.waitSeconds === 0 && row.payable;
+export const takesPress = (row: MapButtonRow): boolean =>
+  !row.locked && row.waitSeconds === 0 && row.payable && row.charge?.ready !== false;
 
 /**
  * The panel's rows for the buttons a seat holds shown, in the script's order, at `tick`. The pinned
@@ -55,7 +63,18 @@ export function mapButtonRows(
       onHand: each.onHand,
     })),
     payable: button.payable,
+    charge: null,
+    armed: false,
   }));
+}
+
+/** `rows` with `own` after them, on the first shortcut slot they leave free. */
+export function withOwnRow(
+  rows: readonly MapButtonRow[],
+  own: Omit<MapButtonRow, 'slot'>,
+): readonly MapButtonRow[] {
+  const taken = rows.filter((row) => row.slot !== null).length;
+  return [...rows, { ...own, slot: taken < SHORTCUT_SLOTS ? taken : null }];
 }
 
 /** The first tick from which a wait of `shown` reads one game second less than at `tick`, so the rows

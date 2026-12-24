@@ -510,6 +510,7 @@ export const ruGame = {
       placeSignpost: 'Поставить указатель',
       bombard: 'Обстрелять',
       rallyPoint: 'Назначить место сбора',
+      sandstorm: 'Призвать бурю',
       coinDrill: 'Муштра',
       tooManyUnits: 'Слишком много юнитов',
       noFreePlaces: 'Нет свободных мест',
@@ -524,6 +525,7 @@ export const ruGame = {
       cannotPinShip: 'Этот корабль не закрепить',
       cannotMoorHere: 'Здесь не причалить',
       cannotPlaceSignpost: 'Здесь не поставить указатель',
+      noFighterNear: 'Рядом нет нашего бойца',
     },
     statuses: {
       ordered: 'Выполняет приказ',
@@ -600,6 +602,11 @@ export const ruGame = {
       chilled: {
         title: 'Переохлаждён',
         text: 'Ходит, сражается и работает на {pct}% медленнее. Новые морозные удары могут его заморозить.',
+      },
+      sandBlown: {
+        title: 'В песчаной буре',
+        text: 'Ходит на {walk}% и атакует на {attack}% медленнее.',
+        until: 'Проходит, когда он выйдет из бури.',
       },
       faithless: {
         title: 'Нет Религии',
@@ -682,6 +689,7 @@ export const ruGame = {
       misc: 'Снаряжение',
     },
     construction: {
+      atLimit: 'Достигнут предел на игрока',
       search: 'Искать постройки…',
       searchPlaceholder: 'Поиск…',
       noMatches: 'Подходящих построек нет',
@@ -1517,6 +1525,14 @@ export const ruGame = {
       keepMoreTooltip: 'Оставлять больше · Shift: на 10 · Ctrl: {max}',
       remove: 'Удалить перевозку',
       removeLabel: 'Удалить перевозку: {good}',
+    },
+    sandstorm: {
+      name: 'Песчаная буря',
+      call: 'Укажите, где она разразится',
+      hint: 'Бойцы в её пределах, и наши тоже, {seconds} с ходят на {walk}% и атакуют на {attack}% медленнее. Она разразится только там, где рядом стоит наш боец.',
+      charging: 'Заряд: {pct}%',
+      ready: 'Готова к призыву',
+      notice: 'Бойцы в её пределах ходят и атакуют намного медленнее',
     },
     mapButtons: {
       cost: 'Цена: {cost}',

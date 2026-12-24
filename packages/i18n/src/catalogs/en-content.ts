@@ -62,6 +62,7 @@ export const enContent = {
     work_bakery_01: 'Bakery 2',
     work_brewery: 'Brewery',
     work_drying_house: 'Drying House',
+    work_pyramid: 'Pyramid of Set',
     work_animal_farm: 'Cattle Farm',
     work_tailor_00: "Tailor's Workshop 1",
     work_tailor_01: "Tailor's Workshop 2",
@@ -106,6 +107,10 @@ export const enContent = {
     defence_wall: 'Defence wall',
   },
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
+  houseHelp: {
+    work_pyramid:
+      'The Pyramid of Set is the last building of the Egyptians, and a player may have only one. Its priests burn oil and charge the Wrath of Set. A full charge calls a sandstorm that slows the walk and the attacks of every fighter in a wide area, our own too. It strikes only where one of our fighters stands nearby.',
+  },
   goodHelp: {
     parchment:
       "Parchment is made by the Tailor in the Tailor's Workshop 2 from leather, once he has the experience a tunic needs. A worker who carries it gains more experience from every work of his trade until it is used up. It wears by the experience it adds, so it lasts as long in every trade. Combat experience does not count.",
@@ -117,6 +122,8 @@ export const enContent = {
       "The bark skin potion is brewed by the druid in the large alchemist's hut. Whoever carries it drinks a sip by himself the moment an arrow wounds him. His skin then hardens like bark, and for a while most arrows glance off him without harm. Blows in a hand-to-hand fight and catapult stones land as usual.",
     spice:
       'Only the Saracen and Egyptian dryer makes spices, from herbs in the drying house. A settler who carries them uses a pinch with every meal, berries from a bush included, and the meal gives him more energy and stamina, at home and away. A pinch waits while his energy is too full to take it. A soldier packs spices with food into provisions, as he does mead.',
+    wrath_of_set:
+      'The Wrath of Set is stirred up only by the Egyptian priest, in the Pyramid of Set, who burns oil for it. It never lies in a store: it charges the pyramid, and a full charge calls one sandstorm.',
   },
   goods: {
     wood: 'Wood',
@@ -189,6 +196,7 @@ export const enContent = {
     balm_heal: 'Healing Balm',
     parchment: 'Parchment',
     spice: 'Spices',
+    wrath_of_set: 'Wrath of Set',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -1300,6 +1308,12 @@ export const enContent = {
       title: 'Parchment',
       summary:
         'Two rows of Extractors fell the same kind of trees. The north row carries a Parchment each and gains more experience from every tree; the south row works without one. Open an Extractor to compare his Extraction - Wood, and watch the Parchment wear in his bag. Below them lie heaps of one to five Parchments.',
+    },
+    sandstorm: {
+      title: 'Sandstorm',
+      summary:
+        'Two equal fights. A sandstorm lies over the west one: its fighters walk and strike at half pace and lose far less health. With the full game data a charged Pyramid of Set stands to the south, so another storm can be called from Actions.',
+      stages: { fights: 'Fights', pyramid: 'Pyramid' },
     },
     'healing-balm': {
       title: 'Healing balm',

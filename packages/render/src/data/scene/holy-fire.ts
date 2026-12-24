@@ -17,7 +17,8 @@ export interface HolyFireBinding {
 export type HolyFireLookup = (look: number, level: number) => HolyFireBinding | undefined;
 
 /** The looping flames a visible finished home or prayer site stages this frame. A home's fire needs oil
- * already delivered; a temple's burns while it blesses, and the headquarters' always. */
+ * already delivered; a temple's burns while it blesses, the headquarters' always, and that of a house that
+ * calls sandstorms while it holds a charge. */
 export function holyFireOverlays(
   snapshot: WorldSnapshot,
   building: number,
@@ -40,10 +41,10 @@ export function holyFireOverlays(
   }
   const binding = lookup(look, level);
   if (binding === undefined || binding.points.length === 0) return [];
-  if (
-    binding.perpetual ? !templeFireBurns(components) : (homeQualityView(snapshot, building)?.piety ?? 0) <= 0
-  )
-    return [];
+  const lit = binding.perpetual
+    ? templeFireBurns(components)
+    : 'StormCharge' in components || (homeQualityView(snapshot, building)?.piety ?? 0) > 0;
+  if (!lit) return [];
   return binding.points.map((point) => ({ name: binding.name, dx: point.x, dy: point.y }));
 }
 

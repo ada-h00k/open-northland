@@ -27,7 +27,7 @@ export const MAP_EDGE_GLSL = `
  * times what the fog leaves, none over unexplored ground and all over explored ground. It samples the
  * fog wash's own texture, so the weather ends where the black begins on flat ground. Approximation: it
  * samples at the unlifted world point, while the wash rides the terrain, so on a hill the weather's edge
- * sits up to `maxLift` px off the wash's.
+ * sits up to `maxLift` px off the wash's. `sightReach(world)` keeps only the ground the viewer sees now.
  */
 export const WEATHER_REACH_GLSL = `
   // Map size in half-cell nodes, zero before a map.
@@ -38,15 +38,22 @@ export const WEATHER_REACH_GLSL = `
   uniform vec2 uReachFogTexel;
   uniform sampler2D uReachFog;
   ${MAP_EDGE_GLSL}
+  float reachEdge(vec2 world) {
+    return mapEdge(world * vec2(${f(WEATHER_NODES_PER_WORLD_X)}, ${f(WEATHER_NODES_PER_WORLD_Y)}), uReachMap);
+  }
+  float reachFogAlpha(vec2 world) {
+    if (uReachFogBand.z <= 0.0) return 0.0;
+    vec2 texel = clamp((world - uReachFogBand.xy) / vec2(${f(2 * TILE_HALF_W)}, ${f(TILE_HALF_H)}),
+      vec2(0.5), uReachFogBand.zw - 0.5);
+    return textureLod(uReachFog, texel * uReachFogTexel, 0.0).a;
+  }
   float weatherReach(vec2 world) {
-    float reach = mapEdge(world * vec2(${f(WEATHER_NODES_PER_WORLD_X)}, ${f(WEATHER_NODES_PER_WORLD_Y)}), uReachMap);
-    if (uReachFogBand.z > 0.0 && reach > 0.0) {
-      vec2 texel = clamp((world - uReachFogBand.xy) / vec2(${f(2 * TILE_HALF_W)}, ${f(TILE_HALF_H)}),
-        vec2(0.5), uReachFogBand.zw - 0.5);
-      float fog = textureLod(uReachFog, texel * uReachFogTexel, 0.0).a;
-      reach *= 1.0 - smoothstep(${f(FOG_EXPLORED_ALPHA / BYTE_MAX)}, ${f(FOG_UNEXPLORED_ALPHA / BYTE_MAX)}, fog);
-    }
-    return reach;
+    float reach = reachEdge(world);
+    if (reach <= 0.0) return 0.0;
+    return reach * (1.0 - smoothstep(${f(FOG_EXPLORED_ALPHA / BYTE_MAX)}, ${f(FOG_UNEXPLORED_ALPHA / BYTE_MAX)}, reachFogAlpha(world)));
+  }
+  float sightReach(vec2 world) {
+    return reachEdge(world) * (1.0 - smoothstep(0.0, ${f(FOG_EXPLORED_ALPHA / BYTE_MAX)}, reachFogAlpha(world)));
   }
 `;
 

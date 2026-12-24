@@ -5,9 +5,11 @@ import { type ModifierState, matchesMouseBinding } from '@open-northland/ui/keyb
 import { canvasToClient } from '@open-northland/ui/layout/geometry';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import {
+  buildingTypeOf,
   holdsHaulFlagPost,
   isSettler,
   isVehicle,
+  ownerPlayerOf,
   papersRuleEnabled,
   type SnapshotEntity,
   settlerJobType,
@@ -215,6 +217,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     pinTradeShip: (id) => pickMode.arm({ kind: 'trade-ship', trader: id }),
     selectEntity: (id) => applySelection([id], false),
     armPick: (mode) => pickMode.arm(mode),
+    armSandstorm: (building) => armSandstorm(building),
     armedPick: () => pickMode.armed(),
     selectGroup: (ids) => applySelection(ids, false),
     answered,
@@ -257,6 +260,15 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
   const nodeAt = (clientX: number, clientY: number): Tile => {
     const w = toWorld(clientX, clientY);
     return worldToTile(w.x, w.y, opts.elevation);
+  };
+
+  const armSandstorm = (building: number): void => {
+    const house = entityById(opts.snapshot(), building);
+    const type = house === undefined ? undefined : buildingTypeOf(house);
+    const player = house === undefined ? undefined : ownerPlayerOf(house);
+    const power = opts.content.buildings.find((each) => each.typeId === type)?.sandstorm;
+    if (power === undefined || player === undefined) return;
+    pickMode.arm({ kind: 'sandstorm', building, player, radius: power.radius });
   };
 
   const clickHits = createClickHits({
@@ -773,7 +785,11 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     focusedIds: () => chrome.focusedIds(),
     groupNumbers: controlGroups.numbers,
     controlGroupMembers: controlGroups.members,
-    rangeRings: () => rangeRings(opts.snapshot()),
+    rangeRings: (pointer) => {
+      const rings = rangeRings(opts.snapshot());
+      const storm = pointer === null ? null : pickMode.stormRing(pointer.clientX, pointer.clientY);
+      return storm === null ? rings : [...rings, storm];
+    },
     orderPaths: orderLines.shown,
     orderMarkers: orderMarkers.live,
     targetFlashes: targetFlashes.live,
@@ -795,6 +811,9 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     signpostPlacementActive: pickMode.signpostActive,
     workFlagPlacementActive: pickMode.flagActive,
     rallyPickActive: pickMode.rallyActive,
+    armSandstorm,
+    sandstormArmed: () => pickMode.armed()?.kind === 'sandstorm',
+    cancelPick: pickMode.cancel,
     windowOpen: chrome.windowOpen,
     claimsEscape: () =>
       chrome.actions().state().mode !== 'closed' ||

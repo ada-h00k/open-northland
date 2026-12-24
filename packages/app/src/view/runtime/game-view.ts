@@ -153,6 +153,7 @@ import { createGroundMarkers, type LoadMarkerObjects } from '../script/ground-ma
 import { createScriptMarkers } from '../script/markers.js';
 import { createScriptMusic, type MapSoundtrack } from '../script/music.js';
 import { createScriptPresentation } from '../script/presentation.js';
+import { sandstormButton } from '../script/sandstorm-button.js';
 import { createScriptSounds } from '../script/sounds.js';
 import { installSpectatorKeys } from '../spectator-keys.js';
 import { createShortfallLook } from '../speed-shortfall.js';
@@ -731,7 +732,14 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     let selectEntity: ((id: number) => void) | null = null;
     let unitSelection: Pick<
       UnitControls,
-      'select' | 'selectedIds' | 'selectionVersion' | 'ownWallsAt' | 'panelModelContext'
+      | 'select'
+      | 'selectedIds'
+      | 'selectionVersion'
+      | 'ownWallsAt'
+      | 'panelModelContext'
+      | 'armSandstorm'
+      | 'sandstormArmed'
+      | 'cancelPick'
     > | null = null;
     /** Selects what a window's list names, bringing a single one into view when `show` asks for it. */
     const selectListed = (ids: readonly number[], show: boolean, on: ScreenPoint | null = null): void => {
@@ -1228,6 +1236,13 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       bindings: keyBindings,
       hold: holdPause(PAUSE_HOLDER_QUESTION),
       cue: uiCue,
+      sandstorm: sandstormButton({
+        content: host.content,
+        goods: host.content,
+        snapshot: () => host.snapshot(),
+        seat: () => (viewer.wholeMap() ? null : viewer.seat()),
+        controls: () => unitSelection,
+      }),
     });
     cleanup.push(...scriptHud.disposers);
     const modeTitle = deps.modeTitle ?? null;

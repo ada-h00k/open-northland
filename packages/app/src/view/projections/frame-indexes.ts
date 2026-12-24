@@ -34,6 +34,7 @@ import {
 } from '@open-northland/world/game/snapshot/index';
 import { readMinimapIndexes } from '@open-northland/world-view/minimap/dots';
 import { standingNodesRevision } from '@open-northland/world-view/minimap/live-objects';
+import { ownedBuildingsOfType } from '../../hud/details-panel/model/index.js';
 import { armyTalliesOf, seatStandings } from '../../hud/summary/standings.js';
 import { restingBuildingsOf } from '../../hud/tool-panel/messages/workshop-stalls.js';
 import { assistantBookingsOf } from '../assistant/bookings.js';
@@ -111,6 +112,9 @@ export const FRAME_INDEX_READERS: readonly AppFrameIndexReader[] = [
   { name: 'temples', read: (snapshot) => entitiesWith(snapshot, 'TempleFire') },
   { name: 'priests with oil', read: (snapshot) => entitiesWith(snapshot, 'BlessingOil') },
   { name: 'invulnerable seats', read: (snapshot) => entitiesWith(snapshot, 'InvulnerableSeats') },
+  // The storm layer and the weather read the storms every frame, the Actions sheet the seat's pyramids.
+  { name: 'sandstorms', read: (snapshot) => entitiesWith(snapshot, 'Sandstorm') },
+  { name: 'buildings by owner', read: (snapshot) => ownedBuildingsOfType(snapshot, NO_SEAT, NO_TYPE) },
   { name: 'actors', read: (snapshot) => actorIdsOf(snapshot) },
   { name: 'minimap layers', read: (snapshot) => readMinimapIndexes(snapshot) },
   { name: 'minimap standing nodes', read: (snapshot) => standingNodesRevision(snapshot, NO_GOODS) },

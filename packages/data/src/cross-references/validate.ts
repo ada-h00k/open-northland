@@ -136,6 +136,9 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
           errors.push(`building "${b.id}" nation recipe references unknown goodType ${io.goodType}`);
       }
     }
+    const charge = b.sandstorm?.chargeGood;
+    if (charge !== undefined && !b.recipes.some((r) => r.outputs.some((out) => out.goodType === charge)))
+      errors.push(`building "${b.id}" charges its sandstorm with goodType ${charge}, which it does not make`);
     if (b.refillsOwnStock && b.recipes.length > 0)
       errors.push(`building "${b.id}" refills its own stock and also carries a recipe`);
   }

@@ -483,6 +483,7 @@ export const enGame = {
       placeSignpost: 'Place signpost',
       bombard: 'Bombard',
       rallyPoint: 'Set rally point',
+      sandstorm: 'Call the storm',
       coinDrill: 'Drill for coins',
       tooManyUnits: 'Too many units',
       noFreePlaces: 'No free places',
@@ -497,6 +498,7 @@ export const enGame = {
       cannotPinShip: 'Cannot pin this ship',
       cannotMoorHere: 'Cannot moor here',
       cannotPlaceSignpost: 'No signpost here',
+      noFighterNear: 'None of our fighters nearby',
     },
     statuses: {
       ordered: 'Following an order',
@@ -570,6 +572,11 @@ export const enGame = {
       chilled: {
         title: 'Chilled',
         text: 'Walks, fights and works {pct}% slower. More frost blows can freeze them.',
+      },
+      sandBlown: {
+        title: 'In a sandstorm',
+        text: 'Walks {walk}% and attacks {attack}% slower.',
+        until: 'Passes once they leave the storm.',
       },
       faithless: {
         title: 'No Religion',
@@ -654,6 +661,7 @@ export const enGame = {
       misc: 'Equipment',
     },
     construction: {
+      atLimit: 'Limit per player reached',
       search: 'Search buildings…',
       searchPlaceholder: 'Search…',
       noMatches: 'No matching buildings',
@@ -1450,6 +1458,14 @@ export const enGame = {
       keepMoreTooltip: 'Keep more · Shift: by 10 · Ctrl: {max}',
       remove: 'Remove the transfer',
       removeLabel: 'Remove the transfer: {good}',
+    },
+    sandstorm: {
+      name: 'Sandstorm',
+      call: 'Choose where it strikes',
+      hint: 'Fighters in its reach, ours too, walk {walk}% and attack {attack}% slower for {seconds} s. It strikes only where one of our fighters stands nearby.',
+      charging: 'Charged: {pct}%',
+      ready: 'Ready to be called',
+      notice: 'Fighters in its reach walk and attack much slower',
     },
     mapButtons: {
       cost: 'Costs: {cost}',

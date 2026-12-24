@@ -105,6 +105,34 @@ it('lists a house a script allowed while the world is paused, once the answer la
   }
 });
 
+it('says on a card that its house has reached the limit, and on no other locked one', () => {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 40, 33));
+  const entry = (typeId: number, availability: BuildingAvailability): MenuBuildingEntry => ({
+    typeId,
+    label: `#${typeId}`,
+    kind: 'work',
+    cost: [],
+    trades: [],
+    availability: () => availability,
+  });
+  const plane = document.createElement('div');
+  document.body.append(plane);
+  const window = createConstructionWindow(
+    windowDeps(plane, [entry(FARM, { kind: 'atLimit' }), entry(HEADQUARTERS, { kind: 'locked' })]),
+  );
+  try {
+    window.update({ tick: 8, player: 0, population: 0, jobs: [], stocks: [] });
+    window.toggle();
+    const cards = [...plane.querySelectorAll('.on-bcard')];
+    expect(cards).toHaveLength(2);
+    expect(cards.map((card) => card.textContent?.includes(messages().hud.construction.atLimit))).toEqual(
+      cards.map((card) => card.textContent?.includes(`#${FARM}`)),
+    );
+  } finally {
+    window.dispose();
+  }
+});
+
 it("lists a paper's house in each of its looks and spends the plan on the one picked", () => {
   const plane = document.createElement('div');
   document.body.append(plane);

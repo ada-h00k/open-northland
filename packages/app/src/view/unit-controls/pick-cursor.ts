@@ -6,6 +6,7 @@ const PICK_CURSORS: Readonly<Record<PickMode['kind'], CursorState>> = {
   'workplace-or-flag': 'work',
   'work-area': 'work',
   'rally-point': 'work',
+  sandstorm: 'crosshair',
   home: 'crosshair',
   'building-site': 'build',
   'learning-place': 'crosshair',

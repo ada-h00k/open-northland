@@ -62,6 +62,7 @@ export const deContent = {
     work_bakery_01: 'Bäckerei (Stufe 2)',
     work_brewery: 'Brauerei',
     work_drying_house: 'Dörrhaus',
+    work_pyramid: 'Pyramide des Seth',
     work_animal_farm: 'Viehzüchterei',
     work_tailor_00: 'Näherei (Stufe 1)',
     work_tailor_01: 'Näherei (Stufe 2)',
@@ -104,6 +105,10 @@ export const deContent = {
     wonder_8th_wonder: '8. Wunder',
     defence_wall: 'Mauer',
   },
+  houseHelp: {
+    work_pyramid:
+      'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe aller Kämpfer verlangsamt, auch unserer eigenen. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht.',
+  },
   goodHelp: {
     parchment:
       'Pergament fertigt der Näher in der Näherei (Stufe 2) aus Leder, sobald er die Erfahrung für einen Waffenrock hat. Ein Arbeiter, der es trägt, sammelt bei jeder Arbeit seines Berufs mehr Erfahrung, bis es verbraucht ist. Es nutzt sich mit der hinzugefügten Erfahrung ab und reicht so in jedem Beruf gleich lange. Kampferfahrung zählt nicht.',
@@ -115,6 +120,8 @@ export const deContent = {
       'Den Rindenhauttrank braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, sobald ihn ein Pfeil verwundet. Seine Haut wird dann hart wie Rinde, und eine Zeit lang prallen die meisten Pfeile ohne Schaden von ihm ab. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt.',
     spice:
       'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
+    wrath_of_set:
+      'Den Zorn des Seth weckt nur der ägyptische Priester in der Pyramide des Seth, wofür er Öl verbrennt. Er liegt nie im Lager: Er lädt die Pyramide auf, und eine volle Ladung beschwört einen Sandsturm.',
   },
   goods: {
     wood: 'Holz',
@@ -187,6 +194,7 @@ export const deContent = {
     balm_heal: 'Heilbalsam',
     parchment: 'Pergament',
     spice: 'Gewürze',
+    wrath_of_set: 'Zorn des Seth',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -1307,6 +1315,12 @@ export const deContent = {
       title: 'Pergament',
       summary:
         'Zwei Reihen Abbauer fällen die gleichen Bäume. Die nördliche Reihe trägt je ein Pergament und sammelt bei jedem Baum mehr Erfahrung; die südliche arbeitet ohne. Öffne einen Abbauer, um sein Abbau - Holz zu vergleichen, und sieh zu, wie sich das Pergament in seiner Tasche abnutzt. Darunter liegen Haufen von einem bis fünf Pergamenten.',
+    },
+    sandstorm: {
+      title: 'Sandsturm',
+      summary:
+        'Zwei gleiche Gefechte. Über dem westlichen liegt ein Sandsturm: Seine Kämpfer gehen und schlagen halb so schnell und verlieren viel weniger Gesundheit. Mit den vollen Spieldaten steht im Süden eine geladene Pyramide des Seth, sodass sich über Aktionen ein weiterer Sturm beschwören lässt.',
+      stages: { fights: 'Gefechte', pyramid: 'Pyramide' },
     },
     'healing-balm': {
       title: 'Heilbalsam',

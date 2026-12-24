@@ -13,6 +13,7 @@ const IDLE: BuildingStatusInputs = {
   workDetail: null,
   families: null,
   blessing: null,
+  stormReady: false,
 };
 
 const read = (

@@ -3,7 +3,8 @@
 import { type PlayerCommand, type ShownButton, TICKS_PER_SECOND } from '@open-northland/sim';
 import { DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mountScriptButtons, type ScriptButtons } from '../../../src/view/script/buttons.js';
+import { SANDSTORM_BUTTON } from '../../../src/hud/dom/map-buttons/rows.js';
+import { mountScriptButtons, type OwnButton, type ScriptButtons } from '../../../src/view/script/buttons.js';
 
 const SEAT = 0;
 const CALL = 4;
@@ -32,7 +33,12 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function mount(first: readonly ShownButton[], canCommand = true, modalOpen = false) {
+async function mount(
+  first: readonly ShownButton[],
+  canCommand = true,
+  modalOpen = false,
+  sandstorm: () => OwnButton | null = () => null,
+) {
   let held = first;
   const submitted: PlayerCommand[] = [];
   const cues: string[] = [];
@@ -48,6 +54,7 @@ async function mount(first: readonly ShownButton[], canCommand = true, modalOpen
     submit: (command) => submitted.push(command),
     bindings: DEFAULT_KEY_BINDINGS,
     cue: (cue) => cues.push(cue),
+    sandstorm,
   });
   mounted = buttons;
   let tick = 0;
@@ -71,6 +78,42 @@ async function mount(first: readonly ShownButton[], canCommand = true, modalOpen
     },
   };
 }
+
+describe("the sandstorm of the seat's own house", () => {
+  const storm = (pct: number, press: () => void): OwnButton => ({
+    row: {
+      button: SANDSTORM_BUTTON,
+      caption: 'Sandstorm',
+      hint: null,
+      icon: 'whirlwind',
+      locked: false,
+      lockReason: null,
+      waitSeconds: 0,
+      cost: [],
+      payable: true,
+      charge: { pct, ready: pct === 100 },
+      armed: false,
+    },
+    press,
+  });
+
+  it('follows the map buttons, shows its charge and takes a press only once full, sending no command', async () => {
+    const pressed = vi.fn();
+    let own: OwnButton | null = null;
+    const view = await mount([shown(CALL, { pinned: true })], true, false, () => own);
+    expect(view.control(SANDSTORM_BUTTON)).toBeNull();
+    own = storm(40, pressed);
+    await view.frame();
+    expect(view.control(SANDSTORM_BUTTON)?.textContent).toContain('40%');
+    view.control(SANDSTORM_BUTTON)?.click();
+    expect(pressed).not.toHaveBeenCalled();
+    own = storm(100, pressed);
+    await view.frame();
+    view.control(SANDSTORM_BUTTON)?.click();
+    expect(pressed).toHaveBeenCalledOnce();
+    expect(view.submitted).toEqual([]);
+  });
+});
 
 describe("the buttons a map shows the viewer's seat", () => {
   it('lists them and sends a press of one that takes it, refusing a locked one', async () => {

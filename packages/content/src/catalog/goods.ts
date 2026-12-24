@@ -24,6 +24,7 @@ import {
   GOOD_PROVISIONS,
   GOOD_SPICE,
   GOOD_THROWING_AXE,
+  GOOD_WRATH_OF_SET,
 } from './ids/economy/goods.js';
 
 export interface CatalogGood {
@@ -194,6 +195,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   { typeId: GOOD_THROWING_AXE, id: 'throwing_axe', name: 'Throwing axe', storable: true },
   { typeId: GOOD_CROSSBOW, id: 'crossbow', name: 'Crossbow', storable: true },
   // Real goodtypes, but herded, driven or sentinel rather than warehoused, so no stock slot and no icon.
+  { typeId: GOOD_WRATH_OF_SET, id: 'wrath_of_set', name: 'Wrath of Set', storable: false },
   { typeId: 156, id: 'prey', name: 'Game', storable: false },
   { typeId: 157, id: 'sheep', name: 'Sheep', storable: false },
   { typeId: 158, id: 'cattle', name: 'Ox', storable: false },

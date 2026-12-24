@@ -62,6 +62,7 @@ export const itContent = {
     work_bakery_01: 'Bottega del fornaio 2',
     work_brewery: 'Distilleria',
     work_drying_house: 'Essiccatoio',
+    work_pyramid: 'Piramide di Seth',
     work_animal_farm: 'Allevamento',
     work_tailor_00: 'Bottega del sarto 1',
     work_tailor_01: 'Bottega del sarto 2',
@@ -105,6 +106,10 @@ export const itContent = {
     wonder_8th_wonder: 'Ottava meraviglia',
     defence_wall: 'Muro difensivo',
   },
+  houseHelp: {
+    work_pyramid:
+      "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi di tutti i combattenti, anche dei nostri. Colpisce solo dove c'è un nostro combattente nei paraggi.",
+  },
   goodHelp: {
     parchment:
       "La Pergamena la fa il Sarto nella Bottega del sarto 2 con il cuoio, quando ha l'esperienza che serve per una tunica. Un lavoratore che la porta guadagna più esperienza da ogni lavoro del suo mestiere finché non si consuma. Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere. L'esperienza di combattimento non conta.",
@@ -116,6 +121,8 @@ export const itContent = {
       "La pozione pelle di corteccia è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. La sua pelle si indurisce allora come corteccia e per un po' la maggior parte delle frecce rimbalza su di lui senza danno. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre.",
     spice:
       "Solo l'essiccatore saraceno ed egizio prepara le spezie, dalle erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
+    wrath_of_set:
+      "L'Ira di Seth la risveglia solo il sacerdote egizio, nella Piramide di Seth, bruciando olio. Non sta mai in un magazzino: carica la piramide, e una carica piena evoca una tempesta di sabbia.",
   },
   goods: {
     wood: 'Legno',
@@ -188,6 +195,7 @@ export const itContent = {
     balm_heal: 'Balsamo curativo',
     parchment: 'Pergamena',
     spice: 'Spezie',
+    wrath_of_set: 'Ira di Seth',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -1311,6 +1319,12 @@ export const itContent = {
       title: 'Pergamena',
       summary:
         'Due file di estrattori abbattono gli stessi alberi. La fila a nord porta una Pergamena ciascuno e da ogni albero guadagna più esperienza; quella a sud lavora senza. Apri un estrattore per confrontare la sua Estrazione - Legno e guarda la Pergamena consumarsi nella sua borsa. Più in basso ci sono mucchi da una a cinque Pergamene.',
+    },
+    sandstorm: {
+      title: 'Tempesta di sabbia',
+      summary:
+        "Due scontri uguali. Su quello a ovest c'è una tempesta di sabbia: i suoi combattenti camminano e colpiscono a metà velocità e perdono molta meno salute. Con i dati completi del gioco a sud c'è una Piramide di Seth carica, così da Azioni si può evocare un'altra tempesta.",
+      stages: { fights: 'Scontri', pyramid: 'Piramide' },
     },
     'healing-balm': {
       title: 'Balsamo curativo',

@@ -476,6 +476,7 @@ export const plGame = {
       placeSignpost: 'Postaw drogowskaz',
       bombard: 'Ostrzelaj',
       rallyPoint: 'Ustaw punkt zbiórki',
+      sandstorm: 'Przywołaj burzę',
       coinDrill: 'Musztra',
       tooManyUnits: 'Za dużo jednostek',
       noFreePlaces: 'Brak wolnych miejsc',
@@ -490,6 +491,7 @@ export const plGame = {
       cannotPinShip: 'Tego statku nie da się przypiąć',
       cannotMoorHere: 'Nie da się tu przybić',
       cannotPlaceSignpost: 'Tu nie stanie drogowskaz',
+      noFighterNear: 'W pobliżu brak naszego wojownika',
     },
     statuses: {
       ordered: 'Idzie na rozkaz',
@@ -562,6 +564,11 @@ export const plGame = {
       chilled: {
         title: 'Wychłodzony',
         text: 'Chodzi, walczy i pracuje o {pct}% wolniej. Kolejne mroźne ciosy mogą go zamrozić.',
+      },
+      sandBlown: {
+        title: 'W burzy piaskowej',
+        text: 'Chodzi o {walk}% i atakuje o {attack}% wolniej.',
+        until: 'Mija po wyjściu z burzy.',
       },
       faithless: {
         title: 'Brak Religii',
@@ -638,6 +645,7 @@ export const plGame = {
       misc: 'Ekwipunek',
     },
     construction: {
+      atLimit: 'Osiągnięty limit na gracza',
       search: 'Szukaj budynku…',
       searchPlaceholder: 'Szukaj…',
       noMatches: 'Brak pasujących budynków',
@@ -1429,6 +1437,14 @@ export const plGame = {
       keepMoreTooltip: 'Zostaw więcej · Shift: o 10 · Ctrl: {max}',
       remove: 'Usuń przewóz',
       removeLabel: 'Usuń przewóz: {good}',
+    },
+    sandstorm: {
+      name: 'Burza piaskowa',
+      call: 'Wskaż miejsce, w które ma uderzyć',
+      hint: 'Wojownicy w jej zasięgu, także nasi, chodzą o {walk}% i atakują o {attack}% wolniej przez {seconds} s. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik.',
+      charging: 'Naładowanie: {pct}%',
+      ready: 'Gotowa do przywołania',
+      notice: 'Wojownicy w jej zasięgu chodzą i atakują znacznie wolniej',
     },
     mapButtons: {
       cost: 'Koszt: {cost}',

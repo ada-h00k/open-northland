@@ -62,6 +62,7 @@ import {
   type UnitPanelModelContext,
 } from './context.js';
 import type { RefusableOrders, SeatControl } from './settler-household.js';
+import { type StormChargeModel, stormChargeModel } from './storm-charge.js';
 import { type TempleFireModel, templeBlessing, templeFireModel } from './temple-fire.js';
 import { offerSide, type TradeOfferSide } from './trade.js';
 import { workStatusDetail } from './work-status.js';
@@ -206,6 +207,8 @@ export interface BuildingPanelModel extends RefusableOrders {
   readonly production: ProductionModel | null;
   /** The fire the owner of a temple with priests may put out, null for any other house and a foreign one. */
   readonly templeFire: TempleFireModel | null;
+  /** What an own finished house that calls sandstorms has stirred up; null for any other. */
+  readonly stormCharge: StormChargeModel | null;
   readonly stock: readonly StockRow[];
   readonly stockLayout: StockLayout;
   readonly homeQuality: HomeQualityModel | null;
@@ -655,6 +658,7 @@ function statusReadOf(
     garrison: site ? null : garrisonPosts(ctx, snapshot, def, ent.id),
     workDetail: work === undefined ? null : workStatusDetail(ctx, work),
     families: def?.kind === 'home' && !site ? (homeFamiliesOf(snapshot, ent.id)?.length ?? 0) : null,
+    stormReady: !foreign && !site && stormChargeModel(ctx, def, ent)?.ready === true,
     blessing: foreign || site ? null : templeBlessing(ent, staffOf(snapshot, ent.id)),
   };
   return { status: buildingStatus(inputs), inputs, work };
@@ -756,6 +760,7 @@ export function buildingPanelModel(
     crew,
     production: foreign || site ? null : productionModel(ctx, snapshot, def, ent),
     templeFire: foreign || site ? null : templeFireModel(ent),
+    stormCharge: foreign || site ? null : stormChargeModel(ctx, def, ent),
     stock,
     stockLayout: stockLayoutOf(def, stock),
     homeQuality:

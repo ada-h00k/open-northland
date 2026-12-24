@@ -3,11 +3,13 @@ import { buildWeatherField, type WeatherField } from '@open-northland/render';
 import {
   type AmbientWeatherNow,
   buildAmbientField,
+  type StormSand,
   variableWeather,
   WEATHER_DENSITY_FULL,
   WEATHER_KINDS,
   type WeatherRegionInput,
   winterWeather,
+  withStormSand,
 } from '@open-northland/render/data';
 import type { AmbientWeather } from './ambient-weather.js';
 
@@ -16,6 +18,8 @@ export interface WeatherFeed {
   write(region: WeatherRegionInput): void;
   /** Several writes in order with one rebuild, for restoring a saved or seeded list. */
   writeAll(regions: readonly WeatherRegionInput[]): void;
+  /** Once per frame: the sand the sandstorms blow over their own ground, on top of any other weather. */
+  setStorms(storms: readonly StormSand[]): void;
   /** Once per frame: moves the game's own weather along the game clock. */
   frame(gameSeconds: number): void;
 }
@@ -23,6 +27,10 @@ export interface WeatherFeed {
 /** The game's own weather moves the field in steps of this share of a level; the renderer fades
  *  between them. */
 const AMBIENT_LEVEL_STEP = 1 / 32;
+
+/** A sandstorm's strength moves the field in steps of this share, for the same reason. */
+const STORM_STRENGTH_STEP = 1 / 8;
+const NO_STORMS: readonly StormSand[] = [];
 
 const regionKey = (r: WeatherRegionInput): string =>
   `${r.weather}:${r.min.hx},${r.min.hy}:${r.max.hx},${r.max.hy}`;
@@ -64,11 +72,15 @@ export function createWeatherFeed(
 
   // A winter game lays its snow on the first frame, whatever falls then.
   let laid = !winter;
+  let storms = NO_STORMS;
+  let stormsKey = '';
 
   const rebuild = (): void => {
     laid = true;
     const authored = buildWeatherField([...regions.values(), ...over], nodesX, nodesY);
-    apply(own && ambient !== null ? buildAmbientField(ambient.sectors, now, winter, authored) : authored);
+    const field =
+      own && ambient !== null ? buildAmbientField(ambient.sectors, now, winter, authored) : authored;
+    apply(storms.length === 0 ? field : withStormSand(field, storms));
   };
   if (over.length > 0 || held !== null) rebuild();
   const retain = (region: WeatherRegionInput): void => {
@@ -84,6 +96,19 @@ export function createWeatherFeed(
     writeAll(list) {
       if (list.length === 0) return;
       for (const region of list) retain(region);
+      rebuild();
+    },
+    setStorms(blowing) {
+      const stepped = blowing.map((storm) => ({
+        ...storm,
+        strength: Math.round(storm.strength / STORM_STRENGTH_STEP) * STORM_STRENGTH_STEP,
+      }));
+      const key = stepped
+        .map((storm) => `${storm.hx},${storm.hy},${storm.radius},${storm.strength}`)
+        .join(';');
+      if (key === stormsKey) return;
+      stormsKey = key;
+      storms = stepped;
       rebuild();
     },
     frame(gameSeconds) {

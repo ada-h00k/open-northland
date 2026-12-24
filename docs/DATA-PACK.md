@@ -163,6 +163,15 @@ The pack's goods differ from the original's too:
   no house to work in. Their dryer (job 56 `dryer`), whom the herbalist leads to, dries spice from two
   herbs in the drying house (house type 57 `work drying house`), a copy of their brewery's record drawn
   with art of its own.
+- Every nation has a priest (job 59 `priest`), and the Egyptian druid leads to the trade with 40 works of
+  alchemy (`needforjob 59 40 57`). Up to three work in the Egyptian pyramid (house type 60 `work pyramid`, the
+  record `egypt pyramid`), each batch one holy oil turned into one `wrath_of_set` (good 82) by action 99, a
+  clip of 600 ticks. That good never lies on a shelf: it charges the house. The house also waits for the good's
+  discovery, by a druid with 40 works (`needforgood 82 40 57`, `jobEnablesGood 30 82`).
+- A `[logichousetype]` record may carry two keys of ours. `logicmaxperplayer <n>` is the most houses of the
+  type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <seconds>
+  <walk pct> <attack pct>` lets the seat call a sandstorm once the house has made a full charge of the good:
+  within the radius, in map points, every seat's fighters walk and strike at those shares of their pace.
 - A `[goodtype]` record may carry `tribeProductionInputGoods <tribe> <goods...>` after its
   `productionInputGoods`: the input goods a house of that nation makes it from in place of the shared
   ones, each good named once per unit. The wanderer's amulet has one for the Saracens and one for the

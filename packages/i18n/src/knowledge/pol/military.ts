@@ -892,5 +892,34 @@ export const MILITARY: ArticleGroup = {
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
     },
+    {
+      id: 'sandstorm',
+      name: 'Burza piaskowa',
+      lead: 'Egipcjanie mogą przywołać burzę piaskową, gdy Kapłani naładują Piramidę Seta. Burza przedłuża starcie, więc Trucizna i Balsam Leczniczy mają czas zadziałać.',
+      blocks: [
+        {
+          h: 'Piramida Seta',
+        },
+        {
+          list: [
+            '[[building:work_pyramid|Piramida Seta]] to ostatni budynek Egipcjan i gracz może mieć tylko jedną. Otwiera ją pierwszy [[job:priest|Kapłan]], a zostać nim może tylko doświadczony [[job:druid|Druid]].',
+            'Pracuje w niej {{storm.priests}} Kapłanów i Tragarz. Kapłan spala naraz {{storm.oil}} szt. [[good:holy_oil|Oliwy]] i podnosi [[good:wrath_of_set|Gniew Seta]] o {{storm.step}}%. Bardziej doświadczony Kapłan zyskuje więcej z tej samej Oliwy.',
+            'Gdy ładunek jest pełny, Kapłani przestają spalać Oliwę.',
+          ],
+        },
+        {
+          h: 'Burza',
+        },
+        {
+          list: [
+            'Pełny ładunek pozwala przywołać burzę przyciskiem w Akcjach albo w panelu Piramidy, a potem kliknięciem na mapie. Uderza tylko tam, gdzie w jej zasięgu stoi nasz wojownik, i zużywa cały ładunek.',
+            'Przez {{storm.seconds}} s każdy wojownik w jej zasięgu, nasz też, chodzi o {{storm.walk}}% i atakuje o {{storm.attack}}% wolniej. Sięga na {{storm.radius}} hexów od środka. Cywilów nie spowalnia.',
+            'Nakładające się burze się nie sumują. Wojownik, który wyjdzie z burzy, odzyskuje tempo.',
+            'Przy wyłączonej pogodzie w ustawieniach burza też jest widoczna, tylko w prostszej postaci.',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
+    },
   ],
 };

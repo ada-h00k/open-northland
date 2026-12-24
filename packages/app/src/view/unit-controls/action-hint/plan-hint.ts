@@ -58,7 +58,8 @@ export type HintAction =
   | 'workArea'
   | 'placeSignpost'
   | 'bombard'
-  | 'rallyPoint';
+  | 'rallyPoint'
+  | 'sandstorm';
 
 /** Why a right click or an armed pick's press would do nothing or be refused, each exactly as the sim or
  *  the pick enforces it. */
@@ -75,7 +76,8 @@ export type HintRefusal =
   | 'cannotLoadAboard'
   | 'cannotPinShip'
   | 'cannotMoorHere'
-  | 'cannotPlaceSignpost';
+  | 'cannotPlaceSignpost'
+  | 'noFighterNear';
 
 /** The thing an order aims at, whose name the label puts before the verb. */
 export type HintTarget =

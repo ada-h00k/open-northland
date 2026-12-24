@@ -911,5 +911,34 @@ export const MILITARY: ArticleGroup = {
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
     },
+    {
+      id: 'sandstorm',
+      name: 'Tempesta di sabbia',
+      lead: 'Gli Egizi possono evocare una tempesta di sabbia quando i Sacerdoti hanno caricato la Piramide di Seth. La tempesta allunga lo scontro, così Veleno e Balsamo curativo hanno il tempo di agire.',
+      blocks: [
+        {
+          h: 'Piramide di Seth',
+        },
+        {
+          list: [
+            "La [[building:work_pyramid|Piramide di Seth]] è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. La sblocca il primo [[job:priest|Sacerdote]], e solo un [[job:druid|Druido]] esperto può diventarlo.",
+            "Ci lavorano {{storm.priests}} Sacerdoti e un trasportatore. Un Sacerdote brucia {{storm.oil}} [[good:holy_oil|Olio]] alla volta e aumenta l'[[good:wrath_of_set|Ira di Seth]] del {{storm.step}}%. Un Sacerdote più esperto ottiene di più dallo stesso Olio.",
+            'Quando la carica è piena, i Sacerdoti smettono di bruciare Olio.',
+          ],
+        },
+        {
+          h: 'La tempesta',
+        },
+        {
+          list: [
+            'Con la carica piena, evocala da Azioni o dal pannello della Piramide, poi fai clic sulla mappa. Si abbatte solo dove un nostro combattente è nel suo raggio e consuma tutta la carica.',
+            'Per {{storm.seconds}} s ogni combattente nel suo raggio, anche nostro, cammina il {{storm.walk}}% e attacca il {{storm.attack}}% più lentamente. Arriva a {{storm.radius}} esagoni dal centro. I civili non rallentano.',
+            'Più tempeste sovrapposte non si sommano. Chi esce dalla tempesta riprende il suo passo.',
+            'Anche con il meteo disattivato nelle impostazioni la tempesta si vede, in forma più semplice.',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
+    },
   ],
 };

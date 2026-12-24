@@ -472,6 +472,7 @@ export const chtGame = {
       placeSignpost: '放置路標',
       bombard: '砲擊',
       rallyPoint: '設定集結點',
+      sandstorm: '召喚沙塵暴',
       coinDrill: '操練',
       tooManyUnits: '單位過多',
       noFreePlaces: '沒有空位',
@@ -486,6 +487,7 @@ export const chtGame = {
       cannotPinShip: '無法指定這艘船',
       cannotMoorHere: '無法在此靠岸',
       cannotPlaceSignpost: '此處不能放置路標',
+      noFighterNear: '附近沒有我方戰士',
     },
     statuses: {
       ordered: '執行命令中',
@@ -553,6 +555,11 @@ export const chtGame = {
         text: '狂暴過後，攻擊慢 {attack}%，行走慢 {walk}%。',
       },
       chilled: { title: '受寒', text: '行走、戰鬥和工作慢 {pct}%。再受寒霜攻擊可能被冰凍。' },
+      sandBlown: {
+        title: '身處沙塵暴',
+        text: '行走慢 {walk}%，攻擊慢 {attack}%。',
+        until: '離開沙塵暴後消失。',
+      },
       faithless: {
         title: '信仰耗盡',
         text: '無法製作武器和護甲，因為它們要花信仰。',
@@ -616,6 +623,7 @@ export const chtGame = {
       misc: '裝備',
     },
     construction: {
+      atLimit: '已達每位玩家的上限',
       search: '搜尋建築…',
       searchPlaceholder: '搜尋…',
       noMatches: '沒有符合的建築',
@@ -1381,6 +1389,14 @@ export const chtGame = {
       keepMoreTooltip: '多保留一些 · Shift：每次 10 · Ctrl：{max}',
       remove: '移除運送項目',
       removeLabel: '移除運送項目：{good}',
+    },
+    sandstorm: {
+      name: '沙塵暴',
+      call: '選擇降臨的地點',
+      hint: '範圍內的戰士（包括我方）在 {seconds} 秒內行走慢 {walk}%、攻擊慢 {attack}%。只能降臨在附近有我方戰士的地方。',
+      charging: '已積蓄：{pct}%',
+      ready: '可以召喚',
+      notice: '範圍內的戰士行走和攻擊大幅變慢',
     },
     mapButtons: {
       cost: '花費：{cost}',

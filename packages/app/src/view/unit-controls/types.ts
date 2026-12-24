@@ -261,8 +261,11 @@ export interface UnitControls {
   /** Control-group member id → the numbers of its groups the map marks it with. */
   readonly groupNumbers: () => ReadonlyMap<number, readonly string[]>;
   readonly controlGroupMembers: () => ControlGroupMembers;
-  /** The range circles of the selection and of the settlers "Show Work Area" switched on. */
-  readonly rangeRings: () => readonly RangeRing[];
+  /** The range circles of the selection and of the settlers "Show Work Area" switched on, and the armed
+   *  sandstorm's round the client point (null off the world view). */
+  readonly rangeRings: (
+    pointer: { readonly clientX: number; readonly clientY: number } | null,
+  ) => readonly RangeRing[];
   /** The queued orders and patrols of the selected units, one path per band sent together; undefined unless
    *  Shift is held. */
   readonly orderPaths: () => readonly OrderPath[] | undefined;
@@ -286,6 +289,11 @@ export interface UnitControls {
   readonly workFlagPlacementActive: () => boolean;
   /** A barracks' rally-point pick is armed: the rally banner follows the cursor. */
   readonly rallyPickActive: () => boolean;
+  /** Arm the aiming of the sandstorm `building` has charged. */
+  readonly armSandstorm: (building: number) => void;
+  readonly sandstormArmed: () => boolean;
+  /** Call the armed pick off. */
+  readonly cancelPick: () => void;
   /** True while an Escape would land here: the job list is open, a pick is armed or units are selected. */
   readonly claimsEscape: () => boolean;
   /** True while the trade window stands, which these controls close on Escape. */
