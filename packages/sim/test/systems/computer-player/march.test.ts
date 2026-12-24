@@ -26,6 +26,7 @@ import {
 } from '../../../src/index.js';
 import { type HalfCellNode, hexDistance, positionOfNode } from '../../../src/nav/halfcell.js';
 import {
+  ARCHERS_FOLLOW_TICKS,
   ASSAULT_RING_RADIUS_NODES,
   GATHER_MARCH_TIMEOUT_TICKS,
   GATHER_STANDOFF_NODES,
@@ -304,20 +305,31 @@ describe('military module - the wave gathers, then goes in', () => {
     expect(sentIn(sim, assault)).toEqual(band);
   });
 
-  it('goes in with whoever stands there once the wait for the stragglers runs out', () => {
+  it('goes in with half its men once the wait for the stragglers runs out, never with a vanguard', () => {
     const sim = marchSim();
     const band = pack(sim, BAND, SPEARMAN);
     const first = run(sim);
-    const [vanguard] = band;
-    if (vanguard === undefined) throw new Error('setup: no band');
-    arrive(sim, first, [vanguard]);
+    arrive(sim, first, band.slice(0, 1));
+    run(sim);
+    sim.world.mut(barracksOf(sim), WaveMarch).firstArrival = sim.tick - GATHER_WAIT_TICKS;
     run(sim);
     expect(march(sim).gatherAt).not.toBeNull();
 
-    sim.world.mut(barracksOf(sim), WaveMarch).firstArrival = sim.tick - GATHER_WAIT_TICKS;
+    arrive(sim, first, band.slice(0, Math.ceil(band.length / 2)));
     const assault = run(sim);
     expect(march(sim).gatherAt).toBeNull();
     expect(sentIn(sim, assault)).toEqual(band);
+  });
+
+  it('sends the front rank in first and its archers shortly behind', () => {
+    const sim = marchSim();
+    const front = pack(sim, BAND, SPEARMAN);
+    const archers = pack(sim, 2, BOWMAN);
+    arrive(sim, run(sim), [...front, ...archers]);
+    expect(sentIn(sim, run(sim))).toEqual(front);
+
+    sim.world.mut(barracksOf(sim), WaveMarch).since = sim.tick - ARCHERS_FOLLOW_TICKS;
+    expect(sentIn(sim, run(sim))).toEqual(expect.arrayContaining(archers));
   });
 
   it('gathers clear of the houses of the town it goes in on, whatever lone one stands by its own door', () => {

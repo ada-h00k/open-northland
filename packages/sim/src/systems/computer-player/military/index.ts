@@ -28,6 +28,7 @@ export {
 } from '../../ai-shared/military/defence/index.js';
 export { campaignObjective } from './campaign.js';
 export {
+  ARCHERS_FOLLOW_TICKS,
   GATHER_MARCH_TIMEOUT_TICKS,
   GATHER_STANDOFF_NODES,
   GATHER_TOWN_CLEARANCE_HEX,

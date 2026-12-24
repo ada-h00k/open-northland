@@ -41,6 +41,9 @@ export interface AssaultRule {
   readonly retreatCost: number;
   /** The part of the men at home a wave waits for at the door: the rest are out for gear and come after it. */
   readonly musterShare: Share;
+  /** Whether a wave goes in as one body: not before half of it has gathered, unless the march's time runs
+   *  out, and its archers behind the front rank (`military/march/index.ts`). */
+  readonly closedUp: boolean;
 }
 
 /** The hard seat's rule (authored). It sets out expecting to keep three men in four, and with most of its
@@ -51,6 +54,7 @@ const CAREFUL_ASSAULT: AssaultRule = {
   costLimit: 400,
   retreatCost: 1000,
   musterShare: { num: 3, den: 5 },
+  closedUp: true,
 };
 
 /** The lower levels' rule (authored): whatever band stands at the door sets out against an army up to about
@@ -59,6 +63,7 @@ const CARELESS_ASSAULT: AssaultRule = {
   costLimit: 8000,
   retreatCost: Number.POSITIVE_INFINITY,
   musterShare: { num: 0, den: 1 },
+  closedUp: false,
 };
 
 /**

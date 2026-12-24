@@ -11,13 +11,14 @@ import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
-import { weaponMix } from '../../../ai-shared/military/census.js';
+import { isRangedFighter, weaponMix } from '../../../ai-shared/military/census.js';
 import { anchorCentroid } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { vehicleAnchor } from '../../../footprint/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { VEHICLE_TARGET_SNAP_RADIUS } from '../../../vehicles/movement.js';
 import { seatBarracksOf } from '../../base.js';
+import { computerProfileOf } from '../../difficulty.js';
 import { ASSAULT_RING_RADIUS_NODES, meleeCoreFor, waveWorthy } from '../muster.js';
 import { crewedCatapults, PARK_RING_MAX_NODES, PARK_SPACING_NODES } from '../siege-crew.js';
 import { nodeOf } from './geometry.js';
@@ -45,6 +46,14 @@ const GATHER_QUORUM_PERCENT = 75;
 
 /** How long the wave waits at the gathering point for its stragglers, from its first man's arrival. */
 export const GATHER_WAIT_TICKS = 45 * TICKS_PER_SECOND;
+
+/** The share of a closed-up wave (percent) without whom it goes in on no wait but the march's timeout: the
+ *  men out for gear when it set out follow late, and would else die behind it a few at a time (authored). */
+const GATHER_CORE_PERCENT = 50;
+
+/** How long the wave's archers stay at the gathering point once it goes in: lighter dressed, they were
+ *  seen reaching the enemy's houses ahead of the front rank (authored). */
+export const ARCHERS_FOLLOW_TICKS = 10 * TICKS_PER_SECOND;
 
 /** How long the wave may take to gather at all, from setting out: a band held up on the way, or stuck in
  *  fights, goes in with whoever it has rather than stand forever. */
@@ -138,10 +147,12 @@ export function launchWave(
  * on an attack-move, so they fight what they meet; once {@link GATHER_QUORUM_PERCENT} of its men stand
  * there, or it has waited {@link GATHER_WAIT_TICKS} since the first arrived, or
  * {@link GATHER_MARCH_TIMEOUT_TICKS} since it set out, everybody goes in on `objective` as one group
- * attack-move, the catapults at its towers first (`siege.ts`). `field` holds the wave's men this decision
- * may count on; a man in a fight still belongs to it, anyone else has left it. A new `target` finds a new
- * gathering point for a wave still gathering and sends a wave already in at the new objective; a wave no
- * longer {@link waveWorthy} is spent: its men fall back to the muster. The cost is the wave's size.
+ * attack-move, the catapults at its towers first (`siege.ts`). A `closedUp` seat (`../../difficulty.ts`)
+ * waits for at least {@link GATHER_CORE_PERCENT} and sends the archers in {@link ARCHERS_FOLLOW_TICKS} later.
+ * `field` holds the wave's men this decision may count on; a man in a fight still belongs to it, anyone else
+ * has left it. A new `target` finds a new gathering point for a wave still gathering and sends a wave already
+ * in at the new objective; a wave no longer {@link waveWorthy} is spent: its men fall back to the muster. The
+ * cost is the wave's size.
  */
 export function advanceWave(
   world: World,
@@ -151,6 +162,7 @@ export function advanceWave(
   field: readonly Entity[],
 ): WaveDecision {
   const { barracks, player, target, objective } = aim;
+  const { closedUp } = computerProfileOf(world, player).army.assault;
   const held = world.tryGet(barracks, WaveMarch);
   if (held === undefined) return NO_WAVE;
   const inField = new Set(field);
@@ -170,7 +182,7 @@ export function advanceWave(
   const men = members.filter((e) => inField.has(e));
   const gatherAt = world.get(barracks, WaveMarch).gatherAt;
   if (gatherAt !== null) {
-    if (!gathered(world, ctx, terrain, barracks, members, gatherAt)) {
+    if (!gathered(world, ctx, terrain, barracks, members, gatherAt, closedUp ? GATHER_CORE_PERCENT : 0)) {
       const at = terrain.nodeAtClamped(gatherAt.hx, gatherAt.hy);
       return {
         commands: [
@@ -185,9 +197,13 @@ export function advanceWave(
     live.since = ctx.tick;
   }
   const { since } = world.get(barracks, WaveMarch);
+  const goingIn =
+    closedUp && ctx.tick - since < ARCHERS_FOLLOW_TICKS
+      ? men.filter((e) => !isRangedFighter(world, ctx, e))
+      : men;
   return {
     commands: [
-      ...asGroupOrder(ringOrders(world, terrain, men, objective)),
+      ...asGroupOrder(ringOrders(world, terrain, goingIn, objective)),
       ...siegeOrders(world, ctx, terrain, player, catapults, objective, since),
     ],
     active: true,
@@ -196,7 +212,8 @@ export function advanceWave(
 
 /**
  * Whether the gathering wave goes in: {@link GATHER_QUORUM_PERCENT} of `members` stand within the ring
- * around `gatherAt`, or a timeout has run out. Notes the first man's arrival, from which the wait runs.
+ * around `gatherAt`, or a timeout has run out, the wait's only with `corePercent` of them there. Notes the
+ * first man's arrival, from which the wait runs.
  */
 function gathered(
   world: World,
@@ -205,6 +222,7 @@ function gathered(
   barracks: Entity,
   members: readonly Entity[],
   gatherAt: HalfCellNode,
+  corePercent: number,
 ): boolean {
   const reach = ASSAULT_RING_RADIUS_NODES + GATHERED_SLACK_NODES;
   let arrived = 0;
@@ -216,7 +234,9 @@ function gathered(
   const firstArrival = world.get(barracks, WaveMarch).firstArrival;
   return (
     arrived * PERCENT >= members.length * GATHER_QUORUM_PERCENT ||
-    (firstArrival !== null && ctx.tick - firstArrival >= GATHER_WAIT_TICKS) ||
+    (firstArrival !== null &&
+      ctx.tick - firstArrival >= GATHER_WAIT_TICKS &&
+      arrived * PERCENT >= members.length * corePercent) ||
     ctx.tick - state.since >= GATHER_MARCH_TIMEOUT_TICKS
   );
 }
