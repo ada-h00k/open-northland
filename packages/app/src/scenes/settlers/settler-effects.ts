@@ -29,11 +29,11 @@ import type { SceneDefinition, StageOrder } from '../types.js';
  * exhausted bowman, a starving soldier, a chilled one, a frozen one, one the map's rules hold, one under
  * six states at once, which the strip sets in two columns, and one stunned for the whole scene. A smith with
  * no Religion left ends the row. The stage's buttons chill and freeze the cold ones again once their frost
- * has melted. The second row holds what thrown goods, poison, fire and draughts do, each lasting the whole
- * scene, and the rest of the map's rules. The temple's blessing has a scene of its own (`temple-priests`).
+ * has melted. The second row holds what thrown goods, poison, fire, draughts and a sandstorm do, each
+ * lasting the whole scene, and the rest of the map's rules. The temple's blessing has a scene of its own (`temple-priests`).
  */
 
-const MAP_W = 24;
+const MAP_W = 28;
 const MAP_H = 14;
 const ROW_Y = 4;
 const SECOND_ROW_Y = 8;
@@ -64,6 +64,7 @@ const SECOND_SLOT = {
   merry: 7,
   gifted: 8,
   ageless: 9,
+  blown: 10,
 } as const;
 const VIEW = {
   focus: { x: FIRST_X + STEP_X * (SLOT.faithless / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
@@ -78,6 +79,8 @@ const LASTING_TICKS = LASTING_SECONDS * TICKS_PER_SECOND;
 const POISON_PER_SECOND = 2;
 const FIRE_DAMAGE = 100;
 const MENDING_PER_SECOND = 2;
+/** A sandstorm small enough to hold one man of the row. */
+const STORM = { radius: 2, walkPacePct: 50, attackPacePct: 50 } as const;
 /** The share of a blow a body no longer raging takes: all of it. */
 const FULL_DAMAGE_PCT = 100;
 /** A bar with no deficit: full. */
@@ -103,6 +106,8 @@ const {
   Mending,
   Poison,
   Rage,
+  SandBlown,
+  Sandstorm,
   SettlerNeeds,
   frostAt,
   isFrozen,
@@ -207,7 +212,17 @@ function buildSecondRow(sim: Simulation): SecondRow {
   const ageless = man(CIVILIAN.boy, 'ageless');
   world.mut(ageless, Age).ticks = systems.CHILD_AGE_TICKS;
   setMissionBehaviour(world, ageless, MISSION_BEHAVIOUR.AGELESS, true);
-  return { rooted, poisoned, burning, raging, weakened, warded, mending, merry, gifted, ageless };
+  const blown = man(ARMED.shortSword, 'blown');
+  const eye = cellAnchorNode(columnOf(SECOND_SLOT.blown), SECOND_ROW_Y);
+  world.add(world.create(), Sandstorm, {
+    player: HUMAN_PLAYER,
+    hx: eye.hx,
+    hy: eye.hy,
+    startedAt: tick,
+    until,
+    ...STORM,
+  });
+  return { rooted, poisoned, burning, raging, weakened, warded, mending, merry, gifted, ageless, blown };
 }
 
 function build(sim: Simulation): void {
@@ -386,6 +401,8 @@ export const settlerEffectsScene: SceneDefinition = {
           world.tryGet(row.weakened, Rage)?.phase === 'spent' &&
           world.has(row.warded, ArrowWard) &&
           world.has(row.mending, Mending) &&
+          world.has(row.blown, SandBlown) &&
+          !world.has(row.ageless, SandBlown) &&
           (world.get(row.merry, SettlerNeeds).companyHeldThrough ?? 0) > sim.tick
         );
       },

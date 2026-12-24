@@ -39,7 +39,7 @@ const CREW_ROW = 6;
 const MOST_LOSS_SHARE = 0.75;
 const VIEW = { focus: { x: 17, y: 14 }, zoom: 0.8 } as const;
 
-const { Health, SandBlown, Sandstorm, Stance } = components;
+const { Health, SandBlown, Sandstorm, SettlerProgress, Stance } = components;
 
 interface Cast {
   readonly stormed: readonly Entity[];
@@ -64,9 +64,10 @@ function skirmish(sim: Simulation, x: number): Entity[] {
 }
 
 function standPyramid(sim: Simulation): void {
-  const type = sim.content.buildings.find((house) => house.sandstorm !== undefined)?.typeId;
-  if (type === undefined) return;
-  const pyramid = placeBuiltSandboxBuilding(sim, type, PYRAMID_AT.x, PYRAMID_AT.y, HUMAN_PLAYER, {
+  const type = sim.content.buildings.find((house) => house.sandstorm !== undefined);
+  if (type?.sandstorm === undefined) return;
+  const { chargeGood } = type.sandstorm;
+  const pyramid = placeBuiltSandboxBuilding(sim, type.typeId, PYRAMID_AT.x, PYRAMID_AT.y, HUMAN_PLAYER, {
     tribe: EGYPTIAN,
   });
   sim.enqueueSetup({ kind: 'debugFillStockpile', target: pyramid });
@@ -80,6 +81,8 @@ function standPyramid(sim: Simulation): void {
       HUMAN_PLAYER,
       EGYPTIAN,
     );
+    if (job === JOB_PRIEST)
+      sim.world.mut(person, SettlerProgress).learned = { job: [JOB_PRIEST], good: [chargeGood] };
     sim.enqueueSetup({ kind: 'assignWorker', entity: person, building: pyramid, jobPriority: [job] });
   }
 }
