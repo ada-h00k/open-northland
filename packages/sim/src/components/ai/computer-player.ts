@@ -198,21 +198,19 @@ export const SeatOffenders = defineComponent<{ offenders: SeatOffender[] }>('Sea
   simOnly: true,
 });
 
-/** A computer seat's civilian armed as a hunter while a zone of its settlement is desperate. */
+/** A computer seat's civilian armed as a hunter to drive off an enemy scout. */
 export interface MilitiaState {
-  /** The building whose zone he defends, and the leash his attack orders hold him to. */
-  zone: Entity;
+  /** The leash his attack orders hold him to. */
   leash: AttackLeash;
   /** The trade and the workplace he goes back to. */
   previousJob: number;
   previousWorkplace: Entity | null;
-  /** The tick he goes back to work unless his zone is desperate again, or his quarry back inside his
-   *  leash, before it. */
+  /** The tick he goes back to work unless his quarry is back inside his leash before it. */
   releaseTick: number;
-  /** The enemy scout he was armed to drive off, or null for a man armed against a desperate raid. */
-  quarry: Entity | null;
+  /** The enemy scout he was armed to drive off. */
+  quarry: Entity;
 }
 
-/** The computer seat's emergency militia, one per armed civilian (`ai-shared/military/defence/militia.ts`).
+/** The computer seat's scout chasers, one per armed civilian (`ai-shared/military/defence/militia.ts`).
  *  An extension of this engine: the original never arms its civilians. */
 export const Militia = defineComponent<MilitiaState>('Militia', 'combat');

@@ -7,7 +7,6 @@ import {
   JobAssignment,
   Militia,
   Position,
-  Projectile,
   Rider,
   SeatOffenders,
   Settler,
@@ -29,8 +28,6 @@ import {
 import { nodeOfPosition } from '../../../../../src/nav/halfcell.js';
 import {
   ALARM_MARGIN_NODES,
-  MILITIA_HOLD_TICKS,
-  MILITIA_PER_ZONE_MAX,
   SCOUT_CHASE_HOLD_TICKS,
   SCOUT_CHASERS_PER_SCOUT,
   THREAT_STAND_DOWN_MARGIN_NODES,
@@ -43,7 +40,6 @@ import {
   computerDecisionSlot,
   MILITARY_DECISION_PHASE,
 } from '../../../../../src/systems/computer-player/index.js';
-import { DEMOBILIZE_UNTIL_TICK } from '../../../../../src/systems/computer-player/workforce/demobilize.js';
 import { noteOffence } from '../../../../../src/systems/conflict/offenders.js';
 import { setAiControl } from '../../../../../src/systems/orders/ai.js';
 import { assignWorker } from '../../../../../src/systems/orders/work/employment.js';
@@ -80,12 +76,13 @@ const RAIDER_OFFSET = 12;
 const CARRIER_SEATS = 3;
 /** Far outside the headquarters' zone. */
 const ELSEWHERE = { x: 70, y: 80 };
-/** Enough people that the per-zone cap, not the seat's share of its people, binds. */
+/** Enough people that the cap per scout, not the seat's share of its people, binds. */
 const CROWD = 24;
 /** The seat's first defence decision while the computer player runs it. */
 const DEFENCE_TICK = computerDecisionSlot(SEAT) + MILITARY_DECISION_PHASE;
 /** The first of the seat's decisions after a militia armed at {@link DEFENCE_TICK} may stand down. */
-const STAND_DOWN_TICK = DEFENCE_TICK + decisionsOver(MILITIA_HOLD_TICKS) * COMPUTER_DECISION_INTERVAL_TICKS;
+const STAND_DOWN_TICK =
+  DEFENCE_TICK + decisionsOver(SCOUT_CHASE_HOLD_TICKS) * COMPUTER_DECISION_INTERVAL_TICKS;
 /** The handcart this file adds to the AI fixture, its vehicle job and its hitpoints. */
 const HANDCART = 1;
 const HANDCART_JOB = 50;
@@ -202,15 +199,6 @@ function shelterFull(sim: Simulation, hq: Entity, people: readonly Entity[]): En
   return people.slice(HQ_SHELTER_ROOM);
 }
 
-/** The computer player turns the soldiers a seat holds at the start into builders, so a fixture keeping
- *  its soldier spawns him once that window has passed and decides on a slot after it. */
-function pastStartSoldiers(sim: Simulation): void {
-  sim.run(DEMOBILIZE_UNTIL_TICK);
-}
-const LATE_DEFENCE_TICK =
-  DEFENCE_TICK +
-  Math.ceil(DEMOBILIZE_UNTIL_TICK / COMPUTER_DECISION_INTERVAL_TICKS) * COMPUTER_DECISION_INTERVAL_TICKS;
-
 function decide(sim: Simulation, tick = DEFENCE_TICK): void {
   settlementDefenceSystem(sim.world, { ...ctxOf(sim), tick });
 }
@@ -223,59 +211,21 @@ function band(sim: Simulation): number {
   return threatWatchNodes(ctxOf(sim), VIKING) + ALARM_MARGIN_NODES;
 }
 
-describe('computer defence - desperate militia', () => {
-  it('arms the people its rung shelters cannot hold against an overwhelming raid, up to the zone cap', () => {
+describe('computer defence - militia', () => {
+  it('arms nobody against a raid, however overwhelming', () => {
     const { sim, hq } = town();
     control(sim, 'computer');
-    const people = crowd(sim, CROWD);
-    shelterFull(sim, hq, people);
-    const raider = raiderIn(sim);
-    // The full shelter's claims as the decision finds them.
-    const outside = people.filter((e) => !sim.world.has(e, Sheltering));
+    shelterFull(sim, hq, crowd(sim, CROWD));
+    raiderIn(sim);
+    raiderIn(sim);
 
     decide(sim);
-
-    const armed = militia(sim);
-    expect(armed).toHaveLength(MILITIA_PER_ZONE_MAX);
-    for (const e of armed) {
-      expect(outside).toContain(e);
-      expect(sim.world.get(e, Settler).jobType).toBe(HUNTER);
-      expect(sim.world.get(e, AttackOrder).target).toBe(raider);
-      expect(sim.world.get(e, Militia).zone).toBe(hq);
-    }
-    // A second decision on the same zone arms nobody more.
     decide(sim, DEFENCE_TICK + COMPUTER_DECISION_INTERVAL_TICKS);
-    expect(militia(sim)).toEqual(armed);
 
-    // And the hunters shoot him.
-    const shooters = new Set<Entity>();
-    for (let t = 0; t < COMPUTER_DECISION_INTERVAL_TICKS && shooters.size === 0; t++) {
-      sim.step();
-      for (const shot of sim.world.query(Projectile)) {
-        const { source, target } = sim.world.get(shot, Projectile);
-        if (target === raider && armed.includes(source)) shooters.add(source);
-      }
-    }
-    expect(shooters.size).toBeGreaterThan(0);
-  });
-
-  it('arms nobody against a raid its soldiers roughly match, even with them already in the fight', () => {
-    const { sim, hq } = town();
-    pastStartSoldiers(sim);
-    control(sim, 'computer');
-    const soldier = spawn(sim, SPEARMAN, HQ_AT.x, HQ_AT.y + 6, SEAT);
-    shelterFull(sim, hq, crowd(sim, CROWD));
-    const raider = raiderIn(sim);
-
-    decide(sim, LATE_DEFENCE_TICK);
-    expect(militia(sim)).toEqual([]);
-
-    sim.world.add(soldier, AttackOrder, { target: raider });
-    decide(sim, LATE_DEFENCE_TICK + COMPUTER_DECISION_INTERVAL_TICKS);
     expect(militia(sim)).toEqual([]);
   });
 
-  it('puts a militiaman back to his trade and workplace, off any vehicle, once the zone has been safe the hold', () => {
+  it('puts a militiaman back to his trade and workplace, off any vehicle, once the scout has been gone the hold', () => {
     const { sim, hq } = town();
     const carriers = crowd(sim, CARRIER_SEATS);
     for (const e of carriers) {
@@ -289,10 +239,11 @@ describe('computer defence - desperate militia', () => {
     shelterFull(sim, hq, elsewhere);
     // Only now, so the computer player's own staffing leaves the setup as it is.
     control(sim, 'computer');
-    const raider = raiderIn(sim);
+    const scout = scoutAt(sim, hq, RAIDER_OFFSET);
     decide(sim);
     const armed = militia(sim);
-    expect(armed).toEqual(carriers);
+    expect(armed).toHaveLength(SCOUT_CHASERS_PER_SCOUT);
+    for (const e of armed) expect(carriers).toContain(e);
     for (const e of armed) expect(sim.world.has(e, JobAssignment)).toBe(false);
     // One of them rides a handcart meanwhile: he steps off it to take his post again.
     const [crew] = armed;
@@ -310,7 +261,7 @@ describe('computer defence - desperate militia', () => {
     boardRider(sim.world, crew, cart);
     expect(sim.world.has(crew, Position)).toBe(false);
 
-    sim.world.destroy(raider);
+    sim.world.destroy(scout);
     decide(sim, STAND_DOWN_TICK - COMPUTER_DECISION_INTERVAL_TICKS);
     expect(militia(sim)).toEqual(armed);
     decide(sim, STAND_DOWN_TICK);
@@ -335,11 +286,11 @@ describe('computer defence - desperate militia', () => {
       control(sim, 'computer');
       const people = crowd(sim, CROWD);
       shelterFull(sim, hq, people);
-      noteOffence(sim.world, ctxOf(sim), raiderIn(sim), SEAT);
+      noteOffence(sim.world, ctxOf(sim), scoutAt(sim, hq, RAIDER_OFFSET), SEAT);
       const trades = new Map(people.map((e) => [e, sim.world.get(e, Settler).jobType]));
       decide(sim);
       const armed = militia(sim);
-      expect(armed).toHaveLength(MILITIA_PER_ZONE_MAX);
+      expect(armed).toHaveLength(SCOUT_CHASERS_PER_SCOUT);
       expect([...sim.world.query(SeatOffenders)]).toHaveLength(1);
 
       setAiControl(sim.world, ctxOf(sim), handover);
@@ -362,23 +313,6 @@ describe('computer defence - desperate militia', () => {
 
       expect(militia(sim)).toEqual([]);
     }
-  });
-
-  it('keeps its militia through a save', () => {
-    const { sim, hq } = town();
-    control(sim, 'computer');
-    shelterFull(sim, hq, crowd(sim, CROWD));
-    raiderIn(sim);
-    scoutAt(sim, hq, RAIDER_OFFSET);
-    decide(sim);
-
-    const restored = restoreSimulation(parseSaveGame(JSON.parse(serializeSaveGame(exportSaveGame(sim)))), {
-      content: sim.content,
-      map: grassNodeMap(MAP.width, MAP.height),
-    });
-
-    expect(restored.hashState()).toBe(sim.hashState());
-    expect(militia(restored)).toEqual(militia(sim));
   });
 });
 

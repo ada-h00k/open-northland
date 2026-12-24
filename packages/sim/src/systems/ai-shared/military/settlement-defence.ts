@@ -24,7 +24,7 @@ import { peaceGroundFor } from '../../match/peace.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { militaryDecisionDue } from '../cadence.js';
-import { colonyGarrisons, homeBuildings } from '../home-roster.js';
+import { homeBuildings } from '../home-roster.js';
 import { isBuilt } from '../seat-roster.js';
 import { type ArmyCensus, takeCensus } from './census.js';
 import { assessSeatThreat, NO_THREAT } from './defence/danger.js';
@@ -163,7 +163,6 @@ function deriveSettlementDefence(
         owned,
         raiders,
         liveOffenders(world, player, ctx.tick),
-        new Set([...marching, ...claimed, ...colonyGarrisons(world, player)]),
         enemyGround,
       )
     : NO_THREAT;
@@ -369,7 +368,7 @@ export const settlementDefenceSystem: System = (world, ctx) => {
       ctx.commands.enqueue(aiCommand(seat.player, command, 'settlement-defence'));
     }
     answerIntruders(world, ctx, terrain, seat.player, plan.intruders.answers);
-    if (autonomous) musterMilitia(world, ctx, terrain, seat.player, plan.threat, plan.intruders.scoutChases);
+    if (autonomous) musterMilitia(world, ctx, terrain, seat.player, plan.intruders.scoutChases);
   }
 };
 

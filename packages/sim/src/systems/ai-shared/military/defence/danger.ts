@@ -1,7 +1,4 @@
-import { hexDistanceBetween } from '@open-northland/data';
 import {
-  Building,
-  DefenceMode,
   fightsPlayer,
   Health,
   MAX_PLAYERS,
@@ -17,19 +14,14 @@ import {
 import type { DeepReadonly, Entity, World } from '../../../../ecs/world.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { combatGridOf, playerBit } from '../../../conflict/combat-grid.js';
-import { towerPostFor } from '../../../conflict/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
-import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
-import { isAnimalTribe, isFighter, isScoutJob, shelterCapacityOf } from '../../../readviews/index.js';
+import { isAnimalTribe, isFighter, isScoutJob } from '../../../readviews/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
-import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import type { FogState } from '../../../vision/state.js';
-import { isBuilt } from '../../seat-roster.js';
 import { fighterWeaponClass } from '../census.js';
 import type { EnemyGround } from './enemy-ground.js';
-import { garrisonSlots } from './posts.js';
 import {
   insideBox,
   type Raider,
@@ -56,11 +48,6 @@ const WEAPON_DANGER = 10;
 const VEHICLE_DANGER = 10;
 const COMMANDED_VEHICLE_DANGER = 50;
 
-/** What a manned tower and a standing shelter inside a zone add to its defence: the original's danger
- *  values for a tower and a house, read here as the protection they give. Approximation. */
-const TOWER_DEFENCE = 40;
-const SHELTER_DEFENCE = 5;
-
 /** How many times its plain danger an enemy civilian who struck or robbed the seat weighs; a soldier or
  *  vehicle already weighs his own. Approximation: an offending civilian then weighs a soldier. */
 const OFFENDER_DANGER_MULTIPLIER = 10;
@@ -69,10 +56,6 @@ const OFFENDER_DANGER_MULTIPLIER = 10;
 export const DEFEND_DANGER_THRESHOLD = 6;
 /** What the original rounds the danger by before dividing it into soldiers wanted. */
 const SOLDIERS_WANTED_ROUNDING = 5;
-
-/** How many times its defence a zone's armed danger must pass to count as desperate: forces roughly a
- *  match for the seat's leave its civilians at work. Approximation. */
-const DESPERATE_DANGER_RATIO = 2;
 
 /** One enemy unit inside the settlement, where he stands and what he weighs. */
 export interface Intruder {
@@ -90,7 +73,7 @@ export interface Intruder {
   readonly armed: boolean;
 }
 
-/** One threatened building of the seat with the enemies inside its band and what stands against them. */
+/** One threatened building of the seat with the enemies inside its band. */
 export interface ZoneThreat {
   readonly anchor: Entity;
   readonly x: number;
@@ -99,12 +82,6 @@ export interface ZoneThreat {
   readonly radius: number;
   readonly intruders: readonly Intruder[];
   readonly danger: number;
-  /** The share of {@link danger} its armed intruders pose: soldiers, heroes and vehicles. */
-  readonly armedDanger: number;
-  readonly defence: number;
-  /** No standing shelter lies inside the zone, or one of them is already in defence mode: its people
-   *  have had their chance to take cover before any is armed. */
-  readonly sheltersRung: boolean;
 }
 
 /** The seat's threatened zones, ascending anchor id. */
@@ -132,30 +109,13 @@ export function unitDanger(world: World, ctx: SystemContext, e: Entity): number 
 }
 
 /**
- * What the seat's fighters add to every zone's defence: each the danger he would pose himself, by the
- * weights its enemies are weighed by. Every live fighter of the seat counts, whether idle, already in the
- * fight or still waiting for a weapon, but the men away (`away`: marching off, on a map-AI task or holding
- * a colony) and those holding a tower post, whose tower counts for them where it stands.
- */
-function fighterDefence(world: World, ctx: SystemContext, player: number, away: ReadonlySet<Entity>): number {
-  let defence = 0;
-  for (const e of ownedFightersOf(world, ctx.content, player)) {
-    if (away.has(e)) continue;
-    if (towerPostFor(world, ctx, e) !== null) continue;
-    defence += unitDanger(world, ctx, e);
-  }
-  return defence;
-}
-
-/**
  * Weigh the enemies inside `player`'s settlement: its loose enemy fighters near any building (`raiders`),
  * the enemy civilians walking in it and the offenders it remembers, each counted once, an offending
- * civilian {@link OFFENDER_DANGER_MULTIPLIER} times over. A zone's defence is the seat's fighters at home
- * ({@link fighterDefence}; `away` are those marching off), wherever they stand, and the manned towers and
- * standing shelters inside its band. An enemy on his own town's ground (`enemyGround`) is no intruder.
+ * civilian {@link OFFENDER_DANGER_MULTIPLIER} times over. An enemy on his own town's ground (`enemyGround`)
+ * is no intruder.
  *
  * Costs the raiders near the settlement, the enemy people inside its box (read off the combat grid's unit
- * layer) and the remembered offenders, times the seat's buildings and people only when someone is near.
+ * layer) and the remembered offenders, times the seat's buildings only when someone is near.
  */
 export function assessSeatThreat(
   world: World,
@@ -165,7 +125,6 @@ export function assessSeatThreat(
   owned: readonly Entity[],
   raiders: readonly Raider[],
   offenders: readonly DeepReadonly<SeatOffender>[],
-  away: ReadonlySet<Entity>,
   enemyGround: EnemyGround,
 ): SeatThreat {
   const intruders = intrudersOf(world, ctx, terrain, player, owned, raiders, offenders).filter(
@@ -173,26 +132,19 @@ export function assessSeatThreat(
   );
   if (intruders.length === 0) return NO_THREAT;
   const zones: ZoneThreat[] = [];
-  let soldiers: number | null = null;
-  let works: readonly DefenceWork[] | null = null;
   for (const anchor of owned) {
     const gauge = wallGaugeOf(world, ctx, terrain, anchor);
     const band = watchBandOf(world, ctx, anchor);
     let inside: Intruder[] | null = null;
     let danger = 0;
-    let armedDanger = 0;
     for (let k = 0; k < intruders.length; k++) {
       const i = intruders[k] as Intruder;
       if (gaugeDistanceWithin(terrain, gauge, band, i.x, i.y) === null) continue;
       if (inside === null) inside = [];
       inside.push(i);
       danger += i.danger;
-      if (i.armed) armedDanger += i.danger;
     }
     if (inside === null) continue;
-    soldiers ??= fighterDefence(world, ctx, player, away);
-    works ??= defenceWorksOf(world, ctx, terrain, owned);
-    const fortification = fortificationOf(works, gauge.x, gauge.y, band);
     zones.push({
       anchor,
       x: gauge.x,
@@ -200,9 +152,6 @@ export function assessSeatThreat(
       radius: band + gauge.span + THREAT_STAND_DOWN_MARGIN_NODES,
       intruders: inside,
       danger,
-      armedDanger,
-      defence: soldiers + fortification.defence,
-      sheltersRung: fortification.sheltersRung,
     });
   }
   return { zones };
@@ -308,83 +257,7 @@ function isCivilian(world: World, ctx: SystemContext, e: Entity): boolean {
   );
 }
 
-/** A manned tower or standing shelter of the seat, where it stands and what it adds to a zone's defence. */
-interface DefenceWork {
-  readonly x: number;
-  readonly y: number;
-  readonly defence: number;
-  readonly shelter: boolean;
-  /** A shelter already in defence mode. */
-  readonly rung: boolean;
-}
-
-/** The manned towers and standing shelters of `owned`, read once for every zone of the assessment. */
-function defenceWorksOf(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  owned: readonly Entity[],
-): DefenceWork[] {
-  const works: DefenceWork[] = [];
-  for (let i = 0; i < owned.length; i++) {
-    const e = owned[i] as Entity;
-    if (!isBuilt(world, e)) continue;
-    const tower = garrisonSlots(world, ctx, e).size > 0 && assignedWorkers(world, e).length > 0;
-    const shelter = shelterCapacityOf(ctx.content, world.get(e, Building).buildingType) > 0;
-    if (!tower && !shelter) continue;
-    const at = entityNode(world, terrain, e);
-    works.push({
-      x: terrain.xOf(at),
-      y: terrain.yOf(at),
-      defence: (tower ? TOWER_DEFENCE : 0) + (shelter ? SHELTER_DEFENCE : 0),
-      shelter,
-      rung: shelter && world.has(e, DefenceMode),
-    });
-  }
-  return works;
-}
-
-/** What the `works` within `band` of `(x, y)` add to the defence, and whether the shelters among them
- *  stand rung ({@link ZoneThreat.sheltersRung}). */
-function fortificationOf(
-  works: readonly DefenceWork[],
-  x: number,
-  y: number,
-  band: number,
-): { defence: number; sheltersRung: boolean } {
-  let defence = 0;
-  let shelters = false;
-  let rung = false;
-  for (let i = 0; i < works.length; i++) {
-    const work = works[i] as DefenceWork;
-    if (hexDistanceBetween(work.x, work.y, x, y) > band) continue;
-    defence += work.defence;
-    if (work.shelter) {
-      shelters = true;
-      if (work.rung) rung = true;
-    }
-  }
-  return { defence, sheltersRung: !shelters || rung };
-}
-
 /** How many soldiers the original sends at a zone of `danger`. */
 export function soldiersWanted(danger: number): number {
   return Math.floor((danger + SOLDIERS_WANTED_ROUNDING) / SOLDIER_DANGER);
-}
-
-/**
- * Whether `zone` is past what its defence can hold, the signal for arming civilians: its shelters rung
- * first, and its armed danger at the defend threshold and over {@link DESPERATE_DANGER_RATIO} times its
- * defence, towers and shelters or none. Unarmed intruders count for nothing here: the intruder answers
- * meet them, so a lone thief never arms the village.
- */
-export function isDesperate(zone: ZoneThreat): boolean {
-  const danger = zone.armedDanger;
-  if (danger < DEFEND_DANGER_THRESHOLD || !zone.sheltersRung) return false;
-  return danger > zone.defence * DESPERATE_DANGER_RATIO;
-}
-
-/** The desperate zones of `threat`, ascending anchor id. */
-export function desperateZones(threat: SeatThreat): readonly ZoneThreat[] {
-  return threat.zones.filter(isDesperate);
 }

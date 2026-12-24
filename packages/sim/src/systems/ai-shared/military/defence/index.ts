@@ -2,7 +2,7 @@
 // here are approximations.
 
 export { alarmOrders } from './alarm.js';
-export { isDesperate, unitDanger, type ZoneThreat } from './danger.js';
+export { unitDanger, type ZoneThreat } from './danger.js';
 export {
   answerableRaid,
   type EnemyGround,
@@ -11,12 +11,7 @@ export {
   raidersOffEnemyGround,
 } from './enemy-ground.js';
 export { enlistOrders } from './enlist.js';
-export {
-  MILITIA_HOLD_TICKS,
-  MILITIA_PER_ZONE_MAX,
-  SCOUT_CHASE_HOLD_TICKS,
-  SCOUT_CHASERS_PER_SCOUT,
-} from './militia.js';
+export { SCOUT_CHASE_HOLD_TICKS, SCOUT_CHASERS_PER_SCOUT } from './militia.js';
 export {
   MAP_AI_DEFENCE_REACH_POINTS,
   MAP_AI_PEACE_ARCHERS_PER_CLASS,

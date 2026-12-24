@@ -13,7 +13,7 @@ import { coinDrillOrders, coinPriorityOrders } from './coin-drill.js';
 import { armourWaiters, isFitSoldier } from './fit.js';
 import { marchingWave } from './march/index.js';
 import { runOffensive } from './offensive.js';
-import { type OperationEnv, runOperations } from './operations/index.js';
+import { runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
 import { siegeCrewOrders } from './siege-crew.js';

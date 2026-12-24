@@ -1,4 +1,4 @@
-import { hexDistanceBetween, MISSION_BEHAVIOUR } from '@open-northland/data';
+import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   AttackOrder,
   Building,
@@ -20,42 +20,27 @@ import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { leashedAttack, strayedPastLeash } from '../../../conflict/leash.js';
 import { attackerWeapon } from '../../../conflict/weapons.js';
 import type { SystemContext } from '../../../context.js';
-import { collectShelters } from '../../../defence/index.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
 import { peopleNear } from '../../../movement/settler-nodes.js';
 import { atomicBlocksOrder, deferOrderDuringAtomic, mayChangeTrade } from '../../../orders/guards.js';
 import { assignWorker, takeUpTrade } from '../../../orders/work/employment.js';
 import { canChooseJob, needSubjectOf } from '../../../progression/index.js';
-import {
-  hunterJobType,
-  isFighter,
-  isHunterJob,
-  playedJobOf,
-  sheltersOnAlarm,
-} from '../../../readviews/index.js';
+import { hunterJobType, isFighter, isHunterJob } from '../../../readviews/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { isCarrierJob } from '../../../stores/workplace.js';
 import { detachBeforeOrder } from '../../../vehicles/crew.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../cadence.js';
 import { homeSettlers } from '../../home-roster.js';
-import { desperateZones, type SeatThreat, type ZoneThreat } from './danger.js';
+import type { ZoneThreat } from './danger.js';
 import type { ScoutChase } from './intruder-answers.js';
 
-// A computer seat arms some of its civilians as hunters, then puts them back to work: against the raiders of
-// a desperate settlement zone, once the zone has been safe a while, and against an enemy scout it has no
-// soldier for, soon after he leaves. An extension of this engine: the original never arms its civilians.
-// Every number here is an approximation.
+// A computer seat with no soldier to send at an enemy scout arms some of its civilians as hunters, then puts
+// them back to work soon after he leaves. Against soldiers it arms nobody: measured over 16 even matches,
+// 317 civilians armed against raids killed 31 soldiers and lost 132 of their own. An extension of this
+// engine: the original never arms its civilians. Every number here is an approximation.
 
-/** The most civilians one desperate zone arms. */
-export const MILITIA_PER_ZONE_MAX = 4;
-/** The most civilians one seat holds armed at a time. */
-const MILITIA_PER_SEAT_MAX = 8;
 /** At most one in this many of the seat's people is armed, so the economy keeps running. */
 const MILITIA_PEOPLE_SHARE = 4;
-/** How long (ticks) a militiaman stays armed after his zone was last desperate: the original's defence
- *  hold after the last blow. */
-export const MILITIA_HOLD_TICKS = 360;
-
 /** The most civilians one enemy scout draws, and one seat holds armed against scouts at a time. */
 export const SCOUT_CHASERS_PER_SCOUT = 2;
 const SCOUT_CHASERS_PER_SEAT_MAX = 4;
@@ -70,98 +55,54 @@ const CARRIER_RANK = 1;
 const WORKER_RANK = 2;
 
 /**
- * One defence decision of a computer seat: keep its militia on the raiders of the zones still desperate in
- * `threat` and on the scouts still inside their leash, send home those whose zone has been safe for
- * {@link MILITIA_HOLD_TICKS} or whose scout left {@link SCOUT_CHASE_HOLD_TICKS} ago, then arm more
- * civilians near each desperate zone and each of `scoutChases` up to the caps. Content without a hunter
- * trade arms nobody.
+ * One defence decision of a computer seat: keep its scout chasers on the scouts still inside their leash,
+ * send home those whose scout left {@link SCOUT_CHASE_HOLD_TICKS} ago, then arm civilians near each of
+ * `scoutChases` up to the caps. Content without a hunter trade arms nobody.
  *
- * Costs the seat's militiamen, plus a scan of the people near each desperate zone and chased scout.
+ * Costs the seat's militiamen, plus a scan of the people near each chased scout.
  */
 export function musterMilitia(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   player: number,
-  threat: SeatThreat,
   scoutChases: readonly ScoutChase[],
 ): void {
-  const desperate = new Map<Entity, ZoneThreat>();
-  for (const zone of desperateZones(threat)) desperate.set(zone.anchor, zone);
-  const perZone = new Map<Entity, number>();
   const perScout = new Map<Entity, number>();
   let armed = 0;
-  let chasers = 0;
   for (const e of militiaOf(world, player)) {
     if (!isHunterJob(ctx.content, world.get(e, Settler).jobType)) {
       world.remove(e, Militia); // a script or a drill changed his trade since: no longer the militia's
       continue;
     }
-    const member = world.get(e, Militia);
-    if (member.quarry !== null) {
-      if (!keepChasing(world, ctx, terrain, e, member.quarry)) continue;
-      chasers++;
-      perScout.set(member.quarry, (perScout.get(member.quarry) ?? 0) + 1);
-    } else {
-      const zone = desperate.get(member.zone);
-      if (zone !== undefined) {
-        holdArmed(world, ctx, e, MILITIA_HOLD_TICKS);
-        if (!world.has(e, AttackOrder) && !world.has(e, Sheltering)) engage(world, ctx, terrain, e, zone);
-      } else if (ctx.tick >= member.releaseTick && standDown(world, ctx, e, member)) {
-        continue;
-      }
-      perZone.set(member.zone, (perZone.get(member.zone) ?? 0) + 1);
-    }
+    if (!keepChasing(world, ctx, terrain, e)) continue;
+    const { quarry } = world.get(e, Militia);
+    perScout.set(quarry, (perScout.get(quarry) ?? 0) + 1);
     armed++;
   }
-  if (desperate.size === 0 && scoutChases.length === 0) return;
+  if (scoutChases.length === 0) return;
   const hunterJob = hunterJobType(ctx.content);
   if (hunterJob === null) return;
   const seatCap = Math.min(
-    MILITIA_PER_SEAT_MAX,
+    SCOUT_CHASERS_PER_SEAT_MAX,
     Math.floor(homeSettlers(world, ctx, player).length / MILITIA_PEOPLE_SHARE),
   );
-  if (desperate.size > 0) {
-    const shelterRoom = (collectShelters(world, ctx).get(player) ?? []).some((site) => site.free > 0);
-    for (const zone of desperate.values()) {
-      const want = Math.min(MILITIA_PER_ZONE_MAX - (perZone.get(zone.anchor) ?? 0), seatCap - armed);
-      if (want <= 0) continue;
-      const at = terrain.nodeAtClamped(zone.x, zone.y);
-      // Who can still take cover takes it: the militia comes from those the shelters cannot hold.
-      const unsheltered = (e: Entity): boolean =>
-        !shelterRoom || !sheltersOnAlarm(ctx.content, playedJobOf(world, ctx.content, e));
-      for (const e of recruits(world, ctx, terrain, player, at, zone.radius, hunterJob, want, unsheltered)) {
-        arm(world, ctx, terrain, e, zone, hunterJob, null);
-        armed++;
-      }
-    }
-  }
   for (const { scout, zone } of scoutChases) {
-    const want = Math.min(
-      SCOUT_CHASERS_PER_SCOUT - (perScout.get(scout) ?? 0),
-      SCOUT_CHASERS_PER_SEAT_MAX - chasers,
-      seatCap - armed,
-    );
+    const want = Math.min(SCOUT_CHASERS_PER_SCOUT - (perScout.get(scout) ?? 0), seatCap - armed);
     if (want <= 0) continue;
     const at = entityNode(world, terrain, scout);
-    for (const e of recruits(world, ctx, terrain, player, at, zone.radius, hunterJob, want, anyone)) {
+    for (const e of recruits(world, ctx, terrain, player, at, zone.radius, hunterJob, want)) {
       arm(world, ctx, terrain, e, zone, hunterJob, scout);
       armed++;
-      chasers++;
     }
   }
 }
 
-/** Keep scout chaser `e` on `quarry` while the scout stands alive and hostile inside his leash, or stand him down
- *  once the hold has run out since; answers whether he is still armed. */
-function keepChasing(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  e: Entity,
-  quarry: Entity,
-): boolean {
+/** Keep scout chaser `e` on his quarry while the scout stands alive and hostile inside his leash, or stand him
+ *  down once the hold has run out since; answers whether he is still armed. */
+function keepChasing(world: World, ctx: SystemContext, terrain: TerrainGraph, e: Entity): boolean {
   const member = world.get(e, Militia);
+  const { quarry } = member;
   const near =
     world.isAlive(quarry) &&
     (world.tryGet(quarry, Health)?.hitpoints ?? 0) > 0 &&
@@ -169,7 +110,7 @@ function keepChasing(
     world.has(quarry, Position) &&
     !strayedPastLeash(world, terrain, member.leash, quarry);
   if (near) {
-    holdArmed(world, ctx, e, SCOUT_CHASE_HOLD_TICKS);
+    world.mut(e, Militia).releaseTick = ctx.tick + SCOUT_CHASE_HOLD_TICKS;
     if (world.tryGet(e, AttackOrder)?.target !== quarry && !world.has(e, Sheltering)) {
       attackOnLeash(world, ctx, e, quarry);
     }
@@ -184,14 +125,6 @@ function stillEnemy(world: World, e: Entity, quarry: Entity): boolean {
   const side = world.tryGet(quarry, Owner)?.player;
   return side !== undefined && fightsPlayer(world, side, world.get(e, Owner).player);
 }
-
-/** Push `e`'s release `hold` ticks past this decision. */
-function holdArmed(world: World, ctx: SystemContext, e: Entity, hold: number): void {
-  const releaseTick = ctx.tick + hold;
-  if (world.get(e, Militia).releaseTick !== releaseTick) world.mut(e, Militia).releaseTick = releaseTick;
-}
-
-const anyone = (): boolean => true;
 
 /**
  * Send every militiaman of `player` home at once, as the computer stops running the seat's military and
@@ -217,7 +150,7 @@ function militiaOf(world: World, player: number): Entity[] {
 }
 
 /** Up to `want` of `player`'s people in the open within `radius` of `at` who may take up `hunterJob`,
- *  shoot with it and pass `eligible`, ranked idle, carrier, worker, then nearest `at`. */
+ *  and shoot with it, ranked idle, carrier, worker, then nearest `at`. */
 function recruits(
   world: World,
   ctx: SystemContext,
@@ -227,11 +160,10 @@ function recruits(
   radius: number,
   hunterJob: number,
   want: number,
-  eligible: (e: Entity) => boolean,
 ): Entity[] {
   const ranked: { e: Entity; rank: number }[] = [];
   for (const e of peopleNear(world, terrain, player, at, radius)) {
-    if (mayArm(world, ctx, e, hunterJob) && eligible(e)) ranked.push({ e, rank: rankOf(world, ctx, e) });
+    if (mayArm(world, ctx, e, hunterJob)) ranked.push({ e, rank: rankOf(world, ctx, e) });
   }
   // A stable sort keeps peopleNear's (distance, id) order within a rank.
   ranked.sort((a, b) => a.rank - b.rank);
@@ -260,8 +192,7 @@ function rankOf(world: World, ctx: SystemContext, e: Entity): number {
   return world.has(e, JobAssignment) || world.has(e, WorkFlag) ? WORKER_RANK : IDLE_RANK;
 }
 
-/** Make `e` a hunter of `zone`'s militia, remembering his trade and post, and send him at `quarry`, or
- *  at the zone's raiders when he has none. */
+/** Make `e` a hunter leashed to `zone`, remembering his trade and post, and send him at `quarry`. */
 function arm(
   world: World,
   ctx: SystemContext,
@@ -269,44 +200,20 @@ function arm(
   e: Entity,
   zone: ZoneThreat,
   hunterJob: number,
-  quarry: Entity | null,
+  quarry: Entity,
 ): void {
   const previousJob = world.get(e, Settler).jobType;
   if (previousJob === null) return;
   const previousWorkplace = world.tryGet(e, JobAssignment)?.workplace ?? null;
   takeUpTrade(world, ctx, e, hunterJob);
   world.add(e, Militia, {
-    zone: zone.anchor,
     leash: { at: terrain.nodeAtClamped(zone.x, zone.y), radius: zone.radius },
     previousJob,
     previousWorkplace,
-    releaseTick: ctx.tick + (quarry === null ? MILITIA_HOLD_TICKS : SCOUT_CHASE_HOLD_TICKS),
+    releaseTick: ctx.tick + SCOUT_CHASE_HOLD_TICKS,
     quarry,
   });
-  if (quarry === null) engage(world, ctx, terrain, e, zone);
-  else attackOnLeash(world, ctx, e, quarry);
-}
-
-/** Send `e` at the armed raider of `zone` nearest him, ascending (distance, id), on the militia's leash. An
- *  unarmed offender is the offender answer's, not the militia's. */
-function engage(world: World, ctx: SystemContext, terrain: TerrainGraph, e: Entity, zone: ZoneThreat): void {
-  // A man aboard a ship has no position of his own and nobody to reach from there.
-  if (!world.has(e, Position)) return;
-  const at = entityNode(world, terrain, e);
-  const x = terrain.xOf(at);
-  const y = terrain.yOf(at);
-  let target: Entity | null = null;
-  let best = Number.POSITIVE_INFINITY;
-  // The intruders arrive ascending id, so the strict `<` keeps the lower one on a tie.
-  for (const intruder of zone.intruders) {
-    if (!intruder.armed) continue;
-    const distance = hexDistanceBetween(x, y, intruder.x, intruder.y);
-    if (distance < best) {
-      target = intruder.entity;
-      best = distance;
-    }
-  }
-  if (target !== null) attackOnLeash(world, ctx, e, target);
+  attackOnLeash(world, ctx, e, quarry);
 }
 
 /** Order militiaman `e` at `target` on his militia leash. */
