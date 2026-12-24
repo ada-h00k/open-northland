@@ -720,7 +720,7 @@ export const enContent = {
     'burning-shots': {
       title: 'Burning shots',
       summary:
-        "Four bowmen carrying Greek fire shoot burning arrows: they carry a flame, deal a little more to people and half as much again to buildings and vehicles, and leave a short fire where they miss. The plain catapult throws plain stones at a hut. Below it a grey Byzantine catapult throws burning ones: the stone bursts into a fireball on a second hut and leaves a fire that burns whoever stands in it for ten seconds. Further down lie piles of one to five jars of Greek fire beside crockery and potions, and a Byzantine and a Viking alchemist's hut: only the Byzantine one takes wood, for Greek fire.",
+        "Four bowmen carrying Greek fire shoot burning arrows: they carry a flame, deal a quarter more to people and half as much again to buildings and vehicles, and leave a short fire where they miss. The plain catapult throws plain stones at a hut. Below it a grey Byzantine catapult throws burning ones: the stone bursts into a fireball on a second hut and leaves a fire that burns whoever stands in it for ten seconds. Further down lie piles of one to five jars of Greek fire beside crockery and potions, and a Byzantine and a Viking alchemist's hut: only the Byzantine one takes wood, for Greek fire.",
     },
     'vehicle-catapult': {
       title: 'Catapult',

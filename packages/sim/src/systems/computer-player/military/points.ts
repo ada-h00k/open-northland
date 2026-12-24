@@ -80,8 +80,9 @@ const SECONDS_PER_MINUTE = TICKS_PER_MINUTE / TICKS_PER_SECOND;
  *  do. Approximation. */
 const FIGHT_SECONDS = 30;
 
-/** Percent of a poison's damage that lands before its victim is dead of the blows alone. Approximation. */
-const POISON_LANDED_PCT = 50;
+/** Percent of a poison's damage that lands before its victim is dead: measured in even fights, from half
+ *  under long swords to four fifths under long bows. Approximation. */
+const POISON_LANDED_PCT = 65;
 
 /** What a fighter carries beyond his weapon and armour, each read off the unit where the sim exposes it. */
 export interface FighterBuffs {

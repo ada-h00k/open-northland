@@ -16,9 +16,10 @@ export function setBurningShots(world: World, e: Entity, on: boolean): void {
   } else if (!world.has(e, BurningShots)) world.add(e, BurningShots, {});
 }
 
-/** Percent of its damage a burning arrow deals: a little more to a body, a good deal more to a house, a
- *  wall or a vehicle. A burning siege shot deals its own and lights a {@link GroundFire} instead. */
-export const BURNING_ARROW_VS_BODY_PCT = 110;
+/** Percent of its damage a burning arrow deals, to a body and to a house, a wall or a vehicle. The body's
+ *  share stays below the strength amulet's 140. A burning siege shot deals its own and lights a
+ *  {@link GroundFire} instead. */
+export const BURNING_ARROW_VS_BODY_PCT = 125;
 export const BURNING_ARROW_VS_STRUCTURE_PCT = 150;
 
 /**

@@ -92,7 +92,7 @@ function soldierContent(): ContentSet {
       manifest: { version: IR_VERSION, generatedFrom: { data: 'synthetic-test-fixture' }, locale: 'eng' },
       goods: [
         ...WEAPONS.map((w) => ({ typeId: w.good, id: w.id })),
-        misc(POISON, { poisonOnHit: { damagePct: 30, seconds: 6 } }),
+        misc(POISON, { poisonOnHit: { damagePct: 35, seconds: 4 } }),
         misc(GREEK_FIRE, { burningShots: true }),
         misc(BERSERKER_BREW, {
           rage: {

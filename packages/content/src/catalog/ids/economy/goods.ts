@@ -159,10 +159,12 @@ const AMULET_STRENGTH_DAMAGE_PCT = 140;
 const AMULET_FROST_ON_HIT_PCT = 150;
 /**
  * The poison vial, our item and our balance: a blow's poison adds less than the strength amulet's share
- * of the same blow and comes late, and a vial runs out after this many poisoned blows.
+ * of the same blow and comes a little late. A survivor of an even field battle strikes 2 to 7 blows with
+ * a long sword or a spear, up to 19 with a short sword, and looses 20 to 40 arrows from a long bow and
+ * 35 to 105 from a short one, so a vial outlasts many melees but only a few battles of a bowman.
  */
-const POISON_VIAL_USES = 300;
-const POISON_ON_HIT = { damagePct: 30, seconds: 6 } as const;
+const POISON_VIAL_USES = 100;
+const POISON_ON_HIT = { damagePct: 35, seconds: 4 } as const;
 
 /**
  * The healing balm, our item and our balance: cheap to make and slow, so it heals between fights

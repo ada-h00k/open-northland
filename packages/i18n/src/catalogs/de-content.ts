@@ -721,7 +721,7 @@ export const deContent = {
     'burning-shots': {
       title: 'Brennende Geschosse',
       summary:
-        'Vier Bogenschützen mit Griechischem Feuer im Beutel schießen brennende Pfeile: Sie tragen eine Flamme und richten an Menschen etwas mehr und an Gebäuden und Fahrzeugen die Hälfte mehr Schaden an, wo sie verfehlen, bleibt kurz ein Feuer. Das gewöhnliche Katapult wirft gewöhnliche Steine auf eine Hütte. Darunter wirft ein graues byzantinisches Katapult brennende: Der Stein zerplatzt an einer zweiten Hütte zu einem Feuerball und hinterlässt ein Feuer, das zehn Sekunden lang jeden verbrennt, der darin steht. Weiter unten liegen Stapel von einem bis fünf Krügen Griechischen Feuers neben Geschirr und Tränken sowie eine byzantinische und eine wikingische Alchemistenhütte: Nur die byzantinische nimmt Holz an, für das Griechische Feuer.',
+        'Vier Bogenschützen mit Griechischem Feuer im Beutel schießen brennende Pfeile: Sie tragen eine Flamme und richten an Menschen ein Viertel mehr und an Gebäuden und Fahrzeugen die Hälfte mehr Schaden an, wo sie verfehlen, bleibt kurz ein Feuer. Das gewöhnliche Katapult wirft gewöhnliche Steine auf eine Hütte. Darunter wirft ein graues byzantinisches Katapult brennende: Der Stein zerplatzt an einer zweiten Hütte zu einem Feuerball und hinterlässt ein Feuer, das zehn Sekunden lang jeden verbrennt, der darin steht. Weiter unten liegen Stapel von einem bis fünf Krügen Griechischen Feuers neben Geschirr und Tränken sowie eine byzantinische und eine wikingische Alchemistenhütte: Nur die byzantinische nimmt Holz an, für das Griechische Feuer.',
     },
     'vehicle-catapult': {
       title: 'Katapult',

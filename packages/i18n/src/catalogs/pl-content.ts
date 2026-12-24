@@ -718,7 +718,7 @@ export const plContent = {
     'burning-shots': {
       title: 'Płonące pociski',
       summary:
-        'Czterech łuczników z ogniem greckim w torbie strzela płonącymi strzałami: strzały niosą płomień i zadają nieco więcej obrażeń ludziom i o połowę więcej budynkom i pojazdom, a tam, gdzie chybią, zostaje krótki ogień. Zwykła katapulta ciska zwykłe kamienie w chatę. Niżej szara bizantyjska katapulta ciska płonące: kamień wybucha ogniem na drugiej chacie i zostawia pożar, który przez dziesięć sekund pali każdego, kto w nim stoi. Jeszcze niżej leżą sterty od jednego do pięciu dzbanów ognia greckiego obok naczyń i mikstur oraz bizantyjska i wikińska chatka alchemika: tylko bizantyjska przyjmuje drewno, na ogień grecki.',
+        'Czterech łuczników z ogniem greckim w torbie strzela płonącymi strzałami: strzały niosą płomień i zadają o jedną czwartą więcej obrażeń ludziom i o połowę więcej budynkom i pojazdom, a tam, gdzie chybią, zostaje krótki ogień. Zwykła katapulta ciska zwykłe kamienie w chatę. Niżej szara bizantyjska katapulta ciska płonące: kamień wybucha ogniem na drugiej chacie i zostawia pożar, który przez dziesięć sekund pali każdego, kto w nim stoi. Jeszcze niżej leżą sterty od jednego do pięciu dzbanów ognia greckiego obok naczyń i mikstur oraz bizantyjska i wikińska chatka alchemika: tylko bizantyjska przyjmuje drewno, na ogień grecki.',
     },
     'vehicle-catapult': {
       title: 'Katapulta',
