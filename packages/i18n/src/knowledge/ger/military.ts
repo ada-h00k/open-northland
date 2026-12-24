@@ -543,7 +543,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Auf einen Posten kommt nur der passende Bogenschütze: [[job:soldier_bow_short|Kurzbogenschütze]] oder [[job:soldier_bow_long|Langbogenschütze]]. Den Posten des Langbogenschützen kann auch ein [[job:soldier_crossbow|Armbrustschütze]] besetzen. Du teilst ihn zu wie einem Arbeitsplatz.',
-            'Nimmt ein Bogenschütze eine andere Waffe, verliert er den Posten.',
+            'Nimmt ein Bogenschütze eine andere Waffe, verliert er den Posten, außer er tauscht Langbogen und Armbrust gegeneinander.',
             'Die Besatzung isst aus dem Turmvorrat und schläft auf dem Posten. Zum Essen kommt sie erst herunter, wenn der Vorrat leer ist.',
             'Der Assistent holt die Bogenschützen nur für [[good:mead|Met]] und [[good:spice|Gewürze]] vom Turm. Andere Ausrüstung gibst du ihnen selbst in Auftrag.',
             '„Garnison abziehen“ holt die Bogenschützen aus dem Turm und wählt sie aus, damit du ihnen gleich einen Befehl geben kannst. Auch ein Bewegungsbefehl holt einen Bogenschützen vom Posten.',

@@ -407,7 +407,8 @@ function crewWork(decision: CraftDecision, restricted: RestrictedCrew): CrewWork
   };
 }
 
-/** The type's products without those `plan` makes only from spare inputs while they are none. */
+/** The type's products without those `plan` makes only from spare inputs while there are none, or none in reach:
+ *  a side that keeps no line on an input reads it as spare at zero. */
 function sparedProducts(
   ctx: SystemContext,
   plan: StockCraftPlan,
@@ -417,7 +418,9 @@ function sparedProducts(
   const sparing = goodsOf(ctx, choice.products, plan.sparing ?? []);
   if (sparing.length === 0) return choice.products;
   const made = (good: number): boolean => current.some((goods) => goods.includes(good));
-  return choice.products.filter((good) => !sparing.includes(good) || inputsSpare(choice, good, made(good)));
+  const spare = (good: number): boolean =>
+    inputsSpare(choice, good, made(good)) && choice.fed(good, made(good));
+  return choice.products.filter((good) => !sparing.includes(good) || spare(good));
 }
 
 /** Each crew member's goods, or null while he rests. */

@@ -1,3 +1,4 @@
+import { postingJobOf } from '@open-northland/data';
 import {
   AssistantRecruit,
   type AssistantRecruitIntent,
@@ -41,7 +42,7 @@ export function wieldWeaponGood(world: World, ctx: SystemContext, e: Entity, goo
   const before = playedJobOf(world, ctx.content, e);
   writeEquipSlot(world, e, 'weapon', 0, { goodType, degreeOfUse: ZERO });
   if (!isSoldier(world, ctx.content, e)) return;
-  if (playedJobOf(world, ctx.content, e) !== before) rearmed(world, ctx, e);
+  if (playedJobOf(world, ctx.content, e) !== before) rearmed(world, ctx, e, before);
   const settler = world.get(e, Settler);
   const weapon = contentIndex(ctx.content).weaponByTribeAndGoodType.get(settler.tribe)?.get(goodType);
   // A display-only weapon (no class row) still settles the booking: the arming pass will never fill the
@@ -73,12 +74,18 @@ export function unwieldWeapon(world: World, ctx: SystemContext, e: Entity): void
   const before = playedJobOf(world, ctx.content, e);
   writeEquipSlot(world, e, 'weapon', 0, null);
   if (!isSoldier(world, ctx.content, e)) return;
-  if (before !== playedJobOf(world, ctx.content, e)) rearmed(world, ctx, e);
+  if (before !== playedJobOf(world, ctx.content, e)) rearmed(world, ctx, e, before);
 }
 
-/** `e` is played as another class: the post he held was the old class's, as on any profession change. */
-function rearmed(world: World, ctx: SystemContext, e: Entity): void {
-  world.remove(e, JobAssignment);
+/** `e`, played as `before`, is played as another class: the post he held was the old class's, as on any
+ *  profession change, unless the two share their posts ({@link postingJobOf}). */
+function rearmed(world: World, ctx: SystemContext, e: Entity, before: number | null): void {
+  const played = playedJobOf(world, ctx.content, e);
+  const sharesPosts =
+    before !== null &&
+    played !== null &&
+    postingJobOf(ctx.content, before) === postingJobOf(ctx.content, played);
+  if (!sharesPosts) world.remove(e, JobAssignment);
   applyRearm(world, ctx, e);
 }
 

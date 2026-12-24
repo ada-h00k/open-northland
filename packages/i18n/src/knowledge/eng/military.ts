@@ -545,7 +545,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             "Only the right archer can take a post: [[job:soldier_bow_short|Short Bow Archer]] or [[job:soldier_bow_long|Longbow Archer]]. A [[job:soldier_crossbow|Crossbowman]] can take the Longbow Archer's post too. You assign him like a workplace.",
-            'An archer who takes a different weapon loses the post.',
+            'An archer who takes a different weapon loses the post, unless he swaps the Longbow and the Crossbow for one another.',
             "The crew eats from the tower's stock and sleeps at the post. They come down for food only when the stock runs out.",
             "The Assistant sends a tower's archers down only for [[good:mead|Mead]] and [[good:spice|Spices]]. Other equipment you order for them yourself.",
             '"Release the garrison" brings the archers out of the tower and selects them, so you can give them an order right away. A move order also takes an archer off his post.',

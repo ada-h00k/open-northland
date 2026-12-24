@@ -42,15 +42,20 @@ const HEAL = 16;
 /** The fixture's plain food, which forms provisions with mead in a soldier's bag. */
 const FOOD = 3;
 const PROVISIONS = 30;
-/** A short and a long bow, each arming a bowman class of its own. */
+/** A short and a long bow and a crossbow, each arming a class of its own. */
 const BOW = 90;
 const BOWMAN = 40;
 const BOW_WEAPON = 90;
 const LONG_BOW = 91;
 const LONG_BOWMAN = 41;
 const LONG_BOW_WEAPON = 91;
-/** A tower whose one post is the short bowman's. */
+const CROSSBOW = 93;
+const CROSSBOWMAN = 57;
+const CROSSBOW_WEAPON = 93;
+/** A tower whose one post is the short bowman's, and one whose post is the long bowman's, which the crossbowman
+ *  shares since no building posts his class. */
 const TOWER = 92;
+const LONG_BOW_TOWER = 94;
 /** One tick places the fixture. */
 const SETUP_TICKS = 1;
 /** Members a share line runs over, enough that a share of half reaches some and misses some. */
@@ -59,7 +64,7 @@ const HALF_PCT = 50;
 /** Any named hero; the swap reads only that he is one. */
 const HERO = 1;
 
-/** The fixture with the two bowmen armed by their bows and the tower, which the shared one lists none
+/** The fixture with the three classes armed by their bows and the towers, which the shared one lists none
  *  of. */
 function content() {
   const base = testContent();
@@ -79,25 +84,33 @@ function content() {
     minRange: 1,
     maxRange: 2,
   });
+  const tower = (typeId: number, id: string, weaponGood: number) => ({
+    typeId,
+    id,
+    kind: 'tower',
+    workers: [{ jobType: SOLDIER, count: 1, weaponGood }],
+    footprint: { blocked: [{ dx: 0, dy: 0 }], door: { dx: 2, dy: 0 } },
+  });
   return parseContentSet(
     withLooks({
       ...base,
-      goods: [...base.goods, bow(BOW, 'bow_short'), bow(LONG_BOW, 'bow_long')],
-      jobs: [...base.jobs, bowman(BOWMAN, 'soldier_bow_short'), bowman(LONG_BOWMAN, 'soldier_bow_long')],
+      goods: [...base.goods, bow(BOW, 'bow_short'), bow(LONG_BOW, 'bow_long'), bow(CROSSBOW, 'crossbow')],
+      jobs: [
+        ...base.jobs,
+        bowman(BOWMAN, 'soldier_bow_short'),
+        bowman(LONG_BOWMAN, 'soldier_bow_long'),
+        bowman(CROSSBOWMAN, 'soldier_crossbow'),
+      ],
       weapons: [
         ...base.weapons,
         weapon(BOW_WEAPON, 'viking_bow_short', BOWMAN, BOW),
         weapon(LONG_BOW_WEAPON, 'viking_bow_long', LONG_BOWMAN, LONG_BOW),
+        weapon(CROSSBOW_WEAPON, 'viking_crossbow', CROSSBOWMAN, CROSSBOW),
       ],
       buildings: [
         ...base.buildings,
-        {
-          typeId: TOWER,
-          id: 'tower',
-          kind: 'tower',
-          workers: [{ jobType: SOLDIER, count: 1, weaponGood: BOW }],
-          footprint: { blocked: [{ dx: 0, dy: 0 }], door: { dx: 2, dy: 0 } },
-        },
+        tower(TOWER, 'tower', BOW),
+        tower(LONG_BOW_TOWER, 'long_bow_tower', LONG_BOW),
       ],
     }),
   );
@@ -265,16 +278,38 @@ describe('ReplaceHumansWeapon', () => {
     expect(weaponOf(sim, bare)).toBeNull();
   });
 
-  it('leaves the weapon of a man posted to a tower, whose post takes his class alone', () => {
-    const { sim, bowman } = bowAndBare();
+  /** `man` posted to a standing tower of `type`, and that tower. */
+  function posted(sim: Simulation, man: Entity, type: number): Entity {
     const tower = sim.world.create();
     sim.world.add(tower, Position, { x: fx.fromInt(1), y: fx.fromInt(1) });
-    sim.world.add(tower, Building, { ...standingHouse(sim.content, TOWER, VIKING), built: ONE, level: 0 });
+    sim.world.add(tower, Building, { ...standingHouse(sim.content, type, VIKING), built: ONE, level: 0 });
     sim.world.add(tower, Owner, { player: OWNER });
-    sim.world.add(bowman, JobAssignment, { workplace: tower });
+    sim.world.add(man, JobAssignment, { workplace: tower });
+    return tower;
+  }
+
+  it('leaves the weapon of a man posted to a tower, whose post takes his class alone', () => {
+    const { sim, bowman } = bowAndBare();
+    const tower = posted(sim, bowman, TOWER);
     expect(replace(sim, BOW, LONG_BOW)).toEqual([]);
     expect(weaponOf(sim, bowman)).toBe(BOW);
     expect(sim.world.get(bowman, JobAssignment).workplace).toBe(tower);
+  });
+
+  it('trades the long bow of a posted man for a crossbow and back, whose classes share the post he keeps', () => {
+    const { sim, bowman } = bowAndBare();
+    wieldWeaponGoodInPlace(sim.world, ctxOf(sim), bowman, LONG_BOW);
+    const tower = posted(sim, bowman, LONG_BOW_TOWER);
+    for (const [weapon, newWeapon] of [
+      [LONG_BOW, CROSSBOW],
+      [CROSSBOW, LONG_BOW],
+    ] as const) {
+      expect(replace(sim, weapon, newWeapon)).toEqual([]);
+      expect(weaponOf(sim, bowman)).toBe(newWeapon);
+      expect(sim.world.tryGet(bowman, JobAssignment)?.workplace).toBe(tower);
+    }
+    expect(replace(sim, LONG_BOW, BOW)).toEqual([]);
+    expect(weaponOf(sim, bowman)).toBe(LONG_BOW);
   });
 
   it('leaves the weapon of a hero, whose class keeps its arms', () => {

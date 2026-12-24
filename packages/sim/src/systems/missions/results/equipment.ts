@@ -1,8 +1,15 @@
-import { type EquipCategory, type EquipClass, MISSION_BEHAVIOUR } from '@open-northland/data';
+import {
+  type EquipCategory,
+  type EquipClass,
+  MISSION_BEHAVIOUR,
+  postingJobOf,
+  weaponClassOf,
+} from '@open-northland/data';
 import {
   Equipment,
   ensureEquipment,
   hasMissionBehaviour,
+  Settler,
   writeEquipSlot,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
@@ -16,6 +23,7 @@ import {
   isHero,
   isSoldier,
   mayChangeEquipSlot,
+  playedClass,
   tradeMayCarry,
   trySettlerIdentity,
 } from '../../readviews/index.js';
@@ -99,11 +107,21 @@ export function replaceScriptedWeapon(
 /**
  * Swap `e`'s weapon `from` for a fresh `to`, taken up as at a store, so his class and combat weapon
  * follow it, while he keeps his stance and its anchor; the old weapon is gone. A man posted to a tower
- * keeps his weapon: each of its posts takes one bow class, so another class would take him off it.
+ * keeps his weapon where the new one's class would take him off it.
  */
 function replaceWeapon(world: World, ctx: SystemContext, e: Entity, from: number, to: number): void {
-  if (world.tryGet(e, Equipment)?.weapon?.goodType !== from || towerPostFor(world, ctx, e) !== null) return;
+  if (world.tryGet(e, Equipment)?.weapon?.goodType !== from) return;
+  if (towerPostFor(world, ctx, e) !== null && !takesSamePosts(world, ctx, e, to)) return;
   wieldWeaponGoodInPlace(world, ctx, e, to);
+}
+
+/** Whether `e` holding the weapon `good` would be a class that takes the posts his own class does. */
+function takesSamePosts(world: World, ctx: ContentContext, e: Entity, good: number): boolean {
+  const { jobType } = world.get(e, Settler);
+  const held = playedClass(world, ctx.content, e);
+  const next = jobType === null ? undefined : weaponClassOf(ctx.content, jobType, good);
+  if (held === undefined || next === undefined) return false;
+  return postingJobOf(ctx.content, held) === postingJobOf(ctx.content, next);
 }
 
 /** A person the map marks with the hero glow, as a map's chosen champion. */

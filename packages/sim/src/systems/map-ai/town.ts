@@ -35,7 +35,7 @@ import { interactionCell } from '../settlers/targets/index.js';
 import { type NavigationLimit, navigationLimitFor } from '../signposts/index.js';
 import { entityNode } from '../spatial/nodes.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
-import { isCarrierJob } from '../stores/index.js';
+import { isCarrierJob, wantedInputsOf } from '../stores/index.js';
 import { mergedRecipeOf, recipeConsumes } from '../stores/workplace.js';
 
 /** How close an enemy fighter keeps the handler from staffing, housing or mending a building, in map
@@ -105,7 +105,7 @@ export const AI_STOCK_REFILL_LEVEL = 5;
 /**
  * Hold the seat's goods so its town keeps working whatever it makes. Every slot of a standing store is
  * levelled at {@link AI_STOCK_REFILL_LEVEL}, a fuller one cut down too (original behavior), so a store
- * neither runs dry nor fills up. A standing workshop's recipe inputs are filled to capacity and its
+ * neither runs dry nor fills up. The inputs a standing workshop's nation works are filled to capacity and its
  * products cut to half their slot, so its craftsman never waits on a haul and never stops on a full
  * shelf, while its carrier still has goods to walk to the store; the original holds the stores alone,
  * and its workshops run on what the carriers bring.
@@ -125,8 +125,9 @@ export function holdTownGoods(world: World, ctx: SystemContext, seat: number): v
     const recipe = mergedRecipeOf(world, ctx, e);
     if (recipe === undefined) continue;
     const amounts = world.get(e, Stockpile).amounts;
+    const inputs = wantedInputsOf(world, ctx, e);
     for (const slot of type.stock) {
-      if (recipeConsumes(recipe.inputs, slot.goodType)) {
+      if (recipeConsumes(inputs, slot.goodType)) {
         setStockAmount(world, e, slot.goodType, slot.capacity);
       } else if (recipe.outputs.some((out) => out.goodType === slot.goodType)) {
         const kept = Math.trunc(slot.capacity / KEPT_PRODUCT_DIVISOR);

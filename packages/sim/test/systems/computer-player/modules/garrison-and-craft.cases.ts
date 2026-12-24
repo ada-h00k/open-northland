@@ -942,6 +942,14 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(armourers.products()).toEqual([[BOW_LONG]]);
   });
 
+  it('makes long bows in place of the crossbows it has no iron for on a seat arming without iron', () => {
+    const armourers = crewedWorkshop(crossbowContent(true), 1);
+    seatEconomy(armourers.sim, 'standard', ['naturalArms']);
+    armourers.stock(WOOD, PLENTY_OF_WOOD);
+    armourers.stock(BOW_SHORT, ARMY_RESERVE_UNITS);
+    expect(armourers.products()).toEqual([[BOW_LONG]]);
+  });
+
   it('keeps to its bows on a seat whose nation makes no crossbows, and digs no iron for them', () => {
     const consumers = (makesCrossbows: boolean) => {
       const armourers = crewedWorkshop(crossbowContent(makesCrossbows), 1);
