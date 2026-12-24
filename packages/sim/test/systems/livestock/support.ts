@@ -228,12 +228,68 @@ function livestockSet(mixedHerd: MixedHerd | undefined): ContentSet {
   );
 }
 
+/** The third species good of {@link threeSpeciesContent}: its id is the slug join to {@link BEAR_TRIBE}. */
+export const BEAR_GOOD = 59;
+const BEAR_BREED_ATOMIC = 89;
+
+/** {@link livestockContent} with the bear as a third species, tame as the deer: the farm holds and breeds it
+ *  as it does the other two. */
+export function threeSpeciesContent(opts: LivestockContentOptions): ContentSet {
+  const content = livestockContent(opts);
+  const deerGood = content.goods.find((g) => g.typeId === DEER_GOOD);
+  const deer = content.animals.find((a) => a.tribeType === DEER_TRIBE);
+  const bearTribe = content.tribes.find((t) => t.typeId === BEAR_TRIBE);
+  if (deerGood === undefined || deer === undefined || bearTribe === undefined) throw new Error('no species');
+  const bearGood = {
+    ...deerGood,
+    typeId: BEAR_GOOD,
+    id: bearTribe.id,
+    atomics: { ...deerGood.atomics, produce: BEAR_BREED_ATOMIC },
+  };
+  return {
+    ...content,
+    goods: [...content.goods, bearGood],
+    animals: [
+      ...content.animals.filter((a) => a.tribeType !== BEAR_TRIBE),
+      { ...deer, tribeType: BEAR_TRIBE },
+    ],
+    jobs: content.jobs.map((j) =>
+      j.typeId === BREEDER ? { ...j, allowedAtomics: [...j.allowedAtomics, BEAR_BREED_ATOMIC] } : j,
+    ),
+    tribes: content.tribes.map((t) =>
+      t.typeId === VIKING_TRIBE
+        ? {
+            ...t,
+            atomicBindings: [
+              ...t.atomicBindings,
+              { jobType: BREEDER, atomicId: BEAR_BREED_ATOMIC, animation: DEER_BREED_CLIP },
+            ],
+          }
+        : t,
+    ),
+    buildings: content.buildings.map((b) => {
+      const bred = b.recipes.find((r) => r.outputs[0]?.goodType === DEER_GOOD);
+      if (b.typeId !== FARM || bred === undefined) return b;
+      return {
+        ...b,
+        stock: [...b.stock, { goodType: BEAR_GOOD, capacity: HERD_CAPACITY, input: false }],
+        produces: [...b.produces, BEAR_GOOD],
+        recipes: [...b.recipes, { ...bred, outputs: [{ goodType: BEAR_GOOD, amount: 1 }] }],
+      };
+    }),
+  };
+}
+
 function livestockMap(): ReturnType<typeof grassCellMap> {
   return grassCellMap(32, 32);
 }
 
+export function livestockSimOf(content: ContentSet): Simulation {
+  return new Simulation({ seed: 1, content, map: livestockMap() });
+}
+
 export function livestockSim(opts: LivestockContentOptions = {}): Simulation {
-  return new Simulation({ seed: 1, content: livestockContent(opts), map: livestockMap() });
+  return livestockSimOf(livestockContent(opts));
 }
 
 /** A built farm-type building anchored on half-cell node (hx, hy), optionally owned and stocked. */

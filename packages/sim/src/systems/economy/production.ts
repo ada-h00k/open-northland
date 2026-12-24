@@ -272,9 +272,12 @@ function finishBatches(
 ): void {
   wakeCrewInside(world, building);
   const prod = world.mut(building, Production);
-  prod.cycles = prod.cycles.filter((cycle) => !done.includes(cycle));
   const recipes = recipesByProductOf(world, ctx, building);
-  for (const cycle of done) depositCycleOutput(world, ctx, building, cycle, recipes);
+  for (const cycle of done) {
+    // One at a time: a batch still in the list keeps the herd room its own calf will take.
+    prod.cycles = prod.cycles.filter((running) => running !== cycle);
+    depositCycleOutput(world, ctx, building, cycle, recipes);
+  }
   countCompletedCycles(world, building, done);
   const batches = done.map((cycle) => completedBatch(cycle, recipes));
   grantProductionExperience(world, ctx, batches, operators);

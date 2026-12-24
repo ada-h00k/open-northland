@@ -39,6 +39,7 @@ import { nextTickCtxOf } from '../../fixtures/context.js';
 import { setTrackXp } from '../../fixtures/skill.js';
 import { grassCellMap, waterColumnMap } from '../../fixtures/terrain.js';
 import {
+  BEAR_TRIBE,
   BREED_TICKS,
   BREEDER_TRACK,
   breederAt,
@@ -54,8 +55,10 @@ import {
   HERD_CAPACITY,
   livestockContent,
   livestockSim,
+  livestockSimOf,
   MEAT,
   SLAY_ATOMIC,
+  threeSpeciesContent,
   WATER,
   WHEAT,
   WOOL,
@@ -376,6 +379,43 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     });
     // The list's chance decides the other species' calf, never the fed one's.
     expect(oneFeeding({ mixedHerd: { ...FULL_MIXED_HERD, alongPct: [0] } }).calves).toHaveLength(1);
+  });
+
+  it('gives each further species its own chance, the turn of the feeding deciding which comes second', () => {
+    const sim = livestockSimOf(threeSpeciesContent({ mixedHerd: { alongPct: [100, 0], limit: 60 } }));
+    const species = [COW_TRIBE, DEER_TRIBE, BEAR_TRIBE];
+    const { farm } = farmWithBreeder(sim, [
+      [WATER, species.length],
+      [WHEAT, 2 * species.length],
+    ]);
+    for (const [row, tribe] of species.entries())
+      for (let i = 0; i < 2; i++) cowAt(sim, 21 + i, 20 + row, { owner: P0, farm, tribe });
+    for (let feeding = 0; feeding < species.length; feeding++) {
+      plan(sim);
+      for (let i = 0; i < BREED_TICKS + 2; i++) sim.step();
+    }
+    // Each species was fed once and came second once; the third place never bore.
+    const calves = [...sim.world.query(YoungAnimal)].map((calf) => sim.world.get(calf, Settler).tribe);
+    expect(species.map((tribe) => calves.filter((t) => t === tribe).length)).toEqual([2, 2, 2]);
+  });
+
+  it('keeps to the limit when two breeders finish their feedings on one tick', () => {
+    const limit = 6;
+    const sim = livestockSim({ mixedHerd: { ...FULL_MIXED_HERD, limit } });
+    const { farm } = farmWithBreeder(sim, [
+      [WATER, 2],
+      [WHEAT, 4],
+    ]);
+    breederAt(sim, FARM_AT.hx, FARM_AT.hy, farm);
+    for (let i = 0; i < 2; i++) cowAt(sim, 21 + i, 20, { owner: P0, farm });
+    for (let i = 0; i < 2; i++) cowAt(sim, 21 + i, 21, { owner: P0, farm, tribe: DEER_TRIBE });
+    let together = 0;
+    for (let i = 0; i < 2 * BREED_TICKS + 4; i++) {
+      sim.step();
+      together = Math.max(together, sim.world.tryGet(farm, Production)?.cycles.length ?? 0);
+    }
+    expect(together).toBe(2);
+    expect([...sim.world.query(FarmAnimal)]).toHaveLength(limit);
   });
 
   it('never breeds with a lone animal, nor once a third has grown up', () => {

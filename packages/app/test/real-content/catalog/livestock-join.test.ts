@@ -52,7 +52,7 @@ describe.runIf(hasRealIr())('livestock content join on real content', () => {
     const mixed = nations.filter((t) => t.mixedHerd !== undefined);
     expect(mixed.map((t) => t.typeId)).toEqual([SARACEN]);
     // The second species always breeds along; the third and the fourth add less and less.
-    expect(mixed[0]?.mixedHerd).toEqual({ alongPct: [100, 40, 20], limit: 22 });
+    expect(mixed[0]?.mixedHerd).toEqual({ alongPct: [100, 40, 15], limit: 22 });
     for (const species of [GOAT_TRIBE, CAMEL_TRIBE]) {
       expect(
         nations.filter((t) => systems.nationKeepsSpecies(real, t.typeId, species)).map((t) => t.typeId),
