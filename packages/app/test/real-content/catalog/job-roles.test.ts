@@ -19,8 +19,9 @@ import { hasRealIr, loadContentUnderTest } from '../helpers.js';
  * soldier/hero line and reroute its general fight XP.
  */
 
-/** The `jobtypes.ini` ids of the soldier and hero trades, less the sabre and axe ones our data pack retires. */
-const SOLDIER_JOBS = [31, 32, 33, 34, 35, 40, 41];
+/** The `jobtypes.ini` ids of the soldier and hero trades, less the sabre and axe ones our data pack retires and
+ *  with the crossbowman it adds. */
+const SOLDIER_JOBS = [31, 32, 33, 34, 35, 40, 41, 57];
 const HERO_JOBS = [42, 43, 44, 45, 47];
 const SCOUT_JOB = 27;
 

@@ -10,6 +10,7 @@ import {
   JOB_BUILDER,
   JOB_HERO_UNARMED,
   JOB_HEROINE_BOW,
+  JOB_SOLDIER_CROSSBOW,
   JOB_SOLDIER_SPEAR,
   JOB_SOLDIER_SPEAR_WOODEN,
   JOB_SOLDIER_UNARMED,
@@ -232,6 +233,26 @@ describe.runIf(hasRealIr())('every settler look draws its head', () => {
     for (const tribe of [FRANK, BYZANTINE]) {
       const look = tables.get(tribe)?.byJob[JOB_ARCHER_LONG];
       expect(look?.binding.byAtomic?.[ATTACK_ATOMIC], `tribe ${tribe}`).toBeDefined();
+    }
+  });
+
+  it("walks, stands, cheers and shoots every nation's crossbowman in his own clips", () => {
+    // Without a record of his own he would show the long bowman, whose class the look falls back to.
+    const sequences = humanSequences(rawIrUnderTest() as ContentIr);
+    const clip = (name: string) => {
+      const found = sequences.get(`human_man_Warrior_Crossbow_${name}`);
+      if (found === undefined) throw new Error(`the content has no crossbow ${name}`);
+      return found;
+    };
+    for (const [tribe, table] of tables) {
+      if (!CIVILIZATIONS.includes(tribe)) continue;
+      const look = table?.byJob[JOB_SOLDIER_CROSSBOW]?.binding;
+      const starts = (ref: unknown) =>
+        typeof ref === 'object' && ref !== null && 'start' in ref ? ref.start : ref;
+      expect(starts(look?.moving), `tribe ${tribe} walk`).toBe(clip('walk').start);
+      expect(starts(look?.idle), `tribe ${tribe} wait`).toBe(clip('wait').start);
+      expect(starts(look?.byAtomic?.[ATTACK_ATOMIC]), `tribe ${tribe} attack`).toBe(clip('attack').start);
+      expect(look?.idleFidgets?.map(starts), `tribe ${tribe} cheer`).toContain(clip('happy').start);
     }
   });
 
