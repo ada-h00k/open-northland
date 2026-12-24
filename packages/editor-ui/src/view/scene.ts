@@ -33,7 +33,7 @@ import {
   loadLocalizedRealContentOrHalt,
 } from '@open-northland/world-view/runtime/world/bootstrap';
 import { haltOnMissingContent } from '@open-northland/world-view/runtime/world/halt';
-import { loadWorldSpriteSheet } from '@open-northland/world-view/runtime/world/sheet';
+import { loadWorldSpriteSheet, showStanding } from '@open-northland/world-view/runtime/world/sheet';
 import type { Application } from 'pixi.js';
 import type { MinimapRoles } from '../shell/minimap/marks.js';
 import { type GroundPlay, groundPlays } from '../stages/terrain/ground-play.js';
@@ -251,7 +251,7 @@ export async function buildMapScene(
         terrain,
         elevation,
         landscape,
-        showLooks: (wanted) => void art.ready([], wanted),
+        showStanding: (snapshot) => showStanding(growing, snapshot),
         ir,
         content,
         pack,

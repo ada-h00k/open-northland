@@ -13,6 +13,7 @@ import {
 } from '../building-gfx/index.js';
 import { loadLayer, MissingAtlasError } from '../ir/load.js';
 import type { ContentIr } from '../ir/rows.js';
+import { oncePerPage } from './page-loads.js';
 
 /** The building looks a world draws: its content, whose `buildingLooks` rows the binding indexes, and the
  *  looks whose art loads before its first frame. */
@@ -52,30 +53,16 @@ export async function loadBuildingSheet(
     ...(Object.keys(doorByBody).length > 0 ? { doorByBody } : {}),
   };
   const families: Record<string, SpriteLayer> = {};
-  /** Each page's load, in flight or done, which a later ask for the same page shares. */
-  const pageLoads = new Map<string, Promise<void>>();
-  const loadPage = (layer: string): Promise<void> => {
-    let load = pageLoads.get(layer);
-    if (load === undefined) {
-      load = loadLayer(layer, shadowStems.get(layer)).then(
-        (page) => {
-          families[layer] = page;
-        },
-        (err: unknown) => {
-          // A real decode bug still surfaces, and a later ask tries the page again.
-          if (!(err instanceof MissingAtlasError)) {
-            pageLoads.delete(layer);
-            throw err;
-          }
-          // Undecoded content: the looks on this page draw the default house, which looks wrong enough
-          // to be noticed, so say why.
-          diag.warn('content', `building page '${layer}' is not decoded - falling back`);
-        },
-      );
-      pageLoads.set(layer, load);
+  const loadPage = oncePerPage(async (layer) => {
+    try {
+      families[layer] = await loadLayer(layer, shadowStems.get(layer));
+    } catch (err) {
+      if (!(err instanceof MissingAtlasError)) throw err; // a real decode bug still surfaces
+      // Undecoded content: the looks on this page draw the default house, which looks wrong enough
+      // to be noticed, so say why.
+      diag.warn('content', `building page '${layer}' is not decoded - falling back`);
     }
-    return load;
-  };
+  });
   const grow: BuildingSheet['grow'] = async (looks) => {
     // A house draws the look it rises into while it upgrades, so the line above each look comes along.
     const wanted = new Set<number>();

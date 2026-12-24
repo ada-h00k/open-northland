@@ -4,14 +4,14 @@ import { INDEXED_CHARACTER_PALETTE } from '../catalog/roster.js';
 import { shadowStemsByAtlasStem } from '../ir/joins.js';
 import { loadLayer } from '../ir/load.js';
 import type { ContentIr } from '../ir/rows.js';
-import { loadVehicleFamilies } from '../vehicle-gfx/index.js';
+import { loadVehicleSheet } from '../vehicle-gfx/index.js';
 import { loadLookLayers, resolveLooks } from './character-looks.js';
 import { sharedFamilies } from './world-families.js';
 
 /**
- * Starts the pages every world's sheet draws whatever its map fields (the wildlife, the vehicles, the
- * effects and the base people, whom every world brings), so the sheet workers decode them while the page
- * still reads the map. The sheet's own loaders then share these loads and tell what fails of them;
+ * Starts the pages every world's sheet draws whatever its map fields (the wildlife, the effects and the
+ * base people with their vehicles, whom every world brings), so the sheet workers decode them while the
+ * page still reads the map. The sheet's own loaders then share these loads and tell what fails of them;
  * a missing body is told by both.
  */
 export function warmWorldSheet(ir: ContentIr): void {
@@ -27,7 +27,7 @@ export function warmWorldSheet(ir: ContentIr): void {
       loadLayer(stem, shadowStems.get(stem)),
     ),
     animalLayers(ir),
-    loadVehicleFamilies(ir),
+    loadVehicleSheet(ir, [VIKING_TRIBE]),
     loadLookLayers(baseLooks),
   ];
   for (const load of loads) load.catch(() => undefined);

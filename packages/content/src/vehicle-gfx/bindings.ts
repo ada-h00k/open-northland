@@ -4,10 +4,8 @@ import {
   COMPASS_POINTS,
   type FrameListAnim,
   VEHICLE_ATTACK_TICKS,
-  type VehicleBinding,
   type VehicleLook,
   type VehicleTribeLooks,
-  type VehicleYardSites,
 } from '@open-northland/render';
 import { ATTACK_ATOMIC } from '../catalog/atomics.js';
 import { atomicClipTicks, servedShadowStem } from '../ir/joins.js';
@@ -167,14 +165,13 @@ function hullTurns(row: VehicleGraphics, drawable: ReadonlySet<number>): readonl
  */
 export function vehicleLook(
   row: VehicleGraphics,
-  loaded: ReadonlySet<string>,
   frames: DrawableFrames,
   ownerFamily?: string,
   attackTicks: number = VEHICLE_ATTACK_TICKS,
 ): VehicleLook | undefined {
   const layer = vehicleAtlasStem(row, ownerFamily);
   const drawable = frames.get(layer);
-  if (!loaded.has(layer) || drawable === undefined) return undefined;
+  if (drawable === undefined) return undefined;
   const clipOf = (action: number): FrameListAnim | undefined => {
     const clip = row.clips.find((c) => c.action === action);
     return clip === undefined ? undefined : clipAnim(clip.dirFrames, drawable);
@@ -218,27 +215,20 @@ function holdFirstFrame(anim: FrameListAnim): FrameListAnim {
 }
 
 /**
- * A look with a wait but no drive (the shipped Byzantine carts, the Saracen ox cart) takes the base
- * tribe's drives when both draw from the same atlas, so its wheels turn instead of sliding. The original
- * looks a drive up by exact tribe and would slide; this is our approximation.
+ * A look with a wait but no drive (the shipped Byzantine carts, the Saracen ox cart) takes the drives of
+ * `base`, the base tribe's look of its type, when both draw from the same atlas, so its wheels turn
+ * instead of sliding. The original looks a drive up by exact tribe and would slide; this is our
+ * approximation.
  */
-function borrowBaseDrives(byTribe: Record<number, Record<number, VehicleLook>>, baseTribe: number): void {
-  const base = byTribe[baseTribe];
-  if (base === undefined) return;
-  for (const [tribe, looks] of Object.entries(byTribe)) {
-    if (Number(tribe) === baseTribe) continue;
-    for (const [type, look] of Object.entries(looks)) {
-      const donor = base[Number(type)];
-      if (look.moving !== undefined || look.loadedMoving !== undefined) continue;
-      if (donor?.layer !== look.layer || donor.moving === undefined) continue;
-      looks[Number(type)] = {
-        ...look,
-        moving: donor.moving,
-        ...(donor.movingByGood !== undefined ? { movingByGood: donor.movingByGood } : {}),
-        ...(donor.loadedMoving !== undefined ? { loadedMoving: donor.loadedMoving } : {}),
-      };
-    }
-  }
+function withBaseDrives(look: VehicleLook, base: VehicleLook | undefined): VehicleLook {
+  if (look.moving !== undefined || look.loadedMoving !== undefined) return look;
+  if (base?.layer !== look.layer || base.moving === undefined) return look;
+  return {
+    ...look,
+    moving: base.moving,
+    ...(base.movingByGood !== undefined ? { movingByGood: base.movingByGood } : {}),
+    ...(base.loadedMoving !== undefined ? { loadedMoving: base.loadedMoving } : {}),
+  };
 }
 
 /** The `vehicleGraphics` rows of the served IR; empty without one. */
@@ -259,42 +249,33 @@ export function vehicleAttackClipTicks(ir: ContentIr | null): (row: VehicleGraph
   };
 }
 
+/** What a tribe's looks bind by besides its rows and their atlases. */
+export interface VehicleLookOptions {
+  /** The types that ride the swell at sea; absent draws every vehicle rigid. */
+  readonly ships?: ReadonlySet<number>;
+  /** The palette family whose LUT loaded; its rows bind the indexed body. */
+  readonly ownerFamily?: string;
+  /** The ticks of the attack clip a row's tribe binds for its job, which the sim times the shot by. */
+  readonly attackTicks?: (row: VehicleGraphics) => number | undefined;
+}
+
 /**
- * The binding over every row whose atlas loaded. `fallbackTribe` is the world's base tribe: a tribe the
- * data binds no vehicles for (Egypt in the shipped content) draws its looks, and so does a tribe whose
- * own row for a type binds nothing. `undefined` when no row binds, so a vehicle draws the placeholder.
+ * The looks of one tribe over its `rows` whose atlas loaded. `base` are the looks of the world's base
+ * tribe, whose drives they borrow; absent for the base tribe itself.
  */
-export function buildVehicleBinding(
+export function vehicleTribeLooks(
   rows: readonly VehicleGraphics[],
-  loaded: ReadonlySet<string>,
   frames: DrawableFrames,
-  fallbackTribe: number,
-  options: {
-    /** The types that ride the swell at sea; absent draws every vehicle rigid. */
-    readonly ships?: ReadonlySet<number>;
-    /** The palette family whose LUT loaded; its rows bind the indexed body. */
-    readonly ownerFamily?: string;
-    readonly vehicleYards?: VehicleYardSites;
-    /** The ticks of the attack clip a row's tribe binds for its job, which the sim times the shot by. */
-    readonly attackTicks?: (row: VehicleGraphics) => number | undefined;
-  } = {},
-): VehicleBinding | undefined {
-  const byTribe: Record<number, Record<number, VehicleLook>> = {};
-  let any = false;
+  options: VehicleLookOptions = {},
+  base?: VehicleTribeLooks,
+): VehicleTribeLooks {
+  const looks: Record<number, VehicleLook> = {};
   for (const row of rows) {
-    const look = vehicleLook(row, loaded, frames, options.ownerFamily, options.attackTicks?.(row));
+    const look = vehicleLook(row, frames, options.ownerFamily, options.attackTicks?.(row));
     if (look === undefined) continue;
-    const looks = byTribe[row.tribe] ?? {};
-    looks[row.vehicleType] = options.ships?.has(row.vehicleType) === true ? { ...look, afloat: true } : look;
-    byTribe[row.tribe] = looks;
-    any = true;
+    const driven = withBaseDrives(look, base?.[row.vehicleType]);
+    looks[row.vehicleType] =
+      options.ships?.has(row.vehicleType) === true ? { ...driven, afloat: true } : driven;
   }
-  if (!any) return undefined;
-  borrowBaseDrives(byTribe, fallbackTribe);
-  const tribes: Record<number, VehicleTribeLooks> = byTribe;
-  return {
-    byTribe: tribes,
-    fallbackTribe,
-    ...(options.vehicleYards !== undefined ? { vehicleYards: options.vehicleYards } : {}),
-  };
+  return looks;
 }

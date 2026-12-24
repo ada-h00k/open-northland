@@ -390,6 +390,7 @@ export {
   type SettlerCharacterSet,
   type SpriteLayer,
   type SpriteSheet,
+  sheetRevision,
   type VehicleColourLut,
   vehicleLutRow,
 } from './gpu/textures/sprite-sheet.js';

@@ -19,7 +19,6 @@ import type { SessionHost } from '@open-northland/world/session/index';
 import { forEachBareNode } from '@open-northland/world-view/map-objects/footprint-clearing';
 import { ambientCreatureSprites } from '@open-northland/world-view/map-objects/landscape';
 import type { PresentationPack } from '@open-northland/world-view/presentation-pack';
-import { standingLooks } from '@open-northland/world-view/runtime/world/sheet';
 import {
   mountScriptTints,
   type ScriptTints,
@@ -94,8 +93,9 @@ export interface DrawnWorldDeps {
   readonly terrain: EditorTerrain;
   readonly elevation: ElevationField;
   readonly landscape: DrawnLandscape;
-  /** Load the art of the building looks a world shows, which the sheet may not draw yet. */
-  readonly showLooks: (looks: Iterable<number>) => void;
+  /** Load the art of the buildings and vehicles a world shows, which the sheet may not draw yet: a walk
+   *  over them per edit or world, never per frame. */
+  readonly showStanding: (snapshot: WorldSnapshot) => void;
   readonly ir: ContentIr;
   readonly content: ContentSet | null;
   readonly pack: PresentationPack | null;
@@ -265,15 +265,11 @@ export function createDrawnWorld(
     };
   };
 
-  /** Load the art of the looks the buildings of `shown` stand as: a walk per edit or world, never per
-   *  frame. */
-  const showLooks = (shown: ShownWorld): void => deps.showLooks(standingLooks(shown.snapshot));
-
   const showUnits = (): void => {
     const next = withUnits();
     if (next.snapshot === current.snapshot) return;
     current = next;
-    showLooks(current);
+    deps.showStanding(current.snapshot);
     landscape.setBare(bareNodes(current));
     for (const listener of listeners) listener(current, false);
   };
@@ -301,7 +297,7 @@ export function createDrawnWorld(
     current = withUnits();
     // Each world is built anew, so its road counters and entity ids say nothing of the world drawn before.
     renderer.worldReplaced();
-    showLooks(current);
+    deps.showStanding(current.snapshot);
     landscape.setBare(bareNodes(current));
     const weather = script?.weather ?? [];
     const animals = entities?.animals;

@@ -48,6 +48,6 @@ export async function resolveGrowingSpriteSheet(
     );
     // Without content no job folds: each settler draws as his trade.
     const sheet = { ...syntheticSpriteSheet(), playedJobOf: playedJobLookup(null) };
-    return { sheet, grow: async () => {}, growLooks: async () => {} };
+    return { sheet, grow: async () => {}, growVehicles: async () => {}, growLooks: async () => {} };
   }
 }

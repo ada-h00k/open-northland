@@ -75,7 +75,7 @@ import {
   haltOnUnknownSubMap,
   haltOnUnreadableScript,
 } from '@open-northland/world-view/runtime/world/halt';
-import { loadWorldSpriteSheet, standingLooks } from '@open-northland/world-view/runtime/world/sheet';
+import { growStanding, loadWorldSpriteSheet } from '@open-northland/world-view/runtime/world/sheet';
 import type { Application } from 'pixi.js';
 import { WorldNotAdoptedError } from '../../net/relayed-worlds.js';
 import { presentationPack } from '../../presentation/pack.js';
@@ -478,8 +478,8 @@ export async function assembleMapWorld<H extends HostedMapWorld>(
     const hosted = await (early?.world() ?? hostMapWorld(plan, documents));
     if (hosted === null) return null;
     const { host } = hosted;
-    // A restored world may stand houses its map does not, raised in the game it was saved from.
-    await sheet.growLooks(standingLooks(host.snapshot()));
+    // A restored world may stand houses and ships its map does not, raised in the game it was saved from.
+    await growStanding(sheet, host.snapshot());
     renderer = await createWorldRenderer(app, params, sheet.sheet, playerColourOf);
     renderer.setTerrain(terrainGrid, terrain);
     await boot.begin('objects');

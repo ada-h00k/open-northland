@@ -114,7 +114,7 @@ export async function standingVehicleFrame(
     const drawable = new Set(
       atlas.frames.filter((f) => f.rect.width > 0 && f.rect.height > 0).map((f) => f.bobId),
     );
-    const look = vehicleLook(row, new Set([stem]), new Map([[stem, drawable]]));
+    const look = vehicleLook(row, new Map([[stem, drawable]]));
     if (look !== undefined) return { stem, atlas, bobId: frameOf(look.idle, DEFAULT_FACING, 0) };
   }
   return null;

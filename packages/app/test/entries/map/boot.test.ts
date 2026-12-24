@@ -44,7 +44,12 @@ vi.mock('@open-northland/client-shell/settings/store', async (original) => {
 });
 vi.mock('@open-northland/content/ir/load', () => ({ loadIr: mocks.ir }));
 /** A world sheet that grows no art. */
-const GROWING = { sheet: {}, grow: async () => {}, growLooks: async () => {} };
+const GROWING = {
+  sheet: {},
+  grow: async () => {},
+  growVehicles: async () => {},
+  growLooks: async () => {},
+};
 vi.mock('@open-northland/content/sprite-sheet/index', () => ({ resolveGrowingSpriteSheet: mocks.sprites }));
 vi.mock('@open-northland/content/map/terrain', async (original) => ({
   ...(await original<typeof import('@open-northland/content/map/terrain')>()),

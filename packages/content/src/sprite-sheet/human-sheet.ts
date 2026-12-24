@@ -104,13 +104,17 @@ export async function loadHumanSpriteSheet(
  *  palette, arrow and in-house work key by. */
 export type WorldSpriteSheet = SpriteSheet & { readonly playedJobOf: PlayedJobOf };
 
-/** A sheet a people or a building look can join while it draws: a people placed after the map opened,
- *  a house a seat raises as a look whose art was not loaded, bring their art then. */
+/** A sheet a people, a nation's vehicles or a building look can join while it draws: a people placed
+ *  after the map opened, a ship of a nation the world did not field, a house a seat raises as a look
+ *  whose art was not loaded, bring their art then. */
 export interface GrowingSpriteSheet {
   readonly sheet: WorldSpriteSheet;
-  /** Load `tribe`'s settler looks into {@link sheet}; resolves once they draw. */
+  /** Load `tribe`'s settler looks and vehicles into {@link sheet}; resolves once they draw. */
   grow(tribe: number): Promise<void>;
-  /** Load the art of the `looks` {@link sheet} does not draw yet; resolves once they draw. */
+  /** Load the vehicles of the `tribes` whose own {@link sheet} does not draw yet; resolves once they do. */
+  growVehicles(tribes: Iterable<number>): Promise<void>;
+  /** Load the art of the `looks` {@link sheet} does not draw yet, a yard's with its nation's vehicles;
+   *  resolves once they draw. */
   growLooks(looks: Iterable<number>): Promise<void>;
 }
 
@@ -168,9 +172,9 @@ export async function loadGrowingHumanSpriteSheet(
       ]),
       loadSheetCharacters(ir, goods, tribes, extraCharacterTribes),
       loadWorldFamilies(ir, goods, shadowStems),
-      // The carts, ships and catapults: their own `cr_veh_body_00` / `ls_vehicles` pages, bound for every
-      // tribe the IR rows cover with the base tribe standing in for the rest.
-      loadVehicleSheet(ir, tribes[0]),
+      // The carts, ships and catapults: their own `cr_veh_body_00` / `ls_vehicles` pages, bound for the
+      // world's tribes with the base tribe standing in for the rest.
+      loadVehicleSheet(ir, tribes),
     ]);
   const {
     gatheringRefs,
@@ -254,7 +258,7 @@ export async function loadGrowingHumanSpriteSheet(
       footfall: loadedFootfall(footfall, gatheringLoaded),
       ...(craftFxBinding !== undefined ? { craftfx: craftFxBinding } : {}),
       ...(palisadeBinding !== undefined ? { palisade: palisadeBinding } : {}),
-      ...(vehicles.binding !== undefined ? { vehicle: vehicles.binding } : {}),
+      vehicle: vehicles.binding,
       ...(munitionBinding !== undefined ? { munition: munitionBinding } : {}),
     },
     ...(head !== undefined ? { overlays: [head] } : {}),
@@ -288,15 +292,35 @@ export async function loadGrowingHumanSpriteSheet(
       ? { palette: lut, ...(characters !== undefined ? { cartDrive: CART_DRIVE } : {}) }
       : {}),
   };
+  const growVehicles = async (wanted: Iterable<number>): Promise<void> => {
+    if (!(await vehicles.grow(wanted))) return;
+    Object.assign(families, vehicles.families);
+    growth.revision++;
+  };
+  const growCharacters = async (tribe: number): Promise<void> => {
+    if ((await humanCharacters?.grow(tribe)) === true) growth.revision++;
+  };
+  const growBuildings = async (wanted: Iterable<number>): Promise<void> => {
+    if (!(await buildings.grow(wanted))) return;
+    Object.assign(families, buildings.families);
+    growth.revision++;
+  };
+  /** The nations whose vehicles the yards among `wanted` rise as. */
+  const yardNations = (wanted: readonly number[]): number[] =>
+    wanted.flatMap((look) => {
+      const source = buildings.sources[look];
+      const launches = vehicles.binding.vehicleYards?.vehicleByHouse;
+      return source === undefined || launches?.[source.typeId] === undefined ? [] : [source.record.tribeId];
+    });
   return {
     sheet,
+    growVehicles,
     async grow(tribe) {
-      if ((await humanCharacters?.grow(tribe)) === true) growth.revision++;
+      await Promise.all([growCharacters(tribe), growVehicles([tribe])]);
     },
     async growLooks(looks) {
-      if (!(await buildings.grow(looks))) return;
-      Object.assign(families, buildings.families);
-      growth.revision++;
+      const wanted = [...looks];
+      await Promise.all([growBuildings(wanted), growVehicles(yardNations(wanted))]);
     },
   };
 }

@@ -1,4 +1,4 @@
-import type { DrawItem, ResolvedLayer } from '@open-northland/render';
+import type { DrawItem, ResolvedLayer, SpriteSheet } from '@open-northland/render';
 import type { WorldSnapshot } from '@open-northland/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FigureFrameImage, FigureFrames } from '../../../src/hud/figures/figure-frames.js';
@@ -103,5 +103,32 @@ describe('live figures', () => {
     figures.paint(snapshot, [slot], 0, 0);
     const [first = 0, redraw = 0] = deadlines;
     expect(first).toBeGreaterThan(redraw);
+  });
+
+  it("fits a ship anew once its own nation's hull replaces the borrowed one", () => {
+    const { frames } = painter();
+    const borrowed = 100;
+    const own = 50;
+    let hull = borrowed;
+    vi.spyOn(FigureScene.prototype, 'items').mockReturnValue(
+      new Map([[1, { kind: 'vehicle', ref: 1 } as DrawItem]]),
+    );
+    vi.spyOn(FigureScene.prototype, 'layers').mockImplementation(() => [
+      { scale: 1, frame: { offsetX: 0, offsetY: 0, width: hull, height: hull } } as unknown as ResolvedLayer,
+    ]);
+    const growth = { revision: 0 };
+    const figures = new LiveFigures({ growth } as unknown as SpriteSheet, frames as unknown as FigureFrames);
+    // Padded by 5 px a side and 5 + 3 px in height, it leaves the hull 50 x 50 px.
+    const slot = { ...slotFor(1).slot, box: { width: 60, height: 58, pixelScale: 1 } };
+    const zoomOf = (): unknown => frames.paint.mock.lastCall?.[3];
+    pictures.set(1, image());
+    figures.paint(snapshot, [slot], 0, 0);
+    expect(zoomOf()).toBe(0.5);
+
+    hull = own;
+    growth.revision++;
+    pictures.set(1, image());
+    figures.paint(snapshot, [slot], 0, 0);
+    expect(zoomOf()).toBe(1);
   });
 });

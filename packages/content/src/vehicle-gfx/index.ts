@@ -1,5 +1,4 @@
 export {
-  buildVehicleBinding,
   type DrawableFrames,
   shipSailRanges,
   vehicleAtlasStems,
@@ -7,5 +6,6 @@ export {
   vehicleGraphicsRows,
   vehicleLook,
   vehicleOwnerFamily,
+  vehicleTribeLooks,
 } from './bindings.js';
-export { loadVehicleFamilies, loadVehicleSheet } from './load.js';
+export { loadVehicleSheet } from './load.js';

@@ -56,7 +56,7 @@ it('lays the weather and the swarms again only for a world whose own differ, and
       terrain: editorTerrainOf(decodedTerrain(SIDE, SIDE)),
       elevation: { liftAtNode: () => 0 } as unknown as ElevationField,
       landscape: { setBare() {} } as unknown as DrawnLandscape,
-      showLooks() {},
+      showStanding() {},
       ir: IR,
       content: null,
       pack: null,

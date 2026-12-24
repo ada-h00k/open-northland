@@ -38,7 +38,8 @@ import {
 } from '@open-northland/world-view/runtime/world/bootstrap';
 import { haltOnFailedRestore, haltOnMissingContent } from '@open-northland/world-view/runtime/world/halt';
 import {
-  bindLookGrowth,
+  bindArtGrowth,
+  growStanding,
   loadWorldSpriteSheet,
   showLooks,
   standingLooks,
@@ -192,7 +193,7 @@ export async function renderSceneMode(canvas: HTMLCanvasElement, params: URLSear
   const playerColourOf =
     playerColours === undefined ? undefined : (player: number) => playerColours[player] ?? player;
   const renderer = await createWorldRenderer(app, params, sheet, playerColourOf);
-  const lookGrowth = bindLookGrowth(art, () => host.snapshot());
+  const artGrowth = bindArtGrowth(art, () => host.snapshot());
   renderer.setTerrain(terrainGrid, terrain);
   // A presentation pack's own ground has no per-cell colours for a building's foot to take on.
   const groundColours =
@@ -219,6 +220,7 @@ export async function renderSceneMode(canvas: HTMLCanvasElement, params: URLSear
     enableSceneScript(sim, scene);
   }
   const snapshot = sim.snapshot();
+  await growStanding(art, snapshot);
   // The network panel's design preview: its held room stops this world as a relay's would.
   const netPanel =
     scene.netPanelPreview === true
@@ -261,7 +263,7 @@ export async function renderSceneMode(canvas: HTMLCanvasElement, params: URLSear
     renderer,
     sheet,
     showLook: (look) => showLooks(art, [look]),
-    onEvents: lookGrowth,
+    onEvents: artGrowth,
     // A presentation pack's trees have no falling clips of their own.
     ...(pack === null && ir !== null ? { fellingClips: await loadFellingClips(ir, sim.content.goods) } : {}),
     // A presentation pack loads map objects onto a map's elevation, which a scene does not build.

@@ -57,7 +57,7 @@ import { cameraCenteredOnTile, createCameraController } from '@open-northland/wo
 import { mapCenterParam, mapZoomParam } from '@open-northland/world-view/camera/map-params';
 import { linkWorldPrograms } from '@open-northland/world-view/graphics/night-shaders';
 import { terrainColourOption } from '@open-northland/world-view/runtime/world/bootstrap';
-import { bindLookGrowth, rememberedLooks, showLooks } from '@open-northland/world-view/runtime/world/sheet';
+import { bindArtGrowth, showLooks, showRemembered } from '@open-northland/world-view/runtime/world/sheet';
 import { worldCanShowNight } from '@open-northland/world-view/script/tints';
 import { loadCampaigns, playedCampaign } from '../../campaign/catalog.js';
 import { CAMPAIGN_PARAM, withPlayedCampaign } from '../../campaign/launch.js';
@@ -211,7 +211,7 @@ export async function presentMapWorld(
       : null;
   if (restoredMemory !== null) {
     renderer.restoreFogMemory(restoredMemory);
-    showLooks(world.sheet, rememberedLooks(renderer.fogMemory));
+    showRemembered(world.sheet, renderer.fogMemory);
   }
   const staticLayer =
     staticObjects !== undefined && loaded !== null && simHeld !== null
@@ -314,8 +314,8 @@ export async function presentMapWorld(
   };
   const missionVoices = mapBriefingVoices(world.briefing, mapFiles);
   const mapFilms = mapFilmFiles(meta?.assets ?? [], mapFiles);
-  // A house raised as a look the boot did not load (a wonder a seat starts) brings its art then.
-  const lookGrowth = bindLookGrowth(world.sheet, () => host.snapshot());
+  // A house or a ship of a look the boot did not load (a wonder a seat starts) brings its art then.
+  const artGrowth = bindArtGrowth(world.sheet, () => host.snapshot());
   // What the entry holds for the view, each let go of by a listener of its own. A late edit answer never
   // lands on the renderer of a view that is gone.
   const held = new AbortController();
@@ -413,7 +413,7 @@ export async function presentMapWorld(
     dayNightMode: session.rules.dayNight ?? DEFAULT_DAY_NIGHT_MODE,
     elevation: world.elevation, // a placement/order click on a lifted hill resolves to the tile drawn there
     onEvents: (events) => {
-      lookGrowth(events);
+      artGrowth(events);
       staticLayer?.onEvents(events);
       landscapes?.onEvents(events);
       runtime.onEvents?.(events);

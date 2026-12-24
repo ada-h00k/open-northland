@@ -10,7 +10,7 @@ import {
 import { diag } from '@open-northland/platform/log';
 import type { RememberedMarkers } from '@open-northland/render';
 import { entitiesWith, entityById, type SimEvent, type WorldSnapshot } from '@open-northland/sim';
-import { houseOf } from '@open-northland/world/game/snapshot/index';
+import { houseOf, num, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
 import type { PresentationPack } from '../../presentation-pack.js';
 
 /**
@@ -32,7 +32,7 @@ export async function loadWorldSpriteSheet(
   if (pack === null) return resolveGrowingSpriteSheet(goods, tribes, characterTribes, looks);
   const art = await pack.spriteSheet(ir, goods, params);
   const sheet = { ...art, playedJobOf: art.playedJobOf ?? playedJobLookup(ir) };
-  return { sheet, grow: async () => {}, growLooks: async () => {} };
+  return { sheet, grow: async () => {}, growVehicles: async () => {}, growLooks: async () => {} };
 }
 
 /** The looks the buildings of `snapshot` stand as: a walk over the buildings, for a world opened once. */
@@ -45,14 +45,47 @@ export function standingLooks(snapshot: WorldSnapshot): Set<number> {
   return looks;
 }
 
-/** The looks the houses of a restored fog memory stand as: a razed wonder stands nowhere the boot looks,
- *  so its remembered ghost would draw the default house. */
-export function rememberedLooks(memory: RememberedMarkers): Set<number> {
+/** The people a snapshot vehicle was built by, whose look it draws. */
+function vehicleTribeOf(entity: SnapshotEntity): number | undefined {
+  return num((entity.components.Vehicle as { readonly tribe?: unknown } | undefined)?.tribe);
+}
+
+/**
+ * Load into `sheet` the art of everything standing in `snapshot`, a walk over its buildings and vehicles:
+ * a world may stand houses and ships of nations it does not field, authored or raised in a saved game.
+ */
+export async function growStanding(sheet: GrowingSpriteSheet, snapshot: WorldSnapshot): Promise<void> {
+  const { looks, nations } = standingArt(snapshot);
+  await Promise.all([sheet.growLooks(looks), sheet.growVehicles(nations)]);
+}
+
+/** {@link growStanding} beside a world that draws already: a failed load is reported. */
+export function showStanding(sheet: GrowingSpriteSheet, snapshot: WorldSnapshot): void {
+  const { looks, nations } = standingArt(snapshot);
+  showLooks(sheet, looks);
+  showVehicles(sheet, nations);
+}
+
+function standingArt(snapshot: WorldSnapshot): { looks: Set<number>; nations: Set<number> } {
+  const nations = new Set<number>();
+  for (const entity of entitiesWith(snapshot, 'Vehicle')) {
+    const nation = vehicleTribeOf(entity);
+    if (nation !== undefined) nations.add(nation);
+  }
+  return { looks: standingLooks(snapshot), nations };
+}
+
+/** Load into `sheet` the art of what a restored fog memory holds: a razed wonder or a ship that sailed
+ *  off stands nowhere the boot looks, so its remembered ghost would draw the default. */
+export function showRemembered(sheet: GrowingSpriteSheet, memory: RememberedMarkers): void {
   const looks = new Set<number>();
+  const nations = new Set<number>();
   for (const ghost of memory.markers([])) {
     if (ghost.kind === 'building' && ghost.look !== undefined) looks.add(ghost.look);
+    if (ghost.kind === 'vehicle' && ghost.tribe !== undefined) nations.add(ghost.tribe);
   }
-  return looks;
+  showLooks(sheet, looks);
+  showVehicles(sheet, nations);
 }
 
 /** Load the art of `looks` into `sheet`, which then draws them; a failed load is reported and the houses
@@ -63,25 +96,45 @@ export function showLooks(sheet: GrowingSpriteSheet, looks: Iterable<number>): v
     .catch((error: unknown) => diag.warn('content', `building art did not load (${String(error)})`));
 }
 
+/** Load the vehicles of `tribes` into `sheet`, which then draws them; a failed load is reported and they
+ *  keep the base people's look. */
+function showVehicles(sheet: GrowingSpriteSheet, tribes: Iterable<number>): void {
+  sheet
+    .growVehicles(tribes)
+    .catch((error: unknown) => diag.warn('content', `vehicle art did not load (${String(error)})`));
+}
+
 /**
- * The events handler that loads the art of each look a house takes while the world runs, which the
- * world's boot did not load: a wonder a seat starts, an upgrade into a look of another set. A placement
- * or upgrade reads the house's look off `snapshot`; a look already drawn costs a set lookup.
+ * The events handler that loads the art a thing takes while the world runs, which the world's boot did
+ * not load: a wonder a seat starts, an upgrade into a look of another set, a ship of a nation the world
+ * does not field. A house's look and a vehicle's people are read off `snapshot`; art already drawn costs
+ * a set lookup. A mission's hand-over needs no event: it moves a thing only to the people its new seat
+ * plays, which the boot loaded.
  */
-export function bindLookGrowth(
+export function bindArtGrowth(
   sheet: GrowingSpriteSheet,
   snapshot: () => WorldSnapshot,
 ): (events: readonly SimEvent[]) => void {
   return (events) => {
     let snap: WorldSnapshot | undefined;
     const looks: number[] = [];
+    const nations: number[] = [];
     for (const event of events) {
-      if (event.kind !== 'buildingPlaced' && event.kind !== 'buildingUpgraded') continue;
+      if (
+        event.kind !== 'buildingPlaced' &&
+        event.kind !== 'buildingUpgraded' &&
+        event.kind !== 'vehicleCreated'
+      )
+        continue;
       snap ??= snapshot();
-      const building = entityById(snap, event.entity);
-      const look = building === undefined ? undefined : houseOf(building)?.look;
+      const entity = entityById(snap, event.entity);
+      if (entity === undefined) continue;
+      const look = houseOf(entity)?.look;
+      const nation = vehicleTribeOf(entity);
       if (look !== undefined) looks.push(look);
+      if (nation !== undefined) nations.push(nation);
     }
     if (looks.length > 0) showLooks(sheet, looks);
+    if (nations.length > 0) showVehicles(sheet, nations);
   };
 }

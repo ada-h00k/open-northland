@@ -1,4 +1,4 @@
-import type { DrawItem, ResolvedLayer, SpriteSheet } from '@open-northland/render';
+import { type DrawItem, type ResolvedLayer, type SpriteSheet, sheetRevision } from '@open-northland/render';
 import type { WorldSnapshot } from '@open-northland/sim';
 import { CanvasContexts } from './canvas-contexts.js';
 import type { FigureFrameImage, FigureFrames } from './figure-frames.js';
@@ -78,6 +78,8 @@ export class LiveFigures {
   private readonly repaintedCanvases = new Set<HTMLCanvasElement>();
   /** Each shown vehicle's box over every frame it has drawn, so its fit holds still as it animates. */
   private readonly vehicleBounds = new Map<number, FigureBounds>();
+  /** The sheet's growths behind {@link vehicleBounds}: a ship may have drawn another nation's hull. */
+  private artRevision = 0;
   /** The slot list last painted and its settlers, so an unchanged list costs no allocation. */
   private shownSlots: readonly FigureSlot[] = [];
   private subjects: readonly number[] = [];
@@ -93,7 +95,7 @@ export class LiveFigures {
 
   /** `frames` is the sheet's recoloured-frame cache, shared with every other figure painter. */
   constructor(
-    sheet: SpriteSheet | undefined,
+    private readonly sheet: SpriteSheet | undefined,
     private readonly frames: FigureFrames,
     playerColourOf?: (player: number) => number,
   ) {
@@ -116,6 +118,11 @@ export class LiveFigures {
       this.scene.keepOnly(live);
       for (const entity of this.vehicleBounds.keys())
         if (!live.has(entity)) this.vehicleBounds.delete(entity);
+    }
+    const artRevision = sheetRevision(this.sheet);
+    if (artRevision !== this.artRevision) {
+      this.artRevision = artRevision;
+      this.vehicleBounds.clear();
     }
     const items = this.scene.items(snapshot, this.subjects);
     this.drawn.clear();
