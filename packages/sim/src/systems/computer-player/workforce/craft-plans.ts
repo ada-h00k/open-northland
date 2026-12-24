@@ -466,7 +466,7 @@ const LEARNING_DRUID: CraftSeat = {
   otherwise: REST_SEAT,
 };
 
-/** Owner ruling: the temple's bill takes a unit of holy oil and its blessing burns them. Its want ends at the
+/** Owner ruling: the temple's bill takes a unit of holy oil and its priests bless with more. Its want ends at the
  *  shelf the temple declares: past it the want would never end, as the homes burn every unit left outside. */
 const TEMPLE_OIL: StockWant = {
   goods: ['holy_oil'],

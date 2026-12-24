@@ -1,5 +1,6 @@
 import {
   ATTACK_ATOMIC,
+  BLESS_ATOMIC,
   BUILD_GUIDE_ATOMIC,
   BUILD_HOUSE_ATOMIC,
   BUILD_ROAD_ATOMIC,
@@ -44,6 +45,7 @@ import {
   JOB_CIVILIST,
   JOB_HUNTER,
   JOB_JOINER,
+  JOB_PRIEST,
   JOB_SCOUT,
   JOB_SOLDIER_BROADSWORD,
   JOB_SOLDIER_CROSSBOW,
@@ -60,6 +62,7 @@ import {
   CIVILIST_EAT_ANIMATION,
   CIVILIST_PRAY_ANIMATION,
   CIVILIST_SLEEP_ANIMATION,
+  PRIEST_BLESS_ANIMATION,
   SOLDIER_EAT_ANIMATION,
   SOLDIER_SLEEP_ANIMATION,
   WOMAN_EAT_ANIMATION,
@@ -198,6 +201,7 @@ export function buildSandboxTribes(extras: SandboxContentExtras): Map<number, Sa
       { jobType: JOB_CIVILIST, atomicId: EAT_ATOMIC, animation: CIVILIST_EAT_ANIMATION },
       { jobType: JOB_CIVILIST, atomicId: SLEEP_ATOMIC, animation: CIVILIST_SLEEP_ANIMATION },
       { jobType: JOB_CIVILIST, atomicId: PRAY_ATOMIC, animation: CIVILIST_PRAY_ANIMATION },
+      { jobType: JOB_PRIEST, atomicId: BLESS_ATOMIC, animation: PRIEST_BLESS_ANIMATION },
       { jobType: JOB_SOLDIER_UNARMED, atomicId: EAT_ATOMIC, animation: SOLDIER_EAT_ANIMATION },
       { jobType: JOB_SOLDIER_UNARMED, atomicId: SLEEP_ATOMIC, animation: SOLDIER_SLEEP_ANIMATION },
       // The original's `setatomic 6 89` row; any other trade sent to train falls back to the civilian.

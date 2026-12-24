@@ -19,6 +19,7 @@ export const enContent = {
     dryer: 'Dryer',
     fisher: 'Fisherman',
     herbalist: 'Herbalist',
+    priest: 'Priest',
     druid: 'Druid',
     scout: 'Scout',
     trader: 'Merchant',
@@ -1025,15 +1026,10 @@ export const enContent = {
       summary:
         'A druid brews oil from mushrooms in the small hut; two druids brew potions from water, mushroom, herb and crockery in the large one.',
     },
-    'temple-aura': {
-      title: 'Temple blessing',
+    'temple-priests': {
+      title: 'Priests',
       summary:
-        "A temple of each civilization stands in a row. Select one to see its pale-blue blessing range. The nearby civilian regains religion; the distant one stays outside the aura. Beside the nearby one, your ally's civilian is blessed too, a neutral one is not.",
-    },
-    'temple-oil': {
-      title: 'Temple oil',
-      summary:
-        "Every civilization's temple starts without oil, and each one's druid carries some from his hut; watch the viking fire light and the pale glow come up at every temple. The wounded temple stays dark on a full store.",
+        "Three priests and a carrier work at each civilization's temple. The priests take oil, walk up to the soldiers and bless them until everyone has half as much health again. The neutral soldier beside them gets no blessing.",
     },
     'household-goods': {
       title: 'Household goods',

@@ -153,6 +153,7 @@ const MOMENTARY_EVENTS: ReadonlySet<SimEvent['kind']> = new Set([
   'arrowBlocked',
   'groundBurst',
   'draughtDrunk',
+  'blessed',
 ]);
 
 const outlastsMoment = (event: SimEvent): boolean => !MOMENTARY_EVENTS.has(event.kind);

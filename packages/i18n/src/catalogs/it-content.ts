@@ -19,6 +19,7 @@ export const itContent = {
     dryer: 'Essiccatore',
     fisher: 'Pescatore',
     herbalist: 'Erborista',
+    priest: 'Sacerdote',
     druid: 'Druido',
     scout: 'Esploratore',
     trader: 'Mercante',
@@ -1032,15 +1033,10 @@ export const itContent = {
       summary:
         'Un druido distilla olio dai funghi nella capanna piccola; due druidi preparano pozioni con acqua, funghi, erbe e vasellame in quella grande.',
     },
-    'temple-aura': {
-      title: 'Benedizione del tempio',
+    'temple-priests': {
+      title: 'Sacerdoti',
       summary:
-        "In fila c'è un tempio per ogni civiltà. Selezionane uno per vedere il raggio azzurro della sua benedizione. Il civile vicino recupera religione; quello lontano resta fuori dall'aura. Accanto a quello vicino viene benedetto anche il civile del tuo alleato, uno neutrale no.",
-    },
-    'temple-oil': {
-      title: 'Olio del tempio',
-      summary:
-        'Il tempio di ogni civiltà parte senza olio e il druido di ciascuna ne porta dalla sua capanna: il fuoco vichingo si accende e a ogni tempio compare il bagliore azzurro. Il tempio danneggiato resta buio anche con la scorta piena.',
+        "In ogni tempio lavorano tre sacerdoti e un trasportatore. I sacerdoti prendono l'olio, raggiungono i soldati e li benedicono finché ognuno ha metà salute in più. Il soldato neutrale lì accanto non viene benedetto.",
     },
     'household-goods': {
       title: 'Beni per la casa',

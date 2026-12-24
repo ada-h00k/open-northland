@@ -1,6 +1,7 @@
 // Files inside this folder import their deps directly, not through this barrel.
 
 export { AmuletArcLayer } from './amulet-arc-layer.js';
+export { BlessingGlowLayer } from './blessing-glow-layer.js';
 export {
   type SettlerBubble,
   type SettlerBubbleGfx,
@@ -57,5 +58,4 @@ export { type RallyBanner, RallyBannerLayer } from './rally-banner-layer.js';
 export { ShipWakeLayer } from './ship-wake-layer.js';
 export { ShotLayer } from './shot-layer.js';
 export { StunStarLayer } from './stun-star-layer.js';
-export { TempleGlowLayer } from './temple-glow-layer.js';
 export { WindTrailLayer } from './wind-trail-layer.js';

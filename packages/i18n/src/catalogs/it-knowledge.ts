@@ -235,20 +235,17 @@ export const itKnowledge = {
       usesExperience: "Si consuma con l'esperienza che aggiunge",
     },
     building: {
-      aura: {
-        title: 'Aura',
-        lead: 'Agisce da sola finché il tempio è completato, integro e brucia olio. Copre tutte le persone del proprietario e dei suoi alleati nel raggio.',
+      blessing: {
+        title: 'Benedizione',
+        lead: "I sacerdoti prendono l'olio dal tempio, raggiungono i soldati e benedicono interi gruppi: la gente del proprietario e dei suoi alleati.",
         range: 'Raggio',
-        rangeValue: '{{aura.range}} esagoni',
+        rangeValue: 'Soldati fino a {{blessing.range}} esagoni dal tempio',
         health: 'Salute',
-        healthValue: '+{{aura.perSecond}} al secondo, fino a {{aura.ceiling}}',
+        healthValue: '+{{blessing.health}}, fino a {{blessing.ceiling}}',
         piety: 'Religione',
-        pietyValue: '+{{aura.pietyPct}}% al secondo, fino a {{need.satedPct}}%',
-        many: 'Più templi',
-        manyValue: 'Vale una sola aura, i valori non si sommano',
+        pietyValue: 'Barra piena',
         oil: 'Olio',
-        oilValue:
-          '1 dura {{aura.oilBurnTime}}, la scorta piena di {{aura.oilUnits}} dura {{aura.oilFullBurnTime}}',
+        oilValue: 'Una scorta piena ({{blessing.oilUnits}}) basta per circa {{blessing.army}} soldati sani',
       },
       output: 'Cosa produce',
       capacity: 'Capacità',

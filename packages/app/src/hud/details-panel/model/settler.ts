@@ -284,6 +284,7 @@ export type SettlerState =
   | 'mealBreak'
   | 'sleeping'
   | 'praying'
+  | 'blessing'
   | 'talking'
   | 'walking'
   | 'awaitingWorkplace'
@@ -310,6 +311,7 @@ const ATOMIC_STATE: Readonly<Record<AtomicEffect['kind'], SettlerState>> = {
   drink: 'drinking',
   sleep: 'sleeping',
   pray: 'praying',
+  bless: 'blessing',
   attack: 'fighting',
   slay: 'fighting',
   exercise: 'training',

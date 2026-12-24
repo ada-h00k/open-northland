@@ -19,6 +19,7 @@ export const deContent = {
     dryer: 'Dörrer',
     fisher: 'Fischer',
     herbalist: 'Kräutergärtner',
+    priest: 'Priester',
     druid: 'Druide',
     scout: 'Kundschafter',
     trader: 'Händler',
@@ -1029,15 +1030,10 @@ export const deContent = {
       summary:
         'In der kleinen Hütte braut ein Druide Öl aus Pilzen. In der großen brauen zwei Druiden Tränke aus Wasser, Pilz, Kraut und Geschirr.',
     },
-    'temple-aura': {
-      title: 'Tempelsegen',
+    'temple-priests': {
+      title: 'Priester',
       summary:
-        'In einer Reihe steht ein Tempel jeder Zivilisation. Wähle einen, um die hellblaue Reichweite des Segens zu sehen. Der nahe Siedler gewinnt Religion zurück, der entfernte bleibt außerhalb der Aura. Neben dem nahen wird auch der Siedler deines Verbündeten gesegnet, ein neutraler nicht.',
-    },
-    'temple-oil': {
-      title: 'Tempelöl',
-      summary:
-        'Die Tempel aller Völker beginnen ohne Öl, und der Druide jedes Volkes bringt welches aus seiner Hütte: das Wikingerfeuer entzündet sich und an jedem Tempel erscheint der helle Schein. Der beschädigte Tempel bleibt trotz vollem Vorrat dunkel.',
+        'An jedem Tempel arbeiten drei Priester und ein Träger. Die Priester nehmen Öl, gehen zu den Soldaten und segnen sie, bis jeder anderthalbmal so viel Gesundheit hat. Der neutrale Soldat daneben wird nicht gesegnet.',
     },
     'household-goods': {
       title: 'Haushaltswaren',

@@ -15,7 +15,6 @@ import type { LightGrade } from '../../data/lighting/types.js';
 import { cameraViewport, snapCameraToDevicePixels, type Viewport } from '../../data/projection/index.js';
 import {
   type DrawItem,
-  type HouseBodyOf,
   palisadeLayoutOf,
   RoadShardTracker,
   type SceneTerrain,
@@ -634,11 +633,6 @@ export class WorldRenderer {
   /** The goods whose live carrier trails wind as it walks; `null` trails none. */
   setWindTrailGoods(goods: ReadonlySet<number> | null): void {
     this.marks.setWindTrailGoods(goods);
-  }
-
-  /** The body cells a temple's aura spreads from; `null` spreads it from the temple's anchor. */
-  setHouseBodies(bodyOf: HouseBodyOf | null): void {
-    this.marks.setHouseBodies(bodyOf);
   }
 
   setCombatBonesGfx(gfx: CombatBonesGfx | null): void {

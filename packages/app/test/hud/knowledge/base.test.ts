@@ -1,3 +1,4 @@
+import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
 import { ContentSet } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import { describe, expect, it } from 'vitest';
@@ -14,6 +15,7 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase, nationMakes } from '../../../src/hud/knowledge/base.js';
+import { jobFamily } from '../../../src/hud/knowledge/entry-blocks.js';
 
 const base = () => createKnowledgeBase(knowledgeContent());
 
@@ -111,6 +113,38 @@ describe('the knowledge base jobs', () => {
     // A trade no nation allows stays out, and so does the job a vehicle itself holds.
     expect(knowledge.jobById.has('vehicle_handcart')).toBe(false);
     expect(knowledge.jobByType.has(UNPERMITTED_JOB)).toBe(false);
+  });
+
+  it('lists a trade our pack adds past the vehicles, its school course included', () => {
+    const ADDED_TRADE = 59;
+    const content = knowledgeContent();
+    const row = { target: 'job', targetId: ADDED_TRADE, amount: 5, experienceTypes: [6] };
+    const knowledge = createKnowledgeBase(
+      ContentSet.parse({
+        ...content,
+        jobs: [...content.jobs, { typeId: ADDED_TRADE, id: 'priest', baseJob: JOB_CIVILIST }],
+        tribes: content.tribes.map((tribe) => ({
+          ...tribe,
+          permissions: {
+            house: [],
+            good: [],
+            ...tribe.permissions,
+            job: [...(tribe.permissions?.job ?? content.jobs.map((j) => j.typeId)), ADDED_TRADE],
+          },
+          jobRequirements: [
+            ...tribe.jobRequirements,
+            { ...row, requirement: 'need' },
+            { ...row, requirement: 'train' },
+          ],
+        })),
+      }),
+    );
+    const trade = knowledge.jobByType.get(ADDED_TRADE);
+    expect(trade?.requirements.map((r) => [r.route, r.amount])).toEqual([
+      ['need', 5],
+      ['train', 5],
+    ]);
+    expect(trade && jobFamily(trade)).toBe('trade');
   });
 
   it('files tech edges by kind, skipping vehicles, and collects the gatherers', () => {

@@ -20,7 +20,7 @@ import type { NodeId } from '../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../../economy/site-claim.js';
 import { constructionWorkCells, routeRegions } from '../../../footprint/index.js';
-import { templeFuelGoods } from '../../../readviews/index.js';
+import { isTempleFuel } from '../../../readviews/index.js';
 import { landReachAt } from '../../../signposts/index.js';
 import type { RankFrom } from '../../../spatial/walk-rank.js';
 import {
@@ -42,7 +42,7 @@ import {
 } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 import { hasRoom, isFarmCarrierHaulOutRole, isStorageSink } from './store-policy.js';
-import { templeFeedGate, templeShortOf } from './temple-fuel.js';
+import { ownTemple, templeOilOf } from './temple-priest.js';
 
 /**
  * A rule's answer for one carried load: the sink to deliver to, `'no-sink'` when the rule owns the
@@ -66,12 +66,12 @@ export const DELIVERY_RULES: readonly DeliveryRule[] = [
   { kind: 'bound', resolve: toTrainingFoundation },
   { kind: 'bound', resolve: toOwnVehicleSite },
   { kind: 'bound', resolve: toConsumingWorkplace },
+  { kind: 'bound', resolve: toOwnTemple },
   { kind: 'bound', resolve: toOwnDeliveryFlag },
   { kind: 'searched', resolve: toStorageOffFarm },
   { kind: 'bound', resolve: toBoundStorage },
   { kind: 'bound', resolve: toOwnCrewSite },
   { kind: 'searched', resolve: toNeedingConstructionSite },
-  { kind: 'searched', resolve: toTempleShortOfFuel },
   { kind: 'searched', resolve: toStorageUnderMinimum },
   { kind: 'searched', resolve: toNearbyRecipeConsumer },
   { kind: 'searched', resolve: toNearestCapableStore },
@@ -124,6 +124,14 @@ function toOwnVehicleSite(plan: PlannerContext, goodType: number): DeliveryVerdi
   return constructionSiteNeeds(world, ctx, assigned.site, owner, goodType, supply, entity)
     ? assigned.site
     : null;
+}
+
+/** The oil a priest or a temple's own porter carries goes to that temple while its store takes it. Nobody
+ *  else feeds a temple (owner ruling). */
+function toOwnTemple(plan: PlannerContext, goodType: number): DeliveryVerdict {
+  const temple = ownTemple(plan);
+  if (temple === null || templeOilOf(plan, temple) !== goodType) return null;
+  return hasRoom(plan.world, plan.ctx, temple, goodType) ? temple : null;
 }
 
 /** A fetched input goes to the bound workshop that consumes it, so a picked-up input is never
@@ -232,19 +240,6 @@ function toNeedingConstructionSite(
   );
 }
 
-/** A temple's fuel goes to a temple of the carrier's player that still takes a unit ({@link templeShortOf})
- *  within his post's reach ({@link templeFeedGate}), so the oil a druid or a porter carries out feeds the
- *  fires before any store (owner ruling). */
-function toTempleShortOfFuel(
-  plan: PlannerContext,
-  goodType: number,
-  area: DeliverySearchArea,
-): DeliveryVerdict {
-  if (!templeFuelGoods(plan.ctx).has(goodType)) return null;
-  const gate = templeFeedGate(plan, area.gate);
-  return templeShortOf(plan, (fuel) => fuel === goodType, gate, area.avoid)?.temple ?? null;
-}
-
 /** Whether a site's material can land on a legal perimeter cell (`receives`), the site has none
  *  (`no-stand`), or every one lies in a pocket finished structures seal off from the carrier (`sealed`). */
 type SiteReceipt = 'receives' | 'no-stand' | 'sealed';
@@ -329,7 +324,10 @@ function toNearestCapableStore(
   goodType: number,
   area: DeliverySearchArea,
 ): DeliveryVerdict {
-  const { world, here, owner, targets } = plan;
+  const { world, ctx, here, owner, targets } = plan;
+  // A temple's oil is its priests' and its porter's to bring ({@link toOwnTemple}).
+  const accepts = (store: Entity): typeof QUALIFIES | null =>
+    isTempleFuel(world, ctx, store, goodType) ? null : QUALIFIES;
   return nearestStoreFor(
     targets.bands,
     world,
@@ -340,6 +338,7 @@ function toNearestCapableStore(
     false,
     area.gate,
     area.avoid,
+    accepts,
   );
 }
 

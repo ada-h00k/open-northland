@@ -8,6 +8,7 @@ import {
   Owner,
   Position,
   Stockpile,
+  setStockAmount,
   TempleFire,
   UnderConstruction,
 } from '../../../../src/components/index.js';
@@ -25,7 +26,6 @@ import {
   TEMPLE_AURA_HITPOINTS,
   TEMPLE_AURA_PIETY_UNITS,
   TEMPLE_AURA_RANGE,
-  TEMPLE_FUEL_BURN_SECONDS,
   templeAuraSystem,
 } from '../../../../src/systems/lifecycle/temple/index.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
@@ -55,8 +55,19 @@ const ROW = 0;
 const FUEL = 2;
 const FUEL_CAPACITY = 5;
 
-function fresh(content: ContentSet = testContent()): Simulation {
-  return new Simulation({ seed: 1, content, map: grassNodeMap(128, 4) });
+/** A game whose `seats` a map script runs: the only ones a temple blesses by itself. */
+function fresh(content: ContentSet = testContent(), seats: readonly number[] = [OWNER]): Simulation {
+  const sim = new Simulation({ seed: 1, content, map: grassNodeMap(128, 4) });
+  for (const player of seats) {
+    sim.world.add(sim.world.create(), AiControl, {
+      player,
+      computerEnabled: false,
+      modules: computerModuleEnables(),
+      mapAiEnabled: true,
+      difficulty: 'hard',
+    });
+  }
+  return sim;
 }
 
 /** {@link testContent} with a temple that stores, and so burns, {@link FUEL}. */
@@ -116,7 +127,7 @@ function blessAt(sim: Simulation, tick: number): void {
 const hp = (sim: Simulation, e: Entity): number => sim.world.get(e, Health).hitpoints;
 const piety = (sim: Simulation, e: Entity): Fixed => needsOf(sim, e).piety;
 
-describe("templeAuraSystem - the temple blesses its owner's and allies' people once a game second", () => {
+describe("templeAuraSystem - a scripted seat's temple blesses its and its allies' people once a game second", () => {
   it('adds hitpoints above the max and religion to a worn bar, on the second boundary only', () => {
     const sim = fresh();
     templeAt(sim, 10);
@@ -173,7 +184,7 @@ describe("templeAuraSystem - the temple blesses its owner's and allies' people o
   });
 
   it('needs both sides to hold friend: a one-sided friendship blesses neither way', () => {
-    const sim = fresh();
+    const sim = fresh(testContent(), [OWNER, RIVAL]);
     setDiplomacyStance(sim.world, OWNER, RIVAL, 'friend');
     const rivalTemple = 10 + 2 * TEMPLE_AURA_RANGE;
     templeAt(sim, 10);
@@ -257,99 +268,58 @@ describe("templeAuraSystem - the temple blesses its owner's and allies' people o
   });
 });
 
-describe('templeAuraSystem - a temple that stores fuel blesses only while it burns some', () => {
+describe("templeAuraSystem - a player's temple keeps a fire and leaves the blessing to its priests", () => {
+  const burning = (sim: Simulation, e: Entity): boolean => sim.world.get(e, TempleFire).burning;
   const fuel = (sim: Simulation, e: Entity): number => sim.world.get(e, Stockpile).amounts.get(FUEL) ?? 0;
-  const blessing = (sim: Simulation, e: Entity): boolean => sim.world.get(e, TempleFire).blessing;
+  const byPlayers = (): Simulation => fresh(fuelledContent(), []);
 
-  it('blesses for the burn time of each unit, which then leaves the store', () => {
-    const sim = fresh(fuelledContent());
+  it('blesses nobody by itself and burns no oil, its fire lit while it holds some', () => {
+    const sim = byPlayers();
     const temple = fuelledTempleAt(sim, 10, 1);
     const settler = personAt(sim, 12);
 
-    let blessed = 0;
-    for (let second = 0; second < TEMPLE_FUEL_BURN_SECONDS + 2; second++) {
-      blessAt(sim, second * TICKS_PER_SECOND);
-      if (blessing(sim, temple)) blessed++;
-    }
+    for (let second = 0; second < 10; second++) blessAt(sim, second * TICKS_PER_SECOND);
 
-    expect(blessed).toBe(TEMPLE_FUEL_BURN_SECONDS);
-    expect(fuel(sim, temple)).toBe(0);
-    sim.world.mut(settler, Health).hitpoints = POOL;
-    blessAt(sim, (TEMPLE_FUEL_BURN_SECONDS + 2) * TICKS_PER_SECOND);
     expect(hp(sim, settler)).toBe(POOL);
-  });
-
-  it('pauses the burn while the temple is wounded', () => {
-    const sim = fresh(fuelledContent());
-    const temple = fuelledTempleAt(sim, 10, 1);
-    blessAt(sim, 0);
-    sim.world.mut(temple, Health).hitpoints = TEMPLE_HITPOINTS - 1;
-
-    for (let second = 1; second <= TEMPLE_FUEL_BURN_SECONDS; second++)
-      blessAt(sim, second * TICKS_PER_SECOND);
-
-    expect(sim.world.get(temple, TempleFire)).toMatchObject({ burnedSeconds: 1, blessing: false });
     expect(fuel(sim, temple)).toBe(1);
+    expect(burning(sim, temple)).toBe(true);
+
+    setStockAmount(sim.world, temple, FUEL, 0);
+    blessAt(sim, 10 * TICKS_PER_SECOND);
+    expect(burning(sim, temple)).toBe(false);
   });
 
-  it("blesses a map-scripted seat's people with an empty store, burning nothing", () => {
+  it("blesses a map-scripted seat's people with an empty store, using nothing", () => {
     const sim = fresh(fuelledContent());
-    sim.world.add(sim.world.create(), AiControl, {
-      player: OWNER,
-      computerEnabled: false,
-      modules: computerModuleEnables(),
-      mapAiEnabled: true,
-      difficulty: 'hard',
-    });
     const temple = fuelledTempleAt(sim, 10, 0);
     const settler = personAt(sim, 12);
 
     blessAt(sim, 0);
 
     expect(hp(sim, settler)).toBe(POOL + TEMPLE_AURA_HITPOINTS);
-    expect(sim.world.get(temple, TempleFire)).toMatchObject({
-      burnedSeconds: 0,
-      blessing: true,
-      fuelGood: null,
-    });
+    expect(sim.world.get(temple, TempleFire)).toEqual({ burning: true, doused: false, fuelGood: null });
   });
 
-  it('burns nothing and blesses no one while its owner keeps the fire out', () => {
-    const sim = fresh(fuelledContent());
+  it('goes out while its owner keeps it so, the oil kept', () => {
+    const sim = byPlayers();
     const temple = fuelledTempleAt(sim, 10, 1);
-    const settler = personAt(sim, 12);
     const ctx = ctxOf(sim);
 
     setTempleFire(sim.world, ctx, { kind: 'setTempleFire', building: temple, lit: false });
-    for (let second = 0; second <= TEMPLE_FUEL_BURN_SECONDS; second++)
-      blessAt(sim, second * TICKS_PER_SECOND);
+    blessAt(sim, 0);
+    expect(burning(sim, temple)).toBe(false);
     expect(fuel(sim, temple)).toBe(1);
-    expect(hp(sim, settler)).toBe(POOL);
-    expect(blessing(sim, temple)).toBe(false);
 
     setTempleFire(sim.world, ctx, { kind: 'setTempleFire', building: temple, lit: true });
-    blessAt(sim, (TEMPLE_FUEL_BURN_SECONDS + 1) * TICKS_PER_SECOND);
-    expect(hp(sim, settler)).toBe(POOL + TEMPLE_AURA_HITPOINTS);
+    blessAt(sim, TICKS_PER_SECOND);
+    expect(burning(sim, temple)).toBe(true);
   });
 
   it('records a dark fire the tick an unfuelled temple is finished, before the first second', () => {
-    const sim = fresh(fuelledContent());
+    const sim = byPlayers();
     const temple = fuelledTempleAt(sim, 10, 0);
     blessAt(sim, 1);
-    expect(sim.world.get(temple, TempleFire)).toEqual({
-      burnedSeconds: 0,
-      blessing: false,
-      doused: false,
-      fuelGood: FUEL,
-    });
-  });
-
-  it('neither blesses nor burns in a temple nobody owns', () => {
-    const sim = fresh(fuelledContent());
-    const temple = fuelledTempleAt(sim, 10, 1);
-    sim.world.remove(temple, Owner);
-    blessAt(sim, 0);
-    expect(sim.world.get(temple, TempleFire)).toMatchObject({ burnedSeconds: 0, blessing: false });
+    expect(sim.world.get(temple, TempleFire)).toEqual({ burning: false, doused: false, fuelGood: FUEL });
   });
 
   it('refuses the fire order for a house that burns no fuel, a site and a temple nobody owns', () => {
@@ -360,7 +330,7 @@ describe('templeAuraSystem - a temple that stores fuel blesses only while it bur
     douse(unfed, plain);
     expect(unfed.world.has(plain, TempleFire)).toBe(false);
 
-    const sim = fresh(fuelledContent());
+    const sim = byPlayers();
     const site = fuelledTempleAt(sim, 10, 0);
     sim.world.mut(site, Building).built = fx.fromInt(0);
     sim.world.add(site, UnderConstruction, { labor: fx.fromInt(0) });

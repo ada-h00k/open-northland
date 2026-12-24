@@ -19,8 +19,8 @@ export interface WorldSceneLayers {
   /** A view's own drawing on the map, such as an editor's grid: over the ground and its washes, under
    *  the selection and every sprite. */
   readonly viewOverlay: Container;
-  /** The aura round a blessing temple: on the ground, under the selection drawn over it. */
-  readonly templeGlow: Container;
+  /** The rings running out from blessing priests: on the ground, under the selection drawn over it. */
+  readonly blessings: Container;
   readonly selection: Container;
   readonly bones: Container;
   readonly sprites: Container;
@@ -68,7 +68,7 @@ export function mountPainterOrder(world: Container, layers: WorldSceneLayers): v
     layers.footprints,
     layers.wakes,
     layers.weatherGround,
-    layers.templeGlow,
+    layers.blessings,
     layers.rememberedPlots,
     layers.fog,
     layers.constructionPlots,

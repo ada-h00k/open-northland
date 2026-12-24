@@ -122,12 +122,14 @@ export function stallOf(status: WorkStatus): ProductionStall | null {
       return status.wait === 'tooFew' ? { reason: 'tooFewLivestock', goodType: status.goodType } : null;
     case 'unknown':
       return status.reason === 'productionGate' ? { reason: 'unknown', goodType: null } : null;
-    // A gatherer's, a hunter's, a builder's or a carrier's reasons, and no blocker at all.
+    // A gatherer's, a hunter's, a builder's, a carrier's or a priest's reasons, and no blocker at all.
     case 'nothingSelected':
     case 'noEligibleResource':
     case 'resourceRouteBlocked':
     case 'nothingAtFlag':
     case 'nothingToCarry':
+    case 'nobodyToBless':
+    case 'noBlessingOil':
     case 'noGame':
     case 'gameOutOfReach':
     case 'noFish':

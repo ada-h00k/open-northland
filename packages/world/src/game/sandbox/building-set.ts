@@ -96,7 +96,7 @@ const ANIMAL_FARM_OUTPUT_CAPACITY = 30;
 const DRUID_INPUT_CAPACITY = 10;
 const DRUID_HUT_OIL_CAPACITY = 15;
 const DRUID_HUT_01_OUTPUT_CAPACITY = 25;
-// Our pack's "work temple": a holy oil store of five, the fuel its blessing burns.
+// Our pack's "work temple": a holy oil store of five, which its priests bless with.
 const TEMPLE_OIL_CAPACITY = 5;
 const CRAFT_INPUT_CAPACITY = 10;
 // Extracted `logicstock` on "work joinery 02": the cart slot is declared and never filled, since a

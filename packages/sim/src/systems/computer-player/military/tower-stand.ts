@@ -57,7 +57,8 @@ export function towerStandOf(
  * within its reach ({@link threatWatchNodes}) make the line; the stand lies
  * {@link STAND_BEHIND_TOWERS_NODES} from the line's centre toward `base`, never past it, on the first open
  * node of `door`'s side walking back toward the line that the front tower still reaches, off `ground`'s
- * blocked nodes and the enemy's ground. With the seat's temples in `ground`, the stand moves to the nearest spot inside a temple's aura ({@link templeStationToward}) when the front
+ * blocked nodes and the enemy's ground. With the seat's temples in `ground`, the stand moves to the nearest
+ * spot inside a temple's reach ({@link templeStationToward}) when the front
  * tower still reaches that spot; a temple out of the towers' reach leaves the stand under them, since a
  * wave met away from the towers fights them without their fire. Approximation: a straight step over the
  * half-cell lattice.
@@ -104,7 +105,7 @@ export function towerStandToward(
   return null;
 }
 
-/** The aura spot nearest `stand` when the front tower at `frontAt` still reaches it, else `stand`. */
+/** The blessed spot nearest `stand` when the front tower at `frontAt` still reaches it, else `stand`. */
 function blessedStand(
   terrain: TerrainGraph,
   ground: StandGround,

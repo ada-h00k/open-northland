@@ -783,7 +783,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Esploratori, soldati, eroi, [[job:hunter|cacciatori]] e [[job:druid|druidi]] vanno ovunque, con o senza cartelli.',
+          p: 'Esploratori, soldati, eroi, [[job:hunter|cacciatori]], [[job:priest|sacerdoti]] e [[job:druid|druidi]] vanno ovunque, con o senza cartelli.',
         },
         {
           p: 'Un lavoratore il cui luogo di lavoro o la cui bandierina finisce fuori portata riceve lo stato «Smarrito» e aspetta che la rete arrivi lì. Consegna comunque quello che sta portando.',

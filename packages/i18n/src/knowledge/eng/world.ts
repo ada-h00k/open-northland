@@ -682,31 +682,35 @@ export const WORLD: ArticleGroup = {
           p: 'You can light it in Dwelling 3 and up. 1 [[good:holy_oil|Oil]] lasts {{oil.burnTime}}, a full stock in the dwelling {{oil.fullBurnTime}}. The fire burns even when nobody comes home, and stepping in costs no Oil.',
         },
         {
-          h: 'Temple aura',
+          h: "The Priests' blessing",
+        },
+        {
+          p: '{{blessing.priests}} [[job:priest|Priests]] and a [[job:carrier|Carrier]] work in the Temple. A Priest takes [[good:holy_oil|Oil]] and walks up to the soldiers, and civilians standing beside them are blessed too. He passes by people in a fight, in buildings and aboard ships.',
         },
         {
           table: {
             head: ['Effect', 'Value'],
             rows: [
-              ['Range', '{{aura.range}} hexes'],
-              ['Health', '+{{aura.perSecond}} per second, up to {{aura.ceiling}}'],
-              ['Religion', '+{{aura.pietyPct}}% per second while the bar is at {{need.satedPct}}% or less'],
+              [
+                'Range',
+                'A Priest looks for soldiers up to {{blessing.range}} hexes from the Temple and blesses everyone in a circle of {{blessing.radius}} hexes',
+              ],
+              ['Health', '+{{blessing.health}}, up to {{blessing.ceiling}}'],
+              ['Religion', 'A full bar'],
               ['For whom', 'Your people and your [[article:diplomacy|allies]], children only health'],
-              ['Condition', 'Temple finished, undamaged and burning [[good:holy_oil|Oil]]'],
               [
                 'Oil',
-                '1 lasts {{aura.oilBurnTime}}, a full store of {{aura.oilUnits}} {{aura.oilFullBurnTime}}',
+                '1 gives {{blessing.oilHealth}} health. A full Temple store ({{blessing.oilUnits}}) is enough for about {{blessing.army}} healthy soldiers',
               ],
-              ['Several Temples', "Auras don't stack"],
             ],
             foot: 'Health above {{health.human}} stays until wounds take it.',
           },
         },
         {
-          p: '[[job:druid|Druids]] carry Oil to the Temples within their [[article:roads|signposts]] themselves, except to one with a [[job:carrier|Carrier]] posted there: he brings its Oil. A [[job:trader|Merchant]] can bring it too. A new Temple starts with the Oil of its building cost. Without Oil, or while damaged, its glow and fire go out. You can also put the fire out yourself in the Temple panel: it then keeps its Oil and blesses no one until you light it again.',
+          p: "The Temple's own Priests and Carrier bring its Oil, and a [[job:trader|Merchant]] can bring it too. A new Temple starts with the Oil of its building cost. You can put the fire out in the Temple panel: the Priests then take no Oil until you light it again. An experienced [[job:druid|Druid]] can become a Priest, and the first Priest unlocks the Temple.",
         },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'good:holy_oil'],
+      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
     },
     {
       id: 'chests',

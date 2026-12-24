@@ -414,7 +414,9 @@ function buildJobs(joins: Joins, requirements: Requirements, edges: TechEdges): 
       (j) =>
         // A foreign trade may sit past the people's numbers, as the dryer does past the animals'.
         joins.foreign.job.has(j.typeId) ||
-        (((j.typeId >= JOB_WOMAN && j.typeId <= JOB_HEROINE_BOW) || isSoldierJob(j.typeId)) &&
+        (j.typeId >= JOB_WOMAN &&
+          // A trade our pack adds sits past the vehicles' numbers.
+          (j.typeId <= JOB_HEROINE_BOW || j.baseJob === JOB_CIVILIST || isSoldierJob(j.typeId)) &&
           (permitted === undefined || permitted.includes(j.typeId))),
     )
     .map((j) => ({

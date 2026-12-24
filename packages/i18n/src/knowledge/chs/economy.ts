@@ -697,7 +697,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '侦察兵、士兵、英雄、[[job:hunter|猎人]]和[[job:druid|德鲁伊]]有没有路标都能到处走。',
+          p: '侦察兵、士兵、英雄、[[job:hunter|猎人]]、[[job:priest|祭司]]和[[job:druid|德鲁伊]]有没有路标都能到处走。',
         },
         {
           p: '工作场所或旗帜落到范围外的工人进入“迷路了”状态，等到网络覆盖那里为止。手上的物资还是会送回去。',

@@ -1,6 +1,7 @@
 import { ADULT_ANIMAL_JOB } from '@open-northland/content/animal-gfx/bindings';
 import {
   ATTACK_ATOMIC,
+  BLESS_ATOMIC,
   BUILD_GUIDE_ATOMIC,
   BUILD_HOUSE_ATOMIC,
   BUILD_ROAD_ATOMIC,
@@ -41,6 +42,7 @@ import {
   JOB_HUNTER,
   JOB_IDLE,
   JOB_JOINER,
+  JOB_PRIEST,
   JOB_SCOUT,
   JOB_SOLDIER_BROADSWORD,
   JOB_SOLDIER_CROSSBOW,
@@ -165,6 +167,14 @@ export function buildSandboxJobs(extras: SandboxContentExtras): Map<number, Sand
       baseJob: JOB_CIVILIST,
       allowedAtomics: [ATTACK_ATOMIC, SOLDIER_TRAIN_ATOMIC],
       forbiddenAtomics: SOLDIER_FORBIDDEN_ATOMICS,
+    },
+    // Our data pack's `jobtypes.ini` 59 `allowatomic 19`.
+    {
+      typeId: JOB_PRIEST,
+      id: 'priest',
+      name: professionLabel('priest'),
+      baseJob: JOB_CIVILIST,
+      allowedAtomics: [BLESS_ATOMIC],
     },
     // The animal attack bindings use the adult pseudo-job; its base job carries atomic 81.
     { typeId: BABY_ANIMAL_JOB, id: 'baby_animal', allowedAtomics: [ATTACK_ATOMIC] },

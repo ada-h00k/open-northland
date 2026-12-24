@@ -67,7 +67,7 @@ const SLOTS = [
   'footprints',
   'wakes',
   'weatherGround',
-  'templeGlow',
+  'blessings',
   'rememberedPlots',
   'fog',
   'constructionPlots',

@@ -2,20 +2,18 @@ import { hexDistanceBetween } from '@open-northland/data';
 import {
   alliedPlayers,
   Health,
+  isScriptedEconomySeat,
   MAX_PLAYERS,
-  needsEnabled,
   ownerOf,
   Person,
   Position,
-  SettlerNeeds,
   TempleFire,
 } from '../../../components/index.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { System, SystemContext } from '../../context.js';
-import { carriesNeeds } from '../needs/drain-class.js';
-import { applyNeedUnits, NEED_SATED_THRESHOLD } from '../needs/scale.js';
+import { bless } from './blessing.js';
 import { finishedTemples } from './finished.js';
 import { tendTempleFire } from './fire.js';
 
@@ -26,43 +24,37 @@ export const TEMPLE_AURA_PIETY_UNITS = 250;
 /** Hitpoints a blessing adds, past the max. Original behavior. */
 export const TEMPLE_AURA_HITPOINTS = 50;
 
-/** The most hitpoints a blessing raises a pool of `max` to: the max plus half again. Original behavior:
- *  the only ceiling on a human's hitpoints, so nothing but damage takes the surplus away. */
-export function blessedHitpointCeiling(max: number): number {
-  return max + Math.trunc(max / 2);
-}
-
 /**
- * Once per game second, each finished temple at full hitpoints blesses every person of its owner and
- * of the owner's allies within {@link TEMPLE_AURA_RANGE}: hitpoints above the max, and religion up to the
- * sated level for a settler whose bars move. One wound on the temple stops the blessing until it is whole
- * again. The original also blesses children, whose bars this sim does not keep. Departures: a temple that
- * stores fuel blesses only while it burns some ({@link tendTempleFire}, owner ruling); the original
- * blesses once per temple in reach, so a cluster of temples multiplies the bonus, where here a person is
- * blessed once a second however many temples reach it.
+ * Keep every finished temple's fire, and once per game second let the temples of map-scripted seats bless
+ * every person of their owner and of its allies within {@link TEMPLE_AURA_RANGE}: hitpoints above the max,
+ * and religion up to the sated level for a settler whose bars move. One wound on such a temple stops its
+ * blessing until it is whole again. Original behavior; its campaigns are balanced for these seats' armies
+ * having it. The temples of players and computer players bless through their priests (`blessing.ts`, owner
+ * ruling). The original also blesses children, whose bars this sim does not keep, and once per temple in
+ * reach, so a cluster of temples multiplies the bonus, where here a person is blessed once a second however
+ * many temples reach it.
  */
 export const templeAuraSystem: System = (world, ctx) => {
   // Caught up every tick, so a busy tick's building writes never pile past the feed's limit.
   const temples = finishedTemples(world, ctx);
   if (ctx.tick % TICKS_PER_SECOND !== 0) {
-    for (const e of temples) if (!world.has(e, TempleFire)) tendTempleFire(world, ctx, e, false);
+    for (const e of temples) if (!world.has(e, TempleFire)) tendTempleFire(world, ctx, e);
     return;
   }
   if (temples.length === 0) return;
   const anchorsByPlayer = withAllies(world, blessingTempleAnchors(world, ctx, temples));
   if (anchorsByPlayer.size === 0) return;
-  const piety = needsEnabled(world);
   for (const e of world.query(Person, Position, Health)) {
     const owner = ownerOf(world, e);
     const anchors = owner === undefined ? undefined : anchorsByPlayer.get(owner);
     if (anchors === undefined) continue;
     const at = world.get(e, Position);
     if (!withinAnyAnchor(anchors, nodeHxOfPosition(at.x, at.y), nodeHyOfPosition(at.x, at.y))) continue;
-    bless(world, ctx, e, piety);
+    bless(world, ctx, e, TEMPLE_AURA_HITPOINTS, TEMPLE_AURA_PIETY_UNITS);
   }
 };
 
-/** Tend every temple's fire for this second, and return the anchors of the ones that bless,
+/** Tend every temple's fire for this second, and return the anchors of the scripted seats' that bless,
  *  flattened as `hx, hy` pairs per owner. */
 function blessingTempleAnchors(
   world: World,
@@ -73,7 +65,7 @@ function blessingTempleAnchors(
   for (const e of temples) {
     if (!tendTempleFire(world, ctx, e)) continue;
     const owner = ownerOf(world, e);
-    if (owner === undefined) continue;
+    if (owner === undefined || !isScriptedEconomySeat(world, owner)) continue;
     const at = world.get(e, Position);
     let anchors = byOwner.get(owner);
     if (anchors === undefined) {
@@ -108,16 +100,4 @@ function withinAnyAnchor(anchors: readonly number[], hx: number, hy: number): bo
     if (hexDistanceBetween(anchors[i] ?? 0, anchors[i + 1] ?? 0, hx, hy) <= TEMPLE_AURA_RANGE) return true;
   }
   return false;
-}
-
-function bless(world: World, ctx: SystemContext, e: Entity, piety: boolean): void {
-  const health = world.get(e, Health);
-  if (health.hitpoints > 0) {
-    const raised = Math.min(health.hitpoints + TEMPLE_AURA_HITPOINTS, blessedHitpointCeiling(health.max));
-    if (raised > health.hitpoints) world.mut(e, Health).hitpoints = raised;
-  }
-  if (!piety || !carriesNeeds(world, ctx.content, e)) return;
-  if (world.get(e, SettlerNeeds).piety < NEED_SATED_THRESHOLD) return;
-  const s = world.mut(e, SettlerNeeds);
-  s.piety = applyNeedUnits(s.piety, TEMPLE_AURA_PIETY_UNITS);
 }

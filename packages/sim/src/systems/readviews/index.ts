@@ -30,7 +30,6 @@ export {
   isWallBuilding,
   prayerSiteOf,
   ranksWithTowers,
-  templeFuelGoods,
   templeFuelSlotOf,
 } from './buildings.js';
 export {
@@ -99,6 +98,7 @@ export {
   isHeroJob,
   isHeroJobOfRows,
   isHunterJob,
+  isPriestJob,
   isScoutJob,
   isSoldierJob,
   isSoldierJobOfRows,

@@ -8,6 +8,7 @@ import {
   JOB_ARCHER_LONG,
   JOB_CARRIER,
   JOB_HUNTER,
+  JOB_PRIEST,
   JOB_SOLDIER,
 } from '@open-northland/content/catalog/jobs';
 import { withPlayedPosts } from '@open-northland/data';
@@ -31,10 +32,10 @@ describe('sandbox building worker slots', () => {
   it('rebases every extracted slot job clear of the native sandbox bands - the id-collision guard', () => {
     // The original `logicworker` ids overlap the sandbox's own bands (22 = mud gatherer, 24 = carrier), so
     // before the rebase an HQ slot silently read as a native gatherer. Every extracted slot must now be one
-    // of the rebase-exempt trades the sandbox band DEFINES - the carrier, the hunter and the soldier of the
-    // tower posts, each of which the sim names by its id - or a rebased id (>= the base), never any other
+    // of the rebase-exempt trades the sandbox band DEFINES - the carrier, the hunter, the priest and the soldier
+    // of the tower posts, each of which the sim names by its id - or a rebased id (>= the base), never any other
     // raw native-band id.
-    const exempt = new Set([JOB_CARRIER, JOB_HUNTER, JOB_SOLDIER]);
+    const exempt = new Set([JOB_CARRIER, JOB_HUNTER, JOB_PRIEST, JOB_SOLDIER]);
     for (const b of content.buildings) {
       if (b.typeId === BUILDING_JOINERY) continue; // its demo worker is a DELIBERATE native gatherer (below)
       for (const w of b.workers)

@@ -1,5 +1,6 @@
 import {
   GOOD_BOW_SHORT,
+  GOOD_HOLY_OIL,
   GOOD_POTION_HEAL_BIG,
   GOOD_SHOES,
   GOOD_SWORD_SHORT,
@@ -60,12 +61,17 @@ const standing = (needs: Record<string, unknown> = {}, extra: Record<string, unk
   soldier(GOOD_SWORD_SHORT, 0, needs, { Owner: { player: OWNER }, Position: { x: 0, y: 0 }, ...extra });
 
 const NODES_PER_CELL = 2;
-/** A temple of `owner` whose anchor lies `nodes` half-cell nodes east of the map's corner. */
-function temple(nodes: number, blessing = true, owner = OWNER): EntitySnapshot {
+/** A map-scripted temple of `owner` whose anchor lies `nodes` half-cell nodes east of the map's corner. */
+function temple(
+  nodes: number,
+  burning = true,
+  owner = OWNER,
+  fuelGood: number | null = null,
+): EntitySnapshot {
   return {
     id: TEMPLE_ID,
     components: {
-      TempleFire: { burnedSeconds: 0, blessing, doused: false, fuelGood: null },
+      TempleFire: { burning, doused: false, fuelGood },
       Owner: { player: owner },
       Position: { x: fx.div(fx.fromInt(nodes), fx.fromInt(NODES_PER_CELL)), y: 0 },
     },
@@ -327,7 +333,7 @@ describe('active effects', () => {
     expect(kinds(faithless(JOB_SOLDIER, ONE))).toEqual([]);
   });
 
-  it('lists the blessing of a burning temple in reach, his seat’s own or an ally’s', () => {
+  it('lists the blessing of a scripted temple in reach, his seat’s own or an ally’s', () => {
     const blessedPct = systems.blessedHitpointCeiling(100);
     const satedPct = (systems.NEED_SATED_UNITS * 100) / systems.NEED_RESERVE_UNITS;
     expect(besideTemple(standing(), temple(systems.TEMPLE_AURA_RANGE))).toMatchObject([
@@ -338,10 +344,20 @@ describe('active effects', () => {
     ]);
     expect(besideTemple(standing(), temple(systems.TEMPLE_AURA_RANGE + 1))).toEqual([]);
     expect(besideTemple(standing(), temple(0, false))).toEqual([]);
+    expect(besideTemple(standing(), temple(0, true, OWNER, GOOD_HOLY_OIL))).toEqual([]);
     const theirs = temple(0, true, OTHER_SEAT);
     expect(besideTemple(standing(), theirs)).toEqual([]);
     expect(kindsOf(besideTemple(standing(), theirs, { allied: () => true }))).toEqual(['blessed']);
     expect(besideTemple(standing(), temple(0), {}, { needs: false, foreign: true })).toEqual([]);
+  });
+
+  it('lists the surplus of Health a priest’s blessing left on him, and nothing at full Health', () => {
+    const withHealth = (hitpoints: number) => standing({}, { Health: { hitpoints, max: 5000 } });
+    expect(effectsOf(withHealth(7500))).toMatchObject([
+      { kind: 'blessed', text: 'Ma 150% zwykłego Zdrowia. Nadwyżkę zabiorą dopiero rany.' },
+    ]);
+    expect(effectsOf(withHealth(5000))).toEqual([]);
+    expect(effectsOf(withHealth(7500), { needs: false, foreign: true })).toEqual([]);
   });
 
   it('promises no Religion from the blessing to a person whose needs stand still', () => {

@@ -213,20 +213,18 @@ export const ruKnowledge = {
       usesExperience: 'Изнашивается по мере добавленного опыта',
     },
     building: {
-      aura: {
-        title: 'Аура',
-        lead: 'Работает сама, пока Храм готов, не повреждён и жжёт Масло. Охватывает всех людей владельца и его союзников в радиусе.',
+      blessing: {
+        title: 'Благословение',
+        lead: 'Жрецы берут Масло в Храме, подходят к солдатам и благословляют целые группы: людей владельца и его союзников.',
         range: 'Дальность',
-        rangeValue: 'гексов: {{aura.range}}',
+        rangeValue: 'Солдаты не дальше {{blessing.range}} гексов от Храма',
         health: 'Здоровье',
-        healthValue: '+{{aura.perSecond}} в секунду, до {{aura.ceiling}}',
+        healthValue: '+{{blessing.health}}, не выше {{blessing.ceiling}}',
         piety: 'Религия',
-        pietyValue: '+{{aura.pietyPct}}% в секунду, до {{need.satedPct}}%',
-        many: 'Несколько Храмов',
-        manyValue: 'Работает одна аура, значения не складываются',
+        pietyValue: 'Полная шкала',
         oil: 'Масло',
         oilValue:
-          '1 хватает на {{aura.oilBurnTime}}, полного запаса ({{aura.oilUnits}}) на {{aura.oilFullBurnTime}}',
+          'Полного запаса ({{blessing.oilUnits}}) хватает примерно на {{blessing.army}} здоровых солдат',
       },
       output: 'Что производит',
       capacity: 'Вместимость',

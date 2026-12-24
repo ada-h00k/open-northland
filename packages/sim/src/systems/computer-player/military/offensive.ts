@@ -154,7 +154,7 @@ export function runOffensive(
   // A wave spent this decision hands its men back to the muster.
   const muster = marchOn.active ? army : [...army, ...wave].sort((a, b) => a - b);
   // The armed men wait, and a wave forms, under the tower line while a scripted attack is awaited and no
-  // wave is out, else at the barracks' rally flag, else inside a temple's aura; the men awaiting a weapon
+  // wave is out, else at the barracks' rally flag, else inside a temple's reach; the men awaiting a weapon
   // stay by the barracks that arms them.
   const towerStand = marchOn.active ? null : towerStandOf(world, ctx, terrain, player, home, ground);
   const blessed =
@@ -223,10 +223,10 @@ export function runOffensive(
 
 /**
  * Where the armed men at home gather apart from the door `home` of `barracks`, or null for the door: a seat
- * awaiting a scripted attack under its tower line ({@link towerStandOf}, which moves into a temple's aura
+ * awaiting a scripted attack under its tower line ({@link towerStandOf}, which moves into a temple's reach
  * the towers still reach); else an outmatched seat at its base, under its towers, where a wave meets it
  * last (owner ruling: survive at any cost); else at the barracks' rally flag ({@link flagStandOf}); else
- * inside a temple's aura ({@link templeStationToward}), the base's or the door's nearest spot of it.
+ * inside a temple's reach ({@link templeStationToward}), the base's or the door's nearest spot of it.
  */
 function armedStandOf(
   world: World,

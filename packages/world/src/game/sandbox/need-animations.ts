@@ -31,6 +31,7 @@ export const CIVILIST_SLEEP_ANIMATION = 'viking_civilist_sleep';
 export const WOMAN_SLEEP_ANIMATION = 'viking_woman_sleep';
 export const SOLDIER_SLEEP_ANIMATION = 'viking_soldier_sleep';
 export const CIVILIST_PRAY_ANIMATION = 'viking_civilist_pray';
+export const PRIEST_BLESS_ANIMATION = 'viking_druid_bless';
 
 export const NEED_CLIPS: readonly NeedClip[] = [
   { name: CIVILIST_EAT_ANIMATION, length: EAT_LENGTH, channel: HUNGER, frames: EAT_FRAMES, value: EAT_VALUE },
@@ -52,6 +53,7 @@ export const NEED_CLIPS: readonly NeedClip[] = [
     frames: [20, 40, 60, 80, 95],
     value: 800,
   },
+  { name: PRIEST_BLESS_ANIMATION, length: 60, channel: REST, frames: [19, 39, 59], value: -40 },
 ];
 
 /** What one swing costs its worker in rest and in food. A trained fighter's costs a fifth of that: the

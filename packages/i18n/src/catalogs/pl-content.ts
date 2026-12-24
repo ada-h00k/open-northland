@@ -19,6 +19,7 @@ export const plContent = {
     dryer: 'Suszarz',
     fisher: 'Rybak',
     herbalist: 'Zielarz',
+    priest: 'Kapłan',
     druid: 'Druid',
     scout: 'Zwiadowca',
     trader: 'Kupiec',
@@ -1022,15 +1023,10 @@ export const plContent = {
       summary:
         'Druid warzy oliwę z grzybów w małej chatce, a dwóch druidów mikstury z wody, grzybów, ziół i naczyń w dużej.',
     },
-    'temple-aura': {
-      title: 'Aura świątyni',
+    'temple-priests': {
+      title: 'Kapłani',
       summary:
-        'W rzędzie stoi świątynia każdej nacji. Zaznacz jedną, aby zobaczyć jasnoniebieski zasięg błogosławieństwa. Bliski osadnik odzyskuje religię, odległy pozostaje poza aurą. Obok bliskiego osadnik sojusznika też dostaje błogosławieństwo, neutralny nie.',
-    },
-    'temple-oil': {
-      title: 'Oliwa w świątyni',
-      summary:
-        'Świątynie wszystkich nacji zaczynają bez oliwy, a druid każdej z nich zanosi ją ze swojej chaty: zapala się ogień wikingów i jasna poświata przy każdej świątyni. Uszkodzona świątynia zostaje ciemna mimo pełnego zapasu.',
+        'Przy świątyni każdej nacji pracuje trzech kapłanów i tragarz. Kapłani biorą oliwę, podchodzą do żołnierzy i błogosławią ich, aż każdy ma półtora raza tyle zdrowia. Neutralny żołnierz obok błogosławieństwa nie dostaje.',
     },
     'household-goods': {
       title: 'Wyposażenie domu',

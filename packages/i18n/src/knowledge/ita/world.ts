@@ -710,34 +710,38 @@ export const WORLD: ArticleGroup = {
           p: "Puoi accenderlo dall'Abitazione 3 in su. 1 [[good:holy_oil|Olio]] dura {{oil.burnTime}}, una scorta piena nell'abitazione {{oil.fullBurnTime}}. Il fuoco arde anche quando nessuno torna a casa, ed entrare non consuma olio.",
         },
         {
-          h: 'Aura del tempio',
+          h: 'La benedizione dei sacerdoti',
+        },
+        {
+          p: "Nel tempio lavorano {{blessing.priests}} [[job:priest|sacerdoti]] e un [[job:carrier|trasportatore]]. Un sacerdote prende l'[[good:holy_oil|olio]] e raggiunge i soldati, e anche i civili che stanno accanto vengono benedetti. Salta chi combatte, chi è negli edifici e chi è a bordo delle navi.",
         },
         {
           table: {
             head: ['Effetto', 'Valore'],
             rows: [
-              ['Raggio', '{{aura.range}} esagoni'],
-              ['Salute', '+{{aura.perSecond}} al secondo, fino a {{aura.ceiling}}'],
-              ['Religione', '+{{aura.pietyPct}}% al secondo finché la barra è al {{need.satedPct}}% o meno'],
+              [
+                'Raggio',
+                'Un sacerdote cerca soldati fino a {{blessing.range}} esagoni dal tempio e benedice tutti in un cerchio di {{blessing.radius}} esagoni',
+              ],
+              ['Salute', '+{{blessing.health}}, fino a {{blessing.ceiling}}'],
+              ['Religione', 'Barra piena'],
               [
                 'Per chi',
                 'La tua gente e quella dei tuoi [[article:diplomacy|alleati]], ai bambini solo salute',
               ],
-              ['Condizione', 'Tempio finito, integro e con [[good:holy_oil|olio]] che brucia'],
               [
                 'Olio',
-                '1 dura {{aura.oilBurnTime}}, la scorta piena di {{aura.oilUnits}} dura {{aura.oilFullBurnTime}}',
+                '1 dà {{blessing.oilHealth}} salute. Una scorta piena del tempio ({{blessing.oilUnits}}) basta per circa {{blessing.army}} soldati sani',
               ],
-              ['Più templi', 'Le aure non si sommano'],
             ],
             foot: 'La salute sopra {{health.human}} resta finché le ferite non la tolgono.',
           },
         },
         {
-          p: "I [[job:druid|druidi]] portano da soli l'olio ai templi entro i loro [[article:roads|cartelli]], tranne a quelli con un [[job:carrier|trasportatore]] assegnato: lì lo porta lui. Può portarlo anche un [[job:trader|mercante]]. Un tempio nuovo parte con l'olio del suo costo di costruzione. Senza olio, o se è danneggiato, il suo bagliore e il suo fuoco si spengono. Puoi anche spegnere tu il fuoco nel pannello del tempio: conserva allora l'olio e non benedice nessuno finché non lo riaccendi.",
+          p: "L'olio lo portano al tempio i suoi sacerdoti e il trasportatore, e può portarlo anche un [[job:trader|mercante]]. Un tempio nuovo parte con l'olio del suo costo di costruzione. Puoi spegnere il fuoco nel pannello del tempio: i sacerdoti allora non prendono olio finché non lo riaccendi. Un [[job:druid|druido]] esperto può diventare sacerdote, e il primo sacerdote sblocca il tempio.",
         },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'good:holy_oil'],
+      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
     },
     {
       id: 'chests',

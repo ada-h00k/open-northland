@@ -140,11 +140,11 @@ import { createPlacementGates } from '../placement/gates.js';
 import { isPlacing } from '../placement/held.js';
 import {
   amuletArcColours,
+  blessingSearchRadius,
   createFogGates,
   draughtGlowColours,
   memoBySnapshot,
   messageTargetAnchor,
-  templeAuraRadius,
   windTrailGoods,
 } from '../projections/index.js';
 import { createScriptEffects } from '../script/effects.js';
@@ -1516,7 +1516,6 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       selection: { ids: controls.selectedIds, version: controls.selectionVersion },
     });
     pickableDoorBadges = () => models.drawnDoorBadgesFor(host.snapshot());
-    renderer.setHouseBodies(models.houseBodyOf);
 
     // The script's GUI markers draw over the world and under every HUD plane.
     const scriptOverlay = new Container();
@@ -1852,7 +1851,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       ghostPlotAt: makeGhostPlotAt(),
       footprintOf: (look) => systems.houseFootprintOf(host.content, { look }),
       defenceRangeAt: (look, col, row) => systems.shelterFireRadius(host.content, { look }, col, row),
-      blessingRangeFor: (typeId) => templeAuraRadius(host.content, typeId),
+      blessingRangeFor: (typeId) => blessingSearchRadius(host.content, typeId),
       canPlaceSignpostAt,
       soundDriver,
       seatTribeOf,

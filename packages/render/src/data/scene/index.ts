@@ -68,7 +68,6 @@ export {
   type PlayedJobOf,
   vehicleDrawTile,
 } from './snapshot-readers/index.js';
-export type { HouseBodyOf } from './temple-glow.js';
 export {
   type SceneGround,
   type SceneRoadKinds,

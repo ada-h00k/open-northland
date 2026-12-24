@@ -116,6 +116,10 @@ export const SLEEP_ATOMIC_ID = 8;
  */
 export const PRAY_ATOMIC_ID = 12;
 
+/** The blessing slot, `setatomic <job> 19 "<nation>_druid_bless"`: the original binds it to its druid, our
+ *  pack to the priest too. */
+export const BLESS_ATOMIC_ID = 19;
+
 /** The original's generic pickup=22; like {@link PILEUP_ATOMIC_ID} the readable data binds no per-good
  *  pickup. A house may name its own shelf action instead ({@link collectAtomicOf}). */
 export const PICKUP_ATOMIC_ID = 22;

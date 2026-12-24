@@ -175,6 +175,11 @@ export function isDruidJob(content: ContentSet, jobType: number | null): boolean
   return jobType !== null && contentIndex(content).druidJobs.has(jobType);
 }
 
+/** The trade that works in a temple and blesses soldiers (`lifecycle/temple/blessing.ts`). */
+export function isPriestJob(content: ContentSet, jobType: number | null): boolean {
+  return jobType !== null && contentIndex(content).priestJobs.has(jobType);
+}
+
 /** The lowest scout trade the content declares, or null when it declares none. */
 export function scoutJobType(content: ContentSet): number | null {
   return lowestJobOf(contentIndex(content).scoutJobs);

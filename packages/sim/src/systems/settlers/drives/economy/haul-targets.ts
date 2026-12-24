@@ -271,7 +271,7 @@ export function looseHeapGood(
   return pileUnderEnemyTowers(world, ctx, shy, pile) ? null : { payload: good };
 }
 
-/** The units of a temple's fuel `home` still takes once every load on its way lands, the druids'
+/** The units of a temple's fuel `home` still takes once every load on its way lands, the priests'
  *  included; unbounded for any other good or store. */
 function fuelRoomLeft(plan: PlannerContext, home: Entity, goodType: number): number {
   const { world, ctx, supply } = plan;

@@ -485,6 +485,12 @@ export type SimEvent =
       readonly goodType: number;
     }
   | {
+      /** The blessing of `priest` raised the hitpoints of `entity` this tick. */
+      readonly kind: 'blessed';
+      readonly entity: Entity;
+      readonly priest: Entity;
+    }
+  | {
       /** A settler opened `chest` this tick and its contents were handed out. The original transitions
        *  its logic to `void` while retaining the paired open-chest graphics record. */
       readonly kind: 'chestOpened';

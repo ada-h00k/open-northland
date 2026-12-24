@@ -29,7 +29,14 @@ import {
   type WalkLengths,
 } from '../../nav/node-circle.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../nav/terrain/index.js';
-import { isCarrierJobRow, isDruidJob, isFighterJob, isHunterJob, isScoutJob } from '../readviews/jobs.js';
+import {
+  isCarrierJobRow,
+  isDruidJob,
+  isFighterJob,
+  isHunterJob,
+  isPriestJob,
+  isScoutJob,
+} from '../readviews/jobs.js';
 import { personJobOf } from '../readviews/people/stage.js';
 import type { RankFrom } from '../spatial/walk-rank.js';
 import { floodMayEnter, GenerationalCache, type WalkReach, walkReachLimitAt } from './reach.js';
@@ -447,20 +454,6 @@ export function jobLimitAt(
   return computeNavigationLimit(world, content, terrain, jobType, player, hx, hy);
 }
 
-/** The confinement an ordinary craftsman carries standing on `(hx, hy)`, for an errand a trade signposts
- *  leave free still runs inside them (the druid's oil). Null with signpost navigation off. */
-export function craftsmanLimitAt(
-  world: World,
-  content: ContentSet,
-  terrain: TerrainGraph,
-  player: number,
-  hx: number,
-  hy: number,
-): NavigationLimit | null {
-  if (!signpostNavigationEnabled(world)) return null;
-  return confinementAt(world, content, terrain, false, player, hx, hy);
-}
-
 function computeNavigationLimit(
   world: World,
   content: ContentSet,
@@ -590,13 +583,15 @@ function coversLand(lands: readonly (number | null)[] | undefined, land: number)
 }
 
 /** Whether signposts confine `jobType`. The original routes soldiers, heroes, scouts, hunters and druids
- *  over its global walk sectors instead. */
+ *  over its global walk sectors instead. A priest, our own trade, walks to the soldiers wherever they stand
+ *  within his temple's reach. */
 export function confinedJob(content: ContentSet, jobType: number | null): boolean {
   return !(
     isScoutJob(content, jobType) ||
     isFighterJob(content, jobType) ||
     isHunterJob(content, jobType) ||
-    isDruidJob(content, jobType)
+    isDruidJob(content, jobType) ||
+    isPriestJob(content, jobType)
   );
 }
 

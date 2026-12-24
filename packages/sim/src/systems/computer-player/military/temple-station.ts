@@ -8,24 +8,24 @@ import type { EnemyGround } from '../../ai-shared/military/defence/index.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
-import { TEMPLE_AURA_RANGE } from '../../lifecycle/temple/index.js';
+import { BLESSING_SEARCH_RANGE } from '../../lifecycle/temple/index.js';
 import { isFinishedPrayerSite } from '../../readviews/index.js';
 
-// Owner ruling: a seat that owns a temple stations its waiting army inside the temple's aura, where the
+// Owner ruling: a seat that owns a temple stations its waiting army inside the temple's reach, where the
 // blessing lifts its soldiers' hitpoints past their max. A seat keeping a rally flag plants it inside the
-// aura too (`rally-stand.ts`); only the stand awaiting a scripted attack stays under its towers when the
-// aura lies out of their reach (`tower-stand.ts`).
+// reach too (`rally-stand.ts`); only the stand awaiting a scripted attack stays under its towers when the
+// temple lies out of their range (`tower-stand.ts`).
 
-/** How far inside the aura's rim the station lies, in hex nodes (authored): a band at the army cap of 150
+/** How far inside the reach's rim the station lies, in hex nodes (authored): a band at the army cap of 150
  *  spreads over one standing place per visual cell to about 17 nodes round its rally, so the whole band
  *  stands blessed. */
 export const TEMPLE_STATION_INSET_NODES = 20;
 
 /** How far from a temple's anchor the station may lie. */
-const STATION_REACH = TEMPLE_AURA_RANGE - TEMPLE_STATION_INSET_NODES;
+const STATION_REACH = BLESSING_SEARCH_RANGE - TEMPLE_STATION_INSET_NODES;
 
-/** The anchors of `player`'s finished temples, ascending by entity id: the nodes the aura is measured
- *  from. A wounded temple still counts, since it blesses again once it is whole. */
+/** The anchors of `player`'s finished temples, ascending by entity id: the nodes the reach is measured
+ *  from. A wounded temple counts too: its priests still bless. */
 export function seatTempleAnchors(world: World, ctx: SystemContext, player: number): HalfCellNode[] {
   const anchors: HalfCellNode[] = [];
   const buildings = homeBuildings(world, ctx, player);
@@ -40,7 +40,7 @@ export function seatTempleAnchors(world: World, ctx: SystemContext, player: numb
 }
 
 /**
- * The station inside a temple's aura nearest `toward`: `toward` itself when it lies within
+ * The station inside a temple's reach nearest `toward`: `toward` itself when it lies within
  * {@link STATION_REACH} of a temple, else the first open, unblocked node on `toward`'s land and off the
  * enemy's ground walking from the reach's rim straight toward the temple. Of several temples the spot nearest
  * `toward`, the earlier temple on a tie. Null with no temple, or no such node within any temple's reach.

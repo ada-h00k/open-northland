@@ -46,7 +46,7 @@ export function planPorter(plan: PlannerContext, idle: IdleStands): boolean {
   return true;
 }
 
-/** A temple's porter setting out for its fuel commits the load to the temple from the start, so a druid
+/** A temple's porter setting out for its fuel commits the load to the temple from the start, so a priest
  *  counting what the temple still takes leaves that unit to him. */
 function stampTempleFuelRun(plan: PlannerContext, goodType: number, most: number | undefined): void {
   const { world, ctx, entity, supply } = plan;

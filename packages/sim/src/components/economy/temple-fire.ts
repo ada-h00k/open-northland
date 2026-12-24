@@ -2,17 +2,14 @@ import { defineComponent } from '../../ecs/world.js';
 
 /**
  * A finished temple's holy fire, recorded by the temple aura system the tick the temple is finished and
- * kept once a game second. Owner ruling, not the original's: a temple whose store holds fuel burns its
- * oldest unit for a fixed time and blesses only while a unit burns, it stands unwounded and its owner has
- * not put the fire out.
+ * kept once a game second. It burns while the temple holds oil its priests may take and its owner has not
+ * put it out; a map-scripted seat's burns while the temple stands unwounded, whatever it holds.
  */
 export const TempleFire = defineComponent<{
-  /** Game seconds the oldest stored unit of fuel has burned; it leaves the store when it burns out. */
-  burnedSeconds: number;
-  /** Whether the temple blesses the people around it, so its fire and glow show. */
-  blessing: boolean;
-  /** Whether its owner put the fire out (`setTempleFire`): it burns no fuel and blesses no one. */
+  /** Whether the fire burns, so it shows. */
+  burning: boolean;
+  /** Whether its owner put the fire out (`setTempleFire`): its priests take no oil and bless no one. */
   doused: boolean;
-  /** The good the fire burns, null for a temple that blesses unfed. */
+  /** The good its priests bless with, null for a temple of a map-scripted seat or one that stores none. */
   fuelGood: number | null;
 }>('TempleFire', 'economy');

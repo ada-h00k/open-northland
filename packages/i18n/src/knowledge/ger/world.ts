@@ -702,34 +702,38 @@ export const WORLD: ArticleGroup = {
           p: 'Du entzündest es ab Wohnhaus 3. 1 [[good:holy_oil|Öl]] reicht für {{oil.burnTime}}, der volle Vorrat im Haus für {{oil.fullBurnTime}}. Das Feuer brennt auch, wenn niemand nach Hause kommt, und das Betreten kostet kein Öl.',
         },
         {
-          h: 'Tempelaura',
+          h: 'Der Segen der Priester',
+        },
+        {
+          p: 'Im Tempel arbeiten {{blessing.priests}} [[job:priest|Priester]] und ein [[job:carrier|Träger]]. Ein Priester nimmt [[good:holy_oil|Öl]] und geht zu den Soldaten, und Zivilisten, die daneben stehen, werden mitgesegnet. An Kämpfenden und an Leuten in Gebäuden und auf Schiffen geht er vorbei.',
         },
         {
           table: {
             head: ['Wirkung', 'Wert'],
             rows: [
-              ['Reichweite', '{{aura.range}} Hexfelder'],
-              ['Gesundheit', '+{{aura.perSecond}} pro Sekunde, bis {{aura.ceiling}}'],
-              ['Religion', '+{{aura.pietyPct}}% pro Sekunde, wenn der Balken bis {{need.satedPct}}% steht'],
+              [
+                'Reichweite',
+                'Ein Priester sucht Soldaten bis {{blessing.range}} Hexfelder vom Tempel und segnet alle im Umkreis von {{blessing.radius}} Hexfeldern',
+              ],
+              ['Gesundheit', '+{{blessing.health}}, bis {{blessing.ceiling}}'],
+              ['Religion', 'Ein voller Balken'],
               [
                 'Für wen',
                 'Deine Leute und die deiner [[article:diplomacy|Verbündeten]], Kinder nur Gesundheit',
               ],
-              ['Bedingung', 'Tempel fertig, unbeschädigt und mit brennendem [[good:holy_oil|Öl]]'],
               [
                 'Öl',
-                '1 reicht für {{aura.oilBurnTime}}, der volle Vorrat von {{aura.oilUnits}} für {{aura.oilFullBurnTime}}',
+                '1 gibt {{blessing.oilHealth}} Gesundheit. Ein voller Vorrat des Tempels ({{blessing.oilUnits}}) reicht für etwa {{blessing.army}} gesunde Soldaten',
               ],
-              ['Mehrere Tempel', 'Auren addieren sich nicht'],
             ],
             foot: 'Gesundheit über {{health.human}} bleibt, bis Wunden sie nehmen.',
           },
         },
         {
-          p: '[[job:druid|Druiden]] bringen das Öl selbst zu den Tempeln im Bereich ihrer [[article:roads|Wegweiser]], außer zu einem mit zugeteiltem [[job:carrier|Träger]]: dort bringt er das Öl. Auch ein [[job:trader|Händler]] kann es bringen. Ein neuer Tempel beginnt mit dem Öl aus seinen Baukosten. Ohne Öl oder beschädigt erlöschen sein Schein und sein Feuer. Du kannst das Feuer im Fenster des Tempels auch selbst löschen: er behält dann sein Öl und segnet niemanden, bis du es wieder entzündest.',
+          p: 'Das Öl bringen die Priester und der Träger des Tempels selbst, auch ein [[job:trader|Händler]] kann es bringen. Ein neuer Tempel beginnt mit dem Öl aus seinen Baukosten. Du kannst das Feuer im Fenster des Tempels löschen: Die Priester nehmen dann kein Öl, bis du es wieder entzündest. Ein erfahrener [[job:druid|Druide]] kann Priester werden, und der erste Priester schaltet den Tempel frei.',
         },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'good:holy_oil'],
+      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
     },
     {
       id: 'chests',

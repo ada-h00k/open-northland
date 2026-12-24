@@ -20,6 +20,7 @@ import {
   JOB_MASON,
   JOB_MILLER,
   JOB_POTTER,
+  JOB_PRIEST,
   JOB_SCOUT,
   JOB_SMITH,
   JOB_SOLDIER,
@@ -221,6 +222,13 @@ export const PROFESSIONS: readonly ProfessionDef[] = [
     category: 'production',
     icon: 'holy_oil',
     source: 'jobtypes.ini 30 "druid"',
+  },
+  {
+    key: 'priest',
+    jobType: JOB_PRIEST,
+    category: 'production',
+    icon: 'holy_oil',
+    source: 'jobtypes.ini 59 "priest", our data pack',
   },
   { key: 'scout', jobType: JOB_SCOUT, category: 'special', source: 'jobtypes.ini 27 "scout"' },
   {

@@ -35,7 +35,7 @@ describe('SpritePool - a staged effect on lifted ground', () => {
     const temple = entity(TEMPLE, COL, ROW, {
       Building: { buildingType: TEMPLE_TYPE, look: 1, level: 0, built: ONE },
       Owner: { player: 0 },
-      TempleFire: { burnedSeconds: 0, blessing: true, doused: false, fuelGood: null },
+      TempleFire: { burning: true, doused: false, fuelGood: null },
     });
     pool.reconcile({
       snapshot: snapshotOf([temple]),

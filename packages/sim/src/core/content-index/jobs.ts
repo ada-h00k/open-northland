@@ -11,7 +11,7 @@ import {
 export const CIVILIST_JOB = 6;
 
 /** The rule-relevant trades a job id names; any other civilian trade names none ({@link jobRoleOfId}). */
-export type JobRole = 'scout' | 'hunter' | 'druid';
+export type JobRole = 'scout' | 'hunter' | 'druid' | 'priest';
 
 /**
  * The role a `jobtypes` id slug names. Approximation over the extracted job name: `jobtypes.ini` declares
@@ -22,6 +22,7 @@ export function jobRoleOfId(id: string): JobRole | null {
   if (id === 'scout') return 'scout';
   if (id === 'hunter') return 'hunter';
   if (id === 'druid') return 'druid';
+  if (id === 'priest') return 'priest';
   return null;
 }
 
@@ -107,6 +108,7 @@ export function jobRoleSets(jobs: ReadonlyMap<number, JobType>): JobRoleSets {
     scout: new Set(),
     hunter: new Set(),
     druid: new Set(),
+    priest: new Set(),
   };
   for (const [typeId, job] of jobs) {
     const role = jobRoleOfId(job.id);

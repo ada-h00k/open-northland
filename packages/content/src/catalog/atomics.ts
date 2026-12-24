@@ -101,5 +101,8 @@ export const SOLDIER_TRAIN_ATOMIC = 90;
  *  the generic pick-up clip, which the characters reuse here. */
 export const OPEN_CHEST_ATOMIC = 91;
 
+/** The priest's blessing (`<nation>_druid_bless`). */
+export const BLESS_ATOMIC = 19;
+
 /** The civilian celebration slot (`setatomic 6 17`). */
 export const CHEER_ATOMIC = 17;

@@ -3,13 +3,14 @@ import { formatMessage, messages } from '@open-northland/i18n';
 import { entitiesWith, systems, type WorldSnapshot } from '@open-northland/sim';
 import {
   hasMissionBehaviour,
+  healthOf,
   heroOfComponents,
   ownerPlayerOf,
   type SnapshotEntity,
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
 import type { Comp, UnitPanelModelContext } from '../context.js';
-import { templeBlessing } from '../temple-fire.js';
+import { blessesUnfed } from '../temple-fire.js';
 import { bodyEffects } from './body.js';
 import { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind, effect } from './effect.js';
 import { needEffects } from './needs.js';
@@ -22,8 +23,8 @@ const PERCENT = 100;
 const HEALTH_MOVERS: readonly ActiveEffectKind[] = ['poisoned', 'burning', 'mending'];
 
 /** The effects acting on a person at the snapshot's tick: what is at work in his body, his needs' effects
- *  when `needs` (the panel shows its need bars), and, unless he is another seat's, a temple's blessing and
- *  what the map set on him. */
+ *  when `needs` (the panel shows its need bars), and, unless he is another seat's, a blessing and what the
+ *  map set on him. */
 export function activeEffects(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
@@ -36,19 +37,21 @@ export function activeEffects(
     const healthMoves = blessed || effects.some((each) => HEALTH_MOVERS.includes(each.kind));
     effects.push(...needEffects(ctx, snapshot, ent, healthMoves));
   }
-  if (blessed) effects.push(blessedEffect(options.needs && needsMove(ent)));
+  const surplus = options.foreign ? null : surplusPct(ent);
+  if (blessed) effects.push(auraEffect(options.needs && needsMove(ent)));
+  else if (surplus !== null) effects.push(surplusEffect(surplus));
   if (!options.foreign) effects.push(...mapEffects(ent, ent.components as Comp));
   return effects.sort((a, b) => ACTIVE_EFFECT_ORDER.indexOf(a.kind) - ACTIVE_EFFECT_ORDER.indexOf(b.kind));
 }
 
-/** Whether a temple of the person's seat or of an ally blesses him where he stands (the sim's
+/** Whether a map-scripted temple of the person's seat or of an ally blesses him where he stands (the sim's
  *  `templeAuraSystem`). Reads the map's temples alone. */
 function isBlessed(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: SnapshotEntity): boolean {
   const owner = ownerPlayerOf(ent);
   const at = nodeOf(snapshot, ent);
   if (owner === undefined || at === undefined) return false;
   return entitiesWith(snapshot, 'TempleFire').some((temple) => {
-    if (templeBlessing(temple)?.state !== 'on') return false;
+    if (!blessesUnfed(temple)) return false;
     const host = ownerPlayerOf(temple);
     if (host === undefined || (host !== owner && ctx.allied?.(host, owner) !== true)) return false;
     const anchor = nodeOf(snapshot, temple);
@@ -63,8 +66,22 @@ function needsMove(ent: SnapshotEntity): boolean {
   return needs !== undefined && needs.drain !== 'none';
 }
 
-/** The blessing, with what it does for Religion when `religion` moves. */
-function blessedEffect(religion: boolean): ActiveEffect {
+/** The percent of his most Health a person has while it stands over the whole, which a blessing alone gives;
+ *  null at or under it. */
+function surplusPct(ent: SnapshotEntity): number | null {
+  const health = healthOf(ent);
+  return health === undefined || health.hitpoints <= health.max
+    ? null
+    : Math.floor((health.hitpoints * PERCENT) / health.max);
+}
+
+function surplusEffect(pct: number): ActiveEffect {
+  const copy = messages().hud.effects.blessed;
+  return effect('blessed', { title: copy.title, text: formatMessage(copy.surplus, { pct }) }, null);
+}
+
+/** A scripted temple's blessing, with what it does for Religion when `religion` moves. */
+function auraEffect(religion: boolean): ActiveEffect {
   const copy = messages().hud.effects.blessed;
   const values = {
     hp: systems.TEMPLE_AURA_HITPOINTS,

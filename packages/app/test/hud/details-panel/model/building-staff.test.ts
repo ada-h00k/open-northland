@@ -232,17 +232,17 @@ describe('building status', () => {
     });
   });
 
-  it("reads a temple's blessing over its empty porter post: the oil left, or what puts it out", () => {
-    expect(buildingStatus({ ...idle, seats: 0, blessing: { state: 'on', secondsLeft: 61 } })).toEqual({
+  it("reads a temple's blessing over its crew: that it blesses, or what keeps it from it", () => {
+    expect(buildingStatus({ ...idle, seats: 1, workDetail: 'x', blessing: 'on' })).toEqual({
       label: status.blessing,
-      detail: formatMessage(status.oilLeft, { minutes: 2 }),
+      detail: null,
       tone: 'ok',
     });
-    expect(buildingStatus({ ...idle, seats: 0, blessing: { state: 'no-oil' } })).toMatchObject({
-      label: status.noOil,
+    expect(buildingStatus({ ...idle, seats: 1, blessing: 'no-priests' })).toMatchObject({
+      label: status.noPriests,
       tone: 'trouble',
     });
-    expect(buildingStatus({ ...idle, blessing: { state: 'damaged' } }).label).toBe(status.blessingDamaged);
+    expect(buildingStatus({ ...idle, seats: 1, blessing: 'no-oil' }).label).toBe(status.noOil);
   });
 });
 

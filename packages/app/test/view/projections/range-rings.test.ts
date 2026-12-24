@@ -62,7 +62,7 @@ describe('rangeRingsOf', () => {
     if (temple === undefined || headquarters === undefined) throw new Error('missing prayer sites');
     for (const extra of [{}, { Health: { hitpoints: 1, max: 100 } }, { UnderConstruction: { labor: 0 } }]) {
       expect(rangeRingsOf(content, snapshotOf([building(temple.typeId, extra)]), [TOWER])).toEqual([
-        { entity: TOWER, radiusNodes: systems.TEMPLE_AURA_RANGE, metric: 'hex', kind: 'blessing' },
+        { entity: TOWER, radiusNodes: systems.BLESSING_SEARCH_RANGE, metric: 'hex', kind: 'blessing' },
       ]);
     }
     expect(

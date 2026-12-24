@@ -235,20 +235,18 @@ export const deKnowledge = {
       usesExperience: 'Nutzt sich mit der hinzugefügten Erfahrung ab',
     },
     building: {
-      aura: {
-        title: 'Aura',
-        lead: 'Wirkt von selbst, solange der Tempel fertig und unbeschädigt ist und Öl verbrennt. Erfasst alle Leute des Besitzers und seiner Verbündeten in Reichweite.',
+      blessing: {
+        title: 'Segen',
+        lead: 'Die Priester nehmen Öl aus dem Tempel, gehen zu den Soldaten und segnen ganze Gruppen: die Leute des Besitzers und seiner Verbündeten.',
         range: 'Reichweite',
-        rangeValue: '{{aura.range}} Hexfelder',
+        rangeValue: 'Soldaten bis {{blessing.range}} Hexfelder vom Tempel',
         health: 'Gesundheit',
-        healthValue: '+{{aura.perSecond}} pro Sekunde, bis {{aura.ceiling}}',
+        healthValue: '+{{blessing.health}}, höchstens bis {{blessing.ceiling}}',
         piety: 'Religion',
-        pietyValue: '+{{aura.pietyPct}}% pro Sekunde, bis {{need.satedPct}}%',
-        many: 'Mehrere Tempel',
-        manyValue: 'Es wirkt eine Aura, die Werte addieren sich nicht',
+        pietyValue: 'Ein voller Balken',
         oil: 'Öl',
         oilValue:
-          '1 reicht für {{aura.oilBurnTime}}, der volle Vorrat von {{aura.oilUnits}} für {{aura.oilFullBurnTime}}',
+          'Ein voller Vorrat ({{blessing.oilUnits}}) reicht für etwa {{blessing.army}} gesunde Soldaten',
       },
       output: 'Was es herstellt',
       capacity: 'Kapazität',

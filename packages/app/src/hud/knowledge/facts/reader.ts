@@ -83,6 +83,11 @@ export function stockOf(base: KnowledgeBase, building: string, good: string): Fa
   return buildingOf(base, building)?.stock.find((slot) => slot.goodType === goodType)?.capacity;
 }
 
+/** The posts `building` has for `jobType`. */
+export function postsOf(base: KnowledgeBase, building: string, jobType: number): FactValue {
+  return buildingOf(base, building)?.workers.find((slot) => slot.jobType === jobType)?.count;
+}
+
 export const vehicleOf = (base: KnowledgeBase, id: string) => base.vehicles.find((row) => row.id === id);
 
 export const trackOf = (base: KnowledgeBase, id: string) =>

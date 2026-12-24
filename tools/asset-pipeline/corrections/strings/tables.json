@@ -2659,17 +2659,9 @@
     "lang": "pol",
     "table": "housesHelp",
     "id": 37,
-    "from": "otaczające",
-    "to": "otaczających",
-    "reason": "Błogosławieństwo świątyni działa na ludzi jej właściciela w zasięgu, nie na budynki, a motywacji wymagają trzy zawody: cieśla, płatnerz i kowal."
-  },
-  {
-    "lang": "pol",
-    "table": "housesHelp",
-    "id": 37,
-    "from": "budynki,",
-    "to": "ludzi,",
-    "reason": "Błogosławieństwo świątyni działa na ludzi jej właściciela w zasięgu, nie na budynki, a motywacji wymagają trzy zawody: cieśla, płatnerz i kowal."
+    "from": "który rozprzestrzenia magię Świętego Ognia na otaczające go budynki,",
+    "to": "którego kapłani niosą magię Świętego Ognia żołnierzom: błogosławią ich oliwą i dają im więcej zdrowia niż zwykle. Inni osadnicy przychodzą tu się modlić,",
+    "reason": "Aury świątyni nie ma: błogosławią żołnierzy kapłani, a reszta osadników przychodzi się modlić; motywacji wymagają trzy zawody: cieśla, płatnerz i kowal (decyzja właściciela)."
   },
   {
     "lang": "pol",
@@ -2677,15 +2669,15 @@
     "id": 37,
     "from": "płatnerza",
     "to": "ciesielskiego, warsztatu płatnerza",
-    "reason": "Błogosławieństwo świątyni działa na ludzi jej właściciela w zasięgu, nie na budynki, a motywacji wymagają trzy zawody: cieśla, płatnerz i kowal."
+    "reason": "Aury świątyni nie ma: błogosławią żołnierzy kapłani, a reszta osadników przychodzi się modlić; motywacji wymagają trzy zawody: cieśla, płatnerz i kowal (decyzja właściciela)."
   },
   {
     "lang": "eng",
     "table": "housesHelp",
     "id": 37,
-    "from": "buildings",
-    "to": "people",
-    "reason": "Błogosławieństwo świątyni działa na ludzi jej właściciela w zasięgu, nie na budynki, a motywacji wymagają trzy zawody: cieśla, płatnerz i kowal."
+    "from": "that spreads the magic of the Holy Fire to the buildings surrounding it, and should therefore",
+    "to": "whose priests carry the magic of the Holy Fire to the soldiers: they bless them with oil and give them more health than usual. The other settlers come here to pray, so it should",
+    "reason": "Aury świątyni nie ma: błogosławią żołnierzy kapłani, a reszta osadników przychodzi się modlić; motywacji wymagają trzy zawody: cieśla, płatnerz i kowal (decyzja właściciela)."
   },
   {
     "lang": "eng",
@@ -2693,7 +2685,15 @@
     "id": 37,
     "from": "armourer's",
     "to": "carpenter's workshop, the armourer's",
-    "reason": "Błogosławieństwo świątyni działa na ludzi jej właściciela w zasięgu, nie na budynki, a motywacji wymagają trzy zawody: cieśla, płatnerz i kowal."
+    "reason": "Aury świątyni nie ma: błogosławią żołnierzy kapłani, a reszta osadników przychodzi się modlić; motywacji wymagają trzy zawody: cieśla, płatnerz i kowal (decyzja właściciela)."
+  },
+  {
+    "lang": "ger",
+    "table": "housesHelp",
+    "id": 37,
+    "from": "welches die Magie des heiligen Feuers an die Umgebung abstrahlt und sollte folglich",
+    "to": "dessen Priester die Magie des heiligen Feuers zu den Soldaten tragen: Sie segnen sie mit Öl und geben ihnen mehr Gesundheit als sonst. Die übrigen Siedler kommen zum Beten hierher, darum sollte er",
+    "reason": "Aury świątyni nie ma: błogosławią żołnierzy kapłani, a reszta osadników przychodzi się modlić; motywacji wymagają trzy zawody: cieśla, płatnerz i kowal (decyzja właściciela)."
   },
   {
     "lang": "ger",
@@ -2701,15 +2701,15 @@
     "id": 37,
     "from": "Waffenbauer",
     "to": "Schreiner, Waffenbauer",
-    "reason": "Błogosławieństwo świątyni działa na ludzi jej właściciela w zasięgu, nie na budynki, a motywacji wymagają trzy zawody: cieśla, płatnerz i kowal."
+    "reason": "Aury świątyni nie ma: błogosławią żołnierzy kapłani, a reszta osadników przychodzi się modlić; motywacji wymagają trzy zawody: cieśla, płatnerz i kowal (decyzja właściciela)."
   },
   {
     "lang": "rus",
     "table": "housesHelp",
     "id": 37,
-    "from": "строения,",
-    "to": "людей,",
-    "reason": "Błogosławieństwo świątyni działa na ludzi jej właściciela w zasięgu, nie na budynki, a motywacji wymagają trzy zawody: cieśla, płatnerz i kowal."
+    "from": "которое распространяет магию Святого Огня на строения, которые его окружают, и поэтому",
+    "to": "жрецы которого несут магию Святого Огня солдатам: они благословляют их маслом и дают им больше здоровья, чем обычно. Остальные поселенцы приходят сюда молиться, поэтому Храм",
+    "reason": "Aury świątyni nie ma: błogosławią żołnierzy kapłani, a reszta osadników przychodzi się modlić; motywacji wymagają trzy zawody: cieśla, płatnerz i kowal (decyzja właściciela)."
   },
   {
     "lang": "rus",
@@ -2717,7 +2717,7 @@
     "id": 37,
     "from": "мастерская",
     "to": "столярная мастерская, мастерская",
-    "reason": "Błogosławieństwo świątyni działa na ludzi jej właściciela w zasięgu, nie na budynki, a motywacji wymagają trzy zawody: cieśla, płatnerz i kowal."
+    "reason": "Aury świątyni nie ma: błogosławią żołnierzy kapłani, a reszta osadników przychodzi się modlić; motywacji wymagają trzy zawody: cieśla, płatnerz i kowal (decyzja właściciela)."
   },
   {
     "lang": "rus",

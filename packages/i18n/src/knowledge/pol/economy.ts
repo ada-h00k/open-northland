@@ -747,7 +747,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Zwiadowcy, żołnierze, bohaterowie, [[job:hunter|Myśliwi]] i [[job:druid|Druidzi]] chodzą bez względu na drogowskazy.',
+          p: 'Zwiadowcy, żołnierze, bohaterowie, [[job:hunter|Myśliwi]], [[job:priest|Kapłani]] i [[job:druid|Druidzi]] chodzą bez względu na drogowskazy.',
         },
         {
           p: 'Pracownik, którego miejsce pracy lub flaga wypadnie poza zasięg, ma stan "Zgubił się" i czeka, aż sieć tam dotrze. Towar, który niesie, jeszcze odnosi.',

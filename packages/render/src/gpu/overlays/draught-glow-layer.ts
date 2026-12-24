@@ -1,11 +1,12 @@
 import type { SimEvent } from '@open-northland/sim';
-import { BufferImageSource, Container, Graphics, GraphicsContext, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, GraphicsContext, Sprite, type Texture } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
 import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import type { DrawnGeometry } from '../sprite-pool/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
+import { additiveLight } from './additive-light.js';
 import { retireUndrawn } from './retained-pool.js';
 
 /**
@@ -30,8 +31,6 @@ const GLOW_ABOVE_FEET = 19;
 const GLOW_START_SCALE = 0.8;
 const GLOW_END_SCALE = 1.15;
 const GLOW_FRAME_PX = 64;
-const RGBA = 4;
-const OPAQUE = 255;
 
 const RING_TICKS = 9;
 const RING_RADIUS = 21;
@@ -159,28 +158,6 @@ function sparkShape(): GraphicsContext {
     .fill({ color: 0xffffff });
 }
 
-/** A round white light, fading evenly to its rim. Its alpha stays zero, so in the premultiplied batch it
- *  adds to what it covers without a blend mode of its own. */
-function glowTexture(): Texture {
-  const pixels = new Uint8Array(GLOW_FRAME_PX * GLOW_FRAME_PX * RGBA);
-  const middle = (GLOW_FRAME_PX - 1) / 2;
-  for (let y = 0; y < GLOW_FRAME_PX; y++) {
-    for (let x = 0; x < GLOW_FRAME_PX; x++) {
-      const light = OPAQUE * clamp01(1 - Math.hypot(x - middle, y - middle) / middle);
-      const at = (y * GLOW_FRAME_PX + x) * RGBA;
-      pixels.fill(light, at, at + RGBA - 1);
-    }
-  }
-  const source = new BufferImageSource({
-    resource: pixels,
-    width: GLOW_FRAME_PX,
-    height: GLOW_FRAME_PX,
-    alphaMode: 'premultiplied-alpha',
-    scaleMode: 'linear',
-  });
-  return new Texture({ source });
-}
-
 export class DraughtGlowLayer {
   /** The latest sip of each drinker still showing. */
   private readonly sips = new Map<number, Sip>();
@@ -241,7 +218,7 @@ export class DraughtGlowLayer {
     let node = this.nodes.get(id);
     if (node === undefined) {
       const ring = new Graphics(this.shapes.ring);
-      this.glowLight ??= glowTexture();
+      this.glowLight ??= additiveLight(GLOW_FRAME_PX, (radius) => clamp01(1 - radius));
       const glow = worldBatched(new Sprite(this.glowLight));
       glow.anchor.set(0.5);
       const sparks = Array.from({ length: SPARKS }, () => new Graphics(this.shapes.spark));

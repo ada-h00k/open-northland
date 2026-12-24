@@ -4,17 +4,14 @@ import {
   lookSources,
 } from '@open-northland/content/building-gfx/index';
 import { loadIr } from '@open-northland/content/ir/load';
-import { type FootprintCell, lastByTypeId } from '@open-northland/data';
+import { lastByTypeId } from '@open-northland/data';
 import { goodName } from '@open-northland/i18n';
-import type { HouseBodyOf } from '@open-northland/render';
 import type { SignpostReachView } from '@open-northland/sim';
 import { systems } from '@open-northland/sim';
 import { workerRoleOf } from '@open-northland/world/game/sandbox/index';
 import {
-  buildingTypeOf,
   type HouseLooks,
   houseFootprintIn,
-  houseOf,
   personJobResolver,
   playedJobType,
 } from '@open-northland/world/game/snapshot/index';
@@ -95,25 +92,11 @@ export function buildingModels(
   return { geometryOf, infoOf };
 }
 
-/** {@link HouseBodyOf} over `geometryOf`, held per snapshot entity object so a frame that asks again of
- *  an unchanged house builds no lookup key. */
-function houseBodies(geometryOf: GeometryBuildingInfoOf): HouseBodyOf {
-  const held = new WeakMap<object, readonly FootprintCell[] | undefined>();
-  return (house) => {
-    if (held.has(house)) return held.get(house);
-    const body = geometryOf(buildingTypeOf(house), houseOf(house))?.footprint?.blocked;
-    held.set(house, body);
-    return body;
-  };
-}
-
 export interface ViewReadModels extends ReturnType<typeof createSnapshotProjections> {
   /** A good's display name by sim goodType, falling back to its id. */
   readonly goodLabel: (typeId: number) => string | undefined;
   /** Per-type, per-look geometry for the debug overlay; the anchors travel with the projections. */
   readonly buildingGeometry: GeometryBuildingInfoOf;
-  /** The body cells a placed house stands on, which the temple aura spreads from. */
-  readonly houseBodyOf: HouseBodyOf;
   /** The memoized build-mode band probe and its erect-signpost twin. */
   readonly overlayFrame: ReturnType<typeof makeOverlayFrameSource>;
   readonly signpostOverlayFrame: ReturnType<typeof makeSignpostOverlaySource>;
@@ -134,7 +117,6 @@ export async function createViewReadModels(deps: ViewReadModelDeps): Promise<Vie
   return {
     goodLabel: (typeId) => goodLabelByType.get(typeId),
     buildingGeometry: buildings.geometryOf,
-    houseBodyOf: houseBodies(buildings.geometryOf),
     overlayFrame: makeOverlayFrameSource(deps.probes, host, mapSize, localPlayer),
     signpostOverlayFrame: makeSignpostOverlaySource(deps.probes, host, mapSize, localPlayer),
     litOverlayFrame: makeLitOverlaySource(deps.probes, host, mapSize, localPlayer),

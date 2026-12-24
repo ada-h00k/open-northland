@@ -241,7 +241,7 @@ export const EXPERIENCE: ArticleGroup = {
             '一次课给职业最多增加 {{practice.session}} 个百分点的经验。之后工人回到等着他的工作岗位，{{practice.cooldownMinutes}} 分钟内不能开始下一次课。',
             '学校最多把职业提升到 {{practice.cap}}%。再往上只能靠工作。工作加精进已让他做过的每项职业技能达到 100% 的工人，学校不再接收。',
             '精进把它的百分点加在工作给这个职业每种方法带来的经验之上，最多到 100%。它不解锁任何东西：新职业和新产品仍然只来自工作和普通课程。',
-            '[[job:carrier|搬运工]]、[[job:trader|商人]]、[[job:hunter|猎人]]、[[job:scout|侦察兵]]、[[job:druid|德鲁伊]]和士兵不能在学校精进。',
+            '[[job:carrier|搬运工]]、[[job:trader|商人]]、[[job:hunter|猎人]]、[[job:scout|侦察兵]]、[[job:priest|祭司]]、[[job:druid|德鲁伊]]和士兵不能在学校精进。',
             '助手的“空闲工人去学校精进手艺”开关只派已经 {{practice.idleSeconds}} 秒无事可做的工人，并在学校留 {{practice.seatsKeptFree}} 个名额给你的命令。',
           ],
         },

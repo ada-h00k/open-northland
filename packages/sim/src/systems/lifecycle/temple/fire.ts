@@ -4,9 +4,7 @@ import {
   Health,
   isScriptedEconomySeat,
   ownerOf,
-  recordGoods,
   Stockpile,
-  setStockAmount,
   TempleFire,
 } from '../../../components/index.js';
 import type { Command } from '../../../core/commands/index.js';
@@ -15,16 +13,9 @@ import type { ContentContext, SystemContext } from '../../context.js';
 import { isFinishedPrayerSite, templeFuelSlotOf } from '../../readviews/index.js';
 import type { SupplyTally } from '../../stores/index.js';
 
-/** Game seconds one unit of fuel burns in a temple. Owner ruling: five game minutes, so a full store
- *  lasts its capacity times that. */
-export const TEMPLE_FUEL_BURN_SECONDS = 300;
-
-/** Units of fuel that burn down together. */
-const FUEL_UNITS_PER_BURN = 1;
-
 /**
- * The fuel slot `temple`'s fire burns, or undefined when it blesses unfed: its type stores nothing, or
- * a map-scripted seat owns it, whose temples need no fuel (owner ruling).
+ * The slot of the oil `temple`'s priests bless with, or undefined when it has none: its type stores
+ * nothing, or a map-scripted seat owns it, whose temples keep the original's aura (owner ruling).
  */
 function fuelBurnedBy(world: World, ctx: ContentContext, temple: Entity): StockSlot | undefined {
   const type = world.tryGet(temple, Building)?.buildingType;
@@ -35,7 +26,7 @@ function fuelBurnedBy(world: World, ctx: ContentContext, temple: Entity): StockS
 }
 
 /** Units of fuel `temple`'s store still takes beyond what it holds and the loads settlers are bringing it;
- *  0 for a temple that stores none. A scripted seat's temple fills once and then holds, burning none. */
+ *  0 for a temple that stores none. A scripted seat's temple fills once and then holds, using none. */
 export function templeFuelShortfall(
   world: World,
   ctx: ContentContext,
@@ -49,48 +40,34 @@ export function templeFuelShortfall(
   return Math.max(0, slot.capacity - stored - supply.inboundOf(temple, slot.goodType));
 }
 
-/**
- * One game second of `temple`'s fire, recorded on its {@link TempleFire}: it blesses while it has an
- * owner, stands unwounded and, when it burns fuel, holds a unit and its owner keeps the fire lit. The
- * oldest unit burns for {@link TEMPLE_FUEL_BURN_SECONDS} and then leaves the store; a wound or a fire put
- * out pauses the burn with the blessing.
- * True when the temple blesses this second. With `burn` off the fire is recorded and nothing burns: the
- * record a temple takes the tick it is finished, so what it shows is decided before its first second.
- */
-export function tendTempleFire(world: World, ctx: ContentContext, temple: Entity, burn = true): boolean {
-  const health = world.tryGet(temple, Health);
-  const whole = health === undefined || health.hitpoints >= health.max;
+/** Record whether `temple`'s fire burns on its {@link TempleFire}, and return it. */
+export function tendTempleFire(world: World, ctx: ContentContext, temple: Entity): boolean {
+  const owner = ownerOf(world, temple);
   const slot = fuelBurnedBy(world, ctx, temple);
   const fuelGood = slot?.goodType ?? null;
-  const stored = slot === undefined ? 0 : storedFuel(world, temple, slot);
   const held = world.tryGet(temple, TempleFire);
   const doused = slot !== undefined && held?.doused === true;
-  const owned = ownerOf(world, temple) !== undefined;
-  const blessing = owned && whole && !doused && (slot === undefined || stored > 0);
-  let burned = held?.burnedSeconds ?? 0;
-  if (burn && slot !== undefined && blessing) {
-    burned += 1;
-    if (burned >= TEMPLE_FUEL_BURN_SECONDS) {
-      setStockAmount(world, temple, slot.goodType, stored - FUEL_UNITS_PER_BURN);
-      recordGoods(world, ownerOf(world, temple), 'goodsConsumed', slot.goodType, FUEL_UNITS_PER_BURN);
-      burned = 0;
-    }
+  let burning = false;
+  if (owner !== undefined && isScriptedEconomySeat(world, owner)) {
+    const health = world.tryGet(temple, Health);
+    burning = health === undefined || health.hitpoints >= health.max;
+  } else if (owner !== undefined && slot !== undefined) {
+    burning = !doused && storedFuel(world, temple, slot) > 0;
   }
   if (held === undefined) {
-    world.add(temple, TempleFire, { burnedSeconds: burned, blessing, doused: false, fuelGood });
-  } else if (held.burnedSeconds !== burned || held.blessing !== blessing || held.fuelGood !== fuelGood) {
+    world.add(temple, TempleFire, { burning, doused, fuelGood });
+  } else if (held.burning !== burning || held.fuelGood !== fuelGood) {
     const fire = world.mut(temple, TempleFire);
-    fire.burnedSeconds = burned;
-    fire.blessing = blessing;
+    fire.burning = burning;
     fire.fuelGood = fuelGood;
   }
-  return blessing;
+  return burning;
 }
 
 /**
  * A player's order to light `command.building`'s fire or put it out (owner ruling: a fire put out keeps
- * its oil). Refused for a site, an unowned temple and a house whose fire burns no fuel; the blessing
- * follows at the next game second.
+ * its oil, and the priests bless with what they already carry). Refused for a site, an unowned temple and
+ * a house whose fire burns no fuel; the fire follows at the next game second.
  */
 export function setTempleFire(
   world: World,
@@ -104,7 +81,7 @@ export function setTempleFire(
   const doused = !command.lit;
   const held = world.tryGet(temple, TempleFire);
   if (held === undefined) {
-    world.add(temple, TempleFire, { burnedSeconds: 0, blessing: false, doused, fuelGood: slot.goodType });
+    world.add(temple, TempleFire, { burning: false, doused, fuelGood: slot.goodType });
   } else if (held.doused !== doused) {
     world.mut(temple, TempleFire).doused = doused;
   }

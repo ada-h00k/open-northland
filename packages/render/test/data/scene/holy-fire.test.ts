@@ -78,11 +78,11 @@ describe('home holy fire projection', () => {
   });
 
   it("puts a temple's fire out while it does not bless", () => {
-    const temple = (blessing: boolean) => ({
+    const temple = (burning: boolean) => ({
       Building: { buildingType: TEMPLE, look: TEMPLE_LOOK, level: 0, built: ONE },
       Owner: { player: 0 },
       Position: { x: 10 * ONE, y: 10 * ONE },
-      TempleFire: { burnedSeconds: 0, blessing },
+      TempleFire: { burning, doused: false, fuelGood: 15 },
     });
     expect(holyFireOverlays(snapshot(temple(true)), HOME, temple(true), lookup)).toEqual([
       { name: 'fx fire incense', dx: 5, dy: 20 },

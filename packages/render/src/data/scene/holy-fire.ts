@@ -3,7 +3,6 @@ import { ONE } from '../projection/index.js';
 import { readNumField } from '../snapshot/index.js';
 import type { InHouseOverlay } from './in-house.js';
 import { readBuildingLook } from './snapshot-readers/index.js';
-import { readTempleBlessing } from './temple-glow.js';
 
 export interface HolyFireBinding {
   readonly name: string;
@@ -42,10 +41,15 @@ export function holyFireOverlays(
   const binding = lookup(look, level);
   if (binding === undefined || binding.points.length === 0) return [];
   if (
-    binding.perpetual
-      ? readTempleBlessing(components) === false
-      : (homeQualityView(snapshot, building)?.piety ?? 0) <= 0
+    binding.perpetual ? !templeFireBurns(components) : (homeQualityView(snapshot, building)?.piety ?? 0) <= 0
   )
     return [];
   return binding.points.map((point) => ({ name: binding.name, dx: point.x, dy: point.y }));
+}
+
+/** Whether the fire of a temple burns (its `TempleFire.burning`). The headquarters, on which the sim keeps
+ *  no temple fire, always burns. */
+function templeFireBurns(components: Readonly<Record<string, unknown>>): boolean {
+  const fire = components.TempleFire as { readonly burning?: unknown } | undefined;
+  return fire?.burning !== false;
 }

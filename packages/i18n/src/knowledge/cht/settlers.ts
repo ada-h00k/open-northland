@@ -264,16 +264,11 @@ export const SETTLERS: ArticleGroup = {
                 '體力高於0%，戰鬥中也有效',
                 '{{health.regenTime}}',
               ],
-              [
-                '[[article:religion|神廟光環]]',
-                '+{{aura.perSecond}}/秒',
-                '距[[building:work_temple|神廟]]{{aura.range}}格',
-                '{{aura.time}}',
-              ],
+              ['[[article:religion|祭司的賜福]]', '一次+{{blessing.health}}', '祭司在士兵身邊', '立即'],
               ['飢餓', '-{{health.starvePerSecond}}/秒', '體力0%', '{{health.starveTime}}'],
             ],
             num: [1, 3],
-            foot: '合計{{aura.totalPerSecond}}/秒。自動恢復到{{health.human}}為止，但光環可超過上限治療到{{aura.ceiling}}。',
+            foot: '自動恢復到{{health.human}}為止，但賜福可超過上限治療到{{blessing.ceiling}}。',
           },
         },
         {

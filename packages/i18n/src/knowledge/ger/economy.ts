@@ -753,7 +753,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Kundschafter, Soldaten, Helden, [[job:hunter|Jäger]] und [[job:druid|Druiden]] gehen überallhin, mit oder ohne Wegweiser.',
+          p: 'Kundschafter, Soldaten, Helden, [[job:hunter|Jäger]], [[job:priest|Priester]] und [[job:druid|Druiden]] gehen überallhin, mit oder ohne Wegweiser.',
         },
         {
           p: 'Liegt der Arbeitsplatz oder die Fahne eines Arbeiters außerhalb der Reichweite, bekommt er den Status „Verirrt“ und wartet, bis das Netz dorthin reicht. Ware, die er trägt, bringt er noch weg.',

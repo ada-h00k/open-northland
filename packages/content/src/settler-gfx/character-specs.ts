@@ -1,4 +1,5 @@
 import {
+  BLESS_ATOMIC,
   BUILD_GUIDE_ATOMIC,
   BUILD_HOUSE_ATOMIC,
   BUILD_ROAD_ATOMIC,
@@ -44,6 +45,7 @@ import {
   JOB_HERO_UNARMED,
   JOB_HEROINE_BOW,
   JOB_HUNTER,
+  JOB_PRIEST,
   JOB_SCOUT,
   JOB_SOLDIER_BROADSWORD,
   JOB_SOLDIER_CROSSBOW,
@@ -255,6 +257,18 @@ export const CHARACTER_SPECS = {
     gfxJobs: [JOB_DRUID, JOB_CIVILIST],
     atomics: {
       ...MAN_ATOMICS,
+      [KISS_ATOMIC]: { seq: 'human_man_generic_kiss' },
+      [KISSED_ATOMIC]: { seq: 'human_man_generic_kiss' },
+    },
+  },
+  priest: {
+    // Our data pack's robed record of every nation (`logicjob 59`), drawn over copies of its civilian. The
+    // blessing's frame lists come from the pack too: the prayer's kneel, held.
+    ...GENERIC_MAN,
+    gfxJobs: [JOB_PRIEST, JOB_CIVILIST],
+    atomics: {
+      ...MAN_ATOMICS,
+      [BLESS_ATOMIC]: { seq: 'human_man_generic_pray' },
       [KISS_ATOMIC]: { seq: 'human_man_generic_kiss' },
       [KISSED_ATOMIC]: { seq: 'human_man_generic_kiss' },
     },
@@ -491,6 +505,7 @@ export const ADULT_CHARACTER_BY_JOB: Readonly<Record<number, CharacterSpecId>> =
   [JOB_WOMAN]: 'woman',
   [JOB_SCOUT]: 'scout',
   [JOB_DRUID]: 'druid',
+  [JOB_PRIEST]: 'priest',
   [JOB_HUNTER]: 'hunter',
   [JOB_FISHER]: 'fisher',
   [JOB_TRADER]: 'trader',

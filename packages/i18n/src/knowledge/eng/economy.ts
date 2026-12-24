@@ -750,7 +750,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Scouts, soldiers, heroes, [[job:hunter|Hunters]] and [[job:druid|Druids]] go anywhere, signposts or not.',
+          p: 'Scouts, soldiers, heroes, [[job:hunter|Hunters]], [[job:priest|Priests]] and [[job:druid|Druids]] go anywhere, signposts or not.',
         },
         {
           p: 'A worker whose workplace or flag ends up out of reach gets status "Lost" and waits until the network gets there. He still delivers what he\'s carrying.',

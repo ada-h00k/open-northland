@@ -204,7 +204,7 @@ export interface BuildingPanelModel extends RefusableOrders {
   /** A site's builders, beside the staff it already has; null once it stands. */
   readonly crew: BuildingStaffModel | null;
   readonly production: ProductionModel | null;
-  /** A fuelled temple's burning unit of oil, null for any other house and a foreign one. */
+  /** The fire the owner of a temple with priests may put out, null for any other house and a foreign one. */
   readonly templeFire: TempleFireModel | null;
   readonly stock: readonly StockRow[];
   readonly stockLayout: StockLayout;
@@ -655,7 +655,7 @@ function statusReadOf(
     garrison: site ? null : garrisonPosts(ctx, snapshot, def, ent.id),
     workDetail: work === undefined ? null : workStatusDetail(ctx, work),
     families: def?.kind === 'home' && !site ? (homeFamiliesOf(snapshot, ent.id)?.length ?? 0) : null,
-    blessing: foreign || site ? null : templeBlessing(ent),
+    blessing: foreign || site ? null : templeBlessing(ent, staffOf(snapshot, ent.id)),
   };
   return { status: buildingStatus(inputs), inputs, work };
 }
@@ -755,7 +755,7 @@ export function buildingPanelModel(
     staff,
     crew,
     production: foreign || site ? null : productionModel(ctx, snapshot, def, ent),
-    templeFire: foreign || site ? null : templeFireModel(ctx, ent),
+    templeFire: foreign || site ? null : templeFireModel(ent),
     stock,
     stockLayout: stockLayoutOf(def, stock),
     homeQuality:

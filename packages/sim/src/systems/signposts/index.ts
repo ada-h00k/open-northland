@@ -1,7 +1,6 @@
 export { relinkSignpost } from './links.js';
 export {
   confinedJob,
-  craftsmanLimitAt,
   equipErrandConfinement,
   jobLimitAt,
   type NavigationLimit,

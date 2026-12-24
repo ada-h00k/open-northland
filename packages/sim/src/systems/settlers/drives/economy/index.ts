@@ -16,5 +16,6 @@ export { planHaulingCart } from './hauling-cart.js';
 export { RepairCrews } from './repair.js';
 export { planSiteStaff } from './site-staff.js';
 export { SiteSupplyReach } from './site-supply.js';
+export { planPriest } from './temple-priest.js';
 export { planVehicleCargo } from './vehicle-cargo.js';
 export { planProducer, planWorkshopSupplier, WorkSeatClaims } from './workshop/index.js';

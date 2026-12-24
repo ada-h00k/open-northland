@@ -16,6 +16,7 @@ import { applySow, applyWater } from '../../../economy/fields.js';
 import { repairStructure } from '../../../economy/repair.js';
 import { wearWornTool } from '../../../equipment/index.js';
 import { drinkSip, seasonMeal } from '../../../lifecycle/needs/index.js';
+import { applyBlessing } from '../../../lifecycle/temple/index.js';
 import {
   grantCarryExperience,
   grantProfessionExperience,
@@ -190,6 +191,9 @@ export function applyEffect(
     // what answers a player's need order.
     case 'sleep':
       clearNeedOrder(world, settler, 'fatigue');
+      return;
+    case 'bless':
+      applyBlessing(world, ctx, settler);
       return;
     case 'pray':
       clearNeedOrder(world, settler, 'piety');

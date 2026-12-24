@@ -189,7 +189,7 @@ export function rawCostAddsSteps(base: KnowledgeBase, good: KnowledgeGood): bool
 }
 
 export type BuildingBlock =
-  | 'aura'
+  | 'blessing'
   | 'status'
   | 'output'
   | 'capacity'
@@ -207,7 +207,7 @@ export type BuildingBlock =
 export function buildingBlocks(
   building: KnowledgeBuilding,
   shows: {
-    readonly aura: boolean;
+    readonly blessing: boolean;
     readonly capacity: boolean;
     readonly teaches: boolean;
     readonly coinDrill: boolean;
@@ -216,7 +216,7 @@ export function buildingBlocks(
 ): readonly BuildingBlock[] {
   return [
     'status',
-    ...(shows.aura ? (['aura'] as const) : []),
+    ...(shows.blessing ? (['blessing'] as const) : []),
     ...(building.recipes.length > 0 ? (['output'] as const) : []),
     ...(shows.capacity ? (['capacity'] as const) : []),
     ...(shows.teaches ? (['teaches'] as const) : []),

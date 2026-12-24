@@ -297,7 +297,7 @@ export const SPICE_DRUID_HERB_HUT: BuildOrderEntry = {
   count: HERB_HUTS_PER_DRYING_HOUSE + DRUID_HERB_HUTS,
 };
 
-/** Owner ruling: by the rally flag, so its aura blesses the army waiting there; beside the barracks while the
+/** Owner ruling: by the rally flag, so its priests bless the army waiting there; beside the barracks while the
  *  seat keeps no flag. */
 export const TEMPLE: BuildOrderEntry = {
   kind: 'place',

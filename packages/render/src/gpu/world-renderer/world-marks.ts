@@ -1,11 +1,10 @@
-import { type SimEvent, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+import type { SimEvent, WorldSnapshot } from '@open-northland/sim';
 import type { Container, Texture } from 'pixi.js';
 import type { FootfallGround } from '../../data/effects/index.js';
 import type { LightSiteList } from '../../data/lighting/light-sites.js';
 import type { Viewport } from '../../data/projection/index.js';
 import { type ImportMarker, importMarkersOf } from '../../data/scene/import-markers.js';
 import { OverheadColumn } from '../../data/scene/overhead-column.js';
-import type { HouseBodyOf } from '../../data/scene/temple-glow.js';
 import type { ElevationField, WaterField } from '../../data/terrain/index.js';
 import type { ViewDetail } from '../../data/view-detail.js';
 import { BloodLayer } from '../blood/layer.js';
@@ -19,6 +18,7 @@ import { FootfallLayer } from '../overlays/footfall-layer.js';
 import {
   AmuletArcLayer,
   BadgeLayer,
+  BlessingGlowLayer,
   type BuildingSignGfx,
   BurningShotLayer,
   CombatEffectsLayer,
@@ -53,7 +53,6 @@ import {
   ShipWakeLayer,
   ShotLayer,
   StunStarLayer,
-  TempleGlowLayer,
   WindTrailLayer,
 } from '../overlays/index.js';
 import { SelectionLayer } from '../selection/layer.js';
@@ -73,7 +72,7 @@ const NO_WALKERS: readonly DrawnWalker[] = [];
 export type MarkSlots = Pick<
   WorldSceneLayers,
   | 'wakes'
-  | 'templeGlow'
+  | 'blessings'
   | 'selection'
   | 'orderPaths'
   | 'orderMarkers'
@@ -142,7 +141,6 @@ export interface WorldMarksFrame {
 export class WorldMarks {
   private readonly wakes = new ShipWakeLayer();
   private readonly selection = new SelectionLayer();
-  private readonly templeGlow = new TempleGlowLayer();
   private readonly orderPaths = new OrderPathLayer();
   private readonly orderMarkers = new OrderMarkerLayer();
   private readonly mapPings: MapPingLayer;
@@ -163,6 +161,7 @@ export class WorldMarks {
   private readonly badges: BadgeLayer;
   private readonly familyEffects: FamilyEffectsLayer;
   private readonly draughtGlows: DraughtGlowLayer;
+  private readonly blessings: BlessingGlowLayer;
   private readonly amuletArcs: AmuletArcLayer;
   private readonly stunStars: StunStarLayer;
   private readonly mendingGlows: MendingGlowLayer;
@@ -207,6 +206,7 @@ export class WorldMarks {
     this.deflections = new DeflectionLayer(spriteLayer, textures, sheet);
     this.familyEffects = new FamilyEffectsLayer(spriteLayer, textures, sheet);
     this.draughtGlows = new DraughtGlowLayer(spriteLayer);
+    this.blessings = new BlessingGlowLayer(spriteLayer);
     this.amuletArcs = new AmuletArcLayer(spriteLayer);
     this.stunStars = new StunStarLayer(spriteLayer);
     this.mendingGlows = new MendingGlowLayer(spriteLayer);
@@ -217,7 +217,7 @@ export class WorldMarks {
     this.constructionSigns = new ConstructionSignLayer(playerColourOf);
     this.slots = {
       wakes: this.wakes.container,
-      templeGlow: this.templeGlow.container,
+      blessings: this.blessings.container,
       selection: this.selection.container,
       orderPaths: this.orderPaths.container,
       orderMarkers: this.orderMarkers.container,
@@ -248,6 +248,7 @@ export class WorldMarks {
     this.deflections.ingest(events, tick, snapshot);
     this.familyEffects.ingest(events, tick);
     this.draughtGlows.ingest(events, tick);
+    this.blessings.ingest(events, tick);
     this.ice.ingest(events, tick);
   }
 
@@ -277,10 +278,6 @@ export class WorldMarks {
   /** The goods whose live carrier trails wind as it walks; `null` trails none. */
   setWindTrailGoods(goods: ReadonlySet<number> | null): void {
     this.windTrails.setGoods(goods);
-  }
-
-  setHouseBodies(bodyOf: HouseBodyOf | null): void {
-    this.templeGlow.setHouseBodies(bodyOf);
   }
 
   setBonesFade(fades: boolean): void {
@@ -329,13 +326,6 @@ export class WorldMarks {
   draw(frame: WorldMarksFrame): void {
     const { drawn, elevation, viewport, renderTime } = frame;
     this.wakes.draw(frame.ships, drawn, frame.water, renderTime);
-    this.templeGlow.draw({
-      snapshot: frame.snapshot,
-      drawn,
-      viewport,
-      fogVisible: frame.fogVisible,
-      seconds: renderTime / TICKS_PER_SECOND,
-    });
     this.selection.draw(
       {
         snapshot: frame.snapshot,
@@ -371,6 +361,7 @@ export class WorldMarks {
     this.badges.draw(frame.doorBadges, elevation, viewport, renderTime, detail.buildingSigns);
     this.familyEffects.draw(frame);
     this.draughtGlows.draw({ drawn, viewport, renderTime });
+    this.blessings.draw({ drawn, viewport, renderTime });
     this.amuletArcs.draw({
       snapshot: frame.snapshot,
       walkers: this.equipmentEffects && detail.amuletArcs ? frame.walkers : NO_WALKERS,
@@ -444,7 +435,6 @@ export class WorldMarks {
 
   destroy(): void {
     this.wakes.destroy();
-    this.templeGlow.destroy();
     this.selection.destroy();
     this.orderPaths.destroy();
     this.orderMarkers.destroy();
@@ -459,6 +449,7 @@ export class WorldMarks {
     this.badges.destroy();
     this.familyEffects.destroy();
     this.draughtGlows.destroy();
+    this.blessings.destroy();
     this.amuletArcs.destroy();
     this.stunStars.destroy();
     this.mendingGlows.destroy();

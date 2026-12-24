@@ -16,6 +16,7 @@ import {
   JOB_MASON,
   JOB_MILLER,
   JOB_POTTER,
+  JOB_PRIEST,
   JOB_SMITH,
   JOB_SOLDIER,
   JOB_TAILOR,
@@ -56,6 +57,7 @@ const WORKER_SLOT_PROFESSION_KEYS: Readonly<Record<number, keyof Messages['profe
   [JOB_FISHER]: 'fisher',
   [JOB_HERBALIST]: 'herbalist',
   [JOB_DRUID]: 'druid',
+  [JOB_PRIEST]: 'priest',
 };
 /** Slot-local names for the trades the profession picker does not offer: it realizes the generic
  *  collector as concrete gatherers. */
@@ -72,7 +74,7 @@ export function workerSlotName(originalJobType: number): string {
  * Extracted verbatim from the `logicworker` keys of each `[logichousetype]` block in
  * `DataCnmd/types/houses.ini`, so the counts and the worker/carrier split are the original's. The
  * `jobType`s are the source's own `jobtypes.ini` ids and get rebased clear of the sandbox job band,
- * because the original ids overlap the sandbox collector and builder. The carrier, hunter and soldier are
+ * because the original ids overlap the sandbox collector and builder. The carrier, hunter, priest and soldier are
  * kept unrebased: the sandbox band defines exactly those trades. A tower's archer posts are the soldier's
  * with the bow of each class, as the pipeline writes them.
  */
@@ -219,7 +221,10 @@ export const BUILDING_WORKER_SLOTS: Readonly<Record<number, readonly WorkerSlot[
     { jobType: JOB_CARRIER, count: 1 },
     { jobType: JOB_COLLECTOR, count: 2 },
   ], // work_druid_01
-  37: [{ jobType: JOB_CARRIER, count: 1 }], // work_temple, our pack's porter for its oil
+  37: [
+    { jobType: JOB_PRIEST, count: 3 },
+    { jobType: JOB_CARRIER, count: 1 },
+  ], // work_temple, our pack's crew
   39: [{ jobType: JOB_CARRIER, count: 4 }], // barracks
   40: [
     { jobType: JOB_SOLDIER, count: 3, weaponGood: GOOD_BOW_SHORT },

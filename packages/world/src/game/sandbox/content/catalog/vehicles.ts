@@ -14,6 +14,7 @@ import {
   JOB_CARRIER,
   JOB_HERO_UNARMED,
   JOB_HEROINE_BOW,
+  JOB_PRIEST,
   JOB_SOLDIER_UNARMED,
   JOB_TRADER,
   JOB_WOMAN,
@@ -34,7 +35,9 @@ export function buildSandboxVehicles(
   jobTypes: readonly number[],
 ): VehicleType[] {
   const cargoGoods = goods.map((g) => g.typeId).filter((id) => id !== GOOD_NONE);
-  const adults = jobTypes.filter((job) => (job >= JOB_WOMAN && job <= JOB_HEROINE_BOW) || isSoldierJob(job));
+  const adults = jobTypes.filter(
+    (job) => (job >= JOB_WOMAN && job <= JOB_HEROINE_BOW) || isSoldierJob(job) || job === JOB_PRIEST,
+  );
   const fighters = jobTypes.filter(
     (job) => isSoldierJob(job) || (job >= JOB_HERO_UNARMED && job <= JOB_HEROINE_BOW),
   );

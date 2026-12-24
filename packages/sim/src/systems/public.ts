@@ -208,11 +208,15 @@ export {
   STARVATION_HITPOINTS_PER_TICK,
 } from './lifecycle/needs/system.js';
 export {
+  BLESSING_HITPOINTS,
+  BLESSING_PIETY_UNITS,
+  BLESSING_RADIUS,
+  BLESSING_SEARCH_RANGE,
   blessedHitpointCeiling,
+  OIL_HITPOINTS,
   TEMPLE_AURA_HITPOINTS,
   TEMPLE_AURA_PIETY_UNITS,
   TEMPLE_AURA_RANGE,
-  TEMPLE_FUEL_BURN_SECONDS,
 } from './lifecycle/temple/index.js';
 // The pool a person spawns with without one of his own, which the editor shows in its stead.
 export { unitHitpoints } from './lifecycle/unit-health.js';

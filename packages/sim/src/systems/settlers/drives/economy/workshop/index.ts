@@ -1,11 +1,5 @@
 import type { Recipe } from '@open-northland/data';
-import {
-  CARRY_CAPACITY,
-  inPastimeChat,
-  Owner,
-  Production,
-  Resting,
-} from '../../../../../components/index.js';
+import { CARRY_CAPACITY, inPastimeChat, Owner, Resting } from '../../../../../components/index.js';
 import { mergeRecipes } from '../../../../../core/content-index/production.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import {
@@ -44,7 +38,6 @@ import { interactionCell } from '../../../targets/index.js';
 import { loiterCell } from '../../spacing.js';
 import { deliverableGoodProbe, sinkRoomFor } from '../delivery-targets.js';
 import { haulFlagArea, waitAtHaulFlag } from '../haul-flag-area.js';
-import { planTempleFuelRun } from '../temple-fuel.js';
 import { planVehicleYard, settleVehicleYard } from '../vehicle-yard.js';
 import { carrierInputSource, loadsOutputBeforeFetch } from './cart-supply.js';
 import { startCraftAtomic } from './craft.js';
@@ -206,8 +199,7 @@ const LOITER_PLAN_PERIOD_TICKS = 1;
  * Run the self-service producer loop: advance running batches, supply open products, claim a new batch
  * seat, clear a full slot, haul an output out, then loiter by the door with nothing to do. Original
  * behavior: a producer fetches a missing input of its own recipe itself, whatever other settlers are
- * bringing, and never waits inside for them. Before a batch has begun he feeds a temple short of the
- * workshop's fuel ({@link planTempleFuelRun}, owner ruling).
+ * bringing, and never waits inside for them.
  *
  * Source basis: a workshop stopping on a full product slot and resuming once a unit leaves is observed
  * original behavior, and every craft trade carries `jobtypes.ini` `baseatomics 6`, which grants the
@@ -229,9 +221,6 @@ export function planProducer(
   // A running batch is this operator's alone, so it is finished before the rotation's vehicle turn.
   const seats = seatClaims.seatsAt(workplace);
   const batch = seatClaims.claimBatch(world, ctx, workplace, plan.entity);
-  // A batch not yet begun waits for him: the workshop restarts one the moment the last ends, so a temple
-  // run waiting for a free hand would never come.
-  if (!batchBegun(world, workplace, batch) && planTempleFuelRun(plan, workplace)) return;
   if (batch >= 0) {
     holdInsideWorkplace(plan, workplace, seats, idle);
     return;
@@ -302,15 +291,6 @@ interface RotationMerge {
 }
 
 const rotationMerges = new WeakMap<Recipe, RotationMerge>();
-
-/** Whether `workplace`'s batch at index `batch` has advanced a tick, in any of its plays; false for no
- *  batch. */
-function batchBegun(world: World, workplace: Entity, batch: number): boolean {
-  const cycle = batch < 0 ? undefined : world.tryGet(workplace, Production)?.cycles[batch];
-  return (
-    cycle !== undefined && (cycle.startedAt !== undefined || cycle.elapsed > 0 || (cycle.played ?? 0) > 0)
-  );
-}
 
 /** {@link mergeRecipes} of an operator's rotation, memoized by its content-owned recipes in order, so a
  *  producer's every plan does not rebuild the same union. */

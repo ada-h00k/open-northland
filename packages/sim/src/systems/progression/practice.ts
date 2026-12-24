@@ -5,7 +5,14 @@ import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_MINUTE } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip } from '../readviews/animations.js';
-import { isDruidJob, isFighterJob, isHunterJob, isScoutJob, isTraderJob } from '../readviews/jobs.js';
+import {
+  isDruidJob,
+  isFighterJob,
+  isHunterJob,
+  isPriestJob,
+  isScoutJob,
+  isTraderJob,
+} from '../readviews/jobs.js';
 import { playedIdentity } from '../readviews/people/played-identity.js';
 import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
@@ -84,9 +91,15 @@ export function experiencePaysIn(content: ContentSet, jobType: number): boolean 
   return content.jobExperience.some((track) => track.jobType === jobType);
 }
 
-/** Whether practice in `jobType` buys anything: a trade {@link experiencePaysIn}, but a druid's. Our rule. */
+/** Whether practice in `jobType` buys anything: a trade {@link experiencePaysIn}, but a druid's or a priest's.
+ *  Our rule. */
 export function isPractisableTrade(content: ContentSet, jobType: number | null): jobType is number {
-  return jobType !== null && !isDruidJob(content, jobType) && experiencePaysIn(content, jobType);
+  return (
+    jobType !== null &&
+    !isDruidJob(content, jobType) &&
+    !isPriestJob(content, jobType) &&
+    experiencePaysIn(content, jobType)
+  );
 }
 
 /** Whether `tribe`'s people practise their trade in a house of `buildingType`. */

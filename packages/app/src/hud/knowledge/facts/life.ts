@@ -4,6 +4,7 @@ import {
   JOB_BAKER,
   JOB_CIVILIST,
   JOB_FARMER,
+  JOB_PRIEST,
   JOB_SMITH,
   JOB_SOLDIER_SWORD,
   JOB_SOLDIER_UNARMED,
@@ -33,6 +34,7 @@ import {
   needPct,
   oneDecimal,
   PERCENT,
+  postsOf,
   recipeAmountOf,
   seconds,
   stockOf,
@@ -118,8 +120,6 @@ const regenTicks = HUMAN_HITPOINTS / systems.REGENERATION_HITPOINTS_PER_TICK;
 
 const starveTicks = HUMAN_HITPOINTS / systems.STARVATION_HITPOINTS_PER_TICK;
 
-const auraSeconds = HUMAN_HITPOINTS / systems.TEMPLE_AURA_HITPOINTS;
-
 /** A home ware's `field` in delivered units. */
 function wareRatio(base: KnowledgeBase, good: string, field: 'capacity' | 'fetchBelow'): FactValue {
   const ware = homeWare(base, good);
@@ -200,20 +200,18 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'health.starvePerSecond': whole(systems.STARVATION_HITPOINTS_PER_TICK * TICKS_PER_SECOND),
   'health.starveTime': duration(seconds(starveTicks)),
   'health.nearDeath': whole((HUMAN_HITPOINTS * systems.NEAR_DEATH_PER_MILLE) / PER_MILLE),
-  'aura.range': whole(systems.TEMPLE_AURA_RANGE),
-  'aura.perSecond': whole(systems.TEMPLE_AURA_HITPOINTS),
-  'aura.time': duration(auraSeconds),
-  'aura.ceiling': whole(systems.blessedHitpointCeiling(HUMAN_HITPOINTS)),
-  'aura.totalPerSecond': whole(
-    systems.REGENERATION_HITPOINTS_PER_TICK * TICKS_PER_SECOND + systems.TEMPLE_AURA_HITPOINTS,
-  ),
-  'aura.pietyPct': oneDecimal(needPct(systems.TEMPLE_AURA_PIETY_UNITS)),
-  'aura.oilBurnTime': duration(systems.TEMPLE_FUEL_BURN_SECONDS),
-  'aura.oilUnits': whole((base) => stockOf(base, 'work_temple', 'holy_oil')),
-  'aura.oilFullBurnTime': duration((base) => {
+  'blessing.range': whole(systems.BLESSING_SEARCH_RANGE),
+  'blessing.radius': whole(systems.BLESSING_RADIUS),
+  'blessing.health': whole(systems.BLESSING_HITPOINTS),
+  'blessing.ceiling': whole(systems.blessedHitpointCeiling(HUMAN_HITPOINTS)),
+  'blessing.oilHealth': whole(systems.OIL_HITPOINTS),
+  'blessing.oilUnits': whole((base) => stockOf(base, 'work_temple', 'holy_oil')),
+  'blessing.army': whole((base) => {
     const units = stockOf(base, 'work_temple', 'holy_oil');
-    return typeof units === 'number' ? units * systems.TEMPLE_FUEL_BURN_SECONDS : undefined;
+    const surplus = systems.blessedHitpointCeiling(HUMAN_HITPOINTS) - HUMAN_HITPOINTS;
+    return typeof units === 'number' ? (units * systems.OIL_HITPOINTS) / surplus : undefined;
   }),
+  'blessing.priests': whole((base) => postsOf(base, 'work_temple', JOB_PRIEST)),
   'draught.healBelow': whole((HUMAN_HITPOINTS * systems.HEALING_DRAUGHT_BELOW_PCT) / PERCENT),
   'draught.healSmallTotal': whole((base) =>
     scaled(healSip, equipOf(base, 'potion_heal_small')?.uses ?? 0)(base),

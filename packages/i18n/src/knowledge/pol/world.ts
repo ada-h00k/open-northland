@@ -679,31 +679,35 @@ export const WORLD: ArticleGroup = {
           p: 'Rozpalisz go w Domu 3 i wyższych. 1 [[good:holy_oil|Oliwa]] starcza na {{oil.burnTime}}, pełny zapas w domu na {{oil.fullBurnTime}}. Ogień płonie także wtedy, gdy nikt nie wchodzi do domu, a wejście nie zużywa Oliwy.',
         },
         {
-          h: 'Aura Świątyni',
+          h: 'Błogosławieństwo Kapłanów',
+        },
+        {
+          p: 'W Świątyni pracuje {{blessing.priests}} [[job:priest|Kapłanów]] i [[job:carrier|Tragarz]]. Kapłan bierze [[good:holy_oil|Oliwę]] i podchodzi do żołnierzy, a cywile korzystają, gdy stoją obok. Omija walczących oraz ludzi w budynkach i na statkach.',
         },
         {
           table: {
             head: ['Działanie', 'Wartość'],
             rows: [
-              ['Zasięg', '{{aura.range}} hexów'],
-              ['Zdrowie', '+{{aura.perSecond}} na sekundę, do {{aura.ceiling}}'],
-              ['Religia', '+{{aura.pietyPct}}% na sekundę, gdy pasek ma do {{need.satedPct}}%'],
+              [
+                'Zasięg',
+                'Kapłan szuka żołnierzy do {{blessing.range}} hexów od Świątyni i błogosławi wszystkich w kręgu {{blessing.radius}} hexów',
+              ],
+              ['Zdrowie', '+{{blessing.health}}, do {{blessing.ceiling}}'],
+              ['Religia', 'Pełny pasek'],
               ['Dla kogo', 'Twoi ludzie i ludzie [[article:diplomacy|sojuszników]], dzieci tylko zdrowie'],
-              ['Warunek', 'Świątynia ukończona, nieuszkodzona i pali [[good:holy_oil|Oliwę]]'],
               [
                 'Oliwa',
-                '1 starcza na {{aura.oilBurnTime}}, pełny zapas {{aura.oilUnits}} na {{aura.oilFullBurnTime}}',
+                '1 daje {{blessing.oilHealth}} zdrowia. Pełny zapas Świątyni ({{blessing.oilUnits}}) wystarcza dla około {{blessing.army}} zdrowych żołnierzy',
               ],
-              ['Kilka Świątyń', 'Aury się nie sumują'],
             ],
             foot: 'Zdrowie powyżej {{health.human}} zostaje, dopóki nie zabiorą go rany.',
           },
         },
         {
-          p: '[[job:druid|Druidzi]] sami zanoszą Oliwę do Świątyń w zasięgu swoich [[article:roads|drogowskazów]], ale nie do tych, które mają przypisanego [[job:carrier|Tragarza]]: tam nosi ją Tragarz. Może ją też przynieść [[job:trader|Kupiec]]. Nowa Świątynia ma na start Oliwę z kosztu budowy. Bez Oliwy albo gdy jest uszkodzona, jej poświata i ogień gasną. Ogień możesz też sam wygasić w panelu Świątyni: zachowuje wtedy Oliwę i nie błogosławi, dopóki go nie rozpalisz.',
+          p: 'Oliwę przynoszą do Świątyni jej Kapłani i Tragarz, może ją też przywieźć [[job:trader|Kupiec]]. Nowa Świątynia ma na start Oliwę z kosztu budowy. Ogień możesz wygasić w panelu Świątyni: Kapłani nie biorą wtedy Oliwy, dopóki go nie rozpalisz. Kapłanem zostaje doświadczony [[job:druid|Druid]], a pierwszy Kapłan odblokowuje budowę Świątyni.',
         },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'good:holy_oil'],
+      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
     },
     {
       id: 'chests',

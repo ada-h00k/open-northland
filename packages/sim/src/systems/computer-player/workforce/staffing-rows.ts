@@ -209,6 +209,14 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
     aloneUntil: BIG_HEALING_POTION,
     porterUntil: BIG_HEALING_POTION,
   },
+  // Owner ruling: three priests and a porter bless a whole army. The first priest is a minimum post, since the
+  // temple blesses nobody without him; the druids earn the trade and the school teaches the rest. A colony's
+  // temple stands for its people's prayers, which take no priest.
+  work_temple: {
+    operatorMin: 0,
+    operatorTarget: 0,
+    settled: { operatorMin: 1, operatorTarget: 3, carrierTarget: 1 },
+  },
   // Owner ruling: the first coiner earns the amulets alone.
   work_coin_mint: {
     operatorTarget: 2,

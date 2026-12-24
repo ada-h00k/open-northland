@@ -22,7 +22,7 @@ import {
  */
 function rangeRingOf(content: ContentSet, snapshot: WorldSnapshot, e: SnapshotEntity): RangeRing | undefined {
   if (isBuilding(e)) {
-    const radius = templeAuraRadius(content, buildingTypeOf(e));
+    const radius = blessingSearchRadius(content, buildingTypeOf(e));
     if (radius !== undefined) return { entity: e.id, radiusNodes: radius, metric: 'hex', kind: 'blessing' };
     return defenceRing(content, e) ?? porterRing(content, snapshot, e);
   }
@@ -71,9 +71,9 @@ function collectsAround(content: ContentSet, settler: SnapshotEntity, building: 
 }
 
 /** Potential coverage, also shown for construction and damaged temples when planning the settlement. */
-export function templeAuraRadius(content: ContentSet, typeId: number | undefined): number | undefined {
+export function blessingSearchRadius(content: ContentSet, typeId: number | undefined): number | undefined {
   return content.buildings.find((type) => type.typeId === typeId)?.prayerSite === PRAYER_SITE.temple
-    ? systems.TEMPLE_AURA_RANGE
+    ? systems.BLESSING_SEARCH_RANGE
     : undefined;
 }
 

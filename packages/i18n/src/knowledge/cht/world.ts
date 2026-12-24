@@ -623,28 +623,35 @@ export const WORLD: ArticleGroup = {
           p: '三級及以上民居可以點燃。1份[[good:holy_oil|油]]能燒{{oil.burnTime}}，滿油能燒{{oil.fullBurnTime}}。沒人回家時火也一直燒著，進門不耗油。',
         },
         {
-          h: '神廟光環',
+          h: '祭司的賜福',
+        },
+        {
+          p: '神廟裡有{{blessing.priests}}名[[job:priest|祭司]]和一名[[job:carrier|搬運工]]工作。祭司取[[good:holy_oil|油]]後走到士兵身邊，站在旁邊的平民也會得到賜福。他不會去找正在戰鬥的人，也不會去找在建築裡或船上的人。',
         },
         {
           table: {
             head: ['項目', '數值'],
             rows: [
-              ['範圍', '{{aura.range}}格'],
-              ['生命值', '每秒+{{aura.perSecond}}，上限{{aura.ceiling}}'],
-              ['信仰', '需求條不超過{{need.satedPct}}%時每秒+{{aura.pietyPct}}%'],
+              [
+                '範圍',
+                '祭司尋找距神廟{{blessing.range}}格以內的士兵，為周圍{{blessing.radius}}格內的所有人賜福',
+              ],
+              ['生命值', '+{{blessing.health}}，上限{{blessing.ceiling}}'],
+              ['信仰', '信仰條全滿'],
               ['對象', '你和[[article:diplomacy|盟友]]的所有人，兒童只加生命值'],
-              ['條件', '神廟已完工、無損傷且在燃燒[[good:holy_oil|油]]'],
-              ['油', '1份能燒{{aura.oilBurnTime}}，滿儲{{aura.oilUnits}}份能燒{{aura.oilFullBurnTime}}'],
-              ['多座神廟', '光環不疊加'],
+              [
+                '油',
+                '1份提供{{blessing.oilHealth}}點生命值。神廟滿儲（{{blessing.oilUnits}}份）約夠{{blessing.army}}名健康士兵',
+              ],
             ],
             foot: '超過{{health.human}}的生命值一直保留，直到被傷害扣除。',
           },
         },
         {
-          p: '[[job:druid|德魯伊]]會自己把油送到[[article:roads|路標]]範圍內的神廟，但不送到有[[job:carrier|搬運工]]派駐的神廟：那裡的油由搬運工送。[[job:trader|商人]]也能送油。新建的神廟自帶建造費用裡的那份油。沒有油或受損時，神廟的光芒和火焰會熄滅。你也可以在神廟面板裡自己熄滅聖火：神廟會保留油，在你重新點燃之前不再賜福。',
+          p: '神廟的油由自己的祭司和搬運工送來，[[job:trader|商人]]也能送油。新建的神廟自帶建造費用裡的那份油。你可以在神廟面板裡熄滅聖火：在你重新點燃之前，祭司不會取油。經驗豐富的[[job:druid|德魯伊]]可以成為祭司，第一位祭司會解鎖神廟。',
         },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'good:holy_oil'],
+      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
     },
     {
       id: 'chests',

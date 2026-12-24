@@ -35,20 +35,14 @@ export interface BuildingStatusInputs {
   readonly blessing: TempleBlessing | null;
 }
 
-/** Whether a temple blesses, with the game seconds its stored oil still burns (null for a temple that
- *  needs none), or what keeps it from blessing. */
-export type TempleBlessing =
-  | { readonly state: 'on'; readonly secondsLeft: number | null }
-  | { readonly state: 'no-oil' | 'damaged' | 'doused' };
-
-const SECONDS_PER_MINUTE = 60;
+/** Whether a temple blesses, or what keeps it from blessing. */
+export type TempleBlessing = 'on' | 'doused' | 'no-priests' | 'no-oil' | 'damaged';
 
 type StatusCopy = ReturnType<typeof messages>['hud']['buildingPanel']['status'];
 
 /** What a temple that does not bless says, by what keeps it from blessing. */
-const BLESSING_OFF_LABEL: Readonly<
-  Record<Exclude<TempleBlessing['state'], 'on'>, (copy: StatusCopy) => string>
-> = {
+const BLESSING_OFF_LABEL: Readonly<Record<Exclude<TempleBlessing, 'on'>, (copy: StatusCopy) => string>> = {
+  'no-priests': (copy) => copy.noPriests,
   'no-oil': (copy) => copy.noOil,
   damaged: (copy) => copy.blessingDamaged,
   doused: (copy) => copy.blessingDoused,
@@ -73,21 +67,9 @@ export function buildingStatus(inputs: BuildingStatusInputs): BuildingStatusMode
   }
   const blessing = inputs.blessing;
   if (blessing !== null) {
-    if (blessing.state !== 'on') {
-      return {
-        label: BLESSING_OFF_LABEL[blessing.state](copy),
-        detail: null,
-        tone: 'trouble',
-      };
-    }
-    // None left to count on a scripted seat's temple, which blesses on an empty store.
-    const left = blessing.secondsLeft;
-    const minutes = left === null || left <= 0 ? null : Math.ceil(left / SECONDS_PER_MINUTE);
-    return {
-      label: copy.blessing,
-      detail: minutes === null ? null : formatMessage(copy.oilLeft, { minutes }),
-      tone: 'ok',
-    };
+    return blessing === 'on'
+      ? { label: copy.blessing, detail: null, tone: 'ok' }
+      : { label: BLESSING_OFF_LABEL[blessing](copy), detail: null, tone: 'trouble' };
   }
   if (inputs.families !== null) {
     return inputs.families > 0

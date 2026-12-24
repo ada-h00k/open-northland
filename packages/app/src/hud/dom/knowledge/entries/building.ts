@@ -306,9 +306,9 @@ function coinDrillBlock(context: KnowledgeContext): EntryBlock {
   };
 }
 
-/** What a temple does to the people around it while it burns its oil, with no worker. */
-function auraBlock(context: KnowledgeContext): EntryBlock {
-  const text = copy().building.aura;
+/** What a temple's priests do for the soldiers around it. */
+function blessingBlock(context: KnowledgeContext): EntryBlock {
+  const text = copy().building.blessing;
   const filled = (template: string): string => filledFacts(context, template);
   return {
     node: section(
@@ -319,7 +319,6 @@ function auraBlock(context: KnowledgeContext): EntryBlock {
         [text.health, filled(text.healthValue)],
         [text.piety, filled(text.pietyValue)],
         [text.oil, filled(text.oilValue)],
-        [text.many, text.manyValue],
       ]),
     ),
   };
@@ -335,7 +334,7 @@ export function renderBuilding(context: KnowledgeContext, building: KnowledgeBui
   const capacity = capacityShows(buildingCapacity(building));
   const levels = levelChain(context.base, building).length > 1;
   const teaches = systems.isSchoolType(building.row) || systems.isBarracksType(building.row);
-  const aura = building.row.prayerSite === PRAYER_SITE.temple;
+  const blessing = building.row.prayerSite === PRAYER_SITE.temple;
   const coinDrill =
     systems.isBarracksType(building.row) && systems.drillCoinGood(context.base.content) !== undefined;
   const render = (block: BuildingBlock): EntryBlock | null => {
@@ -344,8 +343,8 @@ export function renderBuilding(context: KnowledgeContext, building: KnowledgeBui
         return statusBlock(context, building);
       case 'output':
         return outputBlock(context, building);
-      case 'aura':
-        return auraBlock(context);
+      case 'blessing':
+        return blessingBlock(context);
       case 'capacity':
         return capacityBlock(building);
       case 'teaches':
@@ -376,6 +375,6 @@ export function renderBuilding(context: KnowledgeContext, building: KnowledgeBui
       title: building.name,
       kicker: formatMessage(text.kicker.building, { kind: kindName(building) }),
     },
-    buildingBlocks(building, { aura, capacity, teaches, coinDrill, levels }).map(render),
+    buildingBlocks(building, { blessing, capacity, teaches, coinDrill, levels }).map(render),
   );
 }

@@ -75,6 +75,8 @@ export function nearestStoreFor(
   gate?: SpatialGate,
   /** The hauler's failed-goal veto. */
   avoid?: (cell: NodeId) => boolean,
+  /** Which of the stores the hauler may take the load to; all of them when omitted. */
+  accepts: (store: Entity) => typeof QUALIFIES | null = ACCEPT_ALL,
 ): Entity | null {
   // A computer seat plans from the stock of its own houses alone, so its people fetch from a storehouse
   // an ally opened to it but never carry their goods into it, where they would be the ally's.
@@ -83,7 +85,7 @@ export function nearestStoreFor(
       ? sameSideAs(world, owner)
       : usableStoreFor(world, owner);
   return (
-    bands.sinksFor(goodType, excludeProducers).nearest(here, rank, ACCEPT_ALL, gate, avoid, onSide)?.entity ??
+    bands.sinksFor(goodType, excludeProducers).nearest(here, rank, accepts, gate, avoid, onSide)?.entity ??
     null
   );
 }

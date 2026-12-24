@@ -103,33 +103,15 @@ export function isFinishedPrayerSite(
   return b !== undefined && b.built >= ONE && prayerSiteOf(ctx, b.buildingType) === site;
 }
 
-/** The store slot whose good a temple burns to bless: its one stock slot. Owner ruling, not the
- *  original's. Undefined for every other type and for a temple that stores nothing, which blesses with
- *  no fuel. */
+/** The store slot whose good a temple's priests bless with: its one stock slot. Owner ruling, not the
+ *  original's. Undefined for every other type and for a temple that stores nothing. */
 export function templeFuelSlotOf(content: ContentSet, buildingType: number): StockSlot | undefined {
   const type = contentIndex(content).buildings.get(buildingType);
   return type?.prayerSite === PRAYER_SITE.temple ? type.stock[0] : undefined;
 }
 
-/** Whether `goodType` is the fuel `building`'s fire burns, which nobody takes back out of its store. */
+/** Whether `goodType` is the oil `building`'s priests bless with, which nobody else takes out of its store. */
 export function isTempleFuel(world: World, ctx: ContentContext, building: Entity, goodType: number): boolean {
   const type = world.tryGet(building, Building)?.buildingType;
   return type !== undefined && templeFuelSlotOf(ctx.content, type)?.goodType === goodType;
-}
-
-const fuelGoodsByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
-
-/** The goods some temple type burns, so a workshop making none of them skips the temple search. */
-export function templeFuelGoods(ctx: ContentContext): ReadonlySet<number> {
-  let goods = fuelGoodsByContent.get(ctx.content);
-  if (goods === undefined) {
-    const found = new Set<number>();
-    for (const type of ctx.content.buildings) {
-      const slot = templeFuelSlotOf(ctx.content, type.typeId);
-      if (slot !== undefined) found.add(slot.goodType);
-    }
-    goods = found;
-    fuelGoodsByContent.set(ctx.content, goods);
-  }
-  return goods;
 }

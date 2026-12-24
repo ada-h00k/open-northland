@@ -1,4 +1,12 @@
-import { JOB_CARRIER, JOB_COLLECTOR, JOB_FARMER, JOB_FISHER, JOB_HUNTER, JOB_SOLDIER } from '../../jobs.js';
+import {
+  JOB_CARRIER,
+  JOB_COLLECTOR,
+  JOB_FARMER,
+  JOB_FISHER,
+  JOB_HUNTER,
+  JOB_PRIEST,
+  JOB_SOLDIER,
+} from '../../jobs.js';
 
 /**
  * Offset lifting extracted worker-slot job ids clear of the sandbox's own functional band (idle 0,
@@ -17,9 +25,9 @@ export const EXTRACTED_GATHERER_TRADES: ReadonlySet<number> = new Set([
   JOB_FISHER,
 ]);
 
-/** The slot trades that keep their own `jobtypes.ini` id: the sim names the carrier and the hunter by
- *  their slug and the soldier by the format's profession, which a synthetic `worker_*` id would strip. */
-const UNREBASED_SLOT_JOBS: ReadonlySet<number> = new Set([JOB_CARRIER, JOB_HUNTER, JOB_SOLDIER]);
+/** The slot trades that keep their own `jobtypes.ini` id: the sim names the carrier, the hunter and the priest
+ *  by their slug and the soldier by the format's profession, which a synthetic `worker_*` id would strip. */
+const UNREBASED_SLOT_JOBS: ReadonlySet<number> = new Set([JOB_CARRIER, JOB_HUNTER, JOB_PRIEST, JOB_SOLDIER]);
 
 export function rebaseSlotJob(jobType: number): number {
   return UNREBASED_SLOT_JOBS.has(jobType) ? jobType : WORKER_SLOT_JOB_BASE + jobType;

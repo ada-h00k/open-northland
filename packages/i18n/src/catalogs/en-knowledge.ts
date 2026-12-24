@@ -213,19 +213,18 @@ export const enKnowledge = {
       usesExperience: 'Wears out by the experience it adds',
     },
     building: {
-      aura: {
-        title: 'Aura',
-        lead: "Works by itself while the Temple is finished, undamaged and burning Oil. It covers all people in range who belong to the owner or the owner's allies.",
+      blessing: {
+        title: 'Blessing',
+        lead: "The Priests take Oil from the Temple, walk up to the soldiers and bless whole groups: the owner's people and those of the owner's allies.",
         range: 'Range',
-        rangeValue: '{{aura.range}} hexes',
+        rangeValue: 'Soldiers up to {{blessing.range}} hexes from the Temple',
         health: 'Health',
-        healthValue: '+{{aura.perSecond}} per second, up to {{aura.ceiling}}',
+        healthValue: '+{{blessing.health}}, up to {{blessing.ceiling}}',
         piety: 'Religion',
-        pietyValue: '+{{aura.pietyPct}}% per second, up to {{need.satedPct}}%',
-        many: 'Several Temples',
-        manyValue: 'One aura applies, the values do not add up',
+        pietyValue: 'A full bar',
         oil: 'Oil',
-        oilValue: '1 lasts {{aura.oilBurnTime}}, a full store of {{aura.oilUnits}} {{aura.oilFullBurnTime}}',
+        oilValue:
+          'A full store ({{blessing.oilUnits}}) is enough for about {{blessing.army}} healthy soldiers',
       },
       output: 'What it makes',
       capacity: 'Capacity',

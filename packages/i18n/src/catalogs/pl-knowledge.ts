@@ -213,20 +213,18 @@ export const plKnowledge = {
       usesExperience: 'Zużywa się z dodanym doświadczeniem',
     },
     building: {
-      aura: {
-        title: 'Aura',
-        lead: 'Działa sama, gdy Świątynia jest gotowa, nieuszkodzona i pali Oliwę. Obejmuje wszystkich ludzi właściciela i jego sojuszników w zasięgu.',
+      blessing: {
+        title: 'Błogosławieństwo',
+        lead: 'Kapłani biorą Oliwę ze Świątyni, podchodzą do żołnierzy i błogosławią całe grupy: ludzi właściciela i jego sojuszników.',
         range: 'Zasięg',
-        rangeValue: '{{aura.range}} hexów',
+        rangeValue: 'Żołnierze do {{blessing.range}} hexów od Świątyni',
         health: 'Zdrowie',
-        healthValue: '+{{aura.perSecond}} na sekundę, do {{aura.ceiling}}',
+        healthValue: '+{{blessing.health}}, najwyżej do {{blessing.ceiling}}',
         piety: 'Religia',
-        pietyValue: '+{{aura.pietyPct}}% na sekundę, do {{need.satedPct}}%',
-        many: 'Kilka Świątyń',
-        manyValue: 'Działa jedna aura, wartości się nie sumują',
+        pietyValue: 'Pełny pasek',
         oil: 'Oliwa',
         oilValue:
-          '1 starcza na {{aura.oilBurnTime}}, pełny zapas {{aura.oilUnits}} na {{aura.oilFullBurnTime}}',
+          'Pełny zapas ({{blessing.oilUnits}}) wystarcza dla około {{blessing.army}} zdrowych żołnierzy',
       },
       output: 'Co wytwarza',
       capacity: 'Pojemność',

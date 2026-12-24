@@ -31,6 +31,7 @@ import { batchWorkedBy, productionAssignmentsInto } from '../economy/production/
 import { craftablePool } from '../economy/production/craftable-pool.js';
 import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../economy/production/cycles.js';
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
+import { holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';
 import { strandedWorkplaceDoor } from '../settlers/drives/cut-off.js';
@@ -54,7 +55,7 @@ import { constructionSupply } from './construction-supply.js';
 import { gatherWorkStatus } from './gather-work-status.js';
 import { GoodSources } from './good-sources.js';
 import { type HerdHold, herdHoldOf } from './herd-hold.js';
-import { isScoutJob } from './jobs.js';
+import { isPriestJob, isScoutJob } from './jobs.js';
 import { personJobOf } from './people/stage.js';
 import { inputReach, type StoreReach, storeReach } from './store-reach.js';
 
@@ -127,6 +128,10 @@ export type WorkStatus =
   | { readonly kind: 'nothingAtFlag' }
   /** A carrier its ladder left idle: nothing in reach to fetch for its workplace or take to a store. */
   | { readonly kind: 'nothingToCarry' }
+  /** A priest waiting in his temple: every soldier round it is blessed. */
+  | { readonly kind: 'nobodyToBless' }
+  /** A priest waiting for oil neither his temple nor a store in reach has. */
+  | { readonly kind: 'noBlessingOil' }
   /** A hunter's prey search finds no free game in its hunting ground. */
   | { readonly kind: 'noGame' }
   /** The only game in a hunter's ground stands across a terrain seam or was given up as unreachable. */
@@ -182,6 +187,11 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
       ([type, jobs]) => jobs.has(jobType) && (index.recipeByProductByBuilding.get(type)?.size ?? 0) > 0,
     );
     return requiresWorkshop ? { kind: 'noWorkplace' } : { kind: 'unknown', reason: 'unsupportedWorkplace' };
+  }
+  if (isPriestJob(ctx.content, jobType)) {
+    if (!world.has(entity, IdleStand)) return undefined;
+    const oiled = holdsBlessingOil(world, entity) || templeHasOil(world, workplace);
+    return { kind: oiled ? 'nobodyToBless' : 'noBlessingOil' };
   }
   if (!world.has(workplace, Stockpile) || !isWorkplaceOperator(world, ctx, workplace, jobType))
     return { kind: 'unknown', reason: 'unsupportedWorkplace' };
