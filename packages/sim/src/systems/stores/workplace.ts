@@ -2,6 +2,7 @@ import {
   BUILDING_KIND,
   type ContentSet,
   type GoodQuantity,
+  postingJobOf,
   type Recipe,
   weaponClassOf,
 } from '@open-northland/data';
@@ -191,8 +192,8 @@ export function workerPostsOf(content: ContentSet, buildingType: number): readon
 }
 
 /** Whether a man of trade `jobType`, played as `armedClass` (undefined for none), takes `post`: a class's
- *  post only a man of that class, whichever good of the class he holds, and any other post a man of
- *  none. */
+ *  post only a man of that class, whichever good of the class he holds, or of one that shares its posts
+ *  ({@link postingJobOf}), and any other post a man of none. */
 export function takesPost(
   content: ContentSet,
   post: WorkerPost,
@@ -201,7 +202,10 @@ export function takesPost(
 ): boolean {
   if (post.jobType !== jobType) return false;
   if (post.weaponGood === undefined) return armedClass === undefined;
-  return armedClass !== undefined && weaponClassOf(content, post.jobType, post.weaponGood) === armedClass;
+  return (
+    armedClass !== undefined &&
+    weaponClassOf(content, post.jobType, post.weaponGood) === postingJobOf(content, armedClass)
+  );
 }
 
 const EMPTY_POSTS: readonly WorkerPost[] = [];

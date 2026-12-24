@@ -4,6 +4,7 @@ import {
   isFemale,
   num,
   playedJobType,
+  postingJobType,
   residenceHomeOf,
   vehicleSeatsOf,
   workplaceOf,
@@ -403,7 +404,7 @@ function mayTake(
 ): boolean {
   if (room(jobType) <= 0) return false;
   const self = entityById(ctx.snapshot, worker.unit.ref);
-  if (self !== undefined && playedJobType(ctx.content, self) === jobType) return true;
+  if (self !== undefined && postingJobType(ctx.content, self) === jobType) return true;
   return ctx.answers.jobChoice(worker.unit.ref, jobType) !== false;
 }
 
@@ -417,15 +418,16 @@ function seatedTradeOf(
   let trade: number | null = null;
   for (const worker of tried) {
     const self = entityById(ctx.snapshot, worker.unit.ref);
-    const current = self === undefined ? undefined : playedJobType(ctx.content, self);
     const jobType = worker.jobPriority.find((job) => mayTake(ctx, worker, job, room));
     if (jobType === undefined) continue;
-    if (jobType !== current) {
+    const kept = self !== undefined && postingJobType(ctx.content, self) === jobType;
+    if (!kept) {
       if (systems.isFighterJob(ctx.content, jobType)) return null;
       if (ctx.answers.jobChoice(worker.unit.ref, jobType) !== true) return null;
     }
-    if (trade !== null && trade !== jobType) return null;
-    trade = jobType;
+    const seated = kept ? (playedJobType(ctx.content, self) ?? jobType) : jobType;
+    if (trade !== null && trade !== seated) return null;
+    trade = seated;
     staffed.set(jobType, (staffed.get(jobType) ?? 0) + 1);
   }
   return trade;

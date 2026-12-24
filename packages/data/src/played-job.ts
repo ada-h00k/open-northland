@@ -27,7 +27,10 @@ export interface PlayedJobRows {
     readonly typeId: number;
     readonly jobType?: number | undefined;
     readonly goodType?: number | undefined;
+    readonly mainType?: number | undefined;
   }[];
+  /** Absent for a caller that asks no post. */
+  readonly buildings?: readonly { readonly workers: readonly WorkerPostView[] }[] | undefined;
 }
 
 /** An armed class with the profession it belongs to and the weapon good a person of it holds. */
@@ -90,6 +93,8 @@ interface PlayedJobIndex {
   /** The armed class each weapon good plays of whatever tribe: the class of the good's first row in file
    *  order; absent when that row arms no class. */
   readonly anyClassByGood: ReadonlyMap<number, number>;
+  /** Each armed class no building posts, with the class whose posts it shares ({@link postingJobOf}). */
+  readonly sharedPosts: ReadonlyMap<number, number>;
 }
 
 const STAGE_INDEX: Readonly<Record<PersonStage, number>> = { baby: 1, child: 2 };
@@ -188,6 +193,9 @@ function buildIndex(rows: PlayedJobRows): PlayedJobIndex {
     const armed = armedClass(job, good);
     if (armed !== undefined) anyArmedByClass.set(job, armed);
   }
+  const anyClassByGood = new Map(
+    [...firstOfGoodAnywhere].flatMap(([good, job]) => (job === undefined ? [] : [[good, job] as const])),
+  );
   const index: PlayedJobIndex = {
     professionOfJob: new Map(
       rows.jobs.flatMap((job) =>
@@ -206,12 +214,41 @@ function buildIndex(rows: PlayedJobRows): PlayedJobIndex {
     classProfession,
     armedProfessions: new Set(classProfession.values()),
     anyArmedByClass,
-    anyClassByGood: new Map(
-      [...firstOfGoodAnywhere].flatMap(([good, job]) => (job === undefined ? [] : [[good, job] as const])),
-    ),
+    anyClassByGood,
+    sharedPosts: sharedPostsOf(rows, classProfession, anyClassByGood),
   };
   indexes.set(rows, index);
   return index;
+}
+
+/** {@link PlayedJobIndex.sharedPosts}: of the classes a building posts, the one listed last among the
+ *  weapons of the same main type. */
+function sharedPostsOf(
+  rows: PlayedJobRows,
+  classProfession: ReadonlyMap<number, number>,
+  classByGood: ReadonlyMap<number, number>,
+): Map<number, number> {
+  const posted = new Set<number>();
+  for (const { workers } of rows.buildings ?? []) {
+    for (const { weaponGood } of workers) {
+      const job = weaponGood === undefined ? undefined : classByGood.get(weaponGood);
+      if (job !== undefined) posted.add(job);
+    }
+  }
+  const lastPostedOfType = new Map<number, number>();
+  for (const { jobType, mainType } of rows.weapons) {
+    if (jobType !== undefined && mainType !== undefined && posted.has(jobType))
+      lastPostedOfType.set(mainType, jobType);
+  }
+  const shared = new Map<number, number>();
+  for (const { jobType, mainType } of rows.weapons) {
+    if (jobType === undefined || mainType === undefined || posted.has(jobType) || shared.has(jobType))
+      continue;
+    const host = lastPostedOfType.get(mainType);
+    if (host !== undefined && classProfession.get(host) === classProfession.get(jobType))
+      shared.set(jobType, host);
+  }
+  return shared;
 }
 
 /** The profession `job` folds into: a weapon class's, a stage's or sex's and a hero's job the profession
@@ -398,6 +435,13 @@ export interface WorkerPostView {
 export function postPlayedJob(rows: PlayedJobRows, post: WorkerPostView): number {
   if (post.weaponGood === undefined) return post.jobType;
   return weaponClassOf(rows, post.jobType, post.weaponGood) ?? post.jobType;
+}
+
+/** The job whose posts a person played as `job` takes: his own, but for an armed class no building posts,
+ *  which shares the posts of the best posted class of its weapon's main type, so a crossbowman mans a
+ *  long bowman's place on a tower. Our rule. */
+export function postingJobOf(rows: PlayedJobRows, job: number): number {
+  return indexOf(rows).sharedPosts.get(job) ?? job;
 }
 
 /** `building` with each worker post as the job its holders are drawn as ({@link postPlayedJob}): a tower's

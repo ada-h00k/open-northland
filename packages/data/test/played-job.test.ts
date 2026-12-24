@@ -7,6 +7,7 @@ import {
   type PlayedJobRows,
   personJobOfView,
   playedJob,
+  postingJobOf,
   postPlayedJob,
   speciesJob,
   withPlayedPosts,
@@ -118,5 +119,47 @@ describe('the played job', () => {
       { jobType: SPEAR_CLASS, count: 3 },
       { jobType: FARMER, count: 1 },
     ]);
+  });
+});
+
+describe('the posts a weapon class takes', () => {
+  const SHORT_BOW = 40;
+  const LONG_BOW = 41;
+  const CROSSBOW = 57;
+  const BOW = 6;
+  const SWORD = 3;
+  const SWORD_CLASS = 34;
+  const goodOf = (job: number) => job + 100;
+  const arms = (jobType: number, mainType: number) => ({
+    typeId: jobType,
+    tribeType: VIKING,
+    jobType,
+    mainType,
+    goodType: goodOf(jobType),
+  });
+  const rows = (...posted: number[]): PlayedJobRows => ({
+    ...ROWS,
+    jobs: [
+      ...ROWS.jobs,
+      ...[SHORT_BOW, LONG_BOW, CROSSBOW, SWORD_CLASS].map((typeId) => ({
+        typeId,
+        plays: { profession: SOLDIER, armed: true } as const,
+      })),
+    ],
+    weapons: [arms(SWORD_CLASS, SWORD), arms(SHORT_BOW, BOW), arms(LONG_BOW, BOW), arms(CROSSBOW, BOW)],
+    buildings: [{ workers: posted.map((job) => ({ jobType: SOLDIER, weaponGood: goodOf(job) })) }],
+  });
+
+  it("are the last posted class's of its weapon's kind for a class no house posts", () => {
+    expect(postingJobOf(rows(SHORT_BOW, LONG_BOW), CROSSBOW)).toBe(LONG_BOW);
+    expect(postingJobOf(rows(SHORT_BOW), CROSSBOW)).toBe(SHORT_BOW);
+  });
+
+  it('are its own for a class a house posts, and none are lent across kinds of weapon', () => {
+    const towers = rows(SHORT_BOW, LONG_BOW);
+    expect(postingJobOf(towers, SHORT_BOW)).toBe(SHORT_BOW);
+    expect(postingJobOf(towers, SWORD_CLASS)).toBe(SWORD_CLASS);
+    expect(postingJobOf(rows(SHORT_BOW, CROSSBOW), CROSSBOW)).toBe(CROSSBOW);
+    expect(postingJobOf(towers, FARMER)).toBe(FARMER);
   });
 });

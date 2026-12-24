@@ -12,7 +12,7 @@ import {
   buildingTypeOf,
   isBuilding,
   ownerKeyOf,
-  playedJobType,
+  postingJobType,
   type SnapshotEntity,
   settlersIn,
   staffOf,
@@ -36,8 +36,8 @@ export interface AssignBuildingInfo {
   readonly workers?: WorkerSlots | undefined;
 }
 
-/** The settlers bound to `building` counted by the job each is played as, the slot's job a soldier class
- *  names, as the sim's `postUnderstaffed` counts a post. */
+/** The settlers bound to `building` counted by the job whose posts each takes, the slot's job a soldier
+ *  class names, as the sim's `postUnderstaffed` counts a post. */
 export function staffingOf(
   content: PlayedJobRows,
   snapshot: WorldSnapshot,
@@ -45,7 +45,7 @@ export function staffingOf(
 ): Map<number, number> {
   const byJob = new Map<number, number>();
   for (const e of staffOf(snapshot, building)) {
-    const jobType = playedJobType(content, e);
+    const jobType = postingJobType(content, e);
     if (jobType !== undefined) byJob.set(jobType, (byJob.get(jobType) ?? 0) + 1);
   }
   return byJob;
@@ -86,7 +86,7 @@ function crewOf(content: PlayedJobRows, settlers: readonly SnapshotEntity[]): Cr
     counts.set(key, (counts.get(key) ?? 0) + 1);
   };
   for (const e of settlers) {
-    const job = playedJobType(content, e);
+    const job = postingJobType(content, e);
     if (job === undefined) continue;
     const team = ownerKeyOf(e);
     const key = seatKey(team, job);
@@ -187,7 +187,7 @@ export function workerGroupAt(
     .filter((settler) => ownerKeyOf(settler) === team)
     .map((settler) => ({
       entity: settler.id as Entity,
-      jobPriority: tradesOfJobs(content, tradeSlotsOf(playedJobType(content, settler), slots)),
+      jobPriority: tradesOfJobs(content, tradeSlotsOf(postingJobType(content, settler), slots)),
     }));
   const offered = side.filter((worker) => worker.jobPriority.length > 0);
   return offered.length > 0 || ok ? offered : side;

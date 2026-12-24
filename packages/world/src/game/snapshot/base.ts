@@ -5,6 +5,7 @@ import {
   isPersonStage,
   MISSION_BEHAVIOUR,
   personJobOfView,
+  postingJobOf,
   speciesJob,
 } from '@open-northland/data';
 import {
@@ -621,6 +622,13 @@ export function playedJobType(content: PlayedJobRows, e: SnapshotEntity): number
   const tribe = settlerTribeOf(e);
   if (tribe === undefined) return settlerJobType(e);
   return foldOfComponents(content, tribe, e.components, true) ?? undefined;
+}
+
+/** The job whose posts a settler takes (`postingJobOf`): the job it is played as, or for a soldier class no
+ *  house posts, the class whose posts it shares. */
+export function postingJobType(content: PlayedJobRows, e: SnapshotEntity): number | undefined {
+  const job = playedJobType(content, e);
+  return job === undefined ? undefined : postingJobOf(content, job);
 }
 
 /** The job a settler's trade is at its stage and sex and as its hero (`systems.personJobOf`): a woman's,

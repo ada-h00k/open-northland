@@ -1,3 +1,4 @@
+import { postingJobOf } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import { entityById, homeFamilyCapacityView, systems, type WorldSnapshot } from '@open-northland/sim';
 import { settlerName } from '@open-northland/world/game/character-names/index';
@@ -135,15 +136,17 @@ export function shelteringIn(snapshot: WorldSnapshot, building: number): Snapsho
   return [...inside, ...running];
 }
 
-/** The settlers by their job, each list in the given order; a settler without one is left out. */
+/** The settlers by the job whose posts they take, each list in the given order; a settler without one is
+ *  left out. */
 function byJobType(
-  ctx: Pick<UnitPanelModelContext, 'identityOf'>,
+  ctx: Pick<UnitPanelModelContext, 'identityOf' | 'people'>,
   settlers: Iterable<SnapshotEntity>,
 ): Map<number, SnapshotEntity[]> {
   const byJob = new Map<number, SnapshotEntity[]>();
   for (const e of settlers) {
-    const jobType = playedJobIn(ctx, e);
-    if (jobType === undefined) continue;
+    const played = playedJobIn(ctx, e);
+    if (played === undefined) continue;
+    const jobType = postingJobOf(ctx.people, played);
     const list = byJob.get(jobType);
     if (list === undefined) byJob.set(jobType, [e]);
     else list.push(e);
