@@ -49,6 +49,7 @@ import { byzantineSpearsScene } from './combat/byzantine-spears.js';
 import { combatBloodScene } from './combat/combat-blood.js';
 import { combatGesturesScene } from './combat/combat-gestures.js';
 import { creatureBloodScene } from './combat/creature-blood.js';
+import { crossbowScene } from './combat/crossbow.js';
 import { deathLootScene } from './combat/death-loot.js';
 import { equipmentScene } from './combat/equipment.js';
 import { equipmentEffectsScene } from './combat/equipment-effects.js';
@@ -238,6 +239,7 @@ export const SCENES: readonly SceneDefinition[] = [
   barkSkinScene,
   javelinScene,
   throwingAxeScene,
+  crossbowScene,
   poisonScene,
   personalNamesScene,
   battleWearyScene,

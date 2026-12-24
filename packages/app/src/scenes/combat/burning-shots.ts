@@ -17,7 +17,7 @@ import {
   spawnVehicleDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
-import { carry, dropPileRow, toughen } from '../staging.js';
+import { carry, dropPileRow, practise, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -96,11 +96,7 @@ function build(sim: Simulation): void {
   for (const lane of LANES) {
     const target = passive(sim, lane.target.x, lane.target.y);
     const archer = spawnSettlerDirect(sim, lane.bow, lane.archer.x, lane.archer.y, HUMAN_PLAYER);
-    if (lane.marksman) {
-      sim.world
-        .mut(archer, SettlerProgress)
-        .experience.set(systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(MARKSMAN_POINTS));
-    }
+    if (lane.marksman) practise(sim, archer, MARKSMAN_POINTS);
     carry(sim, archer, BAG_OF_GREEK_FIRE);
     sim.enqueueSetup({ kind: 'attackUnit', entity: archer, target });
   }

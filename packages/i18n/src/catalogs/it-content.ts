@@ -297,6 +297,11 @@ export const itContent = {
       summary:
         "Vichinghi con spada e lancia lanciano Asce da lancio sugli arcieri nemici: il colpito resta stordito e inchiodato sul posto mentre il lanciatore si avvicina e colpisce, anche se l'arciere si allontana. Sotto, alcuni portano sia un Giavellotto sia un'Ascia da lancio.",
     },
+    crossbow: {
+      title: 'Balestra',
+      summary:
+        'Nella fila di ogni nazione un balestriere e un arciere con Arco lungo tirano a uomini che restano fermi. Sotto, un secondo balestriere tira a un uomo che passa: ogni dardo lo rallenta, così resta indietro rispetto a quello che nessuno ferisce.',
+    },
     frost: {
       title: 'Brina',
       summary:
@@ -383,7 +388,7 @@ export const itContent = {
     'weapon-facings': {
       title: 'Direzioni delle armi',
       summary:
-        "Ogni classe di armi colpisce un bersaglio robusto in ogni direzione che la sua portata consente, dai pugni all'arco lungo.",
+        'Ogni classe di armi colpisce un bersaglio robusto in ogni direzione che la sua portata consente, dai pugni alla balestra.',
     },
     'battle-weary': {
       title: 'Banda stremata',

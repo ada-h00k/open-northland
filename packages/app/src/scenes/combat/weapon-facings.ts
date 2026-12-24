@@ -10,7 +10,7 @@ import type { SceneDefinition } from '../types.js';
 const { Owner, Position, Settler, Stance, WalkFacing } = components;
 const { E, SE, SW, W, NW, NE, N, S } = components.WALK_DIRECTION;
 
-/** One row of lanes per weapon class, fists to longbow. */
+/** One row of lanes per weapon class, fists to crossbow. */
 const SOLDIERS: readonly SandboxPerson[] = [
   JOB_SOLDIER,
   ARMED.ironSpear,
@@ -18,8 +18,9 @@ const SOLDIERS: readonly SandboxPerson[] = [
   ARMED.longSword,
   ARMED.shortBow,
   ARMED.longBow,
+  ARMED.crossbow,
 ] as const;
-const BOWMEN: readonly SandboxPerson[] = [ARMED.shortBow, ARMED.longBow];
+const BOWMEN: readonly SandboxPerson[] = [ARMED.shortBow, ARMED.longBow, ARMED.crossbow];
 /** The weapons that strike one node out; the rest of the melee reach two. */
 const SHORT_REACH: readonly SandboxPerson[] = [JOB_SOLDIER, ARMED.shortSword];
 

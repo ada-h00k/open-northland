@@ -296,6 +296,11 @@ export const deContent = {
       summary:
         'Wikinger mit Schwert und Speer werfen Wurfbeile auf feindliche Bogenschützen: Der Getroffene steht betäubt und festgehalten, während der Werfer herangeht und zuschlägt, auch wenn der Bogenschütze davongeht. Darunter tragen einige Wurfspeer und Wurfbeil.',
     },
+    crossbow: {
+      title: 'Armbrust',
+      summary:
+        'In der Reihe jeder Nation schießen ein Armbrustschütze und ein Langbogenschütze auf Männer, die stehen bleiben. Darunter schießt ein zweiter Armbrustschütze auf einen Vorbeigehenden: Jeder Bolzen verlangsamt ihn, so fällt er hinter den zurück, den niemand verwundet.',
+    },
     frost: {
       title: 'Frost',
       summary:
@@ -380,7 +385,7 @@ export const deContent = {
     'weapon-facings': {
       title: 'Angriffsrichtungen der Waffen',
       summary:
-        'Jede Waffenklasse schlägt in jeder Richtung, die ihre Reichweite erlaubt, auf ein widerstandsfähiges Ziel ein, von den Fäusten bis zum Langbogen.',
+        'Jede Waffenklasse schlägt in jeder Richtung, die ihre Reichweite erlaubt, auf ein widerstandsfähiges Ziel ein, von den Fäusten bis zur Armbrust.',
     },
     'battle-weary': {
       title: 'Erschöpfte Kriegerschar',

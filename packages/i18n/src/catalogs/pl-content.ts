@@ -294,6 +294,11 @@ export const plContent = {
       summary:
         'Wikingowie z mieczem i włócznią rzucają Toporkiem w łuczników wroga: trafiony stoi ogłuszony i przykuty do miejsca, a rzucający podchodzi i zadaje cios, choćby łucznik uciekał. Niżej kilku niesie Oszczep i Toporek.',
     },
+    crossbow: {
+      title: 'Kusza',
+      summary:
+        'W rzędzie każdej narodowości kusznik i łucznik z Długim Łukiem strzelają do ludzi, którzy stoją w miejscu. Niżej drugi kusznik strzela do przechodzącego: każdy bełt go spowalnia, więc zostaje w tyle za tym, którego nikt nie rani.',
+    },
     frost: {
       title: 'Szron',
       summary:
@@ -378,7 +383,7 @@ export const plContent = {
     'weapon-facings': {
       title: 'Kierunki broni',
       summary:
-        'Każdy rodzaj broni, od pięści po długi łuk, uderza wytrzymały cel w każdym kierunku, na jaki pozwala jego zasięg.',
+        'Każdy rodzaj broni, od pięści po kuszę, uderza wytrzymały cel w każdym kierunku, na jaki pozwala jego zasięg.',
     },
     'battle-weary': {
       title: 'Zmęczona drużyna',

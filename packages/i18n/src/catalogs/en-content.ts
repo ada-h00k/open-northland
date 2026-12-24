@@ -297,6 +297,11 @@ export const enContent = {
       summary:
         'Viking swordsmen and spearmen throw Throwing axes at enemy bowmen: the one hit is stunned and rooted to the spot while the thrower walks up and strikes, even a bowman walking away. Below, a few carry both a Javelin and a Throwing axe.',
     },
+    crossbow: {
+      title: 'Crossbow',
+      summary:
+        'In the row of each nation a crossbowman and a longbow archer shoot at men who stand their ground. Below, a second crossbowman shoots at a man walking past: every bolt slows him, so he falls behind the one nobody wounds.',
+    },
     frost: {
       title: 'Frost',
       summary:
@@ -381,7 +386,7 @@ export const enContent = {
     'weapon-facings': {
       title: 'Weapon facings',
       summary:
-        'Every weapon class strikes a sturdy target in each direction its reach allows, fists to longbow.',
+        'Every weapon class strikes a sturdy target in each direction its reach allows, fists to crossbow.',
     },
     'battle-weary': {
       title: 'Weary warband',

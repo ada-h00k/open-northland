@@ -5,7 +5,7 @@ import { goodBySlug } from './sandbox-queries.js';
 
 // Set-up steps several scenes share, for a scene's `build`.
 
-const { ensureEquipment, Health, setMissionBehaviour, Stance, writeEquipSlot } = components;
+const { ensureEquipment, Health, setMissionBehaviour, SettlerProgress, Stance, writeEquipSlot } = components;
 
 const FULL_PCT = 100;
 
@@ -23,6 +23,13 @@ export function toughen(sim: Simulation, e: Entity, hitpoints: number): void {
   const health = sim.world.mut(e, Health);
   health.hitpoints = hitpoints;
   health.max = hitpoints;
+}
+
+/** Give `e` fight experience of `points`, out of a hundred. */
+export function practise(sim: Simulation, e: Entity, points: number): void {
+  sim.world
+    .mut(e, SettlerProgress)
+    .experience.set(systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(points));
 }
 
 /** Make `e` a target: it stands where it is put, takes the blows and never strikes back. */

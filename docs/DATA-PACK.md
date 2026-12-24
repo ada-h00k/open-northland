@@ -25,7 +25,7 @@ The base tree has these source namespaces:
   `[rndGfxLandscapes]` records like those of the original's
   `Data/edit/randomgroups/random_groups_landscapes_edit_external.cif`. The map editor offers both lists.
 - `rules/particles/munitions.ini`: optional; the flying sprites of missiles the engine adds to a pack, such
-  as the javelin's and the throwing axe's. A
+  as the javelin's, the throwing axe's and the crossbow's bolt (type 6). A
   `[munition]` record holds a `name`, the `munitiontype` it draws, a `palette`, its `bobmanager`,
   `frames`, the number of headings, and an optional `spin`, the frames of one turn of a missile that
   spins in flight (default 1). The bob set holds `frames * spin` bobs, ids from 0: heading `h` owns bobs
@@ -74,6 +74,9 @@ The pack's combat rules differ from the original data in these ways:
   that share of a blow from the front or a side, never of one from behind or of a siege shot.
 - A row may carry `attackpacepct <percent>`, the pace its swing plays at: 110 swings a tenth faster
   than the clip.
+- A row that shoots (`munitiontype`) may carry `hitslowpct <percent>` (1 to 99) and `hitslowseconds <seconds>`
+  together: a person or an animal the shot wounds and leaves alive walks at that percent of its pace for so
+  long, counted anew by every hit. The crossbow's rows carry 50 and 4.
 - The basic weapons of every nation carry the same values, except:
   - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
     every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
@@ -100,11 +103,15 @@ The pack's goods differ from the original's too:
 
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
   `potion_berserker`, good 70 `potion_bark_skin`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
-  good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice` and good 79 `throwing_axe`,
-  with pile landscape types 91 to 102 and their piles appended to `ls_goods.bmd` (bobs 155 to 214). Good
-  66 and landscape type 103 stay free: the engine adds its frost amulet there. Landscape types 88 to 90
-  belong to the stone wall. No house stock or vehicle cargo holds good 67, which lives only in a soldier's
-  bag.
+  good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice`, good 79 `throwing_axe`
+  and good 80 `crossbow`, with pile landscape types 91 to 102 and 104 and their piles appended to
+  `ls_goods.bmd` (from bob 155 on). Good 66 and landscape type 103 stay free: the engine adds its frost
+  amulet there. Landscape types 88 to 90 belong to the stone wall. No house stock or vehicle cargo holds
+  good 67, which lives only in a soldier's bag.
+- The crossbow (weapon type 22) makes a class of its own, job 57 `soldier_crossbow`, for every nation; its
+  number lies past the other soldiers' (31 to 41) with the dryer (56) between. Only the Byzantine armourer
+  has the rows to make it, at the bigger armoury (house type 28) from two wood and one iron. No house posts
+  the class: its men take the long bowman's posts, counted against the same number.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine

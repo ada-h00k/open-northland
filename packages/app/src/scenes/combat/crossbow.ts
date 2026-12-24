@@ -1,0 +1,126 @@
+import { grassTerrain } from '@open-northland/content/catalog/buildings';
+import { CIVILIZATIONS } from '@open-northland/content/catalog/civilizations';
+import { cellAnchorNode, components, type Entity, fx, type Simulation } from '@open-northland/sim';
+import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
+import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
+import { goodBySlug, yardGood } from '../sandbox-queries.js';
+import { dropPileRow, makeTarget, PILE_ROW_UNITS, practise, toughen } from '../staging.js';
+import type { SceneDefinition } from '../types.js';
+
+const { Health, Position } = components;
+
+const SHOOTER_X = 3;
+/** Eight cells are sixteen map points, inside both bows' reach. */
+const STANDING_TARGET_X = SHOOTER_X + 8;
+/** Three cells are six map points, just past the nearest a crossbow shoots, so the walker stays in reach
+ *  for the longest. */
+const WALKER_X = SHOOTER_X + 3;
+const FAR_X = 36;
+/** The lanes of one nation's row, in cells below its first. */
+const LANE = { crossbow: 0, longBow: 2, chase: 4, pacer: 5 } as const;
+const FIRST_ROW_Y = 4;
+const ROW_STEP = 8;
+const ENDURANCE = 1_000_000;
+const PILES = { x: 6, y: 1, step: 2 };
+/** The shooters' fight experience: veterans, whose shots mostly strike. */
+const SHOOTER_POINTS = 100;
+const RUN_TICKS = 300;
+/** The least lead of a man nobody shoots over the one the bolts slow, at the end of the run. */
+const LEAD_CELLS = 1;
+
+/** One nation's row. */
+export interface CrossbowRow {
+  /** The standing man the crossbowman shoots, and the one the long bowman does. */
+  readonly boltTarget: Entity;
+  readonly arrowTarget: Entity;
+  /** The man walking past under another crossbowman's bolts, and the one keeping his pace unhurt. */
+  readonly slowed: Entity;
+  readonly pacer: Entity;
+}
+const rows = new WeakMap<Simulation, readonly CrossbowRow[]>();
+
+/** The scene's rows, one per nation, once it is built. */
+export function crossbowRowsOf(sim: Simulation): readonly CrossbowRow[] {
+  return rows.get(sim) ?? [];
+}
+
+function build(sim: Simulation): void {
+  rows.set(
+    sim,
+    CIVILIZATIONS.map((tribe, row): CrossbowRow => {
+      const man = (who: SandboxPerson, x: number, lane: number, owner: number): Entity =>
+        spawnSettlerAtNode(sim, who, cellAnchorNode(x, FIRST_ROW_Y + row * ROW_STEP + lane), owner, tribe);
+      const target = (x: number, lane: number, owner = ENEMY_PLAYER): Entity => {
+        const e = man(ARMED.shortSword, x, lane, owner);
+        toughen(sim, e, ENDURANCE);
+        makeTarget(sim, e);
+        return e;
+      };
+      const shoot = (who: SandboxPerson, lane: number, at: Entity): void => {
+        const entity = man(who, SHOOTER_X, lane, HUMAN_PLAYER);
+        practise(sim, entity, SHOOTER_POINTS);
+        sim.enqueueSetup({ kind: 'attackUnit', entity, target: at });
+      };
+      const walker = (lane: number, owner?: number): Entity => {
+        const entity = target(WALKER_X, lane, owner);
+        const far = cellAnchorNode(FAR_X, FIRST_ROW_Y + row * ROW_STEP + lane);
+        sim.enqueueSetup({ kind: 'moveUnit', entity, x: far.hx, y: far.hy });
+        return entity;
+      };
+      const boltTarget = target(STANDING_TARGET_X, LANE.crossbow);
+      const arrowTarget = target(STANDING_TARGET_X, LANE.longBow);
+      const slowed = walker(LANE.chase);
+      const pacer = walker(LANE.pacer, HUMAN_PLAYER);
+      shoot(ARMED.crossbow, LANE.crossbow, boltTarget);
+      shoot(ARMED.longBow, LANE.longBow, arrowTarget);
+      shoot(ARMED.crossbow, LANE.chase, slowed);
+      return { boltTarget, arrowTarget, slowed, pacer };
+    }),
+  );
+  dropPileRow(sim, 'crossbow', PILES, PILES.step);
+}
+
+function everyRow(sim: Simulation, holds: (row: CrossbowRow) => boolean): boolean {
+  const all = crossbowRowsOf(sim);
+  return all.length > 0 && all.every(holds);
+}
+
+/**
+ * A row for each nation: a crossbowman and a long bowman shoot at men who stand their ground, and below them
+ * a second crossbowman shoots at a man walking past, whom each bolt slows, while another walks beside him at
+ * his own pace.
+ */
+export const crossbowScene: SceneDefinition = {
+  id: 'crossbow',
+  seed: 44,
+  terrain: grassTerrain(40, FIRST_ROW_Y + CIVILIZATIONS.length * ROW_STEP),
+  graphicTribes: CIVILIZATIONS,
+  initialZoom: 1,
+  runTicks: RUN_TICKS,
+  build,
+  checks: [
+    {
+      label: 'every bolt and arrow target is wounded',
+      predicate: (sim) =>
+        everyRow(sim, (row) =>
+          [row.boltTarget, row.arrowTarget, row.slowed].every(
+            (e) => sim.world.get(e, Health).hitpoints < ENDURANCE,
+          ),
+        ),
+    },
+    {
+      label: 'the man walking past under the bolts falls behind the one nobody shoots at',
+      predicate: (sim) =>
+        everyRow(
+          sim,
+          (row) =>
+            fx.sub(sim.world.get(row.pacer, Position).x, sim.world.get(row.slowed, Position).x) >=
+            fx.fromInt(LEAD_CELLS),
+        ),
+    },
+    {
+      label: 'crossbows lie on the ground in piles of one to five',
+      predicate: (sim) => yardGood(sim, goodBySlug(sim, 'crossbow')) === PILE_ROW_UNITS,
+    },
+  ],
+};

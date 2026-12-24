@@ -15,6 +15,7 @@ const SOLDIERS = [
   ARMED.longSword,
   ARMED.shortBow,
   ARMED.longBow,
+  ARMED.crossbow,
 ];
 
 /** Post spacing and border, in cells: close enough that all 30 fit one screen at the starting zoom. */
