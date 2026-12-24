@@ -55,6 +55,12 @@ const drakkarCount = (base: KnowledgeBase, trait: 'passengerSlots' | 'deckArcher
   return ship === undefined ? undefined : systems.vehicleTribeTraits(ship, VIKING)[trait];
 };
 
+/** The speed a full caravan loses, in percent. */
+const caravanLossPct = (base: KnowledgeBase): FactValue => {
+  const type = base.content.vehicles.find((row) => row.id === 'caravan');
+  return type === undefined ? undefined : systems.fullCartSpeedLossPercent(base.content, type);
+};
+
 const produceAtomic = (base: KnowledgeBase, good: string): FactValue =>
   base.content.goods.find((row) => row.id === good)?.atomics.produce;
 
@@ -93,6 +99,11 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'pace.oxcartRoadFull': fixedOneDecimal(
     vehiclePace(ROAD_RESISTANCE, false, systems.DRAWN_CART_FULL_SPEED_LOSS_PERCENT),
   ),
+  'pace.caravanRoadFull': fixedOneDecimal((base) => {
+    const loss = caravanLossPct(base);
+    return loss === undefined ? undefined : vehiclePace(ROAD_RESISTANCE, false, loss);
+  }),
+  'vehicle.caravanLoss': whole(caravanLossPct),
   'pace.catapultRoad': fixedOneDecimal(vehiclePace(ROAD_RESISTANCE, true, 0)),
   'pace.catapultLand': twoDecimals(vehiclePace(DEFAULT_NODE_ROUGHNESS, true, 0)),
   'pace.ship': whole((base) => {
@@ -135,6 +146,12 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
     amountOf(base, base.goodById.get('goats')?.slaughterYield, 'leather'),
   ),
   'livestock.goatsMeat': whole((base) => amountOf(base, base.goodById.get('goats')?.slaughterYield, 'meat')),
+  'livestock.camelsLeather': whole((base) =>
+    amountOf(base, base.goodById.get('camels')?.slaughterYield, 'leather'),
+  ),
+  'livestock.camelsMeat': whole((base) =>
+    amountOf(base, base.goodById.get('camels')?.slaughterYield, 'meat'),
+  ),
   'wild.aggro': whole(systems.ANIMAL_AGGRO_RADIUS_NODES),
   'wild.giveUp': whole(systems.ANIMAL_ACQUIRE_RANGE_NODES),
   'wild.angrySeconds': whole((base) => {

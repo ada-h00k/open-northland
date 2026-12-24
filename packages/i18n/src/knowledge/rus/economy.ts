@@ -566,7 +566,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Повозка',
         },
         {
-          p: 'С повозкой Носильщик берёт за рейс столько, сколько она вмещает: [[vehicle:handcart|Ручная Тележка]], [[vehicle:oxcart|Бычья Повозка]]. Насколько повозка замедляется с грузом: [[article:vehicles|Машины и корабли]].',
+          p: 'С повозкой Носильщик берёт за рейс столько, сколько она вмещает: [[vehicle:handcart|Ручная Тележка]], [[vehicle:oxcart|Бычья Повозка]], [[vehicle:caravan|Караван]]. Насколько повозка замедляется с грузом: [[article:vehicles|Машины и корабли]].',
         },
         {
           list: [
@@ -947,7 +947,7 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Руки', '{{trade.handsSeconds}} с'],
               ['[[good:handcart|Ручная Тележка]]', '{{trade.handcartSeconds}} с'],
-              ['[[good:oxcart|Бычья Повозка]]', '{{trade.oxcartSeconds}} с'],
+              ['[[good:oxcart|Бычья Повозка]], [[good:caravan|Караван]]', '{{trade.oxcartSeconds}} с'],
             ],
             num: [1],
             foot: 'Вместимость повозки показывает её карточка, а замедление [[article:vehicles|Машины и корабли]].',

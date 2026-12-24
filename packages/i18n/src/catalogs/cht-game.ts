@@ -1130,6 +1130,8 @@ export const chtGame = {
         handcart: '手推車',
         cart_no_ox: '牛車框架',
         oxcart: '牛車',
+        caravan_no_camel: '馱鞍',
+        caravan: '駱駝商隊',
         ship_small: '船',
         ship_big: '大船',
         catapult: '投石機',

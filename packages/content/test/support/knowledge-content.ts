@@ -182,7 +182,7 @@ export function knowledgeContent(): ContentSet {
     ],
     vehicles: [
       { typeId: 1, id: 'handcart', jobId: 50, stockSlots: 15, hitpoints: 800, commanderJob: CARRIER_JOB },
-      { typeId: 6, id: 'cart_no_ox', jobId: 55, hitpoints: 800 },
+      { typeId: 6, id: 'cart_no_ox', jobId: 55, hitpoints: 800, draggingAnimalTribe: BODILESS_TRIBE },
     ],
     // Each nation's smithy stands on its own life pool.
     buildingSets: [

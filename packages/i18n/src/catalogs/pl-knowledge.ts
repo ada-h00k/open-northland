@@ -397,7 +397,7 @@ export const plKnowledge = {
         saracen: {
           lead: 'Saraceni to koczowniczy lud, który żyje z hodowli zwierząt i handlu. Ich wojsko mało męczy się w marszu i może atakować daleko od osady, za to budynki łatwo zburzyć.',
           lines: [
-            'Koczownicy utrzymywali się ze stad. U saraceńskiego Hodowcy Bydła po jednym karmieniu rozmnażają się wszystkie gatunki naraz, a u innych narodów tylko jeden. Tylko Saraceni hodują też kozy, które dają mięso i skóry.',
+            'Koczownicy utrzymywali się ze stad. U saraceńskiego Hodowcy Bydła po jednym karmieniu rozmnażają się wszystkie gatunki naraz, a u innych narodów tylko jeden. Tylko Saraceni hodują też kozy i wielbłądy, które dają mięso i skóry, a wielbłąd nosi też towary Karawany.',
             'Zwiadowca widzi u nich dalej, więc szybciej odkryjesz mapę i wcześniej zauważysz przeciwnika.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
             'Broń i pancerz spowalniają ich słabiej niż innych. W marszu wolniej tracą Energię i Wytrzymałość, dlatego nawet po długiej drodze są gotowi do walki.',
@@ -432,7 +432,7 @@ export const plKnowledge = {
       unique: {
         goods: 'Nowe przedmioty',
         works: 'Budynki, zawody i pojazdy',
-        names: { goats: 'Hodowla kóz' },
+        names: { goats: 'Hodowla kóz', camels: 'Hodowla wielbłądów' },
       },
       has: 'ma',
       hasNot: 'nie ma',

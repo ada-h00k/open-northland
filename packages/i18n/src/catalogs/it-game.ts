@@ -1207,6 +1207,8 @@ export const itGame = {
         handcart: 'Carretti a mano',
         cart_no_ox: 'Strutture del carro di buoi',
         oxcart: 'Carri di buoi',
+        caravan_no_camel: 'Basti',
+        caravan: 'Carovane',
         ship_small: 'Navi',
         ship_big: 'Grandi navi',
         catapult: 'Catapulte',

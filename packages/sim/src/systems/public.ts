@@ -510,6 +510,7 @@ export {
   cartDragTicks,
   cartLiftTicks,
   DRAWN_CART_FULL_SPEED_LOSS_PERCENT,
+  fullCartSpeedLossPercent,
   HANDCART_FULL_SPEED_LOSS_PERCENT,
   loadSpeedLossPercent,
 } from './vehicles/drag.js';

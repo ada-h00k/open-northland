@@ -23,6 +23,9 @@ export const VehicleTribeTraits = z.strictObject({
 });
 export type VehicleTribeTraits = z.infer<typeof VehicleTribeTraits>;
 
+/** A cart that lost all its speed would never arrive. */
+const MAX_SPEED_LOSS_PCT = 99;
+
 export const VehicleType = z.strictObject({
   /** `vehicletype` `type` - the `logicvehicletype` namespace (1..N) the `jobEnablesVehicle` tech-graph
    *  edges and a `vehicle` building's `vehicleType` cross-reference into. */
@@ -60,8 +63,11 @@ export const VehicleType = z.strictObject({
   passengerVector: VehicleDoorVector.optional(),
   /** `logicdragginganimaltribe` - the animal tribe the cart recruits as its draught animal. */
   draggingAnimalTribe: TypeId.optional(),
-  /** `logictransformvehicleType` - the type the vehicle becomes once the animal arrives (6 -> 2). */
+  /** `logictransformvehicleType` - the type the vehicle becomes once the animal arrives (6 -> 2, 9 -> 8). */
   transformVehicleType: TypeId.optional(),
+  /** `fullspeedlosspct`: the speed a full hold takes off the cart, in percent. The pack's key; absent, a cart
+   *  loses what its kind does. */
+  fullSpeedLossPct: z.number().int().min(0).max(MAX_SPEED_LOSS_PCT).optional(),
   /** The vehicle's full hit-point pool. Not an `.ini` key: the pipeline stamps the original's per-type
    *  table (docs/formats/VEHICLES.md). */
   hitpoints: z.number().int().positive(),

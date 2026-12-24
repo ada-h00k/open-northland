@@ -97,14 +97,14 @@ export const WORLD: ArticleGroup = {
       lead: 'Pojazd bez dowódcy nigdzie nie pojedzie. Statek zabiera więcej ludzi, Statek Handlowy więcej towaru.',
       blocks: [
         {
-          p: 'Ładownię, miejsca dla pasażerów, zdrowie i koszt każdego pojazdu podaje jego karta: [[vehicle:handcart|Wózek Ręczny]], [[vehicle:oxcart|Zaprzęg]], [[vehicle:ship_small|Statek]], [[vehicle:ship_big|Statek Handlowy]], [[vehicle:catapult|Katapulta]]. Który warsztat co robi, podają karty [[building:work_joinery_02|Warsztatu ciesielskiego 3]] i [[building:work_joinery_03|4]].',
+          p: 'Ładownię, miejsca dla pasażerów, zdrowie i koszt każdego pojazdu podaje jego karta: [[vehicle:handcart|Wózek Ręczny]], [[vehicle:oxcart|Zaprzęg]], [[vehicle:caravan|Karawana]], [[vehicle:ship_small|Statek]], [[vehicle:ship_big|Statek Handlowy]], [[vehicle:catapult|Katapulta]]. Który warsztat co robi, podają karty [[building:work_joinery_02|Warsztatu ciesielskiego 3]] i [[building:work_joinery_03|4]].',
         },
         {
           table: {
             head: ['Pojazd', 'Kto wsiada'],
             rows: [
               [
-                '[[good:handcart|Wózek Ręczny]], [[good:oxcart|Zaprzęg]]',
+                '[[good:handcart|Wózek Ręczny]], [[good:oxcart|Zaprzęg]], [[good:caravan|Karawana]]',
                 '[[job:carrier|Tragarz]], [[job:trader|Kupiec]]',
               ],
               ['[[good:ship_small|Statek]], [[good:ship_big|Statek Handlowy]]', 'każdy dorosły'],
@@ -126,6 +126,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             '[[good:handcart|Wózek Ręczny]] jest dobry na krótkie trasy, [[good:oxcart|Zaprzęg]] na długie: wiezie {{haul.oxcart}} sztuk i z ładunkiem prawie nie zwalnia.',
+            'Saraceni budują też [[good:caravan|Karawanę]]: wielbłąda z jukami za cenę Zaprzęgu. Wiezie {{haul.caravan}} sztuk, a pełna jedzie tylko o {{vehicle.caravanLoss}}% wolniej.',
             '[[job:carrier|Tragarzom]] dawaj Wózki Ręczne: na krótkich kursach między budynkami przewiozą więcej w tym samym czasie.',
             '[[job:trader|Kupcom]] dawaj Zaprzęgi: na długich trasach handlowych przewiozą więcej. Od jakiej długości trasy: [[article:trade|Handel]].',
           ],
@@ -139,6 +140,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               ['[[good:handcart|Wózek Ręczny]]', '{{pace.cartRoad}}', '{{pace.handcartRoadFull}}'],
               ['[[good:oxcart|Zaprzęg]]', '{{pace.cartRoad}}', '{{pace.oxcartRoadFull}}'],
+              ['[[good:caravan|Karawana]] (Saraceni)', '{{pace.cartRoad}}', '{{pace.caravanRoadFull}}'],
               ['[[good:catapult|Katapulta]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
@@ -210,7 +212,7 @@ export const WORLD: ArticleGroup = {
           h: 'Wół do Zaprzęgu',
         },
         {
-          p: 'Gotowy Zaprzęg czeka na zwierzę pociągowe i bierze najbliższego dorosłego [[good:cattle|Wołu]] z tego samego lądu. Każda Ferma zatrzymuje sobie {{draught.kept}} dorosłe Woły i tyle samo zostaje ze stada bez Fermy, więc Zaprzęg dostanie dopiero Wołu ponad tę liczbę. [[good:goats|Koza]] Zaprzęgu nie ciągnie.',
+          p: 'Gotowy Zaprzęg czeka na zwierzę pociągowe i bierze najbliższego dorosłego [[good:cattle|Wołu]] z tego samego lądu. Każda Ferma zatrzymuje sobie {{draught.kept}} dorosłe Woły i tyle samo zostaje ze stada bez Fermy, więc Zaprzęg dostanie dopiero Wołu ponad tę liczbę. [[good:caravan|Karawana]] tak samo czeka na [[good:camels|Wielbłąda]]. [[good:goats|Koza]] niczego nie ciągnie.',
         },
         {
           h: 'Statki',
@@ -219,8 +221,16 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Statek', 'Miejsca na pojazdy', 'Pojazdy'],
             rows: [
-              ['[[good:ship_small|Statek]]', '{{vehicle.shipSlots}}', 'Wózek Ręczny, Zaprzęg, Katapulta'],
-              ['[[good:ship_big|Statek Handlowy]]', '{{vehicle.bigShipSlots}}', 'Wózek Ręczny, Zaprzęg'],
+              [
+                '[[good:ship_small|Statek]]',
+                '{{vehicle.shipSlots}}',
+                'Wózek Ręczny, Zaprzęg, Karawana, Katapulta',
+              ],
+              [
+                '[[good:ship_big|Statek Handlowy]]',
+                '{{vehicle.bigShipSlots}}',
+                'Wózek Ręczny, Zaprzęg, Karawana',
+              ],
             ],
             num: [1],
           },
@@ -392,7 +402,10 @@ export const WORLD: ArticleGroup = {
               ['[[good:ship_small|Statek]], [[good:ship_big|Statek Handlowy]]', '{{vision.ship}}'],
               ['Żołnierz', '{{vision.soldier}}'],
               ['Inny budynek', '{{vision.building}}'],
-              ['[[good:handcart|Wózek Ręczny]], [[good:oxcart|Zaprzęg]]', '{{vision.cart}}'],
+              [
+                '[[good:handcart|Wózek Ręczny]], [[good:oxcart|Zaprzęg]], [[good:caravan|Karawana]]',
+                '{{vision.cart}}',
+              ],
               ['[[good:catapult|Katapulta]]', '{{vision.siege}}'],
               ['Inni dorośli, twoje zwierzęta', '{{vision.adult}}'],
               ['Dziecko', '{{vision.child}}'],
@@ -415,7 +428,7 @@ export const WORLD: ArticleGroup = {
       lead: 'Zwiadowca nie ma miejsca pracy i bez rozkazu nic nie robi.',
       blocks: [
         {
-          p: 'Stawia [[article:roads|drogowskazy]] bez materiału, a gdy przechodzi obok dzikich Wołów i Owiec, a u Saracenów także Kóz, przejmuje je: [[article:livestock|Hodowla]]. Może chodzić po całej mapie, drogowskazy go nie ograniczają.',
+          p: 'Stawia [[article:roads|drogowskazy]] bez materiału, a gdy przechodzi obok dzikich Wołów i Owiec, a u Saracenów także Kóz i Wielbłądów, przejmuje je: [[article:livestock|Hodowla]]. Może chodzić po całej mapie, drogowskazy go nie ograniczają.',
         },
         {
           h: '"Badaj"',
@@ -531,7 +544,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|Zwiadowca]]',
-                'Przechodząc obok, przejmuje dzikie Woły i Owce, u Saracenów także Kozy, oraz zwierzęta wroga. Te trochę dalej rozbiegają się',
+                'Przechodząc obok, przejmuje dzikie Woły i Owce, u Saracenów także Kozy i Wielbłądy, oraz zwierzęta wroga. Te trochę dalej rozbiegają się',
                 'przejęcie {{livestock.captureRange}}, rozbieganie {{livestock.scatterRange}}',
               ],
               [
@@ -562,6 +575,10 @@ export const WORLD: ArticleGroup = {
                 '[[good:goats|Koza]] (Saraceni)',
                 '{{livestock.goatsLeather}} [[good:leather|Skóra]], {{livestock.goatsMeat}} [[good:meat|Mięso]]',
               ],
+              [
+                '[[good:camels|Wielbłąd]] (Saraceni)',
+                '{{livestock.camelsLeather}} [[good:leather|Skóra]], {{livestock.camelsMeat}} [[good:meat|Mięso]]',
+              ],
             ],
             foot: 'Gatunki wybierasz w produkcji Hodowcy. Ile kosztuje i trwa młode oraz ile towaru mieści Ferma, podaje karta [[building:work_animal_farm|Fermy bydła]].',
           },
@@ -576,7 +593,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saraceni',
         },
         {
-          p: 'Saraceni mają najlepszą Fermę. Każdy gatunek ma na niej własne {{livestock.farmHerd}} miejsc, a jedno karmienie u ich [[job:breeder|Hodowcy]] daje młode każdemu gatunkowi, który ma parę: owce, bydło i [[good:goats|Kozy]] to trzy młode za cenę jednego. Kozy przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
+          p: 'Saraceni mają najlepszą Fermę. Każdy gatunek ma na niej własne {{livestock.farmHerd}} miejsc, a jedno karmienie u ich [[job:breeder|Hodowcy]] daje młode każdemu gatunkowi, który ma parę: owce, bydło, [[good:goats|Kozy]] i [[good:camels|Wielbłądy]] to cztery młode za cenę jednego. Kozy i Wielbłądy przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
         },
         {
           h: 'Stan Fermy',

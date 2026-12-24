@@ -105,14 +105,14 @@ export const WORLD: ArticleGroup = {
       lead: 'Ohne Kommandant fährt ein Fahrzeug nirgendwohin. Ein Schiff nimmt mehr Leute mit, ein Großes Schiff mehr Ware.',
       blocks: [
         {
-          p: 'Laderaum, Passagierplätze, Gesundheit und Kosten jedes Fahrzeugs stehen auf seiner Karte: [[vehicle:handcart|Handkarren]], [[vehicle:oxcart|Ochsenkarren]], [[vehicle:ship_small|Schiff]], [[vehicle:ship_big|Großes Schiff]], [[vehicle:catapult|Katapult]]. Welche Werkstatt was baut, steht auf den Karten von [[building:work_joinery_02|Schreinerei 3]] und [[building:work_joinery_03|4]].',
+          p: 'Laderaum, Passagierplätze, Gesundheit und Kosten jedes Fahrzeugs stehen auf seiner Karte: [[vehicle:handcart|Handkarren]], [[vehicle:oxcart|Ochsenkarren]], [[vehicle:caravan|Karawane]], [[vehicle:ship_small|Schiff]], [[vehicle:ship_big|Großes Schiff]], [[vehicle:catapult|Katapult]]. Welche Werkstatt was baut, steht auf den Karten von [[building:work_joinery_02|Schreinerei 3]] und [[building:work_joinery_03|4]].',
         },
         {
           table: {
             head: ['Fahrzeug', 'Wer einsteigt'],
             rows: [
               [
-                '[[good:handcart|Handkarren]], [[good:oxcart|Ochsenkarren]]',
+                '[[good:handcart|Handkarren]], [[good:oxcart|Ochsenkarren]], [[good:caravan|Karawane]]',
                 '[[job:carrier|Träger]], [[job:trader|Händler]]',
               ],
               ['[[good:ship_small|Schiff]], [[good:ship_big|Großes Schiff]]', 'jeder Erwachsene'],
@@ -134,6 +134,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'Der [[good:handcart|Handkarren]] taugt für kurze Wege, das [[good:oxcart|Ochsenkarren]] für lange: Er fasst {{haul.oxcart}} Stück und wird beladen kaum langsamer.',
+            'Die Sarazenen bauen auch die [[good:caravan|Karawane]], ein Kamel mit Packsattel zum Preis eines Ochsenkarrens. Sie fasst {{haul.caravan}} Stück und ist voll nur {{vehicle.caravanLoss}}% langsamer.',
             'Gib [[job:carrier|Trägern]] Handkarren: Auf kurzen Wegen zwischen Gebäuden schaffen sie in derselben Zeit mehr.',
             'Gib [[job:trader|Händlern]] Ochsenkarren: Auf langen Handelswegen transportieren sie mehr. Ab welcher Weglänge: [[article:trade|Handel]].',
           ],
@@ -147,6 +148,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               ['[[good:handcart|Handkarren]]', '{{pace.cartRoad}}', '{{pace.handcartRoadFull}}'],
               ['[[good:oxcart|Ochsenkarren]]', '{{pace.cartRoad}}', '{{pace.oxcartRoadFull}}'],
+              ['[[good:caravan|Karawane]] (Sarazenen)', '{{pace.cartRoad}}', '{{pace.caravanRoadFull}}'],
               ['[[good:catapult|Katapult]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
@@ -218,7 +220,7 @@ export const WORLD: ArticleGroup = {
           h: 'Ochse für den Ochsenkarren',
         },
         {
-          p: 'Ein fertiger Ochsenkarren wartet auf sein Zugtier und nimmt den nächsten erwachsenen [[good:cattle|Ochsen]] auf derselben Landmasse. Jede Viehzüchterei behält {{draught.kept}} erwachsene Ochsen für sich, ebenso viele bleiben von einer Herde ohne Viehzüchterei. Der Karren bekommt also erst einen Ochsen darüber hinaus. Eine [[good:goats|Ziege]] zieht keinen Ochsenkarren.',
+          p: 'Ein fertiger Ochsenkarren wartet auf sein Zugtier und nimmt den nächsten erwachsenen [[good:cattle|Ochsen]] auf derselben Landmasse. Jede Viehzüchterei behält {{draught.kept}} erwachsene Ochsen für sich, ebenso viele bleiben von einer Herde ohne Viehzüchterei. Der Karren bekommt also erst einen Ochsen darüber hinaus. Eine [[good:caravan|Karawane]] wartet ebenso auf ein [[good:camels|Kamel]]. Eine [[good:goats|Ziege]] zieht nichts.',
         },
         {
           h: 'Schiffe',
@@ -227,8 +229,16 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Schiff', 'Plätze für Fahrzeuge', 'Fahrzeuge'],
             rows: [
-              ['[[good:ship_small|Schiff]]', '{{vehicle.shipSlots}}', 'Handkarren, Ochsenkarren, Katapult'],
-              ['[[good:ship_big|Großes Schiff]]', '{{vehicle.bigShipSlots}}', 'Handkarren, Ochsenkarren'],
+              [
+                '[[good:ship_small|Schiff]]',
+                '{{vehicle.shipSlots}}',
+                'Handkarren, Ochsenkarren, Karawane, Katapult',
+              ],
+              [
+                '[[good:ship_big|Großes Schiff]]',
+                '{{vehicle.bigShipSlots}}',
+                'Handkarren, Ochsenkarren, Karawane',
+              ],
             ],
             num: [1],
           },
@@ -411,7 +421,10 @@ export const WORLD: ArticleGroup = {
               ['[[good:ship_small|Schiff]], [[good:ship_big|Großes Schiff]]', '{{vision.ship}}'],
               ['Soldat', '{{vision.soldier}}'],
               ['Jedes andere Gebäude', '{{vision.building}}'],
-              ['[[good:handcart|Handkarren]], [[good:oxcart|Ochsenkarren]]', '{{vision.cart}}'],
+              [
+                '[[good:handcart|Handkarren]], [[good:oxcart|Ochsenkarren]], [[good:caravan|Karawane]]',
+                '{{vision.cart}}',
+              ],
               ['[[good:catapult|Katapult]]', '{{vision.siege}}'],
               ['Übrige Erwachsene, deine Tiere', '{{vision.adult}}'],
               ['Kind', '{{vision.child}}'],
@@ -434,7 +447,7 @@ export const WORLD: ArticleGroup = {
       lead: 'Ein Kundschafter hat keinen Arbeitsplatz und tut ohne Befehl nichts.',
       blocks: [
         {
-          p: 'Er setzt [[article:roads|Wegweiser]] ohne Material und übernimmt wilde Ochsen und Schafe, bei den Sarazenen auch Ziegen, im Vorbeigehen: [[article:livestock|Viehzucht]]. Er kann über die ganze Karte gehen, Wegweiser schränken ihn nicht ein.',
+          p: 'Er setzt [[article:roads|Wegweiser]] ohne Material und übernimmt wilde Ochsen und Schafe, bei den Sarazenen auch Ziegen und Kamele, im Vorbeigehen: [[article:livestock|Viehzucht]]. Er kann über die ganze Karte gehen, Wegweiser schränken ihn nicht ein.',
         },
         {
           h: '„Kläre Gegend auf“',
@@ -554,7 +567,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|Kundschafter]]',
-                'Im Vorbeigehen übernimmt er wilde Ochsen und Schafe, bei den Sarazenen auch Ziegen, und die Tiere eines Feindes. Die etwas weiter entfernten laufen auseinander',
+                'Im Vorbeigehen übernimmt er wilde Ochsen und Schafe, bei den Sarazenen auch Ziegen und Kamele, und die Tiere eines Feindes. Die etwas weiter entfernten laufen auseinander',
                 'Übernahme {{livestock.captureRange}}, Auseinanderlaufen {{livestock.scatterRange}}',
               ],
               [
@@ -585,6 +598,10 @@ export const WORLD: ArticleGroup = {
                 '[[good:goats|Ziege]] (Sarazenen)',
                 '{{livestock.goatsLeather}} [[good:leather|Leder]], {{livestock.goatsMeat}} [[good:meat|Fleisch]]',
               ],
+              [
+                '[[good:camels|Kamel]] (Sarazenen)',
+                '{{livestock.camelsLeather}} [[good:leather|Leder]], {{livestock.camelsMeat}} [[good:meat|Fleisch]]',
+              ],
             ],
             foot: 'Die Arten wählst du in der Produktion des Viehzüchters. Was ein Jungtier kostet, wie lange es dauert und wie viel Ware die Viehzüchterei fasst, steht auf der Karte der [[building:work_animal_farm|Viehzüchterei]].',
           },
@@ -599,7 +616,7 @@ export const WORLD: ArticleGroup = {
           h: 'Sarazenen',
         },
         {
-          p: 'Die Sarazenen haben die beste Viehzüchterei. Jede Art hat dort eigene {{livestock.farmHerd}} Plätze, und eine Fütterung durch ihren [[job:breeder|Viehzüchter]] bringt jeder Art mit einem Paar ein Jungtier: Schafe, Rinder und [[good:goats|Ziegen]] ergeben drei Jungtiere zum Preis von einem. Ziegen übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
+          p: 'Die Sarazenen haben die beste Viehzüchterei. Jede Art hat dort eigene {{livestock.farmHerd}} Plätze, und eine Fütterung durch ihren [[job:breeder|Viehzüchter]] bringt jeder Art mit einem Paar ein Jungtier: Schafe, Rinder, [[good:goats|Ziegen]] und [[good:camels|Kamele]] ergeben vier Jungtiere zum Preis von einem. Ziegen und Kamele übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
         },
         {
           h: 'Status der Viehzüchterei',

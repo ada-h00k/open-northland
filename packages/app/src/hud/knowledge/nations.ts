@@ -119,6 +119,7 @@ const GOODS_IN_ORDER: readonly string[] = [
   'beer',
   'spice',
   'goats',
+  'camels',
   'throwing_axe',
   'javelin',
   'potion_berserker',

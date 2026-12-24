@@ -19,7 +19,7 @@ import {
   VIKING_TRIBE,
 } from '../building-gfx/index.js';
 import type { WorldTribes } from '../catalog/civilizations.js';
-import { VEHICLE_HANDCART, VEHICLE_OXCART } from '../catalog/ids/vehicles.js';
+import { VEHICLE_CARAVAN, VEHICLE_HANDCART, VEHICLE_OXCART } from '../catalog/ids/vehicles.js';
 import { JOB_CARRIER, JOB_TRADER } from '../catalog/jobs.js';
 import { INDEXED_CHARACTER_PALETTE, PLAYER_COLOR_COUNT } from '../catalog/roster.js';
 import { FISH_ATLAS, FISH_BOBS } from '../fish-gfx.js';
@@ -303,10 +303,15 @@ export async function loadGrowingHumanSpriteSheet(
 
 /**
  * Original behavior: a handcart or ox cart commanded from inside by a trader or a carrier draws as the
- * trader's driving figure, through the human palette patched by the cart's `randompalette.ini` recipe.
+ * trader's driving figure, through the human palette patched by the cart's `randompalette.ini` recipe. The
+ * caravan follows them.
  */
 const CART_DRIVE: CartDriveBinding = {
   commanderJobs: new Set([JOB_CARRIER, JOB_TRADER]),
   lookJob: JOB_TRADER,
-  cartRecipeByVehicleType: { [VEHICLE_HANDCART]: 'handcart', [VEHICLE_OXCART]: 'oxcart' },
+  cartRecipeByVehicleType: {
+    [VEHICLE_HANDCART]: 'handcart',
+    [VEHICLE_OXCART]: 'oxcart',
+    [VEHICLE_CARAVAN]: 'caravan',
+  },
 };

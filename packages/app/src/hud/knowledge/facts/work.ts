@@ -482,6 +482,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'haul.minimumMax': whole(components.STORAGE_MINIMUM_MAX),
   'haul.handcart': whole((base) => vehicleOf(base, 'handcart')?.stockSlots),
   'haul.oxcart': whole((base) => vehicleOf(base, 'oxcart')?.stockSlots),
+  'haul.caravan': whole((base) => vehicleOf(base, 'caravan')?.stockSlots),
   'haul.cartTopUp': whole(systems.CART_TOP_UP_REACH),
   'haul.egyptCarry': whole((base) => egyptTraits(base)?.carryUnits[JOB_CARRIER]),
   'haul.pairReach': whole(systems.PAIR_TOP_UP_REACH),

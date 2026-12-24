@@ -278,7 +278,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['профессия с большинством остальных изделий', '{{course.commonSeconds}} с'],
               ['[[good:potion_heal_big|Целебное Зелье]]', '{{course.healSeconds}} с'],
               ['[[good:handcart|Ручная Тележка]]', '{{course.handcartSeconds}} с'],
-              ['[[good:oxcart|Бычья Повозка]]', '{{course.oxcartSeconds}} с'],
+              ['[[good:oxcart|Бычья Повозка]], [[good:caravan|Караван]]', '{{course.oxcartSeconds}} с'],
               [
                 '[[good:ship_small|Корабль]], [[good:ship_big|Большой Корабль]], [[good:catapult|Катапульта]]',
                 '{{course.shipSeconds}} с',

@@ -92,7 +92,7 @@ export const PROBLEMS: ArticleGroup = {
             ],
             [
               'Un carro di buoi non si muove',
-              'Lo stato «Attende il suo animale da tiro» significa che gli manca un bue. Prende un [[good:cattle|Bue]] solo al di fuori della coppia, quindi ti servono {{draught.keptPlusOne}} adulti in un allevamento o {{draught.keptPlusOne}} fuori da un allevamento: [[article:vehicles|Veicoli e navi]].',
+              'Lo stato «Attende il suo animale da tiro» significa che gli manca un bue, o alla carovana il cammello. Prende un [[good:cattle|Bue]] solo al di fuori della coppia, quindi ti servono {{draught.keptPlusOne}} adulti in un allevamento o {{draught.keptPlusOne}} fuori da un allevamento: [[article:vehicles|Veicoli e navi]].',
             ],
           ],
         },

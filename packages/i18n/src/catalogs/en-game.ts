@@ -1194,6 +1194,8 @@ export const enGame = {
         handcart: 'Handcarts',
         cart_no_ox: 'Ox cart frameworks',
         oxcart: 'Ox carts',
+        caravan_no_camel: 'Pack saddles',
+        caravan: 'Caravans',
         ship_small: 'Ships',
         ship_big: 'Big ships',
         catapult: 'Catapults',

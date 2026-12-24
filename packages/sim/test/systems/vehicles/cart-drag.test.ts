@@ -3,7 +3,7 @@ import { Position, Settler, seatPassenger, VehicleDrive } from '../../../src/com
 import { contentIndex } from '../../../src/core/content-index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { nodeOfPosition, playerCommand, Simulation } from '../../../src/index.js';
-import { cartLiftTicks } from '../../../src/systems/vehicles/drag.js';
+import { cartLiftTicks, cartSpeedLossPercent } from '../../../src/systems/vehicles/drag.js';
 import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
 import { stockVehicleGoods } from '../../../src/systems/vehicles/stock.js';
 import { testContent } from '../../fixtures/content.js';
@@ -108,5 +108,17 @@ describe('a driven cart', () => {
     expect(ladenTicks).toBeGreaterThan(emptyTicks);
     expect(oxTicks).toBeGreaterThan(emptyTicks);
     expect(oxTicks).toBeLessThan(ladenTicks);
+  });
+
+  it("loses the speed its own type names in place of its kind's", () => {
+    const s = sim();
+    const oxcart = typeOf(s, OXCART);
+    const light = { ...oxcart, fullSpeedLossPct: 5 };
+    const full = oxcart.stockSlots;
+    expect(cartSpeedLossPercent(s.content, light, full)).toBe(5);
+    expect(cartSpeedLossPercent(s.content, light, full)).toBeLessThan(
+      cartSpeedLossPercent(s.content, oxcart, full),
+    );
+    expect(cartSpeedLossPercent(s.content, light, 0)).toBe(0);
   });
 });

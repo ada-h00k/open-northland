@@ -92,7 +92,7 @@ export const PROBLEMS: ArticleGroup = {
             ],
             [
               'Der Ochsenkarren steht',
-              'Status „Wartet auf sein Zugtier“ heißt, dass ein Ochse fehlt. Er nimmt nur einen [[good:cattle|Ochsen]], der nicht zum Paar gehört, also brauchst du {{draught.keptPlusOne}} erwachsene Tiere in einer Viehzüchterei oder {{draught.keptPlusOne}} außerhalb: [[article:vehicles|Fahrzeuge und Schiffe]].',
+              'Status „Wartet auf sein Zugtier“ heißt, dass ein Ochse fehlt, bei der Karawane ein Kamel. Der Karren nimmt nur einen [[good:cattle|Ochsen]], der nicht zum Paar gehört, also brauchst du {{draught.keptPlusOne}} erwachsene Tiere in einer Viehzüchterei oder {{draught.keptPlusOne}} außerhalb: [[article:vehicles|Fahrzeuge und Schiffe]].',
             ],
           ],
         },

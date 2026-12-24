@@ -425,7 +425,7 @@ export const deKnowledge = {
         saracen: {
           lead: 'Die Sarazenen sind ein Nomadenvolk, das von Viehzucht und Handel lebt. Ihr Heer ermüdet auf dem Marsch wenig und kann weit von der Siedlung angreifen, ihre Gebäude sind aber leicht zu zerstören.',
           lines: [
-            'Nomaden lebten von ihren Herden. Beim sarazenischen Viehzüchter vermehren sich nach einer Fütterung alle Arten zugleich, bei anderen Völkern nur eine. Nur die Sarazenen züchten auch Ziegen, die Fleisch und Leder geben.',
+            'Nomaden lebten von ihren Herden. Beim sarazenischen Viehzüchter vermehren sich nach einer Fütterung alle Arten zugleich, bei anderen Völkern nur eine. Nur die Sarazenen züchten auch Ziegen und Kamele, die Fleisch und Leder geben, und ein Kamel trägt auch die Waren der Karawane.',
             'Ihr Kundschafter sieht weiter als bei anderen Völkern, so deckst du die Karte schneller auf und bemerkst den Gegner früher.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
             'Waffen und Rüstung bremsen sie weniger als andere. Auf dem Marsch verlieren sie Energie und Kondition langsamer und sind darum auch nach einem langen Weg kampfbereit.',
@@ -460,7 +460,7 @@ export const deKnowledge = {
       unique: {
         goods: 'Neue Gegenstände',
         works: 'Gebäude, Berufe und Fahrzeuge',
-        names: { goats: 'Ziegenzucht' },
+        names: { goats: 'Ziegenzucht', camels: 'Kamelzucht' },
       },
       has: 'vorhanden',
       hasNot: 'nicht vorhanden',

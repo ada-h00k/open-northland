@@ -575,7 +575,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Karren',
         },
         {
-          p: 'Mit Karren nimmt ein Träger je Fahrt so viel mit, wie der Karren fasst: [[vehicle:handcart|Handkarren]], [[vehicle:oxcart|Ochsenkarren]]. Wie stark Ladung den Karren bremst: [[article:vehicles|Fahrzeuge und Schiffe]].',
+          p: 'Mit Karren nimmt ein Träger je Fahrt so viel mit, wie der Karren fasst: [[vehicle:handcart|Handkarren]], [[vehicle:oxcart|Ochsenkarren]], [[vehicle:caravan|Karawane]]. Wie stark Ladung den Karren bremst: [[article:vehicles|Fahrzeuge und Schiffe]].',
         },
         {
           list: [
@@ -949,7 +949,7 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Hände', '{{trade.handsSeconds}} s'],
               ['[[good:handcart|Handkarren]]', '{{trade.handcartSeconds}} s'],
-              ['[[good:oxcart|Ochsenkarren]]', '{{trade.oxcartSeconds}} s'],
+              ['[[good:oxcart|Ochsenkarren]], [[good:caravan|Karawane]]', '{{trade.oxcartSeconds}} s'],
             ],
             num: [1],
             foot: 'Wie viel ein Karren fasst, steht auf seiner Karte, wie stark er bremst, unter [[article:vehicles|Fahrzeuge und Schiffe]].',

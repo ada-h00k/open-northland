@@ -6,6 +6,8 @@ export const VEHICLE_SHIP_BIG = 4;
 export const VEHICLE_CATAPULT = 5;
 /** The ox cart before its animal arrives (`logicdefines.inc` `cart_no_ox`). */
 export const VEHICLE_CART_NO_OX = 6;
+/** The data pack's caravan, a camel with an ox cart's tubs. */
+export const VEHICLE_CARAVAN = 8;
 
 /** A vehicle's own job id, `JOB_TYPE_VEHICLE_* = type + 49` (`logicdefines.inc`): the key its animation
  *  table and its weapon row bind by, and the id a ship's passenger list names a carried vehicle by. */

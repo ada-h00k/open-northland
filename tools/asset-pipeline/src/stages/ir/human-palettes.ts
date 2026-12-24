@@ -36,8 +36,8 @@ const armorRecipeName = (tier: number): string => `human_armor_${String(tier).pa
 /** Original behavior: player colour `n` gives males `player_%2.2d` and females `woman_%2.2d`. */
 const maleRecipeName = (color: number): string => `player_${String(color).padStart(2, '0')}`;
 const femaleRecipeName = (color: number): string => `woman_${String(color).padStart(2, '0')}`;
-/** The recipes a crewed handcart and ox cart apply to their driver. */
-const CART_RECIPES = { handcart: 'good_handcart', oxcart: 'good_oxcart' } as const;
+/** The recipes a crewed cart applies to its driver. The caravan is the pack's, so another pack may lack it. */
+const CART_RECIPES = { handcart: 'good_handcart', oxcart: 'good_oxcart', caravan: 'good_caravan' } as const;
 /** The prefix of the `randompalette.ini` recipes named after a good. */
 const GOOD_RECIPE_PREFIX = 'good_';
 /** The `good_*` recipes whose name matches no good's by the rules of {@link goodPaletteRecipes}. */
@@ -188,6 +188,7 @@ export async function buildHumanPalettes(sources: HumanPaletteSources): Promise<
   const cartRecipes = {
     handcart: reach(CART_RECIPES.handcart, 'handcart'),
     oxcart: reach(CART_RECIPES.oxcart, 'ox cart'),
+    ...(recipeByName.has(CART_RECIPES.caravan) ? { caravan: CART_RECIPES.caravan } : {}),
   };
 
   const synthetic: {

@@ -396,7 +396,7 @@ export const enKnowledge = {
         saracen: {
           lead: 'The Saracens are a nomadic people who live by animal breeding and trade. Their army tires little on the march and can attack far from the settlement, but their buildings are easy to tear down.',
           lines: [
-            'Nomads lived off their herds. With a Saracen Stock Farmer, one feeding makes every species breed at once, while in other nations only one does. Only the Saracens also breed goats, which give meat and leather.',
+            'Nomads lived off their herds. With a Saracen Stock Farmer, one feeding makes every species breed at once, while in other nations only one does. Only the Saracens also breed goats and camels, which give meat and leather, and a camel also carries the goods of a Caravan.',
             'Their Scout sees farther than in other nations, so you uncover the map faster and notice the enemy earlier.',
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
             'Weapons and armour slow them down less than others. On the march they lose Energy and Stamina more slowly, so they are ready to fight even after a long march.',
@@ -431,7 +431,7 @@ export const enKnowledge = {
       unique: {
         goods: 'New items',
         works: 'Buildings, trades and vehicles',
-        names: { goats: 'Goat breeding' },
+        names: { goats: 'Goat breeding', camels: 'Camel breeding' },
       },
       has: 'has it',
       hasNot: 'does not have it',

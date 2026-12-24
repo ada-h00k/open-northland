@@ -9,6 +9,7 @@ import {
 } from '../../../src/ini.js';
 import {
   ATOMICANIMATIONS_INI,
+  CARAVAN_INI,
   OXCART_PAIR_INI,
   VEHICLETYPES_INI,
   WEAPONTYPES_INI,
@@ -217,6 +218,18 @@ describe('extractVehicles', () => {
       passengerJobs: [25, 24],
     });
     expect(withOx).not.toHaveProperty('draggingAnimalTribe');
+    expect(withOx).not.toHaveProperty('fullSpeedLossPct');
+  });
+
+  it('reads the speed a full caravan loses', () => {
+    const [caravan] = extractVehicles(parseIniSections(CARAVAN_INI), { file: 'vehicletypes.ini' });
+    expect(caravan).toMatchObject({
+      typeId: 8,
+      id: 'caravan',
+      jobId: 57,
+      stockSlots: 35,
+      fullSpeedLossPct: 5,
+    });
   });
 
   it("reads a tribe's departures from the type, keyed by tribe", () => {

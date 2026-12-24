@@ -424,7 +424,7 @@ export const itKnowledge = {
         saracen: {
           lead: 'I Saraceni sono un popolo nomade che vive di allevamento e di commercio. Il loro esercito si stanca poco in marcia e può attaccare lontano dall’insediamento, ma gli edifici sono facili da abbattere.',
           lines: [
-            'I nomadi vivevano delle loro greggi. Con un Allevatore saraceno, dopo un solo pasto si riproducono tutte le specie contemporaneamente, mentre presso gli altri popoli solo una. Solo i Saraceni allevano anche capre, che danno carne e cuoio.',
+            'I nomadi vivevano delle loro greggi. Con un Allevatore saraceno, dopo un solo pasto si riproducono tutte le specie contemporaneamente, mentre presso gli altri popoli solo una. Solo i Saraceni allevano anche capre e cammelli, che danno carne e cuoio, e il cammello porta anche le merci della carovana.',
             'L’Esploratore vede più lontano che presso gli altri popoli, così scopri prima la mappa e noti prima l’avversario.',
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
             'Armi e armature li rallentano meno degli altri. In marcia perdono Energia e Resistenza più lentamente, perciò sono pronti a combattere anche dopo una lunga marcia.',
@@ -459,7 +459,7 @@ export const itKnowledge = {
       unique: {
         goods: 'Nuovi oggetti',
         works: 'Edifici, professioni e veicoli',
-        names: { goats: 'Allevamento di capre' },
+        names: { goats: 'Allevamento di capre', camels: 'Allevamento di cammelli' },
       },
       has: 'presente',
       hasNot: 'assente',

@@ -105,14 +105,14 @@ export const WORLD: ArticleGroup = {
       lead: 'A vehicle with no commander goes nowhere. A Ship carries more people, a Big Ship more goods.',
       blocks: [
         {
-          p: "Each vehicle's card gives its hold, passenger places, health and cost: [[vehicle:handcart|Handcart]], [[vehicle:oxcart|Ox Cart]], [[vehicle:ship_small|Ship]], [[vehicle:ship_big|Big Ship]], [[vehicle:catapult|Catapult]]. Which workshop makes what is on the cards of [[building:work_joinery_02|Carpenter's Shop 3]] and [[building:work_joinery_03|4]].",
+          p: "Each vehicle's card gives its hold, passenger places, health and cost: [[vehicle:handcart|Handcart]], [[vehicle:oxcart|Ox Cart]], [[vehicle:caravan|Caravan]], [[vehicle:ship_small|Ship]], [[vehicle:ship_big|Big Ship]], [[vehicle:catapult|Catapult]]. Which workshop makes what is on the cards of [[building:work_joinery_02|Carpenter's Shop 3]] and [[building:work_joinery_03|4]].",
         },
         {
           table: {
             head: ['Vehicle', 'Who boards'],
             rows: [
               [
-                '[[good:handcart|Handcart]], [[good:oxcart|Ox Cart]]',
+                '[[good:handcart|Handcart]], [[good:oxcart|Ox Cart]], [[good:caravan|Caravan]]',
                 '[[job:carrier|Carrier]], [[job:trader|Merchant]]',
               ],
               ['[[good:ship_small|Ship]], [[good:ship_big|Big Ship]]', 'any adult'],
@@ -134,6 +134,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'The [[good:handcart|Handcart]] suits short routes, the [[good:oxcart|Ox Cart]] long ones: it carries {{haul.oxcart}} pieces and hardly slows down when loaded.',
+            'The Saracens also build the [[good:caravan|Caravan]], a camel with a pack saddle, for the price of an Ox Cart. It carries {{haul.caravan}} pieces and goes only {{vehicle.caravanLoss}}% slower when full.',
             'Give [[job:carrier|Carriers]] Handcarts: on short runs between buildings they move more goods in the same time.',
             'Give [[job:trader|Merchants]] Ox Carts: on long trade routes they carry more. Where the line lies: [[article:trade|Trade]].',
           ],
@@ -147,6 +148,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               ['[[good:handcart|Handcart]]', '{{pace.cartRoad}}', '{{pace.handcartRoadFull}}'],
               ['[[good:oxcart|Ox Cart]]', '{{pace.cartRoad}}', '{{pace.oxcartRoadFull}}'],
+              ['[[good:caravan|Caravan]] (Saracens)', '{{pace.cartRoad}}', '{{pace.caravanRoadFull}}'],
               ['[[good:catapult|Catapult]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
@@ -218,7 +220,7 @@ export const WORLD: ArticleGroup = {
           h: 'An Ox for the Ox Cart',
         },
         {
-          p: 'A finished Ox Cart waits for its draught animal and takes the nearest adult [[good:cattle|Ox]] from the same landmass. Every Cattle Farm keeps {{draught.kept}} adult Oxen for itself and the same number stays from a herd with no farm, so the Ox Cart only gets an Ox beyond that number. A [[good:goats|Goat]] does not pull an Ox Cart.',
+          p: 'A finished Ox Cart waits for its draught animal and takes the nearest adult [[good:cattle|Ox]] from the same landmass. Every Cattle Farm keeps {{draught.kept}} adult Oxen for itself and the same number stays from a herd with no farm, so the Ox Cart only gets an Ox beyond that number. A [[good:caravan|Caravan]] waits for a [[good:camels|Camel]] in the same way. A [[good:goats|Goat]] pulls nothing.',
         },
         {
           h: 'Ships',
@@ -227,8 +229,8 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Ship', 'Vehicle places', 'Vehicles'],
             rows: [
-              ['[[good:ship_small|Ship]]', '{{vehicle.shipSlots}}', 'Handcart, Ox Cart, Catapult'],
-              ['[[good:ship_big|Big Ship]]', '{{vehicle.bigShipSlots}}', 'Handcart, Ox Cart'],
+              ['[[good:ship_small|Ship]]', '{{vehicle.shipSlots}}', 'Handcart, Ox Cart, Caravan, Catapult'],
+              ['[[good:ship_big|Big Ship]]', '{{vehicle.bigShipSlots}}', 'Handcart, Ox Cart, Caravan'],
             ],
             num: [1],
           },
@@ -403,7 +405,10 @@ export const WORLD: ArticleGroup = {
               ['[[good:ship_small|Ship]], [[good:ship_big|Big Ship]]', '{{vision.ship}}'],
               ['Soldier', '{{vision.soldier}}'],
               ['Any other building', '{{vision.building}}'],
-              ['[[good:handcart|Handcart]], [[good:oxcart|Ox Cart]]', '{{vision.cart}}'],
+              [
+                '[[good:handcart|Handcart]], [[good:oxcart|Ox Cart]], [[good:caravan|Caravan]]',
+                '{{vision.cart}}',
+              ],
               ['[[good:catapult|Catapult]]', '{{vision.siege}}'],
               ['Other adults, your animals', '{{vision.adult}}'],
               ['Child', '{{vision.child}}'],
@@ -426,7 +431,7 @@ export const WORLD: ArticleGroup = {
       lead: 'A Scout has no workplace and does nothing without an order.',
       blocks: [
         {
-          p: "He places [[article:roads|signposts]] with no material and claims wild Oxen and Sheep, and with the Saracens Goats too, when he walks past them: [[article:livestock|Livestock]]. He can walk the whole map, signposts don't limit him.",
+          p: "He places [[article:roads|signposts]] with no material and claims wild Oxen and Sheep, and with the Saracens Goats and Camels too, when he walks past them: [[article:livestock|Livestock]]. He can walk the whole map, signposts don't limit him.",
         },
         {
           h: '"Explore"',
@@ -542,7 +547,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|Scout]]',
-                'Walking past, he claims wild Oxen and Sheep, with the Saracens Goats too, and the animals of an enemy. Those a little further away scatter',
+                'Walking past, he claims wild Oxen and Sheep, with the Saracens Goats and Camels too, and the animals of an enemy. Those a little further away scatter',
                 'claim {{livestock.captureRange}}, scatter {{livestock.scatterRange}}',
               ],
               [
@@ -573,6 +578,10 @@ export const WORLD: ArticleGroup = {
                 '[[good:goats|Goat]] (Saracens)',
                 '{{livestock.goatsLeather}} [[good:leather|Leather]], {{livestock.goatsMeat}} [[good:meat|Meat]]',
               ],
+              [
+                '[[good:camels|Camel]] (Saracens)',
+                '{{livestock.camelsLeather}} [[good:leather|Leather]], {{livestock.camelsMeat}} [[good:meat|Meat]]',
+              ],
             ],
             foot: "You pick the species in the Stock Farmer's production. What a young animal costs and takes, and how many goods the farm holds, is on the [[building:work_animal_farm|Cattle Farm]] card.",
           },
@@ -587,7 +596,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saracens',
         },
         {
-          p: 'The Saracens have the best farm. Each species has its own {{livestock.farmHerd}} places on it, and one feeding by their [[job:breeder|Stock Farmer]] gives a young one to every species that has a pair: sheep, cattle and [[good:goats|Goats]] make three young for the price of one. Only their [[job:scout|Scout]] claims Goats. A Saracen Stock Farmer first slaughters the surplus in every herd, largest first, and then feeds. A new Saracen Stock Farmer starts on every species, and a species switched off in his production does not breed.',
+          p: 'The Saracens have the best farm. Each species has its own {{livestock.farmHerd}} places on it, and one feeding by their [[job:breeder|Stock Farmer]] gives a young one to every species that has a pair: sheep, cattle, [[good:goats|Goats]] and [[good:camels|Camels]] make four young for the price of one. Only their [[job:scout|Scout]] claims Goats and Camels. A Saracen Stock Farmer first slaughters the surplus in every herd, largest first, and then feeds. A new Saracen Stock Farmer starts on every species, and a species switched off in his production does not breed.',
         },
         {
           h: 'Cattle Farm status',

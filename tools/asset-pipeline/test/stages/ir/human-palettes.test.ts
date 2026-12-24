@@ -138,6 +138,12 @@ describe('buildHumanPalettes', () => {
     expect(lane.jobChanges[0]).toEqual({ tribe: 1, job: 25, recipe: 'vik_man_changejob' });
   });
 
+  it("carries the caravan's recipe when the pack has one", async () => {
+    const caravan = { name: 'good_caravan', patches: [ramp(15, 'colors grey')] };
+    const lane = await buildHumanPalettes(sources({ recipes: [...recipes(), caravan] }));
+    expect(lane.cartRecipes.caravan).toBe('good_caravan');
+  });
+
   it('points gold and coin at a copy of the gold recipe painting the gold ramp', async () => {
     const goldRecipe = { name: 'good_gold', patches: [ramp(14, 'colors grey'), ramp(15, 'colors grey')] };
     const goods = [

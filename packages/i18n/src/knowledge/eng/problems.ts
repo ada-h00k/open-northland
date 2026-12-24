@@ -92,7 +92,7 @@ export const PROBLEMS: ArticleGroup = {
             ],
             [
               "An Ox Cart won't move",
-              'Status "Waiting for its draught animal" means it lacks an Ox. It takes an [[good:cattle|Ox]] only from outside the pair, so you need {{draught.keptPlusOne}} adults at one Cattle Farm or {{draught.keptPlusOne}} outside a farm: [[article:vehicles|Vehicles and Ships]].',
+              'Status "Waiting for its draught animal" means it lacks an Ox, or a Caravan its Camel. It takes an [[good:cattle|Ox]] only from outside the pair, so you need {{draught.keptPlusOne}} adults at one Cattle Farm or {{draught.keptPlusOne}} outside a farm: [[article:vehicles|Vehicles and Ships]].',
             ],
           ],
         },

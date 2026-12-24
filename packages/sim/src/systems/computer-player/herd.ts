@@ -16,11 +16,13 @@ import { livestockGoodOfTribe } from '../readviews/index.js';
  *  farm cannot breed the species and the clothing made from it stops. */
 export const HERD_PAIR = 2;
 
+/** The species goods whose slaughter gives leather, by content id; a nation breeds the ones it may keep. */
+export const LEATHER_SPECIES = ['cattle', 'goats', 'camels'] as const;
+
 /**
  * Which species the seat keeps at least a {@link HERD_PAIR} of (owner ruling): both, only cattle (the
  * leather for shoes and leather armour), only sheep (the wool for tunics), or none, when the animal farm and
- * the tailors stop. Goats count with the cattle for a seat whose nation keeps them: a slaughtered goat
- * gives what an ox gives.
+ * the tailors stop. A nation's other {@link LEATHER_SPECIES} count with the cattle.
  */
 export type HerdKept = 'both' | 'cattle' | 'sheep' | 'none';
 
@@ -35,15 +37,15 @@ export function seatHerdKept(world: World, ctx: SystemContext, player: number): 
   const sheepGood = goodTypeByContentId(ctx.content, 'sheep')?.typeId;
   const cattleGood = goodTypeByContentId(ctx.content, 'cattle')?.typeId;
   if (sheepGood === undefined || cattleGood === undefined) return 'both';
-  const goats = goodTypeByContentId(ctx.content, 'goats')?.typeId;
-  const goatsGood = goats !== undefined && seatKeepsSpecies(world, ctx, player, goats) ? goats : undefined;
   let sheep = 0;
-  let cattle = 0;
-  let goatCount = 0;
+  const leather = new Map<number, number>([[cattleGood, 0]]);
+  for (const id of LEATHER_SPECIES) {
+    const good = goodTypeByContentId(ctx.content, id)?.typeId;
+    if (good !== undefined && seatKeepsSpecies(world, ctx, player, good)) leather.set(good, 0);
+  }
   const count = (good: number | null): void => {
     if (good === sheepGood) sheep += 1;
-    else if (good === cattleGood) cattle += 1;
-    else if (good !== null && good === goatsGood) goatCount += 1;
+    else if (good !== null && leather.has(good)) leather.set(good, (leather.get(good) ?? 0) + 1);
   };
   const freeStock = freeStockOf(world, player);
   for (let i = 0; i < freeStock.length; i++) {
@@ -64,7 +66,7 @@ export function seatHerdKept(world: World, ctx: SystemContext, player: number): 
     }
   }
   const keepsSheep = sheep >= HERD_PAIR;
-  const keepsCattle = cattle >= HERD_PAIR || goatCount >= HERD_PAIR;
+  const keepsCattle = [...leather.values()].some((count) => count >= HERD_PAIR);
   if (keepsSheep && keepsCattle) return 'both';
   if (keepsCattle) return 'cattle';
   return keepsSheep ? 'sheep' : 'none';

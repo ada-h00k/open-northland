@@ -1173,6 +1173,8 @@ export const plGame = {
         handcart: 'Wózki Ręczne',
         cart_no_ox: 'Wozy',
         oxcart: 'Zaprzęgi',
+        caravan_no_camel: 'Juki',
+        caravan: 'Karawany',
         ship_small: 'Statki',
         ship_big: 'Statki Handlowe',
         catapult: 'Katapulty',

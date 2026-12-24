@@ -109,14 +109,14 @@ export const WORLD: ArticleGroup = {
       lead: 'Un veicolo senza comandante non va da nessuna parte. La nave porta più persone, la grande nave più beni.',
       blocks: [
         {
-          p: 'La scheda di ogni veicolo indica stiva, posti passeggeri, salute e costo: [[vehicle:handcart|Carretto a mano]], [[vehicle:oxcart|Carro di buoi]], [[vehicle:ship_small|Nave]], [[vehicle:ship_big|Grande nave]], [[vehicle:catapult|Catapulta]]. Quale bottega produce cosa è indicato sulle schede della [[building:work_joinery_02|Bottega del carpentiere 3]] e [[building:work_joinery_03|4]].',
+          p: 'La scheda di ogni veicolo indica stiva, posti passeggeri, salute e costo: [[vehicle:handcart|Carretto a mano]], [[vehicle:oxcart|Carro di buoi]], [[vehicle:caravan|Carovana]], [[vehicle:ship_small|Nave]], [[vehicle:ship_big|Grande nave]], [[vehicle:catapult|Catapulta]]. Quale bottega produce cosa è indicato sulle schede della [[building:work_joinery_02|Bottega del carpentiere 3]] e [[building:work_joinery_03|4]].',
         },
         {
           table: {
             head: ['Veicolo', 'Chi sale a bordo'],
             rows: [
               [
-                '[[good:handcart|Carretto a mano]], [[good:oxcart|Carro di buoi]]',
+                '[[good:handcart|Carretto a mano]], [[good:oxcart|Carro di buoi]], [[good:caravan|Carovana]]',
                 '[[job:carrier|Trasportatore]], [[job:trader|Mercante]]',
               ],
               ['[[good:ship_small|Nave]], [[good:ship_big|Grande nave]]', 'qualsiasi adulto'],
@@ -138,6 +138,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'Il [[good:handcart|Carretto a mano]] è adatto ai percorsi brevi, il [[good:oxcart|Carro di buoi]] a quelli lunghi: porta {{haul.oxcart}} unità e rallenta appena quando è carico.',
+            'I Saraceni costruiscono anche la [[good:caravan|Carovana]], un cammello con il basto, al prezzo di un carro di buoi. Porta {{haul.caravan}} unità e a pieno carico va solo il {{vehicle.caravanLoss}}% più piano.',
             'Dai ai [[job:carrier|trasportatori]] i carretti a mano: nei brevi tragitti tra gli edifici spostano più beni nello stesso tempo.',
             'Dai ai [[job:trader|mercanti]] i carri di buoi: sulle lunghe rotte commerciali trasportano di più. Dove sta il confine: [[article:trade|Commercio]].',
           ],
@@ -151,6 +152,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               ['[[good:handcart|Carretto a mano]]', '{{pace.cartRoad}}', '{{pace.handcartRoadFull}}'],
               ['[[good:oxcart|Carro di buoi]]', '{{pace.cartRoad}}', '{{pace.oxcartRoadFull}}'],
+              ['[[good:caravan|Carovana]] (Saraceni)', '{{pace.cartRoad}}', '{{pace.caravanRoadFull}}'],
               ['[[good:catapult|Catapulta]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
@@ -222,7 +224,7 @@ export const WORLD: ArticleGroup = {
           h: 'Un bue per il carro di buoi',
         },
         {
-          p: 'Un carro di buoi finito aspetta il suo animale da tiro e prende il [[good:cattle|Bue]] adulto più vicino sulla stessa terraferma. Ogni allevamento tiene per sé {{draught.kept}} buoi adulti e lo stesso numero resta in una mandria senza allevamento, quindi il carro di buoi riceve solo un bue oltre quel numero. Una [[good:goats|Capra]] non tira il carro di buoi.',
+          p: 'Un carro di buoi finito aspetta il suo animale da tiro e prende il [[good:cattle|Bue]] adulto più vicino sulla stessa terraferma. Ogni allevamento tiene per sé {{draught.kept}} buoi adulti e lo stesso numero resta in una mandria senza allevamento, quindi il carro di buoi riceve solo un bue oltre quel numero. Una [[good:caravan|Carovana]] aspetta allo stesso modo un [[good:camels|Cammello]]. Una [[good:goats|Capra]] non tira nulla.',
         },
         {
           h: 'Navi',
@@ -234,9 +236,13 @@ export const WORLD: ArticleGroup = {
               [
                 '[[good:ship_small|Nave]]',
                 '{{vehicle.shipSlots}}',
-                'Carretto a mano, Carro di buoi, Catapulta',
+                'Carretto a mano, Carro di buoi, Carovana, Catapulta',
               ],
-              ['[[good:ship_big|Grande nave]]', '{{vehicle.bigShipSlots}}', 'Carretto a mano, Carro di buoi'],
+              [
+                '[[good:ship_big|Grande nave]]',
+                '{{vehicle.bigShipSlots}}',
+                'Carretto a mano, Carro di buoi, Carovana',
+              ],
             ],
             num: [1],
           },
@@ -423,7 +429,10 @@ export const WORLD: ArticleGroup = {
               ['[[good:ship_small|Nave]], [[good:ship_big|Grande nave]]', '{{vision.ship}}'],
               ['Soldato', '{{vision.soldier}}'],
               ['Qualsiasi altro edificio', '{{vision.building}}'],
-              ['[[good:handcart|Carretto a mano]], [[good:oxcart|Carro di buoi]]', '{{vision.cart}}'],
+              [
+                '[[good:handcart|Carretto a mano]], [[good:oxcart|Carro di buoi]], [[good:caravan|Carovana]]',
+                '{{vision.cart}}',
+              ],
               ['[[good:catapult|Catapulta]]', '{{vision.siege}}'],
               ['Altri adulti, i tuoi animali', '{{vision.adult}}'],
               ['Bambino', '{{vision.child}}'],
@@ -446,7 +455,7 @@ export const WORLD: ArticleGroup = {
       lead: 'Un esploratore non ha un luogo di lavoro e non fa nulla senza un ordine.',
       blocks: [
         {
-          p: 'Piazza [[article:roads|cartelli indicatori]] senza materiali e reclama buoi e pecore selvatici, e presso i Saraceni anche capre, quando ci passa accanto: [[article:livestock|Bestiame]]. Può percorrere tutta la mappa, i cartelli indicatori non lo limitano.',
+          p: 'Piazza [[article:roads|cartelli indicatori]] senza materiali e reclama buoi e pecore selvatici, e presso i Saraceni anche capre e cammelli, quando ci passa accanto: [[article:livestock|Bestiame]]. Può percorrere tutta la mappa, i cartelli indicatori non lo limitano.',
         },
         {
           h: '«Esplora»',
@@ -566,7 +575,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|Esploratore]]',
-                "Passando, reclama buoi e pecore selvatici, presso i Saraceni anche capre, e gli animali di un nemico. Quelli un po' più lontani si disperdono",
+                "Passando, reclama buoi e pecore selvatici, presso i Saraceni anche capre e cammelli, e gli animali di un nemico. Quelli un po' più lontani si disperdono",
                 'reclamo {{livestock.captureRange}}, dispersione {{livestock.scatterRange}}',
               ],
               [
@@ -597,6 +606,10 @@ export const WORLD: ArticleGroup = {
                 '[[good:goats|Capra]] (Saraceni)',
                 '{{livestock.goatsLeather}} [[good:leather|Cuoio]], {{livestock.goatsMeat}} [[good:meat|Carne]]',
               ],
+              [
+                '[[good:camels|Cammello]] (Saraceni)',
+                '{{livestock.camelsLeather}} [[good:leather|Cuoio]], {{livestock.camelsMeat}} [[good:meat|Carne]]',
+              ],
             ],
             foot: "Scegli le specie nella produzione dell'allevatore. Quanto costa e cosa richiede un piccolo, e quanti beni contiene l'allevamento, è indicato sulla scheda dell'[[building:work_animal_farm|Allevamento]].",
           },
@@ -611,7 +624,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saraceni',
         },
         {
-          p: "I Saraceni hanno il miglior allevamento. Ogni specie vi ha i propri {{livestock.farmHerd}} posti, e un solo foraggiamento del loro [[job:breeder|Allevatore]] dà un piccolo a ogni specie che ha una coppia: pecore, buoi e [[good:goats|capre]] fanno tre piccoli al prezzo di uno. Solo il loro [[job:scout|Esploratore]] reclama le capre. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
+          p: "I Saraceni hanno il miglior allevamento. Ogni specie vi ha i propri {{livestock.farmHerd}} posti, e un solo foraggiamento del loro [[job:breeder|Allevatore]] dà un piccolo a ogni specie che ha una coppia: pecore, buoi, [[good:goats|capre]] e [[good:camels|cammelli]] fanno quattro piccoli al prezzo di uno. Solo il loro [[job:scout|Esploratore]] reclama capre e cammelli. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
         },
         {
           h: "Stato dell'allevamento",

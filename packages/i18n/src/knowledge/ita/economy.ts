@@ -582,7 +582,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Carretto',
         },
         {
-          p: 'Con un carretto un trasportatore porta a ogni viaggio quanto contiene il carretto: [[vehicle:handcart|carretto a mano]], [[vehicle:oxcart|carro di buoi]]. Quanto un carico rallenta un carretto: [[article:vehicles|Veicoli e navi]].',
+          p: 'Con un carretto un trasportatore porta a ogni viaggio quanto contiene il carretto: [[vehicle:handcart|carretto a mano]], [[vehicle:oxcart|carro di buoi]], [[vehicle:caravan|Carovana]]. Quanto un carico rallenta un carretto: [[article:vehicles|Veicoli e navi]].',
         },
         {
           list: [
@@ -989,7 +989,7 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Mani', '{{trade.handsSeconds}} s'],
               ['[[good:handcart|Carretto a mano]]', '{{trade.handcartSeconds}} s'],
-              ['[[good:oxcart|Carro di buoi]]', '{{trade.oxcartSeconds}} s'],
+              ['[[good:oxcart|Carro di buoi]], [[good:caravan|Carovana]]', '{{trade.oxcartSeconds}} s'],
             ],
             num: [1],
             foot: 'La capacità di un carretto è indicata nella sua scheda, il suo rallentamento in [[article:vehicles|Veicoli e navi]].',

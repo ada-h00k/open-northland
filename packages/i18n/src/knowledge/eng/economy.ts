@@ -572,7 +572,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Cart',
         },
         {
-          p: 'With a cart a Carrier takes as much per trip as the cart holds: [[vehicle:handcart|Handcart]], [[vehicle:oxcart|Ox Cart]]. How much a load slows a cart: [[article:vehicles|Vehicles and Ships]].',
+          p: 'With a cart a Carrier takes as much per trip as the cart holds: [[vehicle:handcart|Handcart]], [[vehicle:oxcart|Ox Cart]], [[vehicle:caravan|Caravan]]. How much a load slows a cart: [[article:vehicles|Vehicles and Ships]].',
         },
         {
           list: [
@@ -946,7 +946,7 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Hands', '{{trade.handsSeconds}} s'],
               ['[[good:handcart|Handcart]]', '{{trade.handcartSeconds}} s'],
-              ['[[good:oxcart|Ox Cart]]', '{{trade.oxcartSeconds}} s'],
+              ['[[good:oxcart|Ox Cart]], [[good:caravan|Caravan]]', '{{trade.oxcartSeconds}} s'],
             ],
             num: [1],
             foot: "A cart's capacity is on its card, and its speed loss in [[article:vehicles|Vehicles and Ships]].",

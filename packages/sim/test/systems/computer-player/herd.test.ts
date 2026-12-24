@@ -91,13 +91,13 @@ describe('the livestock a computer seat keeps', () => {
     placeAnimal(sim, 4, 4, SEAT);
     placeAnimal(sim, 5, 4, SEAT);
     // Cattle only: both breeders on cattle, and the tailors sew leather armour in the tunics' place.
-    expect(plans().work_animal_farm).toEqual({ seats: [['cattle', 'goats']] });
+    expect(plans().work_animal_farm).toEqual({ seats: [['cattle', 'goats', 'camels']] });
     expect(firstWant()).toEqual(['armor_leather']);
 
     placeSheep(sim, 6, 4, SEAT);
     placeSheep(sim, 7, 4, SEAT);
     // Both: one breeder of each, tunics for the army.
-    expect(plans().work_animal_farm).toEqual({ seats: [['sheep'], ['cattle', 'goats']] });
+    expect(plans().work_animal_farm).toEqual({ seats: [['sheep'], ['cattle', 'goats', 'camels']] });
     expect(firstWant()).toEqual(['armor_wool']);
   });
 
@@ -110,7 +110,7 @@ describe('the livestock a computer seat keeps', () => {
     const { sim } = farmSeat(content);
     const holds = () => {
       const plans = seatCraftPlans(sim.world, ctxFor(sim, content), SEAT, AI_PROFILES.hard);
-      expect(plans.work_animal_farm).toEqual({ seats: [['sheep', 'cattle', 'goats']] });
+      expect(plans.work_animal_farm).toEqual({ seats: [['sheep', 'cattle', 'goats', 'camels']] });
       expect((plans.work_tailor_01 as StockCraftPlan).wants[0]?.goods).toEqual([
         'armor_leather',
         'armor_wool',

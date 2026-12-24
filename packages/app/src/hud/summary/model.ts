@@ -104,7 +104,7 @@ export const SUMMARY_CATEGORIES: readonly SummaryCategorySpec[] = [
 /** The category an unlisted good falls into. */
 const UNLISTED_CATEGORY: SummaryCategoryId = 'other';
 /** Working stock and live herds are shown by their buildings, not as goods on the bar. */
-export const HIDDEN_GOODS: ReadonlySet<string> = new Set(['water', 'sheep', 'cattle', 'goats']);
+export const HIDDEN_GOODS: ReadonlySet<string> = new Set(['water', 'sheep', 'cattle', 'goats', 'camels']);
 const LISTED_GOODS: ReadonlySet<string> = new Set(SUMMARY_CATEGORIES.flatMap((c) => c.columns.flat()));
 
 export interface SummaryPopulation {

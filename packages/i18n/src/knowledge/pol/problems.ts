@@ -92,7 +92,7 @@ export const PROBLEMS: ArticleGroup = {
             ],
             [
               'Zaprzęg stoi',
-              'Stan "Czeka na zwierzę pociągowe" znaczy, że brakuje Wołu. Zaprzęg zabierze [[good:cattle|Wołu]] tylko spoza pary, więc potrzebne są {{draught.keptPlusOne}} dorosłe sztuki w jednej Fermie albo {{draught.keptPlusOne}} poza Fermą: [[article:vehicles|Pojazdy i statki]].',
+              'Stan "Czeka na zwierzę pociągowe" znaczy, że brakuje Wołu, a w Karawanie Wielbłąda. Zaprzęg zabierze [[good:cattle|Wołu]] tylko spoza pary, więc potrzebne są {{draught.keptPlusOne}} dorosłe sztuki w jednej Fermie albo {{draught.keptPlusOne}} poza Fermą: [[article:vehicles|Pojazdy i statki]].',
             ],
           ],
         },

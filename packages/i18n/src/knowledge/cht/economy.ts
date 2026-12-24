@@ -523,7 +523,7 @@ export const ECONOMY: ArticleGroup = {
           h: '車輛',
         },
         {
-          p: '有車時，搬運工每趟搬的份數等於車的容量：[[vehicle:handcart|手推車]]、[[vehicle:oxcart|牛車]]。車載貨後減速多少：[[article:vehicles|載具與船隻]]。',
+          p: '有車時，搬運工每趟搬的份數等於車的容量：[[vehicle:handcart|手推車]]、[[vehicle:oxcart|牛車]]、[[vehicle:caravan|駱駝商隊]]。車載貨後減速多少：[[article:vehicles|載具與船隻]]。',
         },
         {
           list: [
@@ -878,7 +878,7 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['手拿', '{{trade.handsSeconds}}秒'],
               ['[[good:handcart|手推車]]', '{{trade.handcartSeconds}}秒'],
-              ['[[good:oxcart|牛車]]', '{{trade.oxcartSeconds}}秒'],
+              ['[[good:oxcart|牛車]]、[[good:caravan|駱駝商隊]]', '{{trade.oxcartSeconds}}秒'],
             ],
             num: [1],
             foot: '車的容量見其卡片，減速見[[article:vehicles|載具與船隻]]。',

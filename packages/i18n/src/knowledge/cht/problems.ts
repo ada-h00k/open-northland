@@ -92,7 +92,7 @@ export const PROBLEMS: ArticleGroup = {
             ],
             [
               '牛車不動',
-              '狀態「等待役畜」表示缺牛。牛車只牽一對以外的[[good:cattle|牛]]，所以一座畜牧場要有{{draught.keptPlusOne}}頭成年牲畜，或畜牧場外有{{draught.keptPlusOne}}頭：[[article:vehicles|載具與船隻]]。',
+              '狀態「等待役畜」表示缺牛，駱駝商隊則缺駱駝。牛車只牽一對以外的[[good:cattle|牛]]，所以一座畜牧場要有{{draught.keptPlusOne}}頭成年牲畜，或畜牧場外有{{draught.keptPlusOne}}頭：[[article:vehicles|載具與船隻]]。',
             ],
           ],
         },

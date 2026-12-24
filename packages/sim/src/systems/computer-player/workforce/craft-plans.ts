@@ -1,6 +1,6 @@
 import type { EconomicSide } from '../../../components/index.js';
 import { TRADE_SHIP_ID } from '../colony/sea/trade-ship.js';
-import type { HerdKept } from '../herd.js';
+import { type HerdKept, LEATHER_SPECIES } from '../herd.js';
 import { type JoineryRole, ROLE_JOINERY_ID } from '../joinery-role.js';
 import {
   ARMY_RESERVE_UNITS,
@@ -527,8 +527,8 @@ export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
   },
   work_mason_hut_01: { seats: [['pillar', 'ornament']] },
   // Both breeders raise cattle for the leather of shoes and leather armour (owner ruling, iron arms), and the
-  // goats of a nation that keeps them, which give what an ox gives.
-  work_animal_farm: { seats: [['cattle', 'goats']] },
+  // other leather species of a nation that keeps them.
+  work_animal_farm: { seats: [LEATHER_SPECIES] },
   work_tailor_00: IRON_ARMS_TAILOR,
   work_tailor_01: IRON_ARMS_TAILOR,
   work_bakery_01: { seats: [['bread']] },
@@ -651,7 +651,7 @@ export const EASY_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
  * tunics and shoes, never leather armour.
  */
 export const NATURAL_ARMS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
-  work_animal_farm: { seats: [['sheep'], ['cattle', 'goats']] },
+  work_animal_farm: { seats: [['sheep'], LEATHER_SPECIES] },
   work_tailor_00: TUNIC_TAILOR,
   work_tailor_01: TUNIC_TAILOR,
 };
@@ -672,7 +672,7 @@ export const IRON_WEAPONS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
 export const HERD_CRAFT_PLANS: Readonly<Record<HerdKept, Readonly<Record<string, CraftPlan>>>> = {
   both: {},
   none: {},
-  cattle: { work_animal_farm: { seats: [['cattle', 'goats']] } },
+  cattle: { work_animal_farm: { seats: [LEATHER_SPECIES] } },
   sheep: {
     work_animal_farm: { seats: [['sheep']] },
     work_tailor_00: TUNIC_TAILOR,
@@ -705,7 +705,7 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
   // Every species it may keep, whatever its side and herd: a species without a pair costs the feeding
   // nothing, and a stray of it is taken in only while a breeder tends it.
   everyPair: {
-    work_animal_farm: { seats: [['sheep', 'cattle', 'goats']] },
+    work_animal_farm: { seats: [['sheep', ...LEATHER_SPECIES]] },
     work_tailor_00: HUSBANDRY_TAILOR,
     work_tailor_01: HUSBANDRY_TAILOR,
   },

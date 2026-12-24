@@ -523,7 +523,7 @@ export const ECONOMY: ArticleGroup = {
           h: '车辆',
         },
         {
-          p: '有车时，搬运工每趟装满整车：[[vehicle:handcart|手推车]]、[[vehicle:oxcart|牛车]]。载货后车会减速多少：[[article:vehicles|载具与船只]]。',
+          p: '有车时，搬运工每趟装满整车：[[vehicle:handcart|手推车]]、[[vehicle:oxcart|牛车]]、[[vehicle:caravan|骆驼商队]]。载货后车会减速多少：[[article:vehicles|载具与船只]]。',
         },
         {
           list: [
@@ -878,7 +878,7 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['手拿', '{{trade.handsSeconds}}秒'],
               ['[[good:handcart|手推车]]', '{{trade.handcartSeconds}}秒'],
-              ['[[good:oxcart|牛车]]', '{{trade.oxcartSeconds}}秒'],
+              ['[[good:oxcart|牛车]]、[[good:caravan|骆驼商队]]', '{{trade.oxcartSeconds}}秒'],
             ],
             num: [1],
             foot: '车的容量见其卡片，减速见[[article:vehicles|载具与船只]]。',

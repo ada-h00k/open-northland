@@ -81,14 +81,14 @@ export const WORLD: ArticleGroup = {
       lead: '沒有指揮官，載具哪裡也去不了。船載人更多，大船載貨更多。',
       blocks: [
         {
-          p: '每種載具的貨艙、乘客座位、生命值和成本見其卡片：[[vehicle:handcart|手推車]]、[[vehicle:oxcart|牛車]]、[[vehicle:ship_small|船]]、[[vehicle:ship_big|大船]]、[[vehicle:catapult|投石機]]。哪座工坊造什麼，見[[building:work_joinery_02|三級木匠坊]]和[[building:work_joinery_03|四級木匠坊]]的卡片。',
+          p: '每種載具的貨艙、乘客座位、生命值和成本見其卡片：[[vehicle:handcart|手推車]]、[[vehicle:oxcart|牛車]]、[[vehicle:caravan|駱駝商隊]]、[[vehicle:ship_small|船]]、[[vehicle:ship_big|大船]]、[[vehicle:catapult|投石機]]。哪座工坊造什麼，見[[building:work_joinery_02|三級木匠坊]]和[[building:work_joinery_03|四級木匠坊]]的卡片。',
         },
         {
           table: {
             head: ['載具', '誰能上'],
             rows: [
               [
-                '[[good:handcart|手推車]]、[[good:oxcart|牛車]]',
+                '[[good:handcart|手推車]]、[[good:oxcart|牛車]]、[[good:caravan|駱駝商隊]]',
                 '[[job:carrier|搬運工]]、[[job:trader|商人]]',
               ],
               ['[[good:ship_small|船]]、[[good:ship_big|大船]]', '任何成人'],
@@ -110,6 +110,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             '[[good:handcart|手推車]]適合短途，[[good:oxcart|牛車]]適合長途：它能裝{{haul.oxcart}}件，裝滿後幾乎不減速。',
+            '撒拉遜人還能造[[good:caravan|駱駝商隊]]：一頭背著馱鞍的駱駝，造價與牛車相同。它能裝{{haul.caravan}}件，滿載時只慢{{vehicle.caravanLoss}}%。',
             '給[[job:carrier|搬運工]]配手推車：在建築之間的短途往返中，同樣時間能運更多。',
             '給[[job:trader|商人]]配牛車：在長途貿易路線上能運更多。路線多長才划算：[[article:trade|貿易]]。',
           ],
@@ -123,6 +124,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               ['[[good:handcart|手推車]]', '{{pace.cartRoad}}', '{{pace.handcartRoadFull}}'],
               ['[[good:oxcart|牛車]]', '{{pace.cartRoad}}', '{{pace.oxcartRoadFull}}'],
+              ['[[good:caravan|駱駝商隊]]（撒拉遜人）', '{{pace.cartRoad}}', '{{pace.caravanRoadFull}}'],
               ['[[good:catapult|投石機]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
@@ -188,7 +190,7 @@ export const WORLD: ArticleGroup = {
           h: '牛車用牛',
         },
         {
-          p: '造好的牛車會等待役畜，牽走同一陸地上最近的成年[[good:cattle|牛]]。每座畜牧場給自己保留{{draught.kept}}頭成年牛，沒有畜牧場的牛群也保留這麼多，所以牛車只能牽走超出這個數的牛。[[good:goats|山羊]]不拉牛車。',
+          p: '造好的牛車會等待役畜，牽走同一陸地上最近的成年[[good:cattle|牛]]。每座畜牧場給自己保留{{draught.kept}}頭成年牛，沒有畜牧場的牛群也保留這麼多，所以牛車只能牽走超出這個數的牛。[[good:caravan|駱駝商隊]]同樣等待一頭[[good:camels|駱駝]]。[[good:goats|山羊]]什麼都不拉。',
         },
         {
           h: '船隻',
@@ -197,8 +199,8 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['船隻', '載具位', '可載載具'],
             rows: [
-              ['[[good:ship_small|船]]', '{{vehicle.shipSlots}}', '手推車、牛車、投石機'],
-              ['[[good:ship_big|大船]]', '{{vehicle.bigShipSlots}}', '手推車、牛車'],
+              ['[[good:ship_small|船]]', '{{vehicle.shipSlots}}', '手推車、牛車、駱駝商隊、投石機'],
+              ['[[good:ship_big|大船]]', '{{vehicle.bigShipSlots}}', '手推車、牛車、駱駝商隊'],
             ],
             num: [1],
           },
@@ -361,7 +363,10 @@ export const WORLD: ArticleGroup = {
               ['[[good:ship_small|船]]、[[good:ship_big|大船]]', '{{vision.ship}}'],
               ['士兵', '{{vision.soldier}}'],
               ['其他建築', '{{vision.building}}'],
-              ['[[good:handcart|手推車]]、[[good:oxcart|牛車]]', '{{vision.cart}}'],
+              [
+                '[[good:handcart|手推車]]、[[good:oxcart|牛車]]、[[good:caravan|駱駝商隊]]',
+                '{{vision.cart}}',
+              ],
               ['[[good:catapult|投石機]]', '{{vision.siege}}'],
               ['其餘成人、你的動物', '{{vision.adult}}'],
               ['兒童', '{{vision.child}}'],
@@ -384,7 +389,7 @@ export const WORLD: ArticleGroup = {
       lead: '偵察兵沒有工作地點，沒有命令就什麼也不做。',
       blocks: [
         {
-          p: '他不花材料豎立[[article:roads|路標]]，從野生牛和綿羊身旁走過就能收服它們，撒拉遜人的偵察兵還能收服山羊：[[article:livestock|畜牧]]。他不受路標限制，可走遍全圖。',
+          p: '他不花材料豎立[[article:roads|路標]]，從野生牛和綿羊身旁走過就能收服它們，撒拉遜人的偵察兵還能收服山羊和駱駝：[[article:livestock|畜牧]]。他不受路標限制，可走遍全圖。',
         },
         {
           h: '「探索」',
@@ -494,7 +499,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:scout|偵察兵]]',
-                '經過時收服野生牛和綿羊（撒拉遜人還有山羊），以及敵人的牲畜。稍遠一些的會四散跑開',
+                '經過時收服野生牛和綿羊（撒拉遜人還有山羊和駱駝），以及敵人的牲畜。稍遠一些的會四散跑開',
                 '收服{{livestock.captureRange}}，四散{{livestock.scatterRange}}',
               ],
               [
@@ -525,6 +530,10 @@ export const WORLD: ArticleGroup = {
                 '[[good:goats|山羊]]（撒拉遜人）',
                 '[[good:leather|皮革]]{{livestock.goatsLeather}}份，[[good:meat|肉]]{{livestock.goatsMeat}}份',
               ],
+              [
+                '[[good:camels|駱駝]]（撒拉遜人）',
+                '[[good:leather|皮革]]{{livestock.camelsLeather}}份，[[good:meat|肉]]{{livestock.camelsMeat}}份',
+              ],
             ],
             foot: '畜牧師的生產選擇決定養哪些牲畜。幼崽的成本和時長，以及畜牧場能存多少貨物，見[[building:work_animal_farm|畜牧場]]的卡片。',
           },
@@ -539,7 +548,7 @@ export const WORLD: ArticleGroup = {
           h: '撒拉遜人',
         },
         {
-          p: '撒拉遜人的畜牧場最好。每種牲畜在那裡各有{{livestock.farmHerd}}個位置，他們的[[job:breeder|畜牧師]]餵一次，每種湊成一對的牲畜都生一隻幼崽：綿羊、牛和[[good:goats|山羊]]餵一次就生三隻幼崽。只有他們的[[job:scout|偵察兵]]能收服山羊。撒拉遜畜牧師先宰掉各群多出的牲畜，從最大的一群開始，然後再餵養。新的撒拉遜畜牧師一開始養全部牲畜，在他的生產中關掉的牲畜不繁殖。',
+          p: '撒拉遜人的畜牧場最好。每種牲畜在那裡各有{{livestock.farmHerd}}個位置，他們的[[job:breeder|畜牧師]]餵一次，每種湊成一對的牲畜都生一隻幼崽：綿羊、牛、[[good:goats|山羊]]和[[good:camels|駱駝]]餵一次就生四隻幼崽。只有他們的[[job:scout|偵察兵]]能收服山羊和駱駝。撒拉遜畜牧師先宰掉各群多出的牲畜，從最大的一群開始，然後再餵養。新的撒拉遜畜牧師一開始養全部牲畜，在他的生產中關掉的牲畜不繁殖。',
         },
         {
           h: '畜牧場狀態',

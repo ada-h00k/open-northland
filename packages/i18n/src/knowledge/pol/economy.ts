@@ -569,7 +569,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Wóz',
         },
         {
-          p: 'Z wozem Tragarz zabiera na kurs tyle, ile wóz mieści: [[vehicle:handcart|Wózek Ręczny]], [[vehicle:oxcart|Zaprzęg]]. Ile wóz zwalnia z ładunkiem: [[article:vehicles|Pojazdy i statki]].',
+          p: 'Z wozem Tragarz zabiera na kurs tyle, ile wóz mieści: [[vehicle:handcart|Wózek Ręczny]], [[vehicle:oxcart|Zaprzęg]], [[vehicle:caravan|Karawana]]. Ile wóz zwalnia z ładunkiem: [[article:vehicles|Pojazdy i statki]].',
         },
         {
           list: [
@@ -949,7 +949,7 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Ręce', '{{trade.handsSeconds}} s'],
               ['[[good:handcart|Wózek Ręczny]]', '{{trade.handcartSeconds}} s'],
-              ['[[good:oxcart|Zaprzęg]]', '{{trade.oxcartSeconds}} s'],
+              ['[[good:oxcart|Zaprzęg]], [[good:caravan|Karawana]]', '{{trade.oxcartSeconds}} s'],
             ],
             num: [1],
             foot: 'Pojemność wozu podaje jego karta, a spowolnienie [[article:vehicles|Pojazdy i statki]].',

@@ -148,4 +148,10 @@ describe('pairVehicleGoods', () => {
     expect(paired.map((g) => g.vehicleHouse)).toEqual([undefined, undefined, 46]);
     expect(paired[0]).toBe(goods[0]); // an unpaired good keeps its identity
   });
+
+  it('pairs a good the defines do not know with the vehicle house of its name', () => {
+    const yard = BuildingType.parse({ ...catapultYard, typeId: 58, id: 'caravan', vehicleType: 9 });
+    const paired = pairVehicleGoods([good(81, 'caravan'), good(80, 'camels')], [catapultYard, yard]);
+    expect(paired.map((g) => g.vehicleHouse)).toEqual([58, undefined]);
+  });
 });

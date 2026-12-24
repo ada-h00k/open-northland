@@ -27,6 +27,7 @@ export function checkHumanPalettes(set: ContentSet): string[] {
   for (const [tier, name] of lane.armorRecipes.entries()) recipe(name, `armor tier ${tier}`);
   recipe(lane.cartRecipes.handcart, 'handcart');
   recipe(lane.cartRecipes.oxcart, 'ox cart');
+  if (lane.cartRecipes.caravan !== undefined) recipe(lane.cartRecipes.caravan, 'caravan');
   const goodTypes = new Set(set.goods.map((g) => g.typeId));
   for (const g of lane.goodRecipes) {
     recipe(g.recipe, `good ${g.good}`);

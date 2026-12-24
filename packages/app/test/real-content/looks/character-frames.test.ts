@@ -4,7 +4,7 @@ import {
   BUILD_ROAD_ATOMIC,
   BUILD_WALL_ATOMIC,
 } from '@open-northland/content/catalog/atomics';
-import type { WorldTribes } from '@open-northland/content/catalog/civilizations';
+import { SARACEN, type WorldTribes } from '@open-northland/content/catalog/civilizations';
 import {
   JOB_ARCHER_LONG,
   JOB_BUILDER,
@@ -192,11 +192,14 @@ describe.runIf(hasRealIr())('every settler look draws its head', () => {
     expect(gaps.filter((gap) => !UNUSED_INDOOR_CLIPS.some((known) => known.test(gap)))).toEqual([]);
   });
 
+  /** The handcart and the ox cart; the Saracens drive the caravan too. */
+  const CARTS = 2;
+
   it("drives each civilization's carts on its own trader body and heads", () => {
     for (const [tribe, table] of tables) {
       const figure = table?.byJob[JOB_TRADER];
       const drives = Object.entries(figure?.binding.cartDrive ?? {});
-      expect(drives, `tribe ${tribe}`).toHaveLength(2);
+      expect(drives, `tribe ${tribe}`).toHaveLength(tribe === SARACEN ? CARTS + 1 : CARTS);
       for (const [type, drive] of drives) {
         for (const ref of [drive.idle, drive.moving]) {
           for (let facing = 0; facing < FACINGS; facing++) {

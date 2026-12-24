@@ -77,8 +77,12 @@ export const HumanPalettes = z.strictObject({
   players: z.array(PlayerPaletteRecipes),
   /** `human_armor_000`..`004` by `TArmorType`, lower-cased; index = tier. */
   armorRecipes: z.array(z.string()),
-  /** Recipe names a crewed handcart and ox cart apply to their driver, lower-cased. */
-  cartRecipes: z.strictObject({ handcart: z.string(), oxcart: z.string() }),
+  /** Recipe names a crewed cart applies to its driver, lower-cased; the caravan is the pack's own. */
+  cartRecipes: z.strictObject({
+    handcart: z.string(),
+    oxcart: z.string(),
+    caravan: z.string().optional(),
+  }),
   jobChanges: z.array(JobChangePalette),
   goodRecipes: z.array(GoodPaletteRecipe),
 });

@@ -177,6 +177,7 @@ export function extractVehicles(sections: readonly RuleSection[], src: SourceRef
     const draggingAnimalTribe = getInt(sec, 'logicdragginganimaltribe');
     const transformVehicleType = getInt(sec, 'logictransformvehicleType');
     const commanderJob = getInt(sec, 'logiccommander');
+    const fullSpeedLossPct = getInt(sec, 'fullspeedlosspct');
     vehicles.push(
       VehicleType.parse({
         typeId,
@@ -195,6 +196,7 @@ export function extractVehicles(sections: readonly RuleSection[], src: SourceRef
           : {}),
         ...(draggingAnimalTribe !== undefined ? { draggingAnimalTribe } : {}),
         ...(transformVehicleType !== undefined ? { transformVehicleType } : {}),
+        ...(fullSpeedLossPct !== undefined ? { fullSpeedLossPct } : {}),
         hitpoints: VEHICLE_HITPOINTS_BY_TYPE.get(typeId) ?? VEHICLE_HITPOINTS_DEFAULT,
         tribes: vehicleTribeTraits(sec),
         source: makeSource(src, 'vehicletype'),

@@ -283,7 +283,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['profession with most other products', '{{course.commonSeconds}} s'],
               ['[[good:potion_heal_big|Healing Potion]]', '{{course.healSeconds}} s'],
               ['[[good:handcart|Handcart]]', '{{course.handcartSeconds}} s'],
-              ['[[good:oxcart|Ox Cart]]', '{{course.oxcartSeconds}} s'],
+              ['[[good:oxcart|Ox Cart]], [[good:caravan|Caravan]]', '{{course.oxcartSeconds}} s'],
               [
                 '[[good:ship_small|Ship]], [[good:ship_big|Big Ship]], [[good:catapult|Catapult]]',
                 '{{course.shipSeconds}} s',

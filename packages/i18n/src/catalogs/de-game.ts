@@ -1276,6 +1276,8 @@ export const deGame = {
         handcart: 'Handkarren',
         cart_no_ox: 'Ochsenkarrengerüste',
         oxcart: 'Ochsenkarren',
+        caravan_no_camel: 'Packsättel',
+        caravan: 'Karawanen',
         ship_small: 'Schiffe',
         ship_big: 'Große Schiffe',
         catapult: 'Katapulte',

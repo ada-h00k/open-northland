@@ -35,6 +35,9 @@ const OXCART = 2;
 const SHIP_SMALL = 3;
 const SHIP_BIG = 4;
 const CATAPULT = 5;
+const CART_NO_OX = 6;
+const CARAVAN = 8;
+const CARAVAN_NO_CAMEL = 9;
 
 describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => {
   const ir = rawIrUnderTest() as ContentIr;
@@ -85,6 +88,13 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
     expect(Object.keys(binding?.byTribe[EGYPT] ?? {})).toEqual([String(SHIP_SMALL)]);
     expect(binding?.byTribe[EGYPT]?.[SHIP_SMALL]).toEqual(binding?.byTribe[SARACEN]?.[SHIP_SMALL]);
     expect(binding?.fallbackTribe).toBe(VIKING);
+  });
+
+  it("draws the saracen caravan with its camel and, before one comes, as the ox-less cart", () => {
+    const looks = binding?.byTribe[SARACEN];
+    expect(looks?.[CARAVAN]?.layer).toBe('cr_veh_body_camel.camelcart');
+    expect(looks?.[CARAVAN]?.moving).toBeDefined();
+    expect(looks?.[CARAVAN_NO_CAMEL]).toEqual(binding?.byTribe[VIKING]?.[CART_NO_OX]);
   });
 
   it('plays each shot over the attack clip the simulation times that shot by', async () => {

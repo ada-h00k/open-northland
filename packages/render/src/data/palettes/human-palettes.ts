@@ -14,8 +14,8 @@ export const headPaletteBand = (band: number): number => HEAD_BAND_BASE + band;
 const HEX_BYTE_DIGITS = 2;
 const HEX_RADIX = 16;
 
-/** The cart recipes a crewed handcart or ox cart applies to its driver. */
-export type CartRecipe = 'handcart' | 'oxcart';
+/** The recipes a crewed cart applies to its driver. */
+export type CartRecipe = keyof HumanPalettes['cartRecipes'];
 
 /** The palette part of one `[jobbasegraphics]` look: its two bases and its `gfxpaletterandom` recipes. */
 export interface CharacterPalette {
@@ -202,7 +202,7 @@ export class HumanPaletteBook {
   /** {@link jobChangeRecipe} answers by `(tribe, job)` key, the parent chain already followed. */
   private readonly resolvedJobChanges = new Map<number, string | null>();
   private readonly armorRecipes: readonly string[];
-  private readonly cartRecipes: Readonly<Record<CartRecipe, string>>;
+  private readonly cartRecipes: HumanPalettes['cartRecipes'];
   private readonly goodRecipes = new Map<number, string>();
   private readonly rng = new PaletteRng();
   /** The team ramp as the player recipe left it, before a later recipe can repaint its band. */
@@ -307,7 +307,8 @@ export class HumanPaletteBook {
       const recipe = scripted[i];
       if (recipe !== undefined) this.apply(recipe, seed, STAGE_SCRIPTED + i, out);
     }
-    if (identity.cart !== undefined) this.apply(this.cartRecipes[identity.cart], seed, STAGE_CART, out);
+    const cart = identity.cart === undefined ? undefined : this.cartRecipes[identity.cart];
+    if (cart !== undefined) this.apply(cart, seed, STAGE_CART, out);
     if (identity.weaponVenom && look.weapon !== undefined) {
       for (const band of look.weapon.venomBands) envenomBand(bandPalette(out, band), bandStart(band));
     }

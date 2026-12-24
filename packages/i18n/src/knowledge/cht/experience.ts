@@ -261,7 +261,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['職業加大多數其他產品', '{{course.commonSeconds}}秒'],
               ['[[good:potion_heal_big|治療藥水]]', '{{course.healSeconds}}秒'],
               ['[[good:handcart|手推車]]', '{{course.handcartSeconds}}秒'],
-              ['[[good:oxcart|牛車]]', '{{course.oxcartSeconds}}秒'],
+              ['[[good:oxcart|牛車]]、[[good:caravan|駱駝商隊]]', '{{course.oxcartSeconds}}秒'],
               [
                 '[[good:ship_small|船]]、[[good:ship_big|大船]]、[[good:catapult|投石機]]',
                 '{{course.shipSeconds}}秒',

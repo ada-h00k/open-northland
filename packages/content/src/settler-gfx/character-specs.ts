@@ -27,7 +27,7 @@ import {
   WELL_DRAW_ATOMIC,
   WHEAT_HARVEST_ATOMIC,
 } from '../catalog/atomics.js';
-import { VEHICLE_HANDCART, VEHICLE_OXCART } from '../catalog/ids/vehicles.js';
+import { VEHICLE_CARAVAN, VEHICLE_HANDCART, VEHICLE_OXCART } from '../catalog/ids/vehicles.js';
 import {
   JOB_ARCHER,
   JOB_ARCHER_LONG,
@@ -137,9 +137,10 @@ export interface CharacterSpec {
   readonly engaged?: { readonly moving?: string; readonly idle?: string };
 }
 
-/** The trader's `[gfxanimatomic]` actions that stand the handcart and the ox cart it drives. */
+/** The trader's `[gfxanimatomic]` actions that stand the handcart, the ox cart and the caravan it drives. */
 const HANDCART_STAND_ACTION = 2;
 const OXCART_STAND_ACTION = 3;
+const CARAVAN_STAND_ACTION = 4;
 
 /**
  * The builder's one hammer swing, played whole across each build or repair atomic whatever length the
@@ -217,7 +218,7 @@ export const CHARACTER_SPECS = {
   civilian: { ...GENERIC_MAN, gfxJobs: [JOB_CIVILIST], atomics: CIVILIAN_ATOMICS },
   // Outside a cart the trader is a civilian hauling its unit, the original's rule. Driving a cart from
   // inside, the cart draws as the trader with it: `[gfxwalkatomic]` job 25 with the cart good drives,
-  // `[gfxanimatomic]` action 2 (handcart) or 3 (ox cart) stands.
+  // `[gfxanimatomic]` action 2 (handcart), 3 (ox cart) or 4 (caravan) stands.
   trader: {
     ...GENERIC_MAN,
     gfxJobs: [JOB_TRADER, JOB_CIVILIST],
@@ -229,6 +230,10 @@ export const CHARACTER_SPECS = {
       [VEHICLE_OXCART]: {
         seq: 'human_man_z01TraderOx_walk',
         standAction: OXCART_STAND_ACTION,
+      },
+      [VEHICLE_CARAVAN]: {
+        seq: 'human_man_z02TraderCamel_walk',
+        standAction: CARAVAN_STAND_ACTION,
       },
     },
     atomics: CIVILIAN_ATOMICS,

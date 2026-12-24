@@ -27,19 +27,24 @@ export const HANDCART_LIFT_PERCENT = 60;
 export const DRAWN_CART_LIFT_PERCENT = 130;
 const PERCENT = 100;
 
+/** The speed a full cart of `type` loses, in percent: its own (`fullspeedlosspct`), else its kind's. */
+export function fullCartSpeedLossPercent(content: ContentSet, type: VehicleType): number {
+  if (type.fullSpeedLossPct !== undefined) return type.fullSpeedLossPct;
+  return isAnimalDrawnType(content, type)
+    ? DRAWN_CART_FULL_SPEED_LOSS_PERCENT
+    : HANDCART_FULL_SPEED_LOSS_PERCENT;
+}
+
 /**
  * The speed `type` holding `load` units loses, in percent: nothing for an empty cart, a ship or the
- * catapult, else the full-cart loss of its kind times the share of the hold in use, rounded down to
+ * catapult, else {@link fullCartSpeedLossPercent} times the share of the hold in use, rounded down to
  * whole percent.
  */
 export function cartSpeedLossPercent(content: ContentSet, type: VehicleType, load: number): number {
   if (!isCartType(type) || load <= 0) return 0;
   const cap = vehicleLineCap(type);
   if (cap <= 0) return 0;
-  const full = isAnimalDrawnType(content, type)
-    ? DRAWN_CART_FULL_SPEED_LOSS_PERCENT
-    : HANDCART_FULL_SPEED_LOSS_PERCENT;
-  return loadSpeedLossPercent(full, load, cap);
+  return loadSpeedLossPercent(fullCartSpeedLossPercent(content, type), load, cap);
 }
 
 /** The speed a cart whose full hold loses `fullLossPercent` loses holding `load` of `cap`, whole percent. */

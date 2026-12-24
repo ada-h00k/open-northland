@@ -1129,6 +1129,8 @@ export const chsGame = {
         handcart: '手推车',
         cart_no_ox: '牛车框架',
         oxcart: '牛车',
+        caravan_no_camel: '驮鞍',
+        caravan: '骆驼商队',
         ship_small: '船',
         ship_big: '大船',
         catapult: '投石机',

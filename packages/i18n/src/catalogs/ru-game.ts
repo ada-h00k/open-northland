@@ -1261,6 +1261,8 @@ export const ruGame = {
         handcart: 'Ручные тележки',
         cart_no_ox: 'Рамы повозок',
         oxcart: 'Бычьи повозки',
+        caravan_no_camel: 'Вьючные сёдла',
+        caravan: 'Караваны',
         ship_small: 'Корабли',
         ship_big: 'Большие корабли',
         catapult: 'Катапульты',

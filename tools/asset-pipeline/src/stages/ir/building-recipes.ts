@@ -11,17 +11,15 @@ import { vehicleHouseByGood } from '@open-northland/formats/ini';
 
 /**
  * Stamps `vehicleHouse` onto each good whose `logicdefines.inc` partner is a `vehicle`-kind house in
- * the set, so the pairing only names a house the set carries. Every other good is returned as is.
+ * the set, so the pairing only names a house the set carries. A good the pack adds, which those defines do
+ * not know, pairs with the vehicle house of its own name. Every other good is returned as is.
  */
 export function pairVehicleGoods(goods: readonly GoodType[], buildings: readonly BuildingType[]): GoodType[] {
-  const vehicleHouses = new Set(
-    buildings
-      .filter((b) => b.kind === BUILDING_KIND.vehicle && b.vehicleType !== undefined)
-      .map((b) => b.typeId),
-  );
+  const yards = buildings.filter((b) => b.kind === BUILDING_KIND.vehicle && b.vehicleType !== undefined);
+  const vehicleHouses = new Set(yards.map((b) => b.typeId));
   const houseByGood = vehicleHouseByGood();
   return goods.map((g) => {
-    const house = houseByGood.get(g.typeId);
+    const house = houseByGood.get(g.typeId) ?? yards.find((b) => b.id === g.id)?.typeId;
     if (house === undefined || !vehicleHouses.has(house)) return g;
     return GoodType.parse({ ...g, vehicleHouse: house });
   });

@@ -30,6 +30,7 @@ Seven records, ids 1..6 (0 is "none"). `logicdefines.inc` names them `CART_HAND 
 | `vehicleslots` | Carried-vehicle slots: small ship 1, big ship 0. |
 | `logicdragginganimaltribe` | Animal tribe the cart recruits (ox cart without ox: tribe 10). |
 | `logictransformvehicleType` | Type the vehicle becomes when the animal arrives (6 -> 2). |
+| `fullspeedlosspct p` | Open Northland data-pack key, not in the mod: the percent of its speed a cart of the type loses with a full hold, in place of its kind's. IR: `VehicleType.fullSpeedLossPct`. |
 | `tribespeedpct t p`, `tribehitpointspct t p`, `tribepassengerslots t n`, `tribedeckarchers t n` | Open Northland data-pack keys, not in the mod: how the type departs for a vehicle of tribe `t`, its speed and hit points in percent of the type's, its passenger slots and the bowmen who shoot from its deck in place of the type's. The tribe is the yard's nation, or the map vehicle's. IR: `VehicleType.tribes`, keyed by tribe id. |
 
 Hit points (table indexed by type): ship small 5000, ship big 5000, catapult 3000, everything
@@ -46,7 +47,8 @@ flag alone does not single them out). Each vehicle good pairs with a house type 
 (`logicmaintype 6`, `logicvehicletype n`, `logicworker 24 3`; the two ship houses also carry
 `logicignorecontinentsflag 1`). The pairing in the IR follows the shared `VEHICLE_*` suffix of the
 `GOOD_TYPE_` and `HOUSE_TYPE_` defines in `logicdefines.inc` (*inferred*: the original's own join is
-not confirmed; the shipped ids pair 59..63 with 42..46 in order). House 43 (`oxcart`) spawns
+not confirmed; the shipped ids pair 59..63 with 42..46 in order); a good those defines lack, the data
+pack's caravan, pairs with the vehicle house of its own name. House 43 (`oxcart`) spawns
 type 6, the ox-less cart. The worker producing that good:
 
 1. reuses an unfinished vehicle site within hex rings `r < 20` of the work centre, otherwise picks a
@@ -365,7 +367,7 @@ Per node the move period is `max(3, (g*2 + 4) << catapult)` ticks with `g` the 4
 class stored beside the size class in the node record, which is the map's `lmpr` roughness, re-read at
 every node reached, plus a laden cart's drag (Open Northland addition, owner's feature, `drag.ts`):
 a handcart loses up to 40% of its speed and a cart an animal draws (the harnessed form of a type
-with `draggingAnimalTribe`) up to 15%, in proportion to how full the hold is (whole percent,
+with `draggingAnimalTribe`) up to 15%, or what the type's `fullSpeedLossPct` names, in proportion to how full the hold is (whole percent,
 the period lengthened by `loss / (100 - loss)` and rounded to whole ticks), whoever moves it,
 a commander or the carrier or trader pulling it; an empty cart, a ship and the catapult lose nothing; each tick adds `(period + 9999) / period`
 to a per-node counter that completes at 10000, and the map position moves at 5000. A tribe's
@@ -812,5 +814,5 @@ these choices for the holes:
   own sprite, the ox cart with its all-brown `oxcart` palette; the trader or carrier outside walks as a
   civilian with the unit it carries. Each tribe drives on its own trader body and heads; a tribe whose
   trader body draws no driving cycle shows the base tribe's whole figure (approximation: the original
-  falls back along the job chain, not traced). The ox-less cart, ships and
-  the catapult always draw their own sprite.
+  falls back along the job chain, not traced). The data pack's caravan draws the same way: good 81, action 4
+  standing, recipe `good_Caravan`. The ox-less cart, ships and the catapult always draw their own sprite.

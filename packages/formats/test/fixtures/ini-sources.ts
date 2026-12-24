@@ -247,6 +247,17 @@ logicpassenger 25
 logicpassenger 24
 `;
 
+// The data pack's caravan, which names the speed its full hold takes off it.
+export const CARAVAN_INI = `[vehicletype]
+type 8
+name "caravan"
+logicsize 0
+stockslots 35
+fullspeedlosspct 5
+passengerslots 0
+logicpassenger 25
+`;
+
 // Mirrors DataCnmd/types/houses.ini: a `[logichousetype]` keys its id on `logictype` (not `type`) and
 // its name on `debugname`. A storage warden hall (maintype 1), a home with `logichomesize`
 // (maintype 2), a workplace with workers + `logicproduction` outputs (maintype 3), and the well and

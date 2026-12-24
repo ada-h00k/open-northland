@@ -82,8 +82,6 @@ const NO_HOUSES: ReadonlyMap<number, KnowledgeHouse> = new Map();
 
 const PERCENT = 100;
 const NON_GOODS: ReadonlySet<string> = new Set(['anything', 'chest']);
-/** The ox-less cart is a stage of the ox cart, never a vehicle of its own. */
-const UNLISTED_VEHICLES: ReadonlySet<string> = new Set(['cart_no_ox']);
 /** A dish is a meal once it leaves the bakery, so the goods graph runs a meal through its dish. A recipe
  *  input or a bag form naming the meal takes any dish of its kind, so its line keeps the meal's name. */
 const DISH_OF_MEAL: ReadonlyMap<string, string> = new Map([
@@ -508,8 +506,9 @@ function armorRows({ content, goodNameOf }: Joins): KnowledgeArmor[] {
 }
 
 function vehicleRows({ content, typeOfGood, goodNameOf, jobNameByType }: Joins): KnowledgeVehicle[] {
+  // A cart waiting for its draught animal is a stage of the harnessed one, never a vehicle of its own.
   return content.vehicles
-    .filter((v) => !UNLISTED_VEHICLES.has(v.id))
+    .filter((v) => v.draggingAnimalTribe === undefined)
     .map((v) => {
       const good = typeOfGood.get(v.id);
       const ship = systems.isShipVehicle(v);
