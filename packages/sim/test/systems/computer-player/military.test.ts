@@ -459,6 +459,37 @@ describe('military module - the campaign', () => {
     }
   });
 
+  /** A wave of {@link CERTAIN_WAVE} out on the enemy seat, `raiders` then standing at the seat's barracks and
+   *  its posture review answering them. */
+  function raidedWave(raiders: number, homeMen: number, difficulty: 'hard' | 'medium' = 'hard'): boolean {
+    const sim = bandSim(CERTAIN_WAVE);
+    holdPosture(sim, 'balanced', 'attack');
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: no seat');
+    sim.world.mut(carrier, AiControl).difficulty = difficulty;
+    const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
+    run(sim, EAGER_SEED, tick);
+    const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
+    expect(sim.world.has(barracks, WaveMarch)).toBe(true);
+
+    spawn(sim, homeMen, { x: BARRACKS.x, y: BARRACKS.y + 6 });
+    spawn(sim, raiders, { x: BARRACKS.x + 8, y: BARRACKS.y }, SPEARMAN, FOE);
+    const { military } = sim.world.mut(carrier, ComputerStrategy);
+    military.posture = 'defend';
+    military.evidence = ['underAttack', 'ratioReached'];
+    run(sim, EAGER_SEED, tick);
+    return sim.world.has(barracks, WaveMarch);
+  }
+
+  it('calls a wave home for a raid the men at home do not outweigh, and for no lighter one', () => {
+    expect(raidedWave(2, 4)).toBe(true);
+    expect(raidedWave(4, 2)).toBe(false);
+  });
+
+  it('calls a medium wave home for any raid', () => {
+    expect(raidedWave(2, 4, 'medium')).toBe(false);
+  });
+
   it("weighs the wave alone, since the seat's own tower garrison wins it nothing", () => {
     const sim = bandSim(WAVE_MIN_SOLDIERS);
     const rally = rallyOf(sim);

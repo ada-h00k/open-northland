@@ -37,6 +37,7 @@ import {
 } from './march/index.js';
 import { gatherAt, meleeCoreFor, musterAround, type Rally, rallyAt, WAVE_MIN_SOLDIERS } from './muster.js';
 import { abandonWave, decideWave } from './plan.js';
+import { raidedWaveRatio } from './raid-hold.js';
 import { strayRecallOrders } from './strays.js';
 import { type StandGround, standGroundOf, templeStationOf } from './temple-station.js';
 import { towerStandOf } from './tower-stand.js';
@@ -87,7 +88,9 @@ export function runOffensive(
     gatherAt(world, ctx, terrain, units, rally, armyProfile.disciplined);
   const orders = militaryOrdersOf(world, player);
   const costLimit = shareOf(assault.costLimit, orders.assaultPrice);
-  const launchRatio = orders.launchRatio;
+  const launchRatio =
+    orders.launchRatio ??
+    (world.has(barracks, WaveMarch) ? raidedWaveRatio(world, ctx, terrain, player) : null);
   const goal =
     ctx.tick < peaceEnd || launchRatio === null ? null : campaignObjective(world, ctx, terrain, player, home);
   if (goal === null || launchRatio === null) {
