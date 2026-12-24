@@ -194,15 +194,15 @@ const CROSSBOW_MIN_RANGE = 4;
 const CROSSBOW_MAX_RANGE = 22;
 const BOLT_SPEED = 12;
 const CROSSBOW_DAMAGE: Readonly<Record<string, number>> = {
-  '0': 1700,
-  '1': 900,
-  '2': 1200,
-  '3': 800,
-  '4': 760,
+  '0': 1750,
+  '1': 1000,
+  '2': 1300,
+  '3': 810,
+  '4': 800,
   '6': 200,
   '7': 250,
   '8': 1300,
-  '9': 1700,
+  '9': 1750,
 };
 const CROSSBOW_HIT_SLOW = { walkPacePct: 50, seconds: 4 };
 // The weapon's HOUSE column (`weapons.ini` `damagevalue 7`). A named sandbox approximation, not
