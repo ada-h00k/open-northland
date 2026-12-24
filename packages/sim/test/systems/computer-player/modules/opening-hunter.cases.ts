@@ -316,6 +316,30 @@ describe('workforce module - the opening hunter', () => {
     expect(retirements(sim, content, hunter)).toEqual([]);
   });
 
+  it('judges each hunter by his own ground, and hires none for a base hunted empty', () => {
+    const base = gameContent();
+    const content = parseContentSet({
+      ...base,
+      tribes: base.tribes.map((t) => (t.typeId === VIKING ? { ...t, id: 'byzantine' } : t)),
+    });
+    const { sim, hunter: away, deer } = postedHunt(content, 192);
+    const decide = () => [...collectModule.run(sim.world, { ...ctxOf(sim), content }, SEAT)];
+    const hires = () =>
+      decide().filter((c) => c.kind === 'assignWorker' && c.jobPriority[0] === HUNTER && c.entity !== away);
+    const [second] = hires();
+    if (second?.kind !== 'assignWorker') throw new Error('expected a second hunter');
+    sim.enqueueSetup(second);
+    sim.enqueueSetup({ kind: 'setWorkFlag', entity: away, x: HQ_X + FAR_FLAG_DX, y: HQ_Y });
+    sim.world.destroy(deer);
+    spawnDeer(sim, HQ_X + FAR_GAME_DX, HQ_Y);
+    const sentHome = { kind: 'setJob', entity: second.entity, jobType: BUILDER } as const;
+    expect(retirements(sim, content, away)).toEqual([]);
+    expect(retirements(sim, content, second.entity)).toEqual([sentHome]);
+    sim.enqueueSetup(sentHome);
+    sim.step();
+    expect(hires()).toEqual([]);
+  });
+
   it('sends food hunters out while the store runs short of food, and calls them back once it fills', () => {
     const content = gameContent();
     const sim = new Simulation({ seed: 1, content, map: grassNodeMap(64, 32) });

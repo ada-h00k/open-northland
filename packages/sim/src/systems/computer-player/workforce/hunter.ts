@@ -14,6 +14,7 @@ import {
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
+import type { NodeId } from '../../../nav/terrain/index.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { byExperience, experienceRank } from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
@@ -28,7 +29,6 @@ import {
 import { huntingGroundHoldsCarcass } from '../../conflict/hunting/kill-claim.js';
 import { isHuntTarget } from '../../conflict/targeting.js';
 import type { SystemContext } from '../../context.js';
-import { liveFlagOf } from '../../economy/work-flag.js';
 import { jobEnabled, needSubjectOf, settlerMeetsNeed, typeAllowed } from '../../progression/index.js';
 import { hunterJobType, isHunterJob } from '../../readviews/index.js';
 import { entityNode } from '../../spatial/nodes.js';
@@ -54,8 +54,8 @@ export interface HuntingPlan {
   readonly judged: HuntJudgement;
 }
 
-/** One decision's hunt answers: the flag spot reads only the base, and the work left the posted hunters,
- *  who only grow by a hire, so their count and the slack key it. */
+/** One decision's hunt answers: the flag spot reads only the base, and the work left a ground and the posted
+ *  hunters, who only grow by a hire, so the ground, their count and the slack key it. */
 interface HuntJudgement {
   flagSpot: { hx: number; hy: number } | null | undefined;
   readonly workLeft: Map<string, boolean>;
@@ -100,13 +100,13 @@ export const HUNT_FLAG_REACH_NODES = 2 * HUNTER_WORK_FLAG_RADIUS;
  * with no game left on his hunting ground (authored). Under the experience gates the post outlasts the clock
  * while his kills still have a trade to open or fill ({@link huntOpensTrades}), and is re-filled after the
  * hunter was promoted into one: the owner's ruling keeps the hunter until the breeder and the sewer open.
- * While hunting opens a trade, a ground with no game left moves: his work flag goes to the nearest game the
- * seat sees within {@link HUNT_FLAG_REACH_NODES} of the base ({@link huntFlagSpot}), and he is retired only when
- * none is in sight. An apprentice earning a discovery by his kills is never retired. The first phase keeps
- * and hires the standing posts; the surplus phase, out of the men the other posts leave, hires the
- * food-shortage hunters the plan wants, and the first phase hands the extra ones back once the plan no longer
- * wants them, the least practised first. Employed rather than flag-bound because the post gives him the base
- * as his hunting ground and banks his kills as food.
+ * Each hunter is judged by his own ground. While hunting opens a trade, one with no game left there moves:
+ * his work flag goes to the nearest game the seat sees within {@link HUNT_FLAG_REACH_NODES} of the base
+ * ({@link huntFlagSpot}), and he is retired only when none is in sight. An apprentice earning a discovery by
+ * his kills is never retired. The first phase keeps and hires the standing posts; the surplus phase, out of
+ * the men the other posts leave, hires the food-shortage hunters the plan wants, and the first phase hands
+ * the extra ones back once the plan no longer wants them, the least practised first. Employed rather than
+ * flag-bound because the post gives him the base as his hunting ground and banks his kills as food.
  */
 export function allocateHunters(
   world: World,
@@ -124,28 +124,28 @@ export function allocateHunters(
   const opensTrades = huntOpensTrades(world, ctx, player, tally);
   if (ctx.tick >= OPENING_HUNT_UNTIL_TICKS && !opensTrades)
     return phase === 'first' ? retireHunters(world, posted.filter(free), builderJob) : [];
-  if (posted.length > 0) {
-    // Not mid-action, walking included: a walk carries no CurrentAtomic.
-    const idle = posted.some((e) => !world.has(e, CurrentAtomic));
-    if (idle && !planWorkLeft(world, ctx, plan, HUNT_CHASE_SLACK_NODES)) {
-      if (phase !== 'first') return [];
-      const spot = opensTrades ? planFlagSpot(world, ctx, player, plan) : null;
-      if (spot === null) return retireHunters(world, posted.filter(free), builderJob);
-      return posted
-        .filter((e) => !world.has(e, CurrentAtomic))
-        .map((e) => ({ kind: 'setWorkFlag', entity: e, x: spot.hx, y: spot.hy }));
-    }
-    if (phase === 'first' && posted.length >= plan.standing) {
-      const extra = byExperience([...posted], experienceRank(world, ctx, job)).slice(plan.want);
-      return retireHunters(world, extra.filter(free), builderJob);
-    }
-  } else if (
-    !planWorkLeft(world, ctx, plan, 0) &&
+  // Not mid-action, walking included: a walk carries no CurrentAtomic.
+  const idle = posted.filter(
+    (e) => !world.has(e, CurrentAtomic) && !planWorkLeft(world, ctx, plan, e, HUNT_CHASE_SLACK_NODES),
+  );
+  if (idle.length > 0) {
+    if (phase !== 'first') return [];
+    const spot = opensTrades ? planFlagSpot(world, ctx, player, plan) : null;
+    if (spot === null) return retireHunters(world, idle.filter(free), builderJob);
+    return idle.map((e) => ({ kind: 'setWorkFlag', entity: e, x: spot.hx, y: spot.hy }));
+  }
+  if (phase === 'first' && posted.length >= plan.standing) {
+    const extra = byExperience([...posted], experienceRank(world, ctx, job)).slice(plan.want);
+    return retireHunters(world, extra.filter(free), builderJob);
+  }
+  const want = phase === 'first' ? plan.standing : plan.want;
+  if (posted.length >= want) return [];
+  // A hire starts on the base's ground, wherever the posted hunters' flags went.
+  if (
+    !planWorkLeft(world, ctx, plan, null, 0) &&
     !(opensTrades && planFlagSpot(world, ctx, player, plan) !== null)
   )
     return [];
-  const want = phase === 'first' ? plan.standing : plan.want;
-  if (posted.length >= want) return [];
   // Only the per-settler half of the command's own gate is left to ask of a candidate: `posted` above
   // is already this building's whole hunter headcount, since a workplace employs its owner's men alone.
   const spare = force.take((e) => settlerMeetsNeed(world, ctx, needSubjectOf(world, e), 'job', job));
@@ -154,13 +154,22 @@ export function allocateHunters(
   return [{ kind: 'assignWorker', entity: spare, building: base, jobPriority: [job] }];
 }
 
-/** {@link huntWorkLeft} for the plan's posted hunters, asked once per head count and slack. */
-function planWorkLeft(world: World, ctx: SystemContext, plan: HuntingPlan, slack: number): boolean {
-  const key = `${plan.posted.length}:${slack}`;
-  let left = plan.judged.workLeft.get(key);
+/** {@link groundWorkLeft} on the ground of the plan's posted `hunter`, or of the base for null, asked once per
+ *  ground, head count and slack. */
+function planWorkLeft(
+  world: World,
+  ctx: SystemContext,
+  { base, job, posted, judged }: HuntingPlan,
+  hunter: Entity | null,
+  slack: number,
+): boolean {
+  const ground = postGround(world, ctx, base, hunter);
+  if (ground === null) return true;
+  const key = `${ground.anchorCell}:${ground.radius}:${posted.length}:${slack}`;
+  let left = judged.workLeft.get(key);
   if (left === undefined) {
-    left = huntWorkLeft(world, ctx, plan.base, plan.job, plan.posted, slack);
-    plan.judged.workLeft.set(key, left);
+    left = groundWorkLeft(world, ctx, ground, job, posted, slack);
+    judged.workLeft.set(key, left);
   }
   return left;
 }
@@ -232,13 +241,23 @@ function offersHunterSeat(world: World, ctx: SystemContext, base: Entity, hunter
   return type?.workers.some((w) => w.jobType === hunterJob && w.count > 0) ?? false;
 }
 
-/**
- * Whether the posted hunters' ground, the first one's work flag circle or else the base's, widened by
- * `slack` nodes, still holds live game a hunter could walk to and would pick (scored from the ground's
- * anchor, see {@link HUNT_PREY_SCORE_CEILING}) or an unbanked carcass of a posted hunter's. The hire asks
- * the bare ground and the retirement the chase leash, so game grazing on the edge does not flip the post
- * each decision. Mapless: always true.
- */
+/** A hunter's ground as the base's post sees it: `hunter`'s own ({@link huntingGround}), or the base's for null
+ *  and for a man not posted there yet. Null in a mapless sim. */
+function postGround(
+  world: World,
+  ctx: SystemContext,
+  base: Entity,
+  hunter: Entity | null,
+): ReturnType<typeof huntingGround> {
+  const { terrain } = ctx;
+  if (terrain === undefined) return null;
+  return hunter !== null && world.tryGet(hunter, JobAssignment)?.workplace === base
+    ? huntingGround(world, terrain, hunter)
+    : workplaceHuntingGround(world, terrain, base);
+}
+
+/** Whether some posted hunter's ground, or with none posted the base's, still holds work
+ *  ({@link groundWorkLeft}). */
 export function huntWorkLeft(
   world: World,
   ctx: SystemContext,
@@ -247,15 +266,32 @@ export function huntWorkLeft(
   posted: readonly Entity[],
   slack: number,
 ): boolean {
-  const terrain = ctx.terrain;
-  const flagged = posted.find((h) => liveFlagOf(world, h) !== undefined);
-  const ground =
-    terrain === undefined
-      ? null
-      : flagged !== undefined
-        ? huntingGround(world, terrain, flagged)
-        : workplaceHuntingGround(world, terrain, base);
-  if (terrain === undefined || ground === null) return true;
+  const judged = new Set<NodeId>();
+  return (posted.length > 0 ? posted : [null]).some((hunter) => {
+    const ground = postGround(world, ctx, base, hunter);
+    if (ground === null) return true;
+    if (judged.has(ground.anchorCell)) return false;
+    judged.add(ground.anchorCell);
+    return groundWorkLeft(world, ctx, ground, hunterJob, posted, slack);
+  });
+}
+
+/**
+ * Whether `ground`, widened by `slack` nodes, still holds live game a hunter could walk to and would pick
+ * (scored from the ground's anchor, see {@link HUNT_PREY_SCORE_CEILING}) or an unbanked carcass of a posted
+ * hunter's. The hire asks the bare ground and the retirement the chase leash, so game grazing on the edge does
+ * not flip the post each decision. Mapless: always true.
+ */
+function groundWorkLeft(
+  world: World,
+  ctx: SystemContext,
+  ground: { readonly anchorCell: NodeId; readonly radius: number },
+  hunterJob: number,
+  posted: readonly Entity[],
+  slack: number,
+): boolean {
+  const { terrain } = ctx;
+  if (terrain === undefined) return true;
   if (posted.some((h) => huntingGroundHoldsCarcass(world, ctx, terrain, h, hunterJob, ground))) return true;
   const reach = ground.radius + slack;
   const home = terrain.componentOf(ground.anchorCell);
