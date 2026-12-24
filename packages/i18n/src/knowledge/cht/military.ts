@@ -225,7 +225,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', '總是落在目標上'],
             ],
             num: [0, 1],
-            foot: '每一點[[article:exp-combat|戰鬥經驗]]增加1%，操練和用其他武器戰鬥得到的點數也算。{{aim.noSpreadPoints}}點起，沒射準的箭也會落在目標上。[[article:catapult|投石機]]單獨累計自己的命中，但用同一張表。英雄百發百中。疲勞的射手機率降低{{fatigue.tiredAimPct}}個百分點，耐力耗盡的降低{{fatigue.spentAimPct}}個：[[article:needs|需求]]。',
+            foot: '每一點[[article:exp-combat|戰鬥經驗]]增加1%，操練和用其他武器戰鬥得到的點數也算。{{aim.noSpreadPoints}}點起，沒射準的箭也會落在目標上。[[article:catapult|投石機]]單獨累計自己的命中，但用同一張表。英雄百發百中。弩再加{{crossbow.aimPct}}個百分點。疲勞的射手機率降低{{fatigue.tiredAimPct}}個百分點，耐力耗盡的降低{{fatigue.spentAimPct}}個：[[article:needs|需求]]。',
           },
         },
         {
@@ -245,7 +245,8 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '[[good:crossbow|弩]]比長弓高一級。只有拜占庭人能製作：他們的[[job:armorer|武器匠]]在[[building:work_armory_01|二級武器坊]]用{{crossbow.wood}}份[[good:wood|木材]]和{{crossbow.iron}}份[[good:iron|鐵礦]]做一把，所需經驗比長弓更多。任何民族都能存放並使用得到的弩。',
-            '弩威力大但射得慢：弩手上弦、瞄準，每{{crossbow.seconds}}秒射一次，長弓手每{{longBow.seconds}}秒射一次。弩箭讓無甲敵人失去{{crossbow.damage}}點生命，長弓的箭為{{longBow.damage}}點。弩箭比箭飛得更快，而且幾乎筆直。',
+            '弩威力大但射得慢：每{{crossbow.seconds}}秒一次，長弓每{{longBow.seconds}}秒一次。弩手平時帶著上好弦的弩，所以第一箭立刻射出。之後要用{{crossbow.reloadSeconds}}秒重新裝填：這時他毫無防備，新命令要等裝填完才執行。',
+            '弩最適合對付鋼甲。穿[[good:armor_chain|鎖甲]]的敵人中弩箭失去{{crossbow.chainDamage}}點生命，中長弓的箭失去{{longBow.chainDamage}}點；無甲敵人分別為{{crossbow.damage}}點和{{longBow.damage}}點。弩箭比箭飛得更快，而且幾乎筆直，命中率比弓高{{crossbow.aimPct}}個百分點。',
             '弩箭射傷人或動物後，會讓其行走減慢{{crossbow.slowPct}}%，持續{{crossbow.slowSeconds}}秒。被射中者照常攻擊、射擊和工作。再次命中只會重新計時，不會減得更慢。被擋下的弩箭不會減速任何人，車輛也不會被減速。',
             '其餘方面弩手與弓箭手相同：可能射偏，攜帶[[good:greek_fire|希臘火]]時弩箭燃燒，攜帶[[good:poison|毒藥]]時使目標中毒；能擋住箭的也能擋住弩箭：盾牌、民族的擋箭和[[good:potion_bark_skin|樹皮藥水]]。',
           ],

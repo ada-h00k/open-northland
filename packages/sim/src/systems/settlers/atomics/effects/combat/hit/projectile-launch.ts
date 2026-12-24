@@ -9,6 +9,7 @@ import {
   Projectile,
   SettlerProgress,
   tirednessOf,
+  Unloaded,
 } from '../../../../../../components/index.js';
 import type { AtomicEffect } from '../../../../../../core/atomic-effect.js';
 import { eventAt } from '../../../../../../core/events.js';
@@ -80,6 +81,7 @@ export function launchProjectile(
   }
   const mainType = effect.weaponMainType ?? null;
   looseSettlerShot(world, ctx, attacker, attacker, effect.target, weapon, mainType, 0, share);
+  if (weapon.reloads === true) world.add(attacker, Unloaded, {});
 }
 
 /**
@@ -116,7 +118,7 @@ export function looseSettlerShot(
     blowTicks: settler === undefined ? 0 : attackClipTiming(ctx.content, settler).length,
     ...(share !== undefined && share.events > 1 ? { blowShare: share } : {}),
     cover: null,
-    aim: settlerAim(world, ctx, shooter, body, target, weapon.speed, experience, extraSpread),
+    aim: settlerAim(world, ctx, shooter, body, target, weapon, experience, extraSpread),
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
     ...(poison !== undefined ? { poison } : {}),
@@ -126,7 +128,8 @@ export function looseSettlerShot(
 
 /**
  * Where a settler's shot at `target` comes down: the point it aims at, scattered by how practised a bowman
- * it is over the range and how tired. Original behavior but for the tiredness; a hero always shoots true.
+ * it is over the range, how tired, and how well his weapon aims. Original behavior but for the tiredness and
+ * the weapon; a hero always shoots true.
  */
 function settlerAim(
   world: World,
@@ -134,7 +137,7 @@ function settlerAim(
   shooter: Entity,
   body: Entity,
   target: Entity,
-  speed: number,
+  weapon: MissileShot,
   experience: ReadonlyMap<number, number>,
   extraSpread: number,
 ): { x: Fixed; y: Fixed } {
@@ -147,7 +150,7 @@ function settlerAim(
     mark = walls[ctx.rng.int(walls.length)] ?? mark;
     aim = positionOfNode(terrain.xOf(mark), terrain.yOf(mark));
   } else {
-    aim = leadPoint(world, ctx, world.get(body, Position), target, speed);
+    aim = leadPoint(world, ctx, world.get(body, Position), target, weapon.speed);
     mark = terrain.nodeAtClamped(nodeHxOfPosition(aim.x, aim.y), nodeHyOfPosition(aim.x, aim.y));
   }
   if (isHero(world, shooter)) return aim;
@@ -159,7 +162,8 @@ function settlerAim(
     terrain.yOf(mark),
   );
   const malus = tiredAimMalus(tirednessOf(world, shooter));
-  const spread = marksmanSpread(ctx, distance, personalFightPoints(experience), malus) + extraSpread;
+  const points = personalFightPoints(experience) + (weapon.aimBonusPct ?? 0);
+  const spread = marksmanSpread(ctx, distance, points, malus) + extraSpread;
   if (spread === 0) return aim;
   const landing = scatteredNode(ctx, terrain, mark, spread);
   return positionOfNode(terrain.xOf(landing), terrain.yOf(landing));

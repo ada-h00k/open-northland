@@ -406,6 +406,11 @@ export const WeaponType = z.strictObject({
   attackPacePct: z.number().int().positive().optional(),
   /** Absent on a row that slows no one. Only a shot slows, so a row without a munition carries none. */
   slowOnHit: WeaponHitSlow.optional(),
+  /** `reloadaftershot 1`: its bearer carries it loaded, so his attack clip opens with the shot, and he loads
+   *  it in what is left of the clip before he can shoot again. Our rule. */
+  reloadsAfterShot: z.literal(true).optional(),
+  /** `aimbonuspct`: percentage points of true shots its bearer gains over a bow's. Our rule. */
+  aimBonusPct: z.number().int().min(1).max(100).optional(),
   jobType: TypeId.optional(),
   /** `goodtype` - the good that is this weapon; resolves into the good table. Source `goodtype 0` is the
    *  natural-weapon sentinel (a fist or claw, backed by no craftable good) and is captured as

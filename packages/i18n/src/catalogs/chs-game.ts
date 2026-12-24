@@ -1158,6 +1158,7 @@ export const chsGame = {
       stun: '命中后使目标眩晕 {seconds} 秒',
       root: '命中后将目标定在原地 {seconds} 秒',
       slow: '命中后使目标行走减慢 {pct}%，持续 {seconds} 秒',
+      aim: '命中率比弓高 {points} 个百分点',
       companyHold: '{minutes} 分钟内社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',

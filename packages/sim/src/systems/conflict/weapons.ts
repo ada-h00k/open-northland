@@ -1,14 +1,17 @@
 import { type ContentSet, type EquipThrown, THROW_CLIPS, type WeaponType } from '@open-northland/data';
 import {
   Armor,
+  AtomicClock,
   addCurrentAtomic,
   Building,
   CurrentAtomic,
+  type CurrentAtomicState,
   Equipment,
   isWildlife,
   Palisade,
   Position,
   type SettlerIdentity,
+  Unloaded,
   Vehicle,
   type VehicleStateView,
   type WalkDirection,
@@ -21,12 +24,14 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { headingToward } from '../movement/turning.js';
 import {
+  actionTickAtClipTick,
   atomicAnimationByName,
   atomicDurationForName,
   boundAnimalAtomicAnimation,
   boundAtomicAnimation,
   type ClipSoundCue,
   clipEventFactsOf,
+  eventTickWithin,
 } from '../readviews/animations.js';
 import {
   ARMOR_MATERIAL,
@@ -298,7 +303,7 @@ export function startAttack(
   // landing the blow in place; a melee weapon, or a ranged one missing its `speed`, falls back to the
   // in-place hit.
   const projectile = isRangedWeapon(weapon) && loosesMissile(weapon) ? missileOf(weapon) : undefined;
-  addCurrentAtomic(world, e, {
+  const swing: CurrentAtomicState = {
     atomicId: ATTACK_ATOMIC_ID,
     duration: atomicDurationForName(ctx.content, animation),
     effect: {
@@ -318,7 +323,15 @@ export function startAttack(
     },
     targetEntity: target,
     targetTile: null,
-  });
+  };
+  addCurrentAtomic(world, e, swing);
+  // A reload cut short is taken up again before the next shot: the clip starts where its shot was loosed.
+  const lastShot = hitFrames.at(-1);
+  if (projectile?.reloads === true && lastShot !== undefined && world.has(e, Unloaded)) {
+    const clipSpan = swing.clipTicks ?? swing.duration;
+    const loosed = actionTickAtClipTick(swing, eventTickWithin(lastShot, clipSpan));
+    world.add(e, AtomicClock, { pendingElapsed: loosed });
+  }
   // The melee swoosh is announced at the strike frame by the executor, not here at windup, so it stays in
   // sync with the visible strike.
 }
@@ -397,6 +410,8 @@ export function missileOf(weapon: MissileWeapon): MissileShot {
           },
         }
       : {}),
+    ...(weapon.reloadsAfterShot === true ? { reloads: true as const } : {}),
+    ...(weapon.aimBonusPct !== undefined ? { aimBonusPct: weapon.aimBonusPct } : {}),
   };
 }
 

@@ -14,6 +14,7 @@ import {
   HuntFocus,
   isAnimalForm,
   isHeldFast,
+  isReloading,
   NeedOrder,
   OpenChestOrder,
   Owner,
@@ -155,8 +156,10 @@ export function attackUnit(
   const sameFight = repeatsFight(world, e, target);
   const swinging = world.tryGet(e, CurrentAtomic)?.effect.kind === 'attack';
   // Unlike moveUnit and setJob anything else still cancels a non-interruptible atomic, a remaining member
-  // of that class. A stun or a freeze stays: the order takes hold once it has run out.
-  if ((!sameFight || !swinging) && !isHeldFast(world, e)) removeCurrentAtomic(world, e);
+  // of that class. A stun or a freeze stays: the order takes hold once it has run out, and so does the reload
+  // after a shot, or a new target would be shot at without one.
+  if ((!sameFight || !swinging) && !isHeldFast(world, e) && !isReloading(world, e))
+    removeCurrentAtomic(world, e);
   world.remove(e, SupplyRun); // cancel the inbound site claim
   world.remove(e, PickupClaim); // and the source promise of its pickup leg
   supersedeStandingOrders(world, ctx, e);

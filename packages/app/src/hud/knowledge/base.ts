@@ -445,6 +445,7 @@ function weaponRow(joins: Joins, tribe: TribeType, w: WeaponType): KnowledgeWeap
     arrowBlockPct: w.arrowBlock?.chancePct ?? null,
     damageTakenPct: w.damageTakenPct ?? null,
     slowOnHit: w.slowOnHit ?? null,
+    aimBonusPct: w.aimBonusPct ?? null,
   };
 }
 

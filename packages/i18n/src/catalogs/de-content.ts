@@ -299,7 +299,7 @@ export const deContent = {
     crossbow: {
       title: 'Armbrust',
       summary:
-        'In der Reihe jeder Nation schießen ein Armbrustschütze und ein Langbogenschütze auf Männer, die stehen bleiben. Darunter schießt ein zweiter Armbrustschütze auf einen Vorbeigehenden: Jeder Bolzen verlangsamt ihn, so fällt er hinter den zurück, den niemand verwundet.',
+        'In der Reihe jeder Nation schießen ein Armbrustschütze, ein zweiter mit Griechischem Feuer und ein Langbogenschütze auf Männer, die stehen bleiben. Darunter schießt ein dritter Armbrustschütze auf einen Vorbeigehenden: Jeder Bolzen verlangsamt ihn, so fällt er hinter den zurück, den niemand verwundet.',
       stages: {
         viking: 'Wikinger',
         frank: 'Franken',

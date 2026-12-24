@@ -100,6 +100,8 @@ export function extractWeapons(sections: readonly RuleSection[], src: SourceRef)
         damageTakenPct: getInt(sec, 'damagetakenpct'),
         attackPacePct: getInt(sec, 'attackpacepct'),
         slowOnHit: slowOnHitOf(sec, src),
+        reloadsAfterShot: (getInt(sec, 'reloadaftershot') ?? 0) !== 0 ? true : undefined,
+        aimBonusPct: getInt(sec, 'aimbonuspct'),
         jobType: getInt(sec, 'jobtype'),
         goodType: goodTypeRaw === 0 ? undefined : goodTypeRaw,
         source: makeSource(src, 'weapontype'),

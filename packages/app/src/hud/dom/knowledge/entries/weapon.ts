@@ -2,7 +2,7 @@ import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeGood, KnowledgeWeapon } from '@open-northland/world-view/knowledge/model';
-import { hitSlowClause } from '../../../details-panel/model/good-effect.js';
+import { weaponEffectClauses } from '../../../details-panel/model/good-effect.js';
 import {
   CAP_POINTS,
   CRITICAL_CHANCE_PCT,
@@ -141,8 +141,8 @@ function damageBlock(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryB
     rows,
   );
   const health = formatMessage(text.weapon.humanHealth, { health: wholeText(HUMAN_HITPOINTS) });
-  const slow = weapon.slowOnHit === null ? null : paragraph(hitSlowClause(weapon.slowOnHit));
-  return { node: section(text.weapon.damage, slow, table, foot(health)) };
+  const effects = weaponEffectClauses(weapon).map((clause) => paragraph(clause));
+  return { node: section(text.weapon.damage, ...effects, table, foot(health)) };
 }
 
 function bonusFold(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock | null {

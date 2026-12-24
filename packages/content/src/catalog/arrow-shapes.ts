@@ -20,9 +20,9 @@ export const JAVELIN_ARROW_SHAPE: ShotShape = { length: 1.9, thickness: 1.4, thr
 /** The throwing axe of a pack without its sprite, drawn with its arrow: short and thick. */
 export const THROWING_AXE_ARROW_SHAPE: ShotShape = { length: 0.7, thickness: 1.6, thrown: true };
 
-/** How much of its way a bolt lobs: about a quarter of an arrow's arc, so it reads as a straight, hard
- *  shot. Tuned by eye. */
-const BOLT_ARC_PEAK_FRACTION = 0.03;
+/** How much of its way a bolt lobs: a tenth of an arrow's arc, so it reads as a straight, hard shot. Tuned
+ *  by eye. */
+const BOLT_ARC_PEAK_FRACTION = 0.012;
 /** A crossbow's bolt as its own sprite draws it. */
 export const BOLT_SHAPE: ShotShape = { length: 1, thickness: 1, peakFraction: BOLT_ARC_PEAK_FRACTION };
 /** The bolt of a pack without its sprite, drawn with its arrow: a little shorter and twice as thick. */

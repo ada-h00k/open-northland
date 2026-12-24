@@ -128,6 +128,8 @@ describe('extractWeapons', () => {
         hitSounds: {},
         missSounds: { '1': 78, '2': 79 },
         slowOnHit: { walkPacePct: 60, seconds: 3 },
+        reloadsAfterShot: true,
+        aimBonusPct: 15,
         jobType: 53,
         goodType: 22, // a real good - the good that IS this weapon
         source: src,

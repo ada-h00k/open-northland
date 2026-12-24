@@ -167,6 +167,8 @@ export interface KnowledgeWeapon {
   readonly damageTakenPct: number | null;
   /** How its shot slows the walk of whom it wounds; null for a weapon that does not. */
   readonly slowOnHit: WeaponHitSlow | null;
+  /** Percentage points of true shots it adds to its bearer's aim; null for a weapon that adds none. */
+  readonly aimBonusPct: number | null;
 }
 
 export interface KnowledgeArmor {

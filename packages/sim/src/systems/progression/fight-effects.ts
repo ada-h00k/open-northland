@@ -49,7 +49,8 @@ export function fightExperienceEffects(
   if (held === null) return { dealtPct: null, takenCutPct, accuracyPct: null };
   if (isRangedWeapon(held.weapon)) {
     const aims = !isHeroJob(content, settler.jobType);
-    const accuracyPct = aims ? trueShotPct(personalFightPoints(experience), tiredAimMalus(tiredness)) : null;
+    const points = personalFightPoints(experience) + (held.weapon.aimBonusPct ?? 0);
+    const accuracyPct = aims ? trueShotPct(points, tiredAimMalus(tiredness)) : null;
     return { dealtPct: null, takenCutPct, accuracyPct };
   }
   const dealtUnits = fightUnitsWith(experience, held.weapon.mainType);

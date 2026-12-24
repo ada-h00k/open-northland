@@ -4,7 +4,7 @@ import { cellAnchorNode, components, type Entity, fx, type Simulation } from '@o
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug, yardGood } from '../sandbox-queries.js';
-import { dropPileRow, makeTarget, PILE_ROW_UNITS, practise, toughen } from '../staging.js';
+import { carry, dropPileRow, makeTarget, PILE_ROW_UNITS, practise, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const { Health, Position } = components;
@@ -17,16 +17,17 @@ const STANDING_TARGET_X = SHOOTER_X + 8;
 const WALKER_X = SHOOTER_X + 3;
 const FAR_X = 36;
 /** The lanes of one nation's row, in cells below its first. */
-const LANE = { crossbow: 0, longBow: 2, chase: 4, pacer: 5 } as const;
+const LANE = { crossbow: 0, fire: 2, longBow: 4, chase: 6, pacer: 7 } as const;
 const FIRST_ROW_Y = 4;
-const ROW_STEP = 8;
+const ROW_STEP = 10;
 /** The nations' rows, top to bottom, as the view's stages name them. */
 const ROW_NAMES = ['viking', 'frank', 'byzantine', 'saracen', 'egypt'];
 /** Between the shooters and their targets, on a row's middle lane. Off zoom 1, so the view opens on the middle
  *  of the people, the Byzantine row. */
-const VIEW = { x: 8, lane: 2, zoom: 1.4 };
+const VIEW = { x: 8, lane: 3, zoom: 1.4 };
 const ENDURANCE = 1_000_000;
 const PILES = { x: 6, y: 1, step: 2 };
+const BAG_OF_GREEK_FIRE = new Array<string>(components.MISC_EQUIP_SLOTS).fill('greek_fire');
 /** The shooters' fight experience: veterans, whose shots mostly strike. */
 const SHOOTER_POINTS = 100;
 const RUN_TICKS = 300;
@@ -35,8 +36,9 @@ const LEAD_CELLS = 1;
 
 /** One nation's row. */
 export interface CrossbowRow {
-  /** The standing man the crossbowman shoots, and the one the long bowman does. */
+  /** The standing men the crossbowman, the one with Greek fire and the long bowman shoot. */
   readonly boltTarget: Entity;
+  readonly fireTarget: Entity;
   readonly arrowTarget: Entity;
   /** The man walking past under another crossbowman's bolts, and the one keeping his pace unhurt. */
   readonly slowed: Entity;
@@ -61,9 +63,10 @@ function build(sim: Simulation): void {
         makeTarget(sim, e);
         return e;
       };
-      const shoot = (who: SandboxPerson, lane: number, at: Entity): void => {
+      const shoot = (who: SandboxPerson, lane: number, at: Entity, bag: readonly string[] = []): void => {
         const entity = man(who, SHOOTER_X, lane, HUMAN_PLAYER);
         practise(sim, entity, SHOOTER_POINTS);
+        if (bag.length > 0) carry(sim, entity, bag);
         sim.enqueueSetup({ kind: 'attackUnit', entity, target: at });
       };
       const walker = (lane: number, owner?: number): Entity => {
@@ -73,13 +76,15 @@ function build(sim: Simulation): void {
         return entity;
       };
       const boltTarget = target(STANDING_TARGET_X, LANE.crossbow);
+      const fireTarget = target(STANDING_TARGET_X, LANE.fire);
       const arrowTarget = target(STANDING_TARGET_X, LANE.longBow);
       const slowed = walker(LANE.chase);
       const pacer = walker(LANE.pacer, HUMAN_PLAYER);
       shoot(ARMED.crossbow, LANE.crossbow, boltTarget);
+      shoot(ARMED.crossbow, LANE.fire, fireTarget, BAG_OF_GREEK_FIRE);
       shoot(ARMED.longBow, LANE.longBow, arrowTarget);
       shoot(ARMED.crossbow, LANE.chase, slowed);
-      return { boltTarget, arrowTarget, slowed, pacer };
+      return { boltTarget, fireTarget, arrowTarget, slowed, pacer };
     }),
   );
   dropPileRow(sim, 'crossbow', PILES, PILES.step);
@@ -91,8 +96,8 @@ function everyRow(sim: Simulation, holds: (row: CrossbowRow) => boolean): boolea
 }
 
 /**
- * A row for each nation: a crossbowman and a long bowman shoot at men who stand their ground, and below them
- * a second crossbowman shoots at a man walking past, whom each bolt slows, while another walks beside him at
+ * A row for each nation: a crossbowman, one with Greek fire in his bag and a long bowman shoot at men who
+ * stand their ground, and below them a third crossbowman shoots at a man walking past, whom each bolt slows, while another walks beside him at
  * his own pace.
  */
 export const crossbowScene: SceneDefinition = {
@@ -114,9 +119,18 @@ export const crossbowScene: SceneDefinition = {
       label: 'every bolt and arrow target is wounded',
       predicate: (sim) =>
         everyRow(sim, (row) =>
-          [row.boltTarget, row.arrowTarget, row.slowed].every(
+          [row.boltTarget, row.fireTarget, row.arrowTarget, row.slowed].every(
             (e) => sim.world.get(e, Health).hitpoints < ENDURANCE,
           ),
+        ),
+    },
+    {
+      label: 'the burning bolts wound more than the plain ones',
+      predicate: (sim) =>
+        everyRow(
+          sim,
+          ({ boltTarget, fireTarget }) =>
+            sim.world.get(fireTarget, Health).hitpoints < sim.world.get(boltTarget, Health).hitpoints,
         ),
     },
     {

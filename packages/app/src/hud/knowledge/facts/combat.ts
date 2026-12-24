@@ -256,7 +256,10 @@ export const AIM_FACTS: Readonly<Record<string, Fact>> = {
   ...thrownFacts('throwingAxe', 'throwing_axe', true),
   'aim.spreadShort': strayFact(weaponMax('short_bow'), 0),
   'aim.spreadLong': strayFact(weaponMax('long_bow'), 0),
-  'aim.spreadCrossbow': strayFact(weaponMax('crossbow'), 0),
+  'aim.spreadCrossbow': whole((base) => {
+    const crossbow = weaponRow(base, VIKING, 'crossbow');
+    return crossbow === undefined ? undefined : strayReach(crossbow.maxRange, crossbow.aimBonusPct ?? 0);
+  }),
   'aim.spreadTower': strayFact(longestBowShot, 0),
   'aim.noSpreadPoints': whole(steadyPoints),
   ...Object.fromEntries(
@@ -381,6 +384,18 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'crossbow.damage': hit(VIKING, 'crossbow', 'bare'),
   'longBow.seconds': oneDecimal((base) => clipOfWeapon(base, VIKING, 'long_bow')),
   'crossbow.seconds': oneDecimal((base) => clipOfWeapon(base, VIKING, 'crossbow')),
+  'longBow.chainDamage': hit(VIKING, 'long_bow', 'chain'),
+  'crossbow.chainDamage': hit(VIKING, 'crossbow', 'chain'),
+  'crossbow.aimPct': whole((base) => weaponRow(base, VIKING, 'crossbow')?.aimBonusPct ?? undefined),
+  'crossbow.reloadSeconds': whole((base) => {
+    const jobType = weaponRow(base, VIKING, 'crossbow')?.jobType;
+    if (jobType === undefined || jobType === null) return undefined;
+    const { length, shotAt } = systems.attackClipTiming(
+      base.content,
+      systems.playedIdentity(VIKING, jobType),
+    );
+    return Math.round(seconds(length - shotAt));
+  }),
   'crossbow.slowPct': whole((base) => {
     const slow = weaponRow(base, VIKING, 'crossbow')?.slowOnHit;
     return slow == null ? undefined : PERCENT - slow.walkPacePct;

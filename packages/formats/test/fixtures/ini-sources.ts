@@ -145,7 +145,8 @@ name "fen_elder_idle"
 // and combat extras the schema doesn't carry (`atomicactiontype`) that are ignored. The claw blocks an
 // arrow (`arrowblockchance` with its `soundtype_ArrowBlock`), cuts a blow (`damagetakenpct`) and strikes at
 // its own pace (`attackpacepct`); the sling, naming none, blocks nothing and strikes at its clip's pace, and
-// its shot slows whom it hits (`hitslowpct` with `hitslowseconds`).
+// its shot slows whom it hits (`hitslowpct` with `hitslowseconds`), and it is loaded after each
+// (`reloadaftershot`) and aims better than a bow (`aimbonuspct`).
 // Both weapons share `type 4` across different tribes - the real data's `(tribetype, type)` composite key
 // (type alone is not unique). The claw is `mainType 1, weight 0` and a melee weapon (no
 // `munitiontype`/`damagetype` -> the schema omits both, the ranged + damage-class markers absent); the
@@ -191,6 +192,8 @@ soundtype_NoHit 1 78
 soundtype_NoHit 2 79
 hitslowpct 60
 hitslowseconds 3
+reloadaftershot 1
+aimbonuspct 15
 jobtype 53
 `;
 

@@ -9,6 +9,7 @@ import {
   needsEnabled,
   Resting,
   removeCurrentAtomic,
+  Unloaded,
 } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { System, SystemContext } from '../../context.js';
@@ -202,6 +203,8 @@ function advanceAtomic(
     world.add(e, AtomicClock, { startedAt: ctx.tick });
     return;
   }
+  if (atomic.effect.kind === 'attack' && atomic.effect.projectile?.reloads === true)
+    world.remove(e, Unloaded);
   removeCurrentAtomic(world, e);
 }
 

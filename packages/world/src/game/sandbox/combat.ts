@@ -92,7 +92,7 @@ export const LONG_BOW_DRAW_LENGTH = 28; // viking_soldier_attack_bow_long
 export const LONG_BOW_RELEASE_FRAME = 22;
 /** Our data pack's `<nation>_soldier_attack_crossbow`, the same in every nation. */
 export const CROSSBOW_SHOT_LENGTH = 60;
-export const CROSSBOW_RELEASE_FRAME = 50;
+export const CROSSBOW_RELEASE_FRAME = 9;
 /** The soldier classes the sandbox binds an attack clip for: bare hands, the iron spear, the short and the
  *  long sword, the short and the long bow, the crossbow. The wooden spear is left out: a swing here lands
  *  one blow, while the pack's Byzantine wooden spear clip lands five over 59 ticks
@@ -189,20 +189,21 @@ const HOUSE_BOW_DAMAGE: Readonly<Record<string, number>> = {
   '7': 50,
 };
 // The crossbow, our data pack's `weapons.ini` type 22 and our balance: band, bolt speed, the damage columns
-// by target material (bare, wool, leather, chain, plate, vehicle, house, animal, monster) and the hit slow.
+// by target material (bare, wool, leather, chain, plate, vehicle, house, animal, monster), the hit slow and the better aim.
 const CROSSBOW_MIN_RANGE = 4;
-const CROSSBOW_MAX_RANGE = 22;
-const BOLT_SPEED = 12;
+const CROSSBOW_MAX_RANGE = 20;
+const BOLT_SPEED = 20;
+const CROSSBOW_AIM_BONUS_PCT = 15;
 const CROSSBOW_DAMAGE: Readonly<Record<string, number>> = {
-  '0': 1750,
-  '1': 1000,
-  '2': 1300,
-  '3': 810,
-  '4': 800,
+  '0': 1250,
+  '1': 850,
+  '2': 900,
+  '3': 1000,
+  '4': 900,
   '6': 200,
   '7': 250,
-  '8': 1300,
-  '9': 1750,
+  '8': 900,
+  '9': 1250,
 };
 const CROSSBOW_HIT_SLOW = { walkPacePct: 50, seconds: 4 };
 // The weapon's HOUSE column (`weapons.ini` `damagevalue 7`). A named sandbox approximation, not
@@ -372,6 +373,8 @@ function soldierWeapons(tribeType: number) {
       maxRange: CROSSBOW_MAX_RANGE,
       damage: { ...CROSSBOW_DAMAGE },
       slowOnHit: { ...CROSSBOW_HIT_SLOW },
+      reloadsAfterShot: true,
+      aimBonusPct: CROSSBOW_AIM_BONUS_PCT,
     },
   ];
 }

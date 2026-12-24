@@ -1,9 +1,11 @@
-import type { EquipArrowWard, EquipClass, EquipRage, WeaponHitSlow, WeaponType } from '@open-northland/data';
+import type { EquipArrowWard, EquipClass, EquipRage, WeaponType } from '@open-northland/data';
 import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
 import { TICKS_PER_MINUTE } from '@open-northland/sim';
 
 const WHOLE_PCT = 100;
 const SINGLE_USE = 1;
+/** Between the clauses of one line. */
+const CLAUSE_SEPARATOR = ' · ';
 /** Decimals a relief's minutes show at most. */
 const MINUTE_DIGITS = 1;
 const SECONDS_PER_MINUTE = 60;
@@ -31,29 +33,46 @@ export function goodEffectText(equip: EquipClass | undefined, counted = true): s
   return counted ? lines.counted : lines.uncounted;
 }
 
-/** What a weapon's shot does to whom it hits, by the good it is, per weapon table. */
-const hitSlows = new WeakMap<readonly WeaponType[], ReadonlyMap<number, WeaponHitSlow>>();
+/** The weapons that do more than their blow, by the good each is, per weapon table. */
+const effectWeapons = new WeakMap<readonly WeaponType[], ReadonlyMap<number, WeaponType>>();
 
-/** What the weapon good `goodType` does beyond its blow, in one short line: how its shot slows whom it
- *  hits; empty for any other good. */
+/** What the weapon good `goodType` does beyond its blow, in one short line; empty for any other good. */
 export function weaponEffectText(weapons: readonly WeaponType[] | undefined, goodType: number): string {
   if (weapons === undefined) return '';
-  let slows = hitSlows.get(weapons);
-  if (slows === undefined) {
-    slows = new Map(
-      weapons.flatMap(({ goodType: good, slowOnHit }) =>
-        good === undefined || slowOnHit === undefined ? [] : [[good, slowOnHit] as const],
+  let byGood = effectWeapons.get(weapons);
+  if (byGood === undefined) {
+    byGood = new Map(
+      weapons.flatMap((weapon) =>
+        weapon.goodType === undefined || weaponEffectClauses(weapon).length === 0
+          ? []
+          : [[weapon.goodType, weapon] as const],
       ),
     );
-    hitSlows.set(weapons, slows);
+    effectWeapons.set(weapons, byGood);
   }
-  const slow = slows.get(goodType);
-  return slow === undefined ? '' : hitSlowClause(slow);
+  const weapon = byGood.get(goodType);
+  return weapon === undefined ? '' : weaponEffectClauses(weapon).join(CLAUSE_SEPARATOR);
 }
 
-/** How a weapon's shot slows whom it hits, in one clause. */
-export function hitSlowClause({ walkPacePct, seconds }: WeaponHitSlow): string {
-  return formatMessage(messages().hud.goodEffect.slow, { pct: WHOLE_PCT - walkPacePct, seconds });
+/** What a weapon does beyond its blow, one clause each: how its shot slows whom it hits, and how much
+ *  surer it aims than a bow. */
+export function weaponEffectClauses(weapon: {
+  readonly slowOnHit?: WeaponType['slowOnHit'] | null;
+  readonly aimBonusPct?: number | null | undefined;
+}): readonly string[] {
+  const copy = messages().hud.goodEffect;
+  const { slowOnHit, aimBonusPct } = weapon;
+  return [
+    ...(slowOnHit == null
+      ? []
+      : [
+          formatMessage(copy.slow, {
+            pct: WHOLE_PCT - slowOnHit.walkPacePct,
+            seconds: slowOnHit.seconds,
+          }),
+        ]),
+    ...(aimBonusPct == null ? [] : [formatMessage(copy.aim, { points: aimBonusPct })]),
+  ];
 }
 
 /** The rated uses the HUD counts for a good; an experience raise's are raw experience points, which its
@@ -161,6 +180,6 @@ function effectLine(equip: EquipClass, counted: boolean): string {
     else if (!eatenInPortions(equip)) parts.push(formatMessage(usesCopy, { count: uses }));
     else if (uses > SINGLE_USE) parts.push(formatMessage(copy.portions, { count: uses }));
   }
-  const effect = parts.join(' · ');
+  const effect = parts.join(CLAUSE_SEPARATOR);
   return equip.soldierOnly === true ? formatMessage(copy.soldierOnly, { effect }) : effect;
 }

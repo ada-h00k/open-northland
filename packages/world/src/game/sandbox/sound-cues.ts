@@ -64,11 +64,11 @@ const SOLDIER_SWING_CUES: Readonly<Record<SwingClass, readonly AuthoredSoundCue[
     { at: 15, of: 28, soundType: SOUND.WEAPON_BOW_LONG },
     { at: 20, of: 28, soundType: SOUND.WEAPON_BOW_LONG_ARROW },
   ],
-  // <nation>_soldier_attack_crossbow, our data pack's: the string spanned in two pulls, then the bolt leaving
+  // <nation>_soldier_attack_crossbow, our data pack's: the bolt leaving, then the string spanned
   crossbow: [
-    { at: 10, of: 60, soundType: SOUND.WEAPON_BOW_LONG },
-    { at: 27, of: 60, soundType: SOUND.WEAPON_BOW_LONG },
-    { at: 49, of: 60, soundType: SOUND.WEAPON_BOW_LONG_ARROW },
+    { at: 8, of: 60, soundType: SOUND.WEAPON_BOW_LONG_ARROW },
+    { at: 25, of: 60, soundType: SOUND.WEAPON_BOW_LONG },
+    { at: 42, of: 60, soundType: SOUND.WEAPON_BOW_LONG },
   ],
 };
 

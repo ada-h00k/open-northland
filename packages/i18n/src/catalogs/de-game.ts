@@ -1306,6 +1306,7 @@ export const deGame = {
       stun: 'Betäubt den Getroffenen für {seconds} s',
       root: 'Hält den Getroffenen {seconds} s an der Stelle fest',
       slow: 'Verlangsamt den Gang des Getroffenen um {pct}% für {seconds} s',
+      aim: 'Zielt um {points} Prozentpunkte besser als ein Bogen',
       companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',

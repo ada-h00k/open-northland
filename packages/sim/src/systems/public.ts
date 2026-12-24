@@ -111,7 +111,7 @@ export {
 export { throwerWeaponGoods } from './conflict/thrown.js';
 export { houseSpan, postedBowReach } from './conflict/tower-post.js';
 export { VEHICLE_PRIORITY_REACH_POINTS, VEHICLE_SCAN_RADIUS_POINTS } from './conflict/vehicle-targets.js';
-export { SHIP_SIEGE_DAMAGE_FACTOR } from './conflict/weapons.js';
+export { attackClipTiming, SHIP_SIEGE_DAMAGE_FACTOR } from './conflict/weapons.js';
 export { BERRY_REGROW_TICKS, BERRY_STAGE_TICKS, createBerryBush } from './economy/berries.js';
 export { STEPS_PER_UNIT } from './economy/construction.js';
 export { STRANDED_FIELD_RECLAIM_TICKS } from './economy/field-reclaim.js';

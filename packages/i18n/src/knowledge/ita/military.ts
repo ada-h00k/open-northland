@@ -234,7 +234,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Sempre a segno'],
             ],
             num: [0, 1],
-            foot: "Ogni punto di [[article:exp-combat|esperienza di combattimento]] aggiunge l'1%, anche i punti dell'esercitazione e quelli presi con un'altra arma. Da {{aim.noSpreadPoints}} punti anche una freccia imprecisa arriva sul bersaglio. La [[article:catapult|Catapulta]] conta i propri colpi a parte, ma sulla stessa tabella. Un eroe colpisce sempre. Un tiratore stanco perde {{fatigue.tiredAimPct}} punti percentuali, uno senza resistenza {{fatigue.spentAimPct}}: [[article:needs|Bisogni]].",
+            foot: "Ogni punto di [[article:exp-combat|esperienza di combattimento]] aggiunge l'1%, anche i punti dell'esercitazione e quelli presi con un'altra arma. Da {{aim.noSpreadPoints}} punti anche una freccia imprecisa arriva sul bersaglio. La [[article:catapult|Catapulta]] conta i propri colpi a parte, ma sulla stessa tabella. Un eroe colpisce sempre. La Balestra aggiunge {{crossbow.aimPct}} punti percentuali. Un tiratore stanco perde {{fatigue.tiredAimPct}} punti percentuali, uno senza resistenza {{fatigue.spentAimPct}}: [[article:needs|Bisogni]].",
           },
         },
         {
@@ -254,7 +254,8 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             "La [[good:crossbow|Balestra]] è il gradino sopra l'Arco lungo. La producono solo i Bizantini: il loro [[job:armorer|Armaiolo]] ne costruisce una nell'[[building:work_armory_01|Armeria 2]] con {{crossbow.wood}} [[good:wood|legno]] e {{crossbow.iron}} [[good:iron|ferro]], e gli serve più esperienza che per l'Arco lungo. Ogni nazione può immagazzinare e portare una Balestra di cui è entrata in possesso.",
-            "Colpisce forte ma di rado: un Balestriere la tende, mira e tira ogni {{crossbow.seconds}} s, un Arciere con arco lungo ogni {{longBow.seconds}} s. Un dardo toglie {{crossbow.damage}} di salute a un nemico senza armatura, una freccia dell'Arco lungo {{longBow.damage}}. Un dardo vola più veloce di una freccia e quasi dritto.",
+            "Colpisce forte ma di rado: ogni {{crossbow.seconds}} s, l'Arco lungo ogni {{longBow.seconds}} s. Un Balestriere la porta già carica, quindi il primo dardo parte subito. Poi la ricarica per {{crossbow.reloadSeconds}} s: resta indifeso ed esegue un nuovo ordine solo quando ha finito.",
+            "Dà il meglio contro l'acciaio. A un nemico in [[good:armor_chain|Cotta di maglia]] un dardo toglie {{crossbow.chainDamage}} di salute, una freccia dell'Arco lungo {{longBow.chainDamage}}; a uno senza armatura {{crossbow.damage}} e {{longBow.damage}}. Un dardo vola più veloce di una freccia e quasi dritto, e la probabilità di un tiro preciso è di {{crossbow.aimPct}} punti percentuali più alta che con un arco.",
             'Un dardo che ferisce una persona o un animale ne rallenta il passo del {{crossbow.slowPct}}% per {{crossbow.slowSeconds}} s. Chi è colpito continua a colpire, tirare e lavorare come prima. Un altro colpo fa ripartire il tempo ma non rallenta di più. Un dardo fermato non rallenta nessuno, e nessuno rallenta un veicolo.',
             'Per il resto un Balestriere combatte come un arciere: può mancare, i suoi dardi bruciano con il [[good:greek_fire|Fuoco greco]] e avvelenano quando porta il [[good:poison|Veleno]], e un dardo lo ferma ciò che ferma una freccia: uno scudo, il blocco delle frecce di una nazione o la [[good:potion_bark_skin|Pozione pelle di corteccia]].',
           ],

@@ -228,7 +228,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Zawsze w cel'],
             ],
             num: [0, 1],
-            foot: 'Każdy punkt [[article:exp-combat|doświadczenia w walce]] dodaje 1%, także punkty z musztry i z walki inną bronią. Od {{aim.noSpreadPoints}} pkt nawet niecelna strzała spada w cel. [[article:catapult|Katapulta]] liczy własne trafienia, ale według tej samej tabeli. Bohater zawsze trafia. Zmęczonemu strzelcowi szansa spada o {{fatigue.tiredAimPct}} pkt proc., a temu bez Wytrzymałości o {{fatigue.spentAimPct}}: [[article:needs|Potrzeby]].',
+            foot: 'Każdy punkt [[article:exp-combat|doświadczenia w walce]] dodaje 1%, także punkty z musztry i z walki inną bronią. Od {{aim.noSpreadPoints}} pkt nawet niecelna strzała spada w cel. [[article:catapult|Katapulta]] liczy własne trafienia, ale według tej samej tabeli. Bohater zawsze trafia. Kusza dodaje {{crossbow.aimPct}} pkt proc. Zmęczonemu strzelcowi szansa spada o {{fatigue.tiredAimPct}} pkt proc., a temu bez Wytrzymałości o {{fatigue.spentAimPct}}: [[article:needs|Potrzeby]].',
           },
         },
         {
@@ -248,7 +248,8 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '[[good:crossbow|Kusza]] to stopień wyżej niż Długi Łuk. Wytwarzają ją tylko Bizantyjczycy: ich [[job:armorer|Płatnerz]] robi jedną w [[building:work_armory_01|Warsztacie płatnerskim 2]] z {{crossbow.wood}} [[good:wood|Drewna]] i {{crossbow.iron}} [[good:iron|Żelaza]] i potrzebuje do niej więcej doświadczenia niż do Długiego Łuku. Każda nacja może magazynować i nosić Kuszę, którą zdobyła.',
-            'Bije mocno, ale rzadko: Kusznik naciąga ją, celuje i strzela co {{crossbow.seconds}} s, Łucznik z Długim Łukiem co {{longBow.seconds}} s. Bełt zabiera {{crossbow.damage}} zdrowia wrogowi bez zbroi, strzała z Długiego Łuku {{longBow.damage}}. Bełt leci szybciej niż strzała i prawie prosto.',
+            'Bije mocno, ale rzadko: co {{crossbow.seconds}} s, a Długi Łuk co {{longBow.seconds}} s. Kusznik chodzi z naładowaną Kuszą, więc pierwszy bełt wypuszcza od razu. Potem ładuje ją przez {{crossbow.reloadSeconds}} s: stoi wtedy bezbronny, a nowy rozkaz wykona dopiero, gdy skończy.',
+            'Najlepiej sprawdza się przeciw stalowym zbrojom. Wrogowi w [[good:armor_chain|Kolczudze]] bełt zabiera {{crossbow.chainDamage}} zdrowia, a strzała z Długiego Łuku {{longBow.chainDamage}}, wrogowi bez zbroi {{crossbow.damage}} i {{longBow.damage}}. Bełt leci szybciej niż strzała i prawie prosto, a szansa na celny strzał jest o {{crossbow.aimPct}} pkt proc. większa niż z łuku.',
             'Bełt, który zrani człowieka albo zwierzę, spowalnia jego chód o {{crossbow.slowPct}}% na {{crossbow.slowSeconds}} s. Trafiony uderza, strzela i pracuje jak zwykle. Kolejne trafienie liczy ten czas od nowa, ale nie spowalnia bardziej. Zatrzymany bełt nikogo nie spowalnia, a pojazdu nie spowalnia żaden.',
             'Poza tym Kusznik walczy jak łucznik: może chybić, bełt płonie od [[good:greek_fire|Ognia Greckiego]], zatruwa, gdy Kusznik nosi [[good:poison|Truciznę]], i zatrzyma go to samo, co strzałę: tarcza, blokada strzał nacji albo [[good:potion_bark_skin|Mikstura Korowej Skóry]].',
           ],

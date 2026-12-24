@@ -70,6 +70,7 @@ export * from './social.js';
 export * from './tiredness.js';
 export * from './trade.js';
 export * from './training.js';
+export * from './unloaded.js';
 export * from './vehicle.js';
 export * from './walk-root.js';
 export * from './walk-slow.js';

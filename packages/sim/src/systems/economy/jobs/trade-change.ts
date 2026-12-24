@@ -33,6 +33,7 @@ import {
   SupplyRun,
   setSettlerJob,
   TrainingOrder,
+  Unloaded,
   writeEquipSlot,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
@@ -119,6 +120,7 @@ function retireTradeState(
   world.remove(e, SupplyRun);
   world.remove(e, PickupClaim); // and its source stops holding a unit for the abandoned pickup
   world.remove(e, Engagement); // drop any auto-combat state; the new trade re-decides its stance
+  world.remove(e, Unloaded);
   world.remove(e, AttackOrder);
   world.remove(e, Fleeing);
   world.remove(e, HuntRest);

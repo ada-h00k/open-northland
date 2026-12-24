@@ -102,7 +102,8 @@ export function tiredAimMalus(tiredness: Tiredness): number {
 }
 
 /**
- * The scatter of a settler's shot over `distance` nodes, by its personal fight points less `aimMalus`. A
+ * The scatter of a settler's shot over `distance` nodes, by its personal fight points, a weapon that aims
+ * better counting as more of them, less `aimMalus`. A
  * novice's long shot mostly strays, and a bowman past 89 points never does. Original behavior, except that
  * the original reads the hits landed with a bow, where our rule reads the personal counter every weapon
  * trains, and our tiredness malus; the caller spares a hero, who always shoots true.

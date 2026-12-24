@@ -228,7 +228,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Immer im Ziel'],
             ],
             num: [0, 1],
-            foot: 'Jeder Punkt [[article:exp-combat|Kampferfahrung]] bringt 1% mehr, auch Punkte aus dem Exerzieren und aus Kämpfen mit einer anderen Waffe. Ab {{aim.noSpreadPoints}} Punkten landet auch ein ungenauer Pfeil im Ziel. Das [[article:catapult|Katapult]] zählt eigene Treffer, aber nach derselben Tabelle. Helden treffen immer. Ein müder Schütze verliert {{fatigue.tiredAimPct}} Prozentpunkte, einer ohne Kondition {{fatigue.spentAimPct}}: [[article:needs|Bedürfnisse]].',
+            foot: 'Jeder Punkt [[article:exp-combat|Kampferfahrung]] bringt 1% mehr, auch Punkte aus dem Exerzieren und aus Kämpfen mit einer anderen Waffe. Ab {{aim.noSpreadPoints}} Punkten landet auch ein ungenauer Pfeil im Ziel. Das [[article:catapult|Katapult]] zählt eigene Treffer, aber nach derselben Tabelle. Helden treffen immer. Die Armbrust bringt {{crossbow.aimPct}} Prozentpunkte dazu. Ein müder Schütze verliert {{fatigue.tiredAimPct}} Prozentpunkte, einer ohne Kondition {{fatigue.spentAimPct}}: [[article:needs|Bedürfnisse]].',
           },
         },
         {
@@ -248,7 +248,8 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Die [[good:crossbow|Armbrust]] ist die Stufe über dem Langbogen. Nur die Byzantiner stellen sie her: Ihr [[job:armorer|Waffenbauer]] baut eine in der [[building:work_armory_01|Waffenhütte 2]] aus {{crossbow.wood}} [[good:wood|Holz]] und {{crossbow.iron}} [[good:iron|Eisen]] und braucht dafür mehr Erfahrung als für den Langbogen. Jedes Volk kann eine erbeutete Armbrust lagern und tragen.',
-            'Sie trifft hart, aber selten: Ein Armbrustschütze spannt sie, zielt und schießt alle {{crossbow.seconds}} s, ein Langbogenschütze alle {{longBow.seconds}} s. Ein Bolzen nimmt einem Feind ohne Rüstung {{crossbow.damage}} Gesundheit, ein Pfeil des Langbogens {{longBow.damage}}. Ein Bolzen fliegt schneller als ein Pfeil und fast gerade.',
+            'Sie trifft hart, aber selten: alle {{crossbow.seconds}} s, der Langbogen alle {{longBow.seconds}} s. Ein Armbrustschütze trägt sie geladen, darum fliegt sein erster Bolzen sofort. Danach lädt er sie {{crossbow.reloadSeconds}} s lang: Er steht wehrlos da und führt einen neuen Befehl erst aus, wenn er fertig ist.',
+            'Am besten wirkt sie gegen Stahl. Einem Feind im [[good:armor_chain|Kettenhemd]] nimmt ein Bolzen {{crossbow.chainDamage}} Gesundheit, ein Pfeil des Langbogens {{longBow.chainDamage}}, einem Feind ohne Rüstung {{crossbow.damage}} und {{longBow.damage}}. Ein Bolzen fliegt schneller als ein Pfeil und fast gerade, und die Trefferchance liegt {{crossbow.aimPct}} Prozentpunkte höher als mit einem Bogen.',
             'Ein Bolzen, der einen Menschen oder ein Tier verwundet, verlangsamt dessen Gang um {{crossbow.slowPct}}% für {{crossbow.slowSeconds}} s. Der Getroffene schlägt, schießt und arbeitet wie zuvor. Ein weiterer Treffer beginnt die Zeit von vorn, verlangsamt aber nicht stärker. Ein abgewehrter Bolzen verlangsamt niemanden, und ein Fahrzeug verlangsamt keiner.',
             'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und einen Bolzen hält dasselbe auf wie einen Pfeil: ein Schild, der Pfeilblock eines Volkes oder ein [[good:potion_bark_skin|Rindenhauttrank]].',
           ],

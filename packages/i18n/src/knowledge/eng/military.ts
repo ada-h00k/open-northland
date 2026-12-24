@@ -228,7 +228,7 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Always on target'],
             ],
             num: [0, 1],
-            foot: 'Each point of [[article:exp-combat|combat experience]] adds 1%, points from the coin drill and from fighting with another weapon too. From {{aim.noSpreadPoints}} points even an inaccurate arrow lands on target. The [[article:catapult|Catapult]] counts its own hits, but on the same table. A hero always hits. A tired shooter loses {{fatigue.tiredAimPct}} percentage points, one with no Stamina left {{fatigue.spentAimPct}}: [[article:needs|Needs]].',
+            foot: 'Each point of [[article:exp-combat|combat experience]] adds 1%, points from the coin drill and from fighting with another weapon too. From {{aim.noSpreadPoints}} points even an inaccurate arrow lands on target. The [[article:catapult|Catapult]] counts its own hits, but on the same table. A hero always hits. The Crossbow adds {{crossbow.aimPct}} percentage points. A tired shooter loses {{fatigue.tiredAimPct}} percentage points, one with no Stamina left {{fatigue.spentAimPct}}: [[article:needs|Needs]].',
           },
         },
         {
@@ -248,7 +248,8 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             "The [[good:crossbow|Crossbow]] is the step above the Longbow. Only the Byzantines make it: their [[job:armorer|Armourer]] builds one in the [[building:work_armory_01|Armourer's Shop 2]] from {{crossbow.wood}} [[good:wood|Wood]] and {{crossbow.iron}} [[good:iron|Iron]], and needs more experience for it than for the Longbow. Every nation can store and carry a Crossbow it has got hold of.",
-            'It hits hard but seldom: a Crossbowman spans it, aims and shoots every {{crossbow.seconds}} s, a Longbow Archer every {{longBow.seconds}} s. A bolt takes {{crossbow.damage}} health off an unarmoured enemy, a Longbow arrow {{longBow.damage}}. A bolt flies faster than an arrow and almost straight.',
+            'It hits hard but seldom: every {{crossbow.seconds}} s, the Longbow every {{longBow.seconds}} s. A Crossbowman walks with it loaded, so his first bolt leaves at once. Then he loads it for {{crossbow.reloadSeconds}} s: he stands defenceless and carries out a new order only when he is done.',
+            'It is at its best against steel. A bolt takes {{crossbow.chainDamage}} health off an enemy in [[good:armor_chain|Chain Mail]], a Longbow arrow {{longBow.chainDamage}}; off one without armour {{crossbow.damage}} and {{longBow.damage}}. A bolt flies faster than an arrow and almost straight, and the chance of a true shot is {{crossbow.aimPct}} percentage points higher than with a bow.',
             'A bolt that wounds a person or an animal slows its walk by {{crossbow.slowPct}}% for {{crossbow.slowSeconds}} s. It still strikes, shoots and works as before. Another hit starts the time again but slows no further. A bolt that is stopped slows nobody, and none slows a vehicle.',
             "Otherwise a Crossbowman fights like an archer: he can miss, his bolts burn from [[good:greek_fire|Greek Fire]] and poison when he carries [[good:poison|Poison]], and the same things stop a bolt as an arrow: a shield, a nation's arrow block or a [[good:potion_bark_skin|Bark Skin Potion]].",
           ],
