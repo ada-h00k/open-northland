@@ -6,6 +6,7 @@ import { buildingTypeByContentId, countedTiers } from '../../ai-shared/content-l
 import type { SystemContext } from '../../context.js';
 import { buildingEnabled, houseBuildEnabled } from '../../progression/index.js';
 import { houseNationOf } from '../../readviews/index.js';
+import { BARRACKS_STANDS_BEFORE_TICKS, beforeDeadlineLead } from '../military/deadline.js';
 import type { TechnologyTable } from '../technology/requirements.js';
 import {
   type BuildLine,
@@ -85,6 +86,33 @@ export function atUnlockPending(
     }
   }
   return false;
+}
+
+/** Whether `entry` goes up at once when the seat owns none of its kind ({@link BuildOrderEntry}
+ *  `neverWithout`). */
+export function neverWithoutStep(entry: BuildOrderEntry): entry is PlaceEntry {
+  return entry.kind === 'place' && entry.neverWithout === true;
+}
+
+/** Whether the seat should own the building of some {@link neverWithoutStep} of `order` by now and has not
+ *  even a site of it: its military deadline lies within the time its barracks is to stand before it. */
+export function neverWithoutMissing(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  order: BuildOrder,
+  owned: readonly Entity[],
+): boolean {
+  if (beforeDeadlineLead(world, ctx, player, BARRACKS_STANDS_BEFORE_TICKS)) return false;
+  return order.lines.some((line) =>
+    line.steps.some((entry) => {
+      if (!neverWithoutStep(entry)) return false;
+      const type = buildingTypeByContentId(ctx.content, entry.building);
+      if (type === undefined) return false;
+      const tiers = countedTiers(ctx.content, type, entry.belowTier);
+      return !owned.some((e) => tiers.has(world.get(e, Building).buildingType));
+    }),
+  );
 }
 
 /** Whether `entry` ranks with the bread chain's first buildings ({@link BuildOrderEntry} `firstRank`). */

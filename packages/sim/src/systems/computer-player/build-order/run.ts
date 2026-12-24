@@ -32,7 +32,7 @@ import { goodsMadeBy } from './supply/bill-sources.js';
 import { homeStoreLift } from './supply/store-lift.js';
 import { starvedUpgrade } from './supply/upgrade-supply.js';
 import { type Siege, seatSiege } from './towers/siege.js';
-import { atUnlockPending, TURN } from './turns.js';
+import { atUnlockPending, neverWithoutMissing, TURN } from './turns.js';
 
 /**
  * Runs the order's lines side by side. Each line acts on its first unmet step ({@link LineWalk}), so a razed
@@ -52,8 +52,9 @@ import { atUnlockPending, TURN } from './turns.js';
  * building from being re-placed into the same fire ({@link seatSiege}): nothing is placed or upgraded while
  * the seat is under attack; no spot inside an enemy fighter's reach is ever picked, a tower garrison's
  * included, since a garrison never raids; and a razed building's step waits `REBUILD_DELAY_TICKS`
- * from the last decision that saw the attack. The engine's own contested-ground rule, which every seat
- * shares, is narrower than the second and adds nothing here.
+ * from the last decision that saw the attack. Only a `disciplined` seat's lost barracks
+ * (`../difficulty.ts`) is re-placed at once, still outside the enemy's reach. The engine's own
+ * contested-ground rule, which every seat shares, is narrower than the second and adds nothing here.
  */
 export function runBuildOrder(
   world: World,
@@ -89,15 +90,21 @@ export function runBuildOrder(
   const open = countOpenSites(world, ctx, player, owned, sites, order, profile);
   // A step placed at its unlock goes up over the pace; a profile's free-site pause still holds it.
   const unlockDue = atUnlockPending(world, ctx, player, order, owned);
-  if (!unlockDue && open.full) return [];
-  if (!open.paceTaken && waitsOnFreeSite(world, carrier, profile, ctx.tick)) return [];
+  const drillMissing = profile.army.disciplined && neverWithoutMissing(world, ctx, player, order, owned);
+  const waits =
+    (!unlockDue && open.full) || (!open.paceTaken && waitsOnFreeSite(world, carrier, profile, ctx.tick));
+  if (waits && !drillMissing) return [];
 
   // Scanned once the order has something to do: an idle decision never walks the map's people.
   let siege: Siege | undefined;
   const siegeOf = (): Siege => (siege ??= seatSiege(world, ctx, terrain, player, owned));
   // A warehouse below the top tier goes up to it ahead of the steps, on one of the pace's sites.
-  const lift = open.paceTaken ? null : homeStoreLift(world, ctx, player, owned, base);
-  if (lift !== null && !siegeOf().attacked) return started(lift);
+  const storeLift = (): PlayerCommand | null => {
+    const lift = open.paceTaken ? null : homeStoreLift(world, ctx, player, owned, base);
+    return lift === null || siegeOf().attacked ? null : lift;
+  };
+  const lift = drillMissing ? null : storeLift();
+  if (lift !== null) return started(lift);
   const anchor = anchorNodeOf(world, base);
   if (anchor === null) return [];
 
@@ -128,6 +135,13 @@ export function runBuildOrder(
     made,
     decision,
   });
+  if (drillMissing) {
+    const command = walk.neverWithoutCommand();
+    if (command !== null) return started(command);
+  }
+  if (waits) return [];
+  const passedLift = drillMissing ? storeLift() : null;
+  if (passedLift !== null) return started(passedLift);
   let gate: HousingGate | undefined;
   const gateOf = (): HousingGate => (gate ??= housingGate(world, ctx, player, owned));
   const lanes = openLanes(

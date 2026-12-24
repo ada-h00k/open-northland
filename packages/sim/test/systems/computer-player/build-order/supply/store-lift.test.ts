@@ -5,6 +5,7 @@ import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.
 import { seatBaseOf } from '../../../../../src/systems/computer-player/base.js';
 import { homeStoreLift } from '../../../../../src/systems/computer-player/build-order/supply/store-lift.js';
 import { LATE_GAME_FROM_TICKS } from '../../../../../src/systems/computer-player/game-phase.js';
+import { type BuildOrderEntry, buildOrderModule } from '../../../../../src/systems/computer-player/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { ctxOf } from '../../../../fixtures/context.js';
@@ -12,6 +13,7 @@ import {
   aiSim,
   entityOfBuilding,
   HQ_TYPE,
+  oneLine,
   placeHq,
   SEAT,
   STOCK_TOP_TYPE,
@@ -65,6 +67,21 @@ describe('a home warehouse below the top tier', () => {
       building: store,
       target: STOCK_TOP_TYPE,
     });
+  });
+
+  it('goes up although a building the seat is never without cannot be raised yet', () => {
+    const sim = seatWithLowStore();
+    const held: BuildOrderEntry = {
+      kind: 'place',
+      building: 'barracks',
+      count: 1,
+      neverWithout: true,
+      holdUntil: { kind: 'settlers', count: Number.MAX_SAFE_INTEGER },
+    };
+    const ctx = { ...ctxOf(sim), tick: LATE_GAME_FROM_TICKS };
+    expect(buildOrderModule(oneLine([held])).run(sim.world, ctx, SEAT)).toEqual([
+      { kind: 'upgradeBuilding', building: entityOfBuilding(sim, STOCK_TYPE), target: STOCK_TOP_TYPE },
+    ]);
   });
 
   it('stays as it is while it is the seat’s base, the hub the seat would lose as it rose', () => {

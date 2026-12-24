@@ -42,6 +42,7 @@ import {
   firstRankStep,
   type LineTurn,
   lockPasses,
+  neverWithoutStep,
   stepLocked,
   TURN,
   turnOrder,
@@ -201,6 +202,20 @@ export class LineWalk {
     for (const line of this.lines) {
       const command = this.unlockedCommand(line);
       if (command !== null) return command;
+    }
+    return null;
+  }
+
+  /** The command of the first unmet `neverWithout` step that may act, wherever it stands in its line, or
+   *  null. */
+  neverWithoutCommand(): PlayerCommand | null {
+    for (const line of this.lines) {
+      for (const [step, entry] of line.steps.entries()) {
+        if (!neverWithoutStep(entry) || !this.unmet(line.id, step)) continue;
+        if (this.held(entry) || this.locked(entry) || !this.sourced(entry)) continue;
+        const verdict = this.verdictOf(line, step);
+        if (verdict.kind !== 'pass') return this.act(line, step, entry, verdict.placement);
+      }
     }
     return null;
   }

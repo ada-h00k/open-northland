@@ -148,11 +148,13 @@ export const MILITARY_LINE: BuildLine = {
     },
     // By the base, behind the town, while its rally flag gathers the army on the side the attacks come
     // from (`../../military/rally-stand.ts`). Owner ruling: it opens at its own lead, the economy growing
-    // until then.
+    // until then. A razed one goes up again at once, since no weapon in store arms a man without its drill:
+    // wyspa_egejska seats were seen without one for 15 game minutes and more, over 250 weapons in store.
     {
       kind: 'place',
       building: 'barracks',
       count: 1,
+      neverWithout: true,
       holdUntil: { kind: 'deadline', leadTicks: BARRACKS_LEAD_TICKS },
     },
     // Once the seat's economy is safe the settled ring runs as a second lane (owner ruling: later in the

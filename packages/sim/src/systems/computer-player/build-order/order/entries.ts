@@ -101,6 +101,9 @@ export type BuildOrderEntry =
       /** Places the entry the moment its building unlocks, over the site pace and ahead of the lanes and the
        *  other lines, unless the seat is attacked (`../turns.ts`). */
       readonly atUnlock?: true;
+      /** Raises the entry over the site pace, the rebuild wait and an attack once the seat, near its military
+       *  deadline or past it, owns no building of its kind (`../turns.ts`). */
+      readonly neverWithout?: true;
       /** Passes over the entry while its building's tier is locked instead of holding its line. */
       readonly lockPasses?: true;
       /** Passes over the entry when its search finds no spot, for a copy on a seat short of ground. */

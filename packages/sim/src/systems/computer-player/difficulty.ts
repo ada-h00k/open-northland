@@ -105,13 +105,15 @@ export interface ComputerProfile {
   /** The army at which the barracks sends the whole band. With `draftToCap`, also the most fighters the
    *  seat drafts. `floorShare` is the part of the strongest enemy's army the seat keeps as its floor.
    *  No wave marches before `firstWaveFromTick`, nor before the seat's peace ends, and the wave band
-   *  grows from the later of the two (`military/plan.ts`). */
+   *  grows from the later of the two (`military/plan.ts`). A `disciplined` seat raises a lost
+   *  barracks again at once, even under attack (`build-order/turns.ts`). */
   readonly army: {
     readonly cap: number;
     readonly draftToCap: boolean;
     readonly floorShare: Share;
     readonly firstWaveFromTick: number;
     readonly assault: AssaultRule;
+    readonly disciplined: boolean;
   };
 }
 
@@ -174,6 +176,7 @@ const HARD: ComputerProfile = {
     floorShare: WHOLE,
     firstWaveFromTick: 0,
     assault: CAREFUL_ASSAULT,
+    disciplined: true,
   },
 };
 
@@ -228,6 +231,7 @@ const MEDIUM: ComputerProfile = {
     floorShare: THREE_QUARTERS,
     firstWaveFromTick: MEDIUM_FIRST_WAVE_FROM_TICKS,
     assault: CARELESS_ASSAULT,
+    disciplined: false,
   },
 };
 
@@ -270,6 +274,7 @@ const EASY: ComputerProfile = {
     floorShare: HALF,
     firstWaveFromTick: EASY_FIRST_WAVE_FROM_TICKS,
     assault: CARELESS_ASSAULT,
+    disciplined: false,
   },
 };
 

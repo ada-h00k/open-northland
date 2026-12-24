@@ -22,6 +22,10 @@ import {
   buildOrderModule,
   threatWatchNodes,
 } from '../../../../src/systems/computer-player/index.js';
+import {
+  ASSUMED_PEACE_TICKS,
+  BARRACKS_STANDS_BEFORE_TICKS,
+} from '../../../../src/systems/computer-player/military/deadline.js';
 import { standsAtPost, TOWER_RANGE_BONUS_NODES } from '../../../../src/systems/conflict/tower-post.js';
 import { attackerWeapon } from '../../../../src/systems/conflict/weapons.js';
 import { houseFootprintOf } from '../../../../src/systems/footprint/geometry.js';
@@ -214,6 +218,18 @@ describe('build-order module - rebuilding under the enemy', () => {
     const clear = offTheHq(sim, watch + ALARM_STAND_DOWN_MARGIN_NODES + 1);
     standAt(sim, raider, clear);
     expect(placementOf(decide(sim))).toEqual(home);
+  });
+
+  it('raises a building the seat is never without at once, under attack too, from when it is to stand', () => {
+    const sim = razedBakerySim(grassNodeMap(DEEP_MAP.width, DEEP_MAP.height));
+    const kept = buildOrderModule(
+      oneLine(ORDER.map((entry) => (entry.kind === 'place' ? { ...entry, neverWithout: true } : entry))),
+    );
+    const at = (tick: number): readonly Command[] => kept.run(sim.world, { ...ctxOf(sim), tick }, SEAT);
+    const raider = onlyOne(spawnAt(sim, offTheHq(sim, 1), SPEARMAN));
+    standAt(sim, raider, offTheHq(sim, threatWatchNodes(ctxOf(sim), VIKING)));
+    expect(at(ASSUMED_PEACE_TICKS - BARRACKS_STANDS_BEFORE_TICKS - 1)).toEqual([]);
+    expect(placementOf(at(ASSUMED_PEACE_TICKS))?.buildingType).toBe(BAKERY_TOP_TYPE);
   });
 
   it('does not hold for a fighter on ground the seat cannot walk to', () => {
