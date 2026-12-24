@@ -80,6 +80,11 @@ export class DrawTable extends BatchTextureArray {
     this.begin();
   }
 
+  /** Whether a draw of the table may bind `source`, as a page or as its LUT. */
+  lists(source: TextureSource): boolean {
+    return this.lut === source || this.slots.has(source);
+  }
+
   /** Whether `quads` fit together: their LUT is the table's or the table has none, and their pages the
    *  running fill has not claimed yet fit its free slots. A destroyed page fits no table. */
   fits(quads: readonly TableQuad[]): boolean {

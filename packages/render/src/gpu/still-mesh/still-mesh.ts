@@ -406,9 +406,16 @@ class BandStills extends Batcher implements LutListingBatcher, QuadReaching {
     return table;
   }
 
-  /** End the rebuild's fill of every table it used. */
+  /** End the rebuild's fill of every table it used. Once more pages are watched than the tables can list,
+   *  the unlisted ones are let go: a watched page stays in memory after its owner dropped it. */
   finishTables(): void {
     for (let i = 0; i < this.tableCount; i++) this.tables[i]?.finish();
+    if (this.watched.size <= this.tables.length * (this.maxTextures + LUT_SLOTS)) return;
+    for (const source of this.watched) {
+      if (this.tables.some((table) => table.lists(source))) continue;
+      source.off('destroy', this.pageDied, this);
+      this.watched.delete(source);
+    }
   }
 
   lutBinding(batch: Batch): LutBinding | null {

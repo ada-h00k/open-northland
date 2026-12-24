@@ -86,6 +86,19 @@ describe('depth sorted layer', () => {
     layer.destroy({ children: true });
   });
 
+  it('rebuilds no band for a child given its depth after the add but the one it files into', () => {
+    const { layer, children } = layerWith([0, FAR]);
+    const [first, far] = children;
+    if (first === undefined || far === undefined) throw new Error('missing');
+    settle(layer);
+    const late = layer.addChild(new Container());
+    late.zIndex = FAR + 1;
+    layer.sortChildren();
+    expect(bandOf(late)).toBe(bandOf(far));
+    expect(bandOf(first).renderGroup.structureDidChange).toBe(false);
+    layer.destroy({ children: true });
+  });
+
   it('matches Pixi’s single stable sort through adds, removals, re-adds, re-arrivals and band crossings', () => {
     const next = random(7);
     const layer = new DepthSortedLayer();

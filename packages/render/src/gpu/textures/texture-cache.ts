@@ -120,8 +120,8 @@ export class TextureCache {
   private readonly recolouredPages = new Set<TextureSource>();
 
   /** Views of a texture's frame grown by a margin of texels on every side, keyed by that texture, then
-   *  by the margin. A view goes when its texture does. */
-  private readonly grown = new Map<Texture, Map<number, Texture>>();
+   *  by the margin. A view goes when its texture does, and keeps no texture alive that its cache let go. */
+  private readonly grown = new WeakMap<Texture, Map<number, Texture>>();
 
   /** Bumps whenever a bind of unchanged layers would pick other textures or sampling: a shadow or ground
    *  switch or a sampling flip of a page with copies. A bake a budget turned away does not bump it: see
@@ -582,11 +582,6 @@ export class TextureCache {
       for (const tex of byRows.values()) tex.destroy();
     }
     this.casts.clear();
-    for (const [texture, byMargin] of this.grown) {
-      texture.off('destroy', this.dropGrown, this);
-      for (const view of byMargin.values()) view.destroy();
-    }
-    this.grown.clear();
     for (const tex of this.paletteIndexed.values()) tex.destroy();
     this.paletteIndexed.clear();
     for (const { texture } of this.colouredCopies.values()) {

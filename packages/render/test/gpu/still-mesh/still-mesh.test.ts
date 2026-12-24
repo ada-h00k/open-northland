@@ -642,6 +642,25 @@ describe('StillSpriteMesh', () => {
     expect(h.mesh.quadCount).toBe(5);
   });
 
+  it('lets go of the pages its draws no longer bind', () => {
+    const h = harness();
+    const house = entity(h.layer, 0);
+    h.held.add(house);
+    const body = house.children[1] as Sprite;
+    const passed = Array.from({ length: 4 * MAX_BATCH_TEXTURES }, () => {
+      const page = new TextureSource({ width: PAGE_SIZE, height: PAGE_SIZE });
+      body.texture = new Texture({ source: page });
+      // The arrival rebuilds the house's band.
+      entity(h.layer, 1);
+      h.frame();
+      return page;
+    });
+    const kept = passed.filter((page) => page.listenerCount('destroy') > 0);
+    expect(kept.length).toBeLessThanOrEqual(MAX_BATCH_TEXTURES);
+    expect(kept).toContain(body.texture.source);
+    expect(h.frame()).toEqual(painterOrder(h.layer));
+  });
+
   it('frees the slots of a removed still child and of a destroyed layer', () => {
     const h = harness();
     const a = entity(h.layer, 0);
