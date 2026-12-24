@@ -32,6 +32,7 @@ import {
 } from '../../data/scene/index.js';
 import {
   DEFAULT_FACING,
+  drawnPoint,
   resolveBuildingDraw,
   vehicleAfloat,
   vehicleLookFor,
@@ -1337,6 +1338,7 @@ export class SpritePool {
       if (same?.kind === item.kind) {
         Object.assign(fresh.motion, same.motion);
         if (same.lastFacing !== undefined) fresh.lastFacing = same.lastFacing;
+        fresh.hull = same.hull;
         fresh.lastSeen = same.lastSeen;
         fresh.viewSeen = same.viewSeen;
       }
@@ -1378,6 +1380,7 @@ export class SpritePool {
         ...(this.sheet?.holyFire !== undefined ? { holyFire: this.sheet.holyFire } : {}),
         ...(this.sheet?.firingPosts !== undefined ? { firingPosts: this.sheet.firingPosts } : {}),
         ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
+        hullPointOf: this.hullPointOf,
         ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
         ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
         ...(this.sheet?.venomGoods !== undefined ? { venomGoods: this.sheet.venomGoods } : {}),
@@ -1446,6 +1449,12 @@ export class SpritePool {
     const pe = this.pool.get(ref);
     return keelOf(pe, this.currentFrameOf(pe), this.keelScratch);
   }
+
+  /** {@link DrawnGeometry.hullPointOf}, of the last present while a scene builds. */
+  readonly hullPointOf = (ref: number): number | undefined => {
+    const pe = this.pool.get(ref);
+    return pe?.attached === true && pe.hull !== undefined ? drawnPoint(pe.hull) : undefined;
+  };
 
   stats(): { drawn: number; pooled: number } {
     return { drawn: this.lastItems.length, pooled: this.pool.size };
@@ -1545,6 +1554,7 @@ export class SpritePool {
       ...(this.sheet?.holyFire !== undefined ? { holyFire: this.sheet.holyFire } : {}),
       ...(this.sheet?.firingPosts !== undefined ? { firingPosts: this.sheet.firingPosts } : {}),
       ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
+      hullPointOf: this.hullPointOf,
       ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
       ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
       ...(this.sheet?.venomGoods !== undefined ? { venomGoods: this.sheet.venomGoods } : {}),

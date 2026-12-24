@@ -804,9 +804,23 @@ these choices for the holes:
   drive is the furled hull too; owner's choice: a loaded ship sails on the empty drive, so the sails
   stay set until it moors. Which state the original draws action 4 in is not read; the moored
   reading follows the observed game.
-- The ships' `gfxturnframelist` in-place turns are not played; a facing change snaps. The N and S
-  frames, which the original shows only mid-turn, are the headings of a vehicle moving straight up or
-  down ("Movement").
+- Turning ships: each `gfxturnframelist` holds the four frames from its direction to the next one
+  clockwise, so the eight lists together draw one full turn at 32 headings (bob 0 of `ls_vehicles`
+  sails up the screen, 8 right, 16 down, 24 left; the furled hull repeats them from 66). Original
+  behavior: a turning vehicle spreads one direction's frames over the 2 ticks that direction takes,
+  which leaves two of the four on screen (unconfirmed against the running game). Open Northland draws
+  every heading between two ticks at the same rate, takes the shorter way round, and keeps the drawn
+  heading when the hull changes from sails set to furled
+  (`packages/render/src/data/sprites/hull-turn.ts`). The foam, the wake and the arrows loosed from the
+  deck follow the drawn heading. Approximation: a ship under way follows a course one direction off
+  only once it has lasted 8 ticks, because a course a little off the vertical alternates between
+  columns and single diagonal legs of 7 ticks, and the hull would wag along it. A row whose turn lists
+  or atlas lack a heading keeps snapping, and so do the carts and the catapult, which have no turn
+  lists. A furled hull that no drive's turn list covers takes the sailing hull's turn, shifted by the
+  distance between their direction frames. The standing `ls_vehicles` ship names bob 5 for the
+  north-east where its drive names 4, so a ship that stops on that heading turns on by one of the 32.
+- The N and S frames, which the original shows only mid-turn, are the headings of a vehicle moving
+  straight up or down ("Movement").
 - A wreck's `ruins` nodes draw the `debris wood` `[GfxLandscape]` records for 1,800 ticks
   (approximation: the ruin landscape type is unidentified, see above).
 - A handcart or ox cart whose commander rides inside and is a trader (25) or carrier (24) is not drawn

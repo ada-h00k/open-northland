@@ -2,9 +2,10 @@ import { Container, Sprite } from 'pixi.js';
 import {
   CRESTS_PER_ARM,
   crestMark,
-  facingHeading,
+  easeHull,
   fitHull,
   type Hull,
+  hullHeading,
   LAP_MARKS,
   lapMark,
   stepSailBlend,
@@ -13,6 +14,7 @@ import {
   type WakeMark,
   washMark,
 } from '../../data/effects/index.js';
+import { facingPoint } from '../../data/sprites/index.js';
 import { NO_WATER, type WaterField, waterSurfaceAt } from '../../data/terrain/index.js';
 import type { DrawnGeometry, ShipAfloat } from '../sprite-pool/index.js';
 import { PaintedSheet, type SheetPainting } from '../textures/painted-sheet.js';
@@ -74,12 +76,16 @@ interface WakeNode {
   readonly starboard: readonly Sprite[];
   readonly port: readonly Sprite[];
   readonly wash: readonly Sprite[];
+  /** The waterline the marks lie along, eased from fit to fit while a hull {@link swings} through its
+   *  turn frames. */
+  readonly hull: Hull;
+  swings: boolean;
   /** 1 under way, 0 at rest, eased between so the wake rises and settles. */
   sail: number;
   lastTime: number;
 }
 
-const hull: Hull = { bow: 0, stern: 0, beam: 0, centreline: 0 };
+const fit: Hull = { bow: 0, stern: 0, beam: 0, centreline: 0 };
 const mark: WakeMark = { x: 0, y: 0, rx: 0, ry: 0, rotation: 0, alpha: 0 };
 /** The ship being placed, for fading its marks off the water: its anchor and heading. */
 const shore = { field: NO_WATER, x: 0, y: 0, cos: 1, sin: 0 };
@@ -111,10 +117,16 @@ export class ShipWakeLayer {
         this.container.addChild(node.root);
         this.nodes.set(ship.ref, node);
       }
-      node.sail = stepSailBlend(node.sail, ship.sailing, time - node.lastTime);
+      const elapsed = time - node.lastTime;
+      node.sail = stepSailBlend(node.sail, ship.sailing, elapsed);
       node.lastTime = time;
-      const heading = facingHeading(ship.facing);
-      fitHull(drawn.keelOf?.(ship.ref), heading, hull);
+      const point = drawn.hullPointOf?.(ship.ref);
+      const heading = hullHeading(point ?? facingPoint(ship.facing));
+      const keel = drawn.keelOf?.(ship.ref);
+      const swings = keel !== undefined && point !== undefined;
+      if (swings && node.swings) easeHull(node.hull, fitHull(keel, heading, fit), elapsed);
+      else fitHull(keel, heading, node.hull);
+      node.swings = swings;
       node.root.position.set(anchor.x, anchor.y);
       node.frame.rotation = heading;
       shore.x = anchor.x;
@@ -152,12 +164,24 @@ export class ShipWakeLayer {
     const port = marks(CRESTS_PER_ARM, this.crest, CREST_ABOVE);
     const wash = marks(WASH_PUFFS, this.foam, FOAM_ABOVE);
     const laps = marks(LAP_MARKS, this.foam, FOAM_ABOVE);
-    return { root, frame, laps, starboard, port, wash, sail: sailing ? 1 : 0, lastTime: time };
+    const hull: Hull = { bow: 0, stern: 0, beam: 0, centreline: 0 };
+    return {
+      root,
+      frame,
+      laps,
+      starboard,
+      port,
+      wash,
+      hull,
+      swings: false,
+      sail: sailing ? 1 : 0,
+      lastTime: time,
+    };
   }
 }
 
 function placeWake(node: WakeNode, seed: number, time: number): void {
-  const sail = node.sail;
+  const { hull, sail } = node;
   for (let i = 0; i < node.laps.length; i++) place(node.laps[i], lapMark(i, time, hull, sail, mark));
   for (let i = 0; i < node.starboard.length; i++) {
     place(node.starboard[i], crestMark(i, 1, time, hull, sail, seed, mark));

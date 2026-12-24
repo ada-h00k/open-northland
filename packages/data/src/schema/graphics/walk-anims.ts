@@ -6,7 +6,7 @@ import { Provenance, TypeId } from '../record.js';
  * joining `(logictribe, logicjob, logicgoodtype)` to the `[bobseq]` a mover plays while hauling that
  * good. The key is the whole triple, not the good alone: the same good binds a different body per job.
  *
- * `gfxturnframelist` (the in-place turn transitions) is not extracted; nothing plays turns yet.
+ * `gfxturnframelist` (the in-place turn transitions) is not extracted; no walker plays its turns.
  */
 export const GfxWalkAtomic = z.strictObject({
   /** `logictribe` - the `logicdefines.inc` `TRIBE_TYPE_*` id (viking 1, frank 2). The same

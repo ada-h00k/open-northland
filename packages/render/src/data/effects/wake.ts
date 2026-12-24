@@ -1,4 +1,5 @@
 import { TILE_HALF_H, TILE_HALF_W } from '../projection/index.js';
+import { COMPASS_POINTS } from '../sprites/hull-turn.js';
 import { frac } from './random.js';
 
 /**
@@ -13,25 +14,19 @@ import { frac } from './random.js';
 export const WATER_PLANE_SQUASH = TILE_HALF_H / 2 / (TILE_HALF_W * Math.sin(Math.PI / 3));
 
 const DEG = Math.PI / 180;
-/** The ground-plane angle of a diagonal hull off the east-west line. Observation of the ship frames: a
- *  diagonal hull is drawn along the 2:1 pixel-art diagonal, far flatter than the 60-degree lattice step
- *  it sails, so the wake follows the drawn hull rather than the course. */
-const DRAWN_DIAGONAL = Math.atan(1 / 2 / WATER_PLANE_SQUASH);
-/** The ground-plane angle (radians, y down) a hull is drawn along per render facing
- *  `0 SW, 1 W, 2 NW, 3 NE, 4 E, 5 SE, 6 S, 7 N`. */
-const FACING_HEADING: readonly number[] = [
-  Math.PI - DRAWN_DIAGONAL,
-  Math.PI,
-  DRAWN_DIAGONAL - Math.PI,
-  -DRAWN_DIAGONAL,
-  0,
-  DRAWN_DIAGONAL,
-  90 * DEG,
-  -90 * DEG,
-];
+/** Screen y per ground y a hull is drawn by. Observation of the ship frames: a diagonal hull lies along the
+ *  2:1 pixel-art diagonal, far flatter than the 60-degree lattice step it sails, so the wake follows the
+ *  drawn hull rather than the course. */
+const DRAWN_HULL_SQUASH = 1 / 2;
+/** The ground-plane angle (radians, y down) a hull is drawn along per compass point. */
+const HULL_HEADING: readonly number[] = Array.from({ length: COMPASS_POINTS }, (_, point) => {
+  const turned = (point / COMPASS_POINTS) * 2 * Math.PI;
+  return Math.atan2((-Math.cos(turned) * DRAWN_HULL_SQUASH) / WATER_PLANE_SQUASH, Math.sin(turned));
+});
 
-export function facingHeading(facing: number): number {
-  return FACING_HEADING[facing] ?? 0;
+/** The ground-plane angle of a hull drawn at compass point `point`. */
+export function hullHeading(point: number): number {
+  return HULL_HEADING[point] ?? 0;
 }
 
 /** Ticks a ship takes per lattice node on open water: the move period `2g + 4` at the roughness `g = 1`
@@ -66,6 +61,10 @@ const MIN_WATERLINE_POINTS = 3;
  *  rising out of the water. */
 const WATERLINE_END_SLACK = 0.5;
 
+/** The least screen rise per px across of a hull seen end-on, its keel line rounding its near end. Fitted to
+ *  the ship frames: one compass point off the vertical is end-on, two still show the side. */
+const END_ON_MIN_RISE = 2;
+
 /**
  * Fit `out` to a ship's keel line: `keel` holds the lowest drawn texel per sampled column as
  * anchor-relative world px `(x, y)` pairs, left to right, each read as a point on the water plane. Only
@@ -80,8 +79,21 @@ export function fitHull(keel: readonly number[] | undefined, heading: number, ou
     return out;
   }
   // Heading up or down the screen, the keel line runs across the hull rather than along it.
-  if (Math.abs(span.sin) * WATER_PLANE_SQUASH > Math.abs(span.cos)) return fitEndOn(out);
+  if (Math.abs(span.sin) * WATER_PLANE_SQUASH > END_ON_MIN_RISE * Math.abs(span.cos)) return fitEndOn(out);
   return fitSideOn(out);
+}
+
+/** Ticks a hull takes most of the way to a new fit. The fits of neighbouring compass points differ by up to
+ *  80 px in length, which would shake the foam of a turning ship. */
+const HULL_EASE_TICKS = 3;
+
+/** Ease `hull` toward `fit` over `dt` ticks. */
+export function easeHull(hull: Hull, fit: Hull, dt: number): void {
+  const share = 1 - Math.exp(-Math.max(0, dt) / HULL_EASE_TICKS);
+  hull.bow += (fit.bow - hull.bow) * share;
+  hull.stern += (fit.stern - hull.stern) * share;
+  hull.beam += (fit.beam - hull.beam) * share;
+  hull.centreline += (fit.centreline - hull.centreline) * share;
 }
 
 /** The keel line being fitted: its waterline stretch, points `first..last`, read in the frame of a hull

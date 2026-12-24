@@ -1,6 +1,7 @@
-import { UNLOADED_GOOD_TYPE, type VehicleGraphics } from '@open-northland/data';
+import { UNLOADED_GOOD_TYPE, type VehicleGait, type VehicleGraphics } from '@open-northland/data';
 import {
   type ClothIndexRanges,
+  COMPASS_POINTS,
   type FrameListAnim,
   VEHICLE_ATTACK_TICKS,
   type VehicleBinding,
@@ -125,6 +126,52 @@ function clipAnim(
   };
 }
 
+/** The source's `<dir>` ids clockwise from north, the order a hull's full turn is numbered in. */
+const DIRS_CLOCKWISE = [6, 5, 0, 1, 7, 2, 3, 4] as const;
+const POINTS_PER_DIR = COMPASS_POINTS / DIRS_CLOCKWISE.length;
+
+/** The frame a one-frame-per-direction clip shows at each of {@link DIRS_CLOCKWISE}. */
+function framesClockwise(dirFrames: readonly (readonly number[])[]): readonly (number | undefined)[] {
+  return DIRS_CLOCKWISE.map((dir) => dirFrames[dir]?.[0]);
+}
+
+/** `turn` when it draws a frame of its own at every compass point, else `undefined`: a hull missing any
+ *  of them snaps from facing to facing. */
+function fullTurn(turn: readonly number[], drawable: ReadonlySet<number>): readonly number[] | undefined {
+  const drawn = new Set(turn.filter((bob) => drawable.has(bob)));
+  return turn.length === COMPASS_POINTS && drawn.size === COMPASS_POINTS ? turn : undefined;
+}
+
+/** A drive's `gfxturnframelist` lists, each running from its direction to the next, joined into a turn. */
+function gaitTurn(gait: VehicleGait, drawable: ReadonlySet<number>): readonly number[] | undefined {
+  const turn = DIRS_CLOCKWISE.flatMap((dir) => gait.turnFrames?.[dir] ?? []);
+  const opens = framesClockwise(gait.dirFrames).every((bob, i) => turn[i * POINTS_PER_DIR] === bob);
+  return opens ? fullTurn(turn, drawable) : undefined;
+}
+
+/**
+ * The turns a row's hulls have every frame of. The moored hull may be on no drive, so without a turn
+ * holding its frames it takes the drive's shifted onto them: a library lays both hulls out alike
+ * (observation of `ls_vehicles`, 66 frames apart).
+ */
+function hullTurns(row: VehicleGraphics, drawable: ReadonlySet<number>): readonly (readonly number[])[] {
+  const turns: (readonly number[])[] = [];
+  for (const gait of row.gaits) {
+    const turn = gaitTurn(gait, drawable);
+    if (turn !== undefined && !turns.some((known) => known[0] === turn[0])) turns.push(turn);
+  }
+  const base = turns[0];
+  const moored = row.clips.find((clip) => clip.action === MOORED_WAIT_ACTION);
+  const lies = moored === undefined ? [] : framesClockwise(moored.dirFrames);
+  const north = lies[0];
+  if (base?.[0] === undefined || north === undefined || turns.some((turn) => turn[0] === north)) return turns;
+  const shift = north - base[0];
+  const shifted = base.map((bob) => bob + shift);
+  if (lies.some((bob, i) => bob !== shifted[i * POINTS_PER_DIR])) return turns;
+  const turn = fullTurn(shifted, drawable);
+  return turn === undefined ? turns : [...turns, turn];
+}
+
 /**
  * One row's look over its loaded atlas, or `undefined` without a wait to stand on (a row with neither a
  * wait nor a drive, the shipped ox-less cart of two tribes, binds nothing and its tribe falls back). A
@@ -163,6 +210,7 @@ export function vehicleLook(
   const idle = wait ?? (moving === undefined ? undefined : holdFirstFrame(moving));
   if (idle === undefined) return undefined;
   const mooredIdle = clipOf(MOORED_WAIT_ACTION);
+  const turns = hullTurns(row, drawable);
   return {
     layer,
     idle,
@@ -171,6 +219,7 @@ export function vehicleLook(
     ...(Object.keys(movingByGood).length > 0 ? { movingByGood } : {}),
     ...(loadedMoving !== undefined ? { loadedMoving } : {}),
     ...(attack !== undefined ? { attack } : {}),
+    ...(turns.length > 0 ? { turns } : {}),
     ...(drawsPerOwner(row, ownerFamily) ? { indexed: true } : {}),
   };
 }

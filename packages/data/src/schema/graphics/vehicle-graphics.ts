@@ -18,7 +18,8 @@ export type VehicleClip = z.infer<typeof VehicleClip>;
 const VehicleGait = z.strictObject({
   goodType: TypeId,
   dirFrames: FacingFrames,
-  /** `gfxturnframelist` per facing when the record authors in-place turns; only the ships do. */
+  /** `gfxturnframelist` per facing when the record authors in-place turns, the frames from that facing
+   *  round to the next clockwise; only the ships do. */
   turnFrames: FacingFrames.optional(),
 });
 export type VehicleGait = z.infer<typeof VehicleGait>;

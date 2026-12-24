@@ -1,14 +1,15 @@
 import { entityById, type WorldSnapshot } from '@open-northland/sim';
-import { facingHeading, WATER_PLANE_SQUASH } from '../../effects/wake.js';
+import { hullHeading, WATER_PLANE_SQUASH } from '../../effects/wake.js';
 import { tileToScreen } from '../../projection/index.js';
 import { readNumField } from '../../snapshot/index.js';
+import { facingPoint } from '../../sprites/hull-turn.js';
+import { gfxDirToFacing } from '../../sprites/settler.js';
 import {
   type PlayedJobOf,
   readBuildingLook,
   readPlayedJob,
   readProjectileCover,
   readProjectileSiege,
-  riddenVehicleFacing,
 } from '../snapshot-readers/index.js';
 import {
   BOW_LAUNCH,
@@ -83,12 +84,12 @@ export function postLaunch(post: FiringPost, toAim: { x: number; y: number }, sp
 }
 
 /**
- * A deck shot from a ship drawn at render `facing`: `spread` of the way along the deck from its middle,
+ * A deck shot from a ship drawn at compass point `point`: `spread` of the way along the deck from its middle,
  * at the rail on the mark's side, from a bowman's hand over the deck floor. The hull lies as its wake
  * draws it.
  */
-export function deckLaunch(facing: number, toAim: { x: number; y: number }, spread: number): ShotLaunch {
-  const heading = facingHeading(facing);
+export function deckLaunch(point: number, toAim: { x: number; y: number }, spread: number): ShotLaunch {
+  const heading = hullHeading(point);
   const alongX = Math.cos(heading);
   const alongY = Math.sin(heading);
   // The keel's normal, turned to the side the mark lies on.
@@ -102,6 +103,25 @@ export function deckLaunch(facing: number, toAim: { x: number; y: number }, spre
     height: DECK_FLOOR_PX + BOW_LAUNCH_HEIGHT_PX,
     falls: false,
   };
+}
+
+/** The compass point a ship is drawn at, undefined for one that is not drawn or snaps to its facing. */
+export type HullPointLookup = (ship: number) => number | undefined;
+
+/** The compass point of the ship a deck bowman `source` rides, the drawn one while `hullPointOf` knows it,
+ *  or null for a shooter on the ground. A rider aboard stands nowhere on the map. */
+function deckPointOf(
+  snapshot: WorldSnapshot,
+  source: number,
+  hullPointOf: HullPointLookup | undefined,
+): number | null {
+  const shooter = entityById(snapshot, source)?.components;
+  if (shooter === undefined || 'Position' in shooter) return null;
+  const vehicle = readNumField(shooter, 'Rider', 'vehicle');
+  const ship = vehicle === undefined ? undefined : entityById(snapshot, vehicle)?.components;
+  const facing = ship === undefined ? undefined : readNumField(ship, 'Vehicle', 'facing');
+  if (vehicle === undefined || facing === undefined) return null;
+  return hullPointOf?.(vehicle) ?? facingPoint(gfxDirToFacing(facing));
 }
 
 /** An arrow's drawn size as multiples of its authored frame: along its heading and across it. */
@@ -161,6 +181,8 @@ export interface LaunchContext {
   readonly snapshot: WorldSnapshot;
   readonly posts: FiringPostLookup | undefined;
   readonly shapes: ShotShapeLookup | undefined;
+  /** The ships drawn mid-turn; absent, every ship lies at its facing. */
+  readonly hullPointOf: HullPointLookup | undefined;
   /** The job a shooter is played as, which his arrow keys by; absent, his trade. */
   readonly playedJobOf: PlayedJobOf | undefined;
   /** The looks kept across builds; absent, each build reads the shooter as it stands now. */
@@ -226,8 +248,8 @@ function resolveLaunch(
     return postLaunch(post ?? DEFAULT_FIRING_POST, toAim, spread);
   }
   const source = readNumField(components, 'Projectile', 'source');
-  const facing = source === undefined ? null : riddenVehicleFacing(ctx.snapshot, source);
-  return facing === null ? BOW_LAUNCH : deckLaunch(facing, toAim, spread);
+  const point = source === undefined ? null : deckPointOf(ctx.snapshot, source, ctx.hullPointOf);
+  return point === null ? BOW_LAUNCH : deckLaunch(point, toAim, spread);
 }
 
 /**

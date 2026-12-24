@@ -20,7 +20,7 @@ const VEHICLE_BODY = new LayerBuffer();
  * Append a vehicle's `[shadow, body]`; false appends nothing. Every look names its family atlas, so an
  * unloaded one draws the placeholder, never a human frame from the shared body atlas. A ship at sea rolls,
  * heaves and fills its sail; a moored one and a fog ghost lie still. A cart its trader drives from inside
- * draws the driving figure instead (`./cart-drive.ts`).
+ * draws the driving figure instead (`./cart-drive.ts`). A turning hull draws at the compass point `point`.
  */
 export function pushVehicleLayers(
   out: LayerBuffer,
@@ -30,10 +30,11 @@ export function pushVehicleLayers(
   gaitClock: number,
   seaClock: number,
   wind?: WindSway,
+  point?: number,
 ): boolean {
   const driven = cartDriveLook(sheet, item);
   if (driven !== undefined) return pushCartDriveLayers(out, sheet, driven, item, tick, gaitClock);
-  const draw = resolveVehicleDraw(sheet.bindings.vehicle, item, tick, gaitClock);
+  const draw = resolveVehicleDraw(sheet.bindings.vehicle, item, tick, gaitClock, point);
   if (draw === null || !hasLoadedFamily(sheet, draw)) return false;
   VEHICLE_BODY.reset();
   if (!pushLayeredWithShadow(VEHICLE_BODY, sheet, 'vehicle', draw)) return false;

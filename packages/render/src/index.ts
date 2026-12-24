@@ -149,6 +149,7 @@ export {
   buildTimeThreshold,
   type CarryingBinding,
   type CartDriveAnim,
+  COMPASS_POINTS,
   type ConstructionLayerRef,
   type CraftFxBinding,
   type CraftFxLoopRef,

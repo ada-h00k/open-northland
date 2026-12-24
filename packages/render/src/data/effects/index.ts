@@ -57,9 +57,10 @@ export {
 export {
   CRESTS_PER_ARM,
   crestMark,
-  facingHeading,
+  easeHull,
   fitHull,
   type Hull,
+  hullHeading,
   LAP_MARKS,
   lapMark,
   stepSailBlend,

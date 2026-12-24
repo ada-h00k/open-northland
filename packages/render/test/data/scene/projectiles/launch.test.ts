@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { collectSpriteScene, IncrementalScene } from '../../../../src/data/scene/build/sprite-scene.js';
 import { BOW_LAUNCH_HEIGHT_PX, SHOT_STRIKE_HEIGHT_PX } from '../../../../src/data/scene/projectiles/arc.js';
 import { deckLaunch, postLaunch } from '../../../../src/data/scene/projectiles/launch.js';
-import { ONE, tileToScreen } from '../../../../src/index.js';
+import { COMPASS_POINTS, ONE, tileToScreen } from '../../../../src/index.js';
 import { entity, shotAt, snapshotOf } from '../../../support/fixtures.js';
 
-/** Render facings in the `CR_Hum_Body` order: 4 is east, 7 north. */
-const EAST = 4;
+/** Compass points: a quarter turn clockwise from north is east. */
+const NORTH = 0;
 
-const NORTH = 7;
+const EAST = COMPASS_POINTS / 4;
 
 /** `Vehicle.facing` in the source's `<dir>` ring: 0 is east, 6 north. */
 const GFX_EAST = 0;
@@ -69,6 +69,29 @@ describe('shot launch', () => {
     expect(arrowAt(later, incremental)).toEqual(first);
     // Read afresh, the same shot has lost its bowman and leaves from the bow height on the ship's anchor.
     expect(arrowAt(later).lift).toBeLessThan(first.lift ?? 0);
+  });
+
+  it('lays a deck shot along the hull as drawn while the ship swings', () => {
+    const ship = entity(10, 1, 1, { Vehicle: { facing: GFX_EAST } });
+    const bowman = { id: 11, components: { Rider: { vehicle: 10, boarding: false, leaving: null } } };
+    const shot = shotAt(12, 1, 1, {
+      source: 11,
+      target: null,
+      munitionType: 1,
+      originX: ONE,
+      originY: ONE,
+      aimX: 9 * ONE,
+      aimY: ONE,
+      cover: null,
+      impact: null,
+    });
+    const launchOf = (hullPointOf?: (ship: number) => number | undefined) => {
+      const items = collectSpriteScene(snapshotOf([ship, bowman, shot]), { hullPointOf }).items;
+      const arrow = items.find((d) => d.ref === 12);
+      return { x: arrow?.x, y: arrow?.y };
+    };
+    expect(launchOf(() => undefined)).toEqual(launchOf());
+    expect(launchOf((ref) => (ref === 10 ? NORTH : undefined))).not.toEqual(launchOf());
   });
 
   it('draws the arrow of the class his weapon plays the shooter as, kept after the shooter dies', () => {

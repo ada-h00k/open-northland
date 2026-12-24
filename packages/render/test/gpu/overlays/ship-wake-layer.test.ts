@@ -1,6 +1,13 @@
 import type { Container, Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { facingHeading, fitHull, type Hull, WATER_PLANE_SQUASH } from '../../../src/data/effects/index.js';
+import {
+  easeHull,
+  fitHull,
+  type Hull,
+  hullHeading,
+  WATER_PLANE_SQUASH,
+} from '../../../src/data/effects/index.js';
+import { COMPASS_POINTS, facingPoint } from '../../../src/data/sprites/index.js';
 import { NO_WATER, WaterGrid } from '../../../src/data/terrain/index.js';
 import { ShipWakeLayer } from '../../../src/gpu/overlays/ship-wake-layer.js';
 import type { DrawnGeometry, ShipAfloat } from '../../../src/gpu/sprite-pool/index.js';
@@ -8,7 +15,7 @@ import type { DrawnGeometry, ShipAfloat } from '../../../src/gpu/sprite-pool/ind
 const FACING_E = 4;
 const FACING_NE = 3;
 const hullOf = (keel: readonly number[] | undefined, facing = FACING_E): Hull =>
-  fitHull(keel, facingHeading(facing), { bow: 0, stern: 0, beam: 0, centreline: 0 });
+  fitHull(keel, hullHeading(facingPoint(facing)), { bow: 0, stern: 0, beam: 0, centreline: 0 });
 /** A side-on hull's keel line, left to right: a stem-post tip 60 px above the stern, then the waterline
  *  from the stern at -100 to the bow at +100, 30 screen px below the anchor amidships. */
 const SIDE_KEEL = [-110, -60, -100, 0, -75, 20, -50, 30, 0, 30, 50, 30, 75, 20, 100, 0];
@@ -24,11 +31,39 @@ describe('fitHull', () => {
   });
 });
 
+describe('easeHull', () => {
+  it('nears a new fit over time and holds while none passes', () => {
+    const hull = hullOf(SIDE_KEEL);
+    const { bow } = hull;
+    const longer: Hull = { ...hull, bow: bow + 60 };
+    easeHull(hull, longer, 0);
+    expect(hull.bow).toBe(bow);
+    easeHull(hull, longer, 1);
+    expect(hull.bow).toBeGreaterThan(bow);
+    expect(hull.bow).toBeLessThan(longer.bow);
+    easeHull(hull, longer, 100);
+    expect(hull.bow).toBeCloseTo(longer.bow);
+  });
+});
+
+describe('hullHeading', () => {
+  it('turns clockwise from up the screen, a diagonal hull flat along the 2:1 pixel diagonal', () => {
+    expect(hullHeading(0)).toBeCloseTo(-Math.PI / 2);
+    expect(hullHeading(facingPoint(FACING_E))).toBeCloseTo(0);
+    const diagonal = hullHeading(facingPoint(FACING_NE));
+    expect((Math.sin(diagonal) * WATER_PLANE_SQUASH) / Math.cos(diagonal)).toBeCloseTo(-1 / 2);
+    for (let point = 1; point <= COMPASS_POINTS / 2; point++) {
+      expect(hullHeading(point)).toBeGreaterThan(hullHeading(point - 1));
+    }
+  });
+});
+
 describe('ShipWakeLayer', () => {
-  const drawnAt = (anchor: { x: number; y: number } | undefined): DrawnGeometry => ({
+  const drawnAt = (anchor: { x: number; y: number } | undefined, point?: number): DrawnGeometry => ({
     boundsOf: () => undefined,
     anchorOf: () => anchor,
     keelOf: () => SIDE_KEEL,
+    hullPointOf: () => point,
   });
   const sailing: ShipAfloat = { ref: 3, facing: FACING_NE, sailing: true };
   const visibleMarks = (layer: ShipWakeLayer): number => {
@@ -44,6 +79,16 @@ describe('ShipWakeLayer', () => {
     expect(layer.container.children[0]?.position).toMatchObject({ x: 10, y: 20 });
     layer.draw([], drawnAt({ x: 10, y: 20 }), NO_WATER, 1);
     expect(layer.container.children).toHaveLength(0);
+  });
+
+  it('turns the wake with the drawn hull, and to the facing of a hull no point is known of', () => {
+    const layer = new ShipWakeLayer();
+    const rotation = (): number => layer.container.children[0]?.children[0]?.rotation ?? Number.NaN;
+    const swinging = facingPoint(FACING_NE) + 1;
+    layer.draw([sailing], drawnAt({ x: 10, y: 20 }, swinging), NO_WATER, 0);
+    expect(rotation()).toBe(hullHeading(swinging));
+    layer.draw([sailing], drawnAt({ x: 10, y: 20 }), NO_WATER, 1);
+    expect(rotation()).toBe(hullHeading(facingPoint(FACING_NE)));
   });
 
   it('draws nothing on dry land when the map has a water mask', () => {

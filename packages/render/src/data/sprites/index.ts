@@ -14,6 +14,14 @@ export {
 export type { FishBinding, SpriteBindings, SpriteKind } from './bindings.js';
 export { DECOR_BINDING_KEY } from './bindings.js';
 export {
+  COMPASS_POINTS,
+  drawnPoint,
+  facingPoint,
+  type HullTurn,
+  lyingHull,
+  swingHull,
+} from './hull-turn.js';
+export {
   bobKey,
   buildTimeThreshold,
   type ConstructionDraw,
@@ -90,6 +98,7 @@ export {
   type VehicleDraw,
   vehicleAfloat,
   vehicleLookFor,
+  vehiclePoint,
 } from './vehicle.js';
 export type { VehicleBinding, VehicleLook, VehicleTribeLooks, VehicleYardSites } from './vehicle-bindings.js';
 export { FLAG_WAVE_TICKS_PER_FRAME, type WaveLoop, waveFrameAt } from './wave-loop.js';

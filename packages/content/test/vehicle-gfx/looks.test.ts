@@ -199,6 +199,41 @@ describe('the vehicle look join', () => {
     expect(look?.mooredIdle).toBeDefined();
   });
 
+  it('joins a ship’s turn frames into a full turn of each hull, clockwise from north', () => {
+    const stem = 'ls_vehicles.human_ship01';
+    const NORTH_FIRST = [2, 3, 5, 6, 7, 1, 0, 4]; // the eighth of the turn each `<dir>` opens
+    const headings = (base: number): number[][] => NORTH_FIRST.map((eighth) => [base + 4 * eighth]);
+    const swings = (base: number): number[][] =>
+      NORTH_FIRST.map((eighth) => range(4).map((i) => base + 4 * eighth + i));
+    const ship = (gaits: VehicleGraphics['gaits'], moored: number): VehicleGraphics =>
+      row({
+        tribe: VIKING,
+        vehicleType: SHIP_BIG,
+        body: 'data/engine2d/bin/bobs/ls_vehicles.bmd',
+        bodyPalette: 'human_ship01',
+        clips: [
+          { action: WAIT, dirFrames: headings(0) },
+          { action: SECOND_HULL, dirFrames: headings(moored) },
+        ],
+        gaits,
+      });
+    const turnsOf = (graphics: VehicleGraphics, bobs: Iterable<number>) =>
+      vehicleLook(graphics, new Set([stem]), drawable(stem, bobs))?.turns;
+    const sails = { goodType: 0, dirFrames: headings(0), turnFrames: swings(0) };
+    const loaded = { goodType: WOOD, dirFrames: headings(66), turnFrames: swings(66) };
+    const fromBase = (base: number): number[] => range(32).map((bob) => base + bob);
+
+    expect(turnsOf(ship([sails, loaded], 66), range(98))).toEqual([fromBase(0), fromBase(66)]);
+    // A moored hull no drive turns takes the sailing hull's turn shifted onto its own frames.
+    const sailsLoaded = { ...sails, goodType: WOOD };
+    expect(turnsOf(ship([sails, sailsLoaded], 32), range(64))).toEqual([fromBase(0), fromBase(32)]);
+    // Without the in-between frames, drawn or named, a hull snaps.
+    expect(turnsOf(ship([sails, sailsLoaded], 32), range(63))).toEqual([fromBase(0)]);
+    const eight = { ...sails, turnFrames: headings(0) };
+    expect(turnsOf(ship([eight], 32), range(64))).toBeUndefined();
+    expect(turnsOf(vikingBigShip, range(98))).toBeUndefined();
+  });
+
   it('keys the binding by tribe with the base tribe as the fallback for a tribe with no rows', () => {
     const loaded = new Set(['cr_veh_body_00.oxcart', 'cr_veh_body_00.goods_bow']);
     const frames: DrawableFrames = new Map([

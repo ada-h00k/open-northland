@@ -91,6 +91,19 @@ export function vehicleAfloat(look: VehicleLook, item: DrawItem): VehicleAfloat 
   return item.state === 'moving' && !attacking ? 'sailing' : 'atSea';
 }
 
+/** The frames of the full turn of `look` that `bob` is one of, by compass point. */
+function turnHolding(look: VehicleLook, bob: number): readonly number[] | undefined {
+  if (look.turns !== undefined) for (const turn of look.turns) if (turn.includes(bob)) return turn;
+  return undefined;
+}
+
+/** The compass point the frame `item` rests on is drawn at, undefined where its look has no full turn. */
+export function vehiclePoint(look: VehicleLook, item: DrawItem): number | undefined {
+  if (look.turns === undefined) return undefined;
+  const bob = vehicleBob(look, item, 0, 0);
+  return turnHolding(look, bob)?.indexOf(bob);
+}
+
 /** A vehicle's frame and whether it rides the swell this frame: a ship at sea, sailing or standing. */
 export interface VehicleDraw extends BuildingDraw {
   readonly sway: VehicleAfloat;
@@ -101,30 +114,33 @@ export interface VehicleDraw extends BuildingDraw {
 /**
  * The frame a vehicle draws, or `null` for a type no tribe binds. An
  * attacking vehicle plays its shot over the attack cadence, a moving one its drive on the gait clock, and a
- * standing one its wait on the free tick. A ship's sails are furled only while it lies moored.
+ * standing one its wait on the free tick. A ship's sails are furled only while it lies moored. `point`
+ * draws a hull with a full turn at that compass point instead of its facing's.
  */
 export function resolveVehicleDraw(
   binding: VehicleBinding | undefined,
   item: DrawItem,
   tick: number,
   gaitClock: number = tick,
+  point?: number,
 ): VehicleDraw | null {
   if (binding === undefined) return null;
   const look = vehicleLookFor(binding, item);
   if (look === undefined) return null;
+  const resting = vehicleBob(look, item, tick, gaitClock);
+  const bob = point === undefined ? resting : (turnHolding(look, resting)?.[point] ?? resting);
+  return { bob, layer: look.layer, sway: vehicleAfloat(look, item), indexed: look.indexed === true };
+}
+
+/** The frame `look` draws `item` with at its own facing. */
+function vehicleBob(look: VehicleLook, item: DrawItem, tick: number, gaitClock: number): number {
   const facing = item.facing ?? DEFAULT_FACING;
-  const sway = vehicleAfloat(look, item);
-  const indexed = look.indexed === true;
-  let bob: number;
   if (item.task === 'attacks' && look.attack !== undefined) {
     const period = look.attack.ticks ?? VEHICLE_ATTACK_TICKS;
     const phase = attackPhase(tick, item.attackClipStart, period);
-    bob = shotFrame(look.attack, facing, phase, period);
-  } else if (item.state === 'moving') {
-    bob = frameOf(vehicleMovingRef(look, item), facing, gaitClock);
-  } else {
-    const idle = item.moored === true ? (look.mooredIdle ?? look.idle) : look.idle;
-    bob = frameOf(idle, facing, tick);
+    return shotFrame(look.attack, facing, phase, period);
   }
-  return { bob, layer: look.layer, sway, indexed };
+  if (item.state === 'moving') return frameOf(vehicleMovingRef(look, item), facing, gaitClock);
+  const idle = item.moored === true ? (look.mooredIdle ?? look.idle) : look.idle;
+  return frameOf(idle, facing, tick);
 }

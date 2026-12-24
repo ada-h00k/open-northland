@@ -6,6 +6,7 @@ import {
   resolveVehicleYardSiteDraw,
   VEHICLE_ATTACK_TICKS,
   VEHICLE_SHOT_CLIP_TICK,
+  vehiclePoint,
 } from '../../../src/data/sprites/vehicle.js';
 import type { VehicleBinding, VehicleLook } from '../../../src/data/sprites/vehicle-bindings.js';
 import { drawItem } from '../../support/fixtures.js';
@@ -103,6 +104,26 @@ describe('resolveVehicleDraw', () => {
     expect(resolveVehicleDraw(binding, item({ typeId: HANDCART, facing: 0, moored: true }), 0)?.bob).toBe(
       1000,
     );
+  });
+
+  it('draws a hull with a full turn at the point it lies at, and one without at its facing', () => {
+    const FACING_E = 4;
+    const EAST = 8;
+    const turned: VehicleLook = {
+      ...ship,
+      idle: { start: 0, frameLists: Array.from({ length: FACINGS }, () => [EAST]), loop: true },
+      mooredIdle: { start: 0, frameLists: Array.from({ length: FACINGS }, () => [66 + EAST]), loop: true },
+      turns: [0, 66].map((base) => Array.from({ length: 32 }, (_, point) => base + point)),
+    };
+    const turning: VehicleBinding = { byTribe: { [VIKING]: { [SHIP]: turned } }, fallbackTribe: VIKING };
+    const lying = item({ typeId: SHIP, facing: FACING_E });
+    const moored = item({ typeId: SHIP, facing: FACING_E, moored: true });
+    expect(vehiclePoint(turned, lying)).toBe(EAST);
+    expect(vehiclePoint(turned, moored)).toBe(EAST);
+    expect(resolveVehicleDraw(turning, lying, 0, 0, EAST + 3)?.bob).toBe(EAST + 3);
+    expect(resolveVehicleDraw(turning, moored, 0, 0, EAST + 3)?.bob).toBe(66 + EAST + 3);
+    expect(vehiclePoint(ship, lying)).toBeUndefined();
+    expect(resolveVehicleDraw(binding, lying, 0, 0, EAST + 3)?.bob).toBe(6000 + FACING_E);
   });
 
   it('holds the loaded arm until the stone flies, then throws it up and fills the clip, whatever its motion state', () => {

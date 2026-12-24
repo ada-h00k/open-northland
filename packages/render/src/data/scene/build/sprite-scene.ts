@@ -25,7 +25,12 @@ import {
 import { type HolyFireLookup, holyFireOverlays } from '../holy-fire.js';
 import type { InHousePose, InHouseProgramLookup } from '../in-house.js';
 import { palisadeLayoutOf } from '../palisades/connections.js';
-import { type FiringPostLookup, ShotLaunches, type ShotShapeLookup } from '../projectiles/launch.js';
+import {
+  type FiringPostLookup,
+  type HullPointLookup,
+  ShotLaunches,
+  type ShotShapeLookup,
+} from '../projectiles/launch.js';
 import {
   craftAnchorOf,
   inHouseDrawAt,
@@ -135,6 +140,8 @@ export interface SpriteSceneOptions {
   readonly firingPosts?: FiringPostLookup | undefined;
   /** The arrow each trade looses; absent draws every arrow as authored. */
   readonly shotShapes?: ShotShapeLookup | undefined;
+  /** The ships as last drawn, whose deck shots leave along the drawn hull; absent, along the facing. */
+  readonly hullPointOf?: HullPointLookup | undefined;
   /** The job a settler is played as, which its look, palette and arrow key by; absent, its trade. */
   readonly playedJobOf?: PlayedJobOf | undefined;
   /** The look a motion borrows from another class; absent, every settler draws its own. */
@@ -423,6 +430,7 @@ function collectScene(
     holyFire,
     firingPosts,
     shotShapes,
+    hullPointOf,
     playedJobOf,
     atomicLookOf,
     venomGoods,
@@ -442,7 +450,14 @@ function collectScene(
     elevation,
     playerColourOf,
     palisades: palisadeLayoutOf(snapshot, elevation),
-    launch: { snapshot, posts: firingPosts, shapes: shotShapes, playedJobOf, held: incremental?.launches },
+    launch: {
+      snapshot,
+      posts: firingPosts,
+      shapes: shotShapes,
+      hullPointOf,
+      playedJobOf,
+      held: incremental?.launches,
+    },
     playedJobOf,
     atomicLookOf,
     venomGoods,
