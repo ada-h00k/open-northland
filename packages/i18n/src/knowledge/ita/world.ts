@@ -662,7 +662,7 @@ export const WORLD: ArticleGroup = {
               [
                 '[[job:armorer|Armaiolo]]',
                 '[[good:bow_short|Arco corto]], [[good:spear_wooden|Lancia di legno]]',
-                '[[good:bow_long|Arco lungo]]',
+                '[[good:bow_long|Arco lungo]], [[good:crossbow|Balestra]]',
               ],
               [
                 '[[job:smith|Fabbro]]',

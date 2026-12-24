@@ -1,5 +1,6 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
 import {
+  isSoldierJob,
   JOB_HERO_UNARMED,
   JOB_HEROINE_BOW,
   JOB_HUNTER,
@@ -320,7 +321,7 @@ export type JobFamily = 'hero' | 'soldier' | 'trade';
 
 export function jobFamily(job: Pick<KnowledgeJob, 'typeId'>): JobFamily {
   if (job.typeId >= JOB_HERO_UNARMED && job.typeId <= JOB_HEROINE_BOW) return 'hero';
-  return job.typeId >= JOB_SOLDIER_UNARMED ? 'soldier' : 'trade';
+  return isSoldierJob(job.typeId) ? 'soldier' : 'trade';
 }
 
 export type JobBlock = 'arms' | 'does' | 'worksIn' | 'weapon' | 'learn' | 'train' | 'leadsTo' | 'links';

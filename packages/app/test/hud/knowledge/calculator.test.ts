@@ -65,6 +65,7 @@ const row = (over: Partial<KnowledgeWeapon> = {}): KnowledgeWeapon => ({
   usable: true,
   arrowBlockPct: null,
   damageTakenPct: null,
+  slowOnHit: null,
   ...over,
 });
 

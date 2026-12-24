@@ -164,7 +164,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Wer bessere Waffen tragen darf',
         },
         {
-          p: 'Jeder Soldat nimmt jede Waffe aus dem Lager, egal wie erfahren er ist. Die Grenze liegt bei der Herstellung: [[good:spear_iron|Eisenspeer]] und [[good:sword_long|Langschwert]] macht nur ein erfahrener [[job:smith|Schmied]], den [[good:bow_long|Langbogen]] nur ein erfahrener [[job:armorer|Waffenbauer]]. Wie viel Erfahrung nötig ist, steht auf der Karte jeder dieser Waffen.',
+          p: 'Jeder Soldat nimmt jede Waffe aus dem Lager, egal wie erfahren er ist. Die Grenze liegt bei der Herstellung: [[good:spear_iron|Eisenspeer]] und [[good:sword_long|Langschwert]] macht nur ein erfahrener [[job:smith|Schmied]], den [[good:bow_long|Langbogen]] nur ein erfahrener [[job:armorer|Waffenbauer]]. Die [[good:crossbow|Armbrust]] verlangt noch mehr Erfahrung, und nur die Byzantiner stellen sie her. Wie viel Erfahrung nötig ist, steht auf der Karte jeder dieser Waffen.',
         },
       ],
       see: [
@@ -200,6 +200,12 @@ export const MILITARY: ArticleGroup = {
                 '{{longBow.min}}-{{longBow.standoff}}',
               ],
               [
+                '[[good:crossbow|Armbrust]]',
+                '{{crossbow.min}}-{{crossbow.max}}',
+                '0-{{crossbow.towerMax}}',
+                '{{crossbow.min}}-{{crossbow.standoff}}',
+              ],
+              [
                 '[[job:heroine_bow_xena|Cyra]]',
                 '{{heroBow.min}}-{{heroBow.max}}',
                 '-',
@@ -230,10 +236,21 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Ein ungenauer Pfeil landet nah am Ziel: vom [[good:bow_short|Kurzbogen]] bis {{aim.spreadShort}} Hexfelder daneben, vom [[good:bow_long|Langbogen]] bis {{aim.spreadLong}}, vom Langbogen im Turm bis {{aim.spreadTower}}. Die Streuung wächst mit der Entfernung.',
+            'Ein ungenauer Pfeil landet nah am Ziel: vom [[good:bow_short|Kurzbogen]] bis {{aim.spreadShort}} Hexfelder daneben, vom [[good:bow_long|Langbogen]] bis {{aim.spreadLong}}, von der [[good:crossbow|Armbrust]] bis {{aim.spreadCrossbow}}, vom Langbogen im Turm bis {{aim.spreadTower}}. Die Streuung wächst mit der Entfernung.',
             'Ein ungenauer Pfeil kann einen anderen Feind dort verletzen, wo er einschlägt.',
             'Pfeile verletzen weder Eigene noch Verbündete oder Neutrale.',
             'Ein Bogenschütze hält vor einen laufenden Feind, ein Gebäude schießt dorthin, wo der Feind beim Schuss gerade ist.',
+          ],
+        },
+        {
+          h: 'Armbrust',
+        },
+        {
+          list: [
+            'Die [[good:crossbow|Armbrust]] ist die Stufe über dem Langbogen. Nur die Byzantiner stellen sie her: Ihr [[job:armorer|Waffenbauer]] baut eine in der [[building:work_armory_01|Waffenhütte 2]] aus {{crossbow.wood}} [[good:wood|Holz]] und {{crossbow.iron}} [[good:iron|Eisen]] und braucht dafür mehr Erfahrung als für den Langbogen. Jedes Volk kann eine erbeutete Armbrust lagern und tragen.',
+            'Sie trifft hart, aber selten: Ein Armbrustschütze spannt sie, zielt und schießt alle {{crossbow.seconds}} s, ein Langbogenschütze alle {{longBow.seconds}} s. Ein Bolzen nimmt einem Feind ohne Rüstung {{crossbow.damage}} Gesundheit, ein Pfeil des Langbogens {{longBow.damage}}. Ein Bolzen fliegt schneller als ein Pfeil und fast gerade.',
+            'Ein Bolzen, der einen Menschen oder ein Tier verwundet, verlangsamt dessen Gang um {{crossbow.slowPct}}% für {{crossbow.slowSeconds}} s. Der Getroffene schlägt, schießt und arbeitet wie zuvor. Ein weiterer Treffer beginnt die Zeit von vorn, verlangsamt aber nicht stärker. Ein abgewehrter Bolzen verlangsamt niemanden, und ein Fahrzeug verlangsamt keiner.',
+            'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und einen Bolzen hält dasselbe auf wie einen Pfeil: ein Schild, der Pfeilblock eines Volkes oder ein [[good:potion_bark_skin|Rindenhauttrank]].',
           ],
         },
         {
@@ -525,7 +542,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Auf einen Posten kommt nur der passende Bogenschütze: [[job:soldier_bow_short|Kurzbogenschütze]] oder [[job:soldier_bow_long|Langbogenschütze]]. Du teilst ihn zu wie einem Arbeitsplatz.',
+            'Auf einen Posten kommt nur der passende Bogenschütze: [[job:soldier_bow_short|Kurzbogenschütze]] oder [[job:soldier_bow_long|Langbogenschütze]]. Den Posten des Langbogenschützen kann auch ein [[job:soldier_crossbow|Armbrustschütze]] besetzen. Du teilst ihn zu wie einem Arbeitsplatz.',
             'Nimmt ein Bogenschütze eine andere Waffe, verliert er den Posten.',
             'Die Besatzung isst aus dem Turmvorrat und schläft auf dem Posten. Zum Essen kommt sie erst herunter, wenn der Vorrat leer ist.',
             'Der Assistent holt die Bogenschützen nur für [[good:mead|Met]] und [[good:spice|Gewürze]] vom Turm. Andere Ausrüstung gibst du ihnen selbst in Auftrag.',
@@ -649,6 +666,14 @@ export const MILITARY: ArticleGroup = {
                 '{{wall.woodenSpear.segmentHits}}',
                 '{{wall.woodenSpear.gateHits}}',
                 '{{wall.woodenSpear.segmentSeconds}}',
+              ],
+              [
+                '[[good:crossbow|Armbrust]]',
+                '{{wall.crossbow.blow}}',
+                '{{wall.crossbow.strongBlow}}',
+                '{{wall.crossbow.segmentHits}}',
+                '{{wall.crossbow.gateHits}}',
+                '{{wall.crossbow.segmentSeconds}}',
               ],
               [
                 '[[good:bow_long|Langbogen]]',
@@ -841,6 +866,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Waffe', 'Schaden', 'Treffer zum Zerstören'],
             rows: [
               ['Zweites Katapult', '{{stone.vehicle}}', '{{stone.vehicleKills}}'],
+              ['[[good:crossbow|Armbrust]]', '{{vs.catapult.crossbow}}', '{{vs.catapult.crossbowHits}}'],
               [
                 'Speere, [[good:sword_long|Langschwert]]',
                 '{{vs.catapult.spear}}',

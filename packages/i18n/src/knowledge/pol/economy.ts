@@ -899,7 +899,7 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['[[good:sword_short|Krótki Miecz]], [[good:bow_short|Krótki Łuk]]', '{{weight.shortSword}}'],
               [
-                '[[good:spear_wooden|Drewniana Włócznia]], [[good:bow_long|Długi Łuk]]',
+                '[[good:spear_wooden|Drewniana Włócznia]], [[good:bow_long|Długi Łuk]], [[good:crossbow|Kusza]]',
                 '{{weight.woodenSpear}}',
               ],
               [

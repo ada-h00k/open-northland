@@ -164,7 +164,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Kto może nosić lepszą broń',
         },
         {
-          p: 'Każdy żołnierz weźmie z magazynu każdą broń, bez względu na doświadczenie. Ograniczenie dotyczy wyrobu: [[good:spear_iron|Żelazną Włócznię]] i [[good:sword_long|Długi Miecz]] zrobi tylko doświadczony [[job:smith|Kowal]], a [[good:bow_long|Długi Łuk]] tylko doświadczony [[job:armorer|Płatnerz]]. Ile doświadczenia potrzeba, podaje karta każdej z tych broni.',
+          p: 'Każdy żołnierz weźmie z magazynu każdą broń, bez względu na doświadczenie. Ograniczenie dotyczy wyrobu: [[good:spear_iron|Żelazną Włócznię]] i [[good:sword_long|Długi Miecz]] zrobi tylko doświadczony [[job:smith|Kowal]], a [[good:bow_long|Długi Łuk]] tylko doświadczony [[job:armorer|Płatnerz]], [[good:crossbow|Kuszę]] zaś jeszcze bardziej doświadczony, i tylko u Bizantyjczyków. Ile doświadczenia potrzeba, podaje karta każdej z tych broni.',
         },
       ],
       see: [
@@ -200,6 +200,12 @@ export const MILITARY: ArticleGroup = {
                 '{{longBow.min}}-{{longBow.standoff}}',
               ],
               [
+                '[[good:crossbow|Kusza]]',
+                '{{crossbow.min}}-{{crossbow.max}}',
+                '0-{{crossbow.towerMax}}',
+                '{{crossbow.min}}-{{crossbow.standoff}}',
+              ],
+              [
                 '[[job:heroine_bow_xena|Cyra]]',
                 '{{heroBow.min}}-{{heroBow.max}}',
                 '-',
@@ -230,10 +236,21 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Niecelna strzała spada niedaleko celu: z [[good:bow_short|Krótkiego Łuku]] do {{aim.spreadShort}} hexów, z [[good:bow_long|Długiego Łuku]] do {{aim.spreadLong}}, z Długiego Łuku na wieży do {{aim.spreadTower}}. Rozrzut rośnie z odległością.',
+            'Niecelna strzała spada niedaleko celu: z [[good:bow_short|Krótkiego Łuku]] do {{aim.spreadShort}} hexów, z [[good:bow_long|Długiego Łuku]] do {{aim.spreadLong}}, z [[good:crossbow|Kuszy]] do {{aim.spreadCrossbow}}, z Długiego Łuku na wieży do {{aim.spreadTower}}. Rozrzut rośnie z odległością.',
             'Niecelna strzała może zranić innego wroga tam, gdzie spadnie.',
             'Strzała nie rani swoich, sojuszników ani neutralnych.',
             'Łucznik bierze poprawkę na ruch wroga, a budynek strzela tam, gdzie wróg jest w chwili strzału.',
+          ],
+        },
+        {
+          h: 'Kusza',
+        },
+        {
+          list: [
+            '[[good:crossbow|Kusza]] to stopień wyżej niż Długi Łuk. Wytwarzają ją tylko Bizantyjczycy: ich [[job:armorer|Płatnerz]] robi jedną w [[building:work_armory_01|Warsztacie płatnerskim 2]] z {{crossbow.wood}} [[good:wood|Drewna]] i {{crossbow.iron}} [[good:iron|Żelaza]] i potrzebuje do niej więcej doświadczenia niż do Długiego Łuku. Każda nacja może magazynować i nosić Kuszę, którą zdobyła.',
+            'Bije mocno, ale rzadko: Kusznik naciąga ją, celuje i strzela co {{crossbow.seconds}} s, Łucznik z Długim Łukiem co {{longBow.seconds}} s. Bełt zabiera {{crossbow.damage}} zdrowia wrogowi bez zbroi, strzała z Długiego Łuku {{longBow.damage}}. Bełt leci szybciej niż strzała i prawie prosto.',
+            'Bełt, który zrani człowieka albo zwierzę, spowalnia jego chód o {{crossbow.slowPct}}% na {{crossbow.slowSeconds}} s. Trafiony uderza, strzela i pracuje jak zwykle. Kolejne trafienie liczy ten czas od nowa, ale nie spowalnia bardziej. Zatrzymany bełt nikogo nie spowalnia, a pojazdu nie spowalnia żaden.',
+            'Poza tym Kusznik walczy jak łucznik: może chybić, bełt płonie od [[good:greek_fire|Ognia Greckiego]], zatruwa, gdy Kusznik nosi [[good:poison|Truciznę]], i zatrzyma go to samo, co strzałę: tarcza, blokada strzał nacji albo [[good:potion_bark_skin|Mikstura Korowej Skóry]].',
           ],
         },
         {
@@ -523,7 +540,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Na posterunek wejdzie tylko właściwy łucznik: [[job:soldier_bow_short|Łucznika z krót. łukiem]] albo [[job:soldier_bow_long|Łucznika z dł. łukiem]]. Przydzielasz go tak jak do miejsca pracy.',
+            'Na posterunek wejdzie tylko właściwy łucznik: [[job:soldier_bow_short|Łucznika z krót. łukiem]] albo [[job:soldier_bow_long|Łucznika z dł. łukiem]]. Miejsce tego drugiego może zająć też [[job:soldier_crossbow|Kusznik]]. Przydzielasz go tak jak do miejsca pracy.',
             'Łucznik, który weźmie inną broń, traci posterunek.',
             'Załoga je z zapasu wieży i śpi na posterunku. Schodzi po jedzenie dopiero, gdy zapas się skończy.',
             'Asystent wysyła łuczników z wieży tylko po [[good:mead|Miód Pitny]] i [[good:spice|Przyprawy]]. Inne wyposażenie zlecasz im ręcznie.',
@@ -647,6 +664,14 @@ export const MILITARY: ArticleGroup = {
                 '{{wall.woodenSpear.segmentHits}}',
                 '{{wall.woodenSpear.gateHits}}',
                 '{{wall.woodenSpear.segmentSeconds}}',
+              ],
+              [
+                '[[good:crossbow|Kusza]]',
+                '{{wall.crossbow.blow}}',
+                '{{wall.crossbow.strongBlow}}',
+                '{{wall.crossbow.segmentHits}}',
+                '{{wall.crossbow.gateHits}}',
+                '{{wall.crossbow.segmentSeconds}}',
               ],
               [
                 '[[good:bow_long|Długi Łuk]]',
@@ -839,6 +864,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Broń', 'Obrażenia', 'Trafień do zniszczenia'],
             rows: [
               ['Druga Katapulta', '{{stone.vehicle}}', '{{stone.vehicleKills}}'],
+              ['[[good:crossbow|Kusza]]', '{{vs.catapult.crossbow}}', '{{vs.catapult.crossbowHits}}'],
               [
                 'Włócznie, [[good:sword_long|Długi Miecz]]',
                 '{{vs.catapult.spear}}',

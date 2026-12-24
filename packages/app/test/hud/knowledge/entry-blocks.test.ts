@@ -1,3 +1,4 @@
+import { JOB_DRYER, JOB_HERO_UNARMED, JOB_SOLDIER_CROSSBOW } from '@open-northland/content/catalog/jobs';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { describe, expect, it } from 'vitest';
 import {
@@ -7,9 +8,17 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { categoryRows, placeOf } from '../../../src/hud/knowledge/entry-blocks.js';
+import { categoryRows, jobFamily, placeOf } from '../../../src/hud/knowledge/entry-blocks.js';
 
 const base = (): KnowledgeBase => createKnowledgeBase(knowledgeContent());
+
+describe('job families', () => {
+  it('reads the crossbowman as a soldier and the dryer numbered beside him as a trade', () => {
+    expect(jobFamily({ typeId: JOB_SOLDIER_CROSSBOW })).toBe('soldier');
+    expect(jobFamily({ typeId: JOB_DRYER })).toBe('trade');
+    expect(jobFamily({ typeId: JOB_HERO_UNARMED })).toBe('hero');
+  });
+});
 
 describe('entry places', () => {
   it('files a weapon good under arms and bread under goods', () => {

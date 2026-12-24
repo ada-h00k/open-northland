@@ -582,7 +582,7 @@ export const WORLD: ArticleGroup = {
               [
                 '[[job:armorer|武器匠]]',
                 '[[good:bow_short|短弓]]、[[good:spear_wooden|木矛]]',
-                '[[good:bow_long|长弓]]',
+                '[[good:bow_long|长弓]]、[[good:crossbow|弩]]',
               ],
               [
                 '[[job:smith|铁匠]]',

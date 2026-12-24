@@ -390,6 +390,7 @@ export const plKnowledge = {
             'Musztra w Koszarach daje ich żołnierzom więcej doświadczenia niż innym i tylko oni mogą w ten sposób zdobyć pełne. W walce uczą się za to wolniej, więc wydaj Monety na musztrę, zanim ruszysz do ataku.',
             'Tylko u Bizantyjczyków pracownik może doskonalić swój fach w Szkole. Większość doświadczenia zdobędzie tam, a resztę w pracy.',
             'Długim Mieczem mocniej ranią wrogów w Kolczudze i Zbroi Płytowej, a ich łucznicy jako jedyni podpalają strzały Ogniem Greckim. Zamiast zwykłej Katapulty budują Bizantyjską Katapultę: jest szybsza, zadaje większe obrażenia i strzela płonącymi pociskami.',
+            'Tylko oni wytwarzają Kuszę: strzela rzadko, ale bije dużo mocniej niż Długi Łuk, a zraniony nią wróg przez chwilę chodzi wolniej.',
             'Na dziecko potrzebują więcej jedzenia, dlatego na początku brakuje im ludzi i do pracy, i do wojska.',
             'Konstantynopol słynął z potężnych murów, a bizantyjskie budynki są średnio najwytrzymalsze ze wszystkich. Zajmują jednak zdecydowanie najwięcej miejsca i na ciasnej mapie szybko zabraknie na nie terenu.',
           ],

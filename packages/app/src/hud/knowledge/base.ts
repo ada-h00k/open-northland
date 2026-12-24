@@ -1,9 +1,10 @@
 import { ANIMAL_PALETTE_BY_TRIBE } from '@open-northland/content/catalog/animal-roster';
 import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
 import {
+  isMilitaryJob,
+  isSoldierJob,
   JOB_CIVILIST,
   JOB_HEROINE_BOW,
-  JOB_SOLDIER_UNARMED,
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
 import { professionDefForJob } from '@open-northland/content/catalog/professions';
@@ -398,8 +399,7 @@ function buildJobs(joins: Joins, requirements: Requirements, edges: TechEdges): 
       (j) =>
         // A foreign trade may sit past the people's numbers, as the dryer does past the animals'.
         joins.foreignTrades.has(j.typeId) ||
-        (j.typeId >= JOB_WOMAN &&
-          j.typeId <= JOB_HEROINE_BOW &&
+        (((j.typeId >= JOB_WOMAN && j.typeId <= JOB_HEROINE_BOW) || isSoldierJob(j.typeId)) &&
           (permitted === undefined || permitted.includes(j.typeId))),
     )
     .map((j) => ({
@@ -410,7 +410,7 @@ function buildJobs(joins: Joins, requirements: Requirements, edges: TechEdges): 
       needsReligion: j.needsReligion ?? false,
       // The school refuses fighter trades, whatever their `train` rows say.
       requirements: (requirements.job.get(j.typeId) ?? []).filter(
-        (r) => r.route === 'need' || j.typeId < JOB_SOLDIER_UNARMED,
+        (r) => r.route === 'need' || !isMilitaryJob(j.typeId),
       ),
       enables: Object.fromEntries(edges.enables.get(j.typeId) ?? []),
     }));
@@ -444,6 +444,7 @@ function weaponRow(joins: Joins, tribe: TribeType, w: WeaponType): KnowledgeWeap
     usable: w.jobType === undefined || permitted === undefined || permitted.includes(w.jobType),
     arrowBlockPct: w.arrowBlock?.chancePct ?? null,
     damageTakenPct: w.damageTakenPct ?? null,
+    slowOnHit: w.slowOnHit ?? null,
   };
 }
 

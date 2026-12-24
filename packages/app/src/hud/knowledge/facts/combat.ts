@@ -47,6 +47,7 @@ import {
   goodTypeOf,
   oneDecimal,
   PERCENT,
+  recipeAmountOf,
   seconds,
   stockOf,
   twoDecimals,
@@ -103,6 +104,7 @@ export const WEAPON_FACTS: Readonly<Record<string, Fact>> = Object.fromEntries(
       ['catapult', 'catapult'],
       ['shortBow', 'short_bow'],
       ['longBow', 'long_bow'],
+      ['crossbow', 'crossbow'],
       ['heroBow', 'hero_bow'],
     ] as const
   ).flatMap(([name, id]) => [
@@ -254,6 +256,7 @@ export const AIM_FACTS: Readonly<Record<string, Fact>> = {
   ...thrownFacts('throwingAxe', 'throwing_axe', true),
   'aim.spreadShort': strayFact(weaponMax('short_bow'), 0),
   'aim.spreadLong': strayFact(weaponMax('long_bow'), 0),
+  'aim.spreadCrossbow': strayFact(weaponMax('crossbow'), 0),
   'aim.spreadTower': strayFact(longestBowShot, 0),
   'aim.noSpreadPoints': whole(steadyPoints),
   ...Object.fromEntries(
@@ -292,6 +295,7 @@ const WALL_WEAPONS = [
   ['shortSword', REFERENCE_NATION, 'short_sword'],
   ['woodenSpear', REFERENCE_NATION, 'wooden_spear'],
   ['longBow', REFERENCE_NATION, 'long_bow'],
+  ['crossbow', REFERENCE_NATION, 'crossbow'],
   ['shortBow', REFERENCE_NATION, 'short_bow'],
   ['fist', REFERENCE_NATION, 'fist'],
 ] as const;
@@ -359,6 +363,7 @@ export const WALL_FACTS: Readonly<Record<string, Fact>> = {
 const CATAPULT_FOES = [
   ['spear', VIKING, 'iron_spear'],
   ['longBow', VIKING, 'long_bow'],
+  ['crossbow', VIKING, 'crossbow'],
   ['shortSword', VIKING, 'short_sword'],
   ['saracenShortSword', SARACEN, 'short_sword'],
   ['shortBow', VIKING, 'short_bow'],
@@ -368,8 +373,21 @@ const CATAPULT_FOES = [
 export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'shortBow.towerMax': towerMax('short_bow'),
   'longBow.towerMax': towerMax('long_bow'),
+  'crossbow.towerMax': towerMax('crossbow'),
   'shortBow.standoff': standoff('short_bow'),
   'longBow.standoff': standoff('long_bow'),
+  'crossbow.standoff': standoff('crossbow'),
+  'longBow.damage': hit(VIKING, 'long_bow', 'bare'),
+  'crossbow.damage': hit(VIKING, 'crossbow', 'bare'),
+  'longBow.seconds': oneDecimal((base) => clipOfWeapon(base, VIKING, 'long_bow')),
+  'crossbow.seconds': oneDecimal((base) => clipOfWeapon(base, VIKING, 'crossbow')),
+  'crossbow.slowPct': whole((base) => {
+    const slow = weaponRow(base, VIKING, 'crossbow')?.slowOnHit;
+    return slow == null ? undefined : PERCENT - slow.walkPacePct;
+  }),
+  'crossbow.slowSeconds': whole((base) => weaponRow(base, VIKING, 'crossbow')?.slowOnHit?.seconds),
+  'crossbow.wood': whole((base) => recipeAmountOf(base, 'crossbow', 'wood')),
+  'crossbow.iron': whole((base) => recipeAmountOf(base, 'crossbow', 'iron')),
   'heroBow.standoff': standoff('hero_bow'),
   'combat.fightCapPoints': whole(CAP_POINTS),
   'combat.fightCapFactor': twoDecimals(systems.withFightExperience(SAMPLE_BLOW, CAP_UNITS) / SAMPLE_BLOW),

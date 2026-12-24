@@ -654,7 +654,7 @@ export const WORLD: ArticleGroup = {
               [
                 '[[job:armorer|Waffenbauer]]',
                 '[[good:bow_short|Kurzbogen]], [[good:spear_wooden|Holzspeer]]',
-                '[[good:bow_long|Langbogen]]',
+                '[[good:bow_long|Langbogen]], [[good:crossbow|Armbrust]]',
               ],
               [
                 '[[job:smith|Schmied]]',

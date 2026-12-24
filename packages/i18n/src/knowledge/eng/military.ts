@@ -164,7 +164,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Who can carry a better weapon',
         },
         {
-          p: "Any soldier takes any weapon from a store, whatever his experience. The limit is on making it: only an experienced [[job:smith|Blacksmith]] makes the [[good:spear_iron|Iron Spear]] and [[good:sword_long|Longsword]], and only an experienced [[job:armorer|Armourer]] the [[good:bow_long|Longbow]]. Each of these weapons' cards says how much experience it takes.",
+          p: "Any soldier takes any weapon from a store, whatever his experience. The limit is on making it: only an experienced [[job:smith|Blacksmith]] makes the [[good:spear_iron|Iron Spear]] and [[good:sword_long|Longsword]], and only an experienced [[job:armorer|Armourer]] the [[good:bow_long|Longbow]]. The [[good:crossbow|Crossbow]] takes an even more experienced one, and only the Byzantines make it. Each of these weapons' cards says how much experience it takes.",
         },
       ],
       see: [
@@ -200,6 +200,12 @@ export const MILITARY: ArticleGroup = {
                 '{{longBow.min}}-{{longBow.standoff}}',
               ],
               [
+                '[[good:crossbow|Crossbow]]',
+                '{{crossbow.min}}-{{crossbow.max}}',
+                '0-{{crossbow.towerMax}}',
+                '{{crossbow.min}}-{{crossbow.standoff}}',
+              ],
+              [
                 '[[job:heroine_bow_xena|Cyra]]',
                 '{{heroBow.min}}-{{heroBow.max}}',
                 '-',
@@ -230,10 +236,21 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'A stray arrow lands close to the target: up to {{aim.spreadShort}} hexes from a [[good:bow_short|Short Bow]], up to {{aim.spreadLong}} from a [[good:bow_long|Longbow]], up to {{aim.spreadTower}} from a Longbow on a tower. Scatter grows with distance.',
+            'A stray arrow lands close to the target: up to {{aim.spreadShort}} hexes from a [[good:bow_short|Short Bow]], up to {{aim.spreadLong}} from a [[good:bow_long|Longbow]], up to {{aim.spreadCrossbow}} from a [[good:crossbow|Crossbow]], up to {{aim.spreadTower}} from a Longbow on a tower. Scatter grows with distance.',
             'A stray arrow can wound another enemy where it lands.',
             "Arrows don't wound your own side, allies or neutrals.",
             'An archer leads a moving enemy, while a building shoots at where the enemy is at the moment of the shot.',
+          ],
+        },
+        {
+          h: 'Crossbow',
+        },
+        {
+          list: [
+            "The [[good:crossbow|Crossbow]] is the step above the Longbow. Only the Byzantines make it: their [[job:armorer|Armourer]] builds one in the [[building:work_armory_01|Armourer's Shop 2]] from {{crossbow.wood}} [[good:wood|Wood]] and {{crossbow.iron}} [[good:iron|Iron]], and needs more experience for it than for the Longbow. Every nation can store and carry a Crossbow it has got hold of.",
+            'It hits hard but seldom: a Crossbowman spans it, aims and shoots every {{crossbow.seconds}} s, a Longbow Archer every {{longBow.seconds}} s. A bolt takes {{crossbow.damage}} health off an unarmoured enemy, a Longbow arrow {{longBow.damage}}. A bolt flies faster than an arrow and almost straight.',
+            'A bolt that wounds a person or an animal slows its walk by {{crossbow.slowPct}}% for {{crossbow.slowSeconds}} s. It still strikes, shoots and works as before. Another hit starts the time again but slows no further. A bolt that is stopped slows nobody, and none slows a vehicle.',
+            "Otherwise a Crossbowman fights like an archer: he can miss, his bolts burn from [[good:greek_fire|Greek Fire]] and poison when he carries [[good:poison|Poison]], and the same things stop a bolt as an arrow: a shield, a nation's arrow block or a [[good:potion_bark_skin|Bark Skin Potion]].",
           ],
         },
         {
@@ -527,7 +544,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Only the right archer can take a post: [[job:soldier_bow_short|Short Bow Archer]] or [[job:soldier_bow_long|Longbow Archer]]. You assign him like a workplace.',
+            "Only the right archer can take a post: [[job:soldier_bow_short|Short Bow Archer]] or [[job:soldier_bow_long|Longbow Archer]]. A [[job:soldier_crossbow|Crossbowman]] can take the Longbow Archer's post too. You assign him like a workplace.",
             'An archer who takes a different weapon loses the post.',
             "The crew eats from the tower's stock and sleeps at the post. They come down for food only when the stock runs out.",
             "The Assistant sends a tower's archers down only for [[good:mead|Mead]] and [[good:spice|Spices]]. Other equipment you order for them yourself.",
@@ -651,6 +668,14 @@ export const MILITARY: ArticleGroup = {
                 '{{wall.woodenSpear.segmentHits}}',
                 '{{wall.woodenSpear.gateHits}}',
                 '{{wall.woodenSpear.segmentSeconds}}',
+              ],
+              [
+                '[[good:crossbow|Crossbow]]',
+                '{{wall.crossbow.blow}}',
+                '{{wall.crossbow.strongBlow}}',
+                '{{wall.crossbow.segmentHits}}',
+                '{{wall.crossbow.gateHits}}',
+                '{{wall.crossbow.segmentSeconds}}',
               ],
               [
                 '[[good:bow_long|Longbow]]',
@@ -843,6 +868,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Weapon', 'Damage', 'Hits to destroy'],
             rows: [
               ['A second Catapult', '{{stone.vehicle}}', '{{stone.vehicleKills}}'],
+              ['[[good:crossbow|Crossbow]]', '{{vs.catapult.crossbow}}', '{{vs.catapult.crossbowHits}}'],
               ['Spears, [[good:sword_long|Longsword]]', '{{vs.catapult.spear}}', '{{vs.catapult.spearHits}}'],
               ['[[good:bow_long|Longbow]]', '{{vs.catapult.longBow}}', '{{vs.catapult.longBowHits}}'],
               [

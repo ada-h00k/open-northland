@@ -161,7 +161,7 @@ export const MILITARY: ArticleGroup = {
           h: '誰能用更好的武器',
         },
         {
-          p: '不管經驗多少，士兵都能拿倉庫裡的任何武器。限制在生產環節：[[good:spear_iron|鐵矛]]和[[good:sword_long|長劍]]只有有經驗的[[job:smith|鐵匠]]做得出，[[good:bow_long|長弓]]只有有經驗的[[job:armorer|武器匠]]做得出。需要多少經驗，寫在這幾種武器各自的卡片上。',
+          p: '不管經驗多少，士兵都能拿倉庫裡的任何武器。限制在生產環節：[[good:spear_iron|鐵矛]]和[[good:sword_long|長劍]]只有有經驗的[[job:smith|鐵匠]]做得出，[[good:bow_long|長弓]]只有有經驗的[[job:armorer|武器匠]]做得出。[[good:crossbow|弩]]需要更多經驗，而且只有拜占庭人能製作。需要多少經驗，寫在這幾種武器各自的卡片上。',
         },
       ],
       see: [
@@ -197,6 +197,12 @@ export const MILITARY: ArticleGroup = {
                 '{{longBow.min}}-{{longBow.standoff}}',
               ],
               [
+                '[[good:crossbow|弩]]',
+                '{{crossbow.min}}-{{crossbow.max}}',
+                '0-{{crossbow.towerMax}}',
+                '{{crossbow.min}}-{{crossbow.standoff}}',
+              ],
+              [
                 '[[job:heroine_bow_xena|希拉]]',
                 '{{heroBow.min}}-{{heroBow.max}}',
                 '-',
@@ -227,10 +233,21 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '沒射準的箭落在目標附近：[[good:bow_short|短弓]]最多{{aim.spreadShort}}格，[[good:bow_long|長弓]]最多{{aim.spreadLong}}格，箭塔上的長弓最多{{aim.spreadTower}}格。距離越遠偏得越多。',
+            '沒射準的箭落在目標附近：[[good:bow_short|短弓]]最多{{aim.spreadShort}}格，[[good:bow_long|長弓]]最多{{aim.spreadLong}}格，[[good:crossbow|弩]]最多{{aim.spreadCrossbow}}格，箭塔上的長弓最多{{aim.spreadTower}}格。距離越遠偏得越多。',
             '沒射準的箭可能傷到落點處的其他敵人。',
             '箭不會傷到己方、盟友和中立單位。',
             '弓手會對行走中的敵人提前瞄準，而建築射向敵人射擊瞬間所在的位置。',
+          ],
+        },
+        {
+          h: '弩',
+        },
+        {
+          list: [
+            '[[good:crossbow|弩]]比長弓高一級。只有拜占庭人能製作：他們的[[job:armorer|武器匠]]在[[building:work_armory_01|二級武器坊]]用{{crossbow.wood}}份[[good:wood|木材]]和{{crossbow.iron}}份[[good:iron|鐵礦]]做一把，所需經驗比長弓更多。任何民族都能存放並使用得到的弩。',
+            '弩威力大但射得慢：弩手上弦、瞄準，每{{crossbow.seconds}}秒射一次，長弓手每{{longBow.seconds}}秒射一次。弩箭讓無甲敵人失去{{crossbow.damage}}點生命，長弓的箭為{{longBow.damage}}點。弩箭比箭飛得更快，而且幾乎筆直。',
+            '弩箭射傷人或動物後，會讓其行走減慢{{crossbow.slowPct}}%，持續{{crossbow.slowSeconds}}秒。被射中者照常攻擊、射擊和工作。再次命中只會重新計時，不會減得更慢。被擋下的弩箭不會減速任何人，車輛也不會被減速。',
+            '其餘方面弩手與弓箭手相同：可能射偏，攜帶[[good:greek_fire|希臘火]]時弩箭燃燒，攜帶[[good:poison|毒藥]]時使目標中毒；能擋住箭的也能擋住弩箭：盾牌、民族的擋箭和[[good:potion_bark_skin|樹皮藥水]]。',
           ],
         },
         {
@@ -510,7 +527,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '只有對應的弓手才能就職：[[job:soldier_bow_short|短弓手]]或[[job:soldier_bow_long|長弓手]]。指派方式與工作地點相同。',
+            '只有對應的弓手才能就職：[[job:soldier_bow_short|短弓手]]或[[job:soldier_bow_long|長弓手]]。[[job:soldier_crossbow|弩手]]也可以佔用長弓手的崗位。指派方式與工作地點相同。',
             '弓手拿了別的武器就失去職位。',
             '駐軍吃箭塔的存糧，在職位上睡覺。存糧吃完了才下塔找吃的。',
             '助手只會派弓手下箭塔去取[[good:mead|蜂蜜酒]]和[[good:spice|香料]]。其他裝備由你親自下令。',
@@ -624,6 +641,14 @@ export const MILITARY: ArticleGroup = {
                 '{{wall.woodenSpear.segmentHits}}',
                 '{{wall.woodenSpear.gateHits}}',
                 '{{wall.woodenSpear.segmentSeconds}}',
+              ],
+              [
+                '[[good:crossbow|弩]]',
+                '{{wall.crossbow.blow}}',
+                '{{wall.crossbow.strongBlow}}',
+                '{{wall.crossbow.segmentHits}}',
+                '{{wall.crossbow.gateHits}}',
+                '{{wall.crossbow.segmentSeconds}}',
               ],
               [
                 '[[good:bow_long|長弓]]',
@@ -811,6 +836,7 @@ export const MILITARY: ArticleGroup = {
             head: ['武器', '傷害', '摧毀所需命中數'],
             rows: [
               ['另一臺投石機', '{{stone.vehicle}}', '{{stone.vehicleKills}}'],
+              ['[[good:crossbow|弩]]', '{{vs.catapult.crossbow}}', '{{vs.catapult.crossbowHits}}'],
               ['矛、[[good:sword_long|長劍]]', '{{vs.catapult.spear}}', '{{vs.catapult.spearHits}}'],
               ['[[good:bow_long|長弓]]', '{{vs.catapult.longBow}}', '{{vs.catapult.longBowHits}}'],
               ['[[good:sword_short|短劍]]', '{{vs.catapult.shortSword}}', '{{vs.catapult.shortSwordHits}}'],

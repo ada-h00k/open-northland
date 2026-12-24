@@ -1,13 +1,11 @@
 import {
   isCivilianJob,
-  isSoldierJob,
+  isMilitaryJob,
   JOB_BABY_FEMALE,
   JOB_BABY_MALE,
   JOB_BUILDER,
   JOB_CHILD_FEMALE,
   JOB_CHILD_MALE,
-  JOB_HERO_UNARMED,
-  JOB_HEROINE_BOW,
 } from '@open-northland/content/catalog/jobs';
 import type { HudModel, HudPeople } from '@open-northland/render';
 import { IDLE_JOB, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
@@ -127,10 +125,6 @@ export interface SummaryPopulation {
 
 const GIRL_JOBS: ReadonlySet<number> = new Set([JOB_BABY_FEMALE, JOB_CHILD_FEMALE]);
 const BOY_JOBS: ReadonlySet<number> = new Set([JOB_BABY_MALE, JOB_CHILD_MALE]);
-
-/** The soldiers and the named heroes: the people the original lists under its army. */
-export const isMilitaryJob = (jobType: number): boolean =>
-  isSoldierJob(jobType) || (jobType >= JOB_HERO_UNARMED && jobType <= JOB_HEROINE_BOW);
 
 export function summaryPopulation(model: HudPeople): SummaryPopulation {
   let women = 0;

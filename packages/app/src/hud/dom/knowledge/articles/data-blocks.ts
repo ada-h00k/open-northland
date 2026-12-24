@@ -1,4 +1,4 @@
-import { isSoldierJob, JOB_HERO_UNARMED } from '@open-northland/content/catalog/jobs';
+import { isMilitaryJob } from '@open-northland/content/catalog/jobs';
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { ArticleDataBlock } from '@open-northland/i18n/knowledge/article';
 import { systems } from '@open-northland/sim';
@@ -242,10 +242,8 @@ function armour(context: KnowledgeContext): HTMLElement {
 
 function jobs({ base }: KnowledgeContext): HTMLElement {
   const copy = messages().knowledge.mechanics;
-  // A soldier's kind follows the weapon he takes, so the soldier jobs' requirements are left out.
-  const rows = base.jobs.filter(
-    (j) => j.requirements.length > 0 && j.typeId < JOB_HERO_UNARMED && !isSoldierJob(j.typeId),
-  );
+  // A soldier's kind follows the weapon he takes and a hero is found, never taught, so neither shows one.
+  const rows = base.jobs.filter((j) => j.requirements.length > 0 && !isMilitaryJob(j.typeId));
   const course = mostShared(
     rows.flatMap((j) =>
       j.requirements.flatMap((r) => (r.route === 'train' ? (lessonSeconds(base, r.amount) ?? []) : [])),

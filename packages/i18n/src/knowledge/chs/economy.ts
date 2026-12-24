@@ -833,7 +833,10 @@ export const ECONOMY: ArticleGroup = {
             head: ['武器', '重量'],
             rows: [
               ['[[good:sword_short|短剑]]、[[good:bow_short|短弓]]', '{{weight.shortSword}}'],
-              ['[[good:spear_wooden|木矛]]、[[good:bow_long|长弓]]', '{{weight.woodenSpear}}'],
+              [
+                '[[good:spear_wooden|木矛]]、[[good:bow_long|长弓]]、[[good:crossbow|弩]]',
+                '{{weight.woodenSpear}}',
+              ],
               ['[[good:spear_iron|铁矛]]、[[good:sword_long|长剑]]', '{{weight.ironSpear}}'],
             ],
             num: [1],

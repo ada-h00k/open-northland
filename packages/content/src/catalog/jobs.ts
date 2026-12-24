@@ -96,6 +96,11 @@ export function isSoldierJob(jobType: number): boolean {
   return SOLDIER_JOBS.has(jobType);
 }
 
+/** The soldiers and the named heroes: the people the original lists under its army. */
+export function isMilitaryJob(jobType: number): boolean {
+  return isSoldierJob(jobType) || (jobType >= JOB_HERO_UNARMED && jobType <= JOB_HEROINE_BOW);
+}
+
 /** The trades `jobtypes.ini` marks `needsReligionFlag`: the only ones that go to pray unordered. */
 export const RELIGION_JOBS: ReadonlySet<number> = new Set([JOB_JOINER, JOB_ARMORER, JOB_SMITH]);
 

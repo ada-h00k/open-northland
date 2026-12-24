@@ -170,7 +170,7 @@ export const MILITARY: ArticleGroup = {
           h: "Chi può portare un'arma migliore",
         },
         {
-          p: "Qualsiasi soldato prende qualsiasi arma da un magazzino, a prescindere dalla sua esperienza. Il limite sta nel fabbricarla: solo un [[job:smith|Fabbro]] esperto fa la [[good:spear_iron|Lancia di ferro]] e la [[good:sword_long|Spada lunga]], e solo un [[job:armorer|Armaiolo]] esperto l'[[good:bow_long|Arco lungo]]. La scheda di ciascuna di queste armi indica quanta esperienza serve.",
+          p: "Qualsiasi soldato prende qualsiasi arma da un magazzino, a prescindere dalla sua esperienza. Il limite sta nel fabbricarla: solo un [[job:smith|Fabbro]] esperto fa la [[good:spear_iron|Lancia di ferro]] e la [[good:sword_long|Spada lunga]], e solo un [[job:armorer|Armaiolo]] esperto l'[[good:bow_long|Arco lungo]]. La [[good:crossbow|Balestra]] ne richiede uno ancora più esperto, e la producono solo i Bizantini. La scheda di ciascuna di queste armi indica quanta esperienza serve.",
         },
       ],
       see: [
@@ -206,6 +206,12 @@ export const MILITARY: ArticleGroup = {
                 '{{longBow.min}}-{{longBow.standoff}}',
               ],
               [
+                '[[good:crossbow|Balestra]]',
+                '{{crossbow.min}}-{{crossbow.max}}',
+                '0-{{crossbow.towerMax}}',
+                '{{crossbow.min}}-{{crossbow.standoff}}',
+              ],
+              [
                 '[[job:heroine_bow_xena|Cyra]]',
                 '{{heroBow.min}}-{{heroBow.max}}',
                 '-',
@@ -236,10 +242,21 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Una freccia vagante cade vicino al bersaglio: fino a {{aim.spreadShort}} esagoni con un [[good:bow_short|Arco corto]], fino a {{aim.spreadLong}} con un [[good:bow_long|Arco lungo]], fino a {{aim.spreadTower}} con un arco lungo da una torre. La dispersione cresce con la distanza.',
+            'Una freccia vagante cade vicino al bersaglio: fino a {{aim.spreadShort}} esagoni con un [[good:bow_short|Arco corto]], fino a {{aim.spreadLong}} con un [[good:bow_long|Arco lungo]], fino a {{aim.spreadCrossbow}} con una [[good:crossbow|Balestra]], fino a {{aim.spreadTower}} con un arco lungo da una torre. La dispersione cresce con la distanza.',
             'Una freccia vagante può ferire un altro nemico dove cade.',
             'Le frecce non feriscono la tua gente, gli alleati e i neutrali.',
             'Un arciere anticipa un nemico in movimento, mentre un edificio tira dove si trova il nemico al momento del tiro.',
+          ],
+        },
+        {
+          h: 'Balestra',
+        },
+        {
+          list: [
+            "La [[good:crossbow|Balestra]] è il gradino sopra l'Arco lungo. La producono solo i Bizantini: il loro [[job:armorer|Armaiolo]] ne costruisce una nell'[[building:work_armory_01|Armeria 2]] con {{crossbow.wood}} [[good:wood|legno]] e {{crossbow.iron}} [[good:iron|ferro]], e gli serve più esperienza che per l'Arco lungo. Ogni nazione può immagazzinare e portare una Balestra di cui è entrata in possesso.",
+            "Colpisce forte ma di rado: un Balestriere la tende, mira e tira ogni {{crossbow.seconds}} s, un Arciere con arco lungo ogni {{longBow.seconds}} s. Un dardo toglie {{crossbow.damage}} di salute a un nemico senza armatura, una freccia dell'Arco lungo {{longBow.damage}}. Un dardo vola più veloce di una freccia e quasi dritto.",
+            'Un dardo che ferisce una persona o un animale ne rallenta il passo del {{crossbow.slowPct}}% per {{crossbow.slowSeconds}} s. Chi è colpito continua a colpire, tirare e lavorare come prima. Un altro colpo fa ripartire il tempo ma non rallenta di più. Un dardo fermato non rallenta nessuno, e nessuno rallenta un veicolo.',
+            'Per il resto un Balestriere combatte come un arciere: può mancare, i suoi dardi bruciano con il [[good:greek_fire|Fuoco greco]] e avvelenano quando porta il [[good:poison|Veleno]], e un dardo lo ferma ciò che ferma una freccia: uno scudo, il blocco delle frecce di una nazione o la [[good:potion_bark_skin|Pozione pelle di corteccia]].',
           ],
         },
         {
@@ -537,7 +554,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "Solo l'arciere giusto può occupare una postazione: [[job:soldier_bow_short|Arciere con arco corto]] o [[job:soldier_bow_long|Arciere con arco lungo]]. Lo assegni come a un luogo di lavoro.",
+            "Solo l'arciere giusto può occupare una postazione: [[job:soldier_bow_short|Arciere con arco corto]] o [[job:soldier_bow_long|Arciere con arco lungo]]. Il posto di quest'ultimo può prenderlo anche un [[job:soldier_crossbow|Balestriere]]. Lo assegni come a un luogo di lavoro.",
             "Un arciere che prende un'altra arma perde la postazione.",
             'La guarnigione mangia dalle scorte della torre e dorme alla postazione. Scende a cercare cibo solo quando le scorte finiscono.',
             "L'Assistente fa scendere gli arcieri da una torre solo per l'[[good:mead|Idromele]] e le [[good:spice|Spezie]]. Il resto dell'equipaggiamento lo ordini tu.",
@@ -666,6 +683,14 @@ export const MILITARY: ArticleGroup = {
                 '{{wall.woodenSpear.segmentHits}}',
                 '{{wall.woodenSpear.gateHits}}',
                 '{{wall.woodenSpear.segmentSeconds}}',
+              ],
+              [
+                '[[good:crossbow|Balestra]]',
+                '{{wall.crossbow.blow}}',
+                '{{wall.crossbow.strongBlow}}',
+                '{{wall.crossbow.segmentHits}}',
+                '{{wall.crossbow.gateHits}}',
+                '{{wall.crossbow.segmentSeconds}}',
               ],
               [
                 '[[good:bow_long|Arco lungo]]',
@@ -858,6 +883,7 @@ export const MILITARY: ArticleGroup = {
             head: ['Arma', 'Danno', 'Colpi per distruggerla'],
             rows: [
               ['Una seconda catapulta', '{{stone.vehicle}}', '{{stone.vehicleKills}}'],
+              ['[[good:crossbow|Balestra]]', '{{vs.catapult.crossbow}}', '{{vs.catapult.crossbowHits}}'],
               [
                 'Lance, [[good:sword_long|Spada lunga]]',
                 '{{vs.catapult.spear}}',

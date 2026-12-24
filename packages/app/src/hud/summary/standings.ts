@@ -1,3 +1,4 @@
+import { isMilitaryJob } from '@open-northland/content/catalog/jobs';
 import type { ContentSet } from '@open-northland/data';
 import { hudPeopleOf, type PersonJobOf } from '@open-northland/render';
 import {
@@ -17,7 +18,7 @@ import {
   settlerTribeOf,
   speciesOfComponents,
 } from '@open-northland/world/game/snapshot/index';
-import { isMilitaryJob, type SummaryPopulation, summaryPopulation } from './model.js';
+import { type SummaryPopulation, summaryPopulation } from './model.js';
 
 /** How a seat stands: decided by the match rules, out of people and buildings, or still playing. */
 export type SeatStatus = 'playing' | 'won' | 'defeated' | 'empty';
