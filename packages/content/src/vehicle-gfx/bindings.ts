@@ -27,37 +27,25 @@ const MOORED_WAIT_ACTION = 4;
 /** The pipeline's suffix for an indexed body atlas (`stages/vehicle-colors.ts`). */
 const INDEXED_SUFFIX = 'indexed';
 /**
- * The palette indices the `ls_vehicles` hulls paint their sails with: the cream ramp, then the 32-entry
- * band the `human_shipNN` palettes differ in. Observation of the decoded frames, where no other part of
- * a hull draws from either range.
+ * The palette indices a ship library paints its sails with: the cream ramp, then the 32-entry band the
+ * `human_shipNN` palettes differ in. Observation of the decoded frames, where no other part of a hull
+ * draws from either range.
  */
-const SAIL_CREAM_RAMP = [104, 111] as const;
-const SHIP_OWNER_BAND = [128, 159] as const;
+const SHIP_SAIL_RANGES: ClothIndexRanges = [104, 111, 128, 159];
 /**
- * The grey-cream ramp the viking big ship's `ve_test_ship` paints its sail with (observation of the
- * decoded frames). The deck awning shares it and ripples along; no owner band is painted, so the sail
- * shows no owner colour.
+ * The viking big ship's `ve_test_ship` paints its sail with one grey-cream ramp instead (observation of
+ * the decoded frames), given twice for want of a second. The deck awning shares it and ripples along; no
+ * owner band is painted, so the sail shows no owner colour.
  */
-const BIG_SHIP_SAIL_RAMP = [192, 207] as const;
-/**
- * The first owner ramp alone. The nations' own ships paint their sails with it and the cream ramp, and
- * their shields and awnings with the second ramp, so that only the sails ripple.
- */
-const SAIL_OWNER_RAMP = [128, 143] as const;
-/** The sail ranges by served indexed atlas stem, both ranges of a single-ramp sail being the ramp. */
-const SHIP_SAIL_INDEX_RANGES: Readonly<Record<string, ClothIndexRanges>> = {
-  [`ls_vehicles.${INDEXED_SUFFIX}`]: [...SAIL_CREAM_RAMP, ...SHIP_OWNER_BAND],
-  [`ve_test_ship.${INDEXED_SUFFIX}`]: [...BIG_SHIP_SAIL_RAMP, ...BIG_SHIP_SAIL_RAMP],
-};
-const NATION_SHIP_SAIL_RANGES: ClothIndexRanges = [...SAIL_CREAM_RAMP, ...SAIL_OWNER_RAMP];
+const BIG_SHIP_STEM = `ve_test_ship.${INDEXED_SUFFIX}`;
+const BIG_SHIP_SAIL_RANGES: ClothIndexRanges = [192, 207, 192, 207];
 
 /** The palette indices that are sail in each indexed atlas of `stems`. */
 export function shipSailRanges(stems: Iterable<string>): Readonly<Record<string, ClothIndexRanges>> {
   const ranges: Record<string, ClothIndexRanges> = {};
   for (const stem of stems) {
-    if (stem.endsWith(`.${INDEXED_SUFFIX}`)) {
-      ranges[stem] = SHIP_SAIL_INDEX_RANGES[stem] ?? NATION_SHIP_SAIL_RANGES;
-    }
+    if (stem.endsWith(`.${INDEXED_SUFFIX}`))
+      ranges[stem] = stem === BIG_SHIP_STEM ? BIG_SHIP_SAIL_RANGES : SHIP_SAIL_RANGES;
   }
   return ranges;
 }

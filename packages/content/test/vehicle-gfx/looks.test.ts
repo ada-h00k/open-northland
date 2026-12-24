@@ -275,15 +275,17 @@ describe('the vehicle look join', () => {
     );
   });
 
-  it('ripples only the cream and the first owner ramp of a nation’s own ship, and nothing of a baked atlas', () => {
+  it('ripples the cream ramp and the owner band of every ship library, the big ship its own ramp', () => {
     const ranges = shipSailRanges([
       'ls_vehicles.indexed',
       'ls_ship_frank_war.indexed',
+      've_test_ship.indexed',
       'cr_veh_body_00.oxcart',
     ]);
     expect(ranges).toEqual({
       'ls_vehicles.indexed': [104, 111, 128, 159],
-      'ls_ship_frank_war.indexed': [104, 111, 128, 143],
+      'ls_ship_frank_war.indexed': [104, 111, 128, 159],
+      've_test_ship.indexed': [192, 207, 192, 207],
     });
   });
 });
