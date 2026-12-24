@@ -161,7 +161,8 @@ describe('the Knowledge view', () => {
   });
 
   it("a good link in the pane moves the pin; a building link crosses to that card's tree", () => {
-    mount();
+    // The Franks, whom the fixture allows every house.
+    mount({ tribe: 2, status: () => ({ kind: 'available' }) });
     click(card('good:wood'));
     click('.kn-pane [data-go="good:iron"]');
     expect(pinned()).toEqual(['good:iron']);
