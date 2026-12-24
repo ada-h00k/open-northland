@@ -32,7 +32,7 @@ import {
 import { fishSwarmsNearNode } from '../../../spatial/fish.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import { stockCapacity } from '../../../stores/capacity.js';
-import { billTablesOf } from '../../../stores/index.js';
+import { billTablesOf, wantedInputsOf } from '../../../stores/index.js';
 import { isCarrierJob } from '../../../stores/workplace.js';
 import { sitesShortfalls } from '../../build-order/supply/upgrade-supply.js';
 import { genericCollectorJob } from '../../workforce/collectors/wanted-goods.js';
@@ -287,12 +287,10 @@ function storeRoom(env: ColonyEnv, buildings: readonly Entity[]): (good: number)
  */
 function digGoods(env: ColonyEnv, read: FoundingRead): Set<DugGood> {
   const { world, ctx } = env;
-  const index = contentIndex(ctx.content);
   const called = billsOf(env, read.plan);
   for (const e of read.buildings) {
     const typeId = world.get(e, Building).buildingType;
-    const inputs = index.mergedRecipeByBuilding.get(typeId)?.inputs;
-    for (const input of inputs ?? []) called.set(input.goodType, input.amount);
+    for (const input of wantedInputsOf(world, ctx, e)) called.set(input.goodType, input.amount);
     // A site still waits for its bill: a smithy's iron is dug while it stands unfinished.
     if (!world.has(e, UnderConstruction)) continue;
     for (const line of billTablesOf(world, ctx.content).constructionBillByBuilding.get(typeId) ?? [])

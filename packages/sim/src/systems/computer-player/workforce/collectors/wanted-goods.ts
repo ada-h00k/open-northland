@@ -23,6 +23,7 @@ import { jobCanHarvestGood, liveWorkFlag } from '../../../economy/work-flag.js';
 import { needSubjectOf, settlerMeetsNeed } from '../../../progression/index.js';
 import { ownedRoadSites } from '../../../roads/site-index.js';
 import { roadConstructionBill, roadPavingGood } from '../../../roads/sites.js';
+import { wantedInputsOf } from '../../../stores/index.js';
 import type { BuildOrder, LineStatuses } from '../../build-order/order/entries.js';
 import { sitePace } from '../../build-order/order/limits.js';
 import { seatHasSide } from '../../build-order/order/seat-order.js';
@@ -298,9 +299,9 @@ function consumerShelfUnits(world: World, ctx: SystemContext, player: number, go
   let units = 0;
   for (const e of homeBuildings(world, ctx, player)) {
     if (!isBuilt(world, e)) continue;
+    if (!wantedInputsOf(world, ctx, e).some((input) => input.goodType === goodType)) continue;
     const typeId = world.get(e, Building).buildingType;
-    const consumes = index.mergedRecipeByBuilding.get(typeId)?.inputs.some((i) => i.goodType === goodType);
-    if (consumes === true) units += index.stockSlotCapacityByBuilding.get(typeId)?.get(goodType) ?? 0;
+    units += index.stockSlotCapacityByBuilding.get(typeId)?.get(goodType) ?? 0;
   }
   return units;
 }

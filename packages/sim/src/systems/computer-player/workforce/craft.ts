@@ -72,7 +72,13 @@ import {
   seatReads,
   yardBillUnits,
 } from './craft-seats.js';
-import { needCounters, type StockReads, type StockSeats, stockSeats } from './craft-stock.js';
+import {
+  needCounters,
+  type StockCraftPlan,
+  type StockReads,
+  type StockSeats,
+  stockSeats,
+} from './craft-stock.js';
 import { abandonedYardOrders, type YardHand } from './craft-yards.js';
 import type { SeatSupply, SupplyLine } from './supply.js';
 
@@ -129,6 +135,7 @@ function nationCraftTraits(world: World, ctx: SystemContext, player: number): re
   const { content } = ctx;
   const coin = goodTypeByContentId(content, 'coin')?.typeId;
   const beer = goodTypeByContentId(content, 'beer')?.typeId;
+  const crossbow = goodTypeByContentId(content, 'crossbow')?.typeId;
   const traits: NationCraftTrait[] = [];
   if (mixedHerdOf(ctx, nation) !== undefined) traits.push('mixedHerd');
   if (
@@ -137,6 +144,8 @@ function nationCraftTraits(world: World, ctx: SystemContext, player: number): re
   )
     traits.push('coins');
   if (beer !== undefined && typeAllowed(world, ctx, player, nation, 'good', beer)) traits.push('beer');
+  if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
+    traits.push('crossbow');
   return traits;
 }
 
@@ -383,7 +392,10 @@ function crewWork(decision: CraftDecision, restricted: RestrictedCrew): CrewWork
   const choice = choiceOf(decision, type, plan);
   const recipeProducts = recipeProductsOf(ctx, type);
   const current = crew.map((e) => selectedGoods(world.tryGet(e, ProductionCounters), recipeProducts));
-  const stock = 'wants' in plan ? stockSeats(plan, decision.stockReads, choice.products, current) : null;
+  const stock =
+    'wants' in plan
+      ? stockSeats(plan, decision.stockReads, sparedProducts(ctx, plan, choice, current), current)
+      : null;
   const seatPlan = 'wants' in plan ? null : plan;
   return {
     ...restricted,
@@ -393,6 +405,19 @@ function crewWork(decision: CraftDecision, restricted: RestrictedCrew): CrewWork
     stock,
     seats: stock?.seats ?? seatPlan?.seats ?? [],
   };
+}
+
+/** The type's products without those `plan` makes only from spare inputs while they are none. */
+function sparedProducts(
+  ctx: SystemContext,
+  plan: StockCraftPlan,
+  choice: SeatChoice,
+  current: readonly (readonly number[])[],
+): readonly number[] {
+  const sparing = goodsOf(ctx, choice.products, plan.sparing ?? []);
+  if (sparing.length === 0) return choice.products;
+  const made = (good: number): boolean => current.some((goods) => goods.includes(good));
+  return choice.products.filter((good) => !sparing.includes(good) || inputsSpare(choice, good, made(good)));
 }
 
 /** Each crew member's goods, or null while he rests. */

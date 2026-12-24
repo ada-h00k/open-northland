@@ -319,6 +319,22 @@ const ARMORY: StockCraftPlan = {
   overflow: [{ until: 'bow_long', works: ['bow_short', 'spear_wooden'], otherwise: REST_SEAT }],
 };
 
+/** Our rule: where the nation makes the crossbow, it takes the long bow's place among the archers once
+ *  earned, from iron the smiths can spare; without spare iron long bows fill in for the crossbows lacking. */
+const CROSSBOW_ARMORY: StockCraftPlan = {
+  ...ARMORY,
+  wants: [
+    { goods: ['crossbow'], target: ARMY_LONG_BOW },
+    ...ARMORY.wants.map(
+      (want): StockWant =>
+        want.target === ARMY_LONG_BOW
+          ? { ...want, counts: ['bow_long', 'crossbow'], insteadOf: 'crossbow' }
+          : want,
+    ),
+  ],
+  sparing: ['crossbow'],
+};
+
 /** Shoes toward their stock, and under {@link SHOES_FLOOR_UNITS} a second tailor on them. */
 const SHOES_WANTS: readonly StockWant[] = [
   { goods: ['shoes'], target: { kind: 'units', units: SHOES_FLOOR_UNITS } },
@@ -625,7 +641,8 @@ const EASY_BREWS_PCT = 33;
  * only, and its smithies and armoury make each class's weaker weapon beside the best, since it arms its
  * recruits with either: the short sword takes less iron than the long one, the wooden spear and the short
  * bow only wood. Its nation's goods come in small numbers: the thrown weapon in turn with one smith's short
- * swords, the druids' brews for a third of the soldiers each serves.
+ * swords, the crossbow in turn with one armourer's long bows while iron can be spared, the druids' brews for
+ * a third of the soldiers each serves.
  */
 export const EASY_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
   work_coin_mint: { seats: [['coin']] },
@@ -640,8 +657,9 @@ export const EASY_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
         glut: { bow_short: ARMOURY_GLUT_UNITS, spear_wooden: ARMOURY_GLUT_UNITS },
         otherwise: ['bow_long'],
       },
-      ['bow_long'],
+      ['bow_long', 'crossbow'],
     ],
+    sparing: ['crossbow'],
   },
 };
 
@@ -697,7 +715,9 @@ export type NationCraftTrait =
   /** It strikes more coins a batch, or drills its soldiers further on them. */
   | 'coins'
   /** It may brew beer. */
-  | 'beer';
+  | 'beer'
+  /** It may make crossbows. */
+  | 'crossbow';
 
 /** The rows over a seat's plans by each {@link NationCraftTrait} of its nation. A row its difficulty plans
  *  for itself stays. */
@@ -711,6 +731,7 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
   },
   coins: { work_coin_mint: COIN_MINT },
   beer: { work_brewery: TWO_DRINK_BREWERY },
+  crossbow: { work_armory_01: CROSSBOW_ARMORY },
 };
 
 /** The sides whose rows lie over a seat's difficulty plans, and those rows. */

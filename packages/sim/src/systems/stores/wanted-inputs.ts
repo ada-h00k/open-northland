@@ -1,5 +1,11 @@
-import { type BuildingType, type ContentSet, type Recipe, recipesForNation } from '@open-northland/data';
-import { ownerOf, Settler } from '../../components/index.js';
+import {
+  type BuildingType,
+  type ContentSet,
+  type GoodQuantity,
+  type Recipe,
+  recipesForNation,
+} from '@open-northland/data';
+import { Building, ownerOf, Settler } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext } from '../context.js';
@@ -65,6 +71,16 @@ export function houseWantsInput(
     scopedInputs(ctx.content).get(building.buildingType)?.has(goodType) !== true ||
     ownerWantsInput(world, ctx, house, building, goodType)
   );
+}
+
+/** The inputs of `house`'s recipes it takes in ({@link houseWantsInput}). */
+export function wantedInputsOf(world: World, ctx: ContentContext, house: Entity): readonly GoodQuantity[] {
+  const building = world.tryGet(house, Building);
+  if (building === undefined) return [];
+  const inputs = contentIndex(ctx.content).mergedRecipeByBuilding.get(building.buildingType)?.inputs ?? [];
+  const wanted = (input: GoodQuantity): boolean =>
+    houseWantsInput(world, ctx, house, building, input.goodType);
+  return inputs.every(wanted) ? inputs : inputs.filter(wanted);
 }
 
 function ownerWantsInput(

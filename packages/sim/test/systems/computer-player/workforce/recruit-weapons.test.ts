@@ -21,25 +21,32 @@ const PLENTY = 20;
 const LONG_FIRST = [LONG_SWORD, SWORD];
 const SHORT_FIRST = [SWORD, LONG_SWORD];
 
+const GREAT_SWORD = 43;
+const GREAT_SWORDSMAN = 36;
+
 /** {@link armedContent} with a long sword beside the short one. */
 function twoSwordsContent(): ContentSet {
-  const base = armedContent();
+  return withSword(armedContent(), LONG_SWORD, LONG_SWORDSMAN, 'sword_long', 3800);
+}
+
+/** `base` with a sword of its own soldier class. */
+function withSword(base: ContentSet, good: number, job: number, id: string, damage: number): ContentSet {
   return parseContentSet({
     ...base,
-    goods: [...base.goods, { typeId: LONG_SWORD, id: 'sword_long', weight: 1 }],
-    jobs: [...base.jobs, { typeId: LONG_SWORDSMAN, id: 'soldier_sword_long', baseJob: 31 }],
+    goods: [...base.goods, { typeId: good, id, weight: 1 }],
+    jobs: [...base.jobs, { typeId: job, id: `soldier_${id}`, baseJob: 31 }],
     weapons: [
       ...base.weapons,
       {
-        typeId: 8,
-        id: 'viking_sword_long',
+        typeId: good,
+        id: `viking_${id}`,
         tribeType: VIKING,
-        jobType: LONG_SWORDSMAN,
+        jobType: job,
         mainType: WEAPON_MAIN_TYPE.SWORD,
-        goodType: LONG_SWORD,
+        goodType: good,
         minRange: 1,
         maxRange: 2,
-        damage: { '0': 3800 },
+        damage: { '0': damage },
       },
     ],
   });
@@ -47,8 +54,8 @@ function twoSwordsContent(): ContentSet {
 
 describe('the sword a recruit of a viking seat shops for first', () => {
   /** {@link aiSim}'s viking seat, whose lean is one short sword in two. */
-  function vikingSeat(): Simulation {
-    const sim = aiSim(1, twoSwordsContent());
+  function vikingSeat(content = twoSwordsContent()): Simulation {
+    const sim = aiSim(1, content);
     makeAiSeat(sim, SEAT);
     sim.step();
     return sim;
@@ -93,6 +100,13 @@ describe('the sword a recruit of a viking seat shops for first', () => {
     expect(decided(sim, men(sim, 6, 6))).toEqual(SHORT_FIRST);
     expect(decided(sim, men(sim, 6, 12))).toEqual(LONG_FIRST);
     expect(decided(sim, men(sim, 6, 6))).toEqual(LONG_FIRST);
+  });
+
+  it('counts every sword above the weakest as the long kind, a stronger one nobody has yet included', () => {
+    const great = withSword(twoSwordsContent(), GREAT_SWORD, GREAT_SWORDSMAN, 'sword_great', 5000);
+    const sim = vikingSeat(great);
+    expect(decided(sim, men(sim, 6, 0))).toEqual([SWORD, GREAT_SWORD, LONG_SWORD]);
+    expect(decided(sim, men(sim, 6, 12))).toEqual([GREAT_SWORD, LONG_SWORD, SWORD]);
   });
 
   it('leaves a workshop its last short swords, and takes them up again once they are stocked past those', () => {

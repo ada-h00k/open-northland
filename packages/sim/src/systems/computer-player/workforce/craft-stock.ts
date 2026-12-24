@@ -53,6 +53,9 @@ export interface StockWant {
   readonly counts?: readonly string[];
   /** A good whose earning ends the want: a weaker product made only while the better one is unearned. */
   readonly until?: string;
+  /** A better good the want fills in for: worked only while the type cannot make that one now, unearned or
+   *  kept from its inputs ({@link StockCraftPlan.sparing}). */
+  readonly insteadOf?: string;
   /** One operator in so many, rounded, works the want ahead of every other, in authored order, one per
    *  {@link OPERATOR_SHARE_UNITS} it lacks at most. A crew too small for one leaves it to its turn. */
   readonly oneIn?: number;
@@ -69,6 +72,8 @@ export interface StockWant {
 export interface StockCraftPlan {
   readonly wants: readonly StockWant[];
   readonly overflow: readonly CraftSeat[];
+  /** The goods made only from inputs the sites and the other workshops can spare (`inputsSpare`). */
+  readonly sparing?: readonly string[];
   /** A stock plan has no sink: its wants size the crew's work. */
   readonly sink?: never;
 }
@@ -216,6 +221,12 @@ function typesOf(reads: StockReads, ids: readonly string[], products?: readonly 
   return goods.sort((a, b) => a - b);
 }
 
+/** Whether `want` is off this decision: a better good than its own is earned, or can be made in its place. */
+function superseded(reads: StockReads, want: StockWant, products: readonly number[]): boolean {
+  if (want.until !== undefined && reads.earned(want.until)) return true;
+  return want.insteadOf !== undefined && typesOf(reads, [want.insteadOf], products).length > 0;
+}
+
 /** The plan's wants the seat lacks this decision, in priority order: the army wants by lack, the most
  *  first, then the rest by lack, authored order on a tie. A want an operator already works (`current`)
  *  reads its target and ranks one share higher, any other its target less the band. A bagged want ranks by
@@ -229,7 +240,7 @@ function liveWants(
   const live: (LiveWant & { readonly rank: number })[] = [];
   for (const [order, planned] of plan.wants.entries()) {
     const want = lackingGoods(reads, planned, products);
-    if (want.until !== undefined && reads.earned(want.until)) continue;
+    if (superseded(reads, want, products)) continue;
     const goods = typesOf(reads, want.goods, products);
     if (goods.length === 0) continue;
     const target = targetUnits(reads, want.target, goods);
@@ -274,7 +285,7 @@ export interface StockSeats {
   readonly fallbacks: readonly CraftSeat[];
   /** The goods an operator past every want makes for stock rather than rest (owner ruling: a surplus
    *  beats an idle crafter): every want the seat may still work and that has a use, met or not, the army
-   *  wants first, then in authored order. A want ended by `until`, with no target this decision (an input
+   *  wants first, then in authored order. A want ended by `until` or `insteadOf`, with no target this decision (an input
    *  nobody consumes) or made for its target alone ({@link madeToTarget}) is never listed, so a surplus
    *  keeps to the seat's own rules. */
   readonly surplus: readonly (readonly string[])[];
@@ -359,7 +370,7 @@ function surplusWants(
 ): (readonly string[])[] {
   const useful = plan.wants.filter((want) => {
     if (madeToTarget(want.target)) return false;
-    if (want.until !== undefined && reads.earned(want.until)) return false;
+    if (superseded(reads, want, products)) return false;
     const goods = typesOf(reads, want.goods, products);
     return goods.length > 0 && targetUnits(reads, want.target, goods) > 0;
   });

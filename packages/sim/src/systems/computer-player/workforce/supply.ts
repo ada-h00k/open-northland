@@ -6,7 +6,7 @@ import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { ownedRoadSites } from '../../roads/site-index.js';
 import { roadConstructionBill } from '../../roads/sites.js';
-import { type BillTables, billTablesOf, type SeatStock } from '../../stores/index.js';
+import { type BillTables, billTablesOf, type SeatStock, wantedInputsOf } from '../../stores/index.js';
 import {
   BUILD_ORDER_LOOKAHEAD_ENTRIES,
   type BuildOrder,
@@ -249,10 +249,9 @@ export class SeatSupply {
     for (let i = 0; i < this.owned.length; i++) {
       const e = this.owned[i] as Entity;
       if (!isBuilt(this.world, e)) continue;
-      const typeId = this.world.get(e, Building).buildingType;
-      const inputs = index.mergedRecipeByBuilding.get(typeId)?.inputs;
-      const type = index.buildings.get(typeId);
-      if (inputs === undefined || type === undefined) continue;
+      const inputs = wantedInputsOf(this.world, this.ctx, e);
+      const type = index.buildings.get(this.world.get(e, Building).buildingType);
+      if (inputs.length === 0 || type === undefined) continue;
       const operators = plannedOperators(this.ctx, type);
       for (let j = 0; j < inputs.length; j++) {
         const input = inputs[j];

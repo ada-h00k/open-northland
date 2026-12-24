@@ -891,9 +891,80 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(smiths.products()).toEqual(['rest', 'rest']);
   });
 
+  const PLENTY_OF_WOOD = 40;
+  const BOW_LONG = 77;
+  const BOW_SHORT = 78;
+  const CROSSBOW = 79;
+
+  /** The upper armoury, its crossbow taking iron beside the wood, for a nation that may make every good or
+   *  every good but the crossbow. */
+  function crossbowContent(makesCrossbows: boolean): ContentSet {
+    const recast = joineryRecastAs('work_armory_01', [
+      { typeId: BOW_LONG, id: 'bow_long' },
+      { typeId: BOW_SHORT, id: 'bow_short' },
+      { typeId: CROSSBOW, id: 'crossbow' },
+    ]);
+    const good = recast.goods.map((g) => g.typeId).filter((g) => makesCrossbows || g !== CROSSBOW);
+    const permissions = {
+      job: recast.jobs.map((j) => j.typeId),
+      house: recast.buildings.map((b) => b.typeId),
+      good,
+    };
+    return parseContentSet({
+      ...recast,
+      buildings: recast.buildings.map((b) => ({
+        ...b,
+        recipes: b.recipes.map((r) =>
+          r.outputs[0]?.goodType === CROSSBOW
+            ? { ...r, inputs: [...r.inputs, { goodType: IRON, amount: 1 }] }
+            : r,
+        ),
+      })),
+      tribes: recast.tribes.map((t) => (t.typeId === VIKING ? { ...t, permissions } : t)),
+    });
+  }
+
+  it("makes crossbows in the long bows' place from spare iron, and long bows while there is none", () => {
+    const content = crossbowContent(true);
+    const armourers = crewedWorkshop(content, 1);
+    const iron = supplyLines(content, DEFAULT_BUILD_ORDER, gamePhase(armourers.sim.tick)).get(IRON);
+    if (iron === undefined) throw new Error('setup: iron takes lines');
+    armourers.stock(WOOD, PLENTY_OF_WOOD);
+    armourers.stock(BOW_SHORT, ARMY_RESERVE_UNITS);
+    armourers.stock(IRON, iron.comfort - 1);
+    expect(armourers.products()).toEqual([[BOW_LONG]]);
+    armourers.stock(IRON, iron.comfort);
+    expect(armourers.products()).toEqual([[CROSSBOW]]);
+    // Held down to the iron's short line, then the long bow fills in for the crossbows still lacking.
+    armourers.stock(IRON, iron.short);
+    expect(armourers.products()).toEqual([]);
+    armourers.stock(IRON, iron.short - 1);
+    expect(armourers.products()).toEqual([[BOW_LONG]]);
+  });
+
+  it('keeps to its bows on a seat whose nation makes no crossbows, and digs no iron for them', () => {
+    const consumers = (makesCrossbows: boolean) => {
+      const armourers = crewedWorkshop(crossbowContent(makesCrossbows), 1);
+      armourers.stock(WOOD, PLENTY_OF_WOOD);
+      armourers.stock(IRON, PLENTY_OF_WOOD);
+      const { sim } = armourers;
+      const ctx = { ...ctxOf(sim), content: sim.content };
+      const supply = SeatSupply.of(
+        sim.world,
+        ctx,
+        SEAT,
+        ownedBuildings(sim.world, SEAT),
+        DEFAULT_BUILD_ORDER,
+      );
+      return { products: armourers.products(), consumers: supply.plannedConsumers(IRON) };
+    };
+    expect(consumers(false)).toEqual({ products: [[BOW_LONG]], consumers: 0 });
+    expect(consumers(true)).toEqual({ products: [[CROSSBOW]], consumers: expect.any(Number) });
+    expect(consumers(true).consumers).toBeGreaterThan(0);
+  });
+
   const GREEK_FIRE = 78;
   const GREEK_FIRE_BILL = 2;
-  const PLENTY_OF_WOOD = 40;
 
   /** A druid hut that brews Greek fire beside the big potion, for a nation whose catapult yard takes
    *  {@link GREEK_FIRE_BILL} of it and that may not have the plain catapult. */

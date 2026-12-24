@@ -4,7 +4,7 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId, goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
-import { billTablesOf } from '../../../stores/index.js';
+import { billTablesOf, wantedInputsOf } from '../../../stores/index.js';
 import { homeStockOf } from '../../home-stock.js';
 import { TOWER_CONTENT_IDS } from '../ground/front.js';
 import { roomFilled } from '../ground/room.js';
@@ -74,7 +74,7 @@ function waitedOn(
     const typeId = world.get(e, Building).buildingType;
     const capacity = index.stockSlotCapacityByBuilding.get(typeId);
     const held = world.tryGet(e, Stockpile)?.amounts;
-    for (const input of index.mergedRecipeByBuilding.get(typeId)?.inputs ?? [])
+    for (const input of wantedInputsOf(world, ctx, e))
       add(input.goodType, (capacity?.get(input.goodType) ?? 0) - (held?.get(input.goodType) ?? 0));
   }
   return waited;

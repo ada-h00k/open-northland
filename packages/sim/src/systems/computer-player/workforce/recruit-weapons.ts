@@ -144,8 +144,8 @@ export const WEAPON_ORDER_STOCK_MARGIN = 3;
  *  an input, such as the mint for its amulets (authored). */
 export const SHOP_INPUT_RESERVE = 2;
 
-/** One kind of a mixed class's weapons, long or short: the units the recruits can fetch, and those of them
- *  a workshop is left ({@link SHOP_INPUT_RESERVE}). */
+/** One kind of a mixed class's weapons, short (its weakest) or long (every stronger one): the units the
+ *  recruits can fetch, and those of them a workshop is left ({@link SHOP_INPUT_RESERVE}). */
 interface WeaponKind {
   readonly units: number;
   readonly reserve: number;
@@ -181,20 +181,21 @@ export function weaponOrderChanges(
   const changes: WeaponOrderChange[] = [];
   for (const intent of MIXED_CLASSES) {
     const byStrength = weaponGoodsByStrength(ctx.content, INTENT_WEAPON_CLASS[intent]);
-    const [long, ...short] = byStrength;
-    if (long === undefined || short.length === 0) continue;
+    const long = byStrength.slice(0, -1);
+    const short = byStrength.slice(-1);
+    if (long.length === 0) continue;
     const standing = assistantWeaponOrder(world, player, intent);
-    const isShortFirst = standing !== undefined && standing[0] !== long;
+    const isShortFirst = standing !== undefined && standing[0] === short[0];
     let wantShortFirst = false;
     if (!profile.weakerWeapons) {
-      const kinds = { long: kindOf([long]), short: kindOf(short) };
+      const kinds = { long: kindOf(long), short: kindOf(short) };
       // With one kind out of stock the recruits take the other, whatever the order.
       if (kinds.long.units === 0 || kinds.short.units === 0) continue;
       const lack = shortWeaponsLack(world, ctx, field(), long, short, SHORT_SHARE_PCT[intent](lean));
       wantShortFirst = shortKindFirst(isShortFirst, lack, kinds);
     }
     if (wantShortFirst !== isShortFirst) {
-      changes.push({ intent, order: wantShortFirst ? [...short, long] : byStrength });
+      changes.push({ intent, order: wantShortFirst ? [...short, ...long] : byStrength });
     }
   }
   return changes;
@@ -206,7 +207,7 @@ function shortWeaponsLack(
   world: World,
   ctx: SystemContext,
   field: readonly Entity[],
-  long: number,
+  long: readonly number[],
   short: readonly number[],
   sharePct: number,
 ): number {
@@ -215,7 +216,7 @@ function shortWeaponsLack(
   for (let i = 0; i < field.length; i++) {
     const good = heldWeaponGood(world, ctx.content, field[i] as Entity);
     if (good === undefined) continue;
-    if (good === long) longs++;
+    if (long.includes(good)) longs++;
     else if (short.includes(good)) shorts++;
   }
   return sharePct * (longs + shorts) - PERCENT * shorts;
