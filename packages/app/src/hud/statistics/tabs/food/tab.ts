@@ -15,6 +15,7 @@ import {
   type StatisticsTabFactory,
   type StatisticsUpdate,
 } from '../../tab.js';
+import { watchTabSize } from '../../tab-size.js';
 import { goodName } from '../buildings/table.js';
 import { formatBalance, formatRate, lastsDashTip, lastsText, NO_FIGURE } from '../economy/format.js';
 import { asStockedForms, foodTotal, RECENT_MINUTES } from '../economy/rows.js';
@@ -268,8 +269,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     section.fit(root.clientWidth, root.clientHeight);
     column.fit();
   };
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
-  resize?.observe(root);
+  const endResize = watchTabSize(root, root, fit);
 
   return {
     element: root,
@@ -299,7 +299,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
       return (focused ?? sources).onKey(event);
     },
     dispose() {
-      resize?.disconnect();
+      endResize();
       section.dispose();
       root.remove();
     },

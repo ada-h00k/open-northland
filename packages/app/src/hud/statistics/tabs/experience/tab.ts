@@ -15,6 +15,7 @@ import {
   type StatisticsTabFactory,
   type StatisticsUpdate,
 } from '../../tab.js';
+import { watchTabSize } from '../../tab-size.js';
 import { perMinute } from '../economy/rows.js';
 import {
   type ExperienceLine,
@@ -216,8 +217,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
   };
 
   const fitChart = (): void => section.fit(root.clientWidth, root.clientHeight);
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitChart);
-  resize?.observe(root);
+  const endResize = watchTabSize(root, root, fitChart);
 
   return {
     element: root,
@@ -247,7 +247,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     },
     onKey: (event) => table.onKey(event),
     dispose() {
-      resize?.disconnect();
+      endResize();
       section.dispose();
       root.remove();
     },

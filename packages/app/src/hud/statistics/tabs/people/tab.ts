@@ -13,6 +13,7 @@ import {
   type StatisticsTabFactory,
   type StatisticsUpdate,
 } from '../../tab.js';
+import { watchTabSize } from '../../tab-size.js';
 import { type GearRow, gearRows } from './equipment.js';
 import { createGearTable, type GearLine, whoText } from './equipment-table.js';
 import { type JobRow, jobRows, nextVacancy, peopleIndexOf } from './jobs.js';
@@ -266,8 +267,7 @@ export const createPeopleTab: StatisticsTabFactory = (deps): StatisticsTab => {
     section.fit(root.clientWidth, root.clientHeight);
     lower.fit();
   };
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitChart);
-  resize?.observe(root);
+  const endResize = watchTabSize(root, root, fitChart);
 
   return {
     element: root,
@@ -300,7 +300,7 @@ export const createPeopleTab: StatisticsTabFactory = (deps): StatisticsTab => {
       return (view === 'gear' ? gearTable : jobsTable).onKey(event);
     },
     dispose() {
-      resize?.disconnect();
+      endResize();
       section.dispose();
       root.remove();
     },

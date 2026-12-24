@@ -12,6 +12,7 @@ import {
   type StatisticsTabFactory,
   type StatisticsUpdate,
 } from '../../tab.js';
+import { watchTabSize } from '../../tab-size.js';
 import { peopleIndexOf } from '../people/jobs.js';
 import { CAUSE_GLYPHS } from './cause.js';
 import {
@@ -224,8 +225,7 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const fitChart = (): void => {
     births.fit(root.clientWidth, root.clientHeight);
   };
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitChart);
-  resize?.observe(root);
+  const endResize = watchTabSize(root, root, fitChart);
 
   return {
     element: root,
@@ -257,7 +257,7 @@ export const createDeadTab: StatisticsTabFactory = (deps): StatisticsTab => {
     },
     onKey: (event) => (view === 'vacated' ? vacatedTable : logTable).onKey(event),
     dispose() {
-      resize?.disconnect();
+      endResize();
       births.dispose();
       root.remove();
     },

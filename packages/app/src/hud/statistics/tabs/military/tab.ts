@@ -14,6 +14,7 @@ import {
   type StatisticsTabFactory,
   type StatisticsUpdate,
 } from '../../tab.js';
+import { watchTabSize } from '../../tab-size.js';
 import { type ArmySummary, armyRows, armySummary } from './army.js';
 import { type ArmyLine, armyLines, createArmyTable } from './army-table.js';
 import { ALL_OPPONENTS, killRows, type OpponentFilter, opponentsOf, razedTypes } from './kills.js';
@@ -173,8 +174,7 @@ export const createMilitaryTab: StatisticsTabFactory = (deps): StatisticsTab => 
     fights.fit(root.clientWidth, root.clientHeight);
     column.fit();
   };
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitChart);
-  resize?.observe(root);
+  const endResize = watchTabSize(root, root, fitChart);
 
   return {
     element: root,
@@ -206,7 +206,7 @@ export const createMilitaryTab: StatisticsTabFactory = (deps): StatisticsTab => 
       return table.onKey(event);
     },
     dispose() {
-      resize?.disconnect();
+      endResize();
       fights.dispose();
       root.remove();
     },

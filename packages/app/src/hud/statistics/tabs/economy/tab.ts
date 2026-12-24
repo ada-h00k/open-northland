@@ -13,6 +13,7 @@ import {
   type StatisticsTabFactory,
   type StatisticsUpdate,
 } from '../../tab.js';
+import { watchTabSize } from '../../tab-size.js';
 import { type EconomyIndex, economyIndex } from './chain.js';
 import { formatBalance, lastsPhrase, NO_FIGURE } from './format.js';
 import { GOODS_GROUPS, type GoodsGroup, type GoodsGroups, goodsGroups } from './groups.js';
@@ -239,8 +240,7 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
     return chose;
   };
 
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => panel.fit());
-  resize?.observe(panel.element);
+  const endResize = watchTabSize(root, panel.element, () => panel.fit());
 
   return {
     element: root,
@@ -281,7 +281,7 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
     },
     onKey: (event) => table.onKey(event),
     dispose: () => {
-      resize?.disconnect();
+      endResize();
       root.remove();
     },
   };
