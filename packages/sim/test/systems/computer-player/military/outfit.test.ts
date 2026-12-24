@@ -261,10 +261,8 @@ describe('barracksPriorityOrders - the barracks fetches the army gear', () => {
   });
 });
 
-/** What a man eats or drinks for his needs, food and the draughts nobody brews any more: never granted to
- *  the soldiers alone. */
-const PROVENDER = [
-  'food_simple',
+/** What forms in the bag, and the draughts nobody brews any more: never granted. */
+const UNGRANTED = [
   'provisions',
   'potion_food_small',
   'potion_food_big',
@@ -293,7 +291,7 @@ describe('outfitGrantOrders - every shipped good for a soldier', () => {
     const wanted = shipped
       .filter(
         (good) =>
-          good.equip.category === 'misc' && !everyone.has(good.typeId) && !PROVENDER.includes(good.id),
+          good.equip.category === 'misc' && !everyone.has(good.typeId) && !UNGRANTED.includes(good.id),
       )
       .map((good) => good.id);
 

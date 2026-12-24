@@ -35,6 +35,7 @@ function fresh(seed = 1): Simulation {
 
 /** Fixture goods the soldier outfit names: the amulets and the small healing potion ship, the big potion
  *  is appended. */
+const FOOD = 3;
 const HEAL_SMALL = 16;
 const FOOD_AMULET = 23;
 const STAMINA_AMULET = 24;
@@ -121,6 +122,7 @@ describe('setAiControl - the AI seat flag', () => {
     const published = outfitGrantOrders(sim.world, ctxOf(sim), AI_SEAT);
     // Each good's limit before its grant, so no civilian is dressed in the tick between.
     const outfit = [
+      FOOD,
       HEAL_BIG,
       HEAL_SMALL,
       DEFENCE_AMULET,

@@ -27,11 +27,13 @@ import { keepsStorePriority, stockCapacity } from '../../stores/index.js';
 import { seatBarracksOf } from '../base.js';
 
 /** The misc goods the seat grants its soldiers through the assistant, one slot each as a store holds a
- *  unit. Owner ruling: the healing goods, every amulet, the battle draughts, the poison and the thrown
- *  goods go to the soldiers alone. A good the seat's nation never makes only waits for a chest or a captured
- *  store. The small potion is granted with the big one, as the player's healing switch does, so a watched
- *  seat's window reads the switch as on. */
+ *  unit. Owner ruling: food, the healing goods, every amulet, the battle draughts, the poison and the thrown
+ *  goods go to the soldiers alone, the food always, since with mead or spices it forms a soldier's
+ *  provisions. A good the seat's nation never makes only waits for a chest or a captured store. The small
+ *  potion is granted with the big one, as the player's healing switch does, so a watched seat's window reads
+ *  the switch as on. */
 export const SOLDIER_OUTFIT_GOOD_IDS: readonly string[] = [
+  'food_simple',
   'potion_heal_big',
   'potion_heal_small',
   'balm_heal',
@@ -152,13 +154,14 @@ function lendableStockOf(world: World, ctx: SystemContext, player: number): Reac
 /** Mead, and the spices the nations without it carry in its place. */
 const BARRACKS_MEAD_GOOD_IDS: readonly string[] = ['mead', 'spice'];
 const isAmulet = (id: string): boolean => id.startsWith('amulet_');
-/** The amulets the barracks marks, and the potions and battle goods: all the seat grants its soldiers. */
+/** The amulets the barracks marks, and the potions and battle goods: what the seat grants its soldiers, less
+ *  {@link BARRACKS_UNMARKED_GOOD_IDS}. */
 const BARRACKS_AMULET_GOOD_IDS: readonly string[] = SOLDIER_OUTFIT_GOOD_IDS.filter(isAmulet);
 const BARRACKS_BATTLE_GOOD_IDS: readonly string[] = SOLDIER_OUTFIT_GOOD_IDS.filter((id) => !isAmulet(id));
 
-/** The low-tier gear the barracks leaves off its priority (owner ruling): the wooden spear and leather
- *  armour. */
-const BARRACKS_UNMARKED_GOOD_IDS: readonly string[] = ['spear_wooden', 'armor_leather'];
+/** What the barracks leaves off its priority: the low-tier gear (owner ruling), the wooden spear and leather
+ *  armour, and food, which its porters would carry off from the stores the homes draw on (authored). */
+const BARRACKS_UNMARKED_GOOD_IDS: readonly string[] = ['spear_wooden', 'armor_leather', 'food_simple'];
 
 /**
  * The goods a barracks of `tribe` marks as priority, in the owner's ranking: weapons arming a trade of

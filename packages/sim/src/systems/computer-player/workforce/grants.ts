@@ -9,11 +9,12 @@ import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
 
 /** The goods the seat hands every settler through the assistant, one slot each as a store holds a unit.
- *  Owner ruling: the vikings live on mead, so bread goes to the children, and boots and tools speed every
- *  trade up; mead goes to every group of men, civilians included. The assistant gives a tool only to a
- *  trade that works with one, and beer, which only a nation that brews it ever stocks, to no fighter.
- *  Spices, which only the Saracens and Egyptians make, go as mead does, and the assistant gives a parchment
- *  only to a trade whose work teaches it. */
+ *  Owner ruling: the vikings live on mead, so bread goes to the children and, in the soldiers' outfit
+ *  (`../military/outfit.ts`), to the fighters, and boots and tools speed every trade up; mead goes to every
+ *  group of men, civilians included. The assistant gives a tool only to a trade that works with one, and
+ *  beer, which only a nation that brews it ever stocks, to no fighter. Spices, which only the Saracens and
+ *  Egyptians make, go as mead does, and the assistant gives a parchment only to a trade whose work teaches
+ *  it. */
 export const SETTLEMENT_GRANT_GOOD_IDS: readonly string[] = [
   'mead',
   'beer',
