@@ -296,6 +296,13 @@ export const chsContent = {
       title: '弩',
       summary:
         '每个民族一行：弩手和长弓手射击站着不动的人。下方另一名弩手射击走过的人：每支弩箭都会使他减速，于是他落在无人射击的同伴后面。',
+      stages: {
+        viking: '维京人',
+        frank: '法兰克人',
+        byzantine: '拜占庭人',
+        saracen: '撒拉逊人',
+        egypt: '埃及人',
+      },
     },
     frost: {
       title: '霜冻',

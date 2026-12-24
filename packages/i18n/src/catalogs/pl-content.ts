@@ -298,6 +298,13 @@ export const plContent = {
       title: 'Kusza',
       summary:
         'W rzędzie każdej narodowości kusznik i łucznik z Długim Łukiem strzelają do ludzi, którzy stoją w miejscu. Niżej drugi kusznik strzela do przechodzącego: każdy bełt go spowalnia, więc zostaje w tyle za tym, którego nikt nie rani.',
+      stages: {
+        viking: 'Wikingowie',
+        frank: 'Frankowie',
+        byzantine: 'Bizantyjczycy',
+        saracen: 'Saraceni',
+        egypt: 'Egipcjanie',
+      },
     },
     frost: {
       title: 'Szron',

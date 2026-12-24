@@ -301,6 +301,13 @@ export const itContent = {
       title: 'Balestra',
       summary:
         'Nella fila di ogni nazione un balestriere e un arciere con Arco lungo tirano a uomini che restano fermi. Sotto, un secondo balestriere tira a un uomo che passa: ogni dardo lo rallenta, così resta indietro rispetto a quello che nessuno ferisce.',
+      stages: {
+        viking: 'Vichinghi',
+        frank: 'Franchi',
+        byzantine: 'Bizantini',
+        saracen: 'Saraceni',
+        egypt: 'Egizi',
+      },
     },
     frost: {
       title: 'Brina',

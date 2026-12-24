@@ -301,6 +301,13 @@ export const enContent = {
       title: 'Crossbow',
       summary:
         'In the row of each nation a crossbowman and a longbow archer shoot at men who stand their ground. Below, a second crossbowman shoots at a man walking past: every bolt slows him, so he falls behind the one nobody wounds.',
+      stages: {
+        viking: 'Vikings',
+        frank: 'Franks',
+        byzantine: 'Byzantines',
+        saracen: 'Saracens',
+        egypt: 'Egyptians',
+      },
     },
     frost: {
       title: 'Frost',

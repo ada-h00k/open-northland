@@ -300,6 +300,13 @@ export const deContent = {
       title: 'Armbrust',
       summary:
         'In der Reihe jeder Nation schießen ein Armbrustschütze und ein Langbogenschütze auf Männer, die stehen bleiben. Darunter schießt ein zweiter Armbrustschütze auf einen Vorbeigehenden: Jeder Bolzen verlangsamt ihn, so fällt er hinter den zurück, den niemand verwundet.',
+      stages: {
+        viking: 'Wikinger',
+        frank: 'Franken',
+        byzantine: 'Byzantiner',
+        saracen: 'Sarazenen',
+        egypt: 'Ägypter',
+      },
     },
     frost: {
       title: 'Frost',

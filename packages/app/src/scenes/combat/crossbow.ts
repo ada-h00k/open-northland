@@ -20,6 +20,11 @@ const FAR_X = 36;
 const LANE = { crossbow: 0, longBow: 2, chase: 4, pacer: 5 } as const;
 const FIRST_ROW_Y = 4;
 const ROW_STEP = 8;
+/** The nations' rows, top to bottom, as the view's stages name them. */
+const ROW_NAMES = ['viking', 'frank', 'byzantine', 'saracen', 'egypt'];
+/** Between the shooters and their targets, on a row's middle lane. Off zoom 1, so the view opens on the middle
+ *  of the people, the Byzantine row. */
+const VIEW = { x: 8, lane: 2, zoom: 1.4 };
 const ENDURANCE = 1_000_000;
 const PILES = { x: 6, y: 1, step: 2 };
 /** The shooters' fight experience: veterans, whose shots mostly strike. */
@@ -95,9 +100,15 @@ export const crossbowScene: SceneDefinition = {
   seed: 44,
   terrain: grassTerrain(40, FIRST_ROW_Y + CIVILIZATIONS.length * ROW_STEP),
   graphicTribes: CIVILIZATIONS,
-  initialZoom: 1,
+  initialZoom: VIEW.zoom,
   runTicks: RUN_TICKS,
   build,
+  stages: ROW_NAMES.map((id, row) => ({
+    id,
+    focus: { x: VIEW.x, y: FIRST_ROW_Y + row * ROW_STEP + VIEW.lane },
+    zoom: VIEW.zoom,
+    actions: [],
+  })),
   checks: [
     {
       label: 'every bolt and arrow target is wounded',
