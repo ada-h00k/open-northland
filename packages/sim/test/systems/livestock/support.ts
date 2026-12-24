@@ -82,7 +82,7 @@ export const SLAY_DEPOSITS: readonly (readonly [number, number])[] = [
 const PUT_GOOD_IN_STOCK = 27;
 
 /** The societies fixture's civilization (the farm's tribe). */
-const VIKING_TRIBE = 1;
+export const VIKING_TRIBE = 1;
 
 /** How the farm's tribe (tribe 1) differs from the plain fixture. */
 export interface LivestockContentOptions {

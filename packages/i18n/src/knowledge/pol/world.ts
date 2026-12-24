@@ -126,7 +126,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             '[[good:handcart|Wózek Ręczny]] jest dobry na krótkie trasy, [[good:oxcart|Zaprzęg]] na długie: wiezie {{haul.oxcart}} sztuk i z ładunkiem prawie nie zwalnia.',
-            'Saraceni budują też [[good:caravan|Karawanę]]: wielbłąda z jukami za cenę Zaprzęgu. Wiezie {{haul.caravan}} sztuk, a pełna jedzie tylko o {{vehicle.caravanLoss}}% wolniej.',
+            'Saraceni budują też [[good:caravan|Karawanę]]: wielbłąda z jukami za cenę Zaprzęgu. Wiezie {{haul.caravan}} sztuk, a z ładunkiem zwalnia jeszcze mniej niż Zaprzęg.',
             '[[job:carrier|Tragarzom]] dawaj Wózki Ręczne: na krótkich kursach między budynkami przewiozą więcej w tym samym czasie.',
             '[[job:trader|Kupcom]] dawaj Zaprzęgi: na długich trasach handlowych przewiozą więcej. Od jakiej długości trasy: [[article:trade|Handel]].',
           ],

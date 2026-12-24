@@ -90,7 +90,7 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
     expect(binding?.fallbackTribe).toBe(VIKING);
   });
 
-  it("draws the saracen caravan with its camel and, before one comes, as the ox-less cart", () => {
+  it('draws the saracen caravan with its camel and, before one comes, as the ox-less cart', () => {
     const looks = binding?.byTribe[SARACEN];
     expect(looks?.[CARAVAN]?.layer).toBe('cr_veh_body_camel.camelcart');
     expect(looks?.[CARAVAN]?.moving).toBeDefined();

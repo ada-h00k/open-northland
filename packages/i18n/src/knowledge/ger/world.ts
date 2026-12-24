@@ -134,7 +134,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'Der [[good:handcart|Handkarren]] taugt für kurze Wege, das [[good:oxcart|Ochsenkarren]] für lange: Er fasst {{haul.oxcart}} Stück und wird beladen kaum langsamer.',
-            'Die Sarazenen bauen auch die [[good:caravan|Karawane]], ein Kamel mit Packsattel zum Preis eines Ochsenkarrens. Sie fasst {{haul.caravan}} Stück und ist voll nur {{vehicle.caravanLoss}}% langsamer.',
+            'Die Sarazenen bauen auch die [[good:caravan|Karawane]], ein Kamel mit Packsattel zum Preis eines Ochsenkarrens. Sie fasst {{haul.caravan}} Stück und verliert beladen noch weniger Tempo als ein Ochsenkarren.',
             'Gib [[job:carrier|Trägern]] Handkarren: Auf kurzen Wegen zwischen Gebäuden schaffen sie in derselben Zeit mehr.',
             'Gib [[job:trader|Händlern]] Ochsenkarren: Auf langen Handelswegen transportieren sie mehr. Ab welcher Weglänge: [[article:trade|Handel]].',
           ],

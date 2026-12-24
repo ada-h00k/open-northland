@@ -221,7 +221,7 @@ export const PROBLEMS: ArticleGroup = {
               [
                 '„Kein Zugtier“',
                 'Bemerkenswert',
-                'Dem Ochsenkarren fehlt der Ochse',
+                'Dem Ochsenkarren fehlt der Ochse oder der Karawane das Kamel',
                 'Halte {{draught.keptPlusOne}} erwachsene Tiere: [[article:vehicles|Fahrzeuge und Schiffe]]',
               ],
               [

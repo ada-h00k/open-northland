@@ -6,6 +6,7 @@ import {
   Owner,
   ProductionCounters,
   ReleasedFrom,
+  Settler,
   StayPoint,
   Stockpile,
 } from '../../../src/components/index.js';
@@ -16,10 +17,11 @@ import {
   LIVESTOCK_GRAZE_RANGE_NODES,
   livestockAssignmentSystem,
 } from '../../../src/systems/index.js';
-import { waterColumnMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
 import {
   BEAR_TRIBE,
   breederAt,
+  COW_TRIBE,
   cowAt,
   ctxOf,
   DEER_GOOD,
@@ -28,6 +30,7 @@ import {
   HEADQUARTERS,
   livestockContent,
   livestockSim,
+  VIKING_TRIBE,
 } from './support.js';
 
 const P0 = 0;
@@ -62,6 +65,19 @@ describe('livestock assignment - a herd keeps to its farm, loose stock to the ba
     livestockAssignmentSystem(sim.world, ctxOf(sim)); // tick 0 - the period fires
 
     expect(anchorDistance(sim, cow, 20, 20)).toBe(0);
+  });
+
+  it('herds home an animal the map gives a nation that keeps its species, and no other', () => {
+    const content = livestockContent({ withheld: [DEER_GOOD] });
+    const sim = new Simulation({ seed: 1, content, map: grassNodeMap(64, 64) });
+    sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: P0, tribes: [VIKING_TRIBE] });
+    sim.step();
+    for (const tribe of [COW_TRIBE, DEER_TRIBE]) {
+      sim.enqueueSetup({ kind: 'spawnAnimalHerd', tribe, x: 30, y: 30, count: 1, owner: P0 });
+    }
+    sim.step();
+    const herded = [...sim.world.query(Livestock, Owner)].map((e) => sim.world.get(e, Settler).tribe);
+    expect(herded).toEqual([COW_TRIBE]);
   });
 
   it('leaves a farm animal inside the 15-node leash where it grazes', () => {

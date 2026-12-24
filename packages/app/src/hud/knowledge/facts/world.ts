@@ -103,7 +103,6 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
     const loss = caravanLossPct(base);
     return loss === undefined ? undefined : vehiclePace(ROAD_RESISTANCE, false, loss);
   }),
-  'vehicle.caravanLoss': whole(caravanLossPct),
   'pace.catapultRoad': fixedOneDecimal(vehiclePace(ROAD_RESISTANCE, true, 0)),
   'pace.catapultLand': twoDecimals(vehiclePace(DEFAULT_NODE_ROUGHNESS, true, 0)),
   'pace.ship': whole((base) => {

@@ -110,7 +110,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             '[[good:handcart|手推車]]適合短途，[[good:oxcart|牛車]]適合長途：它能裝{{haul.oxcart}}件，裝滿後幾乎不減速。',
-            '撒拉遜人還能造[[good:caravan|駱駝商隊]]：一頭背著馱鞍的駱駝，造價與牛車相同。它能裝{{haul.caravan}}件，滿載時只慢{{vehicle.caravanLoss}}%。',
+            '撒拉遜人還能造[[good:caravan|駱駝商隊]]：一頭背著馱鞍的駱駝，造價與牛車相同。它能裝{{haul.caravan}}件，載貨時比牛車減速更少。',
             '給[[job:carrier|搬運工]]配手推車：在建築之間的短途往返中，同樣時間能運更多。',
             '給[[job:trader|商人]]配牛車：在長途貿易路線上能運更多。路線多長才划算：[[article:trade|貿易]]。',
           ],

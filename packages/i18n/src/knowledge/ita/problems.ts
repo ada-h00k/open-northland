@@ -221,7 +221,7 @@ export const PROBLEMS: ArticleGroup = {
               [
                 '«Senza animale»',
                 'Rilevante',
-                'Il carro di buoi non ha un bue',
+                'Il carro di buoi non ha un bue, o la carovana un cammello',
                 'Tieni {{draught.keptPlusOne}} adulti: [[article:vehicles|Veicoli e navi]]',
               ],
               [

@@ -138,7 +138,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'Il [[good:handcart|Carretto a mano]] è adatto ai percorsi brevi, il [[good:oxcart|Carro di buoi]] a quelli lunghi: porta {{haul.oxcart}} unità e rallenta appena quando è carico.',
-            'I Saraceni costruiscono anche la [[good:caravan|Carovana]], un cammello con il basto, al prezzo di un carro di buoi. Porta {{haul.caravan}} unità e a pieno carico va solo il {{vehicle.caravanLoss}}% più piano.',
+            'I Saraceni costruiscono anche la [[good:caravan|Carovana]], un cammello con il basto, al prezzo di un carro di buoi. Porta {{haul.caravan}} unità e sotto carico rallenta ancora meno di un carro di buoi.',
             'Dai ai [[job:carrier|trasportatori]] i carretti a mano: nei brevi tragitti tra gli edifici spostano più beni nello stesso tempo.',
             'Dai ai [[job:trader|mercanti]] i carri di buoi: sulle lunghe rotte commerciali trasportano di più. Dove sta il confine: [[article:trade|Commercio]].',
           ],

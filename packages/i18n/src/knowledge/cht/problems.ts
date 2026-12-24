@@ -161,7 +161,7 @@ export const PROBLEMS: ArticleGroup = {
               [
                 '「沒有役畜」',
                 '值得注意',
-                '牛車沒有牛',
+                '牛車沒有牛，或駱駝商隊沒有駱駝',
                 '保持{{draught.keptPlusOne}}頭成年牲畜：[[article:vehicles|載具與船隻]]',
               ],
               ['「沒有獵物」', '值得注意', '獵場裡沒有空閒獵物', '把旗幟移到獵物吃草的地方'],

@@ -33,7 +33,8 @@ function attackPeriod(attack: SpriteFrameRef): number {
     : VEHICLE_ATTACK_TICKS;
 }
 
-/** The look of `item`'s tribe and type, the fallback tribe's when its own tribe binds none. */
+/** The look of `item`'s tribe and type, the fallback tribe's when its own tribe binds none, else the first
+ *  tribe's that binds one: a vehicle of one nation can stand on a map as another's. */
 export function vehicleLookFor(binding: VehicleBinding, item: DrawItem): VehicleLook | undefined {
   if (item.typeId === undefined) return undefined;
   return vehicleLookOf(binding, item.tribe, item.typeId);
@@ -45,7 +46,11 @@ function vehicleLookOf(
   vehicleType: number,
 ): VehicleLook | undefined {
   const own = tribe !== undefined ? binding.byTribe[tribe]?.[vehicleType] : undefined;
-  return own ?? binding.byTribe[binding.fallbackTribe]?.[vehicleType];
+  return (
+    own ??
+    binding.byTribe[binding.fallbackTribe]?.[vehicleType] ??
+    Object.values(binding.byTribe).find((looks) => looks?.[vehicleType] !== undefined)?.[vehicleType]
+  );
 }
 
 /**

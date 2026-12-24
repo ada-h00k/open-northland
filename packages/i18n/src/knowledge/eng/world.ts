@@ -134,7 +134,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'The [[good:handcart|Handcart]] suits short routes, the [[good:oxcart|Ox Cart]] long ones: it carries {{haul.oxcart}} pieces and hardly slows down when loaded.',
-            'The Saracens also build the [[good:caravan|Caravan]], a camel with a pack saddle, for the price of an Ox Cart. It carries {{haul.caravan}} pieces and goes only {{vehicle.caravanLoss}}% slower when full.',
+            'The Saracens also build the [[good:caravan|Caravan]], a camel with a pack saddle, for the price of an Ox Cart. It carries {{haul.caravan}} pieces and slows down under a load even less than an Ox Cart.',
             'Give [[job:carrier|Carriers]] Handcarts: on short runs between buildings they move more goods in the same time.',
             'Give [[job:trader|Merchants]] Ox Carts: on long trade routes they carry more. Where the line lies: [[article:trade|Trade]].',
           ],

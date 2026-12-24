@@ -1,4 +1,4 @@
-import { ANIMAL_WATER_TRIBES } from '@open-northland/data';
+import { ANIMAL_WATER_TRIBES, type ContentSet } from '@open-northland/data';
 import {
   AnimalFlags,
   addWildlife,
@@ -8,7 +8,9 @@ import {
   Livestock,
   MoveStepPeriod,
   Owner,
+  ownerOf,
   Position,
+  playerPlacementTribes,
   Settler,
   StayPoint,
   stampMissionId,
@@ -32,6 +34,7 @@ import {
   herdParams,
   isCatchableAnimal,
   locomotionOf,
+  nationKeepsSpecies,
   settlerIdentity,
 } from '../readviews/index.js';
 import { COMPASS_DIRECTIONS, entityNode } from '../spatial/nodes.js';
@@ -122,6 +125,7 @@ export function spawnAnimalHerd(
     // A `setanimal` names the wild slot for game and a real player for a tended herd; only the latter
     // is a valid sim owner, so wildlife stays neutral.
     stampOwner(world, e, command.owner);
+    if (!ownerKeepsSpecies(world, ctx.content, e, command.tribe)) world.remove(e, Livestock);
     stampAnimalFlags(world, e, command.flags ?? 0);
     settleWildRange(world, ctx, e, claimed);
     const birth = world.tryGet(e, WildHabitat)?.birth;
@@ -179,6 +183,17 @@ export function stampAnimalBody(
   if (isCatchableAnimal(ctx.content, tribe)) world.add(e, Livestock, {});
   const walkSpeed = locomotionOf(ctx.content, tribe)?.walkSpeed ?? 0;
   if (walkSpeed > 0) world.add(e, MoveStepPeriod, { ticks: walkSpeed });
+}
+
+/** Whether `e`'s owner keeps its species as livestock, by the seat's home nations. A beast a map gives a
+ *  nation that does not, camels in an Egyptian camp, stays where the map stands it instead of walking to the
+ *  owner's yard (our rule). An unowned animal and a seat with no nation declared yet, as while the map's
+ *  own units are placed, keep every species. */
+function ownerKeepsSpecies(world: World, content: ContentSet, e: Entity, species: number): boolean {
+  const owner = ownerOf(world, e);
+  const nations = owner === undefined ? null : playerPlacementTribes(world, owner);
+  if (nations === null || nations.length === 0) return true;
+  return nations.some((nation) => nationKeepsSpecies(content, nation, species));
 }
 
 /** Stamp a nonzero `setanimal` flags word on `e`; none is stamped for 0. */

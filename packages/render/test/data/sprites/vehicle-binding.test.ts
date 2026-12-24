@@ -132,6 +132,8 @@ describe('resolveVehicleDraw', () => {
     expect(resolveVehicleDraw(binding, item({ tribe: FRANK, typeId: HANDCART, facing: 0 }), 0)?.bob).toBe(
       1000,
     );
+    // The fallback tribe binds none either, so the one that does lends its own.
+    expect(resolveVehicleDraw(binding, item({ tribe: EGYPT, typeId: OXCART, facing: 0 }), 0)?.bob).toBe(5000);
     expect(resolveVehicleDraw(binding, item({ tribe: FRANK, typeId: 6, facing: 0 }), 0)).toBeNull();
     expect(resolveVehicleDraw(binding, item({ facing: 0 }), 0)).toBeNull();
     expect(resolveVehicleDraw(undefined, item({ typeId: HANDCART }), 0)).toBeNull();

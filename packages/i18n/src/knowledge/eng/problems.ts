@@ -216,7 +216,7 @@ export const PROBLEMS: ArticleGroup = {
               [
                 '"No animal"',
                 'Notable',
-                'The Ox Cart has no Ox',
+                'The Ox Cart has no Ox, or the Caravan no Camel',
                 'Keep {{draught.keptPlusOne}} adults: [[article:vehicles|Vehicles and Ships]]',
               ],
               [

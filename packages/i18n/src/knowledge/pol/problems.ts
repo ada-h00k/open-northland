@@ -206,7 +206,7 @@ export const PROBLEMS: ArticleGroup = {
               [
                 '"Brak zwierzęcia"',
                 'Ważne',
-                'Zaprzęg nie ma Wołu',
+                'Zaprzęg nie ma Wołu, a Karawana Wielbłąda',
                 'Trzymaj {{draught.keptPlusOne}} dorosłe sztuki: [[article:vehicles|Pojazdy i statki]]',
               ],
               [
