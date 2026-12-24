@@ -6,6 +6,7 @@ import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { takesGrantedThrow } from '../../conflict/thrown.js';
 import type { SystemContext } from '../../context.js';
 import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
+import { formingPlaceIn } from '../../equipment/forming.js';
 import { mayDrinkRageDraught } from '../../equipment/rage-drinker.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { heldJobOf, isFighterJob, isSoldier, mayChangeEquipment } from '../../readviews/index.js';
@@ -13,7 +14,7 @@ import { drinkEquivalents, experienceRaiseHelpsJob } from '../../settlers/planne
 
 /** How the seat's men stand to a good they carry in the bag. */
 export interface BagUse {
-  /** The men it serves who carry one or have a place free for it. */
+  /** The men it serves who carry one or have a place for it, free or holding what it forms a good with. */
   readonly users: number;
   /** Those of them who carry one, or another good that does all it does. */
   readonly carrying: number;
@@ -46,7 +47,12 @@ export function bagUseOf(world: World, ctx: SystemContext, player: number, good:
     const bag = world.tryGet(e, Equipment)?.misc;
     const held = bag?.some((slot) => slot != null && (slot.goodType === good || same?.has(slot.goodType)));
     if (held === true) carrying++;
-    else if (bag !== undefined && !bag.includes(null)) continue;
+    else if (
+      bag !== undefined &&
+      !bag.includes(null) &&
+      formingPlaceIn(ctx.content, bag, good, isSoldier(world, ctx.content, e)) < 0
+    )
+      continue;
     users++;
   }
   return { users, carrying };

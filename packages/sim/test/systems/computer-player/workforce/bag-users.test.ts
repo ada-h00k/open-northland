@@ -22,10 +22,13 @@ const BURNING = 61;
 const LESSON = 62;
 const COMPANY = 63;
 const OTHER = 64;
+const BITE = 65;
+const SIP = 66;
+const RATION = 67;
 const BUILDER_TRACK = 90;
 
-/** {@link armedContent} with a good for every soldier, one for archers, one for the learning trades and one
- *  for the men who are no fighters. */
+/** {@link armedContent} with a good for every soldier, one for archers, one for the learning trades, one for
+ *  the men who are no fighters, and two that form a third in the bag. */
 function bagContent(): ContentSet {
   const base = armedContent();
   const bagged = (typeId: number, equip: object) => ({
@@ -43,6 +46,9 @@ function bagContent(): ContentSet {
       bagged(LESSON, { workExperiencePct: 150 }),
       bagged(COMPANY, { companyHoldSeconds: 600, stopsToDrink: true }),
       bagged(OTHER, { damageDealtPct: 10 }),
+      bagged(BITE, { soldierOnly: true, restorePct: { hunger: 40 } }),
+      bagged(SIP, { needDrainRelief: { pct: 50, ticks: 720 }, stopsToDrink: true }),
+      bagged(RATION, { formedFrom: [[`bagged_${BITE}`, `bagged_${SIP}`]], setsDownAs: `bagged_${BITE}` }),
     ],
     jobExperience: [
       ...base.jobExperience,
@@ -84,5 +90,11 @@ describe("the seat's men a bag good serves", () => {
     // A full bag has no place for one, so its bearer waits for none.
     fill(spearmen[1], [OTHER]);
     expect(use(HEALING)).toEqual({ users: 4, carrying: 1 });
+    // A full bag holding what the good forms with has a place for it.
+    const before = use(SIP).users;
+    fill(spearmen[2], [OTHER]);
+    expect(use(SIP).users).toBe(before - 1);
+    fill(spearmen[2], [BITE, OTHER]);
+    expect(use(SIP).users).toBe(before);
   });
 });
