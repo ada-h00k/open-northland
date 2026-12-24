@@ -8,11 +8,13 @@ import { findingsOf, mapOf } from '../support/check-findings.js';
 
 type Unit = ScriptDocument['units'][number];
 
-/** A hut houses one family; a farm employs two farmers and a carrier. */
+/** A hut houses one family; a farm employs two farmers and a carrier; a watchtower posts two long bowmen, whose
+ *  posts a crossbowman takes too. */
 const RULES: LinkRules = {
   jobOf: JOB_OF,
   building({ houseType }) {
     if (houseType === 'hut') return { kind: 'home', families: 1 };
+    if (houseType === 'watchtower') return { kind: 'work', posts: new Map([['soldier_bow_long', 2]]) };
     if (houseType === 'farm')
       return {
         kind: 'work',
@@ -23,7 +25,11 @@ const RULES: LinkRules = {
       };
     return undefined;
   },
-  person: (job) => ({ home: job !== 'child_male', work: job === 'farmer' || job === 'carrier' }),
+  person: (job) => ({
+    home: job !== 'child_male',
+    work: job === 'farmer' || job === 'carrier' || job.startsWith('soldier_'),
+    ...(job === 'soldier_crossbow' ? { postsAs: 'soldier_bow_long' } : {}),
+  }),
 };
 const building = (id: Unit['id'], house: string, seat = 0): Unit => ({
   id,
@@ -80,6 +86,23 @@ describe('a person’s home and workplace', () => {
       ['work', 'homeAsWork'],
     ]);
     expect(index.at('u2').map(({ person, role }) => [person.id, role])).toEqual([['u4', 'work']]);
+  });
+
+  it('counts a crossbowman on the long bowmen’s posts with them', () => {
+    const script = scriptOf([
+      building('u1', 'watchtower'),
+      person('u2', 'soldier_crossbow', { work: 'u1' }),
+      person('u3', 'soldier_bow_long', { work: 'u1' }),
+      person('u4', 'soldier_bow_long', { work: 'u1' }),
+      person('u5', 'soldier_bow_short'),
+    ]);
+    const index = linkIndex(script, RULES);
+    expect(index.at('u1').map(({ person: man }) => man.id)).toEqual(['u2', 'u3']);
+    expect(index.of('u4')[0]?.refused).toBe('full');
+    expect(freePosts(script, 'u1', RULES)).toEqual([]);
+    expect(linkTo(script, 'u5', 'u1', 'work', RULES)).toEqual({ refused: 'noPost' });
+    const one = scriptOf([building('u1', 'watchtower'), person('u2', 'soldier_crossbow')]);
+    expect(attached(changed(linkTo(one, 'u2', 'u1', 'work', RULES)), 'u2')).toEqual({ work: 'u1' });
   });
 
   it('links a workplace in place of the one before, one change of the script', () => {

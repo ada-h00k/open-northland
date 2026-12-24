@@ -44,8 +44,15 @@ export interface LinkRules {
    *  building of. */
   building(house: BuildingHouse): LinkedBuilding | undefined;
   /** What a person of trade slug `job` may be linked to: a home when grown and no hero, a workplace
-   *  when a grown man of a trade and no hero. */
-  person(job: string): { readonly home: boolean; readonly work: boolean };
+   *  when a grown man of a trade and no hero. `postsAs` names the trade whose posts he takes where they
+   *  are not his own trade's: an armed class no building posts shares another's. */
+  person(job: string): { readonly home: boolean; readonly work: boolean; readonly postsAs?: string };
+}
+
+/** The trade whose posts `person` takes, counted with its own men; empty for a man of no trade. */
+function postedJobOf(person: Person, rules: LinkRules): string {
+  const job = rules.jobOf(person);
+  return job === undefined ? '' : (rules.person(job).postsAs ?? job);
 }
 
 /** What `person` may be linked to; a man of no people, who has no trade, to nothing. */
@@ -106,7 +113,7 @@ export function linkIndex(script: ScriptDocument, rules: LinkRules): LinkIndex {
     if (unit.kind !== 'person') continue;
     const stored = storedLinks(unit);
     if (stored.length === 0) continue;
-    const job = rules.jobOf(unit) ?? '';
+    const job = postedJobOf(unit, rules);
     const can = linkRolesOf(unit, rules);
     const links = stored.map(({ role, building: id }): PersonLink => {
       const building = buildings.get(id);
@@ -198,7 +205,7 @@ export function linkTo(
     .find((link) => link.building === building)?.refused;
   if (refused !== undefined && refused !== null) return { refused };
   // A person earlier in the units than those the building holds would take a place from one of them.
-  return isFull(script, building, role, rules.jobOf(unit) ?? '', index, rules)
+  return isFull(script, building, role, postedJobOf(unit, rules), index, rules)
     ? { refused: 'full' }
     : { script: trial };
 }

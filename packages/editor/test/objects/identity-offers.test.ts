@@ -17,7 +17,7 @@ const SARACENS = identityOffers(TABLE, PEOPLE, 'saracen', []);
 describe('what a people offers a person', () => {
   it('lists its professions, the weapons it binds, its heroes and its civilians', () => {
     expect(VIKINGS.professions.slice(0, 3)).toEqual(['civilian', 'soldier', 'hero']);
-    expect(VIKINGS.weapons).toEqual(['sword_short', 'sword_long', 'bow_short', 'bow_long']);
+    expect(VIKINGS.weapons).toEqual(['sword_short', 'sword_long', 'bow_short', 'bow_long', 'crossbow']);
     expect([VIKINGS.unarmed, VIKINGS.civilians.length]).toEqual([true, 6]);
     // Of the heroes its jobs name, those its art draws with their own figure; every one where none is told.
     expect(VIKINGS.heroes).toEqual(['bjarni']);

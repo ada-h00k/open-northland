@@ -16,6 +16,7 @@ import {
   peopleIndex,
   peopleTable,
   playsFemale,
+  postingJobOf,
   SOLDIER_PROFESSION,
   stageOfJob,
   variantLook,
@@ -729,7 +730,13 @@ function linkRulesOf(
       const job = jobs.get(slug);
       if (job === undefined) return { home: false, work: false };
       const grown = stageOfJob(slug) === undefined && !systems.isHeroJob(content, job.typeId);
-      return { home: grown, work: grown && !playsFemale(slug) };
+      const posted = postingJobOf(content, job.typeId);
+      const postsAs = posted === job.typeId ? undefined : slugs.get(posted);
+      return {
+        home: grown,
+        work: grown && !playsFemale(slug),
+        ...(postsAs === undefined ? {} : { postsAs }),
+      };
     },
   };
 }

@@ -31,6 +31,7 @@ const CLASSES = {
   sword_long: 'soldier_sword_long',
   bow_short: 'soldier_bow_short',
   bow_long: 'soldier_bow_long',
+  crossbow: 'soldier_crossbow',
 } as const;
 
 const JOBS: readonly PersonJob[] = [

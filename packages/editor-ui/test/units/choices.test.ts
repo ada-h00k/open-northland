@@ -1,6 +1,6 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
 import { FRANK } from '@open-northland/content/catalog/civilizations';
-import { JOB_HERO } from '@open-northland/content/catalog/jobs';
+import { JOB_ARCHER_LONG, JOB_HERO, JOB_SOLDIER_CROSSBOW } from '@open-northland/content/catalog/jobs';
 import { type ContentSet, NationTraits } from '@open-northland/data';
 import { sandboxContent } from '@open-northland/world/game/sandbox/content/index';
 import { describe, expect, it } from 'vitest';
@@ -51,6 +51,15 @@ describe('playerChoices', () => {
     expect(frank).toEqual(expect.arrayContaining(['soldier_unarmed', 'collector']));
     expect(frank).not.toContain('soldier_bow');
     expect(choices.tradesOf('wolves')).toEqual([]);
+  });
+
+  it('links a crossbowman to the posts of the long bowman, whose class the towers name', () => {
+    const content = sandboxContent();
+    const slugOf = (typeId: number) => content.jobs.find((job) => job.typeId === typeId)?.id ?? '';
+    const { person } = playerChoices(content, names).linkRules;
+    const longBowman = slugOf(JOB_ARCHER_LONG);
+    expect(person(slugOf(JOB_SOLDIER_CROSSBOW))).toEqual({ home: true, work: true, postsAs: longBowman });
+    expect(person(longBowman)).toEqual({ home: true, work: true });
   });
 
   it("reads a building's stock slots by its look, as the game's own table holds them", () => {
