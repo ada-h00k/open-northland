@@ -25,7 +25,7 @@ import {
 } from '../../../src/index.js';
 import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { buildingBodyNodes } from '../../../src/systems/conflict/target-node.js';
-import { SIGHT_RADIUS_NODES } from '../../../src/systems/conflict/targeting.js';
+import { SIGHT_RADIUS_NODES } from '../../../src/systems/conflict/target-ranges.js';
 import { MILITARY_MODE, type MilitaryMode } from '../../../src/systems/readviews/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';

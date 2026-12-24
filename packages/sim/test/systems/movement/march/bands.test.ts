@@ -4,6 +4,7 @@ import {
   ensureEquipment,
   FROST_FULL,
   Frost,
+  MoveGoal,
   SettlerNeeds,
   writeEquipSlot,
 } from '../../../../src/components/index.js';
@@ -17,7 +18,7 @@ import {
 } from '../../../../src/systems/movement/march/bands.js';
 import { walkStepModifiersOf, walkStepTicks } from '../../../../src/systems/movement/walk-cost.js';
 import { ctxOf } from '../../../fixtures/context.js';
-import { blockOf, field, soldierAt } from './support.js';
+import { blockOf, field, orderShift, soldierAt, terrainOf } from './support.js';
 
 const BOOTS_GOOD = 30;
 const AMULET_SPEED = 28;
@@ -45,6 +46,19 @@ describe('the bands of one order', () => {
     expect(named(east)).toHaveLength(1);
     expect(named(west)[0]).not.toBe(named(east)[0]);
     expect(bands.has(lone)).toBe(false);
+  });
+
+  it('keeps two orders of one tick apart, though the same man leads both', () => {
+    const ROW = 60;
+    const sim = field(200, 2 * ROW);
+    const men = blockOf(sim, 12, 6, 10, ROW);
+    const again = men.filter((_, i) => i === 0 || i >= 6);
+    orderShift(sim, men, 90, -40);
+    orderShift(sim, again, 90, 40);
+    sim.step();
+
+    const goalRow = (e: Entity): number => terrainOf(sim).yOf(sim.world.get(e, MoveGoal).cell);
+    for (const e of men) expect(Math.sign(goalRow(e) - ROW)).toBe(again.includes(e) ? 1 : -1);
   });
 
   it('walks a band at the pace of its slowest rested man on every ground, a tired one not counted', () => {

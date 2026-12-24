@@ -1,11 +1,13 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  Engagement,
   MoveGoal,
   Obstructed,
   PathFollow,
   PathRequest,
   PathRoute,
+  PlayerOrder,
   Position,
   WalkFacing,
 } from '../../../../src/components/index.js';
@@ -19,9 +21,22 @@ import {
   OBSTRUCTED_REROUTE_TICKS,
   updateObstruction,
 } from '../../../../src/systems/movement/collision/separation/obstruction.js';
+import { separationSystem } from '../../../../src/systems/movement/collision/separation.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
-import { GRASS, nodeOf, orderTo, P0, P1, SOLDIER, settlerAt, sim, WATER, wallAt } from './support.js';
+import {
+  GRASS,
+  nodeOf,
+  orderTo,
+  P0,
+  P1,
+  SOLDIER,
+  settlerAt,
+  sim,
+  WATER,
+  walkStraightTo,
+  wallAt,
+} from './support.js';
 
 const NOT_GHOST = false;
 const FIRM_NEAR = true;
@@ -100,6 +115,25 @@ describe('unit body collision - grind reroutes', () => {
     const rest = terrain.coordsOf(s.world.get(runner, MoveGoal).cell);
     expect(hexDistanceBetween(here.hx, here.hy, rest.x, rest.y)).toBe(1);
     expect(s.world.get(other, Position)).toEqual(positionOfNode(here.hx, here.hy));
+  });
+
+  it('gives up the walk of a marching man in the pass that still weighs him against a mate', () => {
+    const s = sim();
+    const [marching, engaged] = [settlerAt(s, 4, 6, SOLDIER, P0), settlerAt(s, 4, 6, SOLDIER, P0)];
+    for (const e of [marching, engaged]) walkStraightTo(s, e, 16, 6);
+    s.world.add(marching, PlayerOrder, {});
+    s.world.add(engaged, Engagement, { repathAt: 0 });
+    s.world.add(marching, Obstructed, {
+      ticks: OBSTRUCTED_REROUTE_TICKS - 1,
+      reroutes: OBSTRUCTED_MAX_REROUTES,
+      hold: 0,
+      ...s.world.get(marching, Position),
+    });
+
+    separationSystem(s.world, ctxOf(s));
+
+    expect(s.world.has(marching, PathFollow)).toBe(false);
+    expect(s.world.has(engaged, PathFollow)).toBe(true);
   });
 
   it('keeps a column-step route while wedged past the skipped row', () => {

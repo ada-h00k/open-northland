@@ -57,11 +57,10 @@ export class MarchPlanner {
   }
 
   /**
-   * Ways for the men of `band` under `blocked`, side by side along `guide`, a route from its middle man to its
-   * middle place ({@link marchEnds}). Friends standing on the nodes of `occupied` are walked round where there
-   * is room. With `interchangeable` places a man may be given another's. One missing from the answer, cut off
-   * from the guide at either end, keeps his place and finds his own way; so does everybody when the way is
-   * too short for lanes.
+   * Ways for the men of `band` under `blocked`, side by side along `guide`, the way of its middle man
+   * ({@link middleMan}). Friends standing on the nodes of `occupied` are walked round where there is room. With
+   * `interchangeable` places a man may be given another's. One missing from the answer, cut off from the guide
+   * at either end, keeps his place; so does everybody when the way is too short for lanes.
    */
   plan<K extends number>(
     guide: readonly NodeId[],
@@ -189,21 +188,29 @@ export class MarchPlanner {
   }
 }
 
-/** The middle man's start and the middle place of `band`, between which its guide runs. */
-export function marchEnds(
+/** The man of `band` most in the middle both of where it stands and of where it goes. Its guide is a way one of
+ *  them has to walk, so it never leads from the men on one bank of a river to the places on the other. */
+export function middleMan<K extends number>(
   terrain: TerrainGraph,
-  band: readonly Marcher[],
-): { readonly start: NodeId; readonly goal: NodeId } {
-  return {
-    start: middleOf(
-      terrain,
-      band.map((m) => m.start),
-    ),
-    goal: middleOf(
-      terrain,
-      band.map((m) => m.goal),
-    ),
-  };
+  band: readonly Marcher<K>[],
+): Marcher<K> | undefined {
+  const from = middleOf(
+    terrain,
+    band.map((m) => m.start),
+  );
+  const to = middleOf(
+    terrain,
+    band.map((m) => m.goal),
+  );
+  let best: Marcher<K> | undefined;
+  let distance = Number.POSITIVE_INFINITY;
+  for (const man of band) {
+    const off = nodeLatticeDistance(terrain, man.start, from) + nodeLatticeDistance(terrain, man.goal, to);
+    if (off >= distance) continue;
+    best = man;
+    distance = off;
+  }
+  return best;
 }
 
 /** The steps a walker has taken as he comes to each node of `path`, a column of two rows being one. */
@@ -233,7 +240,7 @@ function reachRound(terrain: TerrainGraph, centre: NodeId, nodes: readonly NodeI
   return Math.min(reach, END_REACH_MAX);
 }
 
-/** The node of `nodes` nearest their middle, the earliest on a tie. */
+/** The node in the middle of `nodes`, whatever ground it is. */
 function middleOf(terrain: TerrainGraph, nodes: readonly NodeId[]): NodeId {
   let x = 0;
   let y = 0;
@@ -241,17 +248,7 @@ function middleOf(terrain: TerrainGraph, nodes: readonly NodeId[]): NodeId {
     x += terrain.xOf(node);
     y += terrain.yOf(node);
   }
-  const centre = terrain.nodeAt(Math.trunc(x / nodes.length), Math.trunc(y / nodes.length));
-  let best = nodes[0] as NodeId;
-  let distance = Number.POSITIVE_INFINITY;
-  for (const node of nodes) {
-    const d = nodeLatticeDistance(terrain, node, centre);
-    if (d < distance) {
-      best = node;
-      distance = d;
-    }
-  }
-  return best;
+  return terrain.nodeAt(Math.trunc(x / nodes.length), Math.trunc(y / nodes.length));
 }
 
 /** `0..count-1` from the middle outwards. */

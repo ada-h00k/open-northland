@@ -3,6 +3,7 @@ import {
   Engagement,
   engagementRecord,
   isMachinePlayer,
+  type March,
   Owner,
   PalisadeBlocking,
   PlayerOrder,
@@ -12,6 +13,7 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { armedWith } from '../conflict/weapons.js';
 import type { SystemContext } from '../context.js';
 import { attackMoveBlocks, routeStructureBlocks } from '../movement/attack-move-blocks.js';
+import { bandOf } from '../movement/march/marching.js';
 import { clearNavState } from '../movement/nav-state.js';
 import { structureRouteSealed, structureSameRegion } from '../movement/structure-route.js';
 import {
@@ -63,22 +65,35 @@ export function breakThroughWall(
     const march = world.tryGet(e, PlayerOrder)?.attackMove;
     if (opener.resume === null && march !== undefined)
       world.mut(e, PlayerOrder).attackMove = { ...march, resume: true };
+    const order = world.tryGet(e, AttackOrder);
     world.add(e, AttackOrder, {
       target: breach.wall,
       breach: { resume: opener.resume, stand: breach.stand },
-      // An assault breaking through to its target stays an assault.
-      assault: world.tryGet(e, AttackOrder)?.assault,
+      // An assault breaking through to its target stays an assault, and a band a band.
+      assault: order?.assault,
+      march: order?.march,
     });
   }
   world.add(e, Engagement, engagementRecord(ctx.tick));
   return true;
 }
 
+/** A man breaking a wall under an order, and the band he was ordered off with. */
+interface Breaker {
+  readonly e: Entity;
+  readonly wall: Entity;
+  readonly resume: Entity | null;
+  readonly assault: true | undefined;
+  readonly march: March | undefined;
+  readonly band: number | undefined;
+}
+
 /**
  * Wall `fallen` is coming down: the breaches its gap may open let go, so a squad chopping several posts
  * walks through the first gap instead of felling the rest. Those are the breaches on the walls joined to it
- * within the joints one squad spreads along ({@link joinedWalls}); a siege further along the line
- * or elsewhere chops on, and a fallen wall that blocked nothing releases none. An ordered attack returns to
+ * within the joints one squad spreads along ({@link joinedWalls}), and those of the bands with a man among
+ * them, whose wider front met the line further off; a siege further along the line or elsewhere chops on,
+ * and a fallen wall that blocked nothing releases none. An ordered attack returns to
  * its target; a march resumes and finds the next wall itself if the gap does not open the way; a fighter's
  * own breach picks its enemy again. Costs the standing attack orders, plus the standing walls and buildings
  * when a breach is among them, once per fallen wall. Machine seats' marches resting after a refused chase
@@ -89,21 +104,23 @@ export function releaseWallBreaches(world: World, ctx: SystemContext, fallen: En
   if (terrain === undefined || !(world.has(fallen, PalisadeBlocking) || isWallBuilding(world, ctx, fallen)))
     return;
   endMachineMarchRests(world, ctx.tick);
-  const breaches: { e: Entity; wall: Entity; resume: Entity | null; assault: true | undefined }[] = [];
+  const breaches: Breaker[] = [];
   for (const e of world.query(AttackOrder)) {
-    const order = world.get(e, AttackOrder);
-    if (order.breach !== undefined)
-      breaches.push({ e, wall: order.target, resume: order.breach.resume, assault: order.assault });
+    const { target: wall, breach, assault, march } = world.get(e, AttackOrder);
+    if (breach === undefined) continue;
+    breaches.push({ e, wall, resume: breach.resume, assault, march, band: bandOf(world, e)?.band });
   }
   if (breaches.length === 0) return;
   // Marching breakers treat open gates as part of the wall. Their passage must join the run
   // when either the gate itself or a neighbouring segment falls, including retained outer posts.
   const wallAt = standingWallAt(world, ctx, terrain, () => true, { includeGatePassages: true });
   const line = joinedWalls({ terrain, wallAt, cellsOf: wallCellsOf(wallAt) }, fallen);
-  for (const { e, wall, resume, assault } of breaches) {
-    if (!line.has(wall)) continue;
+  const atTheGap = new Set<number>();
+  for (const { wall, band } of breaches) if (band !== undefined && line.has(wall)) atTheGap.add(band);
+  for (const { e, wall, resume, assault, march, band } of breaches) {
+    if (!line.has(wall) && (band === undefined || !atTheGap.has(band))) continue;
     if (resume !== null && world.isAlive(resume)) {
-      world.add(e, AttackOrder, { target: resume, assault });
+      world.add(e, AttackOrder, { target: resume, assault, march });
       world.add(e, Engagement, engagementRecord(ctx.tick));
     } else {
       world.remove(e, AttackOrder);

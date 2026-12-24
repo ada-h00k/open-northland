@@ -20,6 +20,7 @@ import {
   type Fixed,
   fx,
   nodeOfPosition,
+  playerCommand,
   positionOfNode,
   restoreSimulation,
   type ScriptLandscapeType,
@@ -34,7 +35,7 @@ import { dynamicBlockOverlay } from '../../../src/systems/footprint/index.js';
 import { walkBlockMask } from '../../../src/systems/footprint/walk-block-mask.js';
 import { attackMoveBlocks } from '../../../src/systems/movement/attack-move-blocks.js';
 import { attackMoveUnit, attackUnit, moveUnit } from '../../../src/systems/orders/index.js';
-import { palisadeBarring } from '../../../src/systems/palisades/breach.js';
+import { palisadeBarring, releaseWallBreaches } from '../../../src/systems/palisades/breach.js';
 import { createPalisade } from '../../../src/systems/palisades/index.js';
 import { fightExperienceTypeFor } from '../../../src/systems/progression/experience.js';
 import { ARMOR_MATERIAL, MILITARY_MODE, WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/index.js';
@@ -950,6 +951,44 @@ describe('an attack-move against a sealed palisade', () => {
     expect(nodeRow(sim, raider)).toEqual(SOUTH);
   });
 
+  it('takes a group that broke through on to the places it was ordered to', () => {
+    // Far enough off that the group marches on the wall side by side.
+    const WALL_FAR_OFF = 24;
+    const BEYOND = 32;
+    // The axe in soldiers' hands, who march as a band.
+    const base = wallBreakingContent();
+    const weapons = base.weapons.flatMap((w) =>
+      w.id === 'test_axe' ? [w, { ...w, id: 'soldier_axe', jobType: UNARMED_SOLDIER }] : [w],
+    );
+    const map = { ...routesMap(), ...grassNodeMap(WIDTH, DEEP_HEIGHT) };
+    const sim = new Simulation({ seed: 1, content: { ...base, weapons }, map });
+    const gate = wallRow(sim, P1, WALL_FAR_OFF);
+    sim.enqueueSetup({ kind: 'setPalisadeGate', palisade: gate, open: false });
+    sim.step();
+    const members = Array.from({ length: 6 }, (_, i) => {
+      const at = { hx: 8 + 2 * (i % 3), hy: 1 + 2 * Math.trunc(i / 3) };
+      const entity = fighterAt(sim, 0, 0, VIKING, UNARMED_SOLDIER, { owner: P0 });
+      sim.world.add(entity, Position, positionOfNode(at.hx, at.hy));
+      return { entity, x: at.hx, y: at.hy + BEYOND };
+    });
+    sim.enqueue(playerCommand(P0, { kind: 'attackMoveUnitGroup', members }));
+
+    const atTheWall = (): boolean =>
+      members.every(({ entity }) => nodeRow(sim, entity).hy >= WALL_FAR_OFF - WEAPON_REACH);
+    for (let tick = 0; tick < 400 && !atTheWall(); tick++) sim.step();
+    expect(atTheWall()).toBe(true);
+    for (const { entity } of members) {
+      const wall = sim.world.tryGet(entity, AttackOrder)?.target;
+      if (wall !== undefined) sim.world.mut(wall, Health).hitpoints = 0;
+    }
+    sim.run(300);
+
+    const key = ({ hx, hy }: { hx: number; hy: number }): string => `${hx},${hy}`;
+    expect(new Set(members.map(({ entity }) => key(nodeRow(sim, entity))))).toEqual(
+      new Set(members.map(({ x, y }) => key({ hx: x, hy: y }))),
+    );
+  });
+
   it('attacks the wall from a raider pressed against it, never stepping through', () => {
     const sim = fresh();
     const gate = wallRow(sim, P1);
@@ -1329,6 +1368,40 @@ describe('a wall falling', () => {
     if (wall === undefined) throw new Error('expected the raider to go for the wall');
     return { sim, raider, wall };
   }
+
+  it.each([
+    { title: 'lets a man of the same band go from far along the line', releases: true },
+    { title: 'leaves a man of another band far along the line at his post', releases: false },
+  ])('$title', ({ releases }) => {
+    // Further apart than the stretch one squad spreads along.
+    const COLUMNS = 40;
+    const [NEAR_X, FAR_X] = [6, 34];
+    const map = { ...routesMap(), ...grassNodeMap(COLUMNS, HEIGHT) };
+    const sim = new Simulation({ seed: 1, content: wallBreakingContent(), map });
+    for (let hx = 0; hx < COLUMNS; hx++) {
+      const at = { x: hx, y: WALL_ROW, tribe: VIKING, owner: P1 };
+      sim.enqueueSetup({ kind: 'placePalisade', gfxIndex: WALL.typeId, ...at });
+    }
+    sim.step();
+    const wallAt = (hx: number): Entity => {
+      const wall = [...sim.world.query(Palisade)].find((e) => nodeRow(sim, e).hx === hx);
+      if (wall === undefined) throw new Error('expected a post');
+      return wall;
+    };
+    const breaker = (hx: number, band: number): Entity => {
+      const e = fighter(sim, { hx, hy: WALL_ROW - 1 }, P0);
+      const goal = mapped(sim).nodeAt(hx, SOUTH.hy);
+      const attackMove = { goal, resume: true, blockedUntil: 0 };
+      sim.world.add(e, PlayerOrder, { attackMove, march: { band, stepTicks: 0, roughPct: 0 } });
+      sim.world.add(e, AttackOrder, { target: wallAt(hx), breach: { resume: null, stand: null } });
+      return e;
+    };
+    const near = breaker(NEAR_X, 1);
+    const far = breaker(FAR_X, releases ? 1 : 2);
+    releaseWallBreaches(sim.world, ctxOf(sim), wallAt(NEAR_X));
+    expect(sim.world.has(near, AttackOrder)).toBe(false);
+    expect(sim.world.has(far, AttackOrder)).toBe(!releases);
+  });
 
   it('itself releases the breach', () => {
     const { sim, raider, wall } = besieged();

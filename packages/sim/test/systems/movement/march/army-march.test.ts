@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PathFollow, PathRoute, PlayerOrder, Position } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { DEFAULT_NODE_ROUGHNESS, playerCommand, type Simulation } from '../../../../src/index.js';
+import type { NodeId } from '../../../../src/nav/terrain/index.js';
 import { blockOf, field, nodeOf, orderShift, P0, soldierAt, terrainOf } from './support.js';
 
 const WIDTH = 140;
@@ -82,23 +83,26 @@ describe('an army ordered off together', () => {
     expect((arrivals.at(-1) ?? 0) - (arrivals[0] ?? 0)).toBeLessThan(10 * STEP_TICKS);
   });
 
-  it('leaves a man the wall cuts off his own place, and nobody else takes it', () => {
-    const WALL_Y = 24;
-    const sim = field(WIDTH, HEIGHT, (_x, y) => y === WALL_Y);
-    const north = blockOf(sim, 12, COLUMNS, START_X, 18);
-    const south = blockOf(sim, 2, 2, START_X, 27);
-    const ordered = orderShift(sim, [...north, ...south], SHIFT);
+  it('marches the men on either bank of a river side by side, each to a place on their own bank', () => {
+    const RIVER_Y = 24;
+    const BANK = { x: 70, open: 38 };
+    const sim = field(
+      WIDTH,
+      HEIGHT,
+      (x, y) => y === RIVER_Y || (x === BANK.x && y > RIVER_Y && y < BANK.open),
+    );
+    // The larger half holds the middle of the band, so the men in question are the ones left behind.
+    const north = blockOf(sim, 18, COLUMNS, START_X, 17);
+    const south = blockOf(sim, 12, COLUMNS, START_X, 27);
+    orderShift(sim, [...north, ...south], SHIFT);
     sim.step();
 
     const terrain = terrainOf(sim);
-    for (const e of south) {
-      const own = ordered.find(({ entity }) => entity === e);
-      expect(sim.world.get(e, PathRoute).nodes.at(-1)).toBe(terrain.nodeAt(own?.x ?? 0, own?.y ?? 0));
-    }
-    for (const e of north) {
-      const end = sim.world.get(e, PathRoute).nodes.at(-1);
-      expect(end === undefined ? HEIGHT : terrain.yOf(end)).toBeLessThan(WALL_Y);
-    }
+    const endRow = (e: Entity): number => terrain.yOf(sim.world.get(e, PathRoute).nodes.at(-1) as NodeId);
+    for (const e of north) expect(endRow(e)).toBeLessThan(RIVER_Y);
+    for (const e of south) expect(endRow(e)).toBeGreaterThan(RIVER_Y);
+    // Behind the bank that turns them all aside, not down one line.
+    expect(new Set(rowsAt(sim, south, BANK.x + 10)).size).toBeGreaterThanOrEqual(3);
   });
 
   it('puts men sent to one node round it, one to a node', () => {

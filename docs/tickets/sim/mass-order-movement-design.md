@@ -9,12 +9,13 @@ where a group trickles into motion, is a defect this implementation must not rep
 cost with cheaper searches, never by rationing its requests).
 
 What exists: the men one order sends off together are planned as one march in the order's tick
-(`movement/march/`): a guide route from the middle of a band to the middle of its places, then one search
-per file of men over the open ground round the guide. `drainPathRequests` (`movement/routing.ts`) exempts
-`PlayerOrder` holders from the per-tick node budget (`PATHFINDING_NODE_BUDGET_PER_TICK`, 16384), so a
-member outside a band pays his own search there too. Every other requester (chase, flight, work) queues
-behind the budget in ascending entity id, so under load the lowest ids route every tick and the highest
-ids wait, which shows as part of a group frozen while the rest moves.
+(`movement/march/`): a guide route, the way of the man in the middle of the band, then one search per file
+of men over the open ground round the guide. Men the guide leaves behind, on the other bank of a river say,
+get a guide of their own. `drainPathRequests` (`movement/routing.ts`) exempts `PlayerOrder` holders from
+the per-tick node budget (`PATHFINDING_NODE_BUDGET_PER_TICK`, 16384), so a member outside a band pays his
+own search there too. Every other requester (chase, flight, work) queues behind the budget in ascending
+entity id, so under load the lowest ids route every tick and the highest ids wait, which shows as part of a
+group frozen while the rest moves.
 
 Measured so far, without a battle (`docs/perf/heavy-load-magiczny-las-6ai.md`): pathfinding 6% of the
 tick at 1000 fighters with a 100 ms per-tick max, `findPath.advance` and `stepsInto` most of it. A
@@ -22,8 +23,9 @@ mass order into contact, hundreds of chase repaths per tick and the wall and sea
 budget are predicted, not measured; a deterministic mass-battle scenario would measure them.
 
 Measured on the order tick itself, on a loaded machine: from one base to another on `magiczny_las` 60 men
-take about 10 ms, 300 about 25 and 600 about 20, the first order of a match some three times that. On a
-synthetic field 1000 men through one gap take 110 ms for the first order and 20-60 ms for the next ones.
+take 3-20 ms, 300 men 15-35 and 600 men 20-50, the first order of a match 60, 110 and 160. On a synthetic
+field 1000 men through one gap take 100 ms for the first order and 20-60 ms for the next ones, and 400 men
+on the two banks of a river, all sent to one bank, 120 and 20-40.
 
 ## Scope
 

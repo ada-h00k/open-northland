@@ -15,13 +15,31 @@ import {
  *  Authored: wide enough for a village's guard, narrow enough that two armies under one order keep apart. */
 export const START_SQUARE_NODES = 24;
 
-/** More than any entity id, so that a tick and an id make one number. */
-const BAND_IDS_PER_TICK = 2 ** 24;
+/** More bands than one tick can name, so that a tick and a count make one number. */
+const BANDS_PER_TICK = 2 ** 24;
+
+/** The bands named so far in one tick. Every tick starts its own count, so it is no state of the world. */
+interface BandCount {
+  tick: number;
+  named: number;
+}
+
+const bandCounts = new WeakMap<World, BandCount>();
+
+/** A name for a band that no other order has, of this tick or an earlier one. */
+function nextBand(world: World, tick: number): number {
+  let count = bandCounts.get(world);
+  if (count?.tick !== tick) {
+    count = { tick, named: 0 };
+    bandCounts.set(world, count);
+  }
+  count.named += 1;
+  return tick * BANDS_PER_TICK + count.named;
+}
 
 /**
  * The bands the fighters among `members` set out in under one order, by man: those who stand near one
- * another, at the pace of the slowest of them who is neither tired nor slowed by a script. A band is named by
- * the tick and its lowest man. Authored.
+ * another, at the pace of the slowest of them who is neither tired nor slowed by a script. Authored.
  */
 export function marchBands(
   world: World,
@@ -44,7 +62,7 @@ export function marchBands(
     if (together.length < 2) continue;
     const band = together.map((i) => men[i] as Entity);
     const march: March = {
-      band: ctx.tick * BAND_IDS_PER_TICK + Math.min(...band),
+      band: nextBand(world, ctx.tick),
       ...slowestPace(world, ctx, band),
     };
     for (const e of band) bands.set(e, march);

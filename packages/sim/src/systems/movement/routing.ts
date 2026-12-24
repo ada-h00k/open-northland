@@ -31,7 +31,7 @@ import { isValidNodeId } from '../spatial/nodes.js';
 import { type ChaseAsk, chasedUnitNode } from './chase-route.js';
 import type { LiveBand } from './group-routes.js';
 import { liveBandKey, liveBandRoutes } from './live-band-routes.js';
-import { layMarches, matesOf } from './march/parties.js';
+import { layMarches, MarchingMates } from './march/parties.js';
 import { MARCH_MIN_NODES } from './march/plan.js';
 import { dropPath, restartLeg } from './nav-state.js';
 import { NO_PLAYER, pathDrainOf } from './path-drain.js';
@@ -83,6 +83,7 @@ export function drainPathRequests(
   const drain = pathDrainOf(world, ctx, terrain);
   const { spent, claimedStandIns } = drain;
   const marches = layMarches(world, ctx, terrain, drain, requests);
+  let mates: MarchingMates | undefined;
   for (let i = 0; i < requests.length; i++) {
     const e = requests[i] as Entity;
     // A player order must not trickle into motion in entity-id order. Sharing cuts its search cost,
@@ -104,8 +105,9 @@ export function drainPathRequests(
 
     const ask = routeAskOf(world, ctx, terrain, drain, e, req);
     const { traversal, player, marching, structures, bodies, searched, start, chases } = ask;
-    // A man of a band may have been dealt the place of another.
-    if (planned !== undefined) orderTo(world, e, planned.asked);
+    // A man of a band may have been dealt the place of another. A chase leaves the march's own goal alone: he
+    // walks on there once the wall or the enemy on the way has fallen.
+    if (planned !== undefined && !chases) orderTo(world, e, planned.asked);
     const asked = planned?.asked ?? req.goal;
     let goal =
       planned?.goal ?? (chases ? req.goal : freePlace(world, ctx, terrain, drain, ask, claimedStandIns));
@@ -148,8 +150,9 @@ export function drainPathRequests(
         ));
     // A soldier who sets out after his mates walks beside them, not in their line.
     if (joinsBand && lane === null && bodies !== null && (path?.length ?? 0) >= MARCH_MIN_NODES) {
-      const mates = matesOf(world, ctx.content, e, player);
-      path = drain.marchPlanner().besideMates(bodies, drain.occupied(structures), path ?? [], mates) ?? path;
+      mates ??= new MarchingMates(world, ctx.content, requests);
+      const beside = mates.near(e, player);
+      path = drain.marchPlanner().besideMates(bodies, drain.occupied(structures), path ?? [], beside) ?? path;
     }
     if (chases) {
       const chase: ChaseAsk = {

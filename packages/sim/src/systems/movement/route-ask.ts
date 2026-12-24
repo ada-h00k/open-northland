@@ -101,8 +101,8 @@ export function routeAskOf(
   };
 }
 
-/** The goal of `ask`, or the free node nearest it when a standing unit of any side holds it or `taken` does,
- *  so walkers fan out around a crowded node. Colliders alone: a ghost's goal must stay exact. */
+/** The goal of `ask`, or the free node nearest it on its side of every wall when a standing unit holds it or
+ *  `taken` does, so walkers fan out around a crowded node. Colliders alone: a ghost's goal must stay exact. */
 export function freePlace(
   world: World,
   ctx: SystemContext,
@@ -123,6 +123,7 @@ export function freePlace(
       claimed: taken,
       walls: structures,
       avoid: buildingDoorwayNodes(world, ctx, terrain),
+      reachable: (node) => !drain.sealedApart(goal, node),
       sealedFallback: true,
       cap: Math.max(NEAREST_NODE_SEARCH_CAP, 4 * crowd),
     }) ?? goal

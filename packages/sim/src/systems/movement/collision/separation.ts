@@ -202,14 +202,14 @@ function resolveMoverPush(
     if (squared * ONE >= UNIT_SEPARATION_RADIUS_SQUARED_SCALED) continue;
     const dist = fx.isqrt(squared);
     const n = entity[other] ?? 0;
+    moverGoal(world, scratch, slot);
+    moverHeading(world, scratch, slot);
     // A man on an ordered walk is never pushed by his own side: he fits his step into its traffic instead
     // (`march/traffic.ts`).
-    moverGoal(world, scratch, slot);
     const march = movers.march[slot] ?? NO_MARCH;
     if (march !== NO_MARCH && world.tryGet(n as Entity, Owner)?.player === march) continue;
     const half = fx.div(fx.sub(UNIT_SEPARATION_RADIUS, dist), fx.fromInt(2));
     const otherWY = wy[other] ?? ZERO;
-    moverHeading(world, scratch, slot);
     moverHeading(world, scratch, other);
     const startHX = headingX[slot] ?? ZERO;
     const startHY = headingY[slot] ?? ZERO;
@@ -219,7 +219,6 @@ function resolveMoverPush(
     if ((startHX !== ZERO || startHY !== ZERO) && (otherHX !== ZERO || otherHY !== ZERO)) {
       const alignment = fx.add(fx.mul(startHX, otherHX), fx.mul(startHY, otherHY));
       if (alignment >= CONVOY_ALIGNMENT_MIN) {
-        moverGoal(world, scratch, slot);
         moverGoal(world, scratch, other);
         const ahead = fx.add(
           fx.mul(fx.sub(otherWX, startWX), startHX),
