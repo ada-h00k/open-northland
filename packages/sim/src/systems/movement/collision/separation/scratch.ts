@@ -36,6 +36,8 @@ export interface MoverColumns extends ColliderColumns {
   readonly goalX: Fixed[];
   readonly goalY: Fixed[];
   readonly engaged: boolean[];
+  /** The player whose order the mover marches under outside a fight, {@link NO_MARCH} for none. */
+  readonly march: number[];
   /** The census whose goal columns the slot holds; any other value means not captured yet. */
   readonly goalCensus: number[];
   readonly headingX: Fixed[];
@@ -43,6 +45,9 @@ export interface MoverColumns extends ColliderColumns {
   /** The census whose heading the slot holds; any other value means not derived yet. */
   readonly headingCensus: number[];
 }
+
+/** {@link MoverColumns.march} of a mover on no ordered walk. */
+export const NO_MARCH = -1;
 
 /** A point the resolve rewrites in place for each mover. */
 export interface ScratchPoint {
@@ -89,6 +94,7 @@ export function separationScratch(world: World): SeparationScratch {
         goalX: [],
         goalY: [],
         engaged: [],
+        march: [],
         goalCensus: [],
         headingX: [],
         headingY: [],

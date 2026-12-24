@@ -20,6 +20,7 @@ import type { SystemContext } from '../../context.js';
 import { dynamicBlockOverlay } from '../../footprint/blocked.js';
 import { buildingDoorwayNodes } from '../../footprint/building-blocked-cache.js';
 import { standingPostGrid, unitWalkBlocks } from '../../movement/collision/standing-posts.js';
+import { marchBands } from '../../movement/march/bands.js';
 import { formationSlotGroups, type Occupancy } from '../../orders/formation-slots.js';
 import { sendUnit } from '../../orders/movement.js';
 import { sameRoute, startRouteMarch } from '../../orders/route-march.js';
@@ -93,10 +94,11 @@ export function sendScriptedHumans(
   }
   if (movers.length === 0) return;
   if (holders > 0) places = formationPlaces(pass, terrain, movers, point, military, peaceful, held);
+  const bands = marchBands(world, ctx, movers);
   for (const e of movers) {
     const place = places.get(e) ?? point;
     held.add(terrain.nodeAt(place.hx, place.hy));
-    sendUnit(world, ctx, e, place.hx, place.hy, { attackMove: attacks(e) });
+    sendUnit(world, ctx, e, place.hx, place.hy, { attackMove: attacks(e), march: bands.get(e) });
   }
 }
 

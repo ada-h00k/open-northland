@@ -75,9 +75,10 @@ it('lets 1000 soldiers narrow through a gap and recover distinct destination slo
   expect(members.filter(({ entity }) => sim.world.has(entity, PathFollow))).toHaveLength(COUNT);
   const terrain = sim.terrain;
   if (terrain === undefined) throw new Error('army terrain missing');
-  for (const { entity, x, y } of members) {
+  const ends = members.map(({ entity }) => sim.world.get(entity, PathRoute).nodes.at(-1));
+  expect(new Set(ends)).toEqual(new Set(members.map(({ x, y }) => terrain.nodeAt(x + DESTINATION_SHIFT, y))));
+  for (const { entity } of members) {
     const stops = sim.world.get(entity, PathRoute).nodes;
-    expect(stops.at(-1)).toBe(terrain.nodeAt(x + DESTINATION_SHIFT, y));
     const crossing = stops.filter((node) => terrain.xOf(node) === 150);
     expect(crossing.length).toBeGreaterThan(0);
     expect(crossing.every((node) => terrain.yOf(node) >= 52 && terrain.yOf(node) <= 64)).toBe(true);
@@ -113,11 +114,11 @@ it('redirects a marching 1000-soldier army without retaining the old shared lane
   );
   sim.step();
   expect(members.filter(({ entity }) => sim.world.has(entity, PathRequest))).toHaveLength(0);
-  for (const { entity, x, y } of redirected) {
-    const goal = sim.terrain?.nodeAt(x, y);
-    expect(sim.world.get(entity, MoveGoal).cell).toBe(goal);
-    expect(sim.world.get(entity, PathRoute).nodes.at(-1)).toBe(goal);
-  }
+  const goals = redirected.map(({ entity }) => sim.world.get(entity, MoveGoal).cell);
+  expect(new Set(goals)).toEqual(new Set(redirected.map(({ x, y }) => sim.terrain?.nodeAt(x, y))));
+  redirected.forEach(({ entity }, i) => {
+    expect(sim.world.get(entity, PathRoute).nodes.at(-1)).toBe(goals[i]);
+  });
   marchUntilArrived(sim, redirected, 2048);
   reports.push(geometry(sim, redirected));
   report('redirect', reports);

@@ -4,6 +4,7 @@ import { defineComponent, type Entity } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
 import type { BlowShare } from '../systems/progression/experience.js';
 import type { MilitaryMode } from '../systems/readviews/stances.js';
+import type { March } from './settler.js';
 
 /**
  * An entity's hitpoints. Whole integers rather than fixed point: `animaltypes.ini` `hitpoints_adult` runs
@@ -149,6 +150,8 @@ export const AttackOrder = defineComponent<{
   breach?: { resume: Entity | null; stand: NodeId | null; enemy?: Entity | undefined };
   leash?: AttackLeash | undefined;
   assault?: true | undefined;
+  /** The band he was ordered at a building or wall with. */
+  march?: March | undefined;
 }>('AttackOrder', 'combat');
 
 /** Where a leashed {@link AttackOrder} is held from, and how far (map points) its target may stray. */

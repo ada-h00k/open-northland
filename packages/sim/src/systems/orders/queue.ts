@@ -12,6 +12,7 @@ import {
   ExploreOrder,
   hasMissionBehaviour,
   isIndestructible,
+  type March,
   MealBreak,
   NeedOrder,
   OpenChestOrder,
@@ -109,10 +110,11 @@ export function queueBehindCurrentOrder(
   world: World,
   command: QueueableOrderCommand,
   origin?: AiOrderOrigin,
+  march?: March,
 ): boolean {
   const e = command.entity;
   if (!isOrderableSettler(world, e) || world.has(e, Rider)) return false;
-  const order = unqueued(command, origin, siteQueuedBehind(world, e));
+  const order = unqueued(command, origin, siteQueuedBehind(world, e), march);
   return pushQueuedOrder(world, OrderQueue, e, order, (next) => holdsFor(world, e, next));
 }
 
@@ -132,12 +134,14 @@ function unqueued(
   command: QueueableOrderCommand,
   origin?: AiOrderOrigin,
   afterSite?: Entity,
+  march?: March,
 ): QueuedUnitOrder {
   const { queued: _queued, ...order } = command;
   return {
     ...order,
     ...(origin === undefined ? {} : { aiOrder: { ...origin } }),
     ...(afterSite === undefined ? {} : { afterSite }),
+    ...(march === undefined ? {} : { march: { ...march } }),
   };
 }
 
@@ -180,19 +184,19 @@ export const orderQueueSystem: System = (world, ctx) => {
 /** A started order wakes an idle settler the way an order applied by the command pass does, so a need
  *  order is planned this tick rather than on the settler's next re-plan beat. */
 function startQueuedOrder(world: World, ctx: SystemContext, queued: QueuedUnitOrder, owner: number): void {
-  const { aiOrder: origin, afterSite: _afterSite, ...command } = queued;
+  const { aiOrder: origin, afterSite: _afterSite, march, ...command } = queued;
   if (!queuedOrderAuthorized(world, ctx, command, origin, owner)) return;
   wakeIdle(world, command.entity);
   if (releasesHaulingCart(command)) releaseHaulingCart(world, ctx, command.entity);
   switch (command.kind) {
     case 'moveUnit':
-      moveUnit(world, ctx, command, origin);
+      moveUnit(world, ctx, command, origin, march);
       return;
     case 'attackMoveUnit':
-      if (!joinPatrol(world, ctx, command)) orderAttackMove(world, ctx, command, origin);
+      if (!joinPatrol(world, ctx, command)) orderAttackMove(world, ctx, command, origin, march);
       return;
     case 'attackUnit':
-      attackUnit(world, ctx, command, origin);
+      attackUnit(world, ctx, command, origin, march);
       return;
     case 'placeSignpost':
       placeSignpost(world, ctx, command, origin);

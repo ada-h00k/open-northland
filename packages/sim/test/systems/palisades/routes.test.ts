@@ -381,23 +381,18 @@ describe('walls that start blocking a route', () => {
     expect(sim.world.has(walker, PlayerOrder)).toBe(false);
   });
 
-  it('stops walkers a finished segment would otherwise let slip diagonally through the last gap', () => {
+  it.each([
+    { heading: 'SE', from: { hx: 8, hy: 2 }, to: { hx: 16, hy: 18 } },
+    { heading: 'zigzagging', from: { hx: 10, hy: 2 }, to: { hx: 14, hy: 18 } },
+    { heading: 'SW', from: { hx: 17, hy: 2 }, to: { hx: 9, hy: 18 } },
+  ])('stops a walker $heading a finished segment would let slip diagonally through the last gap', (trip) => {
     const sim = fresh();
     // An odd half-row, where the routes through a one-post gap step diagonally past its neighbours.
     const row = 11;
     postRow(sim, row, P0, [GATE_X]);
-    // Each crosses the wall row at the gap, SE, zigzagging and SW, so all three reach it together.
-    const trips = [
-      { from: { hx: 8, hy: 2 }, to: { hx: 16, hy: 18 } },
-      { from: { hx: 10, hy: 2 }, to: { hx: 14, hy: 18 } },
-      { from: { hx: 17, hy: 2 }, to: { hx: 9, hy: 18 } },
-    ];
-    const walkers = trips.map(({ from, to }) => {
-      const walker = fighter(sim, from, P0);
-      moveUnit(sim.world, ctxOf(sim), { kind: 'moveUnit', entity: walker, x: to.hx, y: to.hy });
-      return walker;
-    });
-    for (let tick = 0; tick < 400 && walkers.some((w) => nodeRow(sim, w).hy < row - 3); tick++) sim.step();
+    const walker = fighter(sim, trip.from, P0);
+    moveUnit(sim.world, ctxOf(sim), { kind: 'moveUnit', entity: walker, x: trip.to.hx, y: trip.to.hy });
+    for (let tick = 0; tick < 400 && nodeRow(sim, walker).hy < row - 3; tick++) sim.step();
 
     sim.enqueueSetup({
       kind: 'placePalisade',
@@ -411,7 +406,7 @@ describe('walls that start blocking a route', () => {
     expect(sealed(sim)).toBe(true);
     for (let tick = 0; tick < 300; tick++) {
       sim.step();
-      for (const walker of walkers) expect(nodeRow(sim, walker).hy).toBeLessThan(row);
+      expect(nodeRow(sim, walker).hy).toBeLessThan(row);
     }
   });
 

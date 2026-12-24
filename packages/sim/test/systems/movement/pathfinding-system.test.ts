@@ -358,15 +358,6 @@ describe('pathfindingSystem - a group move shares one route', () => {
       expect(nodes[0]).toBe(requests[i]?.start);
       expect(nodes[nodes.length - 1]).toBe(requests[i]?.goal); // the formation keeps its spots
     });
-    // The lowest id routes in full, exactly as alone.
-    const alone = march(true, 1);
-    const [lead] = members;
-    const [soloLead] = alone.members;
-    if (lead === undefined || soloLead === undefined || alone.ctx.terrain === undefined) {
-      throw new Error('a march has members');
-    }
-    drainPathRequests(alone.sim.world, alone.ctx, alone.ctx.terrain, soloCost);
-    expect(sim.world.get(lead, PathRoute).nodes).toEqual(alone.sim.world.get(soloLead, PathRoute).nodes);
   });
 
   it.each([

@@ -826,6 +826,9 @@ export const ECONOMY: ArticleGroup = {
           when: 'nation.egypt.stoneCarrySaved',
         },
         {
+          p: '以同一道命令從同一處派出的士兵會一起行進，速度以其中最慢的人為準。疲憊的士兵不會拖慢其他人。附近有戰鬥時，每個人按自己的速度走。',
+        },
+        {
           h: '武器和護甲重量',
         },
         {

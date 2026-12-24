@@ -537,9 +537,9 @@ Group orders:
 - Every admitted member receives the order on the same tick; a larger selection is refused locally as one
   gesture with a visible notice. The relay neither splits a selection nor interprets unit ids. Ordinary
   redirects replace the previous standing order when they apply; Shift keeps the sim's waypoint queue.
-  Pending commands, saves and replays keep the complete group. Player routes drain on that tick, sharing
-  successful corridors and proofs of unreachable regions under the same obstacle view instead of
-  deferring soldiers by count.
+  Pending commands, saves and replays keep the complete group. Player routes drain on that tick: soldiers
+  who stand together are planned as one march, and proofs of unreachable regions are shared under the same
+  obstacle view, instead of deferring soldiers by count.
 - The client checks the serialized envelope's UTF-8 size before sending and reports `envelopeTooLarge`
   locally, so an oversized gesture cannot disconnect its sender or partly enter the command stream.
 

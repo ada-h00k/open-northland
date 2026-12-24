@@ -156,6 +156,8 @@ describe('a colony sails', () => {
     const wanted = [...(sim.world.get(ship, VehicleStock).lines.values() ?? [])];
     expect(wanted.some((line) => line.wanted === 0)).toBe(false);
     expect(stepUntil(sim, LOAD_DUE_TICKS, () => !sim.world.get(ship, Vehicle).moored)).toBe(true);
+    expect(sim.world.get(first, Vehicle).passengers.every((seat) => seat === null)).toBe(true);
+    expect(freeShipsOf(sim)).toContain(first);
     const saved = parseSaveGame(JSON.parse(serializeSaveGame(exportSaveGame(sim))));
     const copy = restoreSimulation(saved, { content: colonyContent(), map: colonyIslands() });
     expect(colonyState(copy)?.phase).toBe('sailing');

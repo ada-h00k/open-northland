@@ -188,10 +188,10 @@ export function stopPoint(width: number, node: NodeId, out: PositionState): Posi
  * A navigation goal: the destination cell an entity wants to reach, kept separate from the transient
  * {@link PathRequest}/{@link PathFollow} so a re-issued request does not forget it, and removed on arrival.
  *
- * One sanctioned outside write: for a collider whose goal node is occupied by a standing unit, routing
- * re-aims `cell` at the nearest free stand-in, so its owner must not assume the exact cell it set survives
- * the walk. A non-collider's goal is never re-aimed - the economy's node-coincidence checks rely on it
- * arriving verbatim.
+ * Two sanctioned outside writes, both routing's: for a collider whose goal node is occupied by a standing
+ * unit or dealt to a mate it re-aims `cell` at a free stand-in, and it lets men of one band trade places,
+ * so its owner must not assume the exact cell it set survives the walk. A non-collider's goal is never
+ * re-aimed - the economy's node-coincidence checks rely on it arriving verbatim.
  */
 export const MoveGoal = defineComponent<{ cell: NodeId }>('MoveGoal', 'movement');
 

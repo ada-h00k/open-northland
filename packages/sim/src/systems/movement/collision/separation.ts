@@ -20,6 +20,7 @@ import {
 } from './separation/obstruction.js';
 import {
   type MoverColumns,
+  NO_MARCH,
   type ScratchPoint,
   type SeparationScratch,
   separationScratch,
@@ -201,6 +202,11 @@ function resolveMoverPush(
     if (squared * ONE >= UNIT_SEPARATION_RADIUS_SQUARED_SCALED) continue;
     const dist = fx.isqrt(squared);
     const n = entity[other] ?? 0;
+    // A man on an ordered walk is never pushed by his own side: he fits his step into its traffic instead
+    // (`march/traffic.ts`).
+    moverGoal(world, scratch, slot);
+    const march = movers.march[slot] ?? NO_MARCH;
+    if (march !== NO_MARCH && world.tryGet(n as Entity, Owner)?.player === march) continue;
     const half = fx.div(fx.sub(UNIT_SEPARATION_RADIUS, dist), fx.fromInt(2));
     const otherWY = wy[other] ?? ZERO;
     moverHeading(world, scratch, slot);

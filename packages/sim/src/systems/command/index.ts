@@ -5,6 +5,7 @@ import {
   addPaper,
   continueMatch,
   endMatchContinuation,
+  type March,
   Rider,
   setAlliedVision,
   setBioGroundWaived,
@@ -24,7 +25,7 @@ import {
 } from '../../components/index.js';
 import { assertNever } from '../../core/brand.js';
 import { type Command, MAX_UNIT_ORDER_MEMBERS } from '../../core/commands/index.js';
-import type { World } from '../../ecs/world.js';
+import type { Entity, World } from '../../ecs/world.js';
 import { setPaperRule } from '../chests/index.js';
 import { chill } from '../conflict/frost.js';
 import type { System, SystemContext } from '../context.js';
@@ -40,6 +41,7 @@ import { type PeaceRefusal, peaceRefusal } from '../match/peace.js';
 import { pressButton } from '../missions/buttons.js';
 import { answerQuestion } from '../missions/questions.js';
 import { payTribute } from '../missions/tributes.js';
+import { marchBands } from '../movement/march/bands.js';
 // Deliberately the module, not the orders barrel: the handler reaches into
 // `computer-player/assistant-counters.js` for the published-counter map, and routing that through the
 // barrel would widen its import graph.
@@ -184,6 +186,10 @@ function tellPeaceRefusal(ctx: SystemContext, pass: CommandPass, refusal: PeaceR
   ctx.events.emit({ kind: 'peaceRefused', ...refusal });
 }
 
+function membersOf(command: { readonly members: readonly { readonly entity: Entity }[] }): Entity[] {
+  return command.members.map((member) => member.entity);
+}
+
 /** What the commands of one pass share. */
 interface CommandPass {
   /** The pass's vehicle gotos share their long routes, so a group order costs about one search. */
@@ -193,7 +199,8 @@ interface CommandPass {
 }
 
 /** `seatIssued`: the command came from a seat, a person's or a computer player's, whose placements keep
- *  to its site reach; map setup and the admin tools place anywhere. */
+ *  to its site reach; map setup and the admin tools place anywhere. `march`: the band a group's order goes
+ *  to, of which this command is one man's part. */
 function applyCommand(
   world: World,
   ctx: SystemContext,
@@ -201,6 +208,7 @@ function applyCommand(
   pass: CommandPass,
   seatIssued: boolean,
   origin?: AiOrderOrigin,
+  march?: March,
 ): void {
   // Original behavior (not yet confirmed in a running game): a food amulet makes an eat order a no-op,
   // including keeping its bearer's vehicle seat.
@@ -225,7 +233,7 @@ function applyCommand(
   }
   // A Shift-clicked order waits behind the settler's or vehicle's current one; an order that takes it at
   // once drops every order still waiting in its handler.
-  if (isQueuedOrder(command) && queueBehindCurrentOrder(world, command, origin)) return;
+  if (isQueuedOrder(command) && queueBehindCurrentOrder(world, command, origin, march)) return;
   if (isQueuedVehicleOrder(command) && queueVehicleOrder(world, command, origin)) return;
   // A vehicle's commander hands a walk order to the vehicle. Any other settler crewing a vehicle is
   // taken off it before an order sends it elsewhere; one that may not leave (aboard a ship at sea)
@@ -246,13 +254,21 @@ function applyCommand(
     case 'attackWithVehicleGroup':
     case 'unitActionGroup':
     case 'unitOrdersGroup':
-    case 'moveUnitGroup':
-    case 'attackMoveUnitGroup':
-    case 'attackUnitGroup':
     case 'setStanceGroup':
     case 'setRegenerationGroup':
       for (const order of memberOrders(command)) applyCommand(world, ctx, order, pass, seatIssued, origin);
       return;
+    case 'moveUnitGroup':
+    case 'attackMoveUnitGroup':
+    case 'attackUnitGroup': {
+      const orders = memberOrders(command);
+      const bands = marchBands(world, ctx, orders.length === 0 ? [] : membersOf(command));
+      command.members.forEach(({ entity }, i) => {
+        const order = orders[i];
+        if (order !== undefined) applyCommand(world, ctx, order, pass, seatIssued, origin, bands.get(entity));
+      });
+      return;
+    }
     case 'placeBuilding':
       placeBuilding(world, ctx, command, seatIssued);
       return;
@@ -311,7 +327,7 @@ function applyCommand(
       demolishSignpost(world, command);
       return;
     case 'moveUnit':
-      obeyDespiteHunger(world, ctx, command.entity, () => moveUnit(world, ctx, command, origin));
+      obeyDespiteHunger(world, ctx, command.entity, () => moveUnit(world, ctx, command, origin, march));
       return;
     case 'moveVehicle':
       orderVehicleMove(world, ctx, command, pass.orders, origin);
@@ -355,14 +371,16 @@ function applyCommand(
     case 'attackMoveUnit':
       // Ahead of the hunger rule: a point added to the round leaves the meal it is broken off for alone.
       if (command.queued === true && joinPatrol(world, ctx, command)) return;
-      obeyDespiteHunger(world, ctx, command.entity, () => orderAttackMove(world, ctx, command, origin));
+      obeyDespiteHunger(world, ctx, command.entity, () =>
+        orderAttackMove(world, ctx, command, origin, march),
+      );
       return;
     case 'setJob':
       setJob(world, ctx, command);
       return;
     case 'attackUnit':
       obeyDespiteHunger(world, ctx, command.entity, () => {
-        attackUnit(world, ctx, command, origin);
+        attackUnit(world, ctx, command, origin, march);
         return world.tryGet(command.entity, AttackOrder)?.target === command.target;
       });
       return;

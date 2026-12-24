@@ -16,12 +16,7 @@ function fixture() {
   const sim = new Simulation({ seed: 1, content: testContent(), map: grassNodeMap(200, 70) });
   const terrain = sim.terrain;
   if (terrain === undefined) throw new Error('missing terrain');
-  return {
-    terrain,
-    blocked: new NodeMask(terrain.nodeCount),
-    routes: new GroupRoutes(terrain),
-    lanes: new GroupLanes(terrain),
-  };
+  return { terrain, blocked: new NodeMask(terrain.nodeCount), lanes: new GroupLanes(terrain) };
 }
 
 describe('army route lanes', () => {
@@ -60,45 +55,6 @@ describe('army route lanes', () => {
       }
     }
   });
-  it('keeps parallel members on their own clear lane instead of converging onto the first path', () => {
-    const { terrain, blocked, routes } = fixture();
-    const lead = findPath(terrain, terrain.nodeAt(10, 10), terrain.nodeAt(180, 10), blocked);
-    if (lead === null) throw new Error('missing lead route');
-    routes.offer(blocked, lead);
-    for (const row of [12, 20, 48]) {
-      const route = routes.borrow(blocked, terrain.nodeAt(10, row), terrain.nodeAt(180, row), {
-        explored: 0,
-      });
-      expect(route).not.toBeNull();
-      expect(route?.every((node) => terrain.yOf(node) === row)).toBe(true);
-      expect(route).toHaveLength(171);
-    }
-  });
-
-  it('validates separate detour lanes and leaves the corridor once each member can reach its slot', () => {
-    const { terrain, blocked, routes } = fixture();
-    for (let y = 0; y <= 30; y++) blocked.set(terrain.nodeAt(80, y), true);
-    const lead = findPath(terrain, terrain.nodeAt(10, 20), terrain.nodeAt(180, 20), blocked);
-    if (lead === null) throw new Error('missing lead route');
-    routes.offer(blocked, lead);
-    const goal = terrain.nodeAt(180, 24);
-    const route = routes.borrow(blocked, terrain.nodeAt(10, 24), goal, { explored: 0 });
-    if (route === null) throw new Error('missing follower route');
-    expect(route[0]).toBe(terrain.nodeAt(10, 24));
-    expect(route.at(-1)).toBe(goal);
-    expect(route.filter((node) => terrain.xOf(node) === 80).every((node) => terrain.yOf(node) >= 34)).toBe(
-      true,
-    );
-    const steps = new StepBuffer();
-    for (let i = 1; i < route.length; i++) {
-      const previous = route[i - 1],
-        node = route[i];
-      if (previous === undefined || node === undefined) throw new Error('missing step');
-      terrain.stepsInto(previous, blocked, steps);
-      expect(Array.from({ length: steps.length }, (_, j) => steps.nodeAt(j))).toContain(node);
-    }
-  });
-
   it('keeps a cheap-road reference from sending followers straight across slower ground', () => {
     const { terrain, blocked, lanes } = fixture();
     expect(lanes.direct(blocked, terrain.nodeAt(10, 10), terrain.nodeAt(180, 10), fx.fromInt(1))).toBeNull();

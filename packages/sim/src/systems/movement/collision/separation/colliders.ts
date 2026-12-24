@@ -1,6 +1,7 @@
 import {
   Engagement,
   Obstructed,
+  Owner,
   PathFollow,
   PathRoute,
   Position,
@@ -13,12 +14,13 @@ import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { worldX } from '../../../../nav/world-metric.js';
 import type { SystemContext } from '../../../context.js';
 import { heldMoverNode } from '../../../spatial/node-moves.js';
+import { isMarching } from '../../march/marching.js';
 import { writeLegHeading } from '../../stepping.js';
 import { colliderKinds, FIRM_COLLIDER, NOT_A_COLLIDER } from '../collider-kinds.js';
 import { hasBodyCollision } from '../owned-fighters.js';
 import { standingPostGrid } from '../standing-posts.js';
 import { worldYOf } from './geometry.js';
-import type { ColliderColumns, MoverColumns, SeparationScratch } from './scratch.js';
+import { type ColliderColumns, type MoverColumns, NO_MARCH, type SeparationScratch } from './scratch.js';
 
 /**
  * Fill this tick's mover columns and node grid, and hand over the post grid when a firm mover needs it.
@@ -108,6 +110,7 @@ export function moverGoal(world: World, scratch: SeparationScratch, slot: number
   movers.goalX[slot] = goal === undefined ? ZERO : stopX(route.width, goal);
   movers.goalY[slot] = goal === undefined ? ZERO : stopY(route.width, goal);
   movers.engaged[slot] = world.has(e, Engagement);
+  movers.march[slot] = isMarching(world, e) ? (world.tryGet(e, Owner)?.player ?? NO_MARCH) : NO_MARCH;
 }
 
 /** Mover `slot`'s unit world heading toward its leg target, zero without one; derived once per census, on

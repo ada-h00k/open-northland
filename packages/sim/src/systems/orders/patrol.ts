@@ -1,6 +1,13 @@
 import type { MapNode } from '@open-northland/data';
 import type { AiOrderOrigin } from '../../components/ai/order.js';
-import { DeferredOrder, OrderQueue, Owner, Position, RouteMarch } from '../../components/index.js';
+import {
+  DeferredOrder,
+  type March,
+  OrderQueue,
+  Owner,
+  Position,
+  RouteMarch,
+} from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
@@ -18,7 +25,8 @@ type AttackMoveCommand = Extract<Command, { kind: 'attackMoveUnit' }>;
  * Carry out an attack-move order: the march to its point, or the patrol it asks for, which marches one
  * owned fighter back and forth between where it stands and the point, each leg an attack-move walked out
  * to its end. A civilian, who would walk the round without defending it, takes no patrol (authored); a
- * patrol to the fighter's own spot is no round and only marches there. Returns whether the order now
+ * patrol to the fighter's own spot is no round and only marches there. A patrol leaves its band, `march`:
+ * a band trades places on arrival, and a round leads each man to his own. Returns whether the order now
  * stands.
  */
 export function orderAttackMove(
@@ -26,15 +34,18 @@ export function orderAttackMove(
   ctx: SystemContext,
   command: AttackMoveCommand,
   origin?: AiOrderOrigin,
+  march?: March,
 ): boolean {
   const terrain = ctx.terrain;
-  if (command.patrol !== true || terrain === undefined) return attackMoveUnit(world, ctx, command, origin);
+  if (command.patrol !== true || terrain === undefined) {
+    return attackMoveUnit(world, ctx, command, origin, march);
+  }
   const e = command.entity;
   if (!world.has(e, Position) || !world.has(e, Owner) || !isBattleFighter(world, ctx.content, e))
     return false;
   const here = entityNode(world, terrain, e);
   const goal = patrolGoal(world, ctx, terrain, command);
-  if (goal === here) return attackMoveUnit(world, ctx, command, origin);
+  if (goal === here) return attackMoveUnit(world, ctx, command, origin, march);
   if (deferOrderDuringAtomic(world, ctx, e, command)) return true;
   orderLeg(world, ctx, e, patrolLegs(pointOf(terrain, here), pointOf(terrain, goal)), here);
   return world.has(e, RouteMarch);

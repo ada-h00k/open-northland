@@ -894,6 +894,9 @@ export const ECONOMY: ArticleGroup = {
           when: 'nation.egypt.stoneCarrySaved',
         },
         {
+          p: 'Soldiers sent from one place with one order walk together, at the pace of the slowest. A tired one does not slow the rest. Near a fight each walks at his own pace.',
+        },
+        {
           h: 'Weapon and armour weight',
         },
         {

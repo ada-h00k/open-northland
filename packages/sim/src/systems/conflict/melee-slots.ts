@@ -23,6 +23,7 @@ import {
   standingPostGrid,
   unitWalkBlocks,
 } from '../movement/collision/index.js';
+import { isMarching } from '../movement/march/marching.js';
 import { liveStepEnd, onNodeCentre, stopAtNextNode } from '../movement/nav-state.js';
 import { structureSameRegion, structureStandable } from '../movement/structure-route.js';
 import { hexNodeDistance } from '../spatial/metric.js';
@@ -358,7 +359,8 @@ const DEAD_GOALS_PER_CHASER = 4;
 const DEAD_GOALS_SLACK = 64;
 
 /**
- * The live chase goals by cell. Multiple live routes to one cell cannot be transferred as one reservation:
+ * The live chase goals by cell, of the chasers in sight of their targets: one marching on a target from afar
+ * holds no place there yet. Multiple live routes to one cell cannot be transferred as one reservation:
  * the first canonical owner is retained for crowding and the cell marked shared, so a claimant never leaves
  * a second route live. A table outlives its pass and the next refills its entries in place, so only the
  * entries of the current round count and no reader may walk the table.
@@ -373,6 +375,7 @@ class ChaseGoals {
     const round = ++this.round;
     for (let i = 0; i < chasers.length; i++) {
       const e = chasers[i] as Entity;
+      if (isMarching(world, e)) continue;
       const cell = world.get(e, MoveGoal).cell;
       const prior = this.byCell.get(cell);
       if (prior !== undefined && prior.round === round) {

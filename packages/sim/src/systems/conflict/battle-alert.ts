@@ -118,11 +118,11 @@ export class BattleFront {
     return this.fightWithin(e, player, this.nodeOf(e), STAND_TO_RADIUS_NODES);
   }
 
-  /** Whether anyone is fighting within {@link STAND_TO_RADIUS_NODES} of node `(hx, hy)`, whoever the sides
-   *  are: a civilian walking in there would walk into the fight. */
-  fightNear(hx: number, hy: number): boolean {
+  /** Whether anyone is fighting within `radius` map points, at most {@link REST_CLEARANCE_NODES}, of node
+   *  `(hx, hy)`, whoever the sides are: a civilian walking in there would walk into the fight. */
+  fightNear(hx: number, hy: number, radius = STAND_TO_RADIUS_NODES): boolean {
     const grid = this.ensureEngaged();
-    return !grid.empty && grid.anyWithin(hx, hy, STAND_TO_RADIUS_NODES, () => true);
+    return !grid.empty && grid.anyWithin(hx, hy, radius, () => true);
   }
 
   private fightWithin(e: Entity, player: number, at: HalfCellNode, radius: number): boolean {

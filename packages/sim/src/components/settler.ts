@@ -476,6 +476,17 @@ export const Age = defineComponent<{ ticks: number; asOf: number | null; stage: 
 );
 
 /**
+ * The band a fighter marches in: those one order sent off together from one place share `band` and the pace
+ * of the slowest rested man among them: a step of `stepTicks` over plain ground, and `roughPct` percent of what
+ * rougher ground adds to it. Within a band a man may be given another's place to march to.
+ */
+export interface March {
+  readonly band: number;
+  readonly stepTicks: number;
+  readonly roughPct: number;
+}
+
+/**
  * A player move order in flight on a settler: the planner's economy branch and the combat auto-drives leave
  * it alone while its needs drives still fire. Removed on arrival, on route failure, or when a need takes
  * over. `pendingGoal` parks the destination while a settler carrying a load runs its drop atomic.
@@ -483,6 +494,7 @@ export const Age = defineComponent<{ ticks: number; asOf: number | null; stage: 
 export const PlayerOrder = defineComponent<{
   pendingGoal?: NodeId;
   attackMove?: AttackMoveMarch;
+  march?: March | undefined;
   /** A map script's walk, which hunger never breaks: the script may be waiting for the arrival. */
   scripted?: true | undefined;
 }>('PlayerOrder', 'settlers');
@@ -562,6 +574,8 @@ export const ORDER_QUEUE_LIMIT = 16;
 export type QueuedUnitOrder = QueueableOrderCommand & {
   readonly aiOrder?: AiOrderOrigin;
   readonly afterSite?: Entity;
+  /** The band the order was given to with the rest of its group. */
+  readonly march?: March;
 };
 export const OrderQueue = defineComponent<{ orders: QueuedUnitOrder[]; owner: number }>(
   'OrderQueue',

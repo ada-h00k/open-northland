@@ -15,6 +15,7 @@ import {
   Owner,
   PathFollow,
   PathRequest,
+  PathRoute,
   PlayerOrder,
   Rider,
   Settler,
@@ -31,6 +32,7 @@ import type { SystemContext } from '../context.js';
 import { routeRegions } from '../footprint/index.js';
 import { walkBlockMask } from '../footprint/walk-block-mask.js';
 import { hasBodyCollision, standingFighterPosts } from '../movement/collision/index.js';
+import { isMarching } from '../movement/march/marching.js';
 import {
   clearNavState,
   isTravelling,
@@ -56,6 +58,7 @@ import type { MeleeSlots, OwnClaims } from './melee-slots.js';
 import { freeNodeNear } from './own-stand.js';
 import type { CombatPass } from './pass.js';
 import { combatTargetNode, targetBodyNodes } from './target-node.js';
+import { SIGHT_RADIUS_NODES } from './target-ranges.js';
 import { noteUnreachableTarget } from './unreachable-targets.js';
 import type { WalkLocal } from './walk-local.js';
 import { bandNodeCount, forEachNodeInBand, ringNodeCount, type WeaponBand } from './weapon-band.js';
@@ -396,6 +399,26 @@ export function chase(
   const banked = crowdedBreach ? slots.hasBank(here, e) : terrainBank !== null;
   const onOurBank = bankTest(terrain, slots, e, here, banked, crowdedBreach, terrainBank);
 
+  // An ordered man marches on a target far off with his band (`movement/march`). The places round it go to
+  // those who have come in sight of it, so the ones behind hold none and nobody turns them back.
+  if (stance.ordered && !aside && order?.breach === undefined) {
+    const left = hexNodeDistance(terrain, here, target.node) - weapon.maxRange;
+    if (left > SIGHT_RADIUS_NODES || isMarching(world, e)) {
+      const stray = Math.max(SIGHT_RADIUS_NODES, left >> FAR_TARGET_STRAY_SHIFT);
+      const front =
+        travelling && routeEndsWithin(world, terrain, e, target.node, weapon.maxRange + stray)
+          ? null
+          : frontNode(terrain, slots, here, target, weapon, onOurBank);
+      if (front !== null) redirectRoute(world, e, front);
+      if (front !== null || travelling) {
+        const held = world.mut(e, Engagement);
+        held.repathAt = ctx.tick + REPATH_CADENCE;
+        held.waiting = undefined;
+        return false;
+      }
+    }
+  }
+
   // Its own body does not take the node it stands on from itself. A walker crossing a node its own side
   // stands on holds no claim there, nor does one stopped on a body with the better claim: routes pass
   // friends, but no two bodies come to rest on one node.
@@ -617,6 +640,38 @@ function seamStep(
     }
   }
   return best;
+}
+
+/** A march on a target far off holds while the target strays less than the way left halved this many times,
+ *  a quarter of it. Authored. */
+const FAR_TARGET_STRAY_SHIFT = 2;
+
+/** Whether the route `e` walks ends within `radius` map points of `node`. */
+function routeEndsWithin(
+  world: World,
+  terrain: TerrainGraph,
+  e: Entity,
+  node: NodeId,
+  radius: number,
+): boolean {
+  const end = world.tryGet(e, PathRoute)?.nodes.at(-1);
+  return end !== undefined && hexNodeDistance(terrain, end, node) <= radius;
+}
+
+/** Where a march on `target` leads: the nearest open face of a building, taken or not, or the unit's own
+ *  node, which routing ends the way beside. Null when it lies off our bank. */
+function frontNode(
+  terrain: TerrainGraph,
+  slots: MeleeSlots,
+  here: NodeId,
+  target: ChaseTarget,
+  weapon: ApproachBand,
+  onOurBank: (cell: NodeId) => boolean,
+): NodeId | null {
+  if (target.body === null || target.body.length === 0) return onOurBank(target.node) ? target.node : null;
+  const faces = slots.encircleCells(target.entity, target.body, weapon);
+  const open = (cell: NodeId): boolean => slots.isOpen(cell) && onOurBank(cell);
+  return nearestOpenAndFree(terrain, faces, here, open, () => false).open;
 }
 
 /** Whether a fighter's own chase breaks walls to reach `enemy`: an enemy player's settler or building. A hunt

@@ -15,6 +15,9 @@ import {
 import { testContent } from '../fixtures/content.js';
 import { fighterAt, grassMap, P0, P1, VIKING, WOODCUTTER } from '../systems/conflict/engagement/support.js';
 
+/** The fixture's `soldier_unarmed`, whose body collides. */
+const SOLDIER = 31;
+
 function restored(original: Simulation, width: number, height: number): Simulation {
   expect(original.commands.pendingCount).toBe(0);
   const save = parseSaveGame(JSON.parse(serializeSaveGame(exportSaveGame(original))));
@@ -67,6 +70,26 @@ describe('save an army with already executing orders', () => {
     });
     expect(arrived.size).toBe(army.length);
     for (const entity of army) expect(copy.world.has(entity, PlayerOrder)).toBe(false);
+  });
+
+  it('walks a band on in step after loading, every man at the place he was dealt', () => {
+    const WIDTH = 30;
+    const HEIGHT = 6;
+    const COLUMNS = 4;
+    const SHIFT = 22;
+    const original = new Simulation({ seed: 1, content: testContent(), map: grassMap(WIDTH, HEIGHT) });
+    const members = Array.from({ length: 12 }, (_, i) => {
+      const x = i % COLUMNS;
+      const y = 1 + Math.floor(i / COLUMNS);
+      const place = cellAnchorNode(x + SHIFT, y);
+      const entity = fighterAt(original, x, y, VIKING, SOLDIER, { owner: P0 });
+      return { entity, x: place.hx, y: place.hy };
+    });
+    original.enqueue(playerCommand(P0, { kind: 'moveUnitGroup', members }));
+    original.run(60);
+    const copy = restored(original, WIDTH, HEIGHT);
+    for (const { entity } of members) expect(copy.world.get(entity, PlayerOrder).march).toBeDefined();
+    continueTogether(original, copy, 150);
   });
 
   it('retains an explicit target and an unfinished attack swing, then finishes the fight', () => {

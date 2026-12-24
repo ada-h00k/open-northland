@@ -50,9 +50,10 @@ import { leavesWorkForMeal } from '../orders/meal-break.js';
 import { isEdibleFoodIn, locomotionOf } from '../readviews/index.js';
 import { anotherSystemOwns, divertsErrand } from '../settlers/action-owner.js';
 import { mutFollowKeepingNode, mutWalkerPosition } from '../spatial/node-moves.js';
+import { type MarchTraffic, marchTrafficOf } from './march/traffic.js';
 import { clearNavState, dropPath, onNodeCentre } from './nav-state.js';
 import { emptyLegMeasure, measureLeg, stepAlongLeg, stepWalkLeg, type WalkLegRule } from './stepping.js';
-import { beginWalkTurn, finishWalkTurn } from './turning.js';
+import { beginWalkTurn, finishWalkTurn, walkTurnSteps } from './turning.js';
 import {
   emptyWalkStepModifiers,
   hasLiveBoots,
@@ -115,11 +116,20 @@ export const movementSystem: System = (world, ctx) => {
     // Asked only by a walker forbidden to regenerate that stops for its mead, so it costs nothing otherwise.
     front: new BattleFront(world, ctx),
     legs: walkLegsOf(world),
+    traffic: ctx.terrain === undefined ? undefined : marchTrafficOf(world, ctx.terrain),
     p: { x: ZERO, y: ZERO },
     write: { follow: undefined },
   };
   pass.legs?.beginPass(ctx.tick);
+  pass.traffic?.begin(world, ctx);
+  const starting = pass.traffic?.starting;
   for (const e of world.query(Position, PathFollow)) {
+    if (starting?.has(e) === true) continue;
+    walk(world, ctx, pass, e);
+    pass.legs?.settle(e);
+  }
+  if (starting === undefined) return;
+  for (const e of starting) {
     walk(world, ctx, pass, e);
     pass.legs?.settle(e);
   }
@@ -131,6 +141,8 @@ interface WalkPass {
   readonly front: BattleFront;
   /** The read view's legs, or null while nothing takes the world's snapshots. */
   readonly legs: WalkLegs | null;
+  /** The marching men's passages over the lattice; undefined on a mapless sim. */
+  readonly traffic: MarchTraffic | undefined;
   /** The point each walker steps, written back to its Position only when it moved, so a held turn or a
    *  finished route does not log a write. */
   readonly p: { x: Fixed; y: Fixed };
@@ -139,7 +151,7 @@ interface WalkPass {
 
 /** One tick of walker `e`. */
 function walk(world: World, ctx: SystemContext, pass: WalkPass, e: Entity): void {
-  const { countTraffic, front, legs, p, write } = pass;
+  const { countTraffic, legs, p, write } = pass;
   write.follow = undefined;
   // A step no rule of this walker's describes goes to the read view as it stands.
   rule.endsAt = undefined;
@@ -195,7 +207,7 @@ function walk(world: World, ctx: SystemContext, pass: WalkPass, e: Entity): void
     const arrived = paced
       ? stepAlongLeg(p, target, leg, budget)
       : period === undefined
-        ? walkHumanLeg(world, ctx, front, e, pf, write, route, p, target, facing, onFirstStop)
+        ? walkHumanLeg(world, ctx, pass, e, pf, write, route, p, target, facing, onFirstStop)
         : walkPeriodicLeg(world, ctx, e, pf, write, route, p, target, period);
     if (p.x !== stored.x || p.y !== stored.y) {
       // A creature's pace left over past a stop is no step of the rule from where it stood.
@@ -339,7 +351,7 @@ function departureResistance(
 function walkHumanLeg(
   world: World,
   ctx: SystemContext,
-  front: BattleFront,
+  pass: WalkPass,
   e: Entity,
   pf: Readonly<FollowState>,
   write: FollowWrite,
@@ -354,7 +366,7 @@ function walkHumanLeg(
   if (onTarget) return true;
   let turn = facing;
   if (pf.legCost === 0) {
-    if (stopsToDrink(world, ctx, front, e, pf) || stopsForMeal(world, ctx, e, pf)) return false;
+    if (stopsToDrink(world, ctx, pass.front, e, pf) || stopsForMeal(world, ctx, e, pf)) return false;
     const resistance = departureResistance(ctx.terrain, pf, route.nodes);
     const follow = writableFollow(world, e, write);
     const modifiers = walkStepModifiersOf(world, e, ctx.content, stepModifiers);
@@ -366,6 +378,8 @@ function walkHumanLeg(
     const from =
       pf.legPace !== undefined || departed === undefined ? p : stopPoint(route.width, departed, fromPoint);
     turn = beginWalkTurn(world, e, from, target);
+    // A step cut short by a new order keeps its own pace.
+    if (pf.legPace === undefined) follow.legCost = marchStepTicks(world, ctx, pass, e, follow, route, turn);
     if (pf.departureCharged !== true) {
       // Laying the leg and the turn out writes neither boots nor load, so the modifiers still hold.
       walkLeg(world, ctx, e, follow.legCost);
@@ -384,6 +398,26 @@ function walkHumanLeg(
     return false;
   }
   return advanceTimedLeg(world, ctx, e, pf, write, p, target, MAX_STEP_PER_TICK);
+}
+
+/** The ticks `e` takes over the step just laid out as `follow`: its own, or for a man on the march what his
+ *  band's pace and the men around him leave him (`march/traffic.ts`). */
+function marchStepTicks(
+  world: World,
+  ctx: SystemContext,
+  pass: WalkPass,
+  e: Entity,
+  follow: Readonly<FollowState>,
+  route: Readonly<RouteStops>,
+  turn: Readonly<WalkFacingState> | undefined,
+): number {
+  const { traffic, front } = pass;
+  const from = route.nodes[follow.index - 1];
+  const to = route.nodes[follow.index];
+  if (traffic === undefined || !traffic.starting.has(e) || from === undefined || to === undefined)
+    return follow.legCost;
+  const turning = turn === undefined ? 0 : Math.max(0, walkTurnSteps(turn.direction, turn.target) - 1);
+  return traffic.stepTicks(world, ctx, front, e, from, to, follow.legCost, turning);
 }
 
 /**

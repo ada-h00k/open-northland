@@ -897,6 +897,9 @@ export const ECONOMY: ArticleGroup = {
           when: 'nation.egypt.stoneCarrySaved',
         },
         {
+          p: 'Soldaten, die du mit einem Befehl von einem Ort losschickst, gehen zusammen, im Tempo des langsamsten. Ein müder bremst die anderen nicht. In der Nähe eines Kampfes geht jeder in seinem eigenen Tempo.',
+        },
+        {
           h: 'Gewicht von Waffe und Rüstung',
         },
         {

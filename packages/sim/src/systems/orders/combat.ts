@@ -15,6 +15,7 @@ import {
   isAnimalForm,
   isHeldFast,
   isReloading,
+  type March,
   NeedOrder,
   OpenChestOrder,
   Owner,
@@ -131,6 +132,7 @@ export function attackUnit(
   ctx: SystemContext,
   command: Extract<Command, { kind: 'attackUnit' }>,
   origin?: AiOrderOrigin,
+  march?: March,
 ): void {
   if (ctx.terrain === undefined) return; // mapless sim: no cells to fight over
   const e = command.entity;
@@ -176,8 +178,11 @@ export function attackUnit(
   // A wall breached on the way to `target` stays this order's to finish.
   const assault = command.assault === true ? true : undefined;
   const current = world.tryGet(e, AttackOrder);
-  if (current?.breach?.resume !== target) world.add(e, AttackOrder, { target, assault });
-  else if (current.assault !== assault) world.mut(e, AttackOrder).assault = assault;
+  if (current?.breach?.resume !== target) {
+    // A unit runs from its hunters, who then go after it each at his own pace.
+    const together = march === undefined || world.has(target, Settler) ? undefined : { ...march };
+    world.add(e, AttackOrder, { target, assault, march: together });
+  } else if (current.assault !== assault) world.mut(e, AttackOrder).assault = assault;
   // Original behavior: a fighter ordered onto a unit takes the node it stood on as its anchor. A building
   // or vehicle target leaves the anchor alone, its body standing on nodes nobody walks to.
   if (world.has(target, Settler) && isBattleFighter(world, ctx.content, e)) {

@@ -16,6 +16,7 @@ import {
   HuntFocus,
   isHeldFast,
   isRooted,
+  type March,
   MoveGoal,
   NeedOrder,
   OpenChestOrder,
@@ -141,8 +142,9 @@ export function moveUnit(
   ctx: SystemContext,
   command: Extract<Command, { kind: 'moveUnit' }>,
   origin?: AiOrderOrigin,
+  march?: March,
 ): boolean {
-  const accepted = startPlayerWalk(world, ctx, command);
+  const accepted = startPlayerWalk(world, ctx, command, { march });
   if (accepted) recordAiOrder(world, command.entity, origin);
   return accepted;
 }
@@ -156,10 +158,10 @@ export function sendUnit(
   e: Entity,
   x: number,
   y: number,
-  { attackMove = false }: { readonly attackMove?: boolean } = {},
+  { attackMove = false, march }: { readonly attackMove?: boolean; readonly march?: March | undefined } = {},
 ): boolean {
   const kind = attackMove ? 'attackMoveUnit' : 'moveUnit';
-  const accepted = startPlayerWalk(world, ctx, { kind, entity: e, x, y }, { confined: false });
+  const accepted = startPlayerWalk(world, ctx, { kind, entity: e, x, y }, { confined: false, march });
   if (accepted) recordAiOrder(world, e);
   return accepted;
 }
@@ -170,18 +172,20 @@ export function attackMoveUnit(
   ctx: SystemContext,
   command: Extract<Command, { kind: 'attackMoveUnit' }>,
   origin?: AiOrderOrigin,
+  march?: March,
 ): boolean {
-  const accepted = startPlayerWalk(world, ctx, command);
+  const accepted = startPlayerWalk(world, ctx, command, { march });
   if (accepted) recordAiOrder(world, command.entity, origin);
   return accepted;
 }
 
-/** Issue either flavour of the player's walk order; the command's `kind` decides which. */
+/** Issue either flavour of the player's walk order; the command's `kind` decides which. `march` is the band
+ *  the order was given to. */
 function startPlayerWalk(
   world: World,
   ctx: SystemContext,
   command: Extract<Command, { kind: 'moveUnit' | 'attackMoveUnit' }>,
-  { confined = true }: { readonly confined?: boolean } = {},
+  { confined = true, march }: { readonly confined?: boolean; readonly march?: March | undefined } = {},
 ): boolean {
   const terrain = ctx.terrain;
   if (terrain === undefined) return false; // mapless sim: no cells to navigate over
@@ -266,8 +270,9 @@ function startPlayerWalk(
 
   // An attack-move walk carries its destination on the order itself: a fight overwrites the MoveGoal with
   // chase destinations, so the march would otherwise have nothing left to resume toward.
-  const order: { attackMove?: AttackMoveMarch; scripted?: true } = {
+  const order: { attackMove?: AttackMoveMarch; march?: March; scripted?: true } = {
     ...(command.kind === 'attackMoveUnit' ? { attackMove: { goal, resume: false, blockedUntil: 0 } } : {}),
+    ...(march === undefined ? {} : { march: { ...march } }),
     ...(confined ? {} : { scripted: true }),
   };
 
@@ -300,12 +305,10 @@ export const playerOrderSystem: System = (world, ctx) => {
     const march = order.attackMove;
     if (order.pendingGoal !== undefined) {
       if (world.has(e, CurrentAtomic)) continue; // still setting the load down - the walk waits
-      world.add(e, MoveGoal, { cell: order.pendingGoal });
-      // Clear pendingGoal so this becomes an ordinary en-route order, keeping any march.
-      world.add(e, PlayerOrder, {
-        ...(march === undefined ? {} : { attackMove: march }),
-        ...(order.scripted === true ? { scripted: true } : {}),
-      });
+      // Without its pendingGoal this becomes an ordinary en-route order.
+      const { pendingGoal, ...enRoute } = order;
+      world.add(e, MoveGoal, { cell: pendingGoal });
+      world.add(e, PlayerOrder, enRoute);
       continue;
     }
     if (march !== undefined && world.has(e, Engagement)) {

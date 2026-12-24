@@ -78,11 +78,11 @@ export function geometry(sim: Simulation, members: readonly { entity: Entity; x:
     bucket.push(p);
     buckets.set(key, bucket);
   }
-  const arrived = members.filter(({ entity, x, y }) => {
-    const p = sim.world.get(entity, Position),
-      goal = positionOfNode(x, y);
-    return p.x === goal.x && p.y === goal.y;
-  }).length;
+  // Men of one band trade places, so a man has arrived on any of them; `exactStacked` shows a shared one.
+  const places = new Set(members.map(({ x, y }) => pointKey(positionOfNode(x, y))));
+  const arrived = members.filter(({ entity }) =>
+    places.has(pointKey(sim.world.get(entity, Position))),
+  ).length;
   const walking = members.filter(({ entity }) => sim.world.has(entity, PathFollow)).length;
   return {
     tick: sim.tick,
@@ -92,12 +92,15 @@ export function geometry(sim: Simulation, members: readonly { entity: Entity; x:
     walking,
     pending: members.filter(({ entity }) => sim.world.has(entity, PathRequest)).length,
     arrived,
-    stoppedAway: members.filter(({ entity, x, y }) => {
-      const p = sim.world.get(entity, Position),
-        goal = positionOfNode(x, y);
-      return !sim.world.has(entity, PathFollow) && (p.x !== goal.x || p.y !== goal.y);
-    }).length,
+    stoppedAway: members.filter(
+      ({ entity }) =>
+        !sim.world.has(entity, PathFollow) && !places.has(pointKey(sim.world.get(entity, Position))),
+    ).length,
   };
+}
+
+function pointKey(p: { readonly x: number; readonly y: number }): string {
+  return `${p.x},${p.y}`;
 }
 
 export function translated(

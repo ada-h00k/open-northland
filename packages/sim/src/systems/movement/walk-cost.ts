@@ -61,6 +61,13 @@ export function walkStepTicks(roughness: number, m: WalkStepModifiers): number {
   return Math.max(cost, MIN_STEP_TICKS);
 }
 
+/** The ticks ground of `roughness` adds to a step on a road, for a walker who pays `penaltyPct` percent of a
+ *  step's penalties. */
+export function roughGroundTicks(roughness: number, penaltyPct: number): number {
+  const past = Math.max(0, roughness - ROAD_RESISTANCE);
+  return Math.ceil((ROUGHNESS_TICKS_PER_LEVEL * past * penaltyPct) / FULL_STEP_PENALTY_PCT);
+}
+
 /** The per-step state {@link walkStepTicks} paces by, read once when the step starts. */
 export interface WalkStepModifiers {
   /** A live (unspent) pair of boots in the boots slot. */

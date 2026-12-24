@@ -25,6 +25,7 @@ import {
 } from '../../../src/index.js';
 import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { buildingBodyNodes } from '../../../src/systems/conflict/target-node.js';
+import { SIGHT_RADIUS_NODES } from '../../../src/systems/conflict/targeting.js';
 import { MILITARY_MODE, type MilitaryMode } from '../../../src/systems/readviews/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -533,6 +534,32 @@ describe('a group attack order on a building with a real body', () => {
     const stands = new Set(army.map((e) => nodeOf(sim, e)).map((n) => `${n.hx},${n.hy}`));
     return ring.filter((n) => stands.has(`${n.hx},${n.hy}`));
   }
+
+  it('marches on one far off several abreast, and nobody stops on the way for a place at it', () => {
+    const FAR = { width: 120, height: 60 };
+    const HALFWAY_X = 50;
+    const { sim, terrain } = crowdSim(grassNodeMap(FAR.width, FAR.height));
+    const keep = fortAt(sim, { hx: 96, hy: 26 }, KEEP);
+    const body = bodyOf(sim, terrain, keep);
+    const army = attackersFrom(sim, { hx: 8, hy: 24 }, 40, 5);
+    orderAttack(sim, army, keep);
+    sim.step();
+
+    const rows = new Set<number>();
+    let stops = 0;
+    for (let tick = 0; tick < 700; tick++) {
+      sim.step();
+      for (const e of army) {
+        const at = nodeOf(sim, e);
+        if (reachTo(at, body) <= SIGHT_RADIUS_NODES) continue;
+        if (!sim.world.has(e, PathFollow)) stops++;
+        if (at.hx === HALFWAY_X) rows.add(at.hy);
+      }
+    }
+    expect(stops).toBe(0);
+    expect(rows.size).toBeGreaterThanOrEqual(4);
+    expect(army.some((e) => reachTo(nodeOf(sim, e), body) <= SIGHT_RADIUS_NODES)).toBe(true);
+  });
 
   it('mans every face of a body round it and holds the rest waiting, one man to a node', () => {
     const { sim, terrain } = crowdSim(grassNodeMap(WIDTH, HEIGHT));

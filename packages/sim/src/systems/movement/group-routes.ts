@@ -5,7 +5,6 @@ import {
   corridorBoxGap,
   corridorIndexOf,
   followCorridor,
-  joinCorridor,
   type NodeStops,
   type SearchStats,
 } from '../../nav/pathfinding/index.js';
@@ -81,12 +80,10 @@ export interface LiveBand {
 }
 
 /**
- * One tick's group-move routes. The lowest-id member routes in full. Others prefer independently
- * checked straight lanes, then parallel obstacle detours, then short joins to that corridor. A member no
- * route serves searches on its own, ending on the first shared route its search settles a node of and
- * following that route from there, and offers the result, so a full search is run for the army's first
- * band alone and a search onto its route for every further one. Every member routes in the same tick. A
- * group has no id of its own: compatible terrain resistance and the walk overlay are what permit sharing.
+ * One tick's group-move routes, so an army's search is run in full once. A band's guide (`march/plan.ts`) or
+ * a man who marches with none searches on his own, ending on the first shared route his search settles a
+ * node of and following that route from there, and offers the result to the ones after him. Every member
+ * routes in the same tick.
  */
 export class GroupRoutes {
   private readonly routes: GroupRoute[] = [];
@@ -111,37 +108,6 @@ export class GroupRoutes {
     this.live.length = 0;
     this.liveRead.clear();
     this.lanes.reset();
-  }
-
-  /** A clear lane or a route borrowing a nearby detour, or null to search independently. */
-  borrow(blocked: BlockOverlay, start: NodeId, goal: NodeId, stats: SearchStats): NodeId[] | null {
-    for (const route of this.routes) {
-      if (route.blocked !== blocked) continue;
-      const direct = this.lanes.direct(blocked, start, goal, route.meanWeight);
-      if (direct !== null) return direct;
-      const translated = this.lanes.translated(
-        blocked,
-        route.path,
-        start,
-        goal,
-        route.meanWeight,
-        GROUP_AREA_RADIUS_NODES,
-      );
-      if (translated !== null) return translated;
-      const joined = joinCorridor(
-        this.terrain,
-        route.path,
-        start,
-        goal,
-        blocked,
-        stats,
-        GROUP_AREA_RADIUS_NODES,
-        'land',
-        MEETING_EXIT,
-      );
-      if (joined !== null) return this.lanes.departEarly(blocked, joined, goal, route.meanWeight);
-    }
-    return null;
   }
 
   /**
@@ -210,8 +176,7 @@ export class GroupRoutes {
 
   /**
    * Take in the routes `band` still walks under `blocked`, read once per drain, overlay and band, for
-   * {@link meetingStops} alone: a member ordered after its band left ends its search on one of them.
-   * The cheaper lanes and joins keep to this drain's routes, whose number the army's bands bound.
+   * {@link meetingStops}: a member ordered after its band left ends its search on one of them.
    */
   offerLive(blocked: BlockOverlay, band: LiveBand): void {
     let read = this.liveRead.get(blocked);

@@ -111,7 +111,9 @@ describe('atomic army orders', () => {
       expect(sim.world.get(entity, MoveGoal).cell).toBe(
         sim.terrain?.nodeAtClamped(first[i]?.x ?? 0, first[i]?.y ?? 0),
       );
-      expect(sim.world.get(entity, OrderQueue).orders).toEqual([{ kind: 'attackMoveUnit', ...next[i] }]);
+      expect(sim.world.get(entity, OrderQueue).orders).toMatchObject([
+        { kind: 'attackMoveUnit', ...next[i] },
+      ]);
     }
     sim.enqueue(playerCommand(P0, { kind: 'moveUnitGroup', members: next }));
     sim.step();
