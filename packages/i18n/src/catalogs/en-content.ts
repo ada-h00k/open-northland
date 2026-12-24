@@ -35,6 +35,7 @@ export const enContent = {
     broadsword: 'Longsword Fighter',
     bow: 'Short Bow Archer',
     longbow: 'Longbow Archer',
+    crossbow: 'Crossbowman',
   },
   category: {
     basic: 'Basic',
@@ -156,6 +157,7 @@ export const enContent = {
     armor_plate: 'Plate Armour',
     bow_short: 'Short Bow',
     bow_long: 'Longbow',
+    crossbow: 'Crossbow',
     spear_wooden: 'Wooden Spear',
     spear_iron: 'Iron Spear',
     sword_short: 'Shortsword',

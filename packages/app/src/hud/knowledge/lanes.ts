@@ -67,6 +67,7 @@ export const GOOD_LANES: readonly Lane[] = [
         t('armor_plate'),
         t('javelin'),
         t('throwing_axe'),
+        t('crossbow'),
       ),
     ],
   },

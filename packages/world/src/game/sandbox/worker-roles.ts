@@ -4,13 +4,13 @@ import {
   GATHERERS,
 } from '@open-northland/content/catalog/ids/index';
 import {
+  isSoldierJob,
   JOB_ARCHER,
   JOB_ARCHER_LONG,
   JOB_CARRIER,
   JOB_IDLE,
   JOB_SOLDIER,
-  SOLDIER_JOB_MAX,
-  SOLDIER_JOB_MIN,
+  JOB_SOLDIER_CROSSBOW,
 } from '@open-northland/content/catalog/jobs';
 import type { BuildingType } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
@@ -26,9 +26,14 @@ const GATHERER_JOB_TYPES: ReadonlySet<number> = new Set([
 ]);
 
 /** The towers' posts (`logicworker 40/41`): the soldier's, his bow beside it, whom a post and a settler
- *  name by his trade, and the two bow classes he is played as there, which the post's drawn job and a
- *  played job name. */
-const GARRISON_JOB_TYPES: ReadonlySet<number> = new Set([JOB_SOLDIER, JOB_ARCHER, JOB_ARCHER_LONG]);
+ *  name by his trade, and the bow classes he is played as there, which the post's drawn job and a played
+ *  job name. The crossbowman shares the long bowman's (`postingJobOf`). */
+const GARRISON_JOB_TYPES: ReadonlySet<number> = new Set([
+  JOB_SOLDIER,
+  JOB_ARCHER,
+  JOB_ARCHER_LONG,
+  JOB_SOLDIER_CROSSBOW,
+]);
 
 /**
  * Whether right-clicking this building means "train this one" rather than "put him to work here". Only
@@ -72,8 +77,7 @@ export function assignmentPriority(slots: readonly { readonly jobType: number }[
 /** Keyed on the settler's fighting class rather than on the archer ids alone, so a swordsman aimed at a
  *  tower, or any soldier aimed at a storehouse, is refused instead of re-traded. */
 function isFighterJobType(currentJob: number): boolean {
-  const soldier = canonicalJobType(currentJob);
-  return soldier >= SOLDIER_JOB_MIN && soldier <= SOLDIER_JOB_MAX;
+  return isSoldierJob(canonicalJobType(currentJob));
 }
 
 /**

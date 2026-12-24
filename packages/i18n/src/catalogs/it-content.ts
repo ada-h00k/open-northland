@@ -35,6 +35,7 @@ export const itContent = {
     broadsword: 'Spadaccino con spada lunga',
     bow: 'Arciere',
     longbow: 'Arciere con arco lungo',
+    crossbow: 'Balestriere',
   },
   category: {
     basic: 'Base',
@@ -155,6 +156,7 @@ export const itContent = {
     armor_plate: 'Armatura di piastre',
     bow_short: 'Arco corto',
     bow_long: 'Arco lungo',
+    crossbow: 'Balestra',
     spear_wooden: 'Lancia di legno',
     spear_iron: 'Lancia di ferro',
     sword_short: 'Spada corta',

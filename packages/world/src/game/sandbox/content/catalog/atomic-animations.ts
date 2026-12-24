@@ -20,6 +20,8 @@ import {
   BROADSWORD_SWING_LENGTH,
   CATAPULT_SHOT_FRAME,
   CATAPULT_SHOT_LENGTH,
+  CROSSBOW_RELEASE_FRAME,
+  CROSSBOW_SHOT_LENGTH,
   FIST_HIT_FRAME,
   FIST_SWING_LENGTH,
   LONG_BOW_DRAW_LENGTH,
@@ -216,6 +218,7 @@ export function buildSandboxAtomicAnimations(): readonly object[] {
     swingClip('viking_hunter_attack', HUNTER_BOW_DRAW_LENGTH, HUNTER_BOW_RELEASE_FRAME, WORK_DRAIN_VALUE),
     workClip('viking_hunter_harvest_cadaver', HUNTER_HARVEST_CADAVER_LENGTH),
     swingClip('viking_bow_long_attack', LONG_BOW_DRAW_LENGTH, LONG_BOW_RELEASE_FRAME),
+    swingClip('viking_crossbow_attack', CROSSBOW_SHOT_LENGTH, CROSSBOW_RELEASE_FRAME),
     ...Object.entries(NATION_SOLDIER_SWINGS).flatMap(([nation, swings]) =>
       SWING_CLASSES.map((swing) =>
         swingClip(soldierSwingClip(nation, swing), swings[swing].length, swings[swing].hit),

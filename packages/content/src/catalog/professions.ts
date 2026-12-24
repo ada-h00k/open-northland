@@ -1,5 +1,6 @@
 import { categoryLabel, type Messages, professionLabel } from '@open-northland/i18n';
 import {
+  isSoldierJob,
   JOB_ARMORER,
   JOB_BAKER,
   JOB_BREEDER,
@@ -24,16 +25,13 @@ import {
   JOB_SOLDIER,
   JOB_TAILOR,
   JOB_TRADER,
-  SOLDIER_JOB_MAX,
-  SOLDIER_JOB_MIN,
 } from './jobs.js';
 
 /**
  * The committed profession roster, transcribed from `Data/logic/jobtypes.ini` `[jobtype]` records: what
- * the picker offers and which job each row assigns. The soldier band (31..41) collapses to one
- * profession, since a soldier's class is its weapon, and collecting is the single `collector` (8), the
- * original's one outdoor gatherer. Life stages, animals, vehicles and heroes (1..6, 42..55) are not
- * professions.
+ * the picker offers and which job each row assigns. The soldier's jobs collapse to one profession, since
+ * a soldier's class is its weapon, and collecting is the single `collector` (8), the original's one
+ * outdoor gatherer. Life stages, animals, vehicles and heroes (1..6, 42..55) are not professions.
  */
 
 /** The picker's ordered groups. */
@@ -50,12 +48,6 @@ export interface ProfessionDef {
   readonly goods?: readonly string[];
   /** The `jobtypes.ini` record this row transcribes. */
   readonly source: string;
-}
-
-/** True for any job in the `jobtypes.ini` soldier band (31..41). The band is catalog policy rather than
- *  the sim's content-derived role, so it also labels classes the running content may not declare. */
-export function isSoldierJob(jobType: number): boolean {
-  return jobType >= SOLDIER_JOB_MIN && jobType <= SOLDIER_JOB_MAX;
 }
 
 /** The complete roster in picker order; `pickerEntries` inserts a header wherever the category changes. */
@@ -247,7 +239,7 @@ export const PROFESSIONS: readonly ProfessionDef[] = [
   },
 ];
 
-/** The whole soldier band's label, resolved at module load so a roster edit dropping it fails loudly. */
+/** Every soldier job's label, resolved at module load so a roster edit dropping it fails loudly. */
 const SOLDIER_PROFESSION = professionByKey('soldier');
 
 function professionByKey(key: ProfessionDef['key']): ProfessionDef {
@@ -257,7 +249,7 @@ function professionByKey(key: ProfessionDef['key']): ProfessionDef {
 }
 
 /**
- * The profession a job belongs to. Any soldier-band job resolves to the one soldier profession;
+ * The profession a job belongs to. Any soldier job resolves to the one soldier profession;
  * `undefined` for a job off the roster, which the caller labels itself.
  */
 export function professionDefForJob(jobType: number | undefined): ProfessionDef | undefined {

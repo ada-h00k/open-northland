@@ -46,6 +46,7 @@ import {
   JOB_JOINER,
   JOB_SCOUT,
   JOB_SOLDIER_BROADSWORD,
+  JOB_SOLDIER_CROSSBOW,
   JOB_SOLDIER_SPEAR,
   JOB_SOLDIER_SWORD,
   JOB_SOLDIER_UNARMED,
@@ -127,6 +128,7 @@ const SWING_JOBS: Readonly<Record<SwingClass, number>> = {
   broadsword: JOB_SOLDIER_BROADSWORD,
   bow: JOB_ARCHER,
   bow_long: JOB_ARCHER_LONG,
+  crossbow: JOB_SOLDIER_CROSSBOW,
 };
 
 /** `nation`'s soldier attack bindings: each class's job swings that nation's clip of the class. */
@@ -219,6 +221,7 @@ export function buildSandboxTribes(extras: SandboxContentExtras): Map<number, Sa
       { jobType: JOB_SOLDIER_BROADSWORD, atomicId: ATTACK_ATOMIC, animation: 'viking_broadsword_attack' },
       { jobType: JOB_ARCHER, atomicId: ATTACK_ATOMIC, animation: 'viking_bow_attack' },
       { jobType: JOB_ARCHER_LONG, atomicId: ATTACK_ATOMIC, animation: 'viking_bow_long_attack' },
+      { jobType: JOB_SOLDIER_CROSSBOW, atomicId: ATTACK_ATOMIC, animation: 'viking_crossbow_attack' },
       { jobType: JOB_HUNTER, atomicId: ATTACK_ATOMIC, animation: 'viking_hunter_attack' },
       { jobType: JOB_VEHICLE_CATAPULT, atomicId: ATTACK_ATOMIC, animation: CATAPULT_ANIMATION },
       {

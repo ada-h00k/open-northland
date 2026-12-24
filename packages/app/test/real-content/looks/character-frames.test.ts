@@ -14,7 +14,7 @@ import {
   JOB_SOLDIER_SPEAR_WOODEN,
   JOB_SOLDIER_UNARMED,
   JOB_TRADER,
-  SOLDIER_JOB_MAX,
+  SOLDIER_JOBS,
 } from '@open-northland/content/catalog/jobs';
 import { humanSequences } from '@open-northland/content/ir/joins';
 import type { ContentIr } from '@open-northland/content/ir/rows';
@@ -47,9 +47,9 @@ const WERESNAKE = 5;
 const WEREWOLF = 6;
 const DRAGON = 42;
 const FACINGS = 8;
-/** Every weapon-carrying soldier and hero job: the soldier band past the unarmed base, then the armed heroes. */
+/** Every weapon-carrying soldier and hero job: the soldier's jobs past the unarmed base, then the armed heroes. */
 const ARMED_JOBS: readonly number[] = [
-  ...Array.from({ length: SOLDIER_JOB_MAX - JOB_SOLDIER_UNARMED }, (_, i) => JOB_SOLDIER_UNARMED + 1 + i),
+  ...[...SOLDIER_JOBS].filter((job) => job !== JOB_SOLDIER_UNARMED),
   ...Array.from({ length: JOB_HEROINE_BOW - JOB_HERO_UNARMED }, (_, i) => JOB_HERO_UNARMED + 1 + i),
 ];
 

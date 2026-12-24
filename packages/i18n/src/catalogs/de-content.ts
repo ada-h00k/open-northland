@@ -35,6 +35,7 @@ export const deContent = {
     broadsword: 'Langschwertträger',
     bow: 'Kurzbogenschütze',
     longbow: 'Langbogenschütze',
+    crossbow: 'Armbrustschütze',
   },
   category: {
     basic: 'Grundlegend',
@@ -154,6 +155,7 @@ export const deContent = {
     armor_plate: 'Plattenrüstung',
     bow_short: 'Kurzbogen',
     bow_long: 'Langbogen',
+    crossbow: 'Armbrust',
     spear_wooden: 'Holzspeer',
     spear_iron: 'Eisenspeer',
     sword_short: 'Kurzschwert',

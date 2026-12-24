@@ -95,6 +95,7 @@ const SOLDIER_ORDER: readonly string[] = [
   'long_sword',
   'short_bow',
   'long_bow',
+  'crossbow',
   'catapult',
 ];
 const CIVILIAN_ORDER: readonly string[] = ['woman_fist', 'hunter_bow', 'house_bow'];

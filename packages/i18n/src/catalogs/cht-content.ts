@@ -35,6 +35,7 @@ export const chtContent = {
     broadsword: '長劍兵',
     bow: '短弓手',
     longbow: '長弓手',
+    crossbow: '弩手',
   },
   category: {
     basic: '基本',
@@ -155,6 +156,7 @@ export const chtContent = {
     armor_plate: '板甲',
     bow_short: '短弓',
     bow_long: '長弓',
+    crossbow: '弩',
     spear_wooden: '木矛',
     spear_iron: '鐵矛',
     sword_short: '短劍',

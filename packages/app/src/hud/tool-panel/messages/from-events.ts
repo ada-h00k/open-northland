@@ -1,4 +1,5 @@
-import { isSoldierJob, professionDefForJob } from '@open-northland/content/catalog/professions';
+import { isSoldierJob } from '@open-northland/content/catalog/jobs';
+import { professionDefForJob } from '@open-northland/content/catalog/professions';
 import { entityById, type HalfCellNode, type SimEvent, type WorldSnapshot } from '@open-northland/sim';
 import {
   isAnimalForm,

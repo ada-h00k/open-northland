@@ -4,6 +4,7 @@ import {
   JOB_ARCHER,
   JOB_ARCHER_LONG,
   JOB_SOLDIER_BROADSWORD,
+  JOB_SOLDIER_CROSSBOW,
   JOB_SOLDIER_SPEAR,
   JOB_SOLDIER_SPEAR_WOODEN,
   JOB_SOLDIER_SWORD,
@@ -30,6 +31,7 @@ export const SOLDIER_CLASS_OF_JOB: ReadonlyMap<
   [JOB_SOLDIER_BROADSWORD, { soldierClass: 'soldier_sword_long', family: 'sword' }],
   [JOB_ARCHER, { soldierClass: 'soldier_bow_short', family: 'bow' }],
   [JOB_ARCHER_LONG, { soldierClass: 'soldier_bow_long', family: 'bow' }],
+  [JOB_SOLDIER_CROSSBOW, { soldierClass: 'soldier_crossbow', family: 'bow' }],
 ]);
 
 /** The soldiers' extracted weapon families (`weapons.ini` main type), independent of their tier. */

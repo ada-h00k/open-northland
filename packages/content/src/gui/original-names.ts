@@ -7,8 +7,8 @@ import {
   type NameOverlay,
 } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
-import { JOB_ARCHER, JOB_ARCHER_LONG, JOB_CIVILIST, JOB_WOMAN } from '../catalog/jobs.js';
-import { isSoldierJob, PROFESSIONS } from '../catalog/professions.js';
+import { isSoldierJob, JOB_ARCHER, JOB_ARCHER_LONG, JOB_CIVILIST, JOB_WOMAN } from '../catalog/jobs.js';
+import { PROFESSIONS } from '../catalog/professions.js';
 import { SOLDIER_CLASS_OF_JOB } from '../catalog/soldier-classes.js';
 import { WEAPON_XP_KEY_BY_TYPE } from '../catalog/weapon-experience.js';
 import { type GuiStrings, loadGuiStrings } from './gfx.js';

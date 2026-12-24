@@ -1,4 +1,4 @@
-import { JOB_HERO_UNARMED, SOLDIER_JOB_MAX, SOLDIER_JOB_MIN } from '@open-northland/content/catalog/jobs';
+import { isSoldierJob, JOB_HERO_UNARMED } from '@open-northland/content/catalog/jobs';
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { ArticleDataBlock } from '@open-northland/i18n/knowledge/article';
 import { systems } from '@open-northland/sim';
@@ -243,9 +243,8 @@ function armour(context: KnowledgeContext): HTMLElement {
 function jobs({ base }: KnowledgeContext): HTMLElement {
   const copy = messages().knowledge.mechanics;
   // A soldier's kind follows the weapon he takes, so the soldier jobs' requirements are left out.
-  const isSoldier = (typeId: number): boolean => typeId >= SOLDIER_JOB_MIN && typeId <= SOLDIER_JOB_MAX;
   const rows = base.jobs.filter(
-    (j) => j.requirements.length > 0 && j.typeId < JOB_HERO_UNARMED && !isSoldier(j.typeId),
+    (j) => j.requirements.length > 0 && j.typeId < JOB_HERO_UNARMED && !isSoldierJob(j.typeId),
   );
   const course = mostShared(
     rows.flatMap((j) =>

@@ -20,6 +20,7 @@ const TAKE_NUMBER = /_?\d+$/;
 const BOW_PREFIXES: Readonly<Record<string, string>> = {
   human_man_Warrior_Shortbow_walk: 'human_man_Warrior_Shortbow',
   human_man_Warrior_Longbow_walk: 'human_man_Warrior_Longbow',
+  human_man_Warrior_Crossbow_walk: 'human_man_Warrior_Crossbow',
 };
 
 /** Unbound artwork must have matching heads; keep the existing clips on incomplete tribe sheets. */

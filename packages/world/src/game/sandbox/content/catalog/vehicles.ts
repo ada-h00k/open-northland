@@ -10,7 +10,9 @@ import {
   VEHICLE_SHIP_SMALL,
 } from '@open-northland/content/catalog/ids/index';
 import {
+  isSoldierJob,
   JOB_CARRIER,
+  JOB_HERO_UNARMED,
   JOB_HEROINE_BOW,
   JOB_SOLDIER_UNARMED,
   JOB_TRADER,
@@ -32,8 +34,10 @@ export function buildSandboxVehicles(
   jobTypes: readonly number[],
 ): VehicleType[] {
   const cargoGoods = goods.map((g) => g.typeId).filter((id) => id !== GOOD_NONE);
-  const adults = jobTypes.filter((job) => job >= JOB_WOMAN && job <= JOB_HEROINE_BOW);
-  const fighters = jobTypes.filter((job) => job >= JOB_SOLDIER_UNARMED && job <= JOB_HEROINE_BOW);
+  const adults = jobTypes.filter((job) => (job >= JOB_WOMAN && job <= JOB_HEROINE_BOW) || isSoldierJob(job));
+  const fighters = jobTypes.filter(
+    (job) => isSoldierJob(job) || (job >= JOB_HERO_UNARMED && job <= JOB_HEROINE_BOW),
+  );
   const haulers = jobTypes.filter((job) => job === JOB_TRADER || job === JOB_CARRIER);
   const jobOf = (typeId: number): number => typeId + VEHICLE_JOB_OFFSET;
   const cartJobs = [jobOf(VEHICLE_HANDCART), jobOf(VEHICLE_OXCART)];

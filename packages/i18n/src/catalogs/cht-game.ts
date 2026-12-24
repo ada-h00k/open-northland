@@ -1084,6 +1084,7 @@ export const chtGame = {
         soldier_sword_long: '長劍兵',
         soldier_bow_short: '短弓手',
         soldier_bow_long: '長弓手',
+        soldier_crossbow: '弩手',
       },
       soldierClass: {
         soldier_unarmed: '徒手士兵',
@@ -1093,6 +1094,7 @@ export const chtGame = {
         soldier_sword_long: '長劍兵',
         soldier_bow_short: '短弓手',
         soldier_bow_long: '長弓手',
+        soldier_crossbow: '弩手',
       },
       roles: { hero: '英雄', civilian: '平民', woman: '婦女', child: '兒童' },
       role: { hero: '英雄', civilian: '平民', woman: '婦女' },

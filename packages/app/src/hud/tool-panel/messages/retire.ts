@@ -1,5 +1,4 @@
-import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
-import { isSoldierJob } from '@open-northland/content/catalog/professions';
+import { isSoldierJob, JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
 import { entityById, ONE, systems, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import {
   assistantBarracksOf,

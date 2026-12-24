@@ -35,6 +35,7 @@ export const plContent = {
     broadsword: 'Miecznik (długi miecz)',
     bow: 'Łucznik',
     longbow: 'Łucznik (długi łuk)',
+    crossbow: 'Kusznik',
   },
   category: {
     basic: 'Podstawowe',
@@ -154,6 +155,7 @@ export const plContent = {
     armor_plate: 'Zbroja Płytowa',
     bow_short: 'Krótki Łuk',
     bow_long: 'Długi Łuk',
+    crossbow: 'Kusza',
     spear_wooden: 'Drewniana Włócznia',
     spear_iron: 'Żelazna Włócznia',
     sword_short: 'Krótki Miecz',

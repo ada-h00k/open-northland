@@ -7,14 +7,13 @@ import {
   ANIMAL_TRIBE_WOLVES,
 } from './animal-tribes.js';
 import {
+  isSoldierJob,
   JOB_BREEDER,
   JOB_FARMER,
   JOB_SOLDIER_BROADSWORD,
   JOB_SOLDIER_SPEAR,
   JOB_SOLDIER_SPEAR_WOODEN,
   JOB_SOLDIER_UNARMED,
-  SOLDIER_JOB_MAX,
-  SOLDIER_JOB_MIN,
 } from './jobs.js';
 
 export const MONSTER_TRIBE_WERESNAKE = 5;
@@ -80,7 +79,7 @@ export const SANDBOX_SPECIES: readonly SpeciesType[] = SANDBOX_MONSTER_TRIBES.fl
       id: species,
       tribe: typeId,
       playedJob: jobType,
-      fights: jobType >= SOLDIER_JOB_MIN && jobType <= SOLDIER_JOB_MAX,
+      fights: isSoldierJob(jobType),
       ...rules,
     }));
   },

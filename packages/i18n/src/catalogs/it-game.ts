@@ -1162,6 +1162,7 @@ export const itGame = {
         soldier_sword_long: 'Soldati con spada lunga',
         soldier_bow_short: 'Arcieri con arco corto',
         soldier_bow_long: 'Arcieri con arco lungo',
+        soldier_crossbow: 'Balestrieri',
       },
       soldierClass: {
         soldier_unarmed: 'Soldato',
@@ -1171,6 +1172,7 @@ export const itGame = {
         soldier_sword_long: 'Soldato con spada lunga',
         soldier_bow_short: 'Arciere con arco corto',
         soldier_bow_long: 'Arciere con arco lungo',
+        soldier_crossbow: 'Balestriere',
       },
       roles: { hero: 'Eroi', civilian: 'Civili', woman: 'Donne', child: 'Bambini' },
       role: { hero: 'Eroe', civilian: 'Civile', woman: 'Donna' },

@@ -46,6 +46,7 @@ import {
   JOB_HUNTER,
   JOB_SCOUT,
   JOB_SOLDIER_BROADSWORD,
+  JOB_SOLDIER_CROSSBOW,
   JOB_SOLDIER_SPEAR,
   JOB_SOLDIER_SPEAR_WOODEN,
   JOB_SOLDIER_SWORD,
@@ -430,6 +431,21 @@ export const CHARACTER_SPECS = {
       [OPEN_CHEST_ATOMIC]: { seq: 'human_man_Warrior_Longbow_pick_up' },
     },
   },
+  // Our data pack's class. A tribe that draws no crossbowman shows its long bowman, clips and all.
+  'warrior-crossbow': {
+    gfxJobs: [JOB_SOLDIER_CROSSBOW, JOB_ARCHER_LONG, JOB_SOLDIER_UNARMED],
+    logicJob: JOB_SOLDIER_CROSSBOW,
+    walkSeq: 'human_man_Warrior_Crossbow_walk',
+    waitSeq: 'human_man_Warrior_Crossbow_wait',
+    attack: 'human_man_Warrior_Crossbow_attack',
+    atomics: {
+      [EAT_ATOMIC]: { seq: 'human_man_Warrior_Crossbow_eat' },
+      [SLEEP_ATOMIC]: { seq: 'human_man_Warrior_Crossbow_sleep' },
+      [STORE_PICKUP_ATOMIC]: { seq: 'human_man_Warrior_Crossbow_pick_up' },
+      [STORE_PILEUP_ATOMIC]: { seq: 'human_man_Warrior_Crossbow_pick_up' },
+      [OPEN_CHEST_ATOMIC]: { seq: 'human_man_Warrior_Crossbow_pick_up' },
+    },
+  },
   // Hero bodies carry their arms in the authored bob set. Every clip name comes from this tribe's rows for
   // the hero's job or, where it authors none, its soldier class down the `baseJob` chain; the soldier
   // entries are the bodies a tribe without a hero record falls back to and the classes its clips resolve
@@ -485,6 +501,7 @@ export const ADULT_CHARACTER_BY_JOB: Readonly<Record<number, CharacterSpecId>> =
   [JOB_SOLDIER_BROADSWORD]: 'warrior-broadsword',
   [JOB_ARCHER]: 'warrior-shortbow',
   [JOB_ARCHER_LONG]: 'warrior-longbow',
+  [JOB_SOLDIER_CROSSBOW]: 'warrior-crossbow',
   [JOB_HERO_UNARMED]: 'hero-unarmed',
   [JOB_HERO_SPEAR]: 'hero-spear',
   [JOB_HERO_SWORD]: 'hero-sword',
@@ -510,6 +527,7 @@ export const HERO_LOOK_JOBS: readonly number[] = [
 export const WARRIOR_SPEC_BY_WEAPON_GOOD_SLUG: Readonly<Record<string, CharacterSpecId>> = {
   bow_short: 'warrior-shortbow',
   bow_long: 'warrior-longbow',
+  crossbow: 'warrior-crossbow',
   spear_wooden: 'warrior-spear',
   spear_iron: 'warrior-spear-iron',
   sword_short: 'warrior-sword',
@@ -528,6 +546,7 @@ export const WARRIOR_JOBS: readonly number[] = [
   JOB_SOLDIER_BROADSWORD,
   JOB_ARCHER,
   JOB_ARCHER_LONG,
+  JOB_SOLDIER_CROSSBOW,
 ];
 
 /**

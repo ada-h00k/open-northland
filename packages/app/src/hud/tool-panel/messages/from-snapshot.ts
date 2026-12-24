@@ -1,6 +1,5 @@
 import { canonicalJobType } from '@open-northland/content/catalog/ids/index';
-import { JOB_TRADER } from '@open-northland/content/catalog/jobs';
-import { isSoldierJob } from '@open-northland/content/catalog/professions';
+import { isSoldierJob, JOB_TRADER } from '@open-northland/content/catalog/jobs';
 import { isIndoorSettler } from '@open-northland/render/data';
 import {
   entityById,

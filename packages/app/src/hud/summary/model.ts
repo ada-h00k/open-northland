@@ -1,5 +1,6 @@
 import {
   isCivilianJob,
+  isSoldierJob,
   JOB_BABY_FEMALE,
   JOB_BABY_MALE,
   JOB_BUILDER,
@@ -7,8 +8,6 @@ import {
   JOB_CHILD_MALE,
   JOB_HERO_UNARMED,
   JOB_HEROINE_BOW,
-  SOLDIER_JOB_MAX,
-  SOLDIER_JOB_MIN,
 } from '@open-northland/content/catalog/jobs';
 import type { HudModel, HudPeople } from '@open-northland/render';
 import { IDLE_JOB, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
@@ -62,6 +61,7 @@ export const SUMMARY_CATEGORIES: readonly SummaryCategorySpec[] = [
         'sword_long',
         'bow_short',
         'bow_long',
+        'crossbow',
         'spear_wooden',
         'spear_iron',
         'javelin',
@@ -128,10 +128,9 @@ export interface SummaryPopulation {
 const GIRL_JOBS: ReadonlySet<number> = new Set([JOB_BABY_FEMALE, JOB_CHILD_FEMALE]);
 const BOY_JOBS: ReadonlySet<number> = new Set([JOB_BABY_MALE, JOB_CHILD_MALE]);
 
-/** The `jobtypes.ini` soldier band and the named heroes: the people the original lists under its army. */
+/** The soldiers and the named heroes: the people the original lists under its army. */
 export const isMilitaryJob = (jobType: number): boolean =>
-  (jobType >= SOLDIER_JOB_MIN && jobType <= SOLDIER_JOB_MAX) ||
-  (jobType >= JOB_HERO_UNARMED && jobType <= JOB_HEROINE_BOW);
+  isSoldierJob(jobType) || (jobType >= JOB_HERO_UNARMED && jobType <= JOB_HEROINE_BOW);
 
 export function summaryPopulation(model: HudPeople): SummaryPopulation {
   let women = 0;

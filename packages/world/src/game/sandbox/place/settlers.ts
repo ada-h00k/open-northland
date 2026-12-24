@@ -37,6 +37,7 @@ export const ARMED = {
   longSword: soldierWith('sword_long'),
   shortBow: soldierWith('bow_short'),
   longBow: soldierWith('bow_long'),
+  crossbow: soldierWith('crossbow'),
 } as const satisfies Readonly<Record<string, SoldierSpawn>>;
 
 /** The civilian at a stage of life before grown, or a woman: a person of no trade besides a grown man. */

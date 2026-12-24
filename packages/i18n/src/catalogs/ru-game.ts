@@ -1207,6 +1207,7 @@ export const ruGame = {
         soldier_sword_long: 'Воины с длинными мечами',
         soldier_bow_short: 'Стрелки с луками',
         soldier_bow_long: 'Стрелки с длинными луками',
+        soldier_crossbow: 'Арбалетчики',
       },
       soldierClass: {
         soldier_unarmed: 'Солдат',
@@ -1216,6 +1217,7 @@ export const ruGame = {
         soldier_sword_long: 'Воин с длинным мечом',
         soldier_bow_short: 'Стрелок с луком',
         soldier_bow_long: 'Стрелок с длинным луком',
+        soldier_crossbow: 'Арбалетчик',
       },
       roles: {
         hero: 'Герои',

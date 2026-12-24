@@ -1128,6 +1128,7 @@ export const plGame = {
         soldier_sword_long: 'Miecznicy (długi miecz)',
         soldier_bow_short: 'Łucznicy',
         soldier_bow_long: 'Łucznicy (długi łuk)',
+        soldier_crossbow: 'Kusznicy',
       },
       soldierClass: {
         soldier_unarmed: 'Żołnierz bez broni',
@@ -1137,6 +1138,7 @@ export const plGame = {
         soldier_sword_long: 'Miecznik (długi miecz)',
         soldier_bow_short: 'Łucznik',
         soldier_bow_long: 'Łucznik (długi łuk)',
+        soldier_crossbow: 'Kusznik',
       },
       roles: { hero: 'Bohaterowie', civilian: 'Cywile', woman: 'Kobiety', child: 'Dzieci' },
       role: { hero: 'Bohater', civilian: 'Cywil', woman: 'Kobieta' },

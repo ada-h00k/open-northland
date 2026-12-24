@@ -80,6 +80,7 @@ export const GOOD_BALM_HEAL = 176;
 export const GOOD_PARCHMENT = 177;
 export const GOOD_SPICE = 178;
 export const GOOD_THROWING_AXE = 179;
+export const GOOD_CROSSBOW = 183;
 /** The carts, small ship and catapult (`goodtypes.ini` 59/60/61/63): yard-built vehicle goods, never
  *  stocked. */
 export const GOOD_HANDCART = 159;
@@ -87,7 +88,7 @@ export const GOOD_OXCART = 160;
 export const GOOD_SHIP_SMALL = 161;
 export const GOOD_CATAPULT = 163;
 /** The catapult Byzantines build in its place, which the pipeline adds after the shipped goods. */
-export const GOOD_CATAPULT_BYZANTINE = 182;
+export const GOOD_CATAPULT_BYZANTINE = 184;
 
 /** The classification only; the good itself, with its name and icon, lives once in the global catalog. */
 export type EquipGoodSpec = EquipClass & {
@@ -314,6 +315,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
   },
   { typeId: GOOD_BOW_SHORT, id: 'bow_short', category: 'weapon', wears: false },
   { typeId: GOOD_BOW_LONG, id: 'bow_long', category: 'weapon', wears: false },
+  { typeId: GOOD_CROSSBOW, id: 'crossbow', category: 'weapon', wears: false },
   {
     typeId: GOOD_SPEAR_WOODEN,
     id: 'spear_wooden',

@@ -1222,6 +1222,7 @@ export const deGame = {
         soldier_sword_long: 'Langschwertträger',
         soldier_bow_short: 'Kurzbogenschützen',
         soldier_bow_long: 'Langbogenschützen',
+        soldier_crossbow: 'Armbrustschützen',
       },
       soldierClass: {
         soldier_unarmed: 'Soldat',
@@ -1231,6 +1232,7 @@ export const deGame = {
         soldier_sword_long: 'Langschwertträger',
         soldier_bow_short: 'Kurzbogenschütze',
         soldier_bow_long: 'Langbogenschütze',
+        soldier_crossbow: 'Armbrustschütze',
       },
       roles: {
         hero: 'Helden',

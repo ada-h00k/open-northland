@@ -50,6 +50,7 @@ export const SOLDIER_WEAPONS: readonly SoldierWeapon[] = [
   { good: 'sword_long' },
   { good: 'bow_short' },
   { good: 'bow_long' },
+  { good: 'crossbow' },
   { good: 'spear_wooden' },
   { good: 'spear_iron' },
 ];

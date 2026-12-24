@@ -7,13 +7,16 @@ import {
   GOOD_ARMOR_WOOL,
   GOOD_BOW_LONG,
   GOOD_BOW_SHORT,
+  GOOD_CROSSBOW,
   GOOD_SPEAR_IRON,
   GOOD_SPEAR_WOODEN,
   GOOD_SWORD_LONG,
   GOOD_SWORD_SHORT,
   JOB_VEHICLE_CATAPULT,
+  MUNITION_BOLT,
   WEAPON_BROADSWORD,
   WEAPON_CATAPULT,
+  WEAPON_CROSSBOW,
   WEAPON_FISTS,
   WEAPON_HOUSE_BOW,
   WEAPON_HUNTER_BOW,
@@ -28,6 +31,7 @@ import {
   JOB_ARCHER_LONG,
   JOB_HUNTER,
   JOB_SOLDIER_BROADSWORD,
+  JOB_SOLDIER_CROSSBOW,
   JOB_SOLDIER_SPEAR,
   JOB_SOLDIER_SPEAR_WOODEN,
   JOB_SOLDIER_SWORD,
@@ -86,20 +90,26 @@ export const SHORT_BOW_DRAW_LENGTH = 12; // viking_soldier_attack_bow_short
 export const SHORT_BOW_RELEASE_FRAME = 10;
 export const LONG_BOW_DRAW_LENGTH = 28; // viking_soldier_attack_bow_long
 export const LONG_BOW_RELEASE_FRAME = 22;
+/** Our data pack's `<nation>_soldier_attack_crossbow`, the same in every nation. */
+export const CROSSBOW_SHOT_LENGTH = 60;
+export const CROSSBOW_RELEASE_FRAME = 50;
 /** The soldier classes the sandbox binds an attack clip for: bare hands, the iron spear, the short and the
- *  long sword, the short and the long bow. The wooden spear is left out: a swing here lands one blow, while
- *  the pack's Byzantine wooden spear clip lands five over 59 ticks (`byzantine_soldier_attack_spear_wooden`),
- *  so a sandbox wooden spearman swings the fist clip at the wooden spear's damage. */
-export const SWING_CLASSES = ['fist', 'spear', 'sword', 'broadsword', 'bow', 'bow_long'] as const;
+ *  long sword, the short and the long bow, the crossbow. The wooden spear is left out: a swing here lands
+ *  one blow, while the pack's Byzantine wooden spear clip lands five over 59 ticks
+ *  (`byzantine_soldier_attack_spear_wooden`), so a sandbox wooden spearman swings the fist clip at the
+ *  wooden spear's damage. */
+export const SWING_CLASSES = ['fist', 'spear', 'sword', 'broadsword', 'bow', 'bow_long', 'crossbow'] as const;
 export type SwingClass = (typeof SWING_CLASSES)[number];
 /** One soldier attack clip: its length and the frame its blow lands or its arrow leaves on. */
 export interface SoldierSwing {
   readonly length: number;
   readonly hit: number;
 }
+const CROSSBOW_SWING: SoldierSwing = { length: CROSSBOW_SHOT_LENGTH, hit: CROSSBOW_RELEASE_FRAME };
 /** The other civilizations' soldier attack clips, extracted as the vikings' are from each
  *  `<nation>_soldier_attack_*` record (`unarmed`, `spear_iron`, `sword_short`, `sword_long`, `bow_short`,
- *  `bow_long`): every length is the vikings', the hit frames are each nation's own. */
+ *  `bow_long`): every length is the vikings', the hit frames are each nation's own, but for the crossbow's,
+ *  which our pack gives them all alike. */
 export const NATION_SOLDIER_SWINGS: Readonly<Record<string, Readonly<Record<SwingClass, SoldierSwing>>>> = {
   frank: {
     fist: { length: FIST_SWING_LENGTH, hit: 6 },
@@ -108,6 +118,7 @@ export const NATION_SOLDIER_SWINGS: Readonly<Record<string, Readonly<Record<Swin
     broadsword: { length: BROADSWORD_SWING_LENGTH, hit: 16 },
     bow: { length: SHORT_BOW_DRAW_LENGTH, hit: 6 },
     bow_long: { length: LONG_BOW_DRAW_LENGTH, hit: 22 },
+    crossbow: CROSSBOW_SWING,
   },
   byzantine: {
     fist: { length: FIST_SWING_LENGTH, hit: 6 },
@@ -116,6 +127,7 @@ export const NATION_SOLDIER_SWINGS: Readonly<Record<string, Readonly<Record<Swin
     broadsword: { length: BROADSWORD_SWING_LENGTH, hit: 15 },
     bow: { length: SHORT_BOW_DRAW_LENGTH, hit: 6 },
     bow_long: { length: LONG_BOW_DRAW_LENGTH, hit: 22 },
+    crossbow: CROSSBOW_SWING,
   },
   saracen: {
     fist: { length: FIST_SWING_LENGTH, hit: 6 },
@@ -124,6 +136,7 @@ export const NATION_SOLDIER_SWINGS: Readonly<Record<string, Readonly<Record<Swin
     broadsword: { length: BROADSWORD_SWING_LENGTH, hit: 15 },
     bow: { length: SHORT_BOW_DRAW_LENGTH, hit: 9 },
     bow_long: { length: LONG_BOW_DRAW_LENGTH, hit: 22 },
+    crossbow: CROSSBOW_SWING,
   },
   egypt: {
     fist: { length: FIST_SWING_LENGTH, hit: 6 },
@@ -132,6 +145,7 @@ export const NATION_SOLDIER_SWINGS: Readonly<Record<string, Readonly<Record<Swin
     broadsword: { length: BROADSWORD_SWING_LENGTH, hit: 23 },
     bow: { length: SHORT_BOW_DRAW_LENGTH, hit: 6 },
     bow_long: { length: LONG_BOW_DRAW_LENGTH, hit: 22 },
+    crossbow: CROSSBOW_SWING,
   },
 };
 /** The sandbox's name of a soldier attack clip of `nation`'s `swing` class, as the vikings' are named. */
@@ -174,6 +188,23 @@ const HOUSE_BOW_DAMAGE: Readonly<Record<string, number>> = {
   '6': 9,
   '7': 50,
 };
+// The crossbow, our data pack's `weapons.ini` type 22 and our balance: band, bolt speed, the damage columns
+// by target material (bare, wool, leather, chain, plate, vehicle, house, animal, monster) and the hit slow.
+const CROSSBOW_MIN_RANGE = 4;
+const CROSSBOW_MAX_RANGE = 22;
+const BOLT_SPEED = 12;
+const CROSSBOW_DAMAGE: Readonly<Record<string, number>> = {
+  '0': 1700,
+  '1': 950,
+  '2': 1200,
+  '3': 950,
+  '4': 900,
+  '6': 200,
+  '7': 250,
+  '8': 1300,
+  '9': 1700,
+};
+const CROSSBOW_HIT_SLOW = { walkPacePct: 50, seconds: 4 };
 // The weapon's HOUSE column (`weapons.ini` `damagevalue 7`). A named sandbox approximation, not
 // extracted: sized so a warband razes a home, watchtower or HQ in a watchable siege.
 const FIST_VS_BUILDING = 120;
@@ -239,7 +270,7 @@ export function sandboxArmor(): ArmorType[] {
 }
 
 /**
- * Bare hands and the six classes' weapons of a soldier of `tribeType`. Every civilization fights with the
+ * Bare hands and the armed classes' weapons of a soldier of `tribeType`. Every civilization fights with the
  * same rows: the extracted frank, byzantine, saracen and egypt rows of these weapons carry the viking
  * values, but for the byzantine wooden spear and the saracen short bow, which the data pack brings back
  * to the viking ones. Ids are the extracted `weapons.ini` names; `fist` is also how the sim finds a
@@ -327,6 +358,20 @@ function soldierWeapons(tribeType: number) {
       minRange: 4,
       maxRange: 23,
       damage: { '0': LONG_BOW_DAMAGE, ...LONG_BOW_VS_MATERIALS, '7': LONG_BOW_VS_BUILDING },
+    },
+    {
+      typeId: WEAPON_CROSSBOW,
+      id: 'crossbow',
+      tribeType,
+      jobType: JOB_SOLDIER_CROSSBOW,
+      mainType: RANGED_MAIN_TYPE,
+      goodType: GOOD_CROSSBOW,
+      munitionType: MUNITION_BOLT,
+      speed: BOLT_SPEED,
+      minRange: CROSSBOW_MIN_RANGE,
+      maxRange: CROSSBOW_MAX_RANGE,
+      damage: { ...CROSSBOW_DAMAGE },
+      slowOnHit: { ...CROSSBOW_HIT_SLOW },
     },
   ];
 }

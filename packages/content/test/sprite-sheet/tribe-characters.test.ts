@@ -7,11 +7,13 @@ import {
 import { describe, expect, it } from 'vitest';
 import { OPEN_CHEST_ATOMIC } from '../../src/catalog/atomics.js';
 import {
+  JOB_ARCHER_LONG,
   JOB_BABY_MALE,
   JOB_CIVILIST,
   JOB_HERO_SWORD,
   JOB_HEROINE_BOW,
   JOB_SCOUT,
+  JOB_SOLDIER_CROSSBOW,
   JOB_SOLDIER_SPEAR,
   JOB_SOLDIER_SPEAR_WOODEN,
   JOB_SOLDIER_SWORD,
@@ -120,6 +122,49 @@ describe('tribeCharacters', () => {
     // Equipment takes precedence over the job, so its table must preserve the distinction too.
     expect(table.byWeaponGood?.[woodenGood]?.body).toBe(woodenBody);
     expect(table.byWeaponGood?.[ironGood]?.body).toBe(ironBody);
+  });
+
+  it('draws a crossbowman on his own body, and as the long bowman where the tribe draws none', () => {
+    const longbowOnly: ContentIr = {
+      jobGraphics: [
+        row(VIKING, JOB_CIVILIST, 'cr_hum_body_00'),
+        row(VIKING, JOB_SOLDIER_UNARMED, 'cr_hum_body_05'),
+        row(VIKING, JOB_ARCHER_LONG, 'cr_hum_body_06'),
+      ],
+      gfxWalkAtomics: [
+        {
+          tribe: VIKING,
+          job: JOB_ARCHER_LONG,
+          goodType: 0,
+          bodySeq: 'human_man_Warrior_Longbow_walk',
+          dirFrames: [],
+        },
+      ],
+    };
+    const crossbowToo: ContentIr = {
+      ...longbowOnly,
+      jobGraphics: [...(longbowOnly.jobGraphics ?? []), row(VIKING, JOB_SOLDIER_CROSSBOW, 'cr_hum_body_07')],
+    };
+    const crossbowGood = 180;
+    const bodyFor = (source: ContentIr) => {
+      const inputs = inputsFor(
+        VIKING,
+        ['cr_hum_body_00', 'cr_hum_body_05', 'cr_hum_body_06', 'cr_hum_body_07'],
+        [
+          ...CIVILIAN_SEQS,
+          ...WARRIOR_SEQS,
+          'human_man_Warrior_Longbow_walk',
+          'human_man_Warrior_Crossbow_walk',
+        ],
+        source,
+      );
+      const table = tribeCharacters(source, [{ typeId: crossbowGood, id: 'crossbow' }], VIKING, inputs);
+      const look = table?.byJob[JOB_SOLDIER_CROSSBOW];
+      expect(table?.byWeaponGood?.[crossbowGood]).toBe(look);
+      return [...inputs.layersByBody].find(([, layers]) => layers.body === look?.body)?.[0];
+    };
+    expect(bodyFor(longbowOnly)).toBe('cr_hum_body_06');
+    expect(bodyFor(crossbowToo)).toBe('cr_hum_body_07');
   });
 
   it('builds each spec on the body its own tribe names', () => {

@@ -35,6 +35,7 @@ export const chsContent = {
     broadsword: '长剑兵',
     bow: '短弓手',
     longbow: '长弓手',
+    crossbow: '弩手',
   },
   category: {
     basic: '基础',
@@ -155,6 +156,7 @@ export const chsContent = {
     armor_plate: '板甲',
     bow_short: '短弓',
     bow_long: '长弓',
+    crossbow: '弩',
     spear_wooden: '木矛',
     spear_iron: '铁矛',
     sword_short: '短剑',

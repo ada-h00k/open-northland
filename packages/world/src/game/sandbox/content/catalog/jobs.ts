@@ -43,6 +43,7 @@ import {
   JOB_JOINER,
   JOB_SCOUT,
   JOB_SOLDIER_BROADSWORD,
+  JOB_SOLDIER_CROSSBOW,
   JOB_SOLDIER_SPEAR,
   JOB_SOLDIER_SPEAR_WOODEN,
   JOB_SOLDIER_SWORD,
@@ -187,6 +188,7 @@ export function buildSandboxJobs(extras: SandboxContentExtras): Map<number, Sand
       },
       { typeId: JOB_ARCHER, id: 'soldier_bow', name: messages().soldierClasses.bow },
       { typeId: JOB_ARCHER_LONG, id: 'soldier_bow_long', name: messages().soldierClasses.longbow },
+      { typeId: JOB_SOLDIER_CROSSBOW, id: 'soldier_crossbow', name: messages().soldierClasses.crossbow },
     ].map((job) => ({
       ...job,
       baseJob: JOB_SOLDIER_UNARMED,

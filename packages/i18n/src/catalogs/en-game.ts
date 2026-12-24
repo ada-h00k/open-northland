@@ -1149,6 +1149,7 @@ export const enGame = {
         soldier_sword_long: 'Longsword Fighters',
         soldier_bow_short: 'Short Bow Archers',
         soldier_bow_long: 'Longbow Archers',
+        soldier_crossbow: 'Crossbowmen',
       },
       soldierClass: {
         soldier_unarmed: 'Soldier',
@@ -1158,6 +1159,7 @@ export const enGame = {
         soldier_sword_long: 'Longsword Fighter',
         soldier_bow_short: 'Short Bow Archer',
         soldier_bow_long: 'Longbow Archer',
+        soldier_crossbow: 'Crossbowman',
       },
       roles: { hero: 'Heroes', civilian: 'Civilians', woman: 'Women', child: 'Children' },
       role: { hero: 'Hero', civilian: 'Civilian', woman: 'Woman' },

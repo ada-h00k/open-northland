@@ -14,6 +14,7 @@ import {
   GOOD_BALM_HEAL,
   GOOD_BEER,
   GOOD_CATAPULT_BYZANTINE,
+  GOOD_CROSSBOW,
   GOOD_GREEK_FIRE,
   GOOD_JAVELIN,
   GOOD_PARCHMENT,
@@ -191,6 +192,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   { typeId: GOOD_PARCHMENT, id: 'parchment', name: 'Parchment', storable: true },
   { typeId: GOOD_SPICE, id: 'spice', name: 'Spices', storable: true },
   { typeId: GOOD_THROWING_AXE, id: 'throwing_axe', name: 'Throwing axe', storable: true },
+  { typeId: GOOD_CROSSBOW, id: 'crossbow', name: 'Crossbow', storable: true },
   // Real goodtypes, but herded, driven or sentinel rather than warehoused, so no stock slot and no icon.
   { typeId: 156, id: 'prey', name: 'Game', storable: false },
   { typeId: 157, id: 'sheep', name: 'Sheep', storable: false },
@@ -247,6 +249,7 @@ export const PRODUCE_ATOMIC_BY_GOOD_ID: Readonly<Record<string, number>> = {
   armor_plate: 64,
   bow_short: 65,
   bow_long: 66,
+  crossbow: 66,
   spear_wooden: 65,
   spear_iron: 68,
   sword_short: 69,

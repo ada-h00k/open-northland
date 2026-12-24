@@ -35,6 +35,7 @@ export const ruContent = {
     broadsword: 'Воин с длинным мечом',
     bow: 'Стрелок с луком',
     longbow: 'Стрелок с длинным луком',
+    crossbow: 'Арбалетчик',
   },
   category: {
     basic: 'Основные',
@@ -154,6 +155,7 @@ export const ruContent = {
     armor_plate: 'Пластинчатые доспехи',
     bow_short: 'Короткий лук',
     bow_long: 'Длинный лук',
+    crossbow: 'Арбалет',
     spear_wooden: 'Деревянное копьё',
     spear_iron: 'Железное копьё',
     sword_short: 'Короткий меч',

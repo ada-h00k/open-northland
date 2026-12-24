@@ -47,8 +47,8 @@ export const JOB_HERBALIST = 29; // jobtypes.ini "herb & mush guy"
 export const JOB_DRYER = 56; // jobtypes.ini "dryer"
 export const JOB_DRUID = 30;
 
-// Soldiers ride the real `jobtypes.ini` ids 31..41 so each class draws its own warrior body and weapon
-// animation set.
+// Soldiers ride the real `jobtypes.ini` ids 31..41, and our pack's crossbowman 57, so each class draws its
+// own warrior body and weapon animation set.
 export const JOB_SOLDIER_UNARMED = 31; // soldier_unarmed - the fists warrior
 // The same job under the name the profession picker offers; a weapon specializes it into a class.
 export const JOB_SOLDIER = JOB_SOLDIER_UNARMED;
@@ -59,6 +59,7 @@ export const JOB_SOLDIER_SWORD = 34; // soldier_sword_short
 export const JOB_SOLDIER_BROADSWORD = 35; // soldier_sword_long
 export const JOB_ARCHER = 40; // soldier_bow_short
 export const JOB_ARCHER_LONG = 41; // soldier_bow_long
+export const JOB_SOLDIER_CROSSBOW = 57; // soldier_crossbow
 // The named heroes, placed by decoded mission-map `sethuman` records.
 export const JOB_HERO_UNARMED = 42; // hero_unarmed
 export const JOB_HERO_SPEAR = 43; // hero_spear_siegfried
@@ -82,9 +83,18 @@ export function isCivilianJob(jobType: number | null): boolean {
   return jobType === null || jobType === JOB_IDLE || jobType === JOB_CIVILIST;
 }
 
-/** The `jobtypes.ini` soldier band: the unarmed base plus every weapon class. */
-export const SOLDIER_JOB_MIN = JOB_SOLDIER_UNARMED;
-export const SOLDIER_JOB_MAX = JOB_ARCHER_LONG;
+/** The soldier's jobs, the unarmed base and every weapon class: the original's band 31..41, the classes it
+ *  retired among them, and our pack's crossbowman, whose id stands apart. */
+export const SOLDIER_JOBS: ReadonlySet<number> = new Set([
+  ...Array.from({ length: JOB_ARCHER_LONG - JOB_SOLDIER_UNARMED + 1 }, (_, i) => JOB_SOLDIER_UNARMED + i),
+  JOB_SOLDIER_CROSSBOW,
+]);
+
+/** Whether `jobType` is one of {@link SOLDIER_JOBS}. This is catalog policy rather than the sim's
+ *  content-derived role, so it also labels classes the running content may not declare. */
+export function isSoldierJob(jobType: number): boolean {
+  return SOLDIER_JOBS.has(jobType);
+}
 
 /** The trades `jobtypes.ini` marks `needsReligionFlag`: the only ones that go to pray unordered. */
 export const RELIGION_JOBS: ReadonlySet<number> = new Set([JOB_JOINER, JOB_ARMORER, JOB_SMITH]);
@@ -94,6 +104,6 @@ export const RELIGION_JOBS: ReadonlySet<number> = new Set([JOB_JOINER, JOB_ARMOR
 export const HOMELESS_JOBS: ReadonlySet<number> = new Set([
   JOB_TRADER,
   JOB_SCOUT,
-  ...Array.from({ length: JOB_ARCHER_LONG - JOB_SOLDIER_UNARMED + 1 }, (_, i) => JOB_SOLDIER_UNARMED + i),
+  ...SOLDIER_JOBS,
   ...Array.from({ length: JOB_HEROINE_BOW - JOB_HERO_UNARMED + 1 }, (_, i) => JOB_HERO_UNARMED + i),
 ]);
