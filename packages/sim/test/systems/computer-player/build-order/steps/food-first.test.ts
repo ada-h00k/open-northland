@@ -1,8 +1,12 @@
 import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
+import { Stockpile } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import { ownedBuildings } from '../../../../../src/systems/ai-shared/seat-roster.js';
-import { focusChainSite } from '../../../../../src/systems/computer-player/build-order/steps/food-first.js';
+import {
+  flourLiesUnbaked,
+  focusChainSite,
+} from '../../../../../src/systems/computer-player/build-order/steps/food-first.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';
@@ -13,12 +17,14 @@ import {
   ctxOf,
   entityOfBuilding,
   HOME_TYPE,
+  HQ_TYPE,
   HQ_X,
   HQ_Y,
   MILL_TYPE,
   placeHq,
   SEAT,
   STONE,
+  spawnMen,
   VIKING,
   WELL_TYPE,
 } from '../../support.js';
@@ -102,5 +108,33 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
     finish(sim, DRUID_TYPE);
     expect(focusOf(sim)).toBeNull();
+  });
+});
+
+describe('flourLiesUnbaked', () => {
+  const FLOUR_TYPE = 90;
+  /** The fixture's edible good, `food_simple`. */
+  const FOOD = 3;
+  const MOUTHS = 4;
+  const milled = parseContentSet(
+    withLooks({ ...base, goods: [...base.goods, { typeId: FLOUR_TYPE, id: 'flour', weight: 1 }] }),
+  );
+
+  /** Whether a seat of {@link MOUTHS} men with that much flour and food in its headquarters lacks bakers. */
+  function lacksBakers(flour: number, food: number): boolean {
+    const sim = aiSim(1, milled);
+    placeHq(sim);
+    spawnMen(sim, MOUTHS);
+    sim.step();
+    const { amounts } = sim.world.mut(entityOfBuilding(sim, HQ_TYPE), Stockpile);
+    amounts.set(FLOUR_TYPE, flour);
+    amounts.set(FOOD, food);
+    return flourLiesUnbaked(sim.world, { ...ctxOf(sim), content: milled }, SEAT);
+  }
+
+  it('holds while flour piles up beside less than a meal a mouth, and in no other case', () => {
+    expect(lacksBakers(15, MOUTHS - 1)).toBe(true);
+    expect(lacksBakers(15, MOUTHS)).toBe(false);
+    expect(lacksBakers(14, MOUTHS - 1)).toBe(false);
   });
 });

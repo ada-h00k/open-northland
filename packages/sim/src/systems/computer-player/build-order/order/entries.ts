@@ -98,6 +98,8 @@ export type BuildOrderEntry =
       /** Keeps the turn of a first new kind, or the earned one, beside a rising site of its own line and when
        *  the seat owns a building of its kind, so it goes up with the bread chain's first buildings. */
       readonly firstRank?: true;
+      /** Ranks so only while the seat goes hungry over flour nobody bakes (`../steps/food-first.ts`). */
+      readonly firstRankWhileHungry?: true;
       /** Places the entry the moment its building unlocks, over the site pace and ahead of the lanes and the
        *  other lines, unless the seat is attacked (`../turns.ts`). */
       readonly atUnlock?: true;

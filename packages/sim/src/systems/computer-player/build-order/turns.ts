@@ -18,7 +18,7 @@ import {
   type StepHold,
 } from './order/entries.js';
 import { DEFENCE_LINES } from './order/seat-order.js';
-import { foodChainStep, seatFoodFailing } from './steps/food-first.js';
+import { flourLiesUnbaked, foodChainStep, seatFoodFailing } from './steps/food-first.js';
 import type { DecisionMemo } from './steps/memo.js';
 import { entryStatus, upgradeCandidate, upgradeFilter } from './steps/status.js';
 import { upgradeReach } from './supply/upgrade-reach.js';
@@ -120,6 +120,11 @@ export function firstRankStep(entry: BuildOrderEntry): boolean {
   return (entry.kind === 'place' || entry.kind === 'upgrade') && entry.firstRank === true;
 }
 
+/** Whether `entry` ranks so while the seat goes hungry over flour nobody bakes. */
+function hungryStep(entry: BuildOrderEntry): boolean {
+  return entry.kind === 'place' && entry.firstRankWhileHungry === true;
+}
+
 /** Whether `entry` is a placement its line holds until the military deadline's lead: once the hold opens
  *  it takes the next free site; while it holds, its line acts on nothing, so the turn costs no site. */
 export function deadlineStep(entry: BuildOrderEntry): boolean {
@@ -218,7 +223,9 @@ export function turnOrder(read: TurnRead): LineTurn[] {
     if (next !== undefined && deadlineStep(next)) return plain(TURN.due);
     const earned = type !== undefined && earnedWorkshop(read.gated, type);
     if (feeds) return { turn: TURN.food, extraSite: earned };
-    const ranked = next !== undefined && firstRankStep(next);
+    const ranked =
+      next !== undefined &&
+      (firstRankStep(next) || (hungryStep(next) && flourLiesUnbaked(world, ctx, player)));
     if (rising && !ranked) return plain(TURN.rising);
     if (next === undefined || next.kind === 'collector' || type === undefined) return plain(TURN.newKind);
     if (!ranked && ownsKind(next, type))

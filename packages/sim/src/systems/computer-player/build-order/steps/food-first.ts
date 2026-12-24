@@ -2,14 +2,20 @@ import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
 import { Building, Upgrading } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
-import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
+import {
+  buildingTypeByContentId,
+  goodTypeByContentId,
+  tiersAtOrAbove,
+} from '../../../ai-shared/content-lookup.js';
+import { homeSettlers } from '../../../ai-shared/home-roster.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { isHome } from '../../../family/households.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
 import { femaleDemand } from '../../female-stock.js';
+import { homeStockOf } from '../../home-stock.js';
 import { flagFishers } from '../../workforce/fisher.js';
-import { inFoodChain } from '../../workforce/food.js';
+import { FOOD_SHORT_UNITS_PER_SETTLER, inFoodChain, storedFoodUnits } from '../../workforce/food.js';
 import type { BuildOrderEntry } from '../order/entries.js';
 import { HOUSING_WOMEN_PER_FOOD_SOURCE, housingStage } from './housing.js';
 
@@ -28,6 +34,24 @@ export function seatFoodFailing(
 ): boolean {
   const stage = housingStage(world, ctx, player, owned);
   return stage === 'opening' || stage === 'herding';
+}
+
+const FLOUR = 'flour';
+
+/** The flour from which on a hungry seat lacks bakers and their porters rather than grain (authored): the one
+ *  bakery's shelf of ten is full and the mill's fills up behind it. */
+const UNBAKED_FLOUR_UNITS = 15;
+
+/** Whether the seat goes hungry over flour nobody bakes: less than a meal a mouth in store beside
+ *  {@link UNBAKED_FLOUR_UNITS}. Observed on wyspa_lupiezcow: 35 flour and 42 wheat lay beside 7 meals at game
+ *  minute 60, one baker with one porter behind them. */
+export function flourLiesUnbaked(world: World, ctx: SystemContext, player: number): boolean {
+  const flour = goodTypeByContentId(ctx.content, FLOUR);
+  if (flour === undefined) return false;
+  const stock = homeStockOf(world, ctx, player);
+  if (stock.units(flour.typeId) < UNBAKED_FLOUR_UNITS) return false;
+  const mouths = homeSettlers(world, ctx, player).length;
+  return storedFoodUnits(ctx.content, stock) < mouths * FOOD_SHORT_UNITS_PER_SETTLER;
 }
 
 /** Whether `entry` places or upgrades a food chain workplace: a maker of food, or of a good one takes

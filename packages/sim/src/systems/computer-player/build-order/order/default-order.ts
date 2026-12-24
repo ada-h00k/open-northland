@@ -455,6 +455,7 @@ export const SECOND_BAKERY: BuildOrderEntry = {
   building: 'work_bakery_00',
   count: 2,
   near: [{ kind: 'building', id: 'work_mill_00' }],
+  firstRankWhileHungry: true,
 };
 
 /** The grain farm. Every bakery, brewery and animal farm downstream waits on its grain, so each of their
