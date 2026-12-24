@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { collectSpriteScene, IncrementalScene } from '../../../../src/data/scene/build/sprite-scene.js';
+import { BOW_LAUNCH_HEIGHT_PX, SHOT_STRIKE_HEIGHT_PX } from '../../../../src/data/scene/projectiles/arc.js';
 import { deckLaunch, postLaunch } from '../../../../src/data/scene/projectiles/launch.js';
-import { ONE } from '../../../../src/index.js';
+import { ONE, tileToScreen } from '../../../../src/index.js';
 import { entity, shotAt, snapshotOf } from '../../../support/fixtures.js';
 
 /** Render facings in the `CR_Hum_Body` order: 4 is east, 7 north. */
@@ -107,5 +108,41 @@ describe('shot launch', () => {
     expect(shapeIn(snapshotOf([archer, shot]), incremental)).toBe(long);
     expect(shapeIn(snapshotOf([shot]), incremental)).toBe(long);
     expect(shapeIn(snapshotOf([shot]))).toBe(short);
+  });
+
+  it("flies a flatter munition on its own lob, from the ground bow's hand and off a deck alike", () => {
+    const BOLT = 6;
+    const peakFraction = 0.03;
+    const ship = entity(10, 1, 1, { Vehicle: { facing: GFX_EAST } });
+    const aboard = { id: 11, components: { Rider: { vehicle: 10, boarding: false, leaving: null } } };
+    const ashore = entity(12, 1, 1, { Settler: { tribe: 1 } });
+    const liftHalfway = (source: number, munitionType: number) =>
+      collectSpriteScene(
+        snapshotOf([
+          ship,
+          aboard,
+          ashore,
+          shotAt(13, 5, 1, {
+            source,
+            target: null,
+            munitionType,
+            originX: ONE,
+            originY: ONE,
+            aimX: 9 * ONE,
+            aimY: ONE,
+            cover: null,
+            impact: null,
+          }),
+        ]),
+        {
+          shotShapes: (_tribe, _job, munition) =>
+            munition === BOLT ? { length: 1, thickness: 1, peakFraction } : { length: 1, thickness: 1 },
+        },
+      ).items.find((d) => d.ref === 13)?.lift ?? Number.NaN;
+    const chord = tileToScreen(9, 1).x - tileToScreen(1, 1).x;
+    const straight = (BOW_LAUNCH_HEIGHT_PX + SHOT_STRIKE_HEIGHT_PX) / 2;
+    expect(liftHalfway(12, BOLT)).toBeCloseTo(straight + chord * peakFraction);
+    expect(liftHalfway(12, BOLT)).toBeLessThan(liftHalfway(12, 1));
+    expect(liftHalfway(11, BOLT)).toBeLessThan(liftHalfway(11, 1));
   });
 });

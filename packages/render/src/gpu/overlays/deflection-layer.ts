@@ -59,12 +59,12 @@ export class DeflectionLayer {
     this.snapshot = undefined;
   }
 
-  /** The arrow shooter `shooter` looses, read off the snapshot being ingested. */
-  private readonly shapeOf = (shooter: number): ShotShape | undefined => {
+  /** The missile of class `munition` that `shooter` looses, read off the snapshot being ingested. */
+  private readonly shapeOf = (shooter: number, munition: number): ShotShape | undefined => {
     const shapes = this.sheet?.shotShapes;
     if (shapes === undefined) return undefined;
-    if (this.snapshot === undefined) return shapes(undefined, undefined);
-    return shooterShotShape(this.snapshot, shooter, shapes, this.sheet?.playedJobOf);
+    if (this.snapshot === undefined) return shapes(undefined, undefined, munition);
+    return shooterShotShape(this.snapshot, shooter, shapes, this.sheet?.playedJobOf, munition);
   };
 
   draw(frame: DeflectionFrame): void {

@@ -85,8 +85,8 @@ export function deflectionPose(d: Deflection, age: number, out: DeflectionPose):
   out.alpha = clamp01(1 - (age - GLANCE_TICKS - LIE_TICKS) / FADE_TICKS);
 }
 
-/** The arrow a shooter looses, by shooter id; undefined draws the authored frame. */
-export type DeflectionShapeOf = (shooter: number) => ShotShape | undefined;
+/** The missile a shooter looses, by shooter id and munition; undefined draws the authored frame. */
+export type DeflectionShapeOf = (shooter: number, munition: number) => ShotShape | undefined;
 
 /**
  * The blocked arrows on show, oldest first, and the launch origins their headings are read from. Its
@@ -165,7 +165,7 @@ export class Deflections {
       hy,
       heading,
       side: deflectionSide(event.projectile),
-      shape: shapeOf?.(event.shooter),
+      shape: shapeOf?.(event.shooter, event.munitionType),
       spawnTick: tick,
     });
   }

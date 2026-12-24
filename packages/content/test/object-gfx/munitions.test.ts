@@ -125,4 +125,19 @@ describe('shot shapes', () => {
     expect(drawn(1, 40, JAVELIN).thrown).toBe(true);
     expect(drawn(1, 40, JAVELIN)).not.toEqual(drawn(1, 40, AXE));
   });
+
+  it("gives the bolt a flight of its own, and the arrow's sprite shorter and thicker until the pack draws it", () => {
+    const BOLT = 6;
+    const artless = shotShapeLookup(ir);
+    expect(resolveMunitionRefs(ir).byMunition[BOLT]).toEqual(resolveMunitionRefs(ir).byMunition[ARROW]);
+    const standIn = artless(1, 57, BOLT);
+    expect(standIn.length).toBeLessThan(1);
+    expect(standIn.thickness).toBe(2);
+    const drawn = shotShapeLookup({
+      particles: [...(ir.particles ?? []), particle(5, { name: 'bolt', munitionType: BOLT })],
+    })(1, 57, BOLT);
+    expect(drawn).toEqual({ length: 1, thickness: 1, peakFraction: standIn.peakFraction });
+    // An arrow he looses is still his weapon's own arrow.
+    expect(artless(1, 57, ARROW)).toBe(artless(undefined, undefined));
+  });
 });

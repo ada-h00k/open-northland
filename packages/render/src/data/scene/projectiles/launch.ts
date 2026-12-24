@@ -121,6 +121,9 @@ export interface ShotShape {
   readonly thickness: number;
   /** A missile thrown by hand: it leaves the raised arm and flies a flat arc. */
   readonly thrown?: true;
+  /** The lob's peak as a fraction of the chord ({@link ShotLaunch.peakFraction}) of a missile loosed from
+   *  the hand or a deck; absent, the arrow's. */
+  readonly peakFraction?: number;
 }
 
 /**
@@ -189,12 +192,15 @@ export function shotLookOf(
   const to = tileToScreen(aim.x, aim.y);
   const shape = resolveShape(ctx, components);
   const launch = resolveLaunch(ctx, components, { x: to.x - from.x, y: to.y - from.y }, launchSpread(ref));
-  const look: ShotLook = {
-    launch: shape?.thrown === true && launch === BOW_LAUNCH ? THROW_LAUNCH : launch,
-    shape,
-  };
+  const look: ShotLook = { launch: shapedLaunch(launch, shape), shape };
   ctx.held?.hold(ref, launchTick, look);
   return look;
+}
+
+/** `launch` as a missile of `shape` leaves it: a throw off the raised arm, a flatter shot on its own lob. */
+function shapedLaunch(launch: ShotLaunch, shape: ShotShape | undefined): ShotLaunch {
+  if (shape?.thrown === true && launch === BOW_LAUNCH) return THROW_LAUNCH;
+  return shape?.peakFraction === undefined ? launch : { ...launch, peakFraction: shape.peakFraction };
 }
 
 function resolveShape(
