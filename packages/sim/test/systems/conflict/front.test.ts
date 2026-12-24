@@ -253,25 +253,12 @@ describe('melee front - a fighter about to strike turns to a less crowded enemy 
     expect(s.world.has(soldier, CurrentAtomic)).toBe(false); // it walks the step before it strikes
     expect(s.world.has(soldier, MoveGoal)).toBe(true);
   });
-
-  it.each([
-    { others: 1, turns: false, title: 'strikes it first when one friend stands at it' },
-    { others: 2, turns: true, title: 'still steps over to a free one when two friends do' },
-  ])('having just walked up to an enemy, $title', ({ others, turns }) => {
-    const { s, soldier, struck } = inContact(others);
-    const open = enemy(s, OPEN);
-    const here = s.terrain?.nodeAt(PICKER.hx, PICKER.hy);
-    if (here === undefined) throw new Error('mapless sim');
-    s.world.add(soldier, MoveGoal, { cell: here }); // the goal of the walk it has finished
-    combatSystem(s.world, ctxOf(s));
-    expect(held(s, soldier)).toBe(turns ? open : struck);
-    expect(s.world.has(soldier, CurrentAtomic)).toBe(!turns);
-  });
 });
 
 describe('melee front - the men with no side left to them', () => {
   const FIELD = { cells: 30, rows: 20 };
-  const ATTACKERS = 24;
+  /** More than the defenders have sides. */
+  const ATTACKERS = 34;
   const DEFENDERS = 5;
   const ADVANCE = 24;
   const UNDYING = 1_000_000_000;
@@ -289,7 +276,8 @@ describe('melee front - the men with no side left to them', () => {
     });
   }
 
-  it.each([1, 15])(
+  // Between them the two seeds show every way a waiting man has been set pacing.
+  it.each([9, 17])(
     'wait behind the others, neither pacing nor turning from enemy to enemy (seed %i)',
     (seed) => {
       const s = new Simulation({

@@ -954,20 +954,14 @@ function crowdingOf(
 
 const OPEN_CROWDING: Crowding = { occupied: 0, sealed: false };
 
-/** How much less crowded an enemy a step off has to be before a man who has just walked up to one steps away
- *  again without striking, past being less crowded at all. Authored. */
-const WALKED_UP_CROWD = 1;
-
 /**
  * The enemy a fighter about to strike turns to instead: one within reach, or a step outside it that a step
  * the fighter may take brings into reach ({@link stepInto}), of a kind no worse than `heldTarget`, with
  * strictly fewer bodies standing at it than the held one; among those the nearest, then the lowest id. Null
  * keeps the held one. Asked on the ticks a swing could start, so before a walker's first blow and after every
  * one, and never mid-swing, and it costs one band scan a step wider than the weapon's reach, so the work
- * follows the fighters in contact. To one that has just walked up, an enemy a step off counts
- * {@link WALKED_UP_CROWD} bodies more, or men would pace from enemy to enemy. Owner rule: the original never
- * lets go of a live target it can reach; here it is what keeps three swords off one man once the lines have
- * mixed.
+ * follows the fighters in contact. Owner rule: the original never lets go of a live target it can reach;
+ * here it is what keeps three swords off one man once the lines have mixed.
  */
 function lessCrowdedInReach(
   world: World,
@@ -984,8 +978,6 @@ function lessCrowdedInReach(
   const { index } = pass;
   const heldRank = tierRank(world, ctx, index, heldTarget);
   const heldStrike = strikeRank(world, ctx, heldTarget, index.firingNow);
-  // The goal of a finished walk stands until the blow it led to begins.
-  const walkedUp = asker.mine.goal === asker.here;
   const reach = stepPastReach(asker.band);
   const x = terrain.xOf(asker.here);
   const y = terrain.yOf(asker.here);
@@ -1007,13 +999,10 @@ function lessCrowdedInReach(
   let best: Entity | null = null;
   let bestCrowd = heldCrowd;
   for (const candidate of near) {
-    const pastReach = candidate.distance > asker.band.maxRange;
-    const crowd =
-      crowdingOf(world, ctx, terrain, pass, asker, candidate.entity).occupied +
-      (pastReach && walkedUp ? WALKED_UP_CROWD : 0);
+    const crowd = crowdingOf(world, ctx, terrain, pass, asker, candidate.entity).occupied;
     if (crowd >= bestCrowd) continue;
     if (
-      pastReach &&
+      candidate.distance > asker.band.maxRange &&
       !stepInto(
         terrain,
         pass,

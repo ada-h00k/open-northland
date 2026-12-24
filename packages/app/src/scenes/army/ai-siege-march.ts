@@ -93,7 +93,7 @@ const CAMERA_AT = { hx: 40, hy: 36 } as const;
 const AT_HEADQUARTERS_NODES = 36;
 
 /** The tower and its archers have fallen to the catapults and every catapult fires at the HQ the men are
- *  still breaking. Measured: every check holds from about tick 3900 to 7000. */
+ *  still breaking. Measured: every check holds from about tick 3900 through at least 7000. */
 const RUN_TICKS = 5000;
 
 /** Past the HQ's fall. Measured: every check holds from about tick 2350 through at least 4400. */

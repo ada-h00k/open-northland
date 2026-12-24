@@ -127,7 +127,7 @@ function enemyDefendersDead(sim: Simulation): boolean {
 // headless fixture, sampled every 10 ticks; leave margin on both sides.
 export const siegeScene: SceneDefinition = {
   id: 'siege',
-  seed: 11,
+  seed: 7,
   terrain: grassTerrain(MAP_W, MAP_H),
   build,
   runTicks: 890,
