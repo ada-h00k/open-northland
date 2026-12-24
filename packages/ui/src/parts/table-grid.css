@@ -4,6 +4,8 @@
   position: relative;
   min-height: 0;
   overflow: auto;
+  /* Rows that sort elsewhere must not drag the scroll along with them. */
+  overflow-anchor: none;
   border: 1px solid var(--parchment-lo);
   border-radius: 3px;
   background: var(--parchment-hi);
