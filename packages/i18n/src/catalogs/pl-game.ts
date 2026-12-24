@@ -573,6 +573,7 @@ export const plGame = {
         text: 'Zdrowie rośnie o {hp} na sekundę, nawet do {max}%.',
         textReligion: 'Zdrowie rośnie o {hp} na sekundę, nawet do {max}%, a Religia do {religion}%.',
         until: 'Działa w pobliżu Świątyni.',
+        untilPriest: 'Działa, dopóki Kapłan klęczy w pobliżu.',
         surplus: 'Ma {pct}% zwykłego Zdrowia. Nadwyżkę zabiorą dopiero rany.',
       },
       raging: {

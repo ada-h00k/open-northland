@@ -203,6 +203,8 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'blessing.range': whole(systems.BLESSING_SEARCH_RANGE),
   'blessing.radius': whole(systems.BLESSING_RADIUS),
   'blessing.health': whole(systems.BLESSING_HITPOINTS),
+  'blessing.healTime': duration(HUMAN_HITPOINTS / systems.BLESSING_HITPOINTS),
+  'blessing.pietyPct': oneDecimal(needPct(systems.BLESSING_PIETY_UNITS)),
   'blessing.ceiling': whole(systems.blessedHitpointCeiling(HUMAN_HITPOINTS)),
   'blessing.oilHealth': whole(systems.OIL_HITPOINTS),
   'blessing.oilUnits': whole((base) => stockOf(base, 'work_temple', 'holy_oil')),

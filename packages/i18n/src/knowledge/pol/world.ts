@@ -682,7 +682,7 @@ export const WORLD: ArticleGroup = {
           h: 'Błogosławieństwo Kapłanów',
         },
         {
-          p: 'W Świątyni pracuje {{blessing.priests}} [[job:priest|Kapłanów]] i [[job:carrier|Tragarz]]. Kapłan bierze [[good:holy_oil|Oliwę]] i podchodzi do żołnierzy, a cywile korzystają, gdy stoją obok. Omija walczących oraz ludzi w budynkach i na statkach.',
+          p: 'W Świątyni pracuje {{blessing.priests}} [[job:priest|Kapłanów]] i [[job:carrier|Tragarz]]. Kapłan bierze [[good:holy_oil|Oliwę]] i podchodzi do żołnierzy. Dopóki klęczy między nimi, rośnie zdrowie ich i stojących obok cywilów. Omija walczących oraz ludzi w budynkach i na statkach.',
         },
         {
           table: {
@@ -692,8 +692,8 @@ export const WORLD: ArticleGroup = {
                 'Zasięg',
                 'Kapłan szuka żołnierzy do {{blessing.range}} hexów od Świątyni i błogosławi wszystkich w kręgu {{blessing.radius}} hexów',
               ],
-              ['Zdrowie', '+{{blessing.health}}, do {{blessing.ceiling}}'],
-              ['Religia', 'Pełny pasek'],
+              ['Zdrowie', '+{{blessing.health}} na sekundę, do {{blessing.ceiling}}'],
+              ['Religia', '+{{blessing.pietyPct}}% na sekundę, gdy pasek ma do {{need.satedPct}}%'],
               ['Dla kogo', 'Twoi ludzie i ludzie [[article:diplomacy|sojuszników]], dzieci tylko zdrowie'],
               [
                 'Oliwa',

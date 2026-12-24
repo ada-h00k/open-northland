@@ -685,7 +685,7 @@ export const WORLD: ArticleGroup = {
           h: "The Priests' blessing",
         },
         {
-          p: '{{blessing.priests}} [[job:priest|Priests]] and a [[job:carrier|Carrier]] work in the Temple. A Priest takes [[good:holy_oil|Oil]] and walks up to the soldiers, and civilians standing beside them are blessed too. He passes by people in a fight, in buildings and aboard ships.',
+          p: '{{blessing.priests}} [[job:priest|Priests]] and a [[job:carrier|Carrier]] work in the Temple. A Priest takes [[good:holy_oil|Oil]] and walks up to the soldiers. While the Priest kneels among them their health rises, and that of the civilians standing nearby too. He passes by people in a fight, in buildings and aboard ships.',
         },
         {
           table: {
@@ -695,8 +695,11 @@ export const WORLD: ArticleGroup = {
                 'Range',
                 'A Priest looks for soldiers up to {{blessing.range}} hexes from the Temple and blesses everyone in a circle of {{blessing.radius}} hexes',
               ],
-              ['Health', '+{{blessing.health}}, up to {{blessing.ceiling}}'],
-              ['Religion', 'A full bar'],
+              ['Health', '+{{blessing.health}} per second, up to {{blessing.ceiling}}'],
+              [
+                'Religion',
+                '+{{blessing.pietyPct}}% per second while the bar is at {{need.satedPct}}% or less',
+              ],
               ['For whom', 'Your people and your [[article:diplomacy|allies]], children only health'],
               [
                 'Oil',

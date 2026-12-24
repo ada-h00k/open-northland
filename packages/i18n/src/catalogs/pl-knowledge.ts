@@ -215,13 +215,13 @@ export const plKnowledge = {
     building: {
       blessing: {
         title: 'Błogosławieństwo',
-        lead: 'Kapłani biorą Oliwę ze Świątyni, podchodzą do żołnierzy i błogosławią całe grupy: ludzi właściciela i jego sojuszników.',
+        lead: 'Kapłani biorą Oliwę ze Świątyni, podchodzą do żołnierzy i klękają przy nich. Dopóki się modlą, zdrowie rośnie wszystkim wokół: ludziom właściciela i jego sojuszników.',
         range: 'Zasięg',
         rangeValue: 'Żołnierze do {{blessing.range}} hexów od Świątyni',
         health: 'Zdrowie',
-        healthValue: '+{{blessing.health}}, najwyżej do {{blessing.ceiling}}',
+        healthValue: '+{{blessing.health}} na sekundę, najwyżej do {{blessing.ceiling}}',
         piety: 'Religia',
-        pietyValue: 'Pełny pasek',
+        pietyValue: '+{{blessing.pietyPct}}% na sekundę, gdy pasek ma do {{need.satedPct}}%',
         oil: 'Oliwa',
         oilValue:
           'Pełny zapas ({{blessing.oilUnits}}) wystarcza dla około {{blessing.army}} zdrowych żołnierzy',

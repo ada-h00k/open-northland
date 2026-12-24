@@ -16,7 +16,7 @@ import { applySow, applyWater } from '../../../economy/fields.js';
 import { repairStructure } from '../../../economy/repair.js';
 import { wearWornTool } from '../../../equipment/index.js';
 import { drinkSip, seasonMeal } from '../../../lifecycle/needs/index.js';
-import { applyBlessing } from '../../../lifecycle/temple/index.js';
+import { finishBlessing } from '../../../lifecycle/temple/index.js';
 import {
   grantCarryExperience,
   grantProfessionExperience,
@@ -193,7 +193,7 @@ export function applyEffect(
       clearNeedOrder(world, settler, 'fatigue');
       return;
     case 'bless':
-      applyBlessing(world, ctx, settler);
+      finishBlessing(world, ctx, settler);
       return;
     case 'pray':
       clearNeedOrder(world, settler, 'piety');

@@ -11,6 +11,7 @@ import {
   takeBlessingOil,
   templeFuelShortfall,
   templeHasOil,
+  wantsOilFor,
 } from '../../../lifecycle/temple/index.js';
 import { faceToward } from '../../../movement/turning.js';
 import { atomicDuration } from '../../../readviews/animations.js';
@@ -19,7 +20,7 @@ import { landReachAt } from '../../../signposts/index.js';
 import { walkFetchInput } from '../../atomics/lift.js';
 import { atOrWalk, BLESS_ATOMIC_ID, startAtomic } from '../../atomics/start.js';
 import { enterBuilding } from '../../enter-building.js';
-import { stepOut } from '../../indoors.js';
+import { isInside, stepOut } from '../../indoors.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import type { IdleStands } from '../../planner/idle-replan.js';
 import type { PlannerSpacing } from '../../planner/spacing.js';
@@ -40,10 +41,10 @@ export function ownTemple(plan: PlannerContext): Entity | null {
 }
 
 /**
- * The priest's work (owner ruling, not the original's): take a unit of oil inside his temple, walk to the
- * soldiers round it and bless them a group at a time until the oil is spent; with nobody to bless, or no
- * oil, bring the temple a unit its store still takes; else wait inside. Returns false for a settler that is
- * no priest of a finished temple.
+ * The priest's work (owner ruling, not the original's): take oil inside his temple, walk to the soldiers
+ * round it and kneel among them a group at a time until they are whole or the oil is spent; with nobody to
+ * bless, or no oil, bring the temple a unit its store still takes; else wait inside. Returns false for a
+ * settler that is no priest of a finished temple.
  */
 export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?: IdleStands): boolean {
   const { world, ctx, terrain, entity: e, here } = plan;
@@ -55,19 +56,23 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
   const land = landReachAt(terrain, here);
   const avoid = unreachableGoalVeto(world, ctx, e);
   const reaches = (cell: NodeId): boolean => land.allowsNode(cell) && avoid?.(cell) !== true;
-  const oiled = holdsBlessingOil(world, e);
-  if (oiled || templeHasOil(world, temple)) {
+  if (holdsBlessingOil(world, e) || templeHasOil(world, temple)) {
     const { x: hx, y: hy } = terrain.coordsOf(here);
     const group = nextBlessingGroup(world, ctx, terrain, e, temple, { hx, hy }, reaches);
     if (group !== null) {
-      if (!oiled) {
-        enterBuilding(world, e, temple, here, door, () => takeBlessingOil(world, e, temple));
-        return true;
-      }
-      stepOut(world, e);
-      const stand = blessingStand(plan, spacing, group, reaches);
-      spacing.claim(stand);
-      atOrWalk(world, e, here, stand, () => startBlessing(plan, temple, group.middle));
+      const goToBless = (): void => {
+        stepOut(world, e);
+        const stand = blessingStand(plan, spacing, group, reaches);
+        spacing.claim(stand);
+        atOrWalk(world, e, here, stand, () => startBlessing(plan, temple, group.middle));
+      };
+      if (templeHasOil(world, temple) && wantsOilFor(world, e, group, isInside(world, e, temple))) {
+        // He sets out as he takes it, so the priests planned after him this tick see the group is his.
+        enterBuilding(world, e, temple, here, door, () => {
+          takeBlessingOil(world, e, temple, group.lacks);
+          goToBless();
+        });
+      } else goToBless();
       return true;
     }
   }

@@ -264,7 +264,12 @@ export const SETTLERS: ArticleGroup = {
                 '體力高於0%，戰鬥中也有效',
                 '{{health.regenTime}}',
               ],
-              ['[[article:religion|祭司的賜福]]', '一次+{{blessing.health}}', '祭司在士兵身邊', '立即'],
+              [
+                '[[article:religion|祭司的賜福]]',
+                '+{{blessing.health}}/秒',
+                '祭司在附近跪禱',
+                '{{blessing.healTime}}',
+              ],
               ['飢餓', '-{{health.starvePerSecond}}/秒', '體力0%', '{{health.starveTime}}'],
             ],
             num: [1, 3],

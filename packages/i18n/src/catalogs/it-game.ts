@@ -581,6 +581,7 @@ export const itGame = {
         textReligion:
           'La Salute sale di {hp} al secondo, fino al {max}%, e la Religione fino al {religion}%.',
         until: 'Agisce vicino a un Tempio.',
+        untilPriest: 'Agisce finché un Sacerdote è in ginocchio lì vicino.',
         surplus: 'Ha il {pct}% della Salute normale. Solo le ferite tolgono il di più.',
       },
       raging: {

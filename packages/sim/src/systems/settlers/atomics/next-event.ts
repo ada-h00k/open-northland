@@ -1,6 +1,7 @@
 import type { CurrentAtomicState } from '../../../components/index.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { ContentContext } from '../../context.js';
+import { BLESSING_BEAT_TICKS } from '../../lifecycle/temple/index.js';
 import {
   ATOMIC_EVENT_TYPE_PUT_GOOD_IN_STOCK,
   actionTickAtClipTick,
@@ -15,8 +16,8 @@ import { soundingClipOf } from './sound-cue.js';
 
 /**
  * The first tick of `e`'s running atomic past `after` (both counted from the clip's start) on which the
- * executor may have something to do: an authored need, sound, stock, hit or lunge frame, a check that
- * reads other state every tick, or the atomic's end. Never later than the first tick that does act, as
+ * executor may have something to do: an authored need, sound, stock, hit or lunge frame, a
+ * blessing's next share, a check that reads other state every tick, or the atomic's end. Never later than the first tick that does act, as
  * long as the atomic's record, its clock and the settler's identity stay as they are.
  */
 export function nextAtomicEventTick(
@@ -33,6 +34,9 @@ export function nextAtomicEventTick(
   // A prayer asks for its site and a coin drill for its order on every tick.
   if (effect.kind === 'pray' || effect.kind === 'coinDrill') return next;
   let due = duration;
+  if (effect.kind === 'bless') {
+    due = Math.min(due, (Math.floor(after / BLESSING_BEAT_TICKS) + 1) * BLESSING_BEAT_TICKS);
+  }
   // Events are authored on the clip's clock: the first of each past the ticks it has played is mapped
   // back onto the atomic's.
   const played = clipClockAt(running, after);

@@ -215,13 +215,13 @@ export const ruKnowledge = {
     building: {
       blessing: {
         title: 'Благословение',
-        lead: 'Жрецы берут Масло в Храме, подходят к солдатам и благословляют целые группы: людей владельца и его союзников.',
+        lead: 'Жрецы берут Масло в Храме, подходят к солдатам и встают рядом на колени. Пока они молятся, здоровье растёт у всех вокруг: у людей владельца и его союзников.',
         range: 'Дальность',
         rangeValue: 'Солдаты не дальше {{blessing.range}} гексов от Храма',
         health: 'Здоровье',
-        healthValue: '+{{blessing.health}}, не выше {{blessing.ceiling}}',
+        healthValue: '+{{blessing.health}} в секунду, не выше {{blessing.ceiling}}',
         piety: 'Религия',
-        pietyValue: 'Полная шкала',
+        pietyValue: '+{{blessing.pietyPct}}% в секунду, пока шкала до {{need.satedPct}}%',
         oil: 'Масло',
         oilValue:
           'Полного запаса ({{blessing.oilUnits}}) хватает примерно на {{blessing.army}} здоровых солдат',

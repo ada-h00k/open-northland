@@ -1,9 +1,11 @@
 import { JOB_PRIEST } from '@open-northland/content/catalog/jobs';
+import { entityById, type WorldSnapshot } from '@open-northland/sim';
 import {
   liveAmounts,
   num,
   type SnapshotEntity,
   settlerJobType,
+  workplaceOf,
 } from '@open-northland/world/game/snapshot/index';
 import type { TempleBlessing } from './building-status.js';
 
@@ -46,7 +48,22 @@ export function templeBlessing(ent: SnapshotEntity, staff: readonly SnapshotEnti
   return stored > 0 || priests.some(holdsOil) ? 'on' : 'no-oil';
 }
 
-/** Whether a priest still has oil in hand from the unit he took. */
+/** Whether `priest` heals the people around him: he kneels with oil in hand, or a priest of a standing temple
+ *  is between two kneels, which part for a tick. */
+export function kneelsToBless(snapshot: WorldSnapshot, priest: SnapshotEntity): boolean {
+  if (!holdsOil(priest)) return false;
+  const { CurrentAtomic: atomic, MoveGoal: goal, Resting: inside, IdleStand: idle } = priest.components;
+  if (atomic !== undefined) return (atomic as { effect?: { kind?: unknown } }).effect?.kind === 'bless';
+  if (goal !== undefined || inside !== undefined || idle !== undefined) return false;
+  const post = workplaceOf(priest);
+  return (
+    settlerJobType(priest) === JOB_PRIEST &&
+    post !== undefined &&
+    entityById(snapshot, post)?.components.TempleFire !== undefined
+  );
+}
+
+/** Whether a priest still has oil in hand from what he took. */
 function holdsOil(priest: SnapshotEntity): boolean {
   const oil = priest.components.BlessingOil as { hitpointsLeft?: unknown } | undefined;
   return (num(oil?.hitpointsLeft) ?? 0) > 0;

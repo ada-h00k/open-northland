@@ -14,6 +14,7 @@ import {
 import type { Entity, World } from '../../../ecs/world.js';
 import type { System, SystemContext } from '../../context.js';
 import { religionAllowsClip } from '../../lifecycle/needs/religion.js';
+import { BLESSING_BEAT_TICKS, shareBlessing } from '../../lifecycle/temple/index.js';
 import { WHOLE_CLIP } from '../../progression/index.js';
 import { atomicClip, clipClockAt, eventTick, eventTickWithin } from '../../readviews/animations.js';
 import { trySettlerIdentity } from '../../readviews/index.js';
@@ -151,7 +152,12 @@ function advanceAtomic(
   }
   emitAtomicSoundCues(world, ctx, e, running, before, played, clip);
 
-  if (elapsed < duration) return;
+  if (elapsed < duration) {
+    if (running.effect.kind === 'bless' && elapsed % BLESSING_BEAT_TICKS === 0) {
+      shareBlessing(world, ctx, e, elapsed === BLESSING_BEAT_TICKS);
+    }
+    return;
+  }
   const completedAtomicId = running.atomicId;
   // A prayer that goes on restarts its clock alone: its record stays as it is, so it is not acquired.
   if (running.effect.kind === 'pray' && continuesPrayer(world, ctx, e, completedAtomicId)) {

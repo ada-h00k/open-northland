@@ -626,7 +626,7 @@ export const WORLD: ArticleGroup = {
           h: '祭司的赐福',
         },
         {
-          p: '神庙里有{{blessing.priests}}名[[job:priest|祭司]]和一名[[job:carrier|搬运工]]工作。祭司取[[good:holy_oil|油]]后走到士兵身边，站在旁边的平民也会得到赐福。他不会去找正在战斗的人，也不会去找在建筑里或船上的人。',
+          p: '神庙里有{{blessing.priests}}名[[job:priest|祭司]]和一名[[job:carrier|搬运工]]工作。祭司取[[good:holy_oil|油]]后走到士兵身边。他跪在他们中间时，士兵和旁边平民的生命值都会上升。他不会去找正在战斗的人，也不会去找在建筑里或船上的人。',
         },
         {
           table: {
@@ -636,8 +636,8 @@ export const WORLD: ArticleGroup = {
                 '范围',
                 '祭司寻找距神庙{{blessing.range}}格以内的士兵，为周围{{blessing.radius}}格内的所有人赐福',
               ],
-              ['生命值', '+{{blessing.health}}，上限{{blessing.ceiling}}'],
-              ['信仰', '信仰条全满'],
+              ['生命值', '每秒+{{blessing.health}}，上限{{blessing.ceiling}}'],
+              ['信仰', '信仰条不超过{{need.satedPct}}%时每秒+{{blessing.pietyPct}}%'],
               ['对象', '你和[[article:diplomacy|盟友]]的所有人，儿童只加生命值'],
               [
                 '油',

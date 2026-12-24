@@ -563,6 +563,7 @@ export const chtGame = {
         text: '生命值每秒增加 {hp} 點，最高可達 {max}%。',
         textReligion: '生命值每秒增加 {hp} 點，最高可達 {max}%；信仰最高恢復到 {religion}%。',
         until: '在神廟附近有效。',
+        untilPriest: '祭司在附近跪禱時有效。',
         surplus: '生命值為正常的 {pct}%，多出的部分只會因受傷而減少。',
       },
       raging: {

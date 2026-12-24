@@ -283,9 +283,9 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[article:religion|Błogosławieństwo Kapłana]]',
-                '+{{blessing.health}} naraz',
-                'Kapłan przy żołnierzach',
-                'od razu',
+                '+{{blessing.health}}/s',
+                'Kapłan klęczy w pobliżu',
+                '{{blessing.healTime}}',
               ],
               ['Głód', '-{{health.starvePerSecond}}/s', 'Energia 0%', '{{health.starveTime}}'],
             ],

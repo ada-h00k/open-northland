@@ -485,7 +485,7 @@ export type SimEvent =
       readonly goodType: number;
     }
   | {
-      /** The blessing of `priest` raised the hitpoints of `entity` this tick. */
+      /** `priest` gave the first share of a kneel of his blessing this tick, which healed `entity`. */
       readonly kind: 'blessed';
       readonly entity: Entity;
       readonly priest: Entity;

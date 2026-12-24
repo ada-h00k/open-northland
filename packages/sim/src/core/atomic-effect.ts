@@ -81,8 +81,8 @@ export type AtomicEffect =
   /** The settler prays at a prayer site: its clip's `event <at> 4 <delta>` pulses take the prayer off its
    *  `piety`. */
   | { readonly kind: 'pray' }
-  /** A priest blesses the people around him, spending the oil he took from `temple` on what they heal
-   *  (`lifecycle/temple/blessing.ts`). */
+  /** A priest kneels to bless the people around him, who heal a share every second he does, spending the oil he
+   *  took from `temple` (`lifecycle/temple/blessing.ts`). */
   | { readonly kind: 'bless'; readonly temple: Entity }
   /** The settler runs one drill repetition inside a barracks, charged against the errand's remaining
    *  drill time. Nothing else accrues: the TRAINING bucket grants no experience. */

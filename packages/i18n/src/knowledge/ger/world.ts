@@ -705,7 +705,7 @@ export const WORLD: ArticleGroup = {
           h: 'Der Segen der Priester',
         },
         {
-          p: 'Im Tempel arbeiten {{blessing.priests}} [[job:priest|Priester]] und ein [[job:carrier|Träger]]. Ein Priester nimmt [[good:holy_oil|Öl]] und geht zu den Soldaten, und Zivilisten, die daneben stehen, werden mitgesegnet. An Kämpfenden und an Leuten in Gebäuden und auf Schiffen geht er vorbei.',
+          p: 'Im Tempel arbeiten {{blessing.priests}} [[job:priest|Priester]] und ein [[job:carrier|Träger]]. Ein Priester nimmt [[good:holy_oil|Öl]] und geht zu den Soldaten. Solange er bei ihnen kniet, steigt ihre Gesundheit und die der Zivilisten daneben. An Kämpfenden und an Leuten in Gebäuden und auf Schiffen geht er vorbei.',
         },
         {
           table: {
@@ -715,8 +715,11 @@ export const WORLD: ArticleGroup = {
                 'Reichweite',
                 'Ein Priester sucht Soldaten bis {{blessing.range}} Hexfelder vom Tempel und segnet alle im Umkreis von {{blessing.radius}} Hexfeldern',
               ],
-              ['Gesundheit', '+{{blessing.health}}, bis {{blessing.ceiling}}'],
-              ['Religion', 'Ein voller Balken'],
+              ['Gesundheit', '+{{blessing.health}} pro Sekunde, bis {{blessing.ceiling}}'],
+              [
+                'Religion',
+                '+{{blessing.pietyPct}}% pro Sekunde, wenn der Balken bis {{need.satedPct}}% steht',
+              ],
               [
                 'Für wen',
                 'Deine Leute und die deiner [[article:diplomacy|Verbündeten]], Kinder nur Gesundheit',

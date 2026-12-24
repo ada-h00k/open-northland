@@ -215,13 +215,13 @@ export const enKnowledge = {
     building: {
       blessing: {
         title: 'Blessing',
-        lead: "The Priests take Oil from the Temple, walk up to the soldiers and bless whole groups: the owner's people and those of the owner's allies.",
+        lead: "The Priests take Oil from the Temple, walk up to the soldiers and kneel among them. While they pray, the health of everyone around rises: the owner's people and those of the owner's allies.",
         range: 'Range',
         rangeValue: 'Soldiers up to {{blessing.range}} hexes from the Temple',
         health: 'Health',
-        healthValue: '+{{blessing.health}}, up to {{blessing.ceiling}}',
+        healthValue: '+{{blessing.health}} per second, up to {{blessing.ceiling}}',
         piety: 'Religion',
-        pietyValue: 'A full bar',
+        pietyValue: '+{{blessing.pietyPct}}% per second while the bar is at {{need.satedPct}}% or less',
         oil: 'Oil',
         oilValue:
           'A full store ({{blessing.oilUnits}}) is enough for about {{blessing.army}} healthy soldiers',

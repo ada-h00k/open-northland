@@ -5,7 +5,7 @@ export {
   templeAuraSystem,
 } from './aura.js';
 export {
-  applyBlessing,
+  BLESSING_BEAT_TICKS,
   BLESSING_HITPOINTS,
   BLESSING_PIETY_UNITS,
   BLESSING_RADIUS,
@@ -13,11 +13,14 @@ export {
   BLESSING_STAND_REACH,
   type BlessingGroup,
   blessedHitpointCeiling,
+  finishBlessing,
   holdsBlessingOil,
   nextBlessingGroup,
   OIL_HITPOINTS,
+  shareBlessing,
   takeBlessingOil,
   templeHasOil,
+  wantsOilFor,
 } from './blessing.js';
 export { finishedTemples } from './finished.js';
 export { setTempleFire, templeFuelShortfall } from './fire.js';

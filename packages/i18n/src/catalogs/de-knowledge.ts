@@ -237,13 +237,13 @@ export const deKnowledge = {
     building: {
       blessing: {
         title: 'Segen',
-        lead: 'Die Priester nehmen Öl aus dem Tempel, gehen zu den Soldaten und segnen ganze Gruppen: die Leute des Besitzers und seiner Verbündeten.',
+        lead: 'Die Priester nehmen Öl aus dem Tempel, gehen zu den Soldaten und knien bei ihnen nieder. Solange sie beten, steigt die Gesundheit aller ringsum: der Leute des Besitzers und seiner Verbündeten.',
         range: 'Reichweite',
         rangeValue: 'Soldaten bis {{blessing.range}} Hexfelder vom Tempel',
         health: 'Gesundheit',
-        healthValue: '+{{blessing.health}}, höchstens bis {{blessing.ceiling}}',
+        healthValue: '+{{blessing.health}} pro Sekunde, höchstens bis {{blessing.ceiling}}',
         piety: 'Religion',
-        pietyValue: 'Ein voller Balken',
+        pietyValue: '+{{blessing.pietyPct}}% pro Sekunde, wenn der Balken bis {{need.satedPct}}% steht',
         oil: 'Öl',
         oilValue:
           'Ein voller Vorrat ({{blessing.oilUnits}}) reicht für etwa {{blessing.army}} gesunde Soldaten',

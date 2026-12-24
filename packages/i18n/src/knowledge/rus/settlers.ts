@@ -288,9 +288,9 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[article:religion|Благословение Жреца]]',
-                '+{{blessing.health}} сразу',
-                'Жрец рядом с солдатами',
-                'сразу',
+                '+{{blessing.health}}/с',
+                'Рядом Жрец на коленях',
+                '{{blessing.healTime}}',
               ],
               ['Голод', '-{{health.starvePerSecond}}/с', 'Энергия 0%', '{{health.starveTime}}'],
             ],

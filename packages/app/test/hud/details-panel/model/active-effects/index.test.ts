@@ -5,7 +5,7 @@ import {
   GOOD_SHOES,
   GOOD_SWORD_SHORT,
 } from '@open-northland/content/catalog/ids/index';
-import { JOB_SMITH, JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
+import { JOB_PRIEST, JOB_SMITH, JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import { components, type EntitySnapshot, fx, ONE, systems, TICKS_PER_SECOND } from '@open-northland/sim';
@@ -56,6 +56,7 @@ const kindsOf = (effects: readonly ActiveEffect[]): readonly string[] => effects
 const OWNER = 0;
 const OTHER_SEAT = 1;
 const TEMPLE_ID = 2;
+const POST_ID = 3;
 /** A soldier of {@link OWNER} standing at the map's corner. */
 const standing = (needs: Record<string, unknown> = {}, extra: Record<string, unknown> = {}): EntitySnapshot =>
   soldier(GOOD_SWORD_SHORT, 0, needs, { Owner: { player: OWNER }, Position: { x: 0, y: 0 }, ...extra });
@@ -349,6 +350,46 @@ describe('active effects', () => {
     expect(besideTemple(standing(), theirs)).toEqual([]);
     expect(kindsOf(besideTemple(standing(), theirs, { allied: () => true }))).toEqual(['blessed']);
     expect(besideTemple(standing(), temple(0), {}, { needs: false, foreign: true })).toEqual([]);
+  });
+
+  it('lists the blessing of a priest kneeling with oil in reach, and of no other', () => {
+    const priest = (nodes: number, over: Record<string, unknown> = {}, owner = OWNER): EntitySnapshot => ({
+      id: TEMPLE_ID,
+      components: {
+        BlessingOil: { hitpointsLeft: 1 },
+        CurrentAtomic: { effect: { kind: 'bless' } },
+        Owner: { player: owner },
+        Position: { x: fx.div(fx.fromInt(nodes), fx.fromInt(NODES_PER_CELL)), y: 0 },
+        ...over,
+      },
+    });
+    expect(besideTemple(standing(), priest(systems.BLESSING_RADIUS))).toMatchObject([
+      {
+        kind: 'blessed',
+        text: `Zdrowie rośnie o ${systems.BLESSING_HITPOINTS} na sekundę, nawet do 150%, a Religia do 80%.`,
+        until: 'Działa, dopóki Kapłan klęczy w pobliżu.',
+      },
+    ]);
+    // A tick parts one kneel from the next, for a priest of a standing temple alone.
+    const between = priest(0, {
+      CurrentAtomic: undefined,
+      Settler: { tribe: 1, jobType: JOB_PRIEST },
+      JobAssignment: { workplace: POST_ID },
+    });
+    const post: EntitySnapshot = { id: POST_ID, components: { TempleFire: { fuelGood: GOOD_HOLY_OIL } } };
+    const atPost = (...others: EntitySnapshot[]) =>
+      kindsOf(activeEffects(sandboxCtx(), snapshotOf([standing(), between, ...others]), standing(), OWN));
+    expect(atPost(post)).toEqual(['blessed']);
+    expect(atPost()).toEqual([]);
+    for (const other of [
+      priest(systems.BLESSING_RADIUS + 1),
+      priest(0, {}, OTHER_SEAT),
+      priest(0, { BlessingOil: { hitpointsLeft: 0 } }),
+      priest(0, { CurrentAtomic: { effect: { kind: 'eat' } } }),
+      priest(0, { CurrentAtomic: undefined, MoveGoal: { cell: 1 } }),
+      priest(0, { CurrentAtomic: undefined, Resting: { at: 1 } }),
+    ])
+      expect(besideTemple(standing(), other)).toEqual([]);
   });
 
   it('lists the surplus of Health a priest’s blessing left on him, and nothing at full Health', () => {

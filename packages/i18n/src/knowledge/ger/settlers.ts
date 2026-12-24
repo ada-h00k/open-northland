@@ -297,9 +297,9 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[article:religion|Segen eines Priesters]]',
-                '+{{blessing.health}} auf einmal',
-                'Priester bei den Soldaten',
-                'sofort',
+                '+{{blessing.health}}/s',
+                'Priester kniet in der Nähe',
+                '{{blessing.healTime}}',
               ],
               ['Hunger', '-{{health.starvePerSecond}}/s', 'Energie 0%', '{{health.starveTime}}'],
             ],

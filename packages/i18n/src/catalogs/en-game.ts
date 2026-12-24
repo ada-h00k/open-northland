@@ -582,6 +582,7 @@ export const enGame = {
         text: 'Health rises by {hp} a second, up to {max}%.',
         textReligion: 'Health rises by {hp} a second, up to {max}%, and Religion up to {religion}%.',
         until: 'Works near a Temple.',
+        untilPriest: 'Works while a Priest kneels nearby.',
         surplus: 'Has {pct}% of normal Health. Only wounds take the surplus away.',
       },
       raging: {

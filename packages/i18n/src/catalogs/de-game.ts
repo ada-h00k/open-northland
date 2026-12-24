@@ -614,6 +614,7 @@ export const deGame = {
         textReligion:
           'Die Gesundheit steigt um {hp} pro Sekunde, bis auf {max}%, und die Religion bis auf {religion}%.',
         until: 'Wirkt in der Nähe eines Tempels.',
+        untilPriest: 'Wirkt, solange ein Priester in der Nähe kniet.',
         surplus: 'Hat {pct}% der normalen Gesundheit. Nur Wunden nehmen den Überschuss.',
       },
       raging: {

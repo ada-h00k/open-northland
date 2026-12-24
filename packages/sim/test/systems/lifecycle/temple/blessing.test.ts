@@ -11,6 +11,7 @@ import {
   JobAssignment,
   Owner,
   Position,
+  Resting,
   Stockpile,
   setNeedsEnabled,
   setStockAmount,
@@ -21,6 +22,7 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
 import {
+  BLESSING_BEAT_TICKS,
   BLESSING_HITPOINTS,
   BLESSING_SEARCH_RANGE,
   blessedHitpointCeiling,
@@ -143,15 +145,25 @@ function runUntil(sim: Simulation, seconds: number, done: () => boolean): number
 }
 
 const CEILING = blessedHitpointCeiling(HUMAN_HITPOINTS);
+/** Seconds a healthy man takes to the ceiling beside one priest. */
+const HEALING_SECONDS = (CEILING - HUMAN_HITPOINTS) / BLESSING_HITPOINTS;
+/** That and the walks from and to the temple. */
+const ONE_BLESSING_SECONDS = HEALING_SECONDS * 2;
 
 describe('planPriest - a priest takes oil and blesses the soldiers round his temple', () => {
-  it('walks to a soldier and raises him to the ceiling, then stops spending', () => {
+  it('walks to a soldier and heals him a share a second to the ceiling, then stops spending', () => {
     const sim = fresh();
     const temple = templeWith(sim, 1);
     const priest = priestOf(sim, temple);
     const soldier = personAt(sim, SOLDIER, TEMPLE_AT.hx + 25, TEMPLE_AT.hy);
 
-    expect(runUntil(sim, 60, () => hp(sim, soldier) === CEILING)).not.toBeNull();
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) > HUMAN_HITPOINTS)).not.toBeNull();
+    expect(hp(sim, soldier)).toBe(HUMAN_HITPOINTS + BLESSING_HITPOINTS);
+    const ticks = runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) === CEILING);
+    // The first share has landed, and a tick parts one kneel from the next.
+    expect(ticks).toBeGreaterThanOrEqual((HEALING_SECONDS - 1) * BLESSING_BEAT_TICKS);
+    expect(ticks).toBeLessThan((HEALING_SECONDS + 2) * BLESSING_BEAT_TICKS);
+
     expect(oilIn(sim, temple)).toBe(0);
     // The priest stands in his own circle, so the oil heals the two of them.
     const spent = 2 * (CEILING - HUMAN_HITPOINTS);
@@ -162,6 +174,49 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     expect(sim.checkInvariants()).toEqual([]);
   });
 
+  it('sends one priest out of three with the oil his group lacks, two units at most', () => {
+    const CROWD = 16;
+    const ROW = 4;
+    const sim = fresh();
+    const temple = templeWith(sim, OIL_CAPACITY);
+    const priests = Array.from({ length: PRIESTS }, (_, i) => priestOf(sim, temple, i * 2));
+    for (let i = 0; i < 10 * TICKS_PER_SECOND; i++) sim.step();
+    expect(priests.every((e) => sim.world.has(e, Resting))).toBe(true);
+
+    const crowd = Array.from({ length: CROWD }, (_, i) =>
+      personAt(sim, SOLDIER, NEAR.hx + (i % ROW), NEAR.hy + Math.floor(i / ROW), { hitpoints: 1000 }),
+    );
+    for (let i = 0; i < ONE_BLESSING_SECONDS * TICKS_PER_SECOND; i++) sim.step();
+    expect(hp(sim, crowd[0] as Entity)).toBeGreaterThan(HUMAN_HITPOINTS);
+    expect(oilIn(sim, temple)).toBe(OIL_CAPACITY - 2);
+    expect(priests.filter((e) => sim.world.has(e, BlessingOil))).toHaveLength(1);
+  });
+
+  it('tops up in the temple before he goes out with less than his group lacks', () => {
+    const sim = fresh();
+    const temple = templeWith(sim, 1);
+    const priest = priestOf(sim, temple);
+    for (let i = 0; i < 10 * TICKS_PER_SECOND; i++) sim.step();
+    sim.world.add(priest, BlessingOil, { hitpointsLeft: BLESSING_HITPOINTS });
+    const soldier = personAt(sim, SOLDIER, NEAR.hx, NEAR.hy);
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) > HUMAN_HITPOINTS)).not.toBeNull();
+    expect(oilIn(sim, temple)).toBe(0);
+    expect(sim.world.get(priest, BlessingOil).hitpointsLeft).toBeGreaterThan(OIL_HITPOINTS / 2);
+  });
+
+  it('shows on everyone the first share of a kneel heals, a lightly wounded man too', () => {
+    const sim = fresh();
+    priestOf(sim, templeWith(sim, 1));
+    const soldier = personAt(sim, SOLDIER, NEAR.hx, NEAR.hy, { hitpoints: CEILING - 1 });
+    let shown = 0;
+    for (let i = 0; i < ONE_BLESSING_SECONDS * TICKS_PER_SECOND; i++) {
+      sim.step();
+      shown += sim.events.current().filter((ev) => ev.kind === 'blessed' && ev.entity === soldier).length;
+    }
+    expect(hp(sim, soldier)).toBe(CEILING);
+    expect(shown).toBe(1);
+  });
+
   it('blesses a civilian beside the soldier, but walks to no civilian on his own', () => {
     const sim = fresh();
     const temple = templeWith(sim, 1);
@@ -170,8 +225,8 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     const soldier = personAt(sim, SOLDIER, TEMPLE_AT.hx + 25, TEMPLE_AT.hy);
     const beside = personAt(sim, WOODCUTTER, TEMPLE_AT.hx + 26, TEMPLE_AT.hy);
 
-    expect(runUntil(sim, 60, () => hp(sim, soldier) === CEILING)).not.toBeNull();
-    expect(hp(sim, beside)).toBe(HUMAN_HITPOINTS + BLESSING_HITPOINTS);
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) === CEILING)).not.toBeNull();
+    expect(hp(sim, beside)).toBe(CEILING);
     expect(hp(sim, lonely)).toBe(HUMAN_HITPOINTS);
   });
 
@@ -208,7 +263,7 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     }
     expect(sim.world.has(priest, BlessingOil)).toBe(false);
     sim.world.remove(soldier, Engagement);
-    expect(runUntil(sim, 60, () => hp(sim, soldier) === CEILING)).not.toBeNull();
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) === CEILING)).not.toBeNull();
   });
 
   it("blesses an ally's soldier, and takes no oil once the owner puts the fire out", () => {
@@ -221,7 +276,7 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     ] as const)
       sim.enqueueSetup({ kind: 'setDiplomacy', from, to, state: 'friend' });
     const ally = personAt(sim, SOLDIER, NEAR.hx, NEAR.hy, { player: RIVAL });
-    expect(runUntil(sim, 60, () => hp(sim, ally) === CEILING)).not.toBeNull();
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, ally) === CEILING)).not.toBeNull();
     expect(oilIn(sim, temple)).toBe(1);
 
     sim.world.mut(priest, BlessingOil).hitpointsLeft = 0;
@@ -239,18 +294,20 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     // Two groups side by side, each one's first man beside the other's middle, so either group ranks first
     // from the other's side. The two nearly whole men draw each middle away from that first man.
     const first = [
-      [89, 65],
+      [89, 69],
       [90, 60],
     ];
     const middles = [
       [89, 60],
-      [90, 65],
+      [90, 69],
     ];
     const men = [...first, ...middles].map(([hx = 0, hy = 0]) => personAt(sim, SOLDIER, hx, hy));
-    personAt(sim, SOLDIER, 84, 57, { hitpoints: CEILING - 1 });
-    personAt(sim, SOLDIER, 94, 70, { hitpoints: CEILING - 1 });
+    personAt(sim, SOLDIER, 79, 60, { hitpoints: CEILING - 1 });
+    personAt(sim, SOLDIER, 100, 69, { hitpoints: CEILING - 1 });
 
-    expect(runUntil(sim, 60, () => men.every((e) => hp(sim, e) === CEILING))).not.toBeNull();
+    expect(
+      runUntil(sim, 3 * ONE_BLESSING_SECONDS, () => men.every((e) => hp(sim, e) === CEILING)),
+    ).not.toBeNull();
   });
 
   it('says why a priest waits: nobody left to bless, or no oil to bless with', () => {
@@ -292,7 +349,7 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     const temple = templeWith(sim, 1);
     const priest = priestOf(sim, temple);
     const soldier = personAt(sim, SOLDIER, TEMPLE_AT.hx + 25, TEMPLE_AT.hy);
-    expect(runUntil(sim, 60, () => hp(sim, soldier) === CEILING)).not.toBeNull();
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) === CEILING)).not.toBeNull();
     expect(sim.world.has(priest, BlessingOil)).toBe(false);
     expect(oilIn(sim, temple)).toBe(1);
   });
@@ -313,9 +370,9 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
 
     const ticks = runUntil(sim, 300, () => army.every((e) => hp(sim, e) === CEILING));
     expect(ticks).not.toBeNull();
-    // Owner ruling: slower than the aura's fifty seconds, about two minutes.
-    expect((ticks ?? 0) / TICKS_PER_SECOND).toBeGreaterThan(50);
-    expect((ticks ?? 0) / TICKS_PER_SECOND).toBeLessThan(150);
+    // Owner ruling: it may be slower than the aura, which heals them all at once.
+    expect((ticks ?? 0) / TICKS_PER_SECOND).toBeGreaterThan(HEALING_SECONDS);
+    expect((ticks ?? 0) / TICKS_PER_SECOND).toBeLessThan(180);
     expect(oilIn(sim, temple)).toBe(0);
   });
 });

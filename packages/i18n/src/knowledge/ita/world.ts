@@ -713,7 +713,7 @@ export const WORLD: ArticleGroup = {
           h: 'La benedizione dei sacerdoti',
         },
         {
-          p: "Nel tempio lavorano {{blessing.priests}} [[job:priest|sacerdoti]] e un [[job:carrier|trasportatore]]. Un sacerdote prende l'[[good:holy_oil|olio]] e raggiunge i soldati, e anche i civili che stanno accanto vengono benedetti. Salta chi combatte, chi è negli edifici e chi è a bordo delle navi.",
+          p: "Nel tempio lavorano {{blessing.priests}} [[job:priest|sacerdoti]] e un [[job:carrier|trasportatore]]. Un sacerdote prende l'[[good:holy_oil|olio]] e raggiunge i soldati. Finché resta in ginocchio tra loro, sale la loro salute e quella dei civili vicini. Salta chi combatte, chi è negli edifici e chi è a bordo delle navi.",
         },
         {
           table: {
@@ -723,8 +723,11 @@ export const WORLD: ArticleGroup = {
                 'Raggio',
                 'Un sacerdote cerca soldati fino a {{blessing.range}} esagoni dal tempio e benedice tutti in un cerchio di {{blessing.radius}} esagoni',
               ],
-              ['Salute', '+{{blessing.health}}, fino a {{blessing.ceiling}}'],
-              ['Religione', 'Barra piena'],
+              ['Salute', '+{{blessing.health}} al secondo, fino a {{blessing.ceiling}}'],
+              [
+                'Religione',
+                '+{{blessing.pietyPct}}% al secondo finché la barra è al {{need.satedPct}}% o meno',
+              ],
               [
                 'Per chi',
                 'La tua gente e quella dei tuoi [[article:diplomacy|alleati]], ai bambini solo salute',

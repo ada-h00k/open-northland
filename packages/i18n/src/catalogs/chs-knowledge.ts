@@ -210,13 +210,13 @@ export const chsKnowledge = {
     building: {
       blessing: {
         title: '赐福',
-        lead: '祭司从神庙取油，走到士兵身边，为所有者及其盟友的人整群赐福。',
+        lead: '祭司从神庙取油，走到士兵身边跪下。祈祷期间，周围所有者及其盟友的人生命值都会上升。',
         range: '范围',
         rangeValue: '距神庙{{blessing.range}}格以内的士兵',
         health: '生命值',
-        healthValue: '+{{blessing.health}}，上限{{blessing.ceiling}}',
+        healthValue: '每秒+{{blessing.health}}，上限{{blessing.ceiling}}',
         piety: '信仰',
-        pietyValue: '信仰条全满',
+        pietyValue: '信仰条不超过{{need.satedPct}}%时每秒+{{blessing.pietyPct}}%',
         oil: '油',
         oilValue: '满储（{{blessing.oilUnits}}份）约够{{blessing.army}}名健康士兵',
       },

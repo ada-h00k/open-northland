@@ -237,13 +237,13 @@ export const itKnowledge = {
     building: {
       blessing: {
         title: 'Benedizione',
-        lead: "I sacerdoti prendono l'olio dal tempio, raggiungono i soldati e benedicono interi gruppi: la gente del proprietario e dei suoi alleati.",
+        lead: "I sacerdoti prendono l'olio dal tempio, raggiungono i soldati e si inginocchiano tra loro. Finché pregano, sale la salute di tutti intorno: la gente del proprietario e dei suoi alleati.",
         range: 'Raggio',
         rangeValue: 'Soldati fino a {{blessing.range}} esagoni dal tempio',
         health: 'Salute',
-        healthValue: '+{{blessing.health}}, fino a {{blessing.ceiling}}',
+        healthValue: '+{{blessing.health}} al secondo, fino a {{blessing.ceiling}}',
         piety: 'Religione',
-        pietyValue: 'Barra piena',
+        pietyValue: '+{{blessing.pietyPct}}% al secondo finché la barra è al {{need.satedPct}}% o meno',
         oil: 'Olio',
         oilValue: 'Una scorta piena ({{blessing.oilUnits}}) basta per circa {{blessing.army}} soldati sani',
       },

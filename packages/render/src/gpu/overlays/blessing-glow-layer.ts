@@ -10,20 +10,20 @@ import { additiveLight } from './additive-light.js';
 import { retireUndrawn } from './retained-pool.js';
 
 /**
- * A priest's blessing: one faint golden ring runs out over the ground from his feet to the edge of what
- * the blessing reaches, and everyone it healed warms in a soft light as the ring passes, with a few motes
- * rising. Our own effect, kept quiet, since a temple's priests repeat it all day: the original draws its
+ * A priest's blessing: with every kneel one faint golden ring runs out over the ground from his feet to the
+ * edge of what the blessing reaches, and everyone it heals warms in a soft light as the ring passes, with a few
+ * motes rising. Our own effect, kept quiet, since a priest kneels on for minutes: the original draws its
  * blessing nowhere. Extents in world px at zoom 1 and times in sim ticks, authored by eye.
  */
 
 const GOLD = 0xffd27a;
 const PALE_GOLD = 0xffedc2;
 
-const RING_TICKS = 16;
+const RING_TICKS = 26;
 const RING_ALPHA = 0.3;
 /** Where the ring's light peaks between its middle and its rim, and how far to either side it fades. */
-const RING_CREST = 0.86;
-const RING_SPREAD = 0.14;
+const RING_CREST = 0.91;
+const RING_SPREAD = 0.09;
 const RING_FRAME_PX = 128;
 /** The blessing's reach on the ground: a map point is half a tile across and half a row down. */
 const RING_HALF_WIDTH = systems.BLESSING_RADIUS * TILE_HALF_W;

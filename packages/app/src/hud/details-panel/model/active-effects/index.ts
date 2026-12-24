@@ -10,7 +10,7 @@ import {
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
 import type { Comp, UnitPanelModelContext } from '../context.js';
-import { blessesUnfed } from '../temple-fire.js';
+import { blessesUnfed, kneelsToBless } from '../temple-fire.js';
 import { bodyEffects } from './body.js';
 import { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind, effect } from './effect.js';
 import { needEffects } from './needs.js';
@@ -32,32 +32,40 @@ export function activeEffects(
   options: { readonly needs: boolean; readonly foreign: boolean },
 ): readonly ActiveEffect[] {
   const effects: ActiveEffect[] = [...bodyEffects(snapshot, ent)];
-  const blessed = !options.foreign && isBlessed(ctx, snapshot, ent);
+  const surplus = options.foreign ? null : surplusPct(ent);
+  const blessed = options.foreign ? null : blesserOf(ctx, snapshot, ent);
   if (options.needs) {
-    const healthMoves = blessed || effects.some((each) => HEALTH_MOVERS.includes(each.kind));
+    const healthMoves = blessed !== null || effects.some((each) => HEALTH_MOVERS.includes(each.kind));
     effects.push(...needEffects(ctx, snapshot, ent, healthMoves));
   }
-  const surplus = options.foreign ? null : surplusPct(ent);
-  if (blessed) effects.push(auraEffect(options.needs && needsMove(ent)));
+  if (blessed !== null) effects.push(blessedEffect(blessed, options.needs && needsMove(ent)));
   else if (surplus !== null) effects.push(surplusEffect(surplus));
   if (!options.foreign) effects.push(...mapEffects(ent, ent.components as Comp));
   return effects.sort((a, b) => ACTIVE_EFFECT_ORDER.indexOf(a.kind) - ACTIVE_EFFECT_ORDER.indexOf(b.kind));
 }
 
-/** Whether a map-scripted temple of the person's seat or of an ally blesses him where he stands (the sim's
- *  `templeAuraSystem`). Reads the map's temples alone. */
-function isBlessed(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: SnapshotEntity): boolean {
+type Blesser = 'temple' | 'priest';
+
+/** What of the person's seat or of an ally's heals him where he stands: a map-scripted temple or a priest at
+ *  his blessing (the sim's `lifecycle/temple/`), or null. Reads the map's temples and priests alone. */
+function blesserOf(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: SnapshotEntity): Blesser | null {
   const owner = ownerPlayerOf(ent);
   const at = nodeOf(snapshot, ent);
-  if (owner === undefined || at === undefined) return false;
-  return entitiesWith(snapshot, 'TempleFire').some((temple) => {
-    if (!blessesUnfed(temple)) return false;
-    const host = ownerPlayerOf(temple);
+  if (owner === undefined || at === undefined) return null;
+  const reaches = (source: SnapshotEntity, range: number): boolean => {
+    const host = ownerPlayerOf(source);
     if (host === undefined || (host !== owner && ctx.allied?.(host, owner) !== true)) return false;
-    const anchor = nodeOf(snapshot, temple);
-    if (anchor === undefined) return false;
-    return hexDistanceBetween(anchor.hx, anchor.hy, at.hx, at.hy) <= systems.TEMPLE_AURA_RANGE;
-  });
+    const from = nodeOf(snapshot, source);
+    return from !== undefined && hexDistanceBetween(from.hx, from.hy, at.hx, at.hy) <= range;
+  };
+  const byTemple = entitiesWith(snapshot, 'TempleFire').some(
+    (temple) => blessesUnfed(temple) && reaches(temple, systems.TEMPLE_AURA_RANGE),
+  );
+  if (byTemple) return 'temple';
+  const byPriest = entitiesWith(snapshot, 'BlessingOil').some(
+    (priest) => kneelsToBless(snapshot, priest) && reaches(priest, systems.BLESSING_RADIUS),
+  );
+  return byPriest ? 'priest' : null;
 }
 
 /** Whether the person's need bars change at all: a script or a hero's nature holds some still. */
@@ -80,18 +88,18 @@ function surplusEffect(pct: number): ActiveEffect {
   return effect('blessed', { title: copy.title, text: formatMessage(copy.surplus, { pct }) }, null);
 }
 
-/** A scripted temple's blessing, with what it does for Religion when `religion` moves. */
-function auraEffect(religion: boolean): ActiveEffect {
+/** A blessing at work on him, with what it does for Religion when `religion` moves. */
+function blessedEffect(by: Blesser, religion: boolean): ActiveEffect {
   const copy = messages().hud.effects.blessed;
   const values = {
-    hp: systems.TEMPLE_AURA_HITPOINTS,
+    hp: by === 'temple' ? systems.TEMPLE_AURA_HITPOINTS : systems.BLESSING_HITPOINTS,
     max: systems.blessedHitpointCeiling(PERCENT),
     religion: (systems.NEED_SATED_UNITS * PERCENT) / systems.NEED_RESERVE_UNITS,
   };
   return effect(
     'blessed',
     { title: copy.title, text: formatMessage(religion ? copy.textReligion : copy.text, values) },
-    { until: copy.until },
+    { until: by === 'temple' ? copy.until : copy.untilPriest },
   );
 }
 
