@@ -1237,6 +1237,7 @@ export const itGame = {
       thrown: 'Lanciato sul nemico che si avvicina',
       stun: 'Stordisce il colpito per {seconds} s',
       root: 'Inchioda il colpito sul posto per {seconds} s',
+      slow: 'Rallenta il passo del colpito del {pct}% per {seconds} s',
       companyHold: 'Blocca il bisogno di compagnia per {minutes} min',
       uses: '{count} sorsi',
       throws: '{count} lanci',

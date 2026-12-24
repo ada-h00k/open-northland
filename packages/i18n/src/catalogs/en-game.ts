@@ -1223,6 +1223,7 @@ export const enGame = {
       thrown: 'Thrown at an enemy closing in',
       stun: 'Stuns whom it hits for {seconds} s',
       root: 'Roots whom it hits in place for {seconds} s',
+      slow: 'Slows the walk of whom it hits by {pct}% for {seconds} s',
       companyHold: 'Holds the company need for {minutes} min',
       uses: '{count} sips',
       throws: '{count} throws',

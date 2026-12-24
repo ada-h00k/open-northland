@@ -1290,6 +1290,7 @@ export const ruGame = {
       thrown: 'Метается во врага перед схваткой',
       stun: 'Оглушает цель на {seconds} с',
       root: 'Приковывает цель к месту на {seconds} с',
+      slow: 'Замедляет шаг цели на {pct}% на {seconds} с',
       companyHold: 'Останавливает потребность в общении на {minutes} мин',
       uses: 'Глотков: {count}',
       throws: 'Бросков: {count}',

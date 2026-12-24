@@ -4,7 +4,7 @@ import { components, type Fixed, systems, TICKS_PER_SECOND } from '@open-northla
 import { heldJobType, num } from '@open-northland/world/game/snapshot/index';
 import { remainingPct } from './bars.js';
 import { type Comp, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
-import { countedUsesOf, eatenInPortions, goodEffectText } from './good-effect.js';
+import { countedUsesOf, eatenInPortions, goodEffectText, weaponEffectText } from './good-effect.js';
 
 /** A good of one use says no count: it is gone once used. */
 const SINGLE_USE = 1;
@@ -108,6 +108,7 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
   const wears = equip?.wears ?? false;
   const pauseTicks = (equip?.thrown?.cooldownSeconds ?? 0) * TICKS_PER_SECOND;
   const degreeOfUse = num(slot.degreeOfUse);
+  const weaponEffect = equip?.category === 'weapon' ? weaponEffectText(ctx.weapons, goodType) : '';
   return {
     occupied: true,
     conditionPct: wears ? remainingPct(degreeOfUse) : null,
@@ -121,6 +122,7 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
       : {}),
     ...(def?.id !== undefined ? { goodId: def.id } : {}),
     label: goodLabel(ctx, goodType),
+    ...(weaponEffect === '' ? {} : { effect: weaponEffect }),
     ...(equip?.category === 'misc' ? carriedFacts(ctx, equip, (degreeOfUse ?? 0) as Fixed) : {}),
   };
 }

@@ -1158,6 +1158,7 @@ export const chtGame = {
       thrown: '近戰前投向逼近的敵人',
       stun: '命中後使目標暈眩 {seconds} 秒',
       root: '命中後將目標定在原地 {seconds} 秒',
+      slow: '命中後使目標行走減慢 {pct}%，持續 {seconds} 秒',
       companyHold: '{minutes} 分鐘內社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',

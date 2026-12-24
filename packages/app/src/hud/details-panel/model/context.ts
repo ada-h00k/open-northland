@@ -171,7 +171,7 @@ export { PRODUCTION_COUNT_MAX, PRODUCTION_UNLIMITED };
  *  only those rows, such as the hover card, need nothing else. */
 export type BuildingStockContext = Pick<
   UnitPanelModelContext,
-  'buildings' | 'goods' | 'livestockTribeOfGood'
+  'buildings' | 'goods' | 'livestockTribeOfGood' | 'weapons'
 >;
 
 export interface Comp {

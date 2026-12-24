@@ -14,6 +14,10 @@ export const EFFECT_GLYPH = {
   ),
   /* A ball on its chain. */
   rooted: glyph('<circle cx="8.5" cy="15.5" r="6"/><path d="m13 11.5 2-2"/><circle cx="18" cy="6" r="3.5"/>'),
+  /* A bolt stuck in a boot. */
+  slowed: glyph(
+    '<path d="M4 6.5h5v7.5l6 2.5a2 2 0 0 1 1.5 2V21H4ZM4 17.5h5M7 12 18.5 3.5M15 3h4v4M17.5 8.5l3-2.2"/>',
+  ),
   /* A skull. */
   poisoned: glyph(
     '<path d="M12 3a8 8 0 0 0-8 8c0 2.8 1.5 4.6 3.5 5.8V21h9v-4.2c2-1.2 3.5-3 3.5-5.8a8 8 0 0 0-8-8ZM8.7 11.5v.5M15.3 11.5v.5M12 17.5V21"/>',

@@ -972,7 +972,7 @@ export const enContent = {
     'settler-effects': {
       title: 'Settler states',
       summary:
-        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a rooted, a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up.',
+        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a rooted, a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, a child who does not grow up, and a soldier slowed by a bolt.',
       stages: {
         row: 'The row',
         chill: 'Chill again',

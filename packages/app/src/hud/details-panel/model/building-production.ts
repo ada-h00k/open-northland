@@ -32,7 +32,7 @@ import {
   recipeOutputs,
   type UnitPanelModelContext,
 } from './context.js';
-import { goodEffectText } from './good-effect.js';
+import { goodEffectText, weaponEffectText } from './good-effect.js';
 
 /** One product row of a workshop's Production section. */
 export interface ProductionRow {
@@ -218,7 +218,7 @@ export function productionModel(
     return {
       goodType: o.goodType,
       label: o.amount > 1 ? `${goodLabel(ctx, o.goodType)} ×${o.amount}` : goodLabel(ctx, o.goodType),
-      effect: goodEffectText(good?.equip),
+      effect: goodEffectText(good?.equip) || weaponEffectText(ctx.weapons, o.goodType),
       pct: bestPct.get(o.goodType) ?? 0,
       running: bestPct.has(o.goodType),
       inputs: inputsByProduct.get(o.goodType) ?? [],

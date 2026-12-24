@@ -27,7 +27,7 @@ import {
   goodLabel,
   type UnitPanelModelContext,
 } from './context.js';
-import { goodEffectText } from './good-effect.js';
+import { goodEffectText, weaponEffectText } from './good-effect.js';
 
 export interface StockRow {
   readonly goodType: number;
@@ -146,7 +146,7 @@ export function stockRows(
   return slots.map((slot) => {
     const good = goodDef(ctx, slot.goodType);
     const goodId = good?.id;
-    const effect = goodEffectText(good?.equip);
+    const effect = goodEffectText(good?.equip) || weaponEffectText(ctx.weapons, slot.goodType);
     return {
       goodType: slot.goodType,
       // Shown by the hover tooltip only; the drawn row is just the icon and the amount.

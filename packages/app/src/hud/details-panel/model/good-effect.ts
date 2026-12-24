@@ -1,4 +1,4 @@
-import type { EquipArrowWard, EquipClass, EquipRage } from '@open-northland/data';
+import type { EquipArrowWard, EquipClass, EquipRage, WeaponHitSlow, WeaponType } from '@open-northland/data';
 import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
 import { TICKS_PER_MINUTE } from '@open-northland/sim';
 
@@ -29,6 +29,31 @@ export function goodEffectText(equip: EquipClass | undefined, counted = true): s
     shown.set(equip, lines);
   }
   return counted ? lines.counted : lines.uncounted;
+}
+
+/** What a weapon's shot does to whom it hits, by the good it is, per weapon table. */
+const hitSlows = new WeakMap<readonly WeaponType[], ReadonlyMap<number, WeaponHitSlow>>();
+
+/** What the weapon good `goodType` does beyond its blow, in one short line: how its shot slows whom it
+ *  hits; empty for any other good. */
+export function weaponEffectText(weapons: readonly WeaponType[] | undefined, goodType: number): string {
+  if (weapons === undefined) return '';
+  let slows = hitSlows.get(weapons);
+  if (slows === undefined) {
+    slows = new Map(
+      weapons.flatMap(({ goodType: good, slowOnHit }) =>
+        good === undefined || slowOnHit === undefined ? [] : [[good, slowOnHit] as const],
+      ),
+    );
+    hitSlows.set(weapons, slows);
+  }
+  const slow = slows.get(goodType);
+  return slow === undefined ? '' : hitSlowClause(slow);
+}
+
+/** How a weapon's shot slows whom it hits, in one clause. */
+export function hitSlowClause({ walkPacePct, seconds }: WeaponHitSlow): string {
+  return formatMessage(messages().hud.goodEffect.slow, { pct: WHOLE_PCT - walkPacePct, seconds });
 }
 
 /** The rated uses the HUD counts for a good; an experience raise's are raw experience points, which its
