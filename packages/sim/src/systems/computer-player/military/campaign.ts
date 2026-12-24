@@ -39,6 +39,12 @@ export type ObjectiveTest = (objective: CampaignObjective) => boolean;
 
 const EVERY_OBJECTIVE: ObjectiveTest = () => true;
 
+/** The enemies' buildings a seat could march on, read once for every question of a decision. */
+export interface Campaign {
+  /** The best objective ({@link campaignOf}) that `admits` lets through, or null. */
+  objective(admits?: ObjectiveTest): CampaignObjective | null;
+}
+
 /** A candidate before its approach node is paid for: a seen entity is read live, a remembered building by
  *  its anchor. */
 interface Candidate {
@@ -58,21 +64,63 @@ interface Candidate {
  *
  * The seat marches only on what it knows: the buildings it believes stand ({@link believedBuildings}, the
  * start layout included), else the enemy people it sees now. A remembered building that fell out of sight
- * stays the objective until the seat sees its spot. Only an objective that `admits` lets through counts.
+ * stays the objective until the seat sees its spot. Nothing is read before the first question, and a tier's
+ * doors and distances only once the tiers above it hold nothing the caller admits. Ask within the decision.
  */
+export function campaignOf(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  rally: NodeId,
+): Campaign {
+  const home = terrain.componentOf(rally);
+  const nearestFirst = (candidates: readonly Candidate[]): readonly CampaignObjective[] =>
+    reachableFrom(world, ctx, terrain, rally, home, candidates);
+  let byTier: ReadonlyMap<BuildingCombatClass, readonly Candidate[]> | undefined;
+  const standing = new Map<BuildingCombatClass, readonly CampaignObjective[]>();
+  let people: readonly CampaignObjective[] | undefined;
+  return {
+    objective(admits = EVERY_OBJECTIVE) {
+      if (home < 0) return null; // an unwalkable rally connects to nothing - every label would mismatch
+      byTier ??= enemyBuildingsByTier(world, ctx, player);
+      let anyStands = false;
+      for (const tier of SIEGE_TIERS) {
+        let objectives = standing.get(tier);
+        if (objectives === undefined) {
+          objectives = nearestFirst(byTier.get(tier) ?? []);
+          standing.set(tier, objectives);
+        }
+        if (objectives.length > 0) anyStands = true;
+        const winner = objectives.find(admits);
+        if (winner !== undefined) return winner;
+      }
+      // People are worth a march only where no building is left, not where every one is too dear.
+      if (anyStands) return null;
+      people ??= nearestFirst(enemyPeopleSeen(world, ctx, player));
+      return people.find(admits) ?? null;
+    },
+  };
+}
+
+/** The best objective of a seat asked about once: {@link campaignOf}. */
 export function campaignObjective(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   player: number,
   rally: NodeId,
-  admits: ObjectiveTest = EVERY_OBJECTIVE,
 ): CampaignObjective | null {
-  const home = terrain.componentOf(rally);
-  if (home < 0) return null; // an unwalkable rally connects to nothing - every label would mismatch
+  return campaignOf(world, ctx, terrain, player, rally).objective();
+}
 
-  // Bucket the enemy's standing buildings by tier first: the door and distance work below is then paid
-  // only for the best tier that has a reachable member, not for every building on the map.
+/** The enemy buildings `player` believes stand and could bring down, by siege tier. Costs the enemies'
+ *  buildings. */
+function enemyBuildingsByTier(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+): ReadonlyMap<BuildingCombatClass, readonly Candidate[]> {
   const byTier = new Map<BuildingCombatClass, Candidate[]>();
   const add = (tier: BuildingCombatClass, candidate: Candidate): void => {
     const bucket = byTier.get(tier);
@@ -90,19 +138,12 @@ export function campaignObjective(
     if (!typeCanFall(ctx, b.buildingType) || isIndestructible(world, b.entity)) continue;
     add(buildingCombatClass(ctx, b.buildingType), { entity: b.entity, owner: b.owner, anchor: b });
   }
-  const approachOf = ({ entity, anchor }: Candidate): NodeId =>
-    anchor === null
-      ? objectiveNode(world, ctx, terrain, entity)
-      : terrain.nodeAtClamped(anchor.hx, anchor.hy);
-  for (const tier of SIEGE_TIERS) {
-    const winner = nearestReachable(terrain, byTier.get(tier) ?? [], rally, home, approachOf, admits);
-    if (winner !== null) return winner;
-  }
-  // People are worth a march only where no building is left, not where every one is too dear.
-  const standing = [...byTier.values()].flat();
-  if (nearestReachable(terrain, standing, rally, home, approachOf, EVERY_OBJECTIVE) !== null) return null;
+  return byTier;
+}
 
-  // The people rosters hold Person entities alone: a claimed herd is loot, not a war aim.
+/** The enemy people `player` sees now. The rosters hold Person entities alone: a claimed herd is loot, not a
+ *  war aim. */
+function enemyPeopleSeen(world: World, ctx: SystemContext, player: number): readonly Candidate[] {
   const people: Candidate[] = [];
   for (let owner = 0; owner < MAX_PLAYERS; owner++) {
     if (owner === player || !fightsPlayer(world, player, owner)) continue;
@@ -111,7 +152,7 @@ export function campaignObjective(
         people.push({ entity: e, owner, anchor: null });
     }
   }
-  return nearestReachable(terrain, people, rally, home, approachOf, admits);
+  return people;
 }
 
 /** Where a wave walks to reach a live objective: a building is measured and reached by its interaction
@@ -122,30 +163,28 @@ function objectiveNode(world: World, ctx: SystemContext, terrain: TerrainGraph, 
     : entityNode(world, terrain, target);
 }
 
-/** The candidate nearest `rally` whose approach node shares the `home` connectivity label and that `admits`
- *  lets through, the lowest id on a tie, or null. */
-function nearestReachable(
+/** The `candidates` whose approach node lies on the `home` land, nearest `rally` first, the lower id on a
+ *  tie. */
+function reachableFrom(
+  world: World,
+  ctx: SystemContext,
   terrain: TerrainGraph,
-  candidates: readonly Candidate[],
   rally: NodeId,
   home: number,
-  approachOf: (c: Candidate) => NodeId,
-  admits: ObjectiveTest,
-): CampaignObjective | null {
-  let best: CampaignObjective | null = null;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  for (const c of candidates) {
-    const approach = approachOf(c);
-    if (terrain.componentOf(approach) !== home) continue;
-    const distance = manhattan(terrain, approach, rally);
-    if (distance < bestDistance || (distance === bestDistance && best !== null && c.entity < best.entity)) {
-      const objective = { entity: c.entity, owner: c.owner, node: approach };
-      if (!admits(objective)) continue;
-      best = objective;
-      bestDistance = distance;
-    }
+  candidates: readonly Candidate[],
+): readonly CampaignObjective[] {
+  const reachable: { readonly objective: CampaignObjective; readonly distance: number }[] = [];
+  for (const { entity, owner, anchor } of candidates) {
+    const node =
+      anchor === null
+        ? objectiveNode(world, ctx, terrain, entity)
+        : terrain.nodeAtClamped(anchor.hx, anchor.hy);
+    if (terrain.componentOf(node) !== home) continue;
+    reachable.push({ objective: { entity, owner, node }, distance: manhattan(terrain, node, rally) });
   }
-  return best;
+  return reachable
+    .sort((a, b) => a.distance - b.distance || a.objective.entity - b.objective.entity)
+    .map(({ objective }) => objective);
 }
 
 /** The owner of `e` when this seat fights ({@link fightsPlayer}) and `e` can be struck at all - the

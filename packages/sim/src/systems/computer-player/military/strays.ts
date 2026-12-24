@@ -20,8 +20,9 @@ import { entityNode } from '../../spatial/nodes.js';
 /**
  * The home army's men whom a chase drew off its own ground ({@link homeGroundOf}) or onto the enemy town's
  * (`enemyGround`): out there they meet the enemy a man at a time, or die to his bows. Only a man who fights
- * or walks ready to is one; the marching wave, the other operations, posted men, vehicle crews and map tasks
- * are not the home army's. `owned` holds the seat's standing buildings. Costs the seat's fighters.
+ * or walks ready to is one; the marching wave, the other operations, posted men, vehicle crews, map tasks and
+ * men on a map script's walk are not the home army's. `owned` holds the seat's standing buildings. Costs the
+ * seat's fighters.
  */
 export function straysOf(
   world: World,
@@ -54,11 +55,9 @@ export function straysOf(
 }
 
 function fightsOrSeeksOne(world: World, e: Entity): boolean {
-  return (
-    world.has(e, Engagement) ||
-    world.has(e, AttackOrder) ||
-    world.tryGet(e, PlayerOrder)?.attackMove !== undefined
-  );
+  const order = world.tryGet(e, PlayerOrder);
+  if (order?.scripted === true) return false;
+  return world.has(e, Engagement) || world.has(e, AttackOrder) || order?.attackMove !== undefined;
 }
 
 /** The ground the home army answers for: the watch band of every building in `owned`, with the margin a

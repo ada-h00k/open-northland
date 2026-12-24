@@ -257,6 +257,14 @@ export function gatherAt(
   return commands;
 }
 
+/** Put the armed of `men` back on the fighter default ATTACK: with no barracks to gather at
+ *  ({@link gatherAt}), one armed just before it fell would keep his recruit's IGNORE stance. */
+export function fightAgain(world: World, ctx: SystemContext, men: readonly Entity[]): PlayerCommand[] {
+  return men.flatMap((e) =>
+    fighterWeaponClass(world, ctx, e) === null ? [] : stanceOrder(world, e, MILITARY_MODE.ATTACK),
+  );
+}
+
 /** The nodes the band holds already: where its men are headed, and where the rest stand. An ordered walk
  *  holds its goal while a fight or a load set down interrupts it, since the man walks on once it ends. */
 function takenPlaces(world: World, terrain: TerrainGraph, band: readonly Entity[]): Set<NodeId> {

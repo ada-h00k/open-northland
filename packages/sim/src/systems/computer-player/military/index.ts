@@ -6,7 +6,7 @@ import { homeBuildings } from '../../ai-shared/home-roster.js';
 import { planSettlementDefence } from '../../ai-shared/military/settlement-defence.js';
 import type { SystemContext } from '../../context.js';
 import { interactionCell } from '../../settlers/targets/index.js';
-import { seatBarracksOf } from '../base.js';
+import { seatBarracksOf, seatBaseOf } from '../base.js';
 import type { ComputerModule } from '../index.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { coinDrillOrders, coinPriorityOrders } from './coin-drill.js';
@@ -74,8 +74,12 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     raid,
     enemyGround,
   } = planSettlementDefence(world, ctx, terrain, player, true);
-  const home = homeNodeOf(world, ctx, terrain, player);
-  const strays = home === null ? [] : straysOf(world, ctx, terrain, player, owned, enemyGround);
+  const barracks = seatBarracksOf(world, ctx, player);
+  const home = homeNodeOf(world, ctx, terrain, player, barracks, owned);
+  // A seat without a barracks calls nobody home: its last men fight where they are, and on a map that opens
+  // with a duel of lone men (oasis_o_plenty) no seat's settlers arrive until they have fought it out.
+  const strays =
+    home === null || barracks === null ? [] : straysOf(world, ctx, terrain, player, owned, enemyGround);
   const strayed = new Set(strays);
   const available = strays.length === 0 ? unspent : unspent.filter((e) => !strayed.has(e));
   const wave = marchingWave(world, ctx, player);
@@ -145,12 +149,20 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   ];
 }
 
-/** Where the seat's men come home to: its barracks door, else its start anchor in the map brief, so a
- *  band out when the barracks falls still comes back; null with neither. */
-function homeNodeOf(world: World, ctx: SystemContext, terrain: TerrainGraph, seat: number): NodeId | null {
-  const barracks = seatBarracksOf(world, ctx, seat);
+/** Where the seat's men come home to: the door of its barracks, else of its base, else of whatever of
+ *  `owned` still stands, else its start anchor in the map brief, so a band out when the barracks falls still
+ *  comes back; null with none of them. */
+function homeNodeOf(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  seat: number,
+  barracks: Entity | null,
+  owned: readonly Entity[],
+): NodeId | null {
+  const house = barracks ?? seatBaseOf(world, ctx, seat) ?? owned[0];
+  if (house !== undefined) return interactionCell(world, ctx, terrain, house);
   const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
-  if (barracks !== null) return interactionCell(world, ctx, terrain, barracks);
   return start === undefined ? null : terrain.nodeAtClamped(start.hx, start.hy);
 }
 

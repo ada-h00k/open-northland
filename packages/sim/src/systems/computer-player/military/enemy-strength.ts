@@ -31,7 +31,7 @@ export function ownArmyPoints(
 
 /**
  * The points the seat expects a wave to meet at `owner`'s settlement, each man holding a tower post weighed
- * `postedWeight` times. With nothing hidden that is the live army. An enemy the seat knows nothing of
+ * {@link TOWER_POST_STRENGTH} times. With nothing hidden that is the live army. An enemy the seat knows nothing of
  * counts as `own`: parity, so the launch rule neither benches a wave nor sends one into odds it has seen.
  */
 export function believedDefendingPoints(
@@ -40,12 +40,12 @@ export function believedDefendingPoints(
   seat: number,
   owner: number,
   own: number,
-  postedWeight: number = TOWER_POST_STRENGTH,
 ): number {
-  return knownDefendingPoints(world, ctx, seat, owner, postedWeight) ?? own;
+  return knownDefendingPoints(world, ctx, seat, owner) ?? own;
 }
 
-/** {@link believedDefendingPoints}, null for an enemy the seat knows nothing of. */
+/** {@link believedDefendingPoints} with each posted man weighed `postedWeight` times, null for an enemy the
+ *  seat knows nothing of. */
 export function knownDefendingPoints(
   world: World,
   ctx: SystemContext,

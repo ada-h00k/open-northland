@@ -10,7 +10,6 @@ import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import { everySettlerOf } from '../../../ai-shared/home-roster.js';
-import { TOWER_POST_STRENGTH } from '../../../ai-shared/military/census.js';
 import type { SystemContext } from '../../../context.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { type IntentArea, seatMapIntentOf } from '../../knowledge/map-intent/index.js';
@@ -82,7 +81,7 @@ export function believedAreaDefence(
   let points = 0;
   for (let other = 0; other < MAX_PLAYERS; other++) {
     if (other !== seat && guardians.has(other) && diplomacyStance(world, seat, other) === 'enemy')
-      points += believedDefendingPoints(world, ctx, seat, other, 0, TOWER_POST_STRENGTH);
+      points += believedDefendingPoints(world, ctx, seat, other, 0);
   }
   for (const f of visibleEnemyFighters(world, ctx, seat)) {
     if (guardians.has(f.owner)) continue;

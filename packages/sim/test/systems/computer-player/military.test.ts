@@ -1,4 +1,4 @@
-import { HOUSE_BEHAVIOUR } from '@open-northland/data';
+import { type ContentSet, HOUSE_BEHAVIOUR, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   AiControl,
@@ -15,6 +15,7 @@ import {
   type MilitaryPosture,
   MusterPlan,
   Owner,
+  PlayerOrder,
   Settler,
   setDiplomacyStance,
   setHouseBehaviour,
@@ -51,6 +52,7 @@ import {
   WAVE_GATHER_TICKS,
   WAVE_MIN_SOLDIERS,
 } from '../../../src/systems/computer-player/index.js';
+import { campaignOf } from '../../../src/systems/computer-player/military/campaign.js';
 import { dynamicBlockOverlay } from '../../../src/systems/footprint/index.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
@@ -94,13 +96,13 @@ const EAGER_SEED = 7;
 /** A seed whose draw is the top of the band - that same group is held for a full one. */
 const PATIENT_SEED = 43;
 
-function aiSim(map: TerrainMap = grassNodeMap(128, 96)): Simulation {
-  return new Simulation({ seed: 1, content: aiContent(), map });
+function aiSim(map: TerrainMap = grassNodeMap(128, 96), content: ContentSet = aiContent()): Simulation {
+  return new Simulation({ seed: 1, content, map });
 }
 
 function ctxOf(sim: Simulation, seed = EAGER_SEED, tick = 0): SystemContext {
   return {
-    content: aiContent(),
+    content: sim.content,
     rng: new Rng(seed),
     names: new PersonalNames(1, []),
     tick,
@@ -351,8 +353,8 @@ describe('military module - the muster', () => {
 describe('military module - the campaign', () => {
   /** A seat with a barracks and `count` standing soldiers spread over its settlement, and an enemy seat
    *  with a headquarters. The row spread puts most of them outside the rally ring. */
-  function armedSim(count: number, jobType = SPEARMAN): Simulation {
-    const sim = aiSim();
+  function armedSim(count: number, jobType = SPEARMAN, content?: ContentSet): Simulation {
+    const sim = aiSim(undefined, content);
     place(sim, BARRACKS_TYPE, BARRACKS);
     place(sim, HQ_TYPE, FOE_HQ, FOE);
     const rally = rallyOf(sim);
@@ -361,8 +363,8 @@ describe('military module - the campaign', () => {
   }
 
   /** The same seat with `count` soldiers already formed up at the barracks door - a band ready to leave. */
-  function bandSim(count: number, jobType = SPEARMAN): Simulation {
-    const sim = armedSim(0);
+  function bandSim(count: number, jobType = SPEARMAN, content?: ContentSet): Simulation {
+    const sim = armedSim(0, jobType, content);
     pack(sim, count, rallyOf(sim), jobType);
     return sim;
   }
@@ -459,14 +461,43 @@ describe('military module - the campaign', () => {
     }
   });
 
-  /** A wave of {@link CERTAIN_WAVE} out on the enemy seat, `raiders` then standing at the seat's barracks and
-   *  its posture review answering them. */
-  function raidedWave(raiders: number, homeMen: number, difficulty: 'hard' | 'medium' = 'hard'): boolean {
-    const sim = bandSim(CERTAIN_WAVE);
-    holdPosture(sim, 'balanced', 'attack');
+  function setDifficulty(sim: Simulation, difficulty: 'hard' | 'medium'): Entity {
     const carrier = aiControlEntity(sim.world, SEAT);
     if (carrier === null) throw new Error('setup: no seat');
     sim.world.mut(carrier, AiControl).difficulty = difficulty;
+    return carrier;
+  }
+
+  it('counts the shooting houses into the price of a hard wave, and the field army alone into a medium one', () => {
+    const base = aiContent();
+    // A house bow that fells a man a shot, whatever he wears.
+    const damage = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((material) => [String(material), 100_000]));
+    const content = parseContentSet({
+      ...base,
+      weapons: base.weapons.map((w) => (w.id === 'house_bow' ? { ...w, damage } : w)),
+    });
+    const setOut = (difficulty: 'hard' | 'medium'): number => {
+      const sim = bandSim(WAVE_MIN_SOLDIERS, SPEARMAN, content);
+      holdPosture(sim, 'balanced', 'attack');
+      setDifficulty(sim, difficulty);
+      spawn(sim, 10, { x: FOE_HQ.x - 20, y: FOE_HQ.y + 4 }, CIVILIST, FOE);
+      const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
+      return assaulting(sim, run(sim, EAGER_SEED, tick), buildingOfType(sim, HQ_TYPE, FOE)).length;
+    };
+    expect(setOut('hard')).toBe(0);
+    expect(setOut('medium')).toBe(WAVE_MIN_SOLDIERS);
+  });
+
+  /** A wave of {@link CERTAIN_WAVE} out on the enemy seat, `raiders` then standing at the seat's barracks and
+   *  its posture review answering them, its points at `edgePct` percent of its target's. */
+  function raidedWave(
+    raiders: number,
+    homeMen: number,
+    { difficulty = 'hard', edgePct = 100 }: { difficulty?: 'hard' | 'medium'; edgePct?: number } = {},
+  ): boolean {
+    const sim = bandSim(CERTAIN_WAVE);
+    holdPosture(sim, 'balanced', 'attack');
+    const carrier = setDifficulty(sim, difficulty);
     const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
     run(sim, EAGER_SEED, tick);
     const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
@@ -476,7 +507,9 @@ describe('military module - the campaign', () => {
     spawn(sim, raiders, { x: BARRACKS.x + 8, y: BARRACKS.y }, SPEARMAN, FOE);
     const { military } = sim.world.mut(carrier, ComputerStrategy);
     military.posture = 'defend';
-    military.evidence = ['underAttack', 'ratioReached'];
+    military.evidence = ['underAttack'];
+    military.ownPoints = edgePct;
+    military.targetPoints = 100;
     run(sim, EAGER_SEED, tick);
     return sim.world.has(barracks, WaveMarch);
   }
@@ -486,8 +519,13 @@ describe('military module - the campaign', () => {
     expect(raidedWave(4, 2)).toBe(false);
   });
 
+  it('leaves it out under a light raid only while the seat keeps the edge that holds an attack', () => {
+    expect(raidedWave(2, 4, { edgePct: 95 })).toBe(true);
+    expect(raidedWave(2, 4, { edgePct: 80 })).toBe(false);
+  });
+
   it('calls a medium wave home for any raid', () => {
-    expect(raidedWave(2, 4, 'medium')).toBe(false);
+    expect(raidedWave(2, 4, { difficulty: 'medium' })).toBe(false);
   });
 
   it("weighs the wave alone, since the seat's own tower garrison wins it nothing", () => {
@@ -556,6 +594,34 @@ describe('military module - the campaign', () => {
     const recall = run(sim, PATIENT_SEED);
     expect(recall).toContainEqual({ kind: 'moveUnit', entity: stray, x: rally.x, y: rally.y });
     expect(walks(recall)).toEqual([]);
+  });
+
+  it('calls nobody home for a seat without a barracks, nor off a walk the map script gave him', () => {
+    /** Whether a man out by the enemy's town on an attack-move is walked home. */
+    const recalled = (building: number, scripted = false): boolean => {
+      const sim = aiSim();
+      place(sim, building, BARRACKS);
+      place(sim, HQ_TYPE, FOE_HQ, FOE);
+      const [man] = spawn(sim, 1, { x: FOE_HQ.x - 20, y: FOE_HQ.y });
+      if (man === undefined) throw new Error('setup: no soldier');
+      sim.enqueueSetup({ kind: 'attackMoveUnit', entity: man, x: FOE_HQ.x - 10, y: FOE_HQ.y });
+      sim.step();
+      if (scripted) sim.world.mut(man, PlayerOrder).scripted = true;
+      return run(sim, PATIENT_SEED).some((c) => c.kind === 'moveUnit' && c.entity === man);
+    };
+    expect(recalled(BARRACKS_TYPE)).toBe(true);
+    expect(recalled(BARRACKS_TYPE, true)).toBe(false);
+    expect(recalled(STOCK_TYPE)).toBe(false);
+  });
+
+  it('puts an armed man back on the attack when the barracks he was to gather at is gone', () => {
+    const sim = aiSim();
+    place(sim, STOCK_TYPE, BARRACKS);
+    const [armed] = spawn(sim, 1, { x: BARRACKS.x + 6, y: BARRACKS.y });
+    if (armed === undefined) throw new Error('setup: no soldier');
+    sim.enqueueSetup({ kind: 'setStance', entity: armed, mode: MILITARY_MODE.IGNORE });
+    sim.step();
+    expect(run(sim)).toContainEqual({ kind: 'setStance', entity: armed, mode: MILITARY_MODE.ATTACK });
   });
 
   /** Ground between the two settlements nearer the foe's door than the seat's own, clear of the foe's men,
@@ -695,7 +761,7 @@ describe('military module - the objective', () => {
     const [person] = spawn(sim, 1, { x: 60, y: 30 }, CIVILIST, FOE);
     const cheap = (o: { entity: Entity }): boolean => o.entity === person;
     const objective = (): Entity | undefined =>
-      campaignObjective(sim.world, ctxOf(sim), terrainOf(sim), SEAT, rallyOf(sim).node, cheap)?.entity;
+      campaignOf(sim.world, ctxOf(sim), terrainOf(sim), SEAT, rallyOf(sim).node).objective(cheap)?.entity;
     expect(objective()).toBeUndefined();
     sim.world.destroy(buildingOfType(sim, STOCK_TYPE, FOE));
     expect(objective()).toBe(person);

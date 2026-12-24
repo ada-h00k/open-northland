@@ -61,7 +61,8 @@ const RARE_RAIDS: RaidCadence = {
 
 /** What a plan changes about the army, owner ruling for the direction, authored for the figures. */
 export interface PlanTuning {
-  /** Waves march once own points reach this share of the target owner's believed points. */
+  /** The seat turns to the attack once own points reach this share of the target owner's believed points; the
+   *  assault's cost scales his field army by it (`military/assault-cost.ts`). */
   readonly launchRatio: Share;
   /** Multiplies the dearest assault a hard seat's wave sets out on (`AssaultRule.costLimit`); the lower
    *  levels' stands. */
@@ -225,11 +226,7 @@ export function selectPosture(
   );
   const threatened = fire('forecastThreat', threatInTicks !== null && threatInTicks <= PREPARE_LEAD_TICKS);
   fire('noTarget', targetPoints === null);
-  const launch = PLAN_TUNING[plan].launchRatio;
-  const edge: Share =
-    held === 'attack'
-      ? { num: launch.num * ATTACK_HOLD_SHARE.num, den: launch.den * ATTACK_HOLD_SHARE.den }
-      : launch;
+  const edge = held === 'attack' ? heldAttackEdge(plan) : PLAN_TUNING[plan].launchRatio;
   // A seat with no army attacks nobody, whatever parity an unknown target is taken at.
   const ratio = fire(
     'ratioReached',
@@ -271,6 +268,25 @@ export function selectPosture(
     strongestPoints,
     threatInTicks,
   };
+}
+
+/** The edge over its target a seat of `plan` keeps an attack under way at. */
+function heldAttackEdge(plan: MilitaryPlan): Share {
+  return shareTimes(PLAN_TUNING[plan].launchRatio, ATTACK_HOLD_SHARE);
+}
+
+/** Whether the seat's last review still found it the edge that holds an attack ({@link heldAttackEdge}),
+ *  whatever posture a raid has put it in since. */
+export function holdsAttackEdge({
+  plan,
+  ownPoints,
+  targetPoints,
+}: DeepReadonly<MilitaryStrategyState>): boolean {
+  return (
+    ownPoints > 0 &&
+    targetPoints !== null &&
+    launchRatioReached(ownPoints, targetPoints, heldAttackEdge(plan))
+  );
 }
 
 /** Whether a change to `choice` takes effect without waiting out {@link POSTURE_SWITCH_REVIEWS}. */
@@ -406,13 +422,14 @@ function threatInTicks(threat: SeatThreat, tick: number): number | null {
 export interface MilitaryOrders {
   readonly plan: MilitaryPlan | null;
   readonly posture: MilitaryPosture | null;
-  /** Null: no wave marches. Else waves march once own points reach this share of the target's. */
+  /** Null: no wave marches. Else what an assault's cost scales the target owner's field army by
+   *  (`PlanTuning`). */
   readonly launchRatio: Share | null;
   /** Multiplies the difficulty's dearest assault. */
   readonly assaultPrice: Share;
   /** The army stays at home: no wave out, a marching one called back. */
   readonly holdHome: boolean;
-  /** Raids on enemy gatherers may run (`military/operations/raid.ts`). */
+  /** Raids on enemy workers may run (`military/operations/raid.ts`). */
   readonly raidsAllowed: boolean;
   /** A raid out comes home. A flank raid already out strikes on through a forecast attack and comes home
    *  only once its seat defends. */

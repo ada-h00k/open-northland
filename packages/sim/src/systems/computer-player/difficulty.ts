@@ -40,6 +40,8 @@ export function shareOf(whole: number, share: Share): number {
 /** How a seat weighs its assaults, in permille of `assaultCost` (`military/assault-cost.ts`): 1000 is a wave
  *  spent to its last man. */
 export interface AssaultRule {
+  /** Whether the cost counts the houses the enemy shelters in, their bows and their walls. */
+  readonly countsHouses: boolean;
   /** The dearest assault a wave sets out on. */
   readonly costLimit: number;
   /** From this cost on a wave out turns back. */
@@ -58,6 +60,7 @@ export interface AssaultRule {
  *  the cost it sets out on, so a wave hardly launched is not called home at its first loss, and short of
  *  its last man. */
 const CAREFUL_ASSAULT: AssaultRule = {
+  countsHouses: true,
   costLimit: 400,
   retreatCost: 1000,
   musterShare: { num: 3, den: 5 },
@@ -66,8 +69,9 @@ const CAREFUL_ASSAULT: AssaultRule = {
 };
 
 /** The lower levels' rule (authored): whatever band stands at the door sets out against an army up to about
- *  three times its own, and no wave turns back. */
+ *  three times its own, whatever houses shoot from behind it, and no wave turns back. */
 const CARELESS_ASSAULT: AssaultRule = {
+  countsHouses: false,
   costLimit: 8000,
   retreatCost: Number.POSITIVE_INFINITY,
   musterShare: { num: 0, den: 1 },

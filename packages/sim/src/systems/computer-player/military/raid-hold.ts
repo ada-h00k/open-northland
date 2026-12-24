@@ -7,15 +7,12 @@ import { raidersNearAny } from '../../ai-shared/military/defence/threat.js';
 import { marchingMen } from '../../ai-shared/military/settlement-defence.js';
 import type { SystemContext } from '../../context.js';
 import { computerProfileOf, type Share } from '../difficulty.js';
-import { ordersFor } from '../strategy/military.js';
+import { holdsAttackEdge, ordersFor } from '../strategy/military.js';
 import { holdAreaOf } from './operations/hold-area.js';
-import { armyPointsOf, unitPoints } from './points.js';
+import { armyPointsOf, COUNTED_ONCE, unitPoints } from './points.js';
 
 // Whether a raid on the settlement calls the marching wave home. The posture review puts a seat on the defence
 // for any raid (`strategy/military.ts`); a wave of 120 men was seen turning back for three raiders.
-
-/** Each man of the home army counts once, posted in a tower or not. */
-const COUNTED_ONCE = 1;
 
 /**
  * The launch edge under which the seat's marching wave goes on although a raid put the seat on the defence:
@@ -33,7 +30,7 @@ export function raidedWaveRatio(
   const military = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
   if (military === undefined) return null;
   const { plan, evidence } = military;
-  if (!evidence.includes('underAttack') || !evidence.includes('ratioReached')) return null;
+  if (!evidence.includes('underAttack') || !holdsAttackEdge(military)) return null;
   if (evidence.includes('outmatched') || evidence.includes('forecastThreat')) return null;
   if (holdAreaOf(ctx, player) !== null) return null;
   if (!homeOutweighsRaid(world, ctx, terrain, player)) return null;

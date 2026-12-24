@@ -23,7 +23,7 @@ import { seatBarracksOf, seatBaseOf } from '../base.js';
 import { computerProfileOf, type Share, shareOf } from '../difficulty.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { assaultCost, assaultForceOf, believedTownDefence, type TownDefence } from './assault-cost.js';
-import { type CampaignObjective, campaignObjective } from './campaign.js';
+import { type CampaignObjective, campaignOf } from './campaign.js';
 import { ownArmyPoints } from './enemy-strength.js';
 import { nodeOf } from './march/geometry.js';
 import {
@@ -35,7 +35,15 @@ import {
   type WaveAim,
   type WaveDecision,
 } from './march/index.js';
-import { gatherAt, meleeCoreFor, musterAround, type Rally, rallyAt, WAVE_MIN_SOLDIERS } from './muster.js';
+import {
+  fightAgain,
+  gatherAt,
+  meleeCoreFor,
+  musterAround,
+  type Rally,
+  rallyAt,
+  WAVE_MIN_SOLDIERS,
+} from './muster.js';
 import { abandonWave, decideWave } from './plan.js';
 import { raidedWaveRatio } from './raid-hold.js';
 import { strayRecallOrders } from './strays.js';
@@ -77,7 +85,7 @@ export function runOffensive(
   // No barracks, no rally point - and no army either, since its drill is the seat's only route to a
   // soldier (workforce/garrison.ts).
   const barracks = seatBarracksOf(world, ctx, player);
-  if (barracks === null) return NO_CAMPAIGN;
+  if (barracks === null) return fightAgain(world, ctx, [...army, ...awaitingWeapon]);
   const atHome = army.length > 0 || awaitingWeapon.length > 0;
   if (!atHome && !world.has(barracks, WaveMarch)) return NO_CAMPAIGN;
   const home = interactionCell(world, ctx, terrain, barracks);
@@ -91,8 +99,8 @@ export function runOffensive(
   const launchRatio =
     orders.launchRatio ??
     (world.has(barracks, WaveMarch) ? raidedWaveRatio(world, ctx, terrain, player) : null);
-  const goal =
-    ctx.tick < peaceEnd || launchRatio === null ? null : campaignObjective(world, ctx, terrain, player, home);
+  const campaign = campaignOf(world, ctx, terrain, player, home);
+  const goal = ctx.tick < peaceEnd || launchRatio === null ? null : campaign.objective();
   if (goal === null || launchRatio === null) {
     abandonWave(world, barracks);
     endMarch(world, barracks);
@@ -124,14 +132,14 @@ export function runOffensive(
     target: objective.entity,
     objective: objective.node,
   });
-  const costFor = assaultCosts(world, ctx, terrain, player, barracks, launchRatio);
+  const costFor = assaultCosts(world, ctx, terrain, player, barracks, launchRatio, assault.countsHouses);
   const affordable = (
     men: readonly Entity[],
     catapults: readonly Entity[],
     limit: number,
   ): CampaignObjective | null => {
     const cost = costFor(men, catapults);
-    return campaignObjective(world, ctx, terrain, player, home, (o) => cost(o) < limit);
+    return campaign.objective((o) => cost(o) < limit);
   };
   const marchers = liveMarchers(world, barracks);
   let marchOn: WaveDecision = NO_WAVE;
@@ -140,14 +148,8 @@ export function runOffensive(
     const { target, catapults } = world.get(barracks, WaveMarch);
     const cost = costFor(marchers, catapults);
     const pursued =
-      campaignObjective(
-        world,
-        ctx,
-        terrain,
-        player,
-        home,
-        (o) => o.entity === target && cost(o) < assault.retreatCost,
-      ) ?? affordable(marchers, catapults, costLimit);
+      campaign.objective((o) => o.entity === target && cost(o) < assault.retreatCost) ??
+      affordable(marchers, catapults, costLimit);
     if (pursued === null) {
       endMarch(world, barracks);
       const recalled = marchers.filter((e) => !onGearErrand(world, e));
@@ -266,7 +268,8 @@ function flagStandOf(world: World, terrain: TerrainGraph, barracks: Entity): Nod
 }
 
 /** What each objective would cost a body of men ({@link assaultCost}), the seat's picture of each enemy's
- *  defence built once per decision, when first asked for. `catapults` go with the men. */
+ *  defence built once per decision, when first asked for, his field army alone unless it `countsHouses`.
+ *  `catapults` go with the men. */
 function assaultCosts(
   world: World,
   ctx: SystemContext,
@@ -274,13 +277,15 @@ function assaultCosts(
   player: number,
   barracks: Entity,
   edge: Share,
+  countsHouses: boolean,
 ): (men: readonly Entity[], catapults: readonly Entity[]) => (objective: CampaignObjective) => number {
   const nation = houseNationOf(ctx.content, world.get(barracks, Building));
   const defences = new Map<number, TownDefence>();
   const defenceOf = (owner: number): TownDefence => {
     let defence = defences.get(owner);
     if (defence === undefined) {
-      defence = believedTownDefence(world, ctx, player, owner, nation);
+      const believed = believedTownDefence(world, ctx, player, owner, nation);
+      defence = countsHouses ? believed : { ...believed, strongholds: [] };
       defences.set(owner, defence);
     }
     return defence;

@@ -2,7 +2,7 @@
 // here are approximations.
 
 export { alarmOrders } from './alarm.js';
-export { unitDanger, type ZoneThreat } from './danger.js';
+export { unitDanger } from './danger.js';
 export {
   answerableRaid,
   type EnemyGround,
