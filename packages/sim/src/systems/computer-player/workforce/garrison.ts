@@ -96,6 +96,8 @@ export function underAttack(world: World, player: number): boolean {
   return military?.posture === 'defend' && military.evidence.includes('underAttack');
 }
 
+const NO_INPUTS: ReadonlySet<number> = new Set();
+
 /** This decision's arming judgement, shared by the army floor and the draft so both read one answer. */
 export interface GarrisonArms {
   /** The weapon veto changes the seat still needs ({@link weaponVetoChanges}); the draft publishes them. */
@@ -150,8 +152,17 @@ export function garrisonArms(
     return fighters;
   };
   let inputs: ReadonlySet<number> | undefined;
+  const bareSoldiers = (): readonly Entity[] => {
+    bare ??= homeSettlers(world, ctx, player).filter((e) => isBareSoldier(world, ctx, e, player));
+    return bare;
+  };
+  // A workshop is left its input only while the seat can spare the weapon: not from a man with none, not in
+  // a raid, and not where no weapon shop stands to make another, whose last weapons would arm nobody.
   const shopInputs = (): ReadonlySet<number> => {
-    inputs ??= weaponsShopsTake(world, ctx, player, profile);
+    inputs ??=
+      underAttack(world, player) || bareSoldiers().length > 0 || !weaponShopStands(world, ctx, player)
+        ? NO_INPUTS
+        : weaponsShopsTake(world, ctx, player, profile);
     return inputs;
   };
   return {
@@ -170,10 +181,7 @@ export function garrisonArms(
       onHand ??= armyOnHand(world, ctx, player, bookings());
       return onHand;
     },
-    bare: () => {
-      bare ??= homeSettlers(world, ctx, player).filter((e) => isBareSoldier(world, ctx, e, player));
-      return bare;
-    },
+    bare: bareSoldiers,
     roomFor: (next) => {
       room ??= weaponRoom(
         world,

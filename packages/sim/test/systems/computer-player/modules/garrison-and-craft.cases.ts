@@ -40,7 +40,10 @@ import {
   ARMY_FLOOR_LEAD_TICKS,
   ARMY_FLOOR_MIN,
 } from '../../../../src/systems/computer-player/workforce/garrison.js';
-import { WEAPON_VETO_STOCK_MARGIN } from '../../../../src/systems/computer-player/workforce/recruit-weapons.js';
+import {
+  SHOP_INPUT_RESERVE,
+  WEAPON_VETO_STOCK_MARGIN,
+} from '../../../../src/systems/computer-player/workforce/recruit-weapons.js';
 import type { SystemContext } from '../../../../src/systems/index.js';
 import { playedJobOf, WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
 import { seatStockOf } from '../../../../src/systems/stores/index.js';
@@ -634,6 +637,39 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(disarmed.sim.assistantWeaponVetoes(SEAT)).toEqual([]);
   });
 
+  it('leaves a workshop its last weapons only while a weapon shop stands and no soldier is without one', () => {
+    const lastSwords = [{ good: SWORD, amount: SHOP_INPUT_RESERVE }];
+    /** The seat with a workshop that works swords up, itself a bowyer's where `shop`. */
+    const seatWith = (shop: boolean): ArmedSeat => {
+      const base = armedContent();
+      const output = { goodType: shop ? BOW : WOOD, amount: 1 };
+      const content = parseContentSet({
+        ...base,
+        buildings: base.buildings.map((b) =>
+          b.typeId === JOINERY_TYPE
+            ? { ...b, recipes: [{ inputs: [{ goodType: SWORD, amount: 1 }], outputs: [output], ticks: 180 }] }
+            : b,
+        ),
+      });
+      const seat = armedSeat(lastSwords, { content });
+      seat.sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(content, JOINERY_TYPE, VIKING),
+        x: 56,
+        y: 16,
+        owner: SEAT,
+      });
+      seat.sim.step();
+      return seat;
+    };
+    const shopless = seatWith(false);
+    expect(counterWants(shopless.sim, shopless.ctx)).toEqual({ trainSword: SHOP_INPUT_RESERVE });
+    const seat = seatWith(true);
+    expect(counterWants(seat.sim, seat.ctx)).toEqual({});
+    spawnBareSoldiers(seat, BARE_SOLDIERS);
+    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSword: SHOP_INPUT_RESERVE });
+  });
+
   it('falls back to fist-fighters only while the seat holds no arms at all', () => {
     const seat = armedSeat([]);
     const total = sparePool(seat);
@@ -857,6 +893,7 @@ describe('workforce module - the barracks and craft selections', () => {
 
   const GREEK_FIRE = 78;
   const GREEK_FIRE_BILL = 2;
+  const PLENTY_OF_WOOD = 40;
 
   /** A druid hut that brews Greek fire beside the big potion, for a nation whose catapult yard takes
    *  {@link GREEK_FIRE_BILL} of it and that may not have the plain catapult. */
@@ -927,6 +964,25 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(druids.products()).toEqual([[GREEK_FIRE], [GREEK_FIRE]]);
     druids.stock(GREEK_FIRE, GREEK_FIRE_BILL);
     expect(druids.products()).toEqual([[POTION_BIG]]);
+  });
+
+  it('boils no oil toward a potion its nation may never brew', () => {
+    const base = joineryRecastAs('work_druid_01', [
+      { typeId: HOLY_OIL, id: 'holy_oil' },
+      { typeId: POTION_BIG, id: 'potion_heal_big' },
+    ]);
+    const permissions = {
+      job: base.jobs.map((j) => j.typeId),
+      house: base.buildings.map((b) => b.typeId),
+      good: base.goods.map((g) => g.typeId).filter((good) => good !== POTION_BIG),
+    };
+    const content = parseContentSet({
+      ...base,
+      tribes: base.tribes.map((t) => (t.typeId === VIKING ? { ...t, permissions } : t)),
+    });
+    const druids = crewedWorkshop(content, 1);
+    druids.stock(WOOD, PLENTY_OF_WOOD);
+    expect(druids.products()).toEqual(['rest']);
   });
 
   it('brews Greek fire for the archers alone on a seat that keeps no catapults', () => {

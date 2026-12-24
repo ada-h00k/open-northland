@@ -25,7 +25,7 @@ export type CraftSeat =
    *  recipe (`inputsInStock`), and `unfed` meanwhile. */
   | { readonly good: string; readonly fedBy?: string; readonly unfed: CraftSeat }
   /** Works `works` until the seat has earned the good it names, with `each` until the operator himself may make
-   *  it too, `otherwise` from then on. */
+   *  it too, `otherwise` from then on or where the seat may never make it. */
   | {
       readonly until: string;
       readonly each?: true;
@@ -491,11 +491,10 @@ function druidHut(pct?: number): StockCraftPlan {
 
 /**
  * The product plans per workplace type (authored). Smithies, armouries, tailors, mints and druids pick from
- * stock
- * each decision (owner ruling, {@link StockCraftPlan}); the rest keep fixed seats whose lists interleave so
- * a partly staffed type already runs its main lines. Whatever the lists say, a product the build order runs
- * short of comes first (`tuneCraftCounters`); over the lists, a type's sink takes the whole crew while
- * its stocked products lie at glut (`sinkHolds`). The reason for each row stands beside it.
+ * stock each decision (owner ruling, {@link StockCraftPlan}); the rest keep fixed seats whose lists
+ * interleave so a partly staffed type already runs its main lines. Whatever the lists say, a product the
+ * build order runs short of comes first (`tuneCraftCounters`); over the lists, a type's sink takes the whole
+ * crew while its stocked products lie at glut (`sinkHolds`). The reason for each row stands beside it.
  */
 export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
   // The lower joinery makes wooden tools alone, so its joiner rests once the iron tool is earned.

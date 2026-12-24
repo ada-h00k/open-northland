@@ -632,7 +632,7 @@ function onlyGood(goods: readonly number[] | null | undefined, good: number): bo
 /** The percent of short weapons a class is made in while its long one is unearned. */
 const ALL_SHORT_PCT = 100;
 
-/** The seat's {@link StockReads} this decision, each read made once on first use. */
+/** The seat's {@link StockReads} this decision, those that walk its people made once on first use. */
 function stockReads(world: World, ctx: SystemContext, player: number, reads: SeatReads): StockReads {
   const { supply, earned } = reads;
   let counters: AssistantCounterValues | null | undefined;

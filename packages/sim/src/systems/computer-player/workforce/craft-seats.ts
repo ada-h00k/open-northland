@@ -146,8 +146,10 @@ export function seatProducts(
       : seatProducts(choice, current, seat.otherwise);
   }
   if ('until' in seat) {
+    const good = goodTypeByContentId(ctx.content, seat.until)?.typeId;
+    const banned = good !== undefined && !choice.allowed(good);
     const learning = seat.each === true && choice.learned?.(seat.until) === false;
-    if (learning || !choice.earned(seat.until)) return seatProducts(choice, current, seat.works);
+    if (!banned && (learning || !choice.earned(seat.until))) return seatProducts(choice, current, seat.works);
     const goods = seatProducts(choice, current, seat.otherwise);
     return goods === REST && choice.pastGlut === true ? seatProducts(choice, current, seat.works) : goods;
   }
