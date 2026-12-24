@@ -9,14 +9,12 @@ import {
   smoothUnit,
 } from '../../data/effects/blood.js';
 import type { BloodPalette } from '../../data/effects/blood-appearance.js';
-import { screenDepth } from '../../data/scene/index.js';
+import { BURST_DEPTH_EPS, screenDepth } from '../../data/scene/index.js';
 import { GroundPlaces } from '../overlays/ground-places.js';
 import { packedInQuads, worldBatched } from '../world-batch/batcher.js';
 import type { SurfaceContact } from './surfaces.js';
 import type { BloodTextures } from './textures.js';
 
-/** A burst paints over the fighters of its ground point, by half a paint step. */
-const BURST_DEPTH_EPS = 0.125;
 /** The jet's life in sim ticks, within BLOOD_AIR_TICKS: it opens, holds a moment, then thins away. */
 const JET_SPREAD_TICKS = 3;
 const JET_HOLD_TICKS = 1.5;

@@ -11,6 +11,7 @@ export {
 } from './build/sprite-scene.js';
 export type { ChimneyLookup, ChimneyPoint } from './chimney-smoke.js';
 export {
+  BURST_DEPTH_EPS,
   drawPassDepth,
   drawPassOf,
   paintsUnderSortedPass,

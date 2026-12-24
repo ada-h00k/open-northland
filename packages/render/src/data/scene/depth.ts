@@ -137,3 +137,6 @@ export const SIGN_DEPTH_EPS = HALF_PAINT_STEP;
 /** How far below its caster a tall object's cast shadow sorts. The original blits a shadow immediately
  *  before its caster, so the shadow draws over sprites behind the caster but under the caster itself. */
 export const SHADOW_DEPTH_EPS = HALF_PAINT_STEP;
+
+/** How far above the fighters of its ground point a blood burst sorts. */
+export const BURST_DEPTH_EPS = HALF_PAINT_STEP;
