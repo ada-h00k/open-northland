@@ -1,6 +1,9 @@
 import { MAP_FORMAT_VERSION } from '@open-northland/map-format';
 import { describe, expect, it } from 'vitest';
-import { liftIni } from '../support/script.js';
+import { liftScript } from '../../src/script/lift.js';
+import { conversionTables } from '../../src/tables.js';
+import { CONVERSION_VIEW } from '../support/maps.js';
+import { LATTICE, liftIni, scriptOf } from '../support/script.js';
 
 const ROSTER =
   '[playerdata]\n' +
@@ -166,6 +169,32 @@ describe('roster', () => {
     expect(document.start.papers).toEqual([{ seat: 0, kind: 'learnPermit', profession: 'soldier' }]);
     // Two of the frank's three soldier jobs, and a ban and a paper of a cart's crew, which is no person.
     expect(report.lost).toEqual({ partialSoldierBan: 2, figureNotPlayed: 2 });
+  });
+
+  it("stores the ban of every soldier job the original has as the soldier's, our pack's own class or not", () => {
+    const CROSSBOW = 80;
+    const CROSSBOWMAN = 57;
+    const { joins: content } = CONVERSION_VIEW;
+    const tables = conversionTables({
+      ...CONVERSION_VIEW,
+      joins: {
+        ...content,
+        jobs: [...content.jobs, { typeId: CROSSBOWMAN, id: 'soldier_crossbow', baseJob: 30 }],
+        goods: [...content.goods, { typeId: CROSSBOW, id: 'crossbow' }],
+        weapons: [...content.weapons, { tribeType: 1, goodType: CROSSBOW, jobType: CROSSBOWMAN }],
+      },
+    });
+    const lift = (bans: string) =>
+      liftScript(
+        { id: 'wyspa', ...scriptOf(`${ROSTER}[allowedthings]\n${bans}`), lattice: LATTICE },
+        tables.script,
+      );
+    const whole = lift('forbidjob 0 1 30\nforbidjob 0 1 31\nforbidjob 0 1 33\n');
+    expect(whole.document.start.bans).toEqual([{ seat: 0, kind: 'profession', profession: 'soldier' }]);
+    expect(whole.report.lost).toEqual({});
+    const partial = lift('forbidjob 0 1 30\nforbidjob 0 1 31\n');
+    expect(partial.document.start.bans).toEqual([]);
+    expect(partial.report.lost).toEqual({ partialSoldierBan: 2 });
   });
 
   it('lifts a map without a script to an empty script that lists no seat', () => {

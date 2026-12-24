@@ -23,6 +23,10 @@ export const LEGACY_JOBS: readonly LegacyJob[] = [
   { name: 'jester', typeId: 28, target: 'civilian' },
 ];
 
+/** The last id of the original's `jobtypes.ini`. A trade past it is our data pack's own, so no map made for
+ *  the original names it. */
+export const ORIGINAL_JOB_MAX = 55;
+
 /** A settler a map places or spawns as one tribe and trade, by catalog slug. */
 export interface UnitSlugs {
   readonly tribe: string;

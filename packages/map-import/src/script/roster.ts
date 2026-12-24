@@ -4,6 +4,7 @@ import {
   MAP_WEATHER_DENSITY_FULL,
   type MapScript,
   type MapSectionLine,
+  ORIGINAL_JOB_MAX,
   type PersonIdentity,
   PLAYER_COLOR_NAMES,
   SOLDIER_PROFESSION,
@@ -236,9 +237,15 @@ function liftStart(
       else tally.dropped('banOfNothing');
     }
   }
+  // A class of our own pack was unknown to whoever banned every soldier the original had, so the ban is whole
+  // without it.
+  const originalJobs = new Set(
+    Array.from({ length: ORIGINAL_JOB_MAX + 1 }, (_, typeId) => names.job.typed(typeId)?.slug),
+  );
   for (const [key, { at, whose, jobs, rows: read }] of soldierBans) {
     const tribe = key.slice(key.indexOf(':') + 1);
-    if (jobs.size === names.people.soldierJobs(tribe).length)
+    const known = names.people.soldierJobs(tribe).filter((job) => originalJobs.has(job));
+    if (known.length > 0 && known.every((job) => jobs.has(job)))
       rows[at] = { ...whose, kind: 'profession', profession: SOLDIER_PROFESSION };
     else tally.lost('partialSoldierBan', read);
   }
