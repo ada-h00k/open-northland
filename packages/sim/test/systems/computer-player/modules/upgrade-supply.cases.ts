@@ -135,6 +135,28 @@ describe('build order - material gates', () => {
     });
   });
 
+  it('begins no first-rank upgrade on the bricks a site holds, though it ignores what the site still lacks', () => {
+    const { sim, content } = workshopsSeat();
+    const first = buildOrderModule(
+      oneLine([{ kind: 'upgrade', building: 'work_pottery_01', count: 1, firstRank: true }]),
+    );
+    const next = (): Command | undefined => [...first.run(sim.world, { ...ctxOf(sim), content }, SEAT)][0];
+    const hut = entityOfBuilding(sim, MASON_HUT);
+    sim.enqueueSetup({ kind: 'upgradeBuilding', building: hut });
+    sim.step();
+    const held = MASON_BILL.bricks - 1;
+    sim.world.mut(hut, Stockpile).amounts.set(BRICK, held);
+    store(sim, PILLAR, MASON_BILL.pillars + POTTERY_BILL.pillars);
+    store(sim, BRICK, POTTERY_BILL.bricks - held);
+    expect(next()).toBeUndefined();
+    store(sim, BRICK, held);
+    const upgrade = next();
+    expect(upgrade?.kind).toBe('upgradeBuilding');
+    if (upgrade !== undefined) sim.enqueueSetup(upgrade);
+    sim.step();
+    expect(next()?.kind).not.toBe('cancelUpgrade');
+  });
+
   describe('an upgrade starved of its own product', () => {
     /** The pottery upgrading with its pillars in hand, the bricks it went for gone from store. */
     function starvedPottery() {
