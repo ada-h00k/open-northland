@@ -30,6 +30,7 @@ import { entityNode } from '../spatial/nodes.js';
 import type { CombatIndex } from './combat-index.js';
 import { EpochMarks } from './epoch-marks.js';
 import { scatteredNode, shelterSpread } from './shot-aim.js';
+import { blownSpread } from './storm-hold.js';
 import { buildingBodyNodes, combatTargetNode } from './target-node.js';
 import { isValidTarget } from './targeting.js';
 import { loosesMissile, missileOf } from './weapons.js';
@@ -316,7 +317,7 @@ function shoot(
   target: Entity,
 ): void {
   // Original behavior: the building aims where its mark stands now, with no lead on a walker, and scatters
-  // by the range from its own position.
+  // by the range from its own position. A sandstorm blows its arrows about as anyone's.
   const centre = entityNode(world, terrain, building);
   const mark = combatTargetNode(world, ctx, terrain, centre, target);
   const range = hexDistanceBetween(
@@ -325,7 +326,14 @@ function shoot(
     terrain.xOf(mark),
     terrain.yOf(mark),
   );
-  const landing = scatteredNode(ctx, terrain, mark, shelterSpread(ctx, range));
+  const blown = blownSpread(
+    world,
+    ctx.rng,
+    { hx: terrain.xOf(centre), hy: terrain.yOf(centre) },
+    { hx: terrain.xOf(mark), hy: terrain.yOf(mark) },
+    range,
+  );
+  const landing = scatteredNode(ctx, terrain, mark, Math.max(shelterSpread(ctx, range), blown));
   looseProjectile(world, ctx, {
     source: building,
     target,

@@ -9,9 +9,11 @@ const POWER: SandstormPower = {
   chargeGood: PLANK,
   chargeFull: 2,
   radius: 12,
+  coreRadius: 8,
   seconds: 5,
   walkPacePct: 50,
   attackPacePct: 50,
+  shotLossPct: 50,
 };
 const LOGS = 6;
 /** Longer than the whole charge takes, the operator's trips to his seat included. */

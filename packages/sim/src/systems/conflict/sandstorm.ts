@@ -1,6 +1,7 @@
 import { hexDistanceBetween, type SandstormPower } from '@open-northland/data';
 import {
   Building,
+  FULL_PACE_PCT,
   Health,
   ownerOf,
   Position,
@@ -17,11 +18,12 @@ import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import type { ContentContext, System, SystemContext } from '../context.js';
 import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { ownedFighters, ownedFightersOf } from '../movement/collision/owned-fighters.js';
+import { type StormData, stormLossAt } from './storm-hold.js';
 
 /** Ticks between two looks at who stands in a storm: one who walks in or out feels it within half a second. */
 const STORM_BEAT_TICKS = TICKS_PER_SECOND / 2;
 
-type StormData = NonNullable<(typeof Sandstorm)['__value']>;
+type SandHold = NonNullable<(typeof SandBlown)['__value']>;
 
 /** The sandstorm `building` has ready: its type's, once the house stands and its charge is full. */
 export function readySandstorm(
@@ -67,10 +69,12 @@ export function callSandstorm(
     hx,
     hy,
     radius: power.radius,
+    coreRadius: power.coreRadius,
     startedAt: ctx.tick,
     until: ctx.tick + power.seconds * TICKS_PER_SECOND,
     walkPacePct: power.walkPacePct,
     attackPacePct: power.attackPacePct,
+    shotLossPct: power.shotLossPct,
   });
   const seats = new Set([player]);
   for (const e of ownedFighters(world, ctx.content)) {
@@ -88,14 +92,20 @@ export function callSandstorm(
 }
 
 function standsWithin(world: World, e: Entity, hx: number, hy: number, radius: number): boolean {
+  const distance = livingDistance(world, e, hx, hy);
+  return distance !== null && distance <= radius;
+}
+
+/** How many map points off the node `e` stands; null for the dead and for who stands nowhere. */
+function livingDistance(world: World, e: Entity, hx: number, hy: number): number | null {
   const at = world.tryGet(e, Position);
-  if (at === undefined || (world.tryGet(e, Health)?.hitpoints ?? 0) <= 0) return false;
-  return hexDistanceBetween(nodeHxOfPosition(at.x, at.y), nodeHyOfPosition(at.x, at.y), hx, hy) <= radius;
+  if (at === undefined || (world.tryGet(e, Health)?.hitpoints ?? 0) <= 0) return null;
+  return hexDistanceBetween(nodeHxOfPosition(at.x, at.y), nodeHyOfPosition(at.x, at.y), hx, hy);
 }
 
 /**
  * End the storms whose time is up and settle who stands in one: every seat's fighters alike, the
- * caller's included. Where storms overlap the slower pace holds, never both. Work scales with the
+ * caller's included. Where storms overlap the harder one holds, never both. Work scales with the
  * map's fighters, on the beat and only while a storm blows.
  */
 export const sandstormSystem: System = (world, ctx) => {
@@ -118,26 +128,36 @@ export const sandstormSystem: System = (world, ctx) => {
   if (!changed && ctx.tick % STORM_BEAT_TICKS !== 0) return;
   const blown = new Set<Entity>();
   for (const e of ownedFighters(world, ctx.content)) {
-    const pace = stormPaceAt(world, storms, e);
-    if (pace === null) continue;
+    const hold = stormHoldAt(world, storms, e);
+    if (hold === null) continue;
     blown.add(e);
     const held = world.tryGet(e, SandBlown);
-    if (held?.walkPacePct !== pace.walkPacePct || held.attackPacePct !== pace.attackPacePct)
-      world.add(e, SandBlown, pace);
+    if (
+      held?.walkPacePct !== hold.walkPacePct ||
+      held.attackPacePct !== hold.attackPacePct ||
+      held.shotLossPct !== hold.shotLossPct
+    )
+      world.add(e, SandBlown, hold);
   }
   for (const e of world.query(SandBlown)) if (!blown.has(e)) world.remove(e, SandBlown);
 };
 
-/** The pace the storms leave `e` where it stands, null outside them all. */
-function stormPaceAt(
-  world: World,
-  storms: readonly StormData[],
-  e: Entity,
-): { walkPacePct: number; attackPacePct: number } | null {
-  const over = storms.filter((storm) => standsWithin(world, e, storm.hx, storm.hy, storm.radius));
-  if (over.length === 0) return null;
+/** What the storms take of `e` where it stands, the hardest of them each; null where none takes any. */
+function stormHoldAt(world: World, storms: readonly StormData[], e: Entity): SandHold | null {
+  let walkLoss = 0;
+  let attackLoss = 0;
+  let shotLossPct = 0;
+  for (const storm of storms) {
+    const distance = livingDistance(world, e, storm.hx, storm.hy);
+    if (distance === null) return null;
+    walkLoss = Math.max(walkLoss, stormLossAt(storm, FULL_PACE_PCT - storm.walkPacePct, distance));
+    attackLoss = Math.max(attackLoss, stormLossAt(storm, FULL_PACE_PCT - storm.attackPacePct, distance));
+    shotLossPct = Math.max(shotLossPct, stormLossAt(storm, storm.shotLossPct, distance));
+  }
+  if (walkLoss === 0 && attackLoss === 0 && shotLossPct === 0) return null;
   return {
-    walkPacePct: Math.min(...over.map((storm) => storm.walkPacePct)),
-    attackPacePct: Math.min(...over.map((storm) => storm.attackPacePct)),
+    walkPacePct: FULL_PACE_PCT - walkLoss,
+    attackPacePct: FULL_PACE_PCT - attackLoss,
+    shotLossPct,
   };
 }

@@ -169,9 +169,11 @@ The pack's goods differ from the original's too:
   clip of 600 ticks. That good never lies on a shelf: it charges the house. The house also waits for the good's
   discovery, by a druid with 40 works (`needforgood 82 40 57`, `jobEnablesGood 30 82`).
 - A `[logichousetype]` record may carry two keys of ours. `logicmaxperplayer <n>` is the most houses of the
-  type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <seconds>
-  <walk pct> <attack pct>` lets the seat call a sandstorm once the house has made a full charge of the good:
-  within the radius, in map points, every seat's fighters walk and strike at those shares of their pace.
+  type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <core
+  radius> <seconds> <walk pct> <attack pct> <shot loss pct>` lets the seat call a sandstorm once the house has
+  made a full charge of the good: within the core radius, in map points, every seat's fighters walk and strike
+  at those shares of their pace and that share of the arrows misses, and from there to the radius the storm
+  takes less and less.
 - A `[goodtype]` record may carry `tribeProductionInputGoods <tribe> <goods...>` after its
   `productionInputGoods`: the input goods a house of that nation makes it from in place of the shared
   ones, each good named once per unit. The wanderer's amulet has one for the Saracens and one for the

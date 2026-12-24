@@ -16,6 +16,7 @@ import { eventAt } from '../../../../../../core/events.js';
 import type { Fixed } from '../../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, positionOfNode } from '../../../../../../nav/halfcell.js';
+import type { NodeId, TerrainGraph } from '../../../../../../nav/terrain/index.js';
 import {
   leadPoint,
   mapPointDistance,
@@ -25,6 +26,7 @@ import {
   shotLandDelay,
   tiredAimMalus,
 } from '../../../../../conflict/shot-aim.js';
+import { blownSpread } from '../../../../../conflict/storm-hold.js';
 import { buildingBodyNodes } from '../../../../../conflict/target-node.js';
 import { spendThrow } from '../../../../../conflict/thrown.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
@@ -128,8 +130,8 @@ export function looseSettlerShot(
 
 /**
  * Where a settler's shot at `target` comes down: the point it aims at, scattered by how practised a bowman
- * it is over the range, how tired, and how well his weapon aims. Original behavior but for the tiredness and
- * the weapon; a hero always shoots true.
+ * it is over the range, how tired, and how well his weapon aims, or by the sandstorm it flies through.
+ * Original behavior but for the tiredness, the weapon and the storm; a hero shoots true outside one.
  */
 function settlerAim(
   world: World,
@@ -153,7 +155,6 @@ function settlerAim(
     aim = leadPoint(world, ctx, world.get(body, Position), target, weapon.speed);
     mark = terrain.nodeAtClamped(nodeHxOfPosition(aim.x, aim.y), nodeHyOfPosition(aim.x, aim.y));
   }
-  if (isHero(world, shooter)) return aim;
   const from = entityNode(world, terrain, body);
   const distance = hexDistanceBetween(
     terrain.xOf(from),
@@ -161,13 +162,22 @@ function settlerAim(
     terrain.xOf(mark),
     terrain.yOf(mark),
   );
-  const malus = tiredAimMalus(tirednessOf(world, shooter));
-  const points = personalFightPoints(experience) + (weapon.aimBonusPct ?? 0);
-  const spread = marksmanSpread(ctx, distance, points, malus) + extraSpread;
+  const own = isHero(world, shooter)
+    ? 0
+    : marksmanSpread(
+        ctx,
+        distance,
+        personalFightPoints(experience) + (weapon.aimBonusPct ?? 0),
+        tiredAimMalus(tirednessOf(world, shooter)),
+      ) + extraSpread;
+  const blown = blownSpread(world, ctx.rng, nodeAt(terrain, from), nodeAt(terrain, mark), distance);
+  const spread = Math.max(own, blown);
   if (spread === 0) return aim;
   const landing = scatteredNode(ctx, terrain, mark, spread);
   return positionOfNode(terrain.xOf(landing), terrain.yOf(landing));
 }
+
+const nodeAt = (terrain: TerrainGraph, node: NodeId) => ({ hx: terrain.xOf(node), hy: terrain.yOf(node) });
 
 /** Put `shot` in flight from its source's position toward its aim. */
 export function looseProjectile(world: World, ctx: SystemContext, shot: LooseShot): void {

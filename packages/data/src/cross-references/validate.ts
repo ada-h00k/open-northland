@@ -7,6 +7,7 @@ import {
   type JobRequirementTarget,
   LOGIC_TYPE_NONE,
   type MonsterTribe,
+  PERSONAL_FIGHT_TRACK,
   type SpeciesType,
 } from '../schema/index.js';
 import { checkHumanPalettes } from './human-palettes.js';
@@ -139,6 +140,8 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
     const charge = b.sandstorm?.chargeGood;
     if (charge !== undefined && !b.recipes.some((r) => r.outputs.some((out) => out.goodType === charge)))
       errors.push(`building "${b.id}" charges its sandstorm with goodType ${charge}, which it does not make`);
+    if (b.sandstorm !== undefined && b.sandstorm.coreRadius > b.sandstorm.radius)
+      errors.push(`building "${b.id}" holds its sandstorm in full past the radius it reaches`);
     if (b.refillsOwnStock && b.recipes.length > 0)
       errors.push(`building "${b.id}" refills its own stock and also carries a recipe`);
   }
@@ -510,6 +513,8 @@ function checkFoldedJobs(set: ContentSet, { goodIds }: IdSets): string[] {
 function checkJobExperience(set: ContentSet, { goodIds, jobIds }: IdSets): string[] {
   const errors: string[] = [];
   for (const x of set.jobExperience) {
+    if (x.typeId === PERSONAL_FIGHT_TRACK)
+      errors.push(`jobExperience "${x.id}" takes track ${x.typeId}, a person's own fight counter`);
     if (!jobIds.has(x.jobType))
       errors.push(`jobExperience "${x.id}" references unknown jobType ${x.jobType}`);
     for (const goodType of x.goodTypes) {

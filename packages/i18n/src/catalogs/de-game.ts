@@ -607,7 +607,7 @@ export const deGame = {
       },
       sandBlown: {
         title: 'Im Sandsturm',
-        text: 'Geht {walk}% und greift {attack}% langsamer an.',
+        text: 'Geht {walk}% und greift {attack}% langsamer an. Der Wind trägt {shots}% der von hier geschossenen Pfeile vom Ziel ab.',
         until: 'Endet, sobald er den Sturm verlässt.',
       },
       faithless: {
@@ -1546,10 +1546,10 @@ export const deGame = {
     sandstorm: {
       name: 'Sandsturm',
       call: 'Wähle, wo er losbricht',
-      hint: 'Kämpfer in seiner Reichweite, auch unsere, gehen {seconds} s lang {walk}% und greifen {attack}% langsamer an. Er bricht nur dort los, wo einer unserer Kämpfer in der Nähe steht.',
+      hint: 'Kämpfer in seiner Reichweite, auch unsere, gehen {seconds} s lang {walk}% und greifen {attack}% langsamer an, und der Wind trägt {shots}% der Pfeile vom Ziel ab. Am Rand ist er schwächer. Er bricht nur dort los, wo einer unserer Kämpfer in der Nähe steht.',
       charging: 'Aufgeladen: {pct}%',
       ready: 'Bereit zum Beschwören',
-      notice: 'Kämpfer in seiner Reichweite gehen und greifen viel langsamer an',
+      notice: 'Kämpfer in seiner Reichweite gehen und kämpfen langsamer, und Pfeile verfehlen ihr Ziel',
     },
     mapButtons: {
       cost: 'Kosten: {cost}',

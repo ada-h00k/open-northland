@@ -240,6 +240,7 @@ export const MILITARY: ArticleGroup = {
             'Niecelna strzała może zranić innego wroga tam, gdzie spadnie.',
             'Strzała nie rani swoich, sojuszników ani neutralnych.',
             'Łucznik bierze poprawkę na ruch wroga, a budynek strzela tam, gdzie wróg jest w chwili strzału.',
+            '[[article:sandstorm|Burza piaskowa]] znosi z celu część strzał, nawet strzelca, który zawsze trafia.',
           ],
         },
         {
@@ -913,7 +914,8 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Pełny ładunek pozwala przywołać burzę przyciskiem w Akcjach albo w panelu Piramidy, a potem kliknięciem na mapie. Uderza tylko tam, gdzie w jej zasięgu stoi nasz wojownik, i zużywa cały ładunek.',
-            'Przez {{storm.seconds}} s każdy wojownik w jej zasięgu, nasz też, chodzi o {{storm.walk}}% i atakuje o {{storm.attack}}% wolniej. Sięga na {{storm.radius}} hexów od środka. Cywilów nie spowalnia.',
+            'Przez {{storm.seconds}} s każdy wojownik w jej zasięgu, nasz też, chodzi o {{storm.walk}}% i atakuje o {{storm.attack}}% wolniej. Pełną siłę ma do {{storm.core}} hexów od środka, dalej słabnie i na {{storm.radius}} hexach zanika. Cywilów nie spowalnia.',
+            'Wiatr znosi z celu {{storm.shots}}% strzał, oszczepów i toporków, które wylatują z burzy, przelatują przez nią albo w nią celują, także bohaterów i wież. Przy brzegu mniej. Kamieni z katapult nie znosi.',
             'Nakładające się burze się nie sumują. Wojownik, który wyjdzie z burzy, odzyskuje tempo.',
             'Przy wyłączonej pogodzie w ustawieniach burza też jest widoczna, tylko w prostszej postaci.',
           ],

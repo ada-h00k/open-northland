@@ -246,6 +246,7 @@ export const MILITARY: ArticleGroup = {
             'Una freccia vagante può ferire un altro nemico dove cade.',
             'Le frecce non feriscono la tua gente, gli alleati e i neutrali.',
             'Un arciere anticipa un nemico in movimento, mentre un edificio tira dove si trova il nemico al momento del tiro.',
+            'Una [[article:sandstorm|tempesta di sabbia]] devia dal bersaglio parte delle frecce, anche quelle di un tiratore che non sbaglia mai.',
           ],
         },
         {
@@ -932,7 +933,8 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Con la carica piena, evocala da Azioni o dal pannello della Piramide, poi fai clic sulla mappa. Si abbatte solo dove un nostro combattente è nel suo raggio e consuma tutta la carica.',
-            'Per {{storm.seconds}} s ogni combattente nel suo raggio, anche nostro, cammina il {{storm.walk}}% e attacca il {{storm.attack}}% più lentamente. Arriva a {{storm.radius}} esagoni dal centro. I civili non rallentano.',
+            'Per {{storm.seconds}} s ogni combattente nel suo raggio, anche nostro, cammina il {{storm.walk}}% e attacca il {{storm.attack}}% più lentamente. Ha piena forza fino a {{storm.core}} esagoni dal centro, poi si indebolisce e svanisce a {{storm.radius}} esagoni. I civili non rallentano.',
+            'Il vento devia dal bersaglio il {{storm.shots}}% di frecce, giavellotti e asce da lancio che partono dalla tempesta, la attraversano o vi mirano, anche di eroi e torri. Verso il bordo sono meno. Le pietre delle catapulte non le devia.',
             'Più tempeste sovrapposte non si sommano. Chi esce dalla tempesta riprende il suo passo.',
             'Anche con il meteo disattivato nelle impostazioni la tempesta si vede, in forma più semplice.',
           ],

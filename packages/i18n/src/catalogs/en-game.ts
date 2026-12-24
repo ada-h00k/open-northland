@@ -575,7 +575,7 @@ export const enGame = {
       },
       sandBlown: {
         title: 'In a sandstorm',
-        text: 'Walks {walk}% and attacks {attack}% slower.',
+        text: 'Walks {walk}% and attacks {attack}% slower. The wind blows {shots}% of the arrows shot from here off their mark.',
         until: 'Passes once they leave the storm.',
       },
       faithless: {
@@ -1462,10 +1462,10 @@ export const enGame = {
     sandstorm: {
       name: 'Sandstorm',
       call: 'Choose where it strikes',
-      hint: 'Fighters in its reach, ours too, walk {walk}% and attack {attack}% slower for {seconds} s. It strikes only where one of our fighters stands nearby.',
+      hint: 'Fighters in its reach, ours too, walk {walk}% and attack {attack}% slower for {seconds} s, and the wind blows {shots}% of the arrows off their mark. It is weaker near its edge. It strikes only where one of our fighters stands nearby.',
       charging: 'Charged: {pct}%',
       ready: 'Ready to be called',
-      notice: 'Fighters in its reach walk and attack much slower',
+      notice: 'Fighters in its reach walk and attack slower, and arrows miss their mark',
     },
     mapButtons: {
       cost: 'Costs: {cost}',

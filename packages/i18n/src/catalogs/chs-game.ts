@@ -557,7 +557,7 @@ export const chsGame = {
       chilled: { title: '受寒', text: '行走、战斗和工作慢 {pct}%。再受寒霜攻击可能被冰冻。' },
       sandBlown: {
         title: '身处沙尘暴',
-        text: '行走慢 {walk}%，攻击慢 {attack}%。',
+        text: '行走慢 {walk}%，攻击慢 {attack}%。从这里射出的箭有 {shots}% 会被风吹偏。',
         until: '离开沙尘暴后消失。',
       },
       faithless: {
@@ -1392,10 +1392,10 @@ export const chsGame = {
     sandstorm: {
       name: '沙尘暴',
       call: '选择降临的地点',
-      hint: '范围内的战士（包括我方）在 {seconds} 秒内行走慢 {walk}%、攻击慢 {attack}%。只能降临在附近有我方战士的地方。',
+      hint: '范围内的战士（包括我方）在 {seconds} 秒内行走慢 {walk}%、攻击慢 {attack}%，风会吹偏 {shots}% 的箭。边缘处减弱。只能降临在附近有我方战士的地方。',
       charging: '已积蓄：{pct}%',
       ready: '可以召唤',
-      notice: '范围内的战士行走和攻击大幅变慢',
+      notice: '范围内的战士行走和攻击变慢，箭会射偏',
     },
     mapButtons: {
       cost: '花费：{cost}',

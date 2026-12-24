@@ -8,6 +8,7 @@ export function stormWords(power: SandstormPower): string {
   return formatMessage(messages().hud.sandstorm.hint, {
     walk: PERCENT - power.walkPacePct,
     attack: PERCENT - power.attackPacePct,
+    shots: power.shotLossPct,
     seconds: power.seconds,
   });
 }

@@ -550,7 +550,9 @@ export const STORM_FACTS: Readonly<Record<string, Fact>> = {
     const full = stormPower(base)?.chargeFull;
     return batch === undefined || full === undefined ? undefined : (batch.units * PERCENT) / full;
   }),
+  'storm.core': whole((base) => stormPower(base)?.coreRadius),
   'storm.radius': whole((base) => stormPower(base)?.radius),
+  'storm.shots': whole((base) => stormPower(base)?.shotLossPct),
   'storm.seconds': whole((base) => stormPower(base)?.seconds),
   'storm.walk': whole((base) => {
     const pct = stormPower(base)?.walkPacePct;

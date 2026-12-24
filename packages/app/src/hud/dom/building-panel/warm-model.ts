@@ -120,7 +120,16 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
       label: 'Warm',
       pct: 50,
       ready: false,
-      power: { chargeGood: 0, chargeFull: 2, radius: 1, seconds: 1, walkPacePct: 50, attackPacePct: 50 },
+      power: {
+        chargeGood: 0,
+        chargeFull: 2,
+        radius: 1,
+        coreRadius: 1,
+        seconds: 1,
+        walkPacePct: 50,
+        attackPacePct: 50,
+        shotLossPct: 50,
+      },
     },
     templeFire: { doused: false },
     stock: Array.from({ length: WARM_STOCK_LINES }, (_, goodType) => ({

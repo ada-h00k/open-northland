@@ -43,9 +43,11 @@ const POWER: SandstormPower = {
   chargeGood: PLANK,
   chargeFull: 10,
   radius: 12,
+  coreRadius: 7,
   seconds: 5,
   walkPacePct: 50,
   attackPacePct: 40,
+  shotLossPct: 100,
 };
 const FULL_PACE = 100;
 /** The storm's centre and the edge of its reach on the row. */
@@ -168,6 +170,20 @@ describe('a sandstorm', () => {
       expect(actionPacePct(sim.world, e, 'work')).toBe(FULL_PACE);
     }
     for (const e of [outside, civilian]) expect(actionPacePct(sim.world, e, 'walk')).toBe(FULL_PACE);
+  });
+
+  it('takes less and less of the pace from its core out to its edge', () => {
+    const sim = fresh();
+    const house = chargedHouse(sim);
+    const row = Array.from({ length: POWER.radius + 2 }, (_, step) => person(sim, CENTRE + step, CALLER));
+    call(sim, house);
+    const paces = row.map((e) => actionPacePct(sim.world, e, 'walk'));
+    expect(new Set(paces.slice(0, POWER.coreRadius + 1))).toEqual(new Set([POWER.walkPacePct]));
+    const fading = paces.slice(POWER.coreRadius);
+    expect(fading).toEqual([...fading].sort((a, b) => a - b));
+    expect(new Set(fading).size).toBe(fading.length);
+    expect(paces[POWER.radius]).toBeLessThan(FULL_PACE);
+    expect(paces[POWER.radius + 1]).toBe(FULL_PACE);
   });
 
   it('lets go of one who leaves it, and of everyone when it ends', () => {

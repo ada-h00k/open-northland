@@ -19,6 +19,7 @@ import {
   Projectile,
   Resource,
   Resting,
+  Sandstorm,
   SettlerProgress,
   Stance,
   Stockpile,
@@ -646,12 +647,26 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
 });
 
 describe('projectiles - aim', () => {
-  it('a hero shoots true however green, where a novice strays', () => {
-    const aims = (jobType: number) => {
+  it('a hero shoots true however green, where a novice strays, but not through a sandstorm', () => {
+    const aims = (jobType: number, storm = false) => {
       const sim = new Simulation({ seed: 1, content: content(), map: grassMap(28, 3) });
       const shooter = fighterAt(sim, 0, 1, VIKING, jobType);
       if (jobType === HERO) makeHeroOf(sim.world, sim.content, shooter, HERO);
       fighterAt(sim, 9, 1, FRANK, IDLE);
+      if (storm) {
+        sim.world.add(sim.world.create(), Sandstorm, {
+          player: 0,
+          hx: 18,
+          hy: 2,
+          radius: 6,
+          coreRadius: 6,
+          startedAt: 0,
+          until: AIM_SAMPLE_TICKS * 2,
+          walkPacePct: 100,
+          attackPacePct: 100,
+          shotLossPct: 50,
+        });
+      }
       const seen = new Set<Entity>();
       const offMark: boolean[] = [];
       for (let i = 0; i < AIM_SAMPLE_TICKS; i++) {
@@ -670,6 +685,7 @@ describe('projectiles - aim', () => {
     expect(hero.length).toBeGreaterThan(AIM_MIN_SHOTS);
     expect(hero.every((off) => !off)).toBe(true);
     expect(aims(ARCHER).some((off) => off)).toBe(true);
+    expect(aims(HERO, true).some((off) => off)).toBe(true);
   });
 });
 

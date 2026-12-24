@@ -27,7 +27,7 @@ const SKIRMISHES = { stormed: 14, open: 52 } as const;
 /** Long enough to outlast any look at the fights. */
 const ENDURANCE = 1_000_000;
 const RUN_TICKS = 360;
-const STORM = { radius: 24, walkPacePct: 50, attackPacePct: 50 } as const;
+const STORM = { radius: 24, coreRadius: 16, walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 } as const;
 const PYRAMID_AT = { x: 32, y: 34 } as const;
 /** The middle of its picture, which rises north of its door. */
 const PYRAMID_VIEW = { x: 33, y: 29 } as const;

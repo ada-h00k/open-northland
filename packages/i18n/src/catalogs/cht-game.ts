@@ -557,7 +557,7 @@ export const chtGame = {
       chilled: { title: '受寒', text: '行走、戰鬥和工作慢 {pct}%。再受寒霜攻擊可能被冰凍。' },
       sandBlown: {
         title: '身處沙塵暴',
-        text: '行走慢 {walk}%，攻擊慢 {attack}%。',
+        text: '行走慢 {walk}%，攻擊慢 {attack}%。從這裡射出的箭有 {shots}% 會被風吹偏。',
         until: '離開沙塵暴後消失。',
       },
       faithless: {
@@ -1393,10 +1393,10 @@ export const chtGame = {
     sandstorm: {
       name: '沙塵暴',
       call: '選擇降臨的地點',
-      hint: '範圍內的戰士（包括我方）在 {seconds} 秒內行走慢 {walk}%、攻擊慢 {attack}%。只能降臨在附近有我方戰士的地方。',
+      hint: '範圍內的戰士（包括我方）在 {seconds} 秒內行走慢 {walk}%、攻擊慢 {attack}%，風會吹偏 {shots}% 的箭。邊緣處減弱。只能降臨在附近有我方戰士的地方。',
       charging: '已積蓄：{pct}%',
       ready: '可以召喚',
-      notice: '範圍內的戰士行走和攻擊大幅變慢',
+      notice: '範圍內的戰士行走和攻擊變慢，箭會射偏',
     },
     mapButtons: {
       cost: '花費：{cost}',

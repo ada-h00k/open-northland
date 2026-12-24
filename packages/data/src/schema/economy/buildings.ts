@@ -63,9 +63,9 @@ export const BUILDING_KIND = {
 export type BuildingKind = (typeof BUILDING_KIND)[keyof typeof BUILDING_KIND];
 
 /**
- * The sandstorm a house calls up once its workers have filled its charge: over the ground within `radius`
- * of the chosen point every fighter, whatever his side, walks and strikes at these paces for `seconds`.
- * Our rule.
+ * The sandstorm a house calls up once its workers have filled its charge. Within `coreRadius` of the chosen
+ * point every fighter, whatever his side, walks and strikes at these paces for `seconds`, and the wind
+ * takes its share of the shots; from there to `radius` the storm takes less and less. Our rule.
  */
 export const SandstormPower = z.strictObject({
   /** The good a finished batch adds to the charge. It never lies on a shelf: one of the house's recipes
@@ -73,12 +73,16 @@ export const SandstormPower = z.strictObject({
   chargeGood: TypeId,
   /** The units of a full charge, which one call spends whole. */
   chargeFull: z.number().int().positive(),
-  /** Map points (hex distance). */
+  /** Map points (hex distance), the fading edge included. */
   radius: z.number().int().positive(),
+  /** Map points the storm holds in full. */
+  coreRadius: z.number().int().nonnegative(),
   /** Game seconds. */
   seconds: z.number().int().positive(),
   walkPacePct: z.number().int().min(1).max(100),
   attackPacePct: z.number().int().min(1).max(100),
+  /** The share of the shots that leave from it, cross it or come down in it that miss their mark. */
+  shotLossPct: z.number().int().min(0).max(100),
 });
 export type SandstormPower = z.infer<typeof SandstormPower>;
 
@@ -161,7 +165,8 @@ export const BuildingType = z.strictObject({
   /** `logicmaxperplayer <n>`: the most houses of the type a seat owns at once, its sites included. Our rule;
    *  absent, any number. */
   maxPerPlayer: z.number().int().positive().optional(),
-  /** `logicsandstorm <charge good> <full charge> <radius> <seconds> <walk pct> <attack pct>`. */
+  /** `logicsandstorm <charge good> <full charge> <radius> <core radius> <seconds> <walk pct> <attack pct>
+   *  <shot loss pct>`. */
   sandstorm: SandstormPower.optional(),
   /** Extracted `houses.ini` `logicCanEnableDefenceMode`: whether the player may raise defence mode on it. */
   canEnableDefenceMode: z.boolean().default(false),

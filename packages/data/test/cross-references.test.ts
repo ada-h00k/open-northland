@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IR_VERSION, parseContentSet } from '../src/index.js';
+import { IR_VERSION, PERSONAL_FIGHT_TRACK, parseContentSet } from '../src/index.js';
 
 /**
  * These lock the failure surface of `validateCrossReferences` (run inside `parseContentSet`): every
@@ -306,14 +306,39 @@ describe('validateCrossReferences', () => {
               chargeGood: 1,
               chargeFull: 10,
               radius: 5,
+              coreRadius: 5,
               seconds: 5,
               walkPacePct: 50,
               attackPacePct: 50,
+              shotLossPct: 50,
             },
           },
         ],
       },
       error: /building "pyramid" charges its sandstorm with goodType 1, which it does not make/,
+    },
+    {
+      name: 'a sandstorm that holds in full past its reach',
+      overrides: {
+        buildings: [
+          {
+            typeId: 1,
+            id: 'pyramid',
+            kind: 'workplace',
+            sandstorm: {
+              chargeGood: 1,
+              chargeFull: 10,
+              radius: 5,
+              coreRadius: 6,
+              seconds: 5,
+              walkPacePct: 50,
+              attackPacePct: 50,
+              shotLossPct: 50,
+            },
+          },
+        ],
+      },
+      error: /building "pyramid" holds its sandstorm in full past the radius it reaches/,
     },
     // tribes
     {
@@ -608,6 +633,13 @@ describe('validateCrossReferences', () => {
       name: 'a good-specific experience track naming an unknown good',
       overrides: { jobExperience: [{ typeId: 1, id: 'chop_xp', jobType: 1, goodTypes: [UNKNOWN] }] },
       error: /jobExperience "chop_xp" references unknown goodType 99/,
+    },
+    {
+      name: "a trade's experience on the fight counter's track",
+      overrides: {
+        jobExperience: [{ typeId: PERSONAL_FIGHT_TRACK, id: 'chop_xp', jobType: 1, goodTypes: [] }],
+      },
+      error: /jobExperience "chop_xp" takes track 78, a person's own fight counter/,
     },
     // cadaver chain
     {

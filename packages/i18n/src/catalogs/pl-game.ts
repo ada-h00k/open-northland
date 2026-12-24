@@ -567,7 +567,7 @@ export const plGame = {
       },
       sandBlown: {
         title: 'W burzy piaskowej',
-        text: 'Chodzi o {walk}% i atakuje o {attack}% wolniej.',
+        text: 'Chodzi o {walk}% i atakuje o {attack}% wolniej. Wiatr znosi z celu {shots}% strzał, które stąd wylatują.',
         until: 'Mija po wyjściu z burzy.',
       },
       faithless: {
@@ -1441,10 +1441,10 @@ export const plGame = {
     sandstorm: {
       name: 'Burza piaskowa',
       call: 'Wskaż miejsce, w które ma uderzyć',
-      hint: 'Wojownicy w jej zasięgu, także nasi, chodzą o {walk}% i atakują o {attack}% wolniej przez {seconds} s. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik.',
+      hint: 'Wojownicy w jej zasięgu, także nasi, chodzą o {walk}% i atakują o {attack}% wolniej przez {seconds} s, a wiatr znosi z celu {shots}% strzał. Przy jej brzegu słabiej. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik.',
       charging: 'Naładowanie: {pct}%',
       ready: 'Gotowa do przywołania',
-      notice: 'Wojownicy w jej zasięgu chodzą i atakują znacznie wolniej',
+      notice: 'Wojownicy w jej zasięgu chodzą i atakują wolniej, a strzały chybiają',
     },
     mapButtons: {
       cost: 'Koszt: {cost}',

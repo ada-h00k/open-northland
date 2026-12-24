@@ -72,14 +72,20 @@ function chilledEffect(comps: Comp, tick: number): ActiveEffect | null {
 
 /** A sandstorm around a fighter: it slows him while he stands in it. */
 function sandEffect(comps: Comp): ActiveEffect | null {
-  const blown = comps.SandBlown as { walkPacePct?: unknown; attackPacePct?: unknown } | undefined;
+  const blown = comps.SandBlown as
+    | { walkPacePct?: unknown; attackPacePct?: unknown; shotLossPct?: unknown }
+    | undefined;
   const walk = num(blown?.walkPacePct);
   const attack = num(blown?.attackPacePct);
-  if (walk === undefined || attack === undefined) return null;
+  const shots = num(blown?.shotLossPct);
+  if (walk === undefined || attack === undefined || shots === undefined) return null;
   const copy = messages().hud.effects.sandBlown;
   return effect(
     'sandBlown',
-    { title: copy.title, text: formatMessage(copy.text, { walk: PERCENT - walk, attack: PERCENT - attack }) },
+    {
+      title: copy.title,
+      text: formatMessage(copy.text, { walk: PERCENT - walk, attack: PERCENT - attack, shots }),
+    },
     { until: copy.until },
   );
 }

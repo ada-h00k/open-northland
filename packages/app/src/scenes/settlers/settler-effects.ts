@@ -80,7 +80,7 @@ const POISON_PER_SECOND = 2;
 const FIRE_DAMAGE = 100;
 const MENDING_PER_SECOND = 2;
 /** A sandstorm small enough to hold one man of the row. */
-const STORM = { radius: 2, walkPacePct: 50, attackPacePct: 50 } as const;
+const STORM = { radius: 2, coreRadius: 2, walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 } as const;
 /** The share of a blow a body no longer raging takes: all of it. */
 const FULL_DAMAGE_PCT = 100;
 /** A bar with no deficit: full. */

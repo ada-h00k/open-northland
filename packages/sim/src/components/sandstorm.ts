@@ -5,7 +5,8 @@ import { defineComponent } from '../ecs/world.js';
 export const StormCharge = defineComponent<{ amount: number }>('StormCharge', 'economy');
 
 /** A sandstorm over the map, an entity of its own: it slows every fighter within `radius` map points of
- *  its centre until `until`. Our rule, not the original's. */
+ *  its centre until `until`, in full within `coreRadius` and ever less past it. Our rule, not the
+ *  original's. */
 export const Sandstorm = defineComponent<{
   /** The seat that called it. */
   player: number;
@@ -13,14 +14,19 @@ export const Sandstorm = defineComponent<{
   hx: number;
   hy: number;
   radius: number;
+  coreRadius: number;
   startedAt: number;
   until: number;
   walkPacePct: number;
   attackPacePct: number;
+  /** The share of the shots it blows off their mark. */
+  shotLossPct: number;
 }>('Sandstorm', 'combat');
 
-/** A fighter a sandstorm holds: the share of his pace it leaves him, walking and striking. */
+/** A fighter a sandstorm holds: the share of his pace it leaves him where he stands, walking and striking,
+ *  and the share of the shots from there it blows off their mark. */
 export const SandBlown = defineComponent<{
   walkPacePct: number;
   attackPacePct: number;
+  shotLossPct: number;
 }>('SandBlown', 'settlers');
