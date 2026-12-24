@@ -59,6 +59,8 @@ const DEFAULT_HULL_LENGTH = 6 * TILE_HALF_W;
 /** Screen px a keel line may rise per px across toward either end and still be waterline. A steeper rise
  *  leaves the water for a stem post, a figurehead or a sail's hem. */
 const WATERLINE_MAX_RISE = 2.5;
+/** Fewer keel points than this are the ram or stem of a hull seen end-on, not its waterline. */
+const MIN_WATERLINE_POINTS = 3;
 /** Half-beams past the centre line, toward the far side, that an end of the waterline may lie: a diagonal
  *  hull's leftmost and rightmost points sit a little off it. A keel point further over is a stem or stern
  *  rising out of the water. */
@@ -90,7 +92,7 @@ const range = { stern: 0, bow: 0 };
 
 /** Point {@link span} at `keel`'s waterline stretch for `heading`: from the lowest point out to either
  *  side, up to where the line rises more steeply than {@link WATERLINE_MAX_RISE}. False when the
- *  stretch is under two points. */
+ *  stretch is under {@link MIN_WATERLINE_POINTS}. */
 function readWaterline(keel: readonly number[], heading: number): boolean {
   const points = Math.floor(keel.length / 2);
   let lowest = 0;
@@ -104,7 +106,7 @@ function readWaterline(keel: readonly number[], heading: number): boolean {
   span.last = last;
   span.cos = Math.cos(heading);
   span.sin = Math.sin(heading);
-  return last > first;
+  return last - first + 1 >= MIN_WATERLINE_POINTS;
 }
 
 /**
