@@ -226,5 +226,8 @@ function decisionStillAllowed(world: World, envelope: Extract<SeatEnvelope, { or
       publication.modules.every((module) => computerModuleRuns(world, envelope.player, module))
     );
   }
+  // The military module's withdrawal lifts both, so one queued before it must not land after.
+  if (command.kind === 'setAssistantWeaponOrder' || command.kind === 'setAssistantWeaponVeto')
+    return computerModuleRuns(world, envelope.player, 'military');
   return true;
 }

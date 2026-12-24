@@ -144,6 +144,24 @@ describe('AI control transitions', () => {
     expect(sim.world.has(unit, PlayerOrder)).toBe(false);
   });
 
+  it('refuses a weapon order or veto queued before the military module goes off', () => {
+    const { sim, ctx } = fixture();
+    const queued = [
+      { kind: 'setAssistantWeaponOrder', player: PLAYER, intent: 'trainSword', order: [1] },
+      { kind: 'setAssistantWeaponVeto', player: PLAYER, goodType: 1, vetoed: true },
+    ] as const;
+    const allowed = () =>
+      queued.map((c) => authorizedCommand(sim.world, aiCommand(PLAYER, c, 'collectResources')) !== undefined);
+    expect(allowed()).toEqual([true, true]);
+    setAiControl(sim.world, ctx, {
+      kind: 'setAiControl',
+      player: PLAYER,
+      enabled: true,
+      modules: { military: false },
+    });
+    expect(allowed()).toEqual([false, false]);
+  });
+
   it('preserves decision provenance in the queue and imported diagnostic log', () => {
     const { sim, unit } = fixture();
     const command = aiCommand(PLAYER, { kind: 'moveUnit', entity: unit, x: 10, y: 10 }, 'map-ai');

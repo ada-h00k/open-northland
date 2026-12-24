@@ -199,9 +199,10 @@ function applyAiControl(
   return released;
 }
 
-/** Lift the recruit weapon vetoes and orders and the soldier outfit (its grants and their audience limits)
- *  the military module published for `player`. Like the vetoes and the published counter kinds, the outfit
- *  goods are the module's while it runs: a hand that set the same goods before loses them with it. */
+/** Lift what a seat with its military module on published for `player`'s recruits and soldiers: the weapon
+ *  vetoes and orders and the soldier outfit (its grants and their audience limits). Like the vetoes and the
+ *  published counter kinds, the outfit goods are the module's while it runs: a hand that set the same goods
+ *  before loses them with it. */
 function withdrawMilitaryPublications(world: World, ctx: SystemContext, player: number): void {
   clearAssistantWeaponVetoes(world, player);
   clearAssistantWeaponOrders(world, player);
