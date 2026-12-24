@@ -12,6 +12,8 @@ import {
   rootWalk,
   type SettlerIdentity,
   SettlerProgress,
+  type ShotSlow,
+  slowWalk,
   Vehicle,
 } from '../../../../../../components/index.js';
 import type { AtomicEffect } from '../../../../../../core/atomic-effect.js';
@@ -122,6 +124,8 @@ export interface LandingBlow {
   readonly stunTicks?: number;
   /** Ticks the blow roots a person or an animal it leaves alive (a thrown good's root). */
   readonly rootTicks?: number;
+  /** The slower walk the blow leaves a person or an animal it wounds (a slowing weapon's shot). */
+  readonly slow?: Readonly<ShotSlow>;
 }
 
 /**
@@ -320,7 +324,7 @@ function teachByBlow(
 }
 
 /** What a blow leaves on a target it did not kill: frost and poison where it took hitpoints, a critical
- *  hit's break, a stun, a root and the flinch. The reactions are applied after the caller's loop. */
+ *  hit's break, a stun, a root, a slow and the flinch. The reactions are applied after the caller's loop. */
 function markSurvivor(
   world: World,
   ctx: SystemContext,
@@ -345,6 +349,9 @@ function markSurvivor(
       pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
     if (blow.rootTicks !== undefined && !isFrozen(world, target))
       rootWalk(world, target, ctx.tick + blow.rootTicks);
+    // Our rule: only a wound slows, so a blocked shot and a shielded body slow no one.
+    if (blow.slow !== undefined && dealt > 0 && !isFrozen(world, target))
+      slowWalk(world, target, blow.slow.walkPacePct, ctx.tick + blow.slow.ticks);
   }
   collectHitReaction(world, ctx, target, pendingReactions);
 }

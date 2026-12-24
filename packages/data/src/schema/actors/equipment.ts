@@ -343,6 +343,14 @@ export const WeaponArrowBlock = z.strictObject({
 });
 export type WeaponArrowBlock = z.infer<typeof WeaponArrowBlock>;
 
+/** A weapon whose shot hampers the person or animal it wounds and leaves alive (`hitslowpct` with
+ *  `hitslowseconds`): he walks at `walkPacePct` percent of his pace for `seconds` from the hit. Our rule. */
+export const WeaponHitSlow = z.strictObject({
+  walkPacePct: z.number().int().min(1).max(99),
+  seconds: z.number().int().positive(),
+});
+export type WeaponHitSlow = z.infer<typeof WeaponHitSlow>;
+
 export const WeaponType = z.strictObject({
   /** The weapon's `type` id. Not globally unique: the original keys a weapon by `(tribeType, typeId)`,
    *  so the same id (e.g. 2 = "fist") recurs once per tribe. */
@@ -396,6 +404,8 @@ export const WeaponType = z.strictObject({
   damageTakenPct: z.number().int().min(1).max(100).optional(),
   /** `attackpacepct`: the pace in percent a blow of the row is struck at; absent, its clip's. Our rule. */
   attackPacePct: z.number().int().positive().optional(),
+  /** Absent on a row that slows no one. Only a shot slows, so a row without a munition carries none. */
+  slowOnHit: WeaponHitSlow.optional(),
   jobType: TypeId.optional(),
   /** `goodtype` - the good that is this weapon; resolves into the good table. Source `goodtype 0` is the
    *  natural-weapon sentinel (a fist or claw, backed by no craftable good) and is captured as

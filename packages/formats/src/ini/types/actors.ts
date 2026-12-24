@@ -99,6 +99,7 @@ export function extractWeapons(sections: readonly RuleSection[], src: SourceRef)
         arrowBlock: arrowBlockOf(sec),
         damageTakenPct: getInt(sec, 'damagetakenpct'),
         attackPacePct: getInt(sec, 'attackpacepct'),
+        slowOnHit: slowOnHitOf(sec, src),
         jobType: getInt(sec, 'jobtype'),
         goodType: goodTypeRaw === 0 ? undefined : goodTypeRaw,
         source: makeSource(src, 'weapontype'),
@@ -112,6 +113,21 @@ export function extractWeapons(sections: readonly RuleSection[], src: SourceRef)
 function arrowBlockOf(sec: RuleSection): { chancePct: number; soundType: number | undefined } | undefined {
   const chancePct = getInt(sec, 'arrowblockchance');
   return chancePct === undefined ? undefined : { chancePct, soundType: getInt(sec, 'soundtype_ArrowBlock') };
+}
+
+/** A row's `hitslowpct` with its `hitslowseconds`; absent when it names neither. One without the other, or a
+ *  slow on a row that looses no munition, throws. */
+function slowOnHitOf(sec: RuleSection, src: SourceRef): { walkPacePct: number; seconds: number } | undefined {
+  const walkPacePct = getInt(sec, 'hitslowpct');
+  const seconds = getInt(sec, 'hitslowseconds');
+  if (walkPacePct === undefined && seconds === undefined) return undefined;
+  if (walkPacePct === undefined || seconds === undefined) {
+    throw new Error(`ini: \`hitslowpct\` and \`hitslowseconds\` come together in ${src.file}`);
+  }
+  if (getInt(sec, 'munitiontype') === undefined) {
+    throw new Error(`ini: a [weapontype] with \`hitslowpct\` looses no munition in ${src.file}`);
+  }
+  return { walkPacePct, seconds };
 }
 
 /** An armor's `type` is the armor class a {@link WeaponType.damage} record keys against. */

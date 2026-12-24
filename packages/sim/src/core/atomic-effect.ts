@@ -132,6 +132,8 @@ export type AtomicEffect =
         readonly stunTicks?: number;
         /** Ticks such a body takes no walking step after the shot strikes it. */
         readonly rootTicks?: number;
+        /** The slower walk of a person or an animal the shot wounds and leaves alive, for `ticks`. */
+        readonly slow?: { readonly walkPacePct: number; readonly ticks: number };
       };
       /** Present when the shot is a carried good thrown: the release spends one use of `goodType` and
        *  starts the thrower's wait for the next; a thrower who no longer carries it looses nothing. */
