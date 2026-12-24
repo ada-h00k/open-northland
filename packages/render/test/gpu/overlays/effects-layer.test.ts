@@ -1,5 +1,5 @@
 import type { Entity, SimEvent } from '@open-northland/sim';
-import { Container, TextureSource } from 'pixi.js';
+import { Container, type Sprite, TextureSource } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import {
   BONES_LIFETIME_TICKS,
@@ -7,7 +7,8 @@ import {
   foldWreckMarks,
   WRECK_LIFETIME_TICKS,
 } from '../../../src/data/effects/index.js';
-import { CombatEffectsLayer } from '../../../src/gpu/overlays/effects-layer.js';
+import { halfCellToScreenX, halfCellToScreenY } from '../../../src/data/projection/index.js';
+import { CombatEffectsLayer, type GroundMarksFrame } from '../../../src/gpu/overlays/effects-layer.js';
 import { FallingSkeletons } from '../../../src/gpu/overlays/falling-skeletons.js';
 import { TextureCache } from '../../../src/gpu/textures/texture-cache.js';
 import { cameraViewport, makeElevationField } from '../../../src/index.js';
@@ -83,45 +84,87 @@ describe('bone piles', () => {
 
   describe('of a fresh death', () => {
     const FALL_TICKS = 3;
-    const atlas = new TextureSource({ width: 64, height: 64 });
-    const frame = (bobId: number) => ({ bobId, x: 0, y: 0, width: 8, height: 30, offsetX: -4, offsetY: -28 });
-    const frames = Array.from({ length: FALL_TICKS }, (_, i) => frame(i));
-    const clip = { frames, shadowFrames: frames };
-    const staged = () => {
+    const DEATH = 50;
+    const atlas = new TextureSource({ width: 256, height: 256 });
+    /** Clip `look`'s frames, each at its own place in the atlas: `x` tells the tick, `y` the clip. */
+    const clipOf = (look: number) => {
+      const frames = Array.from({ length: FALL_TICKS }, (_, tick) => ({
+        bobId: tick,
+        x: tick * 10,
+        y: look * 40,
+        width: 8,
+        height: 30,
+        offsetX: -4 - tick,
+        offsetY: -28,
+      }));
+      return { frames, shadowFrames: frames };
+    };
+    const staged = (scale = 1) => {
       const sprites = new Container();
-      const falling = new FallingSkeletons(sprites, new TextureCache());
-      falling.setGfx({ source: atlas, shadowSource: atlas, clips: [clip] });
-      const layer = new CombatEffectsLayer(falling);
-      const DEATH = 50;
-      const draw = (age: number, fogExplored?: () => boolean) => {
-        const snapshot = snapshotOf([pile(2, DEATH)]);
-        layer.draw({ snapshot, elevation: flat, viewport, renderTime: DEATH + age, fogExplored });
-        return { pile: layer.groundContainer.children[0]?.alpha ?? 0, standing: sprites.children.length };
+      const textures = new TextureCache();
+      const layer = new CombatEffectsLayer(new FallingSkeletons(sprites, textures));
+      const clips = [clipOf(0), clipOf(1)];
+      const falling = { source: atlas, shadowSource: atlas, clips };
+      const frames = clips.map((clip) => clip.frames[FALL_TICKS - 1]).filter((f) => f !== undefined);
+      layer.setBonesGfx({ source: atlas, frames, scale, textures, falling });
+      const draw = (age: number, over: Partial<GroundMarksFrame> = {}, id = 2) => {
+        const snapshot = snapshotOf([pile(id, DEATH)]);
+        layer.draw({ snapshot, elevation: flat, viewport, renderTime: DEATH + age, ...over });
+        const [shadow, bones] = sprites.children as Sprite[];
+        return { pile: layer.groundContainer.children[0]?.alpha ?? 0, shadow, bones };
       };
       return { layer, sprites, draw };
     };
 
-    it('shows its skeleton fall among the fighters, then the pile it rests as', () => {
-      const { layer, sprites, draw } = staged();
-      for (const age of [0, 0.5, FALL_TICKS - 0.01]) {
-        const shown = draw(age);
-        expect(shown.standing, `age ${age}`).toBe(2);
+    it('shows its skeleton fall among the fighters a frame a tick, then the pile it rests as', () => {
+      const { layer, draw } = staged();
+      for (const [age, tick] of [
+        [0, 0],
+        [1.5, 1],
+        [FALL_TICKS - 0.01, 2],
+      ] as const) {
+        const { pile: laid, shadow, bones } = draw(age);
+        expect(bones?.texture.frame.x, `age ${age}`).toBe(tick * 10);
+        expect(bones?.x).toBe(halfCellToScreenX(8, 10) - 4 - tick);
+        expect(bones?.y).toBe(halfCellToScreenY(10) - 28);
+        expect(shadow?.zIndex).toBeLessThan(bones?.zIndex ?? 0);
         // Too faint to see, yet laid, so blood lands on it.
-        expect(shown.pile).toBeGreaterThan(0);
-        expect(shown.pile).toBeLessThan(1 / 255);
+        expect(laid).toBeGreaterThan(0);
+        expect(laid).toBeLessThan(1 / 255);
       }
-      const [shadow, bones] = sprites.children;
-      expect(shadow?.zIndex).toBeLessThan(bones?.zIndex ?? 0);
-      expect(draw(FALL_TICKS)).toEqual({ pile: 1, standing: 0 });
+      expect(draw(FALL_TICKS)).toEqual({ pile: 1, shadow: undefined, bones: undefined });
       layer.destroy();
     });
 
-    it('drops the skeleton with a pile that leaves the picture, and shows none on unexplored ground', () => {
+    it('falls into the look and the size its pile rests in', () => {
+      const { layer, draw } = staged(2);
+      for (const id of [2, 3]) {
+        const { bones } = draw(FALL_TICKS - 1, {}, id);
+        const falling = { frame: bones?.texture.frame.clone(), width: bones?.width, x: bones?.x };
+        draw(FALL_TICKS, {}, id);
+        const node = layer.groundContainer.children[0];
+        const resting = node?.children[0] as Sprite;
+        expect(falling.frame).toEqual(resting.texture.frame);
+        expect(falling.width).toBe(resting.width);
+        expect(falling.x).toBe((node?.x ?? 0) + resting.x);
+      }
+      layer.destroy();
+    });
+
+    it('lies there at once on ground nobody watches, and shows nothing on unexplored ground', () => {
+      const { layer, sprites, draw } = staged();
+      expect(draw(1, { fogExplored: () => true, fogVisible: () => false }).pile).toBe(1);
+      expect(sprites.children).toHaveLength(0);
+      expect(draw(1, { fogExplored: () => false, fogVisible: () => false }).pile).toBe(0);
+      expect(sprites.children).toHaveLength(0);
+      layer.destroy();
+    });
+
+    it('drops the skeleton with a pile that leaves the picture', () => {
       const { layer, sprites, draw } = staged();
       draw(1);
-      layer.draw({ snapshot: snapshotOf([]), elevation: flat, viewport, renderTime: 51 });
+      draw(1, { snapshot: snapshotOf([]) });
       expect(sprites.children).toHaveLength(0);
-      expect(draw(1, () => false)).toEqual({ pile: 0, standing: 0 });
       layer.destroy();
     });
   });

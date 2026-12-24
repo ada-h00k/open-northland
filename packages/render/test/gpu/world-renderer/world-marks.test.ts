@@ -88,6 +88,23 @@ describe('WorldMarks', () => {
     marks.destroy();
   });
 
+  it('stands a fresh skeleton among the sorted sprites while it falls into its bones', () => {
+    const { marks, sprites } = marksIn();
+    const source = new TextureSource({ width: 64, height: 64 });
+    const frame: AtlasFrame = { x: 0, y: 0, width: 8, height: 30, offsetX: -4, offsetY: -28 };
+    const falling = { source, clips: [{ frames: [frame], shadowFrames: [undefined] }] };
+    marks.setBonesGfx({ source, frames: [frame], falling });
+    const bones = { id: BONES, components: { BonePile: { hx: 8, hy: 10, tick: 100 } } };
+    const at = (renderTime: number, over: Partial<WorldMarksFrame> = {}) => {
+      marks.draw(frameOf({ snapshot: snapshotOf([bones]), renderTime, ...over }));
+      return sprites.children.length;
+    };
+    expect(at(100, { fogVisible: () => false })).toBe(0);
+    expect(at(100)).toBeGreaterThan(0);
+    expect(at(101)).toBe(0);
+    marks.destroy();
+  });
+
   it('lifts an icon only by the icons under it whose art loaded', () => {
     const { marks } = marksIn();
     const bob: AtlasFrame = { x: 0, y: 0, width: 9, height: 9, offsetX: -4, offsetY: -8 };

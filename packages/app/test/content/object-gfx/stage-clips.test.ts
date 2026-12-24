@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 /**
  * The authored one-shot landscape stages over stub atlases: the falling clip a felled tree plays from its
- * record's `GfxTransition 11` target, and the placed falling records that play once and rest as their
- * `GfxTransition 13` target.
+ * record's `GfxTransition 11` target, the placed falling records that play once and rest as their
+ * `GfxTransition 13` target, and the skeletons a death leaves.
  */
 
 const BODY_STEM = 'ls_trees.tree01';
@@ -53,7 +53,7 @@ vi.mock('@open-northland/content/ir/load', async () => {
 
 vi.resetModules();
 const { loadFellingClips } = await import('@open-northland/content/object-gfx/felling-clips');
-const { loadMapObjects } = await import('@open-northland/content/object-gfx/objects');
+const { loadCombatBones, loadMapObjects } = await import('@open-northland/content/object-gfx/objects');
 const { createFellingPresenter } = await import('../../../src/view/map-objects/felling-presenter.js');
 
 function record(
@@ -163,5 +163,27 @@ describe('placed one-shot stages', () => {
     expect(tree?.once?.rest).toMatchObject({ x: tree?.x, y: tree?.y, decor: true, groundPass: true });
     expect(skeleton?.frames).toHaveLength(2);
     expect(skeleton?.once?.rest?.frames).toEqual([frameAt(6)]);
+  });
+});
+
+describe('the bones a death leaves', () => {
+  const skeletons = [1, 2, 3].flatMap((look) => [
+    record(100 + look, `skeleton_0${look}`, SKELETON_FALLING, [[look, look + 3]]),
+    record(200 + look, `cadaver human bones0${look}`, BONES, [[look + 3]]),
+  ]);
+
+  it('come with the skeleton that falls into each look', async () => {
+    const bones = await loadCombatBones({ landscapeGfx: skeletons });
+    expect(bones?.frames).toEqual([4, 5, 6].map(frameAt));
+    expect(bones?.falling?.clips.map((clip) => clip.frames.at(-1))).toEqual(bones?.frames);
+  });
+
+  it('come without skeletons when a look or a clip is missing', async () => {
+    for (const missing of ['skeleton_02', 'cadaver human bones02']) {
+      const landscapeGfx = skeletons.filter((row) => row.editName !== missing);
+      const bones = await loadCombatBones({ landscapeGfx });
+      expect(bones?.frames.length, missing).toBeGreaterThan(0);
+      expect(bones?.falling, missing).toBeUndefined();
+    }
   });
 });

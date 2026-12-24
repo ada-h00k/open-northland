@@ -22,7 +22,7 @@ import { type ElevationField, terrainLiftAtNode } from '../../data/terrain/index
 import { BloodSurfaceSprite } from '../blood/surface-sprite.js';
 import type { TextureCache } from '../textures/texture-cache.js';
 import { worldBatched } from '../world-batch/batcher.js';
-import type { FallingSkeletons } from './falling-skeletons.js';
+import type { FallingBonesGfx, FallingSkeletons } from './falling-skeletons.js';
 import { retainOffscreen, retireUndrawn } from './retained-pool.js';
 
 /**
@@ -38,6 +38,11 @@ interface MarkGfx {
   readonly scale: number;
 }
 
+/** The bone piles' art with the skeletons that fall together into them; absent, a pile lies there at once. */
+interface BonesGfx extends MarkGfx {
+  readonly falling?: FallingBonesGfx | undefined;
+}
+
 export interface GroundMarksFrame {
   readonly snapshot: WorldSnapshot;
   readonly elevation: ElevationField;
@@ -46,6 +51,8 @@ export interface GroundMarksFrame {
   readonly renderTime: number;
   /** The viewer's explored ground by tile, unset while fog is off. */
   readonly fogExplored?: ((tileX: number, tileY: number) => boolean) | undefined;
+  /** The ground the viewer watches now, by tile, unset while fog is off. */
+  readonly fogVisible?: ((tileX: number, tileY: number) => boolean) | undefined;
 }
 
 /** A pile whose skeleton still falls is laid all the same, too faint to see, so the blood of the blow
@@ -76,7 +83,7 @@ interface BoneNode {
 /**
  * Bones and wreckage at their ground anchors. Bone piles are saved sim state read off the snapshot and
  * faded here by age, so a loaded game shows the bones it was saved with; like the land's objects they show
- * on any explored ground. Wreck debris folds from events. A bone node lives while its pile is on screen,
+ * on any explored ground, but a skeleton falls into its pile only where the viewer watches. Wreck debris folds from events. A bone node lives while its pile is on screen,
  * a wreck node for its capped mark's lifetime.
  */
 export class CombatEffectsLayer {
@@ -106,8 +113,9 @@ export class CombatEffectsLayer {
     ) => void,
   ) {}
 
-  setBonesGfx(bones: MarkGfx | undefined): void {
+  setBonesGfx(bones: BonesGfx | undefined): void {
     this.bones = bones;
+    this.falling?.setGfx(bones?.falling, bones?.scale);
   }
 
   setWreckGfx(wreck: MarkGfx | undefined): void {
@@ -137,7 +145,7 @@ export class CombatEffectsLayer {
 
   /** Place and fade the piles near the screen, retiring the nodes of piles that left it or faded out. */
   private drawBones(frame: GroundMarksFrame): void {
-    const { snapshot, elevation, viewport, renderTime, fogExplored } = frame;
+    const { snapshot, elevation, viewport, renderTime, fogExplored, fogVisible } = frame;
     this.drawnBones.clear();
     this.falling?.begin();
     const count = collectBonePiles(snapshot, anchorTileBox(viewport), this.candidates);
@@ -164,7 +172,9 @@ export class CombatEffectsLayer {
         this.surface?.(sprite, pile.id, halfCellToScreenY(pile.hy), lift);
       held.lift = lift;
       const x = halfCellToScreenX(pile.hx, pile.hy);
-      const falls = this.falling?.place(pile.id, age, x, halfCellToScreenY(pile.hy), lift) === true;
+      const falls =
+        fogOpenAtNode(fogVisible, pile.hx, pile.hy) &&
+        this.falling?.place(pile.id, age, x, halfCellToScreenY(pile.hy), lift) === true;
       node.alpha = falls ? UNSEEN_ALPHA : alpha;
       this.drawnBones.add(pile.id);
     }

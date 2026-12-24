@@ -114,7 +114,8 @@ export interface CombatBonesGfx {
   readonly source: TextureSource;
   readonly frames: readonly AtlasFrame[];
   readonly scale?: number | undefined;
-  /** The skeletons that fall together into {@link frames}, one a frame; absent lays the pile at once. */
+  /** The skeletons that fall together into {@link frames}, a clip for each pile look; absent lays the pile
+   *  at once. */
   readonly falling?: FallingBonesGfx | undefined;
 }
 

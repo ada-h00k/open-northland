@@ -94,7 +94,9 @@ export async function loadCombatBones(ir: ContentIr): Promise<CombatBonesGfx | n
     loadStillMarks(ir, HUMAN_BONES_EDIT_NAMES),
     loadFallingSkeletons(ir),
   ]);
-  return piles === null ? null : { ...piles, falling };
+  if (piles === null) return null;
+  // A clip and its bones pair by place, which a pile look missing from the content would shift.
+  return falling?.clips.length === piles.frames.length ? { ...piles, falling } : piles;
 }
 
 /** The clips of {@link FALLING_SKELETON_EDIT_NAMES}; undefined unless all of them load. */

@@ -24,12 +24,14 @@ interface Skeleton {
 }
 
 /**
- * The skeleton of a fresh bone pile, falling together over the pile's first ticks, a frame a tick. It
- * stands among the fighters in the depth-sorted sprite layer, unlike the pile it leaves on the ground. It
- * tells the player who fell, so it stays at every zoom.
+ * The skeleton of a fresh bone pile, falling together over the pile's first ticks at the pace of the map's
+ * one-shot clips (`OneShotClip`), a frame a tick. It stands among the fighters in the depth-sorted sprite
+ * layer, unlike the pile it leaves on the ground. It shows that someone fell there, so it stays at every
+ * zoom.
  */
 export class FallingSkeletons {
   private gfx: FallingBonesGfx | undefined;
+  private scale = 1;
   private readonly skeletons = new Map<number, Skeleton>();
   private readonly drawn = new Set<number>();
 
@@ -38,8 +40,10 @@ export class FallingSkeletons {
     private readonly textures: TextureCache,
   ) {}
 
-  setGfx(gfx: FallingBonesGfx | undefined): void {
+  /** `scale` is the resting piles' own, so the fall ends at their size. */
+  setGfx(gfx: FallingBonesGfx | undefined, scale = 1): void {
     this.gfx = gfx;
+    this.scale = scale;
   }
 
   begin(): void {
@@ -62,13 +66,13 @@ export class FallingSkeletons {
     }
     const { bones, shadow } = skeleton;
     bones.texture = textures.get(gfx.source, frame);
-    bones.position.set(x + frame.offsetX, groundY - lift + frame.offsetY);
+    this.stand(bones, frame, x, groundY - lift);
     const cast = clip.shadowFrames[step];
     const casts = cast !== undefined && gfx.shadowSource !== undefined;
     shadow.alpha = casts ? 1 : 0;
     if (casts) {
       shadow.texture = textures.getShadow(gfx.shadowSource, cast);
-      shadow.position.set(x + cast.offsetX, groundY - lift + cast.offsetY);
+      this.stand(shadow, cast, x, groundY - lift);
     }
     this.drawn.add(id);
     return true;
@@ -82,6 +86,12 @@ export class FallingSkeletons {
   destroy(): void {
     for (const skeleton of this.skeletons.values()) destroySkeleton(skeleton);
     this.skeletons.clear();
+  }
+
+  private stand(sprite: Sprite, frame: AtlasFrame, x: number, feetY: number): void {
+    const { scale } = this;
+    sprite.scale.set(scale);
+    sprite.position.set(x + frame.offsetX * scale, feetY + frame.offsetY * scale);
   }
 
   private mint(depth: number): Sprite {
