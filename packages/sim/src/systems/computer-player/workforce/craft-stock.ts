@@ -283,11 +283,11 @@ export interface StockSeats {
   /** What an operator whose seat lacks its inputs turns to: the live wants by rank, then the overflow, then
    *  the surplus wants. */
   readonly fallbacks: readonly CraftSeat[];
-  /** The goods an operator past every want makes for stock rather than rest (owner ruling: a surplus
-   *  beats an idle crafter): every want the seat may still work and that has a use, met or not, the army
-   *  wants first, then in authored order. A want ended by `until` or `insteadOf`, with no target this decision (an input
-   *  nobody consumes) or made for its target alone ({@link madeToTarget}) is never listed, so a surplus
-   *  keeps to the seat's own rules. */
+  /** The goods an operator past every want makes for stock rather than rest (owner ruling: a surplus beats an
+   *  idle crafter): every want the seat may still work and that has a use, met or not, the army wants first,
+   *  then in authored order. A want ended by `until` or `insteadOf`, with no target this decision (an input
+   *  nobody consumes) or made for its target alone ({@link madeToTarget}) is never listed, so a surplus keeps
+   *  to the seat's own rules. */
   readonly surplus: readonly (readonly string[])[];
 }
 
