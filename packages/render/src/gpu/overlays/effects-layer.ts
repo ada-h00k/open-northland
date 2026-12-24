@@ -22,6 +22,7 @@ import { type ElevationField, terrainLiftAtNode } from '../../data/terrain/index
 import { BloodSurfaceSprite } from '../blood/surface-sprite.js';
 import type { TextureCache } from '../textures/texture-cache.js';
 import { worldBatched } from '../world-batch/batcher.js';
+import type { FallingSkeletons } from './falling-skeletons.js';
 import { retainOffscreen, retireUndrawn } from './retained-pool.js';
 
 /**
@@ -46,6 +47,10 @@ export interface GroundMarksFrame {
   /** The viewer's explored ground by tile, unset while fog is off. */
   readonly fogExplored?: ((tileX: number, tileY: number) => boolean) | undefined;
 }
+
+/** A pile whose skeleton still falls is laid all the same, too faint to see, so the blood of the blow
+ *  lands on it. */
+const UNSEEN_ALPHA = 0.001;
 
 /** Bone: off-white shafts with a dark outline so a pile reads on grass, dirt, or snow. */
 const BONE_FILL = 0xe8e0cf;
@@ -92,6 +97,7 @@ export class CombatEffectsLayer {
   private wreck: MarkGfx | undefined;
 
   constructor(
+    private readonly falling?: FallingSkeletons,
     private readonly surface?: (
       sprite: BloodSurfaceSprite,
       id: number,
@@ -126,18 +132,21 @@ export class CombatEffectsLayer {
     this.groundContainer.destroy({ children: true });
     this.wreckNodes.clear();
     this.boneNodes.clear();
+    this.falling?.destroy();
   }
 
   /** Place and fade the piles near the screen, retiring the nodes of piles that left it or faded out. */
   private drawBones(frame: GroundMarksFrame): void {
     const { snapshot, elevation, viewport, renderTime, fogExplored } = frame;
     this.drawnBones.clear();
+    this.falling?.begin();
     const count = collectBonePiles(snapshot, anchorTileBox(viewport), this.candidates);
     for (let i = 0; i < count; i++) {
       const entity = this.candidates[i];
       const pile = entity === undefined ? null : bonePileOf(entity);
       if (pile === null) continue;
-      const alpha = boneAlpha(renderTime - pile.tick, this.bonesFade);
+      const age = renderTime - pile.tick;
+      const alpha = boneAlpha(age, this.bonesFade);
       if (alpha <= 0) continue;
       if (!fogOpenAtNode(fogExplored, pile.hx, pile.hy)) continue;
       let held = this.boneNodes.get(pile.id);
@@ -154,9 +163,12 @@ export class CombatEffectsLayer {
       if (held.lift !== lift && sprite instanceof BloodSurfaceSprite)
         this.surface?.(sprite, pile.id, halfCellToScreenY(pile.hy), lift);
       held.lift = lift;
-      node.alpha = alpha;
+      const x = halfCellToScreenX(pile.hx, pile.hy);
+      const falls = this.falling?.place(pile.id, age, x, halfCellToScreenY(pile.hy), lift) === true;
+      node.alpha = falls ? UNSEEN_ALPHA : alpha;
       this.drawnBones.add(pile.id);
     }
+    this.falling?.end();
     retireUndrawn(this.boneNodes, this.drawnBones, (bone) => bone.container.destroy({ children: true }));
   }
 

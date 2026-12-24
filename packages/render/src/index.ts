@@ -399,6 +399,7 @@ export {
 } from './gpu/textures/synthetic-atlas.js';
 export { TextureCache } from './gpu/textures/texture-cache.js';
 export {
+  type CombatBonesGfx,
   SPRITE_CULL_MARGIN,
   type TargetMark,
   type WorldEnhancements,

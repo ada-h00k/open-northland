@@ -1,4 +1,5 @@
 import type { Entity, SimEvent } from '@open-northland/sim';
+import { Container, TextureSource } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import {
   BONES_LIFETIME_TICKS,
@@ -7,6 +8,8 @@ import {
   WRECK_LIFETIME_TICKS,
 } from '../../../src/data/effects/index.js';
 import { CombatEffectsLayer } from '../../../src/gpu/overlays/effects-layer.js';
+import { FallingSkeletons } from '../../../src/gpu/overlays/falling-skeletons.js';
+import { TextureCache } from '../../../src/gpu/textures/texture-cache.js';
 import { cameraViewport, makeElevationField } from '../../../src/index.js';
 import { snapshotOf } from '../../support/fixtures.js';
 
@@ -76,5 +79,50 @@ describe('bone piles', () => {
     layer.draw(frame);
     expect(layer.groundContainer.children).toHaveLength(1);
     layer.destroy();
+  });
+
+  describe('of a fresh death', () => {
+    const FALL_TICKS = 3;
+    const atlas = new TextureSource({ width: 64, height: 64 });
+    const frame = (bobId: number) => ({ bobId, x: 0, y: 0, width: 8, height: 30, offsetX: -4, offsetY: -28 });
+    const frames = Array.from({ length: FALL_TICKS }, (_, i) => frame(i));
+    const clip = { frames, shadowFrames: frames };
+    const staged = () => {
+      const sprites = new Container();
+      const falling = new FallingSkeletons(sprites, new TextureCache());
+      falling.setGfx({ source: atlas, shadowSource: atlas, clips: [clip] });
+      const layer = new CombatEffectsLayer(falling);
+      const DEATH = 50;
+      const draw = (age: number, fogExplored?: () => boolean) => {
+        const snapshot = snapshotOf([pile(2, DEATH)]);
+        layer.draw({ snapshot, elevation: flat, viewport, renderTime: DEATH + age, fogExplored });
+        return { pile: layer.groundContainer.children[0]?.alpha ?? 0, standing: sprites.children.length };
+      };
+      return { layer, sprites, draw };
+    };
+
+    it('shows its skeleton fall among the fighters, then the pile it rests as', () => {
+      const { layer, sprites, draw } = staged();
+      for (const age of [0, 0.5, FALL_TICKS - 0.01]) {
+        const shown = draw(age);
+        expect(shown.standing, `age ${age}`).toBe(2);
+        // Too faint to see, yet laid, so blood lands on it.
+        expect(shown.pile).toBeGreaterThan(0);
+        expect(shown.pile).toBeLessThan(1 / 255);
+      }
+      const [shadow, bones] = sprites.children;
+      expect(shadow?.zIndex).toBeLessThan(bones?.zIndex ?? 0);
+      expect(draw(FALL_TICKS)).toEqual({ pile: 1, standing: 0 });
+      layer.destroy();
+    });
+
+    it('drops the skeleton with a pile that leaves the picture, and shows none on unexplored ground', () => {
+      const { layer, sprites, draw } = staged();
+      draw(1);
+      layer.draw({ snapshot: snapshotOf([]), elevation: flat, viewport, renderTime: 51 });
+      expect(sprites.children).toHaveLength(0);
+      expect(draw(1, () => false)).toEqual({ pile: 0, standing: 0 });
+      layer.destroy();
+    });
   });
 });

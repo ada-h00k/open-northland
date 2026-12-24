@@ -1,5 +1,6 @@
 export {
   BASELINE_ENHANCEMENTS,
+  type CombatBonesGfx,
   SPRITE_CULL_MARGIN,
   type TargetMark,
   type WorldEnhancements,

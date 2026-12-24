@@ -2,6 +2,7 @@ import type { WorldSnapshot } from '@open-northland/sim';
 import type { Texture, TextureSource } from 'pixi.js';
 import type { Camera } from '../../data/projection/index.js';
 import type { AtlasFrame } from '../../data/sprites/index.js';
+import type { FallingBonesGfx } from '../overlays/falling-skeletons.js';
 import type {
   ConstructionSign,
   DoorBadge,
@@ -113,6 +114,8 @@ export interface CombatBonesGfx {
   readonly source: TextureSource;
   readonly frames: readonly AtlasFrame[];
   readonly scale?: number | undefined;
+  /** The skeletons that fall together into {@link frames}, one a frame; absent lays the pile at once. */
+  readonly falling?: FallingBonesGfx | undefined;
 }
 
 /** Shared empty defaults, so a cleared list or mark set allocates nothing. */

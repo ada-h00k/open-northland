@@ -13,6 +13,7 @@ import type { FallenBody } from '../building-damage/building-damage.js';
 import type { DamageEffectTextures } from '../building-damage/effect-textures.js';
 import { CollapseLayer, type WreckAnchor } from '../demolition/collapse-layer.js';
 import { IceLayer } from '../frost/ice-layer.js';
+import { FallingSkeletons } from '../overlays/falling-skeletons.js';
 import { FamilyEffectsLayer } from '../overlays/family-effects-layer.js';
 import { FootfallLayer } from '../overlays/footfall-layer.js';
 import {
@@ -147,6 +148,7 @@ export class WorldMarks {
   private readonly mapPings: MapPingLayer;
   private readonly rallyBanners: RallyBannerLayer;
   private readonly effects: CombatEffectsLayer;
+  private readonly fallingSkeletons: FallingSkeletons;
   private readonly blood: BloodLayer;
   /** A razed building's reverse-construction transient. Its nodes live inside the depth-sorted sprite
    *  layer rather than a slot of their own, so fighters still occlude around the falling body. */
@@ -195,7 +197,8 @@ export class WorldMarks {
     this.mapPings = new MapPingLayer(mapPingPin);
     this.rallyBanners = new RallyBannerLayer(rallyBanner);
     this.blood = new BloodLayer(spriteLayer, sheet?.tribeMarks);
-    this.effects = new CombatEffectsLayer((sprite, id, groundY, lift) =>
+    this.fallingSkeletons = new FallingSkeletons(spriteLayer, textures);
+    this.effects = new CombatEffectsLayer(this.fallingSkeletons, (sprite, id, groundY, lift) =>
       this.blood.surfaces.restore(sprite, id, groundY, lift),
     );
     this.blood.groundSurfaces = this.effects.groundContainer;
@@ -286,6 +289,7 @@ export class WorldMarks {
   }
 
   setBonesGfx(gfx: CombatBonesGfx | null): void {
+    this.fallingSkeletons.setGfx(gfx?.falling);
     this.effects.setBonesGfx(
       gfx === null ? undefined : { ...gfx, scale: gfx.scale ?? 1, textures: this.textures },
     );

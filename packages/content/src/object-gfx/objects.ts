@@ -8,6 +8,7 @@ import { diag } from '@open-northland/platform/log';
 import {
   type AtlasFrame,
   type BrightnessField,
+  type CombatBonesGfx,
   type DecorLook,
   type DecorRow,
   type ElevationField,
@@ -74,6 +75,11 @@ async function loadLayerOrNull(key: string, shadowStem?: string): Promise<Sprite
 /** The resting `cadaver human bones` records of `ls_skeletons.bmd`, each a single still frame. */
 const HUMAN_BONES_EDIT_NAMES = ['cadaver human bones01', 'cadaver human bones02', 'cadaver human bones03'];
 
+/** The records that fall together into {@link HUMAN_BONES_EDIT_NAMES}, in the same order: each plays its
+ *  frames once and rests as its bones (`GfxStageEnd`). Original behavior, not confirmed against the running
+ *  game: a dead human leaves one of these on the ground. */
+const FALLING_SKELETON_EDIT_NAMES = ['skeleton_01', 'skeleton_02', 'skeleton_03'];
+
 /** The `debris wood` records of `ls_ground.bmd`, each a single still frame: the splinters a wrecked cart
  *  or catapult leaves on its ruin nodes. Approximation: the ruin landscape type the original scatters is
  *  not identified (docs/formats/VEHICLES.md), so these are picked by look. */
@@ -83,10 +89,27 @@ const WRECK_DEBRIS_EDIT_NAMES = ['debris wood 01', 'debris wood 02', 'debris woo
  * Resolve the decoded human bone-pile art for the combat-feedback layer. Returns `null` when the
  * `landscapeGfx` join or its atlas is absent, so the renderer falls back to its procedural pile.
  */
-export function loadCombatBones(
-  ir: ContentIr,
-): Promise<{ source: SpriteLayer['source']; frames: AtlasFrame[] } | null> {
-  return loadStillMarks(ir, HUMAN_BONES_EDIT_NAMES);
+export async function loadCombatBones(ir: ContentIr): Promise<CombatBonesGfx | null> {
+  const [piles, falling] = await Promise.all([
+    loadStillMarks(ir, HUMAN_BONES_EDIT_NAMES),
+    loadFallingSkeletons(ir),
+  ]);
+  return piles === null ? null : { ...piles, falling };
+}
+
+/** The clips of {@link FALLING_SKELETON_EDIT_NAMES}; undefined unless all of them load. */
+async function loadFallingSkeletons(ir: ContentIr): Promise<CombatBonesGfx['falling']> {
+  const rows = FALLING_SKELETON_EDIT_NAMES.map((name) => ir.landscapeGfx?.find((r) => r.editName === name));
+  const first = rows[0];
+  const key = first === undefined ? undefined : servedAtlasStem(first);
+  if (first === undefined || key === undefined) return undefined;
+  const layer = await loadLayerOrNull(key, servedShadowStem(first.shadowBmd));
+  if (layer === null) return undefined;
+  const clips = rows
+    .map((r) => pairedStateFrames(layer, r?.frames?.[0]?.bobIds ?? []))
+    .filter((clip) => clip !== null);
+  if (clips.length < rows.length) return undefined;
+  return { source: layer.source, shadowSource: layer.shadow?.source, clips };
 }
 
 /** The wreck-debris twin of {@link loadCombatBones}; `null` falls back to the procedural planks. */
