@@ -163,7 +163,7 @@ export const separationSystem: System = (world, ctx) => {
     if (isFirm) {
       const firmNear = !ghost && (postCount > 0 || someFirm(movers, nearMovers, moverCount));
       // The census's PathFollow: only this mover's own grind below rewrites it.
-      updateObstruction(world, terrain, e, world.get(e, PathFollow).legCost, ghost, firmNear);
+      updateObstruction(world, ctx, terrain, e, world.get(e, PathFollow).legCost, ghost, firmNear);
     }
   }
 };

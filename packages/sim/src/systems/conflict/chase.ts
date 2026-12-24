@@ -16,22 +16,28 @@ import {
   PathFollow,
   PathRequest,
   PlayerOrder,
-  Position,
   Rider,
   Settler,
   Stance,
   StandIn,
+  Stranded,
   TrainingOrder,
 } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
-import { forEachRingNode, positionOfNode } from '../../nav/halfcell.js';
+import { forEachRingNode } from '../../nav/halfcell.js';
 import { nearestUnblockedNode } from '../../nav/nearest.js';
 import { type NodeId, StepBuffer, type TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { routeRegions } from '../footprint/index.js';
 import { walkBlockMask } from '../footprint/walk-block-mask.js';
 import { hasBodyCollision, standingFighterPosts } from '../movement/collision/index.js';
-import { clearNavState, isTravelling, redirectRoute, stopAtNextNode } from '../movement/nav-state.js';
+import {
+  clearNavState,
+  isTravelling,
+  onNodeCentre,
+  redirectRoute,
+  stopAtNextNode,
+} from '../movement/nav-state.js';
 import { structureRouteSealed } from '../movement/structure-route.js';
 import { breakThroughWall } from '../palisades/breach.js';
 import { isRangedWeapon, MILITARY_MODE, stanceMode } from '../readviews/index.js';
@@ -47,6 +53,7 @@ import {
   enemyUnitInReach,
 } from './engagement.js';
 import type { MeleeSlots, OwnClaims } from './melee-slots.js';
+import { freeNodeNear } from './own-stand.js';
 import type { CombatPass } from './pass.js';
 import { combatTargetNode, targetBodyNodes } from './target-node.js';
 import { noteUnreachableTarget } from './unreachable-targets.js';
@@ -126,9 +133,14 @@ function returnToAnchor(world: World, ctx: SystemContext, e: Entity, here: NodeI
   )
     return;
   if (holdsStandIn(world, ctx, e, here, anchorCell)) return;
-  clearNavState(world, e);
   const post = ctx.terrain === undefined ? anchorCell : guardPost(world, ctx, ctx.terrain, anchorCell, here);
-  if (here !== post) world.add(e, MoveGoal, { cell: post });
+  if (here === post && onNodeCentre(world, e)) {
+    clearNavState(world, e);
+    return;
+  }
+  world.remove(e, Stranded);
+  world.remove(e, StandIn);
+  redirectRoute(world, e, post);
 }
 
 /** The posts {@link guardPost} found beside covered anchors, by anchor and guard node, valid while the
@@ -310,7 +322,7 @@ export function chase(
         return true;
       }
     }
-    clearNavState(world, e);
+    endWalk(world, e);
     if (commanded) {
       world.remove(e, AttackOrder);
       world.remove(e, Engagement);
@@ -385,13 +397,15 @@ export function chase(
   const onOurBank = bankTest(terrain, slots, e, here, banked, crowdedBreach, terrainBank);
 
   // Its own body does not take the node it stands on from itself. A walker crossing a node its own side
-  // stands on holds no claim there: routes pass friends, but no two bodies come to rest on one node.
+  // stands on holds no claim there, nor does one stopped on a body with the better claim: routes pass
+  // friends, but no two bodies come to rest on one node.
   const crossingFriend =
-    (world.has(e, PathFollow) && slots.isOccupied(here)) || slots.isTaken(here, ownGoal, here);
+    (world.has(e, PathFollow) ? slots.isOccupied(here) : slots.yieldsNode(e, here)) ||
+    slots.isTaken(here, ownGoal, here);
   const mine: OwnClaims = {
     chaser: { entity: e, target: target.entity },
     goal: ownGoal,
-    standingOn: onNodeCentre(world, terrain, e, here) && !crossingFriend ? here : undefined,
+    standingOn: onNodeCentre(world, e) && !crossingFriend ? here : undefined,
   };
   const near = slots.nearChaser(e, here);
   const collides = hasBodyCollision(world, ctx.content, e);
@@ -414,7 +428,7 @@ export function chase(
   }
   // A walker crossing a friend's node is never dealt it: it waits on the nearest node no body holds.
   if (crossingFriend && approach.cell === here) {
-    const off = freeNodeNear(terrain, slots, here, mine, onOurBank);
+    const off = freeNodeNear(terrain, slots, e, here, ownGoal);
     if (off === null) {
       // Walk the live route off it and ask again on the cadence.
       world.mut(e, Engagement).repathAt = ctx.tick + REPATH_CADENCE;
@@ -460,7 +474,7 @@ export function chase(
     else disengage(world, e);
     return true;
   }
-  if (!travelling && restsOn === here && onNodeCentre(world, terrain, e, here)) {
+  if (!travelling && !crossingFriend && restsOn === here && onNodeCentre(world, e)) {
     // Standing where routing stood it short of `dest`: it strikes an enemy it reaches from here, else waits
     // idle, with no route for the render to read as a walk, until a place nearer the front frees. Routing
     // was not asked, so no refusal stands.
@@ -567,31 +581,6 @@ function letGo(
   else breakOff(world, ctx, e, here, defend);
 }
 
-/** How far (map points) a walker crossing a friend's node looks for a free node to wait on. Authored:
- *  two rings, past the friend's own neighbours, who are usually his line. */
-const OFF_FRIEND_RADIUS = 2;
-
-/** The free node nearest `here`, ring by ring and in ring order, or null within {@link OFF_FRIEND_RADIUS}. */
-function freeNodeNear(
-  terrain: TerrainGraph,
-  slots: MeleeSlots,
-  here: NodeId,
-  mine: OwnClaims,
-  onOurBank: (cell: NodeId) => boolean,
-): NodeId | null {
-  const at = { hx: terrain.xOf(here), hy: terrain.yOf(here) };
-  let found: NodeId | null = null;
-  for (let ring = 1; ring <= OFF_FRIEND_RADIUS && found === null; ring++) {
-    forEachRingNode(at, ring, terrain.width, terrain.height, (hx, hy) => {
-      const cell = terrain.nodeAt(hx, hy);
-      if (!slots.isOpen(cell) || !onOurBank(cell) || slots.isTaken(cell, mine.goal)) return true;
-      found = cell;
-      return false;
-    });
-  }
-  return found;
-}
-
 /**
  * Where a melee fighter standing one step behind a full front steps next: the open, untaken cell one walk
  * step from `here` that brings an enemy into reach, the one nearest an enemy body first, then the lowest
@@ -672,13 +661,6 @@ function breachStand(
     ...(target.body ?? [target.node]).map((wall) => hexNodeDistance(terrain, stand, wall)),
   );
   return reach >= weapon.minRange && reach <= weapon.maxRange ? stand : null;
-}
-
-/** Whether `e` stands exactly on the centre of `node`, where a stop leaves no walker frozen mid-leg. */
-function onNodeCentre(world: World, terrain: TerrainGraph, e: Entity, node: NodeId): boolean {
-  const centre = positionOfNode(terrain.xOf(node), terrain.yOf(node));
-  const p = world.get(e, Position);
-  return p.x === centre.x && p.y === centre.y;
 }
 
 /** Where a chaser heads: a cell that brings its target into reach and that it takes (`free`), or a taken
@@ -1112,16 +1094,22 @@ function dropAside(world: World, ctx: SystemContext, e: Entity, enemy: Entity): 
 /** Let go of the enemy a fighter turned aside to from its attack order, which it takes up again next pass. */
 function releaseAside(world: World, e: Entity): void {
   world.remove(e, Engagement);
-  clearNavState(world, e);
+  endWalk(world, e);
+}
+
+/** Drop the walk of `e` past the step it is on, so it never comes to rest between two nodes. */
+function endWalk(world: World, e: Entity): void {
+  world.remove(e, StandIn);
+  stopAtNextNode(world, e);
 }
 
 /** Drop the combatant's engagement, returning it to the economy: the {@link Engagement} marker and the chase
- *  movement it drove, plus both target commitments. Only the movement of a unit that was engaged is touched,
- *  so an economy unit with no marker keeps its own. */
+ *  movement it drove past the step it is on, plus both target commitments. Only the movement of a unit that
+ *  was engaged is touched, so an economy unit with no marker keeps its own. */
 export function disengage(world: World, e: Entity): void {
   if (world.has(e, Engagement)) {
     world.remove(e, Engagement);
-    clearNavState(world, e);
+    endWalk(world, e);
   }
   world.remove(e, AttackOrder);
   world.remove(e, HuntFocus);

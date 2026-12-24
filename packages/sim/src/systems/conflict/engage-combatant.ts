@@ -20,16 +20,18 @@ import {
   PlayerOrder,
   Position,
   Resting,
+  Rider,
   removeCurrentAtomic,
   type SettlerIdentity,
   Sheltering,
+  StandIn,
 } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { positionOfNode } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { isManningShelter } from '../defence/index.js';
-import { isStanding } from '../movement/collision/index.js';
+import { hasBodyCollision, isStanding } from '../movement/collision/index.js';
 import { clearNavState, isTravelling, redirectRoute } from '../movement/nav-state.js';
 import { faceToward } from '../movement/turning.js';
 import {
@@ -54,6 +56,7 @@ import { breaksHuntForNeed, holdPrey, preySearchResting, restPreySearch } from '
 import { strayedPastLeash } from './leash.js';
 import type { MeleeSlots } from './melee-slots.js';
 import { noteDrivenOff } from './offenders.js';
+import { ownStand } from './own-stand.js';
 import type { CombatPass } from './pass.js';
 import { combatTargetNode } from './target-node.js';
 import { hostileAnimalNow, isValidOrderedTarget, isValidTarget, wildPursuit } from './targeting.js';
@@ -247,6 +250,7 @@ function fight(
     }
   }
   if (inReachAndStanding(dist, weapon, moving)) {
+    if (stance.post === null && stepsToOwnStand(world, ctx, terrain, slots, e, here, target, weapon)) return;
     turnToStrike(world, terrain, e, combatTargetNode(world, ctx, terrain, here, target));
     swingAt(world, ctx, e, attacker, owned, target, weapon);
     return;
@@ -493,6 +497,31 @@ function pullUpInReach(
     return true;
   }
   return false;
+}
+
+/** Send a fighter with a body about to strike `target` to a node of his own first ({@link ownStand}). Answers
+ *  whether he walks. */
+function stepsToOwnStand(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  slots: MeleeSlots,
+  e: Entity,
+  here: NodeId,
+  target: Entity,
+  weapon: ArmedWith,
+): boolean {
+  if (!hasBodyCollision(world, ctx.content, e) || world.has(e, Rider)) return false;
+  const stand = ownStand(world, terrain, slots, e, here, (cell) =>
+    withinBand(weapon, hexNodeDistance(terrain, cell, combatTargetNode(world, ctx, terrain, cell, target))),
+  );
+  if (stand === null) return false;
+  world.remove(e, StandIn);
+  redirectRoute(world, e, stand);
+  slots.claim(stand, world.tryGet(e, Owner)?.player ?? null, { entity: e, target });
+  const engagement = world.tryMut(e, Engagement);
+  if (engagement !== undefined) engagement.repathAt = ctx.tick + REPATH_CADENCE;
+  return true;
 }
 
 /** Inside the weapon's reach band and standing still. A walker reads the node it nears from half a step

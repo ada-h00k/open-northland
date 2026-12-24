@@ -1,5 +1,6 @@
 import {
   AttackOrder,
+  CurrentAtomic,
   Engagement,
   hostileMaskOf,
   hostilePlayerMasks,
@@ -19,6 +20,7 @@ import {
   ColliderWalkBlocks,
   hasBodyCollision,
   standingFighterPosts,
+  standingPostGrid,
   unitWalkBlocks,
 } from '../movement/collision/index.js';
 import { liveStepEnd, onNodeCentre, stopAtNextNode } from '../movement/nav-state.js';
@@ -155,6 +157,36 @@ export class MeleeSlots {
     this.standing ??= standingFighterPosts(this.world, this.ctx.content, this.terrain);
     return this.standing.has(cell) || this.claimed.has(cell);
   }
+
+  /** Whether another standing body has the better claim to `here`, the node `e` stands on: one in the middle
+   *  of a blow, else the lower id. */
+  yieldsNode(e: Entity, here: NodeId): boolean {
+    const { world, terrain } = this;
+    const { content } = this.ctx;
+    if ((unitWalkBlocks(world, content, terrain).posts[here] ?? 0) < 2) return false;
+    const { bodies } = this;
+    const count = standingPostGrid(world, content, terrain).collect(
+      terrain.xOf(here),
+      terrain.yOf(here),
+      bodies,
+      0,
+    );
+    let keeper = e;
+    let striking = strikesNow(world, e);
+    let stands = false;
+    for (let i = 0; i < count; i++) {
+      const other = bodies[i] as Entity;
+      if (other === e) stands = true;
+      const strikes = strikesNow(world, other);
+      if (strikes === striking ? other >= keeper : striking) continue;
+      keeper = other;
+      striking = strikes;
+    }
+    return stands && keeper !== e;
+  }
+
+  /** {@link yieldsNode}'s bodies, reused. */
+  private readonly bodies: Entity[] = [];
 
   /**
    * How many of `side`'s own bodies already stand at a unit on `node`, were dealt a cell there this tick,
@@ -300,6 +332,10 @@ export class MeleeSlots {
   encircleCells(target: Entity, body: readonly NodeId[] | null, weapon: WeaponBand): readonly NodeId[] {
     return encircleBands(this.world, this.terrain).cellsOf(target, body ?? NO_CELLS, weapon);
   }
+}
+
+function strikesNow(world: World, e: Entity): boolean {
+  return world.tryGet(e, CurrentAtomic)?.effect.kind === 'attack';
 }
 
 /** The player key an unowned chaser routes under, as routing keys one. */

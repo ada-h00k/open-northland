@@ -154,6 +154,24 @@ describe('melee front - the pick weighs the bodies already standing at an enemy'
     combatSystem(s.world, { ...ctxOf(s), tick: nextStride(s.tick, soldier) });
     expect(held(s, soldier)).toBe(open);
   });
+
+  it.each([
+    {
+      sides: 1,
+      turns: false,
+      title: 'holds an enemy a man can still step up to, though fewer stand at another',
+    },
+    { sides: 6, turns: true, title: 'turns from an enemy with no side left to one with a side free' },
+  ])('a man waiting behind the front $title', ({ sides, turns }) => {
+    const s = sim();
+    const soldier = picker(s);
+    const heldEnemy = enemy(s, NEAR);
+    crowd(s, NEAR, sides);
+    const open = enemy(s, { hx: PICKER.hx - 6, hy: ROW });
+    s.world.add(soldier, Engagement, { repathAt: s.tick, target: heldEnemy, waiting: true });
+    combatSystem(s.world, { ...ctxOf(s), tick: nextStride(s.tick, soldier) });
+    expect(held(s, soldier)).toBe(turns ? open : heldEnemy);
+  });
 });
 
 describe('melee front - a fighter behind a full front steps along it', () => {
@@ -226,6 +244,20 @@ describe('melee front - a fighter about to strike turns to a less crowded enemy 
     expect(held(s, soldier)).toBe(open);
     expect(s.world.has(soldier, CurrentAtomic)).toBe(false); // it walks the step before it strikes
     expect(s.world.has(soldier, MoveGoal)).toBe(true);
+  });
+
+  it.each([
+    { others: 1, turns: false, title: 'strikes it first when one friend stands at it' },
+    { others: 2, turns: true, title: 'still steps over to a free one when two friends do' },
+  ])('having just walked up to an enemy, $title', ({ others, turns }) => {
+    const { s, soldier, struck } = inContact(others);
+    const open = enemy(s, OPEN);
+    const here = s.terrain?.nodeAt(PICKER.hx, PICKER.hy);
+    if (here === undefined) throw new Error('mapless sim');
+    s.world.add(soldier, MoveGoal, { cell: here }); // the goal of the walk it has finished
+    combatSystem(s.world, ctxOf(s));
+    expect(held(s, soldier)).toBe(turns ? open : struck);
+    expect(s.world.has(soldier, CurrentAtomic)).toBe(!turns);
   });
 });
 

@@ -1,11 +1,23 @@
-import { MoveGoal, Obstructed, PathRequest, Position, WalkFacing } from '../../../../components/index.js';
+import {
+  EVERY_PLAYER,
+  MoveGoal,
+  Obstructed,
+  PathRequest,
+  Position,
+  WalkFacing,
+} from '../../../../components/index.js';
 import { type Fixed, fx, ULP } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
+import { nodeOfPosition } from '../../../../nav/halfcell.js';
+import { nearestUnblockedNode } from '../../../../nav/nearest.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { HALF_ROW, worldDistance } from '../../../../nav/world-metric.js';
+import type { SystemContext } from '../../../context.js';
+import { buildingDoorwayNodes, dynamicBlockOverlay } from '../../../footprint/index.js';
 import { clearNavState, dropPath, restartLeg } from '../../nav-state.js';
 import { grindStartCell } from '../../route-start.js';
 import { SLOWEST_PACE_PER_TICK } from '../../system.js';
+import { ColliderWalkBlocks, unitWalkBlocks } from '../standing-posts.js';
 
 /** Consecutive low-progress ticks before a walker asks for a route around the blockers. */
 export const OBSTRUCTED_REROUTE_TICKS = 4;
@@ -46,10 +58,11 @@ function restartWindow(
  * calm zone (`ghost`), without a post or firm mover in reach (`firmNear`), or turning on a started leg
  * (`legCost`, PathFollow's), it clears the window. Otherwise each low-progress window asks for a route
  * around the blockers unless a hold is still being waited out, and a bounded run of windows drops the
- * whole navigation goal.
+ * whole navigation goal and rests the walker beside them.
  */
 export function updateObstruction(
   world: World,
+  ctx: SystemContext,
   terrain: TerrainGraph,
   entity: Entity,
   legCost: number,
@@ -85,13 +98,14 @@ export function updateObstruction(
   if (obstruction.reroutes >= OBSTRUCTED_MAX_REROUTES) {
     clearNavState(world, entity);
     world.remove(entity, Obstructed);
+    restNearby(world, ctx, terrain, entity, position);
     return;
   }
   if (obstruction.hold > 0) {
     obstruction.hold -= 1;
     restartLeg(world, entity);
   } else {
-    requestGrindReroute(world, terrain, entity, position);
+    requestGrindReroute(world, ctx, terrain, entity, position);
   }
   obstruction.ticks = 0;
   obstruction.x = position.x;
@@ -104,12 +118,34 @@ function isTurning(world: World, entity: Entity): boolean {
   return facing !== undefined && facing.direction !== facing.target;
 }
 
+/** Send a walker that gave its walk up to the free node nearest it, so it rests neither between two nodes nor
+ *  on another body's. */
+function restNearby(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  entity: Entity,
+  position: { x: Fixed; y: Fixed },
+): void {
+  const here = nodeOfPosition(position.x, position.y);
+  if (!terrain.inBounds(here.hx, here.hy)) return;
+  const walls = dynamicBlockOverlay(world, ctx, terrain);
+  const occupied = new ColliderWalkBlocks(walls, unitWalkBlocks(world, ctx.content, terrain), EVERY_PLAYER);
+  const rest = nearestUnblockedNode(terrain, terrain.nodeAt(here.hx, here.hy), occupied, {
+    walls,
+    avoid: buildingDoorwayNodes(world, ctx, terrain),
+    sealedFallback: true,
+  });
+  if (rest !== null) world.add(entity, MoveGoal, { cell: rest });
+}
+
 /**
  * Ask for a route from where `entity` stands to its goal beside the live route; routing keeps the live one
- * when the answer matches it. A walk without a goal has nothing to re-plan and drops its path.
+ * when the answer matches it. A walk without a goal has nothing to re-plan and ends beside the blockers.
  */
 function requestGrindReroute(
   world: World,
+  ctx: SystemContext,
   terrain: TerrainGraph,
   entity: Entity,
   position: { x: Fixed; y: Fixed },
@@ -117,6 +153,7 @@ function requestGrindReroute(
   const goal = world.tryGet(entity, MoveGoal)?.cell;
   if (goal === undefined) {
     dropPath(world, entity);
+    restNearby(world, ctx, terrain, entity, position);
     return;
   }
   if (world.has(entity, PathRequest)) return;

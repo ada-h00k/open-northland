@@ -349,6 +349,12 @@ export const playerOrderSystem: System = (world, ctx) => {
       if (!isHeldFast(world, e)) world.remove(e, PlayerOrder);
       continue;
     }
+    if (march?.resume === true && !world.has(e, MoveGoal)) {
+      const o = world.mut(e, PlayerOrder);
+      if (o.attackMove !== undefined) o.attackMove.resume = false;
+      world.add(e, MoveGoal, { cell: march.goal }); // the fight is over - walk on to the ordered spot
+      continue;
+    }
     if (isTravelling(world, e)) {
       // Still walking the order out, unless hunger takes it off a player's walk at a node it reaches, or
       // it stops there for its mead.
@@ -356,12 +362,6 @@ export const playerOrderSystem: System = (world, ctx) => {
         if (breaksForMeal(world, ctx, e)) suspendWalkForMeal(world, ctx.terrain, e);
         else suspendWalkToDrink(world, ctx, ctx.terrain, front, e);
       }
-      continue;
-    }
-    if (march?.resume === true) {
-      const o = world.mut(e, PlayerOrder);
-      if (o.attackMove !== undefined) o.attackMove.resume = false;
-      world.add(e, MoveGoal, { cell: march.goal }); // the fight is over - walk on to the ordered spot
       continue;
     }
     world.remove(e, PlayerOrder); // arrived - economy resumes (plannerSystem re-tasks this tick)

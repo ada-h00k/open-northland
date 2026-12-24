@@ -14,6 +14,7 @@ import { updateObstruction } from '../../../src/systems/movement/collision/separ
 import { nextWalkDirection } from '../../../src/systems/movement/turning.js';
 import { walkStepModifiersOf } from '../../../src/systems/movement/walk-cost.js';
 import { testContent } from '../../fixtures/content.js';
+import { ctxOf } from '../../fixtures/context.js';
 import { settlerAt } from '../../fixtures/settler.js';
 import { followerAt, grassMap, pos, routeAt, ticksToArrive } from './system/support.js';
 
@@ -104,7 +105,7 @@ describe('human turning', () => {
     const HEAVY_LEG_COST = 200;
     const grindPass = (): void => {
       const legCost = sim.world.tryGet(e, PathFollow)?.legCost ?? 0;
-      updateObstruction(sim.world, terrain, e, legCost, NOT_GHOST, POST_IN_REACH);
+      updateObstruction(sim.world, ctxOf(sim), terrain, e, legCost, NOT_GHOST, POST_IN_REACH);
     };
     sim.world.mut(e, PathFollow).legCost = HEAVY_LEG_COST;
     for (let i = 0; i < 12; i++) {
