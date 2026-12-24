@@ -22,12 +22,12 @@ import { ASSAULT_RING_RADIUS_NODES, meleeCoreFor, waveWorthy } from '../muster.j
 import { crewedCatapults, PARK_RING_MAX_NODES, PARK_SPACING_NODES } from '../siege-crew.js';
 import { nodeOf } from './geometry.js';
 import { asGroupOrder, driveCatapult, ringOrders } from './orders.js';
-import { gatheringPoint } from './route.js';
-import { enemyTowerNodesNear, siegeOrders } from './siege.js';
+import { enemyTownNodes, gatheringPoint } from './route.js';
+import { siegeOrders } from './siege.js';
 
 export {
   GATHER_STANDOFF_NODES,
-  GATHER_TOWER_CLEARANCE_HEX,
+  GATHER_TOWN_CLEARANCE_HEX,
 } from './route.js';
 export { SIEGE_TIMEOUT_TICKS } from './siege.js';
 
@@ -66,7 +66,7 @@ export interface WaveDecision {
   readonly active: boolean;
 }
 
-const NO_WAVE: WaveDecision = { commands: [], active: false };
+export const NO_WAVE: WaveDecision = { commands: [], active: false };
 
 /** Which wave marches at what: the seat `player`'s, held by its `barracks`, at `target`, reached at the
  *  node `objective`. */
@@ -92,6 +92,22 @@ export function endMarch(world: World, barracks: Entity): void {
   world.remove(barracks, WaveMarch);
 }
 
+/** The crewed catapults a wave setting out from `door` takes along: those parked there, or none while they
+ *  are fewer than {@link SIEGE_MARCH_MIN_CATAPULTS} and stay as the settlement's defence. */
+export function siegeTrainAt(world: World, ctx: SystemContext, player: number, door: HalfCellNode): Entity[] {
+  const atHome = crewedCatapults(world, ctx, player)
+    .filter(({ vehicle }) => {
+      const at = vehicleAnchor(world, vehicle);
+      return (
+        at !== null &&
+        world.get(vehicle, Vehicle).attack === null &&
+        nodeManhattan(at, door) <= HOME_CATAPULT_NODES
+      );
+    })
+    .map(({ vehicle }) => vehicle);
+  return atHome.length >= SIEGE_MARCH_MIN_CATAPULTS ? atHome : [];
+}
+
 /**
  * Launch `men` from the barracks door `home` on `target`, taking the crewed catapults parked at home when
  * there are at least {@link SIEGE_MARCH_MIN_CATAPULTS} of them. The gathering point is found once, over the
@@ -105,23 +121,11 @@ export function launchWave(
   home: NodeId,
   men: readonly Entity[],
 ): void {
-  const door = nodeOf(terrain, home);
-  const atHome = crewedCatapults(world, ctx, player)
-    .filter(({ vehicle }) => {
-      const at = vehicleAnchor(world, vehicle);
-      return (
-        at !== null &&
-        world.get(vehicle, Vehicle).attack === null &&
-        nodeManhattan(at, door) <= HOME_CATAPULT_NODES
-      );
-    })
-    .map(({ vehicle }) => vehicle);
-  // Too few for a siege march: they stay parked as the settlement's defence.
-  const catapults = atHome.length >= SIEGE_MARCH_MIN_CATAPULTS ? atHome : [];
-  const towers = enemyTowerNodesNear(world, ctx, terrain, player, objective);
+  const catapults = siegeTrainAt(world, ctx, player, nodeOf(terrain, home));
+  const town = enemyTownNodes(world, ctx, player, nodeOf(terrain, objective));
   world.add(barracks, WaveMarch, {
     target,
-    gatherAt: gatheringPoint(world, ctx, terrain, home, objective, towers, catapults[0] ?? null),
+    gatherAt: gatheringPoint(world, ctx, terrain, home, objective, town, catapults[0] ?? null),
     since: ctx.tick,
     firstArrival: null,
     men: [...men],
@@ -265,10 +269,10 @@ function retarget(
   const start =
     (centre === null ? null : nearestMemberNode(world, terrain, centre, members)) ??
     terrain.nodeAtClamped(state.gatherAt.hx, state.gatherAt.hy);
-  const towers = enemyTowerNodesNear(world, ctx, terrain, player, objective);
+  const town = enemyTownNodes(world, ctx, player, nodeOf(terrain, objective));
   const live = world.mut(barracks, WaveMarch);
   live.target = target;
-  live.gatherAt = gatheringPoint(world, ctx, terrain, start, objective, towers, lead);
+  live.gatherAt = gatheringPoint(world, ctx, terrain, start, objective, town, lead);
   live.since = ctx.tick;
   live.firstArrival = null;
 }

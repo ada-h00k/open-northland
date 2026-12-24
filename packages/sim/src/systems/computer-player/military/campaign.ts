@@ -34,6 +34,11 @@ export interface CampaignObjective {
   readonly node: NodeId;
 }
 
+/** Whether an objective is one the caller would march on. */
+export type ObjectiveTest = (objective: CampaignObjective) => boolean;
+
+const EVERY_OBJECTIVE: ObjectiveTest = () => true;
+
 /** A candidate before its approach node is paid for: a seen entity is read live, a remembered building by
  *  its anchor. */
 interface Candidate {
@@ -53,7 +58,7 @@ interface Candidate {
  *
  * The seat marches only on what it knows: the buildings it believes stand ({@link believedBuildings}, the
  * start layout included), else the enemy people it sees now. A remembered building that fell out of sight
- * stays the objective until the seat sees its spot.
+ * stays the objective until the seat sees its spot. Only an objective that `admits` lets through counts.
  */
 export function campaignObjective(
   world: World,
@@ -61,6 +66,7 @@ export function campaignObjective(
   terrain: TerrainGraph,
   player: number,
   rally: NodeId,
+  admits: ObjectiveTest = EVERY_OBJECTIVE,
 ): CampaignObjective | null {
   const home = terrain.componentOf(rally);
   if (home < 0) return null; // an unwalkable rally connects to nothing - every label would mismatch
@@ -89,9 +95,12 @@ export function campaignObjective(
       ? objectiveNode(world, ctx, terrain, entity)
       : terrain.nodeAtClamped(anchor.hx, anchor.hy);
   for (const tier of SIEGE_TIERS) {
-    const winner = nearestReachable(terrain, byTier.get(tier) ?? [], rally, home, approachOf);
+    const winner = nearestReachable(terrain, byTier.get(tier) ?? [], rally, home, approachOf, admits);
     if (winner !== null) return winner;
   }
+  // People are worth a march only where no building is left, not where every one is too dear.
+  const standing = [...byTier.values()].flat();
+  if (nearestReachable(terrain, standing, rally, home, approachOf, EVERY_OBJECTIVE) !== null) return null;
 
   // The people rosters hold Person entities alone: a claimed herd is loot, not a war aim.
   const people: Candidate[] = [];
@@ -102,7 +111,7 @@ export function campaignObjective(
         people.push({ entity: e, owner, anchor: null });
     }
   }
-  return nearestReachable(terrain, people, rally, home, approachOf);
+  return nearestReachable(terrain, people, rally, home, approachOf, admits);
 }
 
 /** Where a wave walks to reach a live objective: a building is measured and reached by its interaction
@@ -113,14 +122,15 @@ function objectiveNode(world: World, ctx: SystemContext, terrain: TerrainGraph, 
     : entityNode(world, terrain, target);
 }
 
-/** The candidate nearest `rally` whose approach node shares the `home` connectivity label, the lowest id
- *  on a tie, or null. */
+/** The candidate nearest `rally` whose approach node shares the `home` connectivity label and that `admits`
+ *  lets through, the lowest id on a tie, or null. */
 function nearestReachable(
   terrain: TerrainGraph,
   candidates: readonly Candidate[],
   rally: NodeId,
   home: number,
   approachOf: (c: Candidate) => NodeId,
+  admits: ObjectiveTest,
 ): CampaignObjective | null {
   let best: CampaignObjective | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
@@ -129,7 +139,9 @@ function nearestReachable(
     if (terrain.componentOf(approach) !== home) continue;
     const distance = manhattan(terrain, approach, rally);
     if (distance < bestDistance || (distance === bestDistance && best !== null && c.entity < best.entity)) {
-      best = { entity: c.entity, owner: c.owner, node: approach };
+      const objective = { entity: c.entity, owner: c.owner, node: approach };
+      if (!admits(objective)) continue;
+      best = objective;
       bestDistance = distance;
     }
   }

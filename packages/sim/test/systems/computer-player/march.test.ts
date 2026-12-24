@@ -29,7 +29,7 @@ import {
   ASSAULT_RING_RADIUS_NODES,
   GATHER_MARCH_TIMEOUT_TICKS,
   GATHER_STANDOFF_NODES,
-  GATHER_TOWER_CLEARANCE_HEX,
+  GATHER_TOWN_CLEARANCE_HEX,
   GATHER_WAIT_TICKS,
   militaryModule,
   RALLY_HOLD_RADIUS_NODES,
@@ -53,6 +53,7 @@ const SEAT = 2;
 const FOE = 3;
 const HQ_TYPE = 1;
 const BARRACKS_TYPE = 12;
+const STOCK_TYPE = 13;
 const TOWER_TYPE = 15;
 const FIST = 31;
 const SPEARMAN = 32;
@@ -319,6 +320,18 @@ describe('military module - the wave gathers, then goes in', () => {
     expect(sentIn(sim, assault)).toEqual(band);
   });
 
+  it('gathers clear of the houses of the town it goes in on, whatever lone one stands by its own door', () => {
+    const sim = marchSim();
+    const outskirts = { x: FOE_HQ.x - 20, y: FOE_HQ.y };
+    place(sim, STOCK_TYPE, outskirts, FOE);
+    place(sim, STOCK_TYPE, { x: BARRACKS.x, y: BARRACKS.y + 20 }, FOE);
+    pack(sim, BAND, SPEARMAN);
+    run(sim);
+    expect(hexDistance(gatherPointOf(sim), { hx: outskirts.x, hy: outskirts.y })).toBeGreaterThan(
+      GATHER_TOWN_CLEARANCE_HEX,
+    );
+  });
+
   it('gathers out of reach of an enemy tower on the way', () => {
     const sim = marchSim();
     place(sim, TOWER_TYPE, FOE_TOWER, FOE);
@@ -326,7 +339,7 @@ describe('military module - the wave gathers, then goes in', () => {
     run(sim);
     const towerNode = entityNode(sim.world, terrainOf(sim), foeBuilding(sim, TOWER_TYPE));
     const { x, y } = terrainOf(sim).coordsOf(towerNode);
-    expect(hexDistance(gatherPointOf(sim), { hx: x, hy: y })).toBeGreaterThan(GATHER_TOWER_CLEARANCE_HEX);
+    expect(hexDistance(gatherPointOf(sim), { hx: x, hy: y })).toBeGreaterThan(GATHER_TOWN_CLEARANCE_HEX);
   });
 });
 

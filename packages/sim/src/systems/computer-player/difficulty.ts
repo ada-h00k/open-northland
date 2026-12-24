@@ -32,6 +32,35 @@ export function shareOf(whole: number, share: Share): number {
   return Math.floor((whole * share.num) / share.den);
 }
 
+/** How a seat weighs its assaults, in permille of `assaultCost` (`military/assault-cost.ts`): 1000 is a wave
+ *  spent to its last man. */
+export interface AssaultRule {
+  /** The dearest assault a wave sets out on. */
+  readonly costLimit: number;
+  /** From this cost on a wave out turns back. */
+  readonly retreatCost: number;
+  /** The part of the men at home a wave waits for at the door: the rest are out for gear and come after it. */
+  readonly musterShare: Share;
+}
+
+/** The hard seat's rule (authored). It sets out expecting to keep three men in four, and with most of its
+ *  army, since one wave of all pays a fraction of what the same men pay in parts. It turns back well past
+ *  the cost it sets out on, so a wave hardly launched is not called home at its first loss, and short of
+ *  its last man. */
+const CAREFUL_ASSAULT: AssaultRule = {
+  costLimit: 400,
+  retreatCost: 1000,
+  musterShare: { num: 3, den: 5 },
+};
+
+/** The lower levels' rule (authored): whatever band stands at the door sets out against an army up to about
+ *  three times its own, and no wave turns back. */
+const CARELESS_ASSAULT: AssaultRule = {
+  costLimit: 8000,
+  retreatCost: Number.POSITIVE_INFINITY,
+  musterShare: { num: 0, den: 1 },
+};
+
 /**
  * Everything a difficulty changes about one computer seat (authored). The modules are the same at every
  * level: `hard` is the full strategy, the lower levels build slower, breed slower and stop earlier.
@@ -82,6 +111,7 @@ export interface ComputerProfile {
     readonly draftToCap: boolean;
     readonly floorShare: Share;
     readonly firstWaveFromTick: number;
+    readonly assault: AssaultRule;
   };
 }
 
@@ -138,7 +168,13 @@ const HARD: ComputerProfile = {
   joineryRolePlans: CRAFT_PLANS_BY_JOINERY_ROLE,
   weakerWeapons: false,
   flankRaids: true,
-  army: { cap: ARMY_CAP_SOLDIERS, draftToCap: false, floorShare: WHOLE, firstWaveFromTick: 0 },
+  army: {
+    cap: ARMY_CAP_SOLDIERS,
+    draftToCap: false,
+    floorShare: WHOLE,
+    firstWaveFromTick: 0,
+    assault: CAREFUL_ASSAULT,
+  },
 };
 
 /** The one construction site of the easy seat in every phase, and of the medium one in its opening hour. */
@@ -191,6 +227,7 @@ const MEDIUM: ComputerProfile = {
     draftToCap: true,
     floorShare: THREE_QUARTERS,
     firstWaveFromTick: MEDIUM_FIRST_WAVE_FROM_TICKS,
+    assault: CARELESS_ASSAULT,
   },
 };
 
@@ -227,7 +264,13 @@ const EASY: ComputerProfile = {
   joineryRolePlans: joineryRolePlans(0, 0),
   weakerWeapons: true,
   flankRaids: false,
-  army: { cap: 60, draftToCap: true, floorShare: HALF, firstWaveFromTick: EASY_FIRST_WAVE_FROM_TICKS },
+  army: {
+    cap: 60,
+    draftToCap: true,
+    floorShare: HALF,
+    firstWaveFromTick: EASY_FIRST_WAVE_FROM_TICKS,
+    assault: CARELESS_ASSAULT,
+  },
 };
 
 export const AI_PROFILES: Readonly<Record<ComputerDifficulty, ComputerProfile>> = {

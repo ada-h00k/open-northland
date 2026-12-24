@@ -171,18 +171,6 @@ function believedTowersNear(
   return towers.sort((x, y) => x.entity - y.entity);
 }
 
-/** The anchors of the enemy towers the seat believes stand near `objective` ({@link believedTowersNear}):
- *  the ground the gathering point keeps clear of. */
-export function enemyTowerNodesNear(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  objective: NodeId,
-): HalfCellNode[] {
-  return believedTowersNear(world, ctx, terrain, player, objective).map(({ node }) => node);
-}
-
 function nearestTower(
   world: World,
   terrain: TerrainGraph,

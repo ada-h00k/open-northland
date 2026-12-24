@@ -157,6 +157,23 @@ function damageRate(content: ContentSet, weapon: WeaponType, material: number): 
   return Math.floor((blow * Math.max(1, clip.blows) * TICKS_PER_MINUTE) / swingTicks);
 }
 
+/** The damage a minute `weapon` lands on a house. */
+export function razeRate(content: ContentSet, weapon: WeaponType): number {
+  return damageRate(content, weapon, ARMOR_MATERIAL.HOUSE);
+}
+
+/** One shot of `weapon` averaged over {@link REFERENCE_ARMOUR_MATERIALS}. */
+export function meanBodyDamage(weapon: WeaponType): number {
+  let sum = 0;
+  for (const material of REFERENCE_ARMOUR_MATERIALS) sum += weaponDamageVsMaterial(weapon, material);
+  return Math.floor(sum / REFERENCE_ARMOUR_MATERIALS.length);
+}
+
+/** The damage a minute a man posted in a tower lands, taken with the best bow. */
+export function postedBowRate(content: ContentSet): number {
+  return tableOf(content).bowTop;
+}
+
 /** `weapon`'s {@link damageRate} averaged over {@link REFERENCE_ARMOUR_MATERIALS}. */
 function meanRate(content: ContentSet, weapon: WeaponType): number {
   let sum = 0;

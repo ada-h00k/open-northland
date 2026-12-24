@@ -64,6 +64,11 @@ export function believedFighterPoints(
   return forces === undefined ? null : pointsOrUnknown(forces, tick);
 }
 
+/** The sighting {@link believedFighterPoints} ages, as it was made; null when none is remembered. */
+export function rememberedFighterPeak(world: World, seat: number, owner: number): number | null {
+  return intelOf(world, seat)?.forces.find((f) => f.player === owner)?.peakPoints ?? null;
+}
+
 /** The most times over {@link peakFighterPoints} lets a remembered army grow out of sight. Authored: on
  *  arabskie_wyspy_wolna_gra_mieszana armies first seen around minute 90 grew about tenfold by minute 150;
  *  the limit keeps a sighting made while the seat's own army was a handful from reading a hundredfold. */

@@ -5,11 +5,12 @@ import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../../nav/h
 import { hasOpenSide, nearestUnblockedNode } from '../../../../nav/nearest.js';
 import { findPath } from '../../../../nav/pathfinding/index.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
-import { towardNode, walkableLandOf } from '../../../ai-shared/node-geometry.js';
+import { anchorNodeOf, towardNode, walkableLandOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { dynamicBlockOverlay, vehicleAnchor } from '../../../footprint/index.js';
 import { vehicleTraversal } from '../../../readviews/vehicles.js';
 import { snapVehicleTarget, vehicleWalkBlocks } from '../../../vehicles/movement.js';
+import { believedBuildings } from '../../knowledge/intel/index.js';
 import { nodeOf } from './geometry.js';
 
 // Where a wave gathers before it goes in. Every distance is an approximation: the original's army
@@ -19,19 +20,19 @@ import { nodeOf } from './geometry.js';
  *  base around it. */
 export const GATHER_STANDOFF_NODES = 40;
 
-/** How far from an enemy tower's node (hex) the wave gathers: past the 29 hex of a defence-mode building's
- *  house bow and the 30 of a posted long bow, which counts from the tower's nearest wall and so reaches a few
- *  hex farther from the node, with a cell to spare. */
-export const GATHER_TOWER_CLEARANCE_HEX = 36;
+/** How far from the anchor of any building of the enemy town (hex) the wave gathers: past the band a town
+ *  goes out at a raider in, the 29 hex of a house bow and a margin out from the walls, by more than the ring
+ *  the wave stands in, so the town does not fall on its first men. */
+export const GATHER_TOWN_CLEARANCE_HEX = 48;
 
 /** The step of the straight line a wave takes when no path leads to its objective. */
 const STRAIGHT_STEP_NODES = 12;
 
 /**
  * The gathering point on the way from `start` to `objective`: the last node of the route before it comes
- * within {@link GATHER_STANDOFF_NODES} of the objective or {@link GATHER_TOWER_CLEARANCE_HEX} of one of
- * the enemy `towers`; null when `start` stands that near already, and the wave goes straight in. The route
- * is the lead catapult's own when it has one, so the catapults can stand there too, else a man's walk
+ * within {@link GATHER_STANDOFF_NODES} of the objective or {@link GATHER_TOWN_CLEARANCE_HEX} of one of
+ * the enemy buildings `town`; null when `start` stands that near already, and the wave goes straight in. The
+ * route is the lead catapult's own when it has one, so the catapults can stand there too, else a man's walk
  * around what blocks him to the open ground nearest `objective`, which lies under a remembered building's
  * body or in a gap it shuts in, else the nodes of `start`'s land along the straight line. One path search
  * per launch or retarget.
@@ -42,13 +43,13 @@ export function gatheringPoint(
   terrain: TerrainGraph,
   start: NodeId,
   objective: NodeId,
-  towers: readonly HalfCellNode[],
+  town: readonly HalfCellNode[],
   lead: Entity | null,
 ): HalfCellNode | null {
   const goal = nodeOf(terrain, objective);
   const tooNear = (node: HalfCellNode): boolean =>
     nodeManhattan(node, goal) <= GATHER_STANDOFF_NODES ||
-    towers.some((tower) => hexDistance(node, tower) <= GATHER_TOWER_CLEARANCE_HEX);
+    town.some((house) => hexDistance(node, house) <= GATHER_TOWN_CLEARANCE_HEX);
   const path =
     (lead === null ? null : catapultPath(world, ctx, terrain, lead, goal)) ??
     walkPath(world, ctx, terrain, start, objective) ??
@@ -59,6 +60,24 @@ export function gatheringPoint(
     last = node;
   }
   return last;
+}
+
+/** The anchors of the enemy buildings the seat believes stand within {@link GATHER_TOWN_CLEARANCE_HEX} of
+ *  `objective`: the town the wave goes in on, not a lone house on the way or at the seat's own door. Costs
+ *  the enemies' buildings. */
+export function enemyTownNodes(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  objective: HalfCellNode,
+): HalfCellNode[] {
+  const { seen, remembered } = believedBuildings(world, ctx, player);
+  const nodes: HalfCellNode[] = remembered.map(({ hx, hy }) => ({ hx, hy }));
+  for (const e of seen) {
+    const node = anchorNodeOf(world, e);
+    if (node !== null) nodes.push(node);
+  }
+  return nodes.filter((node) => hexDistance(node, objective) <= GATHER_TOWN_CLEARANCE_HEX);
 }
 
 function walkPath(

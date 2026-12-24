@@ -3,7 +3,7 @@ import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { WeaponMix } from '../../ai-shared/military/census.js';
 import type { SystemContext } from '../../context.js';
-import type { Share } from '../difficulty.js';
+import type { AssaultRule, Share } from '../difficulty.js';
 import { WAVE_MIN_SOLDIERS, waveWorthy } from './muster.js';
 
 /** How long one wave gathers before it marches without its drawn size. Absolute rather than keyed on
@@ -23,10 +23,10 @@ export const OPENING_WAVE: WaveBand = { min: WAVE_MIN_SOLDIERS, max: 10 };
 const LATE_WAVE: WaveBand = { min: 50, max: 100 };
 
 /** The army a hard seat never holds past (authored): from this many live fighters the door sends the
- *  band it has, whatever size the wave was drawn to and whatever the odds, so a seat whose build order
- *  has settled does not hoard two hundred men at its barracks. It still waits for the men walking in,
- *  up to one gather window from the tick the cap was first reached, so the army leaves as one wave and
- *  not in the fives that form up between decisions. */
+ *  band it has, whatever size the wave was drawn to, at any price short of the one a wave turns back at
+ *  ({@link AssaultRule.retreatCost}), so a seat whose build order has settled does not hoard two hundred men
+ *  at its barracks. It still waits for the men walking in, up to one gather window from the tick the cap was
+ *  first reached, so the army leaves as one wave and not in the fives that form up between decisions. */
 export const ARMY_CAP_SOLDIERS = 150;
 
 const SECONDS_PER_HOUR = 3600;
@@ -47,15 +47,6 @@ export function waveBandAt(sincePeace: number): WaveBand {
   };
 }
 
-/** The seat's whole army in points against the points it believes the target's owner defends with
- *  (`enemy-strength.ts`, `points.ts`): garrisons and men in a fight included on both sides, his tower posts
- *  weighed for the men they kill. `ownMen` is the seat's head count, which the army cap counts. */
-export interface Strength {
-  readonly own: number;
-  readonly opposing: number;
-  readonly ownMen: number;
-}
-
 /** The seat's free men as its door counts them this decision. */
 export interface DoorCount {
   /** The whole army, so a man off on an errand thins the band without retiring its plan; only a loss
@@ -70,15 +61,18 @@ export interface DoorCount {
 
 /** What the launch of a wave is judged by. */
 export interface WaveReview {
-  /** The men formed up at the door. */
+  /** The men who would set out: those formed up at the door and those a last fight left forward. */
   readonly band: WeaponMix;
   readonly door: DoorCount;
   /** The front rank a wave wants ({@link waveWorthy}). */
   readonly meleeCore: number;
   readonly peaceEnd: number;
-  readonly strength: Strength;
+  /** Whether they can afford some objective (`offensive.ts`). */
+  readonly affords: boolean;
+  /** The seat's whole army in men, which the army cap counts. */
+  readonly ownMen: number;
   readonly armyCap: number;
-  readonly launchRatio: Share;
+  readonly musterShare: Share;
 }
 
 /** Whether `own` points reach `ratio` of `opposing`: the launch edge the seat's plan sets
@@ -88,24 +82,23 @@ export function launchRatioReached(own: number, opposing: number, ratio: Share):
 }
 
 /**
- * Whether the `band` at the door marches this decision: at the size its wave was drawn to, or once that
- * wave has been gathering for {@link WAVE_GATHER_TICKS} with the band's floor at the door, or every man
- * who could form up there (`door.gatherable`) when the seat has fewer than that floor. The size is held
- * in {@link MusterPlan} rather than drawn per decision, where the smallest draw would always be the one
- * that decides, and redrawn once the band it was drawn from has grown past it.
+ * Whether the `band` at the door marches this decision: at the size its wave was drawn to and
+ * `musterShare` of the men at home, since one wave of all pays a fraction of what they pay in parts, or
+ * once that wave has been gathering for {@link WAVE_GATHER_TICKS} with the band's floor at the door, or
+ * every man who could form up there (`door.gatherable`) when the seat has fewer than that floor. The size
+ * is held in {@link MusterPlan} rather than drawn per decision, where the smallest draw would always be the
+ * one that decides, and redrawn once the band it was drawn from has grown past it.
  *
- * Nothing marches while the seat's points fall short of `launchRatio` of the target owner's
- * ({@link launchRatioReached}), not even on a spent window: the band keeps gathering and the plan is kept. Both sides are whole armies, the seat's own beyond
- * `door.mustered`, since a garrison defends what a wave would take and the seat's towers should not bench
- * the band at its door. The one rule above all of that is the seat's `armyCap` ({@link ARMY_CAP_SOLDIERS}
- * on hard): an army that size goes in whole, once its men walking in have arrived or the window has run
- * out on a man who never does.
+ * Nothing marches while the band can afford no objective (`offensive.ts`), not even on a spent window: it
+ * keeps gathering and the plan is kept. The one rule above the size and the window is the seat's `armyCap`
+ * ({@link ARMY_CAP_SOLDIERS} on hard): an army that size goes in whole, once its men walking in have
+ * arrived or the window has run out on a man who never does.
  */
 export function decideWave(
   world: World,
   ctx: SystemContext,
   barracks: Entity,
-  { band, door, meleeCore, peaceEnd, strength, armyCap, launchRatio }: WaveReview,
+  { band, door, meleeCore, peaceEnd, affords, ownMen, armyCap, musterShare }: WaveReview,
 ): boolean {
   if (door.mustered < WAVE_MIN_SOLDIERS) {
     abandonWave(world, barracks);
@@ -114,15 +107,15 @@ export function decideWave(
   if (!waveWorthy(band, meleeCore)) return false;
   const plan = wavePlan(world, ctx, barracks, peaceEnd);
   const windowOpen = ctx.tick - plan.drawnAt < WAVE_GATHER_TICKS;
-  if (strength.ownMen >= armyCap) {
+  if (ownMen >= armyCap) {
     const cappedAt = plan.cappedAt ?? ctx.tick;
     if (plan.cappedAt === null) world.mut(barracks, MusterPlan).cappedAt = cappedAt;
-    if (door.walkingIn > 0 && ctx.tick - cappedAt < WAVE_GATHER_TICKS) return false;
+    if (!affords || (door.walkingIn > 0 && ctx.tick - cappedAt < WAVE_GATHER_TICKS)) return false;
     abandonWave(world, barracks);
     return true;
   }
-  if (!launchRatioReached(strength.own, strength.opposing, launchRatio)) return false;
-  if (band.total < plan.waveSize) {
+  if (!affords) return false;
+  if (band.total < plan.waveSize || band.total * musterShare.den < door.mustered * musterShare.num) {
     if (windowOpen) return false;
     if (band.total < Math.min(waveBandAt(ctx.tick - peaceEnd).min, door.gatherable)) return false;
   }

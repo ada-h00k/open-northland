@@ -9,6 +9,7 @@ import {
   ComputerStrategy,
   computerModuleEnables,
   Engagement,
+  EquipOrder,
   endPeace,
   type MilitaryPlan,
   type MilitaryPosture,
@@ -426,12 +427,15 @@ describe('military module - the campaign', () => {
     expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toHaveLength(WAVE_MIN_SOLDIERS);
   });
 
-  it('holds a formed wave at the door while the enemy outnumbers the army, and sends it from parity', () => {
+  /** The most enemy fighters a wave of {@link WAVE_MIN_SOLDIERS} alike goes in against: the square of their
+   *  share of it stays within the hard seat's cost limit. */
+  const AFFORDED_FOES = 3;
+
+  it('holds a formed wave at the door while the assault would cost it too much, and sends it once it does not', () => {
     const sim = bandSim(WAVE_MIN_SOLDIERS);
     const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
     const foeHq = buildingOfType(sim, HQ_TYPE, FOE);
-    // The most fighters the enemy may field before the army is outnumbered: as many as its own.
-    const tolerated = WAVE_MIN_SOLDIERS;
+    const tolerated = AFFORDED_FOES;
     const [fallen] = spawn(sim, tolerated + 1, { x: FOE_HQ.x - 20, y: FOE_HQ.y }, SPEARMAN, FOE);
     if (fallen === undefined) throw new Error('setup: no enemy fighter');
 
@@ -440,7 +444,7 @@ describe('military module - the campaign', () => {
     expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toEqual([]);
     expect(sim.world.has(barracks, MusterPlan)).toBe(true);
 
-    // One enemy fighter fewer and the armies match: the band goes in.
+    // One enemy fighter fewer and the wave can afford it: the band goes in.
     sim.world.destroy(fallen);
     expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toHaveLength(WAVE_MIN_SOLDIERS);
   });
@@ -455,22 +459,19 @@ describe('military module - the campaign', () => {
     }
   });
 
-  it("weighs the seat's own tower garrison with the band, so its defence never benches the wave", () => {
+  it("weighs the wave alone, since the seat's own tower garrison wins it nothing", () => {
     const sim = bandSim(WAVE_MIN_SOLDIERS);
     const rally = rallyOf(sim);
     const foeHq = buildingOfType(sim, HQ_TYPE, FOE);
-    const tolerated = WAVE_MIN_SOLDIERS;
-    spawn(sim, tolerated + 1, { x: FOE_HQ.x - 20, y: FOE_HQ.y }, SPEARMAN, FOE);
-    expect(assaulting(sim, run(sim, PATIENT_SEED), foeHq)).toEqual([]);
-
-    // Two archers walled into a tower leave the band but not the army: the army now matches the foe.
+    spawn(sim, AFFORDED_FOES + 1, { x: FOE_HQ.x - 20, y: FOE_HQ.y }, SPEARMAN, FOE);
     place(sim, TOWER_TYPE, { x: rally.x - 30, y: rally.y }, SEAT);
     const tower = buildingOfType(sim, TOWER_TYPE, SEAT);
     for (const archer of spawn(sim, 2, { x: rally.x - 26, y: rally.y }, BOWMAN)) {
       sim.enqueueSetup({ kind: 'assignWorker', entity: archer, building: tower, jobPriority: [BOWMAN] });
     }
     sim.step();
-    expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toHaveLength(WAVE_MIN_SOLDIERS);
+    expect(run(sim, PATIENT_SEED).some((c) => c.kind === 'attackMoveUnitGroup')).toBe(false);
+    expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toEqual([]);
   });
 
   it('marches on the window even while the seat keeps drafting', () => {
@@ -489,30 +490,41 @@ describe('military module - the campaign', () => {
     ).not.toEqual([]);
   });
 
-  it('sends a band that already stands on enemy ground at the objective, never home for it', () => {
+  it('sends a band left nearer the enemy than home out with the next wave, never on its own', () => {
     const sim = armedSim(0);
     const foeHq = buildingOfType(sim, HQ_TYPE, FOE);
-    // The wave that took the last objective, standing where it fell and nearer the next one than home -
-    // but out of sight of it, so they are the module's to order rather than already engaged.
-    spawn(sim, WAVE_MIN_SOLDIERS, { x: FOE_HQ.x - 30, y: FOE_HQ.y });
+    spawn(sim, WAVE_MIN_SOLDIERS, FORWARD);
 
-    // A muster still short of its draw must not walk them back across the ground they hold; they go in.
-    const commands = run(sim, PATIENT_SEED);
-    expect(assaulting(sim, commands, foeHq)).toHaveLength(WAVE_MIN_SOLDIERS);
-    expect(walks(commands)).toHaveLength(WAVE_MIN_SOLDIERS); // nobody recalled
+    // Short of its draw it comes home; the wave it is part of takes it along from where it stands.
+    expect(assaulting(sim, run(sim, PATIENT_SEED), foeHq)).toEqual([]);
+    expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toHaveLength(WAVE_MIN_SOLDIERS);
   });
 
-  it('calls survivors too few to be a wave home rather than feeding them to the objective', () => {
-    const sim = armedSim(0);
-    const rally = rallyOf(sim);
-    const [survivor] = spawn(sim, WAVE_MIN_SOLDIERS - 1, { x: FOE_HQ.x - 30, y: FOE_HQ.y });
-    if (survivor === undefined) throw new Error('setup: no soldier');
+  it('waits for most of the men at home, and takes those out for gear along', () => {
+    const sim = bandSim(WAVE_MIN_SOLDIERS);
+    const foeHq = buildingOfType(sim, HQ_TYPE, FOE);
+    const errands = spawn(sim, WAVE_MIN_SOLDIERS, SCATTERED);
+    for (const e of errands) {
+      const { x, y } = terrainOf(sim).coordsOf(entityNode(sim.world, terrainOf(sim), e));
+      sim.enqueueSetup({ kind: 'moveUnit', entity: e, x: x + 20, y });
+    }
+    sim.step();
+    expect(assaulting(sim, run(sim), foeHq)).toEqual([]);
+    run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
+    const wave = sim.world.get(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch);
+    expect(wave.men).toHaveLength(2 * WAVE_MIN_SOLDIERS);
+  });
 
-    // Forward of the halfway mark, but a handful is not a wave: the size floor is about who the seat
-    // sends anywhere, not about where the last fight happened to leave them.
-    const commands = run(sim, PATIENT_SEED);
-    expect(assaulting(sim, commands, buildingOfType(sim, HQ_TYPE, FOE))).toEqual([]);
-    expect(gatheringAt(sim, commands, rally)).toBe(WAVE_MIN_SOLDIERS - 1);
+  it('calls a man home off the enemy town on a plain walk, whatever he fights there', () => {
+    const sim = armedSim(0);
+    const [stray] = spawn(sim, 1, { x: FOE_HQ.x - 20, y: FOE_HQ.y });
+    if (stray === undefined) throw new Error('setup: no soldier');
+    sim.enqueueSetup({ kind: 'attackMoveUnit', entity: stray, x: FOE_HQ.x - 10, y: FOE_HQ.y });
+    sim.step();
+    const rally = rallyOf(sim);
+    const recall = run(sim, PATIENT_SEED);
+    expect(recall).toContainEqual({ kind: 'moveUnit', entity: stray, x: rally.x, y: rally.y });
+    expect(walks(recall)).toEqual([]);
   });
 
   /** Ground between the two settlements nearer the foe's door than the seat's own, clear of the foe's men,
@@ -527,19 +539,23 @@ describe('military module - the campaign', () => {
    *  band of the cap is gathered into, and nearer home than the objective. */
   const SCATTERED = { x: 2, y: 56 };
 
-  /** A seat at the {@link ARMY_CAP_SOLDIERS} against a rival far stronger than its whole army, so parity
-   *  alone would hold the band for good: `WAVE_MIN_SOLDIERS` formed at the door and the rest of the army
-   *  scattered over the settlement, walking in. */
-  function cappedSim(): { sim: Simulation; scattered: Entity[]; rally: { x: number; y: number } } {
+  /** A seat at the {@link ARMY_CAP_SOLDIERS} against `foes`, four for five of the men who are to go in: dearer
+   *  than a wave below the cap pays, short of what it turns back from. `WAVE_MIN_SOLDIERS` stand formed at the
+   *  door and the rest of the army scattered over the settlement, walking in. */
+  function cappedSim(foes = (ARMY_CAP_SOLDIERS * 4) / 5): {
+    sim: Simulation;
+    scattered: Entity[];
+    rally: { x: number; y: number };
+  } {
     const sim = bandSim(WAVE_MIN_SOLDIERS);
     const rally = rallyOf(sim);
-    spawn(sim, ARMY_CAP_SOLDIERS + 2 * WAVE_MIN_SOLDIERS, FOE_CAMP, SPEARMAN, FOE);
+    spawn(sim, foes, FOE_CAMP, SPEARMAN, FOE);
     expect(run(sim, PATIENT_SEED, WAVE_GATHER_TICKS)).toEqual([]);
     const scattered = spawn(sim, ARMY_CAP_SOLDIERS - WAVE_MIN_SOLDIERS, SCATTERED);
     return { sim, scattered, rally };
   }
 
-  it('sends the whole army in one wave once it reaches the hard cap, whatever the draw or the odds', () => {
+  it('sends the whole army in one wave once it reaches the hard cap, whatever the draw, and keeps it out', () => {
     const { sim, scattered, rally } = cappedSim();
     const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
     const foeHq = buildingOfType(sim, HQ_TYPE, FOE);
@@ -550,7 +566,7 @@ describe('military module - the campaign', () => {
     expect(gatheringAt(sim, held, rally)).toBe(scattered.length);
     expect(sim.world.has(barracks, MusterPlan)).toBe(true);
 
-    // Nobody left walking in, the whole army goes in, whatever the odds: the men standing forward of the
+    // Nobody left walking in, the whole army goes in at the dearer price: the men standing forward of the
     // door, nearer the objective than home, press on with the wave rather than walk back to form up.
     for (const e of scattered) sim.world.destroy(e);
     spawnAt(
@@ -568,10 +584,45 @@ describe('military module - the campaign', () => {
     // Every man ordered out, none called in: the band at the door on its first leg, the rest onto the ring.
     expect(assaulting(sim, wave, foeHq)).toHaveLength(ARMY_CAP_SOLDIERS);
     expect(sim.world.has(barracks, MusterPlan)).toBe(false);
+
+    // The next decision marches on: a wave is never sent at a price it turns back from.
+    run(sim, PATIENT_SEED, WAVE_GATHER_TICKS);
+    expect(sim.world.has(barracks, WaveMarch)).toBe(true);
+  });
+
+  it('keeps even a capped army home before a fight it would lose to its last man', () => {
+    const { sim, scattered } = cappedSim(ARMY_CAP_SOLDIERS + 2 * WAVE_MIN_SOLDIERS);
+    for (const e of scattered) sim.world.destroy(e);
+    pack(sim, ARMY_CAP_SOLDIERS - WAVE_MIN_SOLDIERS, FORWARD);
+    run(sim, PATIENT_SEED, 2 * WAVE_GATHER_TICKS);
+    expect(sim.world.has(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch)).toBe(false);
+  });
+
+  it('turns a wave back once its men cannot win any more, but nobody off the gear he fetches', () => {
+    const sim = bandSim(2 * WAVE_MIN_SOLDIERS);
+    const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
+    run(sim);
+    const { men } = sim.world.get(barracks, WaveMarch);
+    const [fetching, ...marchers] = men;
+    if (fetching === undefined) throw new Error('setup: no wave');
+    spawn(sim, 4 * WAVE_MIN_SOLDIERS, { x: FOE_HQ.x - 20, y: FOE_HQ.y }, SPEARMAN, FOE);
+    sim.world.add(fetching, EquipOrder, {
+      group: 'armor',
+      slot: 0,
+      goodType: null,
+      returnTo: null,
+      stage: 'acquire',
+      issuer: 'assistant-grant',
+      queued: [],
+    });
+
+    const recalled = run(sim).flatMap((c) => (c.kind === 'moveUnit' ? [c.entity] : []));
+    expect(recalled).toEqual(marchers);
+    expect(sim.world.has(barracks, WaveMarch)).toBe(false);
   });
 
   it('does not hold a capped army past the gather window for men who never walk in', () => {
-    const { sim } = cappedSim();
+    const { sim } = cappedSim(WAVE_MIN_SOLDIERS - 1);
     const foeHq = buildingOfType(sim, HQ_TYPE, FOE);
     expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toEqual([]);
     expect(assaulting(sim, run(sim, PATIENT_SEED, 2 * WAVE_GATHER_TICKS), foeHq)).toHaveLength(
@@ -605,6 +656,19 @@ describe('military module - the objective', () => {
     const objective = campaignObjective(sim.world, ctxOf(sim), terrainOf(sim), SEAT, rallyOf(sim).node);
     return objective?.entity ?? null;
   }
+
+  it('marches on people only where no building is left, not where every one is too dear', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    place(sim, STOCK_TYPE, { x: 80, y: 30 }, FOE);
+    const [person] = spawn(sim, 1, { x: 60, y: 30 }, CIVILIST, FOE);
+    const cheap = (o: { entity: Entity }): boolean => o.entity === person;
+    const objective = (): Entity | undefined =>
+      campaignObjective(sim.world, ctxOf(sim), terrainOf(sim), SEAT, rallyOf(sim).node, cheap)?.entity;
+    expect(objective()).toBeUndefined();
+    sim.world.destroy(buildingOfType(sim, STOCK_TYPE, FOE));
+    expect(objective()).toBe(person);
+  });
 
   it('falls back to another standing enemy building, then to enemy people', () => {
     const sim = aiSim();
