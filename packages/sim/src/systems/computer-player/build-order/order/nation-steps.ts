@@ -54,9 +54,11 @@ const SETTLERS_PER_FRANKISH_BREWERY = 100;
 const BYZANTINE_CATAPULTS_FROM_SETTLERS = 45;
 
 /** The Byzantine catapult joinery, a step of the tools line right behind the handcarts' joinery: the joiner
- *  who earned that tier earns this one next, and no tower upgrade stands before it. */
+ *  who earned that tier earns this one next, and no tower upgrade stands before it. While its tier is locked
+ *  the line's second tools joinery passes it. */
 export const BYZANTINE_CATAPULT_JOINERY: BuildOrderEntry = {
   ...CATAPULT_JOINERY,
+  lockPasses: true,
   holdUntil: {
     kind: 'all',
     holds: [

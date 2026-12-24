@@ -1,6 +1,6 @@
 import { AiControl, aiControlEntity, type ComputerDifficulty } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
-import type { BuildOrder, BuildOrderEntry } from './build-order/order/entries.js';
+import { type BuildOrder, type BuildOrderEntry, servesCappedCopy } from './build-order/order/entries.js';
 import { BUILD_ORDER_LOOKAHEAD_ENTRIES, SITE_PACE_STEPS, type SitePace } from './build-order/order/limits.js';
 import {
   LATE_GAME_FROM_TICKS,
@@ -265,6 +265,7 @@ function trimEntry(entry: BuildOrderEntry, profile: ComputerProfile): BuildOrder
   switch (entry.kind) {
     case 'place': {
       if (entry.role === 'catapult' && profile.catapults.cap === 0) return null;
+      if (servesCappedCopy(entry, profile.buildingCaps)) return null;
       return cappedCount(entry, profile.buildingCaps[entry.building]);
     }
     case 'upgrade':

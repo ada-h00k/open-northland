@@ -104,10 +104,7 @@ function herbHuts(count: number): PlaceEntry {
 }
 
 /** The `count`th brewery beside the others once the seat counts `fromSettlers` settlers. */
-export function laterBrewery(
-  count: number,
-  fromSettlers: number,
-): PlaceEntry {
+export function laterBrewery(count: number, fromSettlers: number): PlaceEntry {
   return {
     kind: 'place',
     building: 'work_brewery',
@@ -123,14 +120,11 @@ export const THIRD_BREWERY = laterBrewery(3, THIRD_BREWERY_FROM_SETTLERS);
 
 /** `brewery`, then its herb hut beside the druids' own, and a hive and a well beside it unless theirs stand
  *  in reach. */
-function withSupplies(
-  brewery: PlaceEntry,
-  wellCap: number,
-): BuildOrderEntry[] {
+function withSupplies(brewery: PlaceEntry, wellCap: number): BuildOrderEntry[] {
   const { count } = brewery;
   return [
     brewery,
-    herbHuts(count + DRUID_HERB_HUTS),
+    { ...herbHuts(count + DRUID_HERB_HUTS), serves: { building: 'work_brewery', count } },
     {
       kind: 'place',
       building: 'work_hive_00',
@@ -160,6 +154,7 @@ function dryingHouseWithHuts(count: number, fromSettlers: number): BuildOrderEnt
     {
       ...herbHuts(count * HERB_HUTS_PER_DRYING_HOUSE + DRUID_HERB_HUTS),
       near: [{ kind: 'building', id: 'work_drying_house' }],
+      serves: { building: 'work_drying_house', count },
     },
   ];
 }

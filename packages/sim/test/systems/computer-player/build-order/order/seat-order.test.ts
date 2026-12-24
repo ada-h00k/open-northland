@@ -153,15 +153,15 @@ describe('the seat nation shapes the build order', () => {
     expect(catapults(profileBuildOrder(byzantine, AI_PROFILES.easy))).toEqual([]);
   });
 
-  it('raises both pottery tiers ahead of the drink, waiting on no other building', () => {
-    const lines = linesByPriority(ordered('viking'));
-    const materials = lines.findIndex((line) => line.id === 'materials');
-    expect(materials).toBeLessThan(lines.findIndex((line) => line.id === 'brewery'));
-    const potteries = (lines[materials]?.steps ?? []).filter(
-      (e) => e.kind === 'upgrade' && e.building.startsWith('work_pottery'),
-    );
-    expect(potteries).toHaveLength(2);
-    expect(potteries.some((e) => e.kind === 'upgrade' && e.holdUntil !== undefined)).toBe(false);
+  it.each(['viking', 'saracen'])('raises no herb hut for a drink maker its caps leave out, %s', (nation) => {
+    const served = (order: BuildOrder) =>
+      orderSteps(order).flatMap((e) => (e.kind === 'place' && e.serves !== undefined ? [e.serves] : []));
+    const { buildingCaps } = AI_PROFILES.medium;
+    const all = served(ordered(nation));
+    const left = served(profileBuildOrder(ordered(nation), AI_PROFILES.medium));
+    expect(left).toEqual(all.filter(({ building, count }) => count <= (buildingCaps[building] ?? count)));
+    expect(left.length).toBeGreaterThan(0);
+    expect(left.length).toBeLessThan(all.length);
   });
 
   it("drops a nation's own steps where its map lacks what they need", () => {

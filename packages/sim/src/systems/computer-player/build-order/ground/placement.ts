@@ -7,12 +7,15 @@ import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SpotAcceptor } from '../../../ai-shared/building-spot.js';
 import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
+import { colonyOverflow } from '../../../ai-shared/home-roster.js';
 import { anchorCentroid, anchorNodeOf, bestRingNode, towardNode } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { houseFootprintOf } from '../../../footprint/geometry.js';
 import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.js';
+import { typeAllowed } from '../../../progression/index.js';
 import { placingHouse } from '../../../readviews/index.js';
 import { seatBaseLand } from '../../base.js';
+import { technologyReach } from '../../technology/reach.js';
 import type { SiteSearch } from '../decision.js';
 import { FIRST_BAKERY } from '../order/default-order.js';
 import type { PlaceEntry } from '../order/entries.js';
@@ -411,14 +414,16 @@ const lastBakeryGround = new WeakMap<World, Map<number, SearchedGround>>();
 /**
  * The ground a seat keeping it (`keepsBakeryGround`) leaves its first bakery while it owns a farm and no
  * bakery: what {@link FIRST_BAKERY} would take now, or the same beside the farm before a mill is placed. Null
- * for any other seat, for the bakery itself, while no spot takes it, and where the seat's ground plan plots
- * the bakery already.
+ * for any other seat, for the bakery itself, while no spot takes it, where the seat's ground plan plots
+ * the bakery already, and for a seat that can never raise it or has handed it to its colony.
  */
 function keptBakeryGround(search: SiteSearch, type: BuildingType): KeptGround | null {
   const { world, ctx, terrain, player, owned, tribe } = search;
   if (seatNationPlay(world, ctx, player)?.keepsBakeryGround !== true) return null;
   const bakery = buildingTypeByContentId(ctx.content, BAKERY);
   if (bakery === undefined || tiersAtOrAbove(contentIndex(ctx.content), bakery).has(type.typeId)) return null;
+  // Read past the decision's search: the ground plan may draw the plot within the same decision.
+  if (hasPlot(world, player, BAKERY)) return null;
   const bySeat = lastBakeryGround.get(world) ?? new Map<number, SearchedGround>();
   lastBakeryGround.set(world, bySeat);
   const last = bySeat.get(player);
@@ -430,7 +435,11 @@ function keptBakeryGround(search: SiteSearch, type: BuildingType): KeptGround | 
     return owned.some((e) => tiers.has(world.get(e, Building).buildingType));
   };
   let kept: KeptGround | null = null;
-  if (owns(BAKERY_FARM) && !owns(BAKERY) && !hasPlot(world, player, BAKERY)) {
+  const raisable =
+    typeAllowed(world, ctx, player, tribe, 'house', bakery.typeId) &&
+    technologyReach(world, ctx, player, {})?.house(bakery.typeId) !== false &&
+    !colonyOverflow(world, player).some(({ building }) => building === BAKERY);
+  if (owns(BAKERY_FARM) && !owns(BAKERY) && raisable) {
     const entry = owns(BAKERY_MILL)
       ? FIRST_BAKERY
       : { ...FIRST_BAKERY, near: [{ kind: 'building', id: BAKERY_FARM } as const] };

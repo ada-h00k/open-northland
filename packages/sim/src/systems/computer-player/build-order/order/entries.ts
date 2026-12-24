@@ -105,6 +105,9 @@ export type BuildOrderEntry =
       readonly lockPasses?: true;
       /** Passes over the entry when its search finds no spot, for a copy on a seat short of ground. */
       readonly yieldsRoom?: true;
+      /** The copy of another building the entry supplies: a seat whose cap leaves it fewer drops the entry with
+       *  that copy. */
+      readonly serves?: { readonly building: string; readonly count: number };
     }
   /** Upgrade owned buildings up their `upgradeTarget` chain until `count` stand at or above the
    *  named tier, and below `belowTier` when given. */
@@ -239,4 +242,10 @@ export type EntryStatus = 'skip' | 'satisfied' | 'unmet';
  *  `collectorGoodsWanted`. */
 export interface LineStatuses extends ReadonlyMap<BuildLineId, readonly EntryStatus[]> {
   readonly heldCollectors?: ReadonlySet<BuildOrderEntry>;
+}
+
+/** Whether `caps` leave the seat fewer copies than the one `entry` `serves`. */
+export function servesCappedCopy(entry: BuildOrderEntry, caps: Readonly<Record<string, number>>): boolean {
+  if (entry.kind !== 'place' || entry.serves === undefined) return false;
+  return (caps[entry.serves.building] ?? entry.serves.count) < entry.serves.count;
 }
