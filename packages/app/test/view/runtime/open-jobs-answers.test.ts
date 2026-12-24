@@ -37,6 +37,30 @@ it('asks the trades open to a whole selection at once, and again only after a ga
   }
 });
 
+it('leaves those who stay selected their trades when one drops out, until the new answer lands', async () => {
+  const sim = new Simulation({ seed: 1, content: sandboxContent() });
+  const read = vi.spyOn(sim, 'jobsOpenTo').mockImplementation((members) => members.map(() => [HUNTER]));
+  const answers = createHostAnswers(inlineSessionHost(sim), () => VIKING);
+  try {
+    answers.jobsOpenTo([1, 2, 3]);
+    await answers.settled();
+    answers.jobsOpenTo([1, 2, 3]);
+    const left = answers.jobsOpenTo([1, 3]);
+    expect([left.get(1), left.get(3)]).toEqual([new Set([HUNTER]), new Set([HUNTER])]);
+    expect(answers.jobsOpenTo([4]).get(4)).toBeUndefined();
+    await answers.settled();
+    expect(answers.jobsOpenTo([1, 3])).toEqual(
+      new Map([
+        [1, new Set([HUNTER])],
+        [3, new Set([HUNTER])],
+      ]),
+    );
+  } finally {
+    answers.dispose();
+    read.mockRestore();
+  }
+});
+
 it('asks for a selection opened while the last one is still being answered', async () => {
   const sim = new Simulation({ seed: 1, content: sandboxContent() });
   const read = vi.spyOn(sim, 'jobsOpenTo').mockImplementation((members) => members.map(() => [HUNTER]));

@@ -190,6 +190,9 @@ export function createHostAnswers(
   /** The members of the last {@link HostAnswers.jobsOpenTo} read and their key: each row of a list reads
    *  with the same array. */
   let jobMembers: { readonly members: readonly number[]; readonly key: string } = { members: [], key: '' };
+  /** The last answer read. It stands in for a selection not answered yet: whoever stays selected as one
+   *  drops out keeps his trades meanwhile. */
+  let lastOpenJobs = NO_OPEN_JOBS;
   const traders = cache<TraderView | undefined>({ same: samePlainData });
   const tradeHouses = cache<ReadonlySet<number>>({ same: sameIds });
   const tradeShips = cache<ReadonlySet<number>>({ same: sameIds });
@@ -243,7 +246,7 @@ export function createHostAnswers(
     jobsOpenTo: (members) => {
       if (jobMembers.members !== members) jobMembers = { members, key: members.join() };
       const second = Math.floor(host.tick / TICKS_PER_SECOND);
-      return (
+      lastOpenJobs =
         openJobs.read(
           jobMembers.key,
           () =>
@@ -251,8 +254,8 @@ export function createHostAnswers(
               .jobsOpenTo(members as readonly Entity[])
               .then((jobs) => new Map(members.map((id, at) => [id, new Set(jobs[at])]))),
           `${second}`,
-        ) ?? NO_OPEN_JOBS
-      );
+        ) ?? lastOpenJobs;
+      return lastOpenJobs;
     },
     jobChoiceAnswer,
     hasEarnedGood: (entity, goodType) =>
