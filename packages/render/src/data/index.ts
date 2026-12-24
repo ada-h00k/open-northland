@@ -105,6 +105,7 @@ export {
 export { THUNDER_MAX_DELAY_SECONDS, thunderDelaySeconds } from './weather/climate.js';
 export {
   type StormSand,
+  softenedField,
   WEATHER_SECTOR_NODES,
   weatherAmountAt,
   withStormSand,

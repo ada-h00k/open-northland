@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWeatherField, weatherAmountAt } from '../../../src/data/weather/field.js';
+import { buildWeatherField, softenedField, weatherAmountAt } from '../../../src/data/weather/field.js';
 
 const MAP_NODES = 100;
 
@@ -37,5 +37,32 @@ describe('weather field', () => {
     expect(weatherAmountAt(field, 'sand', 5, 50)).toBe(1);
     expect(weatherAmountAt(field, 'sand', 10, 50)).toBeCloseTo(0.5);
     expect(weatherAmountAt(field, 'sand', 15, 50)).toBe(0);
+  });
+
+  it('softens a border over the sectors around it, its middle where the map wrote it', () => {
+    const hard = buildWeatherField(
+      [{ weather: 'rain', min: { hx: 0, hy: 0 }, max: { hx: 94, hy: 199 }, density: 10000 }],
+      200,
+      200,
+    );
+    const soft = softenedField(hard);
+    const row = [45, 75, 85, 95, 105, 115, 145].map((hx) => weatherAmountAt(soft, 'rain', hx, 100));
+    const full = row[0] ?? 0;
+    expect(row).toEqual([...row].sort((a, b) => b - a));
+    expect(weatherAmountAt(soft, 'rain', 90, 100)).toBeCloseTo(full / 2);
+    // Neither side of the border falls or rises in one step.
+    expect(weatherAmountAt(soft, 'rain', 80, 100)).toBeLessThan(full);
+    expect(weatherAmountAt(soft, 'rain', 100, 100)).toBeGreaterThan(0);
+    expect(row.at(-1)).toBe(0);
+  });
+
+  it('leaves a map of even weather as it is', () => {
+    const even = buildWeatherField(
+      [{ weather: 'snow', min: { hx: 0, hy: 0 }, max: { hx: 99, hy: 99 }, density: 2000 }],
+      MAP_NODES,
+      MAP_NODES,
+    );
+    for (const hx of [5, 50, 95])
+      expect(weatherAmountAt(softenedField(even), 'snow', hx, 5)).toBeCloseTo(0.2);
   });
 });

@@ -1,4 +1,5 @@
 import { hexDistanceBetween } from '@open-northland/data';
+import { smoothstep } from '../math.js';
 import type { Viewport } from '../projection/viewport.js';
 import { WEATHER_NODES_PER_WORLD_X, WEATHER_NODES_PER_WORLD_Y } from './precipitation.js';
 import { WEATHER_DENSITY_FULL, WEATHER_KINDS, type WeatherKind, type WeatherRegionInput } from './types.js';
@@ -52,19 +53,63 @@ export function buildWeatherField(
   return { sectorsX, sectorsY, amounts, any: amounts.some((amount) => amount > 0) };
 }
 
+/** The amounts past which no weather looks any stronger. A ramp down from a heavier amount would spend
+ *  most of its width above them and read as a hard edge, so softening starts here. */
+const HEAVIEST_AMOUNT: Readonly<Record<WeatherKind, number>> = { rain: 0.35, snow: 0.5, sand: 0.1 };
+/** How often each axis is averaged with its neighbours, tuned by eye: a sector is almost twice as wide
+ *  on screen as it is high, so the rows take more to blur as far. */
+const SOFTEN_PASSES_X = 2;
+const SOFTEN_PASSES_Y = 4;
+
+/**
+ * `field` with every border between its sectors spread over the sectors around, so weather thins out over
+ * most of a screen instead of ending within one sector. An Open Northland enhancement: the original blends
+ * neighbouring sectors alone. The middle of a border stays where the map wrote it.
+ */
+export function softenedField(field: WeatherField): WeatherField {
+  if (!field.any) return field;
+  const { sectorsX, sectorsY } = field;
+  let from = new Float32Array(field.amounts.length);
+  for (let i = 0; i < from.length; i++) {
+    const kind = WEATHER_KINDS[i % KIND_COUNT];
+    from[i] = Math.min(field.amounts[i] ?? 0, kind === undefined ? 0 : HEAVIEST_AMOUNT[kind]);
+  }
+  let to = new Float32Array(from.length);
+  const average = (stepX: number, stepY: number): void => {
+    for (let sy = 0; sy < sectorsY; sy++) {
+      const before = Math.max(0, sy - stepY) * sectorsX;
+      const after = Math.min(sectorsY - 1, sy + stepY) * sectorsX;
+      for (let sx = 0; sx < sectorsX; sx++) {
+        const low = (before + Math.max(0, sx - stepX)) * KIND_COUNT;
+        const high = (after + Math.min(sectorsX - 1, sx + stepX)) * KIND_COUNT;
+        const at = (sy * sectorsX + sx) * KIND_COUNT;
+        for (let k = 0; k < KIND_COUNT; k++)
+          to[at + k] = ((from[low + k] ?? 0) + 2 * (from[at + k] ?? 0) + (from[high + k] ?? 0)) / 4;
+      }
+    }
+    [from, to] = [to, from];
+  };
+  for (let pass = 0; pass < SOFTEN_PASSES_X; pass++) average(1, 0);
+  for (let pass = 0; pass < SOFTEN_PASSES_Y; pass++) average(0, 1);
+  return { ...field, amounts: from };
+}
+
 /** The sand a sandstorm blows over its own ground, a half-cell node and map points (hex distance). */
 export interface StormSand {
   readonly hx: number;
   readonly hy: number;
   readonly radius: number;
+  /** The share of the radius it blows over in full, from where it thins to nothing at the radius. */
+  readonly core: number;
   /** 0 still .. 1 blowing in full. */
   readonly strength: number;
 }
 
-/** The sand amount of a full storm, the heaviest sand the original's scale reads as a sandstorm. */
-const STORM_SAND_AMOUNT = 0.1;
+/** The sand amount of a full storm, just what the scale reads as a full sandstorm. */
+const STORM_SAND_AMOUNT = 0.085;
 
-/** `field` with the sand of `storms` over each sector whose centre lies in one, the denser sand winning. */
+/** `field` with the sand of `storms` over each sector whose centre lies in one, as much as the storm holds
+ *  there, the denser sand winning. */
 export function withStormSand(field: WeatherField, storms: readonly StormSand[]): WeatherField {
   const sand = kindIndex('sand');
   const amounts = field.amounts.slice();
@@ -74,8 +119,9 @@ export function withStormSand(field: WeatherField, storms: readonly StormSand[])
       const hy = sy * WEATHER_SECTOR_NODES + SECTOR_CENTRE_NODES;
       const at = (sy * field.sectorsX + sx) * KIND_COUNT + sand;
       for (const storm of storms) {
-        if (hexDistanceBetween(hx, hy, storm.hx, storm.hy) > storm.radius) continue;
-        amounts[at] = Math.max(amounts[at] ?? 0, storm.strength * STORM_SAND_AMOUNT);
+        const reach = hexDistanceBetween(hx, hy, storm.hx, storm.hy) / storm.radius;
+        const held = 1 - smoothstep(storm.core, 1, reach);
+        amounts[at] = Math.max(amounts[at] ?? 0, storm.strength * held * STORM_SAND_AMOUNT);
       }
     }
   }

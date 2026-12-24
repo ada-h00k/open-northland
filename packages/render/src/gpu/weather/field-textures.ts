@@ -12,10 +12,17 @@ import { WEATHER_KINDS, type WeatherKind } from '../../data/weather/types.js';
 
 /** A changed field (a script wrote new weather) cross-fades from the old one over this many game
  *  seconds, so particles thin out or fill in instead of popping. Tuned by eye. */
-const FIELD_FADE_SECONDS = 4;
+const FIELD_FADE_SECONDS = 6;
 const KIND_COUNT = WEATHER_KINDS.length;
 
 const DRY: WeatherField = { sectorsX: 1, sectorsY: 1, amounts: new Float32Array(KIND_COUNT), any: false };
+
+/** A clear sky over the sectors of `field`. */
+const dryLike = (field: WeatherField): WeatherField => ({
+  ...field,
+  amounts: new Float32Array(field.amounts.length),
+  any: false,
+});
 
 function sourceOf(field: WeatherField): BufferImageSource {
   // Linear filtering between texel centres on sector centres is the original's bilinear lookup; the
@@ -61,16 +68,16 @@ export class WeatherFieldTextures {
     return this.current.sectorsY * WEATHER_SECTOR_NODES;
   }
 
-  /** Replace the field. The old sources stay alive until {@link dropRetired}, after every shader has
+  /** Replace the field: at once before the first frame, over a fade after it. The old sources stay alive until {@link dropRetired}, after every shader has
    *  re-bound the new ones. */
   set(field: WeatherField | null): void {
     const next = field ?? DRY;
     if (next === this.current) return;
     const sameGrid = next.sectorsX === this.current.sectorsX && next.sectorsY === this.current.sectorsY;
     this.retired.push(this.previousSource, this.currentSource);
-    if (sameGrid && (this.current.any || this.previous.any)) {
-      // Fade from what is on screen now, even mid-fade.
-      this.previous = this.blended();
+    if (this.any ? sameGrid : this.lastSeconds !== null) {
+      // Fade from what is on screen now, even mid-fade; the first weather of a game fades in from none.
+      this.previous = this.any ? this.blended() : dryLike(next);
       this.previousSource = sourceOf(this.previous);
       this.fadePending = true;
       this.mix = 0;

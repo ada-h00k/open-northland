@@ -5,7 +5,7 @@ import { buildWeatherField, weatherAmountAt, withStormSand } from '../../../src/
 
 const START = 100;
 const END = START + 60 * TICKS_PER_SECOND;
-const STORM = { player: 0, hx: 60, hy: 60, radius: 30, startedAt: START, until: END };
+const STORM = { player: 0, hx: 60, hy: 60, radius: 30, coreRadius: 20, startedAt: START, until: END };
 const world: WorldSnapshot = {
   tick: START,
   events: [],
@@ -25,9 +25,11 @@ describe('sandstormsOf', () => {
 describe('withStormSand', () => {
   it('blows sand over the storm alone, on top of a clear map', () => {
     const clear = buildWeatherField([], 200, 200);
-    const stormy = withStormSand(clear, [{ ...STORM, strength: 1 }]);
+    const stormy = withStormSand(clear, [{ ...STORM, core: 0.5, strength: 1 }]);
     expect(stormy.any).toBe(true);
-    expect(weatherAmountAt(stormy, 'sand', 60, 60)).toBeGreaterThan(0);
+    const middle = weatherAmountAt(stormy, 'sand', 60, 60);
+    expect(middle).toBeGreaterThan(0);
+    expect(weatherAmountAt(stormy, 'sand', 85, 65)).toBeLessThan(middle);
     expect(weatherAmountAt(stormy, 'sand', 180, 180)).toBe(0);
     expect(clear.any).toBe(false);
   });

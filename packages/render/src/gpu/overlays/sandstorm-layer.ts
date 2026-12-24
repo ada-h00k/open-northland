@@ -1,4 +1,4 @@
-import { TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+import type { WorldSnapshot } from '@open-northland/sim';
 import { Container, Mesh, MeshGeometry, Shader, UniformGroup } from 'pixi.js';
 import type { Viewport } from '../../data/projection/index.js';
 import { type DrawnSandstorm, sandstormsOf, stormEllipse } from '../../data/scene/sandstorm.js';
@@ -6,7 +6,7 @@ import type { ElevationField } from '../../data/terrain/index.js';
 import { type GlslProgramSource, glProgramFor } from '../shaders/program-source.js';
 import { WeatherReach } from '../weather/weather-reach.js';
 import type { FogWashMask } from './fog-layer.js';
-import { SANDSTORM_AIR_SOURCE, SANDSTORM_GROUND_SOURCE } from './sandstorm-shader.js';
+import { SANDSTORM_AIR_SOURCE, SANDSTORM_GROUND_SOURCE, STORM_QUAD_REACH } from './sandstorm-shader.js';
 
 export interface SandstormFrame {
   readonly snapshot: WorldSnapshot;
@@ -18,16 +18,11 @@ export interface SandstormFrame {
   readonly weather: boolean;
 }
 
-/** The two quads' strength at a full storm. The air's falls where the weather's own sand blows. Tuned by eye. */
-const GROUND_ALPHA = 0.75;
-const AIR_ALPHA = 0.55;
-const AIR_ALPHA_UNDER_WEATHER = 0.2;
-/** Radians a second the arms turn and the streaks drift by. Tuned by eye. */
-const TURN_SPEED = 1.1;
-const DRIFT_SPEED = 5;
-const TAU = 2 * Math.PI;
+/** The two quads' strength at a full storm, less where the weather's own sand blows as well. Tuned by eye. */
+const ALPHA = { ground: 0.8, air: 0.75 } as const;
+const ALPHA_UNDER_WEATHER = { ground: 0.6, air: 0.35 } as const;
 
-const QUAD_CORNERS = [-1, -1, 1, -1, 1, 1, -1, 1];
+const QUAD_CORNERS = [-1, -1, 1, -1, 1, 1, -1, 1].map((corner) => corner * STORM_QUAD_REACH);
 const QUAD_INDICES = [0, 1, 2, 0, 2, 3];
 
 interface Sand {
@@ -42,9 +37,10 @@ interface StormQuads {
 }
 
 /**
- * The sandstorms houses call up: turning sand with a clear rim on the ground under everyone, and driven
- * dust in the air over them. Drawn whether or not the player draws weather, since the storm decides a
- * battle; with weather on, its blown sand joins (`WeatherFeed.setStorms`). Two quads a storm in view.
+ * The sandstorms houses call up: drifts of sand on the ground under everyone, and driven grains in the air
+ * over them, both thinning out to the storm's edge. Drawn whether or not the player draws weather, since
+ * the storm decides a battle; with weather on, its blown sand joins (`WeatherFeed.setStorms`). Two quads a
+ * storm in view.
  */
 export class SandstormLayer {
   readonly ground = new Container();
@@ -96,23 +92,22 @@ export class SandstormLayer {
     const { viewport } = frame;
     const seen =
       storm.strength > 0 &&
-      at.x + at.radiusX >= viewport.minX &&
-      at.x - at.radiusX <= viewport.maxX &&
-      y + at.radiusY >= viewport.minY &&
-      y - at.radiusY <= viewport.maxY;
-    const seconds = frame.renderTime / TICKS_PER_SECOND;
-    const air = frame.weather ? AIR_ALPHA_UNDER_WEATHER : AIR_ALPHA;
+      at.x + at.radiusX * STORM_QUAD_REACH >= viewport.minX &&
+      at.x - at.radiusX * STORM_QUAD_REACH <= viewport.maxX &&
+      y + at.radiusY * STORM_QUAD_REACH >= viewport.minY &&
+      y - at.radiusY * STORM_QUAD_REACH <= viewport.maxY;
+    const strength = frame.weather ? ALPHA_UNDER_WEATHER : ALPHA;
     for (const [sand, alpha] of [
-      [quads.ground, GROUND_ALPHA],
-      [quads.air, air],
+      [quads.ground, strength.ground],
+      [quads.air, strength.air],
     ] as const) {
       sand.mesh.visible = seen;
       if (!seen) continue;
       sand.mesh.position.set(at.x, y);
       sand.mesh.scale.set(at.radiusX, at.radiusY);
       sand.mesh.alpha = alpha * storm.strength;
-      sand.values[0] = (seconds * TURN_SPEED) % TAU;
-      sand.values[1] = (seconds * DRIFT_SPEED) % TAU;
+      sand.values[0] = storm.age;
+      sand.values[1] = storm.core;
       sand.uniforms.update();
     }
   }

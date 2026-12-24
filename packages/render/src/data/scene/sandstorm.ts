@@ -1,9 +1,13 @@
 import { type EntitySnapshot, entitiesWith, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+import { smoothstep } from '../math.js';
 import { halfCellToScreenX, halfCellToScreenY, TILE_HALF_H, TILE_HALF_W } from '../projection/index.js';
 
 /** Game seconds a storm takes to rise when called and to settle before it ends. Tuned by eye. */
-export const STORM_RISE_SECONDS = 1.5;
-export const STORM_SETTLE_SECONDS = 3;
+export const STORM_RISE_SECONDS = 2.5;
+export const STORM_SETTLE_SECONDS = 4;
+
+/** A storm drawn in full right to its edge would end in a hard line. */
+const WIDEST_CORE = 0.9;
 
 /** One sandstorm as it is drawn. */
 export interface DrawnSandstorm {
@@ -13,6 +17,10 @@ export interface DrawnSandstorm {
   readonly hy: number;
   /** Map points (hex distance). */
   readonly radius: number;
+  /** The share of the radius it holds in full; from there it thins out to nothing at the radius. */
+  readonly core: number;
+  /** Game seconds since it was called. */
+  readonly age: number;
   /** 0 not risen yet or settled, 1 at full strength. */
   readonly strength: number;
 }
@@ -21,23 +29,27 @@ interface StormState {
   readonly hx?: unknown;
   readonly hy?: unknown;
   readonly radius?: unknown;
+  readonly coreRadius?: unknown;
   readonly startedAt?: unknown;
   readonly until?: unknown;
 }
 
 function stormOf(entity: EntitySnapshot, renderTime: number): DrawnSandstorm | null {
-  const { hx, hy, radius, startedAt, until } = (entity.components.Sandstorm ?? {}) as StormState;
+  const { hx, hy, radius, coreRadius, startedAt, until } = (entity.components.Sandstorm ?? {}) as StormState;
   if (
     typeof hx !== 'number' ||
     typeof hy !== 'number' ||
     typeof radius !== 'number' ||
+    typeof coreRadius !== 'number' ||
     typeof startedAt !== 'number' ||
     typeof until !== 'number'
   )
     return null;
-  const risen = (renderTime - startedAt) / (STORM_RISE_SECONDS * TICKS_PER_SECOND);
+  const age = (renderTime - startedAt) / TICKS_PER_SECOND;
+  const risen = age / STORM_RISE_SECONDS;
   const left = (until - renderTime) / (STORM_SETTLE_SECONDS * TICKS_PER_SECOND);
-  return { id: entity.id, hx, hy, radius, strength: Math.min(1, Math.max(0, Math.min(risen, left))) };
+  const strength = smoothstep(0, 1, Math.min(risen, left));
+  return { id: entity.id, hx, hy, radius, core: Math.min(WIDEST_CORE, coreRadius / radius), age, strength };
 }
 
 /** The sandstorms over the map at `renderTime` ticks. A match has a storm a seat at most, so a frame walks

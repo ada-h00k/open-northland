@@ -4,6 +4,7 @@ import {
   type AmbientWeatherNow,
   buildAmbientField,
   type StormSand,
+  softenedField,
   variableWeather,
   WEATHER_DENSITY_FULL,
   WEATHER_KINDS,
@@ -80,7 +81,9 @@ export function createWeatherFeed(
     const authored = buildWeatherField([...regions.values(), ...over], nodesX, nodesY);
     const field =
       own && ambient !== null ? buildAmbientField(ambient.sectors, now, winter, authored) : authored;
-    apply(storms.length === 0 ? field : withStormSand(field, storms));
+    const soft = softenedField(field);
+    // A storm fades toward its own edge already.
+    apply(storms.length === 0 ? soft : withStormSand(soft, storms));
   };
   if (over.length > 0 || held !== null) rebuild();
   const retain = (region: WeatherRegionInput): void => {
@@ -104,7 +107,7 @@ export function createWeatherFeed(
         strength: Math.round(storm.strength / STORM_STRENGTH_STEP) * STORM_STRENGTH_STEP,
       }));
       const key = stepped
-        .map((storm) => `${storm.hx},${storm.hy},${storm.radius},${storm.strength}`)
+        .map((storm) => `${storm.hx},${storm.hy},${storm.radius},${storm.core},${storm.strength}`)
         .join(';');
       if (key === stormsKey) return;
       stormsKey = key;
