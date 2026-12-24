@@ -9,6 +9,7 @@ import {
 } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../src/systems/ai-shared/cadence.js';
+import { shareOf } from '../../../../src/systems/computer-player/difficulty.js';
 import {
   drawMilitaryPlan,
   ordersFor,
@@ -107,6 +108,13 @@ describe('plans by level', () => {
     const medium = cadence('medium', 'harasser');
     expect(medium.seatChancePct).toBe(harasser.seatChancePct);
     expect(medium.delayMinTicks).toBeGreaterThan(harasser.delayMaxTicks);
+  });
+
+  it('sends a hard aggressive seat out on dearer assaults than any other plan or level', () => {
+    const price = (difficulty: ComputerDifficulty, plan: MilitaryPlan) =>
+      shareOf(100, orders(difficulty, plan).assaultPrice);
+    expect(price('hard', 'aggressive')).toBeGreaterThan(price('hard', 'balanced'));
+    expect(price('medium', 'aggressive')).toBe(price('medium', 'balanced'));
   });
 
   it('drafts no larger army floor for a hard aggressive seat, as the lower levels do', () => {

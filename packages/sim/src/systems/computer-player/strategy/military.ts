@@ -63,6 +63,9 @@ const RARE_RAIDS: RaidCadence = {
 export interface PlanTuning {
   /** Waves march once own points reach this share of the target owner's believed points. */
   readonly launchRatio: Share;
+  /** Multiplies the dearest assault a hard seat's wave sets out on (`AssaultRule.costLimit`); the lower
+   *  levels' stands. */
+  readonly assaultPrice: Share;
   /** Multiplies the difficulty's army floor share. */
   readonly floorShare: Share;
   /** Of the difficulty's army cap, the part a seat that drafts to its cap drafts to. */
@@ -83,6 +86,8 @@ const WHOLE: Share = { num: 1, den: 1 };
 const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   aggressive: {
     launchRatio: { num: 4, den: 5 },
+    // Measured: more waves a match, the first of them earlier, at an even score.
+    assaultPrice: { num: 2, den: 1 },
     floorShare: WHOLE,
     draftCapShare: WHOLE,
     towerWantDivisorPct: 120,
@@ -90,6 +95,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   },
   defensive: {
     launchRatio: { num: 3, den: 2 },
+    assaultPrice: WHOLE,
     floorShare: WHOLE,
     draftCapShare: { num: 4, den: 5 },
     towerWantDivisorPct: 80,
@@ -97,6 +103,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   },
   harasser: {
     launchRatio: WHOLE,
+    assaultPrice: WHOLE,
     floorShare: WHOLE,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
@@ -104,6 +111,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   },
   balanced: {
     launchRatio: WHOLE,
+    assaultPrice: WHOLE,
     floorShare: WHOLE,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
@@ -400,6 +408,8 @@ export interface MilitaryOrders {
   readonly posture: MilitaryPosture | null;
   /** Null: no wave marches. Else waves march once own points reach this share of the target's. */
   readonly launchRatio: Share | null;
+  /** Multiplies the difficulty's dearest assault. */
+  readonly assaultPrice: Share;
   /** The army stays at home: no wave out, a marching one called back. */
   readonly holdHome: boolean;
   /** Raids on enemy gatherers may run (`military/operations/raid.ts`). */
@@ -426,6 +436,7 @@ const UNDECIDED: MilitaryOrders = {
   plan: null,
   posture: null,
   launchRatio: WHOLE,
+  assaultPrice: WHOLE,
   holdHome: false,
   raidsAllowed: false,
   raidsRecalled: true,
@@ -455,7 +466,7 @@ function lowerLevelOrders(plan: MilitaryPlan, orders: MilitaryOrders): MilitaryO
   const seatChancePct = plan === 'harasser' ? CERTAIN_PCT : RARE_RAIDS.seatChancePct;
   const floorShare =
     plan === 'aggressive' ? shareTimes(orders.floorShare, LOWER_LEVEL_AGGRESSIVE_FLOOR) : orders.floorShare;
-  return { ...orders, raidCadence: { ...RARE_RAIDS, seatChancePct }, floorShare };
+  return { ...orders, assaultPrice: WHOLE, raidCadence: { ...RARE_RAIDS, seatChancePct }, floorShare };
 }
 
 function shareTimes(a: Share, b: Share): Share {
@@ -492,6 +503,7 @@ export function ordersFor(
     posture,
     // A defensive army too big to keep home lands from parity (DEFENSIVE_SEA_ARMY_MEN).
     launchRatio: holdHome ? null : evidence.includes('armyOutgrown') ? WHOLE : tuning.launchRatio,
+    assaultPrice: tuning.assaultPrice,
     holdHome,
     raidsAllowed,
     raidCadence: tuning.raidCadence,

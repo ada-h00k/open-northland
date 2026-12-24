@@ -20,7 +20,7 @@ import { houseNationOf } from '../../readviews/index.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { seatBarracksOf, seatBaseOf } from '../base.js';
-import { computerProfileOf, type Share } from '../difficulty.js';
+import { computerProfileOf, type Share, shareOf } from '../difficulty.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { assaultCost, assaultForceOf, believedTownDefence, type TownDefence } from './assault-cost.js';
 import { type CampaignObjective, campaignObjective } from './campaign.js';
@@ -86,6 +86,7 @@ export function runOffensive(
   const gather = (units: readonly Entity[], rally: Rally): PlayerCommand[] =>
     gatherAt(world, ctx, terrain, units, rally, armyProfile.disciplined);
   const orders = militaryOrdersOf(world, player);
+  const costLimit = shareOf(assault.costLimit, orders.assaultPrice);
   const launchRatio = orders.launchRatio;
   const goal =
     ctx.tick < peaceEnd || launchRatio === null ? null : campaignObjective(world, ctx, terrain, player, home);
@@ -143,7 +144,7 @@ export function runOffensive(
         player,
         home,
         (o) => o.entity === target && cost(o) < assault.retreatCost,
-      ) ?? affordable(marchers, catapults, assault.costLimit);
+      ) ?? affordable(marchers, catapults, costLimit);
     if (pursued === null) {
       endMarch(world, barracks);
       const recalled = marchers.filter((e) => !onGearErrand(world, e));
@@ -189,7 +190,7 @@ export function runOffensive(
   const wavers = [...formed, ...forward].sort((a, b) => a - b);
   const ownMen = ownArmyPoints(world, ctx, player, armourWaiting).men;
   // An army at its cap grows no further by waiting, so it goes in at any price it would not turn back from.
-  const limit = ownMen >= armyProfile.cap ? assault.retreatCost : assault.costLimit;
+  const limit = ownMen >= armyProfile.cap ? assault.retreatCost : costLimit;
   // One wave at a time: the next gathers at the door while the last one marches.
   const chosen =
     marchOn.active || wavers.length < WAVE_MIN_SOLDIERS
