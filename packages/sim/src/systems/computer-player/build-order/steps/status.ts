@@ -338,8 +338,8 @@ function collectorCount(entry: Extract<BuildOrderEntry, { kind: 'collector' }>):
   return entry.count ?? 1;
 }
 
-/** Whether the seat stores the collector entry's `stockedAt` units of its good, or, with nobody gathering
- *  it, still half of them, so a released post is not hired back at the next unit drawn. */
+/** Whether the seat stores the collector entry's `stockedAt` units of its good, or, with fewer than the
+ *  entry's gatherers on it, still half of them, so a released post is not hired back at the next unit drawn. */
 function collectorStocked(
   world: World,
   ctx: SystemContext,
@@ -349,7 +349,7 @@ function collectorStocked(
   holders: number,
 ): boolean {
   if (entry.stockedAt === undefined) return false;
-  const line = holders > 0 ? entry.stockedAt : Math.floor(entry.stockedAt / 2);
+  const line = holders >= collectorCount(entry) ? entry.stockedAt : Math.floor(entry.stockedAt / 2);
   return homeStockOf(world, ctx, player).units(goodType) >= line;
 }
 

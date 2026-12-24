@@ -480,11 +480,12 @@ export const MUSHROOMS_FROM_TICKS = minutesToTicks(25);
 /** Owner ruling: no herb hut before the bakery, so the gatherer who earns its trade waits for one too. */
 const FIRST_BAKERY_STANDS: StepHold = { kind: 'built', building: 'work_bakery_00' };
 
-/** The clay the seat stores before its clay gatherer goes back to the builders (authored): over the mud's
- *  mid-game glut line (`../../workforce/supply.ts`, 26 units on the default order); on
- *  battle_for_the_four_hills_multiplayer the one clay gatherer piled 45-90 clay by game minute 60 while
- *  2-3 builders served 4-7 open sites. */
-const CLAY_STOCKED = 30;
+/** The clay and the stone the seat stores before its clay gatherer and its second stone gatherer go back to the
+ *  builders (authored): an opening runs short of builders, not of these. Two or three men built on
+ *  wyspa_lupiezcow to game minute 24 beside 13-16 clay and up to 28 stone in piles, and on
+ *  battle_for_the_four_hills_multiplayer one clay gatherer piled up 45-90 by minute 60. */
+const CLAY_STOCKED = 12;
+const SECOND_STONE_STOCKED = 10;
 
 /** The mushrooms the seat stores before its gatherers stop (owner ruling: they piled up to 199-306 by game
  *  minute 110 on magiczny_las): every druid shelf the healing line raises full, six huts of ten. */
@@ -587,8 +588,8 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           core: true,
         },
         // Owner ruling: a second stone gatherer within the first 10-15 game minutes, since the roads and
-        // the mason eat the most stone.
-        { kind: 'collector', good: 'stone', count: 2 },
+        // the mason eat the most stone. He builds while stone enough lies about.
+        { kind: 'collector', good: 'stone', count: 2, stockedAt: SECOND_STONE_STOCKED },
         // Owner ruling: the homes grow with the women, since their family slots bound the daughters. The
         // lane opens behind the pottery, school and mason, so the first upgrades find bricks and pillars,
         // and earlier on a food-rich seat (`../steps/housing.ts`).

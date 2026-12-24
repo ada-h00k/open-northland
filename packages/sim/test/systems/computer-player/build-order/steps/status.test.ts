@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Settler } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import type { BuildOrderEntry } from '../../../../../src/systems/computer-player/build-order/order/entries.js';
 import { placing } from '../../../../fixtures/buildings.js';
@@ -6,6 +7,7 @@ import {
   aiSim,
   BAKERY_TOP_TYPE,
   BAKERY_TYPE,
+  COLLECTOR,
   entityOfBuilding,
   HQ_TYPE,
   HQ_X,
@@ -15,6 +17,7 @@ import {
   placeResources,
   RESOURCE_SPOTS,
   SEAT,
+  spawnMen,
   stepStatus,
   VIKING,
 } from '../../support.js';
@@ -60,6 +63,25 @@ describe('build order progress', () => {
     const gatherer: BuildOrderEntry = { kind: 'collector', good: 'iron', stockedAt: STOCKED };
     const status = (stock: number) => stepStatus(seat(stock), gatherer);
     expect(status(STOCKED)).toBe('skip');
+    expect(status(STOCKED / 2)).toBe('skip');
+    expect(status(STOCKED / 2 - 1)).toBe('unmet');
+  });
+
+  it('hires a second gatherer back under half the stock too, while the first keeps his post', () => {
+    const STOCKED = 10;
+    const second: BuildOrderEntry = { kind: 'collector', good: 'iron', count: 2, stockedAt: STOCKED };
+    const status = (stock: number) => {
+      const sim = seat(stock);
+      spawnMen(sim, 1, COLLECTOR);
+      sim.step();
+      const [gatherer] = [...sim.world.query(Settler)];
+      if (gatherer === undefined) throw new Error('setup: no gatherer');
+      sim.enqueueSetup({ kind: 'setWorkFlag', entity: gatherer, ...RESOURCE_SPOTS.iron });
+      sim.enqueueSetup({ kind: 'setGatherGood', entity: gatherer, goodType: IRON });
+      sim.step();
+      return stepStatus(sim, second);
+    };
+    expect(status(STOCKED - 1)).toBe('skip');
     expect(status(STOCKED / 2)).toBe('skip');
     expect(status(STOCKED / 2 - 1)).toBe('unmet');
   });
