@@ -158,7 +158,6 @@ export function drainPathRequests(
       const chase: ChaseAsk = {
         asker: e,
         player: player ?? NO_PLAYER,
-        start,
         toward: chasedUnitNode(world, terrain, e) ?? goal,
         ownNode: standsOn(world, terrain, e, start) && !drain.standsAnother(start) ? start : undefined,
         structures,

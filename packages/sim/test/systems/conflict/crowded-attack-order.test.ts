@@ -535,30 +535,40 @@ describe('a group attack order on a building with a real body', () => {
     return ring.filter((n) => stands.has(`${n.hx},${n.hy}`));
   }
 
-  it('marches on one far off several abreast, and nobody stops on the way for a place at it', () => {
+  it('marches on one far off several abreast round a corner, and nobody stops on the way for a place at it', () => {
     const FAR = { width: 120, height: 60 };
-    const HALFWAY_X = 50;
-    const { sim, terrain } = crowdSim(grassNodeMap(FAR.width, FAR.height));
+    const MEN = 40;
+    // Every shortest way hugs the wall's end.
+    const CORNER = { hx: 50, hy: 36 };
+    const BEHIND_X = CORNER.hx + 5;
+    const map = grassNodeMap(FAR.width, FAR.height);
+    const typeIds = map.typeIds.map((typeId, i) =>
+      i % FAR.width === CORNER.hx && i < CORNER.hy * FAR.width ? WATER : typeId,
+    );
+    const { sim, terrain } = crowdSim({ ...map, typeIds });
     const keep = fortAt(sim, { hx: 96, hy: 26 }, KEEP);
     const body = bodyOf(sim, terrain, keep);
-    const army = attackersFrom(sim, { hx: 8, hy: 24 }, 40, 5);
+    const army = attackersFrom(sim, { hx: 8, hy: 24 }, MEN, 5);
     orderAttack(sim, army, keep);
     sim.step();
 
-    const rows = new Set<number>();
+    const passedOn = new Map<Entity, number>();
     let stops = 0;
-    for (let tick = 0; tick < 700; tick++) {
+    for (let tick = 0; tick < 800; tick++) {
       sim.step();
       for (const e of army) {
         const at = nodeOf(sim, e);
         if (reachTo(at, body) <= SIGHT_RADIUS_NODES) continue;
         if (!sim.world.has(e, PathFollow)) stops++;
-        if (at.hx === HALFWAY_X) rows.add(at.hy);
+        if (at.hx === BEHIND_X && !passedOn.has(e)) passedOn.set(e, at.hy);
       }
     }
     expect(stops).toBe(0);
-    expect(rows.size).toBeGreaterThanOrEqual(4);
-    expect(army.some((e) => reachTo(nodeOf(sim, e), body) <= SIGHT_RADIUS_NODES)).toBe(true);
+    expect(passedOn.size).toBe(MEN);
+    const rows = [...passedOn.values()];
+    const onOneRow = Math.max(...rows.map((row) => rows.filter((other) => other === row).length));
+    expect(onOneRow).toBeLessThanOrEqual(MEN / 4);
+    expect(army.every((e) => reachTo(nodeOf(sim, e), body) <= SIGHT_RADIUS_NODES)).toBe(true);
   });
 
   it('mans every face of a body round it and holds the rest waiting, one man to a node', () => {

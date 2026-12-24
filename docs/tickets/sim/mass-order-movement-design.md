@@ -25,7 +25,9 @@ budget are predicted, not measured; a deterministic mass-battle scenario would m
 Measured on the order tick itself, on a loaded machine: from one base to another on `magiczny_las` 60 men
 take 3-20 ms, 300 men 15-35 and 600 men 20-50, the first order of a match 60, 110 and 160. On a synthetic
 field 1000 men through one gap take 100 ms for the first order and 20-60 ms for the next ones, and 400 men
-on the two banks of a river, all sent to one bank, 120 and 20-40.
+on the two banks of a river, all sent to one bank, 120 and 20-40. An attack order on a building at the other
+base takes 60 men 10-20 ms, 300 men 30-85 and 600 men 60-150: on top of the lanes, each man looks for a free
+place beside the target, which he asks for again once he comes in sight of it.
 
 ## Scope
 

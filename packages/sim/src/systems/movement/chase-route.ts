@@ -15,6 +15,7 @@ import { hasOpenSide } from '../../nav/nearest.js';
 import { findPathWithin, type SearchStats } from '../../nav/pathfinding/index.js';
 import { StepFlood } from '../../nav/step-flood.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
+import { SIGHT_RADIUS_NODES } from '../conflict/target-ranges.js';
 import { type ChaseEnds, chaseEndsOf } from './chase-ends.js';
 import { hasBodyCollision, playerSlotBit } from './collision/index.js';
 
@@ -33,8 +34,16 @@ const CHASE_DETOUR_SLACK_NODES = 12;
 const SIDESTEP_FLOOD_NODES = 512;
 
 /**
+ * How many nodes before its end a route may turn off to a stand-in. Authored: the stretch in sight of the
+ * target. Up to there a man of a marching band keeps the lane dealt to him; a search from the start would put
+ * the whole crowd on the one shortest way.
+ */
+const TURN_OFF_NODES = SIGHT_RADIUS_NODES;
+
+/**
  * The settles the search for the way to a stand-in off the route may spend: a fixed allowance plus a share
- * per node of the route. Authored: a cost guard; the stand-in lies beside the crowd the route ends in.
+ * per node of the stretch searched again. Authored: a cost guard; the stand-in lies beside the crowd the
+ * route ends in.
  */
 const STAND_IN_ROUTE_BASE_SETTLES = 256;
 const STAND_IN_ROUTE_SETTLES_PER_NODE = 8;
@@ -63,10 +72,9 @@ export interface ChaseAsk {
   readonly asker: Entity;
   /** The asker's player. */
   readonly player: number;
-  readonly start: NodeId;
   /** The node its stand-in is ranked by nearness to: the unit it chases, else the goal it asked for. */
   readonly toward: NodeId;
-  /** `start` when the asker stands on it, the node it may stay on however crowded; else undefined. */
+  /** The node the asker stands on, which it may stay on however crowded; undefined between two nodes. */
   readonly ownNode: NodeId | undefined;
   /** The walls it routes by: the walk block, or a march's plan with the enemy gates closed. */
   readonly structures: BlockOverlay;
@@ -220,7 +228,8 @@ export class ChaseStands {
     return best ?? this.backAlong(ask, path);
   }
 
-  /** The route to `stand`: `path` cut there when it passes it, else a short search round the bodies. */
+  /** The route to `stand`: `path` cut there when it passes it, else turned off its last stretch by a short
+   *  search round the bodies. */
   private routeTo(
     ask: ChaseAsk,
     path: readonly NodeId[],
@@ -229,9 +238,10 @@ export class ChaseStands {
   ): readonly NodeId[] {
     const on = path.indexOf(stand);
     if (on >= 0) return path.slice(0, on + 1);
-    const cap = STAND_IN_ROUTE_BASE_SETTLES + STAND_IN_ROUTE_SETTLES_PER_NODE * path.length;
-    const found = findPathWithin(this.terrain, ask.start, stand, ask.bodies, spent, cap);
-    if (typeof found !== 'string') return found;
+    const turn = Math.max(0, path.length - 1 - TURN_OFF_NODES);
+    const cap = STAND_IN_ROUTE_BASE_SETTLES + STAND_IN_ROUTE_SETTLES_PER_NODE * (path.length - turn);
+    const found = findPathWithin(this.terrain, path[turn] as NodeId, stand, ask.bodies, spent, cap);
+    if (typeof found !== 'string') return withoutLoops([...path.slice(0, turn), ...found]);
     return path.slice(0, path.indexOf(this.backAlong(ask, path)) + 1);
   }
 

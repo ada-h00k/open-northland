@@ -1,7 +1,7 @@
 import { HEX_EDGE, HEX_EDGE_COUNT } from '@open-northland/data';
 import type { BlockOverlay } from '../../../nav/block-overlay.js';
 import { DEFAULT_NODE_ROUGHNESS } from '../../../nav/terrain/index.js';
-import { type MarchStrip, NO_LOCAL, NORTH, SOUTH, STEP_KINDS } from './strip.js';
+import { type MarchStrip, NO_LOCAL, NORTH, pixelLength, SOUTH, STEP_KINDS } from './strip.js';
 
 /** What a step costs besides the ground, in halves of its ticks: a step takes twice the resistance and
  *  about four ticks more for a man on foot with his gear (`walkStepTicks`). */
@@ -28,6 +28,9 @@ export interface SharedCost {
 const LANE_SHARED: SharedCost = { first: 6, more: 3, most: 40 };
 const BESIDE_ACROSS_ROWS = 2;
 const BESIDE_ALONG_ROW = 1;
+/** How far off its straight line, in pixels, a walk may stray rather than turn. Authored: on a slant between
+ *  two directions of the lattice a man walks legs of several steps instead of turning at every one. */
+const STRAY_PX = 57;
 /** What walking through a friend who stands on a node costs: worth a step round him, not a long way. */
 const STANDING_FRIEND = 10;
 
@@ -184,8 +187,8 @@ export class MarchLanes {
   /**
    * The straightest of the quickest walks from `from` to the last search's goal, as local nodes joined by
    * lattice edges. On open ground a whole parallelogram of walks takes the same time: the ones hugging its
-   * left and right side meet where every walk must pass, and between two such nodes the walk keeps nearest
-   * their straight line.
+   * left and right side meet where every walk must pass, and between two such nodes the walk keeps near their
+   * straight line with few turns.
    */
   walk(from: number): number[] {
     const { marked } = this;
@@ -194,6 +197,7 @@ export class MarchLanes {
     this.mark += 1;
     for (const node of left) marked[node] = this.mark;
     const path = [from];
+    this.heading = NONE;
     let at = from;
     for (let i = 1; i < right.length; i++) {
       const through = right[i];
@@ -202,6 +206,9 @@ export class MarchLanes {
     }
     return path;
   }
+
+  /** The step the walk under way took last. */
+  private heading = NONE;
 
   /** The quickest steps of a settled node, one bit each. */
   private waysFrom(node: number): number {
@@ -248,7 +255,8 @@ export class MarchLanes {
     return path;
   }
 
-  /** Walk quickest steps from `from` to `to`, keeping nearest the line between them, onto `path`. */
+  /** Walk quickest steps from `from` to `to` onto `path`: on in one direction until it strays from the line
+   *  between them ({@link STRAY_PX}), then back towards the line and across it. */
   private straight(from: number, to: number, path: number[]): number {
     const { strip } = this;
     const { steps } = strip;
@@ -256,6 +264,7 @@ export class MarchLanes {
     const y0 = strip.yAt(from);
     const lineX = strip.xAt(to) - x0;
     const lineY = strip.yAt(to) - y0;
+    const stray = STRAY_PX * pixelLength(lineX, lineY);
     const end = this.cost[to] ?? 0;
     let at = from;
     while (at !== to && (this.cost[at] ?? 0) > end) {
@@ -266,12 +275,17 @@ export class MarchLanes {
         if ((ways & (1 << step)) === 0) continue;
         const next = steps[at * STEP_KINDS + step] ?? NO_LOCAL;
         const off = Math.abs((strip.xAt(next) - x0) * lineY - (strip.yAt(next) - y0) * lineX);
+        if (step === this.heading && off <= stray) {
+          best = step;
+          break;
+        }
         if (off < bestOff) {
           best = step;
           bestOff = off;
         }
       }
       if (best === NONE) return at;
+      this.heading = best;
       if (best === NORTH || best === SOUTH) path.push(strip.between(at, best));
       at = steps[at * STEP_KINDS + best] ?? NO_LOCAL;
       path.push(at);

@@ -54,6 +54,21 @@ describe('an army ordered off together', () => {
     expect(rowsAt(sim, army, 65).filter(onTrack)).toHaveLength(2 * COLUMNS);
   });
 
+  it('walks a slant in legs of several steps instead of turning at every one', () => {
+    const sim = field(WIDTH, 2 * HEIGHT);
+    const army = blockOf(sim, MEN, COLUMNS, START_X, START_Y);
+    orderShift(sim, army, 60, 40);
+    sim.step();
+
+    const terrain = terrainOf(sim);
+    for (const e of army) {
+      const rows = sim.world.get(e, PathRoute).nodes.map((node) => terrain.yOf(node));
+      const down = rows.slice(1).map((row, i) => row !== rows[i]);
+      const turns = down.filter((step, i) => i > 0 && step !== down[i - 1]);
+      expect(turns.length).toBeLessThan(down.length / 5);
+    }
+  });
+
   it('draws together through a gap, opens again behind it and fills every place once', () => {
     const GAP_X = 70;
     const GAP = { from: 23, to: 25 };
