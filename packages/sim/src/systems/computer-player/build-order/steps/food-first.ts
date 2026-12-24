@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { Building, Upgrading } from '../../../../components/index.js';
+import { Building, Stockpile, Upgrading } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import {
@@ -12,6 +12,7 @@ import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { isHome } from '../../../family/households.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
+import { constructionBillOf } from '../../../stores/index.js';
 import { femaleDemand } from '../../female-stock.js';
 import { homeStockOf } from '../../home-stock.js';
 import { flagFishers } from '../../workforce/fisher.js';
@@ -94,13 +95,45 @@ const EARNED_TRADE_WORKSHOPS: readonly string[] = [
   'work_bakery_00',
 ];
 
-/** The sites past the chain every builder goes to, in this order: a seat's first barracks and its first
- *  druid hut. Authored: observed on arabskie_wyspy_wolna_gra_mieszana, a seat's barracks stood unbuilt for
- *  most of an hour with its goods in stock, its builders spread over many sites and the towers beside them,
- *  and a rival's landing razed a seat with no soldier. The druid hut follows because its nation's brews
- *  (owner ruling: a focus of every seat) take a long training: with both, the seats of nine maps were
- *  measured to brew two to three times as many by game minute 90. */
-const FOCUS_AFTER_CHAIN: readonly string[] = ['barracks', 'work_druid_00'];
+/** The sites past the chain every builder goes to, in this order: a seat's first barracks, the buildings of its
+ *  first mead or spices ({@link FIRST_DRINK_KINDS}), and its first druid hut. Authored: observed on
+ *  arabskie_wyspy_wolna_gra_mieszana, a seat's barracks stood unbuilt for most of an hour with its goods in
+ *  stock, its builders spread over many sites and the towers beside them, and a rival's landing razed a seat
+ *  with no soldier. The druid hut follows because its nation's brews (owner ruling: a focus of every seat) take
+ *  a long training: with both, the seats of nine maps were measured to brew two to three times as many by game
+ *  minute 90. */
+const FOCUS_AFTER_CHAIN: readonly string[] = [
+  'barracks',
+  'work_herb_hut',
+  'work_brewery',
+  'work_hive_00',
+  'work_drying_house',
+  'work_druid_00',
+];
+
+/** The kinds of {@link FOCUS_AFTER_CHAIN} that make the seat's first drinks. They come ahead of the other sites
+ *  only for the last {@link LAST_GOODS_UNITS} of their bill: on magiczny_las a brewery stood 12 game minutes one
+ *  brick short while the bricks went to towers and homes, and coming first from their first unit on they held
+ *  the builders off the home upgrades, for 8 % fewer births at game minute 60 on krwawa_rzeka and 3 % fewer on
+ *  the four 1v1 maps. */
+const FIRST_DRINK_KINDS: ReadonlySet<string> = new Set([
+  'work_herb_hut',
+  'work_brewery',
+  'work_hive_00',
+  'work_drying_house',
+]);
+
+const LAST_GOODS_UNITS = 2;
+
+/** The units of its bill `site` does not hold yet. */
+function unitsMissing(world: World, ctx: SystemContext, site: Entity): number {
+  const held = world.tryGet(site, Stockpile)?.amounts;
+  let missing = 0;
+  for (const line of constructionBillOf(world, ctx, site)) {
+    missing += Math.max(0, line.amount - Math.max(0, held?.get(line.goodType) ?? 0));
+  }
+  return missing;
+}
 
 /** The bread chain's supplier ({@link FOCUS_CHAIN}): the workshop making a good the bakery's bill
  *  takes and no food. */
@@ -162,7 +195,9 @@ export function focusChainSite(world: World, ctx: SystemContext, owned: readonly
   }
   for (const id of FOCUS_AFTER_CHAIN) {
     const kind = siteOfKind(world, ctx, owned, id);
-    if (kind !== null && !kind.stands && kind.site !== null) return kind.site;
+    if (kind === null || kind.stands || kind.site === null) continue;
+    if (FIRST_DRINK_KINDS.has(id) && unitsMissing(world, ctx, kind.site) > LAST_GOODS_UNITS) continue;
+    return kind.site;
   }
   return null;
 }

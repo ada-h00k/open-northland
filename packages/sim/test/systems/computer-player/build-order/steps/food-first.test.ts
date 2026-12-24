@@ -14,6 +14,7 @@ import {
   aiSim,
   BAKERY_TYPE,
   BARRACKS_TYPE,
+  BREWERY_TYPE,
   ctxOf,
   entityOfBuilding,
   HOME_TYPE,
@@ -31,11 +32,17 @@ import {
 
 const DRUID_TYPE = 90;
 const base = aiContent();
+/** The units of the brewery's one-good bill. */
+const BREWERY_BILL_UNITS = 5;
 const content = parseContentSet(
   withLooks({
     ...base,
     buildings: [
-      ...base.buildings,
+      ...base.buildings.map((b) =>
+        b.typeId === BREWERY_TYPE
+          ? { ...b, construction: [{ goodType: STONE, amount: BREWERY_BILL_UNITS }] }
+          : b,
+      ),
       {
         typeId: DRUID_TYPE,
         id: 'work_druid_00',
@@ -98,7 +105,7 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBeNull();
   });
 
-  it('names the first barracks site past the chain, with no mill owned too, then the first druid hut', () => {
+  it('names past the chain the first barracks, with no mill owned too, then the druid hut', () => {
     const sim = seatWithSites([DRUID_TYPE, BARRACKS_TYPE, MILL_TYPE]);
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, MILL_TYPE));
     finish(sim, MILL_TYPE);
@@ -108,6 +115,19 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
     finish(sim, DRUID_TYPE);
     expect(focusOf(sim)).toBeNull();
+  });
+
+  it('names the brewery ahead of the druid hut only once two units of its bill are left to bring', () => {
+    const sim = seatWithSites([DRUID_TYPE, BREWERY_TYPE]);
+    const brewery = entityOfBuilding(sim, BREWERY_TYPE);
+    /** Lay all of the brewery's bill at its site but `missing` units. */
+    const bring = (missing: number): void => {
+      sim.world.mut(brewery, Stockpile).amounts.set(STONE, BREWERY_BILL_UNITS - missing);
+    };
+    bring(3);
+    expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
+    bring(2);
+    expect(focusOf(sim)).toBe(brewery);
   });
 });
 
