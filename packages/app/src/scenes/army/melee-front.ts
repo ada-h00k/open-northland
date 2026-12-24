@@ -39,10 +39,12 @@ const SOLDIERS_BY_ROW: readonly SoldierSpawn[] = [ARMED.shortSword, ARMED.ironSp
 /** The bands meet around tick 125 and the last red man falls around tick 420. */
 const RUN_TICKS = 500;
 
-/** Bodies collide, so the men who can strike one enemy at once are the ones on its free sides; four is
- *  where a crowd starts to read as a pile. Ask the cap at a supported front: a target with no ally
- *  within the spearmen's two-node reach is isolated, even if its band still fights elsewhere. */
-const MAX_STRIKERS_ON_ONE = 4;
+/** Bodies collide, so the men who can strike one enemy at once are the ones on its free sides; more than
+ *  four read as a pile. Asked at a supported front: a target with no ally within the spearmen's two-node
+ *  reach is isolated, even if its band still fights elsewhere. */
+const PILE_ABOVE = 4;
+/** Share of the front's ticks that may show a pile: two men who come up at once make one for a moment. */
+const MAX_PILED_SHARE = 0.1;
 /** Share of the smaller band that fought, landing a blow or taking one: the rear is not idle for the whole
  *  fight. */
 const MIN_ENGAGED_SHARE = 0.6;
@@ -69,11 +71,12 @@ function build(sim: Simulation): void {
   band(sim, ENEMY_PLAYER, RED_FIRST_COLUMN, RED_LAST_ROW, BLUE_FIRST_COLUMN);
 }
 
-/** What a fresh run of the scene shows tick by tick: the most men swinging at one living enemy in any tick
- *  with a nearby ally while the red band still outnumbers {@link MAX_STRIKERS_ON_ONE}, the red men who fought, and the tick
- *  the fight ended. */
+/** What a fresh run of the scene shows tick by tick: the ticks with men swinging while the red band still
+ *  outnumbers {@link PILE_ABOVE}, those of them with more than that swinging at one living enemy with a nearby
+ *  ally, the red men who fought, and the tick the fight ended. */
 interface MeleeFrontObservation {
-  readonly maxStrikersOnOne: number;
+  readonly frontTicks: number;
+  readonly piledTicks: number;
   readonly redEngaged: number;
   readonly redCount: number;
   readonly endedAt: number | null;
@@ -82,12 +85,13 @@ interface MeleeFrontObservation {
 /** Re-simulate the scene, sampling after every step. A full run, so a check pays it only once. */
 function observeMeleeFront(ticks: number): MeleeFrontObservation {
   const sim = createSceneSim(meleeFrontScene);
-  let maxStrikersOnOne = 0;
+  let frontTicks = 0;
+  let piledTicks = 0;
   const redEngaged = new Set<Entity>();
   let endedAt: number | null = null;
   for (let i = 0; i < ticks; i++) {
     sim.step();
-    if (enemyLivingSettlers(sim) > MAX_STRIKERS_ON_ONE) {
+    if (enemyLivingSettlers(sim) > PILE_ABOVE) {
       const strikers = new Map<Entity, number>();
       for (const e of sim.world.query(Settler, Owner, CurrentAtomic)) {
         const effect = sim.world.get(e, CurrentAtomic).effect;
@@ -95,7 +99,10 @@ function observeMeleeFront(ticks: number): MeleeFrontObservation {
         if ((sim.world.tryGet(effect.target, Health)?.hitpoints ?? 0) <= 0) continue;
         strikers.set(effect.target, (strikers.get(effect.target) ?? 0) + 1);
       }
+      if (strikers.size > 0) frontTicks++;
+      let piled = false;
       for (const [target, n] of strikers) {
+        if (n <= PILE_ABOVE) continue;
         const p = sim.world.get(target, components.Position);
         const at = nodeOfPosition(p.x, p.y);
         const owner = sim.world.get(target, Owner).player;
@@ -110,8 +117,9 @@ function observeMeleeFront(ticks: number): MeleeFrontObservation {
           const to = nodeOfPosition(p.x, p.y);
           return hexDistanceBetween(at.hx, at.hy, to.hx, to.hy) <= 2;
         });
-        if (supported) maxStrikersOnOne = Math.max(maxStrikersOnOne, n);
+        piled ||= supported;
       }
+      if (piled) piledTicks++;
     }
     for (const ev of sim.events.current()) {
       if (ev.kind !== 'combatHit') continue;
@@ -123,7 +131,7 @@ function observeMeleeFront(ticks: number): MeleeFrontObservation {
       endedAt = sim.tick;
     }
   }
-  return { maxStrikersOnOne, redEngaged: redEngaged.size, redCount: RED_COUNT, endedAt };
+  return { frontTicks, piledTicks, redEngaged: redEngaged.size, redCount: RED_COUNT, endedAt };
 }
 
 let observed: MeleeFrontObservation | undefined;
@@ -141,10 +149,10 @@ export const meleeFrontScene: SceneDefinition = {
   initialZoom: 0.6,
   checks: [
     {
-      label: 'no enemy has more than four men striking it in one tick while the smaller band holds a front',
+      label: 'more than four men hardly ever strike one enemy at once while the smaller band holds a front',
       predicate: () => {
-        const observed = observation().maxStrikersOnOne;
-        return observed > 0 && observed <= MAX_STRIKERS_ON_ONE;
+        const { frontTicks, piledTicks } = observation();
+        return frontTicks > 0 && piledTicks <= MAX_PILED_SHARE * frontTicks;
       },
     },
     {

@@ -1,4 +1,4 @@
-import { MoveGoal, Owner, Residence, Stance } from '../../../components/index.js';
+import { MoveGoal, Owner, Residence, Stance, StandIn } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { hasOpenSide } from '../../../nav/nearest.js';
 import { ringSearch, STAND_SEARCH_CAP } from '../../../nav/ring-search.js';
@@ -48,8 +48,9 @@ export function deStackIdle(
 
 /**
  * {@link deStackIdle} for a DEFEND guard, whose hold ends the ladder before the idle tail. Recruits leaving
- * one barracks door fan out this way. A guard off its anchor is left to the combat walk-back. Source basis:
- * authored.
+ * one barracks door fan out this way. A guard off its anchor is left to the combat walk-back, unless it
+ * stands where routing stood it in for an anchor others hold: that is its post, and two may be sent to one.
+ * Source basis: authored.
  */
 export function deStackGuard(
   world: World,
@@ -61,7 +62,9 @@ export function deStackGuard(
   spacing: PlannerSpacing,
 ): void {
   const here = terrain.nodeAtClamped(hx, hy);
-  if ((world.tryGet(e, Stance)?.anchorCell ?? here) !== here) return;
+  const anchor = world.tryGet(e, Stance)?.anchorCell ?? here;
+  const stood = world.tryGet(e, StandIn);
+  if (anchor !== here && (stood?.goal !== anchor || stood.at !== here)) return;
   deStackIdle(world, ctx, terrain, e, hx, hy, spacing);
 }
 

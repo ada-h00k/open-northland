@@ -1,8 +1,16 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { CurrentAtomic, Engagement, MoveGoal, Owner, Stance } from '../../../src/components/index.js';
+import {
+  CurrentAtomic,
+  Engagement,
+  Health,
+  MoveGoal,
+  Owner,
+  Position,
+  Stance,
+} from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { Simulation } from '../../../src/index.js';
+import { nodeOfPosition, playerCommand, Simulation } from '../../../src/index.js';
 import { forEachRingNode, type HalfCellNode, hexNeighboursOf } from '../../../src/nav/halfcell.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { CROWDING_WEIGHT } from '../../../src/systems/conflict/engagement.js';
@@ -259,6 +267,65 @@ describe('melee front - a fighter about to strike turns to a less crowded enemy 
     expect(held(s, soldier)).toBe(turns ? open : struck);
     expect(s.world.has(soldier, CurrentAtomic)).toBe(!turns);
   });
+});
+
+describe('melee front - the men with no side left to them', () => {
+  const FIELD = { cells: 30, rows: 20 };
+  const ATTACKERS = 24;
+  const DEFENDERS = 5;
+  const ADVANCE = 24;
+  const UNDYING = 1_000_000_000;
+  /** Every free side is taken by then. */
+  const SETTLED_TICKS = 700;
+  const WATCHED_TICKS = 120;
+
+  /** `count` swordsmen of `owner` in a block of `columns` whose corner is `at`. */
+  function block(s: Simulation, count: number, columns: number, at: HalfCellNode, owner: number): Entity[] {
+    return Array.from({ length: count }, (_, i) => {
+      const node = { hx: at.hx + 2 * (i % columns), hy: at.hy + 2 * Math.trunc(i / columns) };
+      const e = unit(s, node, owner, MILITARY_MODE.ATTACK, SOLDIER_SWORD_SHORT);
+      s.world.add(e, Health, { hitpoints: UNDYING, max: UNDYING });
+      return e;
+    });
+  }
+
+  it.each([1, 15])(
+    'wait behind the others, neither pacing nor turning from enemy to enemy (seed %i)',
+    (seed) => {
+      const s = new Simulation({
+        seed,
+        content: combatCadenceContent(),
+        map: grass(FIELD.cells, FIELD.rows),
+      });
+      const nodeOf = (e: Entity): HalfCellNode => {
+        const { x, y } = s.world.get(e, Position);
+        return nodeOfPosition(x, y);
+      };
+      const men = block(s, ATTACKERS, 4, { hx: 6, hy: 12 }, P0);
+      block(s, DEFENDERS, 3, { hx: 34, hy: 16 }, P1);
+      const members = men.map((entity) => {
+        const { hx, hy } = nodeOf(entity);
+        return { entity, x: hx + ADVANCE, y: hy };
+      });
+      s.enqueue(playerCommand(P0, { kind: 'attackMoveUnitGroup', members }));
+      s.run(SETTLED_TICKS);
+
+      const does = (e: Entity): string => {
+        const { hx, hy } = nodeOf(e);
+        return `at ${hx},${hy} facing ${held(s, e)}`;
+      };
+      const waiting = new Map(men.map((e) => [e, new Set([does(e)])]));
+      for (let tick = 0; tick < WATCHED_TICKS; tick++) {
+        s.step();
+        for (const [e, seen] of waiting) {
+          if (s.world.tryGet(e, CurrentAtomic)?.effect.kind === 'attack') waiting.delete(e);
+          else seen.add(does(e));
+        }
+      }
+      expect(waiting.size).toBeGreaterThan(0);
+      for (const seen of waiting.values()) expect([...seen]).toHaveLength(1);
+    },
+  );
 });
 
 describe("melee front - what counts as an enemy's crowd", () => {

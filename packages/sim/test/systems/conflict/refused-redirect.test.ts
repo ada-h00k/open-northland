@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import {
+  AttackOrder,
+  Health,
   MoveGoal,
   PathFollow,
   PathRequest,
@@ -7,6 +9,7 @@ import {
   PlayerOrder,
   Position,
 } from '../../../src/components/index.js';
+import type { Entity } from '../../../src/ecs/world.js';
 import { nodeOfPosition, positionOfNode, Simulation } from '../../../src/index.js';
 import { testContent } from '../../fixtures/content.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
@@ -61,3 +64,34 @@ it.each(['straight', 'diagonal-first', 'diagonal-second', 'replace-stop'] as con
     expect(sim.checkInvariants()).toEqual([]);
   },
 );
+
+it('finishes the live step after an attack order on an enemy across water', () => {
+  const COLUMNS = 40;
+  const WATER_X = 20;
+  const map = grassNodeMap(COLUMNS, 16);
+  const typeIds = map.typeIds.map((type, node) => (node % COLUMNS === WATER_X ? 1 : type));
+  const sim = new Simulation({ seed: 1, content: testContent(), map: { ...map, typeIds } });
+  const armedAt = (hx: number, player: number): Entity => {
+    const e = ownedWoodcutter(sim, 0, 0, player);
+    sim.world.add(e, Position, positionOfNode(hx, 6));
+    sim.world.add(e, Health, { hitpoints: 100, max: 100 });
+    return e;
+  };
+  const e = armedAt(4, 0);
+  const enemy = armedAt(36, 1);
+  sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
+  sim.enqueueSetup({ kind: 'moveUnit', entity: e, x: 14, y: 6 });
+  const between = (): boolean => {
+    const p = sim.world.get(e, Position);
+    const { hx, hy } = nodeOfPosition(p.x, p.y);
+    return p.x !== positionOfNode(hx, hy).x;
+  };
+  for (let tick = 0; tick < 40 && !between(); tick++) sim.step();
+  expect(between()).toBe(true);
+
+  sim.enqueueSetup({ kind: 'attackUnit', entity: e, target: enemy });
+  sim.run(60);
+  expect(sim.world.has(e, AttackOrder)).toBe(false);
+  expect(sim.world.has(e, PathFollow)).toBe(false);
+  expect(between()).toBe(false);
+});

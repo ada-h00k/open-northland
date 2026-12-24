@@ -35,6 +35,7 @@ import { hasBodyCollision, standingFighterPosts } from '../movement/collision/in
 import { isMarching } from '../movement/march/marching.js';
 import {
   clearNavState,
+  endWalk,
   isTravelling,
   onNodeCentre,
   redirectRoute,
@@ -449,9 +450,12 @@ export function chase(
       alongFront = step.enemy;
     }
   }
-  // A walker crossing a friend's node is never dealt it: it waits on the nearest node no body holds.
+  // A walker crossing a friend's node is never dealt it: it walks on to a place still free, else waits on the
+  // nearest node no body holds.
   if (crossingFriend && approach.cell === here) {
-    const off = freeNodeNear(terrain, slots, e, here, ownGoal);
+    const walksOn =
+      travelling && ownGoal !== undefined && slots.isOpen(ownGoal) && !slots.isTaken(ownGoal, ownGoal);
+    const off = walksOn ? null : freeNodeNear(terrain, slots, e, here, ownGoal);
     if (off === null) {
       // Walk the live route off it and ask again on the cadence.
       world.mut(e, Engagement).repathAt = ctx.tick + REPATH_CADENCE;
@@ -1150,12 +1154,6 @@ function dropAside(world: World, ctx: SystemContext, e: Entity, enemy: Entity): 
 function releaseAside(world: World, e: Entity): void {
   world.remove(e, Engagement);
   endWalk(world, e);
-}
-
-/** Drop the walk of `e` past the step it is on, so it never comes to rest between two nodes. */
-function endWalk(world: World, e: Entity): void {
-  world.remove(e, StandIn);
-  stopAtNextNode(world, e);
 }
 
 /** Drop the combatant's engagement, returning it to the economy: the {@link Engagement} marker and the chase

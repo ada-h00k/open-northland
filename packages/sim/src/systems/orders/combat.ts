@@ -35,7 +35,7 @@ import type { NodeId } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { isManningShelter } from '../defence/index.js';
 import { ownersAtPeace } from '../match/peace.js';
-import { clearNavState } from '../movement/nav-state.js';
+import { endWalk } from '../movement/nav-state.js';
 import {
   defaultStance,
   isBattleFighter,
@@ -165,7 +165,7 @@ export function attackUnit(
   world.remove(e, SupplyRun); // cancel the inbound site claim
   world.remove(e, PickupClaim); // and the source promise of its pickup leg
   supersedeStandingOrders(world, ctx, e);
-  if (!sameFight) clearNavState(world, e);
+  if (!sameFight) endWalk(world, e);
   // Out to the fight, but a garrison shoots from its post, and people under cover stay in it: only a move
   // order takes them out, and the combat pass drops this one.
   if (!world.has(e, Garrison) && !isManningShelter(world, e)) stepOut(world, e);

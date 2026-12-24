@@ -58,7 +58,7 @@ export const combatSystem: System = (world, ctx) => {
     stance: { owned: false, ordered: false, mode: null, post: null },
   };
   holdPassIndex(world, pass.index);
-  answerQueuedAlarms(world, ctx, terrain, pass.index);
+  answerQueuedAlarms(world, ctx, terrain, pass);
   rallyAttackingHerds(world, ctx, terrain);
   // Every combatant stays a target, but only one that may act runs the ladder. Candidates come in ascending
   // id, so a tie-break lands on the same winner. A closer chaser may release a farther ally's slot

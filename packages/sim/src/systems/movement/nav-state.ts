@@ -116,6 +116,12 @@ export function stopAtNextNode(world: World, e: Entity): boolean {
   return true;
 }
 
+/** Drop the walk of `e` past the step it is on, so it never comes to rest between two nodes. */
+export function endWalk(world: World, e: Entity): void {
+  world.remove(e, StandIn);
+  stopAtNextNode(world, e);
+}
+
 /** The index of the stop that ends a walker's live lattice step, the one the leg toward `index` heads
  *  for: every stop is a node centre. Undefined past the route's end. */
 export function liveStepEnd(index: number, stops: readonly NodeId[]): number | undefined {

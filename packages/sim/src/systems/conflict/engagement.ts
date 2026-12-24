@@ -12,6 +12,7 @@ import {
   Palisade,
   Person,
   PlayerOrder,
+  Position,
   type SettlerIdentity,
   Stance,
   type UnreachableTarget,
@@ -53,7 +54,7 @@ import {
 import { postReachDistance, postSearchBand, postSpan } from './tower-post.js';
 import { gaveUp, givenUpTargets, vetoOf } from './unreachable-targets.js';
 import { bandNodeCount, type WeaponBand, withinBand } from './weapon-band.js';
-import type { ArmedWith } from './weapons.js';
+import { type ArmedWith, armedWith } from './weapons.js';
 
 // Re-exported so the combat modules keep one import site for the stance ladder.
 export { stanceMode };
@@ -803,10 +804,47 @@ function offersMore(
   other: { readonly target: Entity; readonly dist: number },
 ): boolean {
   if (other.dist + PICK_SPREAD_NODES < held.dist) return true;
+  return hasRoomOnlyAt(world, ctx, terrain, pass, asker, other.target, held.target);
+}
+
+/** Whether `asker` could still step up to `open` and not to `full`. */
+function hasRoomOnlyAt(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  pass: CombatPass,
+  asker: Asker,
+  open: Entity,
+  full: Entity,
+): boolean {
   return (
-    crowdingOf(world, ctx, terrain, pass, asker, held.target).sealed &&
-    !crowdingOf(world, ctx, terrain, pass, asker, other.target).sealed
+    crowdingOf(world, ctx, terrain, pass, asker, full).sealed &&
+    !crowdingOf(world, ctx, terrain, pass, asker, open).sealed
   );
+}
+
+/**
+ * Whether melee fighter `e` can still step up to the enemy `held` he fights and not to `other`, no higher in
+ * rank: turned on `other` he would stand behind the men round it, take up `held` again, and pace between the
+ * two. Authored.
+ */
+export function onlyHeldHasRoom(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  pass: CombatPass,
+  e: Entity,
+  held: Entity,
+  other: Entity,
+): boolean {
+  if (!world.isAlive(held) || !world.has(held, Position) || ranksAbove(world, ctx, pass, other, held))
+    return false;
+  const reach = armedWith(world, ctx, e);
+  if (reach === null || isRangedWeapon(reach.weapon)) return false;
+  const here = entityNode(world, terrain, e);
+  const goal = world.tryGet(e, MoveGoal)?.cell;
+  const asker = askerOf(pass, here, world.tryGet(e, Owner)?.player ?? null, reach, goal);
+  return hasRoomOnlyAt(world, ctx, terrain, pass, asker, held, other);
 }
 
 /** Who asks how crowded an enemy is: from where, for which side, striking from which band, and the cells
@@ -991,8 +1029,8 @@ function lessCrowdedInReach(
   return best === null ? null : focusedOn(world, ctx, terrain, asker.here, best, focusOf(pass).found);
 }
 
-/** Whether a step `self` may take from the asker's node, past friends but onto no wall or enemy body, brings
- *  `node` into its band. */
+/** Whether a step `self` may take from the asker's node onto one no body stands on brings `node` into its
+ *  band. One a friend is only walking to counts: the men at a front trade such places as they go round it. */
 function stepInto(
   terrain: TerrainGraph,
   pass: CombatPass,
@@ -1000,9 +1038,11 @@ function stepInto(
   asker: Asker,
   node: NodeId,
 ): boolean {
-  terrain.stepsInto(asker.here, pass.slots.stepBlocks(self), askerSteps);
+  const { slots } = pass;
+  terrain.stepsInto(asker.here, slots.stepBlocks(self), askerSteps);
   for (let i = 0; i < askerSteps.length; i++) {
-    if (withinBand(asker.band, hexNodeDistance(terrain, askerSteps.nodeAt(i), node))) return true;
+    const cell = askerSteps.nodeAt(i);
+    if (withinBand(asker.band, hexNodeDistance(terrain, cell, node)) && !slots.isOccupied(cell)) return true;
   }
   return false;
 }

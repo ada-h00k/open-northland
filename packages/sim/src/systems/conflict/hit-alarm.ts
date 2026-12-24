@@ -18,7 +18,9 @@ import { type Strike, strikeBy, turnFighterOn } from '../settlers/atomics/effect
 import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
 import { type CombatIndex, type KeptKeys, keyDistance, keyEntity, passIndexOf } from './combat-index.js';
+import { onlyHeldHasRoom } from './engagement.js';
 import { runFromBlow, runsFromBlows } from './flee.js';
+import type { CombatPass } from './pass.js';
 import { mayStrikeBack, strikeBack } from './strike-back.js';
 import { isFleeThreat, strikeRank } from './targeting.js';
 import { standsAtPost } from './tower-post.js';
@@ -80,20 +82,20 @@ export function raiseHitAlarm(world: World, ctx: SystemContext, attacker: Entity
   const alarm: Alarm = { player: owner.player, victim, node: entityNode(world, terrain, victim), attacker };
   const index = passIndexOf(world, ctx.tick);
   if (index === null) tickAlarms(world, ctx.tick).queued.push(alarm);
-  else answerAlarm(world, ctx, terrain, index, alarm);
+  else answerAlarm(world, ctx, terrain, index, null, alarm);
 }
 
-/** Answer the melee alarms this tick's blows queued, from the combat pass's own index. */
+/** Answer the melee alarms this tick's blows queued, from the combat pass that is starting. */
 export function answerQueuedAlarms(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
-  index: CombatIndex,
+  pass: CombatPass,
 ): void {
   const held = alarmsByWorld.get(world);
   if (held === undefined || held.tick !== ctx.tick) return;
   const queued = held.queued.splice(0);
-  for (const alarm of queued) answerAlarm(world, ctx, terrain, index, alarm);
+  for (const alarm of queued) answerAlarm(world, ctx, terrain, pass.index, pass, alarm);
 }
 
 /**
@@ -109,13 +111,16 @@ export function answerQueuedAlarms(
  * shot does not widen the circle. No one inside a house but a man on his tower answers: a soldier asleep
  * at home would otherwise wake holding a raider long gone and chase it (whether the original's alarm
  * reaches indoors is unconfirmed). A person asleep in the open sleeps through it too, for the same reason;
- * the struck one is woken by the blow itself and runs.
+ * the struck one is woken by the blow itself and runs. A melee fighter who can still step up to the enemy he
+ * holds and not to the attacker keeps his own ({@link onlyHeldHasRoom}), except at a shot: that lands once
+ * the pass is over, and `pass` is null.
  */
 function answerAlarm(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   index: CombatIndex,
+  pass: CombatPass | null,
   alarm: Alarm,
 ): void {
   if (!world.has(alarm.attacker, Position)) return;
@@ -170,6 +175,12 @@ function answerAlarm(
       const held = world.tryGet(entity, Engagement)?.target;
       if (held === alarm.attacker) continue;
       if (mode === MILITARY_MODE.ATTACK || mode === MILITARY_MODE.DEFEND) {
+        if (
+          held !== undefined &&
+          pass !== null &&
+          onlyHeldHasRoom(world, ctx, terrain, pass, entity, held, strike.striker)
+        )
+          continue;
         turnFighterOn(world, ctx, terrain, strike, entity, settler, mode, held);
       }
     } else if (

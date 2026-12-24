@@ -9,6 +9,7 @@ import {
   Position,
   Settler,
   Stance,
+  StandIn,
   Stockpile,
   UnderConstruction,
 } from '../../../../src/components/index.js';
@@ -127,6 +128,24 @@ describe('idle-spacing (de-stack) drive', () => {
     expect(tileOf(s, mover)).not.toEqual(tileOf(s, keeper));
     // A post left on the stack would call him back onto it after his next fight.
     expect(anchorOf(s, mover)).toEqual(tileOf(s, mover));
+  });
+
+  it('spreads two DEFEND guards stood in on one node beside a post a third one holds', () => {
+    const s = sim();
+    const post = { x: 4, y: 3 };
+    const beside = { x: 5, y: 3 };
+    guardAt(s, post.x, post.y, post);
+    const [first, second] = [guardAt(s, beside.x, beside.y, post), guardAt(s, beside.x, beside.y, post)];
+    for (const e of [first, second]) {
+      const goal = s.world.get(e, Stance).anchorCell;
+      const at = s.terrain?.nodeAt(beside.x, beside.y);
+      if (goal === null || at === undefined) throw new Error('setup: a post and a map');
+      s.world.add(e, StandIn, { goal, at });
+    }
+    s.run(200);
+    expect(tileOf(s, first)).toEqual(beside);
+    expect(tileOf(s, second)).not.toEqual(beside);
+    expect(anchorOf(s, second)).toEqual(post);
   });
 
   it('keeps the post of a DEFEND guard stacked away from it: walking back there is the combat pass', () => {
