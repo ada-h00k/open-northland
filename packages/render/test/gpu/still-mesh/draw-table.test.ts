@@ -74,4 +74,25 @@ describe('DrawTable', () => {
     expect(table.count).toBe(PAGES);
     expect(table.textures.slice(0, PAGES)).toEqual([a, a, c]);
   });
+
+  it('still lists a page standing in for a destroyed one once its own slot went to another page', () => {
+    const table = new DrawTable(PAGES, () => {});
+    const [a, b, c, d] = [page(), page(), page(), page()];
+    for (const source of [a, b, c]) table.join(quadOf(frameOn(source)));
+    table.finish();
+    table.begin();
+    for (const source of [a, c]) table.join(quadOf(frameOn(source)));
+    b.destroy();
+    table.finish();
+    table.begin();
+    for (const source of [c, d]) table.join(quadOf(frameOn(source)));
+    table.finish();
+    expect(table.textures.slice(0, PAGES)).toEqual([d, a, c]);
+    expect(table.lists(a)).toBe(true);
+    table.begin();
+    table.join(quadOf(frameOn(d)));
+    table.finish();
+    expect(table.count).toBe(1);
+    expect(table.lists(a)).toBe(false);
+  });
 });

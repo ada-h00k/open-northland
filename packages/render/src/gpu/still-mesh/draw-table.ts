@@ -80,9 +80,12 @@ export class DrawTable extends BatchTextureArray {
     this.begin();
   }
 
-  /** Whether a draw of the table may bind `source`, as a page or as its LUT. */
+  /** Whether a draw of the table may bind `source`, as a page or as its LUT. A page standing in for a
+   *  destroyed one stays bound there after its own slot went to another page. */
   lists(source: TextureSource): boolean {
-    return this.lut === source || this.slots.has(source);
+    if (this.lut === source || this.slots.has(source)) return true;
+    const slot = this.textures.indexOf(source);
+    return slot >= 0 && slot < this.count;
   }
 
   /** Whether `quads` fit together: their LUT is the table's or the table has none, and their pages the
