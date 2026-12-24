@@ -26,11 +26,13 @@ import {
   entityOfBuilding,
   FARM_TYPE,
   FARMER,
+  HOME_TYPE,
   HQ_TYPE,
   HQ_X,
   HQ_Y,
   JOINER,
   JOINERY_TYPE,
+  MILL_TYPE,
   placeHq,
   placeResources,
   RESOURCE_SPOTS,
@@ -40,6 +42,7 @@ import {
   TOOL_IRON,
   TOOL_WOODEN,
   VIKING,
+  WELL_TYPE,
 } from '../support.js';
 
 describe('the full strategic registry - replay', () => {
@@ -102,6 +105,9 @@ describe('the full strategic registry - replay', () => {
     const peacetime = order.lines.filter((line) => line.id !== 'military').flatMap((line) => line.steps);
     expect(peacetime.filter((step) => stepStatus(sim, step) === 'unmet')).toEqual([]);
     expect([...sim.world.query(UnderConstruction)]).toEqual([]);
+    // A step the seat skips counts as no `unmet` one, so what the opening cannot do without stands by name.
+    const standing = [...sim.world.query(Building)].map((e) => sim.world.get(e, Building).buildingType);
+    expect(standing).toEqual(expect.arrayContaining([HOME_TYPE, WELL_TYPE, MILL_TYPE]));
     // The crew clears the reserve, so the farm reaches its target-tier hands and the bakery keeps
     // its carrier; the joinery's joiners, the seat gathering no iron, make wooden tools only; and the
     // builder crew never exceeds its reserve.
