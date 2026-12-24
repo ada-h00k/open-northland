@@ -286,7 +286,7 @@ export class ChangedNodeList {
   }
 }
 
-/** Each signpost's reach per span, the link pass's and the goods search's. */
+/** Each signpost's reach per span: the link pass's, the goods search's and the walking ranges'. */
 const postReaches = new WeakMap<World, Map<ReachSpan, Map<Entity, TerrainReach>>>();
 
 /** {@link terrainReach} from signpost `post` standing on `(hx, hy)`, kept per post until it falls. Under a

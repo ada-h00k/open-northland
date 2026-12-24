@@ -154,18 +154,12 @@ export function walkLegRise(ratePct: number, reliefPct: number, legTicks: number
   return fx.div(fx.add(twice, ULP), fx.fromInt(2));
 }
 
-/** The deficit the drain passes of the `ticks` ticks after `drainedThrough` will add to `needs`' bar of
- *  `need` at its stored rate and relief, up to a pinned bar; nothing for a bar its drain leaves still.
- *  `needs` must be stored as of `drainedThrough`. */
-export function drainAhead(
-  needs: SettlerNeedsView,
-  need: NeedKind,
-  drainedThrough: number,
-  ticks: number,
-): Fixed {
-  if (!drains(needs.drain, need) || needs[need] >= ONE) return ZERO;
-  const rise = riseBetween(needs, need, drainedThrough, drainedThrough + ticks);
-  return fx.min(rise, fx.sub(ONE, needs[need]));
+/** The deficit the drain passes of the `ticks` ticks after `from` add to `needs`' bar of `need` at its
+ *  stored rate and relief, up to a pinned bar; nothing for a bar its drain leaves still. */
+function drainOver(needs: SettlerNeedsView, need: NeedKind, from: number, ticks: number): Fixed {
+  if (!drains(needs.drain, need)) return ZERO;
+  const room = fx.sub(ONE, needLevel(needs, need, from));
+  return room <= ZERO ? ZERO : fx.min(riseBetween(needs, need, from, from + ticks), room);
 }
 
 /** The drain passes the relief covering `tick` still eases, that tick's included; 0 when none does. */
@@ -256,10 +250,10 @@ function rebaseNeeds(s: SettlerNeedsState, drainedThrough: number): void {
  *  for, so a field read or written through the result is the current bar. */
 export function mutNeeds(world: World, e: Entity, drainedThrough: number): SettlerNeedsState {
   const s = world.mut(e, SettlerNeeds);
+  // Before the time since the bars were stored: that drain may pin a bar whose walker is owed part of it.
+  payWalkToll(world, e, s, drainedThrough);
   countHungerOverTime(world, e, s, drainedThrough);
-  const relief = { pct: drainReliefPctAt(s, drainedThrough), goodType: s.reliefGood };
   rebaseNeeds(s, drainedThrough);
-  payWalkToll(world, e, s, drainedThrough, relief);
   return s;
 }
 
@@ -267,20 +261,13 @@ const FULL_PCT = 100;
 const WALKING_BARS = ['hunger', 'fatigue'] as const;
 
 /**
- * Take what `e`'s steps gathered off its bars `s`, stored as of `drainedThrough`. Paid at the owner, class,
- * rate and relief the bars were stored under, as each of those changes through {@link mutNeeds}; only a
- * relief that ran out on the way no longer eases the steps it covered (approximation, one payment long). A
- * walker who keeps less than the whole is charged that percent of the legs' rise and given back the rest of
- * what the drain over time takes from each bar in as many ticks, so the lazy drain keeps no walking state.
- * Our rule.
+ * Take what `e`'s steps gathered off its stored bars `s`, at the owner, class, rate and relief they were
+ * stored under, as each of those changes through {@link mutNeeds}. The steps count as the last ticks through
+ * `drainedThrough`, a leg still under way as the ones after it (approximation, one payment long). A walker
+ * who keeps less than the whole is charged that percent of the legs' rise and given back the rest of what
+ * the drain over time takes from each bar in those ticks, so the lazy drain keeps no walking state. Our rule.
  */
-function payWalkToll(
-  world: World,
-  e: Entity,
-  s: SettlerNeedsState,
-  drainedThrough: number,
-  relief: { readonly pct: number; readonly goodType: number | undefined },
-): void {
+function payWalkToll(world: World, e: Entity, s: SettlerNeedsState, drainedThrough: number): void {
   const owed = world.tryGet(e, WalkToll);
   if (owed === undefined || !owesSteps(owed)) return;
   const { ticks, barefootUnits, keptPct } = owed;
@@ -288,21 +275,27 @@ function payWalkToll(
   toll.ticks = 0;
   toll.barefootUnits = 0;
   const owner = ownerOf(world, e);
-  const sparedPct = FULL_PCT - keptPct;
-  const rise = pctOf(walkLegRise(drainPctOf(s), relief.pct, ticks), keptPct);
-  if (relief.pct > 0 && relief.goodType !== undefined) {
-    const uneased = pctOf(walkLegRise(drainPctOf(s), 0, ticks), keptPct);
-    // Of the drain over time given back below, the relief spares only the kept percent.
-    const ahead = pctOf(reliefSpares(s, drainedThrough, drainedThrough + ticks), sparedPct);
-    recordEnergyAid(world, owner, relief.goodType, 0, fx.sub(fx.sub(uneased, rise), ahead));
+  const from = Math.max(s.asOf, drainedThrough - ticks);
+  const sparedPct = Math.max(0, FULL_PCT - keptPct);
+  const uneased = pctOf(walkLegRise(drainPctOf(s), 0, ticks), keptPct);
+  const easedTicks = Math.min(ticks, Math.max(0, (s.reliefUntil ?? from) - from));
+  let rise = uneased;
+  if (easedTicks > 0) {
+    const eased = walkLegRise(drainPctOf(s), s.reliefPct ?? 0, easedTicks);
+    rise = pctOf(fx.add(eased, walkLegRise(drainPctOf(s), 0, ticks - easedTicks)), keptPct);
+    if (s.reliefGood !== undefined) {
+      // Of the drain over time given back below, the relief spares only the kept percent.
+      const givenBack = pctOf(reliefSpares(s, from, from + ticks), sparedPct);
+      recordEnergyAid(world, owner, s.reliefGood, 0, fx.sub(fx.sub(uneased, rise), givenBack));
+    }
   }
   for (const bar of WALKING_BARS) {
-    const spared = sparedPct === 0 ? ZERO : pctOf(drainAhead(s, bar, drainedThrough, ticks), sparedPct);
+    const spared = sparedPct === 0 ? ZERO : pctOf(drainOver(s, bar, from, ticks), sparedPct);
     const before = s[bar];
     s[bar] = clampNeed(fx.sub(fx.add(before, rise), spared));
     if (bar !== 'hunger') continue;
     s.hunger = applyNeedUnits(s.hunger, -barefootUnits);
-    // The spared part is taken off the time that will take it, so each cause keeps its own.
+    // The spared part is taken off the time that takes it, so each cause keeps its own.
     recordHunger(world, owner, s.drain, 'walking', fx.add(fx.sub(s.hunger, before), spared));
     recordHunger(world, owner, s.drain, 'time', fx.sub(ZERO, spared));
   }

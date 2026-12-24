@@ -11,7 +11,7 @@ import { drainsBody, mutNeeds, owesSteps } from './levels.js';
 // the way leaves its toll to the next write.
 
 /** Ticks of walking gathered before the bars are written for them, ten seconds: at the standard rate a
- *  quarter percent of a bar, and under one percent for a barefoot carrier. An approximation of a charge at
+ *  quarter percent of a bar, and about one percent for a barefoot carrier. An approximation of a charge at
  *  every step. */
 const TOLL_CHARGE_TICKS = 10 * TICKS_PER_SECOND;
 

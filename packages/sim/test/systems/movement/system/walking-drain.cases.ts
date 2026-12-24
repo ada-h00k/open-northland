@@ -2,18 +2,20 @@ import { describe, expect, it } from 'vitest';
 import {
   Health,
   type NeedLevels,
+  NoRegeneration,
   Owner,
   PathFollow,
   PathRoute,
   playerHunger,
+  SettlerNeeds,
   STANDARD_RULE_PCT,
   setCustomRules,
   WalkFacing,
 } from '../../../../src/components/index.js';
-import { type Entity, fx, Simulation } from '../../../../src/index.js';
+import { type Entity, fx, ONE, Simulation } from '../../../../src/index.js';
 import { walkLegRise } from '../../../../src/systems/lifecycle/needs/index.js';
 import { mutNeeds, startDrainRelief } from '../../../../src/systems/lifecycle/needs/levels.js';
-import { needBar } from '../../../../src/systems/lifecycle/needs/scale.js';
+import { NEED_RESERVE_UNITS, needBar } from '../../../../src/systems/lifecycle/needs/scale.js';
 import { withNationTraits } from '../../../fixtures/content/nation.js';
 import { testContent } from '../../../fixtures/content.js';
 import { fixtureTick } from '../../../fixtures/context.js';
@@ -40,12 +42,17 @@ const VIKING = 1;
 const WALKER_JOB = 1;
 const SOLDIER_JOB = 31;
 const HALF_WALK_DRAIN_PCT = 50;
+const RAISED_WALK_DRAIN_PCT = 150;
 const PLAYER = 0;
 const LONG_WALK_NODES = 40;
 /** Shod legs past one payment on the way, short of a second and of the walk's end. */
 const LONG_WALK_LEGS = 30;
 /** Shod legs short of a payment on the way. */
 const UNPAID_LEGS = 8;
+const LONG_WALK_TICKS = LONG_WALK_LEGS * LAND_STEP_TICKS_SHOD;
+/** Food that runs out on the way of {@link longWalk} at the usual walk drain and at half of it. */
+const NEARLY_EMPTY_UNITS = 100;
+const NEARLY_EMPTY_WALK_TICKS = 220;
 const longWalk = Array.from({ length: LONG_WALK_NODES }, (_, i) => ({ x: i / 2, y: 0 }));
 
 interface Rules {
@@ -157,6 +164,45 @@ describe('movementSystem - walking drain', () => {
     const { sim, e, owed } = midWalk();
     startDrainRelief(sim.world, e, sim.tick, { pct: RELIEF_PCT, ticks: RELIEF_TICKS });
     expect(playerHunger(sim.world, PLAYER).lost.walking).toBe(owed);
+  });
+
+  /** The bars and causes a soldier ends with after `ticks` on a long walk, his food `left` units off empty at
+   *  its start, and the tick his food ran out. */
+  function soldierWalk(soldierWalkDrainPct: number, left: number, ticks: number) {
+    const content = withNationTraits(testContent(), VIKING, { soldierWalkDrainPct });
+    const sim = new Simulation({ seed: 1, content, map: grassMap(LONG_WALK_NODES, 1) });
+    const e = settlerAt(sim, { jobType: SOLDIER_JOB, position: { x: fx.fromInt(0), y: fx.fromInt(0) } });
+    sim.world.add(e, Owner, { player: PLAYER });
+    wearBoots(sim, e, SHOES);
+    // Without it a hungry man stops for a meal.
+    sim.world.add(e, NoRegeneration, { prohibited: true });
+    sim.world.mut(e, SettlerNeeds).hunger = fx.sub(ONE, needBar(left));
+    sim.world.add(e, WalkFacing, { direction: 0, target: 0 });
+    sim.world.add(e, PathRoute, routeAt(sim, longWalk));
+    sim.world.add(e, PathFollow, { index: 1, legElapsed: 0, legCost: 0 });
+    let emptyAt = Number.POSITIVE_INFINITY;
+    for (let tick = 1; tick <= ticks; tick++) {
+      sim.step();
+      if (needsOf(sim, e).hunger === ONE) emptyAt = Math.min(emptyAt, tick);
+    }
+    mutNeeds(sim.world, e, sim.tick);
+    return { emptyAt, lost: playerHunger(sim.world, PLAYER).lost };
+  }
+
+  it('empties the food of a soldier who loses half as much no sooner than his losses add up to it', () => {
+    const { lost } = soldierWalk(HALF_WALK_DRAIN_PCT, NEED_RESERVE_UNITS, LONG_WALK_TICKS);
+    const perTick = (lost.fighterTime + lost.fighterWalking) / LONG_WALK_TICKS;
+    const { emptyAt } = soldierWalk(HALF_WALK_DRAIN_PCT, NEARLY_EMPTY_UNITS, NEARLY_EMPTY_WALK_TICKS);
+    expect(Math.abs(emptyAt - needBar(NEARLY_EMPTY_UNITS) / perTick)).toBeLessThanOrEqual(
+      2 * LAND_STEP_TICKS_SHOD,
+    );
+  });
+
+  it('leaves the drain over time alone under a walk drain above the usual', () => {
+    const usual = soldierWalk(STANDARD_RULE_PCT, NEED_RESERVE_UNITS, LONG_WALK_TICKS).lost;
+    const raised = soldierWalk(RAISED_WALK_DRAIN_PCT, NEED_RESERVE_UNITS, LONG_WALK_TICKS).lost;
+    expect(raised.fighterTime).toBe(usual.fighterTime);
+    expect(raised.fighterWalking).toBeGreaterThan(usual.fighterWalking);
   });
 
   it('forgives the steps before needs were switched off and those walked meanwhile', () => {
