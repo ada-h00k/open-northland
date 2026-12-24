@@ -11,7 +11,10 @@ import {
 import type { Simulation } from '../../../../../src/index.js';
 import { CATAPULT_JOINERY } from '../../../../../src/systems/computer-player/build-order/order/military-line.js';
 import { BYZANTINE_CATAPULT_JOINERY } from '../../../../../src/systems/computer-player/build-order/order/nation-steps.js';
-import { computerProfileOf } from '../../../../../src/systems/computer-player/difficulty.js';
+import {
+  type ComputerProfile,
+  computerProfileOf,
+} from '../../../../../src/systems/computer-player/difficulty.js';
 import {
   AI_PROFILES,
   type BuildOrder,
@@ -266,6 +269,21 @@ describe('the seat strategy shapes the build order', () => {
       orderSteps(shapeBuildOrder(DEFAULT_BUILD_ORDER, { ...shape, sides }));
     expect(steps(['ironArms', 'healingLine'])).toContain(SECOND_TOP_POTTERY);
     expect(steps(['ironArms', 'goldLine'])).not.toContain(SECOND_TOP_POTTERY);
+  });
+
+  it('raises the first tailor beside the rising animal farm on the hard level alone, ahead of the farm well', () => {
+    const clothing = (profile: ComputerProfile) =>
+      profileBuildOrder(DEFAULT_BUILD_ORDER, profile)
+        .lines.find((line) => line.id === 'clothing')
+        ?.steps.filter((entry) => entry.kind === 'place') ?? [];
+    for (const profile of Object.values(AI_PROFILES)) {
+      const steps = clothing(profile);
+      const at = (building: string) => steps.findIndex((entry) => entry.building === building);
+      expect(at('work_tailor_00')).toBe(at('work_animal_farm') + 1);
+      expect(at('work_well_00')).toBeGreaterThan(at('work_tailor_00'));
+      const beside = steps[at('work_tailor_00')]?.firstRank === true;
+      expect(beside).toBe(profile.difficulty === 'hard');
+    }
   });
 
   it('dries spices in the brewery line of a nation with a drying house and no brewery', () => {

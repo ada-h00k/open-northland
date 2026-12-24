@@ -718,19 +718,27 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           ],
           onlyWhen: 'livestock',
         },
-        // The animal farm drinks water like the brewery, so it gets a well beside it when none stands in
-        // reach.
-        wellBeside('work_animal_farm', 3),
-        // The upper tier wants wool armour, which only a sewer working the lower tier learns to make. A seat
-        // dressing its army in tunics only raises and upgrades both its tailors first (`./seat-order.ts`).
-        EARLY_SECOND_TAILOR,
+        // Its turn at a free site does not wait for the animal farm to stand: the hunter who earns the breeder
+        // earns the sewer too, and his leather boots the seat's first men. Ahead of the farm it cost the seat a
+        // tenth of its food at game minute 30 (measured on four maps).
         {
           kind: 'place',
           building: 'work_tailor_00',
           count: 1,
-          near: [{ kind: 'building', id: 'work_animal_farm' }],
+          near: [
+            { kind: 'building', id: 'work_animal_farm' },
+            { kind: 'building', id: 'work_farm_00' },
+          ],
           onlyWhen: 'livestock',
+          firstRank: true,
         },
+        // The upper tier wants wool armour, which only a sewer working the lower tier learns to make. A seat
+        // dressing its army in tunics only raises and upgrades both its tailors first (`./seat-order.ts`).
+        EARLY_SECOND_TAILOR,
+        // The animal farm drinks water like the brewery, so it gets a well beside it when none stands in
+        // reach. Behind the tailor: as one more well it wins no free site from the workshops the seat lacks,
+        // and ahead of him it held the first shoes back past game minute 55 on wyspa_egejska.
+        wellBeside('work_animal_farm', 3),
         SECOND_UPPER_TAILOR,
         { kind: 'upgrade', building: 'work_tailor_01', count: 1, onlyWhen: 'livestock' },
         // The second tailor, counted with the upgraded one, so this adds one building: the upper tier

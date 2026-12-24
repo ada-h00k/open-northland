@@ -1,6 +1,11 @@
 import { AiControl, aiControlEntity, type ComputerDifficulty } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
-import { type BuildOrder, type BuildOrderEntry, servesCappedCopy } from './build-order/order/entries.js';
+import {
+  type BuildOrder,
+  type BuildOrderEntry,
+  type PlaceEntry,
+  servesCappedCopy,
+} from './build-order/order/entries.js';
 import { BUILD_ORDER_LOOKAHEAD_ENTRIES, SITE_PACE_STEPS, type SitePace } from './build-order/order/limits.js';
 import {
   LATE_GAME_FROM_TICKS,
@@ -97,6 +102,8 @@ export interface ComputerProfile {
   readonly buildingCaps: Readonly<Record<string, number>>;
   /** Whether the late game's dense tower ring runs as a lane. */
   readonly denseTowerRing: boolean;
+  /** Whether the first tailor takes a site while the animal farm still rises, rather than after it. */
+  readonly tailorBesideFarm: boolean;
   /** The catapult fleet the joinery builds up to, and falls back to before it builds again; a cap of zero
    *  drops the catapult joinery from the build order. */
   readonly catapults: { readonly cap: number; readonly resume: number };
@@ -171,6 +178,7 @@ const HARD: ComputerProfile = {
   fisherCap: HARD_FISHER_CAP,
   buildingCaps: {},
   denseTowerRing: true,
+  tailorBesideFarm: true,
   catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME },
   craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
   joineryRolePlans: CRAFT_PLANS_BY_JOINERY_ROLE,
@@ -226,6 +234,7 @@ const MEDIUM: ComputerProfile = {
     work_coin_mint: 2,
   },
   denseTowerRing: true,
+  tailorBesideFarm: false,
   catapults: { cap: MEDIUM_CATAPULT_CAP, resume: MEDIUM_CATAPULT_RESUME },
   craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
   joineryRolePlans: joineryRolePlans(MEDIUM_CATAPULT_CAP, MEDIUM_CATAPULT_RESUME),
@@ -269,6 +278,7 @@ const EASY: ComputerProfile = {
     work_pottery_02: 1,
   },
   denseTowerRing: false,
+  tailorBesideFarm: false,
   catapults: { cap: 0, resume: 0 },
   craftPlans: { ...CRAFT_PLANS_BY_BUILDING_ID, ...EASY_CRAFT_PLANS },
   joineryRolePlans: joineryRolePlans(0, 0),
@@ -295,6 +305,9 @@ export function computerProfileOf(world: World, player: number): ComputerProfile
   const carrier = aiControlEntity(world, player);
   return AI_PROFILES[carrier === null ? 'hard' : world.get(carrier, AiControl).difficulty];
 }
+
+/** The tailor of {@link ComputerProfile.tailorBesideFarm}. */
+const FIRST_TAILOR_ID = 'work_tailor_00';
 
 const trimmedOrders = new WeakMap<BuildOrder, Map<ComputerDifficulty, BuildOrder>>();
 
@@ -330,7 +343,8 @@ function trimEntry(entry: BuildOrderEntry, profile: ComputerProfile): BuildOrder
     case 'place': {
       if (entry.role === 'catapult' && profile.catapults.cap === 0) return null;
       if (servesCappedCopy(entry, profile.buildingCaps)) return null;
-      return cappedCount(entry, profile.buildingCaps[entry.building]);
+      const waits = entry.building === FIRST_TAILOR_ID && !profile.tailorBesideFarm;
+      return cappedCount(waits ? inLineTurn(entry) : entry, profile.buildingCaps[entry.building]);
     }
     case 'upgrade':
     case 'housing':
@@ -341,6 +355,12 @@ function trimEntry(entry: BuildOrderEntry, profile: ComputerProfile): BuildOrder
     case 'storeCoverage':
       return entry;
   }
+}
+
+/** `entry` without its `firstRank`: it waits while a site of its line still rises. */
+function inLineTurn(entry: PlaceEntry): PlaceEntry {
+  const { firstRank: _dropped, ...step } = entry;
+  return step;
 }
 
 function cappedCount<E extends { readonly count: number }>(entry: E, cap: number | undefined): E | null {
