@@ -42,7 +42,7 @@ export function makeArmy() {
 
 export function geometry(sim: Simulation, members: readonly { entity: Entity; x: number; y: number }[]) {
   const positions = members.map(({ entity }) => sim.world.get(entity, components.Position));
-  const exact = new Set(positions.map((p) => `${p.x},${p.y}`));
+  const exact = new Set(positions.map(pointKey));
   // Rendering's 68-pixel column pitch expresses visual distances in the same world-column units as
   // the simulation. The 0.2 threshold detects deep overlaps, below the 0.26 collision radius.
   const projected = positions.map((p) => {
@@ -64,17 +64,19 @@ export function geometry(sim: Simulation, members: readonly { entity: Entity; x:
     buckets.set(key, bucket);
   }
   const ys = projected.map((p) => p.y).sort((a, b) => a - b);
+  // Men of one band trade places, so a man has arrived on any of them; `exactStacked` shows a shared one.
+  const places = new Set(members.map(({ x, y }) => pointKey(positionOfNode(x, y))));
   return {
     tick: sim.tick,
     width90: (ys[Math.floor(ys.length * 0.95)] ?? 0) - (ys[Math.floor(ys.length * 0.05)] ?? 0),
     exactStacked: positions.length - exact.size,
     nearPairs,
-    arrived: members.filter(({ entity, x, y }) => {
-      const p = sim.world.get(entity, components.Position),
-        goal = positionOfNode(x, y);
-      return p.x === goal.x && p.y === goal.y;
-    }).length,
+    arrived: positions.filter((p) => places.has(pointKey(p))).length,
   };
+}
+
+function pointKey(p: { readonly x: number; readonly y: number }): string {
+  return `${p.x},${p.y}`;
 }
 
 export function report(kind: string, reports: readonly ReturnType<typeof geometry>[]): void {

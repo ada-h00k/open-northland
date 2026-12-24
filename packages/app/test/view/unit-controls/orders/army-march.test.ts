@@ -77,13 +77,16 @@ it.each(['move', 'redirect'] as const)(
         destinations = redirected.members;
         sim.step();
         expect(members.filter(({ entity }) => sim.world.has(entity, components.PathRequest))).toHaveLength(0);
-        for (const { entity, x, y } of destinations)
-          expect(sim.world.get(entity, components.PathRoute).nodes.at(-1)).toBe(sim.terrain?.nodeAt(x, y));
+        const ends = destinations.map(({ entity }) =>
+          sim.world.get(entity, components.PathRoute).nodes.at(-1),
+        );
+        expect(new Set(ends)).toEqual(new Set(destinations.map(({ x, y }) => sim.terrain?.nodeAt(x, y))));
       }
     }
     report(`app-${kind}`, reports);
     expect(reports[1]?.exactStacked).toBe(0);
     expect(reports.at(-1)?.arrived).toBe(COUNT);
+    expect(reports.at(-1)?.exactStacked).toBe(0);
     expect(reports.at(-1)?.nearPairs).toBe(0);
     orders.dispose();
     pending.dispose();
