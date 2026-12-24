@@ -3,6 +3,13 @@
 
 export { alarmOrders } from './alarm.js';
 export { isDesperate, unitDanger, type ZoneThreat } from './danger.js';
+export {
+  answerableRaid,
+  type EnemyGround,
+  enemyGroundOf,
+  NO_ENEMY_GROUND,
+  raidersOffEnemyGround,
+} from './enemy-ground.js';
 export { enlistOrders } from './enlist.js';
 export {
   MILITIA_HOLD_TICKS,
@@ -30,4 +37,6 @@ export {
   seatVehicleThreats,
   THREAT_STAND_DOWN_MARGIN_NODES,
   threatWatchNodes,
+  watchBandOf,
 } from './threat.js';
+export { wallSpanOf } from './walls.js';

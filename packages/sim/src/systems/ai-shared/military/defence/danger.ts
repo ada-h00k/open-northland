@@ -28,6 +28,7 @@ import { playerSeesNode } from '../../../vision/gates.js';
 import type { FogState } from '../../../vision/state.js';
 import { isBuilt } from '../../seat-roster.js';
 import { fighterWeaponClass } from '../census.js';
+import type { EnemyGround } from './enemy-ground.js';
 import { garrisonSlots } from './posts.js';
 import {
   insideBox,
@@ -151,7 +152,7 @@ function fighterDefence(world: World, ctx: SystemContext, player: number, away: 
  * the enemy civilians walking in it and the offenders it remembers, each counted once, an offending
  * civilian {@link OFFENDER_DANGER_MULTIPLIER} times over. A zone's defence is the seat's fighters at home
  * ({@link fighterDefence}; `away` are those marching off), wherever they stand, and the manned towers and
- * standing shelters inside its band.
+ * standing shelters inside its band. An enemy on his own town's ground (`enemyGround`) is no intruder.
  *
  * Costs the raiders near the settlement, the enemy people inside its box (read off the combat grid's unit
  * layer) and the remembered offenders, times the seat's buildings and people only when someone is near.
@@ -165,8 +166,11 @@ export function assessSeatThreat(
   raiders: readonly Raider[],
   offenders: readonly DeepReadonly<SeatOffender>[],
   away: ReadonlySet<Entity>,
+  enemyGround: EnemyGround,
 ): SeatThreat {
-  const intruders = intrudersOf(world, ctx, terrain, player, owned, raiders, offenders);
+  const intruders = intrudersOf(world, ctx, terrain, player, owned, raiders, offenders).filter(
+    (i) => !enemyGround.holds(i.x, i.y),
+  );
   if (intruders.length === 0) return NO_THREAT;
   const zones: ZoneThreat[] = [];
   let soldiers: number | null = null;

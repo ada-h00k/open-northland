@@ -5,6 +5,7 @@ import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../context.js';
 import { houseNationOf, shelterCapacityOf } from '../../../readviews/index.js';
 import { isBuilt } from '../../seat-roster.js';
+import type { EnemyGround } from './enemy-ground.js';
 import {
   ALARM_MARGIN_NODES,
   ALARM_STAND_DOWN_MARGIN_NODES,
@@ -18,8 +19,9 @@ import {
 import { gaugeDistanceWithin, wallGaugeOf } from './walls.js';
 
 /** Ring and unring the seat's shelters: defence mode goes up on every standing shelter a raider has closed
- *  inside its {@link watchBandOf}, an armed ship inside its plain watch or a crewed catapult inside its
- *  {@link siegeBandOf}, each measured from the shelter's walls, and comes down once the last one is out. */
+ *  inside its {@link watchBandOf} ({@link closedOn}), an armed ship inside its plain watch or a crewed
+ *  catapult inside its {@link siegeBandOf}, each measured from the shelter's walls, and comes down once the
+ *  last one is out. */
 export function alarmOrders(
   world: World,
   ctx: SystemContext,
@@ -27,6 +29,7 @@ export function alarmOrders(
   owned: readonly Entity[],
   raiders: readonly Raider[],
   vehicles: VehicleThreats,
+  enemyGround: EnemyGround,
 ): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   const near = raidersNearAny(world, ctx, terrain, owned, raiders);
@@ -37,7 +40,7 @@ export function alarmOrders(
     const up = world.has(e, DefenceMode);
     const threatened =
       isBuilt(world, e) &&
-      ((near.length > 0 && closedOn(world, ctx, terrain, e, near)) ||
+      ((near.length > 0 && closedOn(world, ctx, terrain, e, near, enemyGround)) ||
         shipOff(world, ctx, terrain, e, vehicles.ships) ||
         siegeOff(world, ctx, terrain, e, vehicles.siege));
     if (threatened === up) continue;
@@ -46,18 +49,28 @@ export function alarmOrders(
   return commands;
 }
 
-/** Whether a raider stands inside `shelter`'s band ({@link watchBandOf} - the hysteresis lives there). */
+/** Whether a raider stands inside `shelter`'s band ({@link watchBandOf} - the hysteresis lives there), or,
+ *  for one on `enemyGround`, whom nobody goes out at, inside its plain watch: past it nothing indoors
+ *  shoots him, so a man idling in his own town would hold this one in cover. */
 function closedOn(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   shelter: Entity,
   raiders: readonly Raider[],
+  enemyGround: EnemyGround,
 ): boolean {
   const band = watchBandOf(world, ctx, shelter);
+  const watch = threatWatchNodes(ctx, houseNationOf(ctx.content, world.get(shelter, Building)));
   const gauge = wallGaugeOf(world, ctx, terrain, shelter);
   // Reachability is not asked: a bow across a river still puts arrows in the street.
-  return raiders.some((raider) => gaugeDistanceWithin(terrain, gauge, band, raider.x, raider.y) !== null);
+  return raiders.some((raider) => {
+    if (gaugeDistanceWithin(terrain, gauge, band, raider.x, raider.y) === null) return false;
+    return (
+      gaugeDistanceWithin(terrain, gauge, watch, raider.x, raider.y) !== null ||
+      !enemyGround.holds(raider.x, raider.y)
+    );
+  });
 }
 
 /**

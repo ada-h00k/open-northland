@@ -27,12 +27,16 @@ import { militaryDecisionDue } from '../cadence.js';
 import { colonyGarrisons, homeBuildings } from '../home-roster.js';
 import { isBuilt } from '../seat-roster.js';
 import { type ArmyCensus, takeCensus } from './census.js';
-import { assessSeatThreat, NO_THREAT, type SeatThreat } from './defence/danger.js';
+import { assessSeatThreat, NO_THREAT } from './defence/danger.js';
 import {
   alarmOrders,
+  type EnemyGround,
+  enemyGroundOf,
   enlistOrders,
   MAP_AI_DEFENCE_REACH_POINTS,
   mannedTowers,
+  NO_ENEMY_GROUND,
+  raidersOffEnemyGround,
   raidOnTheSettlement,
   seatRaiders,
   seatVehicleThreats,
@@ -62,11 +66,11 @@ export interface SettlementDefence {
   readonly available: readonly Entity[];
   readonly raid: Raider | null;
   readonly mapSorties: readonly { entity: Entity; state: MapAiDefenceState }[];
-  /** The computer seat's weighed zones; empty for a seat the map AI defends. */
-  readonly threat: SeatThreat;
   /** The computer seat's answers to unarmed intruders, applied by the defence system itself, since a
    *  leashed attack order has no command; the scouts it has no soldier for go to its militia. */
   readonly intruders: IntruderAnswers;
+  /** Where the seat's home army does not go; none for a seat the map AI defends. */
+  readonly enemyGround: EnemyGround;
 }
 
 /** The last plan per world, with everything it was derived from. The defence system and the computer
@@ -146,8 +150,10 @@ function deriveSettlementDefence(
   // whole home band in refused orders for as long as he stands there.
   const peace = peaceGroundFor(world, player);
   const raidable = peace === null ? raiders : raiders.filter((raider) => !peace.bars(raider.x, raider.y));
-  const guarded = autonomous ? computerGuard(world, ctx, terrain, player, owned, raidable) : owned;
-  const raid = raidOnTheSettlement(world, ctx, terrain, guarded, raidable);
+  const enemyGround = autonomous ? enemyGroundOf(world, ctx, terrain, player, owned) : NO_ENEMY_GROUND;
+  const answerable = raidersOffEnemyGround(enemyGround, raidable);
+  const guarded = autonomous ? computerGuard(world, ctx, terrain, player, owned, answerable) : owned;
+  const raid = raidOnTheSettlement(world, ctx, terrain, guarded, answerable);
   const threat = autonomous
     ? assessSeatThreat(
         world,
@@ -158,6 +164,7 @@ function deriveSettlementDefence(
         raiders,
         liveOffenders(world, player, ctx.tick),
         new Set([...marching, ...claimed, ...colonyGarrisons(world, player)]),
+        enemyGround,
       )
     : NO_THREAT;
   // A raid sends the whole free band, intruders among the raiders' targets.
@@ -233,11 +240,19 @@ function deriveSettlementDefence(
     available: raid === null ? without(free, answered.claimed) : [],
     raid,
     mapSorties,
-    threat,
     intruders: answered,
+    enemyGround,
     commands: [
       ...enlistOrders(world, ctx, player),
-      ...alarmOrders(world, ctx, terrain, owned, raiders, seatVehicleThreats(world, ctx, terrain, player)),
+      ...alarmOrders(
+        world,
+        ctx,
+        terrain,
+        owned,
+        raiders,
+        seatVehicleThreats(world, ctx, terrain, player),
+        enemyGround,
+      ),
       ...posts.commands,
       ...sortie,
     ],

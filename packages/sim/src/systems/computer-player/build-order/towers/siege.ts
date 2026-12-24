@@ -1,10 +1,10 @@
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import {
+  answerableRaid,
   type EnemyFire,
   enemyFire,
   enemyPosts,
-  raidOnTheSettlement,
   seatRaiders,
 } from '../../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../../context.js';
@@ -12,7 +12,7 @@ import type { SystemContext } from '../../../context.js';
 /** What the enemy's fighters mean for the seat's building this decision. */
 export interface Siege {
   /**
-   * Whether the seat is under attack: the defence's raid test ({@link raidOnTheSettlement}) finds an enemy
+   * Whether the seat is under attack: the defence's raid test ({@link answerableRaid}) finds an enemy
    * fighter inside some building's watch band, on ground its door reaches, with the alarm's stand-down
    * margin as hysteresis. One definition serves both, so the build order holds exactly while the seat has
    * a raid to go out at. A parked band inside a band draws the sortie, so the hold ends when that fight
@@ -35,7 +35,7 @@ export function seatSiege(
 ): Siege {
   const raiders = seatRaiders(world, ctx, terrain, player);
   return {
-    attacked: raidOnTheSettlement(world, ctx, terrain, owned, raiders) !== null,
+    attacked: answerableRaid(world, ctx, terrain, player, owned) !== null,
     underFire: enemyFire(raiders, enemyPosts(world, ctx, terrain, player)),
   };
 }

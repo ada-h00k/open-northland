@@ -103,7 +103,8 @@ export function threatWatchNodes(ctx: SystemContext, tribe: number | undefined):
  *
  * The alarm and the sortie read the same band on purpose. A raider inside the margins but outside the plain
  * reach holds the town in cover while standing where nothing indoors can shoot him, so he has to be
- * somebody the seat comes out at - otherwise one man shuts a settlement down for good.
+ * somebody the seat comes out at - otherwise one man shuts a settlement down for good. The alarm therefore
+ * reads the plain reach for one the seat leaves alone on his own town's ground (`enemy-ground.ts`).
  */
 export function watchBandOf(world: World, ctx: SystemContext, building: Entity): number {
   const watch =

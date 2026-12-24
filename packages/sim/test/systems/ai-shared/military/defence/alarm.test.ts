@@ -136,6 +136,9 @@ function shipOff(sim: Simulation, crew: number, offset = -INSIDE_BAND): Entity {
   return ship;
 }
 
+/** A foe's headquarters west of the seat's, nearer than it to the rim of the seat's watch. */
+const HIS_TOWN = { x: HQ.x - 44, y: HQ.y };
+
 /** Where a foe's crewman waits, far outside every band. */
 const AWAY = { x: HQ.x, y: HQ.y + 60 };
 
@@ -215,6 +218,26 @@ describe('ai defence alarm - margin', () => {
     ] as const) {
       const { sim, hq } = setup();
       catapultAt(sim, westBetween(sim, hq, lo, lo + 1));
+
+      expect(alarms(sim)).toEqual(rings ? [{ building: hq, enabled: true }] : []);
+    }
+  });
+
+  it("rings for a man in his own town only from the bow's plain reach, since nobody goes out at him", () => {
+    const watch = threatWatchNodes(ctxOf(setup().sim), VIKING);
+    for (const [lo, rings] of [
+      [watch - 1, true],
+      [watch, false],
+    ] as const) {
+      const { sim, hq } = setup();
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(sim.content, HQ_TYPE, VIKING),
+        ...HIS_TOWN,
+        owner: FOE,
+      });
+      sim.step();
+      foeOf(sim, SPEARMAN, westBetween(sim, hq, lo, lo + 1));
 
       expect(alarms(sim)).toEqual(rings ? [{ building: hq, enabled: true }] : []);
     }

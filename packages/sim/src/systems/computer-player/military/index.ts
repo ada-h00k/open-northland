@@ -17,6 +17,7 @@ import { type OperationEnv, runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
 import { siegeCrewOrders } from './siege-crew.js';
+import { strayRecallOrders, straysOf } from './strays.js';
 
 export { takeCensus } from '../../ai-shared/military/census.js';
 export {
@@ -66,7 +67,16 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   const terrain = ctx.terrain;
   if (terrain === undefined) return []; // mapless sim: no ground to march over
   const owned = homeBuildings(world, ctx, player);
-  const { army, available, raid } = planSettlementDefence(world, ctx, terrain, player, true);
+  const {
+    army,
+    available: unspent,
+    raid,
+    enemyGround,
+  } = planSettlementDefence(world, ctx, terrain, player, true);
+  const home = homeNodeOf(world, ctx, terrain, player);
+  const strays = home === null ? [] : straysOf(world, ctx, terrain, player, owned, enemyGround);
+  const strayed = new Set(strays);
+  const available = strays.length === 0 ? unspent : unspent.filter((e) => !strayed.has(e));
   const wave = marchingWave(world, ctx, player);
   const siege = siegeCrewOrders(
     world,
@@ -87,7 +97,10 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     if (siege.drafted.has(e)) continue;
     (isFitSoldier(world, ctx, e, waiting) ? fit : unfit).push(e);
   }
-  const env = operationEnvOf(world, ctx, terrain, player);
+  const env =
+    home === null
+      ? null
+      : { world, ctx, terrain, seat: player, home, orders: militaryOrdersOf(world, player) };
   // A raid takes its band before the muster sorts the rest, so no man is the muster's and a raid's.
   const raids = env === null ? null : runOperations(env, 'beforeCampaign', fit);
   const field = raids === null ? fit : fit.filter((e) => !raids.members.has(e));
@@ -106,11 +119,12 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   const assault = env === null ? null : runOperations(env, 'afterCampaign', []);
   // The men the campaign leaves standing at home this decision may go for armour, the rest to drill.
   const sent = orderedMen([...campaign, ...(assault?.commands ?? [])]);
-  const home = [...unfit, ...field].filter((e) => !sent.has(e));
+  const idle = [...unfit, ...field].filter((e) => !sent.has(e));
   // The men waiting for armour first, so the pieces go to the men held back for them.
-  const armour = armourFetchOrders(world, ctx, player, home);
+  const armour = armourFetchOrders(world, ctx, player, idle);
   const dressing = orderedMen(armour);
   return [
+    ...(home === null ? [] : strayRecallOrders(world, terrain, strays, home)),
     ...siege.commands,
     ...(raids?.commands ?? []),
     ...campaign,
@@ -125,29 +139,18 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
       ctx,
       terrain,
       owned,
-      home.filter((e) => !dressing.has(e)),
+      idle.filter((e) => !dressing.has(e)),
     ),
   ];
 }
 
-/** The seat's operations read its barracks door as home, else its start anchor in the map brief, so a
- *  band out when the barracks falls still comes back; none with neither. */
-function operationEnvOf(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  seat: number,
-): OperationEnv | null {
+/** Where the seat's men come home to: its barracks door, else its start anchor in the map brief, so a
+ *  band out when the barracks falls still comes back; null with neither. */
+function homeNodeOf(world: World, ctx: SystemContext, terrain: TerrainGraph, seat: number): NodeId | null {
   const barracks = seatBarracksOf(world, ctx, seat);
   const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
-  const home: NodeId | null =
-    barracks !== null
-      ? interactionCell(world, ctx, terrain, barracks)
-      : start === undefined
-        ? null
-        : terrain.nodeAtClamped(start.hx, start.hy);
-  if (home === null) return null;
-  return { world, ctx, terrain, seat, home, orders: militaryOrdersOf(world, seat) };
+  if (barracks !== null) return interactionCell(world, ctx, terrain, barracks);
+  return start === undefined ? null : terrain.nodeAtClamped(start.hx, start.hy);
 }
 
 const NONE_MARCHING: ReadonlySet<Entity> = new Set();
