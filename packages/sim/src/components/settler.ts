@@ -312,6 +312,17 @@ export function atomicElapsed(clock: Readonly<AtomicClockState>, tick: number): 
   return 'startedAt' in clock ? tick - clock.startedAt : clock.pendingElapsed;
 }
 
+/** The ticks into its clip a viewer draws `atomic` at, `elapsed` ticks after it started: a priest who kneels on
+ *  holds the middle of his, when he is down. */
+export function atomicPoseElapsed(
+  atomic: Pick<CurrentAtomicState, 'duration' | 'effect'>,
+  elapsed: number,
+): number {
+  return atomic.effect.kind === 'bless' && atomic.effect.kneelsOn === true
+    ? Math.floor(atomic.duration / 2)
+    : elapsed;
+}
+
 /** Start `atomic` on `settler` with its clock at `elapsed` ticks, replacing any it was running. Every
  *  atomic starts here or is re-armed through {@link paceAtomic}, so it runs at its performer's pace. */
 export function addCurrentAtomic(

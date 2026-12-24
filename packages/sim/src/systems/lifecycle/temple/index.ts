@@ -14,6 +14,7 @@ export {
   type BlessingGroup,
   blessedHitpointCeiling,
   finishBlessing,
+  hasMoreToBless,
   holdsBlessingOil,
   nextBlessingGroup,
   OIL_HITPOINTS,

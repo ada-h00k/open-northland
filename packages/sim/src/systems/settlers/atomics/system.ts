@@ -14,11 +14,11 @@ import {
 import type { Entity, World } from '../../../ecs/world.js';
 import type { System, SystemContext } from '../../context.js';
 import { religionAllowsClip } from '../../lifecycle/needs/religion.js';
-import { BLESSING_BEAT_TICKS, shareBlessing } from '../../lifecycle/temple/index.js';
 import { WHOLE_CLIP } from '../../progression/index.js';
 import { atomicClip, clipClockAt, eventTick, eventTickWithin } from '../../readviews/animations.js';
 import { trySettlerIdentity } from '../../readviews/index.js';
 import { prayerSiteAvailable } from '../../readviews/prayer-sites.js';
+import { advanceBlessing, staysKneeling } from './blessing.js';
 import { applyEffect } from './effects/apply.js';
 import {
   applyPendingHitReactions,
@@ -153,9 +153,7 @@ function advanceAtomic(
   emitAtomicSoundCues(world, ctx, e, running, before, played, clip);
 
   if (elapsed < duration) {
-    if (running.effect.kind === 'bless' && elapsed % BLESSING_BEAT_TICKS === 0) {
-      shareBlessing(world, ctx, e, elapsed === BLESSING_BEAT_TICKS);
-    }
+    if (running.effect.kind === 'bless') advanceBlessing(world, ctx, e, running.effect, elapsed, duration);
     return;
   }
   const completedAtomicId = running.atomicId;
@@ -175,6 +173,7 @@ function advanceAtomic(
   }
   const extracted = applyEffect(world, ctx, e, atomic);
   ctx.events.emit({ kind: 'atomicCompleted', entity: e, atomicId: completedAtomicId });
+  if (atomic.effect.kind === 'bless' && staysKneeling(world, ctx, e)) return;
   // A pickup lifts a unit a bend and plays its clip again for the units left.
   if (atomic.effect.kind === 'pickup' && extracted !== undefined && extracted > 0) {
     atomic.effect = { ...atomic.effect, amount: extracted };

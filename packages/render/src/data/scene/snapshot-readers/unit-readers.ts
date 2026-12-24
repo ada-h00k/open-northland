@@ -6,7 +6,7 @@ import {
   type PersonView,
   PLACED_SCALE_FULL_PCT,
 } from '@open-northland/data';
-import { ONE } from '@open-northland/sim';
+import { ONE, components as simComponents } from '@open-northland/sim';
 import { readNumField, readNumFieldOrNull } from '../../snapshot/index.js';
 import type { SpriteState } from '../draw-item.js';
 
@@ -25,6 +25,16 @@ export function readAtomicElapsed(
   return startedAt === null
     ? readNumFieldOrNull(components, 'AtomicClock', 'pendingElapsed')
     : tick - startedAt;
+}
+
+/** The ticks into its clip the running atomic is drawn at, `elapsed` ticks after it started. */
+export function readAtomicPoseElapsed(
+  components: Readonly<Record<string, unknown>>,
+  elapsed: number,
+): number {
+  const atomic = components.CurrentAtomic as Partial<simComponents.CurrentAtomicState> | undefined;
+  if (atomic?.effect === undefined || atomic.duration === undefined) return elapsed;
+  return simComponents.atomicPoseElapsed({ duration: atomic.duration, effect: atomic.effect }, elapsed);
 }
 
 /** The running atomic's length in ticks (`CurrentAtomic.duration`), or `null` when not mid-atomic. */

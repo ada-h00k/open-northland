@@ -173,8 +173,8 @@ function spotsOfOtherPriests(
   return spots;
 }
 
-/** Whether a priest with oil who walks nowhere is blessing: he kneels, or stands in the open between two
- *  kneels, which part for a tick. */
+/** Whether a priest with oil who walks nowhere is blessing: he kneels, or has just reached the men he will
+ *  kneel among. */
 function kneels(world: World, priest: Entity): boolean {
   const atomic = world.tryGet(priest, CurrentAtomic);
   if (atomic !== undefined) return atomic.effect.kind === 'bless';
@@ -318,35 +318,51 @@ export function takeBlessingOil(world: World, priest: Entity, temple: Entity, hi
   world.add(priest, BlessingOil, { hitpointsLeft: left + units * OIL_HITPOINTS });
 }
 
+/** The people within `range` map points of `here`. */
+function* peopleWithin(world: World, here: HalfCellNode, range: number): Generator<Entity> {
+  const byNode = settlersByNode(world);
+  for (let hy = here.hy - range; hy <= here.hy + range; hy++) {
+    const right = rowReachRight(here, hy, range);
+    for (let hx = rowReachLeft(here, hy, range); hx <= right; hx++) {
+      for (const e of byNode.at(hx, hy)) if (world.has(e, Person) && world.has(e, Health)) yield e;
+    }
+  }
+}
+
 /**
  * One share of the blessing `priest` kneels at: every person of his player and its allies within
  * {@link BLESSING_RADIUS} heals a little past the max and gains some religion, civilians among them (owner
  * ruling), and his oil pays for the hitpoints. A share that costs more than he holds is still given whole; the
- * next unit makes it up. Two priests in reach of a man heal him twice. The first share of a kneel `shows`.
+ * next unit makes it up. Two priests in reach of a man heal him twice. The first share of a clip `shows`.
  */
 export function shareBlessing(world: World, ctx: SystemContext, priest: Entity, shows: boolean): void {
   const player = ownerOf(world, priest);
   if (player === undefined || !holdsBlessingOil(world, priest)) return;
-  const here = nodeOf(world, priest);
-  const byNode = settlersByNode(world);
   let spent = 0;
-  for (let hy = here.hy - BLESSING_RADIUS; hy <= here.hy + BLESSING_RADIUS; hy++) {
-    const right = rowReachRight(here, hy, BLESSING_RADIUS);
-    for (let hx = rowReachLeft(here, hy, BLESSING_RADIUS); hx <= right; hx++) {
-      for (const e of byNode.at(hx, hy)) {
-        if (!world.has(e, Person) || !world.has(e, Health) || isMonster(world, e)) continue;
-        if (!blesses(world, player, ownerOf(world, e))) continue;
-        const healed = bless(world, ctx, e, BLESSING_HITPOINTS, BLESSING_PIETY_UNITS);
-        if (healed <= 0) continue;
-        spent += healed;
-        if (shows) ctx.events.emit({ kind: 'blessed', entity: e, priest });
-      }
-    }
+  for (const e of peopleWithin(world, nodeOf(world, priest), BLESSING_RADIUS)) {
+    if (isMonster(world, e) || !blesses(world, player, ownerOf(world, e))) continue;
+    const healed = bless(world, ctx, e, BLESSING_HITPOINTS, BLESSING_PIETY_UNITS);
+    if (healed <= 0) continue;
+    spent += healed;
+    if (shows) ctx.events.emit({ kind: 'blessed', entity: e, priest });
   }
   if (spent > 0) world.mut(priest, BlessingOil).hitpointsLeft -= spent;
 }
 
-/** The last share of a kneel, which counts as a piece of work. */
+/** Whether `priest` holds oil and a soldier in his circle will still want healing after the next share. */
+export function hasMoreToBless(world: World, ctx: SystemContext, priest: Entity): boolean {
+  const player = ownerOf(world, priest);
+  if (player === undefined || !holdsBlessingOil(world, priest)) return false;
+  for (const e of peopleWithin(world, nodeOf(world, priest), BLESSING_RADIUS)) {
+    const health = world.get(e, Health);
+    if (health.hitpoints <= 0 || blessedHitpointCeiling(health.max) - health.hitpoints <= BLESSING_HITPOINTS)
+      continue;
+    if (blesses(world, player, ownerOf(world, e)) && isSought(world, ctx, e)) return true;
+  }
+  return false;
+}
+
+/** The last share of a clip, which counts as a piece of work. */
 export function finishBlessing(world: World, ctx: SystemContext, priest: Entity): void {
   shareBlessing(world, ctx, priest, false);
   grantProfessionExperience(world, ctx, priest);

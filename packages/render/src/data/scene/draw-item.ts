@@ -132,8 +132,8 @@ export interface DrawItem extends Readonly<StaticDrawFields> {
   /** For an `acting` sprite: the ticks of its clip's own clock the atomic spans when they differ from
    *  {@link atomicDuration} (`CurrentAtomic.clipTicks`): the clip then plays faster or slower to fit. */
   readonly atomicClipTicks?: number;
-  /** For a body frozen solid: the tick the clip it holds began, which its stopped {@link elapsed} no
-   *  longer tells. */
+  /** For a body frozen solid or a priest who kneels on: the tick the clip it holds began, which its stopped
+   *  {@link elapsed} no longer tells. */
   readonly clipStart?: number;
   /** For a settler: frost points on the body as of {@link frostTick}, 0..`FROST_FULL`. */
   readonly frost?: number;

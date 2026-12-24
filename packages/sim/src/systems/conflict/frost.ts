@@ -2,6 +2,7 @@ import {
   AtomicClock,
   addCurrentAtomic,
   atomicElapsed,
+  atomicPoseElapsed,
   CurrentAtomic,
   FROST_AFTER_THAW,
   FROST_FULL,
@@ -46,7 +47,7 @@ export function chill(world: World, ctx: SystemContext, e: Entity, points: numbe
         ? {
             pose: {
               atomicId: running.atomicId,
-              elapsed: atomicElapsed(clock, ctx.tick),
+              elapsed: atomicPoseElapsed(running, atomicElapsed(clock, ctx.tick)),
               duration: running.duration,
               ...(running.clipTicks !== undefined ? { clipTicks: running.clipTicks } : {}),
             },

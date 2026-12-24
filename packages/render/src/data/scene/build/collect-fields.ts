@@ -16,6 +16,7 @@ import {
   readAtomicClipTicks,
   readAtomicDuration,
   readAtomicElapsed,
+  readAtomicPoseElapsed,
   readBehaviourGhost,
   readBehaviourGlow,
   readBerryBushGfxIndex,
@@ -63,7 +64,9 @@ export function assignSettlerFields(
     item.atomicId = actingAtomic;
     // The clock only rides with the atomic: a stale `CurrentAtomic` must not leave an orphan elapsed.
     const elapsed = readAtomicElapsed(components, tick);
-    if (elapsed !== null) item.elapsed = elapsed;
+    const drawn = elapsed === null ? null : readAtomicPoseElapsed(components, elapsed);
+    if (drawn !== null) item.elapsed = drawn;
+    if (elapsed !== null && drawn !== elapsed) item.clipStart = tick - elapsed;
     const duration = readAtomicDuration(components);
     if (duration !== null) item.atomicDuration = duration;
     const clipTicks = readAtomicClipTicks(components);

@@ -35,6 +35,7 @@ export {
   readAtomicClipTicks,
   readAtomicDuration,
   readAtomicElapsed,
+  readAtomicPoseElapsed,
   readAtomicTargetEntity,
   readBehaviourGhost,
   readBehaviourGlow,

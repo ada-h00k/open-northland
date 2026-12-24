@@ -2,10 +2,15 @@ import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   AiControl,
+  AtomicClock,
+  atomicElapsed,
   BlessingOil,
   Building,
   Carrying,
+  CurrentAtomic,
   computerModuleEnables,
+  DefenceMode,
+  DeferredOrder,
   Engagement,
   Health,
   JobAssignment,
@@ -160,7 +165,7 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) > HUMAN_HITPOINTS)).not.toBeNull();
     expect(hp(sim, soldier)).toBe(HUMAN_HITPOINTS + BLESSING_HITPOINTS);
     const ticks = runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) === CEILING);
-    // The first share has landed, and a tick parts one kneel from the next.
+    // The first share has landed, and he gives the last ones as he rises.
     expect(ticks).toBeGreaterThanOrEqual((HEALING_SECONDS - 1) * BLESSING_BEAT_TICKS);
     expect(ticks).toBeLessThan((HEALING_SECONDS + 2) * BLESSING_BEAT_TICKS);
 
@@ -172,6 +177,68 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     for (let i = 0; i < 20 * TICKS_PER_SECOND; i++) sim.step();
     expect(sim.world.get(priest, BlessingOil).hitpointsLeft).toBe(OIL_HITPOINTS - spent);
     expect(sim.checkInvariants()).toEqual([]);
+  });
+
+  /** A priest at his blessing of one soldier, two clips in, and what he does from there. */
+  function kneeling() {
+    const sim = fresh();
+    const temple = templeWith(sim, 1);
+    const priest = priestOf(sim, temple);
+    const soldier = personAt(sim, SOLDIER, NEAR.hx, NEAR.hy);
+    const blessing = () => {
+      const effect = sim.world.tryGet(priest, CurrentAtomic)?.effect;
+      return effect?.kind === 'bless' ? effect : undefined;
+    };
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => blessing()?.kneelsOn === true)).not.toBeNull();
+    for (let i = 0; i < BLESS_TICKS; i++) sim.step();
+    return { sim, temple, priest, soldier, blessing };
+  }
+
+  it('stays on his knees until the soldier is whole, then rises before he leaves', () => {
+    const { sim, soldier, blessing } = kneeling();
+    let risesAt: number | undefined;
+    const ticks = runUntil(sim, ONE_BLESSING_SECONDS, () => {
+      if (blessing()?.kneelsOn === false) risesAt ??= sim.tick;
+      return blessing() === undefined;
+    });
+    expect(ticks).not.toBeNull();
+    expect(hp(sim, soldier)).toBe(CEILING);
+    expect(sim.tick - (risesAt ?? 0)).toBe(BLESSING_BEAT_TICKS);
+  });
+
+  it.each<[string, (at: ReturnType<typeof kneeling>) => void]>([
+    [
+      'an order',
+      ({ sim, priest }) =>
+        sim.enqueueSetup({ kind: 'moveUnit', entity: priest, x: TEMPLE_AT.hx, y: TEMPLE_AT.hy + 20 }),
+    ],
+    ['an alarm', ({ sim, temple }) => sim.world.add(temple, DefenceMode, {})],
+    ['the loss of his temple', ({ sim, temple }) => sim.world.destroy(temple)],
+  ])('rises from his knees at %s', (_, call) => {
+    const at = kneeling();
+    call(at);
+    let rose = false;
+    const ticks = runUntil(at.sim, 10, () => {
+      rose ||= at.blessing()?.kneelsOn === false;
+      return at.blessing() === undefined;
+    });
+    expect(ticks).not.toBeNull();
+    expect(rose).toBe(true);
+    expect(hp(at.sim, at.soldier)).toBeLessThan(CEILING);
+  });
+
+  it('rises for an order that comes after he settled on another clip', () => {
+    const { sim, priest, blessing } = kneeling();
+    // The last beat of a clip, where he has already chosen to kneel on.
+    const elapsedIs = (ticks: number) => () =>
+      atomicElapsed(sim.world.get(priest, AtomicClock), sim.tick) === ticks;
+    expect(runUntil(sim, 10, elapsedIs(BLESS_TICKS - 2))).not.toBeNull();
+    sim.enqueueSetup({ kind: 'moveUnit', entity: priest, x: TEMPLE_AT.hx, y: TEMPLE_AT.hy + 20 });
+    sim.step();
+    expect(sim.world.has(priest, DeferredOrder)).toBe(true);
+    sim.step();
+    expect(blessing()?.kneelsOn).toBe(false);
+    expect(runUntil(sim, 2, () => blessing() === undefined)).toBe(BLESSING_BEAT_TICKS);
   });
 
   it('sends one priest out of three with the oil his group lacks, two units at most', () => {

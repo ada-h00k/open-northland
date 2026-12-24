@@ -63,7 +63,7 @@ function blesserOf(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: Sna
   );
   if (byTemple) return 'temple';
   const byPriest = entitiesWith(snapshot, 'BlessingOil').some(
-    (priest) => kneelsToBless(snapshot, priest) && reaches(priest, systems.BLESSING_RADIUS),
+    (priest) => kneelsToBless(priest) && reaches(priest, systems.BLESSING_RADIUS),
   );
   return byPriest ? 'priest' : null;
 }

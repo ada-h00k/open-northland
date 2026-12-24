@@ -485,7 +485,7 @@ export type SimEvent =
       readonly goodType: number;
     }
   | {
-      /** `priest` gave the first share of a kneel of his blessing this tick, which healed `entity`. */
+      /** `priest`, at his blessing, gave the first share of a run of his clip this tick, which healed `entity`. */
       readonly kind: 'blessed';
       readonly entity: Entity;
       readonly priest: Entity;

@@ -69,6 +69,30 @@ describe('buildSpriteScene - settler stance & component reads', () => {
     expect(byRef(3)?.elapsed).toBe(6); // the atomic's tick clock, which drives the animation cadence
   });
 
+  it('holds a priest who kneels on down through the start and the end of his clip', () => {
+    const TICK = 100;
+    const DURATION = 60;
+    const drawnAt = (elapsed: number, kneelsOn: boolean) =>
+      buildSpriteScene(
+        snapshotOf(
+          [
+            entity(1, 0, 0, {
+              Settler: { tribe: 0 },
+              CurrentAtomic: {
+                atomicId: 19,
+                duration: DURATION,
+                effect: { kind: 'bless', temple: 2, kneelsOn },
+              },
+              AtomicClock: { startedAt: TICK - elapsed },
+            }),
+          ],
+          TICK,
+        ),
+      )[0]?.elapsed;
+    expect([0, 48, DURATION - 1].map((elapsed) => drawnAt(elapsed, true))).toEqual([30, 30, 30]);
+    expect([0, 48, DURATION - 1].map((elapsed) => drawnAt(elapsed, false))).toEqual([0, 48, DURATION - 1]);
+  });
+
   it('reads a between-paths settler (MoveGoal / pending PathRequest) as moving, not a stutter', () => {
     // A chaser re-issuing its route drops PathFollow for a tick while it still holds a MoveGoal or a
     // fresh PathRequest: reading that gap as `idle` snaps the walk animation to the standing pose each

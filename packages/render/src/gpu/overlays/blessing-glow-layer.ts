@@ -10,9 +10,9 @@ import { additiveLight } from './additive-light.js';
 import { retireUndrawn } from './retained-pool.js';
 
 /**
- * A priest's blessing: with every kneel one faint golden ring runs out over the ground from his feet to the
- * edge of what the blessing reaches, and everyone it heals warms in a soft light as the ring passes, with a few
- * motes rising. Our own effect, kept quiet, since a priest kneels on for minutes: the original draws its
+ * A priest's blessing: every few seconds he kneels one faint golden ring runs out over the ground from his feet
+ * to the edge of what the blessing reaches, and everyone it heals warms in a soft light as the ring passes, with
+ * a few motes rising. Our own effect, kept quiet, since a priest kneels on for minutes: the original draws its
  * blessing nowhere. Extents in world px at zoom 1 and times in sim ticks, authored by eye.
  */
 

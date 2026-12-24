@@ -82,8 +82,9 @@ export type AtomicEffect =
    *  `piety`. */
   | { readonly kind: 'pray' }
   /** A priest kneels to bless the people around him, who heal a share every second he does, spending the oil he
-   *  took from `temple` (`lifecycle/temple/blessing.ts`). */
-  | { readonly kind: 'bless'; readonly temple: Entity }
+   *  took from `temple` (`lifecycle/temple/blessing.ts`). `kneelsOn` while he stays down from the end of one clip
+   *  into the next. */
+  | { readonly kind: 'bless'; readonly temple: Entity; readonly kneelsOn?: boolean }
   /** The settler runs one drill repetition inside a barracks, charged against the errand's remaining
    *  drill time. Nothing else accrues: the TRAINING bucket grants no experience. */
   | { readonly kind: 'exercise' }
