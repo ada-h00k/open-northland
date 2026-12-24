@@ -91,7 +91,8 @@ export async function bakeIconPage(
   if (blob === null) return null;
   const image = new Image();
   image.src = URL.createObjectURL(blob);
-  // A page that fails to decode here is left for the ring's own style to load.
-  await image.decode().catch(() => undefined);
+  // Not awaited: the game's boot waits for this page, and a hidden tab may decode nothing until it is shown.
+  // One that fails is left for the ring's own style to load.
+  void image.decode().catch(() => undefined);
   return { url: image.src, image, width, height, pagePxPerCanvasPx: ss / scale, cells };
 }
