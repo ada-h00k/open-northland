@@ -1,5 +1,6 @@
 import { CanvasSource, Rectangle, Texture, type TextureSource } from 'pixi.js';
 import type { AtlasFrame } from '../../data/sprites/index.js';
+import { BakeBudget, BUILDING_PIXELS_PER_FRAME } from '../textures/bake-budget.js';
 import { readable2dContext } from '../textures/drawable-resource.js';
 import { readFrameRgba } from '../textures/recoloured-pages.js';
 import { analyseFoot, type FootAnalysis } from './foot-analysis.js';
@@ -11,10 +12,6 @@ const RGBA = 4;
 /** Overlay bytes retained on the GPU across every frame and ground, plus as much again in CPU canvas
  *  copies. Past it a new foot draws as the original: evicting could strand a pooled sprite. */
 const MAX_GPU_BYTES = 32 * 1024 * 1024;
-/** Frame pixels one budgeted frame may analyse and bake. A bake is synchronous, so without a ceiling
- *  switching the enhancement on over a settled town would bake every visible foot at once. A frame's first
- *  bake always runs, so a backlog always drains. */
-const MAX_BAKE_PIXELS_PER_FRAME = 256 * 256;
 
 /** What one feet position of a frame drew with. */
 interface Spot {
@@ -52,31 +49,14 @@ export class GroundedFootCache {
   /** Per frame, by {@link FootGround.key}; owns the textures. */
   private readonly baked = new Map<AtlasFrame, Map<string, GroundedOverlays | null>>();
   private gpuBytes = 0;
-  private framePixels = 0;
-  /** Whether the open frame is held to {@link MAX_BAKE_PIXELS_PER_FRAME}. */
-  private budgeted = false;
-  private deferred = false;
-  /** Requests a spent budget turned away, ever; see {@link SoftShadowCache.deferrals}. */
-  deferrals = 0;
+  /** Spent by a frame's analysis and again by its bake. */
+  readonly budget = new BakeBudget(BUILDING_PIXELS_PER_FRAME);
   // The last spot asked for: a body and its two overlays ask for the same one in a row.
   private lastFrame: AtlasFrame | null = null;
   private lastScale = 0;
   private lastX = 0;
   private lastY = 0;
   private lastOverlays: GroundedOverlays | null = null;
-
-  /** Whether the frame just drawn ran out of bake budget, so some feet still draw plain and need asking
-   *  again. */
-  get deferredBakes(): boolean {
-    return this.deferred;
-  }
-
-  /** Opens a drawn frame; an unbudgeted one bakes every foot it asks for. */
-  beginFrame(budgeted: boolean): void {
-    this.budgeted = budgeted;
-    this.framePixels = 0;
-    this.deferred = false;
-  }
 
   /** The ground the feet take their colours from; null draws every foot as the original. */
   setGround(ground: GroundColours | null): void {
@@ -156,7 +136,7 @@ export class GroundedFootCache {
   ): GroundedOverlays | null | undefined {
     let analysis = this.analyses.get(frame);
     if (analysis === undefined) {
-      if (!this.spend(frame.width * frame.height)) return undefined;
+      if (!this.budget.spend(frame.width * frame.height)) return undefined;
       const pixels = readFrameRgba(source, frame);
       analysis = pixels === null ? null : analyseFoot(pixels, frame.width, 0, 0, frame.width, frame.height);
       this.analyses.set(frame, analysis);
@@ -171,7 +151,7 @@ export class GroundedFootCache {
     }
     const known = byGround.get(underFoot.key);
     if (known !== undefined) return known;
-    if (!this.spend(frame.width * frame.height)) return undefined;
+    if (!this.budget.spend(frame.width * frame.height)) return undefined;
     const overlays = this.bake(frame, analysis, underFoot);
     byGround.set(underFoot.key, overlays);
     return overlays;
@@ -192,16 +172,6 @@ export class GroundedFootCache {
     }
     this.gpuBytes += bytes;
     return { shade: shadeOverlay, cover: coverOverlay };
-  }
-
-  private spend(pixels: number): boolean {
-    if (this.budgeted && this.framePixels > 0 && this.framePixels + pixels > MAX_BAKE_PIXELS_PER_FRAME) {
-      this.deferred = true;
-      this.deferrals++;
-      return false;
-    }
-    this.framePixels += pixels;
-    return true;
   }
 
   private forgetSpots(): void {

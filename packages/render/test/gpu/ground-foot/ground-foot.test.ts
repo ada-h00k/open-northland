@@ -9,8 +9,8 @@ import { FOOT_OVERLAY_STRIPS, GroundedFootCache } from '../../../src/gpu/ground-
 import { LayerBinder } from '../../../src/gpu/sprite-pool/bind-layers.js';
 import type { ResolvedLayer } from '../../../src/gpu/sprite-pool/layers/resolved-layer.js';
 import { createPooled } from '../../../src/gpu/sprite-pool/pooled-entity.js';
+import { BakeBudget } from '../../../src/gpu/textures/bake-budget.js';
 import * as drawable from '../../../src/gpu/textures/drawable-resource.js';
-import { SoftShadowCache } from '../../../src/gpu/textures/soft-shadow-cache.js';
 import { TextureCache } from '../../../src/gpu/textures/texture-cache.js';
 
 afterEach(() => {
@@ -117,13 +117,14 @@ describe('GroundedFootCache', () => {
 
 describe('TextureCache ground switch', () => {
   it('opens only its first frame unbudgeted', () => {
-    const feet = vi.spyOn(GroundedFootCache.prototype, 'beginFrame');
-    const shadows = vi.spyOn(SoftShadowCache.prototype, 'beginFrame');
+    const opened = vi.spyOn(BakeBudget.prototype, 'beginFrame');
     const cache = new TextureCache();
     cache.beginFrame();
     cache.beginFrame();
-    expect(feet.mock.calls).toEqual([[false], [true]]);
-    expect(shadows.mock.calls).toEqual([[false], [true]]);
+    const budgeted = opened.mock.calls.map(([on]) => on);
+    const caches = budgeted.length / 2;
+    expect(budgeted.slice(0, caches)).not.toContain(true);
+    expect(budgeted.slice(caches)).not.toContain(false);
   });
 });
 
@@ -177,6 +178,35 @@ describe('grounded bind', () => {
       [true, parts.body],
       [true, parts.cover],
     ]);
+  });
+});
+
+describe('a body waiting for its ground', () => {
+  it.each([
+    ['is not sharpened while the sunk one is on its way', true],
+    ['is sharpened where no sunk one is coming', false],
+  ])('%s', (_, coming) => {
+    const cache = new TextureCache();
+    let deferrals = 0;
+    vi.spyOn(cache, 'deferrals', 'get').mockImplementation(() => deferrals);
+    vi.spyOn(cache, 'groundedPart').mockImplementation(() => {
+      if (coming) deferrals++;
+      return null;
+    });
+    const standIn = new Texture();
+    const sharpened = new Texture();
+    vi.spyOn(cache, 'groundedStandIn').mockReturnValue(standIn);
+    vi.spyOn(cache, 'getBuilding').mockReturnValue(sharpened);
+    const pe = createPooled('building', undefined);
+    const source = new TextureSource({ width: W, height: H });
+    new LayerBinder(cache, undefined).bind(
+      pe,
+      { ref: 1, kind: 'building', x: 10, y: 50, depth: 0 },
+      [{ source, frame: FRAME, scale: 1, groundFoot: 'body' }],
+      { camera: { offsetX: 0, offsetY: 0 }, screenW: 800, screenH: 600, enhancedSampling: true },
+      1,
+    );
+    expect((pe.sprites[0] as Sprite).texture).toBe(coming ? standIn : sharpened);
   });
 });
 

@@ -69,18 +69,18 @@ describe('construction-stage shadows', () => {
     const right: AtlasFrame = { ...left, x: SIDE };
     const reads = vi.spyOn(wide, 'readBox');
     const cache = new StageShadowCache();
-    cache.beginFrame(true);
+    cache.budget.beginFrame(true);
     const first = cache.get(wide, left, 255, true, 1);
     const standIn = cache.get(wide, right, 255, true, 1);
     // The turned-away frame read its texels for its hard bake only, not for a softened coverage.
     expect(reads).toHaveBeenCalledTimes(2);
     expect(first?.trim?.x).toBe(-SHADOW_BLUR_PADDING);
-    expect(cache.deferrals).toBe(1);
+    expect(cache.budget.deferrals).toBe(1);
     expect(standIn).not.toBeNull();
     expect(cache.get(wide, right, 255, false, 1)).toBe(standIn);
-    cache.beginFrame(true);
+    cache.budget.beginFrame(true);
     expect(cache.get(wide, right, 255, true, 2)?.trim?.x).toBe(-SHADOW_BLUR_PADDING);
-    expect(cache.deferrals).toBe(1);
+    expect(cache.budget.deferrals).toBe(1);
     cache.clear();
   });
 });

@@ -1,6 +1,7 @@
 import { CanvasSource, Rectangle, Texture, type TextureSource } from 'pixi.js';
 import type { AtlasFrame } from '../../data/sprites/index.js';
 import { isPixelArtSource, markMagnifiedTexture } from '../pixel-art/registry.js';
+import { BakeBudget, BUILDING_PIXELS_PER_FRAME } from './bake-budget.js';
 import { isDrawableResource, readable2dContext } from './drawable-resource.js';
 import { setPageSampling } from './page-sampling.js';
 import { drawFrameInto, frameImageData, RecolouredPageSource } from './recoloured-pages.js';
@@ -8,10 +9,6 @@ import { drawFrameInto, frameImageData, RecolouredPageSource } from './recoloure
 const PADDING = 2;
 const MAX_GPU_BYTES = 32 * 1024 * 1024;
 const MAX_FRAME_PIXELS = 1024 * 1024;
-/** Pixels one budgeted frame may bake. A bake is synchronous, so without a ceiling a jump to a town not
- *  seen before would bake every building in it at once. A frame's first bake always runs, so a backlog
- *  always drains. */
-const MAX_BAKE_PIXELS_PER_FRAME = 256 * 256;
 
 /** Side of the opaque neighbourhood a pixel must fill before it is sharpened at all. */
 const SHARPEN_WINDOW = 5;
@@ -113,27 +110,9 @@ export class BuildingTextureCache {
   private readonly pixelArtBakes = new WeakSet<TextureSource>();
   private unavailable = new WeakSet<AtlasFrame>();
   private gpuBytes = 0;
-  private framePixels = 0;
-  /** Whether the open frame is held to {@link MAX_BAKE_PIXELS_PER_FRAME}. */
-  private budgeted = false;
-  private deferred = false;
-  /** Requests a spent budget turned away, ever; see {@link SoftShadowCache.deferrals}. */
-  deferrals = 0;
+  readonly budget = new BakeBudget(BUILDING_PIXELS_PER_FRAME);
 
   constructor(private readonly bake: BuildingBake = { enhanced: true }) {}
-
-  /** Whether the frame just drawn ran out of bake budget, so some buildings still draw a stand-in and
-   *  need asking again. */
-  get deferredBakes(): boolean {
-    return this.deferred;
-  }
-
-  /** Opens a drawn frame; an unbudgeted one bakes every building it asks for. */
-  beginFrame(budgeted: boolean): void {
-    this.budgeted = budgeted;
-    this.framePixels = 0;
-    this.deferred = false;
-  }
 
   /** The bake of `frame` when an earlier request made one. */
   made(frame: AtlasFrame): Texture | undefined {
@@ -160,18 +139,12 @@ export class BuildingTextureCache {
       this.unavailable.add(frame);
       return null;
     }
-    const pixels = width * height;
-    if (this.budgeted && this.framePixels > 0 && this.framePixels + pixels > MAX_BAKE_PIXELS_PER_FRAME) {
-      this.deferred = true;
-      this.deferrals++;
-      return null;
-    }
+    if (!this.budget.spend(width * height)) return null;
     const ctx = readable2dContext(width, height);
     if (ctx === null) {
       this.unavailable.add(frame);
       return null;
     }
-    this.framePixels += pixels;
     try {
       if (!this.paint(ctx, source, frame, width, height)) {
         this.unavailable.add(frame);

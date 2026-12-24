@@ -2,6 +2,7 @@ import { SHADOW_ALPHA } from '@open-northland/formats/atlas/bake';
 import { CanvasSource, Rectangle, Texture, type TextureSource } from 'pixi.js';
 import type { AtlasFrame } from '../../data/sprites/index.js';
 import { markMagnifiedTexture, markShadowTexture } from '../pixel-art/registry.js';
+import { BakeBudget } from './bake-budget.js';
 import { readable2dContext } from './drawable-resource.js';
 import { setPageSampling } from './page-sampling.js';
 import { RecolouredPageSource } from './recoloured-pages.js';
@@ -35,16 +36,8 @@ export class StageShadowCache {
   private readonly bakes = new Map<AtlasFrame, Map<number, RevealBake>>();
   private readonly coverages = new Map<AtlasFrame, SoftStageCoverage>();
   private coverageBytes = 0;
-  /** The per-frame ceiling binds only a frame its owner opens as budgeted, as the soft silhouettes'. */
-  private budgeted = false;
-  private frameTaps = 0;
-  /** Soft bakes a spent budget turned away, ever, each drawn hard meanwhile. */
-  deferrals = 0;
-
-  beginFrame(budgeted: boolean): void {
-    this.budgeted = budgeted;
-    this.frameTaps = 0;
-  }
+  /** A soft bake it turns away is drawn hard meanwhile. */
+  readonly budget = new BakeBudget(SOFT_TAPS_PER_FRAME);
 
   /** Null where the page holds no palette indices to read the thresholds from, or nothing can bake. */
   get(
@@ -72,11 +65,7 @@ export class StageShadowCache {
     if (soft) {
       const taps =
         this.coverages.get(frame)?.costTo(q) ?? SoftStageCoverage.firstCost(frame.width, frame.height);
-      if (this.budgeted && this.frameTaps > 0 && this.frameTaps + taps > SOFT_TAPS_PER_FRAME) {
-        this.deferrals++;
-        return this.get(page, frame, threshold, false, frameStamp);
-      }
-      this.frameTaps += taps;
+      if (!this.budget.spend(taps)) return this.get(page, frame, threshold, false, frameStamp);
       texture = bakeSoft(this.coverageOf(page, frame), frame, q);
     } else {
       texture = bakeHard(page, frame, q);

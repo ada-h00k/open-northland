@@ -68,6 +68,15 @@ export class TextureCache {
   private deferralsBefore = 0;
   private readonly softShadows = new SoftShadowCache();
   private readonly stageShadows = new StageShadowCache();
+  /** The budgets a frame after the first rations; {@link standIns} bake whatever they are asked for. */
+  private readonly budgets = [
+    this.softShadows,
+    this.groundedFeet,
+    this.stageShadows,
+    this.buildings,
+    this.groundedEnhanced,
+    this.groundedPlain,
+  ].map((cache) => cache.budget);
   private readonly erasedFrames = new ErasedFrameCache();
   private useSoftShadows = false;
   private revision = 0;
@@ -131,14 +140,9 @@ export class TextureCache {
   /** Bake requests a spent budget has turned away so far. A bind that saw it grow drew a stand-in (a
    *  hard silhouette, a plain foot or body) and should ask again next frame. */
   get deferrals(): number {
-    return (
-      this.softShadows.deferrals +
-      this.groundedFeet.deferrals +
-      this.stageShadows.deferrals +
-      this.buildings.deferrals +
-      this.groundedEnhanced.deferrals +
-      this.groundedPlain.deferrals
-    );
+    let turnedAway = 0;
+    for (const budget of this.budgets) turnedAway += budget.deferrals;
+    return turnedAway;
   }
 
   /** Opens a frame. The first frame bakes everything it shows, so a map opens with its soft shadows and
@@ -148,19 +152,18 @@ export class TextureCache {
   beginFrame(): void {
     // A deferred stage shadow or enhanced body is a building's, which the sprite pool retries itself
     // through `deferrals`; a map object stands on a plain one.
-    if (this.softShadows.deferredBakes || this.groundedFeet.deferredBakes || this.groundedPlain.deferredBakes)
+    if (
+      this.softShadows.budget.deferred ||
+      this.groundedFeet.budget.deferred ||
+      this.groundedPlain.budget.deferred
+    )
       this.retry++;
     // A frame that turned nothing away ends the wait the stand-ins were made for.
     if (this.deferrals === this.deferralsBefore) this.standIns.forget();
     this.deferralsBefore = this.deferrals;
     const budgeted = this.framesBegun > 0;
     this.framesBegun++;
-    this.softShadows.beginFrame(budgeted);
-    this.groundedFeet.beginFrame(budgeted);
-    this.stageShadows.beginFrame(budgeted);
-    this.buildings.beginFrame(budgeted);
-    this.groundedEnhanced.beginFrame(budgeted);
-    this.groundedPlain.beginFrame(budgeted);
+    for (const budget of this.budgets) budget.beginFrame(budgeted);
   }
 
   /** Set before the first view of a recoloured frame is minted: every such view names this LUT. */
@@ -399,10 +402,12 @@ export class TextureCache {
   }
 
   getBuilding(source: TextureSource, frame: AtlasFrame): Texture {
-    const deferrals = this.buildings.deferrals;
+    const deferrals = this.buildings.budget.deferrals;
     const baked = this.buildings.get(source, frame);
     if (baked !== null) return baked;
-    return this.buildings.deferrals === deferrals ? this.get(source, frame) : this.standIn(source, frame);
+    return this.buildings.budget.deferrals === deferrals
+      ? this.get(source, frame)
+      : this.standIn(source, frame);
   }
 
   /** What an enhanced building body draws until its {@link groundedPart} comes: the sunk body another

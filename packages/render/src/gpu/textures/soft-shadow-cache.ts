@@ -1,5 +1,6 @@
 import { Rectangle, Texture, type TextureSource } from 'pixi.js';
 import type { AtlasFrame } from '../../data/sprites/index.js';
+import { BakeBudget } from './bake-budget.js';
 import { readable2dContext } from './drawable-resource.js';
 import { drawableFrame } from './recoloured-pages.js';
 import { WrittenPageSource } from './written-page-source.js';
@@ -28,9 +29,7 @@ interface ShadowPage {
   readonly source: WrittenPageSource;
   readonly rows: ShadowRow[];
 }
-/** Pixels one budgeted frame may bake. A bake is synchronous, so without a ceiling, switching the
- *  enhancement on over a settled town softens every visible caster inside that one frame. One frame of
- *  the largest allowed silhouette still fits, so a backlog always drains. */
+/** Pixels one budgeted frame may soften: the largest allowed silhouette. */
 export const MAX_PIXELS_PER_FRAME = MAX_FRAME_PIXELS;
 
 /** Artistic approximation: a one-source-pixel Gaussian softens the existing black silhouette.
@@ -72,27 +71,7 @@ export class SoftShadowCache {
   private scratch: BakeContext | null = null;
   private unavailable = new WeakSet<AtlasFrame>();
   private pixels = 0;
-  private framePixels = 0;
-  private deferred = false;
-  /** Requests a spent budget turned away, ever: a caller comparing it around a request learns that its
-   *  answer is a stand-in to ask for again. */
-  deferrals = 0;
-  /** The per-frame ceiling binds only a frame its owner opens as budgeted. A cache driven outside a draw
-   *  loop, such as an art-gallery preview, would otherwise spend its one budget and never bake again. */
-  private budgeted = false;
-
-  /** Whether the frame just drawn ran out of bake budget, so some callers still hold hard silhouettes
-   *  and need to ask again. */
-  get deferredBakes(): boolean {
-    return this.deferred;
-  }
-
-  /** Opens a drawn frame; an unbudgeted one softens every caster it asks for. */
-  beginFrame(budgeted: boolean): void {
-    this.budgeted = budgeted;
-    this.framePixels = 0;
-    this.deferred = false;
-  }
+  readonly budget = new BakeBudget(MAX_PIXELS_PER_FRAME);
 
   get(source: TextureSource, frame: AtlasFrame): Texture | null {
     const cached = this.textures.get(frame);
@@ -102,11 +81,7 @@ export class SoftShadowCache {
     const height = frame.height + SHADOW_BLUR_PADDING * 2;
     const pixels = width * height;
     if (pixels > MAX_FRAME_PIXELS || this.pixels + pixels > MAX_PIXELS) return null;
-    if (this.budgeted && this.framePixels > 0 && this.framePixels + pixels > MAX_PIXELS_PER_FRAME) {
-      this.deferred = true;
-      this.deferrals++;
-      return null;
-    }
+    if (!this.budget.spend(pixels)) return null;
     const drawable = drawableFrame(source, frame);
     if (drawable === null) {
       this.unavailable.add(frame);
@@ -164,7 +139,6 @@ export class SoftShadowCache {
       });
       this.textures.set(frame, texture);
       this.pixels += pixels;
-      this.framePixels += pixels;
       return texture;
     } catch {
       this.unavailable.add(frame);
@@ -209,8 +183,6 @@ export class SoftShadowCache {
     this.textures.clear();
     this.unavailable = new WeakSet();
     this.pixels = 0;
-    this.framePixels = 0;
-    this.deferred = false;
-    this.budgeted = false;
+    this.budget.beginFrame(false);
   }
 }
