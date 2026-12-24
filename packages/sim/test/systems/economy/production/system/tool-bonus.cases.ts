@@ -35,9 +35,9 @@ import { CYCLE_TICKS, ctxOf, PLANK, SKILL_PER_BATCH, sawmill, WOOD } from './sup
 const TOOL_WOODEN = 11;
 const TOOL_IRON = 12;
 const CARPENTER_GENERAL_TRACK = 3;
-/** Raw XP the seeded worker stands on: a quarter of mastery, so the curve's tenths and a tool's read as a
+/** Raw XP the seeded worker stands on: an eighth of mastery, so the curve's tenths and a tool's read as a
  *  sum, not a product. */
-const TRAINED_XP = (EXPERIENCE_MASTERY_POINTS / 4) * EXPERIENCE_XP_PER_POINT;
+const TRAINED_XP = Math.trunc(EXPERIENCE_MASTERY_POINTS / 8) * EXPERIENCE_XP_PER_POINT;
 const TRAINED_TENTHS = experienceBonusTenths(experiencePercent(TRAINED_XP));
 
 const WOODEN_TENTHS = toolBonusTenths(20);
@@ -57,17 +57,16 @@ function wearTool(sim: Simulation, e: Entity, goodType: number): void {
 const doneCycle = () => [{ elapsed: CYCLE_TICKS, duration: CYCLE_TICKS, goodType: PLANK, operator: null }];
 
 describe('productionSystem credits a worn tool additively and wears it per cycle', () => {
-  it('a fresh carpenter with an iron tool banks the tool credit alone (no points yet)', () => {
+  it('a fresh carpenter with an iron tool banks the tool credit on top of what his first batch taught', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const { mill, worker } = sawmill(sim, [[WOOD, 1]]);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
     wearTool(sim, worker, TOOL_IRON);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1); // the base plank landed
-    // The batch's own skill lands first (too little for a tenth), then the credit: the tool's 7 tenths and
-    // nothing from the curve.
-    expect(experienceBonusTenths(experiencePercent(SKILL_PER_BATCH))).toBe(0);
-    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(IRON_TENTHS);
+    // The batch's own skill lands first, then the credit: the tool's 7 tenths and what that skill reads.
+    const firstBatch = experienceBonusTenths(experiencePercent(SKILL_PER_BATCH));
+    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(IRON_TENTHS + firstBatch);
     // And the tool wore one cycle's step.
     expect(sim.world.get(worker, Equipment).tool?.degreeOfUse).toBe(wearStepOf(ctxOf(sim), TOOL_IRON));
   });

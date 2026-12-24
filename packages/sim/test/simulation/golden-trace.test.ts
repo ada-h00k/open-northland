@@ -320,15 +320,14 @@ describe('golden: the vertical slice over ~1000 ticks', () => {
     const run = runSlice(SEED, TICKS);
     // The hash covers every component on every entity, so it moves on any intentional mechanic change;
     // each move is named in its own completing commit (`git log -S` this literal for the history).
-    expect(run.hash).toBe('cfc02563');
+    expect(run.hash).toBe('925f4cdd');
   });
 
   it('matches the golden atomic-action trace', () => {
     const run = runSlice(SEED, TICKS);
     expect(run.trace).toEqual(GOLDEN_TRACE);
-    // Whole planks out of the mill inside this fixed 1000-tick observation window: the batches its
-    // journeys complete. A batch's skill is its share of a standard work, too little in this window for the
-    // bonus tenths to add up to a whole plank.
-    expect(run.produced).toBe(14);
+    // Whole planks out of the mill inside this fixed 1000-tick observation window: the 14 batches its
+    // journeys complete, and the two whole planks the bonus tenths of the operator's skill add up to.
+    expect(run.produced).toBe(16);
   });
 });

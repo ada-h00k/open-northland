@@ -87,17 +87,17 @@ details-panel rows divide the factor back out to count actions, which is an appr
 the original compares a `needfor*` gate against is not established. Work counters cap at 10,000
 counted actions.
 
-The curve is our rule: `pct = min(100, trunc(100 * (raw XP / 32400)^(3/5)))`, computed in exact
-integers: 3 percent after one point, 12 after 10, 50 after about 102, 65 at half mastery and 100 at 324.
+The curve is our rule: `pct = min(100, trunc(100 * (raw XP / 32400)^(2/5)))`, computed in exact
+integers: 9 percent after one point, 24 after 10, 50 after 58, 75 at half mastery and 100 at 324.
 The first works teach the most and each later one less. The original's curve was a hyperbola that gave
-51 percent after five points and 100 after 162, so a worker now gains no early jump and needs twice as
+51 percent after five points and 100 after 162, so a worker now starts more slowly and needs twice as
 many works to master a track. Where a nation reads more than 100 for a job (`experienceMaxPct`), the
 percent gains `trunc((experienceMaxPct - 100) * min(raw XP, 32400) / 32400)` on top, so a Frankish
-craftsman reads 125 at 324. What the
-percent buys: a workshop cycle adds `trunc(pct * 15 / 100)` tenths of a unit on top of its recipe
-outputs, plus a worn tool's own tenths (wooden 2, iron 7), banked per good until a whole unit lands on
-the shelf; a reaped field (wheat, herb) drops twice its yield, and a picked mushroom leaves a second one
-on the ground, with a chance of `pct` percent; a gatherer's or fisher's strokes per unit are
+craftsman reads 125 at 324. What the percent buys: a workshop cycle adds `trunc(pct * 15 / 100)`
+tenths of a unit on top of its recipe outputs, plus a worn tool's own tenths (wooden 2, iron 7), banked
+per good until a whole unit lands on the shelf; a reaped field (wheat, herb) drops twice its yield, and
+a picked mushroom leaves a second one on the ground, with a chance of `pct` percent; a gatherer's or
+fisher's strokes per unit are
 `max(1, trunc(count * 100 / toolFactor) - trunc(pct / 20))` with the track's `baserepeatcounter` as the
 count (10 when the record omits it) and the tool factor 100/125/175 for none/wooden/iron; a counted transform stroke on a standing node (tree)
 that leaves it standing is followed by the same clip landing nothing, one of the three short idle

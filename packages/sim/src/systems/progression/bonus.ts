@@ -20,7 +20,7 @@ import { practicePercent, practisedPoints } from './practice.js';
  * total in hundredths ("points"), so the factor is the track's learning rate: a factor-100 trade climbs one
  * point per work, wood collection (250) two and a half, the builder (5) one per twenty.
  *
- * Our rule: the percent is `100 * (raw XP / mastery XP)^(3/5)`, so early works teach more than late ones
+ * Our rule: the percent is `100 * (raw XP / mastery XP)^(2/5)`, so early works teach more than late ones
  * without the original's jump, and it reaches 100 at {@link EXPERIENCE_MASTERY_POINTS}, twice the
  * original's horizon, whose hyperbola gave 51 percent after 5 points and 100 after 162.
  */
@@ -39,8 +39,8 @@ export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_P
 
 const PERCENT = 100;
 
-/** The curve's exponent as a fraction: `pct^5 * mastery^3 = 100^5 * xp^3`. */
-const CURVE_POWER_NUMERATOR = 3n;
+/** The curve's exponent as a fraction: `pct^5 * mastery^2 = 100^5 * xp^2`. */
+const CURVE_POWER_NUMERATOR = 2n;
 const CURVE_POWER_DENOMINATOR = 5n;
 
 /** `PERCENT_THRESHOLDS[k]`: the least raw XP whose percent is at least `k`, found in exact integers. */

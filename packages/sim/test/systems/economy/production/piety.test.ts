@@ -17,7 +17,14 @@ import {
   setNeedsEnabled,
 } from '../../../../src/components/index.js';
 import { exportSaveGame, fx, ONE, restoreSimulation, Simulation } from '../../../../src/index.js';
-import { atomicSystem, needBar, plannerSystem, productionSystem } from '../../../../src/systems/index.js';
+import {
+  atomicSystem,
+  experienceBonusTenths,
+  jobExperiencePercent,
+  needBar,
+  plannerSystem,
+  productionSystem,
+} from '../../../../src/systems/index.js';
 import { startCraftAtomic } from '../../../../src/systems/settlers/drives/economy/workshop/craft.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { testContent } from '../../../fixtures/content.js';
@@ -33,6 +40,8 @@ const FORGE_PIETY_UNITS = -1500;
 /** The forge clip's need events: authored at frame 2, fired on the batch's third tick. */
 const FORGE_EVENT_FRAME = 2;
 const FORGE_EVENT_TICK = FORGE_EVENT_FRAME + 1;
+/** The tenths of a unit the fixture's iron tool adds to a batch. */
+const IRON_TOOL_TENTHS = 7;
 
 // Religion (piety) is spent only on forging a weapon or piece of armor. The fixture sawmill turns wood
 // into plank; declaring PLANK a weapon good (a WeaponType with `goodType: PLANK`) and binding the carpenter
@@ -272,7 +281,8 @@ describe('production events share the batch clock with the displayed craft', () 
     expect(batchTicks(sim, mill)).toBe(1);
     expect(sim.world.get(worker, Equipment).tool?.degreeOfUse).toBe(0);
     expect(sim.world.get(second, Equipment).tool?.degreeOfUse).toBeGreaterThan(0);
-    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(7);
+    const skillTenths = experienceBonusTenths(jobExperiencePercent(sim.world, ctxOf(sim), second, PLANK));
+    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(IRON_TOOL_TENTHS + skillTenths);
   });
 
   it.each([0, FORGE_EVENT_FRAME])(

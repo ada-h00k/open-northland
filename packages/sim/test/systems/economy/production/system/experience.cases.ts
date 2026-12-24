@@ -40,7 +40,7 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
       [CARPENTER_GENERAL_TRACK, points * EXPERIENCE_XP_PER_POINT - SKILL_PER_BATCH],
     ]);
   }
-  const HALF_MASTERY = EXPERIENCE_MASTERY_POINTS / 2;
+  const QUARTER_MASTERY = EXPERIENCE_MASTERY_POINTS / 4;
   const tenthsAt = (points: number) =>
     experienceBonusTenths(experiencePercent(points * EXPERIENCE_XP_PER_POINT));
 
@@ -48,12 +48,12 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
     const sim = new Simulation({ seed: 1, content: testContent() });
     const { mill, worker } = sawmill(sim, [[WOOD, 1]]);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
-    seedPoints(sim, worker, HALF_MASTERY);
+    seedPoints(sim, worker, QUARTER_MASTERY);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
-    // The cycle's own grant lands first, so the credit is the curve at half mastery, short of a plank.
-    expect(tenthsAt(HALF_MASTERY)).toBeLessThan(OUTPUT_TENTHS_PER_UNIT);
+    // The cycle's own grant lands first, so the credit is the curve at a quarter of mastery, short of a plank.
+    expect(tenthsAt(QUARTER_MASTERY)).toBeLessThan(OUTPUT_TENTHS_PER_UNIT);
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1); // no whole bonus unit yet
-    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(tenthsAt(HALF_MASTERY));
+    expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(tenthsAt(QUARTER_MASTERY));
   });
 
   it('a mastered carpenter (100%) makes two and a half planks: two shelved, five tenths banked', () => {
