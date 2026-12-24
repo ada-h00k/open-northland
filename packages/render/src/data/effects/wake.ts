@@ -66,9 +66,10 @@ const WATERLINE_END_SLACK = 0.5;
 const END_ON_MIN_RISE = 2;
 
 /**
- * Fit `out` to a ship's keel line: `keel` holds the lowest drawn texel per sampled column as
- * anchor-relative world px `(x, y)` pairs, left to right, each read as a point on the water plane. Only
- * the waterline stretch is read, walking out from the lowest point until the line rises steeply.
+ * Fit `out` to a ship's keel line: `keel` holds the bottom edge of the hull's side per sampled column
+ * (`keelLine`, which skips a column too low for one, such as an oar's) as anchor-relative world px
+ * `(x, y)` pairs, left to right, each read as a point on the water plane. Only the waterline stretch is
+ * read, walking out from the lowest point until the line rises steeply.
  */
 export function fitHull(keel: readonly number[] | undefined, heading: number, out: Hull): Hull {
   if (keel === undefined || !readWaterline(keel, heading)) {
