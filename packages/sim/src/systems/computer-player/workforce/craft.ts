@@ -19,7 +19,7 @@ import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { everySettlerOf, homeBuildings } from '../../ai-shared/home-roster.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
-import { breedsEveryPair } from '../../livestock/index.js';
+import { mixedHerdOf } from '../../livestock/index.js';
 import { settlerMeetsNeed, typeAllowed } from '../../progression/index.js';
 import { needSubjectOf } from '../../progression/need-subject.js';
 import { productionBonusTenthsOf, soldierDrillLimitOf } from '../../readviews/index.js';
@@ -130,7 +130,7 @@ function nationCraftTraits(world: World, ctx: SystemContext, player: number): re
   const coin = goodTypeByContentId(content, 'coin')?.typeId;
   const beer = goodTypeByContentId(content, 'beer')?.typeId;
   const traits: NationCraftTrait[] = [];
-  if (breedsEveryPair(ctx, nation)) traits.push('everyPair');
+  if (mixedHerdOf(ctx, nation) !== undefined) traits.push('mixedHerd');
   if (
     soldierDrillLimitOf(content, nation) !== undefined ||
     (coin !== undefined && productionBonusTenthsOf(content, nation, coin) > 0)

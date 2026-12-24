@@ -588,7 +588,7 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            'A [[building:work_animal_farm|Cattle Farm]] holds {{livestock.farmHerd}} animals in total, counting every species and young on the way (a Saracen one as many of each species).',
+            'A [[building:work_animal_farm|Cattle Farm]] holds {{livestock.farmHerd}} animals in total, counting every species and young on the way (a Saracen one {{livestock.mixedHerd}}).',
             "Young take {{livestock.growMinutes}} min to grow and don't count toward the pair until then.",
           ],
         },
@@ -596,7 +596,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saracens',
         },
         {
-          p: 'The Saracens have the best farm. Each species has its own {{livestock.farmHerd}} places on it, and one feeding by their [[job:breeder|Stock Farmer]] gives a young one to every species that has a pair: sheep, cattle, [[good:goats|Goats]] and [[good:camels|Camels]] make four young for the price of one. Only their [[job:scout|Scout]] claims Goats and Camels. A Saracen Stock Farmer first slaughters the surplus in every herd, largest first, and then feeds. A new Saracen Stock Farmer starts on every species, and a species switched off in his production does not breed.',
+          p: 'The Saracens have the best farm. It holds {{livestock.mixedHerd}} animals in total and up to {{livestock.farmHerd}} of one species. One feeding by their [[job:breeder|Stock Farmer]] can give young to several species that have a pair: besides the one fed, the second has a {{livestock.alongSecond}}% chance, the third {{livestock.alongThird}}% and the fourth {{livestock.alongFourth}}%. So each further species adds less output than the one before. Only their [[job:scout|Scout]] claims [[good:goats|Goats]] and [[good:camels|Camels]]. A Saracen Stock Farmer first slaughters the surplus in every herd, largest first, and then feeds. A new Saracen Stock Farmer starts on every species, and a species switched off in his production does not breed.',
         },
         {
           h: 'Cattle Farm status',

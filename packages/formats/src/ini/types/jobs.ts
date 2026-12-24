@@ -7,6 +7,7 @@ import {
   type JobRequirementKind,
   type JobRequirementTarget,
   JobType,
+  MixedHerd,
   MonsterTribe,
   NationTraits,
   SoldierTraits,
@@ -306,6 +307,19 @@ function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | u
   return carriesAny ? NationTraits.parse(traits) : undefined;
 }
 
+/** A record's `mixedHerd*` lines; undefined for a record without one. One without the other throws. */
+function extractMixedHerd(sec: RuleSection, src: SourceRef): MixedHerd | undefined {
+  const [alongPct, ...repeated] = nationLines(sec, 'mixedHerdAlongPct', src, (chances) =>
+    chances.length === 0 ? undefined : [...chances],
+  );
+  if (repeated.length > 0) throw new Error(`ini: \`mixedHerdAlongPct\` repeated in ${src.file}`);
+  const limit = singleInt(sec, 'mixedHerdLimit', src);
+  if (alongPct === undefined && limit === undefined) return undefined;
+  if (alongPct === undefined || limit === undefined)
+    throw new Error(`ini: \`mixedHerdAlongPct\` and \`mixedHerdLimit\` come together in ${src.file}`);
+  return MixedHerd.parse({ alongPct, limit });
+}
+
 /** The readable mod `tribetypes.ini` covers the playable tribes and the animal tribes alike. */
 export function extractTribes(sections: readonly RuleSection[], src: SourceRef): TribeRecord[] {
   const tribes: TribeRecord[] = [];
@@ -333,7 +347,7 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         bloodColor: getStr(sec, 'bloodColor'),
         bloodVolumePct: strictInt(sec, 'bloodVolume', src),
         noFootprints: setFlag(sec, 'noFootprintsFlag'),
-        breedsEveryPair: setFlag(sec, 'breedEveryPairFlag'),
+        mixedHerd: extractMixedHerd(sec, src),
         soldier: extractSoldierTraits(sec, src),
         nation: extractNationTraits(sec, src),
         atomicBindings,

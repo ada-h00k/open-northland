@@ -832,8 +832,7 @@ export const chtGame = {
       onlyThis: '只做這項產品',
       onlyThisLabel: '只做{good}',
       loneSpeciesTitle: '只養一種牲畜？',
-      loneSpeciesQuestion:
-        '確定嗎？撒拉遜人能同時養多種牲畜，這樣產出高得多：餵一次，每種湊成一對的牲畜都生一隻幼崽。',
+      loneSpeciesQuestion: '確定嗎？撒拉遜人能同時養多種牲畜，這樣產出高得多：餵一次，可能有幾種牲畜生幼崽。',
       loneSpeciesKeep: '繼續養多種',
       gatherOnly: '只採集這項貨物',
       addProduct: 'Ctrl：加入',

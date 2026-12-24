@@ -140,7 +140,7 @@ export function nationContent(): ContentSet {
         ...frank,
         typeId: SARACEN,
         id: 'saracen',
-        breedsEveryPair: true,
+        mixedHerd: { alongPct: [100, 40, 20], limit: 22 },
         soldier: { damageTakenPct: {}, equipmentWeightPct: 50 },
         nation: {
           carryUnits: {},

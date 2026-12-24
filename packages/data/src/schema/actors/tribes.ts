@@ -104,6 +104,17 @@ export const WorkPace = z.strictObject({
 });
 export type WorkPace = z.infer<typeof WorkPace>;
 
+/** How a tribe keeps several species on one farm. Each further species adds less than the one before it, so
+ *  a farm's output does not grow in step with its species. Our rule. */
+export const MixedHerd = z.strictObject({
+  /** `mixedHerdAlongPct <pct> ...`: the chance one feeding also breeds the second, the third and each next
+   *  species that holds a pair; a species past the list is bred only by its own feeding. */
+  alongPct: z.array(z.number().int().min(0).max(100)).min(1),
+  /** `mixedHerdLimit`: the animals a farm holds over all its species; each still ends at its own row's room. */
+  limit: z.number().int().positive(),
+});
+export type MixedHerd = z.infer<typeof MixedHerd>;
+
 /** What a playable nation does differently from the others. Our rule. Records are keyed by the job,
  *  good or house type in string form. */
 export const NationTraits = z.strictObject({
@@ -161,9 +172,8 @@ export const TribeRecord = z.strictObject({
   bloodVolumePct: z.number().int().positive().optional(),
   /** `noFootprintsFlag 1`: its steps leave no mark on the ground. */
   noFootprints: z.boolean().optional(),
-  /** `breedEveryPairFlag 1`: one feeding of its breeder breeds every species he tends that holds a pair,
-   *  and its farm gives each species its own row's room. */
-  breedsEveryPair: z.boolean().optional(),
+  /** Absent for a tribe whose one feeding breeds one species and whose species share one row's room. */
+  mixedHerd: MixedHerd.optional(),
   /** Absent for a tribe whose soldiers carry nothing by nature. */
   soldier: SoldierTraits.optional(),
   /** Absent for a tribe without a nation trait. */

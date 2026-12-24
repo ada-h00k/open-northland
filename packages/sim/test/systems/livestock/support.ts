@@ -1,4 +1,4 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import { type ContentSet, type MixedHerd, parseContentSet } from '@open-northland/data';
 import {
   Building,
   FarmAnimal,
@@ -84,16 +84,19 @@ const PUT_GOOD_IN_STOCK = 27;
 /** The societies fixture's civilization (the farm's tribe). */
 export const VIKING_TRIBE = 1;
 
+/** A mixed herd that holds nothing back: one feeding breeds both species and each fills its own row. */
+export const FULL_MIXED_HERD: MixedHerd = { alongPct: [100], limit: 2 * HERD_CAPACITY };
+
 /** How the farm's tribe (tribe 1) differs from the plain fixture. */
 export interface LivestockContentOptions {
-  /** Its `breedEveryPairFlag`. */
-  readonly breedsEveryPair?: boolean;
+  /** Its `mixedHerd*` lines. */
+  readonly mixedHerd?: MixedHerd;
   /** Species goods its `allowgood` table leaves out, so it may neither claim nor breed them. */
   readonly withheld?: readonly number[];
 }
 
 export function livestockContent(opts: LivestockContentOptions = {}): ContentSet {
-  const content = livestockSet(opts.breedsEveryPair === true);
+  const content = livestockSet(opts.mixedHerd);
   if (opts.withheld === undefined) return content;
   const withheld = opts.withheld;
   // An allow table covers every kind at once, so the tribe keeps every job and house the fixture has.
@@ -108,7 +111,7 @@ export function livestockContent(opts: LivestockContentOptions = {}): ContentSet
   };
 }
 
-function livestockSet(breedsEveryPair: boolean): ContentSet {
+function livestockSet(mixedHerd: MixedHerd | undefined): ContentSet {
   return parseContentSet(
     withLooks({
       manifest: TEST_MANIFEST,
@@ -117,7 +120,7 @@ function livestockSet(breedsEveryPair: boolean): ContentSet {
         t.typeId === VIKING_TRIBE
           ? {
               ...t,
-              ...(breedsEveryPair ? { breedsEveryPair } : {}),
+              ...(mixedHerd === undefined ? {} : { mixedHerd }),
               atomicBindings: [
                 ...(t.atomicBindings ?? []),
                 { jobType: BREEDER, atomicId: BREED_ATOMIC, animation: BREED_CLIP },

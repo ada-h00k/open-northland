@@ -227,6 +227,18 @@ describe('extractTribes', () => {
     expect(read('buildCarryUnits 2\nbuildCarryUnits 2\n')).toThrow(/`buildCarryUnits` repeated/);
   });
 
+  it('reads a mixed herd from its two lines, and throws on one without the other', () => {
+    const read = (lines: string) =>
+      extractTribes(parseIniSections(`[tribetype]\ntype 4\n${lines}`), { file: 'f.ini' })[0]?.mixedHerd;
+    expect(read('mixedHerdAlongPct 100 40\nmixedHerdLimit 22\n')).toEqual({ alongPct: [100, 40], limit: 22 });
+    expect(read('')).toBeUndefined();
+    expect(() => read('mixedHerdLimit 22\n')).toThrow(/come together/);
+    expect(() => read('mixedHerdAlongPct\nmixedHerdLimit 22\n')).toThrow(/lacks its whole numbers/);
+    expect(() => read('mixedHerdAlongPct 100\nmixedHerdAlongPct 40\nmixedHerdLimit 22\n')).toThrow(
+      /repeated/,
+    );
+  });
+
   it('reads each practice house once, none on a tribe without them', () => {
     const lines = 'practiceHouse 38\npracticeHouse 40\npracticeHouse 38\n';
     const tribes = extractTribes(parseIniSections(`[tribetype]\ntype 3\n${lines}[tribetype]\ntype 1\n`), {

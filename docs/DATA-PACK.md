@@ -159,8 +159,10 @@ The pack's goods differ from the original's too:
   17) holds and breeds them beside sheep and cattle, and the breeder (job 16) breeds them with actions 93
   and 97 and slaughters them with 94 and 98, which copy the cattle clips but give one leather, not two.
   Only the Saracen record (tribe 4) allows the two goods, so only a Saracen scout claims them. The Saracen
-  record also carries `breedEveryPairFlag 1`: its breeder's one feeding breeds every species he tends
-  that holds a pair, and its farm gives each species its own row's room instead of one shared herd.
+  record also carries `mixedHerdAlongPct 100 40 20`, the chance its breeder's one feeding also breeds the
+  second, the third and the fourth species that holds a pair, and `mixedHerdLimit 22`, the animals its farm
+  holds over all species, each of them still ending at its own row's room; other farms hold one row's room
+  in all. Both numbers are this project's balance choice, so that each further species adds less output.
 - The caravan is the Saracens' second drawn cart: vehicle type 8 `caravan`, a camel under an ox cart's tubs,
   and type 9 `caravan_no_camel`, which waits for the camel and becomes 8. Good 81 and its yard, house type
   58, cost what the ox cart does and share the name `caravan`, which pairs them; only the Saracen record

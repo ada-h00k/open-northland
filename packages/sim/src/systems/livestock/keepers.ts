@@ -1,4 +1,4 @@
-import type { Recipe } from '@open-northland/data';
+import type { MixedHerd, Recipe } from '@open-northland/data';
 import { Settler } from '../../components/index.js';
 import { contentIndex, jobAllowsAtomic } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -53,10 +53,10 @@ function breederMayTend(
   return tribeKeepsSpecies(world, ctx, owner, settler.tribe, good);
 }
 
-/** Whether `tribe` breeds every pair (`breedEveryPairFlag`): its breeder's one feeding breeds every species
- *  he tends that holds a pair, and its farm gives each species its own row's room. */
-export function breedsEveryPair(ctx: SystemContext, tribe: number): boolean {
-  return contentIndex(ctx.content).tribes.get(tribe)?.breedsEveryPair === true;
+/** How `tribe` keeps several species on one farm (`mixedHerd`), or undefined for a nation whose one feeding
+ *  breeds one species. */
+export function mixedHerdOf(ctx: SystemContext, tribe: number): MixedHerd | undefined {
+  return contentIndex(ctx.content).tribes.get(tribe)?.mixedHerd;
 }
 
 /** The species `breeder` tends at a farm with `recipes`, in his rotation order: his production choice narrowed

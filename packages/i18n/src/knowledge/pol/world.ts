@@ -585,7 +585,7 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            '[[building:work_animal_farm|Ferma bydła]] mieści łącznie {{livestock.farmHerd}} zwierząt, licząc wszystkie gatunki i młode w drodze (saraceńska tyle samo każdego gatunku).',
+            '[[building:work_animal_farm|Ferma bydła]] mieści łącznie {{livestock.farmHerd}} zwierząt, licząc wszystkie gatunki i młode w drodze (saraceńska {{livestock.mixedHerd}}).',
             'Młode dorasta {{livestock.growMinutes}} min i do tego czasu nie liczy się do pary.',
           ],
         },
@@ -593,7 +593,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saraceni',
         },
         {
-          p: 'Saraceni mają najlepszą Fermę. Każdy gatunek ma na niej własne {{livestock.farmHerd}} miejsc, a jedno karmienie u ich [[job:breeder|Hodowcy]] daje młode każdemu gatunkowi, który ma parę: owce, bydło, [[good:goats|Kozy]] i [[good:camels|Wielbłądy]] to cztery młode za cenę jednego. Kozy i Wielbłądy przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
+          p: 'Saraceni mają najlepszą Fermę. Limit wszystkich zwierząt to na niej {{livestock.mixedHerd}}, a jednego gatunku {{livestock.farmHerd}}. Jedno karmienie u ich [[job:breeder|Hodowcy]] może dać młode kilku gatunkom, które mają parę: oprócz karmionego drugi ma na to {{livestock.alongSecond}}% szans, trzeci {{livestock.alongThird}}%, a czwarty {{livestock.alongFourth}}%. Każdy kolejny gatunek zwiększa więc wydajność coraz mniej. [[good:goats|Kozy]] i [[good:camels|Wielbłądy]] przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
         },
         {
           h: 'Stan Fermy',

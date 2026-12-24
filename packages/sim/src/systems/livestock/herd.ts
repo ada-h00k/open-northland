@@ -1,4 +1,4 @@
-import { hexDistanceBetween } from '@open-northland/data';
+import { hexDistanceBetween, type MixedHerd } from '@open-northland/data';
 import {
   Building,
   FarmAnimal,
@@ -34,7 +34,7 @@ import { assignedWorkers } from '../stores/assigned-workers.js';
 import { stockCapacity } from '../stores/index.js';
 import { ANIMAL_ADULT_AGE_TICKS } from './growth.js';
 import { herdOf } from './herd-index.js';
-import { breedsEveryPair } from './keepers.js';
+import { mixedHerdOf } from './keepers.js';
 
 // A farm's herd is the set of animals carrying {@link FarmAnimal} for it - the original's house
 // attachment - and its species stock rows are that set counted per species, recomputed rather than
@@ -107,31 +107,34 @@ export function speciesHerdOf(
  * The caps are per row (`housetypes.ini` gives the animal farm 20 sheep and 20 cattle), but the house is
  * described as holding "20 oxen and sheep" (manual p. 53), and a breeder set to tend both species would
  * otherwise keep twice the herd one tending a single species keeps. So every species shares one herd, and
- * the room a species has shrinks as the other one grows. A farm staffed by a nation that breeds every pair
- * ({@link breedsEveryPair}) gives each species its own row instead: one feeding fills them all, so each
- * grows as a farm of its own would (our own rule).
+ * the room a species has shrinks as the other one grows. A farm staffed by a nation with a mixed herd
+ * ({@link mixedHerdOf}) holds that herd's limit over all its species instead, and no more of one species
+ * than its row (our own rule).
  */
 export function herdRoom(world: World, ctx: SystemContext, farm: Entity, speciesGood: number): number {
-  const apart = keepsSpeciesApart(world, ctx, farm);
-  let held = apart ? speciesHerdOf(world, ctx, farm, speciesGood).all : herdOf(world, farm).length;
+  const rowRoom = stockCapacity(world, ctx, farm, speciesGood);
+  const mixed = mixedHerdAt(world, ctx, farm);
+  let held = herdOf(world, farm).length;
+  let ofSpecies = mixed === undefined ? 0 : speciesHerdOf(world, ctx, farm, speciesGood).all;
   const cycles = world.tryGet(farm, Production)?.cycles ?? [];
   for (let i = 0; i < cycles.length; i++) {
     const cycle = cycles[i];
     if (cycle === undefined || livestockTribeOfGood(ctx.content, cycle.goodType) === null) continue;
-    if (!apart || cycle.goodType === speciesGood) held += 1; // a calf on its way
+    held += 1; // a calf on its way
+    if (cycle.goodType === speciesGood) ofSpecies += 1;
   }
-  return stockCapacity(world, ctx, farm, speciesGood) - held;
+  return mixed === undefined ? rowRoom - held : Math.min(rowRoom - ofSpecies, mixed.limit - held);
 }
 
-/** Whether `farm` gives each species its own row's room: one of its workers' nations breeds every pair, the
- *  same nation whose one feeding fills them all. */
-function keepsSpeciesApart(world: World, ctx: SystemContext, farm: Entity): boolean {
+/** The mixed herd `farm` keeps: that of the first of its workers whose nation has one, or undefined. */
+function mixedHerdAt(world: World, ctx: SystemContext, farm: Entity): MixedHerd | undefined {
   const workers = assignedWorkers(world, farm);
   for (let i = 0; i < workers.length; i++) {
     const tribe = world.tryGet(workers[i] as Entity, Settler)?.tribe;
-    if (tribe !== undefined && breedsEveryPair(ctx, tribe)) return true;
+    const mixed = tribe === undefined ? undefined : mixedHerdOf(ctx, tribe);
+    if (mixed !== undefined) return mixed;
   }
-  return false;
+  return undefined;
 }
 
 /** Attach `animal` to `farm`'s herd, dropping whatever summon its previous farm held it under and the

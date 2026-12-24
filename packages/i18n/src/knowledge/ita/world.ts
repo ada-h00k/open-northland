@@ -616,7 +616,7 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            'Un [[building:work_animal_farm|Allevamento]] contiene {{livestock.farmHerd}} animali in tutto, contando tutte le specie e i piccoli in arrivo (uno saraceno altrettanti per ogni specie).',
+            'Un [[building:work_animal_farm|Allevamento]] contiene {{livestock.farmHerd}} animali in tutto, contando tutte le specie e i piccoli in arrivo (uno saraceno {{livestock.mixedHerd}}).',
             'I piccoli impiegano {{livestock.growMinutes}} min a crescere e fino ad allora non contano per la coppia.',
           ],
         },
@@ -624,7 +624,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saraceni',
         },
         {
-          p: "I Saraceni hanno il miglior allevamento. Ogni specie vi ha i propri {{livestock.farmHerd}} posti, e un solo foraggiamento del loro [[job:breeder|Allevatore]] dà un piccolo a ogni specie che ha una coppia: pecore, buoi, [[good:goats|capre]] e [[good:camels|cammelli]] fanno quattro piccoli al prezzo di uno. Solo il loro [[job:scout|Esploratore]] reclama capre e cammelli. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
+          p: "I Saraceni hanno il miglior allevamento. Contiene {{livestock.mixedHerd}} animali in tutto e al massimo {{livestock.farmHerd}} di una specie. Un solo foraggiamento del loro [[job:breeder|Allevatore]] può dare un piccolo a più specie che hanno una coppia: oltre a quella nutrita, la seconda ha una probabilità del {{livestock.alongSecond}}%, la terza del {{livestock.alongThird}}% e la quarta del {{livestock.alongFourth}}%. Ogni specie in più aumenta quindi la resa meno della precedente. Solo il loro [[job:scout|Esploratore]] reclama [[good:goats|capre]] e [[good:camels|cammelli]]. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
         },
         {
           h: "Stato dell'allevamento",

@@ -41,7 +41,7 @@ const running = (rows: readonly SettlerProductionRow[]): readonly SettlerProduct
   rows.filter((row) => row.count > 0);
 
 /**
- * The question before a breeder whose nation breeds every pair on one feeding (`breedsEveryPair`) is held to
+ * The question before a breeder whose nation breeds several species on one feeding (`mixedHerd`) is held to
  * a single species, which gives that bonus up. A yes ends the asking until the map is loaded again; a no does
  * not, since nothing changed.
  */
@@ -50,14 +50,14 @@ export function createHerdQuestion(deps: HerdQuestionDeps): HerdQuestion {
   /** Presses the snapshot may not show yet: a paused game applies none, a relayed one applies them late. */
   let sent: { readonly id: number; readonly press: ProductionPress; readonly tick: number }[] = [];
 
-  /** The species `id` may breed for a nation that breeds every pair, with the sent presses applied; null for
+  /** The species `id` may breed for a nation with a mixed herd, with the sent presses applied; null for
    *  any other worker. */
   const speciesRows = (id: number): readonly SettlerProductionRow[] | null => {
     const snapshot = deps.snapshot();
     const ent = entityById(snapshot, id);
     if (ent === undefined) return null;
     const tribe = settlerTribeOf(ent);
-    if (deps.content.tribes.find((row) => row.typeId === tribe)?.breedsEveryPair !== true) return null;
+    if (deps.content.tribes.find((row) => row.typeId === tribe)?.mixedHerd === undefined) return null;
     const species = deps
       .productionOf(snapshot, ent)
       ?.rows.filter(

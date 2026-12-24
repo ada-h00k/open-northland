@@ -373,7 +373,7 @@ const LEATHER_TAILOR: StockCraftPlan = {
 /** The armour the tailors sew. */
 const SEWN_ARMOUR_GOOD_IDS: readonly string[] = ['armor_leather', 'armor_wool'];
 
-/** Owner ruling: a nation breeding every pair at once sews tunics and leather armour for the army whatever
+/** Owner ruling: a nation with a mixed herd sews tunics and leather armour for the army whatever
  *  its side and herd, beside the smiths' plate, which the draft still takes first, and more parchment. */
 const HUSBANDRY_TAILOR: StockCraftPlan = {
   wants: [
@@ -692,8 +692,8 @@ export const TUNIC_HERD_CRAFT_PLANS: Readonly<Record<HerdKept, Readonly<Record<s
 
 /** What a seat's nation does that its plans follow. */
 export type NationCraftTrait =
-  /** Its breeders breed every species with a pair in one feeding (`breedsEveryPair`). */
-  | 'everyPair'
+  /** Its breeders breed several species in one feeding (`mixedHerd`). */
+  | 'mixedHerd'
   /** It strikes more coins a batch, or drills its soldiers further on them. */
   | 'coins'
   /** It may brew beer. */
@@ -704,7 +704,7 @@ export type NationCraftTrait =
 export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Record<string, CraftPlan>>>> = {
   // Every species it may keep, whatever its side and herd: a species without a pair costs the feeding
   // nothing, and a stray of it is taken in only while a breeder tends it.
-  everyPair: {
+  mixedHerd: {
     work_animal_farm: { seats: [['sheep', ...LEATHER_SPECIES]] },
     work_tailor_00: HUSBANDRY_TAILOR,
     work_tailor_01: HUSBANDRY_TAILOR,

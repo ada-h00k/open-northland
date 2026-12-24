@@ -101,11 +101,13 @@ describe('the livestock a computer seat keeps', () => {
     expect(firstWant()).toEqual(['armor_wool']);
   });
 
-  it('puts every breeder on every species, whatever the side and herd, and the tailors on both armours for a nation whose one feeding breeds every pair', () => {
+  it('puts every breeder on every species, whatever the side and herd, and the tailors on both armours for a nation with a mixed herd', () => {
     const plain = herdContent();
     const content = {
       ...plain,
-      tribes: plain.tribes.map((t) => (t.typeId === VIKING ? { ...t, breedsEveryPair: true } : t)),
+      tribes: plain.tribes.map((t) =>
+        t.typeId === VIKING ? { ...t, mixedHerd: { alongPct: [100], limit: 20 } } : t,
+      ),
     };
     const { sim } = farmSeat(content);
     const holds = () => {

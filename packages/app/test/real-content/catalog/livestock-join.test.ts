@@ -46,10 +46,13 @@ describe.runIf(hasRealIr())('livestock content join on real content', () => {
     expect(systems.isCatchableAnimal(real, CAMEL_TRIBE)).toBe(true);
   });
 
-  it('gives goats, camels, the caravan and the breeding of every pair to the Saracens alone', async () => {
+  it('gives goats, camels, the caravan and the mixed herd to the Saracens alone', async () => {
     const { real } = await loadContentUnderTest();
     const nations = systems.playableTribes(real);
-    expect(nations.filter((t) => t.breedsEveryPair === true).map((t) => t.typeId)).toEqual([SARACEN]);
+    const mixed = nations.filter((t) => t.mixedHerd !== undefined);
+    expect(mixed.map((t) => t.typeId)).toEqual([SARACEN]);
+    // The second species always breeds along; the third and the fourth add less and less.
+    expect(mixed[0]?.mixedHerd).toEqual({ alongPct: [100, 40, 20], limit: 22 });
     for (const species of [GOAT_TRIBE, CAMEL_TRIBE]) {
       expect(
         nations.filter((t) => systems.nationKeepsSpecies(real, t.typeId, species)).map((t) => t.typeId),

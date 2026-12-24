@@ -20,8 +20,8 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import {
   birthHerdAnimal,
-  breedsEveryPair,
   herdRoom,
+  mixedHerdOf,
   speciesHerdOf,
   speciesTendedBy,
 } from '../../livestock/index.js';
@@ -34,6 +34,8 @@ import { batchPlays } from '../work-slowdown.js';
 /** The herd the original breeds from: exactly two grown animals of the species, no more and no fewer
  *  in the original. A third adult is slaughtered instead. */
 export const BREEDING_PAIR = 2;
+
+const PERCENT = 100;
 
 /**
  * How many more cycles of `recipe`'s product the workplace could start right now, beyond the same-product
@@ -268,31 +270,38 @@ function bearCalf(world: World, ctx: SystemContext, farm: Entity, species: numbe
 }
 
 /**
- * The other species one feeding breeds beside `cycle`'s own: none, unless its breeder's nation breeds every
- * pair ({@link breedsEveryPair}); then every other species he tends and has unlocked, in his rotation
- * order. Each still needs its pair and room in the herd, as the cycle's own species did at its start, and
- * spends a unit of its finite production count as a started cycle does.
+ * Bear the young one feeding gives beside `cycle`'s own: none, unless its breeder's nation keeps a mixed herd
+ * ({@link mixedHerdOf}). Then every other species he tends and has unlocked that holds its pair and has room
+ * takes the next chance of the nation's list, starting past the fed species in recipe order, so the turn of
+ * the feeding decides which species stands first. A calf spends a unit of the species' finite production
+ * count as a started cycle does.
  */
-function alsoBredWith(
+function bearAlong(
   world: World,
   ctx: SystemContext,
   farm: Entity,
   cycle: ProductionCycle,
   recipes: ReadonlyMap<number, Recipe> | undefined,
-): readonly number[] {
+): void {
   const breeder = cycle.operator;
-  if (breeder === null || recipes === undefined || !world.isAlive(breeder)) return [];
+  if (breeder === null || recipes === undefined || !world.isAlive(breeder)) return;
   const tribe = world.tryGet(breeder, Settler)?.tribe;
-  if (tribe === undefined || !breedsEveryPair(ctx, tribe)) return [];
+  const mixed = tribe === undefined ? undefined : mixedHerdOf(ctx, tribe);
+  if (mixed === undefined) return;
   const tended = speciesTendedBy(world, ctx, breeder, ownerOf(world, farm), recipes);
-  return tended.filter((species) => {
+  const fed = tended.indexOf(cycle.goodType);
+  let place = 0;
+  for (const species of [...tended.slice(fed + 1), ...tended.slice(0, Math.max(fed, 0))]) {
     const recipe = recipes.get(species);
-    return (
-      species !== cycle.goodType &&
-      recipe !== undefined &&
-      operatorRecipeEnabled(world, ctx, farm, breeder, recipe)
-    );
-  });
+    if (recipe === undefined || !operatorRecipeEnabled(world, ctx, farm, breeder, recipe)) continue;
+    if (speciesHerdOf(world, ctx, farm, species).adults !== BREEDING_PAIR) continue;
+    if (herdRoom(world, ctx, farm, species) <= 0) continue;
+    const chancePct = mixed.alongPct[place] ?? 0;
+    place += 1;
+    if (ctx.rng.int(PERCENT) >= chancePct) continue;
+    bearCalf(world, ctx, farm, species);
+    spendProductionCount(world, breeder, species, 1);
+  }
 }
 
 /** What a finished cycle of `goodType` yields: its recipe's outputs, or one unit of the product when a
@@ -320,12 +329,7 @@ export function depositCycleOutput(
   // row counts by itself.
   if (livestockTribeOfGood(ctx.content, cycle.goodType) !== null) {
     bearCalf(world, ctx, building, cycle.goodType);
-    for (const species of alsoBredWith(world, ctx, building, cycle, recipes)) {
-      if (speciesHerdOf(world, ctx, building, species).adults !== BREEDING_PAIR) continue;
-      if (herdRoom(world, ctx, building, species) <= 0) continue;
-      bearCalf(world, ctx, building, species);
-      if (cycle.operator !== null) spendProductionCount(world, cycle.operator, species, 1);
-    }
+    bearAlong(world, ctx, building, cycle, recipes);
     return;
   }
   const stock = world.get(building, Stockpile).amounts;

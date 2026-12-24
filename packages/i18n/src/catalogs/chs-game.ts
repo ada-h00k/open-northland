@@ -832,8 +832,7 @@ export const chsGame = {
       onlyThis: '仅此产品',
       onlyThisLabel: '仅{good}',
       loneSpeciesTitle: '只养一种牲畜？',
-      loneSpeciesQuestion:
-        '确定吗？撒拉逊人能同时养多种牲畜，这样产出高得多：喂一次，每种凑成一对的牲畜都生一只幼崽。',
+      loneSpeciesQuestion: '确定吗？撒拉逊人能同时养多种牲畜，这样产出高得多：喂一次，可能有几种牲畜生幼崽。',
       loneSpeciesKeep: '继续养多种',
       gatherOnly: '仅此物资',
       addProduct: 'Ctrl：添加',

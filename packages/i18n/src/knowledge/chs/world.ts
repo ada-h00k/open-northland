@@ -540,7 +540,7 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            '[[building:work_animal_farm|畜牧场]]总共容纳{{livestock.farmHerd}}头，含所有牲畜和待出生的幼崽（撒拉逊畜牧场每种牲畜各容纳这么多）。',
+            '[[building:work_animal_farm|畜牧场]]总共容纳{{livestock.farmHerd}}头，含所有牲畜和待出生的幼崽（撒拉逊畜牧场为{{livestock.mixedHerd}}头）。',
             '幼崽{{livestock.growMinutes}}分钟长大，长大前不算在一对里。',
           ],
         },
@@ -548,7 +548,7 @@ export const WORLD: ArticleGroup = {
           h: '撒拉逊人',
         },
         {
-          p: '撒拉逊人的畜牧场最好。每种牲畜在那里各有{{livestock.farmHerd}}个位置，他们的[[job:breeder|畜牧师]]喂一次，每种凑成一对的牲畜都生一只幼崽：绵羊、牛、[[good:goats|山羊]]和[[good:camels|骆驼]]喂一次就生四只幼崽。只有他们的[[job:scout|侦察兵]]能收服山羊和骆驼。撒拉逊畜牧师先宰掉各群多出的牲畜，从最大的一群开始，然后再喂养。新的撒拉逊畜牧师一开始养全部牲畜，在他的生产中关掉的牲畜不繁殖。',
+          p: '撒拉逊人的畜牧场最好。它总共容纳{{livestock.mixedHerd}}头，同一种最多{{livestock.farmHerd}}头。他们的[[job:breeder|畜牧师]]喂一次，凑成一对的几种牲畜都可能生幼崽：除了被喂的那种，第二种的几率是{{livestock.alongSecond}}%，第三种{{livestock.alongThird}}%，第四种{{livestock.alongFourth}}%。所以每多养一种，增加的产出都比前一种少。只有他们的[[job:scout|侦察兵]]能收服[[good:goats|山羊]]和[[good:camels|骆驼]]。撒拉逊畜牧师先宰掉各群多出的牲畜，从最大的一群开始，然后再喂养。新的撒拉逊畜牧师一开始养全部牲畜，在他的生产中关掉的牲畜不繁殖。',
         },
         {
           h: '畜牧场状态',

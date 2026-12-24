@@ -17,7 +17,7 @@ import { hasRealIr, loadContentUnderTest, uniformMap } from '../helpers.js';
 
 /**
  * The Saracens' camels over the REAL merged content: their joiner raises a caravan that harnesses a spare
- * camel, and one feeding on their farm breeds all four species.
+ * camel, and their farm breeds all four species.
  */
 
 const { Building, FarmAnimal, Settler, YoungAnimal } = components;
@@ -31,9 +31,11 @@ const STOCK = 60;
 const PAIR = 2;
 const JOINERS = 3;
 const SPECIES = ['sheep', 'cattle', 'goats', 'camels'] as const;
-/** Headroom over the measured runs: a caravan harnessed by tick 1900, four young by tick 300. */
+/** Headroom over the measured runs: a caravan harnessed by tick 1900, young of all four by tick 700. */
 const CARAVAN_TICKS = 4_000;
 const BREEDING_TICKS = 2_500;
+/** Long enough to fill the farm, and short of the first young growing up. */
+const FILLING_TICKS = 2_600;
 const TICK_CHUNK = 100;
 
 function idIn(rows: readonly { readonly typeId: number; readonly id: string }[], id: string): number {
@@ -140,7 +142,7 @@ describe.runIf(hasRealIr())('camels over real content', () => {
     expect(left).toHaveLength(PAIR);
   });
 
-  it('one feeding on a Saracen farm gives a young one to each of the four species', async () => {
+  it('a Saracen farm breeds all four species, and holds no more than its limit', async () => {
     const sim = await saracenSim();
     const farm = place(sim, 'work_animal_farm', FARM, ['water', 'wheat']);
     for (const species of SPECIES) herdOf(sim, species, PAIR);
@@ -150,5 +152,8 @@ describe.runIf(hasRealIr())('camels over real content', () => {
     for (let ran = 0; ran < BREEDING_TICKS && young().size < SPECIES.length; ran += TICK_CHUNK)
       sim.run(TICK_CHUNK);
     expect(young()).toEqual(new Set(SPECIES.map((species) => speciesTribe(sim.content, species))));
+    const limit = sim.content.tribes.find((t) => t.typeId === SARACEN)?.mixedHerd?.limit;
+    sim.run(FILLING_TICKS);
+    expect([...sim.world.query(FarmAnimal)]).toHaveLength(limit ?? 0);
   });
 });

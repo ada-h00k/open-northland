@@ -84,7 +84,7 @@ describe('the nations of the content', () => {
         `sight: 27 ${CIVILIAN_VISION_NODES} > 36 better`,
         'ground: work_well_00 0 > 1 better',
         'marchFatigue: 100 > 50 better',
-        'breedsEveryPair: 16 0 > 1 better',
+        'mixedHerd: 16 0 > 1 better',
       ],
       egypt: [
         'workPace: collector stone iron gold 100 > 150 better and more',

@@ -936,7 +936,7 @@ export const deGame = {
       onlyThisLabel: 'Nur {good}',
       loneSpeciesTitle: 'Nur eine Art?',
       loneSpeciesQuestion:
-        'Sicher? Sarazenen können mehrere Arten zugleich züchten und erzeugen so weitaus mehr: Eine Fütterung bringt jeder Art mit einem Paar ein Jungtier.',
+        'Sicher? Sarazenen können mehrere Arten zugleich züchten und erzeugen so weitaus mehr: Eine Fütterung kann mehreren Arten Jungtiere bringen.',
       loneSpeciesKeep: 'Mehrere Arten behalten',
       gatherOnly: 'Nur diese Ware',
       addProduct: 'Ctrl: hinzufügen',

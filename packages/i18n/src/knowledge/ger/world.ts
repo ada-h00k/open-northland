@@ -608,7 +608,7 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            'Die [[building:work_animal_farm|Viehzüchterei]] fasst insgesamt {{livestock.farmHerd}} Tiere, alle Arten und Jungtiere unterwegs eingerechnet (eine sarazenische ebenso viele je Art).',
+            'Die [[building:work_animal_farm|Viehzüchterei]] fasst insgesamt {{livestock.farmHerd}} Tiere, alle Arten und Jungtiere unterwegs eingerechnet (eine sarazenische {{livestock.mixedHerd}}).',
             'Ein Jungtier wächst {{livestock.growMinutes}} Min. und zählt bis dahin nicht zum Paar.',
           ],
         },
@@ -616,7 +616,7 @@ export const WORLD: ArticleGroup = {
           h: 'Sarazenen',
         },
         {
-          p: 'Die Sarazenen haben die beste Viehzüchterei. Jede Art hat dort eigene {{livestock.farmHerd}} Plätze, und eine Fütterung durch ihren [[job:breeder|Viehzüchter]] bringt jeder Art mit einem Paar ein Jungtier: Schafe, Rinder, [[good:goats|Ziegen]] und [[good:camels|Kamele]] ergeben vier Jungtiere zum Preis von einem. Ziegen und Kamele übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
+          p: 'Die Sarazenen haben die beste Viehzüchterei. Sie fasst insgesamt {{livestock.mixedHerd}} Tiere und höchstens {{livestock.farmHerd}} einer Art. Eine Fütterung durch ihren [[job:breeder|Viehzüchter]] kann mehreren Arten mit einem Paar ein Jungtier bringen: Neben der gefütterten hat die zweite eine Chance von {{livestock.alongSecond}} %, die dritte von {{livestock.alongThird}} % und die vierte von {{livestock.alongFourth}} %. Jede weitere Art steigert den Ertrag also weniger als die vorige. [[good:goats|Ziegen]] und [[good:camels|Kamele]] übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
         },
         {
           h: 'Status der Viehzüchterei',

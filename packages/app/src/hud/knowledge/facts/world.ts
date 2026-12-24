@@ -55,6 +55,10 @@ const drakkarCount = (base: KnowledgeBase, trait: 'passengerSlots' | 'deckArcher
   return ship === undefined ? undefined : systems.vehicleTribeTraits(ship, VIKING)[trait];
 };
 
+/** The mixed herd of the one nation that keeps one. */
+const mixedHerdOf = (base: KnowledgeBase) =>
+  base.content.tribes.find((row) => row.mixedHerd !== undefined)?.mixedHerd;
+
 /** The speed a full caravan loses, in percent. */
 const caravanLossPct = (base: KnowledgeBase): FactValue => {
   const type = base.content.vehicles.find((row) => row.id === 'caravan');
@@ -133,6 +137,10 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'livestock.scatterRange': whole(systems.SCATTER_RANGE),
   'livestock.growMinutes': whole(minutes(systems.ANIMAL_ADULT_AGE_TICKS)),
   'livestock.farmHerd': whole((base) => stockOf(base, 'work_animal_farm', 'sheep')),
+  'livestock.mixedHerd': whole((base) => mixedHerdOf(base)?.limit),
+  'livestock.alongSecond': whole((base) => mixedHerdOf(base)?.alongPct[0]),
+  'livestock.alongThird': whole((base) => mixedHerdOf(base)?.alongPct[1]),
+  'livestock.alongFourth': whole((base) => mixedHerdOf(base)?.alongPct[2]),
   'livestock.sheepWool': whole((base) => amountOf(base, base.goodById.get('sheep')?.slaughterYield, 'wool')),
   'livestock.sheepMeat': whole((base) => amountOf(base, base.goodById.get('sheep')?.slaughterYield, 'meat')),
   'livestock.cattleLeather': whole((base) =>

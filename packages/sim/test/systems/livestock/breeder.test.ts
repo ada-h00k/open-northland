@@ -48,6 +48,7 @@ import {
   ctxOf,
   DEER_GOOD,
   DEER_TRIBE,
+  FULL_MIXED_HERD,
   farmAt,
   HEADQUARTERS,
   HERD_CAPACITY,
@@ -247,8 +248,8 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     expect([...sim.world.query(FarmAnimal)]).toHaveLength(HERD_CAPACITY); // and no calf past it
   });
 
-  it("gives each species its own row's room on a farm of a nation that breeds every pair", () => {
-    const sim = livestockSim({ breedsEveryPair: true });
+  it("gives each species its own row's room on a mixed herd's farm, up to the herd's limit", () => {
+    const sim = livestockSim({ mixedHerd: FULL_MIXED_HERD });
     const { farm } = farmWithBreeder(sim, [
       [WATER, 10],
       [WHEAT, 10],
@@ -264,7 +265,7 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     expect([...sim.world.query(FarmAnimal)]).toHaveLength(HERD_CAPACITY + 1);
 
     // The deer's own row still caps it: with it full, the feeding bears only the cattle's calf.
-    const full = livestockSim({ breedsEveryPair: true });
+    const full = livestockSim({ mixedHerd: FULL_MIXED_HERD });
     const farm2 = farmWithBreeder(full, [
       [WATER, 10],
       [WHEAT, 10],
@@ -282,9 +283,24 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
       3,
       HERD_CAPACITY,
     ]);
+
+    // One place left under the limit: the fed species takes it, though the other's row has room.
+    const pairs = 4;
+    const tight = livestockSim({ mixedHerd: { ...FULL_MIXED_HERD, limit: pairs + 1 } });
+    const farm3 = farmWithBreeder(tight, [
+      [WATER, 10],
+      [WHEAT, 10],
+    ]).farm;
+    for (let i = 0; i < 2; i++) cowAt(tight, 21 + i, 20, { owner: P0, farm: farm3 });
+    for (let i = 0; i < 2; i++) cowAt(tight, 21, 21 + i, { owner: P0, farm: farm3, tribe: DEER_TRIBE });
+    for (let feeding = 0; feeding < 2; feeding++) {
+      plan(tight);
+      for (let i = 0; i < BREED_TICKS + 2; i++) tight.step();
+    }
+    expect([...tight.world.query(FarmAnimal)]).toHaveLength(pairs + 1);
   });
 
-  it('tends every herd before it feeds, when one feeding breeds every pair', () => {
+  it('tends every herd before it feeds, in a mixed herd', () => {
     const deerTaken = (opts: Parameters<typeof livestockSim>[0]) => {
       const sim = livestockSim(opts);
       const { farm } = farmWithBreeder(sim, [
@@ -299,12 +315,12 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
       plan(sim);
       return sim.world.get(farm, Stockpile).amounts.get(DEER_GOOD) ?? 0;
     };
-    expect(deerTaken({ breedsEveryPair: true })).toBe(1);
+    expect(deerTaken({ mixedHerd: FULL_MIXED_HERD })).toBe(1);
     expect(deerTaken({})).toBe(0); // an ordinary breeder feeds the cattle first
   });
 
-  it('slaughters from the largest herd first, when one feeding breeds every pair', () => {
-    const sim = livestockSim({ breedsEveryPair: true });
+  it('slaughters from the largest herd first, in a mixed herd', () => {
+    const sim = livestockSim({ mixedHerd: FULL_MIXED_HERD });
     const { farm, breeder } = farmWithBreeder(sim);
     // Cattle come first in the farm's recipes and keep one grown animal over the pair; the deer keep two.
     for (let i = 0; i < 3; i++) cowAt(sim, 4 + i, 4, { owner: P0, farm });
@@ -317,7 +333,7 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
   });
 
   it('stays with the animal it leads, even once another herd grows larger', () => {
-    const sim = livestockSim({ breedsEveryPair: true });
+    const sim = livestockSim({ mixedHerd: FULL_MIXED_HERD });
     const { farm, breeder } = farmWithBreeder(sim);
     const led = cowAt(sim, 28, 20, { owner: P0, farm });
     sim.world.mut(led, FarmAnimal).summoner = breeder;
@@ -329,7 +345,7 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     expect(sim.world.get(breeder, MoveGoal).cell).toBe(sim.terrain?.nodeAt(28, 20));
   });
 
-  it('breeds every paired species its nation keeps on one feeding when the nation breeds every pair', () => {
+  it('breeds every paired species its nation keeps on one feeding of a mixed herd', () => {
     const oneFeeding = (opts: Parameters<typeof livestockSim>[0], deerCount?: number) => {
       const sim = livestockSim(opts);
       const farm = farmAt(sim, FARM_AT.hx, FARM_AT.hy, {
@@ -351,13 +367,15 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
       return { calves: calves.sort(), deerLeft };
     };
     expect(oneFeeding({}).calves).toHaveLength(1);
-    expect(oneFeeding({ breedsEveryPair: true }).calves).toEqual([COW_TRIBE, DEER_TRIBE].sort());
-    expect(oneFeeding({ breedsEveryPair: true, withheld: [DEER_GOOD] }).calves).toEqual([COW_TRIBE]);
+    expect(oneFeeding({ mixedHerd: FULL_MIXED_HERD }).calves).toEqual([COW_TRIBE, DEER_TRIBE].sort());
+    expect(oneFeeding({ mixedHerd: FULL_MIXED_HERD, withheld: [DEER_GOOD] }).calves).toEqual([COW_TRIBE]);
     // A deer calf spends the order's last unit whichever species the feeding started on.
-    expect(oneFeeding({ breedsEveryPair: true }, 1)).toEqual({
+    expect(oneFeeding({ mixedHerd: FULL_MIXED_HERD }, 1)).toEqual({
       calves: [COW_TRIBE, DEER_TRIBE].sort(),
       deerLeft: 0,
     });
+    // The list's chance decides the other species' calf, never the fed one's.
+    expect(oneFeeding({ mixedHerd: { ...FULL_MIXED_HERD, alongPct: [0] } }).calves).toHaveLength(1);
   });
 
   it('never breeds with a lone animal, nor once a third has grown up', () => {

@@ -304,7 +304,10 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
     }),
 };
 
-const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'breedsEveryPair' | 'practiceHouses'>> = {
+const mixedHerdOfTribe = (base: KnowledgeBase, tribe: number) =>
+  base.content.tribes.find((row) => row.typeId === tribe)?.mixedHerd;
+
+const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses'>> = {
   practiceHouses: (base) => {
     const houses = [...new Set(base.content.tribes.flatMap((tribe) => tribe.practiceHouses))];
     return houses.flatMap((house) =>
@@ -324,15 +327,23 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'breedsEveryPair' | 'practiceHous
       }),
     );
   },
-  breedsEveryPair: (base) =>
+  mixedHerd: (base) =>
     differencesOf(base, {
       group: 'economy',
-      label: copy().rows.breedsEveryPair,
+      label: copy().rows.mixedHerd,
       holder: jobSubject(base, JOB_BREEDER),
       standard: 0,
-      read: (tribe) => numberOf(base.content.tribes.find((row) => row.typeId === tribe)?.breedsEveryPair),
-      write: (every) => (every > 0 ? copy().values.allSpecies : copy().values.oneSpecies),
-      note: () => copy().notes.breedsEveryPair,
+      read: (tribe) => numberOf(mixedHerdOfTribe(base, tribe) !== undefined),
+      write: (mixed) => (mixed > 0 ? copy().values.severalSpecies : copy().values.oneSpecies),
+      note: (tribe) => {
+        const mixed = mixedHerdOfTribe(base, tribe);
+        return mixed === undefined
+          ? undefined
+          : formatMessage(copy().notes.mixedHerd, {
+              chances: mixed.alongPct.map(pctText).join(', '),
+              limit: numberText(mixed.limit),
+            });
+      },
     }),
 };
 

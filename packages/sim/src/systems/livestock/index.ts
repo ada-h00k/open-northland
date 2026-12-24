@@ -23,7 +23,7 @@ export {
 } from './herd.js';
 export { herdedFarms, herdOf, summonedAnimals } from './herd-index.js';
 export {
-  breedsEveryPair,
+  mixedHerdOf,
   speciesTendedBy,
   tribeKeepsAnimal,
   tribeKeepsSpecies,

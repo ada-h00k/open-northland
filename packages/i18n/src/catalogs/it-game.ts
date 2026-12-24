@@ -896,7 +896,7 @@ export const itGame = {
       onlyThisLabel: 'Solo {good}',
       loneSpeciesTitle: 'Una sola specie?',
       loneSpeciesQuestion:
-        'Confermi? I Saraceni sanno allevare più specie insieme e così rendono molto di più: un solo foraggiamento dà un piccolo a ogni specie che ha una coppia.',
+        'Confermi? I Saraceni sanno allevare più specie insieme e così rendono molto di più: un solo foraggiamento può dare piccoli a più specie.',
       loneSpeciesKeep: 'Mantieni più specie',
       gatherOnly: 'Solo questa merce',
       addProduct: 'Ctrl: aggiungi',

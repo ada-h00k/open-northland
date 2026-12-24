@@ -873,7 +873,7 @@ export const plGame = {
       onlyThisLabel: 'Tylko {good}',
       loneSpeciesTitle: 'Tylko jeden gatunek?',
       loneSpeciesQuestion:
-        'Na pewno? Saraceni potrafią hodować kilka gatunków naraz i są wtedy znacznie skuteczniejsi: jedno karmienie daje młode każdemu gatunkowi, który ma parę.',
+        'Na pewno? Saraceni potrafią hodować kilka gatunków naraz i są wtedy znacznie skuteczniejsi: jedno karmienie może dać młode kilku gatunkom.',
       loneSpeciesKeep: 'Zostaw kilka gatunków',
       gatherOnly: 'Tylko to dobro',
       addProduct: 'Ctrl: dodaj',

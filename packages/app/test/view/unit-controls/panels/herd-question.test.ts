@@ -28,7 +28,7 @@ function herdContent(): ContentSet {
   const animal = base.animals.find((row) => row.catchable);
   const nation = base.tribes.find((row) => row.typeId === VIKING);
   if (sheep === undefined || animal === undefined || nation === undefined) throw new Error('no herd content');
-  const saracens = { ...nation, typeId: SARACEN, id: 'saracen', breedsEveryPair: true };
+  const saracens = { ...nation, typeId: SARACEN, id: 'saracen', mixedHerd: { alongPct: [100], limit: 20 } };
   return {
     ...base,
     goods: [...base.goods, { ...sheep, typeId: GOATS.good, id: 'goats' }],

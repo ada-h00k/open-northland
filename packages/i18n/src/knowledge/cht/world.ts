@@ -540,7 +540,7 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            '[[building:work_animal_farm|畜牧場]]總共容納{{livestock.farmHerd}}頭，含所有牲畜和待出生的幼崽（撒拉遜畜牧場每種牲畜各容納這麼多）。',
+            '[[building:work_animal_farm|畜牧場]]總共容納{{livestock.farmHerd}}頭，含所有牲畜和待出生的幼崽（撒拉遜畜牧場為{{livestock.mixedHerd}}頭）。',
             '幼崽{{livestock.growMinutes}}分鐘長大，之前不計入一對。',
           ],
         },
@@ -548,7 +548,7 @@ export const WORLD: ArticleGroup = {
           h: '撒拉遜人',
         },
         {
-          p: '撒拉遜人的畜牧場最好。每種牲畜在那裡各有{{livestock.farmHerd}}個位置，他們的[[job:breeder|畜牧師]]餵一次，每種湊成一對的牲畜都生一隻幼崽：綿羊、牛、[[good:goats|山羊]]和[[good:camels|駱駝]]餵一次就生四隻幼崽。只有他們的[[job:scout|偵察兵]]能收服山羊和駱駝。撒拉遜畜牧師先宰掉各群多出的牲畜，從最大的一群開始，然後再餵養。新的撒拉遜畜牧師一開始養全部牲畜，在他的生產中關掉的牲畜不繁殖。',
+          p: '撒拉遜人的畜牧場最好。它總共容納{{livestock.mixedHerd}}頭，同一種最多{{livestock.farmHerd}}頭。他們的[[job:breeder|畜牧師]]餵一次，湊成一對的幾種牲畜都可能生幼崽：除了被餵的那種，第二種的機率是{{livestock.alongSecond}}%，第三種{{livestock.alongThird}}%，第四種{{livestock.alongFourth}}%。所以每多養一種，增加的產出都比前一種少。只有他們的[[job:scout|偵察兵]]能收服[[good:goats|山羊]]和[[good:camels|駱駝]]。撒拉遜畜牧師先宰掉各群多出的牲畜，從最大的一群開始，然後再餵養。新的撒拉遜畜牧師一開始養全部牲畜，在他的生產中關掉的牲畜不繁殖。',
         },
         {
           h: '畜牧場狀態',

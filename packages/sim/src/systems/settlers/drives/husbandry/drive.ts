@@ -21,13 +21,13 @@ import { removeSettlerSilently } from '../../../lifecycle/death.js';
 import {
   acrossWater,
   attachToFarm,
-  breedsEveryPair,
   farmStands,
   freeStockOf,
   herdedFarms,
   herdOf,
   herdRoom,
   isAdultAnimal,
+  mixedHerdOf,
   recountHerdRows,
   slayDepositGoods,
   speciesGoodOf,
@@ -76,7 +76,7 @@ const SLAUGHTERED_ANIMALS = 1;
  *
  * The species rows are rewritten from the herd at the top of every cycle, as the original recomputes them,
  * and the branches run per species in the breeder's own production order, so a player's craft choice picks
- * which herd it tends. A breeder whose nation breeds every pair ({@link breedsEveryPair}) tends every herd
+ * which herd it tends. A breeder whose nation keeps a mixed herd ({@link mixedHerdOf}) tends every herd
  * first ({@link tendEveryHerd}), so the one feeding finds every pair standing (our own rule).
  */
 export function planBreeder(
@@ -92,7 +92,7 @@ export function planBreeder(
 
   const species = tendedSpecies(plan, farm);
   if (adoptStray(plan, farm, species)) return true;
-  if (breedsEveryPair(ctx, plan.tribe)) {
+  if (mixedHerdOf(ctx, plan.tribe) !== undefined) {
     if (tendEveryHerd(plan, farm, species)) return true;
     if (anyBreedableNow(world, ctx, farm, species)) {
       planProducer(plan, farm, seatClaims, spacing);
@@ -373,7 +373,7 @@ function breedableNow(world: World, ctx: SystemContext, farm: Entity, good: numb
 }
 
 /**
- * The tending an every-pair breeder does before he feeds: fetch and carry out for every herd, then slaughter
+ * The tending a mixed herd's breeder does before he feeds: fetch and carry out for every herd, then slaughter
  * from the one with the most grown animals, so no species waits behind another. The species whose animal he
  * already leads stays first.
  */
