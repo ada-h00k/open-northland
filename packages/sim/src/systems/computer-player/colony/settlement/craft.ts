@@ -32,7 +32,7 @@ export function openCraftSeats(env: ColonyEnv, buildings: readonly Entity[]): Wo
     for (const { jobType: job, count } of type.workers) {
       if (isCarrierJob(ctx, job) || index.harvestJobs.has(job)) continue;
       const held = staff.filter((e) => world.get(e, Settler).jobType === job).length;
-      const want = Math.min(count, fullCrew(world, ctx, seat, type));
+      const want = Math.min(count, fullCrew(world, ctx, seat, type, 'colony'));
       for (let i = held; i < want; i++) seats.push({ building, job });
     }
   }

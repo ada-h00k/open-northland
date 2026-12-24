@@ -20,8 +20,8 @@ export const FOOD_SHORTAGE_HUNTERS = 2;
 export const FOOD_FIRST_HUNTERS = 2;
 
 /** The farmers of such a seat once its mill stands (authored): the second a minimum post, the third at the
- *  target tier, both only while the grain runs short. Its mill, animal farm and building sites waited on
- *  2-5 wheat from game minute 20 to 35. */
+ *  target tier until every seat's are minimum posts (`./staffing-rows.ts`), both only while the grain runs
+ *  short. Its mill, animal farm and building sites waited on 2-5 wheat from game minute 20 to 35. */
 export const FOOD_FIRST_FARMERS = { min: 2, target: 3 } as const;
 
 /** The seat runs short of food below this many edible units in store per settler, women and children

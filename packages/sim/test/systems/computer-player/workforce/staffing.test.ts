@@ -5,12 +5,19 @@ import {
   JobAssignment,
   Settler,
   setStockAmount,
+  TrainingOrder,
 } from '../../../../src/components/index.js';
 import type { PlayerCommand } from '../../../../src/core/commands/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../src/index.js';
+import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js';
+import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
 import { DEFAULT_BUILD_ORDER } from '../../../../src/systems/computer-player/index.js';
 import { supplyLines } from '../../../../src/systems/computer-player/workforce/index.js';
+import { releaseSurplusOperators } from '../../../../src/systems/computer-player/workforce/staffing.js';
+import { SeatSupply } from '../../../../src/systems/computer-player/workforce/supply.js';
+import { buildStaffingTally } from '../../../../src/systems/computer-player/workforce/tally.js';
+import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import {
@@ -22,6 +29,8 @@ import {
   HQ_TYPE,
   HQ_X,
   HQ_Y,
+  JOINER,
+  JOINERY_TYPE,
   MILL_TYPE,
   MILLER,
   placeHq,
@@ -116,4 +125,39 @@ describe('staffing with a trade the seat has not discovered', () => {
     const orders = ordersOf(run(), miller);
     expect(orders.filter((c) => c.kind === 'assignWorker' && c.building === mill)).toEqual([]);
   });
+});
+
+it('makes a craftsman past the plan a builder, but not while he is at a lesson', () => {
+  const base = aiContent();
+  // The lower joinery's plan keeps one joiner.
+  const content = parseContentSet({
+    ...base,
+    buildings: base.buildings.map((b) => (b.typeId === JOINERY_TYPE ? { ...b, id: 'work_joinery_00' } : b)),
+  });
+  const sim = aiSim(1, content);
+  placeHq(sim);
+  const at = { x: 40, y: HQ_Y, owner: SEAT };
+  sim.enqueueSetup({ kind: 'placeBuilding', ...placing(content, JOINERY_TYPE, VIKING), ...at });
+  spawnMen(sim, 2, JOINER);
+  sim.step();
+  const joinery = entityOfBuilding(sim, JOINERY_TYPE);
+  const joiners = [...sim.world.query(Settler)].filter((e) => sim.world.get(e, Settler).jobType === JOINER);
+  for (const entity of joiners)
+    sim.enqueueSetup({ kind: 'assignWorker', entity, building: joinery, jobPriority: [JOINER] });
+  sim.step();
+  const released = (): Entity[] => {
+    const ctx = { ...ctxOf(sim), content };
+    const owned = ownedBuildings(sim.world, SEAT);
+    const supply = SeatSupply.of(sim.world, ctx, SEAT, owned, DEFAULT_BUILD_ORDER);
+    const seat = { player: SEAT, owned, supply, profile: AI_PROFILES.hard };
+    const tally = buildStaffingTally(sim.world, ctx, SEAT, owned);
+    return releaseSurplusOperators(sim.world, ctx, seat, tally, BUILDER).flatMap((c) =>
+      c.kind === 'setJob' ? [c.entity] : [],
+    );
+  };
+  const [spare, ...others] = released();
+  if (spare === undefined) throw new Error('setup: one joiner past the plan');
+  expect(others).toEqual([]);
+  sim.world.add(spare, TrainingOrder, { house: joinery, drillTicksLeft: 1, enrolled: 0, seated: true });
+  expect(released()).toEqual([]);
 });

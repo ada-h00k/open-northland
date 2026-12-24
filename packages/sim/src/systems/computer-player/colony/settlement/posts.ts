@@ -395,7 +395,7 @@ export function colonySeats(
   ctx: SystemContext,
   type: BuildingType,
 ): readonly { readonly jobType: number; readonly count: number }[] {
-  const { plan } = rowPlan(ctx, type);
+  const { plan } = rowPlan(ctx, type, 'colony');
   const gatherer = genericCollectorJob(ctx);
   let carriers = plan.carrierTarget;
   return type.workers.flatMap(({ jobType, count }) => {

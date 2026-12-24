@@ -6,6 +6,8 @@ import type { SystemContext } from '../../context.js';
 import { goodEnabled, jobEnabled, typeAllowed } from '../../progression/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { isCarrierJob } from '../../stores/index.js';
+import { seatArchetype, seatRaisesOwnCatapults } from '../build-order/order/seat-order.js';
+import { computerProfileOf } from '../difficulty.js';
 import { CORE_CREW_FROM_TICKS, LATE_GAME_FROM_TICKS } from '../game-phase.js';
 
 /** A building's staffing plan: workers per operator trade and total transport carriers, filled tier by
@@ -47,10 +49,11 @@ export interface StaffingRow extends StaffingTiers {
    *  none works there, under its glut line while more do, one operator more per supply unit it lacks to
    *  its comfort line (`gatedOperators`). The surplus tier is gated the same way. */
   readonly productGated?: true;
-  /** The tiers from {@link CORE_CREW_FROM_TICKS} on, over the rest of the row. */
+  /** The home settlement's tiers from {@link CORE_CREW_FROM_TICKS} on, over the rest of the row. Owner
+   *  ruling: a colony keeps to the row itself, two farmers a farm. */
   readonly settled?: StaffingTiers;
-  /** The tiers from the late game ({@link LATE_GAME_FROM_TICKS}) on, over the rest of the row and
-   *  {@link settled}. */
+  /** The tiers from the late game ({@link LATE_GAME_FROM_TICKS}) on, over the rest of the row and, at
+   *  home, {@link settled}. */
   readonly late?: StaffingTiers;
   /** A discovery until which the building keeps one operator: a discovery's experience counts on one
    *  man, so a second hand would halve the first one's share of the work. */
@@ -87,6 +90,7 @@ const TILE: DiscoveryTarget = { kind: 'good', id: 'tile' };
 const CROCKERY: DiscoveryTarget = { kind: 'good', id: 'crockery' };
 const ORNAMENT: DiscoveryTarget = { kind: 'good', id: 'ornament' };
 const SMALL_SHIP: DiscoveryTarget = { kind: 'good', id: 'ship_small' };
+const IRON_TOOL: DiscoveryTarget = { kind: 'good', id: 'tool_iron' };
 
 /** Per-building overrides of {@link DEFAULT_WORKPLACE_STAFFING}, by stable content id (authored),
  *  applied per building instance. A second hand is a target-tier extra unless its row says otherwise,
@@ -98,7 +102,7 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // pays off out of genuine surplus, from the surplus tier. Once the opening's men stand the second and the
   // third are minimum posts: behind the builder reserve the second was seen to come at game minute 75 or
   // never on krwawa_rzeka, with 3-6 wheat in store from minute 30 on while the mill and two animal farms
-  // waited. The crew shrinks to its first farmer at the grain's glut.
+  // waited. The crew shrinks at the grain's glut, to its first farmer and in the late game to two.
   work_farm_00: {
     operatorTarget: 2,
     operatorSurplus: 4,
@@ -131,9 +135,9 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // A seat raising its own catapults early earns the top tier the same way, since the small ship opens it
   // and the catapult takes as many repeats of the same man: krwawa_rzeka and magiczny_las seats made 25-45
   // joiner's goods by game minute 75, split between two or three men.
-  // The lower joinery's porter is a minimum post: wooden tools are always short, and with him the seats were
-  // measured to make an eighth more tools by game minute 60.
-  work_joinery_00: { carrierMin: 1, carrierTarget: 1, islandMasterUntil: SMALL_SHIP },
+  // A porter feeds the lower joinery's joiner until the iron tool is earned, which ends his wooden tools
+  // there: with him the seats were measured to make an eighth more tools by game minute 60.
+  work_joinery_00: { porterUntil: IRON_TOOL, islandMasterUntil: SMALL_SHIP },
   work_joinery_01: {
     operatorTarget: 2,
     carrierTarget: 1,
@@ -217,9 +221,13 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
 
 /** The operators a workplace type's plan staffs at the target tier, each operator trade capped by its
  *  slot count; 0 for any other kind. */
-export function plannedOperators(ctx: SystemContext, type: BuildingType): number {
+export function plannedOperators(
+  ctx: SystemContext,
+  type: BuildingType,
+  place: SettlementPlace = 'home',
+): number {
   if (type.kind !== 'workplace') return 0;
-  const want = rowPlan(ctx, type).plan.operatorTarget;
+  const want = rowPlan(ctx, type, place).plan.operatorTarget;
   const index = contentIndex(ctx.content);
   let operators = 0;
   for (let i = 0; i < type.workers.length; i++) {
@@ -233,11 +241,37 @@ export function plannedOperators(ctx: SystemContext, type: BuildingType): number
 
 /** The operators a workplace of `type` holds with its full crew for `player`'s seat: the target tier's
  *  ({@link plannedOperators}), one while it earns the discovery its row keeps it alone for. */
-export function fullCrew(world: World, ctx: SystemContext, player: number, type: BuildingType): number {
-  const planned = plannedOperators(ctx, type);
-  return discoveryPending(world, ctx, player, STAFFING_BY_BUILDING_ID[type.id]?.aloneUntil)
+export function fullCrew(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  type: BuildingType,
+  place: SettlementPlace = 'home',
+): number {
+  const planned = plannedOperators(ctx, type, place);
+  const row = STAFFING_BY_BUILDING_ID[type.id];
+  return discoveryPending(world, ctx, player, row?.aloneUntil) || masterPending(world, ctx, player, row)
     ? Math.min(planned, 1)
     : planned;
+}
+
+/** Whether a building of `row` keeps one fed man while he earns `player`'s seat its small ship: on an
+ *  island seat ({@link StaffingRow.islandMasterUntil}) or one raising its own catapults early
+ *  ({@link StaffingRow.catapultMasterUntil}). */
+export function masterPending(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  row: StaffingRow | undefined,
+): boolean {
+  const pending = (target: DiscoveryTarget | undefined, plays: () => boolean): boolean =>
+    target !== undefined && plays() && discoveryPending(world, ctx, player, target);
+  return (
+    pending(row?.islandMasterUntil, () => seatArchetype(world, player) === 'islands') ||
+    pending(row?.catapultMasterUntil, () =>
+      seatRaisesOwnCatapults(world, ctx, player, computerProfileOf(world, player)),
+    )
+  );
 }
 
 /** The operators bound to `building`: carriers and gatherers left out. */
@@ -251,13 +285,17 @@ export function crewAt(world: World, ctx: SystemContext, building: Entity): numb
   return crew;
 }
 
+/** Which of the seat's settlements a building stands in: its colonies play the rows without the home's
+ *  {@link StaffingRow.settled} tiers. */
+type SettlementPlace = 'home' | 'colony';
+
 export interface RowPlan {
   readonly plan: BuildingStaffing;
   readonly gateFloor: number;
 }
 
 /** A workplace type's row at the decision's tick, over the default plan. Shared, never edited. */
-export function rowPlan(ctx: SystemContext, type: BuildingType): RowPlan {
+export function rowPlan(ctx: SystemContext, type: BuildingType, place: SettlementPlace = 'home'): RowPlan {
   let plans = rowPlansByType.get(type);
   if (plans === undefined) {
     const row = STAFFING_BY_BUILDING_ID[type.id];
@@ -265,10 +303,13 @@ export function rowPlan(ctx: SystemContext, type: BuildingType): RowPlan {
       early: deriveRowPlan([row]),
       settled: deriveRowPlan([row, row?.settled]),
       late: deriveRowPlan([row, row?.settled, row?.late]),
+      colonyLate: deriveRowPlan([row, row?.late]),
     };
     rowPlansByType.set(type, plans);
   }
-  if (ctx.tick >= LATE_GAME_FROM_TICKS) return plans.late;
+  const late = ctx.tick >= LATE_GAME_FROM_TICKS;
+  if (place === 'colony') return late ? plans.colonyLate : plans.early;
+  if (late) return plans.late;
   return ctx.tick >= CORE_CREW_FROM_TICKS ? plans.settled : plans.early;
 }
 
@@ -309,7 +350,7 @@ function tiersOf(source: StaffingTiers | undefined): StaffingTiers {
  *  are content-static. */
 const rowPlansByType = new WeakMap<
   BuildingType,
-  { readonly early: RowPlan; readonly settled: RowPlan; readonly late: RowPlan }
+  Readonly<Record<'early' | 'settled' | 'late' | 'colonyLate', RowPlan>>
 >();
 
 /** Whether the seat may still make the `target` discovery under the experience gates and has not yet;

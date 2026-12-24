@@ -6,7 +6,11 @@ import {
   colonySeats,
   menPastWork,
 } from '../../../../../src/systems/computer-player/colony/settlement/posts.js';
-import { minutesToTicks } from '../../../../../src/systems/computer-player/game-phase.js';
+import {
+  CORE_CREW_FROM_TICKS,
+  LATE_GAME_FROM_TICKS,
+  minutesToTicks,
+} from '../../../../../src/systems/computer-player/game-phase.js';
 import { addFishSwarms } from '../../../../../src/systems/economy/fish.js';
 import { liveWorkFlag } from '../../../../../src/systems/economy/work-flag.js';
 import { isFisherJob } from '../../../../../src/systems/readviews/index.js';
@@ -25,7 +29,7 @@ import {
 import { idleBuilders, routedWorld } from '../../../../fixtures/colony-scenarios.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';
 import { ctxOf } from '../../../../fixtures/context.js';
-import { aiSim, COLLECTOR } from '../../support.js';
+import { aiSim, COLLECTOR, FARM_TYPE } from '../../support.js';
 
 const GOLD = 90;
 
@@ -130,6 +134,17 @@ describe('a running colony', () => {
       expect(sim.world.has(e, JobAssignment)).toBe(false);
       expect(liveWorkFlag(sim.world, e)).toBeDefined();
     }
+  });
+});
+
+describe('a colony farm', () => {
+  it('keeps its crew once the home settlement posts more farmers', () => {
+    const content = aiContent();
+    const type = content.buildings.find((b) => b.typeId === FARM_TYPE);
+    if (type === undefined) throw new Error('setup: no farm');
+    const seatsAt = (tick: number) => colonySeats({ ...ctxOf(aiSim(1, content)), content, tick }, type);
+    expect(seatsAt(CORE_CREW_FROM_TICKS)).toEqual(seatsAt(0));
+    expect(seatsAt(LATE_GAME_FROM_TICKS)).toEqual(seatsAt(0));
   });
 });
 

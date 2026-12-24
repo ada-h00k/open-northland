@@ -6,6 +6,7 @@ import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js
 import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
 import { DEFAULT_BUILD_ORDER } from '../../../../src/systems/computer-player/index.js';
 import { buildingStaffing } from '../../../../src/systems/computer-player/workforce/staffing-plan.js';
+import { fullCrew } from '../../../../src/systems/computer-player/workforce/staffing-rows.js';
 import { SeatSupply } from '../../../../src/systems/computer-player/workforce/supply.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
@@ -27,22 +28,37 @@ import {
 
 /** A free fixture slot for the small ship. */
 const SHIP_SMALL = 28;
+/** The fixture's iron tool. */
+const IRON_TOOL = 7;
 
-/** The joinery's plan on a seat of `archetype`, the small ship gated behind a trade nobody holds. */
-function joineryPlan(archetype: EconomicArchetype, shipUnearned: boolean, nation = 'viking') {
+/** The plan and the full crew of the seat's `joineryId`, the small ship and the iron tool gated behind a trade
+ *  nobody holds where `unearned`. */
+function joinerySeat(
+  archetype: EconomicArchetype,
+  unearned: boolean,
+  nation = 'viking',
+  joineryId = 'work_joinery_01',
+) {
   const base = aiContent();
   const content = parseContentSet(
     withLooks({
       ...base,
       goods: [...base.goods, { typeId: SHIP_SMALL, id: 'ship_small', weight: 1 }],
-      buildings: base.buildings.map((b) => (b.typeId === JOINERY_TYPE ? { ...b, id: 'work_joinery_01' } : b)),
+      buildings: base.buildings.map((b) => (b.typeId === JOINERY_TYPE ? { ...b, id: joineryId } : b)),
       tribes: base.tribes.map((t) =>
-        t.typeId !== VIKING || !shipUnearned
+        t.typeId !== VIKING || !unearned
           ? t
           : {
               ...t,
               id: nation,
-              jobEnables: [...t.jobEnables, { jobType: MILLER, kind: 'good' as const, targetId: SHIP_SMALL }],
+              jobEnables: [
+                ...t.jobEnables,
+                ...[SHIP_SMALL, IRON_TOOL].map((targetId) => ({
+                  jobType: MILLER,
+                  kind: 'good' as const,
+                  targetId,
+                })),
+              ],
             },
       ),
     }),
@@ -65,8 +81,11 @@ function joineryPlan(archetype: EconomicArchetype, shipUnearned: boolean, nation
   const type = contentIndex(content).buildings.get(JOINERY_TYPE);
   if (type === undefined) throw new Error('setup: no joinery type');
   const joinery = entityOfBuilding(sim, JOINERY_TYPE);
-  return buildingStaffing(sim.world, ctx, seat, joinery, type, { operators: 1, carriers: 0 });
+  const plan = buildingStaffing(sim.world, ctx, seat, joinery, type, { operators: 1, carriers: 0 });
+  return { plan, crew: fullCrew(sim.world, ctx, SEAT, type) };
 }
+
+const joineryPlan = (...seat: Parameters<typeof joinerySeat>) => joinerySeat(...seat).plan;
 
 /** The grain farm's planned farmers on a seat of `nation` with no grain in store. */
 function farmerPlan(nation: string, millStands: boolean) {
@@ -105,7 +124,18 @@ describe('buildingStaffing', () => {
     expect(joineryPlan('standard', true)?.operatorTarget).toBeGreaterThan(1);
   });
 
+  it('feeds the lower joinery by a porter until the iron tool ends its work', () => {
+    expect(joineryPlan('standard', true, 'viking', 'work_joinery_00')?.carrierMin).toBe(1);
+    expect(joineryPlan('standard', false, 'viking', 'work_joinery_00')).toMatchObject({
+      carrierMin: 0,
+      carrierTarget: 0,
+    });
+  });
+
   it('runs one fed joiner on a Byzantine seat until he may build its catapults', () => {
-    expect(joineryPlan('standard', true, 'byzantine')).toMatchObject({ operatorTarget: 1, carrierMin: 1 });
+    const joinery = joinerySeat('standard', true, 'byzantine');
+    expect(joinery.plan).toMatchObject({ operatorTarget: 1, carrierMin: 1 });
+    expect(joinery.crew).toBe(1); // so his joinery counts as crewed where a second one waits for it
+    expect(joinerySeat('standard', true).crew).toBeGreaterThan(1);
   });
 });

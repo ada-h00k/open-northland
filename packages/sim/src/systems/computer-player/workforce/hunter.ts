@@ -95,13 +95,13 @@ export function huntingPlan(
 export const HUNT_FLAG_REACH_NODES = 2 * HUNTER_WORK_FLAG_RADIUS;
 
 /**
- * The base hunters: one man employed at the seat's base on its hunter slot, handed back to the civilian
- * pool once {@link OPENING_HUNT_UNTIL_TICKS} passes, and earlier once he idles with no game left on his
- * hunting ground (authored). Under the experience gates the post outlasts the clock while his
- * kills still have a trade to open or fill ({@link huntOpensTrades}), and is re-filled after the hunter
- * was promoted into one: the owner's ruling keeps the hunter until the breeder and the sewer open. While
- * hunting opens a trade, a ground with no game left moves: his work flag goes to the nearest game the seat
- * sees within {@link HUNT_FLAG_REACH_NODES} of the base ({@link huntFlagSpot}), and he is retired only when
+ * The base hunters: the standing posts, one man or two employed at the seat's base on its hunter slot, each
+ * handed back to the civilian pool once {@link OPENING_HUNT_UNTIL_TICKS} passes, and earlier once he idles
+ * with no game left on his hunting ground (authored). Under the experience gates the post outlasts the clock
+ * while his kills still have a trade to open or fill ({@link huntOpensTrades}), and is re-filled after the
+ * hunter was promoted into one: the owner's ruling keeps the hunter until the breeder and the sewer open.
+ * While hunting opens a trade, a ground with no game left moves: his work flag goes to the nearest game the
+ * seat sees within {@link HUNT_FLAG_REACH_NODES} of the base ({@link huntFlagSpot}), and he is retired only when
  * none is in sight. An apprentice earning a discovery by his kills is never retired. The first phase keeps
  * and hires the standing posts; the surplus phase, out of the men the other posts leave, hires the
  * food-shortage hunters the plan wants, and the first phase hands the extra ones back once the plan no longer

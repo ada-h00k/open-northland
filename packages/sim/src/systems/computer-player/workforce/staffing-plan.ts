@@ -12,12 +12,7 @@ import type { SystemContext } from '../../context.js';
 import { farmWorkGood } from '../../economy/fields.js';
 import { isBarracksType } from '../../readviews/index.js';
 import { isCarrierJob } from '../../stores/index.js';
-import {
-  seatArchetype,
-  seatDressesFromHerd,
-  seatNationPlay,
-  seatRaisesOwnCatapults,
-} from '../build-order/order/seat-order.js';
+import { seatArchetype, seatDressesFromHerd, seatNationPlay } from '../build-order/order/seat-order.js';
 import { breadChainSupplier } from '../build-order/steps/food-first.js';
 import type { ComputerProfile } from '../difficulty.js';
 import {
@@ -34,6 +29,7 @@ import { FOOD_FIRST_FARMERS } from './food.js';
 import {
   type BuildingStaffing,
   discoveryPending,
+  masterPending,
   rowPlan,
   STAFFING_BY_BUILDING_ID,
 } from './staffing-rows.js';
@@ -154,11 +150,7 @@ export function buildingStaffing(
   const opening = openingRunPending(world, ctx, building, type);
   const gated = authored?.productGated === true ? gatedOperators(ctx, seat, type, held.operators) : null;
   const gate = gated === null ? null : Math.max(gated, gateFloor);
-  const master =
-    (island && discoveryPending(world, ctx, seat.player, authored?.islandMasterUntil)) ||
-    (authored?.catapultMasterUntil !== undefined &&
-      seatRaisesOwnCatapults(world, ctx, seat.player, seat.profile) &&
-      discoveryPending(world, ctx, seat.player, authored.catapultMasterUntil));
+  const master = masterPending(world, ctx, seat.player, authored);
   if (opening || master || discoveryPending(world, ctx, seat.player, authored?.aloneUntil))
     plan = capOperators(plan, 1);
   else if (gate !== null) plan = capOperators(plan, gate);
@@ -193,7 +185,8 @@ export function buildingStaffing(
 }
 
 /** Whether `type` is the grain farm of a seat putting its hands on food first (`foodHandsFirst`) whose mill
- *  stands: until then a second farmer would split the harvests that earn the miller's trade. */
+ *  stands: until then a second farmer posted ahead of the builders would split the harvests that earn the
+ *  miller's trade. */
 function moreFarmers(world: World, ctx: SystemContext, seat: SeatStaffing, type: BuildingType): boolean {
   if (type.id !== 'work_farm_00' || seatNationPlay(world, ctx, seat.player)?.foodHandsFirst !== true)
     return false;
