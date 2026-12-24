@@ -245,7 +245,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '[[good:crossbow|弩]]比长弓高一级。只有拜占庭人能制作：他们的[[job:armorer|武器匠]]在[[building:work_armory_01|二级武器坊]]用{{crossbow.wood}}份[[good:wood|木材]]和{{crossbow.iron}}份[[good:iron|铁矿]]做一把，所需经验比长弓更多。任何民族都能存放并使用得到的弩。',
-            '弩威力大但射得慢：每{{crossbow.seconds}}秒一次，长弓每{{longBow.seconds}}秒一次。弩手平时带着上好弦的弩，所以第一箭立刻射出。之后要用{{crossbow.reloadSeconds}}秒重新装填：这时他毫无防备，新命令要等装填完才执行。',
+            '弩威力大但射得慢：每{{crossbow.seconds}}秒一次，长弓每{{longBow.seconds}}秒一次。弩手平时带着上好弦的弩，所以第一箭立刻射出。之后要用{{crossbow.reloadSeconds}}秒重新装填：这时他毫无防备，行军命令要等装填完才执行。',
             '弩最适合对付钢甲。穿[[good:armor_chain|锁甲]]的敌人中弩箭失去{{crossbow.chainDamage}}点生命，中长弓的箭失去{{longBow.chainDamage}}点；无甲敌人分别为{{crossbow.damage}}点和{{longBow.damage}}点。弩箭比箭飞得更快，而且几乎笔直，命中率比弓高{{crossbow.aimPct}}个百分点。',
             '弩箭射伤人或动物后，会让其行走减慢{{crossbow.slowPct}}%，持续{{crossbow.slowSeconds}}秒。被射中者照常攻击、射击和工作。再次命中只会重新计时，不会减得更慢。被挡下的弩箭不会减速任何人，车辆也不会被减速。',
             '其余方面弩手与弓箭手相同：可能射偏，携带[[good:greek_fire|希腊火]]时弩箭燃烧，携带[[good:poison|毒药]]时使目标中毒；能挡住箭的也能挡住弩箭：盾牌、民族的挡箭和[[good:potion_bark_skin|树皮药水]]。',

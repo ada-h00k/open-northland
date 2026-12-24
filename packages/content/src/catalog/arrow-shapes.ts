@@ -23,13 +23,22 @@ export const THROWING_AXE_ARROW_SHAPE: ShotShape = { length: 0.7, thickness: 1.6
 /** How much of its way a bolt lobs: a tenth of an arrow's arc, so it reads as a straight, hard shot. Tuned
  *  by eye. */
 const BOLT_ARC_PEAK_FRACTION = 0.012;
+/** The groove of a crossbow held at the shoulder, over the feet: measured on the drawn release frames, the
+ *  middle of the facings. */
+const BOLT_LAUNCH_HEIGHT_PX = 19;
 /** A crossbow's bolt as its own sprite draws it. */
-export const BOLT_SHAPE: ShotShape = { length: 1, thickness: 1, peakFraction: BOLT_ARC_PEAK_FRACTION };
+export const BOLT_SHAPE: ShotShape = {
+  length: 1,
+  thickness: 1,
+  peakFraction: BOLT_ARC_PEAK_FRACTION,
+  launchHeight: BOLT_LAUNCH_HEIGHT_PX,
+};
 /** The bolt of a pack without its sprite, drawn with its arrow: a little shorter and twice as thick. */
 export const BOLT_ARROW_SHAPE: ShotShape = {
   length: 0.9,
   thickness: 2,
   peakFraction: BOLT_ARC_PEAK_FRACTION,
+  launchHeight: BOLT_LAUNCH_HEIGHT_PX,
 };
 
 /** The arrow every other shooter looses, a hunter or a building firing from its walls among them. */

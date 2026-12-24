@@ -78,8 +78,8 @@ The pack's combat rules differ from the original data in these ways:
   together: a person or an animal the shot wounds and leaves alive walks at that percent of its pace for so
   long, counted anew by every hit. The crossbow's rows carry 50 and 4.
 - A row that shoots may carry `reloadaftershot 1`: its bearer carries it loaded, so its attack clip looses
-  the shot early and loads the weapon in the rest. No order cuts the rest short, and one a stun broke is
-  played before the next shot. It may also carry `aimbonuspct <points>` (1 to 100), the percentage points
+  the shot early and loads the weapon in the rest. An order to march or attack waits for the end of it, and
+  a loading that something else broke is played from its start before the next shot. It may also carry `aimbonuspct <points>` (1 to 100), the percentage points
   its bearer's chance of a true shot gains. The crossbow's rows carry 1 and 15.
 - The basic weapons of every nation carry the same values, except:
   - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in

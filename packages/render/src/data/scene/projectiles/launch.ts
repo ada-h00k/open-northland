@@ -124,6 +124,9 @@ export interface ShotShape {
   /** The lob's peak as a fraction of the chord ({@link ShotLaunch.peakFraction}) of a missile loosed from
    *  the hand or a deck; absent, the arrow's. */
   readonly peakFraction?: number;
+  /** The height (screen px) over his footing a standing shooter looses it at; absent, the bow hand's
+   *  ({@link BOW_LAUNCH_HEIGHT_PX}). */
+  readonly launchHeight?: number;
 }
 
 /**
@@ -197,10 +200,17 @@ export function shotLookOf(
   return look;
 }
 
-/** `launch` as a missile of `shape` leaves it: a throw off the raised arm, a flatter shot on its own lob. */
+/** `launch` as a missile of `shape` leaves it: a throw off the raised arm, a flatter shot on its own lob and,
+ *  from a shooter who stands in view, from its own height. */
 function shapedLaunch(launch: ShotLaunch, shape: ShotShape | undefined): ShotLaunch {
   if (shape?.thrown === true && launch === BOW_LAUNCH) return THROW_LAUNCH;
-  return shape?.peakFraction === undefined ? launch : { ...launch, peakFraction: shape.peakFraction };
+  if (shape?.peakFraction === undefined && shape?.launchHeight === undefined) return launch;
+  const { peakFraction = launch.peakFraction, launchHeight = BOW_LAUNCH_HEIGHT_PX } = shape;
+  return {
+    ...launch,
+    height: launch.falls ? launch.height : launch.height + launchHeight - BOW_LAUNCH_HEIGHT_PX,
+    ...(peakFraction !== undefined ? { peakFraction } : {}),
+  };
 }
 
 function resolveShape(

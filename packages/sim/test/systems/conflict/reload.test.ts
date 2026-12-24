@@ -7,6 +7,7 @@ import {
   isReloading,
   Owner,
   Position,
+  Settler,
   Unloaded,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
@@ -186,6 +187,27 @@ describe('a weapon that reloads after its shot', () => {
     stepBy(sim, STUN_TICKS + 1);
     expect(sim.world.tryGet(shooter, CurrentAtomic)?.effect.kind).toBe('attack');
     expect(nextShot(sim).tick - stunnedAt).toBeGreaterThanOrEqual(STUN_TICKS + RELOAD_TICKS + RELEASE_FRAME);
+  });
+
+  it('does not guard a throw he makes with a reload still owed', () => {
+    const { sim, shooter } = stage();
+    nextShot(sim);
+    const reload = sim.world.get(shooter, CurrentAtomic);
+    if (reload.effect.kind !== 'attack' || reload.effect.projectile === undefined)
+      throw new Error('setup: a shot');
+    const { reloads: _, ...thrown } = reload.effect.projectile;
+    addCurrentAtomic(sim.world, shooter, { ...reload, effect: { ...reload.effect, projectile: thrown } });
+    expect(sim.world.has(shooter, Unloaded)).toBe(true);
+    expect(isReloading(sim.world, shooter)).toBe(false);
+  });
+
+  it('is loaded again once he has left the trade', () => {
+    const { sim, shooter } = stage();
+    nextShot(sim);
+    sim.enqueueSetup({ kind: 'setJob', entity: shooter, jobType: SOLDIER });
+    stepBy(sim, CLIP_TICKS + 1);
+    expect(sim.world.get(shooter, Settler).jobType).toBe(SOLDIER);
+    expect(sim.world.has(shooter, Unloaded)).toBe(false);
   });
 
   it('adds its aim bonus to the true shots of its bearer', () => {

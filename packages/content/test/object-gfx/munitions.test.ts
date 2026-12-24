@@ -136,7 +136,7 @@ describe('shot shapes', () => {
     const drawn = shotShapeLookup({
       particles: [...(ir.particles ?? []), particle(5, { name: 'bolt', munitionType: BOLT })],
     })(1, 57, BOLT);
-    expect(drawn).toEqual({ length: 1, thickness: 1, peakFraction: standIn.peakFraction });
+    expect(drawn).toEqual({ ...standIn, length: 1, thickness: 1 });
     // An arrow he looses is still his weapon's own arrow.
     expect(artless(1, 57, ARROW)).toBe(artless(undefined, undefined));
   });

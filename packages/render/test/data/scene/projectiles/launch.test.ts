@@ -110,9 +110,10 @@ describe('shot launch', () => {
     expect(shapeIn(snapshotOf([shot]))).toBe(short);
   });
 
-  it("flies a flatter munition on its own lob, from the ground bow's hand and off a deck alike", () => {
+  it('flies a flatter munition on its own lob and from its own height, from the ground and off a deck alike', () => {
     const BOLT = 6;
     const peakFraction = 0.03;
+    const launchHeight = BOW_LAUNCH_HEIGHT_PX - 6;
     const ship = entity(10, 1, 1, { Vehicle: { facing: GFX_EAST } });
     const aboard = { id: 11, components: { Rider: { vehicle: 10, boarding: false, leaving: null } } };
     const ashore = entity(12, 1, 1, { Settler: { tribe: 1 } });
@@ -136,11 +137,13 @@ describe('shot launch', () => {
         ]),
         {
           shotShapes: (_tribe, _job, munition) =>
-            munition === BOLT ? { length: 1, thickness: 1, peakFraction } : { length: 1, thickness: 1 },
+            munition === BOLT
+              ? { length: 1, thickness: 1, peakFraction, launchHeight }
+              : { length: 1, thickness: 1 },
         },
       ).items.find((d) => d.ref === 13)?.lift ?? Number.NaN;
     const chord = tileToScreen(9, 1).x - tileToScreen(1, 1).x;
-    const straight = (BOW_LAUNCH_HEIGHT_PX + SHOT_STRIKE_HEIGHT_PX) / 2;
+    const straight = (launchHeight + SHOT_STRIKE_HEIGHT_PX) / 2;
     expect(liftHalfway(12, BOLT)).toBeCloseTo(straight + chord * peakFraction);
     expect(liftHalfway(12, BOLT)).toBeLessThan(liftHalfway(12, 1));
     expect(liftHalfway(11, BOLT)).toBeLessThan(liftHalfway(11, 1));
