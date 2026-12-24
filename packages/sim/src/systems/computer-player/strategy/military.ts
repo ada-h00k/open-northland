@@ -39,6 +39,26 @@ import { type NationLean, seatNationLean } from './nation-lean.js';
 
 const SECONDS_PER_MINUTE = 60;
 
+/** How often a seat raids: the chance, in percent, that it raids at all in a match, drawn once at its peace
+ *  end, and the shortest and longest wait for its next raid, from its peace end for the first and from the
+ *  end of the last for every other, drawn anew each time. */
+export interface RaidCadence {
+  readonly seatChancePct: number;
+  readonly delayMinTicks: number;
+  readonly delayMaxTicks: number;
+}
+
+const CERTAIN_PCT = 100;
+const minutes = (count: number): number => count * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+
+/** Owner ruling: raids are a rare distraction, one or two a game, and some seats never raid. The even
+ *  chance is authored. */
+const RARE_RAIDS: RaidCadence = {
+  seatChancePct: 50,
+  delayMinTicks: minutes(20),
+  delayMaxTicks: minutes(60),
+};
+
 /** What a plan changes about the army, owner ruling for the direction, authored for the figures. */
 export interface PlanTuning {
   /** Waves march once own points reach this share of the target owner's believed points. */
@@ -50,6 +70,8 @@ export interface PlanTuning {
   /** What the tower ring's defence wants divide by, in percent: below 100 rings more towers
    *  (`build-order/towers/tower-defence.ts`). */
   readonly towerWantDivisorPct: number;
+  /** How often a hard seat raids; the lower levels keep to {@link RARE_RAIDS}. */
+  readonly raidCadence: RaidCadence;
 }
 
 const WHOLE: Share = { num: 1, den: 1 };
@@ -63,24 +85,28 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     floorShare: { num: 3, den: 2 },
     draftCapShare: WHOLE,
     towerWantDivisorPct: 120,
+    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(12), delayMaxTicks: minutes(30) },
   },
   defensive: {
     launchRatio: { num: 3, den: 2 },
     floorShare: WHOLE,
     draftCapShare: { num: 4, den: 5 },
     towerWantDivisorPct: 80,
+    raidCadence: RARE_RAIDS,
   },
   harasser: {
     launchRatio: WHOLE,
     floorShare: WHOLE,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
+    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(4), delayMaxTicks: minutes(10) },
   },
   balanced: {
     launchRatio: WHOLE,
     floorShare: WHOLE,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
+    raidCadence: RARE_RAIDS,
   },
 };
 
@@ -377,6 +403,7 @@ export interface MilitaryOrders {
   /** A raid out comes home. A flank raid already out strikes on through a forecast attack and comes home
    *  only once its seat defends. */
   readonly raidsRecalled: boolean;
+  readonly raidCadence: RaidCadence;
   /** Null: no hold may run. Else a hold on an area the map rewards holding may, with these figures. */
   readonly hold: HoldTuning | null;
   /** Multiplies the difficulty's army floor share. */
@@ -398,6 +425,7 @@ const UNDECIDED: MilitaryOrders = {
   holdHome: false,
   raidsAllowed: false,
   raidsRecalled: true,
+  raidCadence: RARE_RAIDS,
   hold: null,
   floorShare: WHOLE,
   draftCapShare: WHOLE,
@@ -413,7 +441,11 @@ export function militaryOrdersOf(world: World, seat: number): MilitaryOrders {
   const { military } = strategy;
   const difficulty = carrier === null ? 'hard' : world.get(carrier, AiControl).difficulty;
   const flankSeat = sendsFlankRaids(difficulty, strategy.economy.archetype);
-  return ordersFor(military.plan, military.posture, military.evidence, flankSeat);
+  const orders = ordersFor(military.plan, military.posture, military.evidence, flankSeat);
+  // The harasser plan raids at every level, but only the hard computer at its plan's pace.
+  if (AI_PROFILES[difficulty].flankRaids) return orders;
+  const seatChancePct = military.plan === 'harasser' ? CERTAIN_PCT : RARE_RAIDS.seatChancePct;
+  return { ...orders, raidCadence: { ...RARE_RAIDS, seatChancePct } };
 }
 
 /** Whether a seat of `difficulty` playing `archetype` may send flank raids (owner ruling: the hard
@@ -448,6 +480,7 @@ export function ordersFor(
     launchRatio: holdHome ? null : evidence.includes('armyOutgrown') ? WHOLE : tuning.launchRatio,
     holdHome,
     raidsAllowed,
+    raidCadence: tuning.raidCadence,
     raidsRecalled: !raidsAllowed && !(flankSeat && posture !== 'defend'),
     hold: holdsIn(plan, posture, evidence) ? HOLD_TUNING[plan] : null,
     floorShare: holdHome

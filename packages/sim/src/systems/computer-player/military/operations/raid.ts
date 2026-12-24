@@ -1,6 +1,5 @@
 import {
   AttackOrder,
-  Building,
   DefenceMode,
   diplomacyStance,
   type OperationEndReason,
@@ -16,34 +15,33 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../../nav/halfcell.js';
 import { moduleBeatDue } from '../../../ai-shared/cadence.js';
 import { isRangedFighter } from '../../../ai-shared/military/census.js';
-import {
-  THREAT_STAND_DOWN_MARGIN_NODES,
-  threatWatchNodes,
-} from '../../../ai-shared/military/defence/index.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
-import { houseNationOf, MILITARY_MODE } from '../../../readviews/index.js';
+import { MILITARY_MODE } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { computerProfileOf } from '../../difficulty.js';
+import type { RaidCadence } from '../../strategy/military.js';
 import { WAVE_MIN_SOLDIERS } from '../muster.js';
 import { unitPoints } from '../points.js';
 import { bandCentre, gatheredAt, homeOf, isAlive, readyAtHome, walkTo } from './band.js';
 import { enter, NEVER_READY, type OperationEnv, type OperationHandler } from './lifecycle.js';
 import {
-  believedEnemyTowers,
+  believedShooters,
+  exposedWorkers,
   fighterPointsNear,
   flankRoute,
   nodeOfEntity,
   pickRaidTarget,
-  routeUnderTower,
+  RAID_FIRE_REACH_HEX,
+  routeUnderFire,
   visibleEnemyFighters,
-  visibleGatherers,
 } from './raid-target.js';
 
 // A raid (owner ruling): a small band, archers first, leaves from the barracks door, swings out to the
-// flank of the enemy base, strikes the gatherers it finds at its target and comes home as soon as it sees
-// the enemy answer. Every figure below is authored.
+// flank of the enemy base clear of its bows, strikes the people it finds at work out there, on the way as
+// at its target, and comes home once it has struck enough of them or sees the enemy answer. Every figure
+// below is authored.
 
 /** The stance a raid's men hold while out: they walk to no fight of their own, so a building, a soldier or
  *  a militiaman on the way never pulls the band into the base, yet they strike back at what stands in reach
@@ -60,15 +58,6 @@ export const RAID_BAND_MEN = 4;
 const RAID_MIN_MEN = 3;
 /** The free men a raid always leaves at the barracks door: the smallest wave. */
 const RAID_HOME_FLOOR_MEN = WAVE_MIN_SOLDIERS;
-/** The shortest and longest wait for a seat's next raid, from its peace end for the first and from the
- *  end of the last for every other, drawn anew each time from the seeded roll (owner ruling: raids are a
- *  rare distraction, one or two a game). */
-const RAID_DELAY_MIN_TICKS = 20 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
-const RAID_DELAY_MAX_TICKS = 60 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
-/** The chance, in percent, that a seat whose plan is not the harasser's raids at all in a match, drawn
- *  once at its peace end (owner ruling: some seats never raid, the harasser plan always does; the even
- *  chance is authored). */
-const RAID_SEAT_CHANCE_PCT = 50;
 /** How near the door, and then each waypoint or home, the band counts as gathered there. */
 const RAID_GATHER_RADIUS_NODES = 10;
 /** The most a raid waits for its band at the door, walks one leg, strikes, or walks home. */
@@ -76,8 +65,13 @@ const RAID_FORM_TIMEOUT_TICKS = 30 * TICKS_PER_SECOND;
 const RAID_LEG_TIMEOUT_TICKS = 2 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
 const RAID_STRIKE_TIMEOUT_TICKS = 3 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
 const RAID_WITHDRAW_TIMEOUT_TICKS = 3 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
-/** How far around its target a raid looks for people to strike. */
-const RAID_STRIKE_RADIUS_NODES = 24;
+/** How far around its target, or itself, a raid looks for people to strike. */
+const RAID_STRIKE_RADIUS_NODES = 32;
+/** The kills a raid goes home on: gone before the answer comes. */
+const RAID_KILLS_ENOUGH = 3;
+/** How far off a raid sees the enemy's answer coming and turns back from more than it can beat: past a long
+ *  bow's reach, so it is gone before he shoots. */
+const RAID_ANSWER_RADIUS_NODES = 40;
 /** How long a raid at its target waits for someone to strike before it goes home. */
 const RAID_IDLE_TICKS = 30 * TICKS_PER_SECOND;
 /** Every how many of the seat's decisions it looks for a raid to open (authored): a raid is never
@@ -108,7 +102,7 @@ function targetNode(op: RaidOperation): HalfCellNode {
 }
 
 /** Turn the band home for `reason`, back the way it came: through the waypoints it has passed, the last
- *  first, so the walk home keeps as clear of believed towers as the walk out. */
+ *  first, so the walk home keeps as clear of believed bows as the walk out. */
 function withdraw(env: OperationEnv, op: RaidOperation, reason: OperationEndReason): PlayerCommand[] {
   enter(op, 'withdrawing', env.ctx.tick, reason);
   op.leg = Math.min(op.leg, op.waypoints.length);
@@ -121,75 +115,76 @@ function wayBack(env: OperationEnv, op: RaidOperation): HalfCellNode {
 }
 
 /** Why the band should turn back now, or null: its seat calls its raids home, the target's owner is no
- *  enemy, it lost {@link RAID_LOSS_PCT} of its men, the rest of its way or its target lies in a believed
- *  tower's reach, it sees an enemy building switched to defence near its target or with the band in its
- *  shooting reach, or the enemy fighters and militia it sees near it outweigh its own points. Passing near
- *  a tower whose reach its way keeps clear of turns no band back. Costs the enemies' fighters, militia and
- *  buildings. */
+ *  enemy, it lost {@link RAID_LOSS_PCT} of its men, it struck {@link RAID_KILLS_ENOUGH} down, the rest of its
+ *  way or its target lies in a believed shooter's reach, it sees an alarmed enemy house with the band in
+ *  that reach, or the enemy fighters and militia it sees near it outweigh its own points. Costs the enemies'
+ *  fighters, militia and buildings. */
 function abortReason(env: OperationEnv, op: RaidOperation): OperationEndReason | null {
   const { world, ctx, seat } = env;
   const owner = op.target.owner;
   if (env.orders.raidsRecalled) return 'postureChanged';
   if (owner === null || diplomacyStance(world, seat, owner) !== 'enemy') return 'targetLost';
   if ((op.startMen - op.members.length) * PERCENT >= op.startMen * RAID_LOSS_PCT) return 'losses';
+  if (op.killed >= RAID_KILLS_ENOUGH) return 'enoughStruck';
   const centre = bandCentre(world, op.members);
   if (centre === null) return null;
-  if (routeUnderTower(believedEnemyTowers(world, ctx, seat), op.waypoints, op.leg, targetNode(op)))
+  if (routeUnderFire(believedShooters(world, ctx, seat), op.waypoints, op.leg, targetNode(op)))
     return 'towerInReach';
-  if (defenceModeNear(env, owner, targetNode(op), centre)) return 'defenceMode';
+  if (alarmedHouseNear(env, centre)) return 'defenceMode';
   let ownPoints = 0;
   for (const e of op.members) ownPoints += unitPoints(world, ctx, e);
-  const enemyPoints = fighterPointsNear(visibleEnemyFighters(world, ctx, seat), centre);
+  const enemyPoints = fighterPointsNear(
+    visibleEnemyFighters(world, ctx, seat),
+    centre,
+    RAID_ANSWER_RADIUS_NODES,
+  );
   return enemyPoints > ownPoints ? 'outmatched' : null;
 }
 
-/** Whether `seat` sees a building in defence mode of `owner` within {@link RAID_STRIKE_RADIUS_NODES} of
- *  `target`, or of any enemy with the band's `centre` inside the reach its house bow fires from it plus the
- *  stand-down margin ({@link threatWatchNodes}): an alarmed building shoots whoever stands there. Costs the
- *  buildings in defence mode. */
-function defenceModeNear(
-  { world, ctx, seat }: OperationEnv,
-  owner: number,
-  target: HalfCellNode,
-  centre: HalfCellNode,
-): boolean {
+/** Whether `seat` sees an enemy building in defence mode with `centre` in its reach. Costs the buildings in
+ *  defence mode. */
+function alarmedHouseNear({ world, ctx, seat }: OperationEnv, centre: HalfCellNode): boolean {
   for (const e of world.query(DefenceMode, Owner)) {
     const other = world.get(e, Owner).player;
     if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
-    const building = world.tryGet(e, Building);
     const node = anchorNodeOf(world, e);
-    if (building === undefined || node === null) continue;
-    const fire = threatWatchNodes(ctx, houseNationOf(ctx.content, building)) + THREAT_STAND_DOWN_MARGIN_NODES;
-    const covers =
-      hexDistance(node, centre) <= fire ||
-      (other === owner && nodeManhattan(node, target) <= RAID_STRIKE_RADIUS_NODES);
-    if (covers && playerSeesNode(ctx.fog, seat, node.hx, node.hy)) return true;
+    if (node === null || hexDistance(node, centre) > RAID_FIRE_REACH_HEX) continue;
+    if (playerSeesNode(ctx.fog, seat, node.hx, node.hy)) return true;
   }
   return false;
 }
 
-/**
- * The strike: every man not already on a live one is sent at a gatherer the seat sees within
- * {@link RAID_STRIKE_RADIUS_NODES} of the target, nearest the band first, round the band in id order;
- * with none in sight the band walks onto the target, and home once it has waited {@link RAID_IDLE_TICKS}
- * there.
- */
-function strike(env: OperationEnv, op: RaidOperation): PlayerCommand[] {
+/** The enemy's people at work the band may strike now, out of every believed shooter's reach within
+ *  {@link RAID_STRIKE_RADIUS_NODES} of itself or, once it acts, of its target, the nearest to it first. */
+function preyOf(env: OperationEnv, op: RaidOperation): Entity[] {
   const { world, ctx, seat } = env;
   const owner = op.target.owner;
-  if (owner === null) return withdraw(env, op, 'targetLost');
+  if (owner === null) return [];
   const at = targetNode(op);
   const centre = bandCentre(world, op.members) ?? at;
-  const prey = visibleGatherers(world, ctx, seat, owner)
+  const reached = op.state === 'acting';
+  return exposedWorkers(world, ctx, seat, owner, believedShooters(world, ctx, seat))
     .flatMap((e) => {
       const node = nodeOfEntity(world, e);
-      return node !== null && nodeManhattan(node, at) <= RAID_STRIKE_RADIUS_NODES
-        ? [{ e, distance: nodeManhattan(node, centre) }]
-        : [];
+      if (node === null) return [];
+      const distance = nodeManhattan(node, centre);
+      const near =
+        distance <= RAID_STRIKE_RADIUS_NODES ||
+        (reached && nodeManhattan(node, at) <= RAID_STRIKE_RADIUS_NODES);
+      return near ? [{ e, distance }] : [];
     })
     .sort((a, b) => a.distance - b.distance || a.e - b.e)
     .map(({ e }) => e);
+}
+
+/**
+ * The strike: every man not already on a live one is sent at one of `prey`, round the band in id order; with
+ * none in sight the band walks onto the target, and home once it has waited {@link RAID_IDLE_TICKS} there.
+ */
+function strike(env: OperationEnv, op: RaidOperation, prey: readonly Entity[]): PlayerCommand[] {
+  const { world, ctx } = env;
   if (prey.length === 0) {
+    const at = targetNode(op);
     if (gathered(world, op.members, at) && ctx.tick - op.since >= RAID_IDLE_TICKS)
       return withdraw(env, op, 'nothingToStrike');
     return walkBand(env, op.members, at, false);
@@ -228,6 +223,11 @@ function step(env: OperationEnv, op: RaidOperation): readonly PlayerCommand[] {
     case 'moving': {
       const reason = abortReason(env, op);
       if (reason !== null) return withdraw(env, op, reason);
+      const prey = preyOf(env, op);
+      if (prey.length > 0) {
+        enter(op, 'acting', tick);
+        return strike(env, op, prey);
+      }
       const end = legEnd(op);
       if (!gathered(world, op.members, end) && tick - op.since < RAID_LEG_TIMEOUT_TICKS)
         return walkBand(env, op.members, end, false);
@@ -237,13 +237,13 @@ function step(env: OperationEnv, op: RaidOperation): readonly PlayerCommand[] {
         return walkBand(env, op.members, legEnd(op), true);
       }
       enter(op, 'acting', tick);
-      return strike(env, op);
+      return strike(env, op, prey);
     }
     case 'acting': {
       const reason = abortReason(env, op);
       if (reason !== null) return withdraw(env, op, reason);
       if (tick - op.since >= RAID_STRIKE_TIMEOUT_TICKS) return withdraw(env, op, 'timedOut');
-      return strike(env, op);
+      return strike(env, op, preyOf(env, op));
     }
     case 'withdrawing': {
       const back = wayBack(env, op);
@@ -281,7 +281,7 @@ function legEnd(op: RaidOperation): HalfCellNode {
  * A new raid when the seat's orders allow raids (its harassing posture, or a hard seat's flank raids) and
  * its peace is over: from the free men on the door's land and on no errand, leaving
  * {@link RAID_HOME_FLOOR_MEN} of them, up to {@link RAID_BAND_MEN}, archers first, then the nearest the
- * door, then by id; at the best target ({@link pickRaidTarget}), by a way clear of believed towers
+ * door, then by id; at the best target ({@link pickRaidTarget}), by a way clear of believed bows
  * ({@link flankRoute}), looked for on every {@link RAID_LOOK_EVERY_DECISIONS}th decision. None with fewer
  * than {@link RAID_MIN_MEN} to spare, nothing worth striking or no way to it.
  */
@@ -293,7 +293,7 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   if (size < RAID_MIN_MEN || !moduleBeatDue(ctx.tick, seat, RAID_LOOK_EVERY_DECISIONS)) return null;
   const pick = pickRaidTarget(world, ctx, terrain, seat, home);
   if (pick === null || pick.target.owner === null) return null;
-  const waypoints = flankRoute(world, terrain, home, pick.target, pick.towers);
+  const waypoints = flankRoute(world, terrain, home, pick.target, pick.shooters);
   if (waypoints === null) return null;
   const ranked = ready
     .map((e) => ({
@@ -343,23 +343,23 @@ function raidRoll(ctx: SystemContext, seat: number): Rng {
   return new Rng(ctx.rng.getState() ^ Math.imul(seat + 1, SEAT_STREAM_MIX));
 }
 
-/** A wait between {@link RAID_DELAY_MIN_TICKS} and {@link RAID_DELAY_MAX_TICKS}, both included. */
-function drawRaidDelay(roll: Rng): number {
-  return RAID_DELAY_MIN_TICKS + roll.int(RAID_DELAY_MAX_TICKS - RAID_DELAY_MIN_TICKS + 1);
+/** A wait between the cadence's shortest and longest, both included. */
+function drawRaidDelay(roll: Rng, { delayMinTicks, delayMaxTicks }: RaidCadence): number {
+  return delayMinTicks + roll.int(delayMaxTicks - delayMinTicks + 1);
 }
 
 /** On the seat's first decision past {@link raidsFromTick} with its plan drawn: whether it raids in this
- *  match (the harasser plan always, any other at {@link RAID_SEAT_CHANCE_PCT}), and when first. */
+ *  match, at its cadence's chance, and when first. */
 function firstRaidAt({ world, ctx, seat, orders }: OperationEnv): number | null {
   if (orders.plan === null || ctx.tick < raidsFromTick(world, seat)) return null;
   const roll = raidRoll(ctx, seat);
-  if (orders.plan !== 'harasser' && roll.int(PERCENT) >= RAID_SEAT_CHANCE_PCT) return NEVER_READY;
-  return ctx.tick + drawRaidDelay(roll);
+  if (roll.int(PERCENT) >= orders.raidCadence.seatChancePct) return NEVER_READY;
+  return ctx.tick + drawRaidDelay(roll, orders.raidCadence);
 }
 
 export const raidHandler: OperationHandler<RaidOperation> = {
   phase: 'beforeCampaign',
-  cooldownTicks: ({ ctx, seat }) => drawRaidDelay(raidRoll(ctx, seat)),
+  cooldownTicks: ({ ctx, seat, orders }) => drawRaidDelay(raidRoll(ctx, seat), orders.raidCadence),
   firstReadyAt: firstRaidAt,
   step,
   // A raider a map task takes still in the raid's stance would hold it passive at the task.

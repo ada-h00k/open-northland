@@ -10,6 +10,7 @@ import {
   DefenceMode,
   type EconomicArchetype,
   FOG_MODE,
+  Health,
   type MilitaryPlan,
   type MilitaryPosture,
   OPERATION_KINDS,
@@ -32,7 +33,7 @@ import {
   Simulation,
   serializeSaveGame,
 } from '../../../../../src/index.js';
-import { type HalfCellNode, nodeManhattan, positionOfNode } from '../../../../../src/nav/halfcell.js';
+import { type HalfCellNode, hexDistance, positionOfNode } from '../../../../../src/nav/halfcell.js';
 import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import {
   COMPUTER_DECISION_INTERVAL_TICKS,
@@ -51,7 +52,7 @@ import {
 } from '../../../../../src/systems/computer-player/military/operations/raid.js';
 import {
   flankRoute,
-  RAID_TOWER_CLEARANCE_NODES,
+  RAID_FIRE_REACH_HEX,
 } from '../../../../../src/systems/computer-player/military/operations/raid-target.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
@@ -69,6 +70,7 @@ const HQ_TYPE = 1;
 const HOME_TYPE = 2;
 const BARRACKS_TYPE = 12;
 const TOWER_TYPE = 15;
+const BUILDER = 7;
 const COLLECTOR = 8;
 const SPEARMAN = 32;
 const BOWMAN = 40;
@@ -82,6 +84,8 @@ const EXPOSED = { x: 90, y: 20 };
 /** A tower, and a gatherer nearer the seat than {@link EXPOSED} but under it. */
 const FOE_TOWER = { x: 70, y: 60 };
 const GUARDED = { x: 68, y: 58 };
+/** A gatherer nearer the seat than the enemy headquarters, in its bows' reach. */
+const UNDER_HQ = { x: 92, y: 62 };
 /** How many men the seat musters: a raid's band plus a wave's worth at home. */
 const ARMY = 16;
 /** Decision ticks a case steps through, one decision apart. */
@@ -273,6 +277,32 @@ describe('raid operations', () => {
     expect(onlyRaid(sim).target.entity).toBe(prey[0]);
   });
 
+  it('leaves alone a gatherer in the reach of any house that can take defence mode', () => {
+    const { sim, prey } = raidWorld([EXPOSED, UNDER_HQ]);
+    decide(sim, LOOK);
+    expect(onlyRaid(sim).target.entity).toBe(prey[0]);
+    const covered = raidWorld([UNDER_HQ]);
+    decide(covered.sim, LOOK);
+    expect(raids(covered.sim)).toEqual([]);
+  });
+
+  it('strikes the worker it meets on the way, whatever his trade, and goes home once it struck enough', () => {
+    const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
+    decide(sim, LOOK);
+    decide(sim, LOOK + DECISION);
+    expect(onlyRaid(sim).state).toBe('moving');
+    const met = [0, 2, 4].map((dx) => ({ x: door.x + 12 + dx, y: door.y }));
+    const builders = spawnAt(sim, met, BUILDER, FOE);
+    const commands = decide(sim, LOOK + 2 * DECISION);
+    expect(onlyRaid(sim).state).toBe('acting');
+    const struck = commands.flatMap((c) => (c.kind === 'attackUnit' ? [c.target] : []));
+    expect(new Set(struck)).toEqual(new Set(builders));
+
+    for (const e of builders) sim.world.mut(e, Health).hitpoints = 0;
+    decide(sim, LOOK + 3 * DECISION);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'enoughStruck' });
+  });
+
   it('turns back once the enemy fighters it sees near it outweigh it', () => {
     const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
     decide(sim, LOOK);
@@ -393,16 +423,15 @@ describe('raid operations', () => {
     const HOME = { hx: 10, hy: 48 };
     const POCKET = { hx: 64, hy: 48 };
     const target = { ...POCKET, entity: null, owner: null };
-    const tower = (hx: number, hy: number) => ({ at: { hx, hy }, postedPoints: 0 });
-    const clearOf = (towers: readonly { at: HalfCellNode }[], at: HalfCellNode) =>
-      towers.every((t) => nodeManhattan(t.at, at) > RAID_TOWER_CLEARANCE_NODES);
+    const clearOf = (towers: readonly HalfCellNode[], at: HalfCellNode) =>
+      towers.every((t) => hexDistance(t, at) > RAID_FIRE_REACH_HEX);
 
     it('goes straight in with nothing in the way, and round a tower that stands in it', () => {
       const sim = aiSim();
       const terrain = terrainOf(sim);
       const home = terrain.nodeAtClamped(HOME.hx, HOME.hy);
       expect(flankRoute(sim.world, terrain, home, target, [])).toEqual([]);
-      const towers = [tower(37, 48)];
+      const towers = [{ hx: 37, hy: 48 }];
       const route = flankRoute(sim.world, terrain, home, target, towers);
       expect(route?.length).toBeGreaterThan(0);
       for (const at of route ?? []) expect(clearOf(towers, at), JSON.stringify(at)).toBe(true);
@@ -412,7 +441,7 @@ describe('raid operations', () => {
       const sim = aiSim();
       const terrain = terrainOf(sim);
       const home = terrain.nodeAtClamped(HOME.hx, HOME.hy);
-      const towers = [tower(37, 48)];
+      const towers = [{ hx: 37, hy: 48 }];
       const first = flankRoute(sim.world, terrain, home, target, towers) ?? [];
       const second = flankRoute(sim.world, terrain, home, target, towers) ?? [];
       expect(second).toEqual(first);

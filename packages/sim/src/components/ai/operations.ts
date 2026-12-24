@@ -23,6 +23,7 @@ export const OPERATION_END_REASONS = [
   'towerInReach',
   'outmatched',
   'losses',
+  'enoughStruck',
   'postureChanged',
   'nothingToStrike',
   'targetLost',

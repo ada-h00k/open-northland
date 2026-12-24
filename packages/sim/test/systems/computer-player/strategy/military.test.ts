@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { aiControlEntity, ComputerStrategy, MILITARY_PLANS } from '../../../../src/components/index.js';
+import {
+  AiControl,
+  aiControlEntity,
+  type ComputerDifficulty,
+  ComputerStrategy,
+  MILITARY_PLANS,
+  type MilitaryPlan,
+} from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../src/systems/ai-shared/cadence.js';
 import {
@@ -10,6 +17,7 @@ import {
   PREPARE_LEAD_TICKS,
   selectPosture,
 } from '../../../../src/systems/computer-player/index.js';
+import { militaryOrdersOf } from '../../../../src/systems/computer-player/strategy/military.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 import { ctxOf, makeAiSeat, placeHq, SEAT, VIKING } from '../support.js';
@@ -67,6 +75,32 @@ describe('military plan', () => {
     }
     expect(Math.min(...drawn.values())).toBeGreaterThan(0);
     expect(drawn.get('aggressive')).toBeGreaterThan(drawn.get('defensive') ?? 0);
+  });
+});
+
+describe('raid cadence', () => {
+  /** How often a seat of `difficulty` drawn to `plan` raids. */
+  function cadence(difficulty: ComputerDifficulty, plan: MilitaryPlan) {
+    const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(64, 32) });
+    makeAiSeat(sim, SEAT);
+    placeHq(sim);
+    sim.run(COMPUTER_DECISION_INTERVAL_TICKS);
+    const seat = aiControlEntity(sim.world, SEAT);
+    if (seat === null) throw new Error('setup: no computer seat');
+    sim.world.mut(seat, AiControl).difficulty = difficulty;
+    sim.world.mut(seat, ComputerStrategy).military.plan = plan;
+    return militaryOrdersOf(sim.world, SEAT).raidCadence;
+  }
+
+  it('sends a hard harasser out again and again, and no other plan or level as often', () => {
+    const harasser = cadence('hard', 'harasser');
+    expect(harasser.delayMaxTicks).toBeLessThan(cadence('hard', 'aggressive').delayMinTicks);
+    expect(cadence('hard', 'aggressive').delayMaxTicks).toBeLessThan(
+      cadence('hard', 'defensive').delayMaxTicks,
+    );
+    const medium = cadence('medium', 'harasser');
+    expect(medium.seatChancePct).toBe(harasser.seatChancePct);
+    expect(medium.delayMinTicks).toBeGreaterThan(harasser.delayMaxTicks);
   });
 });
 
