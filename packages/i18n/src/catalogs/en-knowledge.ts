@@ -376,6 +376,7 @@ export const enKnowledge = {
           lines: [
             'In the workshops they reach full skill sooner, and an experienced craftsman makes more goods. New trades and goods still unlock at the usual pace.',
             'Frankish swords were prized all over Europe. The Franks make more weapons and armour from the same amount of materials: Shortswords, Longswords, Iron Spears, Chain Mail and Plate Armour.',
+            'Only they make the Crossbow: it shoots seldom but hits much harder than the Longbow.',
             'A Frankish soldier takes less damage and blocks some arrows even without a shield, which makes him good in the front line. He marches slower than others, though: he will not catch a fleeing enemy and may not get back in time to defend the settlement.',
             'Children cost them more food, and the settlement grows more slowly. The Hunters help, as they bring back more from a hunt.',
             'Frankish buildings are on average the smallest of all, and only the Byzantines have tougher ones. They are easy to fit on a cramped map and hard to tear down.',
@@ -389,7 +390,6 @@ export const enKnowledge = {
             'Drill at the Barracks gives their soldiers more experience than others get, and only they can reach full experience that way. In combat they learn more slowly, so spend your Coins on drill before you attack.',
             'Only a Byzantine worker can hone his craft at the School. He gains most of his experience there and the rest at work.',
             'With the Longsword they wound enemies in Chain Mail and Plate Armour more heavily, and only their archers set arrows alight with Greek Fire. Instead of the ordinary Catapult they build the Byzantine Catapult: it is faster, deals more damage and throws burning shots.',
-            'Only they make the Crossbow: it shoots seldom but hits much harder than the Longbow, and an enemy it wounds walks slower for a moment.',
             'Each child costs them more food, so early on they are short of people both for work and for the army.',
             'Constantinople was famous for its mighty walls, and Byzantine buildings are on average the toughest of all. They also take up by far the most room, and on a cramped map you soon run out of ground for them.',
           ],

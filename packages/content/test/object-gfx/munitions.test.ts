@@ -1,5 +1,6 @@
 import type { ParticleGfx } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
+import { JOB_SOLDIER_CROSSBOW } from '../../src/catalog/jobs.js';
 import type { ContentIr } from '../../src/ir/rows.js';
 import {
   buildMunitionBinding,
@@ -130,14 +131,14 @@ describe('shot shapes', () => {
     const BOLT = 6;
     const artless = shotShapeLookup(ir);
     expect(resolveMunitionRefs(ir).byMunition[BOLT]).toEqual(resolveMunitionRefs(ir).byMunition[ARROW]);
-    const standIn = artless(1, 57, BOLT);
+    const standIn = artless(1, JOB_SOLDIER_CROSSBOW, BOLT);
     expect(standIn.length).toBeLessThan(1);
     expect(standIn.thickness).toBe(2);
     const drawn = shotShapeLookup({
       particles: [...(ir.particles ?? []), particle(5, { name: 'bolt', munitionType: BOLT })],
-    })(1, 57, BOLT);
+    })(1, JOB_SOLDIER_CROSSBOW, BOLT);
     expect(drawn).toEqual({ ...standIn, length: 1, thickness: 1 });
     // An arrow he looses is still his weapon's own arrow.
-    expect(artless(1, 57, ARROW)).toBe(artless(undefined, undefined));
+    expect(artless(1, JOB_SOLDIER_CROSSBOW, ARROW)).toBe(artless(undefined, undefined));
   });
 });

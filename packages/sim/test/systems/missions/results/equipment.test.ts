@@ -50,7 +50,7 @@ const LONG_BOW = 91;
 const LONG_BOWMAN = 41;
 const LONG_BOW_WEAPON = 91;
 const CROSSBOW = 93;
-const CROSSBOWMAN = 57;
+const CROSSBOWMAN = 60;
 const CROSSBOW_WEAPON = 93;
 /** A tower whose one post is the short bowman's, and one whose post is the long bowman's, which the crossbowman
  *  shares since no building posts his class. */

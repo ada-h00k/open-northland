@@ -172,8 +172,8 @@ describe('roster', () => {
   });
 
   it("stores the ban of every soldier job the original has as the soldier's, our pack's own class or not", () => {
-    const CROSSBOW = 80;
-    const CROSSBOWMAN = 57;
+    const CROSSBOW = 83;
+    const CROSSBOWMAN = 60;
     const { joins: content } = CONVERSION_VIEW;
     const tables = conversionTables({
       ...CONVERSION_VIEW,

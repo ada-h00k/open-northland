@@ -404,6 +404,7 @@ export const itKnowledge = {
           lines: [
             'Nelle botteghe raggiungono prima la piena abilità, e un artigiano esperto produce più merci. Nuove professioni e merci si sbloccano però al ritmo normale.',
             'Le spade franche erano apprezzate in tutta Europa. Dalla stessa quantità di materiali i Franchi ricavano più armi e armature: Spade corte e lunghe, Lance di ferro, Cotte di maglia e Armature di piastre.',
+            'Solo loro producono la Balestra: tira di rado ma colpisce molto più forte dell’Arco lungo.',
             'Un soldato franco subisce meno danni e blocca alcune frecce anche senza scudo, perciò rende bene in prima linea. Marcia però più lento degli altri: non raggiunge un nemico in fuga e può non tornare in tempo a difendere l’insediamento.',
             'I figli costano loro più cibo e l’insediamento cresce più lentamente. Aiutano i Cacciatori, che dalla caccia riportano di più.',
             'Gli edifici dei Franchi sono in media i più piccoli di tutti, e solo i Bizantini ne hanno di più resistenti. Trovano posto facilmente su una mappa stretta e sono difficili da abbattere.',
@@ -417,7 +418,6 @@ export const itKnowledge = {
             'L’esercitazione nella Caserma dà ai loro soldati più esperienza che agli altri, e solo loro possono raggiungere così quella piena. In combattimento imparano invece più lentamente, perciò spendi le Monete nell’esercitazione prima di attaccare.',
             'Solo tra i Bizantini un lavoratore può affinare il suo mestiere nella Scuola. La maggior parte dell’esperienza la ottiene lì, il resto lavorando.',
             'Con la Spada lunga feriscono di più i nemici in Cotta di maglia e Armatura di piastre, e solo i loro arcieri incendiano le frecce con il Fuoco greco. Al posto della Catapulta comune costruiscono la Catapulta bizantina: è più veloce, infligge più danni e lancia proiettili infuocati.',
-            'Solo loro producono la Balestra: tira di rado ma colpisce molto più forte dell’Arco lungo, e il nemico ferito per un momento cammina più lentamente.',
             'Per un figlio serve loro più cibo, perciò all’inizio mancano persone sia per il lavoro sia per l’esercito.',
             'Costantinopoli era famosa per le sue mura possenti, e gli edifici bizantini sono in media i più resistenti di tutti. Occupano però di gran lunga più spazio di tutti, e su una mappa stretta il terreno finisce presto.',
           ],

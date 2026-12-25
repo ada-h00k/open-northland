@@ -6,6 +6,7 @@ import {
 } from '@open-northland/render';
 import { describe, expect, it } from 'vitest';
 import { OPEN_CHEST_ATOMIC } from '../../src/catalog/atomics.js';
+import { GOOD_CROSSBOW } from '../../src/catalog/ids/economy/goods.js';
 import {
   JOB_ARCHER_LONG,
   JOB_BABY_MALE,
@@ -145,7 +146,7 @@ describe('tribeCharacters', () => {
       ...longbowOnly,
       jobGraphics: [...(longbowOnly.jobGraphics ?? []), row(VIKING, JOB_SOLDIER_CROSSBOW, 'cr_hum_body_07')],
     };
-    const crossbowGood = 180;
+    const crossbowGood = GOOD_CROSSBOW;
     const bodyFor = (source: ContentIr) => {
       const inputs = inputsFor(
         VIKING,

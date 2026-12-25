@@ -405,6 +405,7 @@ export const deKnowledge = {
           lines: [
             'In den Werkstätten erreichen sie früher volles Können, und ein erfahrener Handwerker stellt mehr Waren her. Neue Berufe und Waren werden aber im üblichen Tempo freigeschaltet.',
             'Fränkische Schwerter waren in ganz Europa begehrt. Die Franken machen aus derselben Menge Rohstoffe mehr Waffen und Rüstungen: Kurz- und Langschwerter, Eisenspeere, Kettenhemden und Plattenrüstungen.',
+            'Nur sie stellen die Armbrust her: Sie schießt selten, trifft aber viel härter als der Langbogen.',
             'Ein fränkischer Soldat erleidet weniger Schaden und wehrt manche Pfeile sogar ohne Schild ab, darum taugt er für die erste Reihe. Dafür marschiert er langsamer als andere: Einen fliehenden Feind holt er nicht ein, und zur Verteidigung der Siedlung kommt er womöglich zu spät.',
             'Kinder kosten sie mehr Nahrung, und die Siedlung wächst langsamer. Die Jäger helfen, denn sie bringen von der Jagd mehr Beute mit.',
             'Fränkische Gebäude sind im Schnitt die kleinsten von allen, und nur die Byzantiner haben robustere. Auf einer engen Karte finden sie leicht Platz, und sie sind schwer zu zerstören.',
@@ -418,7 +419,6 @@ export const deKnowledge = {
             'Das Exerzieren in der Kaserne gibt ihren Soldaten mehr Erfahrung als anderen, und nur sie erreichen so die volle. Im Kampf lernen sie dafür langsamer, gib deine Münzen also fürs Exerzieren aus, bevor du angreifst.',
             'Nur bei den Byzantinern kann ein Arbeiter sein Handwerk in der Schule verfeinern. Den größten Teil der Erfahrung bekommt er dort, den Rest bei der Arbeit.',
             'Mit dem Langschwert verwunden sie Feinde in Kettenhemd und Plattenrüstung schwerer, und nur ihre Bogenschützen zünden Pfeile mit Griechischem Feuer an. Statt des gewöhnlichen Katapults bauen sie das Byzantinische Katapult: Es ist schneller, richtet mehr Schaden an und schleudert brennende Geschosse.',
-            'Nur sie stellen die Armbrust her: Sie schießt selten, trifft aber viel härter als der Langbogen, und ein verwundeter Feind geht für kurze Zeit langsamer.',
             'Ein Kind braucht bei ihnen mehr Nahrung, darum fehlen ihnen am Anfang Leute für die Arbeit und fürs Heer.',
             'Konstantinopel war für seine mächtigen Mauern berühmt, und byzantinische Gebäude sind im Schnitt die robustesten von allen. Sie brauchen aber mit Abstand am meisten Platz, und auf einer engen Karte geht dir dafür bald das Gelände aus.',
           ],
