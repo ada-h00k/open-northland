@@ -532,7 +532,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'The Hunter carries the whole animal to the hut and only there dresses it into {{hut.meat}} [[good:meat|Meat]] and {{hut.leather}} [[good:leather|Leather]]. Experience and a tool give him more, as they do a craftsman.',
-            'The Hunter looks for trails {{hut.near}}-{{hut.far}} hexes from the door of the hut and at least {{hut.clearance}} hexes from buildings. In the middle of a dense settlement there is nowhere to look, so build the hut at the edge.',
+            'The Hunter looks for trails {{hut.near}}-{{hut.far}} hexes from the door of the hut and at least {{hut.clearance}} hexes from buildings. Once the settlement grows round the hut, the Hunters walk farther and find less game, about {{hut.townPace}}% of the usual amount in the very middle. The edge of the settlement is the best place for it.',
             'A Hunter you give a work flag looks for trails around it instead.',
             'All your huts share the game. Each further Hunter adds less of it, and from the {{hut.pastLast}}th on nothing is added.',
           ],

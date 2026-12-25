@@ -4,19 +4,25 @@ import { DrawnGame, GameDraw, HUNTER_WORK_FLAG_RADIUS, Position } from '../../..
 import type { Entity } from '../../../src/ecs/world.js';
 import { nodeOfPosition, positionOfNode, type Simulation } from '../../../src/index.js';
 import {
+  CLEAR_GROUND_PCT,
   drawPct,
   findGame,
+  gamePacePct,
   houseGameSystem,
-  TRAIL_BUILDING_CLEARANCE_NODES,
+  TOWN_PACE_PCT,
 } from '../../../src/systems/wildlife/house-game.js';
+import {
+  TRAIL_BUILDING_CLEARANCE_NODES,
+  TRAIL_FARTHEST_NODES,
+} from '../../../src/systems/wildlife/trail-survey.js';
 import { nextTickCtxOf } from '../../fixtures/context.js';
 import {
   HOUSE_GAME,
   houseAt,
   hunterAt,
   hunterHouseSim,
+  townRound,
   WAREHOUSE,
-  wallIn,
 } from '../../fixtures/hunter-house.js';
 
 const P0 = 0;
@@ -101,7 +107,7 @@ describe('the game of a hunters’ house', () => {
     expect(at.filter((house) => house === own).length).toBe(at.filter((house) => house === other).length);
   });
 
-  it('is found clear of every building, and not at all in the middle of a town', () => {
+  it('is found clear of every building', () => {
     const sim = hunterHouseSim(ENDLESS);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
@@ -113,10 +119,20 @@ describe('the game of a hunters’ house', () => {
       const { hx, hy } = nodeOfPosition(x, y);
       expect(hexDistanceBetween(hx, hy, town.hx, town.hy)).toBeGreaterThan(TRAIL_BUILDING_CLEARANCE_NODES);
     }
+  });
 
-    const before = found(sim).length;
-    wallIn(sim, HOUSE.hx, HOUSE.hy, P0);
-    sim.world.add(hunter, Position, positionOfNode(HOUSE.hx + 2, HOUSE.hy + 4));
-    expect(drawn(sim, 10 * ENDLESS.ticksPerAnimal, [hunter])).toBe(before);
+  it('comes slower to a house with a town grown round it, and never stops', () => {
+    expect(gamePacePct(100)).toBe(100);
+    expect(gamePacePct(CLEAR_GROUND_PCT)).toBe(100);
+    expect(gamePacePct(0)).toBe(TOWN_PACE_PCT);
+    const progress = (town: boolean): number => {
+      const sim = hunterHouseSim(ENDLESS);
+      const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+      if (town) townRound(sim, HOUSE.hx, HOUSE.hy, P0, TRAIL_FARTHEST_NODES);
+      hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
+      drawn(sim, 10 * ENDLESS.ticksPerAnimal, []);
+      return sim.world.get(house, GameDraw).progress;
+    };
+    expect(progress(true)).toBeCloseTo((progress(false) * TOWN_PACE_PCT) / 100, -3);
   });
 });

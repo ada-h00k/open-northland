@@ -201,6 +201,7 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'hut.near': whole(systems.TRAIL_NEAREST_NODES),
   'hut.far': whole(systems.TRAIL_FARTHEST_NODES),
   'hut.clearance': whole(systems.TRAIL_BUILDING_CLEARANCE_NODES),
+  'hut.townPace': whole(systems.TOWN_PACE_PCT),
   'hut.pastLast': whole((base) => {
     const shares = hunterHutOf(base)?.game?.hunterSharePct.length;
     return shares === undefined ? undefined : shares + 1;

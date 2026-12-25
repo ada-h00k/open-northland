@@ -40,11 +40,17 @@ function rangeRingOf(content: ContentSet, snapshot: WorldSnapshot, e: SnapshotEn
   const workplace = workplaceOf(e);
   if (workplace === undefined) return undefined;
   if (metric === 'hex') {
-    return { entity: workplace, radiusNodes: components.HUNTER_WORK_FLAG_RADIUS, metric, kind: 'work' };
+    return { entity: workplace, radiusNodes: huntReachOf(snapshot, workplace), metric, kind: 'work' };
   }
   if (fisher) return employedFisherRing(content, snapshot, workplace);
   const building = entityById(snapshot, workplace);
   return building !== undefined && collectsAround(content, e, building) ? porterArea(workplace) : undefined;
+}
+
+/** How far the hunters employed at `workplace` hunt: past a town grown round their hut, else the usual ground. */
+function huntReachOf(snapshot: WorldSnapshot, workplace: number): number {
+  const ground = entityById(snapshot, workplace)?.components.TrailGround as { reach?: number } | undefined;
+  return ground?.reach ?? components.HUNTER_WORK_FLAG_RADIUS;
 }
 
 /** The pickup area around `building` while a porter without a flag works there. */

@@ -560,7 +560,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             "Il cacciatore porta alla capanna l'animale intero e solo lì ne ricava {{hut.meat}} [[good:meat|Carne]] e {{hut.leather}} [[good:leather|Cuoio]]. Esperienza e attrezzo gli fanno ricavare di più, come a un artigiano.",
-            'Il cacciatore cerca tracce a {{hut.near}}-{{hut.far}} esagoni dalla porta della capanna e ad almeno {{hut.clearance}} esagoni dagli edifici. In mezzo a un insediamento fitto non ne trova, quindi costruisci la capanna ai margini.',
+            "Il cacciatore cerca tracce a {{hut.near}}-{{hut.far}} esagoni dalla porta della capanna e ad almeno {{hut.clearance}} esagoni dagli edifici. Quando l'insediamento cresce intorno alla capanna, i cacciatori vanno più lontano e trovano meno selvaggina, proprio in mezzo circa il {{hut.townPace}}% del solito. Il posto migliore per la capanna è ai margini.",
             'Se dai al cacciatore una bandiera di lavoro, cerca le tracce intorno a quella.',
             'Tutte le tue capanne si dividono la selvaggina. Ogni cacciatore in più ne aggiunge meno, e dal {{hut.pastLast}}° in poi non si aggiunge nulla.',
           ],

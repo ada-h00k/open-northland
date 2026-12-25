@@ -529,7 +529,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'Myśliwy niesie do chaty całe zwierzę i dopiero tam oprawia je na {{hut.meat}} szt. [[good:meat|Mięsa]] i {{hut.leather}} szt. [[good:leather|Skóry]]. Doświadczenie i narzędzie dają mu więcej, jak rzemieślnikowi w warsztacie.',
-            'Myśliwy szuka tropów {{hut.near}}-{{hut.far}} hexów od drzwi chaty i co najmniej {{hut.clearance}} hexów od budynków. W środku gęstej osady nie ma gdzie tropić, dlatego postaw chatę na skraju.',
+            'Myśliwy szuka tropów {{hut.near}}-{{hut.far}} hexów od drzwi chaty i co najmniej {{hut.clearance}} hexów od budynków. Gdy osada obrośnie chatę, Myśliwi chodzą dalej i trafiają na mniej zwierzyny, w samym środku na około {{hut.townPace}}% zwykłej ilości. Najlepiej postaw chatę na skraju.',
             'Jeśli dasz Myśliwemu flagę roboczą, będzie tropić wokół niej.',
             'Zwierzynę dzielą między siebie wszystkie twoje chaty. Każdy kolejny Myśliwy dokłada jej mniej, a od {{hut.pastLast}}. już nic nie przybywa.',
           ],

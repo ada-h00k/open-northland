@@ -3,6 +3,7 @@ import {
   HUNTER_WORK_FLAG_RADIUS,
   JobAssignment,
   Position,
+  TrailGround,
   WorkFlag,
 } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -53,8 +54,8 @@ export function huntingGround(
   return workplace === undefined ? null : workplaceHuntingGround(world, terrain, workplace);
 }
 
-/** The {@link HUNTER_WORK_FLAG_RADIUS} circle the hunters employed at `workplace` hunt, or null for an
- *  unplaced workplace. */
+/** The {@link HUNTER_WORK_FLAG_RADIUS} circle the hunters employed at `workplace` hunt, a wider one round a
+ *  hunters' house whose town sends them farther out ({@link TrailGround}), or null for an unplaced workplace. */
 export function workplaceHuntingGround(
   world: World,
   terrain: TerrainGraph,
@@ -63,5 +64,6 @@ export function workplaceHuntingGround(
   const p = world.tryGet(workplace, Position);
   if (p === undefined) return null;
   const n = nodeOfPosition(p.x, p.y);
-  return { anchorCell: terrain.nodeAtClamped(n.hx, n.hy), radius: HUNTER_WORK_FLAG_RADIUS };
+  const radius = world.tryGet(workplace, TrailGround)?.reach ?? HUNTER_WORK_FLAG_RADIUS;
+  return { anchorCell: terrain.nodeAtClamped(n.hx, n.hy), radius };
 }

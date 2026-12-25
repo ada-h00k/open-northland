@@ -1,0 +1,87 @@
+import { hexDistanceBetween } from '@open-northland/data';
+import { describe, expect, it } from 'vitest';
+import { HUNTER_WORK_FLAG_RADIUS, TrailGround } from '../../../src/components/index.js';
+import type { Entity } from '../../../src/ecs/world.js';
+import type { Simulation } from '../../../src/index.js';
+import type { TerrainMap } from '../../../src/nav/terrain/index.js';
+import {
+  surveyTrailGround,
+  TRAIL_BUILDING_CLEARANCE_NODES,
+  TRAIL_FARTHEST_NODES,
+  TRAIL_NEAREST_NODES,
+} from '../../../src/systems/wildlife/trail-survey.js';
+import { ctxOf } from '../../fixtures/context.js';
+import { HOUSE_GAME, houseAt, hunterHouseSim, townRound, WAREHOUSE } from '../../fixtures/hunter-house.js';
+import { grassCellMap, waterColumnMap } from '../../fixtures/terrain.js';
+
+const P0 = 0;
+const MAP_CELLS = 100;
+const HOUSE = { hx: 100, hy: 100 } as const;
+
+function surveyed(sim: Simulation, house: Entity) {
+  const ctx = ctxOf(sim);
+  if (ctx.terrain === undefined) throw new Error('the fixture has a map');
+  surveyTrailGround(sim.world, ctx, ctx.terrain, house);
+  const { terrain } = ctx;
+  const ground = sim.world.get(house, TrailGround);
+  const at = ground.spots.map((node) => ({ hx: terrain.xOf(node), hy: terrain.yOf(node) }));
+  return { ...ground, at, out: at.map((n) => hexDistanceBetween(n.hx, n.hy, HOUSE.hx, HOUSE.hy)) };
+}
+
+function standing(map: TerrainMap = grassCellMap(MAP_CELLS, MAP_CELLS)) {
+  const sim = hunterHouseSim(HOUSE_GAME, map);
+  return { sim, house: houseAt(sim, HOUSE.hx, HOUSE.hy, P0) };
+}
+
+describe('the ground the hunters of a house look for trails on', () => {
+  it('rings the house all round, clear of buildings, with open ground about it', () => {
+    const { sim, house } = standing();
+    const shed = { hx: HOUSE.hx + TRAIL_NEAREST_NODES + 6, hy: HOUSE.hy };
+    houseAt(sim, shed.hx, shed.hy, P0, WAREHOUSE);
+    const { at, out, reach, clearPct } = surveyed(sim, house);
+    expect(Math.min(...out)).toBeGreaterThanOrEqual(TRAIL_NEAREST_NODES - 1);
+    expect(Math.max(...out)).toBeLessThanOrEqual(TRAIL_FARTHEST_NODES + 1);
+    for (const n of at)
+      expect(hexDistanceBetween(n.hx, n.hy, shed.hx, shed.hy)).toBeGreaterThan(
+        TRAIL_BUILDING_CLEARANCE_NODES,
+      );
+    expect(reach).toBe(HUNTER_WORK_FLAG_RADIUS);
+    expect(clearPct).toBeGreaterThan(80);
+    expect(clearPct).toBeLessThan(100);
+  });
+
+  it('leaves out a far bank only a long detour leads to', () => {
+    const river = HOUSE.hx / 2 + 6;
+    const { sim, house } = standing(waterColumnMap(MAP_CELLS, MAP_CELLS, river, 2));
+    const { at } = surveyed(sim, house);
+    expect(at.length).toBeGreaterThan(0);
+    expect(at.filter((n) => n.hx > 2 * river)).toEqual([]);
+  });
+
+  it('lies farther out once a town has grown over the near one', () => {
+    const { sim, house } = standing();
+    townRound(sim, HOUSE.hx, HOUSE.hy, P0, TRAIL_FARTHEST_NODES);
+    const { out, reach, clearPct } = surveyed(sim, house);
+    expect(out.length).toBeGreaterThan(0);
+    expect(Math.min(...out)).toBeGreaterThan(TRAIL_FARTHEST_NODES);
+    expect(reach).toBeGreaterThan(HUNTER_WORK_FLAG_RADIUS);
+    expect(clearPct).toBe(0);
+  });
+
+  it('is the gaps between houses in a town with no end, never nothing', () => {
+    const { sim, house } = standing();
+    townRound(sim, HOUSE.hx, HOUSE.hy, P0, HOUSE.hx);
+    const { at, clearance } = surveyed(sim, house);
+    expect(at.length).toBeGreaterThan(0);
+    expect(clearance).toBeLessThan(TRAIL_BUILDING_CLEARANCE_NODES);
+  });
+
+  it('is looked over again only once the last survey has run out', () => {
+    const { sim, house } = standing();
+    const { surveyAt } = surveyed(sim, house);
+    townRound(sim, HOUSE.hx, HOUSE.hy, P0, TRAIL_FARTHEST_NODES);
+    expect(surveyed(sim, house).clearPct).toBe(100);
+    while (sim.tick < surveyAt) sim.step();
+    expect(surveyed(sim, house).clearPct).toBe(0);
+  });
+});

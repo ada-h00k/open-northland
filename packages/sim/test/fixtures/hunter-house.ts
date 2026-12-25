@@ -1,7 +1,7 @@
 import { type ContentSet, type HouseGame, parseContentSet } from '@open-northland/data';
 import { Building, Health, JobAssignment, Owner, Position, Stockpile } from '../../src/components/index.js';
 import type { Entity } from '../../src/ecs/world.js';
-import { ONE, positionOfNode, Simulation } from '../../src/index.js';
+import { ONE, positionOfNode, Simulation, type TerrainMap } from '../../src/index.js';
 import { standingHouse } from './buildings.js';
 import { combatContent } from './content/combat.js';
 import { economyContent } from './content/economy.js';
@@ -31,8 +31,7 @@ export const STORE = 62;
 const STORE_CAPACITY = 50;
 /** The fixture's general store. */
 export const WAREHOUSE = 7;
-const WALL_REACH = 40;
-const WALL_STEP = 8;
+const TOWN_STEP = 10;
 export const HUNTER_GENERAL_TRACK = 37;
 /** What one body dresses into, of each ware. */
 export const DRESSED = 2;
@@ -118,12 +117,11 @@ export function hunterHouseContent(game: HouseGame = HOUSE_GAME): ContentSet {
   );
 }
 
-export function hunterHouseSim(game?: HouseGame): Simulation {
-  return new Simulation({
-    seed: 3,
-    content: hunterHouseContent(game),
-    map: grassCellMap(MAP_CELLS, MAP_CELLS),
-  });
+export function hunterHouseSim(
+  game?: HouseGame,
+  map: TerrainMap = grassCellMap(MAP_CELLS, MAP_CELLS),
+): Simulation {
+  return new Simulation({ seed: 3, content: hunterHouseContent(game), map });
 }
 
 /** A finished house of `player` anchored on half-cell node `(hx, hy)`, the hunters' house by default. */
@@ -158,9 +156,11 @@ export function preyAt(sim: Simulation, hx: number, hy: number): Entity {
   return e;
 }
 
-/** Warehouses of `player` all round node `(hx, hy)`, so no ground near it lies clear of a building. */
-export function wallIn(sim: Simulation, hx: number, hy: number, player: number): void {
-  for (let dx = -WALL_REACH; dx <= WALL_REACH; dx += WALL_STEP)
-    for (let dy = -WALL_REACH; dy <= WALL_REACH; dy += WALL_STEP)
-      if (dx !== 0 || dy !== 0) houseAt(sim, hx + dx, hy + dy, player, WAREHOUSE);
+/** A town of `player`'s warehouses round node `(hx, hy)`, as far as `reach` and never off the map's west or
+ *  north edge, whose houses stand close enough that no ground among them is clear of buildings. */
+export function townRound(sim: Simulation, hx: number, hy: number, player: number, reach: number): void {
+  for (let dx = -reach; dx <= reach; dx += TOWN_STEP)
+    for (let dy = -reach; dy <= reach; dy += TOWN_STEP)
+      if ((dx !== 0 || dy !== 0) && hx + dx >= 0 && hy + dy >= 0)
+        houseAt(sim, hx + dx, hy + dy, player, WAREHOUSE);
 }

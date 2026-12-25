@@ -12,6 +12,7 @@ import {
   HUNTER_WORK_FLAG_RADIUS,
   HuntFocus,
   IdleStand,
+  MoveGoal,
   PathFollow,
   Position,
   Resource,
@@ -27,9 +28,10 @@ import {
   nodeOfPosition,
   positionOfNode,
   type Simulation,
+  TICKS_PER_SECOND,
 } from '../../../../src/index.js';
 import { HUNT_SEARCH_REST_TICKS } from '../../../../src/systems/conflict/hunting/index.js';
-import { TRAIL_FARTHEST_NODES, TRAIL_NEAREST_NODES } from '../../../../src/systems/wildlife/house-game.js';
+import { TRAIL_FARTHEST_NODES, TRAIL_NEAREST_NODES } from '../../../../src/systems/wildlife/trail-survey.js';
 import {
   COW_PLUCKS,
   DRESSED,
@@ -45,7 +47,6 @@ import {
   preyAt,
   STORE,
   WARE_CAPACITY,
-  wallIn,
 } from '../../../fixtures/hunter-house.js';
 
 const P0 = 0;
@@ -194,6 +195,8 @@ describe('the hunter of a hunters’ house', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    // The house looks its ground over on the first full second.
+    runUntil(sim, 3 * TICKS_PER_SECOND, () => sim.world.has(hunter, MoveGoal));
     let looks = 0;
     let looking = false;
     for (let i = 0; i < 1500; i++) {
@@ -249,8 +252,9 @@ describe('the hunter of a hunters’ house', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
-    wallIn(sim, HOUSE.hx, HOUSE.hy, P0);
-    for (let i = 0; i < 60; i++) sim.step();
+    sim.step();
+    sim.world.add(hunter, GameTrail, { spot: null });
+    sim.world.add(hunter, IdleStand, { standing: true });
     expect(sim.workStatus(hunter)).toEqual({ kind: 'noGameGround' });
 
     setStockAmount(sim.world, house, GAME, 1);
