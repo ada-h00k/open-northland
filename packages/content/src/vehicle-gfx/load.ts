@@ -80,8 +80,9 @@ export async function loadVehicleFamilies(ir: ContentIr | null) {
 }
 
 /**
- * Load every vehicle body the IR binds, whatever tribes the world fields: the bodies are shared across
- * tribes (three cart palettes, two ship libraries), so the whole table costs five pages. With the ships'
+ * Load every vehicle body the IR binds, whatever tribes the world fields: most bodies are shared across
+ * tribes (three cart palettes, two ship libraries), and only the Saracen caravan's and the Byzantine
+ * catapult's belong to one. With the ships'
  * owner LUT served, their libraries load as the indexed body instead of the baked first palette.
  */
 export async function loadVehicleSheet(ir: ContentIr | null, fallbackTribe: number): Promise<VehicleSheet> {

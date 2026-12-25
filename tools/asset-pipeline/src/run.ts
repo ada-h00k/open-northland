@@ -22,7 +22,6 @@ import { CAMPAIGNS_DIR, convertCampaignMaps, writeCampaignIndex } from './stages
 import { BOBS_DIR, BobAtlasCatalog, MAPS_DIR, SOUNDS_DIR, TEXTURES_DIR } from './stages/content-tree.js';
 import { convertGoodsStage } from './stages/goods/index.js';
 import { convertGuiStage } from './stages/gui/index.js';
-import { engineVehicleBindings, engineVehiclePalettes } from './stages/ir/engine-vehicles.js';
 import { writeIr } from './stages/ir/index.js';
 import { loadVehicleGraphicsBindings } from './stages/ir/vehicle-graphics.js';
 import {
@@ -104,11 +103,7 @@ async function convert(args: Args): Promise<void> {
       `-> ${join(args.out, 'ir.json')}`,
   );
 
-  const packGraphics = await resolveGraphicsBindings(roots);
-  const graphics = {
-    ...packGraphics,
-    bindings: [...packGraphics.bindings, ...engineVehicleBindings(ir.vehicleGraphics)],
-  };
+  const graphics = await resolveGraphicsBindings(roots);
   const assets = await indexSourceAssets(roots);
   // Every atlas stage writes content-addressed sheets here, so the reset belongs to the run.
   await rm(join(args.out, BOBS_DIR), { recursive: true, force: true });
@@ -120,7 +115,6 @@ async function convert(args: Args): Promise<void> {
     assets,
     domPictureStems(ir, graphics.bindings),
     ir.bobSequences,
-    engineVehiclePalettes(),
   );
   const { bindings, palettes } = graphics;
   const distinct = new Set(atlases.map((a) => a.image)).size;

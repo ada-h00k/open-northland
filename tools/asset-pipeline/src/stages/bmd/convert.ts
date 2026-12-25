@@ -38,12 +38,6 @@ export function paletteSlug(name: string): string {
   return name.replace(/[^a-z0-9_]+/g, '_');
 }
 
-/** A palette no pack file holds: the shipped `sourcePalette` it recolours. */
-export interface SynthesizedPalette {
-  readonly sourcePalette: string;
-  readonly recolour: (rgb: Uint8Array) => Uint8Array;
-}
-
 /** One binding whose palette and body `.bmd` were found, waiting for its bob set to be packed. */
 interface ResolvedBinding {
   readonly paletteName: string;
@@ -74,7 +68,7 @@ interface ResolvedBinding {
  * Required with no default, since an accidentally-empty set silently ghosts every building.
  *
  * `sequenceSets` (the IR's `bobSequences`) pair a woman's carry walks with her plain walk for
- * {@link carriedLoadOf}. A binding whose palette `synthesized` names colours through that recolour.
+ * {@link carriedLoadOf}.
  */
 export async function convertBmdTree(
   graphics: GraphicsBindingSet,
@@ -82,7 +76,6 @@ export async function convertBmdTree(
   tree: SourceAssetIndex,
   domPictures: ReadonlySet<string>,
   sequenceSets: readonly BobSequenceSet[],
-  synthesized: ReadonlyMap<string, SynthesizedPalette> = new Map(),
 ): Promise<BmdConversion[]> {
   const { bindings, palettes, buildTimeBmds, coverageBobs } = graphics;
   assertDistinctBobBasenames(bindings.map((b) => b.bmd).filter((ref) => tree.has(ref)));
@@ -93,8 +86,7 @@ export async function convertBmdTree(
     const key = bindingKey(binding);
     if (seen.has(key)) continue;
     seen.add(key);
-    const recipe = synthesized.get(binding.paletteName);
-    const pcxRel = paletteByName.get(recipe?.sourcePalette ?? binding.paletteName);
+    const pcxRel = paletteByName.get(binding.paletteName);
     if (pcxRel === undefined) {
       reportMissing('bmd', binding.bmd, `unknown palette "${binding.paletteName}"`);
       continue;
@@ -124,7 +116,7 @@ export async function convertBmdTree(
       continue;
     }
     const set = byBmd.get(binding.bmd) ?? { source: bmdSource, bindings: [] };
-    set.bindings.push({ paletteName: binding.paletteName, palette: recipe?.recolour(palette) ?? palette });
+    set.bindings.push({ paletteName: binding.paletteName, palette });
     byBmd.set(binding.bmd, set);
   }
   const sets = await inOrder([...byBmd], async ([bmd, { source, bindings: group }]) => {

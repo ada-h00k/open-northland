@@ -90,6 +90,12 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
     expect(binding?.fallbackTribe).toBe(VIKING);
   });
 
+  it('gives the byzantine catapult a body of its own and an unlit picture for its building site', () => {
+    const look = binding?.byTribe[BYZANTINE]?.[CATAPULT];
+    expect(look?.layer).toBe('cr_veh_body_byzantine.goods_bow');
+    expect([look?.moving, look?.attack, look?.mooredIdle].every((clip) => clip !== undefined)).toBe(true);
+  });
+
   it('draws the saracen caravan with its camel and, before one comes, as the ox-less cart', () => {
     const looks = binding?.byTribe[SARACEN];
     expect(looks?.[CARAVAN]?.layer).toBe('cr_veh_body_camel.camelcart');

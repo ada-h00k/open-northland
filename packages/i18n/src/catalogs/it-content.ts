@@ -724,7 +724,7 @@ export const itContent = {
     'burning-shots': {
       title: 'Colpi infuocati',
       summary:
-        "Quattro arcieri con il fuoco greco nella borsa tirano frecce infuocate: portano una fiamma, fanno un quarto di danno in più alle persone e la metà in più a edifici e veicoli, e dove mancano resta un breve fuoco. La catapulta normale lancia pietre normali contro una capanna. Più in basso una catapulta bizantina grigia lancia pietre infuocate: la pietra esplode in una palla di fuoco su una seconda capanna e lascia un fuoco che per dieci secondi brucia chiunque vi stia dentro. Ancora più in basso ci sono mucchi da una a cinque giare di fuoco greco accanto a stoviglie e pozioni, e una capanna dell'alchimista bizantina e una vichinga: solo quella bizantina accetta legna, per il fuoco greco.",
+        "Quattro arcieri con il fuoco greco nella borsa tirano frecce infuocate: portano una fiamma, fanno un quarto di danno in più alle persone e la metà in più a edifici e veicoli, e dove mancano resta un breve fuoco. La catapulta normale lancia pietre normali contro una capanna. Più in basso una catapulta bizantina lancia pietre infuocate: la pietra esplode in una palla di fuoco su una seconda capanna e lascia un fuoco che per dieci secondi brucia chiunque vi stia dentro. Ancora più in basso ci sono mucchi da una a cinque giare di fuoco greco accanto a stoviglie e pozioni, e una capanna dell'alchimista bizantina e una vichinga: solo quella bizantina accetta legna, per il fuoco greco.",
     },
     'vehicle-catapult': {
       title: 'Catapulta',

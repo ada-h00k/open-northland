@@ -742,9 +742,11 @@ palette `human_Ship01` with player colour from the ship palette table (`palettes
 `human_Ship01`..`human_Ship10`; player index to member is *inferred* from the numbering). Bob
 sequences: `vehicles_bullcart_wait` 0+48, `_walk` 48+96, `_empty_wait` 144+1,
 `vehicles_catapult_attack` 145+96, `vehicles_catapult_drive` 241+64, `vehicles_handcart_wait`
-305+1. Atomic actions: 2 idle, 4 the ships' second hull, 81 attack, 84 dock (no graphics record),
-8 facings. Ship rows use raw frame indices without `gfxbobseqbody`, which is why the IR has no
-`gfxAtomics` rows for jobs 52 and 53.
+305+1. The Byzantine catapult, whose vehicle `engine-vehicles.ts` adds, has a body of its own in the data
+pack, `cr_veh_body_byzantine.bmd`: a loop of flames while it waits, a shot that names a frame for each of its
+ticks, and an action 4 picture without fire that its building site rises as. Atomic actions: 2 idle, 4 the ships' second
+hull, 81 attack, 84 dock (no graphics record), 8 facings. Ship rows use raw frame indices without
+`gfxbobseqbody`, which is why the IR has no `gfxAtomics` rows for jobs 52 and 53.
 
 The IR's `vehicleGraphics` lane joins the body binding of each `(tribe, vehicleType)` with the
 vehicle job's records, resolved to bob ids of that body: `clips` per action and `gaits` per hauled
@@ -758,7 +760,8 @@ tribe binds the Viking big ship with its records (the data pack's, owner's choic
 `vehicles_bullcart_walk`; Byzantine carts and the Saracen ox cart have a wait but no drive. The
 yards' `[GfxHouse]` records had two holes in the mod, which the data pack fixes: the Egyptian and
 Byzantine catapult yards named bob 32 of `CR_Veh_Body_00.bmd`, an ox-cart frame, where the other
-tribes name bob 32 of `ls_vehicles.bmd`, the catapult; every ship yard named `ls_houses_viking_s.bmd`
+tribes name bob 32 of `ls_vehicles.bmd`, the catapult (the Byzantine one now draws
+`ls_house_catapult_byzantine.bmd`); every ship yard named `ls_houses_viking_s.bmd`
 as its shadow, whose bob 4 is empty, where `ls_houses_vehicles_s.bmd` holds that bob's shadow. Every
 ship yard draws the same single stage, bob 4 of `ls_houses_vehicles.bmd`, a viking longship rising by its
 time mask: the small yard for all five tribes (the Viking record in palette `Ship_house`, the other four

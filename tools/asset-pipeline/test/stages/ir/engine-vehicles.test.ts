@@ -58,6 +58,10 @@ const yardBob = (tribeId: number) => ({
   bobId: 0,
 });
 
+/** The Byzantines' catapult has a body of its own. */
+const catapultBody = (tribeId: number) =>
+  `data/engine2d/bin/bobs/${tribeId === BYZANTINE ? 'cr_veh_body_byzantine' : 'cr_veh_body_00'}.bmd`;
+
 const TABLES: EngineVehicleTables = {
   goods: [
     GoodType.parse({ typeId: WOOD, id: 'wood' }),
@@ -108,7 +112,7 @@ const TABLES: EngineVehicleTables = {
       tribe: tribeId,
       vehicleType: CATAPULT,
       job: CATAPULT_JOB,
-      body: 'data/engine2d/bin/bobs/cr_veh_body_00.bmd',
+      body: catapultBody(tribeId),
       bodyPalette: 'goods_bow',
     }),
   ),
@@ -179,7 +183,7 @@ describe('an engine vehicle', () => {
     expect(out.tribes.find((t) => t.typeId === VIKING)).toEqual(TABLES.tribes[0]);
   });
 
-  it("copies its nations' yard records and vehicle row, the row drawn through its own palette", () => {
+  it("copies its nations' yard records and vehicle row", () => {
     const own = (rows: readonly { readonly tribeId: number; readonly typeId: number }[]) =>
       rows.filter((row) => row.typeId === yard?.typeId).map((row) => row.tribeId);
     expect([own(out.buildingBobs), own(out.buildingDoors), own(out.buildingFlagPoints)]).toEqual([
@@ -199,7 +203,7 @@ describe('an engine vehicle', () => {
       expect.objectContaining({
         tribe: BYZANTINE,
         job: CATAPULT_JOB,
-        bodyPalette: 'vehicle_catapult_byzantine',
+        body: catapultBody(BYZANTINE),
       }),
     ]);
     expect(out.twinLooks).toEqual([

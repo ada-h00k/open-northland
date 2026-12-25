@@ -13,14 +13,13 @@ import type {
   VehicleGraphics,
   VehicleType,
 } from '@open-northland/data';
-import type { BmdPaletteBinding, HouseRecordLevels } from '@open-northland/formats/ini';
-import type { SynthesizedPalette } from '../bmd/convert.js';
+import type { HouseRecordLevels } from '@open-northland/formats/ini';
 import { type TwinLook, twinEditName } from './building-sets.js';
 
 /**
  * A vehicle Open Northland adds for some nations in place of a shipped one, `like`: it is `like` on its own
  * job, with its weapon, hit points and animations, built on a yard of its own that costs `like`'s yard's
- * bill plus `extraCost`, drawn through a palette of its own.
+ * bill plus `extraCost`. It is drawn as the pack draws `like` for those nations.
  */
 export interface EngineVehicle {
   /** The vehicle's id, which its good and its yard share. */
@@ -35,10 +34,6 @@ export interface EngineVehicle {
   readonly drivePct?: number;
   /** Its shot's damage in percent of `like`'s. */
   readonly shotDamagePct?: number;
-  /** The body palette synthesized for it, and the shipped palette that one recolours. */
-  readonly palette: string;
-  readonly sourcePalette: string;
-  readonly recolour: (rgb: Uint8Array) => Uint8Array;
 }
 
 /** Our balance: the Byzantine catapult drives and strikes a little better than the shipped one, and its yard
@@ -56,9 +51,6 @@ const ENGINE_VEHICLES: readonly EngineVehicle[] = [
     burningShots: true,
     drivePct: BYZANTINE_CATAPULT_DRIVE_PCT,
     shotDamagePct: BYZANTINE_CATAPULT_SHOT_DAMAGE_PCT,
-    palette: 'vehicle_catapult_byzantine',
-    sourcePalette: 'goods_bow',
-    recolour: ashPalette,
   },
 ];
 
@@ -201,11 +193,7 @@ function withEngineVehicle(tables: EngineVehicleLanes, added: EngineVehicle): En
       ...tables.vehicleGraphics,
       ...tables.vehicleGraphics
         .filter((row) => tribeIds.has(row.tribe) && row.vehicleType === like.vehicle.typeId)
-        .map(({ playerPalettes: _family, source: _source, ...row }) => ({
-          ...row,
-          vehicleType,
-          bodyPalette: added.palette,
-        })),
+        .map(({ source: _source, ...row }) => ({ ...row, vehicleType })),
     ],
     houseRecords: [
       ...tables.houseRecords,
@@ -286,45 +274,4 @@ function withTwinPermits(
         }
       : {}),
   };
-}
-
-const RGB = 3;
-/** The share of its colourfulness an ash colour keeps, and of its brightness; authored. */
-const ASH_SATURATION = 0.55;
-const ASH_BRIGHTNESS = 0.9;
-/** The luma weights of a colour's channels (ITU-R BT.601). */
-const LUMA = [0.299, 0.587, 0.114] as const;
-
-/** A 768-byte RGB palette turned toward ash grey: each colour keeps about half of its colourfulness around
- *  its own luminance, a little darkened. */
-function ashPalette(source: Uint8Array): Uint8Array {
-  const out = new Uint8Array(source.length);
-  for (let i = 0; i + 2 < source.length; i += RGB) {
-    const rgb = [source[i] ?? 0, source[i + 1] ?? 0, source[i + 2] ?? 0] as const;
-    const luma = rgb[0] * LUMA[0] + rgb[1] * LUMA[1] + rgb[2] * LUMA[2];
-    for (let c = 0; c < RGB; c++) {
-      out[i + c] = Math.round((luma + ((rgb[c] ?? 0) - luma) * ASH_SATURATION) * ASH_BRIGHTNESS);
-    }
-  }
-  return out;
-}
-
-/** The synthesized body palettes of {@link ENGINE_VEHICLES}, by palette name. */
-export function engineVehiclePalettes(): ReadonlyMap<string, SynthesizedPalette> {
-  return new Map(ENGINE_VEHICLES.map((v) => [v.palette, v]));
-}
-
-/** The body bindings of the `vehicleGraphics` rows that draw through a synthesized palette, which no pack
- *  graphics file lists. */
-export function engineVehicleBindings(rows: readonly VehicleGraphics[]): BmdPaletteBinding[] {
-  const palettes = engineVehiclePalettes();
-  return rows
-    .filter((row) => palettes.has(row.bodyPalette))
-    .map((row) => ({
-      bmd: row.body,
-      shadowBmd: row.shadowBody,
-      paletteName: row.bodyPalette,
-      tribeId: row.tribe,
-      jobId: row.job,
-    }));
 }
