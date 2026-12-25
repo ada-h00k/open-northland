@@ -1,6 +1,12 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { HUNTER_WORK_FLAG_RADIUS, TrailGround } from '../../../src/components/index.js';
+import {
+  Carrying,
+  GameDraw,
+  GameTrail,
+  HUNTER_WORK_FLAG_RADIUS,
+  TrailGround,
+} from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import type { Simulation } from '../../../src/index.js';
 import type { TerrainMap } from '../../../src/nav/terrain/index.js';
@@ -11,7 +17,15 @@ import {
   TRAIL_NEAREST_NODES,
 } from '../../../src/systems/wildlife/trail-survey.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { HOUSE_GAME, houseAt, hunterHouseSim, townRound, WAREHOUSE } from '../../fixtures/hunter-house.js';
+import {
+  HOUSE_GAME,
+  houseAt,
+  hunterAt,
+  hunterHouseSim,
+  TOWN_STEP,
+  townRound,
+  WAREHOUSE,
+} from '../../fixtures/hunter-house.js';
 import { grassCellMap, waterColumnMap } from '../../fixtures/terrain.js';
 
 const P0 = 0;
@@ -71,9 +85,46 @@ describe('the ground the hunters of a house look for trails on', () => {
   it('is the gaps between houses in a town with no end, never nothing', () => {
     const { sim, house } = standing();
     townRound(sim, HOUSE.hx, HOUSE.hy, P0, HOUSE.hx);
-    const { at, clearance } = surveyed(sim, house);
-    expect(at.length).toBeGreaterThan(0);
-    expect(clearance).toBeLessThan(TRAIL_BUILDING_CLEARANCE_NODES);
+    expect(surveyed(sim, house).at.length).toBeGreaterThan(0);
+  });
+
+  it('gives game in a town with one lone clearing as in one with none', () => {
+    const { sim, house } = standing();
+    const clearing = { hx: HOUSE.hx + 3 * TOWN_STEP, hy: HOUSE.hy };
+    townRound(sim, HOUSE.hx, HOUSE.hy, P0, HOUSE.hx, [
+      clearing,
+      { ...clearing, hy: clearing.hy + TOWN_STEP },
+    ]);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
+    let kills = 0;
+    let carried = false;
+    for (let i = 0; i < 20 * HOUSE_GAME.ticksPerAnimal; i++) {
+      sim.step();
+      const carries = sim.world.has(hunter, Carrying);
+      if (carries && !carried) kills++;
+      carried = carries;
+    }
+    expect(kills).toBeGreaterThan(0);
+  });
+
+  it('keeps a hunter off a far bank his steps from trail to trail could lead him round to', () => {
+    // The river runs a few steps east of the house and its ford lies at the edge of the near ring.
+    const river = HOUSE.hx / 2 + 6;
+    const fordRows = MAP_CELLS - (HOUSE.hy + 34) / 2;
+    const { sim, house } = standing(waterColumnMap(MAP_CELLS, MAP_CELLS, river, fordRows));
+    const banks = surveyed(sim, house).at;
+    const { terrain } = ctxOf(sim);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
+    const looked: { hx: number; hy: number }[] = [];
+    for (let i = 0; i < 12_000; i++) {
+      sim.step();
+      sim.world.add(house, GameDraw, { progress: 0 });
+      const spot = sim.world.tryGet(hunter, GameTrail)?.spot ?? null;
+      if (spot !== null && terrain !== undefined)
+        looked.push({ hx: terrain.xOf(spot), hy: terrain.yOf(spot) });
+    }
+    expect(looked.length).toBeGreaterThan(0);
+    for (const spot of looked) expect(banks).toContainEqual(spot);
   });
 
   it('is looked over again only once the last survey has run out', () => {

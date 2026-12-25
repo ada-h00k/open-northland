@@ -7,6 +7,7 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { interactionCellOf } from '../footprint/interaction.js';
 import { walkLengthsFrom } from '../signposts/index.js';
+import { hexNodeDistance } from '../spatial/metric.js';
 import { buildingSectors } from './building-sectors.js';
 
 // Where the hunters of a hunters' house look for game (our rule): out past the town, a walk away that does not
@@ -18,8 +19,9 @@ export const TRAIL_NEAREST_NODES = 24;
 export const TRAIL_FARTHEST_NODES = 38;
 /** Trails run at least this far (map points) from every player's buildings. */
 export const TRAIL_BUILDING_CLEARANCE_NODES = 9;
-/** The same where the town has left no such ground within {@link SURVEY_BANDS}: the gaps between houses. */
-const TOWN_GAP_CLEARANCE_NODES = 3;
+/** The same where the town has left too little such ground within {@link SURVEY_BANDS}: the gaps between
+ *  houses. */
+export const TOWN_GAP_CLEARANCE_NODES = 3;
 /** The rings searched, each only when the ones before it left fewer than {@link ENOUGH_SPOTS}: a town grown
  *  round the house sends its hunters farther, never home for good. */
 const SURVEY_BANDS = [
@@ -44,9 +46,10 @@ function walkCap(range: number): number {
 }
 
 /** How much of the ground a hunters' house at `(x, y)` would send its hunters to is clear of buildings, in
- *  percent, water and cliffs left out: what its survey would find, but for the walks there. */
+ *  percent, water, cliffs and other land left out: what its survey would find, but for the walks there. */
 export function clearGroundPct(world: World, terrain: TerrainGraph, x: number, y: number): number {
   const sectors = buildingSectors(world, terrain);
+  const land = terrain.componentOf(terrain.nodeAt(x, y));
   let ground = 0;
   let clear = 0;
   for (let range = TRAIL_NEAREST_NODES; range <= TRAIL_FARTHEST_NODES; range += SURVEY_RING_STEP_NODES) {
@@ -55,7 +58,7 @@ export function clearGroundPct(world: World, terrain: TerrainGraph, x: number, y
       const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
       const hx = hexRingHx(x, y, range, step);
       const hy = hexRingHy(y, range, step);
-      if (!terrain.inBounds(hx, hy) || !terrain.isWalkable(terrain.nodeAt(hx, hy))) continue;
+      if (!terrain.inBounds(hx, hy) || terrain.componentOf(terrain.nodeAt(hx, hy)) !== land) continue;
       ground++;
       if (!sectors.anyWithin(hx, hy, TRAIL_BUILDING_CLEARANCE_NODES)) clear++;
     }
@@ -97,7 +100,6 @@ export function surveyTrailGround(
 interface SurveyedGround {
   spots: NodeId[];
   reach: number;
-  clearance: number;
   clearPct: number;
 }
 
@@ -105,7 +107,6 @@ function groundRound(world: World, ctx: SystemContext, terrain: TerrainGraph, ho
   const ground = {
     spots: [] as NodeId[],
     reach: HUNTER_WORK_FLAG_RADIUS,
-    clearance: TRAIL_BUILDING_CLEARANCE_NODES,
     clearPct: PERCENT,
   };
   const door = interactionCellOf(world, ctx, terrain, house);
@@ -140,8 +141,8 @@ function groundRound(world: World, ctx: SystemContext, terrain: TerrainGraph, ho
       ground.clearPct = Math.floor((PERCENT * ground.spots.length) / reached);
     if (ground.spots.length >= ENOUGH_SPOTS) return ground;
   }
-  if (ground.spots.length > 0) return ground;
-  ground.clearance = TOWN_GAP_CLEARANCE_NODES;
+  // The few spots found lie in the gaps too.
+  ground.spots = [];
   for (const band of SURVEY_BANDS)
     for (let range = band.near; range <= band.far; range += SURVEY_RING_STEP_NODES)
       takeRing(inWalk, range, TOWN_GAP_CLEARANCE_NODES);
@@ -153,6 +154,21 @@ export interface Ring {
   readonly center: NodeId;
   readonly near: number;
   readonly far: number;
+}
+
+/** The `spots` that lie in `ring`, a short walk from its centre. */
+export function spotsIn(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  ring: Ring,
+  spots: readonly NodeId[],
+): NodeId[] {
+  const range = (node: NodeId): number => hexNodeDistance(terrain, ring.center, node);
+  const near = spots.filter((node) => range(node) >= ring.near && range(node) <= ring.far);
+  if (near.length === 0) return near;
+  const inWalk = walksFrom(world, ctx, terrain, ring.center, ring.far);
+  return near.filter((node) => inWalk(terrain.xOf(node), terrain.yOf(node), range(node)));
 }
 
 /** The spots tried for one trail or one animal; with none open the next look tries again. */

@@ -18,13 +18,12 @@ export const GameTrail = defineComponent<{ spot: NodeId | null }>('GameTrail', '
 /**
  * The ground the hunters of a hunters' house look for trails on, as its last survey found it
  * (`systems/wildlife/trail-survey.ts`): the `spots` a short walk leads to from its door, how far (map points)
- * from the house they hunt, how far the spots keep from buildings, how much of the ground near the house is
- * clear of buildings in percent, and the tick of the next survey.
+ * from the house they hunt, how much of the ground near the house is clear of buildings in percent, and the
+ * tick of the next survey.
  */
 export const TrailGround = defineComponent<{
   spots: NodeId[];
   reach: number;
-  clearance: number;
   clearPct: number;
   surveyAt: number;
-}>('TrailGround', 'economy', { simOnlyFields: ['spots', 'clearance', 'clearPct', 'surveyAt'] });
+}>('TrailGround', 'economy', { simOnlyFields: ['spots', 'clearPct', 'surveyAt'] });

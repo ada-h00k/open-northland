@@ -27,6 +27,7 @@ import {
   GAME_LEASH_NODES,
   openSpot,
   surveyTrailGround,
+  TOWN_GAP_CLEARANCE_NODES,
   TRAIL_BUILDING_CLEARANCE_NODES,
 } from './trail-survey.js';
 
@@ -156,8 +157,10 @@ export function findGame(world: World, ctx: SystemContext, hunter: Entity): void
   const found = { center: here, near: GAME_NEAREST_NODES, far: GAME_FARTHEST_NODES };
   // Far enough inside his ground that its roaming cannot take it out.
   const inner = { ...ground, radius: ground.radius - GAME_LEASH_NODES };
-  const clearance = world.tryGet(house, TrailGround)?.clearance ?? TRAIL_BUILDING_CLEARANCE_NODES;
-  const spot = openSpot(world, ctx, terrain, found, clearance, (node) => liesIn(terrain, inner, node));
+  const openAt = (clearance: number): NodeId | null =>
+    openSpot(world, ctx, terrain, found, clearance, (node) => liesIn(terrain, inner, node));
+  // Between the houses where a trail runs too close to a town for more.
+  const spot = openAt(TRAIL_BUILDING_CLEARANCE_NODES) ?? openAt(TOWN_GAP_CLEARANCE_NODES);
   if (spot !== null && standGame(world, ctx, terrain, house, game, spot))
     world.add(house, GameDraw, { progress: progress - due });
 }

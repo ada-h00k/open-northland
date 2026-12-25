@@ -558,7 +558,7 @@ export {
   SOLDIER_VISION_NODES,
   visionRadiusForJob,
 } from './vision/system.js';
-export { CLEAR_GROUND_PCT, drawPct, gamePacePct, TOWN_PACE_PCT } from './wildlife/house-game.js';
+export { drawPct, TOWN_PACE_PCT } from './wildlife/house-game.js';
 export { BREEDING_SPAN_TICKS, BREEDING_SPANS_PER_ROUND } from './wildlife/index.js';
 export {
   TRAIL_BUILDING_CLEARANCE_NODES,

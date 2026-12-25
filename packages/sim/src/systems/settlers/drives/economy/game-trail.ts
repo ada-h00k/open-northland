@@ -14,6 +14,7 @@ import {
   GAME_LEASH_NODES,
   openSpot,
   type Ring,
+  spotsIn,
   TRAIL_BUILDING_CLEARANCE_NODES,
   TRAIL_NEAREST_NODES,
 } from '../../../wildlife/trail-survey.js';
@@ -79,18 +80,19 @@ function trailSpot(plan: PlannerContext, house: Entity): NodeId | null {
   };
   const held = world.tryGet(entity, GameTrail)?.spot ?? null;
   if (held !== null && serves(held)) return held;
-  const onward = { center: here, near: NEXT_LOOK_NEAREST_NODES, far: NEXT_LOOK_FARTHEST_NODES };
-  const next = serves(here) ? openSpot(world, ctx, terrain, onward, ground.clearance, serves) : null;
-  if (next !== null) return next;
-  if (ground.spots === null) return openSpot(world, ctx, terrain, ground, ground.clearance, serves);
+  if (ground.spots === null)
+    return openSpot(world, ctx, terrain, ground, TRAIL_BUILDING_CLEARANCE_NODES, serves);
+  // From one surveyed spot to the next, so that no string of short steps leads him past a far ford.
   const open = ground.spots.filter(serves);
-  return open[ctx.rng.int(Math.max(1, open.length))] ?? null;
+  const step = { center: here, near: NEXT_LOOK_NEAREST_NODES, far: NEXT_LOOK_FARTHEST_NODES };
+  const onward = spotsIn(world, ctx, terrain, step, open);
+  const drawn = onward.length > 0 ? onward : open;
+  return drawn[ctx.rng.int(Math.max(1, drawn.length))] ?? null;
 }
 
-/** The ring a hunter looks for trails in, how far from buildings, and the spots of its survey, null for a flag's
- *  ground, which has none. */
+/** The ring a hunter looks for trails in and the spots of its survey, null for a flag's ground, which has
+ *  none. */
 interface TrailRing extends Ring {
-  readonly clearance: number;
   readonly spots: readonly NodeId[] | null;
 }
 
@@ -102,11 +104,11 @@ function groundOf(plan: PlannerContext, house: Entity): TrailRing | null {
   if (flag !== undefined) {
     const center = entityNode(world, terrain, flag.flag);
     const far = Math.min(FLAG_TRAIL_NODES, flag.radius);
-    return { center, near: 0, far, clearance: TRAIL_BUILDING_CLEARANCE_NODES, spots: null };
+    return { center, near: 0, far, spots: null };
   }
   const center = interactionCellOf(world, ctx, terrain, house);
   const surveyed = world.tryGet(house, TrailGround);
   if (center === null || surveyed === undefined) return null;
-  const { spots, clearance, reach } = surveyed;
-  return { center, near: TRAIL_NEAREST_NODES, far: reach - GAME_LEASH_NODES, clearance, spots };
+  const { spots, reach } = surveyed;
+  return { center, near: TRAIL_NEAREST_NODES, far: reach - GAME_LEASH_NODES, spots };
 }

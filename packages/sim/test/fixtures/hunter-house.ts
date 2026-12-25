@@ -31,7 +31,8 @@ export const STORE = 62;
 const STORE_CAPACITY = 50;
 /** The fixture's general store. */
 export const WAREHOUSE = 7;
-const TOWN_STEP = 10;
+/** How far (nodes) a {@link townRound} house stands from the next. */
+export const TOWN_STEP = 10;
 export const HUNTER_GENERAL_TRACK = 37;
 /** What one body dresses into, of each ware. */
 export const DRESSED = 2;
@@ -157,10 +158,18 @@ export function preyAt(sim: Simulation, hx: number, hy: number): Entity {
 }
 
 /** A town of `player`'s warehouses round node `(hx, hy)`, as far as `reach` and never off the map's west or
- *  north edge, whose houses stand close enough that no ground among them is clear of buildings. */
-export function townRound(sim: Simulation, hx: number, hy: number, player: number, reach: number): void {
-  for (let dx = -reach; dx <= reach; dx += TOWN_STEP)
-    for (let dy = -reach; dy <= reach; dy += TOWN_STEP)
-      if ((dx !== 0 || dy !== 0) && hx + dx >= 0 && hy + dy >= 0)
-        houseAt(sim, hx + dx, hy + dy, player, WAREHOUSE);
+ *  north edge, whose houses stand close enough that no ground among them is clear of buildings but where
+ *  `missing` leaves one out. */
+export function townRound(
+  sim: Simulation,
+  hx: number,
+  hy: number,
+  player: number,
+  reach: number,
+  missing: readonly { readonly hx: number; readonly hy: number }[] = [],
+): void {
+  for (let x = hx - reach; x <= hx + reach; x += TOWN_STEP)
+    for (let y = hy - reach; y <= hy + reach; y += TOWN_STEP)
+      if ((x !== hx || y !== hy) && x >= 0 && y >= 0 && !missing.some((at) => at.hx === x && at.hy === y))
+        houseAt(sim, x, y, player, WAREHOUSE);
 }
