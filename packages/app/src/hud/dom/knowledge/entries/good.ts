@@ -111,7 +111,10 @@ export function goodStatusBlock(context: KnowledgeContext, good: KnowledgeGood):
 export function makingFacts(context: KnowledgeContext, good: KnowledgeGood): HTMLElement | null {
   const { base } = context;
   const text = copy().good;
-  const houses = housesMaking(base, good.typeId);
+  const houses = housesMaking(base, good.typeId).filter(
+    (house) =>
+      house.row.game === undefined || nationHas(base, { kind: 'building', id: house.id }, context.tribe()),
+  );
   const trades = tradesMaking(base, good.typeId);
   if (houses.length === 0 && trades.length === 0) return null;
   const need = base.goodRequirements.get(good.typeId)?.find((row) => row.route === 'need');
@@ -148,7 +151,12 @@ export function obtainBlock(
   title: string,
 ): EntryBlock | null {
   const text = copy().good;
-  const sources = recipesOf(context.base, good.typeId);
+  // A hunters' house stands beside the other ways to its goods, and only its own nation reads of it.
+  const sources = recipesOf(context.base, good.typeId).filter(
+    ({ building }) =>
+      building.row.game === undefined ||
+      nationHas(context.base, { kind: 'building', id: building.id }, context.tribe()),
+  );
   const making = makingFacts(context, good);
   const parts = formedFrom(context, good);
   // An opened part forms it too, holding the share of the good's rated uses that part has left, rounded up.

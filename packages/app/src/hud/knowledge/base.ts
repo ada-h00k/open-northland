@@ -205,8 +205,11 @@ function slaughterYielder({ content, reference }: Joins): (goodType: number) => 
 
 function buildGoods(joins: Joins): KnowledgeGood[] {
   const { content, help, shownQuantities } = joins;
+  // A hunters' house dresses game into goods every nation has from its slaughter.
   const madeByRecipe = new Set(
-    content.buildings.flatMap((b) => b.recipes.flatMap((r) => r.outputs.map((o) => o.goodType))),
+    content.buildings
+      .filter((b) => b.game === undefined)
+      .flatMap((b) => b.recipes.flatMap((r) => r.outputs.map((o) => o.goodType))),
   );
   const plainMeal = mealOfAtomic(joins, systems.EAT_ATOMIC_ID);
   const candyMeal = mealOfAtomic(joins, systems.EAT_CANDY_ATOMIC_ID);

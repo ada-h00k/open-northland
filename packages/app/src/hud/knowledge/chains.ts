@@ -71,6 +71,12 @@ function pushTo<V>(map: Map<number, V[]>, key: number, value: V): void {
   else held.push(value);
 }
 
+/** The recipe a good's tree follows: the first one, and never a hunters' house's, which only one nation has
+ *  for goods the others take from their herds. */
+export function commonRecipe(sources: readonly RecipeSource[]): KnowledgeRecipe | undefined {
+  return sources.find(({ building }) => building.row.game === undefined)?.recipe;
+}
+
 /** The bill of a yard-built vehicle good: its yard's construction cost. */
 function vehicleBill(base: KnowledgeBase, good: KnowledgeGood): readonly GoodQuantity[] | undefined {
   return good.vehicleHouse === null ? undefined : base.buildingByType.get(good.vehicleHouse)?.cost;
@@ -91,7 +97,7 @@ function collectEdges(
     edges.push({ from, to, kind });
   };
   for (const [output, sources] of recipes) {
-    for (const input of sources[0]?.recipe.inputs ?? []) add(input.goodType, output, 'recipe');
+    for (const input of commonRecipe(sources)?.inputs ?? []) add(input.goodType, output, 'recipe');
   }
   // A nation's own recipe links its inputs as well (the Saracen wanderer's amulet takes spices).
   for (const building of base.buildings) {
@@ -255,7 +261,7 @@ function directBill(
   const good = base.goodByType.get(goodType);
   const bill =
     good === undefined || good.vehicleHouse === null
-      ? recipesOf(base, goodType)[0]?.recipe[side]
+      ? commonRecipe(recipesOf(base, goodType))?.[side]
       : vehicleBill(base, good);
   return bill ?? [];
 }
