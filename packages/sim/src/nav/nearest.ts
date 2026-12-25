@@ -1,5 +1,5 @@
 import type { BlockOverlay } from './block-overlay.js';
-import { ringSearch } from './ring-search.js';
+import { RingWalk } from './ring-search.js';
 import type { NodeId, TerrainGraph, Traversal } from './terrain/index.js';
 
 /**
@@ -65,22 +65,58 @@ export function nearestUnblockedNode(
   blocked: BlockOverlay,
   options: NearestUnblockedOptions = {},
 ): NodeId | null {
-  const claimed = options.claimed ?? NO_NODES;
-  const avoid = options.avoid ?? NO_NODES;
-  const walls = options.walls ?? blocked;
-  const traversal = options.traversal ?? 'land';
-  const cap = options.cap ?? NEAREST_NODE_SEARCH_CAP;
-  const reachable = options.reachable ?? ANY_NODE;
-  const free = (n: NodeId): boolean => !blocked.has(n) && !claimed.has(n) && !avoid.has(n) && reachable(n);
-  const open = ringSearch(
-    terrain,
-    from,
-    cap,
-    { accept: (n) => free(n) && hasOpenSide(terrain, n, walls, traversal) },
-    traversal,
-  );
-  if (open !== null || options.sealedFallback !== true) return open;
-  // A mover that must leave a body, a vehicle route or a taken goal is better off on a sealed node than
-  // nowhere.
-  return ringSearch(terrain, from, cap, { accept: free }, traversal);
+  return new UnblockedNodes(terrain, from, blocked, options).next();
+}
+
+/**
+ * The nodes {@link nearestUnblockedNode} finds round `from` for one caller after another who each claim
+ * theirs, from one walk of the rings. Between two of them `claimed` may gain nodes; nothing else may change.
+ */
+export class UnblockedNodes {
+  private readonly claimed: ReadonlySet<NodeId>;
+  private readonly walls: BlockOverlay;
+  private readonly traversal: Traversal;
+  private readonly rings: RingWalk;
+  /** The nodes passed for want of an open side, nearest first, when the caller falls back on them. A mover
+   *  that must leave a body, a vehicle route or a taken goal is better off on one than nowhere. */
+  private readonly sealed: NodeId[] | null;
+  private sealedAt = 0;
+
+  constructor(
+    private readonly terrain: TerrainGraph,
+    from: NodeId,
+    blocked: BlockOverlay,
+    options: NearestUnblockedOptions,
+  ) {
+    const claimed = options.claimed ?? NO_NODES;
+    const avoid = options.avoid ?? NO_NODES;
+    const reachable = options.reachable ?? ANY_NODE;
+    this.claimed = claimed;
+    this.walls = options.walls ?? blocked;
+    this.traversal = options.traversal ?? 'land';
+    this.sealed = options.sealedFallback === true ? [] : null;
+    const accept = (n: NodeId): boolean =>
+      !blocked.has(n) && !claimed.has(n) && !avoid.has(n) && reachable(n);
+    this.rings = new RingWalk(
+      terrain,
+      from,
+      options.cap ?? NEAREST_NODE_SEARCH_CAP,
+      { accept },
+      this.traversal,
+    );
+  }
+
+  next(): NodeId | null {
+    const { terrain, walls, traversal, rings, sealed, claimed } = this;
+    for (let node = rings.next(); node !== null; node = rings.next()) {
+      if (hasOpenSide(terrain, node, walls, traversal)) return node;
+      sealed?.push(node);
+    }
+    if (sealed === null) return null;
+    while (this.sealedAt < sealed.length) {
+      const node = sealed[this.sealedAt++] as NodeId;
+      if (!claimed.has(node)) return node;
+    }
+    return null;
+  }
 }

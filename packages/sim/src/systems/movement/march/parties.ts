@@ -18,7 +18,7 @@ import type { SystemContext } from '../../context.js';
 import { isValidNodeId } from '../../spatial/nodes.js';
 import { hasBodyCollision } from '../collision/owned-fighters.js';
 import { NO_PLAYER, type PathDrain } from '../path-drain.js';
-import { freePlace, type RouteAsk, routeAskOf } from '../route-ask.js';
+import { type Crowd, freePlace, type RouteAsk, routeAskOf } from '../route-ask.js';
 import { gathered, START_SQUARE_NODES } from './bands.js';
 import type { Marcher } from './files.js';
 import { bandOf, isMarching } from './marching.js';
@@ -123,13 +123,14 @@ function layMarch(
   if (first === undefined) return;
   const { claimedStandIns } = drain;
   const taken = new Set(claimedStandIns);
+  const crowd: Crowd = { size: asks.length, round: new Map() };
   const askedAt = new Map<NodeId, NodeId>();
   const men: Marcher<Entity>[] = asks.map((ask) => {
     // A chase ends beside its target, and a man on a route of points turns off before he comes to one.
     const place =
       ask.chases || world.has(ask.e, RouteMarch)
         ? ask.goal
-        : freePlace(world, ctx, terrain, drain, ask, taken, asks.length);
+        : freePlace(world, ctx, terrain, drain, ask, taken, crowd);
     taken.add(place);
     askedAt.set(place, ask.goal);
     return { key: ask.e, start: ask.start, goal: place };

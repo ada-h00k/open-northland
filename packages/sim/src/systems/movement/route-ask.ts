@@ -11,7 +11,7 @@ import {
 } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { BlockOverlay } from '../../nav/block-overlay.js';
-import { NEAREST_NODE_SEARCH_CAP, nearestUnblockedNode } from '../../nav/nearest.js';
+import { NEAREST_NODE_SEARCH_CAP, UnblockedNodes } from '../../nav/nearest.js';
 import type { NodeId, TerrainGraph, Traversal } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { buildingDoorwayNodes } from '../footprint/index.js';
@@ -101,8 +101,16 @@ export function routeAskOf(
   };
 }
 
+/** Men sent off together over the same ground. */
+export interface Crowd {
+  readonly size: number;
+  /** The free nodes round each goal somebody else holds, dealt out nearest first. */
+  readonly round: Map<NodeId, UnblockedNodes>;
+}
+
 /** The goal of `ask`, or the free node nearest it on its side of every wall when a standing unit holds it or
- *  `taken` does, so walkers fan out around a crowded node. Colliders alone: a ghost's goal must stay exact. */
+ *  `taken` does, so walkers fan out around a crowded node. Colliders alone: a ghost's goal must stay exact.
+ *  With a `crowd` its places keep off one another too, and the caller adds each answer to `taken`. */
 export function freePlace(
   world: World,
   ctx: SystemContext,
@@ -110,24 +118,27 @@ export function freePlace(
   drain: PathDrain,
   ask: RouteAsk,
   taken: ReadonlySet<NodeId>,
-  crowd = 1,
+  crowd?: Crowd,
 ): NodeId {
   const { goal, structures } = ask;
   // A walker already standing there has arrived, however crowded.
   if (ask.bodies === null || goal === ask.start || !isValidNodeId(terrain, goal) || structures.has(goal))
     return goal;
   const occupied = drain.occupied(structures);
-  if (!occupied.has(goal) && (crowd === 1 || !taken.has(goal))) return goal;
-  return (
-    nearestUnblockedNode(terrain, goal, occupied, {
+  if (!occupied.has(goal) && (crowd === undefined || !taken.has(goal))) return goal;
+  let round = crowd?.round.get(goal);
+  if (round === undefined) {
+    round = new UnblockedNodes(terrain, goal, occupied, {
       claimed: taken,
       walls: structures,
       avoid: buildingDoorwayNodes(world, ctx, terrain),
       reachable: (node) => !drain.sealedApart(goal, node),
       sealedFallback: true,
-      cap: Math.max(NEAREST_NODE_SEARCH_CAP, 4 * crowd),
-    }) ?? goal
-  );
+      cap: Math.max(NEAREST_NODE_SEARCH_CAP, 4 * (crowd?.size ?? 1)),
+    });
+    crowd?.round.set(goal, round);
+  }
+  return round.next() ?? goal;
 }
 
 /** The request's start, or the nearest open bracket node when it asks from a blocked one beside the walker:

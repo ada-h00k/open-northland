@@ -33,12 +33,7 @@ export function ringSearch(
   probe: RingSearchProbe,
   traversal: Traversal = 'land',
 ): NodeId | null {
-  let found: NodeId | null = null;
-  scanRings(terrain, from, cap, probe, traversal, (n) => {
-    found = n;
-    return true;
-  });
-  return found;
+  return new RingWalk(terrain, from, cap, probe, traversal).next();
 }
 
 /**
@@ -54,52 +49,68 @@ export function ringCollect(
   traversal: Traversal = 'land',
 ): NodeId[] {
   const found: NodeId[] = [];
-  if (want <= 0) return found;
-  scanRings(terrain, from, cap, probe, traversal, (n) => {
-    found.push(n);
-    return found.length >= want;
-  });
+  const rings = new RingWalk(terrain, from, cap, probe, traversal);
+  while (found.length < want) {
+    const node = rings.next();
+    if (node === null) break;
+    found.push(node);
+  }
   return found;
 }
 
-/** The shared expansion: hands each accepted node to `take`, which answers whether the scan is done. */
-function scanRings(
-  terrain: TerrainGraph,
-  from: NodeId,
-  cap: number,
-  probe: RingSearchProbe,
-  traversal: Traversal,
-  take: (node: NodeId) => boolean,
-): void {
-  const traverse = probe.traverse ?? TRAVERSE_ANY;
-  const accept = probe.accept;
-  const seen = new Set<NodeId>([from]);
-  // One queue holds every ring in turn; `ringStart` and `ringEnd` bound the ring being expanded.
-  const queue: NodeId[] = [from];
-  // One neighbour array for the search, not one per expanded node.
-  const around: NodeId[] = [];
-  let ringStart = 0;
-  let ringEnd = queue.length;
-  let visited = 0;
-  while (ringStart < ringEnd && visited < cap) {
-    for (let i = ringStart; i < ringEnd; i++) {
-      const cell = queue[i];
-      if (cell === undefined) continue;
-      // Only an untraversable start, a click on water, reaches out across ground no step crosses.
-      const stepping = terrain.traversable(cell, traversal);
-      const count = terrain.neighboursInto(cell, around);
-      for (let k = 0; k < count; k++) {
-        const n = around[k];
-        if (n === undefined) continue;
-        if (!terrain.traversable(n, traversal) || seen.has(n) || !traverse(n)) continue;
-        if (stepping && !terrain.joined(cell, n)) continue;
+/** The accepted nodes of a {@link ringSearch} one after another, each search going on where the last ended. */
+export class RingWalk {
+  private readonly traverse: (node: NodeId) => boolean;
+  private readonly accept: (node: NodeId) => boolean;
+  private readonly seen: Set<NodeId>;
+  /** Holds every ring in turn; `ringStart` and `ringEnd` bound the ring being expanded. */
+  private readonly queue: NodeId[];
+  /** The neighbours of the node being expanded, the next one to look at and their number. */
+  private readonly around: NodeId[] = [];
+  private beside = 0;
+  private count = 0;
+  /** Whether the node being expanded lies on ground of the traversal class: only an untraversable start, a
+   *  click on water, reaches out across ground no step crosses. */
+  private stepping = false;
+  /** The queue's next node to expand. */
+  private at = 0;
+  private ringEnd = 0;
+  private visited = 0;
+
+  constructor(
+    private readonly terrain: TerrainGraph,
+    from: NodeId,
+    private readonly cap: number,
+    probe: RingSearchProbe,
+    private readonly traversal: Traversal = 'land',
+  ) {
+    this.traverse = probe.traverse ?? TRAVERSE_ANY;
+    this.accept = probe.accept;
+    this.seen = new Set<NodeId>([from]);
+    this.queue = [from];
+  }
+
+  /** The next accepted node, or null when the last ring within the cap is done. */
+  next(): NodeId | null {
+    const { terrain, traversal, seen, queue, around } = this;
+    for (;;) {
+      while (this.beside < this.count) {
+        const n = around[this.beside++] as NodeId;
+        if (!terrain.traversable(n, traversal) || seen.has(n) || !this.traverse(n)) continue;
+        if (this.stepping && !terrain.joined(queue[this.at - 1] as NodeId, n)) continue;
         seen.add(n);
-        visited++;
-        if (accept(n) && take(n)) return;
+        this.visited++;
         queue.push(n);
+        if (this.accept(n)) return n;
       }
+      if (this.at === this.ringEnd) {
+        if (this.ringEnd === queue.length || this.visited >= this.cap) return null;
+        this.ringEnd = queue.length;
+      }
+      const cell = queue[this.at++] as NodeId;
+      this.stepping = terrain.traversable(cell, traversal);
+      this.count = terrain.neighboursInto(cell, around);
+      this.beside = 0;
     }
-    ringStart = ringEnd;
-    ringEnd = queue.length;
   }
 }
