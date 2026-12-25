@@ -4,7 +4,9 @@ import {
   ComputerIntel,
   type ComputerIntelState,
   computerControllerRuns,
+  deathRecords,
   type IntelBuilding,
+  type IntelForces,
   type IntelLandForces,
   MAX_PLAYERS,
   type MapBriefView,
@@ -16,7 +18,7 @@ import {
   zoneOfNode,
 } from '../../../../components/index.js';
 import { isPlayerDead } from '../../../../components/match.js';
-import type { Entity, World } from '../../../../ecs/world.js';
+import type { DeepReadonly, Entity, World } from '../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../../nav/halfcell.js';
 import {
   COMPUTER_DECISION_INTERVAL_TICKS,
@@ -221,11 +223,12 @@ function observeForces(
     intel.forces.push(record);
     intel.forces.sort((a, b) => a.player - b.player);
   }
-  if (seen >= decayedPeak(record.peak, record.peakAt, ctx.tick)) {
+  const standing = standingForces(world, seat, record, ctx.tick);
+  if (seen >= standing.men) {
     record.peak = seen;
     record.peakAt = ctx.tick;
   }
-  if (seenPoints >= decayedPeak(record.peakPoints, record.peakPointsAt, ctx.tick)) {
+  if (seenPoints >= standing.points) {
     record.peakPoints = seenPoints;
     record.peakPointsAt = ctx.tick;
   }
@@ -236,6 +239,43 @@ function observeForces(
   rememberLands(record.lands, byLand, ctx.tick);
   record.lastSeenAt = ctx.tick;
   record.lastZone = busiestZone(byZone);
+}
+
+/** The army remembered in `forces` as the seat believes it stands at `tick`: each peak aged
+ *  ({@link decayedPeak}), less its men the seat has killed since. */
+export function standingForces(
+  world: World,
+  seat: number,
+  forces: DeepReadonly<IntelForces>,
+  tick: number,
+): { readonly men: number; readonly points: number } {
+  const { player, peak, peakAt, peakPoints, peakPointsAt } = forces;
+  return {
+    men: lessFelled(world, seat, player, decayedPeak(peak, peakAt, tick), peak, peakAt),
+    points: lessFelled(world, seat, player, decayedPeak(peakPoints, peakPointsAt, tick), peak, peakPointsAt),
+  };
+}
+
+/**
+ * `figure` of an army of `men` that `seat` saw at tick `seenAt`, without the share of the men it has killed since:
+ * a wave cutting the enemy down would else weigh his dead until the memory aged, and turn home from a battle it
+ * was winning. At least 1 of any figure, since an army wiped out is none the seat knows nothing of.
+ */
+export function lessFelled(
+  world: World,
+  seat: number,
+  owner: number,
+  figure: number,
+  men: number,
+  seenAt: number,
+): number {
+  if (figure <= 0 || men <= 0) return figure;
+  let felled = 0;
+  // The dead are recorded before the intel's pass of the same tick, which no longer saw them.
+  for (const death of deathRecords(world, owner)) {
+    if (death.tick > seenAt && death.killer === seat && death.kind !== 'civilian') felled++;
+  }
+  return felled === 0 ? figure : Math.max(1, Math.floor((figure * Math.max(0, men - felled)) / men));
 }
 
 /** Renew each land's remembered most where the points seen on it now reach its aged value, kept ascending

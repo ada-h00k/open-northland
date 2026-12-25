@@ -3,6 +3,7 @@ import {
   AiControl,
   aiControlEntity,
   ComputerIntel,
+  FatalBlow,
   FOG_MODE,
   mapBriefOf,
   NEVER_SEEN,
@@ -33,6 +34,7 @@ import { everyFighterPoints } from '../../../../../src/systems/computer-player/m
 import type { SystemContext } from '../../../../../src/systems/index.js';
 import { removeSettlerSilently } from '../../../../../src/systems/lifecycle/death.js';
 import { ownedFightersOf } from '../../../../../src/systems/movement/collision/owned-fighters.js';
+import { recordPersonDeath } from '../../../../../src/systems/statistics/casualties.js';
 import { cellOfNode } from '../../../../../src/systems/vision/gates.js';
 import type { FogState } from '../../../../../src/systems/vision/state.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
@@ -227,6 +229,25 @@ describe('computer seat intel', () => {
     expect(
       believedFighterStrength(sim.world, SEAT, OTHER, first + 2 * FORCE_PEAK_HALF_LIFE_TICKS),
     ).toBeNull();
+  });
+
+  it('takes the men its own soldiers killed off the army it remembers, and no other dead', () => {
+    const sim = intelSim();
+    spawnFighters(sim, OTHER, FIGHTERS, OTHER_START);
+    const first = intelTick(sim.tick);
+    observeAt(sim, first);
+    const later = { ...ctxOf(sim, first + 1), content: sim.content };
+    const believedMen = () => believedFighterStrength(sim.world, SEAT, OTHER, later.tick);
+    const [killed, starved] = ownedFightersOf(sim.world, sim.content, OTHER);
+    if (killed === undefined || starved === undefined) throw new Error('setup: too few fighters');
+    recordPersonDeath(sim.world, later, starved, { starved: true });
+    expect(believedMen()).toBe(FIGHTERS);
+    sim.world.add(killed, FatalBlow, { player: SEAT });
+    recordPersonDeath(sim.world, later, killed, { starved: false });
+    expect(believedMen()).toBe(FIGHTERS - 1);
+    // An army wiped out is a weak one, not one the seat knows nothing of.
+    for (let i = 0; i < FIGHTERS; i++) recordPersonDeath(sim.world, later, killed, { starved: false });
+    expect(believedMen()).toBe(1);
   });
 
   it('reads an army seen while the seat had no fighter as seen, once the seat has one', () => {

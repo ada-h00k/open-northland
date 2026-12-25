@@ -4,13 +4,12 @@ import {
   type ComputerIntelState,
   diplomacyStance,
   type IntelBuilding,
-  type IntelForces,
   NEVER_SEEN,
 } from '../../../../components/index.js';
 import type { DeepReadonly, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { everyFighterPoints } from '../../military/points.js';
-import { decayedPeak, LAND_FORCES_HALF_LIFE_TICKS } from './update.js';
+import { decayedPeak, LAND_FORCES_HALF_LIFE_TICKS, lessFelled, standingForces } from './update.js';
 
 type IntelView = DeepReadonly<ComputerIntelState>;
 type IntelBuildingView = DeepReadonly<IntelBuilding>;
@@ -40,8 +39,9 @@ export function believedTowerPosts(world: World, seat: number): readonly IntelBu
   return believedEnemyBuildings(world, seat).filter((b) => b.posted > 0);
 }
 
-/** The most fighters of `owner` that `seat` saw at once, aged to `tick`; null when it has seen none
- *  recently enough to remember, so the caller decides what an unknown army counts as. */
+/** The most fighters of `owner` that `seat` saw at once, aged to `tick` and less those it killed since
+ *  ({@link standingForces}); null when it has seen none recently enough to remember, so the caller decides what
+ *  an unknown army counts as. */
 export function believedFighterStrength(
   world: World,
   seat: number,
@@ -49,7 +49,7 @@ export function believedFighterStrength(
   tick: number,
 ): number | null {
   const forces = intelOf(world, seat)?.forces.find((f) => f.player === owner);
-  return forces === undefined ? null : peakOrUnknown(forces, tick);
+  return forces === undefined ? null : knownOnly(standingForces(world, seat, forces, tick).men);
 }
 
 /** The most fighter points of `owner` that `seat` saw at once, aged to `tick` like
@@ -61,12 +61,14 @@ export function believedFighterPoints(
   tick: number,
 ): number | null {
   const forces = intelOf(world, seat)?.forces.find((f) => f.player === owner);
-  return forces === undefined ? null : pointsOrUnknown(forces, tick);
+  return forces === undefined ? null : knownOnly(standingForces(world, seat, forces, tick).points);
 }
 
-/** The sighting {@link believedFighterPoints} ages, as it was made; null when none is remembered. */
+/** The sighting {@link believedFighterPoints} ages, less the men killed since; null when none is remembered. */
 export function rememberedFighterPeak(world: World, seat: number, owner: number): number | null {
-  return intelOf(world, seat)?.forces.find((f) => f.player === owner)?.peakPoints ?? null;
+  const forces = intelOf(world, seat)?.forces.find((f) => f.player === owner);
+  if (forces === undefined) return null;
+  return lessFelled(world, seat, owner, forces.peakPoints, forces.peak, forces.peakPointsAt);
 }
 
 /** The most times over {@link peakFighterPoints} lets a remembered army grow out of sight. Authored: on
@@ -113,14 +115,9 @@ export function rememberedLandPoints(
   return held === undefined ? 0 : decayedPeak(held.points, held.seenAt, tick, LAND_FORCES_HALF_LIFE_TICKS);
 }
 
-function peakOrUnknown(forces: DeepReadonly<IntelForces>, tick: number): number | null {
-  const peak = decayedPeak(forces.peak, forces.peakAt, tick);
-  return peak > 0 ? peak : null;
-}
-
-function pointsOrUnknown(forces: DeepReadonly<IntelForces>, tick: number): number | null {
-  const peak = decayedPeak(forces.peakPoints, forces.peakPointsAt, tick);
-  return peak > 0 ? peak : null;
+/** A remembered figure, null once it has aged to nothing. */
+function knownOnly(figure: number): number | null {
+  return figure > 0 ? figure : null;
 }
 
 /** Ticks since `seat` last saw into `zone`, or null when it never has. */
@@ -186,11 +183,11 @@ export interface SeatIntelView {
 export function seatIntelView(world: World, seat: number, tick: number): SeatIntelView | null {
   const intel = intelOf(world, seat);
   if (intel === undefined) return null;
-  return { tick, summary: summarizeIntel(intel, tick), zoneSeenAt: [...intel.zoneSeenAt] };
+  return { tick, summary: summarizeIntel(world, seat, intel, tick), zoneSeenAt: [...intel.zoneSeenAt] };
 }
 
 /** A plain-data digest of one seat's memory at `tick`. */
-function summarizeIntel(intel: IntelView, tick: number): SeatIntelSummary {
+function summarizeIntel(world: World, seat: number, intel: IntelView, tick: number): SeatIntelSummary {
   const owners = new Map<number, { buildings: number; unseenBuildings: number; posts: number }>();
   const tally = (owner: number) => {
     let held = owners.get(owner);
@@ -214,8 +211,8 @@ function summarizeIntel(intel: IntelView, tick: number): SeatIntelSummary {
       return {
         owner,
         ...tally(owner),
-        fighters: forces === undefined ? null : peakOrUnknown(forces, tick),
-        points: forces === undefined ? null : pointsOrUnknown(forces, tick),
+        fighters: believedFighterStrength(world, seat, owner, tick),
+        points: believedFighterPoints(world, seat, owner, tick),
         fightersSeenAt: forces?.lastSeenAt ?? null,
         fightersZone: forces?.lastZone ?? null,
       };
