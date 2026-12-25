@@ -212,15 +212,22 @@ export function productionModel(
     if (product === undefined || inputsByProduct.has(product)) continue;
     inputsByProduct.set(product, recipeInputs(ctx, recipe.inputs, held, costFactor));
   }
+  // A batch is named after its recipe's first output, and its other goods come with it.
+  const batchGood = (goodType: number): number =>
+    inputsByProduct.has(goodType)
+      ? goodType
+      : (def?.recipes.find((r) => r.outputs.some((o) => o.goodType === goodType))?.outputs[0]?.goodType ??
+        goodType);
   const rows = outputs.map((o) => {
     const good = goodDef(ctx, o.goodType);
     const goodId = good?.id;
+    const batch = batchGood(o.goodType);
     return {
       goodType: o.goodType,
       label: o.amount > 1 ? `${goodLabel(ctx, o.goodType)} ×${o.amount}` : goodLabel(ctx, o.goodType),
       effect: goodEffectText(good?.equip) || weaponEffectText(ctx.weapons, o.goodType),
-      pct: bestPct.get(o.goodType) ?? 0,
-      running: bestPct.has(o.goodType),
+      pct: bestPct.get(batch) ?? 0,
+      running: bestPct.has(batch),
       inputs: inputsByProduct.get(o.goodType) ?? [],
       ...(goodId !== undefined ? { goodId } : {}),
     };

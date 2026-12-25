@@ -476,6 +476,33 @@ export const WORLD: ArticleGroup = {
           p: '法蘭克獵人從每隻獵物多得{{nation.frank.cadaverPct}}%的件數，向下取整：[[tribe:2|法蘭克人]]。',
           when: 'nation.frank.cadaverPct',
         },
+        { h: '獵人小屋', when: 'hut.hunters' },
+        {
+          p: '只有[[tribe:2|法蘭克人]]能建造[[building:work_hunter_hut|獵人小屋]]。小屋裡最多有{{hut.hunters}}名獵人和一名搬運工。獵物會自己來到小屋附近，因此不需要野生獸群，也不需要[[building:work_animal_farm|畜牧場]]。',
+          when: 'hut.hunters',
+        },
+        {
+          list: [
+            '獵人把整隻獵物搬回小屋，在那裡才處理成{{hut.meat}}份[[good:meat|肉]]和{{hut.leather}}份[[good:leather|皮革]]。經驗和工具會讓他像工匠一樣產出更多。',
+            '獵物出現在離小屋門口{{hut.near}}-{{hut.far}}格、離任何建築至少{{hut.clearance}}格的地方。在密集的定居點中間沒有空地，所以請把小屋建在邊緣。',
+            '每名小屋獵人同時最多有{{hut.waiting}}隻獵物等著。沒獵到之前不會再來新的。',
+            '你的所有小屋共享獵物。每多一名獵人，引來的就更少，從第{{hut.pastLast}}名起不再增加。',
+          ],
+          when: 'hut.hunters',
+        },
+        {
+          table: {
+            head: ['所有小屋的獵人', '每10分鐘的獵物', '每名獵人'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
+              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
+              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
+              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+            ],
+            num: [0, 1, 2],
+          },
+          when: 'hut.hunters',
+        },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },

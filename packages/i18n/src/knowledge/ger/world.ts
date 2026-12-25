@@ -544,6 +544,33 @@ export const WORLD: ArticleGroup = {
           p: 'Ein fränkischer Jäger bekommt aus jeder Beute {{nation.frank.cadaverPct}}% mehr Stücke, abgerundet: [[tribe:2|Franken]].',
           when: 'nation.frank.cadaverPct',
         },
+        { h: 'Jagdhütte', when: 'hut.hunters' },
+        {
+          p: 'Nur die [[tribe:2|Franken]] bauen die [[building:work_hunter_hut|Jagdhütte]]. Dort arbeiten bis zu {{hut.hunters}} Jäger und ein Träger. Das Wild kommt von selbst in ihre Nähe, du brauchst also weder ein wildes Rudel noch eine [[building:work_animal_farm|Viehzüchterei]].',
+          when: 'hut.hunters',
+        },
+        {
+          list: [
+            'Der Jäger trägt das ganze Tier zur Hütte und zerlegt es erst dort in {{hut.meat}} [[good:meat|Fleisch]] und {{hut.leather}} [[good:leather|Leder]]. Erfahrung und Werkzeug bringen ihm mehr, wie einem Handwerker.',
+            'Wild kommt {{hut.near}}-{{hut.far}} Hexfelder vom Eingang der Hütte und mindestens {{hut.clearance}} Hexfelder von Gebäuden entfernt. Mitten in einer dichten Siedlung findet es keinen Platz, baue die Hütte also am Rand.',
+            'Auf jeden Jäger der Hütte warten höchstens {{hut.waiting}} Tiere zugleich. Solange er sie nicht erlegt, kommen keine neuen.',
+            'Alle deine Hütten teilen sich das Wild. Jeder weitere Jäger lockt weniger an, ab dem {{hut.pastLast}}. kommt nichts mehr hinzu.',
+          ],
+          when: 'hut.hunters',
+        },
+        {
+          table: {
+            head: ['Jäger in allen Hütten', 'Tiere in 10 min', 'Je Jäger'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
+              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
+              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
+              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+            ],
+            num: [0, 1, 2],
+          },
+          when: 'hut.hunters',
+        },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },

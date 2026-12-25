@@ -64,6 +64,7 @@ export const plContent = {
     work_drying_house: 'Suszarnia',
     work_pyramid: 'Piramida Seta',
     work_bazaar: 'Bazar',
+    work_hunter_hut: 'Chata myśliwego',
     work_animal_farm: 'Ferma bydła',
     work_tailor_00: 'Zakład krawiecki (poziom 1)',
     work_tailor_01: 'Zakład krawiecki (poziom 2)',
@@ -123,6 +124,7 @@ export const plContent = {
       'Przyprawy suszy z ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
     wrath_of_set:
       'Gniew Seta wzbudza tylko egipski kapłan w Piramidzie Seta, spalając oliwę. Nigdy nie leży w magazynie: ładuje piramidę, a pełny ładunek przywołuje jedną burzę piaskową.',
+    game: 'Zwierzynę przynosi w całości tylko myśliwy pracujący w Chacie myśliwego Franków. Na miejscu sam oprawia ją na mięso i skórę. Nie trafia do magazynów.',
   },
   goods: {
     wood: 'Drewno',
@@ -196,6 +198,7 @@ export const plContent = {
     parchment: 'Pergamin',
     spice: 'Przyprawy',
     wrath_of_set: 'Gniew Seta',
+    game: 'Zwierzyna',
     prey: 'Zdobycz',
     sheep: 'Owca',
     cattle: 'Wół',
@@ -1239,6 +1242,11 @@ export const plContent = {
       title: 'Płynność ruchu',
       summary:
         'Dwie postacie, bosa i w butach, przechodzą przez szybszy pas terenu. Trzecia idzie po przekątnej przez trudny teren: zaznacz ją i kilka razy zmień jej cel podczas marszu. Obok chodzą jelenie.',
+    },
+    'hunter-hut': {
+      title: 'Chata myśliwego',
+      summary:
+        'Frankijska chata z dwoma myśliwymi i tragarzem stoi na skraju osady: zwierzyna sama przychodzi w jej okolicę, myśliwy przynosi ją w całości i w chacie robi z niej mięso i skórę, a tragarz odnosi je do magazynu.',
     },
     hunting: {
       title: 'Myśliwy przy pracy',

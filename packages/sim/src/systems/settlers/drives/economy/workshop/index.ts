@@ -9,6 +9,7 @@ import {
 } from '../../../../../components/index.js';
 import { mergeRecipes } from '../../../../../core/content-index/production.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
+import { hunterHouseOf } from '../../../../economy/house-game.js';
 import {
   claimProductionCycle,
   productionAssignmentsInto,
@@ -42,7 +43,7 @@ import {
   standsStillForMachine,
 } from '../../../planner/idle-replan.js';
 import type { PlannerSpacing } from '../../../planner/spacing.js';
-import { interactionCell, storageAtMinimum } from '../../../targets/index.js';
+import { boundWorkplaceTarget, interactionCell, storageAtMinimum } from '../../../targets/index.js';
 import { loiterCell } from '../../spacing.js';
 import { deliverableGoodProbe, sinkRoomFor } from '../delivery-targets.js';
 import { haulFlagArea, waitAtHaulFlag } from '../haul-flag-area.js';
@@ -307,6 +308,46 @@ export function planProducer(
   if (haulWorkplaceOutput(plan, workplace)) return;
   // A craftsman without a seat adds no production at the door, so it may loiter beside it.
   loiterByDoor(plan, workplace, spacing, false, idle);
+}
+
+/**
+ * The indoor half of a hunter's round at the hunters' house he is posted at: dress a body on the shelf, carry
+ * out a ware whose full shelf stops the dressing, or fetch a body lying dropped somewhere. False with none of
+ * it to do, which leaves him to his kill and the hunt. Unlike a craftsman he carries no other ware out.
+ */
+export function planHunterHouse(
+  plan: PlannerContext,
+  seatClaims: WorkSeatClaims,
+  idle?: IdleStands,
+): boolean {
+  const { world, ctx, entity } = plan;
+  if (hunterHouseOf(world, ctx, entity) === null) return false;
+  const house = boundWorkplaceTarget(world, ctx, entity, plan.jobType, plan.tribe);
+  const recipe = house === null ? undefined : mergedRecipeOf(world, ctx, house);
+  if (house === null || recipe === undefined) return false;
+
+  const seats = seatClaims.seatsAt(house);
+  if (seatClaims.claimBatch(world, ctx, house, entity) >= 0) {
+    holdInsideWorkplace(plan, house, seats, idle);
+    return true;
+  }
+  if (seats.claimed < workSeatCount(world, ctx, house, operatorRecipes(world, ctx, house, entity))) {
+    seats.claimed += 1;
+    holdInsideWorkplace(plan, house, seats, idle);
+    return true;
+  }
+  const blocked = blockedOutputToHaul(plan, house);
+  if (blocked !== null) {
+    walkPickupBatch(plan, house, blocked);
+    return true;
+  }
+  const dropped = nearestMissingInputSource(plan, house, recipe, {
+    restockToCapacity: false,
+    inbound: (good) => seatClaims.inboundOf(plan, house, good),
+  });
+  if (dropped === null) return false;
+  routeToInputSource(plan, house, dropped, seatClaims);
+  return true;
 }
 
 /** A node of {@link mergedRotation}'s memo: the merge of the recipe run that led here, and the runs that

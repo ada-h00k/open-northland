@@ -524,6 +524,33 @@ export const WORLD: ArticleGroup = {
           p: 'A Frankish Hunter gets {{nation.frank.cadaverPct}}% more pieces from every kill, rounded down: [[tribe:2|Franks]].',
           when: 'nation.frank.cadaverPct',
         },
+        { h: "Hunter's Hut", when: 'hut.hunters' },
+        {
+          p: "Only the [[tribe:2|Franks]] build the [[building:work_hunter_hut|Hunter's Hut]]. Up to {{hut.hunters}} Hunters and a Carrier work there. Game comes near it by itself, so you need neither a wild herd nor a [[building:work_animal_farm|Cattle Farm]].",
+          when: 'hut.hunters',
+        },
+        {
+          list: [
+            'The Hunter carries the whole animal to the hut and only there dresses it into {{hut.meat}} [[good:meat|Meat]] and {{hut.leather}} [[good:leather|Leather]]. Experience and a tool give him more, as they do a craftsman.',
+            'Game comes {{hut.near}}-{{hut.far}} hexes from the door of the hut and at least {{hut.clearance}} hexes from buildings. In the middle of a dense settlement it has nowhere to come to, so build the hut at the edge.',
+            'At most {{hut.waiting}} animals wait for each Hunter of the hut at a time. While he leaves them alone, no more come.',
+            'All your huts share the game. Each further Hunter draws less of it, and from the {{hut.pastLast}}th on nothing is added.',
+          ],
+          when: 'hut.hunters',
+        },
+        {
+          table: {
+            head: ['Hunters in all huts', 'Animals per 10 min', 'For each Hunter'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
+              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
+              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
+              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+            ],
+            num: [0, 1, 2],
+          },
+          when: 'hut.hunters',
+        },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },

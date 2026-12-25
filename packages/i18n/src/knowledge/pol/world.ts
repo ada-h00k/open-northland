@@ -521,6 +521,33 @@ export const WORLD: ArticleGroup = {
           p: 'U Franków Myśliwy dostaje z każdej zdobyczy o {{nation.frank.cadaverPct}}% więcej sztuk, w zaokrągleniu w dół: [[tribe:2|Frankowie]].',
           when: 'nation.frank.cadaverPct',
         },
+        { h: 'Chata myśliwego', when: 'hut.hunters' },
+        {
+          p: '[[building:work_hunter_hut|Chatę myśliwego]] budują tylko [[tribe:2|Frankowie]]. Pracuje w niej do {{hut.hunters}} Myśliwych i Tragarz. Zwierzyna sama przychodzi w jej okolicę, więc nie potrzebujesz ani dzikiego stada, ani [[building:work_animal_farm|Fermy bydła]].',
+          when: 'hut.hunters',
+        },
+        {
+          list: [
+            'Myśliwy niesie do chaty całe zwierzę i dopiero tam oprawia je na {{hut.meat}} szt. [[good:meat|Mięsa]] i {{hut.leather}} szt. [[good:leather|Skóry]]. Doświadczenie i narzędzie dają mu więcej, jak rzemieślnikowi w warsztacie.',
+            'Zwierzyna przychodzi {{hut.near}}-{{hut.far}} hexów od drzwi chaty i co najmniej {{hut.clearance}} hexów od budynków. W środku gęstej osady nie ma dokąd przyjść, dlatego postaw chatę na skraju.',
+            'Na każdego Myśliwego chaty czekają naraz najwyżej {{hut.waiting}} zwierzęta. Gdy ich nie upoluje, nowe nie przychodzą.',
+            'Zwierzynę dzielą między siebie wszystkie twoje chaty. Każdy kolejny Myśliwy przyciąga jej mniej, a od {{hut.pastLast}}. już nic nie przybywa.',
+          ],
+          when: 'hut.hunters',
+        },
+        {
+          table: {
+            head: ['Myśliwi we wszystkich chatach', 'Zwierzęta na 10 min', 'Na jednego Myśliwego'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
+              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
+              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
+              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+            ],
+            num: [0, 1, 2],
+          },
+          when: 'hut.hunters',
+        },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },

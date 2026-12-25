@@ -137,6 +137,7 @@ export function workerJobSets(
  * The per-building-type operator-job sets: the worker slots minus the carrier and gatherer trades, so a
  * gatherer fetching a workshop's raw input never satisfies the production worker-presence gate. A
  * carrier-or-gatherer-only type keeps its whole slot set, since its lone carrier is then its operator.
+ * The hunters of a house that draws game dress it there, so they are its operators.
  * Keyed like {@link workerJobSets}; a type with no worker slots maps to the empty set.
  */
 export function operatorJobSets(
@@ -144,10 +145,13 @@ export function operatorJobSets(
   content: ContentSet,
 ): ReadonlyMap<number, ReadonlySet<number>> {
   const isOperatorSlot = operatorSlotRule(content);
+  const carrierJobs = new Set(content.jobs.filter((j) => isCarrierJobId(j.id)).map((j) => j.typeId));
+  const gameHouses = new Set(content.buildings.filter((b) => b.game !== undefined).map((b) => b.typeId));
   const map = new Map<number, ReadonlySet<number>>();
   for (const [typeId, jobs] of workerJobs) {
+    const dresses = gameHouses.has(typeId);
     const operators = new Set<number>();
-    for (const job of jobs) if (isOperatorSlot(job)) operators.add(job);
+    for (const job of jobs) if (isOperatorSlot(job) || (dresses && !carrierJobs.has(job))) operators.add(job);
     map.set(typeId, operators.size > 0 ? operators : jobs);
   }
   return map;

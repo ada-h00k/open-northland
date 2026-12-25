@@ -141,6 +141,9 @@ export function stallOf(status: WorkStatus): ProductionStall | null {
     case 'noPriestTask':
     case 'noGame':
     case 'gameOutOfReach':
+    case 'gameExpected':
+    case 'hunting':
+    case 'noGameGround':
     case 'noFish':
     case 'noConstructionSite':
     case 'constructionShort':

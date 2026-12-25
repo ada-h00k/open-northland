@@ -64,6 +64,7 @@ export const deContent = {
     work_drying_house: 'Dörrhaus',
     work_pyramid: 'Pyramide des Seth',
     work_bazaar: 'Basar',
+    work_hunter_hut: 'Jagdhütte',
     work_animal_farm: 'Viehzüchterei',
     work_tailor_00: 'Näherei (Stufe 1)',
     work_tailor_01: 'Näherei (Stufe 2)',
@@ -123,6 +124,7 @@ export const deContent = {
       'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
     wrath_of_set:
       'Den Zorn des Seth weckt nur der ägyptische Priester in der Pyramide des Seth, wofür er Öl verbrennt. Er liegt nie im Lager: Er lädt die Pyramide auf, und eine volle Ladung beschwört einen Sandsturm.',
+    game: 'Nur ein Jäger, der in der Jagdhütte der Franken arbeitet, bringt sein Wild im Ganzen heim. Dort zerlegt er es selbst in Fleisch und Leder. Kein Lager nimmt es an.',
   },
   goods: {
     wood: 'Holz',
@@ -196,6 +198,7 @@ export const deContent = {
     parchment: 'Pergament',
     spice: 'Gewürze',
     wrath_of_set: 'Zorn des Seth',
+    game: 'Wild',
     prey: 'Beute',
     sheep: 'Schaf',
     cattle: 'Ochse',
@@ -1249,6 +1252,11 @@ export const deContent = {
       title: 'Flüssige Bewegung',
       summary:
         'Zwei Fußgänger, einer barfuß und einer beschuht, überqueren einen mittleren Streifen, auf dem sie schneller gehen. Ein dritter geht diagonal über unebenes Gelände: Wähle ihn aus und gib ihm während der Bewegung wiederholt neue Ziele. In der Nähe wandern Hirsche umher.',
+    },
+    'hunter-hut': {
+      title: 'Jagdhütte',
+      summary:
+        'Eine fränkische Hütte mit zwei Jägern und einem Träger steht am Rand der Siedlung: Das Wild kommt von selbst in ihre Nähe, der Jäger bringt es im Ganzen heim und zerlegt es dort in Fleisch und Leder, und der Träger bringt beides ins Lager.',
     },
     hunting: {
       title: 'Jäger bei der Arbeit',

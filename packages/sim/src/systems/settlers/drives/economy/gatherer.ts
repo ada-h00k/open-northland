@@ -1,4 +1,11 @@
-import { HarvestFocus, JobAssignment, Position, Resource, WorkFlag } from '../../../../components/index.js';
+import {
+  HarvestFocus,
+  JobAssignment,
+  KilledBy,
+  Position,
+  Resource,
+  WorkFlag,
+} from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
@@ -9,6 +16,7 @@ import {
 } from '../../../conflict/hunting/index.js';
 import type { SystemContext } from '../../../context.js';
 import { nodeHoldsOpenGood, openGatherGoods } from '../../../economy/gather-goods.js';
+import { hunterHouseOf } from '../../../economy/house-game.js';
 import { liveHaulFlag } from '../../../economy/work-flag.js';
 import { resourceStanceCells } from '../../../footprint/index.js';
 import { atomicDuration } from '../../../readviews/animations.js';
@@ -96,7 +104,9 @@ export function planGatherer(plan: PlannerContext, harvestClaims: HarvestClaims,
           bound,
           reserved,
         });
-  const trunk = nearestCollectablePileFor(plan, { goodFilter, within: pileBound });
+  // The hunter of a hunters' house brings in bodies alone, and leaves the wares lying about to the carriers.
+  const wholeBodies = hunter && hunterHouseOf(world, ctx, e) !== null;
+  const trunk = wholeBodies ? null : nearestCollectablePileFor(plan, { goodFilter, within: pileBound });
   const nodeDist = node !== null ? node.dist : Number.POSITIVE_INFINITY;
   // On a tie prefer the already-felled trunk over a fresh tree.
   if (trunk !== null && trunk.dist <= nodeDist) {
@@ -280,7 +290,14 @@ function startHarvestFromNode(
       world,
       e,
       res.harvestAtomic,
-      { kind: 'harvest', resource: node.entity, goodType: res.goodType },
+      {
+        kind: 'harvest',
+        resource: node.entity,
+        goodType: res.goodType,
+        ...(world.has(node.entity, KilledBy) && hunterHouseOf(world, ctx, e) !== null
+          ? { whole: true as const }
+          : {}),
+      },
       atomicDuration(ctx.content, plan.identity, res.harvestAtomic),
       node.entity,
     ),

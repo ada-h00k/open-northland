@@ -7,7 +7,13 @@ import type { NodeId } from '../nav/terrain/index.js';
 /** The effect an atomic action applies on completion. */
 export type AtomicEffect =
   | { readonly kind: 'move'; readonly to: { x: number; y: number } }
-  | { readonly kind: 'harvest'; readonly resource: Entity; readonly goodType: number }
+  | {
+      readonly kind: 'harvest';
+      readonly resource: Entity;
+      readonly goodType: number;
+      /** A hunter posted at a hunters' house lifts the whole body, as his house's game, not one good off it. */
+      readonly whole?: true;
+    }
   /** The swing a gatherer plays right after a counted stroke that left `resource` standing: the same
    *  clip again, landing nothing and wearing nothing, the node still its claim. Original behavior;
    *  `atomics/stroke-cadence.ts`. */

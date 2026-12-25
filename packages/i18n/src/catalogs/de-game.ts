@@ -881,6 +881,8 @@ export const deGame = {
         noConstructionSite: 'Keine Baustelle',
         constructionShort: 'Baustellen warten auf: {goods}',
         gameOutOfReach: 'Kein Weg zum Wild im Jagdgebiet',
+        gameExpected: 'Wartet auf Wild',
+        noGameGround: 'Kein freies Gelände für Wild',
         noFish: 'Keine Fische in Reichweite des Ufers',
         noTool: 'Kein Werkzeug',
         noJob: 'Kein Beruf',
@@ -1407,6 +1409,7 @@ export const deGame = {
         alarm: 'Verteidigung',
         sheltered: 'Untergebracht: {sheltered} / {capacity}',
         working: 'In Betrieb',
+        hunting: 'Jagd',
         noWorkers: 'Keine Arbeiter',
         blessing: 'Segnet',
         noPriests: 'Kein Priester',
@@ -3327,6 +3330,7 @@ export const deGame = {
         noConstructionSite: 'Nichts zu bauen',
         constructionShort: 'Kein {good}',
         gameOutOfReach: 'Wild unerreichbar',
+        noGameGround: 'Kein Gelände',
         noFish: 'Keine Fische',
       },
       full: {
@@ -3353,6 +3357,8 @@ export const deGame = {
           'Die Baustellen warten auf eine Ware, die kein Lager in ihrer Wegweiserreichweite hat: {good}. Stelle sie her, beschaffe sie oder verbinde ein Lager, das sie hat, mit Wegweisern.',
         gameOutOfReach:
           'Das Wild im Jagdgebiet steht hinter Wasser oder einer Palisade, ohne Durchgang. Mache einen Weg frei oder markiere einen anderen Ort mit einer Arbeitsfahne.',
+        noGameGround:
+          'Das Wild kann nicht bis zur Hütte kommen: Ringsum stehen Gebäude oder es gibt keinen Weg. Baue die Hütte am Rand deiner Siedlung.',
         noFish:
           'In Reichweite des Ufers gibt es keine Fische mehr. Markiere mit einer Arbeitsfahne ein Gewässer, in dem Fische schwimmen.',
       },
@@ -3379,6 +3385,8 @@ export const deGame = {
           'Die Baustellen warten auf eine Ware, die kein Lager in ihrer Wegweiserreichweite hat. Stelle sie her, beschaffe sie oder verbinde ein Lager, das sie hat, mit Wegweisern.',
         gameOutOfReach:
           'Das Wild im Jagdgebiet steht hinter Wasser oder einer Palisade, ohne Durchgang. Mache einen Weg frei oder markiere einen anderen Ort mit einer Arbeitsfahne.',
+        noGameGround:
+          'Das Wild kann nicht bis zur Hütte kommen: Ringsum stehen Gebäude oder es gibt keinen Weg. Baue die Hütte am Rand deiner Siedlung.',
         noFish:
           'In Reichweite des Ufers gibt es keine Fische mehr. Markiere mit einer Arbeitsfahne ein Gewässer, in dem Fische schwimmen.',
       },

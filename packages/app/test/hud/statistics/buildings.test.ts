@@ -11,6 +11,7 @@ const IDLE: BuildingStatusInputs = {
   seats: 1,
   garrison: null,
   workDetail: null,
+  hunt: null,
   families: null,
   blessing: null,
   stormReady: false,

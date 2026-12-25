@@ -558,4 +558,10 @@ export {
   SOLDIER_VISION_NODES,
   visionRadiusForJob,
 } from './vision/system.js';
+export {
+  drawPct,
+  GAME_BUILDING_CLEARANCE_NODES,
+  GAME_FARTHEST_NODES,
+  GAME_NEAREST_NODES,
+} from './wildlife/house-game.js';
 export { BREEDING_SPAN_TICKS, BREEDING_SPANS_PER_ROUND } from './wildlife/index.js';

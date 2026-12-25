@@ -28,6 +28,7 @@ import {
   jobGatherGoods,
   jobGathersGood,
 } from '../economy/gather-goods.js';
+import { gameWaitsAt, hunterHouseOf } from '../economy/house-game.js';
 import { batchWorkedBy, productionAssignmentsInto } from '../economy/production/assignments.js';
 import { craftablePool } from '../economy/production/craftable-pool.js';
 import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../economy/production/cycles.js';
@@ -157,6 +158,12 @@ export type WorkStatus =
   | { readonly kind: 'noGame' }
   /** The only game in a hunter's ground stands across a terrain seam or was given up as unreachable. */
   | { readonly kind: 'gameOutOfReach' }
+  /** A hunter of a hunters' house after its game, or on the way home with it. */
+  | { readonly kind: 'hunting' }
+  /** A hunter of a hunters' house between two animals its ground draws. */
+  | { readonly kind: 'gameExpected' }
+  /** A hunter of a hunters' house whose surroundings hold no open ground for its game. */
+  | { readonly kind: 'noGameGround' }
   /** No swarm with fish left lies within a fisher's shore search. */
   | { readonly kind: 'noFish' };
 
@@ -187,7 +194,9 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
     return { kind: 'workplaceUnderConstruction' };
   }
   const gathered = jobGatherGoods(ctx, jobType);
-  if (gathered.length > 0) return gatherWorkStatus(world, ctx, entity, workplace, gathered);
+  // A hunter with a body to dress stands where a craftsman does, so its reasons are the workshop's.
+  if (gathered.length > 0 && !dressesGame(world, ctx, entity))
+    return gatherWorkStatus(world, ctx, entity, workplace, gathered);
   if (jobCanBuild(ctx.content, jobType)) {
     // The walk over the side's sites is for a builder standing idle; a busy one has a site.
     return world.tryGet(entity, IdleStand)?.standing === true
@@ -461,6 +470,15 @@ function finishedWorkplace(world: World, e: Entity): Entity | undefined {
 interface PoolEntry {
   readonly good: number;
   readonly recipe: Recipe;
+}
+
+/** Whether `entity` hunts for a hunters' house with a body on its shelf or on its table. */
+function dressesGame(world: World, ctx: SystemContext, entity: Entity): boolean {
+  const house = hunterHouseOf(world, ctx, entity);
+  return (
+    house !== null &&
+    (gameWaitsAt(world, ctx, house) || crafterBatchOf(world, ctx, house, entity) !== undefined)
+  );
 }
 
 /** The batch production gives `entity` at `workplace`: its share among the operators on the door, or, away

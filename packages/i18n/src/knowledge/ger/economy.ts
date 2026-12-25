@@ -491,7 +491,10 @@ export const ECONOMY: ArticleGroup = {
                 '[[job:builder|Bauarbeiter]]',
                 'Weniger Arbeitsschläge je Stück Baustoff: [[article:construction|Bau]]',
               ],
-              ['[[job:hunter|Jäger]], [[job:carrier|Träger]]', 'Nichts'],
+              [
+                '[[job:hunter|Jäger]], [[job:carrier|Träger]]',
+                'Nichts, doch in der [[building:work_hunter_hut|Jagdhütte]] macht der Jäger mehr je Zyklus',
+              ],
               ['Soldaten, Helden', 'Tragen kein Werkzeug'],
             ],
           },

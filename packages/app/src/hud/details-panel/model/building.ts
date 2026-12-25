@@ -579,10 +579,12 @@ function stockLayoutOf(def: BuildingDef | undefined, rows: readonly StockRow[]):
   return usesAndMakes(def, rows) ? 'split' : 'list';
 }
 
-/** Prefer the craftsman's diagnosis to a collector's errand, and either to a carrier's unrelated activity. */
+/** Prefer the craftsman's diagnosis to a collector's errand, and either to a carrier's unrelated activity.
+ *  A hunters' house is at work while any of its hunters is after the game. */
 function firstWorkerStatus(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
+  def: BuildingDef | undefined,
   building: number,
 ): SettlerWorkStatus | undefined {
   const workers = staffOf(snapshot, building);
@@ -590,6 +592,10 @@ function firstWorkerStatus(
     const job = playedJobIn(ctx, worker);
     return job === undefined ? undefined : workerRoleOf(job);
   };
+  if (def?.game !== undefined) {
+    const hunters = workers.filter((w) => roleOf(w) === 'gatherer').map((w) => ctx.workStatus?.(w.id));
+    return hunters.find((status) => status?.kind === 'hunting') ?? hunters[0];
+  }
   const worker =
     workers.find((w) => roleOf(w) === 'craftsman') ??
     workers.find((w) => roleOf(w) !== undefined && roleOf(w) !== 'carrier') ??
@@ -656,7 +662,7 @@ function statusReadOf(
   const { def, foreign, site, construction, staff } = facts;
   const shelterCapacity = def?.shelterCapacity ?? 0;
   const sheltered = shelterClaimCount(snapshot, ent.id);
-  const work = foreign || site ? undefined : firstWorkerStatus(ctx, snapshot, ent.id);
+  const work = foreign || site ? undefined : firstWorkerStatus(ctx, snapshot, def, ent.id);
   // One merchant may wait for goods while a colleague strikes the last deal: the house trades on.
   const trades = def?.market !== undefined && dealUnderway(snapshot, ent.id);
   const inputs: BuildingStatusInputs = {
@@ -673,6 +679,7 @@ function statusReadOf(
     seats: !site && staff?.kind === 'workers' && staff.count !== null ? staff.count.filled : null,
     garrison: site ? null : garrisonPosts(ctx, snapshot, def, ent.id),
     workDetail: work === undefined || trades ? null : workStatusDetail(ctx, work),
+    hunt: work?.kind === 'hunting' ? 'out' : work?.kind === 'gameExpected' ? 'waiting' : null,
     families: def?.kind === 'home' && !site ? (homeFamiliesOf(snapshot, ent.id)?.length ?? 0) : null,
     stormReady: !foreign && !site && stormChargeModel(ctx, def, ent)?.ready === true,
     blessing: foreign || site ? null : templeBlessing(ent, staffOf(snapshot, ent.id)),

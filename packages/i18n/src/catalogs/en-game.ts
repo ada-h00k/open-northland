@@ -841,6 +841,8 @@ export const enGame = {
         noConstructionSite: 'No construction site',
         constructionShort: 'Sites wait for: {goods}',
         gameOutOfReach: 'No way through to the prey in the hunting ground',
+        gameExpected: 'Waiting for game',
+        noGameGround: 'No open ground for game by the hut',
         noFish: 'No fish left in reach of the shore',
         noTool: 'no tool',
         noJob: 'no profession',
@@ -1323,6 +1325,7 @@ export const enGame = {
         alarm: 'Defence mode',
         sheltered: 'sheltered {sheltered} / {capacity}',
         working: 'Working',
+        hunting: 'Hunting',
         noWorkers: 'No workers',
         blessing: 'Blessing',
         noPriests: 'No priest',
@@ -3173,6 +3176,7 @@ export const enGame = {
         noConstructionSite: 'Nothing to build',
         constructionShort: 'No {good}',
         gameOutOfReach: 'Prey cut off',
+        noGameGround: 'No open ground',
         noFish: 'No fish',
       },
       full: {
@@ -3195,6 +3199,8 @@ export const enGame = {
           'The sites wait for a good no store within their signpost reach holds: {good}. Make or bring some in, or link a store that holds it with signposts.',
         gameOutOfReach:
           'The prey in the hunting ground stands across water or a stockade, with no way through. Clear a path or mark another spot with a work flag.',
+        noGameGround:
+          'Game has nowhere to come to around the hut: buildings stand all around it, or there is no way through. Build the hut at the edge of your settlement.',
         noFish: 'No fish left in reach of the shore. Mark water where fish swim with a work flag.',
       },
       withoutGood: {
@@ -3218,6 +3224,8 @@ export const enGame = {
           'The sites wait for a good no store within their signpost reach holds. Make or bring some in, or link a store that holds it with signposts.',
         gameOutOfReach:
           'The prey in the hunting ground stands across water or a stockade, with no way through. Clear a path or mark another spot with a work flag.',
+        noGameGround:
+          'Game has nowhere to come to around the hut: buildings stand all around it, or there is no way through. Build the hut at the edge of your settlement.',
         noFish: 'No fish left in reach of the shore. Mark water where fish swim with a work flag.',
       },
       unknown: 'The cause is unclear. Check that the workplace has a store and the goods it needs in reach.',

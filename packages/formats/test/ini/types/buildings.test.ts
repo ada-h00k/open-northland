@@ -151,6 +151,33 @@ describe('extractBuildings', () => {
     expect(() => house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20 60 2')).toThrow(/0 or 1/);
   });
 
+  it('reads the written-out recipe and the drawn game of a hunters` house', () => {
+    const [hut] = extractBuildings(
+      parseIniSections(
+        '[logichousetype]\ndebugname "hunter hut"\nlogictype 61\nlogicmaintype 3\n' +
+          'logicrecipeinput 84 1\nlogicrecipeoutput 21 3\nlogicrecipeoutput 9 2\n' +
+          'logicgame 84 600 2\nlogicgametribe 11 12\nlogicgamesharepct 100 80 50\n',
+      ),
+      { file: 'f.ini' },
+    );
+    expect(hut?.recipes).toMatchObject([
+      {
+        inputs: [{ goodType: 84, amount: 1 }],
+        outputs: [
+          { goodType: 21, amount: 3 },
+          { goodType: 9, amount: 2 },
+        ],
+      },
+    ]);
+    expect(hut?.game).toEqual({
+      good: 84,
+      tribes: [11, 12],
+      ticksPerAnimal: 600,
+      waitingPerHunter: 2,
+      hunterSharePct: [100, 80, 50],
+    });
+  });
+
   it('reads a vehicle yard`s spawned type and its off-continent site flag', () => {
     // The real ship yards: `logicmaintype 6`, the vehicle they spawn, and the flag that puts the site
     // on the water beside them. The handcart yard carries no flag.

@@ -29,6 +29,8 @@ export interface BuildingStatusInputs {
   readonly garrison: number | null;
   /** A posted operator's reason for waiting, already localized. */
   readonly workDetail: string | null;
+  /** The hunters of a hunters' house are after its game, or wait for the next animal; null at any other. */
+  readonly hunt: 'out' | 'waiting' | null;
   /** A home's families, null for any other house. */
   readonly families: number | null;
   /** The house's sandstorm is charged and waits for the call. */
@@ -80,6 +82,7 @@ export function buildingStatus(inputs: BuildingStatusInputs): BuildingStatusMode
   }
   if (inputs.stormReady) return { label: messages().hud.sandstorm.ready, detail: null, tone: 'ok' };
   if (inputs.crafting !== null) return { label: copy.working, detail: inputs.crafting, tone: 'ok' };
+  if (inputs.hunt === 'out') return { label: copy.working, detail: copy.hunting, tone: 'ok' };
   if (garrison !== null) {
     return garrison > 0
       ? { label: copy.manned, detail: null, tone: 'ok' }
@@ -87,6 +90,7 @@ export function buildingStatus(inputs: BuildingStatusInputs): BuildingStatusMode
   }
   if (seats === 0) return { label: copy.noWorkers, detail: null, tone: 'trouble' };
   const stall = inputs.workDetail;
-  if (stall !== null) return { label: copy.idle, detail: stall, tone: 'trouble' };
+  if (stall !== null)
+    return { label: copy.idle, detail: stall, tone: inputs.hunt === 'waiting' ? 'neutral' : 'trouble' };
   return { label: copy.standing, detail: null, tone: 'neutral' };
 }

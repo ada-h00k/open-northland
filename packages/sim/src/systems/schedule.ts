@@ -80,6 +80,7 @@ import {
 } from './vehicles/index.js';
 import { shipboardNeedsSystem } from './vehicles/shipboard-needs.js';
 import { visionSystem } from './vision/index.js';
+import { houseGameSystem } from './wildlife/house-game.js';
 import { wildlifeSystem } from './wildlife/index.js';
 
 /** One schedule slot: the system plus its stable display name (perf marks, bench reports). */
@@ -114,6 +115,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'siegeCrewMeals', system: siegeCrewMealsSystem },
   // Before the animals' own decisions, so a fresh scatter holds them first.
   { name: 'animalFright', system: animalFrightSystem },
+  // Before herding, so an animal come out to a hunters' house joins the herd beside it that tick.
+  { name: 'houseGame', system: houseGameSystem },
   // Before wildlife, so an orphan decides with its new leader and a commanded spawn forms its herd that tick.
   { name: 'herding', system: herdingSystem },
   { name: 'wildlife', system: wildlifeSystem },

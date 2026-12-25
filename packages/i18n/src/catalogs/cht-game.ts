@@ -784,6 +784,8 @@ export const chtGame = {
         noConstructionSite: '沒有工地',
         constructionShort: '工地正在等待：{goods}',
         gameOutOfReach: '無法抵達獵場中的獵物',
+        gameExpected: '等待獵物',
+        noGameGround: '小屋旁沒有空地供獵物出沒',
         noFish: '岸邊範圍內已經沒有魚',
         noTool: '沒有工具',
         noJob: '沒有職業',
@@ -1257,6 +1259,7 @@ export const chtGame = {
         alarm: '防禦模式',
         sheltered: '躲藏 {sheltered} / {capacity}',
         working: '運作中',
+        hunting: '打獵',
         noWorkers: '沒有工人',
         blessing: '賜福中',
         noPriests: '沒有祭司',
@@ -3049,6 +3052,7 @@ export const chtGame = {
         noConstructionSite: '沒有東西可建',
         constructionShort: '缺少{good}',
         gameOutOfReach: '獵物被隔開',
+        noGameGround: '沒有空地',
         noFish: '沒有魚',
       },
       full: {
@@ -3070,6 +3074,7 @@ export const chtGame = {
           '工地正在等待一項貨物，但其路標範圍內沒有任何倉庫存有：{good}。請生產或運來一些，或用路標連接存有此物的倉庫。',
         gameOutOfReach:
           '獵場中的獵物位於水域或木柵欄的另一側，無路可通。請清出一條路，或用工作旗幟標出其他地點。',
+        noGameGround: '獵物無法來到小屋附近：周圍都是建築，或者沒有通路。請把小屋建在定居點邊緣。',
         noFish: '岸邊範圍內已經沒有魚。請用工作旗幟標出有魚游動的水域。',
       },
       withoutGood: {
@@ -3090,6 +3095,7 @@ export const chtGame = {
           '工地正在等待一項貨物，但其路標範圍內沒有任何倉庫存有。請生產或運來一些，或用路標連接存有此物的倉庫。',
         gameOutOfReach:
           '獵場中的獵物位於水域或木柵欄的另一側，無路可通。請清出一條路，或用工作旗幟標出其他地點。',
+        noGameGround: '獵物無法來到小屋附近：周圍都是建築，或者沒有通路。請把小屋建在定居點邊緣。',
         noFish: '岸邊範圍內已經沒有魚。請用工作旗幟標出有魚游動的水域。',
       },
       unknown: '原因不明。請檢查工作地點的範圍內是否有倉庫以及所需的貨物。',

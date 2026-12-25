@@ -64,6 +64,7 @@ export const chsContent = {
     work_drying_house: '晾晒房',
     work_pyramid: '赛特金字塔',
     work_bazaar: '集市',
+    work_hunter_hut: '猎人小屋',
     work_animal_farm: '畜牧场',
     work_tailor_00: '一级裁缝铺',
     work_tailor_01: '二级裁缝铺',
@@ -124,6 +125,7 @@ export const chsContent = {
       '只有撒拉逊和埃及的晾晒工能在晾晒房里用草药制作香料。随身携带香料的人每吃一顿饭都用掉一撮，吃灌木果子也一样，这顿饭会给他更多体力和耐力，在家在外都一样。体力太满放不下时，这一撮会留到以后。士兵会像蜂蜜酒一样，把香料和食物一起打包成干粮。',
     wrath_of_set:
       '只有埃及祭司能在赛特金字塔里燃烧油来激起赛特之怒。它从不存放在仓库里，而是为金字塔充能，充满后可召唤一次沙尘暴。',
+    game: '只有在法兰克人的猎人小屋里工作的猎人才会把猎物整只带回，并在小屋里亲自处理成肉和皮革。仓库不收存整只猎物。',
   },
   goods: {
     wood: '木材',
@@ -197,6 +199,7 @@ export const chsContent = {
     parchment: '羊皮纸',
     spice: '香料',
     wrath_of_set: '赛特之怒',
+    game: '整只猎物',
     prey: '战利品',
     sheep: '绵羊',
     cattle: '牛',
@@ -1199,6 +1202,11 @@ export const chsContent = {
       title: '移动连贯性',
       summary:
         '两名行人，一个赤脚、一个穿鞋，穿过中间速度更快的通道。第三人斜穿崎岖地面：在他行走时选中他，并反复改变他的目的地。附近有雄鹿游荡。',
+    },
+    'hunter-hut': {
+      title: '猎人小屋',
+      summary:
+        '一座法兰克猎人小屋建在定居点边缘，有两名猎人和一名搬运工：猎物自己来到附近，猎人把它整只带回，在小屋里处理成肉和皮革，搬运工再送到仓库。',
     },
     hunting: {
       title: '工作中的猎人',

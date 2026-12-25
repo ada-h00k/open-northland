@@ -524,6 +524,33 @@ export const WORLD: ArticleGroup = {
           p: 'Франкский Охотник получает с каждой добычи на {{nation.frank.cadaverPct}}% больше штук, с округлением вниз: [[tribe:2|Франки]].',
           when: 'nation.frank.cadaverPct',
         },
+        { h: 'Охотничья хижина', when: 'hut.hunters' },
+        {
+          p: '[[building:work_hunter_hut|Охотничью хижину]] строят только [[tribe:2|Франки]]. В ней работают до {{hut.hunters}} Охотников и Носильщик. Дичь сама приходит в её окрестности, поэтому не нужны ни дикое стадо, ни [[building:work_animal_farm|Скотный Двор]].',
+          when: 'hut.hunters',
+        },
+        {
+          list: [
+            'Охотник несёт в хижину всё животное и только там разделывает его на {{hut.meat}} шт. [[good:meat|Мяса]] и {{hut.leather}} шт. [[good:leather|Кожи]]. Опыт и инструмент дают ему больше, как ремесленнику в мастерской.',
+            'Дичь приходит в {{hut.near}}-{{hut.far}} гексах от двери хижины и не ближе {{hut.clearance}} гексов к зданиям. В середине плотного поселения ей некуда прийти, поэтому стройте хижину на краю.',
+            'На каждого Охотника хижины одновременно ждёт не больше {{hut.waiting}} животных. Пока он их не добудет, новые не приходят.',
+            'Дичь делят между собой все ваши хижины. Каждый следующий Охотник привлекает её меньше, а начиная с {{hut.pastLast}}-го ничего не прибавляется.',
+          ],
+          when: 'hut.hunters',
+        },
+        {
+          table: {
+            head: ['Охотники во всех хижинах', 'Животных за 10 мин', 'На одного Охотника'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
+              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
+              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
+              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+            ],
+            num: [0, 1, 2],
+          },
+          when: 'hut.hunters',
+        },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },

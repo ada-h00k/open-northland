@@ -208,6 +208,14 @@ The pack's goods differ from the original's too:
   Cookies are traded as good 17, the form they have outside the bakery.
   A sale earns the good's trade value and a purchase spends it; `depth` units sold past the balance halve the
   price. The numbers and the picture are this project's own.
+- The hunter's hut is the Franks' own workshop (house type 61 `work hunter hut`, two hunters and a carrier),
+  drawn with art of its own. Its `logicgame 84 <ticks> <waiting>` line has its ground draw wild animals of the
+  tribes on `logicgametribe` (stags and deer): one every so many ticks for one hunter, while fewer than
+  `waiting` per hunter stand there. `logicgamesharepct` gives what each further hunter of the player adds, in
+  percent of the first, over all his huts. Its hunters bring a kill home whole as good 84 `game` and dress
+  it there by the recipe its `logicrecipeinput` and `logicrecipeoutput` lines write out. No other house
+  stores the good, and only the Frankish record allows the house. The numbers are this project's balance
+  choice; the original has no such house.
 - Every workshop (`logicmaintype 3`) holds half the original's output on each `logicstock <good> <cap> 0`
   line, to the nearest 5 with a tie going down: 30 becomes 15, 25 and 20 become 10, 15 becomes 5. No store
   drops below 5 or rises above the original's, so a one-unit store stays 1. Input stores, storage and

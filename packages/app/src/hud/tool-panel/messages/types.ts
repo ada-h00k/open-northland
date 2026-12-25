@@ -156,6 +156,7 @@ export type IdleReasonKind =
   | 'nothingAtFlag'
   | 'noGame'
   | 'gameOutOfReach'
+  | 'noGameGround'
   | 'noConstructionSite'
   | 'constructionShort'
   | 'noFish';

@@ -374,10 +374,13 @@ export function gatheredGoodFilter(
 }
 
 /** Whether `jobType` runs the craft at a house of this type, by the sim's `operatorJobSets`: a slot
- *  trade that is neither a carrier nor a gatherer, or any slot trade when that leaves none. */
+ *  trade that is neither a carrier nor a gatherer, or any slot trade when that leaves none. A hunters'
+ *  house has its gatherer work the craft. */
 export function operatesCraft(ctx: UnitPanelModelContext, def: BuildingDef, jobType: number): boolean {
   const operators = def.workers.filter(
-    (slot) => !isCarrierJob(ctx, slot.jobType) && harvestableGoodsFor(ctx, slot.jobType).length === 0,
+    (slot) =>
+      !isCarrierJob(ctx, slot.jobType) &&
+      (def.game !== undefined || harvestableGoodsFor(ctx, slot.jobType).length === 0),
   );
   return (operators.length > 0 ? operators : def.workers).some((slot) => slot.jobType === jobType);
 }

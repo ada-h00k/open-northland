@@ -2,6 +2,8 @@ import {
   BUILDING_KIND,
   type BuildingKind,
   BuildingType,
+  type GoodQuantity,
+  type HouseGame,
   type Market,
   PRAYER_SITE,
   type PrayerSite,
@@ -116,6 +118,32 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
   return { purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, goods };
 }
 
+/** The goods the `key` lines of a house list with their amounts (`<key> <good> <amount>`). */
+function goodQuantities(sec: RuleSection, key: string): GoodQuantity[] {
+  const quantities: GoodQuantity[] = [];
+  for (const p of findProps(sec, key)) {
+    const goodType = Number.parseInt(p.values[0] ?? '', 10);
+    const amount = Number.parseInt(p.values[1] ?? '', 10);
+    if (Number.isNaN(goodType) || Number.isNaN(amount)) continue;
+    quantities.push({ goodType, amount });
+  }
+  return quantities;
+}
+
+/** The game a house draws (`logicgame <good> <ticks per animal> <waiting per hunter>`, `logicgametribe`,
+ *  `logicgamesharepct`), or undefined without the `logicgame` line. */
+function houseGame(sec: RuleSection): HouseGame | undefined {
+  const [good, ticksPerAnimal, waitingPerHunter] = getIntValues(sec, 'logicgame');
+  if (good === undefined || ticksPerAnimal === undefined || waitingPerHunter === undefined) return undefined;
+  return {
+    good,
+    tribes: getIntValues(sec, 'logicgametribe'),
+    ticksPerAnimal,
+    waitingPerHunter,
+    hunterSharePct: getIntValues(sec, 'logicgamesharepct'),
+  };
+}
+
 /**
  * A house record keys its id on `logictype`, not the `type` every other table uses, and its name on
  * `debugname`. `logicbuildonbiopattern` is retained because it directly gates placement, and the engine's
@@ -152,6 +180,8 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
     const id = name ? slug(name) : `house_${typeId}`;
     const sandstorm = sandstormOf(sec, src);
     const market = marketOf(sec, src);
+    const made = goodQuantities(sec, 'logicrecipeoutput');
+    const game = houseGame(sec);
     buildings.push(
       BuildingType.parse({
         typeId,
@@ -173,6 +203,10 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
         workers,
         stock,
         produces: getIntList(sec, 'logicproduction'),
+        ...(made.length > 0
+          ? { recipes: [{ inputs: goodQuantities(sec, 'logicrecipeinput'), outputs: made }] }
+          : {}),
+        ...(game !== undefined ? { game } : {}),
         source: makeSource(src, 'logichousetype'),
       }),
     );

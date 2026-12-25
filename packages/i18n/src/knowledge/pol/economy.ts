@@ -485,7 +485,10 @@ export const ECONOMY: ArticleGroup = {
                 '[[job:builder|Budowniczy]]',
                 'Mniej uderzeń na sztukę materiału: [[article:construction|Budowa]]',
               ],
-              ['[[job:hunter|Myśliwy]], [[job:carrier|Tragarz]]', 'Nic'],
+              [
+                '[[job:hunter|Myśliwy]], [[job:carrier|Tragarz]]',
+                'Nic, a w [[building:work_hunter_hut|Chacie myśliwego]] Myśliwy: więcej sztuk z cyklu',
+              ],
               ['Żołnierze, bohaterowie', 'Nie noszą narzędzi'],
             ],
           },

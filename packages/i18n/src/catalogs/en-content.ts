@@ -64,6 +64,7 @@ export const enContent = {
     work_drying_house: 'Drying House',
     work_pyramid: 'Pyramid of Set',
     work_bazaar: 'Bazaar',
+    work_hunter_hut: "Hunter's Hut",
     work_animal_farm: 'Cattle Farm',
     work_tailor_00: "Tailor's Workshop 1",
     work_tailor_01: "Tailor's Workshop 2",
@@ -126,6 +127,7 @@ export const enContent = {
       'Only the Saracen and Egyptian dryer makes spices, from herbs in the drying house. A settler who carries them uses a pinch with every meal, berries from a bush included, and the meal gives him more energy and stamina, at home and away. A pinch waits while his energy is too full to take it. A soldier packs spices with food into provisions, as he does mead.',
     wrath_of_set:
       'The Wrath of Set is stirred up only by the Egyptian priest, in the Pyramid of Set, who burns oil for it. It never lies in a store: it charges the pyramid, and a full charge calls one sandstorm.',
+    game: "Only a hunter who works at the Franks' Hunter's Hut brings his game home whole. There he dresses it himself into meat and leather. No store takes it.",
   },
   goods: {
     wood: 'Wood',
@@ -199,6 +201,7 @@ export const enContent = {
     parchment: 'Parchment',
     spice: 'Spices',
     wrath_of_set: 'Wrath of Set',
+    game: 'Game',
     prey: 'Prey',
     sheep: 'Sheep',
     cattle: 'Ox',
@@ -1243,6 +1246,11 @@ export const enContent = {
       title: 'Movement continuity',
       summary:
         'Two walkers, barefoot and shod, cross a faster middle lane. A third walks diagonally across rough ground: select and redirect that walker repeatedly while it is moving. Stags wander nearby.',
+    },
+    'hunter-hut': {
+      title: "Hunter's Hut",
+      summary:
+        'A Frankish hut with two hunters and a carrier stands at the edge of a settlement: game comes near it by itself, the hunter brings it home whole and dresses it there into meat and leather, and the carrier takes them to the store.',
     },
     hunting: {
       title: 'Hunter at work',

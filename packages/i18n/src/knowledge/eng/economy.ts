@@ -488,7 +488,10 @@ export const ECONOMY: ArticleGroup = {
                 '[[job:builder|Builder]]',
                 'Fewer strokes per piece of material: [[article:construction|Building]]',
               ],
-              ['[[job:hunter|Hunter]], [[job:carrier|Carrier]]', 'Nothing'],
+              [
+                '[[job:hunter|Hunter]], [[job:carrier|Carrier]]',
+                "Nothing, but at the [[building:work_hunter_hut|Hunter's Hut]] the Hunter makes more per cycle",
+              ],
               ['Soldiers, heroes', 'Carry no tools'],
             ],
           },

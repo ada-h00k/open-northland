@@ -552,6 +552,33 @@ export const WORLD: ArticleGroup = {
           p: 'Un cacciatore franco ricava da ogni preda il {{nation.frank.cadaverPct}}% di pezzi in più, arrotondato per difetto: [[tribe:2|Franchi]].',
           when: 'nation.frank.cadaverPct',
         },
+        { h: 'Capanna del cacciatore', when: 'hut.hunters' },
+        {
+          p: 'Solo i [[tribe:2|Franchi]] costruiscono la [[building:work_hunter_hut|Capanna del cacciatore]]. Ci lavorano fino a {{hut.hunters}} cacciatori e un portatore. La selvaggina arriva da sola nei dintorni, quindi non ti servono né un branco selvatico né un [[building:work_animal_farm|Allevamento]].',
+          when: 'hut.hunters',
+        },
+        {
+          list: [
+            "Il cacciatore porta alla capanna l'animale intero e solo lì ne ricava {{hut.meat}} [[good:meat|Carne]] e {{hut.leather}} [[good:leather|Cuoio]]. Esperienza e attrezzo gli fanno ricavare di più, come a un artigiano.",
+            'La selvaggina arriva a {{hut.near}}-{{hut.far}} esagoni dalla porta della capanna e ad almeno {{hut.clearance}} esagoni dagli edifici. In mezzo a un insediamento fitto non ha dove arrivare, quindi costruisci la capanna ai margini.',
+            'Per ogni cacciatore della capanna aspettano al massimo {{hut.waiting}} animali alla volta. Finché non li abbatte, non ne arrivano altri.',
+            'Tutte le tue capanne si dividono la selvaggina. Ogni cacciatore in più ne attira meno, e dal {{hut.pastLast}}° in poi non si aggiunge nulla.',
+          ],
+          when: 'hut.hunters',
+        },
+        {
+          table: {
+            head: ['Cacciatori in tutte le capanne', 'Animali in 10 min', 'Per cacciatore'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
+              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
+              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
+              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+            ],
+            num: [0, 1, 2],
+          },
+          when: 'hut.hunters',
+        },
       ],
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },

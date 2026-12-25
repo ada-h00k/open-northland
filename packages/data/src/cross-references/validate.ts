@@ -3,6 +3,7 @@ import { firstByTypeId } from '../lookup.js';
 import { takesArms, weaponClassOf } from '../played-job.js';
 import {
   type ContentSet,
+  type HouseGame,
   type JobEnablesKind,
   type JobRequirementTarget,
   LOGIC_TYPE_NONE,
@@ -143,6 +144,7 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
       errors.push(`building "${b.id}" charges its sandstorm with goodType ${charge}, which it does not make`);
     if (b.sandstorm !== undefined && b.sandstorm.coreRadius > b.sandstorm.radius)
       errors.push(`building "${b.id}" holds its sandstorm in full past the radius it reaches`);
+    if (b.game !== undefined) errors.push(...checkHouseGame(set, b, b.game, goodIds));
     if (b.refillsOwnStock && b.recipes.length > 0)
       errors.push(`building "${b.id}" refills its own stock and also carries a recipe`);
     errors.push(...checkMarket(b));
@@ -181,6 +183,27 @@ function checkMarket({ id, market, recipes, stock }: ContentSet['buildings'][num
     if (good.sellable && good.depth * PERCENT * cut < market.buyPct * (market.buyCeilingPct + 1))
       errors.push(`building "${id}" sells goodType ${good.goodType} back dearer than it bought it`);
   }
+  return errors;
+}
+
+/** The game a house draws has to be wildlife, and its one recipe has to work the bodies its shelf takes. */
+function checkHouseGame(
+  set: ContentSet,
+  b: ContentSet['buildings'][number],
+  game: HouseGame,
+  goodIds: ReadonlySet<number>,
+): string[] {
+  const errors: string[] = [];
+  if (!goodIds.has(game.good)) errors.push(`building "${b.id}" draws game as unknown goodType ${game.good}`);
+  for (const tribe of game.tribes) {
+    if (!set.animals.some((animal) => animal.tribeType === tribe))
+      errors.push(`building "${b.id}" draws game of tribe ${tribe}, which has no animal record`);
+  }
+  if (!b.stock.some((slot) => slot.goodType === game.good))
+    errors.push(`building "${b.id}" has no store for the game it draws`);
+  const [recipe, ...others] = b.recipes;
+  if (others.length > 0 || recipe?.inputs.length !== 1 || recipe.inputs[0]?.goodType !== game.good)
+    errors.push(`building "${b.id}" needs one recipe that works its game alone`);
   return errors;
 }
 

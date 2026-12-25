@@ -784,6 +784,8 @@ export const chsGame = {
         noConstructionSite: '没有工地',
         constructionShort: '工地正在等待：{goods}',
         gameOutOfReach: '无法到达猎场中的猎物',
+        gameExpected: '等待猎物',
+        noGameGround: '小屋旁没有空地供猎物出没',
         noFish: '岸边可及范围内已经没有鱼',
         noTool: '没有工具',
         noJob: '没有职业',
@@ -1256,6 +1258,7 @@ export const chsGame = {
         alarm: '防御模式',
         sheltered: '避难 {sheltered} / {capacity}',
         working: '工作中',
+        hunting: '打猎',
         noWorkers: '没有工人',
         blessing: '赐福中',
         noPriests: '没有祭司',
@@ -3048,6 +3051,7 @@ export const chsGame = {
         noConstructionSite: '无可建造',
         constructionShort: '缺{good}',
         gameOutOfReach: '猎物被阻隔',
+        noGameGround: '没有空地',
         noFish: '无鱼',
       },
       full: {
@@ -3067,6 +3071,7 @@ export const chsGame = {
         constructionShort:
           '工地在等待一种物资，而其路标范围内没有仓库存有它：{good}。请生产或运来一些，或用路标连接存有它的仓库。',
         gameOutOfReach: '猎场里的猎物隔着水面或木栅栏，无路可达。请清出一条通路，或用工作旗帜标记其他地点。',
+        noGameGround: '猎物无法来到小屋附近：周围都是建筑，或者没有通路。请把小屋建在定居点边缘。',
         noFish: '岸边范围内已经没有鱼了。请用工作旗帜标记有鱼游动的水域。',
       },
       withoutGood: {
@@ -3086,6 +3091,7 @@ export const chsGame = {
         constructionShort:
           '工地在等待一种物资，而其路标范围内没有仓库存有它。请生产或运来一些，或用路标连接存有它的仓库。',
         gameOutOfReach: '猎场里的猎物隔着水面或木栅栏，无路可达。请清出一条通路，或用工作旗帜标记其他地点。',
+        noGameGround: '猎物无法来到小屋附近：周围都是建筑，或者没有通路。请把小屋建在定居点边缘。',
         noFish: '岸边范围内已经没有鱼了。请用工作旗帜标记有鱼游动的水域。',
       },
       unknown: '原因不明。请检查工作场所的范围内是否有仓库以及所需的物资。',

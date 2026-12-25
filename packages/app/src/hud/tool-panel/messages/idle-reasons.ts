@@ -33,6 +33,7 @@ export function idleReasonOf(status: WorkStatus | undefined): IdleReason | null 
     case 'nothingAtFlag':
     case 'noGame':
     case 'gameOutOfReach':
+    case 'noGameGround':
     case 'noConstructionSite':
     case 'noFish':
       return { kind: status.kind, goodTypes: NO_GOODS };
@@ -47,6 +48,8 @@ export function idleReasonOf(status: WorkStatus | undefined): IdleReason | null 
     case 'marketNoOrders':
     case 'marketQuiet':
     case 'marketPurseFull':
+    case 'gameExpected':
+    case 'hunting':
     case 'waitingInput':
     case 'herdNotReady':
     case 'outputFull':
@@ -69,6 +72,12 @@ export function idleReasonOf(status: WorkStatus | undefined): IdleReason | null 
   }
 }
 
+/** Whether the worker's work comes to it by itself, as the game of a hunters' house does, so its pause is
+ *  nothing for the player to fix. */
+export function waitsOnItsWork(status: WorkStatus | undefined): boolean {
+  return status?.kind === 'gameExpected' || status?.kind === 'hunting';
+}
+
 /** The trades whose work ran out, as the dedicated note words the lead: game, fish or gathered goods. */
 export type ShortageTrade = 'game' | 'fish' | 'goods';
 
@@ -78,6 +87,7 @@ const SHORTAGE_TRADE: Partial<Readonly<Record<IdleReasonKind, ShortageTrade>>> =
   resourceRouteBlocked: 'goods',
   noGame: 'game',
   gameOutOfReach: 'game',
+  noGameGround: 'game',
   noFish: 'fish',
 };
 

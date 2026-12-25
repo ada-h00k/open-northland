@@ -1,8 +1,10 @@
 import {
   Carrying,
   FishSwarm,
+  GameDraw,
   GroundDrop,
   HarvestedBy,
+  IdleStand,
   mayUseStore,
   ownerOf,
   Position,
@@ -20,6 +22,7 @@ import { surveyHuntingGame } from '../conflict/hunting/index.js';
 import type { SystemContext } from '../context.js';
 import { FISH_SHORE_SEARCH_RADIUS } from '../economy/fish.js';
 import { nodeHoldsOpenGood, openGatherGoods } from '../economy/gather-goods.js';
+import { hunterHouseOf } from '../economy/house-game.js';
 import { liveFlagOf } from '../economy/work-flag.js';
 import { workBoundDistance } from '../settlers/targets/resource-stances.js';
 import { nearestHarvestableFor } from '../settlers/targets/resources.js';
@@ -62,6 +65,12 @@ export function gatherWorkStatus(
     isFisherJob(ctx.content, jobType) ||
     gathered.some((good) => contentIndex(ctx.content).goods.get(good)?.farming !== undefined);
   const load = world.tryGet(entity, Carrying);
+  const hunterHouse = hunterHouseOf(world, ctx, entity);
+  if (hunterHouse !== null) {
+    // One not standing idle walks to his prey, stands over it or carries it home.
+    if (world.tryGet(entity, IdleStand)?.standing !== true) return { kind: 'hunting' };
+    return houseHuntStatus(world, hunterHouse, huntWorkStatus(world, ctx, terrain, entity, jobType));
+  }
   if (load !== undefined && load.amount > 0) {
     if (resourceSearchUnsupported) return { kind: 'unknown', reason: 'gatherSearch' };
     if (world.has(entity, WorkFlag) || world.has(entity, SiteAssignment))
@@ -169,6 +178,18 @@ export function gatherWorkStatus(
     goodTypes: wanted.slice(),
     scope: area !== undefined || limit !== null ? 'workArea' : 'map',
   };
+}
+
+/** The status of a hunter whose house draws its own game: its absence is the wait for the next animal. */
+function houseHuntStatus(world: World, house: Entity, hunt: WorkStatus): WorkStatus {
+  switch (hunt.kind) {
+    case 'noGame':
+      return { kind: world.tryGet(house, GameDraw)?.shut === true ? 'noGameGround' : 'gameExpected' };
+    case 'gameOutOfReach':
+      return hunt;
+    default:
+      return { kind: 'hunting' };
+  }
 }
 
 function huntWorkStatus(

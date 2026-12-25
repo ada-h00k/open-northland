@@ -3,6 +3,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { openGatherGoods } from '../../economy/gather-goods.js';
+import { houseHoldsHunter } from '../../economy/house-game.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import type { CombatIndex } from '../combat-index.js';
@@ -96,7 +97,8 @@ export function hunterEngageSpec(
   const held = livePrey(world, e, (t) => acceptPrey(t) && within(t, leash) && !groundHasCarcassWork());
   const target =
     held ??
-    (hunts() && !groundHasCarcassWork()
+    // A body to dress at his house keeps him from the next prey, not from the one he is after.
+    (hunts() && !groundHasCarcassWork() && !houseHoldsHunter(world, ctx, e)
       ? pickPrey(world, terrain, index, hereNode, ground.anchorCell, ground.radius, accept)
       : null);
   return {

@@ -49,6 +49,16 @@ const bazaar = (over: Record<string, unknown> = {}, market: Record<string, unkno
     },
   ],
 });
+
+/** A house whose hunters bring good 1 home and dress it. */
+const HUNTER_HOUSE = {
+  typeId: 1,
+  id: 'hut',
+  kind: 'workplace',
+  stock: [{ goodType: 1, capacity: 5, input: true }],
+  recipes: [{ inputs: [{ goodType: 1, amount: 1 }], outputs: [] }],
+  game: { good: 1, tribes: [11], ticksPerAnimal: 60, waitingPerHunter: 1, hunterSharePct: [100] },
+};
 /** A two-stage cadaver: each `transition` tuple is a pluck (event 3) into the other stage, yielding good
  *  1 then good 2. */
 const CADAVER_STAGES = [
@@ -397,6 +407,23 @@ describe('validateCrossReferences', () => {
         ],
       },
       error: /building "pyramid" holds its sandstorm in full past the radius it reaches/,
+    },
+    {
+      name: 'a hunters` house drawing game of a tribe no animal has',
+      overrides: { buildings: [{ ...HUNTER_HOUSE }] },
+      error: /building "hut" draws game of tribe 11, which has no animal record/,
+    },
+    {
+      name: 'a hunters` house with no store for its game',
+      overrides: { buildings: [{ ...HUNTER_HOUSE, stock: [] }] },
+      error: /building "hut" has no store for the game it draws/,
+    },
+    {
+      name: 'a hunters` house whose recipe works another good',
+      overrides: {
+        buildings: [{ ...HUNTER_HOUSE, recipes: [{ inputs: [{ goodType: 0, amount: 1 }], outputs: [] }] }],
+      },
+      error: /building "hut" needs one recipe that works its game alone/,
     },
     // tribes
     {

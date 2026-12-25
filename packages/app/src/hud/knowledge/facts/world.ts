@@ -1,7 +1,13 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
-import { JOB_ARMORER } from '@open-northland/content/catalog/jobs';
+import { JOB_ARMORER, JOB_HUNTER } from '@open-northland/content/catalog/jobs';
 import { type GoodQuantity, ROAD_RESISTANCE } from '@open-northland/data';
-import { DEFAULT_NODE_ROUGHNESS, ECONOMY_WINDOW_TICKS, systems, TICKS_PER_SECOND } from '@open-northland/sim';
+import {
+  DEFAULT_NODE_ROUGHNESS,
+  ECONOMY_WINDOW_TICKS,
+  systems,
+  TICKS_PER_MINUTE,
+  TICKS_PER_SECOND,
+} from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { SETTLEMENT_REACH_NODES } from '../../tool-panel/messages/fight-areas.js';
 import {
@@ -19,6 +25,7 @@ import {
   fixedOneDecimal,
   goodTypeOf,
   minutes,
+  oneDecimal,
   PERCENT,
   seconds,
   stockOf,
@@ -64,6 +71,33 @@ const caravanLossPct = (base: KnowledgeBase): FactValue => {
   const type = base.content.vehicles.find((row) => row.id === 'caravan');
   return type === undefined ? undefined : systems.fullCartSpeedLossPercent(base.content, type);
 };
+
+const hunterHutOf = (base: KnowledgeBase) => base.content.buildings.find((row) => row.game !== undefined);
+
+/** What one body gives at the hunter's hut. */
+const dressedOf =
+  (good: string): FactReader =>
+  (base) =>
+    amountOf(base, hunterHutOf(base)?.recipes[0]?.outputs, good);
+
+const HUT_GAME_MINUTES = 10;
+
+/** The animals `hunters` hunters of one player draw to all his huts in {@link HUT_GAME_MINUTES} minutes. */
+const hutGame =
+  (hunters: number): FactReader =>
+  (base) => {
+    const game = hunterHutOf(base)?.game;
+    if (game === undefined) return undefined;
+    const alone = (HUT_GAME_MINUTES * TICKS_PER_MINUTE) / game.ticksPerAnimal;
+    return (alone * systems.drawPct(game, hunters)) / PERCENT;
+  };
+
+const hutGameEach =
+  (hunters: number): FactReader =>
+  (base) => {
+    const all = hutGame(hunters)(base);
+    return all === undefined ? undefined : all / hunters;
+  };
 
 const produceAtomic = (base: KnowledgeBase, good: string): FactValue =>
   base.content.goods.find((row) => row.id === good)?.atomics.produce;
@@ -159,6 +193,31 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'livestock.camelsMeat': whole((base) =>
     amountOf(base, base.goodById.get('camels')?.slaughterYield, 'meat'),
   ),
+  'hut.hunters': whole(
+    (base) => hunterHutOf(base)?.workers.find((slot) => slot.jobType === JOB_HUNTER)?.count,
+  ),
+  'hut.meat': whole(dressedOf('meat')),
+  'hut.leather': whole(dressedOf('leather')),
+  'hut.near': whole(systems.GAME_NEAREST_NODES),
+  'hut.far': whole(systems.GAME_FARTHEST_NODES),
+  'hut.clearance': whole(systems.GAME_BUILDING_CLEARANCE_NODES),
+  'hut.waiting': whole((base) => hunterHutOf(base)?.game?.waitingPerHunter),
+  'hut.pastLast': whole((base) => {
+    const shares = hunterHutOf(base)?.game?.hunterSharePct.length;
+    return shares === undefined ? undefined : shares + 1;
+  }),
+  'hut.countOne': whole(1),
+  'hut.countTwo': whole(2),
+  'hut.countFour': whole(4),
+  'hut.countEight': whole(8),
+  'hut.gameOne': oneDecimal(hutGame(1)),
+  'hut.gameTwo': oneDecimal(hutGame(2)),
+  'hut.gameFour': oneDecimal(hutGame(4)),
+  'hut.gameEight': oneDecimal(hutGame(8)),
+  'hut.eachOne': oneDecimal(hutGameEach(1)),
+  'hut.eachTwo': oneDecimal(hutGameEach(2)),
+  'hut.eachFour': oneDecimal(hutGameEach(4)),
+  'hut.eachEight': oneDecimal(hutGameEach(8)),
   'wild.aggro': whole(systems.ANIMAL_AGGRO_RADIUS_NODES),
   'wild.giveUp': whole(systems.ANIMAL_ACQUIRE_RANGE_NODES),
   'wild.angrySeconds': whole((base) => {

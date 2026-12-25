@@ -824,6 +824,8 @@ export const plGame = {
         noConstructionSite: 'Brak placu budowy',
         constructionShort: 'Budowy czekają na: {goods}',
         gameOutOfReach: 'Brak dojścia do zwierzyny w terenie łowieckim',
+        gameExpected: 'Czeka na zwierzynę',
+        noGameGround: 'Zwierzyna nie ma dojścia do chaty',
         noFish: 'Brak ryb w zasięgu brzegu',
         noTool: 'bez narzędzia',
         noJob: 'bez zawodu',
@@ -1302,6 +1304,7 @@ export const plGame = {
         alarm: 'Alarm',
         sheltered: 'schowani {sheltered} / {capacity}',
         working: 'Pracuje',
+        hunting: 'Polowanie',
         noWorkers: 'Brak pracowników',
         blessing: 'Błogosławi',
         noPriests: 'Brak kapłana',
@@ -3147,6 +3150,7 @@ export const plGame = {
         noConstructionSite: 'Nic do budowy',
         constructionShort: 'Brak: {good}',
         gameOutOfReach: 'Zwierz odcięty',
+        noGameGround: 'Brak terenu',
         noFish: 'Brak ryb',
       },
       full: {
@@ -3171,6 +3175,8 @@ export const plGame = {
           'Budowy czekają na towar, którego nie ma w żadnym magazynie w zasięgu ich drogowskazów: {good}. Wytwórz go, sprowadź albo połącz drogowskazami magazyn, który go ma.',
         gameOutOfReach:
           'Zwierzyna w terenie łowieckim stoi za wodą albo murem i nie da się do niej dojść. Otwórz przejście albo wskaż flagą roboczą inne miejsce.',
+        noGameGround:
+          'Zwierzyna nie ma gdzie podejść do chaty: dookoła stoją budynki albo nie ma dojścia. Postaw chatę na skraju osady.',
         noFish: 'W zasięgu brzegu nie ma już ryb. Wskaż flagą roboczą wodę, w której pływają ryby.',
       },
       withoutGood: {
@@ -3195,6 +3201,8 @@ export const plGame = {
           'Budowy czekają na towar, którego nie ma w żadnym magazynie w zasięgu ich drogowskazów. Wytwórz go, sprowadź albo połącz drogowskazami magazyn, który go ma.',
         gameOutOfReach:
           'Zwierzyna w terenie łowieckim stoi za wodą albo murem i nie da się do niej dojść. Otwórz przejście albo wskaż flagą roboczą inne miejsce.',
+        noGameGround:
+          'Zwierzyna nie ma gdzie podejść do chaty: dookoła stoją budynki albo nie ma dojścia. Postaw chatę na skraju osady.',
         noFish: 'W zasięgu brzegu nie ma już ryb. Wskaż flagą roboczą wodę, w której pływają ryby.',
       },
       unknown: 'Przyczyny nie widać. Sprawdź, czy miejsce pracy ma w zasięgu magazyn i potrzebne towary.',

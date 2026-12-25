@@ -64,6 +64,7 @@ export const itContent = {
     work_drying_house: 'Essiccatoio',
     work_pyramid: 'Piramide di Seth',
     work_bazaar: 'Bazar',
+    work_hunter_hut: 'Capanna del cacciatore',
     work_animal_farm: 'Allevamento',
     work_tailor_00: 'Bottega del sarto 1',
     work_tailor_01: 'Bottega del sarto 2',
@@ -124,6 +125,7 @@ export const itContent = {
       "Solo l'essiccatore saraceno ed egizio prepara le spezie, dalle erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
     wrath_of_set:
       "L'Ira di Seth la risveglia solo il sacerdote egizio, nella Piramide di Seth, bruciando olio. Non sta mai in un magazzino: carica la piramide, e una carica piena evoca una tempesta di sabbia.",
+    game: 'Solo un cacciatore che lavora nella Capanna del cacciatore dei Franchi porta a casa la selvaggina intera. Lì la macella lui stesso in carne e cuoio. Nessun magazzino la accetta.',
   },
   goods: {
     wood: 'Legno',
@@ -197,6 +199,7 @@ export const itContent = {
     parchment: 'Pergamena',
     spice: 'Spezie',
     wrath_of_set: 'Ira di Seth',
+    game: 'Selvaggina',
     prey: 'Preda',
     sheep: 'Pecora',
     cattle: 'Bue',
@@ -1253,6 +1256,11 @@ export const itContent = {
       title: 'Continuità del movimento',
       summary:
         'Due camminatori, uno scalzo e uno con le scarpe, attraversano una corsia centrale più veloce. Un terzo cammina in diagonale su terreno accidentato: selezionalo e cambiagli direzione più volte mentre si muove. Dei cervi vagano nei dintorni.',
+    },
+    'hunter-hut': {
+      title: 'Capanna del cacciatore',
+      summary:
+        "Una capanna dei Franchi con due cacciatori e un portatore sta ai margini dell'insediamento: la selvaggina arriva da sola nei dintorni, il cacciatore la porta a casa intera e lì ne ricava carne e cuoio, e il portatore li porta al magazzino.",
     },
     hunting: {
       title: 'Cacciatore al lavoro',

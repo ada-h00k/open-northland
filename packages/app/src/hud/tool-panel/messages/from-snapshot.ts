@@ -32,7 +32,7 @@ import {
   AssistantReminders,
   type AssistantSwitchReader,
 } from './assistant-reminders.js';
-import { idleReasonOf, shortageTradeOf } from './idle-reasons.js';
+import { idleReasonOf, shortageTradeOf, waitsOnItsWork } from './idle-reasons.js';
 import { idleNotePending, type MessageNaming, MessageRaiser, type RaisedMessage } from './raise.js';
 import { type ShortageReader, type SiteSeam, SiteShortages } from './site-shortages.js';
 import { type IdleReason, type PendingMessage, USER_MESSAGE_TYPE } from './types.js';
@@ -128,6 +128,8 @@ interface IdleStreak {
   readonly count: number;
   readonly atPost: boolean;
   reason: IdleReason | null;
+  /** The newest diagnosis has its work coming by itself. */
+  waits: boolean;
 }
 
 /** Consecutive sweeps each worker has spent without work. */
@@ -145,7 +147,7 @@ class IdleStreaks {
     const before = this.counts.get(entity);
     const kept = before !== undefined && before.atPost === atPost ? before : undefined;
     const count = (kept?.count ?? 0) + (occupation === 'idle' ? 1 : 0);
-    this.next.set(entity, { count, atPost, reason: kept?.reason ?? null });
+    this.next.set(entity, { count, atPost, reason: kept?.reason ?? null, waits: kept?.waits ?? false });
     return count;
   }
 
@@ -154,8 +156,16 @@ class IdleStreaks {
    *  clears it. */
   reason(entity: number, answer: WorkAnswer | undefined): IdleReason | null {
     const streak = this.next.get(entity);
-    if (answer !== undefined && streak !== undefined) streak.reason = idleReasonOf(answer.status);
+    if (answer !== undefined && streak !== undefined) {
+      streak.reason = idleReasonOf(answer.status);
+      streak.waits = waitsOnItsWork(answer.status);
+    }
     return streak?.reason ?? null;
+  }
+
+  /** Whether the newest landed diagnosis has the worker's work coming by itself. */
+  waits(entity: number): boolean {
+    return this.next.get(entity)?.waits === true;
   }
 
   /** A worker not advanced this sweep, busy or gone, starts over. */
@@ -382,7 +392,7 @@ function raiseIdleNote(
       return;
     }
     const reason = streaks.reason(e.id, asks?.status(e.id));
-    if (!due) return;
+    if (!due || streaks.waits(e.id)) return;
     if (posted ? reason !== null || !idleNoteNeedsReason(e, stalls) : shortageTradeOf(reason) !== null) {
       raiser.idle(e, reason);
       reminders?.idleAtFlag(raiser, naming, e, reason);

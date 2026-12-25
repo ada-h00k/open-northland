@@ -18,5 +18,5 @@ export { planSiteStaff } from './site-staff.js';
 export { SiteSupplyReach } from './site-supply.js';
 export { planPriest } from './temple-priest.js';
 export { planVehicleCargo } from './vehicle-cargo.js';
-export { planProducer, planWorkshopSupplier, WorkSeatClaims } from './workshop/index.js';
+export { planHunterHouse, planProducer, planWorkshopSupplier, WorkSeatClaims } from './workshop/index.js';
 export { planMerchant } from './workshop/merchant.js';

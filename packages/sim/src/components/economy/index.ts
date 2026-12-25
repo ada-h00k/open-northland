@@ -1,6 +1,7 @@
 export * from './blessing-oil.js';
 export * from './farming.js';
 export * from './flags.js';
+export * from './house-game.js';
 export * from './infrastructure.js';
 export * from './market.js';
 export * from './output.js';

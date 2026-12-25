@@ -23,6 +23,7 @@ import type { NodeId } from '../../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../../context.js';
 import { stampCarcassFootprint } from '../../../../economy/carcasses.js';
 import { landStrandedDrops } from '../../../../economy/goods-evict.js';
+import { finishedHouseGame, hunterHouseOf, wholeBodyUnits } from '../../../../economy/house-game.js';
 import { OUTPUT_TENTHS_PER_UNIT } from '../../../../economy/production/bonus-output.js';
 import { isMushroom, scheduleMushroomRegrowth, scheduleTreeRegrowth } from '../../../../economy/regrowth.js';
 import { slowedStrokes, strokeWearsTool } from '../../../../economy/work-slowdown.js';
@@ -118,9 +119,11 @@ export function landHarvestStroke(
   world: World,
   ctx: SystemContext,
   settler: Entity,
-  { resource, goodType }: Extract<AtomicEffect, { kind: 'harvest' }>,
+  effect: Extract<AtomicEffect, { kind: 'harvest' }>,
   atomicId: number,
 ): number {
+  const { resource, goodType } = effect;
+  if (effect.whole === true) return liftWholeBody(world, ctx, settler, resource);
   const identity = trySettlerIdentity(world, ctx.content, settler);
   const strokeCounted = identity !== undefined && isStrokeCountedAtomic(ctx.content, identity, atomicId);
   const strokes = strokeCounted
@@ -143,6 +146,28 @@ export function landHarvestStroke(
     recordGoods(world, ownerOf(world, settler), 'goodsProduced', goodType, units);
     recordWorkerOutput(world, settler, ctx.tick, goodType, units);
   }
+  return units;
+}
+
+/**
+ * Take the whole body `body` onto the hunter's back as the game his house stores, answering its units. He
+ * learns from it what plucking it would have taught, a work per good. A hunter his house let go meanwhile
+ * lifts nothing.
+ */
+function liftWholeBody(world: World, ctx: SystemContext, hunter: Entity, body: Entity): number {
+  const res = world.tryGet(body, Resource);
+  const house = hunterHouseOf(world, ctx, hunter);
+  const game = house === null ? undefined : finishedHouseGame(world, ctx, house);
+  if (res === undefined || res.remaining <= 0 || house === null || game === undefined) return 0;
+  let plucks = res.remaining;
+  for (const layer of world.tryGet(body, ResourceLayers)?.layers ?? []) plucks += layer.amount;
+  const units = wholeBodyUnits(world, ctx, house, plucks);
+  addCarry(world, hunter, game.good, units);
+  world.remove(body, ResourceLayers);
+  depleteNode(world, ctx, hunter, body, res.goodType);
+  grantWorkExperience(world, ctx, hunter, game.good, plucks);
+  recordGoods(world, ownerOf(world, hunter), 'goodsProduced', game.good, units);
+  recordWorkerOutput(world, hunter, ctx.tick, game.good, units);
   return units;
 }
 

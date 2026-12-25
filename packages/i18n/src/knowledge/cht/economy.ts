@@ -439,7 +439,10 @@ export const ECONOMY: ArticleGroup = {
               ['[[job:farmer|農夫]]、[[job:herb_mush_guy|草藥師]]', '收割少敲幾下'],
               ['[[job:fisher|漁夫]]', '少拋幾竿'],
               ['[[job:builder|建築工人]]', '每份材料少敲幾下：[[article:construction|建造、升級與修理]]'],
-              ['[[job:hunter|獵人]]、[[job:carrier|搬運工]]', '無'],
+              [
+                '[[job:hunter|獵人]]、[[job:carrier|搬運工]]',
+                '無，但在[[building:work_hunter_hut|獵人小屋]]裡獵人每次產出更多',
+              ],
               ['士兵、英雄', '不帶工具'],
             ],
           },

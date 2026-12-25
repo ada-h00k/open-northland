@@ -131,6 +131,26 @@ export const PRAYER_SITE = {
 } as const;
 export type PrayerSite = (typeof PRAYER_SITE)[keyof typeof PRAYER_SITE];
 
+/**
+ * The game a hunters' house draws to the ground around it (our rule, the `logicgame*` keys of its
+ * `[logichousetype]`). Its hunters carry a kill home whole as {@link good}, which the house's one recipe
+ * works into its wares.
+ */
+export const HouseGame = z.strictObject({
+  /** The good a whole body is carried and stored as. */
+  good: TypeId,
+  /** The animal tribes that come, one of them drawn for each animal. */
+  tribes: z.array(TypeId).min(1),
+  /** Ticks between two animals for a player with one hunter posted at such houses. */
+  ticksPerAnimal: z.number().int().positive(),
+  /** The animals that wait around a house at most, per hunter posted there. */
+  waitingPerHunter: z.number().int().positive(),
+  /** What each further hunter of the player adds to the coming game, in percent of the first one's; the
+   *  hunters past the list add nothing. */
+  hunterSharePct: z.array(z.number().int().min(0).max(100)).min(1),
+});
+export type HouseGame = z.infer<typeof HouseGame>;
+
 export const BuildingType = z.strictObject({
   typeId: TypeId,
   id: z.string(), // e.g. "headquarters"
@@ -154,7 +174,8 @@ export const BuildingType = z.strictObject({
   /**
    * One recipe per producible good, materialized by the pipeline from {@link produces} in file order:
    * `inputs` come from that good's `productionInputs`, `outputs` is that single good with its
-   * `produces` multiplicity as the amount. Field-farmed goods form no recipe.
+   * `produces` multiplicity as the amount. Field-farmed goods form no recipe. A house whose record writes
+   * its recipe out (`logicrecipeinput`, `logicrecipeoutput`, our keys) runs that one alone.
    */
   recipes: z.array(Recipe).default([]),
   /** Nations' own recipes, each for a product one of {@link recipes} makes, from the goods'
@@ -194,6 +215,8 @@ export const BuildingType = z.strictObject({
    * not an `.ini` key; such a house carries no recipe.
    */
   refillsOwnStock: z.boolean().default(false),
+  /** The game this house draws; its hunters then work it as craftsmen do a workshop. */
+  game: HouseGame.optional(),
   /**
    * The house is a prayer site whose holy fire burns, with no oil, once the house stands. Engine behavior
    * keyed on `logictype` 37 (temple) and 1 (headquarters), not an `.ini` key. Only a temple blesses the

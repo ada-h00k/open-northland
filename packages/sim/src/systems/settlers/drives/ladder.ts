@@ -69,6 +69,7 @@ import {
   planFisher,
   planGatherer,
   planHaulingCart,
+  planHunterHouse,
   planMerchant,
   planPorter,
   planPriest,
@@ -520,6 +521,10 @@ function planTrade(plan: PlannerContext, pass: PlannerPass, hx: number, hy: numb
 
   // A priest's work is out among the soldiers, and his temple has no recipe for the producer rung to run.
   if (planPriest(plan, pass.spacing, pass.idle)) return true;
+
+  // The hunter of a hunters' house dresses what lies there first; with nothing to do inside he falls to the
+  // gather rung below for his kill, and past it to the hunt.
+  if (planHunterHouse(plan, pass.seatClaims, pass.idle)) return true;
 
   // A worker bound to a recipe workshop: a carrier ferries, a craftsman produces. A gatherer bound there
   // is not its operator - it runs the gather rung below and banks its harvest into the building, so it
