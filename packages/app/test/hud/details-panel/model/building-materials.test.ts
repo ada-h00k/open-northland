@@ -1,6 +1,13 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { BUILDING_FARM, BUILDING_HEADQUARTERS, GOOD_WOOD } from '@open-northland/content/catalog/ids/index';
-import { constructionBillForType } from '@open-northland/sim';
+import {
+  BUILDING_FARM,
+  BUILDING_HEADQUARTERS,
+  BUILDING_POTTERY_01,
+  GOOD_BRICK,
+  GOOD_TILE,
+  GOOD_WOOD,
+} from '@open-northland/content/catalog/ids/index';
+import { components, constructionBillForType, type Entity } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding, placeSandboxSite } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
@@ -33,6 +40,32 @@ describe('the stock rows of a building panel', () => {
         ?.stock.find((slot) => slot.goodType === GOOD_WOOD)?.capacity ?? 0;
     expect(declared).toBeGreaterThan(0);
     expect(model.stock.find((row) => row.goodType === GOOD_WOOD)?.capacity).toBe(STORAGE_FACTOR * declared);
+  });
+
+  it('leave out a product the nation may not make, until the workshop holds one', () => {
+    let pottery: Entity | undefined;
+    const sim = createSceneSim({
+      seed: 1,
+      terrain: grassTerrain(24, 16),
+      build: (s) => {
+        pottery = placeBuiltSandboxBuilding(s, BUILDING_POTTERY_01, 12, 6, HUMAN_PLAYER);
+      },
+    });
+    sim.step();
+    if (pottery === undefined) throw new Error('setup: a pottery');
+    const house = pottery;
+    const shelved = (allowed: boolean): number[] => {
+      const ctx = { ...ctxOf(sim), goodAllowed: (good: number) => allowed || good !== GOOD_TILE };
+      const model = buildUnitPanelModel(sim.snapshot(), new Set([house]), ctx);
+      if (model.kind !== 'building') throw new Error('expected a building model');
+      return model.stock.map((row) => row.goodType);
+    };
+    expect(shelved(true)).toEqual(expect.arrayContaining([GOOD_BRICK, GOOD_TILE]));
+    expect(shelved(false)).toContain(GOOD_BRICK);
+    expect(shelved(false)).not.toContain(GOOD_TILE);
+    sim.world.mut(house, components.Stockpile).amounts.set(GOOD_TILE, 1);
+    sim.step();
+    expect(shelved(false)).toContain(GOOD_TILE);
   });
 });
 

@@ -713,24 +713,27 @@ export function buildingPanelModel(
   const level = num(b.level) ?? 0;
   const { name, title, tier } = buildingTitleAndTier(ctx, ent);
   // The sim also asks the tribes of the workers bound there; the panel reads the house's nation.
-  const inputWanted = (good: number): boolean =>
-    def === undefined ||
-    tribeId === undefined ||
-    systems.inputWantedBy(def, good, (made) => ctx.goodAllowed?.(made, tribeId, owner) ?? true, tribeId);
-  const shelves = (wanted?: (good: number) => boolean): StockRow[] =>
+  const slotServes = (good: number, input: boolean): boolean => {
+    if (def === undefined || tribeId === undefined) return true;
+    const allowed = (made: number): boolean => ctx.goodAllowed?.(made, tribeId, owner) ?? true;
+    if (input) return systems.inputWantedBy(def, good, allowed, tribeId);
+    // One house record serves every nation, so a workshop may name a product this one never makes.
+    return def.kind !== 'workplace' || allowed(good);
+  };
+  const shelves = (serves?: typeof slotServes): StockRow[] =>
     stockRows(
       ctx,
       def,
       shelfFactorOf(def, snapshot, ent),
       ent.components.Stockpile,
       ent.components.ProductionBonus,
-      wanted,
+      serves,
     );
   const stock = sharedWithViewer
     ? shelves()
     : foreign || site
       ? []
-      : markedStock(ctx, snapshot, def, ent.id, shelves(inputWanted));
+      : markedStock(ctx, snapshot, def, ent.id, shelves(slotServes));
   return {
     kind: 'building',
     entityId: ent.id,
