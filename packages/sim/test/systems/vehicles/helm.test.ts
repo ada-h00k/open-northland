@@ -21,6 +21,8 @@ import { SHIP_PATIENCE_TICKS } from '../../../src/systems/vehicles/give-way.js';
 import { SHIP_FULL_WAY } from '../../../src/systems/vehicles/helm.js';
 import { type HullPose, hullPose, hullsTouch, waterX, waterY } from '../../../src/systems/vehicles/hull.js';
 import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
+import { HULL_GAP_NODES } from '../../../src/systems/vehicles/resting-hulls.js';
+import { startVehicleRouteMarch } from '../../../src/systems/vehicles/route-march.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 
@@ -42,12 +44,13 @@ const SOUTH = 16;
 const WEST = 24;
 const SAIL_LIMIT = 1200;
 
-/** Open sea in a rim of land, or only the rows `strait` leaves open. */
-function seaMap(strait: (row: number) => boolean = () => true): TerrainMap {
+/** Open sea in a rim of land, or only the cells `water` leaves open. */
+function seaMap(water: (row: number, col: number) => boolean = () => true): TerrainMap {
   const typeIds = new Array<number>(MAP_CELLS * MAP_CELLS).fill(GRASS);
   for (let row = SHORE; row < MAP_CELLS - SHORE; row++) {
-    if (!strait(row)) continue;
-    for (let col = SHORE; col < MAP_CELLS - SHORE; col++) typeIds[row * MAP_CELLS + col] = WATER;
+    for (let col = SHORE; col < MAP_CELLS - SHORE; col++) {
+      if (water(row, col)) typeIds[row * MAP_CELLS + col] = WATER;
+    }
   }
   return halfCellMapFromCells({ width: MAP_CELLS, height: MAP_CELLS, typeIds });
 }
@@ -243,6 +246,65 @@ describe('ships giving way', () => {
     sailOut(s, fleet);
     expect(touching(s, fleet)).toBe(false);
     for (const ship of fleet) expect(hexDistance(anchorOf(s, ship), spot)).toBeLessThan(24);
+  });
+
+  it('look for a berth on their own side of the land', () => {
+    const SPIT_ROW = 28;
+    const SPIT_END = 50;
+    const s = simOn(seaMap((row, col) => row !== SPIT_ROW || col >= SPIT_END));
+    for (const hx of [41, 50, 59]) for (const hy of [60, 70]) crewedShip(s, node(hx, hy));
+    const ship = crewedShip(s, node(50, 100));
+    order(s, ship, node(50, 60));
+    sailOut(s, [ship]);
+    expect(anchorOf(s, ship).hy).toBeGreaterThan(2 * SPIT_ROW);
+  });
+
+  it('lie apart when both waited for their crews to take the same goal', () => {
+    const s = simOn(seaMap());
+    const spot = node(80, 60);
+    const pair = [node(25, 50), node(25, 70)].map((at) => crewedShip(s, at));
+    for (const ship of pair) {
+      const live = s.world.mut(ship, Vehicle);
+      live.passengers = live.passengers.map((seat) => (seat === null ? null : { ...seat, inside: false }));
+      order(s, ship, spot);
+    }
+    sailOut(s, pair);
+    const [first, second] = pair.map((ship) => anchorOf(s, ship));
+    expect(first).toEqual(spot);
+    expect(hexDistance(second ?? spot, spot)).toBeGreaterThan(HULL_GAP_NODES);
+  });
+
+  it('take the places of a group order though a ship that is leaving still lies there', () => {
+    /** The goal snaps clear of the hull that still lies on it. */
+    const HULL_NODES = 3;
+    const s = simOn(seaMap());
+    const [first, second] = [crewedShip(s, node(41, 60)), crewedShip(s, node(50, 60))];
+    s.enqueue(
+      playerCommand(P0, {
+        kind: 'moveVehicleGroup',
+        members: [
+          { entity: first, x: 50, y: 60 },
+          { entity: second, x: 59, y: 60 },
+        ],
+      }),
+    );
+    sailOut(s, [first, second]);
+    expect(hexDistance(anchorOf(s, first), node(50, 60))).toBeLessThanOrEqual(HULL_NODES);
+    expect(anchorOf(s, second)).toEqual(node(59, 60));
+  });
+
+  it('sail on past the points of a round, though another ship is bound for the same one', () => {
+    const ROUND = [node(40, 40), node(80, 40), node(80, 80), node(40, 80)];
+    const ROUND_TICKS = 1000;
+    const s = simOn(seaMap());
+    const convoy = [node(30, 60), node(22, 72)].map((at) => crewedShip(s, at, 0));
+    for (const ship of convoy)
+      startVehicleRouteMarch(s.world, ship, ROUND, { atEnd: 'loop', peaceful: true });
+    s.step();
+    for (let tick = 0; tick < ROUND_TICKS; tick++) {
+      s.step();
+      for (const ship of convoy) expect(s.world.has(ship, VehicleDrive)).toBe(true);
+    }
   });
 
   it('push past one another in a strait too narrow for both, once their patience runs out', () => {

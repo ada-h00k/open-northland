@@ -155,7 +155,8 @@ function easeWay(helm: ShipHelm, target: number): void {
  * One tick of a ship's leg onto the node its drive entered last on `track`: the hull swings toward the
  * course, the way eases toward the most the hull's lie, its swing and the goal ahead allow, and the leg
  * gains its increment scaled by that way. A leg just `entered` that leads astern drops the way at once, so
- * a ship turning about on the spot never runs backwards at speed. Clears `from` once the leg is complete.
+ * a ship turning about on the spot never runs backwards at speed. Clears `from` once the leg is complete,
+ * and leaves what it sailed past the node to the next leg, so the pace stays even across nodes.
  */
 export function sailLeg(world: World, e: Entity, track: readonly HalfCellNode[], entered: boolean): void {
   const drive = world.mut(e, VehicleDrive);
@@ -176,14 +177,16 @@ export function sailLeg(world: World, e: Entity, track: readonly HalfCellNode[],
   drive.progress += Math.floor((drive.increment * helm.way) / SHIP_FULL_WAY);
   if (drive.progress >= NODE_PROGRESS_FULL) {
     drive.from = null;
-    drive.progress = 0;
+    drive.progress = drive.step < end ? drive.progress - NODE_PROGRESS_FULL : 0;
   }
 }
 
 /** One tick of a ship standing on a node, losing its way while its hull swings onto `course`. */
 export function settleHull(world: World, e: Entity, course: number): void {
-  const { helm } = world.mut(e, VehicleDrive);
+  const drive = world.mut(e, VehicleDrive);
+  const { helm } = drive;
   if (helm === null) return;
+  drive.progress = 0;
   easeWay(helm, 0);
   swingHull(world, e, helm, course);
 }

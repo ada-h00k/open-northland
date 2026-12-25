@@ -177,8 +177,10 @@ function orderLeg(
   const command = { kind: 'moveVehicle', vehicle: e, x: point.hx, y: point.hy, attackMove } as const;
   // Only the first leg says why it is refused: a march round a point no way leads to would say so on
   // every lap. A patrol ends there, so it says so once.
-  const silent = march.from !== null && march.patrol !== true;
-  const taken = moveVehicle(world, ctx, command, orders, undefined, silent);
+  const taken = moveVehicle(world, ctx, command, orders, undefined, {
+    silent: march.from !== null && march.patrol !== true,
+    passing: afterPoint(march) !== null,
+  });
   if (march.patrol === true && !taken) {
     world.remove(e, VehicleRouteMarch);
     return;

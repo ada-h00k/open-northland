@@ -23,6 +23,8 @@ export interface ShipGlide {
 /** A track that leads this far from where its last pace would have, world px, is a new one. A ship under
  *  way changes its pace by a small part of a pixel a tick. */
 const JUMP_PX = 1.5;
+/** No ship sails this far in a tick, world px, so a track that has just moved and does it again moved twice. */
+const MAX_PACE_PX = 12;
 /** The ticks the gap to the new track takes to close by about two thirds. */
 const CLOSE_TICKS = 9;
 /** A gap under this is closed, world px. */
@@ -46,7 +48,8 @@ export function glideTo(glide: ShipGlide, tick: number, x: number, y: number): v
   const close = Math.exp(-elapsed / CLOSE_TICKS);
   glide.offX *= close;
   glide.offY *= close;
-  glide.unpaced = !glide.unpaced && jump > JUMP_PX * elapsed;
+  const sailed = Math.hypot(x - glide.x, y - glide.y) <= MAX_PACE_PX * elapsed;
+  glide.unpaced = jump > JUMP_PX * elapsed && !(glide.unpaced && sailed);
   if (glide.unpaced) {
     glide.offX -= jumpX;
     glide.offY -= jumpY;

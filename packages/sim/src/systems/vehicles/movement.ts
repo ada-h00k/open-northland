@@ -81,7 +81,7 @@ import {
 import type { VehicleOrderRoutes } from './order-routes.js';
 import { nearHulls, pastLyingHulls } from './resting-hulls.js';
 import { comeAbout, straightenCourse } from './sea-course.js';
-import { seaRegions } from './sea-regions.js';
+import { NO_REGION, seaRegions } from './sea-regions.js';
 import { seaRoutePastVehicles } from './sea-route-memo.js';
 
 // The mover of docs/formats/VEHICLES.md "Movement": a goto is refused without a commander or for a
@@ -455,11 +455,12 @@ export function snapVehicleTarget(
   return null;
 }
 
-/** How far around its goal a ship looks for water clear of the other ships' hulls. */
-const ANCHORAGE_SNAP_RADIUS = 24;
+/** The most water nodes a ship looks through around its goal for one clear of the other ships' hulls: about
+ *  two dozen nodes to every side in the open. */
+const ANCHORAGE_SEARCH_CAP = 1800;
 
-/** The node nearest `goal` whose water no other ship lies on or is bound for ({@link nearHulls}), so a fleet
- *  sent to one spot lies there hull by hull; `goal` itself where none is in reach. */
+/** The node nearest `goal` by water whose water no other ship lies on or is bound for ({@link nearHulls}), so
+ *  a fleet sent to one spot lies there hull by hull; `goal` itself where none is in reach. */
 function anchorageBy(
   world: World,
   ctx: SystemContext,
@@ -467,10 +468,21 @@ function anchorageBy(
   ship: Entity,
   type: VehicleType,
   goal: NodeId,
+  orders: VehicleOrderRoutes | undefined,
 ): NodeId {
-  const exclude = nearHulls(world, ctx, terrain, ship, type, 'anchoring');
-  const options = { radius: ANCHORAGE_SNAP_RADIUS, exclude };
-  return snapVehicleTarget(world, ctx, terrain, ship, nodeOf(terrain, goal), options) ?? goal;
+  const leaves = (other: Entity): boolean =>
+    orders?.awaits(other) === true && vehicleCommander(world.get(other, Vehicle)) !== null;
+  const crowded = nearHulls(world, ctx, terrain, ship, type, 'anchoring', leaves);
+  if (!crowded(goal)) return goal;
+  const { regionOf } = seaRegions(world, ctx, terrain, type.logicSize);
+  const region = regionOf(goal);
+  if (region === NO_REGION) return goal;
+  const blocked = vehicleRestBlocks(world, ctx, terrain, ship, type);
+  const probe = {
+    traverse: (node: NodeId) => regionOf(node) === region,
+    accept: (node: NodeId) => !blocked.has(node) && !crowded(node),
+  };
+  return ringSearch(terrain, goal, ANCHORAGE_SEARCH_CAP, probe, 'water') ?? goal;
 }
 
 export function refuseMove(
@@ -503,7 +515,7 @@ export function startVehicleDrive(
   const route = vehicleRouteTo(world, ctx, terrain, vehicle, goal, orders);
   if (route === null) return false;
   castOff(world, vehicle);
-  deliverRoute(world, ctx, terrain, vehicle, nodeOf(terrain, goal), route);
+  deliverRoute(world, ctx, vehicle, nodeOf(terrain, goal), route);
   return true;
 }
 
@@ -535,7 +547,7 @@ export function startVehicleDriveToNearest(
   }
   if (best === null) return false;
   castOff(world, vehicle);
-  deliverRoute(world, ctx, terrain, vehicle, nodeOf(terrain, best.goal), best.route);
+  deliverRoute(world, ctx, vehicle, nodeOf(terrain, best.goal), best.route);
   return true;
 }
 
@@ -551,11 +563,10 @@ function castOff(world: World, vehicle: Entity): void {
 }
 
 /** Hand `vehicle` `route` to `goal`: a drive starts, or one under way finishes its leg, a ship keeping
- *  its way, and follows the new route beyond it. A ship comes about onto it ({@link shipTrack}). */
+ *  its way, and follows the new route beyond it. */
 function deliverRoute(
   world: World,
   ctx: ContentContext,
-  terrain: TerrainGraph,
   vehicle: Entity,
   goal: HalfCellNode,
   route: readonly HalfCellNode[],
@@ -564,7 +575,7 @@ function deliverRoute(
   const type = contentIndex(ctx.content).vehicles.get(state.vehicleType);
   const sails = type !== undefined && isShipVehicle(type);
   const trail = sails ? shipTrail(world, vehicle) : [];
-  const nodes = sails ? [...trail, ...shipTrack(world, ctx, terrain, vehicle, type, route)] : route;
+  const nodes = sails ? [...trail, ...route] : route;
   const drive = world.tryMut(vehicle, VehicleDrive);
   if (drive === undefined) {
     world.add(vehicle, VehicleDrive, {
@@ -600,39 +611,6 @@ function shipTrail(world: World, ship: Entity): readonly HalfCellNode[] {
   return anchor === null ? [] : [anchor];
 }
 
-/** `route` as `ship` sails it from where it lies: come about onto it when it leads well off the hull's
- *  bearing ({@link comeAbout}). */
-function shipTrack(
-  world: World,
-  ctx: ContentContext,
-  terrain: TerrainGraph,
-  ship: Entity,
-  type: VehicleType,
-  route: readonly HalfCellNode[],
-): readonly HalfCellNode[] {
-  const anchor = vehicleAnchor(world, ship);
-  if (anchor === null) return route;
-  const bearing =
-    world.tryGet(ship, VehicleDrive)?.helm?.bearing ?? bearingOfPoint(world.get(ship, Vehicle).heading);
-  const goal = route.at(-1) ?? anchor;
-  const blocked = pastLyingHulls(
-    world,
-    ctx,
-    terrain,
-    ship,
-    vehicleWalkBlocks(world, ctx, terrain, ship, type),
-    terrain.nodeAtClamped(anchor.hx, anchor.hy),
-    terrain.nodeAtClamped(goal.hx, goal.hy),
-  );
-  const water = { terrain, blocked };
-  const track = comeAbout(water, anchor, bearing, route, SHIP_COURSE_LEGS);
-  if (track === route) return route;
-  return drivenNodes(
-    terrain,
-    [anchor, ...track].map(({ hx, hy }) => terrain.nodeAtClamped(hx, hy)),
-  );
-}
-
 /**
  * Start the drive to `aimed` a held goto found its route for when the crew was asked in: the vehicle has
  * stood still since, so the route still leads from its node, and a node that closed meanwhile re-routes
@@ -662,7 +640,7 @@ export function startHeldDrive(
     hexDistance(anchor, first) <= LONGEST_STEP_POINTS;
   if (!fits) return startVehicleDrive(world, ctx, terrain, vehicle, goal);
   castOff(world, vehicle);
-  deliverRoute(world, ctx, terrain, vehicle, nodeOf(terrain, goal), held);
+  deliverRoute(world, ctx, vehicle, nodeOf(terrain, goal), held);
   return true;
 }
 
@@ -920,7 +898,7 @@ export function rejoinMarch(
     vehicleTraversal(type),
   );
   if (joined === null) return false;
-  deliverRoute(world, ctx, terrain, vehicle, { hx: goal.hx, hy: goal.hy }, drivenNodes(terrain, joined));
+  deliverRoute(world, ctx, vehicle, { hx: goal.hx, hy: goal.hy }, drivenNodes(terrain, joined));
   return true;
 }
 
@@ -963,7 +941,7 @@ export function vehicleRouteTo(
   const open =
     traversal === 'water' ? pastLyingHulls(world, ctx, terrain, vehicle, blocked, start, goal) : blocked;
   const laid = (path: readonly NodeId[], over: BlockOverlay): HalfCellNode[] =>
-    drivenNodes(terrain, traversal === 'water' ? straightenCourse({ terrain, blocked: over }, path) : path);
+    drivenNodes(terrain, traversal === 'water' ? sailedPath(world, terrain, vehicle, path, over) : path);
   const borrowed = orders?.borrow(terrain, group, open, start, goal, traversal) ?? null;
   if (borrowed !== null) return laid(borrowed, open);
   const pastVehicles = blocksUnder(
@@ -988,6 +966,25 @@ export function vehicleRouteTo(
   // Only a route clear of other vehicles is offered: the group joins one under their cells.
   if (around !== null) orders?.offer(group, around);
   return around === null ? laid(blind, pastVehicles) : laid(around, open);
+}
+
+/** `path` as `ship` sails it over the water `blocked` leaves open: straight where it can, and coming about
+ *  onto it when it leads well off the way the hull lies. */
+function sailedPath(
+  world: World,
+  terrain: TerrainGraph,
+  ship: Entity,
+  path: readonly NodeId[],
+  blocked: BlockOverlay,
+): readonly NodeId[] {
+  const water = { terrain, blocked };
+  const [start, ...course] = straightenCourse(water, path);
+  if (start === undefined) return path;
+  const bearing =
+    world.tryGet(ship, VehicleDrive)?.helm?.bearing ?? bearingOfPoint(world.get(ship, Vehicle).heading);
+  const ahead = course.map((node) => nodeOf(terrain, node));
+  const track = comeAbout(water, nodeOf(terrain, start), bearing, ahead, SHIP_COURSE_LEGS);
+  return [start, ...track.map(({ hx, hy }) => terrain.nodeAtClamped(hx, hy))];
 }
 
 /** The nodes a drive along node `path` enters, the first next. Original behavior: every vehicle, a ship
@@ -1093,7 +1090,8 @@ function abandonDock(world: World, vehicle: Entity): void {
  * of any target). A siege vehicle's attack-move ordered while it shoots at a unit, house or vehicle
  * waits behind that fight (`VehicleMarch.behindFight`). Approximation: the original ignores an
  * off-continent target silently and raises `vehicleNoPath` only from its pathfinder. Returns whether a
- * drive, a held goal or a waiting march now stands. A `silent` order is refused without its note.
+ * drive, a held goal or a waiting march now stands. A `silent` order is refused without its note, and a ship
+ * only `passing` its goal sails for the very node, whoever lies there.
  */
 export function moveVehicle(
   world: World,
@@ -1101,7 +1099,7 @@ export function moveVehicle(
   command: Extract<Command, { kind: 'moveVehicle' }>,
   orders?: VehicleOrderRoutes,
   origin?: AiOrderOrigin,
-  silent = false,
+  { silent = false, passing = false }: { readonly silent?: boolean; readonly passing?: boolean } = {},
 ): boolean {
   const refuse = (reason: Parameters<typeof refuseMove>[3]): void => {
     if (!silent) refuseMove(world, ctx, command.vehicle, reason);
@@ -1109,6 +1107,7 @@ export function moveVehicle(
   const terrain = ctx.terrain;
   if (terrain === undefined) return false; // mapless sim: nothing to drive over
   const e = command.vehicle;
+  orders?.given(e);
   const state = world.tryGet(e, Vehicle);
   if (state === undefined) return false;
   if (state.carrier !== null && !leaveCarrier(world, ctx, { kind: 'leaveCarrier', vehicle: e })) return false;
@@ -1131,8 +1130,8 @@ export function moveVehicle(
   else dropAttack(world, e);
   const snapped = snapVehicleTarget(world, ctx, terrain, e, { hx: command.x, hy: command.y });
   const goal =
-    snapped !== null && type !== undefined && isShipVehicle(type)
-      ? anchorageBy(world, ctx, terrain, e, type, snapped)
+    snapped !== null && !passing && type !== undefined && isShipVehicle(type)
+      ? anchorageBy(world, ctx, terrain, e, type, snapped, orders)
       : snapped;
   if (goal === null) {
     refuse('noPath');
@@ -1398,8 +1397,7 @@ export const vehicleMovementSystem: System = (world, ctx) => {
     // A read view sees the write only when a land vehicle turns.
     const vehicle =
       live.helm === null && state.heading !== heading ? world.mut(e, Vehicle) : world.mutUnseen(e, Vehicle);
-    if (live.helm !== null) live.progress = 0;
-    else {
+    if (live.helm === null) {
       // A land vehicle turns on `from`: progress below zero draws it there, facing the new way.
       const turnTicks =
         walkTurnSteps(facingOfHeading(state.heading), facing) * VEHICLE_TURN_TICKS_PER_DIRECTION;

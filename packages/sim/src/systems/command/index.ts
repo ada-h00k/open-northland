@@ -235,8 +235,14 @@ function applyCommand(
   if (forcesDetach(command) && !detachBeforeOrder(world, ctx, command.entity)) return;
   if (releasesHaulingCart(command)) releaseHaulingCart(world, ctx, command.entity);
   switch (command.kind) {
+    case 'moveVehicleGroup': {
+      const gotos = memberOrders(command);
+      if (!command.queued) pass.orders.await(command.members.map(({ entity }) => entity));
+      for (const order of gotos) applyCommand(world, ctx, order, pass, seatIssued, origin);
+      pass.orders.await([]);
+      return;
+    }
     case 'setVehicleStanceGroup':
-    case 'moveVehicleGroup':
     case 'attackWithVehicleGroup':
     case 'unitActionGroup':
     case 'unitOrdersGroup':

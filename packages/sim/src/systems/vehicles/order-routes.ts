@@ -1,3 +1,4 @@
+import type { Entity } from '../../ecs/world.js';
 import type { BlockOverlay } from '../../nav/block-overlay.js';
 import { joinCorridor } from '../../nav/pathfinding/index.js';
 import type { NodeId, TerrainGraph, Traversal } from '../../nav/terrain/index.js';
@@ -17,6 +18,24 @@ interface OrderRoute {
  */
 export class VehicleOrderRoutes {
   private readonly routes: OrderRoute[] = [];
+  /** The vehicles of the group order being given whose own goto is still to come. */
+  private readonly awaited = new Set<Entity>();
+
+  /** A group order sends `members` off, one after another. */
+  await(members: Iterable<Entity>): void {
+    this.awaited.clear();
+    for (const member of members) this.awaited.add(member);
+  }
+
+  /** The goto of `vehicle` is being given. */
+  given(vehicle: Entity): void {
+    this.awaited.delete(vehicle);
+  }
+
+  /** Whether `vehicle` leaves for a goal of its own later in the group order being given. */
+  awaits(vehicle: Entity): boolean {
+    return this.awaited.has(vehicle);
+  }
 
   /** A route for `start` to `goal` joining a route of `group` offered this pass, or null to route alone. */
   borrow(

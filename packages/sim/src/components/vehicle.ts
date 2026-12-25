@@ -315,7 +315,8 @@ export interface ShipHelm {
  * `from` is the node that leg left (null between legs), so the renderer interpolates from it to
  * `Position` by `progress / NODE_PROGRESS_FULL`. `increment` is the progress a tick adds at full way,
  * fixed when the leg starts. A land vehicle's `progress` starts below zero while it turns on `from`, so
- * readers clamp it; a ship turns under way through its `helm` instead (null for a land vehicle).
+ * readers clamp it; a ship turns under way through its `helm` instead (null for a land vehicle), and between
+ * legs its `progress` is what it has sailed past `Position` onto the next one.
  */
 export const VehicleDrive = defineComponent<{
   goal: HalfCellNode;

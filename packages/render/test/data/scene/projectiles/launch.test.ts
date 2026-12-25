@@ -1,8 +1,9 @@
+import { COMPASS_POINTS } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { collectSpriteScene, IncrementalScene } from '../../../../src/data/scene/build/sprite-scene.js';
 import { BOW_LAUNCH_HEIGHT_PX, SHOT_STRIKE_HEIGHT_PX } from '../../../../src/data/scene/projectiles/arc.js';
 import { deckLaunch, postLaunch } from '../../../../src/data/scene/projectiles/launch.js';
-import { COMPASS_POINTS, ONE, tileToScreen } from '../../../../src/index.js';
+import { ONE, tileToScreen } from '../../../../src/index.js';
 import { entity, shotAt, snapshotOf } from '../../../support/fixtures.js';
 
 /** Compass points: a quarter turn clockwise from north is east. */

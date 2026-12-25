@@ -29,7 +29,8 @@ export const HULL_GAP_NODES = 4;
 /**
  * Whether a ship of `type` lying on a node would come within {@link HULL_GAP_NODES} of another ship's
  * resting hull: one lying still where it lies, one sailing to dock at its dock node, and for a ship
- * `anchoring` at sea any other under way at its goal too, which one docking takes for passing. Ships sent
+ * `anchoring` at sea any other under way at its goal too, or at the goal it holds until its crew is aboard,
+ * which one docking takes for passing. One that `leaves` is left out. Ships sent
  * to one place so lie apart instead of racing for one node, where both may give up behind the no-path note
  * or lie through each other. Walks the vehicles once per order.
  */
@@ -40,16 +41,18 @@ export function nearHulls(
   vehicle: Entity,
   type: VehicleType,
   use: 'docking' | 'anchoring',
+  leaves: (other: Entity) => boolean = () => false,
 ): (node: NodeId) => boolean {
   const types = contentIndex(ctx.content).vehicles;
   const hulls: { readonly hx: number; readonly hy: number; readonly reach: number }[] = [];
   for (const other of world.query(Vehicle, Position)) {
     const state = world.get(other, Vehicle);
     const otherType = types.get(state.vehicleType);
-    if (other === vehicle || otherType === undefined || !isShipVehicle(otherType)) continue;
+    if (other === vehicle || otherType === undefined || !isShipVehicle(otherType) || leaves(other)) continue;
     const drive = world.tryGet(other, VehicleDrive);
     const bound = use === 'anchoring' || state.task === 'docks';
-    const rest = drive === undefined ? vehicleAnchor(world, other) : bound ? drive.goal : null;
+    const held = use === 'anchoring' && state.task === 'waitsForHuman' ? state.heldGoal : null;
+    const rest = drive === undefined ? (held ?? vehicleAnchor(world, other)) : bound ? drive.goal : null;
     if (rest === null) continue;
     hulls.push({ hx: rest.hx, hy: rest.hy, reach: otherType.logicSize + type.logicSize + HULL_GAP_NODES });
   }

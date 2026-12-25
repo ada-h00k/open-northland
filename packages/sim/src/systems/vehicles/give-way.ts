@@ -48,6 +48,8 @@ const HEAD_ON_TURN = Math.floor((3 * BEARINGS_PER_TURN) / 8);
 const BERTHS_WIDE = [150, 200, 260, 330, 115] as const;
 /** The least legs to a ship ahead that leave a detour room to turn out. */
 const DETOUR_MIN_LEGS = 3;
+/** With fewer legs than this to the other ship a detour may also sidestep from where the ship is. */
+const SIDESTEP_LEGS = 5;
 /** The legs past the other ship a detour looks for its track over. */
 const DETOUR_REJOIN_LEGS = [40, 24, 16, 10, 6] as const;
 
@@ -265,7 +267,7 @@ function legsClearOf(track: readonly HalfCellNode[], own: Seen, other: Seen, leg
     for (let leg = 1; leg <= LOOKOUT_LEGS; leg++)
       sweep.push(poseOn(other.track, other.at + leg * NODE_PROGRESS_FULL, other.bearing));
   }
-  const across = (pose: HullPose): boolean => sweep.some((swept) => hullsTouch(pose, swept));
+  const across = (pose: HullPose): boolean => sweep.some((swept) => hullsTouch(pose, swept, SEA_ROOM));
   if (across(own.pose)) return legs;
   for (let leg = 1; leg < legs; leg++) {
     if (across(poseOn(track, own.at + leg * NODE_PROGRESS_FULL, own.bearing))) return leg;
@@ -275,7 +277,8 @@ function legsClearOf(track: readonly HalfCellNode[], own: Seen, other: Seen, leg
 
 /**
  * A detour from `track[at]` round `other`, which `own` would touch in `legs` legs: past it to starboard, or
- * to port, as near as clears every ship in sight, and back onto the track. Null where no such water is open.
+ * to port, as near as clears every ship in sight, and back onto the track. A ship close by may step aside
+ * from its own place first. Null where no such water is open.
  */
 function steerRound(
   water: OpenWater,
@@ -290,19 +293,23 @@ function steerRound(
   const quarter = BEARINGS_PER_TURN / 4;
   const course = shipCourse(track, at + 1, 0) ?? own.bearing;
   const beside = poseAfter(other, legs, own.way);
-  for (const wide of BERTHS_WIDE) {
-    for (const side of [quarter, -quarter]) {
-      const out = alongPoint(pointOfBearing(wrapBearing(course + side)), wide);
-      const turn = nodeOfWater(beside.x + out.x, beside.y + out.y);
-      const outward = openLine(water, here, turn);
-      if (outward === null || outward.length === 0) continue;
-      for (const past of DETOUR_REJOIN_LEGS) {
-        const back = Math.min(at + legs + past, track.length - 1);
-        const inward = openLine(water, turn, track[back] as HalfCellNode);
-        if (inward === null) continue;
-        const nodes = [...outward, ...inward, ...track.slice(back + 1)];
-        if (staysClear([here, ...nodes], outward.length + LOOKOUT_LEGS, own, heeded)) return nodes;
-      }
+  const turns = (legs < SIDESTEP_LEGS ? [beside, own.pose] : [beside]).flatMap((about) =>
+    BERTHS_WIDE.flatMap((wide) =>
+      [quarter, -quarter].map((side) => {
+        const out = alongPoint(pointOfBearing(wrapBearing(course + side)), wide);
+        return nodeOfWater(about.x + out.x, about.y + out.y);
+      }),
+    ),
+  );
+  for (const turn of turns) {
+    const outward = openLine(water, here, turn);
+    if (outward === null || outward.length === 0) continue;
+    for (const past of DETOUR_REJOIN_LEGS) {
+      const back = Math.min(at + legs + past, track.length - 1);
+      const inward = openLine(water, turn, track[back] as HalfCellNode);
+      if (inward === null) continue;
+      const nodes = [...outward, ...inward, ...track.slice(back + 1)];
+      if (staysClear([here, ...nodes], outward.length + LOOKOUT_LEGS, own, heeded)) return nodes;
     }
   }
   return null;

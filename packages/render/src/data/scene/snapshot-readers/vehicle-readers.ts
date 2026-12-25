@@ -165,14 +165,16 @@ export function vehicleDrawTile(
     | { from?: unknown; progress?: unknown; step?: unknown; helm?: unknown }
     | undefined;
   const from = drive?.from as { hx?: unknown; hy?: unknown } | null | undefined;
-  if (from === null || from === undefined) return { x: tileX, y: tileY }; // between legs, or standing
-  if (typeof from.hx !== 'number' || typeof from.hy !== 'number') return { x: tileX, y: tileY };
   const progress = typeof drive?.progress === 'number' ? drive.progress : 0;
   const t = clamp01(progress / NODE_PROGRESS_FULL);
   const track = (components.VehicleRoute as { nodes?: readonly TrackNode[] } | undefined)?.nodes;
   if (drive?.helm != null && track !== undefined && typeof drive.step === 'number') {
-    return roundedTrack(track, drive.step - LEG_BEHIND_STEP + t);
+    // Between legs `progress` is what the ship sailed past the anchor's node.
+    const left = from === null || from === undefined ? drive.step - 1 : drive.step - LEG_BEHIND_STEP;
+    return roundedTrack(track, left + t);
   }
+  if (from === null || from === undefined) return { x: tileX, y: tileY }; // between legs, or standing
+  if (typeof from.hx !== 'number' || typeof from.hy !== 'number') return { x: tileX, y: tileY };
   const left = positionOfNode(from.hx, from.hy);
   const leftY = left.y / ONE;
   const row = lerp(leftY, tileY, t);

@@ -27,6 +27,19 @@ describe('ship glide', () => {
     expect([glide.offX, glide.offY]).toEqual([0, 0]);
   });
 
+  it('eases two new tracks in a row in', () => {
+    const glide = startGlide(0, 0, 0);
+    for (let t = 1; t <= 5; t++) glideTo(glide, t, t * PACE, 0);
+    let drawn = 0;
+    for (let t = 6; t <= 80; t++) {
+      glideTo(glide, t, t * PACE, t === 6 ? JUMP : 2 * JUMP);
+      const y = (t === 6 ? JUMP : 2 * JUMP) + glide.offY;
+      expect(Math.abs(y - drawn)).toBeLessThan(2 * PACE);
+      drawn = y;
+    }
+    expect([glide.offX, glide.offY]).toEqual([0, 0]);
+  });
+
   it('snaps to a place no ship sails to in a tick', () => {
     const glide = startGlide(0, 0, 0);
     glideTo(glide, 1, 5000, 0);
