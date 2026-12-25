@@ -639,7 +639,7 @@ export const itContent = {
     'vehicle-warship-nations': {
       title: 'Navi da guerra di ogni popolo',
       summary:
-        "La nave da guerra di ogni popolo è ormeggiata alla stessa riva, dall'alto: vichinghi, franchi, bizantini, saraceni ed egizi. I vichinghi navigano sul drakkar, più veloce e più resistente, con più posti e più arcieri che tirano dal ponte; la nave da guerra egizia ha l'aspetto di quella saracena.",
+        "La nave da guerra di ogni popolo è ormeggiata alla stessa riva, dall'alto: vichinghi, franchi, bizantini, saraceni ed egizi. I vichinghi navigano sul drakkar, più veloce e più resistente, con più posti e più arcieri che tirano dal ponte; anche le navi degli altri popoli hanno ciascuna un aspetto proprio.",
     },
     'vehicle-ships': {
       title: 'Una nave attraverso lo stretto',

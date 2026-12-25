@@ -46,16 +46,23 @@ function vehicleYards(ir: ContentIr | null): VehicleYardSites | undefined {
   return any ? { vehicleByHouse, facing } : undefined;
 }
 
+/** A vehicle to draw: its people, and its type where that is known. */
+export interface VehicleArt {
+  readonly tribe: number;
+  readonly vehicleType?: number;
+}
+
 /** The vehicle half of the sheet: the binding, exactly the family atlases it draws from, and the owner
  *  colour LUT when the pipeline emitted one. */
 export interface VehicleSheet {
   readonly binding: VehicleBinding;
   readonly families: Record<string, SpriteLayer>;
   readonly palette: VehicleColourLut | undefined;
-  /** Load the bodies of the `tribes` not drawn yet into {@link families} and bind each tribe's looks in
-   *  {@link binding} once its own are in, calling `bound` then. Rejects after the last of them when a body
-   *  failed to load, which leaves its tribe alone unbound. */
-  grow(tribes: Iterable<number>, bound: () => void): Promise<void>;
+  /** Load the bodies of the `wanted` tribes not drawn yet into {@link families} and bind each tribe's looks
+   *  in {@link binding} once its own are in, calling `bound` then. A type neither its tribe nor the base
+   *  tribe binds brings the first tribe that does. Rejects after the last of them when a body failed to
+   *  load, which leaves its tribe alone unbound. */
+  grow(wanted: Iterable<VehicleArt>, bound: () => void): Promise<void>;
 }
 
 /** The owner-colour LUT of a palette family (`/bobs/<family>.lut.png`, one row per member), its row
@@ -116,8 +123,16 @@ export async function loadVehicleSheet(ir: ContentIr | null, tribes: WorldTribes
   await Promise.all(tribes.map(loadBodies));
   // In order, the base tribe first, whose drives the others borrow.
   for (const tribe of tribes) bind(tribe);
+  const binds = (tribe: number, type: number): boolean =>
+    rows.some((row) => row.tribe === tribe && row.vehicleType === type);
+  /** The tribes whose looks `art` draws with. */
+  const drawnBy = ({ tribe, vehicleType: type }: VehicleArt): number[] => {
+    if (type === undefined || binds(tribe, type) || binds(baseTribe, type)) return [tribe];
+    const lender = rows.find((row) => row.vehicleType === type)?.tribe;
+    return lender === undefined ? [tribe] : [tribe, lender];
+  };
   const grow: VehicleSheet['grow'] = async (wanted, bound) => {
-    const growing = [...new Set(wanted)].map(async (tribe) => {
+    const growing = [...new Set([...wanted].flatMap(drawnBy))].map(async (tribe) => {
       await loadBodies(tribe);
       if (bind(tribe)) bound();
     });

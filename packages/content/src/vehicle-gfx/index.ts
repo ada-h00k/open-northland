@@ -8,4 +8,4 @@ export {
   vehicleOwnerFamily,
   vehicleTribeLooks,
 } from './bindings.js';
-export { loadVehicleSheet } from './load.js';
+export { loadVehicleSheet, type VehicleArt } from './load.js';

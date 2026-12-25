@@ -47,6 +47,7 @@ const shipOf = (tribe: number, body: string): VehicleGraphics => ({
   clips: [{ action: WAIT, dirFrames: [[0]] }],
   gaits: [],
 });
+const shipsOf = (...tribes: number[]) => tribes.map((tribe) => ({ tribe, vehicleType: SHIP }));
 const layerOf = (body: string): string => `${body}.${PALETTE}`;
 const ir = {
   vehicleGraphics: [shipOf(VIKING, 'drakkar'), shipOf(FRANK, 'cog'), shipOf(SARACEN, 'dhow')],
@@ -71,8 +72,11 @@ describe('loadVehicleSheet', () => {
     const { binding, families } = sheet;
     // Egypt has no vehicles of its own here, so it keeps the base tribe's.
     const bound = vi.fn();
-    await Promise.all([sheet.grow([SARACEN, EGYPT], bound), sheet.grow([VIKING, SARACEN], bound)]);
-    await sheet.grow([VIKING, SARACEN, EGYPT], bound);
+    await Promise.all([
+      sheet.grow(shipsOf(SARACEN, EGYPT), bound),
+      sheet.grow(shipsOf(VIKING, SARACEN), bound),
+    ]);
+    await sheet.grow(shipsOf(VIKING, SARACEN, EGYPT), bound);
     expect(bound).toHaveBeenCalledTimes(1);
     expect(binding.byTribe[SARACEN]?.[SHIP]?.layer).toBe(layerOf('dhow'));
     expect(binding.byTribe[EGYPT]).toBeUndefined();
@@ -84,13 +88,24 @@ describe('loadVehicleSheet', () => {
     const sheet = await loadVehicleSheet(ir, [VIKING]);
     served.broken.add(layerOf('dhow'));
     const bound = vi.fn();
-    await expect(sheet.grow([SARACEN, FRANK], bound)).rejects.toThrow(layerOf('dhow'));
+    await expect(sheet.grow(shipsOf(SARACEN, FRANK), bound)).rejects.toThrow(layerOf('dhow'));
     expect(bound).toHaveBeenCalledTimes(1);
     expect(sheet.binding.byTribe[SARACEN]).toBeUndefined();
     expect(sheet.binding.byTribe[FRANK]?.[SHIP]?.layer).toBe(layerOf('cog'));
     served.broken.clear();
-    await sheet.grow([SARACEN], bound);
+    await sheet.grow(shipsOf(SARACEN), bound);
     expect(bound).toHaveBeenCalledTimes(2);
     expect(sheet.binding.byTribe[SARACEN]?.[SHIP]).toBeDefined();
+  });
+
+  it('brings the art of a type only another nation binds', async () => {
+    const CARAVAN = 8;
+    const caravan = { ...shipOf(SARACEN, 'camel'), vehicleType: CARAVAN };
+    const lent = { vehicleGraphics: [...(ir.vehicleGraphics ?? []), caravan] } as ContentIr;
+    const sheet = await loadVehicleSheet(lent, [VIKING]);
+    await sheet.grow([{ tribe: VIKING, vehicleType: SHIP }], () => {});
+    expect(sheet.binding.byTribe[SARACEN]).toBeUndefined();
+    await sheet.grow([{ tribe: VIKING, vehicleType: CARAVAN }], () => {});
+    expect(sheet.binding.byTribe[SARACEN]?.[CARAVAN]?.layer).toBe(layerOf('camel'));
   });
 });

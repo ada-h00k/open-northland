@@ -7,6 +7,7 @@ import {
   resolveGrowingSpriteSheet,
   type WorldLooks,
 } from '@open-northland/content/sprite-sheet/index';
+import type { VehicleArt } from '@open-northland/content/vehicle-gfx/index';
 import { diag } from '@open-northland/platform/log';
 import type { ViewerFogMemory, WorldRenderer } from '@open-northland/render';
 import { entitiesWith, entityById, type SimEvent, type WorldSnapshot } from '@open-northland/sim';
@@ -45,9 +46,17 @@ export function standingLooks(snapshot: WorldSnapshot): Set<number> {
   return looks;
 }
 
-/** The people a snapshot vehicle was built by, whose look it draws. */
-function vehicleTribeOf(entity: SnapshotEntity): number | undefined {
-  return num((entity.components.Vehicle as { readonly tribe?: unknown } | undefined)?.tribe);
+/** What a snapshot vehicle draws as: the people it was built by, and its type. */
+function vehicleArtOf(entity: SnapshotEntity): VehicleArt | undefined {
+  const vehicle = entity.components.Vehicle as
+    | { readonly tribe?: unknown; readonly vehicleType?: unknown }
+    | undefined;
+  return vehicleArt(num(vehicle?.tribe), num(vehicle?.vehicleType));
+}
+
+function vehicleArt(tribe: number | undefined, vehicleType: number | undefined): VehicleArt | undefined {
+  if (tribe === undefined) return undefined;
+  return vehicleType === undefined ? { tribe } : { tribe, vehicleType };
 }
 
 /**
@@ -55,24 +64,24 @@ function vehicleTribeOf(entity: SnapshotEntity): number | undefined {
  * a world may stand houses and ships of nations it does not field, authored or raised in a saved game.
  */
 export async function growStanding(sheet: GrowingSpriteSheet, snapshot: WorldSnapshot): Promise<void> {
-  const { looks, nations } = standingArt(snapshot);
-  await Promise.all([sheet.growLooks(looks), sheet.growVehicles(nations)]);
+  const { looks, vehicles } = standingArt(snapshot);
+  await Promise.all([sheet.growLooks(looks), sheet.growVehicles(vehicles)]);
 }
 
 /** {@link growStanding} beside a world that draws already: a failed load is reported. */
 export function showStanding(sheet: GrowingSpriteSheet, snapshot: WorldSnapshot): void {
-  const { looks, nations } = standingArt(snapshot);
+  const { looks, vehicles } = standingArt(snapshot);
   showLooks(sheet, looks);
-  showVehicles(sheet, nations);
+  showVehicles(sheet, vehicles);
 }
 
-function standingArt(snapshot: WorldSnapshot): { looks: Set<number>; nations: Set<number> } {
-  const nations = new Set<number>();
+function standingArt(snapshot: WorldSnapshot): { looks: Set<number>; vehicles: VehicleArt[] } {
+  const vehicles: VehicleArt[] = [];
   for (const entity of entitiesWith(snapshot, 'Vehicle')) {
-    const nation = vehicleTribeOf(entity);
-    if (nation !== undefined) nations.add(nation);
+    const art = vehicleArtOf(entity);
+    if (art !== undefined) vehicles.push(art);
   }
-  return { looks: standingLooks(snapshot), nations };
+  return { looks: standingLooks(snapshot), vehicles };
 }
 
 /**
@@ -88,15 +97,16 @@ export function restoreRemembered(
 ): void {
   renderer.restoreFogMemory(memory);
   const looks = new Set<number>();
-  const nations = new Set<number>();
+  const vehicles: VehicleArt[] = [];
   for (const { statics } of memory.memories) {
     for (const ghost of statics.ghosts) {
       if (ghost.kind === 'building' && ghost.look !== undefined) looks.add(ghost.look);
-      if (ghost.kind === 'vehicle' && ghost.tribe !== undefined) nations.add(ghost.tribe);
+      const art = ghost.kind === 'vehicle' ? vehicleArt(ghost.tribe, ghost.typeId) : undefined;
+      if (art !== undefined) vehicles.push(art);
     }
   }
   showLooks(sheet, looks);
-  showVehicles(sheet, nations);
+  showVehicles(sheet, vehicles);
 }
 
 /** Load the art of `looks` into `sheet`, which then draws them; a failed load is reported and the houses
@@ -107,11 +117,11 @@ export function showLooks(sheet: GrowingSpriteSheet, looks: Iterable<number>): v
     .catch((error: unknown) => diag.warn('content', `building art did not load (${String(error)})`));
 }
 
-/** Load the vehicles of `tribes` into `sheet`, which then draws them; a failed load is reported and they
- *  keep the base people's look. */
-function showVehicles(sheet: GrowingSpriteSheet, tribes: Iterable<number>): void {
+/** Load the art of `vehicles` into `sheet`, which then draws them; a failed load is reported and they keep
+ *  the base people's look. */
+function showVehicles(sheet: GrowingSpriteSheet, vehicles: Iterable<VehicleArt>): void {
   sheet
-    .growVehicles(tribes)
+    .growVehicles(vehicles)
     .catch((error: unknown) => diag.warn('content', `vehicle art did not load (${String(error)})`));
 }
 
@@ -129,7 +139,7 @@ export function bindArtGrowth(
   return (events) => {
     let snap: WorldSnapshot | undefined;
     const looks: number[] = [];
-    const nations: number[] = [];
+    const vehicles: VehicleArt[] = [];
     for (const event of events) {
       if (
         event.kind !== 'buildingPlaced' &&
@@ -141,11 +151,11 @@ export function bindArtGrowth(
       const entity = entityById(snap, event.entity);
       if (entity === undefined) continue;
       const look = houseOf(entity)?.look;
-      const nation = vehicleTribeOf(entity);
+      const art = vehicleArtOf(entity);
       if (look !== undefined) looks.push(look);
-      if (nation !== undefined) nations.push(nation);
+      if (art !== undefined) vehicles.push(art);
     }
     if (looks.length > 0) showLooks(sheet, looks);
-    if (nations.length > 0) showVehicles(sheet, nations);
+    if (vehicles.length > 0) showVehicles(sheet, vehicles);
   };
 }

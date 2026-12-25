@@ -1,5 +1,6 @@
 import type { ContentIr } from '@open-northland/content/ir/rows';
 import type { GrowingSpriteSheet } from '@open-northland/content/sprite-sheet/index';
+import type { VehicleArt } from '@open-northland/content/vehicle-gfx/index';
 import type {
   FogGhost,
   PlayedJobOf,
@@ -26,9 +27,13 @@ const house = (id: number, look: number): Ent => ({
   id,
   components: { Building: { buildingType: 1, look } },
 });
+const SHIP = 3;
 const FRANK = 2;
 const SARACEN = 4;
-const ship = (id: number, tribe: number): Ent => ({ id, components: { Vehicle: { vehicleType: 3, tribe } } });
+const ship = (id: number, tribe: number): Ent => ({
+  id,
+  components: { Vehicle: { vehicleType: SHIP, tribe } },
+});
 const snapshot = snapshotOf([
   house(5, PLACED_LOOK),
   house(6, UPGRADED_LOOK),
@@ -37,19 +42,21 @@ const snapshot = snapshotOf([
   ship(10, SARACEN),
 ]);
 
-/** A sheet that notes the looks and nations it is asked to draw. */
+const shipOf = (tribe: number): VehicleArt => ({ tribe, vehicleType: SHIP });
+
+/** A sheet that notes the looks and vehicles it is asked to draw. */
 function askedSheet() {
   const looks: number[][] = [];
-  const nations: number[][] = [];
+  const vehicles: VehicleArt[][] = [];
   const sheet = {
     growLooks: async (wanted: Iterable<number>) => void looks.push([...wanted]),
-    growVehicles: async (wanted: Iterable<number>) => void nations.push([...wanted]),
+    growVehicles: async (wanted: Iterable<VehicleArt>) => void vehicles.push([...wanted]),
   } as unknown as GrowingSpriteSheet;
-  return { sheet, looks, nations };
+  return { sheet, looks, vehicles };
 }
 
 it('loads the look of each house placed or upgraded, and the nation of each vehicle created', () => {
-  const { sheet, looks, nations } = askedSheet();
+  const { sheet, looks, vehicles } = askedSheet();
   const onEvents = bindArtGrowth(sheet, () => snapshot);
   const events = [
     { kind: 'buildingPlaced', entity: 5 },
@@ -61,14 +68,14 @@ it('loads the look of each house placed or upgraded, and the nation of each vehi
   onEvents(events);
   onEvents([]);
   expect(looks).toEqual([[PLACED_LOOK, UPGRADED_LOOK]]);
-  expect(nations).toEqual([[FRANK]]);
+  expect(vehicles).toEqual([[shipOf(FRANK)]]);
 });
 
 it('loads every look and nation that stands in a world as it opens', async () => {
-  const { sheet, looks, nations } = askedSheet();
+  const { sheet, looks, vehicles } = askedSheet();
   await growStanding(sheet, snapshot);
   expect(looks).toEqual([[PLACED_LOOK, UPGRADED_LOOK]]);
-  expect(nations).toEqual([[FRANK, SARACEN]]);
+  expect(vehicles).toEqual([[shipOf(FRANK), shipOf(SARACEN)]]);
 });
 
 it("folds the people of a presentation pack's sheet through the content when the sheet folds none", async () => {
@@ -114,9 +121,9 @@ it('loads what every seat of a save remembers, though the renderer holds each un
   };
   const fog = new FogMemories(NODE_WIDTH);
   const renderer = { restoreFogMemory: (memory: ViewerFogMemory) => fog.restore(memory) };
-  const { sheet, looks, nations } = askedSheet();
+  const { sheet, looks, vehicles } = askedSheet();
   restoreRemembered(renderer, sheet, saved);
   expect(looks).toEqual([[WONDER_LOOK]]);
-  expect(nations).toEqual([[SARACEN, FRANK]]);
+  expect(vehicles).toEqual([[shipOf(SARACEN), shipOf(FRANK)]]);
   expect(fog.saved()).toEqual(saved);
 });

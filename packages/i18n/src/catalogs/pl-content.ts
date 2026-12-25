@@ -634,7 +634,7 @@ export const plContent = {
     'vehicle-warship-nations': {
       title: 'Okręty wojenne wszystkich nacji',
       summary:
-        'Okręt wojenny każdej nacji stoi przy jednym brzegu, od góry: wikingów, Franków, Bizancjum, Saracenów i Egiptu. Wikingowie pływają drakkarem, który jest szybszy i wytrzymalszy, mieści więcej pasażerów i ma więcej łuczników strzelających z pokładu; okręt Egiptu wygląda jak saraceński.',
+        'Okręt wojenny każdej nacji stoi przy jednym brzegu, od góry: wikingów, Franków, Bizancjum, Saracenów i Egiptu. Wikingowie pływają drakkarem, który jest szybszy i wytrzymalszy, mieści więcej pasażerów i ma więcej łuczników strzelających z pokładu; okręty pozostałych nacji też mają własny wygląd.',
     },
     'vehicle-ships': {
       title: 'Statek przez cieśninę',

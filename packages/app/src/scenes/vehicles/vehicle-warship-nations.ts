@@ -7,9 +7,9 @@ import type { SceneDefinition } from '../types.js';
 
 /**
  * Every nation's warship moored at one shore, top to bottom viking, frank, byzantine, saracen, egyptian.
- * The browser view is the check that the vikings sail the drakkar and the other four the lateen-sailed
- * warship, Egypt's drawn as the saracen one (docs/DATA-PACK.md); the ships seat what their nation's
- * departures from the type give, the drakkar 29 passengers where the served pack says so.
+ * The browser view is the check that the vikings sail the drakkar and each of the other four a warship of
+ * its own (docs/DATA-PACK.md); the ships seat what their nation's departures from the type give, the
+ * drakkar 29 passengers where the served pack says so.
  */
 
 const MAP_W = 24;

@@ -209,9 +209,11 @@ The pack's vehicles differ from the original's too:
   even pace), holds a quarter more hit points, seats 29 and its commander and lets 20 bowmen shoot from
   its deck ([VEHICLES.md](formats/VEHICLES.md#type-table-datalogicvehicletypesini)). Every other
   tribe's warship keeps the type's values.
-- Egypt (tribe 7) draws and animates the Saracen warship: `rules/types/vehiclestype/jobgraphics.ini`
-  and the `[gfxanimatomic]` records of `rules/map-animations/animations.ini` hold Egyptian copies of the
-  Saracen records for job 52, whose walk records Egypt already shares. The drakkar's longship frames stay the Vikings' own.
+- Every nation draws a warship and a trade ship of its own: the Vikings keep the drakkar's longship
+  frames as their warship, and the other nine have a library each,
+  `Data/engine2d/bin/bobs/ls_ship_<nation>_<war|trade>.bmd` with its shadow in `..._s.bmd`, bound by the
+  records of vehicles 3 and 4 in `rules/types/vehiclestype/jobgraphics.ini` and of jobs 52 and 53 in
+  `rules/map-animations/animations.ini`.
 
 ## Monster tribes
 

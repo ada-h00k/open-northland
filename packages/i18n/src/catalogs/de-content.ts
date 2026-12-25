@@ -637,7 +637,7 @@ export const deContent = {
     'vehicle-warship-nations': {
       title: 'Kriegsschiffe aller Völker',
       summary:
-        'Das Kriegsschiff jedes Volkes liegt am selben Ufer vor Anker, von oben: Wikinger, Franken, Byzantiner, Sarazenen und Ägypter. Die Wikinger segeln den Drakkar, der schneller und robuster ist, mehr Plätze hat und mehr Bogenschützen von Deck schießen lässt; das ägyptische Kriegsschiff sieht aus wie das sarazenische.',
+        'Das Kriegsschiff jedes Volkes liegt am selben Ufer vor Anker, von oben: Wikinger, Franken, Byzantiner, Sarazenen und Ägypter. Die Wikinger segeln den Drakkar, der schneller und robuster ist, mehr Plätze hat und mehr Bogenschützen von Deck schießen lässt; auch die Schiffe der anderen Völker haben jeweils ihr eigenes Aussehen.',
     },
     'vehicle-ships': {
       title: 'Ein Schiff durch die Meerenge',

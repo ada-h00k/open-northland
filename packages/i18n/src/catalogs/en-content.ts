@@ -636,7 +636,7 @@ export const enContent = {
     'vehicle-warship-nations': {
       title: 'Warships of every nation',
       summary:
-        "Each nation's warship lies moored at one shore, from the top: Viking, Frankish, Byzantine, Saracen and Egyptian. The Vikings sail the drakkar, faster and sturdier, with more seats and more bowmen shooting from its deck; Egypt's warship looks like the Saracen one.",
+        "Each nation's warship lies moored at one shore, from the top: Viking, Frankish, Byzantine, Saracen and Egyptian. The Vikings sail the drakkar, faster and sturdier, with more seats and more bowmen shooting from its deck; each of the others has a look of its own too.",
     },
     'vehicle-ships': {
       title: 'A ship across the strait',

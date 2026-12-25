@@ -53,7 +53,7 @@ import {
   buildTrunkBinding,
 } from '../resource-gfx/index.js';
 import { buildHumanBindings, type GoodRef, venomGoodTypes } from '../settler-gfx/index.js';
-import { loadVehicleSheet } from '../vehicle-gfx/index.js';
+import { loadVehicleSheet, type VehicleArt } from '../vehicle-gfx/index.js';
 import { loadBuildingSheet, type WorldLooks } from './buildings.js';
 import { loadCharacters } from './characters.js';
 import { humanPaletteLut, recolourRows } from './human-palettes.js';
@@ -111,8 +111,8 @@ export interface GrowingSpriteSheet {
   readonly sheet: WorldSpriteSheet;
   /** Load `tribe`'s settler looks and vehicles into {@link sheet}; resolves once they draw. */
   grow(tribe: number): Promise<void>;
-  /** Load the vehicles of the `tribes` whose own {@link sheet} does not draw yet; resolves once they do. */
-  growVehicles(tribes: Iterable<number>): Promise<void>;
+  /** Load the vehicles {@link sheet} does not draw yet; resolves once they draw. */
+  growVehicles(vehicles: Iterable<VehicleArt>): Promise<void>;
   /** Load the art of the `looks` {@link sheet} does not draw yet, a yard's with its nation's vehicles;
    *  resolves once they draw. */
   growLooks(looks: Iterable<number>): Promise<void>;
@@ -292,7 +292,7 @@ export async function loadGrowingHumanSpriteSheet(
       ? { palette: lut, ...(characters !== undefined ? { cartDrive: CART_DRIVE } : {}) }
       : {}),
   };
-  const growVehicles = (wanted: Iterable<number>): Promise<void> =>
+  const growVehicles = (wanted: Iterable<VehicleArt>): Promise<void> =>
     vehicles.grow(wanted, () => {
       Object.assign(families, vehicles.families);
       growth.revision++;
@@ -305,22 +305,25 @@ export async function loadGrowingHumanSpriteSheet(
     Object.assign(families, buildings.families);
     growth.revision++;
   };
-  /** The nations whose vehicles the yards among `wanted` rise as. */
-  const yardNations = (wanted: readonly number[]): number[] =>
+  /** The vehicles the yards among `wanted` rise as. */
+  const yardVehicles = (wanted: readonly number[]): VehicleArt[] =>
     wanted.flatMap((look) => {
       const source = buildings.sources[look];
-      const launches = vehicles.binding.vehicleYards?.vehicleByHouse;
-      return source === undefined || launches?.[source.typeId] === undefined ? [] : [source.record.tribeId];
+      const vehicleType =
+        source === undefined ? undefined : vehicles.binding.vehicleYards?.vehicleByHouse[source.typeId];
+      return source === undefined || vehicleType === undefined
+        ? []
+        : [{ tribe: source.record.tribeId, vehicleType }];
     });
   return {
     sheet,
     growVehicles,
     async grow(tribe) {
-      await Promise.all([growCharacters(tribe), growVehicles([tribe])]);
+      await Promise.all([growCharacters(tribe), growVehicles([{ tribe }])]);
     },
     async growLooks(looks) {
       const wanted = [...looks];
-      await Promise.all([growBuildings(wanted), growVehicles(yardNations(wanted))]);
+      await Promise.all([growBuildings(wanted), growVehicles(yardVehicles(wanted))]);
     },
   };
 }
