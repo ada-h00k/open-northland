@@ -200,7 +200,7 @@ The pack's goods differ from the original's too:
   the goods it is built from, roof tiles and ornaments among them. Two keys of a `[logichousetype]` record
   make a house a market: `logicmarket <purse> <buy %> <sell floor %> <buy ceiling %> <recovery seconds>`, here
   `2000 300 40 250 600`, and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it trades,
-  which also needs a `logicstock` line; a good with 0 for `sellable`, here iron and gold, may only be bought.
+  which also needs a `logicstock` line; a good with 0 for `sellable`, here iron, gold and mushrooms, may only be bought.
   A sale earns the good's trade value and a purchase spends it; `depth` units sold past the balance halve the
   price. The numbers and the picture are this project's own.
 - Every workshop (`logicmaintype 3`) holds half the original's output on each `logicstock <good> <cap> 0`

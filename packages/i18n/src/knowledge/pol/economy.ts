@@ -1036,7 +1036,7 @@ export const ECONOMY: ArticleGroup = {
         {
           list: [
             'Tylko Saraceni budują [[building:work_bazaar|Bazar]]. Potrzebują do niego Kupca oraz [[good:tile|Dachówek]] i [[good:ornament|Marmuru]]. Pracuje w nim do {{market.merchants}} Kupców i {{market.carriers}} Tragarzy.',
-            'W panelu Bazaru wybierz przy każdym towarze Sprzedaż albo Kupno. Żelazo i Złoto można tylko kupić. Tragarze zwożą z magazynów towary na sprzedaż i odnoszą kupione.',
+            'W panelu Bazaru wybierz przy każdym towarze Sprzedaż albo Kupno. Żelazo, Złoto i Grzyby można tylko kupić. Tragarze zwożą z magazynów towary na sprzedaż i odnoszą kupione.',
             'Sprzedaż daje wartość handlu, a Kupcy sami wydają ją na wybrane towary. Bazar mieści jej najwyżej {{market.purse}}. Kupno kosztuje {{market.buyPct}}% ceny sprzedaży, więc sprzedawaj to, czego masz za dużo. Surowce, które na mapie się kończą, są warte więcej niż Pszenica i Zioła z pola.',
             'Ceny są wspólne dla wszystkich twoich Bazarów. Każda sprzedana sztuka obniża cenę towaru, a każda kupiona podnosi. Gdy przestaniesz nim handlować, cena wraca do zwykłej: po {{market.recovery}} różnica jest mniej więcej trzy razy mniejsza.',
             'Kupcy nie sprzedają poniżej {{market.floorPct}}% zwykłej ceny i nie kupują powyżej {{market.ceilingPct}}%. Najwięcej zarobisz, sprzedając kilka różnych towarów naraz.',
