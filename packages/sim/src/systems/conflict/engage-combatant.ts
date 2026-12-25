@@ -247,7 +247,7 @@ function fight(
       return;
     }
     if (
-      pullsUpToThrow(carried.thrown, dist) &&
+      pullsUpToThrow(world, terrain, here, target, carried.thrown, dist) &&
       pullUpInReach(world, ctx, terrain, slots, e, here, target, carried.thrown)
     ) {
       return;

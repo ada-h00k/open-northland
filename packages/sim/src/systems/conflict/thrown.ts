@@ -1,24 +1,58 @@
 import type { ContentSet, EquipThrown } from '@open-northland/data';
-import { Building, Equipment, Palisade, ThrowCooldown, Vehicle } from '../../components/index.js';
+import {
+  Building,
+  Equipment,
+  Palisade,
+  PathFollow,
+  PathRoute,
+  ThrowCooldown,
+  Vehicle,
+} from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
+import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { applyEquipWear, wearStepOf } from '../equipment/index.js';
 import { heldJobOf, isFighter, isSoldierJob, WEAPON_MAIN_TYPE } from '../readviews/index.js';
+import { hexNodeDistance } from '../spatial/metric.js';
+import { entityNode } from '../spatial/nodes.js';
 import { type WeaponBand, withinBand } from './weapon-band.js';
 import { armedWith } from './weapons.js';
 
 /**
- * Map points inside a thrown good's reach a walking thrower lets his target come before he pulls up, so a
- * target walking away is still in reach when he has stopped. Our approximation.
+ * Map points inside a thrown good's reach a walking thrower lets a target walking off come before he pulls
+ * up, so it is still in reach when he has stopped. Our approximation.
  */
 const PULL_UP_MARGIN = 2;
 
-/** Whether a walking thrower `dist` map points off his target stops now to throw `thrown`. */
-export function pullsUpToThrow(thrown: EquipThrown, dist: number): boolean {
-  return dist <= Math.max(thrown.minRange, thrown.maxRange - PULL_UP_MARGIN);
+/**
+ * Whether a walking thrower on node `here`, `dist` map points off `target`, stops now to throw `thrown`. He
+ * stops at full reach for a target that stands or comes on: it closes in further during the wind-up, and
+ * the missile would leave his hand with hardly any way to fly.
+ */
+export function pullsUpToThrow(
+  world: World,
+  terrain: TerrainGraph,
+  here: NodeId,
+  target: Entity,
+  thrown: EquipThrown,
+  dist: number,
+): boolean {
+  if (dist <= Math.max(thrown.minRange, thrown.maxRange - PULL_UP_MARGIN)) return true;
+  return dist <= thrown.maxRange && !walksOff(world, terrain, here, target);
+}
+
+/** Whether the step `target` is on brings it no nearer to node `here`. */
+function walksOff(world: World, terrain: TerrainGraph, here: NodeId, target: Entity): boolean {
+  const follow = world.tryGet(target, PathFollow);
+  if (follow === undefined) return false;
+  const stops = world.tryGet(target, PathRoute)?.nodes;
+  const to = stops?.[follow.index];
+  if (to === undefined) return false;
+  const from = stops?.[follow.index - 1] ?? entityNode(world, terrain, target);
+  return hexNodeDistance(terrain, here, to) >= hexNodeDistance(terrain, here, from);
 }
 
 /** A carried good its bearer can throw now. */

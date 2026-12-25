@@ -6,14 +6,24 @@ import {
   ensureEquipment,
   Health,
   isRooted,
+  MoveGoal,
   Owner,
   Position,
   Projectile,
   writeEquipSlot,
 } from '../../../src/components/index.js';
+import { contentIndex } from '../../../src/core/content-index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
-import { readyThrow, spendThrow, takesGrantedThrow } from '../../../src/systems/conflict/thrown.js';
+import type { TerrainGraph } from '../../../src/nav/terrain/index.js';
+import {
+  pullsUpToThrow,
+  readyThrow,
+  spendThrow,
+  takesGrantedThrow,
+} from '../../../src/systems/conflict/thrown.js';
+import { hexNodeDistance } from '../../../src/systems/spatial/metric.js';
+import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { addSettlerOfTribe } from '../../fixtures/settler.js';
@@ -62,6 +72,7 @@ const IN_BAND_CELLS = 2;
 /** The next cell is two map points off, further than the sword reaches and nearer than a throw. */
 const TOO_NEAR_CELLS = 1;
 const FAR_CELLS = 30;
+const WALK_UP_TICKS = 600;
 const SWORD_REACH = { minRange: 1, maxRange: 1 };
 
 function content(fallbackClip = false): ContentSet {
@@ -218,6 +229,18 @@ function throwerAt(
   return e;
 }
 
+/** An enemy on cell `from` under way to cell `to`. */
+function walkerAt(sim: Simulation, from: number, to: number): Entity {
+  const e = fighterAt(sim, from, FRANK, IDLE);
+  if (to !== from) sim.world.add(e, MoveGoal, { cell: terrainOf(sim).nodeAt(2 * to, 0) });
+  return e;
+}
+
+function terrainOf(sim: Simulation): TerrainGraph {
+  if (sim.terrain === undefined) throw new Error('the sim has no terrain');
+  return sim.terrain;
+}
+
 function shots(sim: Simulation): number {
   return [...sim.world.query(Projectile)].length;
 }
@@ -345,6 +368,46 @@ describe('a thrown good', () => {
     for (let i = 0; i < AXE_COOLDOWN_SECONDS * TICKS_PER_SECOND; i++) sim.step();
     expect(ready(JAVELIN_MIN)).toBe(AXE);
     expect(ready(JAVELIN_MAX)).toBeUndefined();
+  });
+
+  /** Map points between a thrower walking up and his enemy as the axe leaves his hand. */
+  function looseDistance(enemyFrom: number, enemyTo: number): number {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(40, 1) });
+    const thrower = throwerAt(sim, 0, HUMAN_PLAYER, [AXE]);
+    const target = walkerAt(sim, enemyFrom, enemyTo);
+    expect(stepUntilLoosed(sim, 1, WALK_UP_TICKS)).toBe(1);
+    const terrain = terrainOf(sim);
+    return hexNodeDistance(
+      terrain,
+      entityNode(sim.world, terrain, thrower),
+      entityNode(sim.world, terrain, target),
+    );
+  }
+
+  it('leaves the hand of a thrower walking up while an enemy who stands or comes on is still far', () => {
+    expect(looseDistance(8, 8)).toBe(AXE_MAX);
+    // The enemy covers two points during the wind-up.
+    expect(looseDistance(12, 0)).toBe(AXE_MAX - 2);
+  });
+
+  it('is held back at full reach only from an enemy walking off', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(40, 1) });
+    const terrain = terrainOf(sim);
+    const middle = 20;
+    const thrown = contentIndex(sim.content).goods.get(AXE)?.equip?.thrown;
+    if (thrown === undefined) throw new Error('the axe is not thrown');
+    const pullsUp = (target: Entity, dist: number): boolean =>
+      pullsUpToThrow(sim.world, terrain, terrain.nodeAt(0, 0), target, thrown, dist);
+    const standing = walkerAt(sim, middle, middle);
+    const coming = walkerAt(sim, middle, 0);
+    const leaving = walkerAt(sim, middle, 39);
+    for (let i = 0; i < TICKS_PER_SECOND; i++) sim.step();
+
+    expect(pullsUp(standing, AXE_MAX)).toBe(true);
+    expect(pullsUp(coming, AXE_MAX)).toBe(true);
+    expect(pullsUp(coming, AXE_MAX + 1)).toBe(false);
+    expect(pullsUp(leaving, AXE_MAX)).toBe(false);
+    expect(pullsUp(leaving, AXE_MIN)).toBe(true);
   });
 
   it('stays in the bag when the enemy is nearer than its band', () => {
