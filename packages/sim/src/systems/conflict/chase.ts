@@ -662,8 +662,12 @@ function routeEndsWithin(
   return end !== undefined && hexNodeDistance(terrain, end, node) <= radius;
 }
 
-/** Where a march on `target` leads: the nearest open face of a building, taken or not, or the unit's own
- *  node, which routing ends the way beside. Null when it lies off our bank. */
+/** The claims of a man far off, who holds no place at the target yet. */
+const NO_CLAIMS: OwnClaims = { goal: undefined, standingOn: undefined };
+
+/** Where a march on `target` leads: the nearest open face of a building, taken or not. For a unit the nearest
+ *  open node the weapon strikes it from, over a wall too, but its own node for a man who has to stand beside
+ *  it, which routing ends the way beside. Null when it lies off our bank. */
 function frontNode(
   terrain: TerrainGraph,
   slots: MeleeSlots,
@@ -672,7 +676,11 @@ function frontNode(
   weapon: ApproachBand,
   onOurBank: (cell: NodeId) => boolean,
 ): NodeId | null {
-  if (target.body === null || target.body.length === 0) return onOurBank(target.node) ? target.node : null;
+  if (target.body === null || target.body.length === 0) {
+    const beside = weapon.contact && weapon.maxRange <= 1 && slots.isOpen(target.node);
+    if (beside) return onOurBank(target.node) ? target.node : null;
+    return nearestFreeInBand(terrain, here, target.node, weapon, slots, NO_CLAIMS, onOurBank).open;
+  }
   const faces = slots.encircleCells(target.entity, target.body, weapon);
   const open = (cell: NodeId): boolean => slots.isOpen(cell) && onOurBank(cell);
   return nearestOpenAndFree(terrain, faces, here, open, () => false).open;

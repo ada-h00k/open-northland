@@ -270,7 +270,8 @@ export const UnreachableGoals = defineComponent<{ entries: readonly UnreachableG
  * blockers, and `reroutes` tallies the windows; after `OBSTRUCTED_MAX_REROUTES` the walk stands down
  * entirely, leaving whoever owns the goal to re-decide. `hold` is the windows still waited out on the kept
  * route before asking again: a reroute that found the route already walked sets it to the tally so far,
- * so the asks of a body wedged in a crowd thin out at a doubling interval.
+ * so the asks of a body wedged in a crowd thin out at a doubling interval. `wedged` marks a man in a fight
+ * whose walk stood down: until he walks again he strikes from where he is.
  */
 export const Obstructed = defineComponent<{
   ticks: number;
@@ -278,6 +279,7 @@ export const Obstructed = defineComponent<{
   hold: number;
   x: Fixed;
   y: Fixed;
+  wedged?: true | undefined;
 }>('Obstructed', 'movement', { simOnly: true });
 
 /**

@@ -130,22 +130,38 @@ describe('idle-spacing (de-stack) drive', () => {
     expect(anchorOf(s, mover)).toEqual(tileOf(s, mover));
   });
 
+  /** A guard routing stood in on `beside`, for a post another holds. */
+  function stoodIn(s: Simulation, beside: { x: number; y: number }, post: { x: number; y: number }): Entity {
+    const e = guardAt(s, beside.x, beside.y, post);
+    const goal = s.world.get(e, Stance).anchorCell;
+    const at = s.terrain?.nodeAt(beside.x, beside.y);
+    if (goal === null || at === undefined) throw new Error('setup: a post and a map');
+    s.world.add(e, StandIn, { goal, at });
+    return e;
+  }
+
   it('spreads two DEFEND guards stood in on one node beside a post a third one holds', () => {
     const s = sim();
     const post = { x: 4, y: 3 };
     const beside = { x: 5, y: 3 };
     guardAt(s, post.x, post.y, post);
-    const [first, second] = [guardAt(s, beside.x, beside.y, post), guardAt(s, beside.x, beside.y, post)];
-    for (const e of [first, second]) {
-      const goal = s.world.get(e, Stance).anchorCell;
-      const at = s.terrain?.nodeAt(beside.x, beside.y);
-      if (goal === null || at === undefined) throw new Error('setup: a post and a map');
-      s.world.add(e, StandIn, { goal, at });
-    }
+    const [first, second] = [stoodIn(s, beside, post), stoodIn(s, beside, post)];
     s.run(200);
     expect(tileOf(s, first)).toEqual(beside);
     expect(tileOf(s, second)).not.toEqual(beside);
     expect(anchorOf(s, second)).toEqual(post);
+  });
+
+  it('leaves a guard stood in on the node of an idle civilian there, where routing would send it again', () => {
+    const s = sim();
+    const post = { x: 4, y: 3 };
+    const beside = { x: 5, y: 3 };
+    idleWoodcutter(s, beside.x, beside.y);
+    guardAt(s, post.x, post.y, post);
+    const guard = stoodIn(s, beside, post);
+    s.run(20);
+    expect(s.world.has(guard, PathFollow)).toBe(false);
+    expect(tileOf(s, guard)).toEqual(beside);
   });
 
   it('keeps the post of a DEFEND guard stacked away from it: walking back there is the combat pass', () => {

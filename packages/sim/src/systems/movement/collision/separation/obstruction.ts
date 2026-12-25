@@ -1,4 +1,5 @@
 import {
+  Engagement,
   EVERY_PLAYER,
   MoveGoal,
   Obstructed,
@@ -10,7 +11,7 @@ import { type Fixed, fx, ULP } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { nodeOfPosition } from '../../../../nav/halfcell.js';
 import { nearestUnblockedNode } from '../../../../nav/nearest.js';
-import type { TerrainGraph } from '../../../../nav/terrain/index.js';
+import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { HALF_ROW, worldDistance } from '../../../../nav/world-metric.js';
 import type { SystemContext } from '../../../context.js';
 import { buildingDoorwayNodes, dynamicBlockOverlay } from '../../../footprint/index.js';
@@ -56,9 +57,9 @@ function restartWindow(
 /**
  * Maintain a firm mover's grind window after collision resolution; soft movers never grind. In its own
  * calm zone (`ghost`), without a post or firm mover in reach (`firmNear`), turning on a started leg
- * (`legCost`, PathFollow's), or held in place, it clears the window. Otherwise each low-progress window asks for a route
- * around the blockers unless a hold is still being waited out, and a bounded run of windows drops the
- * whole navigation goal and rests the walker beside them.
+ * (`legCost`, PathFollow's), or held in place, it clears the window. Otherwise each low-progress window asks
+ * for a route around the blockers unless a hold is still being waited out, and a bounded run of windows drops
+ * the whole navigation goal: the walker rests beside them, one in a fight strikes from where it is.
  */
 export function updateObstruction(
   world: World,
@@ -89,6 +90,11 @@ export function updateObstruction(
       x: position.x,
       y: position.y,
     });
+  if (obstruction.wedged === true) {
+    obstruction.wedged = undefined;
+    obstruction.reroutes = 0;
+    restartWindow(world, entity, obstruction);
+  }
   obstruction.ticks += 1;
   const sinceAnchor = worldDistance(obstruction.x, obstruction.y, position.x, position.y);
   const pacedFloor = legCost > 0 ? fx.div(HALF_ROW, fx.fromInt(legCost * 3)) : OBSTRUCTED_PROGRESS_FLOOR;
@@ -101,9 +107,14 @@ export function updateObstruction(
   if (obstruction.ticks < OBSTRUCTED_REROUTE_TICKS) return;
 
   if (obstruction.reroutes >= OBSTRUCTED_MAX_REROUTES) {
+    const given = world.tryGet(entity, MoveGoal)?.cell;
     clearNavState(world, entity);
+    if (world.has(entity, Engagement)) {
+      obstruction.wedged = true;
+      return;
+    }
     world.remove(entity, Obstructed);
-    restNearby(world, ctx, terrain, entity, position);
+    restNearby(world, ctx, terrain, entity, position, given);
     return;
   }
   if (obstruction.hold > 0) {
@@ -124,13 +135,14 @@ function isTurning(world: World, entity: Entity): boolean {
 }
 
 /** Send a walker that gave its walk up to the free node nearest it, so it rests neither between two nodes nor
- *  on another body's. */
+ *  on another body's. One that gave up on that very node, `given`, stays where it is. */
 function restNearby(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   entity: Entity,
   position: { x: Fixed; y: Fixed },
+  given?: NodeId,
 ): void {
   const here = nodeOfPosition(position.x, position.y);
   if (!terrain.inBounds(here.hx, here.hy)) return;
@@ -141,7 +153,7 @@ function restNearby(
     avoid: buildingDoorwayNodes(world, ctx, terrain),
     sealedFallback: true,
   });
-  if (rest !== null) world.add(entity, MoveGoal, { cell: rest });
+  if (rest !== null && rest !== given) world.add(entity, MoveGoal, { cell: rest });
 }
 
 /**

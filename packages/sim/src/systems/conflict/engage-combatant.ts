@@ -14,6 +14,7 @@ import {
   isRooted,
   MoveGoal,
   NeedOrder,
+  Obstructed,
   Owner,
   PathFollow,
   PathRoute,
@@ -198,7 +199,8 @@ function fight(
   pass.specs ??= new EngagementSpecs(world, ctx, terrain, index);
   const specs = pass.specs;
   const spec = specs.forUnit(e, here, stance, attacker, weapon);
-  const moving = travelling && !arrivedAtGoal(world, e, terrain);
+  // One rooted on his way stands where he is, whatever goal he keeps.
+  const moving = travelling && !isRooted(world, e, ctx.tick) && !arrivedAtGoal(world, e, terrain);
   const found = resolveTarget(world, ctx, terrain, pass, e, here, spec, weapon, moving, travelling);
   if (found === null) {
     // Nothing to strike yet, but a fight near enough to stand to still gets it up. A guard's walk back to
@@ -238,6 +240,7 @@ function fight(
   const carried = stance.post === null ? readyThrow(world, ctx, e, target, dist, weapon) : null;
   if (carried !== null) {
     if (!moving) {
+      if (stepsToOwnStand(world, ctx, terrain, slots, e, here, target, carried.thrown)) return;
       turnToStrike(world, terrain, e, combatTargetNode(world, ctx, terrain, here, target));
       standInFight(world, ctx, e, owned);
       startThrow(world, ctx, attacker, e, target, carried.goodType, carried.thrown);
@@ -501,7 +504,7 @@ function pullUpInReach(
 }
 
 /** Send a fighter with a body about to strike `target` to a node of his own first ({@link ownStand}). Answers
- *  whether he walks; one rooted to the spot strikes from where he is. */
+ *  whether he walks; one rooted to the spot or wedged between bodies strikes from where he is. */
 function stepsToOwnStand(
   world: World,
   ctx: SystemContext,
@@ -510,10 +513,10 @@ function stepsToOwnStand(
   e: Entity,
   here: NodeId,
   target: Entity,
-  weapon: ArmedWith,
+  weapon: WeaponBand,
 ): boolean {
-  if (!hasBodyCollision(world, ctx.content, e) || world.has(e, Rider) || isRooted(world, e, ctx.tick))
-    return false;
+  if (!hasBodyCollision(world, ctx.content, e) || world.has(e, Rider)) return false;
+  if (isRooted(world, e, ctx.tick) || world.tryGet(e, Obstructed)?.wedged === true) return false;
   const stand = ownStand(world, terrain, slots, e, here, (cell) =>
     withinBand(weapon, hexNodeDistance(terrain, cell, combatTargetNode(world, ctx, terrain, cell, target))),
   );

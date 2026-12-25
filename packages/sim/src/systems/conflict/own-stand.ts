@@ -12,8 +12,8 @@ const OWN_STAND_RADIUS = 2;
  * Where a fighter at rest on `here` steps before he strikes, or null when he may strike from where he stands.
  * Two bodies never rest on one node and nobody strikes from between two: one stopped halfway takes `here`,
  * and one on the node of a body with the better claim ({@link MeleeSlots.yieldsNode}) the nearest free node
- * from which `strikes` holds, else the nearest free one. Null too when nothing near is free, so a man hemmed
- * in fights on.
+ * from which `strikes` holds, else the nearest free one. Null too when nothing near is free or a wall
+ * stands on `here`, so a man hemmed in fights on.
  */
 export function ownStand(
   world: World,
@@ -24,7 +24,7 @@ export function ownStand(
   strikes: (cell: NodeId) => boolean,
 ): NodeId | null {
   if (slots.yieldsNode(e, here)) return freeNodeNear(terrain, slots, e, here, undefined, strikes);
-  return onNodeCentre(world, e) ? null : here;
+  return onNodeCentre(world, e) || !slots.isOpen(here) ? null : here;
 }
 
 /** The free node nearest `here` by rings, then in ring order, that `e` walks to directly, one that `suits`

@@ -4,6 +4,7 @@ import {
   AnimalForm,
   AttackOrder,
   Building,
+  CurrentAtomic,
   Engagement,
   hasMissionBehaviour,
   isWildlife,
@@ -998,7 +999,11 @@ function lessCrowdedInReach(
   );
   let best: Entity | null = null;
   let bestCrowd = heldCrowd;
+  const blow = world.tryGet(heldTarget, CurrentAtomic)?.effect;
+  const underBlow = blow?.kind === 'attack' && blow.target === self;
   for (const candidate of near) {
+    // The blow would turn him back on the way to one a step off.
+    if (underBlow && candidate.distance > asker.band.maxRange) continue;
     const crowd = crowdingOf(world, ctx, terrain, pass, asker, candidate.entity).occupied;
     if (crowd >= bestCrowd) continue;
     if (

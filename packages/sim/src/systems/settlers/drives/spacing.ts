@@ -5,6 +5,7 @@ import { ringSearch, STAND_SEARCH_CAP } from '../../../nav/ring-search.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { builtHomeType } from '../../family/households.js';
+import { unitWalkBlocks } from '../../movement/collision/standing-posts.js';
 import { moveAnchor } from '../../orders/combat.js';
 import { nearestCell } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
@@ -50,6 +51,7 @@ export function deStackIdle(
  * {@link deStackIdle} for a DEFEND guard, whose hold ends the ladder before the idle tail. Recruits leaving
  * one barracks door fan out this way. A guard off its anchor is left to the combat walk-back, unless it
  * stands where routing stood it in for an anchor others hold: that is its post, and two may be sent to one.
+ * There it makes room for another body alone, as routing does, or it would be dealt the node again.
  * Source basis: authored.
  */
 export function deStackGuard(
@@ -64,7 +66,10 @@ export function deStackGuard(
   const here = terrain.nodeAtClamped(hx, hy);
   const anchor = world.tryGet(e, Stance)?.anchorCell ?? here;
   const stood = world.tryGet(e, StandIn);
-  if (anchor !== here && (stood?.goal !== anchor || stood.at !== here)) return;
+  if (anchor !== here) {
+    if (stood?.goal !== anchor || stood.at !== here) return;
+    if ((unitWalkBlocks(world, ctx.content, terrain).posts[here] ?? 0) < 2) return;
+  }
   deStackIdle(world, ctx, terrain, e, hx, hy, spacing);
 }
 
