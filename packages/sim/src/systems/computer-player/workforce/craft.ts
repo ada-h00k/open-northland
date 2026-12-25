@@ -32,6 +32,7 @@ import { type JoineryRole, joineryRoles } from '../joinery-role.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
 import { bareSoldiersOf } from '../military/fit.js';
 import { seatNeedsShips } from '../sea-route.js';
+import { seatRaisesStormHouse } from '../storm-house.js';
 import { type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 import { type BagUse, bagUseOf } from './bag-users.js';
 import { fleetReserve, shipsWanted } from './craft-fleet.js';
@@ -146,6 +147,7 @@ function nationCraftTraits(world: World, ctx: SystemContext, player: number): re
   if (beer !== undefined && typeAllowed(world, ctx, player, nation, 'good', beer)) traits.push('beer');
   if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
     traits.push('crossbow');
+  if (seatRaisesStormHouse(world, ctx, player)) traits.push('storm');
   return traits;
 }
 

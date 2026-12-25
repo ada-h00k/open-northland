@@ -474,6 +474,18 @@ const TEMPLE_OIL: StockWant = {
   oneIn: 2,
 };
 
+/** The holy oil a seat keeps that may raise the pyramid (authored): the 25 units of one storm and a temple's
+ *  shelf. Boiled from the first druid on, it brings him to the forty works the pyramid opens at, which the
+ *  slower draughts took past game minute 100 on half of eight maps, and the first storm is charged soon
+ *  after the house stands. */
+const STORM_OIL_UNITS = 30;
+
+const STORM_OIL: StockWant = {
+  goods: ['holy_oil'],
+  target: { kind: 'units', units: STORM_OIL_UNITS },
+  oneIn: 2,
+};
+
 /** The Greek fire a Byzantine catapult's yard takes, up to one yard's bill (authored). */
 const CATAPULT_FIRE: StockWant = {
   goods: ['greek_fire'],
@@ -486,8 +498,8 @@ const NATIONAL_BREWS: readonly string[] = ['potion_berserker', 'poison', 'greek_
 
 /** The upper hut's brews for `pct` percent of the soldiers each serves, or for all. Owner ruling: the
  *  nation's own come first and in volume, which is half the druids and the lone one, in turn where it has
- *  two, then the big healing potion and the bark skin. */
-function druidHut(pct?: number): StockCraftPlan {
+ *  two, then the big healing potion and the bark skin. Its `oil` goes ahead of them all. */
+function druidHut(pct?: number, oil: StockWant = TEMPLE_OIL): StockCraftPlan {
   const target: StockTarget = {
     kind: 'bagged',
     ...(pct === undefined ? {} : { pct }),
@@ -495,7 +507,7 @@ function druidHut(pct?: number): StockCraftPlan {
   };
   return {
     wants: [
-      TEMPLE_OIL,
+      oil,
       CATAPULT_FIRE,
       { goods: NATIONAL_BREWS, target, oneIn: 2 },
       { goods: ['potion_heal_big'], target },
@@ -717,7 +729,9 @@ export type NationCraftTrait =
   /** It may brew beer. */
   | 'beer'
   /** It may make crossbows. */
-  | 'crossbow';
+  | 'crossbow'
+  /** It may raise the pyramid (`seatRaisesStormHouse`). */
+  | 'storm';
 
 /** The rows over a seat's plans by each {@link NationCraftTrait} of its nation. A row its difficulty plans
  *  for itself stays. */
@@ -732,6 +746,10 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
   coins: { work_coin_mint: COIN_MINT },
   beer: { work_brewery: TWO_DRINK_BREWERY },
   crossbow: { work_armory_01: CROSSBOW_ARMORY },
+  storm: {
+    work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
+    work_druid_01: druidHut(undefined, STORM_OIL),
+  },
 };
 
 /** The sides whose rows lie over a seat's difficulty plans, and those rows. */

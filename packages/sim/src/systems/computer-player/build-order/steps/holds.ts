@@ -20,6 +20,7 @@ import { everyBuildingOf, homeBuildings, homeSettlers } from '../../../ai-shared
 import type { SystemContext } from '../../../context.js';
 import { buildingEnabled, goodEnabled } from '../../../progression/index.js';
 import { billTablesOf } from '../../../stores/index.js';
+import { homeStockOf } from '../../home-stock.js';
 import { technologyReach } from '../../technology/reach.js';
 import { crewAt, fullCrew, plannedOperators } from '../../workforce/staffing-rows.js';
 import {
@@ -267,6 +268,10 @@ function holdOpen(
       return homeSettlers(world, ctx, player).length < hold.count;
     case 'deadline':
       return militaryWaits(world, ctx, player, hold.leadTicks);
+    case 'stored': {
+      const good = goodTypeByContentId(ctx.content, hold.good);
+      return good !== undefined && !homeStockOf(world, ctx, player).exceeds(good.typeId, hold.units - 1);
+    }
     case 'tick':
       return ctx.tick < hold.tick;
     case 'filledGround':

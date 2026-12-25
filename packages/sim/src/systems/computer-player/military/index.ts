@@ -17,6 +17,7 @@ import { runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
 import { siegeCrewOrders } from './siege-crew.js';
+import { stormCallOrders } from './storm-call.js';
 import { strayRecallOrders, straysOf } from './strays.js';
 import { standGroundOf } from './temple-station.js';
 
@@ -132,6 +133,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   const armour = armourFetchOrders(world, ctx, player, idle);
   const dressing = orderedMen(armour);
   return [
+    ...stormCallOrders(world, ctx, player, owned),
     ...(home === null ? [] : strayRecallOrders(world, terrain, strays, home)),
     ...siege.commands,
     ...(raids?.commands ?? []),

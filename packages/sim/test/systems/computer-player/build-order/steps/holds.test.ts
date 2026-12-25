@@ -87,6 +87,17 @@ describe('build order progress', () => {
     expect(held(sim, towersDue(TOWER_LEAD_TICKS))).toBe(false);
   });
 
+  it('holds a step until the seat stores the good', () => {
+    const entry: BuildOrderEntry = {
+      kind: 'place',
+      building: 'barracks',
+      count: 1,
+      holdUntil: { kind: 'stored', good: 'iron', units: 4 },
+    };
+    expect(held(seat(3), entry)).toBe(true);
+    expect(held(seat(4), entry)).toBe(false);
+  });
+
   it('holds a step on the ship path only while the seat sails and its defence does not come first', () => {
     const entry: BuildOrderEntry = {
       kind: 'place',

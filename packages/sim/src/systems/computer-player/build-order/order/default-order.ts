@@ -183,7 +183,7 @@ const AMULETS: StepHold = { kind: 'good', good: 'amulet_strength' };
  *  paths: the gold gatherer and the first mint wait until the upper bakery, the brewery (or the drying
  *  house), the upper smithy and the upper joinery stand. A building the seat can never raise (the smithy of
  *  a seat without iron, the brewery of a nation without mead) drops out of the wait. */
-const AFTER_FOOD_AND_ARMS: StepHold = {
+export const AFTER_FOOD_AND_ARMS: StepHold = {
   kind: 'all',
   holds: [
     { kind: 'built', building: 'work_bakery_01' },
@@ -255,6 +255,14 @@ export const MATERIAL_TIERS_DUE: StepHold = {
     { kind: 'wanted', good: 'ornament' },
     { kind: 'tick', tick: MATERIAL_TIERS_FROM_TICKS },
   ],
+};
+
+/** The mason hut's marble tier, the last step of the materials line. */
+export const UPPER_MASON_HUT: BuildOrderEntry = {
+  kind: 'upgrade',
+  building: 'work_mason_hut_01',
+  count: 1,
+  holdUntil: MATERIAL_TIERS_DUE,
 };
 
 /** The pottery straight up to its top tier, right behind the bread, waiting on no core building: its
@@ -657,10 +665,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
       // Tiles and marble come only from these tiers, and homes, the armory, the upper bakeries and druids and
       // the mint all wait on them. Crockery comes only from the top pottery, which unlocks once the potter
       // has learned it.
-      steps: [
-        ...EARLY_CROCKERY,
-        { kind: 'upgrade', building: 'work_mason_hut_01', count: 1, holdUntil: MATERIAL_TIERS_DUE },
-      ],
+      steps: [...EARLY_CROCKERY, UPPER_MASON_HUT],
     },
     {
       id: 'brewery',

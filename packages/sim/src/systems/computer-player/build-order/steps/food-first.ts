@@ -96,14 +96,16 @@ const EARNED_TRADE_WORKSHOPS: readonly string[] = [
 ];
 
 /** The sites past the chain every builder goes to, in this order: a seat's first barracks, the buildings of its
- *  first mead or spices ({@link FIRST_DRINK_KINDS}), its first druid hut and its temple. Authored: observed on
+ *  first mead or spices ({@link FIRST_DRINK_KINDS}), its first druid hut, its temple and Egypt's pyramid. Authored: observed on
  *  arabskie_wyspy_wolna_gra_mieszana, a seat's barracks stood unbuilt for most of an hour with its goods in
  *  stock, its builders spread over many sites and the towers beside them, and a rival's landing razed a seat
  *  with no soldier. The druid hut follows because its nation's brews (owner ruling: a focus of every seat) take
  *  a long training: with both, the seats of nine maps were measured to brew two to three times as many by game
  *  minute 90. The temple follows because no priest blesses the army before it stands (owner ruling: the computer
  *  uses its temple and priests): over fifteen maps its site took 6 to 25 game minutes, empty for most of them
- *  with its goods in store, and mostly under 7 once the builders went to it, for an even score in 32 duels. */
+ *  with its goods in store, and mostly under 7 once the builders went to it, for an even score in 32 duels.
+ *  The pyramid's bill keeps builders walking so long that among a grown seat's thirty sites it stood unfinished
+ *  for half an hour. */
 const FOCUS_AFTER_CHAIN: readonly string[] = [
   'barracks',
   'work_herb_hut',
@@ -112,6 +114,7 @@ const FOCUS_AFTER_CHAIN: readonly string[] = [
   'work_drying_house',
   'work_druid_00',
   'work_temple',
+  'work_pyramid',
 ];
 
 /** The kinds of {@link FOCUS_AFTER_CHAIN} that make the seat's first drinks. They come ahead of the other sites

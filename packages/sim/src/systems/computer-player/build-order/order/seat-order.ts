@@ -44,7 +44,13 @@ import {
   sitePace,
 } from './limits.js';
 import { CATAPULT_JOINERY } from './military-line.js';
-import { BYZANTINE_CATAPULT_JOINERY, NATION_PLAY, type NationPlay, seatNationId } from './nation-steps.js';
+import {
+  BYZANTINE_CATAPULT_JOINERY,
+  NATION_PLAY,
+  type NationPlay,
+  PYRAMID_MASON_HUT,
+  seatNationId,
+} from './nation-steps.js';
 
 /** What an economic archetype changes about the build order and its placements (authored). */
 export interface ArchetypeTuning {
@@ -204,9 +210,9 @@ const IRON_ARMS: StepMatch = { buildings: ['work_smithy_00', 'work_smithy_01'], 
 /** The mint steps and the gold gatherer feeding them, raised only where gold lies on the seat's land. */
 const GOLD_LINE: StepMatch = { buildings: ['work_coin_mint'], collectors: ['gold'] };
 
-/** The herb, druid and temple steps, the second top pottery that keeps the druids in crockery, the mushroom
- *  gatherers feeding them, and the brewery or drying house, whose herbalist's trade a mushroom gatherer
- *  earns: raised only where mushrooms lie on the seat's land. */
+/** The herb, druid, temple and pyramid steps, the pyramid's mason hut, the second top pottery that keeps the
+ *  druids in crockery, the mushroom gatherers feeding them, and the brewery or drying house, whose
+ *  herbalist's trade a mushroom gatherer earns: raised only where mushrooms lie on the seat's land. */
 const HEALING_LINE: StepMatch = {
   buildings: [
     'work_herb_hut',
@@ -215,9 +221,10 @@ const HEALING_LINE: StepMatch = {
     'work_druid_00',
     'work_druid_01',
     'work_temple',
+    'work_pyramid',
   ],
   collectors: ['mushroom'],
-  steps: [SECOND_TOP_POTTERY],
+  steps: [SECOND_TOP_POTTERY, PYRAMID_MASON_HUT],
 };
 
 /** Owner ruling: a seat dressing its army in tunics raises its second animal farm right after the first
@@ -379,7 +386,8 @@ export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrde
   const drops = sideDrops(shape.sides, fromHerd);
   const caps = copyCapsOf(tuning, shape.sides);
   const tightGround = shape.sides.some((side) => SIDE_RULES[side].tightGround === true);
-  const lines = order.lines.map((line) => shapeLine(line, tuning, play, drops, caps, tightGround));
+  const played = play?.ownLine === undefined ? order.lines : [...order.lines, play.ownLine];
+  const lines = played.map((line) => shapeLine(line, tuning, play, drops, caps, tightGround));
   // An archetype on the default priority keeps the order's own; one with an authored priority plays it.
   let priority = tuning.priority === STANDARD_PRIORITY ? order.priority : tuning.priority;
   if (fromHerd) priority = raised(priority, ['clothing'], 'brewery');

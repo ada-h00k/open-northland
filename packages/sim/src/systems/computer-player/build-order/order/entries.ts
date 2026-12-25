@@ -40,6 +40,8 @@ export type StepHold =
   /** The clock reaches `leadTicks` before the seat's military deadline (`../../military/deadline.ts`),
    *  lifted at once while its defence comes first. */
   | { readonly kind: 'deadline'; readonly leadTicks: number }
+  /** The seat stores `units` of the good. Unlike the other holds it never drops out. */
+  | { readonly kind: 'stored'; readonly good: string; readonly units: number }
   /** The clock reaches `tick`. */
   | { readonly kind: 'tick'; readonly tick: number }
   /** The seat's land is built up and its store spares a lower tower (`../towers/filled-towers.ts`). */
@@ -110,6 +112,9 @@ export type BuildOrderEntry =
       readonly lockPasses?: true;
       /** Passes over the entry when its search finds no spot, for a copy on a seat short of ground. */
       readonly yieldsRoom?: true;
+      /** A lone building whose bill is far over every other's: it sizes none of the seat's supply lines
+       *  (`../../workforce/supply.ts`), so only its rising site draws gatherers and makers. */
+      readonly oneOff?: true;
       /** The copy of another building the entry supplies: a seat whose cap leaves it fewer drops the entry with
        *  that copy. */
       readonly serves?: { readonly building: string; readonly count: number };

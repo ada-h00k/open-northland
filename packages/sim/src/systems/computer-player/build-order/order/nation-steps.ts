@@ -6,6 +6,7 @@ import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
 import { seatNation } from '../../herd.js';
 import {
   AFTER_FIRST_FOOD_AND_ARMS,
+  AFTER_FOOD_AND_ARMS,
   druidHuts,
   FIRST_MINT,
   FOURTH_DRUID_HUTS,
@@ -16,8 +17,9 @@ import {
   SECOND_BREWERY,
   TEMPLE,
   THIRD_BREWERY,
+  UPPER_MASON_HUT,
 } from './default-order.js';
-import type { BuildLineId, BuildOrderEntry } from './entries.js';
+import type { BuildLine, BuildLineId, BuildOrderEntry, StepHold } from './entries.js';
 import { CATAPULT_JOINERY } from './military-line.js';
 
 /** What a nation changes about its seat's build order, over the archetype's tuning and under its sides: a
@@ -25,6 +27,8 @@ import { CATAPULT_JOINERY } from './military-line.js';
 export interface NationPlay {
   /** Steps of the default order the nation plays otherwise, each with what stands in its place. */
   readonly swaps?: ReadonlyMap<BuildOrderEntry, readonly BuildOrderEntry[]>;
+  /** A line only this nation plays, behind every other in the priority. */
+  readonly ownLine?: BuildLine;
   /** Lines moved right ahead of another in the priority, `onSide` only on a seat holding that side. */
   readonly raises?: readonly {
     readonly line: BuildLineId;
@@ -91,6 +95,53 @@ const EGYPTIAN_FOURTH_DRUID_HUTS: BuildOrderEntry = {
   holdUntil: { kind: 'good', good: 'balm_heal' },
 };
 
+/** The gold the pyramid's bill takes. */
+const PYRAMID_GOLD = 4;
+
+/** Owner ruling: the pyramid is Egypt's strong late game, so its bill, five times the next dearest, waits for
+ *  the mid game and for the upper food and arms. */
+const PYRAMID_FROM: StepHold = {
+  kind: 'all',
+  holds: [AFTER_FOOD_AND_ARMS, { kind: 'tick', tick: MID_GAME_FROM_TICKS }],
+};
+
+/** A second upper mason hut for the pyramid's stone blocks, in the materials line, so the pyramid never waits
+ *  behind it: observed on multiplayer_008_militar, one hut's two masons took half an hour over the blocks
+ *  with a hundred stone in store. */
+export const PYRAMID_MASON_HUT: BuildOrderEntry = {
+  kind: 'place',
+  building: 'work_mason_hut_01',
+  count: 2,
+  near: [{ kind: 'resource', good: 'stone' }],
+  needsResources: ['mushroom'],
+  holdUntil: PYRAMID_FROM,
+  serves: { building: 'work_pyramid', count: 1 },
+  aheadOfCrews: true,
+  yieldsRoom: true,
+};
+
+/** Egypt's last house, whose priests charge its sandstorm, a line of its own so the long building holds no
+ *  step of the druids'. The site opens once the seat holds the gold, which a seat with none on its land
+ *  could never bring. */
+const PYRAMID_LINE: BuildLine = {
+  id: 'pyramid',
+  steps: [
+    {
+      kind: 'place',
+      building: 'work_pyramid',
+      count: 1,
+      near: [{ kind: 'building', id: 'work_druid_01' }],
+      needsResources: ['mushroom'],
+      holdUntil: {
+        kind: 'all',
+        holds: [PYRAMID_FROM, { kind: 'stored', good: 'gold', units: PYRAMID_GOLD }],
+      },
+      oneOff: true,
+      yieldsRoom: true,
+    },
+  ],
+};
+
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 
 /**
@@ -128,10 +179,12 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
     dressesFromHerd: true,
     swaps: new Map([[SECOND_BAKERY, [SECOND_BAKERY, HERD_GRAIN_FARM]]]),
   },
-  // Poison and balm.
+  // Poison and balm, and the sandstorm that gives them time to work.
   egypt: {
+    ownLine: PYRAMID_LINE,
     raises: [HEALING_AHEAD_OF_COINS],
     swaps: new Map([
+      [UPPER_MASON_HUT, [UPPER_MASON_HUT, PYRAMID_MASON_HUT]],
       [TEMPLE, [EGYPTIAN_SECOND_DRUID_HUT, TEMPLE]],
       [FOURTH_DRUID_HUTS, [EGYPTIAN_FOURTH_DRUID_HUTS]],
     ]),

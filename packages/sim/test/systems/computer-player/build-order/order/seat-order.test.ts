@@ -167,6 +167,19 @@ describe('the seat nation shapes the build order', () => {
     expect(left.length).toBeLessThan(all.length);
   });
 
+  it('raises the pyramid last, for Egypt alone, and never on easy or without mushrooms', () => {
+    const pyramids = (order: BuildOrder) =>
+      linesByPriority(order).flatMap((line, rank) =>
+        line.steps.some((e) => e.kind === 'place' && e.building === 'work_pyramid') ? [rank] : [],
+      );
+    const egypt = ordered('egypt');
+    expect(pyramids(egypt)).toEqual([egypt.lines.length - 1]);
+    expect(pyramids(profileBuildOrder(egypt, AI_PROFILES.medium))).toHaveLength(1);
+    expect(pyramids(profileBuildOrder(egypt, AI_PROFILES.easy))).toEqual([]);
+    expect(pyramids(ordered('egypt', ['ironArms', 'goldLine']))).toEqual([]);
+    expect(pyramids(ordered('viking'))).toEqual([]);
+  });
+
   it("drops a nation's own steps where its map lacks what they need", () => {
     const mushroomless = orderSteps(ordered('egypt', ['ironArms', 'goldLine']));
     expect(mushroomless.some((e) => e.kind === 'place' && e.building === 'work_druid_01')).toBe(false);

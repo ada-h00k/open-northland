@@ -289,6 +289,8 @@ const EASY: ComputerProfile = {
     work_armory_01: 1,
     work_coin_mint: 1,
     work_pottery_02: 1,
+    // Its bill would keep the seat's one site for most of an hour.
+    work_pyramid: 0,
   },
   denseTowerRing: false,
   eagerShops: false,

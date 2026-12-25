@@ -98,6 +98,7 @@ function deriveLines(
     addKnown(managed, index.goodTypeBySlug.get(id));
   const named = new Set<number>();
   for (const entry of orderSteps(order)) {
+    if (entry.kind === 'place' && entry.oneOff === true) continue;
     if (entry.kind === 'collector') addKnown(managed, index.goodTypeBySlug.get(entry.good));
     else if (entry.kind === 'housing') for (const tier of homeTiersOf(content, entry)) named.add(tier);
     else addKnown(named, index.buildingTypeBySlug.get(entry.building));

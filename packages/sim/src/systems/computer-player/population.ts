@@ -26,6 +26,7 @@ import { seatBaseOf } from './base.js';
 import { type ComputerProfile, computerProfileOf, shareOf } from './difficulty.js';
 import { bookedBirths, femaleStockOf } from './female-stock.js';
 import type { ComputerModule } from './index.js';
+import { seatRaisesStormHouse } from './storm-house.js';
 import { builderCap } from './workforce/staffing.js';
 
 /** How many idle men beyond the builder reserve hold the sons counter at zero (authored). */
@@ -75,8 +76,13 @@ function runPopulation(world: World, ctx: SystemContext, player: number): readon
   if (daughters !== null) commands.push(daughters);
   const sons = assistantCounterCommand(world, player, 'extraMen', births.sons ?? 0, births.sons === null);
   if (sons !== null) commands.push(sons);
-  if (homeQualityUseFor(ctx, 'piety') !== undefined && !householdGoodAllowed(world, player, 'piety')) {
-    commands.push({ kind: 'setHouseholdGoodUse', player, effect: 'piety', allowed: true });
+  // The homes of a seat that may raise the pyramid leave the holy oil to its priests.
+  const burnsOil = !seatRaisesStormHouse(world, ctx, player);
+  if (
+    homeQualityUseFor(ctx, 'piety') !== undefined &&
+    householdGoodAllowed(world, player, 'piety') !== burnsOil
+  ) {
+    commands.push({ kind: 'setHouseholdGoodUse', player, effect: 'piety', allowed: burnsOil });
   }
   return commands;
 }

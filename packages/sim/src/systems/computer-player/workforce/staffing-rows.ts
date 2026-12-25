@@ -223,6 +223,9 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
     carrierTarget: 1,
     aloneUntil: { kind: 'good', id: 'amulet_strength' },
   },
+  // Its first priest is a minimum post, so the charge grows from the day it stands; the other two and the
+  // porter who brings the oil come out of spare men.
+  work_pyramid: { operatorTarget: 3, carrierTarget: 1 },
   // The well and the hive stay unstaffed: the brewery's carrier draws its water and honey himself, and
   // fetches its herbs off the herb hut's shelf.
 };
