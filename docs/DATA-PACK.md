@@ -108,11 +108,11 @@ The pack's goods differ from the original's too:
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
   `potion_berserker`, good 70 `potion_bark_skin`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
   good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice`, good 79 `throwing_axe`
-  and good 80 `crossbow`, with pile landscape types 91 to 102 and 104 and their piles appended to
+  and good 83 `crossbow`, with pile landscape types 91 to 102 and 104 and their piles appended to
   `ls_goods.bmd` (from bob 155 on). Good 66 and landscape type 103 stay free: the engine adds its frost
   amulet there. Landscape types 88 to 90 belong to the stone wall. No house stock or vehicle cargo holds
   good 67, which lives only in a soldier's bag.
-- The crossbow (weapon type 22) makes a class of its own, job 57 `soldier_crossbow`, for every nation; its
+- The crossbow (weapon type 22) makes a class of its own, job 60 `soldier_crossbow`, for every nation; its
   number lies past the other soldiers' (31 to 41) with the dryer (56) between. Only the Frankish armourer
   has the rows to make it, at the bigger armoury (house type 28) from two wood and one iron. No house posts
   the class: its men take the long bowman's posts, counted against the same number.

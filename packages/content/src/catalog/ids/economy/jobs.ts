@@ -2,7 +2,7 @@ import { JOB_CARRIER, JOB_COLLECTOR, JOB_FARMER, JOB_FISHER, JOB_HUNTER, JOB_SOL
 
 /**
  * Offset lifting extracted worker-slot job ids clear of the sandbox's own functional band (idle 0,
- * builder 7, collector 8, carrier 24, soldiers 31..41 and 57, the picker professions - all < 1000).
+ * builder 7, collector 8, carrier 24, soldiers 31..41 and 60, the picker professions - all < 1000).
  */
 export const WORKER_SLOT_JOB_BASE = 1000;
 

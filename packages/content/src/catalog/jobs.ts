@@ -47,7 +47,7 @@ export const JOB_HERBALIST = 29; // jobtypes.ini "herb & mush guy"
 export const JOB_DRYER = 56; // jobtypes.ini "dryer"
 export const JOB_DRUID = 30;
 
-// Soldiers ride the real `jobtypes.ini` ids 31..41, and our pack's crossbowman 57, so each class draws its
+// Soldiers ride the real `jobtypes.ini` ids 31..41, and our pack's crossbowman 60, so each class draws its
 // own warrior body and weapon animation set.
 export const JOB_SOLDIER_UNARMED = 31; // soldier_unarmed - the fists warrior
 // The same job under the name the profession picker offers; a weapon specializes it into a class.
@@ -59,7 +59,7 @@ export const JOB_SOLDIER_SWORD = 34; // soldier_sword_short
 export const JOB_SOLDIER_BROADSWORD = 35; // soldier_sword_long
 export const JOB_ARCHER = 40; // soldier_bow_short
 export const JOB_ARCHER_LONG = 41; // soldier_bow_long
-export const JOB_SOLDIER_CROSSBOW = 57; // soldier_crossbow
+export const JOB_SOLDIER_CROSSBOW = 60; // soldier_crossbow
 // The named heroes, placed by decoded mission-map `sethuman` records.
 export const JOB_HERO_UNARMED = 42; // hero_unarmed
 export const JOB_HERO_SPEAR = 43; // hero_spear_siegfried
