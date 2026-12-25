@@ -134,7 +134,7 @@ describe('extractBuildings', () => {
       )[0]?.market;
     expect(house('logicstock 5 10 1')).toBeUndefined();
     expect(
-      house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20 60\nlogicmarketgood 7 120 20'),
+      house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20 60 1\nlogicmarketgood 7 120 20 0'),
     ).toEqual({
       purse: 600,
       buyPct: 150,
@@ -142,12 +142,12 @@ describe('extractBuildings', () => {
       buyCeilingPct: 250,
       recoverySeconds: 480,
       goods: [
-        { goodType: 5, value: 20, depth: 60 },
-        { goodType: 7, value: 120, depth: 20 },
+        { goodType: 5, value: 20, depth: 60, sellable: true },
+        { goodType: 7, value: 120, depth: 20, sellable: false },
       ],
     });
-    expect(() => house('logicmarket 600 150 40 250\nlogicmarketgood 5 20 60')).toThrow(/logicmarket/);
-    expect(() => house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20')).toThrow(/logicmarketgood/);
+    expect(() => house('logicmarket 600 150 40 250\nlogicmarketgood 5 20 60 1')).toThrow(/logicmarket/);
+    expect(() => house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20 60')).toThrow(/logicmarketgood/);
   });
 
   it('reads a vehicle yard`s spawned type and its off-continent site flag', () => {

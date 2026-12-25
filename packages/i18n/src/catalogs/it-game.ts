@@ -1416,6 +1416,8 @@ export const itGame = {
       marketBuyOff: "Acquisto: {good}\n{price}\nClic: avvia l'acquisto",
       marketTooCheap: 'Prezzo sotto il {pct}%: i mercanti aspettano che salga prima di vendere',
       marketTooDear: 'Prezzo sopra il {pct}%: i mercanti aspettano che scenda prima di comprare',
+      marketNoSale: 'nessuna',
+      marketNoSaleTooltip: '{good}: solo acquisto',
       marketRow: '{good}: {amount} su {capacity} al bazar',
       marketPick: "Fai clic su una merce nell'elenco per tenerne una parte nei magazzini",
       minimum: 'Scorta minima',

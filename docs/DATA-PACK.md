@@ -196,12 +196,13 @@ The pack's goods differ from the original's too:
   15% a full ox cart loses; the step time still rounds to whole ticks, so on a road and on plain ground a full
   caravan loses nothing and a full ox cart one tick a step. The numbers are this project's balance choice.
 - The bazaar (house type 62 `work bazaar`) is the Saracens' alone and none of the original's. Three traders
-  (job 25) and three carriers work in it; it needs the trader, the collector, the potter and the mason, and the
-  goods it is built from, roof tiles and ornaments among them. Two keys of a `[logichousetype]` record make
-  a house a market: `logicmarket <purse> <buy %> <sell floor %> <buy ceiling %> <recovery seconds>`, here
-  `2500 300 40 250 600`, and a `logicmarketgood <good> <value> <depth>` for each good it trades, which also
-  needs a `logicstock` line. A sale earns the good's trade value and a purchase spends it; `depth` units sold
-  past the balance halve the price. The numbers are this project's balance choice. Its picture is provisional.
+  (job 25) and three carriers work in it; it needs the trader, the collector, the potter and the mason, and
+  the goods it is built from, roof tiles and ornaments among them. Two keys of a `[logichousetype]` record
+  make a house a market: `logicmarket <purse> <buy %> <sell floor %> <buy ceiling %> <recovery seconds>`, here
+  `2000 300 40 250 600`, and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it trades,
+  which also needs a `logicstock` line; a good with 0 for `sellable`, here iron and gold, may only be bought.
+  A sale earns the good's trade value and a purchase spends it; `depth` units sold past the balance halve the
+  price. The numbers and the picture are this project's own.
 - Every workshop (`logicmaintype 3`) holds half the original's output on each `logicstock <good> <cap> 0`
   line, to the nearest 5 with a tie going down: 30 becomes 15, 25 and 20 become 10, 15 becomes 5. No store
   drops below 5 or rises above the original's, so a one-unit store stays 1. Input stores, storage and

@@ -158,6 +158,8 @@ function checkMarket({ id, market, recipes, stock }: ContentSet['buildings'][num
   if (market === undefined) return [];
   const errors: string[] = [];
   if (recipes.length > 0) errors.push(`building "${id}" runs a market and also carries a recipe`);
+  if (!market.goods.some((good) => good.sellable))
+    errors.push(`building "${id}" runs a market with nothing to sell`);
   const goods = new Set<number>();
   for (const good of market.goods) {
     if (goods.has(good.goodType)) errors.push(`building "${id}" trades goodType ${good.goodType} twice`);
@@ -172,7 +174,7 @@ function checkMarket({ id, market, recipes, stock }: ContentSet['buildings'][num
     // Bought at `h` units held and sold back at `h - 1`, a unit earns once h falls below buyPct over the
     // cut; the ceiling, compared in whole percent, stops buying at depth * 100 / (ceiling + 1).
     const cut = market.buyPct - PERCENT;
-    if (good.depth * PERCENT * cut < market.buyPct * (market.buyCeilingPct + 1))
+    if (good.sellable && good.depth * PERCENT * cut < market.buyPct * (market.buyCeilingPct + 1))
       errors.push(`building "${id}" sells goodType ${good.goodType} back dearer than it bought it`);
   }
   return errors;

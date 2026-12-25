@@ -65,6 +65,8 @@ const TRADER = 95;
 const TRADER_TRACK = 95;
 const HANDCART = 1;
 const SHELF = 10;
+/** `plank` of the base content, which the fixture's market only brings in. */
+const PLANK = 2;
 /** `food_simple` of the base content. */
 const FOOD = 3;
 /** The dear good of the fixture's market; the warehouse shelves it too. */
@@ -76,9 +78,10 @@ const MARKET = {
   buyCeilingPct: 200,
   recoverySeconds: 600,
   goods: [
-    { goodType: WOOD, value: 20, depth: 10 },
-    { goodType: DEAR, value: 100, depth: 10 },
-    { goodType: FOOD, value: 40, depth: 10 },
+    { goodType: WOOD, value: 20, depth: 10, sellable: true },
+    { goodType: DEAR, value: 100, depth: 10, sellable: true },
+    { goodType: FOOD, value: 40, depth: 10, sellable: true },
+    { goodType: PLANK, value: 50, depth: 10, sellable: false },
   ],
 };
 const [WOOD_TRADE, DEAR_TRADE] = MARKET.goods as [(typeof MARKET.goods)[0], (typeof MARKET.goods)[0]];
@@ -183,6 +186,15 @@ describe('market prices', () => {
 });
 
 describe('setMarketDeal', () => {
+  it('takes no sale of a good that may only be bought', () => {
+    const place = town();
+    order(place, PLANK, 'sell');
+    expect(place.sim.world.has(place.bazaar, MarketTrade)).toBe(false);
+    order(place, PLANK, 'buy');
+    order(place, PLANK, 'sell');
+    expect(place.sim.world.get(place.bazaar, MarketTrade).deals).toEqual([{ goodType: PLANK, deal: 'buy' }]);
+  });
+
   it('takes only a good the house trades, in a house that runs a market', () => {
     const place = town();
     order(place, OPERATOR + 1000, 'sell');

@@ -1468,6 +1468,8 @@ export const ruGame = {
       marketBuyOff: 'Покупка: {good}\n{price}\nНажмите, чтобы начать покупку',
       marketTooCheap: 'Цена ниже {pct}%: купцы не продают, пока она не вырастет',
       marketTooDear: 'Цена выше {pct}%: купцы не покупают, пока она не упадёт',
+      marketNoSale: 'нет',
+      marketNoSaleTooltip: '{good}: только покупка',
       marketRow: '{good}: {amount} из {capacity} на базаре',
       marketPick: 'Нажмите на товар в списке, чтобы оставить его часть на складах',
       minimum: 'Минимум на складах',

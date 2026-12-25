@@ -35,7 +35,7 @@ const MARKET = {
   sellFloorPct: 40,
   buyCeilingPct: 200,
   recoverySeconds: 60,
-  goods: [{ goodType: 1, value: 20, depth: 10 }],
+  goods: [{ goodType: 1, value: 20, depth: 10, sellable: true }],
 };
 const bazaar = (over: Record<string, unknown> = {}, market: Record<string, unknown> = {}) => ({
   buildings: [
@@ -703,8 +703,13 @@ describe('validateCrossReferences', () => {
     },
     {
       name: 'a market whose good earns by going back and forth',
-      overrides: bazaar({}, { goods: [{ goodType: 1, value: 20, depth: 5 }] }),
+      overrides: bazaar({}, { goods: [{ goodType: 1, value: 20, depth: 5, sellable: true }] }),
       error: /"bazaar" sells goodType 1 back dearer than it bought it/,
+    },
+    {
+      name: 'a market with nothing to sell',
+      overrides: bazaar({}, { goods: [{ goodType: 1, value: 20, depth: 10, sellable: false }] }),
+      error: /"bazaar" runs a market with nothing to sell/,
     },
     {
       name: 'a market beside a craft',

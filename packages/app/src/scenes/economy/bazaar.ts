@@ -37,7 +37,6 @@ const STORED = [
   ['mud', 100],
   ['stone', 100],
   ['spice', 100],
-  ['mushroom', 100],
   ['food_simple', 100],
 ] as const;
 const SOLD = ['wood', 'mud', 'stone', 'spice'] as const;

@@ -79,17 +79,18 @@ function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefin
 
 /** Fields of a `logicmarket` line and of a `logicmarketgood` line, both the pack's own keys. */
 const MARKET_FIELDS = 5;
-const MARKET_GOOD_FIELDS = 3;
+const MARKET_GOOD_FIELDS = 4;
 
 /** `logicmarket <purse> <buyPct> <sellFloorPct> <buyCeilingPct> <recoverySeconds>` with one
- *  `logicmarketgood <good> <value> <depth>` a traded good; undefined for a house with no market. */
+ *  `logicmarketgood <good> <value> <depth> <sellable 0|1>` a traded good; undefined for a house with no
+ *  market. */
 function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
   const [purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, ...rest] = getIntValues(
     sec,
     'logicmarket',
   );
   const goods = findProps(sec, 'logicmarketgood').map((prop) => {
-    const [goodType, value, depth] = prop.values.map((field) => Number.parseInt(field, 10));
+    const [goodType, value, depth, sellable] = prop.values.map((field) => Number.parseInt(field, 10));
     if (
       prop.values.length !== MARKET_GOOD_FIELDS ||
       goodType === undefined ||
@@ -97,7 +98,7 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
       depth === undefined
     )
       throw new Error(`ini: \`logicmarketgood\` needs ${MARKET_GOOD_FIELDS} numbers in ${src.file}`);
-    return { goodType, value, depth };
+    return { goodType, value, depth, sellable: sellable === 1 };
   });
   if (purse === undefined && goods.length === 0) return undefined;
   if (

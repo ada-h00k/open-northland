@@ -54,6 +54,8 @@ export const MarketGood = z.strictObject({
   value: z.number().int().positive(),
   /** How many units sold past the balance halve the price: a deep market takes more before it is glutted. */
   depth: z.number().int().positive(),
+  /** False for a good the merchants only bring in: the player may buy it and never sell it. */
+  sellable: z.boolean(),
 });
 export type MarketGood = z.infer<typeof MarketGood>;
 

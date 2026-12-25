@@ -12,7 +12,8 @@ export function setMarketDeal(
 ): void {
   const { building: house, goodType, deal } = command;
   if (!world.isAlive(house)) return;
-  if (marketOf(world, ctx, house)?.goods.some((good) => good.goodType === goodType) !== true) return;
+  const good = marketOf(world, ctx, house)?.goods.find((traded) => traded.goodType === goodType);
+  if (good === undefined || (deal === 'sell' && !good.sellable)) return;
   if ((marketDealOf(world, house, goodType) ?? 'none') === deal) return;
   const deals = marketDealsOf(world, house).filter((entry) => entry.goodType !== goodType);
   if (deal !== 'none') deals.push({ goodType, deal });

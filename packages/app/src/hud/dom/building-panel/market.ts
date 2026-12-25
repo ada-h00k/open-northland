@@ -103,12 +103,14 @@ export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
         const market = shown?.market;
         const row = market?.rows.find((candidate) => candidate.goodType === goodType);
         if (market === undefined || market === null || row === undefined || market.control !== true) return;
-        deps.building.setMarketDeal(market.building, goodType, row[deal].on ? 'none' : deal);
+        deps.building.setMarketDeal(market.building, goodType, row[deal]?.on === true ? 'none' : deal);
       });
       item.append(control);
       return control;
     };
-    const prices = { sell: priceOf('sell'), buy: priceOf('buy') };
+    const buyOnly = element('span', 'on-market-buy-only');
+    if (first.sell === null) item.append(buyOnly);
+    const prices = { sell: first.sell === null ? null : priceOf('sell'), buy: priceOf('buy') };
     item.addEventListener('click', () => {
       if (shown === null || shown.market === null) return;
       picked = goodType;
@@ -118,6 +120,8 @@ export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
     const paintPrice = (deal: MarketDealKind, market: MarketModel, row: MarketRow): void => {
       const copy = messages().hud.buildingPanel;
       const side = row[deal];
+      const control = prices[deal];
+      if (side === null || control === null) return;
       const words =
         deal === 'sell'
           ? side.on
@@ -131,7 +135,6 @@ export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
         deal === 'sell'
           ? formatMessage(copy.marketTooCheap, { pct: market.sellFloorPct })
           : formatMessage(copy.marketTooDear, { pct: market.buyCeilingPct });
-      const control = prices[deal];
       write(control, String(side.price));
       setAttribute(control, 'aria-pressed', String(side.on));
       setAttribute(
@@ -160,7 +163,11 @@ export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
         if (name instanceof HTMLElement) setTip(name, words);
         setTip(stock, words);
         setClass(item, 'on-cargo-row--picked', isPicked);
-        setClass(item, 'on-cargo-row--out', !row.sell.on && !row.buy.on && row.amount === 0);
+        setClass(item, 'on-cargo-row--out', row.sell?.on !== true && !row.buy.on && row.amount === 0);
+        if (row.sell === null) {
+          write(buyOnly, copy.marketNoSale);
+          setTip(buyOnly, formatMessage(copy.marketNoSaleTooltip, { good: row.label }));
+        }
         paintPrice('sell', market, row);
         paintPrice('buy', market, row);
       },

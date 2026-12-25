@@ -1380,6 +1380,8 @@ export const plGame = {
       marketBuyOff: 'Kupno: {good}\n{price}\nKliknij: zacznij kupno',
       marketTooCheap: 'Cena poniżej {pct}%: kupcy czekają ze sprzedażą, aż wzrośnie',
       marketTooDear: 'Cena powyżej {pct}%: kupcy czekają z kupnem, aż spadnie',
+      marketNoSale: 'brak',
+      marketNoSaleTooltip: '{good}: tylko kupno',
       marketRow: '{good}: {amount} z {capacity} na bazarze',
       marketPick: 'Kliknij towar na liście, aby zostawić jego część w magazynach',
       minimum: 'Minimum w magazynach',

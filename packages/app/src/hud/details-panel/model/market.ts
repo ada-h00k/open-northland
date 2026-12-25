@@ -27,7 +27,8 @@ export interface MarketRow {
   readonly capacity: number;
   /** The price now over the usual one, in whole percent. */
   readonly pricePct: number;
-  readonly sell: MarketSideModel;
+  /** Null for a good that may only be bought. */
+  readonly sell: MarketSideModel | null;
   readonly buy: MarketSideModel;
 }
 
@@ -77,11 +78,13 @@ export function marketModel(
       amount: amounts.get(goodType) ?? 0,
       capacity: def.stock.find((slot) => slot.goodType === goodType)?.capacity ?? 0,
       pricePct: systems.marketPricePct(good, glut),
-      sell: {
-        price: systems.marketSellPrice(good, glut),
-        on: deal === 'sell',
-        waits: !systems.marketSells(market, good, glut),
-      },
+      sell: good.sellable
+        ? {
+            price: systems.marketSellPrice(good, glut),
+            on: deal === 'sell',
+            waits: !systems.marketSells(market, good, glut),
+          }
+        : null,
       buy: {
         price: systems.marketBuyPrice(market, good, glut),
         on: deal === 'buy',

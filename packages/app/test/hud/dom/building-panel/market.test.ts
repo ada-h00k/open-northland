@@ -26,6 +26,14 @@ const GOLD: MarketRow = {
   sell: { price: 312, on: false, waits: false },
   buy: { price: 468, on: true, waits: true },
 };
+const IRON: MarketRow = {
+  ...WOOD,
+  goodType: 6,
+  goodId: 'iron',
+  label: 'Żelazo',
+  sell: null,
+  buy: { price: 450, on: false, waits: false },
+};
 const setMarketDeal = vi.fn();
 const setStorageMinimum = vi.fn();
 
@@ -38,7 +46,7 @@ function sectionOf(control: MarketModel['control'] = true) {
     purse: 600,
     sellFloorPct: 40,
     buyCeilingPct: 250,
-    rows: [WOOD, GOLD],
+    rows: [WOOD, GOLD, IRON],
     control,
   };
   section.update(
@@ -63,6 +71,14 @@ it('starts, stops and turns a trade by the price under its column', () => {
     [BAZAAR, WOOD.goodType, 'buy'],
     [BAZAAR, GOLD.goodType, 'sell'],
   ]);
+});
+
+it('offers no sale of a good that may only be bought', () => {
+  const { lines, price } = sectionOf();
+  expect(lines[2]?.querySelectorAll('.on-market-price')).toHaveLength(1);
+  expect(lines[2]?.querySelector<HTMLElement>('.on-market-buy-only')?.dataset.tip).toContain('Żelazo');
+  price(2, 0).click();
+  expect(setMarketDeal.mock.calls).toEqual([[BAZAAR, IRON.goodType, 'buy']]);
 });
 
 it('says why the merchants wait at a price past their limit', () => {

@@ -58,7 +58,7 @@ it('offers a trader a vehicle until he is posted at a market', () => {
     sellFloorPct: 40,
     buyCeilingPct: 250,
     recoverySeconds: 600,
-    goods: [{ goodType: 1, value: 20, depth: 60 }],
+    goods: [{ goodType: 1, value: 20, depth: 60, sellable: true }],
   };
   const ctx = { ...base, buildings: [{ ...house, market }] };
   const row = (components: Record<string, unknown>) => {
