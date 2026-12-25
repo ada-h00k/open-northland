@@ -193,7 +193,7 @@ describe('the seat nation shapes the build order', () => {
     }
   });
 
-  it('gives the Saracens alone a line for their bazaar, last in turn', () => {
+  it('gives the Saracens alone a line for their bazaar, last in the priority', () => {
     const bazaars = (order: BuildOrder) =>
       orderSteps(order).filter((e) => e.kind === 'place' && e.building === 'work_bazaar');
     const saracen = ordered('saracen');

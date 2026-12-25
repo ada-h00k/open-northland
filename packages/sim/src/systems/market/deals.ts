@@ -109,6 +109,22 @@ export function marketPurseFull(world: World, ctx: ContentContext, house: Entity
   });
 }
 
+/** Whether the orders of `house` can come to no deal as things stand, whatever its carriers bring: nothing is set
+ *  to sell that its trade value has room for, and it pays for nothing set to buy. */
+export function marketAtRest(world: World, ctx: ContentContext, house: Entity): boolean {
+  const market = marketOf(world, ctx, house);
+  if (market === undefined) return false;
+  const player = ownerOf(world, house);
+  const value = tradeValueOf(world, house);
+  const deals = marketDealsOf(world, house);
+  const glut = (good: MarketGood): number => marketGlutOf(world, player, good.goodType);
+  return (
+    dealtGoods(market, deals, 'sell').every(
+      (good) => value + marketSellPrice(good, glut(good)) > market.purse,
+    ) && dealtGoods(market, deals, 'buy').every((good) => marketBuyPrice(market, good, glut(good)) > value)
+  );
+}
+
 /** Whether `merchant` is talking a deal over: with a customer, or alone by the stalls. */
 function inDeal(world: World, merchant: Entity): boolean {
   const chat = world.tryGet(merchant, Chat);

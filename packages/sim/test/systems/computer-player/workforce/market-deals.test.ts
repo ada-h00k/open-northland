@@ -171,6 +171,18 @@ describe('a computer seat at its market', () => {
     expect(t.deals()).toEqual(['buy iron']);
   });
 
+  it('feeds its people before it buys iron past the last of it, though it was buying that already', () => {
+    const t = town();
+    t.store(FOOD, PLENTY);
+    t.store(IRON, 0);
+    t.decide();
+    expect(t.deals()).toEqual(['buy iron']);
+    t.store(FOOD, 0);
+    t.store(IRON, linesOf(IRON).short);
+    t.decide();
+    expect(t.deals()).toEqual(['buy food_simple']);
+  });
+
   it('sells another surplus only while its herds leave none', () => {
     const t = town();
     t.store(FOOD, PLENTY);
@@ -212,6 +224,9 @@ describe('a computer seat at its market', () => {
       const seat = { player: SEAT, owned, supply, profile: AI_PROFILES.hard };
       return buildingStaffing(t.sim.world, ctx, seat, t.bazaar, type, { operators: 1, carriers: 1 });
     };
+    expect(plan()).toMatchObject({ operatorSurplus: 1, carrierSurplus: 0 });
+    t.decide();
+    expect(t.deals(), 'orders it has no trade value for').toEqual(['buy iron']);
     expect(plan()).toMatchObject({ operatorSurplus: 1, carrierSurplus: 0 });
     t.store(LEATHER, PLENTY);
     t.decide();

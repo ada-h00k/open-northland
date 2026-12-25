@@ -3,7 +3,6 @@ import {
   JobAssignment,
   type MarketDeal,
   marketDealOf,
-  marketDealsOf,
   Settler,
   TradeRoute,
 } from '../../../components/index.js';
@@ -13,6 +12,8 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers, seatColonies } from '../../ai-shared/home-roster.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
+import { mayChangeTrade } from '../../orders/guards.js';
+import { jobEnabled } from '../../progression/index.js';
 import { isEdibleFoodIn, isTraderJob } from '../../readviews/index.js';
 import { marketOf } from '../../stores/index.js';
 import { COLLECTED_GOOD_IDS } from './collectors/index.js';
@@ -22,14 +23,13 @@ import type { SeatSupply } from './supply.js';
 // Owner ruling: a computer seat sells what it has too much of at its market, the leather and wool of its herds
 // above all, and buys the goods it needs most. The lines are authored.
 
-/** The units a seat keeps of a good no supply line sizes before it sells the rest, by stable content id: a
- *  shelf for each of its tailors and one more, a mug for its men, the coins of a few drills. A good missing here
- *  and without supply lines is never sold. */
+/** The units a seat keeps of a good no supply line sizes before it sells the rest, by stable content id: a shelf
+ *  for each of its tailors and one more, spice for its men's drinks. A good missing here and without supply lines
+ *  is never sold, coins among them: they are struck from the gold it buys dear. */
 const KEPT_UNITS_BY_GOOD_ID: Readonly<Record<string, number>> = {
   leather: 20,
   wool: 20,
   spice: 20,
-  coin: 40,
 };
 
 /** The units past its line that put a good on sale: a shelf of the market, so its carrier brings a load worth
@@ -45,8 +45,8 @@ const HERD_GOOD_IDS: readonly string[] = ['leather', 'wool'];
 const ORE_GOOD_IDS: readonly string[] = ['iron', 'gold'];
 
 /** What the seat's markets buy, the first need it has alone: a dear good never comes while the trade value goes
- *  into others. `missing` is a material its sites or an ore its workshops are out of, `hungry` food for its
- *  mouths, `useful` any other good its workshops run short of. */
+ *  into others. `missing` is a material its sites or an ore its workshops are all but out of, `hungry` food for
+ *  its mouths, `useful` the rest: more of these up to comfort, and any other good its workshops run short of. */
 const NEEDS = ['missing', 'hungry', 'useful'] as const;
 type Need = (typeof NEEDS)[number];
 
@@ -72,19 +72,21 @@ function spareUnits({ ctx, supply }: TradeReads, good: number): number | null {
   return kept === undefined ? null : supply.units(good) - kept;
 }
 
-/** The seat's {@link Need} of `good`, or null while it has enough; `held` is whether its market buys it already,
- *  which goes on to the comfort line. */
+/** The seat's {@link Need} of `good`, or null while it has enough. `held` is whether its market buys it already:
+ *  the purchase then goes on past the short line, as a `useful` one. */
 function needOf(reads: TradeReads, good: number, held: boolean): Need | null {
   const { world, ctx, player, supply } = reads;
   if (isEdibleFoodIn(ctx.content, good)) {
-    const perSettler = held ? FOOD_COMFORT_UNITS_PER_SETTLER : FOOD_SHORT_UNITS_PER_SETTLER;
-    const meals = homeSettlers(world, ctx, player).length * perSettler;
-    return storedFoodUnits(ctx.content, supply) < meals ? 'hungry' : null;
+    const settlers = homeSettlers(world, ctx, player).length;
+    const food = storedFoodUnits(ctx.content, supply);
+    if (food < settlers * FOOD_SHORT_UNITS_PER_SETTLER) return 'hungry';
+    return held && food < settlers * FOOD_COMFORT_UNITS_PER_SETTLER ? 'useful' : null;
   }
   const id = idOf(ctx, good);
-  if (COLLECTED_GOOD_IDS.includes(id)) return supply.isShort(good, held) ? 'missing' : null;
-  if (supply.plannedConsumers(good) === 0) return null;
-  if (ORE_GOOD_IDS.includes(id) && supply.isShort(good, held)) return 'missing';
+  const material = COLLECTED_GOOD_IDS.includes(id);
+  if (!material && supply.plannedConsumers(good) === 0) return null;
+  if ((material || ORE_GOOD_IDS.includes(id)) && supply.isUnder(good, 'short')) return 'missing';
+  if (material) return held && supply.isUnder(good, 'comfort') ? 'useful' : null;
   return supply.isUnder(good, held ? 'glut' : 'comfort') ? 'useful' : null;
 }
 
@@ -130,10 +132,20 @@ export function marketDealOrders(
   return commands;
 }
 
+function mayLeaveTrading(world: World, ctx: SystemContext, player: number, e: Entity): boolean {
+  const { jobType, tribe } = world.get(e, Settler);
+  return (
+    jobType !== null &&
+    isTraderJob(ctx.content, jobType) &&
+    mayChangeTrade(world, e) &&
+    jobEnabled(world, ctx, player, tribe, jobType)
+  );
+}
+
 /**
  * The seat's men of the merchant's trade with no stall and no route, as a razed market leaves them, sent back to
  * the builders: the allocator counts every trader as spoken for, since a colony's plies its route without a
- * workplace.
+ * workplace. A man whose trade a script fixes, or one of a seat that could make no other merchant, keeps it.
  */
 export function releasedMerchants(
   world: World,
@@ -148,15 +160,10 @@ export function releasedMerchants(
   return homeSettlers(world, ctx, player)
     .filter(
       (e) =>
-        isTraderJob(ctx.content, world.get(e, Settler).jobType) &&
+        mayLeaveTrading(world, ctx, player, e) &&
         !world.has(e, JobAssignment) &&
         !world.has(e, TradeRoute) &&
         !colonyTraders.has(e),
     )
     .map((entity) => ({ kind: 'setJob', entity, jobType: builderJob }));
-}
-
-/** Whether `building` is a market with nothing set to sell or to buy, whose crew has no work. */
-export function marketIdle(world: World, ctx: SystemContext, building: Entity): boolean {
-  return marketOf(world, ctx, building) !== undefined && marketDealsOf(world, building).length === 0;
 }
