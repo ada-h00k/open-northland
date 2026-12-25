@@ -1,8 +1,10 @@
 import type { JobRequirementTarget } from '@open-northland/data';
 import { playerPlacementTribes, professionProgressionEnabled } from '../../../components/index.js';
 import type { World } from '../../../ecs/world.js';
+import { buildingTypeByContentId } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
 import { buildingEnabled, goodEnabled, jobEnabled, typeAllowed } from '../../progression/index.js';
+import { HUNTER_HUT } from '../herd.js';
 import { anyLiveResource, knownResourceTest } from '../live-resources.js';
 import { seatHuntsGame } from '../workforce/hunter.js';
 import {
@@ -64,7 +66,7 @@ class TechnologyReach {
     const { work } = track;
     switch (work.kind) {
       case 'hunt':
-        this.hunts ??= seatHuntsGame(this.world, this.ctx, this.player);
+        this.hunts ??= seatHuntsGame(this.world, this.ctx, this.player) || this.raisesHunterHut();
         return this.hunts;
       case 'gather':
         return (
@@ -78,6 +80,12 @@ class TechnologyReach {
       case 'other':
         return true;
     }
+  }
+
+  /** Whether the seat may come to hunt from a hunters' house, which draws its own game. */
+  private raisesHunterHut(): boolean {
+    const hut = buildingTypeByContentId(this.ctx.content, HUNTER_HUT);
+    return hut?.game !== undefined && this.house(hut.typeId);
   }
 
   private liveResource(good: number): boolean {

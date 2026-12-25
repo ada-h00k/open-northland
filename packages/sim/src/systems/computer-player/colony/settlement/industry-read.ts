@@ -18,7 +18,7 @@ import { placingHouse } from '../../../readviews/index.js';
 import { isCarrierJob } from '../../../stores/index.js';
 import { ROOM_HOME_BUILDING } from '../../build-order/ground/room.js';
 import { driesSpices } from '../../build-order/order/seat-order.js';
-import { seatKeepsSpeciesTribe } from '../../herd.js';
+import { seatKeepsSpeciesTribe, seatLivesOffHuts } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import { technologyTable } from '../../technology/requirements.js';
 import { enabledTiersAbove, topEnabledTier } from '../../top-tier.js';
@@ -145,9 +145,11 @@ export function roomFor(
   return roomTaken(env, buildings) + roomOfType(env, type) <= siteRoom(env.world, colony);
 }
 
-/** Whether a wild herd of a species the seat keeps stood on `land` at the map's scan. */
+/** Whether a wild herd of a species the seat keeps stood on `land` at the map's scan. Never for a seat living
+ *  off hunters' huts, whose one animal farm, for the wool, stands at home. */
 function animalsOn(env: ColonyEnv, land: number): boolean {
   const { world, ctx, terrain, seat } = env;
+  if (seatLivesOffHuts(world, ctx, seat)) return false;
   const spots = mapBriefOf(world)?.livestock ?? [];
   return spots.some(
     (at) =>

@@ -1,5 +1,5 @@
 import type { BuildingType, ContentSet } from '@open-northland/data';
-import { Building, Settler } from '../../../components/index.js';
+import { Building, JobAssignment, Settler } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
@@ -134,7 +134,8 @@ export function foodWorkshopBuilt(world: World, ctx: SystemContext, owned: reado
 }
 
 /** The seat's food sources at work: `staples`, its built workplaces making food ({@link makesFood}) that
- *  employ anybody and its fishers, and `hunters`, its hunting men. */
+ *  employ anybody and its fishers, and `hunters`, its hunting men but those of its hunters' houses, which
+ *  are staples themselves. */
 export interface FoodSources {
   readonly staples: number;
   readonly hunters: number;
@@ -155,7 +156,10 @@ export function foodSourcesAtWork(
   for (const e of homeSettlers(world, ctx, player)) {
     const job = world.get(e, Settler).jobType;
     if (isFisherJob(ctx.content, job)) staples++;
-    else if (isHunterJob(ctx.content, job)) hunters++;
+    else if (isHunterJob(ctx.content, job)) {
+      const workplace = world.tryGet(e, JobAssignment)?.workplace;
+      if (workplace === undefined || !isBuiltFoodMaker(world, makers, workplace)) hunters++;
+    }
   }
   return { staples, hunters };
 }

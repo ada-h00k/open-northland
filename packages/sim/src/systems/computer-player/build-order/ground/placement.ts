@@ -209,7 +209,7 @@ function roomPenalty(
 
 /** The most rings a spot of an `outskirts` entry costs, with buildings all over the ground around it
  *  (authored). */
-const TOWN_ROUND_MAX_RINGS = 12;
+const TOWN_ROUND_MAX_RINGS = 60;
 
 /** The cost in rings of an `outskirts` entry's spot: {@link TOWN_ROUND_MAX_RINGS} by the share of the ground
  *  its hunters would look for game on that lies among buildings. Null for any other entry. */
