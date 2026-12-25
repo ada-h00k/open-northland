@@ -48,7 +48,7 @@ uniform vec2 uSelection;   // .x: lift, 0..1; .y: the lift's tone code, an index
 uniform vec4 uTint;         // .rgb multiplies the LUT colour; white draws it straight
 uniform vec2 uAtlasSize;    // the indexed atlas's size in px
 uniform vec4 uClothRanges;  // two inclusive palette-index ranges (loA, hiA, loB, hiB) that are cloth
-uniform vec4 uClothWave;    // .x phase (rad), .y displacement in native px (0 = still), .z shade depth
+uniform vec4 uClothWave;    // .x phase (rad), .y displacement at the sail's foot in native px (0 = still), .z shade depth
 uniform vec2 uClothFreq;    // the wave's radians per native px along x and y
 uniform vec2 uNight;        // .x: the lit mask's share, 0 unlit
 uniform vec4 uDamage;       // .x wear 0..1, .y pattern seed, .z lowest drawn row (native px from the feet), .w that row's wave phase (rad)
@@ -135,19 +135,40 @@ vec3 selectionLift() {
   return LIFT_COLOURS[clamp(int(uSelection.y + 0.5), 0, LIFT_TONES - 1)];
 }
 
-// Wind in the cloth at atlas uv: a travelling wave slides the weave sideways inside the cloth's own
-// outline (a displaced read that leaves the cloth keeps index) and lights its crests. Returns the shade.
-float blowCloth(vec2 uv, inout float index) {
-  if (uClothWave.y <= 0.0 || !isCloth(index)) return 1.0;
+// Of the height from a frame's top to its feet, the share its sails hang over: under it lies the deck.
+const float SAIL_SHARE = 0.8;
+// The play the cloth keeps at its head, where the yard holds it.
+const float HEAD_SLACK = 0.2;
+// The wave's overtone, which keeps the crests uneven, and how far the cloth lifts for how far it slides.
+const float OVERTONE = 0.35;
+const float OVERTONE_PHASE = 1.7;
+const float LIFT_SHARE = 0.4;
+
+// Wind in the cloth at atlas uv: a travelling wave moves the sail, more the further it hangs from its yard,
+// and lights its crests. A sail's free edge moves with it: it bulges over the empty pixels beside it and
+// draws back from its own, while a spar, a rope or the hull in front of the cloth stays as painted. Returns
+// the shade.
+float blowCloth(vec2 uv, inout float index, inout float cover) {
+  if (uClothWave.y <= 0.0) return 1.0;
+  bool cloth = cover > 0.0 && isCloth(index);
+  if (cover > 0.0 && !cloth) return 1.0;
   vec2 local = (uv - uFrameUV.xy) * uAtlasSize;
+  float slack = mix(HEAD_SLACK, 1.0, clamp(local.y / (SAIL_SHARE * max(-uFrameOrigin.y, 1.0)), 0.0, 1.0));
   float wave = dot(local, uClothFreq) - uClothWave.x;
-  float u = uv.x + uClothWave.y * sin(wave) / uAtlasSize.x;
-  if (u > uFrameUV.x && u < uFrameUV.z) {
-    vec4 moved = textureLod(uTexture, vec2(u, uv.y), 0.0);
-    float movedIndex = floor(moved.r * 255.0 + 0.5);
-    if (moved.g > 0.0 && isCloth(movedIndex)) index = movedIndex;
+  float swell = sin(wave) + OVERTONE * sin(2.0 * wave + OVERTONE_PHASE);
+  vec2 from = uv + uClothWave.y * slack * vec2(swell, LIFT_SHARE * cos(wave)) / uAtlasSize;
+  bool inFrame = all(greaterThan(from, uFrameUV.xy)) && all(lessThan(from, uFrameUV.zw));
+  vec4 moved = inFrame ? textureLod(uTexture, from, 0.0) : vec4(0.0);
+  float movedIndex = floor(moved.r * 255.0 + 0.5);
+  if (moved.g > 0.0 && isCloth(movedIndex)) {
+    index = movedIndex;
+    cover = moved.g;
+  } else if (!cloth) {
+    return 1.0;
+  } else if (moved.g == 0.0) {
+    cover = 0.0;
   }
-  return 1.0 + uClothWave.z * cos(wave);
+  return 1.0 + uClothWave.z * slack * cos(wave);
 }
 
 // The bound atlas's size in texels, set by main's magnified path before any tap reads it. The query,
@@ -163,9 +184,10 @@ vec4 resolvedTexel(ivec2 pixel) {
   if (any(lessThan(uv, uFrameUV.xy)) || any(greaterThanEqual(uv, uFrameUV.zw))) return vec4(0.0);
   vec4 t = texelFetch(uTexture, pixel, 0);
   float index = floor(t.r * 255.0 + 0.5);
-  float shade = blowCloth(uv, index);
+  float cover = t.g;
+  float shade = blowCloth(uv, index, cover);
   vec2 lutUV = vec2((index + 0.5) / uLutSize.x, (uPlacement.w + 0.5) / uLutSize.y);
-  return vec4(mix(textureLod(uLut, lutUV, 0.0).rgb * shade * uTint.rgb, selectionLift(), uSelection.x) * t.g, t.g);
+  return vec4(mix(textureLod(uLut, lutUV, 0.0).rgb * shade * uTint.rgb, selectionLift(), uSelection.x) * cover, cover);
 }
 
 #define MAGNIFY_FETCH(px) resolvedTexel(px)
@@ -202,10 +224,11 @@ void drawPaletted() {
   }
   // textureLod(..., 0.0) samples the base level only: an averaged mip index decodes to the wrong entry.
   vec4 texel = textureLod(uTexture, vUV, 0.0);
-  if (texel.g == 0.0) discard; // unwritten bob pixel
   // Recover the exact palette index (0..255) from the red channel, then read the player's LUT row.
   float index = floor(texel.r * 255.0 + 0.5);
-  float shade = blowCloth(vUV, index);
+  float cover = texel.g;
+  float shade = blowCloth(vUV, index, cover);
+  if (cover == 0.0) discard; // unwritten bob pixel
   vec2 lutUV = vec2((index + 0.5) / uLutSize.x, (uPlacement.w + 0.5) / uLutSize.y);
   vec3 rgb = textureLod(uLut, lutUV, 0.0).rgb;
   if (uColorKey.x > 0.5) {
@@ -235,7 +258,7 @@ void drawPaletted() {
   rgb = mix(rgb, selectionLift(), uSelection.x);
   // Modulate by the texel's authored coverage (premultiplied - Pixi's normal blend expects it), so the
   // graded indexed bake's feathered edges draw translucent instead of binary.
-  finalColor = vec4(rgb, 1.0) * texel.g;
+  finalColor = vec4(rgb, 1.0) * cover;
 }
 
 void main(void) {
