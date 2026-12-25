@@ -62,7 +62,6 @@ export const deContent = {
     work_bakery_01: 'Bäckerei (Stufe 2)',
     work_brewery: 'Brauerei',
     work_brewery_01: 'Brauerei 2',
-    work_brewery_02: 'Brauerei 3',
     work_drying_house: 'Dörrhaus',
     work_pyramid: 'Pyramide des Seth',
     work_bazaar: 'Basar',

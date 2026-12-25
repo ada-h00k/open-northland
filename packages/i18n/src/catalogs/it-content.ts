@@ -62,7 +62,6 @@ export const itContent = {
     work_bakery_01: 'Bottega del fornaio 2',
     work_brewery: 'Distilleria',
     work_brewery_01: 'Distilleria 2',
-    work_brewery_02: 'Distilleria 3',
     work_drying_house: 'Essiccatoio',
     work_pyramid: 'Piramide di Seth',
     work_bazaar: 'Bazar',

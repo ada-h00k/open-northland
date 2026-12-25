@@ -126,7 +126,7 @@ export const BUILDING_LANES: readonly Lane[] = [
           t(
             'work_bakery_00',
             t('work_bakery_01'),
-            t('work_brewery', t('work_brewery_01', t('work_brewery_02'))),
+            t('work_brewery', t('work_brewery_01')),
             t('work_hive_00'),
           ),
         ),

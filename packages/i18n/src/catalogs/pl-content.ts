@@ -62,7 +62,6 @@ export const plContent = {
     work_bakery_01: 'Piekarnia (poziom 2)',
     work_brewery: 'Browar',
     work_brewery_01: 'Browar 2',
-    work_brewery_02: 'Browar 3',
     work_drying_house: 'Suszarnia',
     work_pyramid: 'Piramida Seta',
     work_bazaar: 'Bazar',

@@ -62,7 +62,6 @@ export const chsContent = {
     work_bakery_01: '二级烘焙坊',
     work_brewery: '酿酒坊',
     work_brewery_01: '二级酿酒坊',
-    work_brewery_02: '三级酿酒坊',
     work_drying_house: '晾晒房',
     work_pyramid: '赛特金字塔',
     work_bazaar: '集市',

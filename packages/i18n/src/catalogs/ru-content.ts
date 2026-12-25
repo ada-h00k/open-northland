@@ -62,7 +62,6 @@ export const ruContent = {
     work_bakery_01: 'Пекарня (уровень 2)',
     work_brewery: 'Пивоварня',
     work_brewery_01: 'Пивоварня 2',
-    work_brewery_02: 'Пивоварня 3',
     work_drying_house: 'Сушильня',
     work_pyramid: 'Пирамида Сета',
     work_bazaar: 'Базар',

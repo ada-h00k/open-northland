@@ -62,7 +62,6 @@ export const chtContent = {
     work_bakery_01: '二級烘焙坊',
     work_brewery: '釀酒坊',
     work_brewery_01: '二級釀酒坊',
-    work_brewery_02: '三級釀酒坊',
     work_drying_house: '晾曬房',
     work_pyramid: '賽特金字塔',
     work_bazaar: '市集',

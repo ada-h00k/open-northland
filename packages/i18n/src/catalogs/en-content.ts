@@ -62,7 +62,6 @@ export const enContent = {
     work_bakery_01: 'Bakery 2',
     work_brewery: 'Brewery',
     work_brewery_01: 'Brewery 2',
-    work_brewery_02: 'Brewery 3',
     work_drying_house: 'Drying House',
     work_pyramid: 'Pyramid of Set',
     work_bazaar: 'Bazaar',
