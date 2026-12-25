@@ -1,5 +1,6 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { Building, fightsPlayer, Health, MAX_PLAYERS } from '../../../../components/index.js';
+import { Building, Damaged, fightsPlayer, Health, MAX_PLAYERS } from '../../../../components/index.js';
+import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../context.js';
@@ -12,18 +13,25 @@ import { type Raider, raidOnTheSettlement, seatRaiders, sightOf, threatWatchNode
 import { wallSpanOf } from './walls.js';
 
 // Towns can stand so close that one's edge lies in the other's watch band. An enemy soldier idling in his
-// own town is then no raid: the men sent out at him one by one die under his town's bows. Authored rule.
+// own town is then no raid: the men sent out at him one by one die under his town's bows. One razing an outer
+// farm is a raid, even with a tower of his own at his back. Authored rule.
+
+/** How long after its last hit a building counts as under attack (authored). */
+const UNDER_ATTACK_TICKS = 10 * TICKS_PER_SECOND;
 
 /** The ground an enemy town's bows hold, as a seat sees it. */
 export interface EnemyGround {
   /** Whether `(x, y)` lies in the reach of an enemy house that can take defence mode, and nearer to it than
-   *  to any such house of the seat's own. */
+   *  to any such house of the seat's own or any building of its under attack. */
   holds(x: number, y: number): boolean;
 }
 
-interface Stronghold {
+interface Spot {
   readonly x: number;
   readonly y: number;
+}
+
+interface Stronghold extends Spot {
   readonly reach: number;
 }
 
@@ -50,7 +58,7 @@ export function enemyGroundOf(
     return seen;
   };
   let theirs: Stronghold[] | undefined;
-  let ours: Stronghold[] | undefined;
+  let ours: Spot[] | undefined;
   return {
     holds: (x, y) => {
       theirs ??= theirStrongholds();
@@ -60,10 +68,25 @@ export function enemyGroundOf(
         if (distance <= house.reach && distance < nearest) nearest = distance;
       }
       if (nearest === Number.POSITIVE_INFINITY) return false;
-      ours ??= strongholdsOf(world, ctx, terrain, owned);
+      ours ??= [...strongholdsOf(world, ctx, terrain, owned), ...underAttack(world, ctx, terrain, owned)];
       return !ours.some((house) => hexDistanceBetween(house.x, house.y, x, y) <= nearest);
     },
   };
+}
+
+/** Where the seat's `buildings` hit within {@link UNDER_ATTACK_TICKS} stand. */
+function underAttack(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  buildings: readonly Entity[],
+): Spot[] {
+  return buildings.flatMap((e) => {
+    const hitAt = world.tryGet(e, Damaged)?.lastHitTick ?? null;
+    if (hitAt === null || ctx.tick - hitAt > UNDER_ATTACK_TICKS) return [];
+    const at = entityNode(world, terrain, e);
+    return [{ x: terrain.xOf(at), y: terrain.yOf(at) }];
+  });
 }
 
 function strongholdsOf(

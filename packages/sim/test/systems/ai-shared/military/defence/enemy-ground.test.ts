@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Building, Settler } from '../../../../../src/components/index.js';
+import { Building, Damaged, Settler } from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation } from '../../../../../src/index.js';
 import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
@@ -27,6 +27,8 @@ const FOE_HOME = { x: 60, y: 48 };
 const OUR_SIDE = { x: 36, y: 48 };
 /** Nearer the enemy's, and in both houses' reach. */
 const THEIR_SIDE = { x: 46, y: 48 };
+/** Nearer {@link THEIR_SIDE} than the enemy's headquarters is. */
+const OUTER_FARM = { x: 40, y: 56 };
 
 function place(sim: Simulation, buildingType: number, at: { x: number; y: number }, owner: number): void {
   sim.enqueueSetup({ kind: 'placeBuilding', ...placing(sim.content, buildingType, VIKING), ...at, owner });
@@ -80,6 +82,19 @@ describe("computer defence - the enemy town's ground", () => {
     expect(raidOn(inOurs)).toBeNull();
     const raider = spawnFoe(inOurs, OUR_SIDE);
     expect(raidOn(inOurs)).toBe(raider);
+  });
+
+  it('goes out at a man razing an outer farm, though his own town stands nearer than the shelters', () => {
+    const sim = twoTowns();
+    place(sim, FARM_TYPE, OUTER_FARM, SEAT);
+    const raider = spawnFoe(sim, THEIR_SIDE);
+    expect(raidOn(sim)).toBeNull();
+    const farm = [...sim.world.query(Building)].find(
+      (e) => sim.world.get(e, Building).buildingType === FARM_TYPE,
+    );
+    if (farm === undefined) throw new Error('setup: the farm was refused');
+    sim.world.add(farm, Damaged, { lastHitTick: ctxOf(sim).tick });
+    expect(raidOn(sim)).toBe(raider);
   });
 
   it('counts only houses that can take defence mode', () => {
