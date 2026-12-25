@@ -298,13 +298,15 @@ export const SPICE_DRUID_HERB_HUT: BuildOrderEntry = {
 };
 
 /** Owner ruling: by the rally flag, so its priests bless the army waiting there; beside the barracks while the
- *  seat keeps no flag. */
+ *  seat keeps no flag. It goes up over the site pace once the druids' steps before it stand, since the army it
+ *  serves is growing by then. */
 export const TEMPLE: BuildOrderEntry = {
   kind: 'place',
   building: 'work_temple',
   count: 1,
   near: [{ kind: 'rallyFlag' }],
   needsResources: ['mushroom'],
+  atUnlock: true,
 };
 
 /** Owner ruling: from the late game a seat with room raises a second top pottery once its druid huts are

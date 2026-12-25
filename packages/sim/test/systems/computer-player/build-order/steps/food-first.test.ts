@@ -31,6 +31,7 @@ import {
 } from '../../support.js';
 
 const DRUID_TYPE = 90;
+const TEMPLE_TYPE = 91;
 const base = aiContent();
 /** The units of the brewery's one-good bill. */
 const BREWERY_BILL_UNITS = 5;
@@ -47,6 +48,13 @@ const content = parseContentSet(
         typeId: DRUID_TYPE,
         id: 'work_druid_00',
         kind: 'workplace',
+        construction: [{ goodType: STONE, amount: 1 }],
+      },
+      {
+        typeId: TEMPLE_TYPE,
+        id: 'work_temple',
+        kind: 'workplace',
+        prayerSite: 'temple',
         construction: [{ goodType: STONE, amount: 1 }],
       },
     ],
@@ -105,8 +113,8 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBeNull();
   });
 
-  it('names past the chain the first barracks, with no mill owned too, then the druid hut', () => {
-    const sim = seatWithSites([DRUID_TYPE, BARRACKS_TYPE, MILL_TYPE]);
+  it('names past the chain the first barracks, with no mill owned too, then the druid hut and the temple', () => {
+    const sim = seatWithSites([TEMPLE_TYPE, DRUID_TYPE, BARRACKS_TYPE, MILL_TYPE]);
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, MILL_TYPE));
     finish(sim, MILL_TYPE);
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, BARRACKS_TYPE));
@@ -114,6 +122,8 @@ describe('focusChainSite', () => {
     finish(sim, BARRACKS_TYPE);
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
     finish(sim, DRUID_TYPE);
+    expect(focusOf(sim)).toBe(entityOfBuilding(sim, TEMPLE_TYPE));
+    finish(sim, TEMPLE_TYPE);
     expect(focusOf(sim)).toBeNull();
   });
 
