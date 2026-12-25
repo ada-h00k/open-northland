@@ -1,21 +1,22 @@
 import type { UiCue } from '@open-northland/audio';
-import { BUTTON_ICONS } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { slipColumn } from '@open-northland/ui/layout/slip-column';
-import { buttonIconMarkup } from '@open-northland/ui/parts/button-icon';
 import {
   escapeHtml,
   isDisabled,
   setClass,
   setDisabled,
   setHidden,
+  setStyleVar,
   setTip,
   write,
 } from '@open-northland/ui/parts/dom';
+import { meterFill } from '@open-northland/ui/parts/meter-row';
 import { attachTipLayer } from '@open-northland/ui/parts/tip-layer';
 import { createTooltip } from '@open-northland/ui/parts/tooltip';
 import { formatCountdown } from '@open-northland/world/game/map/countdown';
-import { type MapButtonRow, takesPress } from './rows.js';
+import { buttonPictureMarkup } from '../button-picture.js';
+import { type ButtonStore, type MapButtonRow, takesPress } from './rows.js';
 
 const FOLD =
   '<svg viewBox="0 0 20 20" class="on-book__ico on-slip__fold"><path d="M5 12.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -70,8 +71,17 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
   /** The standing markup's controls by button: its row in the sheet and its shortcut. */
   let controls = new Map<number, HTMLElement[]>();
 
-  const iconMarkup = (row: MapButtonRow): string =>
-    buttonIconMarkup(BUTTON_ICONS.indexOf(row.icon), 'on-act__icon');
+  const iconMarkup = (row: MapButtonRow): string => buttonPictureMarkup(row.icon, 'on-act__icon');
+  /** The store that heads row `index`: its own, unless the row before shares it. */
+  const storeOver = (index: number): ButtonStore | null => {
+    const store = rows[index]?.own?.store ?? null;
+    return store === null || rows[index - 1]?.own?.store?.icon === store.icon ? null : store;
+  };
+  const storeMarkup = (index: number): string => {
+    const store = storeOver(index);
+    if (store === null) return '';
+    return `<li class="on-acts__store" data-store="${index}">${buttonPictureMarkup(store.icon, 'on-acts__store-icon')}<span>${escapeHtml(store.label)}</span><b></b><span class="on-acts__store-bar"></span></li>`;
+  };
   /** The key that presses `row`; null where none does, or the viewer gives no orders. */
   const keyOf = (row: MapButtonRow): string | null =>
     !enabled || row.slot === null ? null : deps.keyLabel(row.slot);
@@ -99,8 +109,8 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
     if (folded) return tab + shortcuts;
     const items = rows
       .map(
-        (row) =>
-          `<li><button type="button" class="on-act" data-button="${row.button}">${iconMarkup(row)}<span class="on-act__caption">${escapeHtml(row.caption)}${costMarkup(row)}</span><span class="on-act__wait"></span>${keyMarkup(row)}</button></li>`,
+        (row, index) =>
+          `${storeMarkup(index)}<li><button type="button" class="on-act" data-button="${row.button}">${iconMarkup(row)}<span class="on-act__caption">${escapeHtml(row.caption)}${costMarkup(row)}</span><span class="on-act__wait"></span>${keyMarkup(row)}</button></li>`,
       )
       .join('');
     return `<aside class="on-acts__sheet" aria-label="${escapeHtml(copy.label)}"><ul class="on-acts__list">${items}</ul></aside>${tab}`;
@@ -136,7 +146,7 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
   };
 
   const structureKey = (): string =>
-    `${folded}|${rows.map((row) => `${row.button}:${row.icon}:${row.caption}:${costText(row)}:${keyOf(row) ?? ''}`).join('\n')}`;
+    `${folded}|${rows.map((row, index) => `${storeOver(index)?.label ?? ''}:${row.button}:${row.icon}:${row.caption}:${costText(row)}:${keyOf(row) ?? ''}`).join('\n')}`;
 
   const collectControls = (): void => {
     controls = new Map();
@@ -173,6 +183,14 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
         const wait = control.querySelector('.on-act__wait');
         if (wait !== null) write(wait, waitText(row));
       }
+    }
+    for (const line of dock.querySelectorAll<HTMLElement>('[data-store]')) {
+      const store = storeOver(Number(line.dataset.store));
+      const figure = line.querySelector('b');
+      if (store === null || figure === null) continue;
+      write(figure, `${store.held}/${store.max}`);
+      setStyleVar(line, '--fill', meterFill(store.held, store.max));
+      setTip(line, store.hint);
     }
     tips.refresh();
   };

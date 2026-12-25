@@ -388,7 +388,7 @@ export const plKnowledge = {
             'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie, dlatego Bizantyjczycy z tej samej ilości surowców biją więcej Monet. Robią też więcej Żelaznych Narzędzi i szybciej wyposażysz w nie pracowników.',
             'Musztra w Koszarach daje ich żołnierzom więcej doświadczenia niż innym i tylko oni mogą w ten sposób zdobyć pełne. W walce uczą się za to wolniej, więc wydaj Monety na musztrę, zanim ruszysz do ataku.',
             'Tylko u Bizantyjczyków pracownik może doskonalić swój fach w Szkole. Większość doświadczenia zdobędzie tam, a resztę w pracy.',
-            'Kapłani w bizantyjskiej Świątyni palą Monety na obrzędy. Boska Opieka pozwala każdemu żołnierzowi raz przeżyć śmiertelny cios, a Złoty Wiek zwiększa produkcję wszystkich warsztatów.',
+            'Kapłani w bizantyjskiej Świątyni składają Monety w ofierze i zbierają łaskę na obrzędy. Boska Opieka pozwala każdemu żołnierzowi raz przeżyć śmiertelny cios, a Złoty Wiek zwiększa produkcję wszystkich warsztatów.',
             'Długim Mieczem mocniej ranią wrogów w Kolczudze i Zbroi Płytowej, a ich łucznicy jako jedyni podpalają strzały Ogniem Greckim. Zamiast zwykłej Katapulty budują Bizantyjską Katapultę: jest szybsza, zadaje większe obrażenia i strzela płonącymi pociskami.',
             'Na dziecko potrzebują więcej jedzenia, dlatego na początku brakuje im ludzi i do pracy, i do wojska.',
             'Konstantynopol słynął z potężnych murów, a bizantyjskie budynki są średnio najwytrzymalsze ze wszystkich. Zajmują jednak zdecydowanie najwięcej miejsca i na ciasnej mapie szybko zabraknie na nie terenu.',

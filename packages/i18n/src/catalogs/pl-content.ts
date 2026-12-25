@@ -798,7 +798,7 @@ export const plContent = {
     'byzantine-rites': {
       title: 'Obrzędy w świątyni bizantyjskiej',
       summary:
-        'Kapłani palą monety i zbierają łaskę. Odpraw obrzędy w Akcjach i wyślij oddział na wroga po prawej.',
+        'Kapłani składają monety w ofierze i zbierają łaskę. Odpraw obrzędy w Akcjach i wyślij oddział na wroga po prawej.',
       stages: {
         temple: 'Świątynia i oddział',
       },

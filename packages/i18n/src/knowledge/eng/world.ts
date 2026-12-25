@@ -716,7 +716,7 @@ export const WORLD: ArticleGroup = {
           h: 'Byzantine rites',
         },
         {
-          p: 'When the Priests of a Byzantine Temple have nobody to bless, they burn [[good:coin|Coins]], which they and the Carrier bring. Each Coin burnt gives {{nation.byzantine.graceCoin}} grace, and the store, one for all your Temples, holds {{nation.byzantine.graceMax}}. You can turn the burning off in the Temple panel. Grace pays for the rites, which you hold whenever you like with the buttons under Actions. A glow surrounds the people they work on.',
+          p: 'The Priests of a Byzantine Temple offer up [[good:coin|Coins]], which they and the Carrier bring, and gather grace. Each Coin gives {{nation.byzantine.graceCoin}} grace, and the store, one for all your Temples, holds {{nation.byzantine.graceMax}}. In the Temple panel you choose whether the Priests bless first, gather grace first, or only bless. Grace pays for the rites, which you hold whenever you like with the buttons under Actions. A glow surrounds the people they work on.',
         },
         {
           table: {

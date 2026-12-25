@@ -7467,6 +7467,11 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   display: inline-block;
   background: url("./assets/map-buttons/icons.webp") 0 0 / 1200% 1200% no-repeat;
 }
+/* The rites' and the grace's pictures: one row of three. */
+.on-rite-icon {
+  display: inline-block;
+  background: url("./assets/rites/icons.webp") 0 0 / 300% 100% no-repeat;
+}
 /* A question the map asks: a window under the top bar, in the middle, one row per answer. On a short
    plane its body scrolls, so the last answer stays in reach. */
 .on-hud .on-window--map-question {
@@ -7650,6 +7655,29 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-act__icon {
   width: 30px;
   height: 30px;
+}
+/* What the seat holds of a store its own buttons spend, over the first of them. */
+.on-hud .on-acts__store {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 2px 8px 5px 7px;
+  font: 700 13px var(--font-body);
+}
+.on-hud .on-acts__store-icon {
+  width: 24px;
+  height: 24px;
+}
+.on-hud .on-acts__store b {
+  font-variant-numeric: tabular-nums;
+}
+.on-hud .on-acts__store-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border: 1px solid #5d482b;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #c8922e var(--fill, 0%), #a98f5f55 var(--fill, 0%));
 }
 .on-hud .on-act__cost {
   display: block;
@@ -8633,9 +8661,11 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   width: 18px;
   height: 18px;
 }
-/* The switch under a temple's grace that sets its priests to burn. */
+/* What a temple's priests do, under its grace. */
 .on-hud .on-grace {
-  margin: 0 0 7px 22px;
+  display: grid;
+  gap: 4px;
+  margin: 5px 0 8px;
   font-size: 12px;
   color: var(--muted);
 }

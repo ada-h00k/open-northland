@@ -1,7 +1,6 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { MapNotice, SimEvent } from '@open-northland/sim';
 import { type CentreNoticeText, createCentreNotice } from '../../hud/dom/centre-notice.js';
-import { RITE_ICON } from '../../hud/rite-words.js';
 
 /** The centre-screen notices a batch of sim events raises for a viewer of `seat`, in order: a rule's
  *  for that seat or every seat. A viewer of every seat (null) sees each. */
@@ -87,7 +86,7 @@ export function riteNoticesOf(
           {
             title: copy.names[event.rite],
             detail: formatMessage(copy.notice, { player: seatName(event.player) }),
-            icon: RITE_ICON[event.rite],
+            icon: event.rite,
           },
         ]
       : [],

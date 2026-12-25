@@ -739,7 +739,7 @@ export const WORLD: ArticleGroup = {
           h: 'Riten der Byzantiner',
         },
         {
-          p: 'Haben die Priester eines byzantinischen Tempels niemanden zu segnen, verbrennen sie [[good:coin|Münzen]], die sie und der Träger bringen. Jede verbrannte Münze gibt {{nation.byzantine.graceCoin}} Gnade, und der Vorrat, einer für alle deine Tempel, fasst {{nation.byzantine.graceMax}}. Das Verbrennen schaltest du im Fenster des Tempels aus. Mit Gnade bezahlst du die Riten, die du abhältst, wann du willst: mit den Schaltflächen unter Aktionen. Wen sie betreffen, den umgibt ein Schein.',
+          p: 'Die Priester eines byzantinischen Tempels opfern [[good:coin|Münzen]], die sie und der Träger bringen, und sammeln Gnade. Jede Münze gibt {{nation.byzantine.graceCoin}} Gnade, und der Vorrat, einer für alle deine Tempel, fasst {{nation.byzantine.graceMax}}. Im Fenster des Tempels wählst du, ob die Priester zuerst segnen, zuerst Gnade sammeln oder nur segnen. Mit Gnade bezahlst du die Riten, die du abhältst, wann du willst: mit den Schaltflächen unter Aktionen. Wen sie betreffen, den umgibt ein Schein.',
         },
         {
           table: {

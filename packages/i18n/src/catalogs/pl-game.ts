@@ -1341,11 +1341,25 @@ export const plGame = {
         grace: 'Łaska',
         graceUnits: 'łaski',
         graceTooltip:
-          'Zapas wspólny dla wszystkich twoich Świątyń. Obrzędy za łaskę odprawisz w Akcjach.\nSpalona sztuka daje: {grace}. Kapłani palą: {good}.',
-        burn: 'Palenie ofiar',
-        burnTooltip:
-          'Gdy nie ma kogo błogosławić, kapłani palą: {good}. Przestają, gdy zapas łaski jest pełny.',
-        burnHint: 'Palenie ofiar włączysz w panelu Świątyni.',
+          'Zapas wspólny dla wszystkich twoich Świątyń. Obrzędy za łaskę odprawisz w Akcjach.\nKapłani składają w ofierze: {good}. Każda sztuka daje: {grace}.',
+        work: 'Praca kapłanów',
+        duties: {
+          bless: {
+            label: 'Błogosławieństwa',
+            tooltip: 'Kapłani tylko błogosławią żołnierzy i niczego nie składają w ofierze.',
+          },
+          both: {
+            label: 'Obie',
+            tooltip:
+              'Najpierw błogosławią żołnierzy. Gdy nie ma kogo błogosławić, zbierają łaskę i składają w ofierze: {good}.',
+          },
+          grace: {
+            label: 'Łaska',
+            tooltip:
+              'Najpierw zbierają łaskę. Błogosławią żołnierzy, gdy zapas jest pełny albo brakuje ofiar ({good}).',
+          },
+        },
+        blessOnlyHint: 'Kapłani tylko błogosławią. Zbieranie łaski włączysz w panelu Świątyni.',
         cost: 'Koszt rośnie co {step} osób w osadzie.',
         runningTooltip: 'Ten sam obrzęd odprawisz znowu, gdy obecny się skończy.',
         notice: 'Odprawia: {player}',

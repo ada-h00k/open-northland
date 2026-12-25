@@ -29,6 +29,7 @@ export {
   burnsForGrace,
   callRite,
   finishBurning,
+  gathersGraceFirst,
   goldenAgeTenths,
   graceForBothRites,
   graceSupplyWanted,
@@ -36,6 +37,6 @@ export {
   RITE_BURN_TICKS,
   RITE_PEOPLE_STEP,
   riteCost,
-  setTempleBurning,
+  setPriestDuty,
   templeRiteSystem,
 } from './rites.js';

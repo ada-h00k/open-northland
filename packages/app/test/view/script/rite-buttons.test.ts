@@ -1,7 +1,12 @@
 import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
 import { BUILDING_TEMPLE } from '@open-northland/content/catalog/ids/index';
 import { messages } from '@open-northland/i18n';
-import { type PlayerCommand, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+import {
+  type components,
+  type PlayerCommand,
+  TICKS_PER_SECOND,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { OWN_BUTTONS } from '../../../src/hud/dom/map-buttons/rows.js';
 import { type RiteButtonsDeps, riteButtons } from '../../../src/view/script/rite-buttons.js';
@@ -32,10 +37,10 @@ const content = {
   houseNation: () => BYZANTINE,
 } as unknown as NonNullable<ReturnType<RiteButtonsDeps['content']>>;
 
-const temple = (id: number, player: number, burning = true) =>
+const temple = (id: number, player: number, duty: components.PriestDuty = 'both') =>
   buildingEntity(id, BUILDING_TEMPLE, {
     tribe: BYZANTINE,
-    components: { Owner: { player }, TempleRites: { burning } },
+    components: { Owner: { player }, TempleRites: { duty } },
   });
 const pool = {
   id: 8,
@@ -70,7 +75,7 @@ describe('riteButtons', () => {
     const age = of(OWN_BUTTONS.goldenAge);
     expect(care?.row).toMatchObject({
       payable: false,
-      own: { status: '75%', ready: false },
+      own: { status: '75%', ready: false, store: { label: copy.grace, held: GRACE, max: 2500 } },
       cost: [{ good: copy.graceUnits, amount: COSTS.divineCare, onHand: GRACE }],
     });
     expect(age?.row).toMatchObject({ payable: true, own: { status: '', ready: true } });
@@ -78,18 +83,18 @@ describe('riteButtons', () => {
     expect(sent).toEqual([{ kind: 'callRite', player: SEAT, rite: 'goldenAge' }]);
   });
 
-  it('says to turn the burning on only while no temple of the seat burns', () => {
-    const hintOf = (...burning: readonly boolean[]) =>
-      setup([TEMPLE, OTHER_TEMPLE].slice(0, burning.length).map((id, i) => temple(id, SEAT, burning[i]))).of(
+  it('says to have grace gathered only while no temple of the seat gathers it', () => {
+    const hintOf = (...duties: readonly components.PriestDuty[]) =>
+      setup([TEMPLE, OTHER_TEMPLE].slice(0, duties.length).map((id, i) => temple(id, SEAT, duties[i]))).of(
         OWN_BUTTONS.divineCare,
       )?.row.hint;
-    expect(hintOf(false, false)).toContain(copy.burnHint);
-    expect(hintOf(false, true)).not.toContain(copy.burnHint);
+    expect(hintOf('bless', 'bless')).toContain(copy.blessOnlyHint);
+    expect(hintOf('bless', 'grace')).not.toContain(copy.blessOnlyHint);
   });
 
   it('counts down a rite that works and holds its next one back, covered or not', () => {
     const runs = [{ player: SEAT, rite: 'goldenAge', nation: BYZANTINE, until: LEFT_TICKS }];
     const { of } = setup([temple(TEMPLE, SEAT), { id: 9, components: { RunningRites: { runs } } }]);
-    expect(of(OWN_BUTTONS.goldenAge)?.row.own).toEqual({ status: '1:01', ready: false });
+    expect(of(OWN_BUTTONS.goldenAge)?.row.own).toMatchObject({ status: '1:01', ready: false });
   });
 });

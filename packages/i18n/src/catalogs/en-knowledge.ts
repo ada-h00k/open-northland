@@ -388,7 +388,7 @@ export const enKnowledge = {
             'The Byzantine gold coin circulated in Europe and the Middle East for centuries, so the Byzantines mint more Coins from the same amount of materials. They also make more Iron Tools, and you can equip your workers with them sooner.',
             'Drill at the Barracks gives their soldiers more experience than others get, and only they can reach full experience that way. In combat they learn more slowly, so spend your Coins on drill before you attack.',
             'Only a Byzantine worker can hone his craft at the School. He gains most of his experience there and the rest at work.',
-            'Priests in a Byzantine Temple burn Coins for rites. Divine Care lets every soldier survive one deadly blow, and the Golden Age raises the output of all workshops.',
+            'Priests in a Byzantine Temple offer up Coins for rites. Divine Care lets every soldier survive one deadly blow, and the Golden Age raises the output of all workshops.',
             'With the Longsword they wound enemies in Chain Mail and Plate Armour more heavily, and only their archers set arrows alight with Greek Fire. Instead of the ordinary Catapult they build the Byzantine Catapult: it is faster, deals more damage and throws burning shots.',
             'Each child costs them more food, so early on they are short of people both for work and for the army.',
             'Constantinople was famous for its mighty walls, and Byzantine buildings are on average the toughest of all. They also take up by far the most room, and on a cramped map you soon run out of ground for them.',

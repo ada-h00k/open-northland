@@ -19,9 +19,9 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * A Byzantine temple whose priests burn coins for grace, with enough of it for one rite already, a
- * bakery and a pottery the age speeds up, and two squads facing each other out of sight, so the player can
- * call either rite and see it work.
+ * A Byzantine temple with oil to bless the squad and coins to burn for grace, enough of it for one rite
+ * already, a bakery and a pottery the age speeds up, and two squads facing each other out of sight, so the
+ * player can set what the priests do, call either rite and see it work.
  */
 
 const MAP_W = 60;
@@ -42,6 +42,7 @@ const SQUAD_ROWS = 6;
 const SQUAD_COLUMNS = 4;
 const PRIESTS = 3;
 const STORED_COINS = 60;
+const TEMPLE_OIL = 5;
 /** Enough for one rite at once, and for the other after a few coins. */
 const GRACE_AT_START = 300;
 /** Long enough for the porter to bring the coins and the priests to burn them. */
@@ -73,6 +74,7 @@ function build(sim: Simulation): void {
   );
   setStockAmount(sim.world, store, goodBySlug(sim, 'coin'), STORED_COINS);
   const temple = placeBuiltSandboxBuilding(sim, BUILDING_TEMPLE, TEMPLE_AT.x, TEMPLE_AT.y, HUMAN_PLAYER, own);
+  setStockAmount(sim.world, temple, goodBySlug(sim, 'holy_oil'), TEMPLE_OIL);
   spawnWorkersAtDoor(sim, temple, PRIESTS, { jobType: JOB_PRIEST, ...own });
   spawnWorkersAtDoor(sim, temple, 1, { jobType: JOB_CARRIER, ...own });
   setSeatGrace(sim.world, {

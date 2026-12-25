@@ -777,7 +777,7 @@ export const chsContent = {
     },
     'byzantine-rites': {
       title: '拜占庭神庙的仪式',
-      summary: '祭司焚烧金币，积攒恩典。在“行动”里举行仪式，然后派小队进攻右边的敌人。',
+      summary: '祭司献上金币，积攒恩典。在“行动”里举行仪式，然后派小队进攻右边的敌人。',
       stages: {
         temple: '神庙与小队',
       },

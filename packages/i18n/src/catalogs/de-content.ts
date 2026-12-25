@@ -801,7 +801,7 @@ export const deContent = {
     'byzantine-rites': {
       title: 'Riten im byzantinischen Tempel',
       summary:
-        'Die Priester verbrennen Münzen und sammeln Gnade. Halte die Riten unter Aktionen ab und schicke den Trupp gegen den Feind rechts.',
+        'Die Priester opfern Münzen und sammeln Gnade. Halte die Riten unter Aktionen ab und schicke den Trupp gegen den Feind rechts.',
       stages: {
         temple: 'Tempel und Trupp',
       },

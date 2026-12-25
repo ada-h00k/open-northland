@@ -8,6 +8,7 @@ import {
   Owner,
   Poison,
   Position,
+  type PriestDuty,
   type Rite,
   runningRite,
   Stockpile,
@@ -97,8 +98,8 @@ const coinsIn = (sim: Simulation, store: Entity): number =>
 const run = (sim: Simulation, seconds: number): void => {
   for (let tick = 0; tick < seconds * TICKS_PER_SECOND; tick++) sim.step();
 };
-const burn = (sim: Simulation, building: Entity, burning: boolean): void =>
-  sim.enqueueSetup({ kind: 'setTempleBurning', building, burning });
+const setDuty = (sim: Simulation, building: Entity, duty: PriestDuty): void =>
+  sim.enqueueSetup({ kind: 'setPriestDuty', building, duty });
 const call = (sim: Simulation, rite: Rite): void =>
   sim.enqueueSetup({ kind: 'callRite', player: PLAYER, rite });
 const graceIn = (sim: Simulation): number => seatGraceOf(sim.world, PLAYER)?.amount ?? 0;
@@ -141,16 +142,16 @@ describe('planPriest - priests burn units for grace', () => {
     expect(sim.checkInvariants()).toEqual([]);
   });
 
-  it('takes a whole prayer over each unit, and burns none in a temple told not to', () => {
+  it('takes a whole prayer over each unit, and burns none in a temple told only to bless', () => {
     const sim = fresh();
     const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 5);
     personAt(sim, PRIEST, 60, { workplace: temple });
     sim.step();
-    burn(sim, temple, false);
+    setDuty(sim, temple, 'bless');
     run(sim, 60);
     expect(coinsIn(sim, temple)).toBe(5);
 
-    burn(sim, temple, true);
+    setDuty(sim, temple, 'both');
     const burntAt: number[] = [];
     for (let i = 0; i < 90 * TICKS_PER_SECOND && burntAt.length < 2; i++) {
       sim.step();
@@ -159,32 +160,55 @@ describe('planPriest - priests burn units for grace', () => {
     expect((burntAt[1] ?? 0) - (burntAt[0] ?? 0)).toBeGreaterThanOrEqual(RITE_BURN_TICKS);
   });
 
-  it('blesses a hurt soldier before it burns', () => {
+  it.each([
+    ['both', 0],
+    ['grace', RITES.graceMax],
+  ] as const)('set to %s, has gathered %i grace when it first blesses a hurt soldier', (duty, grace) => {
     const sim = fresh();
-    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 5);
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, FULL_UNITS);
     setStockAmount(sim.world, temple, RITE_OIL, 5);
+    sim.step();
+    setDuty(sim, temple, duty);
+    sim.step();
     const priest = personAt(sim, PRIEST, 60, { workplace: temple });
     sim.world.mut(personAt(sim, SOLDIER, 70), Health).hitpoints = 1;
-    const blessed = (): boolean => sim.world.tryGet(priest, CurrentAtomic)?.effect.kind === 'bless';
-    for (let i = 0; i < 60 * TICKS_PER_SECOND && !blessed(); i++) sim.step();
-    expect(blessed()).toBe(true);
-    expect(graceIn(sim)).toBe(0);
+    const blesses = (): boolean => sim.world.tryGet(priest, CurrentAtomic)?.effect.kind === 'bless';
+    for (let i = 0; i < 120 * TICKS_PER_SECOND && !blesses(); i++) sim.step();
+    expect(blesses()).toBe(true);
+    expect(graceIn(sim)).toBe(grace);
+  });
+
+  it('set to grace, finishes the blessing it is at before it burns a unit that has come', () => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 0);
+    setStockAmount(sim.world, temple, RITE_OIL, 5);
+    sim.step();
+    setDuty(sim, temple, 'grace');
+    const priest = personAt(sim, PRIEST, 60, { workplace: temple });
+    const soldier = personAt(sim, SOLDIER, 80);
+    sim.world.mut(soldier, Health).hitpoints = 1;
+    const effect = (): string | undefined => sim.world.tryGet(priest, CurrentAtomic)?.effect.kind;
+    for (let i = 0; i < 60 * TICKS_PER_SECOND && effect() !== 'bless'; i++) sim.step();
+    setStockAmount(sim.world, temple, RITE_COIN, 1);
+    for (let i = 0; i < 600 * TICKS_PER_SECOND && effect() !== 'burnForGrace'; i++) sim.step();
+    expect(effect()).toBe('burnForGrace');
+    expect(sim.world.get(soldier, Health).hitpoints).toBeGreaterThan(HUMAN_HITPOINTS);
   });
 
   it.each([
     ['a priest', PRIEST],
     ['the porter', RITE_PORTER],
-  ])('has %s bring the units the pool takes, and none to a temple that burns none', (_, job) => {
+  ])('has %s bring the units the pool takes, and none to a temple that only blesses', (_, job) => {
     const sim = fresh();
     const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 0);
     const store = houseAt(sim, HEADQUARTERS_TYPE, 70, 60, 10);
     personAt(sim, job, 60, { workplace: temple });
     sim.step();
-    burn(sim, temple, false);
+    setDuty(sim, temple, 'bless');
     run(sim, 40);
     expect(coinsIn(sim, store)).toBe(10);
 
-    burn(sim, temple, true);
+    setDuty(sim, temple, 'both');
     run(sim, 300);
     expect(coinsIn(sim, store)).toBe(10 - FULL_UNITS);
     expect(coinsIn(sim, temple) * RITES.gracePerUnit + graceIn(sim)).toBe(RITES.graceMax);

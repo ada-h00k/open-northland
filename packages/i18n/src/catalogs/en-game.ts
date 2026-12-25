@@ -1362,11 +1362,25 @@ export const enGame = {
         grace: 'Grace',
         graceUnits: 'grace',
         graceTooltip:
-          'One store for all your temples. Hold the rites it pays for under Actions.\nEach one burnt gives: {grace}. The priests burn: {good}.',
-        burn: 'Burn offerings',
-        burnTooltip:
-          'With nobody to bless, the priests burn: {good}. They stop when the store of grace is full.',
-        burnHint: 'Turn the offerings on in the Temple panel.',
+          'One store for all your temples. Hold the rites it pays for under Actions.\nThe priests offer up: {good}. Each one gives: {grace}.',
+        work: 'Priests’ work',
+        duties: {
+          bless: {
+            label: 'Blessings',
+            tooltip: 'The priests only bless soldiers and offer nothing up.',
+          },
+          both: {
+            label: 'Both',
+            tooltip:
+              'They bless soldiers first. With nobody to bless, they gather grace and offer up: {good}.',
+          },
+          grace: {
+            label: 'Grace',
+            tooltip:
+              'They gather grace first. They bless soldiers while the store is full or offerings run short ({good}).',
+          },
+        },
+        blessOnlyHint: 'Your priests only bless. Set them to gather grace in the Temple panel.',
         cost: 'The cost grows with every {step} people in the settlement.',
         runningTooltip: 'The same rite can be held again once the current one ends.',
         notice: 'Held by: {player}',

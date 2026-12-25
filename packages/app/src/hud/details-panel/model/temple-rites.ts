@@ -17,8 +17,8 @@ export interface RiteModel {
 export interface TempleRitesModel {
   /** The name of the good the priests burn. */
   readonly good: string;
-  /** Whether this temple's priests burn it. */
-  readonly burning: boolean;
+  /** What this temple's priests are set to. */
+  readonly duty: components.PriestDuty;
   /** The grace gathered; its most is in the rules. */
   readonly grace: number;
   readonly rites: readonly RiteModel[];
@@ -50,7 +50,7 @@ export function templeRitesModel(
   snapshot: WorldSnapshot,
   ent: SnapshotEntity,
 ): TempleRitesModel | null {
-  const held = ent.components.TempleRites as { readonly burning: boolean } | undefined;
+  const held = ent.components.TempleRites as { readonly duty: components.PriestDuty } | undefined;
   const owner = ownerPlayerOf(ent);
   if (held === undefined || owner === undefined) return null;
   const nation = houseNationOf(ctx, ent);
@@ -59,7 +59,7 @@ export function templeRitesModel(
   if (rules === undefined || grace === undefined) return null;
   return {
     good: goodLabel(ctx, rules.goodType),
-    burning: held.burning,
+    duty: held.duty,
     grace: grace.amount,
     rites: components.RITES.map((rite) => ({
       rite,

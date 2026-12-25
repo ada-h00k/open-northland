@@ -196,7 +196,7 @@ export const COMMAND_ISSUER: {
   clearRallyPoint: 'seat',
   setTempleFire: 'seat',
   callSandstorm: 'seat',
-  setTempleBurning: 'seat',
+  setPriestDuty: 'seat',
   callRite: 'seat',
   setJob: 'seat',
   setMatchParticipants: 'trusted',

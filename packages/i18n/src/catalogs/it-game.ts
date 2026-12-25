@@ -1376,11 +1376,26 @@ export const itGame = {
         grace: 'Grazia',
         graceUnits: 'grazia',
         graceTooltip:
-          'Una riserva comune a tutti i tuoi templi. I riti che paga si celebrano tra le Azioni.\nOgni pezzo bruciato dà: {grace}. I sacerdoti bruciano: {good}.',
-        burn: 'Offerte bruciate',
-        burnTooltip:
-          'Quando non c’è nessuno da benedire, i sacerdoti bruciano: {good}. Smettono quando la riserva di grazia è piena.',
-        burnHint: 'Attiva le offerte nel pannello del tempio.',
+          'Una riserva comune a tutti i tuoi templi. I riti che paga si celebrano tra le Azioni.\nI sacerdoti offrono: {good}. Ogni pezzo dà: {grace}.',
+        work: 'Lavoro dei sacerdoti',
+        duties: {
+          bless: {
+            label: 'Benedizioni',
+            tooltip: 'I sacerdoti benedicono soltanto i soldati e non offrono nulla.',
+          },
+          both: {
+            label: 'Entrambi',
+            tooltip:
+              'Prima benedicono i soldati. Quando non c’è nessuno da benedire, raccolgono grazia e offrono: {good}.',
+          },
+          grace: {
+            label: 'Grazia',
+            tooltip:
+              'Prima raccolgono grazia. Benedicono i soldati quando la riserva è piena o mancano le offerte ({good}).',
+          },
+        },
+        blessOnlyHint:
+          'I tuoi sacerdoti benedicono soltanto. La raccolta della grazia si attiva nel pannello del tempio.',
         cost: 'Il costo cresce ogni {step} persone nell’insediamento.',
         runningTooltip: 'Lo stesso rito si può celebrare di nuovo quando finisce quello in corso.',
         notice: 'Celebrato da: {player}',

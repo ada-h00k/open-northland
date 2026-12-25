@@ -1446,11 +1446,26 @@ export const deGame = {
         grace: 'Gnade',
         graceUnits: 'Gnade',
         graceTooltip:
-          'Ein Vorrat für alle deine Tempel. Die Riten dafür hältst du unter Aktionen ab.\nJedes verbrannte Stück gibt: {grace}. Die Priester verbrennen: {good}.',
-        burn: 'Opfer verbrennen',
-        burnTooltip:
-          'Gibt es niemanden zu segnen, verbrennen die Priester: {good}. Sie hören auf, wenn der Vorrat an Gnade voll ist.',
-        burnHint: 'Die Opfer schaltest du im Fenster des Tempels ein.',
+          'Ein Vorrat für alle deine Tempel. Die Riten dafür hältst du unter Aktionen ab.\nDie Priester opfern: {good}. Jedes Stück gibt: {grace}.',
+        work: 'Arbeit der Priester',
+        duties: {
+          bless: {
+            label: 'Segnen',
+            tooltip: 'Die Priester segnen nur Soldaten und opfern nichts.',
+          },
+          both: {
+            label: 'Beides',
+            tooltip:
+              'Zuerst segnen sie Soldaten. Gibt es niemanden zu segnen, sammeln sie Gnade und opfern: {good}.',
+          },
+          grace: {
+            label: 'Gnade',
+            tooltip:
+              'Zuerst sammeln sie Gnade. Soldaten segnen sie, wenn der Vorrat voll ist oder Opfergaben fehlen ({good}).',
+          },
+        },
+        blessOnlyHint:
+          'Deine Priester segnen nur. Das Sammeln von Gnade stellst du im Fenster des Tempels ein.',
         cost: 'Die Kosten steigen mit je {step} Menschen in der Siedlung.',
         runningTooltip: 'Denselben Ritus kannst du erst wieder abhalten, wenn der laufende endet.',
         notice: 'Abgehalten von: {player}',

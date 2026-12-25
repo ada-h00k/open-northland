@@ -1,38 +1,37 @@
-import { BUTTON_ICONS, type ButtonIcon } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
-import { buttonIconMarkup } from '@open-northland/ui/parts/button-icon';
-import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
+import { components } from '@open-northland/sim';
+import { riteIconMarkup } from '@open-northland/ui/parts/button-icon';
+import { element, setHidden, write } from '@open-northland/ui/parts/dom';
 import { meterFill } from '@open-northland/ui/parts/meter-row';
 import { createSection } from '@open-northland/ui/parts/section';
-import { createSwitch } from '@open-northland/ui/parts/switch';
+import { createSegmented, type SegmentedOption } from '@open-northland/ui/parts/segmented';
 import type { BuildingPanelModel } from '../../details-panel/model/index.js';
 import type { BuildingPanelDeps } from './actions.js';
 import { createGoodLine } from './good-line.js';
 
-/** The grace the owner's temples share, and the switch that sets this one's priests to gather it. The rites it
- *  pays for are called from the Actions sheet. */
+/** The grace the owner's temples share, and what this one's priests do. The rites it pays for are called from
+ *  the Actions sheet. */
 export interface GraceSection {
   readonly element: HTMLElement;
   update(model: BuildingPanelModel): void;
 }
 
-/** The picture of the grace, which is no good and has no icon among them. */
-const GRACE_ICON: ButtonIcon = 'candle';
-
 export function createGraceSection(deps: Pick<BuildingPanelDeps, 'icons' | 'building'>): GraceSection {
   let building: number | null = null;
   const title = createSection();
   const line = createGoodLine(deps.icons);
+  // Grace is no good and has no icon among them.
   const well = line.element.querySelector('.on-good-well');
-  if (well !== null) well.innerHTML = buttonIconMarkup(BUTTON_ICONS.indexOf(GRACE_ICON), 'on-grace__icon');
+  if (well !== null) well.innerHTML = riteIconMarkup('grace', 'on-grace__icon');
   const list = element('ul', 'on-manifest');
   list.append(line.element);
-  const label = element('span', 'on-building-minimum__good');
-  const burn = createSwitch('', '', (on) => {
-    if (building !== null) deps.building.setTempleBurning(building, on);
+  const label = element('span', '');
+  const duties = createSegmented(components.PRIEST_DUTIES, '', (duty) => {
+    if (building !== null) deps.building.setPriestDuty(building, duty);
   });
-  const controls = element('div', 'on-ledger on-ledger--ctl on-grace');
-  controls.append(label, burn.element);
+  duties.element.classList.add('on-segmented--auto');
+  const controls = element('div', 'on-grace');
+  controls.append(label, duties.element);
   const root = element('div', '');
   root.append(title.element, list, controls);
 
@@ -53,12 +52,13 @@ export function createGraceSection(deps: Pick<BuildingPanelDeps, 'icons' | 'buil
         fill: meterFill(shown.grace, graceMax),
         tooltip: formatMessage(copy.graceTooltip, { good: shown.good, grace: gracePerUnit }),
       });
-      write(label, copy.burn);
-      const tip = formatMessage(copy.burnTooltip, { good: shown.good });
-      setTip(label, tip);
-      burn.element.setAttribute('aria-label', copy.burn);
-      setTip(burn.element, tip);
-      burn.update(shown.burning, true);
+      write(label, copy.work);
+      const option = (duty: components.PriestDuty): SegmentedOption => ({
+        label: copy.duties[duty].label,
+        tooltip: formatMessage(copy.duties[duty].tooltip, { good: shown.good }),
+      });
+      const options = { bless: option('bless'), both: option('both'), grace: option('grace') };
+      duties.update(options, shown.duty, copy.work);
     },
   };
 }

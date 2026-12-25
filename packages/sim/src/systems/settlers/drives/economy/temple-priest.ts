@@ -8,6 +8,7 @@ import {
   BLESSING_STAND_REACH,
   type BlessingGroup,
   burnsForGrace,
+  gathersGraceFirst,
   graceSupplyWanted,
   holdsBlessingOil,
   nextBlessingGroup,
@@ -49,7 +50,8 @@ export function ownTemple(plan: PlannerContext): Entity | null {
  * The priest's work (owner ruling, not the original's): take oil inside the temple, walk to the soldiers round it
  * and kneel among them a group at a time until they are whole or the oil is spent; with nobody to bless, or no
  * oil, bring the temple a unit of oil its store still takes, burn what his nation's rites ask for grace, or
- * fetch a unit of that; else wait inside.
+ * fetch a unit of that; else wait inside. Where his owner puts grace first, he burns or fetches for it before
+ * he sets out to bless.
  * Returns false for a settler that is no priest of a finished temple.
  */
 export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?: IdleStands): boolean {
@@ -63,9 +65,15 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
   const avoid = unreachableGoalVeto(world, ctx, e);
   const joined = groundJoinedTo(plan, door);
   const reaches = (cell: NodeId): boolean => land.allowsNode(cell) && avoid?.(cell) !== true && joined(cell);
+  const inside = isInside(world, e, temple);
+  const graceFirst = gathersGraceFirst(world, temple);
+  if (graceFirst && inside && burnOrFetch(plan, temple, door)) return true;
   if (holdsBlessingOil(world, e) || templeHasOil(world, temple)) {
     const { x: hx, y: hy } = terrain.coordsOf(here);
     const group = nextBlessingGroup(world, ctx, terrain, e, temple, { hx, hy }, reaches);
+    // Out among the men he finishes with them first, or he would pace between them and the temple.
+    const amongThem = group?.inReach === true && holdsBlessingOil(world, e);
+    if (graceFirst && !amongThem && burnOrFetch(plan, temple, door)) return true;
     if (group !== null) {
       const goToBless = (): void => {
         stepOut(world, e);
@@ -73,7 +81,7 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
         spacing.claim(stand);
         atOrWalk(world, e, here, stand, () => startBlessing(plan, temple, group.middle));
       };
-      if (templeHasOil(world, temple) && wantsOilFor(world, e, group, isInside(world, e, temple))) {
+      if (templeHasOil(world, temple) && wantsOilFor(world, e, group, inside)) {
         // He sets out as he takes it, so the priests planned after him this tick see the group is his.
         enterBuilding(world, e, temple, here, door, () => {
           takeBlessingOil(world, e, temple, group.lacks);

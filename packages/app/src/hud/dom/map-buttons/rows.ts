@@ -1,7 +1,16 @@
-import type { ButtonIcon } from '@open-northland/data';
 import { type ShownButton, TICKS_PER_SECOND } from '@open-northland/sim';
 import { MAP_BUTTON_ACTIONS } from '@open-northland/ui/keybindings';
 import { secondsLeft } from '@open-northland/world/game/map/countdown';
+import type { ButtonPicture } from '../button-picture.js';
+
+/** What the seat holds of something several of its own buttons spend, shown once over the first of them. */
+export interface ButtonStore {
+  readonly icon: ButtonPicture;
+  readonly label: string;
+  readonly held: number;
+  readonly max: number;
+  readonly hint: string;
+}
 
 /** One button of the panel as it shows to the viewer's seat: a map's, or what a house of the seat's own does. */
 export interface MapButtonRow {
@@ -9,7 +18,7 @@ export interface MapButtonRow {
   readonly button: number;
   readonly caption: string;
   readonly hint: string | null;
-  readonly icon: ButtonIcon;
+  readonly icon: ButtonPicture;
   /** Its place on the shortcut row, from 0, whose key presses it; null for a button of the list alone. */
   readonly slot: number | null;
   readonly locked: boolean;
@@ -20,9 +29,13 @@ export interface MapButtonRow {
   readonly cost: readonly { readonly good: string; readonly amount: number; readonly onHand: number }[];
   /** Whether the seat's stock holds the whole cost. */
   readonly payable: boolean;
-  /** What the seat's own house says of its button: a few signs over the picture, and whether a press is
-   *  taken; null for a map's button. */
-  readonly own: { readonly status: string; readonly ready: boolean } | null;
+  /** What the seat's own house says of its button: a few signs over the picture, whether a press is taken,
+   *  and the store its cost comes out of, null for none; null for a map's button. */
+  readonly own: {
+    readonly status: string;
+    readonly ready: boolean;
+    readonly store: ButtonStore | null;
+  } | null;
   /** Its press armed a pick that still waits for its spot. */
   readonly armed: boolean;
 }

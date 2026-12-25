@@ -33,6 +33,9 @@ const reviewedBinaryAssets = new Set([
   // The pictures of a map's buttons: generated for this project with gpt-image-2.6-sunburst from text
   // prompts alone, no original-game input, cut out and packed into one sheet.
   'packages/ui/src/assets/map-buttons/icons.webp',
+  // The pictures of grace and the rites: generated for this project with gpt-image-2 in the style of the
+  // sheet above, no original-game input.
+  'packages/ui/src/assets/rites/icons.webp',
   // Minimap frames and their backing: generated for this project with gpt-image-1.5, no original-game
   // input; the ksiega frame took the project's own mission book spread as its style reference.
   'packages/client-shell/src/assets/ui/minimap/frames/ksiega.webp',

@@ -1,3 +1,4 @@
+import type { components } from '@open-northland/sim';
 import type { KeybindingAction } from '@open-northland/ui/keybindings';
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import type { TipChip } from '@open-northland/ui/parts/tip-layer';
@@ -42,8 +43,8 @@ export interface BuildingPanelActions {
   readonly setTempleFire: (building: number, lit: boolean) => void;
   /** Arm the aiming of `building`'s charged sandstorm: the next click on the ground calls it there. */
   readonly armSandstorm: (building: number) => void;
-  /** Set whether the priests of the temple `building` burn their good for grace. */
-  readonly setTempleBurning: (building: number, burning: boolean) => void;
+  /** Set what the priests of the temple `building` do. */
+  readonly setPriestDuty: (building: number, duty: components.PriestDuty) => void;
 }
 
 /** The central windows the panel opens. */

@@ -1294,10 +1294,23 @@ export const chtGame = {
         grace: '恩典',
         graceUnits: '恩典',
         graceTooltip:
-          '你的所有神廟共用這份儲備。用它支付的儀式在「行動」裡舉行。\n每焚燒一件可得：{grace}。祭司焚燒：{good}。',
-        burn: '焚燒供品',
-        burnTooltip: '沒有人需要祝福時，祭司焚燒：{good}。恩典儲滿後停止。',
-        burnHint: '在神廟面板裡打開焚燒供品。',
+          '你的所有神廟共用這份儲備。用它支付的儀式在「行動」裡舉行。\n祭司獻上：{good}。每件可得：{grace}。',
+        work: '祭司的工作',
+        duties: {
+          bless: {
+            label: '祝福',
+            tooltip: '祭司只祝福士兵，不獻上供品。',
+          },
+          both: {
+            label: '兼顧',
+            tooltip: '先祝福士兵。沒有人需要祝福時積攢恩典，獻上：{good}。',
+          },
+          grace: {
+            label: '恩典',
+            tooltip: '先積攢恩典。恩典儲滿或缺少供品（{good}）時才祝福士兵。',
+          },
+        },
+        blessOnlyHint: '你的祭司只祝福士兵。可以在神廟面板裡讓他們積攢恩典。',
         cost: '聚落每增加 {step} 人，費用上升。',
         runningTooltip: '目前的儀式結束後才能再次舉行同一儀式。',
         notice: '舉行者：{player}',

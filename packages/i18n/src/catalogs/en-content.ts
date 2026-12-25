@@ -801,7 +801,7 @@ export const enContent = {
     'byzantine-rites': {
       title: 'Rites in the Byzantine temple',
       summary:
-        'The priests burn coins and gather grace. Hold the rites under Actions and send the squad at the enemy on the right.',
+        'The priests offer up coins and gather grace. Hold the rites under Actions and send the squad at the enemy on the right.',
       stages: {
         temple: 'Temple and squad',
       },

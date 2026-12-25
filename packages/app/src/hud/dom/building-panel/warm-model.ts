@@ -156,7 +156,7 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
     },
     templeRites: {
       good: 'Warm',
-      burning: true,
+      duty: 'both',
       grace: 1,
       rites: [],
       rules: {

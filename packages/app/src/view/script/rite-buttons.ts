@@ -7,8 +7,8 @@ import {
   type TempleRitesModel,
   templeRitesModel,
 } from '../../hud/details-panel/model/index.js';
-import { OWN_BUTTONS } from '../../hud/dom/map-buttons/rows.js';
-import { RITE_ICON, riteWords } from '../../hud/rite-words.js';
+import { type ButtonStore, OWN_BUTTONS } from '../../hud/dom/map-buttons/rows.js';
+import { riteWords } from '../../hud/rite-words.js';
 import { memoBySnapshot } from '../projections/index.js';
 import type { OwnButton } from './buttons.js';
 
@@ -24,17 +24,17 @@ export interface RiteButtonsDeps {
 const NO_BUTTONS: readonly OwnButton[] = [];
 const PERCENT = 100;
 
-/** The rites of `player`, and whether the priests of any temple of his burn for them; null without a temple. */
+/** The rites of `player`, and whether the priests of any temple of his gather grace; null without a temple. */
 function seatRitesOf(
   content: Parameters<typeof templeRitesModel>[0],
   snapshot: WorldSnapshot,
   player: number,
-): { readonly model: TempleRitesModel; readonly burning: boolean } | null {
+): { readonly model: TempleRitesModel; readonly gathering: boolean } | null {
   const models = entitiesWith(snapshot, 'TempleRites')
     .filter((ent) => ownerPlayerOf(ent) === player)
     .flatMap((ent) => templeRitesModel(content, snapshot, ent) ?? []);
   const [model] = models;
-  return model === undefined ? null : { model, burning: models.some((each) => each.burning) };
+  return model === undefined ? null : { model, gathering: models.some((each) => each.duty !== 'bless') };
 }
 
 /** What stands over a rite's picture: its clock while it works, else how far the grace covers it. */
@@ -56,28 +56,40 @@ export function riteButtons(deps: RiteButtonsDeps): () => readonly OwnButton[] {
       const held = seatRitesOf(content, snapshot, player);
       if (held === null) return NO_BUTTONS;
       const copy = messages().hud.buildingPanel.rites;
-      const { model, burning } = held;
+      const { model, gathering } = held;
+      const { graceMax, gracePerUnit } = model.rules;
+      const store: ButtonStore = {
+        icon: 'grace',
+        label: copy.grace,
+        held: model.grace,
+        max: graceMax,
+        hint: formatMessage(copy.graceTooltip, { good: model.good, grace: gracePerUnit }),
+      };
       return model.rites.map((rite) => {
         const payable = model.grace >= rite.cost;
         const hint = [
           rite.secondsLeft === null ? '' : copy.runningTooltip,
-          payable ? `${copy.grace}: ${model.grace}/${model.rules.graceMax}` : '',
+          `${copy.grace}: ${model.grace}/${graceMax}`,
           riteWords(rite.rite, model.rules, model.good),
           formatMessage(copy.cost, { step: systems.RITE_PEOPLE_STEP }),
-          payable || burning ? '' : copy.burnHint,
+          payable || gathering ? '' : copy.blessOnlyHint,
         ];
         return {
           row: {
             button: OWN_BUTTONS[rite.rite],
             caption: copy.names[rite.rite],
             hint: hint.filter((line) => line !== '').join('\n'),
-            icon: RITE_ICON[rite.rite],
+            icon: rite.rite,
             locked: false,
             lockReason: null,
             waitSeconds: 0,
             cost: [{ good: copy.graceUnits, amount: rite.cost, onHand: model.grace }],
             payable,
-            own: { status: statusText(rite, model.grace), ready: payable && rite.secondsLeft === null },
+            own: {
+              status: statusText(rite, model.grace),
+              ready: payable && rite.secondsLeft === null,
+              store,
+            },
             armed: false,
           },
           press: () => deps.submit({ kind: 'callRite', player, rite: rite.rite }),

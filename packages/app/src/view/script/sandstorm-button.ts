@@ -57,7 +57,7 @@ export function sandstormButton(deps: SandstormButtonDeps): () => readonly OwnBu
           waitSeconds: 0,
           cost: [],
           payable: true,
-          own: { status: charge.ready ? '' : `${charge.pct}%`, ready: charge.ready },
+          own: { status: charge.ready ? '' : `${charge.pct}%`, ready: charge.ready, store: null },
           armed,
         },
         press: () => {

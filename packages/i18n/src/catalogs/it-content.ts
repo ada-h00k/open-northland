@@ -803,7 +803,7 @@ export const itContent = {
     'byzantine-rites': {
       title: 'Riti nel tempio bizantino',
       summary:
-        'I sacerdoti bruciano monete e raccolgono grazia. Celebra i riti tra le Azioni e manda la squadra contro il nemico a destra.',
+        'I sacerdoti offrono monete e raccolgono grazia. Celebra i riti tra le Azioni e manda la squadra contro il nemico a destra.',
       stages: {
         temple: 'Tempio e squadra',
       },

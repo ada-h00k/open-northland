@@ -91,7 +91,7 @@ describe("the buttons a seat's own house gives it", () => {
       waitSeconds: 0,
       cost: [],
       payable: true,
-      own: { status, ready: status === '' },
+      own: { status, ready: status === '', store: null },
       armed: false,
     },
     press,

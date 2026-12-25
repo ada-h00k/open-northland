@@ -77,7 +77,7 @@ export function tendTempleRites(world: World, ctx: SystemContext, temple: Entity
     if (held) world.remove(temple, TempleRites);
     return;
   }
-  if (!held) world.add(temple, TempleRites, { burning: true });
+  if (!held) world.add(temple, TempleRites, { duty: 'both' });
   const costs = costsFor(rules, ownedSettlers(world, owner).length);
   const grace = seatGraceOf(world, owner);
   if (grace !== undefined && RITES.every((rite) => grace.costs[rite] === costs[rite])) return;
@@ -104,7 +104,7 @@ function burnersAt(world: World, temple: Entity): number {
  *  temple of its owner counted. The last one may give less than its whole grace. */
 function unitsToBurn(world: World, ctx: SystemContext, rules: TempleRitesRule, temple: Entity): number {
   const player = ownerOf(world, temple);
-  if (player === undefined || !world.get(temple, TempleRites).burning) return 0;
+  if (player === undefined || world.get(temple, TempleRites).duty === 'bless') return 0;
   const lacks = rules.graceMax - (seatGraceOf(world, player)?.amount ?? 0);
   let units = Math.ceil(lacks / rules.gracePerUnit);
   for (const other of riteTemplesOf(world, ctx, player)) units -= burnersAt(world, other);
@@ -158,15 +158,20 @@ export function finishBurning(world: World, ctx: SystemContext, priest: Entity, 
   grantProfessionExperience(world, ctx, priest);
 }
 
-/** The `setTempleBurning` command. Refused for a temple without rites. */
-export function setTempleBurning(
+/** Whether `temple`'s owner set its priests to burn before they bless. */
+export function gathersGraceFirst(world: World, temple: Entity): boolean {
+  return world.tryGet(temple, TempleRites)?.duty === 'grace';
+}
+
+/** The `setPriestDuty` command. Refused for a temple without rites. */
+export function setPriestDuty(
   world: World,
-  { building, burning }: Extract<Command, { kind: 'setTempleBurning' }>,
+  { building, duty }: Extract<Command, { kind: 'setPriestDuty' }>,
 ): void {
   if (!world.isAlive(building)) return;
   const held = world.tryGet(building, TempleRites);
-  if (held === undefined || held.burning === burning) return;
-  world.mut(building, TempleRites).burning = burning;
+  if (held === undefined || held.duty === duty) return;
+  world.mut(building, TempleRites).duty = duty;
 }
 
 /** The finished temples of `player` that hold rites, ascending. */

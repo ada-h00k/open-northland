@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { messages } from '@open-northland/i18n';
+import type { components } from '@open-northland/sim';
 import { describe, expect, it, vi } from 'vitest';
 import type { TempleRitesModel } from '../../../../src/hud/details-panel/model/index.js';
 import type { BuildingPanelDeps } from '../../../../src/hud/dom/building-panel/actions.js';
@@ -8,9 +10,9 @@ import { warmBuildingModel } from '../../../../src/hud/dom/building-panel/warm-m
 
 const TEMPLE = 7;
 
-const rites = (burning: boolean): TempleRitesModel => ({
+const rites = (duty: components.PriestDuty): TempleRitesModel => ({
   good: 'Coin',
-  burning,
+  duty,
   grace: 1240,
   rites: [],
   rules: {
@@ -23,24 +25,28 @@ const rites = (burning: boolean): TempleRitesModel => ({
 });
 
 function setup(model: TempleRitesModel | null) {
-  const building = { setTempleBurning: vi.fn() };
+  const building = { setPriestDuty: vi.fn() };
   const section = createGraceSection({
     icons: { fill: vi.fn(), icon: vi.fn(() => null) },
     building,
   } as unknown as Pick<BuildingPanelDeps, 'icons' | 'building'>);
   section.update({ ...warmBuildingModel([]), entityId: TEMPLE, templeRites: model });
-  return { section, building, burn: section.element.querySelector<HTMLElement>('[role="switch"]') };
+  const labelled = (duty: components.PriestDuty): HTMLButtonElement | undefined =>
+    [...section.element.querySelectorAll('button')].find(
+      (option) => option.textContent === messages().hud.buildingPanel.rites.duties[duty].label,
+    );
+  return { section, building, labelled };
 }
 
 describe('building panel grace', () => {
-  it('shows the store and turns the burning of this temple off and on', () => {
-    const { section, building, burn } = setup(rites(true));
+  it('shows the store and sets what the priests of this temple do', () => {
+    const { section, building, labelled } = setup(rites('both'));
     expect(section.element.textContent).toContain('1240/2500');
-    burn?.click();
-    expect(building.setTempleBurning).toHaveBeenLastCalledWith(TEMPLE, false);
-    section.update({ ...warmBuildingModel([]), entityId: TEMPLE, templeRites: rites(false) });
-    burn?.click();
-    expect(building.setTempleBurning).toHaveBeenLastCalledWith(TEMPLE, true);
+    expect(labelled('both')?.getAttribute('aria-pressed')).toBe('true');
+    labelled('both')?.click();
+    expect(building.setPriestDuty).not.toHaveBeenCalled();
+    labelled('grace')?.click();
+    expect(building.setPriestDuty).toHaveBeenLastCalledWith(TEMPLE, 'grace');
   });
 
   it('is hidden on a house without rites', () => {

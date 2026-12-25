@@ -55,7 +55,7 @@ describe("the rows of a map's buttons", () => {
     const own = (button: number, ready: boolean): Omit<MapButtonRow, 'slot'> => {
       const [row] = mapButtonRows([shown(button)], 0, text, noGoods);
       if (row === undefined) throw new Error('no row');
-      return { ...row, own: { status: ready ? '' : '3/12', ready } };
+      return { ...row, own: { status: ready ? '' : '3/12', ready, store: null } };
     };
     const pinned = Array.from({ length: SHORTCUT_SLOTS - 1 }, (_, index) => shown(index, { pinned: true }));
     const rows = withOwnRows(mapButtonRows(pinned, 0, text, noGoods), [

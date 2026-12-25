@@ -24,6 +24,21 @@ export function buttonIconCell(index: number) {
   };
 }
 
+/** The pictures of a seat's own rites and of the grace that pays for them, one row of their own sheet: a
+ *  map's button cannot carry them, so the names a map stores do not list them. */
+const RITE_ICONS = ['grace', 'divineCare', 'goldenAge'] as const;
+export type RiteIcon = (typeof RITE_ICONS)[number];
+
+export function isRiteIcon(icon: string): icon is RiteIcon {
+  return RITE_ICONS.some((each) => each === icon);
+}
+
+/** The picture of a rite or of grace, in a box `className` sizes. */
+export function riteIconMarkup(icon: RiteIcon, className: string): string {
+  const x = (RITE_ICONS.indexOf(icon) / (RITE_ICONS.length - 1)) * FULL_PCT;
+  return `<span class="${escapeHtml(className)} on-rite-icon" style="background-position:${x}% 0"></span>`;
+}
+
 const inSheet = (index: number): boolean =>
   Number.isInteger(index) && index >= 0 && index < SHEET_COLUMNS * SHEET_ROWS;
 

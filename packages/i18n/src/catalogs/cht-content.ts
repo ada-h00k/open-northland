@@ -779,7 +779,7 @@ export const chtContent = {
     },
     'byzantine-rites': {
       title: '拜占庭神廟的儀式',
-      summary: '祭司焚燒金幣，積攢恩典。在「行動」裡舉行儀式，然後派小隊進攻右邊的敵人。',
+      summary: '祭司獻上金幣，積攢恩典。在「行動」裡舉行儀式，然後派小隊進攻右邊的敵人。',
       stages: {
         temple: '神廟與小隊',
       },

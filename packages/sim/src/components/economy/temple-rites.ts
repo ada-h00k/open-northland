@@ -7,9 +7,13 @@ import { defineWorldSingleton } from '../../ecs/world-singleton.js';
 export const RITES = ['divineCare', 'goldenAge'] as const;
 export type Rite = (typeof RITES)[number];
 
-/** A finished temple of a seat whose nation holds rites: whether its priests burn the rites' good for grace
- *  while they have nobody to bless. */
-export const TempleRites = defineComponent<{ burning: boolean }>('TempleRites', 'economy');
+/** What the priests of a temple with rites do: only bless; bless, and burn the rites' good for grace while
+ *  nobody wants a blessing; or burn first, and bless while there is nothing to burn. */
+export const PRIEST_DUTIES = ['bless', 'both', 'grace'] as const;
+export type PriestDuty = (typeof PRIEST_DUTIES)[number];
+
+/** A finished temple of a seat whose nation holds rites, and what its owner set its priests to. */
+export const TempleRites = defineComponent<{ duty: PriestDuty }>('TempleRites', 'economy');
 
 /** The grace a player's temples have gathered, one pool for them all. */
 export interface SeatGrace {

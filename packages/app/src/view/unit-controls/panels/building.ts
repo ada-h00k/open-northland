@@ -1,7 +1,13 @@
 import type { UiCue } from '@open-northland/audio';
 import type { ContentSet } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
-import { type Entity, entityById, type PlayerCommand, type WorldSnapshot } from '@open-northland/sim';
+import {
+  type components,
+  type Entity,
+  entityById,
+  type PlayerCommand,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import type { SystemConfirmCopy } from '@open-northland/ui/confirm';
 import { ownerPlayerOf } from '@open-northland/world/game/snapshot/index';
 import type { ViewerSeat } from '@open-northland/world/game/viewer-seat';
@@ -89,8 +95,8 @@ export function buildingPanelActions(host: BuildingPanelHost): BuildingPanelActi
     ),
     setTempleFire: order((id, lit: boolean) => send({ kind: 'setTempleFire', building: id as Entity, lit })),
     armSandstorm: order((id) => host.armSandstorm(id)),
-    setTempleBurning: order((id, burning: boolean) =>
-      send({ kind: 'setTempleBurning', building: id as Entity, burning }),
+    setPriestDuty: order((id, duty: components.PriestDuty) =>
+      send({ kind: 'setPriestDuty', building: id as Entity, duty }),
     ),
     setStorageMinimum: (player, goodType, amount) => {
       if (player !== host.viewer.seat()) {
