@@ -24,10 +24,11 @@ import type { SceneDefinition } from '../types.js';
 // march, take the four bare-handed men as drivers, and the wave walks to a gathering point short of the
 // blue base. Once most of the men stand there they go in on the HQ as one attack-move without waiting for
 // the slower catapults, which come up behind, break the watchtower beside the base and then drive in on
-// the HQ themselves.
-// The band variant stands a blue band across the route: the catapults at home shell it and so stay behind
-// as the settlement's defence, the men's attack-move to the gathering point runs into it and cuts it down,
-// and they go on to gather and take the HQ.
+// the HQ themselves. The tower stands empty: the seat sets out only on a town it expects to beat, and no
+// wave could stay under a manned tower for as long as this HQ takes to fall.
+// The band variant mans the tower and stands a blue band across the route: the catapults at home shell it
+// and so stay behind as the settlement's defence, the men's attack-move to the gathering point runs into it
+// and cuts it down, and they go on to gather and take the HQ.
 
 const MAP_W = 96;
 const MAP_H = 36;
@@ -50,9 +51,10 @@ const DRIVERS: readonly Tile[] = [
   [23, 22],
 ];
 /** West of the barracks, behind it from the objective: the men walk in to the door while the drivers
- *  board, so the catapults are crewed when the wave launches. */
+ *  board, so the catapults are crewed when the wave launches. Enough of them that the seat expects to beat
+ *  the band variant's manned tower. */
 const SWORD_ROWS = [15, 17, 19, 21];
-const SWORD_COLUMNS = [3, 4];
+const SWORD_COLUMNS = [2, 3, 4];
 const ARCHER_STARTS: readonly Tile[] = [
   [6, 16],
   [6, 18],
@@ -87,15 +89,15 @@ const ROUTE_BAND: readonly Tile[] = [
 const CAMERA_AT = { hx: 40, hy: 36 } as const;
 
 /** A catapult this near the HQ's site (Manhattan half-cell nodes) has driven in on it: nearer than the
- *  gathering point, which stands 40 nodes short of the objective, and than where it stood on the tower. */
+ *  gathering point, which stands at least 40 nodes short of the objective. */
 const AT_HEADQUARTERS_NODES = 36;
 
-/** The tower and its archers have fallen to the catapults and every catapult fires at the HQ the men are
- *  still breaking. Measured: every check holds from about tick 4300 to 6300. */
+/** The tower has fallen to the catapults and every catapult fires at the HQ the men are still breaking.
+ *  Measured: every check holds from about tick 3300 through at least 8000. */
 const RUN_TICKS = 5000;
 
-/** Past the HQ's fall. Measured: every check holds from about tick 1700 through at least 7000. */
-const BAND_RUN_TICKS = 2400;
+/** Past the HQ's fall. Measured: every check holds from about tick 2350 through at least 8000. */
+const BAND_RUN_TICKS = 3000;
 
 const { Building, isAboardVehicle, Owner, Settler, Vehicle, vehicleCommander } = components;
 
@@ -104,9 +106,15 @@ interface SiegeSetup {
   readonly headquartersHitpoints?: number;
   /** Blue swordsmen standing across the route. */
   readonly band?: readonly Tile[];
+  /** Blue archers posted on the watchtower. */
+  readonly towerArchers?: readonly Tile[];
 }
 
-function buildWith({ headquartersHitpoints, band = [] }: SiegeSetup): (sim: Simulation) => void {
+function buildWith({
+  headquartersHitpoints,
+  band = [],
+  towerArchers = [],
+}: SiegeSetup): (sim: Simulation) => void {
   return (sim) => {
     placeBuiltSandboxBuilding(sim, BUILDING_BARRACKS, BARRACKS.x, BARRACKS.y, ENEMY_PLAYER);
     for (const [x, y] of CATAPULTS) spawnVehicleDirect(sim, VEHICLE_CATAPULT, x, y, { owner: ENEMY_PLAYER });
@@ -127,7 +135,7 @@ function buildWith({ headquartersHitpoints, band = [] }: SiegeSetup): (sim: Simu
     if (headquartersHitpoints !== undefined) {
       toughen(sim, hq, headquartersHitpoints);
     }
-    for (const [x, y] of TOWER_ARCHER_STARTS) {
+    for (const [x, y] of towerArchers) {
       const archer = spawnSettlerDirect(sim, ARMED.shortBow, x, y, HUMAN_PLAYER);
       sim.enqueueSetup({ kind: 'assignWorker', entity: archer, building: tower, jobPriority: [JOB_SOLDIER] });
     }
@@ -163,7 +171,7 @@ function blueBuilding(sim: Simulation, buildingType: number): Entity | undefined
   );
 }
 
-/** The blue swordsmen: the band, since the tower holds archers only. */
+/** The blue swordsmen: the band, since the tower holds archers at most. */
 function blueSwords(sim: Simulation): Entity[] {
   return [...sim.world.query(Settler, Owner)].filter(
     (e) => sim.world.get(e, Owner).player === HUMAN_PLAYER && isPlayedAs(sim, e, ARMED.shortSword),
@@ -225,7 +233,7 @@ export const aiSiegeBandScene: SceneDefinition = {
   id: 'ai-siege-band',
   seed: 7,
   terrain: grassTerrain(MAP_W, MAP_H),
-  build: buildWith({ band: ROUTE_BAND }),
+  build: buildWith({ band: ROUTE_BAND, towerArchers: TOWER_ARCHER_STARTS }),
   missions: CAMERA_SCRIPT,
   runTicks: BAND_RUN_TICKS,
   initialZoom: 0.8,
