@@ -155,14 +155,15 @@ function alarmedHouseNear({ world, ctx, seat }: OperationEnv, centre: HalfCellNo
 }
 
 /** The enemy's people at work the band may strike now, out of every believed shooter's reach within
- *  {@link RAID_STRIKE_RADIUS_NODES} of itself or, once it acts, of its target, the nearest to it first. */
+ *  {@link RAID_STRIKE_RADIUS_NODES} of itself or, once it acts past its last waypoint, of its target, the
+ *  nearest to it first. */
 function preyOf(env: OperationEnv, op: RaidOperation): Entity[] {
   const { world, ctx, seat } = env;
   const owner = op.target.owner;
   if (owner === null) return [];
   const at = targetNode(op);
   const centre = bandCentre(world, op.members) ?? at;
-  const reached = op.state === 'acting';
+  const reached = op.state === 'acting' && op.leg >= op.waypoints.length;
   return exposedWorkers(world, ctx, seat, owner, believedShooters(world, ctx, seat))
     .flatMap((e) => {
       const node = nodeOfEntity(world, e);
@@ -178,12 +179,18 @@ function preyOf(env: OperationEnv, op: RaidOperation): Entity[] {
 }
 
 /**
- * The strike: every man not already on a live one is sent at one of `prey`, round the band in id order; with
- * none in sight the band walks onto the target, and home once it has waited {@link RAID_IDLE_TICKS} there.
+ * The strike: every man not already on a live one is sent at one of `prey`, round the band in id order. With
+ * none in sight a band that met its prey on the way takes up its way again, waypoint by waypoint, since the
+ * straight line to the target may lead under a tower; one past its last waypoint walks onto the target, and
+ * home once it has waited {@link RAID_IDLE_TICKS} there.
  */
 function strike(env: OperationEnv, op: RaidOperation, prey: readonly Entity[]): PlayerCommand[] {
   const { world, ctx } = env;
   if (prey.length === 0) {
+    if (op.leg < op.waypoints.length) {
+      enter(op, 'moving', ctx.tick);
+      return walkBand(env, op.members, legEnd(op), true);
+    }
     const at = targetNode(op);
     if (gathered(world, op.members, at) && ctx.tick - op.since >= RAID_IDLE_TICKS)
       return withdraw(env, op, 'nothingToStrike');
@@ -224,7 +231,9 @@ function step(env: OperationEnv, op: RaidOperation): readonly PlayerCommand[] {
       const reason = abortReason(env, op);
       if (reason !== null) return withdraw(env, op, reason);
       const prey = preyOf(env, op);
-      if (prey.length > 0) {
+      // A worker struck at before does not stop the band again: one slipping in and out of a house would hold
+      // it there without end.
+      if (prey.some((e) => !op.struck.includes(e))) {
         enter(op, 'acting', tick);
         return strike(env, op, prey);
       }

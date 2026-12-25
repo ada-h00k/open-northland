@@ -50,11 +50,11 @@ import { isLiveFighter, unitPoints } from '../points.js';
 const RAID_WORKER_VALUE = 100;
 /** What a believed economy building is worth, its people unseen (authored): below a seen worker. */
 const RAID_ECONOMY_BUILDING_VALUE = 60;
-/** What a tower counts as on top of its believed garrison (authored): more than any target is worth, so a
- *  target in a tower's reach never wins. */
+/** What a tower counts as on top of its believed garrison against a landing (authored): more than any raid
+ *  target is worth, so a coast in a tower's reach is the last choice. */
 export const RAID_TOWER_DEFENCE = 1000;
-/** How far a tower reaches over a raid, in half-cell nodes (authored): a catapult's longest reach and a
- *  few ranks behind it, so a band stops that far short of a tower. */
+/** How far a tower reaches over a landing or the sea scout, in half-cell nodes (authored): a catapult's longest
+ *  reach and a few ranks behind it. A raid ashore keeps {@link RAID_FIRE_REACH_HEX} instead. */
 export const RAID_TOWER_CLEARANCE_NODES = 30;
 /** How far a believed enemy house that can take defence mode, a tower included, shoots over a raid, in map
  *  points from its anchor (authored): the house bow's 29, the walls and a step to spare. */

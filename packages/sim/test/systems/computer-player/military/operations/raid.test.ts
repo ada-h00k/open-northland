@@ -303,6 +303,26 @@ describe('raid operations', () => {
     expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'enoughStruck' });
   });
 
+  it('takes up its way round the towers again after a worker it met on it', () => {
+    const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
+    // On the straight way to the gatherer.
+    place(sim, TOWER_TYPE, { x: 56, y: 32 }, FOE);
+    decide(sim, LOOK);
+    decide(sim, LOOK + DECISION);
+    const [corner] = onlyRaid(sim).raid?.waypoints ?? [];
+    if (corner === undefined) throw new Error('setup: the way leads straight in');
+    const [met] = spawnAt(sim, [{ x: door.x - 12, y: door.y }], BUILDER, FOE);
+    if (met === undefined) throw new Error('setup: nobody to meet');
+    decide(sim, LOOK + 2 * DECISION);
+    expect(onlyRaid(sim).state).toBe('acting');
+    sim.world.mut(met, Health).hitpoints = 0;
+    const commands = decide(sim, LOOK + 3 * DECISION);
+    const raid = onlyRaid(sim);
+    expect(raid.state).toBe('moving');
+    for (const e of raid.members)
+      expect(commands).toContainEqual({ kind: 'moveUnit', entity: e, x: corner.hx, y: corner.hy });
+  });
+
   it('turns back once the enemy fighters it sees near it outweigh it', () => {
     const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
     decide(sim, LOOK);
