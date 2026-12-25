@@ -1,6 +1,14 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { CurrentAtomic, Health, MoveGoal, Owner, Position, Stance } from '../../../src/components/index.js';
+import {
+  CurrentAtomic,
+  Health,
+  MoveGoal,
+  Owner,
+  Position,
+  rootWalk,
+  Stance,
+} from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { nodeOfPosition, positionOfNode, Simulation } from '../../../src/index.js';
 import type { HalfCellNode } from '../../../src/nav/halfcell.js';
@@ -21,6 +29,7 @@ const P1 = 1;
 const HERE: HalfCellNode = { hx: 12, hy: 10 };
 /** Ticks enough for one step and the start of a blow. */
 const STEP_AND_BLOW_TICKS = 24;
+const ROOT_TICKS = 100;
 
 function field(): Simulation {
   return new Simulation({ seed: 1, content: combatCadenceContent(), map: grass(15, 12) });
@@ -58,6 +67,17 @@ describe('a fighter strikes from a node of his own', () => {
     expect(hexDistanceBetween(HERE.hx, HERE.hy, stand.x, stand.y)).toBe(1);
     const enemyAt = nodeOfPosition(sim.world.get(beside, Position).x, sim.world.get(beside, Position).y);
     expect(hexDistanceBetween(enemyAt.hx, enemyAt.hy, stand.x, stand.y)).toBe(1);
+  });
+
+  it('strikes from a shared node while he is rooted to it', () => {
+    const sim = field();
+    swordsman(sim, HERE, P0);
+    const rooted = swordsman(sim, HERE, P0);
+    swordsman(sim, { hx: HERE.hx - 1, hy: HERE.hy }, P1);
+    rootWalk(sim.world, rooted, ROOT_TICKS);
+    combatSystem(sim.world, ctxOf(sim));
+
+    expect(strikes(sim, rooted)).toBe(true);
   });
 
   it('walks to the middle of the node he was stopped beside before he strikes', () => {

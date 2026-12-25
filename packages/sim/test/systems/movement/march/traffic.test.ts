@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PathFollow, PathRoute } from '../../../../src/components/index.js';
+import { PathFollow, PathRoute, rootWalk } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { playerCommand, type Simulation } from '../../../../src/index.js';
 import { field, nodeOf, P0, P1, soldierAt, terrainOf } from './support.js';
@@ -56,5 +56,21 @@ describe('the traffic of marching men', () => {
       const [arrival = 0] = passing(sim, [e], 50, 20, 50 * STEP_TICKS);
       expect(arrival).toBeLessThanOrEqual(1 + 40 * STEP_TICKS);
     }
+  });
+
+  it('holds nobody back for a mate rooted between two nodes, who walks on once he is let go', () => {
+    const LANE = 20;
+    const ROOT_TICKS = 20 * STEP_TICKS;
+    const sim = field(WIDTH, HEIGHT, (_, y) => y !== LANE);
+    const e = soldierAt(sim, 10, LANE);
+    const mate = soldierAt(sim, 14, LANE);
+    send(sim, e, 60, LANE);
+    send(sim, mate, 58, LANE);
+    // He has just left his node, and would come to the next one soon.
+    for (let tick = 0; tick < 2; tick++) sim.step();
+    rootWalk(sim.world, mate, ROOT_TICKS);
+    const [arrival = 0, late = 0] = passing(sim, [e, mate], 50, LANE, 100 * STEP_TICKS);
+    expect(arrival).toBeLessThanOrEqual(1 + 40 * STEP_TICKS);
+    expect(late).toBeGreaterThan(arrival);
   });
 });

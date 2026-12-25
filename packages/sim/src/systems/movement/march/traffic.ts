@@ -17,6 +17,7 @@ import type { BattleFront } from '../../conflict/battle-alert.js';
 import { SIGHT_RADIUS_NODES } from '../../conflict/target-ranges.js';
 import type { SystemContext } from '../../context.js';
 import { hasBodyCollision } from '../collision/owned-fighters.js';
+import { isHeldInPlace } from '../nav-state.js';
 import { bandStepTicks } from './bands.js';
 import { bandOf, isMarching, stepsAhead } from './marching.js';
 import { pixelX, pixelY } from './strip.js';
@@ -98,6 +99,7 @@ export class MarchTraffic {
       about.push(e);
       return;
     }
+    if (isHeldInPlace(world, e, ctx.tick)) return;
     const { nodes } = world.get(e, PathRoute);
     const passage = this.passageOf(world, e, nodes[follow.index - 1], nodes[follow.index], march);
     if (passage === undefined) return;

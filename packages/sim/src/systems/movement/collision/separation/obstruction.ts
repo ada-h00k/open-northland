@@ -14,7 +14,7 @@ import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { HALF_ROW, worldDistance } from '../../../../nav/world-metric.js';
 import type { SystemContext } from '../../../context.js';
 import { buildingDoorwayNodes, dynamicBlockOverlay } from '../../../footprint/index.js';
-import { clearNavState, dropPath, restartLeg } from '../../nav-state.js';
+import { clearNavState, dropPath, isHeldInPlace, restartLeg } from '../../nav-state.js';
 import { grindStartCell } from '../../route-start.js';
 import { SLOWEST_PACE_PER_TICK } from '../../system.js';
 import { ColliderWalkBlocks, unitWalkBlocks } from '../standing-posts.js';
@@ -55,8 +55,8 @@ function restartWindow(
 
 /**
  * Maintain a firm mover's grind window after collision resolution; soft movers never grind. In its own
- * calm zone (`ghost`), without a post or firm mover in reach (`firmNear`), or turning on a started leg
- * (`legCost`, PathFollow's), it clears the window. Otherwise each low-progress window asks for a route
+ * calm zone (`ghost`), without a post or firm mover in reach (`firmNear`), turning on a started leg
+ * (`legCost`, PathFollow's), or held in place, it clears the window. Otherwise each low-progress window asks for a route
  * around the blockers unless a hold is still being waited out, and a bounded run of windows drops the
  * whole navigation goal and rests the walker beside them.
  */
@@ -69,7 +69,12 @@ export function updateObstruction(
   ghost: boolean,
   firmNear: boolean,
 ): void {
-  if (ghost || !firmNear || (legCost > 0 && isTurning(world, entity))) {
+  if (
+    ghost ||
+    !firmNear ||
+    (legCost > 0 && isTurning(world, entity)) ||
+    isHeldInPlace(world, entity, ctx.tick)
+  ) {
     clearGrind(world, entity);
     return;
   }

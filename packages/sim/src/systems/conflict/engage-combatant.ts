@@ -11,6 +11,7 @@ import {
   Health,
   HuntFocus,
   hasMissionBehaviour,
+  isRooted,
   MoveGoal,
   NeedOrder,
   Owner,
@@ -500,7 +501,7 @@ function pullUpInReach(
 }
 
 /** Send a fighter with a body about to strike `target` to a node of his own first ({@link ownStand}). Answers
- *  whether he walks. */
+ *  whether he walks; one rooted to the spot strikes from where he is. */
 function stepsToOwnStand(
   world: World,
   ctx: SystemContext,
@@ -511,7 +512,8 @@ function stepsToOwnStand(
   target: Entity,
   weapon: ArmedWith,
 ): boolean {
-  if (!hasBodyCollision(world, ctx.content, e) || world.has(e, Rider)) return false;
+  if (!hasBodyCollision(world, ctx.content, e) || world.has(e, Rider) || isRooted(world, e, ctx.tick))
+    return false;
   const stand = ownStand(world, terrain, slots, e, here, (cell) =>
     withinBand(weapon, hexNodeDistance(terrain, cell, combatTargetNode(world, ctx, terrain, cell, target))),
   );

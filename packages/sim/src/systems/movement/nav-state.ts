@@ -1,4 +1,6 @@
 import {
+  isHeldFast,
+  isRooted,
   MoveGoal,
   PathFollow,
   PathRequest,
@@ -25,6 +27,11 @@ import { beginWalkTurn } from './turning.js';
 /** Whether `e` has a navigation goal, a pending path request, or a path it is walking. */
 export function isTravelling(world: World, e: Entity): boolean {
   return world.has(e, MoveGoal) || world.has(e, PathRequest) || world.has(e, PathFollow);
+}
+
+/** Whether a stun, ice or a root keeps `e` from walking on `tick`; its walk waits and goes on after it. */
+export function isHeldInPlace(world: World, e: Entity, tick: number): boolean {
+  return isHeldFast(world, e) || isRooted(world, e, tick);
 }
 
 /** The Position `y` pitch of the node rows. */
