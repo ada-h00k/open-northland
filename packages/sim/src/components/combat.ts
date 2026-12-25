@@ -152,7 +152,7 @@ export const AttackOrder = defineComponent<{
   assault?: true | undefined;
   /** The band he was ordered at a building or wall with. */
   march?: March | undefined;
-}>('AttackOrder', 'combat');
+}>('AttackOrder', 'combat', { simOnlyFields: ['march'] });
 
 /** Where a leashed {@link AttackOrder} is held from, and how far (map points) its target may stray. */
 export interface AttackLeash {

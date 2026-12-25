@@ -6,6 +6,7 @@ import type { SystemContext } from '../../context.js';
 import { hasBodyCollision } from '../collision/owned-fighters.js';
 import {
   emptyWalkStepModifiers,
+  MIN_STEP_TICKS,
   roughGroundTicks,
   walkStepModifiersOf,
   walkStepTicks,
@@ -39,7 +40,7 @@ function nextBand(world: World, tick: number): number {
 
 /**
  * The bands the fighters among `members` set out in under one order, by man: those who stand near one
- * another, at the pace of the slowest of them who is neither tired nor slowed by a script. Authored.
+ * another. Authored.
  */
 export function marchBands(
   world: World,
@@ -61,39 +62,37 @@ export function marchBands(
   for (const together of nearGroups(terrain, starts, START_SQUARE_NODES)) {
     if (together.length < 2) continue;
     const band = together.map((i) => men[i] as Entity);
-    const march: March = {
-      band: nextBand(world, ctx.tick),
-      ...slowestPace(world, ctx, band),
-    };
-    for (const e of band) bands.set(e, march);
+    const name = nextBand(world, ctx.tick);
+    for (const e of band) bands.set(e, { band: name, ...restedPace(world, ctx, e) });
   }
   return bands;
 }
 
-/** The pace of the slowest rested man of `band`, frost and draughts aside, which wear off on the way; a band
- *  without a rested man sets none, and each walks at his own. */
-function slowestPace(
-  world: World,
-  ctx: SystemContext,
-  band: readonly Entity[],
-): Pick<March, 'stepTicks' | 'roughPct'> {
-  let stepTicks = 0;
-  let roughPct = 0;
+/** What a band keeps pace by: the longest step of its men over plain ground, and the largest share any of them
+ *  pays of what rougher ground adds. */
+export type BandPace = Pick<March, 'stepTicks' | 'roughPct'>;
+
+const NO_PACE: BandPace = { stepTicks: 0, roughPct: 0 };
+
+/** The pace `e` asks of his band, but for what wears off on the way, his load, frost and draughts: none when he
+ *  is tired or slowed by a script. */
+function restedPace(world: World, ctx: SystemContext, e: Entity): BandPace {
   const modifiers = emptyWalkStepModifiers();
-  for (const e of band) {
-    walkStepModifiersOf(world, e, ctx.content, modifiers);
-    if (modifiers.tired || modifiers.walksSlowly) continue;
-    modifiers.pacePct = FULL_PACE_PCT;
-    stepTicks = Math.max(stepTicks, walkStepTicks(DEFAULT_NODE_ROUGHNESS, modifiers));
-    roughPct = Math.max(roughPct, modifiers.stepPenaltyPct);
-  }
-  return { stepTicks, roughPct };
+  walkStepModifiersOf(world, e, ctx.content, modifiers);
+  if (modifiers.tired || modifiers.walksSlowly) return NO_PACE;
+  modifiers.pacePct = FULL_PACE_PCT;
+  modifiers.carrying = false;
+  return {
+    stepTicks: walkStepTicks(DEFAULT_NODE_ROUGHNESS, modifiers),
+    roughPct: modifiers.stepPenaltyPct,
+  };
 }
 
-/** The ticks a band takes over a step off ground of `roughness`. */
-export function bandStepTicks({ stepTicks, roughPct }: March, roughness: number): number {
+/** The ticks a band takes over a step off ground of `roughness`, 0 for one that keeps no pace. */
+export function bandStepTicks({ stepTicks, roughPct }: BandPace, roughness: number): number {
+  if (stepTicks === 0) return 0;
   const rougher = roughGroundTicks(roughness, roughPct) - roughGroundTicks(DEFAULT_NODE_ROUGHNESS, roughPct);
-  return stepTicks + rougher;
+  return Math.max(MIN_STEP_TICKS, stepTicks + rougher);
 }
 
 /** Indexes of `nodes` grouped by lying in the same or in neighbouring squares of `edge` nodes, each group in

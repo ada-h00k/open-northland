@@ -147,6 +147,15 @@ describe('SendHuman', () => {
     expect(sim.world.get(civilian, PlayerOrder).attackMove).toBeUndefined();
   });
 
+  it('sends the fighters of one line off as one band', () => {
+    const sim = firingSim([{ opcode: 'SendHuman', humanId: GROUP, point: FAR }]);
+    for (let i = 0; i < 2; i++) spawn(sim, { player: OWNER, missionId: GROUP, job: SOLDIER });
+    sim.run(LOAD_PASS);
+    const [first, second] = humansOf(sim, OWNER).map((e) => sim.world.get(e, PlayerOrder).march?.band);
+    expect(first).toBeDefined();
+    expect(second).toBe(first);
+  });
+
   it('walks a fighter too on a peaceful line', () => {
     const sim = firingSim([{ opcode: 'SendHuman', humanId: GROUP, point: FAR, peaceful: true }]);
     spawn(sim, { player: OWNER, missionId: GROUP, job: SOLDIER });

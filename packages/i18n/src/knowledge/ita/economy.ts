@@ -927,7 +927,7 @@ export const ECONOMY: ArticleGroup = {
           when: 'nation.egypt.stoneCarrySaved',
         },
         {
-          p: 'I soldati inviati dallo stesso punto con un solo ordine camminano insieme, al passo del più lento. Uno stanco non rallenta gli altri. Vicino a un combattimento ognuno va al proprio passo.',
+          p: 'I soldati inviati dallo stesso punto con un solo ordine camminano insieme, al passo del più lento. Uno stanco non rallenta gli altri. Vicino a un combattimento, o con l’ordine di attaccare una persona, ognuno va al proprio passo.',
         },
         {
           h: 'Peso di armi e armature',

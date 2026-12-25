@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PathFollow, PathRoute, rootWalk } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { playerCommand, type Simulation } from '../../../../src/index.js';
-import { field, nodeOf, P0, P1, soldierAt, terrainOf } from './support.js';
+import { field, nodeOf, P0, soldierAt, terrainOf } from './support.js';
 
 const WIDTH = 80;
 const HEIGHT = 40;
@@ -43,20 +43,34 @@ describe('the traffic of marching men', () => {
     expect(Math.abs(first - second)).toBeLessThanOrEqual(STEP_TICKS);
   });
 
-  it('holds nobody back for a man coming the other way or for a stranger', () => {
-    for (const other of [
-      { from: 50, to: 10, owner: P0 },
-      { from: 10, to: 60, owner: P1 },
-    ]) {
-      const sim = field(WIDTH, HEIGHT);
-      const e = soldierAt(sim, 10, 20);
-      const passer = soldierAt(sim, other.from, 20, other.owner);
-      send(sim, e, 60, 20);
-      send(sim, passer, other.to, 20, other.owner);
-      const [arrival = 0] = passing(sim, [e], 50, 20, 50 * STEP_TICKS);
-      expect(arrival).toBeLessThanOrEqual(1 + 40 * STEP_TICKS);
-    }
-  });
+  it.each([39, 40, 41])(
+    'holds neither of two mates back who come towards each other from %i nodes',
+    (apart) => {
+      const LANE = 20;
+      const [WEST_X, STEPS] = [10, 30];
+      /** When each of the men who set out has walked his steps. */
+      const arrivals = (setsOut: readonly ('eastward' | 'westward')[]): (number | undefined)[] => {
+        const sim = field(WIDTH, HEIGHT, (_, y) => y !== LANE);
+        const eastward = soldierAt(sim, WEST_X, LANE);
+        const westward = soldierAt(sim, WEST_X + apart, LANE);
+        if (setsOut.includes('eastward')) send(sim, eastward, 70, LANE);
+        if (setsOut.includes('westward')) send(sim, westward, 0, LANE);
+        const at = new Map<Entity, number>();
+        for (let tick = 0; tick < (STEPS + 6) * STEP_TICKS; tick++) {
+          sim.step();
+          if (!at.has(eastward) && nodeOf(sim, eastward).hx === WEST_X + STEPS) at.set(eastward, tick);
+          if (!at.has(westward) && nodeOf(sim, westward).hx === WEST_X + apart - STEPS)
+            at.set(westward, tick);
+        }
+        return [at.get(eastward), at.get(westward)];
+      };
+      const [east] = arrivals(['eastward']);
+      const [, west] = arrivals(['westward']);
+      expect(east).toBeDefined();
+      expect(west).toBeDefined();
+      expect(arrivals(['eastward', 'westward'])).toEqual([east, west]);
+    },
+  );
 
   it('holds nobody back for a mate rooted between two nodes, who walks on once he is let go', () => {
     const LANE = 20;

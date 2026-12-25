@@ -1,4 +1,14 @@
-import { addPerson, Owner, Position, WALK_DIRECTION, WalkFacing } from '../../../../src/components/index.js';
+import {
+  addPerson,
+  Equipment,
+  ensureEquipment,
+  Owner,
+  Position,
+  WALK_DIRECTION,
+  WalkFacing,
+  writeEquipSlot,
+} from '../../../../src/components/index.js';
+import { ZERO } from '../../../../src/core/fixed.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import {
   DEFAULT_NODE_ROUGHNESS,
@@ -55,6 +65,23 @@ export function soldierAt(sim: Simulation, x: number, y: number, owner = P0): En
   sim.world.add(e, Owner, { player: owner });
   sim.world.add(e, WalkFacing, { direction: WALK_DIRECTION.E, target: WALK_DIRECTION.E });
   return e;
+}
+
+const BOOTS_GOOD = 30;
+const AMULET_SPEED = 28;
+
+export function giveBoots(sim: Simulation, men: readonly Entity[]): void {
+  for (const e of men) {
+    ensureEquipment(sim.world, e);
+    writeEquipSlot(sim.world, e, 'boots', 0, { goodType: BOOTS_GOOD, degreeOfUse: ZERO });
+  }
+}
+
+/** Boots and a speed amulet: half the step of a barefoot man over grass. */
+export function makeSwift(sim: Simulation, men: readonly Entity[]): void {
+  giveBoots(sim, men);
+  for (const e of men)
+    sim.world.mut(e, Equipment).misc = [{ goodType: AMULET_SPEED, degreeOfUse: ZERO }, null, null, null];
 }
 
 /** A block of `count` soldiers `columns` wide, a node apart in a row and two rows between ranks. */

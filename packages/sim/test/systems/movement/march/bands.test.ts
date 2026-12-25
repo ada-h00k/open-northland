@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  Equipment,
-  ensureEquipment,
+  Carrying,
   FROST_FULL,
   Frost,
+  type March,
   MoveGoal,
   SettlerNeeds,
-  writeEquipSlot,
 } from '../../../../src/components/index.js';
-import { ONE, ZERO } from '../../../../src/core/fixed.js';
+import { ONE } from '../../../../src/core/fixed.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import type { Simulation } from '../../../../src/index.js';
 import {
   bandStepTicks,
   marchBands,
@@ -18,20 +16,12 @@ import {
 } from '../../../../src/systems/movement/march/bands.js';
 import { walkStepModifiersOf, walkStepTicks } from '../../../../src/systems/movement/walk-cost.js';
 import { ctxOf } from '../../../fixtures/context.js';
-import { blockOf, field, orderShift, soldierAt, terrainOf } from './support.js';
+import { blockOf, field, giveBoots, makeSwift, orderShift, soldierAt, terrainOf } from './support.js';
 
-const BOOTS_GOOD = 30;
-const AMULET_SPEED = 28;
 const ROAD = 1;
 const PLAIN = 2;
 const SNOW = 5;
-
-function giveBoots(sim: Simulation, men: readonly Entity[]): void {
-  for (const e of men) {
-    ensureEquipment(sim.world, e);
-    writeEquipSlot(sim.world, e, 'boots', 0, { goodType: BOOTS_GOOD, degreeOfUse: ZERO });
-  }
-}
+const WOOD = 1;
 
 describe('the bands of one order', () => {
   it('sets men who stand apart out as bands of their own, and a lone man without one', () => {
@@ -61,39 +51,33 @@ describe('the bands of one order', () => {
     for (const e of men) expect(Math.sign(goalRow(e) - ROW)).toBe(again.includes(e) ? 1 : -1);
   });
 
-  it('walks a band at the pace of its slowest rested man on every ground, a tired one not counted', () => {
+  it('asks for each man the pace he walks rested on every ground, and for a tired one none', () => {
     const sim = field(60, 40);
-    const shod = blockOf(sim, 4, 2, 10, 10);
-    giveBoots(sim, shod);
-    const swift = blockOf(sim, 4, 2, 20, 10);
-    giveBoots(sim, swift);
-    for (const e of swift) {
-      sim.world.mut(e, Equipment).misc = [{ goodType: AMULET_SPEED, degreeOfUse: ZERO }, null, null, null];
-    }
-    const tired = soldierAt(sim, 14, 10);
+    const barefoot = soldierAt(sim, 10, 10);
+    const shod = soldierAt(sim, 12, 10);
+    giveBoots(sim, [shod]);
+    const swift = soldierAt(sim, 14, 10);
+    makeSwift(sim, [swift]);
+    const tired = soldierAt(sim, 16, 10);
     sim.world.mut(tired, SettlerNeeds).fatigue = ONE;
-    const barefoot = soldierAt(sim, 15, 10);
 
-    const own = (e: Entity, roughness: number) =>
-      walkStepTicks(roughness, walkStepModifiersOf(sim.world, e, sim.content));
-    const together = (men: readonly Entity[], roughness: number) => {
-      const march = marchBands(sim.world, ctxOf(sim), men).get(men[0] as Entity);
-      return march === undefined ? undefined : bandStepTicks(march, roughness);
-    };
-    for (const ground of [PLAIN, SNOW]) {
-      expect(together([...shod, tired], ground)).toBe(own(shod[0] as Entity, ground));
-      expect(together([...shod, tired, barefoot], ground)).toBe(own(barefoot, ground));
-      expect(together(swift, ground)).toBe(own(swift[0] as Entity, ground));
+    const bands = marchBands(sim.world, ctxOf(sim), [barefoot, shod, swift, tired]);
+    const asked = (e: Entity, roughness: number) => bandStepTicks(bands.get(e) as March, roughness);
+    for (const ground of [ROAD, PLAIN, SNOW]) {
+      for (const e of [barefoot, shod, swift])
+        expect(asked(e, ground)).toBe(walkStepTicks(ground, walkStepModifiersOf(sim.world, e, sim.content)));
+      expect(asked(tired, ground)).toBe(0);
     }
-    expect(together(shod, ROAD)).toBe(own(shod[0] as Entity, ROAD));
   });
 
-  it('does not slow a band for the frost on one of its men', () => {
+  it('does not slow a band for the frost on one of its men or the load he is about to set down', () => {
     const sim = field(60, 40);
     const men = blockOf(sim, 4, 2, 10, 10);
-    const pace = () => marchBands(sim.world, ctxOf(sim), men).get(men[0] as Entity)?.stepTicks;
-    const warm = pace();
-    sim.world.add(men[1] as Entity, Frost, { amount: FROST_FULL / 2, tick: sim.tick });
-    expect(pace()).toBe(warm);
+    const e = men[1] as Entity;
+    const pace = () => marchBands(sim.world, ctxOf(sim), men).get(e)?.stepTicks;
+    const rested = pace();
+    sim.world.add(e, Frost, { amount: FROST_FULL / 2, tick: sim.tick });
+    sim.world.add(e, Carrying, { goodType: WOOD, amount: 1 });
+    expect(pace()).toBe(rested);
   });
 });

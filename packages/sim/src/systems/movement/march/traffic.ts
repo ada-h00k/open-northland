@@ -18,6 +18,7 @@ import { SIGHT_RADIUS_NODES } from '../../conflict/target-ranges.js';
 import type { SystemContext } from '../../context.js';
 import { hasBodyCollision } from '../collision/owned-fighters.js';
 import { isHeldInPlace } from '../nav-state.js';
+import { emptyWalkStepModifiers, MIN_STEP_TICKS, walkStepModifiersOf, walkStepTicks } from '../walk-cost.js';
 import { bandStepTicks } from './bands.js';
 import { bandOf, isMarching, stepsAhead } from './marching.js';
 import { pixelX, pixelY } from './strip.js';
@@ -33,14 +34,17 @@ const LEAN_TICKS = 1;
 
 const NONE = -1;
 
-/** A band's men on the march and the steps left to them all. */
+/** A band's men on the march, the steps left to them all and the pace of the slowest of them. */
 interface BandCensus {
   men: number;
   steps: number;
+  stepTicks: number;
+  roughPct: number;
 }
 
 /** A man's step from one node to the next: how he heads, in pixels, and whom he belongs to. */
 interface Passage {
+  readonly walker: Entity;
   readonly from: NodeId;
   readonly to: NodeId;
   readonly headingX: number;
@@ -62,13 +66,17 @@ export class MarchTraffic {
   private head = new Int32Array(0);
   private stamps = new Int32Array(0);
   private stamp = 0;
-  /** Each passage with its node's next one, the ticks it keeps the node for and the length of the step. */
+  /** Each passage with its node's next one, the ticks it keeps the node for, the length of the step and the
+   *  length it would have without a wait or a lean, 0 where not yet asked. */
   private readonly passages: Passage[] = [];
   private readonly next: number[] = [];
   private readonly since: number[] = [];
   private readonly until: number[] = [];
   private readonly ticks: number[] = [];
+  private readonly paces: number[] = [];
   private readonly bands = new Map<number, BandCensus>();
+  /** Scratch for {@link paceOf}. */
+  private readonly modifiers = emptyWalkStepModifiers();
   /** The marchers who start a step in this pass, in the order they give way to one another. */
   readonly starting = new Set<Entity>();
 
@@ -104,7 +112,7 @@ export class MarchTraffic {
     const passage = this.passageOf(world, e, nodes[follow.index - 1], nodes[follow.index], march);
     if (passage === undefined) return;
     const now = ctx.tick - 1;
-    this.pass(passage, now - pathLegTicks(follow, now), follow.legCost);
+    this.pass(passage, now - pathLegTicks(follow, now), follow.legCost, 0);
   }
 
   /**
@@ -125,15 +133,17 @@ export class MarchTraffic {
     const passage = this.passageOf(world, e, from, to, march);
     if (passage === undefined) return own;
     let ticks = own;
-    if (march !== undefined && !hurries(world, front, e)) {
-      const together = bandStepTicks(march, this.terrain.resistanceAt(from));
-      ticks = this.abreast(march.band, stepsAhead(world, e), own, together);
+    let pace = own;
+    const census = march === undefined ? undefined : this.bands.get(march.band);
+    if (census !== undefined && !hurries(world, front, e)) {
+      pace = Math.max(own, bandStepTicks(census, this.terrain.resistanceAt(from)));
+      ticks = abreast(census, stepsAhead(world, e), own, pace);
     }
     const start = ctx.tick - 1 + turning;
     const wait =
-      this.waitFor(passage, start + ticks, ticks) ||
+      this.waitFor(world, ctx, passage, start + ticks, ticks, pace) ||
       (this.crowds(passage, start + ticks, ticks) ? LEAN_TICKS : 0);
-    this.pass(passage, start, ticks + wait);
+    this.pass(passage, start, ticks + wait, pace);
     return ticks + wait;
   }
 
@@ -150,6 +160,7 @@ export class MarchTraffic {
     const fromY = terrain.yOf(from);
     const toY = terrain.yOf(to);
     return {
+      walker: e,
       from,
       to,
       headingX: pixelX(terrain.xOf(to), toY) - pixelX(terrain.xOf(from), fromY),
@@ -161,27 +172,26 @@ export class MarchTraffic {
 
   private countIn(march: March, steps: number): void {
     const census = this.bands.get(march.band);
-    if (census === undefined) this.bands.set(march.band, { men: 1, steps });
+    const { stepTicks, roughPct } = march;
+    if (census === undefined) this.bands.set(march.band, { men: 1, steps, stepTicks, roughPct });
     else {
       census.men += 1;
       census.steps += steps;
+      census.stepTicks = Math.max(census.stepTicks, stepTicks);
+      census.roughPct = Math.max(census.roughPct, roughPct);
     }
   }
 
-  /** The step ticks that keep a man with `left` steps to go abreast of his band. */
-  private abreast(band: number, left: number, own: number, together: number): number {
-    const census = this.bands.get(band);
-    const steady = Math.max(own, together);
-    if (census === undefined) return steady;
-    const behind = left * census.men - census.steps;
-    const slack = ABREAST_STEPS * census.men;
-    if (behind > slack) return Math.min(own, Math.max(own, together) - LEAN_TICKS);
-    return behind < -slack ? Math.max(own, together + LEAN_TICKS) : steady;
-  }
-
-  /** The least wait after which `passage`, planned to arrive at `at`, falls between the others over its node,
-   *  or `most` when none does. */
-  private waitFor(passage: Passage, at: number, most: number): number {
+  /** The least wait after which `passage`, planned to arrive at `at` at a steady `pace`, falls between the
+   *  others over its node, or `most` when none does. */
+  private waitFor(
+    world: World,
+    ctx: SystemContext,
+    passage: Passage,
+    at: number,
+    most: number,
+    pace: number,
+  ): number {
     if (this.stamps[passage.to] !== this.stamp) return 0;
     let wait = 0;
     for (let moved = true; moved && wait < most; ) {
@@ -191,8 +201,8 @@ export class MarchTraffic {
         if (other.player !== passage.player) continue;
         // A man coming the other way is passed, not waited for.
         if (other.headingX * passage.headingX + other.headingY * passage.headingY < 0) continue;
-        // A slower stranger does not hold a man back; a mate of his own band keeps his pace anyway.
-        if (other.band !== passage.band && (this.ticks[i] ?? 0) > most) continue;
+        // A slower man is passed too, a tired mate among them. One only waiting his turn is not.
+        if ((this.ticks[i] ?? 0) > pace && this.paceOf(world, ctx, i) > pace) continue;
         const until = this.until[i] ?? 0;
         if (at + wait <= (this.since[i] ?? 0) || at + wait >= until) continue;
         wait = until - at;
@@ -200,6 +210,22 @@ export class MarchTraffic {
       }
     }
     return Math.min(wait, most);
+  }
+
+  /** The ticks the man of passage `i` takes over such a step when nobody is in his way. */
+  private paceOf(world: World, ctx: SystemContext, i: number): number {
+    const known = this.paces[i] ?? 0;
+    const passage = this.passages[i];
+    if (known !== 0 || passage === undefined) return known;
+    const roughness = this.terrain.resistanceAt(passage.from);
+    const own = walkStepTicks(
+      roughness,
+      walkStepModifiersOf(world, passage.walker, ctx.content, this.modifiers),
+    );
+    const census = this.bands.get(passage.band);
+    const pace = census === undefined ? own : Math.max(own, bandStepTicks(census, roughness));
+    this.paces[i] = pace;
+    return pace;
   }
 
   /** Whether `passage`, planned to arrive at `at`, comes closer than a step of `ticks` behind a mate of its
@@ -214,13 +240,20 @@ export class MarchTraffic {
   }
 
   /** Note a step: its end is kept a headway either side of the arrival, its start until the man is halfway. */
-  private pass(passage: Passage, start: number, ticks: number): void {
+  private pass(passage: Passage, start: number, ticks: number, pace: number): void {
     const arrival = start + ticks;
-    this.keep(passage.to, passage, arrival - HEADWAY_TICKS, arrival + HEADWAY_TICKS, ticks);
-    this.keep(passage.from, passage, start - HEADWAY_TICKS, start + (ticks >> 1), ticks);
+    this.keep(passage.to, passage, arrival - HEADWAY_TICKS, arrival + HEADWAY_TICKS, ticks, pace);
+    this.keep(passage.from, passage, start - HEADWAY_TICKS, start + (ticks >> 1), ticks, pace);
   }
 
-  private keep(node: NodeId, passage: Passage, since: number, until: number, ticks: number): void {
+  private keep(
+    node: NodeId,
+    passage: Passage,
+    since: number,
+    until: number,
+    ticks: number,
+    pace: number,
+  ): void {
     if (this.head.length === 0) {
       this.head = new Int32Array(this.terrain.nodeCount);
       this.stamps = new Int32Array(this.terrain.nodeCount);
@@ -230,10 +263,20 @@ export class MarchTraffic {
     this.since[i] = since;
     this.until[i] = until;
     this.ticks[i] = ticks;
+    this.paces[i] = pace;
     this.next[i] = this.stamps[node] === this.stamp ? (this.head[node] ?? NONE) : NONE;
     this.stamps[node] = this.stamp;
     this.head[node] = i;
   }
+}
+
+/** The step ticks that keep a man with `left` steps to go abreast of his band: `own` at his own pace, `steady`
+ *  at the band's. */
+function abreast(census: Readonly<BandCensus>, left: number, own: number, steady: number): number {
+  const behind = left * census.men - census.steps;
+  const slack = ABREAST_STEPS * census.men;
+  if (behind > slack) return Math.min(own, Math.max(MIN_STEP_TICKS, steady - LEAN_TICKS));
+  return behind < -slack ? steady + LEAN_TICKS : steady;
 }
 
 /** Whether marcher `e` leaves his band's pace for his own: a fight is on within his sight. One ordered at a

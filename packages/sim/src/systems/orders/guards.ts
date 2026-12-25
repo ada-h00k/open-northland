@@ -9,6 +9,7 @@ import {
   ExploreOrder,
   Female,
   hasMissionBehaviour,
+  type March,
   MealBreak,
   OrderQueue,
   Owner,
@@ -122,14 +123,18 @@ export function deferOrderDuringAtomic(
   ctx: SystemContext,
   e: Entity,
   command: DeferrableOrderCommand,
-  { scripted = false }: { readonly scripted?: boolean } = {},
+  { scripted = false, march }: { readonly scripted?: boolean; readonly march?: March | undefined } = {},
 ): boolean {
   if (!atomicBlocksOrder(world, ctx, e)) return false;
   // Copied, not aliased: the caller's command object also sits in the replay log, and a shared reference
   // would let a post-enqueue mutation silently rewrite hashed component state.
   world.remove(e, AiOrder);
   world.remove(e, OrderQueue);
-  world.add(e, DeferredOrder, { command: { ...command }, ...(scripted ? { scripted: true } : {}) });
+  world.add(e, DeferredOrder, {
+    command: { ...command },
+    ...(scripted ? { scripted: true } : {}),
+    ...(march === undefined ? {} : { march: { ...march } }),
+  });
   return true;
 }
 

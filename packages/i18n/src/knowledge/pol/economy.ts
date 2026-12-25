@@ -891,7 +891,7 @@ export const ECONOMY: ArticleGroup = {
           when: 'nation.egypt.stoneCarrySaved',
         },
         {
-          p: 'Żołnierze wysłani jednym rozkazem z jednego miejsca idą razem, tempem najwolniejszego z nich. Zmęczony nie spowalnia reszty. W pobliżu walki każdy idzie swoim tempem.',
+          p: 'Żołnierze wysłani jednym rozkazem z jednego miejsca idą razem, tempem najwolniejszego z nich. Zmęczony nie spowalnia reszty. W pobliżu walki i po rozkazie ataku na człowieka każdy idzie swoim tempem.',
         },
         {
           h: 'Ciężar broni i pancerza',

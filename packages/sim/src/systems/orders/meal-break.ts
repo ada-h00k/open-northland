@@ -23,6 +23,7 @@ import {
   SettlerNeeds,
   StandIn,
 } from '../../components/index.js';
+import type { QueuedUnitOrder } from '../../components/settler.js';
 import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -171,7 +172,12 @@ function suspendWalk(world: World, terrain: TerrainGraph, e: Entity): void {
   const resume = resumableOrder(world, terrain, e);
   if (resume !== null) {
     const origin = world.tryGet(e, AiOrder);
-    const pending = { ...resume, ...(origin === undefined ? {} : { aiOrder: { ...origin } }) };
+    const march = world.tryGet(e, PlayerOrder)?.march;
+    const pending: QueuedUnitOrder = {
+      ...resume,
+      ...(origin === undefined ? {} : { aiOrder: { ...origin } }),
+      ...(march === undefined ? {} : { march: { ...march } }),
+    };
     const queue = world.tryMut(e, OrderQueue);
     const owner = ownerOf(world, e);
     if (queue !== undefined) queue.orders.unshift(pending);

@@ -476,9 +476,10 @@ export const Age = defineComponent<{ ticks: number; asOf: number | null; stage: 
 );
 
 /**
- * The band a fighter marches in: those one order sent off together from one place share `band` and the pace
- * of the slowest rested man among them: a step of `stepTicks` over plain ground, and `roughPct` percent of what
- * rougher ground adds to it. Within a band a man may be given another's place to march to.
+ * The band a fighter marches in: those one order sent off together from one place share `band`, and with it
+ * the pace of the slowest of them still on the march. His own rested pace is a step of `stepTicks` over plain
+ * ground and `roughPct` percent of what rougher ground adds to it, both 0 for a man set out tired, whom
+ * nobody waits for. Within a band a man may be given another's place to march to.
  */
 export interface March {
   readonly band: number;
@@ -497,7 +498,7 @@ export const PlayerOrder = defineComponent<{
   march?: March | undefined;
   /** A map script's walk, which hunger never breaks: the script may be waiting for the arrival. */
   scripted?: true | undefined;
-}>('PlayerOrder', 'settlers');
+}>('PlayerOrder', 'settlers', { simOnlyFields: ['march'] });
 
 /**
  * An adult whose drive ladder last found it nothing to do, so it re-plans only on its staggered due ticks
@@ -610,4 +611,6 @@ export const DeferredOrder = defineComponent<{
   command: DeferrableOrderCommand;
   /** A map script's walk, replayed unconfined and as the script's own (`PlayerOrder.scripted`). */
   scripted?: true | undefined;
+  /** The band the order was given to with the rest of its group. */
+  march?: March | undefined;
 }>('DeferredOrder', 'settlers');

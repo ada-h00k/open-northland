@@ -233,10 +233,13 @@ function startPlayerWalk(
     supersedeStandingOrders(world, ctx, e); // the same walk, but now the player's own, not a sweep's leg
     const scripted = confined ? undefined : true;
     if (existingOrder.scripted !== scripted) world.mut(e, PlayerOrder).scripted = scripted;
+    // Those sent together now walk together, whomever he set out with.
+    if (existingOrder.march?.band !== march?.band)
+      world.mutUnseen(e, PlayerOrder).march = march === undefined ? undefined : { ...march };
     return true;
   }
   // Gated after the refusals above, so a refused click neither parks an order nor displaces a parked one.
-  if (deferOrderDuringAtomic(world, ctx, e, command, { scripted: !confined })) return true;
+  if (deferOrderDuringAtomic(world, ctx, e, command, { scripted: !confined, march })) return true;
   supersedeStandingOrders(world, ctx, e);
   // A live PathFollow is deliberately kept: the planner re-routes the same tick, and the routing splice
   // carries the walker's momentum through the turn.
