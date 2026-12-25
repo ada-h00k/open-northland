@@ -34,7 +34,7 @@ import { scoutLostZones } from './lost-zones.js';
 export const SCOUT_CATCH_RADIUS_NODES = 160;
 
 /** How much nearer an animal, or a herd's start spot, of a species the seat keeps no breeding pair of ranks
- *  (authored, owner ruling that Saracens breed sheep, cattle and goats at once): one sight radius of the
+ *  (authored, owner ruling that Saracens breed all their species at once): one sight radius of the
  *  scout, so of the animals about him he takes the species the seat lacks first, and never crosses the map
  *  for it. */
 export const LACKED_SPECIES_PULL_NODES = 30;
@@ -165,7 +165,8 @@ export function nextLivestockCatch(
 }
 
 /** The species, by their goods, `player` owns a breeding pair ({@link HERD_PAIR}) of: its claimed stock no
- *  farm holds and its farms' herds. Goats count on their own here, unlike in `seatHerdKept`. */
+ *  farm holds and its farms' herds. Goats and camels count on their own here, unlike
+ *  in `seatHerdKept`. */
 function pairedSpecies(world: World, ctx: SystemContext, player: number): ReadonlySet<number> {
   const counts = new Map<number, number>();
   const count = (animals: readonly Entity[]): void => {

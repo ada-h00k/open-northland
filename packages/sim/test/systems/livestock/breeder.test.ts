@@ -319,6 +319,7 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
       return sim.world.get(farm, Stockpile).amounts.get(DEER_GOOD) ?? 0;
     };
     expect(deerTaken({ mixedHerd: FULL_MIXED_HERD })).toBe(1);
+    expect(deerTaken({ mixedHerd: { ...FULL_MIXED_HERD, limit: 2 } })).toBe(0); // the cattle fill it
     expect(deerTaken({})).toBe(0); // an ordinary breeder feeds the cattle first
   });
 

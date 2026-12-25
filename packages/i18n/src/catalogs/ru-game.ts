@@ -1392,6 +1392,7 @@ export const ruGame = {
       productionUnfold: 'показать всё ({count})',
       productionFold: 'свернуть',
       productionIdle: 'Сейчас ничего не производится',
+      herdTotal: 'Все животные: {held}/{limit}',
       templeFire: 'Священный огонь',
       templeFireLeft: 'Текущая порция масла горит ещё {time}, весь запас хватит на {minutes} мин',
       templeFireOut: 'Огонь не горит',

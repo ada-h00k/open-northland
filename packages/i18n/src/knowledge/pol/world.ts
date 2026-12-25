@@ -126,7 +126,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             '[[good:handcart|Wózek Ręczny]] jest dobry na krótkie trasy, [[good:oxcart|Zaprzęg]] na długie: wiezie {{haul.oxcart}} sztuk i z ładunkiem prawie nie zwalnia.',
-            'Saraceni budują też [[good:caravan|Karawanę]]: wielbłąda z jukami za cenę Zaprzęgu. Wiezie {{haul.caravan}} sztuk, a z ładunkiem zwalnia jeszcze mniej niż Zaprzęg.',
+            'Saraceni budują też [[good:caravan|Karawanę]]: wielbłąda z jukami za cenę Zaprzęgu. Wiezie {{haul.caravan}} sztuk, a na drodze i zwykłym terenie nie zwalnia nawet pełna.',
             '[[job:carrier|Tragarzom]] dawaj Wózki Ręczne: na krótkich kursach między budynkami przewiozą więcej w tym samym czasie.',
             '[[job:trader|Kupcom]] dawaj Zaprzęgi: na długich trasach handlowych przewiozą więcej. Od jakiej długości trasy: [[article:trade|Handel]].',
           ],
@@ -144,7 +144,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|Katapulta]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: 'Hexy na sekundę. Pełny to {{haul.handcart}} sztuk na Wózku i {{haul.oxcart}} na Zaprzęgu. Po lądzie: tabela niżej. Wybór wozu na trasę: [[article:trade|Handel]].',
+            foot: 'Hexy na sekundę. Pełny to {{haul.handcart}} sztuk na Wózku, {{haul.oxcart}} na Zaprzęgu i {{haul.caravan}} na Karawanie. Po lądzie: tabela niżej. Wybór wozu na trasę: [[article:trade|Handel]].',
           },
         },
         {
@@ -593,7 +593,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saraceni',
         },
         {
-          p: 'Saraceni mają najlepszą Fermę. Limit wszystkich zwierząt to na niej {{livestock.mixedHerd}}, a jednego gatunku {{livestock.farmHerd}}. Jedno karmienie u ich [[job:breeder|Hodowcy]] może dać młode kilku gatunkom, które mają parę: oprócz karmionego drugi ma na to {{livestock.alongSecond}}% szans, trzeci {{livestock.alongThird}}%, a czwarty {{livestock.alongFourth}}%. Każdy kolejny gatunek zwiększa więc wydajność coraz mniej. [[good:goats|Kozy]] i [[good:camels|Wielbłądy]] przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
+          p: 'Saraceni mają najlepszą Fermę. Limit wszystkich zwierząt to na niej {{livestock.mixedHerd}}, a jednego gatunku {{livestock.farmHerd}}. Jedno karmienie u ich [[job:breeder|Hodowcy]] może dać młode kilku gatunkom, które mają parę: oprócz karmionego drugi ma na to {{livestock.alongSecond}}% szans, trzeci {{livestock.alongThird}}%, a czwarty {{livestock.alongFourth}}%. Trzeci gatunek zwiększa więc wydajność mniej niż drugi, a czwarty jeszcze mniej. [[good:goats|Kozy]] i [[good:camels|Wielbłądy]] przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
         },
         {
           h: 'Stan Fermy',

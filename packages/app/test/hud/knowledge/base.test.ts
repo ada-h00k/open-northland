@@ -82,8 +82,9 @@ describe('the knowledge base jobs', () => {
     // Numbered past the people's trades and the animals', as the dryer is.
     const FOREIGN_TRADE = 56;
     const content = knowledgeContent();
+    const vehicleJob = content.vehicles[0]?.jobId;
     const foreign = {
-      permissions: { job: [FOREIGN_TRADE], house: [], good: [] },
+      permissions: { job: [FOREIGN_TRADE, vehicleJob], house: [], good: [] },
       jobRequirements: [
         { requirement: 'need', target: 'job', targetId: FOREIGN_TRADE, amount: 10, experienceTypes: [6] },
       ],
@@ -92,7 +93,11 @@ describe('the knowledge base jobs', () => {
     const knowledge = createKnowledgeBase(
       ContentSet.parse({
         ...content,
-        jobs: [...content.jobs, { typeId: FOREIGN_TRADE, id: 'dryer' }],
+        jobs: [
+          ...content.jobs,
+          { typeId: FOREIGN_TRADE, id: 'dryer' },
+          { typeId: vehicleJob, id: 'vehicle_handcart' },
+        ],
         tribes: content.tribes.map((tribe) => (tribe.typeId === FRANK ? { ...tribe, ...foreign } : tribe)),
       }),
     );
@@ -101,7 +106,8 @@ describe('the knowledge base jobs', () => {
       ['need', 10, [COLLECTOR_JOB]],
     ]);
     expect(Object.keys(trade?.enables ?? {})).toEqual(['house']);
-    // A trade no nation allows stays out.
+    // A trade no nation allows stays out, and so does the job a vehicle itself holds.
+    expect(knowledge.jobById.has('vehicle_handcart')).toBe(false);
     expect(knowledge.jobByType.has(UNPERMITTED_JOB)).toBe(false);
   });
 

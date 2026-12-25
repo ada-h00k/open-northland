@@ -12,8 +12,9 @@ export const PRODUCTION_FOLD_FROM = 4;
 
 /** Production: one line per product (or bred species) with its ingredients as "have/need" beside the
  *  name and the running cycle's progress on its rule, or a farm's one line of fields with the ripe share
- *  on the rule. A long list shows only the batches in flight until unfolded, so Storage stays in view;
- *  the choice holds for the next house. What each worker makes is set in the worker's own panel. */
+ *  on the rule. A farm of several species also says how many animals share its room. A long list shows only
+ *  the batches in flight until unfolded, so Storage stays in view; the choice holds for the next house.
+ *  What each worker makes is set in the worker's own panel. */
 export interface ProductionSection {
   readonly element: HTMLElement;
   update(model: BuildingPanelModel): void;
@@ -24,8 +25,9 @@ export function createProductionSection(deps: Pick<BuildingPanelDeps, 'icons'>):
   const title = createSection(toggle);
   const list = element('ul', 'on-manifest');
   const idle = element('p', 'on-building-empty on-ledger--muted');
+  const herd = element('p', 'on-building-empty on-ledger--muted');
   const root = element('div', '');
-  root.append(title.element, list, idle);
+  root.append(title.element, list, idle, herd);
   const lines = new Map<string, GoodLine>();
   const make = (): GoodLine => createGoodLine(deps.icons);
   let open = false;
@@ -52,6 +54,9 @@ export function createProductionSection(deps: Pick<BuildingPanelDeps, 'icons'>):
     const hud = messages().hud;
     const copy = hud.buildingPanel;
     title.update(copy.production);
+    const shared = production.kind === 'recipe' ? production.herd : undefined;
+    setHidden(herd, shared === undefined);
+    write(herd, shared === undefined ? '' : formatMessage(copy.herdTotal, shared));
     if (production.kind === 'fields') {
       paintToggle(0);
       setHidden(idle, true);

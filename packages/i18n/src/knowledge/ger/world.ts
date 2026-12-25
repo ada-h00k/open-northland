@@ -134,7 +134,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'Der [[good:handcart|Handkarren]] taugt für kurze Wege, das [[good:oxcart|Ochsenkarren]] für lange: Er fasst {{haul.oxcart}} Stück und wird beladen kaum langsamer.',
-            'Die Sarazenen bauen auch die [[good:caravan|Karawane]], ein Kamel mit Packsattel zum Preis eines Ochsenkarrens. Sie fasst {{haul.caravan}} Stück und verliert beladen noch weniger Tempo als ein Ochsenkarren.',
+            'Die Sarazenen bauen auch die [[good:caravan|Karawane]], ein Kamel mit Packsattel zum Preis eines Ochsenkarrens. Sie fasst {{haul.caravan}} Stück, und auf Straßen und ebenem Boden wird sie selbst voll beladen nicht langsamer.',
             'Gib [[job:carrier|Trägern]] Handkarren: Auf kurzen Wegen zwischen Gebäuden schaffen sie in derselben Zeit mehr.',
             'Gib [[job:trader|Händlern]] Ochsenkarren: Auf langen Handelswegen transportieren sie mehr. Ab welcher Weglänge: [[article:trade|Handel]].',
           ],
@@ -152,7 +152,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|Katapult]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: 'Hexfelder pro Sekunde. Voll heißt {{haul.handcart}} Stück auf dem Handkarren und {{haul.oxcart}} auf dem Ochsenkarren. Auf Land: Tabelle unten. Welcher Karren für eine Route: [[article:trade|Handel]].',
+            foot: 'Hexfelder pro Sekunde. Voll heißt {{haul.handcart}} Stück auf dem Handkarren, {{haul.oxcart}} auf dem Ochsenkarren und {{haul.caravan}} auf der Karawane. Auf Land: Tabelle unten. Welcher Karren für eine Route: [[article:trade|Handel]].',
           },
         },
         {
@@ -616,7 +616,7 @@ export const WORLD: ArticleGroup = {
           h: 'Sarazenen',
         },
         {
-          p: 'Die Sarazenen haben die beste Viehzüchterei. Sie fasst insgesamt {{livestock.mixedHerd}} Tiere und höchstens {{livestock.farmHerd}} einer Art. Eine Fütterung durch ihren [[job:breeder|Viehzüchter]] kann mehreren Arten mit einem Paar ein Jungtier bringen: Neben der gefütterten hat die zweite eine Chance von {{livestock.alongSecond}} %, die dritte von {{livestock.alongThird}} % und die vierte von {{livestock.alongFourth}} %. Jede weitere Art steigert den Ertrag also weniger als die vorige. [[good:goats|Ziegen]] und [[good:camels|Kamele]] übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
+          p: 'Die Sarazenen haben die beste Viehzüchterei. Sie fasst insgesamt {{livestock.mixedHerd}} Tiere und höchstens {{livestock.farmHerd}} einer Art. Eine Fütterung durch ihren [[job:breeder|Viehzüchter]] kann mehreren Arten mit einem Paar ein Jungtier bringen: Neben der gefütterten hat die zweite eine Chance von {{livestock.alongSecond}} %, die dritte von {{livestock.alongThird}} % und die vierte von {{livestock.alongFourth}} %. Die dritte Art steigert den Ertrag also weniger als die zweite, die vierte noch weniger. [[good:goats|Ziegen]] und [[good:camels|Kamele]] übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
         },
         {
           h: 'Status der Viehzüchterei',

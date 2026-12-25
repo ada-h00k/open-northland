@@ -134,7 +134,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'The [[good:handcart|Handcart]] suits short routes, the [[good:oxcart|Ox Cart]] long ones: it carries {{haul.oxcart}} pieces and hardly slows down when loaded.',
-            'The Saracens also build the [[good:caravan|Caravan]], a camel with a pack saddle, for the price of an Ox Cart. It carries {{haul.caravan}} pieces and slows down under a load even less than an Ox Cart.',
+            "The Saracens also build the [[good:caravan|Caravan]], a camel with a pack saddle, for the price of an Ox Cart. It carries {{haul.caravan}} pieces, and on roads and plain ground even a full load doesn't slow it down.",
             'Give [[job:carrier|Carriers]] Handcarts: on short runs between buildings they move more goods in the same time.',
             'Give [[job:trader|Merchants]] Ox Carts: on long trade routes they carry more. Where the line lies: [[article:trade|Trade]].',
           ],
@@ -152,7 +152,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|Catapult]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: 'Hexes per second. Full means {{haul.handcart}} pieces on the Handcart and {{haul.oxcart}} on the Ox Cart. Over land: the table below. Picking a cart for a route: [[article:trade|Trade]].',
+            foot: 'Hexes per second. Full means {{haul.handcart}} pieces on the Handcart, {{haul.oxcart}} on the Ox Cart and {{haul.caravan}} on the Caravan. Over land: the table below. Picking a cart for a route: [[article:trade|Trade]].',
           },
         },
         {
@@ -596,7 +596,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saracens',
         },
         {
-          p: 'The Saracens have the best farm. It holds {{livestock.mixedHerd}} animals in total and up to {{livestock.farmHerd}} of one species. One feeding by their [[job:breeder|Stock Farmer]] can give young to several species that have a pair: besides the one fed, the second has a {{livestock.alongSecond}}% chance, the third {{livestock.alongThird}}% and the fourth {{livestock.alongFourth}}%. So each further species adds less output than the one before. Only their [[job:scout|Scout]] claims [[good:goats|Goats]] and [[good:camels|Camels]]. A Saracen Stock Farmer first slaughters the surplus in every herd, largest first, and then feeds. A new Saracen Stock Farmer starts on every species, and a species switched off in his production does not breed.',
+          p: 'The Saracens have the best farm. It holds {{livestock.mixedHerd}} animals in total and up to {{livestock.farmHerd}} of one species. One feeding by their [[job:breeder|Stock Farmer]] can give young to several species that have a pair: besides the one fed, the second has a {{livestock.alongSecond}}% chance, the third {{livestock.alongThird}}% and the fourth {{livestock.alongFourth}}%. So a third species adds less output than the second, and a fourth less still. Only their [[job:scout|Scout]] claims [[good:goats|Goats]] and [[good:camels|Camels]]. A Saracen Stock Farmer first slaughters the surplus in every herd, largest first, and then feeds. A new Saracen Stock Farmer starts on every species, and a species switched off in his production does not breed.',
         },
         {
           h: 'Cattle Farm status',

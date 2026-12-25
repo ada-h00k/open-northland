@@ -308,14 +308,15 @@ interface Requirements {
 }
 
 /** The trades no row of the reference tribe allows that another playable tribe offers, each with the first
- *  such tribe; none when the reference allows every trade. */
+ *  such tribe; none when the reference allows every trade. A vehicle's own job is no trade. */
 function foreignTradesOf(content: ContentSet, reference: TribeType | undefined): Map<number, TribeType> {
   const trades = new Map<number, TribeType>();
   const own = reference?.permissions?.job;
   if (own === undefined) return trades;
+  const vehicleJobs = new Set(content.vehicles.map((vehicle) => vehicle.jobId));
   for (const tribe of systems.playableTribes(content)) {
     for (const job of tribe.permissions?.job ?? []) {
-      if (!own.includes(job) && !trades.has(job)) trades.set(job, tribe);
+      if (!own.includes(job) && !vehicleJobs.has(job) && !trades.has(job)) trades.set(job, tribe);
     }
   }
   return trades;

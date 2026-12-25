@@ -1339,6 +1339,7 @@ export const itGame = {
       productionUnfold: 'mostra tutto ({count})',
       productionFold: 'meno',
       productionIdle: 'Ora non si produce nulla',
+      herdTotal: 'Tutti gli animali: {held}/{limit}',
       templeFire: 'Fuoco sacro',
       templeFireLeft: "L'unità di olio che brucia dura ancora {time}, tutta la scorta {minutes} min",
       templeFireOut: 'Il fuoco non arde',

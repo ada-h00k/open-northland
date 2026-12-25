@@ -218,11 +218,13 @@ function adoptStray(plan: PlannerContext, farm: Entity, species: readonly number
  * Take the nearest animal of `good` from a neighbouring farm of the same player that holds more than a
  * pair of them, but only while this herd is short of a pair itself (the original
  * scans up to {@link TAKE_SOURCE_FARMS} such farms). An animal outside the farm's settlement reach is
- * passed over, as {@link adoptStray} passes one over; the original's scan is not known to check.
+ * passed over, as {@link adoptStray} passes one over; the original's scan is not known to check. A full mixed
+ * herd ({@link mixedHerdOf}) takes none (our rule).
  */
 function takeFromNeighbour(plan: PlannerContext, farm: Entity, good: number): boolean {
   const { world, ctx, terrain } = plan;
   if (speciesHerdOf(world, ctx, farm, good).all >= BREEDING_PAIR) return false;
+  if (mixedHerdOf(ctx, plan.tribe) !== undefined && !hasRoomForAnother(world, ctx, farm, good)) return false;
   const owner = ownerOf(world, farm);
   if (owner === undefined) return false;
   const door = interactionCell(world, ctx, terrain, farm);

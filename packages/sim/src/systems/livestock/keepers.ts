@@ -1,11 +1,11 @@
 import type { MixedHerd, Recipe } from '@open-northland/data';
-import { Settler } from '../../components/index.js';
+import { ownerOf, playerPlacementTribes, Settler, seatUnlockedTribes } from '../../components/index.js';
 import { contentIndex, jobAllowsAtomic } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { craftablePool } from '../economy/production/craftable-pool.js';
 import { typeAllowed } from '../progression/availability.js';
-import { livestockGoodOfTribe, livestockTribeOfGood } from '../readviews/index.js';
+import { livestockGoodOfTribe, livestockTribeOfGood, nationKeepsSpecies } from '../readviews/index.js';
 
 /**
  * Whether a person of `tribe` serving `owner` may claim and breed species `speciesGood`: its nation's good
@@ -34,6 +34,16 @@ export function tribeKeepsAnimal(
   const species = world.tryGet(animal, Settler)?.tribe;
   const good = species === undefined ? null : livestockGoodOfTribe(ctx.content, species);
   return good === null || tribeKeepsSpecies(world, ctx, owner, tribe, good);
+}
+
+/** Whether a nation `animal`'s owner plays, declared or unlocked by its people, keeps the animal's species by
+ *  the content. An unowned animal and a seat of no known nation keep every species. */
+export function ownerKeepsAnimal(world: World, ctx: SystemContext, animal: Entity): boolean {
+  const owner = ownerOf(world, animal);
+  const species = world.tryGet(animal, Settler)?.tribe;
+  if (owner === undefined || species === undefined) return true;
+  const nations = [...(playerPlacementTribes(world, owner) ?? []), ...seatUnlockedTribes(world, owner)];
+  return nations.length === 0 || nations.some((nation) => nationKeepsSpecies(ctx.content, nation, species));
 }
 
 /** Whether `breeder` (an employed settler) tends species `good` by trade and nation: his trade plays the

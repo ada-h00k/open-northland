@@ -138,7 +138,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             'Il [[good:handcart|Carretto a mano]] è adatto ai percorsi brevi, il [[good:oxcart|Carro di buoi]] a quelli lunghi: porta {{haul.oxcart}} unità e rallenta appena quando è carico.',
-            'I Saraceni costruiscono anche la [[good:caravan|Carovana]], un cammello con il basto, al prezzo di un carro di buoi. Porta {{haul.caravan}} unità e sotto carico rallenta ancora meno di un carro di buoi.',
+            'I Saraceni costruiscono anche la [[good:caravan|Carovana]], un cammello con il basto, al prezzo di un carro di buoi. Porta {{haul.caravan}} unità e, su strada e su terreno normale, non rallenta nemmeno a pieno carico.',
             'Dai ai [[job:carrier|trasportatori]] i carretti a mano: nei brevi tragitti tra gli edifici spostano più beni nello stesso tempo.',
             'Dai ai [[job:trader|mercanti]] i carri di buoi: sulle lunghe rotte commerciali trasportano di più. Dove sta il confine: [[article:trade|Commercio]].',
           ],
@@ -156,7 +156,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|Catapulta]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: 'Esagoni al secondo. Pieno significa {{haul.handcart}} unità sul carretto a mano e {{haul.oxcart}} sul carro di buoi. Fuori strada: la tabella sotto. Scegliere un carro per un percorso: [[article:trade|Commercio]].',
+            foot: 'Esagoni al secondo. Pieno significa {{haul.handcart}} unità sul carretto a mano, {{haul.oxcart}} sul carro di buoi e {{haul.caravan}} sulla carovana. Fuori strada: la tabella sotto. Scegliere un carro per un percorso: [[article:trade|Commercio]].',
           },
         },
         {
@@ -624,7 +624,7 @@ export const WORLD: ArticleGroup = {
           h: 'Saraceni',
         },
         {
-          p: "I Saraceni hanno il miglior allevamento. Contiene {{livestock.mixedHerd}} animali in tutto e al massimo {{livestock.farmHerd}} di una specie. Un solo foraggiamento del loro [[job:breeder|Allevatore]] può dare un piccolo a più specie che hanno una coppia: oltre a quella nutrita, la seconda ha una probabilità del {{livestock.alongSecond}}%, la terza del {{livestock.alongThird}}% e la quarta del {{livestock.alongFourth}}%. Ogni specie in più aumenta quindi la resa meno della precedente. Solo il loro [[job:scout|Esploratore]] reclama [[good:goats|capre]] e [[good:camels|cammelli]]. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
+          p: "I Saraceni hanno il miglior allevamento. Contiene {{livestock.mixedHerd}} animali in tutto e al massimo {{livestock.farmHerd}} di una specie. Un solo foraggiamento del loro [[job:breeder|Allevatore]] può dare un piccolo a più specie che hanno una coppia: oltre a quella nutrita, la seconda ha una probabilità del {{livestock.alongSecond}}%, la terza del {{livestock.alongThird}}% e la quarta del {{livestock.alongFourth}}%. La terza specie aumenta quindi la resa meno della seconda, e la quarta ancora meno. Solo il loro [[job:scout|Esploratore]] reclama [[good:goats|capre]] e [[good:camels|cammelli]]. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
         },
         {
           h: "Stato dell'allevamento",

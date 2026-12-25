@@ -1,5 +1,7 @@
 import { formatMessage, type Messages, messages } from '@open-northland/i18n';
 import type { EntryRef, KnowledgeBase, KnowledgeTree } from '@open-northland/world-view/knowledge/model';
+import { nationMakes } from './base.js';
+import { nationHas } from './nations.js';
 
 export type LaneId = keyof Messages['knowledge']['lanes'];
 
@@ -196,8 +198,17 @@ function laneIds(lanes: readonly Lane[]): ReadonlySet<string> {
 const GOOD_IDS = laneIds(GOOD_LANES);
 const BUILDING_IDS = laneIds(BUILDING_LANES);
 
-/** Whether `tree` shows a card for `ref`, mounted or not. */
-export function treeHolds(base: KnowledgeBase, tree: KnowledgeTree, ref: EntryRef): boolean {
-  if (tree === 'goods') return ref.kind === 'good' && GOOD_IDS.has(ref.id) && base.goodById.has(ref.id);
-  return ref.kind === 'building' && BUILDING_IDS.has(ref.id) && base.buildingById.has(ref.id);
+/** Whether `tree` shows a card for `ref` while `tribe` is picked, mounted or not: what only other nations
+ *  make or build has no place in this nation's tree. */
+export function treeHolds(base: KnowledgeBase, tree: KnowledgeTree, ref: EntryRef, tribe: number): boolean {
+  if (tree === 'goods') {
+    const good = ref.kind === 'good' && GOOD_IDS.has(ref.id) ? base.goodById.get(ref.id) : undefined;
+    return good !== undefined && nationMakes(base, tribe, good.typeId);
+  }
+  return (
+    ref.kind === 'building' &&
+    BUILDING_IDS.has(ref.id) &&
+    base.buildingById.has(ref.id) &&
+    nationHas(base, ref, tribe)
+  );
 }

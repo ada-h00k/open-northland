@@ -253,7 +253,9 @@ export function articleLinks(
   articles: readonly (keyof ReturnType<typeof copy>['articles'])[],
 ): EntryBlock | null {
   const tree =
-    ref === null ? null : (['goods', 'buildings'] as const).find((t) => treeHolds(context.base, t, ref));
+    ref === null
+      ? null
+      : (['goods', 'buildings'] as const).find((t) => treeHolds(context.base, t, ref, context.tribe()));
   const items: HTMLElement[] = [];
   if (tree !== undefined && tree !== null) {
     const show = button('kn-link');

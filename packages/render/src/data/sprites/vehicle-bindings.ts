@@ -35,7 +35,7 @@ export type VehicleTribeLooks = Readonly<Record<number, VehicleLook>>;
 
 /**
  * The vehicle binding: a tribe's own looks, else the base tribe's under `fallbackTribe` (the shipped
- * data binds no Egyptian vehicle), and a type absent from both draws the placeholder.
+ * data binds no Egyptian vehicle), else any tribe's; a type no tribe binds draws the placeholder.
  */
 export interface VehicleBinding {
   readonly byTribe: Readonly<Record<number, VehicleTribeLooks>>;

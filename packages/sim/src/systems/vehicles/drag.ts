@@ -10,9 +10,9 @@ import { vehicleLineCap } from './stock.js';
 // handcart lifts fast and drags hard, so it wins the short village haul where lifting is most of a trip;
 // the ox cart lifts slow and barely drags, so it wins the long haul between settlements. With a 20-tick
 // clip, full holds and 6- to 8-tick steps the two move the same goods per tick at about 20 to 30 nodes
-// one way.
+// one way. A type may set its own full-hold loss, as the Saracen caravan does.
 
-/** A cart: a land vehicle with a hold, so a handcart or an ox cart, and not the catapult or a ship. */
+/** A cart: a land vehicle with a hold, so a handcart or a drawn cart, and not the catapult or a ship. */
 export function isCartType(type: VehicleType): boolean {
   return !isShipVehicle(type) && type.stockSlots > 0;
 }

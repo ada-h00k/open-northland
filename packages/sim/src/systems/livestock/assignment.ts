@@ -23,6 +23,7 @@ import { stayPointRangeOf } from '../readviews/index.js';
 import { manhattan } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
 import { acrossWater, farmStands, recountHerdRows, speciesGoodOf } from './herd.js';
+import { ownerKeepsAnimal } from './keepers.js';
 import { nearestYardDoor, type StrayYards, strayYardOf } from './stray-yard.js';
 import { tendedSpeciesOf } from './tended.js';
 
@@ -94,7 +95,8 @@ export function territoryRangeIn(world: World, content: ContentSet, e: Entity): 
  * A farm's animal standing across water from its door leaves the herd for the same yard, so the farm's
  * breeder neither chases nor counts a beast it can never reach, and a stray answers only to a yard on its
  * own land, so an island settlement keeps its strays and one with no building there leaves them be (named
- * additions).
+ * additions). A stray of a species its owner's nations do not keep, as camels a map stands in an Egyptian
+ * camp, stays where it is (our rule).
  *
  * Source basis: a house-attached animal keeps to its work house's door in the original; the
  * headquarters fallback and the ring of home spots are observed original behaviour. Without headquarters,
@@ -149,7 +151,7 @@ export const livestockAssignmentSystem: System = (world, ctx) => {
         continue;
       }
     }
-    strays.push(e);
+    if (ownerKeepsAnimal(world, ctx, e)) strays.push(e);
   }
   const yardsByPlayer = new Map<number, StrayYards>();
   for (let j = 0; j < strays.length; j++) {

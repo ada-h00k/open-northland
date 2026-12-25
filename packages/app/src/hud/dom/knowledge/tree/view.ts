@@ -7,7 +7,6 @@ import type {
   KnowledgeStatus,
   KnowledgeTree,
 } from '@open-northland/world-view/knowledge/model';
-import { nationMakes } from '../../../knowledge/base.js';
 import { billOf, sourceNameOf } from '../../../knowledge/chains.js';
 import {
   BUILDING_LANES,
@@ -16,8 +15,8 @@ import {
   type LaneNode,
   laneCaption,
   laneName,
+  treeHolds,
 } from '../../../knowledge/lanes.js';
-import { nationHas } from '../../../knowledge/nations.js';
 import {
   BUILDING_CARD_HEIGHT,
   buildingKey,
@@ -199,8 +198,7 @@ function shapeOf(context: KnowledgeContext, tree: KnowledgeTree): TreeShape {
       key: goodKey,
       card: (id) => {
         const good = base.goodById.get(id);
-        // A good only other nations make has no place in this nation's chain.
-        if (good === undefined || !nationMakes(base, context.tribe(), good.typeId)) return null;
+        if (good === undefined || !treeHolds(base, tree, { kind: 'good', id }, context.tribe())) return null;
         return goodCard(context, good);
       },
       relate: (key, pinned) => relateGood(base, key, pinned),
@@ -213,8 +211,8 @@ function shapeOf(context: KnowledgeContext, tree: KnowledgeTree): TreeShape {
     key: buildingKey,
     card: (id) => {
       const building = base.buildingById.get(id);
-      // A house only other nations build has no place in this nation's tree.
-      if (building === undefined || !nationHas(base, { kind: 'building', id }, context.tribe())) return null;
+      if (building === undefined || !treeHolds(base, tree, { kind: 'building', id }, context.tribe()))
+        return null;
       return buildingCard(context, building);
     },
     relate: (key) => relateBuilding(base, key, context.tribe()),

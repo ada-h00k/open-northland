@@ -1304,6 +1304,7 @@ export const plGame = {
       productionUnfold: 'rozwiń ({count})',
       productionFold: 'zwiń',
       productionIdle: 'Nic teraz nie powstaje',
+      herdTotal: 'Wszystkie zwierzęta: {held}/{limit}',
       templeFire: 'Święty ogień',
       templeFireLeft: 'Bieżąca jednostka oliwy płonie jeszcze {time}, cały zapas starczy na {minutes} min',
       templeFireOut: 'Ogień nie płonie',

@@ -110,7 +110,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             '[[good:handcart|手推車]]適合短途，[[good:oxcart|牛車]]適合長途：它能裝{{haul.oxcart}}件，裝滿後幾乎不減速。',
-            '撒拉遜人還能造[[good:caravan|駱駝商隊]]：一頭背著馱鞍的駱駝，造價與牛車相同。它能裝{{haul.caravan}}件，載貨時比牛車減速更少。',
+            '撒拉遜人還能造[[good:caravan|駱駝商隊]]：一頭背著馱鞍的駱駝，造價與牛車相同。它能裝{{haul.caravan}}件，在道路和普通地面上滿載也不減速。',
             '給[[job:carrier|搬運工]]配手推車：在建築之間的短途往返中，同樣時間能運更多。',
             '給[[job:trader|商人]]配牛車：在長途貿易路線上能運更多。路線多長才划算：[[article:trade|貿易]]。',
           ],
@@ -128,7 +128,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|投石機]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: '單位為格/秒。滿載指手推車{{haul.handcart}}份、牛車{{haul.oxcart}}份。陸地上的速度見下表。路線選車見[[article:trade|貿易]]。',
+            foot: '單位為格/秒。滿載指手推車{{haul.handcart}}份、牛車{{haul.oxcart}}份、駱駝商隊{{haul.caravan}}份。陸地上的速度見下表。路線選車見[[article:trade|貿易]]。',
           },
         },
         {
@@ -548,7 +548,7 @@ export const WORLD: ArticleGroup = {
           h: '撒拉遜人',
         },
         {
-          p: '撒拉遜人的畜牧場最好。它總共容納{{livestock.mixedHerd}}頭，同一種最多{{livestock.farmHerd}}頭。他們的[[job:breeder|畜牧師]]餵一次，湊成一對的幾種牲畜都可能生幼崽：除了被餵的那種，第二種的機率是{{livestock.alongSecond}}%，第三種{{livestock.alongThird}}%，第四種{{livestock.alongFourth}}%。所以每多養一種，增加的產出都比前一種少。只有他們的[[job:scout|偵察兵]]能收服[[good:goats|山羊]]和[[good:camels|駱駝]]。撒拉遜畜牧師先宰掉各群多出的牲畜，從最大的一群開始，然後再餵養。新的撒拉遜畜牧師一開始養全部牲畜，在他的生產中關掉的牲畜不繁殖。',
+          p: '撒拉遜人的畜牧場最好。它總共容納{{livestock.mixedHerd}}頭，同一種最多{{livestock.farmHerd}}頭。他們的[[job:breeder|畜牧師]]餵一次，湊成一對的幾種牲畜都可能生幼崽：除了被餵的那種，第二種的機率是{{livestock.alongSecond}}%，第三種{{livestock.alongThird}}%，第四種{{livestock.alongFourth}}%。所以第三種增加的產出比第二種少，第四種更少。只有他們的[[job:scout|偵察兵]]能收服[[good:goats|山羊]]和[[good:camels|駱駝]]。撒拉遜畜牧師先宰掉各群多出的牲畜，從最大的一群開始，然後再餵養。新的撒拉遜畜牧師一開始養全部牲畜，在他的生產中關掉的牲畜不繁殖。',
         },
         {
           h: '畜牧場狀態',

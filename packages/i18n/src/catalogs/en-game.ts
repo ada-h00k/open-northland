@@ -1325,6 +1325,7 @@ export const enGame = {
       productionUnfold: 'show all ({count})',
       productionFold: 'fewer',
       productionIdle: 'Nothing is being made now',
+      herdTotal: 'All animals: {held}/{limit}',
       templeFire: 'Holy fire',
       templeFireLeft: 'The burning unit of oil lasts {time} more, the whole store {minutes} min',
       templeFireOut: 'The fire is out',

@@ -1259,6 +1259,7 @@ export const chtGame = {
       productionUnfold: '顯示全部（{count}）',
       productionFold: '收合',
       productionIdle: '目前沒有生產任何東西',
+      herdTotal: '牲畜總數：{held}/{limit}',
       templeFire: '聖火',
       templeFireLeft: '目前這份聖油還能燃燒 {time}，全部存油可燒 {minutes} 分鐘',
       templeFireOut: '聖火未燃',

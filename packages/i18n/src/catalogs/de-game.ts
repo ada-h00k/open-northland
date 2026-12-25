@@ -1409,6 +1409,7 @@ export const deGame = {
       productionUnfold: 'alle anzeigen ({count})',
       productionFold: 'weniger',
       productionIdle: 'Zurzeit wird nichts hergestellt',
+      herdTotal: 'Alle Tiere: {held}/{limit}',
       templeFire: 'Heiliges Feuer',
       templeFireLeft: 'Die brennende Öleinheit reicht noch {time}, der ganze Vorrat {minutes} Min.',
       templeFireOut: 'Das Feuer brennt nicht',

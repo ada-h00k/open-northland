@@ -110,7 +110,7 @@ export const WORLD: ArticleGroup = {
         {
           list: [
             '[[good:handcart|手推车]]适合短途，[[good:oxcart|牛车]]适合长途：它能装{{haul.oxcart}}件，装满后几乎不减速。',
-            '撒拉逊人还能造[[good:caravan|骆驼商队]]：一头背着驮鞍的骆驼，造价与牛车相同。它能装{{haul.caravan}}件，载货时比牛车减速更少。',
+            '撒拉逊人还能造[[good:caravan|骆驼商队]]：一头背着驮鞍的骆驼，造价与牛车相同。它能装{{haul.caravan}}件，在道路和普通地面上满载也不减速。',
             '给[[job:carrier|搬运工]]配手推车：在建筑之间的短途往返中，同样时间能运更多。',
             '给[[job:trader|商人]]配牛车：在长途贸易路线上能运更多。路线多长才划算：[[article:trade|贸易]]。',
           ],
@@ -128,7 +128,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|投石机]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: '单位为格/秒。满载指手推车{{haul.handcart}}份、牛车{{haul.oxcart}}份。陆地上的速度见下表。路线选车见[[article:trade|贸易]]。',
+            foot: '单位为格/秒。满载指手推车{{haul.handcart}}份、牛车{{haul.oxcart}}份、骆驼商队{{haul.caravan}}份。陆地上的速度见下表。路线选车见[[article:trade|贸易]]。',
           },
         },
         {
@@ -548,7 +548,7 @@ export const WORLD: ArticleGroup = {
           h: '撒拉逊人',
         },
         {
-          p: '撒拉逊人的畜牧场最好。它总共容纳{{livestock.mixedHerd}}头，同一种最多{{livestock.farmHerd}}头。他们的[[job:breeder|畜牧师]]喂一次，凑成一对的几种牲畜都可能生幼崽：除了被喂的那种，第二种的几率是{{livestock.alongSecond}}%，第三种{{livestock.alongThird}}%，第四种{{livestock.alongFourth}}%。所以每多养一种，增加的产出都比前一种少。只有他们的[[job:scout|侦察兵]]能收服[[good:goats|山羊]]和[[good:camels|骆驼]]。撒拉逊畜牧师先宰掉各群多出的牲畜，从最大的一群开始，然后再喂养。新的撒拉逊畜牧师一开始养全部牲畜，在他的生产中关掉的牲畜不繁殖。',
+          p: '撒拉逊人的畜牧场最好。它总共容纳{{livestock.mixedHerd}}头，同一种最多{{livestock.farmHerd}}头。他们的[[job:breeder|畜牧师]]喂一次，凑成一对的几种牲畜都可能生幼崽：除了被喂的那种，第二种的几率是{{livestock.alongSecond}}%，第三种{{livestock.alongThird}}%，第四种{{livestock.alongFourth}}%。所以第三种增加的产出比第二种少，第四种更少。只有他们的[[job:scout|侦察兵]]能收服[[good:goats|山羊]]和[[good:camels|骆驼]]。撒拉逊畜牧师先宰掉各群多出的牲畜，从最大的一群开始，然后再喂养。新的撒拉逊畜牧师一开始养全部牲畜，在他的生产中关掉的牲畜不繁殖。',
         },
         {
           h: '畜牧场状态',

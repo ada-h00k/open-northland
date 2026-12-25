@@ -99,7 +99,7 @@ export interface VehicleDraw extends BuildingDraw {
 }
 
 /**
- * The frame a vehicle draws, or `null` for a type its tribe and the fallback tribe both lack. An
+ * The frame a vehicle draws, or `null` for a type no tribe binds. An
  * attacking vehicle plays its shot over the attack cadence, a moving one its drive on the gait clock, and a
  * standing one its wait on the free tick. A ship's sails are furled only while it lies moored.
  */

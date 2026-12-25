@@ -1,4 +1,5 @@
 import { formatMessage, messages } from '@open-northland/i18n';
+import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeAnimal, KnowledgeWeapon } from '@open-northland/world-view/knowledge/model';
 import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
@@ -102,8 +103,10 @@ function attackBlock(context: KnowledgeContext, animal: KnowledgeAnimal): EntryB
   return { node: section(text.animal.attack, table) };
 }
 
-function factsBlock(animal: KnowledgeAnimal): EntryBlock {
+function factsBlock(context: KnowledgeContext, animal: KnowledgeAnimal): EntryBlock {
   const text = copy().animal;
+  const { content } = context.base;
+  const tamed = animal.catchable && systems.nationKeepsSpecies(content, context.tribe(), animal.tribe);
   const humanTicks = stepSeconds(0) / SECONDS_PER_TICK;
   const attacks = animal.aggressive
     ? text.attacksSelf
@@ -120,7 +123,7 @@ function factsBlock(animal: KnowledgeAnimal): EntryBlock {
         [text.speed, speedText(animal.moveSpeed, humanTicks)],
         ...(animal.runSpeed > 0 ? ([[text.run, speedText(animal.runSpeed, humanTicks)]] as const) : []),
         [text.herd, String(animal.groupSize)],
-        [text.tame, animal.catchable ? text.yes : text.no],
+        [text.tame, tamed ? text.yes : text.no],
         [text.hunter, animal.huntable ? text.hunterSelf : text.hunterOrder],
       ]),
     ),
@@ -173,7 +176,7 @@ export function renderAnimal(context: KnowledgeContext, animal: KnowledgeAnimal)
           ),
         };
       case 'facts':
-        return factsBlock(animal);
+        return factsBlock(context, animal);
       case 'film':
         return animalFilm(context, animal);
       case 'hunt':

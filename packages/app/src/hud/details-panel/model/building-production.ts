@@ -17,6 +17,7 @@ import {
   ownerPlayerOf,
   placedPositionOf,
   type SnapshotEntity,
+  settlerTribeOf,
   staffOf,
   workAreaOf,
   workedTicks,
@@ -69,6 +70,8 @@ export type ProductionModel =
       readonly kind: 'recipe';
       /** One row per producible good, in recipe order; never empty. */
       readonly rows: readonly ProductionRow[];
+      /** A farm of several species: the animals it holds over all of them against the room they share. */
+      readonly herd?: { readonly held: number; readonly limit: number };
     }
   | {
       readonly kind: 'fields';
@@ -184,6 +187,9 @@ export function productionModel(
   if (fieldGood !== undefined) return fieldsModel(snapshot, ent, fieldGood);
   const bestPct = cycleFrontRunners(ent, snapshot.tick);
   const herdRows = livestockHerdRows(ctx, def, ent, bestPct, customRulesIn(snapshot).productionCostFactor);
+  if (herdRows.length > 1) {
+    return { kind: 'recipe', rows: herdRows, herd: sharedHerd(ctx, snapshot, def, ent, herdRows) };
+  }
   if (herdRows.length > 0) return { kind: 'recipe', rows: herdRows };
   // A self-filling house (the well, the hive) runs no craft cycle, so a production bar would never move.
   if (def?.refillsOwnStock === true) return null;
@@ -284,6 +290,28 @@ function livestockHerdRows(
     });
   }
   return rows;
+}
+
+/** The herd the species of `rows` share: a mixed herd's limit where a worker's nation keeps one, else the
+ *  widest species row, as the sim's `herdRoom` counts it. */
+function sharedHerd(
+  ctx: UnitPanelModelContext,
+  snapshot: WorldSnapshot,
+  def: BuildingDef | undefined,
+  farm: SnapshotEntity,
+  rows: readonly ProductionRow[],
+): { held: number; limit: number } {
+  const amounts = liveAmounts(farm.components.Stockpile);
+  const species = new Set(rows.map((row) => row.goodType));
+  const caps = (def?.stock ?? []).filter((slot) => species.has(slot.goodType)).map((slot) => slot.capacity);
+  const mixed = staffOf(snapshot, farm.id).flatMap((worker) => {
+    const tribe = settlerTribeOf(worker);
+    return ctx.tribes.find((row) => row.typeId === tribe)?.mixedHerd?.limit ?? [];
+  });
+  return {
+    held: [...species].reduce((sum, good) => sum + (amounts.get(good) ?? 0), 0),
+    limit: mixed[0] ?? Math.max(0, ...caps),
+  };
 }
 
 /** A batch's inputs against the shelf, each amount times the match's production cost `costFactor`, as

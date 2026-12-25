@@ -1258,6 +1258,7 @@ export const chsGame = {
       productionUnfold: '显示全部（{count}）',
       productionFold: '收起',
       productionIdle: '当前没有生产任何物资',
+      herdTotal: '牲畜总数：{held}/{limit}',
       templeFire: '圣火',
       templeFireLeft: '当前这份圣油还能燃烧 {time}，全部存油可烧 {minutes} 分钟',
       templeFireOut: '圣火未燃',

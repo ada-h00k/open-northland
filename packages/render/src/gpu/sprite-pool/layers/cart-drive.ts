@@ -1,7 +1,7 @@
 import type { CartRecipe } from '../../../data/palettes/human-palettes.js';
 import type { DrawItem } from '../../../data/scene/index.js';
 import type { CartDriveAnim } from '../../../data/sprites/index.js';
-import type { SettlerCharacter, SpriteSheet } from '../../textures/sprite-sheet.js';
+import type { SettlerCharacter, SettlerCharacterSet, SpriteSheet } from '../../textures/sprite-sheet.js';
 import { humanCharacter, pushComposedCharacterLayers } from './character.js';
 import type { LayerBuffer } from './resolved-layer.js';
 
@@ -25,7 +25,8 @@ const looksByCharacter = new WeakMap<SettlerCharacter, Map<number, CartDriveLook
 /**
  * The figure `item` draws in its cart's place, or undefined when it draws the cart. A tribe whose trader
  * body authors no driving figure draws the base tribe's whole figure (approximation: the original falls
- * back along its own job chain, not traced).
+ * back along its own job chain, not traced), else that of the first tribe that drives such a cart, as only
+ * the Saracens drive the caravan.
  */
 export function cartDriveLook(sheet: SpriteSheet | undefined, item: DrawItem): CartDriveLook | undefined {
   const drive = sheet?.cartDrive;
@@ -41,6 +42,8 @@ export function cartDriveLook(sheet: SpriteSheet | undefined, item: DrawItem): C
   let character = humanCharacter(characters, driver.tribe, drive.lookJob, false, undefined, driver.ref);
   if (character.binding.cartDrive?.[typeId] === undefined)
     character = humanCharacter(characters, undefined, drive.lookJob, false, undefined, driver.ref);
+  if (character.binding.cartDrive?.[typeId] === undefined)
+    character = anyDriver(characters, drive.lookJob, typeId, driver.ref) ?? character;
   const anim = character.binding.cartDrive?.[typeId];
   if (anim === undefined) return undefined;
   let byType = looksByCharacter.get(character);
@@ -54,6 +57,20 @@ export function cartDriveLook(sheet: SpriteSheet | undefined, item: DrawItem): C
     byType.set(typeId, look);
   }
   return look;
+}
+
+/** The look for `lookJob` of the first loaded tribe whose figure drives vehicle `typeId`. */
+function anyDriver(
+  characters: SettlerCharacterSet,
+  lookJob: number,
+  typeId: number,
+  ref: number,
+): SettlerCharacter | undefined {
+  for (const tribe in characters.byTribe) {
+    const character = humanCharacter(characters, Number(tribe), lookJob, false, undefined, ref);
+    if (character.binding.cartDrive?.[typeId] !== undefined) return character;
+  }
+  return undefined;
 }
 
 /** Append the figure's layers, a character's with the cart gait in place of its own binding, under the

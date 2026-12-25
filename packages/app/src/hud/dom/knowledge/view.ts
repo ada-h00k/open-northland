@@ -418,7 +418,7 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
     if (nation !== null && nation !== tribe && kind !== 'tribe') showTribe(nation);
     const entry: EntryRef = { kind, id };
     const home = kind === 'good' ? 'goods' : 'buildings';
-    if (inTree && treeHolds(deps.base, home, entry)) go({ tree: home, pin: entry });
+    if (inTree && treeHolds(deps.base, home, entry, tribe)) go({ tree: home, pin: entry });
     else go({ entry });
   };
 

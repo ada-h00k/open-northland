@@ -123,6 +123,25 @@ describe('a cart driven from inside', () => {
     expect(resolveLayers(tribeSheet, driven, 2)?.find((l) => l.head === true)?.frame).toBe(vikingHead);
   });
 
+  it('draws the figure of the one tribe that drives such a cart, whatever the driver', () => {
+    const onFoot = { body: { source, atlas: humanAtlas }, binding: { idle: 0 } };
+    const byzantineBody = { ...frame, offsetX: -2 };
+    const atlas: SpriteAtlas = { width: 8, height: 8, frames: new Map([[STAND_BOB, byzantineBody]]) };
+    const tribeSheet: SpriteSheet = {
+      ...sheet,
+      characters: {
+        byJob: {},
+        default: onFoot,
+        byTribe: {
+          [BYZANTINE]: { byJob: { [TRADER]: { ...trader, body: { source, atlas } } }, default: onFoot },
+        },
+      },
+    };
+    expect(resolveLayers(tribeSheet, cart(TRADER), 2)?.find((l) => l.shadow !== true)?.frame).toBe(
+      byzantineBody,
+    );
+  });
+
   it("wears the head its driver wears on foot, picked by his ref rather than the cart's", () => {
     const headFrame = (offsetX: number) => ({ ...frame, offsetX });
     const heads = [headFrame(-1), headFrame(-2)].map((head) => ({

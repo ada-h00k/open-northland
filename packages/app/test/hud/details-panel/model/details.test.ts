@@ -1,3 +1,4 @@
+import { VIKING } from '@open-northland/content/catalog/buildings';
 import {
   BUILDING_ANIMAL_FARM,
   BUILDING_BARRACKS,
@@ -1554,6 +1555,31 @@ describe('the animal farm panel - the species rows are its herd', () => {
     expect(sheep?.label).toContain('3/20'); // the herd attached to the farm against the row's cap
     expect(cattle?.label).toContain('0/20'); // no cattle attached yet
     expect(sheep?.inputs).toHaveLength(2); // what one breeding costs: water + wheat
+    expect(model.production.herd).toEqual({ held: 3, limit: 20 }); // every species shares one herd
+  });
+
+  it("counts the herd against the mixed herd's limit where a worker's nation keeps one", () => {
+    const MIXED_LIMIT = 22;
+    const snapshot = snapshotOf([
+      buildingEntity(1, BUILDING_ANIMAL_FARM, {
+        components: {
+          Stockpile: {
+            amounts: [
+              [GOOD_SHEEP, 3],
+              [GOOD_CATTLE, 4],
+            ],
+          },
+        },
+      }),
+      { id: 2, components: { Settler: { tribe: VIKING }, JobAssignment: { workplace: 1 } } },
+    ]);
+    const ctx = sandboxCtx();
+    const tribes = ctx.tribes.map((tribe) =>
+      tribe.typeId === VIKING ? { ...tribe, mixedHerd: { alongPct: [100], limit: MIXED_LIMIT } } : tribe,
+    );
+    const model = buildUnitPanelModel(snapshot, new Set([1]), { ...ctx, tribes });
+    if (model.kind !== 'building' || model.production?.kind !== 'recipe') throw new Error('a farm panel');
+    expect(model.production.herd).toEqual({ held: 7, limit: MIXED_LIMIT });
   });
 
   it('offers the defence window only to a building type that takes a garrison', () => {
