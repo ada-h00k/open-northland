@@ -427,7 +427,7 @@ export const SECOND_UPPER_TAILOR: BuildOrderEntry = {
   onlyWhen: 'cloth',
 };
 
-export const ANIMAL_FARM: BuildOrderEntry = {
+export const ANIMAL_FARM: PlaceEntry = {
   kind: 'place',
   building: 'work_animal_farm',
   count: 1,
