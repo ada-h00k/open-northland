@@ -83,7 +83,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela liczy się ×{{parchment.factor}}. Doświadczenie bojowe, trening za monety i [[building:school|Szkoła]] zostają bez zmian. Przy budowie pojazdów podnosi tylko wydajność, a wymogi liczą się zwykle.',
             'Zużywa się z doświadczeniem, które dodaje, więc w każdym zawodzie starcza na tyle samo: {{parchment.wood}} drzew, {{parchment.craft}} sztuk gliny lub kamienia, {{parchment.workshop}} cykli warsztatu albo {{parchment.build}} uderzeń młotkiem. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
-            '[[job:sewer|Krawiec]] robi go w [[building:work_tailor_01|Zakładzie krawieckim (poziom 2)]] z {{parchment.leather}} [[good:leather|Skóry]], gdy ma Szycie: {{parchment.need}} razy, tyle co do [[good:armor_wool|Tuniki]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go pracownikom, których zawód zdobywa doświadczenie, nigdy żołnierzom, [[job:carrier|Tragarzom]], [[job:trader|Kupcom]] ani [[job:scout|Zwiadowcom]].',
+            '[[job:sewer|Krawiec]] robi go w [[building:work_tailor_01|Zakładzie krawieckim (poziom 2)]] z {{parchment.leather}} [[good:leather|Skóry]], gdy ma Szycie: {{parchment.need}} razy, tyle co do [[good:armor_wool|Tuniki]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go pracownikom, których zawód zdobywa doświadczenie, nigdy żołnierzom, [[job:carrier|Tragarzom]], [[job:trader|Kupcom]], [[job:priest|Kapłanom]] ani [[job:scout|Zwiadowcom]].',
           ],
         },
         {
@@ -93,6 +93,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             '[[job:carrier|Tragarz]] zbiera Noszenie. Nie przyspiesza mu ono pracy, ale {{exp.carrierTrader}} dostaw otwiera [[job:trader|Kupca]].',
             'Kupiec zbiera Handel za każdą rozładowaną sztukę, ale Handel niczego nie zmienia.',
+            '[[job:priest|Kapłan]] zbiera doświadczenie, gdy błogosławi, ale niczego ono nie zmienia.',
             '[[job:scout|Zwiadowca]], [[job:woman|Kobieta]] i dziecko nie zdobywają doświadczenia.',
             'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Musztra za monety daje doświadczenie w walce: [[article:exp-combat|Doświadczenie w walce]]. Wyjątek to doskonalenie zawodu w Szkole Bizantyjczyków: [[article:trades|Zawody i szkoła]].',
           ],

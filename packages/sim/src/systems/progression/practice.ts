@@ -76,8 +76,8 @@ export function practisedPoints(
 
 /**
  * Whether experience in `jobType` speeds its work or adds to its output: a trade with an experience track
- * that crafts, gathers, farms, fishes or builds. Not carriers, fighters, hunters, traders or scouts, whose
- * skill no work reads.
+ * that crafts, gathers, farms, fishes or builds. Not carriers, fighters, hunters, traders, priests or scouts,
+ * whose skill no work reads.
  */
 export function experiencePaysIn(content: ContentSet, jobType: number): boolean {
   if (
@@ -85,21 +85,16 @@ export function experiencePaysIn(content: ContentSet, jobType: number): boolean 
     isFighterJob(content, jobType) ||
     isHunterJob(content, jobType) ||
     isTraderJob(content, jobType) ||
+    isPriestJob(content, jobType) ||
     isScoutJob(content, jobType)
   )
     return false;
   return content.jobExperience.some((track) => track.jobType === jobType);
 }
 
-/** Whether practice in `jobType` buys anything: a trade {@link experiencePaysIn}, but a druid's or a priest's.
- *  Our rule. */
+/** Whether practice in `jobType` buys anything: a trade {@link experiencePaysIn}, but a druid's. Our rule. */
 export function isPractisableTrade(content: ContentSet, jobType: number | null): jobType is number {
-  return (
-    jobType !== null &&
-    !isDruidJob(content, jobType) &&
-    !isPriestJob(content, jobType) &&
-    experiencePaysIn(content, jobType)
-  );
+  return jobType !== null && !isDruidJob(content, jobType) && experiencePaysIn(content, jobType);
 }
 
 /** Whether `tribe`'s people practise their trade in a house of `buildingType`. */

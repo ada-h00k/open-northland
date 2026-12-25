@@ -215,7 +215,6 @@ export {
   blessedHitpointCeiling,
   OIL_HITPOINTS,
   TEMPLE_AURA_HITPOINTS,
-  TEMPLE_AURA_PIETY_UNITS,
   TEMPLE_AURA_RANGE,
 } from './lifecycle/temple/index.js';
 // The pool a person spawns with without one of his own, which the editor shows in its stead.

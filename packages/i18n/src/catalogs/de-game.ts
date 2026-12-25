@@ -1384,7 +1384,7 @@ export const deGame = {
         noPriests: 'Kein Priester',
         noOil: 'Kein Öl',
         blessingDamaged: 'Beschädigt, kein Segen',
-        blessingDoused: 'Gelöscht, kein Segen',
+        blessingDoused: 'Gelöscht, die Priester nehmen kein Öl',
         noGarrison: 'Keine Garnison',
         manned: 'Bemannt',
         idle: 'Untätig',
@@ -1421,7 +1421,8 @@ export const deGame = {
       herdTotal: 'Alle Tiere: {held}/{limit}',
       templeFireDouse: 'Löschen',
       templeFireLight: 'Entzünden',
-      templeFireDouseTooltip: 'Ist das Feuer gelöscht, nehmen die Priester kein Öl und segnen niemanden',
+      templeFireDouseTooltip:
+        'Ist das Feuer gelöscht, nehmen die Priester kein Öl mehr und segnen nur mit dem, das sie bei sich tragen',
       needs: '{good}\nBenötigt: {inputs}',
       lacks: 'Fehlend für den nächsten Durchgang: {inputs}',
       need: '{good}: {have} vorhanden, {need} pro Durchgang',
@@ -1955,7 +1956,7 @@ export const deGame = {
         },
         giveParchment: {
           label: 'Pergament',
-          tip: 'Arbeiter, deren Beruf Erfahrung sammelt, holen ein Pergament aus dem Lager. Es steigert die Erfahrung ihrer Arbeit, bis es verbraucht ist. Soldaten, Träger, Händler und Kundschafter bekommen keins.',
+          tip: 'Arbeiter, deren Beruf Erfahrung sammelt, holen ein Pergament aus dem Lager. Es steigert die Erfahrung ihrer Arbeit, bis es verbraucht ist. Soldaten, Träger, Händler, Priester und Kundschafter bekommen keins.',
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',

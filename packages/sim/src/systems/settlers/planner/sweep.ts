@@ -18,7 +18,7 @@ import {
 import { indexAboveId, insertSortedById, removeSortedById } from '../../../core/sorted-id.js';
 import type { ChangeFeed, Entity, World } from '../../../ecs/world.js';
 import type { ContentContext } from '../../context.js';
-import type { ShelterSites } from '../../defence/index.js';
+import { type ShelterSites, shelterHasRoom } from '../../defence/index.js';
 import { cutOffCheckMayAct } from '../drives/cut-off.js';
 import {
   beatKeyOf,
@@ -36,7 +36,6 @@ import {
   RELEASE_MARCH_MEMBERSHIP,
   RELEASE_MARCH_VALUES,
   releaseStaleIntent,
-  shelterHasRoom,
   takesCoverFrom,
   waitsInside,
 } from './replan.js';

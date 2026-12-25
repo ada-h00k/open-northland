@@ -8,7 +8,7 @@ import { defineComponent } from '../../ecs/world.js';
 export const TempleFire = defineComponent<{
   /** Whether the fire burns, so it shows. */
   burning: boolean;
-  /** Whether its owner put the fire out (`setTempleFire`): its priests take no oil and bless no one. */
+  /** Whether its owner put the fire out (`setTempleFire`): its priests take no more oil. */
   doused: boolean;
   /** The good its priests bless with, null for a temple of a map-scripted seat or one that stores none. */
   fuelGood: number | null;

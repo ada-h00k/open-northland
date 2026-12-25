@@ -26,6 +26,7 @@ import { CIVILIST_JOB } from '../../../src/core/content-index/jobs.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { type Fixed, fx, nodeHxOfPosition, nodeHyOfPosition, Simulation } from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
+import { experiencePaysIn } from '../../../src/systems/index.js';
 import { defaultStance } from '../../../src/systems/readviews/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -67,6 +68,8 @@ const GREEK_FIRE_SHOTS = 3;
 const PARCHMENT = 64;
 /** The fixture's carrier, whose carrying trains a general track that speeds no work. */
 const CARRIER_JOB = 36;
+/** The priest's trade, appended by this suite. */
+const PRIEST_JOB = 59;
 const FOOD_POTION = 14;
 const STAMINA_POTION = 15;
 const FOOD_AMULET = 23;
@@ -760,6 +763,43 @@ describe('assistant auto-equip - dispatch and reservation', () => {
         .sort((a, b) => a - b);
     for (const e of [fighter, carrier, civilian]) expect(carried(e)).toEqual([MEAD]);
     expect(carried(woodcutter)).toEqual([MEAD, PARCHMENT]);
+  });
+
+  it('hands neither a tool nor a parchment to a priest, whose blessing neither speeds', () => {
+    const base = parchmentContent();
+    const content = parseContentSet(
+      withLooks({
+        ...base,
+        jobs: [...base.jobs, { typeId: PRIEST_JOB, id: 'priest', baseJob: CIVILIST_JOB }],
+        jobExperience: [
+          ...base.jobExperience,
+          {
+            typeId: 79,
+            id: 'priest_general',
+            name: 'priest general',
+            jobType: PRIEST_JOB,
+            experienceFactor: 100,
+          },
+        ],
+      }),
+    );
+    const sim = new Simulation({ seed: 1, content, map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    const priest = ownedSettler(sim, 2, 2);
+    setSettlerJob(sim.world, priest, PRIEST_JOB);
+    const goods = [PARCHMENT, TOOL_IRON, SHOES];
+    for (const [i, good] of goods.entries()) {
+      pileAt(sim, 12, 1 + i, good, 5);
+      grant(sim, good);
+    }
+
+    sim.run(3 * ERRAND_TICKS);
+
+    const { boots, tool, misc } = sim.world.get(priest, Equipment);
+    expect(boots?.goodType).toBe(SHOES);
+    expect(tool).toBeNull();
+    expect(misc.every((slot) => slot === null)).toBe(true);
+    expect(experiencePaysIn(content, PRIEST_JOB)).toBe(false);
   });
 
   it('hands a rage draught to a soldier who fights hand to hand, never to a worker or a civilian', () => {

@@ -361,7 +361,7 @@ export class WorldMarks {
     this.badges.draw(frame.doorBadges, elevation, viewport, renderTime, detail.buildingSigns);
     this.familyEffects.draw(frame);
     this.draughtGlows.draw({ drawn, viewport, renderTime });
-    this.blessings.draw({ drawn, viewport, renderTime });
+    this.blessings.draw({ drawn, viewport, renderTime, lights: detail.overheadIcons });
     this.amuletArcs.draw({
       snapshot: frame.snapshot,
       walkers: this.equipmentEffects && detail.amuletArcs ? frame.walkers : NO_WALKERS,

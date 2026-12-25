@@ -93,7 +93,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade count ×{{parchment.factor}}. Combat experience, the coin drill and the [[building:school|School]] stay as they are. On vehicles it raises only the efficiency, and requirements count as usual.",
             'It wears by the experience it adds, so it lasts as long in every trade: {{parchment.wood}} trees, {{parchment.craft}} pieces of clay or quarrystone, {{parchment.workshop}} workshop cycles or {{parchment.build}} hammer strokes. A second Parchment in the same bag waits until the first is used up.',
-            "The [[job:sewer|Tailor]] makes it in the [[building:work_tailor_01|Tailor's Workshop 2]] from {{parchment.leather}} [[good:leather|Leather]] once he has Sewing: {{parchment.need}} times, as for a [[good:armor_wool|Tunic]]. Every nation makes it. The Parchment switch of the Assistant hands it to workers whose trade gains experience, never to soldiers, [[job:carrier|Carriers]], [[job:trader|Merchants]] or [[job:scout|Scouts]].",
+            "The [[job:sewer|Tailor]] makes it in the [[building:work_tailor_01|Tailor's Workshop 2]] from {{parchment.leather}} [[good:leather|Leather]] once he has Sewing: {{parchment.need}} times, as for a [[good:armor_wool|Tunic]]. Every nation makes it. The Parchment switch of the Assistant hands it to workers whose trade gains experience, never to soldiers, [[job:carrier|Carriers]], [[job:trader|Merchants]], [[job:priest|Priests]] or [[job:scout|Scouts]].",
           ],
         },
         {
@@ -103,6 +103,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             "[[job:carrier|Carriers]] build up Carrying. It doesn't speed up their work, but {{exp.carrierTrader}} deliveries open the [[job:trader|Merchant]].",
             'Merchants build up Trade for each piece unloaded, but Trade changes nothing.',
+            '[[job:priest|Priests]] gain experience as they bless, but it changes nothing.',
             '[[job:scout|Scouts]], [[job:woman|Women]] and children gain no experience.',
             'Planting, watering, the [[building:school|School]] and training in the [[building:barracks|Barracks]] give no experience. The coin drill gives combat experience: [[article:exp-combat|Combat Experience]]. The exception is honing a trade at the Byzantine School: [[article:trades|Professions and School]].',
           ],

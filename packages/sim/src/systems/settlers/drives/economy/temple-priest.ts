@@ -13,6 +13,7 @@ import {
   templeHasOil,
   wantsOilFor,
 } from '../../../lifecycle/temple/index.js';
+import { structureSameRegion, structureStandable } from '../../../movement/structure-route.js';
 import { faceToward } from '../../../movement/turning.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { isFinishedPrayerSite, isPriestJob, templeFuelSlotOf } from '../../../readviews/index.js';
@@ -55,7 +56,8 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
 
   const land = landReachAt(terrain, here);
   const avoid = unreachableGoalVeto(world, ctx, e);
-  const reaches = (cell: NodeId): boolean => land.allowsNode(cell) && avoid?.(cell) !== true;
+  const joined = groundJoinedTo(plan, door);
+  const reaches = (cell: NodeId): boolean => land.allowsNode(cell) && avoid?.(cell) !== true && joined(cell);
   if (holdsBlessingOil(world, e) || templeHasOil(world, temple)) {
     const { x: hx, y: hy } = terrain.coordsOf(here);
     const group = nextBlessingGroup(world, ctx, terrain, e, temple, { hx, hy }, reaches);
@@ -79,6 +81,19 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
   if (fetchOil(plan, temple)) return true;
   enterBuilding(world, e, temple, here, door, () => idle?.stand(e, false));
   return true;
+}
+
+/**
+ * Whether no wall or shut gate parts a node from the priest, or from his temple's `door` while he is inside. The
+ * failed-goal memo cannot tell that of a man: every free node round him is a goal of its own, so the priest would
+ * try them in turn for good. A node inside a structure passes, since no region holds it.
+ */
+function groundJoinedTo(plan: PlannerContext, door: NodeId): (cell: NodeId) => boolean {
+  const { world, ctx, terrain, here } = plan;
+  const from = structureStandable(world, ctx, terrain, here) ? here : door;
+  if (!structureStandable(world, ctx, terrain, from)) return () => true;
+  return (cell) =>
+    !structureStandable(world, ctx, terrain, cell) || structureSameRegion(world, ctx, terrain, from, cell);
 }
 
 /**

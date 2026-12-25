@@ -1234,7 +1234,7 @@ export const chsGame = {
         noPriests: '没有祭司',
         noOil: '没有油',
         blessingDamaged: '已受损，无法赐福',
-        blessingDoused: '已熄灭，无法赐福',
+        blessingDoused: '已熄灭，祭司不取油',
         noGarrison: '没有驻军',
         manned: '有人驻守',
         idle: '闲置',
@@ -1270,7 +1270,7 @@ export const chsGame = {
       herdTotal: '牲畜总数：{held}/{limit}',
       templeFireDouse: '熄灭',
       templeFireLight: '点燃',
-      templeFireDouseTooltip: '圣火熄灭后，祭司不取油，也不赐福',
+      templeFireDouseTooltip: '圣火熄灭后，祭司不再取油，只用身上带着的油赐福',
       needs: '{good}\n需要：{inputs}',
       lacks: '下一轮缺少：{inputs}',
       need: '{good}：现有 {have}，每轮需要 {need}',
@@ -1752,7 +1752,7 @@ export const chsGame = {
         },
         giveParchment: {
           label: '羊皮纸',
-          tip: '会积累经验的职业的工人从仓库领取羊皮纸。它增加工作所得的经验，直到用完。士兵、搬运工、商人和侦察兵不会领取。',
+          tip: '会积累经验的职业的工人从仓库领取羊皮纸。它增加工作所得的经验，直到用完。士兵、搬运工、商人、祭司和侦察兵不会领取。',
         },
         upgradeTools: {
           label: '替换木质工具',

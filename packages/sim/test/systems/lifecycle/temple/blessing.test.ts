@@ -1,4 +1,4 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import { type ContentSet, hexDistanceBetween, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   AiControl,
@@ -14,27 +14,34 @@ import {
   Engagement,
   Health,
   JobAssignment,
+  MoveGoal,
   Owner,
+  PathRequest,
   Position,
   Resting,
+  Sheltering,
   Stockpile,
+  SupplyRun,
   setNeedsEnabled,
   setStockAmount,
 } from '../../../../src/components/index.js';
 import { ONE } from '../../../../src/core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { Simulation } from '../../../../src/index.js';
+import { type ScriptLandscapeType, Simulation, type TerrainMap } from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
 import {
   BLESSING_BEAT_TICKS,
   BLESSING_HITPOINTS,
   BLESSING_SEARCH_RANGE,
+  BLESSING_STAND_REACH,
   blessedHitpointCeiling,
   OIL_HITPOINTS,
   setTempleFire,
 } from '../../../../src/systems/lifecycle/temple/index.js';
 import { HUMAN_HITPOINTS } from '../../../../src/systems/lifecycle/unit-health.js';
+import { placePalisade } from '../../../../src/systems/palisades/index.js';
+import { mayFetchGoodFrom } from '../../../../src/systems/stores/index.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { testContent } from '../../../fixtures/content.js';
@@ -54,6 +61,7 @@ const PRIEST = 59;
 const CARRIER = 36;
 const SOLDIER = 31;
 const WOODCUTTER = 1;
+const WALL = 691;
 const PRIESTS = 3;
 const BLESS_ATOMIC = 19;
 const BLESS_CLIP = 'viking_druid_bless';
@@ -80,7 +88,9 @@ function templeContent(): ContentSet {
               ],
               stock: [{ goodType: OIL, capacity: OIL_CAPACITY, input: false }],
             }
-          : b,
+          : b.typeId === HEADQUARTERS_TYPE
+            ? { ...b, canEnableDefenceMode: true, shelterCapacity: 1 }
+            : b,
       ),
       tribes: base.tribes.map((tribe) =>
         tribe.typeId === VIKING
@@ -101,8 +111,8 @@ function templeContent(): ContentSet {
   );
 }
 
-function fresh(): Simulation {
-  const sim = new Simulation({ seed: 1, content: templeContent(), map: grassNodeMap(160, 160) });
+function fresh(map: TerrainMap = grassNodeMap(160, 160)): Simulation {
+  const sim = new Simulation({ seed: 1, content: templeContent(), map });
   setNeedsEnabled(sim.world, false);
   return sim;
 }
@@ -194,6 +204,13 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     return { sim, temple, priest, soldier, blessing };
   }
 
+  /** The headquarters on alarm, with its one place to shelter in. */
+  const alarmedHouse = (sim: Simulation): Entity => {
+    const house = houseAt(sim, HEADQUARTERS_TYPE, TEMPLE_AT.hx, TEMPLE_AT.hy - 20, 0);
+    sim.world.add(house, DefenceMode, {});
+    return house;
+  };
+
   it('stays on his knees until the soldier is whole, then rises before he leaves', () => {
     const { sim, soldier, blessing } = kneeling();
     let risesAt: number | undefined;
@@ -212,7 +229,7 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
       ({ sim, priest }) =>
         sim.enqueueSetup({ kind: 'moveUnit', entity: priest, x: TEMPLE_AT.hx, y: TEMPLE_AT.hy + 20 }),
     ],
-    ['an alarm', ({ sim, temple }) => sim.world.add(temple, DefenceMode, {})],
+    ['an alarm with a place for him', ({ sim }) => alarmedHouse(sim)],
     ['the loss of his temple', ({ sim, temple }) => sim.world.destroy(temple)],
   ])('rises from his knees at %s', (_, call) => {
     const at = kneeling();
@@ -225,6 +242,20 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     expect(ticks).not.toBeNull();
     expect(rose).toBe(true);
     expect(hp(at.sim, at.soldier)).toBeLessThan(CEILING);
+  });
+
+  it('stays on his knees through an alarm that has no place for him', () => {
+    const { sim, soldier, blessing } = kneeling();
+    const shelter = alarmedHouse(sim);
+    const sheltered = personAt(sim, WOODCUTTER, TEMPLE_AT.hx, TEMPLE_AT.hy);
+    sim.world.add(sheltered, Sheltering, { shelter });
+    let rose = false;
+    runUntil(sim, HEALING_SECONDS / 2, () => {
+      rose ||= blessing()?.kneelsOn !== true;
+      return false;
+    });
+    expect(rose).toBe(false);
+    expect(hp(sim, soldier)).toBeGreaterThan(HUMAN_HITPOINTS);
   });
 
   it('rises for an order that comes after he settled on another clip', () => {
@@ -375,6 +406,86 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     expect(
       runUntil(sim, 3 * ONE_BLESSING_SECONDS, () => men.every((e) => hp(sim, e) === CEILING)),
     ).not.toBeNull();
+  });
+
+  it('leaves the men behind a wall alone and blesses the one he can walk to', () => {
+    const WALL_ROW = 80;
+    const wall: ScriptLandscapeType = {
+      typeId: WALL,
+      walk: [{ dx: 0, dy: 0 }],
+      build: [],
+      groups: [],
+      wall: { maxHitpoints: 100, repairPerStrike: 1, construction: [{ goodType: OIL, amount: 1 }] },
+    };
+    const map = grassNodeMap(160, 160);
+    const sim = fresh({ ...map, landscapes: { types: [wall], placements: [] } });
+    for (let x = 0; x < 160; x++)
+      placePalisade(sim.world, ctxOf(sim), {
+        kind: 'placePalisade',
+        gfxIndex: WALL,
+        x,
+        y: WALL_ROW,
+        tribe: VIKING,
+        owner: PLAYER,
+      });
+    const temple = templeWith(sim, 2);
+    const priest = priestOf(sim, temple);
+    // Eight badly hurt men outside, whom the priest would sooner serve, and one inside.
+    const outside = Array.from({ length: 8 }, (_, i) =>
+      personAt(sim, SOLDIER, 52 + 2 * i, WALL_ROW + 10, { hitpoints: 1000 }),
+    );
+    const inside = personAt(sim, SOLDIER, TEMPLE_AT.hx, TEMPLE_AT.hy - 30, { hitpoints: 1000 });
+    let failed = 0;
+    const ticks = runUntil(sim, 2 * ONE_BLESSING_SECONDS, () => {
+      if (sim.world.tryGet(priest, PathRequest)?.failed === true) failed++;
+      return hp(sim, inside) === CEILING;
+    });
+    expect(ticks).not.toBeNull();
+    expect(failed).toBe(0);
+    for (const e of outside) expect(hp(sim, e)).toBeLessThan(HUMAN_HITPOINTS);
+  });
+
+  it('walks to a man who stands rather than after one who marches', () => {
+    const sim = fresh();
+    const temple = templeWith(sim, 1);
+    const marcher = personAt(sim, SOLDIER, TEMPLE_AT.hx + 10, TEMPLE_AT.hy, { hitpoints: 1000 });
+    sim.enqueueSetup({ kind: 'moveUnit', entity: marcher, x: TEMPLE_AT.hx + 10, y: 150 });
+    sim.step();
+    const standing = personAt(sim, SOLDIER, TEMPLE_AT.hx - 25, TEMPLE_AT.hy);
+    const priest = priestOf(sim, temple);
+    sim.world.add(priest, BlessingOil, { hitpointsLeft: OIL_HITPOINTS });
+    expect(runUntil(sim, 10, () => sim.world.has(priest, MoveGoal))).not.toBeNull();
+    const terrain = sim.terrain as NonNullable<typeof sim.terrain>;
+    const goal = terrain.coordsOf(sim.world.get(priest, MoveGoal).cell);
+    expect(hexDistanceBetween(goal.x, goal.y, TEMPLE_AT.hx - 25, TEMPLE_AT.hy)).toBeLessThanOrEqual(
+      BLESSING_STAND_REACH,
+    );
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, standing) === CEILING)).not.toBeNull();
+  });
+
+  it("fills the temple by its porter's hands alone, and lends none of the oil back", () => {
+    const sim = fresh();
+    const temple = templeWith(sim, 0);
+    const store = houseAt(sim, HEADQUARTERS_TYPE, TEMPLE_AT.hx + 20, TEMPLE_AT.hy, 9);
+    personAt(sim, CARRIER, TEMPLE_AT.hx, TEMPLE_AT.hy + 4, { workplace: temple });
+    expect(runUntil(sim, 240, () => oilIn(sim, temple) === OIL_CAPACITY)).not.toBeNull();
+    expect(mayFetchGoodFrom(sim.world, ctxOf(sim), temple, OIL)).toBe(false);
+    expect(mayFetchGoodFrom(sim.world, ctxOf(sim), store, OIL)).toBe(true);
+  });
+
+  it('sends one of the porter and the priests for the last free unit, not all', () => {
+    const sim = fresh();
+    const temple = templeWith(sim, OIL_CAPACITY - 1);
+    houseAt(sim, HEADQUARTERS_TYPE, TEMPLE_AT.hx + 20, TEMPLE_AT.hy, 9);
+    const crew = Array.from({ length: PRIESTS }, (_, i) => priestOf(sim, temple, 2 * i));
+    crew.push(personAt(sim, CARRIER, TEMPLE_AT.hx - 2, TEMPLE_AT.hy + 4, { workplace: temple }));
+    let most = 0;
+    runUntil(sim, 60, () => {
+      most = Math.max(most, crew.filter((e) => sim.world.has(e, SupplyRun)).length);
+      return false;
+    });
+    expect(most).toBe(1);
+    expect(oilIn(sim, temple)).toBe(OIL_CAPACITY);
   });
 
   it('says why a priest waits: nobody left to bless, or no oil to bless with', () => {

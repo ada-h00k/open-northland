@@ -47,7 +47,7 @@ import type { BattleFront } from '../../conflict/battle-alert.js';
 import { mannedPostsOf } from '../../conflict/manned-posts.js';
 import { pruneUnreachableTargets } from '../../conflict/unreachable-targets.js';
 import type { SystemContext } from '../../context.js';
-import type { ShelterSites } from '../../defence/index.js';
+import { type ShelterSites, shelterHasRoom } from '../../defence/index.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
 import { stopToDrink } from '../../lifecycle/needs/index.js';
 import { clearNavState, isTravelling, onNodeCentre } from '../../movement/nav-state.js';
@@ -346,15 +346,6 @@ export function ownersWithShelterRoom(shelters: ShelterSites): ReadonlySet<numbe
   const owners = new Set<number>();
   for (const owner of shelters.keys()) if (shelterHasRoom(shelters, owner)) owners.add(owner);
   return owners;
-}
-
-/** Whether one of `owner`'s buildings on alarm has a place left this pass. A pass only hands places out,
- *  so once this fails it fails for the rest of the pass. */
-export function shelterHasRoom(shelters: ShelterSites, owner: number | undefined): boolean {
-  const sites = owner === undefined ? undefined : shelters.get(owner);
-  if (sites === undefined) return false;
-  for (const site of sites) if (site.free > 0) return true;
-  return false;
 }
 
 /** Whether one of `e`'s owner's buildings on alarm may draw it off its route or its idle wait: the owner

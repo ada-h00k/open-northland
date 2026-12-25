@@ -137,8 +137,8 @@ export class ExternalQualityIndex {
 }
 
 /** The lowest household-quality good `store` holds a unit of, among `demanded` when given and passing
- *  `accepts` when given; never a temple's fuel, which its fire keeps. A min over `keys()` plus `get`:
- *  destructured entries would allocate a pair per stock line of every candidate. */
+ *  `accepts` when given; never a temple's oil, which its priests bless with. A min over `keys()` plus
+ *  `get`: destructured entries would allocate a pair per stock line of every candidate. */
 function lowestQualityGood(
   world: World,
   content: ContentSet,

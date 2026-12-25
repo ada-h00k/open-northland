@@ -1301,7 +1301,7 @@ export const enGame = {
         noPriests: 'No priest',
         noOil: 'No oil',
         blessingDamaged: 'Damaged, no blessing',
-        blessingDoused: 'Put out, no blessing',
+        blessingDoused: 'Put out, the priests take no oil',
         noGarrison: 'No garrison',
         manned: 'Manned',
         idle: 'Idle',
@@ -1337,7 +1337,8 @@ export const enGame = {
       herdTotal: 'All animals: {held}/{limit}',
       templeFireDouse: 'Put out',
       templeFireLight: 'Light',
-      templeFireDouseTooltip: 'With the fire put out the priests take no oil and bless no one',
+      templeFireDouseTooltip:
+        'With the fire put out the priests take no more oil and bless only with what they carry',
       needs: '{good}\nNeeds: {inputs}',
       lacks: 'Missing for the next cycle: {inputs}',
       need: '{good}: {have} here, {need} per cycle',
@@ -1825,7 +1826,7 @@ export const enGame = {
         },
         giveParchment: {
           label: 'Parchment',
-          tip: 'Workers whose trade gains experience fetch a Parchment from the store. It raises the experience their work earns until it wears out. Soldiers, Carriers, Merchants and Scouts take none.',
+          tip: 'Workers whose trade gains experience fetch a Parchment from the store. It raises the experience their work earns until it wears out. Soldiers, Carriers, Merchants, Priests and Scouts take none.',
         },
         upgradeTools: {
           label: 'Replace wooden ones',

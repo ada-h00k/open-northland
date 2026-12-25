@@ -30,7 +30,7 @@ import { liveWorkFlag } from '../economy/work-flag.js';
 import { isAdultSettler } from '../family/eligibility.js';
 import { homeFamilyCapacity } from '../family/home-quality.js';
 import { familyCountOf } from '../family/households.js';
-import { houseNationOf, isFighter, isFighterJob, isFisherJob } from '../readviews/index.js';
+import { houseNationOf, isFighter, isFighterJob, isFisherJob, isPriestJob } from '../readviews/index.js';
 import { interactionCell } from '../settlers/targets/index.js';
 import { type NavigationLimit, navigationLimitFor } from '../signposts/index.js';
 import { entityNode } from '../spatial/nodes.js';
@@ -273,6 +273,8 @@ function openPosts(
       (slot) =>
         !held.has(slot.jobType) &&
         !isFighterJob(ctx.content, slot.jobType) &&
+        // A scripted seat's temple blesses by itself (`lifecycle/temple/aura.ts`).
+        !isPriestJob(ctx.content, slot.jobType) &&
         !index.harvestJobs.has(slot.jobType) &&
         !isFisherJob(ctx.content, slot.jobType),
     );

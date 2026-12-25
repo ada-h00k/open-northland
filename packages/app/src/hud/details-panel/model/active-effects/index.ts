@@ -74,13 +74,13 @@ function needsMove(ent: SnapshotEntity): boolean {
   return needs !== undefined && needs.drain !== 'none';
 }
 
-/** The percent of his most Health a person has while it stands over the whole, which a blessing alone gives;
- *  null at or under it. */
+/** The percent of his most Health a person has while it stands over the whole, as a blessing leaves it; null at
+ *  or under it. Rounded up, so a surplus never reads as the whole. */
 function surplusPct(ent: SnapshotEntity): number | null {
   const health = healthOf(ent);
   return health === undefined || health.hitpoints <= health.max
     ? null
-    : Math.floor((health.hitpoints * PERCENT) / health.max);
+    : Math.ceil((health.hitpoints * PERCENT) / health.max);
 }
 
 function surplusEffect(pct: number): ActiveEffect {

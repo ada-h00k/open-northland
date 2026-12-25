@@ -2,7 +2,6 @@ import { PRAYER_SITE } from '@open-northland/data';
 import {
   AtomicClock,
   CurrentAtomic,
-  DefenceMode,
   DeferredOrder,
   JobAssignment,
   ownerOf,
@@ -10,6 +9,7 @@ import {
 import type { AtomicEffect } from '../../../core/atomic-effect.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
+import { collectShelters, shelterHasRoom } from '../../defence/index.js';
 import { BLESSING_BEAT_TICKS, hasMoreToBless, shareBlessing } from '../../lifecycle/temple/index.js';
 import { isFinishedPrayerSite } from '../../readviews/index.js';
 import { heldOffEconomy } from '../action-owner.js';
@@ -54,7 +54,8 @@ export function staysKneeling(world: World, ctx: SystemContext, priest: Entity):
 }
 
 /** Deliberate rule: a priest stays on his knees while a soldier in his circle wants healing (owner ruling),
- *  unless something the planner puts before his work calls him, or his temple or his oil is gone. */
+ *  unless something the planner puts before his work calls him, a place in a shelter on alarm included, or his
+ *  temple or his oil is gone. */
 function continuesBlessing(world: World, ctx: SystemContext, priest: Entity, temple: Entity): boolean {
   return (
     world.tryGet(priest, JobAssignment)?.workplace === temple &&
@@ -62,14 +63,7 @@ function continuesBlessing(world: World, ctx: SystemContext, priest: Entity, tem
     isFinishedPrayerSite(world, ctx, temple, PRAYER_SITE.temple) &&
     !heldOffEconomy(world, priest) &&
     !calledFromKnees(world, ctx, priest) &&
-    !seatOnAlarm(world, priest) &&
+    !shelterHasRoom(collectShelters(world, ctx), ownerOf(world, priest)) &&
     hasMoreToBless(world, ctx, priest)
   );
-}
-
-/** Whether a building of `e`'s owner is on alarm, which may call it in. */
-function seatOnAlarm(world: World, e: Entity): boolean {
-  const owner = ownerOf(world, e);
-  for (const house of world.query(DefenceMode)) if (ownerOf(world, house) === owner) return true;
-  return false;
 }

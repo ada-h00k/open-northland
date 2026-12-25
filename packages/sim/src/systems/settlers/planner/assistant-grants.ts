@@ -41,6 +41,7 @@ import {
   isCarrierJobRow,
   isFighter,
   isFighterJob,
+  isPriestJob,
   isScoutJob,
   isSoldier,
   isSoldierJob,
@@ -91,20 +92,25 @@ const UPGRADE_WORN_DIVISOR = 2;
 
 /**
  * Whether the assistant hands `jobType` a tool. Authored: a working trade takes one, a fighter sheds it
- * on enlisting, and the scout and the civilian are passed over so scarce tools go to the trades that
- * work with them, a civilian never operating a workplace. It binds only the assistant; the player may
+ * on enlisting, and the scout, the priest and the civilian are passed over so scarce tools go to the trades
+ * that work with them, a civilian never operating a workplace. It binds only the assistant; the player may
  * still equip a scout by hand.
  */
 export function toolHelpsJob(content: ContentSet, jobType: number): boolean {
-  return !isFighterJob(content, jobType) && !isScoutJob(content, jobType) && jobType !== CIVILIST_JOB;
+  return (
+    !isFighterJob(content, jobType) &&
+    !isScoutJob(content, jobType) &&
+    !isPriestJob(content, jobType) &&
+    jobType !== CIVILIST_JOB
+  );
 }
 
 /**
  * Whether the assistant hands `jobType` a good that raises job experience (the parchment). Authored: a
  * trade whose work trains a skill that speeds it, so the scarce good goes where it helps. Of the trades no
- * tool helps, a fighter learns in fights, which it leaves alone, and a scout or a man without a trade learns
- * nothing at work; a carrier's or merchant's skill speeds no work, and a job without a general track trains
- * none. The player may still hand one to anyone.
+ * tool helps, a fighter learns in fights, which it leaves alone, a priest's skill changes no blessing, and a
+ * scout or a man without a trade learns nothing at work; a carrier's or merchant's skill speeds no work, and
+ * a job without a general track trains none. The player may still hand one to anyone.
  */
 export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): boolean {
   if (!toolHelpsJob(content, jobType) || isTraderJob(content, jobType)) return false;

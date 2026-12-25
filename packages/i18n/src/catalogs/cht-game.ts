@@ -1235,7 +1235,7 @@ export const chtGame = {
         noPriests: '沒有祭司',
         noOil: '沒有油',
         blessingDamaged: '已受損，無法賜福',
-        blessingDoused: '已熄滅，無法賜福',
+        blessingDoused: '已熄滅，祭司不取油',
         noGarrison: '沒有駐軍',
         manned: '已駐守',
         idle: '閒置',
@@ -1271,7 +1271,7 @@ export const chtGame = {
       herdTotal: '牲畜總數：{held}/{limit}',
       templeFireDouse: '熄滅',
       templeFireLight: '點燃',
-      templeFireDouseTooltip: '聖火熄滅後，祭司不取油，也不賜福',
+      templeFireDouseTooltip: '聖火熄滅後，祭司不再取油，只用身上帶著的油賜福',
       needs: '{good}\n需要：{inputs}',
       lacks: '下一輪缺少：{inputs}',
       need: '{good}：此處有 {have}，每輪需要 {need}',
@@ -1753,7 +1753,7 @@ export const chtGame = {
         },
         giveParchment: {
           label: '羊皮紙',
-          tip: '會累積經驗的職業的工人從倉庫領取羊皮紙。它增加工作所得的經驗，直到用完。士兵、搬運工、商人和偵察兵不會領取。',
+          tip: '會累積經驗的職業的工人從倉庫領取羊皮紙。它增加工作所得的經驗，直到用完。士兵、搬運工、商人、祭司和偵察兵不會領取。',
         },
         upgradeTools: {
           label: '替換木質工具',

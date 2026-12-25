@@ -78,7 +78,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             '包里有[[good:parchment|羊皮纸]]时，携带者本职业的每项工作按×{{parchment.factor}}计算。战斗经验、金币训练和[[building:school|学校]]不受影响。造载具时只提高效率，解锁条件照常计算。',
             '它随所加经验消耗，因此在各职业中持续得一样久：{{parchment.wood}}棵树、{{parchment.craft}}份黏土或石料、{{parchment.workshop}}个作坊周期或{{parchment.build}}次锤击。同一个包里的第二张羊皮纸要等第一张用完。',
-            '[[job:sewer|裁缝]]在[[building:work_tailor_01|二级裁缝铺]]用{{parchment.leather}}份[[good:leather|皮革]]制作，前提是他已有缝纫：{{parchment.need}}次，与[[good:armor_wool|布甲]]相同。每个民族都能制作。助手的羊皮纸开关只把它发给会积累经验的职业的工人，从不发给士兵、[[job:carrier|搬运工]]、[[job:trader|商人]]或[[job:scout|侦察兵]]。',
+            '[[job:sewer|裁缝]]在[[building:work_tailor_01|二级裁缝铺]]用{{parchment.leather}}份[[good:leather|皮革]]制作，前提是他已有缝纫：{{parchment.need}}次，与[[good:armor_wool|布甲]]相同。每个民族都能制作。助手的羊皮纸开关只把它发给会积累经验的职业的工人，从不发给士兵、[[job:carrier|搬运工]]、[[job:trader|商人]]、[[job:priest|祭司]]或[[job:scout|侦察兵]]。',
           ],
         },
         {
@@ -88,6 +88,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             '[[job:carrier|搬运工]]积累“搬运”。工作不会变快，但运送{{exp.carrierTrader}}次解锁[[job:trader|商人]]。',
             '商人每卸1份积累“贸易”，但“贸易”没有任何效果。',
+            '[[job:priest|祭司]]赐福时积累经验，但这份经验没有任何效果。',
             '[[job:scout|侦察兵]]、[[job:woman|妇女]]和儿童不积累经验。',
             '种植、浇水、[[building:school|学校]]和[[building:barracks|兵营]]的训练都不给经验。用金币操练会给战斗经验：[[article:exp-combat|战斗经验]]。例外是在拜占庭人的学校精进职业：[[article:trades|职业与学校]]。',
           ],

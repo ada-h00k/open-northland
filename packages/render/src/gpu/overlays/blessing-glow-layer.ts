@@ -73,6 +73,8 @@ export interface BlessingGlowFrame {
   readonly viewport: Viewport;
   /** Interpolated render clock, `tick + alpha`. */
   readonly renderTime: number;
+  /** Whether each person's own light shows, an object or more a man of an army; the rings always do. */
+  readonly lights: boolean;
 }
 
 interface ScreenPoint {
@@ -105,6 +107,9 @@ export class BlessingGlowLayer {
     for (const ev of events) {
       if (ev.kind !== 'blessed') continue;
       this.given.set(ev.priest, { spawnTick: tick });
+      // A second priest's ring passes him by while the first one's light is still on him.
+      const running = this.got.get(ev.entity);
+      if (running !== undefined && tick - running.spawnTick < BLESSING_GLOW_TICKS) continue;
       this.got.set(ev.entity, { spawnTick: tick, priest: ev.priest, delay: undefined });
     }
   }
@@ -155,6 +160,7 @@ export class BlessingGlowLayer {
         this.got.delete(id);
         continue;
       }
+      if (!frame.lights) continue;
       const feet = frame.drawn.anchorOf(id);
       const depth = frame.drawn.depthOf?.(id);
       if (feet === undefined || depth === undefined || !isVisible(frame.viewport, feet.x, feet.y)) continue;

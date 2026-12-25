@@ -22,6 +22,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import { doorstepOf, standsAtPost } from '../../conflict/tower-post.js';
+import { shelterHasRoom } from '../../defence/index.js';
 import { jobCanHarvest } from '../../economy/work-flag.js';
 import { planWomanHoard } from '../../family/hoard.js';
 import { planChildWander } from '../../family/wander.js';
@@ -53,7 +54,7 @@ import {
   waitsHoldOnBeat,
 } from '../planner/idle-replan.js';
 import type { PlannerPass } from '../planner/pass.js';
-import { combatOwnsFeet, shelterHasRoom } from '../planner/replan.js';
+import { combatOwnsFeet } from '../planner/replan.js';
 import { boundWorkplaceTarget } from '../targets/index.js';
 import { planHomeTopUp } from './at-home.js';
 import { planCoinDrill } from './coin-drill.js';

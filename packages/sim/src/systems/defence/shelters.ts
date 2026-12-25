@@ -57,6 +57,15 @@ export function collectShelters(world: World, ctx: SystemContext): ShelterSites 
   return byPlayer;
 }
 
+/** Whether one of `owner`'s buildings on alarm has a place left. A planner pass only hands places out, so once
+ *  this fails it fails for the rest of the pass. */
+export function shelterHasRoom(shelters: ShelterSites, owner: number | undefined): boolean {
+  const sites = owner === undefined ? undefined : shelters.get(owner);
+  if (sites === undefined) return false;
+  for (const site of sites) if (site.free > 0) return true;
+  return false;
+}
+
 /**
  * Whether `shelter` still holds a garrison: alive, owned, positioned, on alarm, standing finished, and of
  * a type the content gives a `shelterCapacity`. The one reading behind both the ledger above and the

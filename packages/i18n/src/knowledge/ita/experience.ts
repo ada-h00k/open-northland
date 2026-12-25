@@ -93,7 +93,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta conta ×{{parchment.factor}}. L'esperienza di combattimento, l'addestramento a monete e la [[building:school|Scuola]] restano come sono. Sui veicoli aumenta solo l'efficienza, i requisiti contano come al solito.",
             "Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere: {{parchment.wood}} alberi, {{parchment.craft}} pezzi di argilla o pietra, {{parchment.workshop}} cicli di bottega o {{parchment.build}} colpi di martello. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.",
-            "Il [[job:sewer|Sarto]] la fa nella [[building:work_tailor_01|Bottega del sarto 2]] con {{parchment.leather}} [[good:leather|Cuoio]] quando ha Cucito: {{parchment.need}} volte, come per una [[good:armor_wool|Tunica]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà ai lavoratori il cui mestiere accumula esperienza, mai a soldati, [[job:carrier|Trasportatori]], [[job:trader|Mercanti]] o [[job:scout|Esploratori]].",
+            "Il [[job:sewer|Sarto]] la fa nella [[building:work_tailor_01|Bottega del sarto 2]] con {{parchment.leather}} [[good:leather|Cuoio]] quando ha Cucito: {{parchment.need}} volte, come per una [[good:armor_wool|Tunica]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà ai lavoratori il cui mestiere accumula esperienza, mai a soldati, [[job:carrier|Trasportatori]], [[job:trader|Mercanti]], [[job:priest|Sacerdoti]] o [[job:scout|Esploratori]].",
           ],
         },
         {
@@ -103,6 +103,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'I [[job:carrier|trasportatori]] accumulano Trasporto. Non velocizza il loro lavoro, ma {{exp.carrierTrader}} consegne sbloccano il [[job:trader|mercante]].',
             'I mercanti accumulano Commercio per ogni pezzo scaricato, ma il Commercio non cambia nulla.',
+            'I [[job:priest|sacerdoti]] accumulano esperienza benedicendo, ma non cambia nulla.',
             'Gli [[job:scout|esploratori]], le [[job:woman|donne]] e i bambini non guadagnano esperienza.',
             "Piantare, annaffiare, la [[building:school|scuola]] e l'addestramento in [[building:barracks|caserma]] non danno esperienza. L'esercitazione a monete dà esperienza di combattimento: [[article:exp-combat|Esperienza di combattimento]]. L'eccezione è affinare un mestiere alla Scuola dei Bizantini: [[article:trades|Professioni e scuola]].",
           ],

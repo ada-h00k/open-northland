@@ -1280,7 +1280,7 @@ export const plGame = {
         noPriests: 'Brak kapłana',
         noOil: 'Brak oliwy',
         blessingDamaged: 'Uszkodzona, nie błogosławi',
-        blessingDoused: 'Wygaszona, nie błogosławi',
+        blessingDoused: 'Wygaszona, kapłani nie biorą oliwy',
         noGarrison: 'Brak załogi',
         manned: 'Obsadzony',
         idle: 'Bezczynny',
@@ -1316,7 +1316,8 @@ export const plGame = {
       herdTotal: 'Wszystkie zwierzęta: {held}/{limit}',
       templeFireDouse: 'Wygaś',
       templeFireLight: 'Rozpal',
-      templeFireDouseTooltip: 'Po wygaszeniu ognia kapłani nie biorą oliwy i nikogo nie błogosławią',
+      templeFireDouseTooltip:
+        'Po wygaszeniu ognia kapłani nie biorą więcej oliwy i błogosławią tylko tą, którą mają przy sobie',
       needs: '{good}\nWymaga: {inputs}',
       lacks: 'Do następnego cyklu brakuje: {inputs}',
       need: '{good}: jest {have}, na cykl {need}',
@@ -1806,7 +1807,7 @@ export const plGame = {
         },
         giveParchment: {
           label: 'Pergamin',
-          tip: 'Pracownicy, których zawód zdobywa doświadczenie, biorą z magazynu Pergamin. Zwiększa on doświadczenie z ich pracy, aż się zużyje. Nie dostają go żołnierze, tragarze, kupcy ani zwiadowcy.',
+          tip: 'Pracownicy, których zawód zdobywa doświadczenie, biorą z magazynu Pergamin. Zwiększa on doświadczenie z ich pracy, aż się zużyje. Nie dostają go żołnierze, tragarze, kupcy, kapłani ani zwiadowcy.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',

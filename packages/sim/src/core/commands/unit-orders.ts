@@ -777,8 +777,8 @@ export type UnitOrderCommand =
       readonly building: Entity;
     }
   | {
-      /** Light or put out a temple's holy fire (owner ruling): put out, its priests take no oil and
-       *  bless no one. Refused for a house whose fire needs none. */
+      /** Light or put out a temple's holy fire (owner ruling): put out, its priests take no
+       *  more oil and bless with what they carry. Refused for a house whose fire needs none. */
       readonly kind: 'setTempleFire';
       readonly building: Entity;
       readonly lit: boolean;

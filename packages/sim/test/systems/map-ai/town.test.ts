@@ -1,4 +1,4 @@
-import type { MapAiSeat } from '@open-northland/data';
+import { type ContentSet, type MapAiSeat, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Building,
@@ -44,6 +44,7 @@ import {
 } from '../../../src/systems/map-ai/town.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing, typedPlacement } from '../../fixtures/buildings.js';
+import { withLooks } from '../../fixtures/content/looks.js';
 import { personFields, type SpawnedPerson, WOMAN_FIELDS } from '../../fixtures/settler.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
@@ -60,12 +61,14 @@ const HOME_TYPE = 2;
 const HOME_TOP_TYPE = 4;
 const BAKERY_TYPE = 8;
 const TOWER_TYPE = 15;
+const TEMPLE_TYPE = 90;
 const CIVILIST = 6;
 const BUILDER = 7;
 const BAKER = 20;
 const CARRIER = 24;
 const SPEARMAN = 32;
 const BOWMAN = 40;
+const PRIEST = 59;
 const WOOD = 1;
 const FOOD_SIMPLE = 3;
 /** The baking test's slots: the wood its recipe burns and the food it makes. */
@@ -156,6 +159,30 @@ function bakingContent(): ReturnType<typeof aiContent> {
         : b,
     ),
   };
+}
+
+/** The fixture with a temple three priests and a carrier work in. */
+function templeContent(): ContentSet {
+  const base = aiContent();
+  return parseContentSet(
+    withLooks({
+      ...base,
+      jobs: [...base.jobs, { typeId: PRIEST, id: 'priest', baseJob: CIVILIST }],
+      buildings: [
+        ...base.buildings,
+        {
+          typeId: TEMPLE_TYPE,
+          id: 'work_temple',
+          kind: 'workplace',
+          prayerSite: 'temple',
+          workers: [
+            { jobType: PRIEST, count: 3 },
+            { jobType: CARRIER, count: 1 },
+          ],
+        },
+      ],
+    }),
+  );
 }
 
 function ctxOf(sim: Simulation): SystemContext {
@@ -286,6 +313,14 @@ describe('ai program town - posts, homes and stores', () => {
     ]);
     apply(sim, posts);
     expect(staffing(sim).filter((c) => c.kind === 'assignWorker')).toEqual([]);
+  });
+
+  it('posts a porter but no priest at its temple, which blesses by itself', () => {
+    const sim = townSim({}, [], templeContent());
+    const temple = place(sim, TEMPLE_TYPE, BAKERY);
+    spawn(sim, 3, { x: BAKERY.x + 6, y: BAKERY.y }, CIVILIST);
+    const posts = staffing(sim).flatMap((c) => (c.kind === 'assignWorker' ? [c] : []));
+    expect(posts.map((c) => [c.building, c.jobPriority])).toEqual([[temple, [CARRIER]]]);
   });
 
   it('turns spare men builders for a site, the builders finding it themselves', () => {

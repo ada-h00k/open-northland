@@ -8,6 +8,7 @@ import {
   Health,
   IdleStand,
   isAboardVehicle,
+  MAX_PLAYERS,
   MoveGoal,
   needsEnabled,
   ownerOf,
@@ -25,6 +26,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, nodeOfPosition, rowReachLeft, rowReachRight } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
+import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { settlersByNode } from '../../movement/settler-nodes.js';
 import { grantProfessionExperience } from '../../progression/index.js';
 import { isFighter, isMonster, isPriestJob, personJobOf } from '../../readviews/index.js';
@@ -105,7 +107,7 @@ function blesses(world: World, player: number, other: number | undefined): boole
   return other !== undefined && (other === player || alliedPlayers(world, player, other));
 }
 
-/** Whether priests walk to `e`: a soldier or a hero standing in the open, out of a fight. */
+/** Whether a blessing is for `e`, a soldier or a hero in the open, out of a fight. */
 function isSought(world: World, ctx: SystemContext, e: Entity): boolean {
   return (
     isFighter(world, ctx.content, e) &&
@@ -118,8 +120,9 @@ function isSought(world: World, ctx: SystemContext, e: Entity): boolean {
 }
 
 /**
- * The soldiers in reach of `temple` that a blessing would heal, by id, leaving out those another priest is
- * blessing already. One pass over the people, once a kneel and once an idle beat of a priest.
+ * The standing soldiers in reach of `temple` that a blessing would heal, by id, leaving out those another priest
+ * is blessing already. A man on the move is left until he stops, since a priest would only trail him. One pass
+ * over the soldiers of the seat and its allies, once a kneel and once an idle beat of a priest.
  */
 function soldiersWanting(
   world: World,
@@ -133,16 +136,20 @@ function soldiersWanting(
   const anchor = nodeOf(world, temple);
   const spots = spotsOfOtherPriests(world, ctx, terrain, priest, player);
   const found: Wanting[] = [];
-  for (const e of world.query(Person, Position, Health)) {
-    const health = world.get(e, Health);
-    if (health.hitpoints <= 0) continue;
-    const lacks = blessedHitpointCeiling(health.max) - health.hitpoints;
-    if (lacks <= 0 || !blesses(world, player, ownerOf(world, e)) || !isSought(world, ctx, e)) continue;
-    const at = nodeOf(world, e);
-    if (hexDistanceBetween(anchor.hx, anchor.hy, at.hx, at.hy) > BLESSING_SEARCH_RANGE) continue;
-    const near = spots.filter((spot) => within(spot.at, at, BLESSING_RADIUS));
-    if (near.some((spot) => spot.blessing) || !reaches(terrain.nodeAt(at.hx, at.hy))) continue;
-    found.push({ entity: e, at, lacks, expected: near.length > 0 });
+  for (let owner = 0; owner < MAX_PLAYERS; owner++) {
+    if (!blesses(world, player, owner)) continue;
+    for (const e of ownedFightersOf(world, ctx.content, owner)) {
+      const health = world.tryGet(e, Health);
+      if (health === undefined || health.hitpoints <= 0 || !world.has(e, Person) || !world.has(e, Position))
+        continue;
+      const lacks = blessedHitpointCeiling(health.max) - health.hitpoints;
+      if (lacks <= 0 || world.has(e, MoveGoal) || !isSought(world, ctx, e)) continue;
+      const at = nodeOf(world, e);
+      if (hexDistanceBetween(anchor.hx, anchor.hy, at.hx, at.hy) > BLESSING_SEARCH_RANGE) continue;
+      const near = spots.filter((spot) => within(spot.at, at, BLESSING_RADIUS));
+      if (near.some((spot) => spot.blessing) || !reaches(terrain.nodeAt(at.hx, at.hy))) continue;
+      found.push({ entity: e, at, lacks, expected: near.length > 0 });
+    }
   }
   return found.sort((a, b) => a.entity - b.entity);
 }

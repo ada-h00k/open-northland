@@ -1,3 +1,4 @@
+import { JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import { WEAPON_XP_KEY_BY_TYPE } from '@open-northland/content/catalog/weapon-experience';
 import { formatMessage, messages } from '@open-northland/i18n';
 import {
@@ -131,8 +132,8 @@ export function experienceLabel(
 }
 
 /** A specialization row's percent is the effect that experience actually buys, not a raw curve read: a
- *  carrier track buys none, a trade track reads its `skill` up to the most the settler's nation reads for
- *  it, and a track of a practised trade adds its `practicePct`. `raw` is the bucket's stored value; the
+ *  carrier's or a priest's track buys none, a trade track reads its `skill` up to the most the settler's nation
+ *  reads for it, and a track of a practised trade adds its `practicePct`. `raw` is the bucket's stored value; the
  *  fight counter's is in its fine units. */
 function experienceBonusPct(
   ctx: UnitPanelModelContext,
@@ -145,7 +146,7 @@ function experienceBonusPct(
 ): number | null {
   if (spec === systems.FIGHT_EXPERIENCE_TYPE.PERSONAL) return null; // the fight row states its own
   if (track === undefined && WEAPON_XP_KEY_BY_TYPE.has(spec)) return null; // the catapult's buys aim
-  if (track !== undefined && isCarrierJob(ctx, track.jobType)) return null;
+  if (track !== undefined && (isCarrierJob(ctx, track.jobType) || track.jobType === JOB_PRIEST)) return null;
   if (track === undefined) return systems.experiencePercent(raw);
   const nation = ctx.tribes.find((t) => t.typeId === tribe)?.nation;
   const maxPct = systems.experienceMaxPctIn(nation, track.jobType);

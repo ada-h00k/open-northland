@@ -1315,7 +1315,7 @@ export const itGame = {
         noPriests: 'Nessun sacerdote',
         noOil: 'Senza olio',
         blessingDamaged: 'Danneggiato, nessuna benedizione',
-        blessingDoused: 'Spento, nessuna benedizione',
+        blessingDoused: 'Spento, i sacerdoti non prendono olio',
         noGarrison: 'Nessuna guarnigione',
         manned: 'Presidiato',
         idle: 'Inattivo',
@@ -1351,7 +1351,8 @@ export const itGame = {
       herdTotal: 'Tutti gli animali: {held}/{limit}',
       templeFireDouse: 'Spegni',
       templeFireLight: 'Accendi',
-      templeFireDouseTooltip: 'A fuoco spento i sacerdoti non prendono olio e non benedicono nessuno',
+      templeFireDouseTooltip:
+        'A fuoco spento i sacerdoti non prendono altro olio e benedicono solo con quello che hanno con sé',
       needs: '{good}\nRichiede: {inputs}',
       lacks: 'Materiali mancanti per il prossimo ciclo: {inputs}',
       need: '{good}: {have} qui, {need} per ciclo',
@@ -1849,7 +1850,7 @@ export const itGame = {
         },
         giveParchment: {
           label: 'Pergamena',
-          tip: "I lavoratori il cui mestiere accumula esperienza prendono una Pergamena dal magazzino. Aumenta l'esperienza del loro lavoro finché non si consuma. Soldati, trasportatori, mercanti ed esploratori non la ricevono.",
+          tip: "I lavoratori il cui mestiere accumula esperienza prendono una Pergamena dal magazzino. Aumenta l'esperienza del loro lavoro finché non si consuma. Soldati, trasportatori, mercanti, sacerdoti ed esploratori non la ricevono.",
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',

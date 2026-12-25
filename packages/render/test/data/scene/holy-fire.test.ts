@@ -77,7 +77,7 @@ describe('home holy fire projection', () => {
     expect(holyFireOverlays(snapshot(unfinished), HOME, unfinished, lookup)).toEqual([]);
   });
 
-  it("puts a temple's fire out while it does not bless", () => {
+  it("shows a temple's fire only while it burns", () => {
     const temple = (burning: boolean) => ({
       Building: { buildingType: TEMPLE, look: TEMPLE_LOOK, level: 0, built: ONE },
       Owner: { player: 0 },

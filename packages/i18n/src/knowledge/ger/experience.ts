@@ -88,7 +88,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers ×{{parchment.factor}}. Kampferfahrung, Münzdrill und [[building:school|Schule]] bleiben, wie sie sind. Beim Fahrzeugbau hebt es nur die Leistung, die Voraussetzungen zählen wie sonst.',
             'Es nutzt sich mit der Erfahrung ab, die es hinzufügt, und reicht so in jedem Beruf gleich lange: {{parchment.wood}} Bäume, {{parchment.craft}} Stück Lehm oder Bruchstein, {{parchment.workshop}} Werkstattzyklen oder {{parchment.build}} Hammerschläge. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
-            'Der [[job:sewer|Näher]] fertigt es in der [[building:work_tailor_01|Näherei (Stufe 2)]] aus {{parchment.leather}} [[good:leather|Leder]], sobald er Nähen: {{parchment.need}} Mal hat, wie für einen [[good:armor_wool|Waffenrock]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Arbeitern, deren Beruf Erfahrung sammelt, nie Soldaten, [[job:carrier|Trägern]], [[job:trader|Händlern]] oder [[job:scout|Kundschaftern]].',
+            'Der [[job:sewer|Näher]] fertigt es in der [[building:work_tailor_01|Näherei (Stufe 2)]] aus {{parchment.leather}} [[good:leather|Leder]], sobald er Nähen: {{parchment.need}} Mal hat, wie für einen [[good:armor_wool|Waffenrock]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Arbeitern, deren Beruf Erfahrung sammelt, nie Soldaten, [[job:carrier|Trägern]], [[job:trader|Händlern]], [[job:priest|Priestern]] oder [[job:scout|Kundschaftern]].',
           ],
         },
         {
@@ -98,6 +98,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Der [[job:carrier|Träger]] sammelt Tragen. Das macht seine Arbeit nicht schneller, aber {{exp.carrierTrader}} Lieferungen schalten den [[job:trader|Händler]] frei.',
             'Der Händler sammelt Handeln für jedes entladene Stück, aber Handeln ändert nichts.',
+            'Der [[job:priest|Priester]] sammelt beim Segnen Erfahrung, aber sie ändert nichts.',
             '[[job:scout|Kundschafter]], [[job:woman|Frauen]] und Kinder sammeln keine Erfahrung.',
             'Säen, Gießen, [[building:school|Schule]] und die Ausbildung in der [[building:barracks|Kaserne]] bringen keine Erfahrung. Das Exerzieren für Münzen bringt Kampferfahrung: [[article:exp-combat|Kampferfahrung]]. Ausnahme ist das Verfeinern eines Berufs in der Schule der Byzantiner: [[article:trades|Berufe und Schule]].',
           ],
