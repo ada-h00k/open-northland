@@ -47,6 +47,7 @@ import {
   type FactValue,
   fixedOneDecimal,
   formatted,
+  goodNeedOf,
   goodTypeOf,
   lessonSeconds,
   minutes,
@@ -146,8 +147,7 @@ function courseSeconds(base: KnowledgeBase, good: string): FactValue {
 /** A good's or a job's practice requirement, in repeats of its track. */
 const goodNeed = (base: KnowledgeBase, good: string): FactValue => {
   const goodType = goodTypeOf(base, good);
-  if (goodType === undefined) return undefined;
-  return base.goodRequirements.get(goodType)?.find((row) => row.route === 'need')?.amount;
+  return goodType === undefined ? undefined : goodNeedOf(base, goodType);
 };
 
 const jobNeed = (base: KnowledgeBase, job: string): FactValue =>

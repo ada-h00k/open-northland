@@ -867,7 +867,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '[[building:work_pyramid|赛特金字塔]]是埃及人的最后一座建筑，每位玩家只能拥有一座。第一位[[job:priest|祭司]]会解锁它，而只有经验丰富的[[job:druid|德鲁伊]]才能成为祭司。',
+            '[[building:work_pyramid|赛特金字塔]]是埃及人的最后一座建筑，每位玩家只能拥有一座。一位[[job:druid|德鲁伊]]完成{{storm.works}}次工作，并且有了第一位[[job:priest|祭司]]后，它就会解锁。',
             '里面有{{storm.priests}}名祭司和一名搬运工工作。祭司每次燃烧{{storm.oil}}份[[good:holy_oil|油]]，让[[good:wrath_of_set|赛特之怒]]增加{{storm.step}}%。经验越丰富的祭司，用同样的油得到的越多。',
             '充满后，祭司不再燃烧油。',
           ],

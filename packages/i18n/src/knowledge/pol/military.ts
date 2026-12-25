@@ -903,7 +903,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '[[building:work_pyramid|Piramida Seta]] to ostatni budynek Egipcjan i gracz może mieć tylko jedną. Otwiera ją pierwszy [[job:priest|Kapłan]], a zostać nim może tylko doświadczony [[job:druid|Druid]].',
+            '[[building:work_pyramid|Piramida Seta]] to ostatni budynek Egipcjan i gracz może mieć tylko jedną. Otwiera się, gdy jeden [[job:druid|Druid]] wykona {{storm.works}} prac i jest już pierwszy [[job:priest|Kapłan]].',
             'Pracuje w niej {{storm.priests}} Kapłanów i Tragarz. Kapłan spala naraz {{storm.oil}} szt. [[good:holy_oil|Oliwy]] i podnosi [[good:wrath_of_set|Gniew Seta]] o {{storm.step}}%. Bardziej doświadczony Kapłan zyskuje więcej z tej samej Oliwy.',
             'Gdy ładunek jest pełny, Kapłani przestają spalać Oliwę.',
           ],

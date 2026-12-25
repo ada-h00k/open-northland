@@ -3,7 +3,7 @@ import { systems } from '@open-northland/sim';
 
 /**
  * The qualification reading the details panel checks off a snapshot, mirroring the sim's
- * `settlerMeetsNeed` `needforgood` rule; the profession picker asks the sim itself through `canChooseJob`.
+ * `makerMeetsNeed` `needforgood` rule; the profession picker asks the sim itself through `canChooseJob`.
  */
 
 /** The requirement-table slice every qualifier reads, readonly so a full {@link ContentSet} and the
@@ -12,6 +12,7 @@ export interface UnlockContent {
   readonly tribes: readonly ContentSet['tribes'][number][];
   readonly jobExperience: readonly ContentSet['jobExperience'][number][];
   readonly jobs: readonly ContentSet['jobs'][number][];
+  readonly buildings: readonly Pick<ContentSet['buildings'][number], 'sandstorm'>[];
 }
 
 /** Whether a `need-job` target is a fighter trade: barracks territory, never freed by the progression
@@ -30,9 +31,9 @@ export interface UnmetGoodRequirement {
 
 /**
  * The first `needforgood` row for `goodType` the settler has not met in repeats, or null once it has
- * earned the good. Goods are civilian, so the progression toggle lifts them all with no fighter
- * carve-out. `learningGate` is the match's learning slowdown the thresholds are multiplied by, null while
- * progression gates nothing.
+ * earned the good, and for the charge of a storm's house, which asks its makers for no works. Goods are
+ * civilian, so the progression toggle lifts them all with no fighter carve-out. `learningGate` is the
+ * match's learning slowdown the thresholds are multiplied by, null while progression gates nothing.
  */
 export function unmetGoodRequirement(
   content: UnlockContent,
@@ -42,6 +43,7 @@ export function unmetGoodRequirement(
   goodType: number,
 ): UnmetGoodRequirement | null {
   if (learningGate === null) return null;
+  if (content.buildings.some((house) => house.sandstorm?.chargeGood === goodType)) return null;
   const tribeType = content.tribes.find((t) => t.typeId === tribe);
   if (tribeType === undefined) return null; // no requirement table - nothing thresholds it
   for (const req of tribeType.jobRequirements) {

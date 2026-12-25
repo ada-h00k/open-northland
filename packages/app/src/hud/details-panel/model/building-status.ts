@@ -50,9 +50,9 @@ const BLESSING_OFF_LABEL: Readonly<Record<Exclude<TempleBlessing, 'on'>, (copy: 
   doused: (copy) => copy.blessingDoused,
 };
 
-/** The first state that holds: the site, the alarm, a temple's blessing, a home's families, a running
- *  craft, a tower's garrison, missing hands, a stall the posted worker reports, and the house simply
- *  standing. A temple's porter is optional, so its empty post is no trouble. */
+/** The first state that holds: the site, the alarm, a temple's blessing, a home's families, a storm ready to
+ *  be called, a running craft, a tower's garrison, missing hands, a stall the posted worker reports, and the
+ *  house simply standing. A temple's porter is optional, so its empty post is no trouble. */
 export function buildingStatus(inputs: BuildingStatusInputs): BuildingStatusModel {
   const copy = messages().hud.buildingPanel.status;
   const { site, alarm, seats, garrison } = inputs;

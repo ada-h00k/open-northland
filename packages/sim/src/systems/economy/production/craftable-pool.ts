@@ -2,7 +2,7 @@ import type { Recipe } from '@open-northland/data';
 import { ProductionCounters, productionCountOf } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
-import { settlerMeetsNeed } from '../../progression/index.js';
+import { makerMeetsNeed } from '../../progression/index.js';
 import { emptyNeedSubject, needSubjectInto } from '../../progression/need-subject.js';
 
 /**
@@ -43,13 +43,13 @@ export function craftablePoolInto(
   for (let i = 0; i < goods.length; i++) {
     const good = goods[i] as number;
     if (productionCountOf(selection, good) <= 0) continue;
-    if (settlerMeetsNeed(world, ctx, subject, 'good', good)) out[size++] = good;
+    if (makerMeetsNeed(world, ctx, subject, good)) out[size++] = good;
     else lockedLive = true;
   }
   if (size > 0 || !lockedLive) return size;
   for (let i = 0; i < goods.length; i++) {
     const good = goods[i] as number;
-    if (settlerMeetsNeed(world, ctx, subject, 'good', good)) out[size++] = good;
+    if (makerMeetsNeed(world, ctx, subject, good)) out[size++] = good;
   }
   return size;
 }

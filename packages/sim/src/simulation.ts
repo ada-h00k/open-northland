@@ -169,8 +169,8 @@ import {
 } from './systems/palisades/index.js';
 import {
   canChooseJob,
+  makerMeetsNeed,
   needSubjectOf,
-  settlerMeetsNeed,
   type UnlockStatus,
   unlockStatus,
 } from './systems/progression/index.js';
@@ -520,7 +520,7 @@ export class Simulation {
   hasEarnedGood(entity: Entity, goodType: number): boolean {
     if (!this.world.has(entity, Settler)) return false;
     const subject = needSubjectOf(this.world, entity);
-    return settlerMeetsNeed(this.world, { content: this.content }, subject, 'good', goodType);
+    return makerMeetsNeed(this.world, { content: this.content }, subject, goodType);
   }
 
   /**

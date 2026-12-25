@@ -106,11 +106,12 @@ export const enContent = {
     wonder_8th_wonder: '8th Wonder',
     defence_wall: 'Defence wall',
   },
-  /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
+  /** The Knowledge description of each building the pack's help text does not cover, by building slug. */
   houseHelp: {
     work_pyramid:
       'The Pyramid of Set is the last building of the Egyptians, and a player may have only one. Its priests burn oil and charge the Wrath of Set. A full charge calls a sandstorm that slows the walk and the attacks of every fighter in a wide area, our own too. It strikes only where one of our fighters stands nearby.',
   },
+  /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {
     parchment:
       "Parchment is made by the Tailor in the Tailor's Workshop 2 from leather, once he has the experience a tunic needs. A worker who carries it gains more experience from every work of his trade until it is used up. It wears by the experience it adds, so it lasts as long in every trade. Combat experience does not count.",

@@ -1,9 +1,11 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { nodeOfPosition, systems, type WorldSnapshot } from '@open-northland/sim';
+import { entityById, nodeOfPosition, systems, type WorldSnapshot } from '@open-northland/sim';
 import {
   healthOf,
   heldJobType,
   isFinishedBuilding,
+  num,
+  ownerPlayerOf,
   positionOf,
   settlersOwnedBy,
 } from '@open-northland/world/game/snapshot/index';
@@ -38,6 +40,19 @@ export function seatStormOf(
     }
   }
   return best;
+}
+
+/** Whether `building` still stands as `player`'s finished house with a charge of `chargeFull` or more. */
+export function stormStillReady(
+  snapshot: WorldSnapshot,
+  player: number,
+  building: number,
+  chargeFull: number,
+): boolean {
+  const house = entityById(snapshot, building);
+  if (house === undefined || ownerPlayerOf(house) !== player || !isFinishedBuilding(house)) return false;
+  const charge = house.components.StormCharge as { readonly amount?: unknown } | undefined;
+  return (num(charge?.amount) ?? 0) >= chargeFull;
 }
 
 /** Whether a fighter of `player` stands within `radius` map points of the node, as the sim asks before it

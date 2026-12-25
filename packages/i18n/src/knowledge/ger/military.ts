@@ -905,7 +905,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Die [[building:work_pyramid|Pyramide des Seth]] ist das letzte Gebäude der Ägypter, und jeder Spieler kann nur eine besitzen. Der erste [[job:priest|Priester]] schaltet sie frei, und nur ein erfahrener [[job:druid|Druide]] kann Priester werden.',
+            'Die [[building:work_pyramid|Pyramide des Seth]] ist das letzte Gebäude der Ägypter, und jeder Spieler kann nur eine besitzen. Sie wird frei, sobald ein einzelner [[job:druid|Druide]] {{storm.works}} Arbeiten verrichtet hat und es einen ersten [[job:priest|Priester]] gibt.',
             'Dort arbeiten {{storm.priests}} Priester und ein Träger. Ein Priester verbrennt je {{storm.oil}} [[good:holy_oil|Öl]] und erhöht den [[good:wrath_of_set|Zorn des Seth]] um {{storm.step}}%. Ein erfahrenerer Priester holt mehr aus demselben Öl heraus.',
             'Ist die Ladung voll, verbrennen die Priester kein Öl mehr.',
           ],

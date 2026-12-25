@@ -69,6 +69,22 @@ export function settlerMeetsNeed(
 }
 
 /**
+ * Whether a settler may make `goodType` as far as its own works go ({@link settlerMeetsNeed}). The charge of a
+ * storm's house asks its crew for none: the works its `needforgood` names open the good, and with it the house,
+ * and any priest may then stir it up. Our rule.
+ */
+export function makerMeetsNeed(
+  world: World,
+  ctx: ContentContext,
+  subject: NeedSubject,
+  goodType: number,
+): boolean {
+  return contentIndex(ctx.content).stormCharges.has(goodType)
+    ? typeAllowed(world, ctx, subject.owner, subject.tribe, 'good', goodType)
+    : settlerMeetsNeed(world, ctx, subject, 'good', goodType);
+}
+
+/**
  * Whether a settler may take a fighter trade: only from inside its band, the soldier trades or the hero
  * trades, now or earlier, since a trade left behind stays learned. Inside the band the weapon is the
  * rank, so no threshold stands between classes; a civilian enters the soldier band through a barracks

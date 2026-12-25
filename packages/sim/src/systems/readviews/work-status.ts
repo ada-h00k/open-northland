@@ -1,4 +1,4 @@
-import type { Recipe } from '@open-northland/data';
+import { PRAYER_SITE, type Recipe } from '@open-northland/data';
 import {
   Building,
   Carrying,
@@ -52,6 +52,7 @@ import {
   workplaceStocksGood,
   workplaceStoredGoods,
 } from '../stores/index.js';
+import { isFinishedPrayerSite } from './buildings.js';
 import { constructionSupply } from './construction-supply.js';
 import { gatherWorkStatus } from './gather-work-status.js';
 import { GoodSources } from './good-sources.js';
@@ -191,7 +192,7 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
     );
     return requiresWorkshop ? { kind: 'noWorkplace' } : { kind: 'unknown', reason: 'unsupportedWorkplace' };
   }
-  if (isPriestJob(ctx.content, jobType)) {
+  if (isPriestJob(ctx.content, jobType) && isFinishedPrayerSite(world, ctx, workplace, PRAYER_SITE.temple)) {
     if (!world.has(entity, IdleStand)) return undefined;
     const oiled = holdsBlessingOil(world, entity) || templeHasOil(world, workplace);
     return { kind: oiled ? 'nobodyToBless' : 'noBlessingOil' };

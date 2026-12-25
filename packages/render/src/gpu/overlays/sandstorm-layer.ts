@@ -1,8 +1,9 @@
 import type { WorldSnapshot } from '@open-northland/sim';
 import { Container, Mesh, MeshGeometry, Shader, UniformGroup } from 'pixi.js';
 import type { Viewport } from '../../data/projection/index.js';
-import { type DrawnSandstorm, sandstormsOf, stormEllipse } from '../../data/scene/sandstorm.js';
+import { type DrawnSandstorm, sandAlphaOf, sandstormsOf, stormEllipse } from '../../data/scene/sandstorm.js';
 import type { ElevationField } from '../../data/terrain/index.js';
+import type { StormSand } from '../../data/weather/field.js';
 import { type GlslProgramSource, glProgramFor } from '../shaders/program-source.js';
 import { WeatherReach } from '../weather/weather-reach.js';
 import type { FogWashMask } from './fog-layer.js';
@@ -14,13 +15,9 @@ export interface SandstormFrame {
   readonly viewport: Viewport;
   /** Interpolated render clock (`tick + alpha`), so a pause holds the storm. */
   readonly renderTime: number;
-  /** Whether the weather is drawn, whose blown sand then fills the air over the storm. */
-  readonly weather: boolean;
+  /** The storms whose sand the drawn weather blows as well. */
+  readonly weatherStorms: readonly StormSand[];
 }
-
-/** The two quads' strength at a full storm, less where the weather's own sand blows as well. Tuned by eye. */
-const ALPHA = { ground: 0.8, air: 0.75 } as const;
-const ALPHA_UNDER_WEATHER = { ground: 0.6, air: 0.35 } as const;
 
 const QUAD_CORNERS = [-1, -1, 1, -1, 1, 1, -1, 1].map((corner) => corner * STORM_QUAD_REACH);
 const QUAD_INDICES = [0, 1, 2, 0, 2, 3];
@@ -96,7 +93,7 @@ export class SandstormLayer {
       at.x - at.radiusX * STORM_QUAD_REACH <= viewport.maxX &&
       y + at.radiusY * STORM_QUAD_REACH >= viewport.minY &&
       y - at.radiusY * STORM_QUAD_REACH <= viewport.maxY;
-    const strength = frame.weather ? ALPHA_UNDER_WEATHER : ALPHA;
+    const strength = sandAlphaOf(storm, frame.weatherStorms);
     for (const [sand, alpha] of [
       [quads.ground, strength.ground],
       [quads.air, strength.air],

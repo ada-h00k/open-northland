@@ -18,12 +18,12 @@ import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import type { SpatialGate } from '../../nav/node-circle.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { pileUnderEnemyTowers } from '../conflict/tower-reach.js';
-import type { SystemContext } from '../context.js';
+import type { ContentContext, SystemContext } from '../context.js';
 import { templeFuelSlotOf } from '../readviews/index.js';
 import { interactionCell, unclaimedGoodsAt } from '../settlers/targets/index.js';
 import { NodeBuckets } from '../spatial/nodes.js';
 import { type RankFrom, rankWalk } from '../spatial/walk-rank.js';
-import { accessibleStockAmounts, type SupplyTally } from '../stores/index.js';
+import { accessibleStockAmounts, mergedRecipeOf, recipeConsumes, type SupplyTally } from '../stores/index.js';
 import { SidedCandidates, sidesMatch } from './candidate-sides.js';
 import { type HaulSource, liftMayLieIn, nearestSourceByWalk, sourceDistance } from './walk-nearest.js';
 
@@ -128,7 +128,7 @@ export class ExternalQualityIndex {
     const { world, supply } = this;
     return lowestQualityGood(
       world,
-      this.ctx.content,
+      this.ctx,
       store,
       demanded,
       unclaimedGoodsAt(world, this.ctx, supply, store),
@@ -137,24 +137,28 @@ export class ExternalQualityIndex {
 }
 
 /** The lowest household-quality good `store` holds a unit of, among `demanded` when given and passing
- *  `accepts` when given; never a temple's oil, which its priests bless with. A min over `keys()` plus
- *  `get`: destructured entries would allocate a pair per stock line of every candidate. */
+ *  `accepts` when given; never a temple's oil, which its priests bless with, nor what a workshop works up.
+ *  A min over `keys()` plus `get`: destructured entries would allocate a pair per stock line of every
+ *  candidate. */
 function lowestQualityGood(
   world: World,
-  content: ContentSet,
+  ctx: ContentContext,
   store: Entity,
   demanded?: ReadonlySet<number>,
   accepts?: (goodType: number) => boolean,
 ): number | null {
   const amounts = accessibleStockAmounts(world, store);
   if (amounts === undefined) return null;
+  const { content } = ctx;
   const type = world.tryGet(store, Building)?.buildingType;
   const kept = type === undefined ? undefined : templeFuelSlotOf(content, type)?.goodType;
+  const inputs = mergedRecipeOf(world, ctx, store)?.inputs;
   let lowest: number | null = null;
   for (const goodType of amounts.keys()) {
     if ((amounts.get(goodType) ?? 0) <= 0 || (demanded !== undefined && !demanded.has(goodType))) continue;
     if (lowest !== null && goodType >= lowest) continue;
-    if (goodType === kept || contentIndex(content).goods.get(goodType)?.homeQuality === undefined) continue;
+    if (goodType === kept || recipeConsumes(inputs, goodType)) continue;
+    if (contentIndex(content).goods.get(goodType)?.homeQuality === undefined) continue;
     if (accepts === undefined || accepts(goodType)) lowest = goodType;
   }
   return lowest;
@@ -162,13 +166,16 @@ function lowestQualityGood(
 
 /** Whether a store may lend a household a quality good: any stocked store but a home, whose goods serve
  *  only its own residents. */
-function isQualitySource(world: World, content: ContentSet, e: Entity): boolean {
+function isQualitySource(world: World, ctx: ContentContext, e: Entity): boolean {
   if (!world.has(e, Stockpile) || !world.has(e, Position)) return false;
   const building = world.tryGet(e, Building);
-  if (building !== undefined && contentIndex(content).buildings.get(building.buildingType)?.kind === 'home') {
+  if (
+    building !== undefined &&
+    contentIndex(ctx.content).buildings.get(building.buildingType)?.kind === 'home'
+  ) {
     return false;
   }
-  return lowestQualityGood(world, content, e) !== null;
+  return lowestQualityGood(world, ctx, e) !== null;
 }
 
 /** A quality source's owner, captured so a withdrawal finds its side after the store is gone. */
@@ -201,7 +208,7 @@ class QualitySources {
       () => world.canonicalQuery(Stockpile, Position),
       {
         capture: (e) =>
-          isQualitySource(world, content, e)
+          isQualitySource(world, this, e)
             ? { owner: ownerOf(world, e), sharedWith: storeSharedWith(world, e) }
             : null,
         apply: (e, side) => {
@@ -246,7 +253,7 @@ class QualitySources {
     const held = this.list();
     const fresh = this.world
       .canonicalQuery(Stockpile, Position)
-      .filter((e) => isQualitySource(this.world, this.content, e));
+      .filter((e) => isQualitySource(this.world, this, e));
     const same = fresh.length === held.length && fresh.every((e, i) => e === held[i]);
     if (!same) return ['qualitySources disagree with a fresh store scan'];
     return sidesMatch(this.world, fresh, this.sides) ? [] : ['qualitySources hold a store on a stale side'];

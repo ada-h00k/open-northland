@@ -93,7 +93,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             '[[job:carrier|Tragarz]] zbiera Noszenie. Nie przyspiesza mu ono pracy, ale {{exp.carrierTrader}} dostaw otwiera [[job:trader|Kupca]].',
             'Kupiec zbiera Handel za każdą rozładowaną sztukę, ale Handel niczego nie zmienia.',
-            '[[job:priest|Kapłan]] zbiera doświadczenie, gdy błogosławi, ale niczego ono nie zmienia.',
+            'Doświadczenie [[job:priest|Kapłana]] niczego nie zmienia w błogosławieństwie. Liczy się tylko w [[building:work_pyramid|Piramidzie Seta]]: doświadczony Kapłan wydobywa z tej samej Oliwy więcej [[good:wrath_of_set|Gniewu Seta]].',
             '[[job:scout|Zwiadowca]], [[job:woman|Kobieta]] i dziecko nie zdobywają doświadczenia.',
             'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Musztra za monety daje doświadczenie w walce: [[article:exp-combat|Doświadczenie w walce]]. Wyjątek to doskonalenie zawodu w Szkole Bizantyjczyków: [[article:trades|Zawody i szkoła]].',
           ],

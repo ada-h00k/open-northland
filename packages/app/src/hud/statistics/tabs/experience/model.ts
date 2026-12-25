@@ -322,7 +322,11 @@ export function experienceRows(
       (source) => grown(stats, stats.history[POINT_FLOWS[source]].get(track.typeId)) / POINT_XP,
     );
     if (splitTotal(points) <= 0 && (working.length === 0 || severalTracks(content, track))) continue;
-    const pays = systems.experiencePaysIn(content, track.jobType);
+    const pays =
+      systems.experiencePaysIn(content, track.jobType) ||
+      working.some(
+        (person) => person.tribe !== null && systems.experiencePaysIn(content, track.jobType, person.tribe),
+      );
     rows.push({
       track: track.typeId,
       name: trackName(track, naming),

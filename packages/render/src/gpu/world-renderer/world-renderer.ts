@@ -43,7 +43,7 @@ import {
   type WindSway,
   windSway,
 } from '../../data/weather/climate.js';
-import type { WeatherField } from '../../data/weather/field.js';
+import type { StormSand, WeatherField } from '../../data/weather/field.js';
 import type { WeatherConditions } from '../../data/weather/types.js';
 import { GroundTone } from '../ground-foot/index.js';
 import { type GroundWave, GroundWaveLayer, type GroundWaveRows } from '../ground-waves/index.js';
@@ -128,6 +128,7 @@ import { WorldSites } from './world-sites.js';
 /** Screen px a quad may draw off the corners its batch last packed: a paletted quad's snap to the
  *  main camera's device grid and to an inset's, and the batch shader's rounding, half a px each. */
 const QUAD_SNAP_PX = 2;
+const NO_STORMS: readonly StormSand[] = [];
 
 /** Screen px past the sprite cull box's sides the tall landscape objects stay attached: a sideways pan
  *  attaches and detaches them, and rebuilds the depth bands for them, once per this much travel. */
@@ -803,7 +804,7 @@ export class WorldRenderer {
       elevation: this.elevation,
       viewport: weatherView.viewport,
       renderTime,
-      weather: this.weatherEnabled,
+      weatherStorms: (this.weatherEnabled ? this.weatherField?.storms : undefined) ?? NO_STORMS,
     });
     // An inset draws the world round its subject, wherever that stands, so it could show a member the
     // main view only holds off screen.

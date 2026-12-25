@@ -174,6 +174,8 @@ export interface ContentIndex {
   readonly hunterJobs: ReadonlySet<number>;
   readonly druidJobs: ReadonlySet<number>;
   readonly priestJobs: ReadonlySet<number>;
+  /** The goods that charge the houses that call storms. */
+  readonly stormCharges: ReadonlySet<number>;
   /** Catalog slug → typeId over the goods, buildings, jobs and tribes, first declaration wins: the join
    *  for a rule authored by name, such as the chest-contents table. */
   readonly goodTypeBySlug: ReadonlyMap<string, number>;
@@ -280,6 +282,7 @@ function buildIndex(content: ContentSet): ContentIndex {
     scoutJobs: roles.scout,
     druidJobs: roles.druid,
     priestJobs: roles.priest,
+    stormCharges: new Set(content.buildings.flatMap((b) => b.sandstorm?.chargeGood ?? [])),
     goodTypeBySlug: valueByKey(
       content.goods,
       (g) => g.id,

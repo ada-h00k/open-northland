@@ -60,6 +60,8 @@ const HOME = 1;
 /** A temple that burns its store of oil, which no household may take. */
 const TEMPLE = 2;
 const TEMPLE_OIL_CAPACITY = 5;
+/** A workshop that works oil up, so no household may take it either. */
+const OIL_WORKSHOP = 3;
 const JOB = 1;
 const TRIBE = 1;
 const SLEEP_ATOMIC = 8;
@@ -125,6 +127,19 @@ function content() {
           id: 'work_temple',
           kind: 'workplace',
           prayerSite: 'temple',
+          stock: [{ goodType: OIL, capacity: TEMPLE_OIL_CAPACITY }],
+        },
+        {
+          typeId: OIL_WORKSHOP,
+          id: 'work_oil',
+          kind: 'workplace',
+          recipes: [
+            {
+              inputs: [{ goodType: OIL, amount: 1 }],
+              outputs: [{ goodType: CROCKERY, amount: 1 }],
+              ticks: 20,
+            },
+          ],
           stock: [{ goodType: OIL, capacity: TEMPLE_OIL_CAPACITY }],
         },
       ],
@@ -458,12 +473,15 @@ describe('household quality goods', () => {
     );
   });
 
-  it("never offers a temple's oil, which its fire burns", () => {
+  it.each([
+    ["a temple's oil, which its fire burns", TEMPLE],
+    ["a workshop's oil, which its crew works up", OIL_WORKSHOP],
+  ])('never offers %s', (_, type) => {
     const { sim } = setup();
-    const temple = sim.world.create();
-    sim.world.add(temple, Position, { x: fx.fromInt(2), y: fx.fromInt(0) });
-    sim.world.add(temple, Building, { ...standingHouse(sim.content, TEMPLE, TRIBE), built: ONE, level: 0 });
-    sim.world.add(temple, Stockpile, { amounts: new Map([[OIL, TEMPLE_OIL_CAPACITY]]) });
+    const house = sim.world.create();
+    sim.world.add(house, Position, { x: fx.fromInt(2), y: fx.fromInt(0) });
+    sim.world.add(house, Building, { ...standingHouse(sim.content, type, TRIBE), built: ONE, level: 0 });
+    sim.world.add(house, Stockpile, { amounts: new Map([[OIL, TEMPLE_OIL_CAPACITY]]) });
     const index = new ExternalQualityIndex(sim.world, ctxOf(sim), undefined, collectSupplyTally(sim.world));
 
     expect(index.nearest({ hx: 0, hy: 0 }, undefined, new Set([OIL]), null, undefined)).toBeNull();

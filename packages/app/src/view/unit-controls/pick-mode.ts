@@ -41,11 +41,13 @@ export type PickMode =
   /** A barracks' rally flag: the next click on the ground plants it there. */
   | { readonly kind: 'rally-point'; readonly building: number }
   /** The sandstorm `building` has charged: the next click on the ground calls it there, `radius` map points
-   *  wide, and one with no fighter of `player` within `callRadius` of it leaves the storm armed. */
+   *  wide, and one with no fighter of `player` within `callRadius` of it leaves the storm armed. It takes a
+   *  charge of `chargeFull`. */
   | {
       readonly kind: 'sandstorm';
       readonly building: number;
       readonly player: number;
+      readonly chargeFull: number;
       readonly radius: number;
       readonly callRadius: number;
     }

@@ -922,7 +922,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "La [[building:work_pyramid|Piramide di Seth]] è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. La sblocca il primo [[job:priest|Sacerdote]], e solo un [[job:druid|Druido]] esperto può diventarlo.",
+            "La [[building:work_pyramid|Piramide di Seth]] è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. Si sblocca quando un solo [[job:druid|Druido]] ha svolto {{storm.works}} lavori e c'è già un primo [[job:priest|Sacerdote]].",
             "Ci lavorano {{storm.priests}} Sacerdoti e un trasportatore. Un Sacerdote brucia {{storm.oil}} [[good:holy_oil|Olio]] alla volta e aumenta l'[[good:wrath_of_set|Ira di Seth]] del {{storm.step}}%. Un Sacerdote più esperto ottiene di più dallo stesso Olio.",
             'Quando la carica è piena, i Sacerdoti smettono di bruciare Olio.',
           ],

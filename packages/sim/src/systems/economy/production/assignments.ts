@@ -11,7 +11,7 @@ import { ONE } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { religionAllowsClip } from '../../lifecycle/needs/religion.js';
-import { settlerMeetsNeed } from '../../progression/index.js';
+import { makerMeetsNeed } from '../../progression/index.js';
 import { emptyNeedSubject, needSubjectInto } from '../../progression/need-subject.js';
 import { atomicClip, clipClockAt } from '../../readviews/animations.js';
 import { settlerIdentity } from '../../readviews/index.js';
@@ -158,13 +158,7 @@ function leftOpenTo(
   const owner = cycle.operator;
   if (owner === null || !worksAt(world, ctx, building, owner)) return true;
   if (mayCraft(world, ctx, owner, cycle, batchTick, probe)) return false;
-  return settlerMeetsNeed(
-    world,
-    ctx,
-    needSubjectInto(world, operator, subjectScratch),
-    'good',
-    cycle.goodType,
-  );
+  return makerMeetsNeed(world, ctx, needSubjectInto(world, operator, subjectScratch), cycle.goodType);
 }
 
 /** The need subject {@link leftOpenTo} reads, rewritten per call. */

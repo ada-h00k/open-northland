@@ -103,7 +103,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             "[[job:carrier|Carriers]] build up Carrying. It doesn't speed up their work, but {{exp.carrierTrader}} deliveries open the [[job:trader|Merchant]].",
             'Merchants build up Trade for each piece unloaded, but Trade changes nothing.',
-            '[[job:priest|Priests]] gain experience as they bless, but it changes nothing.',
+            "A [[job:priest|Priest]]'s experience changes nothing in a blessing. It pays only in the [[building:work_pyramid|Pyramid of Set]], where an experienced Priest gets more of the [[good:wrath_of_set|Wrath of Set]] out of the same Oil.",
             '[[job:scout|Scouts]], [[job:woman|Women]] and children gain no experience.',
             'Planting, watering, the [[building:school|School]] and training in the [[building:barracks|Barracks]] give no experience. The coin drill gives combat experience: [[article:exp-combat|Combat Experience]]. The exception is honing a trade at the Byzantine School: [[article:trades|Professions and School]].',
           ],

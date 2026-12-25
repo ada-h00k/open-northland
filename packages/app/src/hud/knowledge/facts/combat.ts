@@ -45,6 +45,7 @@ import {
   type Fact,
   type FactReader,
   type FactValue,
+  goodNeedOf,
   goodTypeOf,
   oneDecimal,
   PERCENT,
@@ -544,6 +545,11 @@ export const STORM_FACTS: Readonly<Record<string, Fact>> = {
   'storm.priests': whole(
     (base) => stormHouse(base)?.workers.find((post) => post.jobType === JOB_PRIEST)?.count,
   ),
+  // The works of one druid that open the charge, and with it the house.
+  'storm.works': whole((base) => {
+    const charge = stormPower(base)?.chargeGood;
+    return charge === undefined ? undefined : goodNeedOf(base, charge);
+  }),
   'storm.oil': whole((base) => stormBatch(base)?.recipe.inputs[0]?.amount),
   'storm.step': whole((base) => {
     const batch = stormBatch(base);

@@ -13,6 +13,7 @@ const SOLDIER_JOB = 31;
 const CIVILIAN_JOB = 6;
 const RADIUS = 30;
 const CALL_RADIUS = 8;
+const CHARGE_FULL = 25;
 const SOLDIER_NODE = { hx: 20, hy: 20 };
 /** Near enough to the soldier, and by the civilian alone though the storm would still reach the soldier. */
 const REACHED = { col: 26, row: 20 };
@@ -59,7 +60,14 @@ it('calls the storm where an own fighter is in reach, and stays armed where only
   const press = () =>
     pick.handleMouseDown({ clientX: 0, clientY: 0, button: 0, shiftKey: false } as MouseEvent);
 
-  pick.arm({ kind: 'sandstorm', building: PYRAMID, player: PLAYER, radius: RADIUS, callRadius: CALL_RADIUS });
+  pick.arm({
+    kind: 'sandstorm',
+    building: PYRAMID,
+    player: PLAYER,
+    chargeFull: CHARGE_FULL,
+    radius: RADIUS,
+    callRadius: CALL_RADIUS,
+  });
   expect(pick.stormRings(0, 0).map((ring) => ring.kind)).toEqual(['stormReach', 'stormRefused']);
   expect(press()).toBe('missed');
   expect([pick.isArmed(), cues, called]).toEqual([true, ['fail'], []]);

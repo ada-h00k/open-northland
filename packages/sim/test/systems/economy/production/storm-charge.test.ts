@@ -1,9 +1,15 @@
 import type { ContentSet, SandstormPower } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Production, Stockpile, StormCharge } from '../../../../src/components/index.js';
+import {
+  IdleStand,
+  JobAssignment,
+  Production,
+  Stockpile,
+  StormCharge,
+} from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { testContent } from '../../../fixtures/content.js';
-import { CYCLE_TICKS, PLANK, SAWMILL, sawmill, WOOD } from './system/support.js';
+import { CARPENTER, CYCLE_TICKS, PLANK, SAWMILL, sawmill, spawnSettler, WOOD } from './system/support.js';
 
 const POWER: SandstormPower = {
   chargeGood: PLANK,
@@ -43,6 +49,33 @@ describe("a sandstorm's charge", () => {
     sim.world.remove(mill, StormCharge);
     sim.run(LONG_ENOUGH);
     expect(sim.world.get(mill, StormCharge).amount).toBe(POWER.chargeFull);
+  });
+
+  it('asks no works of its makers, though the good asks them of an ordinary workshop', () => {
+    const chargedBy = (content: ContentSet): number => {
+      const sim = new Simulation({ seed: 1, content });
+      const { mill } = sawmill(sim, [[WOOD, LOGS]], false);
+      sim.world.add(spawnSettler(sim, CARPENTER, 0, 0), JobAssignment, { workplace: mill });
+      sim.run(LONG_ENOUGH);
+      return LOGS - (sim.world.get(mill, Stockpile).amounts.get(WOOD) ?? 0);
+    };
+    expect(chargedBy(stormContent())).toBe(POWER.chargeFull);
+    expect(chargedBy(testContent())).toBe(0);
+  });
+
+  it("states a priest's work there, never a temple's blessing", () => {
+    const base = stormContent();
+    const content: ContentSet = {
+      ...base,
+      jobs: base.jobs.map((job) => (job.typeId === CARPENTER ? { ...job, id: 'priest' } : job)),
+    };
+    const sim = new Simulation({ seed: 1, content });
+    const { mill, worker } = sawmill(sim, []);
+    if (worker === null) throw new Error('the mill has no worker');
+    sim.world.add(worker, IdleStand, { standing: true });
+    expect(sim.workStatus(worker)).toMatchObject({ kind: 'waitingInput' });
+    sim.world.add(mill, StormCharge, { amount: POWER.chargeFull });
+    expect(sim.workStatus(worker)).toEqual({ kind: 'stormCharged' });
   });
 
   it('takes a last batch that overfills it, so it never stops short of full', () => {

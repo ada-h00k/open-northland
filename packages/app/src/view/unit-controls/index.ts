@@ -29,7 +29,7 @@ import {
 } from '@open-northland/world-view/picking';
 import type { ActionOrderId } from '../../hud/action-ring/index.js';
 import { entityAnchor } from '../projections/entity-anchor.js';
-import { memoBySnapshot, rangeRingsOf } from '../projections/index.js';
+import { memoBySnapshot, rangeRingsOf, stormStillReady } from '../projections/index.js';
 import { type ChestContentsNaming, chestContentsLabel } from './action-hint/chest-contents.js';
 import { createActionHint } from './action-hint/controller.js';
 import { createHintLabel, type HintLine, hintLine } from './action-hint/label.js';
@@ -268,7 +268,15 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     const player = house === undefined ? undefined : ownerPlayerOf(house);
     const power = opts.content.buildings.find((each) => each.typeId === type)?.sandstorm;
     if (power === undefined || player === undefined) return;
-    pickMode.arm({ kind: 'sandstorm', building, player, radius: power.radius, callRadius: power.callRadius });
+    const { chargeFull, radius, callRadius } = power;
+    pickMode.arm({ kind: 'sandstorm', building, player, chargeFull, radius, callRadius });
+  };
+
+  /** The aiming of a storm ends with its house or the charge it held, which the sim would refuse. */
+  const dropLostStorm = (snapshot: WorldSnapshot): void => {
+    const mode = pickMode.armed();
+    if (mode?.kind !== 'sandstorm') return;
+    if (!stormStillReady(snapshot, mode.player, mode.building, mode.chargeFull)) pickMode.cancel();
   };
 
   const clickHits = createClickHits({
@@ -848,6 +856,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     },
     tick: (snapshot) => {
       dropGoneMembers(snapshot);
+      dropLostStorm(snapshot);
       orders.refresh();
       chrome.panel().tick(snapshot);
       chrome.refreshWindows();

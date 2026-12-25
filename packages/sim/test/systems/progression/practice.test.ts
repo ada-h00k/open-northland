@@ -13,8 +13,10 @@ import { exportSaveGame, restoreSimulation, Simulation } from '../../../src/inde
 import {
   EXPERIENCE_MASTERY_XP,
   experienceBonusTenths,
+  experiencePaysIn,
   experiencePercent,
   experiencePercentWithPractice,
+  isPractisableTrade,
   jobExperiencePercent,
   OUTPUT_TENTHS_PER_UNIT,
   PRACTICE_CAP_PCT,
@@ -323,5 +325,28 @@ describe('practice in the work-efficiency experience', () => {
     const novice = harvestStrokesPerUnit(sim.world, ctxOf(sim), cutter, WOOD_GOOD);
     setPractice(sim, cutter, WOODCUTTER, practiceCapPoints(STANDARD_PACE));
     expect(harvestStrokesPerUnit(sim.world, ctxOf(sim), cutter, WOOD_GOOD)).toBeLessThan(novice);
+  });
+});
+
+describe('experiencePaysIn', () => {
+  it("pays a priest only in a nation with a house he crafts in, and never opens the school's practice", () => {
+    const base = practiceContent();
+    const mills = base.buildings.flatMap((b) =>
+      b.workers.some((post) => post.jobType === CARPENTER) ? [b.typeId] : [],
+    );
+    const housesOf = (house: number[]) => ({ house, job: [], good: [] });
+    const content = {
+      ...base,
+      jobs: base.jobs.map((job) => (job.typeId === CARPENTER ? { ...job, id: 'priest' } : job)),
+      tribes: base.tribes.map((tribe) => {
+        if (tribe.typeId === PRACTICE_TRIBE) return { ...tribe, permissions: housesOf(mills) };
+        return tribe.typeId === PLAIN_TRIBE ? { ...tribe, permissions: housesOf([]) } : tribe;
+      }),
+    };
+    expect(experiencePaysIn(content, CARPENTER, PRACTICE_TRIBE)).toBe(true);
+    expect(experiencePaysIn(content, CARPENTER, PLAIN_TRIBE)).toBe(false);
+    expect(experiencePaysIn(content, CARPENTER)).toBe(false);
+    expect(isPractisableTrade(content, CARPENTER)).toBe(false);
+    expect(isPractisableTrade(base, CARPENTER)).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { STORM_SETTLE_SECONDS, sandstormsOf } from '../../../src/data/scene/sandstorm.js';
+import { STORM_SETTLE_SECONDS, sandAlphaOf, sandstormsOf } from '../../../src/data/scene/sandstorm.js';
 import { buildWeatherField, weatherAmountAt, withStormSand } from '../../../src/data/weather/field.js';
 
 const START = 100;
@@ -39,6 +39,20 @@ describe('sandstormsOf', () => {
     expect(blownIn(START)).toBeLessThan(blownIn((START + FULL) / 2));
     expect(blownIn((START + FULL) / 2)).toBeLessThan(blownIn(FULL));
     expect(blownIn(FULL)).toBeCloseTo(1);
+  });
+});
+
+describe('sandAlphaOf', () => {
+  it('draws a storm paler only as far as the weather blows its own sand', () => {
+    const at = { hx: STORM.hx, hy: STORM.hy, radius: STORM.radius, core: 0.5 };
+    const alone = sandAlphaOf(STORM, []);
+    expect(sandAlphaOf(STORM, [{ ...at, hx: at.hx + 40, strength: 1 }])).toEqual(alone);
+    const half = sandAlphaOf(STORM, [{ ...at, strength: 0.5 }]);
+    const full = sandAlphaOf(STORM, [{ ...at, strength: 1 }]);
+    for (const layer of ['ground', 'air'] as const) {
+      expect(half[layer]).toBeLessThan(alone[layer]);
+      expect(full[layer]).toBeLessThan(half[layer]);
+    }
   });
 });
 

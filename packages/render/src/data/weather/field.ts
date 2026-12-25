@@ -22,6 +22,8 @@ export interface WeatherField {
   readonly any: boolean;
   /** 0..1 snow the ground keeps whatever falls: a winter game's lying snow. Absent is none. */
   readonly lyingSnow?: number;
+  /** The sandstorms whose sand it blows. Absent is none. */
+  readonly storms?: readonly StormSand[];
 }
 
 const kindIndex = (kind: WeatherKind): number => WEATHER_KINDS.indexOf(kind);
@@ -125,7 +127,7 @@ export function withStormSand(field: WeatherField, storms: readonly StormSand[])
       }
     }
   }
-  return { ...field, amounts, any: field.any || storms.some((storm) => storm.strength > 0) };
+  return { ...field, amounts, storms, any: field.any || storms.some((storm) => storm.strength > 0) };
 }
 
 /** An inclusive rectangle of sectors. */

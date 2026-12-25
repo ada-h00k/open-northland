@@ -71,6 +71,11 @@ export function goodTypeOf(base: KnowledgeBase, good: string): number | undefine
   return base.content.goods.find((row) => row.id === good)?.typeId;
 }
 
+/** The works on its track that open `goodType`; undefined where none are asked. */
+export function goodNeedOf(base: KnowledgeBase, goodType: number): number | undefined {
+  return base.goodRequirements.get(goodType)?.find((row) => row.route === 'need')?.amount;
+}
+
 /** How many of `input` one `good` is made from. */
 export function recipeAmountOf(base: KnowledgeBase, good: string, input: string): number | undefined {
   const goodType = goodTypeOf(base, input);

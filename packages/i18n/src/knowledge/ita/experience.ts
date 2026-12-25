@@ -103,7 +103,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'I [[job:carrier|trasportatori]] accumulano Trasporto. Non velocizza il loro lavoro, ma {{exp.carrierTrader}} consegne sbloccano il [[job:trader|mercante]].',
             'I mercanti accumulano Commercio per ogni pezzo scaricato, ma il Commercio non cambia nulla.',
-            'I [[job:priest|sacerdoti]] accumulano esperienza benedicendo, ma non cambia nulla.',
+            "L'esperienza di un [[job:priest|sacerdote]] non cambia nulla nella benedizione. Conta solo nella [[building:work_pyramid|Piramide di Seth]]: un sacerdote esperto ricava più [[good:wrath_of_set|Ira di Seth]] dallo stesso Olio.",
             'Gli [[job:scout|esploratori]], le [[job:woman|donne]] e i bambini non guadagnano esperienza.',
             "Piantare, annaffiare, la [[building:school|scuola]] e l'addestramento in [[building:barracks|caserma]] non danno esperienza. L'esercitazione a monete dà esperienza di combattimento: [[article:exp-combat|Esperienza di combattimento]]. L'eccezione è affinare un mestiere alla Scuola dei Bizantini: [[article:trades|Professioni e scuola]].",
           ],

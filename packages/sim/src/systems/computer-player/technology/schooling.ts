@@ -26,10 +26,10 @@ import { unclaimedSeats } from '../../orders/training-seats.js';
 import {
   goodEnabled,
   jobEnabled,
+  makerMeetsNeed,
   neededRepeats,
   needSubjectOf,
   requirementRepeats,
-  settlerMeetsNeed,
 } from '../../progression/index.js';
 import { type DiscoveryGate, technologyTable } from './requirements.js';
 
@@ -167,7 +167,7 @@ export class Schooling {
     let bestMissing = 0;
     for (const good of recipes.keys()) {
       if (productionCountOf(selection, good) <= 0) continue;
-      if (settlerMeetsNeed(world, ctx, subject, 'good', good)) return undefined;
+      if (makerMeetsNeed(world, ctx, subject, good)) return undefined;
       const gate = goods.get(good);
       if (gate === undefined || gate.school === null || !goodEnabled(world, ctx, player, tribe, good))
         continue;

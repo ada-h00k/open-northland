@@ -903,7 +903,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'The [[building:work_pyramid|Pyramid of Set]] is the last Egyptian building, and a player can own only one. The first [[job:priest|Priest]] opens it, and only an experienced [[job:druid|Druid]] can become a Priest.',
+            'The [[building:work_pyramid|Pyramid of Set]] is the last Egyptian building, and a player can own only one. It opens once one [[job:druid|Druid]] has done {{storm.works}} works, and the settlement needs its first [[job:priest|Priest]] as well.',
             '{{storm.priests}} Priests and a carrier work there. A Priest burns {{storm.oil}} [[good:holy_oil|Oil]] at a time and raises the [[good:wrath_of_set|Wrath of Set]] by {{storm.step}}%. A more experienced Priest gets more out of the same Oil.',
             'Once the charge is full, the Priests stop burning Oil.',
           ],

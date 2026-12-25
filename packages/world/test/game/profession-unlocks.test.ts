@@ -6,7 +6,7 @@ const STANDARD_LEARNING = components.STANDARD_RULE_FACTOR;
 /** A learning slowdown a host may pick. */
 const TRIPLE_LEARNING = 3;
 
-/** The details panel's product filter - the app-side mirror of the sim's `settlerMeetsNeed`
+/** The details panel's product filter - the app-side mirror of the sim's `makerMeetsNeed`
  *  `needforgood` reading (same rows, same repeats arithmetic). */
 describe('unmetGoodRequirement', () => {
   const COLLECTOR = 8;
@@ -54,6 +54,7 @@ describe('unmetGoodRequirement', () => {
       { typeId: COLLECTOR, id: 'collector', allowedAtomics: [], forbiddenAtomics: [] },
       { typeId: CARPENTER, id: 'joiner', allowedAtomics: [], forbiddenAtomics: [] },
     ],
+    buildings: [],
   };
 
   it('gates a needforgood ware by repeats, and the toggle frees every good (no carve-out)', () => {
@@ -63,6 +64,23 @@ describe('unmetGoodRequirement', () => {
     expect(unmet(99, SWORD_GOOD)).toEqual({ current: 9, required: 10, experienceTypes: [WOOD_TRACK] });
     expect(unmet(100, SWORD_GOOD)).toBeNull();
     expect(unmet(0, SWORD_GOOD, null)).toBeNull(); // goods are civilian
+  });
+
+  it("asks no works for the charge of a storm's house", () => {
+    const sandstorm = {
+      chargeGood: SWORD_GOOD,
+      chargeFull: 25,
+      radius: 60,
+      coreRadius: 30,
+      callRadius: 10,
+      gatherSeconds: 8,
+      seconds: 60,
+      walkPacePct: 50,
+      attackPacePct: 50,
+      shotLossPct: 50,
+    };
+    const stormy = { ...content, buildings: [{ sandstorm }] };
+    expect(unmetGoodRequirement(stormy, STANDARD_LEARNING, 1, new Map(), SWORD_GOOD)).toBeNull();
   });
 
   it('multiplies the threshold by the learning slowdown, as the sim does', () => {

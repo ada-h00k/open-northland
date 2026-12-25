@@ -76,20 +76,32 @@ export function practisedPoints(
 
 /**
  * Whether experience in `jobType` speeds its work or adds to its output: a trade with an experience track
- * that crafts, gathers, farms, fishes or builds. Not carriers, fighters, hunters, traders, priests or scouts,
- * whose skill no work reads.
+ * that crafts, gathers, farms, fishes or builds. Not carriers, fighters, hunters, traders or scouts, whose
+ * skill no work reads, nor a priest, whose blessing reads none, but where `tribe` has a house he crafts in.
  */
-export function experiencePaysIn(content: ContentSet, jobType: number): boolean {
+export function experiencePaysIn(content: ContentSet, jobType: number, tribe?: number): boolean {
+  if (isPriestJob(content, jobType) && (tribe === undefined || !craftsInNation(content, tribe, jobType)))
+    return false;
   if (
     isCarrierJob({ content }, jobType) ||
     isFighterJob(content, jobType) ||
     isHunterJob(content, jobType) ||
     isTraderJob(content, jobType) ||
-    isPriestJob(content, jobType) ||
     isScoutJob(content, jobType)
   )
     return false;
   return content.jobExperience.some((track) => track.jobType === jobType);
+}
+
+/** Whether some house `tribe` may raise has a recipe `jobType` works. */
+function craftsInNation(content: ContentSet, tribe: number, jobType: number): boolean {
+  const index = contentIndex(content);
+  const houses = index.tribes.get(tribe)?.permissions?.house;
+  for (const [building, jobs] of index.operatorJobsByBuilding) {
+    if (!jobs.has(jobType) || (index.recipeByProductByBuilding.get(building)?.size ?? 0) === 0) continue;
+    if (houses?.includes(building) ?? true) return true;
+  }
+  return false;
 }
 
 /** Whether practice in `jobType` buys anything: a trade {@link experiencePaysIn}, but a druid's. Our rule. */

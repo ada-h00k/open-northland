@@ -1,6 +1,7 @@
 import { type EntitySnapshot, entitiesWith, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
-import { smoothstep } from '../math.js';
+import { lerp, smoothstep } from '../math.js';
 import { halfCellToScreenX, halfCellToScreenY, TILE_HALF_H, TILE_HALF_W } from '../projection/index.js';
+import type { StormSand } from '../weather/field.js';
 
 /** Game seconds a storm takes to settle before it ends. Tuned by eye. */
 export const STORM_SETTLE_SECONDS = 4;
@@ -80,6 +81,28 @@ export function sandstormsOf(snapshot: WorldSnapshot, renderTime: number): reado
     if (storm !== null) storms.push(storm);
   }
   return storms;
+}
+
+/** How strongly a storm's sand on the ground and in the air is drawn at full strength, less where the
+ *  weather's own sand blows as well. Tuned by eye. */
+export interface SandAlpha {
+  readonly ground: number;
+  readonly air: number;
+}
+const SAND_ALPHA: SandAlpha = { ground: 0.8, air: 0.75 };
+const SAND_ALPHA_UNDER_WEATHER: SandAlpha = { ground: 0.6, air: 0.35 };
+
+/** The {@link SandAlpha} of `storm` while the weather blows the sand of `weatherStorms`: a storm the weather
+ *  leaves out, as one whose centre lies out of sight, keeps its full own. */
+export function sandAlphaOf(
+  storm: Pick<DrawnSandstorm, 'hx' | 'hy'>,
+  weatherStorms: readonly StormSand[],
+): SandAlpha {
+  const blown = weatherStorms.find(({ hx, hy }) => hx === storm.hx && hy === storm.hy)?.strength ?? 0;
+  return {
+    ground: lerp(SAND_ALPHA.ground, SAND_ALPHA_UNDER_WEATHER.ground, blown),
+    air: lerp(SAND_ALPHA.air, SAND_ALPHA_UNDER_WEATHER.air, blown),
+  };
 }
 
 /** A storm's ground ellipse in world px, its centre unlifted. */
