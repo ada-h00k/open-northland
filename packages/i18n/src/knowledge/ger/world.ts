@@ -551,7 +551,7 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            'Der Jäger trägt das ganze Tier zur Hütte und zerlegt es erst dort in {{hut.meat}} [[good:meat|Fleisch]] und {{hut.leather}} [[good:leather|Leder]]. Erfahrung und Werkzeug bringen ihm mehr, wie einem Handwerker.',
+            'Der Jäger trägt das ganze Tier zur Hütte und zerlegt es erst dort in {{hut.meat}} [[good:meat|Fleisch]] und {{hut.leather}} [[good:leather|Leder]]. Erfahrung und Werkzeug bringen ihm mehr, wie einem Handwerker. Ist in der Hütte kein Platz mehr für Fleisch oder Leder, tragen die Jäger es in ein Lager. Ist auch dort kein Platz, geht der Überschuss verloren und die Jagd geht weiter.',
             'Der Jäger sucht {{hut.near}}-{{hut.far}} Hexfelder vom Eingang der Hütte und mindestens {{hut.clearance}} Hexfelder von Gebäuden entfernt nach Fährten. Wächst die Siedlung um die Hütte herum, gehen die Jäger weiter und finden weniger Wild, mittendrin etwa {{hut.townPace}} % der üblichen Menge. Am besten baust du die Hütte am Rand.',
             'Gibst du dem Jäger eine Arbeitsflagge, sucht er rund um sie nach Fährten.',
             'Alle deine Hütten teilen sich das Wild. Jeder weitere Jäger bringt weniger dazu, ab dem {{hut.pastLast}}. kommt nichts mehr hinzu.',

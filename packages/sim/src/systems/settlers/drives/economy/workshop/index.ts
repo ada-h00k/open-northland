@@ -6,10 +6,12 @@ import {
   Owner,
   ownerOf,
   Resting,
+  setStockAmount,
 } from '../../../../../components/index.js';
 import { mergeRecipes } from '../../../../../core/content-index/production.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import { groundDistance, workplaceHuntingGround } from '../../../../conflict/hunting/index.js';
+import type { SystemContext } from '../../../../context.js';
 import { hunterHouseOf } from '../../../../economy/house-game.js';
 import {
   claimProductionCycle,
@@ -31,6 +33,7 @@ import {
   mergedRecipeOf,
   presentOperatorsInto,
   type StaffedScratch,
+  stockCapacity,
 } from '../../../../stores/index.js';
 import { type WorkshopWorkforce, workshopWorkforce } from '../../../../stores/workshop-workforce.js';
 import { carryCapacityOf } from '../../../../vehicles/hauling-cart.js';
@@ -314,8 +317,9 @@ export function planProducer(
 
 /**
  * The indoor half of a hunter's round at the hunters' house he is posted at: dress a body on the shelf, carry
- * out a ware whose full shelf stops the dressing, or fetch a body lying dropped somewhere. False with none of
- * it to do, which leaves him to his kill and the hunt. Unlike a craftsman he carries no other ware out.
+ * out a ware whose full shelf stops the dressing, or with no store to take it throw its surplus away, or fetch
+ * a body lying dropped somewhere. False with none of it to do, which leaves him to his kill and the hunt. Unlike
+ * a craftsman he carries no other ware out.
  */
 export function planHunterHouse(
   plan: PlannerContext,
@@ -343,12 +347,28 @@ export function planHunterHouse(
     walkPickupBatch(plan, house, blocked);
     return true;
   }
+  if (throwSurplusAway(world, ctx, house, recipe)) {
+    holdInsideWorkplace(plan, house, seats, idle);
+    return true;
+  }
   const dropped = nearestMissingInputSource(plan, house, recipe, {
     restockToCapacity: false,
     inbound: (good) => seatClaims.inboundOf(plan, house, good),
   });
   if (dropped === null || !liesInHuntingGround(plan, house, dropped.store)) return false;
   routeToInputSource(plan, house, dropped, seatClaims);
+  return true;
+}
+
+/** Make room for one more batch on each full shelf that stops `house`, as long as another ware of its `recipe`
+ *  has room: a ware nobody has a place for costs him no hunt for the other (our rule). Whether he did. */
+function throwSurplusAway(world: World, ctx: SystemContext, house: Entity, recipe: Recipe): boolean {
+  const full = shelfBlockedOutputs(world, ctx, house);
+  if (full.length === 0 || full.length >= recipe.outputs.length) return false;
+  for (const { goodType, amount } of recipe.outputs) {
+    if (!full.includes(goodType)) continue;
+    setStockAmount(world, house, goodType, Math.max(0, stockCapacity(world, ctx, house, goodType) - amount));
+  }
   return true;
 }
 
