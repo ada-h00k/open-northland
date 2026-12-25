@@ -31,7 +31,7 @@ const BESIDE_ALONG_ROW = 1;
 /** How far off its straight line, in pixels, a walk may stray rather than turn. Authored: on a slant between
  *  two directions of the lattice a man walks legs of several steps instead of turning at every one. */
 const STRAY_PX = 57;
-/** What walking through a friend who stands on a node costs: worth a step round him, not a long way. */
+/** What walking through a friend who stands on a node costs: worth a step round him, not a long way. Authored. */
 const STANDING_FRIEND = 10;
 
 /** More than any step costs with every penalty at its most, 120 on the roughest ground a map may hold
@@ -126,6 +126,7 @@ export class MarchLanes {
     cost.fill(UNREACHED, 0, count);
     settled.fill(0, 0, count);
     this.ways.fill(0, 0, count);
+    this.met.clear();
     head.fill(NONE);
     cost[goal] = 0;
     head[0] = goal;
@@ -191,21 +192,38 @@ export class MarchLanes {
    * straight line with few turns.
    */
   walk(from: number): number[] {
-    const { marked } = this;
-    const left = this.hugging(from, -1);
-    const right = this.hugging(from, 1);
+    const { marked, met } = this;
+    const left: Hugging = { path: [from], heading: NONE };
+    const right: Hugging = { path: [from], heading: NONE };
+    // From a node an earlier walk had to pass, that walk goes on for this one too.
+    while (!met.has(endOf(left)) || endOf(left) !== endOf(right)) {
+      const further = this.costOf(endOf(left)) > this.costOf(endOf(right)) ? left : right;
+      if (this.costOf(endOf(further)) === 0 || !this.hug(further, further === left ? -1 : 1)) break;
+    }
     this.mark += 1;
-    for (const node of left) marked[node] = this.mark;
+    for (const node of left.path) marked[node] = this.mark;
     const path = [from];
+    const joints: number[] = [];
     this.heading = NONE;
     let at = from;
-    for (let i = 1; i < right.length; i++) {
-      const through = right[i];
+    for (let i = 1; i < right.path.length; i++) {
+      const through = right.path[i];
       if (through === undefined || marked[through] !== this.mark) continue;
       at = this.straight(at, through, path);
+      joints.push(path.length - 1);
+    }
+    const earlier = met.get(at);
+    if (earlier !== undefined)
+      for (let i = earlier.at + 1; i < earlier.path.length; i++) path.push(earlier.path[i] ?? at);
+    for (const joint of joints) {
+      const node = path[joint] ?? at;
+      if (!met.has(node)) met.set(node, { path, at: joint });
     }
     return path;
   }
+
+  /** The nodes the walks of the last search had to pass, each with a walk through it and its place there. */
+  private readonly met = new Map<number, { readonly path: readonly number[]; readonly at: number }>();
 
   /** The step the walk under way took last. */
   private heading = NONE;
@@ -227,32 +245,31 @@ export class MarchLanes {
     return ways;
   }
 
-  /** The quickest walk that keeps furthest to one side, -1 for the left and 1 for the right. */
-  private hugging(from: number, side: -1 | 1): number[] {
+  /** Take the quickest walk that keeps furthest to one side, -1 for the left and 1 for the right, on to the
+   *  next node an earlier walk had to pass, or to the goal. False when no step leads on. */
+  private hug(walk: Hugging, side: -1 | 1): boolean {
     const { steps } = this.strip;
-    const path = [from];
-    let at = from;
-    let heading = NONE;
-    while ((this.cost[at] ?? 0) > 0) {
+    let at = endOf(walk);
+    do {
       const ways = this.waysFrom(at);
-      if (ways === 0) break;
-      if (heading === NONE) heading = middleClock(ways);
+      if (ways === 0) return false;
+      if (walk.heading === NONE) walk.heading = middleClock(ways);
       let best = NONE;
       let bestTurn = 0;
       for (let step = 0; step < STEP_KINDS; step++) {
         if ((ways & (1 << step)) === 0) continue;
         // Turns count clockwise from straight back round to straight back, so ahead sits in the middle.
-        const turn = ((CLOCK_OF[step] ?? 0) - heading + STEP_KINDS + STEP_KINDS / 2) % STEP_KINDS;
+        const turn = ((CLOCK_OF[step] ?? 0) - walk.heading + STEP_KINDS + STEP_KINDS / 2) % STEP_KINDS;
         if (best === NONE || (turn - bestTurn) * side > 0) {
           best = step;
           bestTurn = turn;
         }
       }
-      heading = CLOCK_OF[best] ?? 0;
+      walk.heading = CLOCK_OF[best] ?? 0;
       at = steps[at * STEP_KINDS + best] ?? NO_LOCAL;
-      path.push(at);
-    }
-    return path;
+      walk.path.push(at);
+    } while (this.costOf(at) > 0 && !this.met.has(at));
+    return true;
   }
 
   /** Walk quickest steps from `from` to `to` onto `path`: on in one direction until it strays from the line
@@ -311,6 +328,16 @@ export class MarchLanes {
       beside[next] = Math.max(beside[next] ?? 0, along ? BESIDE_ALONG_ROW : BESIDE_ACROSS_ROWS);
     }
   }
+}
+
+/** A quickest walk under way that keeps to one side, and the clock place of its last step. */
+interface Hugging {
+  readonly path: number[];
+  heading: number;
+}
+
+function endOf(walk: Hugging): number {
+  return walk.path.at(-1) ?? NO_LOCAL;
 }
 
 /** The place in the clockwise round of the middle one of a node's quickest steps, which lie side by side. */
