@@ -105,7 +105,7 @@ export function workerOpening(
   const posts = workerPostsOf(ctx.content, b.buildingType);
   for (const jobType of jobPriority) {
     if (!offered.has(jobType)) continue;
-    // A class's post takes only a man of that class; any other trade's, a man without one.
+    // A class's post takes only a man of that class or of one that shares its posts; any other, a man without.
     const post = posts.find((each) => takesPost(ctx.content, each, jobType, query.armedClass));
     if (post === undefined) {
       refuse('garrison', jobType);
@@ -143,8 +143,8 @@ export function workerOpening(
 /**
  * Whether a garrison post admits the querying settler. A fighter's post - the towers' `logicworker 40 3` /
  * `41 3` short/long-bow posts, a soldier's with his bow - is manned, not trained into: it takes only a
- * settler who already fights with exactly that weapon ({@link takesPost}), since taking up a weapon good is
- * what sets a soldier's class. A soldier likewise takes no post but his own trade's: any other trade would
+ * settler who already fights as its class or as one that shares its posts ({@link takesPost}), since taking
+ * up a weapon good is what sets a soldier's class. A soldier likewise takes no post but his own trade's: any other trade would
  * disarm him (`applyTradeChange`). Authored: the readable data says only that the posts exist, not who
  * may take one.
  */

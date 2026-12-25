@@ -70,13 +70,16 @@ describe('the sword a recruit of a viking seat shops for first', () => {
     });
   }
 
-  /** The order a decision leaves standing with `field` men, `swords` short ones in store and the goods the
-   *  seat's workshops take. */
-  function decided(sim: Simulation, field: Entity[], swords = PLENTY, taken: number[] = []) {
-    const stock = new Map([
-      [SWORD, swords],
-      [LONG_SWORD, PLENTY],
-    ]);
+  /** The order a decision leaves standing with `field` men, `swords` short ones in store, the goods the
+   *  seat's workshops take and the stronger swords in store. */
+  function decided(
+    sim: Simulation,
+    field: Entity[],
+    swords = PLENTY,
+    taken: number[] = [],
+    stronger: ReadonlyMap<number, number> = new Map([[LONG_SWORD, PLENTY]]),
+  ) {
+    const stock = new Map([...stronger, [SWORD, swords]]);
     const changes = weaponOrderChanges(
       sim.world,
       { ...ctxOf(sim, sim.tick), content: sim.content },
@@ -118,6 +121,16 @@ describe('the sword a recruit of a viking seat shops for first', () => {
     expect(decided(sim, field, SHOP_INPUT_RESERVE, mint)).toEqual(LONG_FIRST);
     expect(decided(sim, field, SHOP_INPUT_RESERVE + 1, mint)).toEqual(LONG_FIRST);
     expect(decided(sim, field, SHOP_INPUT_RESERVE + WEAPON_ORDER_STOCK_MARGIN, mint)).toEqual(SHORT_FIRST);
+  });
+
+  it('leaves a workshop only the good it takes, not a stronger one of the same kind', () => {
+    const great = withSword(twoSwordsContent(), GREAT_SWORD, GREAT_SWORDSMAN, 'sword_great', 5000);
+    const sim = vikingSeat(great);
+    const greatFirst = [GREAT_SWORD, LONG_SWORD, SWORD];
+    const mint = [LONG_SWORD];
+    const long = new Map([[LONG_SWORD, SHOP_INPUT_RESERVE]]);
+    expect(decided(sim, [], PLENTY, mint, new Map([...long, [GREAT_SWORD, 1]]))).toEqual(greatFirst);
+    expect(decided(sim, [], PLENTY, mint, long)).toEqual([SWORD, GREAT_SWORD, LONG_SWORD]);
   });
 
   it('goes back to the default with the military module', () => {

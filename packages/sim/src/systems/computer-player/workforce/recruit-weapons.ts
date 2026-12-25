@@ -145,10 +145,10 @@ export const WEAPON_ORDER_STOCK_MARGIN = 3;
 export const SHOP_INPUT_RESERVE = 2;
 
 /** One kind of a mixed class's weapons, short (its weakest) or long (every stronger one): the units the
- *  recruits can fetch, and those of them a workshop is left ({@link SHOP_INPUT_RESERVE}). */
+ *  recruits can fetch, and those of them past what each good leaves a workshop ({@link SHOP_INPUT_RESERVE}). */
 interface WeaponKind {
   readonly units: number;
-  readonly reserve: number;
+  readonly free: number;
 }
 
 /**
@@ -171,12 +171,13 @@ export function weaponOrderChanges(
   const lean = seatNationLean(world, ctx, player);
   const kindOf = (goods: readonly number[]): WeaponKind => {
     let units = 0;
-    let reserve = 0;
+    let free = 0;
     for (const good of goods) {
-      units += stock.units(good);
-      if (shopInputs().has(good)) reserve += SHOP_INPUT_RESERVE;
+      const held = stock.units(good);
+      units += held;
+      free += shopInputs().has(good) ? Math.max(0, held - SHOP_INPUT_RESERVE) : held;
     }
-    return { units, reserve };
+    return { units, free };
   };
   const changes: WeaponOrderChange[] = [];
   for (const intent of MIXED_CLASSES) {
@@ -233,9 +234,9 @@ function shortKindFirst(
 ): boolean {
   const slack = WEAPON_MIX_SLACK_MEN * PERCENT;
   const [first, other] = shortFirst ? [kinds.short, kinds.long] : [kinds.long, kinds.short];
-  if (other.units - other.reserve < WEAPON_ORDER_STOCK_MARGIN) return shortFirst;
+  if (other.free < WEAPON_ORDER_STOCK_MARGIN) return shortFirst;
   const turned = shortFirst ? lack < -slack : lack > slack;
-  const leftToShop = first.reserve > 0 && first.units <= first.reserve;
+  const leftToShop = first.free === 0;
   return turned || leftToShop ? !shortFirst : shortFirst;
 }
 
