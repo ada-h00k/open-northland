@@ -1,5 +1,6 @@
 import { OVERVIEW_LINES } from '@open-northland/ui/parts/stock-browser';
 import type { BuildingPanelModel, StaffPerson } from '../../details-panel/model/index.js';
+import { marketCategoryTab } from '../../good-categories.js';
 import { PRODUCTION_FOLD_FROM } from './production.js';
 
 /** One stock line past the overview's, so the overview is full and a category tab lists the rest. */
@@ -144,6 +145,7 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
         goodType,
         goodId: goodIds[goodType],
         label: 'Warm',
+        category: marketCategoryTab(goodIds[goodType]),
         amount: goodType,
         capacity: 10,
         pricePct: 100,

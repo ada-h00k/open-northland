@@ -10,8 +10,8 @@ import type { SceneDefinition } from '../types.js';
 
 /**
  * A Saracen bazaar between a storehouse and a crowd at leisure: three merchants stop the people around to
- * talk, sell the wood, clay, stone and spices the carriers bring over, and buy iron and gold with what the sales
- * earned. Only the extracted content has the bazaar; the committed catalogue shows the crowd alone.
+ * talk, sell the wood, clay, stone, spices, crockery and shoes the carriers bring over, and buy iron and gold with
+ * what the sales earned. Only the extracted content has the bazaar; the committed catalogue shows the crowd alone.
  */
 
 const MAP_W = 44;
@@ -38,8 +38,10 @@ const STORED = [
   ['stone', 100],
   ['spice', 100],
   ['food_simple', 100],
+  ['crockery', 60],
+  ['shoes', 60],
 ] as const;
-const SOLD = ['wood', 'mud', 'stone', 'spice'] as const;
+const SOLD = ['wood', 'mud', 'stone', 'spice', 'crockery', 'shoes'] as const;
 const BOUGHT = ['iron', 'gold'] as const;
 /** About eight minutes of trade. */
 const RUN_TICKS = 6000;

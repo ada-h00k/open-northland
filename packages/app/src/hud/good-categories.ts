@@ -8,8 +8,21 @@ import { messages } from '@open-northland/i18n';
  * stable string id, so the sandbox and the real ir.json good sets resolve identically.
  */
 
+const FOOD_TAB = 0;
+const RESOURCES_TAB = 2;
+const WARES_TAB = 5;
 /** The misc/"Other" tab a good with no explicit category falls into. */
 const DEFAULT_TAB = 7;
+
+/** The categories a market lists its goods under, in tab order. */
+export const MARKET_CATEGORIES: readonly number[] = [RESOURCES_TAB, FOOD_TAB, WARES_TAB];
+
+/** The {@link MARKET_CATEGORIES} tab a good is listed under: its stock category, and the wares for one of any
+ *  other, as a coin or a parchment. */
+export function marketCategoryTab(goodId: string | undefined): number {
+  const tab = goodCategoryTab(goodId);
+  return MARKET_CATEGORIES.includes(tab) ? tab : WARES_TAB;
+}
 
 /** The eight category tabs' display names, indexed by tab. */
 export function stockTabLabels(): readonly string[] {

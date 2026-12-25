@@ -8506,6 +8506,49 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   color: var(--text-hi);
   font-variant-numeric: tabular-nums;
 }
+/* The goods on sale and the goods being bought, a line of icons each, in view whatever tab is open. */
+.on-hud .on-market-orders {
+  margin-top: 4px;
+}
+.on-hud .on-market-orders__side {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  align-items: center;
+  height: 25px;
+  font-size: 13px;
+}
+.on-hud .on-market-orders__goods {
+  display: flex;
+  gap: 3px;
+}
+.on-hud .on-market-orders__goods:empty {
+  display: none;
+}
+.on-hud .on-market-orders__rest {
+  color: var(--muted);
+  font-size: 12px;
+}
+.on-hud .on-market-order {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.on-hud .on-market-order:hover {
+  box-shadow: inset 0 0 0 1px var(--bronze-hi);
+}
+/* The price is past what the merchants deal at, as its unlit figure on the list says. */
+.on-hud .on-market-order--waits .on-good {
+  opacity: 0.45;
+}
+.on-hud .on-market-tabs {
+  margin-top: 6px;
+  padding: 0;
+}
+.on-hud .on-market-tabs .on-tab {
+  flex: 1 1 auto;
+  padding: 5px 4px;
+  white-space: nowrap;
+}
 /* The four columns of the captions and the lines, so each price stands under its word. The gutter keeps
    the list's scrollbar off the prices, and the captions over them. */
 .on-hud .on-building-market {
@@ -8530,9 +8573,10 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-market-head > :nth-child(n + 2) {
   text-align: center;
 }
-/* Twelve lines, all a bazaar trades; a short screen squeezes the list, which then scrolls. */
+/* Eight lines high whatever the open tab lists, so a tab never resizes the window; a short screen squeezes the
+   list, which then scrolls. */
 .on-hud .on-market-list {
-  max-height: 300px;
+  height: 200px;
   padding-right: var(--market-gutter);
 }
 .on-hud .on-market-row {

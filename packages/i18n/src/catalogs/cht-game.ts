@@ -1334,6 +1334,7 @@ export const chtGame = {
       marketBuyOff: '購買：{good}\n{price}\n點擊：開始購買',
       marketTooCheap: '價格低於 {pct}%：商人等價格回升再出售',
       marketTooDear: '價格高於 {pct}%：商人等價格回落再購買',
+      marketNothing: '無',
       marketNoSale: '無',
       marketNoSaleTooltip: '{good}：只能購買',
       marketRow: '{good}：市集存有 {amount}/{capacity}',

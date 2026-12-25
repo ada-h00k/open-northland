@@ -1486,6 +1486,7 @@ export const deGame = {
       marketBuyOff: 'Kauf: {good}\n{price}\nKlicken: Kauf beginnen',
       marketTooCheap: 'Preis unter {pct}%: Die Händler warten mit dem Verkauf, bis er steigt',
       marketTooDear: 'Preis über {pct}%: Die Händler warten mit dem Kauf, bis er sinkt',
+      marketNothing: 'nichts',
       marketNoSale: 'keiner',
       marketNoSaleTooltip: '{good}: nur Kauf möglich',
       marketRow: '{good}: {amount} von {capacity} im Basar',

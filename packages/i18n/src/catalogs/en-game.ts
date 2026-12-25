@@ -1402,6 +1402,7 @@ export const enGame = {
       marketBuyOff: 'Buy: {good}\n{price}\nClick to start buying',
       marketTooCheap: 'Price below {pct}%: the merchants wait for it to rise before selling',
       marketTooDear: 'Price above {pct}%: the merchants wait for it to fall before buying',
+      marketNothing: 'nothing',
       marketNoSale: 'none',
       marketNoSaleTooltip: '{good}: can only be bought',
       marketRow: '{good}: {amount} of {capacity} at the bazaar',

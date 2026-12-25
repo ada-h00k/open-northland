@@ -1333,6 +1333,7 @@ export const chsGame = {
       marketBuyOff: '购买：{good}\n{price}\n点击：开始购买',
       marketTooCheap: '价格低于 {pct}%：商人等价格回升再出售',
       marketTooDear: '价格高于 {pct}%：商人等价格回落再购买',
+      marketNothing: '无',
       marketNoSale: '无',
       marketNoSaleTooltip: '{good}：只能购买',
       marketRow: '{good}：集市存有 {amount}/{capacity}',

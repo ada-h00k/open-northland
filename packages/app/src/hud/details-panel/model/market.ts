@@ -6,6 +6,7 @@ import {
   type SnapshotEntity,
   staffOf,
 } from '@open-northland/world/game/snapshot/index';
+import { marketCategoryTab } from '../../good-categories.js';
 import { type BuildingDef, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
 import type { SeatControl } from './settler-household.js';
 
@@ -23,6 +24,8 @@ export interface MarketRow {
   readonly goodType: number;
   readonly goodId: string | undefined;
   readonly label: string;
+  /** The stock category it is listed under, one of `MARKET_CATEGORIES`. */
+  readonly category: number;
   readonly amount: number;
   readonly capacity: number;
   /** The price now over the usual one, in whole percent. */
@@ -71,10 +74,12 @@ export function marketModel(
     const { goodType } = good;
     const glut = gluts.get(goodType) ?? 0;
     const deal = deals.get(goodType);
+    const goodId = goodDef(ctx, goodType)?.id;
     return {
       goodType,
-      goodId: goodDef(ctx, goodType)?.id,
+      goodId,
       label: goodLabel(ctx, goodType),
+      category: marketCategoryTab(goodId),
       amount: amounts.get(goodType) ?? 0,
       capacity: def.stock.find((slot) => slot.goodType === goodType)?.capacity ?? 0,
       pricePct: systems.marketPricePct(good, glut),

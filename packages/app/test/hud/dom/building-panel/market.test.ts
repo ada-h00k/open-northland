@@ -5,12 +5,14 @@ import type { MarketModel, MarketRow } from '../../../../src/hud/details-panel/m
 import type { BuildingPanelDeps } from '../../../../src/hud/dom/building-panel/actions.js';
 import { createMarketSection } from '../../../../src/hud/dom/building-panel/market.js';
 import { warmBuildingModel } from '../../../../src/hud/dom/building-panel/warm-model.js';
+import { marketCategoryTab } from '../../../../src/hud/good-categories.js';
 
 const BAZAAR = 7;
 const WOOD: MarketRow = {
   goodType: 5,
   goodId: 'wood',
   label: 'Drewno',
+  category: marketCategoryTab('wood'),
   amount: 3,
   capacity: 10,
   pricePct: 80,
@@ -34,10 +36,19 @@ const IRON: MarketRow = {
   sell: null,
   buy: { price: 450, on: false, waits: false },
 };
+const SHOES: MarketRow = {
+  ...WOOD,
+  goodType: 30,
+  goodId: 'shoes',
+  label: 'Buty',
+  category: marketCategoryTab('shoes'),
+  sell: { price: 60, on: false, waits: false },
+  buy: { price: 180, on: false, waits: false },
+};
 const setMarketDeal = vi.fn();
 const setStorageMinimum = vi.fn();
 
-function sectionOf(control: MarketModel['control'] = true) {
+function sectionOf(control: MarketModel['control'] = true, rows: readonly MarketRow[] = [WOOD, GOLD, IRON]) {
   const deps = { icons: () => {}, building: { setMarketDeal, setStorageMinimum } };
   const section = createMarketSection(deps as unknown as BuildingPanelDeps);
   const market: MarketModel = {
@@ -46,7 +57,7 @@ function sectionOf(control: MarketModel['control'] = true) {
     purse: 600,
     sellFloorPct: 40,
     buyCeilingPct: 250,
-    rows: [WOOD, GOLD, IRON],
+    rows,
     control,
   };
   section.update(
@@ -54,9 +65,12 @@ function sectionOf(control: MarketModel['control'] = true) {
     true,
   );
   const lines = section.element.querySelectorAll<HTMLElement>('.on-market-row');
+  const names = () =>
+    [...section.element.querySelectorAll('.on-market-row .on-cargo-row__name')].map((n) => n.textContent);
+  const tabs = section.element.querySelectorAll<HTMLElement>('.on-tab:not([hidden])');
   const price = (line: number, side: number) =>
     lines[line]?.querySelectorAll<HTMLElement>('.on-market-price')[side] as HTMLElement;
-  return { element: section.element, lines, price };
+  return { element: section.element, lines, names, tabs, price };
 }
 
 beforeEach(() => vi.clearAllMocks());
@@ -95,6 +109,28 @@ it('sets the storage minimum of the good picked on the list', () => {
   more()?.click();
   expect(setStorageMinimum).toHaveBeenCalledWith(0, GOLD.goodType, expect.any(Number));
   expect(setMarketDeal).not.toHaveBeenCalled();
+});
+
+it('lists the goods of the open tab alone, opening on the first good in trade', () => {
+  const idle = { ...WOOD, sell: { price: 16, on: false, waits: false } };
+  const { names, tabs } = sectionOf(true, [idle, { ...SHOES, buy: { price: 180, on: true, waits: false } }]);
+  expect(tabs).toHaveLength(2);
+  expect(names()).toEqual(['Buty']);
+  tabs[0]?.click();
+  expect(names()).toEqual(['Drewno']);
+});
+
+it('keeps every good in trade in view and opens its tab on a press', () => {
+  const { element, names } = sectionOf(true, [
+    WOOD,
+    { ...SHOES, buy: { price: 180, on: true, waits: false } },
+  ]);
+  const orders = element.querySelectorAll<HTMLElement>('.on-market-order');
+  expect([...orders].map((order) => order.dataset.tip?.split(':')[0])).toEqual(['Drewno', 'Buty']);
+  expect(names()).toEqual(['Drewno']);
+  orders[1]?.click();
+  expect(names()).toEqual(['Buty']);
+  expect(element.querySelector('.on-cargo-row--picked')?.textContent).toContain('Buty');
 });
 
 it('gives no orders in a house of another seat', () => {
