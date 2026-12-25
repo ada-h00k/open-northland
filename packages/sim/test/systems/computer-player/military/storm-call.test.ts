@@ -18,6 +18,7 @@ import { fx, ONE, Simulation } from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
 import {
   STORM_BATTLE_FOES,
+  STORM_BATTLE_MEN,
   STORM_MOST_ODDS,
   stormCallOrders,
 } from '../../../../src/systems/computer-player/military/storm-call.js';
@@ -107,7 +108,7 @@ it.each([
   ['a charge one unit short', battle(STORM_BATTLE_FOES, STORM_BATTLE_FOES, POWER.chargeFull - 1)],
   ['a skirmish', battle(STORM_BATTLE_FOES, STORM_BATTLE_FOES - 1)],
   ['a fight already won', battle(STORM_BATTLE_FOES * STORM_MOST_ODDS + 1, STORM_BATTLE_FOES)],
-  ['no man of its own in the fight', battle(0, STORM_BATTLE_FOES)],
+  ['too few men of its own', battle(STORM_BATTLE_MEN - 1, STORM_BATTLE_FOES)],
 ])('keeps it at %s', (_, fight) => {
   expect(orders(fight)).toEqual([]);
 });

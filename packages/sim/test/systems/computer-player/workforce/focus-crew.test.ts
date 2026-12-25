@@ -11,6 +11,7 @@ import {
   CIVILIST,
   ctxOf,
   entityOfBuilding,
+  HQ_TYPE,
   HQ_Y,
   MILL_TYPE,
   MUD,
@@ -51,14 +52,20 @@ const postsOf = (wanted: readonly WantedGood[], good: number) => wanted.find((w)
 describe('focusPriorityOrders', () => {
   it('marks the focus site once, and lifts the mark while the builders are to spread', () => {
     const { sim, mill } = millSite();
-    const mark = focusPriorityOrders(sim.world, mill, false);
+    const mark = focusPriorityOrders(sim.world, [mill], mill, false);
     expect(mark).toEqual([{ kind: 'setConstructionPriority', building: mill, prioritized: true }]);
-    expect(focusPriorityOrders(sim.world, mill, true)).toEqual([]);
+    expect(focusPriorityOrders(sim.world, [mill], mill, true)).toEqual([]);
 
     for (const c of mark) sim.enqueueSetup(c);
     sim.step();
-    expect(focusPriorityOrders(sim.world, mill, false)).toEqual([]);
-    expect(focusPriorityOrders(sim.world, mill, true)).toEqual([
+    expect(focusPriorityOrders(sim.world, [mill], mill, false)).toEqual([]);
+    expect(focusPriorityOrders(sim.world, [mill], mill, true)).toEqual([
+      { kind: 'setConstructionPriority', building: mill, prioritized: false },
+    ]);
+    // A mark left behind goes once another site is the focus.
+    const base = entityOfBuilding(sim, HQ_TYPE);
+    expect(focusPriorityOrders(sim.world, [base, mill], base, false)).toEqual([
+      { kind: 'setConstructionPriority', building: base, prioritized: true },
       { kind: 'setConstructionPriority', building: mill, prioritized: false },
     ]);
   });

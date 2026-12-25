@@ -13,6 +13,7 @@ import { stepHeld } from '../../../../../src/systems/computer-player/build-order
 import { decisionMemo } from '../../../../../src/systems/computer-player/build-order/steps/memo.js';
 import { lineStatuses } from '../../../../../src/systems/computer-player/build-order/steps/status.js';
 import { minutesToTicks } from '../../../../../src/systems/computer-player/game-phase.js';
+import { homeStockOf } from '../../../../../src/systems/computer-player/home-stock.js';
 import {
   ASSUMED_PEACE_TICKS,
   TOWER_LEAD_TICKS,
@@ -28,6 +29,7 @@ import {
   HQ_X,
   HQ_Y,
   IRON,
+  JOINERY_TYPE,
   makeAiSeat,
   placeResources,
   RESOURCE_SPOTS,
@@ -96,6 +98,48 @@ describe('build order progress', () => {
     };
     expect(held(seat(3), entry)).toBe(true);
     expect(held(seat(4), entry)).toBe(false);
+  });
+
+  it('holds a step while the good lies on the shelf of a workshop that works it up', () => {
+    const base = aiContent();
+    const content = {
+      ...base,
+      buildings: base.buildings.map((type) =>
+        type.typeId === JOINERY_TYPE
+          ? { ...type, stock: [{ goodType: IRON, capacity: 10, input: true }] }
+          : type,
+      ),
+    };
+    const sim = aiSim(1, content);
+    sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [VIKING] });
+    for (const [type, dx, iron] of [
+      [HQ_TYPE, 0, 0],
+      [JOINERY_TYPE, 10, 4],
+    ] as const)
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(content, type, VIKING),
+        x: HQ_X + dx,
+        y: HQ_Y,
+        owner: SEAT,
+        force: true,
+        initialGoods: [{ good: IRON, amount: iron }],
+      });
+    makeAiSeat(sim, SEAT, { houseBuild: false });
+    sim.step();
+    const entry: BuildOrderEntry = {
+      kind: 'place',
+      building: 'barracks',
+      count: 1,
+      holdUntil: { kind: 'stored', good: 'iron', units: 4 },
+    };
+    const ctx = { ...ctxOf(sim), content };
+    expect(homeStockOf(sim.world, ctx, SEAT).units(IRON)).toBe(4);
+    const owned = ownedBuildings(sim.world, SEAT);
+    const order = oneStep(entry);
+    const memo = decisionMemo();
+    const statuses = lineStatuses(sim.world, ctx, SEAT, owned, order, memo);
+    expect(stepHeld(sim.world, ctx, SEAT, owned, order, statuses, entry, memo)).toBe(true);
   });
 
   it('holds a step on the ship path only while the seat sails and its defence does not come first', () => {

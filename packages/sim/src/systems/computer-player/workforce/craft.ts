@@ -105,7 +105,7 @@ export function seatCraftPlans(
   const held = SIDE_CRAFT_PLANS.find(([side]) => seatHasSide(world, player, side));
   const herd = seatHerdKept(world, ctx, player);
   const island = seatArchetype(world, player) === 'islands';
-  const traits = nationCraftTraits(world, ctx, player);
+  const traits = nationCraftTraits(world, ctx, player, profile);
   if (held === undefined && !island && traits.length === 0 && (herd === 'both' || herd === 'none'))
     return profile.craftPlans;
   const key = `${held?.[0] ?? ''}|${herd}|${island}|${traits.join()}`;
@@ -130,7 +130,12 @@ export function seatCraftPlans(
 }
 
 /** What the seat's nation does that its plans follow, in a fixed order. */
-function nationCraftTraits(world: World, ctx: SystemContext, player: number): readonly NationCraftTrait[] {
+function nationCraftTraits(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  profile: ComputerProfile,
+): readonly NationCraftTrait[] {
   const nation = seatNation(world, player);
   if (nation === undefined) return [];
   const { content } = ctx;
@@ -147,7 +152,7 @@ function nationCraftTraits(world: World, ctx: SystemContext, player: number): re
   if (beer !== undefined && typeAllowed(world, ctx, player, nation, 'good', beer)) traits.push('beer');
   if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
     traits.push('crossbow');
-  if (seatRaisesStormHouse(world, ctx, player)) traits.push('storm');
+  if (seatRaisesStormHouse(world, ctx, player, profile)) traits.push('storm');
   return traits;
 }
 

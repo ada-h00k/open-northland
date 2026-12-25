@@ -14,6 +14,10 @@ import { isLiveFighter } from './points.js';
  *  (authored): twice the smallest wave, so a raid or a stray patrol never draws it. */
 export const STORM_BATTLE_FOES = 10;
 
+/** The seat's own fighters there (authored): fewer have no fight to draw out, and the charge takes a quarter
+ *  of an hour to fill again. */
+export const STORM_BATTLE_MEN = 5;
+
 /** The most times the seat's men may outnumber those enemies (authored): past it the fight is won, and a
  *  storm would only draw it out. */
 export const STORM_MOST_ODDS = 2;
@@ -25,8 +29,8 @@ const CENTRES_WEIGHED = 8;
 /**
  * The storm `player`'s seat calls this decision out of a charged house, on the fight where it covers the most
  * enemies in sight. Owner ruling: the computer calls it in a battle, as its strong late game. It comes
- * down on a man of its own trading blows, so the caller's fighter always stands near enough, and never over
- * one still blowing there, since storms do not add up. Costs the map's fighters, and only while a charge is
+ * down on a man of its own engaged with an enemy, so the caller's fighter always stands near enough, and never
+ * over one still blowing there, since storms do not add up. Costs the map's fighters, and only while a charge is
  * ready.
  */
 export function stormCallOrders(
@@ -73,7 +77,8 @@ function bestCentre(world: World, ctx: SystemContext, player: number, reach: num
     const at = engaged[i] as HalfCellNode;
     const covered = within(foes, at, reach);
     if (covered <= most) continue;
-    if (within(own, at, reach) > covered * STORM_MOST_ODDS || stormBlowsAt(world, at)) continue;
+    const men = within(own, at, reach);
+    if (men < STORM_BATTLE_MEN || men > covered * STORM_MOST_ODDS || stormBlowsAt(world, at)) continue;
     best = at;
     most = covered;
   }

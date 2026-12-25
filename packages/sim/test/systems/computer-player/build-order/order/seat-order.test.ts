@@ -136,13 +136,18 @@ function firstCommand(sim: Simulation, order: BuildOrder) {
 
 describe('the seat nation shapes the build order', () => {
   const IRON_RICH = ['ironArms', 'goldLine', 'healingLine'] as const;
-  const ordered = (nation: string, sides: readonly EconomicSide[] = IRON_RICH): BuildOrder =>
+  const ordered = (
+    nation: string,
+    sides: readonly EconomicSide[] = IRON_RICH,
+    stormHouse = false,
+  ): BuildOrder =>
     shapeBuildOrder(DEFAULT_BUILD_ORDER, {
       archetype: 'standard',
       sides,
       phase: 'opening',
       defenceFirst: false,
       nation,
+      stormHouse,
     });
 
   it('raises the Byzantine catapult joinery in place of the default one, dropped with no room or on easy', () => {
@@ -167,17 +172,22 @@ describe('the seat nation shapes the build order', () => {
     expect(left.length).toBeLessThan(all.length);
   });
 
-  it('raises the pyramid last, for Egypt alone, and never on easy or without mushrooms', () => {
-    const pyramids = (order: BuildOrder) =>
-      linesByPriority(order).flatMap((line, rank) =>
-        line.steps.some((e) => e.kind === 'place' && e.building === 'work_pyramid') ? [rank] : [],
+  it('raises the pyramid last and a second mason hut for its blocks, only where a storm house may stand', () => {
+    const lineOf = (order: BuildOrder, building: string) =>
+      order.lines.findIndex((line) =>
+        line.steps.some(
+          (e) =>
+            e.kind === 'place' && e.building === building && (e.count > 1 || building === 'work_pyramid'),
+        ),
       );
-    const egypt = ordered('egypt');
-    expect(pyramids(egypt)).toEqual([egypt.lines.length - 1]);
-    expect(pyramids(profileBuildOrder(egypt, AI_PROFILES.medium))).toHaveLength(1);
-    expect(pyramids(profileBuildOrder(egypt, AI_PROFILES.easy))).toEqual([]);
-    expect(pyramids(ordered('egypt', ['ironArms', 'goldLine']))).toEqual([]);
-    expect(pyramids(ordered('viking'))).toEqual([]);
+    const raising = ordered('egypt', IRON_RICH, true);
+    expect(linesByPriority(raising).at(-1)?.id).toBe('pyramid');
+    expect(lineOf(raising, 'work_pyramid')).toBe(raising.lines.length - 1);
+    expect(lineOf(raising, 'work_mason_hut_01')).toBe(raising.lines.findIndex((l) => l.id === 'materials'));
+    for (const order of [ordered('egypt'), ordered('viking', IRON_RICH, true)]) {
+      expect(lineOf(order, 'work_pyramid')).toBe(-1);
+      expect(lineOf(order, 'work_mason_hut_01')).toBe(-1);
+    }
   });
 
   it("drops a nation's own steps where its map lacks what they need", () => {

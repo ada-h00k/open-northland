@@ -40,7 +40,8 @@ export type StepHold =
   /** The clock reaches `leadTicks` before the seat's military deadline (`../../military/deadline.ts`),
    *  lifted at once while its defence comes first. */
   | { readonly kind: 'deadline'; readonly leadTicks: number }
-  /** The seat stores `units` of the good. Unlike the other holds it never drops out. */
+  /** The seat stores `units` of the good at home where a builder may fetch them, a workshop's own input
+   *  aside. Unlike the other holds it never drops out. */
   | { readonly kind: 'stored'; readonly good: string; readonly units: number }
   /** The clock reaches `tick`. */
   | { readonly kind: 'tick'; readonly tick: number }

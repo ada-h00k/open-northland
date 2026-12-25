@@ -27,8 +27,9 @@ import { CATAPULT_JOINERY } from './military-line.js';
 export interface NationPlay {
   /** Steps of the default order the nation plays otherwise, each with what stands in its place. */
   readonly swaps?: ReadonlyMap<BuildOrderEntry, readonly BuildOrderEntry[]>;
-  /** A line only this nation plays, behind every other in the priority. */
-  readonly ownLine?: BuildLine;
+  /** The line of its storm house, played by a seat that may raise one (`../../storm-house.ts`), behind every
+   *  other in the priority. */
+  readonly stormLine?: BuildLine;
   /** Lines moved right ahead of another in the priority, `onSide` only on a seat holding that side. */
   readonly raises?: readonly {
     readonly line: BuildLineId;
@@ -113,16 +114,14 @@ export const PYRAMID_MASON_HUT: BuildOrderEntry = {
   building: 'work_mason_hut_01',
   count: 2,
   near: [{ kind: 'resource', good: 'stone' }],
-  needsResources: ['mushroom'],
   holdUntil: PYRAMID_FROM,
-  serves: { building: 'work_pyramid', count: 1 },
   aheadOfCrews: true,
   yieldsRoom: true,
 };
 
 /** Egypt's last house, whose priests charge its sandstorm, a line of its own so the long building holds no
- *  step of the druids'. The site opens once the seat holds the gold, which a seat with none on its land
- *  could never bring. */
+ *  step of the druids'. The site opens once its builders can fetch the gold, or one whose gold never came
+ *  would hold its place for good. */
 const PYRAMID_LINE: BuildLine = {
   id: 'pyramid',
   steps: [
@@ -131,7 +130,6 @@ const PYRAMID_LINE: BuildLine = {
       building: 'work_pyramid',
       count: 1,
       near: [{ kind: 'building', id: 'work_druid_01' }],
-      needsResources: ['mushroom'],
       holdUntil: {
         kind: 'all',
         holds: [PYRAMID_FROM, { kind: 'stored', good: 'gold', units: PYRAMID_GOLD }],
@@ -181,7 +179,7 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   },
   // Poison and balm, and the sandstorm that gives them time to work.
   egypt: {
-    ownLine: PYRAMID_LINE,
+    stormLine: PYRAMID_LINE,
     raises: [HEALING_AHEAD_OF_COINS],
     swaps: new Map([
       [UPPER_MASON_HUT, [UPPER_MASON_HUT, PYRAMID_MASON_HUT]],

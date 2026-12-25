@@ -13,6 +13,7 @@ import { type ComputerProfile, profileBuildOrder } from '../../difficulty.js';
 import { type GamePhase, gamePhase, minutesToTicks } from '../../game-phase.js';
 import { seatNation } from '../../herd.js';
 import { BARRACKS_LEAD_TICKS, beforeDeadlineLead } from '../../military/deadline.js';
+import { seatRaisesStormHouse } from '../../storm-house.js';
 import {
   DEFAULT_BUILD_ORDER,
   DRUID_HERB_HUT,
@@ -210,9 +211,9 @@ const IRON_ARMS: StepMatch = { buildings: ['work_smithy_00', 'work_smithy_01'], 
 /** The mint steps and the gold gatherer feeding them, raised only where gold lies on the seat's land. */
 const GOLD_LINE: StepMatch = { buildings: ['work_coin_mint'], collectors: ['gold'] };
 
-/** The herb, druid, temple and pyramid steps, the pyramid's mason hut, the second top pottery that keeps the
- *  druids in crockery, the mushroom gatherers feeding them, and the brewery or drying house, whose
- *  herbalist's trade a mushroom gatherer earns: raised only where mushrooms lie on the seat's land. */
+/** The herb, druid and temple steps, the second top pottery that keeps the druids in crockery, the mushroom
+ *  gatherers feeding them, and the brewery or drying house, whose herbalist's trade a mushroom gatherer
+ *  earns: raised only where mushrooms lie on the seat's land. */
 const HEALING_LINE: StepMatch = {
   buildings: [
     'work_herb_hut',
@@ -221,10 +222,9 @@ const HEALING_LINE: StepMatch = {
     'work_druid_00',
     'work_druid_01',
     'work_temple',
-    'work_pyramid',
   ],
   collectors: ['mushroom'],
-  steps: [SECOND_TOP_POTTERY, PYRAMID_MASON_HUT],
+  steps: [SECOND_TOP_POTTERY],
 };
 
 /** Owner ruling: a seat dressing its army in tunics raises its second animal farm right after the first
@@ -356,10 +356,13 @@ interface OrderShape {
   readonly defenceFirst: boolean;
   /** The tribe content id of the seat's nation, whose {@link NATION_PLAY} it plays. */
   readonly nation?: string | undefined;
+  /** Whether the seat may raise a storm house ({@link seatRaisesStormHouse}). */
+  readonly stormHouse?: boolean;
 }
 
 function shapeKey(shape: OrderShape): string {
-  return `${shape.archetype}|${shape.sides.join(',')}|${shape.phase}|${shape.defenceFirst}|${shape.nation ?? ''}`;
+  const { archetype, sides, phase, defenceFirst, nation, stormHouse } = shape;
+  return `${archetype}|${sides.join(',')}|${phase}|${defenceFirst}|${nation ?? ''}|${stormHouse === true}`;
 }
 
 const shapedOrders = new WeakMap<BuildOrder, Map<string, BuildOrder>>();
@@ -383,10 +386,13 @@ export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrde
   const tuning = ARCHETYPE_TUNING[shape.archetype];
   const play = shape.nation === undefined ? undefined : NATION_PLAY[shape.nation];
   const fromHerd = dressesFromHerd(shape.sides, play);
-  const drops = sideDrops(shape.sides, fromHerd);
+  const dropsOfSides = sideDrops(shape.sides, fromHerd);
+  const drops: SideDrop =
+    shape.stormHouse === true ? dropsOfSides : (entry) => entry === PYRAMID_MASON_HUT || dropsOfSides(entry);
   const caps = copyCapsOf(tuning, shape.sides);
   const tightGround = shape.sides.some((side) => SIDE_RULES[side].tightGround === true);
-  const played = play?.ownLine === undefined ? order.lines : [...order.lines, play.ownLine];
+  const stormLine = shape.stormHouse === true ? play?.stormLine : undefined;
+  const played = stormLine === undefined ? order.lines : [...order.lines, stormLine];
   const lines = played.map((line) => shapeLine(line, tuning, play, drops, caps, tightGround));
   // An archetype on the default priority keeps the order's own; one with an authored priority plays it.
   let priority = tuning.priority === STANDARD_PRIORITY ? order.priority : tuning.priority;
@@ -602,6 +608,7 @@ export function seatBuildOrder(
           phase: gamePhase(ctx.tick),
           defenceFirst: defenceFirst(strategy.military, deadlineNear(world, ctx, player)),
           nation: seatNationId(world, ctx, player),
+          stormHouse: seatRaisesStormHouse(world, ctx, player, profile),
         });
   return profileBuildOrder(shaped, profile);
 }

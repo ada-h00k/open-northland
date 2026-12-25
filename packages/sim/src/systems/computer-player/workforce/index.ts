@@ -347,7 +347,12 @@ function runWorkforce(
   const focusCrew =
     focus === null
       ? []
-      : focusPriorityOrders(world, focus, !isHome(world, ctx, focus) && fishFeedsWomen(world, ctx, player));
+      : focusPriorityOrders(
+          world,
+          owned,
+          focus,
+          !isHome(world, ctx, focus) && fishFeedsWomen(world, ctx, player),
+        );
   const arms = garrisonArms(world, ctx, player, profile);
   // The first soldiers come out of the reserve past its core even while open sites call for more hands.
   const armyCore = claimArmyCore(world, ctx, player, force, arms, profile, civilians, {

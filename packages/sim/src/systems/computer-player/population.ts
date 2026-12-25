@@ -77,7 +77,7 @@ function runPopulation(world: World, ctx: SystemContext, player: number): readon
   const sons = assistantCounterCommand(world, player, 'extraMen', births.sons ?? 0, births.sons === null);
   if (sons !== null) commands.push(sons);
   // The homes of a seat that may raise the pyramid leave the holy oil to its priests.
-  const burnsOil = !seatRaisesStormHouse(world, ctx, player);
+  const burnsOil = !seatRaisesStormHouse(world, ctx, player, profile);
   if (
     homeQualityUseFor(ctx, 'piety') !== undefined &&
     householdGoodAllowed(world, player, 'piety') !== burnsOil

@@ -1,14 +1,13 @@
 import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import type { ComputerDifficulty } from '../../../src/components/index.js';
-import type { Simulation } from '../../../src/index.js';
+import type { ComputerDifficulty, EconomicSide } from '../../../src/components/index.js';
 import { computerProfileOf } from '../../../src/systems/computer-player/difficulty.js';
 import { populationModule } from '../../../src/systems/computer-player/index.js';
 import { seatRaisesStormHouse } from '../../../src/systems/computer-player/storm-house.js';
 import { seatCraftPlans } from '../../../src/systems/computer-player/workforce/craft.js';
 import type { StockCraftPlan } from '../../../src/systems/computer-player/workforce/craft-stock.js';
 import { aiContent } from '../../fixtures/ai-content.js';
-import { aiSim, ctxOf, makeAiSeat, placeHq, SEAT, STONE, TOWER_TYPE } from './support.js';
+import { aiSim, ctxOf, makeAiSeat, placeHq, SEAT, STONE, seatEconomy, TOWER_TYPE } from './support.js';
 
 /** The fixture with its tower as the storm's house and its stone as a household ware of piety. */
 function stormContent(): ContentSet {
@@ -53,31 +52,36 @@ function stormContent(): ContentSet {
   };
 }
 
-function stormSeat(difficulty: ComputerDifficulty): { sim: Simulation; content: ContentSet } {
+const STORM_SIDES: readonly EconomicSide[] = ['ironArms', 'healingLine', 'goldLine'];
+
+function stormSeat(difficulty: ComputerDifficulty, sides: readonly EconomicSide[]) {
   const content = stormContent();
   const sim = aiSim(1, content);
   placeHq(sim);
   sim.step();
   makeAiSeat(sim, SEAT, {}, difficulty);
-  return { sim, content };
+  seatEconomy(sim, 'standard', sides);
+  return { sim, ctx: { ...ctxOf(sim), content } };
 }
 
-describe('the holy oil of a seat with a storm house', () => {
+describe('the holy oil of a seat that may raise a storm house', () => {
   it.each([
-    ['hard', true],
-    ['easy', false],
+    ['hard', STORM_SIDES, true],
+    ['easy', STORM_SIDES, false],
+    ['hard', ['ironArms', 'healingLine'], false],
+    ['hard', [...STORM_SIDES, 'noRoom'], false],
   ] as const)(
-    'goes to the priests instead of the homes and past the druids other brews on %s: %s',
-    (difficulty, kept) => {
-      const { sim, content } = stormSeat(difficulty);
-      const ctx = { ...ctxOf(sim), content };
-      expect(seatRaisesStormHouse(sim.world, ctx, SEAT)).toBe(kept);
+    'goes to its priests before the homes and the other brews, %s with %j: %s',
+    (difficulty, sides, kept) => {
+      const { sim, ctx } = stormSeat(difficulty, sides);
+      const profile = computerProfileOf(sim.world, SEAT);
+      expect(seatRaisesStormHouse(sim.world, ctx, SEAT, profile)).toBe(kept);
       // Holy oil starts off, so only a seat whose homes burn it sends an order.
       const orders = [...populationModule.run(sim.world, ctx, SEAT)];
       expect(
         orders.filter((order) => order.kind === 'setHouseholdGoodUse').map((order) => order.allowed),
       ).toEqual(kept ? [] : [true]);
-      const plans = seatCraftPlans(sim.world, ctx, SEAT, computerProfileOf(sim.world, SEAT));
+      const plans = seatCraftPlans(sim.world, ctx, SEAT, profile);
       const oil = (plans.work_druid_01 as StockCraftPlan).wants.find((want) =>
         want.goods.includes('holy_oil'),
       );

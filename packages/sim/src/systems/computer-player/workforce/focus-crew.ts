@@ -13,12 +13,22 @@ import type { SeatSupply } from './supply.js';
  * `setConstructionPriority` order, so every builder with a task there works it before the other sites
  * (owner ruling: the other sites wait until the focus stands). A site short of a good draws nobody, so
  * the builders raise the workshop that makes it meanwhile. With `spread` the mark is lifted instead and
- * the builders take the sites in their ordinary order.
+ * the builders take the sites in their ordinary order. A mark an earlier focus left on another of the
+ * `owned` sites is lifted too, or the builders would share themselves between both.
  */
-export function focusPriorityOrders(world: World, site: Entity, spread: boolean): PlayerCommand[] {
-  const prioritized = !spread;
-  if (isPrioritizedSite(world, site) === prioritized) return [];
-  return [{ kind: 'setConstructionPriority', building: site, prioritized }];
+export function focusPriorityOrders(
+  world: World,
+  owned: readonly Entity[],
+  site: Entity,
+  spread: boolean,
+): PlayerCommand[] {
+  const orders: PlayerCommand[] = [];
+  for (const building of owned) {
+    const prioritized = building === site && !spread;
+    if (isPrioritizedSite(world, building) !== prioritized)
+      orders.push({ kind: 'setConstructionPriority', building, prioritized });
+  }
+  return orders;
 }
 
 /** The builders the seat keeps while the bread chain's focus site rises, ahead of every gatherer post
