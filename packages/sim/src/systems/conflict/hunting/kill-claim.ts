@@ -5,8 +5,11 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { nodeHoldsOpenGood, openGatherGoods } from '../../economy/gather-goods.js';
+import { resourceStanceCells } from '../../footprint/index.js';
 import { isHunterJob, MILITARY_MODE, stanceMode } from '../../readviews/index.js';
+import { collectorStanceGates } from '../../settlers/targets/resource-stances.js';
 import { isUnreachableGoal, unreachableGoals } from '../../settlers/unreachable-goals.js';
+import { navigationLimitFor } from '../../signposts/index.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { anyHarvestAtomicPresent, anyResourceNear } from '../../spatial/resources.js';
 import { groundDistance, HUNT_CARCASS_SLACK_NODES, huntingGround } from './ground.js';
@@ -48,9 +51,9 @@ export function claimedByAnotherHunter(
  * Whether the hunter's ground still holds a carcass node its trade can harvest - the one-kill gate's probe:
  * standing work means no new target. The box query is a superset of the map-point disc, so each hit is
  * re-checked at its exact distance. It must not out-claim the harvest drive: a carcass the hunter provably cannot bank - a
- * colleague's claimed kill, one across a static terrain component seam, one on a cell its routes just
- * failed on, or a body holding no good its production counters leave open - counts as no work, else a
- * body it may never pluck would stall its hunting for good. The box walk still visits every resource in
+ * colleague's claimed kill, one with no spot beside it the harvest scan would send it to
+ * ({@link collectorStanceGates}), or a body holding no good its production counters leave open - counts as no
+ * work, else a body it may never pluck would stall its hunting for good. The box walk still visits every resource in
  * it, but another trade's node is dropped by its indexed harvest atomic before any store read.
  */
 export function huntingGroundHoldsCarcass(
@@ -67,10 +70,9 @@ export function huntingGroundHoldsCarcass(
   if (!anyHarvestAtomicPresent(world, allowed)) return false;
   const open = openGatherGoods(world, ctx, hunter, jobType);
   if (open !== undefined && open.size === 0) return false;
-  const memo = unreachableGoals(world, ctx, hunter);
   // A hunter aboard a vehicle stands nowhere: he is judged from the ground he will work once ashore.
-  const from = world.has(hunter, Position) ? entityNode(world, terrain, hunter) : ground.anchorCell;
-  const hunterComponent = terrain.componentOf(from);
+  const here = world.has(hunter, Position) ? entityNode(world, terrain, hunter) : ground.anchorCell;
+  let passes: ((cell: NodeId) => boolean) | undefined;
   const ax = terrain.xOf(ground.anchorCell);
   const ay = terrain.yOf(ground.anchorCell);
   // The slack band: a kill the chase leash permitted may fall past the radius - still this hunter's work.
@@ -85,11 +87,20 @@ export function huntingGroundHoldsCarcass(
       if (res.remaining <= 0) return false;
       if (open !== undefined && !nodeHoldsOpenGood(world, node, open)) return false;
       const cell = entityNode(world, terrain, node);
-      // Cheapest first: an array read and a ≤8-entry memo walk before the claim resolves a killer.
-      if (terrain.componentOf(cell) !== hunterComponent) return false;
-      if (isUnreachableGoal(memo, cell)) return false;
       if (groundDistance(terrain, ground.anchorCell, cell) > reach) return false;
-      return !claimedByAnotherHunter(world, ctx, terrain, node, hunter);
+      if (claimedByAnotherHunter(world, ctx, terrain, node, hunter)) return false;
+      passes ??= collectorStanceGates(
+        {
+          world,
+          ctx,
+          terrain,
+          entity: hunter,
+          here,
+          limit: navigationLimitFor(world, ctx.content, terrain, hunter),
+        },
+        undefined,
+      );
+      return resourceStanceCells(world, ctx, terrain, node).some(passes);
     },
     allowed,
   );

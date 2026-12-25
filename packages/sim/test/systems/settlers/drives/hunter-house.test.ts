@@ -12,6 +12,7 @@ import {
   HUNTER_WORK_FLAG_RADIUS,
   HuntFocus,
   IdleStand,
+  KilledBy,
   MoveGoal,
   PathFollow,
   Position,
@@ -31,12 +32,14 @@ import {
   TICKS_PER_SECOND,
 } from '../../../../src/index.js';
 import { HUNT_SEARCH_REST_TICKS } from '../../../../src/systems/conflict/hunting/index.js';
+import { anchorOnlyFootprint, stampResourceFootprintData } from '../../../../src/systems/index.js';
 import { TRAIL_FARTHEST_NODES, TRAIL_NEAREST_NODES } from '../../../../src/systems/wildlife/trail-survey.js';
 import {
   COW_PLUCKS,
   DRESSED,
   GAME,
   GAME_CAPACITY,
+  HARVEST_CADAVER,
   HOUSE_GAME,
   HUNTER_GENERAL_TRACK,
   houseAt,
@@ -47,6 +50,7 @@ import {
   preyAt,
   STORE,
   WARE_CAPACITY,
+  wallRound,
 } from '../../../fixtures/hunter-house.js';
 
 const P0 = 0;
@@ -60,6 +64,10 @@ const NO_GAME = { ...HOUSE_GAME, ticksPerAnimal: 1_000_000 };
 
 function stock(sim: Simulation, house: Entity, good: number): number {
   return sim.world.get(house, Stockpile).amounts.get(good) ?? 0;
+}
+
+function fillShelves(sim: Simulation, house: Entity): void {
+  for (const ware of [MEAT, LEATHER]) setStockAmount(sim.world, house, ware, WARE_CAPACITY);
 }
 
 /** How far (map points) `e` stands from node `from`. */
@@ -113,11 +121,11 @@ describe('the hunter of a hunters’ house', () => {
     expect(sim.world.isAlive(prey)).toBe(true);
   });
 
-  it('leaves the game alone while a full shelf keeps the last body undressed', () => {
+  it('leaves the game alone while full shelves keep the last body undressed', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     setStockAmount(sim.world, house, GAME, 1);
-    setStockAmount(sim.world, house, MEAT, WARE_CAPACITY);
+    fillShelves(sim, house);
     hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
     const prey = preyAt(sim, HOUSE.hx + PREY_WALK, HOUSE.hy);
 
@@ -165,6 +173,52 @@ describe('the hunter of a hunters’ house', () => {
 
     runUntil(sim, 300, () => sim.world.has(hunter, Carrying));
     expect(sim.world.get(hunter, Carrying).goodType).toBe(LEATHER);
+    expect(stock(sim, house, LEATHER)).toBeGreaterThanOrEqual(WARE_CAPACITY - 1);
+  });
+
+  it('throws the surplus of a ware no store takes away, and dresses on for the other', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    setStockAmount(sim.world, house, GAME, 1);
+    setStockAmount(sim.world, house, LEATHER, WARE_CAPACITY);
+    hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+
+    runUntil(sim, 300, () => stock(sim, house, MEAT) > 0);
+    expect(stock(sim, house, MEAT)).toBe(DRESSED);
+    expect(stock(sim, house, LEATHER)).toBe(WARE_CAPACITY);
+    expect(stock(sim, house, GAME)).toBe(0);
+  });
+
+  it('leaves an animal no way leads to alone, and hunts on past a body lying there', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    const penned = preyAt(sim, HOUSE.hx + PREY_WALK, HOUSE.hy);
+    wallRound(sim, HOUSE.hx + PREY_WALK, HOUSE.hy);
+    const body = sim.world.create();
+    sim.world.add(body, Position, positionOfNode(HOUSE.hx, HOUSE.hy + 2 * PREY_WALK));
+    sim.world.add(body, Resource, { goodType: MEAT, remaining: 1, harvestAtomic: HARVEST_CADAVER });
+    stampResourceFootprintData(sim.world, body, anchorOnlyFootprint());
+    sim.world.add(body, KilledBy, { by: hunter });
+    wallRound(sim, HOUSE.hx, HOUSE.hy + 2 * PREY_WALK);
+    preyAt(sim, HOUSE.hx - PREY_WALK, HOUSE.hy);
+
+    runUntil(sim, 1500, () => stock(sim, house, MEAT) > 0);
+    expect(sim.world.get(penned, Health).hitpoints).toBe(sim.world.get(penned, Health).max);
+    expect(sim.world.isAlive(body)).toBe(true);
+  });
+
+  it('leaves the animal another hunter tracked down to him', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    // Nearer and planned first, he would take it.
+    const other = hunterAt(sim, HOUSE.hx + PREY_WALK, HOUSE.hy, house);
+    const tracker = hunterAt(sim, HOUSE.hx - PREY_WALK, HOUSE.hy, house);
+    const prey = preyAt(sim, HOUSE.hx + 2 * PREY_WALK, HOUSE.hy);
+    sim.world.add(prey, DrawnGame, { hunter: tracker });
+
+    runUntil(sim, 100, () => sim.world.tryGet(tracker, HuntFocus)?.target === prey);
+    expect(sim.world.has(other, HuntFocus)).toBe(false);
   });
 
   it('lays his kill down when the shelf for bodies is full, and dresses what lies on it', () => {
@@ -215,14 +269,14 @@ describe('the hunter of a hunters’ house', () => {
     expect(sim.workStatus(hunter)).toEqual({ kind: 'hunting' });
   });
 
-  it('finds the animal his house has coming at the end of a trail, and hunts it', () => {
+  it('finds the animal he has coming at the end of a trail, and hunts it', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
-    sim.world.add(house, GameDraw, { progress: NO_GAME.ticksPerAnimal * 100 });
+    sim.world.add(hunter, GameDraw, { progress: NO_GAME.ticksPerAnimal * 100 });
 
     runUntil(sim, 1500, () => [...sim.world.query(DrawnGame)].length > 0);
-    expect(sim.world.tryGet(house, GameDraw)?.progress).toBeLessThan(NO_GAME.ticksPerAnimal);
+    expect(sim.world.tryGet(hunter, GameDraw)?.progress).toBeLessThan(NO_GAME.ticksPerAnimal);
     expect(nodeDistance(sim, hunter, HOUSE)).toBeGreaterThanOrEqual(TRAIL_NEAREST_NODES);
     runUntil(sim, 2500, () => stock(sim, house, MEAT) > 0);
   });
@@ -258,7 +312,7 @@ describe('the hunter of a hunters’ house', () => {
     expect(sim.workStatus(hunter)).toEqual({ kind: 'noGameGround' });
 
     setStockAmount(sim.world, house, GAME, 1);
-    setStockAmount(sim.world, house, MEAT, WARE_CAPACITY);
-    expect(sim.workStatus(hunter)).toMatchObject({ kind: 'outputFull', outputs: [{ goodType: MEAT }] });
+    fillShelves(sim, house);
+    expect(sim.workStatus(hunter)).toMatchObject({ kind: 'outputFull' });
   });
 });

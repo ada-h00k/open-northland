@@ -1,9 +1,12 @@
-import { Health, HuntFocus } from '../../../components/index.js';
+import { DrawnGame, Health, HuntFocus } from '../../../components/index.js';
+import { sameSide } from '../../../components/players/ownership.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { openGatherGoods } from '../../economy/gather-goods.js';
-import { houseHoldsHunter } from '../../economy/house-game.js';
+import { houseHoldsHunter, hunterHouseOf } from '../../economy/house-game.js';
+import { type RouteRegions, routeRegions } from '../../footprint/route-regions.js';
+import { type NavigationLimit, navigationLimitFor } from '../../signposts/index.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import type { CombatIndex } from '../combat-index.js';
@@ -46,14 +49,13 @@ export function hunterEngageSpec(
   minDist: number,
   sight: number,
 ): EngageSpec {
-  const hunterComponent = terrain.componentOf(hereNode);
   // Lazily resolved on the first candidate: a hunter that never reaches one pays nothing for the lookup.
   let colleagueHolds: ((t: Entity) => boolean) | null = null;
   const heldByColleague = (t: Entity): boolean => {
     colleagueHolds ??= preyHeldByOthers(world, e);
     return colleagueHolds(t);
   };
-  const reachablePrey = (t: Entity): boolean => preyOnBank(world, ctx, terrain, t, jobType, hunterComponent);
+  const reachablePrey = preyInReach(world, ctx, terrain, e, hereNode, jobType);
   // A hunter whose production counters stop every good it plucks takes no game at all; resolved on first
   // use like the colleague lookup.
   let huntsAny: boolean | null = null;
@@ -65,7 +67,11 @@ export function hunterEngageSpec(
     return huntsAny;
   };
   const acceptPrey = (t: Entity): boolean =>
-    hunts() && reachablePrey(t) && !heldByColleague(t) && (givenUp === undefined || !givenUp(t));
+    hunts() &&
+    reachablePrey(t) &&
+    !heldByColleague(t) &&
+    !trackedByColleague(world, ctx, e, t) &&
+    (givenUp === undefined || !givenUp(t));
   // `player` is null in every hunter spec: a hunter is never presence-gated, in any stance.
   const ground = huntingGround(world, terrain, e);
   if (ground === null) {
@@ -156,19 +162,39 @@ export function preyScore(world: World, terrain: TerrainGraph, here: NodeId, t: 
 }
 
 /**
- * Whether `t` is game `jobType` may hunt standing on terrain component `bank`. Original behavior: the
- * search takes only animals in the hunter's own walk sector, so game across a static terrain seam is not
- * this hunter's, and a kill it cannot walk to is a carcass no hunter may ever bank.
+ * Whether an animal is game `jobType` may hunt that `hunter`, standing on `here`, could fetch the body of.
+ * Original behavior: the search takes only animals in the hunter's own walk sector. Our rule: nor one in a
+ * pocket his way does not lead into, or past his signposts, since its body would lie there for good.
  */
-export function preyOnBank(
+export function preyInReach(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
-  t: Entity,
+  hunter: Entity,
+  here: NodeId,
   jobType: number | null,
-  bank: number,
-): boolean {
-  return isHuntTarget(world, ctx, t, jobType) && terrain.componentOf(entityNode(world, terrain, t)) === bank;
+): (t: Entity) => boolean {
+  const bank = terrain.componentOf(here);
+  // Both resolved on the first animal of his bank.
+  let regions: RouteRegions | undefined;
+  let limit: NavigationLimit | null = null;
+  return (t) => {
+    if (!isHuntTarget(world, ctx, t, jobType)) return false;
+    const at = entityNode(world, terrain, t);
+    if (terrain.componentOf(at) !== bank) return false;
+    if (regions === undefined) {
+      regions = routeRegions(world, ctx, terrain);
+      limit = navigationLimitFor(world, ctx.content, terrain, hunter);
+    }
+    return (limit === null || limit.allowsNode(at)) && !regions.unroutable(here, at);
+  };
+}
+
+/** Whether another hunter of `self`'s player tracked `t` down for his hunters' house and still hunts for it. */
+function trackedByColleague(world: World, ctx: SystemContext, self: Entity, t: Entity): boolean {
+  const tracker = world.tryGet(t, DrawnGame)?.hunter;
+  if (tracker === undefined || tracker === self || !world.isAlive(tracker)) return false;
+  return sameSide(world, tracker, self) && hunterHouseOf(world, ctx, tracker) !== null;
 }
 
 /** Commit `target` as this hunter's prey - the write half of the `lock` the spec reads back. A stance that

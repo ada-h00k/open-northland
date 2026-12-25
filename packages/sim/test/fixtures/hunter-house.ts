@@ -2,6 +2,8 @@ import { type ContentSet, type HouseGame, parseContentSet } from '@open-northlan
 import { Building, Health, JobAssignment, Owner, Position, Stockpile } from '../../src/components/index.js';
 import type { Entity } from '../../src/ecs/world.js';
 import { ONE, positionOfNode, Simulation, type TerrainMap } from '../../src/index.js';
+import { HEX_NEIGHBOUR_OFFSETS } from '../../src/nav/halfcell.js';
+import { stampResourceFootprintData } from '../../src/systems/index.js';
 import { standingHouse } from './buildings.js';
 import { combatContent } from './content/combat.js';
 import { economyContent } from './content/economy.js';
@@ -16,7 +18,7 @@ import { grassCellMap } from './terrain.js';
 
 export const VIKING = 1;
 export const HUNTER = 15;
-const HARVEST_CADAVER = 33;
+export const HARVEST_CADAVER = 33;
 const HUNTER_ATTACK = 81;
 /** The fixture's passive prey (tribe 13), whose `maximumcadaversize` of 4 lays two leather and two meat. */
 export const COW = 13;
@@ -172,4 +174,15 @@ export function townRound(
     for (let y = hy - reach; y <= hy + reach; y += TOWN_STEP)
       if ((x !== hx || y !== hy) && x >= 0 && y >= 0 && !missing.some((at) => at.hx === x && at.hy === y))
         houseAt(sim, x, y, player, WAREHOUSE);
+}
+
+/** Block the six nodes round `(hx, hy)`, so no way leads in or out. */
+export function wallRound(sim: Simulation, hx: number, hy: number): void {
+  const wall = sim.world.create();
+  sim.world.add(wall, Position, positionOfNode(hx, hy));
+  stampResourceFootprintData(sim.world, wall, {
+    walk: HEX_NEIGHBOUR_OFFSETS.map(({ dx, dy }) => ({ dx, dy })),
+    build: [],
+    work: [],
+  });
 }

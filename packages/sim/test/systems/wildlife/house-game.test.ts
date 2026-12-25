@@ -23,6 +23,7 @@ import {
   hunterHouseSim,
   townRound,
   WAREHOUSE,
+  wallRound,
 } from '../../fixtures/hunter-house.js';
 
 const P0 = 0;
@@ -35,6 +36,11 @@ const ENDLESS = { ...HOUSE_GAME, waitingPerHunter: 1000 };
 
 function found(sim: Simulation): readonly Entity[] {
   return [...sim.world.query(DrawnGame)];
+}
+
+/** How many of the animals about `hunter` tracked down. */
+function foundBy(sim: Simulation, hunter: Entity): number {
+  return found(sim).filter((e) => sim.world.get(e, DrawnGame).hunter === hunter).length;
 }
 
 /** The animals about after `ticks` of the game system alone, each of `hunters` ending a trail every tick
@@ -53,7 +59,7 @@ describe('the game of a hunters’ house', () => {
     const sim = hunterHouseSim();
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, []);
-    expect(sim.world.has(house, GameDraw)).toBe(false);
+    expect([...sim.world.query(GameDraw)]).toEqual([]);
 
     const hunter = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
     expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [])).toBe(0);
@@ -102,9 +108,34 @@ describe('the game of a hunters’ house', () => {
     const other = houseAt(sim, 66, HOUSE.hy, P1);
     const hunters = [hunterAt(sim, 24, HOUSE.hy + OUT, own), hunterAt(sim, 66, HOUSE.hy + OUT, other)];
     drawn(sim, 10 * ENDLESS.ticksPerAnimal, hunters);
-    const at = found(sim).map((e) => sim.world.get(e, DrawnGame).house);
-    expect(at.length).toBeGreaterThan(0);
-    expect(at.filter((house) => house === own).length).toBe(at.filter((house) => house === other).length);
+    const [mine, his] = hunters.map((hunter) => foundBy(sim, hunter));
+    expect(mine).toBeGreaterThan(0);
+    expect(mine).toBe(his);
+  });
+
+  it('comes to each hunter of a house alike, however much oftener one of them looks', () => {
+    const sim = hunterHouseSim(ENDLESS);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const eager = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
+    const slow = hunterAt(sim, HOUSE.hx - OUT, HOUSE.hy, house);
+    drawn(sim, 10 * ENDLESS.ticksPerAnimal, [eager]);
+    const ahead = foundBy(sim, eager);
+    expect(ahead).toBeGreaterThan(0);
+    drawn(sim, ahead, [slow]);
+    expect(foundBy(sim, slow)).toBe(ahead);
+  });
+
+  it('makes up for an animal no way leads to any more', () => {
+    const sim = hunterHouseSim();
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
+    drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter]);
+    const [lost] = found(sim);
+    if (lost === undefined) throw new Error('nothing was found');
+    const pocket = { hx: HOUSE.hx + 10, hy: HOUSE.hy };
+    sim.world.add(lost, Position, positionOfNode(pocket.hx, pocket.hy));
+    wallRound(sim, pocket.hx, pocket.hy);
+    expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter])).toBe(HOUSE_GAME.waitingPerHunter + 1);
   });
 
   it('is found clear of every building', () => {
@@ -129,9 +160,9 @@ describe('the game of a hunters’ house', () => {
       const sim = hunterHouseSim(ENDLESS);
       const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
       if (town) townRound(sim, HOUSE.hx, HOUSE.hy, P0, TRAIL_FARTHEST_NODES);
-      hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
+      const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
       drawn(sim, 10 * ENDLESS.ticksPerAnimal, []);
-      return sim.world.get(house, GameDraw).progress;
+      return sim.world.get(hunter, GameDraw).progress;
     };
     expect(progress(true)).toBeCloseTo((progress(false) * TOWN_PACE_PCT) / 100, -3);
   });

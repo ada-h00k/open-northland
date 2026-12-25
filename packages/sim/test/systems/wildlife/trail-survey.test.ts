@@ -118,7 +118,7 @@ describe('the ground the hunters of a house look for trails on', () => {
     const looked: { hx: number; hy: number }[] = [];
     for (let i = 0; i < 12_000; i++) {
       sim.step();
-      sim.world.add(house, GameDraw, { progress: 0 });
+      sim.world.add(hunter, GameDraw, { progress: 0 });
       const spot = sim.world.tryGet(hunter, GameTrail)?.spot ?? null;
       if (spot !== null && terrain !== undefined)
         looked.push({ hx: terrain.xOf(spot), hy: terrain.yOf(spot) });

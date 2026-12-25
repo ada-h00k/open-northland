@@ -9,7 +9,7 @@ import { SIGHT_RADIUS_NODES } from '../target-ranges.js';
 import { isHuntTarget } from '../targeting.js';
 import { groundDistance, huntingGround } from './ground.js';
 import { preyHeldByOthers } from './prey-holds.js';
-import { HUNT_PREY_SCORE_CEILING, preyOnBank, preyScore } from './spec.js';
+import { HUNT_PREY_SCORE_CEILING, preyInReach, preyScore } from './spec.js';
 
 /**
  * What a hunter's prey acquisition finds in its ground: `game` an animal it would draw on, `cutOff` only
@@ -37,7 +37,7 @@ export function surveyHuntingGame(
   if (index === null) return combatDormantOn(world, ctx.tick) ? 'none' : null;
 
   const here = entityNode(world, terrain, e);
-  const bank = terrain.componentOf(here);
+  const reaches = preyInReach(world, ctx, terrain, e, here, jobType);
   const ground = huntingGround(world, terrain, e);
   const center = ground?.anchorCell ?? here;
   const radius = ground?.radius ?? SIGHT_RADIUS_NODES;
@@ -58,7 +58,7 @@ export function surveyHuntingGame(
         return false;
       if (preyScore(world, terrain, here, t) >= HUNT_PREY_SCORE_CEILING) return false;
       if (heldByColleague(t)) return false;
-      if (!preyOnBank(world, ctx, terrain, t, jobType, bank) || gaveUp(t)) {
+      if (!reaches(t) || gaveUp(t)) {
         cutOff = true;
         return false;
       }

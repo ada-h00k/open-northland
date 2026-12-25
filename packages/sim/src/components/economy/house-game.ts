@@ -2,14 +2,14 @@ import { defineComponent, type Entity } from '../../ecs/world.js';
 import type { NodeId } from '../../nav/terrain/index.js';
 
 /**
- * The game a hunters' house has coming: the ticks one hunter alone would have waited for it, in percent and
- * less what was tracked down already. `systems/wildlife/house-game` owns the lifecycle.
+ * The game a hunter of a hunters' house has coming: the ticks he would have waited for it alone, in percent and
+ * less what he tracked down already. `systems/wildlife/house-game` owns the lifecycle.
  */
 export const GameDraw = defineComponent<{ progress: number }>('GameDraw', 'economy', { simOnly: true });
 
-/** A wild animal a hunter of the hunters' house `house` tracked down; the mark goes with the animal, and
- *  outlives the house, whose game then roams on as any other. */
-export const DrawnGame = defineComponent<{ house: Entity }>('DrawnGame', 'economy', { simOnly: true });
+/** A wild animal `hunter` of a hunters' house tracked down, which the others of his player leave to him. The mark
+ *  goes with the animal, and outlives his post, the animal then roaming on as any other. */
+export const DrawnGame = defineComponent<{ hunter: Entity }>('DrawnGame', 'economy', { simOnly: true });
 
 /** Where a hunter of a hunters' house goes next to look for a trail, null while he finds no open ground to
  *  look on (`drives/economy/game-trail.ts`). */
