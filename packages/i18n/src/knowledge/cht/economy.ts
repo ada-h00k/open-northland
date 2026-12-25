@@ -967,9 +967,9 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            '只有撒拉遜人能建造[[building:work_bazaar|市集]]。它需要商人、[[good:tile|瓦片]]和[[good:ornament|大理石]]。最多{{market.merchants}}名商人和一名搬運工在此工作。',
+            '只有撒拉遜人能建造[[building:work_bazaar|市集]]。它需要商人、[[good:tile|瓦片]]和[[good:ornament|大理石]]。最多{{market.merchants}}名商人和{{market.carriers}}名搬運工在此工作。',
             '在市集面板中為每種貨物選擇出售或購買。搬運工從倉庫運來待售貨物，並運走買到的貨物。',
-            '出售帶來貿易價值，商人會自行用它購買選定的貨物。市集最多容納{{market.purse}}。購買價格是出售價格的{{market.buyPct}}%。',
+            '出售帶來貿易價值，商人會自行用它購買選定的貨物。市集最多容納{{market.purse}}。購買價格是出售價格的{{market.buyPct}}%，所以應出售過剩的貨物。地圖上會耗盡的原料，比田裡的小麥和草藥更值錢。',
             '你的所有市集共用價格。每售出一件，該貨物的價格就下降；每買入一件，價格就上升。停止交易後價格會恢復平常：{{market.recovery}}後差距約剩三分之一。',
             '價格低於平常的{{market.floorPct}}%時商人不出售，高於{{market.ceilingPct}}%時不購買。同時出售多種貨物收益最高。',
             '每筆交易都是與附近某人的簡短交談，也會恢復對方的社交。商人每{{market.customerRest}}最多找同一個人一次。沒有顧客時，商人獨自成交，但慢得多，因此市集在熱鬧的地方收益最高。',

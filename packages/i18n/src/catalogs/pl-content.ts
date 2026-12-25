@@ -1055,7 +1055,7 @@ export const plContent = {
     bazaar: {
       title: 'Bazar Saracenów',
       summary:
-        'Trzech kupców zagaduje ludzi przed straganami, sprzedaje drewno, glinę, kamień i przyprawy, które zwozi tragarz, i za zysk kupuje żelazo i złoto.',
+        'Trzech kupców zagaduje ludzi przed straganami, sprzedaje drewno, glinę, kamień i przyprawy, które zwożą tragarze, i za zysk kupuje żelazo i złoto.',
     },
     'store-priority': {
       title: 'Priorytet magazynu',

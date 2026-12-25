@@ -72,6 +72,8 @@ import {
 
 /** The one house that runs a market, the Saracens' bazaar. */
 const bazaarOf = (base: KnowledgeBase) => base.content.buildings.find((row) => row.market !== undefined);
+const bazaarCrewOf = (base: KnowledgeBase, jobType: number): FactValue =>
+  bazaarOf(base)?.workers.find((slot) => slot.jobType === jobType)?.count;
 
 const egyptTraits = (base: KnowledgeBase) =>
   base.content.tribes.find((row) => row.typeId === EGYPTIAN)?.nation;
@@ -510,9 +512,8 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'trade.oxcartSeconds': fixedOneDecimal((base) => cartLiftSeconds(base, 'oxcart')),
   'trade.cartParLand': whole((base) => cartParRoute(base, DEFAULT_NODE_ROUGHNESS)),
   'trade.cartParRoad': whole((base) => cartParRoute(base, ROAD_RESISTANCE)),
-  'market.merchants': whole(
-    (base) => bazaarOf(base)?.workers.find((slot) => slot.jobType === JOB_TRADER)?.count,
-  ),
+  'market.merchants': whole((base) => bazaarCrewOf(base, JOB_TRADER)),
+  'market.carriers': whole((base) => bazaarCrewOf(base, JOB_CARRIER)),
   'market.purse': whole((base) => bazaarOf(base)?.market?.purse),
   'market.buyPct': whole((base) => bazaarOf(base)?.market?.buyPct),
   'market.floorPct': whole((base) => bazaarOf(base)?.market?.sellFloorPct),

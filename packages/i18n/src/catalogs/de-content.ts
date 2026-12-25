@@ -1062,7 +1062,7 @@ export const deContent = {
     bazaar: {
       title: 'Basar der Sarazenen',
       summary:
-        'Drei Händler sprechen die Leute vor den Ständen an, verkaufen Holz, Lehm, Stein und Gewürze, die der Träger bringt, und kaufen vom Erlös Eisen und Gold.',
+        'Drei Händler sprechen die Leute vor den Ständen an, verkaufen Holz, Lehm, Stein und Gewürze, die die Träger bringen, und kaufen vom Erlös Eisen und Gold.',
     },
     'store-priority': {
       title: 'Lagervorrang',

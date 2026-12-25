@@ -1035,9 +1035,9 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            'Only the Saracens build a [[building:work_bazaar|Bazaar]]. It needs a Merchant, [[good:tile|roof tiles]] and [[good:ornament|marble]]. Up to {{market.merchants}} Merchants and a Carrier work there.',
-            'In the panel of the Bazaar choose Sell or Buy for each good. The Carrier brings the goods on sale from the storehouses and takes away what was bought.',
-            'Sales earn trade value, and the Merchants spend it on the chosen goods by themselves. The Bazaar holds {{market.purse}} of it at most. Buying costs {{market.buyPct}}% of the selling price.',
+            'Only the Saracens build a [[building:work_bazaar|Bazaar]]. It needs a Merchant, [[good:tile|roof tiles]] and [[good:ornament|marble]]. Up to {{market.merchants}} Merchants and {{market.carriers}} Carriers work there.',
+            'In the panel of the Bazaar choose Sell or Buy for each good. The Carriers bring the goods on sale from the storehouses and take away what was bought.',
+            'Sales earn trade value, and the Merchants spend it on the chosen goods by themselves. The Bazaar holds {{market.purse}} of it at most. Buying costs {{market.buyPct}}% of the selling price, so sell what you have too much of. Raw goods that run out on the map are worth more than wheat and herbs from the fields.',
             'All your Bazaars share their prices. Every piece sold lowers the price of the good and every piece bought raises it. Once you stop trading in it, the price returns to the usual one: after {{market.recovery}} the difference is about a third.',
             'The Merchants do not sell below {{market.floorPct}}% of the usual price or buy above {{market.ceilingPct}}%. Selling several different goods at once earns the most.',
             'Every deal is a short talk with somebody nearby, which also restores their Company. The Merchants stop the same person at most once in {{market.customerRest}}. Without customers a Merchant closes deals alone, but much more slowly, so a Bazaar earns most in a busy place.',

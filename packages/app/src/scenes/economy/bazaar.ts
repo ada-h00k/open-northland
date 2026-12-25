@@ -10,7 +10,7 @@ import type { SceneDefinition } from '../types.js';
 
 /**
  * A Saracen bazaar between a storehouse and a crowd at leisure: three merchants stop the people around to
- * talk, sell the wood, clay, stone and spices the carrier brings over, and buy iron and gold with what the sales
+ * talk, sell the wood, clay, stone and spices the carriers bring over, and buy iron and gold with what the sales
  * earned. Only the extracted content has the bazaar; the committed catalogue shows the crowd alone.
  */
 
@@ -30,7 +30,7 @@ const CROWD_AT = [
   [16, 21],
 ] as const;
 const CREW_Y = 18;
-const MERCHANTS = 3;
+const CREW = [JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_CARRIER, JOB_CARRIER, JOB_CARRIER] as const;
 /** Good slug -> units the storehouse starts with. */
 const STORED = [
   ['wood', 100],
@@ -55,11 +55,10 @@ function standBazaar(sim: Simulation, type: number): void {
   const bazaar = placeBuiltSandboxBuilding(sim, type, BAZAAR_AT.x, BAZAAR_AT.y, HUMAN_PLAYER, {
     tribe: SARACEN,
   });
-  for (let i = 0; i <= MERCHANTS; i++) {
-    const job = i < MERCHANTS ? JOB_TRADER : JOB_CARRIER;
+  CREW.forEach((job, i) => {
     const entity = spawnSettlerDirect(sim, job, BAZAAR_AT.x + i, CREW_Y, HUMAN_PLAYER, SARACEN);
     sim.enqueueSetup({ kind: 'assignWorker', entity, building: bazaar, jobPriority: [job] });
-  }
+  });
   const order = (slug: string, deal: 'sell' | 'buy'): void =>
     sim.enqueue(
       playerCommand(HUMAN_PLAYER, {
