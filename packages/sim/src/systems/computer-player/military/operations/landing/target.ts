@@ -28,9 +28,6 @@ import { RAID_TOWER_CLEARANCE_NODES } from '../raid-target.js';
 // his people shelter in on alarm, which shoot every landed man in reach and fall only to a siege. Read
 // from what the seat believes stands, so no fog leaks.
 
-/** A bare man's armour blocks nothing. */
-const NO_BLOCKING = 0;
-
 /** What reading a seat's belief of a land takes: no operation need be open. */
 type BeliefEnv = Pick<OperationEnv, 'world' | 'ctx' | 'terrain' | 'seat'>;
 
@@ -234,5 +231,5 @@ export function believedFireAt(
   if (bow === undefined) return 0;
   let room = 0;
   for (const s of sourcesReaching(sources, at)) room += s.room;
-  return room * fighterPoints(ctx.content, bow, ARMOR_MATERIAL.NONE, NO_BLOCKING, unbuffedOf(world, owner));
+  return room * fighterPoints(ctx.content, bow, ARMOR_MATERIAL.NONE, unbuffedOf(world, owner));
 }

@@ -2,7 +2,7 @@ import { ownEntry, safeInt } from '@open-northland/data';
 import type { RuleProp, RuleSection } from './grammar.js';
 
 /**
- * First property with this key, matched case-sensitively: source keys like `mainType` and `blockingValue`
+ * First property with this key, matched case-sensitively: source keys like `mainType` and `materialType`
  * are camelCase, so lower-casing stored keys hides them. Repeated keys (e.g. `transition`) keep file order.
  */
 export function findProp(sec: RuleSection, key: string): RuleProp | undefined {

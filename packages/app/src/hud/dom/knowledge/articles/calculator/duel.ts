@@ -11,7 +11,7 @@ import {
   weaponLabel,
 } from '../../../../knowledge/calculator.js';
 import {
-  combatTargets,
+  COMBAT_TARGETS,
   gainsFightExperience,
   HUMAN_HITPOINTS,
   takesStrengthAmulet,
@@ -74,7 +74,7 @@ function fighterPanel(
   const experience = experienceSlider(fighter().points, (points) => set({ points }), 'both');
   const strength = checkbox(copy.strengthAmulet, fighter().strength, (on) => set({ strength: on }));
   const defense = checkbox(copy.defenseAmulet, fighter().defense, (on) => set({ defense: on }));
-  const person = combatTargets(base)[0];
+  const person = COMBAT_TARGETS[0];
   function paint(): void {
     const row = weaponFor(base, fighter().tribe, fighter().weapon);
     if (row === undefined || person === undefined) return;

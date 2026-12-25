@@ -57,7 +57,6 @@ describe('createSettler hero equipment', () => {
           id: 'test_hero_chain',
           goodType: HERO_ARMOR_GOOD,
           mainType: 2,
-          blockingValue: 5,
           weight: 3,
         },
       ],

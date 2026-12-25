@@ -29,7 +29,7 @@ import {
 import {
   ANIMAL_TARGET,
   type BlowModifiers,
-  combatTargets,
+  COMBAT_TARGETS,
   HIT_DIRECTION,
   HUMAN_HITPOINTS,
   landed,
@@ -46,7 +46,7 @@ const MAP_CELLS = 16;
 
 const content = knowledgeContent();
 const base = createKnowledgeBase(content);
-const targets = combatTargets(base);
+const targets = COMBAT_TARGETS;
 
 const row = (over: Partial<KnowledgeWeapon> = {}): KnowledgeWeapon => ({
   typeId: 1,
@@ -282,7 +282,7 @@ describe('the calculator against the sim', () => {
     }
     const knowledge = createKnowledgeBase(sim.content);
     const weapon = knowledge.weapons.get(PRIMARY_TRIBE)?.find((w) => w.jobType === JOB_SOLDIER_SWORD);
-    const bare = combatTargets(knowledge).find((t) => t.id === 'bare');
+    const bare = COMBAT_TARGETS.find((t) => t.id === 'bare');
     if (weapon === undefined || bare === undefined) throw new Error('setup: sword row and bare target');
     const calculated = landed(weapon, bare, {
       direction: HIT_DIRECTION.front,

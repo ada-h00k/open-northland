@@ -42,8 +42,7 @@ export const WEAPON_MAIN_TYPE = {
 
 /**
  * The column a weapon lands on a target of armor `material` - the raw `weapon.damage[material]` value, `0`
- * when the weapon lists none. The base a blow's damage starts from, before experience, direction and the
- * armor's `blockingValue`.
+ * when the weapon lists none. The base a blow's damage starts from, before experience and direction.
  */
 export function weaponDamageVsMaterial(weapon: Pick<WeaponType, 'damage'>, material: number): number {
   return weapon.damage[String(material)] ?? 0;

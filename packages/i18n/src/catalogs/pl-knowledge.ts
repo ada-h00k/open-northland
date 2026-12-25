@@ -709,7 +709,6 @@ export const plKnowledge = {
     directions: { front: 'Przód', backSide: 'Bok z tyłu ×1,25', behind: 'Tył ×1,5' },
     armourName: 'Pancerz',
     armourWeight: 'Ciężar',
-    armourFoot: 'Każdy pancerz odejmuje od ciosu {blocking}, tabela obrażeń już to uwzględnia.',
     jobName: 'Zawód',
     jobRequirement: 'Wymóg',
     practice: {
@@ -776,11 +775,9 @@ export const plKnowledge = {
       base: 'Podstawa z tabeli',
       experience: 'Doświadczenie',
       direction: 'Kierunek',
-      block: 'Blokada',
       strength: 'Amulet Siły',
       guard: 'Tarcza i naród',
       defense: 'Amulet Obrony',
-      floor: 'Cios nie leczy',
       targetExperience: 'Doświadczenie celu',
     },
     skips: {

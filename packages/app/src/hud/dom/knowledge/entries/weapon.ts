@@ -5,8 +5,8 @@ import type { KnowledgeGood, KnowledgeWeapon } from '@open-northland/world-view/
 import { weaponEffectClauses } from '../../../details-panel/model/good-effect.js';
 import {
   CAP_POINTS,
+  COMBAT_TARGETS,
   CRITICAL_CHANCE_PCT,
-  combatTargets,
   criticalDamage,
   HIT_DIRECTION,
   HUMAN_HITPOINTS,
@@ -18,8 +18,8 @@ import {
   soldierTraitsOfTribe,
   stepSeconds,
   targetName,
+  WEAPON_TABLE_TARGETS,
   weaponOf,
-  weaponTableTargets,
 } from '../../../knowledge/combat.js';
 import { jobFamily } from '../../../knowledge/entry-blocks.js';
 import {
@@ -61,9 +61,9 @@ const WHOLE_PERCENT = 100;
 const copy = () => messages().knowledge.entry;
 
 /** The strip that always stays on screen: the four numbers a player compares weapons by. */
-function weaponStrip(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock {
+function weaponStrip(weapon: KnowledgeWeapon): EntryBlock {
   const text = copy().strip;
-  const bare = combatTargets(context.base)[0];
+  const bare = COMBAT_TARGETS[0];
   const cell = (label: string, value: string): HTMLElement =>
     node('div', 'kn-strip__cell', node('span', '', label), node('b', '', value));
   return {
@@ -113,7 +113,7 @@ function weaponFilm(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBl
 
 function damageBlock(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock {
   const text = copy();
-  const rows = weaponTableTargets(context.base).map((target) => {
+  const rows = WEAPON_TABLE_TARGETS.map((target) => {
     const damage = landed(weapon, target);
     const hits = target.person ? hitsToKill(damage) : null;
     const worn = target.good === null ? undefined : context.base.goodById.get(target.good);
@@ -145,9 +145,9 @@ function damageBlock(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryB
   return { node: section(text.weapon.damage, ...effects, table, foot(health)) };
 }
 
-function bonusFold(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlock | null {
+function bonusFold(weapon: KnowledgeWeapon): EntryBlock | null {
   const text = copy().weapon;
-  const plain = combatTargets(context.base)[0];
+  const plain = COMBAT_TARGETS[0];
   if (plain === undefined) return null;
   const row = (label: string, note: string, value: number) => ({
     label,
@@ -230,12 +230,12 @@ export function renderWeapon(context: KnowledgeContext, good: KnowledgeGood): HT
   }
   return entryPage(head, [
     goodStatusBlock(context, good),
-    weaponStrip(context, weapon),
+    weaponStrip(weapon),
     obtainBlock(context, good, text.weapon.obtain),
     damageBlock(context, weapon),
     factsBlock(context, good, weapon),
     weaponFilm(context, weapon),
-    bonusFold(context, weapon),
+    bonusFold(weapon),
     marchFold(context, weapon),
     articleLinks(context, { kind: 'good', id: good.id }, ['damage']),
     originBlock(good.help),

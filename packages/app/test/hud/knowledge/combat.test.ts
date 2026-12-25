@@ -1,11 +1,9 @@
 import type { KnowledgeWeapon } from '@open-northland/world-view/knowledge/model';
 import { describe, expect, it } from 'vitest';
-import { knowledgeContent } from '../../../../content/test/support/knowledge-content.js';
-import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import {
   CAP_POINTS,
+  COMBAT_TARGETS,
   type CombatTarget,
-  combatTargets,
   HIT_DIRECTION,
   landed,
   MONSTER_TARGET,
@@ -16,7 +14,6 @@ import {
 const SPEAR = 2;
 const BOW = 6;
 const CATAPULT = 7;
-const BLOCKING = 5;
 
 const weapon = (over: Partial<KnowledgeWeapon> = {}): KnowledgeWeapon => ({
   typeId: 1,
@@ -39,20 +36,19 @@ const weapon = (over: Partial<KnowledgeWeapon> = {}): KnowledgeWeapon => ({
   ...over,
 });
 
-const base = createKnowledgeBase(knowledgeContent());
 const target = (id: TargetId): CombatTarget => {
-  const found = combatTargets(base).find((t) => t.id === id);
+  const found = COMBAT_TARGETS.find((t) => t.id === id);
   if (found === undefined) throw new Error(`no target ${id}`);
   return found;
 };
 
 describe('landed', () => {
-  it('turns a blow from behind up before the armour blocks', () => {
+  it('turns a blow from behind up, taking nothing off for the armour', () => {
     const behind = { ...NO_MODIFIERS, direction: HIT_DIRECTION.behind };
-    expect(landed(weapon(), target('leather'), behind)).toBe(120 - BLOCKING);
+    expect(landed(weapon(), target('leather'), behind)).toBe(120);
   });
 
-  it('gives a building the experience and the amulet, added, but no direction or block', () => {
+  it('gives a building the experience and the amulet, added, but no direction', () => {
     const strong = { ...NO_MODIFIERS, points: CAP_POINTS, strength: true, direction: HIT_DIRECTION.behind };
     expect(landed(weapon(), target('building'), strong)).toBe(54); // 30 * (1 + 0.4 + 0.4)
   });

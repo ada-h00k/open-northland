@@ -428,8 +428,6 @@ export const ArmorType = z.strictObject({
   materialType: ClassId.optional(),
   /** `weight` - encumbrance the armor adds (0 = leather, up to 3 = chain/plate). */
   weight: z.number().int().nonnegative().default(0),
-  /** `blockingValue` - how much incoming damage the armor mitigates. */
-  blockingValue: z.number().int().nonnegative().default(0),
   source: Provenance.optional(),
 });
 export type ArmorType = z.infer<typeof ArmorType>;

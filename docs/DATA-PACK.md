@@ -66,6 +66,8 @@ The pack's combat rules differ from the original data in these ways:
   monster with the column of the material it wears. The dragon has no hide and takes the column of the
   material it wears, as a person does. Column 9 holds each row's bare column 0, so such a monster takes
   what an unarmoured person takes.
+- What armour takes off a blow is all in those columns: the engine does not read the `blockingValue` of
+  `Data/logic/armortypes.ini`.
 - A `rules/types/weapons.ini` row whose bearer can block an arrow carries `arrowblockchance <percent>`
   (a whole percent, 1 to 100) and `soundtype_ArrowBlock <logic sound type>`, the sound group the block
   plays, an id like those of `soundtype_Hit`. A row without them blocks nothing. The engine blocks an

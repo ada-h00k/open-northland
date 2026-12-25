@@ -238,7 +238,6 @@ export function sandboxArmor(): ArmorType[] {
       goodType: GOOD_ARMOR_WOOL,
       materialType: 1,
       weight: 1,
-      blockingValue: 5,
     },
     {
       typeId: 2,
@@ -247,7 +246,6 @@ export function sandboxArmor(): ArmorType[] {
       goodType: GOOD_ARMOR_LEATHER,
       materialType: 2,
       weight: 0,
-      blockingValue: 5,
     },
     {
       typeId: 3,
@@ -256,7 +254,6 @@ export function sandboxArmor(): ArmorType[] {
       goodType: GOOD_ARMOR_CHAIN,
       materialType: 3,
       weight: 3,
-      blockingValue: 5,
     },
     {
       typeId: 4,
@@ -265,7 +262,6 @@ export function sandboxArmor(): ArmorType[] {
       goodType: GOOD_ARMOR_PLATE,
       materialType: 4,
       weight: 3,
-      blockingValue: 5,
     },
   ];
 }

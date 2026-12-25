@@ -10,8 +10,8 @@ import {
   type BlowModifiers,
   type BlowStep,
   blowSteps,
+  COMBAT_TARGETS,
   type CombatTarget,
-  combatTargets,
   gainsFightExperience,
   HIT_DIRECTION,
   HUMAN_HITPOINTS,
@@ -194,8 +194,8 @@ export function withHomeTribe(state: CalculatorState, tribe: number): Calculator
   };
 }
 
-const personTarget = (base: KnowledgeBase, armour: ArmourId): CombatTarget | undefined =>
-  combatTargets(base).find((t) => t.id === armour);
+const personTarget = (armour: ArmourId): CombatTarget | undefined =>
+  COMBAT_TARGETS.find((t) => t.id === armour);
 
 export interface ResolvedTarget {
   readonly combat: CombatTarget;
@@ -206,10 +206,10 @@ export interface ResolvedTarget {
 /** What the target fields amount to; undefined where the content holds no such row. */
 export function resolveTarget(base: KnowledgeBase, target: CalculatorTarget): ResolvedTarget | undefined {
   const pair = ((): readonly [CombatTarget | undefined, number | null | undefined] => {
-    const of = (id: 'building' | 'vehicle') => combatTargets(base).find((t) => t.id === id);
+    const of = (id: 'building' | 'vehicle') => COMBAT_TARGETS.find((t) => t.id === id);
     switch (target.kind) {
       case 'person':
-        return [personTarget(base, target.armour), HUMAN_HITPOINTS];
+        return [personTarget(target.armour), HUMAN_HITPOINTS];
       case 'animal':
         return [ANIMAL_TARGET, base.animals.find((a) => a.tribe === target.animal)?.hitpoints];
       case 'building': {
@@ -241,7 +241,7 @@ export function guardOf(base: KnowledgeBase, tribe: number, weaponId: string, ar
   const weapon = weaponFor(base, tribe, weaponId);
   if (weapon === undefined) return UNGUARDED;
   const soldier = isSoldierWeapon(weapon) ? base.tribes.find((t) => t.typeId === tribe)?.soldier : null;
-  const column = personTarget(base, armour)?.column;
+  const column = personTarget(armour)?.column;
   return {
     shieldPct: weapon.damageTakenPct ?? UNGUARDED.shieldPct,
     wornPct: (column === undefined ? undefined : soldier?.damageTakenPct[column]) ?? UNGUARDED.wornPct,
@@ -294,8 +294,6 @@ function skipOf(
       return target.vehicle ? 'vehicle' : null;
     case 'direction':
       return target.faced ? null : 'notPerson';
-    case 'block':
-      return target.person ? null : 'notPerson';
     case 'strength':
       if (!takesStrengthAmulet(weapon)) return 'catapult';
       return modifiers.strength ? null : 'notWorn';
@@ -323,8 +321,7 @@ export function breakdown(
   modifiers: BlowModifiers,
 ): readonly BreakdownRow[] {
   let running = 0;
-  return blowSteps(weapon, target, modifiers).flatMap((step) => {
-    if (step.id === 'floor' && !step.applies) return [];
+  return blowSteps(weapon, target, modifiers).map((step) => {
     const row: BreakdownRow = {
       id: step.id,
       value: step.value,
@@ -332,7 +329,7 @@ export function breakdown(
       skip: skipOf(step, weapon, target, modifiers),
     };
     running = step.value;
-    return [row];
+    return row;
   });
 }
 
@@ -432,7 +429,7 @@ export interface DuelResult {
 
 function duelSide(base: KnowledgeBase, fighter: DuelFighter, foe: DuelFighter): DuelSide | undefined {
   const weapon = weaponFor(base, fighter.tribe, fighter.weapon);
-  const armour = personTarget(base, foe.armour);
+  const armour = personTarget(foe.armour);
   if (weapon === undefined || armour === undefined) return undefined;
   const damage = landedOf(
     breakdown(weapon, armour, {

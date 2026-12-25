@@ -26,7 +26,7 @@ import { workerPostsOf } from '../../systems/stores/workplace.js';
 import { RANGED_RATE_PCT_PER_REACH, UNARMED_KIT_POINTS } from './tuning.js';
 
 // A kit's strength, its weapon's damage rate times its armor's endurance, both read off the same inputs
-// a landed blow is: the weapon's damage column for the armor's material less the armor's blocking, and
+// a landed blow is: the weapon's damage column for the armor's material, and
 // the blows per attack clip the trade binds, at the weapon's swing pace. A weapon good is averaged over the
 // soldier rows of every nation that arm a man with it. Left out: hit direction, amulets, a shield's cut and
 // a nation's soldier traits, the match's damage and hitpoint rules, and the reach of a shot beyond
@@ -55,19 +55,12 @@ export interface ScoreWeights {
   goodLabourPct(goodType: number): number;
 }
 
-interface Armor {
-  readonly material: number;
-  readonly blocking: number;
-}
-
 /** A weapon row with the blows its trade's attack clip lands and the clip's ticks. */
 interface ArmedRow {
   readonly weapon: WeaponType;
   readonly blows: number;
   readonly clipTicks: number;
 }
-
-const UNARMORED: Armor = { material: ARMOR_MATERIAL.NONE, blocking: 0 };
 
 function meanFloor(values: readonly number[], fallback: number): number {
   if (values.length === 0) return fallback;
@@ -76,16 +69,14 @@ function meanFloor(values: readonly number[], fallback: number): number {
   return Math.floor(sum / values.length);
 }
 
-function armorOfGood(content: ContentSet, armorGood: number | undefined): Armor {
-  if (armorGood === undefined) return UNARMORED;
-  const material = armorMaterialForGood(content, armorGood);
-  if (material === null) return UNARMORED;
-  return { material, blocking: contentIndex(content).armorByGoodType.get(armorGood)?.blockingValue ?? 0 };
+function materialOfGood(content: ContentSet, armorGood: number | undefined): number {
+  const material = armorGood === undefined ? null : armorMaterialForGood(content, armorGood);
+  return material ?? ARMOR_MATERIAL.NONE;
 }
 
-/** Damage per minute `row` lands on `armor`. */
-function damagePerMinute(row: ArmedRow, armor: Armor): number {
-  const blow = Math.max(0, weaponDamageVsMaterial(row.weapon, armor.material) - armor.blocking);
+/** Damage per minute `row` lands on armor `material`. */
+function damagePerMinute(row: ArmedRow, material: number): number {
+  const blow = weaponDamageVsMaterial(row.weapon, material);
   return Math.floor((blow * row.blows * TICKS_PER_MINUTE) / row.clipTicks);
 }
 
@@ -96,8 +87,8 @@ function armedRow(content: ContentSet, weapon: WeaponType, tribe: number): Armed
 }
 
 class ContentScoreWeights implements ScoreWeights {
-  /** Bare and every armor good's protection, the mix a weapon's rate is averaged over. */
-  private readonly armors: readonly Armor[];
+  /** Bare and every armor good's material, the mix a weapon's rate is averaged over. */
+  private readonly materials: readonly number[];
   /** Weapon good -> the soldier rows that arm a man with it. */
   private readonly rowsByGood = new Map<number, ArmedRow[]>();
   private readonly soldierRows: readonly ArmedRow[];
@@ -109,10 +100,10 @@ class ContentScoreWeights implements ScoreWeights {
   private labour: ReadonlyMap<number, number> | null = null;
 
   constructor(private readonly content: ContentSet) {
-    this.armors = [
-      UNARMORED,
+    this.materials = [
+      ARMOR_MATERIAL.NONE,
       ...content.armor.flatMap((armor) =>
-        armor.goodType === undefined ? [] : [armorOfGood(content, armor.goodType)],
+        armor.goodType === undefined ? [] : [materialOfGood(content, armor.goodType)],
       ),
     ];
     const nations = new Set(playableTribes(content).map((tribe) => tribe.typeId));
@@ -131,16 +122,16 @@ class ContentScoreWeights implements ScoreWeights {
     this.fistRows = [...contentIndex(content).fistsByTribe]
       .filter(([tribe]) => nations.has(tribe))
       .map(([tribe, weapon]) => armedRow(content, weapon, tribe));
-    this.unarmedStrength = Math.max(1, this.rate(this.fistRows) * this.endurance(UNARMORED));
+    this.unarmedStrength = Math.max(1, this.rate(this.fistRows) * this.endurance(ARMOR_MATERIAL.NONE));
   }
 
-  /** Damage per minute `rows` land, each averaged over {@link armors}, then over the rows; a ranged row
+  /** Damage per minute `rows` land, each averaged over {@link materials}, then over the rows; a ranged row
    *  gains its reach's share. */
   private rate(rows: readonly ArmedRow[]): number {
     return meanFloor(
       rows.map((row) => {
         const raw = meanFloor(
-          this.armors.map((armor) => damagePerMinute(row, armor)),
+          this.materials.map((material) => damagePerMinute(row, material)),
           0,
         );
         if (!isRangedWeapon(row.weapon)) return raw;
@@ -150,13 +141,13 @@ class ContentScoreWeights implements ScoreWeights {
     );
   }
 
-  /** How long a man of `armor` stands, in parts of a minute: his hit points over the damage per minute
+  /** How long a man in armor `material` stands, in parts of a minute: his hit points over the damage per minute
    *  the soldier rows land on him on average. */
-  private endurance(armor: Armor): number {
+  private endurance(material: number): number {
     const taken = Math.max(
       1,
       meanFloor(
-        this.soldierRows.map((row) => damagePerMinute(row, armor)),
+        this.soldierRows.map((row) => damagePerMinute(row, material)),
         0,
       ),
     );
@@ -172,7 +163,7 @@ class ContentScoreWeights implements ScoreWeights {
     const held = this.kits.get(key);
     if (held !== undefined) return held;
     const strength =
-      this.rate(this.rowsOf(weaponGood)) * this.endurance(armorOfGood(this.content, armorGood));
+      this.rate(this.rowsOf(weaponGood)) * this.endurance(materialOfGood(this.content, armorGood));
     const root = intSqrt(Math.floor((strength * RATIO_SCALE) / this.unarmedStrength));
     const tenths = Math.round((UNARMED_KIT_POINTS * KIT_POINT_TENTHS * root) / RATIO_SQRT_SCALE);
     this.kits.set(key, tenths);

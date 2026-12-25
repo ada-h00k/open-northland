@@ -12,8 +12,8 @@ import {
   clipSeconds,
   isHeroWeapon,
   landed,
+  WEAPON_TABLE_TARGETS,
   weaponsOf,
-  weaponTableTargets,
 } from '../combat.js';
 import { amountText, numberText, preciseSecondsText, stepsText, wholeText } from '../entry-format.js';
 import { PERCENT } from '../facts/reader.js';
@@ -67,7 +67,7 @@ const offStandard = (row: NationDifference): readonly number[] =>
  *  differs on while its bare blow is the standard one keeps a row of its own. */
 function damageDifferences(base: KnowledgeBase, weapon: KnowledgeWeapon): readonly NationDifference[] {
   const text = copy().rows;
-  const rows = weaponTableTargets(base).flatMap((target) => {
+  const rows = WEAPON_TABLE_TARGETS.flatMap((target) => {
     const name = armourSubject(base, target).text;
     return differencesOf(base, {
       group: 'weapons',

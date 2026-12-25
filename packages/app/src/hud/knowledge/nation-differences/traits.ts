@@ -4,7 +4,7 @@ import type { NationTraits, SoldierTraits, TribeType } from '@open-northland/dat
 import { formatMessage, messages } from '@open-northland/i18n';
 import { components, systems } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
-import { CAP_POINTS, combatTargets, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
+import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
 import { numberText, preciseSecondsText, stepsText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
 import { minutes, PERCENT } from '../facts/reader.js';
@@ -253,7 +253,7 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
 
 const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
   damageTakenPct: (base) => {
-    const targets = combatTargets(base).filter((target) => target.person);
+    const targets = COMBAT_TARGETS.filter((target) => target.person);
     const rows = targets.flatMap((target) =>
       differencesOf(base, {
         group: 'soldiers',

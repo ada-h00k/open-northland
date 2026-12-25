@@ -3,7 +3,7 @@ import { formatMessage, messages } from '@open-northland/i18n';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
-import { clipSeconds, combatTargets, landed, perSecond } from '../../../knowledge/combat.js';
+import { COMBAT_TARGETS, clipSeconds, landed, perSecond } from '../../../knowledge/combat.js';
 import { tribeWeapons } from '../../../knowledge/entry-blocks.js';
 import { perSecondText, preciseSecondsText, wholeText } from '../../../knowledge/entry-format.js';
 import {
@@ -142,7 +142,7 @@ function holdingsBlocks(context: KnowledgeContext, tribe: KnowledgeTribe): reado
 
 function weaponFold(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlock | null {
   const text = copy();
-  const targets = combatTargets(context.base);
+  const targets = COMBAT_TARGETS;
   const bare = targets[0];
   const plate = targets.find((target) => target.id === 'plate');
   if (bare === undefined || plate === undefined) return null;

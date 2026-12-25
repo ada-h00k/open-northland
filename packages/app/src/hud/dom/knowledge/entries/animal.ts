@@ -5,7 +5,7 @@ import type { KnowledgeAnimal, KnowledgeWeapon } from '@open-northland/world-vie
 import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
 import {
   ANIMAL_TARGET,
-  combatTargets,
+  COMBAT_TARGETS,
   hitsToKill,
   landed,
   secondsForHits,
@@ -81,21 +81,19 @@ function huntBlock(context: KnowledgeContext, animal: KnowledgeAnimal): EntryBlo
   };
 }
 
-function attackBlock(context: KnowledgeContext, animal: KnowledgeAnimal): EntryBlock | null {
+function attackBlock(animal: KnowledgeAnimal): EntryBlock | null {
   const text = copy();
   const { weapon } = animal;
   if (weapon === null) return null;
   const striking = { id: 'animal', mainType: null, damage: weapon.damage };
-  const rows = combatTargets(context.base)
-    .filter((target) => target.person)
-    .map((target) => {
-      const damage = landed(striking, target);
-      const hits = hitsToKill(damage);
-      return {
-        label: targetName(target),
-        cells: [{ text: wholeText(damage), heat: damage }, { text: hits === null ? '-' : String(hits) }],
-      };
-    });
+  const rows = COMBAT_TARGETS.filter((target) => target.person).map((target) => {
+    const damage = landed(striking, target);
+    const hits = hitsToKill(damage);
+    return {
+      label: targetName(target),
+      cells: [{ text: wholeText(damage), heat: damage }, { text: hits === null ? '-' : String(hits) }],
+    };
+  });
   const table = dataTable(
     [{ title: text.table.against }, { title: text.table.perBlow }, { title: text.table.blowsToKill }],
     rows,
@@ -182,7 +180,7 @@ export function renderAnimal(context: KnowledgeContext, animal: KnowledgeAnimal)
       case 'hunt':
         return huntBlock(context, animal);
       case 'attack':
-        return attackBlock(context, animal);
+        return attackBlock(animal);
       case 'links':
         return articleLinks(context, null, ['wildlife']);
     }

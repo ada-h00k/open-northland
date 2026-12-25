@@ -171,9 +171,7 @@ export function knowledgeContent(): ContentSet {
       },
       { typeId: 1, id: 'bite', tribeType: WOLF_TRIBE, damage: { '0': 30 }, minRange: 1, maxRange: 2 },
     ],
-    armor: [
-      { typeId: 2, id: 'leather_armor', goodType: GOOD.armor_leather, materialType: 2, blockingValue: 5 },
-    ],
+    armor: [{ typeId: 2, id: 'leather_armor', goodType: GOOD.armor_leather, materialType: 2 }],
     animals: [
       { id: 'animal_20', tribeType: WOLF_TRIBE, hitpointsAdult: 1000, aggressive: true },
       { id: 'animal_16', tribeType: HARE_TRIBE, hitpointsAdult: 300, aggressive: true, warrantable: true },

@@ -708,7 +708,6 @@ export const ruKnowledge = {
     directions: { front: 'Спереди', backSide: 'Сзади сбоку ×1,25', behind: 'Сзади ×1,5' },
     armourName: 'Доспехи',
     armourWeight: 'Вес',
-    armourFoot: 'Любой доспех снимает с каждого удара {blocking}, таблица урона это уже учитывает.',
     jobName: 'Профессия',
     jobRequirement: 'Требование',
     practice: {
@@ -775,11 +774,9 @@ export const ruKnowledge = {
       base: 'База из таблицы',
       experience: 'Опыт',
       direction: 'Направление',
-      block: 'Блок',
       strength: 'Амулет Силы',
       guard: 'Щит и народ',
       defense: 'Амулет Защиты',
-      floor: 'Удар не лечит',
       targetExperience: 'Опыт цели',
     },
     skips: {

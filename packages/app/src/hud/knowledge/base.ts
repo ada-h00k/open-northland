@@ -503,7 +503,6 @@ function armorRows({ content, goodNameOf }: Joins): KnowledgeArmor[] {
     name: a.goodType === undefined ? a.id : goodNameOf(a.goodType),
     material: a.materialType ?? null,
     weight: a.weight,
-    blockingValue: a.blockingValue,
   }));
 }
 

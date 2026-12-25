@@ -13,8 +13,7 @@ export const Health = defineComponent<{ hitpoints: number; max: number }>('Healt
 
 /**
  * A combatant's worn armor class - the `[armortype]` tier (`ArmorType.typeId`, 1..4 in base data) whose
- * materialType selects the attacker's damage column in the `weapontypes` x `armortypes` join, and whose
- * `blockingValue` comes off every blow after the hit direction multiplier. Original behavior.
+ * materialType selects the attacker's damage column in the `weapontypes` x `armortypes` join.
  */
 export const Armor = defineComponent<{ armorClass: number }>('Armor', 'combat');
 

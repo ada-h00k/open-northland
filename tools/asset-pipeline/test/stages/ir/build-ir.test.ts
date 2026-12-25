@@ -98,7 +98,7 @@ describe('buildIr / resolveIniSources', () => {
     expect(set.vehicles[0]?.source?.layer).toBe('base');
     expect(set.vertexPalette).toHaveLength(VERTEX_PALETTE_ENTRIES);
     expect(set.armor.map((a) => a.id)).toEqual(['leather_armor']);
-    expect(set.armor[0]).toMatchObject({ typeId: 2, goodType: 7, materialType: 2, blockingValue: 5 });
+    expect(set.armor[0]).toMatchObject({ typeId: 2, goodType: 7, materialType: 2 });
     expect(set.armor[0]?.source?.layer).toBe('base');
     expect(set.tribes.map((t) => t.id)).toEqual(['viking']);
     expect(set.atomicAnimations.map((a) => a.name)).toEqual(['viking_carry']);

@@ -4,7 +4,7 @@ import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeJob, KnowledgeRequirement } from '@open-northland/world-view/knowledge/model';
 import {
-  combatTargets,
+  COMBAT_TARGETS,
   isCatapult,
   landed,
   soldierTraitsOfTribe,
@@ -165,7 +165,7 @@ function learnBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock {
 function weaponBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock | null {
   const text = copy();
   const weapon = jobWeapon(context.base, job, context.tribe());
-  const bare = combatTargets(context.base)[0];
+  const bare = COMBAT_TARGETS[0];
   if (weapon === undefined || bare === undefined) return null;
   return {
     node: section(
@@ -182,7 +182,7 @@ function weaponBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock |
 /** What makes a soldier a spearman or an archer: the weapon in his hand, the tribe's whole rack. */
 function armsBlock(context: KnowledgeContext): EntryBlock {
   const text = copy();
-  const targets = combatTargets(context.base);
+  const targets = COMBAT_TARGETS;
   const bare = targets[0];
   const rows = tribeWeapons(context.base, context.tribe()).flatMap((weapon) => {
     if (bare === undefined || isCatapult(weapon)) return [];

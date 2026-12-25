@@ -31,7 +31,6 @@ import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import {
-  ARMOR_BLOCKING,
   CHAIN_CLASS,
   combatCadenceContent,
   ctxOf,
@@ -94,13 +93,13 @@ describe('landedDamage - a person struck from each side', () => {
     expect(blowFrom(sim, striker, victim, NORTH_EAST)).toBe(1500);
   });
 
-  it("takes the armor's blockingValue off after the direction multiplier, and nothing lands at or below 0", () => {
+  it('lands the whole directed column on a man in armor, and nothing from a zero one', () => {
     const { sim, striker } = setup();
     const victim = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, OTHER, null, { armorClass: CHAIN_CLASS });
     facing(sim, victim, WALK_DIRECTION.E);
-    expect(blowFrom(sim, striker, victim, WEST)).toBe((BASE * 3) / 2 - ARMOR_BLOCKING);
+    expect(blowFrom(sim, striker, victim, WEST)).toBe((BASE * 3) / 2);
     const from = positionOfNode(VICTIM.hx + 1, VICTIM.hy);
-    expect(landedDamage(sim.world, ctxOf(sim), striker, victim, ARMOR_BLOCKING, from, false).damage).toBe(0);
+    expect(landedDamage(sim.world, ctxOf(sim), striker, victim, 0, from, false).damage).toBe(0);
   });
 });
 
@@ -143,22 +142,21 @@ describe('landedDamage - what guards a person', () => {
   it("a nation's soldier takes its share in the armor it names, with his shield's, and no one else does", () => {
     const { sim, striker } = guarded();
     const chain = { armorClass: CHAIN_CLASS };
-    const blocked = BASE - ARMOR_BLOCKING;
     const soldier = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_LONG, chain);
     const bearer = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_SHORT, chain);
     const civilian = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, null, chain);
     const unarmored = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_LONG);
     for (const e of [soldier, bearer, civilian, unarmored]) facing(sim, e, WALK_DIRECTION.E);
-    expect(blowFrom(sim, striker, soldier, EAST)).toBe(Math.trunc((blocked * CHAIN_TAKEN_PCT) / 100));
+    expect(blowFrom(sim, striker, soldier, EAST)).toBe(Math.trunc((BASE * CHAIN_TAKEN_PCT) / 100));
     const both = Math.trunc((SHIELD_TAKEN_PCT * CHAIN_TAKEN_PCT) / 100);
-    expect(blowFrom(sim, striker, bearer, EAST)).toBe(Math.trunc((blocked * both) / 100));
-    expect(blowFrom(sim, striker, civilian, EAST)).toBe(blocked);
+    expect(blowFrom(sim, striker, bearer, EAST)).toBe(Math.trunc((BASE * both) / 100));
+    expect(blowFrom(sim, striker, civilian, EAST)).toBe(BASE);
     expect(blowFrom(sim, striker, unarmored, EAST)).toBe(BASE);
   });
 });
 
 describe('landedDamage - animals and buildings', () => {
-  it('an animal presents the leather material and takes a blow from any side with no blockingValue', () => {
+  it('an animal presents the leather material and takes the same blow from any side', () => {
     const { sim, striker } = setup();
     const wolf = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, WOLF_TRIBE, null, { armorClass: CHAIN_CLASS });
     expect(targetMaterial(sim.world, ctxOf(sim), wolf)).toBe(ARMOR_MATERIAL.LEATHER);
@@ -260,26 +258,20 @@ describe('resolveCombatHit - a blow that does no damage', () => {
     return { sim, striker, victim };
   }
 
-  it('is silent, earns nothing and is no attack when the armor takes it all', () => {
+  it('is silent, earns nothing and is no attack', () => {
     const { sim, striker, victim } = armoredPair();
-    const landed = resolveCombatHit(
-      sim.world,
-      ctxOf(sim),
-      striker,
-      victim,
-      swing(ARMOR_BLOCKING),
-      [],
-      'melee',
-    );
+    const landed = resolveCombatHit(sim.world, ctxOf(sim), striker, victim, swing(0), [], 'melee');
     expect(landed).toBeNull();
     expect(sim.world.get(victim, Health).hitpoints).toBe(BASE);
     expect(sim.events.current().filter((ev) => ev.kind === 'combatHit')).toEqual([]);
     expect(sim.world.get(striker, SettlerProgress).experience.size).toBe(0);
     expect(diplomacyStance(sim.world, VICTIM_PLAYER, ATTACKER_PLAYER)).toBe('neutral');
 
-    expect(
-      resolveCombatHit(sim.world, ctxOf(sim), striker, victim, swing(ARMOR_BLOCKING + 1), [], 'melee'),
-    ).toEqual({ damage: 1, targetMaxHealth: BASE, targetIdentity: { tribe: OTHER, jobType: null } });
+    expect(resolveCombatHit(sim.world, ctxOf(sim), striker, victim, swing(1), [], 'melee')).toEqual({
+      damage: 1,
+      targetMaxHealth: BASE,
+      targetIdentity: { tribe: OTHER, jobType: null },
+    });
     expect(sim.events.current().filter((ev) => ev.kind === 'combatHit')).toMatchObject([
       { damage: 1, targetMaxHealth: BASE },
     ]);
@@ -291,7 +283,7 @@ describe('resolveCombatHit - a blow that does no damage', () => {
     // A civilian, whose tribe binds the stagger clip a blow plays on it.
     const civilian = fighterAtNode(sim, 1, 0, SAXON, WOMAN, { armorClass: CHAIN_CLASS, hitpoints: BASE });
     const reactions: PendingHitReaction[] = [];
-    resolveCombatHit(sim.world, ctxOf(sim), striker, civilian, swing(ARMOR_BLOCKING), reactions, 'melee');
+    resolveCombatHit(sim.world, ctxOf(sim), striker, civilian, swing(0), reactions, 'melee');
     expect(sim.world.get(civilian, Health).hitpoints).toBe(BASE);
     expect(reactions).toHaveLength(1);
 

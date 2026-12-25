@@ -749,8 +749,6 @@ export const deKnowledge = {
     },
     armourName: 'Rüstung',
     armourWeight: 'Gewicht',
-    armourFoot:
-      'Jede Rüstung zieht von jedem Schlag {blocking} ab, die Schadenstabelle rechnet das schon ein.',
     jobName: 'Beruf',
     jobRequirement: 'Voraussetzung',
     practice: {
@@ -823,11 +821,9 @@ export const deKnowledge = {
       base: 'Grundwert aus der Tabelle',
       experience: 'Erfahrung',
       direction: 'Richtung',
-      block: 'Block',
       strength: 'Stärkeamulett',
       guard: 'Schild und Volk',
       defense: 'Verteidigungsamulett',
-      floor: 'Ein Schlag heilt nicht',
       targetExperience: 'Erfahrung des Ziels',
     },
     skips: {

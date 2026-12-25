@@ -34,8 +34,6 @@ export const HERO = 42; // hero band
 
 export const CHAIN_CLASS = 3; // armor typeId/material 3
 export const PLATE_CLASS = 4; // armor typeId/material 4
-/** The `blockingValue` of both armor records, the base data's 5. */
-export const ARMOR_BLOCKING = 5;
 
 export const ATTACK_ATOMIC = 81;
 export const ATTACKED_ATOMIC = 82;
@@ -195,14 +193,12 @@ export function combatCadenceContent(): ContentSet {
           id: 'chain_armor',
           goodType: 35,
           materialType: 3,
-          blockingValue: ARMOR_BLOCKING,
         },
         {
           typeId: PLATE_CLASS,
           id: 'plate_armor',
           goodType: 36,
           materialType: 4,
-          blockingValue: ARMOR_BLOCKING,
         },
       ],
       tribes: [

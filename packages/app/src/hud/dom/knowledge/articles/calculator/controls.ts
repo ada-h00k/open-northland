@@ -12,7 +12,7 @@ import {
 } from '../../../../knowledge/calculator.js';
 import {
   CAP_POINTS,
-  combatTargets,
+  COMBAT_TARGETS,
   experienceBonusPct,
   experienceCutPct,
 } from '../../../../knowledge/combat.js';
@@ -133,7 +133,7 @@ export function armourDropdown(
   active: ArmourId,
   pick: (armour: ArmourId) => void,
 ): DropdownHandle<ArmourId> {
-  const shown = new Map(combatTargets(context.base).map((t) => [t.id, t]));
+  const shown = new Map(COMBAT_TARGETS.map((t) => [t.id, t]));
   const names = messages().knowledge.targets;
   const control = dropdownControl<ArmourId>({
     label,

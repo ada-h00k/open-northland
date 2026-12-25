@@ -708,7 +708,6 @@ export const enKnowledge = {
     directions: { front: 'Front', backSide: 'Rear flank ×1.25', behind: 'Behind ×1.5' },
     armourName: 'Armour',
     armourWeight: 'Weight',
-    armourFoot: 'Every armour takes {blocking} off each blow, and the damage table already includes it.',
     jobName: 'Profession',
     jobRequirement: 'Requirement',
     practice: {
@@ -775,11 +774,9 @@ export const enKnowledge = {
       base: 'Table value',
       experience: 'Experience',
       direction: 'Direction',
-      block: 'Blocking',
       strength: 'Amulet of Strength',
       guard: 'Shield and nation',
       defense: 'Amulet of Defence',
-      floor: 'A blow never heals',
       targetExperience: "Target's experience",
     },
     skips: {

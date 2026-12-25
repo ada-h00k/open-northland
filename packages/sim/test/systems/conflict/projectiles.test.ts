@@ -111,7 +111,7 @@ const BOW_DAMAGE_VS_HOUSE = 5;
 const BOW_DAMAGE_VS_WILDLIFE = 21;
 /** A tribe the content gives no record: a beast of it is wildlife by its components alone. */
 const WOLF = 9;
-/** An armor class on the chain column whose `blockingValue` takes a whole arrow. */
+/** An armor class the bow lists no column for, so an arrow does it nothing. */
 const PROOF_CHAIN = 4;
 
 /** A same-row shot at the cell 8 tiles east: 16 map points, so a `speed 8` bow flies 16 ticks and, the
@@ -195,9 +195,7 @@ function content(): ContentSet {
           damage: { '0': BOW_DAMAGE },
         },
       ],
-      armor: [
-        { typeId: PROOF_CHAIN, id: 'proof_chain', materialType: CHAIN, blockingValue: BOW_DAMAGE_VS_CHAIN },
-      ],
+      armor: [{ typeId: PROOF_CHAIN, id: 'proof_chain', materialType: PROOF_CHAIN }],
       tribes: [
         {
           typeId: VIKING,
@@ -676,7 +674,7 @@ describe('projectiles - aim', () => {
 });
 
 describe('projectiles - expiry + dead zone', () => {
-  it('thuds like a miss when the armor takes the whole arrow', () => {
+  it('thuds like a miss on armor the arrow does nothing to', () => {
     const sim = new Simulation({ seed: 1, content: content(), map: grassMap(24, 1) });
     const archer = marksmanAt(sim, 0, 0);
     const target = fighterAt(sim, 8, 0, FRANK, IDLE);

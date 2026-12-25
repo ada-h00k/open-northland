@@ -3,7 +3,7 @@ import type { KnowledgeContext } from '@open-northland/world-view/knowledge/cont
 import type { KnowledgeGood } from '@open-northland/world-view/knowledge/model';
 import {
   armourOf,
-  combatTargets,
+  COMBAT_TARGETS,
   hitsToKill,
   landed,
   perSecond,
@@ -43,7 +43,7 @@ function factsBlock(context: KnowledgeContext, weight: number): EntryBlock {
 
 function protectionBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock | null {
   const text = copy();
-  const targets = combatTargets(context.base);
+  const targets = COMBAT_TARGETS;
   const target = targets.find((t) => t.good === good.id);
   const bare = targets[0];
   if (target === undefined || bare === undefined) return null;

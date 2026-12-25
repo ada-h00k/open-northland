@@ -252,18 +252,6 @@ export function damageVsTarget(
   return type !== undefined && isShipVehicle(type) ? damage * SHIP_SIEGE_DAMAGE_FACTOR : damage;
 }
 
-/**
- * The `blockingValue` a person's armor takes off each blow, read from the same worn good or
- * {@link Armor} tier as {@link targetMaterial}; 0 without armor or an `[armortype]` record.
- */
-export function targetBlocking(world: World, ctx: SystemContext, target: Entity): number {
-  const index = contentIndex(ctx.content);
-  const worn = world.tryGet(target, Equipment)?.armor;
-  if (worn != null) return index.armorByGoodType.get(worn.goodType)?.blockingValue ?? 0;
-  const armor = world.tryGet(target, Armor);
-  return armor === undefined ? 0 : (index.armor.get(armor.armorClass)?.blockingValue ?? 0);
-}
-
 /** What one landed blow of a weapon does to a target of one armor material: the resolved damage column
  *  and the `soundtype_Hit` group id it plays, `undefined` when the weapon lists none for that material. */
 export interface Blow {

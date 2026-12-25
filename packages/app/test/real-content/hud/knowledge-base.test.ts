@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { edges, rawCost } from '../../../src/hud/knowledge/chains.js';
-import { combatTargets } from '../../../src/hud/knowledge/combat.js';
+import { COMBAT_TARGETS } from '../../../src/hud/knowledge/combat.js';
 import { BUILDING_LANES, GOOD_LANES, type Lane, type LaneNode } from '../../../src/hud/knowledge/lanes.js';
 import { hasRealIr, loadContentUnderTest } from '../helpers.js';
 
@@ -59,11 +59,10 @@ describe.runIf(hasRealIr())('the knowledge base over the decoded content', () =>
     }
   });
 
-  it('fields armour columns with their real blocking', async () => {
+  it('fields a column for every armour of the content', async () => {
     const { merge } = await loadContentUnderTest();
     const base = createKnowledgeBase(merge.content);
-    const armoured = combatTargets(base).filter((t) => t.good !== null);
+    const armoured = COMBAT_TARGETS.filter((t) => t.good !== null);
     expect(armoured).toHaveLength(base.armor.length);
-    for (const target of armoured) expect(target.blocking).toBeGreaterThan(0);
   });
 });

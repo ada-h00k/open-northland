@@ -19,7 +19,7 @@ import {
   NO_MODIFIERS,
   perSecond,
   targetName,
-  weaponTableTargets,
+  WEAPON_TABLE_TARGETS,
 } from '../../../knowledge/combat.js';
 import { cadenceText, rangeText, requirementText } from '../../../knowledge/entry-format.js';
 import { formatFactNumber, lessonSeconds } from '../../../knowledge/facts/reader.js';
@@ -92,7 +92,7 @@ function cellValue(
 function matrixTable(context: KnowledgeContext, state: MatrixState): HTMLElement {
   const { base, art } = context;
   const copy = messages().knowledge.mechanics;
-  const targets = weaponTableTargets(base);
+  const targets = WEAPON_TABLE_TARGETS;
   const groups = weaponGroups(base, context.tribe(), state.heroes);
   const peak = new Map(
     targets.map((target) => [
@@ -236,8 +236,7 @@ function armour(context: KnowledgeContext): HTMLElement {
     const good = row.goodType === null ? undefined : base.goodByType.get(row.goodType);
     return good === undefined ? [] : [[goodCell(context, good.id), row.weight]];
   });
-  const blocking = base.armor.find((row) => row.blockingValue > 0)?.blockingValue ?? 0;
-  return plainTable([copy.armourName, copy.armourWeight], rows, formatMessage(copy.armourFoot, { blocking }));
+  return plainTable([copy.armourName, copy.armourWeight], rows);
 }
 
 function jobs({ base }: KnowledgeContext): HTMLElement {

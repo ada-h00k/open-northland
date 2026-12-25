@@ -14,7 +14,7 @@ const VIKING = 1;
 const SOLDIER = 31;
 const BOW_SOLDIER = 33;
 const BOW_GOOD = 20;
-/** The fixture's leather armor good: material 1, blocking 10. */
+/** The fixture's leather armor good: material 1. */
 const LEATHER_GOOD = 1;
 const ARROW = 1;
 const BOW_REACH = 10;
@@ -69,8 +69,8 @@ describe('score weights', () => {
     const weights = scoreWeights(soldierContent());
     expect(weights.kitTenths(undefined, undefined)).toBe(UNARMED_TENTHS);
     const axe = weights.kitTenths(SOLDIER_AXE_GOOD, undefined);
-    // Bare and leather after its blocking averaged: the axe lands 40 a blow, the fist 20.
-    expect(axe / UNARMED_TENTHS).toBeCloseTo(Math.sqrt(40 / 20), 2);
+    // Bare and leather averaged: the axe lands 45 a blow, the fist 25.
+    expect(axe / UNARMED_TENTHS).toBeCloseTo(Math.sqrt(45 / 25), 2);
     expect(weights.kitTenths(SOLDIER_AXE_GOOD, LEATHER_GOOD)).toBeGreaterThan(axe);
     const reach = 1 + (RANGED_RATE_PCT_PER_REACH * BOW_REACH) / 100;
     expect(weights.kitTenths(BOW_GOOD, undefined) / KIT_POINT_TENTHS).toBeCloseTo(

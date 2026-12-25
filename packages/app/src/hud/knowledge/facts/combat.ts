@@ -25,8 +25,8 @@ import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { buildingHitpoints } from '../base.js';
 import {
   CAP_POINTS,
+  COMBAT_TARGETS,
   type CombatTarget,
-  combatTargets,
   DEFENSE_TAKEN_PCT,
   HIT_DIRECTION,
   hitsToKill,
@@ -76,13 +76,13 @@ const CAP_UNITS = systems.fightUnitsOfPoints(CAP_POINTS);
 const pointsPerSecond = (rate: { readonly points: number; readonly seconds: number }): number =>
   rate.points / rate.seconds;
 
-function targetOf(base: KnowledgeBase, id: TargetId): CombatTarget | undefined {
-  return combatTargets(base).find((target) => target.id === id);
+function targetOf(id: TargetId): CombatTarget | undefined {
+  return COMBAT_TARGETS.find((target) => target.id === id);
 }
 
 function hitOf(base: KnowledgeBase, tribe: number, id: string, targetId: TargetId): FactValue {
   const weapon = weaponRow(base, tribe, id);
-  const target = targetOf(base, targetId);
+  const target = targetOf(targetId);
   return weapon === undefined || target === undefined ? undefined : landed(weapon, target);
 }
 

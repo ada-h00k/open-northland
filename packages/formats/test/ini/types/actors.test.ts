@@ -20,7 +20,7 @@ import {
 // numeric `type` (the armor CLASS a weapon's `damagevalue <class> <v>` keys against), a quoted `name`,
 // `maintype`, `goodtype` (the good that IS the armor), `materialtype`, `weight`, `blockingvalue`. The
 // woolen (light, weight 1) and plate (heavy, weight 3) records bracket the real table; the third omits
-// the optional numeric lines to exercise the schema defaults (weight/blockingValue -> 0).
+// the optional numeric lines to exercise the schema defaults (weight -> 0).
 const ARMORTYPES_INI = `<CULTURES_CIF_BEGIN><03FD><00000020> Don't modify this line!
 [armortype]
 name "woolen armor"
@@ -256,7 +256,7 @@ describe('extractVehicles', () => {
 });
 
 describe('extractArmor', () => {
-  it('maps [armortype] sections to validated ArmorType IR with the armor class + blocking value', () => {
+  it('maps [armortype] sections to validated ArmorType IR with the armor class', () => {
     const armor = extractArmor(parseIniSections(ARMORTYPES_INI), {
       file: 'Data/logic/armortypes.ini',
       layer: 'base',
@@ -271,7 +271,6 @@ describe('extractArmor', () => {
         goodType: 33,
         materialType: 1,
         weight: 1,
-        blockingValue: 5,
         source: src,
       },
       {
@@ -282,11 +281,10 @@ describe('extractArmor', () => {
         goodType: 36,
         materialType: 4,
         weight: 3,
-        blockingValue: 5,
         source: src,
       },
-      // No mainType/goodtype/materialType/weight/blockingValue lines -> schema defaults (weight 0,
-      // blockingValue 0); the optional ids parse to explicit `undefined` (zod `.optional()`).
+      // No mainType/goodtype/materialType/weight lines -> the schema default (weight 0);
+      // the optional ids parse to explicit `undefined` (zod `.optional()`).
       {
         typeId: 9,
         id: 'bare',
@@ -295,7 +293,6 @@ describe('extractArmor', () => {
         goodType: undefined,
         materialType: undefined,
         weight: 0,
-        blockingValue: 0,
         source: src,
       },
     ]);

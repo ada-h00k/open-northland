@@ -2,7 +2,7 @@ import { messages } from '@open-northland/i18n';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeVehicle, KnowledgeVehicleClass } from '@open-northland/world-view/knowledge/model';
 import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
-import { combatTargets, landed, stepSeconds } from '../../../knowledge/combat.js';
+import { COMBAT_TARGETS, landed, stepSeconds } from '../../../knowledge/combat.js';
 import {
   VEHICLE_BLOCKS,
   type VehicleBlock,
@@ -44,7 +44,7 @@ function numbersBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): Ent
   const humanTicks = stepSeconds(0) / SECONDS_PER_TICK;
   const holds = vehicleHolds(vehicle);
   const weapon = vehicleWeapon(context.base, vehicle, tribe);
-  const building = combatTargets(context.base).find((target) => target.id === 'building');
+  const building = COMBAT_TARGETS.find((target) => target.id === 'building');
   const commander: Child =
     vehicle.commanderJob === null || vehicle.commander === null
       ? null

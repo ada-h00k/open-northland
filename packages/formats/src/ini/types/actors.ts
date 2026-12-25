@@ -132,7 +132,6 @@ export function extractArmor(sections: readonly RuleSection[], src: SourceRef): 
         goodType: getInt(sec, 'goodtype'),
         materialType: getInt(sec, 'materialType'),
         weight: getInt(sec, 'weight'),
-        blockingValue: getInt(sec, 'blockingValue'),
         source: makeSource(src, 'armortype'),
       }),
     );

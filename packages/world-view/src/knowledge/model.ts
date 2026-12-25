@@ -174,7 +174,6 @@ export interface KnowledgeArmor {
   readonly name: string;
   readonly material: number | null;
   readonly weight: number;
-  readonly blockingValue: number;
 }
 
 export type KnowledgeVehicleClass = 'cart' | 'ship' | 'siege';

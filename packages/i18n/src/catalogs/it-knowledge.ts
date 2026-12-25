@@ -748,7 +748,6 @@ export const itKnowledge = {
     },
     armourName: 'Armatura',
     armourWeight: 'Peso',
-    armourFoot: 'Ogni armatura toglie {blocking} a ogni colpo, e la tabella dei danni ne tiene già conto.',
     jobName: 'Professione',
     jobRequirement: 'Requisito',
     practice: {
@@ -821,11 +820,9 @@ export const itKnowledge = {
       base: 'Valore della tabella',
       experience: 'Esperienza',
       direction: 'Direzione',
-      block: 'Parata',
       strength: 'Amuleto della forza',
       guard: 'Scudo e popolo',
       defense: 'Amuleto della difesa',
-      floor: 'Un colpo non cura mai',
       targetExperience: 'Esperienza del bersaglio',
     },
     skips: {

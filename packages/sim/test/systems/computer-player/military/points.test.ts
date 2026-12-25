@@ -11,8 +11,6 @@ import { ctxOf } from '../../../fixtures/context.js';
 import { settlerAt } from '../../../fixtures/settler.js';
 
 const VIKING = 1;
-/** The armours' blocking value, as every base armour record carries it. */
-const BLOCKING = 5;
 
 const ATTACK_ATOMIC = 81;
 const ATTACK_EVENT = 25;
@@ -173,14 +171,14 @@ describe('fighter points', () => {
   const longSword = weaponOf(content, 'long_sword');
 
   it('scores a man in chain with a long sword above one in a tunic with a short sword', () => {
-    const veteran = fighterPoints(content, longSword, ARMOR_MATERIAL.CHAIN, BLOCKING);
-    const recruit = fighterPoints(content, shortSword, ARMOR_MATERIAL.WOOL, BLOCKING);
+    const veteran = fighterPoints(content, longSword, ARMOR_MATERIAL.CHAIN);
+    const recruit = fighterPoints(content, shortSword, ARMOR_MATERIAL.WOOL);
     expect(veteran).toBeGreaterThan(recruit);
   });
 
   it('orders the armours as the owner ranks them: none, leather, tunic, then chain and plate equal', () => {
-    const wearing = (material: number) => fighterPoints(content, shortSword, material, BLOCKING);
-    expect(fighterPoints(content, shortSword, ARMOR_MATERIAL.NONE, 0)).toBeLessThan(
+    const wearing = (material: number) => fighterPoints(content, shortSword, material);
+    expect(fighterPoints(content, shortSword, ARMOR_MATERIAL.NONE)).toBeLessThan(
       wearing(ARMOR_MATERIAL.LEATHER),
     );
     expect(wearing(ARMOR_MATERIAL.LEATHER)).toBeLessThan(wearing(ARMOR_MATERIAL.WOOL));

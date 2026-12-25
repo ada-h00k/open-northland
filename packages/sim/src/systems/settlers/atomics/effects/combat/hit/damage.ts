@@ -14,7 +14,6 @@ import {
   nodeHxOfPosition,
   nodeHyOfPosition,
 } from '../../../../../../nav/halfcell.js';
-import { targetBlocking } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import {
   type DealtBlow,
@@ -41,14 +40,14 @@ export const HIT_DIRECTION_PCT: readonly number[] = [PERCENT, PERCENT, BACK_SIDE
 /**
  * The hitpoints one landed blow takes from `target`, from `base`: the weapon's column for the target.
  * Original behavior, by what is struck:
- * - a person: the hit direction multiplier, then its armor's `blockingValue` off, then the striker's
- *   raises, then, our rule, what guards him ({@link guardedTakenPct}), then the person's own defence amulet
- *   and, our rule, his fight experience;
+ * - a person: the hit direction multiplier, then the striker's raises, then, our rule, what guards him
+ *   ({@link guardedTakenPct}), then the person's own defence amulet and, our rule, his fight experience. Our
+ *   rule: his armor counts through the weapon's column alone;
  * - a building or a wall: nothing for a zero base, then the striker's raises;
  * - an animal or a vehicle: the striker's raises.
  * The striker's raises are his amulets and, our rule, the `fightUnits` of a melee blow, summed
  * ({@link damageDealtBy}); original behavior, a wall and a vehicle take no experience. A `siege` blow, a war
- * vehicle's stone, carries no raise and no shield guards against it. A result at or below zero does
+ * vehicle's stone, carries no raise and no shield guards against it. A result of zero does
  * nothing: no damage and no fight experience. `critical` tells whether the striker's critical hit came up.
  */
 export function landedDamage(
@@ -70,7 +69,7 @@ export function landedDamage(
   if (isWildlife(world, target)) return dealtBy(base);
   const bin = hitDirectionBinOf(world, target, from);
   const directed = directedDamage(base, HIT_DIRECTION_PCT[bin] ?? PERCENT);
-  const dealt = dealtBy(directed - targetBlocking(world, ctx, target));
+  const dealt = dealtBy(directed);
   const atShield = !siege && bin !== HIT_DIRECTION_BIN.BEHIND;
   const guarded = scaledTakenDamage(dealt.damage, guardedTakenPct(world, ctx, target, atShield));
   return { damage: damageTakenBy(world, ctx, target, guarded), critical: dealt.critical };

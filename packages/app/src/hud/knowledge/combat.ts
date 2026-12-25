@@ -39,7 +39,6 @@ export interface CombatTarget {
   readonly vehicle: boolean;
   /** The armour good a person target wears, by id. */
   readonly good: string | null;
-  readonly blocking: number;
 }
 
 /** The fields of a weapon row a blow reads; an animal's attack passes for one. */
@@ -78,8 +77,8 @@ const PERSON_TARGETS: readonly { id: TargetId; material: number; good: string }[
   { id: 'plate', material: ARMOR_MATERIAL.PLATE, good: 'armor_plate' },
 ];
 
-/** An animal takes the animal column, or the leather one where a weapon has none, with neither direction
- *  nor blocking. */
+/** An animal takes the animal column, or the leather one where a weapon has none, whatever the
+ *  direction. */
 export const ANIMAL_TARGET: CombatTarget = {
   id: 'animal',
   column: String(systems.WILDLIFE_DAMAGE_COLUMN),
@@ -88,7 +87,6 @@ export const ANIMAL_TARGET: CombatTarget = {
   faced: false,
   vehicle: false,
   good: null,
-  blocking: 0,
 };
 
 /** A monster with a hide (a weresnake or werewolf) takes the monster column, or where a weapon has none the
@@ -103,59 +101,50 @@ export const MONSTER_TARGET: CombatTarget = {
   faced: true,
   vehicle: false,
   good: null,
-  blocking: 0,
 };
 
 /** The target columns of a damage table, in reading order. */
-export function combatTargets(base: KnowledgeBase): readonly CombatTarget[] {
-  const blockingOf = (goodId: string): number => {
-    const goodType = base.goodById.get(goodId)?.typeId;
-    return base.armor.find((a) => a.goodType === goodType)?.blockingValue ?? 0;
-  };
-  return [
-    {
-      id: 'bare',
-      column: String(ARMOR_MATERIAL.NONE),
-      person: true,
-      faced: true,
-      vehicle: false,
-      good: null,
-      blocking: 0,
-    },
-    ...PERSON_TARGETS.map(({ id, material, good }) => ({
-      id,
-      column: String(material),
-      person: true,
-      faced: true,
-      vehicle: false,
-      good,
-      blocking: blockingOf(good),
-    })),
-    {
-      id: 'vehicle',
-      column: String(ARMOR_MATERIAL.VEHICLE),
-      person: false,
-      faced: false,
-      vehicle: true,
-      good: null,
-      blocking: 0,
-    },
-    {
-      id: 'building',
-      column: String(ARMOR_MATERIAL.HOUSE),
-      person: false,
-      faced: false,
-      vehicle: false,
-      good: null,
-      blocking: 0,
-    },
-  ];
-}
+export const COMBAT_TARGETS: readonly CombatTarget[] = [
+  {
+    id: 'bare',
+    column: String(ARMOR_MATERIAL.NONE),
+    person: true,
+    faced: true,
+    vehicle: false,
+    good: null,
+  },
+  ...PERSON_TARGETS.map(({ id, material, good }) => ({
+    id,
+    column: String(material),
+    person: true,
+    faced: true,
+    vehicle: false,
+    good,
+  })),
+  {
+    id: 'vehicle',
+    column: String(ARMOR_MATERIAL.VEHICLE),
+    person: false,
+    faced: false,
+    vehicle: true,
+    good: null,
+  },
+  {
+    id: 'building',
+    column: String(ARMOR_MATERIAL.HOUSE),
+    person: false,
+    faced: false,
+    vehicle: false,
+    good: null,
+  },
+];
 
-/** A weapon table's columns: {@link combatTargets}, then an animal and a monster. */
-export function weaponTableTargets(base: KnowledgeBase): readonly CombatTarget[] {
-  return [...combatTargets(base), ANIMAL_TARGET, MONSTER_TARGET];
-}
+/** A weapon table's columns: {@link COMBAT_TARGETS}, then an animal and a monster. */
+export const WEAPON_TABLE_TARGETS: readonly CombatTarget[] = [
+  ...COMBAT_TARGETS,
+  ANIMAL_TARGET,
+  MONSTER_TARGET,
+];
 
 export function targetName(target: CombatTarget): string {
   return messages().knowledge.targets[target.id];
@@ -192,11 +181,9 @@ export function meetsShield(weapon: Pick<KnowledgeWeapon, 'mainType'>, modifiers
 
 export type BlowStepId =
   | 'base'
-  | 'block'
   | 'defense'
   | 'direction'
   | 'experience'
-  | 'floor'
   | 'guard'
   | 'strength'
   | 'targetExperience';
@@ -219,11 +206,10 @@ export function takesStrengthAmulet(weapon: Pick<KnowledgeWeapon, 'id'>): boolea
 }
 
 /**
- * One blow in the sim's order: direction for a person or a monster, blocking for a person, then the
+ * One blow in the sim's order: direction for a person or a monster, then the
  * striker's raises (fight experience on a soldier's melee blow at anything but a vehicle, and the strength
  * amulet, added into one raise), then for a person his shield and his nation's soldier trait in one
- * truncation, then the defence amulet and his own fight experience, multiplied in one truncation. A blow
- * never heals, so a last `floor` step stops the sum at zero.
+ * truncation, then the defence amulet and his own fight experience, multiplied in one truncation.
  */
 export function blowSteps(
   weapon: StrikingWeapon,
@@ -235,13 +221,12 @@ export function blowSteps(
     weapon.damage[target.column] ??
     (target.fallback === undefined ? 0 : (weapon.damage[target.fallback] ?? 0));
   const directed = faced ? systems.directedDamage(base, modifiers.direction) : base;
-  const blocked = person ? directed - target.blocking : directed;
   const experienced = gainsFightExperience(weapon, target);
   // The calculator states fight experience in points; the sim's raises read the counter's fine units.
   const units = experienced ? systems.fightUnitsOfPoints(modifiers.points) : 0;
-  const raised = experienced ? systems.withDealtBonuses(blocked, units) : blocked;
+  const raised = experienced ? systems.withDealtBonuses(directed, units) : directed;
   const amulet = modifiers.strength && takesStrengthAmulet(weapon);
-  const strong = amulet ? systems.withDealtBonuses(blocked, units, STRENGTH_PCT) : raised;
+  const strong = amulet ? systems.withDealtBonuses(directed, units, STRENGTH_PCT) : raised;
   const shieldPct = meetsShield(weapon, modifiers) ? modifiers.shieldPct : PERCENT;
   const guarded = person
     ? systems.scaledTakenDamage(strong, systems.guardedPct(shieldPct, modifiers.wornPct))
@@ -254,13 +239,11 @@ export function blowSteps(
   return [
     { id: 'base', value: base, applies: true },
     { id: 'direction', value: directed, applies: faced },
-    { id: 'block', value: blocked, applies: person },
     { id: 'experience', value: raised, applies: experienced },
     { id: 'strength', value: strong, applies: takesStrengthAmulet(weapon) },
     { id: 'guard', value: guarded, applies: person },
     { id: 'defense', value: defended, applies: person },
     { id: 'targetExperience', value: hardened, applies: person },
-    { id: 'floor', value: Math.max(0, hardened), applies: hardened < 0 },
   ];
 }
 
