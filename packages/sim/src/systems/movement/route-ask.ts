@@ -39,7 +39,7 @@ export interface RouteAsk {
   readonly traversal: Traversal;
   readonly player: number | undefined;
   /** Whether it attack-moves, through walls and the bodies it fights. */
-  readonly marching: boolean;
+  readonly attackMoves: boolean;
   /** Whether it is a fighter's chase, which finds its own place at the end of its route. */
   readonly chases: boolean;
   /** The walls it routes by. */
@@ -68,11 +68,11 @@ export function routeAskOf(
   const traversal = settlerTraversal(world, e);
   const collides = traversal === 'land' && hasBodyCollision(world, ctx.content, e);
   const player = world.tryGet(e, Owner)?.player;
-  const marching =
+  const attackMoves =
     traversal === 'land' && player !== undefined && world.tryGet(e, PlayerOrder)?.attackMove !== undefined;
   const actual = drain.dynamicOnly();
-  const structures = marching ? attackMoveBlocks(world, ctx, terrain, player).blocked : actual;
-  const bodies = collides ? drain.blockedFor(player ?? NO_PLAYER, structures, marching) : null;
+  const structures = attackMoves ? attackMoveBlocks(world, ctx, terrain, player).blocked : actual;
+  const bodies = collides ? drain.blockedFor(player ?? NO_PLAYER, structures, attackMoves) : null;
   const blocked = bodies ?? structures;
   // A grind reroute plans as if its live route were already dropped, which it is unless the answer matches.
   const stepEnd =
@@ -83,13 +83,13 @@ export function routeAskOf(
   // A collider's chase, its grind reroute's included. A reroute that keeps the live route on a refusal
   // (a gate or wall closed across it) is planned as any collider's; the chase asks again on its cadence.
   const chases = bodies !== null && !req.retainRoute && world.has(e, Engagement);
-  const searched = chases ? drain.besideTargetsFor(player ?? NO_PLAYER, structures, marching) : bodies;
+  const searched = chases ? drain.besideTargetsFor(player ?? NO_PLAYER, structures, attackMoves) : bodies;
   return {
     e,
     goal: req.goal,
     traversal,
     player,
-    marching,
+    attackMoves,
     chases,
     structures,
     bodies,
@@ -100,6 +100,9 @@ export function routeAskOf(
     start: stepEnd ?? asked,
   };
 }
+
+/** Nodes a crowd's search for places visits per man: past the bodies, walls and doorways among them. Authored. */
+const CROWD_NODES_PER_MAN = 4;
 
 /** Men sent off together over the same ground. */
 export interface Crowd {
@@ -134,7 +137,7 @@ export function freePlace(
       avoid: buildingDoorwayNodes(world, ctx, terrain),
       reachable: (node) => !drain.sealedApart(goal, node),
       sealedFallback: true,
-      cap: Math.max(NEAREST_NODE_SEARCH_CAP, 4 * (crowd?.size ?? 1)),
+      cap: Math.max(NEAREST_NODE_SEARCH_CAP, CROWD_NODES_PER_MAN * (crowd?.size ?? 1)),
     });
     crowd?.round.set(goal, round);
   }

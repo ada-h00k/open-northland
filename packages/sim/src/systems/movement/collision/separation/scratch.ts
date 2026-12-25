@@ -36,7 +36,7 @@ export interface MoverColumns extends ColliderColumns {
   readonly goalX: Fixed[];
   readonly goalY: Fixed[];
   readonly engaged: boolean[];
-  /** The player whose order the mover marches under outside a fight, {@link NO_MARCH} for none. */
+  /** The player whose order the mover marches under (`isMarching`), {@link NO_MARCH} for none. */
   readonly march: number[];
   /** The census whose goal columns the slot holds; any other value means not captured yet. */
   readonly goalCensus: number[];

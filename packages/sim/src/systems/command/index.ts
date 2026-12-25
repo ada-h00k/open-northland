@@ -25,7 +25,7 @@ import {
 } from '../../components/index.js';
 import { assertNever } from '../../core/brand.js';
 import { type Command, MAX_UNIT_ORDER_MEMBERS } from '../../core/commands/index.js';
-import type { Entity, World } from '../../ecs/world.js';
+import type { World } from '../../ecs/world.js';
 import { setPaperRule } from '../chests/index.js';
 import { chill } from '../conflict/frost.js';
 import type { System, SystemContext } from '../context.js';
@@ -186,10 +186,6 @@ function tellPeaceRefusal(ctx: SystemContext, pass: CommandPass, refusal: PeaceR
   ctx.events.emit({ kind: 'peaceRefused', ...refusal });
 }
 
-function membersOf(command: { readonly members: readonly { readonly entity: Entity }[] }): Entity[] {
-  return command.members.map((member) => member.entity);
-}
-
 /** What the commands of one pass share. */
 interface CommandPass {
   /** The pass's vehicle gotos share their long routes, so a group order costs about one search. */
@@ -262,8 +258,10 @@ function applyCommand(
     case 'attackMoveUnitGroup':
     case 'attackUnitGroup': {
       const orders = memberOrders(command);
-      const bands = marchBands(world, ctx, orders.length === 0 ? [] : membersOf(command));
-      command.members.forEach(({ entity }, i) => {
+      if (orders.length === 0) return;
+      const men = command.members.map((member) => member.entity);
+      const bands = marchBands(world, ctx, men);
+      men.forEach((entity, i) => {
         const order = orders[i];
         if (order !== undefined) applyCommand(world, ctx, order, pass, seatIssued, origin, bands.get(entity));
       });

@@ -62,9 +62,9 @@ export function breakThroughWall(
       breach: { resume: null, stand: breach.stand, enemy: opener.enemy },
     });
   } else {
-    const march = world.tryGet(e, PlayerOrder)?.attackMove;
-    if (opener.resume === null && march !== undefined)
-      world.mut(e, PlayerOrder).attackMove = { ...march, resume: true };
+    const attackMove = world.tryGet(e, PlayerOrder)?.attackMove;
+    if (opener.resume === null && attackMove !== undefined)
+      world.mut(e, PlayerOrder).attackMove = { ...attackMove, resume: true };
     const order = world.tryGet(e, AttackOrder);
     world.add(e, AttackOrder, {
       target: breach.wall,

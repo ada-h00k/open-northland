@@ -160,7 +160,7 @@ export class MeleeSlots {
   }
 
   /** Whether another standing body has the better claim to `here`, the node `e` stands on: one in the middle
-   *  of a blow, else the lower id. */
+   *  of a blow, else the lower id. Authored: the original lets bodies share a node. */
   yieldsNode(e: Entity, here: NodeId): boolean {
     const { world, terrain } = this;
     const { content } = this.ctx;

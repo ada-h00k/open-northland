@@ -67,9 +67,9 @@ export class PathDrain {
   private regions: RouteRegions | undefined;
   private hostile: readonly number[] | undefined;
   private readonly bodiesByPlayer = new Map<number, ColliderWalkBlocks>();
-  private readonly marchingBodiesByPlayer = new Map<number, ColliderWalkBlocks>();
+  private readonly attackMoveBodiesByPlayer = new Map<number, ColliderWalkBlocks>();
   private readonly besideTargetsByPlayer = new Map<number, ColliderWalkBlocks>();
-  private readonly marchingBesideTargetsByPlayer = new Map<number, ColliderWalkBlocks>();
+  private readonly attackMoveBesideTargetsByPlayer = new Map<number, ColliderWalkBlocks>();
   private readonly occupiedViews = new Map<BlockOverlay, BlockOverlay>();
   /** Goal stand-ins already handed out this tick, so two walkers aimed at one crowded node fan out to
    *  different free nodes instead of both claiming the same one. */
@@ -84,7 +84,7 @@ export class PathDrain {
   /** Each player's sealed goals, held across drains: a refusal is proved against the asking overlay. An
    *  attack-move plans for closed enemy gates, so its walls differ from an ordinary walk's. */
   private readonly pocketsByPlayer = new Map<number, SealedPockets>();
-  private readonly marchingPocketsByPlayer = new Map<number, SealedPockets>();
+  private readonly attackMovePocketsByPlayer = new Map<number, SealedPockets>();
   /** The corridor search under the structure mask, held across drains with its cluster regions. */
   private corridors: CorridorRoutes | undefined;
   private chases: ChaseStands | undefined;
@@ -102,7 +102,7 @@ export class PathDrain {
     this.ctx = ctx;
     if (terrain !== this.terrain) {
       this.pocketsByPlayer.clear();
-      this.marchingPocketsByPlayer.clear();
+      this.attackMovePocketsByPlayer.clear();
       this.marches = undefined;
     }
     this.terrain = terrain;
@@ -110,8 +110,8 @@ export class PathDrain {
   }
 
   /** The sealed goals `player`'s walkers found, -1 for an unowned walker's. */
-  private pocketsOf(player: number, marching: boolean): SealedPockets {
-    const byPlayer = marching ? this.marchingPocketsByPlayer : this.pocketsByPlayer;
+  private pocketsOf(player: number, attackMoves: boolean): SealedPockets {
+    const byPlayer = attackMoves ? this.attackMovePocketsByPlayer : this.pocketsByPlayer;
     let pockets = byPlayer.get(player);
     if (pockets === undefined) {
       pockets = new SealedPockets(this.terrain);
@@ -132,10 +132,10 @@ export class PathDrain {
     // Only the filled ones: a long-lived map or set allocates a fresh table on every clear, in the old
     // generation, even when empty.
     if (this.bodiesByPlayer.size > 0) this.bodiesByPlayer.clear();
-    if (this.marchingBodiesByPlayer.size > 0) this.marchingBodiesByPlayer.clear();
+    if (this.attackMoveBodiesByPlayer.size > 0) this.attackMoveBodiesByPlayer.clear();
     if (this.besideTargetsByPlayer.size > 0) this.besideTargetsByPlayer.clear();
     if (this.occupiedViews.size > 0) this.occupiedViews.clear();
-    if (this.marchingBesideTargetsByPlayer.size > 0) this.marchingBesideTargetsByPlayer.clear();
+    if (this.attackMoveBesideTargetsByPlayer.size > 0) this.attackMoveBesideTargetsByPlayer.clear();
     if (this.claimedStandIns.size > 0) this.claimedStandIns.clear();
     this.chasesBegun = false;
     this.groupRoutes = undefined;
@@ -185,8 +185,8 @@ export class PathDrain {
     return this.hostile;
   }
 
-  blockedFor(player: number, structures: BlockOverlay, marching: boolean): ColliderWalkBlocks {
-    const views = marching ? this.marchingBodiesByPlayer : this.bodiesByPlayer;
+  blockedFor(player: number, structures: BlockOverlay, attackMoves: boolean): ColliderWalkBlocks {
+    const views = attackMoves ? this.attackMoveBodiesByPlayer : this.bodiesByPlayer;
     let view = views.get(player);
     if (view === undefined) {
       view = new ColliderWalkBlocks(
@@ -201,8 +201,8 @@ export class PathDrain {
 
   /** The bodies `player` cannot fight its way through: the hostile ones it does not fight itself, as a
    *  side that holds it an enemy it holds a friend, or one a lobby peace binds it to. */
-  besideTargetsFor(player: number, structures: BlockOverlay, marching: boolean): ColliderWalkBlocks {
-    const views = marching ? this.marchingBesideTargetsByPlayer : this.besideTargetsByPlayer;
+  besideTargetsFor(player: number, structures: BlockOverlay, attackMoves: boolean): ColliderWalkBlocks {
+    const views = attackMoves ? this.attackMoveBesideTargetsByPlayer : this.besideTargetsByPlayer;
     let view = views.get(player);
     if (view === undefined) {
       const passable = hostileMaskOf(this.hostileMasks(), player) & ~combatEnemyMask(this.world, player);
@@ -264,7 +264,7 @@ export class PathDrain {
     goal: NodeId,
     group: boolean,
     player: number,
-    marching: boolean,
+    attackMoves: boolean,
     traversal: Traversal,
     goalOpen: boolean,
     liveBand?: LiveBand,
@@ -281,12 +281,11 @@ export class PathDrain {
     if (meets && liveBand !== undefined) groupRoutes.offerLive(overlay, liveBand);
     const band = liveBand?.key;
     const stops = meets ? (groupRoutes.meetingStops(overlay, goal, band) ?? undefined) : undefined;
-    const pockets = this.pocketsOf(player, marching);
+    const pockets = this.pocketsOf(player, attackMoves);
     const path =
       stops === undefined || groupRoutes === undefined
         ? this.ownRoute(pockets, overlay, start, goal, traversal, goalOpen)
         : this.meetingRoute(groupRoutes, pockets, overlay, start, goal, traversal, goalOpen, stops, band);
-    // Only a searched or followed route is offered: offering borrowed ones grows the list each member tries.
     if (path !== null && groupRoutes !== undefined) groupRoutes.offer(overlay, path);
     if (path === null && group && mask !== undefined && !overlay.has(goal)) {
       this.groupReachability ??= new GroupReachability(this.terrain);

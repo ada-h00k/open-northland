@@ -30,8 +30,7 @@ export interface CorridorEntry {
  * off the corridor node nearest `goal`. Not the lowest-cost route, only one within the two hops of it.
  * Returns `null` when either nearest node lies more than its hop (Manhattan half-cell nodes) away,
  * when either hop fails, runs past its settle cap or is no straight hop, or when the two nearest nodes
- * leave no stretch of corridor to share. `exit` widens the way off alone, as {@link followCorridor}
- * describes.
+ * leave no stretch of corridor to share.
  */
 export function joinCorridor(
   graph: TerrainGraph,
@@ -42,7 +41,6 @@ export function joinCorridor(
   stats: SearchStats,
   maxHopNodes: number,
   traversal: Traversal = 'land',
-  exit?: CorridorEntry,
 ): NodeId[] | null {
   const lattice = corridorLattice(graph, corridor);
   // No corridor node lies nearer `start` in Manhattan nodes than the corridor's bounding box does.
@@ -55,7 +53,7 @@ export function joinCorridor(
   if (manhattanNodes(graph, last.node, goal) > maxHopNodes) return null;
   const onto = findPathWithin(graph, start, board.node, blocked, stats, CORRIDOR_LEG_MAX_EXPLORED, traversal);
   if (typeof onto === 'string' || !isHop(graph, onto)) return null;
-  const off = wayOff(graph, last.node, goal, blocked, stats, traversal, exit);
+  const off = wayOff(graph, last.node, goal, blocked, stats, traversal);
   if (off === null) return null;
   return joinedLegs(graph, onto, lattice, corridor, board.index + 1, last.index, off);
 }
@@ -112,7 +110,7 @@ function wayOff(
   blocked: BlockOverlay,
   stats: SearchStats,
   traversal: Traversal,
-  exit: CorridorEntry | undefined,
+  exit?: CorridorEntry,
 ): NodeId[] | null {
   const cap = exit?.legMaxExplored ?? CORRIDOR_LEG_MAX_EXPLORED;
   const off = findPathWithin(graph, from, goal, blocked, stats, cap, traversal);

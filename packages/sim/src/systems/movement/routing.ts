@@ -86,8 +86,8 @@ export function drainPathRequests(
   let mates: MarchingMates | undefined;
   for (let i = 0; i < requests.length; i++) {
     const e = requests[i] as Entity;
-    // A player order must not trickle into motion in entity-id order. Sharing cuts its search cost,
-    // but a member too far from a corridor still receives its own route in this tick.
+    // A player order must not trickle into motion in entity-id order: whoever has no lane of a march still
+    // receives his own route in this tick.
     const playerOrdered = world.has(e, PlayerOrder);
     const planned = marches.get(e);
     const lane = planned?.path ?? null;
@@ -104,7 +104,7 @@ export function drainPathRequests(
     drain.mask?.catchUp();
 
     const ask = routeAskOf(world, ctx, terrain, drain, e, req);
-    const { traversal, player, marching, structures, bodies, searched, start, chases } = ask;
+    const { traversal, player, attackMoves, structures, bodies, searched, start, chases } = ask;
     // A man of a band may have been dealt the place of another. A chase leaves the march's own goal alone: he
     // walks on there once the wall or the enemy on the way has fallen.
     if (planned !== undefined && !chases) orderTo(world, e, planned.asked);
@@ -118,7 +118,7 @@ export function drainPathRequests(
     if (group) drain.refreshGroup();
     // The labels read the structures alone: an attack-move's walls and a hostile body are not in them.
     const labelled =
-      traversal === 'land' && !marching && isValidNodeId(terrain, start) && isValidNodeId(terrain, goal);
+      traversal === 'land' && !attackMoves && isValidNodeId(terrain, start) && isValidNodeId(terrain, goal);
     const sealed = labelled && drain.sealedApart(start, goal);
     const goalOpen =
       labelled && !sealed && (searched === null || searched.posts === 0) && drain.goalOutgrowsProbe(goal);
@@ -129,9 +129,9 @@ export function drainPathRequests(
       group && player !== undefined && !req.grind && !req.retainRoute && !world.has(e, Engagement);
     const liveBand: LiveBand | undefined = joinsBand
       ? {
-          key: liveBandKey(player, marching, bodies !== null),
+          key: liveBandKey(player, attackMoves, bodies !== null),
           read: () =>
-            liveBandRoutes(world, ctx.content, terrain, player, marching, bodies !== null, ask.blocked),
+            liveBandRoutes(world, ctx.content, terrain, player, attackMoves, bodies !== null, ask.blocked),
         }
       : undefined;
     let path: readonly NodeId[] | null = sealed
@@ -143,16 +143,16 @@ export function drainPathRequests(
           goal,
           group,
           player ?? NO_PLAYER,
-          marching,
+          attackMoves,
           traversal,
           goalOpen,
           liveBand,
         ));
     // A soldier who sets out after his mates walks beside them, not in their line.
-    if (joinsBand && lane === null && bodies !== null && (path?.length ?? 0) >= MARCH_MIN_NODES) {
+    if (joinsBand && lane === null && bodies !== null && path !== null && path.length >= MARCH_MIN_NODES) {
       mates ??= new MarchingMates(world, ctx.content, requests);
       const beside = mates.near(e, player);
-      path = drain.marchPlanner().besideMates(bodies, drain.occupied(structures), path ?? [], beside) ?? path;
+      path = drain.marchPlanner().besideMates(bodies, drain.occupied(structures), path, beside) ?? path;
     }
     if (chases) {
       const chase: ChaseAsk = {
@@ -178,9 +178,18 @@ export function drainPathRequests(
       bodies !== null &&
       world.tryGet(e, PlayerOrder)?.attackMove !== undefined
     ) {
-      const through = drain.besideTargetsFor(player ?? NO_PLAYER, structures, marching);
+      const through = drain.besideTargetsFor(player ?? NO_PLAYER, structures, attackMoves);
       if (through.posts < bodies.posts) {
-        path = drain.routeUnder(through, start, goal, group, player ?? NO_PLAYER, marching, traversal, false);
+        path = drain.routeUnder(
+          through,
+          start,
+          goal,
+          group,
+          player ?? NO_PLAYER,
+          attackMoves,
+          traversal,
+          false,
+        );
       }
     }
     if (path !== null) {
@@ -217,9 +226,9 @@ export function drainPathRequests(
 function orderTo(world: World, e: Entity, asked: NodeId): void {
   const intent = world.tryGet(e, MoveGoal);
   if (intent !== undefined && intent.cell !== asked) world.mut(e, MoveGoal).cell = asked;
-  const march = world.tryGet(e, PlayerOrder)?.attackMove;
-  if (march !== undefined && march.goal !== asked)
-    world.mut(e, PlayerOrder).attackMove = { ...march, goal: asked };
+  const attackMove = world.tryGet(e, PlayerOrder)?.attackMove;
+  if (attackMove !== undefined && attackMove.goal !== asked)
+    world.mut(e, PlayerOrder).attackMove = { ...attackMove, goal: asked };
 }
 
 /** Record that `e`'s route to `asked` ends at `at` instead, a free node beside a crowded goal; null for a

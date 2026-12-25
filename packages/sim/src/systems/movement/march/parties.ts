@@ -62,7 +62,7 @@ export function layMarches(
     if (ask.traversal !== 'land' || ask.player === undefined || ask.chases === walks) continue;
     if (!isValidNodeId(terrain, ask.start) || !isValidNodeId(terrain, ask.goal)) continue;
     // One the structures cut off is refused alone; an attack-move breaks through them.
-    if (!ask.marching && drain.sealedApart(ask.start, ask.goal)) continue;
+    if (!ask.attackMoves && drain.sealedApart(ask.start, ask.goal)) continue;
     asks.push(ask);
   }
   for (const party of marchParties(world, terrain, asks)) layMarch(world, ctx, terrain, drain, party, ways);
@@ -157,16 +157,16 @@ function planAlongGuide(
   men: readonly Marcher<Entity>[],
   interchangeable: boolean,
 ): ReadonlyMap<Entity, PlannedMarch> | null {
-  const { structures, bodies, searched, marching, player = NO_PLAYER } = ask;
+  const { structures, bodies, searched, attackMoves, player = NO_PLAYER } = ask;
   const middle = middleMan(terrain, men);
   if (middle === undefined) return null;
   let blocked: BlockOverlay = searched ?? structures;
   const guideUnder = (overlay: BlockOverlay): NodeId[] | null =>
-    drain.routeUnder(overlay, middle.start, middle.goal, true, player, marching, 'land', false);
+    drain.routeUnder(overlay, middle.start, middle.goal, true, player, attackMoves, 'land', false);
   let guide = guideUnder(blocked);
-  if (guide === null && marching && bodies !== null) {
+  if (guide === null && attackMoves && bodies !== null) {
     // An attack-move goes for the bodies it fights when they seal its goal off.
-    const through = drain.besideTargetsFor(player, structures, marching);
+    const through = drain.besideTargetsFor(player, structures, attackMoves);
     if (through.posts < bodies.posts) {
       blocked = through;
       guide = guideUnder(through);
@@ -203,7 +203,7 @@ export class MarchingMates {
     this.asking = new Set(requests);
   }
 
-  /** The walks of `player`'s soldiers marching near `e`, in no particular order. */
+  /** The walks of `player`'s soldiers attackMoves near `e`, in no particular order. */
   near(e: Entity, player: number): MateWalk[] {
     const here = this.world.get(e, Position);
     const hx = nodeHxOfPosition(here.x, here.y);

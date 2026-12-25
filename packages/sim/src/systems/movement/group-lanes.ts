@@ -107,7 +107,7 @@ export class GroupLanes {
 
   /** `prefix[0..end)` then `tail`. A connector may meet the corridor before its endpoint. Drop that loop
    * while preserving every legal edge; the cached corridor itself is never mutated. */
-  private stitch(prefix: readonly NodeId[], tail: readonly NodeId[], end = prefix.length): NodeId[] {
+  private stitch(prefix: readonly NodeId[], tail: readonly NodeId[], end: number): NodeId[] {
     const marks = nodeMarksOf(this.terrain);
     const mark = marks.next();
     // The last index of each prefix node, as a node may repeat.
