@@ -378,7 +378,7 @@ export const enKnowledge = {
             'Frankish swords were prized all over Europe. The Franks make more weapons and armour from the same amount of materials: Shortswords, Longswords, Iron Spears, Chain Mail and Plate Armour.',
             'Only they make the Crossbow: it shoots seldom but hits much harder than the Longbow.',
             'A Frankish soldier takes less damage and blocks some arrows even without a shield, which makes him good in the front line. He marches slower than others, though: he will not catch a fleeing enemy and may not get back in time to defend the settlement.',
-            "Children cost them more food, and the settlement grows more slowly. The Hunters help, as they bring back more from a hunt. Only the Franks build the Hunter's Hut: game comes to it by itself, so they can do without a Cattle Farm.",
+            "Children cost them more food, and the settlement grows more slowly. The Hunters help, as they bring back more from a hunt. Only the Franks build the Hunter's Hut, whose hunters always track down more game, so they can do without a Cattle Farm.",
             'Frankish buildings are on average the smallest of all, and only the Byzantines have tougher ones. They are easy to fit on a cramped map and hard to tear down.',
             'Only the Franks brew Beer. Whoever drinks it does not lose Social Motivation for a good while, so he leaves work less often to talk to someone.',
           ],

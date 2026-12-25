@@ -523,15 +523,15 @@ export const WORLD: ArticleGroup = {
         },
         { h: 'Chata myśliwego', when: 'hut.hunters' },
         {
-          p: '[[building:work_hunter_hut|Chatę myśliwego]] budują tylko [[tribe:2|Frankowie]]. Pracuje w niej do {{hut.hunters}} Myśliwych i Tragarz. Zwierzyna sama przychodzi w jej okolicę, więc nie potrzebujesz ani dzikiego stada, ani [[building:work_animal_farm|Fermy bydła]].',
+          p: '[[building:work_hunter_hut|Chatę myśliwego]] budują tylko [[tribe:2|Frankowie]]. Pracuje w niej do {{hut.hunters}} Myśliwych i Tragarz. Myśliwi sami tropią dla niej zwierzynę, która nigdy się nie kończy, więc nie potrzebujesz ani dzikiego stada, ani [[building:work_animal_farm|Fermy bydła]].',
           when: 'hut.hunters',
         },
         {
           list: [
             'Myśliwy niesie do chaty całe zwierzę i dopiero tam oprawia je na {{hut.meat}} szt. [[good:meat|Mięsa]] i {{hut.leather}} szt. [[good:leather|Skóry]]. Doświadczenie i narzędzie dają mu więcej, jak rzemieślnikowi w warsztacie.',
-            'Zwierzyna przychodzi {{hut.near}}-{{hut.far}} hexów od drzwi chaty i co najmniej {{hut.clearance}} hexów od budynków. W środku gęstej osady nie ma dokąd przyjść, dlatego postaw chatę na skraju.',
-            'Na każdego Myśliwego chaty czekają naraz najwyżej {{hut.waiting}} zwierzęta. Gdy ich nie upoluje, nowe nie przychodzą.',
-            'Zwierzynę dzielą między siebie wszystkie twoje chaty. Każdy kolejny Myśliwy przyciąga jej mniej, a od {{hut.pastLast}}. już nic nie przybywa.',
+            'Myśliwy szuka tropów {{hut.near}}-{{hut.far}} hexów od drzwi chaty i co najmniej {{hut.clearance}} hexów od budynków. W środku gęstej osady nie ma gdzie tropić, dlatego postaw chatę na skraju.',
+            'Jeśli dasz Myśliwemu flagę roboczą, będzie tropić wokół niej.',
+            'Zwierzynę dzielą między siebie wszystkie twoje chaty. Każdy kolejny Myśliwy dokłada jej mniej, a od {{hut.pastLast}}. już nic nie przybywa.',
           ],
           when: 'hut.hunters',
         },

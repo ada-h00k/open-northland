@@ -82,7 +82,7 @@ const dressedOf =
 
 const HUT_GAME_MINUTES = 10;
 
-/** The animals `hunters` hunters of one player draw to all his huts in {@link HUT_GAME_MINUTES} minutes. */
+/** The animals `hunters` hunters of one player find for all his huts in {@link HUT_GAME_MINUTES} minutes. */
 const hutGame =
   (hunters: number): FactReader =>
   (base) => {
@@ -198,10 +198,9 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   ),
   'hut.meat': whole(dressedOf('meat')),
   'hut.leather': whole(dressedOf('leather')),
-  'hut.near': whole(systems.GAME_NEAREST_NODES),
-  'hut.far': whole(systems.GAME_FARTHEST_NODES),
-  'hut.clearance': whole(systems.GAME_BUILDING_CLEARANCE_NODES),
-  'hut.waiting': whole((base) => hunterHutOf(base)?.game?.waitingPerHunter),
+  'hut.near': whole(systems.TRAIL_NEAREST_NODES),
+  'hut.far': whole(systems.TRAIL_FARTHEST_NODES),
+  'hut.clearance': whole(systems.TRAIL_BUILDING_CLEARANCE_NODES),
   'hut.pastLast': whole((base) => {
     const shares = hunterHutOf(base)?.game?.hunterSharePct.length;
     return shares === undefined ? undefined : shares + 1;

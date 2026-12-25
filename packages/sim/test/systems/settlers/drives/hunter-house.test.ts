@@ -1,10 +1,18 @@
+import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Carrying,
+  CurrentAtomic,
+  DrawnGame,
+  Engagement,
   GameDraw,
+  GameTrail,
   GroundDrop,
   Health,
   HUNTER_WORK_FLAG_RADIUS,
+  HuntFocus,
+  IdleStand,
+  PathFollow,
   Position,
   Resource,
   SettlerProgress,
@@ -13,7 +21,15 @@ import {
   setStockAmount,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { CORE_INVARIANTS, checkInvariants, positionOfNode, type Simulation } from '../../../../src/index.js';
+import {
+  CORE_INVARIANTS,
+  checkInvariants,
+  nodeOfPosition,
+  positionOfNode,
+  type Simulation,
+} from '../../../../src/index.js';
+import { HUNT_SEARCH_REST_TICKS } from '../../../../src/systems/conflict/hunting/index.js';
+import { TRAIL_FARTHEST_NODES, TRAIL_NEAREST_NODES } from '../../../../src/systems/wildlife/house-game.js';
 import {
   COW_PLUCKS,
   DRESSED,
@@ -29,6 +45,7 @@ import {
   preyAt,
   STORE,
   WARE_CAPACITY,
+  wallIn,
 } from '../../../fixtures/hunter-house.js';
 
 const P0 = 0;
@@ -42,6 +59,13 @@ const NO_GAME = { ...HOUSE_GAME, ticksPerAnimal: 1_000_000 };
 
 function stock(sim: Simulation, house: Entity, good: number): number {
   return sim.world.get(house, Stockpile).amounts.get(good) ?? 0;
+}
+
+/** How far (map points) `e` stands from node `from`. */
+function nodeDistance(sim: Simulation, e: Entity, from: { hx: number; hy: number }): number {
+  const { x, y } = sim.world.get(e, Position);
+  const { hx, hy } = nodeOfPosition(x, y);
+  return hexDistanceBetween(hx, hy, from.hx, from.hy);
 }
 
 /** Step until `done`, checking the core invariants on the way. */
@@ -164,26 +188,69 @@ describe('the hunter of a hunters’ house', () => {
 
     for (let i = 0; i < 400; i++) sim.step();
     expect(sim.world.get(body, Stockpile).amounts.get(GAME)).toBe(1);
-    expect(sim.workStatus(hunter)).toEqual({ kind: 'gameExpected' });
   });
 
-  it('is short of game at a flag of his own, where his house draws none', () => {
+  it('looks for trails out past the town with nothing to hunt, never standing about', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
-    sim.enqueueSetup({ kind: 'setWorkFlag', entity: hunter, x: HOUSE.hx + 6, y: HOUSE.hy });
-    for (let i = 0; i < 200; i++) sim.step();
-    expect(sim.workStatus(hunter)).toEqual({ kind: 'noGame' });
+    let looks = 0;
+    let looking = false;
+    for (let i = 0; i < 1500; i++) {
+      sim.step();
+      expect(sim.world.has(hunter, IdleStand)).toBe(false);
+      const bends = sim.world.tryGet(hunter, CurrentAtomic)?.effect.kind === 'track';
+      if (bends && !looking) {
+        looks++;
+        const from = nodeDistance(sim, hunter, HOUSE);
+        expect(from).toBeGreaterThanOrEqual(TRAIL_NEAREST_NODES);
+        expect(from).toBeLessThanOrEqual(TRAIL_FARTHEST_NODES);
+      }
+      looking = bends;
+    }
+    expect(looks).toBeGreaterThan(3);
+    expect(sim.workStatus(hunter)).toEqual({ kind: 'hunting' });
   });
 
-  it('names what keeps him idle: game on its way, no ground for it, or a full shelf', () => {
+  it('finds the animal his house has coming at the end of a trail, and hunts it', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
-    sim.step();
-    expect(sim.workStatus(hunter)).toEqual({ kind: 'gameExpected' });
+    sim.world.add(house, GameDraw, { progress: NO_GAME.ticksPerAnimal * 100, shut: false });
 
-    sim.world.add(house, GameDraw, { progress: 0, shut: true });
+    runUntil(sim, 1500, () => [...sim.world.query(DrawnGame)].length > 0);
+    expect(sim.world.tryGet(house, GameDraw)?.progress).toBeLessThan(NO_GAME.ticksPerAnimal);
+    expect(nodeDistance(sim, hunter, HOUSE)).toBeGreaterThanOrEqual(TRAIL_NEAREST_NODES);
+    runUntil(sim, 2500, () => stock(sim, house, MEAT) > 0);
+  });
+
+  it('breaks off the walk to a trail for prey that turns up on the way', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    runUntil(sim, 60, () => sim.world.has(hunter, GameTrail) && sim.world.has(hunter, PathFollow));
+    const prey = preyAt(sim, HOUSE.hx + PREY_WALK, HOUSE.hy);
+    runUntil(sim, 2 * HUNT_SEARCH_REST_TICKS, () => sim.world.has(hunter, Engagement));
+    expect(sim.world.get(hunter, HuntFocus).target).toBe(prey);
+    expect(sim.world.has(hunter, GameTrail)).toBe(false);
+  });
+
+  it('looks for trails by a flag of his own instead', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    const flag = { hx: HOUSE.hx + 30, hy: HOUSE.hy };
+    sim.enqueueSetup({ kind: 'setWorkFlag', entity: hunter, x: flag.hx, y: flag.hy });
+    runUntil(sim, 900, () => sim.world.tryGet(hunter, CurrentAtomic)?.effect.kind === 'track');
+    expect(nodeDistance(sim, hunter, flag)).toBeLessThanOrEqual(TRAIL_NEAREST_NODES);
+  });
+
+  it('names what keeps him idle: no ground to look for trails on, or a full shelf', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
+    wallIn(sim, HOUSE.hx, HOUSE.hy, P0);
+    for (let i = 0; i < 60; i++) sim.step();
     expect(sim.workStatus(hunter)).toEqual({ kind: 'noGameGround' });
 
     setStockAmount(sim.world, house, GAME, 1);

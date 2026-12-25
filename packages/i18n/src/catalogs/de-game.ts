@@ -881,8 +881,7 @@ export const deGame = {
         noConstructionSite: 'Keine Baustelle',
         constructionShort: 'Baustellen warten auf: {goods}',
         gameOutOfReach: 'Kein Weg zum Wild im Jagdgebiet',
-        gameExpected: 'Wartet auf Wild',
-        noGameGround: 'Kein freies Gelände für Wild',
+        noGameGround: 'Kein Gelände für Fährten',
         noFish: 'Keine Fische in Reichweite des Ufers',
         noTool: 'Kein Werkzeug',
         noJob: 'Kein Beruf',
@@ -3358,7 +3357,7 @@ export const deGame = {
         gameOutOfReach:
           'Das Wild im Jagdgebiet steht hinter Wasser oder einer Palisade, ohne Durchgang. Mache einen Weg frei oder markiere einen anderen Ort mit einer Arbeitsfahne.',
         noGameGround:
-          'Das Wild kann nicht bis zur Hütte kommen: Ringsum stehen Gebäude oder es gibt keinen Weg. Baue die Hütte am Rand deiner Siedlung.',
+          'Rund um die Hütte lassen sich keine Fährten suchen: Ringsum stehen Gebäude oder es gibt keinen Weg. Baue die Hütte am Rand deiner Siedlung oder gib dem Jäger eine Arbeitsflagge weiter weg von den Gebäuden.',
         noFish:
           'In Reichweite des Ufers gibt es keine Fische mehr. Markiere mit einer Arbeitsfahne ein Gewässer, in dem Fische schwimmen.',
       },
@@ -3386,7 +3385,7 @@ export const deGame = {
         gameOutOfReach:
           'Das Wild im Jagdgebiet steht hinter Wasser oder einer Palisade, ohne Durchgang. Mache einen Weg frei oder markiere einen anderen Ort mit einer Arbeitsfahne.',
         noGameGround:
-          'Das Wild kann nicht bis zur Hütte kommen: Ringsum stehen Gebäude oder es gibt keinen Weg. Baue die Hütte am Rand deiner Siedlung.',
+          'Rund um die Hütte lassen sich keine Fährten suchen: Ringsum stehen Gebäude oder es gibt keinen Weg. Baue die Hütte am Rand deiner Siedlung oder gib dem Jäger eine Arbeitsflagge weiter weg von den Gebäuden.',
         noFish:
           'In Reichweite des Ufers gibt es keine Fische mehr. Markiere mit einer Arbeitsfahne ein Gewässer, in dem Fische schwimmen.',
       },

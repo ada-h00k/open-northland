@@ -12,8 +12,8 @@ import {
 import type { SceneDefinition } from '../types.js';
 
 /**
- * The Franks' hunter's hut with its crew beside a store: its game comes by itself and is carried home
- * whole. The committed catalogue has no such house, so there a Frankish hunter works a herd from his flag.
+ * The Franks' hunter's hut with its crew beside a store: its hunters track game down and carry it
+ * home whole. The committed catalogue has no such house, so there a Frankish hunter works a herd from his flag.
  */
 
 const MAP_W = 64;

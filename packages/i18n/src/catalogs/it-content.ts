@@ -1260,7 +1260,7 @@ export const itContent = {
     'hunter-hut': {
       title: 'Capanna del cacciatore',
       summary:
-        "Una capanna dei Franchi con due cacciatori e un portatore sta ai margini dell'insediamento: la selvaggina arriva da sola nei dintorni, il cacciatore la porta a casa intera e lì ne ricava carne e cuoio, e il portatore li porta al magazzino.",
+        "Una capanna dei Franchi con due cacciatori e un portatore sta ai margini dell'insediamento: i cacciatori seguono le tracce della selvaggina lontano dagli edifici, la portano a casa intera e lì ne ricavano carne e cuoio, e il portatore li porta al magazzino.",
     },
     hunting: {
       title: 'Cacciatore al lavoro',

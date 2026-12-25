@@ -9,6 +9,7 @@ export { ConstructionTaskClaims } from './construction-task-claims.js';
 export { planDelivery, reconcileYardRoute, yardRouteSettled } from './delivery.js';
 export { planFisher } from './fishing.js';
 export { WallFoundationSafety } from './foundation-safety.js';
+export { planGameTrail } from './game-trail.js';
 export { planGatherer } from './gatherer.js';
 export { planWaitAtFieldFlag } from './haul-flag-area.js';
 export { planCarrierHaul, planPorter } from './hauling.js';

@@ -846,8 +846,7 @@ export const itGame = {
         noConstructionSite: 'Nessun cantiere',
         constructionShort: 'I cantieri attendono: {goods}',
         gameOutOfReach: 'Nessun passaggio verso le prede nel territorio di caccia',
-        gameExpected: 'Aspetta selvaggina',
-        noGameGround: 'Niente terreno libero per la selvaggina',
+        noGameGround: 'Nessun posto per cercare tracce',
         noFish: "Non c'è più pesce raggiungibile dalla riva",
         noTool: 'nessun attrezzo',
         noJob: 'nessuna professione',
@@ -3225,7 +3224,7 @@ export const itGame = {
         gameOutOfReach:
           "Le prede nel territorio di caccia si trovano oltre l'acqua o una palizzata, senza passaggio. Apri un varco o segna un altro punto con una bandierina di lavoro.",
         noGameGround:
-          "La selvaggina non può avvicinarsi alla capanna: intorno ci sono edifici o non c'è passaggio. Costruisci la capanna ai margini del tuo insediamento.",
+          "Intorno alla capanna non c'è dove cercare tracce: ci sono edifici o non c'è passaggio. Costruisci la capanna ai margini del tuo insediamento o dai al cacciatore una bandiera di lavoro più lontana dagli edifici.",
         noFish:
           "Non c'è più pesce raggiungibile dalla riva. Segna con una bandierina di lavoro un tratto d'acqua dove nuotano i pesci.",
       },
@@ -3252,7 +3251,7 @@ export const itGame = {
         gameOutOfReach:
           "Le prede nel territorio di caccia si trovano oltre l'acqua o una palizzata, senza passaggio. Apri un varco o segna un altro punto con una bandierina di lavoro.",
         noGameGround:
-          "La selvaggina non può avvicinarsi alla capanna: intorno ci sono edifici o non c'è passaggio. Costruisci la capanna ai margini del tuo insediamento.",
+          "Intorno alla capanna non c'è dove cercare tracce: ci sono edifici o non c'è passaggio. Costruisci la capanna ai margini del tuo insediamento o dai al cacciatore una bandiera di lavoro più lontana dagli edifici.",
         noFish:
           "Non c'è più pesce raggiungibile dalla riva. Segna con una bandierina di lavoro un tratto d'acqua dove nuotano i pesci.",
       },

@@ -348,6 +348,7 @@ const ATOMIC_STATE: Readonly<Record<AtomicEffect['kind'], SettlerState>> = {
   unequip: 'working',
   erectSignpost: 'working',
   openChest: 'working',
+  track: 'working',
 };
 
 function atomicState(components: Comp): SettlerState | null {

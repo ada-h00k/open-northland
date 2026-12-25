@@ -67,6 +67,7 @@ import {
   planCartRound,
   planDelivery,
   planFisher,
+  planGameTrail,
   planGatherer,
   planHaulingCart,
   planHunterHouse,
@@ -523,7 +524,7 @@ function planTrade(plan: PlannerContext, pass: PlannerPass, hx: number, hy: numb
   if (planPriest(plan, pass.spacing, pass.idle)) return true;
 
   // The hunter of a hunters' house dresses what lies there first; with nothing to do inside he falls to the
-  // gather rung below for his kill, and past it to the hunt.
+  // gather rung below for his kill, and past it goes looking for the next.
   if (planHunterHouse(plan, pass.seatClaims, pass.idle)) return true;
 
   // A worker bound to a recipe workshop: a carrier ferries, a craftsman produces. A gatherer bound there
@@ -561,6 +562,7 @@ function planTrade(plan: PlannerContext, pass: PlannerPass, hx: number, hy: numb
 
   if (planFisher(plan, pass.spacing)) return true;
   if (planGatherer(plan, pass.harvestClaims, pass.idle)) return true;
+  if (planGameTrail(plan)) return true;
   if (planPorter(plan, pass.idle)) return true;
   if (planWaitAtFieldFlag(plan, pass.idle)) return true;
 

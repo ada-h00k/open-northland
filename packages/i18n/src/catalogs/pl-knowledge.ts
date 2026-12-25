@@ -378,7 +378,7 @@ export const plKnowledge = {
             'Frankijskie miecze ceniono w całej Europie. Frankowie z tej samej ilości surowców robią więcej broni i pancerzy: Krótkich i Długich Mieczy, Żelaznych Włóczni, Kolczug i Zbroi Płytowych.',
             'Tylko oni wytwarzają Kuszę: strzela rzadko, ale bije dużo mocniej niż Długi Łuk.',
             'Ich żołnierz otrzymuje mniejsze obrażenia, a część strzał blokuje nawet bez tarczy, dlatego sprawdza się w pierwszej linii. Maszeruje za to wolniej od innych: nie dogoni uciekającego wroga i może nie zdążyć wrócić do obrony osady.',
-            'Dzieci kosztują ich więcej jedzenia i osada rośnie wolniej. Pomagają Myśliwi, którzy przynoszą z polowania większy łup. Do Chaty myśliwego, którą stawiają tylko oni, zwierzyna przychodzi sama, więc mogą obyć się bez Fermy bydła.',
+            'Dzieci kosztują ich więcej jedzenia i osada rośnie wolniej. Pomagają Myśliwi, którzy przynoszą z polowania większy łup. Tylko oni stawiają Chatę myśliwego, której myśliwi zawsze wytropią zwierzynę, więc mogą obyć się bez Fermy bydła.',
             'Budynki Franków są średnio najmniejsze ze wszystkich, a wytrzymalsze mają tylko Bizantyjczycy. Łatwo zmieścić je na ciasnej mapie i trudno zburzyć.',
             'Tylko Frankowie warzą Piwo. Kto je wypije, temu Towarzystwo przez dłuższy czas nie spada, więc rzadziej odchodzi od pracy, żeby z kimś porozmawiać.',
           ],

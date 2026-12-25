@@ -29,6 +29,10 @@ export const HUNTER_HOUSE = 61;
 /** A store that takes both of the house's wares. */
 export const STORE = 62;
 const STORE_CAPACITY = 50;
+/** The fixture's general store. */
+export const WAREHOUSE = 7;
+const WALL_REACH = 40;
+const WALL_STEP = 8;
 export const HUNTER_GENERAL_TRACK = 37;
 /** What one body dresses into, of each ware. */
 export const DRESSED = 2;
@@ -152,4 +156,11 @@ export function preyAt(sim: Simulation, hx: number, hy: number): Entity {
   const e = settlerAt(sim, { jobType: null, tribe: COW, position: positionOfNode(hx, hy) });
   sim.world.add(e, Health, { hitpoints: 1000, max: 1000 });
   return e;
+}
+
+/** Warehouses of `player` all round node `(hx, hy)`, so no ground near it lies clear of a building. */
+export function wallIn(sim: Simulation, hx: number, hy: number, player: number): void {
+  for (let dx = -WALL_REACH; dx <= WALL_REACH; dx += WALL_STEP)
+    for (let dy = -WALL_REACH; dy <= WALL_REACH; dy += WALL_STEP)
+      if (dx !== 0 || dy !== 0) houseAt(sim, hx + dx, hy + dy, player, WAREHOUSE);
 }

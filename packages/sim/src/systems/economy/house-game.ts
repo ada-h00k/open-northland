@@ -42,11 +42,12 @@ export function hunterHouseOf(world: World, ctx: ContentContext, e: Entity): Ent
 export function houseHoldsHunter(world: World, ctx: SystemContext, e: Entity): boolean {
   const house = hunterHouseOf(world, ctx, e);
   if (house === null) return false;
-  return (
-    world.has(e, Resting) ||
-    gameWaitsAt(world, ctx, house) ||
-    batchWorkedBy(world, ctx, house, e, ctx.tick) !== undefined
-  );
+  return world.has(e, Resting) || houseHoldsBody(world, ctx, house, e);
+}
+
+/** Whether `house` holds a body for its hunter `e` to dress, on its shelf or on the table. */
+export function houseHoldsBody(world: World, ctx: SystemContext, house: Entity, e: Entity): boolean {
+  return gameWaitsAt(world, ctx, house) || batchWorkedBy(world, ctx, house, e, ctx.tick) !== undefined;
 }
 
 /** Whether the shelf of `house` holds the game of a whole batch, its wares' room aside. A match rule can make

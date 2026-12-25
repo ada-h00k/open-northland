@@ -8,6 +8,7 @@ import {
   Engagement,
   engagementRecord,
   Fleeing,
+  GameTrail,
   Health,
   HuntFocus,
   hasMissionBehaviour,
@@ -235,6 +236,11 @@ function fight(
   if (spec.hold !== undefined || spec.animalSeeker === true) holdEnemy(world, ctx, e, target);
   // Woken: the rest already slept keeps, the clip is cut where it stands.
   if (dozing) removeCurrentAtomic(world, e);
+  // The walk to a trail turns into the hunt, engaged from here on as a chaser under way is.
+  if (walksToTrail(world, e)) {
+    world.remove(e, GameTrail);
+    if (!world.has(e, Engagement)) world.add(e, Engagement, engagementRecord(ctx.tick));
+  }
   holdPrey(world, e, spec, target);
   // A garrison shoots from its post and throws nothing.
   const carried = stance.post === null ? readyThrow(world, ctx, e, target, dist, weapon) : null;
@@ -443,7 +449,13 @@ function carriesKillHome(
 /** A travelling unit that is neither engaged nor commanded walks under another drive and must not be yanked
  *  into combat. The engaged and commanded are re-evaluated, so they acquire without first standing still. */
 function walksUnderAnotherDrive(world: World, e: Entity, travelling: boolean, commanded: boolean): boolean {
-  return travelling && !world.has(e, Engagement) && !commanded;
+  return travelling && !world.has(e, Engagement) && !commanded && !walksToTrail(world, e);
+}
+
+/** Whether `e` is out looking for a trail, a walk the first prey in sight may end. */
+function walksToTrail(world: World, e: Entity): boolean {
+  const spot = world.tryGet(e, GameTrail)?.spot;
+  return spot !== undefined && world.tryGet(e, MoveGoal)?.cell === spot;
 }
 
 /** An unowned animal that is neither aggressive nor still provoked runs no attack drive, unless it has an

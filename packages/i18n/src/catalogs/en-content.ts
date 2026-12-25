@@ -1250,7 +1250,7 @@ export const enContent = {
     'hunter-hut': {
       title: "Hunter's Hut",
       summary:
-        'A Frankish hut with two hunters and a carrier stands at the edge of a settlement: game comes near it by itself, the hunter brings it home whole and dresses it there into meat and leather, and the carrier takes them to the store.',
+        'A Frankish hut with two hunters and a carrier stands at the edge of a settlement: the hunters track game down far from the buildings, bring it home whole and dress it there into meat and leather, and the carrier takes them to the store.',
     },
     hunting: {
       title: 'Hunter at work',

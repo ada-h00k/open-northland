@@ -1246,7 +1246,7 @@ export const plContent = {
     'hunter-hut': {
       title: 'Chata myśliwego',
       summary:
-        'Frankijska chata z dwoma myśliwymi i tragarzem stoi na skraju osady: zwierzyna sama przychodzi w jej okolicę, myśliwy przynosi ją w całości i w chacie robi z niej mięso i skórę, a tragarz odnosi je do magazynu.',
+        'Frankijska chata z dwoma myśliwymi i tragarzem stoi na skraju osady: myśliwi tropią zwierzynę daleko od zabudowań, przynoszą ją w całości i w chacie robią z niej mięso i skórę, a tragarz odnosi je do magazynu.',
     },
     hunting: {
       title: 'Myśliwy przy pracy',

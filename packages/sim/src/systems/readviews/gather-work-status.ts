@@ -67,12 +67,9 @@ export function gatherWorkStatus(
   const load = world.tryGet(entity, Carrying);
   const hunterHouse = hunterHouseOf(world, ctx, entity);
   if (hunterHouse !== null) {
-    // One not standing idle walks to his prey, stands over it or carries it home.
+    // One not standing idle looks for a trail, walks to his prey, stands over it or carries it home.
     if (!world.has(entity, IdleStand)) return { kind: 'hunting' };
-    const hunt = huntWorkStatus(world, ctx, terrain, entity, jobType);
-    // The game his house draws does not come to a flag of his own.
-    if (hunt.kind === 'noGame' && liveFlagOf(world, entity) !== undefined) return hunt;
-    return houseHuntStatus(world, hunterHouse, hunt);
+    return houseHuntStatus(world, hunterHouse, huntWorkStatus(world, ctx, terrain, entity, jobType));
   }
   if (load !== undefined && load.amount > 0) {
     if (resourceSearchUnsupported) return { kind: 'unknown', reason: 'gatherSearch' };
@@ -183,11 +180,12 @@ export function gatherWorkStatus(
   };
 }
 
-/** The status of a hunter whose house draws its own game: its absence is the wait for the next animal. */
+/** The status of a hunter who tracks down game of his house's own: with none about, he lacks only the ground
+ *  to look for it on. */
 function houseHuntStatus(world: World, house: Entity, hunt: WorkStatus): WorkStatus {
   switch (hunt.kind) {
     case 'noGame':
-      return { kind: world.tryGet(house, GameDraw)?.shut === true ? 'noGameGround' : 'gameExpected' };
+      return { kind: world.tryGet(house, GameDraw)?.shut === true ? 'noGameGround' : 'hunting' };
     case 'gameOutOfReach':
       return hunt;
     default:

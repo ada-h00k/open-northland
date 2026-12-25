@@ -503,16 +503,6 @@ describe('a field worker whose trade finds nothing to work', () => {
     expect(sweeps(WORK_STATUS_REASK_SWEEPS)).toEqual([[USER_MESSAGE_TYPE.cannotFindGood, 'noFish']]);
   });
 
-  it('says nothing of a hut hunter whose game is on its way, and drops the note once it is', () => {
-    const { sim, sweeps } = watch('store');
-    sim.status = { kind: 'gameExpected' };
-    expect(sweeps(2 * IDLE_SWEEPS_BEFORE_MESSAGE)).toEqual([]);
-    sim.status = { kind: 'noGameGround' };
-    expect(sweeps(WORK_STATUS_REASK_SWEEPS)).toEqual([[USER_MESSAGE_TYPE.cannotFindGood, 'noGameGround']]);
-    sim.status = { kind: 'gameExpected' };
-    expect(sweeps(WORK_STATUS_REASK_SWEEPS)).toEqual([]);
-  });
-
   it('speaks at its own flag only for a shortage, and goes quiet when the reason does', () => {
     const { sim, sweeps } = watch('flag');
     expect(sweeps(IDLE_SWEEPS_BEFORE_MESSAGE)).toEqual([[USER_MESSAGE_TYPE.cannotFindGood, 'noGame']]);

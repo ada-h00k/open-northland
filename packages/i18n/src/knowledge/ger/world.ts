@@ -546,15 +546,15 @@ export const WORLD: ArticleGroup = {
         },
         { h: 'Jagdhütte', when: 'hut.hunters' },
         {
-          p: 'Nur die [[tribe:2|Franken]] bauen die [[building:work_hunter_hut|Jagdhütte]]. Dort arbeiten bis zu {{hut.hunters}} Jäger und ein Träger. Das Wild kommt von selbst in ihre Nähe, du brauchst also weder ein wildes Rudel noch eine [[building:work_animal_farm|Viehzüchterei]].',
+          p: 'Nur die [[tribe:2|Franken]] bauen die [[building:work_hunter_hut|Jagdhütte]]. Dort arbeiten bis zu {{hut.hunters}} Jäger und ein Träger. Sie spüren das Wild selbst auf, und es geht nie aus, du brauchst also weder ein wildes Rudel noch eine [[building:work_animal_farm|Viehzüchterei]].',
           when: 'hut.hunters',
         },
         {
           list: [
             'Der Jäger trägt das ganze Tier zur Hütte und zerlegt es erst dort in {{hut.meat}} [[good:meat|Fleisch]] und {{hut.leather}} [[good:leather|Leder]]. Erfahrung und Werkzeug bringen ihm mehr, wie einem Handwerker.',
-            'Wild kommt {{hut.near}}-{{hut.far}} Hexfelder vom Eingang der Hütte und mindestens {{hut.clearance}} Hexfelder von Gebäuden entfernt. Mitten in einer dichten Siedlung findet es keinen Platz, baue die Hütte also am Rand.',
-            'Auf jeden Jäger der Hütte warten höchstens {{hut.waiting}} Tiere zugleich. Solange er sie nicht erlegt, kommen keine neuen.',
-            'Alle deine Hütten teilen sich das Wild. Jeder weitere Jäger lockt weniger an, ab dem {{hut.pastLast}}. kommt nichts mehr hinzu.',
+            'Der Jäger sucht {{hut.near}}-{{hut.far}} Hexfelder vom Eingang der Hütte und mindestens {{hut.clearance}} Hexfelder von Gebäuden entfernt nach Fährten. Mitten in einer dichten Siedlung findet er keine, baue die Hütte also am Rand.',
+            'Gibst du dem Jäger eine Arbeitsflagge, sucht er rund um sie nach Fährten.',
+            'Alle deine Hütten teilen sich das Wild. Jeder weitere Jäger bringt weniger dazu, ab dem {{hut.pastLast}}. kommt nichts mehr hinzu.',
           ],
           when: 'hut.hunters',
         },

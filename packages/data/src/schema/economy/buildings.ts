@@ -132,18 +132,18 @@ export const PRAYER_SITE = {
 export type PrayerSite = (typeof PRAYER_SITE)[keyof typeof PRAYER_SITE];
 
 /**
- * The game a hunters' house draws to the ground around it (our rule, the `logicgame*` keys of its
- * `[logichousetype]`). Its hunters carry a kill home whole as {@link good}, which the house's one recipe
+ * The game the hunters of a hunters' house track down on the ground round it (our rule, the `logicgame*`
+ * keys of its `[logichousetype]`). They carry a kill home whole as {@link good}, which the house's one recipe
  * works into its wares.
  */
 export const HouseGame = z.strictObject({
   /** The good a whole body is carried and stored as. */
   good: TypeId,
-  /** The animal tribes that come, one of them drawn for each animal. */
+  /** The animal tribes they find, one of them drawn for each animal. */
   tribes: z.array(TypeId).min(1),
   /** Ticks between two animals for a player with one hunter posted at such houses. */
   ticksPerAnimal: z.number().int().positive(),
-  /** The animals that wait around a house at most, per hunter posted there. */
+  /** The animals a house has at most to be found or found and still alive, per hunter posted there. */
   waitingPerHunter: z.number().int().positive(),
   /** What each further hunter of the player adds to the coming game, in percent of the first one's; the
    *  hunters past the list add nothing. */

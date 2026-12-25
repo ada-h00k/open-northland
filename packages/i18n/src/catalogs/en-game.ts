@@ -841,8 +841,7 @@ export const enGame = {
         noConstructionSite: 'No construction site',
         constructionShort: 'Sites wait for: {goods}',
         gameOutOfReach: 'No way through to the prey in the hunting ground',
-        gameExpected: 'Waiting for game',
-        noGameGround: 'No open ground for game by the hut',
+        noGameGround: 'Nowhere to look for trails',
         noFish: 'No fish left in reach of the shore',
         noTool: 'no tool',
         noJob: 'no profession',
@@ -3200,7 +3199,7 @@ export const enGame = {
         gameOutOfReach:
           'The prey in the hunting ground stands across water or a stockade, with no way through. Clear a path or mark another spot with a work flag.',
         noGameGround:
-          'Game has nowhere to come to around the hut: buildings stand all around it, or there is no way through. Build the hut at the edge of your settlement.',
+          'There is nowhere around the hut to look for trails: buildings stand all around it, or there is no way through. Build the hut at the edge of your settlement, or give the hunter a work flag farther from the buildings.',
         noFish: 'No fish left in reach of the shore. Mark water where fish swim with a work flag.',
       },
       withoutGood: {
@@ -3225,7 +3224,7 @@ export const enGame = {
         gameOutOfReach:
           'The prey in the hunting ground stands across water or a stockade, with no way through. Clear a path or mark another spot with a work flag.',
         noGameGround:
-          'Game has nowhere to come to around the hut: buildings stand all around it, or there is no way through. Build the hut at the edge of your settlement.',
+          'There is nowhere around the hut to look for trails: buildings stand all around it, or there is no way through. Build the hut at the edge of your settlement, or give the hunter a work flag farther from the buildings.',
         noFish: 'No fish left in reach of the shore. Mark water where fish swim with a work flag.',
       },
       unknown: 'The cause is unclear. Check that the workplace has a store and the goods it needs in reach.',

@@ -200,7 +200,7 @@ describe('building status', () => {
     seats: null,
     garrison: null,
     workDetail: null,
-    hunt: null,
+    hunting: false,
     families: null,
     blessing: null,
     stormReady: false,
@@ -225,13 +225,12 @@ describe('building status', () => {
     });
   });
 
-  it('has a hunters` house at work while its hunters are out, and calm while they wait for game', () => {
-    expect(buildingStatus({ ...idle, seats: 2, hunt: 'out' })).toEqual({
+  it('has a hunters` house at work while its hunters are out', () => {
+    expect(buildingStatus({ ...idle, seats: 2, hunting: true })).toEqual({
       label: status.working,
       detail: status.hunting,
       tone: 'ok',
     });
-    expect(buildingStatus({ ...idle, seats: 2, hunt: 'waiting', workDetail: 'Czeka' }).tone).toBe('neutral');
   });
 
   it('reads amber for missing hands and for the stall a posted worker reports', () => {

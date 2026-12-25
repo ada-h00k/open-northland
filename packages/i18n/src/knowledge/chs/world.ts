@@ -478,15 +478,15 @@ export const WORLD: ArticleGroup = {
         },
         { h: '猎人小屋', when: 'hut.hunters' },
         {
-          p: '只有[[tribe:2|法兰克人]]能建造[[building:work_hunter_hut|猎人小屋]]。小屋里最多有{{hut.hunters}}名猎人和一名搬运工。猎物会自己来到小屋附近，因此不需要野生兽群，也不需要[[building:work_animal_farm|畜牧场]]。',
+          p: '只有[[tribe:2|法兰克人]]能建造[[building:work_hunter_hut|猎人小屋]]。小屋里最多有{{hut.hunters}}名猎人和一名搬运工。猎人会自己追踪猎物，猎物永远不会耗尽，因此不需要野生兽群，也不需要[[building:work_animal_farm|畜牧场]]。',
           when: 'hut.hunters',
         },
         {
           list: [
             '猎人把整只猎物搬回小屋，在那里才处理成{{hut.meat}}份[[good:meat|肉]]和{{hut.leather}}份[[good:leather|皮革]]。经验和工具会让他像工匠一样产出更多。',
-            '猎物出现在离小屋门口{{hut.near}}-{{hut.far}}格、离任何建筑至少{{hut.clearance}}格的地方。在密集的定居点中间没有空地，所以请把小屋建在边缘。',
-            '每名小屋猎人同时最多有{{hut.waiting}}只猎物等着。没猎到之前不会再来新的。',
-            '你的所有小屋共享猎物。每多一名猎人，引来的就更少，从第{{hut.pastLast}}名起不再增加。',
+            '猎人在离小屋门口{{hut.near}}-{{hut.far}}格、离任何建筑至少{{hut.clearance}}格的地方寻找踪迹。在密集的定居点中间无处可寻，所以请把小屋建在边缘。',
+            '如果给猎人一面工作旗帜，他会改在旗帜周围寻找踪迹。',
+            '你的所有小屋共享猎物。每多一名猎人，增加的就更少，从第{{hut.pastLast}}名起不再增加。',
           ],
           when: 'hut.hunters',
         },

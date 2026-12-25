@@ -679,7 +679,7 @@ function statusReadOf(
     seats: !site && staff?.kind === 'workers' && staff.count !== null ? staff.count.filled : null,
     garrison: site ? null : garrisonPosts(ctx, snapshot, def, ent.id),
     workDetail: work === undefined || trades ? null : workStatusDetail(ctx, work),
-    hunt: work?.kind === 'hunting' ? 'out' : work?.kind === 'gameExpected' ? 'waiting' : null,
+    hunting: work?.kind === 'hunting',
     families: def?.kind === 'home' && !site ? (homeFamiliesOf(snapshot, ent.id)?.length ?? 0) : null,
     stormReady: !foreign && !site && stormChargeModel(ctx, def, ent)?.ready === true,
     blessing: foreign || site ? null : templeBlessing(ent, staffOf(snapshot, ent.id)),

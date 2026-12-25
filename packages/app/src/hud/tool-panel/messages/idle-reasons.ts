@@ -48,7 +48,6 @@ export function idleReasonOf(status: WorkStatus | undefined): IdleReason | null 
     case 'marketNoOrders':
     case 'marketQuiet':
     case 'marketPurseFull':
-    case 'gameExpected':
     case 'hunting':
     case 'waitingInput':
     case 'herdNotReady':
@@ -70,12 +69,6 @@ export function idleReasonOf(status: WorkStatus | undefined): IdleReason | null 
       return unreachable;
     }
   }
-}
-
-/** Whether the worker's work comes to it by itself, as the game of a hunters' house does, so its pause is
- *  nothing for the player to fix. */
-export function waitsOnItsWork(status: WorkStatus | undefined): boolean {
-  return status?.kind === 'gameExpected' || status?.kind === 'hunting';
 }
 
 /** The trades whose work ran out, as the dedicated note words the lead: game, fish or gathered goods. */

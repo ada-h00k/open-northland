@@ -784,8 +784,7 @@ export const chsGame = {
         noConstructionSite: '没有工地',
         constructionShort: '工地正在等待：{goods}',
         gameOutOfReach: '无法到达猎场中的猎物',
-        gameExpected: '等待猎物',
-        noGameGround: '小屋旁没有空地供猎物出没',
+        noGameGround: '附近无处寻找踪迹',
         noFish: '岸边可及范围内已经没有鱼',
         noTool: '没有工具',
         noJob: '没有职业',
@@ -3071,7 +3070,8 @@ export const chsGame = {
         constructionShort:
           '工地在等待一种物资，而其路标范围内没有仓库存有它：{good}。请生产或运来一些，或用路标连接存有它的仓库。',
         gameOutOfReach: '猎场里的猎物隔着水面或木栅栏，无路可达。请清出一条通路，或用工作旗帜标记其他地点。',
-        noGameGround: '猎物无法来到小屋附近：周围都是建筑，或者没有通路。请把小屋建在定居点边缘。',
+        noGameGround:
+          '小屋周围无处寻找踪迹：周围都是建筑，或者没有通路。请把小屋建在定居点边缘，或在远离建筑的地方给猎人一面工作旗帜。',
         noFish: '岸边范围内已经没有鱼了。请用工作旗帜标记有鱼游动的水域。',
       },
       withoutGood: {
@@ -3091,7 +3091,8 @@ export const chsGame = {
         constructionShort:
           '工地在等待一种物资，而其路标范围内没有仓库存有它。请生产或运来一些，或用路标连接存有它的仓库。',
         gameOutOfReach: '猎场里的猎物隔着水面或木栅栏，无路可达。请清出一条通路，或用工作旗帜标记其他地点。',
-        noGameGround: '猎物无法来到小屋附近：周围都是建筑，或者没有通路。请把小屋建在定居点边缘。',
+        noGameGround:
+          '小屋周围无处寻找踪迹：周围都是建筑，或者没有通路。请把小屋建在定居点边缘，或在远离建筑的地方给猎人一面工作旗帜。',
         noFish: '岸边范围内已经没有鱼了。请用工作旗帜标记有鱼游动的水域。',
       },
       unknown: '原因不明。请检查工作场所的范围内是否有仓库以及所需的物资。',

@@ -1256,7 +1256,7 @@ export const deContent = {
     'hunter-hut': {
       title: 'Jagdhütte',
       summary:
-        'Eine fränkische Hütte mit zwei Jägern und einem Träger steht am Rand der Siedlung: Das Wild kommt von selbst in ihre Nähe, der Jäger bringt es im Ganzen heim und zerlegt es dort in Fleisch und Leder, und der Träger bringt beides ins Lager.',
+        'Eine fränkische Hütte mit zwei Jägern und einem Träger steht am Rand der Siedlung: Die Jäger spüren das Wild weit weg von den Gebäuden auf, bringen es im Ganzen heim und zerlegen es dort in Fleisch und Leder, und der Träger bringt beides ins Lager.',
     },
     hunting: {
       title: 'Jäger bei der Arbeit',

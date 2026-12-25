@@ -180,9 +180,9 @@ run they go back to their trade.
 `?scene=cow-raid` runs a red scout at a blue farm's cattle and back. The cows in his reach run, each
 its own way, the sheep beyond it keep grazing, and once he is gone the cows walk back to the farm.
 
-`?scene=hunter-hut` stands the Franks' hunter's hut with two hunters and a carrier beside a store. Game comes
-near the hut by itself; watch its hunters carry a brown carcass home and the carrier take meat and leather
-to the store.
+`?scene=hunter-hut` stands the Franks' hunter's hut with two hunters and a carrier beside a store. Watch
+the hunters walk out, bend over one trail after another until an animal turns up, and carry a brown carcass
+home, and the carrier take meat and leather to the store.
 
 `?scene=farm-larder` stands three homes beside a headquarters full of food and a cattle farm further
 east with a full meat shelf. Watch the women walk past the headquarters and carry meat home from the

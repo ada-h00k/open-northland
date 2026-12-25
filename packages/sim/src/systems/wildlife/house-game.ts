@@ -1,16 +1,28 @@
 import { ANIMAL_FLAG, type HouseGame } from '@open-northland/data';
-import { DrawnGame, GameDraw, ownerOf, Position, Settler, WildHabitat } from '../../components/index.js';
+import {
+  DrawnGame,
+  GameDraw,
+  GameTrail,
+  HUNTER_WORK_FLAG_RADIUS,
+  ownerOf,
+  Position,
+  Settler,
+  WildHabitat,
+} from '../../components/index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { hexRingHx, hexRingHy, hexRingLength, positionOfNode } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { System, SystemContext } from '../context.js';
-import { finishedHouseGame } from '../economy/house-game.js';
+import { finishedHouseGame, hunterHouseOf } from '../economy/house-game.js';
+import { liveFlagOf } from '../economy/work-flag.js';
 import { slowedTicks } from '../economy/work-slowdown.js';
 import { dynamicBlockOverlay, routeRegions } from '../footprint/index.js';
 import { interactionCellOf } from '../footprint/interaction.js';
 import { houseRoster } from '../readviews/finished-houses.js';
 import { animalHitpoints, isHunterJob } from '../readviews/index.js';
+import { hexNodeDistance } from '../spatial/metric.js';
+import { entityNode } from '../spatial/nodes.js';
 import { settleWildRange, stampAnimalBody, stampAnimalFlags } from '../spawn/animals.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { buildingSectors } from './building-sectors.js';
@@ -19,16 +31,21 @@ import { buildingSectors } from './building-sectors.js';
 // house's own (`HouseGame`); the ground below is authored so a hunter has a walk to his prey and the game
 // keeps off the streets.
 
-/** How near and how far (map points) from the house's door its game comes out. */
-export const GAME_NEAREST_NODES = 16;
-export const GAME_FARTHEST_NODES = 28;
-/** The game comes out at least this far (map points) from every player's buildings, so a house in the
- *  middle of a town draws none and one at its edge does. */
-export const GAME_BUILDING_CLEARANCE_NODES = 9;
-/** How far (map points) from where it came out drawn game roams. */
+/** How near and how far (map points) from the house's door its hunters look for trails. */
+export const TRAIL_NEAREST_NODES = 24;
+export const TRAIL_FARTHEST_NODES = 38;
+/** How far (map points) from a flag of his own, which stands in for the door, a hunter looks for them. */
+const FLAG_TRAIL_NODES = 20;
+/** Trails run at least this far (map points) from every player's buildings, so a house in the middle of a
+ *  town finds none and one at its edge does. */
+export const TRAIL_BUILDING_CLEARANCE_NODES = 9;
+/** How near and how far (map points) from the hunter on its trail an animal is found. */
+const GAME_NEAREST_NODES = 9;
+const GAME_FARTHEST_NODES = 14;
+/** How far (map points) from where it was found drawn game roams. */
 const GAME_LEASH_NODES = 12;
-/** The spots tried for one animal; with none open it comes the next time round. */
-const GAME_SPOT_TRIES = 12;
+/** The spots tried for one trail or one animal; with none open the next look tries again. */
+const SPOT_TRIES = 12;
 
 const PERCENT = 100;
 
@@ -38,16 +55,15 @@ const hunterHouses = houseRoster(
 );
 
 /**
- * Once per game second, each hunters' house with a hunter posted moves toward the next animal its ground
- * draws. All such houses of one player share his game: every further hunter among them adds less
- * ({@link drawPct}), and a house gets the part its own hunters are of them all, so more houses bring ever
- * less to each. A house whose game waits undisturbed draws no more of it.
+ * Once per game second, each hunters' house with a hunter posted moves toward the next animal, which stays
+ * out of sight until a hunter on the trail finds it ({@link findGame}). All such houses of one player share
+ * his game: every further hunter among them adds less ({@link drawPct}), and a house gets the part its own
+ * hunters are of them all, so more houses bring ever less to each.
  */
 export const houseGameSystem: System = (world, ctx) => {
   // Caught up every tick, so a busy tick's building writes never pile past the feed's limit.
   const houses = hunterHouses(world, ctx);
-  const { terrain } = ctx;
-  if (terrain === undefined || houses.length === 0 || ctx.tick % TICKS_PER_SECOND !== 0) return;
+  if (houses.length === 0 || ctx.tick % TICKS_PER_SECOND !== 0) return;
 
   const hunters = new Map<number, number>();
   for (const house of houses) {
@@ -64,14 +80,20 @@ export const houseGameSystem: System = (world, ctx) => {
     const posted = huntersAt(world, ctx, house);
     const all = hunters.get(ownerOf(world, house) ?? -1) ?? 0;
     if (game === undefined || posted === 0 || all === 0) continue;
-    if ((waiting.get(house) ?? 0) >= posted * game.waitingPerHunter) continue;
+    const draw = world.tryGet(house, GameDraw) ?? NO_DRAW;
     const gained = Math.floor((TICKS_PER_SECOND * drawPct(game, all) * posted) / all);
-    const due = slowedTicks(world, game.ticksPerAnimal) * PERCENT;
-    const progress = Math.min(due, (world.tryGet(house, GameDraw)?.progress ?? 0) + gained);
-    const came = progress >= due && drawAnimal(world, ctx, terrain, house, game);
-    world.add(house, GameDraw, { progress: came ? 0 : progress, shut: progress >= due && !came });
+    const room = Math.max(0, posted * game.waitingPerHunter - (waiting.get(house) ?? 0));
+    const progress = Math.min(room * animalDue(world, game), draw.progress + gained);
+    if (progress !== draw.progress) world.add(house, GameDraw, { progress, shut: draw.shut });
   }
 };
+
+const NO_DRAW = { progress: 0, shut: false } as const;
+
+/** The {@link GameDraw} progress one animal takes. */
+function animalDue(world: World, game: HouseGame): number {
+  return slowedTicks(world, game.ticksPerAnimal) * PERCENT;
+}
 
 /** How fast the game comes to a player with `hunters` at his hunters' houses, in percent of one hunter's. */
 export function drawPct(game: HouseGame, hunters: number): number {
@@ -88,19 +110,85 @@ function huntersAt(world: World, ctx: SystemContext, house: Entity): number {
   return count;
 }
 
-/** Bring one grown animal out on open ground around `house`; false when no spot tried is open. It never
- *  breeds and stays about where it came out. */
-function drawAnimal(
+/** Note whether the hunters of `house` find `open` ground to look for a trail on. */
+export function markTrailGround(world: World, house: Entity, open: boolean): void {
+  const draw = world.tryGet(house, GameDraw) ?? NO_DRAW;
+  if (draw.shut === open) world.add(house, GameDraw, { progress: draw.progress, shut: !open });
+}
+
+/** The ground a hunter looks for trails in: the ring `near` to `far` map points round `center`. */
+export interface TrailGround {
+  readonly center: NodeId;
+  readonly near: number;
+  readonly far: number;
+  /** How far from `center` he hunts at all. */
+  readonly reach: number;
+}
+
+/** Where `hunter` of `house` looks for trails: round the flag he was given, else out past the town round the
+ *  house's door; null for a house without one. */
+export function trailGround(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  house: Entity,
+  hunter: Entity,
+): TrailGround | null {
+  const flag = liveFlagOf(world, hunter);
+  if (flag !== undefined) {
+    const center = entityNode(world, terrain, flag.flag);
+    return { center, near: 0, far: Math.min(FLAG_TRAIL_NODES, flag.radius), reach: flag.radius };
+  }
+  const center = interactionCellOf(world, ctx, terrain, house);
+  if (center === null) return null;
+  return {
+    center,
+    near: TRAIL_NEAREST_NODES,
+    far: TRAIL_FARTHEST_NODES,
+    reach: HUNTER_WORK_FLAG_RADIUS,
+  };
+}
+
+/**
+ * The end of `hunter`'s look at a trail: with an animal of his house's due, it is found a bowshot away, and
+ * its draw starts on the next one. Without one the trail was cold.
+ */
+export function findGame(world: World, ctx: SystemContext, hunter: Entity): void {
+  world.remove(hunter, GameTrail);
+  const { terrain } = ctx;
+  const house = hunterHouseOf(world, ctx, hunter);
+  const game = house === null ? undefined : finishedHouseGame(world, ctx, house);
+  if (terrain === undefined || house === null || game === undefined) return;
+  const draw = world.tryGet(house, GameDraw) ?? NO_DRAW;
+  const due = animalDue(world, game);
+  const ground = trailGround(world, ctx, terrain, house, hunter);
+  if (draw.progress < due || ground === null) return;
+  const here = entityNode(world, terrain, hunter);
+  const found = { center: here, near: GAME_NEAREST_NODES, far: GAME_FARTHEST_NODES };
+  const spot = openSpot(
+    world,
+    ctx,
+    terrain,
+    found,
+    here,
+    (node) => hexNodeDistance(terrain, ground.center, node) <= ground.reach,
+  );
+  if (spot !== null && standGame(world, ctx, terrain, house, game, spot))
+    world.add(house, GameDraw, { progress: draw.progress - due, shut: draw.shut });
+}
+
+/** Stand one grown animal of the house's game on `spot`. It never breeds and stays about there. */
+function standGame(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   house: Entity,
   game: HouseGame,
+  spot: NodeId,
 ): boolean {
   const tribe = game.tribes[ctx.rng.int(game.tribes.length)];
   const hitpoints = tribe === undefined ? null : animalHitpoints(ctx.content, tribe);
-  const spot = gameSpot(world, ctx, terrain, house);
-  if (tribe === undefined || hitpoints === null || hitpoints <= 0 || spot === null) return false;
+  if (tribe === undefined || hitpoints === null || hitpoints <= 0) return false;
   const e = world.create();
   world.add(e, Position, positionOfNode(terrain.xOf(spot), terrain.yOf(spot)));
   stampAnimalBody(world, ctx, e, tribe, hitpoints);
@@ -111,27 +199,32 @@ function drawAnimal(
   return true;
 }
 
-/** An open node around `house` its hunters can walk to and no building stands near, or null when none of
- *  the {@link GAME_SPOT_TRIES} drawn is one. */
-function gameSpot(world: World, ctx: SystemContext, terrain: TerrainGraph, house: Entity): NodeId | null {
-  const door = interactionCellOf(world, ctx, terrain, house);
-  if (door === null) return null;
+/** An open node in `ring` that a walk from `from` reaches, `admits` takes and no building stands near, or
+ *  null when none of the {@link SPOT_TRIES} drawn is one. */
+export function openSpot(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  ring: Pick<TrailGround, 'center' | 'near' | 'far'>,
+  from: NodeId,
+  admits: (node: NodeId) => boolean,
+): NodeId | null {
   const blocked = dynamicBlockOverlay(world, ctx, terrain);
   const regions = routeRegions(world, ctx, terrain);
   const sectors = buildingSectors(world, terrain);
-  const x = terrain.xOf(door);
-  const y = terrain.yOf(door);
-  for (let i = 0; i < GAME_SPOT_TRIES; i++) {
-    const range = GAME_NEAREST_NODES + ctx.rng.int(GAME_FARTHEST_NODES - GAME_NEAREST_NODES + 1);
+  const x = terrain.xOf(ring.center);
+  const y = terrain.yOf(ring.center);
+  for (let i = 0; i < SPOT_TRIES; i++) {
+    const range = ring.near + ctx.rng.int(ring.far - ring.near + 1);
     const step = ctx.rng.int(hexRingLength(range));
     const hx = hexRingHx(x, y, range, step);
     const hy = hexRingHy(y, range, step);
     if (!terrain.inBounds(hx, hy)) continue;
     const node = terrain.nodeAt(hx, hy);
     if (!terrain.isWalkable(node) || blocked.has(node)) continue;
-    if (terrain.componentOf(node) !== terrain.componentOf(door) || regions.unroutable(door, node)) continue;
-    if (sectors.anyWithin(hx, hy, GAME_BUILDING_CLEARANCE_NODES)) continue;
-    return node;
+    if (terrain.componentOf(node) !== terrain.componentOf(from) || regions.unroutable(from, node)) continue;
+    if (sectors.anyWithin(hx, hy, TRAIL_BUILDING_CLEARANCE_NODES)) continue;
+    if (admits(node)) return node;
   }
   return null;
 }
