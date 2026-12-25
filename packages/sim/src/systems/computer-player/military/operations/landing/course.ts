@@ -153,13 +153,15 @@ export interface CourseJudge {
   judged: boolean;
 }
 
-/** The most crews of a landing whose dock course {@link clearCourses} checks, each a route search. */
+/** The most crews of a landing whose dock course {@link clearCourses} checks, and the most shores it tries
+ *  for each, a route search apiece. */
 const COURSE_CHECKS = 3;
+const COURSE_SHORES = 3;
 
 /**
- * Each crew's shore of `open` once the course its dock order would sail there is checked against `closed`
- * ({@link dockRoute}) for the first {@link COURSE_CHECKS} crews, one route search each: a crew whose course
- * passes the fire, or one past those checked, shares the shore of a crew whose course was clear. Null when
+ * A shore of `open` for each crew that the course its dock order would sail there ({@link dockRoute}) passes
+ * `closed` nowhere: its own, else the first other one of {@link COURSE_SHORES} tried. A crew that finds none,
+ * or one past the first {@link COURSE_CHECKS}, shares the shore of a crew whose course was clear. Null when
  * no checked course is clear.
  */
 function clearCourses(
@@ -167,24 +169,23 @@ function clearCourses(
   crews: readonly { readonly ship: Entity }[],
   open: readonly HalfCellNode[],
   closed: (node: NodeId) => boolean,
-): (HalfCellNode | undefined)[] | null {
+): HalfCellNode[] | null {
   const { world, ctx, terrain } = env;
-  const own = crews.map((_, i) => open[i] ?? open[i % open.length]);
-  const clear = crews.map((crew, i) => {
-    const shore = own[i];
-    if (i >= COURSE_CHECKS || shore === undefined) return false;
-    const route = dockRoute(world, ctx, terrain, crew.ship, shore);
-    return route?.every((at) => !closed(terrain.nodeAtClamped(at.hx, at.hy))) ?? false;
+  const sailsClear = (ship: Entity, shore: HalfCellNode): boolean =>
+    dockRoute(world, ctx, terrain, ship, shore)?.every(
+      (at) => !closed(terrain.nodeAtClamped(at.hx, at.hy)),
+    ) ?? false;
+  const found = crews.map((crew, i) => {
+    if (i >= COURSE_CHECKS) return undefined;
+    const own = open[i % open.length];
+    const tried = open.filter((shore) => shore !== own).slice(0, COURSE_SHORES - 1);
+    return [...(own === undefined ? [] : [own]), ...tried].find((shore) => sailsClear(crew.ship, shore));
   });
-  const safe = own.filter((shore, i): shore is HalfCellNode => shore !== undefined && clear[i] === true);
-  if (safe.length === 0) return null;
+  const safe = found.filter((shore) => shore !== undefined);
+  const [first] = safe;
+  if (first === undefined) return null;
   let next = 0;
-  return own.map((shore, i) => {
-    if (shore !== undefined && clear[i] === true) return shore;
-    const shared = safe[next % safe.length];
-    next++;
-    return shared;
-  });
+  return found.map((shore) => shore ?? safe[next++ % safe.length] ?? first);
 }
 
 const UNDER_FIRE = 1;
