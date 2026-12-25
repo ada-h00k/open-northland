@@ -102,7 +102,7 @@ describe('collectSpriteScene over the position index', () => {
     const at = positionOfNode(16, 4);
     const from = { hx: 14, hy: 4 };
     const cart = entity(1, at.x / ONE, at.y / ONE, {
-      Vehicle: { vehicleType: 2, tribe: 1, task: 'none', facing: 0, passengers: [null], vehicles: [] },
+      Vehicle: { vehicleType: 2, tribe: 1, task: 'none', heading: 8, passengers: [null], vehicles: [] },
       VehicleDrive: { goal: from, route: [], from, progress: 0, increment: components.NODE_PROGRESS_FULL },
     });
     const snapshot = snapshotOf([cart]);

@@ -14,7 +14,7 @@ const VIKING = 1;
 const HANDCART = 1;
 const SHIP = 3;
 const BOB = 1;
-const SW = 2; // the six-direction `Vehicle.facing` south-west, render facing 0
+const SW = 20; // the compass point south-west
 const source = new TextureSource({ width: 8, height: 8 });
 const atlas: SpriteAtlas = {
   width: 8,
@@ -44,7 +44,7 @@ const FLAT: ElevationField = { maxLift: 0, liftAt: () => 0, liftAtNode: () => 0 
 const VIEW_ALL: Viewport = { minX: -1e6, maxX: 1e6, minY: -1e6, maxY: 1e6 };
 
 const vehicle = (vehicleType: number, moored: boolean) => ({
-  Vehicle: { vehicleType, tribe: VIKING, facing: SW, moored },
+  Vehicle: { vehicleType, tribe: VIKING, heading: SW, moored },
 });
 const frameOf = (viewport: Viewport, portraitRef?: number) => ({
   snapshot: snapshotOf([
@@ -63,13 +63,13 @@ const frameOf = (viewport: Viewport, portraitRef?: number) => ({
 });
 
 describe('SpritePool.shipsAfloat', () => {
-  it('lists the drawn ships at sea and moored, facing as drawn, and leaves the cart out', () => {
+  it('lists the drawn ships at sea and moored, heading as drawn, and leaves the cart out', () => {
     const pool = new SpritePool(new Container(), new TextureCache(), sheet);
     pool.reconcile(frameOf(VIEW_ALL));
     const ships = [...pool.shipsAfloat()].sort((a, b) => a.ref - b.ref);
     expect(ships).toEqual([
-      { ref: 1, facing: 0, sailing: false },
-      { ref: 2, facing: 0, sailing: false },
+      { ref: 1, heading: SW, way: 0 },
+      { ref: 2, heading: SW, way: 0 },
     ]);
   });
 

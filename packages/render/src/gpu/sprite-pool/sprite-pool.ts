@@ -30,13 +30,7 @@ import {
   type SpriteDrawItem,
   type SpriteScene,
 } from '../../data/scene/index.js';
-import {
-  DEFAULT_FACING,
-  drawnPoint,
-  resolveBuildingDraw,
-  vehicleAfloat,
-  vehicleLookFor,
-} from '../../data/sprites/index.js';
+import { drawnHeading, resolveBuildingDraw, vehicleLookFor } from '../../data/sprites/index.js';
 import type { ElevationField } from '../../data/terrain/index.js';
 import type { ViewDetail } from '../../data/view-detail.js';
 import type { WindSway } from '../../data/weather/climate.js';
@@ -1230,8 +1224,7 @@ export class SpritePool {
         // A moored ship still sits in the water: it keeps its lapping foam and lets a wake settle. A
         // portrait-only or remembered ship pushes no water on the map.
         if (look?.afloat === true && item.ghost !== true) {
-          const sailing = vehicleAfloat(look, item) === 'sailing';
-          this.ships.push({ ref: item.ref, facing: item.facing ?? DEFAULT_FACING, sailing });
+          this.ships.push({ ref: item.ref, heading: drawnHeading(look, item), way: item.way ?? 0 });
         }
       }
     }
@@ -1338,7 +1331,6 @@ export class SpritePool {
       if (same?.kind === item.kind) {
         Object.assign(fresh.motion, same.motion);
         if (same.lastFacing !== undefined) fresh.lastFacing = same.lastFacing;
-        fresh.hull = same.hull;
         fresh.lastSeen = same.lastSeen;
         fresh.viewSeen = same.viewSeen;
       }
@@ -1380,7 +1372,6 @@ export class SpritePool {
         ...(this.sheet?.holyFire !== undefined ? { holyFire: this.sheet.holyFire } : {}),
         ...(this.sheet?.firingPosts !== undefined ? { firingPosts: this.sheet.firingPosts } : {}),
         ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
-        hullPointOf: this.hullPointOf,
         ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
         ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
         ...(this.sheet?.venomGoods !== undefined ? { venomGoods: this.sheet.venomGoods } : {}),
@@ -1449,12 +1440,6 @@ export class SpritePool {
     const pe = this.pool.get(ref);
     return keelOf(pe, this.currentFrameOf(pe), this.keelScratch);
   }
-
-  /** {@link DrawnGeometry.hullPointOf}, of the last present while a scene builds. */
-  readonly hullPointOf = (ref: number): number | undefined => {
-    const pe = this.pool.get(ref);
-    return pe?.attached === true && pe.hull !== undefined ? drawnPoint(pe.hull) : undefined;
-  };
 
   stats(): { drawn: number; pooled: number } {
     return { drawn: this.lastItems.length, pooled: this.pool.size };
@@ -1554,7 +1539,6 @@ export class SpritePool {
       ...(this.sheet?.holyFire !== undefined ? { holyFire: this.sheet.holyFire } : {}),
       ...(this.sheet?.firingPosts !== undefined ? { firingPosts: this.sheet.firingPosts } : {}),
       ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
-      hullPointOf: this.hullPointOf,
       ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
       ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
       ...(this.sheet?.venomGoods !== undefined ? { venomGoods: this.sheet.venomGoods } : {}),

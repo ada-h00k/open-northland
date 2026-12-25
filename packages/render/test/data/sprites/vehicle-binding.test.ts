@@ -2,11 +2,11 @@ import { systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import type { FrameListAnim } from '../../../src/data/sprites/settler-bindings.js';
 import {
+  drawnHeading,
   resolveVehicleDraw,
   resolveVehicleYardSiteDraw,
   VEHICLE_ATTACK_TICKS,
   VEHICLE_SHOT_CLIP_TICK,
-  vehiclePoint,
 } from '../../../src/data/sprites/vehicle.js';
 import type { VehicleBinding, VehicleLook } from '../../../src/data/sprites/vehicle-bindings.js';
 import { drawItem } from '../../support/fixtures.js';
@@ -106,7 +106,7 @@ describe('resolveVehicleDraw', () => {
     );
   });
 
-  it('draws a hull with a full turn at the point it lies at, and one without at its facing', () => {
+  it('draws a hull with a full turn at its heading, and one without at its facing', () => {
     const FACING_E = 4;
     const EAST = 8;
     const turned: VehicleLook = {
@@ -116,14 +116,13 @@ describe('resolveVehicleDraw', () => {
       turns: [0, 66].map((base) => Array.from({ length: 32 }, (_, point) => base + point)),
     };
     const turning: VehicleBinding = { byTribe: { [VIKING]: { [SHIP]: turned } }, fallbackTribe: VIKING };
-    const lying = item({ typeId: SHIP, facing: FACING_E });
-    const moored = item({ typeId: SHIP, facing: FACING_E, moored: true });
-    expect(vehiclePoint(turned, lying)).toBe(EAST);
-    expect(vehiclePoint(turned, moored)).toBe(EAST);
-    expect(resolveVehicleDraw(turning, lying, 0, 0, EAST + 3)?.bob).toBe(EAST + 3);
-    expect(resolveVehicleDraw(turning, moored, 0, 0, EAST + 3)?.bob).toBe(66 + EAST + 3);
-    expect(vehiclePoint(ship, lying)).toBeUndefined();
-    expect(resolveVehicleDraw(binding, lying, 0, 0, EAST + 3)?.bob).toBe(6000 + FACING_E);
+    const lying = item({ typeId: SHIP, facing: FACING_E, heading: EAST + 1 });
+    const moored = item({ typeId: SHIP, facing: FACING_E, heading: EAST + 1, moored: true });
+    expect(resolveVehicleDraw(turning, lying, 0)?.bob).toBe(EAST + 1);
+    expect(resolveVehicleDraw(turning, moored, 0)?.bob).toBe(66 + EAST + 1);
+    expect(drawnHeading(turned, lying)).toBe(EAST + 1);
+    expect(resolveVehicleDraw(binding, lying, 0)?.bob).toBe(6000 + FACING_E);
+    expect(drawnHeading(ship, lying)).toBe(EAST);
   });
 
   it('holds the loaded arm until the stone flies, then throws it up and fills the clip, whatever its motion state', () => {

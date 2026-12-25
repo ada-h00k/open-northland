@@ -10,11 +10,6 @@ const NORTH = 0;
 
 const EAST = COMPASS_POINTS / 4;
 
-/** `Vehicle.facing` in the source's `<dir>` ring: 0 is east, 6 north. */
-const GFX_EAST = 0;
-
-const GFX_NORTH = 6;
-
 describe('shot launch', () => {
   it('leaves a garrison shot from the half of its firing level that faces the mark', () => {
     const post = { x: -4, y: -150, halfWidth: 40 };
@@ -44,7 +39,7 @@ describe('shot launch', () => {
   });
 
   it('keeps a deck shot leaving from its first spot when the ship turns and the bowman dies', () => {
-    const ship = (gfxFacing: number) => entity(10, 1, 1, { Vehicle: { facing: gfxFacing } });
+    const ship = (heading: number) => entity(10, 1, 1, { Vehicle: { heading } });
     const bowman = { id: 11, components: { Rider: { vehicle: 10, boarding: false, leaving: null } } };
     const shot = shotAt(12, 1, 1, {
       source: 11,
@@ -64,34 +59,11 @@ describe('shot launch', () => {
       return { x: arrow?.x, y: arrow?.y, lift: arrow?.lift };
     };
     const incremental = new IncrementalScene();
-    const first = arrowAt(snapshotOf([ship(GFX_EAST), bowman, shot]), incremental);
-    const later = snapshotOf([ship(GFX_NORTH), shot]);
+    const first = arrowAt(snapshotOf([ship(EAST), bowman, shot]), incremental);
+    const later = snapshotOf([ship(NORTH), shot]);
     expect(arrowAt(later, incremental)).toEqual(first);
     // Read afresh, the same shot has lost its bowman and leaves from the bow height on the ship's anchor.
     expect(arrowAt(later).lift).toBeLessThan(first.lift ?? 0);
-  });
-
-  it('lays a deck shot along the hull as drawn while the ship swings', () => {
-    const ship = entity(10, 1, 1, { Vehicle: { facing: GFX_EAST } });
-    const bowman = { id: 11, components: { Rider: { vehicle: 10, boarding: false, leaving: null } } };
-    const shot = shotAt(12, 1, 1, {
-      source: 11,
-      target: null,
-      munitionType: 1,
-      originX: ONE,
-      originY: ONE,
-      aimX: 9 * ONE,
-      aimY: ONE,
-      cover: null,
-      impact: null,
-    });
-    const launchOf = (hullPointOf?: (ship: number) => number | undefined) => {
-      const items = collectSpriteScene(snapshotOf([ship, bowman, shot]), { hullPointOf }).items;
-      const arrow = items.find((d) => d.ref === 12);
-      return { x: arrow?.x, y: arrow?.y };
-    };
-    expect(launchOf(() => undefined)).toEqual(launchOf());
-    expect(launchOf((ref) => (ref === 10 ? NORTH : undefined))).not.toEqual(launchOf());
   });
 
   it('draws the arrow of the class his weapon plays the shooter as, kept after the shooter dies', () => {
@@ -137,7 +109,7 @@ describe('shot launch', () => {
     const BOLT = 6;
     const peakFraction = 0.03;
     const launchHeight = BOW_LAUNCH_HEIGHT_PX - 6;
-    const ship = entity(10, 1, 1, { Vehicle: { facing: GFX_EAST } });
+    const ship = entity(10, 1, 1, { Vehicle: { heading: EAST } });
     const aboard = { id: 11, components: { Rider: { vehicle: 10, boarding: false, leaving: null } } };
     const ashore = entity(12, 1, 1, { Settler: { tribe: 1 } });
     const liftHalfway = (source: number, munitionType: number) =>

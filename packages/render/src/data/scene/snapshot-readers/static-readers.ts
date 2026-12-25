@@ -239,6 +239,7 @@ const STATIC_DRAW_KEYS = [
   'palisadeSite',
   'roadSite',
   'facing',
+  'heading',
   'player',
 ] as const;
 // A key missing from STATIC_DRAW_KEYS makes _UncopiedKey non-never and fails to compile here, so a new

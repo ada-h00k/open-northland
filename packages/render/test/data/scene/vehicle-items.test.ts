@@ -22,6 +22,8 @@ const PLAYER = 3;
 const WOOD = 5;
 const STONE = 4;
 const HEX_SOUTH_WEST = 2;
+/** Its compass point. */
+const SOUTH_WEST = 20;
 /** The fixture stands on cell `(4, 2)`, half-cell node `(8, 4)`; a leg into it leaves the node one cell west. */
 const LEG_FROM = { hx: 6, hy: 4 } as const;
 const GOAL = { hx: 12, hy: 4 } as const;
@@ -35,7 +37,7 @@ function vehicle(
   id: number,
   fields: Partial<{
     vehicleType: number;
-    facing: number;
+    heading: number;
     task: string;
     moored: boolean;
     lines: [number, { current: number; wanted: number; reserved: number }][];
@@ -48,7 +50,7 @@ function vehicle(
       vehicleType: fields.vehicleType ?? OXCART,
       tribe: VIKING,
       task: fields.task ?? 'none',
-      facing: fields.facing ?? 0,
+      heading: fields.heading ?? 0,
       moored: fields.moored ?? false,
       mooring: null,
       harnessed: false,
@@ -66,7 +68,7 @@ function vehicle(
 describe('vehicle draw items', () => {
   it('carries the binding keys, the remapped heading, the owner and the task', () => {
     const [item] = buildSpriteScene(
-      snapshotOf([vehicle(1, { vehicleType: CATAPULT, facing: HEX_SOUTH_WEST, task: 'attacks' })]),
+      snapshotOf([vehicle(1, { vehicleType: CATAPULT, heading: SOUTH_WEST, task: 'attacks' })]),
     );
     expect(item).toMatchObject({
       kind: 'vehicle',
@@ -138,7 +140,7 @@ describe('vehicle draw items', () => {
 
   it('ghosts through the fog with its type, tribe, heading and owner, like a building', () => {
     const store = new FogGhostStore();
-    const seen = vehicle(1, { facing: HEX_SOUTH_WEST });
+    const seen = vehicle(1, { heading: SOUTH_WEST });
     const cell = '4,2';
     store.update(snapshotOf([seen]), fogViewOf(new Map([[cell, FOG_STATE.VISIBLE]]), 1));
     store.update(snapshotOf([seen]), fogViewOf(new Map([[cell, FOG_STATE.EXPLORED]]), 2));

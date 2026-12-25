@@ -3,6 +3,7 @@ import {
   ONE,
   positionOfNode,
   components as simComponents,
+  systems,
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { clamp01, lerp } from '../../math.js';
@@ -10,9 +11,10 @@ import { rowStagger } from '../../projection/iso.js';
 import { readNumField } from '../../snapshot/index.js';
 import { gfxDirToFacing } from '../../sprites/settler.js';
 import type { MutableDrawItem, StaticDrawFields, VehicleDrawTask } from '../draw-item.js';
+import { roundedTrack, type TrackNode } from '../ship-track.js';
 import { type PlayedJobOf, readOwnerPlayer, readPlayedJob, readSettlerTribe } from './unit-readers.js';
 
-const { NODE_PROGRESS_FULL } = simComponents;
+const { NODE_PROGRESS_FULL, facingOfHeading } = simComponents;
 
 /** The `Vehicle.task` names, transcribed so the reader narrows an unknown string to a task or drops it. */
 const VEHICLE_TASKS: ReadonlySet<string> = new Set<VehicleDrawTask>([
@@ -38,9 +40,9 @@ function readAttackClipStart(components: Readonly<Record<string, unknown>>): num
 
 /**
  * The fields a vehicle keeps through the fog: its type and tribe (the binding key), its owner's colour,
- * its heading and its damage. `Vehicle.facing` is a walk heading, numbered like the source's `<dir>` ring with N
- * and S after the six map-point directions, so the same remap the frame lists use turns it into a render
- * facing.
+ * its heading and its damage. The walk heading nearest its compass point is numbered like the source's
+ * `<dir>` ring with N and S after the six map-point directions, so the same remap the frame lists use turns
+ * it into a render facing.
  */
 export function readVehicleStaticFields(
   target: StaticDrawFields,
@@ -50,23 +52,31 @@ export function readVehicleStaticFields(
   if (typeId !== undefined) target.typeId = typeId;
   const tribe = readNumField(components, 'Vehicle', 'tribe');
   if (tribe !== undefined) target.tribe = tribe;
-  const facing = readNumField(components, 'Vehicle', 'facing');
-  if (facing !== undefined) target.facing = gfxDirToFacing(facing);
+  const heading = readNumField(components, 'Vehicle', 'heading');
+  if (heading !== undefined) {
+    target.heading = heading;
+    target.facing = gfxDirToFacing(facingOfHeading(heading));
+  }
   const player = readOwnerPlayer(components);
   if (player !== undefined) target.player = player;
   const hpFrac = readHullFraction(components);
   if (hpFrac !== undefined) target.hpFrac = hpFrac;
 }
 
-/** The render facing of the vehicle `rider` is aboard, a ship's deck bowman or a catapult's commander, or
+/** The compass point of the vehicle `rider` is aboard, a ship's deck bowman or a catapult's commander, or
  *  null for one on the ground. A rider aboard stands nowhere on the map. */
-export function riddenVehicleFacing(snapshot: WorldSnapshot, rider: number): number | null {
+export function riddenVehicleHeading(snapshot: WorldSnapshot, rider: number): number | null {
   const components = entityById(snapshot, rider)?.components;
   if (components === undefined || 'Position' in components) return null;
   const vehicle = readNumField(components, 'Rider', 'vehicle');
   const ridden = vehicle === undefined ? undefined : entityById(snapshot, vehicle)?.components;
-  const facing = ridden === undefined ? undefined : readNumField(ridden, 'Vehicle', 'facing');
-  return facing === undefined ? null : gfxDirToFacing(facing);
+  return (ridden === undefined ? undefined : readNumField(ridden, 'Vehicle', 'heading')) ?? null;
+}
+
+/** The render facing of the vehicle `rider` is aboard, as {@link riddenVehicleHeading} finds it. */
+export function riddenVehicleFacing(snapshot: WorldSnapshot, rider: number): number | null {
+  const heading = riddenVehicleHeading(snapshot, rider);
+  return heading === null ? null : gfxDirToFacing(facingOfHeading(heading));
 }
 
 /** The remaining share of a hurt vehicle's health pool; undefined while it is whole. */
@@ -89,6 +99,15 @@ function readMoored(components: Readonly<Record<string, unknown>>): boolean {
   return v?.moored === true;
 }
 
+/** Stamp how a ship under way moves, off its helm; nothing for any other vehicle. */
+function readHelm(item: MutableDrawItem, components: Readonly<Record<string, unknown>>): void {
+  const drive = components.VehicleDrive as { helm?: { way?: unknown; swing?: unknown } | null } | undefined;
+  const helm = drive?.helm;
+  if (typeof helm?.way !== 'number' || typeof helm.swing !== 'number') return;
+  item.way = helm.way / systems.SHIP_FULL_WAY;
+  item.swing = helm.swing / systems.SHIP_SWING_MAX;
+}
+
 /**
  * The live vehicle fields on top of the static ones: its task, whether it lies moored, and its load. The
  * load is drawn as one good, the one with the most units aboard; the readable data binds a loaded gait
@@ -105,6 +124,7 @@ export function readVehicleFields(
   const clipStart = readAttackClipStart(components);
   if (clipStart !== undefined) item.attackClipStart = clipStart;
   if (readMoored(components)) item.moored = true;
+  readHelm(item, components);
   const stock = components.VehicleStock as { lines?: unknown } | undefined;
   if (stock === undefined || !Array.isArray(stock.lines)) return;
   let best: number | undefined;
@@ -132,7 +152,8 @@ export function readVehicleDriving(components: Readonly<Record<string, unknown>>
  * the leg left, to the anchor by that fraction; between legs and while standing it is the anchor. Lerped
  * in world space (column plus the row's stagger), not in tile space: a diagonal leg out of an odd
  * half-row crosses the integer row where the stagger kinks, and a tile-space lerp would swing the hull
- * a quarter column sideways there, the swerve a walking settler avoids with its seam waypoint.
+ * a quarter column sideways there, the swerve a walking settler avoids with its seam waypoint. A ship
+ * draws on the curve its track is rounded to ({@link roundedTrack}).
  */
 export function vehicleDrawTile(
   components: Readonly<Record<string, unknown>>,
@@ -140,18 +161,27 @@ export function vehicleDrawTile(
 ): { x: number; y: number } {
   const tileX = pos.x / ONE;
   const tileY = pos.y / ONE;
-  const drive = components.VehicleDrive as { from?: unknown; progress?: unknown } | undefined;
+  const drive = components.VehicleDrive as
+    | { from?: unknown; progress?: unknown; step?: unknown; helm?: unknown }
+    | undefined;
   const from = drive?.from as { hx?: unknown; hy?: unknown } | null | undefined;
   if (from === null || from === undefined) return { x: tileX, y: tileY }; // between legs, or standing
   if (typeof from.hx !== 'number' || typeof from.hy !== 'number') return { x: tileX, y: tileY };
   const progress = typeof drive?.progress === 'number' ? drive.progress : 0;
   const t = clamp01(progress / NODE_PROGRESS_FULL);
+  const track = (components.VehicleRoute as { nodes?: readonly TrackNode[] } | undefined)?.nodes;
+  if (drive?.helm != null && track !== undefined && typeof drive.step === 'number') {
+    return roundedTrack(track, drive.step - LEG_BEHIND_STEP + t);
+  }
   const left = positionOfNode(from.hx, from.hy);
   const leftY = left.y / ONE;
   const row = lerp(leftY, tileY, t);
   const worldX = lerp(worldColumn(left.x / ONE, leftY), worldColumn(tileX, tileY), t);
   return { x: worldX - rowStagger(row) / 2, y: row };
 }
+
+/** A drive's `step` names the node after the one its leg enters: the leg leaves the node two before it. */
+const LEG_BEHIND_STEP = 2;
 
 /** A tile position's world column: its column plus the half-column stagger of its row. */
 function worldColumn(tileX: number, tileY: number): number {

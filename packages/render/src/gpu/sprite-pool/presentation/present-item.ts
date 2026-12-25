@@ -1,16 +1,9 @@
 import { clamp01 } from '../../../data/math.js';
 import type { DrawItem } from '../../../data/scene/index.js';
 import {
-  drawnPoint,
   FLAG_WAVE_TICKS_PER_FRAME,
-  type HullTurn,
   IDLE_PHASE_STAGGER_TICKS,
-  lyingHull,
   type SpriteKind,
-  swingHull,
-  vehicleAfloat,
-  vehicleLookFor,
-  vehiclePoint,
 } from '../../../data/sprites/index.js';
 import type { WindSway } from '../../../data/weather/climate.js';
 import { type SettlerCharacter, type SpriteSheet, sheetRevision } from '../../textures/sprite-sheet.js';
@@ -27,10 +20,11 @@ import {
 } from './atomic-pose.js';
 import { atRest, drawAlphaForKind, type MotionTrack, snapDistanceForKind, trackMotion } from './motion.js';
 import { easeReveal, revealedItem, walkPose, writeMotionClocks } from './presentation.js';
+import { glideTo, type ShipGlide, startGlide } from './ship-glide.js';
 
 /**
  * What one drawn entity carries between frames to present as the map does: its inter-tick motion, the
- * atomic it last acted, the facing it last drew with, the turn of a ship's hull and the eased
+ * atomic it last acted, the facing it last drew with, a ship's glide onto a new track and the eased
  * construction reveal. A pooled entity holds one; a card that draws the same figure elsewhere holds its
  * own.
  */
@@ -49,8 +43,8 @@ export interface PresentationTrack {
    *  sim's reported progress; `undefined` when nothing is in progress. Declared present rather than
    *  optional so the entity's shape never changes when a reveal first appears. */
   reveal: number | undefined;
-  /** The turn of a live ship's hull; `undefined` for anything drawn at its facing. */
-  hull: HullTurn | undefined;
+  /** Eases a ship onto a new track; `undefined` until one is first drawn under way. */
+  glide: ShipGlide | undefined;
   /** Holds the list {@link presentItem} returns, refilled by its next call on this track. */
   readonly layers: LayerBuffer;
   readonly clocks: { animation: number; gait: number };
@@ -100,7 +94,7 @@ export function createPresentationTrack(kind: SpriteKind): PresentationTrack {
   return {
     kind,
     reveal: undefined,
-    hull: undefined,
+    glide: undefined,
     layers: new LayerBuffer(),
     clocks: { animation: 0, gait: 0 },
     interpolation: { source: undefined, pose: undefined },
@@ -210,11 +204,18 @@ export function presentItem(
     anchor.y = item.y;
     anchor.lift = item.lift ?? 0;
   }
+  let { x, y } = anchor;
+  if (track.kind === 'vehicle' && !held && (item.way !== undefined || track.glide !== undefined)) {
+    if (sighted || track.glide === undefined) track.glide = startGlide(tick, x, y);
+    else glideTo(track.glide, tick, x, y);
+    x += track.glide.offX;
+    y += track.glide.offY;
+  }
   trackMotion(
     track.motion,
     tick,
-    anchor.x,
-    anchor.y - anchor.lift,
+    x,
+    y - anchor.lift,
     alpha,
     characterGaitRate(sheet, item, track.lastFacing, look),
     track.kind === 'projectile' ? (item.rotation ?? 0) : undefined,
@@ -228,10 +229,6 @@ export function presentItem(
   writeMotionClocks(clocks, pose, tick, frameAlpha, track.motion, smooth, environmentMotion);
   const displayed = revealedItem(walkPose(pose, track.kind, track.motion, track.lastFacing), track.reveal);
   const idleElapsed = idleClipElapsed(track, displayed, tick);
-  if (track.kind === 'vehicle')
-    track.hull = held
-      ? undefined
-      : turnedHull(sighted ? undefined : track.hull, sheet, displayed, tick + clamp01(frameAlpha));
   const layers = resolveLayersInto(
     track.layers,
     sheet,
@@ -244,7 +241,6 @@ export function presentItem(
     (environmentMotion || stillLandscape) && !held ? wind : undefined,
     seaClock ?? clocks.animation,
     stillLandscape,
-    track.hull === undefined ? undefined : drawnPoint(track.hull),
   );
   const last = track.tickPresent;
   // Mirrors `writeMotionClocks` for a figure drawn at its tick anchor: its animation clock carries the
@@ -270,23 +266,6 @@ export function presentItem(
   last.clockStep = readsAlpha ? Math.floor(tick + clamp01(frameAlpha)) : Number.NaN;
   last.layers = layers;
   return layers;
-}
-
-/** `hull` swung on to `time` toward `item`'s heading, a hull lying there when it has none yet; undefined
- *  for a look that draws no full turn, which snaps from facing to facing. */
-function turnedHull(
-  hull: HullTurn | undefined,
-  sheet: SpriteSheet | undefined,
-  item: DrawItem,
-  time: number,
-): HullTurn | undefined {
-  const binding = sheet?.bindings.vehicle;
-  const look = binding === undefined ? undefined : vehicleLookFor(binding, item);
-  const aim = look === undefined ? undefined : vehiclePoint(look, item);
-  if (look === undefined || aim === undefined) return undefined;
-  if (hull === undefined) return lyingHull(aim, time);
-  swingHull(hull, aim, vehicleAfloat(look, item) === 'sailing', time);
-  return hull;
 }
 
 /**

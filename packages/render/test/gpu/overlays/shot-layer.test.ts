@@ -19,8 +19,8 @@ const VIEW_ALL: Viewport = { minX: -1e6, maxX: 1e6, minY: -1e6, maxY: 1e6 };
 const source = {} as TextureSource;
 const ROCK = 2;
 const ARROW = 1;
-/** `E` in the source's direction ring, a vehicle's `facing`. */
-const GFX_EAST = 0;
+/** `Vehicle.heading` in compass points clockwise from north. */
+const HEADING_EAST = 8;
 const CATAPULT = 5;
 const COMMANDER = 6;
 const SHOT = 7;
@@ -66,7 +66,7 @@ const sheet: SpriteSheet = {
 
 const catapult = {
   id: CATAPULT,
-  components: { Position: { x: 2 * ONE, y: 4 * ONE }, Vehicle: { facing: GFX_EAST } },
+  components: { Position: { x: 2 * ONE, y: 4 * ONE }, Vehicle: { heading: HEADING_EAST } },
 };
 const commander = { id: COMMANDER, components: { Rider: { vehicle: CATAPULT } } };
 const stone = {

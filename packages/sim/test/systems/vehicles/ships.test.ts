@@ -870,7 +870,8 @@ describe("a tribe's own warship", () => {
       (type.hitpoints * DRAKKAR.hitpointsPct) / PERCENT,
     );
     expect(plain.s.world.get(plain.ship, Health).max).toBe(type.hitpoints);
-    // The sail's ticks off the hull's own speed, to within a point's tick.
-    expect(Math.abs(drakkar.ticks - (plain.ticks * PERCENT) / DRAKKAR.speedPct)).toBeLessThanOrEqual(1);
+    // Gathering way and swinging take every hull the same ticks, so a short sail gains less than its pace.
+    expect(drakkar.ticks).toBeLessThan(plain.ticks);
+    expect(drakkar.ticks).toBeGreaterThanOrEqual((plain.ticks * PERCENT) / DRAKKAR.speedPct);
   });
 });

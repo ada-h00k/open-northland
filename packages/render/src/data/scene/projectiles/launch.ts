@@ -2,14 +2,13 @@ import { entityById, type WorldSnapshot } from '@open-northland/sim';
 import { hullHeading, WATER_PLANE_SQUASH } from '../../effects/wake.js';
 import { tileToScreen } from '../../projection/index.js';
 import { readNumField } from '../../snapshot/index.js';
-import { facingPoint } from '../../sprites/hull-turn.js';
-import { gfxDirToFacing } from '../../sprites/settler.js';
 import {
   type PlayedJobOf,
   readBuildingLook,
   readPlayedJob,
   readProjectileCover,
   readProjectileSiege,
+  riddenVehicleHeading,
 } from '../snapshot-readers/index.js';
 import {
   BOW_LAUNCH,
@@ -105,25 +104,6 @@ export function deckLaunch(point: number, toAim: { x: number; y: number }, sprea
   };
 }
 
-/** The compass point a ship is drawn at, undefined for one that is not drawn or snaps to its facing. */
-export type HullPointLookup = (ship: number) => number | undefined;
-
-/** The compass point of the ship a deck bowman `source` rides, the drawn one while `hullPointOf` knows it,
- *  or null for a shooter on the ground. A rider aboard stands nowhere on the map. */
-function deckPointOf(
-  snapshot: WorldSnapshot,
-  source: number,
-  hullPointOf: HullPointLookup | undefined,
-): number | null {
-  const shooter = entityById(snapshot, source)?.components;
-  if (shooter === undefined || 'Position' in shooter) return null;
-  const vehicle = readNumField(shooter, 'Rider', 'vehicle');
-  const ship = vehicle === undefined ? undefined : entityById(snapshot, vehicle)?.components;
-  const facing = ship === undefined ? undefined : readNumField(ship, 'Vehicle', 'facing');
-  if (vehicle === undefined || facing === undefined) return null;
-  return hullPointOf?.(vehicle) ?? facingPoint(gfxDirToFacing(facing));
-}
-
 /** An arrow's drawn size as multiples of its authored frame: along its heading and across it. */
 export interface ShotShape {
   readonly length: number;
@@ -181,8 +161,6 @@ export interface LaunchContext {
   readonly snapshot: WorldSnapshot;
   readonly posts: FiringPostLookup | undefined;
   readonly shapes: ShotShapeLookup | undefined;
-  /** The ships drawn mid-turn; absent, every ship lies at its facing. */
-  readonly hullPointOf: HullPointLookup | undefined;
   /** The job a shooter is played as, which his arrow keys by; absent, his trade. */
   readonly playedJobOf: PlayedJobOf | undefined;
   /** The looks kept across builds; absent, each build reads the shooter as it stands now. */
@@ -248,7 +226,7 @@ function resolveLaunch(
     return postLaunch(post ?? DEFAULT_FIRING_POST, toAim, spread);
   }
   const source = readNumField(components, 'Projectile', 'source');
-  const point = source === undefined ? null : deckPointOf(ctx.snapshot, source, ctx.hullPointOf);
+  const point = source === undefined ? null : riddenVehicleHeading(ctx.snapshot, source);
   return point === null ? BOW_LAUNCH : deckLaunch(point, toAim, spread);
 }
 

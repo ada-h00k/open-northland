@@ -106,6 +106,7 @@ const GHOST_FIELDS: Readonly<Record<keyof FogGhost, (value: unknown) => boolean>
   palisadeSite: (value) => WALL_SITE_STATES.includes(value),
   roadSite: (value) => ROAD_SITE_STATES.includes(value),
   facing: isFiniteNumber,
+  heading: isFiniteNumber,
   player: isFiniteNumber,
   plot: (value) => Array.isArray(value) && value.every(isPlotCell),
   sign: (value) =>

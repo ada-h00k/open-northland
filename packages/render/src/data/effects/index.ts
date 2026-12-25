@@ -58,17 +58,19 @@ export {
   CRESTS_PER_ARM,
   crestMark,
   easeHull,
+  FULL_WAY_PX_PER_TICK,
   fitHull,
   type Hull,
   hullHeading,
   LAP_MARKS,
   lapMark,
-  stepSailBlend,
+  stepWayBlend,
   WASH_PUFFS,
   WATER_PLANE_SQUASH,
   type WakeMark,
   washMark,
 } from './wake.js';
+export { type WakePose, WakeTrack } from './wake-track.js';
 export {
   WET_STEP_ALPHA,
   WET_STEP_FOOT_X,

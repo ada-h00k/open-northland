@@ -85,8 +85,6 @@ export function resolveLayersInto(
   seaClock: number = tick,
   // A detail tier that stills the landscape: its looping records hold their first frame.
   stillLandscape = false,
-  // The compass point a ship's hull lies at; absent, its facing's.
-  hullPoint?: number,
 ): readonly ResolvedLayer[] | null {
   out.reset();
   return pushLayers(
@@ -100,7 +98,6 @@ export function resolveLayersInto(
     wind,
     seaClock,
     stillLandscape,
-    hullPoint,
   )
     ? out.finish()
     : null;
@@ -118,7 +115,6 @@ function pushLayers(
   wind: WindSway | undefined,
   seaClock: number,
   stillLandscape: boolean,
-  hullPoint: number | undefined,
 ): boolean {
   if (sheet === undefined) return false;
 
@@ -211,7 +207,7 @@ function pushLayers(
       return pushLayeredWithShadow(out, sheet, 'craftfx', draw);
     }
     case 'vehicle':
-      return pushVehicleLayers(out, sheet, item, tick, gaitClock, seaClock, wind, hullPoint);
+      return pushVehicleLayers(out, sheet, item, tick, gaitClock, seaClock, wind);
     default: {
       const _exhaustive: never = item.kind;
       void _exhaustive;

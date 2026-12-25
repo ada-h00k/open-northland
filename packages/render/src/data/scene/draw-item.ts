@@ -87,10 +87,12 @@ export interface StaticDrawFields {
   /**
    * For a settler or vehicle: facing direction index (0..7) a directional binding indexes by. The
    * `CR_Hum_Body` blocks are not a uniform rotation (source basis "Settler facing"): `0 SW, 1 W, 2 NW,
-   * 3 NE, 4 E, 5 SE, 6 S, 7 N`. Omitted for a settler that is not moving; a vehicle always carries its
-   * `Vehicle.facing`, remapped from its eight walk headings.
+   * 3 NE, 4 E, 5 SE, 6 S, 7 N`. Omitted for a settler that is not moving; a vehicle always carries the
+   * one nearest its {@link heading}.
    */
   facing?: number;
+  /** For a vehicle: its compass point (`Vehicle.heading`), which a hull drawn at every one of them shows. */
+  heading?: number;
   /** For a settler, signpost or vehicle: the team-colour slot - the player recipe a human's palettes
    *  compose from, the ship LUT row, and the signpost's baked per-colour atlas. Defaults to the owning
    *  `Owner.player` slot, or carries the mapped colour when the scene was built with a
@@ -163,6 +165,10 @@ export interface DrawItem extends Readonly<StaticDrawFields> {
   readonly task?: VehicleDrawTask;
   /** For a ship: lying at a shore (`Vehicle.moored`), which draws the furled-sail hull. */
   readonly moored?: boolean;
+  /** For a ship under way: its share of full way, 0..1, and of its fastest swing, -1..1, clockwise
+   *  positive. */
+  readonly way?: number;
+  readonly swing?: number;
   /** For an attacking vehicle: the tick its current clip began (`Vehicle.attackClipStart`), so the
    *  drawn shot and its smoke run from the clip's own start rather than a global cadence. */
   readonly attackClipStart?: number;
@@ -310,6 +316,7 @@ export function newDrawItem(
     palisadeSite: undefined,
     roadSite: undefined,
     facing: undefined,
+    heading: undefined,
     player: undefined,
     swarmCount: undefined,
     isFlag: undefined,
@@ -330,6 +337,8 @@ export function newDrawItem(
     driver: undefined,
     task: undefined,
     moored: undefined,
+    way: undefined,
+    swing: undefined,
     attackClipStart: undefined,
     engaged: undefined,
     running: undefined,

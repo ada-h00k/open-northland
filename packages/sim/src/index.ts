@@ -199,6 +199,7 @@ export {
   walkLegReach,
 } from './inspect/walk-legs.js';
 export { ClearanceField, MAX_CLEARANCE_CLASS } from './nav/clearance.js';
+export { BEARINGS_PER_POINT, bearingOf, bearingTurn, COMPASS_POINTS } from './nav/compass.js';
 export { formationNodes, pairBySpace } from './nav/formation.js';
 export {
   cellAnchorNode,
@@ -349,6 +350,6 @@ export type {
 } from './systems/statistics/buildings.js';
 export { heapReach } from './systems/stores/seat-stock.js';
 export type { TradeOffer, TraderShipState, TraderView, TradeStopView } from './systems/trade/index.js';
-export { HULL_GAP_NODES } from './systems/vehicles/dock.js';
 export type { MooringProbe, VehicleView } from './systems/vehicles/index.js';
+export { HULL_GAP_NODES } from './systems/vehicles/resting-hulls.js';
 export { FOG_STATE } from './systems/vision/index.js';

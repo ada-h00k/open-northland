@@ -2,6 +2,7 @@ import { hexDistanceBetween, type VehicleType, type WeaponType } from '@open-nor
 import {
   BurningShots,
   Health,
+  headingOfFacing,
   ownerOf,
   Position,
   Projectile,
@@ -338,7 +339,7 @@ function actOnTarget(
     if (cutRouteAtRest(world, ctx, terrain, e)) return; // fire once the drive is done
 
     const live = world.mut(e, Vehicle);
-    live.facing = facingOfStep(pointOf(terrain, here), pointOf(terrain, targetNode));
+    live.heading = headingOfFacing(facingOfStep(pointOf(terrain, here), pointOf(terrain, targetNode)));
     live.task = 'attacks';
     live.attackClipStart = ctx.tick;
     return;

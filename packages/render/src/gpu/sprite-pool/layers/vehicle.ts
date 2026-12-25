@@ -20,7 +20,7 @@ const VEHICLE_BODY = new LayerBuffer();
  * Append a vehicle's `[shadow, body]`; false appends nothing. Every look names its family atlas, so an
  * unloaded one draws the placeholder, never a human frame from the shared body atlas. A ship at sea rolls,
  * heaves and fills its sail; a moored one and a fog ghost lie still. A cart its trader drives from inside
- * draws the driving figure instead (`./cart-drive.ts`). A turning hull draws at the compass point `point`.
+ * draws the driving figure instead (`./cart-drive.ts`).
  */
 export function pushVehicleLayers(
   out: LayerBuffer,
@@ -30,22 +30,21 @@ export function pushVehicleLayers(
   gaitClock: number,
   seaClock: number,
   wind?: WindSway,
-  point?: number,
 ): boolean {
   const driven = cartDriveLook(sheet, item);
   if (driven !== undefined) return pushCartDriveLayers(out, sheet, driven, item, tick, gaitClock);
-  const draw = resolveVehicleDraw(sheet.bindings.vehicle, item, tick, gaitClock, point);
+  const draw = resolveVehicleDraw(sheet.bindings.vehicle, item, tick, gaitClock);
   if (draw === null || !hasLoadedFamily(sheet, draw)) return false;
   VEHICLE_BODY.reset();
   if (!pushLayeredWithShadow(VEHICLE_BODY, sheet, 'vehicle', draw)) return false;
   const still = draw.sway === 'none' || item.ghost === true;
-  const underSail = draw.sway === 'sailing';
-  const sway = still ? null : shipSway(seaClock, item.x, item.y, underSail);
+  const way = draw.sway === 'sailing' ? (item.way ?? 1) : 0;
+  const sway = still ? null : shipSway(seaClock, item.x, item.y, way, item.swing ?? 0, item.heading ?? 0);
   const sails =
     !still && draw.indexed && draw.layer !== undefined
       ? sheet.vehiclePalette?.sailRanges?.[draw.layer]
       : undefined;
-  const cloth = sails === undefined ? undefined : sailWind(sails, seaClock, item.x, item.y, underSail, wind);
+  const cloth = sails === undefined ? undefined : sailWind(sails, seaClock, item.ref, way, wind);
   for (const layer of VEHICLE_BODY.finish()) {
     out.push(
       sway === null || layer.shadow

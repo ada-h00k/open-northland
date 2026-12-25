@@ -403,12 +403,24 @@ rejoins it by a short search afterwards; the anchor and footprint move at the
 start of a leg, not halfway; every step takes one period, a column step's two rows included; the
 vehicle faces its step's screen heading at once, among the eight walk headings, and holds on the node it
 leaves for the turn's 2 ticks per step of that ring, drawn there while its progress stays below zero.
-Deviation (owner's choice): a ship never pivots on its node. It turns under way, its hull swinging one
-heading step per 2 ticks while the leg goes on, and its way eases toward the most the angle between
-hull and leg allows (full aligned, nearly nothing a half turn off, dropping at once when a reversed
-leg starts); it steers for the node three legs ahead so a lattice zigzag reads as one course, gathers
-way from rest, brakes over the last half of a leg into a sharp change of course and over its whole
-last leg onto its goal (`systems/vehicles/helm.ts`; the values are an approximation tuned by eye).
+Deviation (owner's choice): a ship has weight (`systems/vehicles/helm.ts`). It never pivots on its node:
+its hull swings toward its course under way, at a rate that builds up to about a half turn in three
+seconds and eases off, on any of the 32 headings it is drawn at (`Vehicle.heading`, `nav/compass.ts`); it
+gathers way over about three seconds and loses it over half that, loses some while it swings and most
+while it lies far off its course, and brakes over the last three legs onto its goal. Its course runs
+through its track four legs behind it to four ahead, so a lattice zigzag reads as one line. The route it
+is found is laid over open water as straight lines of single steps, no longer than the search's own, and
+a ship ordered well off the way its hull lies comes about on an arc where the water has room for one,
+else round on the spot (`systems/vehicles/sea-course.ts`). The values are an approximation tuned by eye.
+Deviation (owner's choice): ships keep clear of each other (`systems/vehicles/give-way.ts`). A hull is a
+bar with rounded ends, 300 by 110 px on the water, whatever its nation (`systems/vehicles/hull.ts`,
+observation of the drawn frames). Before each leg a ship looks nine legs along its track for a hull it
+would touch. It steers round one lying still or coming head on, to starboard first; it slows, and stops
+short of the other's way, for one ahead of it or crossing from starboard, and steers round that one too
+after a second and a half; and it holds its course for one crossing from port or coming up from astern. A route goes round ships lying still, and a goto whose water
+another ship lies on or is bound for ends on the nearest node clear of it, so a fleet sent to one spot
+lies there hull by hull. One exception keeps a narrow strait or a full harbour from jamming: a ship that
+has stood for six seconds, or already touches the other, pushes past.
 Original behavior: every vehicle, a ship included, walks a column straight, as a human does: once the
 route is found, each SE+SW, SW+SE, NW+NE or NE+NW pair ending in its start's column, begun more than
 three map points (hex distance) from the goal, becomes one SOUTH or NORTH step that skips the row
@@ -790,13 +802,14 @@ these choices for the holes:
   a ten-row LUT (`human_ship01.lut.png`), and a ship draws through `PalettedSprite` with its owner's
   row. Approximation: an owner past the tenth palette wraps around. `ve_test_ship` paints nothing from
   the band the ten palettes differ in (indices 128..159), so the viking big ship shows no owner colour.
-- Wind in the sails: the original draws one rigid frame per heading. A set sail at sea ripples in the
-  shader (`gpu/sway/cloth-wind.ts`), an artistic approximation like the swell: the pixels of the sail's
-  palette indices, per indexed atlas, slide sideways on a travelling wave inside the sail's fixed
-  outline. `ls_vehicles` and the ship libraries the data pack adds paint their sails, and nothing
-  else, with the cream ramp 104..111 and the owner band 128..159; `ve_test_ship` paints its with the
-  grey-cream ramp 192..207, which its deck awning shares and so ripples along (observations of the
-  decoded frames). A moored ship's furled sail stays rigid.
+- Wind in the sails: the original draws one rigid frame per heading. A set sail at sea moves in the
+  shader (`gpu/sway/cloth-wind.ts`), an artistic approximation like the swell: a travelling wave slides
+  the pixels of the sail's palette indices, per indexed atlas, more toward its foot than at its yard, and
+  the sail's free edge with them, while the spars, ropes and hull in front of it stay as painted. It
+  works harder the more way the ship has on. `ls_vehicles` and the ship libraries the data pack adds paint
+  their sails, and nothing else, with the cream ramp 104..111 and the owner band 128..159; `ve_test_ship`
+  paints its with the grey-cream ramp 192..207, which its deck awning shares and so moves along
+  (observations of the decoded frames). A moored ship's furled sail stays rigid.
 - The ships' two hulls: action 2 (bobs 0..31 of `ls_vehicles`) has the sails set, action 4 (bobs 66..94)
   has them furled with crates on deck (observation of the baked frames). A moored ship draws the furled
   hull, a ship standing or sailing at sea the set one. The `wood` gait the rows author as the loaded
@@ -807,17 +820,15 @@ these choices for the holes:
   clockwise, so the eight lists together draw one full turn at 32 headings (bob 0 of `ls_vehicles`
   sails up the screen, 8 right, 16 down, 24 left; the furled hull repeats them from 66). Original
   behavior: a turning vehicle spreads one direction's frames over the 2 ticks that direction takes,
-  which leaves two of the four on screen (unconfirmed against the running game). Open Northland draws
-  every heading between two ticks at the same rate, takes the shorter way round, and keeps the drawn
-  heading when the hull changes from sails set to furled
-  (`packages/render/src/data/sprites/hull-turn.ts`). The foam, the wake and the arrows loosed from the
-  deck follow the drawn heading. Approximation: a ship under way follows a course one direction off
-  only once it has lasted 8 ticks, because a course a little off the vertical alternates between
-  columns and single diagonal legs of 7 ticks, and the hull would wag along it. A row whose turn lists
-  or atlas lack a heading keeps snapping, and so do the carts and the catapult, which have no turn
+  which leaves two of the four on screen (unconfirmed against the running game). Open Northland draws a
+  ship at its own compass point, sails set or furled, on a curve that rounds the corners of its track
+  over the legs its course is read over (`packages/render/src/data/scene/ship-track.ts`), and eases it
+  onto a new track after an order (`gpu/sprite-pool/presentation/ship-glide.ts`). The arrows loosed from
+  the deck follow the heading; the wake stays on the water where the ship pushed it aside
+  (`data/effects/wake-track.ts`), so a turning ship leaves a curved one. A row whose turn lists or atlas
+  lack a heading draws the nearest of the eight, and so do the carts and the catapult, which have no turn
   lists. A furled hull that no drive's turn list covers takes the sailing hull's turn, shifted by the
-  distance between their direction frames. The standing `ls_vehicles` ship names bob 5 for the
-  north-east where its drive names 4, so a ship that stops on that heading turns on by one of the 32.
+  distance between their direction frames.
 - The N and S frames, which the original shows only mid-turn, are the headings of a vehicle moving
   straight up or down ("Movement").
 - A wreck's `ruins` nodes draw the `debris wood` `[GfxLandscape]` records for 1,800 ticks

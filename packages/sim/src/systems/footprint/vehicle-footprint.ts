@@ -1,5 +1,5 @@
 import type { ContentSet, VehicleType } from '@open-northland/data';
-import { Position, Vehicle, type VehicleStateView } from '../../components/index.js';
+import { facingOfHeading, Position, Vehicle, type VehicleStateView } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import {
@@ -128,7 +128,9 @@ function vehicleEntryPoint(vehicle: VehicleStateView, type: VehicleType, anchor:
   const vector = type.passengerVector;
   if (vector === undefined) return anchor;
   const direction =
-    HEX_DIRECTIONS[(hexHeadingOfWalk(vehicle.facing) + vector.direction) % HEX_DIRECTIONS.length];
+    HEX_DIRECTIONS[
+      (hexHeadingOfWalk(facingOfHeading(vehicle.heading)) + vector.direction) % HEX_DIRECTIONS.length
+    ];
   if (direction === undefined) return anchor;
   let at = anchor;
   for (let i = 0; i < vector.distance; i++) at = stepHex(at, direction);

@@ -28,8 +28,6 @@ export interface DrawnGeometry {
   readonly depthOf?: (ref: number) => number | undefined;
   /** A drawn ship's keel line ({@link keelOf}), valid until the next call. */
   readonly keelOf?: (ref: number) => readonly number[] | undefined;
-  /** The compass point a drawn ship lies at while its look draws every one of them. */
-  readonly hullPointOf?: (ref: number) => number | undefined;
 }
 
 /** One drawn damaged building, gate or land vehicle, including a remembered appearance under fog. */
@@ -58,9 +56,10 @@ export interface DrawnWalker {
 /** One drawn ship, at sea or moored, the input of the wake it pushes. */
 export interface ShipAfloat {
   readonly ref: number;
-  /** The render facing it lies at, for a look {@link DrawnGeometry.hullPointOf} knows no point of. */
-  readonly facing: number;
-  readonly sailing: boolean;
+  /** The compass point its hull is drawn at. */
+  readonly heading: number;
+  /** Its share of full way, 0 at rest. */
+  readonly way: number;
 }
 
 /**

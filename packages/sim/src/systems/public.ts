@@ -523,6 +523,9 @@ export { SHIP_FIRE_DAMAGE_PER_SECOND, SHIP_FIRE_HEALTH_PERCENT } from './vehicle
 export {
   boardRider,
   createVehicle,
+  SHIP_COURSE_LEGS,
+  SHIP_FULL_WAY,
+  SHIP_SWING_MAX,
   stockVehicleGoods,
   VEHICLE_TARGET_SNAP_RADIUS,
   VEHICLE_TURN_TICKS_PER_DIRECTION,

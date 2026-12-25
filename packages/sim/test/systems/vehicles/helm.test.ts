@@ -1,37 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import {
-  NODE_PROGRESS_FULL,
   Position,
   Settler,
   seatPassenger,
   Vehicle,
   VehicleDrive,
-  WALK_DIRECTION,
-  type WalkDirection,
+  VehicleRoute,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
+  COMPASS_POINTS,
   halfCellMapFromCells,
   nodeOfPosition,
   playerCommand,
-  positionOfNode,
   Simulation,
   type TerrainMap,
 } from '../../../src/index.js';
-import { walkTurnSteps } from '../../../src/systems/movement/turning.js';
-import { facingOfStep, SHIP_FULL_WAY, shipCourse } from '../../../src/systems/vehicles/helm.js';
-import {
-  boardRider,
-  createVehicle,
-  VEHICLE_TURN_TICKS_PER_DIRECTION,
-} from '../../../src/systems/vehicles/index.js';
+import { type HalfCellNode, hexDistance } from '../../../src/nav/halfcell.js';
+import { SHIP_PATIENCE_TICKS } from '../../../src/systems/vehicles/give-way.js';
+import { SHIP_FULL_WAY } from '../../../src/systems/vehicles/helm.js';
+import { type HullPose, hullPose, hullsTouch, waterX, waterY } from '../../../src/systems/vehicles/hull.js';
+import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 
 /**
- * A ship's helm (`systems/vehicles/helm.ts`): it turns under way instead of pivoting on its node,
- * swinging its hull one heading step per turn period, steers a lattice zigzag as one course, and
- * gathers way from rest.
+ * How ships move: a hull has weight, so it gathers way, swings at a limited rate and comes about on an arc
+ * (`systems/vehicles/helm.ts`, `sea-course.ts`), and ships keep clear of each other (`give-way.ts`).
  */
 
 const VIKING = 1;
@@ -40,39 +35,36 @@ const SHIP_SMALL = 3;
 const SCOUT = 27;
 const GRASS = 0;
 const WATER = 1;
-/** A wide lake: cells 2..21 of every row but the outer two are water. */
-const MAP_CELLS = 24;
+const MAP_CELLS = 60;
 const SHORE = 2;
-/** Mid-lake, and two goals straight north and south of it. */
-const START = { hx: 24, hy: 24 };
-const NORTH_GOAL = { hx: 24, hy: 8 };
-const SOUTH_GOAL = { hx: 24, hy: 40 };
-/** Straight east of the start along its row, the heading a fresh ship already faces. */
-const EAST_GOAL = { hx: 36, hy: 24 };
-/** Ticks the ship sails north before the order turns it round. */
-const TICKS_BEFORE_REVERSAL = 20;
-const DRIVE_LIMIT = 400;
-/** The most way a ship keeps with its hull three or more heading steps off its leg. */
-const ASTERN_MAX_WAY = 200;
-const ASTERN_STEPS = 3;
+const EAST = 8;
+const SOUTH = 16;
+const WEST = 24;
+const SAIL_LIMIT = 1200;
 
-function lakeMap(): TerrainMap {
+/** Open sea in a rim of land, or only the rows `strait` leaves open. */
+function seaMap(strait: (row: number) => boolean = () => true): TerrainMap {
   const typeIds = new Array<number>(MAP_CELLS * MAP_CELLS).fill(GRASS);
   for (let row = SHORE; row < MAP_CELLS - SHORE; row++) {
+    if (!strait(row)) continue;
     for (let col = SHORE; col < MAP_CELLS - SHORE; col++) typeIds[row * MAP_CELLS + col] = WATER;
   }
   return halfCellMapFromCells({ width: MAP_CELLS, height: MAP_CELLS, typeIds });
 }
 
-function crewedShip(s: Simulation): Entity {
+const simOn = (map: TerrainMap): Simulation => new Simulation({ seed: 5, content: testContent(), map });
+const node = (hx: number, hy: number): HalfCellNode => ({ hx, hy });
+
+function crewedShip(s: Simulation, at: HalfCellNode, heading = EAST): Entity {
   const ship = createVehicle(s.world, ctxOf(s), {
     vehicleType: SHIP_SMALL,
-    x: START.hx,
-    y: START.hy,
+    x: at.hx,
+    y: at.hy,
     tribe: VIKING,
     owner: P0,
   });
   if (ship === null) throw new Error('ship not in the fixture');
+  s.world.mut(ship, Vehicle).heading = heading;
   s.enqueueSetup({ kind: 'spawnSettler', jobType: SCOUT, x: 2, y: 2, tribe: VIKING, owner: P0 });
   s.step();
   const rider = [...s.world.query(Settler)].at(-1);
@@ -81,104 +73,192 @@ function crewedShip(s: Simulation): Entity {
   return ship;
 }
 
-function order(s: Simulation, ship: Entity, goal: { hx: number; hy: number }): void {
+function order(s: Simulation, ship: Entity, goal: HalfCellNode): void {
   s.enqueue(playerCommand(P0, { kind: 'moveVehicle', vehicle: ship, x: goal.hx, y: goal.hy }));
 }
 
-/** Where the renderer draws the ship: along its leg from `from` to `Position` by the clamped progress. */
-function drawnY(s: Simulation, ship: Entity): number {
+function anchorOf(s: Simulation, ship: Entity): HalfCellNode {
   const at = s.world.get(ship, Position);
+  return nodeOfPosition(at.x, at.y);
+}
+
+const underWay = (s: Simulation, ships: readonly Entity[]): boolean =>
+  ships.some((ship) => s.world.has(ship, VehicleDrive));
+
+/** Step until every ship lies still, `each` after every tick; returns the ticks. */
+function sailOut(s: Simulation, ships: readonly Entity[], each: (tick: number) => void = () => {}): number {
+  s.step();
+  each(1);
+  for (let tick = 2; underWay(s, ships); tick++) {
+    if (tick > SAIL_LIMIT) throw new Error('a ship never arrived');
+    s.step();
+    each(tick);
+  }
+  return s.tick;
+}
+
+/** The hull of `ship` where it is on its leg. */
+function hullOf(s: Simulation, ship: Entity): HullPose {
+  const at = anchorOf(s, ship);
   const drive = s.world.tryGet(ship, VehicleDrive);
-  if (drive?.from == null) return at.y;
-  const left = positionOfNode(drive.from.hx, drive.from.hy).y;
-  const t = Math.min(1, Math.max(0, drive.progress / NODE_PROGRESS_FULL));
-  return left + (at.y - left) * t;
+  const from = drive?.from ?? at;
+  const share = drive?.from == null ? 1 : drive.progress / 10_000;
+  const bearing = drive?.helm?.bearing ?? s.world.get(ship, Vehicle).heading * 32;
+  const along = (a: number, b: number): number => a + (b - a) * share;
+  return hullPose(along(waterX(from), waterX(at)), along(waterY(from), waterY(at)), bearing);
+}
+
+function touching(s: Simulation, ships: readonly Entity[]): boolean {
+  const hulls = ships.map((ship) => hullOf(s, ship));
+  return hulls.some((a, i) => hulls.slice(i + 1).some((b) => hullsTouch(a, b)));
+}
+
+/** The points from `a` to `b` the shorter way round. */
+function pointsBetween(a: number, b: number): number {
+  const apart = Math.abs(a - b);
+  return Math.min(apart, COMPASS_POINTS - apart);
 }
 
 describe('ship helm', () => {
-  it('steers into a closing turn on its last leg', () => {
-    // East along row 10, then a SW edge onto the goal.
-    const route = [
-      { hx: 7, hy: 10 },
-      { hx: 8, hy: 10 },
-      { hx: 9, hy: 10 },
-      { hx: 8, hy: 11 },
-    ];
-    expect(shipCourse({ hx: 9, hy: 10 }, route, 3)).toBe(WALK_DIRECTION.SW);
-  });
+  it('comes about on an arc: point by point, never faster than its hull swings, and under way', () => {
+    const s = simOn(seaMap());
+    const ship = crewedShip(s, node(30, 60));
+    order(s, ship, node(90, 60));
+    const TICKS_AT_FULL_WAY = 80;
+    for (let i = 0; i < TICKS_AT_FULL_WAY; i++) s.step();
+    expect(s.world.get(ship, VehicleDrive).helm?.way).toBe(SHIP_FULL_WAY);
 
-  it('turns round under way: never stands still, and swings one heading step per turn period', () => {
-    const s = new Simulation({ seed: 5, content: testContent(), map: lakeMap() });
-    const ship = crewedShip(s);
-    order(s, ship, NORTH_GOAL);
-    for (let i = 0; i < TICKS_BEFORE_REVERSAL; i++) s.step();
-    expect(drawnY(s, ship)).toBeLessThan(positionOfNode(START.hx, START.hy).y); // under way north
-    order(s, ship, SOUTH_GOAL);
-
-    let facing: WalkDirection = s.world.get(ship, Vehicle).facing;
+    const goal = node(30, 62);
+    order(s, ship, goal);
+    let heading = s.world.get(ship, Vehicle).heading;
+    let swungAt = 0;
+    let firstSwing = 0;
     let lastSwing = 0;
-    let y = drawnY(s, ship);
-    let stalls = 0;
-    let swings = 0;
-    for (let tick = 1; s.world.has(ship, VehicleDrive); tick++) {
-      if (tick > DRIVE_LIMIT) throw new Error('drive never ended');
-      s.step();
-      const now = s.world.get(ship, Vehicle).facing;
-      if (now !== facing) {
-        expect(walkTurnSteps(facing, now)).toBe(1);
-        if (swings > 0) expect(tick - lastSwing).toBeGreaterThanOrEqual(VEHICLE_TURN_TICKS_PER_DIRECTION);
-        lastSwing = tick;
-        swings++;
-        facing = now;
-      }
-      const drawn = drawnY(s, ship);
-      if (drawn === y && s.world.has(ship, VehicleDrive)) stalls++;
-      y = drawn;
-    }
-    expect(swings).toBeGreaterThanOrEqual(walkTurnSteps(WALK_DIRECTION.N, WALK_DIRECTION.S)); // at least the half turn
-    expect(stalls).toBe(0);
-    const end = s.world.get(ship, Position);
-    expect(nodeOfPosition(end.x, end.y)).toEqual(SOUTH_GOAL);
+    let slowest = SHIP_FULL_WAY;
+    let widest = 0;
+    sailOut(s, [ship], (tick) => {
+      const now = s.world.get(ship, Vehicle).heading;
+      const helm = s.world.tryGet(ship, VehicleDrive)?.helm;
+      widest = Math.max(widest, Math.abs(anchorOf(s, ship).hy - 60));
+      if (helm != null && pointsBetween(now, WEST) > 4) slowest = Math.min(slowest, helm.way);
+      if (now === heading) return;
+      expect(pointsBetween(now, heading)).toBe(1);
+      if (swungAt > 0) expect(tick - swungAt).toBeGreaterThan(1);
+      firstSwing ||= tick;
+      if (pointsBetween(now, WEST) >= 4) lastSwing = tick;
+      swungAt = tick;
+      heading = now;
+    });
+    const HALF_TURN_LEAST_TICKS = 30;
+    expect(lastSwing - firstSwing).toBeGreaterThan(HALF_TURN_LEAST_TICKS);
+    expect(slowest).toBeGreaterThan(SHIP_FULL_WAY / 2);
+    expect(widest).toBeGreaterThan(5);
+    expect(anchorOf(s, ship)).toEqual(goal);
   });
 
-  it('nearly stops instead of running astern when re-ordered about on a leg boundary', () => {
-    const s = new Simulation({ seed: 5, content: testContent(), map: lakeMap() });
-    const ship = crewedShip(s);
-    order(s, ship, NORTH_GOAL);
-    for (let tick = 1; ; tick++) {
-      if (tick > DRIVE_LIMIT) throw new Error('never reached a leg boundary at full way');
-      s.step();
-      const drive = s.world.get(ship, VehicleDrive);
-      if (drive.from === null && drive.helm?.way === SHIP_FULL_WAY) break;
-    }
-    order(s, ship, SOUTH_GOAL);
-    let astern = 0;
-    for (let tick = 1; s.world.has(ship, VehicleDrive); tick++) {
-      if (tick > DRIVE_LIMIT) throw new Error('drive never ended');
-      s.step();
-      const drive = s.world.tryGet(ship, VehicleDrive);
-      if (drive?.helm == null || drive.from === null) continue;
-      const at = s.world.get(ship, Position);
-      const travel = facingOfStep(drive.from, nodeOfPosition(at.x, at.y));
-      if (walkTurnSteps(s.world.get(ship, Vehicle).facing, travel) < ASTERN_STEPS) continue;
-      astern++;
-      expect(drive.helm.way).toBeLessThanOrEqual(ASTERN_MAX_WAY);
-    }
-    expect(astern).toBeGreaterThan(0);
+  it('gathers way from rest and loses it onto its goal', () => {
+    const s = simOn(seaMap());
+    const ship = crewedShip(s, node(30, 60));
+    order(s, ship, node(60, 60));
+    const ways: number[] = [];
+    sailOut(s, [ship], () => ways.push(s.world.tryGet(ship, VehicleDrive)?.helm?.way ?? 0));
+    const SECOND = 12;
+    expect(ways[SECOND]).toBeLessThan(SHIP_FULL_WAY / 2);
+    expect(Math.max(...ways)).toBe(SHIP_FULL_WAY);
+    const landfall = ways.filter((way) => way > 0).at(-1) ?? 0;
+    expect(landfall).toBeLessThan(SHIP_FULL_WAY / 3);
+  });
+
+  it('holds one heading on a line between two of the lattice directions', () => {
+    const s = simOn(seaMap());
+    const ship = crewedShip(s, node(20, 40), 10);
+    const goal = node(80, 60);
+    order(s, ship, goal);
+    let changes = 0;
+    let heading = s.world.get(ship, Vehicle).heading;
+    sailOut(s, [ship], () => {
+      const now = s.world.get(ship, Vehicle).heading;
+      if (now !== heading) changes++;
+      heading = now;
+    });
+    expect(changes).toBeLessThanOrEqual(3);
+    expect(anchorOf(s, ship)).toEqual(goal);
+  });
+
+  it('turns round on the spot, hardly moving, where the water has no room for an arc', () => {
+    const s = simOn(seaMap((row) => Math.abs(row - 30) <= 1));
+    const ship = crewedShip(s, node(60, 60));
+    order(s, ship, node(30, 60));
+    sailOut(s, [ship], () => {
+      const helm = s.world.tryGet(ship, VehicleDrive)?.helm;
+      if (helm != null && pointsBetween(s.world.get(ship, Vehicle).heading, WEST) > COMPASS_POINTS / 4) {
+        expect(helm.way).toBeLessThan(SHIP_FULL_WAY / 3);
+      }
+    });
+    expect(anchorOf(s, ship)).toEqual(node(30, 60));
   });
 
   it('moves its blocker cells on every node it enters while it holds its heading', () => {
-    const s = new Simulation({ seed: 5, content: testContent(), map: lakeMap() });
-    const ship = crewedShip(s);
-    expect(s.world.get(ship, Vehicle).facing).toBe(WALK_DIRECTION.E);
-    order(s, ship, EAST_GOAL);
-    for (let tick = 1; s.world.has(ship, VehicleDrive) || tick === 1; tick++) {
-      if (tick > DRIVE_LIMIT) throw new Error('drive never ended');
-      s.step();
-      expect(s.world.get(ship, Vehicle).facing).toBe(WALK_DIRECTION.E); // the hull never swings
+    const s = simOn(seaMap());
+    const ship = crewedShip(s, node(24, 24));
+    order(s, ship, node(36, 24));
+    sailOut(s, [ship], () => {
+      expect(s.world.get(ship, Vehicle).heading).toBe(EAST); // the hull never swings
       expect(s.world.verifyCaches()).toEqual([]);
-    }
-    const end = s.world.get(ship, Position);
-    expect(nodeOfPosition(end.x, end.y)).toEqual(EAST_GOAL);
+    });
+    expect(anchorOf(s, ship)).toEqual(node(36, 24));
+  });
+});
+
+describe('ships giving way', () => {
+  const clearSail = (s: Simulation, ships: readonly Entity[]): number =>
+    sailOut(s, ships, () => expect(touching(s, ships)).toBe(false));
+
+  it('pass each other head on and crossing without touching', () => {
+    const s = simOn(seaMap());
+    const east = crewedShip(s, node(25, 60));
+    const west = crewedShip(s, node(95, 60), WEST);
+    const south = crewedShip(s, node(60, 15), SOUTH);
+    order(s, east, node(90, 50));
+    order(s, west, node(30, 70));
+    order(s, south, node(60, 100));
+    clearSail(s, [east, west, south]);
+    expect(anchorOf(s, south)).toEqual(node(60, 100));
+  });
+
+  it('sail round a ship lying on their course', () => {
+    const s = simOn(seaMap());
+    const lying = crewedShip(s, node(55, 60), 0);
+    const ship = crewedShip(s, node(25, 60));
+    order(s, ship, node(90, 60));
+    clearSail(s, [lying, ship]);
+    expect(anchorOf(s, ship)).toEqual(node(90, 60));
+  });
+
+  it('come to lie hull by hull when a fleet is sent to one spot', () => {
+    const s = simOn(seaMap());
+    const spot = node(85, 60);
+    const fleet = [35, 47, 59, 71].map((hy) => crewedShip(s, node(25, hy)));
+    for (const ship of fleet) order(s, ship, spot);
+    sailOut(s, fleet);
+    expect(touching(s, fleet)).toBe(false);
+    for (const ship of fleet) expect(hexDistance(anchorOf(s, ship), spot)).toBeLessThan(24);
+  });
+
+  it('push past one another in a strait too narrow for both, once their patience runs out', () => {
+    const s = simOn(seaMap((row) => Math.abs(row - 30) <= 1));
+    const east = crewedShip(s, node(25, 60));
+    const west = crewedShip(s, node(95, 60), WEST);
+    order(s, east, node(80, 60));
+    order(s, west, node(40, 60));
+    let longest = 0;
+    sailOut(s, [east, west], () => {
+      for (const ship of [east, west])
+        longest = Math.max(longest, s.world.tryGet(ship, VehicleDrive)?.helm?.waited ?? 0);
+    });
+    expect(longest).toBeGreaterThan(0);
+    expect(longest).toBeLessThanOrEqual(SHIP_PATIENCE_TICKS);
+    expect(anchorOf(s, east).hx).toBeGreaterThan(anchorOf(s, west).hx);
+    expect(s.world.has(east, VehicleRoute)).toBe(false);
   });
 });

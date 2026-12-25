@@ -42,7 +42,13 @@ export {
   releasesHaulingCart,
   releaseTradeShip,
 } from './hauling-cart.js';
-export { facingOfStep, VEHICLE_TURN_TICKS_PER_DIRECTION } from './helm.js';
+export {
+  facingOfStep,
+  SHIP_COURSE_LEGS,
+  SHIP_FULL_WAY,
+  SHIP_SWING_MAX,
+  VEHICLE_TURN_TICKS_PER_DIRECTION,
+} from './helm.js';
 export {
   moveVehicle,
   snapVehicleTarget,

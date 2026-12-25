@@ -163,7 +163,7 @@ describe('IncrementalScene', () => {
       entity(id++, 6, 8, { Signpost: { links: [id] }, Owner: { player: 1 } }),
       entity(id++, 10, 8, { Signpost: { links: [id - 2] }, Owner: { player: 1 } }),
       entity(id++, 12, 14, {
-        Vehicle: { vehicleType: 2, tribe: 1, task: 'none', facing: 0, passengers: [null], vehicles: [] },
+        Vehicle: { vehicleType: 2, tribe: 1, task: 'none', heading: 8, passengers: [null], vehicles: [] },
       }),
     );
     const mirror = mirrorOf(town);

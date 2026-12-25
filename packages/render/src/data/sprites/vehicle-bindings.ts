@@ -24,7 +24,7 @@ export interface VehicleLook {
   readonly loadedMoving?: SpriteFrameRef;
   /** The catapult's shot (action 81), played once per attack clip, its `ticks`, while the vehicle attacks. */
   readonly attack?: FrameListAnim;
-  /** A ship's hulls drawn at every compass point (`hull-turn.ts`), a list of bobs each. A hull whose
+  /** A ship's hulls drawn at every compass point (`Vehicle.heading`), a list of bobs each. A hull whose
    *  resting frame is in one turns through it; any other snaps to its new facing. */
   readonly turns?: readonly (readonly number[])[];
   /** A ship: it rides the swell at sea (`gpu/sway/ship.ts`) and lies still moored. */

@@ -228,11 +228,11 @@ describe('vehicle move period', () => {
     // The first leg turns from the spawn's east through NE to N, then the column steps hold N.
     const turn = 2 * ONE_DIRECTION_TURN;
     for (let t = 0; t < turn + 3 * CART_PERIOD_GRASS; t++) {
-      expect(s.world.get(cart, Vehicle).facing).toBe(N);
+      expect(s.vehicleView(cart)?.facing).toBe(N);
       s.step();
     }
     expect(anchorOf(s, cart)).toEqual({ hx: 7, hy: 5 });
-    expect(s.world.get(cart, Vehicle).facing).toBe(NW);
+    expect(s.vehicleView(cart)?.facing).toBe(NW);
   });
 });
 
@@ -244,7 +244,7 @@ describe('moveVehicle', () => {
     s.step(); // the command applies; the first leg starts on this tick's movement pass
     expect(s.world.has(cart, VehicleDrive)).toBe(true);
     expect(anchorOf(s, cart)).toEqual({ hx: 5, hy: 8 });
-    expect(s.world.get(cart, Vehicle).facing).toBe(E);
+    expect(s.vehicleView(cart)?.facing).toBe(E);
     const view = s.vehicleView(cart);
     expect(view?.goal).toEqual({ hx: 12, hy: 8 });
     expect(view?.leg).toEqual({

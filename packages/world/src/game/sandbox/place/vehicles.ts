@@ -24,6 +24,6 @@ export function spawnVehicleDirect(
     owner: opts.owner ?? HUMAN_PLAYER,
   });
   if (e === null) throw new Error(`spawnVehicleDirect: unknown vehicle type ${vehicleType}`);
-  if (opts.facing !== undefined) sim.world.mut(e, Vehicle).facing = opts.facing;
+  if (opts.facing !== undefined) sim.world.mut(e, Vehicle).heading = components.headingOfFacing(opts.facing);
   return e;
 }

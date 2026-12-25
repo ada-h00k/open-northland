@@ -2,6 +2,7 @@ import type { VehicleType } from '@open-northland/data';
 import {
   commanderSlotOf,
   Health,
+  headingOfFacing,
   Position,
   setBurningShots,
   stampMissionId,
@@ -137,7 +138,7 @@ export function createVehicle(
     vehicleType: type.typeId,
     tribe: spec.tribe,
     task: awaitsDraughtAnimal(type, { harnessed: false }) ? 'waitsForAnimal' : 'none',
-    facing: VEHICLE_SPAWN_FACING,
+    heading: headingOfFacing(VEHICLE_SPAWN_FACING),
     moored: mooring !== null,
     mooring,
     harnessed: false,

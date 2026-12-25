@@ -1,12 +1,12 @@
 import { UNLOADED_GOOD_TYPE, type VehicleGait, type VehicleGraphics } from '@open-northland/data';
 import {
   type ClothIndexRanges,
-  COMPASS_POINTS,
   type FrameListAnim,
   VEHICLE_ATTACK_TICKS,
   type VehicleLook,
   type VehicleTribeLooks,
 } from '@open-northland/render';
+import { COMPASS_POINTS } from '@open-northland/sim';
 import { ATTACK_ATOMIC } from '../catalog/atomics.js';
 import { atomicClipTicks, servedShadowStem } from '../ir/joins.js';
 import type { ContentIr } from '../ir/rows.js';

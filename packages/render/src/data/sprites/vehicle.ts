@@ -1,9 +1,11 @@
-import { systems } from '@open-northland/sim';
+import { components, systems } from '@open-northland/sim';
 import type { DrawItem } from '../scene/draw-item.js';
 import type { BuildingDraw } from './layered-bindings.js';
 import { clipLength, DEFAULT_FACING, frameOf } from './settler.js';
 import type { FrameListAnim, SpriteFrameRef } from './settler-bindings.js';
 import type { VehicleBinding, VehicleLook } from './vehicle-bindings.js';
+
+const { facingOfHeading, headingOfFacing } = components;
 
 /** Ticks per catapult shot when the content names no attack clip length: the original's 48-tick attack
  *  clip (docs/formats/VEHICLES.md "Catapult"). */
@@ -97,11 +99,11 @@ function turnHolding(look: VehicleLook, bob: number): readonly number[] | undefi
   return undefined;
 }
 
-/** The compass point the frame `item` rests on is drawn at, undefined where its look has no full turn. */
-export function vehiclePoint(look: VehicleLook, item: DrawItem): number | undefined {
-  if (look.turns === undefined) return undefined;
-  const bob = vehicleBob(look, item, 0, 0);
-  return turnHolding(look, bob)?.indexOf(bob);
+/** The compass point `item`'s hull is drawn at: its heading where its look draws a full turn, else the
+ *  heading its facing's frame stands for. */
+export function drawnHeading(look: VehicleLook, item: DrawItem): number {
+  const heading = item.heading ?? 0;
+  return look.turns === undefined ? headingOfFacing(facingOfHeading(heading)) : heading;
 }
 
 /** A vehicle's frame and whether it rides the swell this frame: a ship at sea, sailing or standing. */
@@ -114,21 +116,20 @@ export interface VehicleDraw extends BuildingDraw {
 /**
  * The frame a vehicle draws, or `null` for a type no tribe binds. An
  * attacking vehicle plays its shot over the attack cadence, a moving one its drive on the gait clock, and a
- * standing one its wait on the free tick. A ship's sails are furled only while it lies moored. `point`
- * draws a hull with a full turn at that compass point instead of its facing's.
+ * standing one its wait on the free tick. A ship's sails are furled only while it lies moored. A hull with
+ * a full turn draws at the item's heading instead of its facing.
  */
 export function resolveVehicleDraw(
   binding: VehicleBinding | undefined,
   item: DrawItem,
   tick: number,
   gaitClock: number = tick,
-  point?: number,
 ): VehicleDraw | null {
   if (binding === undefined) return null;
   const look = vehicleLookFor(binding, item);
   if (look === undefined) return null;
   const resting = vehicleBob(look, item, tick, gaitClock);
-  const bob = point === undefined ? resting : (turnHolding(look, resting)?.[point] ?? resting);
+  const bob = item.heading === undefined ? resting : (turnHolding(look, resting)?.[item.heading] ?? resting);
   return { bob, layer: look.layer, sway: vehicleAfloat(look, item), indexed: look.indexed === true };
 }
 

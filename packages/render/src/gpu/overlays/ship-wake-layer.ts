@@ -3,18 +3,20 @@ import {
   CRESTS_PER_ARM,
   crestMark,
   easeHull,
+  FULL_WAY_PX_PER_TICK,
   fitHull,
   type Hull,
   hullHeading,
   LAP_MARKS,
   lapMark,
-  stepSailBlend,
+  stepWayBlend,
   WASH_PUFFS,
   WATER_PLANE_SQUASH,
   type WakeMark,
+  type WakePose,
+  WakeTrack,
   washMark,
 } from '../../data/effects/index.js';
-import { facingPoint } from '../../data/sprites/index.js';
 import { NO_WATER, type WaterField, waterSurfaceAt } from '../../data/terrain/index.js';
 import type { DrawnGeometry, ShipAfloat } from '../sprite-pool/index.js';
 import { PaintedSheet, type SheetPainting } from '../textures/painted-sheet.js';
@@ -70,24 +72,27 @@ function paintMark(above: number): SheetPainting {
 interface WakeNode {
   /** At the anchor, squashed onto the water plane. */
   readonly root: Container;
+  /** The water left behind, laid out around the anchor on the water plane. */
+  readonly trail: Container;
   /** Turned to the heading inside {@link root}, so its children lay out in the hull's ground frame. */
   readonly frame: Container;
   readonly laps: readonly Sprite[];
   readonly starboard: readonly Sprite[];
   readonly port: readonly Sprite[];
   readonly wash: readonly Sprite[];
-  /** The waterline the marks lie along, eased from fit to fit while a hull {@link swings} through its
-   *  turn frames. */
-  readonly hull: Hull;
-  swings: boolean;
-  /** 1 under way, 0 at rest, eased between so the wake rises and settles. */
-  sail: number;
+  /** The waterline the marks lie along, eased from fit to fit as the hull turns; undefined before the
+   *  first. */
+  hull: Hull | undefined;
+  readonly track: WakeTrack;
+  /** The ship as it lies now, its way eased. */
+  readonly now: WakePose;
   lastTime: number;
 }
 
 const fit: Hull = { bow: 0, stern: 0, beam: 0, centreline: 0 };
 const mark: WakeMark = { x: 0, y: 0, rx: 0, ry: 0, rotation: 0, alpha: 0 };
-/** The ship being placed, for fading its marks off the water: its anchor and heading. */
+/** The ship being placed, for fading its marks off the water: its anchor and the turn of the frame they are
+ *  laid out in. */
 const shore = { field: NO_WATER, x: 0, y: 0, cos: 1, sin: 0 };
 
 /**
@@ -111,29 +116,27 @@ export class ShipWakeLayer {
     for (const ship of ships) {
       const anchor = drawn.anchorOf(ship.ref);
       if (anchor === undefined) continue;
+      const heading = hullHeading(ship.heading);
       let node = this.nodes.get(ship.ref);
       if (node === undefined) {
-        node = this.makeNode(ship.sailing, time);
+        node = this.makeNode({ x: anchor.x, y: anchor.y, heading, way: ship.way }, time);
         this.container.addChild(node.root);
         this.nodes.set(ship.ref, node);
       }
       const elapsed = time - node.lastTime;
-      node.sail = stepSailBlend(node.sail, ship.sailing, elapsed);
       node.lastTime = time;
-      const point = drawn.hullPointOf?.(ship.ref);
-      const heading = hullHeading(point ?? facingPoint(ship.facing));
-      const keel = drawn.keelOf?.(ship.ref);
-      const swings = keel !== undefined && point !== undefined;
-      if (swings && node.swings) easeHull(node.hull, fitHull(keel, heading, fit), elapsed);
-      else fitHull(keel, heading, node.hull);
-      node.swings = swings;
+      const { now } = node;
+      now.x = anchor.x;
+      now.y = anchor.y;
+      now.heading = heading;
+      now.way = stepWayBlend(now.way, ship.way, elapsed);
+      node.track.record(time, now);
+      fitHull(drawn.keelOf?.(ship.ref), heading, fit);
+      if (node.hull === undefined) node.hull = { ...fit };
+      else easeHull(node.hull, fit, elapsed);
       node.root.position.set(anchor.x, anchor.y);
       node.frame.rotation = heading;
-      shore.x = anchor.x;
-      shore.y = anchor.y;
-      shore.cos = Math.cos(heading);
-      shore.sin = Math.sin(heading);
-      placeWake(node, ship.ref, time);
+      placeWake(node, node.hull, ship.ref, time);
       this.seen.add(ship.ref);
     }
     retireUndrawn(this.nodes, this.seen, (node) => node.root.destroy({ children: true }));
@@ -147,47 +150,59 @@ export class ShipWakeLayer {
     shore.field = NO_WATER;
   }
 
-  private makeNode(sailing: boolean, time: number): WakeNode {
+  private makeNode(pose: WakePose, time: number): WakeNode {
     const root = new Container();
     root.scale.set(1, WATER_PLANE_SQUASH);
+    const trail = new Container();
     const frame = new Container();
-    root.addChild(frame);
-    const marks = (count: number, sheet: PaintedSheet, above: number): Sprite[] =>
+    // Paint order: the V and the wash under the lapping foam that hugs the hull.
+    root.addChild(trail, frame);
+    const marks = (parent: Container, count: number, sheet: PaintedSheet, above: number): Sprite[] =>
       Array.from({ length: count }, () => {
         const sprite = new Sprite(sheet.frame());
         // On the middle of the ridge.
         sprite.anchor.set(0.5, above / (above + 1));
-        return frame.addChild(sprite);
+        return parent.addChild(sprite);
       });
-    // Paint order: the V and the wash under the lapping foam that hugs the hull.
-    const starboard = marks(CRESTS_PER_ARM, this.crest, CREST_ABOVE);
-    const port = marks(CRESTS_PER_ARM, this.crest, CREST_ABOVE);
-    const wash = marks(WASH_PUFFS, this.foam, FOAM_ABOVE);
-    const laps = marks(LAP_MARKS, this.foam, FOAM_ABOVE);
-    const hull: Hull = { bow: 0, stern: 0, beam: 0, centreline: 0 };
+    const starboard = marks(trail, CRESTS_PER_ARM, this.crest, CREST_ABOVE);
+    const port = marks(trail, CRESTS_PER_ARM, this.crest, CREST_ABOVE);
+    const wash = marks(trail, WASH_PUFFS, this.foam, FOAM_ABOVE);
+    const laps = marks(frame, LAP_MARKS, this.foam, FOAM_ABOVE);
+    const reach = {
+      x: Math.cos(pose.heading) * FULL_WAY_PX_PER_TICK,
+      y: Math.sin(pose.heading) * FULL_WAY_PX_PER_TICK * WATER_PLANE_SQUASH,
+    };
     return {
       root,
+      trail,
       frame,
       laps,
       starboard,
       port,
       wash,
-      hull,
-      swings: false,
-      sail: sailing ? 1 : 0,
+      hull: undefined,
+      track: new WakeTrack(time, pose, reach),
+      now: { ...pose },
       lastTime: time,
     };
   }
 }
 
-function placeWake(node: WakeNode, seed: number, time: number): void {
-  const { hull, sail } = node;
-  for (let i = 0; i < node.laps.length; i++) place(node.laps[i], lapMark(i, time, hull, sail, mark));
+function placeWake(node: WakeNode, hull: Hull, seed: number, time: number): void {
+  const { now, track } = node;
+  shore.x = now.x;
+  shore.y = now.y;
+  shore.cos = 1;
+  shore.sin = 0;
   for (let i = 0; i < node.starboard.length; i++) {
-    place(node.starboard[i], crestMark(i, 1, time, hull, sail, seed, mark));
-    place(node.port[i], crestMark(i, -1, time, hull, sail, seed, mark));
+    place(node.starboard[i], crestMark(i, 1, time, hull, track, now, seed, mark));
+    place(node.port[i], crestMark(i, -1, time, hull, track, now, seed, mark));
   }
-  for (let i = 0; i < node.wash.length; i++) place(node.wash[i], washMark(i, time, hull, sail, seed, mark));
+  for (let i = 0; i < node.wash.length; i++)
+    place(node.wash[i], washMark(i, time, hull, track, now, seed, mark));
+  shore.cos = Math.cos(now.heading);
+  shore.sin = Math.sin(now.heading);
+  for (let i = 0; i < node.laps.length; i++) place(node.laps[i], lapMark(i, time, hull, now.way, mark));
 }
 
 /** A mark's opacity scaled by how much water lies under it; a map without a water mask clips nothing. */

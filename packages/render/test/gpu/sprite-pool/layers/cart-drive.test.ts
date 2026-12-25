@@ -177,7 +177,12 @@ describe('a cart driven from inside', () => {
       snapshot: snapshotOf(
         [
           entity(1, 3, 3, {
-            Vehicle: { vehicleType: HANDCART, tribe: VIKING, facing: 0, passengers: [{ entity: 2, inside }] },
+            Vehicle: {
+              vehicleType: HANDCART,
+              tribe: VIKING,
+              heading: 8,
+              passengers: [{ entity: 2, inside }],
+            },
           }),
           { id: 2, components: { Settler: { jobType: TRADER, tribe: VIKING } } },
         ],

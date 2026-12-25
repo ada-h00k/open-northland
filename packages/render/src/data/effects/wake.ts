@@ -1,12 +1,13 @@
+import { COMPASS_POINTS } from '@open-northland/sim';
 import { TILE_HALF_H, TILE_HALF_W } from '../projection/index.js';
-import { COMPASS_POINTS } from '../sprites/hull-turn.js';
 import { frac } from './random.js';
+import type { WakePose, WakeTrack } from './wake-track.js';
 
 /**
  * The water a ship pushes aside - an Open Northland enhancement; the original draws no water around
- * its ships. Every pose is a pure function of render time and the fitted hull, in the hull's ground
- * frame: `x` forward along the heading, `y` to starboard, world px on the water plane before the
- * {@link WATER_PLANE_SQUASH}. Sizes, speeds and alphas are eye-calibrated approximations.
+ * its ships. Every pose is a pure function of render time, the fitted hull and the ship's recent track, in
+ * world px on the water plane before the {@link WATER_PLANE_SQUASH}: the foam at the waterline in the hull's
+ * ground frame, `x` forward along the heading and `y` to starboard. Sizes, speeds and alphas are eye-calibrated approximations.
  */
 
 /** Screen y per ground y. The half-cell lattice is a regular hexagon on the water plane: its diagonal
@@ -32,9 +33,9 @@ export function hullHeading(point: number): number {
 /** Ticks a ship takes per lattice node on open water: the move period `2g + 4` at the roughness `g = 1`
  *  nine in ten water cells read (docs/formats/VEHICLES.md). */
 const OPEN_WATER_TICKS_PER_NODE = 6;
-/** How far the water drifts past a sailing hull per tick. Crests left at this speed stay put on the
- *  water; over rougher water the ship is slower and they trail a little. */
-const WAKE_DRIFT_PX_PER_TICK = TILE_HALF_W / OPEN_WATER_TICKS_PER_NODE;
+/** How far a ship at full way sails per tick, on the water plane: the track laid behind one that comes into
+ *  view under way. */
+export const FULL_WAY_PX_PER_TICK = TILE_HALF_W / OPEN_WATER_TICKS_PER_NODE;
 
 /** A hull's waterline ellipse in its ground frame; {@link beam} is the half-width and {@link centreline}
  *  the centre line's offset to starboard of the anchor. */
@@ -223,7 +224,7 @@ function lateralOf(p: number): number {
   return -xAt(span.keel, p) * span.sin + (yAt(span.keel, p) / WATER_PLANE_SQUASH) * span.cos;
 }
 
-/** One foam or crest mark in the hull's ground frame: an ellipse at (`x`, `y`) with radii `rx` along its
+/** One foam or crest mark on the water plane: an ellipse at (`x`, `y`) with radii `rx` along its
  *  `rotation` and `ry` across it. A negative `ry` mirrors the mark's inner side. */
 export interface WakeMark {
   x: number;
@@ -294,34 +295,47 @@ const CREST_OFFSET_JITTER_PX = 6;
 /** Keeps each mark's reseeded variation apart from its neighbours'. */
 const MARK_SEED_STRIDE = 7919;
 
+/** Where a mark was shed: the ship as it lay then. */
+const shed: WakePose = { x: 0, y: 0, heading: 0, way: 0 };
+
+/** Put `out` at `along` and `starboard` of the ship as {@link shed} has it, relative to `now`, on the water
+ *  plane. */
+function layOnTrack(now: Readonly<WakePose>, along: number, starboard: number, out: WakeMark): void {
+  const cos = Math.cos(shed.heading);
+  const sin = Math.sin(shed.heading);
+  out.x = shed.x - now.x + along * cos - starboard * sin;
+  out.y = (shed.y - now.y) / WATER_PLANE_SQUASH + along * sin + starboard * cos;
+}
+
 /**
  * Crest `i` of the bow wave's `side` arm (+1 starboard, -1 port) at `time`: born at the bow and left on
- * the water as the hull sails on, it slides aft along the hull's side and then out along the Kelvin
- * wedge, lengthening and fading. The ship's `seed` varies every crest it sheds.
+ * the water where `track` had it, it slides out along the hull's side and then along the Kelvin wedge as
+ * the ship sails on, lengthening and fading. The ship's `seed` varies every crest it sheds. The mark lies
+ * on the water plane around the ship's place `now`, not in the hull's frame.
  */
 export function crestMark(
   i: number,
   side: 1 | -1,
   time: number,
   hull: Hull,
-  sail: number,
+  track: WakeTrack,
+  now: Readonly<WakePose>,
   seed: number,
   out: WakeMark,
 ): WakeMark {
   const phased = time + (i * CREST_LIFE_TICKS) / CRESTS_PER_ARM;
   const t = cycle(phased, CREST_LIFE_TICKS);
   const key = (i * 2 + (side > 0 ? 1 : 0)) * MARK_SEED_STRIDE + generation(phased, CREST_LIFE_TICKS);
-  const behind = t * CREST_LIFE_TICKS * WAKE_DRIFT_PX_PER_TICK;
-  const x = hull.bow - behind;
+  track.at(time - t * CREST_LIFE_TICKS, shed);
+  const behind = Math.hypot(now.x - shed.x, (now.y - shed.y) / WATER_PLANE_SQUASH);
   const spread = behind * KELVIN_TAN + (frac(seed, key) - 0.5) * 2 * CREST_OFFSET_JITTER_PX * t;
-  const hug = hullHalfWidth(hull, x);
-  out.x = x;
-  out.y = hull.centreline + side * Math.sqrt(spread * spread + hug * hug);
+  const hug = hullHalfWidth(hull, hull.bow - behind);
+  layOnTrack(now, hull.bow, hull.centreline + side * Math.sqrt(spread * spread + hug * hug), out);
   out.rx = mix(CREST_LENGTH_PX, t) * (1 - SIZE_JITTER * frac(seed, key + 1));
   out.ry = side * mix(CREST_WIDTH_PX, t);
-  out.rotation = -side * CREST_FEATHER;
+  out.rotation = shed.heading - side * CREST_FEATHER;
   const strength = 1 - CREST_ALPHA_JITTER * frac(seed, key + 2);
-  out.alpha = sail * strength * Math.min(1, t / CREST_FADE_IN) * (1 - t);
+  out.alpha = shed.way * strength * Math.min(1, t / CREST_FADE_IN) * (1 - t);
   return out;
 }
 
@@ -335,12 +349,14 @@ const WASH_ALPHA = 0.55;
 /** A puff's sideways scatter in half-beams: born across the stern, spreading by the end of its life. */
 const WASH_SCATTER: readonly [number, number] = [0.4, 1.4];
 
-/** Stern wash puff `i` at `time`, scattered by the ship's `seed`. */
+/** Stern wash puff `i` at `time`, scattered by the ship's `seed` and left where `track` had the stern; laid
+ *  like a {@link crestMark}. */
 export function washMark(
   i: number,
   time: number,
   hull: Hull,
-  sail: number,
+  track: WakeTrack,
+  now: Readonly<WakePose>,
   seed: number,
   out: WakeMark,
 ): WakeMark {
@@ -349,12 +365,12 @@ export function washMark(
   const key = i * MARK_SEED_STRIDE + generation(phased, WASH_LIFE_TICKS);
   const scatter = (frac(seed, key) - 0.5) * 2;
   const radius = mix(WASH_RADIUS_PX, t) * (1 - SIZE_JITTER * frac(seed, key + 1));
-  out.x = hull.stern - t * WASH_LIFE_TICKS * WAKE_DRIFT_PX_PER_TICK;
-  out.y = hull.centreline + scatter * hull.beam * mix(WASH_SCATTER, t);
+  track.at(time - t * WASH_LIFE_TICKS, shed);
+  layOnTrack(now, hull.stern, hull.centreline + scatter * hull.beam * mix(WASH_SCATTER, t), out);
   out.rx = radius * WASH_STRETCH;
   out.ry = radius;
-  out.rotation = 0;
-  out.alpha = sail * WASH_ALPHA * Math.min(1, t / CREST_FADE_IN) * (1 - t);
+  out.rotation = shed.heading;
+  out.alpha = shed.way * WASH_ALPHA * Math.min(1, t / CREST_FADE_IN) * (1 - t);
   return out;
 }
 
@@ -379,11 +395,11 @@ function mix(range: readonly [number, number], t: number): number {
   return range[0] + (range[1] - range[0]) * t;
 }
 
-/** Ticks the wake takes to rise when a ship gets under way and to settle when it stops. */
-const SAIL_FADE_TICKS = 18;
+/** The least ticks a ship's way takes to rise from rest to full in its foam, or to settle. */
+const WAY_FADE_TICKS = 18;
 
-/** Step a ship's under-way blend toward 1 while `sailing`, toward 0 otherwise, over `dt` ticks. */
-export function stepSailBlend(blend: number, sailing: boolean, dt: number): number {
-  const step = Math.max(0, dt) / SAIL_FADE_TICKS;
-  return sailing ? Math.min(1, blend + step) : Math.max(0, blend - step);
+/** Step the way a ship's foam shows toward `way` over `dt` ticks. */
+export function stepWayBlend(blend: number, way: number, dt: number): number {
+  const step = Math.max(0, dt) / WAY_FADE_TICKS;
+  return blend < way ? Math.min(way, blend + step) : Math.max(way, blend - step);
 }

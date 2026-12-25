@@ -1,4 +1,5 @@
 import {
+  facingOfHeading,
   Health,
   MissionObjectId,
   Owner,
@@ -87,7 +88,7 @@ export function vehicleView(world: World, ctx: MapContext, e: Entity): VehicleVi
     owner: world.tryGet(e, Owner)?.player ?? null,
     missionId: world.tryGet(e, MissionObjectId)?.id ?? null,
     task: vehicle.task,
-    facing: vehicle.facing,
+    facing: facingOfHeading(vehicle.heading),
     hitpoints: health?.hitpoints ?? 0,
     maxHitpoints: health?.max ?? 0,
     moored: vehicle.moored,

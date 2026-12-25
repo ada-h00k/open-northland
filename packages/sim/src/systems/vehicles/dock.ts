@@ -1,12 +1,6 @@
 import { hexDistanceBetween, type VehicleType } from '@open-northland/data';
 import type { AiOrderOrigin } from '../../components/ai/order.js';
-import {
-  Position,
-  supersedeVehicleOrders,
-  Vehicle,
-  VehicleDrive,
-  vehicleCommander,
-} from '../../components/index.js';
+import { supersedeVehicleOrders, Vehicle, vehicleCommander } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -37,6 +31,7 @@ import {
   vehicleRouteTo,
   vehicleWalkBlocks,
 } from './movement.js';
+import { nearHulls } from './resting-hulls.js';
 import { type SeaRegions, seaRegions } from './sea-regions.js';
 
 // The dock order of docs/formats/VEHICLES.md "Ships and docking": a commanded ship boards its crew,
@@ -67,7 +62,7 @@ function dockRing(
   const reach = regions.regionsFrom(terrain.nodeAt(anchor.hx, anchor.hy));
   const blocked = vehicleWalkBlocks(world, ctx, terrain, vehicle, type);
   const here = terrain.nodeAt(anchor.hx, anchor.hy);
-  const crowded = giveWay ? nearHulls(world, ctx, terrain, vehicle, type) : NOT_CROWDED;
+  const crowded = giveWay ? nearHulls(world, ctx, terrain, vehicle, type, 'docking') : NOT_CROWDED;
   return (point) => {
     const out: NodeId[] = [];
     for (const { point: ring } of hexagonRing(point, vector.distance)) {
@@ -80,43 +75,7 @@ function dockRing(
   };
 }
 
-/** Free water kept between two ships' footprint discs where they lie side by side. A drawn hull reaches
- *  about a node past its disc on either side, so this leaves about one free cell between the drawn
- *  ships. A project choice, tuned by eye; the original docks one ship per order. */
-export const HULL_GAP_NODES = 4;
-
 const NOT_CROWDED = (): boolean => false;
-
-/**
- * Whether a ship of `type` lying on a node would come within {@link HULL_GAP_NODES} of another ship's
- * resting hull: one lying still where it lies, one sailing to dock at its dock node. Ships sent to one
- * shore so lie apart instead of racing for the first ring node, where both may give up behind the
- * no-path note. A ship under way to anything else is passing. Walks the vehicles once per dock.
- */
-function nearHulls(
-  world: World,
-  ctx: ContentContext,
-  terrain: TerrainGraph,
-  vehicle: Entity,
-  type: VehicleType,
-): (node: NodeId) => boolean {
-  const types = contentIndex(ctx.content).vehicles;
-  const hulls: { readonly hx: number; readonly hy: number; readonly reach: number }[] = [];
-  for (const other of world.query(Vehicle, Position)) {
-    const state = world.get(other, Vehicle);
-    const otherType = types.get(state.vehicleType);
-    if (other === vehicle || otherType === undefined || !isShipVehicle(otherType)) continue;
-    const drive = world.tryGet(other, VehicleDrive);
-    const rest =
-      drive === undefined ? vehicleAnchor(world, other) : state.task === 'docks' ? drive.goal : null;
-    if (rest === null) continue;
-    hulls.push({ hx: rest.hx, hy: rest.hy, reach: otherType.logicSize + type.logicSize + HULL_GAP_NODES });
-  }
-  return (node) =>
-    hulls.some(
-      (hull) => hexDistanceBetween(terrain.xOf(node), terrain.yOf(node), hull.hx, hull.hy) <= hull.reach,
-    );
-}
 
 /** A point a dock order takes and the dock node it sails to for it. */
 interface DockChoice {

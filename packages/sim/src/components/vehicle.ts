@@ -1,6 +1,7 @@
 import type { MapNode } from '@open-northland/data';
 import type { Command } from '../core/commands/index.js';
 import { type DeepReadonly, defineComponent, type Entity, type World } from '../ecs/world.js';
+import { COMPASS_POINTS } from '../nav/compass.js';
 import type { HalfCellNode } from '../nav/halfcell.js';
 import type { AiOrderOrigin } from './ai/order.js';
 import {
@@ -25,6 +26,22 @@ export type VehicleTask = (typeof VEHICLE_TASKS)[number];
 
 /** The facing a fresh vehicle takes. Approximation: neither `setvehicle` nor a yard authors one. */
 export const VEHICLE_SPAWN_FACING: WalkDirection = WALK_DIRECTION.E;
+
+/** The walk headings clockwise from north, evenly round the compass a vehicle's heading is kept on. */
+const { N, NE, E, SE, S, SW, W, NW } = WALK_DIRECTION;
+const WALK_DIRECTIONS_CLOCKWISE: readonly WalkDirection[] = [N, NE, E, SE, S, SW, W, NW];
+const POINTS_PER_WALK_DIRECTION = COMPASS_POINTS / WALK_DIRECTIONS_CLOCKWISE.length;
+
+/** The compass point of a walk heading. */
+export function headingOfFacing(facing: WalkDirection): number {
+  return WALK_DIRECTIONS_CLOCKWISE.indexOf(facing) * POINTS_PER_WALK_DIRECTION;
+}
+
+/** The walk heading nearest a compass point. */
+export function facingOfHeading(heading: number): WalkDirection {
+  const nearest = Math.round(heading / POINTS_PER_WALK_DIRECTION) % WALK_DIRECTIONS_CLOCKWISE.length;
+  return WALK_DIRECTIONS_CLOCKWISE[nearest] ?? N;
+}
 
 /** A siege vehicle's stances, the original's 1 attack / 2 defence / 3 hold; a fresh vehicle holds. */
 export const VEHICLE_STANCES = ['attack', 'defence', 'hold'] as const;
@@ -74,10 +91,11 @@ export const Vehicle = defineComponent<{
   vehicleType: number;
   tribe: number;
   task: VehicleTask;
-  /** One of the eight walk headings, N and S included, which the drawn frames cover. Deviation (owner's
-   *  choice): the original steers a vehicle through the six map-point directions only and shows its
-   *  N/S frames mid-turn. */
-  facing: WalkDirection;
+  /** Its compass point, `0..COMPASS_POINTS - 1` clockwise from north. A ship lies on any of them, a land
+   *  vehicle on those of the eight walk headings ({@link headingOfFacing}). Deviation (owner's choice):
+   *  the original steers a vehicle through the six map-point directions only and shows its other frames
+   *  mid-turn. */
+  heading: number;
   /** A ship lying at a shore; its door is then `mooring`, the shore point it docked at. A ship under
    *  the `docks` task carries the point it sails toward here before it moors. */
   moored: boolean;
@@ -279,12 +297,16 @@ export type VehicleStateView = DeepReadonly<VehicleState>;
 /** A node crossing is complete at this much progress: the original's per-node counter reaches 10000. */
 export const NODE_PROGRESS_FULL = 10000;
 
-/** A ship's helm on a drive: the heading its hull swings toward, its way in parts of
- *  `SHIP_FULL_WAY` of the leg's rate, and the ticks until the hull swings one more heading step. */
+/** A ship's helm on a drive: the bearing its hull lies on (`nav/compass.ts`), of which `Vehicle.heading`
+ *  is the nearest point, the bearings it swings a tick, clockwise positive, and its way in parts of
+ *  `SHIP_FULL_WAY` of the leg's rate. `holdsAt` is how many nodes of its track it may enter while another
+ *  ship is in its way, null while none is, and `waited` the ticks it has stood for that one. */
 export interface ShipHelm {
-  heading: WalkDirection;
-  way: number;
+  bearing: number;
   swing: number;
+  way: number;
+  holdsAt: number | null;
+  waited: number;
 }
 
 /**
@@ -306,13 +328,16 @@ export const VehicleDrive = defineComponent<{
    *  it is crossing, and its end leaves the guard position where the chase found it. */
   chaseLost?: true | undefined;
 }>('VehicleDrive', 'movement', {
-  // Read views draw the leg from `from` by `progress`; the rest steers the drive.
-  simOnlyFields: ['goal', 'step', 'increment', 'helm', 'chaseLost'],
+  // Read views draw the leg from `from` by `progress`, and a ship along its track by `step` and `helm`;
+  // the rest steers the drive.
+  simOnlyFields: ['goal', 'increment', 'chaseLost'],
 });
 
 /**
  * The nodes a {@link VehicleDrive} enters in order, present while it is, and while a standing vehicle's
- * goto waits for its crew (the route it will then drive). Written only when a route is found, held or
+ * goto waits for its crew (the route it will then drive). A ship under way keeps the last few nodes it
+ * passed before them, up to `step`, since its course and the drawn curve run through both; the one before
+ * `step` is where its `Position` stands. Written only when a route is found, held or
  * cut, so a drive's per-tick progress does not re-clone a route that may cross a whole sea into every
  * snapshot delta and sync digest.
  */

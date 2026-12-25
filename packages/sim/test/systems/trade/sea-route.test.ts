@@ -40,8 +40,8 @@ import { noteUnreachableGoal } from '../../../src/systems/settlers/unreachable-g
 import { TRADE_DOCK_RETRY_TICKS } from '../../../src/systems/trade/index.js';
 import { mooringSpotsNear } from '../../../src/systems/trade/ship.js';
 import { boardingNode } from '../../../src/systems/vehicles/crew.js';
-import { HULL_GAP_NODES } from '../../../src/systems/vehicles/dock.js';
 import { createVehicle, mooringSpotsOf, removeVehicle } from '../../../src/systems/vehicles/index.js';
+import { HULL_GAP_NODES } from '../../../src/systems/vehicles/resting-hulls.js';
 import { stockVehicleGoods, vehicleLineCap } from '../../../src/systems/vehicles/stock.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { TEST_MANIFEST, testContent } from '../../fixtures/content.js';

@@ -5,6 +5,7 @@ import {
   fillCommanderSeat,
   HaulingCart,
   type HaulingLift,
+  headingOfFacing,
   JobAssignment,
   ownerOf,
   Position,
@@ -509,7 +510,8 @@ function standCartBeside(world: World, ctx: MapContext, settler: Entity, vehicle
   const spot = setDownSpot(world, ctx, settler);
   if (spot !== null) {
     standCartOn(world, vehicle, spot.at);
-    if (spot.front !== null) world.mut(vehicle, Vehicle).facing = walkOfHexHeading(spot.front);
+    if (spot.front !== null)
+      world.mut(vehicle, Vehicle).heading = headingOfFacing(walkOfHexHeading(spot.front));
   }
   stowHands(world, ctx.content, settler, vehicle);
 }
