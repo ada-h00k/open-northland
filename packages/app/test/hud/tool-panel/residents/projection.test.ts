@@ -15,6 +15,7 @@ import {
   JOB_HERO,
   JOB_SCOUT,
   JOB_SOLDIER,
+  JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
 import type { EntitySnapshot } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
@@ -104,6 +105,16 @@ describe('residents projection', () => {
     for (const id of [4, 5, 6, 7, 8]) expect(rows.get(id)?.lacks).not.toContain('post');
     expect(rows.get(4)?.kind).toBe('civilian');
     expect(rows.get(5)?.kind).toBe('civilian');
+  });
+
+  it('lacks no post of a trader, though a market employs his trade', () => {
+    const ctx = context();
+    const [house, ...others] = ctx.content.buildings;
+    if (house === undefined) throw new Error('no building in the sandbox content');
+    const market = { ...house, workers: [{ jobType: JOB_TRADER, count: 3 }] };
+    const content = { ...ctx.content, buildings: [market, ...others] };
+    const [trader] = residentRows(snapshotOf([person(1, JOB_TRADER)]), { ...ctx, content });
+    expect(trader?.lacks).not.toContain('post');
   });
 
   it('sorts people into the original groups', () => {

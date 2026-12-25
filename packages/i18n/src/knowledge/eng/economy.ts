@@ -576,7 +576,7 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            'Only a Carrier who has a workplace and a [[job:trader|Merchant]] take a cart.',
+            'Only a Carrier who has a workplace and a [[job:trader|Merchant]] outside a Bazaar take a cart.',
             'The cart must be yours, free and on the same landmass.',
             'A warehouse Carrier with room left on the cart keeps collecting, other goods too: the piles of his pickup area, nearest first, then piles and workshops within {{haul.cartTopUp}} hexes. He takes only what his warehouse has room for.',
             'A workshop Carrier with a cart takes the finished goods out and brings the missing materials back in one round trip, several kinds at once. If one source has too little, he drives on to the next. An idle workshop waiting on his load gets it first.',
@@ -1040,8 +1040,8 @@ export const ECONOMY: ArticleGroup = {
             'Sales earn trade value, and the Merchants spend it on the chosen goods by themselves. The Bazaar holds {{market.purse}} of it at most. Buying costs {{market.buyPct}}% of the selling price, so sell what you have too much of. Raw goods that run out on the map are worth more than wheat and herbs from the fields. [[good:crockery|Crockery]], [[good:furniture|Furniture]], [[good:shoes|Shoes]] and [[good:parchment|Parchment]] pay off once a skilled craftsman makes them, since he gets more pieces out of the same raw goods.',
             'All your Bazaars share their prices. Every piece sold lowers the price of the good and every piece bought raises it. Once you stop trading in it, the price returns to the usual one: after {{market.recovery}} the difference is about a third.',
             'The Merchants do not sell below {{market.floorPct}}% of the usual price or buy above {{market.ceilingPct}}%. Selling several different goods at once earns the most.',
-            'Every deal is a short talk with somebody nearby, which also restores their Company. The Merchants stop the same person at most once in {{market.customerRest}}. Without customers a Merchant closes deals alone, but much more slowly, so a Bazaar earns most in a busy place.',
-            'The Bazaar leaves the storage minimum in the storehouses. A Merchant of the Bazaar travels no routes.',
+            'Every deal is a short talk with somebody nearby, which also restores their Social Motivation. The Merchants stop the same person at most once in {{market.customerRest}}. Without customers a Merchant closes deals alone, but much more slowly, so a Bazaar earns most in a busy place.',
+            'The Bazaar leaves the storage minimum in the storehouses and takes nothing from a storehouse an ally shares with you. A Merchant of the Bazaar travels no routes.',
           ],
         },
       ],

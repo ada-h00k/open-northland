@@ -8549,8 +8549,8 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   padding: 5px 4px;
   white-space: nowrap;
 }
-/* The four columns of the captions and the lines, so each price stands under its word. The gutter keeps
-   the list's scrollbar off the prices, and the captions over them. */
+/* The four columns of the captions and the lines, so each price stands under its word. A squeezed list's
+   scrollbar takes its width out of the gutter, which keeps the captions over the prices. */
 .on-hud .on-building-market {
   --market-columns: 22px minmax(0, 1fr) 38px 58px 58px;
   --market-gutter: 10px;
@@ -8577,7 +8577,10 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
    list, which then scrolls. */
 .on-hud .on-market-list {
   height: 200px;
-  padding-right: var(--market-gutter);
+  padding-right: max(0px, calc(var(--market-gutter) - var(--scrollbar, 0px)));
+}
+.on-hud .on-market-list--squeezed {
+  overflow-y: scroll;
 }
 .on-hud .on-market-row {
   grid-template-columns: var(--market-columns);

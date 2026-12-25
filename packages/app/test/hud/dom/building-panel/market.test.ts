@@ -126,7 +126,10 @@ it('keeps every good in trade in view and opens its tab on a press', () => {
     { ...SHOES, buy: { price: 180, on: true, waits: false } },
   ]);
   const orders = element.querySelectorAll<HTMLElement>('.on-market-order');
-  expect([...orders].map((order) => order.dataset.tip?.split(':')[0])).toEqual(['Drewno', 'Buty']);
+  expect([...orders].map((order) => order.ariaLabel?.split('\n')[0])).toEqual([
+    'Sprzedaż: Drewno',
+    'Kupno: Buty',
+  ]);
   expect(names()).toEqual(['Drewno']);
   orders[1]?.click();
   expect(names()).toEqual(['Buty']);

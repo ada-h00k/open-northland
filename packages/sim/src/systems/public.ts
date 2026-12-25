@@ -397,6 +397,7 @@ export {
   isTraderJob,
   jobChangesProduction,
   jobNeedsReligion,
+  jobNeedsWorkHouse,
   scoutJobType,
 } from './readviews/jobs.js';
 // The landscape a dead animal leaves, so a scene's terrain types the same record the sim lays.

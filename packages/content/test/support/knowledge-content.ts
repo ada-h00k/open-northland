@@ -80,7 +80,7 @@ export function knowledgeContent(): ContentSet {
       { typeId: 5, id: 'woman' },
       { typeId: CIVILIST_JOB, id: 'civilian' },
       { typeId: COLLECTOR_JOB, id: 'collector' },
-      { typeId: SMITH_JOB, id: 'smith' },
+      { typeId: SMITH_JOB, id: 'smith', needsWorkHouse: true },
       { typeId: CARRIER_JOB, id: 'carrier' },
       // The soldier's profession, which every soldier class descends from.
       { typeId: SOLDIER_JOB, id: 'soldier_unarmed' },

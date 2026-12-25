@@ -1,4 +1,5 @@
 import type { TribeType } from '@open-northland/data';
+import { systems } from '@open-northland/sim';
 import type { EntryRef, KnowledgeBase, KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
 
 type PermissionTable = 'good' | 'house' | 'job';
@@ -16,8 +17,10 @@ function scopesOf(base: KnowledgeBase): NationScopes {
   const nations = base.content.tribes.filter((tribe) => playable.has(tribe.typeId));
   const admits = (nation: TribeType, table: PermissionTable, typeId: number): boolean =>
     nation.permissions?.[table].includes(typeId) ?? true;
-  /** A permitted trade no house of the nation employs is one its people can never take up. */
+  /** A permitted trade that works in a house alone, and that no house of the nation employs, is one its people
+   *  can never take up. */
   const employs = (nation: TribeType, jobType: number): boolean => {
+    if (!systems.jobNeedsWorkHouse(base.content, jobType)) return true;
     const houses = base.content.buildings.filter((house) =>
       house.workers.some((slot) => slot.jobType === jobType),
     );

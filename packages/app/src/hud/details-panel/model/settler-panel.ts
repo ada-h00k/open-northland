@@ -340,7 +340,8 @@ export function settlerPanelModel(
   return {
     ...base,
     rename: isRenamable(ent) ? { given: givenNameOf(ent) } : null,
-    workplace: role === 'worker' ? workplaceRow(ctx, ent, work.place, control, workArea !== null) : null,
+    workplace:
+      role === 'worker' ? workplaceRow(ctx, snapshot, ent, work.place, control, workArea !== null) : null,
     workArea,
     buildRun: buildRunOf(comps),
     home: homeRow(ctx, snapshot, ent, role, control),

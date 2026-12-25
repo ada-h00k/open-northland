@@ -13,6 +13,7 @@ import {
   isFemale,
   isMarrying,
   marriageOf,
+  ownerPlayerOf,
   type PostFlagTrade,
   residenceHomeOf,
   type SnapshotEntity,
@@ -21,6 +22,7 @@ import {
   workFlagOf,
   workplaceOf,
 } from '@open-northland/world/game/snapshot/index';
+import { ownedBuildingsOfType } from './building.js';
 import type { UnitPanelModelContext } from './context.js';
 import type { SettlerPlace } from './settler-work.js';
 
@@ -97,20 +99,26 @@ export interface SettlerFamilyModel {
 
 /**
  * The Workplace row of a worker, or null when there is none to show: a trade no workplace employs
- * (the scout) has no row while it holds no post. Remove releases a building post only; a pinned site
- * and a lesson are left to the action ring. With `postFlag`, the post takes a flag of its own in the
- * Area row, so this row's pick only changes the post.
+ * (the scout) has no row while it holds no post, nor has a trader of a seat without a market. Remove
+ * releases a building post only; a pinned site and a lesson are left to the action ring. With `postFlag`,
+ * the post takes a flag of its own in the Area row, so this row's pick only changes the post.
  */
 export function workplaceRow(
   ctx: UnitPanelModelContext,
+  snapshot: WorldSnapshot,
   ent: SnapshotEntity,
   place: SettlerPlace | null,
   control: SeatControl,
   postFlag: boolean,
 ): SettlerWorkplaceRow | null {
   const jobType = settlerJobType(ent);
-  const employed = ctx.buildings.some((building) =>
-    building.workers.some((slot) => slot.jobType === jobType),
+  const owner = ownerPlayerOf(ent);
+  const stands = (type: number): boolean =>
+    owner !== undefined && ownedBuildingsOfType(snapshot, owner, type).length > 0;
+  const employed = ctx.buildings.some(
+    (building) =>
+      building.workers.some((slot) => slot.jobType === jobType) &&
+      (building.market === undefined || stands(building.typeId)),
   );
   const flagTrade = jobType !== undefined && ctx.usesWorkFlag?.(jobType) === true;
   if (place === null && !employed && !flagTrade) return null;

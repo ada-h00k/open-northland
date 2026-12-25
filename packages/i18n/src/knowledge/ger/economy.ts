@@ -579,7 +579,7 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            'Einen Karren nehmen nur ein Träger mit Arbeitsplatz und der [[job:trader|Händler]].',
+            'Einen Karren nehmen nur ein Träger mit Arbeitsplatz und ein [[job:trader|Händler]], der nicht im Basar arbeitet.',
             'Der Karren muss dir gehören, frei sein und auf derselben Landmasse stehen.',
             'Ist auf dem Karren noch Platz, sammelt ein Lagerträger weiter, auch andere Waren: die Haufen in seinem Sammelgebiet, den nächsten zuerst, dann Haufen und Werkstätten im Umkreis von {{haul.cartTopUp}} Hexfeldern. Er nimmt nur mit, wofür sein Lager Platz hat.',
             'Ein Werkstattträger mit Karren bringt in einer Rundfahrt die fertigen Waren weg und die fehlenden Rohstoffe zurück, mehrere Sorten auf einmal. Hat eine Quelle zu wenig, fährt er zur nächsten weiter. Steht die Werkstatt still und wartet auf die Ladung, liefert er sie zuerst ab.',
@@ -1044,7 +1044,7 @@ export const ECONOMY: ArticleGroup = {
             'Alle deine Basare teilen sich die Preise. Jedes verkaufte Stück senkt den Preis der Ware, jedes gekaufte hebt ihn. Handelst du nicht mehr damit, kehrt der Preis zum üblichen zurück: Nach {{market.recovery}} ist noch etwa ein Drittel des Unterschieds übrig.',
             'Die Händler verkaufen nicht unter {{market.floorPct}}% des üblichen Preises und kaufen nicht über {{market.ceilingPct}}%. Am meisten bringt es, mehrere verschiedene Waren zugleich zu verkaufen.',
             'Jedes Geschäft ist ein kurzes Gespräch mit jemandem in der Nähe und hebt auch dessen Soziale Motivation. Dieselbe Person sprechen die Händler höchstens einmal in {{market.customerRest}} an. Ohne Kundschaft schließt ein Händler allein ab, aber viel langsamer, daher verdient ein Basar an einem belebten Ort am meisten.',
-            'Der Basar lässt das Lagerminimum in den Lagern. Ein Händler des Basars fährt keine Routen.',
+            'Der Basar lässt das Lagerminimum in den Lagern und nimmt nichts aus Lagern, die ein Verbündeter mit dir teilt. Ein Händler des Basars fährt keine Routen.',
           ],
         },
       ],

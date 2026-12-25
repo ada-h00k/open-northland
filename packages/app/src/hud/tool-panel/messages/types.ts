@@ -117,7 +117,8 @@ export interface MessageTechnology {
  *  (`noInputSource`), or that only a trade gathers and nobody gathers (`noCollector`, `noHunter`,
  *  `noFisher`), or only out of signpost reach; a product no store takes, or only stores out of reach;
  *  products set the seat cannot make yet; a breeder with no animals (`noLivestock`) or one short of a
- *  grown pair (`tooFewLivestock`); a market with no good set to trade (`marketNoOrders`); or a gate the diagnosis cannot name. */
+ *  grown pair (`tooFewLivestock`); a market with no good set to trade (`marketNoOrders`); or a gate the
+ *  diagnosis cannot name. */
 export type ProductionStallReason =
   | 'noInputSource'
   | 'noCollector'

@@ -1059,7 +1059,7 @@ export const enContent = {
     bazaar: {
       title: 'Saracen bazaar',
       summary:
-        'Three merchants chat up the people in front of the stalls, sell the wood, clay, stone and spices the carriers bring and buy iron and gold with the takings.',
+        'Three merchants chat up the people in front of the stalls, sell the wood, clay, stone, spices, crockery and shoes the carriers bring and buy iron and gold with the takings.',
     },
     'bazaar-computer': {
       title: "The computer's bazaar",

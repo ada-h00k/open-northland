@@ -116,7 +116,8 @@ function tradesWithPosts(content: ContentSet): ReadonlySet<number> {
  * partner skip soldiers and heroes, no children counts the women, no weapon the soldiers. The worn
  * lacks ask only a man whose equipment may change (the sim's `mayChangeEquipment`), so a woman and a
  * hero lack no shoes, tool, weapon or mead. Two are this project's own: no post is a worker whose trade
- * a workplace employs, standing at none and tied to no work flag; no mead is such a man with a job and
+ * a workplace employs, standing at none and tied to no work flag, a trader aside, who plies his routes without
+ * one; no mead is such a man with a job and
  * no bottle, the people the assistant's mead grant reaches. Approximation: the sim tracks a couple's
  * one growing child, so "no children" means none growing now, not a family history.
  */
@@ -136,6 +137,7 @@ function lacksOf(
     kind === 'worker' &&
     jobType !== null &&
     tradesWithPosts(ctx.content).has(jobType) &&
+    !systems.isTraderJob(ctx.content, jobType) &&
     workplaceOf(ent) === undefined &&
     workFlagOf(ent) === undefined
   ) {

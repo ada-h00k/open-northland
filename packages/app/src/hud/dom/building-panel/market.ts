@@ -224,9 +224,13 @@ export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
     },
     fit(overflow): void {
       list.style.maxHeight = `${Math.max(LINES_LEAST * LINE_PX, list.clientHeight - overflow)}px`;
+      list.classList.add('on-market-list--squeezed');
+      setStyleVar(list, '--scrollbar', `${list.offsetWidth - list.clientWidth}px`);
     },
     unfit(): void {
       list.style.removeProperty('max-height');
+      list.classList.remove('on-market-list--squeezed');
+      setStyleVar(list, '--scrollbar', '0px');
     },
   };
 }

@@ -87,7 +87,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             '[[job:carrier|搬运工]]积累“搬运”。工作不会变快，但运送{{exp.carrierTrader}}次解锁[[job:trader|商人]]。',
-            '商人每卸1份积累“贸易”，但“贸易”没有任何效果。',
+            '商人每卸1份、在集市每成交一笔都积累“贸易”，但“贸易”没有任何效果。',
             '[[job:priest|祭司]]的经验不影响赐福，只在[[building:work_pyramid|赛特金字塔]]里有用：经验丰富的祭司用同样的油能得到更多[[good:wrath_of_set|赛特之怒]]。',
             '[[job:scout|侦察兵]]、[[job:woman|妇女]]和儿童不积累经验。',
             '种植、浇水、[[building:school|学校]]和[[building:barracks|兵营]]的训练都不给经验。用金币操练会给战斗经验：[[article:exp-combat|战斗经验]]。例外是在拜占庭人的学校精进职业：[[article:trades|职业与学校]]。',

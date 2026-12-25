@@ -285,9 +285,9 @@ function raiseDying(raiser: MessageRaiser, e: SnapshotEntity): void {
  * A settler that held a workplace once and holds none now, with no flag yard standing in for it: what a
  * razed or released post leaves behind. Reading the loss rather than the bare absence keeps the note off
  * everyone no workplace ever employed, since the sim stamps every grown woman and civilian with a trade.
- * A merchant of a razed market who took up a trade route has his work. Approximation: the original raises this from a task that went looking for a work
- * point and found none. One note per settler, so razing a whole district fills the strip with the crews
- * it put out of work.
+ * A merchant of a razed market who took up a trade route has his work. Approximation: the original raises
+ * this from a task that went looking for a work point and found none. One note per settler, so razing a
+ * whole district fills the strip with the crews it put out of work.
  */
 function lostItsWorkplace(e: SnapshotEntity, everEmployed: boolean): boolean {
   return (

@@ -74,7 +74,8 @@ export function createMarketOrders(
       for (const { deal, label, goods, rest, icons } of sides) {
         const rows = market.rows.filter((row) => row[deal]?.on === true);
         const shown = rows.slice(0, SHOWN_ORDERS);
-        write(label, deal === 'sell' ? copy.marketSell : copy.marketBuy);
+        const side = deal === 'sell' ? copy.marketSell : copy.marketBuy;
+        write(label, side);
         if (shown.length !== icons.size || shown.some((row) => !icons.has(row.goodType))) {
           const kept = shown.map((row) => [row.goodType, icons.get(row.goodType) ?? makeIcon(row)] as const);
           icons.clear();
@@ -84,7 +85,7 @@ export function createMarketOrders(
         for (const row of shown) {
           const icon = icons.get(row.goodType);
           if (icon === undefined) continue;
-          const words = `${row.label}: ${marketPriceWords(market, row, deal)}`;
+          const words = `${side}: ${row.label}\n${marketPriceWords(market, row, deal)}`;
           setAttribute(icon, 'aria-label', words);
           setTip(icon, words);
           setClass(icon, 'on-market-order--waits', row[deal]?.waits === true);

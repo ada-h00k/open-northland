@@ -42,6 +42,12 @@ describe('nation-only entries', () => {
     const base = createKnowledgeBase(noSmithy);
     expect(nationHas(base, { kind: 'job', id: 'smith' }, VIKING)).toBe(false);
     expect(nationHas(base, { kind: 'job', id: 'smith' }, FRANK)).toBe(true);
+    // A trade that also works outside a house, as a trader's, stays every nation's.
+    const travelling = createKnowledgeBase({
+      ...noSmithy,
+      jobs: noSmithy.jobs.map((job) => ({ ...job, needsWorkHouse: false })),
+    });
+    expect(nationHas(travelling, { kind: 'job', id: 'smith' }, VIKING)).toBe(true);
     // The house leads the trade it employs, ahead of what belongs to no house.
     expect(scopedWorks(base).map(({ ref }) => `${ref.kind}:${ref.id}`)).toEqual([
       'building:work_smithy_00',

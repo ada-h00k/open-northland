@@ -97,7 +97,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             'Der [[job:carrier|Träger]] sammelt Tragen. Das macht seine Arbeit nicht schneller, aber {{exp.carrierTrader}} Lieferungen schalten den [[job:trader|Händler]] frei.',
-            'Der Händler sammelt Handeln für jedes entladene Stück, aber Handeln ändert nichts.',
+            'Der Händler sammelt Handeln für jedes entladene Stück und jedes Geschäft im Basar, aber Handeln ändert nichts.',
             'Die Erfahrung eines [[job:priest|Priesters]] ändert am Segen nichts. Sie zählt nur in der [[building:work_pyramid|Pyramide des Seth]]: Ein erfahrener Priester holt aus demselben Öl mehr [[good:wrath_of_set|Zorn des Seth]] heraus.',
             '[[job:scout|Kundschafter]], [[job:woman|Frauen]] und Kinder sammeln keine Erfahrung.',
             'Säen, Gießen, [[building:school|Schule]] und die Ausbildung in der [[building:barracks|Kaserne]] bringen keine Erfahrung. Das Exerzieren für Münzen bringt Kampferfahrung: [[article:exp-combat|Kampferfahrung]]. Ausnahme ist das Verfeinern eines Berufs in der Schule der Byzantiner: [[article:trades|Berufe und Schule]].',

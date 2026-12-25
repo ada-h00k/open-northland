@@ -86,6 +86,15 @@ describe('jobRows', () => {
   });
 });
 
+it('asks no post of a trader, who plies his routes without one', () => {
+  const rowsWhere = (travels: boolean) => {
+    const index = peopleIndex({ ...content, travels: (jobType) => travels && jobType === CARRIER });
+    return jobRows(index, [person('worker', CARRIER)], [], String, (a, b) => a.localeCompare(b));
+  };
+  expect(row(rowsWhere(false), CARRIER).posts).not.toBeNull();
+  expect(row(rowsWhere(true), CARRIER).posts).toBeNull();
+});
+
 describe('nextVacancy', () => {
   it('walks the buildings with a free post by id and starts over after the last', () => {
     const vacant: JobRow = {

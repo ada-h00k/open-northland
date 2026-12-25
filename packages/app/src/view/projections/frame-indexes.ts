@@ -111,6 +111,8 @@ export const FRAME_INDEX_READERS: readonly AppFrameIndexReader[] = [
   // The settler panel's states read these per tick while a person is selected.
   { name: 'temples', read: (snapshot) => entitiesWith(snapshot, 'TempleFire') },
   { name: 'priests with oil', read: (snapshot) => entitiesWith(snapshot, 'BlessingOil') },
+  // The building panel of a market reads its owner's prices per tick.
+  { name: 'market prices', read: (snapshot) => entitiesWith(snapshot, 'MarketGluts') },
   { name: 'invulnerable seats', read: (snapshot) => entitiesWith(snapshot, 'InvulnerableSeats') },
   // The storm layer and the weather read the storms every frame, the Actions sheet the seat's pyramids.
   { name: 'sandstorms', read: (snapshot) => entitiesWith(snapshot, 'Sandstorm') },

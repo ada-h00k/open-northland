@@ -245,7 +245,7 @@ export const itContent = {
     'precision-battle': {
       title: 'Battaglia dell’amuleto della precisione',
       summary:
-        '60 guerrieri in armatura a piastre con l’amuleto della precisione, dieci per arma, contro 78 senza amuleto, tredici per arma. A est un piccolo scontro: cinque contro sette.',
+        "60 guerrieri in armatura a piastre con l'amuleto della precisione, dieci per arma, contro 78 senza amuleto, tredici per arma. A est un piccolo scontro: cinque contro sette.",
     },
     'monster-trials': {
       title: 'Prova dei mostri',
@@ -255,7 +255,7 @@ export const itContent = {
     'bow-trials': {
       title: 'Prova degli archi',
       summary:
-        '34 arene di piccole battaglie, quattro per fila. Ogni scontro lo avvii tu con un ordine al blu; il rosso resta nella sua postura predefinita. Nelle file 1-6 ogni duello d’arco compare due volte: prima i tuoi archi corti contro quelli lunghi, poi i tuoi archi lunghi contro quelli corti. Fila 1: senza armatura, tunica. Fila 2: armatura di cuoio, cotta di maglia. Fila 3: armatura di piastre, armature miste. Fila 4: veterani con 50 punti in tunica e in armatura di cuoio. Fila 5: veterani in cotta di maglia, una linea di 5 spade davanti a 10 archi in tunica. Fila 6: la linea in armatura di cuoio e in cotta di maglia. Fila 7: archi corti e lunghi in armatura di cuoio contro spade in cotta di maglia, poi spade in armatura di cuoio contro tuniche e contro nessuna armatura. Fila 8: archi corti e lunghi contro una piccola torre presidiata, poi contro una grande. Fila 9: archi corti e lunghi contro una catapulta. Ricarica la pagina per ricominciare.',
+        "34 arene di piccole battaglie, quattro per fila. Ogni scontro lo avvii tu con un ordine al blu; il rosso resta nella sua postura predefinita. Nelle file 1-6 ogni duello d'arco compare due volte: prima i tuoi archi corti contro quelli lunghi, poi i tuoi archi lunghi contro quelli corti. Fila 1: senza armatura, tunica. Fila 2: armatura di cuoio, cotta di maglia. Fila 3: armatura di piastre, armature miste. Fila 4: veterani con 50 punti in tunica e in armatura di cuoio. Fila 5: veterani in cotta di maglia, una linea di 5 spade davanti a 10 archi in tunica. Fila 6: la linea in armatura di cuoio e in cotta di maglia. Fila 7: archi corti e lunghi in armatura di cuoio contro spade in cotta di maglia, poi spade in armatura di cuoio contro tuniche e contro nessuna armatura. Fila 8: archi corti e lunghi contro una piccola torre presidiata, poi contro una grande. Fila 9: archi corti e lunghi contro una catapulta. Ricarica la pagina per ricominciare.",
     },
     'overhead-icons': {
       title: 'Icone sopra la testa',
@@ -638,7 +638,7 @@ export const itContent = {
     'vehicle-damage': {
       title: 'Veicoli danneggiati e distrutti',
       summary:
-        'Catapulte e navi con salute via via minore: gli scafi sono squarciati e fumano, le navi alla fine prendono fuoco e bruciano da sole in circa due minuti e mezzo, le catapulte fumano appena. Oltre lo stretto gli arcieri nemici finiscono una nave e una catapulta: la nave brucia e affonda, la catapulta va in pezzi in un po’ di polvere.',
+        "Catapulte e navi con salute via via minore: gli scafi sono squarciati e fumano, le navi alla fine prendono fuoco e bruciano da sole in circa due minuti e mezzo, le catapulte fumano appena. Oltre lo stretto gli arcieri nemici finiscono una nave e una catapulta: la nave brucia e affonda, la catapulta va in pezzi in un po' di polvere.",
     },
     'vehicle-ship-archers': {
       title: 'Arcieri sul ponte',
@@ -975,7 +975,7 @@ export const itContent = {
     'mushroom-regrowth': {
       title: 'Funghi che ricrescono',
       summary:
-        'Un fungo raccolto ricresce nella foresta qualche minuto dopo, e ogni raccolta ne programma uno. L’estrattore è un maestro: a ogni raccolta un secondo fungo cade a terra e lui torna a prenderlo.',
+        "Un fungo raccolto ricresce nella foresta qualche minuto dopo, e ogni raccolta ne programma uno. L'estrattore è un maestro: a ogni raccolta un secondo fungo cade a terra e lui torna a prenderlo.",
     },
     chests: {
       title: 'Casse e documenti',
@@ -1000,7 +1000,7 @@ export const itContent = {
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        'Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all’equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c’è un fabbro senza Religione. Nella seconda fila ci sono un uomo inchiodato, uno avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce.',
+        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo inchiodato, uno avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce.",
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',
@@ -1065,12 +1065,12 @@ export const itContent = {
     bazaar: {
       title: 'Bazar dei Saraceni',
       summary:
-        'Tre mercanti fermano la gente davanti alle bancarelle, vendono il legno, la creta, la pietra e le spezie portati dai trasportatori e con il guadagno comprano ferro e oro.',
+        "Tre mercanti fermano la gente davanti alle bancarelle, vendono il legno, l'argilla, la pietra, le spezie, il vasellame e le scarpe portati dai trasportatori e con il guadagno comprano ferro e oro.",
     },
     'bazaar-computer': {
       title: 'Il bazar del computer',
       summary:
-        'Questo insediamento saraceno è guidato dal computer: manda mercanti e trasportatori al bazar, vende il cuoio e la lana in eccesso e compra la creta e la pietra che mancano.',
+        "Questo insediamento saraceno è guidato dal computer: manda mercanti e trasportatori al bazar, vende il cuoio e la lana in eccesso e compra l'argilla e la pietra che mancano.",
     },
     'store-priority': {
       title: 'Priorità del magazzino',
@@ -1380,7 +1380,7 @@ export const itContent = {
     'coin-drill': {
       title: 'Esercitazione a monete',
       summary:
-        'Uno spadaccino, un lanciere e un arciere si esercitano in una caserma con sei monete. Ogni moneta compra un turno di esercitazione dentro e, alla sua fine, punti di esperienza in combattimento. Spadaccino e arciere si esercitano fino al limite, il lanciere, che parte già vicino, ha bisogno di una moneta. La sesta moneta resta, perché non c’è più nessuno sotto il limite.',
+        "Uno spadaccino, un lanciere e un arciere si esercitano in una caserma con sei monete. Ogni moneta compra un turno di esercitazione dentro e, alla sua fine, punti di esperienza in combattimento. Spadaccino e arciere si esercitano fino al limite, il lanciere, che parte già vicino, ha bisogno di una moneta. La sesta moneta resta, perché non c'è più nessuno sotto il limite.",
     },
     armor: {
       title: 'Parata delle armature',

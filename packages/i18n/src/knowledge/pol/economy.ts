@@ -573,7 +573,7 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            'Wóz weźmie tylko Tragarz, który ma miejsce pracy, i [[job:trader|Kupiec]].',
+            'Wóz weźmie tylko Tragarz, który ma miejsce pracy, i [[job:trader|Kupiec]], który nie pracuje na Bazarze.',
             'Wóz musi być twój, wolny i stać na tym samym lądzie.',
             'Tragarz magazynu, któremu zostało miejsce na wozie, zbiera dalej, także inne towary: stosy w swoim obszarze zbierania, od najbliższego, potem stosy i warsztaty w promieniu {{haul.cartTopUp}} hexów. Bierze tylko to, na co jego magazyn ma miejsce.',
             'Tragarz warsztatu z wozem w jednym kursie wywozi gotowe towary i przywozi brakujące surowce, kilka rodzajów naraz. Gdy w jednym miejscu jest ich za mało, jedzie po resztę do następnego. Gdy warsztat stoi i czeka na ładunek, najpierw go dowozi.',
@@ -1041,7 +1041,7 @@ export const ECONOMY: ArticleGroup = {
             'Ceny są wspólne dla wszystkich twoich Bazarów. Każda sprzedana sztuka obniża cenę towaru, a każda kupiona podnosi. Gdy przestaniesz nim handlować, cena wraca do zwykłej: po {{market.recovery}} różnica jest mniej więcej trzy razy mniejsza.',
             'Kupcy nie sprzedają poniżej {{market.floorPct}}% zwykłej ceny i nie kupują powyżej {{market.ceilingPct}}%. Najwięcej zarobisz, sprzedając kilka różnych towarów naraz.',
             'Każda transakcja to krótka rozmowa z kimś w pobliżu, która poprawia rozmówcy Towarzystwo. Tę samą osobę Kupcy zaczepiają najwyżej raz na {{market.customerRest}}. Bez klientów Kupiec dobija targu sam, ale znacznie wolniej, więc Bazar najlepiej zarabia w ruchliwym miejscu.',
-            'Bazar nie zabiera towaru poniżej minimum w magazynach. Kupiec z Bazaru nie jeździ na trasy.',
+            'Bazar nie zabiera towaru poniżej minimum w magazynach ani niczego z magazynów, które udostępnił ci sojusznik. Kupiec z Bazaru nie jeździ na trasy.',
           ],
         },
       ],
