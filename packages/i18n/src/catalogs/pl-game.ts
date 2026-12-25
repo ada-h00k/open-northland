@@ -808,6 +808,7 @@ export const plGame = {
         noBlessingOil: 'Brakuje oliwy do błogosławienia',
         marketNoOrders: 'Brak towarów wybranych do sprzedaży i kupna',
         marketQuiet: 'Czeka na towar albo lepszą cenę',
+        marketPurseFull: 'Pełna wartość handlu. Do dalszej sprzedaży potrzebne kupno',
         noGame: 'Brak wolnej zwierzyny w terenie łowieckim',
         noConstructionSite: 'Brak placu budowy',
         constructionShort: 'Budowy czekają na: {goods}',

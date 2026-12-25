@@ -4,7 +4,7 @@ import { ONE } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { expect, it } from 'vitest';
 import { vehicleRow } from '../../../../src/hud/details-panel/model/settler-vehicle.js';
-import { sandboxCtx, snapshotOf } from '../../../support/sandbox.js';
+import { buildingEntity, sandboxCtx, snapshotOf } from '../../../support/sandbox.js';
 
 const TRADER = 1;
 const SHIP = 2;
@@ -45,4 +45,39 @@ it('shows a ship the trader rides but has not pinned, with its remove', () => {
   const row = rowOf(false);
   expect(row?.target?.id).toBe(SHIP);
   expect(row?.remove).toBe(true);
+});
+
+it('offers a trader a vehicle until he is posted at a market', () => {
+  const MARKET_HOUSE = 4;
+  const base = sandboxCtx();
+  const [house] = base.buildings;
+  if (house === undefined) throw new Error('no building in the sandbox content');
+  const market = {
+    purse: 100,
+    buyPct: 125,
+    sellFloorPct: 40,
+    buyCeilingPct: 250,
+    recoverySeconds: 600,
+    goods: [{ goodType: 1, value: 20, depth: 60 }],
+  };
+  const ctx = { ...base, buildings: [{ ...house, market }] };
+  const row = (components: Record<string, unknown>) => {
+    const trader = {
+      id: TRADER,
+      components: {
+        Settler: { tribe: 1, jobType: JOB_TRADER },
+        Owner: { player: HUMAN_PLAYER },
+        ...components,
+      },
+    };
+    return vehicleRow(
+      ctx,
+      snapshotOf([trader, buildingEntity(MARKET_HOUSE, house.typeId)]),
+      trader,
+      'worker',
+      true,
+    );
+  };
+  expect(row({})?.target).toBeNull();
+  expect(row({ JobAssignment: { workplace: MARKET_HOUSE } })).toBeNull();
 });

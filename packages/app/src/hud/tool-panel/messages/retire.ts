@@ -86,7 +86,7 @@ function isIdleNoteOver(
     const reason = idleReasons?.(e.id);
     return reason !== undefined && idleNoteType(reason) !== m.type;
   }
-  return workplaceOf(e) !== undefined || workFlagOf(e) !== undefined;
+  return workplaceOf(e) !== undefined || workFlagOf(e) !== undefined || e.components.TradeRoute !== undefined;
 }
 
 /** Someone aboard to work a vehicle's wanted amounts: the sim's cargo rule also counts a seated loader,

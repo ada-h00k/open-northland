@@ -6,6 +6,7 @@ import {
   num,
   ridesPinnedShip,
   type SnapshotEntity,
+  workplaceOf,
 } from '@open-northland/world/game/snapshot/index';
 import { type Comp, holdLoadLine, isCarrierJob, type UnitPanelModelContext } from './context.js';
 import type { SeatControl, SettlerRole } from './settler-household.js';
@@ -43,6 +44,14 @@ function takesVehicle(ctx: UnitPanelModelContext, jobType: number): boolean {
   );
 }
 
+/** Whether the person's post is a house that runs a market. */
+function postedAtMarket(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: SnapshotEntity): boolean {
+  const post = workplaceOf(ent);
+  const house = post === undefined ? undefined : entityById(snapshot, post);
+  const typeId = num((house?.components.Building as Comp | undefined)?.buildingType);
+  return ctx.buildings.some((def) => def.typeId === typeId && def.market !== undefined);
+}
+
 /** `puller` is the person with the cart in hand: what it carries rides in the cart and counts as its load. */
 function holdLine(
   ctx: UnitPanelModelContext,
@@ -60,7 +69,8 @@ function holdLine(
   return holdLoadLine(ctx, title, goods);
 }
 
-/** The Vehicle row of an own grown person of a vehicle trade, else null. `Rider` names the vehicle from
+/** The Vehicle row of an own grown person of a vehicle trade, else null; none for a merchant of a market, who
+ *  takes no cart. `Rider` names the vehicle from
  *  the attach on, while the person still walks to its door, and `HaulingCart` the cart a posted carrier
  *  or a trader pulls or walks to take. A trader aboard its pinned ship shows its cart, the ship having its
  *  own row in the Trade section, and no remove: the order would act on the ship. */
@@ -79,6 +89,8 @@ export function vehicleRow(
     ? undefined
     : num((ent.components.Rider as { vehicle?: unknown } | undefined)?.vehicle);
   const riding = rides ?? num(held?.vehicle);
+  if (riding === undefined && ctx.isTraderJob?.(jobType) === true && postedAtMarket(ctx, snapshot, ent))
+    return null;
   const vehicle = riding === undefined ? undefined : entityById(snapshot, riding);
   const puller = held?.taken === true ? ent : undefined;
   const typeId = num((vehicle?.components.Vehicle as Comp | undefined)?.vehicleType);

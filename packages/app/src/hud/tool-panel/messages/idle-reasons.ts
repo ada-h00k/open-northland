@@ -43,6 +43,7 @@ export function idleReasonOf(status: WorkStatus | undefined): IdleReason | null 
     case 'noBlessingOil':
     case 'marketNoOrders':
     case 'marketQuiet':
+    case 'marketPurseFull':
     case 'waitingInput':
     case 'herdNotReady':
     case 'outputFull':

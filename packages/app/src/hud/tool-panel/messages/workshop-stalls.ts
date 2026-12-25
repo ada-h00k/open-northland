@@ -126,6 +126,7 @@ export function stallOf(status: WorkStatus): ProductionStall | null {
       return status.reason === 'productionGate' ? { reason: 'unknown', goodType: null } : null;
     // A market waiting for goods or prices trades on by itself.
     case 'marketQuiet':
+    case 'marketPurseFull':
     // A gatherer's, a hunter's, a builder's, a carrier's or a priest's reasons, and no blocker at all.
     case 'stormCharged':
     case 'nothingSelected':

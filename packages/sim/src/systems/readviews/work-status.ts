@@ -34,7 +34,7 @@ import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../ec
 import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
 import { holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
-import { marketHasDeal } from '../market/index.js';
+import { marketHasDeal, marketPurseFull } from '../market/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';
 import { strandedWorkplaceDoor } from '../settlers/drives/cut-off.js';
@@ -124,6 +124,9 @@ export type WorkStatus =
   /** A market merchant with nothing to deal: no good on sale on the shelf at a price worth it, and too
    *  little trade value for a purchase. */
   | { readonly kind: 'marketQuiet' }
+  /** A market merchant with goods on sale and no room for the trade value they bring, until a purchase
+   *  spends some. */
+  | { readonly kind: 'marketPurseFull' }
   /** A builder with no unfinished site on its side to work. */
   | { readonly kind: 'noConstructionSite' }
   /** A builder whose side's building sites wait for goods no store of the side holds. */
@@ -209,7 +212,8 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
     return { kind: 'unknown', reason: 'unsupportedWorkplace' };
   if (marketOf(world, ctx, workplace) !== undefined) {
     if (marketDealsOf(world, workplace).length === 0) return { kind: 'marketNoOrders' };
-    return marketHasDeal(world, ctx, workplace) ? undefined : { kind: 'marketQuiet' };
+    if (marketHasDeal(world, ctx, workplace)) return undefined;
+    return { kind: marketPurseFull(world, ctx, workplace) ? 'marketPurseFull' : 'marketQuiet' };
   }
   const recipes = recipesByProductOf(world, ctx, workplace);
   if (recipes === undefined) return { kind: 'unknown', reason: 'unsupportedWorkplace' };

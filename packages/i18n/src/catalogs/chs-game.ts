@@ -768,6 +768,7 @@ export const chsGame = {
         noBlessingOil: '没有赐福用的油',
         marketNoOrders: '没有选定要出售或购买的物资',
         marketQuiet: '等待物资或更好的价格',
+        marketPurseFull: '贸易价值已满，购入物资后才能继续出售',
         noGame: '猎场中没有可猎的猎物',
         noConstructionSite: '没有工地',
         constructionShort: '工地正在等待：{goods}',

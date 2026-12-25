@@ -4,12 +4,17 @@ import {
   Chat,
   CurrentAtomic,
   GLUT_PER_UNIT,
+  JobAssignment,
   MarketTrade,
   marketGlutOf,
   needsEnabled,
   Owner,
+  Rider,
+  Settler,
   SettlerNeeds,
   Stockpile,
+  SupplyRun,
+  setStockAmount,
   TradeRoute,
   writeMarketGlut,
 } from '../../../src/components/index.js';
@@ -29,7 +34,10 @@ import {
   marketBuys,
   marketPricePct,
   marketSellPrice,
+  setMarketDeal,
 } from '../../../src/systems/market/index.js';
+import { workshopWorkforce } from '../../../src/systems/stores/workshop-workforce.js';
+import { createVehicle } from '../../../src/systems/vehicles/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { buildingAt, grassMap, settlerAt, WOOD } from '../economy/production/producer-supply/support.js';
@@ -52,6 +60,7 @@ const MARKET_Y = 2;
 const BAZAAR = 95;
 const TRADER = 95;
 const TRADER_TRACK = 95;
+const HANDCART = 1;
 const SHELF = 10;
 /** The dear good of the fixture's market; the warehouse shelves it too. */
 const DEAR = HONEY;
@@ -76,10 +85,25 @@ function marketContent(): ContentSet {
   return parseContentSet(
     withLooks({
       ...base,
+      // A tribe with a technology table keeps its settlers' bindings between reads, as every real one does.
+      tribes: base.tribes.map((tribe) => ({ ...tribe, technology: { houses: [] } })),
       jobs: [...base.jobs, { typeId: TRADER, id: 'trader' }],
       jobExperience: [
         ...base.jobExperience,
         { typeId: TRADER_TRACK, id: 'trader_general', jobType: TRADER, experienceFactor: 100 },
+      ],
+      vehicles: [
+        {
+          typeId: HANDCART,
+          id: 'handcart',
+          jobId: CARRIER,
+          stockSlots: 15,
+          logicSize: 0,
+          cargoGoods: [WOOD],
+          passengerJobs: [CARRIER, TRADER],
+          commanderJob: TRADER,
+          hitpoints: 1000,
+        },
       ],
       buildings: [
         ...base.buildings,
@@ -225,6 +249,42 @@ describe('a staffed market', () => {
     expect(unitsIn(place.sim, place.warehouse, WOOD)).toBe(SHELF);
   });
 
+  it('counts a load on its way again once its good is back on sale', () => {
+    const place = town({ merchants: MERCHANTS, porter: false, wood: 60 });
+    const { sim, bazaar, merchants } = place;
+    const inbound = () => {
+      const workforce = workshopWorkforce(sim.world, ctxOf(sim));
+      workforce.shelveInbound(bazaar);
+      return workforce.incomingOf(bazaar, WOOD);
+    };
+    const setWood = (deal: 'sell' | 'none') =>
+      setMarketDeal(sim.world, ctxOf(sim), { kind: 'setMarketDeal', building: bazaar, goodType: WOOD, deal });
+    const fetching = () => merchants.some((e) => sim.world.tryGet(e, SupplyRun)?.goodType === WOOD);
+    order(place, WOOD, 'sell');
+    for (let t = 0; t < TRADING_TICKS && !fetching(); t++) sim.step();
+    expect(fetching()).toBe(true);
+    const underway = inbound();
+    expect(underway).toBeGreaterThan(0);
+    // The good back on sale before the carrying merchant's own state changes, as between two of his steps.
+    setWood('none');
+    expect(inbound()).toBe(0);
+    setWood('sell');
+    expect(inbound()).toBe(underway);
+    expect(sim.world.verifyCaches()).toEqual([]);
+  });
+
+  it('has a merchant clear a full shelf of what it buys when it has no carrier', () => {
+    const place = town({ porter: false, wood: 60 });
+    const { sim, bazaar, warehouse } = place;
+    order(place, WOOD, 'sell');
+    order(place, DEAR, 'buy');
+    sim.world.mut(bazaar, MarketTrade).value = MARKET.purse;
+    setStockAmount(sim.world, bazaar, DEAR, SHELF);
+    for (let t = 0; t < TRADING_TICKS && unitsIn(sim, bazaar, DEAR) === SHELF; t++) sim.step();
+    expect(unitsIn(sim, bazaar, DEAR)).toBeLessThan(SHELF);
+    expect(unitsIn(sim, warehouse, WOOD)).toBe(60);
+  });
+
   it('does not trade without orders', () => {
     const place = town({ merchants: 2, wood: 20 });
     place.sim.run(TRADING_TICKS);
@@ -275,6 +335,44 @@ describe('a merchant', () => {
     sim.enqueue(playerCommand(PLAYER, { kind: 'attachTradeHouse', entity: trader, house: warehouse }));
     sim.step();
     expect(sim.world.has(trader, TradeRoute)).toBe(false);
+  });
+});
+
+describe('a cart offered to a merchant', () => {
+  it('leaves him at his stall, where a trader with no post would pull it', () => {
+    const place = town({ merchants: 1 });
+    const { sim, bazaar, merchants } = place;
+    const [merchant] = merchants as [Entity];
+    const trader = owned(sim, settlerAt(sim, 2, MARKET_Y, TRADER));
+    const cart = createVehicle(sim.world, ctxOf(sim), {
+      vehicleType: HANDCART,
+      x: 2 * MARKET_X,
+      y: 0,
+      tribe: sim.world.get(merchant, Settler).tribe,
+      owner: PLAYER,
+    });
+    if (cart === null) throw new Error('no handcart in the fixture');
+    expect(sim.canAttachToVehicle(trader, cart)).toBe(true);
+    expect(sim.canAttachToVehicle(merchant, cart)).toBe(false);
+    sim.enqueue(playerCommand(PLAYER, { kind: 'attachToVehicle', entity: merchant, vehicle: cart }));
+    sim.step();
+    expect(sim.world.has(merchant, Rider)).toBe(false);
+    expect(sim.world.get(merchant, JobAssignment).workplace).toBe(bazaar);
+  });
+});
+
+describe('the status of a merchant', () => {
+  it('tells a full purse from a wait for goods or prices', () => {
+    const place = town({ porter: false, shelf: SHELF });
+    const { sim, bazaar, merchants } = place;
+    const [merchant] = merchants as [Entity];
+    expect(sim.workStatus(merchant)).toEqual({ kind: 'marketNoOrders' });
+    order(place, WOOD, 'sell');
+    expect(sim.workStatus(merchant)).toBeUndefined();
+    sim.world.mut(bazaar, MarketTrade).value = MARKET.purse;
+    expect(sim.workStatus(merchant)).toEqual({ kind: 'marketPurseFull' });
+    setStockAmount(sim.world, bazaar, WOOD, 0);
+    expect(sim.workStatus(merchant)).toEqual({ kind: 'marketQuiet' });
   });
 });
 

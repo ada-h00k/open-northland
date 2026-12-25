@@ -41,6 +41,7 @@ import { recordAiOrder } from '../orders/ai-lifecycle.js';
 import { anchorAtFeet } from '../orders/combat.js';
 import { isPersonOrderable } from '../orders/guards.js';
 import { sendUnit } from '../orders/movement.js';
+import { isMerchant } from '../readviews/jobs.js';
 import { personJobOf } from '../readviews/people/stage.js';
 import { isShipVehicle } from '../readviews/vehicles.js';
 import { atomicHoldsSettler } from '../settlers/atomics/busy.js';
@@ -51,6 +52,7 @@ import { wakeIdle } from '../settlers/planner/idle-replan.js';
 import { endChat } from '../social/gossip/drive.js';
 import { isCarrierJob } from '../stores/workplace.js';
 import { abandonCargoRun } from './cargo.js';
+import { isCartType } from './drag.js';
 import { dropHeldGoal, endMarch, snapVehicleTarget, vacateSeat } from './movement.js';
 
 // The crew of docs/formats/VEHICLES.md "Crew": who may attach, where a rider boards and leaves, and what
@@ -59,6 +61,13 @@ import { dropHeldGoal, endMarch, snapVehicleTarget, vacateSeat } from './movemen
 /** Whether the type's `logicpassenger` list admits `jobType`; a jobless settler never rides. */
 export function passengerJobAllowed(type: VehicleType, jobType: number | null): boolean {
   return jobType !== null && type.passengerJobs.includes(jobType);
+}
+
+/** Whether `settler` may ride a vehicle of `type`: its trade is on the type's list, and it is no merchant
+ *  posted at a market turning to a cart, which would cost him his stall for a trade he does not ply. */
+function admitsRider(world: World, ctx: ContentContext, type: VehicleType, settler: Entity): boolean {
+  if (isCartType(type) && isMerchant(world, ctx.content, settler)) return false;
+  return passengerJobAllowed(type, personJobOf(world, ctx.content, settler));
 }
 
 /**
@@ -75,8 +84,7 @@ export function canAttachToVehicle(world: World, ctx: MapContext, settler: Entit
   if (state === undefined || ownerOf(world, vehicle) !== ownerOf(world, settler)) return false;
   if (world.tryGet(settler, Rider)?.vehicle === vehicle) return true;
   const type = contentIndex(ctx.content).vehicles.get(state.vehicleType);
-  if (type === undefined || !passengerJobAllowed(type, personJobOf(world, ctx.content, settler)))
-    return false;
+  if (type === undefined || !admitsRider(world, ctx, type, settler)) return false;
   return seatOpenTo(world, ctx, vehicle, settler) && doorReachable(world, ctx, settler, vehicle);
 }
 
@@ -200,7 +208,7 @@ export function attachToVehicle(
   if (current?.vehicle === vehicle) return true;
   if (current !== undefined && !detachBeforeOrder(world, ctx, e)) return false;
   const type = contentIndex(ctx.content).vehicles.get(state.vehicleType);
-  if (type === undefined || !passengerJobAllowed(type, personJobOf(world, ctx.content, e))) {
+  if (type === undefined || !admitsRider(world, ctx, type, e)) {
     refuseRider(world, ctx, e, 'cannotEnter');
     return false;
   }

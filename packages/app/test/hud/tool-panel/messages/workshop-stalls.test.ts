@@ -428,7 +428,7 @@ describe('stalled workshops', () => {
 
 describe('idle notes about soldiers', () => {
   /** The notes a settler of `job` raises over the sweeps after it lost the post it held. */
-  function afterLosingPost(job: number): number[] {
+  function afterLosingPost(job: number, since: Record<string, unknown> = {}): number[] {
     const source = createSnapshotMessageSource(LOCAL);
     const unposted = (tick: number): WorldSnapshot => {
       const snap = world(tick, { operatorJob: job, buildingType: HOME });
@@ -437,7 +437,7 @@ describe('idle notes about soldiers', () => {
         entities: snap.entities.map((e) => {
           if (e.id !== OPERATOR) return e;
           const { JobAssignment: _post, ...rest } = e.components;
-          return { ...e, components: rest };
+          return { ...e, components: { ...rest, ...since } };
         }),
       };
     };
@@ -451,9 +451,10 @@ describe('idle notes about soldiers', () => {
     return raised;
   }
 
-  it('tells of a craftsman that lost its post, never of a soldier or a trader', () => {
+  it('tells of a craftsman or a merchant that lost its post, never of a soldier or a trader on a route', () => {
     expect(afterLosingPost(JOB_POTTER)).toContain(USER_MESSAGE_TYPE.workplaceNotFound);
     expect(afterLosingPost(JOB_SOLDIER)).toEqual([]);
-    expect(afterLosingPost(JOB_TRADER)).toEqual([]);
+    expect(afterLosingPost(JOB_TRADER)).toContain(USER_MESSAGE_TYPE.workplaceNotFound);
+    expect(afterLosingPost(JOB_TRADER, { TradeRoute: { stops: [] } })).toEqual([]);
   });
 });

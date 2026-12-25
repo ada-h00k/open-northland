@@ -830,6 +830,7 @@ export const itGame = {
         noBlessingOil: "Manca l'olio per benedire",
         marketNoOrders: 'Nessuna merce scelta da vendere o comprare',
         marketQuiet: 'In attesa di merce o di un prezzo migliore',
+        marketPurseFull: 'Valore di scambio al massimo. Un acquisto libera spazio per altre vendite',
         noGame: 'Nessuna preda libera nel territorio di caccia',
         noConstructionSite: 'Nessun cantiere',
         constructionShort: 'I cantieri attendono: {goods}',

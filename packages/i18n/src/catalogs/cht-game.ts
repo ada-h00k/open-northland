@@ -768,6 +768,7 @@ export const chtGame = {
         noBlessingOil: '沒有賜福用的油',
         marketNoOrders: '沒有選定要出售或購買的貨物',
         marketQuiet: '等待貨物或更好的價格',
+        marketPurseFull: '貿易價值已滿，購入貨物後才能繼續出售',
         noGame: '獵場中沒有未被盯上的獵物',
         noConstructionSite: '沒有工地',
         constructionShort: '工地正在等待：{goods}',

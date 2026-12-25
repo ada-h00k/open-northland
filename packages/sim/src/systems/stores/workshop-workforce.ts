@@ -3,6 +3,7 @@ import {
   Carrying,
   Chat,
   JobAssignment,
+  MarketTrade,
   PathRequest,
   PickupClaim,
   Position,
@@ -97,8 +98,14 @@ const SETTLER_MEMBERSHIP: readonly Component<unknown>[] = [
   PickupClaim,
 ];
 const SETTLER_VALUES: readonly Component<unknown>[] = [Chat, PathRequest, Carrying, SupplyRun, PickupClaim];
-const WORKPLACE_MEMBERSHIP: readonly Component<unknown>[] = [Building, UnderConstruction, Position];
-const WORKPLACE_VALUES: readonly Component<unknown>[] = [Building];
+// A market's orders name the goods its loads may bring.
+const WORKPLACE_MEMBERSHIP: readonly Component<unknown>[] = [
+  Building,
+  UnderConstruction,
+  Position,
+  MarketTrade,
+];
+const WORKPLACE_VALUES: readonly Component<unknown>[] = [Building, MarketTrade];
 // Everything sourceHolds reads on a pickup source.
 const SOURCE_MEMBERSHIP: readonly Component<unknown>[] = [Stockpile, Upgrading, UnderConstruction, Building];
 const SOURCE_VALUES: readonly Component<unknown>[] = [Stockpile, Upgrading, Building];

@@ -1,6 +1,7 @@
 import type { ContentSet } from '@open-northland/data';
 import {
   Building,
+  MarketTrade,
   Owner,
   ownerOf,
   Position,
@@ -60,8 +61,17 @@ export class FoodSources {
     this.captures = new JournaledCaptures<SourceNode>(
       world,
       {
-        membership: [Stockpile, Position, Building, Upgrading, UnderConstruction, Owner, StoreSharing],
-        values: [Stockpile, Building, Upgrading, Owner, StoreSharing],
+        membership: [
+          Stockpile,
+          Position,
+          Building,
+          Upgrading,
+          UnderConstruction,
+          Owner,
+          StoreSharing,
+          MarketTrade,
+        ],
+        values: [Stockpile, Building, Upgrading, Owner, StoreSharing, MarketTrade],
       },
       () => world.canonicalQuery(Stockpile, Position),
       {

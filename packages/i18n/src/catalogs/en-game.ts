@@ -825,6 +825,7 @@ export const enGame = {
         noBlessingOil: 'No oil to bless with',
         marketNoOrders: 'No good chosen to sell or buy',
         marketQuiet: 'Waiting for goods or a better price',
+        marketPurseFull: 'Trade value full. Buying makes room for more sales',
         noGame: 'No free prey in the hunting ground',
         noConstructionSite: 'No construction site',
         constructionShort: 'Sites wait for: {goods}',

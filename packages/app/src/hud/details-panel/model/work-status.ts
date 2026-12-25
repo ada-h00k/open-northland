@@ -71,6 +71,7 @@ export function workStatusDetail(ctx: UnitPanelModelContext, status: SettlerWork
     case 'noBlessingOil':
     case 'marketNoOrders':
     case 'marketQuiet':
+    case 'marketPurseFull':
     case 'noGame':
     case 'gameOutOfReach':
     case 'noConstructionSite':

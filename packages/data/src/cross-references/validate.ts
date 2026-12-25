@@ -152,7 +152,8 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
 const PERCENT = 100;
 
 /** A market trades what its house shelves, runs no craft beside it, and holds enough trade value to pay for
- *  a unit of its dearest good at the highest price: below that the merchants would save for it for ever. */
+ *  a unit of its dearest good at the highest price: below that the merchants would save for it for ever. No
+ *  good may earn trade value by going back and forth. */
 function checkMarket({ id, market, recipes, stock }: ContentSet['buildings'][number]): string[] {
   if (market === undefined) return [];
   const errors: string[] = [];
@@ -168,6 +169,11 @@ function checkMarket({ id, market, recipes, stock }: ContentSet['buildings'][num
       errors.push(
         `building "${id}" holds ${market.purse} trade value, below ${dearest} for goodType ${good.goodType}`,
       );
+    // Bought at `h` units held and sold back at `h - 1`, a unit earns once h falls below buyPct over the
+    // cut; the ceiling, compared in whole percent, stops buying at depth * 100 / (ceiling + 1).
+    const cut = market.buyPct - PERCENT;
+    if (good.depth * PERCENT * cut < market.buyPct * (market.buyCeilingPct + 1))
+      errors.push(`building "${id}" sells goodType ${good.goodType} back dearer than it bought it`);
   }
   return errors;
 }

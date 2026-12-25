@@ -83,6 +83,32 @@ function nextPurchase(world: World, ctx: ContentContext, house: Entity, market: 
   return best;
 }
 
+/** The goods set to buy whose shelf in `house` is full, so no more of them is bought until one leaves. */
+export function fullPurchaseShelves(world: World, ctx: ContentContext, house: Entity): readonly number[] {
+  const market = marketOf(world, ctx, house);
+  if (market === undefined) return [];
+  return dealtGoods(market, marketDealsOf(world, house), 'buy')
+    .map((good) => good.goodType)
+    .filter((good) => stockedAt(world, house, good) + DEAL_UNITS > stockCapacity(world, ctx, house, good));
+}
+
+/** Whether a good on sale lies on the shelf at a fair price and only the trade value `house` may still
+ *  hold keeps it there. */
+export function marketPurseFull(world: World, ctx: ContentContext, house: Entity): boolean {
+  const market = marketOf(world, ctx, house);
+  if (market === undefined) return false;
+  const player = ownerOf(world, house);
+  const room = market.purse - tradeValueOf(world, house);
+  return dealtGoods(market, marketDealsOf(world, house), 'sell').some((good) => {
+    const glut = marketGlutOf(world, player, good.goodType);
+    return (
+      stockedAt(world, house, good.goodType) >= DEAL_UNITS &&
+      marketSells(market, good, glut) &&
+      marketSellPrice(good, glut) > room
+    );
+  });
+}
+
 /** Whether `merchant` is talking a deal over: with a customer, or alone by the stalls. */
 function inDeal(world: World, merchant: Entity): boolean {
   const chat = world.tryGet(merchant, Chat);

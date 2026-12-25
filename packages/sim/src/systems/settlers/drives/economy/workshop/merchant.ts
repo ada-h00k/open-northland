@@ -1,6 +1,6 @@
 import { Chat, Owner, TALK_ATOMIC_ID } from '../../../../../components/index.js';
 import type { Entity } from '../../../../../ecs/world.js';
-import { marketHasDeal } from '../../../../market/index.js';
+import { fullPurchaseShelves, marketHasDeal } from '../../../../market/index.js';
 import { atomicDuration } from '../../../../readviews/animations.js';
 import { endChat, planAccost } from '../../../../social/index.js';
 import { assignedWorkers } from '../../../../stores/assigned-workers.js';
@@ -13,10 +13,10 @@ import type { PlannerSpacing } from '../../../planner/spacing.js';
 import { interactionCell } from '../../../targets/index.js';
 import { loiterCell } from '../../spacing.js';
 import {
-  blockedOutputToHaul,
   haulWorkplaceOutput,
   loiterByDoor,
   marketSupply,
+  oneToHaul,
   routeToInputSource,
   type WorkSeatClaims,
 } from './index.js';
@@ -59,7 +59,7 @@ export function planMerchant(
     });
     return;
   }
-  const blocked = blockedOutputToHaul(plan, house);
+  const blocked = oneToHaul(plan, fullPurchaseShelves(world, ctx, house));
   if (blocked !== null) {
     walkPickupBatch(plan, house, blocked);
     return;

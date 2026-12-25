@@ -865,6 +865,7 @@ export const deGame = {
         noBlessingOil: 'Kein Öl zum Segnen',
         marketNoOrders: 'Keine Ware zum Verkauf oder Kauf gewählt',
         marketQuiet: 'Wartet auf Ware oder einen besseren Preis',
+        marketPurseFull: 'Handelswert voll. Ein Kauf schafft Platz für weitere Verkäufe',
         noGame: 'Kein verfügbares Wild im Jagdgebiet',
         noConstructionSite: 'Keine Baustelle',
         constructionShort: 'Baustellen warten auf: {goods}',

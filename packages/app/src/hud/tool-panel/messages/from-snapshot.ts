@@ -1,5 +1,4 @@
-import { canonicalJobType } from '@open-northland/content/catalog/ids/index';
-import { isSoldierJob, JOB_TRADER } from '@open-northland/content/catalog/jobs';
+import { isSoldierJob } from '@open-northland/content/catalog/jobs';
 import { isIndoorSettler } from '@open-northland/render/data';
 import {
   entityById,
@@ -286,18 +285,17 @@ function raiseDying(raiser: MessageRaiser, e: SnapshotEntity): void {
  * A settler that held a workplace once and holds none now, with no flag yard standing in for it: what a
  * razed or released post leaves behind. Reading the loss rather than the bare absence keeps the note off
  * everyone no workplace ever employed, since the sim stamps every grown woman and civilian with a trade.
- * A trader works its route and never a workplace, so the post it held in an earlier trade is no loss to
- * tell of. Approximation: the original raises this from a task that went looking for a work
+ * A merchant of a razed market who took up a trade route has his work. Approximation: the original raises this from a task that went looking for a work
  * point and found none. One note per settler, so razing a whole district fills the strip with the crews
  * it put out of work.
  */
 function lostItsWorkplace(e: SnapshotEntity, everEmployed: boolean): boolean {
-  return everEmployed && !isTrader(e) && workplaceOf(e) === undefined && workFlagOf(e) === undefined;
-}
-
-function isTrader(e: SnapshotEntity): boolean {
-  const job = settlerJobType(e);
-  return job !== undefined && canonicalJobType(job) === JOB_TRADER;
+  return (
+    everEmployed &&
+    e.components.TradeRoute === undefined &&
+    workplaceOf(e) === undefined &&
+    workFlagOf(e) === undefined
+  );
 }
 
 /** A soldier stands between orders by trade, and one taken off a tower lost no work to speak of. */

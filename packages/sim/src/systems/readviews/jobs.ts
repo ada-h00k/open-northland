@@ -152,12 +152,17 @@ export function isTraderJob(content: ContentSet, jobType: number | null): boolea
   return job !== undefined && isTraderJobId(job.id);
 }
 
+const hasTraderTrade = (world: World, content: ContentSet, settler: Entity): boolean =>
+  isTraderJob(content, world.tryGet(settler, Settler)?.jobType ?? null);
+
 /** A settler of the land trader's trade who may run a route: one posted at a market trades there instead. */
 export function isTrader(world: World, content: ContentSet, settler: Entity): boolean {
-  return (
-    isTraderJob(content, world.tryGet(settler, Settler)?.jobType ?? null) &&
-    !postedAtMarket(world, content, settler)
-  );
+  return hasTraderTrade(world, content, settler) && !postedAtMarket(world, content, settler);
+}
+
+/** A settler of the land trader's trade posted at a market. */
+export function isMerchant(world: World, content: ContentSet, settler: Entity): boolean {
+  return hasTraderTrade(world, content, settler) && postedAtMarket(world, content, settler);
 }
 
 /** Whether `settler`'s post is a house that runs a market. */

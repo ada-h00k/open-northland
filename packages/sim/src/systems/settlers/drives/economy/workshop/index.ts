@@ -490,9 +490,13 @@ export function loiterByDoor(
 /** A deliverable output whose full shelf stops `workplace`, at random among several like
  *  {@link workplaceOutputToHaul}'s full shelves, so the first product is not always the one cleared. */
 export function blockedOutputToHaul(plan: PlannerContext, workplace: Entity): number | null {
-  const blocked = shelfBlockedOutputs(plan.world, plan.ctx, workplace);
-  if (blocked.length === 0) return null;
-  const deliverable = blocked.filter(deliverableGoodProbe(plan));
+  return oneToHaul(plan, shelfBlockedOutputs(plan.world, plan.ctx, workplace));
+}
+
+/** One of `goods` that some store takes, at random among several, or null. */
+export function oneToHaul(plan: PlannerContext, goods: readonly number[]): number | null {
+  if (goods.length === 0) return null;
+  const deliverable = goods.filter(deliverableGoodProbe(plan));
   if (deliverable.length > 1) return deliverable[plan.ctx.rng.int(deliverable.length)] ?? null;
   return deliverable[0] ?? null;
 }

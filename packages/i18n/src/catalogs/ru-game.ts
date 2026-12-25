@@ -855,6 +855,7 @@ export const ruGame = {
         noBlessingOil: 'Нет масла для благословения',
         marketNoOrders: 'Не выбрано ни одного товара для продажи или покупки',
         marketQuiet: 'Ждёт товара или лучшей цены',
+        marketPurseFull: 'Запас торговой ценности полон. Покупка освободит место для продаж',
         noGame: 'В охотничьих угодьях нет доступной дичи',
         noConstructionSite: 'Нет стройки',
         constructionShort: 'Стройки ждут: {goods}',
