@@ -129,6 +129,7 @@ export class MarchLanes {
     this.met.clear();
     head.fill(NONE);
     cost[goal] = 0;
+    this.goal = goal;
     head[0] = goal;
     after[goal] = NONE;
     before[goal] = NONE;
@@ -212,6 +213,8 @@ export class MarchLanes {
       at = this.straight(at, through, path);
       joints.push(path.length - 1);
     }
+    // A column step may cross the last of them without setting foot on it.
+    if (!met.has(at)) at = this.straight(at, this.goal, path);
     const earlier = met.get(at);
     if (earlier !== undefined)
       for (let i = earlier.at + 1; i < earlier.path.length; i++) path.push(earlier.path[i] ?? at);
@@ -222,6 +225,8 @@ export class MarchLanes {
     return path;
   }
 
+  /** The goal of the last search. */
+  private goal = NO_LOCAL;
   /** The nodes the walks of the last search had to pass, each with a walk through it and its place there. */
   private readonly met = new Map<number, { readonly path: readonly number[]; readonly at: number }>();
 

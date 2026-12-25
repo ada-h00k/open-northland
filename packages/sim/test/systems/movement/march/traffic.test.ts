@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { PathFollow, PathRoute, rootWalk } from '../../../../src/components/index.js';
+import { Rng } from '../../../../src/core/rng.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { playerCommand, type Simulation } from '../../../../src/index.js';
-import { field, nodeOf, P0, soldierAt, terrainOf } from './support.js';
+import type { NodeId } from '../../../../src/nav/terrain/index.js';
+import { blockOf, field, nodeOf, orderShift, P0, P1, soldierAt, terrainOf } from './support.js';
 
 const WIDTH = 80;
 const HEIGHT = 40;
+const LONG = 120;
 /** The step of a rested soldier over grass, and the least time between two mates over one node. */
 const STEP_TICKS = 8;
 const HEADWAY_TICKS = 4;
@@ -71,6 +74,52 @@ describe('the traffic of marching men', () => {
       expect(arrivals(['eastward', 'westward'])).toEqual([east, west]);
     },
   );
+
+  it('keeps mates apart who come to a node off ground of different roughness', () => {
+    const GAP = { x: 60, from: 19, to: 21 };
+    const PATCHES = [1, 2, 2, 4]; // a road, grass and snow
+    const rng = new Rng(2);
+    const ground = Array.from({ length: LONG * HEIGHT }, () => PATCHES[rng.int(PATCHES.length)] ?? 2);
+    const sim = field(
+      LONG,
+      HEIGHT,
+      (x, y) => x === GAP.x && (y < GAP.from || y > GAP.to),
+      (x, y) => ground[y * LONG + x] ?? 2,
+    );
+    const men = blockOf(sim, 24, 6, 8, 16);
+    orderShift(sim, men, 90);
+    const lastOver = new Map<NodeId, number>();
+    const passed = new Map<Entity, NodeId>();
+    let close = 0;
+    for (let tick = 0; tick < 110 * STEP_TICKS; tick++) {
+      sim.step();
+      for (const e of men) {
+        const follow = sim.world.tryGet(e, PathFollow);
+        const node = follow === undefined ? undefined : sim.world.get(e, PathRoute).nodes[follow.index - 1];
+        if (node === undefined || passed.get(e) === node) continue;
+        passed.set(e, node);
+        if (tick - (lastOver.get(node) ?? Number.NEGATIVE_INFINITY) < HEADWAY_TICKS) close++;
+        lastOver.set(node, tick);
+      }
+    }
+    expect(passed.size).toBe(men.length);
+    expect(close).toBe(0);
+  });
+
+  it('lengthens the step of a man who sets out with a mate, but not with a man of another player', () => {
+    const LANE = 20;
+    const secondStep = (owner: number): number => {
+      const sim = field(WIDTH, HEIGHT, (_, y) => y !== LANE);
+      const men = [P0, owner].map((of) => soldierAt(sim, 10, LANE, of));
+      men.forEach((e, i) => {
+        send(sim, e, 60, LANE, i === 0 ? P0 : owner);
+      });
+      sim.step();
+      return Math.max(...men.map((e) => sim.world.get(e, PathFollow).legCost));
+    };
+    expect(secondStep(P0)).toBe(STEP_TICKS + HEADWAY_TICKS);
+    expect(secondStep(P1)).toBe(STEP_TICKS);
+  });
 
   it('holds nobody back for a mate rooted between two nodes, who walks on once he is let go', () => {
     const LANE = 20;

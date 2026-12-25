@@ -15,7 +15,14 @@ import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { HALF_ROW, worldDistance } from '../../../../nav/world-metric.js';
 import type { SystemContext } from '../../../context.js';
 import { buildingDoorwayNodes, dynamicBlockOverlay } from '../../../footprint/index.js';
-import { clearNavState, dropPath, isHeldInPlace, restartLeg } from '../../nav-state.js';
+import {
+  clearNavState,
+  dropPath,
+  isHeldInPlace,
+  isTravelling,
+  onNodeCentre,
+  restartLeg,
+} from '../../nav-state.js';
 import { grindStartCell } from '../../route-start.js';
 import { SLOWEST_PACE_PER_TICK } from '../../system.js';
 import { ColliderWalkBlocks, unitWalkBlocks } from '../standing-posts.js';
@@ -33,7 +40,7 @@ export const OBSTRUCTED_PROGRESS_FLOOR: Fixed = fx.div(SLOWEST_PACE_PER_TICK, fx
 export function clearGrind(world: World, entity: Entity): void {
   const obstruction = world.tryMut(entity, Obstructed);
   if (obstruction === undefined) return;
-  if (obstruction.reroutes === 0) {
+  if (obstruction.reroutes === 0 || obstruction.wedged === true) {
     world.remove(entity, Obstructed);
     return;
   }
@@ -91,6 +98,7 @@ export function updateObstruction(
       y: position.y,
     });
   if (obstruction.wedged === true) {
+    // He walks again, on a tally of his own.
     obstruction.wedged = undefined;
     obstruction.reroutes = 0;
     restartWindow(world, entity, obstruction);
@@ -127,6 +135,21 @@ export function updateObstruction(
   obstruction.x = position.x;
   obstruction.y = position.y;
   obstruction.reroutes += 1;
+}
+
+/** Whether the grind of `entity`, which walks nowhere, still counts: it is wedged in a fight. Once that is over
+ *  it steps out of between two nodes. */
+export function staysWedged(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  entity: Entity,
+): boolean {
+  if (world.tryGet(entity, Obstructed)?.wedged !== true) return false;
+  if (world.has(entity, Engagement)) return true;
+  if (!isTravelling(world, entity) && !onNodeCentre(world, entity))
+    restNearby(world, ctx, terrain, entity, world.get(entity, Position));
+  return false;
 }
 
 function isTurning(world: World, entity: Entity): boolean {

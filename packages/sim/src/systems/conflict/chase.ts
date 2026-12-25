@@ -409,7 +409,7 @@ export function chase(
       const front =
         travelling && routeEndsWithin(world, terrain, e, target.node, weapon.maxRange + stray)
           ? null
-          : frontNode(terrain, slots, here, target, weapon, onOurBank);
+          : frontNode(terrain, slots, e, here, target, weapon, onOurBank);
       if (front !== null) redirectRoute(world, e, front);
       if (front !== null || travelling) {
         const held = world.mut(e, Engagement);
@@ -666,11 +666,12 @@ function routeEndsWithin(
 const NO_CLAIMS: OwnClaims = { goal: undefined, standingOn: undefined };
 
 /** Where a march on `target` leads: the nearest open face of a building, taken or not. For a unit the nearest
- *  open node the weapon strikes it from, over a wall too, but its own node for a man who has to stand beside
- *  it, which routing ends the way beside. Null when it lies off our bank. */
+ *  open node on his side of every wall the weapon strikes it from, but its own node for a man who has to
+ *  stand beside it, which routing ends the way beside. Null when he cannot walk to any. */
 function frontNode(
   terrain: TerrainGraph,
   slots: MeleeSlots,
+  e: Entity,
   here: NodeId,
   target: ChaseTarget,
   weapon: ApproachBand,
@@ -679,7 +680,11 @@ function frontNode(
   if (target.body === null || target.body.length === 0) {
     const beside = weapon.contact && weapon.maxRange <= 1 && slots.isOpen(target.node);
     if (beside) return onOurBank(target.node) ? target.node : null;
-    return nearestFreeInBand(terrain, here, target.node, weapon, slots, NO_CLAIMS, onOurBank).open;
+    // The nearest one may lie inside a walled town on the way, which would turn him on its wall.
+    const walled = slots.hasBank(here, e);
+    const onOurSide = (cell: NodeId): boolean =>
+      onOurBank(cell) && (!walled || slots.sameBank(here, cell, e));
+    return nearestFreeInBand(terrain, here, target.node, weapon, slots, NO_CLAIMS, onOurSide).open;
   }
   const faces = slots.encircleCells(target.entity, target.body, weapon);
   const open = (cell: NodeId): boolean => slots.isOpen(cell) && onOurBank(cell);

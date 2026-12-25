@@ -148,6 +148,7 @@ function layMarch(
     }
     left = left.filter((man) => man !== middle && !ways.has(man.key));
   }
+  for (const { key, goal } of left) deal(key, goal, null);
 }
 
 /** Middle men a party tries whose way is theirs alone or who have none, after which the men left find their

@@ -18,7 +18,14 @@ import { SIGHT_RADIUS_NODES } from '../../conflict/target-ranges.js';
 import type { SystemContext } from '../../context.js';
 import { hasBodyCollision } from '../collision/owned-fighters.js';
 import { isHeldInPlace } from '../nav-state.js';
-import { emptyWalkStepModifiers, MIN_STEP_TICKS, walkStepModifiersOf, walkStepTicks } from '../walk-cost.js';
+import {
+  emptyWalkStepModifiers,
+  FULL_STEP_PENALTY_PCT,
+  MIN_STEP_TICKS,
+  roughGroundTicks,
+  walkStepModifiersOf,
+  walkStepTicks,
+} from '../walk-cost.js';
 import { bandStepTicks } from './bands.js';
 import { bandOf, isMarching, stepsAhead } from './marching.js';
 import { pixelX, pixelY } from './strip.js';
@@ -201,8 +208,10 @@ export class MarchTraffic {
         if (other.player !== passage.player) continue;
         // A man coming the other way is passed, not waited for.
         if (other.headingX * passage.headingX + other.headingY * passage.headingY < 0) continue;
-        // A slower man is passed too, a tired mate among them. One only waiting his turn is not.
-        if ((this.ticks[i] ?? 0) > pace && this.paceOf(world, ctx, i) > pace) continue;
+        // A slower man is passed too, a tired mate among them. One waiting his turn or coming off rougher
+        // ground is not.
+        const steady = pace + this.roughTicks(other.from) - this.roughTicks(passage.from);
+        if ((this.ticks[i] ?? 0) > steady && this.paceOf(world, ctx, i) > steady) continue;
         const until = this.until[i] ?? 0;
         if (at + wait <= (this.since[i] ?? 0) || at + wait >= until) continue;
         wait = until - at;
@@ -210,6 +219,11 @@ export class MarchTraffic {
       }
     }
     return Math.min(wait, most);
+  }
+
+  /** What the ground of `node` adds to the step of a man who pays all of it. */
+  private roughTicks(node: NodeId): number {
+    return roughGroundTicks(this.terrain.resistanceAt(node), FULL_STEP_PENALTY_PCT);
   }
 
   /** The ticks the man of passage `i` takes over such a step when nobody is in his way. */
