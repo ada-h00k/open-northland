@@ -10,6 +10,7 @@ import {
   type ComputerModuleEnables,
   type ComputerModuleId,
   computerModuleEnables,
+  computerModuleRuns,
   DefenceMode,
   everyColonyModule,
   handOnMapBrief,
@@ -30,7 +31,12 @@ import type { SystemContext } from '../context.js';
 import { followSeatControl } from '../match/strength-rules.js';
 import { defaultStance, MILITARY_MODE, seatLeftToMapAi } from '../readviews/stances.js';
 import { isMonsterTribe } from '../readviews/tribes/monsters.js';
-import { retireComputerCampaign, standDownAutonomousSorties, withdrawAiOrders } from './ai-lifecycle.js';
+import {
+  retireComputerCampaign,
+  rousePassiveMen,
+  standDownAutonomousSorties,
+  withdrawAiOrders,
+} from './ai-lifecycle.js';
 import {
   clearAssistantWeaponOrders,
   clearAssistantWeaponVetoes,
@@ -114,6 +120,7 @@ function applyAiControl(
     if (carrier === null) return []; // never AI-driven: nothing standing to withdraw
     disbandMilitia(world, ctx, command.player);
     withdrawAiOrders(world, ctx, command.player, () => true);
+    if (computerModuleRuns(world, command.player, 'military')) rousePassiveMen(world, ctx, command.player);
     retireComputerCampaign(world, command.player);
     handOnMapBrief(world, carrier);
     world.destroy(carrier);
@@ -168,7 +175,10 @@ function applyAiControl(
     if (source === 'colony') return !everyColonyModule(next);
     return !next[source];
   });
-  if (previous.military && !next.military) retireComputerCampaign(world, command.player);
+  if (previous.military && !next.military) {
+    rousePassiveMen(world, ctx, command.player);
+    retireComputerCampaign(world, command.player);
+  }
   // A stopped colony controller lets its routes go and drops its colonies: their ships, people, garrison and
   // land are the whole seat's again, and a colony toggle turned back on starts over from a fresh survey.
   const colonyStops = everyColonyModule(previous) && !everyColonyModule(next);

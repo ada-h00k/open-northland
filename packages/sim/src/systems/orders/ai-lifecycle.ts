@@ -14,14 +14,19 @@ import {
   PlayerOrder,
   removeCurrentAtomic,
   Settler,
+  Stance,
   VehicleOrderQueue,
   WaveMarch,
 } from '../../components/index.js';
 import type { AiDecisionSource } from '../../core/commands/index.js';
 import type { Entity, World } from '../../ecs/world.js';
+import { fighterWeaponClass } from '../ai-shared/military/census.js';
+import { mapAiSoldierClaims } from '../ai-shared/military/ownership.js';
 import type { SystemContext } from '../context.js';
+import { ownedFightersOf } from '../movement/collision/owned-fighters.js';
 import { stopAtNextNode } from '../movement/nav-state.js';
 import { MILITARY_MODE } from '../readviews/index.js';
+import { defaultStance } from '../readviews/stances.js';
 import { stopVehicle } from '../vehicles/movement.js';
 import { anchorAtFeet, setStance } from './combat.js';
 import { withdrawQueuedAiOrders } from './queued.js';
@@ -50,6 +55,22 @@ export function withdrawAiOrders(
       continue;
     }
     withdrawAiEntityOrder(world, ctx, entity);
+  }
+}
+
+/** Give the men a computer player held passive as it stops, its recruits without a weapon and the band of a raid,
+ *  their own stance back: whoever takes the seat over arms them, and an arming never changes a stance. Reads
+ *  the operations {@link retireComputerCampaign} drops. */
+export function rousePassiveMen(world: World, ctx: SystemContext, player: number): void {
+  const carrier = aiControlEntity(world, player);
+  const operations =
+    (carrier === null ? undefined : world.tryGet(carrier, ComputerOperations))?.operations ?? [];
+  const raiders = new Set(operations.flatMap((op) => (op.kind === 'raid' ? op.members : [])));
+  const held = mapAiSoldierClaims(world, player);
+  for (const entity of [...ownedFightersOf(world, ctx.content, player)]) {
+    if (world.tryGet(entity, Stance)?.mode !== MILITARY_MODE.IGNORE || held.has(entity)) continue;
+    if (fighterWeaponClass(world, ctx, entity) !== null && !raiders.has(entity)) continue;
+    setStance(world, ctx, { kind: 'setStance', entity, mode: defaultStance(world, ctx.content, entity) });
   }
 }
 
