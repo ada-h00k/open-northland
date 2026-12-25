@@ -113,9 +113,9 @@ The pack's goods differ from the original's too:
   amulet there. Landscape types 88 to 90 belong to the stone wall. No house stock or vehicle cargo holds
   good 67, which lives only in a soldier's bag.
 - The crossbow (weapon type 22) makes a class of its own, job 60 `soldier_crossbow`, for every nation; its
-  number lies past the other soldiers' (31 to 41) with the dryer (56) between. Only the Frankish armourer
-  has the rows to make it, at the bigger armoury (house type 28) from two wood and one iron. No house posts
-  the class: its men take the long bowman's posts, counted against the same number.
+  number lies past the other soldiers' (31 to 41), the dryer's (56) and the caravan's own (57 and 58). Only
+  the Frankish armourer has the rows to make it, at the bigger armoury (house type 28) from two wood and one
+  iron. No house posts the class: its men take the long bowman's posts, counted against the same number.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine
