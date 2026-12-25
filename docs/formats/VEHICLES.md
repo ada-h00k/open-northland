@@ -764,12 +764,8 @@ hull, 81 attack, 84 dock (no graphics record), 8 facings. Ship rows use raw fram
 The IR's `vehicleGraphics` lane joins the body binding of each `(tribe, vehicleType)` with the
 vehicle job's records, resolved to bob ids of that body: `clips` per action and `gaits` per hauled
 good (ships author `wood` as the loaded hull and carry `turnFrames`). Holes in the shipped data,
-which the renderer needs fallbacks for: Egypt (tribe 7) has no vehicle binding at all, beyond the
-Saracen warship's record and animation records the data pack copies to it (owner's choice: the viking
-warship, the drakkar, stays the vikings' own); every other
-tribe binds the Viking big ship with its records (the data pack's, owner's choice), the 32-frame
-`ve_test_ship.bmd` whose rows still index the 98-frame `LS_vehicles` layout, so its loaded hull
-(bobs 66..94) has no frame; the ox-less cart has records for Viking and Frank only; the handcart's drive reuses
+which the renderer needs fallbacks for: Egypt (tribe 7) has no vehicle binding at all, beyond the two
+ships the data pack gives it; the ox-less cart has records for Viking and Frank only; the handcart's drive reuses
 `vehicles_bullcart_walk`; Byzantine carts and the Saracen ox cart have a wait but no drive. The
 yards' `[GfxHouse]` records had two holes in the mod, which the data pack fixes: the Egyptian and
 Byzantine catapult yards named bob 32 of `CR_Veh_Body_00.bmd`, an ox-cart frame, where the other
@@ -781,14 +777,18 @@ time mask: the small yard for all five tribes (the Viking record in palette `Shi
 in `caves`, the Frank record written twice) and the big yard, the Viking record in palette `Ship_house`
 copied to the other four by the data pack (owner's choice).
 
+The data pack gives every nation a warship and a trade ship of its own (owner's choice): the drakkar of
+`ls_vehicles.bmd` stays the Vikings' warship, and the other nine have a library each,
+`ls_ship_<nation>_<war|trade>.bmd`, with 32 headings under sail (bobs 0..31) and 32 moored (32..63), in the
+palette, camera and light of the original ships.
+
 Open Northland draws a vehicle as one `vehicle` draw item bound per `(tribe, vehicleType)` from the
 lane (`packages/content/src/vehicle-gfx`, `packages/render/src/data/sprites/vehicle.ts`), with
 these choices for the holes:
 
-- A tribe with no row for a type (Egypt, but for its warship) draws the world's base tribe's looks (`fallbackTribe`, the viking),
+- A tribe with no row for a type (Egypt, but for its ships) draws the world's base tribe's looks (`fallbackTribe`, the viking),
   and so does a row that binds nothing (the Byzantine and Saracen ox-less cart).
-- A clip naming a bob the baked body lacks is dropped at load, so the Viking big ship sails on its
-  empty hull (`ve_test_ship` holds bobs 0..31). A cart with a wait but no drive takes the base
+- A clip naming a bob the baked body lacks is dropped at load, so its state falls back. A cart with a wait but no drive takes the base
   tribe's drives when both draw from the same atlas; the original looks a drive up by exact tribe,
   so its cart would slide on its wait. Every state falls back down `loaded → unloaded → wait`.
 - The catapult plays its 40-frame shot once over each attack clip (the `length` of the clip its tribe
@@ -799,18 +799,17 @@ these choices for the holes:
   `Smoke.org` (`particles` in the IR; `packages/render/src/gpu/overlays/shot-layer.ts`). The lob and
   what it adds to the original's are described in `packages/render/src/data/scene/projectiles/shot-flight.ts`.
 - Ship player colour: besides the baked `human_ship01` atlas, the pipeline emits each ship library as
-  an indexed atlas (`ls_vehicles.indexed`, `ve_test_ship.indexed`) and the `human_ship01..10` family as
+  an indexed atlas (`ls_vehicles.indexed`) and the `human_ship01..10` family as
   a ten-row LUT (`human_ship01.lut.png`), and a ship draws through `PalettedSprite` with its owner's
-  row. Approximation: an owner past the tenth palette wraps around. `ve_test_ship` paints nothing from
-  the band the ten palettes differ in (indices 128..159), so the viking big ship shows no owner colour.
+  row. Approximation: an owner past the tenth palette wraps around. The ten palettes differ in the band
+  128..159, which every ship's sail draws from.
 - Wind in the sails: the original draws one rigid frame per heading. A set sail at sea moves in the
   shader (`gpu/sway/cloth-wind.ts`), an artistic approximation like the swell: a travelling wave slides
   the pixels of the sail's palette indices, per indexed atlas, more toward its foot than at its yard, and
   the sail's free edge with them, while the spars, ropes and hull in front of it stay as painted. It
   works harder the more way the ship has on. `ls_vehicles` and the ship libraries the data pack adds paint
-  their sails, and nothing else, with the cream ramp 104..111 and the owner band 128..159; `ve_test_ship`
-  paints its with the grey-cream ramp 192..207, which its deck awning shares and so moves along
-  (observations of the decoded frames). A moored ship's furled sail stays rigid.
+  their sails, and nothing else, with the cream ramp 104..111 and the owner band 128..159 (observation of
+  the decoded frames). A moored ship's furled sail stays rigid.
 - The ships' two hulls: action 2 (bobs 0..31 of `ls_vehicles`) has the sails set, action 4 (bobs 66..94)
   has them furled with crates on deck (observation of the baked frames). A moored ship draws the furled
   hull, a ship standing or sailing at sea the set one. The `wood` gait the rows author as the loaded

@@ -153,10 +153,7 @@ describe.runIf(hasRealIr())('real IR invariants', () => {
         row.bodyPalette.startsWith('human_ship'),
       );
     }
-    // The viking big ship binds the 32-frame `ve_test_ship.bmd` while its job rows index the 98-frame
-    // `ls_vehicles.bmd` layout, so its loaded hull (bob 66..94) has no frame there. That is the mod's
-    // data; any other overrun is a join fault.
-    expect([...overruns]).toEqual(['ve_test_ship']);
+    expect([...overruns]).toEqual([]);
   });
 
   it('every merged felled or mined good is calibrated or reported as a gap - never silently dead', async () => {

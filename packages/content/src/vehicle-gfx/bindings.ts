@@ -30,20 +30,12 @@ const INDEXED_SUFFIX = 'indexed';
  * draws from either range.
  */
 const SHIP_SAIL_RANGES: ClothIndexRanges = [104, 111, 128, 159];
-/**
- * The viking big ship's `ve_test_ship` paints its sail with one grey-cream ramp instead (observation of
- * the decoded frames), given twice for want of a second. The deck awning shares it and ripples along; no
- * owner band is painted, so the sail shows no owner colour.
- */
-const BIG_SHIP_STEM = `ve_test_ship.${INDEXED_SUFFIX}`;
-const BIG_SHIP_SAIL_RANGES: ClothIndexRanges = [192, 207, 192, 207];
 
 /** The palette indices that are sail in each indexed atlas of `stems`. */
 export function shipSailRanges(stems: Iterable<string>): Readonly<Record<string, ClothIndexRanges>> {
   const ranges: Record<string, ClothIndexRanges> = {};
   for (const stem of stems) {
-    if (stem.endsWith(`.${INDEXED_SUFFIX}`))
-      ranges[stem] = stem === BIG_SHIP_STEM ? BIG_SHIP_SAIL_RANGES : SHIP_SAIL_RANGES;
+    if (stem.endsWith(`.${INDEXED_SUFFIX}`)) ranges[stem] = SHIP_SAIL_RANGES;
   }
   return ranges;
 }
@@ -93,10 +85,8 @@ export type DrawableFrames = ReadonlyMap<string, ReadonlySet<number>>;
 
 /**
  * A clip as a per-facing frame list in the atlas's own id space, looping unless it names the `ticks` one
- * play spans, or `undefined` when the atlas lacks any frame it names: the row indexes a larger layout than
- * the baked body (the viking big ship's loaded hull addresses `ls_vehicles` bobs its 32-frame
- * `ve_test_ship` never had), and drawing it would put up the placeholder. Dropping it lets the state fall
- * back down the look's chain.
+ * play spans, or `undefined` when the atlas lacks any frame it names, which would draw the placeholder.
+ * Dropping it lets the state fall back down the look's chain.
  */
 function clipAnim(
   dirFrames: readonly (readonly number[])[],

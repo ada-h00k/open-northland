@@ -22,9 +22,8 @@ import {
 
 /**
  * The shipped `vehicleGraphics` rows over the REAL baked atlases: every row binds a look, and the data
- * holes docs/formats/VEHICLES.md names resolve the way the renderer expects (every big ship sails
- * on the viking empty hull, the byzantine carts stand while moving, Egypt draws the saracen warship and
- * viking vehicles otherwise).
+ * holes docs/formats/VEHICLES.md names resolve the way the renderer expects (the byzantine carts stand
+ * while moving, Egypt draws its own ships and viking vehicles otherwise).
  */
 
 const VIKING = 1;
@@ -32,6 +31,7 @@ const FRANK = 2;
 const BYZANTINE = 3;
 const SARACEN = 4;
 const EGYPT = 7;
+const NATIONS = [VIKING, FRANK, BYZANTINE, SARACEN, EGYPT];
 const OXCART = 2;
 const SHIP_SMALL = 3;
 const SHIP_BIG = 4;
@@ -83,20 +83,25 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
     }
   });
 
-  it("sails every nation's big ship on the viking empty hull, its loaded hull having no baked frames", () => {
-    for (const tribe of [VIKING, FRANK, BYZANTINE, SARACEN]) {
-      const look = byTribe.get(tribe)?.[SHIP_BIG];
-      expect(look?.layer, `${tribe}`).toBe('ve_test_ship.human_ship01');
-      expect(look?.moving, `${tribe}`).toBeDefined();
-      expect(look?.loadedMoving, `${tribe}`).toBeUndefined();
+  it('gives every nation a warship and a trade ship no other nation sails, each with a sailing and a moored hull', () => {
+    const hulls = new Set<string>();
+    for (const tribe of NATIONS) {
+      for (const type of [SHIP_SMALL, SHIP_BIG]) {
+        const look = byTribe.get(tribe)?.[type];
+        if (look === undefined) throw new Error(`no look for ship ${type} of tribe ${tribe}`);
+        expect(look.moving, `${tribe}/${type}`).toBeDefined();
+        expect(look.mooredIdle, `${tribe}/${type}`).toBeDefined();
+        hulls.add(look.layer);
+      }
     }
+    expect(hulls.size).toBe(2 * NATIONS.length);
+    expect(byTribe.get(VIKING)?.[SHIP_SMALL]?.layer).toMatch(/^ls_vehicles\./);
   });
 
-  it("drives the byzantine ox cart on the viking drive, fires the viking catapult and sails Egypt's warship as the saracen one", () => {
+  it('drives the byzantine ox cart on the viking drive, fires the viking catapult and gives Egypt only its ships', () => {
     expect(byTribe.get(BYZANTINE)?.[OXCART]?.moving).toBe(byTribe.get(VIKING)?.[OXCART]?.moving);
     expect(byTribe.get(VIKING)?.[CATAPULT]?.attack).toBeDefined();
-    expect(Object.keys(byTribe.get(EGYPT) ?? {})).toEqual([String(SHIP_SMALL)]);
-    expect(byTribe.get(EGYPT)?.[SHIP_SMALL]).toEqual(byTribe.get(SARACEN)?.[SHIP_SMALL]);
+    expect(Object.keys(byTribe.get(EGYPT) ?? {})).toEqual([String(SHIP_SMALL), String(SHIP_BIG)]);
   });
 
   it('gives the byzantine catapult a body of its own and an unlit picture for its building site', async () => {
