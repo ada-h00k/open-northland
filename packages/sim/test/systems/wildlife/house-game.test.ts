@@ -1,6 +1,6 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { DrawnGame, GameDraw, Position } from '../../../src/components/index.js';
+import { DrawnGame, GameDraw, HUNTER_WORK_FLAG_RADIUS, Position } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { nodeOfPosition, positionOfNode, type Simulation } from '../../../src/index.js';
 import {
@@ -52,6 +52,17 @@ describe('the game of a hunters’ house', () => {
     const hunter = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
     expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [])).toBe(0);
     expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter])).toBe(HOUSE_GAME.waitingPerHunter);
+  });
+
+  it('makes up for an animal that strayed where no hunter of the house hunts', () => {
+    const sim = hunterHouseSim();
+    const house = houseAt(sim, 20, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, 20, HOUSE.hy + OUT, house);
+    drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter]);
+    const [stray] = found(sim);
+    if (stray === undefined) throw new Error('nothing was found');
+    sim.world.add(stray, Position, positionOfNode(20 + HUNTER_WORK_FLAG_RADIUS + 4, HOUSE.hy));
+    expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter])).toBe(HOUSE_GAME.waitingPerHunter + 1);
   });
 
   it('comes ever slower with each hunter of the player, in whichever house he is posted', () => {

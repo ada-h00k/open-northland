@@ -1,7 +1,7 @@
 import {
   Carrying,
   FishSwarm,
-  GameDraw,
+  GameTrail,
   GroundDrop,
   HarvestedBy,
   IdleStand,
@@ -65,11 +65,10 @@ export function gatherWorkStatus(
     isFisherJob(ctx.content, jobType) ||
     gathered.some((good) => contentIndex(ctx.content).goods.get(good)?.farming !== undefined);
   const load = world.tryGet(entity, Carrying);
-  const hunterHouse = hunterHouseOf(world, ctx, entity);
-  if (hunterHouse !== null) {
+  if (hunterHouseOf(world, ctx, entity) !== null) {
     // One not standing idle looks for a trail, walks to his prey, stands over it or carries it home.
     if (!world.has(entity, IdleStand)) return { kind: 'hunting' };
-    return houseHuntStatus(world, hunterHouse, huntWorkStatus(world, ctx, terrain, entity, jobType));
+    return houseHuntStatus(world, entity, huntWorkStatus(world, ctx, terrain, entity, jobType));
   }
   if (load !== undefined && load.amount > 0) {
     if (resourceSearchUnsupported) return { kind: 'unknown', reason: 'gatherSearch' };
@@ -182,10 +181,10 @@ export function gatherWorkStatus(
 
 /** The status of a hunter who tracks down game of his house's own: with none about, he lacks only the ground
  *  to look for it on. */
-function houseHuntStatus(world: World, house: Entity, hunt: WorkStatus): WorkStatus {
+function houseHuntStatus(world: World, hunter: Entity, hunt: WorkStatus): WorkStatus {
   switch (hunt.kind) {
     case 'noGame':
-      return { kind: world.tryGet(house, GameDraw)?.shut === true ? 'noGameGround' : 'hunting' };
+      return { kind: world.tryGet(hunter, GameTrail)?.spot === null ? 'noGameGround' : 'hunting' };
     case 'gameOutOfReach':
       return hunt;
     default:

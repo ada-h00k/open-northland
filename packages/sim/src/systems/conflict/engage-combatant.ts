@@ -454,8 +454,8 @@ function walksUnderAnotherDrive(world: World, e: Entity, travelling: boolean, co
 
 /** Whether `e` is out looking for a trail, a walk the first prey in sight may end. */
 function walksToTrail(world: World, e: Entity): boolean {
-  const spot = world.tryGet(e, GameTrail)?.spot;
-  return spot !== undefined && world.tryGet(e, MoveGoal)?.cell === spot;
+  const spot = world.tryGet(e, GameTrail)?.spot ?? null;
+  return spot !== null && world.tryGet(e, MoveGoal)?.cell === spot;
 }
 
 /** An unowned animal that is neither aggressive nor still provoked runs no attack drive, unless it has an

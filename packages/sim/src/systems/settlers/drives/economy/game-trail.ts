@@ -7,7 +7,7 @@ import { atomicDuration } from '../../../readviews/animations.js';
 import { MILITARY_MODE, stanceMode } from '../../../readviews/index.js';
 import { hexNodeDistance } from '../../../spatial/metric.js';
 import { mergedRecipeOf } from '../../../stores/index.js';
-import { markTrailGround, openSpot, trailGround } from '../../../wildlife/house-game.js';
+import { openSpot, trailGround } from '../../../wildlife/house-game.js';
 import { atOrWalk, startAtomic } from '../../atomics/start.js';
 import type { PlannerContext } from '../../planner/context.js';
 import { isUnreachableGoal, unreachableGoals } from '../../unreachable-goals.js';
@@ -29,12 +29,8 @@ export function planGameTrail(plan: PlannerContext): boolean {
   const atomic = lookAtomic(plan, house);
   if (atomic === undefined) return false;
   const spot = trailSpot(plan, house);
-  markTrailGround(world, house, spot !== null);
-  if (spot === null) {
-    world.remove(entity, GameTrail);
-    return false;
-  }
   if (world.tryGet(entity, GameTrail)?.spot !== spot) world.add(entity, GameTrail, { spot });
+  if (spot === null) return false;
   atOrWalk(world, entity, here, spot, () =>
     startAtomic(
       world,
@@ -70,8 +66,8 @@ function trailSpot(plan: PlannerContext, house: Entity): NodeId | null {
     if (out < ground.near || out > ground.far || isUnreachableGoal(failed, node)) return false;
     return plan.limit === null || plan.limit.allowsNode(node);
   };
-  const held = world.tryGet(entity, GameTrail)?.spot;
-  if (held !== undefined && serves(held)) return held;
+  const held = world.tryGet(entity, GameTrail)?.spot ?? null;
+  if (held !== null && serves(held)) return held;
   const onward = { center: here, near: NEXT_LOOK_NEAREST_NODES, far: NEXT_LOOK_FARTHEST_NODES };
   return (
     (serves(here) ? openSpot(world, ctx, terrain, onward, here, serves) : null) ??

@@ -180,7 +180,7 @@ describe('the hunter of a hunters’ house', () => {
   it('leaves a body dropped beyond his ground where it lies', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, FAR_HOUSE.hx, FAR_HOUSE.hy, P0);
-    const hunter = hunterAt(sim, FAR_HOUSE.hx, FAR_HOUSE.hy, house);
+    hunterAt(sim, FAR_HOUSE.hx, FAR_HOUSE.hy, house);
     const body = sim.world.create();
     sim.world.add(body, Position, positionOfNode(FAR_HOUSE.hx + HUNTER_WORK_FLAG_RADIUS + 10, FAR_HOUSE.hy));
     sim.world.add(body, Stockpile, { amounts: new Map([[GAME, 1]]) });
@@ -216,7 +216,7 @@ describe('the hunter of a hunters’ house', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
-    sim.world.add(house, GameDraw, { progress: NO_GAME.ticksPerAnimal * 100, shut: false });
+    sim.world.add(house, GameDraw, { progress: NO_GAME.ticksPerAnimal * 100 });
 
     runUntil(sim, 1500, () => [...sim.world.query(DrawnGame)].length > 0);
     expect(sim.world.tryGet(house, GameDraw)?.progress).toBeLessThan(NO_GAME.ticksPerAnimal);

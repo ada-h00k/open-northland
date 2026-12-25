@@ -3,7 +3,6 @@ import {
   DrawnGame,
   GameDraw,
   GameTrail,
-  HUNTER_WORK_FLAG_RADIUS,
   ownerOf,
   Position,
   Settler,
@@ -13,6 +12,7 @@ import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { hexRingHx, hexRingHy, hexRingLength, positionOfNode } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
+import { groundDistance, huntingGround } from '../conflict/hunting/index.js';
 import type { System, SystemContext } from '../context.js';
 import { finishedHouseGame, hunterHouseOf } from '../economy/house-game.js';
 import { liveFlagOf } from '../economy/work-flag.js';
@@ -21,7 +21,6 @@ import { dynamicBlockOverlay, routeRegions } from '../footprint/index.js';
 import { interactionCellOf } from '../footprint/interaction.js';
 import { houseRoster } from '../readviews/finished-houses.js';
 import { animalHitpoints, isHunterJob } from '../readviews/index.js';
-import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
 import { settleWildRange, stampAnimalBody, stampAnimalFlags } from '../spawn/animals.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
@@ -63,32 +62,43 @@ const hunterHouses = houseRoster(
 export const houseGameSystem: System = (world, ctx) => {
   // Caught up every tick, so a busy tick's building writes never pile past the feed's limit.
   const houses = hunterHouses(world, ctx);
-  if (houses.length === 0 || ctx.tick % TICKS_PER_SECOND !== 0) return;
+  const { terrain } = ctx;
+  if (terrain === undefined || houses.length === 0 || ctx.tick % TICKS_PER_SECOND !== 0) return;
 
   const hunters = new Map<number, number>();
+  const grounds = new Map<Entity, readonly HuntingGround[]>();
   for (const house of houses) {
+    const own = groundsOf(world, ctx, terrain, house);
+    grounds.set(house, own);
     const owner = ownerOf(world, house);
-    if (owner !== undefined) hunters.set(owner, (hunters.get(owner) ?? 0) + huntersAt(world, ctx, house));
+    if (owner !== undefined) hunters.set(owner, (hunters.get(owner) ?? 0) + own.length);
   }
   const waiting = new Map<Entity, number>();
   for (const e of world.query(DrawnGame)) {
     const { house } = world.get(e, DrawnGame);
-    waiting.set(house, (waiting.get(house) ?? 0) + 1);
+    // One that strayed where none of them hunts any more is lost to the house.
+    const at = entityNode(world, terrain, e);
+    if (grounds.get(house)?.some((ground) => liesIn(terrain, ground, at)) === true)
+      waiting.set(house, (waiting.get(house) ?? 0) + 1);
   }
   for (const house of houses) {
     const game = finishedHouseGame(world, ctx, house);
-    const posted = huntersAt(world, ctx, house);
+    const posted = grounds.get(house)?.length ?? 0;
     const all = hunters.get(ownerOf(world, house) ?? -1) ?? 0;
     if (game === undefined || posted === 0 || all === 0) continue;
-    const draw = world.tryGet(house, GameDraw) ?? NO_DRAW;
+    const before = world.tryGet(house, GameDraw)?.progress ?? 0;
     const gained = Math.floor((TICKS_PER_SECOND * drawPct(game, all) * posted) / all);
     const room = Math.max(0, posted * game.waitingPerHunter - (waiting.get(house) ?? 0));
-    const progress = Math.min(room * animalDue(world, game), draw.progress + gained);
-    if (progress !== draw.progress) world.add(house, GameDraw, { progress, shut: draw.shut });
+    const progress = Math.min(room * animalDue(world, game), before + gained);
+    if (progress !== before) world.add(house, GameDraw, { progress });
   }
 };
 
-const NO_DRAW = { progress: 0, shut: false } as const;
+type HuntingGround = NonNullable<ReturnType<typeof huntingGround>>;
+
+function liesIn(terrain: TerrainGraph, ground: HuntingGround, node: NodeId): boolean {
+  return groundDistance(terrain, ground.anchorCell, node) <= ground.radius;
+}
 
 /** The {@link GameDraw} progress one animal takes. */
 function animalDue(world: World, game: HouseGame): number {
@@ -102,18 +112,20 @@ export function drawPct(game: HouseGame, hunters: number): number {
   return pct;
 }
 
-function huntersAt(world: World, ctx: SystemContext, house: Entity): number {
-  let count = 0;
+/** The ground each hunter posted at `house` hunts, one apiece. */
+function groundsOf(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  house: Entity,
+): readonly HuntingGround[] {
+  const grounds: HuntingGround[] = [];
   for (const e of assignedWorkers(world, house)) {
-    if (isHunterJob(ctx.content, world.tryGet(e, Settler)?.jobType ?? null)) count++;
+    if (!isHunterJob(ctx.content, world.tryGet(e, Settler)?.jobType ?? null)) continue;
+    const ground = huntingGround(world, terrain, e);
+    if (ground !== null) grounds.push(ground);
   }
-  return count;
-}
-
-/** Note whether the hunters of `house` find `open` ground to look for a trail on. */
-export function markTrailGround(world: World, house: Entity, open: boolean): void {
-  const draw = world.tryGet(house, GameDraw) ?? NO_DRAW;
-  if (draw.shut === open) world.add(house, GameDraw, { progress: draw.progress, shut: !open });
+  return grounds;
 }
 
 /** The ground a hunter looks for trails in: the ring `near` to `far` map points round `center`. */
@@ -121,8 +133,6 @@ export interface TrailGround {
   readonly center: NodeId;
   readonly near: number;
   readonly far: number;
-  /** How far from `center` he hunts at all. */
-  readonly reach: number;
 }
 
 /** Where `hunter` of `house` looks for trails: round the flag he was given, else out past the town round the
@@ -137,16 +147,11 @@ export function trailGround(
   const flag = liveFlagOf(world, hunter);
   if (flag !== undefined) {
     const center = entityNode(world, terrain, flag.flag);
-    return { center, near: 0, far: Math.min(FLAG_TRAIL_NODES, flag.radius), reach: flag.radius };
+    return { center, near: 0, far: Math.min(FLAG_TRAIL_NODES, flag.radius) };
   }
   const center = interactionCellOf(world, ctx, terrain, house);
   if (center === null) return null;
-  return {
-    center,
-    near: TRAIL_NEAREST_NODES,
-    far: TRAIL_FARTHEST_NODES,
-    reach: HUNTER_WORK_FLAG_RADIUS,
-  };
+  return { center, near: TRAIL_NEAREST_NODES, far: TRAIL_FARTHEST_NODES };
 }
 
 /**
@@ -159,22 +164,17 @@ export function findGame(world: World, ctx: SystemContext, hunter: Entity): void
   const house = hunterHouseOf(world, ctx, hunter);
   const game = house === null ? undefined : finishedHouseGame(world, ctx, house);
   if (terrain === undefined || house === null || game === undefined) return;
-  const draw = world.tryGet(house, GameDraw) ?? NO_DRAW;
+  const progress = world.tryGet(house, GameDraw)?.progress ?? 0;
   const due = animalDue(world, game);
-  const ground = trailGround(world, ctx, terrain, house, hunter);
-  if (draw.progress < due || ground === null) return;
+  const ground = huntingGround(world, terrain, hunter);
+  if (progress < due || ground === null) return;
   const here = entityNode(world, terrain, hunter);
   const found = { center: here, near: GAME_NEAREST_NODES, far: GAME_FARTHEST_NODES };
-  const spot = openSpot(
-    world,
-    ctx,
-    terrain,
-    found,
-    here,
-    (node) => hexNodeDistance(terrain, ground.center, node) <= ground.reach,
-  );
+  // Far enough inside his ground that its roaming cannot take it out.
+  const inner = { ...ground, radius: ground.radius - GAME_LEASH_NODES };
+  const spot = openSpot(world, ctx, terrain, found, here, (node) => liesIn(terrain, inner, node));
   if (spot !== null && standGame(world, ctx, terrain, house, game, spot))
-    world.add(house, GameDraw, { progress: draw.progress - due, shut: draw.shut });
+    world.add(house, GameDraw, { progress: progress - due });
 }
 
 /** Stand one grown animal of the house's game on `spot`. It never breeds and stays about there. */
