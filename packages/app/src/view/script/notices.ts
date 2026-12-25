@@ -1,4 +1,4 @@
-import { messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import type { MapNotice, SimEvent } from '@open-northland/sim';
 import { type CentreNoticeText, createCentreNotice } from '../../hud/dom/centre-notice.js';
 
@@ -61,13 +61,17 @@ export class NoticeQueue<T> {
   }
 }
 
-/** The centre-screen words of the sandstorms a batch of events calls over a viewer of `seat`: his own, and
- *  one that caught his fighters. A viewer of every seat (null) reads each. */
-function stormNoticesOf(events: readonly SimEvent[], seat: number | null): CentreNoticeText[] {
+/** The centre-screen words of the sandstorms a batch of events calls over a viewer of `seat`, with who
+ *  called each: his own, and one that caught his fighters. A viewer of every seat (null) reads each. */
+export function stormNoticesOf(
+  events: readonly SimEvent[],
+  seat: number | null,
+  seatName: (player: number) => string,
+): CentreNoticeText[] {
   const copy = messages().hud.sandstorm;
   return events.flatMap((event) =>
     event.kind === 'sandstormCalled' && (seat === null || event.seats.includes(seat))
-      ? [{ title: copy.name, detail: copy.notice }]
+      ? [{ title: copy.name, detail: formatMessage(copy.notice, { player: seatName(event.player) }) }]
       : [],
   );
 }
@@ -82,6 +86,8 @@ export interface ScriptNoticesDeps {
   readonly now: () => number;
   /** The seat whose rules' notices show; null for a viewer of every seat. */
   readonly seat: () => number | null;
+  /** What a seat is called on screen: a person's nick, else the seat's own name. */
+  readonly seatName: (player: number) => string;
 }
 
 /** The centre-screen notices a map's rules and the sandstorms raise, one at a time in that order. */
@@ -104,7 +110,7 @@ export function mountScriptNotices(deps: ScriptNoticesDeps): ScriptNotices {
         const text = noticeText(notice, deps.mapText);
         if (text !== null) queue.push(text);
       }
-      for (const text of stormNoticesOf(events, seat)) queue.push(text);
+      for (const text of stormNoticesOf(events, seat, deps.seatName)) queue.push(text);
     },
     frame() {
       const next = queue.current(deps.now());

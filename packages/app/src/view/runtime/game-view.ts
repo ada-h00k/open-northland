@@ -1243,6 +1243,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         seat: () => (viewer.wholeMap() ? null : viewer.seat()),
         controls: () => unitSelection,
       }),
+      seatName,
     });
     cleanup.push(...scriptHud.disposers);
     const modeTitle = deps.modeTitle ?? null;

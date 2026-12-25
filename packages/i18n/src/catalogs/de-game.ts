@@ -1549,8 +1549,7 @@ export const deGame = {
       hint: 'Kämpfer in seiner Reichweite, auch unsere, gehen {walk}% und greifen {attack}% langsamer an, und der Wind trägt {shots}% der Pfeile vom Ziel ab. Zum Rand hin wird er schwächer. Er baut sich {gather} s lang auf und weht dann {seconds} s mit voller Kraft. Seine Mitte darf höchstens {near} Felder von einem unserer Kämpfer entfernt sein.',
       charging: 'Aufgeladen: {pct}%',
       ready: 'Bereit zum Beschwören',
-      notice:
-        'Er baut sich auf. In seiner Reichweite gehen und kämpfen alle langsamer, und Pfeile verfehlen ihr Ziel',
+      notice: 'Beschworen von {player}',
     },
     mapButtons: {
       cost: 'Kosten: {cost}',

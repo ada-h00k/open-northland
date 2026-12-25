@@ -34,6 +34,8 @@ export function mountScriptHud(deps: {
   readonly hold: (held: boolean) => void;
   readonly cue: (cue: UiCue) => void;
   readonly sandstorm: ScriptButtonsDeps['sandstorm'];
+  /** What a seat is called on screen, a person's nick first. */
+  readonly seatName: (player: number) => string;
 }): ScriptHud {
   const { plane, host, seat, lifetime, mapText, submit, cue } = deps;
   const { viewer } = seat;
@@ -44,6 +46,7 @@ export function mountScriptHud(deps: {
     mapText,
     now: () => performance.now(),
     seat: asked,
+    seatName: deps.seatName,
   });
   const buttons = mountScriptButtons({
     plane,

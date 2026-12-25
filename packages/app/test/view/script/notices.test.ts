@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
-import type { SimEvent } from '@open-northland/sim';
+import { messages } from '@open-northland/i18n';
+import type { Entity, SimEvent } from '@open-northland/sim';
 import { afterEach, describe, expect, it } from 'vitest';
-import { mapNoticesOf, NOTICE_SHOWN_MS, NoticeQueue, sameNotice } from '../../../src/view/script/notices.js';
+import {
+  mapNoticesOf,
+  NOTICE_SHOWN_MS,
+  NoticeQueue,
+  sameNotice,
+  stormNoticesOf,
+} from '../../../src/view/script/notices.js';
 
 const ATTACK = { title: 1 };
 const REINFORCEMENTS = { title: 2, detail: 3 };
@@ -18,6 +25,21 @@ describe('mapNoticesOf', () => {
     ];
     expect(mapNoticesOf(events, 0)).toEqual([ATTACK, REINFORCEMENTS]);
     expect(mapNoticesOf(events, null)).toEqual([ATTACK, LANDING, REINFORCEMENTS]);
+  });
+});
+
+describe('stormNoticesOf', () => {
+  it('names who called the storm, to him and to whom it caught', () => {
+    const events: SimEvent[] = [
+      { kind: 'sandstormCalled', storm: 9 as Entity, player: 1, at: { hx: 4, hy: 4 }, seats: [0, 1] },
+    ];
+    const read = (seat: number | null) => stormNoticesOf(events, seat, (player) => `Player ${player + 1}`);
+    expect(read(0)).toEqual([
+      { title: messages().hud.sandstorm.name, detail: expect.stringContaining('Player 2') },
+    ]);
+    expect(read(1)).toEqual(read(0));
+    expect(read(null)).toEqual(read(0));
+    expect(read(2)).toEqual([]);
   });
 });
 

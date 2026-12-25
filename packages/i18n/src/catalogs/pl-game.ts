@@ -1444,7 +1444,7 @@ export const plGame = {
       hint: 'Wojownicy w jej zasięgu, także nasi, chodzą o {walk}% i atakują o {attack}% wolniej, a wiatr znosi z celu {shots}% strzał. Im bliżej jej brzegu, tym słabiej. Rozpędza się przez {gather} s, a potem wieje pełną siłą przez {seconds} s. Jej środek musi leżeć najwyżej {near} hexów od naszego wojownika.',
       charging: 'Naładowanie: {pct}%',
       ready: 'Gotowa do przywołania',
-      notice: 'Rozpędza się. W jej zasięgu wojownicy chodzą i atakują wolniej, a strzały chybiają',
+      notice: 'Przywołuje: {player}',
     },
     mapButtons: {
       cost: 'Koszt: {cost}',
