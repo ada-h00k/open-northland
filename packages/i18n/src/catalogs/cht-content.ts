@@ -1032,6 +1032,11 @@ export const chtContent = {
       title: '撒拉遜市集',
       summary: '三名商人與攤位前的人攀談，出售搬運工運來的木材、黏土、石頭和香料，再用所得購買鐵和黃金。',
     },
+    'bazaar-computer': {
+      title: '電腦的市集',
+      summary:
+        '這座撒拉遜聚落由電腦管理：它為市集安排商人和搬運工，出售過剩的皮革和羊毛，並購買缺少的黏土和石頭。',
+    },
     'store-priority': {
       title: '倉庫優先',
       summary:

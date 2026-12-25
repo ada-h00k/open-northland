@@ -111,7 +111,8 @@ export type BuildOrderEntry =
       readonly neverWithout?: true;
       /** Passes over the entry while its building's tier is locked instead of holding its line. */
       readonly lockPasses?: true;
-      /** Passes over the entry when its search finds no spot, for a copy on a seat short of ground. */
+      /** Passes over the entry when its search finds no spot, for a copy on a seat short of ground or a
+       *  building the seat can do without. */
       readonly yieldsRoom?: true;
       /** A lone building whose bill is far over every other's: it sizes none of the seat's supply lines
        *  (`../../workforce/supply.ts`), so only its rising site draws gatherers and makers. */

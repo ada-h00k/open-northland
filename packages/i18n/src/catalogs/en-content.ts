@@ -1061,6 +1061,11 @@ export const enContent = {
       summary:
         'Three merchants chat up the people in front of the stalls, sell the wood, clay, stone and spices the carriers bring and buy iron and gold with the takings.',
     },
+    'bazaar-computer': {
+      title: "The computer's bazaar",
+      summary:
+        'The computer runs this Saracen settlement: it posts merchants and carriers at the bazaar, sells the leather and wool it has too much of and buys the clay and stone it is out of.',
+    },
     'store-priority': {
       title: 'Store priority',
       summary:

@@ -10,7 +10,10 @@ import {
 } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import { CATAPULT_JOINERY } from '../../../../../src/systems/computer-player/build-order/order/military-line.js';
-import { BYZANTINE_CATAPULT_JOINERY } from '../../../../../src/systems/computer-player/build-order/order/nation-steps.js';
+import {
+  BAZAAR,
+  BYZANTINE_CATAPULT_JOINERY,
+} from '../../../../../src/systems/computer-player/build-order/order/nation-steps.js';
 import {
   type ComputerProfile,
   computerProfileOf,
@@ -188,6 +191,17 @@ describe('the seat nation shapes the build order', () => {
       expect(lineOf(order, 'work_pyramid')).toBe(-1);
       expect(lineOf(order, 'work_mason_hut_01')).toBe(-1);
     }
+  });
+
+  it('gives the Saracens alone a line for their bazaar, last in turn', () => {
+    const bazaars = (order: BuildOrder) =>
+      orderSteps(order).filter((e) => e.kind === 'place' && e.building === 'work_bazaar');
+    const saracen = ordered('saracen');
+    expect(bazaars(saracen)).toEqual([BAZAAR]);
+    expect(linesByPriority(saracen).at(-1)?.steps).toEqual([BAZAAR]);
+    expect(bazaars(profileBuildOrder(saracen, AI_PROFILES.easy))).toEqual([BAZAAR]);
+    expect(bazaars(ordered('viking'))).toEqual([]);
+    expect(bazaars(DEFAULT_BUILD_ORDER)).toEqual([]);
   });
 
   it("drops a nation's own steps where its map lacks what they need", () => {

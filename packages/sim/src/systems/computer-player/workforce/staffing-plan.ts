@@ -26,6 +26,7 @@ import { openingRunPending, seatCraftPlans } from './craft.js';
 import { productsOf } from './craft-goods.js';
 import type { CraftPlan } from './craft-plans.js';
 import { FOOD_FIRST_FARMERS } from './food.js';
+import { marketIdle } from './market-deals.js';
 import {
   type BuildingStaffing,
   discoveryPending,
@@ -89,6 +90,10 @@ export const SUPPLY_CARRIER_GOODS_BY_BUILDING_ID: Readonly<Record<string, readon
   work_mason_hut_01: ['pillar', 'ornament'],
 };
 
+/** The merchants a market with nothing to trade keeps (authored): one, who keeps the neighbours company and is
+ *  at his stall when a good comes to spare. */
+const IDLE_MARKET_MERCHANTS = 1;
+
 /** Who a building employs this decision, the live lever state its plan's hysteresis reads. */
 export interface HeldStaff {
   readonly operators: number;
@@ -147,6 +152,7 @@ export function buildingStaffing(
     };
   if (authored?.herdIndustry === true && seatHerdKept(world, ctx, seat.player) === 'none')
     return withoutCarriers(capOperators(plan, 0));
+  if (marketIdle(world, ctx, building)) return withoutCarriers(capOperators(plan, IDLE_MARKET_MERCHANTS));
   const opening = openingRunPending(world, ctx, building, type);
   const gated = authored?.productGated === true ? gatedOperators(ctx, seat, type, held.operators) : null;
   const gate = gated === null ? null : Math.max(gated, gateFloor);

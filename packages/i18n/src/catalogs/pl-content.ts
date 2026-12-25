@@ -1057,6 +1057,11 @@ export const plContent = {
       summary:
         'Trzech kupców zagaduje ludzi przed straganami, sprzedaje drewno, glinę, kamień i przyprawy, które zwożą tragarze, i za zysk kupuje żelazo i złoto.',
     },
+    'bazaar-computer': {
+      title: 'Bazar komputera',
+      summary:
+        'Tą osadą Saracenów kieruje komputer: obsadza bazar kupcami i tragarzami, sprzedaje nadmiar skór i wełny i kupuje glinę i kamień, których jej brakuje.',
+    },
     'store-priority': {
       title: 'Priorytet magazynu',
       summary:

@@ -102,6 +102,7 @@ import {
 import { settlementGrantOrders } from './grants.js';
 import { assignHaulingCarts } from './hauling-carts.js';
 import { allocateHunters, huntingPlan } from './hunter.js';
+import { marketDealOrders, releasedMerchants } from './market-deals.js';
 import { allocateRoadCrew, ROAD_CREW_EXTRA_BUILDERS } from './road-crew.js';
 import {
   builderCap,
@@ -409,6 +410,8 @@ function runWorkforce(
     ...trainGarrison(world, ctx, player, force, soldiers, arms, profile),
     ...tuneCraftCounters(world, ctx, player, supply, profile, apprentices),
     ...gated.schooling.teachMethods(),
+    ...marketDealOrders(world, ctx, player, owned, supply),
+    ...releasedMerchants(world, ctx, player, builderJob),
     ...assignHaulingCarts(world, ctx, player),
   ];
 }

@@ -1030,6 +1030,11 @@ export const chsContent = {
       title: '撒拉逊集市',
       summary: '三名商人与摊位前的人攀谈，出售搬运工运来的木材、黏土、石头和香料，再用所得购买铁和黄金。',
     },
+    'bazaar-computer': {
+      title: '电脑的集市',
+      summary:
+        '这座撒拉逊聚落由电脑管理：它为集市安排商人和搬运工，出售过剩的皮革和羊毛，并购买缺少的黏土和石头。',
+    },
     'store-priority': {
       title: '仓库优先',
       summary:

@@ -27,6 +27,8 @@ import { CATAPULT_JOINERY } from './military-line.js';
 export interface NationPlay {
   /** Steps of the default order the nation plays otherwise, each with what stands in its place. */
   readonly swaps?: ReadonlyMap<BuildOrderEntry, readonly BuildOrderEntry[]>;
+  /** Lines only this nation plays, behind the order's own in the priority. */
+  readonly lines?: readonly BuildLine[];
   /** The line of its storm house, played by a seat that may raise one (`../../storm-house.ts`), behind every
    *  other in the priority. */
   readonly stormLine?: BuildLine;
@@ -140,6 +142,23 @@ const PYRAMID_LINE: BuildLine = {
   ],
 };
 
+/** The settlers from which a Saracen seat raises its bazaar (authored). */
+const BAZAAR_FROM_SETTLERS = 45;
+
+/** The Saracens' market. Owner ruling: the computer builds it, crews it and sells what it has too much of there,
+ *  its herds' leather and wool above all. It stands by the base, where its goods lie and people pass, and a seat
+ *  with no room for it clears none. */
+export const BAZAAR: BuildOrderEntry = {
+  kind: 'place',
+  building: 'work_bazaar',
+  count: 1,
+  holdUntil: {
+    kind: 'all',
+    holds: [AFTER_FOOD_AND_ARMS, { kind: 'settlers', count: BAZAAR_FROM_SETTLERS }],
+  },
+  yieldsRoom: true,
+};
+
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 
 /**
@@ -175,6 +194,7 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   },
   saracen: {
     dressesFromHerd: true,
+    lines: [{ id: 'market', steps: [BAZAAR] }],
     swaps: new Map([[SECOND_BAKERY, [SECOND_BAKERY, HERD_GRAIN_FARM]]]),
   },
   // Poison and balm, and the sandstorm that gives them time to work.

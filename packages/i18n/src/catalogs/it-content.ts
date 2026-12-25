@@ -1067,6 +1067,11 @@ export const itContent = {
       summary:
         'Tre mercanti fermano la gente davanti alle bancarelle, vendono il legno, la creta, la pietra e le spezie portati dai trasportatori e con il guadagno comprano ferro e oro.',
     },
+    'bazaar-computer': {
+      title: 'Il bazar del computer',
+      summary:
+        'Questo insediamento saraceno è guidato dal computer: manda mercanti e trasportatori al bazar, vende il cuoio e la lana in eccesso e compra la creta e la pietra che mancano.',
+    },
     'store-priority': {
       title: 'Priorità del magazzino',
       summary:

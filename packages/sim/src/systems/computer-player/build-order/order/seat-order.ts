@@ -391,8 +391,9 @@ export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrde
     shape.stormHouse === true ? dropsOfSides : (entry) => entry === PYRAMID_MASON_HUT || dropsOfSides(entry);
   const caps = copyCapsOf(tuning, shape.sides);
   const tightGround = shape.sides.some((side) => SIDE_RULES[side].tightGround === true);
+  const ownLines = play?.lines ?? [];
   const stormLine = shape.stormHouse === true ? play?.stormLine : undefined;
-  const played = stormLine === undefined ? order.lines : [...order.lines, stormLine];
+  const played = [...order.lines, ...ownLines, ...(stormLine === undefined ? [] : [stormLine])];
   const lines = played.map((line) => shapeLine(line, tuning, play, drops, caps, tightGround));
   // An archetype on the default priority keeps the order's own; one with an authored priority plays it.
   let priority = tuning.priority === STANDARD_PRIORITY ? order.priority : tuning.priority;

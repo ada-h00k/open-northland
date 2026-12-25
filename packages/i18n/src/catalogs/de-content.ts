@@ -1064,6 +1064,11 @@ export const deContent = {
       summary:
         'Drei Händler sprechen die Leute vor den Ständen an, verkaufen Holz, Lehm, Stein und Gewürze, die die Träger bringen, und kaufen vom Erlös Eisen und Gold.',
     },
+    'bazaar-computer': {
+      title: 'Der Basar des Computers',
+      summary:
+        'Diese Siedlung der Sarazenen führt der Computer: Er schickt Händler und Träger in den Basar, verkauft überzähliges Leder und überzählige Wolle und kauft Lehm und Stein, die ihr fehlen.',
+    },
     'store-priority': {
       title: 'Lagervorrang',
       summary:
