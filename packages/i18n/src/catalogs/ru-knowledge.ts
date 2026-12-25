@@ -140,7 +140,6 @@ export const ruKnowledge = {
       noArmour: 'Без доспехов',
       slower: 'Медленнее',
       marchNote: 'В обуви, по земле. Героев вес не замедляет.',
-      unlock: 'Открытие',
       calculator: 'Посчитать в калькуляторе',
       notForTribe: 'Этот народ таким оружием не пользуется.',
       filmBlow: 'Удар',
@@ -156,8 +155,10 @@ export const ruKnowledge = {
     good: {
       effect: 'Действие',
       obtain: 'Как получить',
-      fills: 'Делается в:',
-      gatheredBy: 'Добывает:',
+      building: 'Здание',
+      trade: 'Профессия',
+      experience: 'Опыт',
+      noExperience: 'Не нужен',
       formed: 'Получается в сумке солдата из одной единицы каждого:',
       formedOpened: {
         one: 'Если одна из них начата, в нём остаётся такая доля из {count} порции, какая доля использований у неё осталась, с округлением вверх.',
@@ -312,7 +313,6 @@ export const ruKnowledge = {
       speed: 'Скорость',
       damage: 'Урон',
       build: 'Постройка',
-      builtBy: 'Строит:',
     },
     speed: {
       slower: 'медленнее человека',

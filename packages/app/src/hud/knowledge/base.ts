@@ -123,15 +123,17 @@ function buildingNameOf(row: BuildingType): string {
   return names[row.id] ?? row.id;
 }
 
+/** The trades and the goods only other playable tribes have, each with the first of them, whose rows its card
+ *  reads (the Saracens' and Egyptians' dryer, the Franks' crossbow). */
+type Foreign = Readonly<Record<'job' | 'good', ReadonlyMap<number, TribeType>>>;
+
 /** The lookups every builder below shares: names by type id and the meal-to-dish fold. */
 interface Joins {
   readonly content: ContentSet;
   readonly help: ObjectHelp | null;
   /** The tribe whose requirement and technology rows the reference shows. */
   readonly reference: TribeType | undefined;
-  /** The trades only other playable tribes offer, each with the first of them, whose rows its card reads
-   *  (the Saracens' and Egyptians' dryer). */
-  readonly foreignTrades: ReadonlyMap<number, TribeType>;
+  readonly foreign: Foreign;
   readonly typeOfGood: ReadonlyMap<string, number>;
   readonly shownType: (typeId: number) => number;
   readonly shownQuantities: (rows: readonly GoodQuantity[]) => GoodQuantity[];
@@ -157,7 +159,7 @@ function createJoins(content: ContentSet, help: ObjectHelp | null): Joins {
     content,
     help,
     reference,
-    foreignTrades: foreignTradesOf(content, reference),
+    foreign: { job: foreignTo(content, reference, 'job'), good: foreignTo(content, reference, 'good') },
     typeOfGood,
     shownType,
     shownQuantities: (rows) => rows.map((row) => ({ goodType: shownType(row.goodType), amount: row.amount })),
@@ -308,30 +310,44 @@ interface Requirements {
   readonly good: Map<number, KnowledgeRequirement[]>;
 }
 
-/** The trades no row of the reference tribe allows that another playable tribe offers, each with the first
- *  such tribe; none when the reference allows every trade. A vehicle's own job is no trade. */
-function foreignTradesOf(content: ContentSet, reference: TribeType | undefined): Map<number, TribeType> {
-  const trades = new Map<number, TribeType>();
-  const own = reference?.permissions?.job;
-  if (own === undefined) return trades;
-  const vehicleJobs = new Set(content.vehicles.map((vehicle) => vehicle.jobId));
+/** What the permissions of the reference tribe leave out and another playable tribe's admit, each with the
+ *  first such tribe; none when the reference admits everything. A vehicle's own job is no trade. */
+function foreignTo(
+  content: ContentSet,
+  reference: TribeType | undefined,
+  kind: keyof Foreign,
+): Map<number, TribeType> {
+  const foreign = new Map<number, TribeType>();
+  const own = reference?.permissions?.[kind];
+  if (own === undefined) return foreign;
+  const skipped = new Set(kind === 'job' ? content.vehicles.map((vehicle) => vehicle.jobId) : []);
   for (const tribe of systems.playableTribes(content)) {
-    for (const job of tribe.permissions?.job ?? []) {
-      if (!own.includes(job) && !vehicleJobs.has(job) && !trades.has(job)) trades.set(job, tribe);
+    for (const typeId of tribe.permissions?.[kind] ?? []) {
+      if (!own.includes(typeId) && !skipped.has(typeId) && !foreign.has(typeId)) foreign.set(typeId, tribe);
     }
   }
-  return trades;
+  return foreign;
 }
 
-/** The reference tribe's `rows`, with a foreign trade's own rows read from the tribe that offers it. */
-function withForeignTrades<Row>(
-  { reference, foreignTrades }: Joins,
+/** The reference tribe's rows, with those of a foreign good or trade read from the tribe that has it. A row
+ *  naming both goes by its good, so the armourer's rows stay the reference's and the crossbow's do not. */
+function peopleRows<Row>(
+  { reference, foreign }: Joins,
   rowsOf: (tribe: TribeType) => readonly Row[],
-  tradeOf: (row: Row) => number | undefined,
+  subjectOf: (row: Row) => Readonly<Record<keyof Foreign, number | undefined>>,
 ): Row[] {
-  const rows = reference === undefined ? [] : [...rowsOf(reference)];
-  for (const [job, tribe] of foreignTrades) rows.push(...rowsOf(tribe).filter((row) => tradeOf(row) === job));
-  return rows;
+  const ownerOf = (row: Row): TribeType | undefined => {
+    const { good, job } = subjectOf(row);
+    return (
+      (good === undefined ? undefined : foreign.good.get(good)) ??
+      (job === undefined ? undefined : foreign.job.get(job)) ??
+      reference
+    );
+  };
+  const tribes = new Set([reference, ...foreign.job.values(), ...foreign.good.values()]);
+  return [...tribes].flatMap((tribe) =>
+    tribe === undefined ? [] : rowsOf(tribe).filter((row) => ownerOf(row) === tribe),
+  );
 }
 
 function buildRequirements(joins: Joins): Requirements {
@@ -339,10 +355,10 @@ function buildRequirements(joins: Joins): Requirements {
   const experienceName = experienceNamer(content);
   const trackJob = new Map(content.jobExperience.map((track) => [track.typeId, track.jobType]));
   const rows: Requirements = { job: new Map(), good: new Map() };
-  const tribeRows = withForeignTrades(
+  const tribeRows = peopleRows(
     joins,
     (tribe) => tribe.jobRequirements,
-    (r) => (r.target === 'job' ? r.targetId : undefined),
+    (r) => ({ job: undefined, good: undefined, [r.target]: r.targetId }),
   );
   for (const r of tribeRows) {
     // A fighter trade reads no experience row: a soldier's or hero's trade has no practice gate.
@@ -362,21 +378,20 @@ function buildRequirements(joins: Joins): Requirements {
 
 interface TechEdges {
   readonly enables: Map<number, Map<EnabledKind, KnowledgeNamedId[]>>;
-  /** The trades a good is gathered by, off the tribe's good rows. */
-  readonly gatheredBy: Map<number, KnowledgeWorkerName[]>;
+  readonly goodTrades: Map<number, KnowledgeWorkerName[]>;
 }
 
 function buildTechEdges(joins: Joins): TechEdges {
   const { shownType, goodNameOf, houseNameByType, jobNameByType } = joins;
-  const edges: TechEdges = { enables: new Map(), gatheredBy: new Map() };
+  const edges: TechEdges = { enables: new Map(), goodTrades: new Map() };
   const named = (kind: EnabledKind, targetId: number): KnowledgeNamedId => {
     if (kind === 'good') return { id: shownType(targetId), name: goodNameOf(targetId) };
     return { id: targetId, name: kind === 'house' ? houseNameByType(targetId) : jobNameByType(targetId) };
   };
-  const rows = withForeignTrades(
+  const rows = peopleRows(
     joins,
     (tribe) => tribe.jobEnables,
-    (row) => row.jobType,
+    (row) => ({ job: row.jobType, good: row.kind === 'good' ? row.targetId : undefined }),
   );
   for (const { kind, jobType, targetId } of rows) {
     if (kind === 'vehicle') continue;
@@ -384,9 +399,9 @@ function buildTechEdges(joins: Joins): TechEdges {
     edges.enables.set(jobType, byKind);
     byKind.set(kind, [...(byKind.get(kind) ?? []), named(kind, targetId)]);
     if (kind === 'good') {
-      const gatherers = edges.gatheredBy.get(targetId) ?? [];
-      edges.gatheredBy.set(targetId, gatherers);
-      gatherers.push({ jobType, name: jobNameByType(jobType) });
+      const trades = edges.goodTrades.get(targetId) ?? [];
+      edges.goodTrades.set(targetId, trades);
+      trades.push({ jobType, name: jobNameByType(jobType) });
     }
   }
   return edges;
@@ -398,7 +413,7 @@ function buildJobs(joins: Joins, requirements: Requirements, edges: TechEdges): 
     .filter(
       (j) =>
         // A foreign trade may sit past the people's numbers, as the dryer does past the animals'.
-        joins.foreignTrades.has(j.typeId) ||
+        joins.foreign.job.has(j.typeId) ||
         (((j.typeId >= JOB_WOMAN && j.typeId <= JOB_HEROINE_BOW) || isSoldierJob(j.typeId)) &&
           (permitted === undefined || permitted.includes(j.typeId))),
     )
@@ -636,7 +651,7 @@ export function createKnowledgeBase(content: ContentSet, help: ObjectHelp | null
     vehicles: vehicleRows(joins),
     animals: animalRows(joins),
     goodRequirements: requirements.good,
-    gatheredBy: edges.gatheredBy,
+    goodTrades: edges.goodTrades,
     goodMakers: goodMakers(joins, playable),
     goodById: new Map(everyGood.map((g) => [g.id, g])),
     goodByType: goodsByType(goods, joins.typeOfGood),

@@ -139,7 +139,6 @@ export const chsKnowledge = {
       noArmour: '无护甲',
       slower: '减慢',
       marchNote: '穿鞋，陆地上。英雄不受重量影响。',
-      unlock: '解锁',
       calculator: '在计算器中计算',
       notForTribe: '此民族不使用这种武器。',
       filmBlow: '攻击',
@@ -155,8 +154,10 @@ export const chsKnowledge = {
     good: {
       effect: '效果',
       obtain: '获取方式',
-      fills: '产自：',
-      gatheredBy: '采集者：',
+      building: '建筑',
+      trade: '职业',
+      experience: '经验',
+      noExperience: '无需',
       formed: '士兵同时携带以下物品各一份时，自动合成：',
       formedOpened: {
         one: '其中一件已开封时，按它剩余用量的比例保留{count}份中的相应份数，向上取整。',
@@ -306,7 +307,6 @@ export const chsKnowledge = {
       speed: '速度',
       damage: '伤害',
       build: '建造',
-      builtBy: '建造者：',
     },
     speed: {
       slower: '比人慢',

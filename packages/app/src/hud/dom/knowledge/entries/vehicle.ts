@@ -10,6 +10,7 @@ import {
   vehicleWeapon,
 } from '../../../knowledge/entry-blocks.js';
 import { cadenceText, rangeText, speedText, wholeText } from '../../../knowledge/entry-format.js';
+import { makingFacts } from './good.js';
 import {
   articleLinks,
   buildingPicture,
@@ -69,18 +70,13 @@ function numbersBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): Ent
 function buildBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): EntryBlock | null {
   const text = copy().vehicle;
   const yard = context.base.buildingById.get(vehicle.id);
+  const good = context.base.goodById.get(vehicle.id);
   if (yard === undefined) return null;
   return {
     node: section(
       text.build,
       links(goodLinks(context, yard.cost)),
-      yard.workers.length === 0
-        ? null
-        : paragraph(
-            text.builtBy,
-            ' ',
-            links(yard.workers.map((worker) => jobLink(context, worker.jobType, worker.name))),
-          ),
+      good === undefined ? null : makingFacts(context, good),
     ),
   };
 }

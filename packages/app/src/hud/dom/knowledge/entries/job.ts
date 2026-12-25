@@ -30,6 +30,7 @@ import {
   wholeText,
 } from '../../../knowledge/entry-format.js';
 import { lessonSeconds } from '../../../knowledge/facts/reader.js';
+import { nationHasGood } from '../../../knowledge/nations.js';
 import {
   articleLinks,
   buildingLink,
@@ -96,10 +97,10 @@ function jobFilm(context: KnowledgeContext, job: KnowledgeJob, family: JobFamily
 function doesBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock {
   const text = copy().job;
   const { base } = context;
-  const makes = (job.enables.good ?? []).flatMap((row) => {
-    const good = base.goodByType.get(row.id);
-    return good === undefined ? [] : [goodLink(context, good)];
-  });
+  const goods = (job.enables.good ?? []).flatMap((row) => base.goodByType.get(row.id) ?? []);
+  const own = goods.filter((good) => nationHasGood(base, good.typeId, context.tribe()));
+  // A trade the shown nation has nothing to do in, as a Viking dryer, still tells what it makes elsewhere.
+  const makes = (own.length > 0 ? own : goods).map((good) => goodLink(context, good));
   const opens = (job.enables.house ?? []).flatMap((row) => {
     const house = base.buildingByType.get(row.id);
     return house === undefined ? [] : [buildingLink(house)];

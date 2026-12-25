@@ -140,7 +140,6 @@ export const plKnowledge = {
       noArmour: 'Bez pancerza',
       slower: 'Wolniej',
       marchNote: 'W butach, na lądzie. Bohaterów ciężar nie spowalnia.',
-      unlock: 'Odblokowanie',
       calculator: 'Policz w kalkulatorze',
       notForTribe: 'Ten naród nie używa tej broni.',
       filmBlow: 'Cios',
@@ -156,8 +155,10 @@ export const plKnowledge = {
     good: {
       effect: 'Działanie',
       obtain: 'Jak zdobyć',
-      fills: 'Powstaje w:',
-      gatheredBy: 'Pozyskuje:',
+      building: 'Budynek',
+      trade: 'Zawód',
+      experience: 'Doświadczenie',
+      noExperience: 'Nie wymaga',
       formed: 'Powstaje w ekwipunku żołnierza z jednej sztuki każdego:',
       formedOpened: {
         one: 'Gdy któraś z nich jest napoczęta, ma taką część z {count} porcji, jaka część użyć jej została, zaokrągloną w górę.',
@@ -313,7 +314,6 @@ export const plKnowledge = {
       speed: 'Szybkość',
       damage: 'Obrażenia',
       build: 'Budowa',
-      builtBy: 'Buduje:',
     },
     speed: {
       slower: 'wolniej niż człowiek',

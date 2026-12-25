@@ -9,12 +9,13 @@ import type {
 import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
 import {
   buildingsCosting,
-  producersOf,
+  housesMaking,
   type RecipeSource,
   rawCost,
   recipeForTribe,
   recipesOf,
   recipeTicks,
+  tradesMaking,
   usesOf,
 } from '../../../knowledge/chains.js';
 import { stepSeconds } from '../../../knowledge/combat.js';
@@ -24,6 +25,7 @@ import {
   equipEffects,
   mealText,
   preciseSecondsText,
+  requirementText,
   ticksText,
 } from '../../../knowledge/entry-format.js';
 import { nationHas, nationHasGood } from '../../../knowledge/nations.js';
@@ -104,6 +106,41 @@ export function goodStatusBlock(context: KnowledgeContext, good: KnowledgeGood):
   return chipBlock(chip, nationChip(context, { kind: 'good', id: good.id }));
 }
 
+/** The house a good is made in, the trade that makes it and the practice it asks; null for a good nobody
+ *  makes, such as one that only forms in a bag. */
+export function makingFacts(context: KnowledgeContext, good: KnowledgeGood): HTMLElement | null {
+  const { base } = context;
+  const text = copy().good;
+  const houses = housesMaking(base, good.typeId);
+  const trades = tradesMaking(base, good.typeId);
+  if (houses.length === 0 && trades.length === 0) return null;
+  const need = base.goodRequirements.get(good.typeId)?.find((row) => row.route === 'need');
+  const rows: (readonly [string, Child])[] = [];
+  if (houses.length > 0) rows.push([text.building, links(houses.map(buildingLink))]);
+  if (trades.length > 0) {
+    rows.push([text.trade, links(trades.map(({ jobType, name }) => jobLink(context, jobType, name)))]);
+  }
+  rows.push([text.experience, need === undefined ? text.noExperience : requirementText(need)]);
+  return factList(rows);
+}
+
+/** `sources` as the table shows them: one row when every house works the good alike, since the facts above
+ *  name the houses. */
+function distinctSources(
+  context: KnowledgeContext,
+  sources: readonly RecipeSource[],
+): readonly RecipeSource[] {
+  const tribe = context.tribe();
+  const shown = new Set(
+    sources.map((source) => {
+      const recipe = recipeForTribe(source, tribe);
+      const ticks = recipeTicks(context.base, source.building, recipe, tribe);
+      return JSON.stringify([recipe.namedInputs, recipe.outputs, ticks]);
+    }),
+  );
+  return shown.size === 1 ? sources.slice(0, 1) : sources;
+}
+
 /** Every way a good comes into being. */
 export function obtainBlock(
   context: KnowledgeContext,
@@ -112,28 +149,20 @@ export function obtainBlock(
 ): EntryBlock | null {
   const text = copy().good;
   const sources = recipesOf(context.base, good.typeId);
-  const fills = producersOf(context.base, good.typeId);
-  const workers = sources.length > 0 ? [] : (context.base.gatheredBy.get(good.typeId) ?? []);
+  const making = makingFacts(context, good);
   const parts = formedFrom(context, good);
   // An opened part forms it too, holding the share of the good's rated uses that part has left, rounded up.
   const openedUses = good.equip?.formsFromOpened === true ? good.equip.uses : undefined;
-  if (sources.length === 0 && fills.length === 0 && workers.length === 0 && parts.length === 0) return null;
+  if (making === null && parts.length === 0) return null;
   return {
     node: section(
       title,
-      sources.length === 0 ? null : recipeTable(context, sources),
+      making,
+      sources.length === 0 ? null : recipeTable(context, distinctSources(context, sources)),
       ...parts.map((pair) => paragraph(text.formed, ' ', links(pair.map((p) => goodLink(context, p))))),
       parts.length === 0 || openedUses === undefined
         ? null
         : paragraph(countText(text.formedOpened, openedUses)),
-      fills.length === 0 ? null : paragraph(text.fills, ' ', links(fills.map(buildingLink))),
-      workers.length === 0
-        ? null
-        : paragraph(
-            text.gatheredBy,
-            ' ',
-            links(workers.map((worker) => jobLink(context, worker.jobType, worker.name))),
-          ),
     ),
   };
 }

@@ -158,7 +158,6 @@ export const deKnowledge = {
       noArmour: 'Ohne Rüstung',
       slower: 'Langsamer',
       marchNote: 'Mit Schuhen, auf Land. Helden bremst das Gewicht nicht.',
-      unlock: 'Freischaltung',
       calculator: 'Im Rechner öffnen',
       notForTribe: 'Dieses Volk nutzt diese Waffe nicht.',
       filmBlow: 'Schlag',
@@ -174,8 +173,10 @@ export const deKnowledge = {
     good: {
       effect: 'Wirkung',
       obtain: 'So bekommst du sie',
-      fills: 'Entsteht in:',
-      gatheredBy: 'Abgebaut von:',
+      building: 'Gebäude',
+      trade: 'Beruf',
+      experience: 'Erfahrung',
+      noExperience: 'Nicht nötig',
       formed: 'Entsteht im Gepäck eines Soldaten aus je einer Einheit:',
       formedOpened: {
         one: 'Ist eine davon angebrochen, hat er von {count} Portion denselben Anteil, der ihr an Nutzungen bleibt, aufgerundet.',
@@ -340,7 +341,6 @@ export const deKnowledge = {
       speed: 'Tempo',
       damage: 'Schaden',
       build: 'Bau',
-      builtBy: 'Gebaut von:',
     },
     speed: {
       slower: 'langsamer als ein Mensch',

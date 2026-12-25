@@ -158,7 +158,6 @@ export const itKnowledge = {
       noArmour: 'Senza armatura',
       slower: 'Più lento',
       marchNote: 'Con le scarpe, sulla terraferma. Il peso non rallenta gli eroi.',
-      unlock: 'Sbloccata da',
       calculator: 'Apri nel calcolatore',
       notForTribe: "Questo popolo non usa quest'arma.",
       filmBlow: 'Colpo',
@@ -174,8 +173,10 @@ export const itKnowledge = {
     good: {
       effect: 'Effetto',
       obtain: 'Come ottenerla',
-      fills: 'Prodotta in:',
-      gatheredBy: 'Raccolta da:',
+      building: 'Edificio',
+      trade: 'Professione',
+      experience: 'Esperienza',
+      noExperience: 'Non richiesta',
       formed: "Si formano nella bisaccia di un soldato da un'unità di ciascuno:",
       formedOpened: {
         one: 'Se uno dei due è già iniziato, contengono la quota di {count} porzione pari agli usi che gli restano, arrotondata per eccesso.',
@@ -339,7 +340,6 @@ export const itKnowledge = {
       speed: 'Velocità',
       damage: 'Danno',
       build: 'Costruzione',
-      builtBy: 'Costruito da:',
     },
     speed: {
       slower: 'più lento di una persona',

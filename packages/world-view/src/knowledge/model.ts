@@ -246,7 +246,8 @@ export interface KnowledgeBase {
   readonly vehicles: readonly KnowledgeVehicle[];
   readonly animals: readonly KnowledgeAnimal[];
   readonly goodRequirements: ReadonlyMap<number, readonly KnowledgeRequirement[]>;
-  readonly gatheredBy: ReadonlyMap<number, readonly KnowledgeWorkerName[]>;
+  /** The trades the nations' rows name for a good: who makes it or gathers it. */
+  readonly goodTrades: ReadonlyMap<number, readonly KnowledgeWorkerName[]>;
   /** The playable nations allowed a house-made good, for each good not all of them may make. */
   readonly goodMakers: ReadonlyMap<number, ReadonlySet<number>>;
   /** Also holds the meals `goods` leaves out. */

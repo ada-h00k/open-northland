@@ -140,7 +140,6 @@ export const enKnowledge = {
       noArmour: 'No armour',
       slower: 'Slower',
       marchNote: 'In shoes, on land. Weight does not slow heroes.',
-      unlock: 'Unlocked by',
       calculator: 'Open in the calculator',
       notForTribe: 'This nation does not use this weapon.',
       filmBlow: 'Blow',
@@ -156,8 +155,10 @@ export const enKnowledge = {
     good: {
       effect: 'Effect',
       obtain: 'How to get it',
-      fills: 'Made at:',
-      gatheredBy: 'Gathered by:',
+      building: 'Building',
+      trade: 'Profession',
+      experience: 'Experience',
+      noExperience: 'None needed',
       formed: "Forms in a soldier's bag from one unit of each:",
       formedOpened: {
         one: 'An opened one forms it too, holding the same share of its {count} portion as the opened one has uses left, rounded up.',
@@ -312,7 +313,6 @@ export const enKnowledge = {
       speed: 'Speed',
       damage: 'Damage',
       build: 'Construction',
-      builtBy: 'Built by:',
     },
     speed: {
       slower: 'slower than a person',

@@ -40,7 +40,6 @@ import {
   type EntryBlock,
   emptyEntry,
   entryPage,
-  factList,
   filmBlock,
   fold,
   foot,
@@ -200,19 +199,9 @@ function marchFold(context: KnowledgeContext, weapon: KnowledgeWeapon): EntryBlo
   return { node: fold(text.march, table, foot(text.marchNote)) };
 }
 
-function factsBlock(context: KnowledgeContext, good: KnowledgeGood, weapon: KnowledgeWeapon): EntryBlock {
-  const text = copy().weapon;
-  const discovery = context.base.goodRequirements.get(good.typeId)?.find((r) => r.route === 'need');
+function calculatorBlock(weapon: KnowledgeWeapon): EntryBlock {
   return {
-    node: section(
-      null,
-      factList([
-        ...(discovery === undefined
-          ? []
-          : ([[text.unlock, `${discovery.amount} × ${discovery.experience.join(' + ')}`]] as const)),
-      ]),
-      paragraph(textLink(`calculator:${weapon.id}`, text.calculator)),
-    ),
+    node: paragraph(textLink(`calculator:${weapon.id}`, copy().weapon.calculator)),
     side: true,
   };
 }
@@ -233,7 +222,7 @@ export function renderWeapon(context: KnowledgeContext, good: KnowledgeGood): HT
     weaponStrip(weapon),
     obtainBlock(context, good, text.weapon.obtain),
     damageBlock(context, weapon),
-    factsBlock(context, good, weapon),
+    calculatorBlock(weapon),
     weaponFilm(context, weapon),
     bonusFold(weapon),
     marchFold(context, weapon),

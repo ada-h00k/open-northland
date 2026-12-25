@@ -139,7 +139,6 @@ export const chtKnowledge = {
       noArmour: '無護甲',
       slower: '減慢',
       marchNote: '穿鞋，陸地上。英雄不受重量影響。',
-      unlock: '解鎖',
       calculator: '在計算機中計算',
       notForTribe: '此民族不使用這種武器。',
       filmBlow: '攻擊',
@@ -155,8 +154,10 @@ export const chtKnowledge = {
     good: {
       effect: '效果',
       obtain: '獲取方式',
-      fills: '產自：',
-      gatheredBy: '採集者：',
+      building: '建築',
+      trade: '職業',
+      experience: '經驗',
+      noExperience: '無需',
       formed: '士兵同時攜帶以下物品各一份時，自動合成：',
       formedOpened: {
         one: '其中一件已開封時，按它剩餘用量的比例保留{count}份中的相應份數，向上取整。',
@@ -306,7 +307,6 @@ export const chtKnowledge = {
       speed: '速度',
       damage: '傷害',
       build: '建造',
-      builtBy: '建造者：',
     },
     speed: {
       slower: '比人慢',

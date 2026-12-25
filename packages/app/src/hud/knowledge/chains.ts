@@ -1,3 +1,4 @@
+import { JOB_CARRIER } from '@open-northland/content/catalog/jobs';
 import type { GoodQuantity } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
 import type {
@@ -5,6 +6,7 @@ import type {
   KnowledgeBuilding,
   KnowledgeGood,
   KnowledgeRecipe,
+  KnowledgeWorkerName,
 } from '@open-northland/world-view/knowledge/model';
 
 export interface RecipeSource {
@@ -180,6 +182,31 @@ export function producersOf(base: KnowledgeBase, goodType: number): readonly Kno
   );
 }
 
+/** The houses a good comes out of, with a recipe or without one, in building order. */
+export function housesMaking(base: KnowledgeBase, goodType: number): readonly KnowledgeBuilding[] {
+  return [
+    ...new Set([
+      ...recipesOf(base, goodType).map((source) => source.building),
+      ...producersOf(base, goodType),
+    ]),
+  ];
+}
+
+/** The trades that make or gather a good: the ones its houses employ for it, then any other its rows name.
+ *  A house no row names a trade of, as the farm for its wool, works it with every craftsman it has; the
+ *  carrier counts only where he works alone, as at the well. */
+export function tradesMaking(base: KnowledgeBase, goodType: number): readonly KnowledgeWorkerName[] {
+  const named = base.goodTrades.get(goodType) ?? [];
+  const isNamed = (worker: KnowledgeWorkerName): boolean =>
+    named.some((trade) => trade.jobType === worker.jobType);
+  const housed = housesMaking(base, goodType).flatMap(({ workers }) => {
+    if (workers.some(isNamed)) return workers.filter(isNamed);
+    const craftsmen = workers.filter((worker) => worker.jobType !== JOB_CARRIER);
+    return craftsmen.length > 0 ? craftsmen : workers;
+  });
+  return [...new Map([...housed, ...named].map((trade) => [trade.jobType, trade])).values()];
+}
+
 export function buildingsCosting(base: KnowledgeBase, goodType: number): readonly KnowledgeBuilding[] {
   return base.buildings.filter((b) => b.cost.some((c) => c.goodType === goodType));
 }
@@ -259,5 +286,5 @@ export function billOf(base: KnowledgeBase, good: KnowledgeGood): readonly BillI
 
 /** Who brings a raw good in, since it has no recipe: the building that fills it, else its first trade. */
 export function sourceNameOf(base: KnowledgeBase, good: KnowledgeGood): string {
-  return producersOf(base, good.typeId)[0]?.name ?? base.gatheredBy.get(good.typeId)?.[0]?.name ?? '';
+  return producersOf(base, good.typeId)[0]?.name ?? base.goodTrades.get(good.typeId)?.[0]?.name ?? '';
 }

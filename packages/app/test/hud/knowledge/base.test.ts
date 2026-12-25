@@ -7,6 +7,8 @@ import {
   GOOD,
   HOUSE,
   knowledgeContent,
+  nationScopedContent,
+  SMITH_JOB,
   SPEAR_CLIP_TICKS,
   UNPERMITTED_JOB,
   VIKING,
@@ -114,8 +116,32 @@ describe('the knowledge base jobs', () => {
   it('files tech edges by kind, skipping vehicles, and collects the gatherers', () => {
     const knowledge = base();
     expect(Object.keys(knowledge.jobById.get('smith')?.enables ?? {})).toEqual(['house']);
-    expect(knowledge.gatheredBy.get(GOOD.wood)?.map((w) => w.jobType)).toEqual([COLLECTOR_JOB]);
+    expect(knowledge.goodTrades.get(GOOD.wood)?.map((w) => w.jobType)).toEqual([COLLECTOR_JOB]);
     expect(knowledge.goodRequirements.get(GOOD.iron)?.[0]?.amount).toBe(5);
+  });
+
+  it("reads a good only another nation makes off that nation's rows", () => {
+    const FRANKISH_NEED = 20;
+    const need = (amount: number) => ({
+      requirement: 'need' as const,
+      target: 'good' as const,
+      targetId: GOOD.bread,
+      amount,
+      experienceTypes: [6],
+    });
+    const enables = { jobType: SMITH_JOB, kind: 'good' as const, targetId: GOOD.bread };
+    const content = nationScopedContent();
+    const knowledge = createKnowledgeBase({
+      ...content,
+      tribes: content.tribes.map((tribe) => {
+        if (tribe.typeId === VIKING) return { ...tribe, jobRequirements: [need(1)] };
+        if (tribe.typeId !== FRANK) return tribe;
+        const permissions = { job: [], house: [], good: [GOOD.bread] };
+        return { ...tribe, permissions, jobRequirements: [need(FRANKISH_NEED)], jobEnables: [enables] };
+      }),
+    });
+    expect(knowledge.goodRequirements.get(GOOD.bread)?.map((row) => row.amount)).toEqual([FRANKISH_NEED]);
+    expect(knowledge.goodTrades.get(GOOD.bread)?.map((trade) => trade.jobType)).toEqual([SMITH_JOB]);
   });
 });
 
