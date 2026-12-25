@@ -1476,11 +1476,11 @@ export const itGame = {
     sandstorm: {
       name: 'Tempesta di sabbia',
       call: 'Scegli dove si abbatte',
-      hint: 'I combattenti nel suo raggio, anche i nostri, camminano il {walk}% e attaccano il {attack}% più lentamente per {seconds} s, e il vento devia dal bersaglio il {shots}% delle frecce. Verso il bordo è più debole. Si abbatte solo dove è vicino un nostro combattente.',
+      hint: 'I combattenti nel suo raggio, anche i nostri, camminano il {walk}% e attaccano il {attack}% più lentamente, e il vento devia dal bersaglio il {shots}% delle frecce. Verso il bordo è più debole. Prende forza per {gather} s, poi soffia al massimo per {seconds} s. Il suo centro deve trovarsi entro {near} esagoni da un nostro combattente.',
       charging: 'Carica: {pct}%',
       ready: 'Pronta da evocare',
       notice:
-        'I combattenti nel suo raggio camminano e attaccano più lentamente e le frecce mancano il bersaglio',
+        'Sta prendendo forza. Nel suo raggio i combattenti camminano e attaccano più lentamente e le frecce mancano il bersaglio',
     },
     mapButtons: {
       cost: 'Costo: {cost}',

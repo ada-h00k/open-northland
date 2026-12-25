@@ -1,7 +1,14 @@
 import { Mesh, MeshGeometry, Texture } from 'pixi.js';
 import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
 
-export const RANGE_RING_KINDS = ['work', 'defence', 'blessing', 'storm', 'stormRefused'] as const;
+export const RANGE_RING_KINDS = [
+  'work',
+  'defence',
+  'blessing',
+  'stormReach',
+  'stormCall',
+  'stormRefused',
+] as const;
 export type RangeRingKind = (typeof RANGE_RING_KINDS)[number];
 
 /** The distance a range is counted in: Manhattan half-cell nodes, or map points (hex distance). */
@@ -19,13 +26,14 @@ export interface RangeRing {
 }
 
 /** A dashed, unfilled outline, so the ground under it still reads: amber for where a worker works, red for
- *  where a defence-mode building shoots, pale blue for a temple blessing. An aimed sandstorm's is sand
- *  yellow, and red where it may not be called. */
+ *  where a defence-mode building shoots, pale blue for a temple blessing. An aimed sandstorm's reach is sand
+ *  yellow, and so is the circle a fighter of the caller's has to stand in, red while none does. */
 const RANGE_RING_COLOR: Readonly<Record<RangeRingKind, number>> = {
   work: 0xffc020,
   defence: 0xe03a2a,
   blessing: 0xc5edff,
-  storm: 0xffe08a,
+  stormReach: 0xffe08a,
+  stormCall: 0xffe08a,
   stormRefused: 0xe03a2a,
 };
 const RANGE_RING_WIDTH = 2;

@@ -41,12 +41,13 @@ export type PickMode =
   /** A barracks' rally flag: the next click on the ground plants it there. */
   | { readonly kind: 'rally-point'; readonly building: number }
   /** The sandstorm `building` has charged: the next click on the ground calls it there, `radius` map points
-   *  wide, and one with no fighter of `player` within them leaves it armed. */
+   *  wide, and one with no fighter of `player` within `callRadius` of it leaves the storm armed. */
   | {
       readonly kind: 'sandstorm';
       readonly building: number;
       readonly player: number;
       readonly radius: number;
+      readonly callRadius: number;
     }
   | { readonly kind: MarchPickKind; readonly units: readonly number[]; readonly vehicles: readonly number[] }
   | { readonly kind: StrikePickKind; readonly units: readonly number[] }
@@ -303,8 +304,9 @@ export interface PickModeController {
   flagActive(): boolean;
   /** The barracks rally-point pick is armed, so the rally banner follows the cursor. */
   rallyActive(): boolean;
-  /** Where the armed sandstorm would come down for a press at the client point; null while none is armed. */
-  stormRing(clientX: number, clientY: number): RangeRing | null;
+  /** The reach of the armed sandstorm for a press at the client point, and the circle one of the caller's
+   *  fighters has to stand in; none while no storm is armed. */
+  stormRings(clientX: number, clientY: number): readonly RangeRing[];
   /** Non-null when the armed mode took the press: it resolved or cancelled it, so the caller must not fall
    *  through to selection or an order. */
   handleMouseDown(event: MouseEvent): PickPress | null;
@@ -875,7 +877,7 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
       deps.snapshot(),
       mode.player,
       { hx: target.col, hy: target.row },
-      mode.radius,
+      mode.callRadius,
     );
 
   return {
@@ -888,16 +890,19 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
     dockShips: () => (pickMode?.kind === 'vehicle-dock' ? pickMode.vehicles : []),
     flagActive: () => pickMode?.kind === 'workplace-or-flag' || pickMode?.kind === 'work-area',
     rallyActive: () => pickMode?.kind === 'rally-point',
-    stormRing: (clientX, clientY) => {
-      if (pickMode?.kind !== 'sandstorm') return null;
-      const { col, row } = clampedNode(clientX, clientY);
-      return {
+    stormRings: (clientX, clientY) => {
+      if (pickMode?.kind !== 'sandstorm') return [];
+      const target = clampedNode(clientX, clientY);
+      const centre = {
         entity: pickMode.building,
-        at: { hx: col, hy: row },
-        radiusNodes: pickMode.radius,
+        at: { hx: target.col, hy: target.row },
         metric: 'hex',
-        kind: stormFits(pickMode, { col, row }) ? 'storm' : 'stormRefused',
-      };
+      } as const;
+      const kind = stormFits(pickMode, target) ? 'stormCall' : 'stormRefused';
+      return [
+        { ...centre, radiusNodes: pickMode.radius, kind: 'stormReach' },
+        { ...centre, radiusNodes: pickMode.callRadius, kind },
+      ];
     },
     handleMouseDown,
     handleOverviewPress,

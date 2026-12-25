@@ -106,7 +106,7 @@ export class SandstormLayer {
       sand.mesh.position.set(at.x, y);
       sand.mesh.scale.set(at.radiusX, at.radiusY);
       sand.mesh.alpha = alpha * storm.strength;
-      sand.values[0] = storm.age;
+      sand.values[0] = storm.blown;
       sand.values[1] = storm.core;
       sand.uniforms.update();
     }

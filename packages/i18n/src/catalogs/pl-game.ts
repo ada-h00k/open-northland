@@ -1441,10 +1441,10 @@ export const plGame = {
     sandstorm: {
       name: 'Burza piaskowa',
       call: 'Wskaż miejsce, w które ma uderzyć',
-      hint: 'Wojownicy w jej zasięgu, także nasi, chodzą o {walk}% i atakują o {attack}% wolniej przez {seconds} s, a wiatr znosi z celu {shots}% strzał. Przy jej brzegu słabiej. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik.',
+      hint: 'Wojownicy w jej zasięgu, także nasi, chodzą o {walk}% i atakują o {attack}% wolniej, a wiatr znosi z celu {shots}% strzał. Im bliżej jej brzegu, tym słabiej. Rozpędza się przez {gather} s, a potem wieje pełną siłą przez {seconds} s. Jej środek musi leżeć najwyżej {near} hexów od naszego wojownika.',
       charging: 'Naładowanie: {pct}%',
       ready: 'Gotowa do przywołania',
-      notice: 'Wojownicy w jej zasięgu chodzą i atakują wolniej, a strzały chybiają',
+      notice: 'Rozpędza się. W jej zasięgu wojownicy chodzą i atakują wolniej, a strzały chybiają',
     },
     mapButtons: {
       cost: 'Koszt: {cost}',

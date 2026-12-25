@@ -1,7 +1,14 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { EGYPTIAN } from '@open-northland/content/catalog/civilizations';
 import { JOB_CARRIER, JOB_PRIEST } from '@open-northland/content/catalog/jobs';
-import { cellAnchorNode, components, type Entity, type Simulation, systems } from '@open-northland/sim';
+import {
+  cellAnchorNode,
+  components,
+  type Entity,
+  type Simulation,
+  systems,
+  TICKS_PER_SECOND,
+} from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
@@ -18,26 +25,29 @@ import type { SceneDefinition } from '../types.js';
  * priests at hand, to call a storm from; the committed catalogue has none.
  */
 
-const MAP_W = 72;
-const MAP_H = 44;
+const MAP_W = 128;
+const MAP_H = 76;
 const ROW_SIZE = 6;
-const ROW_Y = 12;
+const ROW_Y = 30;
 const GAP = 6;
-const SKIRMISHES = { stormed: 14, open: 52 } as const;
+const SKIRMISHES = { stormed: 30, open: 92 } as const;
 /** Long enough to outlast any look at the fights. */
 const ENDURANCE = 1_000_000;
 const RUN_TICKS = 360;
-const STORM = { radius: 24, coreRadius: 16, walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 } as const;
-const PYRAMID_AT = { x: 32, y: 34 } as const;
+/** The pyramid's own storm. */
+const STORM = { radius: 60, coreRadius: 30, walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 } as const;
+const GATHER_TICKS = 8 * TICKS_PER_SECOND;
+const FULL_TICKS = 60 * TICKS_PER_SECOND;
+const PYRAMID_AT = { x: 64, y: 58 } as const;
 /** The middle of its picture, which rises north of its door. */
-const PYRAMID_VIEW = { x: 33, y: 29 } as const;
+const PYRAMID_VIEW = { x: 65, y: 53 } as const;
 const PRIESTS = 3;
 /** Cells south of the pyramid its crew starts, clear of its front. */
 const CREW_ROW = 6;
 /** How much of the open fight's losses the stormed one may take at most: half the blows, and a slower
  *  walk up to them. */
 const MOST_LOSS_SHARE = 0.75;
-const VIEW = { focus: { x: 17, y: 14 }, zoom: 0.8 } as const;
+const VIEW = { focus: { x: 35, y: 33 }, zoom: 0.6 } as const;
 
 const { Health, SandBlown, Sandstorm, SettlerProgress, Stance } = components;
 
@@ -91,13 +101,14 @@ function build(sim: Simulation): void {
   const cast = { stormed: skirmish(sim, SKIRMISHES.stormed), open: skirmish(sim, SKIRMISHES.open) };
   casts.set(sim, cast);
   const { hx, hy } = cellAnchorNode(SKIRMISHES.stormed + GAP / 2, ROW_Y + ROW_SIZE / 2);
-  const until = sim.tick + RUN_TICKS * 2;
+  const fullAt = sim.tick + GATHER_TICKS;
   sim.world.add(sim.world.create(), Sandstorm, {
     player: ENEMY_PLAYER,
     hx,
     hy,
     startedAt: sim.tick,
-    until,
+    fullAt,
+    until: fullAt + FULL_TICKS,
     ...STORM,
   });
   standPyramid(sim);

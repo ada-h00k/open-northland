@@ -61,9 +61,10 @@ export function callSandstorm(
   const player = ownerOf(world, building);
   const power = readySandstorm(world, ctx, building);
   if (player === undefined || power === undefined) return;
-  if (!seatFighterWithin(world, ctx, player, hx, hy, power.radius)) return;
+  if (!seatFighterWithin(world, ctx, player, hx, hy, power.callRadius)) return;
   world.remove(building, StormCharge);
   const storm = world.create();
+  const fullAt = ctx.tick + power.gatherSeconds * TICKS_PER_SECOND;
   world.add(storm, Sandstorm, {
     player,
     hx,
@@ -71,7 +72,8 @@ export function callSandstorm(
     radius: power.radius,
     coreRadius: power.coreRadius,
     startedAt: ctx.tick,
-    until: ctx.tick + power.seconds * TICKS_PER_SECOND,
+    fullAt,
+    until: fullAt + power.seconds * TICKS_PER_SECOND,
     walkPacePct: power.walkPacePct,
     attackPacePct: power.attackPacePct,
     shotLossPct: power.shotLossPct,
@@ -110,25 +112,24 @@ function livingDistance(world: World, e: Entity, hx: number, hy: number): number
  */
 export const sandstormSystem: System = (world, ctx) => {
   const storms: StormData[] = [];
-  let changed = false;
+  let ended = false;
   for (const e of world.canonicalQuery(Sandstorm)) {
     const storm = world.get(e, Sandstorm);
     if (storm.until <= ctx.tick) {
       world.destroy(e);
-      changed = true;
+      ended = true;
       continue;
     }
-    if (storm.startedAt === ctx.tick) changed = true;
     storms.push(storm);
   }
   if (storms.length === 0) {
     for (const e of world.query(SandBlown)) world.remove(e, SandBlown);
     return;
   }
-  if (!changed && ctx.tick % STORM_BEAT_TICKS !== 0) return;
+  if (!ended && ctx.tick % STORM_BEAT_TICKS !== 0) return;
   const blown = new Set<Entity>();
   for (const e of ownedFighters(world, ctx.content)) {
-    const hold = stormHoldAt(world, storms, e);
+    const hold = stormHoldAt(world, storms, e, ctx.tick);
     if (hold === null) continue;
     blown.add(e);
     const held = world.tryGet(e, SandBlown);
@@ -142,17 +143,21 @@ export const sandstormSystem: System = (world, ctx) => {
   for (const e of world.query(SandBlown)) if (!blown.has(e)) world.remove(e, SandBlown);
 };
 
-/** What the storms take of `e` where it stands, the hardest of them each; null where none takes any. */
-function stormHoldAt(world: World, storms: readonly StormData[], e: Entity): SandHold | null {
+/** What the storms take of `e` at `tick` where it stands, the hardest of them each; null where none takes
+ *  any. */
+function stormHoldAt(world: World, storms: readonly StormData[], e: Entity, tick: number): SandHold | null {
   let walkLoss = 0;
   let attackLoss = 0;
   let shotLossPct = 0;
   for (const storm of storms) {
     const distance = livingDistance(world, e, storm.hx, storm.hy);
     if (distance === null) return null;
-    walkLoss = Math.max(walkLoss, stormLossAt(storm, FULL_PACE_PCT - storm.walkPacePct, distance));
-    attackLoss = Math.max(attackLoss, stormLossAt(storm, FULL_PACE_PCT - storm.attackPacePct, distance));
-    shotLossPct = Math.max(shotLossPct, stormLossAt(storm, storm.shotLossPct, distance));
+    walkLoss = Math.max(walkLoss, stormLossAt(storm, FULL_PACE_PCT - storm.walkPacePct, distance, tick));
+    attackLoss = Math.max(
+      attackLoss,
+      stormLossAt(storm, FULL_PACE_PCT - storm.attackPacePct, distance, tick),
+    );
+    shotLossPct = Math.max(shotLossPct, stormLossAt(storm, storm.shotLossPct, distance, tick));
   }
   if (walkLoss === 0 && attackLoss === 0 && shotLossPct === 0) return null;
   return {

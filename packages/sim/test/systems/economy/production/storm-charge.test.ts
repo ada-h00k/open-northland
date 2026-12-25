@@ -10,6 +10,8 @@ const POWER: SandstormPower = {
   chargeFull: 2,
   radius: 12,
   coreRadius: 8,
+  callRadius: 4,
+  gatherSeconds: 1,
   seconds: 5,
   walkPacePct: 50,
   attackPacePct: 50,

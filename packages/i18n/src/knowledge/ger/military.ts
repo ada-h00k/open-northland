@@ -915,8 +915,9 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Mit voller Ladung beschwörst du ihn über Aktionen oder im Fenster der Pyramide und klickst dann auf die Karte. Er bricht nur dort los, wo einer unserer Kämpfer in seiner Reichweite steht, und verbraucht die ganze Ladung.',
-            '{{storm.seconds}} s lang geht jeder Kämpfer in seiner Reichweite, auch unserer, {{storm.walk}}% langsamer und greift {{storm.attack}}% langsamer an. Voll wirkt er bis {{storm.core}} Felder von seiner Mitte, danach lässt er nach und endet bei {{storm.radius}} Feldern. Zivilisten bremst er nicht.',
+            'Mit voller Ladung beschwörst du ihn über Aktionen oder im Fenster der Pyramide und klickst dann auf die Karte. Seine Mitte darf höchstens {{storm.near}} Felder von einem unserer Kämpfer entfernt sein. Das Beschwören verbraucht die ganze Ladung.',
+            'Der Sturm baut sich {{storm.gather}} s lang auf: Zuerst stört er kaum, dann immer mehr. Mit voller Kraft weht er {{storm.seconds}} s.',
+            'Jeder Kämpfer in seiner Reichweite, auch unserer, geht {{storm.walk}}% langsamer und greift {{storm.attack}}% langsamer an. Voll wirkt er bis {{storm.core}} Felder von seiner Mitte, danach lässt er nach und endet bei {{storm.radius}} Feldern. Zivilisten bremst er nicht.',
             'Der Wind trägt {{storm.shots}}% der Pfeile, Wurfspeere und Wurfbeile vom Ziel ab, die aus dem Sturm kommen, ihn durchqueren oder auf ihn zielen, auch die von Helden und Türmen. Am Rand sind es weniger. Katapultsteine lenkt er nicht ab.',
             'Mehrere Stürme übereinander wirken nicht stärker. Wer den Sturm verlässt, ist wieder so schnell wie zuvor.',
             'Auch bei ausgeschaltetem Wetter ist der Sturm zu sehen, nur einfacher.',

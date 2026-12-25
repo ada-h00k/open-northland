@@ -219,6 +219,7 @@ function buildSecondRow(sim: Simulation): SecondRow {
     hx: eye.hx,
     hy: eye.hy,
     startedAt: tick,
+    fullAt: tick,
     until,
     ...STORM,
   });

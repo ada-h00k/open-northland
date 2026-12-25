@@ -1392,10 +1392,10 @@ export const chsGame = {
     sandstorm: {
       name: '沙尘暴',
       call: '选择降临的地点',
-      hint: '范围内的战士（包括我方）在 {seconds} 秒内行走慢 {walk}%、攻击慢 {attack}%，风会吹偏 {shots}% 的箭。边缘处减弱。只能降临在附近有我方战士的地方。',
+      hint: '范围内的战士（包括我方）行走慢 {walk}%、攻击慢 {attack}%，风会吹偏 {shots}% 的箭。越靠近边缘越弱。先用 {gather} 秒积蓄力量，再全力肆虐 {seconds} 秒。中心距我方战士不能超过 {near} 格。',
       charging: '已积蓄：{pct}%',
       ready: '可以召唤',
-      notice: '范围内的战士行走和攻击变慢，箭会射偏',
+      notice: '正在积蓄力量。范围内的战士行走和攻击变慢，箭会射偏',
     },
     mapButtons: {
       cost: '花费：{cost}',

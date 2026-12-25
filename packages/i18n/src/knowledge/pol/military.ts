@@ -913,8 +913,9 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Pełny ładunek pozwala przywołać burzę przyciskiem w Akcjach albo w panelu Piramidy, a potem kliknięciem na mapie. Uderza tylko tam, gdzie w jej zasięgu stoi nasz wojownik, i zużywa cały ładunek.',
-            'Przez {{storm.seconds}} s każdy wojownik w jej zasięgu, nasz też, chodzi o {{storm.walk}}% i atakuje o {{storm.attack}}% wolniej. Pełną siłę ma do {{storm.core}} hexów od środka, dalej słabnie i na {{storm.radius}} hexach zanika. Cywilów nie spowalnia.',
+            'Pełny ładunek pozwala przywołać burzę przyciskiem w Akcjach albo w panelu Piramidy, a potem kliknięciem na mapie. Jej środek musi leżeć najwyżej {{storm.near}} hexów od naszego wojownika. Przywołanie zużywa cały ładunek.',
+            'Burza rozpędza się przez {{storm.gather}} s: najpierw prawie nie przeszkadza, potem coraz mocniej. Pełną siłą wieje przez {{storm.seconds}} s.',
+            'Każdy wojownik w jej zasięgu, nasz też, chodzi o {{storm.walk}}% i atakuje o {{storm.attack}}% wolniej. Pełną siłę ma do {{storm.core}} hexów od środka, dalej słabnie i na {{storm.radius}} hexach zanika. Cywilów nie spowalnia.',
             'Wiatr znosi z celu {{storm.shots}}% strzał, oszczepów i toporków, które wylatują z burzy, przelatują przez nią albo w nią celują, także bohaterów i wież. Przy brzegu mniej. Kamieni z katapult nie znosi.',
             'Nakładające się burze się nie sumują. Wojownik, który wyjdzie z burzy, odzyskuje tempo.',
             'Przy wyłączonej pogodzie w ustawieniach burza też jest widoczna, tylko w prostszej postaci.',

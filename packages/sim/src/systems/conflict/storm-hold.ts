@@ -1,6 +1,7 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { Sandstorm } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
+import type { SystemContext } from '../context.js';
 
 export type StormData = NonNullable<(typeof Sandstorm)['__value']>;
 
@@ -9,16 +10,21 @@ interface NodeAt {
   readonly hy: number;
 }
 
-/** What `storm` takes at `distance` map points from its centre of a full loss of `lossPct`: all of it in
- *  the core, and from there a share that falls evenly to nothing one point past its radius. */
+/** What `storm` takes at `tick`, `distance` map points from its centre, of a full loss of `lossPct`: all of
+ *  it in the core, and from there a share that falls evenly to nothing one point past its radius. While it
+ *  gathers its strength grows with the square of its age, so the call comes well before the grip. */
 export function stormLossAt(
-  storm: Pick<StormData, 'radius' | 'coreRadius'>,
+  storm: Pick<StormData, 'radius' | 'coreRadius' | 'startedAt' | 'fullAt'>,
   lossPct: number,
   distance: number,
+  tick: number,
 ): number {
-  if (distance <= storm.coreRadius) return lossPct;
-  const end = storm.radius + 1;
-  return Math.floor((lossPct * Math.max(0, end - distance)) / (end - storm.coreRadius));
+  const fade = storm.radius + 1 - storm.coreRadius;
+  const held = Math.max(0, Math.min(fade, storm.radius + 1 - distance));
+  const gather = storm.fullAt - storm.startedAt;
+  const age = tick - storm.startedAt;
+  if (age >= gather) return Math.floor((lossPct * held) / fade);
+  return Math.floor((lossPct * held * age * age) / (fade * gather * gather));
 }
 
 /** A shot the wind takes strays at least this many nodes, so even a short one leaves its mark. */
@@ -35,7 +41,7 @@ const PERCENT = 100;
  */
 export function blownSpread(
   world: World,
-  rng: { int(span: number): number },
+  ctx: Pick<SystemContext, 'rng' | 'tick'>,
   from: NodeAt,
   to: NodeAt,
   distance: number,
@@ -49,8 +55,8 @@ export function blownSpread(
       offCentre(to.hx, to.hy),
       offCentre(Math.floor((from.hx + to.hx) / 2), Math.floor((from.hy + to.hy) / 2)),
     );
-    lossPct = Math.max(lossPct, stormLossAt(storm, storm.shotLossPct, nearest));
+    lossPct = Math.max(lossPct, stormLossAt(storm, storm.shotLossPct, nearest, ctx.tick));
   }
-  if (lossPct === 0 || rng.int(PERCENT) >= lossPct) return 0;
+  if (lossPct === 0 || ctx.rng.int(PERCENT) >= lossPct) return 0;
   return Math.max(LEAST_BLOWN_SPREAD, Math.floor(distance / BLOWN_RANGE_DIVISOR));
 }

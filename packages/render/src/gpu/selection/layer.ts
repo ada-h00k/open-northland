@@ -55,14 +55,16 @@ export class SelectionLayer {
     work: new Map(),
     defence: new Map(),
     blessing: new Map(),
-    storm: new Map(),
+    stormReach: new Map(),
+    stormCall: new Map(),
     stormRefused: new Map(),
   };
   private readonly seenRanges: Readonly<Record<RangeRingKind, Set<number>>> = {
     work: new Set(),
     defence: new Set(),
     blessing: new Set(),
-    storm: new Set(),
+    stormReach: new Set(),
+    stormCall: new Set(),
     stormRefused: new Set(),
   };
   /** Reused per-frame scratch of ids drawn this frame (one per pool; avoids a per-frame allocation). */

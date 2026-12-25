@@ -4,7 +4,7 @@ import { Simulation } from '../../../src/index.js';
 import { blownSpread, stormLossAt } from '../../../src/systems/conflict/storm-hold.js';
 import { testContent } from '../../fixtures/content.js';
 
-const STORM = { radius: 10, coreRadius: 4 } as const;
+const STORM = { radius: 10, coreRadius: 4, startedAt: 0, fullAt: 100 } as const;
 const CENTRE = { hx: 40, hy: 40 };
 const LONG_SHOT_NODES = 20;
 const DRAWS = 400;
@@ -18,7 +18,6 @@ function stormy(shotLossPct: number): Simulation {
     player: 0,
     ...CENTRE,
     ...STORM,
-    startedAt: 0,
     until: 1000,
     walkPacePct: 50,
     attackPacePct: 50,
@@ -27,23 +26,28 @@ function stormy(shotLossPct: number): Simulation {
   return sim;
 }
 
-/** How many of {@link DRAWS} long shots from `from` to `to` the storm blows off. */
-function blownOf(sim: Simulation, from: number, to: number): number {
+/** How many of {@link DRAWS} long shots from `from` to `to` the storm blows off at `tick`. */
+function blownOf(sim: Simulation, from: number, to: number, tick: number = STORM.fullAt): number {
   let blown = 0;
   for (let i = 0; i < DRAWS; i++)
-    if (blownSpread(sim.world, sim.rng, at(from), at(to), LONG_SHOT_NODES) > 0) blown++;
+    if (blownSpread(sim.world, { rng: sim.rng, tick }, at(from), at(to), LONG_SHOT_NODES) > 0) blown++;
   return blown;
 }
 
 describe("a storm's hold", () => {
   it('is whole in the core and falls to nothing one point past the radius', () => {
     const losses = Array.from({ length: STORM.radius + 2 }, (_, distance) =>
-      stormLossAt(STORM, 50, distance),
+      stormLossAt(STORM, 50, distance, STORM.fullAt),
     );
     expect(new Set(losses.slice(0, STORM.coreRadius + 1))).toEqual(new Set([50]));
     expect(losses).toEqual([...losses].sort((a, b) => b - a));
     expect(losses[STORM.radius]).toBeGreaterThan(0);
     expect(losses[STORM.radius + 1]).toBe(0);
+  });
+
+  it('grows slowly at first while the storm gathers, and is whole from then on', () => {
+    const loss = (tick: number): number => stormLossAt(STORM, 100, 0, tick);
+    expect([0, 10, 50, 90, 100, 500].map(loss)).toEqual([0, 1, 25, 81, 100, 100]);
   });
 });
 
@@ -67,6 +71,7 @@ describe('the shots a storm blows off', () => {
     const sim = stormy(100);
     const state = sim.rng.getState();
     expect(blownOf(sim, STORM.radius + 1, 30)).toBe(0);
+    expect(blownOf(sim, 0, 30, STORM.startedAt)).toBe(0);
     expect(sim.rng.getState()).toEqual(state);
   });
 });

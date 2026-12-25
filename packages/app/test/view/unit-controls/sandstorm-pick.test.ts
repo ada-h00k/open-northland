@@ -11,11 +11,12 @@ const PLAYER = 0;
 const PYRAMID = 1;
 const SOLDIER_JOB = 31;
 const CIVILIAN_JOB = 6;
-const RADIUS = 10;
+const RADIUS = 30;
+const CALL_RADIUS = 8;
 const SOLDIER_NODE = { hx: 20, hy: 20 };
-/** Within the storm's radius of the soldier, and by the civilian alone. */
+/** Near enough to the soldier, and by the civilian alone though the storm would still reach the soldier. */
 const REACHED = { col: 26, row: 20 };
-const UNREACHED = { col: 60, row: 20 };
+const UNREACHED = { col: 40, row: 20 };
 const HEALTH = { hitpoints: 100, max: 100 };
 
 const person = (id: number, jobType: number, hx: number, hy: number) => ({
@@ -58,17 +59,17 @@ it('calls the storm where an own fighter is in reach, and stays armed where only
   const press = () =>
     pick.handleMouseDown({ clientX: 0, clientY: 0, button: 0, shiftKey: false } as MouseEvent);
 
-  pick.arm({ kind: 'sandstorm', building: PYRAMID, player: PLAYER, radius: RADIUS });
-  expect(pick.stormRing(0, 0)?.kind).toBe('stormRefused');
+  pick.arm({ kind: 'sandstorm', building: PYRAMID, player: PLAYER, radius: RADIUS, callRadius: CALL_RADIUS });
+  expect(pick.stormRings(0, 0).map((ring) => ring.kind)).toEqual(['stormReach', 'stormRefused']);
   expect(press()).toBe('missed');
   expect([pick.isArmed(), cues, called]).toEqual([true, ['fail'], []]);
 
   spot = REACHED;
-  expect(pick.stormRing(0, 0)).toMatchObject({
-    kind: 'storm',
-    at: { hx: REACHED.col, hy: REACHED.row },
-    radiusNodes: RADIUS,
-  });
+  const at = { hx: REACHED.col, hy: REACHED.row };
+  expect(pick.stormRings(0, 0)).toMatchObject([
+    { kind: 'stormReach', at, radiusNodes: RADIUS },
+    { kind: 'stormCall', at, radiusNodes: CALL_RADIUS },
+  ]);
   expect(press()).toBe('ordered');
   expect([pick.isArmed(), called]).toEqual([false, [[PYRAMID, REACHED]]]);
 });

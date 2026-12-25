@@ -913,8 +913,9 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "With a full charge, call it from Actions or from the pyramid's panel, then click the map. It strikes only where one of our fighters stands within its reach, and it spends the whole charge.",
-            'For {{storm.seconds}} s every fighter in its reach, ours too, walks {{storm.walk}}% and attacks {{storm.attack}}% slower. It holds in full up to {{storm.core}} hexes from its centre, weakens past that and is gone at {{storm.radius}} hexes. Civilians are not slowed.',
+            "With a full charge, call it from Actions or from the pyramid's panel, then click the map. Its centre must lie within {{storm.near}} hexes of one of our fighters. The call spends the whole charge.",
+            'The storm gathers strength for {{storm.gather}} s: at first it hardly hinders anyone, then more and more. It blows in full for {{storm.seconds}} s.',
+            'Every fighter in its reach, ours too, walks {{storm.walk}}% and attacks {{storm.attack}}% slower. It holds in full up to {{storm.core}} hexes from its centre, weakens past that and is gone at {{storm.radius}} hexes. Civilians are not slowed.',
             'The wind blows {{storm.shots}}% of the arrows, javelins and throwing axes off their mark that leave the storm, cross it or aim into it, those of heroes and towers too. Fewer near its edge. Catapult stones fly on.',
             'Overlapping storms do not add up. A fighter who leaves the storm regains his pace.',
             'With weather switched off in the settings the storm still shows, in a simpler form.',

@@ -125,6 +125,8 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
         chargeFull: 2,
         radius: 1,
         coreRadius: 1,
+        callRadius: 1,
+        gatherSeconds: 1,
         seconds: 1,
         walkPacePct: 50,
         attackPacePct: 50,

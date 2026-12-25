@@ -1546,10 +1546,11 @@ export const deGame = {
     sandstorm: {
       name: 'Sandsturm',
       call: 'Wähle, wo er losbricht',
-      hint: 'Kämpfer in seiner Reichweite, auch unsere, gehen {seconds} s lang {walk}% und greifen {attack}% langsamer an, und der Wind trägt {shots}% der Pfeile vom Ziel ab. Am Rand ist er schwächer. Er bricht nur dort los, wo einer unserer Kämpfer in der Nähe steht.',
+      hint: 'Kämpfer in seiner Reichweite, auch unsere, gehen {walk}% und greifen {attack}% langsamer an, und der Wind trägt {shots}% der Pfeile vom Ziel ab. Zum Rand hin wird er schwächer. Er baut sich {gather} s lang auf und weht dann {seconds} s mit voller Kraft. Seine Mitte darf höchstens {near} Felder von einem unserer Kämpfer entfernt sein.',
       charging: 'Aufgeladen: {pct}%',
       ready: 'Bereit zum Beschwören',
-      notice: 'Kämpfer in seiner Reichweite gehen und kämpfen langsamer, und Pfeile verfehlen ihr Ziel',
+      notice:
+        'Er baut sich auf. In seiner Reichweite gehen und kämpfen alle langsamer, und Pfeile verfehlen ihr Ziel',
     },
     mapButtons: {
       cost: 'Kosten: {cost}',

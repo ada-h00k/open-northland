@@ -661,6 +661,7 @@ describe('projectiles - aim', () => {
           radius: 6,
           coreRadius: 6,
           startedAt: 0,
+          fullAt: 0,
           until: AIM_SAMPLE_TICKS * 2,
           walkPacePct: 100,
           attackPacePct: 100,

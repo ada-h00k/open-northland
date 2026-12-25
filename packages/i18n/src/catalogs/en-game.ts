@@ -1462,10 +1462,11 @@ export const enGame = {
     sandstorm: {
       name: 'Sandstorm',
       call: 'Choose where it strikes',
-      hint: 'Fighters in its reach, ours too, walk {walk}% and attack {attack}% slower for {seconds} s, and the wind blows {shots}% of the arrows off their mark. It is weaker near its edge. It strikes only where one of our fighters stands nearby.',
+      hint: 'Fighters in its reach, ours too, walk {walk}% and attack {attack}% slower, and the wind blows {shots}% of the arrows off their mark. The nearer its edge, the weaker it is. It gathers strength for {gather} s, then blows in full for {seconds} s. Its centre must lie within {near} hexes of one of our fighters.',
       charging: 'Charged: {pct}%',
       ready: 'Ready to be called',
-      notice: 'Fighters in its reach walk and attack slower, and arrows miss their mark',
+      notice:
+        'It is gathering strength. In its reach fighters walk and attack slower, and arrows miss their mark',
     },
     mapButtons: {
       cost: 'Costs: {cost}',

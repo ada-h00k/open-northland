@@ -1,11 +1,21 @@
 import { TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { STORM_RISE_SECONDS, STORM_SETTLE_SECONDS, sandstormsOf } from '../../../src/data/scene/sandstorm.js';
+import { STORM_SETTLE_SECONDS, sandstormsOf } from '../../../src/data/scene/sandstorm.js';
 import { buildWeatherField, weatherAmountAt, withStormSand } from '../../../src/data/weather/field.js';
 
 const START = 100;
+const FULL = START + 8 * TICKS_PER_SECOND;
 const END = START + 60 * TICKS_PER_SECOND;
-const STORM = { player: 0, hx: 60, hy: 60, radius: 30, coreRadius: 20, startedAt: START, until: END };
+const STORM = {
+  player: 0,
+  hx: 60,
+  hy: 60,
+  radius: 30,
+  coreRadius: 20,
+  startedAt: START,
+  fullAt: FULL,
+  until: END,
+};
 const world: WorldSnapshot = {
   tick: START,
   events: [],
@@ -14,11 +24,21 @@ const world: WorldSnapshot = {
 const strengthAt = (tick: number): number | undefined => sandstormsOf(world, tick)[0]?.strength;
 
 describe('sandstormsOf', () => {
-  it('raises a storm from its call, holds it and lets it settle by its end', () => {
+  it('raises a storm while it gathers, holds it and lets it settle by its end', () => {
     expect(strengthAt(START)).toBe(0);
-    expect(strengthAt(START + STORM_RISE_SECONDS * TICKS_PER_SECOND)).toBe(1);
+    expect(strengthAt((START + FULL) / 2)).toBe(0.5);
+    expect(strengthAt(FULL)).toBe(1);
     expect(strengthAt(END - STORM_SETTLE_SECONDS * TICKS_PER_SECOND)).toBe(1);
     expect(strengthAt(END)).toBe(0);
+  });
+
+  it('lets its wind pick up speed until it blows in full', () => {
+    const blownIn = (tick: number): number =>
+      (sandstormsOf(world, tick + TICKS_PER_SECOND)[0]?.blown ?? 0) -
+      (sandstormsOf(world, tick)[0]?.blown ?? 0);
+    expect(blownIn(START)).toBeLessThan(blownIn((START + FULL) / 2));
+    expect(blownIn((START + FULL) / 2)).toBeLessThan(blownIn(FULL));
+    expect(blownIn(FULL)).toBeCloseTo(1);
   });
 });
 

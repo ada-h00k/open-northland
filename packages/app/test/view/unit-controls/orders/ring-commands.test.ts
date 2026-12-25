@@ -34,7 +34,7 @@ function harness(): {
     dockShips: () => [],
     flagActive: () => false,
     rallyActive: () => false,
-    stormRing: () => null,
+    stormRings: () => [],
     handleMouseDown: () => null,
     handleOverviewPress: () => null,
     endShiftChain: () => {},

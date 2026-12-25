@@ -46,7 +46,7 @@ precision highp float;
 in vec2 vUV;
 in vec2 vWorld;
 in vec4 vColour;
-// Game seconds since the storm was called, and the share of its radius it holds in full.
+// Game seconds its wind has blown at full speed, and the share of its radius it holds in full.
 uniform vec2 uStorm;
 out vec4 finalColor;
 ${WEATHER_REACH_GLSL}

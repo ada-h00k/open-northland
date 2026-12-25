@@ -268,7 +268,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     const player = house === undefined ? undefined : ownerPlayerOf(house);
     const power = opts.content.buildings.find((each) => each.typeId === type)?.sandstorm;
     if (power === undefined || player === undefined) return;
-    pickMode.arm({ kind: 'sandstorm', building, player, radius: power.radius });
+    pickMode.arm({ kind: 'sandstorm', building, player, radius: power.radius, callRadius: power.callRadius });
   };
 
   const clickHits = createClickHits({
@@ -787,8 +787,8 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     controlGroupMembers: controlGroups.members,
     rangeRings: (pointer) => {
       const rings = rangeRings(opts.snapshot());
-      const storm = pointer === null ? null : pickMode.stormRing(pointer.clientX, pointer.clientY);
-      return storm === null ? rings : [...rings, storm];
+      const storm = pointer === null ? [] : pickMode.stormRings(pointer.clientX, pointer.clientY);
+      return storm.length === 0 ? rings : [...rings, ...storm];
     },
     orderPaths: orderLines.shown,
     orderMarkers: orderMarkers.live,

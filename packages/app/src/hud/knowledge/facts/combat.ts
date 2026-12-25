@@ -552,6 +552,8 @@ export const STORM_FACTS: Readonly<Record<string, Fact>> = {
   }),
   'storm.core': whole((base) => stormPower(base)?.coreRadius),
   'storm.radius': whole((base) => stormPower(base)?.radius),
+  'storm.near': whole((base) => stormPower(base)?.callRadius),
+  'storm.gather': whole((base) => stormPower(base)?.gatherSeconds),
   'storm.shots': whole((base) => stormPower(base)?.shotLossPct),
   'storm.seconds': whole((base) => stormPower(base)?.seconds),
   'storm.walk': whole((base) => {
