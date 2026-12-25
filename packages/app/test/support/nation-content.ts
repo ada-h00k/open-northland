@@ -122,6 +122,13 @@ export function nationContent(): ContentSet {
         typeId: BYZANTINE,
         id: 'byzantine',
         practiceHouses: [HOUSE.school],
+        templeRites: {
+          goodType: GOOD.coin,
+          gracePerUnit: 50,
+          graceMax: 2500,
+          divineCare: { seconds: 120, leftPct: 10, graceAtTen: 70 },
+          goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 95 },
+        },
         atomicBindings: [binding(JOB_SOLDIER, systems.COIN_DRILL_ATOMIC_ID, 'byzantine_soldier_train')],
         nation: {
           carryUnits: {},

@@ -800,6 +800,14 @@ export const itContent = {
       summary:
         'Un insediamento bizantino con una scuola, un fornaio al lavoro e un fabbro senza ferro. Seleziona il fornaio o il fabbro, fai clic destro sulla scuola e scegli "Affina il mestiere": va a esercitarsi nella sua professione e il pannello del colono mostra una riga della scuola.',
     },
+    'byzantine-rites': {
+      title: 'Riti nel tempio bizantino',
+      summary:
+        'I sacerdoti bruciano monete e raccolgono grazia. Celebra i riti tra le Azioni e manda la squadra contro il nemico a destra.',
+      stages: {
+        temple: 'Tempio e squadra',
+      },
+    },
     'school-graduates': {
       title: 'I diplomati vanno al lavoro',
       summary:
@@ -1000,7 +1008,7 @@ export const itContent = {
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo inchiodato, uno avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce.",
+        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo inchiodato, uno avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiude la fila un soldato sotto la Cura Divina.",
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',

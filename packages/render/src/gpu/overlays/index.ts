@@ -55,6 +55,7 @@ export {
 } from './order-marker-layer.js';
 export { type OrderPath, OrderPathLayer, type OrderStop, type OrderStopKind } from './order-path-layer.js';
 export { type RallyBanner, RallyBannerLayer } from './rally-banner-layer.js';
+export { type RiteCrafts, RiteLightLayer } from './rite-light-layer.js';
 export { SandstormLayer } from './sandstorm-layer.js';
 export { ShipWakeLayer } from './ship-wake-layer.js';
 export { ShotLayer } from './shot-layer.js';

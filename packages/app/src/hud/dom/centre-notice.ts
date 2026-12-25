@@ -1,8 +1,12 @@
+import { BUTTON_ICONS, type ButtonIcon } from '@open-northland/data';
+import { buttonIconMarkup } from '@open-northland/ui/parts/button-icon';
 import { element } from '@open-northland/ui/parts/dom';
 
 export interface CentreNoticeText {
   readonly title: string;
   readonly detail?: string;
+  /** A picture over the words, in a soft light; what a player called down has one, a map's notice none. */
+  readonly icon?: ButtonIcon;
 }
 
 /** A large announcement in the middle of the screen; it never takes the pointer. */
@@ -27,6 +31,11 @@ export function createCentreNotice(plane: HTMLElement, shownMs: number): CentreN
       node = element('div', 'on-centre-notice');
       node.setAttribute('role', 'status');
       node.style.setProperty('--notice-ms', `${shownMs}ms`);
+      if (notice.icon !== undefined) {
+        const picture = element('div', 'on-centre-notice__picture');
+        picture.innerHTML = buttonIconMarkup(BUTTON_ICONS.indexOf(notice.icon), 'on-centre-notice__icon');
+        node.append(picture);
+      }
       const title = element('p', 'on-centre-notice__title');
       title.textContent = notice.title;
       node.append(title);

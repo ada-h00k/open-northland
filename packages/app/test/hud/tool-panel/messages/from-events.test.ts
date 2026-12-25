@@ -143,6 +143,23 @@ describe('user messages from sim events', () => {
     expect(out[0]?.at).toEqual({ hx: 6, hy: 4 });
   });
 
+  it('tells the owner of a temple that his grace covers a rite, and no other seat', () => {
+    const snap = snapshot(50, [
+      { id: 1, player: LOCAL, kind: 'building' },
+      { id: 2, player: ENEMY, kind: 'building' },
+    ]);
+    const out = run(
+      [
+        { kind: 'riteReady', rite: 'goldenAge', temple: e(1) },
+        { kind: 'riteReady', rite: 'divineCare', temple: e(2) },
+      ],
+      snap,
+    );
+    expect(out.map((m) => [m.type, m.subject])).toEqual([
+      [USER_MESSAGE_TYPE.goldenAgeReady, { kind: 'building', entity: e(1) }],
+    ]);
+  });
+
   it('names a reaped settler off the entities the frame removed, else reports an unknown hero', () => {
     const departed = snapshot(49, [{ id: 1, player: LOCAL, kind: 'person' }]).entities;
     const after = snapshot(50, []);

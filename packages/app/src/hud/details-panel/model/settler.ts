@@ -315,6 +315,7 @@ const ATOMIC_STATE: Readonly<Record<AtomicEffect['kind'], SettlerState>> = {
   sleep: 'sleeping',
   pray: 'praying',
   bless: 'blessing',
+  burnForGrace: 'praying',
   attack: 'fighting',
   slay: 'fighting',
   exercise: 'training',

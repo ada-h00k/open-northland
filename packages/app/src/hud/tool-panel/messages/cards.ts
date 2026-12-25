@@ -21,6 +21,8 @@ export type NoticeThumb =
 const GLYPH_BY_TYPE: ReadonlyMap<UserMessageType, NoticeGlyph> = new Map<UserMessageType, NoticeGlyph>([
   [USER_MESSAGE_TYPE.houseFinished, 'house'],
   [USER_MESSAGE_TYPE.houseUpgraded, 'house'],
+  [USER_MESSAGE_TYPE.divineCareReady, 'house'],
+  [USER_MESSAGE_TYPE.goldenAgeReady, 'house'],
   [USER_MESSAGE_TYPE.productionStalled, 'house'],
   [USER_MESSAGE_TYPE.constructionStarved, 'house'],
   [USER_MESSAGE_TYPE.storageFull, 'house'],

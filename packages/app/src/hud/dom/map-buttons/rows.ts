@@ -3,9 +3,9 @@ import { type ShownButton, TICKS_PER_SECOND } from '@open-northland/sim';
 import { MAP_BUTTON_ACTIONS } from '@open-northland/ui/keybindings';
 import { secondsLeft } from '@open-northland/world/game/map/countdown';
 
-/** One button of the panel as it shows to the viewer's seat: a map's, or a power of the seat's own house. */
+/** One button of the panel as it shows to the viewer's seat: a map's, or what a house of the seat's own does. */
 export interface MapButtonRow {
-  /** The button's index in the script, which the press command names, or {@link SANDSTORM_BUTTON}. */
+  /** The button's index in the script, which the press command names, or one of {@link OWN_BUTTONS}. */
   readonly button: number;
   readonly caption: string;
   readonly hint: string | null;
@@ -20,21 +20,22 @@ export interface MapButtonRow {
   readonly cost: readonly { readonly good: string; readonly amount: number; readonly onHand: number }[];
   /** Whether the seat's stock holds the whole cost. */
   readonly payable: boolean;
-  /** What a house still charges, in whole percent of full; null for a button that charges nothing. */
-  readonly charge: { readonly pct: number; readonly ready: boolean } | null;
+  /** What the seat's own house says of its button: a few signs over the picture, and whether a press is
+   *  taken; null for a map's button. */
+  readonly own: { readonly status: string; readonly ready: boolean } | null;
   /** Its press armed a pick that still waits for its spot. */
   readonly armed: boolean;
 }
 
-/** The sandstorm of the seat's own house, under an index no script gives. */
-export const SANDSTORM_BUTTON = -1;
+/** The buttons of the seat's own houses, under indexes no script gives. */
+export const OWN_BUTTONS = { sandstorm: -1, divineCare: -2, goldenAge: -3 } as const;
 
 /** The shortcut row holds as many buttons as there are keys for it; a further pinned one lists only. */
 export const SHORTCUT_SLOTS = MAP_BUTTON_ACTIONS.length;
 
 /** Whether a press of `row` would be taken now. */
 export const takesPress = (row: MapButtonRow): boolean =>
-  !row.locked && row.waitSeconds === 0 && row.payable && row.charge?.ready !== false;
+  !row.locked && row.waitSeconds === 0 && row.payable && row.own?.ready !== false;
 
 /**
  * The panel's rows for the buttons a seat holds shown, in the script's order, at `tick`. The pinned
@@ -63,18 +64,21 @@ export function mapButtonRows(
       onHand: each.onHand,
     })),
     payable: button.payable,
-    charge: null,
+    own: null,
     armed: false,
   }));
 }
 
-/** `rows` with `own` after them, on the first shortcut slot they leave free. */
-export function withOwnRow(
+/** `rows` with the seat's `own` after them, on the shortcut slots they leave free. */
+export function withOwnRows(
   rows: readonly MapButtonRow[],
-  own: Omit<MapButtonRow, 'slot'>,
+  own: readonly Omit<MapButtonRow, 'slot'>[],
 ): readonly MapButtonRow[] {
   const taken = rows.filter((row) => row.slot !== null).length;
-  return [...rows, { ...own, slot: taken < SHORTCUT_SLOTS ? taken : null }];
+  return [
+    ...rows,
+    ...own.map((row, index) => ({ ...row, slot: taken + index < SHORTCUT_SLOTS ? taken + index : null })),
+  ];
 }
 
 /** The first tick from which a wait of `shown` reads one game second less than at `tick`, so the rows

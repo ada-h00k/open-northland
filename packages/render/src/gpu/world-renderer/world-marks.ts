@@ -47,6 +47,8 @@ import {
   OrderPathLayer,
   type RallyBanner,
   RallyBannerLayer,
+  type RiteCrafts,
+  RiteLightLayer,
   type SettlerBubble,
   type SettlerBubbleGfx,
   SettlerBubbleLayer,
@@ -61,7 +63,7 @@ import type { SelectionStyle } from '../selection/style.js';
 import type { DrawnGeometry, DrawnWalker, ShipAfloat } from '../sprite-pool/index.js';
 import type { SpriteSheet } from '../textures/sprite-sheet.js';
 import type { TextureCache } from '../textures/texture-cache.js';
-import { type CombatBonesGfx, NO_BUBBLES, NO_HEARTS, NO_SIGNS, NO_STARS } from './frame.js';
+import { type CombatBonesGfx, NO_BADGES, NO_BUBBLES, NO_HEARTS, NO_SIGNS, NO_STARS } from './frame.js';
 import type { WorldSceneLayers } from './painter-order.js';
 
 /** The marks the world draws on its entities rather than as entities. */
@@ -162,6 +164,7 @@ export class WorldMarks {
   private readonly familyEffects: FamilyEffectsLayer;
   private readonly draughtGlows: DraughtGlowLayer;
   private readonly blessings: BlessingGlowLayer;
+  private readonly riteLights: RiteLightLayer;
   private readonly amuletArcs: AmuletArcLayer;
   private readonly stunStars: StunStarLayer;
   private readonly mendingGlows: MendingGlowLayer;
@@ -207,6 +210,7 @@ export class WorldMarks {
     this.familyEffects = new FamilyEffectsLayer(spriteLayer, textures, sheet);
     this.draughtGlows = new DraughtGlowLayer(spriteLayer);
     this.blessings = new BlessingGlowLayer(spriteLayer);
+    this.riteLights = new RiteLightLayer(spriteLayer);
     this.amuletArcs = new AmuletArcLayer(spriteLayer);
     this.stunStars = new StunStarLayer(spriteLayer);
     this.mendingGlows = new MendingGlowLayer(spriteLayer);
@@ -249,6 +253,7 @@ export class WorldMarks {
     this.familyEffects.ingest(events, tick);
     this.draughtGlows.ingest(events, tick);
     this.blessings.ingest(events, tick);
+    this.riteLights.ingest(events, tick);
     this.ice.ingest(events, tick);
   }
 
@@ -278,6 +283,11 @@ export class WorldMarks {
   /** The goods whose live carrier trails wind as it walks; `null` trails none. */
   setWindTrailGoods(goods: ReadonlySet<number> | null): void {
     this.windTrails.setGoods(goods);
+  }
+
+  /** Each building type that crafts with its craftsmen's jobs, whom a golden age lights. */
+  setRiteCrafts(crafts: RiteCrafts): void {
+    this.riteLights.setCrafts(crafts);
   }
 
   setBonesFade(fades: boolean): void {
@@ -362,6 +372,15 @@ export class WorldMarks {
     this.familyEffects.draw(frame);
     this.draughtGlows.draw({ drawn, viewport, renderTime });
     this.blessings.draw({ drawn, viewport, renderTime, lights: detail.overheadIcons });
+    this.riteLights.draw({
+      snapshot: frame.snapshot,
+      walkers: detail.overheadIcons ? frame.walkers : NO_WALKERS,
+      badges: detail.overheadIcons && detail.buildingSigns ? frame.doorBadges : NO_BADGES,
+      elevation,
+      drawn,
+      viewport,
+      renderTime,
+    });
     this.amuletArcs.draw({
       snapshot: frame.snapshot,
       walkers: this.equipmentEffects && detail.amuletArcs ? frame.walkers : NO_WALKERS,
@@ -450,6 +469,7 @@ export class WorldMarks {
     this.familyEffects.destroy();
     this.draughtGlows.destroy();
     this.blessings.destroy();
+    this.riteLights.destroy();
     this.amuletArcs.destroy();
     this.stunStars.destroy();
     this.mendingGlows.destroy();

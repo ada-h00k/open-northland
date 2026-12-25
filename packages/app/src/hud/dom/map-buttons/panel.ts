@@ -129,11 +129,10 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
       .join('\n');
   };
 
-  /** What stands over a control that takes no press yet: a wait's clock, or how far a house has charged. */
+  /** What stands over a control that takes no press yet: a wait's clock, or what its house says. */
   const waitText = (row: MapButtonRow): string => {
     if (row.locked) return '';
-    if (row.charge?.ready === false) return `${row.charge.pct}%`;
-    return row.waitSeconds > 0 ? formatCountdown(row.waitSeconds) : '';
+    return row.own?.status ?? (row.waitSeconds > 0 ? formatCountdown(row.waitSeconds) : '');
   };
 
   const structureKey = (): string =>

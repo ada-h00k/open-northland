@@ -29,6 +29,8 @@ export function bodyEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): reado
   const sand = sandEffect(comps);
   if (sand !== null) effects.push(sand);
   effects.push(...woundEffects(snapshot, ent), ...draughtEffects(ent, tick));
+  const care = careEffect(comps, tick);
+  if (care !== null) effects.push(care);
   return effects;
 }
 
@@ -143,6 +145,19 @@ function groundFireOutTick(snapshot: WorldSnapshot, ent: SnapshotEntity): number
     }
   }
   return last;
+}
+
+/** The Divine Care that still saves a soldier from one deadly blow. */
+function careEffect(comps: Comp, tick: number): ActiveEffect | null {
+  const care = comps.DivineCare as { until?: unknown; leftPct?: unknown } | undefined;
+  const until = num(care?.until) ?? tick;
+  if (until <= tick) return null;
+  const copy = messages().hud.effects.cared;
+  return effect(
+    'cared',
+    { title: copy.title, text: formatMessage(copy.text, { pct: num(care?.leftPct) ?? 0 }) },
+    { secondsLeft: (until - tick) / TICKS_PER_SECOND },
+  );
 }
 
 /** What a draught or a balm does in the body: a rage and the weakness after it, a ward against arrows,

@@ -42,6 +42,8 @@ export interface BuildingPanelActions {
   readonly setTempleFire: (building: number, lit: boolean) => void;
   /** Arm the aiming of `building`'s charged sandstorm: the next click on the ground calls it there. */
   readonly armSandstorm: (building: number) => void;
+  /** Set whether the priests of the temple `building` burn their good for grace. */
+  readonly setTempleBurning: (building: number, burning: boolean) => void;
 }
 
 /** The central windows the panel opens. */

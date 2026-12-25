@@ -36,7 +36,7 @@ import { setHouseholdGoodUse } from '../family/home-quality.js';
 import { moveOutOfUnfurnishedHomes } from '../family/lodging.js';
 import { razePalisade } from '../lifecycle/cleanup.js';
 import { sateEveryNeed } from '../lifecycle/needs/index.js';
-import { setTempleFire } from '../lifecycle/temple/index.js';
+import { callRite, setTempleBurning, setTempleFire } from '../lifecycle/temple/index.js';
 import { setMarketDeal } from '../market/index.js';
 import { surrenderSeat } from '../match/index.js';
 import { type PeaceRefusal, peaceRefusal } from '../match/peace.js';
@@ -473,6 +473,12 @@ function applyCommand(
       return;
     case 'callSandstorm':
       callSandstorm(world, ctx, command);
+      return;
+    case 'setTempleBurning':
+      setTempleBurning(world, command);
+      return;
+    case 'callRite':
+      callRite(world, ctx, command);
       return;
     case 'placeSignpost':
       obeyDespiteHunger(world, ctx, command.entity, () => placeSignpost(world, ctx, command, origin));

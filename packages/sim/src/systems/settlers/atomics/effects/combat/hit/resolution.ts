@@ -237,8 +237,9 @@ export function resolveCombatHit(
   if (source === 'melee' && dealtDamage) announceMeleeHit(world, ctx, attacker, target, blow, wound);
   // A script-shielded target still hears the blow and still turns on its attacker; only its pool is
   // spared here, as starvation spares it in the needs pass.
+  let saved = false;
   if (dealt > 0) {
-    woundBearer(world, ctx, target, dealt);
+    saved = woundBearer(world, ctx, target, dealt, 'combat');
     markStructureDamaged(world, ctx, target);
   }
   // Original behavior: a struck beast turns angry and a struck person reacts whatever the damage. The
@@ -263,7 +264,8 @@ export function resolveCombatHit(
     if (survives && arrow) raiseArrowWard(world, ctx, target);
     teachByBlow(world, ctx, attacker, target, blow, source, survives);
   }
-  if (survives) markSurvivor(world, ctx, attacker, target, blow, source, { dealt, wound }, pendingReactions);
+  if (survives)
+    markSurvivor(world, ctx, attacker, target, blow, source, { dealt, wound, saved }, pendingReactions);
   else creditKill(world, ctx, attacker, side, target);
   if (blocked !== undefined) return { blocked };
   return dealtDamage ? wound : null;
@@ -328,14 +330,15 @@ function markSurvivor(
   target: Entity,
   blow: LandingBlow,
   source: BlowSource,
-  { dealt, wound }: { readonly dealt: number; readonly wound: HitDamage },
+  { dealt, wound, saved }: { readonly dealt: number; readonly wound: HitDamage; readonly saved: boolean },
   pendingReactions: PendingHitReaction[],
 ): void {
   const maxHealth = wound.targetMaxHealth;
   if (dealt > 0) {
     const frostPoints = frostFromDamage(dealt, maxHealth, frostPctOf(world, ctx, attacker, blow, source));
     if (frostPoints > 0) pendingReactions.push({ kind: 'chill', victim: target, points: frostPoints });
-    poisonStruck(world, ctx, attacker, target, blow, source, dealt);
+    // A blow Divine Care took leaves no poison, which would kill him after all.
+    if (!saved) poisonStruck(world, ctx, attacker, target, blow, source, dealt);
   }
   if (wound.critical)
     collectCriticalSwingBreak(world, ctx, target, wound.damage, maxHealth, pendingReactions);

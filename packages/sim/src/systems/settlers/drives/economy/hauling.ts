@@ -1,5 +1,5 @@
 import { JobAssignment } from '../../../../components/index.js';
-import { isTempleFuel } from '../../../readviews/index.js';
+import { isTempleSupply } from '../../../readviews/index.js';
 import { isCarrierJob } from '../../../stores/index.js';
 import { carryCapacityOf } from '../../../vehicles/hauling-cart.js';
 import { walkPickupBatch } from '../../atomics/lift.js';
@@ -41,18 +41,19 @@ export function planPorter(plan: PlannerContext, idle: IdleStands): boolean {
     return true;
   }
   wakePorter(world, e);
-  stampTempleFuelRun(plan, pick.goodType, pick.amount);
-  walkPickupBatch(plan, pick.from, pick.goodType, undefined, pick.amount ?? sinkRoomFor(plan, pick.goodType));
+  const most = pick.amount ?? sinkRoomFor(plan, pick.goodType);
+  stampTempleRun(plan, pick.goodType, most);
+  walkPickupBatch(plan, pick.from, pick.goodType, undefined, most);
   return true;
 }
 
-/** A temple's porter setting out for its fuel commits the load to the temple from the start, so a priest
- *  counting what the temple still takes leaves that unit to him. */
-function stampTempleFuelRun(plan: PlannerContext, goodType: number, most: number | undefined): void {
+/** A temple's porter setting out for its fuel or its rites' good commits the load to the temple from the
+ *  start, so a priest counting what the temple still takes leaves that unit to him. */
+function stampTempleRun(plan: PlannerContext, goodType: number, most: number): void {
   const { world, ctx, entity, supply } = plan;
   const home = world.tryGet(entity, JobAssignment)?.workplace;
-  if (home === undefined || !isTempleFuel(world, ctx, home, goodType)) return;
-  const amount = Math.min(most ?? Number.POSITIVE_INFINITY, carryCapacityOf(world, ctx.content, entity));
+  if (home === undefined || !isTempleSupply(world, ctx, home, goodType)) return;
+  const amount = Math.min(most, carryCapacityOf(world, ctx.content, entity));
   supply.stampSupplyRun(entity, { site: home, goodType, amount });
 }
 

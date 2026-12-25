@@ -33,6 +33,8 @@ const LIFECYCLE: Readonly<Record<UserMessageTypeName, NoticeLifecycle>> = {
   cannotEnterVehicle: 'event',
   houseFinished: 'event',
   houseUpgraded: 'event',
+  divineCareReady: 'event',
+  goldenAgeReady: 'event',
   // A refused drive: a later drive ends it early, but the snapshot cannot tell when a route opens.
   vehicleNoPath: 'event',
   vehicleNoCommander: 'state',

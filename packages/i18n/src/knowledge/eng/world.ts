@@ -712,8 +712,45 @@ export const WORLD: ArticleGroup = {
         {
           p: "The Temple's own Priests and Carrier bring its Oil, and a [[job:trader|Merchant]] can bring it too. A new Temple starts with the Oil of its building cost. You can put the fire out in the Temple panel: the Priests then take no Oil until you light it again. An experienced [[job:druid|Druid]] can become a Priest, and the first Priest unlocks the Temple.",
         },
+        {
+          h: 'Byzantine rites',
+        },
+        {
+          p: 'When the Priests of a Byzantine Temple have nobody to bless, they burn [[good:coin|Coins]], which they and the Carrier bring. Each Coin burnt gives {{nation.byzantine.graceCoin}} grace, and the store, one for all your Temples, holds {{nation.byzantine.graceMax}}. You can turn the burning off in the Temple panel. Grace pays for the rites, which you hold whenever you like with the buttons under Actions. A glow surrounds the people they work on.',
+        },
+        {
+          table: {
+            head: ['Rite', 'Effect'],
+            rows: [
+              [
+                'Divine Care',
+                'For {{nation.byzantine.careTime}}, each of your soldiers and heroes on the map can survive one deadly blow. It leaves him with {{nation.byzantine.carePct}}% health',
+              ],
+              [
+                'Golden Age',
+                'For {{nation.byzantine.ageTime}}, workshops give {{nation.byzantine.agePct}}% of their basic output more from the same materials. Coins are the exception',
+              ],
+              [
+                'Cost of Divine Care',
+                '{{nation.byzantine.careCost20}} with 20 people in the settlement, {{nation.byzantine.careCost100}} with 100, {{nation.byzantine.careCost300}} with 300',
+              ],
+              [
+                'Cost of the Golden Age',
+                '{{nation.byzantine.ageCost20}} with 20 people in the settlement, {{nation.byzantine.ageCost100}} with 100, {{nation.byzantine.ageCost300}} with 300',
+              ],
+            ],
+            foot: 'The cost grows with every {{nation.byzantine.riteStep}} people, ever more slowly. Both rites can work at once, but the same one can be held again only when it ends.',
+          },
+        },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
+      see: [
+        'article:needs',
+        'article:health',
+        'building:work_temple',
+        'job:priest',
+        'good:holy_oil',
+        'good:coin',
+      ],
     },
     {
       id: 'chests',

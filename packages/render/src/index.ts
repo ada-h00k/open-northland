@@ -276,6 +276,7 @@ export {
   type OrderStop,
   type OrderStopKind,
   type RallyBanner,
+  type RiteCrafts,
   type SettlerBubble,
   type SettlerBubbleGfx,
   type SettlerBubbleKind,

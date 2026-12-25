@@ -145,6 +145,7 @@ import {
   draughtGlowColours,
   memoBySnapshot,
   messageTargetAnchor,
+  riteCrafts,
   windTrailGoods,
 } from '../projections/index.js';
 import { createScriptEffects } from '../script/effects.js';
@@ -153,6 +154,7 @@ import { createGroundMarkers, type LoadMarkerObjects } from '../script/ground-ma
 import { createScriptMarkers } from '../script/markers.js';
 import { createScriptMusic, type MapSoundtrack } from '../script/music.js';
 import { createScriptPresentation } from '../script/presentation.js';
+import { riteButtons } from '../script/rite-buttons.js';
 import { sandstormButton } from '../script/sandstorm-button.js';
 import { createScriptSounds } from '../script/sounds.js';
 import { installSpectatorKeys } from '../spectator-keys.js';
@@ -603,6 +605,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     renderer.setDraughtGlowColours(draughtGlowColours(host.content.goods));
     renderer.setAmuletArcColours(amuletArcColours(host.content.goods));
     renderer.setWindTrailGoods(windTrailGoods(host.content.goods));
+    renderer.setRiteCrafts(riteCrafts(host.content.buildings));
 
     // A checkout without a decoded sound bank degrades to silence.
     const weatherAllowed = deps.weatherMode !== 'off';
@@ -1223,6 +1226,20 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       tick: host.tick,
     });
     cleanup.push(() => scriptTints.dispose());
+    const ownSeat = (): number | null => (viewer.wholeMap() ? null : viewer.seat());
+    const stormButton = sandstormButton({
+      content: host.content,
+      goods: host.content,
+      snapshot: () => host.snapshot(),
+      seat: ownSeat,
+      controls: () => unitSelection,
+    });
+    const templeButtons = riteButtons({
+      content: () => unitSelection?.panelModelContext ?? null,
+      snapshot: () => host.snapshot(),
+      seat: ownSeat,
+      submit: orders.player,
+    });
     const scriptHud = mountScriptHud({
       plane: hudDom.element,
       host,
@@ -1236,13 +1253,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       bindings: keyBindings,
       hold: holdPause(PAUSE_HOLDER_QUESTION),
       cue: uiCue,
-      sandstorm: sandstormButton({
-        content: host.content,
-        goods: host.content,
-        snapshot: () => host.snapshot(),
-        seat: () => (viewer.wholeMap() ? null : viewer.seat()),
-        controls: () => unitSelection,
-      }),
+      ownButtons: () => [...stormButton(), ...templeButtons()],
       seatName,
     });
     cleanup.push(...scriptHud.disposers);

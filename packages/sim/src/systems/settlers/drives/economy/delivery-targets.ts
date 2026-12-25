@@ -2,7 +2,8 @@ import { JobAssignment, Stockpile, UnderConstruction } from '../../../../compone
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { jobCanHarvestGood } from '../../../economy/work-flag.js';
-import { exportedGoodForm, personJobOf } from '../../../readviews/index.js';
+import { graceSupplyWanted, templeFuelShortfall } from '../../../lifecycle/temple/index.js';
+import { exportedGoodForm, isTempleFuel, isTempleSupply, personJobOf } from '../../../readviews/index.js';
 import { bankedSlot } from '../../../stores/index.js';
 import type { PlannerContext } from '../../planner/context.js';
 import {
@@ -62,15 +63,27 @@ export function sinkRoomFor(plan: PlannerContext, goodType: number): number {
   if (sink === null) return 0;
   if (world.has(sink, UnderConstruction) || !world.has(sink, Stockpile)) return Number.POSITIVE_INFINITY;
   const slot = bankedSlot(world, ctx, sink, carried);
-  return Math.max(1, slot.capacity - (world.get(sink, Stockpile).amounts.get(slot.goodType) ?? 0));
+  const room = slot.capacity - (world.get(sink, Stockpile).amounts.get(slot.goodType) ?? 0);
+  return Math.max(1, Math.min(room, templeRoomFor(plan, sink, slot.goodType)));
+}
+
+/** The units of a temple's fuel, or of what its priests burn for grace, `store` still takes once every load on its
+ *  way lands, the priests' included; unbounded for any other good or store. */
+export function templeRoomFor(plan: PlannerContext, store: Entity, goodType: number): number {
+  const { world, ctx, supply } = plan;
+  if (isTempleFuel(world, ctx, store, goodType)) return templeFuelShortfall(world, ctx, supply, store);
+  if (!isTempleSupply(world, ctx, store, goodType)) return Number.POSITIVE_INFINITY;
+  return graceSupplyWanted(world, ctx, supply, store)?.units ?? 0;
 }
 
 /** Whether this settler's `good` would be delivered into its own workplace right now: what a store's
- *  porter, which works for its store alone (owner ruling), may lift. */
+ *  porter, which works for its store alone (owner ruling), may lift. A temple's lifts only what its priests
+ *  still need, since nobody takes it back out. */
 export function homeBoundGoodProbe(plan: PlannerContext): (goodType: number) => boolean {
   const sink = deliverySinkProbe(plan);
   const home = plan.world.tryGet(plan.entity, JobAssignment)?.workplace;
-  return (goodType) => home !== undefined && sink(goodType) === home;
+  return (goodType) =>
+    home !== undefined && sink(goodType) === home && templeRoomFor(plan, home, goodType) > 0;
 }
 
 /** Whether this settler's `good` could be delivered anywhere right now, so a pickup rung cannot lift a

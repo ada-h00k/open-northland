@@ -1,13 +1,17 @@
 import { hexDistanceBetween, PRAYER_SITE } from '@open-northland/data';
 import { Building, JobAssignment, ownerOf, Position } from '../../../../components/index.js';
-import type { Entity } from '../../../../ecs/world.js';
+import type { Entity, World } from '../../../../ecs/world.js';
 import { ringSearch } from '../../../../nav/ring-search.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
+import type { SystemContext } from '../../../context.js';
 import {
   BLESSING_STAND_REACH,
   type BlessingGroup,
+  burnsForGrace,
+  graceSupplyWanted,
   holdsBlessingOil,
   nextBlessingGroup,
+  RITE_BURN_TICKS,
   takeBlessingOil,
   templeFuelShortfall,
   templeHasOil,
@@ -42,10 +46,11 @@ export function ownTemple(plan: PlannerContext): Entity | null {
 }
 
 /**
- * The priest's work (owner ruling, not the original's): take oil inside his temple, walk to the soldiers
- * round it and kneel among them a group at a time until they are whole or the oil is spent; with nobody to
- * bless, or no oil, bring the temple a unit its store still takes; else wait inside. Returns false for a
- * settler that is no priest of a finished temple.
+ * The priest's work (owner ruling, not the original's): take oil inside the temple, walk to the soldiers round it
+ * and kneel among them a group at a time until they are whole or the oil is spent; with nobody to bless, or no
+ * oil, bring the temple a unit of oil its store still takes, burn what his nation's rites ask for grace, or
+ * fetch a unit of that; else wait inside.
+ * Returns false for a settler that is no priest of a finished temple.
  */
 export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?: IdleStands): boolean {
   const { world, ctx, terrain, entity: e, here } = plan;
@@ -78,7 +83,7 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
       return true;
     }
   }
-  if (fetchOil(plan, temple)) return true;
+  if (fetchOil(plan, temple) || burnOrFetch(plan, temple, door)) return true;
   enterBuilding(world, e, temple, here, door, () => idle?.stand(e, false));
   return true;
 }
@@ -130,12 +135,38 @@ function startBlessing(plan: PlannerContext, temple: Entity, toward: Entity): vo
   startAtomic(world, e, BLESS_ATOMIC_ID, { kind: 'bless', temple }, duration, null);
 }
 
+/** Burn a unit in `temple` for grace, or fetch one it lacks. True when the priest has either to do. */
+function burnOrFetch(plan: PlannerContext, temple: Entity, door: NodeId): boolean {
+  const { world, ctx, entity: e, here, supply } = plan;
+  if (burnsForGrace(world, ctx, temple)) {
+    enterBuilding(world, e, temple, here, door, () =>
+      startAtomic(world, e, BLESS_ATOMIC_ID, { kind: 'burnForGrace', temple }, RITE_BURN_TICKS, temple),
+    );
+    return true;
+  }
+  const wanted = graceSupplyWanted(world, ctx, supply, temple);
+  return wanted !== null && fetchForTemple(plan, temple, wanted.goodType);
+}
+
+/** Whether `priest` has the next unit to burn in the temple he is inside, so a re-plan between two leaves him
+ *  in. */
+export function burningGoesOnInside(world: World, ctx: SystemContext, priest: Entity): boolean {
+  const temple = world.tryGet(priest, JobAssignment)?.workplace;
+  if (temple === undefined || !isInside(world, priest, temple)) return false;
+  return burnsForGrace(world, ctx, temple);
+}
+
 /** Send the priest for a unit of oil his temple's store still takes. True when it sent him. */
 function fetchOil(plan: PlannerContext, temple: Entity): boolean {
-  const { world, ctx, terrain, entity: e, here, supply, targets } = plan;
+  const { world, ctx, supply } = plan;
   if (templeFuelShortfall(world, ctx, supply, temple) <= 0) return false;
   const goodType = templeOilOf(plan, temple);
-  if (goodType === undefined) return false;
+  return goodType !== undefined && fetchForTemple(plan, temple, goodType);
+}
+
+/** Send the priest for a unit of `goodType` out of the nearest store that holds one. */
+function fetchForTemple(plan: PlannerContext, temple: Entity, goodType: number): boolean {
+  const { world, ctx, terrain, entity: e, here, supply, targets } = plan;
   const gate = landReachAt(terrain, here);
   const avoid = unreachableGoalVeto(world, ctx, e);
   const owner = ownerOf(world, temple);

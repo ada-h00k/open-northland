@@ -254,6 +254,24 @@ describe('extractTribes', () => {
     expect(read('practiceHouse school\n')).toThrow(/`practiceHouse school` lacks its whole numbers/);
   });
 
+  it('reads the rites of a temple from their three lines, and refuses a part of them', () => {
+    const read = (body: string) =>
+      extractTribes(parseIniSections(`[tribetype]\ntype 3\n${body}`), { file: 'f.ini' })[0]?.templeRites;
+    const grace = 'templeGrace 8 50 2500\n';
+    const care = 'divineCareRite 120 10 70\n';
+    const age = 'goldenAgeRite 240 5 95\n';
+    expect(read(grace + care + age)).toEqual({
+      goodType: 8,
+      gracePerUnit: 50,
+      graceMax: 2500,
+      divineCare: { seconds: 120, leftPct: 10, graceAtTen: 70 },
+      goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 95 },
+    });
+    expect(read('')).toBeUndefined();
+    expect(() => read(grace + care)).toThrow();
+    expect(() => read(`${grace}divineCareRite 120 10\n${age}`)).toThrow();
+  });
+
   it('maps `setatomic` triples to (jobType, atomicId, animation) bindings in file order', () => {
     const tribes = extractTribes(parseIniSections(TRIBETYPES_INI), {
       file: 'DataCnmd/tribetypes12/tribetypes.ini',

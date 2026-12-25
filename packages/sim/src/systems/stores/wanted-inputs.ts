@@ -2,6 +2,7 @@ import {
   type BuildingType,
   type ContentSet,
   type GoodQuantity,
+  PRAYER_SITE,
   type Recipe,
   recipesForNation,
 } from '@open-northland/data';
@@ -18,14 +19,17 @@ import { assignedWorkers } from './assigned-workers.js';
  * consumes the good, none turns it out, and every recipe consuming it makes a product `allowed` refuses.
  * The recipes are the nation's (`recipesForNation`), and a good only another nation's own recipe consumes
  * is refused. A building type is shared by every nation, so one nation's recipe may bring in an input no
- * other nation uses.
+ * other nation uses. The same holds for the good some nation's temple rites burn, `riteGood` being the
+ * house's nation's own.
  */
 export function inputWantedBy(
-  type: Pick<BuildingType, 'recipes' | 'nationRecipes' | 'produces'>,
+  type: Pick<BuildingType, 'recipes' | 'nationRecipes' | 'produces' | 'stock' | 'prayerSite'>,
   goodType: number,
   allowed: (good: number) => boolean,
   nation: number | undefined,
+  riteGood?: number,
 ): boolean {
+  if (isRiteShelf(type, goodType)) return riteGood === goodType;
   if (type.produces.includes(goodType)) return true;
   const recipes = recipesForNation(type, nation);
   const consumes = (recipe: Recipe): boolean => recipe.inputs.some((input) => input.goodType === goodType);
@@ -38,6 +42,16 @@ export function inputWantedBy(
     if (recipe.outputs.every((output) => allowed(output.goodType))) return true;
   }
   return !consumed;
+}
+
+/** Whether a temple's slot of `goodType` holds what rites burn: every slot past the first, its oil's
+ *  (`templeFuelSlotOf`). */
+function isRiteShelf(type: Pick<BuildingType, 'stock' | 'prayerSite'>, goodType: number): boolean {
+  return (
+    type.prayerSite === PRAYER_SITE.temple &&
+    type.stock[0]?.goodType !== goodType &&
+    type.stock.some((slot) => slot.goodType === goodType)
+  );
 }
 
 /** Whether a nation recipe at `type` and the shared recipe it replaces differ on consuming `goodType`: the
@@ -94,8 +108,16 @@ function ownerWantsInput(
   if (type === undefined) return true;
   const owner = ownerOf(world, house);
   const nation = houseNationOf(ctx.content, building);
+  const riteGood =
+    nation === undefined ? undefined : contentIndex(ctx.content).tribes.get(nation)?.templeRites?.goodType;
   const wantedFor = (tribe: number): boolean =>
-    inputWantedBy(type, goodType, (good) => typeAllowed(world, ctx, owner, tribe, 'good', good), nation);
+    inputWantedBy(
+      type,
+      goodType,
+      (good) => typeAllowed(world, ctx, owner, tribe, 'good', good),
+      nation,
+      riteGood,
+    );
   const workers = assignedWorkers(world, house);
   if (workers.length === 0) return nation === undefined || wantedFor(nation);
   return workers.some((worker) => {
@@ -124,6 +146,7 @@ function scopedInputs(content: ContentSet): ReadonlyMap<number, ReadonlySet<numb
             !inputWantedBy(type, input.goodType, everyNation, undefined)
           )
             goods.add(input.goodType);
+      for (const { goodType } of type.stock) if (isRiteShelf(type, goodType)) goods.add(goodType);
       if (goods.size > 0) byType.set(type.typeId, goods);
     }
     scoped = byType;

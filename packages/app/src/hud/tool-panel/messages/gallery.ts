@@ -52,6 +52,8 @@ const STANDIN_PAPER: Paper = { kind: 'indulgence', param: 0 };
 const HOUSE_ROWS: ReadonlySet<UserMessageTypeName> = new Set<UserMessageTypeName>([
   'houseFinished',
   'houseUpgraded',
+  'divineCareReady',
+  'goldenAgeReady',
 ]);
 const SEAT_ROWS: ReadonlySet<UserMessageTypeName> = new Set<UserMessageTypeName>([
   'playerSighted',

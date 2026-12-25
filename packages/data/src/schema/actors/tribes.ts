@@ -115,6 +115,32 @@ export const MixedHerd = z.strictObject({
 });
 export type MixedHerd = z.infer<typeof MixedHerd>;
 
+/** The rites a nation's temples hold for the grace their priests gather by burning a good. A rite works on
+ *  the owner's people all over the map. Our rule. */
+export const TempleRites = z.strictObject({
+  /** `templeGrace <goodType> <grace> <max>`: the good the priests burn, the grace a unit of it gives, and
+   *  the most a seat's temples hold together. */
+  goodType: TypeId,
+  gracePerUnit: z.number().int().positive(),
+  graceMax: z.number().int().positive(),
+  /** `divineCareRite <seconds> <percent> <grace>`: how long each soldier may survive one deadly blow, the
+   *  hitpoints it leaves him in percent of his max, and what the rite costs a seat of at most ten people. A
+   *  larger seat pays more, by a power below one. */
+  divineCare: z.strictObject({
+    seconds: z.number().int().positive(),
+    leftPct: z.number().int().min(1).max(100),
+    graceAtTen: z.number().int().positive(),
+  }),
+  /** `goldenAgeRite <seconds> <tenths> <grace>`: how long, the extra output tenths per finished workshop
+   *  cycle of every good but the one the priests burn, which would pay for itself, and the cost likewise. */
+  goldenAge: z.strictObject({
+    seconds: z.number().int().positive(),
+    bonusTenths: z.number().int().positive(),
+    graceAtTen: z.number().int().positive(),
+  }),
+});
+export type TempleRites = z.infer<typeof TempleRites>;
+
 /** What a playable nation does differently from the others. Our rule. Records are keyed by the job,
  *  good or house type in string form. */
 export const NationTraits = z.strictObject({
@@ -206,6 +232,8 @@ export const TribeRecord = z.strictObject({
     .optional(),
   /** `practiceHouse <houseType>`: the houses where this tribe's people practise their own trade. Our rule. */
   practiceHouses: z.array(TypeId).default([]),
+  /** The rites its priests hold; absent for a tribe whose priests only bless. */
+  templeRites: TempleRites.optional(),
   /** The building set the tribe builds with; absent for a tribe that builds nothing. */
   buildingSet: BuildingLookId.optional(),
   source: Provenance.optional(),

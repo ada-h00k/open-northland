@@ -10,3 +10,4 @@ export * from './storage-minimum.js';
 export * from './store-priority.js';
 export * from './store-sharing.js';
 export * from './temple-fire.js';
+export * from './temple-rites.js';

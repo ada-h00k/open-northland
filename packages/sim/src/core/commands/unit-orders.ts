@@ -1,5 +1,6 @@
 import type { EquipCategory, HomeQualityEffect } from '@open-northland/data';
 import type { MarketDeal } from '../../components/economy/market.js';
+import type { Rite } from '../../components/economy/temple-rites.js';
 import type { NeedKind } from '../../components/needs.js';
 import type { VehicleAttackTarget, VehicleStance } from '../../components/vehicle.js';
 import type { Entity } from '../../ecs/world.js';
@@ -799,6 +800,20 @@ export type UnitOrderCommand =
       readonly building: Entity;
       readonly x: number;
       readonly y: number;
+    }
+  | {
+      /** Set whether a temple's priests burn its good for their owner's grace. Refused for a temple whose
+       *  nation holds no rites. */
+      readonly kind: 'setTempleBurning';
+      readonly building: Entity;
+      readonly burning: boolean;
+    }
+  | {
+      /** Call down a rite on `player`'s people wherever they are, for its cost out of his grace. Refused
+       *  without a finished temple of his that holds rites, and while the same rite still works for him. */
+      readonly kind: 'callRite';
+      readonly player: number;
+      readonly rite: Rite;
     };
 
 /**

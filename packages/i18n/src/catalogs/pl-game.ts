@@ -587,6 +587,10 @@ export const plGame = {
         title: 'W szale',
         text: 'Atakuje o {attack}% szybciej, chodzi o {walk}% szybciej i otrzymuje o {taken}% mniej obrażeń.',
       },
+      cared: {
+        title: 'Pod Boską Opieką',
+        text: 'Raz przeżyje śmiertelny cios i zostanie mu {pct}% zdrowia.',
+      },
       warded: {
         title: 'Chroniony przed strzałami',
         text: 'Każda strzała ma {pct}% szans się od niego odbić.',
@@ -1325,6 +1329,27 @@ export const plGame = {
       productionFold: 'zwiń',
       productionIdle: 'Nic teraz nie powstaje',
       herdTotal: 'Wszystkie zwierzęta: {held}/{limit}',
+      rites: {
+        title: 'Obrzędy',
+        names: { divineCare: 'Boska Opieka', goldenAge: 'Złoty Wiek' },
+        effects: {
+          divineCare:
+            'Przez {time} każdy twój żołnierz na mapie może raz przeżyć śmiertelny cios. Zostaje mu wtedy {pct}% zdrowia.',
+          goldenAge:
+            'Przez {time} każda partia w twoich warsztatach daje dodatkowo {pct}% sztuki z tych samych surowców. Wyjątek: {good}.',
+        },
+        grace: 'Łaska',
+        graceUnits: 'łaski',
+        graceTooltip:
+          'Zapas wspólny dla wszystkich twoich Świątyń. Obrzędy za łaskę odprawisz w Akcjach.\nSpalona sztuka daje: {grace}. Kapłani palą: {good}.',
+        burn: 'Palenie ofiar',
+        burnTooltip:
+          'Gdy nie ma kogo błogosławić, kapłani palą: {good}. Przestają, gdy zapas łaski jest pełny.',
+        burnHint: 'Palenie ofiar włączysz w panelu Świątyni.',
+        cost: 'Koszt rośnie co {step} osób w osadzie.',
+        runningTooltip: 'Ten sam obrzęd odprawisz znowu, gdy obecny się skończy.',
+        notice: 'Odprawia: {player}',
+      },
       templeFireDouse: 'Wygaś',
       templeFireLight: 'Rozpal',
       templeFireDouseTooltip:
@@ -2920,6 +2945,8 @@ export const plGame = {
       peaceRefusedBuild: 'Bez budowy',
       assistantSwitchOff: 'Nie rozdaje: {good}',
       assistantFlagsOff: 'Flagi stoją',
+      divineCareReady: 'Boska Opieka',
+      goldenAgeReady: 'Złoty Wiek',
       houseUpgraded: 'Rozbudowano',
       vehicleNoPath: 'Brak trasy',
       vehicleNoCommander: 'Brak dowódcy',
@@ -3020,6 +3047,8 @@ export const plGame = {
         'Asystent nie rozdaje: {good}. Towar leży w magazynie, a twoi ludzie po niego nie idą. Włącz to w oknie asystenta albo odrzuć powiadomienie, żeby zostało wyłączone.',
       assistantFlagsOff:
         'Zbieracz nie ma już czego zbierać przy swojej fladze. Asystent może sam przenosić flagi zbieraczy za surowcem: włącz to w jego oknie albo odrzuć powiadomienie, żeby zostało wyłączone.',
+      divineCareReady: 'Łaski wystarczy na Boską Opiekę. Odprawisz ją w Akcjach.',
+      goldenAgeReady: 'Łaski wystarczy na Złoty Wiek. Odprawisz go w Akcjach.',
       houseUpgraded: 'Rozbudowa ukończona: {building}.',
       vehicleNoPath: '{vehicle}: brak drogi do celu. Wskaż inny cel.',
       vehicleNoCommander: '{vehicle}: nikt nie kieruje tym wehikułem. Wyślij do wehikułu osadnika.',

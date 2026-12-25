@@ -22,7 +22,8 @@ import type { MessageText } from './text.js';
  * `peaceRefused` of a walk, drive or placement it held back. `assistantSwitchOff` reminds the player of an
  * assistant switch that is off while it has something to do; the original's switches start off without a
  * word. `familyMovedOut` tells of a family that left a home whose furniture no longer houses it, a rule of
- * this game's own, as is `storeSharing`: a storehouse opened to an ally or closed to them again.
+ * this game's own, as are `storeSharing`, a storehouse opened to an ally or closed to them again, and
+ * `divineCareReady` and `goldenAgeReady`, a rite the seat's grace has come to cover.
  */
 export const USER_MESSAGE_TYPE = {
   lostWithoutSignposts: 0x03,
@@ -74,6 +75,8 @@ export const USER_MESSAGE_TYPE = {
   familyMovedOut: 0x8d,
   storeSharing: 0x8e,
   tradeOfferPosted: 0x8f,
+  divineCareReady: 0x90,
+  goldenAgeReady: 0x91,
 } as const;
 
 export type UserMessageTypeName = keyof typeof USER_MESSAGE_TYPE;

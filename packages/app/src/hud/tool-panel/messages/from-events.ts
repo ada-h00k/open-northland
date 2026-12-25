@@ -1,6 +1,12 @@
 import { isSoldierJob } from '@open-northland/content/catalog/jobs';
 import { professionDefForJob } from '@open-northland/content/catalog/professions';
-import { entityById, type HalfCellNode, type SimEvent, type WorldSnapshot } from '@open-northland/sim';
+import {
+  type components,
+  entityById,
+  type HalfCellNode,
+  type SimEvent,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import {
   isAnimalForm,
   isBuilding,
@@ -30,6 +36,12 @@ import {
   USER_MESSAGE_TYPE,
   type UserMessageType,
 } from './types.js';
+
+/** What tells the player that his grace covers a rite. */
+const RITE_READY: Readonly<Record<components.Rite, UserMessageType>> = {
+  divineCare: USER_MESSAGE_TYPE.divineCareReady,
+  goldenAge: USER_MESSAGE_TYPE.goldenAgeReady,
+};
 
 /** The note each refused move order on a vehicle raises about it. */
 const MOVE_REFUSAL_MESSAGE = {
@@ -356,6 +368,11 @@ export function messagesFromEvents(
       case 'buildingUpgraded': {
         const e = ownedBuilding(ev.entity);
         if (e !== undefined) raiser.building(USER_MESSAGE_TYPE.houseUpgraded, e);
+        break;
+      }
+      case 'riteReady': {
+        const e = ownedBuilding(ev.temple);
+        if (e !== undefined) raiser.building(RITE_READY[ev.rite], e);
         break;
       }
       case 'settlerLost': {

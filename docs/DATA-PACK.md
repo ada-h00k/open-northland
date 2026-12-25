@@ -291,10 +291,14 @@ original has none of them; without a key the nation plays the standard rule.
 | `jobSightNodes <job> <nodes>` | the sight radius in half-cell nodes of a grown settler of the job |
 | `soldierWalkDrainPct <percent>` | the share of the usual hunger and fatigue a walking soldier loses |
 | `houseAnyGround <house>` | a house type it may place on any buildable ground, not only on grass |
+| `templeGrace <good> <grace> <max>` | the good the priests of its temples burn, the grace a unit gives, and the most the owner's temples hold together |
+| `divineCareRite <seconds> <percent> <grace>` | how long each soldier may survive one deadly blow, the share of his hitpoints it leaves him, and what the rite costs up to ten people; the cost grows by the power of three quarters of the started tens |
+| `goldenAgeRite <seconds> <tenths> <grace>` | how long every workshop cycle adds tenths of a piece, of any good but the one the priests burn, and the cost, which grows the same way |
 
 A key of one value given twice, an id repeated in a keyed table (`carryUnits`, `productionBonusTenths`,
 `experienceMaxPct`, `jobSightNodes`), a job's `workPacePct` given twice for one good or for all its
-work, or a line without its whole numbers fails the content build. The pack gives:
+work, or a line without its whole numbers fails the content build. The three rite lines come together, and
+the temple needs an input shelf for their good after its oil. The pack gives:
 
 - the Vikings (1) `workPacePct 22 125` (fisher), `workPacePct 8 125 5` (collector on wood),
   `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5`, `productionBonusTenths 43 5` (mead) and
@@ -303,7 +307,8 @@ work, or a line without its whole numbers fails the content build. The pack give
   iron spear and the chain and plate armour (41, 42, 40, 35, 36), `experienceMaxPct <job> 125` for every
   workshop trade and `childFoodExtra 1`;
 - the Byzantines (3) `productionBonusTenths 8 5` (coins), `productionBonusTenths 32 5` (iron tools),
-  `childFoodExtra 1`, `soldierDrillLimit 100` and `fightExperiencePct 50`;
+  `childFoodExtra 1`, `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 100 2500`,
+  `divineCareRite 120 10 70` and `goldenAgeRite 240 5 95`;
 - the Saracens (4) `jobSightNodes 27 36` (scout), `soldierWalkDrainPct 50` and `houseAnyGround 10` (well);
 - the Egyptians (7) `carryUnits 24 2` (carrier), `buildCarryUnits 2`, `workPacePct 7 125` (builder),
   `workPacePct 8 125 3 6 7` and `carryFreeGoods 8 3 6 7` (collector on stone, iron and gold),

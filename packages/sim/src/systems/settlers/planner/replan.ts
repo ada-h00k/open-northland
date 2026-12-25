@@ -59,6 +59,7 @@ import { atomicHoldsSettler } from '../atomics/busy.js';
 import { topsUpAtHome } from '../drives/at-home.js';
 import { coinDrillGoesOnInside } from '../drives/coin-drill-coins.js';
 import { reconcileYardRoute, yardRouteSettled } from '../drives/economy/index.js';
+import { burningGoesOnInside } from '../drives/economy/temple-priest.js';
 import { type FarmClaims, releaseFarmTask } from '../drives/farming/index.js';
 import { answerNeedInPlace, mayAnswerNeedInPlace } from '../drives/needs.js';
 import { planShelter } from '../drives/shelter.js';
@@ -430,14 +431,15 @@ export function releaseStaleIntent(
   // These holds keep their Resting through a re-plan because other systems own those exits: shedding a
   // sheltering settler's marker would pop it out of cover and back in every tick the alarm stands. A
   // settler mid-way through its at-home top-up keeps it too, so the chain runs its rounds indoors, as does
-  // a coin driller between two repetitions, and a garrison still on its tower keeps it because anything
-  // else already gave the post up above. One outdoors has nothing to step out of, and a garrison counts as
-  // held.
+  // a coin driller between two repetitions and a priest between two units he burns, and a garrison still on
+  // its tower keeps it because anything else already gave the post up above. One outdoors has nothing to
+  // step out of, and a garrison counts as held.
   if (
     world.has(e, Resting) &&
     !heldIndoors(world, e) &&
     !topsUpAtHome(world, ctx, supply, e) &&
-    !coinDrillGoesOnInside(world, ctx, e)
+    !coinDrillGoesOnInside(world, ctx, e) &&
+    !burningGoesOnInside(world, ctx, e)
   ) {
     // Mead is drunk inside, out of sight, rather than in the doorway the settler would step out to.
     if (stopToDrink(world, ctx, front, e, 'due')) return false;

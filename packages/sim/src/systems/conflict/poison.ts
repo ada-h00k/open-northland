@@ -56,7 +56,8 @@ export function poisonSystem(world: World, ctx: SystemContext): void {
     if (hitpoints <= 0) continue;
     const taken = Math.min(held.perSecond, held.pending);
     if (!isUnharmable(world, ctx.content, e)) {
-      woundBearer(world, ctx, e, taken);
+      // Divine Care takes the poison out with the death it wards off.
+      if (woundBearer(world, ctx, e, taken, 'combat')) continue;
       if (world.get(e, Health).hitpoints <= 0) {
         creditKill(world, ctx, held.by, held.player ?? undefined, e);
         continue;

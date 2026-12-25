@@ -88,6 +88,9 @@ export type AtomicEffect =
    *  took from `temple` (`lifecycle/temple/blessing.ts`). `kneelsOn` while he stays down from the end of one clip
    *  into the next. */
   | { readonly kind: 'bless'; readonly temple: Entity; readonly kneelsOn?: boolean }
+  /** A priest inside `temple` prays over one unit off its shelf, burnt for grace as the prayer ends
+   *  (`lifecycle/temple/rites.ts`). A prayer cut short burns nothing. */
+  | { readonly kind: 'burnForGrace'; readonly temple: Entity }
   /** The settler runs one drill repetition inside a barracks, charged against the errand's remaining
    *  drill time. Nothing else accrues: the TRAINING bucket grants no experience. */
   | { readonly kind: 'exercise' }

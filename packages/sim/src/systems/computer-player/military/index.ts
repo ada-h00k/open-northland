@@ -16,6 +16,7 @@ import { runOffensive } from './offensive.js';
 import { runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
+import { riteOrders } from './rites.js';
 import { siegeCrewOrders } from './siege-crew.js';
 import { stormCallOrders } from './storm-call.js';
 import { strayRecallOrders, straysOf } from './strays.js';
@@ -65,7 +66,8 @@ export { crewedCatapults, PARK_RING_MAX_NODES } from './siege-crew.js';
  * weapon ({@link armourFetchOrders}), which the assistant's arming never revisits, keeps every man not yet
  * fit to fight ({@link isFitSoldier}) out of its raids and waves, and marks its barracks'
  * gear as store priority ({@link barracksPriorityOrders}) so the barracks porters fetch it. The men left
- * at home drill for the barracks' coins (`coin-drill.ts`). */
+ * at home drill for the barracks' coins (`coin-drill.ts`). The rites of its temples are called here too, since
+ * a battle and a golden age draw on one store of grace (`rites.ts`). */
 function runMilitary(world: World, ctx: SystemContext, player: number): readonly PlayerCommand[] {
   const terrain = ctx.terrain;
   if (terrain === undefined) return []; // mapless sim: no ground to march over
@@ -133,6 +135,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   const armour = armourFetchOrders(world, ctx, player, idle);
   const dressing = orderedMen(armour);
   return [
+    ...riteOrders(world, ctx, player),
     ...stormCallOrders(world, ctx, player, owned),
     ...(home === null ? [] : strayRecallOrders(world, terrain, strays, home)),
     ...siege.commands,

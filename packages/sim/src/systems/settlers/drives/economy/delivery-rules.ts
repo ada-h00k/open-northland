@@ -20,7 +20,7 @@ import type { NodeId } from '../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../../economy/site-claim.js';
 import { constructionWorkCells, routeRegions } from '../../../footprint/index.js';
-import { isTempleFuel } from '../../../readviews/index.js';
+import { isTempleSupply } from '../../../readviews/index.js';
 import { landReachAt } from '../../../signposts/index.js';
 import type { RankFrom } from '../../../spatial/walk-rank.js';
 import {
@@ -42,7 +42,7 @@ import {
 } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 import { hasRoom, isFarmCarrierHaulOutRole, isStorageSink } from './store-policy.js';
-import { ownTemple, templeOilOf } from './temple-priest.js';
+import { ownTemple } from './temple-priest.js';
 
 /**
  * A rule's answer for one carried load: the sink to deliver to, `'no-sink'` when the rule owns the
@@ -126,11 +126,11 @@ function toOwnVehicleSite(plan: PlannerContext, goodType: number): DeliveryVerdi
     : null;
 }
 
-/** The oil a priest or a temple's own porter carries goes to that temple while its store takes it. Nobody
- *  else feeds a temple (owner ruling). */
+/** The oil, or the good of its rites, a priest or a temple's own porter carries goes to that temple while its
+ *  store takes it. Nobody else feeds a temple (owner ruling). */
 function toOwnTemple(plan: PlannerContext, goodType: number): DeliveryVerdict {
   const temple = ownTemple(plan);
-  if (temple === null || templeOilOf(plan, temple) !== goodType) return null;
+  if (temple === null || !isTempleSupply(plan.world, plan.ctx, temple, goodType)) return null;
   return hasRoom(plan.world, plan.ctx, temple, goodType) ? temple : null;
 }
 
@@ -327,7 +327,7 @@ function toNearestCapableStore(
   const { world, ctx, here, owner, targets } = plan;
   // A temple's oil is its priests' and its porter's to bring ({@link toOwnTemple}).
   const accepts = (store: Entity): typeof QUALIFIES | null =>
-    isTempleFuel(world, ctx, store, goodType) ? null : QUALIFIES;
+    isTempleSupply(world, ctx, store, goodType) ? null : QUALIFIES;
   return nearestStoreFor(
     targets.bands,
     world,

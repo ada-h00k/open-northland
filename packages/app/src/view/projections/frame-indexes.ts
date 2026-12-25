@@ -110,6 +110,10 @@ export const FRAME_INDEX_READERS: readonly AppFrameIndexReader[] = [
   { name: 'storage rule', read: (snapshot) => storageCapacityFactorOf(snapshot) },
   // The settler panel's states read these per tick while a person is selected.
   { name: 'temples', read: (snapshot) => entitiesWith(snapshot, 'TempleFire') },
+  // The Actions sheet reads these every frame.
+  { name: 'grace', read: (snapshot) => entitiesWith(snapshot, 'SeatGrace') },
+  { name: 'temple rites', read: (snapshot) => entitiesWith(snapshot, 'TempleRites') },
+  { name: 'running rites', read: (snapshot) => entitiesWith(snapshot, 'RunningRites') },
   { name: 'priests with oil', read: (snapshot) => entitiesWith(snapshot, 'BlessingOil') },
   // The building panel of a market reads its owner's prices per tick.
   { name: 'market prices', read: (snapshot) => entitiesWith(snapshot, 'MarketGluts') },

@@ -16,6 +16,7 @@ import type { System, SystemContext } from '../../context.js';
 import { bless } from './blessing.js';
 import { finishedTemples } from './finished.js';
 import { tendTempleFire } from './fire.js';
+import { tendTempleRites } from './rites.js';
 
 /** Map points (hex distance) from a temple's anchor its blessing reaches. Original behavior. */
 export const TEMPLE_AURA_RANGE = 50;
@@ -25,9 +26,9 @@ export const TEMPLE_AURA_PIETY_UNITS = 250;
 export const TEMPLE_AURA_HITPOINTS = 50;
 
 /**
- * Keep every finished temple's fire, and once per game second let the temples of map-scripted seats bless
- * every person of their owner and of its allies within {@link TEMPLE_AURA_RANGE}: hitpoints above the max,
- * and religion up to the sated level for a settler whose bars move. One wound on such a temple stops its
+ * Keep every finished temple's fire and rites, and once per game second let the temples of map-scripted
+ * seats bless every person of their owner and of its allies within {@link TEMPLE_AURA_RANGE}: hitpoints above
+ * the max, and religion up to the sated level for a settler whose bars move. One wound on such a temple stops its
  * blessing until it is whole again. Original behavior; its campaigns are balanced for these seats' armies
  * having it. The temples of players and computer players bless through their priests (`blessing.ts`, owner
  * ruling). The original also blesses children, whose bars this sim does not keep, and once per temple in
@@ -38,7 +39,11 @@ export const templeAuraSystem: System = (world, ctx) => {
   // Caught up every tick, so a busy tick's building writes never pile past the feed's limit.
   const temples = finishedTemples(world, ctx);
   if (ctx.tick % TICKS_PER_SECOND !== 0) {
-    for (const e of temples) if (!world.has(e, TempleFire)) tendTempleFire(world, ctx, e);
+    for (const e of temples) {
+      if (world.has(e, TempleFire)) continue;
+      tendTempleFire(world, ctx, e);
+      tendTempleRites(world, ctx, e);
+    }
     return;
   }
   if (temples.length === 0) return;
@@ -54,8 +59,8 @@ export const templeAuraSystem: System = (world, ctx) => {
   }
 };
 
-/** Tend every temple's fire for this second, and return the anchors of the scripted seats' that bless,
- *  flattened as `hx, hy` pairs per owner. */
+/** Tend every temple's fire and rites for this second, and return the anchors of the scripted seats' that
+ *  bless, flattened as `hx, hy` pairs per owner. */
 function blessingTempleAnchors(
   world: World,
   ctx: SystemContext,
@@ -63,6 +68,7 @@ function blessingTempleAnchors(
 ): Map<number, number[]> {
   const byOwner = new Map<number, number[]>();
   for (const e of temples) {
+    tendTempleRites(world, ctx, e);
     if (!tendTempleFire(world, ctx, e)) continue;
     const owner = ownerOf(world, e);
     if (owner === undefined || !isScriptedEconomySeat(world, owner)) continue;

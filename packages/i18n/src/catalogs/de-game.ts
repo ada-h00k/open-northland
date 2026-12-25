@@ -628,6 +628,10 @@ export const deGame = {
         title: 'In Raserei',
         text: 'Greift {attack}% schneller an, geht {walk}% schneller und erleidet {taken}% weniger Schaden.',
       },
+      cared: {
+        title: 'Unter Göttlicher Obhut',
+        text: 'Überlebt einen tödlichen Hieb und behält {pct}% Gesundheit.',
+      },
       warded: {
         title: 'Vor Pfeilen geschützt',
         text: 'Jeder Pfeil prallt mit {pct}% Wahrscheinlichkeit ab.',
@@ -1430,6 +1434,27 @@ export const deGame = {
       productionFold: 'weniger',
       productionIdle: 'Zurzeit wird nichts hergestellt',
       herdTotal: 'Alle Tiere: {held}/{limit}',
+      rites: {
+        title: 'Riten',
+        names: { divineCare: 'Göttliche Obhut', goldenAge: 'Goldenes Zeitalter' },
+        effects: {
+          divineCare:
+            'Für {time} kann jeder deiner Soldaten auf der Karte einen tödlichen Hieb überleben. Ihm bleiben dann {pct}% Gesundheit.',
+          goldenAge:
+            'Für {time} ergibt jeder Arbeitsgang in deinen Werkstätten zusätzlich {pct}% eines Stücks aus denselben Rohstoffen. Ausnahme: {good}.',
+        },
+        grace: 'Gnade',
+        graceUnits: 'Gnade',
+        graceTooltip:
+          'Ein Vorrat für alle deine Tempel. Die Riten dafür hältst du unter Aktionen ab.\nJedes verbrannte Stück gibt: {grace}. Die Priester verbrennen: {good}.',
+        burn: 'Opfer verbrennen',
+        burnTooltip:
+          'Gibt es niemanden zu segnen, verbrennen die Priester: {good}. Sie hören auf, wenn der Vorrat an Gnade voll ist.',
+        burnHint: 'Die Opfer schaltest du im Fenster des Tempels ein.',
+        cost: 'Die Kosten steigen mit je {step} Menschen in der Siedlung.',
+        runningTooltip: 'Denselben Ritus kannst du erst wieder abhalten, wenn der laufende endet.',
+        notice: 'Abgehalten von: {player}',
+      },
       templeFireDouse: 'Löschen',
       templeFireLight: 'Entzünden',
       templeFireDouseTooltip:
@@ -3084,6 +3109,8 @@ export const deGame = {
       peaceRefusedBuild: 'Bauen gesperrt',
       assistantSwitchOff: 'Nicht verteilt: {good}',
       assistantFlagsOff: 'Fahnen stehen',
+      divineCareReady: 'Göttliche Obhut',
+      goldenAgeReady: 'Goldenes Zeitalter',
       houseUpgraded: 'Ausgebaut',
       vehicleNoPath: 'Kein Weg',
       vehicleNoCommander: 'Kein Kommandant',
@@ -3187,6 +3214,8 @@ export const deGame = {
         'Wird nicht ausgegeben: {good}. Die Ware liegt im Lager, und deine Leute holen sie nicht. Schalte das im Assistenten ein oder schließe den Hinweis, damit es aus bleibt.',
       assistantFlagsOff:
         'Ein Abbauer findet an seiner Fahne nichts mehr zum Abbauen. Der Assistent kann die Fahnen der Abbauer dem Rohstoff nachsetzen: Schalte das dort ein oder schließe den Hinweis, damit es aus bleibt.',
+      divineCareReady: 'Die Gnade reicht für die Göttliche Obhut. Halte sie unter Aktionen ab.',
+      goldenAgeReady: 'Die Gnade reicht für das Goldene Zeitalter. Rufe es unter Aktionen aus.',
       houseUpgraded: 'Ausbau abgeschlossen: {building}.',
       vehicleNoPath: '{vehicle}: Kein Weg zum Ziel gefunden. Wähle ein anderes Ziel.',
       vehicleNoCommander: '{vehicle}: Niemand übernimmt das Kommando. Schicke einen Siedler an Bord.',

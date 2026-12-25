@@ -706,8 +706,45 @@ export const WORLD: ArticleGroup = {
         {
           p: 'Oliwę przynoszą do Świątyni jej Kapłani i Tragarz, może ją też przywieźć [[job:trader|Kupiec]]. Nowa Świątynia ma na start Oliwę z kosztu budowy. Ogień możesz wygasić w panelu Świątyni: Kapłani nie biorą wtedy Oliwy, dopóki go nie rozpalisz. Kapłanem zostaje doświadczony [[job:druid|Druid]], a pierwszy Kapłan odblokowuje budowę Świątyni.',
         },
+        {
+          h: 'Obrzędy Bizantyjczyków',
+        },
+        {
+          p: 'Gdy Kapłani bizantyjskiej Świątyni nie mają kogo błogosławić, palą [[good:coin|Monety]]. Przynoszą je sami i z pomocą Tragarza. Każda spalona Moneta daje {{nation.byzantine.graceCoin}} łaski, a zapas, wspólny dla wszystkich twoich Świątyń, mieści jej {{nation.byzantine.graceMax}}. Palenie wyłączysz w panelu Świątyni. Za łaskę odprawiasz obrzędy, kiedy chcesz: przyciskami w Akcjach. Osoby, na które działają, otacza blask.',
+        },
+        {
+          table: {
+            head: ['Obrzęd', 'Działanie'],
+            rows: [
+              [
+                'Boska Opieka',
+                'Przez {{nation.byzantine.careTime}} każdy twój żołnierz i bohater na mapie może raz przeżyć śmiertelny cios. Zostaje mu {{nation.byzantine.carePct}}% zdrowia',
+              ],
+              [
+                'Złoty Wiek',
+                'Przez {{nation.byzantine.ageTime}} warsztaty dają o {{nation.byzantine.agePct}}% podstawowej produkcji więcej z tych samych surowców. Nie dotyczy Monet',
+              ],
+              [
+                'Koszt Boskiej Opieki',
+                '{{nation.byzantine.careCost20}} przy 20 osobach w osadzie, {{nation.byzantine.careCost100}} przy 100, {{nation.byzantine.careCost300}} przy 300',
+              ],
+              [
+                'Koszt Złotego Wieku',
+                '{{nation.byzantine.ageCost20}} przy 20 osobach w osadzie, {{nation.byzantine.ageCost100}} przy 100, {{nation.byzantine.ageCost300}} przy 300',
+              ],
+            ],
+            foot: 'Koszt rośnie co {{nation.byzantine.riteStep}} osób, coraz wolniej. Oba obrzędy mogą trwać naraz, ale ten sam odprawisz znowu dopiero, gdy się skończy.',
+          },
+        },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
+      see: [
+        'article:needs',
+        'article:health',
+        'building:work_temple',
+        'job:priest',
+        'good:holy_oil',
+        'good:coin',
+      ],
     },
     {
       id: 'chests',

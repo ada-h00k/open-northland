@@ -1,7 +1,14 @@
 import type { ShownButton } from '@open-northland/sim';
 import { TICKS_PER_SECOND } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { mapButtonRows, SHORTCUT_SLOTS, takesPress } from '../../../../src/hud/dom/map-buttons/rows.js';
+import {
+  type MapButtonRow,
+  mapButtonRows,
+  OWN_BUTTONS,
+  SHORTCUT_SLOTS,
+  takesPress,
+  withOwnRows,
+} from '../../../../src/hud/dom/map-buttons/rows.js';
 
 const noGoods = (): undefined => undefined;
 const shown = (button: number, over: Partial<ShownButton> = {}): ShownButton => ({
@@ -42,5 +49,21 @@ describe("the rows of a map's buttons", () => {
     ]);
     // A reason the map's table lacks is no reason.
     expect(locked?.lockReason).toBeNull();
+  });
+
+  it("puts the seat's own buttons on the shortcut slots the map's leave, pressed only once ready", () => {
+    const own = (button: number, ready: boolean): Omit<MapButtonRow, 'slot'> => {
+      const [row] = mapButtonRows([shown(button)], 0, text, noGoods);
+      if (row === undefined) throw new Error('no row');
+      return { ...row, own: { status: ready ? '' : '3/12', ready } };
+    };
+    const pinned = Array.from({ length: SHORTCUT_SLOTS - 1 }, (_, index) => shown(index, { pinned: true }));
+    const rows = withOwnRows(mapButtonRows(pinned, 0, text, noGoods), [
+      own(OWN_BUTTONS.divineCare, true),
+      own(OWN_BUTTONS.goldenAge, false),
+    ]);
+    const [care, age] = rows.slice(-2);
+    expect([care?.slot, age?.slot]).toEqual([SHORTCUT_SLOTS - 1, null]);
+    expect([care, age].map((row) => row !== undefined && takesPress(row))).toEqual([true, false]);
   });
 });

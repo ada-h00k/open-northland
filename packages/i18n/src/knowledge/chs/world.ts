@@ -650,8 +650,45 @@ export const WORLD: ArticleGroup = {
         {
           p: '神庙的油由自己的祭司和搬运工送来，[[job:trader|商人]]也能送油。新建的神庙自带建造费用里的那份油。你可以在神庙面板里熄灭圣火：在你重新点燃之前，祭司不会取油。经验丰富的[[job:druid|德鲁伊]]可以成为祭司，第一位祭司会解锁神庙。',
         },
+        {
+          h: '拜占庭人的仪式',
+        },
+        {
+          p: '拜占庭神庙的祭司没有人可祝福时，会焚烧[[good:coin|金币]]，由他们自己和搬运工送来。每焚烧一枚金币可得 {{nation.byzantine.graceCoin}} 恩典。你的所有神庙共用一份储备，最多 {{nation.byzantine.graceMax}}。可以在神庙面板里关闭焚烧。你可以随时用恩典举行仪式：使用“行动”里的按钮。受仪式影响的人身边会有光晕。',
+        },
+        {
+          table: {
+            head: ['仪式', '效果'],
+            rows: [
+              [
+                '神佑',
+                '在 {{nation.byzantine.careTime}} 内，你在地图上的每名士兵和英雄都能承受一次致命打击而不死，并保留 {{nation.byzantine.carePct}}% 生命值',
+              ],
+              [
+                '黄金时代',
+                '在 {{nation.byzantine.ageTime}} 内，作坊用同样的原料多产出基础产量的 {{nation.byzantine.agePct}}%。金币除外',
+              ],
+              [
+                '神佑的费用',
+                '聚落有 20 人时为 {{nation.byzantine.careCost20}}，100 人时为 {{nation.byzantine.careCost100}}，300 人时为 {{nation.byzantine.careCost300}}',
+              ],
+              [
+                '黄金时代的费用',
+                '聚落有 20 人时为 {{nation.byzantine.ageCost20}}，100 人时为 {{nation.byzantine.ageCost100}}，300 人时为 {{nation.byzantine.ageCost300}}',
+              ],
+            ],
+            foot: '每增加 {{nation.byzantine.riteStep}} 人费用就上升，但越来越慢。两种仪式可以同时生效，但同一种仪式要等结束后才能再次举行。',
+          },
+        },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
+      see: [
+        'article:needs',
+        'article:health',
+        'building:work_temple',
+        'job:priest',
+        'good:holy_oil',
+        'good:coin',
+      ],
     },
     {
       id: 'chests',

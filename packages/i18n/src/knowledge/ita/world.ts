@@ -743,8 +743,45 @@ export const WORLD: ArticleGroup = {
         {
           p: "L'olio lo portano al tempio i suoi sacerdoti e il trasportatore, e può portarlo anche un [[job:trader|mercante]]. Un tempio nuovo parte con l'olio del suo costo di costruzione. Puoi spegnere il fuoco nel pannello del tempio: i sacerdoti allora non prendono olio finché non lo riaccendi. Un [[job:druid|druido]] esperto può diventare sacerdote, e il primo sacerdote sblocca il tempio.",
         },
+        {
+          h: 'Riti dei Bizantini',
+        },
+        {
+          p: 'Quando i sacerdoti di un tempio bizantino non hanno nessuno da benedire, bruciano [[good:coin|monete]], che portano loro e il trasportatore. Ogni moneta bruciata dà {{nation.byzantine.graceCoin}} di grazia, e la riserva, comune a tutti i tuoi templi, ne contiene {{nation.byzantine.graceMax}}. Puoi spegnere le offerte nel pannello del tempio. Con la grazia celebri i riti quando vuoi, con i pulsanti tra le Azioni. Un bagliore avvolge le persone su cui agiscono.',
+        },
+        {
+          table: {
+            head: ['Rito', 'Effetto'],
+            rows: [
+              [
+                'Cura Divina',
+                'Per {{nation.byzantine.careTime}} ogni tuo soldato ed eroe sulla mappa può sopravvivere a un colpo mortale. Gli resta il {{nation.byzantine.carePct}}% di salute',
+              ],
+              [
+                "Età dell'Oro",
+                'Per {{nation.byzantine.ageTime}} le botteghe danno il {{nation.byzantine.agePct}}% della produzione di base in più con gli stessi materiali. Le monete sono escluse',
+              ],
+              [
+                'Costo della Cura Divina',
+                "{{nation.byzantine.careCost20}} con 20 persone nell'insediamento, {{nation.byzantine.careCost100}} con 100, {{nation.byzantine.careCost300}} con 300",
+              ],
+              [
+                "Costo dell'Età dell'Oro",
+                "{{nation.byzantine.ageCost20}} con 20 persone nell'insediamento, {{nation.byzantine.ageCost100}} con 100, {{nation.byzantine.ageCost300}} con 300",
+              ],
+            ],
+            foot: 'Il costo cresce ogni {{nation.byzantine.riteStep}} persone, sempre più lentamente. I due riti possono agire insieme, ma lo stesso si celebra di nuovo solo quando finisce.',
+          },
+        },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
+      see: [
+        'article:needs',
+        'article:health',
+        'building:work_temple',
+        'job:priest',
+        'good:holy_oil',
+        'good:coin',
+      ],
     },
     {
       id: 'chests',

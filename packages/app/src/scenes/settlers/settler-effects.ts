@@ -33,7 +33,7 @@ import type { SceneDefinition, StageOrder } from '../types.js';
  * lasting the whole scene, and the rest of the map's rules. The temple's blessing has a scene of its own (`temple-priests`).
  */
 
-const MAP_W = 28;
+const MAP_W = 30;
 const MAP_H = 14;
 const ROW_Y = 4;
 const SECOND_ROW_Y = 8;
@@ -64,11 +64,12 @@ const SECOND_SLOT = {
   merry: 7,
   gifted: 8,
   ageless: 9,
-  blown: 10,
+  cared: 10,
+  blown: 11,
 } as const;
 const VIEW = {
-  focus: { x: FIRST_X + STEP_X * (SLOT.faithless / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
-  zoom: 1.2,
+  focus: { x: FIRST_X + STEP_X * (SECOND_SLOT.blown / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
+  zoom: 1,
 } as const;
 const RUN_TICKS = 60;
 const HALF_FROST = components.FROST_FULL / 2;
@@ -83,6 +84,8 @@ const MENDING_PER_SECOND = 2;
 const STORM = { radius: 2, coreRadius: 2, walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 } as const;
 /** The share of a blow a body no longer raging takes: all of it. */
 const FULL_DAMAGE_PCT = 100;
+/** The hitpoints Divine Care leaves in the data pack's Byzantine record, in percent. */
+const CARE_LEFT_PCT = 10;
 /** A bar with no deficit: full. */
 const FULL_BAR = fx.fromInt(0);
 /** Stamina a little past the level tiredness starts at, so the swordsman stays tired. */
@@ -101,6 +104,7 @@ const {
   Age,
   ArrowWard,
   CurrentAtomic,
+  DivineCare,
   GroundFire,
   Health,
   Mending,
@@ -212,6 +216,8 @@ function buildSecondRow(sim: Simulation): SecondRow {
   const ageless = man(CIVILIAN.boy, 'ageless');
   world.mut(ageless, Age).ticks = systems.CHILD_AGE_TICKS;
   setMissionBehaviour(world, ageless, MISSION_BEHAVIOUR.AGELESS, true);
+  const cared = man(ARMED.shortSword, 'cared');
+  world.add(cared, DivineCare, { until, leftPct: CARE_LEFT_PCT });
   const blown = man(ARMED.shortSword, 'blown');
   const eye = cellAnchorNode(columnOf(SECOND_SLOT.blown), SECOND_ROW_Y);
   world.add(world.create(), Sandstorm, {
@@ -223,7 +229,20 @@ function buildSecondRow(sim: Simulation): SecondRow {
     until,
     ...STORM,
   });
-  return { rooted, poisoned, burning, raging, weakened, warded, mending, merry, gifted, ageless, blown };
+  return {
+    rooted,
+    poisoned,
+    burning,
+    raging,
+    weakened,
+    warded,
+    mending,
+    merry,
+    gifted,
+    ageless,
+    cared,
+    blown,
+  };
 }
 
 function build(sim: Simulation): void {

@@ -12,6 +12,7 @@ import {
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isCraftingOperator, toolProductionBonusPct, wearWornTool } from '../../equipment/index.js';
+import { goldenAgeTenths } from '../../lifecycle/temple/rites.js';
 import { jobExperienceSteps } from '../../progression/index.js';
 import { livestockTribeOfGood, productionBonusTenthsOf } from '../../readviews/index.js';
 import { recordWorkUnits, type WorkBonus } from '../../statistics/experience.js';
@@ -24,7 +25,8 @@ import { addStormCharge, chargedBy } from './storm-charge.js';
  * experience percent buys {@link MASTERY_BONUS_TENTHS} at 100, its worn tool adds its own tenths, and the
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
- * Our rule: the operator's nation adds its `productionBonusTenths` for the good on top, unscaled.
+ * Our rule: the operator's nation adds its `productionBonusTenths` for the good on top, unscaled, and so
+ * does a golden age its temple called.
  */
 
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
@@ -62,7 +64,9 @@ function workBonusOf(world: World, ctx: SystemContext, worker: Entity, goodType:
     nationSkill: withNation - skill,
     practice: experienceBonusTenths(steps?.withPractice ?? 0) - withNation,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
-    nation: productionBonusTenthsOf(ctx.content, world.get(worker, Settler).tribe, goodType),
+    nation:
+      productionBonusTenthsOf(ctx.content, world.get(worker, Settler).tribe, goodType) +
+      goldenAgeTenths(world, ctx, ownerOf(world, worker), goodType),
   };
   return { track: steps?.track ?? null, bonus };
 }

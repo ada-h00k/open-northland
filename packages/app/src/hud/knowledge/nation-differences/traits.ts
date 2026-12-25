@@ -1,9 +1,10 @@
 import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
 import { JOB_BREEDER, JOB_SOLDIER_SWORD, JOB_SOLDIER_UNARMED } from '@open-northland/content/catalog/jobs';
-import type { NationTraits, SoldierTraits, TribeType } from '@open-northland/data';
+import { type NationTraits, PRAYER_SITE, type SoldierTraits, type TribeType } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { components, systems } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
+import { PCT_PER_TENTH, riteWords } from '../../rite-words.js';
 import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
 import { numberText, preciseSecondsText, stepsText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
@@ -19,8 +20,6 @@ type RowsPerTrait<Traits> = { readonly [Trait in keyof Traits]-?: RuleRows };
 
 /** A tribe no record names: every trait reader answers it with the standard rule. */
 const NO_NATION = -1;
-/** Production bonuses are stored in tenths of the batch. */
-const PCT_PER_TENTH = 10;
 
 const copy = () => messages().knowledge.entry.nation;
 const pctText = (pct: number): string => `${numberText(pct)}%`;
@@ -307,7 +306,7 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
 const mixedHerdOfTribe = (base: KnowledgeBase, tribe: number) =>
   base.content.tribes.find((row) => row.typeId === tribe)?.mixedHerd;
 
-const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses'>> = {
+const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses' | 'templeRites'>> = {
   practiceHouses: (base) => {
     const houses = [...new Set(base.content.tribes.flatMap((tribe) => tribe.practiceHouses))];
     return houses.flatMap((house) =>
@@ -326,6 +325,27 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses'>> 
           }),
       }),
     );
+  },
+  templeRites: (base) => {
+    const ritesOf = (tribe: number) => base.content.tribes.find((row) => row.typeId === tribe)?.templeRites;
+    return base.content.buildings
+      .filter((house) => house.prayerSite === PRAYER_SITE.temple)
+      .flatMap((house) =>
+        differencesOf(base, {
+          group: 'buildings',
+          label: copy().rows.rites,
+          holder: houseSubject(base, house.typeId),
+          standard: 0,
+          read: (tribe) => numberOf(ritesOf(tribe) !== undefined),
+          write: (held) => (held > 0 ? copy().values.yes : copy().values.none),
+          note: (tribe) => {
+            const rites = ritesOf(tribe);
+            if (rites === undefined) return undefined;
+            const good = base.goodByType.get(rites.goodType)?.name ?? '';
+            return components.RITES.map((rite) => riteWords(rite, rites, good)).join(' ');
+          },
+        }),
+      );
   },
   mixedHerd: (base) =>
     differencesOf(base, {

@@ -596,6 +596,10 @@ export const enGame = {
         title: 'Raging',
         text: 'Attacks {attack}% faster, walks {walk}% faster and takes {taken}% less damage.',
       },
+      cared: {
+        title: 'Under Divine Care',
+        text: 'Survives one deadly blow and is left with {pct}% health.',
+      },
       warded: {
         title: 'Guarded from arrows',
         text: 'Each arrow has a {pct}% chance to glance off.',
@@ -1346,6 +1350,27 @@ export const enGame = {
       productionFold: 'fewer',
       productionIdle: 'Nothing is being made now',
       herdTotal: 'All animals: {held}/{limit}',
+      rites: {
+        title: 'Rites',
+        names: { divineCare: 'Divine Care', goldenAge: 'Golden Age' },
+        effects: {
+          divineCare:
+            'For {time}, each of your soldiers on the map can survive one deadly blow. It leaves him with {pct}% health.',
+          goldenAge:
+            'For {time}, every batch in your workshops gives an extra {pct}% of a piece from the same materials. Exception: {good}.',
+        },
+        grace: 'Grace',
+        graceUnits: 'grace',
+        graceTooltip:
+          'One store for all your temples. Hold the rites it pays for under Actions.\nEach one burnt gives: {grace}. The priests burn: {good}.',
+        burn: 'Burn offerings',
+        burnTooltip:
+          'With nobody to bless, the priests burn: {good}. They stop when the store of grace is full.',
+        burnHint: 'Turn the offerings on in the Temple panel.',
+        cost: 'The cost grows with every {step} people in the settlement.',
+        runningTooltip: 'The same rite can be held again once the current one ends.',
+        notice: 'Held by: {player}',
+      },
       templeFireDouse: 'Put out',
       templeFireLight: 'Light',
       templeFireDouseTooltip:
@@ -2945,6 +2970,8 @@ export const enGame = {
       peaceRefusedBuild: 'Peace: no site',
       assistantSwitchOff: 'Not issued: {good}',
       assistantFlagsOff: 'Flags stay put',
+      divineCareReady: 'Divine Care',
+      goldenAgeReady: 'Golden Age',
       houseUpgraded: 'Upgraded',
       vehicleNoPath: 'No route',
       vehicleNoCommander: 'No commander',
@@ -3045,6 +3072,8 @@ export const enGame = {
         'Not handed out: {good}. The goods lie in store and your people do not fetch them. Switch this on in the Assistant, or dismiss the note to leave it off.',
       assistantFlagsOff:
         'An Extractor has nothing left to gather by his flag. The Assistant can move Extractors’ flags after the resource: switch it on there, or dismiss the note to leave it off.',
+      divineCareReady: 'There is enough grace for Divine Care. Hold it under Actions.',
+      goldenAgeReady: 'There is enough grace for the Golden Age. Hold it under Actions.',
       houseUpgraded: 'Upgrade finished: {building}.',
       vehicleNoPath: '{vehicle} cannot find a way there. Pick another destination.',
       vehicleNoCommander: '{vehicle} has nobody to command it. Send a settler aboard.',

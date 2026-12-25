@@ -7,8 +7,8 @@ import { mountScriptNotices } from '../script/notices.js';
 import { mountScriptQuestions } from '../script/questions.js';
 import type { LocalSeat } from './seat/local-seat.js';
 
-/** What a map's script puts on the viewer's screen: its notices, its buttons and its questions. The seat's
- *  own house power joins the buttons, and its storms the notices. */
+/** What a map's script puts on the viewer's screen: its notices, its buttons and its questions. The buttons of
+ *  the seat's own houses join the map's, and the storms and rites called down its notices. */
 export interface ScriptHud {
   onEvents(events: readonly SimEvent[]): void;
   /** Once a frame, with the frame's tick. */
@@ -33,7 +33,7 @@ export function mountScriptHud(deps: {
   /** Hold the game paused while a question's window is open. */
   readonly hold: (held: boolean) => void;
   readonly cue: (cue: UiCue) => void;
-  readonly sandstorm: ScriptButtonsDeps['sandstorm'];
+  readonly ownButtons: ScriptButtonsDeps['own'];
   /** What a seat is called on screen, a person's nick first. */
   readonly seatName: (player: number) => string;
 }): ScriptHud {
@@ -59,7 +59,7 @@ export function mountScriptHud(deps: {
     submit,
     bindings: deps.bindings,
     cue,
-    sandstorm: deps.sandstorm,
+    own: deps.ownButtons,
   });
   const questions = mountScriptQuestions({
     plane,

@@ -5,12 +5,14 @@ import {
   PRAYER_SITE,
   type PrayerSite,
   type StockSlot,
+  type TempleRites,
 } from '@open-northland/data';
 import { Building, UnderConstruction } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
+import { houseNationOf, type StandingHouseFields } from './house.js';
 
 /** The content id of the seat's headquarters, the start building a fortress-style map opens with. */
 export const HEADQUARTERS_BUILDING_ID = 'headquarters';
@@ -103,15 +105,40 @@ export function isFinishedPrayerSite(
   return b !== undefined && b.built >= ONE && prayerSiteOf(ctx, b.buildingType) === site;
 }
 
-/** The store slot whose good a temple's priests bless with: its one stock slot. Owner ruling, not the
- *  original's. Undefined for every other type and for a temple that stores nothing. */
+/** The store slot whose good a temple's priests bless with: its first, past which stands what a nation's
+ *  rites burn. Owner ruling, not the original's. Undefined for every other type and for a temple that stores
+ *  nothing. */
 export function templeFuelSlotOf(content: ContentSet, buildingType: number): StockSlot | undefined {
   const type = contentIndex(content).buildings.get(buildingType);
   return type?.prayerSite === PRAYER_SITE.temple ? type.stock[0] : undefined;
 }
 
-/** Whether `goodType` is the oil `building`'s priests bless with, which nobody else takes out of its store. */
+/** Whether `goodType` is the oil `building`'s priests bless with. */
 export function isTempleFuel(world: World, ctx: ContentContext, building: Entity, goodType: number): boolean {
   const type = world.tryGet(building, Building)?.buildingType;
   return type !== undefined && templeFuelSlotOf(ctx.content, type)?.goodType === goodType;
+}
+
+/** The rites the nation of `house` holds in its temples; undefined for any other house and nation. */
+export function templeRitesOf(content: ContentSet, house: StandingHouseFields): TempleRites | undefined {
+  const index = contentIndex(content);
+  if (index.buildings.get(house.buildingType)?.prayerSite !== PRAYER_SITE.temple) return undefined;
+  const nation = houseNationOf(content, house);
+  return nation === undefined ? undefined : index.tribes.get(nation)?.templeRites;
+}
+
+/** Whether `goodType` is what `building`, a temple, holds for its priests, oil or the good of its rites,
+ *  which nobody else takes out of its store. */
+export function isTempleSupply(
+  world: World,
+  ctx: ContentContext,
+  building: Entity,
+  goodType: number,
+): boolean {
+  const house = world.tryGet(building, Building);
+  if (house === undefined) return false;
+  return (
+    templeFuelSlotOf(ctx.content, house.buildingType)?.goodType === goodType ||
+    templeRitesOf(ctx.content, house)?.goodType === goodType
+  );
 }

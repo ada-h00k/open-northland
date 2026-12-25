@@ -8,9 +8,8 @@ import {
   type MapButtonRow,
   mapButtonRows,
   rowsStaleTick,
-  SANDSTORM_BUTTON,
   takesPress,
-  withOwnRow,
+  withOwnRows,
 } from '../../hud/dom/map-buttons/rows.js';
 
 export interface ScriptButtonsDeps {
@@ -29,11 +28,11 @@ export interface ScriptButtonsDeps {
   readonly submit: (command: PlayerCommand) => void;
   readonly bindings: KeyBindings;
   readonly cue: (cue: UiCue) => void;
-  /** The sandstorm of the seat's own house, null while none stands. */
-  readonly sandstorm: () => OwnButton | null;
+  /** The buttons the seat's own houses give it. */
+  readonly own: () => readonly OwnButton[];
 }
 
-/** A button the seat's own house gives it: its row, and what a press of it does. */
+/** A button a house of the seat's own gives it: its row, and what a press of it does. */
 export interface OwnButton {
   readonly row: Omit<MapButtonRow, 'slot'>;
   readonly press: () => void;
@@ -60,12 +59,12 @@ export function mountScriptButtons(deps: ScriptButtonsDeps): ScriptButtons {
   let disposed = false;
   let shown = NO_BUTTONS;
   let rows = NO_ROWS;
-  /** The rows with the seat's own button after them, and what they were joined of. */
-  let own: OwnButton | null = null;
+  /** The seat's own buttons, and the rows with theirs after the map's: {@link joined} of {@link joinedOf}
+   *  and the own rows' words {@link joinedKey}. */
+  let own: readonly OwnButton[] = [];
   let joined = NO_ROWS;
   let joinedOf = NO_ROWS;
   let joinedKey = '';
-  let shownRows = NO_ROWS;
   let firstFrame = true;
   /** The seat the list was last asked for, and the asks made, so a late answer never overwrites a newer. */
   let askedSeat: number | null | undefined;
@@ -86,7 +85,8 @@ export function mountScriptButtons(deps: ScriptButtonsDeps): ScriptButtons {
       return;
     }
     deps.cue('confirm');
-    if (row.button === SANDSTORM_BUTTON) own?.press();
+    const ours = own.find((each) => each.row.button === row.button);
+    if (ours !== undefined) ours.press();
     else deps.submit({ kind: 'pressButton', player: seat, button: row.button });
   };
 
@@ -119,27 +119,31 @@ export function mountScriptButtons(deps: ScriptButtonsDeps): ScriptButtons {
     else void deps.host.shownButtons(seat).then(take);
   };
 
-  /** Join the seat's own button to the map's rows; a house that has just given one opens the sheet, as a
+  /** Join the seat's own buttons to the map's rows; a house that has just given one opens the sheet, as a
    *  button new to the script does. */
-  const joinOwn = (seatChanged: boolean): readonly MapButtonRow[] => {
+  const joinOwn = (seatChanged: boolean): void => {
     const before = own;
-    own = deps.sandstorm();
-    if (own === null) return rows;
-    if (before === null && !seatChanged && !firstFrame) panel.reveal();
-    const key = JSON.stringify(own.row);
-    if (key !== joinedKey || joinedOf !== rows) {
-      joinedKey = key;
-      joinedOf = rows;
-      joined = withOwnRow(rows, own.row);
-    }
-    return joined;
+    own = deps.own();
+    const given = own.some(({ row }) => !before.some((each) => each.row.button === row.button));
+    if (given && !seatChanged && !firstFrame) panel.reveal();
+    const key = JSON.stringify(own.map((each) => each.row));
+    if (key === joinedKey && joinedOf === rows) return;
+    joinedKey = key;
+    joinedOf = rows;
+    joined =
+      own.length === 0
+        ? rows
+        : withOwnRows(
+            rows,
+            own.map((each) => each.row),
+          );
   };
 
   const onKeyDown = (e: KeyboardEvent): void => {
     const slot = MAP_BUTTON_ACTIONS.findIndex((action) => isActionHotkey(e, deps.bindings, action));
     if (slot < 0 || deps.modalOpen()) return;
     if (e.target instanceof Element && e.target.closest('[aria-modal="true"]') !== null) return;
-    const row = shownRows.find((each) => each.slot === slot);
+    const row = joined.find((each) => each.slot === slot);
     if (row === undefined) return;
     e.preventDefault();
     panel.flash(row.button);
@@ -170,9 +174,9 @@ export function mountScriptButtons(deps: ScriptButtonsDeps): ScriptButtons {
         rowsStale = rowsStaleTick(shown, tick);
         rows = shown.length === 0 ? NO_ROWS : mapButtonRows(shown, tick, deps.mapText, deps.goodLabel);
       }
-      shownRows = joinOwn(seatChanged);
+      joinOwn(seatChanged);
       firstFrame = false;
-      panel.update(shownRows, deps.canCommand());
+      panel.update(joined, deps.canCommand());
     },
     showKeys: () => panel.showKeys(),
     dispose() {

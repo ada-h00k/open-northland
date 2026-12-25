@@ -29,6 +29,7 @@ import { PRODUCE_ATOMIC_BY_GOOD_ID, SLAY_ATOMIC_BY_GOOD_ID } from '@open-northla
 import {
   BUILDING_SCHOOL,
   GATHERERS,
+  GOOD_COIN,
   JOB_FARMER_SLOT,
   JOB_VEHICLE_CATAPULT,
   rebaseSlotJob,
@@ -100,7 +101,7 @@ const MAKE_LOVE_ATOMIC = 78;
 
 export interface SandboxTribe
   extends Pick<TribeRecord, 'monster'>,
-    Partial<Pick<TribeRecord, 'practiceHouses'>> {
+    Partial<Pick<TribeRecord, 'practiceHouses' | 'templeRites'>> {
   readonly typeId: number;
   readonly id: string;
   readonly kind: TribeKind;
@@ -112,8 +113,16 @@ export interface SandboxTribe
 
 /** The data pack's Byzantine `tribetypes.ini` record: its people practise their trade at the school
  *  (`practiceHouse`), drilling the civilian exercise its `setatomic 6 89` row binds, here with the
- *  transcribed viking clip. */
-const BYZANTINE_SCHOOL = {
+ *  transcribed viking clip, and its priests hold rites (`templeGrace`, `divineCareRite`,
+ *  `goldenAgeRite`). */
+const BYZANTINE_TRAITS = {
+  templeRites: {
+    goodType: GOOD_COIN,
+    gracePerUnit: 100,
+    graceMax: 2500,
+    divineCare: { seconds: 120, leftPct: 10, graceAtTen: 70 },
+    goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 95 },
+  },
   practiceHouses: [BUILDING_SCHOOL],
   atomicBindings: [
     { jobType: JOB_CIVILIST, atomicId: EXERCISE_ATOMIC, animation: CIVILIST_EXERCISE_ANIMATION },
@@ -282,7 +291,7 @@ export function buildSandboxTribes(extras: SandboxContentExtras): Map<number, Sa
   }
   const nations: readonly Omit<SandboxTribe, 'kind'>[] = [
     { typeId: 2, id: 'frank' },
-    { typeId: 3, id: 'byzantine', ...BYZANTINE_SCHOOL },
+    { typeId: 3, id: 'byzantine', ...BYZANTINE_TRAITS },
     { typeId: 4, id: 'saracen' },
     { typeId: 7, id: 'egypt' },
     ...(extras.tribes ?? []),

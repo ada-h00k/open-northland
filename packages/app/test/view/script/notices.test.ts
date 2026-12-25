@@ -6,6 +6,7 @@ import {
   mapNoticesOf,
   NOTICE_SHOWN_MS,
   NoticeQueue,
+  riteNoticesOf,
   sameNotice,
   stormNoticesOf,
 } from '../../../src/view/script/notices.js';
@@ -13,6 +14,8 @@ import {
 const ATTACK = { title: 1 };
 const REINFORCEMENTS = { title: 2, detail: 3 };
 const LANDING = { title: 4 };
+const ATTACK_WORDS = { title: 'Attack' };
+const REINFORCEMENTS_WORDS = { title: 'Reinforcements', detail: 'From the east' };
 
 afterEach(() => document.body.replaceChildren());
 
@@ -43,16 +46,33 @@ describe('stormNoticesOf', () => {
   });
 });
 
+describe('riteNoticesOf', () => {
+  it('names the rite and who called it down, for every seat', () => {
+    const call: SimEvent = {
+      kind: 'riteCalled',
+      player: 1,
+      rite: 'goldenAge',
+      temples: [7 as never],
+    };
+    const [notice, ...more] = riteNoticesOf([call], (player) => `Olaf${player}`);
+    expect(more).toEqual([]);
+    expect(notice).toMatchObject({
+      title: messages().hud.buildingPanel.rites.names.goldenAge,
+      detail: expect.stringContaining('Olaf1'),
+    });
+  });
+});
+
 describe('NoticeQueue', () => {
   it('shows one notice at a time for its span, then the next, dropping a repeat that still waits', () => {
     const queue = new NoticeQueue(sameNotice);
     expect(queue.current(0)).toBeNull();
-    queue.push(ATTACK);
-    queue.push(REINFORCEMENTS);
-    queue.push({ ...REINFORCEMENTS });
-    expect(queue.current(10)?.notice).toBe(ATTACK);
-    expect(queue.current(10 + NOTICE_SHOWN_MS - 1)?.notice).toBe(ATTACK);
-    expect(queue.current(10 + NOTICE_SHOWN_MS)?.notice).toBe(REINFORCEMENTS);
+    queue.push(ATTACK_WORDS);
+    queue.push(REINFORCEMENTS_WORDS);
+    queue.push({ ...REINFORCEMENTS_WORDS });
+    expect(queue.current(10)?.notice).toBe(ATTACK_WORDS);
+    expect(queue.current(10 + NOTICE_SHOWN_MS - 1)?.notice).toBe(ATTACK_WORDS);
+    expect(queue.current(10 + NOTICE_SHOWN_MS)?.notice).toBe(REINFORCEMENTS_WORDS);
     expect(queue.current(10 + 2 * NOTICE_SHOWN_MS)).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import {
   LOGIC_TYPE_NONE,
   type MonsterTribe,
   PERSONAL_FIGHT_TRACK,
+  PRAYER_SITE,
   type SpeciesType,
 } from '../schema/index.js';
 import { checkHumanPalettes } from './human-palettes.js';
@@ -255,6 +256,19 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
       const target = JOB_ENABLES_TARGET[e.kind];
       if (!ids[target.idSet].has(e.targetId))
         errors.push(`tribe "${t.id}" job ${e.jobType} enables unknown ${target.label} ${e.targetId}`);
+    }
+    const riteGood = t.templeRites?.goodType;
+    if (riteGood !== undefined) {
+      if (!ids.goodIds.has(riteGood)) errors.push(`tribe "${t.id}" rites burn unknown goodType ${riteGood}`);
+      for (const house of set.buildings) {
+        if (house.prayerSite !== PRAYER_SITE.temple) continue;
+        // The first input is the oil every nation's priests bless with; the rites burn a later one.
+        const [, ...rest] = house.stock.filter((slot) => slot.input);
+        if (!rest.some((slot) => slot.goodType === riteGood))
+          errors.push(
+            `tribe "${t.id}" rites burn goodType ${riteGood}, which "${house.id}" has no shelf for`,
+          );
+      }
     }
     for (const row of t.technology?.houses ?? []) {
       if (!ids.buildingIds.has(row.house))

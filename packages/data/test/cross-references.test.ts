@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IR_VERSION, PERSONAL_FIGHT_TRACK, parseContentSet } from '../src/index.js';
+import { IR_VERSION, PERSONAL_FIGHT_TRACK, PRAYER_SITE, parseContentSet } from '../src/index.js';
 
 /**
  * These lock the failure surface of `validateCrossReferences` (run inside `parseContentSet`): every
@@ -187,6 +187,38 @@ describe('validateCrossReferences', () => {
       /building "tower" posts weapon goodType 0, which arms no class of jobType 3/,
     );
     expect(() => set({ buildings: [tower({ jobType: 3, count: 1, weaponGood: 1 })] })).not.toThrow();
+  });
+
+  it('requires a temple shelf after the oil for the good a nation burns in its rites', () => {
+    const OIL = 1;
+    const COIN = 2;
+    const rites = {
+      goodType: COIN,
+      gracePerUnit: 50,
+      graceMax: 2500,
+      divineCare: { seconds: 120, leftPct: 10, graceAtTen: 70 },
+      goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 95 },
+    };
+    const set = (shelves: readonly number[]) =>
+      parseWith({
+        goods: [
+          { typeId: OIL, id: 'oil' },
+          { typeId: COIN, id: 'coin' },
+        ],
+        buildings: [
+          {
+            typeId: 1,
+            id: 'temple',
+            kind: 'workplace',
+            prayerSite: PRAYER_SITE.temple,
+            stock: shelves.map((goodType) => ({ goodType, capacity: 5, input: true })),
+          },
+        ],
+        tribes: [{ typeId: 1, id: 'viking', kind: 'civilization', templeRites: rites }],
+      });
+    expect(() => set([OIL])).toThrow(/rites burn goodType 2, which "temple" has no shelf for/);
+    expect(() => set([COIN, OIL])).toThrow(/has no shelf for/);
+    expect(() => set([OIL, COIN])).not.toThrow();
   });
 
   it('requires a natural weapon to resolve within its own tribe', () => {

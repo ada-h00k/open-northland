@@ -104,6 +104,7 @@ it.each([false, true])(
           setDraughtGlowColours() {},
           setAmuletArcColours() {},
           setWindTrailGoods() {},
+          setRiteCrafts() {},
         },
         driver: {},
         saveEntrySearch: '?scene=mount-test',

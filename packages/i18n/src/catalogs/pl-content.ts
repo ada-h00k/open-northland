@@ -795,6 +795,14 @@ export const plContent = {
       summary:
         'Bizantyjska osada ze szkołą, piekarzem przy pracy i kowalem bez żelaza. Zaznacz piekarza lub kowala, kliknij szkołę prawym przyciskiem i wybierz "Doskonal fach": pójdzie ćwiczyć swój zawód, a w panelu osadnika pojawi się wiersz szkoły.',
     },
+    'byzantine-rites': {
+      title: 'Obrzędy w świątyni bizantyjskiej',
+      summary:
+        'Kapłani palą monety i zbierają łaskę. Odpraw obrzędy w Akcjach i wyślij oddział na wroga po prawej.',
+      stages: {
+        temple: 'Świątynia i oddział',
+      },
+    },
     'school-graduates': {
       title: 'Absolwenci idą do pracy',
       summary:
@@ -991,7 +999,7 @@ export const plContent = {
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: przykuty, zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: przykuty, zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamyka żołnierz pod Boską Opieką.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',

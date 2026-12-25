@@ -48,6 +48,10 @@ export const EFFECT_GLYPH = {
   blessed: glyph(
     '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',
   ),
+  /* Two hands held over a head. */
+  cared: glyph(
+    '<path d="M12 3.5c-4.5 0-8 3-9 7.5M12 3.5c4.5 0 8 3 9 7.5M3 11l3-.5M21 11l-3-.5"/><circle cx="12" cy="12" r="3"/><path d="M5.5 21c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5"/>',
+  ),
   /* A blade rising. */
   raging: glyph(
     '<path d="M7 2.5 9.5 6v9h-5V6ZM2.5 15h9M7 15v6.5M14.5 9.5 18 6l3.5 3.5M14.5 15.5 18 12l3.5 3.5"/>',

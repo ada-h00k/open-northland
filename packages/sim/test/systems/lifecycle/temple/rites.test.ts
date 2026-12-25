@@ -1,0 +1,394 @@
+import { describe, expect, it } from 'vitest';
+import {
+  Building,
+  CurrentAtomic,
+  DivineCare,
+  Health,
+  JobAssignment,
+  Owner,
+  Poison,
+  Position,
+  type Rite,
+  runningRite,
+  Stockpile,
+  seatGraceOf,
+  setNeedsEnabled,
+  setSeatGrace,
+  setStockAmount,
+  TempleRites,
+} from '../../../../src/components/index.js';
+import { ONE } from '../../../../src/core/fixed.js';
+import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
+import type { Entity } from '../../../../src/ecs/world.js';
+import { Simulation } from '../../../../src/index.js';
+import { positionOfNode } from '../../../../src/nav/halfcell.js';
+import { poison } from '../../../../src/systems/conflict/poison.js';
+import { woundBearer } from '../../../../src/systems/equipment/index.js';
+import {
+  goldenAgeTenths,
+  RITE_BURN_TICKS,
+  riteCost,
+} from '../../../../src/systems/lifecycle/temple/index.js';
+import { HUMAN_HITPOINTS } from '../../../../src/systems/lifecycle/unit-health.js';
+import { resolveCombatHit } from '../../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
+import { mayFetchGoodFrom, stockCapacity } from '../../../../src/systems/stores/index.js';
+import { standingHouse } from '../../../fixtures/buildings.js';
+import {
+  COIN_SHELF,
+  PRIEST,
+  RITE_COIN,
+  RITE_MINT,
+  RITE_OIL,
+  RITE_PORTER,
+  RITE_TEMPLE,
+  RITES,
+  riteContent,
+} from '../../../fixtures/content/rites.js';
+import { ctxOf } from '../../../fixtures/context.js';
+import { settlerAt } from '../../../fixtures/settler.js';
+import { grassNodeMap } from '../../../fixtures/terrain.js';
+
+const VIKING = 1;
+const PLAYER = 0;
+const RIVAL = 1;
+const HEADQUARTERS_TYPE = 1;
+const SOLDIER = 31;
+const WOODCUTTER = 1;
+/** The units that fill the pool from nothing. */
+const FULL_UNITS = RITES.graceMax / RITES.gracePerUnit;
+
+function fresh(content = riteContent()): Simulation {
+  const sim = new Simulation({ seed: 1, content, map: grassNodeMap(120, 120) });
+  setNeedsEnabled(sim.world, false);
+  return sim;
+}
+
+function houseAt(sim: Simulation, type: number, hx: number, hy: number, coins: number): Entity {
+  const e = sim.world.create();
+  sim.world.add(e, Position, positionOfNode(hx, hy));
+  sim.world.add(e, Building, { ...standingHouse(sim.content, type, VIKING), built: ONE, level: 0 });
+  sim.world.add(e, Owner, { player: PLAYER });
+  sim.world.add(e, Stockpile, { amounts: new Map([[RITE_COIN, coins]]) });
+  return e;
+}
+
+function heapAt(sim: Simulation, hx: number, hy: number, coins: number): Entity {
+  const e = sim.world.create();
+  sim.world.add(e, Position, positionOfNode(hx, hy));
+  sim.world.add(e, Stockpile, { amounts: new Map([[RITE_COIN, coins]]) });
+  return e;
+}
+
+function personAt(
+  sim: Simulation,
+  jobType: number,
+  hx: number,
+  opts: { player?: number; workplace?: Entity } = {},
+): Entity {
+  const e = settlerAt(sim, { jobType, position: positionOfNode(hx, 64) });
+  sim.world.add(e, Owner, { player: opts.player ?? PLAYER });
+  sim.world.add(e, Health, { hitpoints: HUMAN_HITPOINTS, max: HUMAN_HITPOINTS });
+  if (opts.workplace !== undefined) sim.world.add(e, JobAssignment, { workplace: opts.workplace });
+  return e;
+}
+
+const coinsIn = (sim: Simulation, store: Entity): number =>
+  sim.world.get(store, Stockpile).amounts.get(RITE_COIN) ?? 0;
+const run = (sim: Simulation, seconds: number): void => {
+  for (let tick = 0; tick < seconds * TICKS_PER_SECOND; tick++) sim.step();
+};
+const burn = (sim: Simulation, building: Entity, burning: boolean): void =>
+  sim.enqueueSetup({ kind: 'setTempleBurning', building, burning });
+const call = (sim: Simulation, rite: Rite): void =>
+  sim.enqueueSetup({ kind: 'callRite', player: PLAYER, rite });
+const graceIn = (sim: Simulation): number => seatGraceOf(sim.world, PLAYER)?.amount ?? 0;
+function setGrace(sim: Simulation, amount: number): void {
+  const held = seatGraceOf(sim.world, PLAYER);
+  if (held === undefined) throw new Error('no grace');
+  setSeatGrace(sim.world, { ...held, amount });
+}
+
+/** A temple, tended once, whose owner holds `grace`. */
+function gracedTemple(sim: Simulation, grace = RITES.graceMax): Entity {
+  const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 0);
+  sim.step();
+  setGrace(sim, grace);
+  return temple;
+}
+
+describe('riteCost - a larger seat pays more, by less than its size', () => {
+  it.each([
+    [0, 70],
+    [10, 70],
+    [11, 120],
+    [50, 240],
+    [100, 400],
+    [300, 900],
+    [3000, 2500],
+  ])('costs %i people %i grace, at most the whole pool', (people, grace) => {
+    expect(riteCost(70, 2500, people)).toBe(grace);
+  });
+});
+
+describe('planPriest - priests burn units for grace', () => {
+  it('burns until the pool is full, and leaves the rest on the shelf', () => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, FULL_UNITS + 3);
+    for (const at of [60, 62, 64]) personAt(sim, PRIEST, at, { workplace: temple });
+    run(sim, 90);
+    expect(graceIn(sim)).toBe(RITES.graceMax);
+    expect(coinsIn(sim, temple)).toBe(3);
+    expect(sim.checkInvariants()).toEqual([]);
+  });
+
+  it('takes a whole prayer over each unit, and burns none in a temple told not to', () => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 5);
+    personAt(sim, PRIEST, 60, { workplace: temple });
+    sim.step();
+    burn(sim, temple, false);
+    run(sim, 60);
+    expect(coinsIn(sim, temple)).toBe(5);
+
+    burn(sim, temple, true);
+    const burntAt: number[] = [];
+    for (let i = 0; i < 90 * TICKS_PER_SECOND && burntAt.length < 2; i++) {
+      sim.step();
+      if (coinsIn(sim, temple) < 5 - burntAt.length) burntAt.push(sim.tick);
+    }
+    expect((burntAt[1] ?? 0) - (burntAt[0] ?? 0)).toBeGreaterThanOrEqual(RITE_BURN_TICKS);
+  });
+
+  it('blesses a hurt soldier before it burns', () => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 5);
+    setStockAmount(sim.world, temple, RITE_OIL, 5);
+    const priest = personAt(sim, PRIEST, 60, { workplace: temple });
+    sim.world.mut(personAt(sim, SOLDIER, 70), Health).hitpoints = 1;
+    const blessed = (): boolean => sim.world.tryGet(priest, CurrentAtomic)?.effect.kind === 'bless';
+    for (let i = 0; i < 60 * TICKS_PER_SECOND && !blessed(); i++) sim.step();
+    expect(blessed()).toBe(true);
+    expect(graceIn(sim)).toBe(0);
+  });
+
+  it.each([
+    ['a priest', PRIEST],
+    ['the porter', RITE_PORTER],
+  ])('has %s bring the units the pool takes, and none to a temple that burns none', (_, job) => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 0);
+    const store = houseAt(sim, HEADQUARTERS_TYPE, 70, 60, 10);
+    personAt(sim, job, 60, { workplace: temple });
+    sim.step();
+    burn(sim, temple, false);
+    run(sim, 40);
+    expect(coinsIn(sim, store)).toBe(10);
+
+    burn(sim, temple, true);
+    run(sim, 300);
+    expect(coinsIn(sim, store)).toBe(10 - FULL_UNITS);
+    expect(coinsIn(sim, temple) * RITES.gracePerUnit + graceIn(sim)).toBe(RITES.graceMax);
+  });
+
+  it.each([
+    ['a mint', (sim: Simulation) => houseAt(sim, RITE_MINT, 66, 60, 12)],
+    ['a heap on the ground', (sim: Simulation) => heapAt(sim, 64, 66, 5)],
+  ])('has the porter take from %s only what the pool takes', (_, place) => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 0);
+    const source = place(sim);
+    const held = coinsIn(sim, source);
+    personAt(sim, RITE_PORTER, 60, { workplace: temple });
+    run(sim, 240);
+    expect(coinsIn(sim, source)).toBe(held - FULL_UNITS);
+    expect(coinsIn(sim, temple)).toBe(FULL_UNITS);
+  });
+
+  it('gathers one pool from every temple of the owner', () => {
+    const sim = fresh();
+    for (const at of [40, 80]) {
+      const temple = houseAt(sim, RITE_TEMPLE, at, 60, 1);
+      personAt(sim, PRIEST, at, { workplace: temple });
+    }
+    run(sim, 40);
+    expect(graceIn(sim)).toBe(2 * RITES.gracePerUnit);
+  });
+
+  it('burns no unit past a full pool, however many temples burn at once', () => {
+    const sim = fresh();
+    const held = [40, 60, 80].map((at) => {
+      const temple = houseAt(sim, RITE_TEMPLE, at, 60, FULL_UNITS);
+      for (const beside of [0, 2, 4]) personAt(sim, PRIEST, at + beside, { workplace: temple });
+      return temple;
+    });
+    run(sim, 90);
+    expect(graceIn(sim)).toBe(RITES.graceMax);
+    const left = held.reduce((sum, temple) => sum + coinsIn(sim, temple), 0);
+    expect(left).toBe(held.length * FULL_UNITS - FULL_UNITS);
+  });
+
+  it('tells the owner once that a unit burnt covers a rite, and nothing of one a smaller seat came to cover', () => {
+    const toldTo = (people: number): Rite[] => {
+      const sim = fresh();
+      const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 2);
+      const crowd = Array.from({ length: people }, (_, i) => personAt(sim, WOODCUTTER, 20 + i * 2));
+      personAt(sim, PRIEST, 60, { workplace: temple });
+      const rites: Rite[] = [];
+      const listen = (seconds: number): void => {
+        for (let i = 0; i < seconds * TICKS_PER_SECOND; i++) {
+          sim.step();
+          for (const event of sim.events.current()) if (event.kind === 'riteReady') rites.push(event.rite);
+        }
+      };
+      listen(60);
+      expect(graceIn(sim)).toBe(2 * RITES.gracePerUnit);
+      for (const e of crowd) sim.world.destroy(e);
+      listen(5);
+      return rites;
+    };
+    expect(toldTo(0)).toEqual(['divineCare', 'goldenAge']);
+    // Eleven people pay for two steps of ten, which two units do not cover.
+    expect(toldTo(10)).toEqual([]);
+  });
+
+  it('keeps its units from every other carrier', () => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 5);
+    expect(mayFetchGoodFrom(sim.world, ctxOf(sim), temple, RITE_COIN)).toBe(false);
+  });
+
+  it('gives a nation without rites neither the shelf nor the grace', () => {
+    const shelfOf = (held: boolean): readonly [number, boolean] => {
+      const sim = fresh(riteContent(held));
+      const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 0);
+      run(sim, 1);
+      expect(sim.world.has(temple, TempleRites)).toBe(held);
+      return [
+        stockCapacity(sim.world, ctxOf(sim), temple, RITE_COIN),
+        seatGraceOf(sim.world, PLAYER) !== undefined,
+      ];
+    };
+    expect(shelfOf(true)).toEqual([COIN_SHELF, true]);
+    expect(shelfOf(false)).toEqual([0, false]);
+  });
+});
+
+describe('callRite - a rite works for its owner everywhere', () => {
+  it('saves each soldier of the owner from one deadly blow, and nobody else', () => {
+    const sim = fresh();
+    const temple = gracedTemple(sim);
+    const soldier = personAt(sim, SOLDIER, 100);
+    const civilian = personAt(sim, WOODCUTTER, 102);
+    const rival = personAt(sim, SOLDIER, 20, { player: RIVAL });
+    call(sim, 'divineCare');
+    sim.step();
+    expect(sim.events.current()).toContainEqual({
+      kind: 'riteCalled',
+      player: PLAYER,
+      rite: 'divineCare',
+      temples: [temple],
+    });
+    expect(sim.world.has(civilian, DivineCare)).toBe(false);
+    expect(sim.world.has(rival, DivineCare)).toBe(false);
+
+    const hitpoints = (): number => sim.world.get(soldier, Health).hitpoints;
+    woundBearer(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS * 3, 'combat');
+    expect(hitpoints()).toBe((HUMAN_HITPOINTS * RITES.divineCare.leftPct) / 100);
+    woundBearer(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS, 'combat');
+    expect(hitpoints()).toBe(0);
+  });
+
+  it('spends the care on no wound but one of combat', () => {
+    const sim = fresh();
+    gracedTemple(sim);
+    const soldier = personAt(sim, SOLDIER, 100);
+    call(sim, 'divineCare');
+    sim.step();
+    woundBearer(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS);
+    expect(sim.world.get(soldier, Health).hitpoints).toBe(0);
+    expect(sim.world.has(soldier, DivineCare)).toBe(true);
+  });
+
+  it('lets no poison finish the man it saved, neither the one in him nor that of the blow', () => {
+    const sim = fresh();
+    gracedTemple(sim);
+    const poisoned = personAt(sim, SOLDIER, 100);
+    const struck = personAt(sim, SOLDIER, 104);
+    const rival = personAt(sim, SOLDIER, 20, { player: RIVAL });
+    call(sim, 'divineCare');
+    sim.step();
+    const deadly = HUMAN_HITPOINTS * 2;
+    poison(sim.world, poisoned, deadly, 1, null, RIVAL);
+    const dose = { damagePct: 50, seconds: 4 };
+    const shot = { damage: deadly, side: RIVAL, poison: dose };
+    resolveCombatHit(sim.world, ctxOf(sim), rival, struck, shot, [], 'projectile');
+    run(sim, 2 * dose.seconds);
+    for (const e of [poisoned, struck]) {
+      expect(sim.world.has(e, DivineCare)).toBe(false);
+      expect(sim.world.has(e, Poison)).toBe(false);
+      expect(sim.world.get(e, Health).hitpoints).toBeGreaterThan(0);
+    }
+  });
+
+  it('ends the care when its time is up', () => {
+    const sim = fresh();
+    gracedTemple(sim);
+    const soldier = personAt(sim, SOLDIER, 100);
+    call(sim, 'divineCare');
+    run(sim, RITES.divineCare.seconds - 1);
+    expect(sim.world.has(soldier, DivineCare)).toBe(true);
+    run(sim, 2);
+    expect(sim.world.has(soldier, DivineCare)).toBe(false);
+  });
+
+  it('adds the golden age to every good but the one it burns, for its time', () => {
+    const sim = fresh();
+    gracedTemple(sim);
+    const tenths = (player: number, good: number): number =>
+      goldenAgeTenths(sim.world, ctxOf(sim), player, good);
+    call(sim, 'goldenAge');
+    sim.step();
+    expect(tenths(PLAYER, RITE_OIL)).toBe(RITES.goldenAge.bonusTenths);
+    expect(tenths(PLAYER, RITE_COIN)).toBe(0);
+    expect(tenths(RIVAL, RITE_OIL)).toBe(0);
+    run(sim, RITES.goldenAge.seconds);
+    expect(tenths(PLAYER, RITE_OIL)).toBe(0);
+  });
+
+  it('takes its cost, and is refused short of it, while it still works, and without a temple', () => {
+    const sim = fresh();
+    const temple = gracedTemple(sim, RITES.goldenAge.graceAtTen - 1);
+    const works = (): boolean => runningRite(sim.world, PLAYER, 'goldenAge', sim.tick) !== undefined;
+    call(sim, 'goldenAge');
+    sim.step();
+    expect(works()).toBe(false);
+
+    setGrace(sim, RITES.graceMax);
+    call(sim, 'goldenAge');
+    call(sim, 'goldenAge');
+    sim.step();
+    expect(works()).toBe(true);
+    expect(graceIn(sim)).toBe(RITES.graceMax - RITES.goldenAge.graceAtTen);
+
+    sim.world.destroy(temple);
+    setGrace(sim, RITES.graceMax);
+    run(sim, RITES.goldenAge.seconds);
+    call(sim, 'goldenAge');
+    sim.step();
+    expect(works()).toBe(false);
+    expect(graceIn(sim)).toBe(RITES.graceMax);
+  });
+
+  it('asks more of a seat that has grown', () => {
+    const sim = fresh();
+    gracedTemple(sim, RITES.divineCare.graceAtTen);
+    for (let i = 0; i < 20; i++) personAt(sim, WOODCUTTER, 20 + i * 2);
+    run(sim, 1);
+    expect(seatGraceOf(sim.world, PLAYER)?.costs.divineCare).toBe(
+      riteCost(RITES.divineCare.graceAtTen, RITES.graceMax, 20),
+    );
+    call(sim, 'divineCare');
+    sim.step();
+    expect(graceIn(sim)).toBe(RITES.divineCare.graceAtTen);
+  });
+});

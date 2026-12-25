@@ -1,5 +1,5 @@
 import type { EquipClass, EquipRestorePct } from '@open-northland/data';
-import { Equipment, Health, Mending } from '../../components/index.js';
+import { DivineCare, Equipment, Health, Mending, Poison } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -118,10 +118,17 @@ export function spendSip(world: World, ctx: SystemContext, e: Entity, slot: numb
  * Take `damage` off a bearer's hitpoints. While the wound would leave it under
  * {@link HEALING_DRAUGHT_BELOW_PCT} of its max, it drinks healing sips first, so a blow that would kill
  * is survived when the carried sips cover it. A survivor left under {@link MENDING_BELOW_PCT} starts a
- * carried balm.
- * Hitpoints a temple raised above the max stay until the damage takes them.
+ * carried balm. Divine Care saves from a `combat` wound alone, after the sips: hunger and a map's script
+ * still kill. Hitpoints a temple raised above the max stay until the damage takes them.
+ * Returns whether Divine Care saved the bearer.
  */
-export function woundBearer(world: World, ctx: SystemContext, e: Entity, damage: number): void {
+export function woundBearer(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  damage: number,
+  cause: 'combat' | 'other' = 'other',
+): boolean {
   const health = world.get(e, Health);
   let hitpoints = health.hitpoints - damage;
   const mends = world.has(e, Mending) || balmSlotOf(world, ctx, e) !== null;
@@ -133,8 +140,23 @@ export function woundBearer(world: World, ctx: SystemContext, e: Entity, damage:
     hitpoints += Math.trunc((health.max * sipPct) / 100);
     spendSip(world, ctx, e, draught.slot);
   }
+  const left = hitpoints <= 0 && cause === 'combat' ? hitpointsSaved(world, ctx, e, health.max) : 0;
+  if (left > 0) hitpoints = left;
   world.mut(e, Health).hitpoints = Math.max(0, Math.min(Math.max(health.max, health.hitpoints), hitpoints));
   startMending(world, ctx, e);
+  return left > 0;
+}
+
+/** What Divine Care leaves `e` of a blow that would kill it, spending the care; none without it. It clears the
+ *  poison in the body too, which would finish him with no further blow. */
+function hitpointsSaved(world: World, ctx: SystemContext, e: Entity, max: number): number {
+  const care = world.tryGet(e, DivineCare);
+  if (care === undefined || care.until <= ctx.tick) return 0;
+  const left = Math.max(1, Math.trunc((max * care.leftPct) / 100));
+  world.remove(e, DivineCare);
+  world.remove(e, Poison);
+  ctx.events.emit({ kind: 'savedByCare', entity: e });
+  return left;
 }
 
 /** The misc slot of the balm `e` would use next: an opened one before a full one, then the lowest slot. */

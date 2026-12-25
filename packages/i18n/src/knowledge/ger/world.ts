@@ -735,8 +735,45 @@ export const WORLD: ArticleGroup = {
         {
           p: 'Das Öl bringen die Priester und der Träger des Tempels selbst, auch ein [[job:trader|Händler]] kann es bringen. Ein neuer Tempel beginnt mit dem Öl aus seinen Baukosten. Du kannst das Feuer im Fenster des Tempels löschen: Die Priester nehmen dann kein Öl, bis du es wieder entzündest. Ein erfahrener [[job:druid|Druide]] kann Priester werden, und der erste Priester schaltet den Tempel frei.',
         },
+        {
+          h: 'Riten der Byzantiner',
+        },
+        {
+          p: 'Haben die Priester eines byzantinischen Tempels niemanden zu segnen, verbrennen sie [[good:coin|Münzen]], die sie und der Träger bringen. Jede verbrannte Münze gibt {{nation.byzantine.graceCoin}} Gnade, und der Vorrat, einer für alle deine Tempel, fasst {{nation.byzantine.graceMax}}. Das Verbrennen schaltest du im Fenster des Tempels aus. Mit Gnade bezahlst du die Riten, die du abhältst, wann du willst: mit den Schaltflächen unter Aktionen. Wen sie betreffen, den umgibt ein Schein.',
+        },
+        {
+          table: {
+            head: ['Ritus', 'Wirkung'],
+            rows: [
+              [
+                'Göttliche Obhut',
+                'Für {{nation.byzantine.careTime}} kann jeder deiner Soldaten und Helden auf der Karte einen tödlichen Hieb überleben. Ihm bleiben {{nation.byzantine.carePct}}% Gesundheit',
+              ],
+              [
+                'Goldenes Zeitalter',
+                'Für {{nation.byzantine.ageTime}} geben Werkstätten {{nation.byzantine.agePct}}% ihrer Grundproduktion mehr aus denselben Rohstoffen. Münzen sind ausgenommen',
+              ],
+              [
+                'Kosten der Göttlichen Obhut',
+                '{{nation.byzantine.careCost20}} bei 20 Menschen in der Siedlung, {{nation.byzantine.careCost100}} bei 100, {{nation.byzantine.careCost300}} bei 300',
+              ],
+              [
+                'Kosten des Goldenen Zeitalters',
+                '{{nation.byzantine.ageCost20}} bei 20 Menschen in der Siedlung, {{nation.byzantine.ageCost100}} bei 100, {{nation.byzantine.ageCost300}} bei 300',
+              ],
+            ],
+            foot: 'Die Kosten steigen mit je {{nation.byzantine.riteStep}} Menschen, immer langsamer. Beide Riten können gleichzeitig wirken, denselben kannst du aber erst wieder abhalten, wenn er endet.',
+          },
+        },
       ],
-      see: ['article:needs', 'article:health', 'building:work_temple', 'job:priest', 'good:holy_oil'],
+      see: [
+        'article:needs',
+        'article:health',
+        'building:work_temple',
+        'job:priest',
+        'good:holy_oil',
+        'good:coin',
+      ],
     },
     {
       id: 'chests',

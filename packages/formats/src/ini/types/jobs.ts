@@ -11,6 +11,7 @@ import {
   MonsterTribe,
   NationTraits,
   SoldierTraits,
+  TempleRites,
   TribeRecord,
   type WorkPace,
 } from '@open-northland/data';
@@ -320,6 +321,34 @@ function extractMixedHerd(sec: RuleSection, src: SourceRef): MixedHerd | undefin
   return MixedHerd.parse({ alongPct, limit });
 }
 
+/** A record's temple rites; undefined for a record without one. Their three lines come together. */
+function extractTempleRites(sec: RuleSection, src: SourceRef): TempleRites | undefined {
+  const triple = (key: string): readonly [number, number, number] | undefined => {
+    const [line, ...repeated] = nationLines(sec, key, src, ([first, second, third, ...extra]) =>
+      first === undefined || second === undefined || third === undefined || extra.length > 0
+        ? undefined
+        : ([first, second, third] as const),
+    );
+    if (repeated.length > 0) throw new Error(`ini: \`${key}\` repeated in ${src.file}`);
+    return line;
+  };
+  const grace = triple('templeGrace');
+  const care = triple('divineCareRite');
+  const age = triple('goldenAgeRite');
+  if (grace === undefined && care === undefined && age === undefined) return undefined;
+  if (grace === undefined || care === undefined || age === undefined)
+    throw new Error(
+      `ini: \`templeGrace\`, \`divineCareRite\` and \`goldenAgeRite\` come together in ${src.file}`,
+    );
+  return TempleRites.parse({
+    goodType: grace[0],
+    gracePerUnit: grace[1],
+    graceMax: grace[2],
+    divineCare: { seconds: care[0], leftPct: care[1], graceAtTen: care[2] },
+    goldenAge: { seconds: age[0], bonusTenths: age[1], graceAtTen: age[2] },
+  });
+}
+
 /** The readable mod `tribetypes.ini` covers the playable tribes and the animal tribes alike. */
 export function extractTribes(sections: readonly RuleSection[], src: SourceRef): TribeRecord[] {
   const tribes: TribeRecord[] = [];
@@ -360,6 +389,7 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         jobEnables: extractJobEnables(sec),
         jobRequirements: extractJobRequirements(sec),
         practiceHouses: houseList(sec, 'practiceHouse', src),
+        templeRites: extractTempleRites(sec, src),
         source: makeSource(src, 'tribetype'),
       }),
     );

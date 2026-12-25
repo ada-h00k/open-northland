@@ -89,6 +89,9 @@ export function buildingPanelActions(host: BuildingPanelHost): BuildingPanelActi
     ),
     setTempleFire: order((id, lit: boolean) => send({ kind: 'setTempleFire', building: id as Entity, lit })),
     armSandstorm: order((id) => host.armSandstorm(id)),
+    setTempleBurning: order((id, burning: boolean) =>
+      send({ kind: 'setTempleBurning', building: id as Entity, burning }),
+    ),
     setStorageMinimum: (player, goodType, amount) => {
       if (player !== host.viewer.seat()) {
         host.cue('fail');

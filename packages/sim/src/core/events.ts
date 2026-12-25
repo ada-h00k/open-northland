@@ -1,4 +1,5 @@
 import type { ChestKind, ScriptMusic } from '@open-northland/data';
+import type { Rite } from '../components/economy/temple-rites.js';
 import type { HighlightTarget } from '../components/missions/presentation.js';
 import type { Paper } from '../components/players/papers.js';
 import type { SettlerIdentity } from '../components/settler.js';
@@ -498,6 +499,24 @@ export type SimEvent =
       readonly kind: 'blessed';
       readonly entity: Entity;
       readonly priest: Entity;
+    }
+  | {
+      /** Divine Care kept `entity` alive through a blow that would have killed it, and is spent. */
+      readonly kind: 'savedByCare';
+      readonly entity: Entity;
+    }
+  | {
+      /** The grace of `temple`'s owner has come to cover what `rite` costs, so it may be called. */
+      readonly kind: 'riteReady';
+      readonly rite: Rite;
+      readonly temple: Entity;
+    }
+  | {
+      /** `player` called down `rite`; `temples` are his that hold rites, ascending. */
+      readonly kind: 'riteCalled';
+      readonly player: number;
+      readonly rite: Rite;
+      readonly temples: readonly Entity[];
     }
   | {
       /** A settler opened `chest` this tick and its contents were handed out. The original transitions

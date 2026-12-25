@@ -1,6 +1,7 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { MapNotice, SimEvent } from '@open-northland/sim';
 import { type CentreNoticeText, createCentreNotice } from '../../hud/dom/centre-notice.js';
+import { RITE_ICON } from '../../hud/rite-words.js';
 
 /** The centre-screen notices a batch of sim events raises for a viewer of `seat`, in order: a rule's
  *  for that seat or every seat. A viewer of every seat (null) sees each. */
@@ -12,9 +13,6 @@ export function mapNoticesOf(events: readonly SimEvent[], seat: number | null): 
   }
   return out;
 }
-
-export const sameNotice = (a: MapNotice, b: MapNotice): boolean =>
-  a.title === b.title && a.detail === b.detail;
 
 /** The notice's words from the map's string table; null when the table lacks its title. A detail the
  *  table lacks is left out. */
@@ -76,7 +74,27 @@ export function stormNoticesOf(
   );
 }
 
-const sameText = (a: CentreNoticeText, b: CentreNoticeText): boolean =>
+/** The centre-screen words of the rites a batch of events calls down, with who called each. Every seat reads
+ *  them: a rite works all over the map, and an enemy may wait it out. */
+export function riteNoticesOf(
+  events: readonly SimEvent[],
+  seatName: (player: number) => string,
+): CentreNoticeText[] {
+  const copy = messages().hud.buildingPanel.rites;
+  return events.flatMap((event) =>
+    event.kind === 'riteCalled'
+      ? [
+          {
+            title: copy.names[event.rite],
+            detail: formatMessage(copy.notice, { player: seatName(event.player) }),
+            icon: RITE_ICON[event.rite],
+          },
+        ]
+      : [],
+  );
+}
+
+export const sameNotice = (a: CentreNoticeText, b: CentreNoticeText): boolean =>
   a.title === b.title && a.detail === b.detail;
 
 export interface ScriptNoticesDeps {
@@ -90,7 +108,8 @@ export interface ScriptNoticesDeps {
   readonly seatName: (player: number) => string;
 }
 
-/** The centre-screen notices a map's rules and the sandstorms raise, one at a time in that order. */
+/** The centre-screen notices a map's rules, the sandstorms and the players' rites raise, one at a time in that
+ *  order. */
 export interface ScriptNotices {
   onEvents(events: readonly SimEvent[]): void;
   /** Once a frame. */
@@ -99,7 +118,7 @@ export interface ScriptNotices {
 }
 
 export function mountScriptNotices(deps: ScriptNoticesDeps): ScriptNotices {
-  const queue = new NoticeQueue<CentreNoticeText>(sameText);
+  const queue = new NoticeQueue<CentreNoticeText>(sameNotice);
   const banner = createCentreNotice(deps.plane, NOTICE_SHOWN_MS);
   let showing: NoticeShowing<CentreNoticeText> | null = null;
   return {
@@ -111,6 +130,7 @@ export function mountScriptNotices(deps: ScriptNoticesDeps): ScriptNotices {
         if (text !== null) queue.push(text);
       }
       for (const text of stormNoticesOf(events, seat, deps.seatName)) queue.push(text);
+      for (const text of riteNoticesOf(events, deps.seatName)) queue.push(text);
     },
     frame() {
       const next = queue.current(deps.now());

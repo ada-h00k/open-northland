@@ -30,7 +30,7 @@ import { cleanupSystem } from './lifecycle/cleanup.js';
 import { mendingSystem } from './lifecycle/mending.js';
 import { needsSystem } from './lifecycle/needs/index.js';
 import { ruinSystem } from './lifecycle/ruins.js';
-import { templeAuraSystem } from './lifecycle/temple/index.js';
+import { templeAuraSystem, templeRiteSystem } from './lifecycle/temple/index.js';
 import {
   livestockAssignmentSystem,
   livestockCaptureSystem,
@@ -215,6 +215,7 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'poison', system: poisonSystem },
   // After this tick's blows, so an arrow in the temple stops its blessing at once.
   { name: 'templeAura', system: templeAuraSystem },
+  { name: 'templeRites', system: templeRiteSystem },
   { name: 'growth', system: growthSystem },
   { name: 'tribeUnlockAfterWork', system: tribeUnlockSystem },
   { name: 'technologyAfterWork', system: technologySystem },

@@ -154,6 +154,19 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
       })),
       control: true,
     },
+    templeRites: {
+      good: 'Warm',
+      burning: true,
+      grace: 1,
+      rites: [],
+      rules: {
+        goodType: 0,
+        gracePerUnit: 1,
+        graceMax: 2,
+        divineCare: { seconds: 60, leftPct: 1, graceAtTen: 1 },
+        goldenAge: { seconds: 60, bonusTenths: 1, graceAtTen: 1 },
+      },
+    },
     stock: Array.from({ length: WARM_STOCK_LINES }, (_, goodType) => ({
       goodType,
       ...good(goodType),

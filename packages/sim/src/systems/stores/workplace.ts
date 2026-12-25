@@ -12,7 +12,7 @@ import { contentIndex, type WorkerPost } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { isTempleFuel } from '../readviews/buildings.js';
+import { isTempleSupply } from '../readviews/buildings.js';
 import { exportedGoodForm, isFoodKeptAtHome } from '../readviews/food.js';
 import { type HouseKey, houseNationOf } from '../readviews/house.js';
 import { livestockTribeOfGood } from '../readviews/tribes/livestock.js';
@@ -66,9 +66,9 @@ export function mayFetchGoodFrom(
 }
 
 /** Whether `house` keeps its stock of `goodType` for itself: a home's food ({@link isFoodKeptAtHome}) and
- *  a temple's fuel ({@link isTempleFuel}). */
+ *  what a temple holds for its priests ({@link isTempleSupply}). */
 export function keepsOwnStock(world: World, ctx: ContentContext, house: Entity, goodType: number): boolean {
-  return isFoodKeptAtHome(world, ctx, house, goodType) || isTempleFuel(world, ctx, house, goodType);
+  return isFoodKeptAtHome(world, ctx, house, goodType) || isTempleSupply(world, ctx, house, goodType);
 }
 
 /** {@link mayFetchGoodFrom}'s test with the recipe already in hand; undefined inputs mean no recipe. */

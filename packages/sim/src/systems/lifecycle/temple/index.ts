@@ -25,3 +25,17 @@ export {
 } from './blessing.js';
 export { finishedTemples } from './finished.js';
 export { setTempleFire, templeFuelShortfall } from './fire.js';
+export {
+  burnsForGrace,
+  callRite,
+  finishBurning,
+  goldenAgeTenths,
+  graceForBothRites,
+  graceSupplyWanted,
+  mayCallRite,
+  RITE_BURN_TICKS,
+  RITE_PEOPLE_STEP,
+  riteCost,
+  setTempleBurning,
+  templeRiteSystem,
+} from './rites.js';

@@ -13,6 +13,7 @@ import {
   ownerOf,
   PickupClaim,
   Position,
+  SeatGraces,
   Settler,
   SettlerProgress,
   Signpost,
@@ -24,6 +25,7 @@ import {
   StoreSharing,
   SupplyRun,
   signpostNavigationEnabled,
+  TempleRites,
   UnderConstruction,
   UnreachableGoals,
   Upgrading,
@@ -163,6 +165,10 @@ function porterScanVersion(world: World, ctx: SystemContext): number {
     world.componentValueGeneration(MarketTrade) +
     world.componentGeneration(StorePriority) +
     world.componentValueGeneration(StorePriority) +
+    world.componentGeneration(TempleRites) +
+    world.componentValueGeneration(TempleRites) +
+    world.componentGeneration(SeatGraces) + // a full pool wants no more to burn
+    world.componentValueGeneration(SeatGraces) +
     world.componentGeneration(StorageRules) + // the storage factor sizes every store's room
     world.componentValueGeneration(StorageRules) +
     world.componentGeneration(CustomRules) + // the production cost sizes every recipe and input shelf

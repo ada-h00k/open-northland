@@ -16,7 +16,7 @@ import { applySow, applyWater } from '../../../economy/fields.js';
 import { repairStructure } from '../../../economy/repair.js';
 import { wearWornTool } from '../../../equipment/index.js';
 import { drinkSip, seasonMeal } from '../../../lifecycle/needs/index.js';
-import { finishBlessing } from '../../../lifecycle/temple/index.js';
+import { finishBlessing, finishBurning } from '../../../lifecycle/temple/index.js';
 import { strikeMarketDeal } from '../../../market/index.js';
 import {
   grantCarryExperience,
@@ -198,6 +198,9 @@ export function applyEffect(
       return;
     case 'bless':
       finishBlessing(world, ctx, settler);
+      return;
+    case 'burnForGrace':
+      finishBurning(world, ctx, settler, effect.temple);
       return;
     case 'pray':
       clearNeedOrder(world, settler, 'piety');

@@ -7,6 +7,7 @@ import { NO_PEERS, peerAt, type TradePeers } from '../settler-panel/peers.js';
 import type { BuildingPanelDeps } from './actions.js';
 import { createAlarmSection } from './alarm.js';
 import { createConstructionSection } from './construction.js';
+import { createGraceSection } from './grace.js';
 import { buildingHead } from './head.js';
 import { createHomeSection } from './home.js';
 import { createMarketSection } from './market.js';
@@ -84,6 +85,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
   const staff = createStaffSection(deps, (model) => model.staff);
   const production = createProductionSection(deps);
   const stormCharge = createStormChargeSection(deps);
+  const grace = createGraceSection(deps);
   let refit = true;
   const stock = createStockSection(deps, () => {
     refit = true;
@@ -99,6 +101,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     staff.element,
     production.element,
     stormCharge.element,
+    grace.element,
     home.element,
     offers.element,
     market.element,
@@ -128,6 +131,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     staff.element,
     production.element,
     stormCharge.element,
+    grace.element,
     home.element,
     offers.element,
   ]) {
@@ -143,6 +147,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     staff.update(model);
     production.update(model);
     stormCharge.update(model);
+    grace.update(model);
     home.update(model);
     offers.update(model);
     market.update(model, fresh);

@@ -8628,6 +8628,18 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   cursor: default;
 }
 
+/* The grace's picture in the well of its line. */
+.on-hud .on-grace__icon {
+  width: 18px;
+  height: 18px;
+}
+/* The switch under a temple's grace that sets its priests to burn. */
+.on-hud .on-grace {
+  margin: 0 0 7px 22px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* ---------- switch: a small groove whose iron rivet slides over and lights the slot amber ---------- */
 .on-hud {
   --switch-w: 26px;
@@ -10939,6 +10951,57 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   line-height: 1.4;
   text-shadow: 0 1px 2px #000000cc;
 }
+/* What a player called down: its picture in a golden light whose rays turn slowly as the notice stands. */
+.on-hud .on-centre-notice__picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+.on-hud .on-centre-notice__picture::before,
+.on-hud .on-centre-notice__picture::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.on-hud .on-centre-notice__picture::before {
+  inset: -46px;
+  background: repeating-conic-gradient(#ffd27a00 0deg, #ffd27a55 9deg, #ffd27a00 18deg, #ffd27a00 30deg);
+  mask-image: radial-gradient(circle, #000 18%, #0000 68%);
+  animation: on-centre-notice-rays var(--notice-ms, 5000ms) linear forwards;
+}
+.on-hud .on-centre-notice__picture::after {
+  inset: -18px;
+  background: radial-gradient(circle, #ffe3a488 0%, #ffd27a33 45%, #ffd27a00 70%);
+  animation: on-centre-notice-glow 1700ms ease-in-out infinite alternate;
+}
+.on-hud .on-centre-notice__icon {
+  position: relative;
+  z-index: 1;
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 2px 3px #000a);
+}
+@keyframes on-centre-notice-rays {
+  from {
+    transform: rotate(0deg) scale(0.7);
+  }
+  20% {
+    transform: rotate(9deg) scale(1);
+  }
+  to {
+    transform: rotate(45deg) scale(1.06);
+  }
+}
+@keyframes on-centre-notice-glow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .on-hud .on-refusal-line {
   position: absolute;
   /* Below the top bar and the status line a relayed game hangs beside it. */
@@ -10977,6 +11040,10 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 @media (prefers-reduced-motion: reduce) {
   .on-hud .on-centre-notice {
     animation-name: on-centre-notice-fade;
+  }
+  .on-hud .on-centre-notice__picture::before,
+  .on-hud .on-centre-notice__picture::after {
+    animation: none;
   }
 }
 @keyframes on-centre-notice-fade {

@@ -10,11 +10,14 @@ import {
   JOB_SOLDIER_SWORD,
   JOB_SOLDIER_UNARMED,
 } from '@open-northland/content/catalog/jobs';
+import type { TempleRites } from '@open-northland/data';
 import { components, systems } from '@open-northland/sim';
 import { coinDrillPointsOf } from '@open-northland/world/game/coin-drill';
+import { PCT_PER_TENTH } from '../../rite-words.js';
 import { soldierTraitsOfTribe } from '../combat.js';
 import { combatDrainPerMinutePct, workDrainPerMinutePct } from './life.js';
 import {
+  duration,
   type Fact,
   type FactReader,
   type FactValue,
@@ -90,6 +93,18 @@ const coinPoints =
     return points === undefined ? undefined : bonus(points, coinDrillPointsOf(base.content));
   };
 
+/** The rites of the Byzantine priests, `read` off their record. */
+const byzantineRites =
+  (read: (rites: TempleRites) => number): FactReader =>
+  (base) => {
+    const rites = base.content.tribes.find((row) => row.typeId === BYZANTINE)?.templeRites;
+    return rites === undefined ? undefined : read(rites);
+  };
+
+/** The grace a rite costs the Byzantines when `people` live in the settlement. */
+const riteCostAt = (rite: components.Rite, people: number): FactReader =>
+  byzantineRites((rites) => systems.riteCost(rites[rite].graceAtTen, rites.graceMax, people));
+
 /** What a minute of sword fighting takes the nation, where its clip is lighter than the common one. */
 const combatDrain =
   (tribe: number): FactReader =>
@@ -132,6 +147,19 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.byzantine.drillLimit': whole((base) => systems.soldierDrillLimitOf(base.content, BYZANTINE)),
   'nation.byzantine.coinPoints': whole(coinPoints(BYZANTINE)),
   'nation.byzantine.fightXpFactor': oneDecimal(fightExperienceFactor(BYZANTINE)),
+  'nation.byzantine.careTime': duration(byzantineRites((rites) => rites.divineCare.seconds)),
+  'nation.byzantine.carePct': whole(byzantineRites((rites) => rites.divineCare.leftPct)),
+  'nation.byzantine.ageTime': duration(byzantineRites((rites) => rites.goldenAge.seconds)),
+  'nation.byzantine.agePct': whole(byzantineRites((rites) => rites.goldenAge.bonusTenths * PCT_PER_TENTH)),
+  'nation.byzantine.graceCoin': whole(byzantineRites((rites) => rites.gracePerUnit)),
+  'nation.byzantine.graceMax': whole(byzantineRites((rites) => rites.graceMax)),
+  'nation.byzantine.careCost20': whole(riteCostAt('divineCare', 20)),
+  'nation.byzantine.careCost100': whole(riteCostAt('divineCare', 100)),
+  'nation.byzantine.careCost300': whole(riteCostAt('divineCare', 300)),
+  'nation.byzantine.ageCost20': whole(riteCostAt('goldenAge', 20)),
+  'nation.byzantine.ageCost100': whole(riteCostAt('goldenAge', 100)),
+  'nation.byzantine.ageCost300': whole(riteCostAt('goldenAge', 300)),
+  'nation.byzantine.riteStep': whole(byzantineRites(() => systems.RITE_PEOPLE_STEP)),
   'nation.saracen.scoutSight': whole((base) => systems.jobSightNodesOf(base.content, SARACEN, JOB_SCOUT)),
   'nation.saracen.soldierWalkDrainPct': whole((base) =>
     bonus(systems.soldierWalkDrainPctOf(base.content, SARACEN), PERCENT),

@@ -27,10 +27,12 @@ export {
   isLowPriorityBuildingTarget,
   isSchoolType,
   isTempleFuel,
+  isTempleSupply,
   isWallBuilding,
   prayerSiteOf,
   ranksWithTowers,
   templeFuelSlotOf,
+  templeRitesOf,
 } from './buildings.js';
 export {
   ARMOR_MAIN_TYPE,

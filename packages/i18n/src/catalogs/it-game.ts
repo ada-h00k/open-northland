@@ -595,6 +595,10 @@ export const itGame = {
         title: 'Infuriato',
         text: 'Attacca il {attack}% più velocemente, cammina il {walk}% più velocemente e subisce il {taken}% di danni in meno.',
       },
+      cared: {
+        title: 'Sotto la Cura Divina',
+        text: 'Sopravvive a un colpo mortale e resta con il {pct}% di salute.',
+      },
       warded: {
         title: 'Protetto dalle frecce',
         text: 'Ogni freccia ha il {pct}% di probabilità di rimbalzare.',
@@ -1360,6 +1364,27 @@ export const itGame = {
       productionFold: 'meno',
       productionIdle: 'Ora non si produce nulla',
       herdTotal: 'Tutti gli animali: {held}/{limit}',
+      rites: {
+        title: 'Riti',
+        names: { divineCare: 'Cura Divina', goldenAge: 'Età dell’Oro' },
+        effects: {
+          divineCare:
+            'Per {time} ogni tuo soldato sulla mappa può sopravvivere a un colpo mortale. Gli resta il {pct}% di salute.',
+          goldenAge:
+            'Per {time} ogni ciclo nelle tue botteghe dà in più il {pct}% di un pezzo con gli stessi materiali. Eccezione: {good}.',
+        },
+        grace: 'Grazia',
+        graceUnits: 'grazia',
+        graceTooltip:
+          'Una riserva comune a tutti i tuoi templi. I riti che paga si celebrano tra le Azioni.\nOgni pezzo bruciato dà: {grace}. I sacerdoti bruciano: {good}.',
+        burn: 'Offerte bruciate',
+        burnTooltip:
+          'Quando non c’è nessuno da benedire, i sacerdoti bruciano: {good}. Smettono quando la riserva di grazia è piena.',
+        burnHint: 'Attiva le offerte nel pannello del tempio.',
+        cost: 'Il costo cresce ogni {step} persone nell’insediamento.',
+        runningTooltip: 'Lo stesso rito si può celebrare di nuovo quando finisce quello in corso.',
+        notice: 'Celebrato da: {player}',
+      },
       templeFireDouse: 'Spegni',
       templeFireLight: 'Accendi',
       templeFireDouseTooltip:
@@ -2968,6 +2993,8 @@ export const itGame = {
       peaceRefusedBuild: 'Tregua: niente cantiere',
       assistantSwitchOff: 'Non distribuito: {good}',
       assistantFlagsOff: 'Bandierine ferme',
+      divineCareReady: 'Cura Divina',
+      goldenAgeReady: 'Età dell’Oro',
       houseUpgraded: 'Migliorato',
       vehicleNoPath: 'Nessun percorso',
       vehicleNoCommander: 'Senza comandante',
@@ -3068,6 +3095,8 @@ export const itGame = {
         "Non distribuito: {good}. Le merci restano in magazzino e la tua gente non va a prenderle. Attivalo nell'Assistente, oppure chiudi l'avviso per lasciarlo disattivato.",
       assistantFlagsOff:
         "Un estrattore non ha più nulla da raccogliere vicino alla sua bandierina. L'Assistente può spostare le bandierine degli estrattori seguendo la risorsa: attivalo lì, oppure chiudi l'avviso per lasciarlo disattivato.",
+      divineCareReady: 'La grazia basta per la Cura Divina. Celebrala tra le Azioni.',
+      goldenAgeReady: 'La grazia basta per l’Età dell’Oro. Celebrala tra le Azioni.',
       houseUpgraded: 'Miglioramento completato: {building}.',
       vehicleNoPath: "{vehicle} non trova la strada. Scegli un'altra destinazione.",
       vehicleNoCommander: '{vehicle} non ha nessuno al comando. Manda a bordo un colono.',

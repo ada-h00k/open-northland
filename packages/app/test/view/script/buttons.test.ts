@@ -3,7 +3,7 @@
 import { type PlayerCommand, type ShownButton, TICKS_PER_SECOND } from '@open-northland/sim';
 import { DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SANDSTORM_BUTTON } from '../../../src/hud/dom/map-buttons/rows.js';
+import { OWN_BUTTONS } from '../../../src/hud/dom/map-buttons/rows.js';
 import { mountScriptButtons, type OwnButton, type ScriptButtons } from '../../../src/view/script/buttons.js';
 
 const SEAT = 0;
@@ -33,16 +33,12 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function mount(
-  first: readonly ShownButton[],
-  canCommand = true,
-  modalOpen = false,
-  sandstorm: () => OwnButton | null = () => null,
-) {
+async function mount(first: readonly ShownButton[], canCommand = true, modalOpen = false) {
   let held = first;
   const submitted: PlayerCommand[] = [];
   const cues: string[] = [];
   const shownButtons = vi.fn((_player: number) => Promise.resolve(held));
+  let own: readonly OwnButton[] = [];
   const buttons = mountScriptButtons({
     plane: document.body,
     host: { shownButtons },
@@ -54,7 +50,7 @@ async function mount(
     submit: (command) => submitted.push(command),
     bindings: DEFAULT_KEY_BINDINGS,
     cue: (cue) => cues.push(cue),
-    sandstorm,
+    own: () => own,
   });
   mounted = buttons;
   let tick = 0;
@@ -76,41 +72,48 @@ async function mount(
     hold: (next: readonly ShownButton[]) => {
       held = next;
     },
+    give: (next: readonly OwnButton[]) => {
+      own = next;
+    },
   };
 }
 
-describe("the sandstorm of the seat's own house", () => {
-  const storm = (pct: number, press: () => void): OwnButton => ({
+describe("the buttons a seat's own house gives it", () => {
+  const RITE = OWN_BUTTONS.divineCare;
+  const rite = (status: string, press: () => void): OwnButton => ({
     row: {
-      button: SANDSTORM_BUTTON,
-      caption: 'Sandstorm',
-      hint: null,
-      icon: 'whirlwind',
+      button: RITE,
+      caption: 'Rite',
+      hint: 'What it does',
+      icon: 'dove',
       locked: false,
       lockReason: null,
       waitSeconds: 0,
       cost: [],
       payable: true,
-      charge: { pct, ready: pct === 100 },
+      own: { status, ready: status === '' },
       armed: false,
     },
     press,
   });
 
-  it('follows the map buttons, shows its charge and takes a press only once full, sending no command', async () => {
-    const pressed = vi.fn();
-    let own: OwnButton | null = null;
-    const view = await mount([shown(CALL, { pinned: true })], true, false, () => own);
-    expect(view.control(SANDSTORM_BUTTON)).toBeNull();
-    own = storm(40, pressed);
+  it('opens the sheet as the house gives one, shows what it still lacks, and presses it by click and key', async () => {
+    const press = vi.fn();
+    const view = await mount([]);
+    expect(document.querySelector('.on-acts__sheet')).toBeNull();
+
+    view.give([rite('3/12', press)]);
     await view.frame();
-    expect(view.control(SANDSTORM_BUTTON)?.textContent).toContain('40%');
-    view.control(SANDSTORM_BUTTON)?.click();
-    expect(pressed).not.toHaveBeenCalled();
-    own = storm(100, pressed);
+    expect(document.querySelector('.on-acts__sheet')).not.toBeNull();
+    expect(view.control(RITE)?.querySelector('.on-act__wait')?.textContent).toBe('3/12');
+    view.control(RITE)?.click();
+    expect(press).not.toHaveBeenCalled();
+
+    view.give([rite('', press)]);
     await view.frame();
-    view.control(SANDSTORM_BUTTON)?.click();
-    expect(pressed).toHaveBeenCalledOnce();
+    view.control(RITE)?.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'F1', shiftKey: true }));
+    expect(press).toHaveBeenCalledTimes(2);
     expect(view.submitted).toEqual([]);
   });
 });

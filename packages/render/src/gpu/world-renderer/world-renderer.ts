@@ -65,6 +65,7 @@ import {
   type GeometryDebugItem,
   HudLayer,
   type ImportMarkerGfx,
+  type RiteCrafts,
   SandstormLayer,
   type SettlerBubbleGfx,
 } from '../overlays/index.js';
@@ -640,6 +641,11 @@ export class WorldRenderer {
   /** The goods whose live carrier trails wind as it walks; `null` trails none. */
   setWindTrailGoods(goods: ReadonlySet<number> | null): void {
     this.marks.setWindTrailGoods(goods);
+  }
+
+  /** Each building type that crafts with its craftsmen's jobs, whom a golden age lights. */
+  setRiteCrafts(crafts: RiteCrafts): void {
+    this.marks.setRiteCrafts(crafts);
   }
 
   setCombatBonesGfx(gfx: CombatBonesGfx | null): void {

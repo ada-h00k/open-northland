@@ -30,7 +30,7 @@ import {
 } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 import { stampDeliveryErrand } from './delivery.js';
-import { carriedGoodForm, deliveryTargetFor, homeBoundGoodProbe } from './delivery-targets.js';
+import { carriedGoodForm, deliveryTargetFor, homeBoundGoodProbe, templeRoomFor } from './delivery-targets.js';
 import { workAreaGate } from './haul-flag-area.js';
 import { looseHeapGood, nearestLoosePickup, porterLoadOf, roomLeftForPorters } from './haul-targets.js';
 import { isBoundToStorageSink } from './store-policy.js';
@@ -203,10 +203,9 @@ function roomAtHomeFor(plan: PlannerContext, home: Entity, goodType: number): nu
   const { world, ctx, entity: e } = plan;
   const carried = carriedGoodForm(world, ctx, e, goodType);
   const slot = bankedSlot(world, ctx, home, carried);
+  const free = slot.capacity - (world.get(home, Stockpile).amounts.get(slot.goodType) ?? 0);
   const shelf =
-    slot.capacity -
-    (world.get(home, Stockpile).amounts.get(slot.goodType) ?? 0) -
-    haulingCartUnits(world, e, carried);
+    Math.min(free, templeRoomFor(plan, home, slot.goodType)) - haulingCartUnits(world, e, carried);
   if (!prioritizesGood(world, home, carried)) return shelf;
   return Math.min(shelf, roomLeftForPorters(plan, home, carried) - porterLoadOf(world, e, carried));
 }

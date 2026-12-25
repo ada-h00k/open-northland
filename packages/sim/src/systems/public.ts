@@ -214,6 +214,8 @@ export {
   BLESSING_SEARCH_RANGE,
   blessedHitpointCeiling,
   OIL_HITPOINTS,
+  RITE_PEOPLE_STEP,
+  riteCost,
   TEMPLE_AURA_HITPOINTS,
   TEMPLE_AURA_RANGE,
 } from './lifecycle/temple/index.js';

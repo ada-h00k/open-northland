@@ -21,6 +21,7 @@ export * from './chest.js';
 export * from './combat.js';
 export * from './custom-rules.js';
 export * from './defence.js';
+export * from './divine-care.js';
 export * from './economy/index.js';
 export * from './equipment.js';
 export * from './family.js';

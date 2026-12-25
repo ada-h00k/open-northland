@@ -798,6 +798,14 @@ export const enContent = {
       summary:
         'A Byzantine settlement with a school, a baker at work and a smith with no iron. Select the baker or the smith, right-click the school and pick "Hone craft": he goes to practise his profession and the settler panel gains a school row.',
     },
+    'byzantine-rites': {
+      title: 'Rites in the Byzantine temple',
+      summary:
+        'The priests burn coins and gather grace. Hold the rites under Actions and send the squad at the enemy on the right.',
+      stages: {
+        temple: 'Temple and squad',
+      },
+    },
     'school-graduates': {
       title: 'Graduates go to work',
       summary:
@@ -995,7 +1003,7 @@ export const enContent = {
     'settler-effects': {
       title: 'Settler states',
       summary:
-        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a rooted, a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up.',
+        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a rooted, a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care closes the row.',
       stages: {
         row: 'The row',
         chill: 'Chill again',

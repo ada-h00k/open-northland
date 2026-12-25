@@ -577,6 +577,10 @@ export const chtGame = {
         title: '狂暴',
         text: '攻擊快 {attack}%，行走快 {walk}%，承受傷害減少 {taken}%。',
       },
+      cared: {
+        title: '神佑',
+        text: '可承受一次致命打擊而不死，並保留 {pct}% 生命值。',
+      },
       warded: {
         title: '防箭',
         text: '每支箭有 {pct}% 機率被彈開。',
@@ -1280,6 +1284,24 @@ export const chtGame = {
       productionFold: '收合',
       productionIdle: '目前沒有生產任何東西',
       herdTotal: '牲畜總數：{held}/{limit}',
+      rites: {
+        title: '儀式',
+        names: { divineCare: '神佑', goldenAge: '黃金時代' },
+        effects: {
+          divineCare: '在 {time} 內，你在地圖上的每名士兵都能承受一次致命打擊而不死，並保留 {pct}% 生命值。',
+          goldenAge: '在 {time} 內，你的作坊每完成一批，就用同樣的原料多產出 {pct}% 件。例外：{good}。',
+        },
+        grace: '恩典',
+        graceUnits: '恩典',
+        graceTooltip:
+          '你的所有神廟共用這份儲備。用它支付的儀式在「行動」裡舉行。\n每焚燒一件可得：{grace}。祭司焚燒：{good}。',
+        burn: '焚燒供品',
+        burnTooltip: '沒有人需要祝福時，祭司焚燒：{good}。恩典儲滿後停止。',
+        burnHint: '在神廟面板裡打開焚燒供品。',
+        cost: '聚落每增加 {step} 人，費用上升。',
+        runningTooltip: '目前的儀式結束後才能再次舉行同一儀式。',
+        notice: '舉行者：{player}',
+      },
       templeFireDouse: '熄滅',
       templeFireLight: '點燃',
       templeFireDouseTooltip: '聖火熄滅後，祭司不再取油，只用身上帶著的油賜福',
@@ -2845,6 +2867,8 @@ export const chtGame = {
       peaceRefusedBuild: '和平：不能建造',
       assistantSwitchOff: '未發放：{good}',
       assistantFlagsOff: '旗幟未跟隨',
+      divineCareReady: '神佑',
+      goldenAgeReady: '黃金時代',
       houseUpgraded: '已升級',
       vehicleNoPath: '沒有路線',
       vehicleNoCommander: '沒有指揮官',
@@ -2936,6 +2960,8 @@ export const chtGame = {
         '未發放：{good}。貨物放在倉庫裡，你的人不會去取。請在助手視窗中開啟，或關閉此通知以保持關閉。',
       assistantFlagsOff:
         '有採集者在旗幟旁已無可採集的資源。助手可以讓採集者的旗幟自動跟隨資源：請在助手視窗中開啟，或關閉此通知以保持關閉。',
+      divineCareReady: '恩典足夠舉行神佑。可在「行動」裡舉行。',
+      goldenAgeReady: '恩典足夠開啟黃金時代。可在「行動」裡舉行。',
       houseUpgraded: '升級完成：{building}。',
       vehicleNoPath: '{vehicle}找不到前往該處的路。請選擇其他目的地。',
       vehicleNoCommander: '{vehicle}沒有人指揮。請派一名居民上去。',

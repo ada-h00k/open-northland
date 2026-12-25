@@ -1,4 +1,4 @@
-import type { BuildingType } from '@open-northland/data';
+import { type BuildingType, PRAYER_SITE } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { inputWantedBy } from '../../../src/systems/stores/index.js';
 
@@ -11,7 +11,8 @@ const SARACEN = 4;
 const TICKS = 20;
 
 /** A mint whose shared amulet takes gold and mead, and whose Saracen amulet takes gold and spice. */
-const MINT: Pick<BuildingType, 'recipes' | 'nationRecipes' | 'produces'> = {
+const MINT: Pick<BuildingType, 'recipes' | 'nationRecipes' | 'produces' | 'stock'> = {
+  stock: [],
   produces: [AMULET],
   recipes: [
     {
@@ -39,6 +40,25 @@ const MINT: Pick<BuildingType, 'recipes' | 'nationRecipes' | 'produces'> = {
 };
 
 const anything = (): boolean => true;
+
+describe('the good a nation burns in its temple rites', () => {
+  const OIL = 15;
+  const COIN = 8;
+  const temple = {
+    ...MINT,
+    produces: [],
+    recipes: [],
+    nationRecipes: [],
+    prayerSite: PRAYER_SITE.temple,
+    stock: [OIL, COIN].map((goodType) => ({ goodType, capacity: 5, input: true })),
+  };
+
+  it('is taken in by the temples of that nation alone, and the oil by every temple', () => {
+    expect(inputWantedBy(temple, COIN, anything, SARACEN, COIN)).toBe(true);
+    expect(inputWantedBy(temple, COIN, anything, VIKING)).toBe(false);
+    expect(inputWantedBy(temple, OIL, anything, VIKING)).toBe(true);
+  });
+});
 
 describe('the inputs a house of a nation with its own recipe takes in', () => {
   it("takes its own recipe's inputs and refuses those only the shared recipe uses", () => {

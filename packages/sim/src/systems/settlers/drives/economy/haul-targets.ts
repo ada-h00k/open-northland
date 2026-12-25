@@ -21,9 +21,9 @@ import { pileUnderEnemyTowers } from '../../../conflict/tower-reach.js';
 import type { SystemContext } from '../../../context.js';
 import { WORKPLACE_COLLECT_RADIUS } from '../../../economy/haul-flag.js';
 import { buildingBlockedCells } from '../../../footprint/index.js';
-import { templeFuelShortfall } from '../../../lifecycle/temple/index.js';
+import { graceSupplyWanted } from '../../../lifecycle/temple/index.js';
 import { edibleClassOf } from '../../../readviews/food.js';
-import { isTempleFuel, templeFuelSlotOf } from '../../../readviews/index.js';
+import { templeFuelSlotOf } from '../../../readviews/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import type { RankFrom } from '../../../spatial/walk-rank.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
@@ -48,7 +48,7 @@ import {
   unclaimedStockOf,
 } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
-import { carriedGoodForm, deliverySinkProbe, homeBoundGoodProbe } from './delivery-targets.js';
+import { carriedGoodForm, deliverySinkProbe, homeBoundGoodProbe, templeRoomFor } from './delivery-targets.js';
 import { haulFlagArea, towerShyOwner, workAreaGate } from './haul-flag-area.js';
 import { isFarmCarrierHaulOutRole } from './store-policy.js';
 
@@ -220,7 +220,7 @@ function nearestPriorityRestock(
   let best: NearestByCell<number> | null = null;
   let bestRoom = 0;
   for (const goodType of goods) {
-    const room = Math.min(roomLeftForPorters(plan, home, goodType), fuelRoomLeft(plan, home, goodType));
+    const room = Math.min(roomLeftForPorters(plan, home, goodType), templeRoomFor(plan, home, goodType));
     if (room <= 0) continue;
     if (carriedGoodForm(world, ctx, entity, goodType) !== goodType || sinkOf(goodType) !== home) continue;
     const holders = targets.bands.holding(goodType);
@@ -243,13 +243,15 @@ function nearestPriorityRestock(
 }
 
 /** The goods `home`'s porters fetch while it has room, ascending: what the player marked as priority
- *  there, and a temple's fuel, which its porter always fetches (owner ruling). */
+ *  there, a temple's fuel, which its porter always fetches, and what its priests burn for grace (owner rulings). */
 function restockGoodsOf(plan: PlannerContext, home: Entity): readonly number[] {
   const marked = storePriorityGoods(plan.world, home);
   const type = plan.world.tryGet(home, Building)?.buildingType;
   const fuel = type === undefined ? undefined : templeFuelSlotOf(plan.ctx.content, type)?.goodType;
-  if (fuel === undefined || marked.includes(fuel)) return marked;
-  return [...marked, fuel].sort((a, b) => a - b);
+  const burnt = fuel === undefined ? null : graceSupplyWanted(plan.world, plan.ctx, plan.supply, home);
+  const own = [fuel, burnt?.goodType].filter((good) => good !== undefined);
+  if (own.every((good) => marked.includes(good))) return marked;
+  return [...new Set([...marked, ...own])].sort((a, b) => a - b);
 }
 
 /**
@@ -269,15 +271,6 @@ export function looseHeapGood(
   const good = lowestStockedGood(world.get(pile, Stockpile), (g) => (unclaimed?.(g) ?? true) && wanted(g));
   if (good === null || strandedPile(world, ctx, terrain, walls, pile)) return null;
   return pileUnderEnemyTowers(world, ctx, shy, pile) ? null : { payload: good };
-}
-
-/** The units of a temple's fuel `home` still takes once every load on its way lands, the priests'
- *  included; unbounded for any other good or store. */
-function fuelRoomLeft(plan: PlannerContext, home: Entity, goodType: number): number {
-  const { world, ctx, supply } = plan;
-  return isTempleFuel(world, ctx, home, goodType)
-    ? templeFuelShortfall(world, ctx, supply, home)
-    : Number.POSITIVE_INFINITY;
 }
 
 /** The units of `goodType` `home`'s shelf still takes once the loads its other porters carry, have

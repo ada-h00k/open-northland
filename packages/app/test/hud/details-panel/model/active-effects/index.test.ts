@@ -303,6 +303,15 @@ describe('active effects', () => {
     expect(kindsOf(effectsOf(helped, { needs: false, foreign: true }))).toEqual(['warded', 'mending']);
   });
 
+  it('tells a soldier under Divine Care that one deadly blow will leave him alive, until it ends', () => {
+    const until = 60 * TICKS_PER_SECOND;
+    const cared = soldier(GOOD_SWORD_SHORT, 0, {}, { DivineCare: { until, leftPct: 10 } });
+    expect(effectsOf(cared)).toMatchObject([
+      { kind: 'cared', text: 'Raz przeżyje śmiertelny cios i zostanie mu 10% zdrowia.', secondsLeft: 60 },
+    ]);
+    expect(effectsOf(cared, OWN, until)).toEqual([]);
+  });
+
   it('lists a company bar a drink holds, only while the bar would drop', () => {
     const held = { companyHeldThrough: 2 * TICKS_PER_SECOND };
     const drinker = (drain: components.NeedDrain) => soldier(GOOD_SWORD_SHORT, 0, { ...held, drain });

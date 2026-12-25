@@ -37,6 +37,8 @@ const PRIORITY: Readonly<Record<UserMessageTypeName, MessagePriorityLevel>> = {
   cannotEnterVehicle: NOTABLE,
   houseFinished: NOTABLE,
   houseUpgraded: NOTABLE,
+  divineCareReady: NOTABLE,
+  goldenAgeReady: NOTABLE,
   vehicleNoPath: IMPORTANT,
   vehicleNoCommander: NOTABLE,
   vehicleNoAnimal: NOTABLE,
