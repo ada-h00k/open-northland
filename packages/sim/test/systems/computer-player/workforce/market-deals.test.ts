@@ -36,6 +36,7 @@ import {
 } from '../support.js';
 
 const FOOD = 3;
+const SHOES = 30;
 const TRADER = 25;
 const BAZAAR_TYPE = 62;
 const MEN = 4;
@@ -46,6 +47,7 @@ function marketContent(): ContentSet {
   const base = aiContent();
   const traded = [
     { goodType: LEATHER, value: 50, depth: 30, sellable: true },
+    { goodType: SHOES, value: 60, depth: 30, sellable: true },
     { goodType: WOOD, value: 50, depth: 30, sellable: true },
     { goodType: FOOD, value: 40, depth: 40, sellable: true },
     { goodType: IRON, value: 150, depth: 30, sellable: false },
@@ -53,7 +55,11 @@ function marketContent(): ContentSet {
   return parseContentSet(
     withLooks({
       ...base,
-      goods: [...base.goods, { typeId: LEATHER, id: 'leather', weight: 1 }],
+      goods: [
+        ...base.goods,
+        { typeId: LEATHER, id: 'leather', weight: 1 },
+        { typeId: SHOES, id: 'shoes', weight: 1 },
+      ],
       jobs: [...base.jobs, { typeId: TRADER, id: 'trader' }],
       buildings: [
         ...base.buildings.map((b) =>
@@ -62,7 +68,7 @@ function marketContent(): ContentSet {
                 ...b,
                 stock: [
                   ...b.stock,
-                  ...[LEATHER, IRON].map((goodType) => ({ goodType, capacity: PLENTY, input: false })),
+                  ...[LEATHER, SHOES, IRON].map((goodType) => ({ goodType, capacity: PLENTY, input: false })),
                 ],
               }
             : b,
@@ -183,15 +189,17 @@ describe('a computer seat at its market', () => {
     expect(t.deals()).toEqual(['buy food_simple']);
   });
 
-  it('sells another surplus only while its herds leave none', () => {
+  it('sells the wood of its forests only while its herds and workshops leave nothing to spare', () => {
     const t = town();
     t.store(FOOD, PLENTY);
     t.store(IRON, PLENTY);
     t.store(WOOD, PLENTY);
     t.store(LEATHER, PLENTY);
+    t.store(SHOES, PLENTY);
     t.decide();
-    expect(t.deals()).toEqual(['sell leather']);
+    expect(t.deals()).toEqual(['sell leather', 'sell shoes']);
     t.store(LEATHER, 0);
+    t.store(SHOES, 0);
     t.decide();
     expect(t.deals()).toEqual(['sell wood']);
   });

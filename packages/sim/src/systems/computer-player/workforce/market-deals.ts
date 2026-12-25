@@ -24,21 +24,33 @@ import type { SeatSupply } from './supply.js';
 // above all, and buys the goods it needs most. The lines are authored.
 
 /** The units a seat keeps of a good no supply line sizes before it sells the rest, by stable content id: a shelf
- *  for each of its tailors and one more, spice for its men's drinks. A good missing here and without supply lines
- *  is never sold, coins among them: they are struck from the gold it buys dear. */
+ *  for each of its tailors and one more, spice for its men's drinks, the wares its homes and people wear out. A
+ *  good missing here and without supply lines is never sold, coins among them: they are struck from the gold it
+ *  buys dear. */
 const KEPT_UNITS_BY_GOOD_ID: Readonly<Record<string, number>> = {
   leather: 20,
   wool: 20,
   spice: 20,
+  crockery: 20,
+  furniture: 20,
+  shoes: 20,
+  parchment: 20,
 };
 
 /** The units past its line that put a good on sale: a shelf of the market, so its carrier brings a load worth
  *  the walk. The sale runs until the stock is back at the line. */
 const SALE_FROM_UNITS = 10;
 
-/** The goods a seat's herds bring in with the meat, by stable content id: while it has too much of one it sells
- *  nothing else, since they never run out and wood, clay and stone do. */
-const HERD_GOOD_IDS: readonly string[] = ['leather', 'wool'];
+/** What a seat's herds bring in with the meat and the wares its workshops made too many of, by stable content id:
+ *  while it has too much of one it sells nothing else, since its wood, clay and stone run out. */
+const FIRST_SOLD_GOOD_IDS: readonly string[] = [
+  'leather',
+  'wool',
+  'crockery',
+  'furniture',
+  'shoes',
+  'parchment',
+];
 
 /** The raw goods nothing but a deposit yields, by stable content id: a seat out of them leaves its smiths and
  *  coiners idle. */
@@ -91,9 +103,9 @@ function needOf(reads: TradeReads, good: number, held: boolean): Need | null {
 }
 
 /**
- * The orders that set each of the seat's finished markets among `owned` to sell the seat's spare goods, its
- * herds' ({@link HERD_GOOD_IDS}) before any other, and to buy the goods of the first of its {@link NEEDS}. A deal already set is never sent again. The merchants
- * themselves weigh the prices.
+ * The orders that set each of the seat's finished markets among `owned` to sell the seat's spare goods, those of
+ * its herds and workshops ({@link FIRST_SOLD_GOOD_IDS}) before any other, and to buy the goods of the first of its
+ * {@link NEEDS}. A deal already set is never sent again. The merchants themselves weigh the prices.
  */
 export function marketDealOrders(
   world: World,
@@ -117,8 +129,8 @@ export function marketDealOrders(
       const units = good.sellable && needs.get(good) === null ? spareUnits(reads, good.goodType) : null;
       return units !== null && units > (dealOf(good) === 'sell' ? 0 : SALE_FROM_UNITS);
     });
-    const herdGoods = spare.filter((good) => HERD_GOOD_IDS.includes(idOf(ctx, good.goodType)));
-    const sold = herdGoods.length > 0 ? herdGoods : spare;
+    const ahead = spare.filter((good) => FIRST_SOLD_GOOD_IDS.includes(idOf(ctx, good.goodType)));
+    const sold = ahead.length > 0 ? ahead : spare;
     for (const good of market.goods) {
       const { goodType } = good;
       const need = needs.get(good) ?? null;
