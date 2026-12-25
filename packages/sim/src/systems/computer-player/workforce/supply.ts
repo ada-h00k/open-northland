@@ -1,5 +1,5 @@
 import type { ContentSet } from '@open-northland/data';
-import { Building } from '../../../components/index.js';
+import { Building, Stockpile } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
@@ -162,6 +162,13 @@ function addRoadSiteShortfall(
   }
 }
 
+/** What the seat's built workshops take and hold, by good: the planned operators who consume it, and the units on
+ *  their input shelves. */
+interface WorkshopTotals {
+  readonly consumers: ReadonlyMap<number, number>;
+  readonly shelved: ReadonlyMap<number, number>;
+}
+
 /**
  * One seat's supply this decision: each managed good's surplus (its {@link SeatStock} units minus what
  * the building and road sites still lack) against its {@link SupplyLines} in the decision's game phase.
@@ -169,7 +176,7 @@ function addRoadSiteShortfall(
  * good is never short.
  */
 export class SeatSupply {
-  private consumers: ReadonlyMap<number, number> | undefined;
+  private workshops: WorkshopTotals | undefined;
 
   private constructor(
     private readonly world: World,
@@ -240,13 +247,21 @@ export class SeatSupply {
 
   /** The planned operators of the seat's built workshops whose recipes consume the good. */
   plannedConsumers(good: number): number {
-    this.consumers ??= this.countPlannedConsumers();
-    return this.consumers.get(good) ?? 0;
+    this.workshops ??= this.countWorkshops();
+    return this.workshops.consumers.get(good) ?? 0;
   }
 
-  private countPlannedConsumers(): ReadonlyMap<number, number> {
+  /** The seat's units of the good but those on the input shelves of its built workshops, which nobody takes
+   *  back off them. */
+  freeUnits(good: number): number {
+    this.workshops ??= this.countWorkshops();
+    return this.units(good) - (this.workshops.shelved.get(good) ?? 0);
+  }
+
+  private countWorkshops(): WorkshopTotals {
     const index = contentIndex(this.ctx.content);
     const consumers = new Map<number, number>();
+    const shelved = new Map<number, number>();
     for (let i = 0; i < this.owned.length; i++) {
       const e = this.owned[i] as Entity;
       if (!isBuilt(this.world, e)) continue;
@@ -254,12 +269,14 @@ export class SeatSupply {
       const type = index.buildings.get(this.world.get(e, Building).buildingType);
       if (inputs.length === 0 || type === undefined) continue;
       const operators = plannedOperators(this.ctx, type);
+      const stock = this.world.tryGet(e, Stockpile)?.amounts;
       for (let j = 0; j < inputs.length; j++) {
         const input = inputs[j];
         if (input === undefined) continue;
         consumers.set(input.goodType, (consumers.get(input.goodType) ?? 0) + operators);
+        shelved.set(input.goodType, (shelved.get(input.goodType) ?? 0) + (stock?.get(input.goodType) ?? 0));
       }
     }
-    return consumers;
+    return { consumers, shelved };
   }
 }

@@ -114,7 +114,7 @@ export type BuildOrderEntry =
       /** Passes over the entry when its search finds no spot, for a copy on a seat short of ground or a
        *  building the seat can do without. */
       readonly yieldsRoom?: true;
-      /** A lone building whose bill is far over every other's: it sizes none of the seat's supply lines
+      /** A lone building whose bill takes far more of a good than every other's: it sizes none of the seat's supply lines
        *  (`../../workforce/supply.ts`), so only its rising site draws gatherers and makers. */
       readonly oneOff?: true;
       /** The copy of another building the entry supplies: a seat whose cap leaves it fewer drops the entry with

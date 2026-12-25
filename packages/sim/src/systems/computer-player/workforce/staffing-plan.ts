@@ -10,7 +10,6 @@ import {
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { farmWorkGood } from '../../economy/fields.js';
-import { marketAtRest } from '../../market/index.js';
 import { isBarracksType } from '../../readviews/index.js';
 import { isCarrierJob } from '../../stores/index.js';
 import { seatArchetype, seatDressesFromHerd, seatNationPlay } from '../build-order/order/seat-order.js';
@@ -27,6 +26,7 @@ import { openingRunPending, seatCraftPlans } from './craft.js';
 import { productsOf } from './craft-goods.js';
 import type { CraftPlan } from './craft-plans.js';
 import { FOOD_FIRST_FARMERS } from './food.js';
+import { marketCrew } from './market-deals.js';
 import {
   type BuildingStaffing,
   discoveryPending,
@@ -90,10 +90,6 @@ export const SUPPLY_CARRIER_GOODS_BY_BUILDING_ID: Readonly<Record<string, readon
   work_mason_hut_01: ['pillar', 'ornament'],
 };
 
-/** The merchants a market that can strike no deal keeps (authored): one, who keeps the neighbours company and is
- *  at his stall when a good comes to spare. */
-const IDLE_MARKET_MERCHANTS = 1;
-
 /** Who a building employs this decision, the live lever state its plan's hysteresis reads. */
 export interface HeldStaff {
   readonly operators: number;
@@ -152,7 +148,11 @@ export function buildingStaffing(
     };
   if (authored?.herdIndustry === true && seatHerdKept(world, ctx, seat.player) === 'none')
     return withoutCarriers(capOperators(plan, 0));
-  if (marketAtRest(world, ctx, building)) return withoutCarriers(capOperators(plan, IDLE_MARKET_MERCHANTS));
+  if (type.market !== undefined) {
+    const now = { merchants: held.operators, carriers: held.carriers };
+    const crew = marketCrew(world, ctx, seat, building, type.market, now);
+    plan = capCarriers(capOperators(plan, crew.merchants), crew.carriers);
+  }
   const opening = openingRunPending(world, ctx, building, type);
   const gated = authored?.productGated === true ? gatedOperators(ctx, seat, type, held.operators) : null;
   const gate = gated === null ? null : Math.max(gated, gateFloor);
@@ -243,7 +243,16 @@ function hasCraftPost(ctx: SystemContext, type: BuildingType): boolean {
 }
 
 function withoutCarriers(plan: BuildingStaffing): BuildingStaffing {
-  return { ...plan, carrierMin: 0, carrierTarget: 0, carrierSurplus: 0 };
+  return capCarriers(plan, 0);
+}
+
+function capCarriers(plan: BuildingStaffing, cap: number): BuildingStaffing {
+  return {
+    ...plan,
+    carrierMin: Math.min(plan.carrierMin, cap),
+    carrierTarget: Math.min(plan.carrierTarget, cap),
+    carrierSurplus: Math.min(plan.carrierSurplus ?? plan.carrierTarget, cap),
+  };
 }
 
 function capOperators(plan: BuildingStaffing, cap: number): BuildingStaffing {

@@ -156,6 +156,7 @@ export const BAZAAR: BuildOrderEntry = {
     kind: 'all',
     holds: [AFTER_FOOD_AND_ARMS, { kind: 'settlers', count: BAZAAR_FROM_SETTLERS }],
   },
+  oneOff: true,
   yieldsRoom: true,
 };
 

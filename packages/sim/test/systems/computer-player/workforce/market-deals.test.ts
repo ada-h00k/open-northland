@@ -1,6 +1,6 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { marketDealsOf, Settler, setStockAmount } from '../../../../src/components/index.js';
+import { MarketTrade, marketDealsOf, Settler, setStockAmount } from '../../../../src/components/index.js';
 import { contentIndex } from '../../../../src/core/content-index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../src/index.js';
@@ -143,7 +143,12 @@ function town(): Town {
     store,
     decide: () => {
       const { ctx, owned, supply } = seen();
-      const orders = marketDealOrders(sim.world, ctx, SEAT, owned, supply);
+      const orders = marketDealOrders(sim.world, ctx, {
+        player: SEAT,
+        owned,
+        supply,
+        profile: AI_PROFILES.hard,
+      });
       for (const order of orders) sim.enqueueSetup(order);
       sim.step();
       return orders.map((order) =>
@@ -204,6 +209,19 @@ describe('a computer seat at its market', () => {
     expect(t.deals()).toEqual(['sell wood']);
   });
 
+  it('counts what lies on its workshops’ input shelves as none to sell', () => {
+    const t = town();
+    t.store(FOOD, PLENTY);
+    t.store(IRON, PLENTY);
+    t.store(WOOD, 0);
+    setStockAmount(t.sim.world, entityOfBuilding(t.sim, JOINERY_TYPE), WOOD, PLENTY);
+    t.decide();
+    expect(t.deals()).not.toContain('sell wood');
+    t.store(WOOD, PLENTY);
+    t.decide();
+    expect(t.deals()).toEqual(['sell wood']);
+  });
+
   it('sells down to what it keeps and starts again only with a load to spare', () => {
     const t = town();
     t.store(FOOD, PLENTY);
@@ -221,7 +239,7 @@ describe('a computer seat at its market', () => {
     expect(t.deals()).toEqual([]);
   });
 
-  it('crews the market while it trades and keeps one merchant while it does not', () => {
+  it('crews the market by the deals open to it and keeps one merchant while there are none', () => {
     const t = town();
     const plan = () => {
       const ctx = { ...ctxOf(t.sim), content: t.sim.content };
@@ -230,15 +248,19 @@ describe('a computer seat at its market', () => {
       const type = contentIndex(t.sim.content).buildings.get(BAZAAR_TYPE);
       if (type === undefined) throw new Error('setup: no bazaar type');
       const seat = { player: SEAT, owned, supply, profile: AI_PROFILES.hard };
-      return buildingStaffing(t.sim.world, ctx, seat, t.bazaar, type, { operators: 1, carriers: 1 });
+      return buildingStaffing(t.sim.world, ctx, seat, t.bazaar, type, { operators: 1, carriers: 0 });
     };
     expect(plan()).toMatchObject({ operatorSurplus: 1, carrierSurplus: 0 });
     t.decide();
     expect(t.deals(), 'orders it has no trade value for').toEqual(['buy iron']);
     expect(plan()).toMatchObject({ operatorSurplus: 1, carrierSurplus: 0 });
+    t.sim.world.mut(t.bazaar, MarketTrade).value = 460;
+    expect(plan(), 'one unit of iron to pay for').toMatchObject({ operatorSurplus: 1, carrierSurplus: 0 });
     t.store(LEATHER, PLENTY);
     t.decide();
     expect(plan()).toMatchObject({ operatorSurplus: 3, carrierSurplus: 3 });
+    t.store(LEATHER, 25);
+    expect(plan()).toMatchObject({ operatorSurplus: 1, carrierSurplus: 1 });
   });
 
   it('sends a merchant without a stall or a route back to the builders', () => {
@@ -252,5 +274,14 @@ describe('a computer seat at its market', () => {
       (e) => t.sim.world.get(e, Settler).jobType === TRADER,
     );
     expect(released()).toEqual([{ kind: 'setJob', entity: merchant, jobType: BUILDER }]);
+    const others = marketContent();
+    const marketless = {
+      ...others,
+      buildings: others.buildings.filter((type) => type.typeId !== BAZAAR_TYPE),
+    };
+    expect(
+      releasedMerchants(t.sim.world, { ...ctxOf(t.sim), content: marketless }, SEAT, BUILDER),
+      'a trader of a nation without markets, whom his map made one',
+    ).toEqual([]);
   });
 });

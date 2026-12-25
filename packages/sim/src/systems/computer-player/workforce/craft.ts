@@ -35,7 +35,7 @@ import { seatNeedsShips } from '../sea-route.js';
 import { seatRaisesStormHouse } from '../storm-house.js';
 import { type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 import { type BagUse, bagUseOf } from './bag-users.js';
-import { fleetReserve, shipsWanted } from './craft-fleet.js';
+import { fleetReserve, type ShipsWanted, shipsWanted } from './craft-fleet.js';
 import {
   enabledProducts,
   goodsOf,
@@ -204,12 +204,9 @@ export function tuneCraftCounters(
 ): PlayerCommand[] {
   const plans = seatCraftPlans(world, ctx, player, profile);
   const rolePlans = seatHasSide(world, player, 'noRoom') ? NO_CATAPULT_ROLE_PLANS : profile.joineryRolePlans;
-  let shipsNeeded: boolean | undefined;
-  const needsShips = (): boolean => (shipsNeeded ??= seatNeedsShips(world, ctx, player));
-  const roleOf = joineryRoles(world, ctx, player, needsShips);
+  const { needsShips, roleOf, ships } = shipReads(world, ctx, player, profile);
   const planOf = workplacePlans(world, ctx, player, plans, rolePlans, roleOf, needsShips);
   const crews = seatCrews(world, ctx, player, planOf);
-  const ships = shipsWanted(world, ctx, player, profile, needsShips);
   const brewing = new Map<number, boolean>();
   const brews = (good: number): boolean => {
     let known = brewing.get(good);
@@ -244,6 +241,34 @@ export function tuneCraftCounters(
   }
   commands.push(...abandonedYardOrders(world, ctx, player, yardHands));
   return commands;
+}
+
+/** What the seat's crafts read of its ships, each computed when first asked. */
+interface ShipReads {
+  readonly needsShips: () => boolean;
+  readonly roleOf: (joinery: Entity) => JoineryRole;
+  readonly ships: ShipsWanted;
+}
+
+function shipReads(world: World, ctx: SystemContext, player: number, profile: ComputerProfile): ShipReads {
+  let shipsNeeded: boolean | undefined;
+  const needsShips = (): boolean => (shipsNeeded ??= seatNeedsShips(world, ctx, player));
+  return {
+    needsShips,
+    roleOf: joineryRoles(world, ctx, player, needsShips),
+    ships: shipsWanted(world, ctx, player, profile, needsShips),
+  };
+}
+
+/** The units of each good the seat leaves in stock for the ships it lacks ({@link fleetReserve}). */
+export function seatFleetReserve(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  profile: ComputerProfile,
+): ReadonlyMap<number, number> {
+  const { roleOf, ships } = shipReads(world, ctx, player, profile);
+  return fleetReserve(world, ctx, player, roleOf, ships);
 }
 
 /** What every crew of the seat reads this decision. */

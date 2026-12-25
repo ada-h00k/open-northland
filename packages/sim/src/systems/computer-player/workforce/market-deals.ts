@@ -1,8 +1,11 @@
-import type { MarketGood } from '@open-northland/data';
+import type { Market, MarketGood } from '@open-northland/data';
 import {
   JobAssignment,
   type MarketDeal,
+  MarketTrade,
   marketDealOf,
+  marketDealsOf,
+  marketGlutOf,
   Settler,
   TradeRoute,
 } from '../../../components/index.js';
@@ -12,11 +15,16 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers, seatColonies } from '../../ai-shared/home-roster.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
+import { marketBuyPrice, marketSellPrice } from '../../market/index.js';
 import { mayChangeTrade } from '../../orders/guards.js';
-import { jobEnabled } from '../../progression/index.js';
+import { jobEnabled, typeAllowed } from '../../progression/index.js';
 import { isEdibleFoodIn, isTraderJob } from '../../readviews/index.js';
-import { marketOf } from '../../stores/index.js';
+import { dealtGoods, marketOf } from '../../stores/index.js';
+import type { ComputerProfile } from '../difficulty.js';
+import { seatNation } from '../herd.js';
 import { COLLECTED_GOOD_IDS } from './collectors/index.js';
+import { seatFleetReserve } from './craft.js';
+import { SHOES_STOCK_UNITS } from './craft-plans.js';
 import { FOOD_COMFORT_UNITS_PER_SETTLER, FOOD_SHORT_UNITS_PER_SETTLER, storedFoodUnits } from './food.js';
 import type { SeatSupply } from './supply.js';
 
@@ -24,16 +32,14 @@ import type { SeatSupply } from './supply.js';
 // above all, and buys the goods it needs most. The lines are authored.
 
 /** The units a seat keeps of a good no supply line sizes before it sells the rest, by stable content id: a shelf
- *  for each of its tailors and one more, spice for its men's drinks, the wares its homes and people wear out. A
- *  good missing here and without supply lines is never sold, coins among them: they are struck from the gold it
- *  buys dear. */
+ *  for each of its tailors, spice for its men's drinks, the shoes its tailors hold their stock to. A good missing
+ *  here and without supply lines is never sold: crockery and furniture are made of clay and wood it buys dear,
+ *  and coins are struck from gold. */
 const KEPT_UNITS_BY_GOOD_ID: Readonly<Record<string, number>> = {
   leather: 20,
   wool: 20,
   spice: 20,
-  crockery: 20,
-  furniture: 20,
-  shoes: 20,
+  shoes: SHOES_STOCK_UNITS,
   parchment: 20,
 };
 
@@ -41,47 +47,71 @@ const KEPT_UNITS_BY_GOOD_ID: Readonly<Record<string, number>> = {
  *  the walk. The sale runs until the stock is back at the line. */
 const SALE_FROM_UNITS = 10;
 
-/** What a seat's herds bring in with the meat and the wares its workshops made too many of, by stable content id:
- *  while it has too much of one it sells nothing else, since its wood, clay and stone run out. */
-const FIRST_SOLD_GOOD_IDS: readonly string[] = [
-  'leather',
-  'wool',
-  'crockery',
-  'furniture',
-  'shoes',
-  'parchment',
-];
+/** The goods a seat's herds bring in with the meat, and what its tailors make of the leather, by stable content
+ *  id: while it has too much of one it sells nothing else, since they never run out and wood, clay and stone do. */
+const HERD_GOOD_IDS: readonly string[] = ['leather', 'wool', 'shoes', 'parchment'];
 
-/** The raw goods nothing but a deposit yields, by stable content id: a seat out of them leaves its smiths and
- *  coiners idle. */
-const ORE_GOOD_IDS: readonly string[] = ['iron', 'gold'];
+/** The ore nothing but a deposit yields that a seat out of it can arm nobody without, by stable content id. Gold
+ *  is no such need: a mint strikes each unit at once and would keep the seat buying it for good. */
+const ARMS_ORE_GOOD_ID = 'iron';
 
 /** What the seat's markets buy, the first need it has alone: a dear good never comes while the trade value goes
- *  into others. `missing` is a material its sites or an ore its workshops are all but out of, `hungry` food for
+ *  into others. `missing` is a material its sites or the ore its smiths are all but out of, `hungry` food for
  *  its mouths, `useful` the rest: more of these up to comfort, and any other good its workshops run short of. */
 const NEEDS = ['missing', 'hungry', 'useful'] as const;
 type Need = (typeof NEEDS)[number];
 
-/** The seat's reads one pass over its markets takes. */
+/** The open deals a merchant, and the units on sale a carrier, of a market is posted for (authored): a shelf. */
+const DEALS_PER_POST = 10;
+
+/** The merchants a market that can strike no deal keeps (authored): one, who keeps the neighbours company and is
+ *  at his stall when a good comes to spare. */
+const RESTING_MERCHANTS = 1;
+
+/** The seat a market's trade and crew are decided for. */
+export interface TradingSeat {
+  readonly player: number;
+  readonly owned: readonly Entity[];
+  readonly supply: SeatSupply;
+  readonly profile: ComputerProfile;
+}
+
+/** The seat's reads its trade is decided by, taken once per {@link SeatSupply}, so once a decision. */
 interface TradeReads {
   readonly world: World;
   readonly ctx: SystemContext;
   readonly player: number;
   readonly supply: SeatSupply;
+  /** The units of each good it leaves in stock for the ships it lacks. */
+  readonly fleet: ReadonlyMap<number, number>;
+}
+
+const readsBySupply = new WeakMap<SeatSupply, TradeReads>();
+
+function tradeReads(world: World, ctx: SystemContext, seat: TradingSeat): TradeReads {
+  const { player, supply, profile } = seat;
+  let reads = readsBySupply.get(supply);
+  if (reads === undefined) {
+    reads = { world, ctx, player, supply, fleet: seatFleetReserve(world, ctx, player, profile) };
+    readsBySupply.set(supply, reads);
+  }
+  return reads;
 }
 
 const idOf = (ctx: SystemContext, good: number): string =>
   contentIndex(ctx.content).goods.get(good)?.id ?? '';
 
 /** The units of `good` the seat may sell now, negative while it holds less than it keeps; null for a good it
- *  never sells. A good with supply lines is spare past its glut line, once its sites have theirs. */
-function spareUnits({ ctx, supply }: TradeReads, good: number): number | null {
+ *  never sells. A good with supply lines is spare past its glut line, once its sites have theirs. What lies on
+ *  its workshops' input shelves is none to sell: the market could only draw on the stores of what is left. */
+function spareUnits({ ctx, supply, fleet }: TradeReads, good: number): number | null {
   if (isEdibleFoodIn(ctx.content, good)) return null;
+  const held = supply.units(good) - supply.freeUnits(good) + (fleet.get(good) ?? 0);
   const lines = supply.lines(good);
   const surplus = supply.surplus(good);
-  if (lines !== undefined && surplus !== undefined) return surplus - lines.glut;
+  if (lines !== undefined && surplus !== undefined) return surplus - held - lines.glut;
   const kept = KEPT_UNITS_BY_GOOD_ID[idOf(ctx, good)];
-  return kept === undefined ? null : supply.units(good) - kept;
+  return kept === undefined ? null : supply.units(good) - held - kept;
 }
 
 /** The seat's {@link Need} of `good`, or null while it has enough. `held` is whether its market buys it already:
@@ -97,29 +127,24 @@ function needOf(reads: TradeReads, good: number, held: boolean): Need | null {
   const id = idOf(ctx, good);
   const material = COLLECTED_GOOD_IDS.includes(id);
   if (!material && supply.plannedConsumers(good) === 0) return null;
-  if ((material || ORE_GOOD_IDS.includes(id)) && supply.isUnder(good, 'short')) return 'missing';
+  if ((material || id === ARMS_ORE_GOOD_ID) && supply.isUnder(good, 'short')) return 'missing';
   if (material) return held && supply.isUnder(good, 'comfort') ? 'useful' : null;
   return supply.isUnder(good, held ? 'glut' : 'comfort') ? 'useful' : null;
 }
 
 /**
- * The orders that set each of the seat's finished markets among `owned` to sell the seat's spare goods, those of
- * its herds and workshops ({@link FIRST_SOLD_GOOD_IDS}) before any other, and to buy the goods of the first of its
- * {@link NEEDS}. A deal already set is never sent again. The merchants themselves weigh the prices.
+ * The orders that set each of the seat's finished markets among `owned` to sell the seat's spare goods, its
+ * herds' ({@link HERD_GOOD_IDS}) before any other, and to buy the goods of the first of its {@link NEEDS}. A
+ * deal already set is never sent again. The merchants themselves weigh the prices.
  */
-export function marketDealOrders(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  owned: readonly Entity[],
-  supply: SeatSupply,
-): PlayerCommand[] {
+export function marketDealOrders(world: World, ctx: SystemContext, seat: TradingSeat): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
-  const reads: TradeReads = { world, ctx, player, supply };
+  const { owned } = seat;
   for (let i = 0; i < owned.length; i++) {
     const building = owned[i] as Entity;
     const market = marketOf(world, ctx, building);
     if (market === undefined || !isBuilt(world, building)) continue;
+    const reads = tradeReads(world, ctx, seat);
     const dealOf = (good: MarketGood): MarketDeal | undefined => marketDealOf(world, building, good.goodType);
     const needs = new Map(
       market.goods.map((good) => [good, needOf(reads, good.goodType, dealOf(good) === 'buy')]),
@@ -129,8 +154,8 @@ export function marketDealOrders(
       const units = good.sellable && needs.get(good) === null ? spareUnits(reads, good.goodType) : null;
       return units !== null && units > (dealOf(good) === 'sell' ? 0 : SALE_FROM_UNITS);
     });
-    const ahead = spare.filter((good) => FIRST_SOLD_GOOD_IDS.includes(idOf(ctx, good.goodType)));
-    const sold = ahead.length > 0 ? ahead : spare;
+    const herdGoods = spare.filter((good) => HERD_GOOD_IDS.includes(idOf(ctx, good.goodType)));
+    const sold = herdGoods.length > 0 ? herdGoods : spare;
     for (const good of market.goods) {
       const { goodType } = good;
       const need = needs.get(good) ?? null;
@@ -142,6 +167,60 @@ export function marketDealOrders(
     }
   }
   return commands;
+}
+
+/** The people a market employs this decision, or has now. */
+export interface MarketCrew {
+  readonly merchants: number;
+  readonly carriers: number;
+}
+
+/**
+ * The crew `house`, a market of `seat`'s, has work for as its orders stand: a merchant for each
+ * {@link DEALS_PER_POST} deals open to it, units the seat has to spare of the goods on sale or units its trade
+ * value pays for, and a carrier for each as many on sale. A crew `held` beyond that keeps one man over it, so a
+ * unit more or less neither hires nor releases. With no deal open it keeps {@link RESTING_MERCHANTS} alone.
+ */
+export function marketCrew(
+  world: World,
+  ctx: SystemContext,
+  seat: TradingSeat,
+  house: Entity,
+  market: Market,
+  held: MarketCrew,
+): MarketCrew {
+  const reads = tradeReads(world, ctx, seat);
+  const deals = marketDealsOf(world, house);
+  const value = world.tryGet(house, MarketTrade)?.value ?? 0;
+  const glut = (good: MarketGood): number => marketGlutOf(world, seat.player, good.goodType);
+  let onSale = 0;
+  for (const good of dealtGoods(market, deals, 'sell'))
+    if (value + marketSellPrice(good, glut(good)) <= market.purse)
+      onSale += Math.max(0, spareUnits(reads, good.goodType) ?? 0);
+  let payable = 0;
+  for (const good of dealtGoods(market, deals, 'buy'))
+    payable = Math.max(payable, Math.floor(value / marketBuyPrice(market, good, glut(good))));
+  const open = Math.max(onSale, payable);
+  if (open === 0) return { merchants: RESTING_MERCHANTS, carriers: 0 };
+  const posts = (units: number, now: number): number => {
+    const called = Math.ceil(units / DEALS_PER_POST);
+    return Math.max(called, Math.min(now, called + 1));
+  };
+  return {
+    merchants: posts(open, held.merchants),
+    carriers: onSale === 0 ? 0 : posts(onSale, held.carriers),
+  };
+}
+
+/** Whether `player`'s nation may raise a house that runs a market. */
+function mayRaiseMarket(world: World, ctx: SystemContext, player: number): boolean {
+  const nation = seatNation(world, player);
+  return (
+    nation !== undefined &&
+    ctx.content.buildings.some(
+      (type) => type.market !== undefined && typeAllowed(world, ctx, player, nation, 'house', type.typeId),
+    )
+  );
 }
 
 function mayLeaveTrading(world: World, ctx: SystemContext, player: number, e: Entity): boolean {
@@ -157,7 +236,8 @@ function mayLeaveTrading(world: World, ctx: SystemContext, player: number, e: En
 /**
  * The seat's men of the merchant's trade with no stall and no route, as a razed market leaves them, sent back to
  * the builders: the allocator counts every trader as spoken for, since a colony's plies its route without a
- * workplace. A man whose trade a script fixes, or one of a seat that could make no other merchant, keeps it.
+ * workplace. A man whose trade a script fixes, one of a seat that could make no other merchant, or of a nation
+ * without markets, whom his map gave the trade, keeps it.
  */
 export function releasedMerchants(
   world: World,
@@ -165,7 +245,7 @@ export function releasedMerchants(
   player: number,
   builderJob: number | null,
 ): PlayerCommand[] {
-  if (builderJob === null) return [];
+  if (builderJob === null || !mayRaiseMarket(world, ctx, player)) return [];
   const colonyTraders = new Set(
     seatColonies(world, player).flatMap(({ route, relief }) => [route?.trader, relief?.trader]),
   );

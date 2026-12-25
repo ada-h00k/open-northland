@@ -1,6 +1,5 @@
 export {
   fullPurchaseShelves,
-  marketAtRest,
   marketHasDeal,
   marketPurseFull,
   strikeMarketDeal,

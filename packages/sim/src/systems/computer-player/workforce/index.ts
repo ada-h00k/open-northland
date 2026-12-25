@@ -410,7 +410,7 @@ function runWorkforce(
     ...trainGarrison(world, ctx, player, force, soldiers, arms, profile),
     ...tuneCraftCounters(world, ctx, player, supply, profile, apprentices),
     ...gated.schooling.teachMethods(),
-    ...marketDealOrders(world, ctx, player, owned, supply),
+    ...marketDealOrders(world, ctx, seat),
     ...releasedMerchants(world, ctx, player, builderJob),
     ...assignHaulingCarts(world, ctx, player),
   ];
