@@ -1,7 +1,8 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import { type ContentSet, hexDistanceBetween, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import type { EconomicSide } from '../../../../../src/components/index.js';
 import { Simulation } from '../../../../../src/index.js';
+import { OUTSKIRTS_GAP_NODES } from '../../../../../src/systems/computer-player/build-order/ground/placement.js';
 import { type BuildOrderEntry, buildOrderModule } from '../../../../../src/systems/computer-player/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
@@ -124,5 +125,68 @@ describe('a building that asks for the outskirts', () => {
     const sides = [1, -1] as const;
     expect(sides.map((side) => sideTaken(side, false))).toContain(1);
     expect(sides.map((side) => sideTaken(side, true))).toEqual([-1, -1]);
+  });
+});
+
+describe('a hunters’ house on the outskirts', () => {
+  const MAP_CELLS = 100;
+  const BASE = { x: 100, y: 100 };
+  const MILL = 'work_mill_00';
+  const GAME = 21;
+  /** Nearer the base than the gap, so the spots beside the base lie on the house's ground. */
+  const HOUSE_OFF_BASE = 12;
+
+  /** The shared content whose mill draws game, as a hunters' house does. */
+  function millDrawsGame(): ContentSet {
+    const content = aiContent();
+    const game = {
+      good: GAME,
+      tribes: [VIKING],
+      ticksPerAnimal: 1,
+      waitingPerHunter: 1,
+      hunterSharePct: [100],
+    };
+    // Not parsed again: the placement alone is asked for, and a mill keeps no game.
+    return { ...content, buildings: content.buildings.map((b) => (b.id === MILL ? { ...b, game } : b)) };
+  }
+
+  /** Where the seat raises `entry` next, with `placed` standing beside its base. */
+  function next(
+    content: ContentSet,
+    entry: BuildOrderEntry,
+    placed: readonly { type: number; x: number; y: number }[] = [],
+  ): { x: number; y: number } {
+    const sim = new Simulation({ seed: 1, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
+    sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [VIKING] });
+    for (const { type, x, y } of [{ type: HQ_TYPE, ...BASE }, ...placed])
+      sim.enqueueSetup({ kind: 'placeBuilding', ...placing(content, type, VIKING), x, y, owner: SEAT });
+    makeAiSeat(sim, SEAT, { houseBuild: false });
+    seatEconomy(sim, 'standard', []);
+    sim.step();
+    const ctx = { ...contextOf(sim), content };
+    const command = buildOrderModule(oneLine([entry])).run(sim.world, ctx, SEAT)[0];
+    if (command?.kind !== 'placeBuilding') throw new Error('no spot found');
+    return { x: command.x, y: command.y };
+  }
+
+  const gap = (a: { x: number; y: number }, b: { x: number; y: number }): number =>
+    hexDistanceBetween(a.x, a.y, b.x, b.y);
+
+  it('stands a gap away from every building, where any other goes up beside the base', () => {
+    const content = millDrawsGame();
+    const mill: BuildOrderEntry = { kind: 'place', building: MILL, count: 1 };
+    expect(gap(next(content, mill), BASE)).toBeLessThan(OUTSKIRTS_GAP_NODES);
+    expect(gap(next(content, { ...mill, outskirts: true }), BASE)).toBeGreaterThanOrEqual(
+      OUTSKIRTS_GAP_NODES,
+    );
+  });
+
+  it('keeps the seat’s later buildings off its ground', () => {
+    const drawsGame = millDrawsGame();
+    const millType = drawsGame.buildings.find((b) => b.id === MILL)?.typeId;
+    if (millType === undefined) throw new Error('the content has no mill');
+    const house = { type: millType, x: BASE.x - HOUSE_OFF_BASE, y: BASE.y };
+    expect(gap(next(aiContent(), HOME, [house]), house)).toBeLessThan(OUTSKIRTS_GAP_NODES);
+    expect(gap(next(drawsGame, HOME, [house]), house)).toBeGreaterThanOrEqual(OUTSKIRTS_GAP_NODES);
   });
 });

@@ -1,4 +1,10 @@
-import { BUILDING_KIND, type BuildingType, type ContentSet, footprintCellDx } from '@open-northland/data';
+import {
+  BUILDING_KIND,
+  type BuildingType,
+  type ContentSet,
+  footprintCellDx,
+  hexDistanceBetween,
+} from '@open-northland/data';
 import { Building } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
@@ -14,6 +20,7 @@ import { houseFootprintOf } from '../../../footprint/geometry.js';
 import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.js';
 import { typeAllowed } from '../../../progression/index.js';
 import { placingHouse } from '../../../readviews/index.js';
+import { buildingSectors } from '../../../wildlife/building-sectors.js';
 import { clearGroundPct } from '../../../wildlife/trail-survey.js';
 import { seatBaseLand } from '../../base.js';
 import { technologyReach } from '../../technology/reach.js';
@@ -207,16 +214,51 @@ function roomPenalty(
   };
 }
 
+/** How far (map points, between anchors) an `outskirts` building keeps from every other, and the seat's later
+ *  buildings from it (authored): about a house's width of open ground between the two. */
+export const OUTSKIRTS_GAP_NODES = 16;
+/** The rings an `outskirts` spot pays for each map point it lacks of that gap (authored): more than the rings
+ *  it takes to walk out of the town. */
+const OUTSKIRTS_SHORTFALL_RINGS = 3;
+/** The rings any other building's spot pays inside the gap of one of the seat's hunters' houses (authored): the
+ *  town grows to its other sides first, and round the house when they are full. */
+const HUNTERS_GROUND_PENALTY_RINGS = 12;
 /** The most rings a spot of an `outskirts` entry costs, with buildings all over the ground around it
  *  (authored). */
 const TOWN_ROUND_MAX_RINGS = 60;
 
-/** The cost in rings of an `outskirts` entry's spot: {@link TOWN_ROUND_MAX_RINGS} by the share of the ground
- *  its hunters would look for game on that lies among buildings. Null for any other entry. */
+/** The cost in rings of an `outskirts` entry's spot: what it lacks of {@link OUTSKIRTS_GAP_NODES}, and
+ *  {@link TOWN_ROUND_MAX_RINGS} by the share of the ground its hunters would look for game on that lies among
+ *  buildings. Null for any other entry. */
 function townPenalty({ world, terrain }: SiteSearch, entry: PlaceEntry): SpotCost | null {
   if (entry.outskirts !== true) return null;
+  const sectors = buildingSectors(world, terrain);
+  return (x, y) => {
+    const gap = sectors.nearestWithin(x, y, OUTSKIRTS_GAP_NODES) ?? OUTSKIRTS_GAP_NODES;
+    const built = PERCENT - clearGroundPct(world, terrain, x, y);
+    return (
+      OUTSKIRTS_SHORTFALL_RINGS * (OUTSKIRTS_GAP_NODES - gap) +
+      Math.ceil((TOWN_ROUND_MAX_RINGS * built) / PERCENT)
+    );
+  };
+}
+
+/** The cost in rings of building on the ground beside the seat's hunters' houses. Null for a seat with none
+ *  and for a hunters' house itself, which pays for every building beside it. */
+function huntersGroundPenalty({ world, ctx, owned }: SiteSearch, type: BuildingType): SpotCost | null {
+  if (type.game !== undefined) return null;
+  const { buildings } = contentIndex(ctx.content);
+  const houses: HalfCellNode[] = [];
+  for (const e of owned) {
+    if (buildings.get(world.get(e, Building).buildingType)?.game === undefined) continue;
+    const node = anchorNodeOf(world, e);
+    if (node !== null) houses.push(node);
+  }
+  if (houses.length === 0) return null;
   return (x, y) =>
-    Math.ceil((TOWN_ROUND_MAX_RINGS * (PERCENT - clearGroundPct(world, terrain, x, y))) / PERCENT);
+    houses.some((h) => hexDistanceBetween(h.hx, h.hy, x, y) < OUTSKIRTS_GAP_NODES)
+      ? HUNTERS_GROUND_PENALTY_RINGS
+      : 0;
 }
 
 /** What a spot's ground must be: anything, sowable under the whole footprint, or with free sowable ground
@@ -257,7 +299,8 @@ export function footprintOnGrass(
  * seat's field farms and takes a spot near one only when nothing else is left ({@link homeFarSide}); a
  * deposit-pulled spot pays {@link FARM_ROOM_RESOURCE_PENALTY_RINGS} beside a farm. A `room` entry's spot
  * pays for the free ground it lacks around it ({@link roomPenalty}), an `outskirts` entry's for the buildings
- * on the ground around it ({@link townPenalty}).
+ * near it and on the ground around it ({@link townPenalty}), any other's for the ground beside a hunters' house
+ * ({@link huntersGroundPenalty}).
  *
  * An affinity pull that finds nothing yields to the same search from `anchor` (authored): a
  * settlement wider than the fan keeps room on its far side that the pulled centre never reaches, and a
@@ -303,8 +346,8 @@ export function placementSpot(
 interface SpotRules {
   readonly type: BuildingType;
   readonly acceptor: SpotAcceptor;
-  /** The pull toward the anchor and off the ground beside a farm ({@link anchorPull}), and between
-   *  several affinities ({@link pullSpread}). */
+  /** The pull toward the anchor and off the ground beside a farm ({@link anchorPull}), between several
+   *  affinities ({@link pullSpread}) and off the hunters' ground ({@link huntersGroundPenalty}). */
   readonly pull: SpotCost;
   /** The {@link roomPenalty} or {@link townPenalty}, which only an accepted spot may be asked for. */
   readonly room: SpotCost | null;
@@ -354,11 +397,13 @@ function boundedSpot(
   if (kept !== null && type.id === BAKERY_MILL)
     centre = { hx: (centre.hx + kept.spot.hx) >> 1, hy: (centre.hy + kept.spot.hy) >> 1 };
   const offAnchor = anchorPull(anchor, tuning.hqPullDivisorNodes, deposit ? farms : []);
-  const offPulls = pullSpread(centre, target.pulls);
+  const costs = [offAnchor, pullSpread(centre, target.pulls), huntersGroundPenalty(search, type)].filter(
+    (cost) => cost !== null,
+  );
   const rules: SpotRules = {
     type,
     acceptor,
-    pull: offPulls === null ? offAnchor : (x, y) => offAnchor(x, y) + offPulls(x, y),
+    pull: summed(costs),
     room: roomPenalty(search, type, entry) ?? townPenalty(search, entry),
     walkable: baseWalkTest(world, ctx, terrain, player),
   };
@@ -468,6 +513,14 @@ function keptBakeryGround(search: SiteSearch, type: BuildingType): KeptGround | 
   }
   bySeat.set(player, { tick: ctx.tick, owned, kept });
   return kept;
+}
+
+function summed(costs: readonly SpotCost[]): SpotCost {
+  return (x, y) => {
+    let sum = 0;
+    for (let i = 0; i < costs.length; i++) sum += costs[i]?.(x, y) ?? 0;
+    return sum;
+  };
 }
 
 function bothBounds(a: SpotBound, b: SpotBound): SpotBound {

@@ -49,6 +49,22 @@ export class BuildingSectors {
 
   /** Whether a player's building stands within `radius` map points of `(x, y)`. */
   anyWithin(x: number, y: number, radius: number): boolean {
+    return this.someWithin(x, y, radius, () => true);
+  }
+
+  /** How far (map points) the player's building nearest to `(x, y)` stands, or null with none within
+   *  `radius`. */
+  nearestWithin(x: number, y: number, radius: number): number | null {
+    let nearest: number | null = null;
+    this.someWithin(x, y, radius, (distance) => {
+      if (nearest === null || distance < nearest) nearest = distance;
+      return false;
+    });
+    return nearest;
+  }
+
+  /** Whether `found` takes the distance of one of the buildings within `radius`, the rest left unread. */
+  private someWithin(x: number, y: number, radius: number, found: (distance: number) => boolean): boolean {
     const firstX = Math.max(0, Math.floor((x - radius) / HABITAT_SECTOR_SIZE));
     const firstY = Math.max(0, Math.floor((y - radius) / HABITAT_SECTOR_SIZE));
     const lastX = Math.min(this.columns - 1, Math.floor((x + radius) / HABITAT_SECTOR_SIZE));
@@ -59,7 +75,9 @@ export class BuildingSectors {
         if (standing === undefined) continue;
         for (const b of standing) {
           const at = this.placed.get(b);
-          if (at !== undefined && hexDistanceBetween(at.x, at.y, x, y) <= radius) return true;
+          if (at === undefined) continue;
+          const distance = hexDistanceBetween(at.x, at.y, x, y);
+          if (distance <= radius && found(distance)) return true;
         }
       }
     }
