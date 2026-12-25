@@ -13,7 +13,7 @@ import { livestockGoodOfTribe } from '../../readviews/index.js';
 import { forEachBuildingNear } from '../../spatial/buildings.js';
 import { playerSawNode, playerSeesNode } from '../../vision/gates.js';
 import { seatBaseOf } from '../base.js';
-import { HERD_PAIR, seatKeepsSpeciesTribe, seatNation } from '../herd.js';
+import { HERD_PAIR, seatKeepsAnimal, seatKeepsSpeciesTribe, seatNation } from '../herd.js';
 import { type ScoutDanger, scoutDanger } from './danger.js';
 import { scoutLostZones } from './lost-zones.js';
 
@@ -114,6 +114,7 @@ export function nextLivestockCatch(
     const node = anchorNodeOf(world, e);
     if (node === null || !terrain.inBounds(node.hx, node.hy)) continue;
     if (!playerSeesNode(ctx.fog, player, node.hx, node.hy)) continue;
+    if (!seatKeepsAnimal(world, ctx, player, e)) continue;
     const distance = reach(node);
     if (distance > SCOUT_CATCH_RADIUS_NODES) continue;
     const lacked = lacks(speciesGoodOf(world, ctx, e));

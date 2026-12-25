@@ -23,15 +23,16 @@ import { mixedHerdOf } from '../../livestock/index.js';
 import { settlerMeetsNeed, typeAllowed } from '../../progression/index.js';
 import { needSubjectOf } from '../../progression/need-subject.js';
 import { productionBonusTenthsOf, soldierDrillLimitOf } from '../../readviews/index.js';
-import { billTablesOf, isCarrierJob } from '../../stores/index.js';
-import { militaryWaits, seatArchetype, seatHasSide } from '../build-order/order/seat-order.js';
+import { billTablesOf } from '../../stores/index.js';
+import { militaryWaits, seatArchetype } from '../build-order/order/seat-order.js';
 import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
-import { seatHerdKept, seatNation } from '../herd.js';
+import { seatClothSource, seatLivesOffHuts, seatNation } from '../herd.js';
 import { type JoineryRole, joineryRoles } from '../joinery-role.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
 import { bareSoldiersOf } from '../military/fit.js';
 import { seatNeedsShips } from '../sea-route.js';
+import { seatHasSide } from '../seat-side.js';
 import { seatRaisesStormHouse } from '../storm-house.js';
 import { type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 import { type BagUse, bagUseOf } from './bag-users.js';
@@ -81,6 +82,7 @@ import {
   stockSeats,
 } from './craft-stock.js';
 import { abandonedYardOrders, type YardHand } from './craft-yards.js';
+import { isOperatorSlot } from './operator-slot.js';
 import type { SeatSupply, SupplyLine } from './supply.js';
 
 /** The most plentiful seats a short product takes at once ({@link shortFirst}) (authored), so the type's
@@ -95,7 +97,7 @@ const sidePlans = new WeakMap<
 >();
 
 /** The craft plans `player`'s seat works: its difficulty's, with its sides' rows and then the rows of the
- *  livestock it keeps ({@link seatHerdKept}) and of its nation over them. */
+ *  livestock it keeps ({@link seatClothSource}) and of its nation over them. */
 export function seatCraftPlans(
   world: World,
   ctx: SystemContext,
@@ -103,7 +105,7 @@ export function seatCraftPlans(
   profile: ComputerProfile,
 ): Readonly<Record<string, CraftPlan>> {
   const held = SIDE_CRAFT_PLANS.find(([side]) => seatHasSide(world, player, side));
-  const herd = seatHerdKept(world, ctx, player);
+  const herd = seatClothSource(world, ctx, player);
   const island = seatArchetype(world, player) === 'islands';
   const traits = nationCraftTraits(world, ctx, player, profile);
   if (held === undefined && !island && traits.length === 0 && (herd === 'both' || herd === 'none'))
@@ -153,6 +155,7 @@ function nationCraftTraits(
   if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
     traits.push('crossbow');
   if (seatRaisesStormHouse(world, ctx, player, profile)) traits.push('storm');
+  if (seatLivesOffHuts(world, ctx, player)) traits.push('hunterHuts');
   return traits;
 }
 
@@ -332,11 +335,11 @@ function seatCrews(
     const assignment = world.tryGet(e, JobAssignment);
     if (assignment === undefined) continue;
     const job = world.get(e, Settler).jobType;
-    if (job === null || isCarrierJob(ctx, job) || index.harvestJobs.has(job)) continue;
+    if (job === null) continue;
     const { workplace } = assignment;
     const building = world.tryGet(workplace, Building);
     const type = building === undefined ? undefined : index.buildings.get(building.buildingType);
-    if (type === undefined) continue;
+    if (type === undefined || !isOperatorSlot(ctx, type, job)) continue;
     const plan = planOf(workplace, type);
     if (plan === undefined) {
       unplanned.push(type);

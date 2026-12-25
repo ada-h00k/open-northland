@@ -5,7 +5,7 @@ import type { Entity } from '../../../../ecs/world.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import { needSubjectOf, settlerMeetsNeed } from '../../../progression/index.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
-import { isCarrierJob } from '../../../stores/workplace.js';
+import { isOperatorSlot } from '../../workforce/operator-slot.js';
 import { fullCrew } from '../../workforce/staffing-rows.js';
 import type { ColonyEnv } from '../env.js';
 
@@ -23,14 +23,13 @@ export interface WorkshopSeat {
  *  stays open. */
 export function openCraftSeats(env: ColonyEnv, buildings: readonly Entity[]): WorkshopSeat[] {
   const { world, ctx, seat } = env;
-  const index = contentIndex(ctx.content);
   const seats: WorkshopSeat[] = [];
   for (const building of buildings) {
     const type = workshopType(env, building);
     if (type === undefined || !isBuilt(world, building)) continue;
     const staff = assignedWorkers(world, building);
     for (const { jobType: job, count } of type.workers) {
-      if (isCarrierJob(ctx, job) || index.harvestJobs.has(job)) continue;
+      if (!isOperatorSlot(ctx, type, job)) continue;
       const held = staff.filter((e) => world.get(e, Settler).jobType === job).length;
       const want = Math.min(count, fullCrew(world, ctx, seat, type, 'colony'));
       for (let i = held; i < want; i++) seats.push({ building, job });

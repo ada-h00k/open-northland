@@ -19,10 +19,11 @@ import type { SystemContext } from '../../../context.js';
 import { ANCHOR_ONLY, houseFootprintOf, translatedCells } from '../../../footprint/geometry.js';
 import { placingHouse } from '../../../readviews/index.js';
 import { seatBaseLand } from '../../base.js';
+import { seatHasSide } from '../../seat-side.js';
 import type { SeatGround } from '../decision.js';
 import { HOUSING_HOMES_CAP } from '../order/default-order.js';
 import { FIT_PER_HOME, overflowBuildReachNodes, STALLED_PLACEMENT_RETRY_DECISIONS } from '../order/limits.js';
-import { seatHasSide, seatTuning } from '../order/seat-order.js';
+import { seatTuning } from '../order/seat-order.js';
 import { seatSpotAcceptor } from './plots.js';
 import { buildReach } from './reach.js';
 

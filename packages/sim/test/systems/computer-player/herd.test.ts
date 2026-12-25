@@ -1,10 +1,15 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Livestock, Owner } from '../../../src/components/index.js';
+import { type EconomicSide, Livestock, Owner } from '../../../src/components/index.js';
 import type { Simulation } from '../../../src/index.js';
 import { positionOfNode } from '../../../src/index.js';
+import {
+  ANIMAL_FARM,
+  EARLY_SECOND_TAILOR,
+} from '../../../src/systems/computer-player/build-order/order/default-order.js';
 import { AI_PROFILES } from '../../../src/systems/computer-player/difficulty.js';
-import { DEFAULT_BUILD_ORDER } from '../../../src/systems/computer-player/index.js';
+import { seatHerdKept } from '../../../src/systems/computer-player/herd.js';
+import { type BuildOrderEntry, DEFAULT_BUILD_ORDER } from '../../../src/systems/computer-player/index.js';
 import { seatCraftPlans } from '../../../src/systems/computer-player/workforce/craft.js';
 import type { StockCraftPlan } from '../../../src/systems/computer-player/workforce/craft-stock.js';
 import { placing } from '../../fixtures/buildings.js';
@@ -14,8 +19,10 @@ import {
   ANIMAL_FARM_TYPE,
   aiSim,
   BUILDER,
+  COW_TRIBE,
   ctxOf,
   husbandryContent,
+  LEATHER,
   placeAnimal,
   placeHq,
   SEAT,
@@ -23,6 +30,7 @@ import {
   spawnMen,
   stepStatus,
   VIKING,
+  WOOL,
 } from './support.js';
 
 /** The sheep's animal tribe this file adds beside the fixture's cow. */
@@ -126,5 +134,74 @@ describe('the livestock a computer seat keeps', () => {
     placeSheep(sim, 6, 4, SEAT);
     placeSheep(sim, 7, 4, SEAT);
     holds();
+  });
+});
+
+describe('a computer seat living off hunters’ huts', () => {
+  const HUT_TYPE = 61;
+  const TAILOR_TYPE = 62;
+  const GAME = {
+    good: LEATHER,
+    tribes: [COW_TRIBE],
+    ticksPerAnimal: 3600,
+    waitingPerHunter: 2,
+    hunterSharePct: [100],
+  };
+
+  function hutSeat(side: EconomicSide) {
+    const base = herdContent();
+    const hut = {
+      typeId: HUT_TYPE,
+      id: 'work_hunter_hut',
+      kind: 'workplace',
+      game: GAME,
+      stock: [{ goodType: LEATHER, capacity: 5 }],
+      recipes: [
+        { inputs: [{ goodType: LEATHER, amount: 1 }], outputs: [{ goodType: WOOL, amount: 1 }], ticks: 100 },
+      ],
+    };
+    const tailor = { typeId: TAILOR_TYPE, id: 'work_tailor_00', kind: 'workplace' };
+    const content = parseContentSet(withLooks({ ...base, buildings: [...base.buildings, hut, tailor] }));
+    const sim = farmSeat(content).sim;
+    seatEconomy(sim, 'standard', [side]);
+    const ctx = ctxFor(sim, content);
+    const skips = (step: BuildOrderEntry) => stepStatus(sim, step, ctx) === 'skip';
+    return {
+      sim,
+      herd: () => seatHerdKept(sim.world, ctx, SEAT),
+      raisesFarm: () => !skips({ ...ANIMAL_FARM, count: 2 }),
+      raisesTailor: () => !skips(EARLY_SECOND_TAILOR),
+      plans: () => seatCraftPlans(sim.world, ctx, SEAT, AI_PROFILES.hard),
+    };
+  }
+
+  const claimBoth = (sim: Simulation): void => {
+    placeAnimal(sim, 4, 4, SEAT);
+    placeAnimal(sim, 5, 4, SEAT);
+    placeSheep(sim, 6, 4, SEAT);
+    placeSheep(sim, 7, 4, SEAT);
+  };
+
+  it('raises no animal farm where it has iron, whatever stock it owns, and sews leather', () => {
+    const { sim, herd, raisesFarm, raisesTailor } = hutSeat('ironArms');
+    claimBoth(sim);
+    expect(herd()).toBe('none');
+    expect(raisesFarm()).toBe(false);
+    expect(raisesTailor()).toBe(true);
+  });
+
+  it('keeps sheep alone, for the wool of its tunics, where it lacks iron', () => {
+    const { sim, herd, raisesFarm, raisesTailor, plans } = hutSeat('naturalArms');
+    placeAnimal(sim, 4, 4, SEAT);
+    placeAnimal(sim, 5, 4, SEAT);
+    expect(herd()).toBe('none');
+    expect(raisesFarm()).toBe(false);
+    expect(raisesTailor()).toBe(true);
+    expect((plans().work_tailor_01 as StockCraftPlan).wants[0]?.goods).toEqual(['armor_leather']);
+    placeSheep(sim, 6, 4, SEAT);
+    placeSheep(sim, 7, 4, SEAT);
+    expect(raisesFarm()).toBe(true);
+    expect(plans().work_animal_farm).toEqual({ seats: [['sheep']] });
+    expect((plans().work_tailor_01 as StockCraftPlan).wants[0]?.goods).toEqual(['armor_wool']);
   });
 });

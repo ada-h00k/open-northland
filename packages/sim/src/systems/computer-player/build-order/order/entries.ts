@@ -58,8 +58,9 @@ export interface DefenceWants {
 }
 
 /** What an `onlyWhen` step is skipped without: a need of ships, for a rival over the sea or a colony kept
- *  (`../../sea-route.ts`), or a pair of either livestock species (`../../herd.ts`). */
-type SeatCondition = 'needsShips' | 'livestock';
+ *  (`../../sea-route.ts`), a pair of either livestock species, or wool or leather for its tailors, a hunters'
+ *  house's included (`../../herd.ts`). */
+type SeatCondition = 'needsShips' | 'livestock' | 'cloth';
 
 export type BuildOrderEntry =
   /** Place `count` buildings of the stable content id. */
@@ -94,6 +95,9 @@ export type BuildOrderEntry =
       /** The buildings that later stand beside this one: the spot is scored by the free ground around it
        *  against their footprints (`../ground/placement.ts`). */
       readonly room?: readonly string[];
+      /** The spot is scored by how clear of buildings the ground around it is, where the hunters of a
+       *  hunters' house look for game (`../ground/placement.ts`). */
+      readonly outskirts?: true;
       /** Searches as a home does, on the far side of the base from the field farms. */
       readonly amongHomes?: true;
       /** Takes an earned workshop's turn while no food turn waits (`../turns.ts`). */

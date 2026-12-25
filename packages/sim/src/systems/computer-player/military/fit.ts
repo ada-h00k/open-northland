@@ -6,7 +6,8 @@ import { towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { armorGoodsByProtection, isFighter, mayChangeEquipSlot } from '../../readviews/index.js';
-import { seatHasSide } from '../build-order/order/seat-order.js';
+import { seatHasSide } from '../seat-side.js';
+
 import { seatArmsStock } from './outfit.js';
 import { isLiveFighter } from './points.js';
 

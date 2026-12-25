@@ -731,7 +731,9 @@ export type NationCraftTrait =
   /** It may make crossbows. */
   | 'crossbow'
   /** It may raise the pyramid (`seatRaisesStormHouse`). */
-  | 'storm';
+  | 'storm'
+  /** It lives off hunters' houses (`../herd.ts`). */
+  | 'hunterHuts';
 
 /** The rows over a seat's plans by each {@link NationCraftTrait} of its nation. A row its difficulty plans
  *  for itself stays. */
@@ -750,6 +752,8 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
     work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
     work_druid_01: druidHut(undefined, STORM_OIL),
   },
+  // Its leather comes from the huts, so its breeders raise sheep alone.
+  hunterHuts: { work_animal_farm: { seats: [['sheep']] } },
 };
 
 /** The sides whose rows lie over a seat's difficulty plans, and those rows. */

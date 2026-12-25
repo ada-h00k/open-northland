@@ -3,16 +3,19 @@ import { contentIndex } from '../../../../core/content-index.js';
 import type { World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
-import { seatNation } from '../../herd.js';
+import { HUNTER_HUT, seatNation } from '../../herd.js';
 import {
   AFTER_FIRST_FOOD_AND_ARMS,
   AFTER_FOOD_AND_ARMS,
+  ANIMAL_FARM,
   druidHuts,
   FIRST_MINT,
   FOURTH_DRUID_HUTS,
   GOLD_GATHERER,
   HANDCART_JOINERY,
   laterBrewery,
+  SECOND_ANIMAL_FARM,
+  SECOND_ANIMAL_FARM_WELL,
   SECOND_BAKERY,
   SECOND_BREWERY,
   TEMPLE,
@@ -160,6 +163,19 @@ export const BAZAAR: BuildOrderEntry = {
   yieldsRoom: true,
 };
 
+/** Hunters' houses up to `count`: game, and so meat and leather, without a herd or its wheat. They stand on
+ *  the outskirts, where the game keeps coming at its full pace. */
+function hunterHuts(count: number): BuildOrderEntry {
+  return {
+    kind: 'place',
+    building: HUNTER_HUT,
+    count,
+    outskirts: true,
+    aheadOfCrews: true,
+    lockPasses: true,
+  };
+}
+
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 
 /**
@@ -169,10 +185,14 @@ const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   // The berserker's brew arms its many men in close combat.
   viking: { raises: [HEALING_AHEAD_OF_COINS] },
-  // The smiths' nation, brewing mead and beer.
+  // The smiths' nation, brewing mead and beer. Owner ruling: it lives off its hunters' huts, with one animal
+  // farm, for sheep, where it lacks the iron to dress its army in (`../../herd.ts`).
   frank: {
     raises: [{ line: 'weapons', aheadOf: 'clothing', onSide: 'ironArms' }],
-    swaps: new Map([
+    swaps: new Map<BuildOrderEntry, readonly BuildOrderEntry[]>([
+      [ANIMAL_FARM, [hunterHuts(1), hunterHuts(2), ANIMAL_FARM]],
+      [SECOND_ANIMAL_FARM, []],
+      [SECOND_ANIMAL_FARM_WELL, []],
       [SECOND_BREWERY, [laterBrewery(2, SETTLERS_PER_FRANKISH_BREWERY)]],
       [THIRD_BREWERY, [laterBrewery(3, 2 * SETTLERS_PER_FRANKISH_BREWERY)]],
     ]),

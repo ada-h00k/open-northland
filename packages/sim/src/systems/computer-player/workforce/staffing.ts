@@ -26,6 +26,7 @@ import type { Promotions } from '../technology/promotion.js';
 import { technologyTable } from '../technology/requirements.js';
 import type { Schooling } from '../technology/schooling.js';
 import { inFoodChain } from './food.js';
+import { isOperatorSlot } from './operator-slot.js';
 import { buildingStaffing, type HeldStaff, LATE_GAME_CIVILIANS, type SeatStaffing } from './staffing-plan.js';
 import type { BuildingStaffing } from './staffing-rows.js';
 import { incrementStaffing, type StaffingTally } from './tally.js';
@@ -155,7 +156,7 @@ export function staffBuildings(
     if (!isBuilt(world, building)) continue;
     const type = index.buildings.get(world.get(building, Building).buildingType);
     if (type === undefined || (tier === 'food' && !firstHandFed(ctx, type))) continue;
-    const heldBefore = heldAt(ctx, tally, building);
+    const heldBefore = heldAt(ctx, tally, building, type);
     let staffing = buildingStaffing(world, ctx, seat, building, type, heldBefore);
     if (staffing === null) continue;
     // The craft slots fill first: a workshop's carriers wait for its craftsman (`buildingStaffing`), so
@@ -163,7 +164,7 @@ export function staffBuildings(
     for (let pass = 0; pass < 2; pass++) {
       const helpers = pass === 1;
       if (helpers && heldBefore.operators === 0) {
-        const held = heldAt(ctx, tally, building);
+        const held = heldAt(ctx, tally, building, type);
         if (held.operators > 0)
           staffing = buildingStaffing(world, ctx, seat, building, type, held) ?? staffing;
       }
@@ -172,7 +173,7 @@ export function staffBuildings(
         const slot = type.workers[k];
         if (slot === undefined) continue;
         const carrier = isCarrierJob(ctx, slot.jobType);
-        if (!carrier && index.harvestJobs.has(slot.jobType)) continue;
+        if (!carrier && !isOperatorSlot(ctx, type, slot.jobType)) continue;
         if (carrier !== helpers) continue;
         if (type.kind !== 'workplace' && !carrier) continue; // a store or a barracks staffs transport only
         const want = Math.min(slot.count, carrier ? wants.carriers : wants.operators);
@@ -235,7 +236,7 @@ export function staffGivenCraftsmen(
     const type = index.buildings.get(world.get(building, Building).buildingType);
     if (type?.kind !== 'workplace' || !isBuilt(world, building)) continue;
     for (const slot of type.workers) {
-      if (!isOperatorJob(ctx, slot.jobType)) continue;
+      if (!isOperatorSlot(ctx, type, slot.jobType)) continue;
       const given = (e: Entity): boolean =>
         world.get(e, Settler).jobType === slot.jobType && !seatKnowsJob(world, ctx, seat, e, slot.jobType);
       for (let held = tally.get(building)?.get(slot.jobType) ?? 0; held < slot.count; held++) {
@@ -309,13 +310,8 @@ function tierWants(
   }
 }
 
-/** Whether `job` is an operator trade: neither a transport carrier nor a flag gatherer. */
-function isOperatorJob(ctx: SystemContext, job: number): boolean {
-  return !isCarrierJob(ctx, job) && !contentIndex(ctx.content).harvestJobs.has(job);
-}
-
-/** Who `building` employs by `tally`. */
-function heldAt(ctx: SystemContext, tally: StaffingTally, building: Entity): HeldStaff {
+/** Who `building` of `type` employs by `tally`. */
+function heldAt(ctx: SystemContext, tally: StaffingTally, building: Entity, type: BuildingType): HeldStaff {
   let operators = 0;
   let carriers = 0;
   const jobs = tally.get(building);
@@ -324,7 +320,7 @@ function heldAt(ctx: SystemContext, tally: StaffingTally, building: Entity): Hel
   for (const job of jobs.keys()) {
     const count = jobs.get(job) ?? 0;
     if (isCarrierJob(ctx, job)) carriers += count;
-    else if (isOperatorJob(ctx, job)) operators += count;
+    else if (isOperatorSlot(ctx, type, job)) operators += count;
   }
   return { operators, carriers };
 }
@@ -370,7 +366,7 @@ export function releaseSurplusOperators(
     seat,
     tally,
     builderJob,
-    (job) => isOperatorJob(ctx, job),
+    (job, type) => isOperatorSlot(ctx, type, job),
     // A store or a barracks staffs transport only, so its hunters, fishers and trainees are not the plan's
     // to release.
     (plan, type) => (type.kind !== 'workplace' ? Number.POSITIVE_INFINITY : mostOperators(plan)),
@@ -401,7 +397,7 @@ function releaseSurplus(
   seat: SeatStaffing,
   tally: StaffingTally,
   builderJob: number | null,
-  role: (job: number) => boolean,
+  role: (job: number, type: BuildingType) => boolean,
   keep: (plan: BuildingStaffing, type: BuildingType) => number,
 ): PlayerCommand[] {
   if (builderJob === null) return [];
@@ -415,7 +411,10 @@ function releaseSurplus(
     const e = settlers[i] as Entity;
     const workplace = world.tryGet(e, JobAssignment)?.workplace;
     const job = world.get(e, Settler).jobType;
-    if (workplace === undefined || job === null || !role(job)) continue;
+    if (workplace === undefined || job === null) continue;
+    const building = world.tryGet(workplace, Building);
+    const type = building === undefined ? undefined : index.buildings.get(building.buildingType);
+    if (type === undefined || !role(job, type)) continue;
     let rows = staffByWorkplace.get(workplace);
     if (rows === undefined) {
       rows = [];
@@ -433,7 +432,7 @@ function releaseSurplus(
     if (!isBuilt(world, workplace)) continue;
     const type = index.buildings.get(world.get(workplace, Building).buildingType);
     if (type === undefined) continue;
-    const plan = buildingStaffing(world, ctx, seat, workplace, type, heldAt(ctx, tally, workplace));
+    const plan = buildingStaffing(world, ctx, seat, workplace, type, heldAt(ctx, tally, workplace, type));
     if (plan === null) continue;
     const byJob = staffByWorkplace.get(workplace) ?? [];
     for (let j = 0; j < byJob.length; j++) {

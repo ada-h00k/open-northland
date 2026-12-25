@@ -414,7 +414,7 @@ export const EARLY_SECOND_TAILOR: BuildOrderEntry = {
     { kind: 'building', id: 'work_animal_farm' },
   ],
   aheadOfCrews: true,
-  onlyWhen: 'livestock',
+  onlyWhen: 'cloth',
 };
 
 /** Owner ruling: a seat dressing its army in tunics runs two upper tailors, two of the four tailors on
@@ -424,6 +424,17 @@ export const SECOND_UPPER_TAILOR: BuildOrderEntry = {
   kind: 'upgrade',
   building: 'work_tailor_01',
   count: 2,
+  onlyWhen: 'cloth',
+};
+
+export const ANIMAL_FARM: BuildOrderEntry = {
+  kind: 'place',
+  building: 'work_animal_farm',
+  count: 1,
+  near: [
+    { kind: 'building', id: 'work_farm_00' },
+    { kind: 'building', id: 'work_well_00' },
+  ],
   onlyWhen: 'livestock',
 };
 
@@ -717,16 +728,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
       steps: [
         GRAIN_FARM,
         // Owner ruling: the animal farm and the tailors wait while the seat owns no pair of sheep or cattle.
-        {
-          kind: 'place',
-          building: 'work_animal_farm',
-          count: 1,
-          near: [
-            { kind: 'building', id: 'work_farm_00' },
-            { kind: 'building', id: 'work_well_00' },
-          ],
-          onlyWhen: 'livestock',
-        },
+        ANIMAL_FARM,
         // Its turn at a free site does not wait for the animal farm to stand: the hunter who earns the breeder
         // earns the sewer too, and his leather boots the seat's first men. Ahead of the farm it cost the seat a
         // tenth of its food at game minute 30 (measured on four maps).
@@ -738,7 +740,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
             { kind: 'building', id: 'work_animal_farm' },
             { kind: 'building', id: 'work_farm_00' },
           ],
-          onlyWhen: 'livestock',
+          onlyWhen: 'cloth',
           firstRank: true,
         },
         // The upper tier wants wool armour, which only a sewer working the lower tier learns to make. A seat
@@ -749,7 +751,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         // and ahead of him it held the first shoes back past game minute 55 on wyspa_egejska.
         wellBeside('work_animal_farm', 3),
         SECOND_UPPER_TAILOR,
-        { kind: 'upgrade', building: 'work_tailor_01', count: 1, onlyWhen: 'livestock' },
+        { kind: 'upgrade', building: 'work_tailor_01', count: 1, onlyWhen: 'cloth' },
         // The second tailor, counted with the upgraded one, so this adds one building: the upper tier
         // outright once the seat sources it (`../supply/direct-tier.ts`), else the small tailor as a
         // shoemaker.
@@ -758,7 +760,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           building: 'work_tailor_00',
           count: 2,
           near: [{ kind: 'building', id: 'work_tailor_01' }],
-          onlyWhen: 'livestock',
+          onlyWhen: 'cloth',
         },
       ],
     },

@@ -13,6 +13,7 @@ import { type ComputerProfile, profileBuildOrder } from '../../difficulty.js';
 import { type GamePhase, gamePhase, minutesToTicks } from '../../game-phase.js';
 import { seatNation } from '../../herd.js';
 import { BARRACKS_LEAD_TICKS, beforeDeadlineLead } from '../../military/deadline.js';
+import { seatHasSide } from '../../seat-side.js';
 import { seatRaisesStormHouse } from '../../storm-house.js';
 import {
   DEFAULT_BUILD_ORDER,
@@ -551,13 +552,6 @@ export function seatArchetype(world: World, player: number): EconomicArchetype |
 /** The seat's archetype tuning; a seat with no strategy decided yet plays the standard one. */
 export function seatTuning(world: World, player: number): ArchetypeTuning {
   return ARCHETYPE_TUNING[seatArchetype(world, player) ?? 'standard'];
-}
-
-/** Whether the seat's economy leans on `side`; false before its strategy is decided. */
-export function seatHasSide(world: World, player: number, side: EconomicSide): boolean {
-  const carrier = aiControlEntity(world, player);
-  const strategy = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy);
-  return strategy?.economy.sides.includes(side) ?? false;
 }
 
 /** Whether `player`'s seat dresses its people from its herd: a tunic side ({@link TUNIC_SIDES}), or a nation

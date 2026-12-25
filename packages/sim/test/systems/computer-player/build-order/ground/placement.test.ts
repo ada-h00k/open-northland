@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { EconomicSide } from '../../../../../src/components/index.js';
 import { Simulation } from '../../../../../src/index.js';
 import { type BuildOrderEntry, buildOrderModule } from '../../../../../src/systems/computer-player/index.js';
+import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import {
   BARRACKS_ZONE,
@@ -12,7 +13,17 @@ import {
   LONG_END,
   stripContent,
 } from '../../../../fixtures/island-strip.js';
-import { FARM_TYPE, HQ_TYPE, makeAiSeat, oneLine, SEAT, seatEconomy, VIKING } from '../../support.js';
+import { grassCellMap } from '../../../../fixtures/terrain.js';
+import {
+  FARM_TYPE,
+  HQ_TYPE,
+  makeAiSeat,
+  oneLine,
+  SEAT,
+  STOCK_TYPE,
+  seatEconomy,
+  VIKING,
+} from '../../support.js';
 
 const HOME: BuildOrderEntry = { kind: 'place', building: 'home_level_00', count: 1 };
 const HELD_BAKERY = {
@@ -78,5 +89,40 @@ describe('the ground a nation keeps for its first bakery', () => {
 
   it('is the plot of the ground plan where the seat has one', () => {
     expect(homeSpot('byzantine', LONG_END, ['noRoom'])).toEqual(homeSpot('viking', LONG_END, ['noRoom']));
+  });
+});
+
+describe('a building that asks for the outskirts', () => {
+  const MAP_CELLS = 100;
+  const BASE = { x: 100, y: 100 };
+  /** How far the town runs from the base, and its houses from each other. */
+  const TOWN_REACH = 60;
+  const HOUSE_STEP = 14;
+
+  /** Which side of the base a seat raises a mill on, its town grown toward `side` alone: 1 the town's. */
+  function sideTaken(side: 1 | -1, outskirts: boolean): number {
+    const content = aiContent();
+    const sim = new Simulation({ seed: 1, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
+    const placeAt = (type: number, x: number, y: number): void =>
+      sim.enqueueSetup({ kind: 'placeBuilding', ...placing(content, type, VIKING), x, y, owner: SEAT });
+    sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [VIKING] });
+    placeAt(HQ_TYPE, BASE.x, BASE.y);
+    for (let out = 2 * HOUSE_STEP; out <= TOWN_REACH; out += HOUSE_STEP)
+      for (let along = -TOWN_REACH; along <= TOWN_REACH; along += HOUSE_STEP)
+        placeAt(STOCK_TYPE, BASE.x + along, BASE.y + side * out);
+    makeAiSeat(sim, SEAT, { houseBuild: false });
+    seatEconomy(sim, 'standard', []);
+    sim.step();
+    const mill: BuildOrderEntry = { kind: 'place', building: 'work_mill_00', count: 1 };
+    const order = oneLine([outskirts ? { ...mill, outskirts } : mill]);
+    const command = buildOrderModule(order).run(sim.world, contextOf(sim), SEAT)[0];
+    if (command?.kind !== 'placeBuilding') throw new Error('no spot found');
+    return Math.sign(command.y - BASE.y) * side;
+  }
+
+  it('turns from the town to the open ground on the base’s other side', () => {
+    const sides = [1, -1] as const;
+    expect(sides.map((side) => sideTaken(side, false))).toContain(1);
+    expect(sides.map((side) => sideTaken(side, true))).toEqual([-1, -1]);
   });
 });

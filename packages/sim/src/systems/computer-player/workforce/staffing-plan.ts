@@ -11,7 +11,6 @@ import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { farmWorkGood } from '../../economy/fields.js';
 import { isBarracksType } from '../../readviews/index.js';
-import { isCarrierJob } from '../../stores/index.js';
 import { seatArchetype, seatDressesFromHerd, seatNationPlay } from '../build-order/order/seat-order.js';
 import { breadChainSupplier } from '../build-order/steps/food-first.js';
 import type { ComputerProfile } from '../difficulty.js';
@@ -20,13 +19,14 @@ import {
   STORE_CARRIERS_FROM_TICKS,
   TRAINING_CARRIERS_FROM_TICKS,
 } from '../game-phase.js';
-import { seatHerdKept } from '../herd.js';
+import { seatClothSource, seatHerdKept } from '../herd.js';
 import { COLLECTED_GOOD_IDS, COLLECTOR_WORKSHOP_BY_GOOD_ID } from './collectors/index.js';
 import { openingRunPending, seatCraftPlans } from './craft.js';
 import { productsOf } from './craft-goods.js';
 import type { CraftPlan } from './craft-plans.js';
 import { FOOD_FIRST_FARMERS } from './food.js';
 import { marketCrew } from './market-deals.js';
+import { isOperatorSlot } from './operator-slot.js';
 import {
   type BuildingStaffing,
   discoveryPending,
@@ -146,7 +146,11 @@ export function buildingStaffing(
       operatorMin: Math.max(plan.operatorMin, FOOD_FIRST_FARMERS.min),
       operatorTarget: Math.max(plan.operatorTarget, FOOD_FIRST_FARMERS.target),
     };
-  if (authored?.herdIndustry === true && seatHerdKept(world, ctx, seat.player) === 'none')
+  const rests = authored?.restsWithout;
+  if (
+    rests !== undefined &&
+    (rests === 'herd' ? seatHerdKept : seatClothSource)(world, ctx, seat.player) === 'none'
+  )
     return withoutCarriers(capOperators(plan, 0));
   if (type.market !== undefined) {
     const now = { merchants: held.operators, carriers: held.carriers };
@@ -236,10 +240,7 @@ function breadSupplyPending(ctx: SystemContext, seat: SeatStaffing, type: Buildi
  * A carrier-only workplace (the well, the hive) has no craft post to wait on.
  */
 function hasCraftPost(ctx: SystemContext, type: BuildingType): boolean {
-  const index = contentIndex(ctx.content);
-  return type.workers.some(
-    (slot) => !isCarrierJob(ctx, slot.jobType) && !index.harvestJobs.has(slot.jobType),
-  );
+  return type.workers.some((slot) => isOperatorSlot(ctx, type, slot.jobType));
 }
 
 function withoutCarriers(plan: BuildingStaffing): BuildingStaffing {

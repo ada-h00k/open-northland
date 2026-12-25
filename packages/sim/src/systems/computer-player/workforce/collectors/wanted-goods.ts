@@ -26,7 +26,6 @@ import { roadConstructionBill, roadPavingGood } from '../../../roads/sites.js';
 import { wantedInputsOf } from '../../../stores/index.js';
 import type { BuildOrder, LineStatuses } from '../../build-order/order/entries.js';
 import { sitePace } from '../../build-order/order/limits.js';
-import { seatHasSide } from '../../build-order/order/seat-order.js';
 import { collectorGoodStocked, collectorGoodsWanted } from '../../build-order/steps/status.js';
 import { type ComputerProfile, computerProfileOf } from '../../difficulty.js';
 import {
@@ -38,6 +37,7 @@ import {
   MID_GAME_FROM_TICKS,
 } from '../../game-phase.js';
 import { MAX_PENDING_ROAD_SITES, ROADS_PAST_SETTLERS } from '../../road-build.js';
+import { seatHasSide } from '../../seat-side.js';
 import type { SeatSupply } from '../supply.js';
 
 /** The goods the gatherers collect from game start, by stable content id (authored). An id absent from

@@ -17,6 +17,7 @@ import { placementProbe } from '../../../footprint/placement/building.js';
 import { placingHouse } from '../../../readviews/index.js';
 import { seatBaseLand } from '../../base.js';
 import { minutesToTicks } from '../../game-phase.js';
+import { seatHasSide } from '../../seat-side.js';
 import { clearingPatch } from '../../workforce/collectors/clearing-aim.js';
 import type { SiteSearch } from '../decision.js';
 import type { BuildOrder, LineStatuses, PlaceEntry } from '../order/entries.js';
@@ -26,7 +27,7 @@ import {
   overflowBuildReachNodes,
   STALLED_PLACEMENT_RETRY_DECISIONS,
 } from '../order/limits.js';
-import { seatHasSide, seatTuning } from '../order/seat-order.js';
+import { seatTuning } from '../order/seat-order.js';
 import { placementPassesOver, placementSpot } from './placement.js';
 import { plottedNodes, seatSpotAcceptor } from './plots.js';
 import { buildReach } from './reach.js';

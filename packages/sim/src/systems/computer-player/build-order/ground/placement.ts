@@ -14,6 +14,7 @@ import { houseFootprintOf } from '../../../footprint/geometry.js';
 import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.js';
 import { typeAllowed } from '../../../progression/index.js';
 import { placingHouse } from '../../../readviews/index.js';
+import { clearGroundPct } from '../../../wildlife/trail-survey.js';
 import { seatBaseLand } from '../../base.js';
 import { technologyReach } from '../../technology/reach.js';
 import type { SiteSearch } from '../decision.js';
@@ -27,6 +28,8 @@ import { grassBound, grassBoundEntry } from './grass-reserve.js';
 import { hasPlot, offNodes, seatSpotAcceptor, zoneNodes } from './plots.js';
 import { type BuildReach, buildReach } from './reach.js';
 import { baseWalkTest } from './spot-walk.js';
+
+const PERCENT = 100;
 
 /** A placement that exists to serve something beside it, a workshop an `unlessWithin` entry supplies or
  *  the ships a `shore` workshop launches, a {@link grassBoundEntry} the list can go on without, or one a
@@ -204,6 +207,18 @@ function roomPenalty(
   };
 }
 
+/** The most rings a spot of an `outskirts` entry costs, with buildings all over the ground around it
+ *  (authored). */
+const TOWN_ROUND_MAX_RINGS = 12;
+
+/** The cost in rings of an `outskirts` entry's spot: {@link TOWN_ROUND_MAX_RINGS} by the share of the ground
+ *  its hunters would look for game on that lies among buildings. Null for any other entry. */
+function townPenalty({ world, terrain }: SiteSearch, entry: PlaceEntry): SpotCost | null {
+  if (entry.outskirts !== true) return null;
+  return (x, y) =>
+    Math.ceil((TOWN_ROUND_MAX_RINGS * (PERCENT - clearGroundPct(world, terrain, x, y))) / PERCENT);
+}
+
 /** What a spot's ground must be: anything, sowable under the whole footprint, or with free sowable ground
  *  within {@link GRASS_BESIDE_NODES} on its own land. */
 type GroundRule = 'any' | 'on' | 'beside';
@@ -241,7 +256,8 @@ export function footprintOnGrass(
  * yard. A home with no affinity, and an `amongHomes` entry, searches from the far side of the base from the
  * seat's field farms and takes a spot near one only when nothing else is left ({@link homeFarSide}); a
  * deposit-pulled spot pays {@link FARM_ROOM_RESOURCE_PENALTY_RINGS} beside a farm. A `room` entry's spot
- * pays for the free ground it lacks around it ({@link roomPenalty}).
+ * pays for the free ground it lacks around it ({@link roomPenalty}), an `outskirts` entry's for the buildings
+ * on the ground around it ({@link townPenalty}).
  *
  * An affinity pull that finds nothing yields to the same search from `anchor` (authored): a
  * settlement wider than the fan keeps room on its far side that the pulled centre never reaches, and a
@@ -290,7 +306,7 @@ interface SpotRules {
   /** The pull toward the anchor and off the ground beside a farm ({@link anchorPull}), and between
    *  several affinities ({@link pullSpread}). */
   readonly pull: SpotCost;
-  /** The {@link roomPenalty}, which only an accepted spot may be asked for. */
+  /** The {@link roomPenalty} or {@link townPenalty}, which only an accepted spot may be asked for. */
   readonly room: SpotCost | null;
   readonly walkable: SpotBound;
 }
@@ -343,7 +359,7 @@ function boundedSpot(
     type,
     acceptor,
     pull: offPulls === null ? offAnchor : (x, y) => offAnchor(x, y) + offPulls(x, y),
-    room: roomPenalty(search, type, entry),
+    room: roomPenalty(search, type, entry) ?? townPenalty(search, entry),
     walkable: baseWalkTest(world, ctx, terrain, player),
   };
   const onHomeLand = (x: number, y: number) => terrain.componentOf(terrain.nodeAt(x, y)) === home;

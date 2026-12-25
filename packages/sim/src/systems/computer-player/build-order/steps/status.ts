@@ -17,6 +17,7 @@ import {
 } from '../../../ai-shared/content-lookup.js';
 import { colonyOverflow } from '../../../ai-shared/home-roster.js';
 import type { SystemContext } from '../../../context.js';
+import { seatLivesOffHuts } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import type { JoineryRole } from '../../joinery-role.js';
 import { anyLiveResource, knownResourceTest } from '../../live-resources.js';
@@ -239,7 +240,9 @@ function conditionMet(
   entry: Extract<BuildOrderEntry, { kind: 'place' | 'upgrade' }>,
 ): boolean {
   if (entry.onlyWhen === 'needsShips') return memoNeedsShips(world, ctx, player, memo);
-  return entry.onlyWhen !== 'livestock' || !memoHerdless(world, ctx, player, memo);
+  if (entry.onlyWhen === undefined) return true;
+  if (entry.onlyWhen === 'cloth' && seatLivesOffHuts(world, ctx, player)) return true;
+  return !memoHerdless(world, ctx, player, memo);
 }
 
 /** The status of a short step raising `type`: skipped when the seat can never discover it. */

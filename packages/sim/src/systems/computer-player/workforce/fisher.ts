@@ -20,10 +20,10 @@ import { networkLimitAt } from '../../signposts/index.js';
 import { type ReachSpan, type TerrainReach, terrainReach } from '../../signposts/terrain-reach.js';
 import { fishSwarmsNearNode } from '../../spatial/fish.js';
 import { manhattan } from '../../spatial/metric.js';
-import { seatHasSide } from '../build-order/order/seat-order.js';
 import { HOUSING_WOMEN_PER_FOOD_SOURCE } from '../build-order/steps/housing.js';
 import { femaleDemand } from '../female-stock.js';
 import { NEAR_BAND_NODES } from '../knowledge/seat-brief.js';
+import { seatHasSide } from '../seat-side.js';
 import { claimFlagNode, type FlagGround, legalFlagNodeTest, type TakenFlagNodes } from './flag-spots.js';
 
 /** The fishers any water carries (authored): the first is hired beside the first collector posts, the second

@@ -1,14 +1,19 @@
 import type { BuildingType } from '@open-northland/data';
-import { playerPlacementTribes, professionProgressionEnabled, Settler } from '../../../components/index.js';
+import {
+  Building,
+  playerPlacementTribes,
+  professionProgressionEnabled,
+  Settler,
+} from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { goodEnabled, jobEnabled, typeAllowed } from '../../progression/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
-import { isCarrierJob } from '../../stores/index.js';
 import { seatArchetype, seatRaisesOwnCatapults } from '../build-order/order/seat-order.js';
 import { computerProfileOf } from '../difficulty.js';
 import { CORE_CREW_FROM_TICKS, LATE_GAME_FROM_TICKS } from '../game-phase.js';
+import { isOperatorSlot } from './operator-slot.js';
 
 /** A building's staffing plan: workers per operator trade and total transport carriers, filled tier by
  *  tier so everyone's minimum beats anyone's second worker. Slot counts cap every value. */
@@ -74,9 +79,9 @@ export interface StaffingRow extends StaffingTiers {
   /** The tiers on a seat dressing from its herd (`seatDressesFromHerd`,
    *  `../build-order/order/seat-order.ts`), over the rest of the row. */
   readonly tunicSeat?: Partial<BuildingStaffing>;
-  /** A workplace of the livestock industry: it employs nobody while the seat keeps no pair of either
-   *  species (owner ruling, `../herd.ts`). */
-  readonly herdIndustry?: true;
+  /** What it employs nobody without (owner ruling, `../herd.ts`): a pair of either livestock species, or
+   *  wool or leather for a tailor. */
+  readonly restsWithout?: 'herd' | 'cloth';
 }
 
 /** A job or good the seat discovers, by stable content id. */
@@ -121,7 +126,9 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // Both breeders keep the cattle (CRAFT_PLANS_BY_BUILDING_ID), or a tunic seat's one cattle and one
   // sheep, so the pair works from the start. Owner ruling: a porter feeds them wheat and water, at the
   // target tier: measured on seven maps, a minimum post brought no more meat or people by game minute 60.
-  work_animal_farm: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1, herdIndustry: true },
+  work_animal_farm: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1, restsWithout: 'herd' },
+  // One hunter alone brings most of the game; the second adds nearly as much, a third house's little.
+  work_hunter_hut: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1 },
   // The level-0 bakery offers a single baker slot, so only its carrier is planned.
   work_bakery_00: { carrierMin: 1, carrierTarget: 1 },
   // Owner ruling: an upgraded bakery runs its full crew before the seat raises another.
@@ -184,8 +191,13 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // post, so its two shops' four tailors stand early. The lower tailor's porter is a minimum post too: boots
   // take a quarter off every step, and with leather lying in store a lone tailor fetching it himself had two
   // fifths of the men in boots by game minute 60, a fed one more than half.
-  work_tailor_00: { carrierMin: 1, carrierTarget: 1, herdIndustry: true },
-  work_tailor_01: { operatorTarget: 2, carrierTarget: 1, tunicSeat: { operatorMin: 2 }, herdIndustry: true },
+  work_tailor_00: { carrierMin: 1, carrierTarget: 1, restsWithout: 'cloth' },
+  work_tailor_01: {
+    operatorTarget: 2,
+    carrierTarget: 1,
+    tunicSeat: { operatorMin: 2 },
+    restsWithout: 'cloth',
+  },
   // A porter fetches the lower smith's iron and wood until chain mail, which opens the upper tier, is
   // earned, so he forges rather than walks: a lone smith forging about a piece every two to three minutes
   // took 20-30 game minutes for its ten forgings (diamentowa_dolina, magiczny_las).
@@ -242,12 +254,11 @@ export function plannedOperators(
 ): number {
   if (type.kind !== 'workplace') return 0;
   const want = rowPlan(ctx, type, place).plan.operatorTarget;
-  const index = contentIndex(ctx.content);
   let operators = 0;
   for (let i = 0; i < type.workers.length; i++) {
     const slot = type.workers[i];
     if (slot === undefined) continue;
-    if (isCarrierJob(ctx, slot.jobType) || index.harvestJobs.has(slot.jobType)) continue;
+    if (!isOperatorSlot(ctx, type, slot.jobType)) continue;
     operators += Math.min(slot.count, want);
   }
   return operators;
@@ -290,11 +301,12 @@ export function masterPending(
 
 /** The operators bound to `building`: carriers and gatherers left out. */
 export function crewAt(world: World, ctx: SystemContext, building: Entity): number {
-  const index = contentIndex(ctx.content);
+  const type = contentIndex(ctx.content).buildings.get(world.get(building, Building).buildingType);
+  if (type === undefined) return 0;
   let crew = 0;
   for (const e of assignedWorkers(world, building)) {
     const job = world.tryGet(e, Settler)?.jobType ?? null;
-    if (job !== null && !isCarrierJob(ctx, job) && !index.harvestJobs.has(job)) crew++;
+    if (job !== null && isOperatorSlot(ctx, type, job)) crew++;
   }
   return crew;
 }
