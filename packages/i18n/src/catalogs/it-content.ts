@@ -1065,7 +1065,7 @@ export const itContent = {
     bazaar: {
       title: 'Bazar dei Saraceni',
       summary:
-        'Tre mercanti fermano la gente davanti alle bancarelle, vendono il legno, la creta e la pietra portati dal trasportatore e con il guadagno comprano ferro e oro.',
+        'Tre mercanti fermano la gente davanti alle bancarelle, vendono il legno, la creta, la pietra e le spezie portati dal trasportatore e con il guadagno comprano ferro e oro.',
     },
     'store-priority': {
       title: 'Priorità del magazzino',

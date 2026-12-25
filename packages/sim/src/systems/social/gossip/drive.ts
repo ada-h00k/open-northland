@@ -41,6 +41,10 @@ import {
  *  freed settlers' work rungs reclaim them. Authored value, ~3 s at the 12 Hz tick. */
 export const CHAT_COOLDOWN_TICKS = 40;
 
+/** The most ticks a market merchant holds somebody in talk, about eight seconds: the clip is cut there.
+ *  Authored value, the length of a woman's talk clip. */
+export const DEAL_TALK_TICKS = 100;
+
 /** Remove a chat from both halves, interrupting any talk/listen atomic in flight (the clips are
  *  `interruptable 1` in the data), and stamp the {@link ChatCooldown} breather on both. */
 export function endChat(world: World, tick: number, e: Entity): void {
@@ -246,10 +250,11 @@ function drivePair(
     const listener = ca.speaks ? b : a;
     const st = talker === a ? sa : sb;
     const sl = talker === a ? sb : sa;
-    const duration = Math.max(
+    const clip = Math.max(
       atomicDuration(ctx.content, st, TALK_ATOMIC_ID),
       atomicDuration(ctx.content, sl, LISTEN_ATOMIC_ID),
     );
+    const duration = ca.kind === 'deal' ? Math.min(clip, DEAL_TALK_TICKS) : clip;
     startPairedAtomics(world, talker, TALK_ATOMIC_ID, listener, LISTEN_ATOMIC_ID, duration);
     world.mut(a, Chat).talking = true;
     world.mut(b, Chat).talking = true;

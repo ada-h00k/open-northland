@@ -1,7 +1,10 @@
 export {
   ACCOST_REACH_NODES,
+  ACCOST_REST_TICKS,
+  awaitNextCustomer,
   CHAT_COOLDOWN_TICKS,
   CHAT_PASSING_UNITS,
+  DEAL_TALK_TICKS,
   endChat,
   GossipCandidates,
   gossipSystem,

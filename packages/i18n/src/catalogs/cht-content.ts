@@ -1030,7 +1030,7 @@ export const chtContent = {
     },
     bazaar: {
       title: '撒拉遜市集',
-      summary: '三名商人與攤位前的人攀談，出售搬運工運來的木材、黏土和石頭，再用所得購買鐵和黃金。',
+      summary: '三名商人與攤位前的人攀談，出售搬運工運來的木材、黏土、石頭和香料，再用所得購買鐵和黃金。',
     },
     'store-priority': {
       title: '倉庫優先',

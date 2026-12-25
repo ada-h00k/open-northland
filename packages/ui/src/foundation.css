@@ -8530,8 +8530,9 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-market-head > :nth-child(n + 2) {
   text-align: center;
 }
+/* Thirteen lines, all a bazaar trades; a short screen squeezes the list, which then scrolls. */
 .on-hud .on-market-list {
-  max-height: 250px;
+  max-height: 325px;
   padding-right: var(--market-gutter);
 }
 .on-hud .on-market-row {

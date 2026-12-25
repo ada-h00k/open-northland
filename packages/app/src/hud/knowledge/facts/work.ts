@@ -518,6 +518,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'market.floorPct': whole((base) => bazaarOf(base)?.market?.sellFloorPct),
   'market.ceilingPct': whole((base) => bazaarOf(base)?.market?.buyCeilingPct),
   'market.recovery': duration((base) => bazaarOf(base)?.market?.recoverySeconds),
+  'market.customerRest': duration(seconds(systems.ACCOST_REST_TICKS)),
   ...strokeTrackFacts('wood', 'collector_wood'),
   ...trackFacts('hunt', 'hunter_general'),
   ...strokeTrackFacts('fish', 'fisher_general'),

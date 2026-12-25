@@ -5,6 +5,7 @@ import {
   CurrentAtomic,
   GLUT_PER_UNIT,
   JobAssignment,
+  LISTEN_ATOMIC_ID,
   MarketTrade,
   marketGlutOf,
   needsEnabled,
@@ -29,6 +30,7 @@ import {
   serializeSaveGame,
 } from '../../../src/index.js';
 import { bindEmployment } from '../../../src/systems/economy/jobs/index.js';
+import { foodSourcesOf } from '../../../src/systems/family/food-sources.js';
 import {
   marketBuyPrice,
   marketBuys,
@@ -36,6 +38,7 @@ import {
   marketSellPrice,
   setMarketDeal,
 } from '../../../src/systems/market/index.js';
+import { ACCOST_REST_TICKS, DEAL_TALK_TICKS } from '../../../src/systems/social/index.js';
 import { workshopWorkforce } from '../../../src/systems/stores/workshop-workforce.js';
 import { createVehicle } from '../../../src/systems/vehicles/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -62,6 +65,8 @@ const TRADER = 95;
 const TRADER_TRACK = 95;
 const HANDCART = 1;
 const SHELF = 10;
+/** `food_simple` of the base content. */
+const FOOD = 3;
 /** The dear good of the fixture's market; the warehouse shelves it too. */
 const DEAR = HONEY;
 const MARKET = {
@@ -73,6 +78,7 @@ const MARKET = {
   goods: [
     { goodType: WOOD, value: 20, depth: 10 },
     { goodType: DEAR, value: 100, depth: 10 },
+    { goodType: FOOD, value: 40, depth: 10 },
   ],
 };
 const [WOOD_TRADE, DEAR_TRADE] = MARKET.goods as [(typeof MARKET.goods)[0], (typeof MARKET.goods)[0]];
@@ -285,6 +291,19 @@ describe('a staffed market', () => {
     expect(unitsIn(sim, warehouse, WOOD)).toBe(60);
   });
 
+  it('keeps the food on sale from the hungry and shares the food it bought', () => {
+    const place = town({ merchants: 0, porter: false });
+    const { sim, bazaar } = place;
+    setStockAmount(sim.world, bazaar, FOOD, SHELF);
+    const feeds = () => foodSourcesOf(sim.world, sim.content).candidates.includes(bazaar);
+    expect(feeds()).toBe(true);
+    order(place, FOOD, 'sell');
+    expect(feeds()).toBe(false);
+    order(place, FOOD, 'buy');
+    expect(feeds()).toBe(true);
+    expect(sim.world.verifyCaches()).toEqual([]);
+  });
+
   it('does not trade without orders', () => {
     const place = town({ merchants: 2, wood: 20 });
     place.sim.run(TRADING_TICKS);
@@ -308,6 +327,41 @@ describe('a merchant', () => {
     }
     expect(met).toBe(true);
     expect(tradeValueOf(place)).toBe(WOOD_TRADE.value);
+  });
+
+  it('holds nobody long and leaves each neighbour alone for a while after a talk', () => {
+    const place = town({ merchants: MERCHANTS, porter: false, shelf: SHELF });
+    const { sim } = place;
+    const neighbour = owned(sim, settlerAt(sim, MARKET_X + 3, MARKET_Y, OPERATOR));
+    order(place, WOOD, 'sell');
+    const stops: number[] = [];
+    let before = false;
+    for (let t = 0; t < TRADING_TICKS; t++) {
+      sim.step();
+      const now = sim.world.tryGet(neighbour, Chat)?.kind === 'deal';
+      if (now && !before) stops.push(t);
+      const talk = now ? sim.world.tryGet(neighbour, CurrentAtomic) : undefined;
+      if (talk?.atomicId === LISTEN_ATOMIC_ID) expect(talk.duration).toBeLessThanOrEqual(DEAL_TALK_TICKS);
+      before = now;
+    }
+    expect(stops.length).toBeGreaterThan(1);
+    stops.slice(1).forEach((at, i) => {
+      expect(at - (stops[i] ?? at)).toBeGreaterThanOrEqual(ACCOST_REST_TICKS);
+    });
+  });
+
+  it('waits long for a customer before he talks the next deal over alone', () => {
+    const place = town({ porter: false, shelf: SHELF });
+    order(place, WOOD, 'sell');
+    const deals: number[] = [];
+    let value = 0;
+    for (let t = 0; t < TRADING_TICKS; t++) {
+      place.sim.step();
+      if (tradeValueOf(place) !== value) deals.push(t);
+      value = tradeValueOf(place);
+    }
+    expect(deals.length).toBeGreaterThan(1);
+    expect((deals[1] ?? 0) - (deals[0] ?? 0)).toBeGreaterThanOrEqual(ACCOST_REST_TICKS);
   });
 
   it('talks a deal over alone when nobody is near', () => {

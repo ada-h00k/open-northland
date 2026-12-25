@@ -9,7 +9,8 @@ import { CurrentAtomic } from './settler.js';
  * idle chatter, which yields to work the moment a drive finds either half some; a `company` chat holds
  * both halves, since the seeker left its work for it or was ordered to talk. A `passing` chat holds them
  * too, for the single round two neighbours short of company take between their tasks. A `deal` chat is a
- * market merchant's: one round with whoever he stopped, holding both, a deal of his house struck at its end.
+ * market merchant's: one short round with whoever he stopped, holding both, a deal of his house struck at its
+ * end when it has one.
  */
 export const Chat = defineComponent<{
   partner: Entity;
@@ -54,6 +55,17 @@ export const ChatCooldown = defineComponent<{ until: number }>('ChatCooldown', '
 export const ChatSearchRest = defineComponent<{ until: number }>('ChatSearchRest', 'settlers', {
   simOnly: true,
 });
+
+/** Set on a settler a market merchant stopped: until tick `until` no merchant stops it again. */
+export const AccostRest = defineComponent<{ until: number }>('AccostRest', 'settlers', { simOnly: true });
+
+/** Set on a market merchant as he takes up a deal: until tick `until` he waits for his next customer rather
+ *  than talk a deal over alone, and idle neighbours do not draw him into chatter. */
+export const CustomerWait = defineComponent<{ until: number }>('CustomerWait', 'settlers', { simOnly: true });
+
+export function waitsForCustomer(world: World, tick: number, e: Entity): boolean {
+  return (world.tryGet(e, CustomerWait)?.until ?? 0) > tick;
+}
 
 /**
  * The tick from which a settler has done nothing but stand idle or chat, which the idle-chat rung waits

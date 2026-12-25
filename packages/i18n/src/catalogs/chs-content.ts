@@ -1028,7 +1028,7 @@ export const chsContent = {
     },
     bazaar: {
       title: '撒拉逊集市',
-      summary: '三名商人与摊位前的人攀谈，出售搬运工运来的木材、黏土和石头，再用所得购买铁和黄金。',
+      summary: '三名商人与摊位前的人攀谈，出售搬运工运来的木材、黏土、石头和香料，再用所得购买铁和黄金。',
     },
     'store-priority': {
       title: '仓库优先',

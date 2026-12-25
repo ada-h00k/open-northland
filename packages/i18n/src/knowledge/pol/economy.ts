@@ -1036,11 +1036,11 @@ export const ECONOMY: ArticleGroup = {
         {
           list: [
             'Tylko Saraceni budują [[building:work_bazaar|Bazar]]. Potrzebują do niego Kupca oraz [[good:tile|Dachówek]] i [[good:ornament|Marmuru]]. Pracuje w nim do {{market.merchants}} Kupców i Tragarz.',
-            'W panelu Bazaru wybierz przy każdym surowcu Sprzedaż albo Kupno. Tragarz zwozi z magazynów towary na sprzedaż i odnosi kupione.',
+            'W panelu Bazaru wybierz przy każdym towarze Sprzedaż albo Kupno. Tragarz zwozi z magazynów towary na sprzedaż i odnosi kupione.',
             'Sprzedaż daje wartość handlu, a Kupcy sami wydają ją na wybrane towary. Bazar mieści jej najwyżej {{market.purse}}. Kupno kosztuje {{market.buyPct}}% ceny sprzedaży.',
             'Ceny są wspólne dla wszystkich twoich Bazarów. Każda sprzedana sztuka obniża cenę towaru, a każda kupiona podnosi. Gdy przestaniesz nim handlować, cena wraca do zwykłej: po {{market.recovery}} różnica jest mniej więcej trzy razy mniejsza.',
             'Kupcy nie sprzedają poniżej {{market.floorPct}}% zwykłej ceny i nie kupują powyżej {{market.ceilingPct}}%. Najwięcej zarobisz, sprzedając kilka różnych towarów naraz.',
-            'Każda transakcja to rozmowa z kimś w pobliżu, która poprawia rozmówcy Towarzystwo. Gdy nikogo nie ma, Kupiec dobija targu sam. Bez zleceń Kupcy dalej zaczepiają samotnych.',
+            'Każda transakcja to krótka rozmowa z kimś w pobliżu, która poprawia rozmówcy Towarzystwo. Tę samą osobę Kupcy zaczepiają najwyżej raz na {{market.customerRest}}. Bez klientów Kupiec dobija targu sam, ale znacznie wolniej, więc Bazar najlepiej zarabia w ruchliwym miejscu.',
             'Bazar nie zabiera towaru poniżej minimum w magazynach. Kupiec z Bazaru nie jeździ na trasy.',
           ],
         },

@@ -403,7 +403,7 @@ export const enKnowledge = {
             'They deal more damage than others with the Shortsword and the Short Bow. With the Shortsword, though, they fight without a shield, so do not send swordsmen straight at enemy archers. Before a clash they can throw a Javelin, which wounds very heavily but lasts only a few throws.',
             'Their buildings are small and the settlement is easy to fit in, but they are just as easy to tear down. Strike first and fight on enemy ground.',
             'The Saracens traded in spices, so instead of Mead from the Brewery they have Spices from the Drying House. With every meal these give a settler extra Energy and Stamina.',
-            'Their Merchants run a Bazaar, where you turn surplus raw goods into those you lack, and they keep the neighbours company besides.',
+            'Their Merchants run a Bazaar, where you turn surplus goods into those you lack, and they keep the neighbours company besides.',
           ],
         },
         egypt: {

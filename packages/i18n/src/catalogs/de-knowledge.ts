@@ -431,7 +431,7 @@ export const deKnowledge = {
             'Mit Kurzschwert und Kurzbogen richten sie mehr Schaden an als andere. Mit dem Kurzschwert kämpfen sie aber ohne Schild, schicke Schwertkämpfer also nicht geradewegs auf feindliche Bogenschützen. Vor dem Zusammenstoß können sie einen Wurfspeer werfen, der sehr schwer verwundet, aber nur für wenige Würfe reicht.',
             'Die Gebäude sind klein, und die Siedlung findet leicht Platz, sie sind aber genauso leicht zu zerstören. Greife zuerst an und kämpfe auf dem Gebiet des Gegners.',
             'Die Sarazenen handelten mit Gewürzen, darum haben sie statt Met aus der Brauerei Gewürze aus dem Dörrhaus. Mit jeder Mahlzeit geben sie einem Siedler zusätzlich Energie und Kondition.',
-            'Ihre Händler führen einen Basar, in dem du überschüssige Rohstoffe gegen fehlende tauschst, und leisten nebenbei den Nachbarn Gesellschaft.',
+            'Ihre Händler führen einen Basar, in dem du überschüssige Waren gegen fehlende tauschst, und leisten nebenbei den Nachbarn Gesellschaft.',
           ],
         },
         egypt: {

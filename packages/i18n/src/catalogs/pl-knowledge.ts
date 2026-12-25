@@ -403,7 +403,7 @@ export const plKnowledge = {
             'Krótkim Mieczem i Krótkim Łukiem zadają większe obrażenia niż inni. Krótkim Mieczem walczą jednak bez tarczy, więc nie wysyłaj mieczników prosto na wrogich łuczników. Przed starciem mogą rzucić Oszczepem, który rani bardzo mocno, ale starcza tylko na kilka rzutów.',
             'Budynki są małe i łatwo zmieścić osadę, ale równie łatwo je zburzyć. Atakuj pierwszy i walcz na terenie przeciwnika.',
             'Saraceni handlowali przyprawami, dlatego zamiast Miodu Pitnego z Browaru mają Przyprawy z Suszarni. Z każdym posiłkiem dodają one osadnikowi Energii i Wytrzymałości.',
-            'Ich Kupcy prowadzą Bazar, w którym zamienisz nadmiar surowców na te, których brakuje, a przy okazji poprawią sąsiadom Towarzystwo.',
+            'Ich Kupcy prowadzą Bazar, w którym zamienisz nadmiar towarów na te, których brakuje, a przy okazji poprawią sąsiadom Towarzystwo.',
           ],
         },
         egypt: {

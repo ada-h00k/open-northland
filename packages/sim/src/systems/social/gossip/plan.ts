@@ -1,11 +1,13 @@
 import { type ContentSet, hexDistanceBetween } from '@open-northland/data';
 import {
+  AccostRest,
   Carrying,
   Chat,
   ChatCooldown,
   type ChatKind,
   ChatSearchRest,
   CurrentAtomic,
+  CustomerWait,
   Engagement,
   FamilyDuty,
   Fleeing,
@@ -22,8 +24,10 @@ import {
   SettlerNeeds,
   TALK_ATOMIC_ID,
   Wedding,
+  waitsForCustomer,
 } from '../../../components/index.js';
 import { type Fixed, fx, ONE, ZERO } from '../../../core/fixed.js';
+import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, type nodesAdjacent } from '../../../nav/halfcell.js';
 import { walkLengthTo } from '../../../nav/range-search.js';
@@ -215,6 +219,7 @@ function idlePartnerFilter(
     cand !== seeker &&
     ownerOf(world, cand) === owner &&
     mayJoinChat(world, tick, cand) &&
+    !waitsForCustomer(world, tick, cand) &&
     !isTravelling(world, cand);
 }
 
@@ -273,14 +278,32 @@ export function planGossipSeek(
 const ACCOST_UNITS = (NEED_RESERVE_UNITS * 3) / 4;
 const ACCOST_DEFICIT: Fixed = needBar(NEED_RESERVE_UNITS - ACCOST_UNITS);
 
-/** How far in half-cell nodes from his house's door a merchant walks to stop someone. Authored value, about
- *  ten cells. */
+/** How far in half-cell nodes from his house's door the people a merchant stops may be. Authored value,
+ *  about ten cells. */
 export const ACCOST_REACH_NODES = 20;
 
+/** How far in half-cell nodes a merchant walks up to somebody at work, who stands waiting for him. Authored
+ *  value, four cells. */
+const ACCOST_WORKER_REACH_NODES = 8;
+
+/** Ticks before a merchant stops the same settler again, so he turns to the next one instead of holding a
+ *  neighbour in talk. Authored value, one minute. */
+export const ACCOST_REST_TICKS = 60 * TICKS_PER_SECOND;
+
+/** Ticks from one deal of a merchant to the next he talks over alone, for want of a customer. Authored value,
+ *  a minute and a half: three merchants nobody visits trade at about half the pace of a busy market. */
+const CUSTOMER_WAIT_TICKS = 90 * TICKS_PER_SECOND;
+
+/** `merchant` takes up a deal: his wait for the next customer starts over. */
+export function awaitNextCustomer(world: World, tick: number, merchant: Entity): void {
+  world.add(merchant, CustomerWait, { until: tick + CUSTOMER_WAIT_TICKS });
+}
+
 /**
- * A market merchant stops the nearest settler of his side round his house's door `(hx, hy)` for one round
- * of talk: one standing idle, or one short of company between two tasks. His `colleagues` are left to their
- * own customers. `deal` says whether the round is a deal of his house or idle company. Our own rule.
+ * A market merchant on `(hx, hy)` stops the nearest settler of his side near his house's `door` for a short
+ * talk: one standing idle, or one short of company between two tasks. Whoever a merchant has stopped is left
+ * alone for {@link ACCOST_REST_TICKS}, so his talk goes round the neighbours. His `colleagues` are left to
+ * their own customers. He takes no breather of his own. Our own rule.
  */
 export function planAccost(
   world: World,
@@ -288,28 +311,34 @@ export function planAccost(
   merchant: Entity,
   hx: number,
   hy: number,
+  door: { readonly x: number; readonly y: number },
   candidates: GossipCandidates,
   colleagues: readonly Entity[],
-  deal: boolean,
 ): boolean {
   const { tick } = ctx;
-  if (chatCooldownActive(world, tick, merchant)) return false;
   const owner = ownerOf(world, merchant);
   const rest = world.tryGet(merchant, ChatSearchRest);
   if (owner === undefined || (rest !== undefined && rest.until > tick)) return false;
   const way = partnerWay(world, ctx, hx, hy, ACCOST_REACH_NODES);
   const priceOf = (cand: Entity, dist: number, toBeat: number, x: number, y: number): number => {
     if (way.least(dist, x, y) > toBeat || ownerOf(world, cand) !== owner) return NO_PARTNER;
+    if (hexDistanceBetween(door.x, door.y, x, y) > ACCOST_REACH_NODES) return NO_PARTNER;
+    if ((world.tryGet(cand, AccostRest)?.until ?? 0) > tick) return NO_PARTNER;
     if (colleagues.includes(cand) || !mayJoinChat(world, tick, cand)) return NO_PARTNER;
-    const idle = world.has(cand, IdleSince) && !isTravelling(world, cand);
-    return idle || shortOfCompany(world, ctx, cand, ACCOST_DEFICIT) ? way.to(dist, x, y) : NO_PARTNER;
+    const walk = way.to(dist, x, y);
+    if (world.has(cand, IdleSince) && !isTravelling(world, cand)) return walk;
+    return walk <= ACCOST_WORKER_REACH_NODES && shortOfCompany(world, ctx, cand, ACCOST_DEFICIT)
+      ? walk
+      : NO_PARTNER;
   };
   const found = candidates.ensure().cheapest(hx, hy, 0, way.span, ACCOST_REACH_NODES, priceOf);
   if (found === null) {
     world.add(merchant, ChatSearchRest, { until: tick + CHAT_PASSING_RETRY_TICKS });
     return false;
   }
-  startChat(world, merchant, found, deal ? 'deal' : 'passing');
+  startChat(world, merchant, found, 'deal');
+  world.add(found, AccostRest, { until: tick + ACCOST_REST_TICKS });
+  awaitNextCustomer(world, tick, merchant);
   return true;
 }
 

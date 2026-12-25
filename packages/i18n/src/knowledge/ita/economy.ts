@@ -1076,11 +1076,11 @@ export const ECONOMY: ArticleGroup = {
         {
           list: [
             'Solo i Saraceni costruiscono un [[building:work_bazaar|Bazar]]. Servono un mercante, [[good:tile|tegole]] e [[good:ornament|marmo]]. Ci lavorano fino a {{market.merchants}} mercanti e un trasportatore.',
-            'Nel pannello del bazar scegli Vendita o Acquisto per ogni materia prima. Il trasportatore porta dai magazzini le merci in vendita e porta via quelle comprate.',
+            'Nel pannello del bazar scegli Vendita o Acquisto per ogni merce. Il trasportatore porta dai magazzini le merci in vendita e porta via quelle comprate.',
             'Le vendite danno valore di scambio, che i mercanti spendono da soli per le merci scelte. Il bazar ne contiene al massimo {{market.purse}}. Un acquisto costa il {{market.buyPct}}% del prezzo di vendita.',
             'Tutti i tuoi bazar condividono i prezzi. Ogni pezzo venduto abbassa il prezzo della merce, ogni pezzo comprato lo alza. Quando smetti di commerciarla, il prezzo torna normale: dopo {{market.recovery}} resta circa un terzo della differenza.',
             'I mercanti non vendono sotto il {{market.floorPct}}% del prezzo normale e non comprano sopra il {{market.ceilingPct}}%. Si guadagna di più vendendo insieme merci diverse.',
-            "Ogni affare è una chiacchierata con qualcuno nei dintorni, che ne ricava anche Socialità. Se non c'è nessuno, il mercante conclude da solo. Senza ordini i mercanti continuano a fermare chi è solo.",
+            'Ogni affare è una breve chiacchierata con qualcuno nei dintorni, che ne ricava anche Socialità. I mercanti fermano la stessa persona al massimo una volta ogni {{market.customerRest}}. Senza clienti un mercante conclude da solo, ma molto più lentamente: un bazar rende di più in un luogo frequentato.',
             'Il bazar lascia nei magazzini la scorta minima. Un mercante del bazar non percorre rotte.',
           ],
         },

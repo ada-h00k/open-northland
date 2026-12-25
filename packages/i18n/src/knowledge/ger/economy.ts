@@ -1039,11 +1039,11 @@ export const ECONOMY: ArticleGroup = {
         {
           list: [
             'Nur die Sarazenen bauen einen [[building:work_bazaar|Basar]]. Er braucht einen Händler, [[good:tile|Dachziegel]] und [[good:ornament|Marmor]]. Bis zu {{market.merchants}} Händler und ein Träger arbeiten dort.',
-            'Wähle im Fenster des Basars für jeden Rohstoff Verkauf oder Kauf. Der Träger holt die Verkaufsware aus den Lagern und bringt das Gekaufte weg.',
+            'Wähle im Fenster des Basars für jede Ware Verkauf oder Kauf. Der Träger holt die Verkaufsware aus den Lagern und bringt das Gekaufte weg.',
             'Verkäufe bringen Handelswert, den die Händler selbst für die gewählten Waren ausgeben. Der Basar fasst höchstens {{market.purse}} davon. Ein Kauf kostet {{market.buyPct}}% des Verkaufspreises.',
             'Alle deine Basare teilen sich die Preise. Jedes verkaufte Stück senkt den Preis der Ware, jedes gekaufte hebt ihn. Handelst du nicht mehr damit, kehrt der Preis zum üblichen zurück: Nach {{market.recovery}} ist noch etwa ein Drittel des Unterschieds übrig.',
             'Die Händler verkaufen nicht unter {{market.floorPct}}% des üblichen Preises und kaufen nicht über {{market.ceilingPct}}%. Am meisten bringt es, mehrere verschiedene Waren zugleich zu verkaufen.',
-            'Jedes Geschäft ist ein Gespräch mit jemandem in der Nähe und hebt auch dessen Soziale Motivation. Ist niemand da, schließt der Händler allein ab. Ohne Aufträge sprechen die Händler weiter Einsame an.',
+            'Jedes Geschäft ist ein kurzes Gespräch mit jemandem in der Nähe und hebt auch dessen Soziale Motivation. Dieselbe Person sprechen die Händler höchstens einmal in {{market.customerRest}} an. Ohne Kundschaft schließt ein Händler allein ab, aber viel langsamer, daher verdient ein Basar an einem belebten Ort am meisten.',
             'Der Basar lässt das Lagerminimum in den Lagern. Ein Händler des Basars fährt keine Routen.',
           ],
         },

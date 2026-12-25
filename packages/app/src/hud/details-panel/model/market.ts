@@ -1,6 +1,11 @@
 import type { MarketGood } from '@open-northland/data';
 import { marketGlutsView, marketTradeView, systems, type WorldSnapshot } from '@open-northland/sim';
-import { liveAmounts, ownerPlayerOf, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
+import {
+  liveAmounts,
+  ownerPlayerOf,
+  type SnapshotEntity,
+  staffOf,
+} from '@open-northland/world/game/snapshot/index';
 import { type BuildingDef, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
 import type { SeatControl } from './settler-household.js';
 
@@ -36,6 +41,15 @@ export interface MarketModel {
   readonly rows: readonly MarketRow[];
   /** True while the viewer may set the house's trade, else the reason. */
   readonly control: SeatControl;
+}
+
+/** Whether a merchant of `house` is talking a deal over, with a customer or alone. */
+export function dealUnderway(snapshot: WorldSnapshot, house: number): boolean {
+  return staffOf(snapshot, house).some(({ components }) => {
+    const chat = components.Chat as { kind?: unknown; seeker?: unknown } | undefined;
+    const atomic = components.CurrentAtomic as { effect?: { kind?: unknown } } | undefined;
+    return (chat?.kind === 'deal' && chat.seeker === true) || atomic?.effect?.kind === 'marketDeal';
+  });
 }
 
 /** The trade of a house that runs a market, null for any other. */

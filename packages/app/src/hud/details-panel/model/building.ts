@@ -61,7 +61,7 @@ import {
   type StoreSharingPartner,
   type UnitPanelModelContext,
 } from './context.js';
-import { type MarketModel, marketModel } from './market.js';
+import { dealUnderway, type MarketModel, marketModel } from './market.js';
 import type { RefusableOrders, SeatControl } from './settler-household.js';
 import { type StormChargeModel, stormChargeModel } from './storm-charge.js';
 import { type TempleFireModel, templeBlessing, templeFireModel } from './temple-fire.js';
@@ -648,6 +648,8 @@ function statusReadOf(
   const shelterCapacity = def?.shelterCapacity ?? 0;
   const sheltered = shelterClaimCount(snapshot, ent.id);
   const work = foreign || site ? undefined : firstWorkerStatus(ctx, snapshot, ent.id);
+  // One merchant may wait for goods while a colleague strikes the last deal: the house trades on.
+  const trades = def?.market !== undefined && dealUnderway(snapshot, ent.id);
   const inputs: BuildingStatusInputs = {
     site:
       construction === null
@@ -661,7 +663,7 @@ function statusReadOf(
     crafting: site ? null : craftingNow(ctx, ent, snapshot.tick),
     seats: !site && staff?.kind === 'workers' && staff.count !== null ? staff.count.filled : null,
     garrison: site ? null : garrisonPosts(ctx, snapshot, def, ent.id),
-    workDetail: work === undefined ? null : workStatusDetail(ctx, work),
+    workDetail: work === undefined || trades ? null : workStatusDetail(ctx, work),
     families: def?.kind === 'home' && !site ? (homeFamiliesOf(snapshot, ent.id)?.length ?? 0) : null,
     stormReady: !foreign && !site && stormChargeModel(ctx, def, ent)?.ready === true,
     blessing: foreign || site ? null : templeBlessing(ent, staffOf(snapshot, ent.id)),
