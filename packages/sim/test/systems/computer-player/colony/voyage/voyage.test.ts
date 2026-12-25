@@ -148,6 +148,8 @@ describe('a colony sails', () => {
     const ship = mooredShip(sim, SMALL_SHIP, SECOND_SHIP_AT);
     expect(stepUntil(sim, LOAD_DUE_TICKS, () => colonyState(sim)?.phase === 'sailing')).toBe(true);
     expect(colonyState(sim)?.scout).toBeNull();
+    expect(sim.world.get(first, Vehicle).passengers.every((seat) => seat === null)).toBe(true);
+    expect(freeShipsOf(sim)).toContain(first);
     const people = colonyState(sim)?.people ?? [];
     expect(people.length).toBeGreaterThanOrEqual(PARTY_LEAST);
     expect(holdLoad(sim.world, ship)).toBeGreaterThan(0);
@@ -177,8 +179,6 @@ describe('a colony sails', () => {
       true,
     );
     expect(colonyHeldShips(sim.world, SEAT)).toContain(ship);
-    expect(sim.world.get(first, Vehicle).passengers.every((seat) => seat === null)).toBe(true);
-    expect(freeShipsOf(sim)).toContain(first);
   });
 
   it('sends ten and the manifest in a trade ship and the rest in the scout ship, which sails home', () => {
