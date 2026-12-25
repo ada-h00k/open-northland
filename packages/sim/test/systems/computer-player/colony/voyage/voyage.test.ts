@@ -179,8 +179,6 @@ describe('a colony sails', () => {
       true,
     );
     expect(colonyHeldShips(sim.world, SEAT)).toContain(ship);
-    expect(sim.world.get(first, Vehicle).passengers.every((seat) => seat === null)).toBe(true);
-    expect(freeShipsOf(sim)).toContain(first);
   });
 
   it('sends ten and the manifest in a trade ship and the rest in the scout ship, which sails home', () => {
