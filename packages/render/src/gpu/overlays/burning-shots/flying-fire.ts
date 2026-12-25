@@ -144,7 +144,7 @@ export class FlyingFire {
   private drawStone(frame: BurningShotFrame, { shot, path }: StoneTrack): void {
     if (frame.drawn.anchorOf(shot.ref) === undefined) return;
     const flown = ticksFlownAsDrawn(shot, frame.renderTime);
-    if (flown < 0 || flown > shot.flightTicks) return;
+    if (flown > shot.flightTicks) return;
     this.brush.source('stone', shot.ref);
     if (frame.detail.fireEmbers) this.drawStoneTail(shot, path, flown);
     const pose = shotPoseAt(path, shot, flown, this.pose);

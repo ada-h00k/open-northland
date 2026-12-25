@@ -9,6 +9,7 @@ import {
   vehicleAttackClipTicks,
   vehicleGraphicsRows,
 } from '@open-northland/content/vehicle-gfx/index';
+import { VEHICLE_SHOT_CLIP_TICK } from '@open-northland/render';
 import { systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import {
@@ -90,10 +91,15 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
     expect(binding?.fallbackTribe).toBe(VIKING);
   });
 
-  it('gives the byzantine catapult a body of its own and an unlit picture for its building site', () => {
-    const look = binding?.byTribe[BYZANTINE]?.[CATAPULT];
-    expect(look?.layer).toBe('cr_veh_body_byzantine.goods_bow');
-    expect([look?.moving, look?.attack, look?.mooredIdle].every((clip) => clip !== undefined)).toBe(true);
+  it('gives the byzantine catapult a body of its own and an unlit picture for its building site', async () => {
+    const { real } = await loadContentUnderTest();
+    const own = real.vehicles.find((vehicle) => vehicle.id === 'catapult_byzantine')?.typeId;
+    expect(own).toBeDefined();
+    for (const type of [CATAPULT, own ?? CATAPULT]) {
+      const look = binding?.byTribe[BYZANTINE]?.[type];
+      expect(look?.layer, `${type}`).toBe('cr_veh_body_byzantine.goods_bow');
+      expect([look?.moving, look?.attack, look?.mooredIdle].every((clip) => clip !== undefined)).toBe(true);
+    }
   });
 
   it('draws the saracen caravan with its camel and, before one comes, as the ox-less cart', () => {
@@ -110,10 +116,13 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
     );
     expect(shooting.length).toBeGreaterThan(0);
     for (const row of shooting) {
-      const clip = systems.atomicDuration(real, systems.playedIdentity(row.tribe, row.job), ATTACK_ATOMIC);
+      const crew = systems.playedIdentity(row.tribe, row.job);
+      const clip = systems.atomicDuration(real, crew, ATTACK_ATOMIC);
       const attack = binding?.byTribe[row.tribe]?.[row.vehicleType]?.attack;
       const ticks = typeof attack === 'object' && 'ticks' in attack ? attack.ticks : undefined;
       expect(ticks, `${row.tribe}/${row.vehicleType}`).toBe(clip);
+      const { shotAt } = systems.attackClipTiming(real, crew);
+      expect(shotAt, `${row.tribe}/${row.vehicleType}`).toBe(VEHICLE_SHOT_CLIP_TICK);
     }
   });
 });

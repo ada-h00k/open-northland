@@ -289,7 +289,7 @@ export function siegeShotsOf(snapshot: WorldSnapshot): readonly SiegeShot[] {
   if (cached !== undefined) return cached;
   let shots: SiegeShot[] | undefined;
   for (const entity of entitiesWith(snapshot, 'Projectile')) {
-    const shot = readSiegeShot(entity.id, entity.components);
+    const shot = readSiegeShot(snapshot, entity);
     if (shot !== null) {
       shots ??= [];
       shots.push(shot);

@@ -186,6 +186,7 @@ export {
   type StockpileBinding,
   subClipKey,
   VEHICLE_ATTACK_TICKS,
+  VEHICLE_SHOT_CLIP_TICK,
   type VehicleBinding,
   type VehicleLook,
   type VehicleTribeLooks,

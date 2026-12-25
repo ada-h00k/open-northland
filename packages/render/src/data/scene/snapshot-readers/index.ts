@@ -70,5 +70,6 @@ export {
   readVehicleDriver,
   readVehicleDriving,
   readVehicleFields,
+  riddenVehicleFacing,
   vehicleDrawTile,
 } from './vehicle-readers.js';

@@ -1,8 +1,8 @@
 import { systems } from '@open-northland/sim';
 import type { DrawItem } from '../scene/draw-item.js';
 import type { BuildingDraw } from './layered-bindings.js';
-import { atomicFrame, DEFAULT_FACING, frameOf } from './settler.js';
-import type { SpriteFrameRef } from './settler-bindings.js';
+import { clipLength, DEFAULT_FACING, frameOf } from './settler.js';
+import type { FrameListAnim, SpriteFrameRef } from './settler-bindings.js';
 import type { VehicleBinding, VehicleLook } from './vehicle-bindings.js';
 
 /** Ticks per catapult shot when the content names no attack clip length: the original's 48-tick attack
@@ -11,26 +11,26 @@ export const VEHICLE_ATTACK_TICKS = 48;
 
 /** Where in its `period`-tick attack cycle a vehicle is at `tick`: counted from the sim's clip start when
  *  the snapshot carries one, else from the global cadence for a vehicle merely posed as attacking. */
-function attackPhase(tick: number, clipStart?: number, period: number = VEHICLE_ATTACK_TICKS): number {
+function attackPhase(tick: number, clipStart: number | undefined, period: number): number {
   const elapsed = clipStart === undefined ? tick : tick - clipStart;
   return ((elapsed % period) + period) % period;
 }
 
-/** The tick of the attack clip to draw at `phase` of its `period`: the first frame while the vehicle
- *  settles before its shot (the sim holds the stone back by `VEHICLE_SHOT_SETTLE_TICKS`), then the
- *  whole clip over the rest of the period, so the throw meets the stone. */
-function attackClipTick(phase: number, period: number): number {
-  const play = period - systems.VEHICLE_SHOT_SETTLE_TICKS;
-  if (play <= 1) return phase;
-  if (phase < systems.VEHICLE_SHOT_SETTLE_TICKS) return 0;
-  return Math.floor(((phase - systems.VEHICLE_SHOT_SETTLE_TICKS) * (period - 1)) / (play - 1));
-}
+/** The tick of the attack clip the stone flies from: `viking_catapult_attack`, which every nation's
+ *  catapult plays, looses it on its event at tick 1, and the sim fires an event a tick on. */
+export const VEHICLE_SHOT_CLIP_TICK = 2;
 
-/** The ticks one shot of `attack` spans: the clip length its frame lists stretch over. */
-function attackPeriod(attack: SpriteFrameRef): number {
-  return typeof attack === 'object' && 'ticks' in attack && attack.ticks !== undefined
-    ? attack.ticks
-    : VEHICLE_ATTACK_TICKS;
+/**
+ * The frame `phase` ticks into a shot: the list's first entry while the stone still lies in the spoon, the
+ * second, the arm thrown up, on the tick the stone appears in the air, and the rest over what is left of
+ * the clip. Deviation: the original spreads the whole list evenly, so its arm still lies loaded for the
+ * stone's first ticks in the air.
+ */
+function shotFrame(attack: FrameListAnim, facing: number, phase: number, period: number): number {
+  const loosed = Math.min(systems.VEHICLE_SHOT_SETTLE_TICKS + VEHICLE_SHOT_CLIP_TICK, period - 1);
+  if (phase < loosed) return frameOf(attack, facing, 0);
+  const thrown = clipLength(attack, facing) - 1;
+  return frameOf(attack, facing, 1 + Math.floor(((phase - loosed) * thrown) / (period - loosed)));
 }
 
 /** The look of `item`'s tribe and type, the fallback tribe's when its own tribe binds none, else the first
@@ -55,7 +55,7 @@ function vehicleLookOf(
 
 /**
  * The vehicle an under-construction yard building rises as (`VehicleBinding.vehicleYards`): the first
- * frame of `tribe`'s standing look at the launch facing, a ship's moored hull. `null` for any other
+ * frame of `tribe`'s standing look at the launch facing, or of its {@link VehicleLook.mooredIdle}. `null` for any other
  * building or a vehicle no tribe binds.
  */
 export function resolveVehicleYardSiteDraw(
@@ -117,9 +117,9 @@ export function resolveVehicleDraw(
   const indexed = look.indexed === true;
   let bob: number;
   if (item.task === 'attacks' && look.attack !== undefined) {
-    const period = attackPeriod(look.attack);
+    const period = look.attack.ticks ?? VEHICLE_ATTACK_TICKS;
     const phase = attackPhase(tick, item.attackClipStart, period);
-    bob = atomicFrame(look.attack, facing, attackClipTick(phase, period), undefined);
+    bob = shotFrame(look.attack, facing, phase, period);
   } else if (item.state === 'moving') {
     bob = frameOf(vehicleMovingRef(look, item), facing, gaitClock);
   } else {

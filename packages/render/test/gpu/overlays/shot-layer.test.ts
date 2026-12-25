@@ -19,6 +19,10 @@ const VIEW_ALL: Viewport = { minX: -1e6, maxX: 1e6, minY: -1e6, maxY: 1e6 };
 const source = {} as TextureSource;
 const ROCK = 2;
 const ARROW = 1;
+/** `E` in the source's direction ring, a vehicle's `facing`. */
+const GFX_EAST = 0;
+const CATAPULT = 5;
+const COMMANDER = 6;
 const SHOT = 7;
 const LAUNCH = 10;
 /** 16 map points east at weapon speed 3. */
@@ -60,10 +64,16 @@ const sheet: SpriteSheet = {
   },
 };
 
+const catapult = {
+  id: CATAPULT,
+  components: { Position: { x: 2 * ONE, y: 4 * ONE }, Vehicle: { facing: GFX_EAST } },
+};
+const commander = { id: COMMANDER, components: { Rider: { vehicle: CATAPULT } } };
 const stone = {
   id: SHOT,
   components: {
     Projectile: {
+      source: COMMANDER,
       originX: 2 * ONE,
       originY: 4 * ONE,
       aimX: 10 * ONE,
@@ -75,7 +85,7 @@ const stone = {
     },
   },
 };
-const inFlight = snapshotOf([stone], LAUNCH);
+const inFlight = snapshotOf([catapult, commander, stone], LAUNCH);
 const drawnShot = drawnGeometry({ anchorOf: (ref) => (ref === SHOT ? { x: 0, y: 0 } : undefined) });
 
 function layer(): { shots: ShotLayer; spriteLayer: Container } {
@@ -87,7 +97,7 @@ const sprites = (c: Container) => c.children.filter((n): n is Sprite => n instan
 const shadows = (c: Container) => c.children.filter((n) => !(n instanceof Sprite) && n.visible) as Graphics[];
 
 describe('ShotLayer', () => {
-  it('flies the stone on the pool lag: on the catapult at launch, over the chord mid-flight', () => {
+  it('flies the stone on the pool lag: from the spoon of its catapult at launch, over the chord mid-flight', () => {
     const { shots, spriteLayer } = layer();
     const draw = (snapshot = inFlight, renderTime = LAUNCH) =>
       shots.draw({ snapshot, drawn: drawnShot, elevation: FLAT, viewport: VIEW_ALL, renderTime });
@@ -95,10 +105,13 @@ describe('ShotLayer', () => {
     const from = tileToScreen(2, 4);
     const to = tileToScreen(10, 4);
     const [atLaunch] = sprites(spriteLayer);
-    expect(atLaunch?.x).toBe(from.x - 2);
+    // East of the catapult, over its anchor: where the arm holds the spoon as it throws.
+    const spoon = { x: atLaunch?.x ?? 0, y: atLaunch?.y ?? 0 };
+    expect(spoon.x).toBeGreaterThan(from.x);
+    expect(spoon.y).toBeLessThan(from.y);
     draw(inFlight, LAUNCH + LAG + FLIGHT / 2);
     const mid = sprites(spriteLayer).find((s) => s.alpha === 1);
-    expect(mid?.x).toBeCloseTo((from.x + to.x) / 2 - 2);
+    expect(mid?.x).toBeCloseTo((spoon.x + to.x - 2) / 2);
     expect(mid?.y).toBeLessThan(from.y - 2 - 40); // lobbed at least the minimum peak
     expect(shadows(spriteLayer)).toHaveLength(1);
   });

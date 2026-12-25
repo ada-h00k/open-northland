@@ -58,6 +58,17 @@ export function readVehicleStaticFields(
   if (hpFrac !== undefined) target.hpFrac = hpFrac;
 }
 
+/** The render facing of the vehicle `rider` is aboard, a ship's deck bowman or a catapult's commander, or
+ *  null for one on the ground. A rider aboard stands nowhere on the map. */
+export function riddenVehicleFacing(snapshot: WorldSnapshot, rider: number): number | null {
+  const components = entityById(snapshot, rider)?.components;
+  if (components === undefined || 'Position' in components) return null;
+  const vehicle = readNumField(components, 'Rider', 'vehicle');
+  const ridden = vehicle === undefined ? undefined : entityById(snapshot, vehicle)?.components;
+  const facing = ridden === undefined ? undefined : readNumField(ridden, 'Vehicle', 'facing');
+  return facing === undefined ? null : gfxDirToFacing(facing);
+}
+
 /** The remaining share of a hurt vehicle's health pool; undefined while it is whole. */
 function readHullFraction(components: Readonly<Record<string, unknown>>): number | undefined {
   const h = components.Health as { hitpoints?: unknown; max?: unknown } | undefined;

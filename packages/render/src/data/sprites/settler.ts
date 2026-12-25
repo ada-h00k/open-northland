@@ -48,7 +48,7 @@ const IDLE_FIDGET_GAP_TICKS = 180;
 export const IDLE_PHASE_STAGGER_TICKS = 37;
 
 /** The length of `clip`'s list for `facing`; 0 when that facing authors none. */
-function clipLength(clip: FrameListAnim, facing: number): number {
+export function clipLength(clip: FrameListAnim, facing: number): number {
   const lists = clip.frameLists;
   return lists.length === 0 ? 0 : (lists[wrap(facing, lists.length)]?.length ?? 0);
 }

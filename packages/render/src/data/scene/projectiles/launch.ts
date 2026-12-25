@@ -2,13 +2,13 @@ import { entityById, type WorldSnapshot } from '@open-northland/sim';
 import { facingHeading, WATER_PLANE_SQUASH } from '../../effects/wake.js';
 import { tileToScreen } from '../../projection/index.js';
 import { readNumField } from '../../snapshot/index.js';
-import { gfxDirToFacing } from '../../sprites/settler.js';
 import {
   type PlayedJobOf,
   readBuildingLook,
   readPlayedJob,
   readProjectileCover,
   readProjectileSiege,
+  riddenVehicleFacing,
 } from '../snapshot-readers/index.js';
 import {
   BOW_LAUNCH,
@@ -102,17 +102,6 @@ export function deckLaunch(facing: number, toAim: { x: number; y: number }, spre
     height: DECK_FLOOR_PX + BOW_LAUNCH_HEIGHT_PX,
     falls: false,
   };
-}
-
-/** The render facing of the ship a deck bowman `source` rides, or null for a shooter on the ground. A
- *  rider aboard stands nowhere on the map. */
-function deckFacingOf(snapshot: WorldSnapshot, source: number): number | null {
-  const shooter = entityById(snapshot, source)?.components;
-  if (shooter === undefined || 'Position' in shooter) return null;
-  const vehicle = readNumField(shooter, 'Rider', 'vehicle');
-  const ship = vehicle === undefined ? undefined : entityById(snapshot, vehicle)?.components;
-  const facing = ship === undefined ? undefined : readNumField(ship, 'Vehicle', 'facing');
-  return facing === undefined ? null : gfxDirToFacing(facing);
 }
 
 /** An arrow's drawn size as multiples of its authored frame: along its heading and across it. */
@@ -237,7 +226,7 @@ function resolveLaunch(
     return postLaunch(post ?? DEFAULT_FIRING_POST, toAim, spread);
   }
   const source = readNumField(components, 'Projectile', 'source');
-  const facing = source === undefined ? null : deckFacingOf(ctx.snapshot, source);
+  const facing = source === undefined ? null : riddenVehicleFacing(ctx.snapshot, source);
   return facing === null ? BOW_LAUNCH : deckLaunch(facing, toAim, spread);
 }
 

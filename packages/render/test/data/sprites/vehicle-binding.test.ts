@@ -5,6 +5,7 @@ import {
   resolveVehicleDraw,
   resolveVehicleYardSiteDraw,
   VEHICLE_ATTACK_TICKS,
+  VEHICLE_SHOT_CLIP_TICK,
 } from '../../../src/data/sprites/vehicle.js';
 import type { VehicleBinding, VehicleLook } from '../../../src/data/sprites/vehicle-bindings.js';
 import { drawItem } from '../../support/fixtures.js';
@@ -104,21 +105,19 @@ describe('resolveVehicleDraw', () => {
     );
   });
 
-  it('stretches the catapult shot over the attack cadence while the vehicle attacks, whatever its motion state', () => {
+  it('holds the loaded arm until the stone flies, then throws it up and fills the clip, whatever its motion state', () => {
     const attacking = { typeId: CATAPULT, facing: 1, task: 'attacks' as const };
-    // The first frame holds while the vehicle settles before its shot.
-    expect(resolveVehicleDraw(binding, item(attacking), 0)?.bob).toBe(9100);
-    expect(resolveVehicleDraw(binding, item(attacking), systems.VEHICLE_SHOT_SETTLE_TICKS - 1)?.bob).toBe(
-      9100,
-    );
-    // Then the clip plays over the rest: 12 ticks on is clip tick `12 * 47 / 35`, entry `16 * 40 / 48`.
-    expect(resolveVehicleDraw(binding, item(attacking), systems.VEHICLE_SHOT_SETTLE_TICKS + 12)?.bob).toBe(
-      9100 + 13,
-    );
-    expect(
-      resolveVehicleDraw(binding, item({ ...attacking, state: 'moving' }), VEHICLE_ATTACK_TICKS - 1)?.bob,
-    ).toBe(9100 + 39);
-    expect(resolveVehicleDraw(binding, item(attacking), VEHICLE_ATTACK_TICKS)?.bob).toBe(9100);
+    const at = (tick: number, fields = {}) =>
+      resolveVehicleDraw(binding, item({ ...attacking, ...fields }), tick)?.bob;
+    const loosed = systems.VEHICLE_SHOT_SETTLE_TICKS + VEHICLE_SHOT_CLIP_TICK;
+    expect(at(0)).toBe(9100);
+    expect(at(loosed - 1)).toBe(9100);
+    expect(at(loosed)).toBe(9100 + 1);
+    expect(at(loosed, { attackClipStart: 1 })).toBe(9100);
+    // The other 39 entries fill the 34 ticks left.
+    expect(at(loosed + 12)).toBe(9100 + 1 + Math.floor((12 * 39) / 34));
+    expect(at(VEHICLE_ATTACK_TICKS - 1, { state: 'moving' })).toBe(9100 + 38);
+    expect(at(VEHICLE_ATTACK_TICKS)).toBe(9100);
     // A type with no shot clip stands its wait while attacking.
     expect(resolveVehicleDraw(binding, item({ typeId: HANDCART, facing: 1, task: 'attacks' }), 12)?.bob).toBe(
       1001,

@@ -1,4 +1,4 @@
-import type { SpriteFrameRef } from './settler-bindings.js';
+import type { FrameListAnim, SpriteFrameRef } from './settler-bindings.js';
 
 /**
  * One tribe's look for one vehicle type: the served family atlas its clips index and the clips per
@@ -14,7 +14,7 @@ export interface VehicleLook {
   readonly idle: SpriteFrameRef;
   /** The wait of a ship lying moored: the second hull (action 4), whose sails are furled and whose
    *  deck carries cargo (observation of the `ls_vehicles` frames). Sailing and standing at sea play
-   *  {@link idle}, the sails set. */
+   *  {@link idle}, the sails set. For a land vehicle, the picture its building site rises as. */
   readonly mooredIdle?: SpriteFrameRef;
   /** The unloaded drive (`[gfxwalkatomic]` good 0), clocked by the motion track. */
   readonly moving?: SpriteFrameRef;
@@ -23,7 +23,7 @@ export interface VehicleLook {
   /** The drive with any cargo aboard, for a good {@link movingByGood} does not list. */
   readonly loadedMoving?: SpriteFrameRef;
   /** The catapult's shot (action 81), played once per attack clip, its `ticks`, while the vehicle attacks. */
-  readonly attack?: SpriteFrameRef;
+  readonly attack?: FrameListAnim;
   /** A ship: it rides the swell at sea (`gpu/sway/ship.ts`) and lies still moored. */
   readonly afloat?: boolean;
   /** {@link layer} is the indexed body, drawn per owner through the sheet's vehicle colour LUT. */

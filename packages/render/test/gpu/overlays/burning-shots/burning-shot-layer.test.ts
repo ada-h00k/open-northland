@@ -80,6 +80,10 @@ describe('BurningShotLayer', () => {
       ['burningArrow', ARROW],
       ['fire', STONE],
     ]);
+    // Alight in the spoon too, before the drawn flight begins.
+    expect(
+      draw([shot(STONE, { munitionType: 2, impact: {}, launchTick: TICK, landTick: 3 * TICK })]).lights,
+    ).toEqual([['fire', STONE]]);
     const culled = draw([shot(ARROW), stone], { drawn: drawnGeometry() });
     expect(culled).toMatchObject({ shown: [], lights: [] });
     expect(draw([shot(ARROW, { burning: false })]).shown).toEqual([]);
