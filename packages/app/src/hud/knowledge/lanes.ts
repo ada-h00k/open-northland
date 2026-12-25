@@ -110,7 +110,7 @@ export const BUILDING_LANES: readonly Lane[] = [
       t('home_level_00', t('home_level_01', t('home_level_02', t('home_level_03', t('home_level_04'))))),
     ],
   },
-  { id: 'stores', roots: [t('stock_00', t('stock_01', t('stock_02'))), t('headquarters')] },
+  { id: 'stores', roots: [t('stock_00', t('stock_01', t('stock_02'))), t('headquarters'), t('work_bazaar')] },
   {
     id: 'animalsLeather',
     unlockedBy: 'breeder',

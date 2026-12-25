@@ -63,6 +63,7 @@ export const chsContent = {
     work_brewery: '酿酒坊',
     work_drying_house: '晾晒房',
     work_pyramid: '赛特金字塔',
+    work_bazaar: '集市',
     work_animal_farm: '畜牧场',
     work_tailor_00: '一级裁缝铺',
     work_tailor_01: '二级裁缝铺',
@@ -1024,6 +1025,10 @@ export const chsContent = {
     'storage-minimum-porter': {
       title: '最低库存：搬运工',
       summary: '仓库至少保留 3 份水：总部的搬运工先从水井运水，再把门口的石堆搬进来。',
+    },
+    bazaar: {
+      title: '撒拉逊集市',
+      summary: '三名商人与摊位前的人攀谈，出售搬运工运来的木材、黏土和石头，再用所得购买铁和黄金。',
     },
     'store-priority': {
       title: '仓库优先',

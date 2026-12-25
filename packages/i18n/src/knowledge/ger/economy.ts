@@ -1033,6 +1033,20 @@ export const ECONOMY: ArticleGroup = {
             'Du kannst ein Angebot jederzeit zurückziehen. Ware, die schon unterwegs zurück ist, kehrt ins Lagerhaus zurück. Ein Angebot endet, wenn das Lagerhaus zerstört wird, den Besitzer wechselt, die Lagerung verliert oder kein Lagerhaus mehr ist; ein Ausbau pausiert es bis zum Ende.',
           ],
         },
+        {
+          h: 'Der Basar der Sarazenen',
+        },
+        {
+          list: [
+            'Nur die Sarazenen bauen einen [[building:work_bazaar|Basar]]. Er braucht einen Händler, [[good:tile|Dachziegel]] und [[good:ornament|Marmor]]. Bis zu {{market.merchants}} Händler und ein Träger arbeiten dort.',
+            'Wähle im Fenster des Basars für jeden Rohstoff Verkauf oder Kauf. Der Träger holt die Verkaufsware aus den Lagern und bringt das Gekaufte weg.',
+            'Verkäufe bringen Handelswert, den die Händler selbst für die gewählten Waren ausgeben. Der Basar fasst höchstens {{market.purse}} davon. Ein Kauf kostet {{market.buyPct}}% des Verkaufspreises.',
+            'Alle deine Basare teilen sich die Preise. Jedes verkaufte Stück senkt den Preis der Ware, jedes gekaufte hebt ihn. Handelst du nicht mehr damit, kehrt der Preis zum üblichen zurück: Nach {{market.recovery}} ist noch etwa ein Drittel des Unterschieds übrig.',
+            'Die Händler verkaufen nicht unter {{market.floorPct}}% des üblichen Preises und kaufen nicht über {{market.ceilingPct}}%. Am meisten bringt es, mehrere verschiedene Waren zugleich zu verkaufen.',
+            'Jedes Geschäft ist ein Gespräch mit jemandem in der Nähe und hebt auch dessen Soziale Motivation. Ist niemand da, schließt der Händler allein ab. Ohne Aufträge sprechen die Händler weiter Einsame an.',
+            'Der Basar lässt das Lagerminimum in den Lagern. Ein Händler des Basars fährt keine Routen.',
+          ],
+        },
       ],
       see: [
         'article:diplomacy',
@@ -1040,6 +1054,7 @@ export const ECONOMY: ArticleGroup = {
         'article:hauling',
         'article:roads',
         'job:trader',
+        'building:work_bazaar',
         'good:handcart',
       ],
     },

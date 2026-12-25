@@ -1,4 +1,5 @@
 import type { EquipCategory, HomeQualityEffect } from '@open-northland/data';
+import type { MarketDeal } from '../../components/economy/market.js';
 import type { NeedKind } from '../../components/needs.js';
 import type { VehicleAttackTarget, VehicleStance } from '../../components/vehicle.js';
 import type { Entity } from '../../ecs/world.js';
@@ -736,6 +737,14 @@ export type UnitOrderCommand =
       readonly building: Entity;
       readonly goodType: number;
       readonly priority: boolean;
+    }
+  | {
+      /** Set what the merchants of an owned market do with one good it trades: sell it for trade value, buy
+       *  it for that value, or leave it. Refused for a house with no market or a good it does not trade. */
+      readonly kind: 'setMarketDeal';
+      readonly building: Entity;
+      readonly goodType: number;
+      readonly deal: MarketDeal | 'none';
     }
   | {
       /**

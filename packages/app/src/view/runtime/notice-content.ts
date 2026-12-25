@@ -5,7 +5,7 @@ import { systems } from '@open-northland/sim';
 export interface NoticeContent {
   /** The jobs that suffer without prayer and can pray. */
   readonly prayerNeeds: ReadonlySet<number>;
-  /** The buildings that make something, whose standstill a note says. */
+  /** The buildings that make something or trade, whose standstill a note says. */
   readonly workshopTypes: readonly number[];
   /** A vehicle's build site, which an unlock note lists as a vehicle. */
   readonly isVehicleSite: (typeId: number) => boolean;
@@ -23,7 +23,9 @@ export function noticeContentOf(content: ContentSet): NoticeContent {
         )
         .map((job) => job.typeId),
     ),
-    workshopTypes: content.buildings.filter((b) => b.recipes.length > 0).map((b) => b.typeId),
+    workshopTypes: content.buildings
+      .filter((b) => b.recipes.length > 0 || b.market !== undefined)
+      .map((b) => b.typeId),
     isVehicleSite: (typeId) => vehicleSites.has(typeId),
   };
 }

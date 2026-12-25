@@ -63,6 +63,7 @@ export const chtContent = {
     work_brewery: '釀酒坊',
     work_drying_house: '晾曬房',
     work_pyramid: '賽特金字塔',
+    work_bazaar: '市集',
     work_animal_farm: '畜牧場',
     work_tailor_00: '一級裁縫鋪',
     work_tailor_01: '二級裁縫鋪',
@@ -1026,6 +1027,10 @@ export const chtContent = {
     'storage-minimum-porter': {
       title: '最低庫存：搬運工',
       summary: '倉庫至少保留 3 份水：總部的搬運工先從水井運水，再把門口的石堆搬進來。',
+    },
+    bazaar: {
+      title: '撒拉遜市集',
+      summary: '三名商人與攤位前的人攀談，出售搬運工運來的木材、黏土和石頭，再用所得購買鐵和黃金。',
     },
     'store-priority': {
       title: '倉庫優先',

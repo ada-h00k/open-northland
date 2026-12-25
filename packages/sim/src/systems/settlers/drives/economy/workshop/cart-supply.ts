@@ -4,6 +4,7 @@ import type { Entity } from '../../../../../ecs/world.js';
 import type { NodeId } from '../../../../../nav/terrain/index.js';
 import { manhattan } from '../../../../spatial/metric.js';
 import { rankLength, rankWalk } from '../../../../spatial/walk-rank.js';
+import { marketOf } from '../../../../stores/index.js';
 import { haulingCartGoods, haulingCartUnits } from '../../../../vehicles/hauling-cart.js';
 import { type PlannerContext, planRank } from '../../../planner/context.js';
 import { interactionCell } from '../../../targets/index.js';
@@ -144,7 +145,8 @@ function lengthTo(plan: PlannerContext, cell: NodeId): number {
 /**
  * Whether a carrier with its cart in hand, about to fetch an input from `source`, loads the workshop's
  * finished output first (named addition): the trip out then carries the products and the trip back the
- * inputs, where the two errands apart each run one way empty. Only while the shelf funds a cycle of
+ * inputs, where the two errands apart each run one way empty. A market's carrier does so with or without a
+ * cart, since its shelves on sale are never full and what its merchants bought would wait for good. Only while the shelf funds a cycle of
  * every product the crew makes, so the operators never wait on the detour, and only from no farther off the workshop's door
  * than the source, so a carrier standing at the store fetches first.
  */
@@ -156,11 +158,12 @@ export function loadsOutputBeforeFetch(
   source: MissingInputSource,
 ): boolean {
   const { world, ctx, terrain, entity: e, here } = plan;
-  if (!pullsHaulingCart(world, e)) return false;
-  const stock = world.get(workplace, Stockpile).amounts;
-  const stocked = (goodType: number): number => stock.get(goodType) ?? 0;
-  if (!crewRecipes(plan, workplace, seatClaims, supply).every((recipe) => fundsCycle(recipe, stocked))) {
-    return false;
+  if (marketOf(world, ctx, workplace) === undefined) {
+    if (!pullsHaulingCart(world, e)) return false;
+    const stock = world.get(workplace, Stockpile).amounts;
+    const stocked = (goodType: number): number => stock.get(goodType) ?? 0;
+    if (!crewRecipes(plan, workplace, seatClaims, supply).every((recipe) => fundsCycle(recipe, stocked)))
+      return false;
   }
   const door = interactionCell(world, ctx, terrain, workplace, here);
   const sourceCell = interactionCell(world, ctx, terrain, source.store, here);

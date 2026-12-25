@@ -2,6 +2,7 @@ import {
   BUILDING_KIND,
   type BuildingKind,
   BuildingType,
+  type Market,
   PRAYER_SITE,
   type PrayerSite,
   SandstormPower,
@@ -76,6 +77,41 @@ function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefin
   return parsed.data;
 }
 
+/** Fields of a `logicmarket` line and of a `logicmarketgood` line, both the pack's own keys. */
+const MARKET_FIELDS = 5;
+const MARKET_GOOD_FIELDS = 3;
+
+/** `logicmarket <purse> <buyPct> <sellFloorPct> <buyCeilingPct> <recoverySeconds>` with one
+ *  `logicmarketgood <good> <value> <depth>` a traded good; undefined for a house with no market. */
+function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
+  const [purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, ...rest] = getIntValues(
+    sec,
+    'logicmarket',
+  );
+  const goods = findProps(sec, 'logicmarketgood').map((prop) => {
+    const [goodType, value, depth] = prop.values.map((field) => Number.parseInt(field, 10));
+    if (
+      prop.values.length !== MARKET_GOOD_FIELDS ||
+      goodType === undefined ||
+      value === undefined ||
+      depth === undefined
+    )
+      throw new Error(`ini: \`logicmarketgood\` needs ${MARKET_GOOD_FIELDS} numbers in ${src.file}`);
+    return { goodType, value, depth };
+  });
+  if (purse === undefined && goods.length === 0) return undefined;
+  if (
+    purse === undefined ||
+    buyPct === undefined ||
+    sellFloorPct === undefined ||
+    buyCeilingPct === undefined ||
+    recoverySeconds === undefined ||
+    rest.length > 0
+  )
+    throw new Error(`ini: \`logicmarket\` needs ${MARKET_FIELDS} numbers in ${src.file}`);
+  return { purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, goods };
+}
+
 /**
  * A house record keys its id on `logictype`, not the `type` every other table uses, and its name on
  * `debugname`. `logicbuildonbiopattern` is retained because it directly gates placement, and the engine's
@@ -111,6 +147,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
     }
     const id = name ? slug(name) : `house_${typeId}`;
     const sandstorm = sandstormOf(sec, src);
+    const market = marketOf(sec, src);
     buildings.push(
       BuildingType.parse({
         typeId,
@@ -125,6 +162,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
         prayerSite: PRAYER_SITE_BY_LOGIC_TYPE[typeId],
         maxPerPlayer: getInt(sec, 'logicmaxperplayer'),
         ...(sandstorm !== undefined ? { sandstorm } : {}),
+        ...(market !== undefined ? { market } : {}),
         canEnableDefenceMode: getInt(sec, 'logicCanEnableDefenceMode') === 1,
         ...(vehicleType !== undefined ? { vehicleType } : {}),
         ignoreContinents: getInt(sec, 'logicignorecontinentsflag') === 1,

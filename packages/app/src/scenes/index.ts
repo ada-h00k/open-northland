@@ -84,6 +84,7 @@ import { upgradeTribesScene } from './construction/upgrade-tribes.js';
 import { wallRepairScene } from './construction/wall-repair.js';
 import { wonderLevelsScene } from './construction/wonder-levels.js';
 import { alchemyScene } from './economy/alchemy.js';
+import { bazaarScene } from './economy/bazaar.js';
 import { chainScene } from './economy/chain.js';
 import { chestQueueScene } from './economy/chest-queue.js';
 import { chestsScene } from './economy/chests.js';
@@ -308,6 +309,7 @@ export const SCENES: readonly SceneDefinition[] = [
   storageMinimumPorterScene,
   wellDrawersScene,
   storePriorityScene,
+  bazaarScene,
   storeSharingScene,
   templePriestsScene,
   idleWorkScene,

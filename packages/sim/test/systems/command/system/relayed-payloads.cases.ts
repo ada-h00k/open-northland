@@ -353,6 +353,7 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
     setStorageMinimum: [{ player: SEAT, goodType: WOOD, amount: 30 }],
     setStorePriority: [{ building: t.hq, goodType: WOOD, priority: true }],
     setStoreSharing: [{ player: SEAT, building: t.hq, other: SEAT + 1, shared: true }],
+    setMarketDeal: [{ building: t.hq, goodType: WOOD, deal: 'sell' }],
     setConstructionPriority: [{ building: t.hq, prioritized: true }],
     setRallyPoint: [{ building: t.hq, ...node }],
     clearRallyPoint: [{ building: t.hq }],

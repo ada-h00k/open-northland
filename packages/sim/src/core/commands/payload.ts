@@ -518,6 +518,9 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
   },
   setStorageMinimum: { required: { player: 'integer', goodType: 'integer', amount: 'integer' } },
   setStorePriority: { required: { building: 'integer', goodType: 'integer', priority: 'boolean' } },
+  setMarketDeal: {
+    required: { building: 'integer', goodType: 'integer', deal: { oneOf: ['sell', 'buy', 'none'] } },
+  },
   setStoreSharing: {
     required: { player: 'integer', building: 'integer', other: 'integer', shared: 'boolean' },
   },

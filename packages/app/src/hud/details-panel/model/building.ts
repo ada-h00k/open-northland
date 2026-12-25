@@ -61,6 +61,7 @@ import {
   type StoreSharingPartner,
   type UnitPanelModelContext,
 } from './context.js';
+import { type MarketModel, marketModel } from './market.js';
 import type { RefusableOrders, SeatControl } from './settler-household.js';
 import { type StormChargeModel, stormChargeModel } from './storm-charge.js';
 import { type TempleFireModel, templeBlessing, templeFireModel } from './temple-fire.js';
@@ -71,6 +72,7 @@ export * from './building-materials.js';
 export * from './building-production.js';
 export * from './building-staff.js';
 export * from './building-status.js';
+export * from './market.js';
 export * from './temple-fire.js';
 
 export type HouseholdEffect = 'cooking' | 'lodging' | 'piety';
@@ -105,14 +107,15 @@ export interface HomeQualityModel {
   readonly control: SeatControl;
 }
 
-/** The owner's storage minimums, set from a storehouse for any good it lists or from a self-filling house
+/** The owner's storage minimums, set from a storehouse or a market for any good it lists or from a self-filling house
  *  for its own good: the units every storehouse of the owner keeps between them. */
 export interface StorageMinimumModel {
   readonly player: number;
   /** Good type -> units; a good without one keeps none. A plain record, so the panel's JSON rebuild key
    *  sees a change. */
   readonly minimums: Readonly<Record<number, number>>;
-  /** A self-filling house's own good, which its row sets; null for a storehouse, whose stock row picks it. */
+  /** A self-filling house's own good, which its row sets; null for a storehouse or a market, whose list
+   *  picks it. */
   readonly good: {
     readonly goodType: number;
     readonly goodId: string | undefined;
@@ -209,6 +212,8 @@ export interface BuildingPanelModel extends RefusableOrders {
   readonly templeFire: TempleFireModel | null;
   /** What an own finished house that calls sandstorms has stirred up; null for any other. */
   readonly stormCharge: StormChargeModel | null;
+  /** A market's trade, which shows its shelves in Storage's place; null for any other house. */
+  readonly market: MarketModel | null;
   readonly stock: readonly StockRow[];
   readonly stockLayout: StockLayout;
   readonly homeQuality: HomeQualityModel | null;
@@ -387,7 +392,7 @@ function storageMinimum(
   const player = ownerPlayerOf(ent);
   if (player === undefined) return null;
   const own = def.refillsOwnStock === true ? def.produces[0] : undefined;
-  if (def.kind !== 'storage' && own === undefined) return null;
+  if (def.kind !== 'storage' && def.market === undefined && own === undefined) return null;
   return {
     player,
     minimums: Object.fromEntries(storageMinimumsView(snapshot, player)),
@@ -733,9 +738,13 @@ export function buildingPanelModel(
       ent.components.ProductionBonus,
       serves,
     );
+  const market =
+    foreign || def === undefined || !finished
+      ? null
+      : marketModel(ctx, snapshot, def, ent, (player) => policyControl(ctx, player));
   const stock = sharedWithViewer
     ? shelves()
-    : foreign || site
+    : foreign || site || market !== null
       ? []
       : markedStock(ctx, snapshot, def, ent.id, shelves(slotServes));
   return {
@@ -761,6 +770,7 @@ export function buildingPanelModel(
     production: foreign || site ? null : productionModel(ctx, snapshot, def, ent),
     templeFire: foreign || site ? null : templeFireModel(ent),
     stormCharge: foreign || site ? null : stormChargeModel(ctx, def, ent),
+    market,
     stock,
     stockLayout: stockLayoutOf(def, stock),
     homeQuality:

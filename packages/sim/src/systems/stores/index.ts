@@ -27,6 +27,7 @@ export {
   scaledBill,
 } from './construction.js';
 export { accessibleStockAmounts, setAccessibleStockAmount } from './inventory.js';
+export { dealtGoods, marketOf, marketRecipeOf } from './market-recipe.js';
 export {
   isWorkplaceOperator,
   operatorCountOf,

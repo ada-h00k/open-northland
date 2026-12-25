@@ -22,7 +22,7 @@ import {
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import type { MapContext } from '../context.js';
-import { isTraderJob } from '../readviews/jobs.js';
+import { isTrader } from '../readviews/jobs.js';
 import { activeOffer, mapOffersAt, offersAt, playerOfferView, type TradeOffer } from './agreements.js';
 import { traderHoldOf } from './hold.js';
 import { playerOfferActive } from './offers.js';
@@ -147,7 +147,7 @@ function sharesSettlement(
 /** The route of a trader, as a detached copy; undefined for anything that is no trader. */
 export function traderView(world: World, ctx: MapContext, trader: Entity): TraderView | undefined {
   const settler = world.tryGet(trader, Settler);
-  if (settler === undefined || !isTraderJob(ctx.content, settler.jobType)) return undefined;
+  if (settler === undefined || !isTrader(world, ctx.content, trader)) return undefined;
   const hold = traderHoldOf(world, ctx, trader);
   const cartView =
     hold.cart === null ? null : { entity: hold.cart, vehicleType: world.get(hold.cart, Vehicle).vehicleType };

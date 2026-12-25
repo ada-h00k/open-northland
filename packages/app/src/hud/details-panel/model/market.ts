@@ -1,0 +1,87 @@
+import type { MarketGood } from '@open-northland/data';
+import { marketGlutsView, marketTradeView, systems, type WorldSnapshot } from '@open-northland/sim';
+import { liveAmounts, ownerPlayerOf, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
+import { type BuildingDef, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
+import type { SeatControl } from './settler-household.js';
+
+export type MarketDealKind = 'sell' | 'buy';
+
+/** One side of a good's trade: what a unit sells or costs for now, and whether the merchants wait for a
+ *  better price before they deal in it. */
+export interface MarketSideModel {
+  readonly price: number;
+  readonly on: boolean;
+  readonly waits: boolean;
+}
+
+export interface MarketRow {
+  readonly goodType: number;
+  readonly goodId: string | undefined;
+  readonly label: string;
+  readonly amount: number;
+  readonly capacity: number;
+  /** The price now over the usual one, in whole percent. */
+  readonly pricePct: number;
+  readonly sell: MarketSideModel;
+  readonly buy: MarketSideModel;
+}
+
+/** A market's trade: the value it holds for purchases and every good it may sell or buy. */
+export interface MarketModel {
+  readonly building: number;
+  readonly value: number;
+  readonly purse: number;
+  readonly sellFloorPct: number;
+  readonly buyCeilingPct: number;
+  readonly rows: readonly MarketRow[];
+  /** True while the viewer may set the house's trade, else the reason. */
+  readonly control: SeatControl;
+}
+
+/** The trade of a house that runs a market, null for any other. */
+export function marketModel(
+  ctx: UnitPanelModelContext,
+  snapshot: WorldSnapshot,
+  def: BuildingDef,
+  ent: SnapshotEntity,
+  control: (player: number) => SeatControl,
+): MarketModel | null {
+  const { market } = def;
+  const player = ownerPlayerOf(ent);
+  if (market === undefined || player === undefined) return null;
+  const { value, deals } = marketTradeView(ent);
+  const gluts = marketGlutsView(snapshot, player);
+  const amounts = liveAmounts(ent.components.Stockpile);
+  const rowOf = (good: MarketGood): MarketRow => {
+    const { goodType } = good;
+    const glut = gluts.get(goodType) ?? 0;
+    const deal = deals.get(goodType);
+    return {
+      goodType,
+      goodId: goodDef(ctx, goodType)?.id,
+      label: goodLabel(ctx, goodType),
+      amount: amounts.get(goodType) ?? 0,
+      capacity: def.stock.find((slot) => slot.goodType === goodType)?.capacity ?? 0,
+      pricePct: systems.marketPricePct(good, glut),
+      sell: {
+        price: systems.marketSellPrice(good, glut),
+        on: deal === 'sell',
+        waits: !systems.marketSells(market, good, glut),
+      },
+      buy: {
+        price: systems.marketBuyPrice(market, good, glut),
+        on: deal === 'buy',
+        waits: !systems.marketBuys(market, good, glut),
+      },
+    };
+  };
+  return {
+    building: ent.id,
+    value,
+    purse: market.purse,
+    sellFloorPct: market.sellFloorPct,
+    buyCeilingPct: market.buyCeilingPct,
+    rows: market.goods.map(rowOf),
+    control: control(player),
+  };
+}

@@ -34,7 +34,7 @@ import { interactionNodeId } from '../footprint/interaction.js';
 import { countsAsOwnStock, roomFor, stockOf, typeStoresGood } from '../missions/stock.js';
 import { atomicDuration } from '../readviews/animations.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
-import { isTraderJob } from '../readviews/jobs.js';
+import { isTrader } from '../readviews/jobs.js';
 import { cartStandOrCell, startCartHalt, startRefillWait } from '../settlers/atomics/lift.js';
 import { atOrWalk, collectAtomicOf, PILEUP_ATOMIC_ID, startAtomic } from '../settlers/atomics/start.js';
 import { fetchAtCart, fetchHaulingCart, stowAtCart } from '../settlers/drives/economy/hauling-cart.js';
@@ -123,7 +123,7 @@ interface LoadScope {
  */
 export function planTrader(plan: PlannerContext): boolean {
   const { world, ctx, entity: e } = plan;
-  if (!isTraderJob(ctx.content, plan.jobType) || world.has(e, Rider)) return false;
+  if (!isTrader(world, ctx.content, e) || world.has(e, Rider)) return false;
   if (planShipOrder(plan, waitWithLoad)) return true;
   if (!world.has(e, TradeRoute) || !routeStandsFinished(world, ctx, e)) return false;
   if (world.get(e, TradeRoute).current < 0) world.mut(e, TradeRoute).current = 0;

@@ -15,7 +15,11 @@ export interface MinimumRow {
   update(model: StorageMinimumModel, good: PickedGood | null): void;
 }
 
-export function createMinimumRow(deps: BuildingPanelDeps): MinimumRow {
+export function createMinimumRow(
+  deps: BuildingPanelDeps,
+  /** The words asking for a pick, where they differ from a storehouse's. */
+  pickHint: () => string = () => messages().hud.buildingPanel.minimumPick,
+): MinimumRow {
   let shown: { model: StorageMinimumModel; good: PickedGood } | null = null;
   const counter = createCounter({ max: components.STORAGE_MINIMUM_MAX, step: MINIMUM_STEP }, (next) => {
     if (shown === null || shown.model.control !== true) return;
@@ -28,7 +32,7 @@ export function createMinimumRow(deps: BuildingPanelDeps): MinimumRow {
     update(model, good): void {
       const copy = messages().hud.buildingPanel;
       shown = good === null ? null : { model, good };
-      row.update({ label: copy.minimum, tooltip: copy.minimumTooltip, hint: copy.minimumPick }, good);
+      row.update({ label: copy.minimum, tooltip: copy.minimumTooltip, hint: pickHint() }, good);
       if (good === null) return;
       const value = model.minimums[good.goodType] ?? 0;
       const control = model.control;

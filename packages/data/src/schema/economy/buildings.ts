@@ -47,6 +47,36 @@ export const NationRecipe = z.strictObject({
 });
 export type NationRecipe = z.infer<typeof NationRecipe>;
 
+/** One good a {@link Market} trades, by the pack's `logicmarketgood` line. */
+export const MarketGood = z.strictObject({
+  goodType: TypeId,
+  /** Trade value of a unit at rest, the points a sale brings before the player's own trade moves the price. */
+  value: z.number().int().positive(),
+  /** How many units sold past the balance halve the price: a deep market takes more before it is glutted. */
+  depth: z.number().int().positive(),
+});
+export type MarketGood = z.infer<typeof MarketGood>;
+
+/**
+ * A house whose merchants sell the owner's goods for trade value and buy others for it (`logicmarket`).
+ * Our own mechanic, none of the original's; every number is the pack's. Percentages are of a good's value
+ * at rest.
+ */
+export const Market = z.strictObject({
+  /** Trade value the house may hold; its merchants stop selling at this mark. */
+  purse: z.number().int().positive(),
+  /** What a bought unit costs of its price, over 100: the merchants' cut, which no round trip earns back. */
+  buyPct: z.number().int().min(100),
+  /** The lowest price the merchants still sell at. */
+  sellFloorPct: z.number().int().min(1).max(100),
+  /** The highest price, before {@link buyPct}, they still buy at. */
+  buyCeilingPct: z.number().int().min(100),
+  /** Seconds in which a price moved by trade goes back about two thirds of the way. */
+  recoverySeconds: z.number().int().positive(),
+  goods: z.array(MarketGood).min(1),
+});
+export type Market = z.infer<typeof Market>;
+
 /**
  * The coarse building classes, mapped from the original `logichousetype` `logicmaintype`. Which specific
  * building (headquarters vs a stock, which workplace) is carried by `id`.
@@ -173,6 +203,8 @@ export const BuildingType = z.strictObject({
   /** `logicsandstorm <charge good> <full charge> <radius> <core radius> <call radius> <gather seconds>
    *  <seconds> <walk pct> <attack pct> <shot loss pct>`. */
   sandstorm: SandstormPower.optional(),
+  /** The trade this house runs instead of a craft; absent for every other house. */
+  market: Market.optional(),
   /** Extracted `houses.ini` `logicCanEnableDefenceMode`: whether the player may raise defence mode on it. */
   canEnableDefenceMode: z.boolean().default(false),
   /** `logicvehicletype` - the vehicle a finished site of this `vehicle`-kind house spawns. The good whose

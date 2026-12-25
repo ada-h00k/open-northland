@@ -35,6 +35,7 @@ export {
   nearestStoreHoldingWithin,
   nearestWorkplaceOutput,
   type StoreLends,
+  storageAtMinimum,
   storageBelowMinimum,
   storageLendable,
   storeHoldingMayLieIn,

@@ -63,6 +63,7 @@ export const itContent = {
     work_brewery: 'Distilleria',
     work_drying_house: 'Essiccatoio',
     work_pyramid: 'Piramide di Seth',
+    work_bazaar: 'Bazar',
     work_animal_farm: 'Allevamento',
     work_tailor_00: 'Bottega del sarto 1',
     work_tailor_01: 'Bottega del sarto 2',
@@ -1060,6 +1061,11 @@ export const itContent = {
       title: 'Scorta minima: facchino',
       summary:
         "I magazzini tengono almeno 3 unità d'acqua: il facchino del quartier generale la prende prima dal pozzo, poi porta dentro il cumulo di pietra davanti alla porta.",
+    },
+    bazaar: {
+      title: 'Bazar dei Saraceni',
+      summary:
+        'Tre mercanti fermano la gente davanti alle bancarelle, vendono il legno, la creta e la pietra portati dal trasportatore e con il guadagno comprano ferro e oro.',
     },
     'store-priority': {
       title: 'Priorità del magazzino',

@@ -1,5 +1,5 @@
 import type { ContentSet, JobType } from '@open-northland/data';
-import { Settler } from '../../components/index.js';
+import { Building, JobAssignment, Settler } from '../../components/index.js';
 import {
   type FighterJobs,
   type FighterRow,
@@ -152,9 +152,19 @@ export function isTraderJob(content: ContentSet, jobType: number | null): boolea
   return job !== undefined && isTraderJobId(job.id);
 }
 
-/** A settler of the land trader's trade. */
+/** A settler of the land trader's trade who may run a route: one posted at a market trades there instead. */
 export function isTrader(world: World, content: ContentSet, settler: Entity): boolean {
-  return isTraderJob(content, world.tryGet(settler, Settler)?.jobType ?? null);
+  return (
+    isTraderJob(content, world.tryGet(settler, Settler)?.jobType ?? null) &&
+    !postedAtMarket(world, content, settler)
+  );
+}
+
+/** Whether `settler`'s post is a house that runs a market. */
+function postedAtMarket(world: World, content: ContentSet, settler: Entity): boolean {
+  const post = world.tryGet(settler, JobAssignment)?.workplace;
+  const type = post === undefined ? undefined : world.tryGet(post, Building)?.buildingType;
+  return type !== undefined && contentIndex(content).buildings.get(type)?.market !== undefined;
 }
 
 /** The non-combat explorer that erects signposts. */

@@ -268,11 +268,61 @@ export function planGossipSeek(
     : passingPartner(world, ctx, e, owner, hx, hy, candidates);
 }
 
+/** The company bar, in need units, under which a merchant stops a settler at its work: three quarters of a
+ *  bar, so the round he talks is seldom wasted on it. Authored value. */
+const ACCOST_UNITS = (NEED_RESERVE_UNITS * 3) / 4;
+const ACCOST_DEFICIT: Fixed = needBar(NEED_RESERVE_UNITS - ACCOST_UNITS);
+
+/** How far in half-cell nodes from his house's door a merchant walks to stop someone. Authored value, about
+ *  ten cells. */
+export const ACCOST_REACH_NODES = 20;
+
+/**
+ * A market merchant stops the nearest settler of his side round his house's door `(hx, hy)` for one round
+ * of talk: one standing idle, or one short of company between two tasks. His `colleagues` are left to their
+ * own customers. `deal` says whether the round is a deal of his house or idle company. Our own rule.
+ */
+export function planAccost(
+  world: World,
+  ctx: SystemContext,
+  merchant: Entity,
+  hx: number,
+  hy: number,
+  candidates: GossipCandidates,
+  colleagues: readonly Entity[],
+  deal: boolean,
+): boolean {
+  const { tick } = ctx;
+  if (chatCooldownActive(world, tick, merchant)) return false;
+  const owner = ownerOf(world, merchant);
+  const rest = world.tryGet(merchant, ChatSearchRest);
+  if (owner === undefined || (rest !== undefined && rest.until > tick)) return false;
+  const way = partnerWay(world, ctx, hx, hy, ACCOST_REACH_NODES);
+  const priceOf = (cand: Entity, dist: number, toBeat: number, x: number, y: number): number => {
+    if (way.least(dist, x, y) > toBeat || ownerOf(world, cand) !== owner) return NO_PARTNER;
+    if (colleagues.includes(cand) || !mayJoinChat(world, tick, cand)) return NO_PARTNER;
+    const idle = world.has(cand, IdleSince) && !isTravelling(world, cand);
+    return idle || shortOfCompany(world, ctx, cand, ACCOST_DEFICIT) ? way.to(dist, x, y) : NO_PARTNER;
+  };
+  const found = candidates.ensure().cheapest(hx, hy, 0, way.span, ACCOST_REACH_NODES, priceOf);
+  if (found === null) {
+    world.add(merchant, ChatSearchRest, { until: tick + CHAT_PASSING_RETRY_TICKS });
+    return false;
+  }
+  startChat(world, merchant, found, deal ? 'deal' : 'passing');
+  return true;
+}
+
 /** Whether `e` is short enough of company to chat in passing. */
 function wantsCompany(world: World, ctx: SystemContext, e: Entity): boolean {
+  return shortOfCompany(world, ctx, e, CHAT_PASSING_DEFICIT);
+}
+
+/** Whether `e`'s company bar is down by `deficit` or more, and is one a chat can fill. */
+function shortOfCompany(world: World, ctx: SystemContext, e: Entity, deficit: Fixed): boolean {
   return (
     needsEnabled(world) &&
-    needLevel(world.get(e, SettlerNeeds), 'enjoyment', ctx.tick) >= CHAT_PASSING_DEFICIT &&
+    needLevel(world.get(e, SettlerNeeds), 'enjoyment', ctx.tick) >= deficit &&
     carriesNeeds(world, ctx.content, e)
   );
 }

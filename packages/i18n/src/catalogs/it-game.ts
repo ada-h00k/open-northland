@@ -828,6 +828,8 @@ export const itGame = {
         nothingToCarry: 'Niente da trasportare nel raggio',
         nobodyToBless: 'Nessuno da benedire nei dintorni',
         noBlessingOil: "Manca l'olio per benedire",
+        marketNoOrders: 'Nessuna merce scelta da vendere o comprare',
+        marketQuiet: 'In attesa di merce o di un prezzo migliore',
         noGame: 'Nessuna preda libera nel territorio di caccia',
         noConstructionSite: 'Nessun cantiere',
         constructionShort: 'I cantieri attendono: {goods}',
@@ -1398,6 +1400,23 @@ export const itGame = {
       sharingOn: 'Condiviso con {player} · clic: interrompi',
       sharingOff: 'Non condiviso con {player} · clic: condividi',
       sharedWithYou: 'condiviso con te',
+      market: 'Commercio',
+      marketValue: 'Valore di scambio',
+      marketValueTooltip:
+        'Guadagno delle vendite. I mercanti lo spendono per comprare merci. Il bazar ne contiene al massimo {purse}.',
+      marketGood: 'Merce',
+      marketStock: 'Scorta',
+      marketSell: 'Vendita',
+      marketBuy: 'Acquisto',
+      marketPrice: '{price} al pezzo, {pct}% del prezzo normale',
+      marketSellOn: 'Vendita: {good}\n{price}\nClic: ferma la vendita',
+      marketSellOff: 'Vendita: {good}\n{price}\nClic: avvia la vendita',
+      marketBuyOn: "Acquisto: {good}\n{price}\nClic: ferma l'acquisto",
+      marketBuyOff: "Acquisto: {good}\n{price}\nClic: avvia l'acquisto",
+      marketTooCheap: 'Prezzo sotto il {pct}%: i mercanti aspettano che salga prima di vendere',
+      marketTooDear: 'Prezzo sopra il {pct}%: i mercanti aspettano che scenda prima di comprare',
+      marketRow: '{good}: {amount} su {capacity} al bazar',
+      marketPick: "Fai clic su una merce nell'elenco per tenerne una parte nei magazzini",
       minimum: 'Scorta minima',
       minimumTooltip:
         'Totale in tutti i tuoi magazzini.\nNessuno preleva la merce sotto questa soglia.\nFinché manca, i trasportatori di magazzini, pozzi e alveari la portano per prima.',
@@ -3205,6 +3224,7 @@ export const itGame = {
         productsLocked: 'Prodotto bloccato',
         noLivestock: 'Nessun animale: {good}',
         tooFewLivestock: 'Serve una coppia: {good}',
+        marketNoOrders: 'Nessun ordine',
         unknown: 'Bottega ferma',
       },
       full: {
@@ -3228,6 +3248,8 @@ export const itGame = {
           "{building}: la produzione si è fermata per mancanza di animali: {good}. L'allevatore alleva solo da una coppia adulta. Manda un esploratore dagli animali selvatici per rivendicarli e l'allevatore li porterà qui.",
         tooFewLivestock:
           "{building}: la produzione si è fermata, c'è un solo animale: {good}. L'allevatore alleva solo da una coppia adulta. Manda un esploratore dagli animali selvatici per rivendicarne un altro e l'allevatore lo porterà qui.",
+        marketNoOrders:
+          '{building}: i mercanti non commerciano, nessuna merce è stata scelta. Seleziona il bazar e scegli che cosa vendere e che cosa comprare.',
         unknown:
           '{building}: la produzione si è fermata. Seleziona la bottega: il suo pannello mostra il motivo.',
       },

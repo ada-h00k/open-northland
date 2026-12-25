@@ -340,6 +340,7 @@ const ATOMIC_STATE: Readonly<Record<AtomicEffect['kind'], SettlerState>> = {
   vehicleLoad: 'working',
   vehicleUnload: 'working',
   produce: 'working',
+  marketDeal: 'working',
   sow: 'working',
   water: 'working',
   equip: 'working',

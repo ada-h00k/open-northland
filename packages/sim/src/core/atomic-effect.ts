@@ -64,6 +64,9 @@ export type AtomicEffect =
    *  `vehicle`'s hold onto its back at the door. An emptied line yields nothing. */
   | { readonly kind: 'vehicleUnload'; readonly vehicle: Entity; readonly goodType: number }
   | { readonly kind: 'produce'; readonly recipeOutput: number }
+  /** A merchant talks a deal over by the stalls of his market `house` with no customer at hand; the deal is
+   *  struck as the clip ends. */
+  | { readonly kind: 'marketDeal'; readonly house: Entity }
   | {
       readonly kind: 'eat';
       readonly goodType: number;

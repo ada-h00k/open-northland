@@ -3,6 +3,7 @@ import {
   Building,
   DeliveryFlag,
   GroundDrop,
+  MarketTrade,
   Palisade,
   Position,
   RoadSite,
@@ -118,6 +119,8 @@ export class TargetBands {
       w.componentGeneration(Upgrading) +
       w.componentValueGeneration(Upgrading) +
       w.componentGeneration(Vehicle) +
+      w.componentGeneration(MarketTrade) + // a market's orders decide which of its goods it lends
+      w.componentValueGeneration(MarketTrade) +
       w.componentGeneration(DeliveryFlag)
     );
   }

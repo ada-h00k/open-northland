@@ -6,6 +6,7 @@ import {
   ProductionCounters,
   productionCountOf,
   Settler,
+  TradeRoute,
   writeProductionCount,
   writeProductionGoods,
 } from '../../../components/index.js';
@@ -13,9 +14,10 @@ import { buildingChainBaseOf, contentIndex } from '../../../core/content-index.j
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { mixedHerdOf } from '../../livestock/keepers.js';
-import { isLivestockWorkplaceType } from '../../readviews/index.js';
+import { isLivestockWorkplaceType, isTraderJob } from '../../readviews/index.js';
+import { marketOf } from '../../stores/index.js';
 import { isWorkplaceOperator } from '../../stores/operators.js';
-import { releaseHaulingCart } from '../../vehicles/hauling-cart.js';
+import { releaseHaulingCart, releaseTradeShip } from '../../vehicles/hauling-cart.js';
 import { removeWorkFlag, syncWorkFlagToJob } from '../work-flag.js';
 
 /** How a binding was made: the goods a graduate was taught ({@link startOnProducts}), and the post `e`
@@ -43,10 +45,25 @@ export function bindEmployment(
   const { preferred = [], from } = origin;
   world.add(e, JobAssignment, { workplace });
   world.remove(e, GraduateWait); // a posted graduate stops waiting by its school
+  if (isTraderPostedAtMarket(world, ctx, e, workplace)) endTradeRoute(world, ctx, e);
   removeWorkFlag(world, e);
   if (from !== undefined && carryProductionChoices(world, ctx, e, from, workplace)) return;
   world.remove(e, ProductionCounters);
   startOnProducts(world, ctx, e, workplace, preferred);
+}
+
+function isTraderPostedAtMarket(world: World, ctx: SystemContext, e: Entity, workplace: Entity): boolean {
+  return (
+    isTraderJob(ctx.content, world.get(e, Settler).jobType) && marketOf(world, ctx, workplace) !== undefined
+  );
+}
+
+/** A trader taking a stall gives up his route and what he plied it with: from now on he trades where he
+ *  stands. */
+function endTradeRoute(world: World, ctx: SystemContext, e: Entity): void {
+  releaseHaulingCart(world, ctx, e);
+  releaseTradeShip(world, e);
+  world.remove(e, TradeRoute);
 }
 
 /**

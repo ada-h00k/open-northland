@@ -1,7 +1,7 @@
 import type { KeybindingAction } from '@open-northland/ui/keybindings';
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import type { TipChip } from '@open-northland/ui/parts/tip-layer';
-import type { HouseholdEffect } from '../../details-panel/model/index.js';
+import type { HouseholdEffect, MarketDealKind } from '../../details-panel/model/index.js';
 import type { SettlerHoverModel } from '../../hover-card/model.js';
 import type { HoverCard } from '../hover-card.js';
 import type { SettlerPanelActions } from '../settler-panel/actions.js';
@@ -31,6 +31,8 @@ export interface BuildingPanelActions {
   readonly setStorageMinimum: (player: number, goodType: number, amount: number) => void;
   /** Mark or unmark `goodType` as priority in `building`, whose porters then fetch it. */
   readonly setStorePriority: (building: number, goodType: number, priority: boolean) => void;
+  /** Have the market `building` sell `goodType`, buy it, or leave it. */
+  readonly setMarketDeal: (building: number, goodType: number, deal: MarketDealKind | 'none') => void;
   /** Open the storehouse `building` to the ally `other`, or close it to them. */
   readonly setStoreSharing: (building: number, other: number, shared: boolean) => void;
   /** Mark or unmark the construction site `building` for the builders to work first. False when the seat

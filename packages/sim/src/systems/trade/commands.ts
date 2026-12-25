@@ -18,6 +18,7 @@ import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { isTrader } from '../readviews/jobs.js';
+import { marketOf } from '../stores/index.js';
 import { mutualFriends, offersAt } from './agreements.js';
 import { postPlayerTradeOffer, withdrawPlayerTradeOffer } from './offers.js';
 import { isSettlementAnchor, settlementsOverlap } from './settlement.js';
@@ -45,6 +46,8 @@ export function canAttachTradeHouse(
   if (isForeignHouse(world, trader, house)) {
     return offersAt(world, house).length > 0 && mutualFriends(world, trader, house);
   }
+  // A market is stocked by its own crew, and a trader sent to one takes a stall there.
+  if (marketOf(world, ctx, house) !== undefined) return false;
   return (contentIndex(ctx.content).storedGoodsByBuilding.get(building.buildingType)?.size ?? 0) > 0;
 }
 

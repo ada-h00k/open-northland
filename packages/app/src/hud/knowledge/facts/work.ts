@@ -16,6 +16,7 @@ import {
   JOB_FISHER,
   JOB_HERBALIST,
   JOB_JOINER,
+  JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
 import {
   ROAD_RESISTANCE,
@@ -41,6 +42,7 @@ import {
   clipSeconds,
   diagonal,
   drillSeconds,
+  duration,
   equipOf,
   type Fact,
   type FactReader,
@@ -67,6 +69,9 @@ import {
   whole,
   workshopTrackFacts,
 } from './reader.js';
+
+/** The one house that runs a market, the Saracens' bazaar. */
+const bazaarOf = (base: KnowledgeBase) => base.content.buildings.find((row) => row.market !== undefined);
 
 const egyptTraits = (base: KnowledgeBase) =>
   base.content.tribes.find((row) => row.typeId === EGYPTIAN)?.nation;
@@ -505,6 +510,14 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'trade.oxcartSeconds': fixedOneDecimal((base) => cartLiftSeconds(base, 'oxcart')),
   'trade.cartParLand': whole((base) => cartParRoute(base, DEFAULT_NODE_ROUGHNESS)),
   'trade.cartParRoad': whole((base) => cartParRoute(base, ROAD_RESISTANCE)),
+  'market.merchants': whole(
+    (base) => bazaarOf(base)?.workers.find((slot) => slot.jobType === JOB_TRADER)?.count,
+  ),
+  'market.purse': whole((base) => bazaarOf(base)?.market?.purse),
+  'market.buyPct': whole((base) => bazaarOf(base)?.market?.buyPct),
+  'market.floorPct': whole((base) => bazaarOf(base)?.market?.sellFloorPct),
+  'market.ceilingPct': whole((base) => bazaarOf(base)?.market?.buyCeilingPct),
+  'market.recovery': duration((base) => bazaarOf(base)?.market?.recoverySeconds),
   ...strokeTrackFacts('wood', 'collector_wood'),
   ...trackFacts('hunt', 'hunter_general'),
   ...strokeTrackFacts('fish', 'fisher_general'),

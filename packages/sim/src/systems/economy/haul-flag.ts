@@ -12,7 +12,7 @@ import { jobUsesWorkFlag } from './work-flag.js';
 /**
  * Whether a `jobType` worker posted at `buildingType` may be given a flag of its own: a field trade
  * ({@link worksFieldFromPost}) at any post, the trade sowing a farm's fields, a carrier at a warehouse or
- * the headquarters, or at a recipe workshop. A carrier at a farm, herb hut, well, hive, tower or the
+ * the headquarters, or at a recipe workshop or a market. A carrier at a farm, herb hut, well, hive, tower or the
  * barracks takes none (owner ruling: a flag there serves nothing).
  */
 export function postTakesHaulFlag(content: ContentSet, jobType: number, buildingType: number): boolean {
@@ -24,7 +24,7 @@ export function postTakesHaulFlag(content: ContentSet, jobType: number, building
   if (!isCarrierJobId(job.id)) return false;
   if (type.kind === BUILDING_KIND.storage) return true;
   return (
-    index.mergedRecipeByBuilding.has(buildingType) &&
+    (index.mergedRecipeByBuilding.has(buildingType) || type.market !== undefined) &&
     !type.refillsOwnStock &&
     !type.produces.some((good) => index.goods.get(good)?.farming !== undefined)
   );

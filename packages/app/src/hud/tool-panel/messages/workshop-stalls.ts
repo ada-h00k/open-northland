@@ -31,7 +31,7 @@ export const PRODUCTION_STALL_GRACE_TICKS = 45 * TICKS_PER_SECOND;
 
 /** What the stall notes read about the seat's workshops, and the idle notes about their workers. */
 export interface WorkshopSeam {
-  /** The building types that craft from recipes. */
+  /** The building types that craft from recipes, and the markets. */
   readonly types: readonly number[];
   readonly workStatus: WorkStatusRead;
   /** Where the seat's products are stored; without it no storage-full note is raised. */
@@ -120,8 +120,12 @@ export function stallOf(status: WorkStatus): ProductionStall | null {
       // Young growing up and a full herd waiting for them clear by themselves; missing animals do not.
       if (status.wait === 'noAnimals') return { reason: 'noLivestock', goodType: status.goodType };
       return status.wait === 'tooFew' ? { reason: 'tooFewLivestock', goodType: status.goodType } : null;
+    case 'marketNoOrders':
+      return { reason: 'marketNoOrders', goodType: null };
     case 'unknown':
       return status.reason === 'productionGate' ? { reason: 'unknown', goodType: null } : null;
+    // A market waiting for goods or prices trades on by itself.
+    case 'marketQuiet':
     // A gatherer's, a hunter's, a builder's, a carrier's or a priest's reasons, and no blocker at all.
     case 'stormCharged':
     case 'nothingSelected':

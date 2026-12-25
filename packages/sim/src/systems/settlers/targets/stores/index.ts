@@ -17,4 +17,4 @@ export {
   unclaimedGoodsAt,
   unclaimedStockOf,
 } from './stock.js';
-export { storageBelowMinimum, storageLendable } from './storage-reserve.js';
+export { storageAtMinimum, storageBelowMinimum, storageLendable } from './storage-reserve.js';

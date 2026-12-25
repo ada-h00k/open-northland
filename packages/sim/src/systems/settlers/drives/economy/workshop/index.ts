@@ -1,5 +1,12 @@
 import type { Recipe } from '@open-northland/data';
-import { CARRY_CAPACITY, inPastimeChat, Owner, Resting } from '../../../../../components/index.js';
+import {
+  CARRY_CAPACITY,
+  inPastimeChat,
+  keepsStorageMinimums,
+  Owner,
+  ownerOf,
+  Resting,
+} from '../../../../../components/index.js';
 import { mergeRecipes } from '../../../../../core/content-index/production.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import {
@@ -17,6 +24,7 @@ import { planGossipIdle } from '../../../../social/index.js';
 import { assignedWorkers } from '../../../../stores/assigned-workers.js';
 import {
   isWorkplaceOperator,
+  marketOf,
   mergedRecipeOf,
   presentOperatorsInto,
   type StaffedScratch,
@@ -34,7 +42,7 @@ import {
   standsStillForMachine,
 } from '../../../planner/idle-replan.js';
 import type { PlannerSpacing } from '../../../planner/spacing.js';
-import { interactionCell } from '../../../targets/index.js';
+import { interactionCell, storageAtMinimum } from '../../../targets/index.js';
 import { loiterCell } from '../../spacing.js';
 import { deliverableGoodProbe, sinkRoomFor } from '../delivery-targets.js';
 import { haulFlagArea, waitAtHaulFlag } from '../haul-flag-area.js';
@@ -147,6 +155,7 @@ export class WorkSeatClaims {
   carrierRecipe(world: World, ctx: PlannerContext['ctx'], workplace: Entity): Recipe | undefined {
     const whole = mergedRecipeOf(world, ctx, workplace);
     if (whole === undefined) return undefined;
+    if (marketOf(world, ctx, workplace) !== undefined) return marketSupply(world, ctx, workplace, whole);
     this.workforce ??= workshopWorkforce(world, ctx);
     if (this.workforce.operatorsAt(workplace).length === 0) return whole;
     const crew = this.recipesFor(world, ctx, workplace);
@@ -191,6 +200,23 @@ const OWN_SHORTFALL: InputShortfall = { restockToCapacity: false };
 const CARRIER_SHORTFALL: InputShortfall = { restockToCapacity: true };
 /** A crew that may make nothing here wants no input brought. */
 const NO_SUPPLY: Recipe = { inputs: [], outputs: [], ticks: 1 };
+
+/**
+ * What a market's crew fetches of its `orders`: every good on sale but those its owner's storehouses hold
+ * no more of than the owner's storage minimum, wherever the unit would come from. The minimum is how a
+ * player says what a sale may not touch.
+ */
+export function marketSupply(
+  world: World,
+  ctx: PlannerContext['ctx'],
+  house: Entity,
+  orders: Recipe,
+): Recipe {
+  const owner = ownerOf(world, house);
+  if (owner === undefined || !keepsStorageMinimums(world, owner)) return orders;
+  const spare = orders.inputs.filter((line) => !storageAtMinimum(world, ctx, owner, line.goodType));
+  return spare.length === orders.inputs.length ? orders : { ...orders, inputs: spare };
+}
 
 /** A human seat's loitering worker is not idle to the planner, so its ladder runs every tick. */
 const LOITER_PLAN_PERIOD_TICKS = 1;
@@ -365,7 +391,7 @@ export function planWorkshopSupplier(
  * additions). The search keeps choosing the nearest self-filling house even
  * empty, so the worker waits by its door for the refill ({@link walkFetchInput}).
  */
-function routeToInputSource(
+export function routeToInputSource(
   plan: PlannerContext,
   workplace: Entity,
   source: MissingInputSource,
@@ -428,7 +454,7 @@ function holdInsideWorkplace(
  * keep the wait-inside behaviour so their state hashes stay byte-identical. With `idle`, a machine seat's
  * loiterer beside the door, or chatting, waits for its idle beat.
  */
-function loiterByDoor(
+export function loiterByDoor(
   plan: PlannerContext,
   workplace: Entity,
   spacing: PlannerSpacing,
@@ -463,7 +489,7 @@ function loiterByDoor(
 
 /** A deliverable output whose full shelf stops `workplace`, at random among several like
  *  {@link workplaceOutputToHaul}'s full shelves, so the first product is not always the one cleared. */
-function blockedOutputToHaul(plan: PlannerContext, workplace: Entity): number | null {
+export function blockedOutputToHaul(plan: PlannerContext, workplace: Entity): number | null {
   const blocked = shelfBlockedOutputs(plan.world, plan.ctx, workplace);
   if (blocked.length === 0) return null;
   const deliverable = blocked.filter(deliverableGoodProbe(plan));
@@ -473,7 +499,7 @@ function blockedOutputToHaul(plan: PlannerContext, workplace: Entity): number | 
 
 /** Lift one carry-load of an output out of the workplace, claimed and no more than its store has room
  *  for; the delivery rung routes it there. */
-function haulWorkplaceOutput(plan: PlannerContext, workplace: Entity): boolean {
+export function haulWorkplaceOutput(plan: PlannerContext, workplace: Entity): boolean {
   const output = workplaceOutputToHaul(
     deliverableGoodProbe(plan),
     plan.world,

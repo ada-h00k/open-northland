@@ -4,6 +4,7 @@ import {
   Carrying,
   IdleStand,
   JobAssignment,
+  marketDealsOf,
   ownerOf,
   ownersCompatible,
   Person,
@@ -33,6 +34,7 @@ import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../ec
 import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
 import { holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
+import { marketHasDeal } from '../market/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';
 import { strandedWorkplaceDoor } from '../settlers/drives/cut-off.js';
@@ -44,6 +46,7 @@ import {
   isCarrierJob,
   isWorkplaceOperator,
   isWorkplaceOutput,
+  marketOf,
   mayFetchGoodFrom,
   presentOperatorsInto,
   recipesByProductOf,
@@ -116,6 +119,11 @@ export type WorkStatus =
       readonly kind: 'unknown';
       readonly reason: 'unsupportedWorkplace' | 'productionGate' | 'gatherSearch' | 'constructionSearch';
     }
+  /** A market merchant whose house has no good set to sell or buy. */
+  | { readonly kind: 'marketNoOrders' }
+  /** A market merchant with nothing to deal: no good on sale on the shelf at a price worth it, and too
+   *  little trade value for a purchase. */
+  | { readonly kind: 'marketQuiet' }
   /** A builder with no unfinished site on its side to work. */
   | { readonly kind: 'noConstructionSite' }
   /** A builder whose side's building sites wait for goods no store of the side holds. */
@@ -199,6 +207,10 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
   }
   if (!world.has(workplace, Stockpile) || !isWorkplaceOperator(world, ctx, workplace, jobType))
     return { kind: 'unknown', reason: 'unsupportedWorkplace' };
+  if (marketOf(world, ctx, workplace) !== undefined) {
+    if (marketDealsOf(world, workplace).length === 0) return { kind: 'marketNoOrders' };
+    return marketHasDeal(world, ctx, workplace) ? undefined : { kind: 'marketQuiet' };
+  }
   const recipes = recipesByProductOf(world, ctx, workplace);
   if (recipes === undefined) return { kind: 'unknown', reason: 'unsupportedWorkplace' };
 

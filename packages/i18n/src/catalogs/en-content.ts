@@ -63,6 +63,7 @@ export const enContent = {
     work_brewery: 'Brewery',
     work_drying_house: 'Drying House',
     work_pyramid: 'Pyramid of Set',
+    work_bazaar: 'Bazaar',
     work_animal_farm: 'Cattle Farm',
     work_tailor_00: "Tailor's Workshop 1",
     work_tailor_01: "Tailor's Workshop 2",
@@ -1054,6 +1055,11 @@ export const enContent = {
       title: 'Storage minimum: porter',
       summary:
         'The storehouses keep at least 3 water: the headquarters porter fetches it from the well first, then brings in the stone heap at the door.',
+    },
+    bazaar: {
+      title: 'Saracen bazaar',
+      summary:
+        'Three merchants chat up the people in front of the stalls, sell the wood, clay and stone the carrier brings and buy iron and gold with the takings.',
     },
     'store-priority': {
       title: 'Store priority',

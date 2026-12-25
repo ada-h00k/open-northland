@@ -27,6 +27,7 @@ import {
   isStorehouseType,
   isYardHeap,
   MAX_GROUND_STACK,
+  marketOf,
   mayFetchGoodFrom,
   mergedRecipeOf,
   refillsOwnStock,
@@ -124,6 +125,8 @@ export function acceptsGood(
   goodType: number,
   excludeProducers: boolean,
 ): boolean {
+  // A market is stocked by its own crew alone, which leaves the owner's storage minimum in the stores.
+  if (marketOf(world, ctx, entity) !== undefined) return false;
   const slot = bankedSlot(world, ctx, entity, goodType);
   if (excludeProducers && buildingProduces(world, ctx, entity).includes(slot.goodType)) return false;
   const recipe = mergedRecipeOf(world, ctx, entity);

@@ -144,6 +144,30 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
       errors.push(`building "${b.id}" holds its sandstorm in full past the radius it reaches`);
     if (b.refillsOwnStock && b.recipes.length > 0)
       errors.push(`building "${b.id}" refills its own stock and also carries a recipe`);
+    errors.push(...checkMarket(b));
+  }
+  return errors;
+}
+
+const PERCENT = 100;
+
+/** A market trades what its house shelves, runs no craft beside it, and holds enough trade value to pay for
+ *  a unit of its dearest good at the highest price: below that the merchants would save for it for ever. */
+function checkMarket({ id, market, recipes, stock }: ContentSet['buildings'][number]): string[] {
+  if (market === undefined) return [];
+  const errors: string[] = [];
+  if (recipes.length > 0) errors.push(`building "${id}" runs a market and also carries a recipe`);
+  const goods = new Set<number>();
+  for (const good of market.goods) {
+    if (goods.has(good.goodType)) errors.push(`building "${id}" trades goodType ${good.goodType} twice`);
+    goods.add(good.goodType);
+    if (!stock.some((slot) => slot.goodType === good.goodType && slot.capacity > 0))
+      errors.push(`building "${id}" trades goodType ${good.goodType} but has no shelf for it`);
+    const dearest = Math.ceil((good.value * market.buyPct * market.buyCeilingPct) / (PERCENT * PERCENT));
+    if (market.purse < dearest)
+      errors.push(
+        `building "${id}" holds ${market.purse} trade value, below ${dearest} for goodType ${good.goodType}`,
+      );
   }
   return errors;
 }

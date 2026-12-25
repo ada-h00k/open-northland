@@ -227,6 +227,14 @@ export { ANIMAL_ADULT_AGE_TICKS } from './livestock/growth.js';
 export { SCATTER_RANGE } from './livestock/scatter.js';
 export { slayDepositGoods, slayYield } from './livestock/slay-clip.js';
 export { RANGE_SCAN_TURNS } from './map-ai/conditions.js';
+// A market's prices, which the building panel and the Knowledge window state.
+export {
+  marketBuyPrice,
+  marketBuys,
+  marketPricePct,
+  marketSellPrice,
+  marketSells,
+} from './market/index.js';
 // The match cadence, so an acceptance scene can run past the first verdict without restating it.
 export {
   MATCH_DEATH_CHECK_INTERVAL_TICKS,

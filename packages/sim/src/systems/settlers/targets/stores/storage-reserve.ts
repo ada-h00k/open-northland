@@ -76,6 +76,17 @@ export function storageBelowMinimum(
   return minimum > 0 && FetchableStock.of(world, ctx).storedUnits(player, goodType) < minimum;
 }
 
+/** Whether `player` keeps a minimum of `goodType` and its storehouses hold no unit past it. */
+export function storageAtMinimum(
+  world: World,
+  ctx: ContentContext,
+  player: number,
+  goodType: number,
+): boolean {
+  const minimum = storageMinimumOf(world, player, goodType);
+  return minimum > 0 && FetchableStock.of(world, ctx).storedUnits(player, goodType) <= minimum;
+}
+
 /** Adds up what several stores may give up. A store bound by its owner's minimum counts its stock toward
  *  that owner, and the owner's storehouses together give up no more than its {@link storageSurplus}: a
  *  per-store cap summed over stores would count the one surplus once per storehouse. */

@@ -9,4 +9,11 @@
 
 export { GossipCandidates } from './candidates.js';
 export { CHAT_COOLDOWN_TICKS, endChat, gossipSystem } from './drive.js';
-export { CHAT_PASSING_UNITS, idleChatWarmupTicks, planGossipIdle, planGossipSeek } from './plan.js';
+export {
+  ACCOST_REACH_NODES,
+  CHAT_PASSING_UNITS,
+  idleChatWarmupTicks,
+  planAccost,
+  planGossipIdle,
+  planGossipSeek,
+} from './plan.js';

@@ -63,6 +63,7 @@ export const deContent = {
     work_brewery: 'Brauerei',
     work_drying_house: 'Dörrhaus',
     work_pyramid: 'Pyramide des Seth',
+    work_bazaar: 'Basar',
     work_animal_farm: 'Viehzüchterei',
     work_tailor_00: 'Näherei (Stufe 1)',
     work_tailor_01: 'Näherei (Stufe 2)',
@@ -1057,6 +1058,11 @@ export const deContent = {
       title: 'Lagerminimum: Träger',
       summary:
         'Die Lager halten mindestens 3 Wasser: Der Träger des Hauptquartiers holt es zuerst vom Brunnen und bringt dann den Steinhaufen vor der Tür herein.',
+    },
+    bazaar: {
+      title: 'Basar der Sarazenen',
+      summary:
+        'Drei Händler sprechen die Leute vor den Ständen an, verkaufen Holz, Lehm und Stein, die der Träger bringt, und kaufen vom Erlös Eisen und Gold.',
     },
     'store-priority': {
       title: 'Lagervorrang',

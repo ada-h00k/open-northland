@@ -36,7 +36,7 @@ import {
 import { isFisherJob, MILITARY_MODE } from '../../readviews/index.js';
 import { type NavigationLimit, navigationLimitFor } from '../../signposts/index.js';
 import { planGossipIdle, planGossipSeek } from '../../social/index.js';
-import { isCarrierJob } from '../../stores/index.js';
+import { isCarrierJob, marketOf } from '../../stores/index.js';
 import { planShipHelper, planTrader } from '../../trade/index.js';
 import { planRider } from '../../vehicles/boarding.js';
 import { abandonCargoRun } from '../../vehicles/cargo.js';
@@ -68,6 +68,7 @@ import {
   planFisher,
   planGatherer,
   planHaulingCart,
+  planMerchant,
   planPorter,
   planPriest,
   planProducer,
@@ -525,6 +526,8 @@ function planTrade(plan: PlannerContext, pass: PlannerPass, hx: number, hy: numb
   if (workplace !== null) {
     if (isCarrierJob(ctx, plan.jobType)) {
       planWorkshopSupplier(plan, workplace, pass.seatClaims, pass.spacing, pass.idle);
+    } else if (marketOf(world, ctx, workplace) !== undefined) {
+      planMerchant(plan, workplace, pass.seatClaims, pass.spacing, pass.idle);
     } else {
       planProducer(plan, workplace, pass.seatClaims, pass.spacing, pass.idle);
     }

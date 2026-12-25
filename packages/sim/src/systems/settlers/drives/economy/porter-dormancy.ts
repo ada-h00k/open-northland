@@ -8,6 +8,7 @@ import {
   HaulFlag,
   hasMissionBehaviour,
   JobAssignment,
+  MarketTrade,
   Owner,
   ownerOf,
   PickupClaim,
@@ -158,6 +159,8 @@ function porterScanVersion(world: World, ctx: SystemContext): number {
     world.componentGeneration(Signpost) +
     world.componentGeneration(StorageMinimums) +
     world.componentValueGeneration(StorageMinimums) +
+    world.componentGeneration(MarketTrade) + // a market's orders decide which of its goods leave it
+    world.componentValueGeneration(MarketTrade) +
     world.componentGeneration(StorePriority) +
     world.componentValueGeneration(StorePriority) +
     world.componentGeneration(StorageRules) + // the storage factor sizes every store's room

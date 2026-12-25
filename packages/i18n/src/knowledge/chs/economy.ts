@@ -962,6 +962,20 @@ export const ECONOMY: ArticleGroup = {
             '你可以随时撤回提议。已在返回途中的货物会回到仓库。仓库被摧毁、更换主人、失去存储能力或不再是仓库时，提议结束；升级期间暂停，完成后继续。',
           ],
         },
+        {
+          h: '撒拉逊人的集市',
+        },
+        {
+          list: [
+            '只有撒拉逊人能建造[[building:work_bazaar|集市]]。它需要商人、[[good:tile|瓦片]]和[[good:ornament|大理石]]。最多{{market.merchants}}名商人和一名搬运工在此工作。',
+            '在集市面板中为每种原料选择出售或购买。搬运工从仓库运来待售物资，并运走买到的物资。',
+            '出售带来贸易价值，商人会自行用它购买选定的物资。集市最多容纳{{market.purse}}。购买价格是出售价格的{{market.buyPct}}%。',
+            '你的所有集市共用价格。每售出一件，该物资的价格就下降；每买入一件，价格就上升。停止交易后价格会恢复平常：{{market.recovery}}后差距约剩三分之一。',
+            '价格低于平常的{{market.floorPct}}%时商人不出售，高于{{market.ceilingPct}}%时不购买。同时出售多种物资收益最高。',
+            '每笔交易都是与附近某人的交谈，也会恢复对方的社交。附近没有人时，商人独自成交。没有订单时，商人仍会找孤单的人聊天。',
+            '集市不会动用仓库中的最低储量。集市的商人不跑贸易路线。',
+          ],
+        },
       ],
       see: [
         'article:diplomacy',
@@ -969,6 +983,7 @@ export const ECONOMY: ArticleGroup = {
         'article:hauling',
         'article:roads',
         'job:trader',
+        'building:work_bazaar',
         'good:handcart',
       ],
     },

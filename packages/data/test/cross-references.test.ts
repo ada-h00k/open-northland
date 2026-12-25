@@ -27,6 +27,28 @@ function base(): Record<string, unknown> {
 }
 
 const UNKNOWN = 99;
+
+/** A bazaar selling wood, with room in its purse for one unit at the ceiling price. */
+const MARKET = {
+  purse: 60,
+  buyPct: 150,
+  sellFloorPct: 40,
+  buyCeilingPct: 200,
+  recoverySeconds: 60,
+  goods: [{ goodType: 1, value: 20, depth: 5 }],
+};
+const bazaar = (over: Record<string, unknown> = {}, market: Record<string, unknown> = {}) => ({
+  buildings: [
+    {
+      typeId: 1,
+      id: 'bazaar',
+      kind: 'workplace',
+      stock: [{ goodType: 1, capacity: 5, input: true }],
+      market: { ...MARKET, ...market },
+      ...over,
+    },
+  ],
+});
 /** A two-stage cadaver: each `transition` tuple is a pluck (event 3) into the other stage, yielding good
  *  1 then good 2. */
 const CADAVER_STAGES = [
@@ -668,6 +690,22 @@ describe('validateCrossReferences', () => {
       },
       error: /cadaver stage yields good "meat" with no harvest atomic/,
     },
+    // market houses
+    {
+      name: 'a market trading a good it has no shelf for',
+      overrides: bazaar({ stock: [] }),
+      error: /"bazaar" trades goodType 1 but has no shelf for it/,
+    },
+    {
+      name: 'a market that can never save up for its dearest good',
+      overrides: bazaar({}, { purse: 59 }),
+      error: /"bazaar" holds 59 trade value, below 60 for goodType 1/,
+    },
+    {
+      name: 'a market beside a craft',
+      overrides: bazaar({ recipes: [{ inputs: [], outputs: [{ goodType: 1, amount: 1 }], ticks: 1 }] }),
+      error: /"bazaar" runs a market and also carries a recipe/,
+    },
   ];
 
   it.each(REJECT_CASES)('rejects $name', ({ overrides, error }) => {
@@ -677,6 +715,7 @@ describe('validateCrossReferences', () => {
   /** The minimal valid set plus the deliberate carve-outs - these must NOT throw. */
   const ACCEPT_CASES: { name: string; overrides: Record<string, unknown> }[] = [
     { name: 'a minimal internally-consistent set', overrides: {} },
+    { name: 'a market that can pay for its dearest good', overrides: bazaar() },
     {
       name: 'a base-job chain several deep that terminates',
       overrides: {

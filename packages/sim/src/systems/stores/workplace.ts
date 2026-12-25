@@ -16,6 +16,7 @@ import { isTempleFuel } from '../readviews/buildings.js';
 import { exportedGoodForm, isFoodKeptAtHome } from '../readviews/food.js';
 import { type HouseKey, houseNationOf } from '../readviews/house.js';
 import { livestockTribeOfGood } from '../readviews/tribes/livestock.js';
+import { marketRecipeOf } from './market-recipe.js';
 import { recipeTablesOf } from './recipe-cost.js';
 
 // What a building type declares: its products, job slots, and stored goods. Which slots run the craft
@@ -23,7 +24,8 @@ import { recipeTablesOf } from './recipe-cost.js';
 
 /**
  * The union of a building's per-product recipes at the match's production cost, its nation's own in place
- * ({@link recipesByProductOf}): inputs summed, one output line per product. An operator fetches against its own rotation's narrower `operatorRecipes`
+ * ({@link recipesByProductOf}): inputs summed, one output line per product; a market's orders read as one
+ * too ({@link marketRecipeOf}). An operator fetches against its own rotation's narrower `operatorRecipes`
  * instead.
  */
 export function mergedRecipeOf(world: World, ctx: ContentContext, building: Entity): Recipe | undefined {
@@ -32,7 +34,7 @@ export function mergedRecipeOf(world: World, ctx: ContentContext, building: Enti
   const tables = recipeTablesOf(world, ctx.content);
   const byNation = tables.nationMergedRecipeByBuilding.get(b.buildingType);
   const own = byNation === undefined ? undefined : nationEntryOf(ctx.content, b, byNation);
-  return own ?? tables.mergedRecipeByBuilding.get(b.buildingType);
+  return own ?? tables.mergedRecipeByBuilding.get(b.buildingType) ?? marketRecipeOf(world, ctx, building);
 }
 
 /** The entry of `house`'s nation in a per-nation table, or undefined when its nation has none. */
@@ -132,13 +134,14 @@ export function isStorehouseType(content: ContentSet, buildingType: number): boo
   return contentIndex(content).buildings.get(buildingType)?.kind === BUILDING_KIND.storage;
 }
 
-/** Whether a building type takes general deliveries into store: it runs no recipe and fills no stock of
- *  its own. Homes, farms and towers pass too; {@link isStorehouseType} names the storehouses alone. */
+/** Whether a building type takes general deliveries into store: it runs no recipe or market and fills no
+ *  stock of its own. Homes, farms and towers pass too; {@link isStorehouseType} names the storehouses alone. */
 export function isStorageBuildingType(content: ContentSet, buildingType: number): boolean {
   const index = contentIndex(content);
   return (
     !index.mergedRecipeByBuilding.has(buildingType) &&
-    index.buildings.get(buildingType)?.refillsOwnStock !== true
+    index.buildings.get(buildingType)?.refillsOwnStock !== true &&
+    index.buildings.get(buildingType)?.market === undefined
   );
 }
 
@@ -152,10 +155,10 @@ export function keepsStorePriority(content: ContentSet, buildingType: number): b
 
 /** {@link keepsStorePriority} on a content row, for a reader holding the rows rather than the set. */
 export function buildingRowKeepsPriority(
-  row: Pick<ContentSet['buildings'][number], 'recipes' | 'refillsOwnStock' | 'workers'>,
+  row: Pick<ContentSet['buildings'][number], 'recipes' | 'refillsOwnStock' | 'market' | 'workers'>,
   jobOf: (jobType: number) => { readonly id: string } | undefined,
 ): boolean {
-  if (row.recipes.length > 0 || row.refillsOwnStock === true) return false;
+  if (row.recipes.length > 0 || row.refillsOwnStock === true || row.market !== undefined) return false;
   return row.workers.some((slot) => {
     const job = jobOf(slot.jobType);
     return job !== undefined && isCarrierJobId(job.id);

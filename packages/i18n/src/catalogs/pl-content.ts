@@ -63,6 +63,7 @@ export const plContent = {
     work_brewery: 'Browar',
     work_drying_house: 'Suszarnia',
     work_pyramid: 'Piramida Seta',
+    work_bazaar: 'Bazar',
     work_animal_farm: 'Ferma bydła',
     work_tailor_00: 'Zakład krawiecki (poziom 1)',
     work_tailor_01: 'Zakład krawiecki (poziom 2)',
@@ -1050,6 +1051,11 @@ export const plContent = {
       title: 'Minimum w magazynach: tragarz',
       summary:
         'Magazyny trzymają co najmniej 3 wody: tragarz kwatery głównej najpierw przynosi ją ze studni, potem zbiera kamień spod drzwi.',
+    },
+    bazaar: {
+      title: 'Bazar Saracenów',
+      summary:
+        'Trzech kupców zagaduje ludzi przed straganami, sprzedaje drewno, glinę i kamień, które zwozi tragarz, i za zysk kupuje żelazo i złoto.',
     },
     'store-priority': {
       title: 'Priorytet magazynu',

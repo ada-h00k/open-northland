@@ -2,6 +2,7 @@ import {
   Building,
   GroundDrop,
   MAX_PLAYERS,
+  MarketTrade,
   Owner,
   ownerOf,
   Position,
@@ -97,8 +98,9 @@ export class FetchableStock {
           UnderConstruction,
           GroundDrop,
           StoreSharing,
+          MarketTrade,
         ],
-        values: [Stockpile, Owner, Building, Upgrading, StoreSharing],
+        values: [Stockpile, Owner, Building, Upgrading, StoreSharing, MarketTrade],
       },
       () => world.canonicalQuery(Stockpile, Position),
       {

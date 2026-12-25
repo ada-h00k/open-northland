@@ -5,7 +5,7 @@ import { type Entity, entityById, type PlayerCommand, type WorldSnapshot } from 
 import type { SystemConfirmCopy } from '@open-northland/ui/confirm';
 import { ownerPlayerOf } from '@open-northland/world/game/snapshot/index';
 import type { ViewerSeat } from '@open-northland/world/game/viewer-seat';
-import { buildingPeersOf } from '../../../hud/details-panel/model/index.js';
+import { buildingPeersOf, type MarketDealKind } from '../../../hud/details-panel/model/index.js';
 import type { BuildingPanelActions } from '../../../hud/dom/building-panel/actions.js';
 import { globalDefenceOrders } from '../keyboard-picks.js';
 import { ownedOrder } from '../orders/owned.js';
@@ -75,6 +75,9 @@ export function buildingPanelActions(host: BuildingPanelHost): BuildingPanelActi
     },
     setStorePriority: order((id, goodType: number, priority: boolean) =>
       send({ kind: 'setStorePriority', building: id as Entity, goodType, priority }),
+    ),
+    setMarketDeal: order((id, goodType: number, deal: MarketDealKind | 'none') =>
+      send({ kind: 'setMarketDeal', building: id as Entity, goodType, deal }),
     ),
     setStoreSharing: order((id, other: number, shared: boolean) => {
       const player = host.viewer.seat();

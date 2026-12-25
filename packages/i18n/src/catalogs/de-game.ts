@@ -863,6 +863,8 @@ export const deGame = {
         nothingToCarry: 'Nichts zum Tragen in Reichweite',
         nobodyToBless: 'Niemand in der Nähe zu segnen',
         noBlessingOil: 'Kein Öl zum Segnen',
+        marketNoOrders: 'Keine Ware zum Verkauf oder Kauf gewählt',
+        marketQuiet: 'Wartet auf Ware oder einen besseren Preis',
         noGame: 'Kein verfügbares Wild im Jagdgebiet',
         noConstructionSite: 'Keine Baustelle',
         constructionShort: 'Baustellen warten auf: {goods}',
@@ -1468,6 +1470,23 @@ export const deGame = {
       sharingOn: 'Mit {player} geteilt · Klick: beenden',
       sharingOff: 'Nicht mit {player} geteilt · Klick: teilen',
       sharedWithYou: 'mit dir geteilt',
+      market: 'Handel',
+      marketValue: 'Handelswert',
+      marketValueTooltip:
+        'Erlös aus Verkäufen. Dafür kaufen die Händler Waren ein. Der Basar fasst höchstens {purse}.',
+      marketGood: 'Ware',
+      marketStock: 'Vorrat',
+      marketSell: 'Verkauf',
+      marketBuy: 'Kauf',
+      marketPrice: '{price} pro Stück, {pct}% des üblichen Preises',
+      marketSellOn: 'Verkauf: {good}\n{price}\nKlicken: Verkauf beenden',
+      marketSellOff: 'Verkauf: {good}\n{price}\nKlicken: Verkauf beginnen',
+      marketBuyOn: 'Kauf: {good}\n{price}\nKlicken: Kauf beenden',
+      marketBuyOff: 'Kauf: {good}\n{price}\nKlicken: Kauf beginnen',
+      marketTooCheap: 'Preis unter {pct}%: Die Händler warten mit dem Verkauf, bis er steigt',
+      marketTooDear: 'Preis über {pct}%: Die Händler warten mit dem Kauf, bis er sinkt',
+      marketRow: '{good}: {amount} von {capacity} im Basar',
+      marketPick: 'Klicke eine Ware in der Liste an, um einen Teil davon in den Lagern zu behalten',
       minimum: 'Lagerminimum',
       minimumTooltip:
         'Summe über alle Lager.\nDarunter nimmt niemand die Ware heraus.\nFehlt etwas, bringen die Träger von Lagern, Brunnen und Bienenstöcken sie zuerst.',
@@ -3338,6 +3357,7 @@ export const deGame = {
         productsLocked: 'Produkt gesperrt',
         noLivestock: 'Keine Tiere: {good}',
         tooFewLivestock: 'Paar benötigt: {good}',
+        marketNoOrders: 'Keine Aufträge',
         unknown: 'Werkstatt steht still',
       },
       full: {
@@ -3361,6 +3381,8 @@ export const deGame = {
           '{building}: Die Produktion steht still, es fehlen Tiere: {good}. Der Viehzüchter braucht ein ausgewachsenes Paar zur Zucht. Schicke einen Kundschafter zu wilden Tieren, um sie zu beanspruchen. Der Viehzüchter holt sie dann ab.',
         tooFewLivestock:
           '{building}: Die Produktion steht still, es gibt nur ein Tier: {good}. Der Viehzüchter braucht ein ausgewachsenes Paar zur Zucht. Schicke einen Kundschafter zu wilden Tieren, um ein weiteres zu beanspruchen. Der Viehzüchter holt es dann ab.',
+        marketNoOrders:
+          '{building}: Die Händler handeln nicht, weil keine Ware gewählt ist. Wähle den Basar aus und lege fest, was verkauft und was gekauft wird.',
         unknown:
           '{building}: Die Produktion steht still. Wähle die Werkstatt aus: Ihr Fenster zeigt den Grund.',
       },

@@ -25,6 +25,7 @@ import type { System, SystemContext } from '../../context.js';
 import { carriesNeeds } from '../../lifecycle/needs/drain-class.js';
 import { needLevel, nextBandTick } from '../../lifecycle/needs/levels.js';
 import { NEED_DRIVE_THRESHOLD } from '../../lifecycle/needs/scale.js';
+import { strikeMarketDeal } from '../../market/index.js';
 import { stopAtNextNode } from '../../movement/nav-state.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { trySettlerIdentity } from '../../readviews/index.js';
@@ -206,9 +207,11 @@ function drivePair(
     if (world.has(a, CurrentAtomic) || world.has(b, CurrentAtomic)) return 'roundPlaying';
     // The pair parts once the seeker's need is met, or can no longer be (a script froze its bars), but
     // never before the partner has had its own speaking turn, so every chat is at least one full exchange.
-    // A passing chat is the one round.
+    // A passing chat and a merchant's deal are the one round.
+    if (ca.kind === 'deal') strikeMarketDeal(world, ctx, a);
     if (
       ca.kind === 'passing' ||
+      ca.kind === 'deal' ||
       (!ca.speaks &&
         (needLevel(world.get(a, SettlerNeeds), 'enjoyment', ctx.tick) < NEED_DRIVE_THRESHOLD ||
           !carriesNeeds(world, ctx.content, a)))

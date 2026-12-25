@@ -124,6 +124,32 @@ describe('extractBuildings', () => {
     ]);
   });
 
+  it('reads a market off its two pack keys, and refuses a line with a field missing', () => {
+    const house = (lines: string) =>
+      extractBuildings(
+        parseIniSections(
+          `[logichousetype]\ndebugname "work bazaar"\nlogictype 62\nlogicmaintype 3\n${lines}\n`,
+        ),
+        { file: 'houses.ini', layer: 'mod' },
+      )[0]?.market;
+    expect(house('logicstock 5 10 1')).toBeUndefined();
+    expect(
+      house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20 60\nlogicmarketgood 7 120 20'),
+    ).toEqual({
+      purse: 600,
+      buyPct: 150,
+      sellFloorPct: 40,
+      buyCeilingPct: 250,
+      recoverySeconds: 480,
+      goods: [
+        { goodType: 5, value: 20, depth: 60 },
+        { goodType: 7, value: 120, depth: 20 },
+      ],
+    });
+    expect(() => house('logicmarket 600 150 40 250\nlogicmarketgood 5 20 60')).toThrow(/logicmarket/);
+    expect(() => house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20')).toThrow(/logicmarketgood/);
+  });
+
   it('reads a vehicle yard`s spawned type and its off-continent site flag', () => {
     // The real ship yards: `logicmaintype 6`, the vehicle they spawn, and the flag that puts the site
     // on the water beside them. The handcart yard carries no flag.

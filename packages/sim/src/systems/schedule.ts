@@ -38,6 +38,7 @@ import {
   livestockSummonSystem,
 } from './livestock/index.js';
 import { mapAiSystem } from './map-ai/index.js';
+import { marketRecoverySystem } from './market/index.js';
 import { matchSystem } from './match/index.js';
 import { peaceSystem } from './match/peace.js';
 import { missionSystem } from './missions/index.js';
@@ -183,6 +184,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   // that atomic completes, before any drive could see the freed settler.
   { name: 'deferredOrder', system: deferredOrderSystem },
   { name: 'production', system: productionSystem },
+  // After the atomics that strike the tick's deals, so a price moves back from where they left it.
+  { name: 'marketRecovery', system: marketRecoverySystem },
   { name: 'selfFillingStock', system: selfFillingStockSystem },
   { name: 'fieldReclaim', system: fieldReclaimSystem },
   { name: 'berryGrowth', system: berryGrowthSystem },

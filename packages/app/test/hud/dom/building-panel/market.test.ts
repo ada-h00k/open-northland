@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+
+import { beforeEach, expect, it, vi } from 'vitest';
+import type { MarketModel, MarketRow } from '../../../../src/hud/details-panel/model/index.js';
+import type { BuildingPanelDeps } from '../../../../src/hud/dom/building-panel/actions.js';
+import { createMarketSection } from '../../../../src/hud/dom/building-panel/market.js';
+import { warmBuildingModel } from '../../../../src/hud/dom/building-panel/warm-model.js';
+
+const BAZAAR = 7;
+const WOOD: MarketRow = {
+  goodType: 5,
+  goodId: 'wood',
+  label: 'Drewno',
+  amount: 3,
+  capacity: 10,
+  pricePct: 80,
+  sell: { price: 16, on: true, waits: false },
+  buy: { price: 24, on: false, waits: false },
+};
+const GOLD: MarketRow = {
+  ...WOOD,
+  goodType: 7,
+  goodId: 'gold',
+  label: 'Złoto',
+  pricePct: 260,
+  sell: { price: 312, on: false, waits: false },
+  buy: { price: 468, on: true, waits: true },
+};
+const setMarketDeal = vi.fn();
+const setStorageMinimum = vi.fn();
+
+function sectionOf(control: MarketModel['control'] = true) {
+  const deps = { icons: () => {}, building: { setMarketDeal, setStorageMinimum } };
+  const section = createMarketSection(deps as unknown as BuildingPanelDeps);
+  const market: MarketModel = {
+    building: BAZAAR,
+    value: 120,
+    purse: 600,
+    sellFloorPct: 40,
+    buyCeilingPct: 250,
+    rows: [WOOD, GOLD],
+    control,
+  };
+  section.update(
+    { ...warmBuildingModel([]), market, storageMinimum: { player: 0, minimums: {}, good: null, control } },
+    true,
+  );
+  const lines = section.element.querySelectorAll<HTMLElement>('.on-market-row');
+  const price = (line: number, side: number) =>
+    lines[line]?.querySelectorAll<HTMLElement>('.on-market-price')[side] as HTMLElement;
+  return { element: section.element, lines, price };
+}
+
+beforeEach(() => vi.clearAllMocks());
+
+it('starts, stops and turns a trade by the price under its column', () => {
+  const { price } = sectionOf();
+  price(0, 0).click();
+  price(0, 1).click();
+  price(1, 0).click();
+  expect(setMarketDeal.mock.calls).toEqual([
+    [BAZAAR, WOOD.goodType, 'none'],
+    [BAZAAR, WOOD.goodType, 'buy'],
+    [BAZAAR, GOLD.goodType, 'sell'],
+  ]);
+});
+
+it('says why the merchants wait at a price past their limit', () => {
+  const { price } = sectionOf();
+  expect(price(1, 1).textContent).toBe('468');
+  expect(price(1, 1).dataset.tip).toContain('250%');
+  expect(price(0, 1).dataset.tip).not.toContain('250%');
+});
+
+it('sets the storage minimum of the good picked on the list', () => {
+  const { element, lines } = sectionOf();
+  const more = () => element.querySelectorAll<HTMLElement>('.on-building-minimum button')[1];
+  lines[1]?.click();
+  more()?.click();
+  expect(setStorageMinimum).toHaveBeenCalledWith(0, GOLD.goodType, expect.any(Number));
+  expect(setMarketDeal).not.toHaveBeenCalled();
+});
+
+it('gives no orders in a house of another seat', () => {
+  const { price } = sectionOf('Zasady ustala właściciel');
+  price(0, 1).click();
+  expect(setMarketDeal).not.toHaveBeenCalled();
+});

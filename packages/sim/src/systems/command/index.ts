@@ -37,6 +37,7 @@ import { moveOutOfUnfurnishedHomes } from '../family/lodging.js';
 import { razePalisade } from '../lifecycle/cleanup.js';
 import { sateEveryNeed } from '../lifecycle/needs/index.js';
 import { setTempleFire } from '../lifecycle/temple/index.js';
+import { setMarketDeal } from '../market/index.js';
 import { surrenderSeat } from '../match/index.js';
 import { type PeaceRefusal, peaceRefusal } from '../match/peace.js';
 import { pressButton } from '../missions/buttons.js';
@@ -451,6 +452,9 @@ function applyCommand(
       return;
     case 'setStorePriority':
       setStorePriority(world, ctx, command);
+      return;
+    case 'setMarketDeal':
+      setMarketDeal(world, ctx, command);
       return;
     case 'setStoreSharing':
       setStoreSharing(world, ctx, command);

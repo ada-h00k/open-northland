@@ -9,6 +9,7 @@ import { createAlarmSection } from './alarm.js';
 import { createConstructionSection } from './construction.js';
 import { buildingHead } from './head.js';
 import { createHomeSection } from './home.js';
+import { createMarketSection } from './market.js';
 import { createOffersSection } from './offers.js';
 import { createPortraitSection } from './portrait.js';
 import { createProductionSection } from './production.js';
@@ -87,6 +88,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
   const stock = createStockSection(deps, () => {
     refit = true;
   });
+  const market = createMarketSection(deps);
   const home = createHomeSection(deps);
   const offers = createOffersSection(deps);
   frame.body.append(
@@ -99,15 +101,18 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     stormCharge.element,
     home.element,
     offers.element,
+    market.element,
     stock.element,
   );
   frame.setHole(portrait.frame);
 
-  /** Fit the panel to the plane: only the stock list gives way, the rest is the house itself. */
+  /** Fit the panel to the plane: only the stock list gives way, or a market's in its place, the rest is
+   *  the house itself. */
   const fit = (): void => {
     stock.unfit();
+    market.unfit();
     const overflow = frame.overflow();
-    if (overflow > 0) stock.fit(overflow);
+    if (overflow > 0) (shown?.market == null ? stock : market).fit(overflow);
   };
   const resizes = new ResizeObserver(() => {
     refit = true;
@@ -140,6 +145,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     stormCharge.update(model);
     home.update(model);
     offers.update(model);
+    market.update(model, fresh);
     stock.update(model, fresh);
   };
 

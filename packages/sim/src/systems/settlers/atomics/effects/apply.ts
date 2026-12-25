@@ -17,6 +17,7 @@ import { repairStructure } from '../../../economy/repair.js';
 import { wearWornTool } from '../../../equipment/index.js';
 import { drinkSip, seasonMeal } from '../../../lifecycle/needs/index.js';
 import { finishBlessing } from '../../../lifecycle/temple/index.js';
+import { strikeMarketDeal } from '../../../market/index.js';
 import {
   grantCarryExperience,
   grantProfessionExperience,
@@ -137,6 +138,9 @@ export function applyEffect(
       return;
     case 'coinDrill':
       serveCoinDrillRepetition(world, ctx, settler, atomic.duration);
+      return;
+    case 'marketDeal':
+      strikeMarketDeal(world, ctx, settler);
       return;
     case 'erectSignpost': {
       world.remove(settler, ErectSignpostOrder);
