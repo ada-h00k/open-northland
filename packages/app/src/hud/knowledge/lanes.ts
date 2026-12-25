@@ -121,7 +121,15 @@ export const BUILDING_LANES: readonly Lane[] = [
     roots: [
       t(
         'work_farm_00',
-        t('work_mill_00', t('work_bakery_00', t('work_bakery_01'), t('work_brewery'), t('work_hive_00'))),
+        t(
+          'work_mill_00',
+          t(
+            'work_bakery_00',
+            t('work_bakery_01'),
+            t('work_brewery', t('work_brewery_01', t('work_brewery_02'))),
+            t('work_hive_00'),
+          ),
+        ),
       ),
       t('work_well_00'),
     ],
@@ -165,7 +173,7 @@ export const BUILDING_LANES: readonly Lane[] = [
     roots: [t('work_pottery_00', t('work_pottery_01', t('work_pottery_02')))],
   },
   { id: 'stone', unlockedBy: 'mason', roots: [t('work_mason_hut_00', t('work_mason_hut_01'))] },
-  { id: 'iron', unlockedBy: 'smith', roots: [t('work_smithy_00', t('work_smithy_01'))] },
+  { id: 'iron', unlockedBy: 'smith', roots: [t('work_smithy_00', t('work_smithy_01', t('work_smithy_02')))] },
   {
     id: 'militaryLearning',
     roots: [t('barracks'), t('school'), t('tower_00', t('tower_01'))],
