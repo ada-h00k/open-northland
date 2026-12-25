@@ -64,7 +64,6 @@ const SECOND_SLOT = {
   merry: 7,
   gifted: 8,
   ageless: 9,
-  slowed: 10,
 } as const;
 const VIEW = {
   focus: { x: FIRST_X + STEP_X * (SLOT.faithless / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
@@ -78,7 +77,6 @@ const LASTING_TICKS = LASTING_SECONDS * TICKS_PER_SECOND;
 /** Poison and fire weak enough for their men to live through the scene. */
 const POISON_PER_SECOND = 2;
 const FIRE_DAMAGE = 100;
-const SLOWED_WALK_PCT = 50;
 const MENDING_PER_SECOND = 2;
 /** The share of a blow a body no longer raging takes: all of it. */
 const FULL_DAMAGE_PCT = 100;
@@ -111,10 +109,8 @@ const {
   rootWalk,
   setFrostBlows,
   setMissionBehaviour,
-  slowWalk,
   tirednessOf,
   WalkRoot,
-  WalkSlow,
 } = components;
 
 interface Cast {
@@ -153,8 +149,6 @@ function buildSecondRow(sim: Simulation): SecondRow {
 
   const rooted = man(ARMED.shortSword, 'rooted');
   rootWalk(world, rooted, until);
-  const slowed = man(ARMED.shortSword, 'slowed');
-  slowWalk(world, slowed, SLOWED_WALK_PCT, until);
   const poisoned = man(ARMED.shortSword, 'poisoned');
   systems.poison(world, poisoned, POISON_PER_SECOND * LASTING_SECONDS, LASTING_SECONDS, null, null);
   const burning = man(ARMED.shortSword, 'burning');
@@ -213,19 +207,7 @@ function buildSecondRow(sim: Simulation): SecondRow {
   const ageless = man(CIVILIAN.boy, 'ageless');
   world.mut(ageless, Age).ticks = systems.CHILD_AGE_TICKS;
   setMissionBehaviour(world, ageless, MISSION_BEHAVIOUR.AGELESS, true);
-  return {
-    rooted,
-    poisoned,
-    burning,
-    raging,
-    weakened,
-    warded,
-    mending,
-    merry,
-    gifted,
-    ageless,
-    slowed,
-  };
+  return { rooted, poisoned, burning, raging, weakened, warded, mending, merry, gifted, ageless };
 }
 
 function build(sim: Simulation): void {
@@ -398,7 +380,6 @@ export const settlerEffectsScene: SceneDefinition = {
         const { world } = sim;
         return (
           world.has(row.rooted, WalkRoot) &&
-          world.has(row.slowed, WalkSlow) &&
           world.has(row.poisoned, Poison) &&
           world.get(row.burning, Health).hitpoints < world.get(row.burning, Health).max &&
           world.tryGet(row.raging, Rage)?.phase === 'raging' &&

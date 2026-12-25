@@ -73,5 +73,4 @@ export * from './training.js';
 export * from './unloaded.js';
 export * from './vehicle.js';
 export * from './walk-root.js';
-export * from './walk-slow.js';
 export * from './work-clock.js';

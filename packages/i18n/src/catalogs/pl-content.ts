@@ -297,7 +297,7 @@ export const plContent = {
     crossbow: {
       title: 'Kusza',
       summary:
-        'W rzędzie każdej narodowości kusznik, drugi kusznik z Ogniem Greckim i łucznik z Długim Łukiem strzelają do ludzi, którzy stoją w miejscu. Niżej trzeci kusznik strzela do przechodzącego: każdy bełt go spowalnia, więc zostaje w tyle za tym, którego nikt nie rani.',
+        'W rzędzie każdej narodowości kusznik, drugi kusznik z Ogniem Greckim i łucznik z Długim Łukiem strzelają do ludzi, którzy stoją w miejscu. Niżej trzeci kusznik strzela do przechodzącego.',
       stages: {
         viking: 'Wikingowie',
         frank: 'Frankowie',
@@ -981,7 +981,7 @@ export const plContent = {
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: przykuty, zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy, dziecko, które nie dorasta, i żołnierz spowolniony bełtem.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: przykuty, zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',

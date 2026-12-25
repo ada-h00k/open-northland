@@ -127,7 +127,6 @@ describe('extractWeapons', () => {
         damage: { '0': 2100 },
         hitSounds: {},
         missSounds: { '1': 78, '2': 79 },
-        slowOnHit: { walkPacePct: 60, seconds: 3 },
         reloadsAfterShot: true,
         aimBonusPct: 15,
         jobType: 53,
@@ -135,16 +134,6 @@ describe('extractWeapons', () => {
         source: src,
       },
     ]);
-  });
-
-  it('refuses a slow named by half, or on a weapon that looses nothing', () => {
-    const read = (lines: string) => () =>
-      extractWeapons(parseIniSections(`[weapontype]\ntype 1\nname "reed sling"\n${lines}`), {
-        file: 'DataCnmd/types/weapons.ini',
-      });
-    expect(read('munitiontype 3\nhitslowpct 60\n')).toThrow(/come together/);
-    expect(read('munitiontype 3\nhitslowseconds 3\n')).toThrow(/come together/);
-    expect(read('hitslowpct 60\nhitslowseconds 3\n')).toThrow(/looses no munition/);
   });
 });
 

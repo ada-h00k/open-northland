@@ -12,7 +12,6 @@ import { groundFireSystem } from './conflict/ground-fire.js';
 import { poisonSystem } from './conflict/poison.js';
 import { projectileSystem } from './conflict/projectile.js';
 import { rageSystem } from './conflict/rage.js';
-import { walkSlowSystem } from './conflict/walk-slow.js';
 import type { System } from './context.js';
 import { defenceSystem } from './defence/index.js';
 import { berryGrowthSystem } from './economy/berries.js';
@@ -160,8 +159,6 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   // A local map-AI response may not carry yesterday's chase beyond its camp.
   { name: 'mapDefenceLeash', system: mapDefenceLeashSystem },
   { name: 'pathfinding', system: pathfindingSystem },
-  // Before movement, so the first step begun on the tick a slow ends is a whole one.
-  { name: 'walkSlow', system: walkSlowSystem },
   { name: 'movement', system: movementSystem },
   // After the settlers' step, so a shoved settler's goal routes on the next pathfinding pass with the
   // vehicle's footprint already standing where it landed.

@@ -3,7 +3,6 @@ import { defineComponent, type Entity, type World } from '../ecs/world.js';
 import { Frost, frostDragPct } from './frost.js';
 import { Rage } from './rage.js';
 import { tiredAttackDragPct, tirednessOf } from './tiredness.js';
-import { WalkSlow } from './walk-slow.js';
 
 /** What an entity does at a pace of its own. */
 export type PacedActivity = 'walk' | 'attack' | 'work';
@@ -14,8 +13,8 @@ export const FULL_PACE_PCT = 100;
 /**
  * How fast an entity walks, strikes and works, in percent of the full pace: 200 halves the ticks, 50
  * doubles them. An activity it does not name runs at the full pace, frost slows all three, tiredness the
- * swing, a slowing shot the walk, and a rage draught quickens or slows walking and striking. A step, a
- * swing, a work action and a craft batch each read it once as they start and keep that pace to their end.
+ * swing, and a rage draught quickens or slows walking and striking. A step, a swing, a work action and a
+ * craft batch each read it once as they start and keep that pace to their end.
  */
 export const ActionPace = defineComponent<ActionPaceState>('ActionPace', 'settlers', { simOnly: true });
 
@@ -23,7 +22,7 @@ export type ActionPaceState = { [K in PacedActivity]?: number | undefined };
 
 /** The pace `e` performs `activity` at, in percent: its own, scaled by `actionPct` (a strike's weapon swing
  *  pace, a work atomic's nation pace, both read in `paceAtomic`) and by its rage, less what the frost on it
- *  takes off, for a strike less what tiredness takes off too, and for a walk scaled by a slowing shot. */
+ *  takes off, and for a strike less what tiredness takes off too. */
 export function actionPacePct(
   world: World,
   e: Entity,
@@ -37,10 +36,6 @@ export function actionPacePct(
   const frost = world.tryGet(e, Frost);
   if (frost !== undefined) pace = dragged(pace, frostDragPct(frost.amount));
   if (activity === 'attack') pace = dragged(pace, tiredAttackDragPct(tirednessOf(world, e)));
-  if (activity === 'walk') {
-    const slow = world.tryGet(e, WalkSlow);
-    if (slow !== undefined) pace = dragged(pace, FULL_PACE_PCT - slow.walkPacePct);
-  }
   return pace;
 }
 

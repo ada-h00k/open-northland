@@ -9,7 +9,6 @@ import type {
   HomeQuality,
   JobEnablesKind,
   SoldierTraits,
-  WeaponHitSlow,
   WeaponType,
 } from '@open-northland/data';
 
@@ -165,8 +164,6 @@ export interface KnowledgeWeapon {
   readonly arrowBlockPct: number | null;
   /** Percent of a blow from the front or a side its bearer's shield lets through; null without a shield. */
   readonly damageTakenPct: number | null;
-  /** How its shot slows the walk of whom it wounds; null for a weapon that does not. */
-  readonly slowOnHit: WeaponHitSlow | null;
   /** Percentage points of true shots it adds to its bearer's aim; null for a weapon that adds none. */
   readonly aimBonusPct: number | null;
 }

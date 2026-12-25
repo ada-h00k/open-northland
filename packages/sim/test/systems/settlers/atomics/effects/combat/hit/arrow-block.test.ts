@@ -11,7 +11,6 @@ import {
   setDiplomacyStance,
   WALK_DIRECTION,
   WalkFacing,
-  WalkSlow,
 } from '../../../../../../../src/components/index.js';
 import type { Entity } from '../../../../../../../src/ecs/world.js';
 import { type Fixed, fx, positionOfNode, Simulation } from '../../../../../../../src/index.js';
@@ -53,8 +52,6 @@ const BOW_MAIN_TYPE = 6;
 const ARROW_DAMAGE = 30;
 const SHOT_TICKS = 12;
 const HITPOINTS = 1000;
-/** What every shot here slows its victim by. */
-const SLOW = { walkPacePct: 50, ticks: 48 };
 
 // The victim stands on an even-row node and faces east; its six neighbours in `hexNeighboursOf` order.
 const VICTIM = { hx: 4, hy: 4 } as const;
@@ -163,7 +160,6 @@ function landShot(
     launchTick: fixtureTick(sim),
     landTick: fixtureTick(sim),
     impact: missile === 'stone' ? { smokeTicks: null } : null,
-    slow: SLOW,
     ...(missile === 'thrown' ? { thrown: true } : {}),
   });
   const before = sim.events.current().length;
@@ -182,7 +178,6 @@ describe('a weapon with a block chance stops an arrow', () => {
       expect(sim.world.get(victim, Health).hitpoints).toBe(HITPOINTS);
       expect(events.map((e) => e.kind)).toEqual(['arrowBlocked']);
       expect(events[0]).toMatchObject({ shooter, target: victim, soundType: BLOCK_SOUND, at: VICTIM });
-      expect(sim.world.has(victim, WalkSlow)).toBe(false);
     }
   });
 
@@ -193,7 +188,6 @@ describe('a weapon with a block chance stops an arrow', () => {
     expect(sim.rng.getState()).toBe(rolls);
     expect(events.map((e) => e.kind)).toEqual(['projectileHit']);
     expect(sim.world.get(victim, Health).hitpoints).toBeLessThan(HITPOINTS);
-    expect(sim.world.has(victim, WalkSlow)).toBe(true);
   });
 
   it('still turns its bearer on the shooter', () => {

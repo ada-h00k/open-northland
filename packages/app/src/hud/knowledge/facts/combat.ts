@@ -396,11 +396,6 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
     );
     return Math.round(seconds(length - shotAt));
   }),
-  'crossbow.slowPct': whole((base) => {
-    const slow = weaponRow(base, VIKING, 'crossbow')?.slowOnHit;
-    return slow == null ? undefined : PERCENT - slow.walkPacePct;
-  }),
-  'crossbow.slowSeconds': whole((base) => weaponRow(base, VIKING, 'crossbow')?.slowOnHit?.seconds),
   'crossbow.wood': whole((base) => recipeAmountOf(base, 'crossbow', 'wood')),
   'crossbow.iron': whole((base) => recipeAmountOf(base, 'crossbow', 'iron')),
   'heroBow.standoff': standoff('hero_bow'),

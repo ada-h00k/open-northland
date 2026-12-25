@@ -1202,7 +1202,6 @@ export const plGame = {
       thrown: 'Rzucany we wroga przed starciem',
       stun: 'Ogłusza trafionego na {seconds} s',
       root: 'Przykuwa trafionego do miejsca na {seconds} s',
-      slow: 'Spowalnia chód trafionego o {pct}% na {seconds} s',
       aim: 'Celność większa o {points} pkt proc. niż z łuku',
       companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
       uses: 'Łyków: {count}',

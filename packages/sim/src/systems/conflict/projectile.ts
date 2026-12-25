@@ -217,7 +217,6 @@ function strike(
     ...(proj.thrown === true ? { thrownShot: true } : {}),
     ...(proj.stunTicks !== undefined ? { stunTicks: proj.stunTicks } : {}),
     ...(proj.rootTicks !== undefined ? { rootTicks: proj.rootTicks } : {}),
-    ...(proj.slow !== undefined ? { slow: proj.slow } : {}),
     blowTicks: proj.blowTicks,
     ...(proj.blowShare !== undefined ? { blowShare: proj.blowShare } : {}),
     ...(proj.frostOnHitPct !== undefined ? { frostOnHitPct: proj.frostOnHitPct } : {}),

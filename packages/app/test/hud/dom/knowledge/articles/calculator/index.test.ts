@@ -24,7 +24,6 @@ const weapon = (id: string, bare: number): KnowledgeWeapon => ({
   usable: true,
   arrowBlockPct: null,
   damageTakenPct: null,
-  slowOnHit: null,
   aimBonusPct: null,
 });
 

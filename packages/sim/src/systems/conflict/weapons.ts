@@ -402,14 +402,6 @@ export function missileOf(weapon: MissileWeapon): MissileShot {
     damage: { ...weapon.damage },
     hitSounds: { ...weapon.hitSounds },
     missSounds: { ...weapon.missSounds },
-    ...(weapon.slowOnHit !== undefined
-      ? {
-          slow: {
-            walkPacePct: weapon.slowOnHit.walkPacePct,
-            ticks: weapon.slowOnHit.seconds * TICKS_PER_SECOND,
-          },
-        }
-      : {}),
     ...(weapon.reloadsAfterShot === true ? { reloads: true as const } : {}),
     ...(weapon.aimBonusPct !== undefined ? { aimBonusPct: weapon.aimBonusPct } : {}),
   };

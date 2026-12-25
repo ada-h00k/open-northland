@@ -209,8 +209,6 @@ export const Projectile = defineComponent<{
   stunTicks?: number | undefined;
   /** Ticks such a body takes no walking step after the hit. */
   rootTicks?: number | undefined;
-  /** The slower walk of a person or an animal the shot wounds and leaves alive. */
-  slow?: ShotSlow | undefined;
   /** The release point: the render's ballistic-arc start, the flight's start and where the landing blow
    *  comes from. */
   originX: Fixed;
@@ -245,15 +243,8 @@ export const Projectile = defineComponent<{
     'thrown',
     'stunTicks',
     'rootTicks',
-    'slow',
   ],
 });
-
-/** A shot's slow: the percent of its pace the body it wounds walks at, and the ticks from the hit it lasts. */
-export interface ShotSlow {
-  walkPacePct: number;
-  ticks: number;
-}
 
 /** What a ground-burst shot carries beyond the damage tables every shot holds. */
 export interface ProjectileImpact {

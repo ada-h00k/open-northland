@@ -54,25 +54,12 @@ export function weaponEffectText(weapons: readonly WeaponType[] | undefined, goo
   return weapon === undefined ? '' : weaponEffectClauses(weapon).join(CLAUSE_SEPARATOR);
 }
 
-/** What a weapon does beyond its blow, one clause each: how its shot slows whom it hits, and how much
- *  surer it aims than a bow. */
+/** What a weapon does beyond its blow, one clause each: how much surer it aims than a bow. */
 export function weaponEffectClauses(weapon: {
-  readonly slowOnHit?: WeaponType['slowOnHit'] | null;
   readonly aimBonusPct?: number | null | undefined;
 }): readonly string[] {
-  const copy = messages().hud.goodEffect;
-  const { slowOnHit, aimBonusPct } = weapon;
-  return [
-    ...(slowOnHit == null
-      ? []
-      : [
-          formatMessage(copy.slow, {
-            pct: WHOLE_PCT - slowOnHit.walkPacePct,
-            seconds: slowOnHit.seconds,
-          }),
-        ]),
-    ...(aimBonusPct == null ? [] : [formatMessage(copy.aim, { points: aimBonusPct })]),
-  ];
+  const { aimBonusPct } = weapon;
+  return aimBonusPct == null ? [] : [formatMessage(messages().hud.goodEffect.aim, { points: aimBonusPct })];
 }
 
 /** The rated uses the HUD counts for a good; an experience raise's are raw experience points, which its

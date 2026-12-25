@@ -225,23 +225,6 @@ describe('active effects', () => {
     expect(kindsOf(effectsOf(unharmable))).toEqual(['rooted', 'unharmable']);
   });
 
-  it('lists the slow a bolt left with its size and the time it still holds, on top of a root', () => {
-    const struck = soldier(
-      GOOD_SWORD_SHORT,
-      0,
-      {},
-      {
-        WalkRoot: { until: 2 * TICKS_PER_SECOND },
-        WalkSlow: { until: 4 * TICKS_PER_SECOND, walkPacePct: 40 },
-      },
-    );
-    expect(effectsOf(struck)).toMatchObject([
-      { kind: 'rooted' },
-      { kind: 'slowed', title: 'Spowolniony', text: 'Chodzi o 60% wolniej.', secondsLeft: 4 },
-    ]);
-    expect(effectsOf(struck, OWN, 4 * TICKS_PER_SECOND)).toEqual([]);
-  });
-
   it('lists a ground fire for whoever stands on its seven map points outdoors', () => {
     const fire = (hx: number): EntitySnapshot => ({
       id: TEMPLE_ID,

@@ -68,8 +68,7 @@ function chilledEffect(comps: Comp, tick: number): ActiveEffect | null {
   );
 }
 
-/** What a thrown good, a bolt, poison or a fire does to the body: no step or slower ones, or Health lost
- *  every second. */
+/** What a thrown good, poison or a fire does to the body: no step, or Health lost every second. */
 function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffect[] {
   const { tick } = snapshot;
   const copy = messages().hud.effects;
@@ -78,18 +77,6 @@ function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffec
   const rootedUntil = num((comps.WalkRoot as { until?: unknown } | undefined)?.until) ?? tick;
   if (rootedUntil > tick) {
     effects.push(effect('rooted', copy.rooted, { secondsLeft: (rootedUntil - tick) / TICKS_PER_SECOND }));
-  }
-  const slow = comps.WalkSlow as { until?: unknown; walkPacePct?: unknown } | undefined;
-  const slowedUntil = num(slow?.until) ?? tick;
-  if (slowedUntil > tick) {
-    const pct = PERCENT - (num(slow?.walkPacePct) ?? PERCENT);
-    effects.push(
-      effect(
-        'slowed',
-        { title: copy.byMap.slow.title, text: formatMessage(copy.byMap.slow.text, { pct }) },
-        { secondsLeft: (slowedUntil - tick) / TICKS_PER_SECOND },
-      ),
-    );
   }
   if (isUnharmed(snapshot, ent)) return effects;
   const poison = comps.Poison as { pending?: unknown; perSecond?: unknown } | undefined;

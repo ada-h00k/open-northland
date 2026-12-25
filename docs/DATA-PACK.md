@@ -74,13 +74,11 @@ The pack's combat rules differ from the original data in these ways:
   that share of a blow from the front or a side, never of one from behind or of a siege shot.
 - A row may carry `attackpacepct <percent>`, the pace its swing plays at: 110 swings a tenth faster
   than the clip.
-- A row that shoots (`munitiontype`) may carry `hitslowpct <percent>` (1 to 99) and `hitslowseconds <seconds>`
-  together: a person or an animal the shot wounds and leaves alive walks at that percent of its pace for so
-  long, counted anew by every hit. The crossbow's rows carry 50 and 4.
-- A row that shoots may carry `reloadaftershot 1`: its bearer carries it loaded, so its attack clip looses
-  the shot early and loads the weapon in the rest. An order to march or attack waits for the end of it, and
-  a loading that something else broke is played from its start before the next shot. It may also carry `aimbonuspct <points>` (1 to 100), the percentage points
-  its bearer's chance of a true shot gains. The crossbow's rows carry 1 and 15.
+- A row that shoots (`munitiontype`) may carry `reloadaftershot 1`: its bearer carries it loaded, so its
+  attack clip looses the shot early and loads the weapon in the rest. An order to march or attack waits for
+  the end of it, and a loading that something else broke is played from its start before the next shot. It
+  may also carry `aimbonuspct <points>` (1 to 100), the percentage points its bearer's chance of a true
+  shot gains. The crossbow's rows carry 1 and 15.
 - The basic weapons of every nation carry the same values, except:
   - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
     every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
@@ -113,7 +111,7 @@ The pack's goods differ from the original's too:
   amulet there. Landscape types 88 to 90 belong to the stone wall. No house stock or vehicle cargo holds
   good 67, which lives only in a soldier's bag.
 - The crossbow (weapon type 22) makes a class of its own, job 57 `soldier_crossbow`, for every nation; its
-  number lies past the other soldiers' (31 to 41) with the dryer (56) between. Only the Byzantine armourer
+  number lies past the other soldiers' (31 to 41) with the dryer (56) between. Only the Frankish armourer
   has the rows to make it, at the bigger armoury (house type 28) from two wood and one iron. No house posts
   the class: its men take the long bowman's posts, counted against the same number.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in

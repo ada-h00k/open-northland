@@ -299,7 +299,7 @@ export const deContent = {
     crossbow: {
       title: 'Armbrust',
       summary:
-        'In der Reihe jeder Nation schießen ein Armbrustschütze, ein zweiter mit Griechischem Feuer und ein Langbogenschütze auf Männer, die stehen bleiben. Darunter schießt ein dritter Armbrustschütze auf einen Vorbeigehenden: Jeder Bolzen verlangsamt ihn, so fällt er hinter den zurück, den niemand verwundet.',
+        'In der Reihe jeder Nation schießen ein Armbrustschütze, ein zweiter mit Griechischem Feuer und ein Langbogenschütze auf Männer, die stehen bleiben. Darunter schießt ein dritter Armbrustschütze auf einen Vorbeigehenden.',
       stages: {
         viking: 'Wikinger',
         frank: 'Franken',
@@ -987,7 +987,7 @@ export const deContent = {
     'settler-effects': {
       title: 'Zustände der Siedler',
       summary:
-        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende steht ein Schmied ohne Religion. In der zweiten Reihe stehen ein Festgehaltener, ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Balsam heilt, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte, ein Kind, das nicht erwachsen wird, und ein von einem Bolzen verlangsamter Soldat.',
+        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende steht ein Schmied ohne Religion. In der zweiten Reihe stehen ein Festgehaltener, ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Balsam heilt, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte und ein Kind, das nicht erwachsen wird.',
       stages: {
         row: 'Die Reihe',
         chill: 'Wieder unterkühlen',

@@ -132,8 +132,6 @@ export type AtomicEffect =
         readonly stunTicks?: number;
         /** Ticks such a body takes no walking step after the shot strikes it. */
         readonly rootTicks?: number;
-        /** The slower walk of a person or an animal the shot wounds and leaves alive, for `ticks`. */
-        readonly slow?: { readonly walkPacePct: number; readonly ticks: number };
         /** The shooter loads his weapon again in the rest of the clip (`Unloaded`). */
         readonly reloads?: true;
         /** Percentage points of true shots the weapon adds to its bearer's aim. */

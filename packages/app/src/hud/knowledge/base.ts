@@ -444,7 +444,6 @@ function weaponRow(joins: Joins, tribe: TribeType, w: WeaponType): KnowledgeWeap
     usable: w.jobType === undefined || permitted === undefined || permitted.includes(w.jobType),
     arrowBlockPct: w.arrowBlock?.chancePct ?? null,
     damageTakenPct: w.damageTakenPct ?? null,
-    slowOnHit: w.slowOnHit ?? null,
     aimBonusPct: w.aimBonusPct ?? null,
   };
 }

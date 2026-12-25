@@ -164,7 +164,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Wer bessere Waffen tragen darf',
         },
         {
-          p: 'Jeder Soldat nimmt jede Waffe aus dem Lager, egal wie erfahren er ist. Die Grenze liegt bei der Herstellung: [[good:spear_iron|Eisenspeer]] und [[good:sword_long|Langschwert]] macht nur ein erfahrener [[job:smith|Schmied]], den [[good:bow_long|Langbogen]] nur ein erfahrener [[job:armorer|Waffenbauer]]. Die [[good:crossbow|Armbrust]] verlangt noch mehr Erfahrung, und nur die Byzantiner stellen sie her. Wie viel Erfahrung nötig ist, steht auf der Karte jeder dieser Waffen.',
+          p: 'Jeder Soldat nimmt jede Waffe aus dem Lager, egal wie erfahren er ist. Die Grenze liegt bei der Herstellung: [[good:spear_iron|Eisenspeer]] und [[good:sword_long|Langschwert]] macht nur ein erfahrener [[job:smith|Schmied]], den [[good:bow_long|Langbogen]] nur ein erfahrener [[job:armorer|Waffenbauer]]. Die [[good:crossbow|Armbrust]] verlangt noch mehr Erfahrung, und nur die Franken stellen sie her. Wie viel Erfahrung nötig ist, steht auf der Karte jeder dieser Waffen.',
         },
       ],
       see: [
@@ -247,10 +247,9 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Die [[good:crossbow|Armbrust]] ist die Stufe über dem Langbogen. Nur die Byzantiner stellen sie her: Ihr [[job:armorer|Waffenbauer]] baut eine in der [[building:work_armory_01|Waffenhütte 2]] aus {{crossbow.wood}} [[good:wood|Holz]] und {{crossbow.iron}} [[good:iron|Eisen]] und braucht dafür mehr Erfahrung als für den Langbogen. Jedes Volk kann eine erbeutete Armbrust lagern und tragen.',
+            'Die [[good:crossbow|Armbrust]] ist die Stufe über dem Langbogen. Nur die Franken stellen sie her: Ihr [[job:armorer|Waffenbauer]] baut eine in der [[building:work_armory_01|Waffenhütte 2]] aus {{crossbow.wood}} [[good:wood|Holz]] und {{crossbow.iron}} [[good:iron|Eisen]] und braucht dafür mehr Erfahrung als für den Langbogen. Jedes Volk kann eine erbeutete Armbrust lagern und tragen.',
             'Sie trifft hart, aber selten: alle {{crossbow.seconds}} s, der Langbogen alle {{longBow.seconds}} s. Ein Armbrustschütze trägt sie geladen, darum fliegt sein erster Bolzen sofort. Danach lädt er sie {{crossbow.reloadSeconds}} s lang: Er steht wehrlos da und marschiert erst los, wenn er fertig ist.',
             'Am besten wirkt sie gegen Stahl. Einem Feind im [[good:armor_chain|Kettenhemd]] nimmt ein Bolzen {{crossbow.chainDamage}} Gesundheit, ein Pfeil des Langbogens {{longBow.chainDamage}}, einem Feind ohne Rüstung {{crossbow.damage}} und {{longBow.damage}}. Ein Bolzen fliegt schneller als ein Pfeil und fast gerade, und die Trefferchance liegt {{crossbow.aimPct}} Prozentpunkte höher als mit einem Bogen.',
-            'Ein Bolzen, der einen Menschen oder ein Tier verwundet, verlangsamt dessen Gang um {{crossbow.slowPct}}% für {{crossbow.slowSeconds}} s. Der Getroffene schlägt, schießt und arbeitet wie zuvor. Ein weiterer Treffer beginnt die Zeit von vorn, verlangsamt aber nicht stärker. Ein abgewehrter Bolzen verlangsamt niemanden, und ein Fahrzeug verlangsamt keiner.',
             'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und einen Bolzen hält dasselbe auf wie einen Pfeil: ein Schild, der Pfeilblock eines Volkes oder ein [[good:potion_bark_skin|Rindenhauttrank]].',
           ],
         },

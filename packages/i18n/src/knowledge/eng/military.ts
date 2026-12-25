@@ -164,7 +164,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Who can carry a better weapon',
         },
         {
-          p: "Any soldier takes any weapon from a store, whatever his experience. The limit is on making it: only an experienced [[job:smith|Blacksmith]] makes the [[good:spear_iron|Iron Spear]] and [[good:sword_long|Longsword]], and only an experienced [[job:armorer|Armourer]] the [[good:bow_long|Longbow]]. The [[good:crossbow|Crossbow]] takes an even more experienced one, and only the Byzantines make it. Each of these weapons' cards says how much experience it takes.",
+          p: "Any soldier takes any weapon from a store, whatever his experience. The limit is on making it: only an experienced [[job:smith|Blacksmith]] makes the [[good:spear_iron|Iron Spear]] and [[good:sword_long|Longsword]], and only an experienced [[job:armorer|Armourer]] the [[good:bow_long|Longbow]]. The [[good:crossbow|Crossbow]] takes an even more experienced one, and only the Franks make it. Each of these weapons' cards says how much experience it takes.",
         },
       ],
       see: [
@@ -247,10 +247,9 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "The [[good:crossbow|Crossbow]] is the step above the Longbow. Only the Byzantines make it: their [[job:armorer|Armourer]] builds one in the [[building:work_armory_01|Armourer's Shop 2]] from {{crossbow.wood}} [[good:wood|Wood]] and {{crossbow.iron}} [[good:iron|Iron]], and needs more experience for it than for the Longbow. Every nation can store and carry a Crossbow it has got hold of.",
+            "The [[good:crossbow|Crossbow]] is the step above the Longbow. Only the Franks make it: their [[job:armorer|Armourer]] builds one in the [[building:work_armory_01|Armourer's Shop 2]] from {{crossbow.wood}} [[good:wood|Wood]] and {{crossbow.iron}} [[good:iron|Iron]], and needs more experience for it than for the Longbow. Every nation can store and carry a Crossbow it has got hold of.",
             'It hits hard but seldom: every {{crossbow.seconds}} s, the Longbow every {{longBow.seconds}} s. A Crossbowman walks with it loaded, so his first bolt leaves at once. Then he loads it for {{crossbow.reloadSeconds}} s: he stands defenceless and marches off only when he is done.',
             'It is at its best against steel. A bolt takes {{crossbow.chainDamage}} health off an enemy in [[good:armor_chain|Chain Mail]], a Longbow arrow {{longBow.chainDamage}}; off one without armour {{crossbow.damage}} and {{longBow.damage}}. A bolt flies faster than an arrow and almost straight, and the chance of a true shot is {{crossbow.aimPct}} percentage points higher than with a bow.',
-            'A bolt that wounds a person or an animal slows its walk by {{crossbow.slowPct}}% for {{crossbow.slowSeconds}} s. It still strikes, shoots and works as before. Another hit starts the time again but slows no further. A bolt that is stopped slows nobody, and none slows a vehicle.',
             "Otherwise a Crossbowman fights like an archer: he can miss, his bolts burn from [[good:greek_fire|Greek Fire]] and poison when he carries [[good:poison|Poison]], and the same things stop a bolt as an arrow: a shield, a nation's arrow block or a [[good:potion_bark_skin|Bark Skin Potion]].",
           ],
         },

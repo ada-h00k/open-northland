@@ -189,23 +189,23 @@ const HOUSE_BOW_DAMAGE: Readonly<Record<string, number>> = {
   '7': 50,
 };
 // The crossbow, our data pack's `weapons.ini` type 22 and our balance: band, bolt speed, the damage columns
-// by target material (bare, wool, leather, chain, plate, vehicle, house, animal, monster), the hit slow and the better aim.
+// by target material (bare, wool, leather, chain, plate, vehicle, house, animal, monster) and the better
+// aim.
 const CROSSBOW_MIN_RANGE = 4;
-const CROSSBOW_MAX_RANGE = 20;
-const BOLT_SPEED = 20;
+const CROSSBOW_MAX_RANGE = 18;
+const BOLT_SPEED = 16;
 const CROSSBOW_AIM_BONUS_PCT = 15;
 const CROSSBOW_DAMAGE: Readonly<Record<string, number>> = {
-  '0': 1250,
-  '1': 850,
-  '2': 900,
+  '0': 1350,
+  '1': 1000,
+  '2': 1100,
   '3': 1000,
-  '4': 900,
+  '4': 1000,
   '6': 200,
   '7': 250,
-  '8': 900,
-  '9': 1250,
+  '8': 1100,
+  '9': 1350,
 };
-const CROSSBOW_HIT_SLOW = { walkPacePct: 50, seconds: 4 };
 // The weapon's HOUSE column (`weapons.ini` `damagevalue 7`). A named sandbox approximation, not
 // extracted: sized so a warband razes a home, watchtower or HQ in a watchable siege.
 const FIST_VS_BUILDING = 120;
@@ -372,7 +372,6 @@ function soldierWeapons(tribeType: number) {
       minRange: CROSSBOW_MIN_RANGE,
       maxRange: CROSSBOW_MAX_RANGE,
       damage: { ...CROSSBOW_DAMAGE },
-      slowOnHit: { ...CROSSBOW_HIT_SLOW },
       reloadsAfterShot: true,
       aimBonusPct: CROSSBOW_AIM_BONUS_PCT,
     },

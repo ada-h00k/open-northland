@@ -1,13 +1,13 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { CIVILIZATIONS } from '@open-northland/content/catalog/civilizations';
-import { cellAnchorNode, components, type Entity, fx, type Simulation } from '@open-northland/sim';
+import { cellAnchorNode, components, type Entity, type Simulation } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug, yardGood } from '../sandbox-queries.js';
 import { carry, dropPileRow, makeTarget, PILE_ROW_UNITS, practise, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Health, Position } = components;
+const { Health } = components;
 
 const SHOOTER_X = 3;
 /** Eight cells are sixteen map points, inside both bows' reach. */
@@ -17,13 +17,13 @@ const STANDING_TARGET_X = SHOOTER_X + 8;
 const WALKER_X = SHOOTER_X + 3;
 const FAR_X = 36;
 /** The lanes of one nation's row, in cells below its first. */
-const LANE = { crossbow: 0, fire: 2, longBow: 4, chase: 6, pacer: 7 } as const;
+const LANE = { crossbow: 0, fire: 2, longBow: 4, chase: 6 } as const;
 const FIRST_ROW_Y = 4;
 const ROW_STEP = 10;
 /** The nations' rows, top to bottom, as the view's stages name them. */
 const ROW_NAMES = ['viking', 'frank', 'byzantine', 'saracen', 'egypt'];
 /** Between the shooters and their targets, on a row's middle lane. Off zoom 1, so the view opens on the middle
- *  of the people, the Byzantine row. */
+ *  of the people. */
 const VIEW = { x: 8, lane: 3, zoom: 1.4 };
 const ENDURANCE = 1_000_000;
 const PILES = { x: 6, y: 1, step: 2 };
@@ -31,8 +31,6 @@ const BAG_OF_GREEK_FIRE = new Array<string>(components.MISC_EQUIP_SLOTS).fill('g
 /** The shooters' fight experience: veterans, whose shots mostly strike. */
 const SHOOTER_POINTS = 100;
 const RUN_TICKS = 300;
-/** The least lead of a man nobody shoots over the one the bolts slow, at the end of the run. */
-const LEAD_CELLS = 1;
 
 /** One nation's row. */
 export interface CrossbowRow {
@@ -40,9 +38,8 @@ export interface CrossbowRow {
   readonly boltTarget: Entity;
   readonly fireTarget: Entity;
   readonly arrowTarget: Entity;
-  /** The man walking past under another crossbowman's bolts, and the one keeping his pace unhurt. */
-  readonly slowed: Entity;
-  readonly pacer: Entity;
+  /** The man walking past under another crossbowman's bolts. */
+  readonly walker: Entity;
 }
 const rows = new WeakMap<Simulation, readonly CrossbowRow[]>();
 
@@ -57,8 +54,8 @@ function build(sim: Simulation): void {
     CIVILIZATIONS.map((tribe, row): CrossbowRow => {
       const man = (who: SandboxPerson, x: number, lane: number, owner: number): Entity =>
         spawnSettlerAtNode(sim, who, cellAnchorNode(x, FIRST_ROW_Y + row * ROW_STEP + lane), owner, tribe);
-      const target = (x: number, lane: number, owner = ENEMY_PLAYER): Entity => {
-        const e = man(ARMED.shortSword, x, lane, owner);
+      const target = (x: number, lane: number): Entity => {
+        const e = man(ARMED.shortSword, x, lane, ENEMY_PLAYER);
         toughen(sim, e, ENDURANCE);
         makeTarget(sim, e);
         return e;
@@ -69,22 +66,17 @@ function build(sim: Simulation): void {
         if (bag.length > 0) carry(sim, entity, bag);
         sim.enqueueSetup({ kind: 'attackUnit', entity, target: at });
       };
-      const walker = (lane: number, owner?: number): Entity => {
-        const entity = target(WALKER_X, lane, owner);
-        const far = cellAnchorNode(FAR_X, FIRST_ROW_Y + row * ROW_STEP + lane);
-        sim.enqueueSetup({ kind: 'moveUnit', entity, x: far.hx, y: far.hy });
-        return entity;
-      };
       const boltTarget = target(STANDING_TARGET_X, LANE.crossbow);
       const fireTarget = target(STANDING_TARGET_X, LANE.fire);
       const arrowTarget = target(STANDING_TARGET_X, LANE.longBow);
-      const slowed = walker(LANE.chase);
-      const pacer = walker(LANE.pacer, HUMAN_PLAYER);
+      const walker = target(WALKER_X, LANE.chase);
+      const far = cellAnchorNode(FAR_X, FIRST_ROW_Y + row * ROW_STEP + LANE.chase);
+      sim.enqueueSetup({ kind: 'moveUnit', entity: walker, x: far.hx, y: far.hy });
       shoot(ARMED.crossbow, LANE.crossbow, boltTarget);
       shoot(ARMED.crossbow, LANE.fire, fireTarget, BAG_OF_GREEK_FIRE);
       shoot(ARMED.longBow, LANE.longBow, arrowTarget);
-      shoot(ARMED.crossbow, LANE.chase, slowed);
-      return { boltTarget, fireTarget, arrowTarget, slowed, pacer };
+      shoot(ARMED.crossbow, LANE.chase, walker);
+      return { boltTarget, fireTarget, arrowTarget, walker };
     }),
   );
   dropPileRow(sim, 'crossbow', PILES, PILES.step);
@@ -97,8 +89,7 @@ function everyRow(sim: Simulation, holds: (row: CrossbowRow) => boolean): boolea
 
 /**
  * A row for each nation: a crossbowman, one with Greek fire in his bag and a long bowman shoot at men who
- * stand their ground, and below them a third crossbowman shoots at a man walking past, whom each bolt slows, while another walks beside him at
- * his own pace.
+ * stand their ground, and below them a third crossbowman shoots at a man walking past.
  */
 export const crossbowScene: SceneDefinition = {
   id: 'crossbow',
@@ -119,7 +110,7 @@ export const crossbowScene: SceneDefinition = {
       label: 'every bolt and arrow target is wounded',
       predicate: (sim) =>
         everyRow(sim, (row) =>
-          [row.boltTarget, row.fireTarget, row.arrowTarget, row.slowed].every(
+          [row.boltTarget, row.fireTarget, row.arrowTarget, row.walker].every(
             (e) => sim.world.get(e, Health).hitpoints < ENDURANCE,
           ),
         ),
@@ -131,16 +122,6 @@ export const crossbowScene: SceneDefinition = {
           sim,
           ({ boltTarget, fireTarget }) =>
             sim.world.get(fireTarget, Health).hitpoints < sim.world.get(boltTarget, Health).hitpoints,
-        ),
-    },
-    {
-      label: 'the man walking past under the bolts falls behind the one nobody shoots at',
-      predicate: (sim) =>
-        everyRow(
-          sim,
-          (row) =>
-            fx.sub(sim.world.get(row.pacer, Position).x, sim.world.get(row.slowed, Position).x) >=
-            fx.fromInt(LEAD_CELLS),
         ),
     },
     {
