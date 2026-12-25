@@ -445,7 +445,7 @@ function shapeLine(
     .flatMap((entry) => copiesOf(entry, caps))
     .map((entry) => (tightGround ? onTightGround(entry) : entry));
   const waiting = tuning.afterShipJoinery;
-  if (waiting !== undefined) steps = steps.map((entry) => afterShipJoinery(entry, waiting));
+  if (waiting !== undefined) steps = afterShipJoinery(steps, waiting);
   if (tuning.leadOnlyWhen !== null) {
     const lead = tuning.leadOnlyWhen;
     const leading = (entry: BuildOrderEntry) =>
@@ -469,8 +469,25 @@ function copiesOf(entry: BuildOrderEntry, caps: CopyCaps): BuildOrderEntry[] {
   return entry.kind === 'place' && count === 1 ? [] : [{ ...entry, count }];
 }
 
-/** `entry` waiting on {@link SHIP_JOINERY_FIRST} too when it places one of `buildings`. */
-function afterShipJoinery(entry: BuildOrderEntry, buildings: readonly string[]): BuildOrderEntry {
+/** A line's `steps`, those placing one of `buildings` waiting on {@link SHIP_JOINERY_FIRST} too. The wells beside
+ *  buildings already raised come ahead of the first of them, which holds every step behind it. */
+function afterShipJoinery(
+  steps: readonly BuildOrderEntry[],
+  buildings: readonly string[],
+): BuildOrderEntry[] {
+  const first = steps.findIndex((entry) => entry.kind === 'place' && buildings.includes(entry.building));
+  if (first < 0) return [...steps];
+  const wellBesideAnother = (entry: BuildOrderEntry) =>
+    entry.kind === 'place' && entry.unlessWithin !== undefined;
+  const behind = steps.slice(first);
+  return [
+    ...steps.slice(0, first),
+    ...behind.filter(wellBesideAnother),
+    ...behind.filter((entry) => !wellBesideAnother(entry)).map((entry) => heldForShips(entry, buildings)),
+  ];
+}
+
+function heldForShips(entry: BuildOrderEntry, buildings: readonly string[]): BuildOrderEntry {
   if (entry.kind !== 'place' || !buildings.includes(entry.building)) return entry;
   const held = entry.holdUntil;
   const holdUntil: StepHold =

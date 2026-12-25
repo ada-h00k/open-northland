@@ -390,11 +390,11 @@ export const RICH_STEPS: readonly BuildOrderEntry[] = [
   RICH_MINT,
 ];
 
-/** Owner ruling: an iron-poor seat arms with tunics and wants many of them fast, so its two tailors are
- *  one step placed before the first tailor's, the second not waiting for the first one's site or crew; an
- *  iron-rich one sews leather and boots at one tailor until the upper tier stands (`./seat-order.ts`).
- *  Authored: as a step after the first tailor's, the second waited for that site to finish and then for a
- *  free site behind every line raising a building the seat lacked, to game minute 55-80 on krwawa_rzeka. */
+/** Owner ruling: an iron-poor seat arms with tunics and wants many of them fast, so its second tailor follows
+ *  right behind the first, not waiting for that one's crew; an iron-rich one sews leather and boots at one
+ *  tailor until the upper tier stands (`./seat-order.ts`). Authored: waiting for the first tailor's crew, the
+ *  second then waited for a free site behind every line raising a building the seat lacked, to game minute
+ *  55-80 on krwawa_rzeka. */
 export const EARLY_SECOND_TAILOR: BuildOrderEntry = {
   kind: 'place',
   building: 'work_tailor_00',
@@ -861,8 +861,8 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         },
         // Owner ruling: every nation's own brews are a focus of its seat, so once the first bread and tools
         // stand the druid's hut goes up the moment his trade is earned, and the builders raise it ahead of
-        // their other sites (`../steps/food-first.ts`). The upper tier follows when its bill has a source,
-        // the druid training at the lower one meanwhile.
+        // their other sites (`../steps/food-first.ts`). The upper tier opens once he has learned the big
+        // healing potion at the lower one.
         {
           kind: 'place',
           building: 'work_druid_00',

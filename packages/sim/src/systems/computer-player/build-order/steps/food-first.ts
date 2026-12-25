@@ -166,8 +166,8 @@ export function breadChainUnfinished(world: World, ctx: SystemContext, owned: re
 
 /**
  * Whether the seat's flag fishers feed its women and the daughters booked for them, each carrying
- * {@link HOUSING_WOMEN_PER_FOOD_SOURCE}: then the catch already is the steady food bread would bring, and
- * the bread chain's focus site pins only its floor of builders (`../../workforce/index.ts`). Authored: on
+ * {@link HOUSING_WOMEN_PER_FOOD_SOURCE}: then the catch already is the steady food bread would bring, and a
+ * workshop's focus site pins only its floor of builders (`../../workforce/index.ts`). Authored: on
  * arabskie_wyspy_wolna_gra_mieszana and ciezka_wspolpraca, where seats fish from the start, pinning every
  * builder to the focus site held the pottery and the home upgrades back about ten minutes.
  */

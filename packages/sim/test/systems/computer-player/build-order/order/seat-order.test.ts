@@ -286,6 +286,22 @@ describe('the seat strategy shapes the build order', () => {
     }
   });
 
+  it("raises an island seat's farm well while its tailor waits for the ship joinery", () => {
+    const shape = {
+      archetype: 'islands',
+      sides: ECONOMIC_SIDES,
+      phase: 'opening',
+      defenceFirst: false,
+    } as const;
+    const steps = shapeBuildOrder(DEFAULT_BUILD_ORDER, shape)
+      .lines.find((line) => line.id === 'clothing')
+      ?.steps.filter((entry) => entry.kind === 'place');
+    const at = (building: string) => steps?.findIndex((entry) => entry.building === building) ?? -1;
+    expect(steps?.[at('work_tailor_00')]?.holdUntil).toBeDefined();
+    expect(at('work_well_00')).toBeGreaterThan(at('work_animal_farm'));
+    expect(at('work_well_00')).toBeLessThan(at('work_tailor_00'));
+  });
+
   it('dries spices in the brewery line of a nation with a drying house and no brewery', () => {
     const breweryLine = (spiceNation: boolean) => {
       const content = dryingHouseContent(spiceNation);
