@@ -68,8 +68,11 @@ export function gatherWorkStatus(
   const hunterHouse = hunterHouseOf(world, ctx, entity);
   if (hunterHouse !== null) {
     // One not standing idle walks to his prey, stands over it or carries it home.
-    if (world.tryGet(entity, IdleStand)?.standing !== true) return { kind: 'hunting' };
-    return houseHuntStatus(world, hunterHouse, huntWorkStatus(world, ctx, terrain, entity, jobType));
+    if (!world.has(entity, IdleStand)) return { kind: 'hunting' };
+    const hunt = huntWorkStatus(world, ctx, terrain, entity, jobType);
+    // The game his house draws does not come to a flag of his own.
+    if (hunt.kind === 'noGame' && liveFlagOf(world, entity) !== undefined) return hunt;
+    return houseHuntStatus(world, hunterHouse, hunt);
   }
   if (load !== undefined && load.amount > 0) {
     if (resourceSearchUnsupported) return { kind: 'unknown', reason: 'gatherSearch' };

@@ -115,7 +115,7 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'siegeCrewMeals', system: siegeCrewMealsSystem },
   // Before the animals' own decisions, so a fresh scatter holds them first.
   { name: 'animalFright', system: animalFrightSystem },
-  // Before herding, so an animal come out to a hunters' house joins the herd beside it that tick.
+  // Before herding and wildlife, so an animal come out to a hunters' house leads itself that tick.
   { name: 'houseGame', system: houseGameSystem },
   // Before wildlife, so an orphan decides with its new leader and a commanded spawn forms its herd that tick.
   { name: 'herding', system: herdingSystem },

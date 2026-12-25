@@ -9,6 +9,7 @@ import {
 } from '../../../../../components/index.js';
 import { mergeRecipes } from '../../../../../core/content-index/production.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
+import { groundDistance, workplaceHuntingGround } from '../../../../conflict/hunting/index.js';
 import { hunterHouseOf } from '../../../../economy/house-game.js';
 import {
   claimProductionCycle,
@@ -22,6 +23,7 @@ import {
 } from '../../../../economy/production.js';
 import { operatorRecipeEnabled } from '../../../../progression/index.js';
 import { planGossipIdle } from '../../../../social/index.js';
+import { entityNode } from '../../../../spatial/nodes.js';
 import { assignedWorkers } from '../../../../stores/assigned-workers.js';
 import {
   isWorkplaceOperator,
@@ -345,9 +347,19 @@ export function planHunterHouse(
     restockToCapacity: false,
     inbound: (good) => seatClaims.inboundOf(plan, house, good),
   });
-  if (dropped === null) return false;
+  if (dropped === null || !liesInHuntingGround(plan, house, dropped.store)) return false;
   routeToInputSource(plan, house, dropped, seatClaims);
   return true;
+}
+
+/** Whether `pile` lies in the ground hunted from `house`: a body beyond it is not worth the hunt it costs. */
+function liesInHuntingGround(plan: PlannerContext, house: Entity, pile: Entity): boolean {
+  const { world, terrain } = plan;
+  const ground = workplaceHuntingGround(world, terrain, house);
+  return (
+    ground !== null &&
+    groundDistance(terrain, ground.anchorCell, entityNode(world, terrain, pile)) <= ground.radius
+  );
 }
 
 /** A node of {@link mergedRotation}'s memo: the merge of the recipe run that led here, and the runs that

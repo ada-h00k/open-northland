@@ -14,6 +14,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { isHunterJob } from '../readviews/index.js';
 import { mergedRecipeOf } from '../stores/index.js';
+import { batchWorkedBy } from './production/assignments.js';
 
 // A hunters' house (our rule): its hunters bring a kill home whole and dress it inside, as craftsmen work
 // a recipe. The game its ground draws is `../wildlife/house-game`.
@@ -36,18 +37,25 @@ export function hunterHouseOf(world: World, ctx: ContentContext, e: Entity): Ent
   return isHunterJob(ctx.content, world.tryGet(e, Settler)?.jobType ?? null) ? house : null;
 }
 
-/** Whether his house keeps hunter `e` from new prey: he is still indoors, or a body waits there to be
- *  dressed. */
-export function houseHoldsHunter(world: World, ctx: ContentContext, e: Entity): boolean {
+/** Whether his house keeps hunter `e` from new prey: he is still indoors, a body waits there to be dressed,
+ *  or one lies on the table for him. */
+export function houseHoldsHunter(world: World, ctx: SystemContext, e: Entity): boolean {
   const house = hunterHouseOf(world, ctx, e);
   if (house === null) return false;
-  return world.has(e, Resting) || gameWaitsAt(world, ctx, house);
+  return (
+    world.has(e, Resting) ||
+    gameWaitsAt(world, ctx, house) ||
+    batchWorkedBy(world, ctx, house, e, ctx.tick) !== undefined
+  );
 }
 
-/** Whether a body lies on the shelf of `house`, waiting to be dressed. */
-export function gameWaitsAt(world: World, ctx: ContentContext, house: Entity): boolean {
-  const game = finishedHouseGame(world, ctx, house);
-  return game !== undefined && (world.tryGet(house, Stockpile)?.amounts.get(game.good) ?? 0) > 0;
+/** Whether the shelf of `house` holds the game of a whole batch, its wares' room aside. A match rule can make
+ *  a batch take several bodies, and until they are there the hunt goes on. */
+export function gameWaitsAt(world: World, ctx: SystemContext, house: Entity): boolean {
+  if (finishedHouseGame(world, ctx, house) === undefined) return false;
+  const inputs = mergedRecipeOf(world, ctx, house)?.inputs ?? [];
+  const stock = world.tryGet(house, Stockpile)?.amounts;
+  return inputs.length > 0 && inputs.every((input) => (stock?.get(input.goodType) ?? 0) >= input.amount);
 }
 
 /**

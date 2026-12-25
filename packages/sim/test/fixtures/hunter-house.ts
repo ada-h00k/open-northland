@@ -26,10 +26,15 @@ export const LEATHER = 22;
 /** The whole body's good. */
 export const GAME = 84;
 export const HUNTER_HOUSE = 61;
+/** A store that takes both of the house's wares. */
+export const STORE = 62;
+const STORE_CAPACITY = 50;
 export const HUNTER_GENERAL_TRACK = 37;
 /** What one body dresses into, of each ware. */
 export const DRESSED = 2;
 export const WARE_CAPACITY = 6;
+/** The bodies its shelf takes. */
+export const GAME_CAPACITY = 5;
 const DRESS_ATOMIC = 49;
 const DRESS_CLIP = 'viking_hunter_dress_game';
 export const DRESS_TICKS = 12;
@@ -82,7 +87,7 @@ export function hunterHouseContent(game: HouseGame = HOUSE_GAME): ContentSet {
           kind: 'workplace',
           workers: [{ jobType: HUNTER, count: 2 }],
           stock: [
-            { goodType: GAME, capacity: 5, input: true },
+            { goodType: GAME, capacity: GAME_CAPACITY, input: true },
             { goodType: MEAT, capacity: WARE_CAPACITY, input: false },
             { goodType: LEATHER, capacity: WARE_CAPACITY, input: false },
           ],
@@ -97,6 +102,12 @@ export function hunterHouseContent(game: HouseGame = HOUSE_GAME): ContentSet {
             },
           ],
           game,
+        },
+        {
+          typeId: STORE,
+          id: 'wares_store',
+          kind: 'storage',
+          stock: [MEAT, LEATHER].map((goodType) => ({ goodType, capacity: STORE_CAPACITY, input: false })),
         },
       ],
     }),

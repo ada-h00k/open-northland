@@ -14,6 +14,7 @@ import {
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { farmWorkGood } from '../../../economy/fields.js';
+import { finishedHouseGame, hunterHouseOf } from '../../../economy/house-game.js';
 import { clearNavState } from '../../../movement/nav-state.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { isTempleFuel } from '../../../readviews/buildings.js';
@@ -105,6 +106,12 @@ export function planDelivery(
       farmWorkGood(world, ctx, workplace) === null &&
       dropCarryAtOwnTile(world, ctx, entity) > 0
     ) {
+      return;
+    }
+    // A hunter whose house has no shelf left for his kill lays it down, or nobody would dress the bodies.
+    const hunterHouse = hunterHouseOf(world, ctx, entity);
+    if (hunterHouse !== null && finishedHouseGame(world, ctx, hunterHouse)?.good === load.goodType) {
+      startDrop(world, ctx, entity);
       return;
     }
     if (

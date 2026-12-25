@@ -106,36 +106,48 @@ export function outputRoomForCycles(
   building: Entity,
   recipe: Recipe,
 ): number {
-  const stock = world.get(building, Stockpile).amounts;
+  const inFlight = cyclesInFlight(world, building, recipe);
+  let room = Number.POSITIVE_INFINITY;
+  const outputs = recipe.outputs;
+  for (let i = 0; i < outputs.length; i++) {
+    const output = outputs[i];
+    if (output === undefined) continue;
+    room = Math.min(room, shelfRoomForCycles(world, ctx, building, output, inFlight));
+  }
+  return Math.max(0, room);
+}
+
+/** How many batches of `recipe`'s product grind at the workplace now. */
+function cyclesInFlight(world: World, building: Entity, recipe: Recipe): number {
   const product = recipe.outputs[0]?.goodType;
   const cycles = world.tryGet(building, Production)?.cycles;
   let inFlight = 0;
   if (cycles !== undefined && product !== undefined) {
     for (let i = 0; i < cycles.length; i++) if (cycles[i]?.goodType === product) inFlight++;
   }
-  let room = Number.POSITIVE_INFINITY;
-  const outputs = recipe.outputs;
-  for (let i = 0; i < outputs.length; i++) {
-    const output = outputs[i];
-    if (output === undefined) continue;
-    const charge = chargedBy(world, ctx, building, output.goodType);
-    // A charge takes the batch that fills it even when a part of that batch is lost, so it never stops short.
-    const batches =
-      charge !== undefined
-        ? Math.ceil((charge.chargeFull - stormChargeOf(world, building)) / output.amount)
-        : Math.floor(
-            (stockCapacity(world, ctx, building, output.goodType) - (stock.get(output.goodType) ?? 0)) /
-              output.amount,
-          );
-    // Every same-product batch already grinding still owes a deposit of `amount`.
-    room = Math.min(room, batches - inFlight);
-  }
-  return Math.max(0, room);
+  return inFlight;
+}
+
+/** The batches one `output`'s shelf has room for, past the `inFlight` ones that each still owe a deposit. */
+function shelfRoomForCycles(
+  world: World,
+  ctx: SystemContext,
+  building: Entity,
+  output: Recipe['outputs'][number],
+  inFlight: number,
+): number {
+  const charge = chargedBy(world, ctx, building, output.goodType);
+  // A charge takes the batch that fills it even when a part of that batch is lost, so it never stops short.
+  if (charge !== undefined)
+    return Math.ceil((charge.chargeFull - stormChargeOf(world, building)) / output.amount) - inFlight;
+  const have = world.get(building, Stockpile).amounts.get(output.goodType) ?? 0;
+  const capacity = stockCapacity(world, ctx, building, output.goodType);
+  return Math.floor((capacity - have) / output.amount) - inFlight;
 }
 
 /**
- * The stocked output goods whose full shelves stopped this workplace, one per blocked recipe, or none when
- * it can still start any cycle. Only a unit physically leaving frees a slot, so these are the goods an
+ * The stocked output goods whose full shelves stopped this workplace, every full one of a blocked recipe, or
+ * none when it can still start any cycle. Only a unit physically leaving frees a slot, so these are the goods an
  * unblocking haul may carry. Recipe iteration follows the type's fixed content order, so the list is
  * canonical.
  */
@@ -151,23 +163,18 @@ export function shelfBlockedOutputs(world: World, ctx: SystemContext, building: 
     if (!workplaceRecipeEnabled(world, ctx, building, recipe)) continue; // locked: shipping a unit would not help
     if (inputStockForCycles(world, building, recipe) < 1) continue; // starved: the fetch rung owns this one
     if (outputRoomForCycles(world, ctx, building, recipe) > 0) return NO_GOODS;
-    const good = stockedOutput(stock, recipe);
-    if (good === null) continue;
-    blocked ??= [];
-    blocked.push(good);
+    const inFlight = cyclesInFlight(world, building, recipe);
+    for (const output of recipe.outputs) {
+      if ((stock.get(output.goodType) ?? 0) <= 0) continue; // nothing a haul could carry out
+      if (shelfRoomForCycles(world, ctx, building, output, inFlight) > 0) continue;
+      blocked ??= [];
+      blocked.push(output.goodType);
+    }
   }
   return blocked ?? NO_GOODS;
 }
 
 const NO_GOODS: readonly number[] = [];
-
-/** The first output of `recipe` the workplace actually holds a unit of - what a haul could carry out. */
-function stockedOutput(stock: ReadonlyMap<number, number>, recipe: Recipe): number | null {
-  for (const output of recipe.outputs) {
-    if ((stock.get(output.goodType) ?? 0) > 0) return output.goodType;
-  }
-  return null;
-}
 
 /** Whether a workplace may begin another cycle of `recipe`'s product now. */
 export function canStartCycle(world: World, ctx: SystemContext, building: Entity, recipe: Recipe): boolean {
