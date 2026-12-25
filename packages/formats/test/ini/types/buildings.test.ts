@@ -148,6 +148,7 @@ describe('extractBuildings', () => {
     });
     expect(() => house('logicmarket 600 150 40 250\nlogicmarketgood 5 20 60 1')).toThrow(/logicmarket/);
     expect(() => house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20 60')).toThrow(/logicmarketgood/);
+    expect(() => house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20 60 2')).toThrow(/0 or 1/);
   });
 
   it('reads a vehicle yard`s spawned type and its off-continent site flag', () => {

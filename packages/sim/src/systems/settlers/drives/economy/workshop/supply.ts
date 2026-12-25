@@ -1,5 +1,5 @@
 import type { Recipe } from '@open-northland/data';
-import { Building, Stockpile, usableStoreFor } from '../../../../../components/index.js';
+import { Building, Stockpile, sameSideAs, usableStoreFor } from '../../../../../components/index.js';
 import { ONE } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { NodeId } from '../../../../../nav/terrain/index.js';
@@ -13,6 +13,7 @@ import { productionAtomic } from '../../../../readviews/production-atomic.js';
 import {
   buildingProduces,
   isWorkplaceOutput,
+  marketOf,
   mergedRecipeOf,
   recipesByProductOf,
   refillingGoodsOf,
@@ -117,8 +118,9 @@ export interface InputShortfall {
  * reachable holds a short one: the store nearest the workplace's door that holds the good. Short inputs
  * rank by how full they are against their target, emptiest first, ties in recipe order; an input no
  * reachable store holds falls through to the next. The trip brings one unit, so a shortfall of two is two
- * trips. Never from another player's store, nor a cell the worker failed to reach, nor a source whose units
- * of the good are all claimed by settlers already walking to it, nor a pile under an enemy tower.
+ * trips. Never from another player's store he did not open to the seeker, which a market takes nothing from,
+ * nor a cell the worker failed to reach, nor a source whose units of the good are all claimed by settlers
+ * already walking to it, nor a pile under an enemy tower.
  *
  * Original behavior: the source search starts from the work centre, here the door, not the worker. A
  * self-filling house of the good qualifies even empty or claimed, so a fetcher always uses the nearest
@@ -140,6 +142,11 @@ export function nearestMissingInputSource(
   const { world, ctx, here, targets } = plan;
   const stock = world.get(workplace, Stockpile).amounts;
   const avoid = unreachableGoalVeto(world, ctx, plan.entity);
+  // An ally lends his stores to be used up, not to be sold for the borrower's trade value.
+  const onSide =
+    marketOf(world, ctx, workplace) === undefined
+      ? usableStoreFor(world, plan.owner)
+      : sameSideAs(world, plan.owner);
   const inputs = recipe.inputs;
   // Each round picks the emptiest short input ranked after the previous round's pick, so a fall-through
   // walks the ranking without building it; the rescan only repeats when a pick has no source.
@@ -194,9 +201,9 @@ export function nearestMissingInputSource(
               source,
               targets.bands.goodsGate(here, plan.owner, area.gate),
               avoid,
-              usableStoreFor(world, plan.owner),
+              onSide,
             )
-          : nearestFromDoor(plan, workplace, band, source, avoid);
+          : nearestFromDoor(plan, workplace, band, source, avoid, onSide);
     if (winner !== null) {
       const store = winner.entity;
       const refills = winner.payload || refillingGoodsOf(world, ctx, store).includes(goodType);
@@ -216,6 +223,7 @@ function nearestFromDoor(
   band: InteractionCellIndex,
   source: (e: Entity) => Qualified<boolean> | null,
   avoid: ((cell: NodeId) => boolean) | undefined,
+  onSide: (store: Entity) => boolean,
 ) {
   const { world, ctx, terrain, here, targets } = plan;
   const door = interactionCell(world, ctx, terrain, workplace, here);
@@ -225,7 +233,7 @@ function nearestFromDoor(
     source,
     targets.bands.goodsGate(door, plan.owner, plan.limit ?? undefined),
     avoid,
-    usableStoreFor(world, plan.owner),
+    onSide,
   );
 }
 

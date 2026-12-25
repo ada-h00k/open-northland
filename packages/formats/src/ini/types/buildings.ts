@@ -95,9 +95,12 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
       prop.values.length !== MARKET_GOOD_FIELDS ||
       goodType === undefined ||
       value === undefined ||
-      depth === undefined
+      depth === undefined ||
+      (sellable !== 0 && sellable !== 1)
     )
-      throw new Error(`ini: \`logicmarketgood\` needs ${MARKET_GOOD_FIELDS} numbers in ${src.file}`);
+      throw new Error(
+        `ini: \`logicmarketgood\` needs ${MARKET_GOOD_FIELDS} numbers, the last 0 or 1, in ${src.file}`,
+      );
     return { goodType, value, depth, sellable: sellable === 1 };
   });
   if (purse === undefined && goods.length === 0) return undefined;

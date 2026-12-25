@@ -152,14 +152,16 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
 const PERCENT = 100;
 
 /** A market trades what its house shelves, runs no craft beside it, and holds enough trade value to pay for
- *  a unit of its dearest good at the highest price: below that the merchants would save for it for ever. No
- *  good may earn trade value by going back and forth. */
+ *  a unit of its dearest good at the highest price, short of which no sale at its usual price may stop at the
+ *  purse: the merchants would save for that unit for ever. No good may earn trade value by going back and
+ *  forth. */
 function checkMarket({ id, market, recipes, stock }: ContentSet['buildings'][number]): string[] {
   if (market === undefined) return [];
   const errors: string[] = [];
   if (recipes.length > 0) errors.push(`building "${id}" runs a market and also carries a recipe`);
   if (!market.goods.some((good) => good.sellable))
     errors.push(`building "${id}" runs a market with nothing to sell`);
+  const lastSale = Math.max(0, ...market.goods.map((good) => (good.sellable ? good.value : 0)));
   const goods = new Set<number>();
   for (const good of market.goods) {
     if (goods.has(good.goodType)) errors.push(`building "${id}" trades goodType ${good.goodType} twice`);
@@ -167,9 +169,10 @@ function checkMarket({ id, market, recipes, stock }: ContentSet['buildings'][num
     if (!stock.some((slot) => slot.goodType === good.goodType && slot.capacity > 0))
       errors.push(`building "${id}" trades goodType ${good.goodType} but has no shelf for it`);
     const dearest = Math.ceil((good.value * market.buyPct * market.buyCeilingPct) / (PERCENT * PERCENT));
-    if (market.purse < dearest)
+    const needed = dearest + Math.max(0, lastSale - 1);
+    if (market.purse < needed)
       errors.push(
-        `building "${id}" holds ${market.purse} trade value, below ${dearest} for goodType ${good.goodType}`,
+        `building "${id}" holds ${market.purse} trade value, below ${needed} for goodType ${good.goodType}`,
       );
     // Bought at `h` units held and sold back at `h - 1`, a unit earns once h falls below buyPct over the
     // cut; the ceiling, compared in whole percent, stops buying at depth * 100 / (ceiling + 1).

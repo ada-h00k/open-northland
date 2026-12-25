@@ -145,10 +145,10 @@ function lengthTo(plan: PlannerContext, cell: NodeId): number {
 /**
  * Whether a carrier with its cart in hand, about to fetch an input from `source`, loads the workshop's
  * finished output first (named addition): the trip out then carries the products and the trip back the
- * inputs, where the two errands apart each run one way empty. A market's carrier does so with or without a
- * cart, since its shelves on sale are never full and what its merchants bought would wait for good. Only while the shelf funds a cycle of
- * every product the crew makes, so the operators never wait on the detour, and only from no farther off the workshop's door
- * than the source, so a carrier standing at the store fetches first.
+ * inputs, where the two errands apart each run one way empty. Only while the shelf funds a cycle of every
+ * product the crew makes, so the operators never wait on the detour, and only from no farther off the
+ * workshop's door than the source, so a carrier standing at the store fetches first. A market's carrier needs
+ * no cart and no funded cycle: its shelves on sale are never full, so what it bought would wait for good.
  */
 export function loadsOutputBeforeFetch(
   plan: PlannerContext,

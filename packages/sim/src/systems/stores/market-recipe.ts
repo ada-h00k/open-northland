@@ -4,8 +4,8 @@ import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext } from '../context.js';
 
-/** One unit a deal: what a merchant sells or buys at a time. */
-const DEAL_UNITS = 1;
+/** Units a merchant sells, and buys, in one deal. */
+export const DEAL_UNITS = 1;
 
 /** The trade `house` runs, or undefined for a house with no market. */
 export function marketOf(world: World, ctx: ContentContext, house: Entity): Market | undefined {

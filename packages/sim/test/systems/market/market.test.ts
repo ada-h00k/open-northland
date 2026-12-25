@@ -10,10 +10,12 @@ import {
   marketGlutOf,
   needsEnabled,
   Owner,
+  playerBit,
   Rider,
   Settler,
   SettlerNeeds,
   Stockpile,
+  StoreSharing,
   SupplyRun,
   setStockAmount,
   TradeRoute,
@@ -31,6 +33,7 @@ import {
 } from '../../../src/index.js';
 import { bindEmployment } from '../../../src/systems/economy/jobs/index.js';
 import { foodSourcesOf } from '../../../src/systems/family/food-sources.js';
+import { qualitySources } from '../../../src/systems/family/quality-search.js';
 import {
   marketBuyPrice,
   marketBuys,
@@ -56,6 +59,7 @@ import {
 // owner's own trade moves.
 
 const PLAYER = 0;
+const ALLY = 1;
 const MAP_WIDTH = 24;
 const MAP_HEIGHT = 6;
 const MARKET_X = 8;
@@ -69,8 +73,16 @@ const SHELF = 10;
 const PLANK = 2;
 /** `food_simple` of the base content. */
 const FOOD = 3;
-/** The dear good of the fixture's market; the warehouse shelves it too. */
+/** The dear good of the fixture's market, a ware homes use; the warehouse shelves it too. */
 const DEAR = HONEY;
+const DEAR_AT_HOME = {
+  effect: 'cooking',
+  deliveryValue: 10,
+  minimumHomeLevel: 0,
+  capacity: 20,
+  fetchBelow: 10,
+  useCost: 1,
+} as const;
 const MARKET = {
   purse: 400,
   buyPct: 150,
@@ -96,6 +108,7 @@ function marketContent(): ContentSet {
       ...base,
       // A tribe with a technology table keeps its settlers' bindings between reads, as every real one does.
       tribes: base.tribes.map((tribe) => ({ ...tribe, technology: { houses: [] } })),
+      goods: base.goods.map((good) => (good.typeId === DEAR ? { ...good, homeQuality: DEAR_AT_HOME } : good)),
       jobs: [...base.jobs, { typeId: TRADER, id: 'trader' }],
       jobExperience: [
         ...base.jobExperience,
@@ -314,6 +327,29 @@ describe('a staffed market', () => {
     order(place, FOOD, 'buy');
     expect(feeds()).toBe(true);
     expect(sim.world.verifyCaches()).toEqual([]);
+  });
+
+  it('keeps the wares on sale from the housewives and shares those off sale', () => {
+    const place = town({ merchants: 0, porter: false });
+    const { sim, bazaar } = place;
+    setStockAmount(sim.world, bazaar, DEAR, SHELF);
+    const lends = () => qualitySources(sim.world, sim.content).list().includes(bazaar);
+    expect(lends()).toBe(true);
+    order(place, DEAR, 'sell');
+    expect(lends()).toBe(false);
+    order(place, DEAR, 'none');
+    expect(lends()).toBe(true);
+    expect(sim.world.verifyCaches()).toEqual([]);
+  });
+
+  it('sells nothing out of a storehouse an ally shares', () => {
+    const place = town({ merchants: 2, wood: 60 });
+    const { sim, warehouse } = place;
+    sim.world.mut(warehouse, Owner).player = ALLY;
+    sim.world.add(warehouse, StoreSharing, { by: ALLY, players: playerBit(PLAYER) });
+    order(place, WOOD, 'sell');
+    sim.run(TRADING_TICKS);
+    expect(unitsIn(sim, warehouse, WOOD)).toBe(60);
   });
 
   it('does not trade without orders', () => {

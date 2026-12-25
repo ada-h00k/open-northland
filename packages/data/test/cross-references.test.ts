@@ -28,9 +28,9 @@ function base(): Record<string, unknown> {
 
 const UNKNOWN = 99;
 
-/** A bazaar selling wood, with room in its purse for one unit at the ceiling price. */
+/** A bazaar selling wood, with room in its purse for one unit at the ceiling price beside a last sale. */
 const MARKET = {
-  purse: 60,
+  purse: 79,
   buyPct: 150,
   sellFloorPct: 40,
   buyCeilingPct: 200,
@@ -698,8 +698,8 @@ describe('validateCrossReferences', () => {
     },
     {
       name: 'a market that can never save up for its dearest good',
-      overrides: bazaar({}, { purse: 59 }),
-      error: /"bazaar" holds 59 trade value, below 60 for goodType 1/,
+      overrides: bazaar({}, { purse: 78 }),
+      error: /"bazaar" holds 78 trade value, below 79 for goodType 1/,
     },
     {
       name: 'a market whose good earns by going back and forth',

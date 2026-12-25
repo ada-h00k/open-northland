@@ -20,11 +20,8 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { grantTradeExperience } from '../progression/index.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
-import { dealtGoods, marketOf, stockCapacity } from '../stores/index.js';
+import { DEAL_UNITS, dealtGoods, marketOf, stockCapacity } from '../stores/index.js';
 import { marketBuyPrice, marketBuys, marketPricePct, marketSellPrice, marketSells } from './prices.js';
-
-/** Units a merchant sells, and buys, in one deal. */
-const DEAL_UNITS = 1;
 
 /** A good a merchant would trade now, at what price, and the glut it stands at. */
 interface Offer {

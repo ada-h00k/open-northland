@@ -1,6 +1,7 @@
 import type { ContentSet } from '@open-northland/data';
 import {
   Building,
+  MarketTrade,
   mayUseStore,
   Owner,
   ownerOf,
@@ -202,8 +203,17 @@ class QualitySources {
     this.captures = new JournaledCaptures<SourceSide>(
       world,
       {
-        membership: [Stockpile, Position, Building, Upgrading, UnderConstruction, Owner, StoreSharing],
-        values: [Stockpile, Building, Upgrading, Owner, StoreSharing],
+        membership: [
+          Stockpile,
+          Position,
+          Building,
+          Upgrading,
+          UnderConstruction,
+          Owner,
+          StoreSharing,
+          MarketTrade,
+        ],
+        values: [Stockpile, Building, Upgrading, Owner, StoreSharing, MarketTrade],
       },
       () => world.canonicalQuery(Stockpile, Position),
       {
