@@ -1,7 +1,7 @@
 import { aiControlEntity, ComputerStrategy } from '../../../components/index.js';
 import type { World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
-import { homeBuildings } from '../../ai-shared/home-roster.js';
+import { colonyGarrisons, homeBuildings } from '../../ai-shared/home-roster.js';
 import { enemyGroundOf, raidersOffEnemyGround, seatRaiders } from '../../ai-shared/military/defence/index.js';
 import { raidersNearAny } from '../../ai-shared/military/defence/threat.js';
 import { marchingMen } from '../../ai-shared/military/settlement-defence.js';
@@ -37,7 +37,8 @@ export function raidedWaveRatio(
   return ordersFor(plan, 'attack').launchRatio;
 }
 
-/** Whether the seat's men not marching, tower garrisons included, outweigh the raiders about its town. */
+/** Whether the seat's men not marching, tower garrisons included and those of its colonies not, outweigh the
+ *  raiders about its town. */
 function homeOutweighsRaid(world: World, ctx: SystemContext, terrain: TerrainGraph, player: number): boolean {
   const owned = homeBuildings(world, ctx, player);
   const raiders = raidersOffEnemyGround(
@@ -48,14 +49,14 @@ function homeOutweighsRaid(world: World, ctx: SystemContext, terrain: TerrainGra
   for (const { entity } of raidersNearAny(world, ctx, terrain, owned, raiders)) {
     raid += unitPoints(world, ctx, entity);
   }
-  const marching = marchingMen(world, player, true);
+  const away = new Set([...marchingMen(world, player, true), ...colonyGarrisons(world, player)]);
   const home = armyPointsOf(
     world,
     ctx,
     player,
     COUNTED_ONCE,
     () => false,
-    (e) => !marching.has(e),
+    (e) => !away.has(e),
   );
   return home.points > raid;
 }

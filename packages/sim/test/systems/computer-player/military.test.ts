@@ -1,4 +1,4 @@
-import { type ContentSet, HOUSE_BEHAVIOUR, parseContentSet } from '@open-northland/data';
+import { type ContentSet, HOUSE_BEHAVIOUR, MISSION_BEHAVIOUR, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   AiControl,
@@ -17,8 +17,10 @@ import {
   Owner,
   PlayerOrder,
   Settler,
+  Stance,
   setDiplomacyStance,
   setHouseBehaviour,
+  stampMissionBehaviour,
   WaveMarch,
 } from '../../../src/components/index.js';
 import { CommandQueue } from '../../../src/core/command-queue.js';
@@ -596,9 +598,9 @@ describe('military module - the campaign', () => {
     expect(walks(recall)).toEqual([]);
   });
 
-  it('calls nobody home for a seat without a barracks, nor off a walk the map script gave him', () => {
+  it('calls nobody home for a seat without a barracks, nor one the map gave a walk or put beyond control', () => {
     /** Whether a man out by the enemy's town on an attack-move is walked home. */
-    const recalled = (building: number, scripted = false): boolean => {
+    const recalled = (building: number, mapHold: 'none' | 'walk' | 'guard' = 'none'): boolean => {
       const sim = aiSim();
       place(sim, building, BARRACKS);
       place(sim, HQ_TYPE, FOE_HQ, FOE);
@@ -606,11 +608,13 @@ describe('military module - the campaign', () => {
       if (man === undefined) throw new Error('setup: no soldier');
       sim.enqueueSetup({ kind: 'attackMoveUnit', entity: man, x: FOE_HQ.x - 10, y: FOE_HQ.y });
       sim.step();
-      if (scripted) sim.world.mut(man, PlayerOrder).scripted = true;
+      if (mapHold === 'walk') sim.world.mut(man, PlayerOrder).scripted = true;
+      if (mapHold === 'guard') stampMissionBehaviour(sim.world, man, MISSION_BEHAVIOUR.NOT_CONTROLLABLE);
       return run(sim, PATIENT_SEED).some((c) => c.kind === 'moveUnit' && c.entity === man);
     };
     expect(recalled(BARRACKS_TYPE)).toBe(true);
-    expect(recalled(BARRACKS_TYPE, true)).toBe(false);
+    expect(recalled(BARRACKS_TYPE, 'walk')).toBe(false);
+    expect(recalled(BARRACKS_TYPE, 'guard')).toBe(false);
     expect(recalled(STOCK_TYPE)).toBe(false);
   });
 
@@ -622,6 +626,20 @@ describe('military module - the campaign', () => {
     sim.enqueueSetup({ kind: 'setStance', entity: armed, mode: MILITARY_MODE.IGNORE });
     sim.step();
     expect(run(sim)).toContainEqual({ kind: 'setStance', entity: armed, mode: MILITARY_MODE.ATTACK });
+  });
+
+  it('gives its unarmed recruits their own stance back once the seat is handed over', () => {
+    const sim = armedSim(0);
+    const [recruit] = spawn(sim, 1, { x: BARRACKS.x + 6, y: BARRACKS.y }, FIST);
+    const [posted] = spawn(sim, 1, { x: BARRACKS.x + 9, y: BARRACKS.y });
+    if (recruit === undefined || posted === undefined) throw new Error('setup: no men');
+    sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true });
+    for (const entity of [recruit, posted])
+      sim.enqueueSetup({ kind: 'setStance', entity, mode: MILITARY_MODE.IGNORE });
+    sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: false });
+    sim.step();
+    expect(sim.world.get(recruit, Stance).mode).toBe(MILITARY_MODE.DEFEND);
+    expect(sim.world.get(posted, Stance).mode).toBe(MILITARY_MODE.IGNORE);
   });
 
   /** Ground between the two settlements nearer the foe's door than the seat's own, clear of the foe's men,

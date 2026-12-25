@@ -10,7 +10,7 @@ import { seatBarracksOf, seatBaseOf } from '../base.js';
 import { enemiesSurround } from '../build-order/ground/front.js';
 import { nearestEnemyBuilding } from '../sea-route.js';
 import { forecastAttackOrigin } from './deadline.js';
-import { type StandGround, standGroundOf, templeStationOf } from './temple-station.js';
+import { type StandGround, templeStationToward } from './temple-station.js';
 import { towerStandToward } from './tower-stand.js';
 
 /** How far the wanted stand may drift from the planted flag before the seat moves it, in hex nodes
@@ -24,7 +24,8 @@ const RALLY_MOVE_SLACK_NODES = 16;
  * attacks set out from, else its nearest believed enemy building when that stands on the barracks' own
  * land: a rival only ships reach names no side, and the army stays by the door its landings sail from.
  * The stand is the one under the manned towers facing the side ({@link towerStandToward}), and the
- * settlement's edge toward it while no tower is manned and the edge is open ground of that land. A seat
+ * settlement's edge toward it while no tower is manned and the edge is open ground of that land, off the
+ * enemy's ground: a rival living next door leaves the army by the door. A seat
  * with a temple keeps the flag inside its aura, on the spot of it nearest that stand (owner ruling: the
  * waiting army stands blessed, its hitpoints past their max), even past its towers' reach. Null with no
  * stand, without a base, and while enemies surround the seat.
@@ -45,7 +46,7 @@ function rallyStandOf(
     forecastAttackOrigin(world, ctx, player) ?? landRivalOf(world, ctx, terrain, player, baseAt, door);
   if (side === null) return null;
   const stand = frontStandOf(world, ctx, terrain, owned, baseAt, side, door, ground);
-  return stand === null ? null : (templeStationOf(terrain, ground, stand) ?? stand);
+  return stand === null ? null : (templeStationToward(terrain, ground, stand) ?? stand);
 }
 
 /** The stand on the side the attacks come from, before a temple draws it in. */
@@ -63,12 +64,18 @@ function frontStandOf(
   if (underTowers !== null) return underTowers;
   const edge = settlementEdgeToward(world, owned, baseAt, side);
   const node = terrain.nodeAtClamped(edge.hx, edge.hy);
+  if (onEnemyGround(terrain, ground, node)) return null;
   return terrain.isWalkable(node) && terrain.componentOf(node) === terrain.componentOf(door) ? node : null;
+}
+
+function onEnemyGround(terrain: TerrainGraph, { enemyGround }: StandGround, node: NodeId): boolean {
+  return enemyGround.holds(terrain.xOf(node), terrain.yOf(node));
 }
 
 /**
  * The orders that keep the seat's rally flag on {@link rallyStandOf}: plant it, move it once the stand has
- * drifted past {@link RALLY_MOVE_SLACK_NODES}, and take it away when the seat has no stand. The sim snaps
+ * drifted past {@link RALLY_MOVE_SLACK_NODES} or the flag has come to lie on the enemy's ground, and take it
+ * away when the seat has no stand. The sim snaps
  * the flag to legal ground or refuses the order, which the next decision asks again.
  */
 export function rallyOrders(
@@ -77,23 +84,16 @@ export function rallyOrders(
   terrain: TerrainGraph,
   player: number,
   owned: readonly Entity[],
+  ground: StandGround,
 ): readonly PlayerCommand[] {
   const barracks = seatBarracksOf(world, ctx, player);
   if (barracks === null) return [];
   const door = interactionCell(world, ctx, terrain, barracks);
-  const stand = rallyStandOf(
-    world,
-    ctx,
-    terrain,
-    player,
-    owned,
-    door,
-    standGroundOf(world, ctx, terrain, player),
-  );
+  const stand = rallyStandOf(world, ctx, terrain, player, owned, door, ground);
   const planted = rallyNodeOf(world, terrain, barracks);
   if (stand === null) return planted === undefined ? [] : [{ kind: 'clearRallyPoint', building: barracks }];
   const want = terrain.coordsOf(stand);
-  if (planted !== undefined) {
+  if (planted !== undefined && !onEnemyGround(terrain, ground, planted)) {
     const at = terrain.coordsOf(planted);
     if (hexDistance({ hx: at.x, hy: at.y }, { hx: want.x, hy: want.y }) <= RALLY_MOVE_SLACK_NODES) return [];
   }

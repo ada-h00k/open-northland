@@ -49,7 +49,7 @@ export function meleeCoreFor(army: WeaponMix): number {
 /** The seat's free fighters, split by what this decision can do with them. A man who cannot walk to the
  *  objective at all falls in with {@link Muster.homing}, where the recall tests reachability again. */
 export interface Muster {
-  /** Standing at the rally: the body the wave is measured against, and the body that marches. */
+  /** Standing at the rally: with {@link Muster.forward}, the body a wave is measured by and marches as. */
   readonly formed: readonly Entity[];
   /** Nearer the objective than home already, so calling them in would walk them back over the distance
    *  they just covered. In practice the survivors of a wave whose target fell. */

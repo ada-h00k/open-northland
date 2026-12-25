@@ -7,6 +7,7 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { EventBuffer, Rng, Simulation } from '../../../../src/index.js';
 import type { HalfCellNode } from '../../../../src/nav/halfcell.js';
 import type { TerrainGraph } from '../../../../src/nav/terrain/index.js';
+import { NO_ENEMY_GROUND } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import { planSettlementDefence } from '../../../../src/systems/ai-shared/military/settlement-defence.js';
 import { militaryModule, TOWER_GARRISON_ARCHERS } from '../../../../src/systems/computer-player/index.js';
 import type { StandGround } from '../../../../src/systems/computer-player/military/temple-station.js';
@@ -126,7 +127,8 @@ function mannedTowerSim(): { sim: Simulation; tower: Entity } {
 function standOf(sim: Simulation, temples: readonly HalfCellNode[] = []): { x: number; y: number } | null {
   const terrain = terrainOf(sim);
   const ctx = ctxOf(sim);
-  const ground: StandGround = { temples, blocked: dynamicBlockOverlay(sim.world, ctx, terrain) };
+  const blocked = dynamicBlockOverlay(sim.world, ctx, terrain);
+  const ground: StandGround = { temples, blocked, enemyGround: NO_ENEMY_GROUND };
   const door = terrain.nodeAt(STAND_BASE.x, STAND_BASE.y);
   const stand = towerStandToward(sim.world, ctx, terrain, owned(sim), BASE, ATTACK_ORIGIN, door, ground);
   return stand === null ? null : terrain.coordsOf(stand);

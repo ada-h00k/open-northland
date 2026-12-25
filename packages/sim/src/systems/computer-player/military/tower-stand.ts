@@ -1,7 +1,6 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { Building } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import type { BlockOverlay } from '../../../nav/block-overlay.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
@@ -58,7 +57,7 @@ export function towerStandOf(
  * within its reach ({@link threatWatchNodes}) make the line; the stand lies
  * {@link STAND_BEHIND_TOWERS_NODES} from the line's centre toward `base`, never past it, on the first open
  * node of `door`'s side walking back toward the line that the front tower still reaches, off `ground`'s
- * blocked nodes. With the seat's temples in `ground`, the stand moves to the nearest spot inside a temple's aura ({@link templeStationToward}) when the front
+ * blocked nodes and the enemy's ground. With the seat's temples in `ground`, the stand moves to the nearest spot inside a temple's aura ({@link templeStationToward}) when the front
  * tower still reaches that spot; a temple out of the towers' reach leaves the stand under them, since a
  * wave met away from the towers fights them without their fire. Approximation: a straight step over the
  * half-cell lattice.
@@ -93,14 +92,14 @@ export function towerStandToward(
   const span = hexDistance(centre, base);
   const depth = Math.min(STAND_BEHIND_TOWERS_NODES, span);
   const side = terrain.componentOf(door);
-  const { temples, blocked } = ground;
+  const { blocked, enemyGround } = ground;
   for (let behind = depth; behind >= 0; behind--) {
     const x = span === 0 ? centre.hx : centre.hx + Math.round(((base.hx - centre.hx) * behind) / span);
     const y = span === 0 ? centre.hy : centre.hy + Math.round(((base.hy - centre.hy) * behind) / span);
-    if (hexDistanceBetween(x, y, frontAt.hx, frontAt.hy) > reach) continue;
+    if (hexDistanceBetween(x, y, frontAt.hx, frontAt.hy) > reach || enemyGround.holds(x, y)) continue;
     const node = terrain.nodeAtClamped(x, y);
     if (terrain.isWalkable(node) && !blocked.has(node) && terrain.componentOf(node) === side)
-      return blessedStand(terrain, blocked, temples, node, frontAt, reach);
+      return blessedStand(terrain, ground, node, frontAt, reach);
   }
   return null;
 }
@@ -108,13 +107,12 @@ export function towerStandToward(
 /** The aura spot nearest `stand` when the front tower at `frontAt` still reaches it, else `stand`. */
 function blessedStand(
   terrain: TerrainGraph,
-  blocked: BlockOverlay,
-  temples: readonly HalfCellNode[],
+  ground: StandGround,
   stand: NodeId,
   frontAt: HalfCellNode,
   reach: number,
 ): NodeId {
-  const station = temples.length === 0 ? null : templeStationToward(terrain, blocked, temples, stand);
+  const station = templeStationToward(terrain, ground, stand);
   if (station === null) return stand;
   const { x, y } = terrain.coordsOf(station);
   return hexDistanceBetween(x, y, frontAt.hx, frontAt.hy) <= reach ? station : stand;

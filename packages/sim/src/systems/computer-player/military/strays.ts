@@ -1,5 +1,13 @@
-import { hexDistanceBetween } from '@open-northland/data';
-import { AttackOrder, Engagement, Health, PlayerOrder, Position, Rider } from '../../../components/index.js';
+import { hexDistanceBetween, MISSION_BEHAVIOUR } from '@open-northland/data';
+import {
+  AttackOrder,
+  Engagement,
+  Health,
+  hasMissionBehaviour,
+  PlayerOrder,
+  Position,
+  Rider,
+} from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
@@ -20,8 +28,8 @@ import { entityNode } from '../../spatial/nodes.js';
 /**
  * The home army's men whom a chase drew off its own ground ({@link homeGroundOf}) or onto the enemy town's
  * (`enemyGround`): out there they meet the enemy a man at a time, or die to his bows. Only a man who fights
- * or walks ready to is one; the marching wave, the other operations, posted men, vehicle crews, map tasks and
- * men on a map script's walk are not the home army's. `owned` holds the seat's standing buildings. Costs the
+ * or walks ready to is one; the marching wave, the other operations, posted men, vehicle crews, map tasks, men
+ * on a map script's walk and those a map puts beyond control are not the home army's. `owned` holds the seat's standing buildings. Costs the
  * seat's fighters.
  */
 export function straysOf(
@@ -44,6 +52,7 @@ export function straysOf(
     homeGround ??= homeGroundOf(world, ctx, terrain, owned);
     if (homeGround(x, y) && !enemyGround.holds(x, y)) continue;
     if (towerPostFor(world, ctx, e) !== null) continue;
+    if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE)) continue;
     away ??= new Set([
       ...marchingMen(world, player, true),
       ...mapAiSoldierClaims(world, player),

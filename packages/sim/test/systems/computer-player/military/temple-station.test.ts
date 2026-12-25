@@ -8,6 +8,7 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { EventBuffer, Rng, Simulation, type TerrainMap } from '../../../../src/index.js';
 import type { HalfCellNode } from '../../../../src/nav/halfcell.js';
 import type { TerrainGraph } from '../../../../src/nav/terrain/index.js';
+import { NO_ENEMY_GROUND } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import { militaryModule, RALLY_HOLD_RADIUS_NODES } from '../../../../src/systems/computer-player/index.js';
 import {
   seatTempleAnchors,
@@ -82,7 +83,8 @@ describe('templeStationToward - the nearest spot inside a temple aura', () => {
     const sim = new Simulation({ seed: 1, content, map });
     const terrain = terrainOf(sim);
     const blocked = dynamicBlockOverlay(sim.world, ctxOf(sim, content), terrain);
-    const station = templeStationToward(terrain, blocked, temples, terrain.nodeAt(toward.x, toward.y));
+    const ground = { temples, blocked, enemyGround: NO_ENEMY_GROUND };
+    const station = templeStationToward(terrain, ground, terrain.nodeAt(toward.x, toward.y));
     return station === null ? null : terrain.coordsOf(station);
   }
 

@@ -47,7 +47,7 @@ import {
 import { abandonWave, decideWave } from './plan.js';
 import { raidedWaveRatio } from './raid-hold.js';
 import { strayRecallOrders } from './strays.js';
-import { type StandGround, standGroundOf, templeStationOf } from './temple-station.js';
+import { type StandGround, templeStationToward } from './temple-station.js';
 import { towerStandOf } from './tower-stand.js';
 
 /** What the caller has left to spend on the campaign: the tower garrison and the band a raid takes are
@@ -72,7 +72,7 @@ const NO_CAMPAIGN: readonly PlayerCommand[] = [];
  * the men waiting for armour this decision (`fit.ts`). The men at the door, and those a last fight left
  * nearer the objective, set out as a wave when the muster is the one it was gathering and some objective is
  * worth its cost to them (`assault-cost.ts`); everybody else is called in. A wave whose target grew too dear
- * takes one it can still afford, or comes home.
+ * takes one it can still afford, or comes home. The army's stands are picked on `ground`.
  */
 export function runOffensive(
   world: World,
@@ -81,6 +81,7 @@ export function runOffensive(
   player: number,
   { army, awaitingWeapon, wave }: CampaignForce,
   armourWaiting: ReadonlySet<Entity>,
+  ground: StandGround,
 ): readonly PlayerCommand[] {
   // No barracks, no rally point - and no army either, since its drill is the seat's only route to a
   // soldier (workforce/garrison.ts).
@@ -105,15 +106,7 @@ export function runOffensive(
     abandonWave(world, barracks);
     endMarch(world, barracks);
     // The men awaiting a weapon stay by the barracks that arms them.
-    const stand = armedStandOf(
-      world,
-      ctx,
-      terrain,
-      player,
-      barracks,
-      home,
-      standGroundOf(world, ctx, terrain, player),
-    );
+    const stand = armedStandOf(world, ctx, terrain, player, barracks, home, ground);
     if (stand !== null) {
       const armed = [...army, ...wave];
       const unarmed = doorBound(awaitingWeapon, armourWaiting);
@@ -163,10 +156,9 @@ export function runOffensive(
   // The armed men wait, and a wave forms, under the tower line while a scripted attack is awaited and no
   // wave is out, else at the barracks' rally flag, else inside a temple's aura; the men awaiting a weapon
   // stay by the barracks that arms them.
-  const ground = standGroundOf(world, ctx, terrain, player);
   const towerStand = marchOn.active ? null : towerStandOf(world, ctx, terrain, player, home, ground);
   const blessed =
-    towerStand ?? flagStandOf(world, terrain, barracks) ?? templeStationOf(terrain, ground, home);
+    towerStand ?? flagStandOf(world, terrain, barracks) ?? templeStationToward(terrain, ground, home);
   const station = blessed === home ? null : blessed;
   const rally = rallyAt(
     world,
@@ -194,8 +186,8 @@ export function runOffensive(
   // The men a last fight left forward go out with the next wave, never on their own.
   const wavers = [...formed, ...forward].sort((a, b) => a - b);
   const ownMen = ownArmyPoints(world, ctx, player, armourWaiting).men;
-  // An army at its cap grows no further by waiting, so it goes in at any price it would not turn back from.
-  const limit = ownMen >= armyProfile.cap ? assault.retreatCost : costLimit;
+  // An army at its cap grows no further by waiting, so it goes in at a higher price.
+  const limit = ownMen >= armyProfile.cap ? Math.max(costLimit, assault.fullArmyCostLimit) : costLimit;
   // One wave at a time: the next gathers at the door while the last one marches.
   const chosen =
     marchOn.active || wavers.length < WAVE_MIN_SOLDIERS
@@ -234,7 +226,7 @@ export function runOffensive(
  * awaiting a scripted attack under its tower line ({@link towerStandOf}, which moves into a temple's aura
  * the towers still reach); else an outmatched seat at its base, under its towers, where a wave meets it
  * last (owner ruling: survive at any cost); else at the barracks' rally flag ({@link flagStandOf}); else
- * inside a temple's aura ({@link templeStationOf}), the base's or the door's nearest spot of it.
+ * inside a temple's aura ({@link templeStationToward}), the base's or the door's nearest spot of it.
  */
 function armedStandOf(
   world: World,
@@ -251,7 +243,7 @@ function armedStandOf(
   const flag = base === null ? flagStandOf(world, terrain, barracks) : null;
   if (flag !== null) return flag === home ? null : flag;
   const at = base === null ? home : interactionCell(world, ctx, terrain, base);
-  const blessed = templeStationOf(terrain, ground, at) ?? at;
+  const blessed = templeStationToward(terrain, ground, at) ?? at;
   return blessed === home ? null : blessed;
 }
 

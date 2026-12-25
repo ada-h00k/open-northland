@@ -44,6 +44,8 @@ export interface AssaultRule {
   readonly countsHouses: boolean;
   /** The dearest assault a wave sets out on. */
   readonly costLimit: number;
+  /** The same for an army at its cap. */
+  readonly fullArmyCostLimit: number;
   /** From this cost on a wave out turns back. */
   readonly retreatCost: number;
   /** The part of the men at home a wave waits for at the door: the rest are out for gear and come after it. */
@@ -62,6 +64,7 @@ export interface AssaultRule {
 const CAREFUL_ASSAULT: AssaultRule = {
   countsHouses: true,
   costLimit: 400,
+  fullArmyCostLimit: 800,
   retreatCost: 1000,
   musterShare: { num: 3, den: 5 },
   closedUp: true,
@@ -73,6 +76,7 @@ const CAREFUL_ASSAULT: AssaultRule = {
 const CARELESS_ASSAULT: AssaultRule = {
   countsHouses: false,
   costLimit: 8000,
+  fullArmyCostLimit: 8000,
   retreatCost: Number.POSITIVE_INFINITY,
   musterShare: { num: 0, den: 1 },
   closedUp: false,

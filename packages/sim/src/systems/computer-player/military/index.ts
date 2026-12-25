@@ -18,6 +18,7 @@ import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './
 import { rallyOrders } from './rally-stand.js';
 import { siegeCrewOrders } from './siege-crew.js';
 import { strayRecallOrders, straysOf } from './strays.js';
+import { standGroundOf } from './temple-station.js';
 
 export { takeCensus } from '../../ai-shared/military/census.js';
 export {
@@ -106,6 +107,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     home === null
       ? null
       : { world, ctx, terrain, seat: player, home, orders: militaryOrdersOf(world, player) };
+  const ground = standGroundOf(world, ctx, terrain, player, enemyGround);
   // A raid takes its band before the muster sorts the rest, so no man is the muster's and a raid's.
   const raids = env === null ? null : runOperations(env, 'beforeCampaign', fit);
   const field = raids === null ? fit : fit.filter((e) => !raids.members.has(e));
@@ -120,6 +122,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
       wave: wave === null ? [] : army.ready.filter((e) => wave.men.has(e)),
     },
     waiting,
+    ground,
   );
   const assault = env === null ? null : runOperations(env, 'afterCampaign', []);
   // The men the campaign leaves standing at home this decision may go for armour, the rest to drill.
@@ -137,7 +140,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     ...outfitGrantOrders(world, ctx, player),
     ...barracksPriorityOrders(world, ctx, owned),
     ...coinPriorityOrders(world, ctx, player, owned),
-    ...rallyOrders(world, ctx, terrain, player, owned),
+    ...rallyOrders(world, ctx, terrain, player, owned, ground),
     ...armour,
     ...coinDrillOrders(
       world,

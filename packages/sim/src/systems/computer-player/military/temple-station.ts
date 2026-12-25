@@ -4,6 +4,7 @@ import type { BlockOverlay } from '../../../nav/block-overlay.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
+import type { EnemyGround } from '../../ai-shared/military/defence/index.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
@@ -40,15 +41,14 @@ export function seatTempleAnchors(world: World, ctx: SystemContext, player: numb
 
 /**
  * The station inside a temple's aura nearest `toward`: `toward` itself when it lies within
- * {@link STATION_REACH} of a temple, else the first open, unblocked node on `toward`'s land walking from the
- * reach's rim straight toward the temple. Of several temples the spot nearest `toward`, the earlier temple
- * on a tie. Null with no temple, or no open ground of that land within any temple's reach. Approximation:
- * a straight step over the half-cell lattice.
+ * {@link STATION_REACH} of a temple, else the first open, unblocked node on `toward`'s land and off the
+ * enemy's ground walking from the reach's rim straight toward the temple. Of several temples the spot nearest
+ * `toward`, the earlier temple on a tie. Null with no temple, or no such node within any temple's reach.
+ * Approximation: a straight step over the half-cell lattice.
  */
 export function templeStationToward(
   terrain: TerrainGraph,
-  blocked: BlockOverlay,
-  temples: readonly HalfCellNode[],
+  { temples, blocked, enemyGround }: StandGround,
   toward: NodeId,
 ): NodeId | null {
   const { x: px, y: py } = terrain.coordsOf(toward);
@@ -64,6 +64,7 @@ export function templeStationToward(
       if (hexDistanceBetween(t.hx, t.hy, x, y) > STATION_REACH) continue;
       const node = terrain.nodeAtClamped(x, y);
       if (!terrain.isWalkable(node) || blocked.has(node) || terrain.componentOf(node) !== side) continue;
+      if (enemyGround.holds(x, y)) continue;
       const distance = hexDistanceBetween(x, y, px, py);
       if (distance < bestDistance) {
         best = node;
@@ -75,11 +76,13 @@ export function templeStationToward(
   return best;
 }
 
-/** The ground the army's stands are picked on: `player`'s temple anchors ({@link seatTempleAnchors}) and
- *  the walk-blocked nodes, read once per decision. */
+/** The ground the army's stands are picked on: `player`'s temple anchors ({@link seatTempleAnchors}), the
+ *  walk-blocked nodes and the enemy's ground, read once per decision. A stand never lies on that ground: the
+ *  men called to it would be called back off it (`strays.ts`), to and fro, and no wave would ever form. */
 export interface StandGround {
   readonly temples: readonly HalfCellNode[];
   readonly blocked: BlockOverlay;
+  readonly enemyGround: EnemyGround;
 }
 
 export function standGroundOf(
@@ -87,15 +90,11 @@ export function standGroundOf(
   ctx: SystemContext,
   terrain: TerrainGraph,
   player: number,
+  enemyGround: EnemyGround,
 ): StandGround {
   return {
     temples: seatTempleAnchors(world, ctx, player),
     blocked: dynamicBlockOverlay(world, ctx, terrain),
+    enemyGround,
   };
-}
-
-/** {@link templeStationToward} over the seat's own temples in `ground`; null for a seat with none. */
-export function templeStationOf(terrain: TerrainGraph, ground: StandGround, toward: NodeId): NodeId | null {
-  if (ground.temples.length === 0) return null;
-  return templeStationToward(terrain, ground.blocked, ground.temples, toward);
 }

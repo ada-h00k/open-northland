@@ -6,7 +6,9 @@ import { PersonalNames } from '../../../../src/core/personal-names.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { EventBuffer, Rng, Simulation } from '../../../../src/index.js';
 import { homeBuildings } from '../../../../src/systems/ai-shared/home-roster.js';
+import { enemyGroundOf } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import { rallyOrders } from '../../../../src/systems/computer-player/military/rally-stand.js';
+import { standGroundOf } from '../../../../src/systems/computer-player/military/temple-station.js';
 import type { SystemContext } from '../../../../src/systems/context.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
@@ -22,6 +24,8 @@ const BARRACKS = { x: 30, y: 40 };
 /** The seat's building nearest the rival: the settlement's edge on that side. */
 const EDGE_HOME = { x: 50, y: 40 };
 const RIVAL_BASE = { x: 110, y: 40 };
+/** A rival so near that the ground past that edge lies in his bows' reach. */
+const NEXT_DOOR = { x: 80, y: 40 };
 const TEMPLE_TYPE = 30;
 /** Behind the base, so the edge stand toward the rival lies outside its aura's station. */
 const TEMPLE = { x: 8, y: 40 };
@@ -39,7 +43,10 @@ function templeContent(): ContentSet {
   );
 }
 
-function setup(temple = false): { sim: Simulation; ctx: SystemContext; barracks: Entity } {
+function setup(
+  temple = false,
+  rivalBase = RIVAL_BASE,
+): { sim: Simulation; ctx: SystemContext; barracks: Entity } {
   const content = temple ? templeContent() : aiContent();
   const sim = new Simulation({ seed: 1, content, map: grassNodeMap(128, 96) });
   const terrain = sim.terrain;
@@ -62,7 +69,7 @@ function setup(temple = false): { sim: Simulation; ctx: SystemContext; barracks:
   place(HQ_TYPE, BASE, SEAT);
   const barracks = place(BARRACKS_TYPE, BARRACKS, SEAT);
   place(HOME_TYPE, EDGE_HOME, SEAT);
-  place(HQ_TYPE, RIVAL_BASE, RIVAL);
+  place(HQ_TYPE, rivalBase, RIVAL);
   if (temple) place(TEMPLE_TYPE, TEMPLE, SEAT);
   const ctx: SystemContext = {
     content,
@@ -76,12 +83,24 @@ function setup(temple = false): { sim: Simulation; ctx: SystemContext; barracks:
   return { sim, ctx, barracks };
 }
 
+function orderedRally(sim: Simulation, ctx: SystemContext) {
+  const terrain = sim.terrain;
+  if (terrain === undefined) throw new Error('setup: no terrain');
+  const owned = homeBuildings(sim.world, ctx, SEAT);
+  const ground = standGroundOf(
+    sim.world,
+    ctx,
+    terrain,
+    SEAT,
+    enemyGroundOf(sim.world, ctx, terrain, SEAT, owned),
+  );
+  return rallyOrders(sim.world, ctx, terrain, SEAT, owned, ground);
+}
+
 describe('rallyOrders', () => {
   it("plants the flag past the settlement's edge toward the rival, then leaves the standing flag alone", () => {
     const { sim, ctx, barracks } = setup();
-    const terrain = sim.terrain;
-    if (terrain === undefined) throw new Error('setup: no terrain');
-    const orders = rallyOrders(sim.world, ctx, terrain, SEAT, homeBuildings(sim.world, ctx, SEAT));
+    const orders = orderedRally(sim, ctx);
     expect(orders).toHaveLength(1);
     const order = orders[0];
     if (order?.kind !== 'setRallyPoint') throw new Error('expected a rally order');
@@ -92,6 +111,16 @@ describe('rallyOrders', () => {
     sim.enqueueSetup(order);
     sim.step();
     expect(sim.world.has(barracks, RallyPoint)).toBe(true);
-    expect(rallyOrders(sim.world, ctx, terrain, SEAT, homeBuildings(sim.world, ctx, SEAT))).toHaveLength(0);
+    expect(orderedRally(sim, ctx)).toHaveLength(0);
+  });
+
+  it('keeps the flag off the ground of a rival living next door, where the men called to it are called back', () => {
+    for (const temple of [false, true]) {
+      const { sim, ctx, barracks } = setup(temple, NEXT_DOOR);
+      expect(orderedRally(sim, ctx)).toEqual([]);
+      sim.enqueueSetup({ kind: 'setRallyPoint', building: barracks, x: EDGE_HOME.x + 8, y: EDGE_HOME.y });
+      sim.step();
+      expect(orderedRally(sim, ctx)).toEqual([{ kind: 'clearRallyPoint', building: barracks }]);
+    }
   });
 });
