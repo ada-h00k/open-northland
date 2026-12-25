@@ -2452,7 +2452,7 @@ export const deGame = {
     statisticsExperience: {
       earned: 'Gewonnene Erfahrung',
       earnedTip:
-        'Im gewählten Zeitraum gewonnene Erfahrungspunkte, wie die Arbeit sie zählt. 1 Pkt.: eine gewöhnliche Arbeit. {full} Pkt. in einem Beruf: volle 100%. Kampferfahrung: Bereich Militär.',
+        'Im gewählten Zeitraum gewonnene Erfahrungspunkte, wie die Arbeit sie zählt. 1 Pkt.: eine gewöhnliche Arbeit. {full} Pkt. in einem Beruf: volle Erfahrung. Kampferfahrung: Bereich Militär.',
       pointsTotal: '{points} Pkt.',
       perMinute: '{rate} /min',
       units: 'Bonus aus Erfahrung',
@@ -2462,18 +2462,16 @@ export const deGame = {
       unitsShare: '{percent}% von {made} Stück',
       sources: {
         worked: 'Arbeit',
-        curve: 'Volksbonus',
+        nationSkill: 'Volksbonus',
         raised: 'Pergament',
         skill: 'Arbeit und Pergament',
         practice: 'Schule',
       },
       sourceTips: {
         worked: 'Allein durch Arbeit gesammelt.',
-        curve:
-          'Punkte zusätzlich zu denen aus Arbeit und Pergament: Das Volk rechnet Erfahrung in Werkstätten stärker an, die Franken doppelt. Sie zählen für die Leistung, nicht für neue Berufe.',
         raised: 'Vom Pergament in der Tasche eines Arbeiters hinzugefügt.',
         skill: 'Aus der durch Arbeit gesammelten Erfahrung und aus dem Pergament.',
-        curveUnits: 'Weil das Volk Erfahrung in Werkstätten stärker anrechnet.',
+        nationSkill: 'Aus der Erfahrung, die das Volk in Werkstätten über das übliche Maß hinaus hat.',
         practice: 'Aus dem Vervollkommnen des Berufs in der Schule.',
       },
       chart: 'Pro Minute',
@@ -2501,7 +2499,7 @@ export const deGame = {
       },
       gainUnits: '+{gain} Stück ({percent}%)',
       goodLine: '{good}: insgesamt {made}, Bonus +{gain}',
-      gainCurve: 'Davon Volksbonus: +{gain}',
+      gainNationSkill: 'Davon Volksbonus: +{gain}',
       gainPractice: 'Davon Schule: +{gain}',
       gainTools: 'Dazu die Werkzeuge: +{gain}',
       gainNation: 'Dazu der feste Zuschlag der Nation: +{gain}',
@@ -2519,7 +2517,7 @@ export const deGame = {
       toolsTip: 'Zum Vergleich: zusätzliche Produktion dank Werkzeug. Nicht Teil des Bonus aus Erfahrung.',
       buildingShare: '{percent}% der Punkte',
       buildingShareTip: 'Anteil des Gebäudes an den Punkten dieses Berufs aus stehenden Gebäuden.',
-      mastered: 'Volle 100%: {count}. Weitere Punkte ohne Wirkung.',
+      mastered: 'Volle Erfahrung: {count}. Weitere Punkte ohne Wirkung.',
       open: 'Waren und Gebäude zeigen',
       show: 'Das Gebäude auf der Karte zeigen und sein Fenster öffnen',
       none: 'Noch keine Erfahrung gewonnen.',

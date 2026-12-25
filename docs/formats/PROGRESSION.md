@@ -91,7 +91,9 @@ The curve is our rule: `pct = min(100, trunc(100 * (raw XP / 32400)^(3/5)))`, co
 integers: 3 percent after one point, 12 after 10, 50 after about 102, 65 at half mastery and 100 at 324.
 The first works teach the most and each later one less. The original's curve was a hyperbola that gave
 51 percent after five points and 100 after 162, so a worker now gains no early jump and needs twice as
-many works to master a track. What the
+many works to master a track. Where a nation reads more than 100 for a job (`experienceMaxPct`), the
+percent gains `trunc((experienceMaxPct - 100) * min(raw XP, 32400) / 32400)` on top, so a Frankish
+craftsman reads 125 at 324. What the
 percent buys: a workshop cycle adds `trunc(pct * 15 / 100)` tenths of a unit on top of its recipe
 outputs, plus a worn tool's own tenths (wooden 2, iron 7), banked per good until a whole unit lands on
 the shelf; a reaped field (wheat, herb) drops twice its yield, and a picked mushroom leaves a second one

@@ -401,9 +401,9 @@ export const deKnowledge = {
           ],
         },
         frank: {
-          lead: 'Die Franken sind eine Wiege der Zivilisation: fleißig, zäh und gut organisiert. Ihre Handwerker sammeln schnell Erfahrung, und ihr Heer marschiert langsam, hält aber viel aus.',
+          lead: 'Die Franken sind eine Wiege der Zivilisation: fleißig, zäh und gut organisiert. Ihre Handwerker bringen es zu größerem Können als andere, und ihr Heer marschiert langsam, hält aber viel aus.',
           lines: [
-            'In den Werkstätten erreichen sie früher volles Können, und ein erfahrener Handwerker stellt mehr Waren her. Neue Berufe und Waren werden aber im üblichen Tempo freigeschaltet.',
+            'In den Werkstätten lernen sie im üblichen Tempo, können aber mehr lernen als andere. Der Vorsprung ist anfangs klein und wächst mit jeder Arbeit, die meisten Waren macht also der erfahrene Handwerker.',
             'Fränkische Schwerter waren in ganz Europa begehrt. Die Franken machen aus derselben Menge Rohstoffe mehr Waffen und Rüstungen: Kurz- und Langschwerter, Eisenspeere, Kettenhemden und Plattenrüstungen.',
             'Nur sie stellen die Armbrust her: Sie schießt selten, trifft aber viel härter als der Langbogen.',
             'Ein fränkischer Soldat erleidet weniger Schaden und wehrt manche Pfeile sogar ohne Schild ab, darum taugt er für die erste Reihe. Dafür marschiert er langsamer als andere: Einen fliehenden Feind holt er nicht ein, und zur Verteidigung der Siedlung kommt er womöglich zu spät.',
@@ -498,6 +498,7 @@ export const deKnowledge = {
         mixedHerd: 'Arten pro Fütterung',
         ingredient: 'Zutat',
         experience: 'Erfahrungsbonus',
+        fullExperience: 'Volle Erfahrung',
         drillLimit: 'Grenze beim Exerzieren',
         practice: 'Handwerk verfeinern',
         ground: 'Baugrund',
@@ -549,7 +550,8 @@ export const deKnowledge = {
       notes: {
         freeLoad: 'Eine Last in den Händen macht sonst jeden Schritt um {value} länger.',
         production: 'Vom Grundertrag gerechnet, ohne Boni aus Erfahrung und Werkzeug.',
-        workshops: 'Berufe und Waren werden im üblichen Tempo freigeschaltet.',
+        workshops:
+          'Der Überschuss über das übliche Maß wächst gleichmäßig mit der Arbeit. Berufe und Waren werden im üblichen Tempo freigeschaltet.',
         huntYield: 'Abgerundet.',
         childFood: 'Hängt auch von den Spielregeln ab.',
         practice: 'Übung: bis zu +{points} Prozentpunkte, danach {minutes} min Pause.',

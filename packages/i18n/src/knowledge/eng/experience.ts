@@ -30,8 +30,8 @@ export const EXPERIENCE: ArticleGroup = {
           p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",
         },
         {
-          p: 'For the [[tribe:2|Franks]] each workshop batch counts {{nation.frank.workshopCurveFactor}} times toward the experience bonus, so they reach every level of it, full output included, in fewer batches. They earn the experience for new trades like everyone else.',
-          when: 'nation.frank.workshopCurveFactor',
+          p: 'For the [[tribe:2|Franks]] workshop experience goes up to {{nation.frank.workshopMaxPct}}% instead of 100%, and the bonus up to +{{nation.frank.workshopMaxBonusUnits}} units from each cycle. It takes them as much work as anyone. The extra above the usual level grows evenly with the work: small at first, and whole only at full experience. They earn the experience for new trades like everyone else.',
+          when: 'nation.frank.workshopMaxPct',
         },
         {
           h: 'How much work it takes',

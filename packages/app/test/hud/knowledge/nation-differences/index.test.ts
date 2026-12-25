@@ -65,7 +65,7 @@ describe('the nations of the content', () => {
         'arrowBlock: 0 > 10 better',
         'marchPace: 100 > 86 worse',
         'production: armor_plate sword_short 100 > 150 better',
-        'experience: workshops smith 100 > 200 better',
+        'fullExperience: workshops smith 100 > 125 better',
         'huntYield: 100 > 150 better',
         dearChild,
         'fightFatigue: 0 > 5.4 worse',

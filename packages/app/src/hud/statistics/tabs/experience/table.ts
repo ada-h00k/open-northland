@@ -60,8 +60,8 @@ function gainText(goods: readonly GoodGain[]): string {
   });
 }
 
-/** Each good on its own line, then what the nation's curve and the school had in it, and what the tools and
- *  the nation's flat tenths gave beside it. */
+/** Each good on its own line, then what the nation's points above 100 percent and the school had in it, and
+ *  what the tools and the nation's flat tenths gave beside it. */
 function gainTip(naming: StatisticsNaming, goods: readonly GoodGain[]): string {
   const copy = messages().hud.statisticsExperience;
   const lines = goods.map((good) =>
@@ -75,7 +75,7 @@ function gainTip(naming: StatisticsNaming, goods: readonly GoodGain[]): string {
     const gain = goods.reduce((sum, good) => sum + of(good), 0);
     if (gain > 0) lines.push(formatMessage(template, { gain: formatUnits(gain) }));
   };
-  line(copy.gainCurve, (good) => good.curve);
+  line(copy.gainNationSkill, (good) => good.nationSkill);
   line(copy.gainPractice, (good) => good.practice);
   line(copy.gainTools, (good) => good.tools);
   line(copy.gainNation, (good) => good.nation);
@@ -190,14 +190,14 @@ function pointsText(line: ExperienceLine): string {
   });
 }
 
-/** The level cell: the mean percent as a bar, and in its tooltip those at the full percent. */
+/** The level cell: the mean percent, a bar of its share of the most, and in its tooltip those at the most. */
 function writeLevel(line: ExperienceLine, cell: HTMLElement): void {
   const copy = messages().hud.statisticsExperience;
   const level =
     line.line === 'good' ? undefined : (line.line === 'building' ? line.building : line.row).level;
   if (level === undefined) writeMeter(cell, null, '');
   else if (level === null) writeMeter(cell, null, NO_FIGURE);
-  else writeMeter(cell, level / PERCENT, `${formatNumber(Math.round(level))}%`);
+  else writeMeter(cell, level.percent / level.full, `${formatNumber(Math.round(level.percent))}%`);
   const mastered = line.line === 'track' ? line.row.mastered : 0;
   setTip(cell, mastered > 0 ? formatMessage(copy.mastered, { count: formatNumber(mastered) }) : '');
 }
@@ -244,7 +244,7 @@ export function createExperienceTable(deps: ExperienceTableDeps): TableGrid<Expe
       tip: copy.tips.level,
       track: 'minmax(100px, 0.7fr)',
       opensDescending: true,
-      compare: byRow((row) => row.level ?? -1),
+      compare: byRow((row) => row.level?.percent ?? -1),
       render: writeLevel,
     },
     {

@@ -21,8 +21,8 @@ const SOLDIERS: readonly SandboxPerson[] = [
   ARMED.crossbow,
 ] as const;
 const BOWMEN: readonly SandboxPerson[] = [ARMED.shortBow, ARMED.longBow, ARMED.crossbow];
-/** The weapons that strike one node out; the rest of the melee reach two. */
-const SHORT_REACH: readonly SandboxPerson[] = [JOB_SOLDIER, ARMED.shortSword];
+/** The weapons that strike one node out; the spears reach two. */
+const SHORT_REACH: readonly SandboxPerson[] = [JOB_SOLDIER, ARMED.shortSword, ARMED.longSword];
 
 interface NodeStep {
   readonly hx: number;

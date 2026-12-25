@@ -30,8 +30,8 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%. Träger haben keinen.',
         },
         {
-          p: 'Bei den [[tribe:2|Franken]] zählt jede Charge in Werkstätten {{nation.frank.workshopCurveFactor}}-fach für den Erfahrungsbonus, sie erreichen also jede Stufe davon bis zur vollen Leistung nach weniger Chargen. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
-          when: 'nation.frank.workshopCurveFactor',
+          p: 'Bei den [[tribe:2|Franken]] geht die Erfahrung in Werkstätten bis {{nation.frank.workshopMaxPct}}% statt 100%, der Bonus bis +{{nation.frank.workshopMaxBonusUnits}} Stück pro Zyklus. Sie brauchen dafür so viel Arbeit wie alle anderen. Der Überschuss über das übliche Maß wächst gleichmäßig mit der Arbeit: Anfangs ist er klein, ganz da ist er erst bei voller Erfahrung. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
+          when: 'nation.frank.workshopMaxPct',
         },
         {
           h: 'Wie viel Arbeit nötig ist',

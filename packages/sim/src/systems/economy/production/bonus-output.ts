@@ -20,7 +20,7 @@ import { cycleOutputs } from './cycles.js';
 
 /**
  * A completed cycle's extra output on top of its recipe outputs, in tenths of a unit: the operator's
- * experience percent buys up to {@link MASTERY_BONUS_TENTHS}, its worn tool adds its own tenths, and the
+ * experience percent buys {@link MASTERY_BONUS_TENTHS} at 100, its worn tool adds its own tenths, and the
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
  * Our rule: the operator's nation adds its `productionBonusTenths` for the good on top, unscaled.
@@ -29,7 +29,7 @@ import { cycleOutputs } from './cycles.js';
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
 export const OUTPUT_TENTHS_PER_UNIT = 10;
 
-/** Tenths a fully experienced operator adds per cycle: one and a half units on top of the base unit. */
+/** Tenths an operator at 100 percent adds per cycle: one and a half units on top of the base unit. */
 export const MASTERY_BONUS_TENTHS = 15;
 
 const PERCENT = 100;
@@ -55,11 +55,11 @@ interface EarnedBonus {
 function workBonusOf(world: World, ctx: SystemContext, worker: Entity, goodType: number): EarnedBonus {
   const steps = jobExperienceSteps(world, ctx, worker, goodType);
   const skill = experienceBonusTenths(steps?.skill ?? 0);
-  const withCurve = experienceBonusTenths(steps?.withCurve ?? 0);
+  const withNation = experienceBonusTenths(steps?.withNation ?? 0);
   const bonus: WorkBonus = {
     skill,
-    curve: withCurve - skill,
-    practice: experienceBonusTenths(steps?.withPractice ?? 0) - withCurve,
+    nationSkill: withNation - skill,
+    practice: experienceBonusTenths(steps?.withPractice ?? 0) - withNation,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
     nation: productionBonusTenthsOf(ctx.content, world.get(worker, Settler).tribe, goodType),
   };
@@ -86,7 +86,7 @@ function bankWorkBonus(
   if (track !== null) {
     recordWorkUnits(world, worker, track, outputGood, work.made * OUTPUT_TENTHS_PER_UNIT, bonuses, bonus);
   }
-  const tenths = bonus.skill + bonus.curve + bonus.practice + bonus.tool + bonus.nation;
+  const tenths = bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.nation;
   if (tenths > 0) creditBonus(world, ctx, building, outputGood, tenths * bonuses);
 }
 

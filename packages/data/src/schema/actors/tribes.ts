@@ -131,8 +131,8 @@ export const NationTraits = z.strictObject({
   /** `carryFreeGoods <jobType> <goodType> ...`: goods a settler of the job carries without the carrying
    *  step tick, keyed by job. */
   carryFreeGoods: z.record(z.string(), z.array(TypeId)).default({}),
-  /** `experienceCurvePct <jobType> <pct>`: the share of stored work XP the job's efficiency curve reads. */
-  experienceCurvePct: z.record(z.string(), z.number().int().positive()).default({}),
+  /** `experienceMaxPct <jobType> <pct>`: the experience percent the job reads at mastery, in place of 100. */
+  experienceMaxPct: z.record(z.string(), z.number().int().min(100)).default({}),
   /** `fightExperiencePct`: personal fight XP gain in percent. */
   fightExperiencePct: z.number().int().positive().optional(),
   /** `huntCadaverPct`: the cadaver size of an animal its hunter kills, in percent, rounded down. */

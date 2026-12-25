@@ -373,9 +373,9 @@ export const plKnowledge = {
           ],
         },
         frank: {
-          lead: 'Frankowie to kolebka cywilizacji: są pracowici, nieustępliwi i dobrze zorganizowani. Ich rzemieślnicy szybko zdobywają doświadczenie, a wojsko maszeruje wolno, ale dużo wytrzymuje.',
+          lead: 'Frankowie to kolebka cywilizacji: są pracowici, nieustępliwi i dobrze zorganizowani. Ich rzemieślnicy dochodzą do większej wprawy niż inni, a wojsko maszeruje wolno, ale dużo wytrzymuje.',
           lines: [
-            'W warsztatach Frankowie szybciej dochodzą do pełnej wprawy, a doświadczony rzemieślnik robi więcej towaru. Nowe zawody i towary odblokowują się jednak w zwykłym tempie.',
+            'W warsztatach Frankowie uczą się w zwykłym tempie, ale mogą nauczyć się więcej niż inni. Przewaga na początku jest mała i rośnie z każdą pracą, więc najwięcej towaru robi doświadczony rzemieślnik.',
             'Frankijskie miecze ceniono w całej Europie. Frankowie z tej samej ilości surowców robią więcej broni i pancerzy: Krótkich i Długich Mieczy, Żelaznych Włóczni, Kolczug i Zbroi Płytowych.',
             'Tylko oni wytwarzają Kuszę: strzela rzadko, ale bije dużo mocniej niż Długi Łuk.',
             'Ich żołnierz otrzymuje mniejsze obrażenia, a część strzał blokuje nawet bez tarczy, dlatego sprawdza się w pierwszej linii. Maszeruje za to wolniej od innych: nie dogoni uciekającego wroga i może nie zdążyć wrócić do obrony osady.',
@@ -470,6 +470,7 @@ export const plKnowledge = {
         mixedHerd: 'Gatunki na jedno karmienie',
         ingredient: 'Składnik',
         experience: 'Premia do doświadczenia',
+        fullExperience: 'Pełne doświadczenie',
         drillLimit: 'Limit musztry',
         practice: 'Doskonalenie fachu',
         ground: 'Teren pod budowę',
@@ -521,7 +522,8 @@ export const plKnowledge = {
       notes: {
         freeLoad: 'Zwykle ładunek w rękach dodaje {value} do każdego kroku.',
         production: 'Liczony od podstawy, bez premii za doświadczenie i narzędzia.',
-        workshops: 'Zawody i towary odblokowują się w zwykłym tempie.',
+        workshops:
+          'Nadwyżka ponad zwykły poziom rośnie równo z pracą. Zawody i towary odblokowują się w zwykłym tempie.',
         huntYield: 'Zaokrąglane w dół.',
         childFood: 'Zależy też od zasad meczu.',
         practice: 'Sesja: do +{points} pkt proc., potem {minutes} min przerwy.',

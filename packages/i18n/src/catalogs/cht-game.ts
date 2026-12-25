@@ -2232,7 +2232,7 @@ export const chtGame = {
     statisticsExperience: {
       earned: '獲得的經驗',
       earnedTip:
-        '所選時段內獲得的經驗點數，按工作所計算的數值。1點：一次普通工作。一個職業滿{full}點：100%。戰鬥經驗：「軍隊」頁。',
+        '所選時段內獲得的經驗點數，按工作所計算的數值。1點：一次普通工作。一個職業滿{full}點：滿經驗。戰鬥經驗：「軍隊」頁。',
       pointsTotal: '{points}點',
       perMinute: '{rate} /分鐘',
       units: '經驗加成',
@@ -2241,18 +2241,16 @@ export const chtGame = {
       unitsShare: '佔{made}件的{percent}%',
       sources: {
         worked: '工作',
-        curve: '民族加成',
+        nationSkill: '民族加成',
         raised: '羊皮紙',
         skill: '工作和羊皮紙',
         practice: '學校',
       },
       sourceTips: {
         worked: '僅靠工作獲得。',
-        curve:
-          '工作和羊皮紙之外的點數：該民族把作坊經驗算得更多，法蘭克人算兩倍。它們計入效率，但不用於解鎖職業。',
         raised: '由工人包裡的羊皮紙增加。',
         skill: '來自工作獲得的經驗和羊皮紙。',
-        curveUnits: '因為該民族把作坊經驗算得更多。',
+        nationSkill: '來自該民族在作坊中超出正常水準的經驗。',
         practice: '來自在學校精進手藝。',
       },
       chart: '每分鐘',
@@ -2279,7 +2277,7 @@ export const chtGame = {
       },
       gainUnits: '+{gain}（{percent}%）',
       goodLine: '{good}：共{made}，加成+{gain}',
-      gainCurve: '其中民族加成：+{gain}',
+      gainNationSkill: '其中民族加成：+{gain}',
       gainPractice: '其中學校：+{gain}',
       gainTools: '另有工具加成：+{gain}',
       gainNation: '另有民族固定加成：+{gain}',
@@ -2296,7 +2294,7 @@ export const chtGame = {
       toolsTip: '供比較：工具帶來的額外產量。不計入經驗加成。',
       buildingShare: '{percent}%的點數',
       buildingShareTip: '該建築在此職業於現存建築中獲得的點數裡所佔的份額。',
-      mastered: '已滿100%：{count}人。更多點數無效果。',
+      mastered: '滿經驗：{count}人。更多點數無效果。',
       open: '顯示貨物和建築',
       show: '在地圖上顯示該建築並開啟其視窗',
       none: '尚未獲得經驗。',

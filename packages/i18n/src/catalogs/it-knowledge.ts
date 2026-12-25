@@ -400,9 +400,9 @@ export const itKnowledge = {
           ],
         },
         frank: {
-          lead: 'I Franchi sono una culla della civiltà: laboriosi, tenaci e ben organizzati. I loro artigiani fanno esperienza in fretta, e l’esercito marcia lento ma resiste a molto.',
+          lead: 'I Franchi sono una culla della civiltà: laboriosi, tenaci e ben organizzati. I loro artigiani arrivano a un’abilità maggiore degli altri, e l’esercito marcia lento ma resiste a molto.',
           lines: [
-            'Nelle botteghe raggiungono prima la piena abilità, e un artigiano esperto produce più merci. Nuove professioni e merci si sbloccano però al ritmo normale.',
+            'Nelle botteghe imparano al ritmo normale, ma possono imparare più degli altri. All’inizio il vantaggio è piccolo e cresce con ogni lavoro, quindi è l’artigiano esperto a produrre più merci.',
             'Le spade franche erano apprezzate in tutta Europa. Dalla stessa quantità di materiali i Franchi ricavano più armi e armature: Spade corte e lunghe, Lance di ferro, Cotte di maglia e Armature di piastre.',
             'Solo loro producono la Balestra: tira di rado ma colpisce molto più forte dell’Arco lungo.',
             'Un soldato franco subisce meno danni e blocca alcune frecce anche senza scudo, perciò rende bene in prima linea. Marcia però più lento degli altri: non raggiunge un nemico in fuga e può non tornare in tempo a difendere l’insediamento.',
@@ -497,6 +497,7 @@ export const itKnowledge = {
         mixedHerd: 'Specie per pasto',
         ingredient: 'Ingrediente',
         experience: 'Bonus di esperienza',
+        fullExperience: 'Esperienza piena',
         drillLimit: 'Limite di esercitazione',
         practice: 'Affinare il mestiere',
         ground: 'Terreno edificabile',
@@ -548,7 +549,8 @@ export const itKnowledge = {
       notes: {
         freeLoad: 'Di norma un carico in mano aggiunge {value} a ogni passo.',
         production: 'Calcolato sulla resa di base, senza i bonus di esperienza e attrezzi.',
-        workshops: 'Professioni e merci si sbloccano al ritmo normale.',
+        workshops:
+          'Il di più oltre il livello normale cresce in modo uniforme con il lavoro. Professioni e merci si sbloccano al ritmo normale.',
         huntYield: 'Arrotondato per difetto.',
         childFood: 'Dipende anche dalle regole della partita.',
         practice: 'Sessione: fino a +{points} punti percentuali, poi {minutes} min di pausa.',

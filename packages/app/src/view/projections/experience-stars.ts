@@ -31,8 +31,8 @@ export interface ExperienceStarInputs {
   /** The job a person is played as, whose tracks its trade star reads: a soldier's weapon class trains
    *  none of the soldier's. */
   readonly playedJobOf: (e: SnapshotEntity) => number | undefined;
-  /** The share in percent of stored work XP a person's nation's curve reads for `jobType`. */
-  readonly curvePctOf: (e: SnapshotEntity, jobType: number) => number;
+  /** The most a person's nation reads for `jobType`, in percent. */
+  readonly maxPctOf: (e: SnapshotEntity, jobType: number) => number;
   /** The seat whose selected people show their trade star; null for a spectator. */
   readonly viewer: number | null;
   readonly selected?: ReadonlySet<number> | undefined;
@@ -41,7 +41,7 @@ export interface ExperienceStarInputs {
 /** {@link ExperienceStarInputs}' content rules, resolved once from the running content. */
 export function experienceStarRules(
   content: ContentSet,
-): Pick<ExperienceStarInputs, 'isSoldierJob' | 'heldJobOf' | 'tradeTracksOf' | 'playedJobOf' | 'curvePctOf'> {
+): Pick<ExperienceStarInputs, 'isSoldierJob' | 'heldJobOf' | 'tradeTracksOf' | 'playedJobOf' | 'maxPctOf'> {
   const carriers = new Set(content.jobs.filter((j) => systems.isCarrierJobRow(j)).map((j) => j.typeId));
   const tracks = new Map<number, number[]>();
   for (const t of content.jobExperience) {
@@ -55,11 +55,11 @@ export function experienceStarRules(
     heldJobOf: (e) => heldJobType(content, e),
     tradeTracksOf: (jobType) => tracks.get(jobType) ?? NO_TRACKS,
     playedJobOf: (e) => playedJobType(content, e),
-    curvePctOf: (e, jobType) => {
+    maxPctOf: (e, jobType) => {
       const tribe = settlerTribeOf(e);
-      // A person of no tribe carries no nation, so it reads the neutral curve.
-      if (tribe === undefined) return systems.experienceCurvePctIn(undefined, jobType);
-      return systems.experienceCurvePctOf(content, tribe, jobType);
+      // A person of no tribe carries no nation, so it reads the common most.
+      if (tribe === undefined) return systems.experienceMaxPctIn(undefined, jobType);
+      return systems.experienceMaxPctOf(content, tribe, jobType);
     },
   };
 }
@@ -110,10 +110,10 @@ function tradeStarTier(
   skill: ReadonlyMap<number, number>,
   inputs: ExperienceStarInputs,
 ): number {
-  const curvePct = inputs.curvePctOf(e, jobType);
+  const maxPct = inputs.maxPctOf(e, jobType);
   let best = 0;
   for (const track of inputs.tradeTracksOf(jobType)) {
-    const percent = systems.experiencePercent(systems.curveExperienceXp(skill.get(track) ?? 0, curvePct));
+    const percent = systems.experiencePercent(skill.get(track) ?? 0, maxPct);
     if (percent > best) best = percent;
   }
   return starTier(best);

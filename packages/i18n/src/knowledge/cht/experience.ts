@@ -30,8 +30,8 @@ export const EXPERIENCE: ArticleGroup = {
           p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。搬運工沒有星標。',
         },
         {
-          p: '[[tribe:2|法蘭克人]]在作坊裡每批次計入經驗加成的量是{{nation.frank.workshopCurveFactor}}倍，所以用更少的批次就能達到加成的每一級，直到滿產。解鎖新職業的經驗和別人漲得一樣快。',
-          when: 'nation.frank.workshopCurveFactor',
+          p: '[[tribe:2|法蘭克人]]在作坊裡的經驗最高可達{{nation.frank.workshopMaxPct}}%，而不是100%，加成最高為每週期+{{nation.frank.workshopMaxBonusUnits}}件。所需的工作量和別人一樣。超出正常水準的部分隨工作均勻增長：起初很小，滿經驗時才全部到手。解鎖新職業的經驗和別人漲得一樣快。',
+          when: 'nation.frank.workshopMaxPct',
         },
         {
           h: '需要多少工作量',

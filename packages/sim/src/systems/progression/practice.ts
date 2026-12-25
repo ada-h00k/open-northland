@@ -7,9 +7,9 @@ import type { Entity, World } from '../../ecs/world.js';
 import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip } from '../readviews/animations.js';
 import { isDruidJob, isFighterJob, isHunterJob, isScoutJob, isTraderJob } from '../readviews/jobs.js';
 import { playedIdentity } from '../readviews/people/played-identity.js';
-import { experienceCurvePctOf } from '../readviews/tribes/nation-traits.js';
+import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
-import { curveExperienceXp, experiencePercentWithPractice } from './bonus.js';
+import { experiencePercentWithPractice } from './bonus.js';
 
 /**
  * Trade practice: a tribe's `practiceHouse` lets its people drill the trade they hold, one session at a
@@ -104,9 +104,9 @@ export function isPracticeHouseType(content: ContentSet, buildingType: number): 
 export type PracticeRefusal = 'house' | 'trade' | 'mastered' | 'cap' | 'cooldown';
 
 /**
- * The percentage points practice may still add to the work in `jobType` of a settler of `tribe`: 100
- * minus the lowest reading, work skill at his nation's curve plus practice, among the trade's tracks he
- * has skill in; 100 without skill in it. At 0 every worked track reads full, so a session buys nothing. Our rule.
+ * The percentage points practice may still add to the work in `jobType` of a settler of `tribe`: the most
+ * his nation reads for it minus the lowest reading, work skill plus practice, among the trade's tracks he
+ * has skill in; that most without skill in it. At 0 every worked track reads full, so a session buys nothing. Our rule.
  */
 function practiceHeadroom(
   content: ContentSet,
@@ -115,16 +115,16 @@ function practiceHeadroom(
   skill: ReadonlyMap<number, number> | undefined,
   practicePct: number,
 ): number {
-  const curvePct = experienceCurvePctOf(content, tribe, jobType);
+  const maxPct = experienceMaxPctOf(content, tribe, jobType);
   let lowest: number | undefined;
   for (const track of content.jobExperience) {
     if (track.jobType !== jobType) continue;
     const xp = skill?.get(track.typeId) ?? 0;
     if (xp <= 0) continue;
-    const reading = experiencePercentWithPractice(curveExperienceXp(xp, curvePct), practicePct);
-    lowest = Math.min(lowest ?? PERCENT, reading);
+    const reading = experiencePercentWithPractice(xp, practicePct, maxPct);
+    lowest = Math.min(lowest ?? maxPct, reading);
   }
-  return lowest === undefined ? PERCENT : PERCENT - lowest;
+  return lowest === undefined ? maxPct : maxPct - lowest;
 }
 
 /** The settler state the practice gate reads. */

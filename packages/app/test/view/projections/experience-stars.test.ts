@@ -26,8 +26,8 @@ const playedJobOf = (e: Ent): number | undefined => {
   return job === SOLDIER_JOB && held === SWORD_GOOD ? SWORD_SOLDIER_JOB : job;
 };
 
-/** A nation's curve that reads the stored XP whole. */
-const FULL_CURVE_PCT = 100;
+/** The most a nation without the trait reads. */
+const COMMON_MAX_PCT = 100;
 
 const RULES: Omit<ExperienceStarInputs, 'viewer' | 'selected'> = {
   isSoldierJob: (job) => job === SOLDIER_JOB || job === SWORD_SOLDIER_JOB,
@@ -35,7 +35,7 @@ const RULES: Omit<ExperienceStarInputs, 'viewer' | 'selected'> = {
   tradeTracksOf: (job) =>
     job === WOODCUTTER_JOB ? [WOOD_TRACK] : job === SOLDIER_JOB ? [SOLDIER_TRACK] : [],
   playedJobOf,
-  curvePctOf: () => FULL_CURVE_PCT,
+  maxPctOf: () => COMMON_MAX_PCT,
 };
 
 const human = (

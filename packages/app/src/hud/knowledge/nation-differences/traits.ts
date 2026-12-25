@@ -114,16 +114,16 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         note: () => copy().notes.production,
       }),
     ),
-  experienceCurvePct: (base) =>
-    acrossNations(base, (traits) => typesIn(traits.experienceCurvePct)).flatMap((job) =>
+  experienceMaxPct: (base) =>
+    acrossNations(base, (traits) => typesIn(traits.experienceMaxPct)).flatMap((job) =>
       differencesOf(base, {
         group: 'experience',
-        label: copy().rows.experience,
+        label: copy().rows.fullExperience,
         holder: plainSubject(copy().aspects.workshops),
         subjects: [jobSubject(base, job)],
         standard: PERCENT,
-        read: (tribe) => systems.experienceCurvePctOf(base.content, tribe, job),
-        write: modifierText,
+        read: (tribe) => systems.experienceMaxPctOf(base.content, tribe, job),
+        write: pctText,
         note: () => copy().notes.workshops,
       }),
     ),

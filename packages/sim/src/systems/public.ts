@@ -258,7 +258,6 @@ export { WORK_FLAG_SNAP_MAX_RADIUS } from './orders/work/selection.js';
 export { GATE_ENEMY_NEAR_POINTS } from './palisades/gate-control.js';
 export { createPalisade, GATE_MIN_HEALTH_PCT, GATE_SPAN_OFFSETS, palisadeType } from './palisades/index.js';
 export {
-  curveExperienceXp,
   EXPERIENCE_MASTERY_POINTS,
   EXPERIENCE_MASTERY_XP,
   EXPERIENCE_XP_PER_POINT,
@@ -416,8 +415,8 @@ export {
 export {
   carriesFree,
   childFoodExtraOf,
-  experienceCurvePctIn,
-  experienceCurvePctOf,
+  experienceMaxPctIn,
+  experienceMaxPctOf,
   fightExperiencePctOf,
   houseOnAnyGround,
   huntCadaverPctOf,

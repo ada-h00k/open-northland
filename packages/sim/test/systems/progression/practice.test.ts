@@ -58,8 +58,8 @@ const WOOD_GOOD = 1;
 /** The fixture carpenter's one track. */
 const CARPENTER_TRACK = 3;
 const FULL_PCT = 100;
-/** A nation curve that reads stored work XP twice over. */
-const DOUBLE_CURVE_PCT = 200;
+/** The most a nation's trait lets a trade read. */
+const RAISED_MAX_PCT = 125;
 
 /** The least raw work XP that reads `pct` on the curve. */
 function xpReading(pct: number): number {
@@ -232,13 +232,22 @@ describe('a trade already mastered by work', () => {
     expect(sim.world.has(pupil, TrainingOrder)).toBe(false);
   });
 
-  it("reads full at his nation's curve, as his work does", () => {
-    const half = new Map(tracksOf(practiceSim()).map((track) => [track, full / 2]));
-    expect(worked(practiceSim(), half)).toBe(true);
-    const fast = withNationTraits(practiceContent(), PRACTICE_TRIBE, {
-      experienceCurvePct: { [WOODCUTTER]: DOUBLE_CURVE_PCT },
+  it('has room up to the most his nation reads for the trade', () => {
+    const workPct = FULL_PCT - PRACTICE_SESSION_PCT;
+    const accepted = (sim: Simulation): boolean => {
+      const school = placeSchool(sim, PLAYER, SCHOOL_AT);
+      const pupil = pupilOf(sim, WOODCUTTER);
+      const [first] = tracksOf(sim);
+      sim.world.mut(pupil, SettlerProgress).skill = new Map([[first, xpReading(workPct)]]);
+      setPractice(sim, pupil, WOODCUTTER, practiceSessionEnd(0, STANDARD_PACE));
+      practise(sim, pupil, school);
+      return sim.world.has(pupil, TrainingOrder);
+    };
+    expect(accepted(practiceSim())).toBe(false);
+    const raised = withNationTraits(practiceContent(), PRACTICE_TRIBE, {
+      experienceMaxPct: { [WOODCUTTER]: RAISED_MAX_PCT },
     });
-    expect(worked(practiceSim(fast), half)).toBe(false);
+    expect(accepted(practiceSim(raised))).toBe(true);
   });
 });
 

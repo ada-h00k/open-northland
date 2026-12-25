@@ -63,7 +63,6 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     tip: formatMessage(copy.earnedTip, { full: formatNumber(systems.EXPERIENCE_MASTERY_POINTS) }),
     sources: {
       worked: { label: copy.sources.worked, tip: copy.sourceTips.worked, always: true },
-      curve: { label: copy.sources.curve, tip: copy.sourceTips.curve },
       raised: { label: copy.sources.raised, tip: copy.sourceTips.raised, always: true },
     },
     format: formatPoints,
@@ -73,7 +72,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     tip: copy.unitsTip,
     sources: {
       skill: { label: copy.sources.skill, tip: copy.sourceTips.skill, always: true },
-      curve: { label: copy.sources.curve, tip: copy.sourceTips.curveUnits },
+      nationSkill: { label: copy.sources.nationSkill, tip: copy.sourceTips.nationSkill },
       practice: { label: copy.sources.practice, tip: copy.sourceTips.practice },
     },
     format: oneDecimal,

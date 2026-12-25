@@ -10,14 +10,13 @@ import type { SceneDefinition } from '../types.js';
 
 const { Health, Owner, Settler, Stance } = components;
 
-/** A long sword strikes two nodes out, a short one the next node. */
-const LONG_REACH_NODES = 2;
-const SHORT_REACH_NODES = 1;
+/** Both swords strike the next node. */
+const REACH_NODES = 1;
 /** Duels to compare by ear: both Byzantine maces above, the Viking long sword's cut below. */
 const DUELS = [
-  { tribe: BYZANTINE, soldier: ARMED.longSword, reach: LONG_REACH_NODES, column: 4, row: 3 },
-  { tribe: BYZANTINE, soldier: ARMED.shortSword, reach: SHORT_REACH_NODES, column: 4, row: 7 },
-  { tribe: PRIMARY_TRIBE, soldier: ARMED.longSword, reach: LONG_REACH_NODES, column: 4, row: 11 },
+  { tribe: BYZANTINE, soldier: ARMED.longSword, column: 4, row: 3 },
+  { tribe: BYZANTINE, soldier: ARMED.shortSword, column: 4, row: 7 },
+  { tribe: PRIMARY_TRIBE, soldier: ARMED.longSword, column: 4, row: 11 },
 ] as const;
 /** Both sides outlast the run, so the blows keep coming while the player listens. */
 const HITPOINTS = 100_000;
@@ -35,12 +34,12 @@ function spawnSturdy(
 }
 
 function build(sim: Simulation): void {
-  for (const { tribe, soldier, reach, column, row } of DUELS) {
+  for (const { tribe, soldier, column, row } of DUELS) {
     const at = cellAnchorNode(column, row);
     const target = spawnSturdy(
       sim,
       ARMED.shortSword,
-      { hx: at.hx + reach, hy: at.hy },
+      { hx: at.hx + REACH_NODES, hy: at.hy },
       ENEMY_PLAYER,
       PRIMARY_TRIBE,
     );

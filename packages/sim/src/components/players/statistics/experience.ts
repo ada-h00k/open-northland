@@ -11,13 +11,12 @@ export const EXPERIENCE_FLOWS = [
   'skillWorked',
   /** Skill a carried raise, the parchment, added on top. */
   'skillRaised',
-  /** Skill the earner's nation reads on top of what he earned; nothing for a nation on the plain curve. */
-  'skillCurve',
   /** Units made before any bonus. */
   'unitsBase',
-  /** Bonus units the workers' skill gave, then what their nation's curve and their school practice added. */
+  /** Bonus units the workers' skill gave, then what their nation's experience above 100 percent and their
+   *  school practice added. */
   'unitsSkill',
-  'unitsCurve',
+  'unitsNationSkill',
   'unitsPractice',
   /** Bonus units beside them: what the workers' tools added, and their nation's flat tenths for the good. */
   'unitsTool',

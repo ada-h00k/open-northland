@@ -81,6 +81,8 @@ The pack's combat rules differ from the original data in these ways:
   the end of it, and a loading that something else broke is played from its start before the next shot. It
   may also carry `aimbonuspct <points>` (1 to 100), the percentage points its bearer's chance of a true
   shot gains. The crossbow's rows carry 1 and 15.
+- The long sword reaches 1 map point (`maximumrange 1`) where the original's reaches 2, and deals 110% in
+  every column but chain, animal, vehicle and building. Only the spears reach 2.
 - The basic weapons of every nation carry the same values, except:
   - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
     every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
@@ -257,7 +259,7 @@ original has none of them; without a key the nation plays the standard rule.
 | `productionBonusTenths <good> <tenths>` | tenths of a piece added to every finished workshop cycle of the good, banked as experience tenths are and never scaled by experience or tool; one line per good |
 | `workPacePct <job> <percent> [<good> ...]` | the pace of the job's work atomics on the listed goods, or on all its work when none is listed; a craft batch keeps its pace |
 | `carryFreeGoods <job> <good> ...` | goods a settler of the job carries without the carrying step tick |
-| `experienceCurvePct <job> <percent>` | the share of the job's stored work experience its efficiency curve reads; the stored experience and the requirement rows stay as they are |
+| `experienceMaxPct <job> <percent>` | the experience percent the job reads at mastery, 100 or more, in place of 100; the points above 100 come evenly with the work, and the requirement rows stay as they are |
 | `fightExperiencePct <percent>` | the personal fight experience a blow, a shot or a blow taken gives; the coin drill keeps its points |
 | `huntCadaverPct <percent>` | the size of a cadaver its hunter kills, rounded down |
 | `childFoodExtra <units>` | food a child costs on top of the common cost, at most 5 in all |
@@ -267,14 +269,14 @@ original has none of them; without a key the nation plays the standard rule.
 | `houseAnyGround <house>` | a house type it may place on any buildable ground, not only on grass |
 
 A key of one value given twice, an id repeated in a keyed table (`carryUnits`, `productionBonusTenths`,
-`experienceCurvePct`, `jobSightNodes`), a job's `workPacePct` given twice for one good or for all its
+`experienceMaxPct`, `jobSightNodes`), a job's `workPacePct` given twice for one good or for all its
 work, or a line without its whole numbers fails the content build. The pack gives:
 
 - the Vikings (1) `workPacePct 22 125` (fisher), `workPacePct 8 125 5` (collector on wood),
   `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5`, `productionBonusTenths 43 5` (mead) and
   `fightExperiencePct 200`;
 - the Franks (2) `huntCadaverPct 150`, `productionBonusTenths <good> 5` for the short and long sword, the
-  iron spear and the chain and plate armour (41, 42, 40, 35, 36), `experienceCurvePct <job> 200` for every
+  iron spear and the chain and plate armour (41, 42, 40, 35, 36), `experienceMaxPct <job> 125` for every
   workshop trade and `childFoodExtra 1`;
 - the Byzantines (3) `productionBonusTenths 8 5` (coins), `productionBonusTenths 32 5` (iron tools),
   `childFoodExtra 1`, `soldierDrillLimit 100` and `fightExperiencePct 50`;

@@ -292,7 +292,7 @@ function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | u
     productionBonusTenths: nationTable(sec, 'productionBonusTenths', src),
     workPacePct: extractWorkPace(sec, src),
     carryFreeGoods: extractCarryFreeGoods(sec, src),
-    experienceCurvePct: nationTable(sec, 'experienceCurvePct', src),
+    experienceMaxPct: nationTable(sec, 'experienceMaxPct', src),
     fightExperiencePct: singleInt(sec, 'fightExperiencePct', src),
     huntCadaverPct: singleInt(sec, 'huntCadaverPct', src),
     childFoodExtra: singleInt(sec, 'childFoodExtra', src),

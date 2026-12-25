@@ -2292,7 +2292,7 @@ export const plGame = {
     statisticsExperience: {
       earned: 'Zdobyte doświadczenie',
       earnedTip:
-        'Punkty doświadczenia zdobyte w wybranym okresie, liczone tak jak w pracy. 1 pkt: jedna zwykła praca. {full} pkt w jednym zawodzie: pełne 100%. Doświadczenie bojowe: dział Wojsko.',
+        'Punkty doświadczenia zdobyte w wybranym okresie, liczone tak jak w pracy. 1 pkt: jedna zwykła praca. {full} pkt w jednym zawodzie: pełne doświadczenie. Doświadczenie bojowe: dział Wojsko.',
       pointsTotal: '{points} pkt',
       perMinute: '{rate} /min',
       units: 'Premia z doświadczenia',
@@ -2302,18 +2302,16 @@ export const plGame = {
       unitsShare: '{percent}% z {made} szt.',
       sources: {
         worked: 'Praca',
-        curve: 'Premia nacji',
+        nationSkill: 'Premia nacji',
         raised: 'Pergamin',
         skill: 'Praca i Pergamin',
         practice: 'Szkoła',
       },
       sourceTips: {
         worked: 'Punkty z samej pracy.',
-        curve:
-          'Dodatkowe punkty od nacji: doświadczenie w warsztatach liczone mocniej, u Franków podwójnie. Wpływ na wydajność, bez wpływu na odblokowywanie zawodów.',
         raised: 'Punkty z Pergaminu noszonego w torbie.',
         skill: 'Premia z doświadczenia zdobytego pracą i z Pergaminu.',
-        curveUnits: 'Premia z mocniej liczonego doświadczenia w warsztatach.',
+        nationSkill: 'Premia z doświadczenia, które nacja ma w warsztatach ponad zwykły poziom.',
         practice: 'Premia z doskonalenia zawodu w Szkole.',
       },
       chart: 'Na minutę',
@@ -2341,7 +2339,7 @@ export const plGame = {
       },
       gainUnits: '+{gain} szt. ({percent}%)',
       goodLine: '{good}: razem {made}, premia +{gain}',
-      gainCurve: 'W tym premia nacji: +{gain}',
+      gainNationSkill: 'W tym premia nacji: +{gain}',
       gainPractice: 'W tym Szkoła: +{gain}',
       gainTools: 'Oprócz tego narzędzia: +{gain}',
       gainNation: 'Oprócz tego stały dodatek nacji: +{gain}',
@@ -2358,7 +2356,7 @@ export const plGame = {
       toolsTip: 'Dla porównania: dodatkowa produkcja dzięki narzędziom. Poza premią z doświadczenia.',
       buildingShare: '{percent}% punktów',
       buildingShareTip: 'Udział budynku w punktach tego zawodu zdobytych w stojących budynkach.',
-      mastered: 'Pełne 100%: {count}. Dalsze punkty bez efektu.',
+      mastered: 'Pełne doświadczenie: {count}. Dalsze punkty bez efektu.',
       open: 'Pokaż wyroby i budynki',
       show: 'Pokaż budynek na mapie i otwórz jego okno',
       none: 'Brak zdobytego doświadczenia.',

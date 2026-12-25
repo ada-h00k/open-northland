@@ -2323,7 +2323,7 @@ export const enGame = {
     statisticsExperience: {
       earned: 'Experience gained',
       earnedTip:
-        'Experience points gained over the chosen range, as work counts them. 1 pt: one ordinary work. {full} pts in one trade: the full 100%. Combat experience: the Military section.',
+        'Experience points gained over the chosen range, as work counts them. 1 pt: one ordinary work. {full} pts in one trade: full experience. Combat experience: the Military section.',
       pointsTotal: '{points} pts',
       perMinute: '{rate} /min',
       units: 'Bonus from experience',
@@ -2333,18 +2333,16 @@ export const enGame = {
       unitsShare: '{percent}% of {made} units',
       sources: {
         worked: 'Work',
-        curve: 'Nation bonus',
+        nationSkill: 'Nation bonus',
         raised: 'Parchment',
         skill: 'Work and Parchment',
         practice: 'School',
       },
       sourceTips: {
         worked: 'Earned by work alone.',
-        curve:
-          'Points on top of those from work and Parchment: the nation counts workshop experience for more, the Franks twice. They count toward efficiency, not toward unlocking trades.',
         raised: "Added by the Parchment in a worker's bag.",
         skill: 'From experience earned by work and from the Parchment.',
-        curveUnits: 'From the nation counting workshop experience for more.',
+        nationSkill: 'From the experience the nation has in workshops above the usual level.',
         practice: 'From perfecting a trade at the School.',
       },
       chart: 'Per minute',
@@ -2372,7 +2370,7 @@ export const enGame = {
       },
       gainUnits: '+{gain} units ({percent}%)',
       goodLine: '{good}: {made} in all, bonus +{gain}',
-      gainCurve: 'Of it the nation bonus: +{gain}',
+      gainNationSkill: 'Of it the nation bonus: +{gain}',
       gainPractice: 'Of it the School: +{gain}',
       gainTools: 'Besides it the tools: +{gain}',
       gainNation: 'Besides it the fixed nation extra: +{gain}',
@@ -2390,7 +2388,7 @@ export const enGame = {
       toolsTip: 'For comparison: extra output thanks to tools. Not part of the bonus from experience.',
       buildingShare: '{percent}% of points',
       buildingShareTip: 'Share of the points of this trade gained in standing buildings.',
-      mastered: 'Full 100%: {count}. Further points have no effect.',
+      mastered: 'Full experience: {count}. Further points have no effect.',
       open: 'Show goods and buildings',
       show: 'Show the building on the map and open its window',
       none: 'No experience gained yet.',

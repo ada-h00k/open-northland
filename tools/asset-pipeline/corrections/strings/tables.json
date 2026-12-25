@@ -1282,6 +1282,30 @@
   {
     "lang": "pol",
     "table": "goodsHelp",
+    "id": 42,
+    "from": "ze średnim zasięgiem",
+    "to": "z krótkim zasięgiem",
+    "reason": "Długi miecz sięga na 1 punkt mapy, jak krótki miecz, a dalej sięgają tylko włócznie."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 42,
+    "from": "with a medium range",
+    "to": "with a short range",
+    "reason": "Długi miecz sięga na 1 punkt mapy, jak krótki miecz, a dalej sięgają tylko włócznie."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 42,
+    "from": "mit mittlerer Reichweite",
+    "to": "mit geringer Reichweite",
+    "reason": "Długi miecz sięga na 1 punkt mapy, jak krótki miecz, a dalej sięgają tylko włócznie."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
     "id": 44,
     "from": "są przygotowane przez druida",
     "to": "były przygotowywane przez druida",

@@ -30,8 +30,8 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%. I trasportatori non la ricevono.',
         },
         {
-          p: 'Per i [[tribe:2|Franchi]] ogni ciclo in bottega conta {{nation.frank.workshopCurveFactor}} volte per il bonus dell’esperienza, quindi raggiungono ogni suo livello, fino alla produzione piena, con meno cicli. L’esperienza per nuove professioni la guadagnano come tutti.',
-          when: 'nation.frank.workshopCurveFactor',
+          p: 'Per i [[tribe:2|Franchi]] l’esperienza in bottega arriva al {{nation.frank.workshopMaxPct}}% invece del 100%, e il bonus a +{{nation.frank.workshopMaxBonusUnits}} unità per ciclo. Serve lo stesso lavoro che agli altri. Il di più oltre il livello normale cresce in modo uniforme con il lavoro: all’inizio è piccolo, ed è completo solo con l’esperienza piena. L’esperienza per nuove professioni la guadagnano come tutti.',
+          when: 'nation.frank.workshopMaxPct',
         },
         {
           h: 'Quanto lavoro serve',

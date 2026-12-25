@@ -312,10 +312,9 @@ function luckyHarvest(
   const within = (from: number, to: number): number =>
     roll >= from && roll < to ? tenths * (LUCKY_HARVEST_FACTOR - 1) : 0;
   recordWorkUnits(world, worker, steps.track, goodType, tenths, 1, {
-    // A curve under the whole takes from the skill's own part.
-    skill: within(0, Math.min(steps.skill, steps.withCurve)),
-    curve: within(steps.skill, steps.withCurve),
-    practice: within(steps.withCurve, steps.withPractice),
+    skill: within(0, steps.skill),
+    nationSkill: within(steps.skill, steps.withNation),
+    practice: within(steps.withNation, steps.withPractice),
     tool: 0,
     nation: 0,
   });

@@ -30,8 +30,8 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',
         },
         {
-          p: 'U [[tribe:2|Franków]] każda partia w warsztacie liczy się do premii z doświadczenia {{nation.frank.workshopCurveFactor}} razy, więc każdy poziom premii, aż po pełną wydajność, osiągają po mniejszej liczbie partii. Doświadczenie do nowych zawodów zbierają jak inni.',
-          when: 'nation.frank.workshopCurveFactor',
+          p: 'U [[tribe:2|Franków]] doświadczenie w warsztacie dochodzi do {{nation.frank.workshopMaxPct}}% zamiast 100%, a premia do +{{nation.frank.workshopMaxBonusUnits}} sztuki z każdego cyklu. Pracy trzeba na to tyle samo co u innych. Nadwyżka ponad zwykły poziom rośnie równo z pracą: na początku jest mała, a cała przychodzi razem z pełnym doświadczeniem. Doświadczenie do nowych zawodów zbierają jak inni.',
+          when: 'nation.frank.workshopMaxPct',
         },
         {
           h: 'Ile pracy trzeba',

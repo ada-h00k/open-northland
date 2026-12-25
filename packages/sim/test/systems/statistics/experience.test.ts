@@ -31,9 +31,10 @@ import { testContent } from '../../fixtures/content.js';
 import { CARPENTER, CYCLE_TICKS, ctxOf, PLANK, sawmill } from '../economy/production/system/support.js';
 
 const PLAYER = 1;
-/** The tribe the sawmill fixture spawns its carpenter as, on a curve that reads his skill twice. */
+/** The tribe the sawmill fixture spawns its carpenter as, which reads more than the common most. */
 const TRIBE = 1;
-const DOUBLE_CURVE = 200;
+const COMMON_MAX_PCT = 100;
+const RAISED_MAX_PCT = 125;
 /** The flat tenths that tribe adds to a plank. */
 const NATION_TENTHS = 5;
 /** An experience raise this suite appends: works count double. */
@@ -55,7 +56,7 @@ function content(): ContentSet {
     equip: { category: 'misc' as const, wears: true, uses: RAISE_USES, workExperiencePct: RAISE_PCT },
   };
   return withNationTraits({ ...base, goods: [...base.goods, parchment] }, TRIBE, {
-    experienceCurvePct: { [CARPENTER]: DOUBLE_CURVE },
+    experienceMaxPct: { [CARPENTER]: RAISED_MAX_PCT },
     productionBonusTenths: { [PLANK]: NATION_TENTHS },
   });
 }
@@ -95,7 +96,7 @@ describe('experience statistics', () => {
     expect(workGoodOf(workGoodKey(CARPENTER, PLANK))).toEqual({ track: CARPENTER, goodType: PLANK });
   });
 
-  it('splits earned skill by the work, the carried raise and the nation curve, and by building', () => {
+  it('splits earned skill by the work and the carried raise, and by building', () => {
     const { sim, mill, worker, track } = shop();
     const ctx = ctxOf(sim);
     grantWorkExperience(sim.world, ctx, worker, PLANK, 1);
@@ -107,10 +108,9 @@ describe('experience statistics', () => {
     grantWorkExperience(sim.world, ctx, worker, PLANK, 1);
     expect(flows(sim).skillWorked.get(track.typeId)).toBe(2 * whole);
     expect(flows(sim).skillRaised.get(track.typeId)).toBe(whole);
-    expect(flows(sim).skillCurve.get(track.typeId)).toBe(3 * whole);
 
     const report = playerBuildings(sim.world, ctx, PLAYER, sim.tick).buildings.find((b) => b.entity === mill);
-    const counted = 6 * whole; // the building reads as the nation counts it
+    const counted = 3 * whole;
     expect(report?.skill).toEqual([
       { track: track.typeId, total: counted, recent: report?.skill[0]?.recent.map(() => counted) },
     ]);
@@ -132,26 +132,26 @@ describe('experience statistics', () => {
   it('counts the bonus a batch banked by what gave it', () => {
     const { sim, mill, worker, track } = shop();
     const ctx = ctxOf(sim);
-    const xp = Math.trunc(EXPERIENCE_MASTERY_XP / 4);
+    const xp = Math.trunc(EXPERIENCE_MASTERY_XP / 2);
     sim.world.mut(worker, SettlerProgress).skill = new Map([[track.typeId, xp]]);
     carry(sim, worker, { tool: { goodType: TOOL_WOODEN, degreeOfUse: fx.fromInt(0) } });
     const cycle = [{ elapsed: CYCLE_TICKS, duration: CYCLE_TICKS, goodType: PLANK, operator: null }];
     const staffed = { kind: 'staffed', operators: [worker] } as const;
     accrueBonusOutput(sim.world, ctx, mill, cycle, staffed, recipesByProductOf(sim.world, ctx, mill));
 
-    const tenthsAt = (raw: number) => experienceBonusTenths(experiencePercent(raw));
+    const tenthsUpTo = (maxPct: number) => experienceBonusTenths(experiencePercent(xp, maxPct));
     const key = workGoodKey(track.typeId, PLANK);
-    const { unitsBase, unitsSkill, unitsCurve, unitsPractice, unitsTool, unitsNation } = flows(sim);
+    const { unitsBase, unitsSkill, unitsNationSkill, unitsPractice, unitsTool, unitsNation } = flows(sim);
     expect(unitsBase.get(key)).toBe(OUTPUT_TENTHS_PER_UNIT);
-    expect(unitsSkill.get(key)).toBe(tenthsAt(xp));
-    expect(unitsCurve.get(key)).toBe(tenthsAt(2 * xp) - tenthsAt(xp));
+    expect(unitsSkill.get(key)).toBe(tenthsUpTo(COMMON_MAX_PCT));
+    expect(unitsNationSkill.get(key)).toBe(tenthsUpTo(RAISED_MAX_PCT) - tenthsUpTo(COMMON_MAX_PCT));
     expect(unitsPractice.size).toBe(0);
     expect(unitsTool.get(key)).toBe(TOOL_TENTHS);
     expect(unitsNation.get(key)).toBe(NATION_TENTHS);
     const banked =
       OUTPUT_TENTHS_PER_UNIT * (sim.world.get(mill, Stockpile).amounts.get(PLANK) ?? 0) +
       (sim.world.tryGet(mill, ProductionBonus)?.remainders.get(PLANK) ?? 0);
-    const parts = [unitsSkill, unitsCurve, unitsTool, unitsNation].map((flow) => flow.get(key) ?? 0);
+    const parts = [unitsSkill, unitsNationSkill, unitsTool, unitsNation].map((flow) => flow.get(key) ?? 0);
     expect(parts.reduce((sum, tenths) => sum + tenths, 0)).toBe(banked);
   });
 

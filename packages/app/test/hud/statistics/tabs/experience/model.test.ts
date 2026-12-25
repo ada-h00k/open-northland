@@ -8,6 +8,7 @@ import {
   TICKS_PER_MINUTE,
 } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
+import { withNationTraits } from '../../../../../../sim/test/fixtures/content/nation.js';
 import type { SeatPerson } from '../../../../../src/hud/statistics/seat-people.js';
 import type { StatisticsNaming } from '../../../../../src/hud/statistics/tab.js';
 import {
@@ -28,6 +29,7 @@ const PLANK = 1;
 const TILE = 2;
 const WORKSHOP_TYPE = content.buildings[0]?.typeId ?? 0;
 const WORKSHOP = 700;
+const RAISED_MAX_PCT = 125;
 const SITE = 600;
 const numbered = (number: number): string =>
   formatMessage(messages().hud.statisticsBuildings.member, { number: String(number) });
@@ -55,13 +57,12 @@ const worked = stats({
     [CARRIER.typeId, [0, 9 * POINT]],
   ],
   skillRaised: [[JOINER.typeId, [0, 2 * POINT]]],
-  skillCurve: [[JOINER.typeId, [2 * POINT, 8 * POINT]]],
   unitsBase: [
     [components.workGoodKey(JOINER.typeId, PLANK), [100, 300]],
     [components.workGoodKey(JOINER.typeId, TILE), [0, 100]],
   ],
   unitsSkill: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 50]]],
-  unitsCurve: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 30]]],
+  unitsNationSkill: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 30]]],
   unitsTool: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 20]]],
   unitsNation: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 10]]],
 });
@@ -79,21 +80,20 @@ const rowsOf = (
 describe('the experience tab’s totals', () => {
   it('reads a whole game from its start and a later range from its first sample', () => {
     const whole = experienceTotals(worked);
-    expect(whole.points).toEqual({ worked: 15, curve: 8, raised: 2 });
-    expect(whole.pointsPerMinute).toBe(25 / 20);
+    expect(whole.points).toEqual({ worked: 15, raised: 2 });
+    expect(whole.pointsPerMinute).toBe(17 / 20);
     expect(whole.made).toBe(51);
-    expect(whole.units).toEqual({ skill: 5, curve: 3, practice: 0 });
+    expect(whole.units).toEqual({ skill: 5, nationSkill: 3, practice: 0 });
     expect(whole.toolUnits).toBe(2);
 
     const range = experienceTotals({ ...worked, fromTick: TICKS[0] ?? 0 });
-    expect(range.points).toEqual({ worked: 13, curve: 6, raised: 2 });
+    expect(range.points).toEqual({ worked: 13, raised: 2 });
     expect(range.made).toBe(41);
   });
 
   it('sums every key of a source for the chart', () => {
     expect(sourceSeries(worked.history, 'points')).toEqual([
       { id: 'worked', values: [2, 15] },
-      { id: 'curve', values: [2, 8] },
       { id: 'raised', values: [0, 2] },
     ]);
   });
@@ -106,14 +106,14 @@ describe('the experience tab’s rows', () => {
     expect(row).toMatchObject({
       name: `job ${JOINER.jobType}`,
       people: [1, 2],
-      points: { worked: 6, curve: 8, raised: 2 },
+      points: { worked: 6, raised: 2 },
       pays: true,
     });
-    expect(row?.level).toBe(systems.experiencePercent(half) / 2);
+    expect(row?.level).toEqual({ percent: systems.experiencePercent(half) / 2, full: 100 });
     expect(row).toMatchObject({ mastered: 0 });
     expect(row?.goods).toEqual([
-      { goodType: PLANK, made: 41, gain: 8, curve: 3, practice: 0, tools: 2, nation: 1 },
-      { goodType: TILE, made: 10, gain: 0, curve: 0, practice: 0, tools: 0, nation: 0 },
+      { goodType: PLANK, made: 41, gain: 8, nationSkill: 3, practice: 0, tools: 2, nation: 1 },
+      { goodType: TILE, made: 10, gain: 0, nationSkill: 0, practice: 0, tools: 0, nation: 0 },
     ]);
   });
 
@@ -143,6 +143,31 @@ describe('the experience tab’s rows', () => {
     const people = [master, skilled(2, BUILDER.jobType, JOINER.typeId)];
     const row = rowsOf(worked, people).find((r) => r.track === JOINER.typeId);
     expect(row).toMatchObject({ people: [1], mastered: 1 });
+  });
+
+  it('counts a nation’s craftsman as a master only at the most his nation reads', () => {
+    const [nation] = content.tribes;
+    if (nation === undefined) throw new Error('the sandbox lacks a tribe');
+    const raised = withNationTraits(content, nation.typeId, {
+      experienceMaxPct: { [JOINER.jobType]: RAISED_MAX_PCT },
+    });
+    const rowAt = (xp: number) => {
+      const joiner = seatPerson(1, {
+        jobType: JOINER.jobType,
+        tribe: nation.typeId,
+        skill: new Map([[JOINER.typeId, xp]]),
+      });
+      return experienceRows(worked, null, raised, [joiner], null, naming).find(
+        (row) => row.track === JOINER.typeId,
+      );
+    };
+    const nearly = rowAt(systems.EXPERIENCE_MASTERY_XP - 1);
+    expect(nearly?.level?.percent).toBeGreaterThan(100);
+    expect(nearly?.mastered).toBe(0);
+    expect(rowAt(systems.EXPERIENCE_MASTERY_XP)).toMatchObject({
+      level: { percent: RAISED_MAX_PCT, full: RAISED_MAX_PCT },
+      mastered: 1,
+    });
   });
 
   it('opens a trade onto its goods and the buildings it earned in, by their shares', () => {

@@ -17,19 +17,19 @@ import { goodName } from '../buildings/table.js';
 /** What the experience tab draws the range's figures from. */
 export type ExperienceStats = Pick<SeatStatistics, 'fromTick' | 'history'>;
 
-/** Where skill comes from, as the bar and the chart stack it: work, the nation's curve on top of it, and
- *  the parchment. */
-export const POINT_SOURCES = ['worked', 'curve', 'raised'] as const;
+/** Where skill comes from, as the bar and the chart stack it: work and the parchment. */
+export const POINT_SOURCES = ['worked', 'raised'] as const;
 export type PointSource = (typeof POINT_SOURCES)[number];
-/** What experience gives extra units by: the skill earned, the nation's curve and school practice. */
-export const UNIT_SOURCES = ['skill', 'curve', 'practice'] as const;
+/** What experience gives extra units by: the skill earned, the nation's points above 100 percent and school
+ *  practice. */
+export const UNIT_SOURCES = ['skill', 'nationSkill', 'practice'] as const;
 export type UnitSource = (typeof UNIT_SOURCES)[number];
 
 /** Each source's place in the chart's palette, no two sources in one. */
 export const SOURCE_LAYER: Readonly<Record<PointSource | UnitSource, number>> = {
   worked: 0,
   skill: 0,
-  curve: 1,
+  nationSkill: 1,
   raised: 2,
   practice: 3,
 };
@@ -38,12 +38,11 @@ export type Split<K extends string> = Readonly<Record<K, number>>;
 
 const POINT_FLOWS: Readonly<Record<PointSource, components.ExperienceFlow>> = {
   worked: 'skillWorked',
-  curve: 'skillCurve',
   raised: 'skillRaised',
 };
 const UNIT_FLOWS: Readonly<Record<UnitSource, components.ExperienceFlow>> = {
   skill: 'unitsSkill',
-  curve: 'unitsCurve',
+  nationSkill: 'unitsNationSkill',
   practice: 'unitsPractice',
 };
 
@@ -129,10 +128,11 @@ export interface GoodGain {
   readonly goodType: number;
   /** Units made, every bonus included. */
   readonly made: number;
-  /** Of {@link made}, what the workers' experience gave, their nation's curve and practice included. */
+  /** Of {@link made}, what the workers' experience gave, their nation's points above 100 percent and practice
+   *  included. */
   readonly gain: number;
-  /** Of {@link gain}, the nation's curve and the practice. */
-  readonly curve: number;
+  /** Of {@link gain}, the nation's points above 100 percent and the practice. */
+  readonly nationSkill: number;
   readonly practice: number;
   /** Of {@link made}, what came beside {@link gain}: the workers' tools, and their nation's flat tenths. */
   readonly tools: number;
@@ -146,9 +146,9 @@ export interface ExperienceRow {
   /** Those who work it now: the trade's people, or for one of a trade's several materials those of them
    *  who have worked it. Ascending by id. */
   readonly people: readonly number[];
-  /** Their mean experience percent; null with nobody, or where no work reads it. */
-  readonly level: number | null;
-  /** How many of them read the full percent, past which experience gives no more. */
+  /** Their mean experience; null with nobody, or where no work reads it. */
+  readonly level: ExperienceLevel | null;
+  /** How many of them read the most their nation does, past which experience gives no more. */
   readonly mastered: number;
   readonly points: Split<PointSource>;
   /** Whether the work reads the experience at all. */
@@ -160,12 +160,18 @@ export interface ExperienceRow {
   readonly buildings: readonly ExperienceBuilding[];
 }
 
+/** The mean experience of some people in percent, and of its most: a nation may read more than 100. */
+export interface ExperienceLevel {
+  readonly percent: number;
+  readonly full: number;
+}
+
 /** A building where a trade works or has worked. */
 export interface ExperienceBuilding {
   readonly id: number;
   readonly name: string;
   readonly people: readonly number[];
-  readonly level: number | null;
+  readonly level: ExperienceLevel | null;
   /** Its share of the points the trade gained over the range in the buildings that stand, 0..1; null for a
    *  trade that gained none in them. */
   readonly share: number | null;
@@ -173,19 +179,27 @@ export interface ExperienceBuilding {
 
 /** The percent `person`'s skill reads on `track`, as his own panel shows it. */
 function levelOn(content: ContentSet, person: SeatPerson, track: HumanJobExperienceType): number {
-  const curvePct =
-    person.tribe === null ? PERCENT : systems.experienceCurvePctOf(content, person.tribe, track.jobType);
-  const xp = systems.curveExperienceXp(person.skill.get(track.typeId) ?? 0, curvePct);
-  return systems.experiencePercentWithPractice(xp, person.practicePct.get(track.jobType) ?? 0);
+  return systems.experiencePercentWithPractice(
+    person.skill.get(track.typeId) ?? 0,
+    person.practicePct.get(track.jobType) ?? 0,
+    mostOn(content, person, track),
+  );
+}
+
+/** The most `person`'s nation reads on `track`, in percent. */
+function mostOn(content: ContentSet, person: SeatPerson, track: HumanJobExperienceType): number {
+  return person.tribe === null ? PERCENT : systems.experienceMaxPctOf(content, person.tribe, track.jobType);
 }
 
 function meanLevel(
   content: ContentSet,
   track: HumanJobExperienceType,
   people: readonly SeatPerson[],
-): number | null {
+): ExperienceLevel | null {
   if (people.length === 0) return null;
-  return people.reduce((sum, person) => sum + levelOn(content, person, track), 0) / people.length;
+  const mean = (of: typeof levelOn): number =>
+    people.reduce((sum, person) => sum + of(content, person, track), 0) / people.length;
+  return { percent: mean(levelOn), full: mean(mostOn) };
 }
 
 function goodsOf(stats: ExperienceStats, track: number): GoodGain[] {
@@ -196,14 +210,14 @@ function goodsOf(stats: ExperienceStats, track: number): GoodGain[] {
     const work = components.workGoodOf(key);
     if (work.track !== track) continue;
     const base = at('unitsBase', key);
-    const curve = at('unitsCurve', key);
+    const nationSkill = at('unitsNationSkill', key);
     const practice = at('unitsPractice', key);
     if (base > 0) {
-      const gain = at('unitsSkill', key) + curve + practice;
+      const gain = at('unitsSkill', key) + nationSkill + practice;
       const tools = at('unitsTool', key);
       const nation = at('unitsNation', key);
       const made = base + gain + tools + nation;
-      goods.push({ goodType: work.goodType, made, gain, curve, practice, tools, nation });
+      goods.push({ goodType: work.goodType, made, gain, nationSkill, practice, tools, nation });
     }
   }
   return goods.sort((a, b) => b.made - a.made || a.goodType - b.goodType);
@@ -314,7 +328,9 @@ export function experienceRows(
       name: trackName(track, naming),
       people: working.map((person) => person.id),
       level: pays ? meanLevel(content, track, working) : null,
-      mastered: pays ? working.filter((person) => levelOn(content, person, track) >= PERCENT).length : 0,
+      mastered: pays
+        ? working.filter((person) => levelOn(content, person, track) >= mostOn(content, person, track)).length
+        : 0,
       points,
       pays,
       goods: goodsOf(stats, track.typeId),

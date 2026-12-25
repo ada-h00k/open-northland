@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   carriesFree,
   childFoodExtraOf,
-  experienceCurvePctOf,
+  experienceMaxPctOf,
   fightExperiencePctOf,
   houseOnAnyGround,
   huntCadaverPctOf,
@@ -47,7 +47,7 @@ function nationContent(): ContentSet {
             { jobType: COLLECTOR, pct: 125, goodTypes: [STONE, IRON] },
           ],
           carryFreeGoods: { [COLLECTOR]: [STONE, IRON] },
-          experienceCurvePct: { [POTTER]: 200 },
+          experienceMaxPct: { [POTTER]: 125 },
           fightExperiencePct: 50,
           huntCadaverPct: 150,
           childFoodExtra: 1,
@@ -76,7 +76,7 @@ describe('nation trait accessors', () => {
     expect(productionBonusTenthsOf(content, VIKING, CROCKERY)).toBe(0);
     expect(workPacePctOf(content, VIKING, COLLECTOR, STONE)).toBe(100);
     expect(carriesFree(content, VIKING, COLLECTOR, STONE)).toBe(false);
-    expect(experienceCurvePctOf(content, VIKING, POTTER)).toBe(100);
+    expect(experienceMaxPctOf(content, VIKING, POTTER)).toBe(100);
     expect(fightExperiencePctOf(content, VIKING)).toBe(100);
     expect(huntCadaverPctOf(content, VIKING)).toBe(100);
     expect(childFoodExtraOf(content, VIKING)).toBe(0);

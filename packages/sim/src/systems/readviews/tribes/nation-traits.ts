@@ -1,7 +1,7 @@
 import type { ContentSet, NationTraits } from '@open-northland/data';
 import { contentIndex } from '../../../core/content-index.js';
 
-/** The neutral percent of a pace, curve, gain or drain trait. */
+/** The neutral percent of a pace, experience, gain or drain trait. */
 const FULL_PCT = 100;
 
 /** A tribe's {@link NationTraits} indexed for the per-settler questions. */
@@ -14,7 +14,7 @@ interface NationLookup {
     { readonly every?: number; readonly byGood: ReadonlyMap<number, number> }
   >;
   readonly carryFree: ReadonlyMap<number, ReadonlySet<number>>;
-  readonly experienceCurvePct: ReadonlyMap<number, number>;
+  readonly experienceMaxPct: ReadonlyMap<number, number>;
   readonly jobSightNodes: ReadonlyMap<number, number>;
   readonly houseAnyGround: ReadonlySet<number>;
 }
@@ -43,7 +43,7 @@ function lookupOf(traits: NationTraits): NationLookup {
     carryFree: new Map(
       Object.entries(traits.carryFreeGoods).map(([job, goods]) => [Number(job), new Set(goods)]),
     ),
-    experienceCurvePct: tableOf(traits.experienceCurvePct),
+    experienceMaxPct: tableOf(traits.experienceMaxPct),
     jobSightNodes: tableOf(traits.jobSightNodes),
     houseAnyGround: new Set(traits.houseAnyGround),
   };
@@ -84,14 +84,14 @@ export function carriesFree(content: ContentSet, tribe: number, job: number, goo
   return nationLookupOf(content, tribe)?.carryFree.get(job)?.has(good) ?? false;
 }
 
-/** The share in percent of stored work XP `job`'s efficiency curve reads; 100 without the trait. */
-export function experienceCurvePctOf(content: ContentSet, tribe: number, job: number): number {
-  return nationLookupOf(content, tribe)?.experienceCurvePct.get(job) ?? FULL_PCT;
+/** The most `job`'s experience reads, in percent; 100 without the trait. */
+export function experienceMaxPctOf(content: ContentSet, tribe: number, job: number): number {
+  return nationLookupOf(content, tribe)?.experienceMaxPct.get(job) ?? FULL_PCT;
 }
 
-/** {@link experienceCurvePctOf} off a tribe's own traits, for a reader holding the tribe record. */
-export function experienceCurvePctIn(traits: NationTraits | undefined, job: number): number {
-  return traits?.experienceCurvePct[job] ?? FULL_PCT;
+/** {@link experienceMaxPctOf} off a tribe's own traits, for a reader holding the tribe record. */
+export function experienceMaxPctIn(traits: NationTraits | undefined, job: number): number {
+  return traits?.experienceMaxPct[job] ?? FULL_PCT;
 }
 
 /** Personal fight XP gain in percent; 100 without the trait. */

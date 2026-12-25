@@ -100,7 +100,7 @@ export function fleeingLanesOf(sim: Simulation): readonly FleeingLane[] {
  */
 export const throwingAxeScene: SceneDefinition = {
   id: 'throwing-axe',
-  seed: 43,
+  seed: 44,
   terrain: grassTerrain(38, 28),
   graphicTribes: [VIKING, FRANK],
   initialZoom: 1,

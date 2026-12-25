@@ -3,7 +3,7 @@ import { learningSlowdownFactor, Settler, SettlerProgress } from '../../componen
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { personJobOf } from '../readviews/people/stage.js';
-import { experienceCurvePctOf } from '../readviews/tribes/nation-traits.js';
+import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import {
   FIGHT_EXPERIENCE_FULL_UNITS,
@@ -34,7 +34,7 @@ const ORIGINAL_MASTERY_POINTS = 162;
 const MASTERY_HORIZON_FACTOR = 2;
 /** Whole points, the works of a factor-100 track, at which {@link experiencePercent} first reaches 100. */
 export const EXPERIENCE_MASTERY_POINTS = MASTERY_HORIZON_FACTOR * ORIGINAL_MASTERY_POINTS;
-/** The raw XP at which {@link experiencePercent} first reaches 100. */
+/** The raw XP at which {@link experiencePercent} first reaches its most. */
 export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
 
 const PERCENT = 100;
@@ -58,32 +58,37 @@ const PERCENT_THRESHOLDS: readonly number[] = Array.from({ length: PERCENT + 1 }
   return low;
 });
 
-/** The experience percent at raw `xp` on any track, in [0, 100], truncating: the highest percent whose
- *  threshold `xp` has reached. */
-export function experiencePercent(xp: number): number {
-  const x = Math.trunc(xp);
-  if (x <= 0) return 0;
-  if (x >= EXPERIENCE_MASTERY_XP) return PERCENT;
+/** The curve's percent at whole raw `xp` of at most the mastery's: the highest percent whose threshold `xp`
+ *  has reached. */
+function curvePercent(xp: number): number {
   let low = 0;
   let high = PERCENT;
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
-    if ((PERCENT_THRESHOLDS[mid] ?? EXPERIENCE_MASTERY_XP) <= x) low = mid;
+    if ((PERCENT_THRESHOLDS[mid] ?? EXPERIENCE_MASTERY_XP) <= xp) low = mid;
     else high = mid - 1;
   }
   return low;
 }
 
-/** Our rule: the raw XP the efficiency curve reads for a worker whose nation's `experienceCurvePct` for
- *  his job is `curvePct`. Stored XP and the unlock repeats keep the raw value. */
-export function curveExperienceXp(xp: number, curvePct: number): number {
-  return Math.trunc((xp * curvePct) / PERCENT);
+/**
+ * The experience percent at raw `xp` on any track, in [0, `maxPct`]. Our rule: a nation whose
+ * `experienceMaxPct` for the job is above 100 learns on the same curve, and its points above 100 come
+ * evenly with the work toward mastery, so it starts like the others and its lead grows to the end.
+ */
+export function experiencePercent(xp: number, maxPct: number = PERCENT): number {
+  const worked = Math.min(Math.max(Math.trunc(xp), 0), EXPERIENCE_MASTERY_XP);
+  return curvePercent(worked) + Math.trunc(((maxPct - PERCENT) * worked) / EXPERIENCE_MASTERY_XP);
 }
 
 /** The experience percent of raw work `xp` on a track with a trade's practice percent added on top, in
- *  [0, 100]: practice adds its percentage points to what work reads, whatever the curve. Our rule. */
-export function experiencePercentWithPractice(xp: number, practicePct: number): number {
-  return Math.min(PERCENT, experiencePercent(xp) + Math.max(0, practicePct));
+ *  [0, `maxPct`]: practice adds its percentage points to what work reads. Our rule. */
+export function experiencePercentWithPractice(
+  xp: number,
+  practicePct: number,
+  maxPct: number = PERCENT,
+): number {
+  return Math.min(maxPct, experiencePercent(xp, maxPct) + Math.max(0, practicePct));
 }
 
 /**
@@ -122,8 +127,8 @@ export function rawXpForRepeats(track: HumanJobExperienceType | undefined, repea
 
 /**
  * A worker's experience percent for working `goodType`, read off his skill on the track its work accrues
- * into ({@link trackFor}; the general track for a good-less work, `null`, the builder's), at the share of
- * it his nation's curve reads. The trade's practice adds to every track of it
+ * into ({@link trackFor}; the general track for a good-less work, `null`, the builder's), up to the most
+ * his nation reads for the job. The trade's practice adds to every track of it
  * ({@link experiencePercentWithPractice}). 0 for a gone or jobless worker, a pairing with no track, or a
  * carrier: a carrier's delivery-earned XP is display-only and must not speed any work.
  */
@@ -135,17 +140,14 @@ export function jobExperiencePercent(
 ): number {
   const skill = workSkillOf(world, ctx, worker, goodType);
   if (skill === null) return 0;
-  const xp = curveExperienceXp(skill.xp, skill.curvePct);
-  return skill.practicePct === 0
-    ? experiencePercent(xp)
-    : experiencePercentWithPractice(xp, skill.practicePct);
+  return experiencePercentWithPractice(skill.xp, skill.practicePct, skill.maxPct);
 }
 
 /** What {@link jobExperiencePercent} reads a worker's percent off. */
 interface WorkSkill {
   readonly track: HumanJobExperienceType;
   readonly xp: number;
-  readonly curvePct: number;
+  readonly maxPct: number;
   readonly practicePct: number;
 }
 
@@ -163,7 +165,7 @@ function workSkillOf(
   return {
     track,
     xp: progress.skill?.get(track.typeId) ?? 0,
-    curvePct: experienceCurvePctOf(ctx.content, world.get(worker, Settler).tribe, job),
+    maxPct: experienceMaxPctOf(ctx.content, world.get(worker, Settler).tribe, job),
     practicePct:
       progress.practice === undefined
         ? 0
@@ -172,11 +174,11 @@ function workSkillOf(
 }
 
 /** A worker's {@link jobExperiencePercent} as it builds up: the percent of his skill alone, then with his
- *  nation's curve, then with his practice. */
+ *  nation's points above 100, then with his practice. */
 export interface ExperienceSteps {
   readonly track: HumanJobExperienceType;
   readonly skill: number;
-  readonly withCurve: number;
+  readonly withNation: number;
   readonly withPractice: number;
 }
 
@@ -189,12 +191,11 @@ export function jobExperienceSteps(
 ): ExperienceSteps | null {
   const skill = workSkillOf(world, ctx, worker, goodType);
   if (skill === null) return null;
-  const xp = curveExperienceXp(skill.xp, skill.curvePct);
   return {
     track: skill.track,
     skill: experiencePercent(skill.xp),
-    withCurve: experiencePercent(xp),
-    withPractice: experiencePercentWithPractice(xp, skill.practicePct),
+    withNation: experiencePercent(skill.xp, skill.maxPct),
+    withPractice: experiencePercentWithPractice(skill.xp, skill.practicePct, skill.maxPct),
   };
 }
 

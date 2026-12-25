@@ -158,7 +158,7 @@ const FIST_DAMAGE = 400; // fist
 const WOODEN_SPEAR_DAMAGE = 2400; // wooden_spear
 const SWORD_DAMAGE = 1600; // short_sword
 const SPEAR_DAMAGE = 3800; // iron_spear
-const BROADSWORD_DAMAGE = 3800; // long_sword
+const BROADSWORD_DAMAGE = 4180; // long_sword: the data pack's, 110% of the extracted 3800
 const BOW_DAMAGE = 500; // short_bow
 const LONG_BOW_DAMAGE = 700; // long_bow
 // The hunter bow, extracted from the mod `weapons.ini` type 19: band and the damage columns by target
@@ -219,12 +219,13 @@ const LONG_BOW_VS_BUILDING = 200;
 
 // Extracted per-material columns (`damagevalue <material> <value>`, materials 1..4 are wool, leather,
 // chain, plate; 6 is the vehicle column). The iron spear vs long sword chain/plate flip is the source's own
-// data, not a typo. The bows' vehicle column is the data pack's: 80% of the extracted 40 and 125.
+// data, not a typo. The data pack's own: the bows' vehicle column, 80% of the extracted 40 and 125, and
+// the long sword's wool, leather and plate.
 const FIST_VS_MATERIALS = { '1': 80, '2': 300, '3': 40, '4': 40, '6': 15 };
 const WOODEN_SPEAR_VS_MATERIALS = { '1': 1200, '2': 1530, '3': 360, '4': 360, '6': 125 };
 const SPEAR_VS_MATERIALS = { '1': 1900, '2': 2850, '3': 950, '4': 2090, '6': 125 };
 const SWORD_VS_MATERIALS = { '1': 800, '2': 1200, '3': 400, '4': 400, '6': 40 };
-const BROADSWORD_VS_MATERIALS = { '1': 1900, '2': 2850, '3': 2090, '4': 950, '6': 125 };
+const BROADSWORD_VS_MATERIALS = { '1': 2090, '2': 2660, '3': 2090, '4': 1045, '6': 125 };
 const SHORT_BOW_VS_MATERIALS = { '1': 128, '2': 400, '3': 100, '4': 100, '6': 32 };
 const LONG_BOW_VS_MATERIALS = { '1': 448, '2': 560, '3': 360, '4': 360, '6': 100 };
 
@@ -327,7 +328,7 @@ function soldierWeapons(tribeType: number) {
       mainType: SWORD_MAIN_TYPE,
       goodType: GOOD_SWORD_LONG,
       minRange: 1,
-      maxRange: 2, // the original's long-melee band
+      maxRange: 1,
       damage: { '0': BROADSWORD_DAMAGE, ...BROADSWORD_VS_MATERIALS, '7': BROADSWORD_VS_BUILDING },
     },
     {

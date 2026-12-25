@@ -44,6 +44,7 @@ import {
   JOB_TRADER,
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
+import { NationTraits } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import {
   components,
@@ -1339,6 +1340,40 @@ describe('selection details panel model', () => {
     );
     // Practice raises the track above what its work alone reads.
     expect(model.experience[1]?.bonusPct).toBeGreaterThan(systems.experiencePercent(50));
+  });
+
+  it('states the percent up to the most the settler’s nation reads for the trade', () => {
+    const TRACK = 9;
+    const RAISED_MAX_PCT = 125;
+    const NATION = 2;
+    const [tribe] = sandboxCtx().tribes;
+    if (tribe === undefined) throw new Error('the sandbox lacks a tribe');
+    const nation = NationTraits.parse({ experienceMaxPct: { [JOB_COLLECTOR]: RAISED_MAX_PCT } });
+    const ctx: UnitPanelModelContext = {
+      ...sandboxCtx(),
+      tribes: [tribe, { ...tribe, typeId: NATION, nation }],
+      jobExperience: [
+        {
+          typeId: TRACK,
+          id: 'collector_general',
+          jobType: JOB_COLLECTOR,
+          goodTypes: [],
+          experienceFactor: 100,
+          baseRepeatCounter: 10,
+        },
+      ],
+    };
+    const mastery = [[TRACK, systems.EXPERIENCE_MASTERY_XP]];
+    const percentOf = (tribeId: number) => {
+      const settler = {
+        Settler: { tribe: tribeId, jobType: JOB_COLLECTOR },
+        SettlerProgress: { experience: mastery, skill: mastery },
+      };
+      const model = buildUnitPanelModel(snapshotOf([{ id: 1, components: settler }]), new Set([1]), ctx);
+      return model.kind === 'settler' ? model.experience[0]?.bonusPct : undefined;
+    };
+    expect(percentOf(tribe.typeId)).toBe(100);
+    expect(percentOf(NATION)).toBe(RAISED_MAX_PCT);
   });
 
   it("keeps a practising worker's own workplace on the Work row, and a course pupil's school", () => {

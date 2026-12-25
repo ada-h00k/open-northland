@@ -372,9 +372,9 @@ export const enKnowledge = {
           ],
         },
         frank: {
-          lead: 'The Franks are a cradle of civilisation: hard-working, stubborn and well organised. Their craftsmen gain experience quickly, and their army marches slowly but can take a lot.',
+          lead: 'The Franks are a cradle of civilisation: hard-working, stubborn and well organised. Their craftsmen grow more skilled than any others, and their army marches slowly but can take a lot.',
           lines: [
-            'In the workshops they reach full skill sooner, and an experienced craftsman makes more goods. New trades and goods still unlock at the usual pace.',
+            'In the workshops they learn at the usual pace but can learn more than others. The lead is small at first and grows with every work, so it is the experienced craftsman who makes the most goods.',
             'Frankish swords were prized all over Europe. The Franks make more weapons and armour from the same amount of materials: Shortswords, Longswords, Iron Spears, Chain Mail and Plate Armour.',
             'Only they make the Crossbow: it shoots seldom but hits much harder than the Longbow.',
             'A Frankish soldier takes less damage and blocks some arrows even without a shield, which makes him good in the front line. He marches slower than others, though: he will not catch a fleeing enemy and may not get back in time to defend the settlement.',
@@ -469,6 +469,7 @@ export const enKnowledge = {
         mixedHerd: 'Species per feeding',
         ingredient: 'Ingredient',
         experience: 'Experience bonus',
+        fullExperience: 'Full experience',
         drillLimit: 'Drill limit',
         practice: 'Honing a craft',
         ground: 'Building ground',
@@ -520,7 +521,8 @@ export const enKnowledge = {
       notes: {
         freeLoad: 'A load in the hands normally adds {value} to every step.',
         production: 'Counted from the base output, without the experience and tool bonuses.',
-        workshops: 'Trades and goods unlock at the usual pace.',
+        workshops:
+          'The extra above the usual level grows evenly with the work. Trades and goods unlock at the usual pace.',
         huntYield: 'Rounded down.',
         childFood: 'Also depends on the match rules.',
         practice: 'Session: up to +{points} percentage points, then {minutes} min of rest.',

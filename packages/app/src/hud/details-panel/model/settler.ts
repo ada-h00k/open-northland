@@ -131,8 +131,8 @@ export function experienceLabel(
 }
 
 /** A specialization row's percent is the effect that experience actually buys, not a raw curve read: a
- *  carrier track buys none, a trade track reads its `skill` at the share the settler's nation's curve
- *  takes, and a track of a practised trade adds its `practicePct`. `raw` is the bucket's stored value; the
+ *  carrier track buys none, a trade track reads its `skill` up to the most the settler's nation reads for
+ *  it, and a track of a practised trade adds its `practicePct`. `raw` is the bucket's stored value; the
  *  fight counter's is in its fine units. */
 function experienceBonusPct(
   ctx: UnitPanelModelContext,
@@ -148,9 +148,8 @@ function experienceBonusPct(
   if (track !== undefined && isCarrierJob(ctx, track.jobType)) return null;
   if (track === undefined) return systems.experiencePercent(raw);
   const nation = ctx.tribes.find((t) => t.typeId === tribe)?.nation;
-  const xp = systems.curveExperienceXp(skill, systems.experienceCurvePctIn(nation, track.jobType));
-  const practised = practicePct(track.jobType);
-  return practised > 0 ? systems.experiencePercentWithPractice(xp, practised) : systems.experiencePercent(xp);
+  const maxPct = systems.experienceMaxPctIn(nation, track.jobType);
+  return systems.experiencePercentWithPractice(skill, practicePct(track.jobType), maxPct);
 }
 
 /** The fight row's reading of `experience`, through the sim's seam when the context carries it. */

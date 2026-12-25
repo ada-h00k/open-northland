@@ -2340,7 +2340,7 @@ export const itGame = {
     statisticsExperience: {
       earned: 'Esperienza ottenuta',
       earnedTip:
-        'Punti esperienza ottenuti nel periodo scelto, come li conta il lavoro. 1 pt: un lavoro comune. {full} pt in un mestiere: il 100% pieno. Esperienza di combattimento: sezione Esercito.',
+        'Punti esperienza ottenuti nel periodo scelto, come li conta il lavoro. 1 pt: un lavoro comune. {full} pt in un mestiere: esperienza piena. Esperienza di combattimento: sezione Esercito.',
       pointsTotal: '{points} pt',
       perMinute: '{rate} /min',
       units: "Bonus dall'esperienza",
@@ -2350,18 +2350,16 @@ export const itGame = {
       unitsShare: '{percent}% di {made} unità',
       sources: {
         worked: 'Lavoro',
-        curve: 'Bonus nazione',
+        nationSkill: 'Bonus nazione',
         raised: 'Pergamena',
         skill: 'Lavoro e Pergamena',
         practice: 'Scuola',
       },
       sourceTips: {
         worked: 'Guadagnati con il solo lavoro.',
-        curve:
-          "Punti in più di quelli di lavoro e Pergamena: la nazione fa valere di più l'esperienza in bottega, i Franchi il doppio. Contano per la resa, non per sbloccare mestieri.",
         raised: 'Aggiunti dalla Pergamena nella borsa di un lavoratore.',
         skill: "Dall'esperienza guadagnata lavorando e dalla Pergamena.",
-        curveUnits: "Perché la nazione fa valere di più l'esperienza in bottega.",
+        nationSkill: "Dall'esperienza che la nazione ha in bottega oltre il livello normale.",
         practice: 'Dal perfezionamento del mestiere alla Scuola.',
       },
       chart: 'Al minuto',
@@ -2389,7 +2387,7 @@ export const itGame = {
       },
       gainUnits: '+{gain} unità ({percent}%)',
       goodLine: '{good}: {made} in tutto, bonus +{gain}',
-      gainCurve: 'Di cui bonus nazione: +{gain}',
+      gainNationSkill: 'Di cui bonus nazione: +{gain}',
       gainPractice: 'Di cui Scuola: +{gain}',
       gainTools: 'In più gli attrezzi: +{gain}',
       gainNation: 'In più il supplemento fisso della nazione: +{gain}',
@@ -2408,7 +2406,7 @@ export const itGame = {
       toolsTip: "Per confronto: produzione in più grazie agli attrezzi. Fuori dal bonus dall'esperienza.",
       buildingShare: '{percent}% dei punti',
       buildingShareTip: "Quota dell'edificio nei punti di questo mestiere ottenuti negli edifici in piedi.",
-      mastered: '100% pieno: {count}. Altri punti senza effetto.',
+      mastered: 'Esperienza piena: {count}. Altri punti senza effetto.',
       open: 'Mostra merci ed edifici',
       show: "Mostra l'edificio sulla mappa e apri la sua finestra",
       none: 'Ancora nessuna esperienza ottenuta.',

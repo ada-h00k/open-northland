@@ -316,7 +316,7 @@ describe('extractTribes', () => {
           { jobType: 8, pct: 125, goodTypes: [3, 6, 7] },
         ],
         carryFreeGoods: { '8': [3, 6, 7] },
-        experienceCurvePct: { '11': 200 },
+        experienceMaxPct: { '11': 125 },
         fightExperiencePct: 50,
         huntCadaverPct: 150,
         childFoodExtra: 1,
@@ -339,7 +339,7 @@ describe('extractTribes', () => {
     expect(read('houseAnyGround well\n')).toThrow(/lacks its whole numbers/);
     expect(read('fightExperiencePct 200\nfightExperiencePct 50\n')).toThrow(/`fightExperiencePct` repeated/);
     expect(read('huntCadaverPct lots\n')).toThrow(/is no whole number/);
-    expect(read('experienceCurvePct 11 200\nexperienceCurvePct 11 150\n')).toThrow(/repeated/);
+    expect(read('experienceMaxPct 11 125\nexperienceMaxPct 11 150\n')).toThrow(/repeated/);
     expect(read('workPacePct 8 125 5\nworkPacePct 8 150 5\n')).toThrow(/`workPacePct 8` repeated/);
     expect(read('workPacePct 8 125\nworkPacePct 8 150\n')).toThrow(/`workPacePct 8` repeated/);
   });

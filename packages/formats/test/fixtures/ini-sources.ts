@@ -105,7 +105,7 @@ workPacePct 7 125
 workPacePct 8 125 3 6 7
 carryFreeGoods 8 3 6
 carryFreeGoods 8 7 6
-experienceCurvePct 11 200
+experienceMaxPct 11 125
 fightExperiencePct 50
 huntCadaverPct 150
 childFoodExtra 1
