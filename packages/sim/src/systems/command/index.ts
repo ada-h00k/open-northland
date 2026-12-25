@@ -237,7 +237,7 @@ function applyCommand(
   switch (command.kind) {
     case 'moveVehicleGroup': {
       const gotos = memberOrders(command);
-      if (!command.queued) pass.orders.await(command.members.map(({ entity }) => entity));
+      if (!command.queued) pass.orders.await(command.members);
       for (const order of gotos) applyCommand(world, ctx, order, pass, seatIssued, origin);
       pass.orders.await([]);
       return;

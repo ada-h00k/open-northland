@@ -31,8 +31,10 @@ import { hasOpenSide } from '../../nav/nearest.js';
 import {
   columnStepMiddles,
   findPath,
+  findPathUntil,
   isColumnStep,
   joinCorridor,
+  RACE_SLICE_EXPLORED,
   straightenColumnSteps,
 } from '../../nav/pathfinding/index.js';
 import { ringSearch, STAND_SEARCH_CAP } from '../../nav/ring-search.js';
@@ -65,6 +67,7 @@ import { endChat } from '../social/gossip/drive.js';
 import type { NodeBuckets } from '../spatial/nodes.js';
 import { leaveCarrier } from './boarding.js';
 import { pinnedTraderAshore, turnToVehicle } from './crew.js';
+import { dockRing } from './dock-ring.js';
 import { cartDragTicks, cartSpeedLossPercent } from './drag.js';
 import { lookOut, SeaTraffic, SHIP_PATIENCE_TICKS } from './give-way.js';
 import {
@@ -471,7 +474,7 @@ function anchorageBy(
   orders: VehicleOrderRoutes | undefined,
 ): NodeId {
   const leaves = (other: Entity): boolean =>
-    orders?.awaits(other) === true && vehicleCommander(world.get(other, Vehicle)) !== null;
+    orders?.leaves(other, (to) => canLeaveFor(world, ctx, terrain, other, to)) ?? false;
   const crowded = nearHulls(world, ctx, terrain, ship, type, 'anchoring', leaves);
   if (!crowded(goal)) return goal;
   const { regionOf } = seaRegions(world, ctx, terrain, type.logicSize);
@@ -483,6 +486,23 @@ function anchorageBy(
     accept: (node: NodeId) => !blocked.has(node) && !crowded(node),
   };
   return ringSearch(terrain, goal, ANCHORAGE_SEARCH_CAP, probe, 'water') ?? goal;
+}
+
+/** Whether a goto sending `ship` to `target` would be taken: someone commands it and it can sail there. */
+function canLeaveFor(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  ship: Entity,
+  target: HalfCellNode,
+): boolean {
+  const state = world.get(ship, Vehicle);
+  if (vehicleCommander(state) === null) return false;
+  const anchor = vehicleAnchor(world, ship);
+  const type = contentIndex(ctx.content).vehicles.get(state.vehicleType);
+  const goal = snapVehicleTarget(world, ctx, terrain, ship, target);
+  if (anchor === null || type === undefined || goal === null) return false;
+  return sailsTo(world, ctx, terrain, type, terrain.nodeAtClamped(anchor.hx, anchor.hy), goal);
 }
 
 export function refuseMove(
@@ -646,8 +666,9 @@ export function startHeldDrive(
 
 /**
  * `goal`, or, when another vehicle has come to stand on it since it was chosen, the first node in ring
- * order around it this vehicle may stand on that is no house's doorway; `goal` itself when there is none,
- * and for a docking ship, whose goal is a node of its dock ring. Vehicles sent to one spot, such as
+ * order around it this vehicle may stand on that is no house's doorway; `goal` itself when there is none. A
+ * docking ship takes another node of its dock ring instead, once the other lies still ({@link otherBerth}).
+ * Vehicles sent to one spot, such as
  * traders' carts at one house, would otherwise give up behind the no-path note as soon as the first one
  * arrives (this build's choice: the original's vehicles set no blocked bit to give up on).
  */
@@ -659,11 +680,60 @@ export function freeGoal(
   goal: NodeId,
 ): NodeId {
   if (!otherVehicleCovers(world, ctx, terrain, vehicle, goal)) return goal;
-  if (world.get(vehicle, Vehicle).task === 'docks') return goal;
+  if (world.get(vehicle, Vehicle).task === 'docks')
+    return otherBerth(world, ctx, terrain, vehicle, goal) ?? goal;
   const doors = buildingDoorwayNodes(world, ctx, terrain);
   const taken = (node: NodeId): boolean =>
     doors.has(node) || otherVehicleCovers(world, ctx, terrain, vehicle, node);
   return snapVehicleTarget(world, ctx, terrain, vehicle, nodeOf(terrain, goal), { exclude: taken }) ?? goal;
+}
+
+/** The node of its dock ring that a docking ship moors at instead of `taken`, on which another vehicle has
+ *  come to lie: the farthest from it, clear of the hulls lying there where one is. Null when the ring has no
+ *  other, or while the other vehicle is only passing. */
+function otherBerth(
+  world: World,
+  ctx: ContentContext,
+  terrain: TerrainGraph,
+  ship: Entity,
+  taken: NodeId,
+): NodeId | null {
+  const { mooring, vehicleType } = world.get(ship, Vehicle);
+  const type = contentIndex(ctx.content).vehicles.get(vehicleType);
+  const anchor = vehicleAnchor(world, ship);
+  if (mooring === null || type === undefined || anchor === null) return null;
+  if (!lyingVehicleCovers(world, ctx, terrain, ship, taken)) return null;
+  const blocked = vehicleWalkBlocks(world, ctx, terrain, ship, type);
+  const here = terrain.nodeAtClamped(anchor.hx, anchor.hy);
+  const at = nodeOf(terrain, taken);
+  const ring = dockRing(world, ctx, terrain, ship, type, anchor, blocked)(mooring);
+  const farthest = (nodes: readonly NodeId[]): NodeId | null => {
+    let best: NodeId | null = null;
+    let most = 0;
+    for (const node of nodes) {
+      const away = hexDistance(nodeOf(terrain, node), at);
+      if (node === here || away <= most) continue;
+      best = node;
+      most = away;
+    }
+    return best;
+  };
+  return farthest(ring.clear) ?? farthest(ring.crowded);
+}
+
+/** Whether a vehicle other than `vehicle` that stands still covers `node` with its disc. */
+function lyingVehicleCovers(
+  world: World,
+  ctx: ContentContext,
+  terrain: TerrainGraph,
+  vehicle: Entity,
+  node: NodeId,
+): boolean {
+  for (const other of world.query(Vehicle, Position)) {
+    if (other === vehicle || world.has(other, VehicleDrive)) continue;
+    if (vehicleFootprintNodes(world, ctx.content, terrain, other).includes(node)) return true;
+  }
+  return false;
 }
 
 /** Whether a vehicle other than `vehicle` covers `node` with its disc, which the walk-block's exemption
@@ -685,9 +755,9 @@ function otherVehicleCovers(
  * vehicle closed, on the way to a goal no other vehicle took, is entered as it stands, as the original's
  * vehicles pass each other (`enter`, with no search). Otherwise the drive re-routes to its goal, moved
  * beside it when another vehicle now stands there ({@link freeGoal}): `rerouted` starts the fresh route
- * on the next tick, `none` gives up. A docking ship keeps its dock node, so while a vehicle under way
- * crosses that node it `waits` where it is instead of giving up on a goal the crossing frees again
- * (this build's choice: a fleet's ships cross each other's dock nodes on the way to their own).
+ * on the next tick, `none` gives up. A docking ship never moors on a node another vehicle covers: while one
+ * under way crosses its dock node it `waits` beside it instead of giving up on a goal the crossing frees
+ * again (this build's choice: a fleet's ships cross each other's dock nodes on the way to their own).
  */
 function rerouteAtBlock(
   world: World,
@@ -701,10 +771,12 @@ function rerouteAtBlock(
 ): 'enter' | 'rerouted' | 'waits' | 'none' {
   const aimedNode = terrain.nodeAtClamped(aimed.hx, aimed.hy);
   const goal = freeGoal(world, ctx, terrain, e, aimedNode);
-  const ground = vehicleGroundBlocks(world, ctx, terrain, e, type);
-  if (goal === aimedNode && !stepClosed(terrain, ground, vehicleTraversal(type), from, next)) return 'enter';
-  if (startVehicleDrive(world, ctx, terrain, e, goal)) return 'rerouted';
   const docking = world.get(e, Vehicle).task === 'docks';
+  const mooringOnto = docking && next === aimedNode && otherVehicleCovers(world, ctx, terrain, e, next);
+  const ground = vehicleGroundBlocks(world, ctx, terrain, e, type);
+  if (goal === aimedNode && !mooringOnto && !stepClosed(terrain, ground, vehicleTraversal(type), from, next))
+    return 'enter';
+  if (startVehicleDrive(world, ctx, terrain, e, goal)) return 'rerouted';
   return docking && movingVehicleCovers(world, ctx, terrain, e, goal) ? 'waits' : 'none';
 }
 
@@ -914,7 +986,8 @@ function routeAhead(world: World, vehicle: Entity): number {
  * around them exists and passes through them where none does: the original's parked vehicles set no
  * blocked bit, and going around is this build's preference, never a wall. The search that ignores
  * vehicles runs first, so an unreachable goal costs one search, and the one around them runs only when
- * that route enters another vehicle's cells.
+ * that route enters another vehicle's cells. A ship's route is led round them on the spot ({@link ledRound}),
+ * clear of the hulls lying there or else of their footprints.
  */
 export function vehicleRouteTo(
   world: World,
@@ -961,11 +1034,58 @@ export function vehicleRouteTo(
     ? seaRoutePastVehicles(world, ctx, terrain, type.logicSize, start, goal, pastVehicles)
     : findPath(terrain, start, goal, pastVehicles, undefined, traversal);
   if (blind === null) return null;
+  // Only a route clear of other vehicles is offered: the group joins one under their cells.
+  if (traversal === 'water') {
+    for (const over of open === blocked ? [open] : [open, blocked]) {
+      const led = ledRound(terrain, blind, over);
+      if (led === null) continue;
+      orders?.offer(group, led);
+      return laid(led, over);
+    }
+    return laid(blind, pastVehicles);
+  }
   const meetsVehicle = blind.some((node, i) => i > 0 && open.has(node));
   const around = meetsVehicle ? findPath(terrain, start, goal, open, undefined, traversal) : blind;
-  // Only a route clear of other vehicles is offered: the group joins one under their cells.
   if (around !== null) orders?.offer(group, around);
   return around === null ? laid(blind, pastVehicles) : laid(around, open);
+}
+
+/** The most nodes one detour of {@link ledRound} settles: a few dozen nodes round a hull, not another strait
+ *  across the sea. */
+const LED_ROUND_MAX_SETTLED = 4096;
+
+/** Water path `path` with each stretch `over` closes replaced by the way round it, or null where one has
+ *  none near by. */
+function ledRound(
+  terrain: TerrainGraph,
+  path: readonly NodeId[],
+  over: BlockOverlay,
+): readonly NodeId[] | null {
+  const led = path.slice(0, 1);
+  for (let i = 1; i < path.length; i++) {
+    const node = path[i] as NodeId;
+    if (!over.has(node)) {
+      led.push(node);
+      continue;
+    }
+    while (i < path.length && over.has(path[i] as NodeId)) i++;
+    const [from, to] = [led.at(-1), path[i]];
+    if (from === undefined || to === undefined) return null;
+    const round = findPathUntil(
+      terrain,
+      from,
+      to,
+      over,
+      undefined,
+      'water',
+      RACE_SLICE_EXPLORED,
+      false,
+      LED_ROUND_MAX_SETTLED,
+    );
+    if (round === null || round === 'aborted') return null;
+    led.push(...round.slice(1));
+  }
+  return led;
 }
 
 /** `path` as `ship` sails it over the water `blocked` leaves open: straight where it can, and coming about

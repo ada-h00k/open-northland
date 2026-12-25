@@ -89,7 +89,6 @@ export {
   VEHICLE_ATTACK_TICKS,
   VEHICLE_SHOT_CLIP_TICK,
   type VehicleDraw,
-  vehicleAfloat,
   vehicleLookFor,
 } from './vehicle.js';
 export type { VehicleBinding, VehicleLook, VehicleTribeLooks, VehicleYardSites } from './vehicle-bindings.js';

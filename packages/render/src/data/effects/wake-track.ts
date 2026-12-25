@@ -7,7 +7,7 @@ export interface WakePose {
 }
 
 /** How many ticks of a ship's track the water it stirred is laid along. */
-export const WAKE_TRACK_TICKS = 72;
+const WAKE_TRACK_TICKS = 72;
 
 /**
  * The last {@link WAKE_TRACK_TICKS} of a drawn ship's track, a pose a tick, so the water it pushed aside

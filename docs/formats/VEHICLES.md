@@ -418,10 +418,11 @@ observation of the drawn frames). Before each leg a ship looks nine legs along i
 would touch. It steers round one lying still or coming head on, to starboard first; it slows, and stops
 short of the other's way, for one ahead of it or crossing from starboard, and steers round that one too
 after a second and a half, stepping aside from where it stands if need be; and it holds its course for
-one crossing from port or coming up from astern. A route goes round ships lying still, and a goto whose
-water another ship lies on or is bound for ends on the nearest node clear of it, so a fleet sent to one
-spot lies there hull by hull. One exception keeps a narrow strait or a full harbour from jamming: a ship
-that has stood for six seconds, or already touches the other, pushes past.
+one crossing from port or coming up from astern. A route is led round the ships lying on it where there
+is a way near by, a docking ship whose place another took meanwhile moors farther round the same shore
+point, and a goto whose water another ship lies on or is bound for ends on the nearest node clear of it,
+so a fleet sent to one spot lies there hull by hull. One exception keeps a narrow strait or a full
+harbour from jamming: a ship that has stood for six seconds, or already touches the other, pushes past.
 Original behavior: every vehicle, a ship included, walks a column straight, as a human does: once the
 route is found, each SE+SW, SW+SE, NW+NE or NE+NW pair ending in its start's column, begun more than
 three map points (hex distance) from the goal, becomes one SOUTH or NORTH step that skips the row

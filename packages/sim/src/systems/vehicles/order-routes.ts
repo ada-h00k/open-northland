@@ -1,5 +1,6 @@
 import type { Entity } from '../../ecs/world.js';
 import type { BlockOverlay } from '../../nav/block-overlay.js';
+import type { HalfCellNode } from '../../nav/halfcell.js';
 import { joinCorridor } from '../../nav/pathfinding/index.js';
 import type { NodeId, TerrainGraph, Traversal } from '../../nav/terrain/index.js';
 import { GROUP_AREA_RADIUS_NODES, SHARED_ROUTE_MIN_NODES } from '../movement/group-routes.js';
@@ -18,13 +19,14 @@ interface OrderRoute {
  */
 export class VehicleOrderRoutes {
   private readonly routes: OrderRoute[] = [];
-  /** The vehicles of the group order being given whose own goto is still to come. */
-  private readonly awaited = new Set<Entity>();
+  /** The vehicles of the group order being given whose own goto is still to come, with where it sends each
+   *  and, once asked, whether it can go there. */
+  private readonly awaited = new Map<Entity, { readonly to: HalfCellNode; goes?: boolean }>();
 
   /** A group order sends `members` off, one after another. */
-  await(members: Iterable<Entity>): void {
+  await(members: Iterable<{ readonly entity: Entity; readonly x: number; readonly y: number }>): void {
     this.awaited.clear();
-    for (const member of members) this.awaited.add(member);
+    for (const { entity, x, y } of members) this.awaited.set(entity, { to: { hx: x, hy: y } });
   }
 
   /** The goto of `vehicle` is being given. */
@@ -32,9 +34,13 @@ export class VehicleOrderRoutes {
     this.awaited.delete(vehicle);
   }
 
-  /** Whether `vehicle` leaves for a goal of its own later in the group order being given. */
-  awaits(vehicle: Entity): boolean {
-    return this.awaited.has(vehicle);
+  /** Whether `vehicle` leaves for a goal of its own later in the group order being given, one `goes` says it
+   *  can reach. */
+  leaves(vehicle: Entity, goes: (to: HalfCellNode) => boolean): boolean {
+    const member = this.awaited.get(vehicle);
+    if (member === undefined) return false;
+    member.goes ??= goes(member.to);
+    return member.goes;
   }
 
   /** A route for `start` to `goal` joining a route of `group` offered this pass, or null to route alone. */

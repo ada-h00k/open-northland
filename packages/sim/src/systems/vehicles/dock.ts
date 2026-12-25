@@ -1,4 +1,4 @@
-import { hexDistanceBetween, type VehicleType } from '@open-northland/data';
+import { hexDistanceBetween } from '@open-northland/data';
 import type { AiOrderOrigin } from '../../components/ai/order.js';
 import { supersedeVehicleOrders, Vehicle, vehicleCommander } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
@@ -6,7 +6,7 @@ import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { BlockOverlay } from '../../nav/block-overlay.js';
 import { MAX_CLEARANCE_CLASS } from '../../nav/clearance.js';
-import { type HalfCellNode, hexagonRing, hexRingHx, hexRingHy, hexRingLength } from '../../nav/halfcell.js';
+import { type HalfCellNode, hexRingHx, hexRingHy, hexRingLength } from '../../nav/halfcell.js';
 import {
   NO_COMPONENT,
   NO_READMITTED,
@@ -20,6 +20,7 @@ import { vehicleClearance } from '../footprint/vehicle-clearance.js';
 import { recordAiOrder } from '../orders/ai-lifecycle.js';
 import { isShipVehicle } from '../readviews/vehicles.js';
 import { pinnedTraderAshore, turnToVehicle } from './crew.js';
+import { dockRing } from './dock-ring.js';
 import {
   crewInside,
   dropHeldGoal,
@@ -31,51 +32,12 @@ import {
   vehicleRouteTo,
   vehicleWalkBlocks,
 } from './movement.js';
-import { nearHulls } from './resting-hulls.js';
 import { type SeaRegions, seaRegions } from './sea-regions.js';
 
 // The dock order of docs/formats/VEHICLES.md "Ships and docking": a commanded ship boards its crew,
 // scans the hexagon ring of its door distance around the clicked shore point for a node of its own
 // water body it may lie at, sails there under the `docks` task with the click stored as its mooring
 // point, and moors on arrival (`movement.ts`). No port building is involved.
-
-/**
- * The nodes a ship may dock at for a point, in the original's ring order: the map points at exactly the
- * door distance from the point that lie in a part of the sea the ship can sail into, however far
- * (deviation: the original holds the dock to the goto's walk range), and are open under its walk-block,
- * which is the free-size class test plus the other vehicles' cells; with `giveWay`, also clear of the
- * other ships' resting hulls ({@link nearHulls}). The ship's own node qualifies as an in-place mooring.
- * The sea and the blocks are read once, for every point asked about.
- */
-function dockRing(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  vehicle: Entity,
-  type: VehicleType,
-  anchor: HalfCellNode,
-  giveWay = false,
-): (point: HalfCellNode) => NodeId[] {
-  const vector = type.passengerVector;
-  if (vector === undefined) return () => [];
-  const regions = seaRegions(world, ctx, terrain, type.logicSize);
-  const reach = regions.regionsFrom(terrain.nodeAt(anchor.hx, anchor.hy));
-  const blocked = vehicleWalkBlocks(world, ctx, terrain, vehicle, type);
-  const here = terrain.nodeAt(anchor.hx, anchor.hy);
-  const crowded = giveWay ? nearHulls(world, ctx, terrain, vehicle, type, 'docking') : NOT_CROWDED;
-  return (point) => {
-    const out: NodeId[] = [];
-    for (const { point: ring } of hexagonRing(point, vector.distance)) {
-      if (!terrain.inBounds(ring.hx, ring.hy)) continue;
-      const node = terrain.nodeAt(ring.hx, ring.hy);
-      if (!reach.includes(regions.regionOf(node)) || blocked.has(node)) continue;
-      if (node === here || !crowded(node)) out.push(node);
-    }
-    return out;
-  };
-}
-
-const NOT_CROWDED = (): boolean => false;
 
 /** A point a dock order takes and the dock node it sails to for it. */
 interface DockChoice {
@@ -84,7 +46,8 @@ interface DockChoice {
 }
 
 /** The first of `points` with a dock node that `sails` finds a route to, and that node: per point in
- *  {@link dockRing} order, `dock` tried first where it is one. The ship's own node needs no route. */
+ *  {@link dockRing} order, `dock` tried first where it is one, and the nodes clear of the other ships'
+ *  resting hulls before the rest, which `giveWay` leaves out. The ship's own node needs no route. */
 function firstDock(
   world: World,
   ctx: SystemContext,
@@ -103,10 +66,12 @@ function firstDock(
   // candidates in it are searched, instead of a sea-wide search per ring node out of reach. Other ships
   // are no wall, as a route passes through them where it cannot go around.
   let reached: Uint8Array | undefined;
-  const ringOf = dockRing(world, ctx, terrain, vehicle, type, anchor, giveWay);
+  const blocked = vehicleWalkBlocks(world, ctx, terrain, vehicle, type);
+  const ringOf = dockRing(world, ctx, terrain, vehicle, type, anchor, blocked);
   const named = dock !== null && terrain.inBounds(dock.hx, dock.hy) ? terrain.nodeAt(dock.hx, dock.hy) : null;
   for (const point of points) {
-    const ring = ringOf(point);
+    const { clear, crowded } = ringOf(point);
+    const ring = giveWay ? clear : [...clear, ...crowded];
     const candidates =
       named !== null && ring.includes(named) ? [named, ...ring.filter((n) => n !== named)] : ring;
     for (const node of candidates) {
@@ -159,7 +124,12 @@ export function docksReachedThrough(
   const type = contentIndex(ctx.content).vehicles.get(world.get(vehicle, Vehicle).vehicleType);
   if (anchor === null || type === undefined || !terrain.inBounds(anchor.hx, anchor.hy))
     return points.map(() => false);
-  const docks = points.map(dockRing(world, ctx, terrain, vehicle, type, anchor));
+  const open = vehicleWalkBlocks(world, ctx, terrain, vehicle, type);
+  const ringOf = dockRing(world, ctx, terrain, vehicle, type, anchor, open);
+  const docks = points.map((point) => {
+    const { clear, crowded } = ringOf(point);
+    return [...clear, ...crowded];
+  });
   const here = terrain.nodeAt(anchor.hx, anchor.hy);
   const blocked = vehicleGroundBlocks(world, ctx, terrain, vehicle, type);
   const joined = joinedWater(terrain, blocked, here, closed, docks.flat());

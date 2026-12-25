@@ -101,7 +101,7 @@ export function shipCourse(
 }
 
 /** Swing a live `helm`'s hull one tick toward `course`; returns how far off it the hull still lies. */
-export function swingHull(world: World, e: Entity, helm: ShipHelm, course: number): number {
+function swingHull(world: World, e: Entity, helm: ShipHelm, course: number): number {
   const lag = bearingTurn(helm.bearing, course);
   const off = Math.abs(lag);
   if (!settlesOnCourse(helm, course)) {

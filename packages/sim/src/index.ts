@@ -199,7 +199,7 @@ export {
   walkLegReach,
 } from './inspect/walk-legs.js';
 export { ClearanceField, MAX_CLEARANCE_CLASS } from './nav/clearance.js';
-export { BEARINGS_PER_POINT, bearingOf, bearingTurn, COMPASS_POINTS } from './nav/compass.js';
+export { COMPASS_POINTS } from './nav/compass.js';
 export { formationNodes, pairBySpace } from './nav/formation.js';
 export {
   cellAnchorNode,

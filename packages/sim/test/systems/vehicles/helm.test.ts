@@ -293,6 +293,43 @@ describe('ships giving way', () => {
     expect(anchorOf(s, second)).toEqual(node(59, 60));
   });
 
+  it('keep clear of a ship of their group order that cannot go where it is sent', () => {
+    const s = simOn(seaMap((_row, col) => col < 34));
+    const [first, second] = [crewedShip(s, node(41, 60)), crewedShip(s, node(50, 60))];
+    s.enqueue(
+      playerCommand(P0, {
+        kind: 'moveVehicleGroup',
+        members: [
+          { entity: first, x: 50, y: 60 },
+          { entity: second, x: 90, y: 60 },
+        ],
+      }),
+    );
+    sailOut(s, [first, second]);
+    expect(anchorOf(s, second)).toEqual(node(50, 60));
+    expect(touching(s, [first, second])).toBe(false);
+  });
+
+  it('moor apart when two are sent to one shore', () => {
+    const s = simOn(seaMap());
+    const shore = node(3, 60);
+    const pair = [node(35, 50), node(35, 70)].map((at) => crewedShip(s, at, WEST));
+    for (const ship of pair)
+      s.enqueue(playerCommand(P0, { kind: 'dockVehicle', vehicle: ship, x: shore.hx, y: shore.hy }));
+    sailOut(s, pair);
+    for (const ship of pair) expect(s.world.get(ship, Vehicle).moored).toBe(true);
+    expect(anchorOf(s, pair[0] as Entity)).not.toEqual(anchorOf(s, pair[1] as Entity));
+  });
+
+  it('sail through a strait a lying ship closes without searching the whole sea', () => {
+    const s = simOn(seaMap((row, col) => (col !== 30 && col !== 31) || Math.abs(row - 30) <= 3));
+    crewedShip(s, node(61, 60), 0);
+    const ship = crewedShip(s, node(30, 60));
+    order(s, ship, node(95, 60));
+    sailOut(s, [ship]);
+    expect(anchorOf(s, ship)).toEqual(node(95, 60));
+  });
+
   it('sail on past the points of a round, though another ship is bound for the same one', () => {
     const ROUND = [node(40, 40), node(80, 40), node(80, 80), node(40, 80)];
     const ROUND_TICKS = 1000;

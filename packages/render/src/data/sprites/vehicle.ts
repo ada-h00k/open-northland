@@ -87,7 +87,7 @@ function vehicleMovingRef(look: VehicleLook, item: DrawItem): SpriteFrameRef {
 /** Whether a vehicle is a ship out at sea, and whether under way; a moored ship lies at the shore. */
 export type VehicleAfloat = 'none' | 'atSea' | 'sailing';
 
-export function vehicleAfloat(look: VehicleLook, item: DrawItem): VehicleAfloat {
+function vehicleAfloat(look: VehicleLook, item: DrawItem): VehicleAfloat {
   if (look.afloat !== true || item.moored === true) return 'none';
   const attacking = item.task === 'attacks' && look.attack !== undefined;
   return item.state === 'moving' && !attacking ? 'sailing' : 'atSea';

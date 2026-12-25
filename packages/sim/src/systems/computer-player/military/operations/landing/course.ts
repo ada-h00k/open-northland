@@ -6,14 +6,16 @@ import {
   Vehicle,
 } from '../../../../../components/index.js';
 import type { Entity } from '../../../../../ecs/world.js';
-import { type HalfCellNode, nodeManhattan } from '../../../../../nav/halfcell.js';
+import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../../nav/terrain/index.js';
+import { vehicleAnchor } from '../../../../footprint/index.js';
 import {
   dockRoute,
   docksReachedThrough,
   type MooringSpots,
   mooringSpotsOf,
 } from '../../../../vehicles/dock.js';
+import { straightSteps } from '../../../../vehicles/sea-course.js';
 import { minutesToTicks } from '../../../game-phase.js';
 import { shorePoints } from '../../../sea-route.js';
 import type { OperationEnv } from '../lifecycle.js';
@@ -86,9 +88,9 @@ const SHORES_PER_SHIP = 2;
 /**
  * Each crew's shore of `shores`, nearest first, among those its fleet reaches through water outside the
  * reach of every tower and shelter the seat believes stands on any land ({@link fireMaskOf}), judged by one
- * flood from the first ship ({@link docksReachedThrough}): the first one no other crew took, else its share
- * of them. Null when the fleet reaches none that way or no course checked is clear ({@link clearCourses}),
- * and null for every land after the first `judge` saw this decision: the landing tries another land on a
+ * flood from the first ship ({@link docksReachedThrough}), one its own course reaches clear
+ * ({@link clearCourses}). Null when the fleet reaches none that way or no course checked is clear, and
+ * null for every land after the first `judge` saw this decision: the landing tries another land on a
  * later decision. Approximation: the fleet's ships moor side by side at home, so the first ship's water
  * stands for theirs. Authored: observed on arabskie_wyspy_wolna_gra_mieszana, fleets sailing past coastal
  * towers lost most hulls before they reached the shore, and ships sank on their way home past a tower
@@ -153,16 +155,18 @@ export interface CourseJudge {
   judged: boolean;
 }
 
-/** The most crews of a landing whose dock course {@link clearCourses} checks, and the most shores it tries
- *  for each, a route search apiece. */
-const COURSE_CHECKS = 3;
-const COURSE_SHORES = 3;
+/** The most dock courses {@link clearCourses} checks for one landing, a route search each. */
+const COURSE_CHECKS = 5;
+/** The most of them one crew takes. */
+const SHORES_TRIED = 2;
 
 /**
- * A shore of `open` for each crew that the course its dock order would sail there ({@link dockRoute}) passes
- * `closed` nowhere: its own, else the first other one of {@link COURSE_SHORES} tried. A crew that finds none,
- * or one past the first {@link COURSE_CHECKS}, shares the shore of a crew whose course was clear. Null when
- * no checked course is clear.
+ * A shore of `open` for each crew, by the course its dock order would sail there ({@link dockRoute}), which
+ * may pass `closed` nowhere: the shore nearest its ship that no crew holds, of those nearest the landing's
+ * goal, so courses cross little. Only shores whose straight way there is clear are tried, since a ship sails
+ * open water straight, and where there is none the first shore alone. A crew left without one when the
+ * {@link COURSE_CHECKS} are spent shares the shore of a crew whose course was clear, the least shared one it
+ * has a clear straight way to. Null when no checked course is clear.
  */
 function clearCourses(
   env: OperationEnv,
@@ -171,21 +175,49 @@ function clearCourses(
   closed: (node: NodeId) => boolean,
 ): HalfCellNode[] | null {
   const { world, ctx, terrain } = env;
-  const sailsClear = (ship: Entity, shore: HalfCellNode): boolean =>
-    dockRoute(world, ctx, terrain, ship, shore)?.every(
-      (at) => !closed(terrain.nodeAtClamped(at.hx, at.hy)),
-    ) ?? false;
-  const found = crews.map((crew, i) => {
-    if (i >= COURSE_CHECKS) return undefined;
-    const own = open[i % open.length];
-    const tried = open.filter((shore) => shore !== own).slice(0, COURSE_SHORES - 1);
-    return [...(own === undefined ? [] : [own]), ...tried].find((shore) => sailsClear(crew.ship, shore));
+  const passesFire = (at: HalfCellNode): boolean => closed(terrain.nodeAtClamped(at.hx, at.hy));
+  const straightClear = (ship: Entity, shore: HalfCellNode): boolean => {
+    const from = vehicleAnchor(world, ship);
+    return from !== null && !straightSteps(from, shore).some(passesFire);
+  };
+  const away = (ship: Entity, shore: HalfCellNode): number => {
+    const from = vehicleAnchor(world, ship);
+    return from === null ? 0 : hexDistance(from, shore);
+  };
+  let checks = COURSE_CHECKS;
+  const sailsClear = (ship: Entity, shore: HalfCellNode): boolean => {
+    if (checks <= 0) return false;
+    checks--;
+    const route = dockRoute(world, ctx, terrain, ship, shore);
+    return route !== null && !route.some(passesFire);
+  };
+  const found: (HalfCellNode | undefined)[] = [];
+  const shares = new Map<HalfCellNode, number>();
+  crews.forEach(({ ship }, i) => {
+    if (checks <= 0) return;
+    const byNearness = (shores: readonly HalfCellNode[]): HalfCellNode[] =>
+      shores.filter((shore) => !shares.has(shore)).sort((a, b) => away(ship, a) - away(ship, b));
+    const inTurn = [...byNearness(open.slice(0, crews.length)), ...byNearness(open.slice(crews.length))];
+    const likely = inTurn.filter((shore) => straightClear(ship, shore));
+    const tried = likely.length > 0 ? likely.slice(0, SHORES_TRIED) : inTurn.slice(0, 1);
+    const shore = tried.find((candidate) => sailsClear(ship, candidate));
+    if (shore === undefined) return;
+    found[i] = shore;
+    shares.set(shore, 1);
   });
-  const safe = found.filter((shore) => shore !== undefined);
+  const safe = [...shares.keys()];
   const [first] = safe;
   if (first === undefined) return null;
-  let next = 0;
-  return found.map((shore) => shore ?? safe[next++ % safe.length] ?? first);
+  return crews.map(({ ship }, i) => {
+    const own = found[i];
+    if (own !== undefined) return own;
+    const near = safe.filter((shore) => straightClear(ship, shore));
+    let least = near[0] ?? first;
+    for (const shore of near.length > 0 ? near : safe)
+      if ((shares.get(shore) ?? 0) < (shares.get(least) ?? 0)) least = shore;
+    shares.set(least, (shares.get(least) ?? 0) + 1);
+    return least;
+  });
 }
 
 const UNDER_FIRE = 1;

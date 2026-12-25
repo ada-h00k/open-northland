@@ -528,7 +528,6 @@ export {
   SHIP_SWING_MAX,
   stockVehicleGoods,
   VEHICLE_TARGET_SNAP_RADIUS,
-  VEHICLE_TURN_TICKS_PER_DIRECTION,
   vehicleMovePeriod,
 } from './vehicles/index.js';
 export { VEHICLE_CARGO_SPILL_RADIUS } from './vehicles/remove.js';
