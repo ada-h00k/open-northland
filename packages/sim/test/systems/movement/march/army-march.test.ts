@@ -1,9 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { PathFollow, PathRoute, PlayerOrder, Position } from '../../../../src/components/index.js';
+import {
+  AttackOrder,
+  Engagement,
+  engagementRecord,
+  Owner,
+  PathFollow,
+  PathRequest,
+  PathRoute,
+  PlayerOrder,
+  Position,
+} from '../../../../src/components/index.js';
+import { Rng } from '../../../../src/core/rng.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { DEFAULT_NODE_ROUGHNESS, playerCommand, type Simulation } from '../../../../src/index.js';
+import {
+  DEFAULT_NODE_ROUGHNESS,
+  playerCommand,
+  positionOfNode,
+  type Simulation,
+} from '../../../../src/index.js';
 import type { NodeId } from '../../../../src/nav/terrain/index.js';
-import { blockOf, field, nodeOf, orderShift, P0, soldierAt, terrainOf } from './support.js';
+import { drainPathRequests } from '../../../../src/systems/index.js';
+import { ctxOf } from '../../../fixtures/context.js';
+import { settlerAt } from '../../../fixtures/settler.js';
+import { blockOf, field, nodeOf, orderShift, P0, P1, soldierAt, terrainOf } from './support.js';
 
 const WIDTH = 140;
 const HEIGHT = 48;
@@ -12,6 +31,7 @@ const COLUMNS = 6;
 const START_X = 8;
 const START_Y = 20;
 const SHIFT = 110;
+const CIVILIAN = 1;
 /** The ground step of a rested soldier over grass, in ticks. */
 const STEP_TICKS = 8;
 
@@ -26,6 +46,10 @@ function rowsAt(sim: Simulation, army: readonly Entity[], x: number): number[] {
 
 const walking = (sim: Simulation, army: readonly Entity[]): Entity[] =>
   army.filter((e) => sim.world.has(e, PathFollow));
+
+/** The nodes the routes of `men` end on. */
+const endsOf = (sim: Simulation, men: readonly Entity[]): Set<NodeId | undefined> =>
+  new Set(men.map((e) => sim.world.get(e, PathRoute).nodes.at(-1)));
 
 describe('an army ordered off together', () => {
   it('marches several abreast over open ground, no lane crossing another', () => {
@@ -120,6 +144,76 @@ describe('an army ordered off together', () => {
     expect(new Set(rowsAt(sim, south, BANK.x + 10)).size).toBeGreaterThanOrEqual(3);
   });
 
+  it('sends over a far bridge only those whose place lies across the river', () => {
+    const RIVER = { from: 50, to: 51 };
+    const BRIDGE_X = 110;
+    const sim = field(
+      160,
+      110,
+      (x, y) => y >= RIVER.from && y <= RIVER.to && (x < BRIDGE_X || x > BRIDGE_X + 6),
+    );
+    const UP = 6;
+    const line = Array.from({ length: 30 }, (_, i) => 24 + 2 * i).filter(
+      (y) => ![y, y - UP].some((row) => row >= RIVER.from && row <= RIVER.to),
+    );
+    const men = line.map((y) => soldierAt(sim, 20, y));
+    orderShift(sim, men, 30, -UP);
+    sim.step();
+    const crossing = line.filter((y) => y > RIVER.to && y - UP < RIVER.from).length;
+    const far = men.filter((e) => sim.world.get(e, PathRoute).nodes.length > BRIDGE_X - 20);
+    expect(crossing).toBeGreaterThan(0);
+    expect(far).toHaveLength(crossing);
+  });
+
+  it('sends nobody through an enemy standing on the node one of its men sets out from', () => {
+    const GAP = { x: 30, y: 20 };
+    const sim = field(WIDTH, HEIGHT, (x, y) => (x === GAP.x || x === GAP.x + 1) && y !== GAP.y);
+    soldierAt(sim, GAP.x, GAP.y, P1);
+    const [within, behind, past] = [GAP.x, GAP.x - 4, GAP.x + 4].map((x) => soldierAt(sim, x, GAP.y));
+    const men = [within, behind, past] as Entity[];
+    const members = men.map((entity, i) => ({ entity, x: 80, y: 18 + 2 * i }));
+    sim.enqueue(playerCommand(P0, { kind: 'moveUnitGroup', members }));
+    sim.step();
+    expect(men.map((e) => sim.world.has(e, PathFollow))).toEqual([true, false, true]);
+  });
+
+  it('gives the men of two bands sent to one node a place each', () => {
+    const sim = field(WIDTH, HEIGHT);
+    const men = [...blockOf(sim, 12, 4, 8, 20), ...blockOf(sim, 12, 4, 116, 20)];
+    const members = men.map((entity) => ({ entity, x: 66, y: 24 }));
+    sim.enqueue(playerCommand(P0, { kind: 'moveUnitGroup', members }));
+    sim.step();
+    expect(endsOf(sim, men).size).toBe(men.length);
+  });
+
+  it('gives the rest a place each when the man in their middle is shut in', () => {
+    const GAP = { x: 30, y: 20 };
+    const sim = field(WIDTH, HEIGHT, (x, y) => x === GAP.x && y !== GAP.y);
+    soldierAt(sim, GAP.x, GAP.y, P1);
+    const shutIn = blockOf(sim, 5, 1, GAP.x - 2, GAP.y - 4);
+    const free = blockOf(sim, 4, 1, GAP.x + 4, GAP.y - 3);
+    const members = [...shutIn, ...free].map((entity) => ({ entity, x: 90, y: 20 }));
+    sim.enqueue(playerCommand(P0, { kind: 'moveUnitGroup', members }));
+    sim.step();
+    expect(walking(sim, shutIn)).toEqual([]);
+    expect(endsOf(sim, free).size).toBe(free.length);
+  });
+
+  it('walks nobody back over a node he has passed', () => {
+    const SCATTERED_ROCKS = 0.2;
+    const rng = new Rng(2);
+    const rocks = Array.from({ length: WIDTH * HEIGHT }, () => rng.int(100) < 100 * SCATTERED_ROCKS);
+    const inClear = (x: number): boolean => x < 20;
+    const sim = field(WIDTH, HEIGHT, (x, y) => !inClear(x) && rocks[y * WIDTH + x] === true);
+    const army = blockOf(sim, MEN, COLUMNS, START_X, 10);
+    orderShift(sim, army, 60);
+    sim.step();
+    for (const e of walking(sim, army)) {
+      const { nodes } = sim.world.get(e, PathRoute);
+      expect(new Set(nodes).size).toBe(nodes.length);
+    }
+  });
+
   it('puts men sent to one node round it, one to a node', () => {
     const sim = field(WIDTH, HEIGHT);
     const army = blockOf(sim, MEN, COLUMNS, START_X, START_Y);
@@ -152,6 +246,38 @@ describe('an army ordered off together', () => {
     expect(middle.every((node) => terrain.yOf(node) !== 24)).toBe(true);
     // Beside it, not a way round: no longer than a few steps more.
     expect(route.length).toBeLessThanOrEqual(SHIFT + 5);
+  });
+});
+
+describe('the search budget of a tick', () => {
+  it('serves other walks beside a march whose own search is long', () => {
+    const TINY_BUDGET = 4;
+    const sim = field(WIDTH, HEIGHT);
+    const target = soldierAt(sim, 60, 20, P1);
+    const men = [soldierAt(sim, 26, 20), soldierAt(sim, 26, 22)];
+    const civilian = settlerAt(sim, { jobType: CIVILIAN, position: positionOfNode(5, 5) });
+    sim.world.add(civilian, Owner, { player: P0 });
+    const terrain = terrainOf(sim);
+    men.forEach((e, i) => {
+      const y = 20 + 2 * i;
+      sim.world.add(e, AttackOrder, { target });
+      sim.world.add(e, Engagement, engagementRecord(0, target));
+      sim.world.add(e, PathRequest, {
+        start: terrain.nodeAt(26, y),
+        goal: terrain.nodeAt(38, y),
+        failed: false,
+      });
+    });
+    sim.world.add(civilian, PathRequest, {
+      start: terrain.nodeAt(5, 5),
+      goal: terrain.nodeAt(9, 5),
+      failed: false,
+    });
+    const everybody = [...men, civilian];
+    const waiting = (): number => everybody.filter((e) => sim.world.has(e, PathRequest)).length;
+    for (let pass = 0; pass < everybody.length; pass++)
+      drainPathRequests(sim.world, ctxOf(sim), terrain, TINY_BUDGET);
+    expect(waiting()).toBe(0);
   });
 });
 

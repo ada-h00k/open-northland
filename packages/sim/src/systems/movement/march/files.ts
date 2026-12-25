@@ -1,6 +1,7 @@
 import { intSqrt } from '../../../core/fixed.js';
+import { HALF_ROW_PX } from '../../../nav/node-circle.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
-import { FILE_PX, pixelLength, pixelX, pixelY, ROW_PX } from './strip.js';
+import { FILE_PX, pixelLength, pixelX, pixelY } from './strip.js';
 
 /** One man of a march: where he starts and the place he was sent to. */
 export interface Marcher<K extends number = number> {
@@ -16,7 +17,7 @@ export interface MarchFile<K extends number = number> {
   readonly farthest: NodeId;
 }
 
-/** How many guide nodes the heading at either end of a march is read over. */
+/** How many guide nodes the heading at either end of a march is read over. Authored. */
 const END_HEADING_NODES = 14;
 
 /** A heading in pixels. */
@@ -44,13 +45,7 @@ export function marchFiles<K extends number>(
   marchers: readonly Marcher<K>[],
   interchangeable: boolean,
 ): MarchFile<K>[] {
-  const last = guide.length - 1;
-  const leaving = headingOf(terrain, nodeOf(guide, 0), nodeOf(guide, Math.min(last, END_HEADING_NODES)));
-  const arriving = headingOf(
-    terrain,
-    nodeOf(guide, Math.max(0, last - END_HEADING_NODES)),
-    nodeOf(guide, last),
-  );
+  const { leaving, arriving } = endHeadings(terrain, guide);
   const men = acrossHeading(
     terrain,
     marchers.map((m) => m.start),
@@ -68,7 +63,7 @@ export function marchFiles<K extends number>(
   const crowd = 2 * new Set(marchers.map((m) => m.goal)).size < marchers.length;
   const count = fileCount(marchers.length, breadth, crowd);
   const spread = (places.at(-1)?.across ?? 0) - (places[0]?.across ?? 0);
-  const inLine = spread < pixelLength(arriving.x, arriving.y) * ROW_PX;
+  const inLine = spread < pixelLength(arriving.x, arriving.y) * HALF_ROW_PX;
   const sizes = crowd || inLine ? evenSizes(marchers.length, count) : fileSizes(places, count);
   const ownPlaces: Placed[] = [];
   if (interchangeable && inLine) {
@@ -98,6 +93,24 @@ export function marchFiles<K extends number>(
     first += size;
   }
   return files;
+}
+
+/** Whether `guide` arrives heading back the way it left, as round the end of a wall or over a bridge. */
+export function turnsBack(terrain: TerrainGraph, guide: readonly NodeId[]): boolean {
+  const { leaving, arriving } = endHeadings(terrain, guide);
+  return leaving.x * arriving.x + leaving.y * arriving.y < 0;
+}
+
+/** The headings `guide` leaves and arrives with. */
+function endHeadings(
+  terrain: TerrainGraph,
+  guide: readonly NodeId[],
+): { leaving: Heading; arriving: Heading } {
+  const last = guide.length - 1;
+  return {
+    leaving: headingOf(terrain, nodeOf(guide, 0), nodeOf(guide, Math.min(last, END_HEADING_NODES))),
+    arriving: headingOf(terrain, nodeOf(guide, Math.max(0, last - END_HEADING_NODES)), nodeOf(guide, last)),
+  };
 }
 
 /** The farthest along first. */
@@ -172,10 +185,12 @@ function joinThinFlanks(sizes: number[], men: number): void {
  *  filing off in a line. A `crowd`, sent to a few places it cannot stand on together, says nothing of its
  *  order by them and goes in a body. Authored. */
 function fileCount(men: number, breadth: number, crowd: boolean): number {
-  const root = intSqrt(men - 1) + 1;
-  const least = crowd ? Math.trunc((root * 2) / 3) : Math.max(2, Math.trunc(root / 3));
+  // The files of a band as many men deep as broad: a crowd walks at least two thirds of them abreast, any
+  // other band at least a third and at most two more.
+  const square = intSqrt(men - 1) + 1;
+  const least = crowd ? Math.trunc((square * 2) / 3) : Math.max(2, Math.trunc(square / 3));
   const beside = Math.trunc((breadth + FILE_PX / 2) / FILE_PX) + 1;
-  return Math.max(1, Math.min(men, Math.max(least, Math.min(root + 2, beside))));
+  return Math.max(1, Math.min(men, Math.max(least, Math.min(square + 2, beside))));
 }
 
 function nodeOf(guide: readonly NodeId[], index: number): NodeId {

@@ -31,7 +31,8 @@ import { isValidNodeId } from '../spatial/nodes.js';
 import { type ChaseAsk, chasedUnitNode } from './chase-route.js';
 import type { LiveBand } from './group-routes.js';
 import { liveBandKey, liveBandRoutes } from './live-band-routes.js';
-import { layMarches, MarchingMates } from './march/parties.js';
+import { MarchingMates } from './march/mates.js';
+import { layMarches } from './march/parties.js';
 import { MARCH_MIN_NODES } from './march/plan.js';
 import { dropPath, restartLeg } from './nav-state.js';
 import { NO_PLAYER, pathDrainOf } from './path-drain.js';
@@ -69,7 +70,7 @@ export const pathfindingSystem: System = (world, ctx) => {
 /**
  * The request-serving pass with an explicit `nodeBudget`, so a test can exercise the budget cut. The
  * budget is checked before each request and the overshooting one still completes, so a tick always
- * serves at least one pending request.
+ * serves at least one pending request. What laying out marches costs is not counted.
  */
 export function drainPathRequests(
   world: World,
@@ -83,6 +84,9 @@ export function drainPathRequests(
   const drain = pathDrainOf(world, ctx, terrain);
   const { spent, claimedStandIns } = drain;
   const marches = layMarches(world, ctx, terrain, drain, requests);
+  // The marches' own searches stay out of the budget: a guide that used it up, on a march that dealt nobody a
+  // way, would hold every request back and be searched for again next tick.
+  const laid = spent.explored;
   let mates: MarchingMates | undefined;
   for (let i = 0; i < requests.length; i++) {
     const e = requests[i] as Entity;
@@ -91,7 +95,7 @@ export function drainPathRequests(
     const playerOrdered = world.has(e, PlayerOrder);
     const planned = marches.get(e);
     const lane = planned?.path ?? null;
-    const overBudget = spent.explored >= nodeBudget;
+    const overBudget = spent.explored - laid >= nodeBudget;
     if (overBudget && !playerOrdered && lane === null) continue;
     drain.goalSlice = overBudget ? OVER_BUDGET_GOAL_SLICE_EXPLORED : RACE_SLICE_EXPLORED;
     const req = world.get(e, PathRequest);

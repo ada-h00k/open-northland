@@ -1,28 +1,15 @@
-import type { ContentSet } from '@open-northland/data';
-import {
-  AttackOrder,
-  Engagement,
-  Owner,
-  PathFollow,
-  PathRequest,
-  PathRoute,
-  PlayerOrder,
-  Position,
-  RouteMarch,
-} from '../../../components/index.js';
+import { AttackOrder, Engagement, PathRequest, PlayerOrder, RouteMarch } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { BlockOverlay } from '../../../nav/block-overlay.js';
-import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { isValidNodeId } from '../../spatial/nodes.js';
-import { hasBodyCollision } from '../collision/owned-fighters.js';
 import { NO_PLAYER, type PathDrain } from '../path-drain.js';
 import { type Crowd, freePlace, type RouteAsk, routeAskOf } from '../route-ask.js';
-import { gathered, START_SQUARE_NODES } from './bands.js';
+import { nearGroups, START_SQUARE_NODES } from './bands.js';
 import type { Marcher } from './files.js';
-import { bandOf, isMarching } from './marching.js';
-import { type MateWalk, middleMan, type PlannedMarch } from './plan.js';
+import { bandOf } from './marching.js';
+import { MARCH_MIN_NODES, middleMan, type PlannedMarch } from './plan.js';
 
 /** A man's part in his band's march: the place dealt to him, the ordered node it stands for, and his route
  *  there, null when he has to find one himself. */
@@ -59,7 +46,9 @@ export function layMarches(
     const req = world.get(e, PathRequest);
     if (req.failed || req.grind || req.retainRoute) continue;
     const ask = routeAskOf(world, ctx, terrain, drain, e, req);
-    if (ask.traversal !== 'land' || ask.player === undefined || ask.chases === walks) continue;
+    // Soldiers alone march: a civilian walks through others and needs no lane. A chase kept from an ordered walk
+    // asks for itself.
+    if (ask.bodies === null || ask.player === undefined || ask.chases === walks) continue;
     if (!isValidNodeId(terrain, ask.start) || !isValidNodeId(terrain, ask.goal)) continue;
     // One the structures cut off is refused alone; an attack-move breaks through them.
     if (!ask.attackMoves && drain.sealedApart(ask.start, ask.goal)) continue;
@@ -106,7 +95,7 @@ function marchParties(world: World, terrain: TerrainGraph, asks: readonly RouteA
 function near(terrain: TerrainGraph, asks: readonly RouteAsk[], end: 'start' | 'goal'): RouteAsk[][] {
   const edge = end === 'start' ? START_SQUARE_NODES : PLACE_SQUARE_NODES;
   const nodes = asks.map((ask) => ask[end]);
-  return gathered(terrain, nodes, edge).map((group) => group.map((i) => asks[i] as RouteAsk));
+  return nearGroups(terrain, nodes, edge).map((group) => group.map((i) => asks[i] as RouteAsk));
 }
 
 /** Deal `party` places apart from one another and lay their ways into `ways`. */
@@ -135,28 +124,52 @@ function layMarch(
     askedAt.set(place, ask.goal);
     return { key: ask.e, start: ask.start, goal: place };
   });
+  const deal = (e: Entity, goal: NodeId, path: NodeId[] | null): void => {
+    ways.set(e, { path, goal, asked: askedAt.get(goal) ?? goal });
+    // Chasers meet at one node and find their own places round it.
+    if (!first.chases) claimedStandIns.add(goal);
+  };
   drain.refreshGroup();
   // The men a guide leaves behind, on the far bank of a river say, set out on a guide of their own.
-  for (let left = men; left.length > 1; left = left.filter((man) => !ways.has(man.key))) {
-    const plans = planAlongGuide(terrain, drain, first, left, interchangeable);
-    if (plans === null || plans.size === 0) return;
-    for (const [e, { path, goal }] of plans) {
-      const asked = askedAt.get(goal) ?? goal;
-      ways.set(e, { path, goal, asked });
-      if (goal !== asked) claimedStandIns.add(goal);
+  let unshared = 0;
+  let left = men;
+  while (left.length > 1) {
+    const way = planAlongGuide(terrain, drain, first, left, interchangeable);
+    if (way === null) return;
+    const { middle, guide, plans } = way;
+    for (const [e, { path, goal }] of plans) deal(e, goal, path);
+    if (plans.size === 0) {
+      if ((guide !== null && guide.length < MARCH_MIN_NODES) || ++unshared > UNSHARED_GUIDES_MAX) {
+        // Everybody finds his own way to the place dealt to him.
+        for (const { key, goal } of left) deal(key, goal, null);
+        return;
+      }
+      if (guide !== null) deal(middle.key, middle.goal, guide);
     }
+    left = left.filter((man) => man !== middle && !ways.has(man.key));
   }
 }
 
-/** Ways for `men`, who route over the ground of `ask`, along the way of their middle man; null when he has
- *  none. */
+/** Middle men a party tries whose way is theirs alone or who have none, after which the men left find their
+ *  own ways. Authored: a cost guard. */
+const UNSHARED_GUIDES_MAX = 3;
+
+/** The way of a party's middle man, null when he is cut off, and the ways planned along it. */
+interface GuidedMarch {
+  readonly middle: Marcher<Entity>;
+  readonly guide: NodeId[] | null;
+  readonly plans: ReadonlyMap<Entity, PlannedMarch>;
+}
+
+/** Ways for `men`, who route over the ground of `ask`, along the way of their middle man; null when they have
+ *  no middle man. */
 function planAlongGuide(
   terrain: TerrainGraph,
   drain: PathDrain,
   ask: RouteAsk,
   men: readonly Marcher<Entity>[],
   interchangeable: boolean,
-): ReadonlyMap<Entity, PlannedMarch> | null {
+): GuidedMarch | null {
   const { structures, bodies, searched, attackMoves, player = NO_PLAYER } = ask;
   const middle = middleMan(terrain, men);
   if (middle === undefined) return null;
@@ -172,64 +185,8 @@ function planAlongGuide(
       guide = guideUnder(through);
     }
   }
-  if (guide === null) return null;
+  if (guide === null) return { middle, guide, plans: new Map() };
   const occupied = bodies === null ? undefined : drain.occupied(structures);
-  return drain.marchPlanner().plan(guide, blocked, occupied, men, interchangeable, drain.spent);
-}
-
-/** How far off, in nodes either way, a mate may be and still come to walk beside a man setting out. Authored:
- *  a cost guard past the depth of a large band. */
-const MATE_REACH_NODES = 48;
-
-interface MarchingMate extends MateWalk {
-  readonly hx: number;
-  readonly hy: number;
-}
-
-/**
- * The soldiers already on the march when a routing pass begins, whom a man setting out in it walks beside. The
- * men routed in the pass itself are left out: they have their lanes, and a crowd routed one by one would
- * otherwise weigh every pair of its men. Each player's are gathered once a pass.
- */
-export class MarchingMates {
-  private readonly asking: ReadonlySet<Entity>;
-  private readonly byPlayer = new Map<number, readonly MarchingMate[]>();
-
-  constructor(
-    private readonly world: World,
-    private readonly content: ContentSet,
-    requests: readonly Entity[],
-  ) {
-    this.asking = new Set(requests);
-  }
-
-  /** The walks of `player`'s soldiers attackMoves near `e`, in no particular order. */
-  near(e: Entity, player: number): MateWalk[] {
-    const here = this.world.get(e, Position);
-    const hx = nodeHxOfPosition(here.x, here.y);
-    const hy = nodeHyOfPosition(here.x, here.y);
-    return this.of(player).filter(
-      (mate) => Math.abs(mate.hx - hx) <= MATE_REACH_NODES && Math.abs(mate.hy - hy) <= MATE_REACH_NODES,
-    );
-  }
-
-  private of(player: number): readonly MarchingMate[] {
-    const held = this.byPlayer.get(player);
-    if (held !== undefined) return held;
-    const { world, content } = this;
-    const mates: MarchingMate[] = [];
-    for (const e of world.query(PlayerOrder, PathFollow, PathRoute, Position)) {
-      if (this.asking.has(e) || world.tryGet(e, Owner)?.player !== player) continue;
-      if (!isMarching(world, e) || !hasBodyCollision(world, content, e)) continue;
-      const p = world.get(e, Position);
-      mates.push({
-        hx: nodeHxOfPosition(p.x, p.y),
-        hy: nodeHyOfPosition(p.x, p.y),
-        stops: world.get(e, PathRoute).nodes,
-        next: world.get(e, PathFollow).index,
-      });
-    }
-    this.byPlayer.set(player, mates);
-    return mates;
-  }
+  const plans = drain.marchPlanner().plan(guide, blocked, occupied, men, interchangeable, drain.spent);
+  return { middle, guide, plans };
 }

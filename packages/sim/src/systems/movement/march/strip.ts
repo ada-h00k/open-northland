@@ -1,14 +1,13 @@
 import { HEX_EDGE, HEX_EDGE_COUNT, oppositeHexEdge } from '@open-northland/data';
 import type { BlockOverlay } from '../../../nav/block-overlay.js';
+import { HALF_ROW_PX, NODE_STEP_PX } from '../../../nav/node-circle.js';
 import { NO_READMITTED, type NodeId, StepGate, type TerrainGraph } from '../../../nav/terrain/index.js';
 
-/** The lattice's pitch in screen pixels: a node east, an odd row's shift, a row down (`nav/world-metric.ts`). */
-const NODE_PX = 34;
-const ODD_ROW_PX = 17;
-export const ROW_PX = 19;
+/** An odd row's shift to the east, in pixels. */
+const ODD_ROW_PX = NODE_STEP_PX / 2;
 
 /** The breadth one file walks in, in pixels: the two rows between the ranks of a military formation. */
-export const FILE_PX = 2 * ROW_PX;
+export const FILE_PX = 2 * HALF_ROW_PX;
 
 /** No local node: a closed edge, or a map node outside the strip. */
 export const NO_LOCAL = -1;
@@ -19,15 +18,18 @@ export const NORTH = 6;
 export const SOUTH = 7;
 export const STEP_KINDS = 8;
 
+/** The local node of the guide's first node. */
+const START = 0;
+
 /** The first size of the per-node lanes, which grow together. */
 const INITIAL_CAPACITY = 4096;
 
 export function pixelX(hx: number, hy: number): number {
-  return hx * NODE_PX + (hy & 1) * ODD_ROW_PX;
+  return hx * NODE_STEP_PX + (hy & 1) * ODD_ROW_PX;
 }
 
 export function pixelY(hy: number): number {
-  return hy * ROW_PX;
+  return hy * HALF_ROW_PX;
 }
 
 /** The length of a pixel offset, within 7% of the Euclidean one and in whole pixels. */
@@ -144,9 +146,11 @@ export class MarchStrip {
     const { terrain, gate, stations } = this;
     const last = stations - 1;
     // A step covers no less than a row, so the flood beside the guide has run out within this many.
-    const beside = Math.ceil(reach.beside / ROW_PX);
+    const beside = Math.ceil(reach.beside / HALF_ROW_PX);
     const reachOf = (station: number): number => Math.max(beside, station === 0 ? reach.start : reach.end);
     const furthest = Math.max(beside, reach.start, reach.end);
+    // A man may set out from a blocked node, beside an enemy, but nobody walks onto it.
+    const startOpen = !gate.closes(this.nodeAt(START));
     let frontier: number[] = [];
     let next: number[] = [];
     for (let level = 0; level <= furthest; level++) {
@@ -170,9 +174,10 @@ export class MarchStrip {
             next.push(known);
           }
           // Both ways at once: a node past this one's reach may join the strip later, from another.
-          this.steps[local * STEP_KINDS + edge] = known;
+          if (known !== START || startOpen) this.steps[local * STEP_KINDS + edge] = known;
           const back = oppositeHexEdge(edge);
-          if (((gate.lane[to] ?? 0) & (1 << back)) !== 0) this.steps[known * STEP_KINDS + back] = local;
+          if ((local !== START || startOpen) && ((gate.lane[to] ?? 0) & (1 << back)) !== 0)
+            this.steps[known * STEP_KINDS + back] = local;
         }
       }
       [frontier, next] = [next, frontier];

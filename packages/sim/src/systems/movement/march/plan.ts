@@ -1,9 +1,10 @@
 import { type Fixed, fx } from '../../../core/fixed.js';
 import type { BlockOverlay } from '../../../nav/block-overlay.js';
+import { HALF_ROW_PX } from '../../../nav/node-circle.js';
 import { findPathWithin, type SearchStats, straightenColumnSteps } from '../../../nav/pathfinding/index.js';
 import { type NodeId, nodeLatticeDistance, type TerrainGraph } from '../../../nav/terrain/index.js';
 import { GroupLanes } from '../group-lanes.js';
-import { type Marcher, marchFiles } from './files.js';
+import { type Marcher, marchFiles, turnsBack } from './files.js';
 import { MarchLanes, type SharedCost } from './lanes.js';
 import { FILE_PX, MarchStrip, NO_LOCAL, pixelLength } from './strip.js';
 
@@ -12,8 +13,9 @@ export const MARCH_MIN_NODES = 16;
 /** The most steps a strip reaches round either end of the guide. Authored: a cost guard above the square a
  *  thousand men stand in. */
 const END_REACH_MAX = 96;
-/** Pixels of ground past the outermost lane, which let a lane round a small obstacle on its outer side. */
-const SPARE_PX = 57;
+/** Pixels of ground past the outermost lane, which let a lane round a small obstacle on its outer side.
+ *  Authored: three rows. */
+const SPARE_PX = 3 * HALF_ROW_PX;
 /** The settle cap of a man's search off his lane to his own place. */
 const PLACE_MAX_EXPLORED = 1024;
 /** About a step in pixels, by which the turn off a lane to a place beside it comes the earlier. */
@@ -21,7 +23,7 @@ const STEP_PX = 25;
 /** Heavier than any ground: a straight way of a few steps to a man's own place takes what it crosses. */
 const ANY_GROUND: Fixed = fx.fromInt(255);
 
-/** Files' breadth beside his own way a man walking after his band looks for a free lane in. */
+/** Files' breadth beside his own way a man walking after his band looks for a free lane in. Authored. */
 const LATE_FILES = 2;
 /** Mates who pass a node within this many steps of a man make him look for a lane beside it. Authored:
  *  about the depth of a band of fifty. */
@@ -59,8 +61,9 @@ export class MarchPlanner {
   /**
    * Ways for the men of `band` under `blocked`, side by side along `guide`, the way of its middle man
    * ({@link middleMan}). Friends standing on the nodes of `occupied` are walked round where there is room. With
-   * `interchangeable` places a man may be given another's. One missing from the answer, cut off from the guide
-   * at either end, keeps his place; so does everybody when the way is too short for lanes.
+   * `interchangeable` places a man may be given another's. One missing from the answer does not go this way
+   * ({@link joins}) and keeps his place; so does everybody when the way is too short for lanes or goes for one
+   * man alone.
    */
   plan<K extends number>(
     guide: readonly NodeId[],
@@ -77,8 +80,11 @@ export class MarchPlanner {
     const { terrain, strip, lanes } = this;
     this.straight.reset();
     let files = marchFiles(terrain, guide, band, interchangeable);
+    // Half the band's breadth would do on a guide down its middle; half as much again makes up for one that
+    // runs along an edge of the open ground. Authored.
+    const halfBreadth = ((files.length - 1) * FILE_PX) / 2;
     strip.lay(guide, blocked, {
-      beside: Math.trunc(((files.length - 1) * FILE_PX * 3) / 4) + SPARE_PX,
+      beside: halfBreadth + (halfBreadth >> 1) + SPARE_PX,
       start: reachRound(
         terrain,
         start,
@@ -90,7 +96,7 @@ export class MarchPlanner {
         band.map((m) => m.goal),
       ),
     });
-    const joined = band.filter((m) => strip.local(m.start) !== NO_LOCAL && strip.local(m.goal) !== NO_LOCAL);
+    const joined = band.filter(this.joins(guide));
     if (joined.length < 2) return planned;
     if (joined.length < band.length) files = marchFiles(terrain, guide, joined, interchangeable);
     lanes.begin(occupied);
@@ -155,6 +161,23 @@ export class MarchPlanner {
     return lanes.reached(0) ? lanes.walk(0).map((local) => strip.nodeAt(local)) : null;
   }
 
+  /**
+   * Whether a man goes along `guide`, whose strip is laid: he and his place are not cut off from it. Where it
+   * turns back round a wall or a river, he also has to stand at its start and his place at its end, or the
+   * men of both banks would trade places over it.
+   */
+  private joins(guide: readonly NodeId[]): (man: Marcher) => boolean {
+    const { strip, terrain } = this;
+    const back = turnsBack(terrain, guide);
+    const half = guide.length >> 1;
+    return ({ start, goal }) => {
+      const from = strip.local(start);
+      const to = strip.local(goal);
+      if (from === NO_LOCAL || to === NO_LOCAL) return false;
+      return !back || ((strip.station[from] ?? 0) < half && (strip.station[to] ?? 0) >= half);
+    };
+  }
+
   /** `walk` cut off where it best turns to `place`, which lies on or beside its last stretch. */
   private toPlace(
     blocked: BlockOverlay,
@@ -180,12 +203,22 @@ export class MarchPlanner {
     const early = Math.max(0, nearest - 2 * Math.trunc(distance / STEP_PX) - 2);
     for (const at of [early, (early + nearest) >> 1, nearest]) {
       const tail = this.straight.direct(blocked, strip.nodeAt(walk[at] ?? 0), place, ANY_GROUND);
-      if (tail !== null) return nodes(at).concat(tail.slice(1));
+      if (tail !== null) return withTail(nodes(at), tail);
     }
     const from = strip.nodeAt(walk[nearest] ?? 0);
     const tail = findPathWithin(terrain, from, place, blocked, stats, PLACE_MAX_EXPLORED);
-    return typeof tail === 'string' ? null : nodes(nearest).concat(tail.slice(1));
+    return typeof tail === 'string' ? null : withTail(nodes(nearest), tail);
   }
+}
+
+/** `walk` and on along `tail`, which sets out from its last node, without going on to a node the tail comes back
+ *  to. */
+function withTail(walk: NodeId[], tail: readonly NodeId[]): NodeId[] {
+  for (let i = tail.length - 1; i > 0; i--) {
+    const met = walk.lastIndexOf(tail[i] as NodeId);
+    if (met >= 0) return walk.slice(0, met).concat(tail.slice(i));
+  }
+  return walk.concat(tail.slice(1));
 }
 
 /** The man of `band` most in the middle both of where it stands and of where it goes. Its guide is a way one of

@@ -58,7 +58,7 @@ export function marchBands(
     men.push(e);
     starts.push(terrain.nodeAtClamped(hx, hy));
   }
-  for (const together of gathered(terrain, starts, START_SQUARE_NODES)) {
+  for (const together of nearGroups(terrain, starts, START_SQUARE_NODES)) {
     if (together.length < 2) continue;
     const band = together.map((i) => men[i] as Entity);
     const march: March = {
@@ -98,7 +98,7 @@ export function bandStepTicks({ stepTicks, roughPct }: March, roughness: number)
 
 /** Indexes of `nodes` grouped by lying in the same or in neighbouring squares of `edge` nodes, each group in
  *  index order and the groups by their lowest index. */
-export function gathered(terrain: TerrainGraph, nodes: readonly NodeId[], edge: number): number[][] {
+export function nearGroups(terrain: TerrainGraph, nodes: readonly NodeId[], edge: number): number[][] {
   // A free square all round the map, so a neighbour's number never wraps into another row.
   const columns = Math.trunc(terrain.width / edge) + 3;
   const squareOf = (node: NodeId): number =>
