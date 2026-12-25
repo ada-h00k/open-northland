@@ -41,7 +41,10 @@ describe.runIf(hasRealIr())('job roles over the real IR', () => {
     const table = peopleTable(real);
     const crewJobs = new Set(real.vehicles.map((vehicle) => vehicle.jobId));
     const animalAges = new Set<string>(Object.values(ANIMAL_AGE_JOBS));
-    const personJobs = real.jobs.filter((job) => !crewJobs.has(job.typeId) && !animalAges.has(job.id));
+    // The table lists jobs by number, the pack in the order of its rows.
+    const personJobs = real.jobs
+      .filter((job) => !crewJobs.has(job.typeId) && !animalAges.has(job.id))
+      .sort((a, b) => a.typeId - b.typeId);
     const civilian = real.jobs.find((job) => job.id === PROFESSION_JOBS[CIVILIAN_PROFESSION])?.typeId;
     if (civilian === undefined) throw new Error('the pack has no civilian');
     expect(table.jobs.map((row) => row.job)).toEqual(personJobs.map((job) => job.id));
