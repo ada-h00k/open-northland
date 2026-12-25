@@ -36,7 +36,7 @@ const RED_LAST_ROW = 16;
 /** Swordsmen and spearmen alternate by row, so both reaches meet at the seam. */
 const SOLDIERS_BY_ROW: readonly SoldierSpawn[] = [ARMED.shortSword, ARMED.ironSpear];
 
-/** The bands meet around tick 125 and the last red man falls around tick 420. */
+/** The bands meet around tick 125 and the last red man falls around tick 330. */
 const RUN_TICKS = 500;
 
 /** Bodies collide, so the men who can strike one enemy at once are the ones on its free sides; more than

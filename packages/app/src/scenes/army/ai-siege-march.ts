@@ -53,8 +53,6 @@ const DRIVERS: readonly Tile[] = [
  *  board, so the catapults are crewed when the wave launches. */
 const SWORD_ROWS = [15, 17, 19, 21];
 const SWORD_COLUMNS = [3, 4];
-/** A column more against the band, so the wave is still one after the men it loses to it. */
-const BAND_SWORD_COLUMNS = [3, 4, 5];
 const ARCHER_STARTS: readonly Tile[] = [
   [6, 16],
   [6, 18],
@@ -93,10 +91,10 @@ const CAMERA_AT = { hx: 40, hy: 36 } as const;
 const AT_HEADQUARTERS_NODES = 36;
 
 /** The tower and its archers have fallen to the catapults and every catapult fires at the HQ the men are
- *  still breaking. Measured: every check holds from about tick 3900 through at least 7000. */
+ *  still breaking. Measured: every check holds from about tick 3650 through at least 7000. */
 const RUN_TICKS = 5000;
 
-/** Past the HQ's fall. Measured: every check holds from about tick 2350 through at least 4400. */
+/** Past the HQ's fall. Measured: every check holds from about tick 2100 through at least 5000. */
 const BAND_RUN_TICKS = 3000;
 
 const { Building, isAboardVehicle, Owner, Settler, Vehicle, vehicleCommander } = components;
@@ -106,20 +104,14 @@ interface SiegeSetup {
   readonly headquartersHitpoints?: number;
   /** Blue swordsmen standing across the route. */
   readonly band?: readonly Tile[];
-  /** The columns of red swordsmen west of the barracks. */
-  readonly swordColumns?: readonly number[];
 }
 
-function buildWith({
-  headquartersHitpoints,
-  band = [],
-  swordColumns = SWORD_COLUMNS,
-}: SiegeSetup): (sim: Simulation) => void {
+function buildWith({ headquartersHitpoints, band = [] }: SiegeSetup): (sim: Simulation) => void {
   return (sim) => {
     placeBuiltSandboxBuilding(sim, BUILDING_BARRACKS, BARRACKS.x, BARRACKS.y, ENEMY_PLAYER);
     for (const [x, y] of CATAPULTS) spawnVehicleDirect(sim, VEHICLE_CATAPULT, x, y, { owner: ENEMY_PLAYER });
     for (const [x, y] of DRIVERS) spawnSandboxSettler(sim, JOB_SOLDIER, x, y, ENEMY_PLAYER);
-    for (const x of swordColumns) {
+    for (const x of SWORD_COLUMNS) {
       for (const y of SWORD_ROWS) swordsman(sim, x, y, ENEMY_PLAYER);
     }
     for (const [x, y] of ARCHER_STARTS) spawnSandboxSettler(sim, ARMED.shortBow, x, y, ENEMY_PLAYER);
@@ -233,7 +225,7 @@ export const aiSiegeBandScene: SceneDefinition = {
   id: 'ai-siege-band',
   seed: 7,
   terrain: grassTerrain(MAP_W, MAP_H),
-  build: buildWith({ band: ROUTE_BAND, swordColumns: BAND_SWORD_COLUMNS }),
+  build: buildWith({ band: ROUTE_BAND }),
   missions: CAMERA_SCRIPT,
   runTicks: BAND_RUN_TICKS,
   initialZoom: 0.8,

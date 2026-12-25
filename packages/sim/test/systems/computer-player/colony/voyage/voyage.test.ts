@@ -156,8 +156,6 @@ describe('a colony sails', () => {
     const wanted = [...(sim.world.get(ship, VehicleStock).lines.values() ?? [])];
     expect(wanted.some((line) => line.wanted === 0)).toBe(false);
     expect(stepUntil(sim, LOAD_DUE_TICKS, () => !sim.world.get(ship, Vehicle).moored)).toBe(true);
-    expect(sim.world.get(first, Vehicle).passengers.every((seat) => seat === null)).toBe(true);
-    expect(freeShipsOf(sim)).toContain(first);
     const saved = parseSaveGame(JSON.parse(serializeSaveGame(exportSaveGame(sim))));
     const copy = restoreSimulation(saved, { content: colonyContent(), map: colonyIslands() });
     expect(colonyState(copy)?.phase).toBe('sailing');
@@ -181,6 +179,8 @@ describe('a colony sails', () => {
       true,
     );
     expect(colonyHeldShips(sim.world, SEAT)).toContain(ship);
+    expect(sim.world.get(first, Vehicle).passengers.every((seat) => seat === null)).toBe(true);
+    expect(freeShipsOf(sim)).toContain(first);
   });
 
   it('sends ten and the manifest in a trade ship and the rest in the scout ship, which sails home', () => {
