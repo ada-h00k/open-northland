@@ -4,7 +4,7 @@ import { TIP_ATTRIBUTE } from '@open-northland/ui/parts/dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { BuildingPanelModel, StaffPerson } from '../../../../src/hud/details-panel/model/index.js';
 import type { BuildingPanelDeps } from '../../../../src/hud/dom/building-panel/actions.js';
-import { createStaffSection } from '../../../../src/hud/dom/building-panel/staff.js';
+import { createStaffSection, rowWells } from '../../../../src/hud/dom/building-panel/staff.js';
 import { warmBuildingModel } from '../../../../src/hud/dom/building-panel/warm-model.js';
 import type { HoverCard } from '../../../../src/hud/dom/hover-card.js';
 import type { HoverCardModel, SettlerHoverModel } from '../../../../src/hud/hover-card/model.js';
@@ -92,5 +92,10 @@ describe('building panel staff wells', () => {
     expect(hoverCard.showing()).toBeNull();
     firstWell().dispatchEvent(new MouseEvent('mousemove'));
     expect(hoverCard.showing()).toMatchObject({ entityId: NEWCOMER });
+  });
+
+  it('fill as few rows as fit, evenly', () => {
+    const rows = [1, 5, 6, 7, 8, 9, 10, 12].map((wells) => rowWells(wells));
+    expect(rows).toEqual([1, 5, 6, 4, 4, 5, 5, 6]);
   });
 });

@@ -23,8 +23,10 @@ import { createFigureWell, type FigureWell, showInWell } from '../figure-well.js
 import { createCardLink } from '../hover-card.js';
 import type { BuildingPanelDeps } from './actions.js';
 
-/** The wells a group shows before the rest reads as "+N": two rows beside a label. */
-const STAFF_WELLS_MAX = 12;
+/** The wells that fit in a row beside a group's label. */
+const ROW_WELLS_MAX = 6;
+/** The wells a group shows before the rest reads as "+N": two rows. */
+const STAFF_WELLS_MAX = 2 * ROW_WELLS_MAX;
 
 /** One well of a group: a person, a seat nobody holds, a family place free, or the rest counted. */
 export type StaffWell =
@@ -43,6 +45,12 @@ export function staffWells(group: StaffGroup): StaffWell[] {
   const free = group.capacity === null ? 0 : Math.max(0, group.capacity - people.length);
   const seats = Math.min(free, STAFF_WELLS_MAX - people.length);
   return [...people, ...Array.from({ length: seats }, (): StaffWell => ({ kind: 'seat' }))];
+}
+
+/** The wells in a full row of a group of `wells`: as few rows as fit, filled evenly, so eight read as four
+ *  over four. */
+export function rowWells(wells: number): number {
+  return Math.ceil(wells / Math.max(1, Math.ceil(wells / ROW_WELLS_MAX)));
 }
 
 const LOOK_CLASS: Readonly<Record<PersonLook, string>> = {
@@ -217,6 +225,7 @@ export function createStaffSection(
             });
             return well;
           });
+          wells.style.setProperty('--row-wells', String(rowWells(buttons.length)));
           wells.append(...buttons.map((well) => well.node));
           line.append(label, wells);
           lines.push({ label, wells });

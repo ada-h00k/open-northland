@@ -8335,7 +8335,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   background: linear-gradient(90deg, var(--danger) var(--fill, 0%), #eda08d33 var(--fill, 0%));
 }
 /* One line per trade (or the sheltering crowd, the site's crew): the label over its dotted leader, then
-   the wells, six to a row. */
+   the wells, `--row-wells` to a row. */
 .on-hud .on-staff__line {
   display: flex;
   align-items: flex-start;
@@ -8365,7 +8365,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 4px;
-  max-width: 188px;
+  max-width: calc(var(--row-wells) * 32px - 4px);
 }
 /* A home's families stand side by side, a wider gap between two families than inside one. */
 .on-hud .on-staff--families {
