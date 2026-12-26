@@ -136,7 +136,7 @@ export type AtomicEffect =
         readonly damage: Readonly<Record<string, number>>;
         readonly hitSounds: Readonly<Record<string, number>>;
         readonly missSounds: Readonly<Record<string, number>>;
-        /** A carried good thrown, not an arrow: a ward against arrows lets it through. */
+        /** A carried good thrown, not an arrow: nobody blocks or dodges it. */
         readonly thrown?: true;
         /** Ticks a person or an animal the shot strikes and leaves alive stands stunned. */
         readonly stunTicks?: number;
