@@ -4176,6 +4176,31 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-segmented--auto > button {
   padding-inline: 8px;
 }
+/* A strip that stands for a field's caption: it fills the field's start and wears the captions' letters. */
+.on-hud .on-res-field > .on-segmented {
+  align-self: stretch;
+  flex-shrink: 0;
+  width: auto;
+  margin-left: -8px;
+  border-width: 0 1px 0 0;
+  border-radius: 0;
+}
+.on-hud .on-res-field > .on-segmented > button {
+  padding: 0 9px;
+  background: none;
+  color: var(--muted);
+  font: 700 10.5px var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.on-hud .on-res-field > .on-segmented > button:hover {
+  color: var(--text-hi);
+}
+.on-hud .on-res-field > .on-segmented > button[aria-pressed="true"] {
+  background: linear-gradient(#394f44, #2b3e36);
+  color: var(--bronze-hi);
+  box-shadow: inset 0 1px #fff2;
+}
 
 /* ---------- settler panel: portrait row, status, production, trade ---------- */
 /* The frame with a column beside it: the sockets at the top, the effects strip at their right end, the

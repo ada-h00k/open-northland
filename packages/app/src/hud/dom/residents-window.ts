@@ -229,7 +229,6 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     deps.cue('confirm');
     setFilters({ ...state.filters, itemHeld: side === 'held' });
   });
-  itemSide.element.classList.add('on-segmented--auto');
   const itemSelect = selectField<ResidentItemId>(
     copy.item.label,
     (id) => setFilters({ ...state.filters, item: id === '' ? null : id }),
