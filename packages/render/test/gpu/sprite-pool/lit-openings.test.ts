@@ -1,6 +1,7 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { bodyLights } from '../../../src/data/lighting/night-openings.js';
+import { NO_WORK } from '../../../src/data/lighting/work-light.js';
 import type { OpeningPages, PaintedOpenings } from '../../../src/gpu/lighting/opening-page.js';
 import { LitOpenings } from '../../../src/gpu/sprite-pool/lit-openings.js';
 import type { PlainPooledEntity } from '../../../src/gpu/sprite-pool/pooled-entity.js';
@@ -41,7 +42,7 @@ describe('LitOpenings', () => {
   it('lays the lit openings right over the body', () => {
     const lit = new LitOpenings(pages().asPages);
     const pe = house();
-    draw(lit, () => lit.show(pe, lights(), HOUSE, FULL_NIGHT, WHOLE));
+    draw(lit, () => lit.show(pe, lights(), HOUSE, FULL_NIGHT, WHOLE, NO_WORK));
     const over = pe.container.children[2] as Container;
     expect(pe.container.children).toHaveLength(4);
     const [picture] = over.children;
@@ -53,10 +54,10 @@ describe('LitOpenings', () => {
     const lit = new LitOpenings(asPages);
     const pe = house();
     const first = lights();
-    draw(lit, () => lit.show(pe, first, HOUSE, FULL_NIGHT, WHOLE));
-    draw(lit, () => lit.show(pe, first, HOUSE, 0.5, WHOLE));
+    draw(lit, () => lit.show(pe, first, HOUSE, FULL_NIGHT, WHOLE, NO_WORK));
+    draw(lit, () => lit.show(pe, first, HOUSE, 0.5, WHOLE, NO_WORK));
     expect(get).toHaveBeenCalledTimes(1);
-    draw(lit, () => lit.show(pe, lights(), HOUSE, FULL_NIGHT, WHOLE));
+    draw(lit, () => lit.show(pe, lights(), HOUSE, FULL_NIGHT, WHOLE, NO_WORK));
     expect(get).toHaveBeenCalledTimes(2);
     expect(pe.container.children).toHaveLength(4);
     draw(lit, () => {});
@@ -70,7 +71,7 @@ describe('LitOpenings', () => {
     const ofHouse = lights();
     const open = pe.slotLayers.map((layer, at) => (at === 2 ? { ...layer, openDoor: true } : layer));
     draw(lit, () =>
-      lit.show({ ...pe, slotLayers: open } as PlainPooledEntity, ofHouse, HOUSE, FULL_NIGHT, WHOLE),
+      lit.show({ ...pe, slotLayers: open } as PlainPooledEntity, ofHouse, HOUSE, FULL_NIGHT, WHOLE, NO_WORK),
     );
     expect(get.mock.calls.map(([layer]) => layer)).toEqual([open[1], open[2]]);
     expect(pe.container.children.map((node) => node instanceof Sprite)).toEqual([
@@ -80,7 +81,7 @@ describe('LitOpenings', () => {
       true,
       false,
     ]);
-    draw(lit, () => lit.show(pe, ofHouse, HOUSE, FULL_NIGHT, WHOLE));
+    draw(lit, () => lit.show(pe, ofHouse, HOUSE, FULL_NIGHT, WHOLE, NO_WORK));
     expect(pe.container.children).toHaveLength(4);
   });
 
@@ -91,11 +92,33 @@ describe('LitOpenings', () => {
     const ofHouse = lights();
     get.mockReturnValueOnce(undefined);
     let scale: number | undefined;
-    draw(lit, () => (scale = lit.show(pe, ofHouse, HOUSE, FULL_NIGHT, WHOLE)));
+    draw(lit, () => (scale = lit.show(pe, ofHouse, HOUSE, FULL_NIGHT, WHOLE, NO_WORK)));
     expect(scale).toBeUndefined();
     expect(pe.container.children).toHaveLength(3);
-    draw(lit, () => (scale = lit.show(pe, ofHouse, HOUSE, FULL_NIGHT, 0.5)));
+    draw(lit, () => (scale = lit.show(pe, ofHouse, HOUSE, FULL_NIGHT, 0.5, NO_WORK)));
     expect(scale).toBe(1);
     expect((pe.container.children[2] as Container).children[0]?.alpha).toBe(0.5);
+  });
+
+  it('gives a doorway its work colour in place of the lamp, by day too, and keeps it in a view drawn by day', () => {
+    const picture = { texture: new Texture({ source: Texture.WHITE.source }), left: 0, top: 0 };
+    const asPages = { get: () => [picture, picture], beginFrame: () => {} } as unknown as OpeningPages;
+    const works = bodyLights([
+      { kind: 'door', workColours: ['#40a0ff'], outline: [0, -20, 8, -20, 8, -4, 0, -4] },
+    ]);
+    const lit = new LitOpenings(asPages);
+    const pe = house();
+    const shown = (level: number, share: number) => {
+      draw(lit, () => lit.show(pe, works, HOUSE, level, WHOLE, { share, seconds: 0 }));
+      return (pe.container.children[2] as Container).children.map(({ alpha }) => alpha);
+    };
+    expect(shown(FULL_NIGHT, 0)).toEqual([1, 0]);
+    const [lamp, work] = shown(0, 1);
+    expect([lamp, (pe.container.children[2] as Container).children[1]?.tint]).toEqual([0, 0x40a0ff]);
+    expect(work).toBeGreaterThan(0);
+    expect(shown(FULL_NIGHT, 0.5)[0]).toBe(0.5);
+    lit.showLamps(false);
+    const inDayView = (pe.container.children[2] as Container).children.map(({ alpha }) => alpha > 0);
+    expect(inDayView).toEqual([false, true]);
   });
 });

@@ -1,6 +1,7 @@
 import { frac } from '../effects/random.js';
 import { smoothstep } from '../math.js';
 import type { BodyLights, BodySource, SourceKind } from './night-openings.js';
+import { NO_WORK, type WorkLight, workColour } from './work-light.js';
 
 /** What casts light at night: a lit building's foot on the ground, the doorways, fires and lamps on its
  *  body, the open fires and the torches of the map, and a burning arrow in flight. */
@@ -147,6 +148,9 @@ export const LIGHT_LOOKS: Readonly<Record<LightKind, LightLook>> = {
  */
 export const BEARER_GLOW = 0.65;
 export const HOUSE_GLOW = 0.3;
+/** How deep a work colour flickers in its opening, tuned by eye to show in daylight: deeper than the light it
+ *  casts, which keeps time with it. */
+export const WORK_FLICKER: Pick<LightLook, 'flicker'> = { flicker: 0.4 };
 /** Approximation tuned by eye: a house's light comes on once the night passes a level drawn per house
  *  below this, and takes {@link LIGHT_UP_RAMP} of the night's level to reach full. */
 const LIGHT_UP_SPREAD = 0.5;
@@ -165,7 +169,7 @@ const TAU = 2 * Math.PI;
 
 /** A light's share of its strength at `gameSeconds`: 1 for a steady one, so a pause holds it and every
  *  seat sees the same. */
-export function lightFlicker(look: LightLook, seed: number, gameSeconds: number): number {
+export function lightFlicker(look: Pick<LightLook, 'flicker'>, seed: number, gameSeconds: number): number {
   if (look.flicker === 0) return 1;
   const phase = frac(seed, PHASE_DRAW);
   const t = gameSeconds * (FLICKER_HZ_MIN + FLICKER_HZ_SPREAD * frac(seed, RATE_DRAW)) + phase;
@@ -201,10 +205,10 @@ export function lightShare(kind: LightKind, seed: number, level: number, gameSec
   return on === 0 ? 0 : on * lightFlicker(LIGHT_LOOKS[kind], seed, gameSeconds);
 }
 
-/** Tells the flames of one body apart, so its torches do not flicker as one. */
+/** Tells the flames and the work lights of one body apart, so they do not flicker as one. */
 const FLAME_SEED_STEP = 0x9e37;
 
-/** The seed of the flame that is source `index` of a body seeded `seed`. */
+/** The seed of the flame that is source `index`, or of the work light `index`, of a body seeded `seed`. */
 export function flameSeed(seed: number, index: number): number {
   return seed + index * FLAME_SEED_STEP;
 }
@@ -230,21 +234,31 @@ export class LightSiteList {
   }
 
   /** What the body standing at `(x, y)` casts beside its own walls under a night `level`, drawn at `scale`,
-   *  as far as `fade` leaves its lamps burning. */
+   *  as far as `fade` leaves its lamps burning and with its work lights up as far as `work` says. */
   pushBody(
-    { sources }: BodyLights,
+    { sources, works }: BodyLights,
     seed: number,
     level: number,
     x: number,
     y: number,
     scale: number,
     fade = 1,
+    work: WorkLight = NO_WORK,
   ): void {
     sources.forEach((source, i) => {
-      const { kind, spread, colour } = source;
-      const strength = roomStrength(source, seed, level) * fade;
+      const { kind, spread, colour, yields } = source;
+      const strength = roomStrength(source, seed, level) * fade * (yields ? 1 - work.share : 1);
       if (strength === 0) return;
       const at = kind === 'flame' ? flameSeed(seed, i) : seed;
+      this.push(kind, at, x + source.x * scale, y + source.y * scale, spread * scale, strength, colour);
+    });
+    if (work.share === 0) return;
+    works.forEach(({ source, colours }, i) => {
+      const { kind, spread } = source;
+      const strength = roomStrength(source, seed, level) * fade * work.share;
+      if (strength === 0) return;
+      const colour = workColour(colours, seed, i, work.seconds);
+      const at = flameSeed(seed, i);
       this.push(kind, at, x + source.x * scale, y + source.y * scale, spread * scale, strength, colour);
     });
   }

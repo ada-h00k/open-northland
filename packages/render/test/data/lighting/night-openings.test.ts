@@ -49,6 +49,18 @@ describe('bodyLights', () => {
     expect(fires(0, SIDE * 4)).toHaveLength(2);
   });
 
+  it('keeps an opening with work colours a lamp of its own group, which gives way to them', () => {
+    const works = { ...square(0), workColours: ['#40a0ff', '#ff8040'] };
+    const lights = bodyLights([works, square(SIDE + 1), square(SIDE * 2, 'door')]);
+    expect(lights.groups.map(({ openings, yields }) => [openings.length, yields])).toEqual([
+      [1, true],
+      [2, false],
+    ]);
+    expect(lights.works).toMatchObject([
+      { colours: [0x40a0ff, 0xff8040], source: { kind: 'glow', room: 0, x: SIDE / 2 } },
+    ]);
+  });
+
   it('lights a glow in its own colour and paints nothing over it', () => {
     const { groups, sources } = bodyLights([square(0, 'glow')]);
     expect(groups).toHaveLength(0);

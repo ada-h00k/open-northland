@@ -31,10 +31,21 @@ interface OpeningLook {
   /** Opacity over the drawn px where the light is weakest and where it is strongest. */
   readonly dimAlpha: number;
   readonly brightAlpha: number;
-  /** What its light tints the wall round it, and how strongly it lights the px right beside it. */
+  /** What its light tints the wall round it and how much of the wall's own colour that takes, and how
+   *  strongly it lights the px right beside it. */
   readonly wall: Colour;
+  readonly wallTint: number;
   readonly wallAlpha: number;
+  /** What it turns toward as it dims. */
+  readonly ember: Colour;
+  /** Whether it is painted in greys, for a tint to give it its colour as it draws. */
+  readonly grey?: true;
 }
+
+/** What a lamp turns toward as it dims: thinned alone, its light would mix with the dark behind it to grey. */
+const EMBER: Colour = [255, 140, 20];
+/** Share of the wall's own colour that turns to its light's right beside an opening. */
+const WALL_TINT = 0.3;
 
 /** The lamplight in an opening, tuned by eye. A window's bars keep most of their drawn colour before the
  *  lit glass; a doorway shows the room lit from its floor; a fire glows by how bright it is drawn. */
@@ -45,7 +56,9 @@ const OPENING_LOOKS: Readonly<Record<Exclude<NightOpening['kind'], 'glow'>, Open
     dimAlpha: 0.35,
     brightAlpha: 1,
     wall: [255, 188, 84],
+    wallTint: WALL_TINT,
     wallAlpha: 0.95,
+    ember: EMBER,
   },
   door: {
     dim: [184, 88, 4],
@@ -53,7 +66,9 @@ const OPENING_LOOKS: Readonly<Record<Exclude<NightOpening['kind'], 'glow'>, Open
     dimAlpha: 0.7,
     brightAlpha: 0.97,
     wall: [255, 182, 78],
+    wallTint: WALL_TINT,
     wallAlpha: 0.9,
+    ember: EMBER,
   },
   fire: {
     dim: [196, 52, 8],
@@ -61,7 +76,9 @@ const OPENING_LOOKS: Readonly<Record<Exclude<NightOpening['kind'], 'glow'>, Open
     dimAlpha: 0.6,
     brightAlpha: 1,
     wall: [255, 140, 56],
+    wallTint: WALL_TINT,
     wallAlpha: 1,
+    ember: EMBER,
   },
   lantern: {
     dim: [255, 170, 76],
@@ -69,15 +86,26 @@ const OPENING_LOOKS: Readonly<Record<Exclude<NightOpening['kind'], 'glow'>, Open
     dimAlpha: 0.9,
     brightAlpha: 1,
     wall: [255, 184, 100],
+    wallTint: WALL_TINT,
     wallAlpha: 0.95,
+    ember: EMBER,
   },
 };
-/** What a lamp turns toward as it dims: thinned alone, its light would mix with the dark behind it to grey. */
-const EMBER: Colour = [255, 140, 20];
+/** Any opening in its work colour, tuned by eye against daylight: a pane darker toward its bars and its edge,
+ *  and a haze of the colour over the wall. */
+const WORK_LOOK: OpeningLook = {
+  dim: [120, 120, 120],
+  bright: [255, 255, 255],
+  dimAlpha: 0.8,
+  brightAlpha: 1,
+  wall: [255, 255, 255],
+  wallTint: 0.6,
+  wallAlpha: 0.55,
+  ember: [170, 170, 170],
+  grey: true,
+};
 /** Below 1 a dim opening keeps more of its opacity than of its brightness. */
 const DIM_CURVE = 0.8;
-/** Share of the wall's own colour that turns to its light's right beside an opening. */
-const WALL_TINT = 0.3;
 
 /** A body's own drawn px: straight-alpha RGBA, `left`, `top` the first one's place from the draw anchor. */
 export interface BodyPixels {
@@ -106,8 +134,13 @@ function encloses(outline: readonly number[], x: number, y: number): boolean {
   return inside;
 }
 
-function lookOf({ kind }: BodyOpening): OpeningLook {
-  return OPENING_LOOKS[kind === 'glow' ? 'lantern' : kind];
+type LookOf = (opening: BodyOpening) => OpeningLook;
+
+const lampLook: LookOf = ({ kind }) => OPENING_LOOKS[kind === 'glow' ? 'lantern' : kind];
+
+/** Rec. 601 luma of the px at `at`, 0 to 255. */
+function lumaAt(rgba: BodyPixels['rgba'], at: number): number {
+  return LUMA_R * (rgba[at] ?? 0) + LUMA_G * (rgba[at + 1] ?? 0) + LUMA_B * (rgba[at + 2] ?? 0);
 }
 
 /** How brightly the room behind an opening is lit: its marked share, varied by its place on the body. */
@@ -121,7 +154,11 @@ function lampOf({ strength = 1, bounds }: BodyOpening): number {
  * warmer and stronger the nearer an opening. Only the body's own px are drawn, so what stands behind it
  * stays dark. The picture ends where the light or the body does.
  */
-export function paintOpenings(body: BodyPixels, group: OpeningGroup): OpeningPicture {
+export function paintOpenings(
+  body: BodyPixels,
+  group: OpeningGroup,
+  lookOf: LookOf = lampLook,
+): OpeningPicture {
   const left = Math.max(body.left, group.bounds.left - WALL_REACH);
   const top = Math.max(body.top, group.bounds.top - WALL_REACH);
   const width = Math.max(
@@ -135,17 +172,23 @@ export function paintOpenings(body: BodyPixels, group: OpeningGroup): OpeningPic
   const picture = { rgba: new Uint8ClampedArray(width * height * RGBA), width, height, left, top };
   const nearest = new Int16Array(width * height).fill(-1);
   group.openings.forEach((opening, index) => {
-    paintLamplight(body, opening, picture, (i) => {
+    paintLamplight(body, opening, lookOf(opening), picture, (i) => {
       nearest[i] = index;
     });
   });
-  lightWall(body, group.openings, picture, nearest);
+  lightWall(body, group.openings, lookOf, picture, nearest);
   return picture;
+}
+
+/** {@link paintOpenings} in the greys a work colour tints. */
+export function paintWorkLight(body: BodyPixels, group: OpeningGroup): OpeningPicture {
+  return paintOpenings(body, group, () => WORK_LOOK);
 }
 
 function paintLamplight(
   body: BodyPixels,
   opening: BodyOpening,
+  look: OpeningLook,
   { rgba: out, left, top, width, height }: OpeningPicture,
   covers: (i: number) => void,
 ): void {
@@ -160,18 +203,13 @@ function paintLamplight(
       if (!encloses(outline, bounds.left + x + 0.5, bounds.top + y + 0.5)) continue;
       const at = bodyIndex(body, left + column, top + row);
       if ((body.rgba[at + RGB] ?? 0) === 0) continue;
-      const luma =
-        (LUMA_R * (body.rgba[at] ?? 0) +
-          LUMA_G * (body.rgba[at + 1] ?? 0) +
-          LUMA_B * (body.rgba[at + 2] ?? 0)) /
-        CHANNEL_MAX;
+      const luma = lumaAt(body.rgba, at) / CHANNEL_MAX;
       inside.push({ i: row * width + column, luma, x, y });
     }
   }
   const sorted = inside.map(({ luma }) => luma).sort((a, b) => a - b);
   const low = sorted[Math.floor(sorted.length * DARKEST_SHARE)] ?? 0;
   const high = sorted[Math.floor(sorted.length * BRIGHTEST_SHARE)] ?? 1;
-  const look = lookOf(opening);
   const lamp = lampOf(opening);
   for (const { i, luma, x, y } of inside) {
     // An opening drawn in one tone is all glass.
@@ -184,7 +222,7 @@ function paintLamplight(
     share *= 1 - EDGE_LOSS * Math.min(1, 2 * Math.hypot(across, down));
     for (let c = 0; c < RGB; c++) {
       const full = lerp(look.dim[c] ?? 0, look.bright[c] ?? 0, share);
-      out[i * RGBA + c] = lerp(EMBER[c] ?? 0, full, lamp);
+      out[i * RGBA + c] = lerp(look.ember[c] ?? 0, full, lamp);
     }
     out[i * RGBA + RGB] = lerp(look.dimAlpha, look.brightAlpha, share) * lamp ** DIM_CURVE * CHANNEL_MAX;
     covers(i);
@@ -198,6 +236,7 @@ const DIAGONAL = 4;
 function lightWall(
   body: BodyPixels,
   openings: readonly BodyOpening[],
+  lookOf: LookOf,
   { rgba: out, left, top, width, height }: OpeningPicture,
   nearest: Int16Array,
 ): void {
@@ -244,8 +283,8 @@ function lightWall(
       const near = (1 - away / far) ** 2;
       const look = lookOf(opening);
       for (let c = 0; c < RGB; c++) {
-        const own = body.rgba[at + c] ?? 0;
-        out[i * RGBA + c] = lerp(own, look.wall[c] ?? 0, WALL_TINT * near);
+        const own = look.grey === true ? lumaAt(body.rgba, at) : (body.rgba[at + c] ?? 0);
+        out[i * RGBA + c] = lerp(own, look.wall[c] ?? 0, look.wallTint * near);
       }
       out[i * RGBA + RGB] = look.wallAlpha * near * lampOf(opening) * drawn;
     }

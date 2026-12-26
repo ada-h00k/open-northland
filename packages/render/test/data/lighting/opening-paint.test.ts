@@ -1,7 +1,7 @@
 import type { NightOpening } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { bodyLights, WALL_REACH } from '../../../src/data/lighting/night-openings.js';
-import { paintOpenings } from '../../../src/data/lighting/opening-paint.js';
+import { paintOpenings, paintWorkLight } from '../../../src/data/lighting/opening-paint.js';
 
 const RGBA = 4;
 const SIDE = 60;
@@ -24,11 +24,11 @@ function body() {
   return { rgba, width: SIDE, height: SIDE, left: 0, top: 0 };
 }
 
-function painted(opening: Partial<NightOpening>) {
+function painted(opening: Partial<NightOpening>, paint = paintOpenings) {
   const outline = [AT, AT, AT + HOLE, AT, AT + HOLE, AT + HOLE, AT, AT + HOLE];
   const [group] = bodyLights([{ kind: 'window', panes: 'dark', outline, ...opening }]).groups;
   if (group === undefined) throw new Error('expected one group');
-  const picture = paintOpenings(body(), group);
+  const picture = paint(body(), group);
   const at = (x: number, y: number) => {
     const i = ((y - picture.top) * picture.width + (x - picture.left)) * RGBA;
     return [...picture.rgba.slice(i, i + RGBA)] as [number, number, number, number];
@@ -37,6 +37,7 @@ function painted(opening: Partial<NightOpening>) {
     picture,
     alpha: (x: number, y: number) => at(x, y)[3],
     red: (x: number, y: number) => at(x, y)[0],
+    at,
   };
 }
 
@@ -58,6 +59,15 @@ describe('paintOpenings', () => {
     expect(alpha(CLEAR, MIDDLE)).toBe(0);
     expect([picture.left, picture.top]).toEqual([0, 0]);
     expect(picture.width).toBe(Math.min(SIDE, edge + WALL_REACH));
+  });
+
+  it('paints a work light in greys, brightest in the glass, for a tint to colour', () => {
+    const { at } = painted({}, paintWorkLight);
+    const wall = AT + HOLE + 2;
+    for (const [r, g, b] of [at(MIDDLE, MIDDLE), at(BAR, MIDDLE), at(wall, MIDDLE)])
+      expect([g, b]).toEqual([r, r]);
+    expect(at(MIDDLE, MIDDLE)[0]).toBeGreaterThan(at(BAR, MIDDLE)[0]);
+    expect(at(wall, MIDDLE)[3]).toBeGreaterThan(0);
   });
 
   it('lights a doorway most at its floor, and a dim opening by its strength', () => {

@@ -7,6 +7,8 @@ import { poisonedTint } from '../../data/effects/poison.js';
 import { packedRage } from '../../data/effects/rage.js';
 import type { GhostSource } from '../../data/fog/index.js';
 import { BEARER_GLOW, HOUSE_GLOW, type LightSiteList, lightOn } from '../../data/lighting/light-sites.js';
+import type { WorkOpening } from '../../data/lighting/night-openings.js';
+import { type WorkHouse, WorkLights } from '../../data/lighting/work-light.js';
 import { clamp01 } from '../../data/math.js';
 import {
   type Camera,
@@ -112,6 +114,7 @@ const LAMPS_OUT_DAMAGE_LEVEL = 3;
 
 const NO_REFS: ReadonlySet<number> = new Set();
 const NO_CHIMNEY_HOUSES: readonly ChimneyHouse[] = [];
+const NO_WORKS: readonly WorkOpening[] = [];
 const NO_TENDED_HEARTHS: ReadonlyMap<number, number> = new Map();
 
 /** A finished building drawn on the map as it stands now: not a site, an upgrade or a fog ghost. */
@@ -431,6 +434,8 @@ export class SpritePool {
   private readonly damagedShips: DamagedShip[] = [];
   private readonly openingPages = new OpeningPages();
   private readonly litOpenings = new LitOpenings(this.openingPages);
+  private readonly workHouses: WorkHouse[] = [];
+  private readonly workLights = new WorkLights();
   private readonly chimneyHouses: ChimneyHouse[] = [];
   private readonly chimneySmoke = new ChimneySmoke(() => this.buildingDamage.effectArt().smoke);
   private readonly shipDamage = new ShipDamage(() => this.buildingDamage.effectArt(), hullDamageSeed);
@@ -445,7 +450,7 @@ export class SpritePool {
    * Light this frame's night `level` (0 day, 1 full night) on the bearers drawn on the map: an owned
    * settler outside a house or an owned vehicle lights its own figure, a finished house its lower walls,
    * the openings on its body and what they shine on, appended to `out`. Wildlife, sites, fog ghosts and
-   * settlers inside stay dark.
+   * settlers inside stay dark. By day only the work lights of the houses someone crafts in show.
    */
   lightNight(level: number, out: LightSiteList): void {
     this.nightBearers.begin();
@@ -462,13 +467,20 @@ export class SpritePool {
           this.lightHouse(pe, item, level, out);
         }
       }
+    } else {
+      for (const { ref } of this.workHouses) {
+        const pe = this.workLights.of(ref).share > 0 ? this.damageSubject(ref) : undefined;
+        const item = pe?.bound.item;
+        if (pe !== undefined && item !== undefined) this.lightHouse(pe, item, level, out);
+      }
     }
     this.nightBearers.end();
     this.litOpenings.end();
   }
 
   /** A finished house glows low on its walls and spills light round its foot. The openings marked on its
-   *  body shine through the glow, each group from its own point of the dusk. */
+   *  body shine through the glow, each group from its own point of the dusk, and in their work colours while
+   *  someone crafts inside. */
   private lightHouse(pe: PooledEntity, item: DrawItem, level: number, out: LightSiteList): void {
     // The lamps go out as holes open in the walls they shine through.
     const burning = clamp01(LAMPS_OUT_DAMAGE_LEVEL - damageLevel(item.hpFrac ?? 1));
@@ -484,13 +496,14 @@ export class SpritePool {
     const body = resolveBuildingDraw(houses, item);
     const lights = this.sheet?.nightLights?.(body.layer, body.bob);
     if (lights === undefined) return;
-    const scale = this.litOpenings.show(pe, lights, item.ref, level, burning);
-    if (scale !== undefined) out.pushBody(lights, item.ref, level, x, y, scale, burning);
+    const work = this.workLights.of(item.ref);
+    const scale = this.litOpenings.show(pe, lights, item.ref, level, burning, work);
+    if (scale !== undefined && level > 0) out.pushBody(lights, item.ref, level, x, y, scale, burning, work);
   }
 
-  /** Hide the lit openings from the views drawn by day, or show them again. */
+  /** Put the lamps of the houses out for the views drawn by day, or light them again. */
   showOpenings(shown: boolean): void {
-    this.litOpenings.setVisible(shown);
+    this.litOpenings.showLamps(shown);
   }
 
   /** A ship carries a lantern, which leans with its mast. */
@@ -527,14 +540,13 @@ export class SpritePool {
       frame.camera.scale ?? 1,
     );
     const chimneyHouses = frame.detail?.chimneySmoke === false ? NO_CHIMNEY_HOUSES : this.chimneyHouses;
-    this.chimneySmoke.draw(
-      chimneyHouses,
-      this.damageSubject,
-      // The index costs its upkeep from its first read on, so a view without chimneys never asks.
-      chimneyHouses.length > 0 ? tendedHearthsOf(frame.snapshot) : NO_TENDED_HEARTHS,
-      frame.tick + frame.alpha,
-      frame.wind,
-    );
+    // The index costs its upkeep from its first read on, so a view without either kind of house never asks.
+    const tended =
+      chimneyHouses.length > 0 || this.workHouses.length > 0
+        ? tendedHearthsOf(frame.snapshot)
+        : NO_TENDED_HEARTHS;
+    this.chimneySmoke.draw(chimneyHouses, this.damageSubject, tended, frame.tick + frame.alpha, frame.wind);
+    this.workLights.advance(this.workHouses, tended, frame.tick + frame.alpha);
     this.sinkings.draw({
       camera: frame.camera,
       screenW: frame.screenW,
@@ -1196,9 +1208,11 @@ export class SpritePool {
     this.ships.length = 0;
     this.walkers = [];
     this.chimneyHouses.length = 0;
+    this.workHouses.length = 0;
     const vehicles = this.sheet?.bindings.vehicle;
     const houses = this.sheet?.bindings.building;
     const chimneys = this.sheet?.chimneys;
+    const nightLights = this.sheet?.nightLights;
     for (const item of items) {
       const kind = item.kind;
       if (kind === 'settler') {
@@ -1211,10 +1225,12 @@ export class SpritePool {
             hpFrac: item.hpFrac,
             ...(item.ghost === true ? { ghost: true } : {}),
           });
-        if (kind === 'building' && chimneys !== undefined && houses !== undefined && standsFinished(item)) {
+        if (kind === 'building' && houses !== undefined && standsFinished(item)) {
           const body = resolveBuildingDraw(houses, item);
-          const points = chimneys(body.layer, body.bob);
+          const points = chimneys?.(body.layer, body.bob);
           if (points !== undefined) this.chimneyHouses.push({ ref: item.ref, points });
+          const works = nightLights?.(body.layer, body.bob)?.works ?? NO_WORKS;
+          if (works.length > 0) this.workHouses.push({ ref: item.ref, working: item.working === true });
         }
       } else if (kind === 'vehicle' && vehicles !== undefined && item.portraitOnly !== true) {
         const look = vehicleLookFor(vehicles, item);

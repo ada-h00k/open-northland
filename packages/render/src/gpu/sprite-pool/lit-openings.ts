@@ -1,5 +1,6 @@
 import type { Container, Sprite } from 'pixi.js';
 import type { BodyLights } from '../../data/lighting/night-openings.js';
+import type { WorkLight } from '../../data/lighting/work-light.js';
 import type { OpeningPages } from '../lighting/opening-page.js';
 import { OpeningSprites } from '../lighting/opening-sprites.js';
 import type { ResolvedLayer } from './layers/resolved-layer.js';
@@ -32,6 +33,7 @@ class LitLayers {
     seed: number,
     level: number,
     fade: number,
+    work: WorkLight,
   ): number | undefined {
     const layer = pe.slotLayers[at];
     const sprite = pe.sprites[at];
@@ -41,11 +43,11 @@ class LitLayers {
       const pictures = this.pages.get(layer, lights);
       if (pictures === undefined) return undefined;
       lit?.openings.destroy();
-      lit = { layer, lights, openings: new OpeningSprites(pictures, layer.scale) };
+      lit = { layer, lights, openings: new OpeningSprites(pictures, lights, layer.scale) };
       this.held.set(pe, lit);
     }
     keepOver(pe.container, sprite, lit.openings.container);
-    lit.openings.light(seed, level, fade);
+    lit.openings.light(seed, level, fade, work);
     this.shown.add(pe);
     return layer.scale;
   }
@@ -59,8 +61,8 @@ class LitLayers {
     }
   }
 
-  setVisible(visible: boolean): void {
-    for (const { openings } of this.held.values()) openings.container.alpha = visible ? 1 : 0;
+  showLamps(shown: boolean): void {
+    for (const { openings } of this.held.values()) openings.showLamps(shown);
   }
 
   destroy(): void {
@@ -70,9 +72,10 @@ class LitLayers {
 }
 
 /**
- * The lit windows, doorways and fires on the bodies the night lights, over each body in its house's own
- * depth-sorted parent, so what stands in front covers them. An open door covers the doorway of its body, so
- * it shows the same light in its own px. A body off the screen or out of the night holds no node.
+ * The lit windows, doorways and fires on the bodies the night lights or someone works in, over each body in
+ * its house's own depth-sorted parent, so what stands in front covers them. An open door covers the doorway of
+ * its body, so it shows the same light in its own px. A body off the screen or with every light out holds no
+ * node.
  */
 export class LitOpenings {
   private readonly bodies: LitLayers;
@@ -89,19 +92,21 @@ export class LitOpenings {
     this.doors.begin();
   }
 
-  /** Show `pe`'s openings under a night `level`, as far as `fade` leaves its lamps burning; `seed` picks when
-   *  each lights up. Returns the scale the body draws at, undefined while it shows none. */
+  /** Show `pe`'s openings under a night `level`, as far as `fade` leaves its lamps burning and with its work
+   *  lights up as far as `work` says; `seed` picks when each lights up. Returns the scale the body draws at,
+   *  undefined while it shows none. */
   show(
     pe: PlainPooledEntity,
     lights: BodyLights,
     seed: number,
     level: number,
     fade: number,
+    work: WorkLight,
   ): number | undefined {
-    const scale = this.bodies.show(pe, pe.slotLayers.findIndex(isBody), lights, seed, level, fade);
+    const scale = this.bodies.show(pe, pe.slotLayers.findIndex(isBody), lights, seed, level, fade, work);
     if (scale === undefined) return undefined;
     const door = pe.slotLayers.findIndex(isOpenDoor);
-    if (door >= 0) this.doors.show(pe, door, lights, seed, level, fade);
+    if (door >= 0) this.doors.show(pe, door, lights, seed, level, fade, work);
     return scale;
   }
 
@@ -110,10 +115,10 @@ export class LitOpenings {
     this.doors.end();
   }
 
-  /** Hide the openings from a view drawn by day, or show them again. */
-  setVisible(visible: boolean): void {
-    this.bodies.setVisible(visible);
-    this.doors.setVisible(visible);
+  /** Put the lamps out for a view drawn by day, or light them again. */
+  showLamps(shown: boolean): void {
+    this.bodies.showLamps(shown);
+    this.doors.showLamps(shown);
   }
 
   destroy(): void {

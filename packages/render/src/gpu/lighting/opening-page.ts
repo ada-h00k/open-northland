@@ -1,6 +1,6 @@
 import { Rectangle, Texture, type TextureSource } from 'pixi.js';
 import type { BodyLights } from '../../data/lighting/night-openings.js';
-import { paintOpenings } from '../../data/lighting/opening-paint.js';
+import { type OpeningPicture, paintOpenings, paintWorkLight } from '../../data/lighting/opening-paint.js';
 import type { AtlasFrame } from '../../data/sprites/index.js';
 import { isPixelArtSource, markMagnifiedTexture, markPixelArtSource } from '../pixel-art/registry.js';
 import type { ResolvedLayer } from '../sprite-pool/layers/resolved-layer.js';
@@ -69,8 +69,8 @@ export class OpeningPages {
     }
   }
 
-  /** One picture per opening group of the body `layer` draws, in their order; none when the body's pixels
-   *  cannot be read, and undefined when its turn comes in a later frame. */
+  /** One picture per opening group of the body `layer` draws, then one per work light, in their order; none
+   *  when the body's pixels cannot be read, and undefined when its turn comes in a later frame. */
   get(
     layer: Pick<ResolvedLayer, 'source' | 'frame'>,
     lights: BodyLights,
@@ -92,7 +92,7 @@ export class OpeningPages {
 
   private paint(
     { source, frame }: Pick<ResolvedLayer, 'source' | 'frame'>,
-    { groups }: BodyLights,
+    { groups, works }: BodyLights,
   ): readonly PaintedOpenings[] {
     const image = bodyPixels(source, frame);
     if (image === null) return [];
@@ -105,8 +105,11 @@ export class OpeningPages {
     };
     const pictures: PaintedOpenings[] = [];
     const touched = new Set<OpeningPage>();
-    for (const group of groups) {
-      const { rgba, width, height, left, top } = paintOpenings(body, group);
+    const painted: OpeningPicture[] = [
+      ...groups.map((group) => paintOpenings(body, group)),
+      ...works.map(({ group }) => paintWorkLight(body, group)),
+    ];
+    for (const { rgba, width, height, left, top } of painted) {
       const slot = this.reserve(width + PICTURE_GAP, height + PICTURE_GAP);
       if (slot === null) break;
       const { page, x, y } = slot;

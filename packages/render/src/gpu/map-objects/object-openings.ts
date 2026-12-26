@@ -63,7 +63,7 @@ export class ObjectOpenings {
     if (frame === undefined) return undefined;
     const pictures = this.pages.get({ source: obj.source, frame }, lights);
     if (pictures === undefined) return undefined;
-    const openings = new OpeningSprites(pictures, obj.scale);
+    const openings = new OpeningSprites(pictures, lights, obj.scale);
     const { container } = openings;
     container.position.set(obj.x, obj.y - (obj.lift ?? 0));
     const pass = obj.decor || obj.groundPass === true ? 'ground' : 'sorted';

@@ -16,6 +16,8 @@ export interface BodyOpening extends NightOpening {
 export interface OpeningGroup {
   readonly openings: readonly BodyOpening[];
   readonly bounds: OpeningBounds;
+  /** Whether its lamplight gives way to work colours while someone crafts in the building. */
+  readonly yields: boolean;
 }
 
 /** What a body's light falls round beside its own walls: the ground before a doorway, the air round a
@@ -34,13 +36,24 @@ export interface BodySource {
   readonly room: number;
   /** In place of its kind's colour. */
   readonly colour?: number;
+  /** As its picture's {@link OpeningGroup.yields}. */
+  readonly yields: boolean;
 }
 
-/** Where one drawn body shines at night. */
+/** An opening that shines in colours of its own while someone crafts in the building: a picture by itself,
+ *  so each changes out of step with the others. */
+export interface WorkOpening {
+  readonly group: OpeningGroup;
+  readonly source: BodySource;
+  readonly colours: readonly number[];
+}
+
+/** Where one drawn body shines at night, and by day too while someone works in it. */
 export interface BodyLights {
   readonly openings: readonly BodyOpening[];
   readonly groups: readonly OpeningGroup[];
   readonly sources: readonly BodySource[];
+  readonly works: readonly WorkOpening[];
   /** Whether a lit room shows through a window or a doorway, so the walls glow and light spills at the
    *  foot; false for a bare torch. */
   readonly livedIn: boolean;
@@ -73,8 +86,14 @@ const SOURCE_KINDS: readonly (readonly [NightOpening['kind'], SourceKind])[] = [
   ['lantern', 'lantern'],
   ['glow', 'glow'],
 ];
+/** A lamp behind a window only lights its walls, a work colour the place round it as well. */
+const WINDOW_AT_WORK: SourceKind = 'glow';
+/** Share of a full glow each window casts, tuned by eye: a house has several, and their panes must stay
+ *  brighter than the walls. */
+const WINDOW_CAST = 0.45;
 
 const HEX = 16;
+const packed = (colour: string): number => Number.parseInt(colour.slice(1), HEX);
 
 function boundsOf(outline: readonly number[]): OpeningBounds {
   let left = Infinity;
@@ -111,15 +130,18 @@ function union(a: OpeningBounds, b: OpeningBounds): OpeningBounds {
 
 /** `openings` in groups, those whose edges lie within `gap` px of each other together. */
 function grouped(openings: readonly BodyOpening[], gap: number): OpeningGroup[] {
-  const groups: { openings: BodyOpening[]; bounds: OpeningBounds }[] = [];
+  const groups: { openings: BodyOpening[]; bounds: OpeningBounds; yields: boolean }[] = [];
   for (const opening of openings) {
-    let joined = { openings: [opening], bounds: opening.bounds };
+    const yields = opening.workColours !== undefined;
+    let joined = { openings: [opening], bounds: opening.bounds, yields };
     for (let i = groups.length - 1; i >= 0; i--) {
       const group = groups[i];
-      if (group === undefined || gapBetween(group.bounds, joined.bounds) > gap) continue;
+      if (group === undefined || group.yields !== yields) continue;
+      if (gapBetween(group.bounds, joined.bounds) > gap) continue;
       joined = {
         openings: [...group.openings, ...joined.openings],
         bounds: union(group.bounds, joined.bounds),
+        yields,
       };
       groups.splice(i, 1);
       // The grown bounds may reach a group already passed.
@@ -133,7 +155,7 @@ function grouped(openings: readonly BodyOpening[], gap: number): OpeningGroup[] 
 /** What openings of one `kind` cast together, one source however many outlines trace it. */
 function sourceOf(
   kind: SourceKind,
-  { openings, bounds }: OpeningGroup,
+  { openings, bounds, yields }: OpeningGroup,
   rooms: readonly OpeningGroup[],
 ): BodySource {
   const { left, top, width, height } = bounds;
@@ -148,8 +170,18 @@ function sourceOf(
     spread: (kind === 'doorway' ? width : Math.max(width, height)) / 2,
     strength,
     room: Math.max(0, room),
-    ...(colour === undefined ? {} : { colour: Number.parseInt(colour.slice(1), HEX) }),
+    ...(colour === undefined ? {} : { colour: packed(colour) }),
+    yields,
   };
+}
+
+function workOf(opening: BodyOpening, rooms: readonly OpeningGroup[]): readonly WorkOpening[] {
+  if (opening.workColours === undefined) return [];
+  const group: OpeningGroup = { openings: [opening], bounds: opening.bounds, yields: false };
+  const kind = SOURCE_KINDS.find(([of]) => of === opening.kind)?.[1];
+  const source = sourceOf(kind ?? WINDOW_AT_WORK, group, rooms);
+  const strength = source.strength * (kind === undefined ? WINDOW_CAST : 1);
+  return [{ group, source: { ...source, strength }, colours: opening.workColours.map(packed) }];
 }
 
 export function bodyLights(openings: readonly NightOpening[]): BodyLights {
@@ -168,6 +200,7 @@ export function bodyLights(openings: readonly NightOpening[]): BodyLights {
         opening === 'glow' ? ALONE : SOURCE_JOIN_PX,
       ).map((group) => sourceOf(source, group, groups)),
     ),
+    works: bounded.flatMap((opening) => workOf(opening, groups)),
     livedIn: bounded.some(({ kind }) => kind === 'window' || kind === 'door'),
   };
 }

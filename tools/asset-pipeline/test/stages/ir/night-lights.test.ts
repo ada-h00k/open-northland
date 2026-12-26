@@ -23,6 +23,11 @@ describe('parseNightLights', () => {
     });
   });
 
+  it('keeps the colours an opening changes between at work', () => {
+    const work = { ...WINDOW, workColours: ['#3dffdc', '#b478ff'] };
+    expect(parseNightLights(file([{ ...BODY, openings: [work] }])).nightLights[0]?.openings).toEqual([work]);
+  });
+
   it('refuses a vehicle without a place for its lantern at every compass point', () => {
     const vehicle = (places: number) => ({
       ...file([]),
@@ -55,6 +60,17 @@ describe('parseNightLights', () => {
       file([{ ...BODY, openings: [{ kind: 'window', outline: WINDOW.outline }] }]),
     ],
     ['panes on a door', file([{ ...BODY, openings: [{ ...WINDOW, kind: 'door' }] }])],
+    ['no work colour', file([{ ...BODY, openings: [{ ...WINDOW, workColours: [] }] }])],
+    ['a work colour by name', file([{ ...BODY, openings: [{ ...WINDOW, workColours: ['teal'] }] }])],
+    [
+      'work colours on a glow',
+      file([
+        {
+          ...BODY,
+          openings: [{ kind: 'glow', colour: '#40a0ff', workColours: ['#3dffdc'], outline: WINDOW.outline }],
+        },
+      ]),
+    ],
     ['half a corner', file([{ ...BODY, openings: [{ ...WINDOW, outline: [0, 0, 4, 0, 4, 4, 0] }] }])],
     ['two corners', file([{ ...BODY, openings: [{ ...WINDOW, outline: [0, 0, 4, 4] }] }])],
   ])('refuses %s', (_, document) => {

@@ -571,7 +571,8 @@ stays silent.
 
 `base/rules/night-lights.json` lists the openings of each drawn body that shine at night, traced by hand on
 the sprites. A body is keyed by its bob set and bob id, so every building, level and nation that draws it
-shares the row. A body without a row, or with an empty list, shows no lit opening.
+shares the row. A body without a row, or with an empty list, shows no lit opening. An opening with
+`workColours` also shines by day, in those colours, while someone crafts in the building.
 
 ```json
 {
@@ -579,6 +580,9 @@ shares the row. A body without a row, or with an empty list, shows no lit openin
   "bodies": [
     { "bmd": "data/engine2d/bin/bobs/ls_houses_viking.bmd", "bob": 41, "openings": [
       { "kind": "window", "panes": "dark", "outline": [-54, -97, -50, -101, -39, -86, -39, -64] }
+    ] },
+    { "bmd": "data/engine2d/bin/bobs/ls_houses_saracen_druid.bmd", "bob": 0, "openings": [
+      { "kind": "window", "panes": "dark", "workColours": ["#3dffdc", "#b478ff"], "outline": [-113, -17, -111, -17, -106, -11, -106, 2, -118, 2] }
     ] }
   ],
   "vehicles": [
@@ -597,6 +601,7 @@ shares the row. A body without a row, or with an empty list, shows no lit openin
 | `panes` | on every window and on nothing else: whether the glass is the `dark` or the `light` part of the pixels inside the outline; the other part is bars |
 | `strength` | optional; its share of a full light, above 0 and below 1, for a gap or a loft dimmer than the rooms |
 | `colour` | on every glow and on nothing else: what it shines in, `#rrggbb` lower case |
+| `workColours` | optional, never on a glow: one or more colours, `#rrggbb` lower case, the opening flickers and changes between in place of its lamplight while someone crafts in the building; the openings of a body run out of step in their listed order. A map object never works, so it keeps to its lamplight |
 | `outline` | three corners or more in order, `x, y` after `x, y`, in whole pixels from the bob's draw anchor, y down |
 
 ## Building sets
