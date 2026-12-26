@@ -411,13 +411,14 @@ export function inBoundsNeighbours(terrain: TerrainGraph, node: NodeId): NodeId[
 
 /**
  * Whether a stray shot strikes `e`, beyond the player sides the combat index already spares. Whoever let the
- * arrow by is past it. A wild
- * animal is struck like anyone else, and so is every man under a `hitSelf` weapon. A side without a
- * player, an unowned shooter or bystander, is otherwise spared unless its tribe is hostile to the
+ * arrow by is past it. A thrown good never strikes a house, a wall or a vehicle: it is a weapon against
+ * bodies. A wild animal is struck like anyone else, and so is every man under a `hitSelf` weapon. A side
+ * without a player, an unowned shooter or bystander, is otherwise spared unless its tribe is hostile to the
  * shooter's, and an ownerless house or wall is never struck.
  */
 function strayMayStrike(world: World, ctx: SystemContext, proj: Flight, e: Entity): boolean {
   if (e === proj.source || e === proj.passed?.by || peaceSpares(world, proj, e)) return false;
+  if (proj.thrown === true && isStructureTarget(world, e)) return false;
   if (world.has(e, Building) || world.has(e, Palisade)) return world.has(e, Owner);
   if (isWildlife(world, e) || proj.hitSelf) return true;
   if (proj.player !== null && world.has(e, Owner)) return true;

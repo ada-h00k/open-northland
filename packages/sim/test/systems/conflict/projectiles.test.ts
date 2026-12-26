@@ -495,8 +495,8 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
     expect(sim.world.get(comrade, Health).hitpoints).toBe(TARGET_HP);
   });
 
-  it('strikes an enemy building covering the node only when nobody stands there', () => {
-    const struck = (bystanding: boolean) => {
+  it('strikes an enemy building covering the node only when nobody stands there, and never with a thrown good', () => {
+    const struck = (bystanding: boolean, thrown = false) => {
       const sim = new Simulation({ seed: 1, content: content(), map: grassMap(28, 3) });
       const archer = marksmanAt(sim, 0, 1);
       sim.world.add(archer, Owner, { player: 0 });
@@ -505,6 +505,7 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
 
       stepToLaunch(sim);
       const shot = shotInFlight(sim);
+      if (thrown) sim.world.mut(shot, Projectile).thrown = true;
       // Only this one shot is under test: the archer leaves, and its arrow still lands. A comrade far off
       // keeps two players on the map, so the combat pass the landing reads still runs.
       sim.world.destroy(archer);
@@ -545,6 +546,9 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
     expect(crowded.house).toBe(TARGET_HP);
     expect(crowded.bystander).toBe(TARGET_HP - BOW_DAMAGE);
     expect(crowded.structure).toBe(false);
+
+    expect(struck(false, true).house).toBe(TARGET_HP);
+    expect(struck(true, true).bystander).toBe(TARGET_HP - BOW_DAMAGE);
   });
 
   it('strikes the house its victim went into before it landed, when that house is an enemy one', () => {
