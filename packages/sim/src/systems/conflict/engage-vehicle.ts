@@ -37,11 +37,11 @@ import { entityNode } from '../spatial/nodes.js';
 import { facingOfStep } from '../vehicles/helm.js';
 import {
   commanderAboard,
-  crewInside,
   cutRouteAtRest,
   endMarch,
   freeGoal,
   neverFalls,
+  readyToGo,
   refuseMove,
   rejoinMarch,
   startVehicleDrive,
@@ -114,7 +114,7 @@ export function engageVehicle(
   // over, so it neither drives off on its own once a new crew boards nor keeps the pass awake.
   // A second man still on his way to a manned vehicle interrupts nothing.
   const boarding = state.task === 'waitsForHuman';
-  if (state.carrier !== null || (boarding && !crewInside(state)) || !commanderAboard(state)) {
+  if (state.carrier !== null || (boarding && !readyToGo(ctx, state)) || !commanderAboard(state)) {
     endClip(world, e);
     if (!(boarding && state.attack?.ordered === true)) dropTarget(world, e);
     if (!boarding) endMarch(world, e);

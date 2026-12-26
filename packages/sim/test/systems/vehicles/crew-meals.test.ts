@@ -1,8 +1,10 @@
+import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Health,
   isAwayForMeal,
   MealBreak,
+  MissionBehaviour,
   Position,
   Settler,
   SettlerNeeds,
@@ -235,6 +237,50 @@ describe('a siege engine crew', () => {
     });
     expect(hungerOf(s, driver)).toBeLessThan(NEED_DRIVE_THRESHOLD);
     runUntil(s, () => at(s, catapult).hx === FAR_X, 2 * MEAL_TICKS);
+  });
+
+  it('keeps the goto of a lone driver who steps out over another vehicle', () => {
+    const s = sim();
+    store(s);
+    const { catapult, crew } = manned(s, 1);
+    const [driver] = crew as [Entity];
+    const parked = vehicle(s, CATAPULT, CATAPULT_X + 2);
+    s.world.mut(parked, Position).x = s.world.get(catapult, Position).x;
+    goto(s, catapult, FAR_X);
+    s.step();
+    starve(s, driver);
+    runUntil(s, () => !inside(s, driver));
+    runUntil(s, () => !s.world.has(catapult, VehicleDrive));
+    expect(s.world.get(catapult, Vehicle).heldGoal?.hx).toBe(FAR_X);
+    runUntil(s, () => at(s, catapult).hx === FAR_X, 3 * MEAL_TICKS);
+  });
+
+  it('goes on with the driver back from his meal and leaves a new second man to catch up', () => {
+    const s = sim();
+    store(s);
+    const { catapult, crew } = manned(s, 1);
+    const [driver] = crew as [Entity];
+    goto(s, catapult, FAR_X);
+    s.step();
+    starve(s, driver);
+    runUntil(s, () => !inside(s, driver));
+    const second = soldier(s, 2, ROW);
+    s.enqueue(playerCommand(P0, { kind: 'attachToVehicle', entity: second, vehicle: catapult }));
+    runUntil(s, () => inside(s, driver));
+    expect(inside(s, second)).toBe(false);
+    s.run(2);
+    expect(s.world.has(catapult, VehicleDrive)).toBe(true);
+  });
+
+  it('leaves the bars of a man a script controls still, as he never steps out to eat', () => {
+    const s = sim();
+    const { crew } = manned(s, 1);
+    const [driver] = crew as [Entity];
+    s.world.add(driver, MissionBehaviour, { flags: MISSION_BEHAVIOUR.NOT_CONTROLLABLE });
+    starve(s, driver);
+    s.run(MEAL_TICKS);
+    expect(needsOf(s, driver).hunger).toBe(NEED_CRITICAL_THRESHOLD);
+    expect(inside(s, driver)).toBe(true);
   });
 
   it('feeds a lone driver whose orders are repeated without end, and obeys the last of them', () => {

@@ -612,8 +612,8 @@ read).
 ### The two-man crew (Open Northland addition)
 
 A catapult seats its commander and one more man of the same jobs. One is enough to drive and shoot, and
-with both inside it drives 15% faster. An order given with the commander inside starts at once, a second
-man still on his way catching up; two men both still walking are waited for as any crew.
+with both inside it drives 15% faster. An order starts at once with the commander inside, else as soon as
+he is, and a second man still on his way catches up.
 
 A man inside grows hungry at the pace of one standing, while his rest, company and piety stand still; a
 catapult riding a ship lets nobody out, so there hunger stands still too. `siegeCrewMealsSystem`
@@ -621,7 +621,8 @@ catapult riding a ship lets nobody out, so there hunger stands still too. `siege
 in his bag, unseen. At the critical level, where hunger takes a soldier on foot off his orders, he steps
 out on a meal break under the conditions of a man on foot (food in reach, the 20 s retry, regeneration not
 prohibited, no computer seat's fighter, whose hunger its seat refills), and while the battle alert holds
-the spot he stays seated until his hunger is spent and costs him hitpoints. One man is out at a time.
+the spot he stays seated until his hunger is spent and costs him hitpoints. One man is out at a time. The
+bars of a man a script controls stand still aboard, as he leaves his seat for nothing.
 
 His seat is marked `away` until he is back inside. The man left inside takes the commander's seat, and a
 drive, a march, an attack, a queue and the stance go on; an order given meanwhile starts with him and calls

@@ -1413,10 +1413,13 @@ export function crewInside(state: VehicleStateView): boolean {
   return state.passengers.every((seat) => seat === null || seat.inside || (manned && seat.away === true));
 }
 
-/** Whether an order starts at once instead of waiting for the crew: a land vehicle with its commander aboard
- *  leaves a second man to catch up. */
+/** Whether an order starts at once instead of waiting for the crew. */
 export function readyToGo(ctx: ContentContext, state: VehicleStateView): boolean {
-  if (crewInside(state)) return true;
+  return crewInside(state) || leavesWithCommander(ctx, state);
+}
+
+/** Whether `state` is a land vehicle with its commander aboard, which leaves a second man to catch up. */
+export function leavesWithCommander(ctx: ContentContext, state: VehicleStateView): boolean {
   const type = contentIndex(ctx.content).vehicles.get(state.vehicleType);
   return type !== undefined && !isShipVehicle(type) && commanderAboard(state);
 }
@@ -1644,7 +1647,10 @@ function settleOutOfGap(world: World, ctx: SystemContext, terrain: TerrainGraph,
     exclude: (node) => otherVehicleCovers(world, ctx, terrain, e, node),
   });
   const chaseLost = world.tryGet(e, VehicleDrive)?.chaseLost === true;
+  const { heldGoal } = world.get(e, Vehicle);
   if (spot === null || !startVehicleDrive(world, ctx, terrain, e, spot)) return false;
+  // A goto held for the crew's return outlives the settling step, whose start consumed it.
+  if (heldGoal !== null) world.mut(e, Vehicle).heldGoal = { hx: heldGoal.hx, hy: heldGoal.hy };
   // The settling step finishes a lost chase, whose end still leaves the guard position.
   if (chaseLost) world.mut(e, VehicleDrive).chaseLost = true;
   // A march that reached its goal is over, so it does not drive back onto a goal that closed.

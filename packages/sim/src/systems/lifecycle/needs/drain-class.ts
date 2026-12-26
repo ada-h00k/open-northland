@@ -45,9 +45,11 @@ export const DRAIN_CLASS_VALUES: readonly Component<unknown>[] = [
 ];
 
 /** Whether `e` sits inside a siege engine standing on the map, from which he may step out to eat. One riding
- *  a ship lets nobody out, so its crew's bars stand still for the voyage. */
+ *  a ship lets nobody out, so its crew's bars stand still for the voyage, and so do those of a man a script
+ *  controls, who never leaves his seat for a meal. */
 function mansSiegeVehicle(world: World, content: ContentSet, e: Entity): boolean {
   if (!isAboardVehicle(world, e) || !crewsSiegeVehicle(world, content, e)) return false;
+  if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE)) return false;
   return world.has(world.get(e, Rider).vehicle, Position);
 }
 

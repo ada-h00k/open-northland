@@ -48,6 +48,7 @@ import {
   dropHeldGoal,
   endDrive,
   endMarch,
+  leavesWithCommander,
   refuseMove,
   snapVehicleTarget,
   startHeldDrive,
@@ -382,7 +383,8 @@ const boardingTask: VehicleWorkFilter = (_content, state) =>
 
 /**
  * Drive the vehicles that wait on their crew or board a ship. `waitsForHuman` ends, and any held goto
- * starts, once every rider is inside; a dock point held under `docks` starts its sail the same way.
+ * starts, once every rider is inside, or a land vehicle's commander alone ({@link leavesWithCommander}); a dock point
+ * held under `docks` starts its sail once every rider is.
  * `boardsShip` boards the vehicle's own crew first, then drives to the carrier's door node and rides
  * inside on arrival; a carrier that cannot take it any more, or a door it cannot reach, drops the load
  * with the player's note. A vehicle whose disc does not fit on the door, such as a catapult on a ship's
@@ -396,7 +398,8 @@ export const vehicleBoardingSystem: System = (world, ctx) => {
     if (!world.has(e, Position)) continue;
     const state = world.get(e, Vehicle);
     if (state.task === 'waitsForHuman') {
-      if (boardCrew(world, ctx, e)) resumeHeldGoal(world, ctx, terrain, e);
+      if (boardCrew(world, ctx, e) || leavesWithCommander(ctx, world.get(e, Vehicle)))
+        resumeHeldGoal(world, ctx, terrain, e);
       continue;
     }
     if (state.task === 'docks' && state.heldGoal !== null) {
