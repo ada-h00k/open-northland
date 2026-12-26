@@ -6,7 +6,6 @@ import type { SystemContext } from '../../context.js';
 import { openGatherGoods } from '../../economy/gather-goods.js';
 import { houseHoldsHunter, hunterHouseOf } from '../../economy/house-game.js';
 import { type RouteRegions, routeRegions } from '../../footprint/route-regions.js';
-import { type NavigationLimit, navigationLimitFor } from '../../signposts/index.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import type { CombatIndex } from '../combat-index.js';
@@ -55,7 +54,7 @@ export function hunterEngageSpec(
     colleagueHolds ??= preyHeldByOthers(world, e);
     return colleagueHolds(t);
   };
-  const reachablePrey = preyInReach(world, ctx, terrain, e, hereNode, jobType);
+  const reachablePrey = preyInReach(world, ctx, terrain, hereNode, jobType);
   // A hunter whose production counters stop every good it plucks takes no game at all; resolved on first
   // use like the colleague lookup.
   let huntsAny: boolean | null = null;
@@ -162,31 +161,25 @@ export function preyScore(world: World, terrain: TerrainGraph, here: NodeId, t: 
 }
 
 /**
- * Whether an animal is game `jobType` may hunt that `hunter`, standing on `here`, could fetch the body of.
+ * Whether an animal is game `jobType` may hunt that a hunter standing on `here` could fetch the body of.
  * Original behavior: the search takes only animals in the hunter's own walk sector. Our rule: nor one in a
- * pocket his way does not lead into, or past his signposts, since its body would lie there for good.
+ * pocket his way does not lead into, since its body would lie there for good.
  */
 export function preyInReach(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
-  hunter: Entity,
   here: NodeId,
   jobType: number | null,
 ): (t: Entity) => boolean {
   const bank = terrain.componentOf(here);
-  // Both resolved on the first animal of his bank.
   let regions: RouteRegions | undefined;
-  let limit: NavigationLimit | null = null;
   return (t) => {
     if (!isHuntTarget(world, ctx, t, jobType)) return false;
     const at = entityNode(world, terrain, t);
     if (terrain.componentOf(at) !== bank) return false;
-    if (regions === undefined) {
-      regions = routeRegions(world, ctx, terrain);
-      limit = navigationLimitFor(world, ctx.content, terrain, hunter);
-    }
-    return (limit === null || limit.allowsNode(at)) && !regions.unroutable(here, at);
+    regions ??= routeRegions(world, ctx, terrain);
+    return !regions.unroutable(here, at);
   };
 }
 

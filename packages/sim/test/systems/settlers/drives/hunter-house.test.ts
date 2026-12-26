@@ -19,6 +19,7 @@ import {
   MoveGoal,
   PathFollow,
   Position,
+  Production,
   Resource,
   SettlerProgress,
   Stockpile,
@@ -38,10 +39,12 @@ import {
   TICKS_PER_SECOND,
 } from '../../../../src/index.js';
 import { HEX_HEADING, type HexHeading } from '../../../../src/nav/halfcell.js';
+import { runFromBlow } from '../../../../src/systems/conflict/flee.js';
 import { HUNT_SEARCH_REST_TICKS } from '../../../../src/systems/conflict/hunting/index.js';
 import { anchorOnlyFootprint, stampResourceFootprintData } from '../../../../src/systems/index.js';
 import { hexHeadingOfWalk, walkOfHexHeading } from '../../../../src/systems/movement/turning.js';
 import { TRAIL_FARTHEST_NODES, TRAIL_NEAREST_NODES } from '../../../../src/systems/wildlife/trail-survey.js';
+import { nextTickCtxOf } from '../../../fixtures/context.js';
 import {
   COW_PLUCKS,
   DRESSED,
@@ -203,6 +206,24 @@ describe('the hunter of a hunters’ house', () => {
     expect(stock(sim, house, MEAT)).toBe(DRESSED);
     expect(stock(sim, house, LEATHER)).toBe(WARE_CAPACITY);
     expect(stock(sim, house, GAME)).toBe(0);
+  });
+
+  it('throws no more away than lies there while a colleague’s batch is still to come', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    setStockAmount(sim.world, house, GAME, 2);
+    // Room for the colleague's batch, but not for one more beside it.
+    const LEFT_OVER = WARE_CAPACITY - 2 * DRESSED + 1;
+    setStockAmount(sim.world, house, LEATHER, LEFT_OVER);
+    hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    runUntil(sim, 10, () => sim.world.has(house, Production));
+    hunterAt(sim, HOUSE.hx + 2, HOUSE.hy, house);
+
+    runUntil(sim, 10, () => stock(sim, house, LEATHER) !== LEFT_OVER);
+    expect(stock(sim, house, MEAT)).toBe(0);
+    expect(stock(sim, house, LEATHER)).toBe(LEFT_OVER - 1);
+    runUntil(sim, 300, () => stock(sim, house, MEAT) === 2 * DRESSED);
+    expect(stock(sim, house, LEATHER)).toBe(WARE_CAPACITY);
   });
 
   it('leaves an animal no way leads to alone, and hunts on past a body lying there', () => {
@@ -367,6 +388,22 @@ describe('the hunter of a hunters’ house', () => {
     sim.enqueue(playerCommand(P0, { kind: 'moveUnit', entity: hunter, x: HOUSE.hx, y: HOUSE.hy }));
     runUntil(sim, 900, () => !working());
     expect(signsSet()).toBe(1);
+  });
+
+  it('runs from a blow as soon as the clip in hand ends, his sign unfinished', () => {
+    const signs = [{ landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: 4, headings: [] }];
+    const sim = hunterHouseSim({ ...NO_GAME, signs });
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    const working = (): boolean => sim.world.tryGet(hunter, CurrentAtomic)?.effect.kind === 'track';
+    runUntil(sim, 900, working);
+    const ctx = nextTickCtxOf(sim);
+    if (ctx.terrain === undefined) throw new Error('the fixture has a map');
+    const here = nodeOfPosition(sim.world.get(hunter, Position).x, sim.world.get(hunter, Position).y);
+    runFromBlow(sim.world, ctx, ctx.terrain, hunter, ctx.terrain.nodeAt(here.hx - 1, here.hy));
+    runUntil(sim, sim.world.get(hunter, CurrentAtomic).duration + 1, () => !working());
+    expect([...sim.world.query(GameSign)]).toEqual([]);
+    runUntil(sim, 2, () => sim.world.has(hunter, PathFollow));
   });
 
   it('is led to an animal by his signs, and hunts it', () => {

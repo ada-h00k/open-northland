@@ -63,7 +63,7 @@ const GAME_STRAY_NODES = 6;
 /** How far (map points) past the place it was found at he goes after the animal, which runs off once shot at. */
 const GAME_FLIGHT_NODES = 30;
 /** How near and how far (map points) from where he stands a sign the hunter looked round for lies. */
-const SPOTTED_NEAREST_NODES = 3;
+export const SPOTTED_NEAREST_NODES = 3;
 export const SPOTTED_FARTHEST_NODES = 5;
 /** The animals of one hunter that may roam about at once: one he cannot get at must not stop his hunt. */
 const MAX_LOOSE_GAME = 2;
@@ -291,7 +291,7 @@ function looseGame(
   here: NodeId,
 ): number {
   const job = world.tryGet(hunter, Settler)?.jobType ?? null;
-  const reaches = preyInReach(world, ctx, terrain, hunter, here, job);
+  const reaches = preyInReach(world, ctx, terrain, here, job);
   let loose = 0;
   for (const e of world.query(DrawnGame)) {
     if (world.get(e, DrawnGame).hunter !== hunter) continue;

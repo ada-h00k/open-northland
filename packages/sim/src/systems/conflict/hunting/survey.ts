@@ -37,7 +37,7 @@ export function surveyHuntingGame(
   if (index === null) return combatDormantOn(world, ctx.tick) ? 'none' : null;
 
   const here = entityNode(world, terrain, e);
-  const reaches = preyInReach(world, ctx, terrain, e, here, jobType);
+  const reaches = preyInReach(world, ctx, terrain, here, jobType);
   const ground = huntingGround(world, terrain, e);
   const center = ground?.anchorCell ?? here;
   const radius = ground?.radius ?? SIGHT_RADIUS_NODES;

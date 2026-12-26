@@ -145,6 +145,20 @@ function shelfRoomForCycles(
   return Math.floor((capacity - have) / output.amount) - inFlight;
 }
 
+/** How many units of `output` have to leave its shelf before one more batch of `recipe` fits on it, past the ones in
+ *  flight. */
+export function unitsInWayOfCycle(
+  world: World,
+  ctx: SystemContext,
+  building: Entity,
+  recipe: Recipe,
+  { goodType, amount }: Recipe['outputs'][number],
+): number {
+  const have = world.get(building, Stockpile).amounts.get(goodType) ?? 0;
+  const owed = amount * (cyclesInFlight(world, building, recipe) + 1);
+  return Math.max(0, have + owed - stockCapacity(world, ctx, building, goodType));
+}
+
 /**
  * The stocked output goods whose full shelves stopped this workplace, every full one of a blocked recipe, or
  * none when it can still start any cycle. Only a unit physically leaving frees a slot, so these are the goods an

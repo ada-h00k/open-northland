@@ -18,7 +18,7 @@ import {
 } from '../../lifecycle/temple/index.js';
 import { isFinishedPrayerSite } from '../../readviews/index.js';
 import { heldOffEconomy } from '../action-owner.js';
-import { calledFromKnees } from './prayer.js';
+import { calledAway } from './prayer.js';
 
 type Blessing = Extract<AtomicEffect, { kind: 'bless' }>;
 
@@ -68,7 +68,7 @@ function continuesBlessing(world: World, ctx: SystemContext, priest: Entity, tem
     isFinishedPrayerSite(world, ctx, temple, PRAYER_SITE.temple) &&
     doesPriestTask(world, priest, temple, 'bless') &&
     !heldOffEconomy(world, priest) &&
-    !calledFromKnees(world, ctx, priest) &&
+    !calledAway(world, ctx, priest) &&
     !shelterHasRoom(collectShelters(world, ctx), ownerOf(world, priest)) &&
     hasMoreToBless(world, ctx, priest)
   );

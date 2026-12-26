@@ -25,7 +25,6 @@ export { herdedFarms, herdOf, summonedAnimals } from './herd-index.js';
 export {
   mixedHerdOf,
   speciesTendedBy,
-  tribeKeepsAnimal,
   tribeKeepsSpecies,
 } from './keepers.js';
 export { slayDepositGoods, slayYield, stockDepositsAt } from './slay-clip.js';

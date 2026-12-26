@@ -6,6 +6,7 @@ import {
   Owner,
   ownerOf,
   Resting,
+  Stockpile,
   setStockAmount,
 } from '../../../../../components/index.js';
 import { mergeRecipes } from '../../../../../core/content-index/production.js';
@@ -22,6 +23,7 @@ import {
   outputRoomForCycles,
   shelfBlockedOutputs,
   skipUnfundedRecipe,
+  unitsInWayOfCycle,
 } from '../../../../economy/production.js';
 import { operatorRecipeEnabled } from '../../../../progression/index.js';
 import { planGossipIdle } from '../../../../social/index.js';
@@ -33,7 +35,6 @@ import {
   mergedRecipeOf,
   presentOperatorsInto,
   type StaffedScratch,
-  stockCapacity,
 } from '../../../../stores/index.js';
 import { type WorkshopWorkforce, workshopWorkforce } from '../../../../stores/workshop-workforce.js';
 import { carryCapacityOf } from '../../../../vehicles/hauling-cart.js';
@@ -365,10 +366,15 @@ export function planHunterHouse(
 function throwSurplusAway(world: World, ctx: SystemContext, house: Entity, recipe: Recipe): boolean {
   const full = shelfBlockedOutputs(world, ctx, house);
   if (full.length === 0 || full.length >= recipe.outputs.length) return false;
-  for (const { goodType, amount } of recipe.outputs) {
-    if (!full.includes(goodType)) continue;
-    setStockAmount(world, house, goodType, Math.max(0, stockCapacity(world, ctx, house, goodType) - amount));
-  }
+  const { amounts } = world.get(house, Stockpile);
+  const left = recipe.outputs
+    .filter(({ goodType }) => full.includes(goodType))
+    .map((output) => ({
+      good: output.goodType,
+      units: (amounts.get(output.goodType) ?? 0) - unitsInWayOfCycle(world, ctx, house, recipe, output),
+    }));
+  if (left.some(({ units }) => units < 0)) return false;
+  for (const { good, units } of left) setStockAmount(world, house, good, units);
   return true;
 }
 

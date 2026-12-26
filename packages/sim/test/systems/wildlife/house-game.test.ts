@@ -18,12 +18,14 @@ import { nodeOfPosition, positionOfNode, type Simulation, TICKS_PER_MINUTE } fro
 import { HEX_HEADING, hexHeadingBetween } from '../../../src/nav/halfcell.js';
 import { huntingGround } from '../../../src/systems/conflict/hunting/index.js';
 import { mintFlagMarker } from '../../../src/systems/economy/work-flag.js';
+import { stampResourceFootprintData } from '../../../src/systems/index.js';
 import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/bonus.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import {
   gameFoundPct,
   houseGameSystem,
   SPOTTED_FARTHEST_NODES,
+  SPOTTED_NEAREST_NODES,
   workGameSign,
 } from '../../../src/systems/wildlife/house-game.js';
 import {
@@ -133,13 +135,44 @@ describe('the game of a hunters’ house', () => {
     expect(lying).toHaveLength(LOOKS);
     lying.forEach(({ hx, hy }, sign) => {
       expect(hexHeadingBetween(at.hx, at.hy, hx, hy)).toBe(headings[sign % headings.length]);
-      expect(hexDistanceBetween(at.hx, at.hy, hx, hy)).toBeGreaterThan(1);
+      expect(hexDistanceBetween(at.hx, at.hy, hx, hy)).toBeGreaterThanOrEqual(SPOTTED_NEAREST_NODES);
       expect(hexDistanceBetween(at.hx, at.hy, hx, hy)).toBeLessThanOrEqual(SPOTTED_FARTHEST_NODES);
     });
 
     const cornered = hunterAt(sim, HOUSE.hx, 0, house);
     work(sim, cornered, 0);
     expect(signs(sim).map((e) => nodeOf(sim, e))).toContainEqual({ hx: HOUSE.hx, hy: 0 });
+  });
+
+  it('lies on open ground only, and on no other sign', () => {
+    const headings = [HEX_HEADING.NW];
+    const looked = [{ landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: 1, headings }];
+    const { sim, hunter } = standing({ ...LONG_HUNT, signs: looked });
+    const at = { hx: HOUSE.hx + OUT, hy: HOUSE.hy };
+    const off = (dx: number, dy: number): number => hexDistanceBetween(at.hx, at.hy, at.hx + dx, at.hy + dy);
+    const steps = Array.from(
+      { length: 2 * SPOTTED_FARTHEST_NODES + 1 },
+      (_, i) => i - SPOTTED_FARTHEST_NODES,
+    );
+    const walk = steps
+      .flatMap((dy) => steps.map((dx) => ({ dx, dy })))
+      .filter(({ dx, dy }) => off(dx, dy) >= SPOTTED_NEAREST_NODES);
+    const free = walk.find(
+      ({ dx, dy }) =>
+        off(dx, dy) === SPOTTED_FARTHEST_NODES &&
+        hexHeadingBetween(at.hx, at.hy, at.hx + dx, at.hy + dy) === HEX_HEADING.NW,
+    );
+    if (free === undefined) throw new Error('some node lies north-west');
+    const wood = sim.world.create();
+    sim.world.add(wood, Position, positionOfNode(at.hx, at.hy));
+    stampResourceFootprintData(sim.world, wood, {
+      walk: walk.filter((cell) => cell !== free),
+      build: [],
+      work: [],
+    });
+    work(sim, hunter, 0);
+    work(sim, hunter, 0);
+    expect(signs(sim).map((e) => nodeOf(sim, e))).toEqual([{ hx: at.hx + free.dx, hy: at.hy + free.dy }, at]);
   });
 
   it('is every hunter’s own work: a colleague neither fills his bar nor takes his signs', () => {

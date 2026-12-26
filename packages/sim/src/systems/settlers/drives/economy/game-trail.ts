@@ -76,8 +76,7 @@ function trailSpot(plan: PlannerContext, house: Entity, held: NodeId | null): No
   const failed = unreachableGoals(world, ctx, entity);
   const serves = (node: NodeId): boolean => {
     const out = hexNodeDistance(terrain, ground.center, node);
-    if (out < ground.near || out > ground.far || isUnreachableGoal(failed, node)) return false;
-    return plan.limit === null || plan.limit.allowsNode(node);
+    return out >= ground.near && out <= ground.far && !isUnreachableGoal(failed, node);
   };
   if (held !== null && serves(held)) return held;
   // From one surveyed spot to the next, so that no string of short steps leads him past a far ford.

@@ -13,7 +13,8 @@ import type { SceneDefinition } from '../types.js';
 
 /**
  * The Franks' hunter's hut with its crew beside a store: its hunters track game down and carry it
- * home whole. The committed catalogue has no such house, so there a Frankish hunter works a herd from his flag.
+ * home whole. The committed catalogue has no such house, so there a Frankish hunter works a herd from his flag,
+ * and the checks are his. The hut's own run on real content (`test/real-content/scenarios/hunter-hut.test.ts`).
  */
 
 const MAP_W = 64;

@@ -5,8 +5,10 @@ import {
   CurrentAtomic,
   DeferredOrder,
   endIdleStreak,
+  Fleeing,
   HarvestFocus,
   needsEnabled,
+  ownerOf,
   Resting,
   removeCurrentAtomic,
   Unloaded,
@@ -14,6 +16,7 @@ import {
 import type { Entity, World } from '../../../ecs/world.js';
 import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../conflict/tower-post.js';
 import type { System, SystemContext } from '../../context.js';
+import { collectShelters, shelterHasRoom } from '../../defence/index.js';
 import { religionAllowsClip } from '../../lifecycle/needs/religion.js';
 import { WHOLE_CLIP } from '../../progression/index.js';
 import { atomicClip, clipClockAt, eventTick, eventTickWithin } from '../../readviews/animations.js';
@@ -31,7 +34,7 @@ import { advanceFishingAtomic } from './effects/goods/fishing.js';
 import { continuesHarvest } from './effects/goods/index.js';
 import { applyClipNeedEvents } from './effects/need-events.js';
 import { applyAtomicStockEvents } from './effects/stock-events.js';
-import { continuesPrayer } from './prayer.js';
+import { calledAway, continuesPrayer } from './prayer.js';
 import { atomicSchedule, NO_ATOMIC } from './schedule.js';
 import { emitAtomicSoundCues } from './sound-cue.js';
 import {
@@ -189,8 +192,7 @@ function advanceAtomic(
   // as does the stroke that extracts. "Non-interruptible" protects the clip in flight, not the whole job,
   // so a parked order releases the settler at either boundary.
   const parked = world.has(e, DeferredOrder);
-  // One sign is one piece of work: a tick of standing between its clips would flash the idle pose.
-  if (atomic.effect.kind === 'track' && extracted !== undefined && extracted > 0 && !parked) {
+  if (atomic.effect.kind === 'track' && (extracted ?? 0) > 0 && worksSignOn(world, ctx, e)) {
     world.add(e, AtomicClock, { startedAt: ctx.tick });
     return;
   }
@@ -220,6 +222,16 @@ function advanceAtomic(
   if (atomic.effect.kind === 'attack' && atomic.effect.projectile?.reloads === true)
     world.remove(e, Unloaded);
   removeCurrentAtomic(world, e);
+}
+
+/** Whether `hunter` goes straight on to the next clip of his sign, since a tick of standing between two would flash
+ *  the idle pose. An order, a pressing need, a blow or an alarm with a place for him ends the sign for now. */
+function worksSignOn(world: World, ctx: SystemContext, hunter: Entity): boolean {
+  return (
+    !world.has(hunter, Fleeing) &&
+    !calledAway(world, ctx, hunter) &&
+    !shelterHasRoom(collectShelters(world, ctx), ownerOf(world, hunter))
+  );
 }
 
 /** How many of a lunge's `frames` fire on the clip ticks past `before` through `played`. */
