@@ -17,7 +17,7 @@ vec3 coatAgility(vec3 colour, vec2 uv, float level) {
   float lit = smoothstep(0.05, 0.75, light);
   float sheen = level / ${AGILITY_SHEEN_STEPS}.0;
   float wisp = smoothstep(0.4, 0.8, bloodNoise(uv * vec2(2.6, 6.0) + vec2(0.0, sheen * 1.6)));
-  vec3 air = mix(vec3(0.12, 0.38, 0.4), vec3(0.74, 1.0, 0.97), lit);
-  return mix(colour, air, 0.32 + 0.16 * wisp) + vec3(0.08, 0.26, 0.25) * sheen * lit * (0.45 + wisp);
+  vec3 air = mix(vec3(0.17, 0.5, 0.46), vec3(0.66, 1.0, 0.92), lit);
+  return mix(colour, air, 0.32 + 0.16 * wisp) + vec3(0.05, 0.27, 0.22) * sheen * lit * (0.45 + wisp);
 }
 `;

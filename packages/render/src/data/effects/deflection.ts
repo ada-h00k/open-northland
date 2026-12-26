@@ -3,7 +3,7 @@ import { clamp01 } from '../math.js';
 import { halfCellToScreenX, halfCellToScreenY, ONE } from '../projection/index.js';
 import { SHOT_STRIKE_HEIGHT_PX } from '../scene/projectiles/arc.js';
 import type { ShotShape } from '../scene/projectiles/launch.js';
-import { STUCK_ARROW_LIFT_PX, stuckArrowHeading } from '../scene/projectiles/passed.js';
+import { STUCK_ARROW_LIFT_PX, stuckArrowSlant } from '../scene/projectiles/passed.js';
 import { WATER_PLANE_SQUASH } from './wake.js';
 
 /**
@@ -51,8 +51,9 @@ export interface Deflection {
   readonly side: DeflectionSide;
   readonly shape: ShotShape | undefined;
   readonly spawnTick: number;
-  /** Where it is stuck in the ground, in tile units; absent for a blocked arrow, which glances off. */
-  readonly stuck?: { readonly x: number; readonly y: number };
+  /** Where it is stuck in the ground, in tile units, and the share of its length that shows; absent for a
+   *  blocked arrow, which glances off. */
+  readonly stuck?: { readonly x: number; readonly y: number; readonly length: number };
 }
 
 /** A blocked arrow at one moment, written in place. */
@@ -194,16 +195,17 @@ export class Deflections {
     shapeOf: DeflectionShapeOf | undefined,
   ): void {
     const at = { x: stuck.at.x / ONE, y: stuck.at.y / ONE };
+    const slant = stuckArrowSlant({ x: stuck.from.x / ONE, y: stuck.from.y / ONE }, at);
     this.show({
       projectile: event.projectile,
       munitionType: event.munitionType,
       hx: event.at.hx,
       hy: event.at.hy,
-      heading: stuckArrowHeading({ x: stuck.from.x / ONE, y: stuck.from.y / ONE }, at),
+      heading: slant.heading,
       side: deflectionSide(event.projectile),
       shape: shapeOf?.(event.shooter, event.munitionType),
       spawnTick: tick,
-      stuck: at,
+      stuck: { ...at, length: slant.length },
     });
   }
 

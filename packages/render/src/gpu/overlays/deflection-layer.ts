@@ -131,11 +131,11 @@ export class DeflectionLayer {
     if (resolved === null) return undefined;
     const sprite = worldBatched(new Sprite(this.textures.get(resolved.source, resolved.frame)));
     sprite.anchor.set(0.5);
-    if (ref.directional && d.shape !== undefined)
+    if (ref.directional && (d.shape !== undefined || d.stuck !== undefined))
       setStretchedScale(sprite, resolved.scale, {
         along: valencyHeading(valency, count),
-        by: d.shape.length,
-        across: d.shape.thickness,
+        by: (d.shape?.length ?? 1) * (d.stuck?.length ?? 1),
+        across: d.shape?.thickness ?? 1,
       });
     else sprite.scale.set(resolved.scale);
     this.spriteLayer.addChild(sprite);

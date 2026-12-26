@@ -8,7 +8,7 @@ import type { SceneDefinition } from '../types.js';
 const { Agility, Equipment, Health, Position, Stance } = components;
 const POTION = 'potion_agility';
 const POTION_SLOT = 0;
-const VIEW = { focus: { x: 11, y: 11 }, zoom: 1.2 };
+const VIEW = { focus: { x: 11, y: 10 }, zoom: 1.2 };
 /** Long enough for the first arrows to land, so the scene opens on a body already under the potion. */
 const RUN_TICKS = 90;
 /** Two rows: a swordsman who carries the potion and a plain one, each under two bowmen. */

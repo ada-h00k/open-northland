@@ -12,6 +12,7 @@ import {
   THROW_LAUNCH,
   THROW_LAUNCH_HEIGHT_PX,
 } from '../../../../src/data/scene/projectiles/arc.js';
+import { STUCK_ARROW_LIFT_PX } from '../../../../src/data/scene/projectiles/passed.js';
 import { buildSpriteScene, ONE, tileToScreen } from '../../../../src/index.js';
 import { entity, shotAt, snapshotOf } from '../../../support/fixtures.js';
 
@@ -27,6 +28,20 @@ describe('buildSpriteScene - projectile arc & aim', () => {
     expect(drawnAt(10)?.x).toBeCloseTo(from.x);
     expect(drawnAt(12)?.x).toBeCloseTo((from.x + to.x) / 2);
     expect(drawnAt(14)?.x).toBeCloseTo(to.x);
+  });
+
+  it('draws an arrow a body let by on from where it passed, down to the ground, without a jump', () => {
+    const chord = { originX: 0, originY: ONE, aimX: 2 * ONE, aimY: ONE, launchTick: 10, landTick: 15 };
+    const passed = { by: 2, x: 2 * ONE, y: ONE, tick: 14 };
+    const onward = { ...chord, aimX: 3 * ONE, landTick: 17, passed };
+    const drawnAt = (shot: object, tick: number) =>
+      buildSpriteScene(snapshotOf([{ id: 1, components: { Projectile: shot } }], tick)).find(
+        (d) => d.kind === 'projectile',
+      );
+    const [at, beyond] = [tileToScreen(2, 1).x, tileToScreen(3, 1).x];
+    expect(drawnAt(chord, 14)).toMatchObject({ x: at, lift: SHOT_STRIKE_HEIGHT_PX });
+    expect(drawnAt(onward, 15)?.x).toBeCloseTo((at + beyond) / 2);
+    expect(drawnAt(onward, 16)).toMatchObject({ x: beyond, lift: STUCK_ARROW_LIFT_PX });
   });
 
   function projectileFrom(target: number, ox: number, oy: number, ax = 2, ay = 1): Record<string, unknown> {
