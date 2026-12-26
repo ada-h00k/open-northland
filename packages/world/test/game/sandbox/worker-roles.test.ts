@@ -38,17 +38,21 @@ const REAL_JOB = {
 } as const;
 
 // Real ir.json worker slots, verbatim shapes (stock_00 / work_mill_00 / work_farm_00).
-const WAREHOUSE_SLOTS = [
-  { jobType: REAL_JOB.carrier, count: 3 },
-  { jobType: REAL_JOB.collector, count: 3 },
-  { jobType: REAL_JOB.fisher, count: 3 },
-  { jobType: REAL_JOB.hunter, count: 3 },
-];
+const WAREHOUSE = {
+  workers: [
+    { jobType: REAL_JOB.carrier, count: 3 },
+    { jobType: REAL_JOB.collector, count: 3 },
+    { jobType: REAL_JOB.fisher, count: 3 },
+    { jobType: REAL_JOB.hunter, count: 3 },
+  ],
+};
 
-const FARM_SLOTS = [
-  { jobType: REAL_JOB.farmer, count: 4 },
-  { jobType: REAL_JOB.carrier, count: 1 },
-];
+const FARM = {
+  workers: [
+    { jobType: REAL_JOB.farmer, count: 4 },
+    { jobType: REAL_JOB.carrier, count: 1 },
+  ],
+};
 
 describe('workerRoleOf classifies the raw real trades', () => {
   it('recognizes the outdoor gatherers by their raw ids (not only the rebased sandbox ids)', () => {
@@ -68,34 +72,34 @@ describe('workerRoleOf classifies the raw real trades', () => {
 
 describe('assignmentPriority over real building slots', () => {
   it('a warehouse offers a settler without a trade only its carrier, never a gatherer slot', () => {
-    expect(assignmentPriority(WAREHOUSE_SLOTS)).toEqual([REAL_JOB.carrier]);
+    expect(assignmentPriority(WAREHOUSE)).toEqual([REAL_JOB.carrier]);
   });
 });
 
 describe('assignmentPriorityFor keeps the settler`s current trade', () => {
   it('a plain/idle settler on a warehouse becomes a carrier, not a hunter', () => {
-    expect(assignmentPriorityFor(undefined, WAREHOUSE_SLOTS)).toEqual([REAL_JOB.carrier]);
+    expect(assignmentPriorityFor(undefined, WAREHOUSE)).toEqual([REAL_JOB.carrier]);
   });
 
   it('a carrier on a farm stays a carrier - its offered trade is promoted ahead of the farmer', () => {
-    expect(assignmentPriorityFor(REAL_JOB.carrier, FARM_SLOTS)).toEqual([REAL_JOB.carrier, REAL_JOB.farmer]);
+    expect(assignmentPriorityFor(REAL_JOB.carrier, FARM)).toEqual([REAL_JOB.carrier, REAL_JOB.farmer]);
   });
 
   it('a soldier sent to the headquarters or a storehouse gets no slot, whatever his class', () => {
     // stock_00..02 and the headquarters share these slots in the pack; none is a soldier post.
     const soldiers = [JOB_SOLDIER_UNARMED, JOB_SOLDIER_BROADSWORD, JOB_ARCHER, JOB_ARCHER_LONG];
-    expect(soldiers.map((job) => assignmentPriorityFor(job, WAREHOUSE_SLOTS))).toEqual(
-      soldiers.map(() => []),
-    );
+    expect(soldiers.map((job) => assignmentPriorityFor(job, WAREHOUSE))).toEqual(soldiers.map(() => []));
   });
 
   it('offers a collector at a workshop the craft first, its own gatherer slot next, the carrier last', () => {
-    const POTTERY_SLOTS = [
-      { jobType: REAL_JOB.collector, count: 1 },
-      { jobType: REAL_JOB.potter, count: 1 },
-      { jobType: REAL_JOB.carrier, count: 1 },
-    ];
-    expect(assignmentPriorityFor(REAL_JOB.collector, POTTERY_SLOTS)).toEqual([
+    const POTTERY = {
+      workers: [
+        { jobType: REAL_JOB.collector, count: 1 },
+        { jobType: REAL_JOB.potter, count: 1 },
+        { jobType: REAL_JOB.carrier, count: 1 },
+      ],
+    };
+    expect(assignmentPriorityFor(REAL_JOB.collector, POTTERY)).toEqual([
       REAL_JOB.potter,
       REAL_JOB.collector,
       REAL_JOB.carrier,
@@ -103,16 +107,35 @@ describe('assignmentPriorityFor keeps the settler`s current trade', () => {
   });
 
   it('posts a gatherer at a warehouse in its own trade, with the carrier as the fallback', () => {
-    expect(assignmentPriorityFor(REAL_JOB.hunter, WAREHOUSE_SLOTS)).toEqual([
-      REAL_JOB.hunter,
-      REAL_JOB.carrier,
-    ]);
+    expect(assignmentPriorityFor(REAL_JOB.hunter, WAREHOUSE)).toEqual([REAL_JOB.hunter, REAL_JOB.carrier]);
     // A raw collector lines up with the sandbox's rebased collector slot.
-    const rebasedWarehouse = WAREHOUSE_SLOTS.map((s) => ({ jobType: rebaseSlotJob(s.jobType) }));
-    expect(assignmentPriorityFor(REAL_JOB.collector, rebasedWarehouse)).toEqual([
+    const rebasedWarehouse = WAREHOUSE.workers.map((s) => ({ jobType: rebaseSlotJob(s.jobType) }));
+    expect(assignmentPriorityFor(REAL_JOB.collector, { workers: rebasedWarehouse })).toEqual([
       rebaseSlotJob(REAL_JOB.collector),
       rebaseSlotJob(REAL_JOB.carrier),
     ]);
+  });
+
+  it('makes a hunter first of whoever is sent to a hunters’ house, and a carrier only failing that', () => {
+    const HUT = {
+      game: {
+        good: 84,
+        signsPerAnimal: 6,
+        skillPct: 50,
+        signs: [],
+        tribes: [11],
+        grounds: [],
+        hunterSharePct: [100],
+      },
+      workers: [
+        { jobType: REAL_JOB.hunter, count: 2 },
+        { jobType: REAL_JOB.carrier, count: 1 },
+      ],
+    };
+    const hunterFirst = [REAL_JOB.hunter, REAL_JOB.carrier];
+    for (const job of [undefined, REAL_JOB.potter, REAL_JOB.collector, REAL_JOB.hunter])
+      expect(assignmentPriorityFor(job, HUT)).toEqual(hunterFirst);
+    expect(assignmentPriorityFor(REAL_JOB.carrier, HUT)).toEqual([REAL_JOB.carrier, REAL_JOB.hunter]);
   });
 });
 

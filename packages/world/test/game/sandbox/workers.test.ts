@@ -63,21 +63,21 @@ describe('sandbox building worker slots', () => {
   it('offers the Druid first on a right-click of the druid hut, and never the collector-gatherer', () => {
     // The reported bug: right-clicking the druid hut made a collector first. The collector is a
     // gatherer role, so it must be excluded from the priority, and the Druid craft leads it.
-    const priority = assignmentPriority(byType.get(35)?.workers);
+    const priority = assignmentPriority(byType.get(35));
     expect(priority.every((jobType) => workerRoleOf(jobType) !== 'gatherer')).toBe(true);
     expect(content.jobs.find((j) => j.typeId === priority[0])?.name).toBe('Druid');
   });
 
   it('offers a watchtower’s archer posts to archers alone, and its hauler slot to everyone else', () => {
     const tower = byType.get(BUILDING_WATCHTOWER);
-    // The slots as their holders are drawn, as a right-click reads them: the bow post as its class.
-    const slots = tower === undefined ? undefined : withPlayedPosts(content, tower).workers;
+    // The posts as their holders are drawn, as a right-click reads them: the bow post as its class.
+    const played = tower === undefined ? undefined : withPlayedPosts(content, tower);
     // A bow soldier gets the shared archer post and NOTHING else: the tower also employs haulers, and falling
     // through would quietly re-trade him into one.
     for (const archer of [JOB_ARCHER, JOB_ARCHER_LONG, JOB_SOLDIER_CROSSBOW])
-      expect(assignmentPriorityFor(postingJobOf(content, archer), slots)).toEqual([JOB_ARCHER_LONG]);
+      expect(assignmentPriorityFor(postingJobOf(content, archer), played)).toEqual([JOB_ARCHER_LONG]);
     // Everyone else is never offered a post - only the hauler slot.
-    expect(assignmentPriority(slots)).toEqual([JOB_CARRIER]);
-    expect(assignmentPriorityFor(JOB_CARRIER, slots)).toEqual([JOB_CARRIER]);
+    expect(assignmentPriority(played)).toEqual([JOB_CARRIER]);
+    expect(assignmentPriorityFor(JOB_CARRIER, played)).toEqual([JOB_CARRIER]);
   });
 });

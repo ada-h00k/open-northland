@@ -157,7 +157,7 @@ export function atBuilding(
         drillers.push(target);
     } else {
       // The sim gates every candidate in the priority list, so an unoffered or full trade falls through.
-      const jobPriority = assignmentPriorityFor(currentJob, def?.workers);
+      const jobPriority = assignmentPriorityFor(currentJob, def);
       if (jobPriority.length > 0) workers.push({ unit: target, jobPriority });
     }
   }

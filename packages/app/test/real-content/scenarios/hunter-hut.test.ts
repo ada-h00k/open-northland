@@ -1,4 +1,5 @@
 import { FRANK } from '@open-northland/content/catalog/civilizations';
+import { JOB_IDLE } from '@open-northland/content/catalog/jobs';
 import { TERRAIN_OPEN } from '@open-northland/content/catalog/terrain';
 import {
   cellAnchorNode,
@@ -9,6 +10,7 @@ import {
   systems,
 } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
+import { assignmentPriorityFor } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
 import { placing } from '../../../../sim/test/fixtures/buildings.js';
 import { hasRealIr, loadContentUnderTest, uniformMap } from '../helpers.js';
@@ -39,6 +41,44 @@ describe.runIf(hasRealIr())('the hunter`s hut over real content', () => {
     const hut = idIn(content.buildings, 'work_hunter_hut');
     const builders = content.tribes.filter((tribe) => tribe.permissions?.house.includes(hut));
     expect(builders.map((tribe) => tribe.typeId)).toEqual([FRANK]);
+  });
+
+  it('makes a hunter of a civilian the player sends there', async () => {
+    const { content } = (await loadContentUnderTest()).merge;
+    const sim = new Simulation({ seed: SEED, content, map: uniformMap(MAP_CELLS, TERRAIN_OPEN) });
+    sim.enqueueSetup({ kind: 'setProfessionProgression', enabled: false });
+    const type = idIn(content.buildings, 'work_hunter_hut');
+    const at = cellAnchorNode(HUT.x, HUT.y);
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(content, type, FRANK),
+      x: at.hx,
+      y: at.hy,
+      owner: HUMAN_PLAYER,
+      force: true,
+    });
+    const beside = cellAnchorNode(HUT.x, HUT.y + 4);
+    sim.enqueueSetup({
+      kind: 'spawnSettler',
+      jobType: JOB_IDLE,
+      x: beside.hx,
+      y: beside.hy,
+      tribe: FRANK,
+      owner: HUMAN_PLAYER,
+    });
+    sim.step();
+    const [hut] = [...sim.world.query(Building)];
+    const [civilian] = [...sim.world.query(Settler)];
+    if (hut === undefined || civilian === undefined) throw new Error('the hut or the civilian is missing');
+    const jobPriority = assignmentPriorityFor(
+      JOB_IDLE,
+      content.buildings.find((b) => b.typeId === type),
+    );
+    sim.enqueue(
+      playerCommand(HUMAN_PLAYER, { kind: 'assignWorker', entity: civilian, building: hut, jobPriority }),
+    );
+    sim.step();
+    expect(sim.world.get(civilian, Settler).jobType).toBe(idIn(content.jobs, 'hunter'));
   });
 
   it('draws game to an empty map, which its hunter carries home whole and dresses there', async () => {

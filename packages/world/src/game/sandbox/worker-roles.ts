@@ -56,17 +56,27 @@ export function workerRoleOf(jobType: number): WorkerRole {
   return 'craftsman';
 }
 
+/** What a right click reads of a building: its posts, and whether its hunters bring in their own game. */
+type Workplace = { readonly workers: readonly { readonly jobType: number }[] } & Pick<BuildingType, 'game'>;
+
+/** {@link workerRoleOf} at one building: the hunters of a hunters' house are its craftsmen, as a potter is
+ *  the pottery's, while a store's only leave their goods there. */
+export function postRoleOf(def: Pick<BuildingType, 'game'> | undefined, jobType: number): WorkerRole {
+  const role = workerRoleOf(jobType);
+  return role === 'gatherer' && def?.game !== undefined ? 'craftsman' : role;
+}
+
 /**
  * The jobs a player-directed `assignWorker` may bind here for a settler without a trade, most-preferred
  * first. The sim binds the first open one, so the trailing carrier is the original's "make him a
  * tradesman, else a hauler" fallback. Gatherer and garrison slots take only a settler already in that
  * trade.
  */
-export function assignmentPriority(slots: readonly { readonly jobType: number }[] | undefined): number[] {
+export function assignmentPriority(def: Workplace | undefined): number[] {
   const craftsmen: number[] = [];
   const carriers: number[] = [];
-  for (const slot of slots ?? []) {
-    const role = workerRoleOf(slot.jobType);
+  for (const slot of def?.workers ?? []) {
+    const role = postRoleOf(def, slot.jobType);
     if (role === 'craftsman') craftsmen.push(slot.jobType);
     else if (role === 'carrier') carriers.push(slot.jobType);
   }
@@ -87,14 +97,11 @@ function isFighterJobType(currentJob: number): boolean {
  * gathering there (owner ruling). Slots match by canonical trade, so a sandbox-rebased slot seats its
  * raw twin.
  */
-export function assignmentPriorityFor(
-  currentJob: number | undefined,
-  slots: readonly { readonly jobType: number }[] | undefined,
-): number[] {
-  const base = assignmentPriority(slots);
+export function assignmentPriorityFor(currentJob: number | undefined, def: Workplace | undefined): number[] {
+  const base = assignmentPriority(def);
   if (currentJob === undefined || currentJob === JOB_IDLE) return base;
   const trade = canonicalJobType(currentJob);
-  const own = (slots ?? [])
+  const own = (def?.workers ?? [])
     .map((slot) => slot.jobType)
     .filter((jobType) => canonicalJobType(jobType) === trade);
   // A fighter gets his own post or nothing: falling through to a tower's or storehouse's hauler slot would
@@ -102,7 +109,7 @@ export function assignmentPriorityFor(
   if (isFighterJobType(currentJob)) return own;
   const crafts =
     workerRoleOf(currentJob) === 'gatherer'
-      ? base.filter((jobType) => workerRoleOf(jobType) === 'craftsman')
+      ? base.filter((jobType) => postRoleOf(def, jobType) === 'craftsman' && !own.includes(jobType))
       : [];
   const lead = [...crafts, ...own];
   return [...lead, ...base.filter((jobType) => !lead.includes(jobType))];

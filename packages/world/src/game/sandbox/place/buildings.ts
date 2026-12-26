@@ -15,7 +15,7 @@ import {
   systems,
 } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '../../rules.js';
-import { workerRoleOf } from '../worker-roles.js';
+import { postRoleOf } from '../worker-roles.js';
 import { gatherMasteryExperience } from './mastery.js';
 
 const NONE = fx.fromInt(0);
@@ -229,7 +229,7 @@ export function staffableCrewFor(
   const def = withPlayedPosts(sim.content, held);
   const producing = def.recipes.length > 0 || def.produces.length > 0;
   return def.workers.filter(
-    (slot) => slot.jobType === JOB_CARRIER || (producing && workerRoleOf(slot.jobType) !== 'gatherer'),
+    (slot) => slot.jobType === JOB_CARRIER || (producing && postRoleOf(def, slot.jobType) !== 'gatherer'),
   );
 }
 

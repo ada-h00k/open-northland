@@ -64,6 +64,6 @@ export function standPalisade(
 /** Hire `settler` into `building` from the first tick, into the posts and in the order the player's right
  *  click offers them. */
 export function hire(sim: Simulation, settler: Entity, building: Entity, buildingType: number): void {
-  const jobPriority = assignmentPriority(buildingDef(sim, buildingType)?.workers);
+  const jobPriority = assignmentPriority(buildingDef(sim, buildingType));
   sim.enqueueSetup({ kind: 'assignWorker', entity: settler, building, jobPriority });
 }

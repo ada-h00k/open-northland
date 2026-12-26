@@ -14,7 +14,7 @@ import {
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { buildingDef, buildingTitleAndTier } from '@open-northland/world/game/names';
-import { workerRoleOf } from '@open-northland/world/game/sandbox/index';
+import { postRoleOf, workerRoleOf } from '@open-northland/world/game/sandbox/index';
 import { entitiesUnder, idsGroupedBy } from '@open-northland/world/game/snapshot/id-index';
 import {
   buildingTypeOf,
@@ -450,7 +450,7 @@ function storeSharing(
 function hireJob(def: BuildingDef | undefined, staff: BuildingStaffModel | null): number | null {
   if (def?.kind === 'storage') return JOB_TRADER;
   if (staff?.kind !== 'workers') return null;
-  const helper = (jobType: number): boolean => ['carrier', 'gatherer'].includes(workerRoleOf(jobType));
+  const helper = (jobType: number): boolean => ['carrier', 'gatherer'].includes(postRoleOf(def, jobType));
   const crafts = staff.groups.flatMap((group) =>
     group.jobType === null || group.capacity === null || helper(group.jobType)
       ? []
