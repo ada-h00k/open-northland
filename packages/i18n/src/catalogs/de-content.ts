@@ -118,7 +118,7 @@ export const deContent = {
     potion_berserker:
       'Den Berserkertrank braut nur der Druide der Wikinger, in der großen Alchemistenhütte. Ein Nahkämpfer trinkt von selbst einen Schluck, sobald im Kampf ein Hieb trifft. Dann gerät er in Raserei: Er schlägt und läuft schneller, und Hiebe verletzen ihn weniger. Ist die Raserei vorbei, ist er eine Zeit lang langsamer als sonst.',
     potion_agility:
-      'Den Trank der Gewandtheit braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, sobald ihn ein Pfeil verwundet. Eine Zeit lang bleiben dann die meisten Pfeile zu seinen Füßen im Boden stecken, statt ihn zu verwunden, und für einen kurzen Moment geht er schneller. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt.',
+      'Den Trank der Gewandtheit braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, sobald ihn ein Pfeil verwundet. Eine Zeit lang bleiben dann die meisten Pfeile zu seinen Füßen im Boden stecken, statt ihn zu verwunden, und für einen kurzen Moment geht er schneller. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt. Bogen- und Armbrustschützen trinken ihn nie.',
     spice:
       'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
     wrath_of_set:

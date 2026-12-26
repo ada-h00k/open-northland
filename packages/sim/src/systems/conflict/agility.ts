@@ -3,15 +3,17 @@ import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { carriedGoodWith, spendSip } from '../equipment/index.js';
+import { armedAtRange } from './weapons.js';
 
 const PERCENT = 100;
 
 /** An arrow took hitpoints of `e`, who lives: with no agility at work, one who carries an agility draught
- *  drinks a sip and gains its effect and its haste. A running one saves the sip. */
+ *  drinks a sip and gains its effect and its haste. A running one saves the sip, and archers and crossbowmen
+ *  never drink. */
 export function quickenByArrow(world: World, ctx: SystemContext, e: Entity): void {
   if (world.has(e, Agility)) return;
   const draught = carriedGoodWith(world, ctx.content, e, 'agility');
-  if (draught === null) return;
+  if (draught === null || armedAtRange(world, ctx, e)) return;
   spendSip(world, ctx, e, draught.slot);
   const agility = draught.value;
   world.add(e, Agility, {

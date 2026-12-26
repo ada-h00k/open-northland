@@ -88,7 +88,7 @@ export function rageEffectClauses(rage: EquipRage): readonly string[] {
   ];
 }
 
-/** What an agility draught does, one clause each: the dodged arrows and the haste. */
+/** What an agility draught does, one clause each: the dodged arrows, the haste and who never drinks it. */
 export function agilityEffectClauses(agility: EquipAgility): readonly string[] {
   const copy = messages().hud.goodEffect;
   return [
@@ -97,6 +97,7 @@ export function agilityEffectClauses(agility: EquipAgility): readonly string[] {
       seconds: agility.hasteSeconds,
       walk: agility.walkPacePct - WHOLE_PCT,
     }),
+    copy.agilityRanged,
   ];
 }
 

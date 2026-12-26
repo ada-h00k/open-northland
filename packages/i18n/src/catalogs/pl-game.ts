@@ -1231,6 +1231,7 @@ export const plGame = {
       rageMelee: 'tylko walczący wręcz',
       agility: 'Po ranie od strzały: {seconds} s z {chance}% szansy na uniknięcie każdej strzały',
       agilityHaste: 'Chód szybszy o {walk}% przez pierwsze {seconds} s',
+      agilityRanged: 'nie dla łuczników i kuszników',
       thrown: 'Rzucany we wroga przed starciem',
       stun: 'Ogłusza trafionego na {seconds} s',
       root: 'Przykuwa trafionego do miejsca na {seconds} s',
@@ -1862,7 +1863,7 @@ export const plGame = {
         },
         giveAgility: {
           label: 'Mikstura Zwinności',
-          tip: 'Każdy żołnierz bez Mikstury Zwinności pójdzie po nią do magazynu, w kolejności broni poniżej.',
+          tip: 'Każdy żołnierz bez Mikstury Zwinności pójdzie po nią do magazynu, w kolejności broni poniżej. Łucznicy i kusznicy jej nie biorą.',
         },
         giveGreekFire: {
           label: 'Ogień Grecki',

@@ -118,7 +118,7 @@ export const plContent = {
     potion_berserker:
       'Wywar berserkera warzy tylko druid wikingów, w dużej chatce alchemika. Żołnierz walczący wręcz sam wypija łyk, gdy w walce padnie cios. Wpada wtedy w szał: bije i chodzi szybciej, a ciosy ranią go słabiej. Gdy szał minie, przez pewien czas jest wolniejszy niż zwykle.',
     potion_agility:
-      'Miksturę Zwinności warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Przez pewien czas większość strzał wbija się wtedy w ziemię u jego stóp, zamiast go ranić, a przez krótką chwilę szybciej chodzi. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
+      'Miksturę Zwinności warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Przez pewien czas większość strzał wbija się wtedy w ziemię u jego stóp, zamiast go ranić, a przez krótką chwilę szybciej chodzi. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle. Łucznicy i kusznicy jej nie piją.',
     spice:
       'Przyprawy suszy z ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
     wrath_of_set:

@@ -10,7 +10,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { HalfCellNode } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
-import { buildingCombatClass, isRangedWeapon, playedIdentity, ranksWithTowers } from '../readviews/index.js';
+import { buildingCombatClass, playedIdentity, ranksWithTowers } from '../readviews/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
 import { playerSeesEntity } from '../vision/index.js';
 import { isArmedVehicle } from './deck-archers.js';
@@ -18,7 +18,7 @@ import type { CombatPass } from './pass.js';
 import { combatTargetNode } from './target-node.js';
 import { isFighterTarget, isStructureTarget, isValidTarget } from './targeting.js';
 import { givenUpTargetVeto } from './unreachable-targets.js';
-import { armedWith } from './weapons.js';
+import { armedAtRange } from './weapons.js';
 
 /** How far, in map points, an attacking or defending siege vehicle looks for an enemy (original
  *  behavior). */
@@ -323,11 +323,5 @@ function vehicleTargetRank(
     return isArmedVehicle(world, ctx, t) ? VEHICLE_TARGET_RANK.MILITARY : VEHICLE_TARGET_RANK.OTHER;
   }
   if (!isFighterTarget(world, ctx, t)) return VEHICLE_TARGET_RANK.OTHER;
-  return shootsAtRange(world, ctx, t) ? VEHICLE_TARGET_RANK.SHOOTER : VEHICLE_TARGET_RANK.FIGHTER;
-}
-
-/** Whether settler `t` fights with a weapon that looses a munition. */
-function shootsAtRange(world: World, ctx: SystemContext, t: Entity): boolean {
-  const armed = armedWith(world, ctx, t);
-  return armed !== null && isRangedWeapon(armed.weapon);
+  return armedAtRange(world, ctx, t) ? VEHICLE_TARGET_RANK.SHOOTER : VEHICLE_TARGET_RANK.FIGHTER;
 }

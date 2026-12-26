@@ -202,6 +202,6 @@ describe('fighter points', () => {
       );
     };
     expect(gains(SHORT_SWORDSMAN)).toEqual([POISON, BERSERKER_BREW, AGILITY, JAVELIN, BALM]);
-    expect(gains(SHORT_BOWMAN)).toEqual([POISON, GREEK_FIRE, AGILITY, BALM]);
+    expect(gains(SHORT_BOWMAN)).toEqual([POISON, GREEK_FIRE, BALM]);
   });
 });

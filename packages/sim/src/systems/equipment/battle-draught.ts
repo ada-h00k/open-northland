@@ -11,6 +11,11 @@ export function isBattleDraught(equip: EquipClass | undefined): boolean {
   );
 }
 
+/** Whether `equip` is a draught that does nothing for whoever is armed at range: a rage or an agility. */
+export function isMeleeDraught(equip: EquipClass | undefined): boolean {
+  return equip?.rage !== undefined || equip?.agility !== undefined;
+}
+
 const draughts = new WeakMap<ContentSet, readonly number[]>();
 
 /** The content's battle draughts, ascending good type. The list is shared: read it, never edit it. */
@@ -34,9 +39,9 @@ const NO_LINE: readonly number[] = [];
 
 /**
  * The default weapon line of the battle draught `goodType`: every weapon good whose bearer may take it,
- * class by class and the strongest first; empty for any other good. A rage draught leaves out the weapons
- * that shoot and burning shots keep only them, as each does nothing for the others. The list is shared:
- * read it, never edit it.
+ * class by class and the strongest first; empty for any other good. A hand-to-hand draught
+ * ({@link isMeleeDraught}) leaves out the weapons that shoot and burning shots keep only them, as each does
+ * nothing for the others. The list is shared: read it, never edit it.
  */
 export function draughtWeaponGoods(content: ContentSet, goodType: number): readonly number[] {
   let byGood = lines.get(content);
@@ -53,7 +58,7 @@ export function draughtWeaponGoods(content: ContentSet, goodType: number): reado
     for (const weapon of content.weapons) {
       if (weapon.goodType !== undefined && isRangedWeapon(weapon)) shoots.add(weapon.goodType);
     }
-    const melee = equip?.rage !== undefined;
+    const melee = isMeleeDraught(equip);
     const ranged = equip?.burningShots === true;
     line = LINE_CLASSES.flatMap((mainType) => weaponGoodsByStrength(content, mainType)).filter((good) =>
       shoots.has(good) ? !melee : !ranged,

@@ -1267,6 +1267,7 @@ export const itGame = {
       agility:
         'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di schivare ogni freccia',
       agilityHaste: 'Cammina il {walk}% più velocemente per i primi {seconds} s',
+      agilityRanged: 'non per arcieri e balestrieri',
       thrown: 'Lanciato sul nemico che si avvicina',
       stun: 'Stordisce il colpito per {seconds} s',
       root: 'Inchioda il colpito sul posto per {seconds} s',
@@ -1908,7 +1909,7 @@ export const itGame = {
         },
         giveAgility: {
           label: "Pozione dell'agilità",
-          tip: "Ogni soldato senza pozione dell'agilità ne preleva una dal magazzino, nell'ordine delle armi qui sotto.",
+          tip: "Ogni soldato senza pozione dell'agilità ne preleva una dal magazzino, nell'ordine delle armi qui sotto. Arcieri e balestrieri non la prendono.",
         },
         giveGreekFire: {
           label: 'Fuoco greco',

@@ -82,6 +82,7 @@ function carriedHelp(content: ContentSet): CarriedHelp {
   const man: Helps = (person) => MEN.has(person.kind);
   const carrier: Helps = (person) => CARRIERS.has(person.kind);
   const fighter: Helps = (person) => FIGHTERS.has(person.kind);
+  const meleeFighter: Helps = (person) => fighter(person) && !armedWith(person, shooting);
   const byEffect: Readonly<Record<CarriedEffect, Helps>> = {
     needDrainRelief: man,
     holdsBodyNeeds: man,
@@ -95,8 +96,8 @@ function carriedHelp(content: ContentSet): CarriedHelp {
     damageTakenPct: fighter,
     frostOnHitPct: fighter,
     poisonOnHit: fighter,
-    agility: fighter,
-    rage: (person) => fighter(person) && !armedWith(person, shooting),
+    agility: meleeFighter,
+    rage: meleeFighter,
     burningShots: (person) => fighter(person) && armedWith(person, shooting),
     // A hero may throw one too, but the assistant hands heroes nothing, so none counts as missing it.
     thrown: (person) => person.kind === 'soldier' && armedWith(person, throwing),

@@ -1252,6 +1252,7 @@ export const enGame = {
       rageMelee: 'hand-to-hand fighters only',
       agility: 'After an arrow wound: {seconds} s with a {chance}% chance to dodge each arrow',
       agilityHaste: 'Walks {walk}% faster for the first {seconds} s',
+      agilityRanged: 'not for archers and crossbowmen',
       thrown: 'Thrown at an enemy closing in',
       stun: 'Stuns whom it hits for {seconds} s',
       root: 'Roots whom it hits in place for {seconds} s',
@@ -1879,7 +1880,7 @@ export const enGame = {
         },
         giveAgility: {
           label: 'Agility potion',
-          tip: 'Every soldier without an agility potion fetches one from the store, in the order of the weapons below.',
+          tip: 'Every soldier without an agility potion fetches one from the store, in the order of the weapons below. Archers and crossbowmen take none.',
         },
         giveGreekFire: {
           label: 'Greek Fire',

@@ -525,7 +525,7 @@ export const SETTLERS: ArticleGroup = {
               ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
-              ['[[good:potion_agility|Mikstura Zwinności]]', 'wyłączony', 'Żołnierze'],
+              ['[[good:potion_agility|Mikstura Zwinności]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
               [
                 'Amulet: Wędrowca, Siły, Obrony, Precyzji, Wiatru',
@@ -777,12 +777,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Łyk wypija sam, w miejscu, każdy kto ją nosi, w chwili gdy zrani go strzała. Ta strzała zadaje jeszcze obrażenia. Bohater może ją nosić.',
+            'Łyk wypija sam, w miejscu, każdy kto ją nosi, w chwili gdy zrani go strzała. Ta strzała zadaje jeszcze obrażenia. Łucznicy i kusznicy nie piją jej nigdy. Bohater może ją nosić.',
             'Przez {{agility.seconds}} s po łyku każda strzała, która miałaby go trafić, z dowolnej strony, ma {{agility.dodgePct}}% szansy wbić się w ziemię u jego stóp, zamiast go zranić. Tarcza krótkiego miecza działa osobno i próbuje pierwsza.',
             'Przez pierwsze {{agility.hasteSeconds}} s po łyku chodzi nawet o {{agility.walkPct}}% szybciej.',
             'Unika tylko strzał i bełtów. Ciosy w walce wręcz, rzucane oszczepy i toporki oraz kamienie katapult trafiają jak zwykle.',
             'Gdy działanie minie, następna rana od strzały wypija kolejny łyk.',
-            'Postać pod działaniem mikstury okrywa jasna, turkusowa poświata.',
           ],
         },
         {

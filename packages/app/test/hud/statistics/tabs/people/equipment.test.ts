@@ -81,7 +81,7 @@ describe('gearRows', () => {
     expect(lacking('balm_heal')).toEqual(ids([...men, hero]));
     expect(lacking('parchment')).toEqual(ids([collector]));
     expect(lacking('poison')).toEqual(ids([spearman, archer, hero]));
-    expect(lacking('potion_agility')).toEqual(ids([spearman, archer]));
+    expect(lacking('potion_agility')).toEqual(ids([spearman]));
     expect(lacking('potion_berserker')).toEqual(ids([spearman]));
     expect(lacking('greek_fire')).toEqual(ids([archer]));
     expect(lacking('javelin')).toEqual(ids([spearman]));

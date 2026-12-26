@@ -110,6 +110,12 @@ export function armedWith(world: World, ctx: Pick<SystemContext, 'content'>, e: 
   return attackerWeapon(ctx, identity.tribe, identity.jobType, heldWeaponGood(world, ctx.content, e));
 }
 
+/** Whether settler `e` fights with a weapon that shoots, as archers and crossbowmen do. */
+export function armedAtRange(world: World, ctx: Pick<SystemContext, 'content'>, e: Entity): boolean {
+  const armed = armedWith(world, ctx, e);
+  return armed !== null && isRangedWeapon(armed.weapon);
+}
+
 /** Content-keyed: each {@link attackerWeapon} answer by {@link armingKey}, so the per-attacker lookup
  *  allocates nothing. */
 const armings = new WeakMap<ContentSet, Map<number, WeaponReach | null>>();

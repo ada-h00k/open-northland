@@ -68,9 +68,9 @@ function lineContent() {
   );
 }
 
-it('lists the weapons a battle draught works for: a rage the melee ones, burning shots those that shoot', () => {
+it('lists the weapons a battle draught works for: a rage and an agility the melee ones, burning shots those that shoot', () => {
   const content = lineContent();
   expect(draughtWeaponGoods(content, RAGE)).toEqual([SWORD]);
-  expect(draughtWeaponGoods(content, AGILITY)).toEqual([SWORD, BOW]);
+  expect(draughtWeaponGoods(content, AGILITY)).toEqual([SWORD]);
   expect(draughtWeaponGoods(content, FIRE)).toEqual([BOW]);
 });

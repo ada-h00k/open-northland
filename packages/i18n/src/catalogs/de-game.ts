@@ -1335,6 +1335,7 @@ export const deGame = {
       rageMelee: 'nur für Nahkämpfer',
       agility: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jedem Pfeil auszuweichen',
       agilityHaste: 'Geht in den ersten {seconds} s {walk}% schneller',
+      agilityRanged: 'nicht für Bogen- und Armbrustschützen',
       thrown: 'Wird auf nahende Feinde geworfen',
       stun: 'Betäubt den Getroffenen für {seconds} s',
       root: 'Hält den Getroffenen {seconds} s an der Stelle fest',
@@ -2014,7 +2015,7 @@ export const deGame = {
         },
         giveAgility: {
           label: 'Trank der Gewandtheit',
-          tip: 'Jeder Soldat ohne Trank der Gewandtheit holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter.',
+          tip: 'Jeder Soldat ohne Trank der Gewandtheit holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter. Bogen- und Armbrustschützen nehmen keinen.',
         },
         giveGreekFire: {
           label: 'Griechisches Feuer',

@@ -1186,6 +1186,7 @@ export const chsGame = {
       rageMelee: '仅限近战者',
       agility: '被箭射伤后：{seconds} 秒内有 {chance}% 几率躲开每支箭',
       agilityHaste: '最初 {seconds} 秒行走快 {walk}%',
+      agilityRanged: '不适用于弓箭手和弩手',
       thrown: '近战前投向逼近的敌人',
       stun: '命中后使目标眩晕 {seconds} 秒',
       root: '命中后将目标定在原地 {seconds} 秒',
@@ -1793,7 +1794,7 @@ export const chsGame = {
         },
         giveAgility: {
           label: '敏捷药水',
-          tip: '每个没有敏捷药水的士兵都会去仓库领一瓶，按下方的武器顺序。',
+          tip: '每个没有敏捷药水的士兵都会去仓库领一瓶，按下方的武器顺序。弓箭手和弩手不领。',
         },
         giveGreekFire: {
           label: '希腊火',

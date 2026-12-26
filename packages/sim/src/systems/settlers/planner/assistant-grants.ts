@@ -31,10 +31,10 @@ import { takesGrantedThrow } from '../../conflict/thrown.js';
 import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
-import { isBattleDraught } from '../../equipment/battle-draught.js';
+import { isBattleDraught, isMeleeDraught } from '../../equipment/battle-draught.js';
 import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
 import { formingPlaceIn, isWornAtMost } from '../../equipment/index.js';
-import { mayDrinkRageDraught } from '../../equipment/rage-drinker.js';
+import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import {
   heldJobOf,
@@ -157,8 +157,8 @@ interface GrantSpec {
   readonly leavesPost: boolean;
   /** A good kept to soldiers, which no other man is sent for. */
   readonly soldierOnly: boolean;
-  /** A rage draught, which goes only to one it works for ({@link mayDrinkRageDraught}). */
-  readonly rages: boolean;
+  /** A hand-to-hand draught ({@link isMeleeDraught}), which goes only to a {@link isMeleeFighter}. */
+  readonly melee: boolean;
   /** Burning shots, which go only to one armed at range ({@link mayShootGreekFire}). */
   readonly burns: boolean;
   /** A battle draught ({@link isBattleDraught}): fighters alone take it, in the turn of their weapon. */
@@ -187,7 +187,7 @@ function anyThrown(specs: readonly GrantSpec[]): boolean {
 
 /** Whether `e` is one the battle draught `spec` is handed to. */
 function bearsDraught(world: World, ctx: SystemContext, spec: GrantSpec, e: Entity): boolean {
-  if (spec.rages) return mayDrinkRageDraught(world, ctx, e);
+  if (spec.melee) return isMeleeFighter(world, ctx, e);
   return spec.burns ? mayShootGreekFire(world, ctx, e) : isFighter(world, ctx.content, e);
 }
 
@@ -491,7 +491,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
           (equip.needDrainRelief !== undefined && equip.restorePct === undefined) ||
           equip.mealBonusPct !== undefined,
         soldierOnly: equip.soldierOnly === true,
-        rages: equip.rage !== undefined,
+        melee: isMeleeDraught(equip),
         burns: equip.burningShots === true,
         battle: isBattleDraught(equip),
         thrown: equip.thrown !== undefined,

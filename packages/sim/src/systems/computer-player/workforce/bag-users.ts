@@ -5,9 +5,10 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { takesGrantedThrow } from '../../conflict/thrown.js';
 import type { SystemContext } from '../../context.js';
+import { isMeleeDraught } from '../../equipment/battle-draught.js';
 import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
 import { formingPlaceIn } from '../../equipment/forming.js';
-import { mayDrinkRageDraught } from '../../equipment/rage-drinker.js';
+import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { heldJobOf, isFighterJob, isSoldier, mayChangeEquipment } from '../../readviews/index.js';
 import { drinkEquivalents, experienceRaiseHelpsJob } from '../../settlers/planner/assistant-grants.js';
@@ -60,14 +61,11 @@ export function bagUseOf(world: World, ctx: SystemContext, player: number, good:
 
 /** The soldiers a battle good serves, or null for a good that is none. */
 function soldierTest(equip: EquipClass): Serves | null {
-  if (equip.rage !== undefined) return ofSoldiers(mayDrinkRageDraught);
+  if (isMeleeDraught(equip)) return ofSoldiers(isMeleeFighter);
   if (equip.burningShots === true) return ofSoldiers(mayShootGreekFire);
   if (equip.thrown !== undefined) return takesGrantedThrow;
   const fights =
-    equip.agility !== undefined ||
-    equip.poisonOnHit !== undefined ||
-    equip.mend !== undefined ||
-    equip.restorePct?.healthMax !== undefined;
+    equip.poisonOnHit !== undefined || equip.mend !== undefined || equip.restorePct?.healthMax !== undefined;
   return fights ? ofSoldiers(() => true) : null;
 }
 

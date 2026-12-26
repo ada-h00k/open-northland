@@ -342,7 +342,8 @@ function fighterBuffsOf(
     );
   }
   const goods = battleGoodsOf(world, content, e);
-  const melee = weapon !== null && !isRangedWeapon(weapon);
+  const armedAtRange = weapon !== null && isRangedWeapon(weapon);
+  const melee = weapon !== null && !armedAtRange;
   const rage = melee ? goods.rage : undefined;
   if (goods.poison !== undefined) {
     dealtPct = pctOf(dealtPct, PERCENT + pctOf(goods.poison.damagePct, POISON_LANDED_PCT));
@@ -371,7 +372,7 @@ function fighterBuffsOf(
   const traits = soldierTraitsOf(world, content, e);
   takenPct = pctOf(takenPct, traits?.damageTakenPct[String(material)] ?? PERCENT);
   let arrowsTakenPct = PERCENT - (traits?.arrowBlock?.chancePct ?? 0);
-  const agility = goods.agility;
+  const agility = armedAtRange ? undefined : goods.agility;
   if (agility !== undefined) {
     arrowsTakenPct = pctOf(arrowsTakenPct, PERCENT - inFight(agility.dodgeChancePct, agility.seconds));
   }

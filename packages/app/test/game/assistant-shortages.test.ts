@@ -95,9 +95,9 @@ describe('assistantShortagesOf', () => {
       man(2, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT) }),
       man(3, JOB_SOLDIER),
     ]);
-    const off = (id: string) => (id === 'giveAgility' ? [GOOD_BOW_LONG] : []);
+    const off = (id: string) => (id === 'giveAgility' ? [GOOD_SWORD_SHORT] : []);
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, off);
-    expect(shortages.giveAgility.byGroup.soldiers).toBe(2);
+    expect(shortages.giveAgility.byGroup.soldiers).toBe(1); // nor does it help the bowman
     expect(shortages.giveMead.byGroup.soldiers).toBe(3);
   });
 

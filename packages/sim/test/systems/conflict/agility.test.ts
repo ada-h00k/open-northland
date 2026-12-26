@@ -30,13 +30,16 @@ const SLOWED_PCT = 50;
 const CERTAIN_PCT = 100;
 const HALF_PCT = 50;
 const WOOD_THUD = 80;
+const ARROW = 1;
 const BLOW = 20;
 const HITPOINTS = 100_000;
 const VOLLEY = 40;
 const UNUSED = fx.fromInt(0);
 const ONE_SIP = fx.div(fx.fromInt(1), fx.fromInt(SIPS));
 
-function agilityContent(chancePct: number, shielded = false): ContentSet {
+type Arms = 'shield' | 'bow';
+
+function agilityContent(chancePct: number, arms?: Arms): ContentSet {
   const base = testContent();
   const sample = base.goods[0];
   if (sample === undefined) throw new Error('expected a good in testContent');
@@ -47,10 +50,11 @@ function agilityContent(chancePct: number, shielded = false): ContentSet {
     walkPacePct: HASTE_PACE_PCT,
   };
   const shield = { chancePct: CERTAIN_PCT, soundType: WOOD_THUD };
+  const armed = arms === 'shield' ? { arrowBlock: shield } : arms === 'bow' ? { munitionType: ARROW } : {};
   return {
     ...base,
-    // With `shielded`, every weapon blocks each arrow that comes at its bearer's front or side.
-    weapons: shielded ? base.weapons.map((weapon) => ({ ...weapon, arrowBlock: shield })) : base.weapons,
+    // A shield has every weapon block each arrow that comes at its bearer's front or side, a bow has it shoot.
+    weapons: base.weapons.map((weapon) => ({ ...weapon, ...armed })),
     goods: [
       ...base.goods,
       {
@@ -81,8 +85,8 @@ function person(sim: Simulation, x: number, player: number): Entity {
   return e;
 }
 
-function setup(chancePct = CERTAIN_PCT, shielded = false) {
-  const content = agilityContent(chancePct, shielded);
+function setup(chancePct = CERTAIN_PCT, arms?: Arms) {
+  const content = agilityContent(chancePct, arms);
   const sim = new Simulation({ seed: 1, content, map: grassCellMap(12, 4) });
   const shooter = person(sim, 3, 0);
   const carrier = person(sim, 8, 1);
@@ -152,8 +156,15 @@ describe('agility draught', () => {
   });
 
   it("leaves the first try to the bearer's weapon: an arrow it blocks drinks no sip", () => {
-    const { sim, shooter, carrier } = setup(CERTAIN_PCT, true);
+    const { sim, shooter, carrier } = setup(CERTAIN_PCT, 'shield');
     expect(land(sim, shooter, carrier, 'projectile')).toBe('blocked');
+    expect(sim.world.has(carrier, Agility)).toBe(false);
+    expect(degree(sim, carrier)).toBe(UNUSED);
+  });
+
+  it('is never drunk by a man who shoots', () => {
+    const { sim, shooter, carrier } = setup(CERTAIN_PCT, 'bow');
+    expect(land(sim, shooter, carrier, 'projectile')).toBeGreaterThan(0);
     expect(sim.world.has(carrier, Agility)).toBe(false);
     expect(degree(sim, carrier)).toBe(UNUSED);
   });
@@ -209,7 +220,7 @@ describe('a dodged arrow', () => {
       weaponMainType: null,
       blowTicks: 0,
       missSounds: { 2: WOOD_THUD },
-      munitionType: 1,
+      munitionType: ARROW,
       burning: true,
       originX: from.x,
       originY: from.y,
