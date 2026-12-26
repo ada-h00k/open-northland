@@ -334,6 +334,7 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses' | 
         differencesOf(base, {
           group: 'buildings',
           label: copy().rows.rites,
+          article: 'rites',
           holder: houseSubject(base, house.typeId),
           standard: 0,
           read: (tribe) => numberOf(ritesOf(tribe) !== undefined),

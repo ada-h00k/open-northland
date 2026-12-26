@@ -10,6 +10,7 @@ import {
   type NationDifference,
   verdictOf,
 } from '../../../knowledge/nation-differences/index.js';
+import { houseMechanic } from '../../../knowledge/nation-mechanics.js';
 import { type Child, goodIconLink, goodLink, node, textLink } from '../entries/parts.js';
 import './nations.css';
 
@@ -115,13 +116,16 @@ function ruleRow(
   return node('tr', className, cell, ...table.cells(row));
 }
 
+const ruleLabel = ({ article, label }: NationDifference): Child =>
+  article === null ? label : node('span', '', textLink(`article:${article}`, label));
+
 /** What the rows under one lead share: the rule, or the thing its rules are about. */
 const leadItems = (context: KnowledgeContext, row: NationDifference): readonly Child[] =>
-  THING_GROUPS.has(row.group) ? aboutItems(context, row) : [row.label];
+  THING_GROUPS.has(row.group) ? aboutItems(context, row) : [ruleLabel(row)];
 
 /** What sets a row apart from the others under its lead. */
 const ownItems = (context: KnowledgeContext, row: NationDifference, table: RuleTable): readonly Child[] =>
-  THING_GROUPS.has(row.group) ? [row.label] : aboutItems(context, row, table.compact);
+  THING_GROUPS.has(row.group) ? [ruleLabel(row)] : aboutItems(context, row, table.compact);
 
 /** Rows that share a lead: it takes a line of its own, and each row says only what sets it apart. */
 function ledRows(
@@ -220,6 +224,15 @@ export const tableOf = (
     node('thead', '', node('tr', '', ...head)),
     node('tbody', '', ...rows),
   );
+
+/** `how it works` beside a house with an article of its own; null for any other entry. */
+export function mechanicLink({ base, tribe }: KnowledgeContext, { kind, id }: EntryRef): HTMLElement | null {
+  const house = kind === 'building' ? base.buildingById.get(id) : undefined;
+  const article = house === undefined ? null : houseMechanic(base, house, tribe());
+  return article === null
+    ? null
+    : node('span', 'kn-nation-how', textLink(`article:${article}`, copy().howItWorks));
+}
 
 /** An entry's own link, a herd under the trade it brings; null for one the window does not show. */
 export function entryLink(context: KnowledgeContext, { kind, id }: EntryRef): HTMLElement | null {

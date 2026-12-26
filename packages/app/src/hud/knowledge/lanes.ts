@@ -31,6 +31,8 @@ export const GOOD_LANES: readonly Lane[] = [
     roots: [
       t('cattle', t('leather', t('shoes'), t('armor_leather'), t('parchment'))),
       t('sheep', t('wool', t('armor_wool'))),
+      t('goats'),
+      t('camels'),
       t('prey', t('meat')),
     ],
   },
@@ -50,6 +52,7 @@ export const GOOD_LANES: readonly Lane[] = [
         t('ship_small'),
         t('ship_big'),
         t('catapult'),
+        t('catapult_byzantine'),
       ),
     ],
   },
@@ -89,7 +92,7 @@ export const GOOD_LANES: readonly Lane[] = [
     id: 'herbs',
     roots: [
       t('herb', t('potion_heal_big'), t('balm_heal'), t('potion_berserker'), t('potion_agility'), t('spice')),
-      t('mushroom', t('holy_oil', t('wrath_of_set')), t('poison')),
+      t('mushroom', t('holy_oil', t('wrath_of_set')), t('poison'), t('greek_fire')),
     ],
   },
 ];
@@ -129,7 +132,7 @@ export const BUILDING_LANES: readonly Lane[] = [
           'work_joinery_01',
           t(
             'work_joinery_02',
-            t('work_joinery_03', t('ship_small'), t('ship_big'), t('catapult')),
+            t('work_joinery_03', t('ship_small'), t('ship_big'), t('catapult'), t('catapult_byzantine')),
             t('handcart'),
             t('oxcart'),
             t('caravan'),

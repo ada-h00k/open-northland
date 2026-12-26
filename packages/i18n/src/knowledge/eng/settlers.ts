@@ -339,6 +339,146 @@ export const SETTLERS: ArticleGroup = {
       ],
     },
     {
+      id: 'states',
+      name: 'Settler States',
+      lead: 'The icons beside the gear in a settler’s panel show what acts on him now. Point at an icon to see when it ends.',
+      blocks: [
+        { h: 'Harmful' },
+        {
+          table: {
+            head: ['State', 'What it does', 'Where it comes from'],
+            rows: [
+              [
+                '[[state:frozen|Frozen]]',
+                'He does not move, fight or work.',
+                'Repeated frosty blows: the [[good:amulet_frost|Amulet of Frost]] or an enemy set by the map',
+              ],
+              [
+                '[[state:stunned|Stunned]]',
+                'He does not move or fight.',
+                'A [[good:throwing_axe|Throwing Axe]] for {{throwingAxe.stun}} s, a critical hit with the [[good:amulet_crithit|Amulet of Precision]] for {{amulet.stunSeconds}} s',
+              ],
+              [
+                '[[state:rooted|Rooted]]',
+                'He cannot walk, but fights and works on the spot.',
+                'A [[good:throwing_axe|Throwing Axe]] for {{throwingAxe.root}} s',
+              ],
+              [
+                '[[state:poisoned|Poisoned]]',
+                'Within {{poison.seconds}} s he loses another {{poison.pct}}% of the blow’s damage.',
+                'Egyptian [[good:poison|Poison]]',
+              ],
+              [
+                '[[state:burning|On fire]]',
+                'He loses up to {{groundFire.perSecond}} health a second until he leaves the fire.',
+                'A stone of the [[building:catapult_byzantine|Byzantine Catapult]]: the ground burns for {{groundFire.seconds}} s',
+              ],
+              [
+                '[[state:starving|Starving]]',
+                'He loses {{health.starvePerSecond}} health a second until he eats.',
+                'Energy at 0%: [[article:health|Health and Healing]]',
+              ],
+              [
+                '[[state:spent|Exhausted]]',
+                'His attacks are {{fatigue.spentAttackPct}}% slower, his aim is {{fatigue.spentAimPct}} percentage points lower, and he walks more slowly.',
+                'Stamina at 0%: [[article:needs|Needs]]',
+              ],
+              [
+                '[[state:weakened|Weakened]]',
+                'His attacks are {{brew.spentAttackPct}}% and his march {{brew.spentWalkPct}}% slower.',
+                '[[good:potion_berserker|Berserker’s Brew]]: {{brew.spentSeconds}} s after the rage',
+              ],
+              [
+                '[[state:tired|Tired]]',
+                'His attacks are {{fatigue.tiredAttackPct}}% slower, his aim is {{fatigue.tiredAimPct}} percentage points lower, and he walks more slowly.',
+                'Stamina at {{need.drivePct}}% or less: [[article:needs|Needs]]',
+              ],
+              [
+                '[[state:chilled|Chilled]]',
+                'He walks, fights and works more slowly.',
+                'Frosty blows, as for freezing',
+              ],
+              [
+                '[[state:sandBlown|In a sandstorm]]',
+                'He walks up to {{storm.walk}}% and attacks up to {{storm.attack}}% slower, and arrows fly past the target.',
+                '[[article:pyramid|Pyramid of Set]]',
+              ],
+              [
+                '[[state:faithless|No Religion]]',
+                'He makes no weapons or armour.',
+                'Religion at 0%: [[article:religion|Religion and the Temple]]',
+              ],
+            ],
+          },
+        },
+        { h: 'Helpful' },
+        {
+          table: {
+            head: ['State', 'What it does', 'Where it comes from'],
+            rows: [
+              [
+                '[[state:blessed|Blessed]]',
+                'He gains {{blessing.health}} health a second, up to {{blessing.ceiling}}.',
+                'A Priest kneels nearby: [[article:religion|Religion and the Temple]]',
+              ],
+              [
+                '[[state:cared|Under Divine Care]]',
+                'He survives one deadly blow.',
+                '[[article:rites|Byzantine Rites]]',
+              ],
+              [
+                '[[state:raging|Raging]]',
+                'His attacks are {{brew.attackPct}}% and his march {{brew.walkPct}}% faster. Blows hurt him {{brew.takenPct}}% less.',
+                '[[good:potion_berserker|Berserker’s Brew]] for {{brew.rageSeconds}} s',
+              ],
+              [
+                '[[state:agile|Agile]]',
+                '{{agility.dodgePct}}% of arrows and bolts stick in the ground beside him.',
+                '[[good:potion_agility|Agility Potion]] for {{agility.seconds}} s',
+              ],
+              [
+                '[[state:hastened|Hastened]]',
+                'He walks up to {{agility.walkPct}}% faster.',
+                '[[good:potion_agility|Agility Potion]], the first {{agility.hasteSeconds}} s',
+              ],
+              [
+                '[[state:mending|Healing]]',
+                'He gains {{balm.perSecond}} health a second on top of the usual recovery.',
+                '[[good:balm_heal|Healing Balm]] for {{balm.seconds}} s',
+              ],
+              [
+                '[[state:relief|Refreshed]]',
+                'Energy and Stamina drop {{draught.meadReliefPct}}% more slowly.',
+                '[[good:mead|Mead]] or [[good:provisions|Provisions]]',
+              ],
+              [
+                '[[state:merry|Merry]]',
+                'Social Motivation does not drop.',
+                '[[good:beer|Beer]] for {{draught.beerHold}}',
+              ],
+            ],
+          },
+        },
+        { h: 'Set by the map' },
+        {
+          table: {
+            head: ['State', 'What it does'],
+            rows: [
+              ['[[state:frostBlows|Frost blows]]', 'His blows and shots chill, and repeated ones freeze.'],
+              ['[[state:needsNothing|No needs]]', 'His need bars stand still.'],
+              ['[[state:unharmable|Invulnerable]]', 'He loses no health.'],
+              ['[[state:slow|Slowed]]', 'He walks more slowly.'],
+              ['[[state:fast|Hastened]]', 'He walks faster.'],
+              ['[[state:noExperience|No experience]]', 'He gains none at work or in a fight.'],
+              ['[[state:shoesLast|Everlasting shoes]]', 'His shoes do not wear out.'],
+              ['[[state:ageless|Does not grow up]]', 'He stays a child.'],
+            ],
+          },
+        },
+      ],
+      see: ['article:needs', 'article:health', 'article:draughts', 'article:aim'],
+    },
+    {
       id: 'family',
       name: 'Family and Home',
       lead: 'A child needs {{family.childFood}} pieces of food to be born.',

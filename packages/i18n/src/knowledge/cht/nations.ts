@@ -12,7 +12,209 @@ export const NATIONS: ArticleGroup = {
           data: 'nations',
         },
       ],
-      see: ['article:exp-work', 'article:exp-combat', 'article:family', 'article:damage'],
+      see: [
+        'article:hunter-hut',
+        'article:rites',
+        'article:bazaar',
+        'article:pyramid',
+        'article:exp-work',
+        'article:exp-combat',
+        'article:family',
+        'article:damage',
+      ],
+    },
+    {
+      id: 'hunter-hut',
+      name: '獵人小屋',
+      lead: '法蘭克人獨有的建築。他們曾是出色的獵人，小屋為他們提供無窮無盡的獵物，因此不建畜牧場也能玩。',
+      blocks: [
+        { h: '運作方式' },
+        {
+          steps: [
+            '[[job:hunter|獵人]]在離小屋{{hut.near}}-{{hut.far}}格的地方佈設套索、尋找足跡。',
+            '大約嘗試{{hut.signsNovice}}次後遇到一隻獵物，大師只需{{hut.signsMaster}}次。進度顯示在他的視窗中。',
+            '他把獵物搬回小屋，處理成{{hut.meat}}份[[good:meat|肉]]和{{hut.leather}}份[[good:leather|皮革]]。',
+          ],
+        },
+        { p: '附近有野生動物時，他會先去獵取牠們。' },
+        { h: '建在哪裡' },
+        {
+          list: [
+            '建在定居點邊緣。離建築{{hut.wild}}格的嘗試全額計算，緊挨建築時只算{{hut.townSign}}%。',
+            '定居點在小屋周圍擴展後，獵人要走得更遠，追蹤得更久。',
+            '[[article:work-flag|工作旗幟]]可以把追蹤移到別處，但獵物仍會搬回小屋。',
+            '草地和雪地有鹿，沙漠有山羊，山地兩者都有。',
+          ],
+        },
+        { h: '多少名獵人' },
+        {
+          p: '小屋裡最多有{{hut.hunters}}名獵人和一名[[job:carrier|搬運工]]。所有小屋共享同一批獵物：每多一名獵人，增加的就更少，從第{{hut.pastLast}}名起不再增加。',
+        },
+        {
+          table: {
+            head: ['所有小屋的獵人', '每人追蹤', '合計'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
+              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
+              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
+              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
+            ],
+            num: [0, 1, 2],
+          },
+        },
+        { h: '經驗' },
+        { p: '大師的每次嘗試多算{{hut.skill}}%。經驗和工具還能讓每隻獵物產出更多。' },
+        { h: '小屋已滿' },
+        {
+          p: '放不下肉或皮革時，獵人會把它們搬到倉庫。如果倉庫也放不下其中一種，多出的部分會遺失。兩種都放不下時，狩獵停止。',
+        },
+      ],
+      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
+    },
+    {
+      id: 'rites',
+      name: '拜占庭人的儀式',
+      lead: '拜占庭祭司在神廟裡把金幣變成恩典。恩典用來舉行儀式，保護軍隊或提高產量。',
+      blocks: [
+        { h: '運作方式' },
+        {
+          steps: [
+            '[[job:priest|祭司]]在[[building:work_temple|神廟]]獻上[[good:coin|金幣]]。每枚可得{{nation.byzantine.graceCoin}}點恩典。',
+            '你的所有神廟共用一份恩典儲備，最多{{nation.byzantine.graceMax}}點。',
+            '恩典夠舉行儀式時，你會收到通知。何時舉行由你決定，按鈕在「行動」裡。',
+          ],
+        },
+        { h: '儀式' },
+        {
+          table: {
+            head: ['儀式', '效果', '時間'],
+            rows: [
+              [
+                '神佑',
+                '舉行儀式時你擁有的每名士兵和英雄都能承受一次致命打擊而不死，並保留{{nation.byzantine.carePct}}%生命值',
+                '{{nation.byzantine.careTime}}',
+              ],
+              [
+                '黃金時代',
+                '作坊每完成一批，就用同樣的原料多產出{{nation.byzantine.agePct}}%件。金幣除外',
+                '{{nation.byzantine.ageTime}}',
+              ],
+            ],
+            foot: '兩種儀式可以同時生效。同一種儀式要等結束後才能再次舉行。受儀式影響的人身邊會有光暈。',
+          },
+        },
+        { h: '恩典花費' },
+        {
+          table: {
+            head: ['聚落人數', '神佑', '黃金時代'],
+            rows: [
+              [20, '{{nation.byzantine.careCost20}}', '{{nation.byzantine.ageCost20}}'],
+              [100, '{{nation.byzantine.careCost100}}', '{{nation.byzantine.ageCost100}}'],
+              [300, '{{nation.byzantine.careCost300}}', '{{nation.byzantine.ageCost300}}'],
+            ],
+            num: [1, 2],
+            foot: '每增加{{nation.byzantine.riteStep}}人，花費就上升，但越來越慢。',
+          },
+        },
+        { h: '祭司' },
+        {
+          list: [
+            '在每名祭司自己的面板裡，可以在「生產」中選擇他祝福士兵還是積攢恩典。兩樣都選時，他先祝福。',
+            '金幣由神廟自己的祭司和[[job:carrier|搬運工]]送來。',
+            '祭司怎樣治療士兵：[[article:religion|信仰與神廟]]。',
+          ],
+        },
+      ],
+      see: ['building:work_temple', 'job:priest', 'good:coin', 'article:religion'],
+    },
+    {
+      id: 'bazaar',
+      name: '市集',
+      lead: '撒拉遜人是商人民族，市集是他們獨有的建築。它把你多餘的貨物換成缺少的。',
+      blocks: [
+        { h: '交易方式' },
+        {
+          steps: [
+            '在市集面板裡，把貨物設為出售或購買。',
+            '[[job:carrier|搬運工]]從倉庫運來待售貨物。[[job:trader|商人]]與人交談時把它們賣出，所得計入貿易價值。',
+            '商人自行用貿易價值購買選定的貨物，搬運工再把它們運到倉庫。',
+          ],
+        },
+        {
+          p: '市集最多容納{{market.purse}}點貿易價值。滿了以後停止出售，直到商人買入貨物。',
+        },
+        { h: '價格' },
+        { data: 'market' },
+        {
+          list: [
+            '購買價格是出售價格的{{market.buyPct}}%，所以倒賣賺不到錢。',
+            '每售出一件，該貨物的價格就下降；每買入一件，價格就上升。停止交易後，價格會恢復平常：{{market.recovery}}後差距約剩三分之一。',
+            '價格低於平常的{{market.floorPct}}%時商人不出售，高於{{market.ceilingPct}}%時不購買。他們會等價格好轉。',
+            '你的所有市集共用價格。',
+          ],
+        },
+        { h: '怎樣賺得最多' },
+        {
+          list: [
+            '同時出售多種貨物。每種貨物的價格各自下降。',
+            '把市集建在熱鬧的地方。附近沒人時，商人獨自成交，但慢得多。',
+            '陶器、傢俱、鞋子和羊皮紙交給經驗豐富的工匠做：他們用同樣的原料能做出更多件來賣。',
+          ],
+        },
+        { h: '建造與工作' },
+        {
+          list: [
+            '建造需要一名商人、[[good:tile|瓦片]]和[[good:ornament|大理石]]。最多{{market.merchants}}名商人和{{market.carriers}}名搬運工在此工作。',
+            '市集的商人不跑[[article:trade|貿易路線]]。',
+            '市集不會動用[[article:hauling|最低庫存]]，也不會從盟友與你共享的倉庫取貨。',
+            '與商人交談會恢復人們的[[article:needs|社交]]。商人每{{market.customerRest}}最多找同一個人一次。',
+          ],
+        },
+      ],
+      see: ['building:work_bazaar', 'job:trader', 'article:trade', 'article:hauling'],
+    },
+    {
+      id: 'pyramid',
+      name: '賽特金字塔',
+      lead: '埃及人的最後一座建築。它召喚沙塵暴來拖慢戰鬥，讓毒藥和治療藥膏有時間起效。',
+      blocks: [
+        { h: '運作方式' },
+        {
+          steps: [
+            '[[job:priest|祭司]]燃燒{{storm.oil}}份[[good:holy_oil|油]]，讓[[good:wrath_of_set|賽特之怒]]增加{{storm.step}}%。經驗豐富的祭司用同樣的油能得到更多。',
+            '充滿後，在「行動」或金字塔面板裡點擊沙塵暴。',
+            '選擇一個地點，距你的某名戰士不超過{{storm.near}}格。召喚會耗盡全部充能。',
+          ],
+        },
+        { h: '沙塵暴的效果' },
+        {
+          table: {
+            head: ['影響', '效果'],
+            rows: [
+              ['戰士行走', '慢{{storm.walk}}%'],
+              ['戰士攻擊', '慢{{storm.attack}}%'],
+              ['箭、標槍和飛斧', '{{storm.shots}}%會偏離目標，英雄和箭塔射出的也一樣'],
+              ['時間', '先用{{storm.gather}}秒積蓄力量，再全力肆虐{{storm.seconds}}秒'],
+              ['範圍', '距中心{{storm.core}}格以內效果最強，再往外減弱，到{{storm.radius}}格處消失'],
+            ],
+          },
+        },
+        {
+          list: [
+            '沙塵暴也會減慢你自己的戰士。平民不會變慢。',
+            '投石機的石彈不受影響。',
+            '兩場沙塵暴疊在一處，效果不會更強。離開沙塵暴的人會恢復速度。',
+          ],
+        },
+        { h: '建造與工作' },
+        {
+          list: [
+            '你只能擁有一座金字塔。[[job:druid|德魯伊]]完成{{storm.works}}次工作後解鎖它，而且聚落裡必須已有第一位祭司。',
+            '裡面有{{storm.priests}}名祭司和一名[[job:carrier|搬運工]]工作。充滿後，祭司不再燃燒油。',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:holy_oil', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

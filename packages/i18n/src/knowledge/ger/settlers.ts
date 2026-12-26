@@ -342,6 +342,152 @@ export const SETTLERS: ArticleGroup = {
       ],
     },
     {
+      id: 'states',
+      name: 'Zustände der Siedler',
+      lead: 'Die Symbole neben der Ausrüstung im Fenster eines Siedlers zeigen, was gerade auf ihn wirkt. Zeige auf ein Symbol, um zu sehen, wann es endet.',
+      blocks: [
+        { h: 'Schädlich' },
+        {
+          table: {
+            head: ['Zustand', 'Was er bewirkt', 'Woher er kommt'],
+            rows: [
+              [
+                '[[state:frozen|Eingefroren]]',
+                'Er bewegt sich nicht, kämpft nicht und arbeitet nicht.',
+                'Wiederholte frostige Hiebe: das [[good:amulet_frost|Frostamulett]] oder ein von der Karte festgelegter Feind',
+              ],
+              [
+                '[[state:stunned|Betäubt]]',
+                'Er bewegt sich nicht und kämpft nicht.',
+                'Ein [[good:throwing_axe|Wurfbeil]] für {{throwingAxe.stun}} s, ein kritischer Treffer mit dem [[good:amulet_crithit|Trefferamulett]] für {{amulet.stunSeconds}} s',
+              ],
+              [
+                '[[state:rooted|Festgehalten]]',
+                'Er kann nicht gehen, kämpft und arbeitet aber an Ort und Stelle.',
+                'Ein [[good:throwing_axe|Wurfbeil]] für {{throwingAxe.root}} s',
+              ],
+              [
+                '[[state:poisoned|Vergiftet]]',
+                'Er verliert in {{poison.seconds}} s noch einmal {{poison.pct}}% des Schadens dieses Hiebs.',
+                '[[good:poison|Gift]] der Ägypter',
+              ],
+              [
+                '[[state:burning|Im Feuer]]',
+                'Er verliert bis zu {{groundFire.perSecond}} Gesundheit pro Sekunde, bis er das Feuer verlässt.',
+                'Ein Stein des [[building:catapult_byzantine|Byzantinischen Katapults]]: Der Boden brennt {{groundFire.seconds}} s lang',
+              ],
+              [
+                '[[state:starving|Ausgehungert]]',
+                'Er verliert {{health.starvePerSecond}} Gesundheit pro Sekunde, bis er isst.',
+                'Energie bei 0%: [[article:health|Gesundheit und Heilung]]',
+              ],
+              [
+                '[[state:spent|Erschöpft]]',
+                'Er greift {{fatigue.spentAttackPct}}% langsamer an, trifft um {{fatigue.spentAimPct}} Prozentpunkte schlechter und geht langsamer.',
+                'Kondition bei 0%: [[article:needs|Bedürfnisse]]',
+              ],
+              [
+                '[[state:weakened|Geschwächt]]',
+                'Er greift {{brew.spentAttackPct}}% langsamer an und marschiert {{brew.spentWalkPct}}% langsamer.',
+                '[[good:potion_berserker|Berserkertrank]]: {{brew.spentSeconds}} s lang nach der Raserei',
+              ],
+              [
+                '[[state:tired|Müde]]',
+                'Er greift {{fatigue.tiredAttackPct}}% langsamer an, trifft um {{fatigue.tiredAimPct}} Prozentpunkte schlechter und geht langsamer.',
+                'Kondition bei {{need.drivePct}}% oder weniger: [[article:needs|Bedürfnisse]]',
+              ],
+              [
+                '[[state:chilled|Unterkühlt]]',
+                'Er geht, kämpft und arbeitet langsamer.',
+                'Frostige Hiebe, wie beim Einfrieren',
+              ],
+              [
+                '[[state:sandBlown|Im Sandsturm]]',
+                'Er geht bis zu {{storm.walk}}% und greift bis zu {{storm.attack}}% langsamer an, und Pfeile fliegen am Ziel vorbei.',
+                '[[article:pyramid|Pyramide des Seth]]',
+              ],
+              [
+                '[[state:faithless|Keine Religion]]',
+                'Er stellt keine Waffen und Rüstungen her.',
+                'Religion bei 0%: [[article:religion|Religion und Tempel]]',
+              ],
+            ],
+          },
+        },
+        { h: 'Hilfreich' },
+        {
+          table: {
+            head: ['Zustand', 'Was er bewirkt', 'Woher er kommt'],
+            rows: [
+              [
+                '[[state:blessed|Gesegnet]]',
+                'Er gewinnt {{blessing.health}} Gesundheit pro Sekunde, bis {{blessing.ceiling}}.',
+                'Ein Priester kniet in der Nähe: [[article:religion|Religion und Tempel]]',
+              ],
+              [
+                '[[state:cared|Unter Göttlicher Obhut]]',
+                'Er überlebt einen tödlichen Hieb.',
+                '[[article:rites|Riten der Byzantiner]]',
+              ],
+              [
+                '[[state:raging|In Raserei]]',
+                'Er greift {{brew.attackPct}}% schneller an und marschiert {{brew.walkPct}}% schneller. Hiebe schaden ihm {{brew.takenPct}}% weniger.',
+                '[[good:potion_berserker|Berserkertrank]] für {{brew.rageSeconds}} s',
+              ],
+              [
+                '[[state:agile|Gewandt]]',
+                '{{agility.dodgePct}}% der Pfeile und Bolzen bleiben neben ihm im Boden stecken.',
+                '[[good:potion_agility|Trank der Gewandtheit]] für {{agility.seconds}} s',
+              ],
+              [
+                '[[state:hastened|Beschleunigt]]',
+                'Er geht bis zu {{agility.walkPct}}% schneller.',
+                '[[good:potion_agility|Trank der Gewandtheit]], die ersten {{agility.hasteSeconds}} s',
+              ],
+              [
+                '[[state:mending|Heilt]]',
+                'Er gewinnt {{balm.perSecond}} Gesundheit pro Sekunde zusätzlich zur üblichen Heilung.',
+                '[[good:balm_heal|Heilbalsam]] für {{balm.seconds}} s',
+              ],
+              [
+                '[[state:relief|Gestärkt]]',
+                'Energie und Kondition sinken {{draught.meadReliefPct}}% langsamer.',
+                '[[good:mead|Met]] oder [[good:provisions|Proviant]]',
+              ],
+              [
+                '[[state:merry|Vergnügt]]',
+                'Die Soziale Motivation sinkt nicht.',
+                '[[good:beer|Bier]] für {{draught.beerHold}}',
+              ],
+            ],
+          },
+        },
+        { h: 'Von der Karte festgelegt' },
+        {
+          table: {
+            head: ['Zustand', 'Was er bewirkt'],
+            rows: [
+              [
+                '[[state:frostBlows|Frostige Hiebe]]',
+                'Seine Hiebe und Schüsse kühlen aus, wiederholte frieren den Getroffenen ein.',
+              ],
+              ['[[state:needsNothing|Ohne Bedürfnisse]]', 'Seine Bedürfnisbalken ändern sich nicht.'],
+              ['[[state:unharmable|Unverwundbar]]', 'Er verliert keine Gesundheit.'],
+              ['[[state:slow|Verlangsamt]]', 'Er geht langsamer.'],
+              ['[[state:fast|Beschleunigt]]', 'Er geht schneller.'],
+              [
+                '[[state:noExperience|Keine Erfahrung]]',
+                'Er sammelt weder bei der Arbeit noch im Kampf welche.',
+              ],
+              ['[[state:shoesLast|Unverwüstliche Schuhe]]', 'Seine Schuhe nutzen sich nicht ab.'],
+              ['[[state:ageless|Wird nicht erwachsen]]', 'Er bleibt ein Kind.'],
+            ],
+          },
+        },
+      ],
+      see: ['article:needs', 'article:health', 'article:draughts', 'article:aim'],
+    },
+    {
       id: 'family',
       name: 'Familie und Wohnhaus',
       lead: 'Für die Geburt eines Kindes braucht es {{family.childFood}} Stück Essen.',

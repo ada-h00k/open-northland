@@ -564,56 +564,6 @@ export const WORLD: ArticleGroup = {
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },
     {
-      id: 'hunter-hut',
-      name: 'Capanna del cacciatore',
-      lead: 'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine, quindi possono giocare senza Allevamento.',
-      blocks: [
-        { h: 'Come funziona' },
-        {
-          steps: [
-            'Un [[job:hunter|cacciatore]] mette lacci e cerca orme a {{hut.near}}-{{hut.far}} esagoni dalla capanna.',
-            'Dopo circa {{hut.signsNovice}} tentativi trova un animale, un maestro già dopo {{hut.signsMaster}}. Il progresso si vede nella sua finestra.',
-            'Porta la preda alla capanna e ne ricava {{hut.meat}} [[good:meat|Carne]] e {{hut.leather}} [[good:leather|Cuoio]].',
-          ],
-        },
-        { p: 'Se nei dintorni ci sono animali selvatici, caccia prima quelli.' },
-        { h: 'Dove costruirla' },
-        {
-          list: [
-            "Ai margini dell'insediamento. Un tentativo a {{hut.wild}} esagoni dagli edifici conta per intero, proprio accanto a un edificio solo il {{hut.townSign}}%.",
-            "Quando l'insediamento cresce intorno alla capanna, i cacciatori vanno più lontano e cercano più a lungo.",
-            'Una [[article:work-flag|bandierina di lavoro]] sposta la ricerca altrove, ma la preda finisce comunque nella capanna.',
-            'Sui prati e sulla neve ci sono cervi, nel deserto capre, in montagna entrambi.',
-          ],
-        },
-        { h: 'Quanti cacciatori' },
-        {
-          p: 'Nella capanna lavorano fino a {{hut.hunters}} cacciatori e un [[job:carrier|trasportatore]]. Tutte le capanne si dividono la stessa selvaggina: ogni cacciatore in più ne aggiunge meno, e dal {{hut.pastLast}}° nulla.',
-        },
-        {
-          table: {
-            head: ['Cacciatori in tutte le capanne', 'Ognuno trova', 'Insieme'],
-            rows: [
-              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
-              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
-              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
-              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
-            ],
-            num: [0, 1, 2],
-          },
-        },
-        { h: 'Esperienza' },
-        {
-          p: 'Il tentativo di un maestro conta il {{hut.skill}}% in più. Esperienza e attrezzo danno anche più pezzi da una preda.',
-        },
-        { h: 'Capanna piena' },
-        {
-          p: "Quando manca posto per la Carne o per il Cuoio, i cacciatori li portano in un magazzino. Se nemmeno lì ce n'è per uno dei due, l'eccedenza va persa. Se non ce n'è per nessuno, la caccia si ferma.",
-        },
-      ],
-      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
-    },
-    {
       id: 'livestock',
       name: 'Bestiame',
       lead: "L'allevatore fa riprodurre gli animali solo quando ha esattamente {{livestock.pair}} adulti di una specie. Un terzo lo macella prima.",
@@ -719,12 +669,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:armorer|Armaiolo]]',
-                '[[good:bow_short|Arco corto]], [[good:spear_wooden|Lancia di legno]]',
-                '[[good:bow_long|Arco lungo]], [[good:crossbow|Balestra]]',
+                '-',
+                '[[good:spear_wooden|Lancia di legno]], [[good:bow_short|Arco corto]], [[good:bow_long|Arco lungo]], [[good:crossbow|Balestra]]',
               ],
               [
                 '[[job:smith|Fabbro]]',
-                '[[good:spear_iron|Lancia di ferro]], [[good:sword_short|Spada corta]]',
+                '[[good:spear_iron|Lancia di ferro]], [[good:sword_short|Spada corta]], [[good:javelin|Giavellotto]], [[good:throwing_axe|Ascia da lancio]]',
                 '[[good:sword_long|Spada lunga]], [[good:armor_chain|Cotta di maglia]], [[good:armor_plate|Armatura di piastre]]',
               ],
               [
@@ -802,34 +752,7 @@ export const WORLD: ArticleGroup = {
           p: "L'olio lo portano al tempio i suoi sacerdoti e il trasportatore, e può portarlo anche un [[job:trader|mercante]]. Un tempio nuovo parte con l'olio del suo costo di costruzione. Puoi spegnere il fuoco nel pannello del tempio: i sacerdoti allora non prendono olio finché non lo riaccendi. Un [[job:druid|druido]] esperto può diventare sacerdote, e il primo sacerdote sblocca il tempio.",
         },
         {
-          h: 'Riti dei Bizantini',
-        },
-        {
-          p: 'I sacerdoti di un tempio bizantino offrono [[good:coin|monete]], che portano loro e il trasportatore, e raccolgono grazia. Ogni moneta dà {{nation.byzantine.graceCoin}} di grazia, e la riserva, comune a tutti i tuoi templi, ne contiene {{nation.byzantine.graceMax}}. Per ogni sacerdote scegli nel suo pannello, in Produzione, se benedice i soldati o raccoglie grazia. Se deve fare entrambe le cose, prima benedice. Con la grazia celebri i riti quando vuoi, con i pulsanti tra le Azioni. Un bagliore avvolge le persone su cui agiscono.',
-        },
-        {
-          table: {
-            head: ['Rito', 'Effetto'],
-            rows: [
-              [
-                'Cura Divina',
-                'Per {{nation.byzantine.careTime}} ogni tuo soldato ed eroe sulla mappa può sopravvivere a un colpo mortale. Gli resta il {{nation.byzantine.carePct}}% di salute',
-              ],
-              [
-                "Età dell'Oro",
-                'Per {{nation.byzantine.ageTime}} le botteghe danno il {{nation.byzantine.agePct}}% della produzione di base in più con gli stessi materiali. Le monete sono escluse',
-              ],
-              [
-                'Costo della Cura Divina',
-                "{{nation.byzantine.careCost20}} con 20 persone nell'insediamento, {{nation.byzantine.careCost100}} con 100, {{nation.byzantine.careCost300}} con 300",
-              ],
-              [
-                "Costo dell'Età dell'Oro",
-                "{{nation.byzantine.ageCost20}} con 20 persone nell'insediamento, {{nation.byzantine.ageCost100}} con 100, {{nation.byzantine.ageCost300}} con 300",
-              ],
-            ],
-            foot: 'Il costo cresce ogni {{nation.byzantine.riteStep}} persone, sempre più lentamente. I due riti possono agire insieme, ma lo stesso si celebra di nuovo solo quando finisce.',
-          },
+          p: 'I sacerdoti bizantini possono anche raccogliere grazia: [[article:rites|Riti dei Bizantini]].',
         },
       ],
       see: [
@@ -838,7 +761,7 @@ export const WORLD: ArticleGroup = {
         'building:work_temple',
         'job:priest',
         'good:holy_oil',
-        'good:coin',
+        'article:rites',
       ],
     },
     {

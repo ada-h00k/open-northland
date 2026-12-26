@@ -1,6 +1,7 @@
 import { messages } from '@open-northland/i18n';
 import type { ArticleBlock, ArticleTable } from '@open-northland/i18n/knowledge/article';
 import { button, element, setHidden, write } from '@open-northland/ui/parts/dom';
+import { EFFECT_GLYPH, type EffectIcon } from '@open-northland/ui/parts/effect-icon';
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { foldText, hasWords, searchWords } from '@open-northland/ui/parts/name-search';
 import { quietTextField } from '@open-northland/ui/parts/text-field';
@@ -26,11 +27,21 @@ export function goLink(target: string, label: string): HTMLButtonElement {
   return link;
 }
 
+const isEffectIcon = (id: string): id is EffectIcon => Object.hasOwn(EFFECT_GLYPH, id);
+
+/** A settler's state: the panel's icon and its name. */
+function stateMark(id: string, label: string): HTMLElement {
+  const mark = element('span', 'kn-state', isEffectIcon(id) ? EFFECT_GLYPH[id] : '');
+  mark.append(label);
+  return mark;
+}
+
 /** Appends `text` to `host`, with its `{{fact}}` numbers filled and its links live. */
 export function appendInline(host: HTMLElement, text: string, scope: ArticleScope): void {
   const filled = fillTokens(text, (name) => factText(name, scope.context.base));
   for (const part of parseInline(filled)) {
     if ('text' in part) host.append(part.text);
+    else if (part.kind === 'state') host.append(stateMark(part.id, part.label));
     else host.append(goLink(`${part.kind}:${part.id}`, part.label));
   }
 }
@@ -58,12 +69,20 @@ export function goodCell({ art, base }: KnowledgeContext, id: string): HTMLEleme
 export type PlainCell = HTMLElement | number | string;
 
 /** A table of ready cells; a column of numbers aligns itself. */
+/** The cell of a row the column says nothing about. */
+export const NO_VALUE = '-';
+
 export function plainTable(
   head: readonly string[],
   rows: readonly (readonly PlainCell[])[],
   foot = '',
 ): HTMLElement {
-  const numeric = head.map((_, i) => i > 0 && rows.every((row) => typeof row[i] === 'number'));
+  const numeric = head.map(
+    (_, i) =>
+      i > 0 &&
+      rows.some((row) => typeof row[i] === 'number') &&
+      rows.every((row) => typeof row[i] === 'number' || row[i] === NO_VALUE),
+  );
   const table = element('table', 'kn-table');
   const headRow = element('tr', '');
   head.forEach((label, i) => {

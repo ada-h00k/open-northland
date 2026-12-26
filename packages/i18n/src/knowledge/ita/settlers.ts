@@ -338,6 +338,149 @@ export const SETTLERS: ArticleGroup = {
       ],
     },
     {
+      id: 'states',
+      name: 'Stati del colono',
+      lead: 'Le icone accanto all’equipaggiamento nel pannello di un colono mostrano cosa agisce ora su di lui. Passa il puntatore su un’icona per vedere quando finisce.',
+      blocks: [
+        { h: 'Dannosi' },
+        {
+          table: {
+            head: ['Stato', 'Cosa fa', 'Da dove viene'],
+            rows: [
+              [
+                '[[state:frozen|Congelato]]',
+                'Non si muove, non combatte e non lavora.',
+                'Colpi gelidi ripetuti: l’[[good:amulet_frost|Amuleto del gelo]] o un nemico impostato dalla mappa',
+              ],
+              [
+                '[[state:stunned|Stordito]]',
+                'Non si muove e non combatte.',
+                'Un’[[good:throwing_axe|Ascia da lancio]] per {{throwingAxe.stun}} s, un colpo critico con l’[[good:amulet_crithit|Amuleto della precisione]] per {{amulet.stunSeconds}} s',
+              ],
+              [
+                '[[state:rooted|Inchiodato]]',
+                'Non può camminare, ma combatte e lavora sul posto.',
+                'Un’[[good:throwing_axe|Ascia da lancio]] per {{throwingAxe.root}} s',
+              ],
+              [
+                '[[state:poisoned|Avvelenato]]',
+                'In {{poison.seconds}} s perde un altro {{poison.pct}}% del danno del colpo.',
+                '[[good:poison|Veleno]] degli Egizi',
+              ],
+              [
+                '[[state:burning|Tra le fiamme]]',
+                'Perde fino a {{groundFire.perSecond}} di salute al secondo finché non esce dal fuoco.',
+                'Una pietra della [[building:catapult_byzantine|Catapulta bizantina]]: il terreno brucia per {{groundFire.seconds}} s',
+              ],
+              [
+                '[[state:starving|Muore di fame]]',
+                'Perde {{health.starvePerSecond}} di salute al secondo finché non mangia.',
+                'Energia allo 0%: [[article:health|Salute e guarigione]]',
+              ],
+              [
+                '[[state:spent|Esausto]]',
+                'Attacca il {{fatigue.spentAttackPct}}% più lentamente, la precisione cala di {{fatigue.spentAimPct}} punti percentuali e cammina più lentamente.',
+                'Resistenza allo 0%: [[article:needs|Bisogni]]',
+              ],
+              [
+                '[[state:weakened|Indebolito]]',
+                'Attacca il {{brew.spentAttackPct}}% e marcia il {{brew.spentWalkPct}}% più lentamente.',
+                '[[good:potion_berserker|Infuso del berserker]]: per {{brew.spentSeconds}} s dopo la furia',
+              ],
+              [
+                '[[state:tired|Stanco]]',
+                'Attacca il {{fatigue.tiredAttackPct}}% più lentamente, la precisione cala di {{fatigue.tiredAimPct}} punti percentuali e cammina più lentamente.',
+                'Resistenza al {{need.drivePct}}% o meno: [[article:needs|Bisogni]]',
+              ],
+              [
+                '[[state:chilled|Infreddolito]]',
+                'Cammina, combatte e lavora più lentamente.',
+                'Colpi gelidi, come per il congelamento',
+              ],
+              [
+                '[[state:sandBlown|In una tempesta di sabbia]]',
+                'Cammina fino al {{storm.walk}}% e attacca fino al {{storm.attack}}% più lentamente, e le frecce mancano il bersaglio.',
+                '[[article:pyramid|Piramide di Seth]]',
+              ],
+              [
+                '[[state:faithless|Senza Religione]]',
+                'Non produce armi né armature.',
+                'Religione allo 0%: [[article:religion|Religione e tempio]]',
+              ],
+            ],
+          },
+        },
+        { h: 'Utili' },
+        {
+          table: {
+            head: ['Stato', 'Cosa fa', 'Da dove viene'],
+            rows: [
+              [
+                '[[state:blessed|Benedetto]]',
+                'Guadagna {{blessing.health}} di salute al secondo, fino a {{blessing.ceiling}}.',
+                'Un sacerdote è in ginocchio lì vicino: [[article:religion|Religione e tempio]]',
+              ],
+              [
+                '[[state:cared|Sotto la Cura Divina]]',
+                'Sopravvive a un colpo mortale.',
+                '[[article:rites|Riti dei Bizantini]]',
+              ],
+              [
+                '[[state:raging|Infuriato]]',
+                'Attacca il {{brew.attackPct}}% e marcia il {{brew.walkPct}}% più velocemente. I colpi lo feriscono il {{brew.takenPct}}% in meno.',
+                '[[good:potion_berserker|Infuso del berserker]] per {{brew.rageSeconds}} s',
+              ],
+              [
+                '[[state:agile|Agile]]',
+                'Il {{agility.dodgePct}}% di frecce e dardi si pianta nel terreno accanto a lui.',
+                '[[good:potion_agility|Pozione dell’agilità]] per {{agility.seconds}} s',
+              ],
+              [
+                '[[state:hastened|Accelerato]]',
+                'Cammina fino al {{agility.walkPct}}% più velocemente.',
+                '[[good:potion_agility|Pozione dell’agilità]], i primi {{agility.hasteSeconds}} s',
+              ],
+              [
+                '[[state:mending|In guarigione]]',
+                'Guadagna {{balm.perSecond}} di salute al secondo oltre al normale recupero.',
+                '[[good:balm_heal|Balsamo curativo]] per {{balm.seconds}} s',
+              ],
+              [
+                '[[state:relief|Rinvigorito]]',
+                'Energia e resistenza calano il {{draught.meadReliefPct}}% più lentamente.',
+                '[[good:mead|Idromele]] o [[good:provisions|Provviste]]',
+              ],
+              [
+                '[[state:merry|Allegro]]',
+                'La socialità non cala.',
+                '[[good:beer|Birra]] per {{draught.beerHold}}',
+              ],
+            ],
+          },
+        },
+        { h: 'Impostati dalla mappa' },
+        {
+          table: {
+            head: ['Stato', 'Cosa fa'],
+            rows: [
+              [
+                '[[state:frostBlows|Colpi gelidi]]',
+                'I suoi colpi e tiri raffreddano, e se ripetuti congelano.',
+              ],
+              ['[[state:needsNothing|Senza bisogni]]', 'Le barre dei suoi bisogni restano ferme.'],
+              ['[[state:unharmable|Invulnerabile]]', 'Non perde salute.'],
+              ['[[state:slow|Rallentato]]', 'Cammina più lentamente.'],
+              ['[[state:fast|Accelerato]]', 'Cammina più velocemente.'],
+              ['[[state:noExperience|Nessuna esperienza]]', 'Non ne guadagna né lavorando né combattendo.'],
+              ['[[state:shoesLast|Scarpe indistruttibili]]', 'Le sue scarpe non si consumano.'],
+              ['[[state:ageless|Non cresce]]', 'Resta bambino.'],
+            ],
+          },
+        },
+      ],
+      see: ['article:needs', 'article:health', 'article:draughts', 'article:aim'],
+    },
+    {
       id: 'family',
       name: 'Famiglia e casa',
       lead: 'Per nascere, un bambino ha bisogno di {{family.childFood}} unità di cibo.',

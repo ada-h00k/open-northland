@@ -246,7 +246,7 @@ export const MILITARY: ArticleGroup = {
             'Una freccia vagante può ferire un altro nemico dove cade.',
             'Le frecce non feriscono la tua gente, gli alleati e i neutrali.',
             'Un arciere anticipa un nemico in movimento, mentre un edificio tira dove si trova il nemico al momento del tiro.',
-            'Una [[article:sandstorm|tempesta di sabbia]] devia dal bersaglio parte delle frecce, anche quelle di un tiratore che non sbaglia mai.',
+            'Una [[article:pyramid|tempesta di sabbia]] devia dal bersaglio parte delle frecce, anche quelle di un tiratore che non sbaglia mai.',
           ],
         },
         {
@@ -815,7 +815,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           tribes: ['byzantine'],
-          p: 'I Bizantini costruiscono invece la [[building:catapult_byzantine|Catapulta bizantina]]. Costa {{catapultByzantine.greekFire}} [[good:greek_fire|Fuoco greco]] in più, si muove il {{catapultByzantine.fasterPct}}% più veloce, la sua pietra fa il {{catapultByzantine.strongerPct}}% di danno in più e tira con la stessa cadenza, ma pietre infuocate: dove cade una pietra arde per {{groundFire.seconds}} s un fuoco che ferisce chiunque vi si trovi.',
+          p: 'I Bizantini costruiscono invece la [[building:catapult_byzantine|Catapulta bizantina]]. Costa {{catapultByzantine.greekFire}} [[good:greek_fire|Fuoco greco]] in più, si muove il {{catapultByzantine.fasterPct}}% più veloce, la sua pietra fa il {{catapultByzantine.strongerPct}}% di danno in più e tira con la stessa cadenza, ma pietre infuocate: dove cade una pietra arde per {{groundFire.seconds}} s un fuoco. Chi ci sta dentro, anche la tua gente, perde fino a {{groundFire.perSecond}} di salute al secondo, meno se ha un’armatura.',
         },
         {
           h: 'Pietra',
@@ -936,37 +936,6 @@ export const MILITARY: ArticleGroup = {
         },
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
-    },
-    {
-      id: 'sandstorm',
-      name: 'Tempesta di sabbia',
-      lead: 'Gli Egizi possono evocare una tempesta di sabbia quando i Sacerdoti hanno caricato la Piramide di Seth. La tempesta allunga lo scontro, così Veleno e Balsamo curativo hanno il tempo di agire.',
-      blocks: [
-        {
-          h: 'Piramide di Seth',
-        },
-        {
-          list: [
-            "La [[building:work_pyramid|Piramide di Seth]] è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. Si sblocca quando un solo [[job:druid|Druido]] ha svolto {{storm.works}} lavori e c'è già un primo [[job:priest|Sacerdote]].",
-            "Ci lavorano {{storm.priests}} Sacerdoti e un trasportatore. Un Sacerdote brucia {{storm.oil}} [[good:holy_oil|Olio]] alla volta e aumenta l'[[good:wrath_of_set|Ira di Seth]] del {{storm.step}}%. Un Sacerdote più esperto ottiene di più dallo stesso Olio.",
-            'Quando la carica è piena, i Sacerdoti smettono di bruciare Olio.',
-          ],
-        },
-        {
-          h: 'La tempesta',
-        },
-        {
-          list: [
-            'Con la carica piena, evocala da Azioni o dal pannello della Piramide, poi fai clic sulla mappa. Il suo centro deve trovarsi entro {{storm.near}} esagoni da un nostro combattente. Evocarla consuma tutta la carica.',
-            "La tempesta prende forza per {{storm.gather}} s: all'inizio quasi non disturba, poi sempre di più. Soffia al massimo per {{storm.seconds}} s.",
-            'Ogni combattente nel suo raggio, anche nostro, cammina il {{storm.walk}}% e attacca il {{storm.attack}}% più lentamente. Ha piena forza fino a {{storm.core}} esagoni dal centro, poi si indebolisce e svanisce a {{storm.radius}} esagoni. I civili non rallentano.',
-            'Il vento devia dal bersaglio il {{storm.shots}}% di frecce, giavellotti e asce da lancio che partono dalla tempesta, la attraversano o vi mirano, anche di eroi e torri. Verso il bordo sono meno. Le pietre delle catapulte non le devia.',
-            'Più tempeste sovrapposte non si sommano. Chi esce dalla tempesta riprende il suo passo.',
-            'Anche con il meteo disattivato nelle impostazioni la tempesta si vede, in forma più semplice.',
-          ],
-        },
-      ],
-      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

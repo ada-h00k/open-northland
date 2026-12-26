@@ -1034,18 +1034,7 @@ export const ECONOMY: ArticleGroup = {
           ],
         },
         {
-          h: 'The Saracen Bazaar',
-        },
-        {
-          list: [
-            'Only the Saracens build a [[building:work_bazaar|Bazaar]]. It needs a Merchant, [[good:tile|roof tiles]] and [[good:ornament|marble]]. Up to {{market.merchants}} Merchants and {{market.carriers}} Carriers work there.',
-            'The panel of the Bazaar has the tabs Raw materials, Food and Crafted goods. Choose Sell or Buy there for each good. Above the tabs you see everything the Bazaar trades now. Iron, Gold and Mushrooms can only be bought. The Carriers bring the goods on sale from the storehouses and take away what was bought.',
-            'Sales earn trade value, and the Merchants spend it on the chosen goods by themselves. The Bazaar holds {{market.purse}} of it at most. Buying costs {{market.buyPct}}% of the selling price, so sell what you have too much of. Raw goods that run out on the map are worth more than wheat and herbs from the fields. [[good:crockery|Crockery]], [[good:furniture|Furniture]], [[good:shoes|Shoes]] and [[good:parchment|Parchment]] pay off once a skilled craftsman makes them, since he gets more pieces out of the same raw goods.',
-            'All your Bazaars share their prices. Every piece sold lowers the price of the good and every piece bought raises it. Once you stop trading in it, the price returns to the usual one: after {{market.recovery}} the difference is about a third.',
-            'The Merchants do not sell below {{market.floorPct}}% of the usual price or buy above {{market.ceilingPct}}%. Selling several different goods at once earns the most.',
-            'Every deal is a short talk with somebody nearby, which also restores their Social Motivation. The Merchants stop the same person at most once in {{market.customerRest}}. Without customers a Merchant closes deals alone, but much more slowly, so a Bazaar earns most in a busy place.',
-            'The Bazaar leaves the storage minimum in the storehouses and takes nothing from a storehouse an ally shares with you. A Merchant of the Bazaar travels no routes.',
-          ],
+          p: 'The Saracens also trade on the spot, without routes or carts: [[article:bazaar|Bazaar]].',
         },
       ],
       see: [
@@ -1054,7 +1043,7 @@ export const ECONOMY: ArticleGroup = {
         'article:hauling',
         'article:roads',
         'job:trader',
-        'building:work_bazaar',
+        'article:bazaar',
         'good:handcart',
       ],
     },

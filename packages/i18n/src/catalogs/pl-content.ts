@@ -108,12 +108,39 @@ export const plContent = {
     defence_wall: 'Mur obronny',
   },
   houseHelp: {
+    work_drying_house:
+      'Zastępuje Saracenom i Egipcjanom Browar. Suszarz robi w niej z ziół Przyprawy, z którymi każdy posiłek daje więcej Energii i Wytrzymałości.',
+    work_bazaar:
+      'Unikalny budynek Saracenów. Kupcy sprzedają w nim towary, których masz za dużo, i kupują za to te, których brakuje.',
     work_hunter_hut:
       'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, a z niej mięso i skórę, więc mogą grać bez Fermy bydła.',
     work_pyramid:
       'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wszystkich wojowników, naszych też. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik.',
   },
   goodHelp: {
+    provisions:
+      'Powstaje w torbie żołnierza, gdy ma w niej żywność i Miód Pitny albo Przyprawy. Jedna porcja syci, przywraca siły i spowalnia głód i zmęczenie, więc żołnierz rzadziej wraca do osady. Nie trafia do magazynu.',
+    amulet_wanderer:
+      'Kto go nosi, nie głodnieje i nie męczy się, także w pracy i w drodze. Amulet robi Mincerz w Mennicy. Nigdy się nie zużywa.',
+    poison:
+      'Warzy ją tylko egipski Druid. Każdy celny cios i strzał noszącego zatruwa: trafiony jeszcze przez kilka sekund traci zdrowie. Na budynki i pojazdy nie działa.',
+    beer: 'Warzą je tylko Frankowie. Po łyku Towarzystwo przez dłuższy czas nie spada, więc osadnik rzadziej odchodzi od pracy, żeby porozmawiać. Żołnierze go nie piją.',
+    greek_fire:
+      'Robi go tylko bizantyjski Druid. Łucznik i kusznik, którzy go noszą, strzelają płonącymi strzałami: mocniej ranią ludzi, a jeszcze bardziej niszczą budynki i pojazdy. Jest też potrzebny do Bizantyjskiej Katapulty.',
+    crossbow:
+      'Robi ją tylko frankijski Płatnerz. Strzela rzadko, ale bije mocniej i celniej niż Długi Łuk, a najlepiej sprawdza się przeciw stalowym zbrojom. Po strzale kusznik długo ją ładuje i jest wtedy bezbronny.',
+    javelin:
+      'Wykuwa go tylko saraceński Kowal. Żołnierz rzuca nim w ludzi i zwierzęta, zanim ruszy do walki wręcz. Rani bardzo mocno, ale starcza tylko na kilka rzutów.',
+    throwing_axe:
+      'Wykuwa go tylko Kowal Wikingów. Żołnierz rzuca nim w ludzi i zwierzęta, zanim ruszy do walki wręcz. Trafiony jest ogłuszony, a potem przez kilka sekund nie może ruszyć się z miejsca.',
+    goats:
+      'Hodują je tylko Saraceni. Dają skórę i mięso, ale niczego nie ciągną. Dzikie Kozy przejmuje saraceński Zwiadowca.',
+    camels:
+      'Hodują je tylko Saraceni. Dają skórę i mięso, a jeden Wielbłąd ciągnie Karawanę. Dzikie Wielbłądy przejmuje saraceński Zwiadowca.',
+    caravan:
+      'Wielbłąd z jukami, którego mają tylko Saraceni. Kosztuje tyle co Zaprzęg, wiezie więcej i nawet z pełnym ładunkiem nie zwalnia na drodze. Gotowa Karawana czeka na Wielbłąda.',
+    catapult_byzantine:
+      'Bizantyjczycy budują ją zamiast zwykłej Katapulty. Jeździ szybciej i bije mocniej, a jej płonące kamienie zostawiają na ziemi ogień.',
     parchment:
       'Pergamin robi Krawiec ze skóry, tak jak buty: od pierwszego Zakładu krawieckiego i bez doświadczenia. Pracownik, który go nosi, zdobywa więcej doświadczenia z każdej pracy swojego zawodu, aż pergamin się zużyje. Zużywa się z dodanym doświadczeniem, więc w każdym zawodzie starcza na tyle samo. Doświadczenie bojowe się nie liczy.',
     balm_heal:

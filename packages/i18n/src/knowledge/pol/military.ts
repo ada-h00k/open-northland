@@ -240,7 +240,7 @@ export const MILITARY: ArticleGroup = {
             'Niecelna strzała może zranić innego wroga tam, gdzie spadnie.',
             'Strzała nie rani swoich, sojuszników ani neutralnych.',
             'Łucznik bierze poprawkę na ruch wroga, a budynek strzela tam, gdzie wróg jest w chwili strzału.',
-            '[[article:sandstorm|Burza piaskowa]] znosi z celu część strzał, nawet strzelca, który zawsze trafia.',
+            '[[article:pyramid|Burza piaskowa]] znosi z celu część strzał, nawet strzelca, który zawsze trafia.',
           ],
         },
         {
@@ -796,7 +796,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           tribes: ['byzantine'],
-          p: 'Bizantyjczycy budują zamiast niej [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje tyle co Katapulta i dodatkowo {{catapultByzantine.greekFire}} szt. [[good:greek_fire|Ognia Greckiego]], jeździ o {{catapultByzantine.fasterPct}}% szybciej, jej kamień zadaje o {{catapultByzantine.strongerPct}}% więcej obrażeń i strzela tak samo często, ale płonącymi kamieniami: tam, gdzie kamień spadnie, przez {{groundFire.seconds}} s pali się ogień, który rani każdego, kto w nim stoi.',
+          p: 'Bizantyjczycy budują zamiast niej [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje tyle co Katapulta i dodatkowo {{catapultByzantine.greekFire}} szt. [[good:greek_fire|Ognia Greckiego]], jeździ o {{catapultByzantine.fasterPct}}% szybciej, jej kamień zadaje o {{catapultByzantine.strongerPct}}% więcej obrażeń i strzela tak samo często, ale płonącymi kamieniami: tam, gdzie kamień spadnie, przez {{groundFire.seconds}} s pali się ogień. Kto w nim stoi, także swój, traci co sekundę do {{groundFire.perSecond}} zdrowia, a w zbroi mniej.',
         },
         {
           h: 'Kamień',
@@ -917,37 +917,6 @@ export const MILITARY: ArticleGroup = {
         },
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
-    },
-    {
-      id: 'sandstorm',
-      name: 'Burza piaskowa',
-      lead: 'Egipcjanie mogą przywołać burzę piaskową, gdy Kapłani naładują Piramidę Seta. Burza przedłuża starcie, więc Trucizna i Balsam Leczniczy mają czas zadziałać.',
-      blocks: [
-        {
-          h: 'Piramida Seta',
-        },
-        {
-          list: [
-            '[[building:work_pyramid|Piramida Seta]] to ostatni budynek Egipcjan i gracz może mieć tylko jedną. Otwiera się, gdy jeden [[job:druid|Druid]] wykona {{storm.works}} prac i jest już pierwszy [[job:priest|Kapłan]].',
-            'Pracuje w niej {{storm.priests}} Kapłanów i Tragarz. Kapłan spala naraz {{storm.oil}} szt. [[good:holy_oil|Oliwy]] i podnosi [[good:wrath_of_set|Gniew Seta]] o {{storm.step}}%. Bardziej doświadczony Kapłan zyskuje więcej z tej samej Oliwy.',
-            'Gdy ładunek jest pełny, Kapłani przestają spalać Oliwę.',
-          ],
-        },
-        {
-          h: 'Burza',
-        },
-        {
-          list: [
-            'Pełny ładunek pozwala przywołać burzę przyciskiem w Akcjach albo w panelu Piramidy, a potem kliknięciem na mapie. Jej środek musi leżeć najwyżej {{storm.near}} hexów od naszego wojownika. Przywołanie zużywa cały ładunek.',
-            'Burza rozpędza się przez {{storm.gather}} s: najpierw prawie nie przeszkadza, potem coraz mocniej. Pełną siłą wieje przez {{storm.seconds}} s.',
-            'Każdy wojownik w jej zasięgu, nasz też, chodzi o {{storm.walk}}% i atakuje o {{storm.attack}}% wolniej. Pełną siłę ma do {{storm.core}} hexów od środka, dalej słabnie i na {{storm.radius}} hexach zanika. Cywilów nie spowalnia.',
-            'Wiatr znosi z celu {{storm.shots}}% strzał, oszczepów i toporków, które wylatują z burzy, przelatują przez nią albo w nią celują, także bohaterów i wież. Przy brzegu mniej. Kamieni z katapult nie znosi.',
-            'Nakładające się burze się nie sumują. Wojownik, który wyjdzie z burzy, odzyskuje tempo.',
-            'Przy wyłączonej pogodzie w ustawieniach burza też jest widoczna, tylko w prostszej postaci.',
-          ],
-        },
-      ],
-      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

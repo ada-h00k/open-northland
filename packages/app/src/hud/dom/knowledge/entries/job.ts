@@ -1,8 +1,12 @@
-import { JOB_HUNTER } from '@open-northland/content/catalog/jobs';
+import { JOB_CARRIER, JOB_HUNTER, JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
-import type { KnowledgeJob, KnowledgeRequirement } from '@open-northland/world-view/knowledge/model';
+import type {
+  KnowledgeBuilding,
+  KnowledgeJob,
+  KnowledgeRequirement,
+} from '@open-northland/world-view/knowledge/model';
 import {
   COMBAT_TARGETS,
   isCatapult,
@@ -30,7 +34,8 @@ import {
   wholeText,
 } from '../../../knowledge/entry-format.js';
 import { lessonSeconds } from '../../../knowledge/facts/reader.js';
-import { nationHasGood } from '../../../knowledge/nations.js';
+import { type MechanicArticle, mechanicsOf } from '../../../knowledge/nation-mechanics.js';
+import { nationHas, nationHasGood } from '../../../knowledge/nations.js';
 import {
   articleLinks,
   buildingLink,
@@ -94,13 +99,31 @@ function jobFilm(context: KnowledgeContext, job: KnowledgeJob, family: JobFamily
   ]);
 }
 
+/** What a priest does in every nation, then what only some set him to, each under their name. */
+function priestDuties({ base }: KnowledgeContext): HTMLElement {
+  const { priest } = copy().job;
+  const duty = (who: string, does: string): HTMLElement =>
+    node('li', '', node('b', '', `${who}:`), ' ', does);
+  const nationsWith = (article: MechanicArticle): string =>
+    base.tribes
+      .filter(({ typeId }) => mechanicsOf(base, base.buildings, typeId).includes(article))
+      .map(({ name }) => name)
+      .join(', ');
+  const kept = (['rites', 'pyramid'] as const).flatMap((article) => {
+    const who = nationsWith(article);
+    return who === '' ? [] : [duty(who, priest[article])];
+  });
+  return node('ul', 'kn-steps', duty(priest.everyone, priest.blesses), ...kept);
+}
+
 function doesBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock {
   const text = copy().job;
   const { base } = context;
+  const priest = job.typeId === JOB_PRIEST;
   const goods = (job.enables.good ?? []).flatMap((row) => base.goodByType.get(row.id) ?? []);
   const own = goods.filter((good) => nationHasGood(base, good.typeId, context.tribe()));
   // A trade the shown nation has nothing to do in, as a Viking dryer, still tells what it makes elsewhere.
-  const makes = (own.length > 0 ? own : goods).map((good) => goodLink(context, good));
+  const makes = (own.length > 0 || priest ? own : goods).map((good) => goodLink(context, good));
   const opens = (job.enables.house ?? []).flatMap((row) => {
     const house = base.buildingByType.get(row.id);
     return house === undefined ? [] : [buildingLink(house)];
@@ -108,6 +131,7 @@ function doesBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock {
   return {
     node: section(
       text.does,
+      priest ? priestDuties(context) : null,
       makes.length === 0 ? null : paragraph(text.makes),
       makes.length === 0 ? null : links(makes),
       opens.length === 0 ? null : paragraph(text.opens),
@@ -116,13 +140,17 @@ function doesBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock {
   };
 }
 
+const workplacesOf = ({ base }: KnowledgeContext, job: KnowledgeJob): readonly KnowledgeBuilding[] =>
+  base.buildings.filter((b) => b.workers.some((w) => w.takers.some((t) => t.jobType === job.typeId)));
+
 function worksInBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock | null {
-  const places = context.base.buildings.filter((b) =>
-    b.workers.some((w) => w.takers.some((taker) => taker.jobType === job.typeId)),
-  );
+  const places = workplacesOf(context, job);
   if (places.length === 0) return null;
+  // As with what it makes: only a trade without one house here names those of other nations.
+  const own = places.filter((b) => nationHas(context.base, { kind: 'building', id: b.id }, context.tribe()));
+  const shown = own.length > 0 ? own : places;
   return {
-    node: section(copy().job.worksIn, ...foldedLinks(places.map(buildingLink), WORKPLACE_LINK_LIMIT)),
+    node: section(copy().job.worksIn, ...foldedLinks(shown.map(buildingLink), WORKPLACE_LINK_LIMIT)),
     side: true,
   };
 }
@@ -225,6 +253,14 @@ function leadsToBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock 
   };
 }
 
+/** The articles on the houses of the picked nation where only this trade's own work is done: a porter fetches
+ *  for all of them, and his card names none. */
+function houseArticles(context: KnowledgeContext, job: KnowledgeJob): readonly MechanicArticle[] {
+  return job.typeId === JOB_CARRIER
+    ? []
+    : mechanicsOf(context.base, workplacesOf(context, job), context.tribe());
+}
+
 export function renderJob(context: KnowledgeContext, job: KnowledgeJob): HTMLElement {
   const family = jobFamily(job);
   const does = (job.enables.good?.length ?? 0) + (job.enables.house?.length ?? 0) > 0;
@@ -246,7 +282,11 @@ export function renderJob(context: KnowledgeContext, job: KnowledgeJob): HTMLEle
       case 'leadsTo':
         return leadsToBlock(context, job);
       case 'links':
-        return articleLinks(context, null, [article]);
+        return articleLinks(context, null, [
+          ...(job.typeId === JOB_PRIEST ? (['religion'] as const) : []),
+          ...houseArticles(context, job),
+          article,
+        ]);
     }
   };
   const film = jobFilm(context, job, family);

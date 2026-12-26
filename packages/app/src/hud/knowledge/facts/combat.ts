@@ -1,5 +1,5 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
-import { FRANK, SARACEN } from '@open-northland/content/catalog/civilizations';
+import { BYZANTINE, FRANK, SARACEN } from '@open-northland/content/catalog/civilizations';
 import { JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import {
   CLOSED_GATE_LOGIC_ID,
@@ -542,6 +542,13 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
     return pct === undefined ? undefined : pct - PERCENT;
   }),
   'groundFire.seconds': whole(components.GROUND_FIRE_TICKS / TICKS_PER_SECOND),
+  // What each second in it takes a person without armour.
+  'groundFire.perSecond': whole((base) => {
+    const row = weaponRow(base, BYZANTINE, 'catapult');
+    const pct = base.content.vehicles.find(({ id }) => id === BYZANTINE_CATAPULT)?.shotDamagePct;
+    const bare = row && systems.shotDamage(row.damage, pct)[systems.ARMOR_MATERIAL.NONE];
+    return bare === undefined ? undefined : (bare * components.GROUND_FIRE_PULSE_DAMAGE_PCT) / PERCENT;
+  }),
 };
 
 const stormHouse = (base: KnowledgeBase) => base.content.buildings.find((row) => row.sandstorm !== undefined);

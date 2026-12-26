@@ -2,6 +2,7 @@ import { VIKING } from '@open-northland/content/catalog/buildings';
 import { formatNumber } from '@open-northland/i18n';
 import type { EntryRef, KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { PERCENT } from '../facts/reader.js';
+import type { MechanicArticle } from '../nation-mechanics.js';
 
 /** Which way a rule favours a nation; `neither` where the values are only different. */
 export type BetterWay = 'higher' | 'lower' | 'neither';
@@ -28,6 +29,8 @@ export interface DifferenceSubject {
 export interface NationDifference {
   readonly group: DifferenceGroup;
   readonly label: string;
+  /** The article the label leads to; null for a rule its row tells whole. */
+  readonly article: MechanicArticle | null;
   /** Whose rule it is, where `subjects` name what he works on. */
   readonly holder: DifferenceSubject | null;
   readonly subjects: readonly DifferenceSubject[];
@@ -46,6 +49,7 @@ export interface NationDifference {
 export interface NationRule {
   readonly group: DifferenceGroup;
   readonly label: string;
+  readonly article?: MechanicArticle;
   readonly holder?: DifferenceSubject;
   readonly subjects?: readonly DifferenceSubject[];
   readonly better?: BetterWay;
@@ -114,6 +118,7 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
     {
       group: rule.group,
       label: rule.label,
+      article: rule.article ?? null,
       holder: rule.holder ?? null,
       subjects: rule.subjects ?? [],
       better,

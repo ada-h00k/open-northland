@@ -3,6 +3,7 @@ import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { edges, rawCost } from '../../../src/hud/knowledge/chains.js';
 import { COMBAT_TARGETS } from '../../../src/hud/knowledge/combat.js';
 import { BUILDING_LANES, GOOD_LANES, type Lane, type LaneNode } from '../../../src/hud/knowledge/lanes.js';
+import { entryNations } from '../../../src/hud/knowledge/nations.js';
 import { hasRealIr, loadContentUnderTest } from '../helpers.js';
 
 const withKids = (node: LaneNode): readonly LaneNode[] => [node, ...node.kids.flatMap(withKids)];
@@ -28,6 +29,20 @@ describe.runIf(hasRealIr())('the knowledge base over the decoded content', () =>
         .map((kid) => `${node.id} > ${kid.id}`),
     );
     expect(unmade).toEqual([]);
+  });
+
+  // Game never leaves the hut that dresses it, so its tree would hold a card with nothing to make of it.
+  const KEPT_IN_ITS_HOUSE = 'game';
+
+  it('grows a tree for every good only some nations have', async () => {
+    const { merge } = await loadContentUnderTest();
+    const base = createKnowledgeBase(merge.content);
+    const grown = new Set(laneNodes(GOOD_LANES).map(({ id }) => id));
+    const missing = base.goods.filter(
+      ({ id }) =>
+        id !== KEPT_IN_ITS_HOUSE && entryNations(base, { kind: 'good', id }) !== null && !grown.has(id),
+    );
+    expect(missing.map(({ id }) => id)).toEqual([]);
   });
 
   it('reads the same off the decoded rows as off the merged ones', async () => {

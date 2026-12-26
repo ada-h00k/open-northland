@@ -3,6 +3,7 @@ import { formatMessage, messages } from '@open-northland/i18n';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
+import { parseInline } from '../../../knowledge/articles.js';
 import { COMBAT_TARGETS, clipSeconds, landed, perSecond } from '../../../knowledge/combat.js';
 import { tribeWeapons } from '../../../knowledge/entry-blocks.js';
 import { perSecondText, preciseSecondsText, wholeText } from '../../../knowledge/entry-format.js';
@@ -14,6 +15,7 @@ import {
   verdictOf,
 } from '../../../knowledge/nation-differences/index.js';
 import { armourSubject } from '../../../knowledge/nation-differences/subjects.js';
+import { mechanicsOf } from '../../../knowledge/nation-mechanics.js';
 import { nationHoldings, type ScopedEntry } from '../../../knowledge/nations.js';
 import {
   type Child,
@@ -30,7 +32,7 @@ import {
 } from '../entries/parts.js';
 import { goodEffects } from './effects.js';
 import { houseFold } from './houses.js';
-import { entryLink, groupRow, plainCell, ruleRows, tableOf, valueCell } from './table.js';
+import { entryLink, groupRow, mechanicLink, plainCell, ruleRows, tableOf, valueCell } from './table.js';
 
 const TABLE_COLUMNS = 3;
 
@@ -104,7 +106,11 @@ function storyBlock(context: KnowledgeContext, tribe: number): EntryBlock | null
   const stories: Readonly<Record<string, NationStory | undefined>> = text.stories;
   const story = stories[nationSlug(context, tribe) ?? ''];
   if (story === undefined) return null;
-  const lines = story.lines.map((line) => node('li', '', line));
+  const linked = (line: string): readonly Child[] =>
+    parseInline(line).map((part) =>
+      'text' in part ? part.text : textLink(`${part.kind}:${part.id}`, part.label),
+    );
+  const lines = story.lines.map((line) => node('li', '', ...linked(line)));
   return { node: section(null, paragraph(story.lead), node('ul', 'kn-nation-story', ...lines)) };
 }
 
@@ -132,6 +138,7 @@ function holdingsBlocks(context: KnowledgeContext, tribe: KnowledgeTribe): reado
         'li',
         '',
         entryLink(context, entry.ref),
+        told ? mechanicLink(context, entry.ref) : null,
         ...notes.map((note) => node('p', 'kn-nation-note', note)),
       );
     });
@@ -205,6 +212,9 @@ export function renderNation(context: KnowledgeContext, tribe: KnowledgeTribe): 
         node: section(
           text.good.seeAlso,
           links([
+            ...mechanicsOf(context.base, context.base.buildings, tribe.typeId).map((id) =>
+              textLink(`article:${id}`, text.articles[id]),
+            ),
             textLink('article:damage', text.articles.damage),
             textLink('article:trades', text.articles.trades),
           ]),

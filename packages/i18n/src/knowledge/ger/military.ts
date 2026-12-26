@@ -240,7 +240,7 @@ export const MILITARY: ArticleGroup = {
             'Ein ungenauer Pfeil kann einen anderen Feind dort verletzen, wo er einschlägt.',
             'Pfeile verletzen weder Eigene noch Verbündete oder Neutrale.',
             'Ein Bogenschütze hält vor einen laufenden Feind, ein Gebäude schießt dorthin, wo der Feind beim Schuss gerade ist.',
-            'Ein [[article:sandstorm|Sandsturm]] trägt einen Teil der Pfeile vom Ziel ab, selbst die eines Schützen, der nie verfehlt.',
+            'Ein [[article:pyramid|Sandsturm]] trägt einen Teil der Pfeile vom Ziel ab, selbst die eines Schützen, der nie verfehlt.',
           ],
         },
         {
@@ -798,7 +798,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           tribes: ['byzantine'],
-          p: 'Byzantiner bauen stattdessen das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} [[good:greek_fire|Griechisches Feuer]] mehr, fährt {{catapultByzantine.fasterPct}}% schneller, sein Stein richtet {{catapultByzantine.strongerPct}}% mehr Schaden an und es schießt genauso oft, aber mit brennenden Steinen: Wo ein Stein einschlägt, brennt {{groundFire.seconds}} s lang ein Feuer, das jeden verletzt, der darin steht.',
+          p: 'Byzantiner bauen stattdessen das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} [[good:greek_fire|Griechisches Feuer]] mehr, fährt {{catapultByzantine.fasterPct}}% schneller, sein Stein richtet {{catapultByzantine.strongerPct}}% mehr Schaden an und es schießt genauso oft, aber mit brennenden Steinen: Wo ein Stein einschlägt, brennt {{groundFire.seconds}} s lang ein Feuer. Wer darin steht, auch deine eigenen Leute, verliert bis zu {{groundFire.perSecond}} Gesundheit pro Sekunde, in Rüstung weniger.',
         },
         {
           h: 'Stein',
@@ -919,37 +919,6 @@ export const MILITARY: ArticleGroup = {
         },
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
-    },
-    {
-      id: 'sandstorm',
-      name: 'Sandsturm',
-      lead: 'Ägypter können einen Sandsturm beschwören, sobald ihre Priester die Pyramide des Seth aufgeladen haben. Er zieht den Kampf in die Länge, sodass Gift und Heilbalsam Zeit haben zu wirken.',
-      blocks: [
-        {
-          h: 'Pyramide des Seth',
-        },
-        {
-          list: [
-            'Die [[building:work_pyramid|Pyramide des Seth]] ist das letzte Gebäude der Ägypter, und jeder Spieler kann nur eine besitzen. Sie wird frei, sobald ein einzelner [[job:druid|Druide]] {{storm.works}} Arbeiten verrichtet hat und es einen ersten [[job:priest|Priester]] gibt.',
-            'Dort arbeiten {{storm.priests}} Priester und ein Träger. Ein Priester verbrennt je {{storm.oil}} [[good:holy_oil|Öl]] und erhöht den [[good:wrath_of_set|Zorn des Seth]] um {{storm.step}}%. Ein erfahrenerer Priester holt mehr aus demselben Öl heraus.',
-            'Ist die Ladung voll, verbrennen die Priester kein Öl mehr.',
-          ],
-        },
-        {
-          h: 'Der Sturm',
-        },
-        {
-          list: [
-            'Mit voller Ladung beschwörst du ihn über Aktionen oder im Fenster der Pyramide und klickst dann auf die Karte. Seine Mitte darf höchstens {{storm.near}} Felder von einem unserer Kämpfer entfernt sein. Das Beschwören verbraucht die ganze Ladung.',
-            'Der Sturm baut sich {{storm.gather}} s lang auf: Zuerst stört er kaum, dann immer mehr. Mit voller Kraft weht er {{storm.seconds}} s.',
-            'Jeder Kämpfer in seiner Reichweite, auch unserer, geht {{storm.walk}}% langsamer und greift {{storm.attack}}% langsamer an. Voll wirkt er bis {{storm.core}} Felder von seiner Mitte, danach lässt er nach und endet bei {{storm.radius}} Feldern. Zivilisten bremst er nicht.',
-            'Der Wind trägt {{storm.shots}}% der Pfeile, Wurfspeere und Wurfbeile vom Ziel ab, die aus dem Sturm kommen, ihn durchqueren oder auf ihn zielen, auch die von Helden und Türmen. Am Rand sind es weniger. Katapultsteine lenkt er nicht ab.',
-            'Mehrere Stürme übereinander wirken nicht stärker. Wer den Sturm verlässt, ist wieder so schnell wie zuvor.',
-            'Auch bei ausgeschaltetem Wetter ist der Sturm zu sehen, nur einfacher.',
-          ],
-        },
-      ],
-      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

@@ -333,6 +333,149 @@ export const SETTLERS: ArticleGroup = {
       ],
     },
     {
+      id: 'states',
+      name: 'Состояния поселенца',
+      lead: 'Значки рядом со снаряжением в панели поселенца показывают, что на него сейчас действует. Наведите курсор на значок, чтобы узнать, когда это пройдёт.',
+      blocks: [
+        { h: 'Вредные' },
+        {
+          table: {
+            head: ['Состояние', 'Что делает', 'Откуда берётся'],
+            rows: [
+              [
+                '[[state:frozen|Заморожен]]',
+                'Не двигается, не сражается и не работает.',
+                'Повторные морозные удары: [[good:amulet_frost|Амулет Мороза]] или враг, заданный картой',
+              ],
+              [
+                '[[state:stunned|Оглушён]]',
+                'Не двигается и не сражается.',
+                '[[good:throwing_axe|Метательный топорик]] на {{throwingAxe.stun}} с, критический удар с [[good:amulet_crithit|Амулетом Точности]] на {{amulet.stunSeconds}} с',
+              ],
+              [
+                '[[state:rooted|Прикован]]',
+                'Не ходит, но сражается и работает на месте.',
+                '[[good:throwing_axe|Метательный топорик]] на {{throwingAxe.root}} с',
+              ],
+              [
+                '[[state:poisoned|Отравлен]]',
+                'За {{poison.seconds}} с теряет ещё {{poison.pct}}% урона от удара.',
+                '[[good:poison|Яд]] египтян',
+              ],
+              [
+                '[[state:burning|В огне]]',
+                'Теряет до {{groundFire.perSecond}} здоровья в секунду, пока не выйдет из огня.',
+                'Камень [[building:catapult_byzantine|Византийской катапульты]]: земля горит {{groundFire.seconds}} с',
+              ],
+              [
+                '[[state:starving|Голодает]]',
+                'Теряет {{health.starvePerSecond}} здоровья в секунду, пока не поест.',
+                'Энергия 0%: [[article:health|Здоровье и лечение]]',
+              ],
+              [
+                '[[state:spent|Истощён]]',
+                'Атаки медленнее на {{fatigue.spentAttackPct}}%, меткость ниже на {{fatigue.spentAimPct}} проц. пунктов, шаг медленнее.',
+                'Стамина 0%: [[article:needs|Потребности]]',
+              ],
+              [
+                '[[state:weakened|Ослаблен]]',
+                'Атаки медленнее на {{brew.spentAttackPct}}%, шаг на {{brew.spentWalkPct}}%.',
+                '[[good:potion_berserker|Отвар Берсерка]]: {{brew.spentSeconds}} с после ярости',
+              ],
+              [
+                '[[state:tired|Устал]]',
+                'Атаки медленнее на {{fatigue.tiredAttackPct}}%, меткость ниже на {{fatigue.tiredAimPct}} проц. пунктов, шаг медленнее.',
+                'Стамина не выше {{need.drivePct}}%: [[article:needs|Потребности]]',
+              ],
+              [
+                '[[state:chilled|Переохлаждён]]',
+                'Ходит, сражается и работает медленнее.',
+                'Морозные удары, как при заморозке',
+              ],
+              [
+                '[[state:sandBlown|В песчаной буре]]',
+                'Ходит медленнее, до {{storm.walk}}%, и атакует медленнее, до {{storm.attack}}%. Стрелы летят мимо цели.',
+                '[[article:pyramid|Пирамида Сета]]',
+              ],
+              [
+                '[[state:faithless|Нет Религии]]',
+                'Не делает оружие и доспехи.',
+                'Религия 0%: [[article:religion|Религия и храм]]',
+              ],
+            ],
+          },
+        },
+        { h: 'Полезные' },
+        {
+          table: {
+            head: ['Состояние', 'Что делает', 'Откуда берётся'],
+            rows: [
+              [
+                '[[state:blessed|Благословлён]]',
+                'Получает {{blessing.health}} здоровья в секунду, но не выше {{blessing.ceiling}}.',
+                'Рядом стоит на коленях Жрец: [[article:religion|Религия и храм]]',
+              ],
+              [
+                '[[state:cared|Под Божьей защитой]]',
+                'Один раз переживёт смертельный удар.',
+                '[[article:rites|Обряды византийцев]]',
+              ],
+              [
+                '[[state:raging|В ярости]]',
+                'Атаки быстрее на {{brew.attackPct}}%, шаг на {{brew.walkPct}}%. Урон от ударов меньше на {{brew.takenPct}}%.',
+                '[[good:potion_berserker|Отвар Берсерка]] на {{brew.rageSeconds}} с',
+              ],
+              [
+                '[[state:agile|Ловкий]]',
+                '{{agility.dodgePct}}% стрел и болтов вонзается в землю рядом с ним.',
+                '[[good:potion_agility|Зелье Ловкости]] на {{agility.seconds}} с',
+              ],
+              [
+                '[[state:hastened|Ускорен]]',
+                'Ходит быстрее, до {{agility.walkPct}}%.',
+                '[[good:potion_agility|Зелье Ловкости]], первые {{agility.hasteSeconds}} с',
+              ],
+              [
+                '[[state:mending|Лечится]]',
+                'Получает {{balm.perSecond}} здоровья в секунду сверх обычного восстановления.',
+                '[[good:balm_heal|Целебный Бальзам]] на {{balm.seconds}} с',
+              ],
+              [
+                '[[state:relief|Взбодрён]]',
+                'Энергия и Стамина убывают на {{draught.meadReliefPct}}% медленнее.',
+                '[[good:mead|Медовуха]] или [[good:provisions|Провиант]]',
+              ],
+              [
+                '[[state:merry|Весел]]',
+                'Социальная Мотивация не падает.',
+                '[[good:beer|Пиво]] на {{draught.beerHold}}',
+              ],
+            ],
+          },
+        },
+        { h: 'Заданные картой' },
+        {
+          table: {
+            head: ['Состояние', 'Что делает'],
+            rows: [
+              [
+                '[[state:frostBlows|Морозные удары]]',
+                'Его удары и выстрелы охлаждают, а повторные замораживают.',
+              ],
+              ['[[state:needsNothing|Без потребностей]]', 'Его шкалы потребностей стоят на месте.'],
+              ['[[state:unharmable|Неуязвим]]', 'Не теряет здоровье.'],
+              ['[[state:slow|Замедлен]]', 'Ходит медленнее.'],
+              ['[[state:fast|Ускорен]]', 'Ходит быстрее.'],
+              ['[[state:noExperience|Без опыта]]', 'Не получает его ни в работе, ни в бою.'],
+              ['[[state:shoesLast|Вечная обувь]]', 'Его обувь не изнашивается.'],
+              ['[[state:ageless|Не взрослеет]]', 'Остаётся ребёнком.'],
+            ],
+          },
+        },
+      ],
+      see: ['article:needs', 'article:health', 'article:draughts', 'article:aim'],
+    },
+    {
       id: 'family',
       name: 'Семья и жилище',
       lead: 'Для рождения ребёнка нужно {{family.childFood}} шт. еды.',

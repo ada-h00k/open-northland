@@ -12,7 +12,220 @@ export const NATIONS: ArticleGroup = {
           data: 'nations',
         },
       ],
-      see: ['article:exp-work', 'article:exp-combat', 'article:family', 'article:damage'],
+      see: [
+        'article:hunter-hut',
+        'article:rites',
+        'article:bazaar',
+        'article:pyramid',
+        'article:exp-work',
+        'article:exp-combat',
+        'article:family',
+        'article:damage',
+      ],
+    },
+    {
+      id: 'hunter-hut',
+      name: 'Capanna del cacciatore',
+      lead: 'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine, quindi possono giocare senza Allevamento.',
+      blocks: [
+        { h: 'Come funziona' },
+        {
+          steps: [
+            'Un [[job:hunter|cacciatore]] mette lacci e cerca orme a {{hut.near}}-{{hut.far}} esagoni dalla capanna.',
+            'Dopo circa {{hut.signsNovice}} tentativi trova un animale, un maestro già dopo {{hut.signsMaster}}. Il progresso si vede nella sua finestra.',
+            'Porta la preda alla capanna e ne ricava {{hut.meat}} [[good:meat|Carne]] e {{hut.leather}} [[good:leather|Cuoio]].',
+          ],
+        },
+        { p: 'Se nei dintorni ci sono animali selvatici, caccia prima quelli.' },
+        { h: 'Dove costruirla' },
+        {
+          list: [
+            "Ai margini dell'insediamento. Un tentativo a {{hut.wild}} esagoni dagli edifici conta per intero, proprio accanto a un edificio solo il {{hut.townSign}}%.",
+            "Quando l'insediamento cresce intorno alla capanna, i cacciatori vanno più lontano e cercano più a lungo.",
+            'Una [[article:work-flag|bandierina di lavoro]] sposta la ricerca altrove, ma la preda finisce comunque nella capanna.',
+            'Sui prati e sulla neve ci sono cervi, nel deserto capre, in montagna entrambi.',
+          ],
+        },
+        { h: 'Quanti cacciatori' },
+        {
+          p: 'Nella capanna lavorano fino a {{hut.hunters}} cacciatori e un [[job:carrier|trasportatore]]. Tutte le capanne si dividono la stessa selvaggina: ogni cacciatore in più ne aggiunge meno, e dal {{hut.pastLast}}° nulla.',
+        },
+        {
+          table: {
+            head: ['Cacciatori in tutte le capanne', 'Ognuno trova', 'Insieme'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
+              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
+              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
+              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
+            ],
+            num: [0, 1, 2],
+          },
+        },
+        { h: 'Esperienza' },
+        {
+          p: 'Il tentativo di un maestro conta il {{hut.skill}}% in più. Esperienza e attrezzo danno anche più pezzi da una preda.',
+        },
+        { h: 'Capanna piena' },
+        {
+          p: "Quando manca posto per la Carne o per il Cuoio, i cacciatori li portano in un magazzino. Se nemmeno lì ce n'è per uno dei due, l'eccedenza va persa. Se non ce n'è per nessuno, la caccia si ferma.",
+        },
+      ],
+      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
+    },
+    {
+      id: 'rites',
+      name: 'Riti dei Bizantini',
+      lead: 'I sacerdoti bizantini nel Tempio trasformano le Monete in grazia. Con la grazia paghi i riti, che proteggono l’esercito o aumentano la produzione.',
+      blocks: [
+        { h: 'Come funziona' },
+        {
+          steps: [
+            'Nel [[building:work_temple|Tempio]] un [[job:priest|sacerdote]] offre una [[good:coin|Moneta]]. Ognuna dà {{nation.byzantine.graceCoin}} di grazia.',
+            'La grazia di tutti i tuoi Templi va in un’unica riserva, che ne contiene al massimo {{nation.byzantine.graceMax}}.',
+            'Quando basta per un rito, ricevi un messaggio. Il rito lo celebri quando vuoi, con un pulsante tra le Azioni.',
+          ],
+        },
+        { h: 'Riti' },
+        {
+          table: {
+            head: ['Rito', 'Effetto', 'Durata'],
+            rows: [
+              [
+                'Cura Divina',
+                'Ogni soldato ed eroe che hai al momento del rito può sopravvivere a un colpo mortale. Gli resta il {{nation.byzantine.carePct}}% di salute',
+                '{{nation.byzantine.careTime}}',
+              ],
+              [
+                'Età dell’Oro',
+                'Ogni ciclo nelle botteghe dà il {{nation.byzantine.agePct}}% di un pezzo in più con gli stessi materiali. Le Monete sono escluse',
+                '{{nation.byzantine.ageTime}}',
+              ],
+            ],
+            foot: 'I due riti possono agire insieme. Lo stesso si celebra di nuovo solo quando finisce. Un bagliore avvolge le persone su cui agisce.',
+          },
+        },
+        { h: 'Costo in grazia' },
+        {
+          table: {
+            head: ['Persone nell’insediamento', 'Cura Divina', 'Età dell’Oro'],
+            rows: [
+              [20, '{{nation.byzantine.careCost20}}', '{{nation.byzantine.ageCost20}}'],
+              [100, '{{nation.byzantine.careCost100}}', '{{nation.byzantine.ageCost100}}'],
+              [300, '{{nation.byzantine.careCost300}}', '{{nation.byzantine.ageCost300}}'],
+            ],
+            num: [1, 2],
+            foot: 'Il costo cresce ogni {{nation.byzantine.riteStep}} persone, sempre più lentamente.',
+          },
+        },
+        { h: 'Sacerdoti' },
+        {
+          list: [
+            'Per ogni sacerdote scegli nel suo pannello, in Produzione, se benedice i soldati o raccoglie grazia. Se deve fare entrambe le cose, prima benedice.',
+            'Le Monete le portano i sacerdoti del Tempio e il suo [[job:carrier|trasportatore]].',
+            'Come i sacerdoti guariscono i soldati: [[article:religion|Religione e tempio]].',
+          ],
+        },
+      ],
+      see: ['building:work_temple', 'job:priest', 'good:coin', 'article:religion'],
+    },
+    {
+      id: 'bazaar',
+      name: 'Bazar',
+      lead: 'Un edificio che hanno solo i Saraceni, un popolo di mercanti. Trasforma le merci che hai in eccesso in quelle che ti mancano.',
+      blocks: [
+        { h: 'Come funziona il commercio' },
+        {
+          steps: [
+            'Nel pannello del Bazar scegli Vendita o Acquisto per le merci.',
+            'I [[job:carrier|trasportatori]] portano dai magazzini le merci in vendita. I [[job:trader|mercanti]] le vendono parlando con la gente, e il guadagno va nel valore di scambio.',
+            'Con il valore di scambio i mercanti comprano da soli le merci scelte, e i trasportatori le portano nei magazzini.',
+          ],
+        },
+        {
+          p: 'Il Bazar contiene al massimo {{market.purse}} di valore di scambio. Poi la vendita si ferma finché i mercanti non comprano qualcosa.',
+        },
+        { h: 'Prezzi' },
+        { data: 'market' },
+        {
+          list: [
+            'Un acquisto costa il {{market.buyPct}}% del prezzo di vendita, quindi rivendendo non guadagni nulla.',
+            'Ogni pezzo venduto abbassa il prezzo della merce, ogni pezzo comprato lo alza. Quando smetti di commerciarla, il prezzo torna normale: dopo {{market.recovery}} resta circa un terzo della differenza.',
+            'I mercanti non vendono sotto il {{market.floorPct}}% del prezzo normale e non comprano sopra il {{market.ceilingPct}}%. Aspettano che il prezzo migliori.',
+            'Tutti i tuoi Bazar condividono i prezzi.',
+          ],
+        },
+        { h: 'Come guadagnare di più' },
+        {
+          list: [
+            'Vendi più merci insieme. Il prezzo di ognuna cala per conto suo.',
+            'Costruisci il Bazar in un luogo frequentato. Se non c’è nessuno nei dintorni, un mercante conclude da solo, ma molto più lentamente.',
+            'Lascia Vasellame, Mobilio, Scarpe e Pergamena agli artigiani esperti: dagli stessi materiali ricavano più pezzi da vendere.',
+          ],
+        },
+        { h: 'Costruzione e lavoro' },
+        {
+          list: [
+            'Per costruirlo servono un mercante, [[good:tile|tegole]] e [[good:ornament|marmo]]. Ci lavorano fino a {{market.merchants}} mercanti e {{market.carriers}} trasportatori.',
+            'Un mercante del Bazar non segue [[article:trade|percorsi commerciali]].',
+            'Il Bazar non prende nulla sotto la [[article:hauling|scorta minima]] e nulla dai magazzini che un alleato condivide con te.',
+            'Una chiacchierata con un mercante fa salire la [[article:needs|socialità]] della gente. I mercanti fermano la stessa persona al massimo una volta ogni {{market.customerRest}}.',
+          ],
+        },
+      ],
+      see: ['building:work_bazaar', 'job:trader', 'article:trade', 'article:hauling'],
+    },
+    {
+      id: 'pyramid',
+      name: 'Piramide di Seth',
+      lead: 'L’ultimo edificio degli Egizi. Evoca una tempesta di sabbia che rallenta lo scontro, così Veleno e Balsamo curativo hanno il tempo di agire.',
+      blocks: [
+        { h: 'Come funziona' },
+        {
+          steps: [
+            'Un [[job:priest|sacerdote]] brucia {{storm.oil}} [[good:holy_oil|Olio]] e aumenta l’[[good:wrath_of_set|Ira di Seth]] del {{storm.step}}%. Uno esperto ottiene di più dallo stesso Olio.',
+            'Con la carica piena fai clic sulla tempesta tra le Azioni o nel pannello della Piramide.',
+            'Scegli un punto entro {{storm.near}} esagoni da un tuo combattente. La tempesta consuma tutta la carica.',
+          ],
+        },
+        { h: 'Cosa fa la tempesta' },
+        {
+          table: {
+            head: ['Agisce su', 'Effetto'],
+            rows: [
+              ['Passo dei combattenti', '{{storm.walk}}% più lento'],
+              ['Attacchi dei combattenti', '{{storm.attack}}% più lenti'],
+              [
+                'Frecce, Giavellotti e Asce da lancio',
+                'il {{storm.shots}}% manca il bersaglio, anche quelli di eroi e torri',
+              ],
+              [
+                'Durata',
+                'prende forza per {{storm.gather}} s, poi soffia al massimo per {{storm.seconds}} s',
+              ],
+              [
+                'Raggio',
+                'piena forza fino a {{storm.core}} esagoni dal centro, poi più debole, svanisce a {{storm.radius}} esagoni',
+              ],
+            ],
+          },
+        },
+        {
+          list: [
+            'La tempesta rallenta anche i tuoi combattenti. I civili non rallentano.',
+            'Le pietre delle catapulte non le devia.',
+            'Due tempeste nello stesso punto non sono più forti di una. Chi esce dalla tempesta riprende il suo passo.',
+          ],
+        },
+        { h: 'Costruzione e lavoro' },
+        {
+          list: [
+            'Puoi avere una sola Piramide. La scopre un [[job:druid|druido]] dopo {{storm.works}} lavori, e l’insediamento deve avere già il suo primo sacerdote.',
+            'Ci lavorano {{storm.priests}} sacerdoti e un [[job:carrier|trasportatore]]. Quando la carica è piena, non bruciano Olio.',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:holy_oil', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

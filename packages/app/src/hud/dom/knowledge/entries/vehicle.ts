@@ -19,6 +19,7 @@ import {
   type EntryBlock,
   entryPage,
   factList,
+  filledFacts,
   goodHead,
   goodLinks,
   jobLink,
@@ -31,11 +32,17 @@ import {
 
 const copy = () => messages().knowledge.entry;
 
-function purposeOf(vehicleClass: KnowledgeVehicleClass, crew: number): string {
+/** `passengers` ride beside the commander. */
+function purposeOf(vehicleClass: KnowledgeVehicleClass, passengers: number): string {
   const text = copy().vehicle;
   if (vehicleClass === 'ship') return text.purposeShip;
-  return vehicleClass === 'siege' ? formatMessage(text.purposeSiege, { crew }) : text.purposeCart;
+  return vehicleClass === 'siege'
+    ? formatMessage(text.purposeSiege, { crew: passengers + 1 })
+    : text.purposeCart;
 }
+
+const shotsBurn = ({ base }: KnowledgeContext, { id }: KnowledgeVehicle): boolean =>
+  base.content.vehicles.some((row) => row.id === id && row.burningShots === true);
 
 function numbersBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): EntryBlock {
   const text = copy();
@@ -95,6 +102,7 @@ export function renderVehicle(context: KnowledgeContext, vehicle: KnowledgeVehic
           node: section(
             text.vehicle.purpose,
             paragraph(purposeOf(vehicle.vehicleClass, vehicle.passengerSlots)),
+            shotsBurn(context, vehicle) ? paragraph(filledFacts(context, text.vehicle.purposeFire)) : null,
           ),
         };
       case 'numbers':
@@ -102,7 +110,10 @@ export function renderVehicle(context: KnowledgeContext, vehicle: KnowledgeVehic
       case 'build':
         return buildBlock(context, vehicle);
       case 'links':
-        return articleLinks(context, null, ['vehicles']);
+        return articleLinks(context, null, [
+          'vehicles',
+          ...(vehicle.vehicleClass === 'siege' ? (['catapult'] as const) : []),
+        ]);
       case 'origin':
         return originBlock(help);
     }

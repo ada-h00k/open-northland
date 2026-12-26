@@ -46,6 +46,13 @@ describe('links', () => {
     expect(link?.textContent).toBe('Drewna');
   });
 
+  it('marks a settler state with its panel icon instead of a link', () => {
+    const host = render({ p: '[[state:frozen|Zamrożony]]' });
+    expect(host.querySelector('.kn-state svg')).not.toBeNull();
+    expect(host.textContent).toBe('Zamrożony');
+    expect(host.querySelector('[data-go]')).toBeNull();
+  });
+
   it('escapes what an article writes', () => {
     expect(render({ p: '<img src=x>' }).querySelector('img')).toBeNull();
   });

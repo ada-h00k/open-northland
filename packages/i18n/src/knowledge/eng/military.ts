@@ -240,7 +240,7 @@ export const MILITARY: ArticleGroup = {
             'A stray arrow can wound another enemy where it lands.',
             "Arrows don't wound your own side, allies or neutrals.",
             'An archer leads a moving enemy, while a building shoots at where the enemy is at the moment of the shot.',
-            'A [[article:sandstorm|sandstorm]] blows some arrows off their mark, even those of a shooter who never misses.',
+            'A [[article:pyramid|sandstorm]] blows some arrows off their mark, even those of a shooter who never misses.',
           ],
         },
         {
@@ -800,7 +800,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           tribes: ['byzantine'],
-          p: 'Byzantines build the [[building:catapult_byzantine|Byzantine Catapult]] instead. It costs {{catapultByzantine.greekFire}} [[good:greek_fire|Greek Fire]] more, drives {{catapultByzantine.fasterPct}}% faster, its stone deals {{catapultByzantine.strongerPct}}% more damage and it shoots as often, but with burning stones: where a stone lands, a fire burns for {{groundFire.seconds}} s and hurts everyone standing in it.',
+          p: 'Byzantines build the [[building:catapult_byzantine|Byzantine Catapult]] instead. It costs {{catapultByzantine.greekFire}} [[good:greek_fire|Greek Fire]] more, drives {{catapultByzantine.fasterPct}}% faster, its stone deals {{catapultByzantine.strongerPct}}% more damage and it shoots as often, but with burning stones: where a stone lands, a fire burns for {{groundFire.seconds}} s. Whoever stands in it, your own people too, loses up to {{groundFire.perSecond}} health a second, less in armour.',
         },
         {
           h: 'Stone',
@@ -917,37 +917,6 @@ export const MILITARY: ArticleGroup = {
         },
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
-    },
-    {
-      id: 'sandstorm',
-      name: 'Sandstorm',
-      lead: 'Egyptians can call a sandstorm once their Priests have charged the Pyramid of Set. It draws a fight out, so Poison and the Healing Balm have time to work.',
-      blocks: [
-        {
-          h: 'Pyramid of Set',
-        },
-        {
-          list: [
-            'The [[building:work_pyramid|Pyramid of Set]] is the last Egyptian building, and a player can own only one. It opens once one [[job:druid|Druid]] has done {{storm.works}} works, and the settlement needs its first [[job:priest|Priest]] as well.',
-            '{{storm.priests}} Priests and a carrier work there. A Priest burns {{storm.oil}} [[good:holy_oil|Oil]] at a time and raises the [[good:wrath_of_set|Wrath of Set]] by {{storm.step}}%. A more experienced Priest gets more out of the same Oil.',
-            'Once the charge is full, the Priests stop burning Oil.',
-          ],
-        },
-        {
-          h: 'The storm',
-        },
-        {
-          list: [
-            "With a full charge, call it from Actions or from the pyramid's panel, then click the map. Its centre must lie within {{storm.near}} hexes of one of our fighters. The call spends the whole charge.",
-            'The storm gathers strength for {{storm.gather}} s: at first it hardly hinders anyone, then more and more. It blows in full for {{storm.seconds}} s.',
-            'Every fighter in its reach, ours too, walks {{storm.walk}}% and attacks {{storm.attack}}% slower. It holds in full up to {{storm.core}} hexes from its centre, weakens past that and is gone at {{storm.radius}} hexes. Civilians are not slowed.',
-            'The wind blows {{storm.shots}}% of the arrows, javelins and throwing axes off their mark that leave the storm, cross it or aim into it, those of heroes and towers too. Fewer near its edge. Catapult stones fly on.',
-            'Overlapping storms do not add up. A fighter who leaves the storm regains his pace.',
-            'With weather switched off in the settings the storm still shows, in a simpler form.',
-          ],
-        },
-      ],
-      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

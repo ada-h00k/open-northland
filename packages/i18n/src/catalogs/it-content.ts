@@ -109,12 +109,39 @@ export const itContent = {
     defence_wall: 'Muro difensivo',
   },
   houseHelp: {
+    work_drying_house:
+      'Saraceni ed Egizi lo hanno al posto della Distilleria. L’essiccatore vi ricava dalle erbe le Spezie, con cui ogni pasto dà più energia e resistenza.',
+    work_bazaar:
+      'Un edificio che hanno solo i Saraceni. I suoi mercanti vendono le merci che hai in eccesso e comprano quelle che ti mancano.',
     work_hunter_hut:
       'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine per carne e cuoio, quindi possono giocare senza Allevamento.',
     work_pyramid:
       "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi di tutti i combattenti, anche dei nostri. Colpisce solo dove c'è un nostro combattente nei paraggi.",
   },
   goodHelp: {
+    provisions:
+      'Si formano nella bisaccia di un soldato quando contiene cibo e Idromele o Spezie. Una porzione lo sazia, gli ridà le forze e rallenta fame e stanchezza, così torna meno spesso all’insediamento. Nessun magazzino le accetta.',
+    amulet_wanderer:
+      'Chi lo porta non ha mai fame né si stanca, nemmeno al lavoro e in viaggio. Lo fa il coniatore nella Zecca. Non si consuma mai.',
+    poison:
+      'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo. A edifici e veicoli non fa nulla.',
+    beer: 'La producono solo i Franchi. Dopo un sorso la socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
+    greek_fire:
+      'Lo prepara solo il druido bizantino. Arcieri e balestrieri che lo portano tirano frecce infuocate, che feriscono di più le persone e danneggiano ancora di più edifici e veicoli. Serve anche per la Catapulta bizantina.',
+    crossbow:
+      'La costruisce solo l’armaiolo dei Franchi. Tira di rado, ma colpisce più forte e con più precisione dell’Arco lungo, e dà il meglio contro le armature d’acciaio. Dopo il tiro il balestriere la ricarica a lungo e intanto è indifeso.',
+    javelin:
+      'Lo forgia solo il fabbro saraceno. Un soldato lo lancia contro persone e animali prima del corpo a corpo. Ferisce molto gravemente, ma basta solo per pochi lanci.',
+    throwing_axe:
+      'La forgia solo il fabbro dei Vichinghi. Un soldato la lancia contro persone e animali prima del corpo a corpo. Chi viene colpito resta stordito e poi per qualche secondo non può spostarsi.',
+    goats:
+      'Le allevano solo i Saraceni. Danno cuoio e carne, ma non trainano nulla. Un esploratore saraceno reclama le capre selvatiche.',
+    camels:
+      'Li allevano solo i Saraceni. Danno cuoio e carne, e un cammello traina una Carovana. Un esploratore saraceno reclama i cammelli selvatici.',
+    caravan:
+      'Un cammello con le bisacce, che hanno solo i Saraceni. Costa quanto un Carro di buoi, porta di più e su strada non rallenta nemmeno a pieno carico. Una Carovana finita aspetta un cammello.',
+    catapult_byzantine:
+      'I Bizantini la costruiscono al posto della Catapulta comune. Si muove più veloce e colpisce più forte, e le sue pietre infuocate lasciano il fuoco sul terreno.',
     parchment:
       "La Pergamena la fa il Sarto con il cuoio, proprio come le scarpe: già nella prima Bottega del sarto e senza esperienza. Un lavoratore che la porta guadagna più esperienza da ogni lavoro del suo mestiere finché non si consuma. Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere. L'esperienza di combattimento non conta.",
     balm_heal:

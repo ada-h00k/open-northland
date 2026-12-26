@@ -12,7 +12,209 @@ export const NATIONS: ArticleGroup = {
           data: 'nations',
         },
       ],
-      see: ['article:exp-work', 'article:exp-combat', 'article:family', 'article:damage'],
+      see: [
+        'article:hunter-hut',
+        'article:rites',
+        'article:bazaar',
+        'article:pyramid',
+        'article:exp-work',
+        'article:exp-combat',
+        'article:family',
+        'article:damage',
+      ],
+    },
+    {
+      id: 'hunter-hut',
+      name: '猎人小屋',
+      lead: '法兰克人独有的建筑。他们曾是出色的猎人，小屋为他们提供无穷无尽的猎物，因此不建畜牧场也能玩。',
+      blocks: [
+        { h: '运作方式' },
+        {
+          steps: [
+            '[[job:hunter|猎人]]在离小屋{{hut.near}}-{{hut.far}}格的地方布设套索、寻找足迹。',
+            '大约尝试{{hut.signsNovice}}次后遇到一只猎物，大师只需{{hut.signsMaster}}次。进度显示在他的窗口中。',
+            '他把猎物搬回小屋，处理成{{hut.meat}}份[[good:meat|肉]]和{{hut.leather}}份[[good:leather|皮革]]。',
+          ],
+        },
+        { p: '附近有野生动物时，他会先去猎取它们。' },
+        { h: '建在哪里' },
+        {
+          list: [
+            '建在定居点边缘。离建筑{{hut.wild}}格的尝试全额计算，紧挨建筑时只算{{hut.townSign}}%。',
+            '定居点在小屋周围扩展后，猎人要走得更远，追踪得更久。',
+            '[[article:work-flag|工作旗帜]]可以把追踪移到别处，但猎物仍会搬回小屋。',
+            '草地和雪地有鹿，沙漠有山羊，山地两者都有。',
+          ],
+        },
+        { h: '多少名猎人' },
+        {
+          p: '小屋里最多有{{hut.hunters}}名猎人和一名[[job:carrier|搬运工]]。所有小屋共享同一批猎物：每多一名猎人，增加的就更少，从第{{hut.pastLast}}名起不再增加。',
+        },
+        {
+          table: {
+            head: ['所有小屋的猎人', '每人追踪', '合计'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
+              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
+              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
+              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
+            ],
+            num: [0, 1, 2],
+          },
+        },
+        { h: '经验' },
+        { p: '大师的每次尝试多算{{hut.skill}}%。经验和工具还能让每只猎物产出更多。' },
+        { h: '小屋已满' },
+        {
+          p: '放不下肉或皮革时，猎人会把它们搬到仓库。如果仓库也放不下其中一种，多出的部分会丢失。两种都放不下时，狩猎停止。',
+        },
+      ],
+      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
+    },
+    {
+      id: 'rites',
+      name: '拜占庭人的仪式',
+      lead: '拜占庭祭司在神庙里把金币变成恩典。恩典用来举行仪式，保护军队或提高产量。',
+      blocks: [
+        { h: '运作方式' },
+        {
+          steps: [
+            '[[job:priest|祭司]]在[[building:work_temple|神庙]]献上[[good:coin|金币]]。每枚可得{{nation.byzantine.graceCoin}}点恩典。',
+            '你的所有神庙共用一份恩典储备，最多{{nation.byzantine.graceMax}}点。',
+            '恩典够举行仪式时，你会收到通知。何时举行由你决定，按钮在“行动”里。',
+          ],
+        },
+        { h: '仪式' },
+        {
+          table: {
+            head: ['仪式', '效果', '时间'],
+            rows: [
+              [
+                '神佑',
+                '举行仪式时你拥有的每名士兵和英雄都能承受一次致命打击而不死，并保留{{nation.byzantine.carePct}}%生命值',
+                '{{nation.byzantine.careTime}}',
+              ],
+              [
+                '黄金时代',
+                '作坊每完成一批，就用同样的原料多产出{{nation.byzantine.agePct}}%件。金币除外',
+                '{{nation.byzantine.ageTime}}',
+              ],
+            ],
+            foot: '两种仪式可以同时生效。同一种仪式要等结束后才能再次举行。受仪式影响的人身边会有光晕。',
+          },
+        },
+        { h: '恩典花费' },
+        {
+          table: {
+            head: ['聚落人数', '神佑', '黄金时代'],
+            rows: [
+              [20, '{{nation.byzantine.careCost20}}', '{{nation.byzantine.ageCost20}}'],
+              [100, '{{nation.byzantine.careCost100}}', '{{nation.byzantine.ageCost100}}'],
+              [300, '{{nation.byzantine.careCost300}}', '{{nation.byzantine.ageCost300}}'],
+            ],
+            num: [1, 2],
+            foot: '每增加{{nation.byzantine.riteStep}}人，花费就上升，但越来越慢。',
+          },
+        },
+        { h: '祭司' },
+        {
+          list: [
+            '在每名祭司自己的面板里，可以在“生产”中选择他祝福士兵还是积攒恩典。两样都选时，他先祝福。',
+            '金币由神庙自己的祭司和[[job:carrier|搬运工]]送来。',
+            '祭司怎样治疗士兵：[[article:religion|信仰与神庙]]。',
+          ],
+        },
+      ],
+      see: ['building:work_temple', 'job:priest', 'good:coin', 'article:religion'],
+    },
+    {
+      id: 'bazaar',
+      name: '集市',
+      lead: '撒拉逊人是商人民族，集市是他们独有的建筑。它把你多余的物资换成缺少的。',
+      blocks: [
+        { h: '交易方式' },
+        {
+          steps: [
+            '在集市面板里，把物资设为出售或购买。',
+            '[[job:carrier|搬运工]]从仓库运来待售物资。[[job:trader|商人]]与人交谈时把它们卖出，所得计入贸易价值。',
+            '商人自行用贸易价值购买选定的物资，搬运工再把它们运到仓库。',
+          ],
+        },
+        {
+          p: '集市最多容纳{{market.purse}}点贸易价值。满了以后停止出售，直到商人买入物资。',
+        },
+        { h: '价格' },
+        { data: 'market' },
+        {
+          list: [
+            '购买价格是出售价格的{{market.buyPct}}%，所以倒卖赚不到钱。',
+            '每售出一件，该物资的价格就下降；每买入一件，价格就上升。停止交易后，价格会恢复平常：{{market.recovery}}后差距约剩三分之一。',
+            '价格低于平常的{{market.floorPct}}%时商人不出售，高于{{market.ceilingPct}}%时不购买。他们会等价格好转。',
+            '你的所有集市共用价格。',
+          ],
+        },
+        { h: '怎样赚得最多' },
+        {
+          list: [
+            '同时出售多种物资。每种物资的价格各自下降。',
+            '把集市建在热闹的地方。附近没人时，商人独自成交，但慢得多。',
+            '陶器、家具、鞋子和羊皮纸交给经验丰富的工匠做：他们用同样的原料能做出更多件来卖。',
+          ],
+        },
+        { h: '建造与工作' },
+        {
+          list: [
+            '建造需要一名商人、[[good:tile|瓦片]]和[[good:ornament|大理石]]。最多{{market.merchants}}名商人和{{market.carriers}}名搬运工在此工作。',
+            '集市的商人不跑[[article:trade|贸易路线]]。',
+            '集市不会动用[[article:hauling|最低库存]]，也不会从盟友与你共享的仓库取货。',
+            '与商人交谈会恢复人们的[[article:needs|社交]]。商人每{{market.customerRest}}最多找同一个人一次。',
+          ],
+        },
+      ],
+      see: ['building:work_bazaar', 'job:trader', 'article:trade', 'article:hauling'],
+    },
+    {
+      id: 'pyramid',
+      name: '赛特金字塔',
+      lead: '埃及人的最后一座建筑。它召唤沙尘暴来拖慢战斗，让毒药和治疗药膏有时间起效。',
+      blocks: [
+        { h: '运作方式' },
+        {
+          steps: [
+            '[[job:priest|祭司]]燃烧{{storm.oil}}份[[good:holy_oil|油]]，让[[good:wrath_of_set|赛特之怒]]增加{{storm.step}}%。经验丰富的祭司用同样的油能得到更多。',
+            '充满后，在“行动”或金字塔面板里点击沙尘暴。',
+            '选择一个地点，距你的某名战士不超过{{storm.near}}格。召唤会耗尽全部充能。',
+          ],
+        },
+        { h: '沙尘暴的效果' },
+        {
+          table: {
+            head: ['影响', '效果'],
+            rows: [
+              ['战士行走', '慢{{storm.walk}}%'],
+              ['战士攻击', '慢{{storm.attack}}%'],
+              ['箭、标枪和飞斧', '{{storm.shots}}%会偏离目标，英雄和箭塔射出的也一样'],
+              ['时间', '先用{{storm.gather}}秒积蓄力量，再全力肆虐{{storm.seconds}}秒'],
+              ['范围', '距中心{{storm.core}}格以内效果最强，再往外减弱，到{{storm.radius}}格处消失'],
+            ],
+          },
+        },
+        {
+          list: [
+            '沙尘暴也会减慢你自己的战士。平民不会变慢。',
+            '投石机的石弹不受影响。',
+            '两场沙尘暴叠在一处，效果不会更强。离开沙尘暴的人会恢复速度。',
+          ],
+        },
+        { h: '建造与工作' },
+        {
+          list: [
+            '你只能拥有一座金字塔。[[job:druid|德鲁伊]]完成{{storm.works}}次工作后解锁它，而且聚落里必须已有第一位祭司。',
+            '里面有{{storm.priests}}名祭司和一名[[job:carrier|搬运工]]工作。充满后，祭司不再燃烧油。',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:holy_oil', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

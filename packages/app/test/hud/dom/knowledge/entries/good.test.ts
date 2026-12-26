@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { ContentSet } from '@open-northland/data';
+import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import { describe, expect, it } from 'vitest';
 import {
@@ -12,7 +13,7 @@ import {
   SMITH_JOB,
   VIKING,
 } from '../../../../../../content/test/support/knowledge-content.js';
-import { makingFacts, obtainBlock } from '../../../../../src/hud/dom/knowledge/entries/good.js';
+import { makingFacts, obtainBlock, renderGood } from '../../../../../src/hud/dom/knowledge/entries/good.js';
 import { createKnowledgeBase } from '../../../../../src/hud/knowledge/base.js';
 
 function contextOf(content: ContentSet): KnowledgeContext {
@@ -102,5 +103,46 @@ describe('the making facts of a good', () => {
     const good = context.base.goodById.get('spear_wooden');
     const block = good === undefined ? null : obtainBlock(context, good, '');
     expect(block?.node.querySelectorAll('.kn-recipes tbody tr')).toHaveLength(1);
+  });
+});
+
+describe('the card of a thrown good', () => {
+  const DAMAGE = { bare: 3000, plate: 750, building: 400 };
+  const content = knowledgeContent();
+  const thrown = {
+    clip: 'spear',
+    speed: 20,
+    munitionType: 1,
+    minRange: 3,
+    maxRange: 7,
+    cooldownSeconds: 10,
+    damage: {
+      [systems.ARMOR_MATERIAL.NONE]: DAMAGE.bare,
+      [systems.ARMOR_MATERIAL.PLATE]: DAMAGE.plate,
+      [systems.ARMOR_MATERIAL.HOUSE]: DAMAGE.building,
+    },
+    hitSounds: {},
+    missSounds: {},
+  };
+  const context = contextOf(
+    ContentSet.parse({
+      ...content,
+      goods: content.goods.map((good) =>
+        good.typeId === GOOD.wood
+          ? { ...good, equip: { category: 'misc', wears: true, uses: 3, thrown } }
+          : good,
+      ),
+    }),
+  );
+
+  it('tells its range and what a throw does to people, not to the houses nobody throws at', () => {
+    const good = context.base.goodById.get('wood');
+    const card = good === undefined ? null : renderGood(context, good);
+    const facts = [...(card?.querySelectorAll('dd') ?? [])].map((value) => value.textContent);
+    expect(facts.join()).toContain('3-7');
+    const dealt = [...(card?.querySelectorAll('.kn-table td') ?? [])].map((cell) =>
+      Number(cell.textContent?.replace(/\D/g, '')),
+    );
+    expect(dealt).toEqual([DAMAGE.bare, DAMAGE.plate]);
   });
 });

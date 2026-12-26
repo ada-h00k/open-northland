@@ -10,8 +10,10 @@ import type {
   KnowledgeStatus,
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
+import { fillTokens } from '../../../knowledge/articles.js';
 import { engineOf, shownJobName, weaponName } from '../../../knowledge/entry-blocks.js';
 import { amountText, statusText } from '../../../knowledge/entry-format.js';
+import { factText } from '../../../knowledge/facts/index.js';
 import { treeHolds } from '../../../knowledge/lanes.js';
 import { entryNations } from '../../../knowledge/nations.js';
 
@@ -122,6 +124,11 @@ export function foldedLinks(items: readonly HTMLElement[], limit: number): reado
       ? []
       : [fold(formatMessage(copy().good.moreOf, { count: rest.length }), links(rest))]),
   ];
+}
+
+/** `template` with its `{{fact}}` tokens filled from the knowledge base. */
+export function filledFacts(context: KnowledgeContext, template: string): string {
+  return fillTokens(template, (name) => factText(name, context.base));
 }
 
 export function factList(rows: readonly (readonly [label: string, value: Child])[]): HTMLElement {

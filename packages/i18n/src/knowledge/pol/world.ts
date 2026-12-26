@@ -533,56 +533,6 @@ export const WORLD: ArticleGroup = {
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },
     {
-      id: 'hunter-hut',
-      name: 'Chata myśliwego',
-      lead: 'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, więc mogą grać bez Fermy bydła.',
-      blocks: [
-        { h: 'Jak działa' },
-        {
-          steps: [
-            '[[job:hunter|Myśliwy]] zastawia wnyki i wypatruje śladów {{hut.near}}-{{hut.far}} hexów od chaty.',
-            'Po około {{hut.signsNovice}} próbach trafia na zwierzę, a mistrz już po {{hut.signsMaster}}. Postęp widać w jego oknie.',
-            'Zanosi zdobycz do chaty i robi z niej {{hut.meat}} szt. [[good:meat|Mięsa]] i {{hut.leather}} szt. [[good:leather|Skóry]].',
-          ],
-        },
-        { p: 'Jeśli w okolicy są dzikie zwierzęta, najpierw poluje na nie.' },
-        { h: 'Gdzie ją postawić' },
-        {
-          list: [
-            'Na skraju osady. Próba {{hut.wild}} hexów od budynków liczy się w całości, a tuż obok budynku tylko w {{hut.townSign}}%.',
-            'Gdy osada obrośnie chatę, Myśliwi chodzą dalej i tropią dłużej.',
-            '[[article:work-flag|Flaga robocza]] przenosi tropienie w inne miejsce, ale zdobycz i tak trafia do chaty.',
-            'Na łąkach i śniegu trafiają się jelenie, na pustyni kozy, w górach jedne i drugie.',
-          ],
-        },
-        { h: 'Ilu Myśliwych' },
-        {
-          p: 'W chacie pracuje do {{hut.hunters}} Myśliwych i [[job:carrier|Tragarz]]. Wszystkie chaty dzielą tę samą zwierzynę: każdy kolejny Myśliwy daje mniej, a od {{hut.pastLast}}. nic.',
-        },
-        {
-          table: {
-            head: ['Myśliwi we wszystkich chatach', 'Każdy z nich tropi', 'Razem'],
-            rows: [
-              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
-              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
-              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
-              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
-            ],
-            num: [0, 1, 2],
-          },
-        },
-        { h: 'Doświadczenie' },
-        {
-          p: 'Próba mistrza liczy się o {{hut.skill}}% więcej. Doświadczenie i narzędzie dają też więcej sztuk z jednej zdobyczy.',
-        },
-        { h: 'Pełna chata' },
-        {
-          p: 'Gdy brakuje miejsca na Mięso albo Skórę, Myśliwi noszą je do magazynu. Jeśli i tam nie ma miejsca na jedno z nich, nadmiar przepada. Jeśli nie ma na żadne, polowanie staje.',
-        },
-      ],
-      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
-    },
-    {
       id: 'livestock',
       name: 'Hodowla',
       lead: 'Hodowca rozmnaża zwierzęta tylko wtedy, gdy ma dokładnie {{livestock.pair}} dorosłe sztuki gatunku. Trzecią najpierw ubija.',
@@ -688,12 +638,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:armorer|Płatnerz]]',
-                '[[good:bow_short|Krótki Łuk]], [[good:spear_wooden|Drewniana Włócznia]]',
-                '[[good:bow_long|Długi Łuk]], [[good:crossbow|Kusza]]',
+                '-',
+                '[[good:spear_wooden|Drewniana Włócznia]], [[good:bow_short|Krótki Łuk]], [[good:bow_long|Długi Łuk]], [[good:crossbow|Kusza]]',
               ],
               [
                 '[[job:smith|Kowal]]',
-                '[[good:spear_iron|Żelazna Włócznia]], [[good:sword_short|Krótki Miecz]]',
+                '[[good:spear_iron|Żelazna Włócznia]], [[good:sword_short|Krótki Miecz]], [[good:javelin|Oszczep]], [[good:throwing_axe|Toporek]]',
                 '[[good:sword_long|Długi Miecz]], [[good:armor_chain|Kolczuga]], [[good:armor_plate|Zbroja Płytowa]]',
               ],
               [
@@ -765,34 +715,7 @@ export const WORLD: ArticleGroup = {
           p: 'Oliwę przynoszą do Świątyni jej Kapłani i Tragarz, może ją też przywieźć [[job:trader|Kupiec]]. Nowa Świątynia ma na start Oliwę z kosztu budowy. Ogień możesz wygasić w panelu Świątyni: Kapłani nie biorą wtedy Oliwy, dopóki go nie rozpalisz. Kapłanem zostaje doświadczony [[job:druid|Druid]], a pierwszy Kapłan odblokowuje budowę Świątyni.',
         },
         {
-          h: 'Obrzędy Bizantyjczyków',
-        },
-        {
-          p: 'Kapłani bizantyjskiej Świątyni składają w ofierze [[good:coin|Monety]] i zbierają łaskę. Monety przynoszą sami i z pomocą Tragarza. Każda Moneta daje {{nation.byzantine.graceCoin}} łaski, a zapas, wspólny dla wszystkich twoich Świątyń, mieści jej {{nation.byzantine.graceMax}}. Każdemu Kapłanowi osobno wybierzesz w jego panelu, w sekcji Produkcja, czy błogosławi żołnierzy, czy zbiera łaskę. Gdy ma robić jedno i drugie, najpierw błogosławi. Za łaskę odprawiasz obrzędy, kiedy chcesz: przyciskami w Akcjach. Osoby, na które działają, otacza blask.',
-        },
-        {
-          table: {
-            head: ['Obrzęd', 'Działanie'],
-            rows: [
-              [
-                'Boska Opieka',
-                'Przez {{nation.byzantine.careTime}} każdy twój żołnierz i bohater na mapie może raz przeżyć śmiertelny cios. Zostaje mu {{nation.byzantine.carePct}}% zdrowia',
-              ],
-              [
-                'Złoty Wiek',
-                'Przez {{nation.byzantine.ageTime}} warsztaty dają o {{nation.byzantine.agePct}}% podstawowej produkcji więcej z tych samych surowców. Nie dotyczy Monet',
-              ],
-              [
-                'Koszt Boskiej Opieki',
-                '{{nation.byzantine.careCost20}} przy 20 osobach w osadzie, {{nation.byzantine.careCost100}} przy 100, {{nation.byzantine.careCost300}} przy 300',
-              ],
-              [
-                'Koszt Złotego Wieku',
-                '{{nation.byzantine.ageCost20}} przy 20 osobach w osadzie, {{nation.byzantine.ageCost100}} przy 100, {{nation.byzantine.ageCost300}} przy 300',
-              ],
-            ],
-            foot: 'Koszt rośnie co {{nation.byzantine.riteStep}} osób, coraz wolniej. Oba obrzędy mogą trwać naraz, ale ten sam odprawisz znowu dopiero, gdy się skończy.',
-          },
+          p: 'Kapłani Bizantyjczyków mogą też zbierać łaskę: [[article:rites|Obrzędy Bizantyjczyków]].',
         },
       ],
       see: [
@@ -801,7 +724,7 @@ export const WORLD: ArticleGroup = {
         'building:work_temple',
         'job:priest',
         'good:holy_oil',
-        'good:coin',
+        'article:rites',
       ],
     },
     {

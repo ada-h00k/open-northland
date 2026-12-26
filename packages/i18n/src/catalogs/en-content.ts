@@ -110,6 +110,10 @@ export const enContent = {
   },
   /** The Knowledge description of each building the pack's help text does not cover, by building slug. */
   houseHelp: {
+    work_drying_house:
+      'The Saracens and the Egyptians have it in place of a Brewery. The Dryer makes Spices from herbs there, and with them every meal gives more Energy and Stamina.',
+    work_bazaar:
+      'A building only the Saracens have. Its Merchants sell the goods you have too much of and buy the ones you lack.',
     work_hunter_hut:
       'A building only the Franks have. They were excellent hunters, and it gives them endless game for meat and leather, so they can play without a Cattle Farm.',
     work_pyramid:
@@ -117,6 +121,29 @@ export const enContent = {
   },
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {
+    provisions:
+      "They form in a soldier's bag once it holds food and Mead or Spices. One portion feeds him, restores his strength and slows hunger and fatigue, so he returns to the settlement less often. No store takes them.",
+    amulet_wanderer:
+      'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Coiner makes it in the Mint. It never wears out.',
+    poison:
+      'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds. It does nothing to buildings and vehicles.',
+    beer: "Only the Franks brew it. After a sip a settler's company does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
+    greek_fire:
+      'Only the Byzantine Druid makes it. Archers and crossbowmen who carry it shoot burning arrows, which wound people more and harm buildings and vehicles even more. The Byzantine Catapult needs it too.',
+    crossbow:
+      'Only the Frankish Armourer makes it. It shoots seldom, but hits harder and truer than a Longbow, and does best against steel armour. After a shot the crossbowman takes long to reload and is defenceless meanwhile.',
+    javelin:
+      'Only the Saracen Blacksmith forges it. A soldier throws it at people and animals before he closes in. It wounds very badly, but lasts for only a few throws.',
+    throwing_axe:
+      'Only the Viking Blacksmith forges it. A soldier throws it at people and animals before he closes in. Whoever it hits is stunned and then cannot leave the spot for a few seconds.',
+    goats:
+      'Only the Saracens breed them. They give leather and meat but draw nothing. A Saracen Scout takes over wild Goats.',
+    camels:
+      'Only the Saracens breed them. They give leather and meat, and one Camel draws a Caravan. A Saracen Scout takes over wild Camels.',
+    caravan:
+      'A camel with packs, which only the Saracens have. It costs as much as an Ox Cart, carries more and does not slow down on a road even when full. A finished Caravan waits for a Camel.',
+    catapult_byzantine:
+      'The Byzantines build it in place of the usual Catapult. It drives faster and hits harder, and its burning stones leave fire on the ground.',
     parchment:
       "Parchment is made by the Tailor from leather, just like shoes: in the first Tailor's Workshop already and without any experience. A worker who carries it gains more experience from every work of his trade until it is used up. It wears by the experience it adds, so it lasts as long in every trade. Combat experience does not count.",
     balm_heal:

@@ -536,56 +536,6 @@ export const WORLD: ArticleGroup = {
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },
     {
-      id: 'hunter-hut',
-      name: "Hunter's Hut",
-      lead: 'A building only the Franks have. They were excellent hunters, and it gives them endless game, so they can play without a Cattle Farm.',
-      blocks: [
-        { h: 'How it works' },
-        {
-          steps: [
-            'A [[job:hunter|Hunter]] sets snares and looks for tracks {{hut.near}}-{{hut.far}} hexes from the hut.',
-            'After about {{hut.signsNovice}} tries he comes upon an animal, a master after {{hut.signsMaster}}. His window shows the progress.',
-            'He carries the kill to the hut and turns it into {{hut.meat}} [[good:meat|Meat]] and {{hut.leather}} [[good:leather|Leather]].',
-          ],
-        },
-        { p: 'If there are wild animals around, he hunts them first.' },
-        { h: 'Where to build it' },
-        {
-          list: [
-            'At the edge of the settlement. A try {{hut.wild}} hexes from buildings counts in full, right beside one only {{hut.townSign}}%.',
-            'Once the settlement grows round the hut, the Hunters walk farther and track longer.',
-            'A [[article:work-flag|work flag]] moves the tracking elsewhere, but the kill still goes to the hut.',
-            'Deer live on meadows and snow, goats in the desert, both in the mountains.',
-          ],
-        },
-        { h: 'How many Hunters' },
-        {
-          p: 'Up to {{hut.hunters}} Hunters and a [[job:carrier|Carrier]] work in the hut. All huts share the same game: each further Hunter adds less, and from the {{hut.pastLast}}th on nothing.',
-        },
-        {
-          table: {
-            head: ['Hunters in all huts', 'Each of them tracks', 'Together'],
-            rows: [
-              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
-              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
-              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
-              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
-            ],
-            num: [0, 1, 2],
-          },
-        },
-        { h: 'Experience' },
-        {
-          p: "A master's try counts {{hut.skill}}% more. Experience and a tool also give more pieces from one kill.",
-        },
-        { h: 'Full hut' },
-        {
-          p: 'When there is no room for Meat or Leather, the Hunters carry it to a store. If there is none for one of them there either, the surplus is lost. If there is none for both, the hunt stops.',
-        },
-      ],
-      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
-    },
-    {
       id: 'livestock',
       name: 'Livestock',
       lead: 'The Stock Farmer breeds animals only when he has exactly {{livestock.pair}} adults of a species. He slaughters a third one first.',
@@ -691,12 +641,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:armorer|Armourer]]',
-                '[[good:bow_short|Short Bow]], [[good:spear_wooden|Wooden Spear]]',
-                '[[good:bow_long|Longbow]], [[good:crossbow|Crossbow]]',
+                '-',
+                '[[good:spear_wooden|Wooden Spear]], [[good:bow_short|Short Bow]], [[good:bow_long|Longbow]], [[good:crossbow|Crossbow]]',
               ],
               [
                 '[[job:smith|Blacksmith]]',
-                '[[good:spear_iron|Iron Spear]], [[good:sword_short|Shortsword]]',
+                '[[good:spear_iron|Iron Spear]], [[good:sword_short|Shortsword]], [[good:javelin|Javelin]], [[good:throwing_axe|Throwing Axe]]',
                 '[[good:sword_long|Longsword]], [[good:armor_chain|Chain Mail]], [[good:armor_plate|Plate Armour]]',
               ],
               [
@@ -771,34 +721,7 @@ export const WORLD: ArticleGroup = {
           p: "The Temple's own Priests and Carrier bring its Oil, and a [[job:trader|Merchant]] can bring it too. A new Temple starts with the Oil of its building cost. You can put the fire out in the Temple panel: the Priests then take no Oil until you light it again. An experienced [[job:druid|Druid]] can become a Priest, and the first Priest unlocks the Temple.",
         },
         {
-          h: 'Byzantine rites',
-        },
-        {
-          p: "The Priests of a Byzantine Temple offer up [[good:coin|Coins]], which they and the Carrier bring, and gather grace. Each Coin gives {{nation.byzantine.graceCoin}} grace, and the store, one for all your Temples, holds {{nation.byzantine.graceMax}}. In each Priest's own panel, under Production, you choose whether he blesses soldiers or gathers grace. Set to do both, he blesses first. Grace pays for the rites, which you hold whenever you like with the buttons under Actions. A glow surrounds the people they work on.",
-        },
-        {
-          table: {
-            head: ['Rite', 'Effect'],
-            rows: [
-              [
-                'Divine Care',
-                'For {{nation.byzantine.careTime}}, each of your soldiers and heroes on the map can survive one deadly blow. It leaves him with {{nation.byzantine.carePct}}% health',
-              ],
-              [
-                'Golden Age',
-                'For {{nation.byzantine.ageTime}}, workshops give {{nation.byzantine.agePct}}% of their basic output more from the same materials. Coins are the exception',
-              ],
-              [
-                'Cost of Divine Care',
-                '{{nation.byzantine.careCost20}} with 20 people in the settlement, {{nation.byzantine.careCost100}} with 100, {{nation.byzantine.careCost300}} with 300',
-              ],
-              [
-                'Cost of the Golden Age',
-                '{{nation.byzantine.ageCost20}} with 20 people in the settlement, {{nation.byzantine.ageCost100}} with 100, {{nation.byzantine.ageCost300}} with 300',
-              ],
-            ],
-            foot: 'The cost grows with every {{nation.byzantine.riteStep}} people, ever more slowly. Both rites can work at once, but the same one can be held again only when it ends.',
-          },
+          p: 'Byzantine Priests can gather grace too: [[article:rites|Byzantine Rites]].',
         },
       ],
       see: [
@@ -807,7 +730,7 @@ export const WORLD: ArticleGroup = {
         'building:work_temple',
         'job:priest',
         'good:holy_oil',
-        'good:coin',
+        'article:rites',
       ],
     },
     {

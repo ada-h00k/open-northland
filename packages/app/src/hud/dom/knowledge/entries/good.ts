@@ -5,6 +5,7 @@ import type {
   KnowledgeBuilding,
   KnowledgeGood,
   KnowledgeRecipe,
+  KnowledgeVehicle,
 } from '@open-northland/world-view/knowledge/model';
 import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
 import {
@@ -18,15 +19,18 @@ import {
   tradesMaking,
   usesOf,
 } from '../../../knowledge/chains.js';
-import { stepSeconds } from '../../../knowledge/combat.js';
+import { ANIMAL_TARGET, COMBAT_TARGETS, stepSeconds, targetName } from '../../../knowledge/combat.js';
 import { type GoodBlock, goodBlocks, rawCostAddsSteps } from '../../../knowledge/entry-blocks.js';
 import {
   equipDurability,
   equipEffects,
   mealText,
   preciseSecondsText,
+  rangeText,
   requirementText,
+  secondsText,
   ticksText,
+  wholeText,
 } from '../../../knowledge/entry-format.js';
 import { nationHas, nationHasGood } from '../../../knowledge/nations.js';
 import {
@@ -34,6 +38,7 @@ import {
   buildingLink,
   type Child,
   chipBlock,
+  dataTable,
   type EntryBlock,
   entryPage,
   factList,
@@ -49,11 +54,13 @@ import {
   paragraph,
   section,
   statusChip,
+  textLink,
 } from './parts.js';
 
 /** Buildings a material names before the rest fold. */
 const MATERIAL_LINK_LIMIT = 12;
 const TOOL_CATEGORY = 'tool';
+const BAG_CATEGORY = 'misc';
 
 const copy = () => messages().knowledge.entry;
 
@@ -189,6 +196,19 @@ function drillCoinBarracks(context: KnowledgeContext, good: KnowledgeGood): read
   return context.base.buildings.filter((building) => systems.isBarracksType(building.row));
 }
 
+/** The vehicles the picked nation builds that wait for one of `good`'s animals to draw them. */
+function vehiclesDrawnBy(context: KnowledgeContext, good: KnowledgeGood): readonly KnowledgeVehicle[] {
+  const { base } = context;
+  if (good.animalTribe === null) return [];
+  const drawn = base.content.vehicles.flatMap((row) =>
+    row.draggingAnimalTribe === good.animalTribe ? [row.transformVehicleType ?? row.typeId] : [],
+  );
+  const ids = new Set(base.content.vehicles.flatMap((row) => (drawn.includes(row.typeId) ? [row.id] : [])));
+  return base.vehicles.filter(
+    ({ id }) => ids.has(id) && nationHas(base, { kind: 'vehicle', id }, context.tribe()),
+  );
+}
+
 function usesBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock | null {
   const text = copy().good;
   const { base } = context;
@@ -215,6 +235,13 @@ function usesBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock |
   }
   if (costs.length > 0) {
     parts.push(paragraph(text.material), ...foldedLinks(costs.map(buildingLink), MATERIAL_LINK_LIMIT));
+  }
+  if (good.slaughterYield.length > 0) {
+    parts.push(paragraph(text.slaughter), links(goodLinks(context, good.slaughterYield)));
+  }
+  const drawn = vehiclesDrawnBy(context, good);
+  if (drawn.length > 0) {
+    parts.push(paragraph(text.draws), links(drawn.map(({ id, name }) => textLink(`vehicle:${id}`, name))));
   }
   const barracks = drillCoinBarracks(context, good);
   if (barracks.length > 0) parts.push(paragraph(text.coinDrill), links(barracks.map(buildingLink)));
@@ -245,7 +272,32 @@ function effectBlock(good: KnowledgeGood): EntryBlock | null {
     const { outside, home } = mealText(meal);
     rows.push([text.mealOutside, outside], [text.mealHome, home]);
   }
-  return { node: section(text.effect, ...parts, rows.length === 0 ? null : factList(rows)) };
+  if (equip?.thrown !== undefined) {
+    rows.push(
+      [text.throwRange, rangeText(equip.thrown)],
+      [text.throwPause, secondsText(equip.thrown.cooldownSeconds)],
+    );
+  }
+  return {
+    node: section(
+      text.effect,
+      ...parts,
+      rows.length === 0 ? null : factList(rows),
+      equip?.thrown === undefined ? null : throwTable(equip.thrown.damage),
+    ),
+  };
+}
+
+/** What one throw does to each armour and to an animal; nobody throws at houses and vehicles. */
+function throwTable(damage: Readonly<Record<string, number>>): HTMLElement {
+  const text = copy().table;
+  const rows = [...COMBAT_TARGETS.filter(({ person }) => person), ANIMAL_TARGET].flatMap((target) => {
+    const dealt = damage[target.column] ?? 0;
+    return dealt <= 0
+      ? []
+      : [{ label: targetName(target), cells: [{ text: wholeText(dealt), heat: dealt }] }];
+  });
+  return dataTable([{ title: text.against }, { title: text.perThrow }], rows);
 }
 
 function bootEffects(): readonly string[] {
@@ -259,10 +311,18 @@ function costBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock {
   return { node: section(copy().good.rawCost, links(goodLinks(context, raw))), side: true };
 }
 
-function goodArticles(good: KnowledgeGood): readonly ('food' | 'tools')[] {
+type GoodArticle = 'aim' | 'draughts' | 'food' | 'livestock' | 'pyramid' | 'tools';
+
+function goodArticles({ base }: KnowledgeContext, good: KnowledgeGood): readonly GoodArticle[] {
+  const { equip } = good;
+  const charges = base.content.buildings.some((house) => house.sandstorm?.chargeGood === good.typeId);
   return [
-    ...(good.equip?.category === TOOL_CATEGORY ? (['tools'] as const) : []),
+    ...(equip?.category === TOOL_CATEGORY ? (['tools'] as const) : []),
+    ...(equip?.thrown === undefined ? [] : (['aim'] as const)),
+    ...(equip?.category === BAG_CATEGORY && equip.thrown === undefined ? (['draughts'] as const) : []),
     ...(good.meal === null ? [] : (['food'] as const)),
+    ...(good.animalTribe === null ? [] : (['livestock'] as const)),
+    ...(charges ? (['pyramid'] as const) : []),
   ];
 }
 
@@ -281,7 +341,7 @@ export function renderGood(context: KnowledgeContext, good: KnowledgeGood): HTML
       case 'cost':
         return costBlock(context, good);
       case 'links':
-        return articleLinks(context, { kind: 'good', id: good.id }, goodArticles(good));
+        return articleLinks(context, { kind: 'good', id: good.id }, goodArticles(context, good));
       case 'origin':
         return originBlock(good.help);
     }

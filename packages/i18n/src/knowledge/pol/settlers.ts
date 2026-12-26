@@ -328,6 +328,146 @@ export const SETTLERS: ArticleGroup = {
       ],
     },
     {
+      id: 'states',
+      name: 'Stany osadnika',
+      lead: 'Ikony obok ekwipunku w panelu osadnika pokazują, co na niego teraz działa. Najedź na ikonę, a zobaczysz, kiedy to minie.',
+      blocks: [
+        { h: 'Szkodliwe' },
+        {
+          table: {
+            head: ['Stan', 'Co robi', 'Skąd się bierze'],
+            rows: [
+              [
+                '[[state:frozen|Zamrożony]]',
+                'Nie rusza się, nie walczy i nie pracuje.',
+                'Kolejne mroźne ciosy: [[good:amulet_frost|Amulet Mrozu]] albo wróg z mapy',
+              ],
+              [
+                '[[state:stunned|Ogłuszony]]',
+                'Nie rusza się i nie walczy.',
+                '[[good:throwing_axe|Toporek]] na {{throwingAxe.stun}} s, cios krytyczny z [[good:amulet_crithit|Amuletem Precyzji]] na {{amulet.stunSeconds}} s',
+              ],
+              [
+                '[[state:rooted|Przykuty]]',
+                'Nie chodzi, ale walczy i pracuje w miejscu.',
+                '[[good:throwing_axe|Toporek]] na {{throwingAxe.root}} s',
+              ],
+              [
+                '[[state:poisoned|Zatruty]]',
+                'W ciągu {{poison.seconds}} s traci jeszcze {{poison.pct}}% obrażeń ciosu.',
+                '[[good:poison|Trucizna]] Egipcjan',
+              ],
+              [
+                '[[state:burning|W ogniu]]',
+                'Co sekundę traci do {{groundFire.perSecond}} zdrowia, dopóki nie wyjdzie z ognia.',
+                'Kamień [[building:catapult_byzantine|Bizantyjskiej Katapulty]]: ziemia pali się {{groundFire.seconds}} s',
+              ],
+              [
+                '[[state:starving|Wygłodzony]]',
+                'Co sekundę traci {{health.starvePerSecond}} zdrowia, dopóki czegoś nie zje.',
+                'Energia 0%: [[article:health|Zdrowie i leczenie]]',
+              ],
+              [
+                '[[state:spent|Wyczerpany]]',
+                'Ataki o {{fatigue.spentAttackPct}}% wolniejsze, celność niższa o {{fatigue.spentAimPct}} pkt proc., krok wolniejszy.',
+                'Wytrzymałość 0%: [[article:needs|Potrzeby]]',
+              ],
+              [
+                '[[state:weakened|Osłabiony]]',
+                'Ataki o {{brew.spentAttackPct}}%, a marsz o {{brew.spentWalkPct}}% wolniejszy.',
+                '[[good:potion_berserker|Wywar Berserkera]]: {{brew.spentSeconds}} s po szale',
+              ],
+              [
+                '[[state:tired|Zmęczony]]',
+                'Ataki o {{fatigue.tiredAttackPct}}% wolniejsze, celność niższa o {{fatigue.tiredAimPct}} pkt proc., krok wolniejszy.',
+                'Wytrzymałość najwyżej {{need.drivePct}}%: [[article:needs|Potrzeby]]',
+              ],
+              [
+                '[[state:chilled|Wychłodzony]]',
+                'Chodzi, walczy i pracuje wolniej.',
+                'Mroźne ciosy, jak przy zamrożeniu',
+              ],
+              [
+                '[[state:sandBlown|W burzy piaskowej]]',
+                'Chodzi do {{storm.walk}}% i atakuje do {{storm.attack}}% wolniej, strzały lecą obok celu.',
+                '[[article:pyramid|Piramida Seta]]',
+              ],
+              [
+                '[[state:faithless|Brak Religii]]',
+                'Nie wytwarza broni ani zbroi.',
+                'Religia 0%: [[article:religion|Religia i świątynia]]',
+              ],
+            ],
+          },
+        },
+        { h: 'Pomocne' },
+        {
+          table: {
+            head: ['Stan', 'Co robi', 'Skąd się bierze'],
+            rows: [
+              [
+                '[[state:blessed|Pobłogosławiony]]',
+                'Co sekundę zyskuje {{blessing.health}} zdrowia, najwyżej do {{blessing.ceiling}}.',
+                'Kapłan klęczy w pobliżu: [[article:religion|Religia i świątynia]]',
+              ],
+              [
+                '[[state:cared|Pod Boską Opieką]]',
+                'Raz przeżyje śmiertelny cios.',
+                '[[article:rites|Obrzędy Bizantyjczyków]]',
+              ],
+              [
+                '[[state:raging|W szale]]',
+                'Ataki o {{brew.attackPct}}%, a marsz o {{brew.walkPct}}% szybszy. Ciosy ranią go o {{brew.takenPct}}% słabiej.',
+                '[[good:potion_berserker|Wywar Berserkera]] na {{brew.rageSeconds}} s',
+              ],
+              [
+                '[[state:agile|Zwinny]]',
+                '{{agility.dodgePct}}% strzał i bełtów wbija się w ziemię obok niego.',
+                '[[good:potion_agility|Mikstura Zwinności]] na {{agility.seconds}} s',
+              ],
+              [
+                '[[state:hastened|Przyspieszony]]',
+                'Chodzi do {{agility.walkPct}}% szybciej.',
+                '[[good:potion_agility|Mikstura Zwinności]], pierwsze {{agility.hasteSeconds}} s',
+              ],
+              [
+                '[[state:mending|Leczony]]',
+                'Co sekundę zyskuje {{balm.perSecond}} zdrowia ponad zwykłą regenerację.',
+                '[[good:balm_heal|Balsam Leczniczy]] na {{balm.seconds}} s',
+              ],
+              [
+                '[[state:relief|Pokrzepiony]]',
+                'Energia i Wytrzymałość spadają o {{draught.meadReliefPct}}% wolniej.',
+                '[[good:mead|Miód Pitny]] albo [[good:provisions|Prowiant]]',
+              ],
+              [
+                '[[state:merry|Rozweselony]]',
+                'Towarzystwo nie spada.',
+                '[[good:beer|Piwo]] na {{draught.beerHold}}',
+              ],
+            ],
+          },
+        },
+        { h: 'Ustawione przez mapę' },
+        {
+          table: {
+            head: ['Stan', 'Co robi'],
+            rows: [
+              ['[[state:frostBlows|Mroźne ciosy]]', 'Jego ciosy i strzały wychładzają, a kolejne zamrażają.'],
+              ['[[state:needsNothing|Bez potrzeb]]', 'Jego paski potrzeb stoją w miejscu.'],
+              ['[[state:unharmable|Odporny na obrażenia]]', 'Nie traci zdrowia.'],
+              ['[[state:slow|Spowolniony]]', 'Chodzi wolniej.'],
+              ['[[state:fast|Przyspieszony]]', 'Chodzi szybciej.'],
+              ['[[state:noExperience|Bez doświadczenia]]', 'Nie zdobywa go w pracy ani w walce.'],
+              ['[[state:shoesLast|Niezniszczalne buty]]', 'Jego buty się nie zużywają.'],
+              ['[[state:ageless|Nie dorasta]]', 'Pozostaje dzieckiem.'],
+            ],
+          },
+        },
+      ],
+      see: ['article:needs', 'article:health', 'article:draughts', 'article:aim'],
+    },
+    {
       id: 'family',
       name: 'Rodzina i dom',
       lead: 'Do narodzin dziecka potrzebne są {{family.childFood}} sztuki jedzenia.',

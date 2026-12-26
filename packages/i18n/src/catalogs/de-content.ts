@@ -108,12 +108,39 @@ export const deContent = {
     defence_wall: 'Mauer',
   },
   houseHelp: {
+    work_drying_house:
+      'Sarazenen und Ägypter haben es anstelle der Brauerei. Der Dörrer macht dort aus Kräutern Gewürze, und mit ihnen gibt jede Mahlzeit mehr Energie und Kondition.',
+    work_bazaar:
+      'Ein Gebäude, das nur die Sarazenen haben. Seine Händler verkaufen Waren, von denen du zu viel hast, und kaufen dafür die, die dir fehlen.',
     work_hunter_hut:
       'Ein Gebäude, das nur die Franken haben. Sie waren hervorragende Jäger, und es liefert ihnen endlos Wild für Fleisch und Leder, sie kommen also ohne Viehzüchterei aus.',
     work_pyramid:
       'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe aller Kämpfer verlangsamt, auch unserer eigenen. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht.',
   },
   goodHelp: {
+    provisions:
+      'Proviant entsteht im Gepäck eines Soldaten, sobald er Nahrung und dazu Met oder Gewürze dabeihat. Eine Portion macht ihn satt, gibt ihm Kraft zurück und bremst Hunger und Müdigkeit, er kehrt also seltener in die Siedlung zurück. Kein Lager nimmt ihn an.',
+    amulet_wanderer:
+      'Wer es trägt, wird weder hungrig noch müde, auch nicht bei der Arbeit und unterwegs. Der Münzmacher stellt es in der Münzpräge her. Es nutzt sich nie ab.',
+    poison:
+      'Nur der ägyptische Druide braut es. Jeder Hieb und Schuss des Trägers, der trifft, vergiftet: Der Getroffene verliert noch einige Sekunden lang Gesundheit. Gebäuden und Fahrzeugen schadet es nicht.',
+    beer: 'Nur die Franken brauen es. Nach einem Schluck sinkt die Soziale Motivation eine ganze Weile nicht, der Siedler verlässt also seltener die Arbeit, um mit jemandem zu reden. Soldaten trinken es nicht.',
+    greek_fire:
+      'Nur der byzantinische Druide stellt es her. Bogen- und Armbrustschützen, die es tragen, schießen brennende Pfeile. Diese verwunden Menschen schwerer und schaden Gebäuden und Fahrzeugen noch mehr. Auch das Byzantinische Katapult braucht es.',
+    crossbow:
+      'Nur der fränkische Waffenbauer stellt sie her. Sie schießt selten, trifft aber härter und genauer als der Langbogen und wirkt am besten gegen Stahlrüstungen. Nach dem Schuss lädt der Schütze lange nach und ist dabei wehrlos.',
+    javelin:
+      'Nur der sarazenische Schmied stellt ihn her. Ein Soldat wirft ihn auf Menschen und Tiere, bevor er in den Nahkampf geht. Er verwundet sehr schwer, reicht aber nur für wenige Würfe.',
+    throwing_axe:
+      'Nur der Schmied der Wikinger stellt es her. Ein Soldat wirft es auf Menschen und Tiere, bevor er in den Nahkampf geht. Wer getroffen wird, ist betäubt und kommt danach einige Sekunden nicht von der Stelle.',
+    goats:
+      'Nur die Sarazenen züchten sie. Sie geben Leder und Fleisch, ziehen aber nichts. Wilde Ziegen übernimmt ein sarazenischer Kundschafter.',
+    camels:
+      'Nur die Sarazenen züchten sie. Sie geben Leder und Fleisch, und ein Kamel zieht eine Karawane. Wilde Kamele übernimmt ein sarazenischer Kundschafter.',
+    caravan:
+      'Ein Kamel mit Packtaschen, das nur die Sarazenen haben. Es kostet so viel wie ein Ochsenkarren, trägt mehr und wird auf der Straße auch voll beladen nicht langsamer. Eine fertige Karawane wartet auf ein Kamel.',
+    catapult_byzantine:
+      'Die Byzantiner bauen es anstelle des gewöhnlichen Katapults. Es fährt schneller und trifft härter, und seine brennenden Steine hinterlassen Feuer am Boden.',
     parchment:
       'Pergament fertigt der Näher aus Leder, genau wie Schuhe: schon in der ersten Näherei und ohne Erfahrung. Ein Arbeiter, der es trägt, sammelt bei jeder Arbeit seines Berufs mehr Erfahrung, bis es verbraucht ist. Es nutzt sich mit der hinzugefügten Erfahrung ab und reicht so in jedem Beruf gleich lange. Kampferfahrung zählt nicht.',
     balm_heal:

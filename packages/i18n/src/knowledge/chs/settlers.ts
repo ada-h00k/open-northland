@@ -311,6 +311,134 @@ export const SETTLERS: ArticleGroup = {
       ],
     },
     {
+      id: 'states',
+      name: '居民状态',
+      lead: '居民面板中，装备旁的图标显示他正受到什么影响。把鼠标移到图标上，可以看到何时结束。',
+      blocks: [
+        { h: '有害' },
+        {
+          table: {
+            head: ['状态', '效果', '来源'],
+            rows: [
+              [
+                '[[state:frozen|冰冻]]',
+                '无法移动、战斗或工作。',
+                '多次受到寒霜攻击：来自[[good:amulet_frost|寒霜护符]]或地图设定的敌人',
+              ],
+              [
+                '[[state:stunned|眩晕]]',
+                '无法移动或战斗。',
+                '[[good:throwing_axe|飞斧]]，持续{{throwingAxe.stun}}秒；[[good:amulet_crithit|精准护符]]的暴击，持续{{amulet.stunSeconds}}秒',
+              ],
+              [
+                '[[state:rooted|定身]]',
+                '无法行走，但仍可在原地战斗和工作。',
+                '[[good:throwing_axe|飞斧]]，持续{{throwingAxe.root}}秒',
+              ],
+              [
+                '[[state:poisoned|中毒]]',
+                '在{{poison.seconds}}秒内，再失去该次攻击伤害的{{poison.pct}}%。',
+                '埃及人的[[good:poison|毒药]]',
+              ],
+              [
+                '[[state:burning|身处火中]]',
+                '每秒最多失去{{groundFire.perSecond}}点生命值，直到离开火焰。',
+                '[[building:catapult_byzantine|拜占庭投石机]]的石弹：地面燃烧{{groundFire.seconds}}秒',
+              ],
+              [
+                '[[state:starving|挨饿]]',
+                '每秒失去{{health.starvePerSecond}}点生命值，直到吃上东西。',
+                '体力0%：[[article:health|生命与治疗]]',
+              ],
+              [
+                '[[state:spent|精疲力竭]]',
+                '攻击慢{{fatigue.spentAttackPct}}%，命中率降低{{fatigue.spentAimPct}}个百分点，行走也变慢。',
+                '耐力0%：[[article:needs|需求]]',
+              ],
+              [
+                '[[state:weakened|虚弱]]',
+                '攻击慢{{brew.spentAttackPct}}%，行军慢{{brew.spentWalkPct}}%。',
+                '[[good:potion_berserker|狂战士药剂]]：狂暴结束后持续{{brew.spentSeconds}}秒',
+              ],
+              [
+                '[[state:tired|疲劳]]',
+                '攻击慢{{fatigue.tiredAttackPct}}%，命中率降低{{fatigue.tiredAimPct}}个百分点，行走也变慢。',
+                '耐力不超过{{need.drivePct}}%：[[article:needs|需求]]',
+              ],
+              ['[[state:chilled|受寒]]', '行走、战斗和工作变慢。', '寒霜攻击，来源与冰冻相同'],
+              [
+                '[[state:sandBlown|身处沙尘暴]]',
+                '行走最多慢{{storm.walk}}%，攻击最多慢{{storm.attack}}%，箭会偏离目标。',
+                '[[article:pyramid|赛特金字塔]]',
+              ],
+              [
+                '[[state:faithless|信仰耗尽]]',
+                '不制作武器和护甲。',
+                '信仰0%：[[article:religion|信仰与神庙]]',
+              ],
+            ],
+          },
+        },
+        { h: '有益' },
+        {
+          table: {
+            head: ['状态', '效果', '来源'],
+            rows: [
+              [
+                '[[state:blessed|受到祝福]]',
+                '生命值每秒+{{blessing.health}}，上限{{blessing.ceiling}}。',
+                '祭司在附近跪祷：[[article:religion|信仰与神庙]]',
+              ],
+              ['[[state:cared|神佑]]', '能承受一次致命打击而不死。', '[[article:rites|拜占庭人的仪式]]'],
+              [
+                '[[state:raging|狂暴]]',
+                '攻击快{{brew.attackPct}}%，行军快{{brew.walkPct}}%，受到的伤害减少{{brew.takenPct}}%。',
+                '[[good:potion_berserker|狂战士药剂]]，持续{{brew.rageSeconds}}秒',
+              ],
+              [
+                '[[state:agile|敏捷]]',
+                '{{agility.dodgePct}}%的箭和弩箭会插进他脚边的地里。',
+                '[[good:potion_agility|敏捷药水]]，持续{{agility.seconds}}秒',
+              ],
+              [
+                '[[state:hastened|加速]]',
+                '行走最多快{{agility.walkPct}}%。',
+                '[[good:potion_agility|敏捷药水]]，最初{{agility.hasteSeconds}}秒',
+              ],
+              [
+                '[[state:mending|治疗中]]',
+                '生命值每秒+{{balm.perSecond}}，与自然恢复叠加。',
+                '[[good:balm_heal|治疗药膏]]，持续{{balm.seconds}}秒',
+              ],
+              [
+                '[[state:relief|精神振奋]]',
+                '体力和耐力下降减慢{{draught.meadReliefPct}}%。',
+                '[[good:mead|蜂蜜酒]]或[[good:provisions|干粮]]',
+              ],
+              ['[[state:merry|愉快]]', '社交不会下降。', '[[good:beer|啤酒]]，持续{{draught.beerHold}}'],
+            ],
+          },
+        },
+        { h: '地图设定' },
+        {
+          table: {
+            head: ['状态', '效果'],
+            rows: [
+              ['[[state:frostBlows|寒霜攻击]]', '他的攻击和射击会让目标受寒，多次命中会将其冰冻。'],
+              ['[[state:needsNothing|没有需求]]', '各项需求条都不变化。'],
+              ['[[state:unharmable|无敌]]', '不会失去生命值。'],
+              ['[[state:slow|减速]]', '行走变慢。'],
+              ['[[state:fast|加速]]', '行走变快。'],
+              ['[[state:noExperience|没有经验]]', '工作和战斗都不会获得经验。'],
+              ['[[state:shoesLast|不会磨损的鞋]]', '鞋子不会磨损。'],
+              ['[[state:ageless|不会长大]]', '一直是孩子。'],
+            ],
+          },
+        },
+      ],
+      see: ['article:needs', 'article:health', 'article:draughts', 'article:aim'],
+    },
+    {
       id: 'family',
       name: '家庭与住所',
       lead: '生一个孩子需要{{family.childFood}}份食物。',

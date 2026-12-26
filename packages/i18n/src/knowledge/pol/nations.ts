@@ -12,7 +12,217 @@ export const NATIONS: ArticleGroup = {
           data: 'nations',
         },
       ],
-      see: ['article:exp-work', 'article:exp-combat', 'article:family', 'article:damage'],
+      see: [
+        'article:hunter-hut',
+        'article:rites',
+        'article:bazaar',
+        'article:pyramid',
+        'article:exp-work',
+        'article:exp-combat',
+        'article:family',
+        'article:damage',
+      ],
+    },
+    {
+      id: 'hunter-hut',
+      name: 'Chata myśliwego',
+      lead: 'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, więc mogą grać bez Fermy bydła.',
+      blocks: [
+        { h: 'Jak działa' },
+        {
+          steps: [
+            '[[job:hunter|Myśliwy]] zastawia wnyki i wypatruje śladów {{hut.near}}-{{hut.far}} hexów od chaty.',
+            'Po około {{hut.signsNovice}} próbach trafia na zwierzę, a mistrz już po {{hut.signsMaster}}. Postęp widać w jego oknie.',
+            'Zanosi zdobycz do chaty i robi z niej {{hut.meat}} szt. [[good:meat|Mięsa]] i {{hut.leather}} szt. [[good:leather|Skóry]].',
+          ],
+        },
+        { p: 'Jeśli w okolicy są dzikie zwierzęta, najpierw poluje na nie.' },
+        { h: 'Gdzie ją postawić' },
+        {
+          list: [
+            'Na skraju osady. Próba {{hut.wild}} hexów od budynków liczy się w całości, a tuż obok budynku tylko w {{hut.townSign}}%.',
+            'Gdy osada obrośnie chatę, Myśliwi chodzą dalej i tropią dłużej.',
+            '[[article:work-flag|Flaga robocza]] przenosi tropienie w inne miejsce, ale zdobycz i tak trafia do chaty.',
+            'Na łąkach i śniegu trafiają się jelenie, na pustyni kozy, w górach jedne i drugie.',
+          ],
+        },
+        { h: 'Ilu Myśliwych' },
+        {
+          p: 'W chacie pracuje do {{hut.hunters}} Myśliwych i [[job:carrier|Tragarz]]. Wszystkie chaty dzielą tę samą zwierzynę: każdy kolejny Myśliwy daje mniej, a od {{hut.pastLast}}. nic.',
+        },
+        {
+          table: {
+            head: ['Myśliwi we wszystkich chatach', 'Każdy z nich tropi', 'Razem'],
+            rows: [
+              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
+              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
+              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
+              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
+            ],
+            num: [0, 1, 2],
+          },
+        },
+        { h: 'Doświadczenie' },
+        {
+          p: 'Próba mistrza liczy się o {{hut.skill}}% więcej. Doświadczenie i narzędzie dają też więcej sztuk z jednej zdobyczy.',
+        },
+        { h: 'Pełna chata' },
+        {
+          p: 'Gdy brakuje miejsca na Mięso albo Skórę, Myśliwi noszą je do magazynu. Jeśli i tam nie ma miejsca na jedno z nich, nadmiar przepada. Jeśli nie ma na żadne, polowanie staje.',
+        },
+      ],
+      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
+    },
+    {
+      id: 'rites',
+      name: 'Obrzędy Bizantyjczyków',
+      lead: 'Bizantyjscy Kapłani zamieniają w Świątyni Monety na łaskę. Za łaskę odprawiasz obrzędy, które chronią wojsko albo zwiększają produkcję.',
+      blocks: [
+        { h: 'Jak działa' },
+        {
+          steps: [
+            '[[job:priest|Kapłan]] składa w [[building:work_temple|Świątyni]] ofiarę z [[good:coin|Monety]]. Każda daje {{nation.byzantine.graceCoin}} łaski.',
+            'Łaska ze wszystkich twoich Świątyń trafia do wspólnego zapasu, najwyżej {{nation.byzantine.graceMax}}.',
+            'Gdy wystarczy jej na obrzęd, dostajesz powiadomienie. Obrzęd odprawiasz, kiedy chcesz, przyciskiem w Akcjach.',
+          ],
+        },
+        { h: 'Obrzędy' },
+        {
+          table: {
+            head: ['Obrzęd', 'Działanie', 'Czas'],
+            rows: [
+              [
+                'Boska Opieka',
+                'Każdy żołnierz i bohater, którego masz w chwili obrzędu, może raz przeżyć śmiertelny cios. Zostaje mu {{nation.byzantine.carePct}}% zdrowia',
+                '{{nation.byzantine.careTime}}',
+              ],
+              [
+                'Złoty Wiek',
+                'Każdy cykl w warsztatach daje o {{nation.byzantine.agePct}}% sztuki więcej z tych samych surowców. Nie dotyczy Monet',
+                '{{nation.byzantine.ageTime}}',
+              ],
+            ],
+            foot: 'Oba obrzędy mogą trwać naraz. Ten sam odprawisz znowu dopiero, gdy się skończy. Osoby, na które działa, otacza blask.',
+          },
+        },
+        { h: 'Koszt w łasce' },
+        {
+          table: {
+            head: ['Ludzie w osadzie', 'Boska Opieka', 'Złoty Wiek'],
+            rows: [
+              [20, '{{nation.byzantine.careCost20}}', '{{nation.byzantine.ageCost20}}'],
+              [100, '{{nation.byzantine.careCost100}}', '{{nation.byzantine.ageCost100}}'],
+              [300, '{{nation.byzantine.careCost300}}', '{{nation.byzantine.ageCost300}}'],
+            ],
+            num: [1, 2],
+            foot: 'Koszt rośnie co {{nation.byzantine.riteStep}} osób, coraz wolniej.',
+          },
+        },
+        { h: 'Kapłani' },
+        {
+          list: [
+            'Każdemu Kapłanowi osobno wybierasz w jego panelu, w sekcji Produkcja, czy ma błogosławić żołnierzy, czy zbierać łaskę. Gdy ma robić jedno i drugie, najpierw błogosławi.',
+            'Monety przynoszą do Świątyni jej Kapłani i [[job:carrier|Tragarz]].',
+            'Jak Kapłani leczą żołnierzy: [[article:religion|Religia i świątynia]].',
+          ],
+        },
+      ],
+      see: ['building:work_temple', 'job:priest', 'good:coin', 'article:religion'],
+    },
+    {
+      id: 'bazaar',
+      name: 'Bazar',
+      lead: 'Unikalny budynek Saracenów, narodu kupców. Zamieniasz w nim towary, których masz za dużo, na te, których brakuje.',
+      blocks: [
+        { h: 'Jak działa handel' },
+        {
+          steps: [
+            'W panelu Bazaru wybierasz przy towarach Sprzedaż albo Kupno.',
+            '[[job:carrier|Tragarze]] zwożą z magazynów towary na sprzedaż. [[job:trader|Kupcy]] sprzedają je w rozmowach z ludźmi, a zarobek trafia do wartości handlu.',
+            'Za wartość handlu Kupcy sami kupują wybrane towary, a Tragarze odnoszą je do magazynów.',
+          ],
+        },
+        {
+          p: 'Bazar mieści najwyżej {{market.purse}} wartości handlu. Potem sprzedaż stoi, dopóki Kupcy czegoś nie kupią.',
+        },
+        { h: 'Ceny' },
+        { data: 'market' },
+        {
+          list: [
+            'Kupno kosztuje {{market.buyPct}}% ceny sprzedaży, więc nie zarobisz na odsprzedawaniu.',
+            'Każda sprzedana sztuka obniża cenę towaru, a każda kupiona ją podnosi. Gdy przestajesz nim handlować, cena wraca do zwykłej: po {{market.recovery}} różnica jest około trzy razy mniejsza.',
+            'Kupcy nie sprzedają poniżej {{market.floorPct}}% zwykłej ceny i nie kupują powyżej {{market.ceilingPct}}%. Czekają, aż cena się poprawi.',
+            'Wszystkie twoje Bazary mają wspólne ceny.',
+          ],
+        },
+        { h: 'Jak zarobić najwięcej' },
+        {
+          list: [
+            'Sprzedawaj kilka towarów naraz. Cena każdego spada osobno.',
+            'Postaw Bazar w ruchliwym miejscu. Gdy nikogo nie ma w pobliżu, Kupiec dobija targu sam, ale dużo wolniej.',
+            'Naczynia, Meble, Buty i Pergamin zostaw doświadczonym rzemieślnikom: z tych samych surowców robią więcej sztuk na sprzedaż.',
+          ],
+        },
+        { h: 'Budowa i praca' },
+        {
+          list: [
+            'Do budowy potrzebujesz Kupca oraz [[good:tile|Dachówek]] i [[good:ornament|Marmuru]]. Pracuje w nim do {{market.merchants}} Kupców i {{market.carriers}} Tragarzy.',
+            'Kupiec z Bazaru nie jeździ na [[article:trade|trasy]].',
+            'Bazar nie bierze towaru poniżej [[article:hauling|minimum magazynu]] ani z magazynów udostępnionych przez sojusznika.',
+            'Rozmowa z Kupcem poprawia ludziom [[article:needs|Towarzystwo]]. Tę samą osobę Kupcy zaczepiają najwyżej raz na {{market.customerRest}}.',
+          ],
+        },
+      ],
+      see: ['building:work_bazaar', 'job:trader', 'article:trade', 'article:hauling'],
+    },
+    {
+      id: 'pyramid',
+      name: 'Piramida Seta',
+      lead: 'Ostatni budynek Egipcjan. Przywołuje burzę piaskową, która spowalnia walkę, więc Trucizna i Balsam Leczniczy mają czas zadziałać.',
+      blocks: [
+        { h: 'Jak działa' },
+        {
+          steps: [
+            '[[job:priest|Kapłan]] spala {{storm.oil}} szt. [[good:holy_oil|Oliwy]] i podnosi [[good:wrath_of_set|Gniew Seta]] o {{storm.step}}%. Doświadczony zyskuje z tej samej Oliwy więcej.',
+            'Przy pełnym ładunku klikasz burzę w Akcjach albo w panelu Piramidy.',
+            'Wskazujesz miejsce najwyżej {{storm.near}} hexów od swojego wojownika. Burza zużywa cały ładunek.',
+          ],
+        },
+        { h: 'Co robi burza' },
+        {
+          table: {
+            head: ['Na co działa', 'Skutek'],
+            rows: [
+              ['Chód wojowników', 'o {{storm.walk}}% wolniejszy'],
+              ['Ataki wojowników', 'o {{storm.attack}}% wolniejsze'],
+              [
+                'Strzały, Oszczepy i Toporki',
+                '{{storm.shots}}% leci obok celu, także strzały bohaterów i wież',
+              ],
+              ['Czas', 'rozpędza się {{storm.gather}} s, potem {{storm.seconds}} s wieje z pełną siłą'],
+              [
+                'Zasięg',
+                'pełna siła do {{storm.core}} hexów od środka, dalej słabnie, na {{storm.radius}} hexach zanika',
+              ],
+            ],
+          },
+        },
+        {
+          list: [
+            'Burza spowalnia też twoich wojowników. Cywilów nie spowalnia.',
+            'Kamieni z katapult nie znosi.',
+            'Dwie burze w jednym miejscu nie działają mocniej. Kto wyjdzie z burzy, odzyskuje tempo.',
+          ],
+        },
+        { h: 'Budowa i praca' },
+        {
+          list: [
+            'Możesz mieć tylko jedną Piramidę. Odkrywa ją [[job:druid|Druid]] po {{storm.works}} pracach, a osada musi mieć już pierwszego Kapłana.',
+            'Pracuje w niej {{storm.priests}} Kapłanów i [[job:carrier|Tragarz]]. Gdy ładunek jest pełny, nie spalają Oliwy.',
+          ],
+        },
+      ],
+      see: ['building:work_pyramid', 'job:priest', 'good:holy_oil', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

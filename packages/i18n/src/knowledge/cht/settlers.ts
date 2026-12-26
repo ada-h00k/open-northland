@@ -311,6 +311,134 @@ export const SETTLERS: ArticleGroup = {
       ],
     },
     {
+      id: 'states',
+      name: '居民狀態',
+      lead: '居民面板中，裝備旁的圖示顯示他正受到什麼影響。把滑鼠移到圖示上，可以看到何時結束。',
+      blocks: [
+        { h: '有害' },
+        {
+          table: {
+            head: ['狀態', '效果', '來源'],
+            rows: [
+              [
+                '[[state:frozen|冰凍]]',
+                '無法移動、戰鬥或工作。',
+                '多次受到寒霜攻擊：來自[[good:amulet_frost|寒霜護符]]或地圖設定的敵人',
+              ],
+              [
+                '[[state:stunned|暈眩]]',
+                '無法移動或戰鬥。',
+                '[[good:throwing_axe|飛斧]]，持續{{throwingAxe.stun}}秒；[[good:amulet_crithit|精準護符]]的暴擊，持續{{amulet.stunSeconds}}秒',
+              ],
+              [
+                '[[state:rooted|定身]]',
+                '無法行走，但仍可在原地戰鬥和工作。',
+                '[[good:throwing_axe|飛斧]]，持續{{throwingAxe.root}}秒',
+              ],
+              [
+                '[[state:poisoned|中毒]]',
+                '在{{poison.seconds}}秒內，再失去該次攻擊傷害的{{poison.pct}}%。',
+                '埃及人的[[good:poison|毒藥]]',
+              ],
+              [
+                '[[state:burning|身處火中]]',
+                '每秒最多失去{{groundFire.perSecond}}點生命值，直到離開火焰。',
+                '[[building:catapult_byzantine|拜占庭投石機]]的石彈：地面燃燒{{groundFire.seconds}}秒',
+              ],
+              [
+                '[[state:starving|挨餓中]]',
+                '每秒失去{{health.starvePerSecond}}點生命值，直到吃上東西。',
+                '體力0%：[[article:health|生命與治療]]',
+              ],
+              [
+                '[[state:spent|精疲力竭]]',
+                '攻擊慢{{fatigue.spentAttackPct}}%，命中率降低{{fatigue.spentAimPct}}個百分點，行走也變慢。',
+                '耐力0%：[[article:needs|需求]]',
+              ],
+              [
+                '[[state:weakened|虛弱]]',
+                '攻擊慢{{brew.spentAttackPct}}%，行軍慢{{brew.spentWalkPct}}%。',
+                '[[good:potion_berserker|狂戰士藥劑]]：狂暴結束後持續{{brew.spentSeconds}}秒',
+              ],
+              [
+                '[[state:tired|疲勞]]',
+                '攻擊慢{{fatigue.tiredAttackPct}}%，命中率降低{{fatigue.tiredAimPct}}個百分點，行走也變慢。',
+                '耐力不超過{{need.drivePct}}%：[[article:needs|需求]]',
+              ],
+              ['[[state:chilled|受寒]]', '行走、戰鬥和工作變慢。', '寒霜攻擊，來源與冰凍相同'],
+              [
+                '[[state:sandBlown|身處沙塵暴]]',
+                '行走最多慢{{storm.walk}}%，攻擊最多慢{{storm.attack}}%，箭會偏離目標。',
+                '[[article:pyramid|賽特金字塔]]',
+              ],
+              [
+                '[[state:faithless|信仰耗盡]]',
+                '不製作武器和護甲。',
+                '信仰0%：[[article:religion|信仰與神廟]]',
+              ],
+            ],
+          },
+        },
+        { h: '有益' },
+        {
+          table: {
+            head: ['狀態', '效果', '來源'],
+            rows: [
+              [
+                '[[state:blessed|受到祝福]]',
+                '生命值每秒+{{blessing.health}}，上限{{blessing.ceiling}}。',
+                '祭司在附近跪禱：[[article:religion|信仰與神廟]]',
+              ],
+              ['[[state:cared|神佑]]', '能承受一次致命打擊而不死。', '[[article:rites|拜占庭人的儀式]]'],
+              [
+                '[[state:raging|狂暴]]',
+                '攻擊快{{brew.attackPct}}%，行軍快{{brew.walkPct}}%，受到的傷害減少{{brew.takenPct}}%。',
+                '[[good:potion_berserker|狂戰士藥劑]]，持續{{brew.rageSeconds}}秒',
+              ],
+              [
+                '[[state:agile|敏捷]]',
+                '{{agility.dodgePct}}%的箭和弩箭會插進他腳邊的地裡。',
+                '[[good:potion_agility|敏捷藥水]]，持續{{agility.seconds}}秒',
+              ],
+              [
+                '[[state:hastened|加速]]',
+                '行走最多快{{agility.walkPct}}%。',
+                '[[good:potion_agility|敏捷藥水]]，最初{{agility.hasteSeconds}}秒',
+              ],
+              [
+                '[[state:mending|治療中]]',
+                '生命值每秒+{{balm.perSecond}}，與自然恢復疊加。',
+                '[[good:balm_heal|治療藥膏]]，持續{{balm.seconds}}秒',
+              ],
+              [
+                '[[state:relief|精神振奮]]',
+                '體力和耐力下降減慢{{draught.meadReliefPct}}%。',
+                '[[good:mead|蜂蜜酒]]或[[good:provisions|乾糧]]',
+              ],
+              ['[[state:merry|愉快]]', '社交不會下降。', '[[good:beer|啤酒]]，持續{{draught.beerHold}}'],
+            ],
+          },
+        },
+        { h: '地圖設定' },
+        {
+          table: {
+            head: ['狀態', '效果'],
+            rows: [
+              ['[[state:frostBlows|寒霜攻擊]]', '他的攻擊和射擊會讓目標受寒，多次命中會將其冰凍。'],
+              ['[[state:needsNothing|沒有需求]]', '各項需求條都不變化。'],
+              ['[[state:unharmable|無敵]]', '不會失去生命值。'],
+              ['[[state:slow|減速]]', '行走變慢。'],
+              ['[[state:fast|加速]]', '行走變快。'],
+              ['[[state:noExperience|沒有經驗]]', '工作和戰鬥都不會獲得經驗。'],
+              ['[[state:shoesLast|不會磨損的鞋]]', '鞋子不會磨損。'],
+              ['[[state:ageless|不會長大]]', '一直是孩子。'],
+            ],
+          },
+        },
+      ],
+      see: ['article:needs', 'article:health', 'article:draughts', 'article:aim'],
+    },
+    {
       id: 'family',
       name: '家庭與住所',
       lead: '生一個孩子需要{{family.childFood}}份食物。',

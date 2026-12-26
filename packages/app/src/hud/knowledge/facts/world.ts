@@ -1,5 +1,5 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
-import { JOB_ARMORER, JOB_HUNTER } from '@open-northland/content/catalog/jobs';
+import { JOB_ARMORER, JOB_HUNTER, JOB_SMITH } from '@open-northland/content/catalog/jobs';
 import { type GoodQuantity, ROAD_RESISTANCE } from '@open-northland/data';
 import { DEFAULT_NODE_ROUGHNESS, ECONOMY_WINDOW_TICKS, systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
@@ -263,7 +263,7 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'notice.idleSeconds': whole(seconds(IDLE_SWEEPS_BEFORE_MESSAGE * SNAPSHOT_SWEEP_INTERVAL_TICKS)),
   'match.graceSeconds': whole(seconds(systems.MATCH_DEATH_GRACE_TICKS)),
   'match.scoreEconomyMinutes': whole(minutes(ECONOMY_WINDOW_TICKS)),
-  'piety.lowPct': whole((base) => pietyCost(base, 'bow_short', JOB_ARMORER)),
+  'piety.lowPct': whole((base) => pietyCost(base, 'spear_iron', JOB_SMITH)),
   'piety.highPct': whole((base) => pietyCost(base, 'bow_long', JOB_ARMORER)),
   'notice.storageFullSeconds': whole(seconds(STORAGE_FULL_GRACE_TICKS)),
 };

@@ -488,54 +488,6 @@ export const WORLD: ArticleGroup = {
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },
     {
-      id: 'hunter-hut',
-      name: '猎人小屋',
-      lead: '法兰克人独有的建筑。他们曾是出色的猎人，小屋为他们提供无穷无尽的猎物，因此不建畜牧场也能玩。',
-      blocks: [
-        { h: '运作方式' },
-        {
-          steps: [
-            '[[job:hunter|猎人]]在离小屋{{hut.near}}-{{hut.far}}格的地方布设套索、寻找足迹。',
-            '大约尝试{{hut.signsNovice}}次后遇到一只猎物，大师只需{{hut.signsMaster}}次。进度显示在他的窗口中。',
-            '他把猎物搬回小屋，处理成{{hut.meat}}份[[good:meat|肉]]和{{hut.leather}}份[[good:leather|皮革]]。',
-          ],
-        },
-        { p: '附近有野生动物时，他会先去猎取它们。' },
-        { h: '建在哪里' },
-        {
-          list: [
-            '建在定居点边缘。离建筑{{hut.wild}}格的尝试全额计算，紧挨建筑时只算{{hut.townSign}}%。',
-            '定居点在小屋周围扩展后，猎人要走得更远，追踪得更久。',
-            '[[article:work-flag|工作旗帜]]可以把追踪移到别处，但猎物仍会搬回小屋。',
-            '草地和雪地有鹿，沙漠有山羊，山地两者都有。',
-          ],
-        },
-        { h: '多少名猎人' },
-        {
-          p: '小屋里最多有{{hut.hunters}}名猎人和一名[[job:carrier|搬运工]]。所有小屋共享同一批猎物：每多一名猎人，增加的就更少，从第{{hut.pastLast}}名起不再增加。',
-        },
-        {
-          table: {
-            head: ['所有小屋的猎人', '每人追踪', '合计'],
-            rows: [
-              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
-              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
-              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
-              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
-            ],
-            num: [0, 1, 2],
-          },
-        },
-        { h: '经验' },
-        { p: '大师的每次尝试多算{{hut.skill}}%。经验和工具还能让每只猎物产出更多。' },
-        { h: '小屋已满' },
-        {
-          p: '放不下肉或皮革时，猎人会把它们搬到仓库。如果仓库也放不下其中一种，多出的部分会丢失。两种都放不下时，狩猎停止。',
-        },
-      ],
-      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
-    },
-    {
       id: 'livestock',
       name: '畜牧',
       lead: '某种牲畜正好有{{livestock.pair}}头成年时，畜牧师才繁殖。多出第三头时，他先把它宰了。',
@@ -637,12 +589,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:armorer|武器匠]]',
-                '[[good:bow_short|短弓]]、[[good:spear_wooden|木矛]]',
-                '[[good:bow_long|长弓]]、[[good:crossbow|弩]]',
+                '-',
+                '[[good:spear_wooden|木矛]]、[[good:bow_short|短弓]]、[[good:bow_long|长弓]]、[[good:crossbow|弩]]',
               ],
               [
                 '[[job:smith|铁匠]]',
-                '[[good:spear_iron|铁矛]]、[[good:sword_short|短剑]]',
+                '[[good:spear_iron|铁矛]]、[[good:sword_short|短剑]]、[[good:javelin|标枪]]、[[good:throwing_axe|飞斧]]',
                 '[[good:sword_long|长剑]]、[[good:armor_chain|锁甲]]、[[good:armor_plate|板甲]]',
               ],
               ['[[job:sewer|裁缝]]', '[[good:armor_wool|布甲]]、[[good:armor_leather|皮甲]]', '-'],
@@ -707,34 +659,7 @@ export const WORLD: ArticleGroup = {
           p: '神庙的油由自己的祭司和搬运工送来，[[job:trader|商人]]也能送油。新建的神庙自带建造费用里的那份油。你可以在神庙面板里熄灭圣火：在你重新点燃之前，祭司不会取油。经验丰富的[[job:druid|德鲁伊]]可以成为祭司，第一位祭司会解锁神庙。',
         },
         {
-          h: '拜占庭人的仪式',
-        },
-        {
-          p: '拜占庭神庙的祭司献上[[good:coin|金币]]来积攒恩典，金币由他们自己和搬运工送来。每枚金币可得 {{nation.byzantine.graceCoin}} 恩典。你的所有神庙共用一份储备，最多 {{nation.byzantine.graceMax}}。可以在每名祭司自己的面板里，在“生产”中选择他祝福士兵还是积攒恩典。如果两样都做，则先祝福。你可以随时用恩典举行仪式：使用“行动”里的按钮。受仪式影响的人身边会有光晕。',
-        },
-        {
-          table: {
-            head: ['仪式', '效果'],
-            rows: [
-              [
-                '神佑',
-                '在 {{nation.byzantine.careTime}} 内，你在地图上的每名士兵和英雄都能承受一次致命打击而不死，并保留 {{nation.byzantine.carePct}}% 生命值',
-              ],
-              [
-                '黄金时代',
-                '在 {{nation.byzantine.ageTime}} 内，作坊用同样的原料多产出基础产量的 {{nation.byzantine.agePct}}%。金币除外',
-              ],
-              [
-                '神佑的费用',
-                '聚落有 20 人时为 {{nation.byzantine.careCost20}}，100 人时为 {{nation.byzantine.careCost100}}，300 人时为 {{nation.byzantine.careCost300}}',
-              ],
-              [
-                '黄金时代的费用',
-                '聚落有 20 人时为 {{nation.byzantine.ageCost20}}，100 人时为 {{nation.byzantine.ageCost100}}，300 人时为 {{nation.byzantine.ageCost300}}',
-              ],
-            ],
-            foot: '每增加 {{nation.byzantine.riteStep}} 人费用就上升，但越来越慢。两种仪式可以同时生效，但同一种仪式要等结束后才能再次举行。',
-          },
+          p: '拜占庭祭司还能积攒恩典：[[article:rites|拜占庭人的仪式]]。',
         },
       ],
       see: [
@@ -743,7 +668,7 @@ export const WORLD: ArticleGroup = {
         'building:work_temple',
         'job:priest',
         'good:holy_oil',
-        'good:coin',
+        'article:rites',
       ],
     },
     {

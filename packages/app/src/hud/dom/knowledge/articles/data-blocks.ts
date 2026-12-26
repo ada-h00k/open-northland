@@ -25,7 +25,7 @@ import { cadenceText, rangeText, requirementText } from '../../../knowledge/entr
 import { formatFactNumber, lessonSeconds } from '../../../knowledge/facts/reader.js';
 import { mostShared } from '../../../knowledge/nation-differences/model.js';
 import { nationsBlock } from '../nations/comparison.js';
-import { goLink, goodCell, plainTable } from './blocks.js';
+import { goLink, goodCell, NO_VALUE, plainTable } from './blocks.js';
 import { checkbox } from './calculator/controls.js';
 
 const SECONDS_DIGITS = 1;
@@ -272,9 +272,33 @@ function homes(context: KnowledgeContext): HTMLElement {
         b.furnishedFamilies > 0
           ? formatMessage(copy.homeFurnishedExtra, { count: b.furnishedFamilies })
           : '-',
-        b.stock[0]?.capacity ?? '-',
-        buildingHitpoints(b, context.tribe()) ?? '-',
+        b.stock[0]?.capacity ?? NO_VALUE,
+        buildingHitpoints(b, context.tribe()) ?? NO_VALUE,
       ]),
+  );
+}
+
+/** What a bazaar at rest pays for a unit and asks for one, and how fast sales wear the price down. */
+function market(context: KnowledgeContext): HTMLElement {
+  const { base } = context;
+  const copy = messages().knowledge.mechanics;
+  const rules = base.buildings.find((house) => house.row.market !== undefined)?.row.market;
+  if (rules === undefined) return element('div', 'kn-block');
+  return plainTable(
+    [copy.marketGood, copy.marketSale, copy.marketPurchase, copy.marketDepth],
+    rules.goods.flatMap((row) => {
+      const good = base.goodByType.get(row.goodType);
+      if (good === undefined) return [];
+      return [
+        [
+          goodCell(context, good.id),
+          row.sellable ? systems.marketSellPrice(row, 0) : NO_VALUE,
+          systems.marketBuyPrice(rules, row, 0),
+          row.sellable ? row.depth : NO_VALUE,
+        ],
+      ];
+    }),
+    copy.marketFoot,
   );
 }
 
@@ -313,6 +337,7 @@ const DATA_BLOCKS: Readonly<Record<ArticleDataBlock, (context: KnowledgeContext)
   experience,
   homes,
   jobs,
+  market,
   matrix,
   nations: nationsBlock,
 };

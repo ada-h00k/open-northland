@@ -237,7 +237,7 @@ export const MILITARY: ArticleGroup = {
             '打偏的箭可能伤到落点处的其他敌人。',
             '箭不会伤到己方、盟友和中立单位。',
             '弓手会瞄准行走敌人的前方，而建筑射向敌人射击瞬间所在的位置。',
-            '[[article:sandstorm|沙尘暴]]会吹偏一部分箭，百发百中的射手也不例外。',
+            '[[article:pyramid|沙尘暴]]会吹偏一部分箭，百发百中的射手也不例外。',
           ],
         },
         {
@@ -773,7 +773,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           tribes: ['byzantine'],
-          p: '拜占庭人改建[[building:catapult_byzantine|拜占庭投石机]]。它多花{{catapultByzantine.greekFire}}份[[good:greek_fire|希腊火]]，行驶快{{catapultByzantine.fasterPct}}%，石弹伤害高{{catapultByzantine.strongerPct}}%，射击间隔不变，但发射燃烧的石弹：石弹落地处会燃起持续{{groundFire.seconds}}秒的火焰，伤害站在其中的所有人。',
+          p: '拜占庭人改建[[building:catapult_byzantine|拜占庭投石机]]。它多花{{catapultByzantine.greekFire}}份[[good:greek_fire|希腊火]]，行驶快{{catapultByzantine.fasterPct}}%，石弹伤害高{{catapultByzantine.strongerPct}}%，射击间隔不变，但发射燃烧的石弹：石弹落地处会燃起持续{{groundFire.seconds}}秒的火焰。站在火里的人，包括你自己的人，每秒最多失去{{groundFire.perSecond}}点生命值，穿护甲时会少一些。',
         },
         {
           h: '石弹',
@@ -881,37 +881,6 @@ export const MILITARY: ArticleGroup = {
         },
       ],
       see: ['article:vehicles', 'article:walls', 'article:aim', 'article:exp-combat', 'building:catapult'],
-    },
-    {
-      id: 'sandstorm',
-      name: '沙尘暴',
-      lead: '祭司为赛特金字塔充满能量后，埃及人就能召唤沙尘暴。它会拖长战斗，让毒药和治疗药膏有时间起效。',
-      blocks: [
-        {
-          h: '赛特金字塔',
-        },
-        {
-          list: [
-            '[[building:work_pyramid|赛特金字塔]]是埃及人的最后一座建筑，每位玩家只能拥有一座。一位[[job:druid|德鲁伊]]完成{{storm.works}}次工作，并且有了第一位[[job:priest|祭司]]后，它就会解锁。',
-            '里面有{{storm.priests}}名祭司和一名搬运工工作。祭司每次燃烧{{storm.oil}}份[[good:holy_oil|油]]，让[[good:wrath_of_set|赛特之怒]]增加{{storm.step}}%。经验越丰富的祭司，用同样的油得到的越多。',
-            '充满后，祭司不再燃烧油。',
-          ],
-        },
-        {
-          h: '沙尘暴',
-        },
-        {
-          list: [
-            '充满后，可用“行动”中的按钮或金字塔面板召唤，再点击地图。它的中心距我方战士不能超过{{storm.near}}格。召唤会耗尽全部充能。',
-            '沙尘暴先用{{storm.gather}}秒积蓄力量：起初几乎没有影响，随后越来越强。之后全力肆虐{{storm.seconds}}秒。',
-            '范围内的每名战士（包括我方）行走慢{{storm.walk}}%，攻击慢{{storm.attack}}%。距中心{{storm.core}}格以内效果最强，再往外逐渐减弱，到{{storm.radius}}格处消失。平民不受影响。',
-            '从沙尘暴中射出、穿过它或射向它的箭、标枪和飞斧，有{{storm.shots}}%会被风吹偏，英雄和塔楼的也不例外。边缘处较少。投石车的石弹不受影响。',
-            '重叠的沙尘暴不会叠加。离开沙尘暴的战士会恢复速度。',
-            '在设置中关闭天气后，沙尘暴仍会以较简单的形式显示。',
-          ],
-        },
-      ],
-      see: ['building:work_pyramid', 'job:priest', 'good:poison', 'good:balm_heal'],
     },
   ],
 };

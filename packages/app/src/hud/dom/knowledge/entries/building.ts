@@ -5,7 +5,6 @@ import { systems } from '@open-northland/sim';
 import { button } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
-import { fillTokens } from '../../../knowledge/articles.js';
 import { buildingHitpoints, nationMakes } from '../../../knowledge/base.js';
 import { materialBuildings, totalCost } from '../../../knowledge/build-cost.js';
 import {
@@ -21,7 +20,7 @@ import {
   techSize,
 } from '../../../knowledge/entry-blocks.js';
 import { stepsText, wholeText } from '../../../knowledge/entry-format.js';
-import { factText } from '../../../knowledge/facts/index.js';
+import { houseMechanic } from '../../../knowledge/nation-mechanics.js';
 import { nationHasGood } from '../../../knowledge/nations.js';
 import { recipeTable } from './good.js';
 import {
@@ -33,6 +32,7 @@ import {
   type EntryBlock,
   entryPage,
   factList,
+  filledFacts,
   fold,
   foot,
   goodLink,
@@ -285,11 +285,6 @@ function healthBlock(context: KnowledgeContext, building: KnowledgeBuilding): En
   };
 }
 
-/** `template` with its `{{fact}}` tokens filled from the knowledge base. */
-function filledFacts(context: KnowledgeContext, template: string): string {
-  return fillTokens(template, (name) => factText(name, context.base));
-}
-
 /** What a barracks does for soldiers who pay it a coin: who drills, how to order it, what a term costs
  *  and lasts, how many drill at once, what a term gives, and the limit. */
 function coinDrillBlock(context: KnowledgeContext): EntryBlock {
@@ -342,6 +337,7 @@ export function renderBuilding(context: KnowledgeContext, building: KnowledgeBui
   const levels = levelChain(context.base, building).length > 1;
   const teaches = systems.isSchoolType(building.row) || systems.isBarracksType(building.row);
   const blessing = building.row.prayerSite === PRAYER_SITE.temple;
+  const mechanic = houseMechanic(context.base, building, context.tribe());
   const coinDrill =
     systems.isBarracksType(building.row) && systems.drillCoinGood(context.base.content) !== undefined;
   const render = (block: BuildingBlock): EntryBlock | null => {
@@ -371,11 +367,10 @@ export function renderBuilding(context: KnowledgeContext, building: KnowledgeBui
       case 'health':
         return healthBlock(context, building);
       case 'links':
-        return articleLinks(
-          context,
-          { kind: 'building', id: building.id },
-          building.row.game === undefined ? [] : ['hunter-hut'],
-        );
+        return articleLinks(context, { kind: 'building', id: building.id }, [
+          ...(mechanic === null ? [] : [mechanic]),
+          ...(blessing ? (['religion'] as const) : []),
+        ]);
       case 'origin':
         return originBlock(building.help);
     }

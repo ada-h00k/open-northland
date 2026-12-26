@@ -108,6 +108,10 @@
   vertical-align: middle;
   margin-right: 3px;
 }
+.on-hud .kn-article .kn-state .on-glyph {
+  margin: -5px 6px -5px 0;
+  vertical-align: middle;
+}
 /* Fixed columns: a long cell wraps, so a table never pushes the page sideways. */
 .kn-article .kn-table {
   border-collapse: collapse;

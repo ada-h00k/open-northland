@@ -40,6 +40,11 @@
   letter-spacing: 0.09em;
   color: var(--paper-warn);
 }
+.on-hud .kn-nation-how {
+  margin-left: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
 .on-hud .kn-nations--page {
   max-width: 760px;
 }

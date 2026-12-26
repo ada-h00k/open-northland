@@ -13,7 +13,7 @@ import { node } from '../entries/parts.js';
 import { goodEffects } from './effects.js';
 import { houseFold } from './houses.js';
 import { nationDomains } from './page.js';
-import { entryLink, groupRow, ruleRows, tableOf, valueCell } from './table.js';
+import { entryLink, groupRow, mechanicLink, ruleRows, tableOf, valueCell } from './table.js';
 
 const HAS = '✓';
 
@@ -45,7 +45,7 @@ function uniqueRows(context: KnowledgeContext, columns: number): readonly HTMLEl
     const link = entryLink(context, ref);
     const good = ref.kind === 'good' ? base.goodById.get(ref.id) : undefined;
     if (link !== null && good !== undefined) setReadout(link, link.textContent, goodEffects(base, good));
-    const name = node('th', '', link);
+    const name = node('th', '', link, mechanicLink(context, ref));
     name.scope = 'row';
     return node(
       'tr',

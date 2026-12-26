@@ -556,56 +556,6 @@ export const WORLD: ArticleGroup = {
       see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
     },
     {
-      id: 'hunter-hut',
-      name: 'Jagdhütte',
-      lead: 'Ein Gebäude, das nur die Franken haben. Sie waren hervorragende Jäger, und es liefert ihnen endlos Wild, sie kommen also ohne Viehzüchterei aus.',
-      blocks: [
-        { h: 'So funktioniert sie' },
-        {
-          steps: [
-            'Ein [[job:hunter|Jäger]] legt {{hut.near}}-{{hut.far}} Hexfelder von der Hütte Schlingen aus und sucht Fährten.',
-            'Nach etwa {{hut.signsNovice}} Versuchen stößt er auf ein Tier, ein Meister schon nach {{hut.signsMaster}}. Den Fortschritt zeigt sein Fenster.',
-            'Er trägt die Beute zur Hütte und macht daraus {{hut.meat}} [[good:meat|Fleisch]] und {{hut.leather}} [[good:leather|Leder]].',
-          ],
-        },
-        { p: 'Gibt es in der Nähe wilde Tiere, jagt er zuerst diese.' },
-        { h: 'Wohin damit' },
-        {
-          list: [
-            'An den Rand der Siedlung. Ein Versuch {{hut.wild}} Hexfelder von Gebäuden entfernt zählt voll, direkt neben einem Gebäude nur zu {{hut.townSign}} %.',
-            'Wächst die Siedlung um die Hütte herum, gehen die Jäger weiter und suchen länger.',
-            'Eine [[article:work-flag|Arbeitsfahne]] verlegt die Suche woandershin, die Beute kommt trotzdem zur Hütte.',
-            'Auf Wiesen und im Schnee gibt es Hirsche, in der Wüste Ziegen, im Gebirge beide.',
-          ],
-        },
-        { h: 'Wie viele Jäger' },
-        {
-          p: 'In der Hütte arbeiten bis zu {{hut.hunters}} Jäger und ein [[job:carrier|Träger]]. Alle Hütten teilen sich dasselbe Wild: Jeder weitere Jäger bringt weniger dazu, ab dem {{hut.pastLast}}. nichts mehr.',
-        },
-        {
-          table: {
-            head: ['Jäger in allen Hütten', 'Jeder von ihnen findet', 'Zusammen'],
-            rows: [
-              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
-              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
-              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
-              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
-            ],
-            num: [0, 1, 2],
-          },
-        },
-        { h: 'Erfahrung' },
-        {
-          p: 'Der Versuch eines Meisters zählt {{hut.skill}} % mehr. Erfahrung und Werkzeug bringen auch mehr Stücke aus einer Beute.',
-        },
-        { h: 'Volle Hütte' },
-        {
-          p: 'Fehlt der Platz für Fleisch oder Leder, tragen die Jäger es in ein Lager. Ist auch dort für eines davon kein Platz, geht der Überschuss verloren. Ist für beides keiner, ruht die Jagd.',
-        },
-      ],
-      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
-    },
-    {
       id: 'livestock',
       name: 'Viehzucht',
       lead: 'Der Viehzüchter züchtet nur, wenn er genau {{livestock.pair}} erwachsene Tiere einer Art hat. Ein drittes schlachtet er zuerst.',
@@ -711,12 +661,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '[[job:armorer|Waffenbauer]]',
-                '[[good:bow_short|Kurzbogen]], [[good:spear_wooden|Holzspeer]]',
-                '[[good:bow_long|Langbogen]], [[good:crossbow|Armbrust]]',
+                '-',
+                '[[good:spear_wooden|Holzspeer]], [[good:bow_short|Kurzbogen]], [[good:bow_long|Langbogen]], [[good:crossbow|Armbrust]]',
               ],
               [
                 '[[job:smith|Schmied]]',
-                '[[good:spear_iron|Eisenspeer]], [[good:sword_short|Kurzschwert]]',
+                '[[good:spear_iron|Eisenspeer]], [[good:sword_short|Kurzschwert]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]]',
                 '[[good:sword_long|Langschwert]], [[good:armor_chain|Kettenhemd]], [[good:armor_plate|Plattenrüstung]]',
               ],
               [
@@ -794,34 +744,7 @@ export const WORLD: ArticleGroup = {
           p: 'Das Öl bringen die Priester und der Träger des Tempels selbst, auch ein [[job:trader|Händler]] kann es bringen. Ein neuer Tempel beginnt mit dem Öl aus seinen Baukosten. Du kannst das Feuer im Fenster des Tempels löschen: Die Priester nehmen dann kein Öl, bis du es wieder entzündest. Ein erfahrener [[job:druid|Druide]] kann Priester werden, und der erste Priester schaltet den Tempel frei.',
         },
         {
-          h: 'Riten der Byzantiner',
-        },
-        {
-          p: 'Die Priester eines byzantinischen Tempels opfern [[good:coin|Münzen]], die sie und der Träger bringen, und sammeln Gnade. Jede Münze gibt {{nation.byzantine.graceCoin}} Gnade, und der Vorrat, einer für alle deine Tempel, fasst {{nation.byzantine.graceMax}}. Für jeden Priester wählst du in seinem Fenster unter Produktion, ob er Soldaten segnet oder Gnade sammelt. Soll er beides tun, segnet er zuerst. Mit Gnade bezahlst du die Riten, die du abhältst, wann du willst: mit den Schaltflächen unter Aktionen. Wen sie betreffen, den umgibt ein Schein.',
-        },
-        {
-          table: {
-            head: ['Ritus', 'Wirkung'],
-            rows: [
-              [
-                'Göttliche Obhut',
-                'Für {{nation.byzantine.careTime}} kann jeder deiner Soldaten und Helden auf der Karte einen tödlichen Hieb überleben. Ihm bleiben {{nation.byzantine.carePct}}% Gesundheit',
-              ],
-              [
-                'Goldenes Zeitalter',
-                'Für {{nation.byzantine.ageTime}} geben Werkstätten {{nation.byzantine.agePct}}% ihrer Grundproduktion mehr aus denselben Rohstoffen. Münzen sind ausgenommen',
-              ],
-              [
-                'Kosten der Göttlichen Obhut',
-                '{{nation.byzantine.careCost20}} bei 20 Menschen in der Siedlung, {{nation.byzantine.careCost100}} bei 100, {{nation.byzantine.careCost300}} bei 300',
-              ],
-              [
-                'Kosten des Goldenen Zeitalters',
-                '{{nation.byzantine.ageCost20}} bei 20 Menschen in der Siedlung, {{nation.byzantine.ageCost100}} bei 100, {{nation.byzantine.ageCost300}} bei 300',
-              ],
-            ],
-            foot: 'Die Kosten steigen mit je {{nation.byzantine.riteStep}} Menschen, immer langsamer. Beide Riten können gleichzeitig wirken, denselben kannst du aber erst wieder abhalten, wenn er endet.',
-          },
+          p: 'Byzantinische Priester können auch Gnade sammeln: [[article:rites|Riten der Byzantiner]].',
         },
       ],
       see: [
@@ -830,7 +753,7 @@ export const WORLD: ArticleGroup = {
         'building:work_temple',
         'job:priest',
         'good:holy_oil',
-        'good:coin',
+        'article:rites',
       ],
     },
     {
