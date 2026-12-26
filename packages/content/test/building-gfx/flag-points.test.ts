@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { lookSignAnchors } from '../../src/building-gfx/flag-points.js';
+import { firingPostLookup, lookSignAnchors } from '../../src/building-gfx/flag-points.js';
 import type { LookSource } from '../../src/building-gfx/look-art.js';
-import { GARRISON_FINIALS, PLACED_GARRISON_MASTS } from '../../src/catalog/building-tweaks.js';
+import {
+  GARRISON_FINIALS,
+  PLACED_GARRISON_MASTS,
+  TOWER_FIRING_POSTS,
+} from '../../src/catalog/building-tweaks.js';
 import type { ContentIr } from '../../src/ir/rows.js';
 
 const WONDERS = 5;
@@ -55,12 +59,34 @@ describe('lookSignAnchors', () => {
     const masts = lookSignAnchors({ buildingSoldierFlagPoints: [authored] }, [tower(SARACEN), tower(VIKING)]);
     expect(masts(0, 0).mastPoint).toEqual({
       ...PLACED_GARRISON_MASTS.get(SARACEN_TOWER),
-      replaces: GARRISON_FINIALS.get(SARACEN_TOWER),
+      replaces: GARRISON_FINIALS.get(SARACEN_TOWER)?.[0],
     });
     expect(masts(1, 0).mastPoint).toEqual({
       x: authored.x,
       y: authored.y,
-      replaces: GARRISON_FINIALS.get(SARACEN_TOWER),
+      replaces: GARRISON_FINIALS.get(SARACEN_TOWER)?.[0],
     });
+  });
+
+  it("measures each level's own body of a tower whose levels draw different ones", () => {
+    const FRANK = 2;
+    const [WATCHTOWER, STONE_TOWER] = [40, 41];
+    const record = { tribeId: FRANK, editName: 'frank tower open_northland' };
+    const mast = { tribeId: FRANK, x: -6, y: -285, editName: record.editName };
+    const looks = [
+      { typeId: WATCHTOWER, record, stageLevels: [0], level: 0 },
+      { typeId: STONE_TOWER, record, stageLevels: [1], level: 1 },
+    ];
+    const ir = {
+      buildingSoldierFlagPoints: [
+        { ...mast, typeId: WATCHTOWER, level: 0 },
+        { ...mast, typeId: STONE_TOWER, level: 1 },
+      ],
+    };
+    const masts = lookSignAnchors(ir, looks);
+    expect(masts(0, 0).mastPoint?.replaces).toBeUndefined();
+    expect(masts(1, 1).mastPoint?.replaces).toEqual(GARRISON_FINIALS.get('frank tower')?.[0]);
+    const posts = firingPostLookup(looks);
+    expect([posts(0), posts(1)]).toEqual(TOWER_FIRING_POSTS.get(record.editName));
   });
 });

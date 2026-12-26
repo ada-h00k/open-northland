@@ -1,5 +1,6 @@
 import type { ErasedRegion, FiringPostLookup } from '@open-northland/render';
 import {
+  atLevel,
   GARRISON_FINIALS,
   PLACED_GARRISON_MASTS,
   type PlacedGarrisonMast,
@@ -57,11 +58,12 @@ export function lookSignAnchors(
     const flags = ofRecord(ir?.buildingFlagPoints);
     const masts = ofRecord(ir?.buildingSoldierFlagPoints);
     const placed = PLACED_GARRISON_MASTS.get(source.record.editName);
-    const replaces = GARRISON_FINIALS.get(source.record.editName);
+    const finials = GARRISON_FINIALS.get(source.record.editName);
     return source.stageLevels.map((level): BuildingSignAnchors => {
       const flagPoint = pointAt(flags, level);
       const mast: MastRow | undefined =
         pointAt(masts, level) ?? (placed === undefined ? undefined : { ...placed, level });
+      const replaces = atLevel(finials, level);
       return {
         ...(flagPoint !== undefined ? { flagPoint: { x: flagPoint.x, y: flagPoint.y } } : {}),
         ...(mast !== undefined
@@ -110,8 +112,9 @@ function topPoint<T extends MastRow>(rows: readonly T[]): T | undefined {
 /** The firing post of each look whose record `TOWER_FIRING_POSTS` measures; any other building keeps
  *  the renderer's default post. */
 export function firingPostLookup(sources: readonly (LookSource | undefined)[]): FiringPostLookup {
-  const posts = sources.map((source) =>
-    source === undefined ? undefined : TOWER_FIRING_POSTS.get(source.record.editName),
-  );
+  const posts = sources.map((source) => {
+    if (source === undefined) return undefined;
+    return atLevel(TOWER_FIRING_POSTS.get(source.record.editName), source.stageLevels[0] ?? 0);
+  });
   return (look) => posts[look];
 }
