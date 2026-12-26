@@ -451,6 +451,21 @@ describe('building sets', () => {
     expect(parseBuildingSets(d, lowerChain).buildingLooks.map((look) => look.typeId)).not.toContain(HOME_1);
   });
 
+  it('keeps the stages of a look whose set ends below the upgrade of its type', () => {
+    const staged = {
+      ...SOURCES,
+      tribes: [tribe(VIKING, 'viking', [HOME_0, TEMPLE, WALL]), tribe(WERESNAKE, 'weresnake', [])],
+      buildingBobs: [
+        ...SOURCES.buildingBobs.filter((row) => row.typeId !== HOME_1),
+        { tribeId: VIKING, editName: 'viking home', level: 1, typeId: HOME_0 },
+      ],
+    };
+    const d = doc();
+    vikingLooks(d).splice(1, 1);
+    const home = parseBuildingSets(d, staged).buildingLooks.find((look) => look.typeId === HOME_0);
+    expect(home?.stageLevels).toEqual([0, 1]);
+  });
+
   it('refuses a tribe whose sets offer a type it may build only on maps, or not at all', () => {
     // The wall comes from the set every nation shares; moving it into a nation's set breaks that.
     expect(

@@ -85,6 +85,7 @@ export const chtContent = {
     work_smithy_01: '二級鐵匠鋪',
     work_smithy_02: '三級鐵匠鋪',
     work_coin_mint: '鑄幣廠',
+    work_coin_mint_01: '二級鑄幣廠',
     work_herb_hut: '草藥屋',
     work_druid_00: '一級鍊金小屋',
     work_druid_01: '二級鍊金小屋',

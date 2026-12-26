@@ -85,6 +85,7 @@ export const enContent = {
     work_smithy_01: 'Smithy 2',
     work_smithy_02: 'Smithy 3',
     work_coin_mint: 'Coin Mint',
+    work_coin_mint_01: 'Coin Mint 2',
     work_herb_hut: 'Herb Hut',
     work_druid_00: "Alchemist's Hut 1",
     work_druid_01: "Alchemist's Hut 2",

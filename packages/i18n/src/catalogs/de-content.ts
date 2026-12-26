@@ -85,6 +85,7 @@ export const deContent = {
     work_smithy_01: 'Schmiede (Stufe 2)',
     work_smithy_02: 'Schmiede 3',
     work_coin_mint: 'Münzpräge',
+    work_coin_mint_01: 'Münzpräge 2',
     work_herb_hut: 'Kräuterhütte',
     work_druid_00: 'Alchemistenhütte (Stufe 1)',
     work_druid_01: 'Alchemistenhütte (Stufe 2)',

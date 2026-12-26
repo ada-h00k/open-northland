@@ -164,7 +164,7 @@ export const BUILDING_LANES: readonly Lane[] = [
         t('work_temple'),
         t('work_drying_house'),
       ),
-      t('work_coin_mint'),
+      t('work_coin_mint', t('work_coin_mint_01')),
     ],
   },
   {

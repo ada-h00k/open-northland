@@ -85,6 +85,7 @@ export const plContent = {
     work_smithy_01: 'Kuźnia (poziom 2)',
     work_smithy_02: 'Kuźnia 3',
     work_coin_mint: 'Mennica',
+    work_coin_mint_01: 'Mennica 2',
     work_herb_hut: 'Chatka zielarza',
     work_druid_00: 'Chatka alchemika (poziom 1)',
     work_druid_01: 'Chatka alchemika (poziom 2)',

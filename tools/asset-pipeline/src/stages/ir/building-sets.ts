@@ -243,21 +243,23 @@ function checkUpgradesStayInSet(
   }
 }
 
-/** A staged look draws one type at several record levels, which a type on an upgrade chain spreads over
- *  the chain's types instead. */
+/** A staged look draws one type at several record levels, which a type its set upgrades from or to another
+ *  type spreads over those types instead. A set without the other type leaves the type unchained there. */
 function checkStagedLooksUnchained(
   looks: readonly BuildingLook[],
   sources: BuildingSetSources,
   slugOf: (typeId: number) => string,
   fail: (why: string) => never,
 ): void {
-  const chained = new Set(
-    sources.buildings.flatMap((b) => (b.upgradeTarget === undefined ? [] : [b.typeId, b.upgradeTarget])),
-  );
+  const typesOfSet = new Set(looks.map((look) => key(look.set, look.typeId)));
   for (const look of looks) {
-    if (look.stageLevels.length > 1 && chained.has(look.typeId)) {
-      fail(`"${look.set}/${slugOf(look.typeId)}" has stages, but its type is on an upgrade chain`);
-    }
+    if (look.stageLevels.length <= 1) continue;
+    const chained = sources.buildings.some(({ typeId, upgradeTarget }) => {
+      if (upgradeTarget === undefined) return false;
+      const link = [typeId, upgradeTarget];
+      return link.includes(look.typeId) && link.every((type) => typesOfSet.has(key(look.set, type)));
+    });
+    if (chained) fail(`"${look.set}/${slugOf(look.typeId)}" has stages, but its type is on an upgrade chain`);
   }
 }
 

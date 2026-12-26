@@ -85,6 +85,7 @@ export const ruContent = {
     work_smithy_01: 'Кузница (уровень 2)',
     work_smithy_02: 'Кузница 3',
     work_coin_mint: 'Монетный двор',
+    work_coin_mint_01: 'Монетный двор 2',
     work_herb_hut: 'Хижина травника',
     work_druid_00: 'Хижина алхимика (уровень 1)',
     work_druid_01: 'Хижина алхимика (уровень 2)',

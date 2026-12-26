@@ -85,6 +85,7 @@ export const itContent = {
     work_smithy_01: 'Fucina 2',
     work_smithy_02: 'Fucina 3',
     work_coin_mint: 'Zecca',
+    work_coin_mint_01: 'Zecca 2',
     work_herb_hut: 'Capanna delle erbe',
     work_druid_00: "Capanna dell'alchimista 1",
     work_druid_01: "Capanna dell'alchimista 2",

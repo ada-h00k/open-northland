@@ -85,6 +85,7 @@ export const chsContent = {
     work_smithy_01: '二级铁匠铺',
     work_smithy_02: '三级铁匠铺',
     work_coin_mint: '铸币厂',
+    work_coin_mint_01: '二级铸币厂',
     work_herb_hut: '草药屋',
     work_druid_00: '一级炼金小屋',
     work_druid_01: '二级炼金小屋',
