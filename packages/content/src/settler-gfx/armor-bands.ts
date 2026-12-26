@@ -42,8 +42,9 @@ const STRIPES: TierRamps = [
 
 const band = (id: number, tiers: TierRamps): ArmorBand => ({ band: id, tiers });
 
-/** Tunic 10, shoulder pads and collar 5; gloves and boots (6), weapons and shield (14, 15) keep theirs,
- *  and the helmet's rim keeps the team colour its random recipe gives it. */
+/** Tunic 10, sleeves and trousers 5; gloves and boots (6), weapons and shield (14, 15) keep theirs. The
+ *  helmet's rim and band 9, in which the data pack draws the Frankish waistcloth and shield field, keep the
+ *  team colour the random recipe gives them. */
 const FRANKISH_SOLDIER: ArmorLayout = { bands: [band(10, MAIN), band(5, TRIM)], team: [] };
 /** Shirt 10, sleeves 13; trousers (7, shared with the spear head), sash, boots and weapons keep theirs.
  *  The turban is drawn by the head overlay. */
