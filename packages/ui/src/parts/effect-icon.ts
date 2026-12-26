@@ -56,8 +56,12 @@ export const EFFECT_GLYPH = {
   raging: glyph(
     '<path d="M7 2.5 9.5 6v9h-5V6ZM2.5 15h9M7 15v6.5M14.5 9.5 18 6l3.5 3.5M14.5 15.5 18 12l3.5 3.5"/>',
   ),
-  /* A shield that turns an arrow. */
-  warded: glyph('<path d="M12 3 19 5.5V12c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V5.5ZM9 14.5l6-6M11 8.5h4v4"/>'),
+  /* An arrow flying past a bent body. */
+  agile: glyph(
+    '<circle cx="8" cy="5" r="2.5"/><path d="M9.5 9.5C5 12 5 16 8 21M12 18.5 21 9.5M15.5 9.5H21V15"/>',
+  ),
+  /* Two strides forward. */
+  hastened: glyph('<path d="m4 5 7 7-7 7M12.5 5l7 7-7 7"/>'),
   /* A healing cross. */
   mending: glyph('<path d="M9 3.5h6V9h5.5v6H15v5.5H9V15H3.5V9H9Z"/>'),
   /* A foaming tankard. */

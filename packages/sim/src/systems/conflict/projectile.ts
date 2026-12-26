@@ -15,7 +15,7 @@ import {
   Resting,
   Settler,
 } from '../../components/index.js';
-import { eventAt } from '../../core/events.js';
+import { eventAt, type StuckArrow } from '../../core/events.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { hexNeighboursOf, nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
@@ -33,6 +33,7 @@ import { fellStruckTree } from '../settlers/atomics/effects/goods/index.js';
 import { canonicalById, entityNode } from '../spatial/nodes.js';
 import { resourcesAtNode } from '../spatial/resources.js';
 import { passIndexOf } from './combat-index.js';
+import { flyPast } from './passed-arrow.js';
 import { targetBodyNodes } from './target-node.js';
 import { isStructureTarget, mayTarget } from './targeting.js';
 import { wallsCoveringNode } from './wall-cover.js';
@@ -72,6 +73,7 @@ export const projectileSystem: System = (world, ctx) => {
 
 /**
  * Bring shot `p` down at its aim: the blow lands on what it strikes there, or the shot thuds into the dirt.
+ * An arrow its victim dodges flies on past him instead ({@link flyPast}) and comes down later.
  * A siege shot's burst is announced either way for its smoke.
  */
 function land(
@@ -95,6 +97,10 @@ function land(
     // Original behavior: a shot that does its victim no damage thuds like one that strikes nothing.
     const wound = strike(world, ctx, proj, victim, source, pendingReactions);
     if (wound === null) continue;
+    if ('dodged' in wound) {
+      if (flyPast(world, ctx, p, victim)) return;
+      continue;
+    }
     // A blocked arrow wounds no one and trains its shooter nothing; it sounds the block, not a hit.
     if ('blocked' in wound) {
       blockedAny = true;
@@ -150,6 +156,7 @@ function land(
       ...(proj.burning === true ? { burning: true as const } : {}),
       at,
       missSounds: proj.missSounds,
+      ...(proj.passed !== undefined ? { stuck: stuckArrowOf(proj.passed, proj) } : {}),
     });
   }
   if (proj.area) fellTreesUnder(world, ctx, proj);
@@ -178,9 +185,15 @@ function land(
   world.destroy(p);
 }
 
+/** Where an arrow its victim let by sticks, and the point it flew there from. */
+function stuckArrowOf(passed: NonNullable<Flight['passed']>, proj: Flight): StuckArrow {
+  return { from: { x: passed.x, y: passed.y }, at: { x: proj.aimX, y: proj.aimY } };
+}
+
 /**
  * Land shot `proj`'s blow on `victim`; null when computed damage is non-positive, the block when the
- * victim's weapon or ward turned the arrow. The victim's armor picks the damage column,
+ * victim's weapon or nation turned the arrow, the dodge when he let it by. The victim's armor picks the
+ * damage column,
  * as a melee swing's does. Original behavior: the blow comes from where the shot was loosed, which a
  * person's hit direction reads, and a siege shot (the only kind with an `impact`) is a vehicle's, which the
  * commander's amulets do not raise. A side not at war with the shooter, which only a `hitSelf` weapon reaches,
@@ -397,13 +410,14 @@ export function inBoundsNeighbours(terrain: TerrainGraph, node: NodeId): NodeId[
 }
 
 /**
- * Whether a stray shot strikes `e`, beyond the player sides the combat index already spares. A wild
+ * Whether a stray shot strikes `e`, beyond the player sides the combat index already spares. Whoever let the
+ * arrow by is past it. A wild
  * animal is struck like anyone else, and so is every man under a `hitSelf` weapon. A side without a
  * player, an unowned shooter or bystander, is otherwise spared unless its tribe is hostile to the
  * shooter's, and an ownerless house or wall is never struck.
  */
 function strayMayStrike(world: World, ctx: SystemContext, proj: Flight, e: Entity): boolean {
-  if (e === proj.source || peaceSpares(world, proj, e)) return false;
+  if (e === proj.source || e === proj.passed?.by || peaceSpares(world, proj, e)) return false;
   if (world.has(e, Building) || world.has(e, Palisade)) return world.has(e, Owner);
   if (isWildlife(world, e) || proj.hitSelf) return true;
   if (proj.player !== null && world.has(e, Owner)) return true;

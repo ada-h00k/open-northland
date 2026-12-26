@@ -71,7 +71,7 @@ function draughtContent(): ContentSet {
             category: 'misc',
             wears: true,
             uses: 2,
-            arrowWard: { seconds: 10, chancePct: 50, soundType: 80 },
+            agility: { seconds: 10, dodgeChancePct: 50, hasteSeconds: 5, walkPacePct: 130 },
           },
         },
       ],

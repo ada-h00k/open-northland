@@ -20,7 +20,7 @@ const SHORT_BOWMAN = 40;
 const POISON = 50;
 const GREEK_FIRE = 51;
 const BERSERKER_BREW = 52;
-const BARK_SKIN = 53;
+const AGILITY = 53;
 const JAVELIN = 54;
 const BALM = 55;
 
@@ -105,7 +105,7 @@ function soldierContent(): ContentSet {
             spentWalkPacePct: 75,
           },
         }),
-        misc(BARK_SKIN, { arrowWard: { seconds: 30, chancePct: 70, soundType: 80 } }),
+        misc(AGILITY, { agility: { seconds: 30, dodgeChancePct: 70, hasteSeconds: 5, walkPacePct: 130 } }),
         misc(JAVELIN, {
           thrown: {
             clip: 'spear',
@@ -197,11 +197,11 @@ describe('fighter points', () => {
     };
     const gains = (jobType: number): number[] => {
       const plain = pointsOf(jobType, null);
-      return [POISON, GREEK_FIRE, BERSERKER_BREW, BARK_SKIN, JAVELIN, BALM].filter(
+      return [POISON, GREEK_FIRE, BERSERKER_BREW, AGILITY, JAVELIN, BALM].filter(
         (good) => pointsOf(jobType, good) > plain,
       );
     };
-    expect(gains(SHORT_SWORDSMAN)).toEqual([POISON, BERSERKER_BREW, BARK_SKIN, JAVELIN, BALM]);
-    expect(gains(SHORT_BOWMAN)).toEqual([POISON, GREEK_FIRE, BARK_SKIN, BALM]);
+    expect(gains(SHORT_SWORDSMAN)).toEqual([POISON, BERSERKER_BREW, AGILITY, JAVELIN, BALM]);
+    expect(gains(SHORT_BOWMAN)).toEqual([POISON, GREEK_FIRE, AGILITY, BALM]);
   });
 });

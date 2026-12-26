@@ -1,4 +1,4 @@
-import type { EquipArrowWard, EquipClass, EquipRage, WeaponType } from '@open-northland/data';
+import type { EquipAgility, EquipClass, EquipRage, WeaponType } from '@open-northland/data';
 import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
 import { TICKS_PER_MINUTE } from '@open-northland/sim';
 
@@ -88,12 +88,16 @@ export function rageEffectClauses(rage: EquipRage): readonly string[] {
   ];
 }
 
-/** What a ward draught does, in one clause. */
-export function arrowWardEffectClause(ward: EquipArrowWard): string {
-  return formatMessage(messages().hud.goodEffect.arrowWard, {
-    seconds: ward.seconds,
-    chance: ward.chancePct,
-  });
+/** What an agility draught does, one clause each: the arrows let by and the haste. */
+export function agilityEffectClauses(agility: EquipAgility): readonly string[] {
+  const copy = messages().hud.goodEffect;
+  return [
+    formatMessage(copy.agility, { seconds: agility.seconds, chance: agility.dodgeChancePct }),
+    formatMessage(copy.agilityHaste, {
+      seconds: agility.hasteSeconds,
+      walk: agility.walkPacePct - WHOLE_PCT,
+    }),
+  ];
 }
 
 function effectLine(equip: EquipClass, counted: boolean): string {
@@ -130,7 +134,7 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   if (equip.frostOnHitPct !== undefined) parts.push(copy.frost);
   if (equip.burningShots === true) parts.push(copy.burning);
   if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));
-  if (equip.arrowWard !== undefined) parts.push(arrowWardEffectClause(equip.arrowWard));
+  if (equip.agility !== undefined) parts.push(...agilityEffectClauses(equip.agility));
   if (equip.thrown !== undefined) parts.push(copy.thrown);
   if (equip.thrown?.stunSeconds !== undefined) {
     parts.push(formatMessage(copy.stun, { seconds: equip.thrown.stunSeconds }));

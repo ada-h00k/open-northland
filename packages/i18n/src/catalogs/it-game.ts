@@ -599,9 +599,13 @@ export const itGame = {
         title: 'Sotto la Cura Divina',
         text: 'Sopravvive a un colpo mortale e resta con il {pct}% di salute.',
       },
-      warded: {
-        title: 'Protetto dalle frecce',
-        text: 'Ogni freccia ha il {pct}% di probabilità di rimbalzare.',
+      agile: {
+        title: 'Agile',
+        text: 'Ogni freccia ha il {pct}% di probabilità di volargli accanto.',
+      },
+      hastened: {
+        title: 'Accelerato',
+        text: 'Cammina il {pct}% più velocemente.',
       },
       mending: {
         title: 'In guarigione',
@@ -1257,8 +1261,9 @@ export const itGame = {
       rage: 'Furia {seconds} s: velocità di attacco +{attack}%, marcia +{walk}%, danno subito -{taken}%',
       rageSpent: 'poi indebolito per {seconds} s',
       rageMelee: 'solo per chi combatte corpo a corpo',
-      arrowWard:
-        'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di deviare ogni freccia',
+      agility:
+        'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di schivare ogni freccia',
+      agilityHaste: 'Cammina il {walk}% più velocemente per i primi {seconds} s',
       thrown: 'Lanciato sul nemico che si avvicina',
       stun: 'Stordisce il colpito per {seconds} s',
       root: 'Inchioda il colpito sul posto per {seconds} s',
@@ -1877,9 +1882,9 @@ export const itGame = {
           label: 'Infuso del berserker',
           tip: 'Ogni soldato che ne è privo ne preleva uno dal magazzino. Chi combatte a distanza non lo prende.',
         },
-        giveBarkSkin: {
-          label: 'Pozione pelle di corteccia',
-          tip: "Ogni soldato senza pozione pelle di corteccia ne preleva una dal magazzino, nell'ordine delle armi qui sotto.",
+        giveAgility: {
+          label: "Pozione dell'agilità",
+          tip: "Ogni soldato senza pozione dell'agilità ne preleva una dal magazzino, nell'ordine delle armi qui sotto.",
         },
         giveGreekFire: {
           label: 'Fuoco greco',

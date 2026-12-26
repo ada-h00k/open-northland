@@ -160,8 +160,8 @@ function careEffect(comps: Comp, tick: number): ActiveEffect | null {
   );
 }
 
-/** What a draught or a balm does in the body: a rage and the weakness after it, a ward against arrows,
- *  slow healing. */
+/** What a draught or a balm does in the body: a rage and the weakness after it, agility and its
+ *  haste, slow healing. */
 function draughtEffects(ent: SnapshotEntity, tick: number): ActiveEffect[] {
   const copy = messages().hud.effects;
   const comps = ent.components as Comp;
@@ -185,17 +185,28 @@ function draughtEffects(ent: SnapshotEntity, tick: number): ActiveEffect[] {
       ),
     );
   }
-  const ward = comps.ArrowWard as { until?: unknown; chancePct?: unknown } | undefined;
-  const wardUntil = num(ward?.until) ?? tick;
-  if (wardUntil > tick) {
+  const agility = comps.Agility as
+    | Partial<Record<'until' | 'dodgeChancePct' | 'hasteUntil' | 'walkPacePct', unknown>>
+    | undefined;
+  const agileUntil = num(agility?.until) ?? tick;
+  if (agileUntil > tick) {
+    const { title, text } = copy.agile;
     effects.push(
       effect(
-        'warded',
-        {
-          title: copy.warded.title,
-          text: formatMessage(copy.warded.text, { pct: num(ward?.chancePct) ?? 0 }),
-        },
-        { secondsLeft: (wardUntil - tick) / TICKS_PER_SECOND },
+        'agile',
+        { title, text: formatMessage(text, { pct: num(agility?.dodgeChancePct) ?? 0 }) },
+        { secondsLeft: (agileUntil - tick) / TICKS_PER_SECOND },
+      ),
+    );
+  }
+  const hasteUntil = num(agility?.hasteUntil) ?? tick;
+  if (hasteUntil > tick) {
+    const { title, text } = copy.hastened;
+    effects.push(
+      effect(
+        'hastened',
+        { title, text: formatMessage(text, { pct: (num(agility?.walkPacePct) ?? PERCENT) - PERCENT }) },
+        { secondsLeft: (hasteUntil - tick) / TICKS_PER_SECOND },
       ),
     );
   }

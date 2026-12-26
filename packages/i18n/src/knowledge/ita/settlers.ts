@@ -540,7 +540,7 @@ export const SETTLERS: ArticleGroup = {
                 'spento',
                 'Soldati che combattono corpo a corpo',
               ],
-              ['[[good:potion_bark_skin|Pozione pelle di corteccia]]', 'spento', 'Soldati'],
+              ["[[good:potion_agility|Pozione dell'agilità]]", 'spento', 'Soldati'],
               [
                 'Amuleto: viandante, forza, difesa, precisione, vento',
                 'spento',
@@ -623,7 +623,7 @@ export const SETTLERS: ArticleGroup = {
             "Con Cibo attivo, un soldato che ne è privo preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele o le spezie, così nella sua bisaccia i due diventano subito [[good:provisions|Provviste]]. Un soldato con provviste o con un Amuleto del viandante non riceve né cibo né idromele né spezie, e uno con una pozione nutriente non riceve cibo.",
             "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",
             'Un colono ha {{amulet.slots}} spazi per pozioni e amuleti: [[article:draughts|Pozioni e amuleti]].',
-            "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]] e la [[good:potion_bark_skin|Pozione pelle di corteccia]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
+            "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]] e la [[good:potion_agility|Pozione dell'agilità]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
           ],
         },
         {
@@ -791,18 +791,20 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: 'Pozione pelle di corteccia',
+          h: "Pozione dell'agilità",
         },
         {
-          p: "La [[good:potion_bark_skin|Pozione pelle di corteccia]] occupa un posto nella borsa come pozioni e amuleti. Sorsi: {{bark.uses}}. La preparano i druidi di ogni popolo nella [[building:work_druid_01|Capanna dell'alchimista 2]], con gli stessi ingredienti di una pozione di guarigione.",
+          p: "La [[good:potion_agility|Pozione dell'agilità]] occupa un posto nella borsa come pozioni e amuleti. Sorsi: {{agility.uses}}. La preparano i druidi di ogni popolo nella [[building:work_druid_01|Capanna dell'alchimista 2]], con gli stessi ingredienti di una pozione di guarigione.",
         },
         {
           list: [
             'Chi la porta ne beve un sorso da solo, sul posto, nel momento in cui una freccia lo ferisce. Quella freccia fa ancora il suo danno. Un eroe può portarla.',
-            'Per {{bark.seconds}} s dopo il sorso ogni freccia che lo raggiunge, da qualsiasi lato, ha il {{bark.chancePct}}% di probabilità di rimbalzare senza danno. Lo scudo della spada corta agisce a parte e viene provato per primo.',
-            'Rimbalzano solo le frecce. I colpi nel corpo a corpo e le pietre delle catapulte arrivano come sempre.',
-            'Quando la corteccia svanisce, la prossima ferita da freccia fa bere il sorso successivo.',
-            "Un corpo sotto l'effetto della pozione sembra legno solcato con un riflesso chiaro.",
+            'Per {{agility.seconds}} s dopo il sorso ogni freccia che lo colpirebbe, da qualsiasi lato, ha il {{agility.dodgePct}}% di probabilità di volargli accanto e piantarsi nel terreno alle sue spalle. Lo scudo della spada corta agisce a parte e viene provato per primo.',
+            'Una freccia che gli è volata accanto può ancora colpire chi sta dietro di lui, come ogni tiro mancato.',
+            'Per i primi {{agility.hasteSeconds}} s dopo il sorso cammina il {{agility.walkPct}}% più velocemente.',
+            'Schiva solo frecce e dardi. I colpi nel corpo a corpo, i giavellotti e le asce lanciati e le pietre delle catapulte arrivano come sempre.',
+            "Quando l'effetto finisce, la prossima ferita da freccia fa bere il sorso successivo.",
+            "Un corpo sotto l'effetto della pozione ha un chiaro bagliore turchese.",
           ],
         },
         {

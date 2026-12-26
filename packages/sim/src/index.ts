@@ -110,6 +110,7 @@ export {
   type ScriptCameraHold,
   type SimEvent,
   type SimEventKind,
+  type StuckArrow,
   type SubMissionTransition,
   type WorkerRefusalReason,
 } from './core/events.js';

@@ -91,7 +91,7 @@ export interface FighterBuffs {
   readonly dealtPct: number;
   /** Percent of any blow's damage he takes: the defence amulet, his nation's trait and a rage draught. */
   readonly takenPct: number;
-  /** Percent of the arrows at him that reach him: his nation's trait and an arrow ward. */
+  /** Percent of the arrows at him that reach him: his nation's trait and an agility draught. */
   readonly arrowsTakenPct: number;
   /** His hitpoints now, a temple's blessing above the max included, plus what his healing goods give back. */
   readonly hitpoints: number;
@@ -270,7 +270,7 @@ interface BattleGoods {
   poison?: EquipClass['poisonOnHit'];
   burningShots?: boolean | undefined;
   rage?: EquipClass['rage'];
-  arrowWard?: EquipClass['arrowWard'];
+  agility?: EquipClass['agility'];
   thrown?: EquipClass['thrown'];
   mend?: EquipClass['mend'];
 }
@@ -290,7 +290,7 @@ function battleGoodsOf(world: World, content: ContentSet, e: Entity): Readonly<B
     goods.poison ??= equip.poisonOnHit;
     goods.burningShots ??= equip.burningShots;
     goods.rage ??= equip.rage;
-    goods.arrowWard ??= equip.arrowWard;
+    goods.agility ??= equip.agility;
     goods.thrown ??= equip.thrown;
     goods.mend ??= equip.mend;
   }
@@ -371,9 +371,9 @@ function fighterBuffsOf(
   const traits = soldierTraitsOf(world, content, e);
   takenPct = pctOf(takenPct, traits?.damageTakenPct[String(material)] ?? PERCENT);
   let arrowsTakenPct = PERCENT - (traits?.arrowBlock?.chancePct ?? 0);
-  const ward = goods.arrowWard;
-  if (ward !== undefined) {
-    arrowsTakenPct = pctOf(arrowsTakenPct, PERCENT - inFight(ward.chancePct, ward.seconds));
+  const agility = goods.agility;
+  if (agility !== undefined) {
+    arrowsTakenPct = pctOf(arrowsTakenPct, PERCENT - inFight(agility.dodgeChancePct, agility.seconds));
   }
   return { dealtPct, takenPct, arrowsTakenPct, hitpoints };
 }

@@ -95,7 +95,7 @@ function carriedHelp(content: ContentSet): CarriedHelp {
     damageTakenPct: fighter,
     frostOnHitPct: fighter,
     poisonOnHit: fighter,
-    arrowWard: fighter,
+    agility: fighter,
     rage: (person) => fighter(person) && !armedWith(person, shooting),
     burningShots: (person) => fighter(person) && armedWith(person, shooting),
     // A hero may throw one too, but the assistant hands heroes nothing, so none counts as missing it.

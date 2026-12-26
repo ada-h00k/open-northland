@@ -38,10 +38,10 @@ import { tiredFightersScene } from './army/tired-fighters.js';
 import { towerDefenceScene } from './army/tower-defence.js';
 import { towerDefenceNationsScene } from './army/tower-defence-nations.js';
 import { towerGarrisonScene } from './army/tower-garrison.js';
+import { agilityScene } from './combat/agility.js';
 import { amuletsScene } from './combat/amulets.js';
 import { armedIdleScene } from './combat/armed-idle.js';
 import { armorScene } from './combat/armor.js';
-import { barkSkinScene } from './combat/bark-skin.js';
 import { berserkerBrewScene } from './combat/berserker-brew.js';
 import { bowFlightScene } from './combat/bow-flight.js';
 import { burningShotsScene } from './combat/burning-shots.js';
@@ -239,7 +239,7 @@ export const SCENES: readonly SceneDefinition[] = [
   creatureBloodScene,
   frostScene,
   berserkerBrewScene,
-  barkSkinScene,
+  agilityScene,
   javelinScene,
   throwingAxeScene,
   crossbowScene,

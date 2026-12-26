@@ -11,11 +11,13 @@ import {
   halfCellToScreenX,
   halfCellToScreenY,
   isVisible,
+  tileToScreenX,
+  tileToScreenY,
   type Viewport,
 } from '../../data/projection/index.js';
 import { type ShotShape, screenDepth, shooterShotShape } from '../../data/scene/index.js';
 import { headingValency, particleFrame, valencyHeading } from '../../data/sprites/index.js';
-import { type ElevationField, terrainLiftAtNode } from '../../data/terrain/index.js';
+import { type ElevationField, terrainLiftAt, terrainLiftAtNode } from '../../data/terrain/index.js';
 import { layeredLayerFor } from '../sprite-pool/layers/layered.js';
 import { setStretchedScale } from '../sprite-pool/layers/stretch.js';
 import type { SpriteSheet } from '../textures/sprite-sheet.js';
@@ -35,8 +37,9 @@ export interface DeflectionFrame {
 const CULL_MARGIN_PX = 40;
 
 /**
- * The arrows a shield blocked, each drawn with its munition's heading frame and its shooter's arrow shape
- * as it glances off (`data/effects/deflection.ts`). A sprite lives as long as its arrow, so the work
+ * The arrows a shield blocked and those an agile body let by, each drawn with its munition's heading frame
+ * and its shooter's arrow shape as it glances off or stands in the ground (`data/effects/deflection.ts`).
+ * A sprite lives as long as its arrow, so the work
  * follows the live blocks, at most `MAX_DEFLECTIONS` of them.
  */
 export class DeflectionLayer {
@@ -87,9 +90,16 @@ export class DeflectionLayer {
   private drawOne(d: Deflection, frame: DeflectionFrame, age: number): void {
     let node = this.nodes.get(d);
     deflectionPose(d, age, this.pose);
-    const groundX = halfCellToScreenX(d.hx, d.hy) + this.pose.dx;
-    const groundY = halfCellToScreenY(d.hy) + this.pose.dy;
-    const y = groundY - terrainLiftAtNode(frame.elevation, d.hx, d.hy) - this.pose.lift;
+    const { stuck } = d;
+    const atX = stuck === undefined ? halfCellToScreenX(d.hx, d.hy) : tileToScreenX(stuck.x, stuck.y);
+    const atY = stuck === undefined ? halfCellToScreenY(d.hy) : tileToScreenY(stuck.y);
+    const groundX = atX + this.pose.dx;
+    const groundY = atY + this.pose.dy;
+    const ground =
+      stuck === undefined
+        ? terrainLiftAtNode(frame.elevation, d.hx, d.hy)
+        : terrainLiftAt(frame.elevation, stuck.x, stuck.y);
+    const y = groundY - ground - this.pose.lift;
     if (
       !fogOpenAtNode(frame.fogVisible, d.hx, d.hy) ||
       !isVisible(frame.viewport, groundX, y, CULL_MARGIN_PX)

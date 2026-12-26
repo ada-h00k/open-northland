@@ -581,9 +581,13 @@ export const chsGame = {
         title: '神佑',
         text: '可承受一次致命打击而不死，并保留 {pct}% 生命值。',
       },
-      warded: {
-        title: '防箭',
-        text: '每支箭有 {pct}% 几率被弹开。',
+      agile: {
+        title: '敏捷',
+        text: '每支箭有 {pct}% 几率从他身旁飞过。',
+      },
+      hastened: {
+        title: '加速',
+        text: '行走快 {pct}%。',
       },
       mending: {
         title: '治疗中',
@@ -1178,7 +1182,8 @@ export const chsGame = {
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行军 +{walk}%，所受伤害 -{taken}%',
       rageSpent: '之后虚弱 {seconds} 秒',
       rageMelee: '仅限近战者',
-      arrowWard: '被箭射伤后：{seconds} 秒内有 {chance}% 几率弹开每支箭',
+      agility: '被箭射伤后：{seconds} 秒内有 {chance}% 几率躲开每支箭',
+      agilityHaste: '最初 {seconds} 秒行走快 {walk}%',
       thrown: '近战前投向逼近的敌人',
       stun: '命中后使目标眩晕 {seconds} 秒',
       root: '命中后将目标定在原地 {seconds} 秒',
@@ -1772,9 +1777,9 @@ export const chsGame = {
           label: '狂战士药剂',
           tip: '每个没有的士兵都会去仓库领一瓶。远程作战的士兵不领。',
         },
-        giveBarkSkin: {
-          label: '树皮药水',
-          tip: '每个没有树皮药水的士兵都会去仓库领一瓶，按下方的武器顺序。',
+        giveAgility: {
+          label: '敏捷药水',
+          tip: '每个没有敏捷药水的士兵都会去仓库领一瓶，按下方的武器顺序。',
         },
         giveGreekFire: {
           label: '希腊火',

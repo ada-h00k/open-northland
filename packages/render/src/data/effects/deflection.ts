@@ -1,14 +1,15 @@
-import { type SimEvent, TICKS_PER_SECOND } from '@open-northland/sim';
+import { type SimEvent, type StuckArrow, TICKS_PER_SECOND } from '@open-northland/sim';
 import { clamp01 } from '../math.js';
-import { halfCellToScreenX, halfCellToScreenY } from '../projection/index.js';
+import { halfCellToScreenX, halfCellToScreenY, ONE } from '../projection/index.js';
 import { SHOT_STRIKE_HEIGHT_PX } from '../scene/projectiles/arc.js';
 import type { ShotShape } from '../scene/projectiles/launch.js';
+import { STUCK_ARROW_LIFT_PX, stuckArrowHeading } from '../scene/projectiles/passed.js';
 import { WATER_PLANE_SQUASH } from './wake.js';
 
 /**
  * An arrow a shield blocked glances off its target: it flips away to one side of its flight, spins half a
- * turn while it hops and drops to the ground, lies there a moment and fades. Open Northland's
- * presentation, timed in sim ticks so it holds still in a pause and keeps the game's speed; extents in
+ * turn while it hops and drops to the ground, lies there a moment and fades. One that flew past an agile
+ * body stays stuck in the ground behind it, then fades. Open Northland's presentation, timed in sim ticks so it holds still in a pause and keeps the game's speed; extents in
  * world px at zoom 1, tuned by eye.
  */
 
@@ -19,6 +20,9 @@ const LIE_TICKS = 7;
 const FADE_TICKS = 5;
 /** A blocked arrow's whole life on screen, in sim ticks. */
 export const DEFLECTION_TICKS = GLANCE_TICKS + LIE_TICKS + FADE_TICKS;
+/** How long an arrow let by stands in the ground before it fades (about 5 s). Authored. */
+const STUCK_SECONDS = 5;
+const STUCK_TICKS = STUCK_SECONDS * TICKS_PER_SECOND;
 /** How far over the ground the glance flies sideways and back toward the shooter. */
 const SIDE_REACH_PX = 20;
 const BACK_REACH_PX = 5;
@@ -26,7 +30,7 @@ const BACK_REACH_PX = 5;
 const HOP_PX = 14;
 /** The turn the arrow makes on its way down: half a turn. */
 const SPIN_RAD = Math.PI;
-/** At most this many blocked arrows show at once; a new one retires the oldest. */
+/** At most this many such arrows show at once; a new one retires the oldest. */
 export const MAX_DEFLECTIONS = 48;
 /** How long a launch's origin is kept for its arrow's heading, and how many are kept. */
 const LAUNCH_MEMORY_SECONDS = 30;
@@ -38,7 +42,7 @@ export type DeflectionSide = 1 | -1;
 export interface Deflection {
   readonly projectile: number;
   readonly munitionType: number;
-  /** The half-cell node the arrow struck at. */
+  /** The half-cell node the arrow struck or came down at. */
   readonly hx: number;
   readonly hy: number;
   /** The screen angle the arrow flew in at (radians, y down, 0 = screen-east). */
@@ -47,6 +51,8 @@ export interface Deflection {
   readonly side: DeflectionSide;
   readonly shape: ShotShape | undefined;
   readonly spawnTick: number;
+  /** Where it is stuck in the ground, in tile units; absent for a blocked arrow, which glances off. */
+  readonly stuck?: { readonly x: number; readonly y: number };
 }
 
 /** A blocked arrow at one moment, written in place. */
@@ -66,8 +72,21 @@ function deflectionSide(projectile: number): DeflectionSide {
   return (projectile & 1) === 0 ? 1 : -1;
 }
 
-/** Blocked arrow `d` at `age` sim ticks after its block, written to `out`. */
+/** Ticks `d` keeps still on show before it fades. */
+function settledTicks(d: Deflection): number {
+  return d.stuck === undefined ? GLANCE_TICKS + LIE_TICKS : STUCK_TICKS;
+}
+
+/** Arrow `d` at `age` sim ticks after its block or landing, written to `out`. */
 export function deflectionPose(d: Deflection, age: number, out: DeflectionPose): void {
+  out.alpha = clamp01(1 - (age - settledTicks(d)) / FADE_TICKS);
+  if (d.stuck !== undefined) {
+    out.dx = 0;
+    out.dy = 0;
+    out.lift = STUCK_ARROW_LIFT_PX;
+    out.spin = 0;
+    return;
+  }
   const t = clamp01(age / GLANCE_TICKS);
   const eased = 1 - (1 - t) * (1 - t);
   // Work on the ground plane, where "sideways" is square to the flight, then squash back to the screen.
@@ -82,14 +101,13 @@ export function deflectionPose(d: Deflection, age: number, out: DeflectionPose):
   out.dy = groundY * WATER_PLANE_SQUASH;
   out.lift = SHOT_STRIKE_HEIGHT_PX * (1 - t) + 4 * HOP_PX * t * (1 - t);
   out.spin = d.side * SPIN_RAD * eased;
-  out.alpha = clamp01(1 - (age - GLANCE_TICKS - LIE_TICKS) / FADE_TICKS);
 }
 
 /** The missile a shooter looses, by shooter id and munition; undefined draws the authored frame. */
 export type DeflectionShapeOf = (shooter: number, munition: number) => ShotShape | undefined;
 
 /**
- * The blocked arrows on show, oldest first, and the launch origins their headings are read from. Its
+ * The arrows that wounded nobody on show, oldest first, and the launch origins their headings are read from. Its
  * work follows the shots: one entry per launch until it lands, one per block until it fades.
  */
 export class Deflections {
@@ -117,7 +135,10 @@ export class Deflections {
           const oldest = this.launches.keys().next().value;
           if (oldest !== undefined) this.launches.delete(oldest);
         }
-      } else if (event.kind === 'projectileHit' || event.kind === 'projectileMissed') {
+      } else if (event.kind === 'projectileMissed') {
+        this.launches.delete(event.projectile);
+        if (event.stuck !== undefined) this.stick(event, event.stuck, tick, shapeOf);
+      } else if (event.kind === 'projectileHit') {
         this.launches.delete(event.projectile);
       } else if (event.kind === 'arrowBlocked') {
         this.block(event, tick, shapeOf);
@@ -127,9 +148,9 @@ export class Deflections {
 
   /** Drop the arrows faded out by `renderTime`. */
   expire(renderTime: number): void {
-    const first = this.live[0];
-    if (first === undefined || renderTime - first.spawnTick < DEFLECTION_TICKS) return;
-    this.live = this.live.filter((d) => renderTime - d.spawnTick < DEFLECTION_TICKS);
+    const shown = (d: Deflection): boolean => renderTime - d.spawnTick < settledTicks(d) + FADE_TICKS;
+    if (this.live.every(shown)) return;
+    this.live = this.live.filter(shown);
     this.revision++;
   }
 
@@ -154,11 +175,7 @@ export class Deflections {
             halfCellToScreenY(hy) - halfCellToScreenY(from.hy),
             halfCellToScreenX(hx, hy) - halfCellToScreenX(from.hx, from.hy),
           );
-    if (this.live.length >= MAX_DEFLECTIONS) {
-      this.live.shift();
-      this.revision++;
-    }
-    this.live.push({
+    this.show({
       projectile: event.projectile,
       munitionType: event.munitionType,
       hx,
@@ -168,5 +185,33 @@ export class Deflections {
       shape: shapeOf?.(event.shooter, event.munitionType),
       spawnTick: tick,
     });
+  }
+
+  private stick(
+    event: Extract<SimEvent, { kind: 'projectileMissed' }>,
+    stuck: StuckArrow,
+    tick: number,
+    shapeOf: DeflectionShapeOf | undefined,
+  ): void {
+    const at = { x: stuck.at.x / ONE, y: stuck.at.y / ONE };
+    this.show({
+      projectile: event.projectile,
+      munitionType: event.munitionType,
+      hx: event.at.hx,
+      hy: event.at.hy,
+      heading: stuckArrowHeading({ x: stuck.from.x / ONE, y: stuck.from.y / ONE }, at),
+      side: deflectionSide(event.projectile),
+      shape: shapeOf?.(event.shooter, event.munitionType),
+      spawnTick: tick,
+      stuck: at,
+    });
+  }
+
+  private show(arrow: Deflection): void {
+    if (this.live.length >= MAX_DEFLECTIONS) {
+      this.live.shift();
+      this.revision++;
+    }
+    this.live.push(arrow);
   }
 }

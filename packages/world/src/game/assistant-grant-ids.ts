@@ -12,7 +12,7 @@ const GIVE_SWITCHES = {
   giveSpice: ['spice'],
   giveHealingPotions: ['potion_heal_big', 'potion_heal_small'],
   giveBerserkerBrew: ['potion_berserker'],
-  giveBarkSkin: ['potion_bark_skin'],
+  giveAgility: ['potion_agility'],
   giveGreekFire: ['greek_fire'],
   giveHealingBalm: ['balm_heal'],
   giveStrengthAmulet: ['amulet_strength'],
@@ -65,7 +65,7 @@ export function giveSwitchStock(id: GiveSwitchId, stockOf: (goodId: string) => n
 /** The give switches of the battle draughts, which go to soldiers alone, by a weapon line of their own. */
 export const DRAUGHT_LINE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveBerserkerBrew',
-  'giveBarkSkin',
+  'giveAgility',
   'giveGreekFire',
 ];
 

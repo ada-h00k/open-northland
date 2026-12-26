@@ -591,9 +591,13 @@ export const plGame = {
         title: 'Pod Boską Opieką',
         text: 'Raz przeżyje śmiertelny cios i zostanie mu {pct}% zdrowia.',
       },
-      warded: {
-        title: 'Chroniony przed strzałami',
-        text: 'Każda strzała ma {pct}% szans się od niego odbić.',
+      agile: {
+        title: 'Zwinny',
+        text: 'Każda strzała ma {pct}% szans przelecieć obok niego.',
+      },
+      hastened: {
+        title: 'Przyspieszony',
+        text: 'Chodzi o {pct}% szybciej.',
       },
       mending: {
         title: 'Leczony',
@@ -1223,7 +1227,8 @@ export const plGame = {
       rage: 'Szał {seconds} s: prędkość ataku +{attack}%, marsz +{walk}%, otrzymywane obrażenia -{taken}%',
       rageSpent: 'potem {seconds} s osłabienia',
       rageMelee: 'tylko walczący wręcz',
-      arrowWard: 'Po ranie od strzały: {seconds} s z {chance}% szansy na odbicie każdej strzały',
+      agility: 'Po ranie od strzały: {seconds} s z {chance}% szansy na uniknięcie każdej strzały',
+      agilityHaste: 'Chód szybszy o {walk}% przez pierwsze {seconds} s',
       thrown: 'Rzucany we wroga przed starciem',
       stun: 'Ogłusza trafionego na {seconds} s',
       root: 'Przykuwa trafionego do miejsca na {seconds} s',
@@ -1832,9 +1837,9 @@ export const plGame = {
           label: 'Wywar Berserkera',
           tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu. Walczący na dystans go nie biorą.',
         },
-        giveBarkSkin: {
-          label: 'Mikstura Korowej Skóry',
-          tip: 'Każdy żołnierz bez Mikstury Korowej Skóry pójdzie po nią do magazynu, w kolejności broni poniżej.',
+        giveAgility: {
+          label: 'Mikstura Zwinności',
+          tip: 'Każdy żołnierz bez Mikstury Zwinności pójdzie po nią do magazynu, w kolejności broni poniżej.',
         },
         giveGreekFire: {
           label: 'Ogień Grecki',

@@ -59,7 +59,7 @@ const SECOND_SLOT = {
   burning: 2,
   raging: 3,
   weakened: 4,
-  warded: 5,
+  agile: 5,
   mending: 6,
   merry: 7,
   gifted: 8,
@@ -102,7 +102,7 @@ const GIFTS = MISSION_BEHAVIOUR.WALKS_FAST | MISSION_BEHAVIOUR.SHOES_DO_NOT_WEAR
 const {
   addCurrentAtomic,
   Age,
-  ArrowWard,
+  Agility,
   CurrentAtomic,
   DivineCare,
   GroundFire,
@@ -196,10 +196,11 @@ function buildSecondRow(sim: Simulation): SecondRow {
       damageTakenPct: FULL_DAMAGE_PCT,
     });
   }
-  const warded = man(ARMED.shortSword, 'warded');
-  const ward = equipOf('potion_bark_skin')?.arrowWard;
-  if (ward !== undefined) {
-    world.add(warded, ArrowWard, { until, chancePct: ward.chancePct, soundType: ward.soundType });
+  const agile = man(ARMED.shortSword, 'agile');
+  const agility = equipOf('potion_agility')?.agility;
+  if (agility !== undefined) {
+    const { dodgeChancePct, walkPacePct } = agility;
+    world.add(agile, Agility, { until, dodgeChancePct, hasteUntil: until, walkPacePct });
   }
   const mending = man(ARMED.shortSword, 'mending');
   const health = world.mut(mending, Health);
@@ -235,7 +236,7 @@ function buildSecondRow(sim: Simulation): SecondRow {
     burning,
     raging,
     weakened,
-    warded,
+    agile,
     mending,
     merry,
     gifted,
@@ -419,7 +420,7 @@ export const settlerEffectsScene: SceneDefinition = {
           world.get(row.burning, Health).hitpoints < world.get(row.burning, Health).max &&
           world.tryGet(row.raging, Rage)?.phase === 'raging' &&
           world.tryGet(row.weakened, Rage)?.phase === 'spent' &&
-          world.has(row.warded, ArrowWard) &&
+          world.has(row.agile, Agility) &&
           world.has(row.mending, Mending) &&
           world.has(row.blown, SandBlown) &&
           !world.has(row.ageless, SandBlown) &&

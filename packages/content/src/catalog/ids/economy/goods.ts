@@ -71,7 +71,7 @@ export const GOOD_AMULET_FROST = 166;
 export const GOOD_PROVISIONS = 167;
 export const GOOD_AMULET_WANDERER = 168;
 export const GOOD_POTION_BERSERKER = 169;
-export const GOOD_POTION_BARK_SKIN = 170;
+export const GOOD_POTION_AGILITY = 170;
 export const GOOD_JAVELIN = 171;
 export const GOOD_POISON = 172;
 export const GOOD_BEER = 174;
@@ -198,13 +198,11 @@ const BERSERKER_RAGE = {
   spentAttackPacePct: 75,
   spentWalkPacePct: 75,
 } as const;
-/** The logic sound type of an arrow in wood, which a shield's block plays too. */
-const ARROW_IN_WOOD_SOUND = 80;
-/** The bark skin potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
-const BARK_SKIN_SIPS = HEALING_POTION_USES;
-/** Our balance. Measured at a chance of 60 and 75 percent with unarmoured long swords charging long bows:
- *  twenty warded swords lose to forty bowmen at 60 and beat them at 75. */
-const BARK_SKIN_WARD = { seconds: 30, chancePct: 70, soundType: ARROW_IN_WOOD_SOUND } as const;
+/** The agility potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
+const AGILITY_SIPS = HEALING_POTION_USES;
+/** Our balance. The dodge chance was measured at 60 and 75 percent with unarmoured long swords charging long
+ *  bows: twenty swords under the draught lose to forty bowmen at 60 and beat them at 75. */
+const AGILITY_EFFECT = { seconds: 30, dodgeChancePct: 70, hasteSeconds: 10, walkPacePct: 130 } as const;
 /** Beer, our balance: sips to a mug and the seconds one sip keeps the company bar from falling. */
 const BEER_SIPS = 3;
 const BEER_COMPANY_HOLD_SECONDS = 600;
@@ -511,13 +509,13 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     rage: BERSERKER_RAGE,
   },
   {
-    typeId: GOOD_POTION_BARK_SKIN,
-    id: 'potion_bark_skin',
+    typeId: GOOD_POTION_AGILITY,
+    id: 'potion_agility',
     category: 'misc',
     wears: true,
-    uses: BARK_SKIN_SIPS,
+    uses: AGILITY_SIPS,
     soldierOnly: true,
-    arrowWard: BARK_SKIN_WARD,
+    agility: AGILITY_EFFECT,
   },
   {
     typeId: GOOD_JAVELIN,

@@ -113,7 +113,7 @@ describe('assistantGrantsSeam', () => {
       giveSpice: false,
       giveHealingPotions: false, // the big bottle alone: a half-granted potion reads OFF
       giveBerserkerBrew: false,
-      giveBarkSkin: false,
+      giveAgility: false,
       giveGreekFire: false,
       giveStrengthAmulet: false,
       giveDefenseAmulet: true,

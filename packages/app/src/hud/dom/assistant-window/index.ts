@@ -188,7 +188,7 @@ const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveHealingPotions',
   'giveHealingBalm',
   'giveBerserkerBrew',
-  'giveBarkSkin',
+  'giveAgility',
   'giveGreekFire',
 ];
 /** The amulets: the one that holds the body's needs, then the four for a fight and the road; the poison vial

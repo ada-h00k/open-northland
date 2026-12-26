@@ -82,7 +82,7 @@ describe('assistantShortagesOf', () => {
     // A battle draught is the soldiers' alone.
     const soldiersAlone = { lacking: 2, byGroup: { civilians: 0, workers: 0, soldiers: 2 } };
     expect(shortages.giveBerserkerBrew).toEqual(soldiersAlone);
-    expect(shortages.giveBarkSkin).toEqual(soldiersAlone);
+    expect(shortages.giveAgility).toEqual(soldiersAlone);
     expect(shortages.giveGreekFire).toEqual(soldiersAlone);
     // No soldier is sent for beer: a soldier's company bar does not fall.
     expect(shortages.giveBeer).toEqual({ lacking: 3, byGroup: { civilians: 1, workers: 2, soldiers: 0 } });
@@ -94,9 +94,9 @@ describe('assistantShortagesOf', () => {
       man(2, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT) }),
       man(3, JOB_SOLDIER),
     ]);
-    const off = (id: string) => (id === 'giveBarkSkin' ? [GOOD_BOW_LONG] : []);
+    const off = (id: string) => (id === 'giveAgility' ? [GOOD_BOW_LONG] : []);
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, off);
-    expect(shortages.giveBarkSkin.byGroup.soldiers).toBe(2);
+    expect(shortages.giveAgility.byGroup.soldiers).toBe(2);
     expect(shortages.giveMead.byGroup.soldiers).toBe(3);
   });
 

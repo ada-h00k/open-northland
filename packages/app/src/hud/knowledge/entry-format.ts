@@ -7,7 +7,7 @@ import type {
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
 import {
-  arrowWardEffectClause,
+  agilityEffectClauses,
   eatenInPortions,
   rageEffectClauses,
 } from '../details-panel/model/good-effect.js';
@@ -191,7 +191,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(equip.frostOnHitPct === undefined ? [] : [messages().hud.goodEffect.frost]),
     ...(equip.burningShots === true ? [messages().hud.goodEffect.burning] : []),
     ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
-    ...(equip.arrowWard === undefined ? [] : [arrowWardEffectClause(equip.arrowWard)]),
+    ...(equip.agility === undefined ? [] : agilityEffectClauses(equip.agility)),
     ...(equip.thrown?.stunSeconds === undefined
       ? []
       : [formatMessage(messages().hud.goodEffect.stun, { seconds: equip.thrown.stunSeconds })]),

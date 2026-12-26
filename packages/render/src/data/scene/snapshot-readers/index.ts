@@ -6,6 +6,7 @@ export {
   readProjectileCover,
   readProjectileMunition,
   readProjectileOrigin,
+  readProjectilePassed,
   readProjectilePoisoned,
   readProjectilePositionAt,
   readProjectileSiege,

@@ -532,7 +532,7 @@ export const SETTLERS: ArticleGroup = {
               ['Healing potions', 'off', 'Civilians, Workers, Soldiers'],
               ['[[good:balm_heal|Healing Balm]]', 'off', 'Civilians, Workers, Soldiers'],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
-              ['[[good:potion_bark_skin|Bark Skin Potion]]', 'off', 'Soldiers'],
+              ['[[good:potion_agility|Agility Potion]]', 'off', 'Soldiers'],
               ['[[good:beer|Beer]]', 'off', 'Civilians, Workers (never Soldiers)'],
               [
                 "Amulet: Wanderer's, Strength, Defence, Precision, Wind",
@@ -612,7 +612,7 @@ export const SETTLERS: ArticleGroup = {
             "With Food on, a soldier without it takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, so the two turn at once into [[good:provisions|Provisions]] in his bag. A soldier with Provisions or a Wanderer's Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.",
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
-            "The Assistant hands [[good:potion_berserker|Berserker's Brew]] and the [[good:potion_bark_skin|Bark Skin Potion]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
+            "The Assistant hands [[good:potion_berserker|Berserker's Brew]] and the [[good:potion_agility|Agility Potion]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
           ],
         },
         {
@@ -780,18 +780,20 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: 'Bark Skin Potion',
+          h: 'Agility Potion',
         },
         {
-          p: "[[good:potion_bark_skin|Bark Skin Potion]] takes a bag slot like potions and amulets. Sips: {{bark.uses}}. Druids of every nation brew it in the [[building:work_druid_01|Alchemist's Hut 2]], from what a healing potion takes.",
+          p: "[[good:potion_agility|Agility Potion]] takes a bag slot like potions and amulets. Sips: {{agility.uses}}. Druids of every nation brew it in the [[building:work_druid_01|Alchemist's Hut 2]], from what a healing potion takes.",
         },
         {
           list: [
             'Anyone who carries it drinks a sip by himself, on the spot, the moment an arrow wounds him. That arrow still does its damage. A hero may carry it.',
-            "For {{bark.seconds}} s after the sip every arrow that reaches him, from any side, has a {{bark.chancePct}}% chance to glance off without damage. The short sword's shield works apart from it and is tried first.",
-            'Only arrows glance off. Blows in a hand-to-hand fight and catapult stones land as always.',
-            'When the bark wears off, the next arrow wound drinks the next sip.',
-            'A body under the potion looks like furrowed wood with a pale sheen.',
+            "For {{agility.seconds}} s after the sip every arrow about to hit him, from any side, has a {{agility.dodgePct}}% chance to fly past and stick in the ground behind him. The short sword's shield works apart from it and is tried first.",
+            'An arrow that flew past him can still hit someone standing behind him, as any miss can.',
+            'For the first {{agility.hasteSeconds}} s after the sip he walks {{agility.walkPct}}% faster.',
+            'He dodges only arrows and bolts. Blows in a hand-to-hand fight, thrown javelins and axes and catapult stones land as always.',
+            'When the effect ends, the next arrow wound drinks the next sip.',
+            'A body under the potion wears a light turquoise glow.',
           ],
         },
         {

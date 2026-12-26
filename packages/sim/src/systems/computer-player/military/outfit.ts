@@ -38,7 +38,7 @@ export const SOLDIER_OUTFIT_GOOD_IDS: readonly string[] = [
   'potion_heal_small',
   'balm_heal',
   'potion_berserker',
-  'potion_bark_skin',
+  'potion_agility',
   'greek_fire',
   'poison',
   'javelin',

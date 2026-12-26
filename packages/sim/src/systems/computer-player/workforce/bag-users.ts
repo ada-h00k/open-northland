@@ -64,7 +64,7 @@ function soldierTest(equip: EquipClass): Serves | null {
   if (equip.burningShots === true) return ofSoldiers(mayShootGreekFire);
   if (equip.thrown !== undefined) return takesGrantedThrow;
   const fights =
-    equip.arrowWard !== undefined ||
+    equip.agility !== undefined ||
     equip.poisonOnHit !== undefined ||
     equip.mend !== undefined ||
     equip.restorePct?.healthMax !== undefined;

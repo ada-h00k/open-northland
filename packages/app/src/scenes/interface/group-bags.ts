@@ -15,7 +15,7 @@ const ARMY_Y = 17;
 const ARMY_ABREAST = 12;
 
 /** A good to use up in every misc slot, the most a bag holds. */
-const FULL_BAG = ['provisions', 'potion_heal_big', 'potion_bark_skin', 'balm_heal'] as const;
+const FULL_BAG = ['provisions', 'potion_heal_big', 'potion_agility', 'balm_heal'] as const;
 
 /** Companies apart from each other, so a box takes one, a few or, with the army south of them, more than
  *  the roster shows at its middle size. */

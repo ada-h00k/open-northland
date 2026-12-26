@@ -535,7 +535,7 @@ export const SETTLERS: ArticleGroup = {
               ['Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:balm_heal|Heilbalsam]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
-              ['[[good:potion_bark_skin|Rindenhauttrank]]', 'aus', 'Soldaten'],
+              ['[[good:potion_agility|Trank der Gewandtheit]]', 'aus', 'Soldaten'],
               ['[[good:beer|Bier]]', 'aus', 'Zivilisten, Arbeiter (Soldaten nie)'],
               [
                 'Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
@@ -615,7 +615,7 @@ export const SETTLERS: ArticleGroup = {
             'Ist Nahrung eingeschaltet, holt sich ein Soldat ohne Nahrung [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met oder Gewürze holt, sodass beides in seinem Gepäck sofort zu [[good:provisions|Proviant]] wird. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Nahrung noch Met noch Gewürze, einer mit einem Nahrungstrank keine Nahrung.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
             'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
-            '[[good:potion_berserker|Berserkertrank]] und [[good:potion_bark_skin|Rindenhauttrank]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
+            '[[good:potion_berserker|Berserkertrank]] und [[good:potion_agility|Trank der Gewandtheit]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
           ],
         },
         {
@@ -783,18 +783,20 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: 'Rindenhauttrank',
+          h: 'Trank der Gewandtheit',
         },
         {
-          p: 'Der [[good:potion_bark_skin|Rindenhauttrank]] belegt einen Platz im Rucksack wie Tränke und Amulette. Schlucke: {{bark.uses}}. Die Druiden jedes Volkes brauen ihn in der [[building:work_druid_01|Alchemistenhütte 2]], aus denselben Zutaten wie einen Heiltrank.',
+          p: 'Der [[good:potion_agility|Trank der Gewandtheit]] belegt einen Platz im Rucksack wie Tränke und Amulette. Schlucke: {{agility.uses}}. Die Druiden jedes Volkes brauen ihn in der [[building:work_druid_01|Alchemistenhütte 2]], aus denselben Zutaten wie einen Heiltrank.',
         },
         {
           list: [
             'Wer ihn trägt, trinkt von selbst einen Schluck, an Ort und Stelle, sobald ihn ein Pfeil verwundet. Dieser Pfeil richtet noch Schaden an. Ein Held darf ihn tragen.',
-            'Nach dem Schluck prallt {{bark.seconds}} s lang jeder Pfeil, der ihn erreicht, egal von welcher Seite, mit {{bark.chancePct}}% Chance ohne Schaden ab. Der Schild des Kurzschwerts wirkt getrennt davon und wird zuerst geprüft.',
-            'Nur Pfeile prallen ab. Schläge im Nahkampf und Katapultsteine treffen wie immer.',
-            'Ist die Rinde vergangen, trinkt er bei der nächsten Pfeilwunde den nächsten Schluck.',
-            'Ein Körper unter dem Trank sieht aus wie gefurchtes Holz mit hellem Schimmer.',
+            'Nach dem Schluck fliegt {{agility.seconds}} s lang jeder Pfeil, der ihn treffen würde, egal von welcher Seite, mit {{agility.dodgePct}}% Chance vorbei und bleibt hinter ihm im Boden stecken. Der Schild des Kurzschwerts wirkt getrennt davon und wird zuerst geprüft.',
+            'Ein Pfeil, der an ihm vorbeiflog, kann wie jeder Fehlschuss noch jemanden treffen, der hinter ihm steht.',
+            'In den ersten {{agility.hasteSeconds}} s nach dem Schluck geht er {{agility.walkPct}}% schneller.',
+            'Er weicht nur Pfeilen und Bolzen aus. Schläge im Nahkampf, geworfene Speere und Beile und Katapultsteine treffen wie immer.',
+            'Ist die Wirkung vorbei, trinkt er bei der nächsten Pfeilwunde den nächsten Schluck.',
+            'Ein Körper unter dem Trank trägt einen hellen türkisfarbenen Schimmer.',
           ],
         },
         {

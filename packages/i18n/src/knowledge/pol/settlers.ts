@@ -525,7 +525,7 @@ export const SETTLERS: ArticleGroup = {
               ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
-              ['[[good:potion_bark_skin|Mikstura Korowej Skóry]]', 'wyłączony', 'Żołnierze'],
+              ['[[good:potion_agility|Mikstura Zwinności]]', 'wyłączony', 'Żołnierze'],
               ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
               [
                 'Amulet: Wędrowca, Siły, Obrony, Precyzji, Wiatru',
@@ -602,7 +602,7 @@ export const SETTLERS: ArticleGroup = {
             'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny albo Przyprawy, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
-            '[[good:potion_berserker|Wywar Berserkera]] i [[good:potion_bark_skin|Miksturę Korowej Skóry]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
+            '[[good:potion_berserker|Wywar Berserkera]] i [[good:potion_agility|Miksturę Zwinności]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
           ],
         },
         {
@@ -770,18 +770,20 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: 'Mikstura Korowej Skóry',
+          h: 'Mikstura Zwinności',
         },
         {
-          p: '[[good:potion_bark_skin|Mikstura Korowej Skóry]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{bark.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], z tego samego co Miksturę Leczniczą.',
+          p: '[[good:potion_agility|Mikstura Zwinności]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{agility.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], z tego samego co Miksturę Leczniczą.',
         },
         {
           list: [
             'Łyk wypija sam, w miejscu, każdy kto ją nosi, w chwili gdy zrani go strzała. Ta strzała zadaje jeszcze obrażenia. Bohater może ją nosić.',
-            'Przez {{bark.seconds}} s po łyku każda strzała, która do niego doleci, z dowolnej strony, ma {{bark.chancePct}}% szansy odbić się bez obrażeń. Tarcza krótkiego miecza działa osobno i próbuje pierwsza.',
-            'Odbijają się tylko strzały. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
-            'Gdy kora zejdzie, następna rana od strzały wypija kolejny łyk.',
-            'Postać pod działaniem mikstury wygląda jak z bruzdowanego drewna z jasnym połyskiem.',
+            'Przez {{agility.seconds}} s po łyku każda strzała, która miałaby go trafić, z dowolnej strony, ma {{agility.dodgePct}}% szansy przelecieć obok i wbić się w ziemię za nim. Tarcza krótkiego miecza działa osobno i próbuje pierwsza.',
+            'Strzała, która go minęła, może jeszcze trafić kogoś, kto stoi za nim, jak każda chybiona.',
+            'Przez pierwsze {{agility.hasteSeconds}} s po łyku chodzi o {{agility.walkPct}}% szybciej.',
+            'Unika tylko strzał i bełtów. Ciosy w walce wręcz, rzucane oszczepy i toporki oraz kamienie katapult trafiają jak zwykle.',
+            'Gdy działanie minie, następna rana od strzały wypija kolejny łyk.',
+            'Postać pod działaniem mikstury okrywa jasna, turkusowa poświata.',
           ],
         },
         {

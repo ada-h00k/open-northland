@@ -86,16 +86,17 @@ export const EquipRage = z.strictObject({
 export type EquipRage = z.infer<typeof EquipRage>;
 
 /**
- * A draught its bearer drinks by itself as an arrow wounds him: for `seconds` every arrow that reaches
- * him, from any side, glances off with `chancePct`, playing logic sound type `soundType`. The arrow that
- * starts it lands. Our rule.
+ * A draught its bearer drinks by itself as an arrow wounds him: for `seconds` every arrow about to strike
+ * him, from any side, flies past with `dodgeChancePct` and comes down behind him, and for the first
+ * `hasteSeconds` he walks at `walkPacePct` percent of his pace. The arrow that starts it lands. Our rule.
  */
-export const EquipArrowWard = z.strictObject({
+export const EquipAgility = z.strictObject({
   seconds: z.number().int().positive(),
-  chancePct: z.number().int().min(1).max(100),
-  soundType: z.number().int(),
+  dodgeChancePct: z.number().int().min(1).max(100),
+  hasteSeconds: z.number().int().positive(),
+  walkPacePct: z.number().int().positive(),
 });
-export type EquipArrowWard = z.infer<typeof EquipArrowWard>;
+export type EquipAgility = z.infer<typeof EquipAgility>;
 
 /**
  * The clips a thrown good can play, our addition: the atomic slot the sim plays the throw in and the soldier
@@ -235,8 +236,8 @@ export const EquipClass = z
     holdsBodyNeeds: z.boolean().optional(),
     /** The rage one sip sends a hand-to-hand fighter into (the berserker's brew). */
     rage: EquipRage.optional(),
-    /** The ward against arrows one sip lays on its bearer (the bark skin potion). */
-    arrowWard: EquipArrowWard.optional(),
+    /** The agility one sip gives its bearer as an arrow wounds him (the agility potion). */
+    agility: EquipAgility.optional(),
     /** The bearer throws it at an enemy closing in (the javelin, the throwing axe). */
     thrown: EquipThrown.optional(),
     /** The poison a blow or shot of the bearer leaves; each poisoned blow is one rated use of a wearing good. */
@@ -274,7 +275,7 @@ export const EquipClass = z
         e.needDrainRelief === undefined &&
         e.stopsToDrink === undefined &&
         e.rage === undefined &&
-        e.arrowWard === undefined &&
+        e.agility === undefined &&
         e.thrown === undefined &&
         e.poisonOnHit === undefined &&
         e.burningShots === undefined &&
@@ -282,8 +283,8 @@ export const EquipClass = z
         e.workExperiencePct === undefined),
     { message: 'a carried effect belongs on a misc good' },
   )
-  .refine((e) => (e.rage === undefined && e.arrowWard === undefined) || e.wears, {
-    message: 'a rage or ward draught must wear down',
+  .refine((e) => (e.rage === undefined && e.agility === undefined) || e.wears, {
+    message: 'a rage or agility draught must wear down',
   })
   // A throw spends a use, so a thrown good without rated uses would never run out.
   .refine((e) => e.thrown === undefined || e.wears, { message: 'a thrown equip good must wear down' })

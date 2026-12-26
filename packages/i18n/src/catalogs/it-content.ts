@@ -118,8 +118,8 @@ export const itContent = {
       "Il balsamo curativo lo prepara solo il druido egizio, nella grande capanna dell'alchimista, con acqua ed erbe. Chi lo porta se ne spalma un po' da solo quando una ferita gli fa scendere la salute sotto una soglia. Non cura subito: la salute torna piano per un certo tempo, e una pozione di guarigione agisce più in fretta.",
     potion_berserker:
       "L'infuso del berserker è preparato solo dal druido dei vichinghi, nella grande capanna dell'alchimista. Un soldato che combatte corpo a corpo ne beve un sorso da solo quando nello scontro va a segno un colpo. Allora entra in furia: colpisce e cammina più in fretta, e i colpi lo feriscono meno. Finita la furia, per un po' è più lento del solito.",
-    potion_bark_skin:
-      "La pozione pelle di corteccia è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. La sua pelle si indurisce allora come corteccia e per un po' la maggior parte delle frecce rimbalza su di lui senza danno. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre.",
+    potion_agility:
+      "La pozione dell'agilità è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. Per un po' la maggior parte delle frecce gli vola accanto e si pianta nel terreno alle sue spalle, e per un breve momento cammina più veloce. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre.",
     spice:
       "Solo l'essiccatore saraceno ed egizio prepara le spezie, dalle erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
     wrath_of_set:
@@ -187,7 +187,7 @@ export const itContent = {
     amulet_wanderer: 'Amuleto del viandante',
     provisions: 'Provviste',
     potion_berserker: 'Infuso del berserker',
-    potion_bark_skin: 'Pozione pelle di corteccia',
+    potion_agility: "Pozione dell'agilità",
     javelin: 'Giavellotto',
     throwing_axe: 'Ascia da lancio',
     poison: 'Veleno',
@@ -281,10 +281,10 @@ export const itContent = {
       summary:
         'Da sinistra a destra: un umano, un lupo mannaro, un serpente mannaro e un dragone da 20.000 PV ricevono colpi di spada.',
     },
-    'bark-skin': {
-      title: 'Pozione pelle di corteccia',
+    agility: {
+      title: "Pozione dell'agilità",
       summary:
-        "Due spadaccini stanno sotto le frecce degli arcieri. Quello con la pozione si copre di corteccia dopo la prima ferita e le frecce gli rimbalzano addosso; l'altro incassa ogni freccia.",
+        'Due spadaccini stanno sotto le frecce degli arcieri e più in basso altri due camminano fianco a fianco verso est. Dopo la prima ferita le frecce volano accanto a chi porta la pozione e si piantano nel terreno alle sue spalle, e quello che cammina prende vantaggio per un momento. Gli altri incassano ogni freccia.',
       stages: {
         volley: 'Sotto tiro',
       },

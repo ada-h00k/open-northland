@@ -251,7 +251,7 @@ export const MILITARY: ArticleGroup = {
             'Die [[good:crossbow|Armbrust]] ist die Stufe über dem Langbogen. Nur die Franken stellen sie her: Ihr [[job:armorer|Waffenbauer]] baut eine in der [[building:work_armory_01|Waffenhütte 2]] aus {{crossbow.wood}} [[good:wood|Holz]] und {{crossbow.iron}} [[good:iron|Eisen]] und braucht dafür mehr Erfahrung als für den Langbogen. Jedes Volk kann eine erbeutete Armbrust lagern und tragen.',
             'Sie trifft hart, aber selten: alle {{crossbow.seconds}} s, der Langbogen alle {{longBow.seconds}} s. Ein Armbrustschütze trägt sie geladen, darum fliegt sein erster Bolzen sofort. Danach lädt er sie {{crossbow.reloadSeconds}} s lang: Er steht wehrlos da und marschiert erst los, wenn er fertig ist.',
             'Am besten wirkt sie gegen Stahl. Einem Feind im [[good:armor_chain|Kettenhemd]] nimmt ein Bolzen {{crossbow.chainDamage}} Gesundheit, ein Pfeil des Langbogens {{longBow.chainDamage}}, einem Feind ohne Rüstung {{crossbow.damage}} und {{longBow.damage}}. Ein Bolzen fliegt schneller als ein Pfeil und fast gerade, und die Trefferchance liegt {{crossbow.aimPct}} Prozentpunkte höher als mit einem Bogen.',
-            'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und einen Bolzen hält dasselbe auf wie einen Pfeil: ein Schild, der Pfeilblock eines Volkes oder ein [[good:potion_bark_skin|Rindenhauttrank]].',
+            'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und vor einem Bolzen schützt dasselbe wie vor einem Pfeil: ein Schild, der Pfeilblock eines Volkes oder ein [[good:potion_agility|Trank der Gewandtheit]].',
           ],
         },
         {
@@ -265,7 +265,7 @@ export const MILITARY: ArticleGroup = {
             'Der Schalter Wurfspeere des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem; Bogenschützen nehmen keinen. Ein Volk, das keine Wurfspeere herstellt, sieht den Schalter, sobald es einen im Lager hat.',
             'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Bogenschütze, dessen Bogen den Feind erreicht, schießt stattdessen, und ein Soldat auf einem Turm wirft nicht.',
             'Der Wurf eines Soldaten kann wie ein Pfeil danebengehen, der eines Helden nie. Ein Wurf bringt keine Kampferfahrung.',
-            'Ein Wurf vergiftet das Opfer, wenn der Werfer [[good:poison|Gift]] trägt, brennt aber nie durch [[good:greek_fire|Griechisches Feuer]], das dabei unverbraucht bleibt. Weder ein Schild noch der Pfeilblock eines Volkes noch ein [[good:potion_bark_skin|Rindenhauttrank]] hält einen Wurf auf.',
+            'Ein Wurf vergiftet das Opfer, wenn der Werfer [[good:poison|Gift]] trägt, brennt aber nie durch [[good:greek_fire|Griechisches Feuer]], das dabei unverbraucht bleibt. Weder ein Schild noch der Pfeilblock eines Volkes noch ein [[good:potion_agility|Trank der Gewandtheit]] schützt vor einem Wurf.',
           ],
         },
         {
@@ -278,7 +278,7 @@ export const MILITARY: ArticleGroup = {
             'Jeder Treffer betäubt einen Menschen oder ein Tier, das ihn überlebt, für {{throwingAxe.stun}} s und hält es ab dem Treffer {{throwingAxe.root}} s an der Stelle fest: Es macht keinen Schritt, auch wenn es ging oder floh, schlägt, schießt und arbeitet aber weiter, wo es steht, lange genug, dass der Werfer herankommt und zuschlägt. Jeder Treffer beginnt beides von vorn. Ein Fahrzeug wird nie betäubt oder festgehalten, ein Gefrorener bleibt gefroren.',
             'Nur die Wikinger stellen es her: Ihr Schmied schmiedet eines in der Schmiede aus {{throwingAxe.wood}} [[good:wood|Holz]] und {{throwingAxe.iron}} [[good:iron|Eisen]]. Jedes Volk kann ein erbeutetes Wurfbeil lagern, tragen und werfen.',
             'Der Schalter Wurfbeile des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem; Bogenschützen nehmen keines. Ein Volk, das keine Wurfbeile herstellt, sieht den Schalter, sobald es eines im Lager hat.',
-            'Sonst wird es wie der Wurfspeer geworfen: auf Menschen und Tiere, nie von einem Turm; es kann danebengehen, bringt keine Kampferfahrung, vergiftet, wenn der Werfer [[good:poison|Gift]] trägt, brennt nie durch [[good:greek_fire|Griechisches Feuer]], und weder Schild noch Pfeilblock eines Volkes noch [[good:potion_bark_skin|Rindenhauttrank]] hält es auf.',
+            'Sonst wird es wie der Wurfspeer geworfen: auf Menschen und Tiere, nie von einem Turm; es kann danebengehen, bringt keine Kampferfahrung, vergiftet, wenn der Werfer [[good:poison|Gift]] trägt, brennt nie durch [[good:greek_fire|Griechisches Feuer]], und weder Schild noch Pfeilblock eines Volkes noch [[good:potion_agility|Trank der Gewandtheit]] schützt davor.',
           ],
         },
         {
@@ -461,7 +461,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:balm_heal|Heilbalsam]], [[good:poison|Gift]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_bark_skin|Rindenhauttrank]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]].',
+            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:balm_heal|Heilbalsam]], [[good:poison|Gift]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank der Gewandtheit]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]].',
           ],
         },
       ],

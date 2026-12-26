@@ -600,9 +600,13 @@ export const enGame = {
         title: 'Under Divine Care',
         text: 'Survives one deadly blow and is left with {pct}% health.',
       },
-      warded: {
-        title: 'Guarded from arrows',
-        text: 'Each arrow has a {pct}% chance to glance off.',
+      agile: {
+        title: 'Agile',
+        text: 'Each arrow has a {pct}% chance to fly past.',
+      },
+      hastened: {
+        title: 'Hastened',
+        text: 'Walks {pct}% faster.',
       },
       mending: {
         title: 'Healing',
@@ -1244,7 +1248,8 @@ export const enGame = {
       rage: 'Rage {seconds} s: attack speed +{attack}%, walk +{walk}%, damage taken -{taken}%',
       rageSpent: 'then weakened for {seconds} s',
       rageMelee: 'hand-to-hand fighters only',
-      arrowWard: 'After an arrow wound: {seconds} s with a {chance}% chance to turn each arrow',
+      agility: 'After an arrow wound: {seconds} s with a {chance}% chance to dodge each arrow',
+      agilityHaste: 'Walks {walk}% faster for the first {seconds} s',
       thrown: 'Thrown at an enemy closing in',
       stun: 'Stuns whom it hits for {seconds} s',
       root: 'Roots whom it hits in place for {seconds} s',
@@ -1852,9 +1857,9 @@ export const enGame = {
           label: "Berserker's Brew",
           tip: 'Every soldier without one fetches one from the store. Those who fight at range take none.',
         },
-        giveBarkSkin: {
-          label: 'Bark skin potion',
-          tip: 'Every soldier without a bark skin potion fetches one from the store, in the order of the weapons below.',
+        giveAgility: {
+          label: 'Agility potion',
+          tip: 'Every soldier without an agility potion fetches one from the store, in the order of the weapons below.',
         },
         giveGreekFire: {
           label: 'Greek Fire',

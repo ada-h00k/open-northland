@@ -35,24 +35,24 @@ describe('assistantWeaponSeam', () => {
 
 describe('assistantDraughtSeam', () => {
   it("reads and writes the line of the switch's good, and nothing for a switch without one", () => {
-    const BARK = 171;
+    const AGILITY = 171;
     const sent: Command[] = [];
     const seam = assistantDraughtSeam(
-      { assistantDraughtOrders: () => [{ goodType: BARK, order: [SWORD_LONG, SWORD_SHORT], off: [] }] },
-      { goods: [{ typeId: BARK, id: 'potion_bark_skin' }] },
+      { assistantDraughtOrders: () => [{ goodType: AGILITY, order: [SWORD_LONG, SWORD_SHORT], off: [] }] },
+      { goods: [{ typeId: AGILITY, id: 'potion_agility' }] },
       () => SEAT,
       (c) => sent.push(c),
     );
-    expect(seam.read('giveBarkSkin')).toMatchObject({ order: [SWORD_LONG, SWORD_SHORT], off: [] });
+    expect(seam.read('giveAgility')).toMatchObject({ order: [SWORD_LONG, SWORD_SHORT], off: [] });
     expect(seam.read('giveMead')).toEqual({ order: [], off: [] });
 
-    expect(seam.set('giveBarkSkin', { order: [SWORD_SHORT, SWORD_LONG], off: [SWORD_LONG] })).toBe(true);
+    expect(seam.set('giveAgility', { order: [SWORD_SHORT, SWORD_LONG], off: [SWORD_LONG] })).toBe(true);
     expect(seam.set('giveBerserkerBrew', { order: [], off: [] })).toBe(false);
     expect(sent).toEqual([
       {
         kind: 'setAssistantDraughtOrder',
         player: SEAT,
-        goodType: BARK,
+        goodType: AGILITY,
         order: [SWORD_SHORT, SWORD_LONG],
         off: [SWORD_LONG],
       },

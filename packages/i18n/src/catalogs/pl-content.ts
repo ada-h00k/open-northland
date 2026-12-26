@@ -117,8 +117,8 @@ export const plContent = {
       'Balsam Leczniczy uciera tylko egipski druid w dużej chatce alchemika, z wody i ziół. Kto go nosi, sam wciera porcję, gdy rana obniży jego zdrowie poniżej progu. Nie leczy od razu: zdrowie wraca powoli przez dłuższą chwilę, a Mikstura Lecznicza działa szybciej.',
     potion_berserker:
       'Wywar berserkera warzy tylko druid wikingów, w dużej chatce alchemika. Żołnierz walczący wręcz sam wypija łyk, gdy w walce padnie cios. Wpada wtedy w szał: bije i chodzi szybciej, a ciosy ranią go słabiej. Gdy szał minie, przez pewien czas jest wolniejszy niż zwykle.',
-    potion_bark_skin:
-      'Miksturę Korowej Skóry warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Jego skóra twardnieje wtedy jak kora i przez pewien czas większość strzał odbija się od niego bez szkody. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
+    potion_agility:
+      'Miksturę Zwinności warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Przez pewien czas większość strzał przelatuje wtedy obok niego i wbija się w ziemię za nim, a przez krótką chwilę szybciej chodzi. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle.',
     spice:
       'Przyprawy suszy z ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
     wrath_of_set:
@@ -186,7 +186,7 @@ export const plContent = {
     amulet_wanderer: 'Amulet Wędrowca',
     provisions: 'Prowiant',
     potion_berserker: 'Wywar Berserkera',
-    potion_bark_skin: 'Mikstura Korowej Skóry',
+    potion_agility: 'Mikstura Zwinności',
     javelin: 'Oszczep',
     throwing_axe: 'Toporek',
     poison: 'Trucizna',
@@ -278,10 +278,10 @@ export const plContent = {
       title: 'Krew stworzeń',
       summary: 'Od lewej: człowiek, wilkołak, wężołak i smok z 20 000 HP przyjmują ciosy mieczem.',
     },
-    'bark-skin': {
-      title: 'Mikstura Korowej Skóry',
+    agility: {
+      title: 'Mikstura Zwinności',
       summary:
-        'Dwóch mieczników stoi pod ostrzałem łuczników. Ten z miksturą po pierwszej ranie pokrywa się korą i strzały się od niego odbijają, zwykły przyjmuje każdą strzałę.',
+        'Dwóch mieczników stoi pod ostrzałem łuczników, a niżej dwóch kolejnych idzie obok siebie na wschód. Noszących miksturę po pierwszej ranie strzały mijają i wbijają się w ziemię za nimi, a idący na chwilę wyprzedza towarzysza. Zwykli przyjmują każdą strzałę.',
       stages: {
         volley: 'Pod ostrzałem',
       },

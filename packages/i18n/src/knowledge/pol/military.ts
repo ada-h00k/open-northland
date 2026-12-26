@@ -251,7 +251,7 @@ export const MILITARY: ArticleGroup = {
             '[[good:crossbow|Kusza]] to stopień wyżej niż Długi Łuk. Wytwarzają ją tylko Frankowie: ich [[job:armorer|Płatnerz]] robi jedną w [[building:work_armory_01|Warsztacie płatnerskim 2]] z {{crossbow.wood}} [[good:wood|Drewna]] i {{crossbow.iron}} [[good:iron|Żelaza]] i potrzebuje do niej więcej doświadczenia niż do Długiego Łuku. Każda nacja może magazynować i nosić Kuszę, którą zdobyła.',
             'Bije mocno, ale rzadko: co {{crossbow.seconds}} s, a Długi Łuk co {{longBow.seconds}} s. Kusznik chodzi z naładowaną Kuszą, więc pierwszy bełt wypuszcza od razu. Potem ładuje ją przez {{crossbow.reloadSeconds}} s: stoi wtedy bezbronny, a na rozkaz marszu ruszy dopiero, gdy skończy.',
             'Najlepiej sprawdza się przeciw stalowym zbrojom. Wrogowi w [[good:armor_chain|Kolczudze]] bełt zabiera {{crossbow.chainDamage}} zdrowia, a strzała z Długiego Łuku {{longBow.chainDamage}}, wrogowi bez zbroi {{crossbow.damage}} i {{longBow.damage}}. Bełt leci szybciej niż strzała i prawie prosto, a szansa na celny strzał jest o {{crossbow.aimPct}} pkt proc. większa niż z łuku.',
-            'Poza tym Kusznik walczy jak łucznik: może chybić, bełt płonie od [[good:greek_fire|Ognia Greckiego]], zatruwa, gdy Kusznik nosi [[good:poison|Truciznę]], i zatrzyma go to samo, co strzałę: tarcza, blokada strzał nacji albo [[good:potion_bark_skin|Mikstura Korowej Skóry]].',
+            'Poza tym Kusznik walczy jak łucznik: może chybić, bełt płonie od [[good:greek_fire|Ognia Greckiego]], zatruwa, gdy Kusznik nosi [[good:poison|Truciznę]], a chroni przed nim to samo, co przed strzałą: tarcza, blokada strzał nacji albo [[good:potion_agility|Mikstura Zwinności]].',
           ],
         },
         {
@@ -265,7 +265,7 @@ export const MILITARY: ArticleGroup = {
             'Przełącznik Oszczepy u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią; łucznicy ich nie biorą. Nacja, która nie wytwarza Oszczepów, widzi przełącznik, gdy ma choć jeden w magazynach.',
             'Rzuca się nim w ludzi i zwierzęta, nigdy w budynki, palisady ani pojazdy. Łucznik, którego łuk sięga wroga, strzela zamiast rzucać, a żołnierz na wieży nie rzuca.',
             'Rzut żołnierza może chybić tak jak strzała, rzut bohatera nigdy. Rzut nie daje doświadczenia bojowego.',
-            'Rzut zatruwa trafionego, gdy rzucający nosi [[good:poison|Truciznę]], ale nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]], który zostaje wtedy nietknięty. Rzutu nie zatrzyma tarcza, blokada strzał nacji ani [[good:potion_bark_skin|Mikstura Korowej Skóry]].',
+            'Rzut zatruwa trafionego, gdy rzucający nosi [[good:poison|Truciznę]], ale nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]], który zostaje wtedy nietknięty. Przed rzutem nie chroni tarcza, blokada strzał nacji ani [[good:potion_agility|Mikstura Zwinności]].',
           ],
         },
         {
@@ -278,7 +278,7 @@ export const MILITARY: ArticleGroup = {
             'Każde trafienie ogłusza człowieka albo zwierzę, które przeżyje, na {{throwingAxe.stun}} s i przykuwa je do miejsca na {{throwingAxe.root}} s, licząc od trafienia: nie robi kroku, także gdy szło albo uciekało, ale wciąż uderza, strzela i pracuje tam, gdzie stoi, a rzucający zdąży podejść i zadać cios. Każde trafienie liczy jedno i drugie od nowa. Pojazdu nic nie ogłusza ani nie przykuwa, a zamrożony pozostaje zamrożony.',
             'Wytwarzają go tylko Wikingowie: ich kowal wykuwa jeden w Kuźni z {{throwingAxe.wood}} [[good:wood|Drewna]] i {{throwingAxe.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Toporek, który zdobyła.',
             'Przełącznik Toporki u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią; łucznicy ich nie biorą. Nacja, która nie wytwarza Toporków, widzi przełącznik, gdy ma choć jeden w magazynach.',
-            'Poza tym rzuca się nim jak Oszczepem: w ludzi i zwierzęta, nigdy z wieży; może chybić, nie daje doświadczenia bojowego, zatruwa, gdy rzucający nosi [[good:poison|Truciznę]], nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]] i nie zatrzyma go tarcza, blokada strzał nacji ani [[good:potion_bark_skin|Mikstura Korowej Skóry]].',
+            'Poza tym rzuca się nim jak Oszczepem: w ludzi i zwierzęta, nigdy z wieży; może chybić, nie daje doświadczenia bojowego, zatruwa, gdy rzucający nosi [[good:poison|Truciznę]], nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]] i nie chroni przed nim tarcza, blokada strzał nacji ani [[good:potion_agility|Mikstura Zwinności]].',
           ],
         },
         {
@@ -449,7 +449,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Do torby bohater bierze tylko [[good:amulet_strength|Amulet Siły]], [[good:amulet_defense|Amulet Obrony]], [[good:amulet_crithit|Amulet Precyzji]], [[good:amulet_speed|Amulet Wiatru]], [[good:amulet_frost|Amulet Mrozu]], [[good:balm_heal|Balsam Leczniczy]], [[good:poison|Trucizna]], [[good:potion_heal_small|Mała Mikstura Lecznicza]], [[good:potion_heal_big|Mikstura Lecznicza]], [[good:potion_berserker|Wywar Berserkera]], [[good:potion_bark_skin|Mikstura Korowej Skóry]], [[good:javelin|Oszczep]], [[good:throwing_axe|Toporek]].',
+            'Do torby bohater bierze tylko [[good:amulet_strength|Amulet Siły]], [[good:amulet_defense|Amulet Obrony]], [[good:amulet_crithit|Amulet Precyzji]], [[good:amulet_speed|Amulet Wiatru]], [[good:amulet_frost|Amulet Mrozu]], [[good:balm_heal|Balsam Leczniczy]], [[good:poison|Trucizna]], [[good:potion_heal_small|Mała Mikstura Lecznicza]], [[good:potion_heal_big|Mikstura Lecznicza]], [[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Mikstura Zwinności]], [[good:javelin|Oszczep]], [[good:throwing_axe|Toporek]].',
           ],
         },
       ],

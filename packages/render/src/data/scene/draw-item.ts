@@ -144,8 +144,8 @@ export interface DrawItem extends Readonly<StaticDrawFields> {
   readonly frostTick?: number;
   /** For a settler: the phase of the rage draught at work in the body. */
   readonly rage?: 'raging' | 'spent';
-  /** For a settler: an arrow ward is at work on the body. */
-  readonly warded?: boolean;
+  /** For a settler: an agility draught is at work on the body. */
+  readonly agile?: boolean;
   /** For a settler: how strong the poison in the body is, 1..`POISON_STRENGTH_STEPS`. For a projectile: 1
    *  when it carries a dose. */
   readonly poison?: number;
@@ -329,7 +329,7 @@ export function newDrawItem(
     frost: undefined,
     frostTick: undefined,
     rage: undefined,
-    warded: undefined,
+    agile: undefined,
     poison: undefined,
     venom: undefined,
     carrying: undefined,

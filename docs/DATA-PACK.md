@@ -109,7 +109,7 @@ The pack's combat rules differ from the original data in these ways:
 The pack's goods differ from the original's too:
 
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
-  `potion_berserker`, good 70 `potion_bark_skin`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
+  `potion_berserker`, good 70 `potion_agility`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
   good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice`, good 79 `throwing_axe`
   and good 83 `crossbow`, with pile landscape types 91 to 102 and 104 and their piles appended to
   `ls_goods.bmd` (from bob 155 on). Good 66 and landscape type 103 stay free: the engine adds its frost
@@ -122,7 +122,7 @@ The pack's goods differ from the original's too:
 - `landscapes.cif` has `playerNN soldier 06` to `10` beside the original's `01` to `05`, the flag of a tower that
   many archers hold: a big star counts five men, a small one each man more. Their waves are bobs 87 to 126 of
   `ls_temp.bmd`.
-- Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
+- Every druid hut makes holy oil, the big healing potion and the agility potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine
   one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The Frank

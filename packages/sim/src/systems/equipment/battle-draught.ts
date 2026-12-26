@@ -2,12 +2,12 @@ import type { ContentSet, EquipClass } from '@open-northland/data';
 import { contentIndex } from '../../core/content-index.js';
 import { isRangedWeapon, WEAPON_MAIN_TYPE, weaponGoodsByStrength } from '../readviews/index.js';
 
-/** Whether `equip` is a battle draught, one that acts only in a fight (a rage, an arrow ward or burning
+/** Whether `equip` is a battle draught, one that acts only in a fight (a rage, an agility or burning
  *  shots): the assistant hands it to fighters alone, by the weapon they hold. */
 export function isBattleDraught(equip: EquipClass | undefined): boolean {
   return (
     equip !== undefined &&
-    (equip.rage !== undefined || equip.arrowWard !== undefined || equip.burningShots === true)
+    (equip.rage !== undefined || equip.agility !== undefined || equip.burningShots === true)
   );
 }
 

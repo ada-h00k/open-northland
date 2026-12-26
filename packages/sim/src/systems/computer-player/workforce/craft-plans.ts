@@ -498,7 +498,7 @@ const NATIONAL_BREWS: readonly string[] = ['potion_berserker', 'poison', 'greek_
 
 /** The upper hut's brews for `pct` percent of the soldiers each serves, or for all. Owner ruling: the
  *  nation's own come first and in volume, which is half the druids and the lone one, in turn where it has
- *  two, then the big healing potion and the bark skin. Its `oil` goes ahead of them all. */
+ *  two, then the big healing potion and the agility potion. Its `oil` goes ahead of them all. */
 function druidHut(pct?: number, oil: StockWant = TEMPLE_OIL): StockCraftPlan {
   const target: StockTarget = {
     kind: 'bagged',
@@ -511,7 +511,7 @@ function druidHut(pct?: number, oil: StockWant = TEMPLE_OIL): StockCraftPlan {
       CATAPULT_FIRE,
       { goods: NATIONAL_BREWS, target, oneIn: 2 },
       { goods: ['potion_heal_big'], target },
-      { goods: ['potion_bark_skin'], target },
+      { goods: ['potion_agility'], target },
     ],
     overflow: [LEARNING_DRUID],
   };

@@ -3,6 +3,7 @@
  * regrouping these modules is hash-neutral.
  */
 
+export * from './agility.js';
 export * from './ai/colony.js';
 export * from './ai/computer-player.js';
 export * from './ai/control.js';
@@ -14,7 +15,6 @@ export * from './ai/map-brief.js';
 export * from './ai/operations.js';
 export * from './ai/order.js';
 export * from './ai/strategy.js';
-export * from './arrow-ward.js';
 export * from './assistant.js';
 export * from './burning.js';
 export * from './chest.js';

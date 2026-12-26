@@ -12,9 +12,9 @@ const BOW = 71;
 const SWORD_WEAPON = 70;
 const BOW_WEAPON = 71;
 const ARROW = 1;
-/** A rage draught, an arrow ward and a burning-shots good this suite appends. */
+/** A rage draught, an agility draught and a burning-shots good this suite appends. */
 const RAGE = 72;
-const WARD = 73;
+const AGILITY = 73;
 const FIRE = 74;
 const DAMAGE = 40;
 const USES = 2;
@@ -56,7 +56,7 @@ function lineContent() {
             spentWalkPacePct: 60,
           },
         }),
-        misc(WARD, { arrowWard: { seconds: 10, chancePct: 50, soundType: 80 } }),
+        misc(AGILITY, { agility: { seconds: 10, dodgeChancePct: 50, hasteSeconds: 5, walkPacePct: 130 } }),
         misc(FIRE, { burningShots: true }),
       ],
       weapons: [
@@ -71,6 +71,6 @@ function lineContent() {
 it('lists the weapons a battle draught works for: a rage the melee ones, burning shots those that shoot', () => {
   const content = lineContent();
   expect(draughtWeaponGoods(content, RAGE)).toEqual([SWORD]);
-  expect(draughtWeaponGoods(content, WARD)).toEqual([SWORD, BOW]);
+  expect(draughtWeaponGoods(content, AGILITY)).toEqual([SWORD, BOW]);
   expect(draughtWeaponGoods(content, FIRE)).toEqual([BOW]);
 });

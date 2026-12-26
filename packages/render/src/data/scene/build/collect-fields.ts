@@ -7,6 +7,7 @@ import { type MutableDrawItem, type MutableSpriteDrawItem, newDrawItem } from '.
 import type { InHouseOverlay } from '../in-house.js';
 import { projectileArc } from '../projectiles/arc.js';
 import { type LaunchContext, shotLookOf } from '../projectiles/launch.js';
+import { passedArc } from '../projectiles/passed.js';
 import { SIGNPOST_BOARD_FRAMES, signpostBoardSteps, signpostBoards } from '../signpost-boards.js';
 import {
   type AtomicLookOf,
@@ -36,6 +37,7 @@ import {
   readProjectileAim,
   readProjectileMunition,
   readProjectileOrigin,
+  readProjectilePassed,
   readProjectilePoisoned,
   readProjectileSiege,
   readRagePhase,
@@ -88,7 +90,7 @@ export function assignSettlerFields(
   }
   const rage = readRagePhase(components);
   if (rage !== null) item.rage = rage;
-  if ('ArrowWard' in components) item.warded = true;
+  if ('Agility' in components) item.agile = true;
   const poison = readPoisonStrength(components);
   if (poison !== null) item.poison = poison;
   if (venomGoods !== undefined && readCarriesLiveGood(components, venomGoods)) item.venom = true;
@@ -245,7 +247,8 @@ export function pushEffectItems(
 }
 
 /**
- * Put projectile `ref` on its stable projected release chord from where it leaves, point it along the arc,
+ * Put projectile `ref` on its stable projected release chord from where it leaves, or on its way to the ground
+ * past the body that let it by, point it along the arc,
  * and return its ballistic height in screen px.
  */
 export function assignProjectileArc(
@@ -261,7 +264,11 @@ export function assignProjectileArc(
   const aim = { x: to.x / ONE, y: to.y / ONE };
   const origin = { x: from.x / ONE, y: from.y / ONE };
   const look = shotLookOf(launch, ref, components, origin, aim);
-  const arc = projectileArc(current, aim, origin, look.launch);
+  const passed = readProjectilePassed(components);
+  const arc =
+    passed === null
+      ? projectileArc(current, aim, origin, look.launch)
+      : passedArc(current, { x: passed.x / ONE, y: passed.y / ONE }, aim);
   item.x = arc.x;
   item.y = arc.y;
   item.rotation = arc.rotation;

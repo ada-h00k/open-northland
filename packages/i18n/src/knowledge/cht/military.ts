@@ -248,7 +248,7 @@ export const MILITARY: ArticleGroup = {
             '[[good:crossbow|弩]]比長弓高一級。只有法蘭克人能製作：他們的[[job:armorer|武器匠]]在[[building:work_armory_01|二級武器坊]]用{{crossbow.wood}}份[[good:wood|木材]]和{{crossbow.iron}}份[[good:iron|鐵礦]]做一把，所需經驗比長弓更多。任何民族都能存放並使用得到的弩。',
             '弩威力大但射得慢：每{{crossbow.seconds}}秒一次，長弓每{{longBow.seconds}}秒一次。弩手平時帶著上好弦的弩，所以第一箭立刻射出。之後要用{{crossbow.reloadSeconds}}秒重新裝填：這時他毫無防備，行軍命令要等裝填完才執行。',
             '弩最適合對付鋼甲。穿[[good:armor_chain|鎖甲]]的敵人中弩箭失去{{crossbow.chainDamage}}點生命，中長弓的箭失去{{longBow.chainDamage}}點；無甲敵人分別為{{crossbow.damage}}點和{{longBow.damage}}點。弩箭比箭飛得更快，而且幾乎筆直，命中率比弓高{{crossbow.aimPct}}個百分點。',
-            '其餘方面弩手與弓箭手相同：可能射偏，攜帶[[good:greek_fire|希臘火]]時弩箭燃燒，攜帶[[good:poison|毒藥]]時使目標中毒；能擋住箭的也能擋住弩箭：盾牌、民族的擋箭和[[good:potion_bark_skin|樹皮藥水]]。',
+            '其餘方面弩手與弓箭手相同：可能射偏，攜帶[[good:greek_fire|希臘火]]時弩箭燃燒，攜帶[[good:poison|毒藥]]時使目標中毒；能防箭的也能防弩箭：盾牌、民族的擋箭和[[good:potion_agility|敏捷藥水]]。',
           ],
         },
         {
@@ -262,7 +262,7 @@ export const MILITARY: ArticleGroup = {
             '助手的「標槍」開關讓每個持劍或持矛的士兵去領取一支；弓箭手不領取。不製作標槍的民族在倉庫裡有標槍時才會看到這個開關。',
             '標槍只投向人和動物，不投向建築、柵欄和車輛。弓能射到敵人的弓箭手會改用弓，塔上的士兵不投擲。',
             '士兵的投擲會像箭一樣偏離，英雄的從不偏離。投擲不給戰鬥經驗。',
-            '投擲者攜帶[[good:poison|毒藥]]時，投擲會讓目標中毒，但從不因[[good:greek_fire|希臘火]]而燃燒，希臘火也不會消耗。盾牌、民族的擋箭和[[good:potion_bark_skin|樹皮藥水]]都擋不住投擲。',
+            '投擲者攜帶[[good:poison|毒藥]]時，投擲會讓目標中毒，但從不因[[good:greek_fire|希臘火]]而燃燒，希臘火也不會消耗。盾牌、民族的擋箭和[[good:potion_agility|敏捷藥水]]都防不住投擲。',
           ],
         },
         {
@@ -275,7 +275,7 @@ export const MILITARY: ArticleGroup = {
             '每次命中都會讓存活的人或動物暈眩{{throwingAxe.stun}}秒，並從命中起將其定在原地{{throwingAxe.root}}秒：即使正在行走或逃跑，它也邁不出一步，但仍可在原地攻擊、射擊和工作，投擲者有足夠時間走上前出手。每次命中都會讓兩者重新計時。車輛從不暈眩或被定住，凍住的身體保持凍住。',
             '只有維京人能製作：他們的鐵匠在鐵匠鋪用{{throwingAxe.wood}}份[[good:wood|木材]]和{{throwingAxe.iron}}份[[good:iron|鐵礦]]打造一把。任何民族都能存放、攜帶並投擲得到的飛斧。',
             '助手的「飛斧」開關讓每個持劍或持矛的士兵去領取一把；弓箭手不領取。不製作飛斧的民族在倉庫裡有飛斧時才會看到這個開關。',
-            '其餘與標槍相同：只投向人和動物，塔上不投；會偏離，不給戰鬥經驗，投擲者攜帶[[good:poison|毒藥]]時使目標中毒，從不因[[good:greek_fire|希臘火]]燃燒，盾牌、民族的擋箭和[[good:potion_bark_skin|樹皮藥水]]都擋不住。',
+            '其餘與標槍相同：只投向人和動物，塔上不投；會偏離，不給戰鬥經驗，投擲者攜帶[[good:poison|毒藥]]時使目標中毒，從不因[[good:greek_fire|希臘火]]燃燒，盾牌、民族的擋箭和[[good:potion_agility|敏捷藥水]]都防不住。',
           ],
         },
         {
@@ -446,7 +446,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '英雄的背包只能裝：[[good:amulet_strength|力量護符]]、[[good:amulet_defense|防禦護符]]、[[good:amulet_crithit|精準護符]]、[[good:amulet_speed|疾風護符]]、[[good:amulet_frost|寒霜護符]]、[[good:balm_heal|治療藥膏]]、[[good:poison|毒藥]]、[[good:potion_heal_small|小型治療藥水]]、[[good:potion_heal_big|治療藥水]]、[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_bark_skin|樹皮藥水]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]。',
+            '英雄的背包只能裝：[[good:amulet_strength|力量護符]]、[[good:amulet_defense|防禦護符]]、[[good:amulet_crithit|精準護符]]、[[good:amulet_speed|疾風護符]]、[[good:amulet_frost|寒霜護符]]、[[good:balm_heal|治療藥膏]]、[[good:poison|毒藥]]、[[good:potion_heal_small|小型治療藥水]]、[[good:potion_heal_big|治療藥水]]、[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|敏捷藥水]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]。',
           ],
         },
       ],

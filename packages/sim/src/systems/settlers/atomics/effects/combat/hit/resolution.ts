@@ -18,7 +18,7 @@ import type { AtomicEffect } from '../../../../../../core/atomic-effect.js';
 import { eventAt } from '../../../../../../core/events.js';
 import type { Fixed } from '../../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
-import { raiseArrowWard, rolledWardBlock } from '../../../../../conflict/arrow-ward.js';
+import { quickenByArrow, rolledDodge } from '../../../../../conflict/agility.js';
 import { deckShipOf } from '../../../../../conflict/deck-archers.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
 import { isUnharmable } from '../../../../../conflict/invulnerable.js';
@@ -160,10 +160,14 @@ export interface HitDamage {
   readonly frozen?: true;
 }
 
-/** An arrow the victim's shield or his nation's soldier trait blocked, or his ward turned: it landed as a
- *  blow of no damage. */
+/** An arrow the victim's shield or his nation's soldier trait blocked: it landed as a blow of no damage. */
 export interface BlockedArrow {
   readonly blocked: WeaponArrowBlock;
+}
+
+/** An arrow the victim's agility let by: it never touched him. */
+export interface DodgedArrow {
+  readonly dodged: true;
 }
 
 /** What landed the blow: a melee swing, a shot at its own mark, or a siege burst on a side not at war with
@@ -175,11 +179,12 @@ const NO_DAMAGE: DealtBlow = { damage: 0, critical: false };
 /**
  * Land one combat blow, shared by a melee swing at its ATTACK frame and a ranged projectile on contact so
  * the two cannot drift. {@link landedDamage} turns `blow.damage` into the hitpoints taken, on contact;
- * returns its wound, the {@link BlockedArrow} when the victim blocked or his ward turned a shot, or null when
+ * returns its wound, the {@link BlockedArrow} or {@link DodgedArrow} of an arrow that did not wound, or null when
  * computed damage is non-positive. An arrow, every shot but a vehicle's stone and a thrown good, may be
- * blocked by the victim's shield or his nation's soldier trait ({@link rolledArrowBlock}) or turned by his
- * ward ({@link rolledWardBlock}): it then lands as a blow that does no damage. An arrow that
- * wounds a living victim raises the ward he carries ({@link raiseArrowWard}).
+ * blocked by the victim's shield or his nation's soldier trait ({@link rolledArrowBlock}), landing as a blow
+ * that does no damage, or else dodged by an agile one ({@link rolledDodge}), who takes no more notice of it
+ * than of a stray. An arrow that wounds a living victim has him drink the agility draught he carries
+ * ({@link quickenByArrow}).
  * Original behavior: only a living human striker's amulets count, so a defence-mode building's shot
  * carries none. Reaching 0 hitpoints is dead; `cleanupSystem` reaps the corpse at the end of the tick. A dead
  * attacker is tolerated, since a dead archer's arrow still lands. A `collateral` blow, a siege burst on a side
@@ -193,7 +198,7 @@ export function resolveCombatHit(
   blow: LandingBlow,
   pendingReactions: PendingHitReaction[],
   source: BlowSource,
-): HitDamage | BlockedArrow | null {
+): HitDamage | BlockedArrow | DodgedArrow | null {
   // Children are immune until growth removes Age, including collateral projectile hits.
   // Original behavior reported by the owner; not independently verified in the running original.
   if (world.has(target, Age)) return null;
@@ -210,9 +215,8 @@ export function resolveCombatHit(
   const experience = source === 'melee' ? world.tryGet(attacker, SettlerProgress)?.experience : undefined;
   const fightUnits = experience === undefined ? 0 : fightUnitsWith(experience, weaponMainType);
   const arrow = source !== 'melee' && blow.vehicleShot !== true && blow.thrownShot !== true;
-  const blocked = arrow
-    ? (rolledArrowBlock(world, ctx, target, from) ?? rolledWardBlock(world, ctx, target))
-    : undefined;
+  const blocked = arrow ? rolledArrowBlock(world, ctx, target, from) : undefined;
+  if (arrow && blocked === undefined && rolledDodge(world, ctx, target)) return { dodged: true };
   const landed =
     blocked !== undefined
       ? NO_DAMAGE
@@ -261,7 +265,7 @@ export function resolveCombatHit(
   if (dealt > 0) {
     if (source === 'melee') stirRage(world, ctx, attacker);
     if (survives) stirRage(world, ctx, target);
-    if (survives && arrow) raiseArrowWard(world, ctx, target);
+    if (survives && arrow) quickenByArrow(world, ctx, target);
     teachByBlow(world, ctx, attacker, target, blow, source, survives);
   }
   if (survives)

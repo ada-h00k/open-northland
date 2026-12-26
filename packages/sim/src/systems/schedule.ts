@@ -4,7 +4,7 @@ import { flagFollowSystem } from './assistant/flag-follow.js';
 import { assistantSystem } from './assistant/index.js';
 import { commandSystem } from './command/index.js';
 import { computerDiplomacySystem, computerPlayerSystem } from './computer-player/index.js';
-import { arrowWardSystem } from './conflict/arrow-ward.js';
+import { agilitySystem } from './conflict/agility.js';
 import { combatSystem } from './conflict/combat.js';
 import { animalFrightSystem } from './conflict/fright.js';
 import { frostSystem } from './conflict/frost.js';
@@ -202,7 +202,7 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'rage', system: rageSystem },
   // Beside the rage and for the same reason: who stands in a storm is settled before anyone swings.
   { name: 'sandstorm', system: sandstormSystem },
-  { name: 'arrowWard', system: arrowWardSystem },
+  { name: 'agility', system: agilitySystem },
   { name: 'combat', system: combatSystem },
   { name: 'projectile', system: projectileSystem },
   // After the shots that light a fire, which first burns a pulse later.

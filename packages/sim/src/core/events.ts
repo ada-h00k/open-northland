@@ -17,6 +17,12 @@ export type WorkerRefusalReason = 'notOffered' | 'full' | 'locked' | 'experience
 /** How a script's ring of area markers looks: work flags, the magic circle or a ring of fire. */
 export type AreaMarkerStyle = 'area' | 'magic' | 'fire';
 
+/** An arrow standing in the ground at `at`, which flew there straight from `from`; both are positions. */
+export interface StuckArrow {
+  readonly from: { readonly x: Fixed; readonly y: Fixed };
+  readonly at: { readonly x: Fixed; readonly y: Fixed };
+}
+
 /**
  * One-shot things that happened during a tick, exposed read-only on the snapshot for render and audio.
  * Never delivered by callback: a callback could mutate sim state and break determinism.
@@ -396,10 +402,10 @@ export type SimEvent =
     }
   | {
       /**
-       * `target`'s shield or his nation's soldier trait blocked an arrow at `at`, or the ward on `target`
-       * turned it: no damage, nothing for the shooter, and no `projectileHit` or `projectileMissed` for it.
-       * `soundType` is the block's logic sound type, the weapon's `soundtype_ArrowBlock`, the nation's
-       * `soldierArrowBlockSound` or the ward's own; `shooterPlayer` as on `projectileHit`.
+       * `target`'s shield or his nation's soldier trait blocked an arrow at `at`: no damage, nothing for the
+       * shooter, and no `projectileHit` or `projectileMissed` for it. `soundType` is the block's logic sound
+       * type, the weapon's `soundtype_ArrowBlock` or the nation's `soldierArrowBlockSound`; `shooterPlayer`
+       * as on `projectileHit`.
        */
       readonly kind: 'arrowBlocked';
       readonly projectile: Entity;
@@ -418,12 +424,14 @@ export type SimEvent =
        * tick. `missSounds` is the weapon's `soundtype_NoHit` table, the thud's `logicSoundType` per
        * ground logic type (1 water, 2 land, ...); the consumer picks the ground's entry, since the sim
        * navigates terrain classes and never sees the landscape under a node. Empty for a weapon listing none.
+       * `stuck` marks an arrow that flew past an agile body and stands in the ground behind it.
        */
       readonly kind: 'projectileMissed';
       readonly projectile: Entity;
       readonly shooter: Entity;
       readonly munitionType: number;
       readonly missSounds: Readonly<Record<string, number>>;
+      readonly stuck?: StuckArrow;
       /** The shot flew alight (`Projectile.burning`). */
       readonly burning?: true;
       readonly at: HalfCellNode;

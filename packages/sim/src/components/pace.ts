@@ -1,5 +1,6 @@
 import type { AtomicEffect } from '../core/atomic-effect.js';
 import { defineComponent, type Entity, type World } from '../ecs/world.js';
+import { hastePacePct } from './agility.js';
 import { Frost, frostDragPct } from './frost.js';
 import { Rage } from './rage.js';
 import { SandBlown } from './sandstorm.js';
@@ -14,7 +15,8 @@ export const FULL_PACE_PCT = 100;
 /**
  * How fast an entity walks, strikes and works, in percent of the full pace: 200 halves the ticks, 50
  * doubles them. An activity it does not name runs at the full pace, frost slows all three, tiredness the
- * swing, a rage draught quickens or slows walking and striking, and a sandstorm slows both. A step, a
+ * swing, a rage draught quickens or slows walking and striking, an agility draught quickens walking, and a
+ * sandstorm slows walking and striking. A step, a
  * swing, a work action and a craft batch each read it once as they start and keep that pace to their end.
  */
 export const ActionPace = defineComponent<ActionPaceState>('ActionPace', 'settlers', { simOnly: true });
@@ -22,8 +24,9 @@ export const ActionPace = defineComponent<ActionPaceState>('ActionPace', 'settle
 export type ActionPaceState = { [K in PacedActivity]?: number | undefined };
 
 /** The pace `e` performs `activity` at, in percent: its own, scaled by `actionPct` (a strike's weapon swing
- *  pace, a work atomic's nation pace, both read in `paceAtomic`), by its rage and by the sandstorm it stands
- *  in, less what the frost on it takes off, and for a strike less what tiredness takes off too. */
+ *  pace, a work atomic's nation pace, both read in `paceAtomic`), by its rage, by the haste of its agility
+ *  and by the sandstorm it stands in, less what the frost on it takes off, and for a strike less what
+ *  tiredness takes off too. */
 export function actionPacePct(
   world: World,
   e: Entity,
@@ -34,6 +37,10 @@ export function actionPacePct(
   let pace = own !== undefined && own > 0 ? own : FULL_PACE_PCT;
   if (actionPct !== FULL_PACE_PCT) pace = Math.max(1, Math.floor((pace * actionPct) / FULL_PACE_PCT));
   pace = ragedPacePct(world, e, activity, pace);
+  if (activity === 'walk') {
+    const hastePct = hastePacePct(world, e);
+    if (hastePct !== undefined) pace = Math.max(1, Math.floor((pace * hastePct) / FULL_PACE_PCT));
+  }
   pace = sandBlownPacePct(world, e, activity, pace);
   const frost = world.tryGet(e, Frost);
   if (frost !== undefined) pace = dragged(pace, frostDragPct(frost.amount));

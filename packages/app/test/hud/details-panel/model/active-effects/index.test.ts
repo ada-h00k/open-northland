@@ -286,21 +286,31 @@ describe('active effects', () => {
     expect(starving({ Mending: { pending: 100, secondsLeft: 20 } })).toBe(untilFed);
   });
 
-  it('lists a ward against arrows and a balm at work', () => {
+  it('lists agility with its shorter haste and a balm at work', () => {
     const helped = soldier(
       GOOD_SWORD_SHORT,
       0,
       {},
       {
-        ArrowWard: { until: TICKS_PER_SECOND, chancePct: 70 },
+        Agility: {
+          until: 3 * TICKS_PER_SECOND,
+          dodgeChancePct: 70,
+          hasteUntil: TICKS_PER_SECOND,
+          walkPacePct: 130,
+        },
         Mending: { pending: 100, secondsLeft: 20 },
       },
     );
     expect(effectsOf(helped)).toMatchObject([
-      { kind: 'warded', text: 'Każda strzała ma 70% szans się od niego odbić.', secondsLeft: 1 },
+      { kind: 'agile', text: 'Każda strzała ma 70% szans przelecieć obok niego.', secondsLeft: 3 },
+      { kind: 'hastened', text: 'Chodzi o 30% szybciej.', secondsLeft: 1 },
       { kind: 'mending', text: 'Balsam Leczniczy przywraca 5 Zdrowia na sekundę.', secondsLeft: 20 },
     ]);
-    expect(kindsOf(effectsOf(helped, { needs: false, foreign: true }))).toEqual(['warded', 'mending']);
+    expect(kindsOf(effectsOf(helped, { needs: false, foreign: true }))).toEqual([
+      'agile',
+      'hastened',
+      'mending',
+    ]);
   });
 
   it('tells a soldier under Divine Care that one deadly blow will leave him alive, until it ends', () => {

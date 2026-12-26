@@ -1,6 +1,6 @@
 import type { SimEvent, WorldSnapshot } from '@open-northland/sim';
 import { Container, type Sprite } from 'pixi.js';
-import { packedBark } from '../../data/effects/bark.js';
+import { packedAgility } from '../../data/effects/agility.js';
 import { BloodCoats } from '../../data/effects/blood-coats.js';
 import { marksGround } from '../../data/effects/footfall.js';
 import { frostMelts, packedFrost } from '../../data/effects/frost.js';
@@ -882,7 +882,7 @@ export class SpritePool {
   private repeatUntilTick(pe: PooledEntity, item: DrawItem, frame: PoolFrame): 'holds' | 'steps' | 'moves' {
     const repeat = repeatWithinTick(pe, item, frame.tick, this.sheet, frame.environmentMotion === true);
     if (repeat === 'moves' || pe.bound.retrying) return 'moves';
-    if (frostMelts(item, frame.tick) || item.rage === 'raging' || item.warded === true) return 'moves';
+    if (frostMelts(item, frame.tick) || item.rage === 'raging' || item.agile === true) return 'moves';
     return this.bloodCoats.packed(item.ref, frame.tick + frame.alpha) === 0 ? repeat : 'moves';
   }
 
@@ -981,7 +981,7 @@ export class SpritePool {
 
   private coat(pe: PooledEntity, item: DrawItem, frame: PoolFrame): void {
     const time = frame.tick + frame.alpha;
-    const coats = packedFrost(item, time) + packedRage(item, time) + packedBark(item, time);
+    const coats = packedFrost(item, time) + packedRage(item, time) + packedAgility(item, time);
     const plainTint = entityTint(item);
     const tint = item.ghost === true ? plainTint : poisonedTint(item, plainTint);
     coatBody(pe, this.bloodCoats.packed(item.ref, time), coats, tint, plainTint);

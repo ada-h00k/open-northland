@@ -632,9 +632,13 @@ export const deGame = {
         title: 'Unter Göttlicher Obhut',
         text: 'Überlebt einen tödlichen Hieb und behält {pct}% Gesundheit.',
       },
-      warded: {
-        title: 'Vor Pfeilen geschützt',
-        text: 'Jeder Pfeil prallt mit {pct}% Wahrscheinlichkeit ab.',
+      agile: {
+        title: 'Gewandt',
+        text: 'Jeder Pfeil fliegt mit {pct}% Wahrscheinlichkeit an ihm vorbei.',
+      },
+      hastened: {
+        title: 'Beschleunigt',
+        text: 'Geht {pct}% schneller.',
       },
       mending: {
         title: 'Heilt',
@@ -1326,7 +1330,8 @@ export const deGame = {
       rage: 'Raserei {seconds} s: Angriffstempo +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
       rageSpent: 'danach {seconds} s geschwächt',
       rageMelee: 'nur für Nahkämpfer',
-      arrowWard: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jeden Pfeil abprallen zu lassen',
+      agility: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jedem Pfeil auszuweichen',
+      agilityHaste: 'Geht in den ersten {seconds} s {walk}% schneller',
       thrown: 'Wird auf nahende Feinde geworfen',
       stun: 'Betäubt den Getroffenen für {seconds} s',
       root: 'Hält den Getroffenen {seconds} s an der Stelle fest',
@@ -1983,9 +1988,9 @@ export const deGame = {
           label: 'Berserkertrank',
           tip: 'Jeder Soldat ohne einen holt sich einen aus dem Lager. Fernkämpfer nehmen keinen.',
         },
-        giveBarkSkin: {
-          label: 'Rindenhauttrank',
-          tip: 'Jeder Soldat ohne Rindenhauttrank holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter.',
+        giveAgility: {
+          label: 'Trank der Gewandtheit',
+          tip: 'Jeder Soldat ohne Trank der Gewandtheit holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter.',
         },
         giveGreekFire: {
           label: 'Griechisches Feuer',
