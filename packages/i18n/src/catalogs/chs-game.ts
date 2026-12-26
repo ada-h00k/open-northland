@@ -583,7 +583,7 @@ export const chsGame = {
       },
       agile: {
         title: '敏捷',
-        text: '每支箭有 {pct}% 几率从他身旁飞过。',
+        text: '每支箭有 {pct}% 几率插进他脚边的地里。',
       },
       hastened: {
         title: '加速',

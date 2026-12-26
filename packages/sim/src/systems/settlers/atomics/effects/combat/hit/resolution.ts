@@ -165,7 +165,7 @@ export interface BlockedArrow {
   readonly blocked: WeaponArrowBlock;
 }
 
-/** An arrow the victim's agility let by: it never touched him. */
+/** An arrow the victim's agility kept off: it never touched him. */
 export interface DodgedArrow {
   readonly dodged: true;
 }

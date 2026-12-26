@@ -601,7 +601,7 @@ export const itGame = {
       },
       agile: {
         title: 'Agile',
-        text: 'Ogni freccia ha il {pct}% di probabilità di volargli accanto.',
+        text: 'Ogni freccia ha il {pct}% di probabilità di piantarsi nel terreno ai suoi piedi.',
       },
       hastened: {
         title: 'Accelerato',

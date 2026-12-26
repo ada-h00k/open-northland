@@ -302,7 +302,7 @@ describe('active effects', () => {
       },
     );
     expect(effectsOf(helped)).toMatchObject([
-      { kind: 'agile', text: 'Każda strzała ma 70% szans przelecieć obok niego.', secondsLeft: 3 },
+      { kind: 'agile', text: 'Każda strzała ma 70% szans wbić się w ziemię u jego stóp.', secondsLeft: 3 },
       { kind: 'hastened', text: 'Chodzi o 30% szybciej.', secondsLeft: 1 },
       { kind: 'mending', text: 'Balsam Leczniczy przywraca 5 Zdrowia na sekundę.', secondsLeft: 20 },
     ]);

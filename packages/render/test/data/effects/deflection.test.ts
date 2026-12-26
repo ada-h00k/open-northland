@@ -1,6 +1,7 @@
 import { type Entity, fx } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { DEFLECTION_TICKS, Deflections } from '../../../src/data/effects/deflection.js';
+import { DEFLECTION_TICKS, Deflections, deflectionPose } from '../../../src/data/effects/deflection.js';
+import { SHOT_STRIKE_HEIGHT_PX } from '../../../src/data/scene/projectiles/arc.js';
 
 describe('a blocked missile', () => {
   it('draws the shape of the munition that was blocked, not only of the man who loosed it', () => {
@@ -27,6 +28,7 @@ describe('a blocked missile', () => {
 });
 
 describe('an arrow that wounded nobody', () => {
+  const FEET_PX = 25;
   const missed = (projectile: number) => ({
     kind: 'projectileMissed' as const,
     projectile: projectile as Entity,
@@ -36,7 +38,7 @@ describe('an arrow that wounded nobody', () => {
     at: { hx: 8, hy: 4 },
   });
 
-  it('stands in the ground, nose down, only when an agile body let it by', () => {
+  it('stands in the ground at the feet of an agile body that dodged it, nose down', () => {
     const y = fx.fromInt(2);
     const stuck = { from: { x: fx.fromInt(1), y }, at: { x: fx.fromInt(3), y } };
     const deflections = new Deflections();
@@ -47,6 +49,16 @@ describe('an arrow that wounded nobody', () => {
     // It flew due east, so its nose points down and to the right.
     expect(arrow?.heading).toBeGreaterThan(0);
     expect(arrow?.heading).toBeLessThan(Math.PI / 2);
+    // It drops from the height it came in at and stays close to the point it was aimed at.
+    const pose = { dx: 0, dy: 0, lift: 0, spin: 0, alpha: 0 };
+    if (arrow === undefined) throw new Error('no arrow');
+    deflectionPose(arrow, 0, pose);
+    expect(pose.lift).toBe(SHOT_STRIKE_HEIGHT_PX);
+    deflectionPose(arrow, DEFLECTION_TICKS, pose);
+    expect(pose.alpha).toBe(1);
+    expect(pose.lift).toBeLessThan(SHOT_STRIKE_HEIGHT_PX);
+    expect(pose.dy).toBeGreaterThan(0); // in front of him
+    expect(Math.hypot(pose.dx, pose.dy)).toBeLessThan(FEET_PX);
     // It outlasts a glancing arrow, then goes too.
     deflections.expire(DEFLECTION_TICKS);
     expect(deflections.values).toHaveLength(1);

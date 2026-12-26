@@ -799,8 +799,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Chi la porta ne beve un sorso da solo, sul posto, nel momento in cui una freccia lo ferisce. Quella freccia fa ancora il suo danno. Un eroe può portarla.',
-            'Per {{agility.seconds}} s dopo il sorso ogni freccia che lo colpirebbe, da qualsiasi lato, ha il {{agility.dodgePct}}% di probabilità di volargli accanto e piantarsi nel terreno alle sue spalle. Lo scudo della spada corta agisce a parte e viene provato per primo.',
-            'Una freccia che gli è volata accanto può ancora colpire chi sta dietro di lui, come ogni tiro mancato.',
+            'Per {{agility.seconds}} s dopo il sorso ogni freccia che lo colpirebbe, da qualsiasi lato, ha il {{agility.dodgePct}}% di probabilità di piantarsi nel terreno ai suoi piedi invece di ferirlo. Lo scudo della spada corta agisce a parte e viene provato per primo.',
             'Per i primi {{agility.hasteSeconds}} s dopo il sorso cammina fino al {{agility.walkPct}}% più velocemente.',
             'Schiva solo frecce e dardi. I colpi nel corpo a corpo, i giavellotti e le asce lanciati e le pietre delle catapulte arrivano come sempre.',
             "Quando l'effetto finisce, la prossima ferita da freccia fa bere il sorso successivo.",

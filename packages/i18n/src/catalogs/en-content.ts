@@ -121,7 +121,7 @@ export const enContent = {
     potion_berserker:
       "The berserker's brew is brewed only by the Viking druid, in the large alchemist's hut. A soldier who fights hand to hand drinks a sip by himself when a blow lands in the fight. He then flies into a rage: he strikes and walks faster, and blows hurt him less. Once the rage is over, he is slower than usual for a while.",
     potion_agility:
-      "The agility potion is brewed by the druid in the large alchemist's hut. Whoever carries it drinks a sip by himself the moment an arrow wounds him. For a while most arrows then fly past him and stick in the ground behind him, and for a short moment he walks faster. Blows in a hand-to-hand fight and catapult stones land as usual.",
+      "The agility potion is brewed by the druid in the large alchemist's hut. Whoever carries it drinks a sip by himself the moment an arrow wounds him. For a while most arrows then stick in the ground at his feet instead of wounding him, and for a short moment he walks faster. Blows in a hand-to-hand fight and catapult stones land as usual.",
     spice:
       'Only the Saracen and Egyptian dryer makes spices, from herbs in the drying house. A settler who carries them uses a pinch with every meal, berries from a bush included, and the meal gives him more energy and stamina, at home and away. A pinch waits while his energy is too full to take it. A soldier packs spices with food into provisions, as he does mead.',
     wrath_of_set:
@@ -285,7 +285,7 @@ export const enContent = {
     agility: {
       title: 'Agility Potion',
       summary:
-        "Two swordsmen stand under bowmen's arrows and below them two more walk east side by side. After the first wound arrows fly past those who carry the potion and stick in the ground behind them, and the walking one pulls ahead for a moment. The plain ones take every arrow.",
+        "Two swordsmen stand under bowmen's arrows and below them two more walk east side by side. After the first wound most arrows miss those who carry the potion and stick in the ground at their feet, and the walking one pulls ahead for a moment. The plain ones take every arrow.",
       stages: {
         volley: 'Under fire',
       },

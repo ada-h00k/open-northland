@@ -17,7 +17,7 @@ export type WorkerRefusalReason = 'notOffered' | 'full' | 'locked' | 'experience
 /** How a script's ring of area markers looks: work flags, the magic circle or a ring of fire. */
 export type AreaMarkerStyle = 'area' | 'magic' | 'fire';
 
-/** An arrow standing in the ground at `at`, which flew there straight from `from`; both are positions. */
+/** An arrow standing in the ground at `at`, loosed at `from`; both are positions. */
 export interface StuckArrow {
   readonly from: { readonly x: Fixed; readonly y: Fixed };
   readonly at: { readonly x: Fixed; readonly y: Fixed };
@@ -424,7 +424,7 @@ export type SimEvent =
        * tick. `missSounds` is the weapon's `soundtype_NoHit` table, the thud's `logicSoundType` per
        * ground logic type (1 water, 2 land, ...); the consumer picks the ground's entry, since the sim
        * navigates terrain classes and never sees the landscape under a node. Empty for a weapon listing none.
-       * `stuck` marks an arrow that flew past an agile body and stands in the ground behind it.
+       * `stuck` marks an arrow an agile body dodged, which stands in the ground at his feet.
        */
       readonly kind: 'projectileMissed';
       readonly projectile: Entity;

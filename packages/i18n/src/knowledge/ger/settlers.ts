@@ -791,8 +791,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Wer ihn trägt, trinkt von selbst einen Schluck, an Ort und Stelle, sobald ihn ein Pfeil verwundet. Dieser Pfeil richtet noch Schaden an. Ein Held darf ihn tragen.',
-            'Nach dem Schluck fliegt {{agility.seconds}} s lang jeder Pfeil, der ihn treffen würde, egal von welcher Seite, mit {{agility.dodgePct}}% Chance vorbei und bleibt hinter ihm im Boden stecken. Der Schild des Kurzschwerts wirkt getrennt davon und wird zuerst geprüft.',
-            'Ein Pfeil, der an ihm vorbeiflog, kann wie jeder Fehlschuss noch jemanden treffen, der hinter ihm steht.',
+            'Nach dem Schluck fliegt {{agility.seconds}} s lang jeder Pfeil, der ihn treffen würde, egal von welcher Seite, mit {{agility.dodgePct}}% Chance daneben und bleibt zu seinen Füßen im Boden stecken. Der Schild des Kurzschwerts wirkt getrennt davon und wird zuerst geprüft.',
             'In den ersten {{agility.hasteSeconds}} s nach dem Schluck geht er bis zu {{agility.walkPct}}% schneller.',
             'Er weicht nur Pfeilen und Bolzen aus. Schläge im Nahkampf, geworfene Speere und Beile und Katapultsteine treffen wie immer.',
             'Ist die Wirkung vorbei, trinkt er bei der nächsten Pfeilwunde den nächsten Schluck.',

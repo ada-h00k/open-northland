@@ -1,8 +1,8 @@
 import { defineComponent, type Entity, type World } from '../ecs/world.js';
 
 /**
- * An agility draught at work on a body: until tick `until` an arrow about to strike it flies past with
- * `dodgeChancePct`, and until `hasteUntil` it walks at `walkPacePct` percent of its pace.
+ * An agility draught at work on a body: until tick `until` an arrow about to strike it goes into the
+ * ground beside it with `dodgeChancePct`, and until `hasteUntil` it walks at `walkPacePct` percent of its pace.
  */
 export const Agility = defineComponent<{
   until: number;

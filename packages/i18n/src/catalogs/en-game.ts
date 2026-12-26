@@ -602,7 +602,7 @@ export const enGame = {
       },
       agile: {
         title: 'Agile',
-        text: 'Each arrow has a {pct}% chance to fly past.',
+        text: 'Each arrow has a {pct}% chance to stick in the ground at his feet.',
       },
       hastened: {
         title: 'Hastened',

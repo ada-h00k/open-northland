@@ -634,7 +634,7 @@ export const deGame = {
       },
       agile: {
         title: 'Gewandt',
-        text: 'Jeder Pfeil fliegt mit {pct}% Wahrscheinlichkeit an ihm vorbei.',
+        text: 'Jeder Pfeil bleibt mit {pct}% Wahrscheinlichkeit zu seinen Füßen im Boden stecken.',
       },
       hastened: {
         title: 'Beschleunigt',

@@ -593,7 +593,7 @@ export const plGame = {
       },
       agile: {
         title: 'Zwinny',
-        text: 'Każda strzała ma {pct}% szans przelecieć obok niego.',
+        text: 'Każda strzała ma {pct}% szans wbić się w ziemię u jego stóp.',
       },
       hastened: {
         title: 'Przyspieszony',

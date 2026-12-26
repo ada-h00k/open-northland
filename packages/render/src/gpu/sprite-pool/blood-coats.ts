@@ -2,7 +2,7 @@ import { SelectionSprite } from '../selection/sprite-effect.js';
 import type { PooledEntity } from './pooled-entity.js';
 
 /**
- * Lay the packed blood coat and the packed frost, rage and agility over `pe`'s body layers, and tint them
+ * Lay the packed blood coat and the packed frost and rage over `pe`'s body layers, and tint them
  * `tint` (`poisonedTint`): a body that draws its head apart takes the tint on the head alone, an animal
  * or any other figure without one on the whole body.
  */

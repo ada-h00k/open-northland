@@ -37,10 +37,9 @@ export interface DeflectionFrame {
 const CULL_MARGIN_PX = 40;
 
 /**
- * The arrows a shield blocked and those an agile body let by, each drawn with its munition's heading frame
+ * The arrows a shield blocked and those an agile body dodged, each drawn with its munition's heading frame
  * and its shooter's arrow shape as it glances off or stands in the ground (`data/effects/deflection.ts`).
- * A sprite lives as long as its arrow, so the work
- * follows the live blocks, at most `MAX_DEFLECTIONS` of them.
+ * A sprite lives as long as its arrow, so the work follows the live ones, at most `MAX_DEFLECTIONS` of them.
  */
 export class DeflectionLayer {
   private readonly deflections = new Deflections();

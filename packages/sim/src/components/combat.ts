@@ -219,9 +219,6 @@ export const Projectile = defineComponent<{
   /** Where the shot comes down, frozen at release. */
   aimX: Fixed;
   aimY: Fixed;
-  /** Set once an agile body let the arrow by (`conflict/passed-arrow.ts`): the arrow flies on from where it
-   *  passed him, on tick `tick`, to a new aim behind him, and never strikes him. */
-  passed?: { by: Entity; x: Fixed; y: Fixed; tick: number } | undefined;
   /** The building the shot left from, a defence-mode one or its archer's tower, read only by the render. */
   cover: Entity | null;
   /** The tick the string was loosed on. The drawn flight rests at the bow through it and reaches the aim

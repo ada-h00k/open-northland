@@ -788,8 +788,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Anyone who carries it drinks a sip by himself, on the spot, the moment an arrow wounds him. That arrow still does its damage. A hero may carry it.',
-            "For {{agility.seconds}} s after the sip every arrow about to hit him, from any side, has a {{agility.dodgePct}}% chance to fly past and stick in the ground behind him. The short sword's shield works apart from it and is tried first.",
-            'An arrow that flew past him can still hit someone standing behind him, as any miss can.',
+            "For {{agility.seconds}} s after the sip every arrow about to hit him, from any side, has a {{agility.dodgePct}}% chance to stick in the ground at his feet instead of wounding him. The short sword's shield works apart from it and is tried first.",
             'For the first {{agility.hasteSeconds}} s after the sip he walks up to {{agility.walkPct}}% faster.',
             'He dodges only arrows and bolts. Blows in a hand-to-hand fight, thrown javelins and axes and catapult stones land as always.',
             'When the effect ends, the next arrow wound drinks the next sip.',

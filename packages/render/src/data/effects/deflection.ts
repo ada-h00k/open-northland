@@ -1,16 +1,16 @@
 import { type SimEvent, type StuckArrow, TICKS_PER_SECOND } from '@open-northland/sim';
-import { clamp01 } from '../math.js';
+import { clamp01, lerp } from '../math.js';
 import { halfCellToScreenX, halfCellToScreenY, ONE } from '../projection/index.js';
 import { SHOT_STRIKE_HEIGHT_PX } from '../scene/projectiles/arc.js';
 import type { ShotShape } from '../scene/projectiles/launch.js';
-import { STUCK_ARROW_LIFT_PX, stuckArrowSlant } from '../scene/projectiles/passed.js';
+import { type StuckArrowLook, stuckArrowLook } from '../scene/projectiles/stuck.js';
 import { WATER_PLANE_SQUASH } from './wake.js';
 
 /**
  * An arrow a shield blocked glances off its target: it flips away to one side of its flight, spins half a
- * turn while it hops and drops to the ground, lies there a moment and fades. One that flew past an agile
- * body stays stuck in the ground behind it, then fades. Open Northland's presentation, timed in sim ticks so it holds still in a pause and keeps the game's speed; extents in
- * world px at zoom 1, tuned by eye.
+ * turn while it hops and drops to the ground, lies there a moment and fades. One an agile body dodged goes
+ * into the ground at its feet, stands there and fades. Open Northland's presentation, timed in sim ticks so
+ * it holds still in a pause and keeps the game's speed; extents in world px at zoom 1, tuned by eye.
  */
 
 /** The glance from the strike to the ground, in sim ticks (about 0.4 s). */
@@ -20,7 +20,9 @@ const LIE_TICKS = 7;
 const FADE_TICKS = 5;
 /** A blocked arrow's whole life on screen, in sim ticks. */
 export const DEFLECTION_TICKS = GLANCE_TICKS + LIE_TICKS + FADE_TICKS;
-/** How long an arrow let by stands in the ground before it fades (about 5 s). Authored. */
+/** How long a dodged arrow drops into the ground (about 0.15 s), and how long it stands there before it
+ *  fades (about 5 s). Authored. */
+const DROP_TICKS = 2;
 const STUCK_SECONDS = 5;
 const STUCK_TICKS = STUCK_SECONDS * TICKS_PER_SECOND;
 /** How far over the ground the glance flies sideways and back toward the shooter. */
@@ -51,9 +53,9 @@ export interface Deflection {
   readonly side: DeflectionSide;
   readonly shape: ShotShape | undefined;
   readonly spawnTick: number;
-  /** Where it is stuck in the ground, in tile units, and the share of its length that shows; absent for a
-   *  blocked arrow, which glances off. */
-  readonly stuck?: { readonly x: number; readonly y: number; readonly length: number };
+  /** The point a dodged arrow was aimed at, in tile units, and how it stands there; absent for a blocked
+   *  arrow, which glances off. */
+  readonly stuck?: StuckArrowLook & { readonly x: number; readonly y: number };
 }
 
 /** A blocked arrow at one moment, written in place. */
@@ -82,10 +84,11 @@ function settledTicks(d: Deflection): number {
 export function deflectionPose(d: Deflection, age: number, out: DeflectionPose): void {
   out.alpha = clamp01(1 - (age - settledTicks(d)) / FADE_TICKS);
   if (d.stuck !== undefined) {
-    out.dx = 0;
-    out.dy = 0;
-    out.lift = STUCK_ARROW_LIFT_PX;
-    out.spin = 0;
+    const down = clamp01(age / DROP_TICKS);
+    out.dx = d.stuck.dx * down;
+    out.dy = d.stuck.dy * down;
+    out.lift = lerp(SHOT_STRIKE_HEIGHT_PX, d.stuck.lift, down);
+    out.spin = d.stuck.arriving * (1 - down);
     return;
   }
   const t = clamp01(age / GLANCE_TICKS);
@@ -108,8 +111,8 @@ export function deflectionPose(d: Deflection, age: number, out: DeflectionPose):
 export type DeflectionShapeOf = (shooter: number, munition: number) => ShotShape | undefined;
 
 /**
- * The arrows that wounded nobody on show, oldest first, and the launch origins their headings are read from. Its
- * work follows the shots: one entry per launch until it lands, one per block until it fades.
+ * The blocked and dodged arrows on show, oldest first, and the launch origins the blocked ones' headings are
+ * read from. Its work follows the shots: one entry per launch until it lands, one per arrow until it fades.
  */
 export class Deflections {
   private readonly launches = new Map<
@@ -195,17 +198,18 @@ export class Deflections {
     shapeOf: DeflectionShapeOf | undefined,
   ): void {
     const at = { x: stuck.at.x / ONE, y: stuck.at.y / ONE };
-    const slant = stuckArrowSlant({ x: stuck.from.x / ONE, y: stuck.from.y / ONE }, at);
+    const from = { x: stuck.from.x / ONE, y: stuck.from.y / ONE };
+    const look = stuckArrowLook(event.projectile, from, at);
     this.show({
       projectile: event.projectile,
       munitionType: event.munitionType,
       hx: event.at.hx,
       hy: event.at.hy,
-      heading: slant.heading,
+      heading: look.heading,
       side: deflectionSide(event.projectile),
       shape: shapeOf?.(event.shooter, event.munitionType),
       spawnTick: tick,
-      stuck: { ...at, length: slant.length },
+      stuck: { ...at, ...look },
     });
   }
 

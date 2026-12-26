@@ -87,7 +87,7 @@ export type EquipRage = z.infer<typeof EquipRage>;
 
 /**
  * A draught its bearer drinks by itself as an arrow wounds him: for `seconds` every arrow about to strike
- * him, from any side, flies past with `dodgeChancePct` and comes down behind him, and for the first
+ * him, from any side, goes into the ground at his feet with `dodgeChancePct`, and for the first
  * `hasteSeconds` he walks at `walkPacePct` percent of his pace. The arrow that starts it lands. Our rule.
  */
 export const EquipAgility = z.strictObject({

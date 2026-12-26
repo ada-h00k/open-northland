@@ -14,7 +14,6 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, type SimEvent, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
-import { PASSED_ARROW_POINTS } from '../../../src/systems/conflict/passed-arrow.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
@@ -120,7 +119,7 @@ const step = (sim: Simulation, seconds: number): void => {
 };
 
 describe('agility draught', () => {
-  it('is drunk on the arrow that wounds its bearer, then lets arrows by from any side until it ends', () => {
+  it('is drunk on the arrow that wounds its bearer, then dodges arrows from any side until it ends', () => {
     const { sim, shooter, carrier } = setup();
     expect(land(sim, shooter, carrier, 'projectile')).toBeGreaterThan(0);
     expect(sim.world.has(carrier, Agility)).toBe(true);
@@ -187,17 +186,16 @@ describe('agility draught', () => {
   });
 });
 
-describe('an arrow a dodger let by', () => {
+describe('a dodged arrow', () => {
   const FLIGHT_TICKS = 6;
 
-  /** An arrow loosed at the agile carrier, stepped to the tick it passes him, and the events from there on. */
-  function pass(bystanderAt?: number) {
+  it('goes into the ground where it was aimed and strikes nobody behind the dodger', () => {
     const { sim, shooter, carrier } = setup();
     land(sim, shooter, carrier, 'projectile');
-    const bystander = bystanderAt === undefined ? undefined : person(sim, bystanderAt, 1);
+    const behind = person(sim, 9, 1);
     const health = sim.world.get(carrier, Health).hitpoints;
-    const { x: originX, y: originY } = sim.world.get(shooter, Position);
-    const { x: aimX, y: aimY } = sim.world.get(carrier, Position);
+    const from = { ...sim.world.get(shooter, Position) };
+    const at = { ...sim.world.get(carrier, Position) };
     const arrow = sim.world.create();
     const launchTick = sim.tick;
     sim.world.add(arrow, Projectile, {
@@ -213,67 +211,27 @@ describe('an arrow a dodger let by', () => {
       missSounds: { 2: WOOD_THUD },
       munitionType: 1,
       burning: true,
-      originX,
-      originY,
-      aimX,
-      aimY,
+      originX: from.x,
+      originY: from.y,
+      aimX: at.x,
+      aimY: at.y,
       cover: null,
       launchTick,
       landTick: launchTick + FLIGHT_TICKS,
       impact: null,
     });
     const shots: SimEvent[] = [];
-    const run = (ticks: number) => {
-      for (let i = 0; i < ticks; i++) {
-        sim.step();
-        const { events } = sim.snapshot();
-        shots.push(
-          ...events.filter(
-            (e) => /^(projectile|arrow)/.test(e.kind) && 'projectile' in e && e.projectile === arrow,
-          ),
-        );
-      }
-    };
-    run(FLIGHT_TICKS);
-    return {
-      sim,
-      carrier,
-      bystander,
-      arrow,
-      aimX,
-      aimY,
-      shots,
-      run,
-      wound: () => health - sim.world.get(carrier, Health).hitpoints,
-    };
-  }
-
-  it('flies on along its line and sticks in the ground behind him, landing as any stray', () => {
-    const { sim, arrow, aimX, aimY, shots, run, wound } = pass();
-    expect(shots).toEqual([]);
-    const flight = sim.world.get(arrow, Projectile);
-    expect(flight.passed).toMatchObject({ x: aimX, y: aimY });
-    // The shooter stands west on the same row, so the arrow comes down due east, by half cells a point.
-    const aim = { x: fx.add(aimX, fx.div(fx.fromInt(PASSED_ARROW_POINTS), fx.fromInt(2))), y: aimY };
-    expect({ x: flight.aimX, y: flight.aimY }).toEqual(aim);
-    run(flight.landTick - sim.tick);
+    for (let i = 0; i < 2 * FLIGHT_TICKS; i++) {
+      sim.step();
+      const { events } = sim.snapshot();
+      shots.push(...events.filter((e) => 'projectile' in e && e.projectile === arrow));
+    }
+    const missSounds = { 2: WOOD_THUD };
     expect(shots).toMatchObject([
-      {
-        kind: 'projectileMissed',
-        burning: true,
-        missSounds: { 2: WOOD_THUD },
-        stuck: { from: { x: aimX, y: aimY }, at: aim },
-      },
+      { kind: 'projectileMissed', burning: true, missSounds, stuck: { from, at } },
     ]);
     expect(sim.world.has(arrow, Projectile)).toBe(false);
-    expect(wound()).toBeLessThanOrEqual(0);
-  });
-
-  it('strikes an enemy who stands where it comes down', () => {
-    // Half a cell a point, one and a half cells behind the carrier at 8.
-    const { sim, bystander, shots, run } = pass(9.5);
-    run(FLIGHT_TICKS);
-    expect(shots).toMatchObject([{ kind: 'projectileHit', target: bystander }]);
-    expect(sim.world.get(bystander as Entity, Health).hitpoints).toBeLessThan(HITPOINTS);
+    expect(sim.world.get(carrier, Health).hitpoints).toBeGreaterThanOrEqual(health);
+    expect(sim.world.get(behind, Health).hitpoints).toBe(HITPOINTS);
   });
 });
