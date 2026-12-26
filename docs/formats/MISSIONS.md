@@ -483,7 +483,7 @@ way; the original's line carries no such parameter.
 | Result | Kind | Parameters | Effect | Layer |
 | --- | --- | --- | --- | --- |
 | `EquipHumans` | `equipPeople` | 10, 6, share | put a fresh good in each living member's equip-class slot, replacing the old: grown non-heroes get what their trade may wear, heroes only carried goods working without needs, women and children nothing. A carried good takes the first free place or is lost. A weapon is taken up as at a store, so a soldier's class follows. With a share, each member who could take the good draws once from the match's generator, in member order, and gets it below the share; without one nobody draws. A person with the hero glow (bit 19) is left as he is. A slotless good reports `missionResultFailed` | sim |
-| `ReplaceHumansWeapon` | `replacePeopleWeapon` | 10, 6, 6 | each living member whose weapon is the first good takes up a fresh second one as at a store, his class following it, his stance and its anchor kept; the old weapon is gone. A man posted to a tower keeps his weapon, so the tower's split between its bow classes holds, a hero keeps the arms of his class, and one with the hero glow keeps his. A good that is no weapon reports `missionResultFailed` | sim |
+| `ReplaceHumansWeapon` | `replacePeopleWeapon` | 10, 6, 6 | each living member whose weapon is the first good takes up a fresh second one as at a store, his class following it, his stance and its anchor kept; the old weapon is gone. A man posted to a tower keeps his weapon, a hero keeps the arms of his class, and one with the hero glow keeps his. A good that is no weapon reports `missionResultFailed` | sim |
 | `SetPlayerLootless` | `setSeatLootless` | 1, flag | while set, a fallen human of the player drops nothing of what he wore or carried; a player table, saved and hashed | sim |
 | `SetHumansHitpoints` | `setPeopleMaxHitpoints` | 10, hit points | give each living grown member a life pool of his own of that many hit points, filled, as a person a map places with them starts; he heals up to it from then on. Babies and children keep their stage's pool | sim |
 | `SetHumansScale` | `setPeopleScale` | 10, percent | draw each living grown member at that size, as a placed person's `scalePct`; 100 gives back his look's own size. Only the look and picking box change. Babies and children keep their stage's size | sim |
@@ -845,9 +845,10 @@ from the one after the last it manned, sending one man of each class out of a to
 it keeps, until one tower gains men, and takes only soldiers within 20 points. This build mans every
 tower each decision, one man per tower a round so a short garrison spreads over all of them, takes the
 nearest free archer it can reach for the peace posts and only one within 20 points for the extra ones,
+keeps two archers of any bow class in a quiet tower, whose one post takes them all in our data pack,
 and reads defence mode per tower as an enemy fighter inside its watch band, the extra men leaving once
 none stands within a further margin (`ai-shared/military/defence/posts.ts`). A plan of our own format
-replaces the one man of each class with the crew its `manTowers` task names, which the towers take
+replaces the peace crew with the crew its `manTowers` task names, which the towers take
 before any task's band (`map-ai/towers.ts`, MAP-FORMAT.md "Computer seats").
 
 The scripted AI also keeps its town (this build: `systems/map-ai/town.ts`, `families.ts`, `rebuild.ts`;

@@ -272,7 +272,7 @@ const TASK_RUNS: Readonly<Record<TaskKind, string>> = {
   patrol:
     "Holds its soldiers while its condition holds: the band walks route's nodes in order and from the last on to the first, round again, fighting what it meets as orders tell it, and stands pauseSeconds at each node once it is there. The round goes on where it stopped when the condition holds again.",
   manTowers:
-    "While its condition holds, every finished tower of the seat keeps archers men (absent: every post) in peace too and once a raid is over, dealt over its posts one at a time in turn, none past a post's own count: 5 on a tower of two posts of 4 is 3 and 2. Of several holding, the largest wins. A post whose class the seat has no free archer of stays short.",
+    "While its condition holds, every finished tower of the seat keeps archers men (absent: every post) in peace too and once a raid is over, none past the tower's own archer posts, which take any bow or crossbow. Of several holding, the largest wins. A tower stays short while the seat has no free archer.",
 };
 
 function rowNotes(row: PlanCondition | PlanTask): string[] {

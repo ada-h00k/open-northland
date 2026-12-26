@@ -96,7 +96,8 @@ The pack's combat rules differ from the original data in these ways:
   Hero rows keep their own values.
 - A row's leather column is never below its tunic column. The wooden spear does 360 against chain
   and plate, the long bow 700 against no armour and 200 against a building, the short bow 100 against
-  chain and plate and 80 against a building.
+  chain and plate and 80 against a building. The house bow (type 20), a building's arrow in defence mode,
+  deals half of the original's damage, and 130 instead of 300 against leather.
 - `rules/tribes/tribetypes.ini` has tribe 42 `dragon`, a monster like the weresnake (5) and the
   werewolf (6): fighter job 31, natural weapon at weapon type 1, no trade it can be trained into.
   A map placement or script spawn of a Byzantine `soldier_spear_wooden` (tribe 3, job 32) joins as
@@ -117,7 +118,7 @@ The pack's goods differ from the original's too:
 - The crossbow (weapon type 22) makes a class of its own, job 60 `soldier_crossbow`, for every nation; its
   number lies past the other soldiers' (31 to 41), the dryer's (56) and the caravan's own (57 and 58). Only
   the Frankish armourer has the rows to make it, at the bigger armoury (house type 28) from two wood and one
-  iron. No house posts the class: its men take the long bowman's posts, counted against the same number.
+  iron. A tower's archer posts (`logicworker 41`) take every bow class, counted against the same number.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine

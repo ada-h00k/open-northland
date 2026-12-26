@@ -13,7 +13,7 @@ import {
   systems,
   type WorldSnapshot,
 } from '@open-northland/sim';
-import { buildingDef, buildingTitleAndTier, jobDisplayName } from '@open-northland/world/game/names';
+import { buildingDef, buildingTitleAndTier } from '@open-northland/world/game/names';
 import { workerRoleOf } from '@open-northland/world/game/sandbox/index';
 import { entitiesUnder, idsGroupedBy } from '@open-northland/world/game/snapshot/id-index';
 import {
@@ -47,7 +47,13 @@ import {
   usesAndMakes,
 } from './building-materials.js';
 import { batchShare, type ProductionModel, productionModel } from './building-production.js';
-import { type BuildingStaffModel, buildingStaff, garrisonPosts, siteCrew } from './building-staff.js';
+import {
+  type BuildingStaffModel,
+  buildingStaff,
+  garrisonPosts,
+  postLabel,
+  siteCrew,
+} from './building-staff.js';
 import { type BuildingStatusInputs, type BuildingStatusModel, buildingStatus } from './building-status.js';
 import {
   type BuildingDef,
@@ -472,7 +478,7 @@ function ordersModel(
       def !== undefined && finished && systems.isBarracksType(def)
         ? { set: ent.components.RallyPoint !== undefined }
         : null,
-    hire: hire === null ? null : { jobType: hire, label: jobDisplayName(ctx, hire) },
+    hire: hire === null ? null : { jobType: hire, label: postLabel(ctx, hire) },
   };
 }
 

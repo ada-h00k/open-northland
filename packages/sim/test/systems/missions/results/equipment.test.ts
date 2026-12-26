@@ -52,10 +52,8 @@ const LONG_BOW_WEAPON = 91;
 const CROSSBOW = 93;
 const CROSSBOWMAN = 60;
 const CROSSBOW_WEAPON = 93;
-/** A tower whose one post is the short bowman's, and one whose post is the long bowman's, which the crossbowman
- *  shares since no building posts his class. */
+/** A tower whose one post names the long bow and so takes all three classes. */
 const TOWER = 92;
-const LONG_BOW_TOWER = 94;
 /** One tick places the fixture. */
 const SETUP_TICKS = 1;
 /** Members a share line runs over, enough that a share of half reaches some and misses some. */
@@ -64,7 +62,7 @@ const HALF_PCT = 50;
 /** Any named hero; the swap reads only that he is one. */
 const HERO = 1;
 
-/** The fixture with the three classes armed by their bows and the towers, which the shared one lists none
+/** The fixture with the three classes armed by their bows and the tower, which the shared one lists none
  *  of. */
 function content() {
   const base = testContent();
@@ -84,13 +82,6 @@ function content() {
     minRange: 1,
     maxRange: 2,
   });
-  const tower = (typeId: number, id: string, weaponGood: number) => ({
-    typeId,
-    id,
-    kind: 'tower',
-    workers: [{ jobType: SOLDIER, count: 1, weaponGood }],
-    footprint: { blocked: [{ dx: 0, dy: 0 }], door: { dx: 2, dy: 0 } },
-  });
   return parseContentSet(
     withLooks({
       ...base,
@@ -109,8 +100,13 @@ function content() {
       ],
       buildings: [
         ...base.buildings,
-        tower(TOWER, 'tower', BOW),
-        tower(LONG_BOW_TOWER, 'long_bow_tower', LONG_BOW),
+        {
+          typeId: TOWER,
+          id: 'tower',
+          kind: 'tower',
+          workers: [{ jobType: SOLDIER, count: 1, weaponGood: LONG_BOW }],
+          footprint: { blocked: [{ dx: 0, dy: 0 }], door: { dx: 2, dy: 0 } },
+        },
       ],
     }),
   );
@@ -278,38 +274,18 @@ describe('ReplaceHumansWeapon', () => {
     expect(weaponOf(sim, bare)).toBeNull();
   });
 
-  /** `man` posted to a standing tower of `type`, and that tower. */
-  function posted(sim: Simulation, man: Entity, type: number): Entity {
+  it('leaves the weapon of a man posted to a tower, also where the new one keeps him on his post', () => {
+    const { sim, bowman } = bowAndBare();
     const tower = sim.world.create();
     sim.world.add(tower, Position, { x: fx.fromInt(1), y: fx.fromInt(1) });
-    sim.world.add(tower, Building, { ...standingHouse(sim.content, type, VIKING), built: ONE, level: 0 });
+    sim.world.add(tower, Building, { ...standingHouse(sim.content, TOWER, VIKING), built: ONE, level: 0 });
     sim.world.add(tower, Owner, { player: OWNER });
-    sim.world.add(man, JobAssignment, { workplace: tower });
-    return tower;
-  }
-
-  it('leaves the weapon of a man posted to a tower, whose post takes his class alone', () => {
-    const { sim, bowman } = bowAndBare();
-    const tower = posted(sim, bowman, TOWER);
-    expect(replace(sim, BOW, LONG_BOW)).toEqual([]);
-    expect(weaponOf(sim, bowman)).toBe(BOW);
-    expect(sim.world.get(bowman, JobAssignment).workplace).toBe(tower);
-  });
-
-  it('trades the long bow of a posted man for a crossbow and back, whose classes share the post he keeps', () => {
-    const { sim, bowman } = bowAndBare();
-    wieldWeaponGoodInPlace(sim.world, ctxOf(sim), bowman, LONG_BOW);
-    const tower = posted(sim, bowman, LONG_BOW_TOWER);
-    for (const [weapon, newWeapon] of [
-      [LONG_BOW, CROSSBOW],
-      [CROSSBOW, LONG_BOW],
-    ] as const) {
-      expect(replace(sim, weapon, newWeapon)).toEqual([]);
-      expect(weaponOf(sim, bowman)).toBe(newWeapon);
-      expect(sim.world.tryGet(bowman, JobAssignment)?.workplace).toBe(tower);
+    sim.world.add(bowman, JobAssignment, { workplace: tower });
+    for (const newWeapon of [LONG_BOW, CROSSBOW]) {
+      expect(replace(sim, BOW, newWeapon)).toEqual([]);
+      expect(weaponOf(sim, bowman)).toBe(BOW);
+      expect(sim.world.get(bowman, JobAssignment).workplace).toBe(tower);
     }
-    expect(replace(sim, LONG_BOW, BOW)).toEqual([]);
-    expect(weaponOf(sim, bowman)).toBe(LONG_BOW);
   });
 
   it('leaves the weapon of a hero, whose class keeps its arms', () => {

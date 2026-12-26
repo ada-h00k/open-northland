@@ -265,7 +265,7 @@ function staffing(sim: Simulation): Command[] {
 }
 
 describe('ai program town - the towers', () => {
-  it('keeps one archer per class in peace and leaves the rest free', () => {
+  it('keeps the peace crew on the post and leaves the rest free', () => {
     const sim = townSim();
     const tower = place(sim, TOWER_TYPE, TOWER_A);
     spawn(sim, 6, { x: TOWER_A.x + 6, y: TOWER_A.y }, BOWMAN);

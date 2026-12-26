@@ -157,7 +157,7 @@ function byJobType(
 
 /** The name of the posts `jobType` takes: the trade's, or the soldiers' weapon family where several classes
  *  share them, as every bowman a tower's. */
-function postLabel(ctx: UnitPanelModelContext, jobType: number): string {
+export function postLabel(ctx: UnitPanelModelContext, jobType: number): string {
   const family =
     jobsTakingPosts(ctx.people, jobType).length > 1 ? SOLDIER_CLASS_OF_JOB.get(jobType)?.family : undefined;
   return family === undefined

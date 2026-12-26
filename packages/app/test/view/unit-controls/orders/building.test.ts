@@ -181,7 +181,7 @@ async function pressRightClick(
   return { issued, ordered, flashed, tradeRefused };
 }
 
-/** The sandbox watchtower's short-bow seats (`logicworker 40 3`). */
+/** The sandbox watchtower's archer seats (`logicworker 41 6`). */
 const TOWER_ARCHER_POSTS = 6;
 
 /** The click itself carries no information here - `toWorld` above pins the world point, and the
