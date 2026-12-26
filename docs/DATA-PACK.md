@@ -308,7 +308,7 @@ the temple needs an input shelf for their good after its oil. The pack gives:
   workshop trade and `childFoodExtra 1`;
 - the Byzantines (3) `productionBonusTenths 8 5` (coins), `productionBonusTenths 32 5` (iron tools),
   `childFoodExtra 1`, `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,
-  `divineCareRite 120 10 95` and `goldenAgeRite 240 5 60`;
+  `divineCareRite 120 10 80` and `goldenAgeRite 240 5 50`;
 - the Saracens (4) `jobSightNodes 27 36` (scout), `soldierWalkDrainPct 50` and `houseAnyGround 10` (well);
 - the Egyptians (7) `carryUnits 24 2` (carrier), `buildCarryUnits 2`, `workPacePct 7 125` (builder),
   `workPacePct 8 125 3 6 7` and `carryFreeGoods 8 3 6 7` (collector on stone, iron and gold),
