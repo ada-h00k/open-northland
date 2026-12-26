@@ -9,6 +9,7 @@ import { drawnGeometry, snapshotOf } from '../../support/fixtures.js';
 const VIEW_ALL: Viewport = { minX: -1e6, maxX: 1e6, minY: -1e6, maxY: 1e6 };
 const TICK = 100;
 const SPENT = 1000;
+const HALF_TEMPLE = 60;
 const OWNER = 0;
 const RIVAL = 1;
 const POTTERY = 20;
@@ -16,12 +17,15 @@ const POTTER = 11;
 const PORTER = 24;
 const [TEMPLE, SOLDIER, WORKSHOP, RIVAL_WORKSHOP] = [1, 2, 3, 4];
 const [CRAFTSMAN, CARRIER, RIVAL_CRAFTSMAN] = [5, 6, 7];
+/** A temple seen before and since lost in the fog. */
+const REMEMBERED_TEMPLE = 8;
 const FEET: Readonly<Record<number, number>> = {
   [TEMPLE]: 0,
   [SOLDIER]: 100,
   [CRAFTSMAN]: 200,
   [CARRIER]: 300,
   [RIVAL_CRAFTSMAN]: 400,
+  [REMEMBERED_TEMPLE]: 500,
 };
 
 const house = (id: number, player: number) => ({
@@ -65,6 +69,8 @@ function setup() {
           const x = FEET[id];
           return x === undefined ? undefined : { x, y: 50 };
         },
+        boundsOf: (id) =>
+          id === TEMPLE ? { minX: -HALF_TEMPLE, maxX: HALF_TEMPLE, minY: 0, maxY: 50 } : undefined,
         depthOf: () => 0,
       }),
       viewport: VIEW_ALL,
@@ -93,10 +99,15 @@ describe('rite lights', () => {
     expect(sprites.children).toHaveLength(people + 1);
   });
 
-  it('let a shaft fall on the temple of a called rite and on a soldier care keeps alive, then clear', () => {
+  it('let a shaft fall on the seen temple of a called rite and on a soldier care keeps alive, then clear', () => {
     const { sprites, layer, draw } = setup();
     const events: SimEvent[] = [
-      { kind: 'riteCalled', player: OWNER, rite: 'goldenAge', temples: [TEMPLE as never] },
+      {
+        kind: 'riteCalled',
+        player: OWNER,
+        rite: 'goldenAge',
+        temples: [TEMPLE as never, REMEMBERED_TEMPLE as never],
+      },
       { kind: 'savedByCare', entity: SOLDIER as never },
     ];
     layer.ingest(events, TICK);

@@ -60,16 +60,19 @@ const TASK_FACES: Readonly<Record<components.PriestTask, RoundButtonFace>> = {
   grace: { glyph: riteIconMarkup('grace', 'on-prod-row__rite') },
 };
 
-/** The task's button, "only this one" as a good's is. */
+/** The task's button, "only this one" as a good's is. Pressed while he does the task, which has no counter to
+ *  say so. */
 function taskButton(row: PriestTaskRow, refused: string | undefined): RoundButtonModel {
   const copy = messages().hud.settlerPanel;
   const face = TASK_FACES[row.task];
-  if (refused !== undefined) return { face, label: row.label, tooltip: refused, enabled: false };
+  const pressed = row.count > 0;
+  if (refused !== undefined) return { face, label: row.label, tooltip: refused, pressed, enabled: false };
   const toggle = row.count === 0 ? copy.addProduct : copy.removeProduct;
   return {
     face,
-    label: formatMessage(copy.onlyThisLabel, { good: row.label }),
+    label: row.label,
     tooltip: `${row.tooltip}\n${copy.onlyThisTask} · ${toggle}`,
+    pressed,
   };
 }
 

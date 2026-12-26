@@ -64,11 +64,11 @@ const SECOND_SLOT = {
   merry: 7,
   gifted: 8,
   ageless: 9,
-  cared: 10,
-  blown: 11,
+  blown: 10,
+  cared: 11,
 } as const;
 const VIEW = {
-  focus: { x: FIRST_X + STEP_X * (SECOND_SLOT.blown / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
+  focus: { x: FIRST_X + STEP_X * (SECOND_SLOT.cared / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
   zoom: 1,
 } as const;
 const RUN_TICKS = 60;
@@ -216,8 +216,6 @@ function buildSecondRow(sim: Simulation): SecondRow {
   const ageless = man(CIVILIAN.boy, 'ageless');
   world.mut(ageless, Age).ticks = systems.CHILD_AGE_TICKS;
   setMissionBehaviour(world, ageless, MISSION_BEHAVIOUR.AGELESS, true);
-  const cared = man(ARMED.shortSword, 'cared');
-  world.add(cared, DivineCare, { until, leftPct: CARE_LEFT_PCT });
   const blown = man(ARMED.shortSword, 'blown');
   const eye = cellAnchorNode(columnOf(SECOND_SLOT.blown), SECOND_ROW_Y);
   world.add(world.create(), Sandstorm, {
@@ -229,6 +227,8 @@ function buildSecondRow(sim: Simulation): SecondRow {
     until,
     ...STORM,
   });
+  const cared = man(ARMED.shortSword, 'cared');
+  world.add(cared, DivineCare, { until, leftPct: CARE_LEFT_PCT });
   return {
     rooted,
     poisoned,
@@ -240,8 +240,8 @@ function buildSecondRow(sim: Simulation): SecondRow {
     merry,
     gifted,
     ageless,
-    cared,
     blown,
+    cared,
   };
 }
 

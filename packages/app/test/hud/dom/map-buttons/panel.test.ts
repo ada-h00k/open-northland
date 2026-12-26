@@ -32,4 +32,22 @@ describe('map buttons panel', () => {
     expect(stores()).toEqual(['Grace300/2500']);
     panel.dispose();
   });
+
+  it('changes a cost in place, so a press in flight keeps its button', () => {
+    const plane = document.createElement('div');
+    const panel = createMapButtonsPanel({ plane, keyLabel: () => null, onPress: () => {}, cue: () => {} });
+    const costing = (amount: number): MapButtonRow => ({
+      ...rite(OWN_BUTTONS.divineCare, 300),
+      cost: [{ good: 'grace', amount, onHand: 300 }],
+    });
+    const button = () => plane.querySelector(`[data-button="${OWN_BUTTONS.divineCare}"]`);
+    panel.update([costing(190)], true);
+    panel.reveal();
+    const pressed = button();
+    expect(pressed?.querySelector('.on-act__cost')?.textContent).toBe('190 grace');
+    panel.update([costing(200)], true);
+    expect(button()).toBe(pressed);
+    expect(pressed?.querySelector('.on-act__cost')?.textContent).toBe('200 grace');
+    panel.dispose();
+  });
 });

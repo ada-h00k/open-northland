@@ -3840,8 +3840,8 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   border-color: var(--bronze);
   color: var(--bronze-hi);
 }
-/* A toggle chip that is on: lit like a chosen segment. */
-.on-hud .on-round[aria-pressed="true"] {
+/* A toggle chip that is on: lit like a chosen segment. A good's chip shows it by its rim, in its row. */
+.on-hud .on-round:not(.on-round--good)[aria-pressed="true"] {
   border-color: var(--bronze-lo);
   background: linear-gradient(#e8c479, #b58a3f);
   color: var(--ink);

@@ -154,12 +154,9 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
       })),
       control: true,
     },
-    templeRites: {
+    templeGrace: {
       good: 'Warm',
-      gatherers: 1,
-      priests: 1,
       grace: 1,
-      rites: [],
       rules: {
         goodType: 0,
         gracePerUnit: 1,

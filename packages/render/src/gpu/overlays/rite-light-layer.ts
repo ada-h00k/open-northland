@@ -250,6 +250,8 @@ export class RiteLightLayer {
       if (age < 0 || feet === undefined || depth === undefined) continue;
       if (!isVisible(viewport, feet.x, feet.y)) continue;
       const bounds = shaft.look === TEMPLE_SHAFT ? drawn.boundsOf(id) : undefined;
+      // A house only remembered under the fog has no bounds, and its light would tell that it still stands.
+      if (shaft.look === TEMPLE_SHAFT && bounds === undefined) continue;
       const node = this.shaftOf(id, shaft.look, bounds && (bounds.maxX - bounds.minX) * SHAFT_OF_HOUSE);
       // A house's light falls on its middle, a man's on his feet.
       const x = bounds === undefined ? feet.x : (bounds.minX + bounds.maxX) / 2;

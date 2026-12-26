@@ -37,8 +37,8 @@ export interface MapButtonsPanelDeps {
 /**
  * The map's buttons in the slip column: a sheet listing every button the seat holds behind its tab
  * beside the goals'; while that sheet is shut the pinned ones stand as one row of pictures under the top
- * bar, left of the column, since the open sheet lists them already. A wait or a lock changes a control in
- * place, so a press in flight never loses its target to a repaint.
+ * bar, left of the column, since the open sheet lists them already. A wait, a cost or a lock changes a
+ * control in place, so a press in flight never loses its target to a repaint.
  */
 export interface MapButtonsPanel {
   /** Once a frame; an unchanged list touches nothing. `enabled` false greys every button of a viewer
@@ -93,7 +93,7 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
   const costText = (row: MapButtonRow): string =>
     row.cost.map((each) => `${each.amount} ${each.good}`).join(', ');
   const costMarkup = (row: MapButtonRow): string =>
-    row.cost.length === 0 ? '' : `<span class="on-act__cost">${escapeHtml(costText(row))}</span>`;
+    row.cost.length === 0 ? '' : '<span class="on-act__cost"></span>';
 
   const markup = (): string => {
     const tab = `<button type="button" class="on-slip__tab${folded ? '' : ' on-slip__tab--open'}" data-fold aria-expanded="${!folded}" aria-label="${escapeHtml(folded ? copy.open : copy.fold)}">
@@ -146,7 +146,7 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
   };
 
   const structureKey = (): string =>
-    `${folded}|${rows.map((row, index) => `${storeOver(index)?.label ?? ''}:${row.button}:${row.icon}:${row.caption}:${costText(row)}:${keyOf(row) ?? ''}`).join('\n')}`;
+    `${folded}|${rows.map((row, index) => `${storeOver(index)?.label ?? ''}:${row.button}:${row.icon}:${row.caption}:${row.cost.length > 0}:${keyOf(row) ?? ''}`).join('\n')}`;
 
   const collectControls = (): void => {
     controls = new Map();
@@ -182,6 +182,8 @@ export function createMapButtonsPanel(deps: MapButtonsPanelDeps): MapButtonsPane
         setTip(control, tipOf(row, control.dataset.pin !== undefined));
         const wait = control.querySelector('.on-act__wait');
         if (wait !== null) write(wait, waitText(row));
+        const cost = control.querySelector('.on-act__cost');
+        if (cost !== null) write(cost, costText(row));
       }
     }
     for (const line of dock.querySelectorAll<HTMLElement>('[data-store]')) {

@@ -44,11 +44,18 @@ describe("the production section of a priest's panel", () => {
     section.update(model, true);
   });
 
-  it('dims the task he leaves', () => {
-    const dimmed = components.PRIEST_TASKS.map((task) =>
-      rowOf(task)?.classList.contains('on-prod-row--stopped'),
-    );
-    expect(dimmed).toEqual([false, true]);
+  it('dims the task he leaves, and says which he does', () => {
+    const states = components.PRIEST_TASKS.map((task) => {
+      const row = rowOf(task);
+      return [
+        row?.classList.contains('on-prod-row--stopped'),
+        row?.querySelector('.on-round')?.getAttribute('aria-pressed'),
+      ];
+    });
+    expect(states).toEqual([
+      [false, 'true'],
+      [true, 'false'],
+    ]);
   });
 
   it("sets the task alone with its picture, and with Ctrl turns it as a good's button does", () => {

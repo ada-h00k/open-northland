@@ -372,6 +372,7 @@ export class WorldMarks {
     this.familyEffects.draw(frame);
     this.draughtGlows.draw({ drawn, viewport, renderTime });
     this.blessings.draw({ drawn, viewport, renderTime, lights: detail.overheadIcons });
+    // The shafts of light fall in every detail tier: they are brief, and show a rite called and a death turned away.
     this.riteLights.draw({
       snapshot: frame.snapshot,
       walkers: detail.overheadIcons ? frame.walkers : NO_WALKERS,

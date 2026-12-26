@@ -27,7 +27,7 @@ export function createGraceSection(deps: Pick<BuildingPanelDeps, 'icons'>): Grac
   return {
     element: root,
     update(model): void {
-      const shown = model.templeRites;
+      const shown = model.templeGrace;
       setHidden(root, shown === null);
       if (shown === null) return;
       const copy = messages().hud.buildingPanel.rites;

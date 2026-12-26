@@ -120,7 +120,12 @@ export type {
   SettlerProductionRow,
 } from './settler-work.js';
 export { type StormChargeModel, stormChargeModel } from './storm-charge.js';
-export { type RiteModel, type TempleRitesModel, templeRitesModel } from './temple-rites.js';
+export {
+  type RiteModel,
+  type TempleGraceModel,
+  type TempleRitesModel,
+  templeRitesModel,
+} from './temple-rites.js';
 export {
   TRADE_LIMIT_MAX,
   TRADE_LIMIT_NONE,

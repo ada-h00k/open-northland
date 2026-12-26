@@ -19,7 +19,7 @@ import {
   type UnitPanelModelContext,
 } from './context.js';
 import { type GoodGate, HIDDEN, harvestableGoodsFor, settlerGoodGate } from './good-gate.js';
-import { type TempleRitesModel, templeRitesModel } from './temple-rites.js';
+import { type TempleGraceModel, templeGraceModel } from './temple-rites.js';
 
 /** Where the settler works: a building the link selects, or a place with no building (a work flag). */
 export interface SettlerPlace {
@@ -281,8 +281,8 @@ export function settlerWork(
   const rawType = buildingTypeAt(snapshot, workplaceId);
   const def = buildingDef(ctx, rawType);
   const place: SettlerPlace = { id: workplaceId, label: buildingTitle(ctx, rawType) };
-  const rites = jobType === JOB_PRIEST ? templeRitesAt(ctx, snapshot, workplaceId) : null;
-  if (rites !== null) return { place, production: priestProduction(rites, comps), lesson: null };
+  const templeGrace = jobType === JOB_PRIEST ? templeGraceAt(ctx, snapshot, workplaceId) : null;
+  if (templeGrace !== null) return { place, production: priestProduction(templeGrace, comps), lesson: null };
   if (!chooses) return { place, production: null, lesson: null };
   // The gather list wins over the craft list: such a job runs the sim's gather drive, never the craft
   // loop.
@@ -301,17 +301,17 @@ export function settlerWork(
   return { place, production: craftProduction(ctx, def, jobType, counters, craftGate), lesson: null };
 }
 
-/** The rites of the temple `id` names, null for any other house. */
-function templeRitesAt(
+/** The grace the temple `id` names gathers, null for any other house. */
+function templeGraceAt(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
   id: number,
-): TempleRitesModel | null {
+): TempleGraceModel | null {
   const temple = entityById(snapshot, id);
-  return temple === undefined ? null : templeRitesModel(ctx, snapshot, temple);
+  return temple === undefined ? null : templeGraceModel(ctx, snapshot, temple);
 }
 
-function priestProduction(rites: TempleRitesModel, comps: Comp): SettlerProductionModel {
+function priestProduction({ good }: TempleGraceModel, comps: Comp): SettlerProductionModel {
   const copy = messages().hud.buildingPanel.rites.tasks;
   const tasks = comps.PriestTasks as components.PriestTaskSet | undefined;
   return {
@@ -319,7 +319,7 @@ function priestProduction(rites: TempleRitesModel, comps: Comp): SettlerProducti
     rows: components.PRIEST_TASKS.map((task) => ({
       task,
       label: copy[task].label,
-      tooltip: formatMessage(copy[task].tooltip, { good: rites.good }),
+      tooltip: formatMessage(copy[task].tooltip, { good }),
       locked: null,
       count: tasks?.[task] === false ? 0 : PRODUCTION_UNLIMITED,
     })),

@@ -65,7 +65,7 @@ import { dealUnderway, type MarketModel, marketModel } from './market.js';
 import type { RefusableOrders, SeatControl } from './settler-household.js';
 import { type StormChargeModel, stormChargeModel } from './storm-charge.js';
 import { type TempleFireModel, templeBlessing, templeFireModel } from './temple-fire.js';
-import { type TempleRitesModel, templeRitesModel } from './temple-rites.js';
+import { type TempleGraceModel, templeGraceModel } from './temple-rites.js';
 import { offerSide, type TradeOfferSide } from './trade.js';
 import { workStatusDetail } from './work-status.js';
 
@@ -215,8 +215,8 @@ export interface BuildingPanelModel extends RefusableOrders {
   readonly stormCharge: StormChargeModel | null;
   /** A market's trade, which shows its shelves in Storage's place; null for any other house. */
   readonly market: MarketModel | null;
-  /** The rites the priests of a temple burn a good for, null for any other house and a foreign one. */
-  readonly templeRites: TempleRitesModel | null;
+  /** The grace the priests of a temple gather, null for any house without rites and a foreign one. */
+  readonly templeGrace: TempleGraceModel | null;
   readonly stock: readonly StockRow[];
   readonly stockLayout: StockLayout;
   readonly homeQuality: HomeQualityModel | null;
@@ -779,7 +779,7 @@ export function buildingPanelModel(
     templeFire: foreign || site ? null : templeFireModel(ent),
     stormCharge: foreign || site ? null : stormChargeModel(ctx, def, ent),
     market,
-    templeRites: foreign || site ? null : templeRitesModel(ctx, snapshot, ent),
+    templeGrace: foreign || site ? null : templeGraceModel(ctx, snapshot, ent),
     stock,
     stockLayout: stockLayoutOf(def, stock),
     homeQuality:

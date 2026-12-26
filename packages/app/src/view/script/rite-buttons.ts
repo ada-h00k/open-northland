@@ -99,8 +99,7 @@ export function riteButtons(deps: RiteButtonsDeps): () => readonly OwnButton[] {
         };
       });
     },
-    // The panels' content comes with the map's controls, a moment after the first frame may ask.
-    () => (deps.content() === null ? -1 : seatVersion),
+    () => seatVersion,
   );
   return () => {
     if (deps.seat() !== seat) {
