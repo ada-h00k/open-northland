@@ -15,7 +15,7 @@ import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { hexRingHx, hexRingHy, hexRingLength, positionOfNode } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
-import { groundDistance, huntingGround, preyInReach } from '../conflict/hunting/index.js';
+import { groundDistance, type HuntingGround, huntingGround, preyInReach } from '../conflict/hunting/index.js';
 import type { System, SystemContext } from '../context.js';
 import { finishedHouseGame, hunterHouseOf } from '../economy/house-game.js';
 import { jobExperiencePercent } from '../progression/index.js';
@@ -26,20 +26,28 @@ import { settleWildRange, stampAnimalBody, stampAnimalFlags } from '../spawn/ani
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import {
   GAME_LEASH_NODES,
-  openSpot,
+  type OpenNode,
+  openNodes,
   signWorthPct,
   surveyTrailGround,
   TOWN_GAP_CLEARANCE_NODES,
-  TRAIL_BUILDING_CLEARANCE_NODES,
   WILD_GROUND_NODES,
 } from './trail-survey.js';
 
 // The game the hunters of a hunters' house bring down (our rule, not the original's). The numbers a balance
 // pass moves are the house's own (`HouseGame`) and what the town takes off a sign (`trail-survey.ts`).
 
-/** How near and how far (map points) from the last sign the animal it led to is found. */
+/** How near and how far (map points) from the last sign the animal it led to is found on his ground, and how
+ *  far out it is looked for when none of that is wild. */
 const GAME_NEAREST_NODES = 9;
-const GAME_FARTHEST_NODES = 14;
+const GAME_FARTHEST_NODES = 39;
+const GAME_OUTERMOST_NODES = 79;
+/** How much farther (map points) from the sign a place may lie for each one it lies farther from the houses,
+ *  and how much worse a place than the best one chance may draw. */
+const GAP_WORTH_NODES = 10;
+const GAME_STRAY_NODES = 6;
+/** How far (map points) past the place it was found at he goes after the animal, which runs off once shot at. */
+const GAME_FLIGHT_NODES = 30;
 /** The animals of one hunter that may roam about at once: one he cannot get at must not stop his hunt. */
 const MAX_LOOSE_GAME = 2;
 /** How long a sign lies before it is lost in the grass, so that a slow hunt litters no meadow. */
@@ -132,9 +140,11 @@ export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): 
   leaveSign(world, ctx, terrain, hunter, kind.landscapeType, here);
   const before = world.tryGet(hunter, GameBar)?.filled ?? 0;
   const filled = Math.min(FULL_GAME_BAR, before + signFills(world, ctx, terrain, game, hunter, here));
-  const found = filled >= FULL_GAME_BAR && findGame(world, ctx, terrain, game, hunter, here);
-  world.add(hunter, GameBar, { filled: found ? 0 : filled, lastSign: trail.sign });
-  if (found) clearSignsOf(world, hunter);
+  world.add(hunter, GameBar, { filled, lastSign: trail.sign, wider: null });
+  const wider = filled < FULL_GAME_BAR ? null : findGame(world, ctx, terrain, game, hunter, here);
+  if (wider === null) return;
+  world.add(hunter, GameBar, { filled: 0, lastSign: trail.sign, wider });
+  clearSignsOf(world, hunter);
 }
 
 function leaveSign(
@@ -158,8 +168,8 @@ function clearSignsOf(world: World, hunter: Entity): void {
     if (world.get(sign, GameSign).hunter === hunter) world.destroy(sign);
 }
 
-/** Bring an animal in sight of `hunter` standing on `here`, as far out of the town as the ground round him
- *  goes. False with no open ground, or with the ones he found before still about. */
+/** Stand an animal for `hunter`, at his last sign on `here`, as far out of the town as the ground goes, and
+ *  give his ground stretched to it. Null with no open ground, or with the ones he found before still about. */
 function findGame(
   world: World,
   ctx: SystemContext,
@@ -167,19 +177,27 @@ function findGame(
   game: HouseGame,
   hunter: Entity,
   here: NodeId,
-): boolean {
+): HuntingGround | null {
   const ground = huntingGround(world, terrain, hunter);
-  if (ground === null) return false;
-  if (looseGame(world, ctx, terrain, ground, hunter, here) >= MAX_LOOSE_GAME) return false;
-  const ring = { center: here, near: GAME_NEAREST_NODES, far: GAME_FARTHEST_NODES };
+  if (ground === null) return null;
+  if (looseGame(world, ctx, terrain, ground, hunter, here) >= MAX_LOOSE_GAME) return null;
+  const nodesTo = (far: number): OpenNode[] =>
+    openNodes(world, ctx, terrain, { center: here, near: GAME_NEAREST_NODES, far }).filter(
+      ({ gap }) => gap >= TOWN_GAP_CLEARANCE_NODES,
+    );
   // Far enough inside his ground that its roaming cannot take it out.
   const reach = ground.radius - GAME_LEASH_NODES;
-  const inGround = (node: NodeId): boolean => groundDistance(terrain, ground.anchorCell, node) <= reach;
-  for (const clearance of [WILD_GROUND_NODES, TRAIL_BUILDING_CLEARANCE_NODES, TOWN_GAP_CLEARANCE_NODES]) {
-    const spot = openSpot(world, ctx, terrain, ring, clearance, inGround);
-    if (spot !== null) return standGame(world, ctx, terrain, hunter, game, spot);
-  }
-  return false;
+  let open = nodesTo(GAME_FARTHEST_NODES).filter(
+    ({ node }) => groundDistance(terrain, ground.anchorCell, node) <= reach,
+  );
+  if (!open.some(({ gap }) => gap >= WILD_GROUND_NODES)) open = nodesTo(GAME_OUTERMOST_NODES);
+  const worth = ({ gap, range }: OpenNode): number => GAP_WORTH_NODES * gap - range;
+  const best = open.reduce((most, node) => Math.max(most, worth(node)), Number.NEGATIVE_INFINITY);
+  const wildest = open.filter((node) => worth(node) >= best - GAME_STRAY_NODES);
+  const spot = wildest[ctx.rng.int(Math.max(1, wildest.length))]?.node;
+  if (spot === undefined || !standGame(world, ctx, terrain, hunter, game, spot)) return null;
+  const out = groundDistance(terrain, ground.anchorCell, spot) + GAME_FLIGHT_NODES;
+  return { anchorCell: ground.anchorCell, radius: Math.max(ground.radius, out) };
 }
 
 /** How many of the animals `hunter` found he can still go after. One that strayed out of his ground, or to
@@ -188,7 +206,7 @@ function looseGame(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
-  ground: NonNullable<ReturnType<typeof huntingGround>>,
+  ground: HuntingGround,
   hunter: Entity,
   here: NodeId,
 ): number {

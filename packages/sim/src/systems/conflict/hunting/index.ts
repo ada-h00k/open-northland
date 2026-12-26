@@ -2,6 +2,7 @@ export {
   groundDistance,
   HUNT_CARCASS_SLACK_NODES,
   HUNT_CHASE_SLACK_NODES,
+  type HuntingGround,
   huntingGround,
   workplaceHuntingGround,
 } from './ground.js';

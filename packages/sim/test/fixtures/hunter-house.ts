@@ -47,7 +47,7 @@ export const DRESS_TICKS = 12;
 const MAP_CELLS = 48;
 
 const SNARE_LANDSCAPE = 106;
-const TRACK_LANDSCAPE = 107;
+export const TRACK_LANDSCAPE = 107;
 /** The `[GfxLandscape]` records of the fixture's one snare and one track. */
 export const SNARE_GFX = 906;
 export const TRACK_GFX = 907;
@@ -59,8 +59,8 @@ export const HOUSE_GAME: HouseGame = {
   signsPerAnimal: 4,
   skillPct: 100,
   signs: [
-    { landscapeType: SNARE_LANDSCAPE, atomic: HARVEST_CADAVER, times: 2 },
-    { landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: 1 },
+    { landscapeType: SNARE_LANDSCAPE, atomic: HARVEST_CADAVER, times: 2, turn: 0 },
+    { landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: 1, turn: 0 },
   ],
   tribes: [COW],
   grounds: [{ climate: 'desert', tribes: [DESERT_PREY] }],

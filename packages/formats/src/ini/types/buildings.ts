@@ -141,8 +141,8 @@ function houseGame(sec: RuleSection, src: SourceRef): HouseGame | undefined {
     signsPerAnimal,
     skillPct,
     signs: findProps(sec, 'logicgamesign').map(({ values }) => {
-      const [landscapeType, atomic, times] = values.map(Number);
-      return { landscapeType, atomic, times };
+      const [landscapeType, atomic, times, turn] = values.map(Number);
+      return { landscapeType, atomic, times, turn };
     }),
     tribes: getIntValues(sec, 'logicgametribe'),
     grounds: findProps(sec, 'logicgameground').map(({ values: [climate, ...tribes] }) => ({

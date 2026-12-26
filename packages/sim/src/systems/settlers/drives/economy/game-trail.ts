@@ -4,6 +4,7 @@ import type { NodeId } from '../../../../nav/terrain/index.js';
 import { finishedHouseGame, houseHoldsBody, hunterHouseOf } from '../../../economy/house-game.js';
 import { liveFlagOf } from '../../../economy/work-flag.js';
 import { interactionCellOf } from '../../../footprint/interaction.js';
+import { turnAbout } from '../../../movement/turning.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { MILITARY_MODE, stanceMode } from '../../../readviews/index.js';
 import { gameSignAtNode } from '../../../spatial/game-signs.js';
@@ -11,11 +12,10 @@ import { hexNodeDistance } from '../../../spatial/metric.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import {
+  flagSpots,
   GAME_LEASH_NODES,
-  openSpot,
   type Ring,
   spotsIn,
-  TRAIL_BUILDING_CLEARANCE_NODES,
   TRAIL_NEAREST_NODES,
 } from '../../../wildlife/trail-survey.js';
 import { atOrWalk, startAtomic } from '../../atomics/start.js';
@@ -25,10 +25,12 @@ import { isUnreachableGoal, unreachableGoals } from '../../unreachable-goals.js'
 /** How far (map points) from one sign the next is set. */
 const NEXT_SIGN_NEAREST_NODES = 16;
 const NEXT_SIGN_FARTHEST_NODES = 26;
-/** How far (map points) from a flag of his own, which stands in for the house, a hunter sets them. */
-const FLAG_TRAIL_NODES = 20;
 /** How far (map points) apart the hunters of one house work, while their ground leaves room. */
 const HUNTERS_APART_NODES = 24;
+/** How often (percent) the next sign is of the last one's kind again. */
+const SAME_SIGN_PCT = 40;
+
+const PERCENT = 100;
 
 /**
  * Send the hunter of a hunters' house with no prey and no body on his hands out to work for his next animal:
@@ -43,27 +45,25 @@ export function planGameTrail(plan: PlannerContext): boolean {
   const signs = finishedHouseGame(world, ctx, house)?.signs ?? [];
   const held = world.tryGet(entity, GameTrail);
   const spot = trailSpot(plan, house, held?.spot ?? null);
-  const sign = held !== undefined && held.spot === spot ? held.sign : nextSign(plan, signs.length);
-  if (held === undefined || held.spot !== spot) world.add(entity, GameTrail, { spot, sign, bends: 0 });
-  const atomic = signs[sign]?.atomic;
-  if (spot === null || atomic === undefined) return false;
-  atOrWalk(world, entity, here, spot, () =>
-    startAtomic(
-      world,
-      entity,
-      atomic,
-      { kind: 'track' },
-      atomicDuration(ctx.content, plan.identity, atomic),
-      null,
-    ),
-  );
+  const trail = held?.spot === spot ? held : { spot, sign: nextSign(plan, signs.length), bends: 0 };
+  if (trail !== held) world.add(entity, GameTrail, trail);
+  const kind = signs[trail.sign];
+  if (spot === null || kind === undefined) return false;
+  atOrWalk(world, entity, here, spot, () => {
+    if (trail.bends > 0 && kind.turn > 0) turnAbout(world, entity, kind.turn);
+    const ticks = atomicDuration(ctx.content, plan.identity, kind.atomic);
+    startAtomic(world, entity, kind.atomic, { kind: 'track' }, ticks, null);
+  });
   return true;
 }
 
-/** The kinds of sign take turns, so that he sets as many snares as he reads tracks; the first is chance. */
+/** Chance draws the next kind of sign, but the last one less often than an even draw would: in the long run he
+ *  sets as many snares as he reads tracks, and a short run strays less from that. */
 function nextSign({ world, ctx, entity }: PlannerContext, kinds: number): number {
   const last = world.tryGet(entity, GameBar)?.lastSign;
-  return last === undefined ? ctx.rng.int(Math.max(1, kinds)) : (last + 1) % Math.max(1, kinds);
+  if (last === undefined || kinds < 2) return ctx.rng.int(Math.max(1, kinds));
+  if (ctx.rng.int(PERCENT) < SAME_SIGN_PCT) return last;
+  return (last + 1 + ctx.rng.int(kinds - 1)) % kinds;
 }
 
 /** The spot he is already on his way to, `held`, while it still serves; else one a step on from here, or drawn
@@ -79,10 +79,8 @@ function trailSpot(plan: PlannerContext, house: Entity, held: NodeId | null): No
     return plan.limit === null || plan.limit.allowsNode(node);
   };
   if (held !== null && serves(held)) return held;
-  if (ground.spots === null)
-    return openSpot(world, ctx, terrain, ground, TRAIL_BUILDING_CLEARANCE_NODES, serves);
   // From one surveyed spot to the next, so that no string of short steps leads him past a far ford.
-  const open = ground.spots.filter(serves);
+  const open = ground.spots().filter(serves);
   const step = { center: here, near: NEXT_SIGN_NEAREST_NODES, far: NEXT_SIGN_FARTHEST_NODES };
   const onward = spotsIn(world, ctx, terrain, step, open);
   const near = onward.length > 0 ? onward : open;
@@ -108,10 +106,9 @@ function colleaguesSpots(plan: PlannerContext, house: Entity): NodeId[] {
   return spots;
 }
 
-/** The ring a hunter sets his signs in and the spots of its survey, null for a flag's ground, which has
- *  none. */
+/** The ring a hunter sets his signs in and the spots for them there. */
 interface TrailRing extends Ring {
-  readonly spots: readonly NodeId[] | null;
+  readonly spots: () => readonly NodeId[];
 }
 
 /** Where he sets them: round the flag he was given, else out past the town where the last survey of
@@ -121,12 +118,12 @@ function groundOf(plan: PlannerContext, house: Entity): TrailRing | null {
   const flag = liveFlagOf(world, entity);
   if (flag !== undefined) {
     const center = entityNode(world, terrain, flag.flag);
-    const far = Math.min(FLAG_TRAIL_NODES, flag.radius);
-    return { center, near: 0, far, spots: null };
+    const far = flag.radius - GAME_LEASH_NODES;
+    return { center, near: 0, far, spots: () => flagSpots(world, ctx, terrain, center, far) };
   }
   const center = interactionCellOf(world, ctx, terrain, house);
   const surveyed = world.tryGet(house, TrailGround);
   if (center === null || surveyed === undefined) return null;
   const { spots, reach } = surveyed;
-  return { center, near: TRAIL_NEAREST_NODES, far: reach - GAME_LEASH_NODES, spots };
+  return { center, near: TRAIL_NEAREST_NODES, far: reach - GAME_LEASH_NODES, spots: () => spots };
 }

@@ -6,6 +6,8 @@ import {
   GameBar,
   GameSign,
   GameTrail,
+  HaulFlag,
+  HUNTER_WORK_FLAG_RADIUS,
   JobAssignment,
   Position,
   Settler,
@@ -13,6 +15,8 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { nodeOfPosition, positionOfNode, type Simulation, TICKS_PER_MINUTE } from '../../../src/index.js';
+import { huntingGround } from '../../../src/systems/conflict/hunting/index.js';
+import { mintFlagMarker } from '../../../src/systems/economy/work-flag.js';
 import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/bonus.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { gameFoundPct, houseGameSystem, workGameSign } from '../../../src/systems/wildlife/house-game.js';
@@ -32,6 +36,7 @@ import {
   hunterHouseSim,
   SNARE_GFX,
   TRACK_GFX,
+  townRound,
   WAREHOUSE,
 } from '../../fixtures/hunter-house.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
@@ -155,6 +160,29 @@ describe('the game of a hunters’ house', () => {
       const { hx, hy } = nodeOfPosition(sim.world.get(e, Position).x, sim.world.get(e, Position).y);
       expect(hexDistanceBetween(hx, hy, town.hx, town.hy)).toBeGreaterThan(TRAIL_BUILDING_CLEARANCE_NODES);
     }
+  });
+
+  it('is his to hunt past his ground, until his flag moves', () => {
+    const map = grassCellMap(2 * MAP_CELLS, 2 * MAP_CELLS);
+    const { sim, house } = standing({ ...HOUSE_GAME, signsPerAnimal: 1 }, map);
+    const town = { hx: 2 * MAP_CELLS, hy: 2 * MAP_CELLS } as const;
+    townRound(sim, town.hx, town.hy, P0, HUNTER_WORK_FLAG_RADIUS);
+    const hunter = hunterAt(sim, town.hx, town.hy, house);
+    const flag = mintFlagMarker(sim.world, positionOfNode(town.hx, town.hy));
+    sim.world.add(hunter, HaulFlag, { flag, radius: HUNTER_WORK_FLAG_RADIUS });
+    const { terrain } = nextTickCtxOf(sim);
+    if (terrain === undefined) throw new Error('the fixture has a map');
+    const reach = (): number => huntingGround(sim.world, terrain, hunter)?.radius ?? 0;
+    expect(reach()).toBe(HUNTER_WORK_FLAG_RADIUS);
+    while (found(sim).length === 0) work(sim, hunter);
+    const [animal] = found(sim);
+    if (animal === undefined) throw new Error('nothing was found');
+    const { hx, hy } = nodeOfPosition(sim.world.get(animal, Position).x, sim.world.get(animal, Position).y);
+    const out = hexDistanceBetween(hx, hy, town.hx, town.hy);
+    expect(out).toBeGreaterThan(HUNTER_WORK_FLAG_RADIUS);
+    expect(reach()).toBeGreaterThan(out);
+    sim.world.add(flag, Position, positionOfNode(town.hx + 2, town.hy));
+    expect(reach()).toBe(HUNTER_WORK_FLAG_RADIUS);
   });
 
   it('is the animal of the country round it, whatever a strip of other ground says', () => {

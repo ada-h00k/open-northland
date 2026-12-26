@@ -1,6 +1,7 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  Building,
   Carrying,
   CurrentAtomic,
   DrawnGame,
@@ -23,6 +24,7 @@ import {
   Stockpile,
   setCustomRules,
   setStockAmount,
+  WalkFacing,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import {
@@ -52,10 +54,13 @@ import {
   preyAt,
   SNARE_GFX,
   STORE,
-  TRACK_GFX,
+  TOWN_STEP,
+  TRACK_LANDSCAPE,
+  townRound,
   WARE_CAPACITY,
   wallRound,
 } from '../../../fixtures/hunter-house.js';
+import { grassCellMap } from '../../../fixtures/terrain.js';
 
 const P0 = 0;
 const HOUSE = { hx: 40, hy: 40 } as const;
@@ -63,6 +68,9 @@ const PREY_WALK = 8;
 /** A house near the map's west edge, with open ground past its hunters' reach to the east. */
 const FAR_HOUSE = { hx: 12, hy: 40 } as const;
 const DOUBLE_COST = 2;
+const TOWN_MAP_CELLS = 100;
+/** A town wider than a flag's ground. */
+const TOWN_REACH = 50;
 /** No sign leads to an animal within a test. */
 const NO_GAME = { ...HOUSE_GAME, signsPerAnimal: 1_000_000 };
 
@@ -288,18 +296,37 @@ describe('the hunter of a hunters’ house', () => {
     expect(together).toBe(0);
   });
 
-  it('sets a snare and reads a track by turns', () => {
+  it('sets about as many snares as he reads tracks, in no fixed turn', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
     const kinds = new Map<Entity, number>();
-    runUntil(sim, 4000, () => {
+    const SIGNS = 40;
+    while (kinds.size < SIGNS) {
+      sim.step();
       for (const e of sim.world.query(GameSign)) kinds.set(e, sim.world.get(e, GameSign).gfxIndex);
-      return kinds.size === 6;
-    });
+    }
     const row = [...kinds].sort(([a], [b]) => a - b).map(([, kind]) => kind);
-    expect(new Set(row)).toEqual(new Set([SNARE_GFX, TRACK_GFX]));
-    for (let i = 1; i < row.length; i++) expect(row[i]).not.toBe(row[i - 1]);
+    const snares = row.filter((kind) => kind === SNARE_GFX).length;
+    expect(snares).toBeGreaterThan(SIGNS / 3);
+    expect(snares).toBeLessThan((2 * SIGNS) / 3);
+    const again = row.filter((kind, i) => i > 0 && kind === row[i - 1]).length;
+    expect(again).toBeGreaterThan(0);
+  });
+
+  it('turns to another side for each look at a track', () => {
+    const LOOKS = 3;
+    const signs = [{ landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: LOOKS, turn: 1 }];
+    const sim = hunterHouseSim({ ...NO_GAME, signs });
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    const sides = new Set<number | undefined>();
+    runUntil(sim, 900, () => {
+      if (sim.world.tryGet(hunter, CurrentAtomic)?.effect.kind === 'track')
+        sides.add(sim.world.tryGet(hunter, WalkFacing)?.direction);
+      return [...sim.world.query(GameSign)].length > 0;
+    });
+    expect(sides.size).toBe(LOOKS);
   });
 
   it('is led to an animal by his signs, and hunts it', () => {
@@ -321,7 +348,7 @@ describe('the hunter of a hunters’ house', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
-    sim.world.add(hunter, GameBar, { filled: FULL_GAME_BAR / 2, lastSign: 0 });
+    sim.world.add(hunter, GameBar, { filled: FULL_GAME_BAR / 2, lastSign: 0, wider: null });
     preyAt(sim, HOUSE.hx + PREY_WALK, HOUSE.hy);
     runUntil(sim, 900, () => stock(sim, house, MEAT) > 0);
     expect(sim.world.get(hunter, GameBar).filled).toBe(FULL_GAME_BAR / 2);
@@ -346,6 +373,31 @@ describe('the hunter of a hunters’ house', () => {
     sim.enqueueSetup({ kind: 'setWorkFlag', entity: hunter, x: flag.hx, y: flag.hy });
     runUntil(sim, 900, () => sim.world.tryGet(hunter, CurrentAtomic)?.effect.kind === 'track');
     expect(nodeDistance(sim, hunter, flag)).toBeLessThanOrEqual(TRAIL_NEAREST_NODES);
+  });
+
+  it('works a flag in the middle of a town too, and goes out of it for the animal', () => {
+    const sim = hunterHouseSim(
+      { ...HOUSE_GAME, signsPerAnimal: 1 },
+      grassCellMap(TOWN_MAP_CELLS, TOWN_MAP_CELLS),
+    );
+    const town = { hx: TOWN_MAP_CELLS, hy: TOWN_MAP_CELLS } as const;
+    const house = houseAt(sim, town.hx - TOWN_REACH - TOWN_STEP, town.hy, P0);
+    townRound(sim, town.hx, town.hy, P0, TOWN_REACH);
+    const hunter = hunterAt(sim, town.hx - 2, town.hy, house);
+    sim.enqueueSetup({ kind: 'setWorkFlag', entity: hunter, x: town.hx, y: town.hy });
+    let prey: Entity | undefined;
+    for (let i = 0; i < 1200 && prey === undefined; i++) {
+      sim.step();
+      [prey] = sim.world.query(DrawnGame);
+    }
+    if (prey === undefined) throw new Error('nothing was found');
+    const at = nodeOfPosition(sim.world.get(prey, Position).x, sim.world.get(prey, Position).y);
+    const gaps = [...sim.world.query(Building)].map((e) => nodeDistance(sim, e, at));
+    expect(Math.min(...gaps)).toBeGreaterThan(TOWN_STEP);
+    // One arrow brings it down, so that no chase takes him elsewhere.
+    sim.world.mut(prey, Health).hitpoints = 1;
+    for (let i = 0; i < 2000 && stock(sim, house, MEAT) === 0; i++) sim.step();
+    expect(stock(sim, house, MEAT)).toBeGreaterThan(0);
   });
 
   it('names what keeps him idle: no ground to set a sign on, or a full shelf', () => {

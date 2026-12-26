@@ -1,4 +1,5 @@
 import {
+  GameBar,
   HaulFlag,
   HUNTER_WORK_FLAG_RADIUS,
   JobAssignment,
@@ -29,6 +30,12 @@ export const HUNT_CHASE_SLACK_NODES = 4;
  */
 export const HUNT_CARCASS_SLACK_NODES = HUNT_CHASE_SLACK_NODES + 4;
 
+/** A circle of `radius` map points round `anchorCell`. */
+export interface HuntingGround {
+  readonly anchorCell: NodeId;
+  readonly radius: number;
+}
+
 /** The ground's distance from its anchor to `node`, in map points. */
 export function groundDistance(terrain: TerrainGraph, anchorCell: NodeId, node: NodeId): number {
   return hexNodeDistance(terrain, anchorCell, node);
@@ -36,14 +43,17 @@ export function groundDistance(terrain: TerrainGraph, anchorCell: NodeId, node: 
 
 /**
  * The area an owned hunter hunts and harvests: the circle of its own flag, a work flag or the one its post
- * took, else the {@link HUNTER_WORK_FLAG_RADIUS} circle around the workplace it is employed at. Null for
- * an unposted hunter without a flag, which hunts by plain sight and forages unbounded.
+ * took, else the {@link HUNTER_WORK_FLAG_RADIUS} circle around the workplace it is employed at. It
+ * stretches out to the animal the signs of a hunters' house's hunter led him to. Null for an unposted hunter without a flag,
+ * which hunts by plain sight and forages unbounded.
  */
-export function huntingGround(
-  world: World,
-  terrain: TerrainGraph,
-  e: Entity,
-): { anchorCell: NodeId; radius: number } | null {
+export function huntingGround(world: World, terrain: TerrainGraph, e: Entity): HuntingGround | null {
+  const ground = areaOf(world, terrain, e);
+  const wider = world.tryGet(e, GameBar)?.wider;
+  return ground !== null && wider?.anchorCell === ground.anchorCell ? wider : ground;
+}
+
+function areaOf(world: World, terrain: TerrainGraph, e: Entity): HuntingGround | null {
   const flag = world.tryGet(e, WorkFlag) ?? world.tryGet(e, HaulFlag);
   if (flag !== undefined && world.has(flag.flag, Position)) {
     const p = world.get(flag.flag, Position);
@@ -60,7 +70,7 @@ export function workplaceHuntingGround(
   world: World,
   terrain: TerrainGraph,
   workplace: Entity,
-): { anchorCell: NodeId; radius: number } | null {
+): HuntingGround | null {
   const p = world.tryGet(workplace, Position);
   if (p === undefined) return null;
   const n = nodeOfPosition(p.x, p.y);

@@ -128,39 +128,52 @@ interface SurveyedGround {
   reach: number;
 }
 
+/** A node a short walk leads to from where a {@link Ring} is centred: how far (map points) it lies from there, and
+ *  how far from the nearest player's building, {@link WILD_GROUND_NODES} at the most. */
+export interface OpenNode {
+  readonly node: NodeId;
+  readonly range: number;
+  readonly gap: number;
+}
+
+/** The nodes of firm ground `ring` is sampled at that a short walk leads to from its centre. */
+export function openNodes(world: World, ctx: SystemContext, terrain: TerrainGraph, ring: Ring): OpenNode[] {
+  const inWalk = walksFrom(world, ctx, terrain, ring.center, ring.far);
+  const sectors = buildingSectors(world, terrain);
+  const x = terrain.xOf(ring.center);
+  const y = terrain.yOf(ring.center);
+  const nodes: OpenNode[] = [];
+  for (let range = ring.near; range <= ring.far; range += SURVEY_RING_STEP_NODES) {
+    const length = hexRingLength(range);
+    for (let bearing = 0; bearing < SURVEY_BEARINGS; bearing++) {
+      const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
+      const hx = hexRingHx(x, y, range, step);
+      const hy = hexRingHy(y, range, step);
+      if (!inWalk(hx, hy, range) || !onFirmGround(terrain, hx, hy)) continue;
+      const gap = sectors.nearestWithin(hx, hy, WILD_GROUND_NODES) ?? WILD_GROUND_NODES;
+      nodes.push({ node: terrain.nodeAt(hx, hy), range, gap });
+    }
+  }
+  return nodes;
+}
+
 function groundRound(world: World, ctx: SystemContext, terrain: TerrainGraph, house: Entity): SurveyedGround {
   const door = interactionCellOf(world, ctx, terrain, house);
   if (door === null) return { spots: [], reach: HUNTER_WORK_FLAG_RADIUS };
-  const sectors = buildingSectors(world, terrain);
-  const x = terrain.xOf(door);
-  const y = terrain.yOf(door);
-  /** The nodes of band `index` a walk leads to, asked for once. */
-  const walked: { readonly node: NodeId; readonly range: number }[][] = [];
-  const bandNodes = (index: number): readonly { readonly node: NodeId; readonly range: number }[] => {
-    const held = walked[index];
+  /** The nodes of band `index`, asked for once. */
+  const sampled: OpenNode[][] = [];
+  const bandNodes = (index: number): readonly OpenNode[] => {
     const band = SURVEY_BANDS[index];
-    if (held !== undefined || band === undefined) return held ?? [];
-    const inWalk = walksFrom(world, ctx, terrain, door, band.far);
-    const nodes: { readonly node: NodeId; readonly range: number }[] = [];
-    for (let range = band.near; range <= band.far; range += SURVEY_RING_STEP_NODES) {
-      const length = hexRingLength(range);
-      for (let bearing = 0; bearing < SURVEY_BEARINGS; bearing++) {
-        const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
-        const hx = hexRingHx(x, y, range, step);
-        const hy = hexRingHy(y, range, step);
-        if (inWalk(hx, hy, range) && onFirmGround(terrain, hx, hy))
-          nodes.push({ node: terrain.nodeAt(hx, hy), range });
-      }
-    }
-    walked[index] = nodes;
-    return nodes;
+    if (band === undefined) return [];
+    sampled[index] ??= openNodes(world, ctx, terrain, { center: door, ...band });
+    return sampled[index];
   };
   /** The nodes of the first `bands` bands that stand `clearance` off every building. */
   const clearOf = (clearance: number, bands: number): SurveyedGround => {
     const ground: SurveyedGround = { spots: [], reach: HUNTER_WORK_FLAG_RADIUS };
     for (let index = 0; index < bands; index++) {
-      for (const { node, range } of bandNodes(index)) {
-        if (sectors.anyWithin(terrain.xOf(node), terrain.yOf(node), clearance)) continue;
+      for (const { node, range, gap } of bandNodes(index)) {
+        if (gap < clearance) continue;
         ground.spots.push(node);
         ground.reach = Math.max(ground.reach, range + GAME_LEASH_NODES);
       }
@@ -174,6 +187,32 @@ function groundRound(world: World, ctx: SystemContext, terrain: TerrainGraph, ho
     if (clear.spots.length >= ENOUGH_SPOTS) return clear;
   }
   return clearOf(TOWN_GAP_CLEARANCE_NODES, SURVEY_BANDS.length);
+}
+
+/** How far (map points) from a flag of his own, which stands in for the house, a hunter sets his signs: near it
+ *  while that leaves enough ground clear of buildings, else anywhere on the flag's ground. */
+const FLAG_NEAREST_NODES = 5;
+const FLAG_TRAIL_NODES = 20;
+
+/** The spots for the signs of a hunter whose own flag stands on `flag`, out to `far` map points from it. */
+export function flagSpots(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  flag: NodeId,
+  far: number,
+): NodeId[] {
+  const clearOf = (nodes: readonly OpenNode[], clearance: number): NodeId[] =>
+    nodes.filter(({ gap }) => gap >= clearance).map(({ node }) => node);
+  const ringTo = (out: number): Ring => ({ center: flag, near: FLAG_NEAREST_NODES, far: Math.min(out, far) });
+  const beside = clearOf(
+    openNodes(world, ctx, terrain, ringTo(FLAG_TRAIL_NODES)),
+    TRAIL_BUILDING_CLEARANCE_NODES,
+  );
+  if (beside.length >= ENOUGH_SPOTS) return beside;
+  const whole = openNodes(world, ctx, terrain, ringTo(far));
+  const clear = clearOf(whole, TRAIL_BUILDING_CLEARANCE_NODES);
+  return clear.length >= ENOUGH_SPOTS ? clear : clearOf(whole, TOWN_GAP_CLEARANCE_NODES);
 }
 
 /** The ring `near` to `far` map points round `center`. */
@@ -196,34 +235,4 @@ export function spotsIn(
   if (near.length === 0) return near;
   const inWalk = walksFrom(world, ctx, terrain, ring.center, ring.far);
   return near.filter((node) => inWalk(terrain.xOf(node), terrain.yOf(node), range(node)));
-}
-
-/** The spots tried for one trail or one animal; with none open the next look tries again. */
-const SPOT_TRIES = 12;
-
-/** A node drawn from `ring` that a short walk leads to from its centre, `clearance` off every building, and
- *  `admits` takes; null when none of the {@link SPOT_TRIES} drawn is one. */
-export function openSpot(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  ring: Ring,
-  clearance: number,
-  admits: (node: NodeId) => boolean,
-): NodeId | null {
-  const inWalk = walksFrom(world, ctx, terrain, ring.center, ring.far);
-  const sectors = buildingSectors(world, terrain);
-  const x = terrain.xOf(ring.center);
-  const y = terrain.yOf(ring.center);
-  for (let i = 0; i < SPOT_TRIES; i++) {
-    const range = ring.near + ctx.rng.int(ring.far - ring.near + 1);
-    const step = ctx.rng.int(hexRingLength(range));
-    const hx = hexRingHx(x, y, range, step);
-    const hy = hexRingHy(y, range, step);
-    if (!inWalk(hx, hy, range) || sectors.anyWithin(hx, hy, clearance)) continue;
-    if (!onFirmGround(terrain, hx, hy)) continue;
-    const node = terrain.nodeAt(hx, hy);
-    if (admits(node)) return node;
-  }
-  return null;
 }

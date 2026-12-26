@@ -1,7 +1,7 @@
 import { PathFollow, WALK_DIRECTION, type WalkDirection, WalkFacing } from '../../components/index.js';
 import { type Fixed, fx } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
-import { HEX_HEADING, type HexHeading } from '../../nav/halfcell.js';
+import { HEX_HEADING, HEX_HEADING_COUNT, type HexHeading } from '../../nav/halfcell.js';
 import { ROW_STEP, worldX } from '../../nav/world-metric.js';
 
 const { E, SE, SW, W, NW, NE, N, S } = WALK_DIRECTION;
@@ -119,7 +119,17 @@ export function beginWalkTurn(world: World, e: Entity, from: Point, to: Point): 
  */
 export function faceToward(world: World, e: Entity, from: Point, to: Point): void {
   const heading = headingToward(from, to);
-  if (heading === undefined) return;
+  if (heading !== undefined) faceAlong(world, e, heading);
+}
+
+/** Turn a standing human `sixths` of a circle clockwise at once. */
+export function turnAbout(world: World, e: Entity, sixths: number): void {
+  const heading = hexHeadingOfWalk(world.tryGet(e, WalkFacing)?.direction ?? INITIAL_WALK_DIRECTION);
+  const turned = WALK_OF_HEX_HEADING[(heading + sixths) % HEX_HEADING_COUNT];
+  if (turned !== undefined) faceAlong(world, e, turned);
+}
+
+function faceAlong(world: World, e: Entity, heading: WalkDirection): void {
   const facing = world.tryGet(e, WalkFacing);
   if (facing === undefined) firstFacing(world, e, heading, heading);
   else if (facing.direction !== heading || facing.target !== heading) {
