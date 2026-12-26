@@ -14,6 +14,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import { ONE } from '../../../core/fixed.js';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
+import { TOWER_SHOT_PACE_PCT } from '../../conflict/tower-post.js';
 import { armedWith, attackClipTiming, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
 import { carriedCombatEffects, healingReserveOf } from '../../equipment/effects.js';
@@ -169,9 +170,9 @@ export function meanBodyDamage(weapon: WeaponType): number {
   return Math.floor(sum / REFERENCE_ARMOUR_MATERIALS.length);
 }
 
-/** The damage a minute a man posted in a tower lands, taken with the best bow. */
+/** The damage a minute a man posted in a tower lands, taken with the best bow at the post's pace. */
 export function postedBowRate(content: ContentSet): number {
-  return tableOf(content).bowTop;
+  return Math.floor((tableOf(content).bowTop * TOWER_SHOT_PACE_PCT) / PERCENT);
 }
 
 /** `weapon`'s {@link damageRate} averaged over {@link REFERENCE_ARMOUR_MATERIALS}. */

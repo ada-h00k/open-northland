@@ -57,7 +57,7 @@ const SWORDS = 10;
 const VETERAN_POINTS = 50;
 /** Landed stones a commander starts with: steady, not flawless. */
 const CATAPULT_SKILL = 50;
-/** Every tower post: `logicworker 40` short bows and `41` long ones. */
+/** The men of each bow that fill a tower. */
 const TOWER_POSTS: Readonly<Record<string, number>> = { tower_00: 3, tower_01: 4 };
 const BOWMEN = [ARMED.shortBow, ARMED.longBow] as const;
 

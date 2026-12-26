@@ -10,8 +10,9 @@ import {
   JOB_HUNTER,
   JOB_PRIEST,
   JOB_SOLDIER,
+  JOB_SOLDIER_CROSSBOW,
 } from '@open-northland/content/catalog/jobs';
-import { withPlayedPosts } from '@open-northland/data';
+import { postingJobOf, withPlayedPosts } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   assignmentPriority,
@@ -67,14 +68,14 @@ describe('sandbox building worker slots', () => {
     expect(content.jobs.find((j) => j.typeId === priority[0])?.name).toBe('Druid');
   });
 
-  it('offers a watchtower’s archer posts to that archer alone, and its hauler slot to everyone else', () => {
+  it('offers a watchtower’s archer posts to archers alone, and its hauler slot to everyone else', () => {
     const tower = byType.get(BUILDING_WATCHTOWER);
-    // The slots as their holders are drawn, as a right-click reads them: each bow post as its class.
+    // The slots as their holders are drawn, as a right-click reads them: the bow post as its class.
     const slots = tower === undefined ? undefined : withPlayedPosts(content, tower).workers;
-    // A bow soldier gets his own post and NOTHING else: the tower also employs haulers, and falling
+    // A bow soldier gets the shared archer post and NOTHING else: the tower also employs haulers, and falling
     // through would quietly re-trade him into one.
-    expect(assignmentPriorityFor(JOB_ARCHER, slots)).toEqual([JOB_ARCHER]);
-    expect(assignmentPriorityFor(JOB_ARCHER_LONG, slots)).toEqual([JOB_ARCHER_LONG]);
+    for (const archer of [JOB_ARCHER, JOB_ARCHER_LONG, JOB_SOLDIER_CROSSBOW])
+      expect(assignmentPriorityFor(postingJobOf(content, archer), slots)).toEqual([JOB_ARCHER_LONG]);
     // Everyone else is never offered a post - only the hauler slot.
     expect(assignmentPriority(slots)).toEqual([JOB_CARRIER]);
     expect(assignmentPriorityFor(JOB_CARRIER, slots)).toEqual([JOB_CARRIER]);

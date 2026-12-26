@@ -288,6 +288,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             "An archer on post can't be hit. An enemy can shoot only at the tower.",
             "Reach on a tower counts from the tower's nearest wall. On a tower every bow reaches at least as far as the farthest-shooting bow on the ground.",
+            'On a tower an archer shoots {{tower.paceTimes}} times as fast as on the ground. He deals far more damage than a civilian hiding inside.',
           ],
         },
       ],
@@ -545,8 +546,8 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "Only the right archer can take a post: [[job:soldier_bow_short|Short Bow Archer]] or [[job:soldier_bow_long|Longbow Archer]]. A [[job:soldier_crossbow|Crossbowman]] can take the Longbow Archer's post too. You assign him like a workplace.",
-            'An archer who takes a different weapon loses the post, unless he swaps the Longbow and the Crossbow for one another.',
+            'Every archer shares the same posts: a [[job:soldier_bow_short|Short Bow Archer]], a [[job:soldier_bow_long|Longbow Archer]] and a [[job:soldier_crossbow|Crossbowman]] can take any of them, in any mix. You assign him like a workplace.',
+            'An archer on post can swap his bow for another bow or a Crossbow. He loses the post when he takes a sword or a spear.',
             "The crew eats from the tower's stock and sleeps at the post. They come down for food only when the stock runs out.",
             "The Assistant sends a tower's archers down only for [[good:mead|Mead]] and [[good:spice|Spices]]. Other equipment you order for them yourself.",
             '"Release the garrison" brings the archers out of the tower and selects them, so you can give them an order right away. A move order also takes an archer off his post.',

@@ -4,6 +4,7 @@ import {
   heroJob,
   heroPersonOf,
   isHeroine,
+  jobsTakingPosts,
   type PlayedJobRows,
   personJobOfView,
   playedJob,
@@ -153,6 +154,13 @@ describe('the posts a weapon class takes', () => {
   it("are the last posted class's of its weapon's kind for a class no house posts", () => {
     expect(postingJobOf(rows(SHORT_BOW, LONG_BOW), CROSSBOW)).toBe(LONG_BOW);
     expect(postingJobOf(rows(SHORT_BOW), CROSSBOW)).toBe(SHORT_BOW);
+  });
+
+  it('take every class of the weapon kind where a house posts one of them alone', () => {
+    const tower = rows(LONG_BOW);
+    expect(postingJobOf(tower, SHORT_BOW)).toBe(LONG_BOW);
+    expect(jobsTakingPosts(tower, LONG_BOW)).toEqual([SHORT_BOW, LONG_BOW, CROSSBOW]);
+    expect(jobsTakingPosts(tower, FARMER)).toEqual([FARMER]);
   });
 
   it('are its own for a class a house posts, and none are lent across kinds of weapon', () => {

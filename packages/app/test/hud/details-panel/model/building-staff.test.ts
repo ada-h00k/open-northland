@@ -10,6 +10,7 @@ import {
   BUILDING_WAREHOUSE_00,
   BUILDING_WATCHTOWER,
   BUILDING_WELL,
+  GOOD_BOW_LONG,
   GOOD_BOW_SHORT,
   GOOD_FLOUR,
   GOOD_HOLY_OIL,
@@ -91,6 +92,23 @@ describe('building staff readers', () => {
       sett(6, { CurrentAtomic: { effect: { kind: 'attack', target: BUILDING }, targetEntity: BUILDING } }),
     ]);
     expect(raisingCrew(snap, BUILDING).map((e) => e.id)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("lists a tower's archers of every bow on one line of shared posts", () => {
+    const post = { JobAssignment: { workplace: 1 } };
+    const longBow = { Equipment: { weapon: { goodType: GOOD_BOW_LONG, degreeOfUse: 0 } } };
+    const tower = buildingModel(
+      [
+        buildingEntity(1, BUILDING_WATCHTOWER),
+        { id: 2, components: { ...SHORT_BOWMAN, ...post } },
+        { id: 3, components: { ...SHORT_BOWMAN, ...longBow, ...post } },
+      ],
+      1,
+    );
+    const [archers, ...others] = tower.staff?.groups ?? [];
+    expect(archers?.label).toBe(messages().hud.groupPanel.soldierFamilies.bow);
+    expect(archers?.people.map((person) => person.entity)).toEqual([2, 3]);
+    expect(others.flatMap((group) => group.people)).toEqual([]);
   });
 
   it("releases a tower's posted fighters only, and offers no release on a house without tower seats", () => {

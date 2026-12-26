@@ -26,9 +26,10 @@ import {
  */
 export const TOWER_GARRISON_ARCHERS = 3;
 
-/** Archers on each post the scripted handler keeps in a tower while no raider is near it. Original
- *  behavior; it fills every post to its count while the tower is in defence mode. */
-export const MAP_AI_PEACE_ARCHERS_PER_CLASS = 1;
+/** Archers the scripted handler keeps on each of a tower's bow posts while no raider is near it; it fills
+ *  the post while the tower is in defence mode. The original keeps one on each of a tower's two bow posts,
+ *  which are one post here. */
+export const MAP_AI_PEACE_ARCHERS_PER_POST = 2;
 
 /** How near a tower an archer must stand to take one of the extra posts a raider opens there, in map
  *  points. Original behavior for every post; the peace posts here take any reachable archer. */
@@ -36,7 +37,7 @@ export const MAP_AI_DEFENCE_REACH_POINTS = 20;
 
 /**
  * Who decides how many archers a tower holds: the strategic seat ({@link TOWER_GARRISON_ARCHERS} in all),
- * or the scripted handler ({@link MAP_AI_PEACE_ARCHERS_PER_CLASS} per class, every slot while a raider
+ * or the scripted handler ({@link MAP_AI_PEACE_ARCHERS_PER_POST} per post, every slot while a raider
  * is near, the extra men sent back out once he is gone).
  */
 export type TowerCrewRule = 'computer-player' | 'map-ai';
@@ -109,7 +110,7 @@ export function towerPostOrders(
 
 const garrisonSlotMemo = new WeakMap<SystemContext['content'], Map<number, ReadonlyMap<number, number>>>();
 
-/** The fighters' posts a building offers and how many men each takes (the towers' `logicworker 40/41`
+/** The fighters' posts a building offers and how many men each takes (the towers' `logicworker 41`
  *  bow-soldier posts), keyed by the post's place among its type's worker posts ({@link postIndexOf}); empty
  *  for every building staffed by civilians alone. The shared per-content table; never mutate it. */
 export function garrisonSlots(
@@ -236,7 +237,7 @@ function peaceSlots(slots: ReadonlyMap<number, number>): ReadonlyMap<number, num
   let peace = peaceSlotMemo.get(slots);
   if (peace === undefined) {
     const quiet = new Map<number, number>();
-    for (const [job, count] of slots) quiet.set(job, Math.min(count, MAP_AI_PEACE_ARCHERS_PER_CLASS));
+    for (const [job, count] of slots) quiet.set(job, Math.min(count, MAP_AI_PEACE_ARCHERS_PER_POST));
     peace = quiet;
     peaceSlotMemo.set(slots, peace);
   }

@@ -117,7 +117,9 @@ function doesBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock {
 }
 
 function worksInBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock | null {
-  const places = context.base.buildings.filter((b) => b.workers.some((w) => w.jobType === job.typeId));
+  const places = context.base.buildings.filter((b) =>
+    b.workers.some((w) => w.takers.some((taker) => taker.jobType === job.typeId)),
+  );
   if (places.length === 0) return null;
   return {
     node: section(copy().job.worksIn, ...foldedLinks(places.map(buildingLink), WORKPLACE_LINK_LIMIT)),

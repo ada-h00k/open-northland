@@ -54,7 +54,7 @@ const DRIVERS: readonly Tile[] = [
  *  board, so the catapults are crewed when the wave launches. Enough of them that the seat expects to beat
  *  the band variant's manned tower. */
 const SWORD_ROWS = [15, 17, 19, 21];
-const SWORD_COLUMNS = [2, 3, 4];
+const SWORD_COLUMNS = [1, 2, 3, 4];
 const ARCHER_STARTS: readonly Tile[] = [
   [6, 16],
   [6, 18],

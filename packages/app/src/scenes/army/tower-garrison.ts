@@ -24,8 +24,7 @@ interface Tile {
   readonly y: number;
 }
 
-/** Clear of the tower's footprint. A full small-tower garrison is `logicworker 40 3` short bows and
- *  `41 3` long ones. */
+/** Clear of the tower's footprint. The men fill the small tower's six posts, which take either bow. */
 const SHORT_BOW_STARTS: readonly Tile[] = [
   { x: 4, y: 5 },
   { x: 4, y: 7 },

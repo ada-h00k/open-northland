@@ -2,6 +2,7 @@ import {
   BUILDING_BARRACKS,
   BUILDING_HOME_00,
   BUILDING_WATCHTOWER,
+  GOOD_BOW_LONG,
   GOOD_BOW_SHORT,
   GOOD_SWORD_SHORT,
   VEHICLE_HANDCART,
@@ -50,6 +51,8 @@ const CART = 200;
 const SHIP = 201;
 const SECOND_CART = 202;
 const STAFF = 300;
+/** The archers a small tower's shared posts take. */
+const SMALL_TOWER_POSTS = 6;
 const TILE = { col: 6, row: 8 };
 
 const settler = (id: number, jobType: number, extra: Record<string, unknown> = {}): Ent => ({
@@ -203,7 +206,7 @@ describe('the right-click hint', () => {
     });
   });
 
-  it('sends archers into a tower with a free post of their bow, and refuses a full one or other soldiers', () => {
+  it('sends any archer into a tower with a free post, and refuses a full one or other soldiers', () => {
     /** A soldier of the primary tribe holding `weapon`, played as the class it arms. */
     const armed = (id: number, weapon: number, extra: Record<string, unknown> = {}): Ent =>
       settler(id, JOB_SOLDIER, {
@@ -222,11 +225,14 @@ describe('the right-click hint', () => {
       tone: 'refusal',
       refusal: 'cannotWorkHere',
     });
-    // Every short-bow post manned: the next short bow is refused.
-    const garrison = [STAFF, STAFF + 1, STAFF + 2].map((id) =>
-      armed(id, GOOD_BOW_SHORT, { JobAssignment: { workplace: BUILDING } }),
-    );
-    expect(hintOf([armed(1, GOOD_BOW_SHORT), ...garrison, tower], [1], ON_BUILDING)).toEqual({
+    // The posts are shared: half of them held by short bows leave room for a long one, a full crew for none.
+    const crewOf = (men: number): Ent[] =>
+      Array.from({ length: men }, (_, i) =>
+        armed(STAFF + i, GOOD_BOW_SHORT, { JobAssignment: { workplace: BUILDING } }),
+      );
+    const longBow = armed(1, GOOD_BOW_LONG);
+    expect(hintOf([longBow, ...crewOf(SMALL_TOWER_POSTS / 2), tower], [1], ON_BUILDING)).toMatchObject(work);
+    expect(hintOf([longBow, ...crewOf(SMALL_TOWER_POSTS), tower], [1], ON_BUILDING)).toEqual({
       tone: 'refusal',
       refusal: 'noFreePlaces',
     });

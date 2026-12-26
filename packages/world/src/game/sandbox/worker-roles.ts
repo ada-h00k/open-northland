@@ -25,9 +25,9 @@ const GATHERER_JOB_TYPES: ReadonlySet<number> = new Set([
   ...EXTRACTED_GATHERER_TRADES,
 ]);
 
-/** The towers' posts (`logicworker 40/41`): the soldier's, his bow beside it, whom a post and a settler
- *  name by his trade, and the bow classes he is played as there, which the post's drawn job and a played
- *  job name. The crossbowman shares the long bowman's (`postingJobOf`). */
+/** The towers' posts (`logicworker 41`): the soldier's, a bow beside it, whom a post and a settler name by
+ *  his trade, and the bow classes he is played as there, which the post's drawn job and a played job name.
+ *  Every bow class shares the one post (`postingJobOf`). */
 const GARRISON_JOB_TYPES: ReadonlySet<number> = new Set([
   JOB_SOLDIER,
   JOB_ARCHER,

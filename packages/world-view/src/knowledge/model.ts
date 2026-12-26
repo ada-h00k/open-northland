@@ -59,6 +59,8 @@ export interface KnowledgeWorkerName {
 
 export interface KnowledgeWorkerSlot extends KnowledgeWorkerName {
   readonly count: number;
+  /** Everyone who takes the seats: the slot's own trade, or the bowmen who share a tower's posts. */
+  readonly takers: readonly KnowledgeWorkerName[];
 }
 
 export interface KnowledgeNamedId {

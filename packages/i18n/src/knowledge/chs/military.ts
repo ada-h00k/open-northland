@@ -285,6 +285,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             '岗位上的弓手打不到，敌人只能射箭塔。',
             '塔上的射程从箭塔最近的墙算起。塔上的每种弓至少能射到地面上射得最远的弓那么远。',
+            '塔上的弓手射击速度是地面上的{{tower.paceTimes}}倍，造成的伤害远高于躲在里面的平民。',
           ],
         },
       ],
@@ -528,8 +529,8 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '只有对应的弓手才能上岗：[[job:soldier_bow_short|短弓手]]或[[job:soldier_bow_long|长弓手]]。[[job:soldier_crossbow|弩手]]也可以占用长弓手的岗位。分配方式与工作场所相同。',
-            '弓手换别的武器就失去岗位，长弓与弩互换除外。',
+            '岗位由所有弓手共用：[[job:soldier_bow_short|短弓手]]、[[job:soldier_bow_long|长弓手]]和[[job:soldier_crossbow|弩手]]可以任意占用，怎么搭配都行。分配方式与工作场所相同。',
+            '岗位上的弓手可以换另一种弓或弩。拿起剑或矛就会失去岗位。',
             '驻军吃箭塔的存粮，在岗位上睡觉。存粮吃完了才下塔找吃的。',
             '助手只会派弓手下箭塔去取[[good:mead|蜂蜜酒]]和[[good:spice|香料]]。其他装备由你亲自下令。',
             '“撤出驻军”会让弓手离开箭塔并选中他们，方便你马上下命令。移动命令也能让弓手离岗。',

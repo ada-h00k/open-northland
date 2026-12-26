@@ -15,7 +15,8 @@ export const StockSlot = z.strictObject({
 export type StockSlot = z.infer<typeof StockSlot>;
 
 /** A building's worker post: the profession it takes and its head count. A soldier's post (a tower's
- *  archers) also names the weapon good its holder fights with, which plays him as his class. */
+ *  archers) also names a weapon good, whose class it takes with every class that shares its posts
+ *  (`postingJobOf`). */
 export const WorkerSlot = z.strictObject({
   jobType: TypeId,
   count: z.number().int().nonnegative(),

@@ -1,4 +1,4 @@
-import { GOOD_BOW_LONG, GOOD_BOW_SHORT, rebaseSlotJob } from '@open-northland/content/catalog/ids/index';
+import { GOOD_BOW_LONG, rebaseSlotJob } from '@open-northland/content/catalog/ids/index';
 import {
   JOB_ARMORER,
   JOB_BAKER,
@@ -75,8 +75,8 @@ export function workerSlotName(originalJobType: number): string {
  * `DataCnmd/types/houses.ini`, so the counts and the worker/carrier split are the original's. The
  * `jobType`s are the source's own `jobtypes.ini` ids and get rebased clear of the sandbox job band,
  * because the original ids overlap the sandbox collector and builder. The carrier, hunter, priest and soldier are
- * kept unrebased: the sandbox band defines exactly those trades. A tower's archer posts are the soldier's
- * with the bow of each class, as the pipeline writes them.
+ * kept unrebased: the sandbox band defines exactly those trades. A tower's archer post is the soldier's
+ * with the long bow, as the pipeline writes it, and takes every bowman (`postingJobOf`).
  */
 export const BUILDING_WORKER_SLOTS: Readonly<Record<number, readonly WorkerSlot[]>> = {
   1: [
@@ -227,13 +227,11 @@ export const BUILDING_WORKER_SLOTS: Readonly<Record<number, readonly WorkerSlot[
   ], // work_temple, our pack's crew
   39: [{ jobType: JOB_CARRIER, count: 4 }], // barracks
   40: [
-    { jobType: JOB_SOLDIER, count: 3, weaponGood: GOOD_BOW_SHORT },
-    { jobType: JOB_SOLDIER, count: 3, weaponGood: GOOD_BOW_LONG },
+    { jobType: JOB_SOLDIER, count: 6, weaponGood: GOOD_BOW_LONG },
     { jobType: JOB_CARRIER, count: 3 },
-  ], // tower_00
+  ], // tower_00, our pack's crew
   41: [
-    { jobType: JOB_SOLDIER, count: 4, weaponGood: GOOD_BOW_SHORT },
-    { jobType: JOB_SOLDIER, count: 4, weaponGood: GOOD_BOW_LONG },
+    { jobType: JOB_SOLDIER, count: 8, weaponGood: GOOD_BOW_LONG },
     { jobType: JOB_CARRIER, count: 4 },
-  ], // tower_01
+  ], // tower_01, our pack's crew
 };

@@ -163,11 +163,12 @@ describe.runIf(hasRealIr())('authored decoded-map settlers - the attachtohouse t
   it('mans a real tower with the archers a map attaches to it, up to its own slot count', async () => {
     const { merge } = await loadContentUnderTest();
     const archerJob = jobTypeOf(merge, ARCHER);
-    const slots = slotCount(merge, TOWER, jobTypeOf(merge, SOLDIER), SHORT_BOW);
+    // The posts name the long bow and take every bowman.
+    const slots = slotCount(merge, TOWER, jobTypeOf(merge, SOLDIER), LONG_BOW);
     const towerAt = { hx: 30, hy: 30 };
     const entities = {
       buildings: [house(TOWER, towerAt)],
-      // One more archer than the tower has short-bow posts, so the cap is proven rather than assumed.
+      // One more short bow than the tower has posts, so the cap is proven rather than assumed.
       humans: Array.from({ length: slots + 1 }, (_, i) => ({
         role: SOLDIER,
         equipment: { weapon: SHORT_BOW },

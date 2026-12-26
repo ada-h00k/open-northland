@@ -121,6 +121,9 @@ const towerMax = (id: string): Fact =>
     return max === undefined ? undefined : systems.postedBowReach(base.content, max);
   });
 
+/** How many times its pace on the ground a bow shoots at on a tower. */
+const towerPaceTimes = oneDecimal(systems.TOWER_SHOT_PACE_PCT / components.FULL_PACE_PCT);
+
 const standoff = (id: string): Fact => whole((base) => standoffOf(base, VIKING, id));
 
 const hit = (tribe: number, id: string, target: TargetId): Fact =>
@@ -379,6 +382,7 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'shortBow.towerMax': towerMax('short_bow'),
   'longBow.towerMax': towerMax('long_bow'),
   'crossbow.towerMax': towerMax('crossbow'),
+  'tower.paceTimes': towerPaceTimes,
   'shortBow.standoff': standoff('short_bow'),
   'longBow.standoff': standoff('long_bow'),
   'crossbow.standoff': standoff('crossbow'),

@@ -1,6 +1,7 @@
-import { type ContentSet, footprintCellDx, hexDistanceBetween } from '@open-northland/data';
+import { type ContentSet, footprintCellDx, hexDistanceBetween, type WeaponType } from '@open-northland/data';
 import {
   Building,
+  FULL_PACE_PCT,
   Garrison,
   JobAssignment,
   Position,
@@ -21,7 +22,7 @@ import { buildingBodyNodes } from './target-node.js';
 import { armedWith, type WeaponReach } from './weapons.js';
 
 // The tower post: which one a fighter is entitled to man, whether it is manning one right now, and what
-// manning does to its reach.
+// manning does to its reach and its pace.
 
 /**
  * How much reach (map points) a manned post adds to a garrison's bow, for spotting a target and for the shot
@@ -33,10 +34,16 @@ import { armedWith, type WeaponReach } from './weapons.js';
 export const TOWER_RANGE_BONUS_NODES = 4;
 
 /**
+ * How fast a manned post shoots, in percent of the bow's own pace. Owner rule: an archer on a tower is worth
+ * two on the ground. The pace carries that evenly, where better aim would do nothing for a veteran, who
+ * already never strays.
+ */
+export const TOWER_SHOT_PACE_PCT = 200;
+
+/**
  * The post `e` is entitled to man: the built building its {@link JobAssignment} binds it to, when that
- * building offers a fighter's post of his trade and the weapon he fights with (the towers' `logicworker
- * 40/41` bow-soldier posts, each a soldier's with its bow; `jobtypes.ini` marks those classes
- * `canHaveWorkHouseFlag 1`). Null for every settler that is not a posted fighter. Re-derived rather than
+ * building offers a fighter's post of his trade and the weapon he fights with (the towers' `logicworker 41`
+ * posts, a soldier's with any bow; `jobtypes.ini` marks the bow classes `canHaveWorkHouseFlag 1`). Null for every settler that is not a posted fighter. Re-derived rather than
  * remembered, so a garrison whose tower fell or whose weapon changed stops qualifying the same tick.
  */
 export function towerPostFor(world: World, ctx: ContentContext, e: Entity): Entity | null {
@@ -97,9 +104,10 @@ export function holdsPost(world: World, ctx: ContentContext, e: Entity, post: En
   return towerPostFor(world, ctx, e) === post;
 }
 
-/** A garrison's reach band, counted from its post's nearest wall ({@link postReachDistance}): a bow's far
- *  reach plus {@link TOWER_RANGE_BONUS_NODES}, at least {@link farthestHandBowReach}, and no near dead zone
- *  (the post shoots at whatever stands under its wall). */
+/** What a garrison holding `held` fights with on its post. Its reach band counts from the post's nearest wall
+ *  ({@link postReachDistance}): a bow's far reach plus {@link TOWER_RANGE_BONUS_NODES}, at least
+ *  {@link farthestHandBowReach}, and no near dead zone (the post shoots at whatever stands under its wall).
+ *  A bow shoots at {@link TOWER_SHOT_PACE_PCT} of its own pace. */
 export function garrisonReach(content: ContentSet, held: WeaponReach): WeaponReach {
   let bands = garrisonReaches.get(content);
   if (bands === undefined) {
@@ -113,6 +121,7 @@ export function garrisonReach(content: ContentSet, held: WeaponReach): WeaponRea
           ...held,
           minRange: 0,
           maxRange: postedBowReach(content, held.maxRange),
+          weapon: { ...held.weapon, attackPacePct: postedPacePct(held.weapon) },
         }
       : { ...held, minRange: 0 };
     bands.set(held, reach);
@@ -130,6 +139,12 @@ const garrisonReaches = new WeakMap<ContentSet, WeakMap<WeaponReach, WeaponReach
 export function postShotReach(world: World, ctx: ContentContext, e: Entity): number {
   const held = armedWith(world, ctx, e);
   return held !== null && isRangedWeapon(held.weapon) ? garrisonReach(ctx.content, held).maxRange : 0;
+}
+
+/** The `attackPacePct` a bow shoots at on a post: {@link TOWER_SHOT_PACE_PCT} of its own. */
+export function postedPacePct(weapon: Pick<WeaponType, 'attackPacePct'>): number {
+  const own = weapon.attackPacePct ?? FULL_PACE_PCT;
+  return Math.floor((own * TOWER_SHOT_PACE_PCT) / FULL_PACE_PCT);
 }
 
 /** The {@link garrisonReach} of a bow that reaches `maxRange` on the ground. */

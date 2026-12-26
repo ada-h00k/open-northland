@@ -15,6 +15,7 @@ import {
   type ContentSet,
   type GoodQuantity,
   type JobType,
+  jobsTakingPosts,
   type ObjectHelp,
   postPlayedJob,
   type Recipe,
@@ -273,10 +274,14 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
     canFall: canFall.has(b.typeId),
     houses: houses.get(b.typeId) ?? NO_HOUSES,
     upgradeTarget: b.upgradeTarget ?? null,
-    // A post shows as its holders are drawn: a tower's archer post as the class its bow plays.
+    // A post shows as its holders are drawn: a tower's archer post as the classes of bowmen who take it.
     workers: b.workers.map((w) => {
       const jobType = postPlayedJob(content, w);
-      return { jobType, name: jobNameByType(jobType), count: w.count };
+      const takers = jobsTakingPosts(content, jobType).map((job) => ({
+        jobType: job,
+        name: jobNameByType(job),
+      }));
+      return { jobType, name: jobNameByType(jobType), count: w.count, takers };
     }),
     cost: shownQuantities(b.construction),
     produces: b.produces.map(shownType),

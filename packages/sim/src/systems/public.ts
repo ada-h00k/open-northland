@@ -109,7 +109,7 @@ export {
 } from './conflict/target-ranges.js';
 // The weapon goods whose soldier the assistant hands a thrown good.
 export { throwerWeaponGoods } from './conflict/thrown.js';
-export { houseSpan, postedBowReach } from './conflict/tower-post.js';
+export { houseSpan, postedBowReach, TOWER_SHOT_PACE_PCT } from './conflict/tower-post.js';
 export { VEHICLE_PRIORITY_REACH_POINTS, VEHICLE_SCAN_RADIUS_POINTS } from './conflict/vehicle-targets.js';
 export { attackClipTiming, SHIP_SIEGE_DAMAGE_FACTOR } from './conflict/weapons.js';
 export { BERRY_REGROW_TICKS, BERRY_STAGE_TICKS, createBerryBush } from './economy/berries.js';

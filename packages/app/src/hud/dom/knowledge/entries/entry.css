@@ -356,6 +356,9 @@
   display: flex;
   gap: 14px;
 }
+.on-hud .kn-workers li > :last-child {
+  flex: none;
+}
 .on-hud .kn-steps {
   margin: 6px 0;
   padding-left: 20px;

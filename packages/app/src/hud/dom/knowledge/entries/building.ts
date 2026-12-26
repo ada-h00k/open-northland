@@ -142,7 +142,14 @@ function workersBlock(context: KnowledgeContext, building: KnowledgeBuilding): E
           node(
             'li',
             '',
-            jobLink(context, worker.jobType, worker.name),
+            node(
+              'span',
+              '',
+              ...worker.takers.flatMap((taker, i) => [
+                ...(i > 0 ? [', '] : []),
+                jobLink(context, taker.jobType, taker.name),
+              ]),
+            ),
             node('span', '', countText(text.seats, worker.count)),
           ),
         ),

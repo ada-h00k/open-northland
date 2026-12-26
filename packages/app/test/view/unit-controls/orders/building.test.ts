@@ -182,7 +182,7 @@ async function pressRightClick(
 }
 
 /** The sandbox watchtower's short-bow seats (`logicworker 40 3`). */
-const TOWER_SHORT_BOW_POSTS = 3;
+const TOWER_ARCHER_POSTS = 6;
 
 /** The click itself carries no information here - `toWorld` above pins the world point, and the
  *  controller reads nothing else off the event. Node has no DOM to mint a real one. */
@@ -332,7 +332,7 @@ describe('right-clicking a standing building', () => {
     const sim = new Simulation({ seed: 1, content: sandboxContent() });
     const first = buildingAt(sim, BUILDING_WATCHTOWER, ONE);
     const second = buildingAt(sim, BUILDING_WATCHTOWER, ONE);
-    const archers = Array.from({ length: 2 * TOWER_SHORT_BOW_POSTS + 1 }, () => archerAt(sim));
+    const archers = Array.from({ length: 2 * TOWER_ARCHER_POSTS + 1 }, () => archerAt(sim));
     const manAndStep = async (tower: Entity): Promise<void> => {
       for (const command of await rightClick(sim, archers, tower)) {
         sim.enqueue(playerCommand(HUMAN_PLAYER, command as PlayerCommand));
@@ -346,8 +346,8 @@ describe('right-clicking a standing building', () => {
     await manAndStep(second);
 
     const manned = posts();
-    expect(manned.filter((post) => post === first)).toHaveLength(TOWER_SHORT_BOW_POSTS);
-    expect(manned.filter((post) => post === second)).toHaveLength(TOWER_SHORT_BOW_POSTS);
+    expect(manned.filter((post) => post === first)).toHaveLength(TOWER_ARCHER_POSTS);
+    expect(manned.filter((post) => post === second)).toHaveLength(TOWER_ARCHER_POSTS);
     expect(manned.filter((post) => post === undefined)).toHaveLength(1);
   });
 });

@@ -1,4 +1,5 @@
-import { postingJobOf } from '@open-northland/data';
+import { SOLDIER_CLASS_OF_JOB } from '@open-northland/content/catalog/soldier-classes';
+import { jobsTakingPosts, postingJobOf } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import { entityById, homeFamilyCapacityView, systems, type WorldSnapshot } from '@open-northland/sim';
 import { settlerName } from '@open-northland/world/game/character-names/index';
@@ -154,6 +155,16 @@ function byJobType(
   return byJob;
 }
 
+/** The name of the posts `jobType` takes: the trade's, or the soldiers' weapon family where several classes
+ *  share them, as every bowman a tower's. */
+function postLabel(ctx: UnitPanelModelContext, jobType: number): string {
+  const family =
+    jobsTakingPosts(ctx.people, jobType).length > 1 ? SOLDIER_CLASS_OF_JOB.get(jobType)?.family : undefined;
+  return family === undefined
+    ? jobDisplayName(ctx, jobType)
+    : messages().hud.groupPanel.soldierFamilies[family];
+}
+
 /** A workplace's posted staff, one group per declared `workers` slot in content order, then any trade
  *  posted outside the slots; a tower's garrison is a slot like any other. */
 function workerGroups(
@@ -171,7 +182,7 @@ function workerGroups(
     const jobType = postJobOf(ctx, slot);
     return {
       key: `job:${jobType}`,
-      label: jobDisplayName(ctx, jobType),
+      label: postLabel(ctx, jobType),
       people: (byJob.get(jobType) ?? []).map(person),
       capacity: slot.count,
       jobType,

@@ -500,6 +500,26 @@ describe('the tower garrison - shooting from cover', () => {
     expect(tileOf(sim, garrison)).toEqual(post);
   });
 
+  it('shoots at twice the pace the same man shoots at on the ground', () => {
+    /** The ticks between two shots of a man at a target in his plain bow's reach, posted or not. */
+    const shotTicks = (posted: boolean): number => {
+      const sim = simWithTower();
+      const archer = settlerAt(sim, SOLDIER_JOB, TOWER_X, ROW);
+      if (posted) manTheTower(sim, archer, towerAt(sim, TOWER_X, ROW));
+      const shotAt = standingTarget(sim, TOWER_X + 1);
+      const loosed: number[] = [];
+      for (let tick = 0; tick < 200 && loosed.length < 2; tick++) {
+        sim.step();
+        for (const event of sim.events.current())
+          if (event.kind === 'projectileLaunched' && event.target === shotAt) loosed.push(tick);
+      }
+      const [first, second] = loosed;
+      if (first === undefined || second === undefined) throw new Error('expected two shots');
+      return second - first;
+    };
+    expect(shotTicks(false)).toBe(2 * shotTicks(true));
+  });
+
   it('wakes on its post to shoot a raider who comes into range', () => {
     const sim = simWithTower();
     const tower = towerAt(sim, TOWER_X, ROW);

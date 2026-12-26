@@ -288,6 +288,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Einen Bogenschützen auf dem Posten kann niemand treffen. Feinde können nur auf den Turm schießen.',
             'Die Reichweite auf dem Turm zählt ab der nächsten Turmwand. Auf dem Turm reicht jeder Bogen mindestens so weit wie der am weitesten schießende Bogen am Boden.',
+            'Auf dem Turm schießt ein Bogenschütze {{tower.paceTimes}}-mal so schnell wie am Boden. Er richtet weit mehr Schaden an als ein Zivilist, der sich drinnen versteckt.',
           ],
         },
       ],
@@ -543,8 +544,8 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Auf einen Posten kommt nur der passende Bogenschütze: [[job:soldier_bow_short|Kurzbogenschütze]] oder [[job:soldier_bow_long|Langbogenschütze]]. Den Posten des Langbogenschützen kann auch ein [[job:soldier_crossbow|Armbrustschütze]] besetzen. Du teilst ihn zu wie einem Arbeitsplatz.',
-            'Nimmt ein Bogenschütze eine andere Waffe, verliert er den Posten, außer er tauscht Langbogen und Armbrust gegeneinander.',
+            'Alle Schützen teilen sich dieselben Posten: [[job:soldier_bow_short|Kurzbogenschütze]], [[job:soldier_bow_long|Langbogenschütze]] und [[job:soldier_crossbow|Armbrustschütze]] können jeden davon besetzen, in beliebiger Mischung. Du teilst ihn zu wie einem Arbeitsplatz.',
+            'Ein Bogenschütze auf dem Posten kann seinen Bogen gegen einen anderen Bogen oder eine Armbrust tauschen. Er verliert den Posten, wenn er ein Schwert oder einen Speer nimmt.',
             'Die Besatzung isst aus dem Turmvorrat und schläft auf dem Posten. Zum Essen kommt sie erst herunter, wenn der Vorrat leer ist.',
             'Der Assistent holt die Bogenschützen nur für [[good:mead|Met]] und [[good:spice|Gewürze]] vom Turm. Andere Ausrüstung gibst du ihnen selbst in Auftrag.',
             '„Garnison abziehen“ holt die Bogenschützen aus dem Turm und wählt sie aus, damit du ihnen gleich einen Befehl geben kannst. Auch ein Bewegungsbefehl holt einen Bogenschützen vom Posten.',

@@ -23,7 +23,7 @@ import { AI_HANDLER_ROUND_TICKS } from '../../../src/systems/ai-shared/cadence.j
 import { seatRaiders } from '../../../src/systems/ai-shared/military/defence/threat.js';
 import { planSettlementDefence } from '../../../src/systems/ai-shared/military/settlement-defence.js';
 import {
-  MAP_AI_PEACE_ARCHERS_PER_CLASS,
+  MAP_AI_PEACE_ARCHERS_PER_POST,
   threatWatchNodes,
 } from '../../../src/systems/computer-player/index.js';
 import { markShortPool } from '../../../src/systems/economy/repair.js';
@@ -270,7 +270,7 @@ describe('ai program town - the towers', () => {
     const tower = place(sim, TOWER_TYPE, TOWER_A);
     spawn(sim, 6, { x: TOWER_A.x + 6, y: TOWER_A.y }, BOWMAN);
     apply(sim, towerOrders(sim));
-    expect(crewOf(sim, tower)).toBe(MAP_AI_PEACE_ARCHERS_PER_CLASS);
+    expect(crewOf(sim, tower)).toBe(MAP_AI_PEACE_ARCHERS_PER_POST);
     expect(towerOrders(sim).filter((c) => c.kind === 'assignWorker')).toEqual([]);
   });
 
@@ -291,12 +291,12 @@ describe('ai program town - the towers', () => {
     expect(crewOf(sim, tower)).toBe(TOWER_BOW_SLOTS);
 
     sim.world.destroy(raider);
-    for (let released = TOWER_BOW_SLOTS; released > MAP_AI_PEACE_ARCHERS_PER_CLASS; released--) {
+    for (let released = TOWER_BOW_SLOTS; released > MAP_AI_PEACE_ARCHERS_PER_POST; released--) {
       const orders = towerOrders(sim);
       expect(orders.filter((c) => c.kind === 'unassignWorker')).toHaveLength(1);
       apply(sim, orders);
     }
-    expect(crewOf(sim, tower)).toBe(MAP_AI_PEACE_ARCHERS_PER_CLASS);
+    expect(crewOf(sim, tower)).toBe(MAP_AI_PEACE_ARCHERS_PER_POST);
     expect(towerOrders(sim).filter((c) => c.kind === 'unassignWorker')).toEqual([]);
   });
 });

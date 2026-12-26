@@ -438,10 +438,17 @@ export function postPlayedJob(rows: PlayedJobRows, post: WorkerPostView): number
 }
 
 /** The job whose posts a person played as `job` takes: his own, but for an armed class no building posts,
- *  which shares the posts of the best posted class of its weapon's main type, so a crossbowman mans a
- *  long bowman's place on a tower. Our rule. */
+ *  which shares the posts of the best posted class of its weapon's main type, so a tower that posts one
+ *  class of bowman takes every bowman. Our rule. */
 export function postingJobOf(rows: PlayedJobRows, job: number): number {
   return indexOf(rows).sharedPosts.get(job) ?? job;
+}
+
+/** The jobs a person may be played as to take the posts of `job`, `job` among them, by ascending id: more
+ *  than one where armed classes share its posts ({@link postingJobOf}). */
+export function jobsTakingPosts(rows: PlayedJobRows, job: number): readonly number[] {
+  const guests = [...indexOf(rows).sharedPosts].flatMap(([guest, host]) => (host === job ? [guest] : []));
+  return [...guests, job].sort((a, b) => a - b);
 }
 
 /** `building` with each worker post as the job its holders are drawn as ({@link postPlayedJob}): a tower's
