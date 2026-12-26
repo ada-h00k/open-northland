@@ -566,7 +566,8 @@ describe('the tower garrison - shooting from cover', () => {
       const archer = settlerAt(sim, SOLDIER_JOB, TOWER_X, ROW);
       if (posted) manTheTower(sim, archer, towerAt(sim, TOWER_X, ROW));
       // Of a people with no bow here: blows taken in return would teach the man on the ground too.
-      sim.world.mut(standingTarget(sim, TOWER_X + 1), Settler).tribe = FRANK;
+      const target = standingTarget(sim, TOWER_X + 1);
+      sim.world.add(target, Settler, { ...sim.world.get(target, Settler), tribe: FRANK });
       run(sim, BOW_CLIP.length); // under way
       const before = { food: needsOf(sim, archer).hunger, points: fightPointsOf(sim, archer) };
       run(sim, VOLLEYS * BOW_CLIP.length);
