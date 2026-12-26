@@ -24,6 +24,7 @@ import {
   Stockpile,
   setCustomRules,
   setStockAmount,
+  type WalkDirection,
   WalkFacing,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -35,8 +36,10 @@ import {
   type Simulation,
   TICKS_PER_SECOND,
 } from '../../../../src/index.js';
+import { HEX_HEADING, type HexHeading } from '../../../../src/nav/halfcell.js';
 import { HUNT_SEARCH_REST_TICKS } from '../../../../src/systems/conflict/hunting/index.js';
 import { anchorOnlyFootprint, stampResourceFootprintData } from '../../../../src/systems/index.js';
+import { hexHeadingOfWalk, walkOfHexHeading } from '../../../../src/systems/movement/turning.js';
 import { TRAIL_FARTHEST_NODES, TRAIL_NEAREST_NODES } from '../../../../src/systems/wildlife/trail-survey.js';
 import {
   COW_PLUCKS,
@@ -314,19 +317,33 @@ describe('the hunter of a hunters’ house', () => {
     expect(again).toBeGreaterThan(0);
   });
 
-  it('turns to another side for each look at a track', () => {
-    const LOOKS = 3;
-    const signs = [{ landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: LOOKS, turn: 1 }];
-    const sim = hunterHouseSim({ ...NO_GAME, signs });
-    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
-    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
-    const sides = new Set<number | undefined>();
-    runUntil(sim, 900, () => {
-      if (sim.world.tryGet(hunter, CurrentAtomic)?.effect.kind === 'track')
-        sides.add(sim.world.tryGet(hunter, WalkFacing)?.direction);
-      return [...sim.world.query(GameSign)].length > 0;
-    });
-    expect(sides.size).toBe(LOOKS);
+  it('looks round through the headings of a track, from the end nearer to the way he came', () => {
+    const { W, NW, NE, E } = HEX_HEADING;
+    const headings = [W, NW, NE, E];
+    const signs = [
+      { landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: headings.length, headings },
+    ];
+    /** The headings he looked along at his first track, having come facing `came`. */
+    const looksComing = (came: HexHeading): (HexHeading | undefined)[] => {
+      const sim = hunterHouseSim({ ...NO_GAME, signs });
+      const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+      const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+      const looks: (HexHeading | undefined)[] = [];
+      let before: WalkDirection = walkOfHexHeading(came);
+      runUntil(sim, 900, () => {
+        const facing = sim.world.tryGet(hunter, WalkFacing)?.direction;
+        const looking = sim.world.tryGet(hunter, CurrentAtomic)?.effect.kind === 'track';
+        if (!looking) sim.world.add(hunter, WalkFacing, { direction: before, target: before });
+        else if (facing !== undefined && facing !== before) {
+          looks.push(hexHeadingOfWalk(facing));
+          before = facing;
+        }
+        return [...sim.world.query(GameSign)].length > 0;
+      });
+      return looks;
+    };
+    expect(looksComing(HEX_HEADING.SW)).toEqual([W, NW, NE, E]);
+    expect(looksComing(HEX_HEADING.SE)).toEqual([E, NE, NW, W]);
   });
 
   it('is led to an animal by his signs, and hunts it', () => {
@@ -405,7 +422,7 @@ describe('the hunter of a hunters’ house', () => {
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
     sim.step();
-    sim.world.add(hunter, GameTrail, { spot: null, sign: 0, bends: 0 });
+    sim.world.add(hunter, GameTrail, { spot: null, sign: 0, bends: 0, back: false });
     sim.world.add(hunter, IdleStand, { standing: true });
     expect(sim.workStatus(hunter)).toEqual({ kind: 'noGameGround' });
 

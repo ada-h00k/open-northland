@@ -210,16 +210,16 @@ The pack's goods differ from the original's too:
   price. The numbers and the picture are this project's own.
 - The hunter's hut is the Franks' own workshop (house type 61 `work hunter hut`, two hunters and a carrier),
   drawn with art of its own. By its `logicgame 84 <signs> <skill %>` line each of its hunters walks out past
-  the town and leaves signs on the ground, snares and tracks, until so many of them lead him to a wild animal;
-  `skill` is how much more a sign is worth to a hunter of full experience. A `logicgamesign <landscape type>
-  <action> <times> <turn>` line names one kind of sign, the action he plays for it, how often, and by how
-  many sixths of a circle he turns in between. The animal is of a tribe on `logicgametribe` (stags and deer),
-  or on the `logicgameground <climate> <tribe>...` line of the country it stands in (goats in the desert).
-  `logicgamesharepct` gives what each further hunter of the player adds, in percent of the first, over all
-  his huts. Its hunters bring a kill home whole as good 84 `game` and dress it there by the recipe its
-  `logicrecipeinput` and `logicrecipeoutput` lines write out. No other house stores the good, and only the
-  Frankish record allows the house. The numbers are this project's balance choice; the original has no such
-  house.
+  the town and leaves signs on the ground, snares and tracks, until so many of them lead him to a wild
+  animal; `skill` is how much more a sign is worth to a hunter of full experience. A `logicgamesign
+  <landscape type> <action> <times> <heading>...` line names one kind of sign, the action he plays for it,
+  how often, and the headings he turns to for them, 0 east and on clockwise to 5 north-east. The animal is of
+  a tribe on `logicgametribe` (stags and deer), or on the `logicgameground <climate> <tribe>...` line of the
+  country it stands in (goats in the desert). `logicgamesharepct` gives what each further hunter of the
+  player adds, in percent of the first, over all his huts. Its hunters bring a kill home whole as good 84
+  `game` and dress it there by the recipe its `logicrecipeinput` and `logicrecipeoutput` lines write out. No
+  other house stores the good, and only the Frankish record allows the house. The numbers are this project's
+  balance choice; the original has no such house.
 - Every workshop (`logicmaintype 3`) holds half the original's output on each `logicstock <good> <cap> 0`
   line, to the nearest 5 with a tie going down: 30 becomes 15, 25 and 20 become 10, 15 becomes 5. No store
   drops below 5 or rises above the original's, so a one-unit store stays 1. Input stores, storage and

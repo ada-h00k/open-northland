@@ -156,7 +156,7 @@ describe('extractBuildings', () => {
       parseIniSections(
         '[logichousetype]\ndebugname "hunter hut"\nlogictype 61\nlogicmaintype 3\n' +
           'logicrecipeinput 84 1\nlogicrecipeoutput 21 3\nlogicrecipeoutput 9 2\n' +
-          'logicgame 84 12 50\nlogicgamesign 106 33 4\nlogicgamesign 107 33 2 1\nlogicgametribe 11 12\n' +
+          'logicgame 84 12 50\nlogicgamesign 106 33 4\nlogicgamesign 107 33 2 3 0\nlogicgametribe 11 12\n' +
           'logicgameground desert 14\nlogicgameground mountain 12 14\nlogicgamesharepct 100 80 50\n',
       ),
       { file: 'f.ini' },
@@ -175,8 +175,8 @@ describe('extractBuildings', () => {
       signsPerAnimal: 12,
       skillPct: 50,
       signs: [
-        { landscapeType: 106, atomic: 33, times: 4, turn: 0 },
-        { landscapeType: 107, atomic: 33, times: 2, turn: 1 },
+        { landscapeType: 106, atomic: 33, times: 4, headings: [] },
+        { landscapeType: 107, atomic: 33, times: 2, headings: [3, 0] },
       ],
       tribes: [11, 12],
       grounds: [

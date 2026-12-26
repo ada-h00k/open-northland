@@ -63,7 +63,12 @@ function work(sim: Simulation, hunter: Entity, sign = TRACK, bends = 0): void {
   const ctx = nextTickCtxOf(sim);
   if (ctx.terrain === undefined) throw new Error('the fixture has a map');
   if (!sim.world.has(hunter, GameTrail))
-    sim.world.add(hunter, GameTrail, { spot: entityNode(sim.world, ctx.terrain, hunter), sign, bends });
+    sim.world.add(hunter, GameTrail, {
+      spot: entityNode(sim.world, ctx.terrain, hunter),
+      sign,
+      bends,
+      back: false,
+    });
   workGameSign(sim.world, ctx, hunter);
 }
 

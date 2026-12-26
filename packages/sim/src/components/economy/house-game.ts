@@ -26,14 +26,19 @@ export const GameSign = defineComponent<{ gfxIndex: number; hunter: Entity; unti
  *  goes with the animal, and outlives his post, the animal then roaming on as any other. */
 export const DrawnGame = defineComponent<{ hunter: Entity }>('DrawnGame', 'economy', { simOnly: true });
 
-/** Where a hunter of a hunters' house goes next to set a sign, null while he finds no open ground for one
- *  (`drives/economy/game-trail.ts`): the `sign`'s place in his house's list of them, and how many times he
- *  has bent over it already. */
-export const GameTrail = defineComponent<{ spot: NodeId | null; sign: number; bends: number }>(
-  'GameTrail',
-  'economy',
-  { simOnly: true },
-);
+/** Where a hunter of a hunters' house goes next to set a sign (`drives/economy/game-trail.ts`). */
+export interface GameTrailState {
+  /** Null while he finds no open ground for one. */
+  spot: NodeId | null;
+  /** Its place in his house's list of signs. */
+  sign: number;
+  /** How many times he has bent over it already. */
+  bends: number;
+  /** Whether he goes through its headings from the last one back to the first. */
+  back: boolean;
+}
+
+export const GameTrail = defineComponent<GameTrailState>('GameTrail', 'economy', { simOnly: true });
 
 /**
  * The ground the hunters of a hunters' house set their signs on, as its last survey found it

@@ -59,8 +59,8 @@ export const HOUSE_GAME: HouseGame = {
   signsPerAnimal: 4,
   skillPct: 100,
   signs: [
-    { landscapeType: SNARE_LANDSCAPE, atomic: HARVEST_CADAVER, times: 2, turn: 0 },
-    { landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: 1, turn: 0 },
+    { landscapeType: SNARE_LANDSCAPE, atomic: HARVEST_CADAVER, times: 2, headings: [] },
+    { landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: 1, headings: [] },
   ],
   tribes: [COW],
   grounds: [{ climate: 'desert', tribes: [DESERT_PREY] }],

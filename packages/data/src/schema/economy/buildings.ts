@@ -133,15 +133,16 @@ export const PRAYER_SITE = {
 export type PrayerSite = (typeof PRAYER_SITE)[keyof typeof PRAYER_SITE];
 
 /** A sign of game a hunter of a hunters' house leaves or finds on its ground (`logicgamesign <landscape type>
- *  <atomic> <times> <turn>`). */
+ *  <atomic> <times> <heading> ...`). */
 export const GameSign = z.strictObject({
   /** The landscape type it lies on the map as, one of whose `[GfxLandscape]` records is drawn for each. */
   landscapeType: TypeId,
   /** The clip the hunter works it with, and how many times he plays it. */
   atomic: AtomicId,
   times: z.number().int().positive(),
-  /** How many sixths of a circle he turns between two of them, as one who looks about does. */
-  turn: z.number().int().nonnegative().default(0),
+  /** The map-point headings he turns to for them, one after another, 0 east and on clockwise to 5 north-east;
+   *  from the end nearer to the way he came. With none he keeps the way he came. */
+  headings: z.array(z.literal([0, 1, 2, 3, 4, 5])).default([]),
 });
 export type GameSign = z.infer<typeof GameSign>;
 
