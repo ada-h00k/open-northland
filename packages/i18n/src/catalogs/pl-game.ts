@@ -1056,6 +1056,8 @@ export const plGame = {
       assignHelperTooltip: 'Wskaż swojego tragarza na mapie, pomoże kupcowi · Esc anuluje',
       seatCount: 'Miejsca zajęte / wszystkie',
       walking: 'idzie',
+      eating: 'na posiłku',
+      secondSeat: 'Wsadź drugiego żołnierza · we dwóch jadą szybciej, a gdy jeden je, drugi prowadzi',
       seat: 'Wsadź osadnika',
       emptySeat: 'Wolne miejsce',
       unloadAll: 'Wysadź wszystkich',

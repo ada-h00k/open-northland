@@ -43,18 +43,19 @@ export function vehicleHoverModel(
 function facts(panel: VehiclePanelModel): HoverCardFact[] {
   const copy = messages().hud;
   const { commander, seats, deck } = panel.crew;
+  const outside = commander?.away === true ? copy.vehiclePanel.eating : copy.vehiclePanel.walking;
   const lines: HoverCardFact[] = [
     {
       label: copy.vehiclePanel.roles[panel.vehicleClass],
       value:
         commander === null
           ? copy.hoverCard.nobody
-          : [commander.name, commander.job, ...(commander.inside ? [] : [copy.vehiclePanel.walking])]
+          : [commander.name, commander.job, ...(commander.inside ? [] : [outside])]
               .filter((part) => part !== '')
               .join(' · '),
     },
   ];
-  // Only a ship has seats beside the commander's.
+  // A cart has no seat beside the commander's.
   if (seats.length > 0) {
     lines.push({ label: copy.vehiclePanel.crew, value: `${panel.crew.count} / ${panel.crew.capacity}` });
   }

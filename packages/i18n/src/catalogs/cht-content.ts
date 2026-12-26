@@ -692,6 +692,11 @@ export const chtContent = {
       summary:
         '一艘停泊的船要求裝載岸邊貨堆中的木材。它的搬運工和同船的鐵匠一件一件取來；同船的士兵登船後一直留在船上。',
     },
+    'vehicle-catapult-crew': {
+      title: '投石機乘員',
+      summary:
+        '兩台投石機並排向東出發，各由一名飢餓的士兵駕駛。坐著兩人的那台，第二人接過指揮繼續前進，第一人到倉庫吃完飯再追上來。獨自駕駛的士兵讓投石機停在原地，回來後繼續前進。',
+    },
     'vehicle-ship-crew-meal': {
       title: '船員用餐',
       summary:

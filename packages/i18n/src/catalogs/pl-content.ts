@@ -710,6 +710,11 @@ export const plContent = {
       summary:
         'Zacumowany statek zamawia drewno ze stert na brzegu. Przynoszą je sztuka po sztuce tragarz i płynący z nim kowal; żołnierz wsiada i zostaje na pokładzie.',
     },
+    'vehicle-catapult-crew': {
+      title: 'Załoga katapulty',
+      summary:
+        'Dwie katapulty ruszają obok siebie na wschód, w każdej prowadzi głodny żołnierz. Tam, gdzie jest dwóch ludzi, drugi przejmuje dowodzenie i jedzie dalej, a pierwszy je w magazynie i dogania katapultę. Samotny kierowca zostawia swoją na postoju i rusza dalej, gdy wróci.',
+    },
     'vehicle-ship-crew-meal': {
       title: 'Posiłek załogi statku',
       summary:

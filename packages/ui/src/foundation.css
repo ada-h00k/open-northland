@@ -4931,6 +4931,12 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   grid-template-columns: repeat(7, 28px);
   gap: 4px;
 }
+/* A catapult's one ordinary seat, at the row's end past its commander's line. */
+.on-hud .on-seats.on-seats--second {
+  grid-template-columns: 28px;
+  align-self: center;
+  margin-left: auto;
+}
 .on-hud .on-seat-well.on-seat-well--helm {
   flex: none;
   width: 40px;

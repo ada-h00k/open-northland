@@ -37,14 +37,15 @@ const ROLE_GLYPH: Readonly<Record<VehicleClass, string>> = {
  *  larger than a seat does. */
 const HELM_FIT: WellFigureFit = { zoom: 0.68, feetInset: 6 };
 
-/** A rider's tooltip: the commander's role and the rider's name, or only the name on an ordinary seat.
- *  Another seat's rider shows its trade in place of the name. */
+/** A rider's tooltip: the commander's role and the rider's name, or only the name on an ordinary seat, with
+ *  a meal he is out for. Another seat's rider shows its trade in place of the name. */
 function riderTooltip(rider: VehicleRiderModel, foreign: boolean, role: string | null): string {
   const who = foreign ? rider.job : rider.name;
-  return role === null ? who : `${role} · ${who}`;
+  const meal = rider.away === true ? [messages().hud.vehiclePanel.eating] : [];
+  return [...(role === null ? [] : [role]), who, ...meal].join(' · ');
 }
 
-/** Which wells a ship's seat grid shows: the riders, the first free seat as the seat pick while the
+/** Which wells the ordinary seats show: the riders, the first free seat as the seat pick while the
  *  player may seat someone, and plain free seats. */
 export type SeatWell =
   | { readonly kind: 'rider'; readonly rider: VehicleRiderModel }
@@ -114,21 +115,24 @@ function commanderCaption(model: Pick<VehiclePanelModel, 'vehicleClass' | 'crew'
   const copy = messages().hud.vehiclePanel;
   const role = copy.roles[model.vehicleClass];
   const lead = model.crew.commander;
-  if (lead !== null) return { role, detail: lead.inside ? lead.job : copy.walking, missing: false };
+  if (lead !== null) {
+    const outside = lead.away === true ? copy.eating : copy.walking;
+    return { role, detail: lead.inside ? lead.job : outside, missing: false };
+  }
   if (model.crew.assign === true) return { role, detail: copy.assignRole[model.vehicleClass], missing: true };
   return { role, detail: messages().hud.settlerPanel.missing, missing: false };
 }
 
-/** Crew: the commander's well, marked out from the rest, with a ship's seats as wells beside it or a
- *  land vehicle's role line; the count at the rule's right end; "Unload all but the commander" and
- *  "Unload everyone" under the seats; a ship's deck.
+/** Crew: the commander's well, marked out from the rest, a land vehicle's role line, and the ordinary seats
+ *  as wells beside them; the count at the rule's right end; "Unload all but the commander" and
+ *  "Unload everyone" under a ship's seats; a ship's deck.
  *  A click on a rider selects it, a Ctrl click steps it out. */
 export interface CrewSection {
   readonly element: HTMLElement;
   update(model: VehiclePanelModel): void;
   /** Once a frame: the seat pick's wells or the deck pick's button light while their pick waits. */
   refresh(armed: VehiclePick | null): void;
-  /** The commander's well, then a ship's seats, for the panel's figure painter. */
+  /** The commander's well, then the ordinary seats, for the panel's figure painter. */
   wells(): readonly FigureWell[];
 }
 
@@ -247,7 +251,8 @@ export function createCrewSection(deps: CrewDeps, current: () => VehiclePanelMod
     setClass(node, 'on-seat-well--woman', rider?.look === 'woman');
     setClass(node, 'on-seat-well--soldier', rider?.look === 'soldier');
     const empty = role === null ? copy.emptySeat : `${role} · ${messages().hud.settlerPanel.missing}`;
-    const seatLabel = role === null ? copy.seat : copy.assignRole[model.vehicleClass];
+    const passengerSeat = model.vehicleClass === 'siege' ? copy.secondSeat : copy.seat;
+    const seatLabel = role === null ? passengerSeat : copy.assignRole[model.vehicleClass];
     const tip =
       rider !== null
         ? riderTooltip(rider, model.foreign, role)
@@ -285,8 +290,9 @@ export function createCrewSection(deps: CrewDeps, current: () => VehiclePanelMod
       const copy = messages().hud.vehiclePanel;
       const crew = model.crew;
       title.update(copy.crew);
-      const ship = crew.seats.length > 0;
-      setHidden(count, !ship);
+      const ship = model.vehicleClass === 'ship';
+      const seated = crew.seats.length > 0;
+      setHidden(count, !seated);
       write(count, `${crew.count} / ${crew.capacity}`);
       setTip(count, copy.seatCount);
       setHidden(unloads, !ship || (crew.unload === null && crew.unloadPassengers === null));
@@ -306,8 +312,9 @@ export function createCrewSection(deps: CrewDeps, current: () => VehiclePanelMod
         write(detailLine, line.detail);
         setClass(detailLine, 'on-crew__missing', line.missing);
       }
-      setHidden(seats, !ship);
-      if (ship) paintSeats(model);
+      setHidden(seats, !seated);
+      setClass(seats, 'on-seats--second', seated && !ship);
+      if (seated) paintSeats(model);
       else for (const well of wells) showInWell(well, null);
       const hold = crew.deck;
       setHidden(deck.element, hold === null);

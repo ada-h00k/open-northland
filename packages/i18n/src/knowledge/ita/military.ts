@@ -787,7 +787,14 @@ export const MILITARY: ArticleGroup = {
           },
         },
         {
-          p: 'Una catapulta è guidata da 1 soldato o eroe, con qualsiasi arma. Senza comandante non si muove e non tira. Le pietre non costano nulla. Salute, gittata, cadenza di tiro e costo sono sulla scheda della [[building:catapult|Catapulta]].',
+          p: 'Una catapulta porta fino a {{catapult.crew}} soldati o eroi, con qualsiasi arma. Ne basta uno per guidarla e tirare. Senza comandante non si muove e non tira. Le pietre non costano nulla. Salute, gittata, cadenza di tiro e costo sono sulla scheda della [[building:catapult|Catapulta]].',
+        },
+        {
+          list: [
+            "Con l'equipaggio al completo a bordo va il {{catapult.fullCrewFasterPct}}% più veloce.",
+            "L'equipaggio ha fame anche nella catapulta. Un soldato affamato mangia prima ciò che ha nella borsa, poi scende per il pasto e torna da solo. Intanto l'altro continua a guidare e a tirare.",
+            "Un conducente solo ferma la catapulta per il pasto e al ritorno esegue l'ultimo ordine.",
+          ],
         },
         {
           tribes: ['byzantine'],

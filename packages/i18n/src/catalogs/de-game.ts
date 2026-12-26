@@ -1140,6 +1140,9 @@ export const deGame = {
         'Einen deiner Träger auf der Karte auswählen, er hilft dem Händler · Esc zum Abbrechen',
       seatCount: 'Plätze belegt / gesamt',
       walking: 'zu Fuß unterwegs',
+      eating: 'beim Essen',
+      secondSeat:
+        'Zweiten Soldaten einsteigen lassen · zu zweit fährt es schneller, und einer fährt weiter, während der andere isst',
       seat: 'Siedler einsteigen lassen',
       emptySeat: 'Freier Platz',
       unloadAll: 'Alle aussteigen lassen',

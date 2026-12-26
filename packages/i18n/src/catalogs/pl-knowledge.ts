@@ -303,7 +303,8 @@ export const plKnowledge = {
       purpose: 'Do czego',
       purposeCart: 'Wozi towary lądem.',
       purposeShip: 'Przewozi towary i ludzi przez wodę.',
-      purposeSiege: 'Ostrzeliwuje budynki i wojsko z daleka.',
+      purposeSiege:
+        'Ostrzeliwuje budynki i wojsko z daleka. Mieści 2 ludzi: we dwóch jadą szybciej, a gdy jeden je, drugi prowadzi.',
       numbers: 'Liczby',
       cargo: 'Ładunek',
       passengers: 'Pasażerowie',

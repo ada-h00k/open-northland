@@ -141,6 +141,8 @@ const BYZANTINE_CATAPULT = 'catapult_byzantine';
 
 const catapultHp: FactReader = (base) => vehicleOf(base, 'catapult')?.hitpoints;
 
+const catapultRow = (base: KnowledgeBase) => base.content.vehicles.find((row) => row.id === 'catapult');
+
 const catapultStone =
   (target: TargetId): FactReader =>
   (base) =>
@@ -479,6 +481,14 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'tower2.food': whole((base) => stockOf(base, 'tower_01', 'food_simple')),
   'tower2.weapon': whole((base) => stockOf(base, 'tower_01', 'bow_short')),
   'dragon.hitpoints': whole((base) => base.content.species.find((row) => row.id === 'dragon')?.hitpoints),
+  'catapult.crew': whole((base) => {
+    const passengers = catapultRow(base)?.passengerSlots;
+    return passengers === undefined ? undefined : passengers + 1;
+  }),
+  'catapult.fullCrewFasterPct': whole((base) => {
+    const pct = catapultRow(base)?.fullCrewSpeedPct;
+    return pct === undefined ? undefined : pct - PERCENT;
+  }),
   'catapult.searchRadius': whole(systems.VEHICLE_SCAN_RADIUS_POINTS),
   'catapult.leash': whole(systems.VEHICLE_DEFENCE_LEASH_POINTS),
   'catapult.priorityReach': whole((base) => {

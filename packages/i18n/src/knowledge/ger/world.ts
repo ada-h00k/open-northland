@@ -116,7 +116,7 @@ export const WORLD: ArticleGroup = {
                 '[[job:carrier|Träger]], [[job:trader|Händler]]',
               ],
               ['[[good:ship_small|Schiff]], [[good:ship_big|Großes Schiff]]', 'jeder Erwachsene'],
-              ['[[good:catapult|Katapult]]', 'Soldat, Held'],
+              ['[[good:catapult|Katapult]]', 'bis zu {{catapult.crew}} Soldaten oder Helden'],
             ],
           },
         },

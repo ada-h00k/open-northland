@@ -92,7 +92,7 @@ export const WORLD: ArticleGroup = {
                 '[[job:carrier|搬运工]]、[[job:trader|商人]]',
               ],
               ['[[good:ship_small|船]]、[[good:ship_big|大船]]', '任何成人'],
-              ['[[good:catapult|投石机]]', '士兵、英雄'],
+              ['[[good:catapult|投石机]]', '最多{{catapult.crew}}名士兵或英雄'],
             ],
           },
         },

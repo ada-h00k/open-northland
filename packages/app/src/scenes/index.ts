@@ -190,6 +190,7 @@ import { vehicleCargoScene } from './vehicles/vehicle-cargo.js';
 import { vehicleCatapultScene } from './vehicles/vehicle-catapult.js';
 import { vehicleCatapultArchersScene } from './vehicles/vehicle-catapult-archers.js';
 import { vehicleCatapultAssaultScene } from './vehicles/vehicle-catapult-assault.js';
+import { vehicleCatapultCrewScene } from './vehicles/vehicle-catapult-crew.js';
 import { vehicleCatapultSpreadScene } from './vehicles/vehicle-catapult-spread.js';
 import { vehicleCatapultTargetsScene } from './vehicles/vehicle-catapult-targets.js';
 import { vehicleCatapultWallScene } from './vehicles/vehicle-catapult-wall.js';
@@ -422,6 +423,7 @@ export const SCENES: readonly SceneDefinition[] = [
   vehicleCargoScene,
   vehicleShipCargoScene,
   vehicleShipCrewMealScene,
+  vehicleCatapultCrewScene,
   vehicleShipRepairScene,
   haulingCartScene,
   vehicleCatapultScene,

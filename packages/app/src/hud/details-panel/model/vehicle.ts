@@ -70,6 +70,8 @@ export interface VehicleRiderModel {
   readonly job: string;
   /** Aboard, rather than still walking to the door. */
   readonly inside: boolean;
+  /** Out of a catapult for a meal, or on the way back from it. */
+  readonly away?: true;
   readonly look: RiderLook;
 }
 
@@ -388,6 +390,7 @@ function riderModel(
     name: settlerName(ctx, e),
     job: jobDisplayName(ctx, jobType),
     inside: seat.inside,
+    ...(seat.away === true ? { away: seat.away } : {}),
     look,
   };
 }

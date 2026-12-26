@@ -296,7 +296,7 @@ export const chsKnowledge = {
       purpose: '用途',
       purposeCart: '在陆地上运货。',
       purposeShip: '在水上运送物资和人员。',
-      purposeSiege: '远距离轰击建筑和军队。',
+      purposeSiege: '远距离轰击建筑和军队。可载2人：两人同车更快，一人去吃饭时另一人继续驾驶。',
       numbers: '数值',
       cargo: '货物',
       passengers: '乘客',

@@ -303,7 +303,8 @@ export const enKnowledge = {
       purpose: 'What it is for',
       purposeCart: 'Hauls goods over land.',
       purposeShip: 'Carries goods and people across water.',
-      purposeSiege: 'Bombards buildings and troops from afar.',
+      purposeSiege:
+        'Bombards buildings and troops from afar. Seats 2: together they drive faster, and one drives on while the other eats.',
       numbers: 'Numbers',
       cargo: 'Cargo',
       passengers: 'Passengers',

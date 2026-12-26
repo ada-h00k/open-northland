@@ -32,7 +32,7 @@ export function warmVehicleModel(goodIds: readonly string[]): VehiclePanelModel 
     kind: 'vehicle',
     entityId: -1,
     typeId: -1,
-    vehicleClass: 'siege',
+    vehicleClass: 'ship',
     title: 'Warm',
     meta: 'Warm',
     foreign: false,

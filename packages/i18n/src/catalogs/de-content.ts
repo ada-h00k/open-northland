@@ -713,6 +713,11 @@ export const deContent = {
       summary:
         'Ein vertäutes Schiff fordert Holz von den Haufen am Ufer an. Sein Träger und ein mitfahrender Schmied holen es Stück für Stück; ein mitfahrender Soldat steigt ein und bleibt an Bord.',
     },
+    'vehicle-catapult-crew': {
+      title: 'Katapultbesatzung',
+      summary:
+        'Zwei Katapulte fahren nebeneinander nach Osten los, jedes geführt von einem hungrigen Soldaten. Wo zwei Mann sitzen, übernimmt der zweite das Kommando und fährt weiter, während der erste im Lagerhaus isst und das Katapult einholt. Der einzelne Fahrer lässt seines stehen und fährt weiter, sobald er zurück ist.',
+    },
     'vehicle-ship-crew-meal': {
       title: 'Mahlzeit der Schiffsbesatzung',
       summary:

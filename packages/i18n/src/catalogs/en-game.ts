@@ -1076,6 +1076,8 @@ export const enGame = {
       assignHelperTooltip: 'Pick one of your carriers on the map to help the merchant · Esc cancels',
       seatCount: 'Seats taken / all',
       walking: 'walking',
+      eating: 'out for a meal',
+      secondSeat: 'Seat a second soldier · two drive faster, and one drives on while the other eats',
       seat: 'Seat a settler',
       emptySeat: 'Free seat',
       unloadAll: 'Unload everyone',

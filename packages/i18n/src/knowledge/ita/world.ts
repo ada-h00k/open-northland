@@ -120,7 +120,7 @@ export const WORLD: ArticleGroup = {
                 '[[job:carrier|Trasportatore]], [[job:trader|Mercante]]',
               ],
               ['[[good:ship_small|Nave]], [[good:ship_big|Grande nave]]', 'qualsiasi adulto'],
-              ['[[good:catapult|Catapulta]]', 'soldato, eroe'],
+              ['[[good:catapult|Catapulta]]', 'fino a {{catapult.crew}} soldati o eroi'],
             ],
           },
         },

@@ -1090,6 +1090,9 @@ export const itGame = {
         'Scegli uno dei tuoi trasportatori sulla mappa per aiutare il mercante · Esc annulla',
       seatCount: 'Posti occupati / totali',
       walking: 'in cammino',
+      eating: 'a mangiare',
+      secondSeat:
+        "Fai salire un secondo soldato · in due si va più veloci, e mentre uno mangia l'altro guida",
       seat: 'Fai salire un colono',
       emptySeat: 'Posto libero',
       unloadAll: 'Sbarca tutti',

@@ -715,6 +715,11 @@ export const itContent = {
       summary:
         "Una nave ormeggiata chiede legno dai cumuli sulla riva. Il suo trasportatore e un fabbro che viaggia con lui lo prendono un'unità alla volta; un soldato che viaggia con loro sale a bordo e ci resta.",
     },
+    'vehicle-catapult-crew': {
+      title: 'Equipaggio della catapulta',
+      summary:
+        'Due catapulte partono fianco a fianco verso est, ognuna guidata da un soldato affamato. Dove gli uomini sono due, il secondo prende il comando e prosegue, mentre il primo mangia al magazzino e raggiunge la catapulta. Il conducente solo lascia ferma la sua e riparte quando torna.',
+    },
     'vehicle-ship-crew-meal': {
       title: "Pasto dell'equipaggio",
       summary:

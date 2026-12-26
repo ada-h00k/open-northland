@@ -328,7 +328,8 @@ export const itKnowledge = {
       purpose: 'A cosa serve',
       purposeCart: 'Trasporta merci via terra.',
       purposeShip: "Trasporta merci e persone sull'acqua.",
-      purposeSiege: 'Bombarda edifici e truppe da lontano.',
+      purposeSiege:
+        "Bombarda edifici e truppe da lontano. Porta 2 uomini: in due va più veloce, e mentre uno mangia l'altro guida.",
       numbers: 'Dati',
       cargo: 'Carico',
       passengers: 'Passeggeri',

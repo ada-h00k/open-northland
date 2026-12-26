@@ -690,6 +690,11 @@ export const chsContent = {
       summary:
         '一艘停泊的船要求装载岸边堆垛中的木材。它的搬运工和同船的铁匠一份一份地取来；同船的士兵登船后一直留在船上。',
     },
+    'vehicle-catapult-crew': {
+      title: '投石机乘员',
+      summary:
+        '两台投石机并排向东出发，各由一名饥饿的士兵驾驶。坐着两人的那台，第二人接过指挥继续前进，第一人到仓库吃完饭再追上来。独自驾驶的士兵让投石机停在原地，回来后继续前进。',
+    },
     'vehicle-ship-crew-meal': {
       title: '船员用餐',
       summary:

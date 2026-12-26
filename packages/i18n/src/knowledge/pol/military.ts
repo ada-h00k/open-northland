@@ -768,7 +768,14 @@ export const MILITARY: ArticleGroup = {
           },
         },
         {
-          p: 'Katapultę prowadzi 1 żołnierz albo bohater, z dowolną bronią. Bez dowódcy nie rusza się i nie strzela. Kamienie nic nie kosztują. Zdrowie, zasięg, tempo strzałów i koszt pokazuje karta [[building:catapult|Katapulty]].',
+          p: 'Do Katapulty wsiada do {{catapult.crew}} żołnierzy albo bohaterów, z dowolną bronią. Wystarczy 1, żeby jechała i strzelała. Bez dowódcy nie rusza się i nie strzela. Kamienie nic nie kosztują. Zdrowie, zasięg, tempo strzałów i koszt pokazuje karta [[building:catapult|Katapulty]].',
+        },
+        {
+          list: [
+            'Z pełną załogą na pokładzie jedzie o {{catapult.fullCrewFasterPct}}% szybciej.',
+            'Załoga głodnieje także w Katapulcie. Głodny żołnierz najpierw je to, co ma w torbie, potem wysiada na posiłek i sam wraca. Drugi w tym czasie jedzie i strzela dalej.',
+            'Samotny kierowca zatrzymuje Katapultę na czas posiłku, a po powrocie wykonuje ostatni rozkaz.',
+          ],
         },
         {
           tribes: ['byzantine'],

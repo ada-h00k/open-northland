@@ -296,7 +296,7 @@ export const chtKnowledge = {
       purpose: '用途',
       purposeCart: '在陸地上運貨。',
       purposeShip: '在水上運送貨物和人員。',
-      purposeSiege: '遠距離轟擊建築和軍隊。',
+      purposeSiege: '遠距離轟擊建築和軍隊。可載2人：兩人同車更快，一人去吃飯時另一人繼續駕駛。',
       numbers: '數值',
       cargo: '貨物',
       passengers: '乘客',

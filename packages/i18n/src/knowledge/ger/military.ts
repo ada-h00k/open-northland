@@ -770,7 +770,14 @@ export const MILITARY: ArticleGroup = {
           },
         },
         {
-          p: 'Ein Katapult führt 1 Soldat oder Held, mit beliebiger Waffe. Ohne Kommandant bewegt es sich nicht und schießt nicht. Steine kosten nichts. Gesundheit, Reichweite, Schusstempo und Kosten zeigt die Karte des [[building:catapult|Katapults]].',
+          p: 'Ein Katapult fasst bis zu {{catapult.crew}} Soldaten oder Helden, mit beliebiger Waffe. Einer genügt zum Fahren und Schießen. Ohne Kommandant bewegt es sich nicht und schießt nicht. Steine kosten nichts. Gesundheit, Reichweite, Schusstempo und Kosten zeigt die Karte des [[building:catapult|Katapults]].',
+        },
+        {
+          list: [
+            'Mit voller Besatzung an Bord fährt es {{catapult.fullCrewFasterPct}}% schneller.',
+            'Die Besatzung wird auch im Katapult hungrig. Ein hungriger Soldat isst zuerst, was er in der Tasche hat, steigt dann zum Essen aus und kommt von selbst zurück. Der andere fährt und schießt inzwischen weiter.',
+            'Ein einzelner Fahrer hält das Katapult für seine Mahlzeit an und führt nach der Rückkehr den letzten Befehl aus.',
+          ],
         },
         {
           tribes: ['byzantine'],

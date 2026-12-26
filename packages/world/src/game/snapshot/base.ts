@@ -382,6 +382,8 @@ export interface VehicleSeatSnapshot {
   readonly entity: number;
   /** Aboard, rather than still walking to the door. */
   readonly inside: boolean;
+  /** Out of a siege engine for a meal, or on the way back from it. */
+  readonly away?: true;
 }
 
 /** The taken seats of a `Vehicle.passengers` or `Vehicle.vehicles` slot list, in slot order. */
@@ -391,7 +393,8 @@ export function vehicleSeatsOf(slots: unknown): VehicleSeatSnapshot[] {
   for (const seat of slots) {
     const entity = num((seat as { entity?: unknown } | null)?.entity);
     if (entity === undefined) continue;
-    seats.push({ entity, inside: (seat as { inside?: unknown }).inside === true });
+    const { inside, away } = seat as { inside?: unknown; away?: unknown };
+    seats.push({ entity, inside: inside === true, ...(away === true ? { away } : {}) });
   }
   return seats;
 }

@@ -772,7 +772,14 @@ export const MILITARY: ArticleGroup = {
           },
         },
         {
-          p: 'A Catapult is led by 1 soldier or hero, with any weapon. Without a commander it neither moves nor shoots. Stones cost nothing. Health, range, shot rate and cost are on the [[building:catapult|Catapult]] card.',
+          p: 'A Catapult seats up to {{catapult.crew}} soldiers or heroes, with any weapon. One is enough to drive and shoot. Without a commander it neither moves nor shoots. Stones cost nothing. Health, range, shot rate and cost are on the [[building:catapult|Catapult]] card.',
+        },
+        {
+          list: [
+            'With a full crew aboard it drives {{catapult.fullCrewFasterPct}}% faster.',
+            'The crew gets hungry in the Catapult too. A hungry soldier first eats what is in his bag, then steps out for a meal and comes back by himself. Meanwhile the other drives and shoots on.',
+            'A lone driver stops the Catapult for his meal and carries out the last order once he is back.',
+          ],
         },
         {
           tribes: ['byzantine'],

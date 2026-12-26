@@ -1014,6 +1014,8 @@ export const chsGame = {
       assignHelperTooltip: '在地图上选择你的一名搬运工来协助商人 · Esc 取消',
       seatCount: '已占座位 / 全部座位',
       walking: '步行中',
+      eating: '吃饭去了',
+      secondSeat: '安排第二名士兵 · 两人同车更快，一人去吃饭时另一人继续驾驶',
       seat: '安排居民入座',
       emptySeat: '空座位',
       unloadAll: '全员离开',

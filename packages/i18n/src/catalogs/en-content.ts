@@ -713,6 +713,11 @@ export const enContent = {
       summary:
         'A moored ship asks for wood from the shore piles. Its carrier and a smith riding with him fetch it unit by unit; a soldier riding along boards and stays aboard.',
     },
+    'vehicle-catapult-crew': {
+      title: 'Catapult crew',
+      summary:
+        'Two catapults set out east side by side, each led by a hungry soldier. In the one with two men the second takes command and drives on while the first eats at the warehouse and catches up. The lone driver leaves his catapult standing and drives on once he is back.',
+    },
     'vehicle-ship-crew-meal': {
       title: 'Ship crew meal',
       summary:
