@@ -140,11 +140,13 @@ describe('the livestock a computer seat keeps', () => {
 describe('a computer seat living off hunters’ huts', () => {
   const HUT_TYPE = 61;
   const TAILOR_TYPE = 62;
+  const SNARE = 106;
   const GAME = {
     good: LEATHER,
     tribes: [COW_TRIBE],
-    ticksPerAnimal: 3600,
-    waitingPerHunter: 2,
+    signsPerAnimal: 12,
+    skillPct: 50,
+    signs: [{ landscapeType: SNARE, atomic: 33, times: 1 }],
     hunterSharePct: [100],
   };
 
@@ -161,7 +163,14 @@ describe('a computer seat living off hunters’ huts', () => {
       ],
     };
     const tailor = { typeId: TAILOR_TYPE, id: 'work_tailor_00', kind: 'workplace' };
-    const content = parseContentSet(withLooks({ ...base, buildings: [...base.buildings, hut, tailor] }));
+    const content = parseContentSet(
+      withLooks({
+        ...base,
+        buildings: [...base.buildings, hut, tailor],
+        landscape: [...base.landscape, { typeId: SNARE, id: 'snare' }],
+        landscapeGfx: [...base.landscapeGfx, { index: SNARE, editName: 'snare', logicType: SNARE }],
+      }),
+    );
     const sim = farmSeat(content).sim;
     seatEconomy(sim, 'standard', [side]);
     const ctx = ctxFor(sim, content);

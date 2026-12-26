@@ -18,6 +18,7 @@ const ALL_KINDS = [
   'resource',
   'berrybush',
   'chest',
+  'gamesign',
   'stockpile',
   'stump',
   'grounddrop',

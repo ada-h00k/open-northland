@@ -209,9 +209,12 @@ The pack's goods differ from the original's too:
   A sale earns the good's trade value and a purchase spends it; `depth` units sold past the balance halve the
   price. The numbers and the picture are this project's own.
 - The hunter's hut is the Franks' own workshop (house type 61 `work hunter hut`, two hunters and a carrier),
-  drawn with art of its own. By its `logicgame 84 <ticks> <waiting>` line its hunters find wild animals of the
-  tribes on `logicgametribe` (stags and deer) on the trails they follow out past the town: one every so many
-  ticks for one hunter, with `waiting` per hunter at most to be found or still alive. `logicgamesharepct` gives what each further hunter of the player adds, in
+  drawn with art of its own. By its `logicgame 84 <signs> <skill %>` line each of its hunters walks out past
+  the town and leaves signs on the ground, snares and tracks, until so many of them lead him to a wild animal;
+  `skill` is how much more a sign is worth to a hunter of full experience. A `logicgamesign <landscape type>
+  <action> <times>` line names one kind of sign and the action he plays for it. The animal is of a tribe on
+  `logicgametribe` (stags and deer), or on the `logicgameground <climate> <tribe>...` line of the country it
+  stands in (goats in the desert). `logicgamesharepct` gives what each further hunter of the player adds, in
   percent of the first, over all his huts. Its hunters bring a kill home whole as good 84 `game` and dress
   it there by the recipe its `logicrecipeinput` and `logicrecipeoutput` lines write out. No other house
   stores the good, and only the Frankish record allows the house. The numbers are this project's balance

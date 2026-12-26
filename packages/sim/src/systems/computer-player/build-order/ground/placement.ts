@@ -217,7 +217,7 @@ function roomPenalty(
 export const OUTSKIRTS_GAP_NODES = 16;
 /** The rings an `outskirts` spot pays for each map point it lacks of that gap (authored): several times the way
  *  that one point farther out costs it. */
-const OUTSKIRTS_SHORTFALL_RINGS = 4;
+const OUTSKIRTS_SHORTFALL_RINGS = 8;
 /** The rings any other building's spot pays inside the gap of one of the seat's hunters' houses (authored): the
  *  town grows to its other sides first, and round the house when they are full. */
 const HUNTERS_GROUND_PENALTY_RINGS = 12;
@@ -429,9 +429,14 @@ function boundedSpot(
       });
     return from(centre) ?? (centre.hx === anchor.hx && centre.hy === anchor.hy ? null : from(anchor));
   };
+  // Ground off the grass amid the houses is worth less to an `outskirts` entry than grass out of the town.
+  const outOfTown: SpotBound =
+    entry.outskirts === true
+      ? (x, y) => !buildingSectors(world, terrain).anyWithin(x, y, OUTSKIRTS_GAP_NODES - 1)
+      : null;
   const offGrass =
     search.reserveGrass && !grassBound(ctx.content, type, tribe, entry)
-      ? farFirst((land) => inReach(land, ground, true))
+      ? farFirst((land) => inReach(bothBounds(land, outOfTown), ground, true))
       : null;
   if (offGrass !== null) return offGrass;
   const found = farFirst((land) => onOrBeside((rule) => inReach(land, rule, false)));

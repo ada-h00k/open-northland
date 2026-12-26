@@ -181,8 +181,8 @@ run they go back to their trade.
 its own way, the sheep beyond it keep grazing, and once he is gone the cows walk back to the farm.
 
 `?scene=hunter-hut` stands the Franks' hunter's hut with two hunters and a carrier beside a store. Watch
-the hunters walk out, bend over one trail after another until an animal turns up, and carry a brown carcass
-home, and the carrier take meat and leather to the store.
+the hunters walk out, set snares and look about for tracks until an animal turns up and the signs go, then
+carry a brown carcass home, and the carrier take meat and leather to the store.
 
 `?scene=farm-larder` stands three homes beside a headquarters full of food and a cattle farm further
 east with a full meat shelf. Watch the women walk past the headquarters and carry meat home from the

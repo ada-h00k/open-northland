@@ -163,18 +163,17 @@ export const BAZAAR: BuildOrderEntry = {
   yieldsRoom: true,
 };
 
-/** Hunters' houses up to `count`: game, and so meat and leather, without a herd or its wheat. They stand on
- *  the outskirts, where the game keeps coming at its full pace. */
-function hunterHuts(count: number): BuildOrderEntry {
-  return {
-    kind: 'place',
-    building: HUNTER_HUT,
-    count,
-    outskirts: true,
-    aheadOfCrews: true,
-    lockPasses: true,
-  };
-}
+/** The hunters' hut: game, and so meat and leather, without a herd or its wheat. It stands on the outskirts,
+ *  where its hunters find the wild ground they need. One keeps a seat in both; a second cost its people more
+ *  than it brought. */
+const HUNTERS_ON_THE_OUTSKIRTS: BuildOrderEntry = {
+  kind: 'place',
+  building: HUNTER_HUT,
+  count: 1,
+  outskirts: true,
+  aheadOfCrews: true,
+  lockPasses: true,
+};
 
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 
@@ -185,12 +184,12 @@ const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   // The berserker's brew arms its many men in close combat.
   viking: { raises: [HEALING_AHEAD_OF_COINS] },
-  // The smiths' nation, brewing mead and beer. Owner ruling: it lives off its hunters' huts, with one animal
+  // The smiths' nation, brewing mead and beer. Owner ruling: it lives off its hunters' hut, with one animal
   // farm, for sheep, where it lacks the iron to dress its army in (`../../herd.ts`).
   frank: {
     raises: [{ line: 'weapons', aheadOf: 'clothing', onSide: 'ironArms' }],
     swaps: new Map<BuildOrderEntry, readonly BuildOrderEntry[]>([
-      [ANIMAL_FARM, [hunterHuts(1), hunterHuts(2), ANIMAL_FARM]],
+      [ANIMAL_FARM, [HUNTERS_ON_THE_OUTSKIRTS, ANIMAL_FARM]],
       [SECOND_ANIMAL_FARM, []],
       [SECOND_ANIMAL_FARM_WELL, []],
       [SECOND_BREWERY, [laterBrewery(2, SETTLERS_PER_FRANKISH_BREWERY)]],

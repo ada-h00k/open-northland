@@ -272,6 +272,20 @@ describe('the hunter of a hunters’ house', () => {
     expect(sim.workStatus(hunter)).toEqual({ kind: 'hunting', trailPct: 0 });
   });
 
+  it('keeps his own beat: two hunters of one house never set out for the same spot', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const pair = [0, 2].map((dx) => hunterAt(sim, HOUSE.hx + dx, HOUSE.hy, house));
+    let together = 0;
+    for (let i = 0; i < 3000; i++) {
+      sim.step();
+      const [mine, his] = pair.map((hunter) => sim.world.tryGet(hunter, GameTrail)?.spot ?? null);
+      if (mine !== null && mine === his) together++;
+    }
+    expect([...sim.world.query(GameSign)].length).toBeGreaterThan(4);
+    expect(together).toBe(0);
+  });
+
   it('is led to an animal by his signs, and hunts it', () => {
     const sim = hunterHouseSim(HOUSE_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);

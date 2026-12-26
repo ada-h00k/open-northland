@@ -9,6 +9,7 @@ import { MILITARY_MODE, stanceMode } from '../../../readviews/index.js';
 import { gameSignAtNode } from '../../../spatial/game-signs.js';
 import { hexNodeDistance } from '../../../spatial/metric.js';
 import { entityNode } from '../../../spatial/nodes.js';
+import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import {
   GAME_LEASH_NODES,
   openSpot,
@@ -26,6 +27,8 @@ const NEXT_SIGN_NEAREST_NODES = 12;
 const NEXT_SIGN_FARTHEST_NODES = 20;
 /** How far (map points) from a flag of his own, which stands in for the house, a hunter sets them. */
 const FLAG_TRAIL_NODES = 20;
+/** How far (map points) apart the hunters of one house work, while their ground leaves room. */
+const HUNTERS_APART_NODES = 24;
 
 /**
  * Send the hunter of a hunters' house with no prey and no body on his hands out to work for his next animal:
@@ -77,9 +80,26 @@ function trailSpot(plan: PlannerContext, house: Entity, held: NodeId | null): No
   const step = { center: here, near: NEXT_SIGN_NEAREST_NODES, far: NEXT_SIGN_FARTHEST_NODES };
   const onward = spotsIn(world, ctx, terrain, step, open);
   const near = onward.length > 0 ? onward : open;
-  const fresh = near.filter((node) => !gameSignAtNode(world, terrain.xOf(node), terrain.yOf(node)));
-  const drawn = fresh.length > 0 ? fresh : near;
+  const others = colleaguesSpots(plan, house);
+  const apart = (node: NodeId, nodes: number): boolean =>
+    others.every((spot) => hexNodeDistance(terrain, spot, node) >= nodes);
+  const fresh = near.filter(
+    (node) => apart(node, 1) && !gameSignAtNode(world, terrain.xOf(node), terrain.yOf(node)),
+  );
+  const alone = fresh.filter((node) => apart(node, HUNTERS_APART_NODES));
+  const drawn = alone.length > 0 ? alone : fresh.length > 0 ? fresh : near;
   return drawn[ctx.rng.int(Math.max(1, drawn.length))] ?? null;
+}
+
+/** Where the other hunters of `house` are working or on their way to. */
+function colleaguesSpots(plan: PlannerContext, house: Entity): NodeId[] {
+  const { world, entity } = plan;
+  const spots: NodeId[] = [];
+  for (const other of assignedWorkers(world, house)) {
+    const spot = other === entity ? null : (world.tryGet(other, GameTrail)?.spot ?? null);
+    if (spot !== null) spots.push(spot);
+  }
+  return spots;
 }
 
 /** The ring a hunter sets his signs in and the spots of its survey, null for a flag's ground, which has

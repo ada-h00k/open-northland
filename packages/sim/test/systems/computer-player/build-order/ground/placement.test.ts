@@ -142,8 +142,10 @@ describe('a hunters’ house on the outskirts', () => {
     const game = {
       good: GAME,
       tribes: [VIKING],
-      ticksPerAnimal: 1,
-      waitingPerHunter: 1,
+      signsPerAnimal: 1,
+      skillPct: 0,
+      signs: [],
+      grounds: [],
       hunterSharePct: [100],
     };
     // Not parsed again: the placement alone is asked for, and a mill keeps no game.
