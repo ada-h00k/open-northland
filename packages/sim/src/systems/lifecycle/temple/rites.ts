@@ -177,19 +177,19 @@ export function finishBurning(world: World, ctx: SystemContext, priest: Entity, 
   grantProfessionExperience(world, ctx, priest);
 }
 
-/** What keeps a priest who only gathers grace at rest in `temple`: a full pool, or no unit to burn. */
+/** What keeps a priest who only gathers grace at rest in `temple`: a pool that is full, or will be by the units
+ *  now burning, or no unit to burn. */
 export function graceHold(
   world: World,
-  ctx: ContentContext,
+  ctx: SystemContext,
   temple: Entity,
 ):
   | { readonly kind: 'graceFull' }
   | { readonly kind: 'noGraceOffering'; readonly goodType: number }
   | undefined {
   const rules = rulesOf(world, ctx, temple);
-  const player = ownerOf(world, temple);
-  if (rules === undefined || player === undefined) return undefined;
-  if ((seatGraceOf(world, player)?.amount ?? 0) >= rules.graceMax) return { kind: 'graceFull' };
+  if (rules === undefined) return undefined;
+  if (unitsToBurn(world, ctx, rules, temple) <= 0) return { kind: 'graceFull' };
   return { kind: 'noGraceOffering', goodType: rules.goodType };
 }
 

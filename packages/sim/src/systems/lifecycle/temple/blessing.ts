@@ -34,6 +34,7 @@ import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { carriesNeeds } from '../needs/drain-class.js';
 import { applyNeedUnits, NEED_SATED_THRESHOLD } from '../needs/scale.js';
 import { finishedTemples } from './finished.js';
+import { doesPriestTask } from './rites.js';
 
 // The priests' blessing. Our own rule (owner ruling), not the original's: a priest of a player's or a
 // computer player's temple takes its oil, walks to the soldiers around and heals a group at a time, a little
@@ -168,6 +169,8 @@ function spotsOfOtherPriests(
     for (const e of assignedWorkers(world, temple)) {
       if (e === priest || !isPriestJob(ctx.content, personJobOf(world, ctx.content, e))) continue;
       if ((world.tryGet(e, BlessingOil)?.hitpointsLeft ?? 0) <= 0) continue;
+      // One with oil left over from before his owner took the blessing off him walks for something else.
+      if (!doesPriestTask(world, e, temple, 'bless') && !blessesNow(world, e)) continue;
       const goal = world.tryGet(e, MoveGoal)?.cell;
       if (goal !== undefined) {
         const { x, y } = terrain.coordsOf(goal);
@@ -180,11 +183,13 @@ function spotsOfOtherPriests(
   return spots;
 }
 
+const blessesNow = (world: World, priest: Entity): boolean =>
+  world.tryGet(priest, CurrentAtomic)?.effect.kind === 'bless';
+
 /** Whether a priest with oil who walks nowhere is blessing: he kneels, or has just reached the men he will
  *  kneel among. */
 function kneels(world: World, priest: Entity): boolean {
-  const atomic = world.tryGet(priest, CurrentAtomic);
-  if (atomic !== undefined) return atomic.effect.kind === 'bless';
+  if (world.has(priest, CurrentAtomic)) return blessesNow(world, priest);
   return !world.has(priest, Resting) && !world.has(priest, IdleStand);
 }
 

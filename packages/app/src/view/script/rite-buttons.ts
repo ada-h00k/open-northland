@@ -24,17 +24,20 @@ export interface RiteButtonsDeps {
 const NO_BUTTONS: readonly OwnButton[] = [];
 const PERCENT = 100;
 
-/** The rites of `player`, and whether any priest of his gathers grace; null without a temple. */
+/** The rites of `player`, and whether he has priests of whom none gathers grace; null without a temple. */
 function seatRitesOf(
   content: Parameters<typeof templeRitesModel>[0],
   snapshot: WorldSnapshot,
   player: number,
-): { readonly model: TempleRitesModel; readonly gathering: boolean } | null {
+): { readonly model: TempleRitesModel; readonly nobodyGathers: boolean } | null {
   const models = entitiesWith(snapshot, 'TempleRites')
     .filter((ent) => ownerPlayerOf(ent) === player)
     .flatMap((ent) => templeRitesModel(content, snapshot, ent) ?? []);
   const [model] = models;
-  return model === undefined ? null : { model, gathering: models.some((each) => each.gatherers > 0) };
+  if (model === undefined) return null;
+  const nobodyGathers =
+    models.some((each) => each.priests > 0) && models.every((each) => each.gatherers === 0);
+  return { model, nobodyGathers };
 }
 
 /** What stands over a rite's picture: its clock while it works, else how far the grace covers it. */
@@ -56,7 +59,7 @@ export function riteButtons(deps: RiteButtonsDeps): () => readonly OwnButton[] {
       const held = seatRitesOf(content, snapshot, player);
       if (held === null) return NO_BUTTONS;
       const copy = messages().hud.buildingPanel.rites;
-      const { model, gathering } = held;
+      const { model, nobodyGathers } = held;
       const { graceMax, gracePerUnit } = model.rules;
       const store: ButtonStore = {
         icon: 'grace',
@@ -72,7 +75,7 @@ export function riteButtons(deps: RiteButtonsDeps): () => readonly OwnButton[] {
           `${copy.grace}: ${model.grace}/${graceMax}`,
           riteWords(rite.rite, model.rules, model.good),
           formatMessage(copy.cost, { step: systems.RITE_PEOPLE_STEP }),
-          payable || gathering ? '' : copy.nobodyGathersHint,
+          !payable && nobodyGathers ? copy.nobodyGathersHint : '',
         ];
         return {
           row: {

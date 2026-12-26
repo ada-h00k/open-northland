@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BlessingOil,
   Building,
+  Carrying,
   CurrentAtomic,
   DivineCare,
   Health,
@@ -29,6 +31,7 @@ import { poison } from '../../../../src/systems/conflict/poison.js';
 import { woundBearer } from '../../../../src/systems/equipment/index.js';
 import {
   goldenAgeTenths,
+  OIL_HITPOINTS,
   RITE_BURN_TICKS,
   riteCost,
 } from '../../../../src/systems/lifecycle/temple/index.js';
@@ -208,6 +211,38 @@ describe('planPriest - priests burn units for grace', () => {
         if (sim.world.tryGet(e, CurrentAtomic)?.effect.kind === 'burnForGrace') burnt.add(e);
     }
     expect([...burnt].sort((a, b) => a - b)).toEqual(gathering);
+  });
+
+  it("does not take a gatherer's walk, oil left on him or not, for a walk to the hurt", () => {
+    const firstBlessing = (oilLeft: number): number => {
+      const sim = fresh();
+      const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 0);
+      houseAt(sim, HEADQUARTERS_TYPE, 100, 60, 10);
+      setStockAmount(sim.world, temple, RITE_OIL, 5);
+      const blessing = personAt(sim, PRIEST, 60, { workplace: temple });
+      const gathering = personAt(sim, PRIEST, 62, { workplace: temple });
+      if (oilLeft > 0) sim.world.add(gathering, BlessingOil, { hitpointsLeft: oilLeft });
+      sim.step();
+      setTasks(sim, blessing, 'bless');
+      setTasks(sim, gathering, 'grace');
+      while (!sim.world.has(gathering, Carrying)) sim.step();
+      sim.world.mut(personAt(sim, SOLDIER, 64), Health).hitpoints = 1;
+      const hurtAt = sim.tick;
+      while (sim.world.tryGet(blessing, CurrentAtomic)?.effect.kind !== 'bless') sim.step();
+      return sim.tick - hurtAt;
+    };
+    expect(firstBlessing(OIL_HITPOINTS)).toBe(firstBlessing(0));
+  });
+
+  it('counts the units now burning into a full pool when it tells why another gatherer rests', () => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 5);
+    const priests = [60, 62].map((at) => personAt(sim, PRIEST, at, { workplace: temple }));
+    sim.step();
+    for (const e of priests) setTasks(sim, e, 'grace');
+    setGrace(sim, RITES.graceMax - RITES.gracePerUnit);
+    run(sim, 10);
+    expect(priests.map((e) => sim.workStatus(e)?.kind)).toContain('graceFull');
   });
 
   it.each([

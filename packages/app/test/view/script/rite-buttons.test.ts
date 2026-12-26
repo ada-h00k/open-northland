@@ -93,12 +93,12 @@ describe('riteButtons', () => {
     expect(sent).toEqual([{ kind: 'callRite', player: SEAT, rite: 'goldenAge' }]);
   });
 
-  it('says to have grace gathered only while no priest of the seat gathers it', () => {
+  it('says to have grace gathered only while the seat has priests and none gathers it', () => {
     const temples = [temple(TEMPLE, SEAT), temple(OTHER_TEMPLE, SEAT), temple(RIVAL_TEMPLE, RIVAL)];
     const blesses = { bless: true, grace: false };
     const hintWith = (...priests: ReturnType<typeof priest>[]) =>
       setup([...temples, ...priests]).of(OWN_BUTTONS.divineCare)?.row.hint;
-    expect(hintWith()).toContain(copy.nobodyGathersHint);
+    expect(hintWith()).not.toContain(copy.nobodyGathersHint);
     expect(hintWith(priest(4, TEMPLE, blesses), priest(5, RIVAL_TEMPLE))).toContain(copy.nobodyGathersHint);
     expect(hintWith(priest(4, TEMPLE, blesses), priest(5, OTHER_TEMPLE))).not.toContain(
       copy.nobodyGathersHint,

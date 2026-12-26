@@ -44,6 +44,7 @@ import { placePalisade } from '../../../../src/systems/palisades/index.js';
 import { mayFetchGoodFrom } from '../../../../src/systems/stores/index.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
+import { COIN_SHELF, RITE_COIN, RITES } from '../../../fixtures/content/rites.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { settlerAt } from '../../../fixtures/settler.js';
@@ -71,8 +72,9 @@ const TEMPLE_AT = { hx: 60, hy: 60 };
 /** A spot well inside the priests' search. */
 const NEAR = { hx: 85, hy: 60 } as const;
 
-/** {@link testContent} with a priest and a temple he, two colleagues and a carrier work in. */
-function templeContent(): ContentSet {
+/** {@link testContent} with a priest and a temple he, two colleagues and a carrier work in; `rites` gives its
+ *  nation rites. */
+function templeContent(rites = false): ContentSet {
   const base = testContent();
   return parseContentSet(
     withLooks({
@@ -86,7 +88,10 @@ function templeContent(): ContentSet {
                 { jobType: PRIEST, count: PRIESTS },
                 { jobType: CARRIER, count: 1 },
               ],
-              stock: [{ goodType: OIL, capacity: OIL_CAPACITY, input: false }],
+              stock: [
+                { goodType: OIL, capacity: OIL_CAPACITY, input: rites },
+                ...(rites ? [{ goodType: RITE_COIN, capacity: COIN_SHELF, input: true }] : []),
+              ],
             }
           : b.typeId === HEADQUARTERS_TYPE
             ? { ...b, canEnableDefenceMode: true, shelterCapacity: 1 }
@@ -96,6 +101,7 @@ function templeContent(): ContentSet {
         tribe.typeId === VIKING
           ? {
               ...tribe,
+              ...(rites ? { templeRites: RITES } : {}),
               atomicBindings: [
                 ...tribe.atomicBindings,
                 { jobType: PRIEST, atomicId: BLESS_ATOMIC, animation: BLESS_CLIP },
@@ -111,8 +117,8 @@ function templeContent(): ContentSet {
   );
 }
 
-function fresh(map: TerrainMap = grassNodeMap(160, 160)): Simulation {
-  const sim = new Simulation({ seed: 1, content: templeContent(), map });
+function fresh(map: TerrainMap = grassNodeMap(160, 160), content = templeContent()): Simulation {
+  const sim = new Simulation({ seed: 1, content, map });
   setNeedsEnabled(sim.world, false);
   return sim;
 }
@@ -190,8 +196,8 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
   });
 
   /** A priest at his blessing of one soldier, two clips in, and what he does from there. */
-  function kneeling() {
-    const sim = fresh();
+  function kneeling(content = templeContent()) {
+    const sim = fresh(undefined, content);
     const temple = templeWith(sim, 1);
     const priest = priestOf(sim, temple);
     const soldier = personAt(sim, SOLDIER, NEAR.hx, NEAR.hy);
@@ -231,8 +237,13 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     ],
     ['an alarm with a place for him', ({ sim }) => alarmedHouse(sim)],
     ['the loss of his temple', ({ sim, temple }) => sim.world.destroy(temple)],
+    [
+      'the end of that task',
+      ({ sim, priest }) =>
+        sim.enqueueSetup({ kind: 'setPriestTask', entity: priest, task: 'bless', order: 'off' }),
+    ],
   ])('rises from his knees at %s', (_, call) => {
-    const at = kneeling();
+    const at = kneeling(templeContent(true));
     call(at);
     let rose = false;
     const ticks = runUntil(at.sim, 10, () => {
