@@ -128,8 +128,8 @@ The pack's goods differ from the original's too:
   one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The Frank
   brewer brews beer from one water and one wheat, and every brewery stores wheat. Both smithies make the
   javelin from one wood and one iron, and only the Saracen smith has the rows to forge it; the throwing
-  axe is made the same way, and only the Viking smith forges it. Every tailor's workshop 2 (house type
-  19) makes the parchment from one leather, at the tunic's requirement, with action
+  axe is made the same way, and only the Viking smith forges it. Both tailor's workshops (house types 18
+  and 19) make the parchment from one leather, with no requirement, as the shoes, with action
   95 (`<nation>_sewer_produce_parchment`): the tunic's clip without its Religion event and its leave and
   enter house events, which no in-house program draws, so the tailor works unseen. The mint no
   longer strikes the food and stamina amulets; their goods stay defined. The amulets are struck with

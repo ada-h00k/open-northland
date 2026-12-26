@@ -331,7 +331,7 @@ export const deKnowledge = {
       purposeCart: 'Transportiert Waren über Land.',
       purposeShip: 'Bringt Waren und Leute übers Wasser.',
       purposeSiege:
-        'Beschießt Gebäude und Truppen aus der Ferne. Fasst 2 Mann: Zu zweit fährt es schneller, und einer fährt weiter, während der andere isst.',
+        'Beschießt Gebäude und Truppen aus der Ferne. Fasst {crew} Mann: Zu zweit fährt es schneller, und einer fährt weiter, während der andere isst.',
       numbers: 'Werte',
       cargo: 'Ladung',
       passengers: 'Passagiere',

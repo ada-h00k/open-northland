@@ -1,4 +1,4 @@
-import { messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeVehicle, KnowledgeVehicleClass } from '@open-northland/world-view/knowledge/model';
 import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
@@ -31,10 +31,10 @@ import {
 
 const copy = () => messages().knowledge.entry;
 
-function purposeOf(vehicleClass: KnowledgeVehicleClass): string {
+function purposeOf(vehicleClass: KnowledgeVehicleClass, crew: number): string {
   const text = copy().vehicle;
   if (vehicleClass === 'ship') return text.purposeShip;
-  return vehicleClass === 'siege' ? text.purposeSiege : text.purposeCart;
+  return vehicleClass === 'siege' ? formatMessage(text.purposeSiege, { crew }) : text.purposeCart;
 }
 
 function numbersBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): EntryBlock {
@@ -91,7 +91,12 @@ export function renderVehicle(context: KnowledgeContext, vehicle: KnowledgeVehic
       case 'status':
         return chipBlock(nationChip(context, { kind: 'vehicle', id: vehicle.id }));
       case 'purpose':
-        return { node: section(text.vehicle.purpose, paragraph(purposeOf(vehicle.vehicleClass))) };
+        return {
+          node: section(
+            text.vehicle.purpose,
+            paragraph(purposeOf(vehicle.vehicleClass, vehicle.passengerSlots)),
+          ),
+        };
       case 'numbers':
         return numbersBlock(context, vehicle);
       case 'build':

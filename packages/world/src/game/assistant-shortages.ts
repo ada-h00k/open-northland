@@ -233,6 +233,8 @@ interface ContentPools {
 }
 
 interface SwitchPool {
+  /** The switch's own goods, without the ones formed from them. */
+  readonly given: readonly number[];
   readonly goods: readonly number[];
   readonly slot: FilledSlot;
   /** A good only a soldier carries, throws or, for a battle draught, drinks, so the other groups lack none. */
@@ -274,6 +276,7 @@ function poolsOf(content: ContentSet): ContentPools {
         good.equip?.formedFrom?.some((pair) => pair.some((part) => GIVE_SWITCH_GOODS[id].includes(part))),
       );
       switches.set(id, {
+        given: goods.map((good) => good.typeId),
         goods: [...goods, ...formed].map((good) => good.typeId),
         slot: category,
         soldierOnly: equip?.soldierOnly === true || thrown || draught,
@@ -364,7 +367,8 @@ export interface GiveSwitchGear {
   /** The switches whose good he goes without though it would do something for him: he is in the switch's
    *  pool and has room for the good, the rule {@link assistantShortagesOf} counts by. */
   readonly lacks: readonly GiveSwitchId[];
-  /** The switches one of whose goods he carries. */
+  /** The switches one of whose own goods he carries: provisions are no food or mead here, though they stand in
+   *  for both and leave him lacking neither. */
   readonly holds: readonly GiveSwitchId[];
 }
 
@@ -381,9 +385,17 @@ export function giveSwitchGearOf(content: ContentSet, e: EntitySnapshot, job: nu
   const dressed = isAdult(e) && !isFemale(e);
   const lacks: GiveSwitchId[] = [];
   const holds: GiveSwitchId[] = [];
+  const carriesOf = (goods: readonly number[]): boolean =>
+    carried.some((good) => good !== undefined && goods.includes(good));
   for (const [id, pool] of pools.switches) {
-    if (carried.some((good) => good !== undefined && pool.goods.includes(good))) holds.push(id);
-    else if (dressed && job !== null && open[pool.slot] && takerGroupOf(pools, pool, job, weapon) !== null)
+    if (carriesOf(pool.given)) holds.push(id);
+    else if (
+      dressed &&
+      job !== null &&
+      open[pool.slot] &&
+      !carriesOf(pool.goods) &&
+      takerGroupOf(pools, pool, job, weapon) !== null
+    )
       lacks.push(id);
   }
   return { lacks, holds };

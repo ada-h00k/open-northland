@@ -133,6 +133,14 @@ describe('assistantShortagesOf', () => {
     for (const id of GIVE_SWITCH_IDS) expect(lacking(id), id).toHaveLength(shortages[id].lacking);
   });
 
+  it('takes provisions for no food or mead a man holds, though he lacks neither', () => {
+    const e = man(1, JOB_SOLDIER, { misc: [held(GOOD_PROVISIONS), null, null, null] });
+    const { lacks, holds } = giveSwitchGearOf(content, e, JOB_SOLDIER);
+    expect(holds).toEqual([]);
+    expect(lacks).not.toContain('giveFood');
+    expect(lacks).not.toContain('giveMead');
+  });
+
   it('names the weapons the men of the seat hold', () => {
     const snapshot = snapshotOf([
       man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) }),

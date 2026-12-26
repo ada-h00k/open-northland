@@ -84,6 +84,7 @@ function openWindow(
     selection: { ids: () => new Set(selected), version: () => 0 },
     onSelect,
     cue: () => undefined,
+    tooltip: { show: () => undefined, hide: () => undefined },
   });
   window.toggle();
   const list = plane.querySelector<HTMLElement>('.on-res-list');
@@ -224,7 +225,7 @@ describe('residents list', () => {
     expect(window?.figureSlots()).toHaveLength(VIEW_PX / ROW_PX);
   });
 
-  it('lists the goods the seat can come by or somebody carries, and filters by the picked one', () => {
+  it('lists the goods the seat can come by, and filters by the picked one', () => {
     const rows = people(4).map((row, at) => ({
       ...row,
       missing: at < 2 ? (['giveMead', 'giveSpice'] as const) : [],
@@ -234,7 +235,7 @@ describe('residents list', () => {
     const cell = [...document.querySelectorAll<HTMLElement>('.on-res-field')].at(-1);
     const options = (): string[] =>
       [...(cell?.querySelectorAll('.on-res-select-option') ?? [])].map((option) => option.textContent ?? '');
-    expect(options()).toEqual(['None chosen', 'Mead2', 'Poison0']); // spices are out of the seat's reach
+    expect(options()).toEqual(['None chosen', 'Mead2']); // spices and poison are out of the seat's reach
     cell?.querySelectorAll<HTMLButtonElement>('.on-res-select-option')[1]?.click();
     expect(shownNames(list)).toEqual(['Settler 0001', 'Settler 0002']);
     expect(cell?.querySelector('.on-res-select-btn-label')?.textContent).toBe('Mead');
@@ -246,8 +247,8 @@ describe('residents list', () => {
   it('lists the carriers of the picked good once the switch before the list is turned', () => {
     const rows = people(3).map((row, at) => ({
       ...row,
-      missing: at === 0 ? (['givePoison'] as const) : [],
-      carries: at === 1 ? (['givePoison', 'amulet_frost'] as const) : [],
+      missing: at === 0 ? (['giveMead'] as const) : [],
+      carries: at === 1 ? (['giveMead', 'givePoison', 'amulet_frost'] as const) : [],
     }));
     const { list } = openWindow(() => rows);
     const cell = [...document.querySelectorAll<HTMLElement>('.on-res-field')].at(-1);
@@ -255,13 +256,18 @@ describe('residents list', () => {
       ...(cell?.querySelectorAll<HTMLButtonElement>('.on-res-select-option') ?? []),
     ];
     const texts = (): (string | null)[] => options().map((option) => option.textContent);
-    expect(texts()).toEqual(['None chosen', 'Mead0', 'Poison1']); // nobody goes without a frost amulet
-    options()[2]?.click();
+    expect(texts()).toEqual(['None chosen', 'Mead1']);
+    options()[1]?.click();
     expect(shownNames(list)).toEqual(['Settler 0001']);
-    cell?.querySelectorAll<HTMLButtonElement>('.on-segmented button')[1]?.click();
+    const side = (at: number): void =>
+      cell?.querySelectorAll<HTMLButtonElement>('.on-segmented button')[at]?.click();
+    side(1);
     expect(shownNames(list)).toEqual(['Settler 0002']);
-    expect(texts()).toEqual(['None chosen', 'Mead0', 'Poison1', 'Amulet of Frost1']);
-    expect(document.querySelector('.on-res-summary')?.textContent).toContain('has item: Poison');
+    expect(texts()).toEqual(['None chosen', 'Mead1', 'Poison1', 'Amulet of Frost1']); // loot as well
+    expect(document.querySelector('.on-res-summary')?.textContent).toContain('has item: Mead');
+    options()[3]?.click();
+    side(0); // nobody goes without a frost amulet, so the pick ends
+    expect(shownNames(list)).toHaveLength(3);
   });
 
   it('offers the gear row under the lacks for the soldiers group only, and drops its picks with another group', () => {

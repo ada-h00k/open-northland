@@ -545,6 +545,7 @@ export const SETTLERS: ArticleGroup = {
                 'spento',
                 'Soldati che combattono corpo a corpo',
               ],
+              ['[[good:greek_fire|Fuoco greco]]', 'spento', 'Arcieri e balestrieri'],
               ['[[good:poison|Veleno]]', 'spento', 'Soldati'],
               [
                 'Amuleto: viandante, forza, difesa, precisione, vento',
@@ -645,7 +646,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Come gli estrattori spostano da soli la bandierina: [[article:work-flag|Bandierina di lavoro]].',
         },
         {
-          p: 'La finestra «Cittadini» mostra quanti coloni non hanno abitazione, lavoro, attrezzi, scarpe, pergamena, partner, figli o armi. L’elenco «Oggetto» lascia i coloni privi di una cosa scelta che sarebbe loro utile, per esempio idromele, una pozione o un amuleto.',
+          p: 'La finestra «Cittadini» mostra quanti coloni non hanno abitazione, lavoro, attrezzi, scarpe, pergamena, partner, figli o armi. L’elenco «Scegli un oggetto» mostra i coloni privi di una cosa scelta che sarebbe loro utile («Senza») o quelli che la portano con sé («Con»), per esempio idromele, una pozione o un amuleto.',
         },
       ],
       see: [

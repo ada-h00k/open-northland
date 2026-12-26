@@ -23,6 +23,7 @@ import { createFigureOverlay, type FigureHolder } from '@open-northland/ui/parts
 import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createSegmented } from '@open-northland/ui/parts/segmented';
 import { quietTextField } from '@open-northland/ui/parts/text-field';
+import { attachTipLayer, type TipChip } from '@open-northland/ui/parts/tip-layer';
 import { centralWindowPlacer, createHudWindow } from '@open-northland/ui/window';
 import { productSelectionLabel } from '../details-panel/model/settler-work.js';
 import { type FigureBox, type FigureSlot, NO_FIGURE_SLOTS } from '../figures/live-figures.js';
@@ -108,8 +109,8 @@ export interface ResidentsWindowDeps {
   readonly answersVersion?: () => number;
   /** The trades the "can become" filter offers, in picker order. */
   readonly trades: readonly CanBecomeOption[];
-  /** Whether the seat can come by the carried good at all: its nation makes it or it lies in store. The
-   *  item list adds the ones somebody carries. */
+  /** Whether the seat can come by the carried good at all: its nation makes it or it lies in store. The list
+   *  of the carriers adds the goods somebody carries. */
   readonly itemOffered: (id: ResidentItemId) => boolean;
   /** The unit controls' selection, which the rows light for; `version` moves with every change. */
   readonly selection: { readonly ids: () => ReadonlySet<number>; readonly version: () => number };
@@ -118,12 +119,13 @@ export interface ResidentsWindowDeps {
    *  window has already closed. */
   readonly onSelect: (ids: readonly number[], show: boolean) => void;
   readonly cue: (cue: UiCue) => void;
+  readonly tooltip: TipChip;
   /** Paints the goods a worker is set to make after its profession and each trade's good in the
    *  profession filters; absent shows the names alone. */
   readonly icons?: GoodIconPainter;
 }
 
-/** The residents window on the DOM plane: the search and the two profession filters, the group, lacks and
+/** The residents window on the DOM plane: the search, the two profession filters and the item filter, the group, lacks and
  *  soldiers' gear rows as one grid of chips, and the parchment list with sortable heads. */
 export interface ResidentsWindow extends ToolWindow {
   /** Once a frame: re-place an open window, relist on a new tick or selection. */
@@ -175,9 +177,10 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
   });
   window.element.classList.add('on-window--residents');
   window.body.classList.add('on-window__body--column');
+  const tips = attachTipLayer(window.element, deps.tooltip);
   let state: ResidentsWindowState = INITIAL_RESIDENTS_STATE;
 
-  // The search and the two profession filters.
+  // The search, the two profession filters and the item filter.
   const find = element('div', 'on-res-find');
   const search = element(
     'label',
@@ -227,7 +230,11 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
   // people who go without it and those who carry it.
   const itemSide = createSegmented<ItemSide>(ITEM_SIDES, copy.item.label, (side) => {
     deps.cue('confirm');
-    setFilters({ ...state.filters, itemHeld: side === 'held' });
+    const { item } = state.filters;
+    const itemHeld = side === 'held';
+    // Nobody goes without a good no switch hands out, so such a pick ends with the carriers' side.
+    const kept = itemHeld || item === null || itemMayLack(item) ? item : null;
+    setFilters({ ...state.filters, itemHeld, item: kept });
   });
   const itemSelect = selectField<ResidentItemId>(
     copy.item.label,
@@ -580,8 +587,8 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
   };
 
   let shownItems = '';
-  /** The item list: the goods the seat can come by, each with how many of the listed people go without or
-   *  carry it. The picked one stays listed, so the filter never clears itself under the player. */
+  /** The item list: the goods the seat can come by, for the carriers also those somebody carries, each with
+   *  how many of the listed people go without or carry it. The picked one stays listed, so the filter never clears itself under the player. */
   const showItems = (all: readonly ResidentRow[], counts: ReadonlyMap<ResidentItemId, number>): void => {
     const { item: picked, itemHeld } = state.filters;
     itemSide.update(copy.item.sides, itemHeld ? 'held' : 'lacking');
@@ -592,7 +599,8 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
         choices: ids
           .filter(
             (id) =>
-              id === picked || ((itemHeld || itemMayLack(id)) && (carried.has(id) || deps.itemOffered(id))),
+              id === picked ||
+              (itemHeld ? carried.has(id) || deps.itemOffered(id) : itemMayLack(id) && deps.itemOffered(id)),
           )
           .map((id) => ({
             id,
@@ -933,7 +941,11 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     toggle: () => (window.isOpen() ? window.close() : open()),
     close: window.close,
     refresh: () => {
-      if (!window.isOpen()) return;
+      if (!window.isOpen()) {
+        tips.hide(); // whichever way it closed
+        return;
+      }
+      tips.refresh();
       lastOpenTick = deps.tick();
       place();
       const now = performance.now();
@@ -983,6 +995,9 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
       attach();
     },
     onDismiss: window.onDismiss,
-    dispose: window.dispose,
+    dispose: () => {
+      tips.dispose();
+      window.dispose();
+    },
   };
 }

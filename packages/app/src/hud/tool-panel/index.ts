@@ -661,6 +661,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
               : giveRowShown(opts.assistant.madeBySeat(id), giveSwitchStock(id, stockOf)),
           selection: opts.residents.selection,
           onSelect: opts.residents.onSelect,
+          tooltip: opts.assistant.tooltip,
           ...(opts.residents.paintGood !== undefined ? { icons: opts.residents.paintGood } : {}),
           cue: ctx.cue,
         });

@@ -533,6 +533,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:balm_heal|Healing Balm]]', 'off', 'Civilians, Workers, Soldiers'],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
               ['[[good:potion_agility|Agility Potion]]', 'off', 'Soldiers who fight hand to hand'],
+              ['[[good:greek_fire|Greek Fire]]', 'off', 'Archers and Crossbowmen'],
               ['[[good:poison|Poison]]', 'off', 'Soldiers'],
               ['[[good:beer|Beer]]', 'off', 'Civilians, Workers (never Soldiers)'],
               [
@@ -630,7 +631,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'How Extractors move their own flag: [[article:work-flag|Work flag]].',
         },
         {
-          p: 'The "Subjects" window shows how many settlers lack a dwelling, a job, tools, shoes, parchment, a partner, children or weapons. The "Item" list leaves the settlers who go without one chosen thing they could use, such as mead, a potion or an amulet.',
+          p: 'The "Subjects" window shows how many settlers lack a dwelling, a job, tools, shoes, parchment, a partner, children or weapons. The "Choose an item" list shows the settlers who go without a chosen thing they could use ("Without") or those who carry it ("Has"), such as mead, a potion or an amulet.',
         },
       ],
       see: [

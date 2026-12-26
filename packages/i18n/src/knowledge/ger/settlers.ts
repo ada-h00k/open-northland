@@ -536,6 +536,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:balm_heal|Heilbalsam]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:potion_agility|Trank der Gewandtheit]]', 'aus', 'Soldaten im Nahkampf'],
+              ['[[good:greek_fire|Griechisches Feuer]]', 'aus', 'Bogen- und Armbrustschützen'],
               ['[[good:poison|Gift]]', 'aus', 'Soldaten'],
               ['[[good:beer|Bier]]', 'aus', 'Zivilisten, Arbeiter (Soldaten nie)'],
               [
@@ -633,7 +634,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Wie Abbauer ihre Fahne selbst versetzen: [[article:work-flag|Arbeitsfahne]].',
         },
         {
-          p: 'Das Fenster „Untertanen“ zeigt, wie vielen Siedlern ein Wohnhaus, Arbeit, Werkzeug, Schuhe, Pergament, ein Partner, Kinder oder Waffen fehlen. Die Liste „Gegenstand“ zeigt nur Siedler, denen ein gewählter, für sie nützlicher Gegenstand fehlt, etwa Met, ein Trank oder ein Amulett.',
+          p: 'Das Fenster „Untertanen“ zeigt, wie vielen Siedlern ein Wohnhaus, Arbeit, Werkzeug, Schuhe, Pergament, ein Partner, Kinder oder Waffen fehlen. Die Liste „Gegenstand wählen“ zeigt Siedler, denen ein gewählter, für sie nützlicher Gegenstand fehlt („Ohne“), oder die, die ihn bei sich tragen („Mit“), etwa Met, einen Trank oder ein Amulett.',
         },
       ],
       see: [

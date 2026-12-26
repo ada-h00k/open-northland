@@ -122,8 +122,8 @@ export interface AssistantSource {
   /** Whether the watched seat's nation makes the switch's good; one that does not sees the row only
    *  while it holds some. */
   readonly madeBySeat: (id: GiveSwitchId) => boolean;
-  /** Whether the watched seat's nation makes the weapon or armour good or one of its men holds it; a line
-   *  shows any other only while the stores hold some. */
+  /** Whether the watched seat's nation makes the weapon or armour good, or one of its men holds the weapon; a
+   *  line shows any other only while the stores hold some. */
   readonly gearKnown: (goodType: number) => boolean;
   readonly access: () => AssistantAccess;
   readonly tooltip: TipChip;

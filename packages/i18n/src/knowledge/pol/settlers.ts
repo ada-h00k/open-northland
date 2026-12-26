@@ -526,6 +526,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:potion_agility|Mikstura Zwinności]]', 'wyłączony', 'Żołnierze walczący wręcz'],
+              ['[[good:greek_fire|Ogień Grecki]]', 'wyłączony', 'Łucznicy i Kusznicy'],
               ['[[good:poison|Trucizna]]', 'wyłączony', 'Żołnierze'],
               ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
               [
@@ -620,7 +621,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Jak Zbieracze sami przenoszą flagę: [[article:work-flag|Flaga robocza]].',
         },
         {
-          p: 'Okno "Poddani" pokazuje, ilu osadnikom brakuje domu, pracy, narzędzi, butów, pergaminu, pary, dzieci lub broni. Lista "Przedmiotu" zostawia osadników bez wybranej rzeczy, która by się im przydała, na przykład miodu pitnego, mikstury lub amuletu.',
+          p: 'Okno "Poddani" pokazuje, ilu osadnikom brakuje domu, pracy, narzędzi, butów, pergaminu, pary, dzieci lub broni. Lista "Wybierz przedmiot" pokazuje osadników, którym brakuje wybranej, przydatnej im rzeczy ("Bez"), albo tych, którzy mają ją przy sobie ("Ma"), na przykład miód pitny, miksturę lub amulet.',
         },
       ],
       see: [
