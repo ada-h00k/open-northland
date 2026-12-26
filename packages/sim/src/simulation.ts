@@ -124,6 +124,7 @@ import {
 import { BattleFront, holdsGround } from './systems/conflict/battle-alert.js';
 import type { MapContext, System, SystemContext } from './systems/context.js';
 import { battleDraughtGoods, draughtWeaponGoods } from './systems/equipment/battle-draught.js';
+import { nationLine } from './systems/equipment/nation-line.js';
 import type { PlacementProbe } from './systems/footprint/index.js';
 import {
   type ConstructionPlot,
@@ -770,10 +771,12 @@ export class Simulation {
   }
 
   /** The weapon order of `player`'s `intent` class as a detached copy: every weapon good of the class,
-   *  strongest first while the seat has not set one. */
+   *  strongest first and another nation's last while the seat has not set one. */
   assistantWeaponOrder(player: number, intent: AssistantArmingIntent): readonly number[] {
     const order = assistantWeaponOrder(this.world, player, intent);
-    return [...(order ?? weaponGoodsByStrength(this.content, INTENT_WEAPON_CLASS[intent]))];
+    if (order !== undefined) return [...order];
+    const byStrength = weaponGoodsByStrength(this.content, INTENT_WEAPON_CLASS[intent]);
+    return [...nationLine(this.world, this.content, player, byStrength)];
   }
 
   /** The weapon line of each battle draught of the content for `player`, as detached copies: the default
@@ -783,7 +786,10 @@ export class Simulation {
       const line = assistantDraughtOrder(this.world, player, goodType);
       return {
         goodType,
-        order: [...(line?.order ?? draughtWeaponGoods(this.content, goodType))],
+        order: [
+          ...(line?.order ??
+            nationLine(this.world, this.content, player, draughtWeaponGoods(this.content, goodType))),
+        ],
         off: [...(line?.off ?? [])],
       };
     });

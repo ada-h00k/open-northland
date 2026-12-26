@@ -7,9 +7,11 @@ import {
   counterFromFace,
   gearMoved,
   giveRowShown,
+  offeredLine,
   PressHold,
   trainingNotes,
   UNLIMITED_FACE,
+  wholeLine,
 } from '../../../../src/hud/dom/assistant-window/model.js';
 import { assistantBookingsOf } from '../../../../src/view/assistant/bookings.js';
 
@@ -127,6 +129,21 @@ describe('giveRowShown', () => {
   it('offers it to another nation only while that seat holds the good', () => {
     expect(giveRowShown(false, 0)).toBe(false);
     expect(giveRowShown(false, 1)).toBe(true);
+  });
+});
+
+describe('a weapon line with a weapon the seat has none of', () => {
+  const [BOW_LONG, BOW_SHORT, CROSSBOW] = [1, 2, 3] as const;
+  const whole = { order: [BOW_LONG, BOW_SHORT, CROSSBOW], off: [CROSSBOW] };
+
+  it('leaves the weapon off the strip and keeps it last, as it was, through a change of the rest', () => {
+    const shown = offeredLine(whole, (good) => good !== CROSSBOW);
+    expect(shown).toEqual({ order: [BOW_LONG, BOW_SHORT], off: [] });
+    expect(wholeLine(gearMoved(shown, BOW_SHORT, 0), whole)).toEqual({
+      order: [BOW_SHORT, BOW_LONG, CROSSBOW],
+      off: [CROSSBOW],
+    });
+    expect(offeredLine(whole, () => true)).toEqual(whole);
   });
 });
 

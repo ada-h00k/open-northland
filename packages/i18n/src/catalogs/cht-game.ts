@@ -1831,7 +1831,7 @@ export const chtGame = {
         },
         givePoison: {
           label: '毒藥',
-          tip: '所選群體會去倉庫領取毒藥。攜帶者的每次攻擊和每支箭都會讓被傷者中毒。',
+          tip: '每位沒有毒藥的士兵都會去倉庫領取，依下方的武器順序。攜帶者的每次攻擊和每支箭都會讓被傷者中毒。',
         },
         giveHealingBalm: {
           label: '治療藥膏',

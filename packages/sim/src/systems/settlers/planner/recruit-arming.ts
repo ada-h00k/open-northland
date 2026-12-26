@@ -27,6 +27,7 @@ import type { SpatialGate } from '../../../nav/node-circle.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { pileUnderEnemyTowers } from '../../conflict/tower-reach.js';
 import type { SystemContext } from '../../context.js';
+import { nationLine } from '../../equipment/nation-line.js';
 import { buildingBlockedCells } from '../../footprint/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { moveAnchor } from '../../orders/combat.js';
@@ -191,8 +192,8 @@ function unvetoedPreference(
 }
 
 /**
- * The want a class booking shops for: the intent's unvetoed goods in the seat's weapon order, strongest
- * first without one (the content-wide default the assistant window shows).
+ * The want a class booking shops for: the intent's unvetoed goods in the seat's weapon order, without one
+ * the default the assistant window shows ({@link nationLine}).
  */
 function classRecruitWant(
   search: ArmingSearch,
@@ -205,7 +206,7 @@ function classRecruitWant(
   const preference = armingGoodPreference(ctx.content, tribe, intent, vetoed);
   const order =
     assistantWeaponOrder(world, owner, intent) ??
-    weaponGoodsByStrength(ctx.content, INTENT_WEAPON_CLASS[intent]);
+    nationLine(world, ctx.content, owner, weaponGoodsByStrength(ctx.content, INTENT_WEAPON_CLASS[intent]));
   return inSeatOrder(preference, order);
 }
 

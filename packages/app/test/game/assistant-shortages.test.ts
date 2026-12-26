@@ -21,7 +21,11 @@ import {
 } from '@open-northland/content/catalog/jobs';
 import type { EntitySnapshot } from '@open-northland/sim';
 import { GIVE_SWITCH_IDS, type GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
-import { assistantShortagesOf, giveSwitchGearOf } from '@open-northland/world/game/assistant-shortages';
+import {
+  assistantShortagesOf,
+  giveSwitchGearOf,
+  heldWeaponsOf,
+} from '@open-northland/world/game/assistant-shortages';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import { describe, expect, it } from 'vitest';
 import { createSceneSim } from '../../src/scenes/index.js';
@@ -84,6 +88,7 @@ describe('assistantShortagesOf', () => {
     const soldiersAlone = { lacking: 2, byGroup: { civilians: 0, workers: 0, soldiers: 2 } };
     expect(shortages.giveBerserkerBrew).toEqual(soldiersAlone);
     expect(shortages.giveAgility).toEqual(soldiersAlone);
+    expect(shortages.givePoison).toEqual(soldiersAlone);
     expect(shortages.giveGreekFire.lacking).toBe(0); // no use without a bow
     // No soldier is sent for beer: a soldier's company bar does not fall.
     expect(shortages.giveBeer).toEqual({ lacking: 3, byGroup: { civilians: 1, workers: 2, soldiers: 0 } });
@@ -126,6 +131,16 @@ describe('assistantShortagesOf', () => {
     // The residents window lists by the men, the assistant counts by the tallies.
     const shortages = assistantShortagesOf(snapshotOf(men), content, HUMAN_PLAYER);
     for (const id of GIVE_SWITCH_IDS) expect(lacking(id), id).toHaveLength(shortages[id].lacking);
+  });
+
+  it('names the weapons the men of the seat hold', () => {
+    const snapshot = snapshotOf([
+      man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) }),
+      man(2, JOB_SOLDIER),
+      man(3, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT) }, {}, RIVAL_PLAYER),
+    ]);
+    expect([...heldWeaponsOf(snapshot, HUMAN_PLAYER)]).toEqual([GOOD_BOW_LONG]);
+    expect(heldWeaponsOf(snapshot, null).size).toBe(0);
   });
 
   it('counts for each thrown good only the soldiers who fight with a sword or a spear', () => {

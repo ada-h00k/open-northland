@@ -1899,7 +1899,7 @@ export const plGame = {
         },
         givePoison: {
           label: 'Trucizna',
-          tip: 'Wybrane grupy biorą Truciznę z magazynu. Każdy cios i każda strzała noszącego zatruwa trafionego.',
+          tip: 'Każdy żołnierz bez Trucizny pójdzie po nią do magazynu, w kolejności broni poniżej. Każdy cios i każda strzała noszącego zatruwa trafionego.',
         },
         giveHealingBalm: {
           label: 'Balsam Leczniczy',

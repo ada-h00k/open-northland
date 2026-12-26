@@ -533,6 +533,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:balm_heal|Healing Balm]]', 'off', 'Civilians, Workers, Soldiers'],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
               ['[[good:potion_agility|Agility Potion]]', 'off', 'Soldiers who fight hand to hand'],
+              ['[[good:poison|Poison]]', 'off', 'Soldiers'],
               ['[[good:beer|Beer]]', 'off', 'Civilians, Workers (never Soldiers)'],
               [
                 "Amulet: Wanderer's, Strength, Defence, Precision, Wind",
@@ -612,7 +613,8 @@ export const SETTLERS: ArticleGroup = {
             "With Food on, a soldier without it takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, so the two turn at once into [[good:provisions|Provisions]] in his bag. A soldier with Provisions or a Wanderer's Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.",
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
-            "The Assistant hands [[good:potion_berserker|Berserker's Brew]] and the [[good:potion_agility|Agility Potion]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
+            "The Assistant hands [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Agility Potion]], [[good:greek_fire|Greek Fire]] and [[good:poison|Poison]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
+            'A weapon your nation does not make, such as a looted [[good:crossbow|Crossbow]], shows in the weapon lines only once you have one, and stands last.',
           ],
         },
         {
@@ -749,7 +751,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Poison',
         },
         {
-          p: "[[good:poison|Poison]] is a vial carried in the bag, good for {{poison.uses}} poisoned blows. Every blow and every arrow that wounds a person or an animal leaves poison in it: the victim loses {{poison.pct}}% of that blow's damage again over {{poison.seconds}} s. Further blows add their poison and spread all of it over {{poison.seconds}} s again. That is less than the [[good:amulet_strength|Amulet of Strength]] gives and it comes late, and poison a killed victim had not yet taken is lost. Poison can kill. An arrow takes its poison when it is shot, so a miss wastes it. Poison does nothing to buildings, palisades and vehicles. Only the Egyptians make it: their [[job:druid|Druid]] brews one in the [[building:work_druid_01|Alchemist's Hut 2]] from {{poison.water}} [[good:water|Water]], {{poison.mushroom}} [[good:mushroom|Mushrooms]], {{poison.herb}} [[good:herb|Herbs]] and {{poison.crockery}} [[good:crockery|Crockery]]. Every nation can store and carry Poison it has got hold of. The Poison switch of the Assistant sends the chosen groups for it; a nation that does not make it sees the switch once it has one in its stores.",
+          p: "[[good:poison|Poison]] is a vial carried in the bag, good for {{poison.uses}} poisoned blows. Every blow and every arrow that wounds a person or an animal leaves poison in it: the victim loses {{poison.pct}}% of that blow's damage again over {{poison.seconds}} s. Further blows add their poison and spread all of it over {{poison.seconds}} s again. That is less than the [[good:amulet_strength|Amulet of Strength]] gives and it comes late, and poison a killed victim had not yet taken is lost. Poison can kill. An arrow takes its poison when it is shot, so a miss wastes it. Poison does nothing to buildings, palisades and vehicles. Only the Egyptians make it: their [[job:druid|Druid]] brews one in the [[building:work_druid_01|Alchemist's Hut 2]] from {{poison.water}} [[good:water|Water]], {{poison.mushroom}} [[good:mushroom|Mushrooms]], {{poison.herb}} [[good:herb|Herbs]] and {{poison.crockery}} [[good:crockery|Crockery]]. Every nation can store and carry Poison it has got hold of. The Poison switch of the Assistant sends the soldiers for it in the order of their weapons; a nation that does not make it sees the switch once it has one in its stores.",
         },
         {
           h: 'Several at once',

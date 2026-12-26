@@ -206,6 +206,18 @@ export function gearTalliesOf(snapshot: WorldSnapshot): GearTallies {
   return indexesOf(snapshot).get(GEAR_TALLIES);
 }
 
+/** The weapon goods the soldiers of `seat` hold. Read off the tallies, which list every soldier: his tool
+ *  slot stays open. */
+export function heldWeaponsOf(snapshot: WorldSnapshot, seat: number | null): ReadonlySet<number> {
+  const held = new Set<number>();
+  if (seat === null) return held;
+  for (const key of gearTalliesOf(snapshot).get(seat)?.open.keys() ?? []) {
+    const weapon = weaponOfKey(key);
+    if (weapon !== undefined) held.add(weapon);
+  }
+  return held;
+}
+
 /** The jobs of a switch's pools, with the slot each wearable fills. Memoized per content. */
 interface ContentPools {
   /** The group each dressed trade takes carried goods as; a hero, who keeps the arms its job carries, has

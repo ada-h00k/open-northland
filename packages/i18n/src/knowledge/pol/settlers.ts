@@ -526,6 +526,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:potion_agility|Mikstura Zwinności]]', 'wyłączony', 'Żołnierze walczący wręcz'],
+              ['[[good:poison|Trucizna]]', 'wyłączony', 'Żołnierze'],
               ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
               [
                 'Amulet: Wędrowca, Siły, Obrony, Precyzji, Wiatru',
@@ -602,7 +603,8 @@ export const SETTLERS: ArticleGroup = {
             'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny albo Przyprawy, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
-            '[[good:potion_berserker|Wywar Berserkera]] i [[good:potion_agility|Miksturę Zwinności]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
+            '[[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Miksturę Zwinności]], [[good:greek_fire|Ogień Grecki]] i [[good:poison|Truciznę]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
+            'Broń, której twoja nacja nie wytwarza, na przykład zdobyczna [[good:crossbow|Kusza]], pojawia się w kolejkach broni dopiero, gdy ją masz, i staje na końcu.',
           ],
         },
         {
@@ -739,7 +741,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Trucizna',
         },
         {
-          p: '[[good:poison|Trucizna]] to fiolka noszona w torbie, która starcza na {{poison.uses}} zatrutych ciosów. Każdy cios i każda strzała, które zraniły człowieka albo zwierzę, zostawia w nim truciznę: {{poison.pct}}% obrażeń tego ciosu trafiony traci jeszcze raz w ciągu {{poison.seconds}} s. Kolejne ciosy dokładają truciznę i rozkładają całą od nowa na {{poison.seconds}} s. To mniej niż daje [[good:amulet_strength|Amulet Siły]] i przychodzi z opóźnieniem, a trucizna, której zabity nie zdążył przyjąć, przepada. Od trucizny można umrzeć. Strzała bierze truciznę przy wystrzale, więc pudło ją marnuje. Budynków, palisad i pojazdów trucizna się nie ima. Wytwarzają ją tylko Egipcjanie: ich [[job:druid|Druid]] warzy jedną w [[building:work_druid_01|Chatce alchemika (poziom 2)]] z {{poison.water}} [[good:water|Wody]], {{poison.mushroom}} [[good:mushroom|Grzybów]], {{poison.herb}} [[good:herb|Ziół]] i {{poison.crockery}} [[good:crockery|Naczyń]]. Każda nacja może magazynować i nosić Truciznę, którą zdobyła. Przełącznik Trucizna u Asystenta wysyła po nią wybrane grupy; nacja, która jej nie wytwarza, widzi go, gdy ma choć jedną w magazynach.',
+          p: '[[good:poison|Trucizna]] to fiolka noszona w torbie, która starcza na {{poison.uses}} zatrutych ciosów. Każdy cios i każda strzała, które zraniły człowieka albo zwierzę, zostawia w nim truciznę: {{poison.pct}}% obrażeń tego ciosu trafiony traci jeszcze raz w ciągu {{poison.seconds}} s. Kolejne ciosy dokładają truciznę i rozkładają całą od nowa na {{poison.seconds}} s. To mniej niż daje [[good:amulet_strength|Amulet Siły]] i przychodzi z opóźnieniem, a trucizna, której zabity nie zdążył przyjąć, przepada. Od trucizny można umrzeć. Strzała bierze truciznę przy wystrzale, więc pudło ją marnuje. Budynków, palisad i pojazdów trucizna się nie ima. Wytwarzają ją tylko Egipcjanie: ich [[job:druid|Druid]] warzy jedną w [[building:work_druid_01|Chatce alchemika (poziom 2)]] z {{poison.water}} [[good:water|Wody]], {{poison.mushroom}} [[good:mushroom|Grzybów]], {{poison.herb}} [[good:herb|Ziół]] i {{poison.crockery}} [[good:crockery|Naczyń]]. Każda nacja może magazynować i nosić Truciznę, którą zdobyła. Przełącznik Trucizna u Asystenta wysyła po nią żołnierzy w kolejności ich broni; nacja, która jej nie wytwarza, widzi go, gdy ma choć jedną w magazynach.',
         },
         {
           h: 'Kilka naraz',

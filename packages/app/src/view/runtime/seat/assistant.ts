@@ -1,12 +1,12 @@
 import type { PlayerCommand } from '@open-northland/sim';
-import { assistantShortagesOf } from '@open-northland/world/game/assistant-shortages';
+import { assistantShortagesOf, heldWeaponsOf } from '@open-northland/world/game/assistant-shortages';
 import { seatHomeTribeOf } from '@open-northland/world/game/snapshot/index';
 import type { SessionHost } from '@open-northland/world/session/index';
 import type { AssistantSource } from '../../../hud/dom/assistant-window/index.js';
 import { seatBookingsOf } from '../../assistant/bookings.js';
 import { assistantCountersSeam } from '../../assistant/counters.js';
 import { assistantArmorSeam, assistantDraughtSeam, assistantWeaponSeam } from '../../assistant/gear-lines.js';
-import { assistantGrantsSeam, giveSwitchMadeBy } from '../../assistant/grants.js';
+import { assistantGrantsSeam, giveSwitchMadeBy, goodsMadeBy } from '../../assistant/grants.js';
 import { memoBySnapshot } from '../../projections/index.js';
 import type { LocalSeat } from './local-seat.js';
 
@@ -30,6 +30,12 @@ export function createSeatAssistant(
     (snapshot) => seatBookingsOf(snapshot, viewer.seat()),
     () => viewer.version(),
   );
+  const nations = (): readonly number[] => buildTribes(seat.viewerPlayer());
+  const madeHere = goodsMadeBy(host.content, nations);
+  const weaponsHeld = memoBySnapshot(
+    (snapshot) => heldWeaponsOf(snapshot, viewer.seat()),
+    () => viewer.version(),
+  );
   const draughts = assistantDraughtSeam(host, host.content, viewer.seat, submit, writable);
   return {
     counters: assistantCountersSeam(host, viewer.seat, submit, writable),
@@ -48,7 +54,8 @@ export function createSeatAssistant(
     bookings: () => bookingsFor(host.snapshot()),
     shortages: () =>
       assistantShortagesOf(host.snapshot(), host.content, viewer.seat(), (id) => draughts.read(id).off),
-    madeBySeat: giveSwitchMadeBy(host.content, () => buildTribes(seat.viewerPlayer())),
+    madeBySeat: giveSwitchMadeBy(host.content, nations),
+    gearKnown: (goodType) => madeHere([goodType]) || weaponsHeld(host.snapshot()).has(goodType),
     access: () => (viewer.seat() === null ? 'noSeat' : seat.readOnly() ? 'watching' : 'control'),
     tooltip,
     paintGood,

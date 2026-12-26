@@ -12,10 +12,11 @@ const BOW = 71;
 const SWORD_WEAPON = 70;
 const BOW_WEAPON = 71;
 const ARROW = 1;
-/** A rage draught, an agility draught and a burning-shots good this suite appends. */
+/** A rage draught, an agility draught, a burning-shots good and a poison this suite appends. */
 const RAGE = 72;
 const AGILITY = 73;
 const FIRE = 74;
+const POISON = 75;
 const DAMAGE = 40;
 const USES = 2;
 
@@ -58,6 +59,7 @@ function lineContent() {
         }),
         misc(AGILITY, { agility: { seconds: 10, dodgeChancePct: 50, hasteSeconds: 5, walkPacePct: 130 } }),
         misc(FIRE, { burningShots: true }),
+        misc(POISON, { poisonOnHit: { damagePct: 50, seconds: 5 } }),
       ],
       weapons: [
         ...base.weapons,
@@ -68,9 +70,10 @@ function lineContent() {
   );
 }
 
-it('lists the weapons a battle draught works for: a rage and an agility the melee ones, burning shots those that shoot', () => {
+it('lists the weapons a battle draught works for: a rage and an agility the melee ones, burning shots those that shoot, a poison all', () => {
   const content = lineContent();
   expect(draughtWeaponGoods(content, RAGE)).toEqual([SWORD]);
   expect(draughtWeaponGoods(content, AGILITY)).toEqual([SWORD]);
   expect(draughtWeaponGoods(content, FIRE)).toEqual([BOW]);
+  expect(draughtWeaponGoods(content, POISON)).toEqual([SWORD, BOW]);
 });

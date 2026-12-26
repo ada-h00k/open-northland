@@ -1945,7 +1945,7 @@ export const itGame = {
         },
         givePoison: {
           label: 'Veleno',
-          tip: 'I gruppi scelti prelevano il Veleno dal magazzino. Ogni colpo e ogni freccia di chi lo porta avvelena chi viene ferito.',
+          tip: 'Ogni soldato senza Veleno lo preleva dal magazzino, nell’ordine delle armi qui sotto. Ogni colpo e ogni freccia di chi lo porta avvelena chi viene ferito.',
         },
         giveHealingBalm: {
           label: 'Balsamo curativo',

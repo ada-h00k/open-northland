@@ -9,6 +9,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
+import { nationLine } from '../../equipment/nation-line.js';
 import { heldWeaponGood, weaponGoodsByStrength } from '../../readviews/index.js';
 import { INTENT_WEAPON_CLASS } from '../../settlers/atomics/effects/goods/weapon-class.js';
 import { armingGoodPreference } from '../../settlers/planner/recruit-arming.js';
@@ -196,7 +197,9 @@ export function weaponOrderChanges(
       wantShortFirst = shortKindFirst(isShortFirst, lack, kinds);
     }
     if (wantShortFirst !== isShortFirst) {
-      changes.push({ intent, order: wantShortFirst ? [...short, ...long] : byStrength });
+      const line = nationLine(world, ctx.content, player, byStrength);
+      const rest = line.filter((good) => !short.includes(good));
+      changes.push({ intent, order: wantShortFirst ? [...short, ...rest] : line });
     }
   }
   return changes;

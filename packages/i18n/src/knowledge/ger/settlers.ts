@@ -536,6 +536,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:balm_heal|Heilbalsam]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:potion_agility|Trank der Gewandtheit]]', 'aus', 'Soldaten im Nahkampf'],
+              ['[[good:poison|Gift]]', 'aus', 'Soldaten'],
               ['[[good:beer|Bier]]', 'aus', 'Zivilisten, Arbeiter (Soldaten nie)'],
               [
                 'Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
@@ -615,7 +616,8 @@ export const SETTLERS: ArticleGroup = {
             'Ist Nahrung eingeschaltet, holt sich ein Soldat ohne Nahrung [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met oder Gewürze holt, sodass beides in seinem Gepäck sofort zu [[good:provisions|Proviant]] wird. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Nahrung noch Met noch Gewürze, einer mit einem Nahrungstrank keine Nahrung.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
             'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
-            '[[good:potion_berserker|Berserkertrank]] und [[good:potion_agility|Trank der Gewandtheit]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
+            '[[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank der Gewandtheit]], [[good:greek_fire|Griechisches Feuer]] und [[good:poison|Gift]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
+            'Eine Waffe, die dein Volk nicht herstellt, etwa eine erbeutete [[good:crossbow|Armbrust]], erscheint in den Waffenreihen erst, wenn du eine hast, und steht dann am Ende.',
           ],
         },
         {
@@ -752,7 +754,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Gift',
         },
         {
-          p: '[[good:poison|Gift]] ist ein Fläschchen in der Tasche, das für {{poison.uses}} vergiftete Hiebe reicht. Jeder Hieb und jeder Pfeil, der einen Menschen oder ein Tier verwundet, hinterlässt Gift: Der Getroffene verliert {{poison.pct}}% des Schadens dieses Hiebs noch einmal über {{poison.seconds}} s. Weitere Hiebe legen ihr Gift dazu und verteilen alles erneut auf {{poison.seconds}} s. Das ist weniger, als das [[good:amulet_strength|Stärkeamulett]] gibt, und es kommt verzögert; Gift, das ein Getöteter noch nicht aufgenommen hatte, verfällt. An Gift kann man sterben. Ein Pfeil nimmt sein Gift beim Abschuss, ein Fehlschuss verschwendet es also. Gebäuden, Palisaden und Fahrzeugen schadet Gift nicht. Nur die Ägypter stellen es her: Ihr [[job:druid|Druide]] braut eines in der [[building:work_druid_01|Alchemistenhütte (Stufe 2)]] aus {{poison.water}} [[good:water|Wasser]], {{poison.mushroom}} [[good:mushroom|Pilzen]], {{poison.herb}} [[good:herb|Kräutern]] und {{poison.crockery}} [[good:crockery|Geschirr]]. Jedes Volk kann Gift lagern und tragen, das es erbeutet hat. Der Schalter Gift des Assistenten schickt die gewählten Gruppen danach; ein Volk, das es nicht herstellt, sieht den Schalter, sobald es eines im Lager hat.',
+          p: '[[good:poison|Gift]] ist ein Fläschchen in der Tasche, das für {{poison.uses}} vergiftete Hiebe reicht. Jeder Hieb und jeder Pfeil, der einen Menschen oder ein Tier verwundet, hinterlässt Gift: Der Getroffene verliert {{poison.pct}}% des Schadens dieses Hiebs noch einmal über {{poison.seconds}} s. Weitere Hiebe legen ihr Gift dazu und verteilen alles erneut auf {{poison.seconds}} s. Das ist weniger, als das [[good:amulet_strength|Stärkeamulett]] gibt, und es kommt verzögert; Gift, das ein Getöteter noch nicht aufgenommen hatte, verfällt. An Gift kann man sterben. Ein Pfeil nimmt sein Gift beim Abschuss, ein Fehlschuss verschwendet es also. Gebäuden, Palisaden und Fahrzeugen schadet Gift nicht. Nur die Ägypter stellen es her: Ihr [[job:druid|Druide]] braut eines in der [[building:work_druid_01|Alchemistenhütte (Stufe 2)]] aus {{poison.water}} [[good:water|Wasser]], {{poison.mushroom}} [[good:mushroom|Pilzen]], {{poison.herb}} [[good:herb|Kräutern]] und {{poison.crockery}} [[good:crockery|Geschirr]]. Jedes Volk kann Gift lagern und tragen, das es erbeutet hat. Der Schalter Gift des Assistenten schickt die Soldaten in der Reihenfolge ihrer Waffen danach; ein Volk, das es nicht herstellt, sieht den Schalter, sobald es eines im Lager hat.',
         },
         {
           h: 'Mehrere zugleich',

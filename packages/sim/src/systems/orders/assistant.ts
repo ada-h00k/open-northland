@@ -33,6 +33,7 @@ import { contentIndex } from '../../core/content-index.js';
 import type { World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { draughtWeaponGoods } from '../equipment/battle-draught.js';
+import { nationLine } from '../equipment/nation-line.js';
 import { armorGoodsByProtection, weaponGoodsByStrength } from '../readviews/index.js';
 import { INTENT_WEAPON_CLASS } from '../settlers/atomics/effects/goods/weapon-class.js';
 
@@ -172,7 +173,8 @@ export function setAssistantWeaponOrder(
   command: Extract<Command, { kind: 'setAssistantWeaponOrder' }>,
 ): void {
   const { player, intent, order } = command;
-  const goods = weaponGoodsByStrength(ctx.content, INTENT_WEAPON_CLASS[intent]);
+  const byStrength = weaponGoodsByStrength(ctx.content, INTENT_WEAPON_CLASS[intent]);
+  const goods = nationLine(world, ctx.content, player, byStrength);
   if (!isPermutationOf(order, goods)) return;
   const carrier = assistantWeaponOrdersEntity(world, player);
   if (order.every((good, i) => good === goods[i])) {
@@ -201,7 +203,7 @@ export function setAssistantDraughtOrder(
   command: Extract<Command, { kind: 'setAssistantDraughtOrder' }>,
 ): void {
   const { player, goodType, order, off } = command;
-  const goods = draughtWeaponGoods(ctx.content, goodType);
+  const goods = nationLine(world, ctx.content, player, draughtWeaponGoods(ctx.content, goodType));
   if (goods.length === 0) return; // no battle draught
   if (!isPermutationOf(order, goods) || !off.every((good) => order.includes(good))) return;
   const offOnce = [...new Set(off)].sort((a, b) => a - b);

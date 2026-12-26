@@ -1916,7 +1916,7 @@ export const enGame = {
         },
         givePoison: {
           label: 'Poison',
-          tip: 'The chosen groups fetch Poison from the store. Every blow and arrow of its bearer poisons the one it wounds.',
+          tip: 'Every soldier without Poison fetches it from the store, in the order of the weapons below. Every blow and arrow of its bearer poisons the one it wounds.',
         },
         giveHealingBalm: {
           label: 'Healing Balm',

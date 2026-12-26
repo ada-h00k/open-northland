@@ -2051,7 +2051,7 @@ export const deGame = {
         },
         givePoison: {
           label: 'Gift',
-          tip: 'Die gewählten Gruppen holen Gift aus dem Lager. Jeder Hieb und jeder Pfeil des Trägers vergiftet den Getroffenen.',
+          tip: 'Jeder Soldat ohne Gift holt sich welches aus dem Lager, in der Reihenfolge der Waffen darunter. Jeder Hieb und jeder Pfeil des Trägers vergiftet den Getroffenen.',
         },
         giveHealingBalm: {
           label: 'Heilbalsam',

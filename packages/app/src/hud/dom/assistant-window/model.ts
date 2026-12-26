@@ -235,6 +235,21 @@ export class PressHold<K, T> {
  *  it never takes. */
 export type GearLine = components.AssistantArmorOrder;
 
+/** `line` with only the goods `offered` lets through: another nation's weapon the seat has none of stays off
+ *  the strip. */
+export function offeredLine(line: GearLine, offered: (good: number) => boolean): GearLine {
+  return { order: line.order.filter(offered), off: line.off.filter(offered) };
+}
+
+/** The whole line behind a strip that shows `choice` of it: the goods left off the strip go last. */
+export function wholeLine(choice: GearLine, line: GearLine): GearLine {
+  const unseen = line.order.filter((good) => !choice.order.includes(good));
+  return {
+    order: [...choice.order, ...unseen],
+    off: [...choice.off, ...line.off.filter((good) => unseen.includes(good))],
+  };
+}
+
 export const sameGear = (a: GearLine, b: GearLine): boolean =>
   a.order.length === b.order.length &&
   a.order.every((good, i) => good === b.order[i]) &&

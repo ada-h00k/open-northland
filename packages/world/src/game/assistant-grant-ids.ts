@@ -62,11 +62,13 @@ export function giveSwitchStock(id: GiveSwitchId, stockOf: (goodId: string) => n
   return units;
 }
 
-/** The give switches of the battle draughts, which go to soldiers alone, by a weapon line of their own. */
+/** The give switches of the battle draughts and the poison, which go to soldiers alone, by a weapon line of
+ *  their own. */
 export const DRAUGHT_LINE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveBerserkerBrew',
   'giveAgility',
   'giveGreekFire',
+  'givePoison',
 ];
 
 /** The give switches that choose their audience as well: any set of the three groups, none being off.
@@ -83,5 +85,4 @@ export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveCriticalHitAmulet',
   'giveSpeedAmulet',
   'giveWandererAmulet',
-  'givePoison',
 ];

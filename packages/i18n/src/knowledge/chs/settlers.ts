@@ -484,6 +484,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:balm_heal|治疗药膏]]', '关', '平民、工人、士兵'],
               ['[[good:potion_berserker|狂战士药剂]]', '关', '近战士兵'],
               ['[[good:potion_agility|敏捷药水]]', '关', '近战士兵'],
+              ['[[good:poison|毒药]]', '关', '士兵'],
               ['护符：旅者、力量、防御、精准、疾风', '关', '平民、工人、士兵'],
               ['[[good:beer|啤酒]]', '关', '平民、工人（士兵从不）'],
               ['学校毕业生自动分配到工坊', '关', '[[building:school|学校]]毕业生'],
@@ -545,7 +546,8 @@ export const SETTLERS: ArticleGroup = {
             '打开“食物”后，没有食物的士兵会先从仓库领取[[good:food_simple|食物]]，再去领蜂蜜酒或香料，两者在他的行囊里立刻合成[[good:provisions|干粮]]。带着干粮或旅者护符的士兵不会再领食物、蜂蜜酒或香料；带着营养药水的士兵不会再领食物。',
             '它会补空位，铁质工具先于木质工具。开了“替换木质工具”后，它还会让拿着木质工具的在职者去换铁质工具：[[article:tools|工具]]。其他东西它不会换成更好的。',
             '每个居民有{{amulet.slots}}个饮品和护符栏位：[[article:draughts|饮品与护符]]。',
-            '[[good:potion_berserker|狂战士药剂]]和[[good:potion_agility|敏捷药水]]只发给士兵，按开关下方设定的武器顺序：库存不足时，武器排在前面的先领，持有划掉武器的士兵不会领到。',
+            '[[good:potion_berserker|狂战士药剂]]、[[good:potion_agility|敏捷药水]]、[[good:greek_fire|希腊火]]和[[good:poison|毒药]]只发给士兵，按开关下方设定的武器顺序：库存不足时，武器排在前面的先领，持有划掉武器的士兵不会领到。',
+            '你的民族不制造的武器，例如缴获的[[good:crossbow|弩]]，只有在你拥有时才会出现在武器顺序中，并排在最后。',
           ],
         },
         {
@@ -670,7 +672,7 @@ export const SETTLERS: ArticleGroup = {
           h: '毒药',
         },
         {
-          p: '[[good:poison|毒药]]是放在行囊中的一瓶毒，可用于{{poison.uses}}次带毒攻击。每一次伤到人或动物的攻击和箭矢都会在其体内留下毒：目标在{{poison.seconds}}秒内再次失去该次攻击伤害的{{poison.pct}}%。后续攻击会叠加毒量，并把全部毒量重新分摊到{{poison.seconds}}秒内。这比[[good:amulet_strength|力量护符]]的加成少，而且来得慢；目标被杀时尚未生效的毒会作废。毒可以致死。箭矢在射出时取毒，因此射空就浪费了。毒药对建筑、栅栏和载具无效。只有埃及人能制作毒药：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]中用{{poison.water}}份[[good:water|水]]、{{poison.mushroom}}份[[good:mushroom|蘑菇]]、{{poison.herb}}份[[good:herb|草药]]和{{poison.crockery}}份[[good:crockery|陶器]]熬制一瓶。任何民族都可以储存和携带得到的毒药。助手的毒药开关会让所选群体去领取；不制作毒药的民族在仓库里至少有一瓶时才会看到这个开关。',
+          p: '[[good:poison|毒药]]是放在行囊中的一瓶毒，可用于{{poison.uses}}次带毒攻击。每一次伤到人或动物的攻击和箭矢都会在其体内留下毒：目标在{{poison.seconds}}秒内再次失去该次攻击伤害的{{poison.pct}}%。后续攻击会叠加毒量，并把全部毒量重新分摊到{{poison.seconds}}秒内。这比[[good:amulet_strength|力量护符]]的加成少，而且来得慢；目标被杀时尚未生效的毒会作废。毒可以致死。箭矢在射出时取毒，因此射空就浪费了。毒药对建筑、栅栏和载具无效。只有埃及人能制作毒药：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]中用{{poison.water}}份[[good:water|水]]、{{poison.mushroom}}份[[good:mushroom|蘑菇]]、{{poison.herb}}份[[good:herb|草药]]和{{poison.crockery}}份[[good:crockery|陶器]]熬制一瓶。任何民族都可以储存和携带得到的毒药。助手的毒药开关会让士兵按武器顺序去领取；不制作毒药的民族在仓库里至少有一瓶时才会看到这个开关。',
         },
         {
           h: '同时佩戴',

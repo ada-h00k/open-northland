@@ -545,6 +545,7 @@ export const SETTLERS: ArticleGroup = {
                 'spento',
                 'Soldati che combattono corpo a corpo',
               ],
+              ['[[good:poison|Veleno]]', 'spento', 'Soldati'],
               [
                 'Amuleto: viandante, forza, difesa, precisione, vento',
                 'spento',
@@ -627,7 +628,8 @@ export const SETTLERS: ArticleGroup = {
             "Con Cibo attivo, un soldato che ne è privo preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele o le spezie, così nella sua bisaccia i due diventano subito [[good:provisions|Provviste]]. Un soldato con provviste o con un Amuleto del viandante non riceve né cibo né idromele né spezie, e uno con una pozione nutriente non riceve cibo.",
             "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",
             'Un colono ha {{amulet.slots}} spazi per pozioni e amuleti: [[article:draughts|Pozioni e amuleti]].',
-            "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]] e la [[good:potion_agility|Pozione dell'agilità]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
+            "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]], la [[good:potion_agility|Pozione dell'agilità]], il [[good:greek_fire|Fuoco greco]] e il [[good:poison|Veleno]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
+            "Un'arma che la tua nazione non produce, come una [[good:crossbow|Balestra]] presa in bottino, compare nelle file delle armi solo quando ne hai una, e sta per ultima.",
           ],
         },
         {
@@ -764,7 +766,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Veleno',
         },
         {
-          p: "Il [[good:poison|Veleno]] è una fiala portata nella borsa, che basta per {{poison.uses}} colpi avvelenati. Ogni colpo e ogni freccia che ferisce una persona o un animale gli lascia del veleno: la vittima perde di nuovo il {{poison.pct}}% del danno di quel colpo in {{poison.seconds}} s. Altri colpi aggiungono il loro veleno e lo distribuiscono tutto di nuovo su {{poison.seconds}} s. È meno di quanto dà l'[[good:amulet_strength|Amuleto della forza]] e arriva in ritardo, e il veleno che una vittima uccisa non aveva ancora subito va perso. Di veleno si può morire. Una freccia prende il veleno quando viene scoccata, quindi un colpo mancato lo spreca. Il veleno non fa nulla a edifici, palizzate e veicoli. Lo producono solo gli Egizi: il loro [[job:druid|Druido]] ne prepara uno nella [[building:work_druid_01|Capanna dell'alchimista 2]] con {{poison.water}} di [[good:water|Acqua]], {{poison.mushroom}} [[good:mushroom|Funghi]], {{poison.herb}} [[good:herb|Erbe]] e {{poison.crockery}} di [[good:crockery|Vasellame]]. Ogni nazione può immagazzinare e portare il Veleno che si è procurata. L'interruttore Veleno dell'Assistente manda i gruppi scelti a prenderlo; una nazione che non lo produce vede l'interruttore quando ne ha almeno uno nei magazzini.",
+          p: "Il [[good:poison|Veleno]] è una fiala portata nella borsa, che basta per {{poison.uses}} colpi avvelenati. Ogni colpo e ogni freccia che ferisce una persona o un animale gli lascia del veleno: la vittima perde di nuovo il {{poison.pct}}% del danno di quel colpo in {{poison.seconds}} s. Altri colpi aggiungono il loro veleno e lo distribuiscono tutto di nuovo su {{poison.seconds}} s. È meno di quanto dà l'[[good:amulet_strength|Amuleto della forza]] e arriva in ritardo, e il veleno che una vittima uccisa non aveva ancora subito va perso. Di veleno si può morire. Una freccia prende il veleno quando viene scoccata, quindi un colpo mancato lo spreca. Il veleno non fa nulla a edifici, palizzate e veicoli. Lo producono solo gli Egizi: il loro [[job:druid|Druido]] ne prepara uno nella [[building:work_druid_01|Capanna dell'alchimista 2]] con {{poison.water}} di [[good:water|Acqua]], {{poison.mushroom}} [[good:mushroom|Funghi]], {{poison.herb}} [[good:herb|Erbe]] e {{poison.crockery}} di [[good:crockery|Vasellame]]. Ogni nazione può immagazzinare e portare il Veleno che si è procurata. L'interruttore Veleno dell'Assistente manda i soldati a prenderlo nell'ordine delle loro armi; una nazione che non lo produce vede l'interruttore quando ne ha almeno uno nei magazzini.",
         },
         {
           h: 'Più amuleti insieme',

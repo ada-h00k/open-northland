@@ -1830,7 +1830,7 @@ export const chsGame = {
         },
         givePoison: {
           label: '毒药',
-          tip: '所选群体会去仓库领取毒药。携带者的每次攻击和每支箭都会让被伤者中毒。',
+          tip: '每个没有毒药的士兵都会去仓库领取，按下方的武器顺序。携带者的每次攻击和每支箭都会让被伤者中毒。',
         },
         giveHealingBalm: {
           label: '治疗药膏',

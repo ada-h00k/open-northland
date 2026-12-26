@@ -62,24 +62,33 @@ interface MakerContent extends GrantGoodsContent {
   }>;
 }
 
-/** Whether a seat building as `buildTribes` makes a give switch's good: whether one of those nations has a
- *  job that enables one of the switch's goods. A switch whose goods no job enables, such as food, is every
- *  nation's. */
+/** Whether a seat building as `buildTribes` makes one of `goods`: whether one of those nations has a job
+ *  that enables it. Goods no job enables, such as food, are every nation's. */
+export function goodsMadeBy(
+  content: MakerContent,
+  buildTribes: () => readonly number[],
+): (goods: readonly number[]) => boolean {
+  const makers = new Map<number, Set<number>>();
+  for (const tribe of content.tribes) {
+    for (const edge of tribe.jobEnables) {
+      if (edge.kind !== 'good') continue;
+      makers.set(edge.targetId, (makers.get(edge.targetId) ?? new Set()).add(tribe.typeId));
+    }
+  }
+  return (goods) => {
+    const tribes = goods.flatMap((good) => [...(makers.get(good) ?? [])]);
+    return tribes.length === 0 || buildTribes().some((tribe) => tribes.includes(tribe));
+  };
+}
+
+/** {@link goodsMadeBy} for the goods of a give switch. */
 export function giveSwitchMadeBy(
   content: MakerContent,
   buildTribes: () => readonly number[],
 ): (id: GiveSwitchId) => boolean {
-  const makers = new Map<GiveSwitchId, ReadonlySet<number>>();
-  for (const [id, goods] of resolveGrantGoods(content)) {
-    const made = content.tribes.filter((tribe) =>
-      tribe.jobEnables.some((edge) => edge.kind === 'good' && goods.includes(edge.targetId)),
-    );
-    if (made.length > 0) makers.set(id, new Set(made.map((tribe) => tribe.typeId)));
-  }
-  return (id) => {
-    const tribes = makers.get(id);
-    return tribes === undefined || buildTribes().some((tribe) => tribes.has(tribe));
-  };
+  const goodsOf = resolveGrantGoods(content);
+  const made = goodsMadeBy(content, buildTribes);
+  return (id) => made(goodsOf.get(id) ?? []);
 }
 
 /** Live assistant switch seam for the seat `player` names, read on every call so a spectator's

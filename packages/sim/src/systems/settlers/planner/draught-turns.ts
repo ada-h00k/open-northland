@@ -3,6 +3,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { draughtWeaponGoods } from '../../equipment/battle-draught.js';
+import { nationLine } from '../../equipment/nation-line.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { heldWeaponGood } from '../../readviews/index.js';
 
@@ -89,7 +90,9 @@ export class DraughtTurns<Spec extends { readonly goodType: number }> {
     let line = byGood.get(goodType);
     if (line === undefined) {
       const own = assistantDraughtOrder(this.world, player, goodType);
-      const order = own?.order ?? draughtWeaponGoods(this.ctx.content, goodType);
+      const { content } = this.ctx;
+      const order =
+        own?.order ?? nationLine(this.world, content, player, draughtWeaponGoods(content, goodType));
       line = {
         places: new Map(order.map((good, place) => [good, place])),
         off: own?.off ?? [],

@@ -29,6 +29,7 @@ import {
   ASSISTANT_WINDOW_WIDE_W,
   type AssistantBookings,
   AUDIENCE_GROUPS,
+  type AudienceGroup,
   assistantWindowWidth,
   audienceLacking,
   audienceWith,
@@ -43,6 +44,7 @@ import {
   NO_BOOKINGS,
   NOBODY,
   NOTE_TONE,
+  offeredLine,
   PressHold,
   type RowAudience,
   type StatusNote,
@@ -51,6 +53,7 @@ import {
   sameCounter,
   sameGear,
   trainingNotes,
+  wholeLine,
 } from './model.js';
 
 type CounterKind = components.AssistantCounterKind;
@@ -119,6 +122,9 @@ export interface AssistantSource {
   /** Whether the watched seat's nation makes the switch's good; one that does not sees the row only
    *  while it holds some. */
   readonly madeBySeat: (id: GiveSwitchId) => boolean;
+  /** Whether the watched seat's nation makes the weapon or armour good or one of its men holds it; a line
+   *  shows any other only while the stores hold some. */
+  readonly gearKnown: (goodType: number) => boolean;
   readonly access: () => AssistantAccess;
   readonly tooltip: TipChip;
   /** The game's one good-icon painter. */
@@ -179,7 +185,8 @@ const GEAR_ORDER: readonly GiveSwitchId[] = [
   'giveThrowingAxes',
 ];
 /** The supplies: a soldier's food and the mead that makes it provisions, as the assistant hands them out,
- *  then beer, the healing potions and the balm, and last the fighters' draughts and the archers' fire. */
+ *  then beer, the healing potions and the balm, and last the fighters' draughts, the archers' fire and the
+ *  poison. */
 const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveFood',
   'giveMead',
@@ -190,16 +197,15 @@ const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveBerserkerBrew',
   'giveAgility',
   'giveGreekFire',
+  'givePoison',
 ];
-/** The amulets: the one that holds the body's needs, then the four for a fight and the road; the poison vial
- *  rides in the same bag slot. */
+/** The amulets: the one that holds the body's needs, then the four for a fight and the road. */
 const CHARM_ORDER: readonly GiveSwitchId[] = [
   'giveWandererAmulet',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',
   'giveSpeedAmulet',
-  'givePoison',
 ];
 export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindow {
   const copy = messages().hud.assistant;
@@ -240,9 +246,15 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   const counterNow = (kind: CounterKind): CounterState =>
     pendingCounters.shown(kind, liveCounters[kind], tick);
   const switchNow = (id: AssistantGrantId): boolean => pendingSwitches.shown(id, liveSwitches[id], tick);
+  /** Whether the assistant hands the row's good to `group` at all: no soldier takes a company draught. */
+  const served = (id: GiveSwitchId, group: AudienceGroup): boolean =>
+    group !== 'soldiers' || deps.switches.servesSoldiers(id);
   const audienceNow = (id: GiveSwitchId): RowAudience =>
-    !switchNow(id) ? NOBODY : pendingAudiences.shown(id, liveAudiences[id], tick);
+    !switchNow(id)
+      ? NOBODY
+      : pendingAudiences.shown(id, liveAudiences[id], tick).filter((group) => served(id, group));
 
+  const gearOffered = (goodType: number): boolean => deps.gearKnown(goodType) || stockOfType(goodType) > 0;
   const gearNow = (kind: GearKind, intent: ClassIntent): GearLine =>
     pendingGear.shown(`${kind}:${intent}`, deps[kind].read(intent), tick);
 
@@ -516,10 +528,10 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
         paintGood: deps.paintGood,
         goodIdOf: deps.goodIdOf,
         goodLabel: deps.goodLabel,
-        change: (choice) => pressGear(kind, spec.kind, choice),
+        change: (choice) => pressGear(kind, spec.kind, wholeLine(choice, gearNow(kind, spec.kind))),
       });
       row.append(strip.element);
-      updates.push(() => strip.update(gearNow(kind, spec.kind), writable, stockOf));
+      updates.push(() => strip.update(offeredLine(gearNow(kind, spec.kind), gearOffered), writable, stockOf));
     }
     // The row's tag counts every weapon the class may still take.
     updates.push(() => {
@@ -579,11 +591,11 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
         paintGood: deps.paintGood,
         goodIdOf: deps.goodIdOf,
         goodLabel: deps.goodLabel,
-        change: (choice) => pressDraught(id, choice),
+        change: (choice) => pressDraught(id, wholeLine(choice, draughtNow(id))),
       });
       strip.element.classList.add('on-asst-gear--draught');
       gear.row.append(strip.element);
-      updates.push(() => strip.update(draughtNow(id), writable, stockOf));
+      updates.push(() => strip.update(offeredLine(draughtNow(id), gearOffered), writable, stockOf));
     }
     return gear.row;
   };
@@ -595,7 +607,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     set.setAttribute('role', 'group');
     set.setAttribute('aria-label', `${text.label}: ${copy.audience.label}`);
     // Switches under the section's group words: the word and its meaning travel in the tooltip.
-    const switches = AUDIENCE_GROUPS.map((group) => {
+    const switches = AUDIENCE_GROUPS.filter((group) => served(id, group)).map((group) => {
       const word = copy.audience[group];
       const control = createSwitch(word, `${word}. ${copy.audience[`${group}Tip`]}`, (next) =>
         pressAudience(id, audienceWith(audienceNow(id), group, next)),
@@ -607,8 +619,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     updates.push(() => {
       const choice = audienceNow(id);
       for (const { group, control } of switches) {
-        const offered = group !== 'soldiers' || deps.switches.servesSoldiers(id);
-        control.update(offered && groupReceives(choice, group), writable && offered);
+        control.update(groupReceives(choice, group), writable);
       }
       row.classList.toggle('on-asst-row--off', choice.length === 0);
     });

@@ -2,12 +2,15 @@ import type { ContentSet, EquipClass } from '@open-northland/data';
 import { contentIndex } from '../../core/content-index.js';
 import { isRangedWeapon, WEAPON_MAIN_TYPE, weaponGoodsByStrength } from '../readviews/index.js';
 
-/** Whether `equip` is a battle draught, one that acts only in a fight (a rage, an agility or burning
- *  shots): the assistant hands it to fighters alone, by the weapon they hold. */
+/** Whether `equip` is a battle draught, a bottle that acts only in a fight (a rage, an agility, burning
+ *  shots or a poison): the assistant hands it to fighters alone, by the weapon they hold. */
 export function isBattleDraught(equip: EquipClass | undefined): boolean {
   return (
     equip !== undefined &&
-    (equip.rage !== undefined || equip.agility !== undefined || equip.burningShots === true)
+    (equip.rage !== undefined ||
+      equip.agility !== undefined ||
+      equip.burningShots === true ||
+      equip.poisonOnHit !== undefined)
   );
 }
 
@@ -41,7 +44,7 @@ const NO_LINE: readonly number[] = [];
  * The default weapon line of the battle draught `goodType`: every weapon good whose bearer may take it,
  * class by class and the strongest first; empty for any other good. A hand-to-hand draught
  * ({@link isMeleeDraught}) leaves out the weapons that shoot and burning shots keep only them, as each does
- * nothing for the others. The list is shared: read it, never edit it.
+ * nothing for the others; a poison serves them all. The list is shared: read it, never edit it.
  */
 export function draughtWeaponGoods(content: ContentSet, goodType: number): readonly number[] {
   let byGood = lines.get(content);
