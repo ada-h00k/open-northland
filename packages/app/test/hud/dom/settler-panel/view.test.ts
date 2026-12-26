@@ -28,6 +28,8 @@ function resident(id: number, jobType: number | null): ResidentRow {
     armor: null,
     posted: false,
     lacks: [],
+    missing: [],
+    carries: [],
   };
 }
 
