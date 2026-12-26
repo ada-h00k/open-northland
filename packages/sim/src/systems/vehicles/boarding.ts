@@ -1,4 +1,5 @@
 import {
+  anyoneInside,
   carriedVehicles,
   PathRequest,
   Position,
@@ -40,6 +41,7 @@ import {
   releaseCarried,
   releaseRider,
   setDownCarried,
+  touchCrew,
 } from './crew.js';
 import { startDock } from './dock.js';
 import {
@@ -72,9 +74,10 @@ function standsOnGround(terrain: TerrainGraph, point: HalfCellNode): boolean {
  * One pass of the crew's boarding: every rider still outside is asked in when it stands on the door's
  * continent, and detached where it stands when on another continent. Returns whether the whole crew is
  * inside; a carried vehicle counts once it rides inside too, and a ship's pinned trader still on its way
- * keeps the crew outside. Deviation (owner's choice): the original skips a
- * rider with a pending need; here the vehicle's order is a forced boarding, and the rider rung answers
- * it over the need, which stands still aboard.
+ * keeps the crew outside. A man out for a meal is not called back from it: he boards by himself, and only a
+ * vehicle nobody else is aboard of, or one loading into a ship, waits for him. Deviation (owner's choice):
+ * the original skips a rider with a pending need; here the vehicle's order is a forced boarding, and the
+ * rider rung answers it over the need, which waits aboard.
  */
 export function boardCrew(world: World, ctx: SystemContext, vehicle: Entity): boolean {
   const terrain = ctx.terrain;
@@ -93,6 +96,10 @@ export function boardCrew(world: World, ctx: SystemContext, vehicle: Entity): bo
     // of shore is the sea; it is judged once it stands on ground.
     if (standsOnGround(terrain, at) && continentAt(terrain, at) !== continent) {
       releaseRider(world, rider, vehicle);
+      continue;
+    }
+    if (seat.away === true) {
+      if (state.task === 'boardsShip' || !anyoneInside(state)) allInside = false;
       continue;
     }
     allInside = false;
@@ -439,4 +446,5 @@ function rideInside(world: World, carrier: Entity, vehicle: Entity): void {
   endDrive(world, vehicle);
   world.remove(vehicle, Position);
   world.mut(vehicle, Vehicle).task = 'none';
+  touchCrew(world, vehicle);
 }

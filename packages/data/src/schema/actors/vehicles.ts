@@ -40,7 +40,7 @@ export const VehicleType = z.strictObject({
   /** `stockslots` - the vehicle's own hold capacity in goods units (handcart 15, oxcart 30, ship small
    *  50, ship big 200; the catapult 0). Distinct from a settler's personal carry. */
   stockSlots: z.number().int().nonnegative().default(0),
-  /** `passengerslots` - ordinary passenger slots (ships 19/9; carts and the catapult 0). The commander
+  /** `passengerslots` - ordinary passenger slots (ships 19/9, the catapult 1, carts 0). The commander
    *  takes one more slot beyond these. */
   passengerSlots: z.number().int().nonnegative().default(0),
   /** `logicsize` - the vehicle's footprint/size class (0 = land cart, 1 = catapult, 2 = ship). */
@@ -59,7 +59,7 @@ export const VehicleType = z.strictObject({
   commanderJob: TypeId.optional(),
   /** `vehicleslots` - carried-vehicle slots (small ship 1, big ship 0). */
   vehicleSlots: z.number().int().nonnegative().default(0),
-  /** `passengervector`, absent on the carts and the catapult. */
+  /** `passengervector`, the gangway a ship moors by; absent on the carts and the catapult. */
   passengerVector: VehicleDoorVector.optional(),
   /** `logicdragginganimaltribe` - the animal tribe the cart recruits as its draught animal. */
   draggingAnimalTribe: TypeId.optional(),
@@ -78,6 +78,9 @@ export const VehicleType = z.strictObject({
   burningShots: z.literal(true).optional(),
   /** Its drive pace in percent of the original's; absent drives at full. Not an `.ini` key. */
   drivePct: z.number().int().positive().optional(),
+  /** Its speed in percent of its own while every seat is taken by someone aboard; absent, a full crew
+   *  drives no faster. Not an `.ini` key: the pipeline stamps the catapult's. */
+  fullCrewSpeedPct: z.number().int().positive().optional(),
   /** Its shot's damage in percent of its weapon's; absent strikes at full. Not an `.ini` key. */
   shotDamagePct: z.number().int().positive().optional(),
   source: Provenance.optional(),

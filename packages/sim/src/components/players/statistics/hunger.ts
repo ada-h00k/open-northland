@@ -66,9 +66,9 @@ export function playerHunger(world: World, player: number): DeepReadonly<PlayerH
 }
 
 /** The cause `source` counts as for a person whose bars run under `drain`: only a fighter's company bar
- *  stands still. */
+ *  stands still, and only fighters crew a siege engine. */
 export function hungerCauseOf(drain: NeedDrain, source: HungerSource): HungerCause {
-  return drain === 'body' || drain === 'held' ? FIGHTER_CAUSES[source] : source;
+  return drain === 'hunger' || drain === 'body' || drain === 'held' ? FIGHTER_CAUSES[source] : source;
 }
 
 /** `player`'s hunger acquired for writing; null for nobody's people. */

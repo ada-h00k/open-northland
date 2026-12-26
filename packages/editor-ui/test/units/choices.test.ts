@@ -346,7 +346,7 @@ describe('playerChoices', () => {
       expect.arrayContaining(['wood', 'stone', 'mud']),
     );
     expect(choices.gatherGoods('woman')).toEqual([]);
-    // A catapult carries nothing and seats its commander alone; a ship's crew starts aboard.
+    // A catapult carries nothing and seats a second man beside its commander; a ship's crew starts aboard.
     expect(choices.cargo('catapult')).toBeUndefined();
     expect(choices.cargo('handcart')?.room).toBe(15);
     expect(choices.cargo('handcart')?.goods.has('wood')).toBe(true);
@@ -355,7 +355,7 @@ describe('playerChoices', () => {
       return type === undefined ? null : [type.seats, type.boarded, type.admits('carrier')];
     };
     expect([seats('catapult'), seats('ship_small'), seats('cart_no_ox')]).toEqual([
-      [1, false, false],
+      [2, false, false],
       [20, true, true],
       null,
     ]);

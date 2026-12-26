@@ -38,10 +38,11 @@ export const Settler = defineComponent<{
   readonly membership?: 'seat';
 }>('Settler', 'settlers');
 
-/** The bars the needs pass drains every tick: none, hunger and fatigue (a fighter's company is frozen), or
- *  all three. A bearer of a good that holds hunger and fatigue still drains company alone, or as a fighter
- *  nothing while its needs still count (`held`, unlike `none`). Piety never drains. */
-export const NEED_DRAINS = ['none', 'body', 'all', 'company', 'held'] as const;
+/** The bars the needs pass drains every tick: none, hunger alone (the crew inside a siege engine), hunger
+ *  and fatigue (a fighter's company is frozen), or all three. A bearer of a good that holds hunger and
+ *  fatigue still drains company alone, or as a fighter nothing while its needs still count (`held`, unlike
+ *  `none`). Piety never drains. */
+export const NEED_DRAINS = ['none', 'hunger', 'body', 'all', 'company', 'held'] as const;
 export type NeedDrain = (typeof NEED_DRAINS)[number];
 
 /** A settler's four need bars. A tick's drain alone leaves this unwritten, so read hunger, fatigue and

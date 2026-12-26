@@ -50,6 +50,7 @@ const SHIPS = [
     jobId: 52,
     stockSlots: 50,
     passengerSlots: 19,
+    passengerVector: { direction: 2, distance: 4 },
     logicSize: 2,
     passengerJobs: [SPEARMAN, BOWMAN, CATAPULT_JOB],
     hitpoints: 10_000,

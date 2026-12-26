@@ -17,6 +17,7 @@ import {
   GROUND_FIRE_PULSE_TICKS,
   GroundFire,
   Health,
+  leaveSeatForMeal,
   Owner,
   Palisade,
   Position,
@@ -33,6 +34,7 @@ import {
   Vehicle,
   VehicleDrive,
   VehicleOrderQueue,
+  vehicleCommander,
   wasAttackedBy,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
@@ -65,7 +67,9 @@ import {
 } from '../../../src/systems/progression/index.js';
 import { ARMOR_MATERIAL, MILITARY_MODE, settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
+import { landRider } from '../../../src/systems/vehicles/crew.js';
 import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
+import { holdOrderForCrew } from '../../../src/systems/vehicles/movement.js';
 import { FogState, SIEGE_SHOT_SIGHT_NODES } from '../../../src/systems/vision/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -127,6 +131,8 @@ const MACE_VS_VEHICLE = 40;
 const MASTER_SKILL = 100;
 /** The most map points one lattice edge, a vehicle's leg, spans. */
 const LEG_MAX_POINTS = 2;
+/** Past a catapult's first leg on grass, short of its second's end. */
+const LEG_TICKS = 20;
 /** Enough ticks for a stone to be loosed and land from anywhere in the band. */
 const SHOT_TICKS = 120;
 /** A house no run of stones brings down, so a long shot series keeps its mark. */
@@ -1082,6 +1088,32 @@ describe('the attack-move march', () => {
     s.run(1);
     expect(s.world.get(catapult, Vehicle).march).toBeNull();
   });
+
+  it.each(['march', 'ordered attack'] as const)(
+    'keeps its %s while its lone commander is out for a meal, and goes on once he is back',
+    (kind) => {
+      const s = sim(grass(40, 12));
+      const catapult = catapultAt(s, 4, 8, P1);
+      const commander = vehicleCommander(s.world.get(catapult, Vehicle));
+      if (commander === null) throw new Error('commander');
+      const house = kind === 'march' ? null : houseAt(s, 38, 8, P2, TOUGH_HOUSE);
+      if (house === null) march(s, catapult, true);
+      else order(s, catapult, P1, house);
+      s.run(LEG_TICKS);
+      expect(s.world.has(catapult, VehicleDrive)).toBe(true);
+      landRider(s.world, ctxOf(s), commander, anchorOf(s, catapult));
+      leaveSeatForMeal(s.world, catapult, commander);
+      holdOrderForCrew(s.world, catapult);
+      s.step();
+      expect(s.world.get(catapult, Vehicle)).toMatchObject({
+        task: 'waitsForHuman',
+        ...(house === null ? { march: { goal: GOAL } } : { attack: { ordered: true } }),
+      });
+      if (house === null) runToGoal(s, catapult, GOAL);
+      else expect(collect(s, SHOT_TICKS * 8, ['projectileLaunched']).length).toBeGreaterThan(0);
+      expect(s.world.has(commander, Position)).toBe(false);
+    },
+  );
 
   it('a march whose crew steps out is over, and a new crew does not drive it off', () => {
     const s = sim(grass(40, 12));

@@ -7,6 +7,7 @@ import {
   Female,
   HuntFocus,
   hasMissionBehaviour,
+  isAwayForMeal,
   LostWay,
   MealBreak,
   MoveGoal,
@@ -253,9 +254,11 @@ function planBreak(
   // boarding, and a need waits for the ride. Any cargo booking is given back first, and a rider with a
   // unit on its back runs the ladder down to the delivery rung before it answers, so nothing rides
   // aboard in its hands; a helper of a pinned ship keeps its booking and finishes that trip on its own
-  // rung. Whatever the rider waited in, it steps out of.
+  // rung. Whatever the rider waited in, it steps out of. A man back from a meal out of his siege engine
+  // returns to it the same way, unasked.
   const seat = world.tryGet(e, Rider);
-  if (seat?.boarding === true) {
+  const back = seat !== undefined && !world.has(e, MealBreak) && isAwayForMeal(world, e);
+  if (seat !== undefined && (seat.boarding || back)) {
     const loaded = load !== undefined && load.amount > 0;
     if (!loaded || pinnedTraderOf(world, seat.vehicle) === null) abandonCargoRun(world, e);
     if (!loaded) {

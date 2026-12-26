@@ -1,5 +1,12 @@
 import type { AiOrderOrigin } from '../../components/ai/order.js';
-import { ownerOf, Position, Rider, Vehicle, vehicleCommander } from '../../components/index.js';
+import {
+  isAwayForMeal,
+  ownerOf,
+  Position,
+  Rider,
+  Vehicle,
+  vehicleCommander,
+} from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
@@ -40,7 +47,8 @@ export function isCommanderWalkOrder(
 /**
  * Give a commander's walk order to its vehicle as a goto (`moveVehicle`, with its refusals), an
  * attack-move as the goto's march: the crew boards first through the goto's `waitsForHuman` hold, and a
- * commander outside turns to the door ({@link turnToVehicle}), the rider rung taking it from there.
+ * commander outside turns to the door ({@link turnToVehicle}), the rider rung taking it from there; one out
+ * for a meal finishes it first.
  * False when `e` commands no vehicle, leaving the order to the ordinary walk.
  */
 export function driveCommandedVehicle(
@@ -70,6 +78,6 @@ export function driveCommandedVehicle(
   if (!orderVehicleMove(world, ctx, goto, orders, origin)) {
     return true;
   }
-  turnToVehicle(world, e);
+  if (!isAwayForMeal(world, e)) turnToVehicle(world, e);
   return true;
 }

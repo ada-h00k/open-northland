@@ -347,12 +347,19 @@ export function placeOnNode(world: World, e: Entity, point: HalfCellNode): void 
  *  holds a cart but no catapult. It stays on `point` when nothing near fits. */
 export function setDownCarried(world: World, ctx: SystemContext, vehicle: Entity, point: HalfCellNode): void {
   placeOnNode(world, vehicle, point);
+  touchCrew(world, vehicle);
   const terrain = ctx.terrain;
   if (terrain === undefined) return;
   const stand = snapVehicleTarget(world, ctx, terrain, vehicle, point);
   if (stand === null) return;
   const at = terrain.coordsOf(stand);
   if (at.x !== point.hx || at.y !== point.hy) placeOnNode(world, vehicle, { hx: at.x, hy: at.y });
+}
+
+/** Mark the crew of a vehicle that left or came back onto the map as changed: whether a siege engine's crew
+ *  grows hungry hangs on it, and the needs pass learns that from the riders' own stores. */
+export function touchCrew(world: World, vehicle: Entity): void {
+  for (const seat of vehiclePassengers(world.get(vehicle, Vehicle))) world.tryMut(seat.entity, Rider);
 }
 
 /** Clear the slot `vehicle` holds on `carrier` and the vehicle's link back. */

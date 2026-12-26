@@ -40,6 +40,7 @@ import {
 } from '../lifecycle/needs/index.js';
 import { clearNavState } from '../movement/nav-state.js';
 import { isFighterJob } from '../readviews/index.js';
+import { crewsSiegeVehicle } from '../readviews/vehicles.js';
 import { runsPlayerEquipErrand } from '../settlers/action-owner.js';
 
 // Hunger takes a settler off its player orders, and out of a fight, at the level the HUD marks it, the
@@ -56,7 +57,8 @@ export const MEAL_BREAK_RETRY_TICKS = 20 * TICKS_PER_SECOND;
 /**
  * Whether hunger takes `e` off its player orders or its fight now. Carried draughts were drunk at the nodes
  * it walked onto or between its blows, mead on a stop of the way. A rider keeps to its vehicle; a moored
- * ship lands its own (`vehicles/shipboard-needs.ts`).
+ * ship lands its own (`vehicles/shipboard-needs.ts`), and a siege engine's crew takes turns
+ * (`vehicles/crew-meals.ts`).
  */
 export function breaksForMeal(world: World, ctx: SystemContext, e: Entity): boolean {
   if (world.has(e, Rider)) return false;
@@ -120,13 +122,15 @@ export function mayLeaveForMeal(world: World, ctx: SystemContext, e: Entity): bo
  * Apply an order the player gives `e` at once (not one lined up behind another), `apply` answering
  * whether it was taken. One taken on a meal break, or with hunger already at the critical level, is
  * obeyed: hunger leaves the settler's orders alone for {@link MEAL_BREAK_RETRY_TICKS}, since the player
- * may be pulling it out of danger. A refused order leaves the break as it was. Run in the command
- * system, before this tick's drain.
+ * may be pulling it out of danger. A refused order leaves the break as it was, and an order the commander of
+ * a siege engine hands to it leaves his meals alone: the engine waits for him. Run in the command system,
+ * before this tick's drain.
  */
 export function obeyDespiteHunger(world: World, ctx: SystemContext, e: Entity, apply: () => boolean): void {
   const needs = world.tryGet(e, SettlerNeeds);
   const hungry =
     needs !== undefined &&
+    !crewsSiegeVehicle(world, ctx.content, e) &&
     (world.has(e, MealBreak) || needLevel(needs, 'hunger', ctx.tick - 1) >= NEED_CRITICAL_THRESHOLD);
   if (!apply() || !hungry) return;
   world.remove(e, MealBreak);

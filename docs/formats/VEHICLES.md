@@ -22,7 +22,7 @@ Seven records, ids 1..6 (0 is "none"). `logicdefines.inc` names them `CART_HAND 
 | `logicsize` | Clearance class the vehicle needs: a node is passable when its free-size class `>= logicsize` (land vehicles: see "Movement" for the tolerance). Also the footprint radius (hex disc) and the ruin-scatter radius. Carts 0, catapult 1, ships 2. |
 | `stockslots` | One shared unit budget across all goods (15, 30, 50, 200, catapult 0). |
 | `logicgood n` | Storable good ids (1..55). Storage is a byte per allowed good: current, wanted, reserved. Goods 18, 19, 22 alias onto 16 and 20 onto 17 when not listed themselves. |
-| `passengerslots` | Ordinary passenger slots. The commander occupies one extra slot at index `passengerslots`, so real capacity is `passengerslots + 1`. |
+| `passengerslots` | Ordinary passenger slots. The commander occupies one extra slot at index `passengerslots`, so real capacity is `passengerslots + 1`. The original's catapult lists 0; our data pack gives it 1, so it seats two (owner's choice). |
 | `logicpassenger n` | Allowed job ids for attaching. The same list, indexed by a vehicle *job* id (50, 51, 54), says which vehicles a ship may carry. Catapult: 31..47 (soldiers and heroes) without the removed sabre and axe trades 36..39 and 46. Ships: 5..47 without those trades, plus 50, 51, 54 (the big ship lists no vehicle). Carts 1 and 2: 24, 25. The ox-less cart (6) lists none, so nobody can attach to it until its ox arrives and it becomes type 2 ("Lifecycle"). |
 | `logiccommander n` | The trade the `SetVehicle` result spawns as captain ; nothing else reads it. Carts 1 and 2: 25 (trader); ships: 24 (carrier); catapult: 31 (soldier); the ox-less cart (6) authors none. The commander seat itself goes to the first attached human with an allowed job. IR: `VehicleType.commanderJob`. |
 | `passengervector a b` | Door geometry: direction offset `a` from the facing, distance `b`. `b` is also the ring radius searched around a dock click (ships: 2 4). |
@@ -145,7 +145,8 @@ already pending when the ship casts off is kept and carried out once it moors.
 Open Northland: `Rider` (`packages/sim/src/components/vehicle.ts`) marks an attached settler and the
 seat's `inside` says whether it is aboard; a rider aboard has no `Position`, which is what keeps it
 out of every map query. Inside a cart its needs and hitpoints stand still (approximation: the
-original's hitpoint step aboard is not read); inside a ship they run on, and `shipboardNeedsSystem`
+original's hitpoint step aboard is not read); inside a catapult hunger and hitpoints run on ("Catapult",
+"The two-man crew"); inside a ship they run on, and `shipboardNeedsSystem`
 (`systems/vehicles/shipboard-needs.ts`) serves them aboard: a hungry or tired passenger first drinks a
 draught it carries, as on land; a hungry one eats a unit of food out of the hold, a tired one sleeps, a
 lonely one chats with a fellow passenger, each worth what the clip it would play on land pays in, rest
@@ -373,7 +374,9 @@ a commander or the carrier or trader pulling it; an empty cart, a ship and the c
 to a per-node counter that completes at 10000, and the map position moves at 5000. A tribe's
 `tribespeedpct` (Open Northland addition) spreads `period * 100 / speedpct` ticks a node over a drive's
 nodes in whole ticks, rounded: at 120% a ship's period of 6 gives 5 ticks every node, at 125% it
-alternates 5, 5, 4, 5, 5, 24 every five nodes. The catapult is the only vehicle with the doubling; a turn costs 2 ticks per hexagon direction.
+alternates 5, 5, 4, 5, 5, 24 every five nodes. A type's `fullCrewSpeedPct` (Open Northland addition, the
+catapult's 115, stamped by the pipeline) multiplies that percent from the next node on while every seat's
+rider is inside. The catapult is the only vehicle with the doubling; a turn costs 2 ticks per hexagon direction.
 Stop (task 5 "interrupted") and returns to the current node.
 
 Open Northland: one `TerrainGraph` carries both mover classes (`Traversal`, `nav/terrain`): a
@@ -513,7 +516,8 @@ on its ring or across the only way there, and the order then finds no route.
 
 ## Catapult
 
-Crew: one soldier or hero (jobs 31..47); the crewman gains experience for weapon 21. Weapon 21
+Crew: one soldier or hero (jobs 31..47), two in Open Northland ("The two-man crew" below); the commander
+gains experience for weapon 21. Weapon 21
 (`weapons.ini`, equal for all tribes): range 8..24, munition type 2, speed 3, `hitself 1`,
 `createsmoke 1` lifetime 20, damage `0:8000 1:4000 2:6000 3:2000 4:2000 6:350 7:3625`, hit
 sound 90. No ammunition and no reload counter; cadence is the attack clip job 54 binds to atomic 81
@@ -604,6 +608,29 @@ renderer's decals, since the ruin landscape type is not identified (*open*); the
 the hexagon rings 0 to 9 around the wreck. The match rule's defeat teardown reuses the
 leave-game path, ruins without cargo (approximation: the original's dead-player teardown is not
 read).
+
+### The two-man crew (Open Northland addition)
+
+A catapult seats its commander and one more man of the same jobs. One is enough to drive and shoot, and
+with both inside it drives 15% faster. An order given with the commander inside starts at once, a second
+man still on his way catching up; two men both still walking are waited for as any crew.
+
+A man inside grows hungry at the pace of one standing, while his rest, company and piety stand still; a
+catapult riding a ship lets nobody out, so there hunger stands still too. `siegeCrewMealsSystem`
+(`systems/vehicles/crew-meals.ts`) asks each man once a second. Hungry, he first uses the food and draughts
+in his bag, unseen. At the critical level, where hunger takes a soldier on foot off his orders, he steps
+out on a meal break under the conditions of a man on foot (food in reach, the 20 s retry, regeneration not
+prohibited, no computer seat's fighter, whose hunger its seat refills), and while the battle alert holds
+the spot he stays seated until his hunger is spent and costs him hitpoints. One man is out at a time.
+
+His seat is marked `away` until he is back inside. The man left inside takes the commander's seat, and a
+drive, a march, an attack, a queue and the stance go on; an order given meanwhile starts with him and calls
+nobody back. The eater walks to wherever the catapult is by then and boards unasked, into the other seat.
+A lone driver's catapult stops after the leg under way and holds its goto, march or ordered attack under
+`waitsForHuman` (`holdOrderForCrew`); an order given while he eats is held in its place, and he finishes his
+meal first, so repeated orders cannot starve him. The same hold keeps the order when the only man inside
+dies or is taken off while the other is out. Loading into a ship waits for both, and nobody steps out once
+it is ordered. A computer seat and the scripted map AI crew a catapult with one man.
 
 ## Lifecycle
 

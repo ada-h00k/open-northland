@@ -17,7 +17,7 @@ import type { SystemContext } from '../context.js';
 import { vehicleAnchor } from '../footprint/index.js';
 import { ownersAtPeace } from '../match/peace.js';
 import { recordAiOrder } from '../orders/ai-lifecycle.js';
-import { crewInside, cutRoute, dropHeldGoal, endMarch, refuseMove, settleAttackTask } from './movement.js';
+import { cutRoute, dropHeldGoal, endMarch, readyToGo, refuseMove, settleAttackTask } from './movement.js';
 
 // The player's siege orders on a vehicle: its stance and what it fires at. The combat pass acts on
 // both (`conflict/engage-vehicle.ts`).
@@ -84,11 +84,12 @@ export function attackWithVehicle(
   const held = state.attack;
   const live = world.mut(e, Vehicle);
   live.attack = orderedAttack(target);
-  if (!crewInside(state)) {
-    dropHeldGoal(world, e); // the attack supersedes a goto held for the same boarding
+  dropHeldGoal(world, e); // the attack supersedes a goto held for a boarding
+  if (!readyToGo(ctx, state)) {
     live.task = 'waitsForHuman';
     return;
   }
+  if (live.task === 'waitsForHuman') live.task = 'none';
   settleAttackTask(world, e);
   // A drive under way serves the old order: it ends on its next node so the new target is judged there.
   if (held === null || !sameTarget(held.target, target)) cutRoute(world, e);

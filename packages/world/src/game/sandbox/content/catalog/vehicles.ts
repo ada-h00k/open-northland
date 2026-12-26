@@ -102,7 +102,8 @@ export function buildSandboxVehicles(
       id: 'catapult',
       jobId: jobOf(VEHICLE_CATAPULT),
       stockSlots: 0,
-      passengerSlots: 0,
+      passengerSlots: CATAPULT_PASSENGERS,
+      fullCrewSpeedPct: CATAPULT_FULL_CREW_SPEED_PCT,
       logicSize: CATAPULT_SIZE,
       cargoGoods: [],
       passengerJobs: fighters,
@@ -124,6 +125,9 @@ const SHIP_SMALL_SLOTS = 50;
 const SHIP_BIG_SLOTS = 200;
 const SHIP_SMALL_PASSENGERS = 19;
 const SHIP_BIG_PASSENGERS = 9;
+/** A second man beside the commander, and the speed the two drive at, as the content pipeline has them. */
+const CATAPULT_PASSENGERS = 1;
+const CATAPULT_FULL_CREW_SPEED_PCT = 115;
 /** `passengervector 2 4`: the door four steps off at facing offset 2. */
 const SHIP_DOOR = { direction: 2, distance: 4 } as const;
 const CART_HITPOINTS = 1000;

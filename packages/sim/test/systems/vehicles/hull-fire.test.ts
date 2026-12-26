@@ -51,6 +51,7 @@ function content(): ContentSet {
           stockSlots: 50,
           logicSize: 2,
           passengerSlots: SHIP_SEATS,
+          passengerVector: { direction: 2, distance: 4 },
           hitpoints: SHIP_HITPOINTS,
         },
         {

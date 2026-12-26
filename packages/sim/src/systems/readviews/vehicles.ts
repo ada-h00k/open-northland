@@ -11,12 +11,11 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { Traversal } from '../../nav/terrain/index.js';
 
 /**
- * A ship or boat rather than a land cart or siege engine, keyed on `vehicletypes.ini` `passengerslots`
- * because it is the semantic "carries people" param rather than a graphics footprint. Only the two ships
- * carry passengers; every cart and the catapult list 0.
+ * A ship or boat rather than a land cart or siege engine, keyed on `vehicletypes.ini` `passengervector`: the
+ * gangway to the mooring point its riders board by, which only the two ships author.
  */
 export function isShipVehicle(vehicle: VehicleType): boolean {
-  return vehicle.passengerSlots > 0;
+  return vehicle.passengerVector !== undefined;
 }
 
 const PERCENT = 100;
@@ -43,12 +42,33 @@ export function tribeVehicleSpeedPct(vehicle: VehicleType, tribe: number): numbe
   return vehicleTribeTraits(vehicle, tribe).speedPct ?? PERCENT;
 }
 
+/** The speed in percent of its own `vehicle` drives at with its seats taken as `passengers`:
+ *  `fullCrewSpeedPct` while every seat's rider is aboard. */
+export function crewSpeedPct(
+  vehicle: VehicleType,
+  passengers: readonly ({ readonly inside: boolean } | null)[],
+): number {
+  if (vehicle.fullCrewSpeedPct === undefined) return PERCENT;
+  return passengers.every((seat) => seat?.inside === true) ? vehicle.fullCrewSpeedPct : PERCENT;
+}
+
+/** The type of the vehicle `e` is attached to, or undefined for none. */
+function riddenType(world: World, content: ContentSet, e: Entity): VehicleType | undefined {
+  const rider = world.tryGet(e, Rider);
+  if (rider === undefined || !world.has(e, Settler)) return undefined;
+  const state = world.tryGet(rider.vehicle, Vehicle);
+  return state === undefined ? undefined : contentIndex(content).vehicles.get(state.vehicleType);
+}
+
+/** Whether `e` holds a seat of a siege engine, aboard it or not. */
+export function crewsSiegeVehicle(world: World, content: ContentSet, e: Entity): boolean {
+  const type = riddenType(world, content, e);
+  return type !== undefined && isSiegeVehicle(type);
+}
+
 /** Whether `e` is attached to a ship, whose riders' needs run on aboard (a cart's stand still). */
 export function isAboardShip(world: World, content: ContentSet, e: Entity): boolean {
-  const rider = world.tryGet(e, Rider);
-  if (rider === undefined || !world.has(e, Settler)) return false;
-  const state = world.tryGet(rider.vehicle, Vehicle);
-  const type = state === undefined ? undefined : contentIndex(content).vehicles.get(state.vehicleType);
+  const type = riddenType(world, content, e);
   return type !== undefined && isShipVehicle(type);
 }
 

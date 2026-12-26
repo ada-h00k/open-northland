@@ -23,7 +23,7 @@ import {
   settlerIdentity,
   trySettlerIdentity,
 } from '../../readviews/index.js';
-import { isAboardShip } from '../../readviews/vehicles.js';
+import { crewsSiegeVehicle, isAboardShip } from '../../readviews/vehicles.js';
 
 // Everything a person's drain class reads, so a write to none of them leaves the class as it was.
 export const DRAIN_CLASS_MEMBERSHIP: readonly Component<unknown>[] = [
@@ -44,9 +44,19 @@ export const DRAIN_CLASS_VALUES: readonly Component<unknown>[] = [
   Equipment,
 ];
 
-/** Frozen inside a cart, hitpoints included (approximation); a ship's passengers eat and sleep aboard. */
+/** Whether `e` sits inside a siege engine standing on the map, from which he may step out to eat. One riding
+ *  a ship lets nobody out, so its crew's bars stand still for the voyage. */
+function mansSiegeVehicle(world: World, content: ContentSet, e: Entity): boolean {
+  if (!isAboardVehicle(world, e) || !crewsSiegeVehicle(world, content, e)) return false;
+  return world.has(world.get(e, Rider).vehicle, Position);
+}
+
+/** Frozen inside a cart or a carried vehicle, hitpoints included (approximation); a ship's passengers eat
+ *  and sleep aboard, and a siege engine's crew grows hungry. */
 export function frozenInCart(world: World, content: ContentSet, e: Entity): boolean {
-  return isAboardVehicle(world, e) && !isAboardShip(world, content, e);
+  return (
+    isAboardVehicle(world, e) && !isAboardShip(world, content, e) && !mansSiegeVehicle(world, content, e)
+  );
 }
 
 /** Whether `e`'s bars move at all - the one gate the drain and the clip events share. */
@@ -70,8 +80,8 @@ export function settlerCarriesNeeds(
   );
 }
 
-/** The bars a carrying settler drains: a fighter's company is frozen, and a carried good may hold hunger
- *  and fatigue still. */
+/** The bars a carrying settler drains: a fighter's company is frozen, a siege engine's crew rests as it
+ *  rides, and a carried good may hold hunger and fatigue still. */
 export function carriedDrain(
   world: World,
   content: ContentSet,
@@ -80,6 +90,7 @@ export function carriedDrain(
 ): NeedDrain {
   const fighter = isFighterJob(content, settler.jobType);
   if (holdsBodyNeeds(world, content, e)) return fighter ? 'held' : 'company';
+  if (mansSiegeVehicle(world, content, e)) return 'hunger';
   return fighter ? 'body' : 'all';
 }
 

@@ -24,11 +24,11 @@ import {
   vehicleTribeLooks,
 } from './bindings.js';
 
-/** The ship types of the IR, by the sim's rule (`isShipVehicle`: a type with passenger slots). */
+/** The ship types of the IR, by the sim's rule (`isShipVehicle`: a type with a gangway). */
 function shipTypes(ir: ContentIr | null): ReadonlySet<number> {
   const ships = new Set<number>();
   for (const row of ir?.vehicles ?? []) {
-    if (row.typeId !== undefined && (row.passengerSlots ?? 0) > 0) ships.add(row.typeId);
+    if (row.typeId !== undefined && row.passengerVector !== undefined) ships.add(row.typeId);
   }
   return ships;
 }

@@ -67,6 +67,7 @@ import { gossipSystem } from './social/index.js';
 import { statisticsSystem } from './statistics/sampling.js';
 import { storeSharingSystem } from './stores/index.js';
 import { tradeOfferSystem, traderTakesUpCartSystem, tradeVoyageSystem } from './trade/index.js';
+import { siegeCrewMealsSystem } from './vehicles/crew-meals.js';
 import { hullFireSystem } from './vehicles/hull-fire.js';
 import {
   cargoHandDisembarkSystem,
@@ -110,6 +111,7 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'defence', system: defenceSystem },
   { name: 'needs', system: needsSystem },
   { name: 'shipboardNeeds', system: shipboardNeedsSystem },
+  { name: 'siegeCrewMeals', system: siegeCrewMealsSystem },
   // Before the animals' own decisions, so a fresh scatter holds them first.
   { name: 'animalFright', system: animalFrightSystem },
   // Before wildlife, so an orphan decides with its new leader and a commanded spawn forms its herd that tick.

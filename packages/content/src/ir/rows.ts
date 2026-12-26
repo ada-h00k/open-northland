@@ -318,7 +318,8 @@ export interface ContentIr {
     name?: string;
     /** The job of the vehicle's crew, which no person is placed as. */
     jobId?: number;
-    passengerSlots?: number;
+    /** The gangway only a ship has. */
+    passengerVector?: { direction: number; distance: number };
     transformVehicleType?: number;
   }[];
   /** `name` is a species join key too: a map's `setanimal` authors the display name (`evil hares`).

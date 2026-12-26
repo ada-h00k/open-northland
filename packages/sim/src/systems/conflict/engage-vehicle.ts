@@ -36,6 +36,7 @@ import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
 import { facingOfStep } from '../vehicles/helm.js';
 import {
+  commanderAboard,
   crewInside,
   cutRouteAtRest,
   endMarch,
@@ -106,14 +107,15 @@ export function engageVehicle(
   if (world.get(e, Health).hitpoints <= 0) return;
   const weapon = vehicleWeapon(ctx, state);
   if (weapon === null) return;
-  // Carried, uncrewed or with its crew still outside: nothing is aimed, so a held target is let go
-  // rather than keeping the combat pass awake for a vehicle that cannot fire. An ordered attack that
-  // waits on its boarding is the one exception: the boarding pass hands it back once the crew is in.
+  // Carried, uncrewed, with its commander outside or its crew awaited: nothing is aimed, so a held target
+  // is let go rather than keeping the combat pass awake for a vehicle that cannot fire. An ordered attack
+  // that waits on its boarding is the one exception: the boarding pass hands it back once the crew is in.
   // A march held for the same boarding waits too; one whose crew stepped out or lost its commander is
   // over, so it neither drives off on its own once a new crew boards nor keeps the pass awake.
-  if (state.carrier !== null || !crewInside(state) || vehicleCommander(state) === null) {
+  // A second man still on his way to a manned vehicle interrupts nothing.
+  const boarding = state.task === 'waitsForHuman';
+  if (state.carrier !== null || (boarding && !crewInside(state)) || !commanderAboard(state)) {
     endClip(world, e);
-    const boarding = state.task === 'waitsForHuman';
     if (!(boarding && state.attack?.ordered === true)) dropTarget(world, e);
     if (!boarding) endMarch(world, e);
     return;

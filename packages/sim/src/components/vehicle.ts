@@ -79,6 +79,9 @@ export interface VehicleMarch {
 export interface VehicleSeat {
   entity: Entity;
   inside: boolean;
+  /** Stepped out of a siege engine for a meal, until he is back inside. The engine goes on without him
+   *  while another man is aboard, and nothing calls him back. */
+  away?: true | undefined;
 }
 
 /**
@@ -476,6 +479,39 @@ export function seatPassenger(world: World, vehicle: Entity, rider: Entity): boo
   return true;
 }
 
+/** Whether `e` is out of its vehicle for a meal, or on its way back from one ({@link VehicleSeat.away}). */
+export function isAwayForMeal(world: World, e: Entity): boolean {
+  const vehicle = world.tryGet(e, Rider)?.vehicle;
+  const seats = vehicle === undefined ? undefined : world.tryGet(vehicle, Vehicle)?.passengers;
+  return seats?.some((seat) => seat !== null && seat.entity === e && seat.away === true) === true;
+}
+
+/** Mark `rider`, already set down beside `vehicle`, out for a meal; a man still aboard takes command. */
+export function leaveSeatForMeal(world: World, vehicle: Entity, rider: Entity): void {
+  const seat = world.mut(vehicle, Vehicle).passengers.find((held) => held?.entity === rider);
+  if (seat === null || seat === undefined) return;
+  seat.away = true;
+  commandForAbsent(world, vehicle);
+}
+
+/** Hand the commander's seat of a man out for a meal to the first man aboard, whose seat he takes in turn. */
+function commandForAbsent(world: World, vehicle: Entity): void {
+  const current = world.get(vehicle, Vehicle);
+  const commander = commanderSlotOf(current.passengers.length - 1);
+  if (current.passengers[commander]?.away !== true) return;
+  const next = current.passengers.findIndex((seat) => seat?.inside === true);
+  if (next < 0) return;
+  const { passengers } = world.mut(vehicle, Vehicle);
+  const absent = passengers[commander] ?? null;
+  passengers[commander] = passengers[next] ?? null;
+  passengers[next] = absent;
+}
+
+/** Whether anyone rides inside. */
+export function anyoneInside(vehicle: VehicleStateView): boolean {
+  return vehicle.passengers.some((seat) => seat?.inside === true);
+}
+
 /** Mark `rider`'s seat inside or outside; false when the rider holds no seat. */
 export function setSeatInside(world: World, vehicle: Entity, rider: Entity, inside: boolean): boolean {
   const slot = world
@@ -483,7 +519,11 @@ export function setSeatInside(world: World, vehicle: Entity, rider: Entity, insi
     .passengers.findIndex((seat) => seat !== null && seat.entity === rider);
   if (slot < 0) return false;
   const seat = world.mut(vehicle, Vehicle).passengers[slot];
-  if (seat !== null && seat !== undefined) seat.inside = inside;
+  if (seat === null || seat === undefined) return true;
+  seat.inside = inside;
+  if (!inside) return true;
+  if (seat.away === true) seat.away = undefined;
+  commandForAbsent(world, vehicle);
   return true;
 }
 

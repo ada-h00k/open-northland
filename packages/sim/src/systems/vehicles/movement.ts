@@ -1,6 +1,7 @@
 import { hexDistanceBetween, type VehicleType } from '@open-northland/data';
 import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
+  anyoneInside,
   Chat,
   facingOfHeading,
   headingOfFacing,
@@ -56,6 +57,7 @@ import { walkTurnSteps } from '../movement/turning.js';
 import { recordAiOrder } from '../orders/ai-lifecycle.js';
 import {
   awaitsDraughtAnimal,
+  crewSpeedPct,
   isShipVehicle,
   isSiegeVehicle,
   tribeVehicleSpeedPct,
@@ -1186,7 +1188,7 @@ export function isOpenLand(terrain: TerrainGraph, blocked: BlockOverlay, point: 
   return terrain.isWalkable(node) && !blocked.has(node);
 }
 
-function commanderAboard(state: VehicleStateView): boolean {
+export function commanderAboard(state: VehicleStateView): boolean {
   return state.passengers[state.passengers.length - 1]?.inside === true;
 }
 
@@ -1205,8 +1207,8 @@ function abandonDock(world: World, vehicle: Entity): void {
  * The goto order (`e`): refused with `vehicleNoAnimal` for a cart still waiting on its draught animal,
  * with `vehicleNoCommander` while nobody commands the vehicle and with `vehicleNoPath` when the target
  * snaps to nothing on the vehicle's continent or has no route. A pinned trader who can reach its ship
- * commands it from ashore. A crew still outside is boarded first: the goal is held under the
- * `waitsForHuman` task and the drive starts once everyone is inside (the original boards its crew ahead
+ * commands it from ashore. A crew still outside is boarded first ({@link readyToGo}): the goal is held under
+ * the `waitsForHuman` task and the drive starts once everyone is inside (the original boards its crew ahead
  * of any target). A siege vehicle's attack-move ordered while it shoots at a unit, house or vehicle
  * waits behind that fight (`VehicleMarch.behindFight`). Approximation: the original ignores an
  * off-continent target silently and raises `vehicleNoPath` only from its pathfinder. Returns whether a
@@ -1298,7 +1300,7 @@ function sendVehicleTo(
   silent = false,
 ): boolean {
   const trader = pinnedTraderAshore(world, ctx, vehicle);
-  if (trader !== null || !crewInside(world.get(vehicle, Vehicle))) {
+  if (trader !== null || !readyToGo(ctx, world.get(vehicle, Vehicle))) {
     const route = vehicleRouteTo(world, ctx, terrain, vehicle, goal, orders);
     if (route === null) {
       if (!silent) refuseMove(world, ctx, vehicle, 'noPath');
@@ -1330,17 +1332,44 @@ function sendVehicleTo(
 /**
  * Free `rider`'s seat on `vehicle`. A land vehicle left with no commander stops after the leg under way,
  * since no commander means no drive, and its march and target lapse with it; the drive's end still
- * settles it out of a gap. Its own drive into a ship goes on, as the load order needs no crew. A ship
+ * settles it out of a gap. One whose last man inside left a comrade still outside holds its order for him
+ * ({@link holdOrderForCrew}). Its own drive into a ship goes on, as the load order needs no crew. A ship
  * sails on: nobody can board one at sea, so stopping it there would strand it for good.
  */
 export function vacateSeat(world: World, vehicle: Entity, rider: Entity): void {
   unseatPassenger(world, vehicle, rider);
   const state = world.get(vehicle, Vehicle);
-  if (vehicleCommander(state) !== null || state.task === 'boardsShip') return;
+  if (state.task === 'boardsShip') return;
   const helm = world.tryGet(vehicle, VehicleDrive)?.helm;
   if (helm !== undefined && helm !== null) return;
+  if (vehicleCommander(state) !== null) {
+    if (!anyoneInside(state)) holdOrderForCrew(world, vehicle);
+    return;
+  }
   dropAttack(world, vehicle);
   cutRoute(world, vehicle);
+}
+
+/**
+ * Stop a land vehicle nobody is left inside of after the leg under way, and hold what it was doing, a goto,
+ * a march or an ordered attack, under `waitsForHuman` for the man who boards it next. A target its own
+ * scan picked is let go.
+ */
+export function holdOrderForCrew(world: World, vehicle: Entity): void {
+  const state = world.get(vehicle, Vehicle);
+  const { attack, march, heldGoal } = state;
+  const drive = world.tryGet(vehicle, VehicleDrive);
+  const goto = attack === null && march === null && routeAhead(world, vehicle) > 0 && !drive?.chaseLost;
+  if (heldGoal === null && (goto || march !== null || attack?.ordered === true)) {
+    const live = world.mut(vehicle, Vehicle);
+    if (goto && drive !== undefined) live.heldGoal = { hx: drive.goal.hx, hy: drive.goal.hy };
+    live.task = 'waitsForHuman';
+  }
+  if (drive === undefined) return;
+  keepMarchRoute(world, vehicle);
+  cutRoute(world, vehicle);
+  // The chase of a target let go leaves the guard position where it was.
+  if (attack?.ordered === false) world.mut(vehicle, VehicleDrive).chaseLost = true;
 }
 
 /** A player's goto or stop supersedes whatever the vehicle was firing at and its march; the stance
@@ -1377,9 +1406,19 @@ export function dropHeldGoal(world: World, e: Entity): void {
   if (!world.has(e, VehicleDrive)) world.remove(e, VehicleRoute);
 }
 
-/** Whether every seated rider, the commander among them, is inside. */
+/** Whether the crew an order waits for is inside: every seated rider, the commander among them, but one out
+ *  for a meal while another man is aboard. */
 export function crewInside(state: VehicleStateView): boolean {
-  return state.passengers.every((seat) => seat === null || seat.inside);
+  const manned = anyoneInside(state);
+  return state.passengers.every((seat) => seat === null || seat.inside || (manned && seat.away === true));
+}
+
+/** Whether an order starts at once instead of waiting for the crew: a land vehicle with its commander aboard
+ *  leaves a second man to catch up. */
+export function readyToGo(ctx: ContentContext, state: VehicleStateView): boolean {
+  if (crewInside(state)) return true;
+  const type = contentIndex(ctx.content).vehicles.get(state.vehicleType);
+  return type !== undefined && !isShipVehicle(type) && commanderAboard(state);
 }
 
 /** The stop order (`p`): the drive ends on the node it is crossing, a goto, dock or attack held for
@@ -1509,9 +1548,10 @@ export const vehicleMovementSystem: System = (world, ctx) => {
     live.step += 1;
     live.from = anchor;
     // Original behavior: every step takes one period, a column step's two rows included.
-    live.increment = vehicleProgressPerTick(
-      vehicleStepTicks(period, tribeVehicleSpeedPct(type, state.tribe), live.step),
+    const speedPct = Math.round(
+      (tribeVehicleSpeedPct(type, state.tribe) * crewSpeedPct(type, state.passengers)) / PERCENT,
     );
+    live.increment = vehicleProgressPerTick(vehicleStepTicks(period, speedPct, live.step));
     // Written on every node entered, a ship holding its heading included: the blocker caches learn
     // that a vehicle's cells moved from the `Vehicle` store's value writes (`footprint/vehicle-anchors.ts`).
     // A read view sees the write only when a land vehicle turns.

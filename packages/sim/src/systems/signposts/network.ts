@@ -271,14 +271,32 @@ export function navigationLimitFor(
   e: Entity,
 ): NavigationLimit | null {
   if (!signpostNavigationEnabled(world)) return null;
+  const p = world.tryGet(e, Position);
+  if (p === undefined) return null;
+  return navigationLimitFrom(
+    world,
+    content,
+    terrain,
+    e,
+    nodeHxOfPosition(p.x, p.y),
+    nodeHyOfPosition(p.x, p.y),
+  );
+}
+
+/** {@link navigationLimitFor} as it will be once `e` stands on `(hx, hy)`, for a rider about to step out. */
+export function navigationLimitFrom(
+  world: World,
+  content: ContentSet,
+  terrain: TerrainGraph,
+  e: Entity,
+  hx: number,
+  hy: number,
+): NavigationLimit | null {
+  if (!signpostNavigationEnabled(world)) return null;
   if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.UNLIMITED_WALK_RANGE)) return null;
   if (world.has(e, AnimalForm)) return null;
-  const settler = world.tryGet(e, Settler);
   const owner = world.tryGet(e, Owner);
-  const p = world.tryGet(e, Position);
-  if (settler === undefined || owner === undefined || p === undefined) return null;
-  const hx = nodeHxOfPosition(p.x, p.y);
-  const hy = nodeHyOfPosition(p.x, p.y);
+  if (!world.has(e, Settler) || owner === undefined) return null;
   const jobType = personJobOf(world, content, e);
   return computeNavigationLimit(world, content, terrain, jobType, owner.player, hx, hy);
 }

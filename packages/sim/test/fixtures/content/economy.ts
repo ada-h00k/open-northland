@@ -529,6 +529,8 @@ export const economyContent = {
       id: 'catapult',
       jobId: 54,
       stockSlots: 0,
+      passengerSlots: 1,
+      fullCrewSpeedPct: 115,
       logicSize: 1,
       passengerJobs: [31],
       commanderJob: 31,

@@ -5,6 +5,7 @@ export {
   jobLimitAt,
   type NavigationLimit,
   navigationLimitFor,
+  navigationLimitFrom,
   networkLimitAt,
   rankFromNode,
   rankFromSpot,

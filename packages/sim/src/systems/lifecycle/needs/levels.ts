@@ -60,6 +60,7 @@ function drains(drain: NeedDrain, need: NeedKind): boolean {
     case 'enjoyment':
       return drainsCompany(drain);
     case 'hunger':
+      return drain === 'hunger' || drainsBody(drain);
     case 'fatigue':
       return drainsBody(drain);
   }
